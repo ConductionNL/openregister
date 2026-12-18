@@ -220,6 +220,7 @@ class PersonalStateMigrator implements IMigrator {
 	 * @spec openspec/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
 	 * @spec openspec/specs/platform-user-migration/spec.md#requirement-objects-are-not-exported-and-both-ends-say-so-req-pum-002
 	 */
+	#[\Override]
 	public function export(IUser $user, IExportDestination $exportDestination, OutputInterface $output): void {
 		$output->writeln(self::EXPORT_NOTICE);
 		$items = $this->collect(uid: $user->getUID());
@@ -269,6 +270,7 @@ class PersonalStateMigrator implements IMigrator {
 	 *
 	 * @spec openspec/specs/platform-user-migration/spec.md#requirement-objects-are-not-exported-and-both-ends-say-so-req-pum-002
 	 */
+	#[\Override]
 	public function import(IUser $user, IImportSource $importSource, OutputInterface $output): void {
 		if ($importSource->getMigratorVersion($this->getId()) === null) {
 			$output->writeln('No OpenRegister personal state in this export.');
@@ -369,6 +371,7 @@ class PersonalStateMigrator implements IMigrator {
 	 *
 	 * @spec openspec/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'openregister';
 	}//end getId()
@@ -380,6 +383,7 @@ class PersonalStateMigrator implements IMigrator {
 	 *
 	 * @spec openspec/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return $this->l10n->t('OpenRegister');
 	}//end getDisplayName()
@@ -391,6 +395,7 @@ class PersonalStateMigrator implements IMigrator {
 	 *
 	 * @spec openspec/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return $this->l10n->t('Your saved views and the objects you watch. The objects themselves stay with your organisation.');
 	}//end getDescription()

@@ -9,34 +9,88 @@ import { navigationStore } from '../../store/store.js'
  * @spec exclude Client-side list and detail page behaviour of the entity views.
  */
 
-jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn() } }))
+jest.mock('@nextcloud/axios', () => ({
+	__esModule: true,
+	default: { get: jest.fn() },
+}))
 jest.mock('@nextcloud/dialogs', () => ({ __esModule: true, showError: jest.fn() }))
 jest.mock('@nextcloud/l10n', () => ({
 	__esModule: true,
 	t: (app, text, vars) => `t:${text}${vars ? JSON.stringify(vars) : ''}`,
 	translate: (app, text) => `t:${text}`,
 }))
-jest.mock('@nextcloud/router', () => ({ __esModule: true, generateUrl: (path) => `/gen${path}` }))
+jest.mock('@nextcloud/router', () => ({
+	__esModule: true,
+	generateUrl: (path) => `/gen${path}`,
+}))
 jest.mock('@nextcloud/vue', () => ({ __esModule: true }))
-jest.mock('../../components/PaginationComponent.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('../../components/shared/ActionMenu.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('../../components/shared/FilterToggleHeader.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('../../components/shared/ListActionsBar.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('../../components/shared/ViewModeSwitch.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/AccountOutline.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/AlertCircleOutline.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/ArrowLeft.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/DatabaseOutline.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/EyeOutline.vue', () => ({ __esModule: true, default: { name: 'EyeOutline' } }))
-jest.mock('vue-material-design-icons/FileDocumentOutline.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/LinkVariantOff.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/TextBoxOutline.vue', () => ({ __esModule: true, default: {} }))
+jest.mock('../../components/PaginationComponent.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('../../components/shared/ActionMenu.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('../../components/shared/FilterToggleHeader.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('../../components/shared/ListActionsBar.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('../../components/shared/ViewModeSwitch.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/AccountOutline.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/AlertCircleOutline.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/ArrowLeft.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/DatabaseOutline.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/EyeOutline.vue', () => ({
+	__esModule: true,
+	default: { name: 'EyeOutline' },
+}))
+jest.mock('vue-material-design-icons/FileDocumentOutline.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/LinkVariantOff.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/TextBoxOutline.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
 jest.mock('./EntityStatsTable.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('../../eventBus.js', () => ({ __esModule: true, default: { on: jest.fn(), off: jest.fn() } }))
-jest.mock('../../services/menuActions.js', () => ({ __esModule: true, refreshAction() {} }))
+jest.mock('../../eventBus.js', () => ({
+	__esModule: true,
+	default: { on: jest.fn(), off: jest.fn() },
+}))
+jest.mock('../../services/menuActions.js', () => ({
+	__esModule: true,
+	refreshAction() {},
+}))
 jest.mock('../../store/store.js', () => ({
 	__esModule: true,
-	navigationStore: { sidebarState: { entities: false }, setSidebarState: jest.fn() },
+	navigationStore: {
+		sidebarState: { entities: false },
+		setSidebarState: jest.fn(),
+	},
 }))
 
 /**
@@ -48,14 +102,22 @@ jest.mock('../../store/store.js', () => ({
  * @return {object} The page
  */
 function page(component, data = {}) {
-	const state = { loadEntities: jest.fn(), loadEntity: jest.fn(), $router: { push: jest.fn() }, ...data }
+	const state = {
+		loadEntities: jest.fn(),
+		loadEntity: jest.fn(),
+		$router: { push: jest.fn() },
+		...data,
+	}
 	for (const [name, fn] of Object.entries(component.methods)) {
 		if (!(name in data) && name !== 'loadEntities' && name !== 'loadEntity') {
 			state[name] = fn.bind(state)
 		}
 	}
 	for (const [name, getter] of Object.entries(component.computed || {})) {
-		Object.defineProperty(state, name, { get: getter.bind(state), configurable: true })
+		Object.defineProperty(state, name, {
+			get: getter.bind(state),
+			configurable: true,
+		})
 	}
 	return state
 }
@@ -64,20 +126,33 @@ describe('EntitiesIndex computed state', () => {
 	const list = [{ id: 1 }, { id: 2 }, { id: 3 }, { id: 4 }, { id: 5 }]
 
 	it('counts pages from the total and the page size, rounding up', () => {
-		expect(page(EntitiesIndex, { totalEntities: 41, limit: 20 }).totalPages).toBe(3)
-		expect(page(EntitiesIndex, { totalEntities: 40, limit: 20 }).totalPages).toBe(2)
-		expect(page(EntitiesIndex, { totalEntities: 0, limit: 20 }).totalPages).toBe(0)
+		expect(
+			page(EntitiesIndex, { totalEntities: 41, limit: 20 }).totalPages,
+		).toBe(3)
+		expect(
+			page(EntitiesIndex, { totalEntities: 40, limit: 20 }).totalPages,
+		).toBe(2)
+		expect(page(EntitiesIndex, { totalEntities: 0, limit: 20 }).totalPages).toBe(
+			0,
+		)
 	})
 
 	it('slices the current page out of the list', () => {
-		const state = page(EntitiesIndex, { entitiesList: list, currentPage: 2, limit: 2 })
+		const state = page(EntitiesIndex, {
+			entitiesList: list,
+			currentPage: 2,
+			limit: 2,
+		})
 		expect(state.paginatedEntities).toEqual([{ id: 3 }, { id: 4 }])
 		state.currentPage = 3
 		expect(state.paginatedEntities).toEqual([{ id: 5 }])
 	})
 
 	it('reports all, some or none selected', () => {
-		const state = page(EntitiesIndex, { entitiesList: list.slice(0, 2), selectedEntities: [] })
+		const state = page(EntitiesIndex, {
+			entitiesList: list.slice(0, 2),
+			selectedEntities: [],
+		})
 		expect(state.allSelected).toBe(false)
 		expect(state.someSelected).toBe(false)
 		state.selectedEntities = [1]
@@ -89,7 +164,10 @@ describe('EntitiesIndex computed state', () => {
 	})
 
 	it('never calls an empty list all selected', () => {
-		expect(page(EntitiesIndex, { entitiesList: [], selectedEntities: [] }).allSelected).toBe(false)
+		expect(
+			page(EntitiesIndex, { entitiesList: [], selectedEntities: [] })
+				.allSelected,
+		).toBe(false)
 	})
 
 	it('reads the sidebar state from the navigation store', () => {
@@ -138,14 +216,23 @@ describe('EntitiesIndex handlers', () => {
 		navigationStore.setSidebarState.mockClear()
 		navigationStore.sidebarState.entities = false
 		page(EntitiesIndex).toggleSidebar()
-		expect(navigationStore.setSidebarState).toHaveBeenCalledWith('entities', true)
+		expect(navigationStore.setSidebarState).toHaveBeenCalledWith(
+			'entities',
+			true,
+		)
 		navigationStore.sidebarState.entities = true
 		page(EntitiesIndex).toggleSidebar()
-		expect(navigationStore.setSidebarState).toHaveBeenLastCalledWith('entities', false)
+		expect(navigationStore.setSidebarState).toHaveBeenLastCalledWith(
+			'entities',
+			false,
+		)
 	})
 
 	it('selects every entity in the list, then none', () => {
-		const state = page(EntitiesIndex, { entitiesList: [{ id: 7 }, { id: 9 }], selectedEntities: [] })
+		const state = page(EntitiesIndex, {
+			entitiesList: [{ id: 7 }, { id: 9 }],
+			selectedEntities: [],
+		})
 		state.toggleSelectAll(true)
 		expect(state.selectedEntities).toEqual([7, 9])
 		state.toggleSelectAll(false)
@@ -163,7 +250,10 @@ describe('EntitiesIndex handlers', () => {
 	it('opens the entity detail route', () => {
 		const state = page(EntitiesIndex)
 		state.viewEntity({ id: 12 })
-		expect(state.$router.push).toHaveBeenCalledWith({ name: 'entityDetails', params: { id: 12 } })
+		expect(state.$router.push).toHaveBeenCalledWith({
+			name: 'entityDetails',
+			params: { id: 12 },
+		})
 	})
 
 	it('offers one View Details action that opens the entity', () => {
@@ -173,12 +263,25 @@ describe('EntitiesIndex handlers', () => {
 		expect(actions[0].label).toBe('t:View details')
 		expect(actions[0].icon).toEqual({ name: 'EyeOutline' })
 		actions[0].run()
-		expect(state.$router.push).toHaveBeenCalledWith({ name: 'entityDetails', params: { id: 3 } })
+		expect(state.$router.push).toHaveBeenCalledWith({
+			name: 'entityDetails',
+			params: { id: 3 },
+		})
 	})
 
 	it('asks for the requested page with only the filters that are set', () => {
-		const state = page(EntitiesIndex, { limit: 10, currentPage: 3, searchQuery: '', typeFilter: 'email', categoryFilter: null })
-		expect(state.entityListParams()).toEqual({ limit: 10, offset: 20, type: 'email' })
+		const state = page(EntitiesIndex, {
+			limit: 10,
+			currentPage: 3,
+			searchQuery: '',
+			typeFilter: 'email',
+			categoryFilter: null,
+		})
+		expect(state.entityListParams()).toEqual({
+			limit: 10,
+			offset: 20,
+			type: 'email',
+		})
 	})
 
 	it('takes the count from the answer, or the page length without one', () => {
@@ -191,7 +294,10 @@ describe('EntitiesIndex handlers', () => {
 	})
 
 	it('keeps the list when the answer is not a success', () => {
-		const state = page(EntitiesIndex, { entitiesList: ['kept'], totalEntities: 1 })
+		const state = page(EntitiesIndex, {
+			entitiesList: ['kept'],
+			totalEntities: 1,
+		})
 		state.showEntityList({ success: false, data: [] })
 		expect(state.entitiesList).toEqual(['kept'])
 		expect(state.totalEntities).toBe(1)
@@ -212,7 +318,10 @@ describe('EntityDetail relations', () => {
 	it('opens a related object in the objects list', () => {
 		const state = page(EntityDetail)
 		state.viewObject({ objectId: 'abc' })
-		expect(state.$router.push).toHaveBeenCalledWith({ path: '/objects', query: { id: 'abc' } })
+		expect(state.$router.push).toHaveBeenCalledWith({
+			path: '/objects',
+			query: { id: 'abc' },
+		})
 	})
 
 	it('does not navigate for a relation without an object', () => {

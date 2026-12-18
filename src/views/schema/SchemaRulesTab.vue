@@ -259,7 +259,10 @@ export default {
 			this.error = ''
 
 			try {
-				await setRuleEnabled(this.schemaReference, rule.id, enabled)
+				await setRuleEnabled(
+					{ schema: this.schemaReference, ruleId: rule.id },
+					enabled,
+				)
 				await this.reloadRules()
 			} catch (failure) {
 				this.error = messageFor(

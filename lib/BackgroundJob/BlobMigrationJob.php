@@ -110,6 +110,7 @@ class BlobMigrationJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$run = new BlobMigrationRun(container: $this->container);
 		$run->logger->info(message: '[BlobMigrationJob] Starting blob-to-magic migration batch', context: ['file' => __FILE__, 'line' => __LINE__]);

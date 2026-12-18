@@ -293,6 +293,7 @@ class AccessLink extends Entity implements JsonSerializable, AccessLinkInterface
 	 *
 	 * @spec openspec/specs/public-access-links/spec.md
 	 */
+	#[\Override]
 	public function getSubjectType(): ?string {
 		return $this->subjectType;
 	}//end getSubjectType()
@@ -304,6 +305,7 @@ class AccessLink extends Entity implements JsonSerializable, AccessLinkInterface
 	 *
 	 * @spec openspec/specs/public-access-links/spec.md
 	 */
+	#[\Override]
 	public function getSubjectId(): ?string {
 		return $this->subjectId;
 	}//end getSubjectId()
@@ -315,6 +317,7 @@ class AccessLink extends Entity implements JsonSerializable, AccessLinkInterface
 	 *
 	 * @spec openspec/specs/public-access-links/spec.md
 	 */
+	#[\Override]
 	public function getCreatedBy(): ?string {
 		return $this->createdBy;
 	}//end getCreatedBy()
@@ -472,6 +475,7 @@ class AccessLink extends Entity implements JsonSerializable, AccessLinkInterface
 	 *
 	 * @spec openspec/specs/public-access-links/spec.md
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return array_merge($this->subjectJson(), $this->journeyJson(), $this->lifecycleJson());
 	}//end jsonSerialize()

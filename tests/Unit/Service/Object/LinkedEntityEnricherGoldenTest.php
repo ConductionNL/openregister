@@ -34,6 +34,7 @@ use RuntimeException;
  *
  * @covers \OCA\OpenRegister\Service\Object\LinkedEntityEnricher
  * @uses \OCA\OpenRegister\Service\Object\LinkedEntityQuery
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class LinkedEntityEnricherGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/linked-entity-enricher-golden.json';

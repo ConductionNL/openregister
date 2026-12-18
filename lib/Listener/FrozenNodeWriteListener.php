@@ -165,6 +165,7 @@ class FrozenNodeWriteListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		foreach ($this->nodesOf(event: $event) as $node) {
 			$refusal = $this->refusalFor(node: $node);

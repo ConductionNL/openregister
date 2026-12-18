@@ -52,6 +52,7 @@ final class MigrationPackDefinitions implements MigrationPackDefinitionsInterfac
 	 *
 	 * @spec openspec/specs/register-service-extensions/spec.md
 	 */
+	#[\Override]
 	public function definitionBySlug(string $packSlug): array {
 		return $this->packs->findByPackSlug(packSlug: $packSlug)->getDefinitionArray();
 	}//end definitionBySlug()

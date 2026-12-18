@@ -39,6 +39,14 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\AppHost\Routes
  * @covers \OCA\OpenRegister\Command\AdoptLeafOrganisationsCommand
  * @uses \OCA\OpenRegister\Db\Organisation
+ * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
+ * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectSelection
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
+ * @uses \OCA\OpenRegister\Contract\SearchOptions
  */
 final class JourneyAndQueryHelpersTest extends TestCase {
 

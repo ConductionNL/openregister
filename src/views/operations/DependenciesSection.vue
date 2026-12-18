@@ -26,7 +26,10 @@
 				}}
 			</NcNoteCard>
 
-			<NcNoteCard v-if="pressureLine.attention" type="warning" class="dependenciesPressure">
+			<NcNoteCard
+				v-if="pressureLine.attention"
+				type="warning"
+				class="dependenciesPressure">
 				{{ pressureLine.text }}
 			</NcNoteCard>
 			<p v-else class="dependenciesPressure">
@@ -83,9 +86,23 @@ import { NcButton, NcNoteCard } from '@nextcloud/vue'
  * The line per database pressure state: its words, and whether it wants attention.
  */
 const PRESSURE_LINES = {
-	off: { text: () => t('openregister', 'Shedding under database pressure is switched off.'), attention: false },
-	pressed: { text: () => t('openregister', 'The database is under pressure: heavy requests such as exports are refused for now.'), attention: true },
-	calm: { text: () => t('openregister', 'The database is not under pressure.'), attention: false },
+	off: {
+		text: () =>
+			t('openregister', 'Shedding under database pressure is switched off.'),
+		attention: false,
+	},
+	pressed: {
+		text: () =>
+			t(
+				'openregister',
+				'The database is under pressure: heavy requests such as exports are refused for now.',
+			),
+		attention: true,
+	},
+	calm: {
+		text: () => t('openregister', 'The database is not under pressure.'),
+		attention: false,
+	},
 }
 
 /**
@@ -108,6 +125,34 @@ function pressureState(pressure) {
  *
  * @spec openspec/specs/load-shedding/spec.md
  */
+/**
+ * The breakers and the pressure in a dependencies answer, with the defaults
+ * for what it leaves out.
+ *
+ * @param {object|null} data The answer body.
+ * @return {{dependencies: Array<object>, pressure: object, shared: boolean}} The state.
+ */
+function dependenciesState(data) {
+	const body = data || {}
+	return {
+		dependencies: Array.isArray(body.dependencies) ? body.dependencies : [],
+		pressure: body.pressure || { enabled: true, underPressure: false },
+		shared: body.shared !== false,
+	}
+}
+
+/**
+ * The url that closes one breaker.
+ *
+ * @param {string} key The breaker key.
+ * @return {string} The url.
+ */
+function resetUrl(key) {
+	return generateUrl(
+		`/apps/openregister/api/v1/operations/dependencies/${encodeURIComponent(key)}/reset`,
+	)
+}
+
 export default {
 	name: 'DependenciesSection',
 
@@ -216,11 +261,10 @@ export default {
 			this.error = ''
 
 			try {
-				const answer = await axios.get(generateUrl('/apps/openregister/api/v1/operations/dependencies'))
-				const data = answer.data || {}
-				this.dependencies = Array.isArray(data.dependencies) ? data.dependencies : []
-				this.pressure = data.pressure || { enabled: true, underPressure: false }
-				this.shared = data.shared !== false
+				const answer = await axios.get(
+					generateUrl('/apps/openregister/api/v1/operations/dependencies'),
+				)
+				Object.assign(this, dependenciesState(answer.data))
 				this.loaded = true
 			} catch {
 				this.error = t('openregister', 'The dependencies could not be read.')
@@ -239,12 +283,11 @@ export default {
 			this.error = ''
 
 			try {
-				await axios.post(
-					generateUrl(`/apps/openregister/api/v1/operations/dependencies/${encodeURIComponent(key)}/reset`),
-				)
+				await axios.post(resetUrl(key))
 				await this.load()
 			} catch (exception) {
-				this.error = (exception.response || {}).data?.error
+				this.error =
+					exception.response?.data?.error
 					|| t('openregister', 'That did not go through.')
 			} finally {
 				this.resetting = null

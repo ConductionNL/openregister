@@ -45,6 +45,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\NewConversation;
 use OCA\OpenRegister\Notifications\Db\MessageMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -510,7 +511,7 @@ class ChatController extends Controller implements ChatFamilyControllerInterface
 	 *     messages?: list<array{content: null|string, conversationId: int|null,
 	 *     created: null|string, id: int, role: null|string, sources: array|null,
 	 *     uuid: null|string}>, total?: int, conversationId?: int},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
@@ -570,12 +571,30 @@ class ChatController extends Controller implements ChatFamilyControllerInterface
 			);
 		}
 
-		if ($this->conversationMapper->find($conversationId)->getUserId() !== $this->userId) {
+		try {
+			$owner = $this->conversationMapper->find($conversationId)->getUserId();
+		} catch (DoesNotExistException) {
+			return $this->conversationNotFound();
+		}
+
+		if ($owner !== $this->userId) {
 			return $this->accessDenied();
 		}
 
 		return null;
 	}//end refuseConversation()
+
+	/**
+	 * The 404 response for a conversation that does not exist.
+	 *
+	 * @return JSONResponse The refusal
+	 */
+	private function conversationNotFound(): JSONResponse {
+		return new JSONResponse(
+			data: $this->errorBody(error: $this->l10n->t('Conversation not found'), message: $this->l10n->t('The requested conversation does not exist')),
+			statusCode: 404
+		);
+	}//end conversationNotFound()
 
 	/**
 	 * The 403 response for a conversation the current user does not own.
@@ -598,7 +617,7 @@ class ChatController extends Controller implements ChatFamilyControllerInterface
 	 * @psalm-return JSONResponse<200|400|403|500,
 	 *     array{error?: 'Access denied'|'Failed to clear conversation'|
 	 *     'Missing conversationId', message: string, conversationId?: int},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
@@ -683,7 +702,12 @@ class ChatController extends Controller implements ChatFamilyControllerInterface
 			);
 		}
 
-		$conversation = $this->conversationMapper->findByUuid($conversationUuid);
+		try {
+			$conversation = $this->conversationMapper->findByUuid($conversationUuid);
+		} catch (DoesNotExistException) {
+			return $this->conversationNotFound();
+		}
+
 		if ($conversation->getUserId() !== $this->userId) {
 			return $this->accessDenied();
 		}
@@ -701,7 +725,13 @@ class ChatController extends Controller implements ChatFamilyControllerInterface
 	 * @return JSONResponse The saved feedback, or 404 when the message is not in the conversation
 	 */
 	private function saveFeedback(Entity&ConversationInterface $conversation, array $input): JSONResponse {
-		if ($this->messageMapper->find($input['messageId'])->getConversationId() !== $conversation->getId()) {
+		try {
+			$messageConversation = $this->messageMapper->find($input['messageId'])->getConversationId();
+		} catch (DoesNotExistException) {
+			$messageConversation = null;
+		}
+
+		if ($messageConversation !== $conversation->getId()) {
 			return $this->feedbackError(
 				texts: [$this->l10n->t('Message not found'), $this->l10n->t('Message does not belong to this conversation')],
 				statusCode: 404
@@ -865,7 +895,7 @@ class ChatController extends Controller implements ChatFamilyControllerInterface
 	 * @psalm-return JSONResponse<200|500,
 	 *     array{error?: 'Failed to get chat statistics', message?: string,
 	 *     total_agents?: int, total_conversations?: int, total_messages?: int},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */

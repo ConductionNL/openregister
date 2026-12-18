@@ -9,7 +9,10 @@
  */
 import UploadSchema from './UploadSchema.vue'
 
-jest.mock('@codemirror/lang-json', () => ({ json: jest.fn(), jsonParseLinter: jest.fn() }))
+jest.mock('@codemirror/lang-json', () => ({
+	json: jest.fn(),
+	jsonParseLinter: jest.fn(),
+}))
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, s) => s }))
 jest.mock('@nextcloud/vue', () => ({}))
 jest.mock('vue-codemirror6', () => ({}))
@@ -31,11 +34,16 @@ const { navigationStore, schemaStore } = jest.requireMock('../../store/store.js'
  */
 function modal() {
 	const vm = UploadSchema.data()
-	for (const [name, fn] of Object.entries(UploadSchema.methods)) vm[name] = fn.bind(vm)
+	for (const [name, fn] of Object.entries(UploadSchema.methods))
+		vm[name] = fn.bind(vm)
 	return vm
 }
 
-const flush = () => new Promise((resolve) => jest.requireActual('timers').setImmediate(resolve))
+function flush() {
+	return new Promise((resolve) =>
+		jest.requireActual('timers').setImmediate(resolve),
+	)
+}
 
 beforeEach(() => {
 	jest.clearAllMocks()
@@ -58,7 +66,10 @@ describe('UploadSchema', () => {
 		vm.schema = { json: '{\n  "title": "Person"\n}', url: '' }
 		vm.uploadSchema()
 		expect(vm.loading).toBe(true)
-		expect(schemaStore.uploadSchema).toHaveBeenCalledWith({ json: '{"title":"Person"}', url: '' })
+		expect(schemaStore.uploadSchema).toHaveBeenCalledWith({
+			json: '{"title":"Person"}',
+			url: '',
+		})
 		await flush()
 		expect(vm.success).toBe(true)
 		expect(vm.loading).toBe(false)
@@ -93,8 +104,20 @@ describe('UploadSchema', () => {
 
 	it('resets everything on close', () => {
 		const vm = modal()
-		Object.assign(vm, { success: true, loading: true, error: 'x', hasUpdated: true, schema: { json: '[]', url: 'u' } })
+		Object.assign(vm, {
+			success: true,
+			loading: true,
+			error: 'x',
+			hasUpdated: true,
+			schema: { json: '[]', url: 'u' },
+		})
 		vm.closeModal()
-		expect(vm).toMatchObject({ success: null, loading: false, error: false, hasUpdated: false, schema: { json: '{}', url: '' } })
+		expect(vm).toMatchObject({
+			success: null,
+			loading: false,
+			error: false,
+			hasUpdated: false,
+			schema: { json: '{}', url: '' },
+		})
 	})
 })

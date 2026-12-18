@@ -17,31 +17,47 @@ describe('indexFindings', () => {
 				{ slug: 'index-chunk-orphaned', count: 0 },
 			],
 		}
-		expect(indexFindings(answer).map((f) => f.slug)).toEqual(['index-file-missing', 'index-chunk-orphaned'])
+		expect(indexFindings(answer).map((f) => f.slug)).toEqual([
+			'index-file-missing',
+			'index-chunk-orphaned',
+		])
 		expect(indexFindings(null)).toEqual([])
 	})
 })
 
 describe('reindexBody', () => {
 	it('sends a list of ids when the form names any', () => {
-		expect(reindexBody({ register: '1', schema: '2', ids: 'a, b\nc' })).toEqual({ ids: ['a', 'b', 'c'] })
+		expect(reindexBody({ register: '1', schema: '2', ids: 'a, b\nc' })).toEqual({
+			ids: ['a', 'b', 'c'],
+		})
 	})
 
 	it('sends the register and schema otherwise', () => {
-		expect(reindexBody({ register: ' 1 ', schema: '2', ids: '  ' })).toEqual({ register: '1', schema: '2' })
+		expect(reindexBody({ register: ' 1 ', schema: '2', ids: '  ' })).toEqual({
+			register: '1',
+			schema: '2',
+		})
 	})
 })
 
 describe('runProgress', () => {
 	it('reads the run row, and the started total before the job ran', () => {
-		expect(runProgress({ processed: 3, total: 3, failed: 0 }, { total: 3 })).toEqual({ processed: 3, total: 3, failed: 0 })
-		expect(runProgress(null, { total: 3 })).toEqual({ processed: 0, total: 3, failed: 0 })
+		expect(
+			runProgress({ processed: 3, total: 3, failed: 0 }, { total: 3 }),
+		).toEqual({ processed: 3, total: 3, failed: 0 })
+		expect(runProgress(null, { total: 3 })).toEqual({
+			processed: 0,
+			total: 3,
+			failed: 0,
+		})
 	})
 })
 
 describe('planLine', () => {
 	it('names the action and the rows it touches', () => {
-		expect(planLine({ action: 'Delete the chunks.', count: 2 })).toBe('Delete the chunks. (2)')
+		expect(planLine({ action: 'Delete the chunks.', count: 2 })).toBe(
+			'Delete the chunks. (2)',
+		)
 		expect(planLine(null)).toBe('')
 	})
 })

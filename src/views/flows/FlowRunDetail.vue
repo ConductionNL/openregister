@@ -482,7 +482,11 @@ import {
 	shortUuid,
 	stepRows,
 } from './flowDetail.js'
-import { flowPageHelpers, flowVersionLabel, flowVersionRetiredStatus } from './flowPageHelpers.js'
+import {
+	flowPageHelpers,
+	flowVersionLabel,
+	flowVersionRetiredStatus,
+} from './flowPageHelpers.js'
 import { flowPageMethods } from './flowPageMethods.js'
 
 /**
@@ -652,7 +656,10 @@ export default {
 			if (!this.run) {
 				return null
 			}
-			const step = failedStep(this.run, { ordered: this.ordered, names: this.names })
+			const step = failedStep(this.run, {
+				ordered: this.ordered,
+				names: this.names,
+			})
 			if (step) {
 				return { title: stoppedAtTitle(step), error: step.error }
 			}
@@ -686,7 +693,7 @@ export default {
 		subjects() {
 			const rows = []
 			const seen = new Set()
-			const add = (key, uuid, register, schema) => {
+			const add = (key, { uuid, register, schema }) => {
 				if (!uuid || seen.has(uuid)) {
 					return
 				}
@@ -697,14 +704,13 @@ export default {
 					where: register && schema ? `${register} › ${schema}` : key,
 				})
 			}
-			add(
-				'subject',
-				this.run?.subjectUuid,
-				this.run?.subjectRegister,
-				this.run?.subjectSchema,
-			)
+			add('subject', {
+				uuid: this.run?.subjectUuid,
+				register: this.run?.subjectRegister,
+				schema: this.run?.subjectSchema,
+			})
 			for (const [role, subject] of Object.entries(this.run?.subjects || {})) {
-				add(role, subject?.uuid, subject?.register, subject?.schema)
+				add(role, subject || {})
 			}
 			return rows
 		},
@@ -802,7 +808,9 @@ export default {
 			return Promise.all([
 				...this.fetchFlowPanels(flowId),
 				this.quietGet('/apps/openregister/api/v1/flow/node-catalog'),
-				this.quietGet(`/apps/openregister/api/v1/flow-runs/${this.uuid}/objects`),
+				this.quietGet(
+					`/apps/openregister/api/v1/flow-runs/${this.uuid}/objects`,
+				),
 				this.quietGet('/apps/openregister/api/v1/flow-tasks', {
 					runUuid: this.uuid,
 					scope: 'all',

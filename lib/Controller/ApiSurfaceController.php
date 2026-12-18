@@ -137,7 +137,7 @@ class ApiSurfaceController extends Controller {
 	 *
 	 * @return JSONResponse The capabilities.
 	 *
-	 * @psalm-return JSONResponse<200, array<string, mixed>, array<never, never>>
+	 * @psalm-return JSONResponse<200, array<string, mixed>, array{}>
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-the-instance-publishes-its-capabilities-and-its-limits-req-avs-002
 	 *
@@ -163,7 +163,7 @@ class ApiSurfaceController extends Controller {
 	 *
 	 * @return JSONResponse The version list.
 	 *
-	 * @psalm-return JSONResponse<200, array<string, mixed>, array<never, never>>
+	 * @psalm-return JSONResponse<200, array<string, mixed>, array{}>
 	 *
 	 * @spec openspec/specs/openapi-generation/spec.md#requirement-two-contract-versions-are-served-at-once-with-a-declared-lifecycle-req-avs-005
 	 *
@@ -197,7 +197,7 @@ class ApiSurfaceController extends Controller {
 	 *
 	 * @return JSONResponse The description, or the refusal.
 	 *
-	 * @psalm-return JSONResponse<200|404|410|500, array<string, mixed>, array<never, never>>
+	 * @psalm-return JSONResponse<200|404|410|500, array<string, mixed>, array{}>
 	 *
 	 * @spec openspec/specs/openapi-generation/spec.md#requirement-two-contract-versions-are-served-at-once-with-a-declared-lifecycle-req-avs-005
 	 *

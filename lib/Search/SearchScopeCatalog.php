@@ -27,7 +27,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Search;
 
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\Search\SearchScopesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
 use OCP\IL10N;
@@ -47,15 +47,15 @@ class SearchScopeCatalog implements SearchScopesInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param SchemaCatalogInterface                $catalog  Schemas (the searchable flag) and registers (ownership).
-	 * @param LoggerInterface                       $logger   Where a description that cannot be built is reported.
-	 * @param AppDeepLinksInterface|null            $deepLink The (register, schema) pairs each app claims; null claims none.
-	 * @param IL10N|null                            $l10n     Names the OpenRegister provider identity; null offers no identities.
+	 * @param RegisterSchemaCatalogInterface $catalog  Schemas (the searchable flag) and registers (ownership).
+	 * @param LoggerInterface                $logger   Where a description that cannot be built is reported.
+	 * @param AppDeepLinksInterface|null     $deepLink The (register, schema) pairs each app claims; null claims none.
+	 * @param IL10N|null                     $l10n     Names the OpenRegister provider identity; null offers no identities.
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md
 	 */
 	public function __construct(
-		private readonly SchemaCatalogInterface $catalog,
+		private readonly RegisterSchemaCatalogInterface $catalog,
 		private readonly LoggerInterface $logger,
 		private readonly ?AppDeepLinksInterface $deepLink = null,
 		private readonly ?IL10N $l10n = null,
@@ -95,6 +95,7 @@ class SearchScopeCatalog implements SearchScopesInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
 	 */
+	#[\Override]
 	public function providers(array $rows): array {
 		if ($this->l10n === null || empty($rows) === true) {
 			return [];
@@ -152,6 +153,7 @@ class SearchScopeCatalog implements SearchScopesInterface {
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
 	 */
+	#[\Override]
 	public function describe(): array {
 		try {
 			return $this->describeSearchable();

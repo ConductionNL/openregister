@@ -61,6 +61,7 @@ class CaseRunTerminalListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-a-human-plan-item-is-realised-by-a-task-and-a-stage-may-be-realised-by-a-flow-run
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof FlowRunTerminalEvent === false) {
 			return;

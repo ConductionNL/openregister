@@ -50,6 +50,7 @@ use Symfony\Component\Console\Tester\CommandTester;
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Retention\ExpiredTableSweep::class)]
 final class ExpirySweepCommandTest extends TestCase {
 
 	/**

@@ -17,22 +17,34 @@
 			{{ t('openregister', 'No seed has run yet') }}
 		</p>
 		<template v-else-if="report !== null">
-			<p class="seedReportStatus" :class="'seedReportStatus--' + report.status">
+			<p
+				class="seedReportStatus"
+				:class="'seedReportStatus--' + report.status">
 				{{ statusLabel }}
 			</p>
 			<p class="seedReportLine">
-				{{ t('openregister', 'Last run: {moment}', { moment: momentLabel }) }}
+				{{
+					t('openregister', 'Last run: {moment}', { moment: momentLabel })
+				}}
 			</p>
 			<p v-if="report.directory" class="seedReportLine">
-				{{ t('openregister', 'Read from {directory}', { directory: report.directory }) }}
+				{{
+					t('openregister', 'Read from {directory}', {
+						directory: report.directory,
+					})
+				}}
 			</p>
 			<p class="seedReportLine">
 				{{
-					t('openregister', 'Imported {imported}, skipped {skipped}, failed {failed}', {
-						imported: totals.imported,
-						skipped: totals.skipped,
-						failed: totals.failed,
-					})
+					t(
+						'openregister',
+						'Imported {imported}, skipped {skipped}, failed {failed}',
+						{
+							imported: totals.imported,
+							skipped: totals.skipped,
+							failed: totals.failed,
+						},
+					)
 				}}
 			</p>
 			<ul v-if="lines.length > 0" class="seedReportFailures">
@@ -116,12 +128,23 @@ export default {
 		 * @return {Array<string>} The lines
 		 */
 		lines() {
-			const problems = Array.isArray(this.report?.problems) ? this.report.problems.map(String) : []
+			const problems = Array.isArray(this.report?.problems)
+				? this.report.problems.map(String)
+				: []
 			const files = Array.isArray(this.report?.files) ? this.report.files : []
-			const failures = files.flatMap((file) => (Array.isArray(file?.failures) ? file.failures : []))
-				.map((failure) => [failure.file, [failure.entity, failure.slug].filter(Boolean).join(' '), failure.reason]
-					.filter(Boolean)
-					.join(': '))
+			const failures = files
+				.flatMap((file) =>
+					Array.isArray(file?.failures) ? file.failures : [],
+				)
+				.map((failure) =>
+					[
+						failure.file,
+						[failure.entity, failure.slug].filter(Boolean).join(' '),
+						failure.reason,
+					]
+						.filter(Boolean)
+						.join(': '),
+				)
 
 			return [...problems, ...failures]
 		},
@@ -142,9 +165,12 @@ export default {
 		async load() {
 			this.error = false
 			try {
-				const response = await axios.get(generateUrl('/apps/openregister/api/v1/settings/seed'))
+				const response = await axios.get(
+					generateUrl('/apps/openregister/api/v1/settings/seed'),
+				)
 				const report = response.data?.report
-				this.report = report !== null && typeof report === 'object' ? report : null
+				this.report =
+					report !== null && typeof report === 'object' ? report : null
 			} catch {
 				this.report = null
 				this.error = true

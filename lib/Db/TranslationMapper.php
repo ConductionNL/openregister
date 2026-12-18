@@ -66,6 +66,7 @@ class TranslationMapper extends QBMapper implements
 	 *
 	 * @return Translation Persisted translation row.
 	 */
+	#[\Override]
 	public function upsert(TranslationSlot $slot, TranslationEdit $edit): Translation {
 		$existing = $this->findOne(slot: $slot);
 		$entity = $existing ?? new Translation();
@@ -143,6 +144,7 @@ class TranslationMapper extends QBMapper implements
 	 *
 	 * @return Translation|null Matching row, or null when not found.
 	 */
+	#[\Override]
 	public function findOne(TranslationSlot $slot): ?Translation {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -164,6 +166,7 @@ class TranslationMapper extends QBMapper implements
 	 *
 	 * @spec openspec/specs/i18n-source-of-truth/spec.md
 	 */
+	#[\Override]
 	public function rowStatus(TranslationSlot $slot): ?string {
 		$row = $this->findOne(slot: $slot);
 		if ($row === null) {
@@ -185,6 +188,7 @@ class TranslationMapper extends QBMapper implements
 	 *
 	 * @spec openspec/specs/i18n-source-of-truth/spec.md
 	 */
+	#[\Override]
 	public function rowStatusesFor(array $objectUuids, string $language): array {
 		$statuses = [];
 		foreach (array_chunk(array_values(array_unique($objectUuids)), 500) as $chunk) {
@@ -227,6 +231,7 @@ class TranslationMapper extends QBMapper implements
 	 *
 	 * @return Translation[]
 	 */
+	#[\Override]
 	public function findByObject(string $objectUuid): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -242,6 +247,7 @@ class TranslationMapper extends QBMapper implements
 	 *
 	 * @return int Number of rows deleted.
 	 */
+	#[\Override]
 	public function deleteByObject(string $objectUuid): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->delete('openregister_translations')
@@ -259,6 +265,7 @@ class TranslationMapper extends QBMapper implements
 	 *
 	 * @return array<string, int>
 	 */
+	#[\Override]
 	public function getCompletenessByObject(string $objectUuid): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('language')
@@ -288,6 +295,7 @@ class TranslationMapper extends QBMapper implements
 	 *
 	 * @spec openspec/specs/register-i18n/spec.md
 	 */
+	#[\Override]
 	public function getCompletenessByObjects(array $objectUuids): array {
 		$out = [];
 		foreach (array_chunk(array_values(array_unique($objectUuids)), 1000) as $chunk) {
@@ -332,6 +340,7 @@ class TranslationMapper extends QBMapper implements
 	 *
 	 * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-3
 	 */
+	#[\Override]
 	public function search(TranslationFilter $filter, ?string $query, int $limit, bool $isOutOfDate): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -356,6 +365,7 @@ class TranslationMapper extends QBMapper implements
 	 *
 	 * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-2
 	 */
+	#[\Override]
 	public function markDerivedOutdated(TranslationSlot $source): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->update('openregister_translations')
@@ -386,6 +396,7 @@ class TranslationMapper extends QBMapper implements
 	 *
 	 * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-1
 	 */
+	#[\Override]
 	public function backfillSourceLanguage(array $registerDefaults, int $batchSize = 1000): int {
 		if (count($registerDefaults) === 0) {
 			return $this->fillEmptySourceLanguage();
@@ -482,6 +493,7 @@ class TranslationMapper extends QBMapper implements
 	 *
 	 * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-1
 	 */
+	#[\Override]
 	public function countMissingSourceLanguage(): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select($qb->createFunction('COUNT(*) AS pending'))
@@ -504,6 +516,7 @@ class TranslationMapper extends QBMapper implements
 	 *
 	 * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-3
 	 */
+	#[\Override]
 	public function getDominantSourceLanguage(string $objectUuid): ?string {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('source_language')
@@ -532,6 +545,7 @@ class TranslationMapper extends QBMapper implements
 	 *
 	 * @return string[] List of object_uuids missing at least one translation
 	 */
+	#[\Override]
 	public function findObjectsMissingLanguage(LanguageCoverageCheck $check): array {
 		$language = $check->language;
 		$properties = $check->properties;

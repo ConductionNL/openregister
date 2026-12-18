@@ -118,7 +118,7 @@ class LlmSettingsController extends Controller {
 	 *
 	 * @return JSONResponse LLM settings
 	 *
-	 * @psalm-return JSONResponse<200|500, array, array<never, never>>
+	 * @psalm-return JSONResponse<200|500, array, array{}>
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
@@ -187,7 +187,7 @@ class LlmSettingsController extends Controller {
 	 * @psalm-return JSONResponse<200|500,
 	 *     array{success: bool, error?: string,
 	 *     message?: 'LLM settings updated successfully', data?: array},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
 	 *
@@ -242,9 +242,9 @@ class LlmSettingsController extends Controller {
 	 * @return JSONResponse Test result with chat response
 	 *
 	 * @psalm-return JSONResponse<200|400, array<array-key, mixed>,
-	 *     array<never, never>>|JSONResponse<400,
+	 *     array{}>|JSONResponse<400,
 	 *     array{success: false, error: string, message: string},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
 	 *
@@ -347,7 +347,7 @@ class LlmSettingsController extends Controller {
 	 *     array{success: bool, error?: string,
 	 *     models: list<array{description: mixed|string, id: 'unknown'|mixed,
 	 *     modified: mixed|null, name: 'unknown'|mixed, size: 0|mixed}>,
-	 *     count?: int<0, max>}, array<never, never>>
+	 *     count?: int<0, max>}, array{}>
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
@@ -543,7 +543,7 @@ class LlmSettingsController extends Controller {
 	 *
 	 * @psalm-return JSONResponse<200|500,
 	 *     array{success: bool, error?: string, message?: string, deleted?: int},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
 	 *
@@ -572,7 +572,7 @@ class LlmSettingsController extends Controller {
 	 *
 	 * @return JSONResponse The getVectorStats() shape plus a success flag
 	 *
-	 * @psalm-return JSONResponse<200|500, array<string, mixed>, array<never, never>>
+	 * @psalm-return JSONResponse<200|500, array<string, mixed>, array{}>
 	 *
 	 * @spec openspec/specs/vector-embeddings/spec.md#requirement-the-system-must-expose-database-vector-statistics-and-surface-embedding-model-rotation-needs-over-the-llm-settings-routes
 	 */

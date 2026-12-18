@@ -52,6 +52,7 @@ final class HandoffDeclarationChecksListener implements IEventListener, HandoffD
 	 *
 	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof SchemaDeclarationChecksInterface) === false) {
 			return;

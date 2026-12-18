@@ -26,10 +26,15 @@ const ADMIN = process.env.ADMIN_USER || process.env.OR_USER || 'admin'
 const ADMIN_PASS = process.env.ADMIN_PASSWORD || process.env.OR_PASS || 'admin'
 const RUN = Math.random().toString(36).slice(2, 10)
 const API = '/index.php/apps/openregister/api'
-const SEND_AT = new Date(Date.now() + 7 * 24 * 3600 * 1000).toISOString().replace(/\.\d{3}Z$/, '+00:00')
+const SEND_AT = new Date(Date.now() + 7 * 24 * 3600 * 1000)
+	.toISOString()
+	.replace(/\.\d{3}Z$/, '+00:00')
 
 /** Build an API context authenticated as one user. */
-async function contextFor(user: string, password: string): Promise<APIRequestContext> {
+async function contextFor(
+	user: string,
+	password: string,
+): Promise<APIRequestContext> {
 	return pwRequest.newContext({
 		baseURL: BASE,
 		extraHTTPHeaders: {
@@ -56,7 +61,9 @@ test.describe('a message scheduled on a case', () => {
 		const response = await admin.get(`${casePath()}/audit-trails?_limit=100`)
 		expect(response.status(), await response.text()).toBe(200)
 
-		return ((await response.json()).results as Array<{ action: string }>).map((entry) => entry.action)
+		return ((await response.json()).results as Array<{ action: string }>).map(
+			(entry) => entry.action,
+		)
 	}
 
 	test.beforeAll(async () => {
@@ -64,14 +71,26 @@ test.describe('a message scheduled on a case', () => {
 		register = `e2e-sm-${RUN}`
 		schema = `e2e-sm-zaak-${RUN}`
 		const sch = await admin.post(`${API}/schemas`, {
-			data: { title: `e2e zaak ${RUN}`, slug: schema, properties: { title: { type: 'string' } } },
+			data: {
+				title: `e2e zaak ${RUN}`,
+				slug: schema,
+				properties: { title: { type: 'string' } },
+			},
 		})
 		expect(sch.ok(), `schema: ${await sch.text()}`).toBeTruthy()
 		schemaId = String((await sch.json()).id)
-		const reg = await admin.post(`${API}/registers`, { data: { title: `e2e scheduled messages ${RUN}`, slug: register, schemas: [Number(schemaId)] } })
+		const reg = await admin.post(`${API}/registers`, {
+			data: {
+				title: `e2e scheduled messages ${RUN}`,
+				slug: register,
+				schemas: [Number(schemaId)],
+			},
+		})
 		expect(reg.ok(), `register: ${await reg.text()}`).toBeTruthy()
 		registerId = String((await reg.json()).id)
-		const created = await admin.post(`${API}/objects/${register}/${schema}`, { data: { title: 'Aanvraag parkeervergunning' } })
+		const created = await admin.post(`${API}/objects/${register}/${schema}`, {
+			data: { title: 'Aanvraag parkeervergunning' },
+		})
 		expect(created.ok(), `case: ${await created.text()}`).toBeTruthy()
 		const body = await created.json()
 		caseId = String(body.id ?? body['@self'].id)
@@ -120,7 +139,9 @@ test.describe('a message scheduled on a case', () => {
 	})
 
 	test('the handler cancels it; it reads cancelled and cannot be cancelled again', async () => {
-		const cancelled = await admin.post(`${casePath()}/messages/${messageId}/cancel`)
+		const cancelled = await admin.post(
+			`${casePath()}/messages/${messageId}/cancel`,
+		)
 		expect(cancelled.status(), await cancelled.text()).toBe(200)
 		expect((await cancelled.json()).state).toBe('cancelled')
 
@@ -128,7 +149,9 @@ test.describe('a message scheduled on a case', () => {
 		expect(again.status()).toBe(409)
 
 		const list = await (await admin.get(`${casePath()}/messages`)).json()
-		expect(list.results.map((m: { state: string }) => m.state)).toEqual(['cancelled'])
+		expect(list.results.map((m: { state: string }) => m.state)).toEqual([
+			'cancelled',
+		])
 
 		expect(await auditActions()).toContain('message.cancelled')
 	})

@@ -100,6 +100,7 @@ class RelationTypeResolver implements RelationTypeResolverInterface {
 	 *
 	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
+	#[\Override]
 	public function descriptors(?Schema $schema, string $language = 'nl'): array {
 		if ($schema === null) {
 			return [];

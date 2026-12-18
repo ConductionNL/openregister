@@ -43,6 +43,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Case\CaseTimerArmRun
  * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerAct
  * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerValues
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class CasePlanTimerRearmTest extends TestCase {
 

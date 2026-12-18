@@ -35,6 +35,7 @@ namespace OCA\OpenRegister\Service\ObjectSource;
 use OCA\OpenRegister\Db\MappingMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\ProviderUnavailableException;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectSourceProviderInterface;
 use OCA\OpenRegister\Service\Integration\ExternalIntegrationRouterInterface;
 use OCA\OpenRegister\Service\Integration\UpstreamRequest;
 use OCA\OpenRegister\Service\MappingService;
@@ -52,7 +53,7 @@ use Throwable;
  *
  * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
  */
-class OpenConnectorHttpProvider implements ObjectSourceProvider {
+class OpenConnectorHttpProvider implements ObjectSourceProviderInterface {
 	use CountsThroughFindAll;
 
 	/**
@@ -87,6 +88,7 @@ class OpenConnectorHttpProvider implements ObjectSourceProvider {
 	 *
 	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
 	 */
+	#[\Override]
 	public function getId(): string {
 		return self::ID;
 	}//end getId()
@@ -100,6 +102,7 @@ class OpenConnectorHttpProvider implements ObjectSourceProvider {
 	 *
 	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
 	 */
+	#[\Override]
 	public function isEnabled(): bool {
 		return true;
 	}//end isEnabled()
@@ -114,6 +117,7 @@ class OpenConnectorHttpProvider implements ObjectSourceProvider {
 	 *
 	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
 	 */
+	#[\Override]
 	public function find(SourcedTable $source, string $id): ?ObjectEntity {
 		$config = $source->config;
 		$record = $this->foundRecord(config: $config, key: $id);
@@ -298,6 +302,7 @@ class OpenConnectorHttpProvider implements ObjectSourceProvider {
 	 *
 	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
 	 */
+	#[\Override]
 	public function findAll(SourcedTable $source, array $query = []): array {
 		$config = $source->config;
 		$path   = trim((string)($config['findAll'] ?? ''));

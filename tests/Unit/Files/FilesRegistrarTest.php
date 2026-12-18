@@ -81,6 +81,7 @@ use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
  * @uses \OCA\OpenRegister\Service\FilesServiceBindings
  * @uses \OCA\OpenRegister\Files\Service\NoteTimeline
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Compat\DirectServiceAliases::class)]
 class FilesRegistrarTest extends TestCase
 {
     public function testEveryInterfaceIsBoundToItsImplementation(): void
@@ -94,7 +95,7 @@ class FilesRegistrarTest extends TestCase
             $expected[] = ['alias' => $contract, 'target' => $service];
         }
 
-        $this->assertCount(51, $expected);
+        $this->assertCount(57, $expected);
         $this->assertSame(ObjectFileAccess::class, FilesRegistrar::BINDINGS[ObjectFileRightsInterface::class]);
         // The image burners count to Files, so Files binds the Kernel page-images port (X94).
         $this->assertSame(PdfImageBurner::class, FilesRegistrar::BINDINGS[PdfPageImagesInterface::class]);
@@ -102,6 +103,12 @@ class FilesRegistrarTest extends TestCase
 
         // FileService's own contracts follow, from the Files map next to the service.
         foreach (FilesServiceBindings::BINDINGS as $contract => $service) {
+            $this->assertTrue(is_subclass_of($service, $contract), $service.' implements '.$contract);
+            $expected[] = ['alias' => $contract, 'target' => $service];
+        }
+
+        // Then the Files mappers, which FilesRegistrar wires through FilesMapperRegistrar.
+        foreach (\OCA\OpenRegister\Db\FilesMapperRegistrar::BINDINGS as $contract => $service) {
             $this->assertTrue(is_subclass_of($service, $contract), $service.' implements '.$contract);
             $expected[] = ['alias' => $contract, 'target' => $service];
         }

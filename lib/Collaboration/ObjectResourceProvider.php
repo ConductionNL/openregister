@@ -95,6 +95,7 @@ class ObjectResourceProvider implements IProvider {
 	 *
 	 * @spec openspec/specs/platform-collaboration-resources/spec.md#requirement-any-object-may-be-a-collaboration-resource-req-pcr-001
 	 */
+	#[\Override]
 	public function getType(): string {
 		return self::TYPE;
 	}//end getType()
@@ -112,6 +113,7 @@ class ObjectResourceProvider implements IProvider {
 	 * @spec openspec/specs/platform-collaboration-resources/spec.md#requirement-any-object-may-be-a-collaboration-resource-req-pcr-001
 	 * @spec openspec/changes/archive/2026-11-30-server-hands-out-versioned-paths/tasks.md
 	 */
+	#[\Override]
 	public function getResourceRichObject(IResource $resource): array {
 		$ref = self::parse(resourceId: $resource->getId());
 		if ($ref === null || $this->mayJoin(schemaId: $ref['schema']) === false) {
@@ -147,6 +149,7 @@ class ObjectResourceProvider implements IProvider {
 	 *
 	 * @spec openspec/specs/platform-collaboration-resources/spec.md#requirement-any-object-may-be-a-collaboration-resource-req-pcr-001
 	 */
+	#[\Override]
 	public function canAccessResource(IResource $resource, ?IUser $user): bool {
 		$ref = self::parse(resourceId: $resource->getId());
 		if ($ref === null || $user === null) {

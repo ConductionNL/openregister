@@ -26,7 +26,10 @@ const FROM_PAGE = {
 const FROM_API = {
 	total: 2,
 	active: { uuid: 'api-org', name: 'From the API' },
-	results: [{ uuid: 'api-org', name: 'From the API' }, { uuid: 'b', name: 'B' }],
+	results: [
+		{ uuid: 'api-org', name: 'From the API' },
+		{ uuid: 'b', name: 'B' },
+	],
 }
 
 /**
@@ -35,7 +38,11 @@ const FROM_API = {
  * @return {jest.Mock} The fetch mock.
  */
 function mockListFetch() {
-	const fn = jest.fn(async () => ({ ok: true, status: 200, json: async () => FROM_API }))
+	const fn = jest.fn(async () => ({
+		ok: true,
+		status: 200,
+		json: async () => FROM_API,
+	}))
 	global.fetch = fn
 	return fn
 }
@@ -47,7 +54,11 @@ function mockListFetch() {
  * @return {void}
  */
 function pageCarries(value) {
-	loadState.mockImplementation((app, key, fallback) => (app === 'openregister' && key === 'organisations' && value !== null ? value : fallback))
+	loadState.mockImplementation((app, key, fallback) =>
+		app === 'openregister' && key === 'organisations' && value !== null
+			? value
+			: fallback,
+	)
 }
 
 describe('organisation list from the page', () => {
@@ -85,7 +96,10 @@ describe('organisation list from the page', () => {
 		expect(fetchMock).toHaveBeenCalledTimes(1)
 		expect(fetchMock).toHaveBeenCalledWith(BASE, { method: 'GET' })
 		expect(answer.data).toEqual(FROM_API)
-		expect(store.organisationList.map((org) => org.uuid)).toEqual(['api-org', 'b'])
+		expect(store.organisationList.map((org) => org.uuid)).toEqual([
+			'api-org',
+			'b',
+		])
 	})
 
 	it('a page without the copy reads the endpoint as before', async () => {
@@ -109,11 +123,14 @@ describe('organisation list from the page', () => {
 		expect(takeOrganisationListFromPage()).toBeNull()
 	})
 
-	it.each([[null], ['a string'], [[{ uuid: 'x' }]], [{ results: 'not a list' }]])('ignores a page copy of %p', (state) => {
-		resetOrganisationListFromPage()
-		pageCarries(state)
-		expect(takeOrganisationListFromPage()).toBeNull()
-	})
+	it.each([[null], ['a string'], [[{ uuid: 'x' }]], [{ results: 'not a list' }]])(
+		'ignores a page copy of %p',
+		(state) => {
+			resetOrganisationListFromPage()
+			pageCarries(state)
+			expect(takeOrganisationListFromPage()).toBeNull()
+		},
+	)
 
 	it('a loadState failure falls back to the request', async () => {
 		loadState.mockImplementation(() => {

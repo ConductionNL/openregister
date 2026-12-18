@@ -97,6 +97,7 @@ class McpClientNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowNodeConf
 	 *
 	 * @spec openspec/specs/flow-mcp/spec.md#requirement-a-flow-step-calls-a-tool-on-an-external-mcp-server-req-fmcp-002
 	 */
+	#[\Override]
 	public function getId(): string {
 		return self::TYPE;
 	}//end getId()
@@ -108,6 +109,7 @@ class McpClientNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowNodeConf
 	 *
 	 * @spec openspec/specs/flow-mcp/spec.md#requirement-a-flow-step-calls-a-tool-on-an-external-mcp-server-req-fmcp-002
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return $this->l10n->t('Call an MCP tool');
 	}//end getDisplayName()
@@ -119,6 +121,7 @@ class McpClientNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowNodeConf
 	 *
 	 * @spec openspec/specs/flow-mcp/spec.md#requirement-a-flow-step-calls-a-tool-on-an-external-mcp-server-req-fmcp-002
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return $this->l10n->t('Call a tool on an external MCP server for each item and add its answer to the item.');
 	}//end getDescription()
@@ -130,6 +133,7 @@ class McpClientNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowNodeConf
 	 *
 	 * @spec openspec/specs/flow-mcp/spec.md#requirement-a-flow-step-calls-a-tool-on-an-external-mcp-server-req-fmcp-002
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return $this->urls->imagePath('core', 'actions/external.svg');
 	}//end getIcon()
@@ -143,6 +147,7 @@ class McpClientNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowNodeConf
 	 *
 	 * @spec openspec/specs/flow-mcp/spec.md#requirement-a-flow-step-calls-a-tool-on-an-external-mcp-server-req-fmcp-002
 	 */
+	#[\Override]
 	public function isAvailableForScope(int $scope): bool {
 		return in_array($scope, [IManager::SCOPE_ADMIN, IManager::SCOPE_USER], true);
 	}//end isAvailableForScope()
@@ -154,6 +159,7 @@ class McpClientNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowNodeConf
 	 *
 	 * @spec openspec/specs/flow-mcp/spec.md#requirement-a-flow-step-calls-a-tool-on-an-external-mcp-server-req-fmcp-002
 	 */
+	#[\Override]
 	public function configKeys(): array {
 		return ['serverUrl', 'toolName', 'arguments', 'credentialId', 'resultKey', 'continueOnToolError'];
 	}//end configKeys()
@@ -165,6 +171,7 @@ class McpClientNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowNodeConf
 	 *
 	 * @spec openspec/specs/flow-mcp/spec.md#requirement-a-flow-step-calls-a-tool-on-an-external-mcp-server-req-fmcp-002
 	 */
+	#[\Override]
 	public function configForm(): array {
 		return [...$this->callFields(), ...$this->answerFields()];
 	}//end configForm()
@@ -221,6 +228,7 @@ class McpClientNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowNodeConf
 	 *
 	 * @spec openspec/specs/flow-mcp/spec.md#requirement-a-flow-step-calls-a-tool-on-an-external-mcp-server-req-fmcp-002
 	 */
+	#[\Override]
 	public function validateConfig(array $config): void {
 		$this->assertServerUrl(config: $config);
 
@@ -289,6 +297,7 @@ class McpClientNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowNodeConf
 	 *
 	 * @spec openspec/specs/flow-mcp/spec.md#requirement-a-flow-step-calls-a-tool-on-an-external-mcp-server-req-fmcp-002
 	 */
+	#[\Override]
 	public function execute(FlowNodeCall $call): array {
 		if ($call->items === []) {
 			return [];
@@ -471,6 +480,7 @@ class McpClientNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowNodeConf
 	 *
 	 * @spec openspec/specs/flow-mcp/spec.md#requirement-a-flow-step-calls-a-tool-on-an-external-mcp-server-req-fmcp-002
 	 */
+	#[\Override]
 	public function getKind(): string {
 		return IFlowNodeTaxonomy::KIND_SERVICE_TASK;
 	}//end getKind()
@@ -482,6 +492,7 @@ class McpClientNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowNodeConf
 	 *
 	 * @spec openspec/specs/flow-mcp/spec.md#requirement-a-flow-step-calls-a-tool-on-an-external-mcp-server-req-fmcp-002
 	 */
+	#[\Override]
 	public function getCategory(): string {
 		return IFlowNodeTaxonomy::CATEGORY_INTEGRATIONS;
 	}//end getCategory()

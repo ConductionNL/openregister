@@ -69,6 +69,7 @@ class VocabularyDeclarationResolver implements VocabularyDeclarationResolverInte
 	 *
 	 * @spec openspec/specs/skos-concept-registers/spec.md
 	 */
+	#[\Override]
 	public function resolveDeclaration(DeclarationLookup $lookup): ?CodedPropertyDeclaration {
 		if ($lookup->schemaRef === '' || $lookup->property === '') {
 			return $this->unsavedDeclaration(schemeUri: $lookup->schemeUri);

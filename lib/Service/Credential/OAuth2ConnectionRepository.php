@@ -76,6 +76,7 @@ class OAuth2ConnectionRepository implements OAuth2ConnectionRepositoryInterface 
 	 *
 	 * @spec openspec/specs/credential-oauth2-connect/spec.md#requirement-re-authorisation-overrides-the-same-credential
 	 */
+	#[\Override]
 	public function findManageable(string $credentialId, string $uid): ?ObjectEntity {
 		try {
 			$entity = $this->objects()->find(credentialId: $credentialId);
@@ -103,6 +104,7 @@ class OAuth2ConnectionRepository implements OAuth2ConnectionRepositoryInterface 
 	 *
 	 * @spec openspec/specs/credential-oauth2-connect/spec.md#requirement-starting-a-connection-returns-an-authorization-url-bound-to-the-caller
 	 */
+	#[\Override]
 	public function gatedOrganisation(string $uid, string $requestedScope): ?string {
 		if ($requestedScope !== self::SCOPE_ORGANISATION) {
 			return null;
@@ -175,6 +177,7 @@ class OAuth2ConnectionRepository implements OAuth2ConnectionRepositoryInterface 
 	 *
 	 * @spec openspec/specs/credential-oauth2-connect/spec.md#requirement-disconnecting-revokes-upstream-where-it-can-and-disables-locally
 	 */
+	#[\Override]
 	public function disable(OAuth2ConnectionRecord $connection, string $lastError): void {
 		$scope = (string)($connection->data['scope'] ?? 'personal');
 		$this->credentialStore->delete($connection->credentialId, $scope);
@@ -199,6 +202,7 @@ class OAuth2ConnectionRepository implements OAuth2ConnectionRepositoryInterface 
 	 *
 	 * @spec openspec/specs/credential-oauth2-connect/spec.md#requirement-bluesky-is-its-own-client-and-mastodon-registers-per-instance
 	 */
+	#[\Override]
 	public function discard(string $credentialId, string $scope): void {
 		$this->credentialStore->delete($credentialId, $scope);
 

@@ -65,24 +65,77 @@ final class RefusedRowNumbers {
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function rowOf(array $refused, ?int $index = null): ?int {
-		if ($index !== null && isset($this->rows[$index]) === true && isset($this->claimed[$index]) === false) {
-			$this->claimed[$index] = true;
-			return $this->rows[$index];
+		$position = $this->freePositionFor(refused: $refused, index: $index);
+		if ($position === null) {
+			return null;
 		}
 
-		foreach ($this->objects as $position => $parsed) {
-			if (isset($this->claimed[$position]) === true || isset($this->rows[$position]) === false) {
-				continue;
-			}
+		return $this->claim(position: $position);
+	}//end rowOf()
 
-			if ($this->carries(refused: $refused, parsed: $parsed) === true) {
-				$this->claimed[$position] = true;
-				return $this->rows[$position];
+	/**
+	 * The free position that answers the refusal: the batch index when it is free, else the first free match.
+	 *
+	 * @param array<string, mixed> $refused The object as the bulk save reported it.
+	 * @param int|null             $index   The batch position, when the save gave one.
+	 *
+	 * @return int|null The position, or null when none answers.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 */
+	private function freePositionFor(array $refused, ?int $index): ?int {
+		if ($index !== null && $this->isFree(position: $index) === true) {
+			return $index;
+		}
+
+		return $this->firstFreeMatch(refused: $refused);
+	}//end freePositionFor()
+
+	/**
+	 * The first free position whose parsed object the refused one carries.
+	 *
+	 * @param array<string, mixed> $refused The object as the bulk save reported it.
+	 *
+	 * @return int|null The position, or null when none matches.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 */
+	private function firstFreeMatch(array $refused): ?int {
+		foreach ($this->objects as $position => $parsed) {
+			if ($this->isFree(position: $position) === true && $this->carries(refused: $refused, parsed: $parsed) === true) {
+				return $position;
 			}
 		}
 
 		return null;
-	}//end rowOf()
+	}//end firstFreeMatch()
+
+	/**
+	 * Whether the position has a row that no earlier refusal claimed yet.
+	 *
+	 * @param int $position The batch position.
+	 *
+	 * @return bool True when it can still answer a refusal.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 */
+	private function isFree(int $position): bool {
+		return isset($this->rows[$position]) === true && isset($this->claimed[$position]) === false;
+	}//end isFree()
+
+	/**
+	 * Claims the position and returns its row.
+	 *
+	 * @param int $position A free batch position.
+	 *
+	 * @return int The row at that position.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 */
+	private function claim(int $position): int {
+		$this->claimed[$position] = true;
+		return $this->rows[$position];
+	}//end claim()
 
 	/**
 	 * Whether the refused object carries every non-empty value the parsed one has.

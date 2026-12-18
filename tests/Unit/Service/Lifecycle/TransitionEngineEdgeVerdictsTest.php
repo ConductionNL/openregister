@@ -68,7 +68,7 @@ final class TransitionEngineEdgeVerdictsTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		return new TransitionEngine(
+		return new TransitionEngine(new \OCA\OpenRegister\Service\Lifecycle\TransitionEngineServices(
 			new TransitionSubjects(
 				$objects,
 				new SchemaCatalog($this->createMock(RegisterMapper::class), $schemas, $this->createMock(MagicMapperInterface::class))
@@ -82,7 +82,7 @@ final class TransitionEngineEdgeVerdictsTest extends TestCase {
 			),
 			new TransitionPlatform($session, $appConfig, $this->createMock(LoggerInterface::class)),
 			$permission
-		);
+		));
 	}//end engine()
 
 	private static function transitions(): array {

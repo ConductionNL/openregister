@@ -101,6 +101,8 @@ use ReflectionClass;
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\TemplateSource
  * @uses \OCA\OpenRegister\Service\Configuration\SeedReferenceResolver
  * @uses \OCA\OpenRegister\Service\Configuration\ShippedRegisterBaseline
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses \OCA\OpenRegister\Service\Configuration\ImportHandlerServices
  */
 class ImportHandlerSeedMetadataKeysTest extends TestCase {
 	use BuildsObjectSlugHandler;

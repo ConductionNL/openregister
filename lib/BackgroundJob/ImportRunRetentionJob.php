@@ -65,6 +65,7 @@ class ImportRunRetentionJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-import-detail-is-pruned-while-the-run-survives-req-rcn-007
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		try {
 			$pruned = $this->retention->prune(now: new DateTimeImmutable('@'.$this->time->getTime()));

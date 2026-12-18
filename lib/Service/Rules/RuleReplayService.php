@@ -112,6 +112,7 @@ final class RuleReplayService implements RuleReplayServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function previewReplay(RuleReplayRequest $request, RuleReplaySelection $selection): array {
 		$rule = $this->targets->rules->find(schema: $selection->schema, ruleId: $request->ruleId);
 		if ($rule === null) {

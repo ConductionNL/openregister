@@ -156,6 +156,7 @@ class DoriathCredentialStore implements CredentialStore, CredentialFieldReader, 
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) CredentialStore::put() declares the scope; the
 	 *     Doriath vault keys on the uuid alone.
 	 */
+	#[\Override]
 	public function put(string $uuid, #[\SensitiveParameter] string $secret, string $scope = 'personal'): void {
 		$applicationId = $this->requireApplicationId();
 
@@ -200,6 +201,7 @@ class DoriathCredentialStore implements CredentialStore, CredentialFieldReader, 
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
+	#[\Override]
 	public function get(string $uuid, string $scope = 'personal'): ?string {
 		$applicationId = $this->applicationId();
 		if ($applicationId === '') {
@@ -244,6 +246,7 @@ class DoriathCredentialStore implements CredentialStore, CredentialFieldReader, 
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-multi-field-credential-is-read-field-by-field
 	 */
+	#[\Override]
 	public function getFields(string $uuid, string $scope = 'personal'): ?array {
 		$applicationId = $this->applicationId();
 		if ($applicationId === '') {
@@ -385,6 +388,7 @@ class DoriathCredentialStore implements CredentialStore, CredentialFieldReader, 
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
+	#[\Override]
 	public function delete(string $uuid, string $scope = 'personal'): void {
 		// Residual-vault cleanup (design D-A): harmless no-op when absent.
 		$this->vaultStore->delete($uuid, $scope);

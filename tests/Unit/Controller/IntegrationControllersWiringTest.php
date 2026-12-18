@@ -55,6 +55,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
  * @uses   \OCA\OpenRegister\Service\Object\PermissionCheckOptions
  * @uses   \OCA\OpenRegister\Controller\Support\RelationsObjectLookup
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class IntegrationControllersWiringTest extends TestCase {
 

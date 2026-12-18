@@ -169,6 +169,7 @@ final class DictionaryExpansion implements JsonSerializable {
 	 *
 	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'original' => $this->original,

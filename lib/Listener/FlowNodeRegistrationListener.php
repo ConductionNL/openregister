@@ -78,6 +78,7 @@ class FlowNodeRegistrationListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/flow-nodes/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof RegisterFlowNodesEvent) === false) {
 			return;

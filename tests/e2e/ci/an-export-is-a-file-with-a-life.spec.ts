@@ -34,7 +34,10 @@ const RUN = Math.random().toString(36).slice(2, 10)
 const API = '/index.php/apps/openregister/api'
 
 /** Build an API context authenticated as one user. */
-async function contextFor(user: string, password: string): Promise<APIRequestContext> {
+async function contextFor(
+	user: string,
+	password: string,
+): Promise<APIRequestContext> {
 	return pwRequest.newContext({
 		baseURL: BASE,
 		extraHTTPHeaders: {
@@ -62,7 +65,9 @@ test.describe('the exports area over HTTP', () => {
 		maker = await contextFor(MAKER, PASS)
 		stranger = await contextFor(STRANGER, PASS)
 
-		const reg = await admin.post(`${API}/registers`, { data: { title: `e2e export life register ${RUN}`, description: 'e2e' } })
+		const reg = await admin.post(`${API}/registers`, {
+			data: { title: `e2e export life register ${RUN}`, description: 'e2e' },
+		})
 		expect(reg.ok(), `register create failed: ${await reg.text()}`).toBeTruthy()
 		registerId = String((await reg.json()).id)
 
@@ -70,7 +75,13 @@ test.describe('the exports area over HTTP', () => {
 			data: {
 				title: `e2e export life schema ${RUN}`,
 				description: 'e2e',
-				properties: { zaaknummer: { type: 'string', title: 'Zaaknummer', maxLength: 64 } },
+				properties: {
+					zaaknummer: {
+						type: 'string',
+						title: 'Zaaknummer',
+						maxLength: 64,
+					},
+				},
 				authorization: {
 					read: ['authenticated'],
 					create: ['authenticated'],
@@ -83,21 +94,36 @@ test.describe('the exports area over HTTP', () => {
 		expect(sch.ok(), `schema create failed: ${await sch.text()}`).toBeTruthy()
 		schemaId = String((await sch.json()).id)
 
-		const obj = await admin.post(`${API}/objects/${registerId}/${schemaId}`, { data: { zaaknummer: 'Z-101' } })
+		const obj = await admin.post(`${API}/objects/${registerId}/${schemaId}`, {
+			data: { zaaknummer: 'Z-101' },
+		})
 		expect(obj.ok(), `object create failed: ${await obj.text()}`).toBeTruthy()
 		const body = await obj.json()
 		objectUuid = String((body['@self'] ?? {}).id ?? body.id ?? body.uuid)
 
 		const created = await maker.post(`${API}/export-profiles`, {
-			data: { name: profileName, registerId: Number(registerId), schemaId: Number(schemaId), fields: ['zaaknummer'], valueMode: 'stored', format: 'csv' },
+			data: {
+				name: profileName,
+				registerId: Number(registerId),
+				schemaId: Number(schemaId),
+				fields: ['zaaknummer'],
+				valueMode: 'stored',
+				format: 'csv',
+			},
 		})
-		expect(created.status(), `profile create failed: ${await created.text()}`).toBe(201)
+		expect(
+			created.status(),
+			`profile create failed: ${await created.text()}`,
+		).toBe(201)
 		profileId = String((await created.json()).id)
 	})
 
 	test.afterAll(async () => {
 		if (profileId) await admin.delete(`${API}/export-profiles/${profileId}`)
-		if (objectUuid) await admin.delete(`${API}/objects/${registerId}/${schemaId}/${objectUuid}`)
+		if (objectUuid)
+			await admin.delete(
+				`${API}/objects/${registerId}/${schemaId}/${objectUuid}`,
+			)
 		if (schemaId) await admin.delete(`${API}/schemas/${schemaId}`)
 		if (registerId) await admin.delete(`${API}/registers/${registerId}`)
 	})
@@ -108,15 +134,24 @@ test.describe('the exports area over HTTP', () => {
 
 		const mine = await maker.get(`${API}/exports?source=export-profile`)
 		expect(mine.status()).toBe(200)
-		const rows = ((await mine.json()).results ?? []) as Array<Record<string, unknown>>
-		const row = rows.find((r) => String(r.filename ?? '').length > 0 && String(r.actor) === MAKER)
+		const rows = ((await mine.json()).results ?? []) as Array<
+			Record<string, unknown>
+		>
+		const row = rows.find(
+			(r) => String(r.filename ?? '').length > 0 && String(r.actor) === MAKER,
+		)
 		expect(row, 'the maker does not see the run they just made').toBeTruthy()
 		expect(Number(row?.downloadCount)).toBe(1)
 
 		const theirs = await stranger.get(`${API}/exports?source=export-profile`)
 		expect(theirs.status()).toBe(200)
-		const strangerRows = ((await theirs.json()).results ?? []) as Array<Record<string, unknown>>
-		expect(strangerRows.find((r) => r.uuid === row?.uuid), 'a stranger sees somebody else\'s export').toBeFalsy()
+		const strangerRows = ((await theirs.json()).results ?? []) as Array<
+			Record<string, unknown>
+		>
+		expect(
+			strangerRows.find((r) => r.uuid === row?.uuid),
+			"a stranger sees somebody else's export",
+		).toBeFalsy()
 
 		// The run was served straight to the caller and left no file: the
 		// register has nothing to hand back, and a stranger learns nothing.

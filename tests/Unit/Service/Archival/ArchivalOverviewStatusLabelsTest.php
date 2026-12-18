@@ -31,7 +31,7 @@ use OCA\OpenRegister\Service\Archival\SelectielijstImportService;
 use OCA\OpenRegister\Service\Edepot\TransferListServiceInterface;
 use OCA\OpenRegister\Service\Edepot\TransferRecordService;
 use OCA\OpenRegister\Service\RetentionService;
-use OCA\OpenRegister\Service\Settings\ArchivalSettingsReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\ArchivalSettingsInterface;
 use OCP\IL10N;
 use OCP\IUserManager;
 use PHPUnit\Framework\TestCase;
@@ -83,7 +83,7 @@ class ArchivalOverviewStatusLabelsTest extends TestCase {
 			new ArchivalDestructionOverview($repository, new DestructionReviewService(), $names, $l10n),
 			new ArchivalRetentionOverview($retention, $this->createMock(DestructionListCreator::class), $names, $logger),
 			new ArchivalTransferOverview($transferRecords, $l10n),
-			new ArchivalSelectionListOverview($selectielijst, $this->createMock(ArchivalSettingsReaderInterface::class), $l10n, $logger)
+			new ArchivalSelectionListOverview($selectielijst, $this->createMock(ArchivalSettingsInterface::class), $l10n, $logger)
 		);
 
 		return $service->overview();

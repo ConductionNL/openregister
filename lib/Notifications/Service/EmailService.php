@@ -77,6 +77,7 @@ class EmailService implements EmailServiceInterface {
 	 *
 	 * @return bool True if Mail app is available.
 	 */
+	#[\Override]
 	public function isMailAvailable(): bool {
 		return $this->mailApp->appManager->isEnabledForUser('mail');
 	}//end isMailAvailable()
@@ -91,6 +92,7 @@ class EmailService implements EmailServiceInterface {
 	 *
 	 * @spec openspec/specs/mail-sidebar/spec.md
 	 */
+	#[\Override]
 	public function getEmailsForObject(string $objectUuid, ListQuery $query = new ListQuery(limit: ListQuery::UNBOUNDED)): array {
 		$links = $this->emailLinkMapper->findByObjectUuid($objectUuid, $query->limitOrNull(), $query->offset);
 		$total = $this->emailLinkMapper->countByObjectUuid($objectUuid);
@@ -109,6 +111,7 @@ class EmailService implements EmailServiceInterface {
 	 *
 	 * @spec openspec/specs/mail-sidebar/spec.md
 	 */
+	#[\Override]
 	public function linkEmail(EmailLinkRequest $request): EmailLink {
 		return $this->link(request: $request);
 	}//end linkEmail()
@@ -212,6 +215,7 @@ class EmailService implements EmailServiceInterface {
 	 *
 	 * @spec exclude Legacy link-table delete by id; email link infrastructure being removed per linked-entity-types.
 	 */
+	#[\Override]
 	public function unlinkEmail(int $linkId): void {
 		try {
 			$link = $this->emailLinkMapper->find($linkId);
@@ -394,6 +398,7 @@ class EmailService implements EmailServiceInterface {
 	 *
 	 * @spec exclude Legacy link-table bulk cleanup delegating to EmailLinkMapper; email link infrastructure being removed per linked-entity-types.
 	 */
+	#[\Override]
 	public function deleteLinksForObject(string $objectUuid): int {
 		return $this->emailLinkMapper->deleteByObjectUuid($objectUuid);
 	}//end deleteLinksForObject()

@@ -6,7 +6,7 @@
 import { sidebarToggle } from './sidebarToggle.js'
 
 describe('sidebarToggle', () => {
-	it('flips the view\'s sidebarOpen flag', () => {
+	it("flips the view's sidebarOpen flag", () => {
 		const view = { sidebarOpen: false, ...sidebarToggle }
 		view.toggleSidebar()
 		expect(view.sidebarOpen).toBe(true)

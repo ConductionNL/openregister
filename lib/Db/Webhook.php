@@ -501,6 +501,7 @@ class Webhook extends Entity implements JsonSerializable {
 	 *     created: null|string, updated: null|string, configuration: array,
 	 *     mapping: int|null}
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return array_merge($this->targetJson(), $this->subscriptionJson(), $this->deliveryJson(), $this->recordJson());
 	}//end jsonSerialize()

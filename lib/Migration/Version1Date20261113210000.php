@@ -72,6 +72,7 @@ class Version1Date20261113210000 extends TargetedMigrationStep {
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-audit-seal-backlog-repair/tasks.md
 	 */
+	#[\Override]
 	protected function afterTargetedSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		$provider = $this->connection->getDatabaseProvider();
 		if ($provider !== IDBConnection::PLATFORM_POSTGRES && $provider !== IDBConnection::PLATFORM_SQLITE) {

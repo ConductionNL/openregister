@@ -56,6 +56,7 @@ final class ReviewDeclarationException extends Exception implements DeclarationR
 	 *
 	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
 	 */
+	#[\Override]
 	public function getErrors(): array {
 		return $this->errors;
 	}//end getErrors()

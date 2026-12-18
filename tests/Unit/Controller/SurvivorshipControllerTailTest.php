@@ -33,12 +33,17 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 use PHPUnit\Framework\Attributes\UsesClass;
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(SurvivorshipController::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\SurvivorshipControllerServices::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Survivorship\MasterRecord::class)]
 #[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
 final class SurvivorshipControllerTailTest extends TestCase {
 
 	public function testAnObjectWithoutASchemaKeepsItsOverrideInTheDefaultField(): void {

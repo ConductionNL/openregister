@@ -122,6 +122,7 @@ class SupportBundleService implements SupportBundleServiceInterface {
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-a-support-bundle-and-the-instances-own-facts-are-readable-req-aoc-007
 	 */
+	#[\Override]
 	public function build(): array {
 		return [
 			'producedAt' => (new DateTime())->format(DateTime::ATOM),
@@ -140,6 +141,7 @@ class SupportBundleService implements SupportBundleServiceInterface {
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-a-support-bundle-and-the-instances-own-facts-are-readable-req-aoc-007
 	 */
+	#[\Override]
 	public function facts(): array {
 		return [
 			'app' => self::APP_ID,

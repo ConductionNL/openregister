@@ -88,7 +88,9 @@ test.describe('a merge relinks every reference, and a reversal puts them back', 
 
 	/** The suite's `modules` list, read fresh from the object API. */
 	async function suiteModules(): Promise<string[]> {
-		const res = await admin.get(`${API}/objects/${registerId}/${suiteSchemaId}/${suite}`)
+		const res = await admin.get(
+			`${API}/objects/${registerId}/${suiteSchemaId}/${suite}`,
+		)
 		expect(res.status(), await res.text()).toBe(200)
 		const body = await res.json()
 		return (body.modules ?? []).map(String)
@@ -96,17 +98,23 @@ test.describe('a merge relinks every reference, and a reversal puts them back', 
 
 	/** One module object, read fresh from the object API. */
 	async function moduleObject(uuid: string): Promise<Record<string, any>> {
-		const res = await admin.get(`${API}/objects/${registerId}/${moduleSchemaId}/${uuid}`)
+		const res = await admin.get(
+			`${API}/objects/${registerId}/${moduleSchemaId}/${uuid}`,
+		)
 		expect(res.status(), await res.text()).toBe(200)
 		return res.json()
 	}
 
 	/** The mergeOperation audit rows whose survivor is `into`, read from the audit register. */
 	async function mergeOperationsFor(into: string): Promise<Record<string, any>[]> {
-		const res = await admin.get(`${API}/objects/merge-operation/mergeOperation?_limit=200`)
+		const res = await admin.get(
+			`${API}/objects/merge-operation/mergeOperation?_limit=200`,
+		)
 		expect(res.status(), await res.text()).toBe(200)
 		const body = await res.json()
-		return (body.results ?? []).filter((row: Record<string, any>) => row.mergedIntoUuid === into)
+		return (body.results ?? []).filter(
+			(row: Record<string, any>) => row.mergedIntoUuid === into,
+		)
 	}
 
 	test.beforeAll(async () => {
@@ -123,7 +131,11 @@ test.describe('a merge relinks every reference, and a reversal puts them back', 
 			data: {
 				title: `Module ${RUN}`,
 				slug: MODULE_SLUG,
-				properties: { name: { type: 'string' }, email: { type: 'string' }, status: { type: 'string' } },
+				properties: {
+					name: { type: 'string' },
+					email: { type: 'string' },
+					status: { type: 'string' },
+				},
 				configuration: {
 					'x-openregister-dedup': {
 						matchRules: [
@@ -146,7 +158,11 @@ test.describe('a merge relinks every reference, and a reversal puts them back', 
 					name: { type: 'string' },
 					modules: {
 						type: 'array',
-						items: { type: 'string', format: 'uuid', $ref: `#/components/schemas/${MODULE_SLUG}` },
+						items: {
+							type: 'string',
+							format: 'uuid',
+							$ref: `#/components/schemas/${MODULE_SLUG}`,
+						},
 					},
 				},
 			},
@@ -165,20 +181,37 @@ test.describe('a merge relinks every reference, and a reversal puts them back', 
 		registerId = String((await register.json()).id)
 
 		// The same module twice: the scorer offers the pair on name and e-mail.
-		const first = await admin.post(`${API}/objects/${registerId}/${moduleSchemaId}`, {
-			data: { name: 'Zaaksysteem', email: `zaaksysteem-${RUN}@example.test`, status: 'active' },
-		})
+		const first = await admin.post(
+			`${API}/objects/${registerId}/${moduleSchemaId}`,
+			{
+				data: {
+					name: 'Zaaksysteem',
+					email: `zaaksysteem-${RUN}@example.test`,
+					status: 'active',
+				},
+			},
+		)
 		expect(first.status(), await first.text()).toBeLessThan(300)
 		survivor = uuidOf(await first.json())
-		const second = await admin.post(`${API}/objects/${registerId}/${moduleSchemaId}`, {
-			data: { name: 'zaaksysteem ', email: `zaaksysteem-${RUN}@example.test`, status: 'active' },
-		})
+		const second = await admin.post(
+			`${API}/objects/${registerId}/${moduleSchemaId}`,
+			{
+				data: {
+					name: 'zaaksysteem ',
+					email: `zaaksysteem-${RUN}@example.test`,
+					status: 'active',
+				},
+			},
+		)
 		expect(second.status(), await second.text()).toBeLessThan(300)
 		merged = uuidOf(await second.json())
 
-		const suiteObject = await admin.post(`${API}/objects/${registerId}/${suiteSchemaId}`, {
-			data: { name: `Suite ${RUN}`, modules: [survivor, merged] },
-		})
+		const suiteObject = await admin.post(
+			`${API}/objects/${registerId}/${suiteSchemaId}`,
+			{
+				data: { name: `Suite ${RUN}`, modules: [survivor, merged] },
+			},
+		)
 		expect(suiteObject.status(), await suiteObject.text()).toBeLessThan(300)
 		suite = uuidOf(await suiteObject.json())
 	})
@@ -188,9 +221,15 @@ test.describe('a merge relinks every reference, and a reversal puts them back', 
 			return
 		}
 
-		for (const [schemaId, uuid] of [[suiteSchemaId, suite], [moduleSchemaId, merged], [moduleSchemaId, survivor]]) {
+		for (const [schemaId, uuid] of [
+			[suiteSchemaId, suite],
+			[moduleSchemaId, merged],
+			[moduleSchemaId, survivor],
+		]) {
 			if (uuid) {
-				await admin.delete(`${API}/objects/${registerId}/${schemaId}/${uuid}`)
+				await admin.delete(
+					`${API}/objects/${registerId}/${schemaId}/${uuid}`,
+				)
 			}
 		}
 		if (registerId) {
@@ -208,10 +247,15 @@ test.describe('a merge relinks every reference, and a reversal puts them back', 
 		expect((await suiteModules()).sort()).toEqual([survivor, merged].sort())
 	})
 
-	test('the duplicates page opened by slugs offers the pair, and the merge relinks the suite', async ({ page }) => {
-		await page.goto(`${APP}/duplicates?register=${REGISTER_SLUG}&schema=${MODULE_SLUG}`, {
-			waitUntil: 'domcontentloaded',
-		})
+	test('the duplicates page opened by slugs offers the pair, and the merge relinks the suite', async ({
+		page,
+	}) => {
+		await page.goto(
+			`${APP}/duplicates?register=${REGISTER_SLUG}&schema=${MODULE_SLUG}`,
+			{
+				waitUntil: 'domcontentloaded',
+			},
+		)
 		await dismissSetupWizard(page)
 
 		// The address preselected the pair: the row is there with no clicks on the pickers.
@@ -245,7 +289,9 @@ test.describe('a merge relinks every reference, and a reversal puts them back', 
 		expect((await moduleObject(survivor)).status).toBe('active')
 	})
 
-	test('reversing the operation from Merge Operations puts the suite back', async ({ page }) => {
+	test('reversing the operation from Merge Operations puts the suite back', async ({
+		page,
+	}) => {
 		await page.goto(`${APP}/mergeOperations`, { waitUntil: 'domcontentloaded' })
 		await dismissSetupWizard(page)
 
@@ -265,7 +311,9 @@ test.describe('a merge relinks every reference, and a reversal puts them back', 
 		expect(operation.reason).toBe('duplicate-confirmed')
 		expect(operation.reversible).toBe(true)
 		expect(String(operation.mergedAt ?? '')).not.toBe('')
-		expect(Object.keys(operation.preMergeSnapshot ?? {}).length).toBeGreaterThan(0)
+		expect(Object.keys(operation.preMergeSnapshot ?? {}).length).toBeGreaterThan(
+			0,
+		)
 
 		await row.getByTestId('mdm-merge-reverse').click()
 		await expect(row).toContainText('Reversed / final', { timeout: 30_000 })

@@ -53,6 +53,7 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators
  * @uses   \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
  * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class MagicMapperCreateTableIndexesGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/create-table-indexes-golden.json';

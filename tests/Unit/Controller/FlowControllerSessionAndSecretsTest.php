@@ -51,6 +51,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\Flow
  * @uses \OCA\OpenRegister\Db\Flow\FlowJson
  * @uses \OCA\OpenRegister\Db\TypedFieldsJson
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class FlowControllerSessionAndSecretsTest extends TestCase {
 

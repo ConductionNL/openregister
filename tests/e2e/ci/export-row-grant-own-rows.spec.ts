@@ -55,7 +55,11 @@ let target: SeededTarget
  *
  * @return The page.
  */
-async function signedIn(browser: Browser, user: string, password: string): Promise<Page> {
+async function signedIn(
+	browser: Browser,
+	user: string,
+	password: string,
+): Promise<Page> {
 	const context = await browser.newContext({
 		baseURL: BASE,
 		viewport: { width: 1600, height: 1000 },
@@ -69,7 +73,11 @@ async function signedIn(browser: Browser, user: string, password: string): Promi
 	await context.addInitScript(() => {
 		const read = Storage.prototype.getItem
 		Storage.prototype.getItem = function (key: string) {
-			if (typeof key === 'string' && (key.startsWith('cn-support-dialog-shown:') || key.startsWith('cn-setup-wizard-dismissed:'))) {
+			if (
+				typeof key === 'string'
+				&& (key.startsWith('cn-support-dialog-shown:')
+					|| key.startsWith('cn-setup-wizard-dismissed:'))
+			) {
 				return '1'
 			}
 			if (key === 'cn-walkthrough-seen:openregister') {
@@ -96,11 +104,15 @@ test.beforeAll(async () => {
 		},
 	})
 	for (const user of [EMPLOYEE, COLLEAGUE]) {
-		const added = await admin.post('/ocs/v2.php/cloud/users', { form: { userid: user, password: PASSWORD } })
+		const added = await admin.post('/ocs/v2.php/cloud/users', {
+			form: { userid: user, password: PASSWORD },
+		})
 		expect(added.ok(), await added.text()).toBeTruthy()
 	}
 
-	const register = await createRegister(admin, RUN, 'reg', { title: `Register ${DIGITS}` })
+	const register = await createRegister(admin, RUN, 'reg', {
+		title: `Register ${DIGITS}`,
+	})
 	const schema = await createSchema(
 		admin,
 		RUN,
@@ -120,9 +132,21 @@ test.beforeAll(async () => {
 	await linkSchemaToRegister(admin, register, [schema.id])
 	target = { register, schema }
 
-	await createObject(admin, register.id, schema.id, { title: `Treinkaartje ${DIGITS}`, userId: EMPLOYEE, amount: 23.4 })
-	await createObject(admin, register.id, schema.id, { title: `Parkeren ${DIGITS}`, userId: EMPLOYEE, amount: 7.5 })
-	await createObject(admin, register.id, schema.id, { title: `Lunch collega ${DIGITS}`, userId: COLLEAGUE, amount: 12 })
+	await createObject(admin, register.id, schema.id, {
+		title: `Treinkaartje ${DIGITS}`,
+		userId: EMPLOYEE,
+		amount: 23.4,
+	})
+	await createObject(admin, register.id, schema.id, {
+		title: `Parkeren ${DIGITS}`,
+		userId: EMPLOYEE,
+		amount: 7.5,
+	})
+	await createObject(admin, register.id, schema.id, {
+		title: `Lunch collega ${DIGITS}`,
+		userId: COLLEAGUE,
+		amount: 12,
+	})
 })
 
 test.afterAll(async () => {
@@ -135,11 +159,16 @@ test.afterAll(async () => {
 	await admin.dispose()
 })
 
-test('an employee exports the schema as CSV and gets their own two claims, not the colleague\'s', async ({ browser }) => {
+test("an employee exports the schema as CSV and gets their own two claims, not the colleague's", async ({
+	browser,
+}) => {
 	const page = await signedIn(browser, EMPLOYEE, PASSWORD)
 
 	await page.goto(`${APP}/registers`, { waitUntil: 'domcontentloaded' })
-	await expect(page.getByText(/Showing \d+ of \d+/).first(), 'the register cards have loaded').toBeVisible({ timeout: 60_000 })
+	await expect(
+		page.getByText(/Showing \d+ of \d+/).first(),
+		'the register cards have loaded',
+	).toBeVisible({ timeout: 60_000 })
 	const row = page.locator('tr').filter({ hasText: SCHEMA_TITLE }).first()
 	for (let pageTurn = 0; pageTurn < 10 && (await row.count()) === 0; pageTurn++) {
 		const next = page.getByRole('button', { name: 'Next' }).last()
@@ -150,7 +179,9 @@ test('an employee exports the schema as CSV and gets their own two claims, not t
 		await next.click()
 		await page.waitForTimeout(1000)
 	}
-	await expect(row, 'the schema row is on the registers page').toBeVisible({ timeout: 15_000 })
+	await expect(row, 'the schema row is on the registers page').toBeVisible({
+		timeout: 15_000,
+	})
 
 	await row.getByRole('button').last().click()
 	await page.getByRole('menuitem', { name: 'Export' }).click()

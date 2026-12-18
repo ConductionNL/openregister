@@ -359,6 +359,20 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 		'counts must be a list of at most %s inbox queries',
 		'status must be one of: %s',
 		'durationMinutes must be a whole number from %s to %s',
+		"File at %s contains script shebang. Script files are blocked for security reasons.",
+		"File at %s contains PHP code. PHP files are blocked for security reasons.",
+		"File at %s has invalid type '%s'. Allowed types: %s",
+		"File at %s exceeds maximum size (%s bytes). File size: %s bytes",
+		'File at %s is an executable file (.%s). Executable files are blocked for security reasons. '
+			. 'Allowed formats: documents, images, archives, data files.',
+		"File at %s has executable MIME type '%s'. Executable files are blocked for security reasons.",
+		"File at %s contains executable code (%s). Executable files are blocked for security reasons.",
+		"File property '%s' only accepts files in the object's folder",
+		"Property '%s' is configured as array but received non-array value",
+		"Unsupported file input type for property '%s'",
+		"File object for property '%s' has no downloadable URL",
+		'Unable to fetch file from URL: %s',
+		"Failed to read uploaded file for field '%s'",
 		\OCA\OpenRegister\Exception\ObjectStateMarker::ARCHIVED_TEMPLATE,
 		\OCA\OpenRegister\Exception\ObjectStateMarker::FROZEN_ON_STATE_TEMPLATE,
 		\OCA\OpenRegister\Exception\ObjectStateMarker::FROZEN_TEMPLATE,
@@ -432,6 +446,7 @@ class ErrorMessageTranslationMiddleware extends Middleware {
 	 *
 	 * @spec openspec/specs/i18n-backend-messages/spec.md#requirement-a-refusal-answers-in-the-callers-language-req-i18n-be-001
 	 */
+	#[\Override]
 	public function afterController($controller, $methodName, Response $response): Response {
 		if ($response instanceof JSONResponse === false || self::isClientError(status: $response->getStatus()) === false) {
 			return $response;

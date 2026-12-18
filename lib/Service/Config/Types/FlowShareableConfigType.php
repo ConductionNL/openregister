@@ -78,6 +78,7 @@ class FlowShareableConfigType implements IShareableConfigType, FlowShareableConf
 	 *
 	 * @return string The id.
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'openregister.flows';
 	}//end getId()
@@ -87,6 +88,7 @@ class FlowShareableConfigType implements IShareableConfigType, FlowShareableConf
 	 *
 	 * @return string The name.
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return 'Flows';
 	}//end getDisplayName()
@@ -96,6 +98,7 @@ class FlowShareableConfigType implements IShareableConfigType, FlowShareableConf
 	 *
 	 * @return string The topic.
 	 */
+	#[\Override]
 	public function getTopic(): string {
 		return 'openregister-flow';
 	}//end getTopic()
@@ -118,6 +121,7 @@ class FlowShareableConfigType implements IShareableConfigType, FlowShareableConf
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
+	#[\Override]
 	public function serialise(array $selection): array {
 		$flows = [];
 		foreach ((array)($selection['flowIds'] ?? []) as $flowId) {
@@ -147,6 +151,7 @@ class FlowShareableConfigType implements IShareableConfigType, FlowShareableConf
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
+	#[\Override]
 	public function deserialise(array $bundle): array {
 		$installed = [];
 		foreach ((array)($bundle['flows'] ?? []) as $incoming) {

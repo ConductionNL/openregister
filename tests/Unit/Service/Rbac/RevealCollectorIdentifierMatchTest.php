@@ -22,6 +22,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Service\Rbac\RevealCollector
  * @uses \OCA\OpenRegister\Service\Rbac\IdentifierMatchReveal
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class RevealCollectorIdentifierMatchTest extends TestCase {
 

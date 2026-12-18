@@ -62,6 +62,7 @@ class HingeAnnotationValidator implements HingeAnnotationValidatorInterface {
 	 *
 	 * @spec openspec/specs/linked-entity-types/spec.md
 	 */
+	#[\Override]
 	public function validate(array $schema): array {
 		$names = $this->propertyNamesOf(schema: $schema);
 

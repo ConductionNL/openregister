@@ -139,6 +139,7 @@ class ShareLinkService implements ShareLinkServiceInterface {
 	 *              integration-shares / generic-integrations capability.
 	 *
 	 */
+	#[\Override]
 	public function getLinkedShares(string $objectUuid): array {
 		$shareManager = $this->getShareManager();
 		$userId       = $this->requireUserId();
@@ -439,6 +440,7 @@ class ShareLinkService implements ShareLinkServiceInterface {
 	 * @spec exclude ADR-019 Tier-2 integration link-service facade; the create-share contract is owned by the
 	 *              integration-shares / generic-integrations capability.
 	 */
+	#[\Override]
 	public function createShare(string $objectUuid, ShareDraft $draft): IShare {
 		$shareManager = $this->getShareManager();
 		$this->requireUserId();
@@ -615,6 +617,7 @@ class ShareLinkService implements ShareLinkServiceInterface {
 	 * @spec exclude ADR-019 Tier-2 integration link-service facade; the revoke-share contract is owned by the
 	 *              integration-shares / generic-integrations capability.
 	 */
+	#[\Override]
 	public function revokeShare(string $objectUuid, string $shareId): void {
 		$shareManager = $this->getShareManager();
 		$this->requireUserId();
@@ -683,6 +686,7 @@ class ShareLinkService implements ShareLinkServiceInterface {
 	 * @spec exclude ADR-019 Tier-2 integration link-service facade; the shareable-files listing contract is owned by
 	 *              the integration-shares / generic-integrations capability.
 	 */
+	#[\Override]
 	public function getShareableFiles(string $objectUuid): array {
 		$folder = $this->shares->objectFolder(objectUuid: $objectUuid);
 		if ($folder === null) {

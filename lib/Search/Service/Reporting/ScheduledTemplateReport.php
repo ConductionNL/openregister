@@ -179,6 +179,7 @@ class ScheduledTemplateReport implements ScheduledTemplateReportInterface {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-scheduled-report-generation
 	 */
+	#[\Override]
 	public function validOptions(mixed $options): array {
 		return self::options(options: $options);
 	}//end validOptions()
@@ -288,6 +289,7 @@ class ScheduledTemplateReport implements ScheduledTemplateReportInterface {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-scheduled-report-generation
 	 */
+	#[\Override]
 	public function run(array $options, DateTimeImmutable $now): array {
 		$options = self::options(options: $options);
 		$identifier = $options['templateId'];

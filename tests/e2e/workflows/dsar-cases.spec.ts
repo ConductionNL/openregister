@@ -1,4 +1,4 @@
-import type {Page} from '@playwright/test';
+import type { Page } from '@playwright/test'
 
 /*
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
@@ -138,7 +138,10 @@ test.describe('dsar-case-ui — Cases surface', () => {
 	test('detail shows the deadline and escalation tier', async ({ page }) => {
 		if (await openFirstCase(page)) {
 			await expect(
-				page.getByRole('heading', { name: 'Deadline tracking', exact: true }),
+				page.getByRole('heading', {
+					name: 'Deadline tracking',
+					exact: true,
+				}),
 			).toBeVisible()
 			await expect(page.getByText('Escalation tier')).toBeVisible()
 		}

@@ -29,6 +29,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Tests\Unit\Support\AdminFollowsGroups;
+use OCA\OpenRegister\Db\MagicMapper\ReadPosture;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
@@ -63,6 +64,7 @@ use RuntimeException;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
+use OCA\OpenRegister\Db\MagicMapper\TableFilterRun;
 
 /**
  * Tests the organisation filter decision for schemas with a `public` read rule:
@@ -270,8 +272,8 @@ class MagicSearchHandlerPublicReadOrganisationTest extends TestCase {
 		$organisation->expects($this->once())->method('applyOrganizationFilter');
 
 		$this->searchHandler(organisation: $organisation)->applyAccessControlToQuery(
-			qb: $this->queryBuilder(),
-			schema: $this->schema(read: ['public', 'authenticated'], inherit: false)
+			run: new TableFilterRun(qb: $this->queryBuilder(), query: [], table: new MagicReadTable(schema: $this->schema(read: ['public', 'authenticated'], inherit: false))),
+			posture: new ReadPosture(rbac: true, multitenancy: true, multitenancyExplicit: false)
 		);
 
 	}//end testSingleObjectReadKeepsTheOrganisationFilterWhenPublicIsNotInherited()
@@ -289,8 +291,8 @@ class MagicSearchHandlerPublicReadOrganisationTest extends TestCase {
 		$organisation->expects($this->never())->method('applyOrganizationFilter');
 
 		$this->searchHandler(organisation: $organisation)->applyAccessControlToQuery(
-			qb: $this->queryBuilder(),
-			schema: $this->schema(read: ['public', 'authenticated'], inherit: false)
+			run: new TableFilterRun(qb: $this->queryBuilder(), query: [], table: new MagicReadTable(schema: $this->schema(read: ['public', 'authenticated'], inherit: false))),
+			posture: new ReadPosture(rbac: true, multitenancy: true, multitenancyExplicit: false)
 		);
 
 	}//end testSingleObjectReadDropsTheOrganisationFilterForAnonymous()
@@ -308,8 +310,8 @@ class MagicSearchHandlerPublicReadOrganisationTest extends TestCase {
 		$organisation->expects($this->once())->method('applyOrganizationFilter');
 
 		$this->searchHandler(organisation: $organisation)->applyAccessControlToQuery(
-			qb: $this->queryBuilder(),
-			schema: $this->schema(read: ['public', 'authenticated'], inherit: true)
+			run: new TableFilterRun(qb: $this->queryBuilder(), query: [], table: new MagicReadTable(schema: $this->schema(read: ['public', 'authenticated'], inherit: true))),
+			posture: new ReadPosture(rbac: true, multitenancy: true, multitenancyExplicit: false)
 		);
 
 	}//end testSingleObjectReadKeepsTheOrganisationFilterWhenAnUnmarkedPublicIsInherited()
@@ -327,8 +329,8 @@ class MagicSearchHandlerPublicReadOrganisationTest extends TestCase {
 		$organisation->expects($this->never())->method('applyOrganizationFilter');
 
 		$this->searchHandler(organisation: $organisation)->applyAccessControlToQuery(
-			qb: $this->queryBuilder(),
-			schema: $this->schema(read: [['group' => 'public', 'crossOrganisation' => true], 'authenticated'], inherit: true)
+			run: new TableFilterRun(qb: $this->queryBuilder(), query: [], table: new MagicReadTable(schema: $this->schema(read: [['group' => 'public', 'crossOrganisation' => true], 'authenticated'], inherit: true))),
+			posture: new ReadPosture(rbac: true, multitenancy: true, multitenancyExplicit: false)
 		);
 
 	}//end testSingleObjectReadDropsTheOrganisationFilterWhenAMarkedPublicIsInherited()

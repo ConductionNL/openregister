@@ -58,7 +58,9 @@
 
 				<template v-if="previewReferences.length">
 					<h3>{{ t('openregister', 'Referenced by') }}</h3>
-					<table class="mergeWizard__table" data-testid="mdm-merge-references">
+					<table
+						class="mergeWizard__table"
+						data-testid="mdm-merge-references">
 						<thead>
 							<tr>
 								<th scope="col">
@@ -127,12 +129,7 @@
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import {
-	NcButton,
-	NcLoadingIcon,
-	NcNoteCard,
-	NcSelect,
-} from '@nextcloud/vue'
+import { NcButton, NcLoadingIcon, NcNoteCard, NcSelect } from '@nextcloud/vue'
 import BusyButton from '../../components/shared/BusyButton.vue'
 import { qualityStore } from '../../store/store.js'
 
@@ -190,10 +187,17 @@ function schemaLabel(schema) {
 	const wanted = String(schema ?? '')
 	const known = [
 		...(qualityStore.schemas || []),
-		...(qualityStore.registers || []).flatMap((register) => register?.schemas || []),
+		...(qualityStore.registers || []).flatMap(
+			(register) => register?.schemas || [],
+		),
 	]
 	const match = known.find(
-		(item) => item && typeof item === 'object' && (String(item.id) === wanted || item.uuid === wanted || item.slug === wanted),
+		(item) =>
+			item
+			&& typeof item === 'object'
+			&& (String(item.id) === wanted
+				|| item.uuid === wanted
+				|| item.slug === wanted),
 	)
 	return match?.title || match?.name || wanted
 }
@@ -387,11 +391,11 @@ export default {
 		 * @return {Promise<void>}
 		 */
 		async executeMerge() {
-			const result = await qualityStore.executeMerge(
-				this.from,
-				this.into,
-				this.reasonModel?.id,
-			)
+			const result = await qualityStore.executeMerge({
+				from: this.from,
+				into: this.into,
+				reason: this.reasonModel?.id,
+			})
 			this.$emit('merged', result)
 			this.$emit('close')
 		},

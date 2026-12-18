@@ -50,6 +50,7 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetRunsWrite;
  * @uses \OCA\OpenRegister\Service\Flow\FlowRunSeeds
  * @uses \OCA\OpenRegister\Db\Flow\FlowSelection
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ExampleSetFlowRunsGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__.'/fixtures/example-set-flow-runs-golden.json';

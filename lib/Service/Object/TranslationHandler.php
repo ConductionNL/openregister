@@ -71,6 +71,7 @@ class TranslationHandler implements TranslationHandlerInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function getTranslatableProperties(Schema $schema): array {
 		$properties = $schema->getProperties();
 		$translatable = [];

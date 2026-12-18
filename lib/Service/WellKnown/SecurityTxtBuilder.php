@@ -105,6 +105,7 @@ class SecurityTxtBuilder implements SecurityTxtBuilderInterface {
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-the-instance-answers-the-well-known-paths-and-honours-an-administered-proxy-req-avs-004
 	 */
+	#[\Override]
 	public function build(?DateTimeImmutable $now = null): ?string {
 		$contact = $this->normaliseContact(value: $this->read(key: self::CONTACT_KEY));
 		if ($contact === null) {

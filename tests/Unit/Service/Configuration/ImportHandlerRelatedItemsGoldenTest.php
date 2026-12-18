@@ -51,6 +51,7 @@ use Psr\Log\LoggerInterface;
  * `fixtures/related-items-golden.json`. Set `OR_GOLDEN_WRITE=1` to
  * regenerate the fixture.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Configuration\SeedRelatedItems::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Configuration\ImportHandler::class)]

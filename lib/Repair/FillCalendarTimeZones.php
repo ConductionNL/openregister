@@ -78,6 +78,7 @@ class FillCalendarTimeZones implements IRepairStep {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Give every working calendar without a time zone the instance default_timezone';
 	}//end getName()
@@ -91,6 +92,7 @@ class FillCalendarTimeZones implements IRepairStep {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		try {
 			$calendars = $this->calendarsWithoutZone();
@@ -291,7 +293,7 @@ class FillCalendarTimeZones implements IRepairStep {
 	private function warnUnfilled(ObjectEntity $calendar, Throwable $failure): void {
 		$this->logger->warning(
 			'[FillCalendarTimeZones] Working calendar not given a time zone: ' . $failure->getMessage(),
-			['calendar' => $calendar->getUuid(), 'slug' => ($calendar->getObject()['slug'] ?? null)]
+			['calendar' => $calendar->getUuid(), 'register' => $calendar->getRegister(), 'schema' => $calendar->getSchema()]
 		);
 	}//end warnUnfilled()
 }//end class

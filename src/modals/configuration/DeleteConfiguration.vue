@@ -12,7 +12,13 @@
 		@confirm="deleteConfiguration">
 		<div class="formContainer">
 			<p>
-				{{ t('openregister', 'Are you sure you want to delete the configuration "{title}"?', { title: configurationStore.configurationItem?.title }) }}
+				{{
+					t(
+						'openregister',
+						'Are you sure you want to delete the configuration "{title}"?',
+						{ title: configurationStore.configurationItem?.title },
+					)
+				}}
 			</p>
 			<p>{{ t('openregister', 'This action cannot be undone.') }}</p>
 		</div>
@@ -70,7 +76,9 @@ export default {
 				)
 				this.closeModal()
 			} catch (error) {
-				this.error = error.message || t('openregister', 'Failed to delete configuration')
+				this.error =
+					error.message
+					|| t('openregister', 'Failed to delete configuration')
 			} finally {
 				this.loading = false
 			}

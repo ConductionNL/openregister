@@ -154,6 +154,7 @@ class ChatCompatMiddleware extends Middleware {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 */
+	#[\Override]
 	public function beforeController($controller, $methodName): void {
 		$hermiqPath = $this->resolveHermiqPath(controller: $controller, methodName: $methodName);
 		if ($hermiqPath === null) {
@@ -242,6 +243,7 @@ class ChatCompatMiddleware extends Middleware {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 */
+	#[\Override]
 	public function afterException($controller, $methodName, Exception $exception): Response {
 		if ($exception instanceof ChatProxiedResponseException) {
 			return $exception->getResponse();
@@ -264,6 +266,7 @@ class ChatCompatMiddleware extends Middleware {
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
+	#[\Override]
 	public function afterController($controller, $methodName, Response $response): Response {
 		if ($this->isChatFamilyController(controller: $controller) === true) {
 			self::addDeprecationHeaders(response: $response);

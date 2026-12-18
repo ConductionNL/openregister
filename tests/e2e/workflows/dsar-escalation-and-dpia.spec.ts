@@ -43,7 +43,10 @@ const NOTIFICATIONS = '/ocs/v2.php/apps/notifications/api/v2/notifications'
  * @param auth    `user:password`.
  * @return The subjects, newest first.
  */
-async function subjectsOf(baseURL: string | undefined, auth: string): Promise<string[]> {
+async function subjectsOf(
+	baseURL: string | undefined,
+	auth: string,
+): Promise<string[]> {
 	// A context of its own without the admin session: its cookie would win over basic auth.
 	const context = await playwrightRequest.newContext({
 		baseURL,
@@ -111,7 +114,12 @@ test.describe('dsar-escalation-and-dpia — proactive safety journeys', () => {
 		const handler = process.env.OR_DSAR_HANDLER_AUTH
 		if (handler) {
 			const subjects = await subjectsOf(baseURL, handler)
-			expect(subjects.filter((s) => s.includes(body.subjectId) && /Herinnering|Reminder/.test(s))).toHaveLength(1)
+			expect(
+				subjects.filter(
+					(s) =>
+						s.includes(body.subjectId) && /Herinnering|Reminder/.test(s),
+				),
+			).toHaveLength(1)
 		}
 	})
 
@@ -139,12 +147,21 @@ test.describe('dsar-escalation-and-dpia — proactive safety journeys', () => {
 		expect(body.escalationTier).toBe('breached')
 		expect(body.breachedAt).toBeTruthy()
 
-		for (const auth of [process.env.OR_DSAR_HANDLER_AUTH, process.env.OR_DSAR_OFFICER_AUTH]) {
+		for (const auth of [
+			process.env.OR_DSAR_HANDLER_AUTH,
+			process.env.OR_DSAR_OFFICER_AUTH,
+		]) {
 			if (!auth) {
 				continue
 			}
 			const subjects = await subjectsOf(baseURL, auth)
-			expect(subjects.filter((s) => s.includes(body.subjectId) && /Overschreden|Breached/.test(s))).toHaveLength(1)
+			expect(
+				subjects.filter(
+					(s) =>
+						s.includes(body.subjectId)
+						&& /Overschreden|Breached/.test(s),
+				),
+			).toHaveLength(1)
 		}
 	})
 
@@ -176,7 +193,11 @@ test.describe('dsar-escalation-and-dpia — proactive safety journeys', () => {
 		const officer = process.env.OR_DSAR_OFFICER_AUTH
 		if (officer) {
 			const subjects = await subjectsOf(baseURL, officer)
-			expect(subjects.filter((s) => s.endsWith(` ${body.subjectId}`) && /DPIA/.test(s))).toHaveLength(1)
+			expect(
+				subjects.filter(
+					(s) => s.endsWith(` ${body.subjectId}`) && /DPIA/.test(s),
+				),
+			).toHaveLength(1)
 		}
 	})
 })

@@ -25,10 +25,7 @@
 			</p>
 		</div>
 
-		<NcButton
-			variant="primary"
-			:disabled="loading || saving"
-			@click="save">
+		<NcButton variant="primary" :disabled="loading || saving" @click="save">
 			<template #icon>
 				<NcLoadingIcon v-if="saving" :size="20" />
 				<Save v-else :size="20" />

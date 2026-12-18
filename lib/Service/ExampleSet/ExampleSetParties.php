@@ -75,6 +75,7 @@ class ExampleSetParties extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-parties-on-its-objects
 	 */
+	#[\Override]
 	public function part(): string {
 		return 'parties';
 	}//end part()
@@ -87,6 +88,7 @@ class ExampleSetParties extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-refresh-writes-a-party-link-again-where-it-is
 	 */
+	#[\Override]
 	public function updatesInPlace(): bool {
 		return true;
 	}//end updatesInPlace()
@@ -98,6 +100,7 @@ class ExampleSetParties extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-parties-on-its-objects
 	 */
+	#[\Override]
 	public function noun(): string {
 		return 'party';
 	}//end noun()
@@ -112,6 +115,7 @@ class ExampleSetParties extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-parties-on-its-objects
 	 */
+	#[\Override]
 	public function refusal(array $data, array $users): string {
 		$rules = new ExampleSetFieldRules();
 		return $rules->firstRefusal(
@@ -136,6 +140,7 @@ class ExampleSetParties extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-parties-on-its-objects
 	 */
+	#[\Override]
 	public function write(ExampleSetRow $row): array {
 		$data = $row->data;
 		$objectUuid = (string) $data['objectUuid'];
@@ -178,6 +183,7 @@ class ExampleSetParties extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-parties-on-its-objects
 	 */
+	#[\Override]
 	public function lost(array $entry): bool {
 		try {
 			return $this->links()->findByObjectContactAndRole(
@@ -201,6 +207,7 @@ class ExampleSetParties extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-parties-on-its-objects
 	 */
+	#[\Override]
 	public function revert(array $entry): string {
 		if ($this->lost(entry: $entry) === true) {
 			return 'removed';

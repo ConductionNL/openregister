@@ -90,7 +90,7 @@ class ObjectsControllerCoverageTest extends TestCase {
 		// its own registry, so the defaults are explicit and a test overrides
 		// them by registering its own.
 		$defaultRenderHandler = $this->createMock(\OCA\OpenRegister\Service\Object\RenderObject::class);
-		$defaultRenderHandler->method('renderEntities')->willReturnArgument(0);
+		$defaultRenderHandler->method('renderRows')->willReturnArgument(0);
 		$this->registerService(\OCA\OpenRegister\Service\Object\RenderObjectInterface::class, fn () => $defaultRenderHandler);
 		$this->registerService(OrganisationService::class, fn () => $this->createMock(OrganisationService::class));
 		$this->objectMapper = $this->createMock(MagicMapper::class);
@@ -454,7 +454,7 @@ class ObjectsControllerCoverageTest extends TestCase {
 		});
 
 		$renderHandler = $this->createMock(\OCA\OpenRegister\Service\Object\RenderObject::class);
-		$renderHandler->method('renderEntities')->willReturn([
+		$renderHandler->method('renderRows')->willReturn([
 			['uuid' => 'magic-ext', 'title' => 'Extended', 'relation' => ['uuid' => 'rel-1']],
 		]);
 
@@ -873,7 +873,7 @@ class ObjectsControllerCoverageTest extends TestCase {
 
 		$renderHandler = $this->createMock(\OCA\OpenRegister\Service\Object\RenderObject::class);
 		// renderEntities returns ObjectEntity instances (not arrays) when extend is used.
-		$renderHandler->method('renderEntities')->willReturn([$objEntity]);
+		$renderHandler->method('renderRows')->willReturn([$objEntity]);
 
 		$this->registerService(\OCA\OpenRegister\Service\Object\RenderObjectInterface::class, function () use ($renderHandler) {
 			return $renderHandler;

@@ -58,6 +58,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\JsonArrayColumn
  * @uses   \OCA\OpenRegister\Db\Register
  * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class PermissionHandlerBaselineMemoTest extends TestCase {
 

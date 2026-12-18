@@ -94,6 +94,7 @@ final class BaserowBaseReader implements BaseSetReaderInterface {
 	 *
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
 	 */
+	#[\Override]
 	public function format(): string {
 		return 'baserow';
 	}//end format()
@@ -109,6 +110,7 @@ final class BaserowBaseReader implements BaseSetReaderInterface {
 	 *
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
 	 */
+	#[\Override]
 	public function read(string $filePath): BaseSet {
 		$database = $this->database(applications: $this->applications(filePath: $filePath));
 

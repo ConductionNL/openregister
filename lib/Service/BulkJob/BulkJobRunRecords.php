@@ -50,6 +50,7 @@ class BulkJobRunRecords implements RunRecordsInterface {
 	 *
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function open(array $fields): array {
 		return self::record(job: $this->jobMapper->createFromArray($fields));
 	}//end open()
@@ -64,6 +65,7 @@ class BulkJobRunRecords implements RunRecordsInterface {
 	 *
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function save(int $id, array $fields): array {
 		$job = $this->jobMapper->find($id);
 		$job->hydrate($fields);
@@ -80,6 +82,7 @@ class BulkJobRunRecords implements RunRecordsInterface {
 	 *
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function find(int $id): ?array {
 		try {
 			return self::record(job: $this->jobMapper->find($id));
@@ -97,6 +100,7 @@ class BulkJobRunRecords implements RunRecordsInterface {
 	 *
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function readState(int $id): ?string {
 		return $this->jobMapper->readState($id);
 	}//end readState()

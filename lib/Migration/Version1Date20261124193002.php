@@ -73,6 +73,7 @@ class Version1Date20261124193002 extends TargetedMigrationStep {
 	 *
 	 * @spec openspec/specs/audit-hash-chain/spec.md#requirement-verification-shall-distinguish-legacy-unsealed-rows-from-unsealed-rows-written-after-the-cutover
 	 */
+	#[\Override]
 	protected function afterTargetedSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		$recorded = $this->appConfig->getValueInt('openregister', self::CUTOVER_KEY, 0);
 		if ($recorded > 0) {

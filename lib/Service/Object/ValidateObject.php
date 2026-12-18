@@ -205,6 +205,7 @@ class ValidateObject implements ValidateObjectInterface {
 	 *
 	 * @return array<int, array{property: string, attempted: mixed, stored: mixed, message: string}>
 	 */
+	#[\Override]
 	public function validateReadOnlyConstraints(WriteConstraintCheck $check, Schema $schema): array {
 		if ($check->hasStored() === false) {
 			return [];
@@ -239,6 +240,7 @@ class ValidateObject implements ValidateObjectInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function validateImmutableConstraints(WriteConstraintCheck $check, Schema $schema): array {
 		if ($check->hasStored() === false) {
 			return [];
@@ -1358,6 +1360,7 @@ class ValidateObject implements ValidateObjectInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-check-validates-every-object-against-its-real-schema-without-writing-req-exs-004
 	 */
+	#[\Override]
 	public function validateWithPlannedAccounts(array $object, PlannedAccountsCheck $check): ValidationResult {
 		$this->plannedUsers = array_values(array_filter($check->plannedUsers, 'is_string'));
 		try {
@@ -1381,6 +1384,7 @@ class ValidateObject implements ValidateObjectInterface {
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 * @spec openspec/specs/objects-crud/spec.md
 	 */
+	#[\Override]
 	public function validateObject(
 		array $object,
 		Schema|int|string|null $schema = null,
@@ -2075,6 +2079,7 @@ class ValidateObject implements ValidateObjectInterface {
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
+	#[\Override]
 	public function resolveSchema(Uri $uri): string {
 		$local = ($this->schemas->urlGenerator->getBaseUrl() === $uri->scheme().'://'.$uri->host());
 		$path  = ($uri->path() ?? '');
@@ -2159,6 +2164,7 @@ class ValidateObject implements ValidateObjectInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 * @spec openspec/specs/objects-crud/spec.md
 	 */
+	#[\Override]
 	public function generateErrorMessage(ValidationResult $result): string {
 		return (new ValidationErrorMessages(language: $this->lookups->preferredLanguage()))->forResult(result: $result);
 	}//end generateErrorMessage()
@@ -2173,6 +2179,7 @@ class ValidateObject implements ValidateObjectInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 * @spec openspec/specs/schema-validation-messages/spec.md#requirement-a-failed-rule-returns-the-declared-message-in-the-request-language
 	 */
+	#[\Override]
 	public function handleValidationException(ValidationException|CustomValidationException $exception): JSONResponse {
 		if ($exception instanceof ValidationException === false) {
 			return self::validationFailedResponse(errors: array_values($exception->getErrors()));

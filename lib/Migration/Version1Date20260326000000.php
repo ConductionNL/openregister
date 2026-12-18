@@ -53,6 +53,7 @@ class Version1Date20260326000000 extends SimpleMigrationStep {
 	 *
 	 * @SuppressWarnings(PHPMD.NPathComplexity)
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema

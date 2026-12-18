@@ -116,6 +116,7 @@ class StateFieldRuleResolver implements StateFieldRuleResolverInterface, FieldRu
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
+	#[\Override]
 	public function annotationOf(Schema $schema): ?array {
 		$configuration = ($schema->getConfiguration() ?? []);
 
@@ -150,6 +151,7 @@ class StateFieldRuleResolver implements StateFieldRuleResolverInterface, FieldRu
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
+	#[\Override]
 	public function stateOf(array $annotation, array $data): ?string {
 		$field = $this->fieldOf(annotation: $annotation);
 		if ($field === '') {
@@ -175,6 +177,7 @@ class StateFieldRuleResolver implements StateFieldRuleResolverInterface, FieldRu
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
+	#[\Override]
 	public function resolve(Schema $schema, array $data, ?string $state = null): StateFieldRules {
 		$annotation = $this->annotationOf(schema: $schema);
 		if ($annotation === null) {
@@ -303,6 +306,7 @@ class StateFieldRuleResolver implements StateFieldRuleResolverInterface, FieldRu
 	 *   can legitimately say "nothing applies"; see the class docblock.
 	 * @SuppressWarnings(PHPMD.NPathComplexity) Same reason.
 	 */
+	#[\Override]
 	public function resolveFromAnnotation(array $annotation, array $data, ?string $state = null): StateFieldRules {
 		$state = ($state ?? $this->stateOf(annotation: $annotation, data: $data));
 		if ($state === null) {

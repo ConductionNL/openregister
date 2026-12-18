@@ -118,7 +118,6 @@ use OCA\OpenRegister\Listener\RedactionPolicyCacheListener;
 use OCA\OpenRegister\Service\RecordTemplate\RecordTemplateService;
 use OCA\OpenRegister\Service\RecordTemplate\RecordTemplateStoreInterface;
 use OCA\OpenRegister\Service\RedactionPolicy\DetectionPatternSourceInterface;
-use OCA\OpenRegister\Service\Settings\ArchivalSettingsReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\TranslationBindingInterface;
 use OCA\OpenRegister\Service\Translation\TranslationBindingDescription;
 use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
@@ -157,7 +156,6 @@ final class ContractBindings {
 		WholeSetExportActionInterface::class => ExportWholeSetAction::class,
 		\OCA\OpenRegister\BulkAction\SelectionExportActionInterface::class => \OCA\OpenRegister\BulkAction\ExportSelectionAction::class,
 		AppSettingsInterface::class => SettingsService::class,
-		ArchivalSettingsReaderInterface::class => ObjectRetentionHandler::class,
 		\OCA\OpenRegister\Kernel\Contracts\Compliance\ArchivalSettingsInterface::class => ObjectRetentionHandler::class,
 		\OCA\OpenRegister\Kernel\Contracts\ExportKeySealersInterface::class => \OCA\OpenRegister\Service\Exchange\ExportKeySealers::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\FileSettingsReaderInterface::class => \OCA\OpenRegister\Service\Settings\FileSettingsHandler::class,
@@ -182,12 +180,6 @@ final class ContractBindings {
 		\OCA\OpenRegister\Service\Operations\MaintenanceModeHoldInterface::class => MaintenanceModeService::class,
 		RecordTemplateStoreInterface::class => RecordTemplateService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\AuditEntryWriterInterface::class => \OCA\OpenRegister\Service\Audit\AuditEntryWriter::class,
-		\OCA\OpenRegister\Kernel\Contracts\Core\AccessLinkUseRecorderInterface::class => \OCA\OpenRegister\Service\Audit\AccessLinkUseRecorder::class,
-		\OCA\OpenRegister\Kernel\Contracts\Core\SchemaAccessChangeLogInterface::class => \OCA\OpenRegister\Service\AuthorizationAuditService::class,
-		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectTrailReaderInterface::class => \OCA\OpenRegister\Service\Audit\ObjectTrailReader::class,
-		\OCA\OpenRegister\Service\TenantKeyRotationInterface::class => \OCA\OpenRegister\Service\TenantKeyService::class,
-		\OCA\OpenRegister\Service\TmloServiceInterface::class => \OCA\OpenRegister\Service\TmloService::class,
-		\OCA\OpenRegister\Service\SchemaTeardownInterface::class => \OCA\OpenRegister\Service\SchemaDeletionService::class,
 		BulkTranslationServiceInterface::class => BulkTranslationService::class,
 		ConsistencyCheckServiceInterface::class => ConsistencyCheckService::class,
 		ConsistencyRepairServiceInterface::class => ConsistencyRepairService::class,
@@ -206,6 +198,10 @@ final class ContractBindings {
 		FederatedConfigAccessInterface::class => FederatedConfigAccess::class,
 		RegisterBundleBindingInterface::class => RegisterBundleBinding::class,
 		GitHubClientInterface::class => GitHubHandler::class,
+		\OCA\OpenRegister\Kernel\Contracts\GitHub\GitHubFilesInterface::class => GitHubHandler::class,
+		\OCA\OpenRegister\Kernel\Contracts\GitHub\GitHubIssuesInterface::class => GitHubHandler::class,
+		\OCA\OpenRegister\Kernel\Contracts\GitHub\GitHubRepositoriesInterface::class => GitHubHandler::class,
+		\OCA\OpenRegister\Kernel\Contracts\GitHub\GitHubTokensInterface::class => GitHubHandler::class,
 		\OCA\OpenRegister\Service\Configuration\GitHubGuardsInterface::class
 			=> \OCA\OpenRegister\Service\Configuration\GitHubGuards::class,
 		\OCA\OpenRegister\Service\Configuration\GitHubRequestValidatorInterface::class
@@ -254,6 +250,8 @@ final class ContractBindings {
 		\OCA\OpenRegister\Service\ExampleSet\ExampleSetDailyRefreshInterface::class => \OCA\OpenRegister\Service\ExampleSet\ExampleSetDailyRefresh::class,
 		\OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogueInterface::class => \OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogue::class,
 		\OCA\OpenRegister\Service\ExampleSet\ExampleSetDailyMarksInterface::class => \OCA\OpenRegister\Service\ExampleSet\ExampleSetDailyRefresh::class,
+		\OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminServiceInterface::class => \OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminService::class,
+		\OCA\OpenRegister\Kernel\Contracts\ExampleSetListingInterface::class => \OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminService::class,
 		ExampleSetTimelineRowsInterface::class => ExampleSetTimelineEntries::class,
 		ExampleSetViewRowsInterface::class => ExampleSetViews::class,
 		ConfigurationServiceInterface::class => ConfigurationService::class,

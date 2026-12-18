@@ -50,20 +50,30 @@ test.describe('a rename from the schema page keeps every value', () => {
 			data: {
 				title: `Melding ${RUN}`,
 				slug: SCHEMA_SLUG,
-				properties: { straat: { type: 'string' }, nummer: { type: 'integer' } },
+				properties: {
+					straat: { type: 'string' },
+					nummer: { type: 'integer' },
+				},
 			},
 		})
 		expect(schema.ok()).toBeTruthy()
 		schemaId = String((await schema.json()).id)
 
 		const register = await request.post(`${API}/registers`, {
-			data: { title: `Rename ${RUN}`, slug: `rename-${RUN}`, schemas: [Number(schemaId)] },
+			data: {
+				title: `Rename ${RUN}`,
+				slug: `rename-${RUN}`,
+				schemas: [Number(schemaId)],
+			},
 		})
 		expect(register.ok()).toBeTruthy()
 		registerId = String((await register.json()).id)
 
 		for (const straat of STREETS) {
-			const created = await request.post(`${API}/objects/${registerId}/${schemaId}`, { data: { straat, nummer: 1 } })
+			const created = await request.post(
+				`${API}/objects/${registerId}/${schemaId}`,
+				{ data: { straat, nummer: 1 } },
+			)
 			expect(created.ok()).toBeTruthy()
 		}
 	})
@@ -81,30 +91,54 @@ test.describe('a rename from the schema page keeps every value', () => {
 	async function openMigrationsTab(page: Page): Promise<void> {
 		await page.goto(`/index.php/apps/openregister/schemas/${schemaId}`)
 		await page.locator('[data-test="schema-tab-migrations"]').click()
-		await expect(page.getByRole('heading', { name: 'Migrations', exact: true })).toBeVisible()
+		await expect(
+			page.getByRole('heading', { name: 'Migrations', exact: true }),
+		).toBeVisible()
 	}
 
 	/** The `straat`/`straatnaam` values of the objects, sorted. */
-	async function values(request: APIRequestContext, field: string): Promise<string[]> {
-		const response = await request.get(`${API}/objects/${registerId}/${schemaId}`)
+	async function values(
+		request: APIRequestContext,
+		field: string,
+	): Promise<string[]> {
+		const response = await request.get(
+			`${API}/objects/${registerId}/${schemaId}`,
+		)
 		expect(response.ok()).toBeTruthy()
 		const { results } = await response.json()
-		return results.map((object: Record<string, unknown>) => String(object[field] ?? '')).sort()
+		return results
+			.map((object: Record<string, unknown>) => String(object[field] ?? ''))
+			.sort()
 	}
 
 	/** Wait for the newest run of the schema to leave `running`. */
-	async function settledRun(request: APIRequestContext): Promise<Record<string, unknown>> {
+	async function settledRun(
+		request: APIRequestContext,
+	): Promise<Record<string, unknown>> {
 		let latest: Record<string, unknown> = {}
-		await expect.poll(async () => {
-			const { results } = await (await request.get(`${API}/schemas/${schemaId}/runs`)).json()
-			latest = results.sort((a: { id: number }, b: { id: number }) => b.id - a.id)[0] ?? {}
-			return latest.state
-		}, { timeout: 120_000, intervals: [2_000] }).not.toBe('running')
+		await expect
+			.poll(
+				async () => {
+					const { results } = await (
+						await request.get(`${API}/schemas/${schemaId}/runs`)
+					).json()
+					latest =
+						results.sort(
+							(a: { id: number }, b: { id: number }) => b.id - a.id,
+						)[0] ?? {}
+					return latest.state
+				},
+				{ timeout: 120_000, intervals: [2_000] },
+			)
+			.not.toBe('running')
 		return latest
 	}
 
 	// @e2e schema-migration::a-functional-administrator-renames-a-field-from-the-schema-page
-	test('a field rename is previewed, run, finds the data under the new name, and rolls back', async ({ page, request }) => {
+	test('a field rename is previewed, run, finds the data under the new name, and rolls back', async ({
+		page,
+		request,
+	}) => {
 		await openMigrationsTab(page)
 
 		const from = page.locator('[data-test="rename-from"]')
@@ -112,7 +146,9 @@ test.describe('a rename from the schema page keeps every value', () => {
 		await page.getByRole('option', { name: 'straat', exact: true }).click()
 		await page.getByLabel('New name').fill('straatnaam')
 		await page.locator('[data-test="rename-preview"]').click()
-		await expect(page.locator('.previewCount')).toHaveText(`${STREETS.length} of ${STREETS.length} sampled objects change`)
+		await expect(page.locator('.previewCount')).toHaveText(
+			`${STREETS.length} of ${STREETS.length} sampled objects change`,
+		)
 
 		await page.locator('[data-test="rename-run"]').click()
 		await expect(page.locator('.started')).toBeVisible()
@@ -127,25 +163,40 @@ test.describe('a rename from the schema page keeps every value', () => {
 
 		await page.reload()
 		await page.locator('[data-test="schema-tab-migrations"]').click()
-		await expect(page.locator('[data-test="migration-runs"] tbody tr').first()).toContainText('straatnaam')
+		await expect(
+			page.locator('[data-test="migration-runs"] tbody tr').first(),
+		).toContainText('straatnaam')
 		await page.locator('[data-test="run-rollback"]').first().click()
-		await expect(page.locator('[data-test="migration-runs"] tbody tr').first()).toContainText('Rolled back')
+		await expect(
+			page.locator('[data-test="migration-runs"] tbody tr').first(),
+		).toContainText('Rolled back')
 		expect(await values(request, 'straat')).toEqual([...STREETS].sort())
 	})
 
 	// @e2e schema-migration::an-integration-still-calls-the-old-path
-	test('a record-type rename keeps the old address answering, with the signal', async ({ page, request }) => {
+	test('a record-type rename keeps the old address answering, with the signal', async ({
+		page,
+		request,
+	}) => {
 		await openMigrationsTab(page)
 
 		await page.getByText('Rename the record type', { exact: true }).click()
 		await expect(page.getByLabel('Current name')).toHaveValue(SCHEMA_SLUG)
 		await page.getByLabel('New name').fill(NEW_SLUG)
 		await page.locator('[data-test="rename-preview"]').click()
-		await expect(page.locator('.previewCount')).toHaveText(`Objects that change: ${STREETS.length}`)
+		await expect(page.locator('.previewCount')).toHaveText(
+			`Objects that change: ${STREETS.length}`,
+		)
 		await page.locator('[data-test="rename-run"]').click()
 		await expect(page.locator('.started')).toBeVisible()
 
-		await expect.poll(async () => (await (await request.get(`${API}/schemas/${schemaId}`)).json()).slug).toBe(NEW_SLUG)
+		await expect
+			.poll(
+				async () =>
+					(await (await request.get(`${API}/schemas/${schemaId}`)).json())
+						.slug,
+			)
+			.toBe(NEW_SLUG)
 
 		const old = await request.get(`${API}/objects/rename-${RUN}/${SCHEMA_SLUG}`)
 		expect(old.ok()).toBeTruthy()

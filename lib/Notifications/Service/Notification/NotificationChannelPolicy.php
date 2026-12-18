@@ -70,6 +70,7 @@ class NotificationChannelPolicy implements NotificationChannelPolicyInterface {
 	 *
 	 * @spec openspec/specs/flow-messaging-nodes/spec.md#requirement-flow-sends-are-attributed-logged-and-bounded
 	 */
+	#[\Override]
 	public function isChannelEnabled(string $channel): bool {
 		$key = sprintf(self::CONFIG_KEY_TEMPLATE, str_replace('-', '_', $channel));
 

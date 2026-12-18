@@ -90,6 +90,7 @@ class DeferredObjectEventJob extends QueuedJob {
 	 *
 	 * @spec openspec/changes/draft-creation-side-effects/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$uuid = (string)(((array)$argument)['uuid'] ?? '');
 		if ($uuid === '') {

@@ -122,7 +122,7 @@ class HardeningController extends Controller {
 	 *
 	 * @return JSONResponse The hardening report.
 	 *
-	 * @psalm-return JSONResponse<200, array<string, mixed>, array<never, never>>
+	 * @psalm-return JSONResponse<200, array<string, mixed>, array{}>
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 *
@@ -145,7 +145,7 @@ class HardeningController extends Controller {
 	 *
 	 * @return JSONResponse The floors.
 	 *
-	 * @psalm-return JSONResponse<200, array<string, mixed>, array<never, never>>
+	 * @psalm-return JSONResponse<200, array<string, mixed>, array{}>
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 *
@@ -182,7 +182,7 @@ class HardeningController extends Controller {
 	 *
 	 * @return JSONResponse The controls now in force, or the refusal.
 	 *
-	 * @psalm-return JSONResponse<200|400|403|409, array<string, mixed>, array<never, never>>
+	 * @psalm-return JSONResponse<200|400|403|409, array<string, mixed>, array{}>
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 *
@@ -291,7 +291,7 @@ class HardeningController extends Controller {
 	 *
 	 * @return JSONResponse The floors now in force, or the refusal.
 	 *
-	 * @psalm-return JSONResponse<200|400|403|409, array<string, mixed>, array<never, never>>
+	 * @psalm-return JSONResponse<200|400|403|409, array<string, mixed>, array{}>
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 *
@@ -357,7 +357,7 @@ class HardeningController extends Controller {
 	 *
 	 * @return JSONResponse The period now running, or the refusal.
 	 *
-	 * @psalm-return JSONResponse<200|401, array<string, mixed>, array<never, never>>
+	 * @psalm-return JSONResponse<200|401, array<string, mixed>, array{}>
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-administration-requires-a-fresh-expiring-authentication-req-ihc-002
 	 *

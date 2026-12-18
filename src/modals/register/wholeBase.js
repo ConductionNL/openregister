@@ -51,7 +51,10 @@ export function planRows(plan) {
 	const schemas = plan?.proposal?.schemas || {}
 	const context = { plan, schemas, links: linkColumnsByTable(plan, schemas) }
 	const order = plan?.order || Object.keys(schemas)
-	return [...order.map((table) => newTableRow(context, table)), ...historyRows(plan, schemas)]
+	return [
+		...order.map((table) => newTableRow(context, table)),
+		...historyRows(plan, schemas),
+	]
 }
 
 /**
@@ -81,7 +84,10 @@ function linkColumnsByTable(plan, schemas) {
 	for (const relation of plan?.proposal?.relations || []) {
 		const table = tables[relation.schema]
 		if (table !== undefined) {
-			links[table] = [...(links[table] || []), linkColumn(schemas[table], relation)]
+			links[table] = [
+				...(links[table] || []),
+				linkColumn(schemas[table], relation),
+			]
 		}
 	}
 	return links
@@ -96,7 +102,10 @@ function linkColumnsByTable(plan, schemas) {
  */
 function linkColumn(schema, relation) {
 	const columns = schema.columns || {}
-	return Object.keys(columns).find((name) => columns[name] === relation.property) || relation.property
+	return (
+		Object.keys(columns).find((name) => columns[name] === relation.property)
+		|| relation.property
+	)
 }
 
 /**
@@ -175,14 +184,21 @@ export function jobTables(plan, job) {
 		}
 	}
 	let runningGiven = isFinished(job)
-	return (plan?.order || []).map((table) => {
-		if (done[table] !== undefined) {
-			return doneTableRow(table, done[table])
-		}
-		const status = runningGiven ? 'waiting' : 'running'
-		runningGiven = true
-		return pendingRow(table, status)
-	}).concat(historyOutcomes(plan, { job, pending: runningGiven ? 'waiting' : 'running' }))
+	return (plan?.order || [])
+		.map((table) => {
+			if (done[table] !== undefined) {
+				return doneTableRow(table, done[table])
+			}
+			const status = runningGiven ? 'waiting' : 'running'
+			runningGiven = true
+			return pendingRow(table, status)
+		})
+		.concat(
+			historyOutcomes(plan, {
+				job,
+				pending: runningGiven ? 'waiting' : 'running',
+			}),
+		)
 }
 
 /**
@@ -212,7 +228,15 @@ function doneTableRow(table, row) {
  * @return {object} The status row
  */
 function pendingRow(table, status) {
-	return { table, status, records: 0, failed: 0, files: 0, filesTooLarge: 0, filesNotWritten: 0 }
+	return {
+		table,
+		status,
+		records: 0,
+		failed: 0,
+		files: 0,
+		filesTooLarge: 0,
+		filesNotWritten: 0,
+	}
 }
 
 /**
@@ -230,9 +254,14 @@ function historyOutcomes(plan, progress) {
 	}
 	return Object.entries(plan?.history || {}).map(([table, entry]) => {
 		const row = written[table]
-		const outcome = row === undefined
-			? pendingRow(table, progress.pending)
-			: { ...pendingRow(table, 'done'), records: row.entries ?? 0, failed: row.skipped ?? 0 }
+		const outcome =
+			row === undefined
+				? pendingRow(table, progress.pending)
+				: {
+						...pendingRow(table, 'done'),
+						records: row.entries ?? 0,
+						failed: row.skipped ?? 0,
+					}
 		return { ...outcome, historyOf: historyParent(schemas, entry) }
 	})
 }
@@ -268,10 +297,15 @@ export const ROLLBACK_DAYS = 7
  */
 export function canRollBack(job, now = new Date()) {
 	const finishedAt = job?.report?.finishedAt
-	if (job?.state !== 'completed' || job?.report?.rolledBack || typeof finishedAt !== 'string') {
+	if (
+		job?.state !== 'completed'
+		|| job?.report?.rolledBack
+		|| typeof finishedAt !== 'string'
+	) {
 		return false
 	}
-	const until = new Date(finishedAt).getTime() + ROLLBACK_DAYS * 24 * 60 * 60 * 1000
+	const until =
+		new Date(finishedAt).getTime() + ROLLBACK_DAYS * 24 * 60 * 60 * 1000
 	return now.getTime() <= until
 }
 
@@ -293,7 +327,16 @@ export function tableOutcomes(job) {
 /**
  * The counters of one table's outcome that default to zero, in the order the outcome lists them.
  */
-const OUTCOME_COUNTS = ['created', 'updated', 'skipped', 'refused', 'failed', 'files', 'filesSkipped', 'filesTooLarge']
+const OUTCOME_COUNTS = [
+	'created',
+	'updated',
+	'skipped',
+	'refused',
+	'failed',
+	'files',
+	'filesSkipped',
+	'filesTooLarge',
+]
 
 /**
  * One table's outcome, every counter defaulting to zero.
@@ -324,7 +367,14 @@ export function readableSize(bytes) {
 		unit++
 	}
 	const digits = unit >= 2 ? 1 : 0
-	return size.toLocaleString(undefined, { minimumFractionDigits: digits, maximumFractionDigits: digits }) + ' ' + units[unit]
+	return (
+		size.toLocaleString(undefined, {
+			minimumFractionDigits: digits,
+			maximumFractionDigits: digits,
+		})
+		+ ' '
+		+ units[unit]
+	)
 }
 
 /**
@@ -344,5 +394,8 @@ export function isFinished(job) {
  * @return {number} The count
  */
 export function viewCount(plan) {
-	return Object.values(plan?.views || {}).reduce((sum, names) => sum + (Array.isArray(names) ? names.length : 0), 0)
+	return Object.values(plan?.views || {}).reduce(
+		(sum, names) => sum + (Array.isArray(names) ? names.length : 0),
+		0,
+	)
 }

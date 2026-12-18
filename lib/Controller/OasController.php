@@ -102,7 +102,7 @@ class OasController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @psalm-return JSONResponse<200|404|422|500, array<string, mixed>, array<never, never>>
+	 * @psalm-return JSONResponse<200|404|422|500, array<string, mixed>, array{}>
 	 *
 	 * @spec openspec/specs/oas-generation/spec.md
 	 */
@@ -123,7 +123,7 @@ class OasController extends Controller {
 	 *
 	 * @return JSONResponse The report.
 	 *
-	 * @psalm-return JSONResponse<200|404|500|503, array<string, mixed>, array<never, never>>
+	 * @psalm-return JSONResponse<200|404|500|503, array<string, mixed>, array{}>
 	 *
 	 * @spec openspec/specs/oas-validation/spec.md
 	 */
@@ -146,7 +146,7 @@ class OasController extends Controller {
 	 *
 	 * @return JSONResponse The report.
 	 *
-	 * @psalm-return JSONResponse<200|404|500|503, array<string, mixed>, array<never, never>>
+	 * @psalm-return JSONResponse<200|404|500|503, array<string, mixed>, array{}>
 	 *
 	 * @spec openspec/specs/oas-validation/spec.md
 	 */
@@ -166,7 +166,7 @@ class OasController extends Controller {
 	 *
 	 * @return JSONResponse The report.
 	 *
-	 * @psalm-return JSONResponse<200|404|500|503, array<string, mixed>, array<never, never>>
+	 * @psalm-return JSONResponse<200|404|500|503, array<string, mixed>, array{}>
 	 *
 	 * @spec openspec/specs/oas-validation/spec.md
 	 *
@@ -247,7 +247,7 @@ class OasController extends Controller {
 	 *
 	 * @PublicPage
 	 *
-	 * @psalm-return JSONResponse<200|404|422|500, array<string, mixed>, array<never, never>>
+	 * @psalm-return JSONResponse<200|404|422|500, array<string, mixed>, array{}>
 	 *
 	 * @spec openspec/specs/oas-generation/spec.md
 	 */

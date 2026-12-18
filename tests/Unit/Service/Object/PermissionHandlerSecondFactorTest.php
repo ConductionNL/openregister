@@ -95,6 +95,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  * @uses \OCA\OpenRegister\Service\Rbac\NarrowedAuthorization
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class PermissionHandlerSecondFactorTest extends TestCase {
 

@@ -16,11 +16,7 @@
  * @copyright 2026 Conduction B.V.
  */
 import { ensureTypeWithSlugs, slugsOfPair } from '../store/objectTypeSlugs.js'
-import {
-	objectStore,
-	registerStore,
-	schemaStore,
-} from '../store/store.js'
+import { objectStore, registerStore, schemaStore } from '../store/store.js'
 
 /**
  * Give a type another view registered the register and schema slugs the
@@ -36,7 +32,12 @@ function fillKnownTypeSlugs(type, known) {
 		{ register: registerStore.registerItem, schema: schemaStore.schemaItem },
 		known,
 	)
-	ensureTypeWithSlugs(objectStore, { type, register: known.register, schema: known.schema, slugs })
+	ensureTypeWithSlugs(objectStore, {
+		type,
+		register: known.register,
+		schema: known.schema,
+		slugs,
+	})
 }
 
 /**
@@ -144,7 +145,10 @@ export function liveCollectionMethods({ tag, currentType, onRelease }) {
 				fillKnownTypeSlugs(type, known)
 				return true
 			}
-			return objectStore.objectTypes.includes(type) || registerCurrentPairType(type)
+			return (
+				objectStore.objectTypes.includes(type)
+				|| registerCurrentPairType(type)
+			)
 		},
 
 		/**

@@ -53,7 +53,9 @@ describe('registerExternalRegisterIntegration', () => {
 	it('loads the card on its first render, not with the every-page script', async () => {
 		const descriptor = mod.externalRegisterDescriptor()
 		const loaded = await descriptor.tab.loader()
-		expect(loaded.default ?? loaded).toEqual(expect.objectContaining({ name: 'ExternalRegisterCard' }))
+		expect(loaded.default ?? loaded).toEqual(
+			expect.objectContaining({ name: 'ExternalRegisterCard' }),
+		)
 	})
 
 	it('loads its own card only when the card first renders', async () => {
@@ -65,7 +67,9 @@ describe('registerExternalRegisterIntegration', () => {
 
 	it('prefers the library card when it ships one, as a component leaf', () => {
 		const card = { name: 'CnExternalRegisterCard' }
-		const descriptor = mod.externalRegisterDescriptor({ CnExternalRegisterCard: card })
+		const descriptor = mod.externalRegisterDescriptor({
+			CnExternalRegisterCard: card,
+		})
 		expect(descriptor.widget).toBe(card)
 		expect(descriptor.tab).toBe(card)
 		expect(descriptor.renderMode).toBeUndefined()
@@ -83,7 +87,9 @@ describe('registerExternalRegisterIntegration', () => {
 			surface: 'detail-page',
 		})
 		expect(mockApps).toHaveLength(1)
-		expect(mockApps[0].component).toEqual(expect.objectContaining({ name: 'ExternalRegisterCard' }))
+		expect(mockApps[0].component).toEqual(
+			expect.objectContaining({ name: 'ExternalRegisterCard' }),
+		)
 		expect(mockApps[0].props).toEqual({
 			register: 'external-registers',
 			schema: 'bag-adres',
@@ -108,7 +114,9 @@ describe('registerExternalRegisterIntegration', () => {
 	})
 
 	it('leaves the default register to the card when the host names none', () => {
-		expect(mod.externalRegisterCardProps({ schema: 'woz-waarde', display: 'x' })).toEqual({
+		expect(
+			mod.externalRegisterCardProps({ schema: 'woz-waarde', display: 'x' }),
+		).toEqual({
 			schema: 'woz-waarde',
 			keyValue: '',
 			display: [],
@@ -129,21 +137,27 @@ describe('registerExternalRegisterIntegration', () => {
 		expect(mod.externalRegisterCardProps()).toEqual(defaults)
 		expect(mod.externalRegisterCardProps({ register: '' })).toEqual(defaults)
 		expect(mod.externalRegisterCardProps({ register: 7 })).toEqual(defaults)
-		expect(mod.externalRegisterCardProps({ schema: 3, keyValue: 'k' })).toEqual({ ...defaults, schema: '3', keyValue: 'k' })
+		expect(mod.externalRegisterCardProps({ schema: 3, keyValue: 'k' })).toEqual({
+			...defaults,
+			schema: '3',
+			keyValue: 'k',
+		})
 	})
 
 	it('describes its own card as a mount-mode leaf with the shared fields', () => {
 		const descriptor = mod.externalRegisterDescriptor()
-		expect(descriptor).toEqual(expect.objectContaining({
-			id: 'external-register',
-			label: 'openregister:External register',
-			icon: 'DatabaseOutline',
-			group: 'data',
-			defaultSize: { w: 4, h: 3 },
-			renderMode: 'mount',
-			chrome: 'card',
-			mount: mod.mountExternalRegisterCard,
-			unmount: mod.unmountExternalRegisterCard,
-		}))
+		expect(descriptor).toEqual(
+			expect.objectContaining({
+				id: 'external-register',
+				label: 'openregister:External register',
+				icon: 'DatabaseOutline',
+				group: 'data',
+				defaultSize: { w: 4, h: 3 },
+				renderMode: 'mount',
+				chrome: 'card',
+				mount: mod.mountExternalRegisterCard,
+				unmount: mod.unmountExternalRegisterCard,
+			}),
+		)
 	})
 })

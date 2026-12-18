@@ -83,6 +83,7 @@ class ViewPersonalState implements PersonalStateSectionInterface {
 	 *
 	 * @spec openspec/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
 	 */
+	#[\Override]
 	public function export(string $userId): array {
 		if ($userId === '') {
 			return [];
@@ -126,6 +127,7 @@ class ViewPersonalState implements PersonalStateSectionInterface {
 	 *
 	 * @spec openspec/specs/platform-user-migration/spec.md#requirement-objects-are-not-exported-and-both-ends-say-so-req-pum-002
 	 */
+	#[\Override]
 	public function restore(string $userId, array $row): bool {
 		$view = $this->localView(userId: $userId, row: $row);
 		if ($view === null) {

@@ -77,6 +77,7 @@ class Version1Date20251222000000 extends SimpleMigrationStep {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function postSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		// @var ISchemaWrapper $schema
 		$schema = $schemaClosure();

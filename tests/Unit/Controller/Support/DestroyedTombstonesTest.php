@@ -17,7 +17,7 @@ use DateTimeZone;
 use OCA\OpenRegister\Controller\Support\DestroyedTombstones;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Kernel\Contracts\Value\DestructionQuery;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DestructionLogInterface;
 use OCA\OpenRegister\Db\MagicMapper\DeletedFilter;
 use OCA\OpenRegister\Service\Deletion\DeletedObjectAuthorizerInterface;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -31,7 +31,7 @@ use PHPUnit\Framework\TestCase;
  */
 class DestroyedTombstonesTest extends TestCase {
 
-	private AuditTrailMapperInterface&MockObject $mapper;
+	private DestructionLogInterface&MockObject $mapper;
 
 	private DeletedObjectAuthorizerInterface&MockObject $authorizer;
 
@@ -43,7 +43,7 @@ class DestroyedTombstonesTest extends TestCase {
 	private array $pages = [];
 
 	protected function setUp(): void {
-		$this->mapper = $this->createMock(AuditTrailMapperInterface::class);
+		$this->mapper = $this->createMock(DestructionLogInterface::class);
 		$this->authorizer = $this->createMock(DeletedObjectAuthorizerInterface::class);
 		$this->authorizer->method('readableDestructionRecords')->willReturnCallback(static fn (array $records): array => $records);
 	}

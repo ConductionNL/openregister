@@ -25,7 +25,10 @@ const ADMIN = process.env.ADMIN_USER || process.env.OR_USER || 'admin'
 const ADMIN_PASS = process.env.ADMIN_PASSWORD || process.env.OR_PASS || 'admin'
 const API = '/index.php/apps/openregister/api'
 const VIEWS = `${API}/v1/views`
-const RUN = Array.from({ length: 8 }, () => 'abcdefghijklmnopqrstuvwxyz'[Math.floor(Math.random() * 26)]).join('')
+const RUN = Array.from(
+	{ length: 8 },
+	() => 'abcdefghijklmnopqrstuvwxyz'[Math.floor(Math.random() * 26)],
+).join('')
 const SCHEMA_TITLE = `Verzoeken ${RUN}`
 const REGISTER_TITLE = `Verzoekenregister ${RUN}`
 const READER = `reader${RUN}`
@@ -45,7 +48,13 @@ async function seedView(name: string, isPublic: boolean): Promise<string> {
 			name,
 			isPublic,
 			isDefault: false,
-			query: { registers: [Number(registerId)], schemas: [Number(schemaId)], searchTerms: [], facetFilters: {}, enabledFacets: {} },
+			query: {
+				registers: [Number(registerId)],
+				schemas: [Number(schemaId)],
+				searchTerms: [],
+				facetFilters: {},
+				enabledFacets: {},
+			},
 		},
 	})
 	expect(res.status(), await res.text()).toBeLessThan(300)
@@ -66,15 +75,26 @@ async function storedView(id: string): Promise<Record<string, any>> {
 /** Open the Tables page and load a view from the sidebar's Views tab. */
 async function openView(page: Page, name: string): Promise<void> {
 	await page.goto('/index.php/apps/openregister/tables')
-	for (const [testId, button] of [['cn-wizard-dialog', 'Cancel'], ['cn-support-dialog', 'Close']]) {
+	for (const [testId, button] of [
+		['cn-wizard-dialog', 'Cancel'],
+		['cn-support-dialog', 'Close'],
+	]) {
 		const dialog = page.locator(`[data-testid-modal="${testId}"]`)
-		if (await dialog.waitFor({ state: 'visible', timeout: 3_000 }).then(() => true, () => false)) {
+		if (
+			await dialog.waitFor({ state: 'visible', timeout: 3_000 }).then(
+				() => true,
+				() => false,
+			)
+		) {
 			await dialog.getByRole('button', { name: button }).click()
 			await dialog.waitFor({ state: 'hidden' })
 		}
 	}
 	await page.getByRole('tab', { name: 'Views' }).click()
-	await page.locator('.viewRow', { hasText: name }).getByRole('button', { name: 'Load view' }).click()
+	await page
+		.locator('.viewRow', { hasText: name })
+		.getByRole('button', { name: 'Load view' })
+		.click()
 }
 
 /** The dialog the Presentation button opens. */
@@ -83,7 +103,11 @@ function dialogOf(page: Page): Locator {
 }
 
 /** Open the Presentation dialog and pick a view type, then confirm with Show. */
-async function switchTo(page: Page, viewType: string, dateField?: string): Promise<void> {
+async function switchTo(
+	page: Page,
+	viewType: string,
+	dateField?: string,
+): Promise<void> {
 	await page.getByTestId('view-presentation-switch-open').click()
 	const dialog = dialogOf(page)
 	await expect(dialog).toBeVisible()
@@ -120,39 +144,62 @@ test.describe('the Tables page switches the open view presentation', () => {
 				slug: `verzoeken-${RUN}`,
 				properties: {
 					title: { type: 'string', title: 'Title' },
-					ontvangstdatum: { type: 'string', title: 'Ontvangstdatum', format: 'date' },
-					status: { type: 'string', title: 'Status', enum: ['nieuw', 'open'] },
+					ontvangstdatum: {
+						type: 'string',
+						title: 'Ontvangstdatum',
+						format: 'date',
+					},
+					status: {
+						type: 'string',
+						title: 'Status',
+						enum: ['nieuw', 'open'],
+					},
 				},
 			},
 		})
 		expect(schema.status(), await schema.text()).toBe(201)
 		schemaId = String((await schema.json()).id)
 		const register = await api.post(`${API}/registers`, {
-			data: { title: REGISTER_TITLE, slug: `verzoekenregister-${RUN}`, schemas: [Number(schemaId)] },
+			data: {
+				title: REGISTER_TITLE,
+				slug: `verzoekenregister-${RUN}`,
+				schemas: [Number(schemaId)],
+			},
 		})
 		expect(register.status(), await register.text()).toBe(201)
 		registerId = String((await register.json()).id)
 		const created = await api.post(`${API}/objects/${registerId}/${schemaId}`, {
-			data: { title: RECORD, ontvangstdatum: new Date().toISOString().slice(0, 10), status: 'nieuw' },
+			data: {
+				title: RECORD,
+				ontvangstdatum: new Date().toISOString().slice(0, 10),
+				status: 'nieuw',
+			},
 		})
 		expect(created.status(), await created.text()).toBe(201)
 		const body = await created.json()
 		recordUuid = String(body['@self']?.id ?? body.id)
 
-		const user = await api.post('/ocs/v2.php/cloud/users?format=json', { form: { userid: READER, password: READER_PASS } })
+		const user = await api.post('/ocs/v2.php/cloud/users?format=json', {
+			form: { userid: READER, password: READER_PASS },
+		})
 		expect(user.ok(), await user.text()).toBeTruthy()
 	})
 
 	test.afterAll(async () => {
 		for (const id of views) await api.delete(`${VIEWS}/${id}`)
-		if (recordUuid !== '') await api.delete(`${API}/objects/${registerId}/${schemaId}/${recordUuid}`)
+		if (recordUuid !== '')
+			await api.delete(
+				`${API}/objects/${registerId}/${schemaId}/${recordUuid}`,
+			)
 		if (registerId !== '') await api.delete(`${API}/registers/${registerId}`)
 		if (schemaId !== '') await api.delete(`${API}/schemas/${schemaId}`)
 		await api.delete(`/ocs/v2.php/cloud/users/${READER}`)
 		await api.dispose()
 	})
 
-	test('the owner switches a table view to a calendar and the view stores it', async ({ page }) => {
+	test('the owner switches a table view to a calendar and the view stores it', async ({
+		page,
+	}) => {
 		// @e2e saved-search-views::the-owner-switches-a-table-to-a-calendar
 		const name = `Eigen tabel ${RUN}`
 		const id = await seedView(name, false)
@@ -163,12 +210,20 @@ test.describe('the Tables page switches the open view presentation', () => {
 
 		await expect(page.locator('.cn-object-calendar')).toBeVisible()
 		await expect(page.locator('.cn-object-calendar')).toContainText(RECORD)
-		await expect.poll(async () => (await storedView(id)).presentation?.viewType).toBe('calendar')
-		expect((await storedView(id)).presentation?.calendar?.dateField).toBe('ontvangstdatum')
-		await expect(page.getByTestId('view-presentation-save-as-new')).toHaveCount(0)
+		await expect
+			.poll(async () => (await storedView(id)).presentation?.viewType)
+			.toBe('calendar')
+		expect((await storedView(id)).presentation?.calendar?.dateField).toBe(
+			'ontvangstdatum',
+		)
+		await expect(page.getByTestId('view-presentation-save-as-new')).toHaveCount(
+			0,
+		)
 	})
 
-	test('a reader switching a public view to a board changes the page only and may save it as new', async ({ browser }) => {
+	test('a reader switching a public view to a board changes the page only and may save it as new', async ({
+		browser,
+	}) => {
 		// @e2e saved-search-views::a-shared-view-is-not-changed-by-a-reader
 		const name = `Openbare tabel ${RUN}`
 		const id = await seedView(name, true)
@@ -189,14 +244,21 @@ test.describe('the Tables page switches the open view presentation', () => {
 
 			await openView(page, name)
 			await expect(page.locator('table tbody')).toContainText(RECORD)
-			await expect(page.getByTestId('view-presentation-save-as-new')).toHaveCount(0)
+			await expect(
+				page.getByTestId('view-presentation-save-as-new'),
+			).toHaveCount(0)
 
 			await switchTo(page, 'Board')
 
 			await expect(page.locator('.cn-object-kanban')).toBeVisible()
-			await expect(page.getByTestId('view-presentation-save-as-new')).toBeVisible()
+			await expect(
+				page.getByTestId('view-presentation-save-as-new'),
+			).toBeVisible()
 			const stored = await storedView(id)
-			expect(stored.presentation?.viewType ?? 'table', 'the stored view is unchanged').toBe('table')
+			expect(
+				stored.presentation?.viewType ?? 'table',
+				'the stored view is unchanged',
+			).toBe('table')
 		} finally {
 			await context.close()
 		}

@@ -56,6 +56,7 @@ final class ObjectFilesArchive implements ObjectFilesArchiveInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function createZip(ObjectEntity $object, ?string $zipName, bool $publishedOnly = true): array {
 		return $this->files->createObjectFilesZip(object: $object, zipName: $zipName, publishedOnly: $publishedOnly);
 	}//end createZip()
@@ -70,6 +71,7 @@ final class ObjectFilesArchive implements ObjectFilesArchiveInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function recordDownload(ObjectEntity $object, array $zipInfo): void {
 		$files = $this->files->getFiles($object);
 		$this->files->getAuditHandler()->logBulkDownload(

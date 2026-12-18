@@ -31,11 +31,7 @@ export async function initializeAppData() {
 		// are loaded by the one view or modal that shows them, when it opens:
 		// each of those already refreshes its list on mount, so a boot read
 		// here was a repeat or unused, on every page load.
-		await Promise.all([
-			loadRegisters(),
-			loadSchemas(),
-			loadOrganisations(),
-		])
+		await Promise.all([loadRegisters(), loadSchemas(), loadOrganisations()])
 	} catch (error) {
 		console.error('[AppInit] ✗ Error during initialization:', error)
 		// Don't throw - allow app to continue even if some data fails to load

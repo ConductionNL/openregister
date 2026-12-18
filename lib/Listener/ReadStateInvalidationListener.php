@@ -71,6 +71,7 @@ final class ReadStateInvalidationListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/object-read-state/spec.md#requirement-an-object-carries-a-read-state-per-user-req-ors-001
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectUpdatedEvent) {
 			try {

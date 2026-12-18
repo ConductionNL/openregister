@@ -46,11 +46,18 @@ const HANDLERS = [`jansen-${RUN}`, `pietersen-${RUN}`, `devries-${RUN}`]
 const DECISIONS = [
 	{ titel: 'Kapvergunning eik', thema: 'milieu', [RESTRICTED]: HANDLERS[0] },
 	{ titel: 'Geluidsscherm A2', thema: 'milieu', [RESTRICTED]: HANDLERS[1] },
-	{ titel: 'Parkeervergunning centrum', thema: 'verkeer', [RESTRICTED]: HANDLERS[2] },
+	{
+		titel: 'Parkeervergunning centrum',
+		thema: 'verkeer',
+		[RESTRICTED]: HANDLERS[2],
+	},
 ]
 
 /** An API context; with no user it is an anonymous client. */
-async function contextFor(user?: string, password?: string): Promise<APIRequestContext> {
+async function contextFor(
+	user?: string,
+	password?: string,
+): Promise<APIRequestContext> {
 	const headers: Record<string, string> = { 'OCS-APIRequest': 'true' }
 	if (user !== undefined && password !== undefined) {
 		headers.Authorization = `Basic ${Buffer.from(`${user}:${password}`).toString('base64')}`
@@ -110,20 +117,34 @@ test.describe('open-format export', () => {
 
 		publicSchemaTitle = `e2e public export besluit ${RUN}`
 		publicSchemaId = await createSchema(publicSchemaTitle, ['public'])
-		privateSchemaId = await createSchema(`e2e public export melding ${RUN}`, ['admin'])
+		privateSchemaId = await createSchema(`e2e public export melding ${RUN}`, [
+			'admin',
+		])
 
 		const attach = await admin.put(`${API}/registers/${registerId}`, {
-			data: { title: registerTitle, schemas: [Number(publicSchemaId), Number(privateSchemaId)] },
+			data: {
+				title: registerTitle,
+				schemas: [Number(publicSchemaId), Number(privateSchemaId)],
+			},
 		})
-		expect(attach.ok(), `register update failed: ${await attach.text()}`).toBeTruthy()
+		expect(
+			attach.ok(),
+			`register update failed: ${await attach.text()}`,
+		).toBeTruthy()
 
 		for (const [schemaId, rows] of [
 			[publicSchemaId, DECISIONS],
 			[privateSchemaId, [DECISIONS[0]]],
 		] as Array<[string, typeof DECISIONS]>) {
 			for (const data of rows) {
-				const res = await admin.post(`${API}/objects/${registerId}/${schemaId}`, { data })
-				expect(res.ok(), `object create failed: ${await res.text()}`).toBeTruthy()
+				const res = await admin.post(
+					`${API}/objects/${registerId}/${schemaId}`,
+					{ data },
+				)
+				expect(
+					res.ok(),
+					`object create failed: ${await res.text()}`,
+				).toBeTruthy()
 				objects.push([schemaId, String((await res.json())['@self'].id)])
 			}
 		}
@@ -147,15 +168,22 @@ test.describe('open-format export', () => {
 	})
 
 	test('an anonymous visitor downloads the filtered rows as TSV', async () => {
-		const res = await anonymous.get(exportOf(publicSchemaId, 'format=tsv&thema=milieu'))
+		const res = await anonymous.get(
+			exportOf(publicSchemaId, 'format=tsv&thema=milieu'),
+		)
 		expect(res.status(), await res.text()).toBe(200)
 		expect(res.headers()['content-type']).toContain('text/tab-separated-values')
 		expect(res.headers()['content-disposition']).toMatch(/\.tsv/)
 
-		const lines = (await res.text()).replace(/^\uFEFF/, '').trim().split('\n')
+		const lines = (await res.text())
+			.replace(/^\uFEFF/, '')
+			.trim()
+			.split('\n')
 		const header = lines[0].split('\t').map((cell) => cell.replace(/"/g, ''))
 		expect(header).toEqual(expect.arrayContaining(['titel', 'thema']))
-		expect(header, 'a group-restricted property is not a column').not.toContain(RESTRICTED)
+		expect(header, 'a group-restricted property is not a column').not.toContain(
+			RESTRICTED,
+		)
 
 		const rows = lines.slice(1)
 		expect(rows, 'only the milieu rows').toHaveLength(2)
@@ -169,22 +197,31 @@ test.describe('open-format export', () => {
 	})
 
 	test('an anonymous visitor downloads the filtered rows as XML, and the export is audited', async () => {
-		const res = await anonymous.get(exportOf(publicSchemaId, 'format=xml&thema=milieu'))
+		const res = await anonymous.get(
+			exportOf(publicSchemaId, 'format=xml&thema=milieu'),
+		)
 		expect(res.status(), await res.text()).toBe(200)
 		expect(res.headers()['content-type']).toContain('application/xml')
 
 		const xml = await res.text()
-		expect(xml.match(/<object[\s>]/g) ?? [], 'only the milieu rows').toHaveLength(2)
+		expect(
+			xml.match(/<object[\s>]/g) ?? [],
+			'only the milieu rows',
+		).toHaveLength(2)
 		expect(xml).toContain('<titel>Kapvergunning eik</titel>')
 		expect(xml).not.toContain('Parkeervergunning centrum')
-		expect(xml, 'a group-restricted property is not an element').not.toContain(`<${RESTRICTED}>`)
+		expect(xml, 'a group-restricted property is not an element').not.toContain(
+			`<${RESTRICTED}>`,
+		)
 		for (const handler of HANDLERS) {
 			expect(xml).not.toContain(handler)
 		}
 
 		const trail = await admin.get(`${API}/audit-trails?_limit=500`)
 		expect(trail.ok()).toBeTruthy()
-		const audited = ((await trail.json()).results as Array<Record<string, any>>).find(
+		const audited = (
+			(await trail.json()).results as Array<Record<string, any>>
+		).find(
 			(entry) =>
 				entry.action === 'export.completed'
 				&& String(entry.schema) === publicSchemaId
@@ -206,17 +243,29 @@ test.describe('open-format export', () => {
 	test.describe('the export dialog', () => {
 		test.use({ storageState: STORAGE_STATE, acceptDownloads: true })
 
-		test('a signed-in user picks XML and gets an .xml file', async ({ page }) => {
+		test('a signed-in user picks XML and gets an .xml file', async ({
+			page,
+		}) => {
 			await page.goto(`${APP}/registers`, { waitUntil: 'domcontentloaded' })
-			await expect(page.getByText(/Showing \d+ of \d+/).first(), 'the register cards have loaded').toBeVisible({
+			await expect(
+				page.getByText(/Showing \d+ of \d+/).first(),
+				'the register cards have loaded',
+			).toBeVisible({
 				timeout: 30000,
 			})
 
 			// The registers page lists its cards a page at a time, and a register
 			// made by this run is the newest, so page forward until its schema row
 			// is on screen. Bounded: a register that never shows is a failure.
-			const row = page.locator('tr').filter({ hasText: publicSchemaTitle }).first()
-			for (let pageTurn = 0; pageTurn < 10 && (await row.count()) === 0; pageTurn++) {
+			const row = page
+				.locator('tr')
+				.filter({ hasText: publicSchemaTitle })
+				.first()
+			for (
+				let pageTurn = 0;
+				pageTurn < 10 && (await row.count()) === 0;
+				pageTurn++
+			) {
 				// The pager's Next is the last button of that name: the cards above
 				// it carry their own.
 				const next = page.getByRole('button', { name: 'Next' }).last()
@@ -227,7 +276,9 @@ test.describe('open-format export', () => {
 				await next.click()
 				await page.waitForTimeout(1000)
 			}
-			await expect(row, 'the schema row is on the registers page').toBeVisible({ timeout: 15000 })
+			await expect(row, 'the schema row is on the registers page').toBeVisible(
+				{ timeout: 15000 },
+			)
 
 			await row.getByRole('button').last().click()
 			await page.getByRole('menuitem', { name: 'Export' }).click()

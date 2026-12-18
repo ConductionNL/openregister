@@ -24,6 +24,7 @@ use ReflectionClass;
  * @covers \OCA\OpenRegister\Controller\Support\EmptyValueStripper
  * @covers \OCA\OpenRegister\Controller\Support\RenderedObjectUuids
  * @uses \OCA\OpenRegister\Formats\UuidFormat
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ObjectsControllerResponseValuesGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/objects-response-values-golden.json';

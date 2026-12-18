@@ -73,6 +73,7 @@ class HardeningSettingsService implements HardeningSettingsServiceInterface {
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
+	#[\Override]
 	public function setControl(string $control, int $value): int {
 		if (isset(HardeningPolicy::CONTROLS[$control]) === false || $control === 'origins.allowlistEntries') {
 			throw new InvalidArgumentException('This instance does not administer ' . $control . '.');
@@ -104,6 +105,7 @@ class HardeningSettingsService implements HardeningSettingsServiceInterface {
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
+	#[\Override]
 	public function setAllowedOrigins(array $origins): array {
 		$cleaned = $this->cleanedOrigins(origins: $origins);
 
@@ -142,6 +144,7 @@ class HardeningSettingsService implements HardeningSettingsServiceInterface {
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
 	 */
+	#[\Override]
 	public function setAddressAllowlist(string $surface, array $entries, string $requesterAddress): array {
 		$key = (HardeningPolicy::ADDRESS_KEYS[$surface] ?? null);
 		if ($key === null) {
@@ -275,6 +278,7 @@ class HardeningSettingsService implements HardeningSettingsServiceInterface {
 	 * pure functions over it. Injecting a stateless lookup would add a constructor argument
 	 * to every caller and change nothing about what the lookup can answer.
 	 */
+	#[\Override]
 	public function setFloor(string $control, int $floor): int {
 		if (HardeningPolicy::isKnown(control: $control) === false) {
 			throw new InvalidArgumentException('This instance does not report ' . $control . '.');

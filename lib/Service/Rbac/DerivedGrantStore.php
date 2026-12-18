@@ -102,6 +102,7 @@ class DerivedGrantStore implements DerivedGrantStoreInterface, DerivedGrantLogin
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function rules(): array {
 		$raw = $this->storedRules();
 		if (trim($raw) === '') {
@@ -192,6 +193,7 @@ class DerivedGrantStore implements DerivedGrantStoreInterface, DerivedGrantLogin
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function apply(string $userId, array $claims): array {
 		$derived = $this->resolver->derive(claims: $claims, rules: $this->rules());
 
@@ -221,6 +223,7 @@ class DerivedGrantStore implements DerivedGrantStoreInterface, DerivedGrantLogin
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function forget(string $userId): void {
 		$this->stores->config->setUserValue($userId, self::APP_ID, self::GRANTS_KEY, '[]');
 	}//end forget()
@@ -233,6 +236,7 @@ class DerivedGrantStore implements DerivedGrantStoreInterface, DerivedGrantLogin
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function reapply(): array {
 		$accounts = $this->accountsWithClaims();
 

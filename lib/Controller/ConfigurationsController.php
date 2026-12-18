@@ -120,7 +120,7 @@ class ConfigurationsController extends Controller {
 	 *
 	 * @NoCSRFRequired
 	 *
-	 * @psalm-return JSONResponse<200, array{results: array<\OCA\OpenRegister\Db\Configuration>}, array<never, never>>
+	 * @psalm-return JSONResponse<200, array{results: array<\OCA\OpenRegister\Db\Configuration>}, array{}>
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
@@ -157,8 +157,8 @@ class ConfigurationsController extends Controller {
 	 * @NoCSRFRequired
 	 *
 	 * @psalm-return JSONResponse<200, \OCA\OpenRegister\Db\Configuration,
-	 *     array<never, never>>|JSONResponse<404,
-	 *     array{error: 'Configuration not found'}, array<never, never>>
+	 *     array{}>|JSONResponse<404,
+	 *     array{error: 'Configuration not found'}, array{}>
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
@@ -180,8 +180,8 @@ class ConfigurationsController extends Controller {
 	 * @return JSONResponse JSON response with created configuration or error
 	 *
 	 * @psalm-return JSONResponse<201, \OCA\OpenRegister\Db\Configuration,
-	 *     array<never, never>>|JSONResponse<400|403, array{error: string},
-	 *     array<never, never>>
+	 *     array{}>|JSONResponse<400|403, array{error: string},
+	 *     array{}>
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
@@ -312,8 +312,8 @@ class ConfigurationsController extends Controller {
 	 * @return JSONResponse JSON response with updated configuration or error
 	 *
 	 * @psalm-return JSONResponse<200, \OCA\OpenRegister\Db\Configuration,
-	 *     array<never, never>>|JSONResponse<400|403, array{error: string},
-	 *     array<never, never>>
+	 *     array{}>|JSONResponse<400|403, array{error: string},
+	 *     array{}>
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
@@ -371,8 +371,8 @@ class ConfigurationsController extends Controller {
 	 * @NoAdminRequired
 	 *
 	 * @psalm-return JSONResponse<200, \OCA\OpenRegister\Db\Configuration,
-	 *     array<never, never>>|JSONResponse<400|403, array{error: string},
-	 *     array<never, never>>
+	 *     array{}>|JSONResponse<400|403, array{error: string},
+	 *     array{}>
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
@@ -390,8 +390,8 @@ class ConfigurationsController extends Controller {
 	 * @return JSONResponse JSON response on success (204) or error
 	 *
 	 * @psalm-return JSONResponse<204, null,
-	 *     array<never, never>>|JSONResponse<400|403, array{error: string},
-	 *     array<never, never>>
+	 *     array{}>|JSONResponse<400|403, array{error: string},
+	 *     array{}>
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */

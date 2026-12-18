@@ -95,6 +95,7 @@ class ObjectMetricsListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/production-observability/spec.md#crud-operation-counters
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$metricType = $this->metricTypeFor(event: $event);
 		if ($metricType === null) {

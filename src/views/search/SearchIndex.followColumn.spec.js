@@ -10,7 +10,10 @@ import fs from 'fs'
 import path from 'path'
 
 const source = fs.readFileSync(path.join(__dirname, 'SearchIndex.vue'), 'utf8')
-const indexPage = source.slice(source.indexOf('<CnIndexPage'), source.indexOf('>', source.indexOf('@quickFilterChange')))
+const indexPage = source.slice(
+	source.indexOf('<CnIndexPage'),
+	source.indexOf('>', source.indexOf('@quickFilterChange')),
+)
 
 describe('SearchIndex follow column', () => {
 	it('asks CnIndexPage for the lenses and the unread rows', () => {

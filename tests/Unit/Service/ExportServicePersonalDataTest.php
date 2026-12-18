@@ -28,6 +28,8 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest;
 use OCA\OpenRegister\Service\Export\ExportRequest;
 use OCA\OpenRegister\Service\ExportService;
+use OCA\OpenRegister\Service\Export\ExportServiceAccess;
+use OCA\OpenRegister\Service\Export\ExportServiceReaders;
 use OCA\OpenRegister\Service\Object\CacheHandler;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
@@ -54,6 +56,8 @@ use PHPUnit\Framework\TestCase;
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\SchemaProperty::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Export\ExportServiceAccess::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Export\ExportServiceReaders::class)]
 class ExportServicePersonalDataTest extends TestCase {
 
 	/**
@@ -74,11 +78,15 @@ class ExportServicePersonalDataTest extends TestCase {
 		$rbac->method('canReadProperty')->willReturn(true);
 
 		$this->service = new ExportService(
-			$this->createMock(RegisterMapper::class),
-			$this->createMock(IGroupManager::class),
-			$objectService,
-			$this->createMock(CacheHandler::class),
-			$rbac,
+			new ExportServiceReaders(
+				$this->createMock(RegisterMapper::class),
+				$objectService,
+				$this->createMock(CacheHandler::class)
+			),
+			new ExportServiceAccess(
+				$this->createMock(IGroupManager::class),
+				$rbac
+			)
 		);
 	}//end setUp()
 
@@ -167,11 +175,15 @@ class ExportServicePersonalDataTest extends TestCase {
 			}
 		);
 		$service = new ExportService(
-			$this->createMock(RegisterMapper::class),
-			$this->createMock(IGroupManager::class),
-			$objectService,
-			$this->createMock(CacheHandler::class),
-			$this->createMock(PropertyRbacHandler::class),
+			new ExportServiceReaders(
+				$this->createMock(RegisterMapper::class),
+				$objectService,
+				$this->createMock(CacheHandler::class)
+			),
+			new ExportServiceAccess(
+				$this->createMock(IGroupManager::class),
+				$this->createMock(PropertyRbacHandler::class)
+			)
 		);
 
 		$service->countExportRows(request: $this->request(['_excludePersonal' => 'true']));

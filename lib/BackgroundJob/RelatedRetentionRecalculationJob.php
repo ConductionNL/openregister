@@ -80,6 +80,7 @@ class RelatedRetentionRecalculationJob extends QueuedJob {
 	 *
 	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$uuid = self::uuidOf(argument: $argument);
 		if ($uuid === '') {

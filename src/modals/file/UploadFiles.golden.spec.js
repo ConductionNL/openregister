@@ -196,12 +196,18 @@ describe('a refused upload', () => {
 	it('is marked failed with the reason the store kept, not reported as success', async () => {
 		mockLog.length = 0
 		objectStore.objectTypes = ['1-2']
-		objectStore.filesError = { status: 422, message: 'Upload refused: malware found in "eicar.txt" (Eicar-Test-Signature)' }
+		objectStore.filesError = {
+			status: 422,
+			message:
+				'Upload refused: malware found in "eicar.txt" (Eicar-Test-Signature)',
+		}
 		objectStore.uploadFiles.mockImplementation(() => Promise.resolve(null))
 		const ctx = modal({ known: true, filesComputed: [file('eicar.txt')] })
 		await ctx.addAttachments()
 		expect(ctx.success).toBeFalsy()
-		expect(ctx.error).toBe('Upload refused: malware found in "eicar.txt" (Eicar-Test-Signature)')
+		expect(ctx.error).toBe(
+			'Upload refused: malware found in "eicar.txt" (Eicar-Test-Signature)',
+		)
 		expect(ctx.filesComputed[0].status).toBe('failed')
 	})
 })

@@ -66,6 +66,7 @@ class CreateMissingRegisterFolders implements IRepairStep {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md#requirement-a-repair-step-provisions-folders-for-registers-imported-earlier-req-rfai-002
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Create the Files folder of registers that have none';
 	}//end getName()
@@ -79,6 +80,7 @@ class CreateMissingRegisterFolders implements IRepairStep {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md#requirement-a-repair-step-provisions-folders-for-registers-imported-earlier-req-rfai-002
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		try {
 			$registerMapper = $this->container->get(RegisterMapperInterface::class);

@@ -54,7 +54,10 @@ const LIST_PROPERTIES = {
 }
 
 /** Build an API context authenticated as one user. */
-async function contextFor(user: string, password: string): Promise<APIRequestContext> {
+async function contextFor(
+	user: string,
+	password: string,
+): Promise<APIRequestContext> {
 	return pwRequest.newContext({
 		baseURL: BASE,
 		extraHTTPHeaders: {
@@ -80,33 +83,54 @@ test.describe('a destruction list entry with a permanently kept link', () => {
 	const list = (): string => `${API}/archival/destruction-lists/${listId}`
 	const decide = (): string => `${list()}/entries/${caseUuid}/decision`
 
-	async function created(path: string, data: Record<string, unknown>): Promise<Record<string, any>> {
+	async function created(
+		path: string,
+		data: Record<string, unknown>,
+	): Promise<Record<string, any>> {
 		const res = await admin.post(path, { data })
-		expect(res.ok(), `create at ${path} failed: ${await res.text()}`).toBeTruthy()
+		expect(
+			res.ok(),
+			`create at ${path} failed: ${await res.text()}`,
+		).toBeTruthy()
 
 		return res.json()
 	}
 
 	async function register(title: string, schemaIds: string[]): Promise<string> {
-		const id = String((await created(`${API}/registers`, { title, description: 'e2e' })).id)
+		const id = String(
+			(await created(`${API}/registers`, { title, description: 'e2e' })).id,
+		)
 		registers.push(id)
 		const attach = await admin.put(`${API}/registers/${id}`, {
 			data: { title, schemas: schemaIds.map(Number) },
 		})
-		expect(attach.ok(), `register update failed: ${await attach.text()}`).toBeTruthy()
+		expect(
+			attach.ok(),
+			`register update failed: ${await attach.text()}`,
+		).toBeTruthy()
 
 		return id
 	}
 
 	async function schema(data: Record<string, unknown>): Promise<string> {
-		const id = String((await created(`${API}/schemas`, { description: 'e2e', ...data })).id)
+		const id = String(
+			(await created(`${API}/schemas`, { description: 'e2e', ...data })).id,
+		)
 		schemas.push(id)
 
 		return id
 	}
 
-	async function object(registerId: string, schemaId: string, data: Record<string, unknown>): Promise<string> {
-		const uuid = String((await created(`${API}/objects/${registerId}/${schemaId}`, data))['@self'].id)
+	async function object(
+		registerId: string,
+		schemaId: string,
+		data: Record<string, unknown>,
+	): Promise<string> {
+		const uuid = String(
+			(await created(`${API}/objects/${registerId}/${schemaId}`, data))[
+				'@self'
+			].id,
+		)
 		objects.push([registerId, schemaId, uuid])
 
 		return uuid
@@ -118,31 +142,59 @@ test.describe('a destruction list entry with a permanently kept link', () => {
 		const caseSchema = await schema({
 			title: `e2e linked conflict zaak ${RUN}`,
 			properties: { zaaknummer: { type: 'string', maxLength: 64 } },
-			archive: { enabled: true, defaultNominatie: 'vernietigen', defaultBewaartermijn: 'P1D' },
+			archive: {
+				enabled: true,
+				defaultNominatie: 'vernietigen',
+				defaultBewaartermijn: 'P1D',
+			},
 		})
 		const decisionSchema = await schema({
 			title: `e2e linked conflict besluit ${RUN}`,
 			properties: {
 				besluitnummer: { type: 'string', maxLength: 64 },
-				zaak: { type: 'string', format: 'uuid', $ref: `#/components/schemas/${caseSchema}` },
+				zaak: {
+					type: 'string',
+					format: 'uuid',
+					$ref: `#/components/schemas/${caseSchema}`,
+				},
 			},
 			archive: { enabled: true, defaultNominatie: 'bewaren' },
 		})
-		const listSchema = await schema({ title: `e2e linked conflict list ${RUN}`, properties: LIST_PROPERTIES })
+		const listSchema = await schema({
+			title: `e2e linked conflict list ${RUN}`,
+			properties: LIST_PROPERTIES,
+		})
 
-		const caseRegister = await register(`e2e linked conflict zaken ${RUN}`, [caseSchema, decisionSchema])
-		const listRegister = await register(`e2e linked conflict lists ${RUN}`, [listSchema])
+		const caseRegister = await register(`e2e linked conflict zaken ${RUN}`, [
+			caseSchema,
+			decisionSchema,
+		])
+		const listRegister = await register(`e2e linked conflict lists ${RUN}`, [
+			listSchema,
+		])
 
-		caseUuid = await object(caseRegister, caseSchema, { zaaknummer: 'Z-2019-0042' })
-		decisionUuid = await object(caseRegister, decisionSchema, { besluitnummer: 'B-2019-0007', zaak: caseUuid })
+		caseUuid = await object(caseRegister, caseSchema, {
+			zaaknummer: 'Z-2019-0042',
+		})
+		decisionUuid = await object(caseRegister, decisionSchema, {
+			besluitnummer: 'B-2019-0007',
+			zaak: caseUuid,
+		})
 
 		const before = await admin.get(`${API}/settings/archival`)
 		expect(before.status(), 'read the archival settings').toBe(200)
 		previousArchival = await before.json()
 		const patched = await admin.patch(`${API}/settings/archival`, {
-			data: { ...previousArchival, destructionListRegister: Number(listRegister), destructionListSchema: Number(listSchema) },
+			data: {
+				...previousArchival,
+				destructionListRegister: Number(listRegister),
+				destructionListSchema: Number(listSchema),
+			},
 		})
-		expect(patched.status(), 'point the settings at the fixture register').toBeLessThan(300)
+		expect(
+			patched.status(),
+			'point the settings at the fixture register',
+		).toBeLessThan(300)
 
 		listId = await object(listRegister, listSchema, {
 			status: 'in_review',
@@ -154,13 +206,20 @@ test.describe('a destruction list entry with a permanently kept link', () => {
 			decisions: [],
 		})
 
-		const assigned = await admin.put(`${list()}/entries/${caseUuid}/reviewer`, { data: { reviewer: ADMIN } })
-		expect(assigned.status(), `reviewer assignment failed: ${await assigned.text()}`).toBe(200)
+		const assigned = await admin.put(`${list()}/entries/${caseUuid}/reviewer`, {
+			data: { reviewer: ADMIN },
+		})
+		expect(
+			assigned.status(),
+			`reviewer assignment failed: ${await assigned.text()}`,
+		).toBe(200)
 	})
 
 	test.afterAll(async () => {
 		if (previousArchival !== null) {
-			await admin.patch(`${API}/settings/archival`, { data: previousArchival }).catch(() => {})
+			await admin
+				.patch(`${API}/settings/archival`, { data: previousArchival })
+				.catch(() => {})
 		}
 		for (const [registerId, schemaId, uuid] of [...objects].reverse()) {
 			await admin.delete(`${API}/objects/${registerId}/${schemaId}/${uuid}`)
@@ -178,7 +237,9 @@ test.describe('a destruction list entry with a permanently kept link', () => {
 	test('the list names the kept decision on the case entry', async () => {
 		const res = await admin.get(list())
 		expect(res.status(), await res.text()).toBe(200)
-		const entry = ((await res.json()).objects as Array<Record<string, any>>).find((e) => e.uuid === caseUuid)
+		const entry = (
+			(await res.json()).objects as Array<Record<string, any>>
+		).find((e) => e.uuid === caseUuid)
 		expect(entry, 'the case is on the list').toBeTruthy()
 
 		expect(entry?.linkConflicts).toEqual([
@@ -192,10 +253,14 @@ test.describe('a destruction list entry with a permanently kept link', () => {
 	})
 
 	test('destroying without an acknowledgement is refused and writes nothing', async () => {
-		const refused = await admin.post(decide(), { data: { answer: 'destroy', reason: 'Termijn verstreken' } })
+		const refused = await admin.post(decide(), {
+			data: { answer: 'destroy', reason: 'Termijn verstreken' },
+		})
 		expect(refused.status(), await refused.text()).toBe(422)
 		const body = await refused.json()
-		expect((body.linkConflicts as Array<Record<string, any>>).map((c) => c.uuid)).toEqual([decisionUuid])
+		expect(
+			(body.linkConflicts as Array<Record<string, any>>).map((c) => c.uuid),
+		).toEqual([decisionUuid])
 
 		const after = await (await admin.get(list())).json()
 		expect(after.decisions, 'the decision history is unchanged').toEqual([])
@@ -203,20 +268,29 @@ test.describe('a destruction list entry with a permanently kept link', () => {
 
 	test('an acknowledged destroy records what it overrode, and the approval counts it', async () => {
 		const decided = await admin.post(decide(), {
-			data: { answer: 'destroy', reason: 'Besluit bevat de zaakgegevens zelf', acknowledgeConflicts: true },
+			data: {
+				answer: 'destroy',
+				reason: 'Besluit bevat de zaakgegevens zelf',
+				acknowledgeConflicts: true,
+			},
 		})
 		expect(decided.status(), await decided.text()).toBe(200)
 
-		const history = (await (await admin.get(list())).json()).decisions as Array<Record<string, any>>
+		const history = (await (await admin.get(list())).json()).decisions as Array<
+			Record<string, any>
+		>
 		expect(history).toHaveLength(1)
 		expect(history[0].answer).toBe('destroy')
-		expect((history[0].overriddenConflicts as Array<Record<string, any>>).map((c) => [c.kind, c.uuid])).toEqual([
-			['linked-kept-permanently', decisionUuid],
-		])
+		expect(
+			(history[0].overriddenConflicts as Array<Record<string, any>>).map(
+				(c) => [c.kind, c.uuid],
+			),
+		).toEqual([['linked-kept-permanently', decisionUuid]])
 
 		const approved = await admin.post(`${list()}/approve`, { data: {} })
 		expect(approved.status(), await approved.text()).toBe(200)
-		const approvals = (await (await admin.get(list())).json()).approvals as Array<Record<string, any>>
+		const approvals = (await (await admin.get(list())).json())
+			.approvals as Array<Record<string, any>>
 		expect(approvals.at(-1)?.destroyedOverConflict).toBe(1)
 	})
 })

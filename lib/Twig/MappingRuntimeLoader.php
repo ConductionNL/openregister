@@ -58,6 +58,7 @@ class MappingRuntimeLoader implements RuntimeLoaderInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function load(string $class): ?MappingRuntime {
 		if ($class === MappingRuntime::class) {
 			return new MappingRuntime(

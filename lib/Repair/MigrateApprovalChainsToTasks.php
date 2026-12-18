@@ -198,6 +198,7 @@ class MigrateApprovalChainsToTasks implements IRepairStep {
 	 *
 	 * @return string The name.
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Migrate OpenRegister approval chains and steps onto task sequences';
 	}//end getName()
@@ -213,6 +214,7 @@ class MigrateApprovalChainsToTasks implements IRepairStep {
 	 *
 	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-every-in-flight-approval-survives-the-migration-at-the-same-position
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		try {
 			$chains = $this->rows(sql: 'SELECT * FROM `*PREFIX*openregister_approval_chains`');

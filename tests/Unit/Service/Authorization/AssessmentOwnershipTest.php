@@ -144,6 +144,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
  * @uses   \OCA\OpenRegister\Service\Search\SearchGrammar
  * @uses   \OCA\OpenRegister\Service\SystemOperationContext
  * @uses \OCA\OpenRegister\Service\Rbac\NarrowedAuthorization
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class AssessmentOwnershipTest extends TestCase {
 

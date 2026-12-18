@@ -40,6 +40,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(AuditTrailController::class)]
 #[UsesClass(ObjectRef::class)]
 #[UsesClass(PurposeRefusedException::class)]

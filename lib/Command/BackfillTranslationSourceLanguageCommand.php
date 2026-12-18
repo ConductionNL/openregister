@@ -67,6 +67,7 @@ class BackfillTranslationSourceLanguageCommand extends Command {
 	 *
 	 * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-1
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:translations:backfill-source-language')
 			->setDescription(
@@ -97,6 +98,7 @@ class BackfillTranslationSourceLanguageCommand extends Command {
 	 *
 	 * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-1
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$batchSize = self::batchSize(input: $input);
 

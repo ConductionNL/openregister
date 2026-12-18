@@ -29,7 +29,9 @@ describe('getTheme', () => {
 		document.body.setAttribute('data-theme-default', '')
 		window.matchMedia = jest.fn(() => ({ matches: true }))
 		expect(getTheme()).toBe('light')
-		expect(window.matchMedia).toHaveBeenCalledWith('(prefers-color-scheme: light)')
+		expect(window.matchMedia).toHaveBeenCalledWith(
+			'(prefers-color-scheme: light)',
+		)
 
 		window.matchMedia = jest.fn(() => ({ matches: false }))
 		expect(getTheme()).toBe('dark')

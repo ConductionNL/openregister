@@ -56,17 +56,29 @@ function calendarUrl(): string {
  */
 function events(ics: string): string[] {
 	const unfolded = ics.replace(/\r?\n[ \t]/g, '')
-	return [...unfolded.matchAll(/BEGIN:VEVENT\r?\n([\s\S]*?)END:VEVENT/g)]
-		.map((match) => match[1].split(/\r?\n/)
-			.filter((line) => line !== '' && !line.startsWith('DTSTAMP') && !line.startsWith('URL'))
-			.join('\n'))
+	return [...unfolded.matchAll(/BEGIN:VEVENT\r?\n([\s\S]*?)END:VEVENT/g)].map(
+		(match) =>
+			match[1]
+				.split(/\r?\n/)
+				.filter(
+					(line) =>
+						line !== ''
+						&& !line.startsWith('DTSTAMP')
+						&& !line.startsWith('URL'),
+				)
+				.join('\n'),
+	)
 }
 
 test.describe('platform caldav: a declared deadline', () => {
 	test.beforeAll(async () => {
 		admin = await pwRequest.newContext({
 			baseURL: BASE,
-			httpCredentials: { username: ADMIN, password: ADMIN_PASS, send: 'always' },
+			httpCredentials: {
+				username: ADMIN,
+				password: ADMIN_PASS,
+				send: 'always',
+			},
 			extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 		})
 
@@ -74,13 +86,18 @@ test.describe('platform caldav: a declared deadline', () => {
 			data: {
 				title: `Bezwaren ${RUN}`,
 				slug: `${RUN}-bezwaren`,
-				properties: { title: { type: 'string' }, beslistermijn: { type: 'string', format: 'date' } },
+				properties: {
+					title: { type: 'string' },
+					beslistermijn: { type: 'string', format: 'date' },
+				},
 				configuration: {
 					calendarProvider: {
 						enabled: true,
 						dtstart: 'beslistermijn',
 						titleTemplate: '{{title}}',
-						dates: { beslistermijn: { kind: 'deadline', alarmOffsetDays: 3 } },
+						dates: {
+							beslistermijn: { kind: 'deadline', alarmOffsetDays: 3 },
+						},
 					},
 				},
 			},
@@ -89,7 +106,11 @@ test.describe('platform caldav: a declared deadline', () => {
 		schemaId = (await schema.json()).id
 
 		const register = await admin.post(`${API}/registers`, {
-			data: { title: `Zaken ${RUN}`, slug: `${RUN}-zaken`, schemas: [schemaId] },
+			data: {
+				title: `Zaken ${RUN}`,
+				slug: `${RUN}-zaken`,
+				schemas: [schemaId],
+			},
 		})
 		expect(register.status(), await register.text()).toBeLessThan(300)
 		registerId = (await register.json()).id
@@ -101,7 +122,11 @@ test.describe('platform caldav: a declared deadline', () => {
 		objectId = (await object.json()).id
 
 		const feed = await admin.post(`${API}/calendar-feeds`, {
-			data: { scopeType: 'schema', scopeId: String(schemaId), name: `Bezwaren ${RUN}` },
+			data: {
+				scopeType: 'schema',
+				scopeId: String(schemaId),
+				name: `Bezwaren ${RUN}`,
+			},
 		})
 		expect(feed.status(), await feed.text()).toBeLessThan(300)
 		const minted = await feed.json()
@@ -114,7 +139,9 @@ test.describe('platform caldav: a declared deadline', () => {
 			await admin.delete(`${API}/calendar-feeds/${feedId}`)
 		}
 		if (objectId) {
-			await admin.delete(`${API}/objects/${registerId}/${schemaId}/${objectId}`)
+			await admin.delete(
+				`${API}/objects/${registerId}/${schemaId}/${objectId}`,
+			)
 		}
 		if (registerId) {
 			await admin.delete(`${API}/registers/${registerId}`)
@@ -137,8 +164,12 @@ test.describe('platform caldav: a declared deadline', () => {
 	test('a calendar-query REPORT answers the deadline, matching the feed', async () => {
 		const report = await admin.fetch(calendarUrl(), {
 			method: 'REPORT',
-			headers: { Depth: '1', 'Content-Type': 'application/xml; charset=utf-8' },
-			data: '<?xml version="1.0"?>'
+			headers: {
+				Depth: '1',
+				'Content-Type': 'application/xml; charset=utf-8',
+			},
+			data:
+				'<?xml version="1.0"?>'
 				+ '<c:calendar-query xmlns:d="DAV:" xmlns:c="urn:ietf:params:xml:ns:caldav">'
 				+ '<d:prop><d:getetag/><c:calendar-data/></d:prop>'
 				+ '<c:filter><c:comp-filter name="VCALENDAR"><c:comp-filter name="VEVENT">'
@@ -162,9 +193,13 @@ test.describe('platform caldav: a declared deadline', () => {
 
 	test('the event is readable on its own by its file name', async () => {
 		const uid = `openregister-${schemaId}-${objectId}-beslistermijn@openregister.app`
-		const response = await admin.get(`${calendarUrl()}${encodeURIComponent(uid)}.ics`)
+		const response = await admin.get(
+			`${calendarUrl()}${encodeURIComponent(uid)}.ics`,
+		)
 		expect(response.status()).toBe(200)
-		expect(events(await response.text())[0]).toContain('DTSTART;VALUE=DATE:20270318')
+		expect(events(await response.text())[0]).toContain(
+			'DTSTART;VALUE=DATE:20270318',
+		)
 	})
 
 	test('a client write is refused', async () => {
@@ -179,12 +214,19 @@ test.describe('platform caldav: a declared deadline', () => {
 		test.use({ storageState: STORAGE_STATE })
 
 		test('the deadline shows on its day', async ({ page }) => {
-			const apps = await admin.get('/ocs/v2.php/cloud/apps?filter=enabled&format=json')
+			const apps = await admin.get(
+				'/ocs/v2.php/cloud/apps?filter=enabled&format=json',
+			)
 			const enabled: string[] = (await apps.json())?.ocs?.data?.apps ?? []
-			test.skip(!enabled.includes('calendar'), 'the Calendar app is not installed on this instance')
+			test.skip(
+				!enabled.includes('calendar'),
+				'the Calendar app is not installed on this instance',
+			)
 
 			await page.goto(`/index.php/apps/calendar/dayGridMonth/${DEADLINE}`)
-			await expect(page.getByText(TITLE).first()).toBeVisible({ timeout: 30_000 })
+			await expect(page.getByText(TITLE).first()).toBeVisible({
+				timeout: 30_000,
+			})
 		})
 	})
 })

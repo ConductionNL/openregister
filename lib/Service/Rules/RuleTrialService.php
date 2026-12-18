@@ -99,6 +99,7 @@ final class RuleTrialService implements RuleTrialServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function trySample(RuleTrialRequest $request, array $sample): array {
 		$rule = $this->resolve(request: $request);
 		if ($rule instanceof RuleDescriptor === false) {
@@ -122,6 +123,7 @@ final class RuleTrialService implements RuleTrialServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function tryObject(RuleTrialRequest $request, ObjectRef $ref): array {
 		$rule = $this->resolve(request: $request);
 		if ($rule instanceof RuleDescriptor === false) {

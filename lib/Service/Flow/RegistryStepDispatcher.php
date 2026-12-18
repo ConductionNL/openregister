@@ -81,6 +81,7 @@ class RegistryStepDispatcher implements FlowStepDispatcher {
 	 *
 	 * @spec openspec/specs/flow-nodes/spec.md
 	 */
+	#[\Override]
 	public function dispatch(array $step, array $items, array $context): array {
 		return $this->dispatchStep(call: new StepDispatch(step: $step, items: $items, context: $context));
 	}//end dispatch()

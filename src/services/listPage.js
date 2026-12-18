@@ -182,13 +182,16 @@ export async function importAnswer(response) {
  * @spec exclude Shared request step of thin API passthroughs.
  */
 export function sendJson(endpoint, request) {
-	return fetch(endpoint, withRequestToken({
-		method: request.method,
-		headers: {
-			'Content-Type': 'application/json',
-		},
-		body: JSON.stringify(request.body),
-	}))
+	return fetch(
+		endpoint,
+		withRequestToken({
+			method: request.method,
+			headers: {
+				'Content-Type': 'application/json',
+			},
+			body: JSON.stringify(request.body),
+		}),
+	)
 }
 
 /**
@@ -229,11 +232,13 @@ export function shareInFlight(key, read) {
 	if (inFlight.has(key)) {
 		return inFlight.get(key)
 	}
-	const pending = Promise.resolve().then(read).finally(() => {
-		if (inFlight.get(key) === pending) {
-			inFlight.delete(key)
-		}
-	})
+	const pending = Promise.resolve()
+		.then(read)
+		.finally(() => {
+			if (inFlight.get(key) === pending) {
+				inFlight.delete(key)
+			}
+		})
 	inFlight.set(key, pending)
 	return pending
 }

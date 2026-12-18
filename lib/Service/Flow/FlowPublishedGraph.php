@@ -59,6 +59,7 @@ class FlowPublishedGraph implements FlowPublishedGraphInterface {
 	 *
 	 * @spec openspec/specs/flow-definition-versioning/spec.md
 	 */
+	#[\Override]
 	public function graphOf(string $flowId): ?array {
 		$published = $this->container->get(FlowVersionMapperInterface::class)->findPublished(flowUuid: $flowId);
 		if ($published === null) {

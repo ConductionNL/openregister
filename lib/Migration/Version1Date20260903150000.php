@@ -89,6 +89,7 @@ class Version1Date20260903150000 extends SimpleMigrationStep {
 	 *
 	 * @spec openspec/specs/single-flow-engine/spec.md#requirement-the-external-engine-tables-are-removed-req-sfe-102
 	 */
+	#[\Override]
 	public function preSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		try {
 			// Built through the query builder, not raw SQL. The first version of
@@ -142,6 +143,7 @@ class Version1Date20260903150000 extends SimpleMigrationStep {
 	 *
 	 * @spec openspec/specs/single-flow-engine/spec.md#requirement-the-external-engine-tables-are-removed-req-sfe-102
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		$schema = $schemaClosure();
 		$dropped = [];

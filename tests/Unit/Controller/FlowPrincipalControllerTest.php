@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
  * Tests for {@see FlowPrincipalController}.
  *
  * @covers \OCA\OpenRegister\Controller\FlowPrincipalController
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class FlowPrincipalControllerTest extends TestCase {
 

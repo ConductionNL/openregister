@@ -64,6 +64,7 @@ interface AppConfigurationImporterInterface extends AppConfigurationImportInterf
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A published signature consumer apps pass by name; splitting it breaks them.
 	 */
+	#[\Override]
 	public function importFromApp(string $appId, array $data, string $version, bool $force = false): array;
 
 	/**

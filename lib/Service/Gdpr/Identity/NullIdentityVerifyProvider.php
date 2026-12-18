@@ -52,6 +52,7 @@ final class NullIdentityVerifyProvider implements IdentityVerifyProvider {
 	 *
 	 * @spec openspec/specs/dsar-identity-verify-seam/spec.md
 	 */
+	#[\Override]
 	public function getProviderId(): string {
 		return self::PROVIDER_ID;
 	}//end getProviderId()
@@ -74,6 +75,7 @@ final class NullIdentityVerifyProvider implements IdentityVerifyProvider {
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) IdentityVerifyProvider::verify() declares both;
 	 *     the null provider answers without reading them.
 	 */
+	#[\Override]
 	public function verify(string $caseUuid, array $case): IdentityVerifyResult {
 		return IdentityVerifyResult::needsMore(
 			providerId: self::PROVIDER_ID,

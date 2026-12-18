@@ -405,7 +405,8 @@ export default {
 
 				this.embeddingProviderName =
 					data.embeddingProvider || t('openregister', 'Not configured')
-				this.embeddingModelName = data.embeddingModel || t('openregister', 'Not configured')
+				this.embeddingModelName =
+					data.embeddingModel || t('openregister', 'Not configured')
 				this.vectorDimensions = data.vectorDimensions || 'N/A'
 			} catch (error) {
 				console.error('Failed to load embedding provider info:', error)

@@ -161,17 +161,30 @@ class KvkMockRegister {
 			}
 		}
 
+		return $this->withMainBranch(row: $row);
+	}//end row()
+
+	/**
+	 * A search result row with its main branch's number and address added, when the company has one.
+	 *
+	 * @param array<string,mixed> $row The row, carrying its `kvkNummer`.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function withMainBranch(array $row): array {
 		$branch = $this->mainBranch(kvkNumber: $row['kvkNummer']);
-		if ($branch !== null) {
-			$row['vestigingsnummer'] = (string)($branch['vestigingsnummer'] ?? '');
-			$address = ($branch['adressen'][0] ?? null);
-			if (is_array($address) === true) {
-				$row['adres'] = ['binnenlandsAdres' => $address];
-			}
+		if ($branch === null) {
+			return $row;
+		}
+
+		$row['vestigingsnummer'] = (string)($branch['vestigingsnummer'] ?? '');
+		$address = ($branch['adressen'][0] ?? null);
+		if (is_array($address) === true) {
+			$row['adres'] = ['binnenlandsAdres' => $address];
 		}
 
 		return $row;
-	}//end row()
+	}//end withMainBranch()
 
 	/**
 	 * The main branch of a company, or null.
@@ -186,13 +199,25 @@ class KvkMockRegister {
 		}
 
 		foreach ($this->objects(schema: self::BRANCH_SCHEMA, config: ['filters' => ['kvkNummer' => $kvkNumber], 'limit' => 10]) as $branch) {
-			if ((string)($branch['kvkNummer'] ?? '') === $kvkNumber && ($branch['indHoofdvestiging'] ?? '') === 'Ja') {
+			if (self::isMainBranchOf(branch: $branch, kvkNumber: $kvkNumber) === true) {
 				return $branch;
 			}
 		}
 
 		return null;
 	}//end mainBranch()
+
+	/**
+	 * Whether a branch is the main branch of the company with this KvK number.
+	 *
+	 * @param array<string,mixed> $branch    The branch.
+	 * @param string              $kvkNumber The KvK number.
+	 *
+	 * @return bool
+	 */
+	private static function isMainBranchOf(array $branch, string $kvkNumber): bool {
+		return (string)($branch['kvkNummer'] ?? '') === $kvkNumber && ($branch['indHoofdvestiging'] ?? '') === 'Ja';
+	}//end isMainBranchOf()
 
 	/**
 	 * The company objects of a findAll configuration.

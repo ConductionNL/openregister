@@ -91,6 +91,7 @@ class EmailSender implements EmailSenderInterface {
 	 *
 	 * @spec openspec/specs/flow-messaging-nodes/spec.md#requirement-flows-send-through-the-notification-subsystem-never-beside-it
 	 */
+	#[\Override]
 	public function send(string $uid, string $subject, string $body): string {
 		return $this->sendMail(uid: $uid, content: new MailContent(subject: $subject, body: $body));
 	}//end send()
@@ -105,6 +106,7 @@ class EmailSender implements EmailSenderInterface {
 	 *
 	 * @spec openspec/specs/flow-messaging-nodes/spec.md#requirement-flows-send-through-the-notification-subsystem-never-beside-it
 	 */
+	#[\Override]
 	public function sendMail(string $uid, MailContent $content): string {
 		if ($this->emailDisabled() === true) {
 			return self::OUTCOME_KILL_SWITCH;
@@ -130,6 +132,7 @@ class EmailSender implements EmailSenderInterface {
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-without-an-account-carries-its-own-fields-and-is-reachable-req-prm-002
 	 * @spec openspec/specs/external-recipient-opt-out/spec.md#requirement-an-external-mail-carries-the-unsubscribe-link-req-ero-004
 	 */
+	#[\Override]
 	public function sendMailTo(MailAddressee $addressee, MailContent $content): string {
 		if ($this->emailDisabled() === true) {
 			return self::OUTCOME_KILL_SWITCH;

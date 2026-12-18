@@ -80,41 +80,94 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 	private const APP_GROUP = 'openregister';
 
 	/**
+	 * Root folder for file operations.
+	 *
+	 * @var IRootFolder
+	 */
+	private readonly IRootFolder $rootFolder;
+
+	/**
+	 * Mapper for object entities.
+	 *
+	 * @var MagicMapperInterface
+	 */
+	private readonly MagicMapperInterface $objectEntityMapper;
+
+	/**
+	 * Mapper for registers.
+	 *
+	 * @var RegisterMapperInterface
+	 */
+	private readonly RegisterMapperInterface $registerMapper;
+
+	/**
+	 * User session for user context.
+	 *
+	 * @var IUserSession
+	 */
+	private readonly IUserSession $userSession;
+
+	/**
+	 * Group manager for group operations.
+	 *
+	 * @var IGroupManager
+	 */
+	private readonly IGroupManager $groupManager;
+
+	/**
+	 * Logger for logging operations.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
+	 * Announces a refused folder bind (FolderAccessDeniedEvent); Compliance audits it.
+	 *
+	 * @var IEventDispatcher
+	 */
+	private readonly IEventDispatcher $eventDispatcher;
+
+	/**
+	 * Mount cache, used to recognise a folder OpenRegister manages.
+	 *
+	 * @var IUserMountCache
+	 */
+	private readonly IUserMountCache $mountCache;
+
+	/**
+	 * Records a register's folder id as bookkeeping.
+	 *
+	 * @var RegisterFolderRecordsInterface
+	 */
+	private readonly RegisterFolderRecordsInterface $folderRecorder;
+
+	/**
 	 * Constructor for FolderManagementHandler.
 	 *
-	 * @param IRootFolder $rootFolder Root folder for file operations.
-	 * @param MagicMapperInterface $objectEntityMapper Mapper for object entities.
-	 * @param RegisterMapperInterface $registerMapper Mapper for registers.
-	 * @param IUserSession $userSession User session for user context.
-	 * @param IGroupManager $groupManager Group manager for group operations.
-	 * @param LoggerInterface $logger Logger for logging operations.
-	 * @param IEventDispatcher $eventDispatcher Announces a refused folder bind (FolderAccessDeniedEvent); Compliance audits it.
-	 * @param IUserMountCache $mountCache Mount cache, used to recognise a folder OpenRegister manages
-	 *                                    without setting up the owning user's mounts.
-	 * @param RegisterFolderRecordsInterface $folderRecorder Records a register's folder id as bookkeeping, so a
-	 *                                                       first upload needs no register-update permission.
-	 * @param FileAccountInterface|null $fileService The openregister file account (FileService hands itself in;
-	 *                                               injected lazily to avoid a circular dependency).
-	 * @param ContainerInterface|null $container Resolves the file account on first use when nothing
-	 *                                           has injected it yet (see fileService()).
-	 * @param DocumentStore|null $documentStore The document store, when one is wired.
-	 *
-	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) Nextcloud DI requires constructor injection
+	 * @param FolderManagementHandlerServices $services      Root folder, mappers, session, groups, logger, event
+	 *                                                       dispatcher, mount cache and register folder recorder.
+	 * @param FileAccountInterface|null       $fileService   The openregister file account (FileService hands itself in;
+	 *                                                       injected lazily to avoid a circular dependency).
+	 * @param ContainerInterface|null         $container     Resolves the file account on first use when nothing
+	 *                                                       has injected it yet (see fileService()).
+	 * @param DocumentStore|null              $documentStore The document store, when one is wired.
 	 */
 	public function __construct(
-		private readonly IRootFolder $rootFolder,
-		private readonly MagicMapperInterface $objectEntityMapper,
-		private readonly RegisterMapperInterface $registerMapper,
-		private readonly IUserSession $userSession,
-		private readonly IGroupManager $groupManager,
-		private readonly LoggerInterface $logger,
-		private readonly IEventDispatcher $eventDispatcher,
-		private readonly IUserMountCache $mountCache,
-		private readonly RegisterFolderRecordsInterface $folderRecorder,
+		FolderManagementHandlerServices $services,
 		private ?FileAccountInterface $fileService = null,
 		private readonly ?ContainerInterface $container = null,
 		private readonly ?DocumentStore $documentStore = null,
 	) {
+		$this->rootFolder         = $services->rootFolder;
+		$this->objectEntityMapper = $services->objectEntityMapper;
+		$this->registerMapper     = $services->registerMapper;
+		$this->userSession        = $services->userSession;
+		$this->groupManager       = $services->groupManager;
+		$this->logger             = $services->logger;
+		$this->eventDispatcher    = $services->eventDispatcher;
+		$this->mountCache         = $services->mountCache;
+		$this->folderRecorder     = $services->folderRecorder;
 	}//end __construct()
 
 	/**
@@ -147,6 +200,7 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 	 * @psalm-return   void
 	 * @phpstan-return void
 	 */
+	#[\Override]
 	public function setFileService(FileAccountInterface $fileService): void {
 		$this->fileService = $fileService;
 	}//end setFileService()
@@ -275,6 +329,7 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $currentUser stays for callers; nobody gets a share any more.
 	 */
+	#[\Override]
 	public function createRegisterFolderById(Register $register, ?IUser $currentUser = null): Folder {
 		// Try to get existing folder by ID.
 		$existingFolder = $this->existingRegisterFolder(folderProperty: $register->getFolder());
@@ -353,6 +408,7 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 	 * @spec openspec/specs/file-actions/spec.md
 	 * @spec openspec/specs/file-actions/spec.md#requirement-reading-an-objects-files-never-saves-the-object-req-ofib-002
 	 */
+	#[\Override]
 	public function createObjectFolderById(ObjectEntity|string $objectEntity, ?ObjectFolderOptions $options=null): Folder {
 		$currentUser    = $options?->currentUser;
 		$existingFolder = $this->findExistingObjectFolder(objectEntity: $objectEntity, currentUser: $currentUser);
@@ -485,6 +541,7 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function getRegisterFolderById(Register $register): Folder|null {
 		$folderId = $this->storedRegisterFolderId(register: $register);
 		if ($folderId === null) {
@@ -602,6 +659,7 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function deleteRegisterFolder(Register $register): bool {
 		$folder = $this->removableRegisterFolder(register: $register);
 		if ($folder === null) {
@@ -678,6 +736,7 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function getObjectFolder(ObjectEntity|string $objectEntity, int|string|null $registerId = null): Folder|null {
 		$folderProperty = self::storedObjectFolder(objectEntity: $objectEntity);
 
@@ -790,6 +849,7 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function createObjectFolderWithoutUpdate(ObjectEntity $objectEntity, ?IUser $currentUser = null): int {
 		// Ensure register folder exists first.
 		$register = $this->registerMapper->find($objectEntity->getRegister(), _multitenancy: false);
@@ -974,6 +1034,7 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function createFolder(string $folderPath): Folder {
 		return $this->createFolderPath(folderPath: $folderPath);
 	}//end createFolder()
@@ -1045,6 +1106,7 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function getOpenRegisterUserFolder(): Folder {
 		try {
 			// Always the openregister account's home, whoever is signed in. An
@@ -1074,6 +1136,7 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function getNodeById(int $nodeId): Node|null {
 		// First try via the current user's folder (handles most authenticated cases).
 		$node = $this->nodeFromUserFolder(nodeId: $nodeId);
@@ -1150,6 +1213,7 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function getManagedNodeById(int $nodeId): ?Node {
 		try {
 			$node = $this->getOpenRegisterUserFolder()->getFirstNodeById($nodeId);
@@ -1173,6 +1237,7 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function isManagedNode(Node $node): bool {
 		try {
 			return $this->isManagedFolderPath(path: $node->getPath());
@@ -1197,6 +1262,7 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function getObjectForFile(Node $file): ?ObjectEntity {
 		try {
 			return (new ManagedFileOwnerLookup(objects: $this->objectEntityMapper))->find(file: $file);
@@ -1323,6 +1389,7 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 	 *
 	 * @spec openspec/specs/self-folder-access-control/spec.md
 	 */
+	#[\Override]
 	final public function assertFolderIsAccessible(FolderAccessCheck $check): Folder {
 		$bind = new FolderBindRun(
 			folderId: $check->folderId,
@@ -1532,6 +1599,7 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 	 *
 	 * @spec openspec/specs/self-folder-access-control/spec.md
 	 */
+	#[\Override]
 	final public function assertManagedFolderIsAccessible(FolderAccessCheck $check): void {
 		// The managed-tree question is asked FIRST, and not only because it is
 		// the cheaper one. `assertFolderIsAccessible()` writes a

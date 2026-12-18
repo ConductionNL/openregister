@@ -74,6 +74,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Anonymisation\AnonymisedCopyName
  * @uses \OCA\OpenRegister\Service\Settings\AnonymisationSettingsNormaliser
  * @uses \OCA\OpenRegister\Files\Db\PublicationWindow
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class OriginalCustodyTest extends TestCase {
 	use PassThroughDigestsTrait;

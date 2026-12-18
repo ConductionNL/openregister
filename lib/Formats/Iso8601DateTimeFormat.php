@@ -81,6 +81,7 @@ class Iso8601DateTimeFormat implements Format {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function validate(mixed $data): bool {
 		// Only validate strings.
 		if (is_string($data) === false) {

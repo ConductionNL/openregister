@@ -9,7 +9,9 @@ import { isoDate } from './trailFilters.js'
 
 describe('isoDate', () => {
 	it('writes a Date as ISO 8601 text', () => {
-		expect(isoDate(new Date('2026-11-25T08:00:00.000Z'))).toBe('2026-11-25T08:00:00.000Z')
+		expect(isoDate(new Date('2026-11-25T08:00:00.000Z'))).toBe(
+			'2026-11-25T08:00:00.000Z',
+		)
 	})
 
 	it('drops an invalid Date rather than sending "Invalid Date"', () => {

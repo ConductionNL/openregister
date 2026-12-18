@@ -41,16 +41,33 @@ let changedId = ''
 let sameId = ''
 
 test.describe('import dialog upsert by id', () => {
-	test.use({ storageState: STORAGE_STATE, viewport: { width: 1600, height: 1000 } })
+	test.use({
+		storageState: STORAGE_STATE,
+		viewport: { width: 1600, height: 1000 },
+	})
 	test.setTimeout(120_000)
 
 	test.beforeAll(async ({ request }) => {
-		const register = await createRegister(request, RUN, 'reg', { title: `Register ${RUN.replace(/\D/g, '')}` })
-		const schema = await createSchema(request, RUN, 'sch', undefined, { title: SCHEMA_TITLE })
+		const register = await createRegister(request, RUN, 'reg', {
+			title: `Register ${RUN.replace(/\D/g, '')}`,
+		})
+		const schema = await createSchema(request, RUN, 'sch', undefined, {
+			title: SCHEMA_TITLE,
+		})
 		await linkSchemaToRegister(request, register, [schema.id])
 		target = { register, schema }
-		changedId = (await createObject(request, register.id, schema.id, { title: 'Jan de Vries', count: 1 })).id
-		sameId = (await createObject(request, register.id, schema.id, { title: 'Fatima el Amrani', count: 2 })).id
+		changedId = (
+			await createObject(request, register.id, schema.id, {
+				title: 'Jan de Vries',
+				count: 1,
+			})
+		).id
+		sameId = (
+			await createObject(request, register.id, schema.id, {
+				title: 'Fatima el Amrani',
+				count: 2,
+			})
+		).id
 	})
 
 	test.afterAll(async ({ request }) => {
@@ -60,11 +77,21 @@ test.describe('import dialog upsert by id', () => {
 	})
 
 	// @e2e data-import-export::detect-duplicates-by-uuid
-	test('rows with a known id update their object, rows without one are created', async ({ page, request }) => {
+	test('rows with a known id update their object, rows without one are created', async ({
+		page,
+		request,
+	}) => {
 		await page.goto(`${APP}/registers`, { waitUntil: 'domcontentloaded' })
-		await expect(page.getByText(/Showing \d+ of \d+/).first(), 'the register cards have loaded').toBeVisible({ timeout: 30_000 })
+		await expect(
+			page.getByText(/Showing \d+ of \d+/).first(),
+			'the register cards have loaded',
+		).toBeVisible({ timeout: 30_000 })
 		const row = page.locator('tr').filter({ hasText: SCHEMA_TITLE }).first()
-		for (let pageTurn = 0; pageTurn < 10 && (await row.count()) === 0; pageTurn++) {
+		for (
+			let pageTurn = 0;
+			pageTurn < 10 && (await row.count()) === 0;
+			pageTurn++
+		) {
 			const next = page.getByRole('button', { name: 'Next' }).last()
 			if ((await next.count()) === 0 || (await next.isDisabled())) {
 				break
@@ -73,19 +100,24 @@ test.describe('import dialog upsert by id', () => {
 			await next.click()
 			await page.waitForTimeout(1000)
 		}
-		await expect(row, 'the schema row is on the registers page').toBeVisible({ timeout: 15_000 })
+		await expect(row, 'the schema row is on the registers page').toBeVisible({
+			timeout: 15_000,
+		})
 
 		await row.getByRole('button').last().click()
 		await page.getByRole('menuitem', { name: 'Import' }).click()
-		const dialog = page.getByRole('dialog', { name: 'Import data into register' })
+		const dialog = page.getByRole('dialog', {
+			name: 'Import data into register',
+		})
 		await expect(dialog).toBeVisible()
 
-		const csv = [
-			'id,title,count',
-			`${changedId},Jan de Vries-Bakker,1`,
-			',Pieter Jansen,3',
-			',Ilse Mulder,4',
-		].join('\n') + '\n'
+		const csv =
+			[
+				'id,title,count',
+				`${changedId},Jan de Vries-Bakker,1`,
+				',Pieter Jansen,3',
+				',Ilse Mulder,4',
+			].join('\n') + '\n'
 		await dialog.locator('input[type="file"]').setInputFiles({
 			name: 'personen.csv',
 			mimeType: 'text/csv',
@@ -94,19 +126,32 @@ test.describe('import dialog upsert by id', () => {
 		await dialog.getByRole('button', { name: 'Import', exact: true }).click()
 
 		const summary = dialog.locator('.sheetSummaryTable tbody tr').first()
-		await expect(dialog.getByRole('heading', { name: 'Import summary' })).toBeVisible({ timeout: 60_000 })
+		await expect(
+			dialog.getByRole('heading', { name: 'Import summary' }),
+		).toBeVisible({ timeout: 60_000 })
 		await expect(summary.locator('td.found')).toHaveText('3')
 		await expect(summary.locator('td.created')).toHaveText('2')
 		await expect(summary.locator('td.updated')).toHaveText('1')
 		await expect(summary.locator('td.errors')).toContainText('0')
 
 		// What the register holds now: four objects, the named one renamed, no duplicate of it.
-		const { results: objects } = await listObjects(request, target.register.id, target.schema.id)
+		const { results: objects } = await listObjects(
+			request,
+			target.register.id,
+			target.schema.id,
+		)
 		const titles = objects.map((o: Record<string, any>) => o.title).sort()
-		expect(titles).toEqual(['Fatima el Amrani', 'Ilse Mulder', 'Jan de Vries-Bakker', 'Pieter Jansen'])
+		expect(titles).toEqual([
+			'Fatima el Amrani',
+			'Ilse Mulder',
+			'Jan de Vries-Bakker',
+			'Pieter Jansen',
+		])
 		const ids = objects.map((o: Record<string, any>) => o['@self']?.id ?? o.id)
 		expect(ids).toContain(sameId)
-		const changed = objects.find((o: Record<string, any>) => (o['@self']?.id ?? o.id) === changedId)
+		const changed = objects.find(
+			(o: Record<string, any>) => (o['@self']?.id ?? o.id) === changedId,
+		)
 		expect(changed?.title).toBe('Jan de Vries-Bakker')
 	})
 })

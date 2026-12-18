@@ -30,17 +30,29 @@ const API = '/index.php/apps/openregister/api'
 const RUN = Math.random().toString(36).slice(2, 10)
 const BODY = JSON.stringify({ order: `A-${RUN}`, amount: 125 })
 
-interface Issued { address: string, secret: string }
+interface Issued {
+	address: string
+	secret: string
+}
 
 /** Create, publish and return a webhook flow with the given trigger config. */
-async function hookFlow(admin: APIRequestContext, name: string, mode: string, config: Record<string, unknown>): Promise<{ id: string, hook: Issued }> {
+async function hookFlow(
+	admin: APIRequestContext,
+	name: string,
+	mode: string,
+	config: Record<string, unknown>,
+): Promise<{ id: string; hook: Issued }> {
 	const created = await admin.post(`${API}/flows`, {
 		data: {
 			name,
 			enabled: true,
 			executionMode: mode,
 			nodes: [
-				{ id: 'hook', type: 'openregister.trigger-webhook', config: { runAs: ADMIN, ...config } },
+				{
+					id: 'hook',
+					type: 'openregister.trigger-webhook',
+					config: { runAs: ADMIN, ...config },
+				},
 				{ id: 'end', type: 'openregister.end', config: {} },
 			],
 			edges: [{ id: 'e1', from: 'hook', to: 'end' }],
@@ -96,7 +108,11 @@ test.describe('flow-parity-mapping-and-webhooks: a webhook answers its caller', 
 				name: `e2e-hook-async-${RUN}`,
 				executionMode: 'async',
 				nodes: [
-					{ id: 'hook', type: 'openregister.trigger-webhook', config: { runAs: ADMIN, response: { status: 200 } } },
+					{
+						id: 'hook',
+						type: 'openregister.trigger-webhook',
+						config: { runAs: ADMIN, response: { status: 200 } },
+					},
 					{ id: 'end', type: 'openregister.end', config: {} },
 				],
 				edges: [{ id: 'e1', from: 'hook', to: 'end' }],
@@ -108,13 +124,22 @@ test.describe('flow-parity-mapping-and-webhooks: a webhook answers its caller', 
 
 	test('a signed call receives the declared status, header and the item', async () => {
 		const flow = await hookFlow(admin, `e2e-hook-answer-${RUN}`, 'sync', {
-			response: { status: 201, headers: { 'X-Order': `A-${RUN}` }, body: { var: 'json' } },
+			response: {
+				status: 201,
+				headers: { 'X-Order': `A-${RUN}` },
+				body: { var: 'json' },
+			},
 		})
 		flows.push(flow.id)
-		const signature = 'sha256=' + createHmac('sha256', flow.hook.secret).update(BODY).digest('hex')
+		const signature =
+			'sha256='
+			+ createHmac('sha256', flow.hook.secret).update(BODY).digest('hex')
 
 		const res = await anonymous.post(`${flow.hook.address}/orders/A-${RUN}`, {
-			headers: { 'Content-Type': 'application/json', 'X-OpenRegister-Signature': signature },
+			headers: {
+				'Content-Type': 'application/json',
+				'X-OpenRegister-Signature': signature,
+			},
 			data: BODY,
 		})
 
@@ -122,7 +147,10 @@ test.describe('flow-parity-mapping-and-webhooks: a webhook answers its caller', 
 		expect(res.headers()['x-order']).toBe(`A-${RUN}`)
 		expect(await res.json()).toEqual({ order: `A-${RUN}`, amount: 125 })
 
-		const unsigned = await anonymous.post(flow.hook.address, { headers: { 'Content-Type': 'application/json' }, data: BODY })
+		const unsigned = await anonymous.post(flow.hook.address, {
+			headers: { 'Content-Type': 'application/json' },
+			data: BODY,
+		})
 		expect(unsigned.status()).toBe(404)
 		expect(await runCount(admin, flow.id)).toBe(1)
 	})
@@ -134,14 +162,23 @@ test.describe('flow-parity-mapping-and-webhooks: a webhook answers its caller', 
 		})
 		flows.push(flow.id)
 
-		const refused = await anonymous.post(`${flow.hook.address}/orders/A-${RUN}`, { headers: { 'Content-Type': 'application/json' }, data: BODY })
+		const refused = await anonymous.post(
+			`${flow.hook.address}/orders/A-${RUN}`,
+			{ headers: { 'Content-Type': 'application/json' }, data: BODY },
+		)
 		expect(refused.status()).toBe(401)
 		expect(await runCount(admin, flow.id)).toBe(0)
 
-		const answered = await anonymous.post(`${flow.hook.address}/orders/A-${RUN}`, {
-			headers: { 'Content-Type': 'application/json', 'X-OpenRegister-Secret': flow.hook.secret },
-			data: BODY,
-		})
+		const answered = await anonymous.post(
+			`${flow.hook.address}/orders/A-${RUN}`,
+			{
+				headers: {
+					'Content-Type': 'application/json',
+					'X-OpenRegister-Secret': flow.hook.secret,
+				},
+				data: BODY,
+			},
+		)
 		expect(answered.status()).toBe(200)
 		expect(await answered.json()).toBe(`A-${RUN}`)
 		expect(await runCount(admin, flow.id)).toBe(1)
@@ -151,7 +188,10 @@ test.describe('flow-parity-mapping-and-webhooks: a webhook answers its caller', 
 		const flow = await hookFlow(admin, `e2e-hook-default-${RUN}`, 'async', {})
 		flows.push(flow.id)
 
-		const res = await anonymous.post(flow.hook.address, { headers: { 'Content-Type': 'application/json' }, data: BODY })
+		const res = await anonymous.post(flow.hook.address, {
+			headers: { 'Content-Type': 'application/json' },
+			data: BODY,
+		})
 
 		expect(res.status()).toBe(404)
 		expect(await runCount(admin, flow.id)).toBe(0)

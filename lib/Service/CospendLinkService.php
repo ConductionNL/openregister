@@ -110,6 +110,7 @@ class CospendLinkService implements CospendLinkServiceInterface {
 	 *
 	 * @return bool
 	 */
+	#[\Override]
 	public function isCospendAvailable(): bool {
 		return $this->runtime->appManager()->isEnabledForUser(self::REQUIRED_APP);
 	}//end isCospendAvailable()
@@ -151,6 +152,7 @@ class CospendLinkService implements CospendLinkServiceInterface {
 	 *
 	 * @spec exclude ADR-019 Tier-2 integration link-service facade; the link contract is owned by the integration-cospend capability.
 	 */
+	#[\Override]
 	public function linkProject(LinkTarget $target, string $projectId): CospendLink {
 		$uid = $this->runtime->requireUid();
 		$this->assertProjectLinkable(target: $target, projectId: $projectId);
@@ -229,6 +231,7 @@ class CospendLinkService implements CospendLinkServiceInterface {
 	 *
 	 * @spec exclude ADR-019 Tier-2 integration link-service facade; the link contract is owned by the integration-cospend capability.
 	 */
+	#[\Override]
 	public function linkBill(LinkTarget $target, string $projectId, int $billId): CospendLink {
 		$entry = (new CospendEntryKey(entryType: self::ENTRY_BILL, projectId: $projectId))->withBill(billId: $billId);
 		return $this->linkBillEntry(target: $target, entry: $entry);
@@ -341,6 +344,7 @@ class CospendLinkService implements CospendLinkServiceInterface {
 	 *
 	 * @spec exclude ADR-019 Tier-2 integration link-service facade; the create-and-link contract is owned by the integration-cospend capability.
 	 */
+	#[\Override]
 	public function createAndLinkProject(LinkTarget $target, CospendProjectDraft $draft): CospendLink {
 		$uid  = $this->runtime->requireUid();
 		$name = self::requiredProjectName(draft: $draft);
@@ -595,6 +599,7 @@ class CospendLinkService implements CospendLinkServiceInterface {
 	 *
 	 * @spec exclude ADR-019 Tier-2 integration link-service facade; the unlink contract is owned by the integration-cospend capability.
 	 */
+	#[\Override]
 	public function unlink(string $objectUuid, int $entryId): void {
 		$this->runtime->requireUid();
 
@@ -615,6 +620,7 @@ class CospendLinkService implements CospendLinkServiceInterface {
 	 * @spec exclude ADR-019 Tier-2 integration link-service facade; the linked-entries listing contract is owned
 	 *              by the integration-cospend capability.
 	 */
+	#[\Override]
 	public function getLinkedEntries(string $objectUuid): array {
 		$links = $this->cospendLinkMapper->findByObjectUuid($objectUuid);
 		$available = $this->isCospendAvailable();
@@ -669,6 +675,7 @@ class CospendLinkService implements CospendLinkServiceInterface {
 	 *
 	 * @spec exclude ADR-019 Tier-2 integration link-service facade; the picker-source contract is owned by the integration-cospend capability.
 	 */
+	#[\Override]
 	public function getAvailableProjects(?string $search = null): array {
 		if ($this->isCospendAvailable() === false) {
 			return [];

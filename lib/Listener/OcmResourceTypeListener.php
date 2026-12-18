@@ -46,6 +46,7 @@ class OcmResourceTypeListener implements IEventListener {
 	 *
 	 * @spec exclude federation ships without a formal openspec change; spec to be added in a follow-up ADR
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ResourceTypeRegisterEvent) === false) {
 			return;

@@ -16,13 +16,28 @@ jest.mock('@nextcloud/l10n', () => ({
 	translatePlural: (app, one, many, count) => `n:${count}:${many}`,
 }))
 jest.mock('@nextcloud/vue', () => ({ __esModule: true }))
-jest.mock('../../services/listDateTime.js', () => ({ __esModule: true, listDateTime: () => '' }))
-jest.mock('../../components/shared/ActionMenu.vue', () => ({ __esModule: true, default: {} }))
+jest.mock('../../services/listDateTime.js', () => ({
+	__esModule: true,
+	listDateTime: () => '',
+}))
+jest.mock('../../components/shared/ActionMenu.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
 jest.mock('../IndexRowDescription.vue', () => ({ __esModule: true, default: {} }))
 jest.mock('./ActiveStatus.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/Cog.vue', () => ({ __esModule: true, default: { name: 'Cog' } }))
-jest.mock('vue-material-design-icons/Database.vue', () => ({ __esModule: true, default: { name: 'Database' } }))
-jest.mock('vue-material-design-icons/FileOutline.vue', () => ({ __esModule: true, default: { name: 'FileOutline' } }))
+jest.mock('vue-material-design-icons/Cog.vue', () => ({
+	__esModule: true,
+	default: { name: 'Cog' },
+}))
+jest.mock('vue-material-design-icons/Database.vue', () => ({
+	__esModule: true,
+	default: { name: 'Database' },
+}))
+jest.mock('vue-material-design-icons/FileOutline.vue', () => ({
+	__esModule: true,
+	default: { name: 'FileOutline' },
+}))
 jest.mock('../../services/menuActions.js', () => ({
 	__esModule: true,
 	deleteAction: (run) => ({ label: 'Delete', run }),
@@ -55,7 +70,10 @@ function page(component, data = {}) {
 		state[name] = fn.bind(state)
 	}
 	for (const [name, getter] of Object.entries(component.computed)) {
-		Object.defineProperty(state, name, { get: getter.bind(state), configurable: true })
+		Object.defineProperty(state, name, {
+			get: getter.bind(state),
+			configurable: true,
+		})
 	}
 	return state
 }
@@ -74,27 +92,51 @@ describe('ApplicationsIndex', () => {
 		applicationStore.pagination = { page: 2, limit: 2 }
 		applicationStore.applicationList = APPS
 		const state = page(ApplicationsIndex)
-		expect(state.paginationData).toEqual({ page: 2, pages: 3, total: 5, limit: 2 })
+		expect(state.paginationData).toEqual({
+			page: 2,
+			pages: 3,
+			total: 5,
+			limit: 2,
+		})
 		expect(state.paginatedApplications).toEqual([{ id: 3 }, { id: 4 }])
 	})
 
 	it('defaults to page 1 of 20', () => {
-		expect(page(ApplicationsIndex).paginationData).toEqual({ page: 1, pages: 0, total: 0, limit: 20 })
+		expect(page(ApplicationsIndex).paginationData).toEqual({
+			page: 1,
+			pages: 0,
+			total: 0,
+			limit: 20,
+		})
 	})
 
 	it('shows the store error first, then empty, then loading', () => {
 		applicationStore.error = 'Boom'
 		expect(page(ApplicationsIndex).emptyContentName).toBe('Boom')
 		applicationStore.error = null
-		expect(page(ApplicationsIndex).emptyContentName).toBe('t:No applications found')
+		expect(page(ApplicationsIndex).emptyContentName).toBe(
+			't:No applications found',
+		)
 		applicationStore.applicationList = APPS
-		expect(page(ApplicationsIndex).emptyContentName).toBe('t:Loading applications...')
+		expect(page(ApplicationsIndex).emptyContentName).toBe(
+			't:Loading applications...',
+		)
 	})
 
 	it('lists its columns in order, with name and created sortable', () => {
 		const columns = page(ApplicationsIndex).tableColumns
-		expect(columns.map((column) => column.key)).toEqual(['name', 'version', 'active', 'configurations', 'registers', 'schemas', 'created'])
-		expect(columns.filter((column) => column.sortable).map((column) => column.key)).toEqual(['name', 'created'])
+		expect(columns.map((column) => column.key)).toEqual([
+			'name',
+			'version',
+			'active',
+			'configurations',
+			'registers',
+			'schemas',
+			'created',
+		])
+		expect(
+			columns.filter((column) => column.sortable).map((column) => column.key),
+		).toEqual(['name', 'created'])
 	})
 
 	it('opens the edit modal and the delete dialog for the application', () => {
@@ -131,7 +173,9 @@ describe('ApplicationsIndex', () => {
 		await state.handleRefresh()
 		expect(during).toBe(true)
 		expect(state.isRefreshing).toBe(false)
-		applicationStore.refreshApplicationList.mockImplementationOnce(() => Promise.reject(new Error('down')))
+		applicationStore.refreshApplicationList.mockImplementationOnce(() =>
+			Promise.reject(new Error('down')),
+		)
 		await expect(state.handleRefresh()).rejects.toThrow('down')
 		expect(state.isRefreshing).toBe(false)
 	})
@@ -139,7 +183,11 @@ describe('ApplicationsIndex', () => {
 
 describe('ApplicationDetails linked-item cards', () => {
 	it('builds the configurations, registers and schemas cards from the application', () => {
-		applicationStore.applicationItem = { configurations: [1], registers: [2, 3], schemas: [] }
+		applicationStore.applicationItem = {
+			configurations: [1],
+			registers: [2, 3],
+			schemas: [],
+		}
 		expect(page(ApplicationDetails).linkedItemCards).toEqual([
 			{
 				key: 'configurations',
@@ -170,6 +218,8 @@ describe('ApplicationDetails linked-item cards', () => {
 
 	it('passes missing lists through as undefined', () => {
 		applicationStore.applicationItem = {}
-		expect(page(ApplicationDetails).linkedItemCards.map((card) => card.items)).toEqual([undefined, undefined, undefined])
+		expect(
+			page(ApplicationDetails).linkedItemCards.map((card) => card.items),
+		).toEqual([undefined, undefined, undefined])
 	})
 })

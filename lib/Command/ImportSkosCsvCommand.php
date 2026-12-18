@@ -70,6 +70,7 @@ class ImportSkosCsvCommand extends Command {
 	 *
 	 * @spec openspec/specs/skos-concept-registers/spec.md#requirement-idempotent-skos-import-keyed-on-uri-skos-002
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:vocabulary:import-csv')
 			->setDescription(
@@ -98,6 +99,7 @@ class ImportSkosCsvCommand extends Command {
 	 *
 	 * @spec openspec/specs/skos-concept-registers/spec.md#requirement-idempotent-skos-import-keyed-on-uri-skos-002
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$schemeUri = (string)($input->getOption('scheme-uri') ?? '');
 

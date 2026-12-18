@@ -47,6 +47,7 @@ class EndNode extends LogicNodeBase implements IFlowNode, EndNodeInterface,
 	 *
 	 * @return string The id.
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'openregister.end';
 	}//end getId()
@@ -56,6 +57,7 @@ class EndNode extends LogicNodeBase implements IFlowNode, EndNodeInterface,
 	 *
 	 * @return string The display name.
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return $this->l10n->t('End');
 	}//end getDisplayName()
@@ -65,6 +67,7 @@ class EndNode extends LogicNodeBase implements IFlowNode, EndNodeInterface,
 	 *
 	 * @return string The description.
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return $this->l10n->t('End the flow here, optionally as an error with a message.');
 	}//end getDescription()
@@ -74,6 +77,7 @@ class EndNode extends LogicNodeBase implements IFlowNode, EndNodeInterface,
 	 *
 	 * @return string The icon URL.
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return $this->urls->imagePath('core', 'actions/close.svg');
 	}//end getIcon()
@@ -92,6 +96,7 @@ class EndNode extends LogicNodeBase implements IFlowNode, EndNodeInterface,
 	 *
 	 * @spec openspec/specs/flow-preflight/spec.md
 	 */
+	#[\Override]
 	public function configKeys(): array {
 		// `next` overrides the manual trigger's hint for the run that reached
 		// THIS ending: "close and notify" and "close and move on" can be one
@@ -106,6 +111,7 @@ class EndNode extends LogicNodeBase implements IFlowNode, EndNodeInterface,
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
 	 */
+	#[\Override]
 	public function configForm(): array {
 		return [
 			[
@@ -146,6 +152,7 @@ class EndNode extends LogicNodeBase implements IFlowNode, EndNodeInterface,
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) IFlowNode::validateConfig() declares the config;
 	 *     this node takes no configuration to check.
 	 */
+	#[\Override]
 	public function validateConfig(array $config): void {
 
 	}//end validateConfig()
@@ -223,6 +230,7 @@ class EndNode extends LogicNodeBase implements IFlowNode, EndNodeInterface,
 	 *
 	 * @spec openspec/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
 	 */
+	#[\Override]
 	public function getKind(): string {
 		return IFlowNodeTaxonomy::KIND_EVENT;
 

@@ -79,6 +79,7 @@ class ShippedDivergenceReport implements ShippedDivergenceSourceInterface {
 	 *
 	 * @spec openspec/specs/schema-import/spec.md
 	 */
+	#[\Override]
 	public function forSubject(string $subject): ?array {
 		if (str_starts_with($subject, self::SCHEMA_PREFIX) === false) {
 			return null;

@@ -94,6 +94,7 @@ class PresenceService implements PresenceServiceInterface {
 	 *
 	 * @spec openspec/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
 	 */
+	#[\Override]
 	public function heartbeat(PresenceBeat $beat): array {
 		$beat = $beat->trimmed();
 		if ($beat->userId === '' || $beat->objectUuid === '') {
@@ -207,6 +208,7 @@ class PresenceService implements PresenceServiceInterface {
 	 *
 	 * @spec openspec/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
 	 */
+	#[\Override]
 	public function depart(string $userId, string $objectUuid): bool {
 		if (trim($userId) === '' || trim($objectUuid) === '') {
 			return false;
@@ -233,6 +235,7 @@ class PresenceService implements PresenceServiceInterface {
 	 *
 	 * @spec openspec/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
 	 */
+	#[\Override]
 	public function present(PresenceLookup $lookup): array {
 		$rows = $this->presentRows(objectUuid: $lookup->objectUuid, now: ($lookup->now ?? new DateTimeImmutable()));
 

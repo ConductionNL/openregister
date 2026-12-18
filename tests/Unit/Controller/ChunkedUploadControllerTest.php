@@ -71,6 +71,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\File\UploadPart
  * @covers \OCA\OpenRegister\Files\Controller\Support\ChunkedUploadAccessServices
  * @covers \OCA\OpenRegister\Files\Controller\Support\ChunkedUploadIoServices
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ChunkedUploadControllerTest extends TestCase {
 

@@ -59,7 +59,10 @@ test.describe('the duplicate candidates view writes nothing by itself', () => {
 				properties: { email: { type: 'string' }, name: { type: 'string' } },
 				configuration: {
 					'x-openregister-dedup': {
-						matchRules: [{ field: 'email', method: 'exact' }, { field: 'name', method: 'normalized' }],
+						matchRules: [
+							{ field: 'email', method: 'exact' },
+							{ field: 'name', method: 'normalized' },
+						],
 					},
 				},
 			},
@@ -68,15 +71,22 @@ test.describe('the duplicate candidates view writes nothing by itself', () => {
 		schemaId = String((await schema.json()).id)
 
 		const register = await admin.post(`${API}/registers`, {
-			data: { title: `MDM preview ${RUN}`, slug: REGISTER_SLUG, schemas: [Number(schemaId)] },
+			data: {
+				title: `MDM preview ${RUN}`,
+				slug: REGISTER_SLUG,
+				schemas: [Number(schemaId)],
+			},
 		})
 		expect(register.status(), await register.text()).toBeLessThan(300)
 		registerId = String((await register.json()).id)
 
 		for (const name of ['Anna de Vries', 'anna  de vries']) {
-			const created = await admin.post(`${API}/objects/${registerId}/${schemaId}`, {
-				data: { email: `anna-${RUN}@example.org`, name },
-			})
+			const created = await admin.post(
+				`${API}/objects/${registerId}/${schemaId}`,
+				{
+					data: { email: `anna-${RUN}@example.org`, name },
+				},
+			)
 			expect(created.status(), await created.text()).toBeLessThan(300)
 			objects.push(uuidOf(await created.json()))
 		}
@@ -98,20 +108,29 @@ test.describe('the duplicate candidates view writes nothing by itself', () => {
 		await admin.dispose()
 	})
 
-	test('a row offers only Merge, and Merge opens a preview that writes nothing', async ({ page }) => {
+	test('a row offers only Merge, and Merge opens a preview that writes nothing', async ({
+		page,
+	}) => {
 		const writes: string[] = []
 		page.on('request', (req) => {
 			const url = new URL(req.url()).pathname
 			const isWrite = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method())
 			// The preview is a POST that computes and stores nothing; every other write counts.
-			if (isWrite && url.includes('/apps/openregister/api/') && !/\/merge\/preview$/.test(url)) {
+			if (
+				isWrite
+				&& url.includes('/apps/openregister/api/')
+				&& !/\/merge\/preview$/.test(url)
+			) {
 				writes.push(`${req.method()} ${url}`)
 			}
 		})
 
-		await page.goto(`${APP}/duplicates?register=${REGISTER_SLUG}&schema=${SCHEMA_SLUG}`, {
-			waitUntil: 'domcontentloaded',
-		})
+		await page.goto(
+			`${APP}/duplicates?register=${REGISTER_SLUG}&schema=${SCHEMA_SLUG}`,
+			{
+				waitUntil: 'domcontentloaded',
+			},
+		)
 		const modal = page.locator('[data-testid="cn-modal"]')
 		if ((await modal.count()) > 0) {
 			await modal.first().getByRole('button', { name: 'Close' }).click()
@@ -121,26 +140,43 @@ test.describe('the duplicate candidates view writes nothing by itself', () => {
 		await expect(row).toHaveCount(1, { timeout: 20_000 })
 
 		// The only control in the table is the Merge launcher; no delete or edit anywhere on the view.
-		const tableButtons = await page.locator('table.duplicatesTable button').allInnerTexts()
+		const tableButtons = await page
+			.locator('table.duplicatesTable button')
+			.allInnerTexts()
 		expect(tableButtons.map((t) => t.trim())).toEqual(['Merge'])
-		await expect(page.locator('#app-content-vue, .app-content').first().getByRole('button', { name: /delete|remove|edit/i })).toHaveCount(0)
+		await expect(
+			page
+				.locator('#app-content-vue, .app-content')
+				.first()
+				.getByRole('button', { name: /delete|remove|edit/i }),
+		).toHaveCount(0)
 
-		const previewed = page.waitForResponse((res) => /\/merge\/preview$/.test(new URL(res.url()).pathname))
+		const previewed = page.waitForResponse((res) =>
+			/\/merge\/preview$/.test(new URL(res.url()).pathname),
+		)
 		await row.getByTestId('mdm-merge-launch').click()
 		expect((await previewed).status()).toBe(200)
 
 		const wizard = page.getByRole('dialog', { name: 'Merge objects' })
 		await expect(wizard).toBeVisible()
-		await expect(wizard.getByText('This is a preview only. No object or merge operation is written until you confirm.')).toBeVisible()
+		await expect(
+			wizard.getByText(
+				'This is a preview only. No object or merge operation is written until you confirm.',
+			),
+		).toBeVisible()
 		// Writing needs a reason and a confirmation inside the wizard; until then it cannot.
-		await expect(wizard.getByRole('button', { name: 'Confirm merge' })).toBeDisabled()
+		await expect(
+			wizard.getByRole('button', { name: 'Confirm merge' }),
+		).toBeDisabled()
 
 		await wizard.getByRole('button', { name: 'Cancel' }).click()
 		await expect(wizard).toBeHidden()
 
 		expect(writes).toEqual([])
 		for (const uuid of objects) {
-			const res = await admin.get(`${API}/objects/${registerId}/${schemaId}/${uuid}`)
+			const res = await admin.get(
+				`${API}/objects/${registerId}/${schemaId}/${uuid}`,
+			)
 			expect(res.status(), `${uuid} is still there`).toBe(200)
 		}
 	})

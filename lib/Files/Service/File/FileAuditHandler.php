@@ -76,33 +76,10 @@ class FileAuditHandler implements FileAuditHandlerInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-audit-trail-immutable/tasks.md#task-4
 	 */
+	#[\Override]
 	public function logBulkDownload(ObjectEntity $object, BulkDownloadArchive $archive): ?AuditTrail {
-		$fileIds = $archive->fileIds;
-		$fileNames = $archive->fileNames;
-		$zipName = $archive->zipName;
-		$totalBytes = $archive->totalBytes;
-
 		try {
-			$auditTrail = $this->newAuditRow(object: $object, action: 'file.bulk_downloaded');
-			$auditTrail->setChanged(
-				[
-					'fileIds' => array_values($fileIds),
-					'fileNames' => array_values($fileNames),
-					'fileCount' => count($fileIds),
-					'zipName' => $zipName,
-					'totalBytes' => $totalBytes,
-				]
-			);
-
-			if ($this->stampSessionUser(auditTrail: $auditTrail) === false) {
-				// Anonymous bulk downloads still get attributed by IP + UA so the
-				// download can be traced back even without a logged-in user.
-				$remote = $this->request->getRemoteAddress();
-				$auditTrail->setUser('Anonymous');
-				$auditTrail->setUserName('Anonymous (' . $remote . ')');
-			}
-
-			return $this->persistRow(auditTrail: $auditTrail, object: $object);
+			return $this->persistRow(auditTrail: $this->bulkDownloadRow(object: $object, archive: $archive), object: $object);
 		} catch (Exception $e) {
 			$this->logger->warning(
 				message: '[FileAuditHandler] Failed to log bulk download: ' . $e->getMessage(),
@@ -111,6 +88,58 @@ class FileAuditHandler implements FileAuditHandlerInterface {
 			return null;
 		}//end try
 	}//end logBulkDownload()
+
+	/**
+	 * The bulk-download audit row, attributed to the session user or, without one,
+	 * to the anonymous caller's address.
+	 *
+	 * @param ObjectEntity        $object  The parent object whose files were zipped.
+	 * @param BulkDownloadArchive $archive The file ids, file names, ZIP name and byte total of the archive.
+	 *
+	 * @return AuditTrail The unsaved row.
+	 */
+	private function bulkDownloadRow(ObjectEntity $object, BulkDownloadArchive $archive): AuditTrail {
+		$auditTrail = $this->newAuditRow(object: $object, action: 'file.bulk_downloaded');
+		$auditTrail->setChanged($this->bulkDownloadChanges(archive: $archive));
+
+		if ($this->stampSessionUser(auditTrail: $auditTrail) === false) {
+			$this->stampAnonymous(auditTrail: $auditTrail);
+		}
+
+		return $auditTrail;
+	}//end bulkDownloadRow()
+
+	/**
+	 * The archive's contents as the row's `changed` payload, so consumers can
+	 * reconstruct what was in the ZIP.
+	 *
+	 * @param BulkDownloadArchive $archive The file ids, file names, ZIP name and byte total of the archive.
+	 *
+	 * @return array<string, mixed> The payload.
+	 */
+	private function bulkDownloadChanges(BulkDownloadArchive $archive): array {
+		return [
+			'fileIds' => array_values($archive->fileIds),
+			'fileNames' => array_values($archive->fileNames),
+			'fileCount' => count($archive->fileIds),
+			'zipName' => $archive->zipName,
+			'totalBytes' => $archive->totalBytes,
+		];
+	}//end bulkDownloadChanges()
+
+	/**
+	 * Attribute a row to an anonymous caller by address, so a download can be
+	 * traced back even without a logged-in user.
+	 *
+	 * @param AuditTrail $auditTrail The row.
+	 *
+	 * @return void
+	 */
+	private function stampAnonymous(AuditTrail $auditTrail): void {
+		$remote = $this->request->getRemoteAddress();
+		$auditTrail->setUser('Anonymous');
+		$auditTrail->setUserName('Anonymous (' . $remote . ')');
+	}//end stampAnonymous()
 
 	/**
 	 * Log a file-action audit trail entry tied to the parent object.
@@ -136,6 +165,7 @@ class FileAuditHandler implements FileAuditHandlerInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-audit-trail-immutable/tasks.md#task-4
 	 */
+	#[\Override]
 	public function logFileAction(ObjectEntity $object, int $fileId, string $action, array $data=[]): ?AuditTrail {
 		try {
 			$auditTrail = $this->newAuditRow(object: $object, action: $action);

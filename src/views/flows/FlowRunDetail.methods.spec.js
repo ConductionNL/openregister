@@ -8,8 +8,14 @@ import FlowRunDetail from './FlowRunDetail.vue'
  * @spec exclude Unit tests of the client-side run page.
  */
 
-jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn() } }))
-jest.mock('@nextcloud/router', () => ({ __esModule: true, generateUrl: (path) => path }))
+jest.mock('@nextcloud/axios', () => ({
+	__esModule: true,
+	default: { get: jest.fn(), post: jest.fn() },
+}))
+jest.mock('@nextcloud/router', () => ({
+	__esModule: true,
+	generateUrl: (path) => path,
+}))
 jest.mock('@nextcloud/l10n', () => ({
 	__esModule: true,
 	t: (app, text) => `t:${text}`,
@@ -20,8 +26,14 @@ jest.mock('@nextcloud/l10n', () => ({
 	getLanguage: () => 'en',
 }))
 jest.mock('@nextcloud/vue', () => ({ __esModule: true }))
-jest.mock('@conduction/nextcloud-vue', () => ({ __esModule: true, CnStatusBadge: {} }))
-jest.mock('vue-material-design-icons/PlayCircleOutline.vue', () => ({ __esModule: true, default: {} }))
+jest.mock('@conduction/nextcloud-vue', () => ({
+	__esModule: true,
+	CnStatusBadge: {},
+}))
+jest.mock('vue-material-design-icons/PlayCircleOutline.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
 
 /**
  * A bare page state carrying the page's methods and computed getters, with
@@ -37,26 +49,41 @@ function page(data = {}) {
 	}
 	state.quietGet = jest.fn((path, params) => Promise.resolve({ path, params }))
 	for (const [name, getter] of Object.entries(FlowRunDetail.computed)) {
-		Object.defineProperty(state, name, { get: getter.bind(state), configurable: true })
+		Object.defineProperty(state, name, {
+			get: getter.bind(state),
+			configurable: true,
+		})
 	}
 	return state
 }
 
 describe('FlowRunDetail derived state', () => {
 	it('names the flow, or the short run flow id without a flow', () => {
-		expect(page({ flow: { name: 'Intake' }, run: { flowId: 'abcdef123456' } }).flowName).toBe('Intake')
+		expect(
+			page({ flow: { name: 'Intake' }, run: { flowId: 'abcdef123456' } })
+				.flowName,
+		).toBe('Intake')
 		expect(page({ run: { flowId: 'abcdef123456' } }).flowName).toBe('abcdef12')
 		expect(page().flowName).toBe('')
 	})
 
 	it('routes to the flow overview and the canvas for the run', () => {
 		const state = page({ run: { flowId: 7 } })
-		expect(state.overviewRoute).toEqual({ name: 'flow-overview', params: { id: '7' } })
-		expect(state.canvasRoute).toEqual({ path: '/flows/7', query: { run: 'run-1' } })
+		expect(state.overviewRoute).toEqual({
+			name: 'flow-overview',
+			params: { id: '7' },
+		})
+		expect(state.canvasRoute).toEqual({
+			path: '/flows/7',
+			query: { run: 'run-1' },
+		})
 	})
 
 	it('counts the changed objects across every step group', () => {
-		expect(page({ changed: [{ objects: [1, 2] }, {}, { objects: [3] }] }).changedCount).toBe(3)
+		expect(
+			page({ changed: [{ objects: [1, 2] }, {}, { objects: [3] }] })
+				.changedCount,
+		).toBe(3)
 		expect(page().changedCount).toBe(0)
 	})
 
@@ -70,7 +97,11 @@ describe('FlowRunDetail derived state', () => {
 			subjectUuid: 's1',
 			subjectRegister: 'Zaken',
 			subjectSchema: 'Zaak',
-			subjects: { owner: { uuid: 's2' }, again: { uuid: 's1', register: 'x', schema: 'y' }, none: null },
+			subjects: {
+				owner: { uuid: 's2' },
+				again: { uuid: 's1', register: 'x', schema: 'y' },
+				none: null,
+			},
 		}
 		expect(page({ run }).subjects).toEqual([
 			{ key: 'subject', uuid: 's1', where: 'Zaken › Zaak' },
@@ -96,7 +127,13 @@ describe('FlowRunDetail step dots and names', () => {
 	})
 
 	it('names a step by its node label, else by the catalog name of its type, else by its id', () => {
-		const flow = { nodes: [{ id: 'a', label: 'Check' }, { id: 'b', type: 'mail' }], edges: [] }
+		const flow = {
+			nodes: [
+				{ id: 'a', label: 'Check' },
+				{ id: 'b', type: 'mail' },
+			],
+			edges: [],
+		}
 		const state = page({ flow, names: { mail: 'Send mail' } })
 		expect(state.stepNameFor('a')).toBe('Check')
 		expect(state.stepNameFor('b')).toBe('Send mail')
@@ -122,24 +159,39 @@ describe('FlowRunDetail panels', () => {
 		expect(versions.path).toBe('/apps/openregister/api/v1/flows/9/versions')
 	})
 
-	it('asks for the catalog, the changed objects and the run\'s tasks', async () => {
+	it("asks for the catalog, the changed objects and the run's tasks", async () => {
 		const answers = await page().fetchRunPanels(null)
 		expect(answers.slice(0, 2)).toEqual([null, null])
 		expect(answers.slice(2)).toEqual([
-			{ path: '/apps/openregister/api/v1/flow/node-catalog', params: undefined },
-			{ path: '/apps/openregister/api/v1/flow-runs/run-1/objects', params: undefined },
-			{ path: '/apps/openregister/api/v1/flow-tasks', params: { runUuid: 'run-1', scope: 'all' } },
+			{
+				path: '/apps/openregister/api/v1/flow/node-catalog',
+				params: undefined,
+			},
+			{
+				path: '/apps/openregister/api/v1/flow-runs/run-1/objects',
+				params: undefined,
+			},
+			{
+				path: '/apps/openregister/api/v1/flow-tasks',
+				params: { runUuid: 'run-1', scope: 'all' },
+			},
 		])
 	})
 
-	it('files the answers, keeping only this run\'s tasks', () => {
+	it("files the answers, keeping only this run's tasks", () => {
 		const state = page()
 		state.showRunPanels([
 			{ name: 'F' },
 			{ results: [{ version: 1 }] },
 			{ results: [{ id: 'mail', displayName: 'Send mail' }] },
 			{ nodes: [{ objects: [1] }] },
-			{ results: [{ runUuid: 'run-1', id: 1 }, { runUuid: 'other', id: 2 }, { id: 3 }] },
+			{
+				results: [
+					{ runUuid: 'run-1', id: 1 },
+					{ runUuid: 'other', id: 2 },
+					{ id: 3 },
+				],
+			},
 		])
 		expect(state.flow).toEqual({ name: 'F' })
 		expect(state.versions).toEqual([{ version: 1 }])
@@ -151,6 +203,12 @@ describe('FlowRunDetail panels', () => {
 	it('files empty panels when every answer is missing', () => {
 		const state = page()
 		state.showRunPanels([null, null, null, null, null])
-		expect([state.flow, state.versions, state.names, state.changed, state.tasks]).toEqual([null, [], {}, [], []])
+		expect([
+			state.flow,
+			state.versions,
+			state.names,
+			state.changed,
+			state.tasks,
+		]).toEqual([null, [], {}, [], []])
 	})
 })

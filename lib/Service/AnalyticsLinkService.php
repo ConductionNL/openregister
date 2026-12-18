@@ -125,6 +125,7 @@ class AnalyticsLinkService implements AnalyticsLinkServiceInterface {
 	 *
 	 * @return bool
 	 */
+	#[\Override]
 	public function isAnalyticsAvailable(): bool {
 		return $this->runtime->appManager()->isEnabledForUser(self::REQUIRED_APP);
 	}//end isAnalyticsAvailable()
@@ -172,6 +173,7 @@ class AnalyticsLinkService implements AnalyticsLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
+	#[\Override]
 	public function linkReport(LinkTarget $target, int $reportId): AnalyticsLink {
 		$uid = $this->runtime->requireUid();
 		$this->assertReportLinkable(target: $target, reportId: $reportId);
@@ -223,6 +225,7 @@ class AnalyticsLinkService implements AnalyticsLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
+	#[\Override]
 	public function createAndLinkReport(LinkTarget $target, AnalyticsReportDraft $draft): AnalyticsLink {
 		$uid = $this->runtime->requireUid();
 
@@ -317,6 +320,7 @@ class AnalyticsLinkService implements AnalyticsLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
+	#[\Override]
 	public function unlinkReport(string $objectUuid, int $reportId): void {
 		$this->runtime->requireUid();
 
@@ -339,6 +343,7 @@ class AnalyticsLinkService implements AnalyticsLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
+	#[\Override]
 	public function getLinkedReports(string $objectUuid): array {
 		$links = $this->analyticsLinkMapper->findByObjectUuid($objectUuid);
 		$available = $this->isAnalyticsAvailable();
@@ -370,6 +375,7 @@ class AnalyticsLinkService implements AnalyticsLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
+	#[\Override]
 	public function getAvailableReports(?string $search = null): array {
 		$reports = $this->indexReports();
 		$needle = $this->needleOf(search: $search);

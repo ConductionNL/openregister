@@ -103,12 +103,15 @@ async function tracked(store, task) {
  * @spec openspec/specs/saved-search-views/spec.md
  */
 async function viewsRequest(path, init) {
-	const response = await fetch(`${VIEWS_API}${path}`, withRequestToken({
-		...init,
-		headers: {
-			'Content-Type': 'application/json',
-		},
-	}))
+	const response = await fetch(
+		`${VIEWS_API}${path}`,
+		withRequestToken({
+			...init,
+			headers: {
+				'Content-Type': 'application/json',
+			},
+		}),
+	)
 	if (!response.ok) {
 		throw await requestFailure(response)
 	}
@@ -127,7 +130,9 @@ async function viewsRequest(path, init) {
  */
 async function requestFailure(response) {
 	const body = await response.json().catch(() => null)
-	const failure = new Error(body?.error || `HTTP error! status: ${response.status}`)
+	const failure = new Error(
+		body?.error || `HTTP error! status: ${response.status}`,
+	)
 	failure.status = response.status
 	failure.body = body
 	return failure
@@ -189,8 +194,7 @@ function isGiven(value) {
 function kanbanQuery(params) {
 	const query = new URLSearchParams()
 	for (const name of ['_limit', '_offset']) {
-		if (isGiven(params[name]))
-			query.set(name, params[name])
+		if (isGiven(params[name])) query.set(name, params[name])
 	}
 	// A reader's switch for this page only (REQ-VIEW-PRES-07).
 	if (params._presentation)
@@ -483,7 +487,10 @@ export const useViewsStore = defineStore('views', {
 		 *
 		 * @spec openspec/specs/frontend-store-client-state/spec.md
 		 */
-		createViewFromSearchState(searchStore, { name, description = '', isDefault = false, isPublic = false }) {
+		createViewFromSearchState(
+			searchStore,
+			{ name, description = '', isDefault = false, isPublic = false },
+		) {
 			return {
 				name,
 				description,
@@ -529,7 +536,10 @@ export const useViewsStore = defineStore('views', {
 		 *
 		 * @spec openspec/specs/saved-search-views/spec.md#requirement-calendar-plots-objects-by-a-date-field-over-a-range-req-view-cal-04
 		 */
-		async fetchCalendarObjects(id, { rangeStart, rangeEnd, presentation = null }) {
+		async fetchCalendarObjects(
+			id,
+			{ rangeStart, rangeEnd, presentation = null },
+		) {
 			return tracked(this, {
 				failure: 'Error fetching calendar objects:',
 				run: () => {

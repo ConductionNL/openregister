@@ -77,6 +77,7 @@ class ProcessingCatalogueSeeder implements ProcessingCatalogueSeederInterface {
 	 *
 	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#requirement-a-register-import-seeds-every-processing-activity-its-schemas-declare-req-pcs-001
 	 */
+	#[\Override]
 	public function seed(array $data): array {
 		$counts = ['created' => [], 'kept' => [], 'failed' => []];
 		foreach ($this->entries(data: $data) as $code => $entry) {

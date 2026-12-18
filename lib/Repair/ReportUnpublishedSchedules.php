@@ -60,6 +60,7 @@ class ReportUnpublishedSchedules implements IRepairStep {
 	 *
 	 * @spec openspec/specs/apphost-scheduling/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Report schedules in app manifests that nobody published';
 	}//end getName()
@@ -73,6 +74,7 @@ class ReportUnpublishedSchedules implements IRepairStep {
 	 *
 	 * @spec openspec/specs/apphost-scheduling/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		foreach ($this->manifests->scheduleIdsByApp() as $applicationId => $scheduleIds) {
 			if ($this->flows->hasFlowsNamedFor(slug: (string)$applicationId) === false) {

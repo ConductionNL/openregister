@@ -88,6 +88,7 @@ class PlatformCapability implements IPublicCapability {
 	 * @spec openspec/specs/aggregation-api/spec.md#requirement-a-client-can-tell-whether-the-batch-is-served
 	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-client-can-tell-whether-the-batch-is-served
 	 */
+	#[\Override]
 	public function getCapabilities(): array {
 		$api  = $this->apiCapabilities->publicCapabilities();
 		$apps = $this->appBlocks(registrations: $this->registrations());

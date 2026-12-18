@@ -148,6 +148,7 @@ final class ArchivalAnnotationValidator implements ArchivalAnnotationValidatorIn
 	 *
 	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md
 	 */
+	#[\Override]
 	public static function partition(array $findings): array {
 		$errors = [];
 		$warnings = [];
@@ -182,6 +183,7 @@ final class ArchivalAnnotationValidator implements ArchivalAnnotationValidatorIn
 	 *
 	 * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-2
 	 */
+	#[\Override]
 	public function validate(array $schema): array {
 		if (isset($schema['x-openregister-archival']) === false) {
 			return [];

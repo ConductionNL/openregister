@@ -69,6 +69,7 @@ class ReconcileDeclaredBackgroundJobs implements IRepairStep {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Register OpenRegister background jobs declared in info.xml but missing from the job list';
 	}//end getName()
@@ -83,6 +84,7 @@ class ReconcileDeclaredBackgroundJobs implements IRepairStep {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$declared = $this->declaredJobs();
 		if ($declared === []) {

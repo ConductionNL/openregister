@@ -51,7 +51,10 @@ test.describe('flow-trigger-transitions-and-changed-fields: a transition filter'
 	let caseId = ''
 
 	/** Create and publish a flow that starts on this schema's transitions. */
-	async function publishFlow(name: string, transition?: Record<string, string[]>): Promise<string> {
+	async function publishFlow(
+		name: string,
+		transition?: Record<string, string[]>,
+	): Promise<string> {
 		const config: Record<string, unknown> = {
 			event: 'object.transitioned',
 			register: String(registerId),
@@ -76,7 +79,9 @@ test.describe('flow-trigger-transitions-and-changed-fields: a transition filter'
 		expect(created.status(), await created.text()).toBe(201)
 		const id = String((await created.json()).id)
 
-		const published = await admin.post(`${API}/flows/${id}/publish`, { data: {} })
+		const published = await admin.post(`${API}/flows/${id}/publish`, {
+			data: {},
+		})
 		expect(published.status(), await published.text()).toBe(200)
 		return id
 	}
@@ -85,14 +90,16 @@ test.describe('flow-trigger-transitions-and-changed-fields: a transition filter'
 	async function runsOf(flowId: string): Promise<number> {
 		const res = await admin.get(`${API}/flow-runs?limit=200`)
 		expect(res.status(), await res.text()).toBe(200)
-		return ((await res.json()).results as Array<Record<string, any>>)
-			.filter((run) => run.flowId === flowId && run.subjectUuid === caseId)
-			.length
+		return ((await res.json()).results as Array<Record<string, any>>).filter(
+			(run) => run.flowId === flowId && run.subjectUuid === caseId,
+		).length
 	}
 
 	/** Move the case through one lifecycle action. */
 	async function transition(action: string): Promise<void> {
-		const res = await admin.post(`${API}/objects/${caseId}/transition`, { data: { action } })
+		const res = await admin.post(`${API}/objects/${caseId}/transition`, {
+			data: { action },
+		})
 		expect(res.status(), `${action}: ${await res.text()}`).toBe(200)
 	}
 
@@ -106,7 +113,9 @@ test.describe('flow-trigger-transitions-and-changed-fields: a transition filter'
 			},
 		})
 
-		const register = await admin.post(`${API}/registers`, { data: { slug: `e2e-transition-${RUN}`, title: `E2E transition ${RUN}` } })
+		const register = await admin.post(`${API}/registers`, {
+			data: { slug: `e2e-transition-${RUN}`, title: `E2E transition ${RUN}` },
+		})
 		expect(register.status(), await register.text()).toBeLessThanOrEqual(201)
 		registerId = (await register.json()).id
 
@@ -114,7 +123,10 @@ test.describe('flow-trigger-transitions-and-changed-fields: a transition filter'
 			data: {
 				slug: `e2e-case-${RUN}`,
 				title: `E2E case ${RUN}`,
-				properties: { title: { type: 'string' }, status: { type: 'string' } },
+				properties: {
+					title: { type: 'string' },
+					status: { type: 'string' },
+				},
 				'x-openregister-lifecycle': LIFECYCLE,
 			},
 		})
@@ -122,14 +134,21 @@ test.describe('flow-trigger-transitions-and-changed-fields: a transition filter'
 		schemaId = (await schema.json()).id
 
 		const linked = await admin.put(`${API}/registers/${registerId}`, {
-			data: { slug: `e2e-transition-${RUN}`, title: `E2E transition ${RUN}`, schemas: [schemaId] },
+			data: {
+				slug: `e2e-transition-${RUN}`,
+				title: `E2E transition ${RUN}`,
+				schemas: [schemaId],
+			},
 		})
 		expect(linked.status(), await linked.text()).toBe(200)
 
 		onClose = await publishFlow('e2e on close', { to: ['closed'] })
 		onAny = await publishFlow('e2e on any transition')
 
-		const created = await admin.post(`${API}/objects/${registerId}/${schemaId}`, { data: { title: `Case ${RUN}` } })
+		const created = await admin.post(
+			`${API}/objects/${registerId}/${schemaId}`,
+			{ data: { title: `Case ${RUN}` } },
+		)
 		expect(created.status(), await created.text()).toBeLessThanOrEqual(201)
 		caseId = String((await created.json())['@self'].id)
 	})
@@ -153,12 +172,17 @@ test.describe('flow-trigger-transitions-and-changed-fields: a transition filter'
 	// @e2e flow-engine::a-makers-flow-starts-when-an-application-is-closed
 	// @e2e flow-engine::a-transition-outside-the-filter-starts-nothing
 	test('closing and reopening a case runs the close flow once and the control twice', async () => {
-		expect(await runsOf(onClose), 'creating the case is not a transition').toBe(0)
+		expect(await runsOf(onClose), 'creating the case is not a transition').toBe(
+			0,
+		)
 
 		await transition('sluiten')
 		await transition('heropenen')
 
 		expect(await runsOf(onAny), 'both moves fired object.transitioned').toBe(2)
-		expect(await runsOf(onClose), 'only the move to closed started the filtered flow').toBe(1)
+		expect(
+			await runsOf(onClose),
+			'only the move to closed started the filtered flow',
+		).toBe(1)
 	})
 })

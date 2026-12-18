@@ -27,6 +27,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Audit\AuditSinkStatus
  * @uses \OCA\OpenRegister\Db\AuditTrail
  * @uses \OCA\OpenRegister\Db\AuditTrail\AuditTrailSealedForm
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class AuditSinkRenderLineTest extends TestCase {
 

@@ -72,6 +72,7 @@ final class ConfigurationCheck implements SchemaConfigurationCheckInterface {
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
 	 */
+	#[\Override]
 	public function checked(array $configuration, ?array $properties): ?array {
 		if ($configuration === []) {
 			return null;

@@ -80,11 +80,7 @@ final class OasExtendedTypes {
 	 * @spec openspec/specs/extended-field-types/spec.md
 	 */
 	public static function referenceFor(mixed $definition): ?array {
-		if (is_array($definition) === false || is_string($definition['type'] ?? null) === false) {
-			return null;
-		}
-
-		$component = (self::COMPONENT_NAMES[$definition['type']] ?? null);
+		$component = self::componentFor(definition: $definition);
 		if ($component === null) {
 			return null;
 		}
@@ -96,6 +92,21 @@ final class OasExtendedTypes {
 
 		return $reference;
 	}//end referenceFor()
+
+	/**
+	 * The component a property definition's type is described by, or null.
+	 *
+	 * @param mixed $definition The property definition.
+	 *
+	 * @return string|null The component name.
+	 */
+	private static function componentFor(mixed $definition): ?string {
+		if (is_array($definition) === false || is_string($definition['type'] ?? null) === false) {
+			return null;
+		}
+
+		return (self::COMPONENT_NAMES[$definition['type']] ?? null);
+	}//end componentFor()
 
 	/**
 	 * The document with each component that something references defined once.
@@ -132,19 +143,31 @@ final class OasExtendedTypes {
 			return [];
 		}
 
-		$names = [];
-		$ref = ($node['$ref'] ?? null);
-		if (is_string($ref) === true && str_starts_with($ref, '#/components/schemas/') === true) {
-			$name = substr($ref, strlen('#/components/schemas/'));
-			if (isset(self::COMPONENTS[$name]) === true) {
-				$names[] = $name;
-			}
-		}
-
+		$names = self::ownReference(ref: ($node['$ref'] ?? null));
 		foreach ($node as $child) {
 			$names = array_merge($names, self::referencedNames(node: $child));
 		}
 
 		return $names;
 	}//end referencedNames()
+
+	/**
+	 * The component a node's own `$ref` names, when it is one of this class's.
+	 *
+	 * @param mixed $ref The node's `$ref`.
+	 *
+	 * @return array<int, string> The name, or nothing.
+	 */
+	private static function ownReference(mixed $ref): array {
+		if (is_string($ref) === false || str_starts_with($ref, '#/components/schemas/') === false) {
+			return [];
+		}
+
+		$name = substr($ref, strlen('#/components/schemas/'));
+		if (isset(self::COMPONENTS[$name]) === false) {
+			return [];
+		}
+
+		return [$name];
+	}//end ownReference()
 }//end class

@@ -89,22 +89,49 @@ final class ErrorMessagesDeclaration {
 			return;
 		}
 
-		$messages = $property[self::KEY];
+		$messages = self::keyedMessages(messages: $property[self::KEY], path: $path);
+		foreach ($messages as $keyword => $message) {
+			self::assertKeyword(keyword: (string)$keyword, path: $path);
+			self::assertMessage(message: $message, keyword: (string)$keyword, path: $path);
+		}
+	}//end assert()
+
+	/**
+	 * The declared messages, which must be an object keyed by validation keyword.
+	 *
+	 * @param mixed  $messages The declared messages.
+	 * @param string $path     The property's path in the schema.
+	 *
+	 * @throws Exception Naming the property, when they are not.
+	 *
+	 * @return array<array-key, mixed> The messages.
+	 */
+	private static function keyedMessages(mixed $messages, string $path): array {
 		if (is_array($messages) === false || ($messages !== [] && array_is_list($messages) === true)) {
 			throw new Exception("'".self::KEY."' at '$path' must be an object keyed by validation keyword");
 		}
 
-		foreach ($messages as $keyword => $message) {
-			if (in_array((string)$keyword, self::KEYWORDS, true) === false) {
-				throw new Exception(
-					"'".self::KEY."' at '$path' names '$keyword', which is not a validation keyword a message can answer. Use one of: "
-					.implode(', ', self::KEYWORDS)
-				);
-			}
+		return $messages;
+	}//end keyedMessages()
 
-			self::assertMessage(message: $message, keyword: (string)$keyword, path: $path);
+	/**
+	 * Refuse a key that is no validation keyword a message can answer.
+	 *
+	 * @param string $keyword The declared key.
+	 * @param string $path    The property's path in the schema.
+	 *
+	 * @throws Exception Naming the property and the key.
+	 *
+	 * @return void
+	 */
+	private static function assertKeyword(string $keyword, string $path): void {
+		if (in_array($keyword, self::KEYWORDS, true) === false) {
+			throw new Exception(
+				"'".self::KEY."' at '$path' names '$keyword', which is not a validation keyword a message can answer. Use one of: "
+				.implode(', ', self::KEYWORDS)
+			);
 		}
-	}//end assert()
+	}//end assertKeyword()
 
 	/**
 	 * Refuse a message that is neither a non-empty string nor a language map of them.
@@ -122,7 +149,7 @@ final class ErrorMessagesDeclaration {
 			return;
 		}
 
-		if (is_array($message) === false || $message === [] || array_is_list($message) === true) {
+		if (self::isLanguageMap(message: $message) === false) {
 			throw new Exception(
 				"'".self::KEY.".$keyword' at '$path' must be a non-empty string or a map from language tags to strings"
 			);
@@ -132,6 +159,17 @@ final class ErrorMessagesDeclaration {
 			self::assertTranslation(language: (string)$language, text: $text, where: self::KEY.".$keyword' at '$path'");
 		}
 	}//end assertMessage()
+
+	/**
+	 * Whether a message is a non-empty map keyed by language tag.
+	 *
+	 * @param mixed $message The declared message.
+	 *
+	 * @return bool
+	 */
+	private static function isLanguageMap(mixed $message): bool {
+		return is_array($message) === true && $message !== [] && array_is_list($message) === false;
+	}//end isLanguageMap()
 
 	/**
 	 * Refuse a translation whose tag is not BCP 47 or whose text is empty.

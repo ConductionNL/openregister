@@ -165,9 +165,16 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 
 							<NcTextField
 								:disabled="loading"
-								:label="t('openregister', 'Schema the record quota counts')"
+								:label="
+									t(
+										'openregister',
+										'Schema the record quota counts',
+									)
+								"
 								:placeholder="t('openregister', 'All schemas')"
-								:modelValue="organisationItem.quota?.objectsSchema || ''"
+								:modelValue="
+									organisationItem.quota?.objectsSchema || ''
+								"
 								data-testid="organisation-object-quota-schema"
 								@update:modelValue="updateObjectQuotaSchema" />
 
@@ -379,11 +386,14 @@ const NEXT_FORM = {
  * @return {Promise<Response>} The response
  */
 function postLeave(uuid, userId) {
-	return fetch(`/index.php/apps/openregister/api/v1/organisations/${uuid}/leave`, withRequestToken({
-		method: 'POST',
-		headers: { 'Content-Type': 'application/json' },
-		body: JSON.stringify({ userId }),
-	}))
+	return fetch(
+		`/index.php/apps/openregister/api/v1/organisations/${uuid}/leave`,
+		withRequestToken({
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ userId }),
+		}),
+	)
 }
 
 export default {
@@ -432,7 +442,10 @@ export default {
 		 */
 		canChangeSpecialRights() {
 			const user = getCurrentUser()
-			if (!this.organisationStore.organisationItem?.uuid || user?.isAdmin === true) {
+			if (
+				!this.organisationStore.organisationItem?.uuid
+				|| user?.isAdmin === true
+			) {
 				return true
 			}
 			const owner = this.organisationStore.organisationItem?.owner
@@ -957,7 +970,10 @@ export default {
 
 			// Update the authorization, keeping the entries narrowed to a register
 			// or schemas that the picker does not edit.
-			this.organisationItem.authorization[right] = mergeEntries(this.narrowedSpecialRights[right], groupIds)
+			this.organisationItem.authorization[right] = mergeEntries(
+				this.narrowedSpecialRights[right],
+				groupIds,
+			)
 
 			// Update the selected special rights for UI binding
 			this.selectedSpecialRights[right] = groups

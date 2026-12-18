@@ -41,6 +41,7 @@ use RuntimeException;
 /**
  * A filer and a reviewer hitting the content report endpoints' edge paths.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(ContentReportController::class)]
 #[UsesClass(ContentReportControllerServices::class)]
 #[UsesClass(ContentReport::class)]

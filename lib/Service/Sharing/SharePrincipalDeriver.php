@@ -75,6 +75,7 @@ class SharePrincipalDeriver implements SharePrincipalDeriverInterface {
 	 *
 	 * @return array<string, mixed> The body with the derived lists recomputed.
 	 */
+	#[\Override]
 	public function apply(array $object): array {
 		$entries = $this->validEntries(sharedWith: ($object[self::PROP_SHARED_WITH] ?? null));
 
@@ -110,6 +111,7 @@ class SharePrincipalDeriver implements SharePrincipalDeriverInterface {
 	 *
 	 * @return array<int, array{type: string, id: string, permission: string|null}> Valid entries.
 	 */
+	#[\Override]
 	public function validEntries(mixed $sharedWith): array {
 		if (is_array($sharedWith) === false) {
 			return [];
@@ -217,6 +219,7 @@ class SharePrincipalDeriver implements SharePrincipalDeriverInterface {
 	 *
 	 * @return bool True when a matching principal holds one of the permissions.
 	 */
+	#[\Override]
 	public function grants(ShareGrantee $grantee, ShareListCheck $check): bool {
 		return $grantee->holdsAnyOf(entries: $this->validEntries(sharedWith: $check->sharedWith), permissions: $check->permissions);
 	}//end grants()

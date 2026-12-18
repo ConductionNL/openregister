@@ -20,9 +20,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use Doctrine\DBAL\Platforms\MariaDBPlatform;
+use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Platforms\SqlitePlatform;
 use Exception;
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicTableCache;
 use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumnHealer;
 use OCA\OpenRegister\Db\MagicMapper\MultiSchemaSearch;
@@ -77,6 +79,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
  * @uses \OCA\OpenRegister\Service\WritePhaseProbe
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class MagicMapperRemainingBranchesTest extends TestCase {
 
@@ -510,8 +513,8 @@ class MagicMapperRemainingBranchesTest extends TestCase {
 			$this->assertTrue($mapper->createTableForRegisterSchema($register, $schema));
 			$this->assertStringContainsString('CREATE TABLE', $executed[0]);
 			$this->assertStringContainsString('oc_openregister_table_5_6', $executed[0]);
-			$this->assertSame('openregister_table_5_6', (new ReflectionProperty(MagicMapper::class, 'regSchemaTableCache'))->getValue()[$cacheKey]);
-			$this->assertIsInt((new ReflectionProperty(MagicMapper::class, 'tableExistsCache'))->getValue()[$cacheKey]);
+			$this->assertSame('openregister_table_5_6', (new ReflectionProperty(MagicTableCache::class, 'tableNames'))->getValue()[$cacheKey]);
+			$this->assertIsInt((new ReflectionProperty(MagicTableCache::class, 'existsAt'))->getValue()[$cacheKey]);
 			$this->assertSame('[MagicMapper] Creating new register+schema table', $this->logs[0][1]);
 			$last = end($this->logs);
 			$this->assertSame(['[MagicMapper] Successfully created register+schema table', 1], [$last[1], $last[2]['columnCount']]);
@@ -587,6 +590,80 @@ class MagicMapperRemainingBranchesTest extends TestCase {
 
 		$this->assertSame(['openregister_table_1_2', 'openregister_table_3_4'], $this->call($mapper, 'getAllMagicMapperTables'));
 	}//end testAllMagicMapperTablesOnSqlite()
+
+	/**
+	 * Off SQLite the magic tables come from information_schema of the current database, without the prefix.
+	 *
+	 * @return void
+	 */
+	public function testAllMagicMapperTablesOnMariaDbStripTheConfiguredPrefix(): void {
+		$sqls = [];
+		$params = [];
+		$mapper = $this->mapper($this->listingDb(new MariaDBPlatform(), ['oc_openregister_table_1_2', 'openregister_table_3_4'], $sqls, $params));
+
+		$this->assertSame(['openregister_table_1_2', 'openregister_table_3_4'], $this->call($mapper, 'getAllMagicMapperTables'));
+		$this->assertStringContainsString('table_schema = DATABASE()', $sqls[0]);
+		$this->assertSame([['oc_openregister_table_%']], $params);
+	}//end testAllMagicMapperTablesOnMariaDbStripTheConfiguredPrefix()
+
+	/**
+	 * On PostgreSQL the magic tables come from the current schema.
+	 *
+	 * @return void
+	 */
+	public function testAllMagicMapperTablesOnPostgresReadTheCurrentSchema(): void {
+		$sqls = [];
+		$params = [];
+		$mapper = $this->mapper($this->listingDb(new PostgreSQLPlatform(), ['oc_openregister_table_5_6'], $sqls, $params));
+
+		$this->assertSame(['openregister_table_5_6'], $this->call($mapper, 'getAllMagicMapperTables'));
+		$this->assertStringContainsString('table_schema = current_schema()', $sqls[0]);
+	}//end testAllMagicMapperTablesOnPostgresReadTheCurrentSchema()
+
+	/**
+	 * A failing catalogue query lists no tables and logs an error.
+	 *
+	 * @return void
+	 */
+	public function testAllMagicMapperTablesAfterAFailedQueryListNothing(): void {
+		$mapper = $this->mapper($this->failingDb(new MariaDBPlatform()));
+
+		$this->assertSame([], $this->call($mapper, 'getAllMagicMapperTables'));
+		$this->assertSame(['error', '[MagicMapper] Failed to get magic mapper tables'], [$this->logs[0][0], $this->logs[0][1]]);
+	}//end testAllMagicMapperTablesAfterAFailedQueryListNothing()
+
+	/**
+	 * A connection whose prepared statement yields the given table names one fetch at a time.
+	 *
+	 * @param object   $platform The platform.
+	 * @param string[] $names    The table names the catalogue holds.
+	 * @param array    $sqls     Collects the prepared SQL.
+	 * @param array    $params   Collects the execute parameters.
+	 *
+	 * @return IDBConnection
+	 */
+	private function listingDb(object $platform, array $names, array &$sqls, array &$params): IDBConnection {
+		$db = $this->createMock(IDBConnection::class);
+		$db->method('getDatabasePlatform')->willReturn($platform);
+		$db->method('prepare')->willReturnCallback(
+			function (string $sql) use ($names, &$sqls, &$params): IPreparedStatement {
+				$sqls[] = $sql;
+				$rows = array_map(static fn (string $name): array => ['table_name' => $name], $names);
+				$statement = $this->createMock(IPreparedStatement::class);
+				$statement->method('execute')->willReturnCallback(
+					function (array $values) use (&$params): IResult {
+						$params[] = $values;
+						return $this->createMock(IResult::class);
+					}
+				);
+				$statement->method('fetch')->willReturnOnConsecutiveCalls(...[...$rows, false]);
+
+				return $statement;
+			}
+		);
+
+		return $db;
+	}//end listingDb()
 
 	/**
 	 * A schema whose count fails is left out of the multi-schema total with a warning.

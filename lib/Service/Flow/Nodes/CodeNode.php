@@ -144,6 +144,7 @@ class CodeNode extends LogicNodeBase implements
 	 *
 	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'openregister.code';
 	}//end getId()
@@ -155,6 +156,7 @@ class CodeNode extends LogicNodeBase implements
 	 *
 	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return $this->l10n->t('Code');
 	}//end getDisplayName()
@@ -166,6 +168,7 @@ class CodeNode extends LogicNodeBase implements
 	 *
 	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return $this->l10n->t('Run your own JavaScript on the items, in a separate runner.');
 	}//end getDescription()
@@ -177,6 +180,7 @@ class CodeNode extends LogicNodeBase implements
 	 *
 	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return $this->urls->imagePath('core', 'filetypes/text-code.svg');
 	}//end getIcon()
@@ -190,6 +194,7 @@ class CodeNode extends LogicNodeBase implements
 	 *
 	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-without-the-runner-the-code-step-is-hidden-and-refused
 	 */
+	#[\Override]
 	public function isAvailableForScope(int $scope): bool {
 		return parent::isAvailableForScope(scope: $scope) === true && $this->runner->isAvailable() === true;
 	}//end isAvailableForScope()
@@ -201,6 +206,7 @@ class CodeNode extends LogicNodeBase implements
 	 *
 	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
 	 */
+	#[\Override]
 	public function configKeys(): array {
 		return ['language', 'source', 'mode', 'timeoutMs', 'memoryMb', 'egress'];
 	}//end configKeys()
@@ -216,6 +222,7 @@ class CodeNode extends LogicNodeBase implements
 	 *
 	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
 	 */
+	#[\Override]
 	public function validateConfig(array $config): void {
 		$this->validateProgram(config: $config);
 
@@ -272,12 +279,8 @@ class CodeNode extends LogicNodeBase implements
 	 */
 	public function execute(FlowNodeCall $call): array {
 		$config = $call->config;
-		$mode = (string)($config['mode'] ?? 'perItem');
-		$inputs = [];
-		foreach (array_values($call->items) as $item) {
-			$inputs[] = ['json' => (array)($item[FlowItems::JSON] ?? [])];
-		}
-
+		$mode   = (string)($config['mode'] ?? 'perItem');
+		$inputs = self::inputsOf(items: $call->items);
 		$source = (string)($config['source'] ?? '');
 		$report = self::reportOf(context: $call->context);
 		$report?->put(key: 'code', value: ['language' => self::LANGUAGE, 'mode' => $mode, 'sourceHash' => hash('sha256', $source), 'source' => $source]);
@@ -299,15 +302,41 @@ class CodeNode extends LogicNodeBase implements
 
 		// Per item with one answer per input, each output keeps its input's
 		// index, so provenance survives the step as it does through a filter.
-		$paired = ($mode === 'perItem' && count($answer->items) === count($inputs));
+		return self::outputsOf(items: $answer->items, paired: ($mode === 'perItem' && count($answer->items) === count($inputs)));
+	}//end execute()
+
+	/**
+	 * The runner's input items: each flow item's JSON payload.
+	 *
+	 * @param array<int|string, array<string, mixed>> $items The flow items.
+	 *
+	 * @return list<array{json: array<mixed>}> The inputs, in order.
+	 */
+	private static function inputsOf(array $items): array {
+		$inputs = [];
+		foreach (array_values($items) as $item) {
+			$inputs[] = ['json' => (array)($item[FlowItems::JSON] ?? [])];
+		}
+
+		return $inputs;
+	}//end inputsOf()
+
+	/**
+	 * The flow items the runner's answer becomes.
+	 *
+	 * @param array<int|string, mixed> $items  The runner's output items.
+	 * @param bool              $paired Whether each output keeps its input's index.
+	 *
+	 * @return list<array<string, mixed>> The output items.
+	 */
+	private static function outputsOf(array $items, bool $paired): array {
 		$outputs = [];
-		foreach ($answer->items as $index => $item) {
+		foreach ($items as $index => $item) {
 			$outputs[] = self::outputItem(item: $item, index: $index, paired: $paired);
 		}
 
 		return $outputs;
-
-	}//end execute()
+	}//end outputsOf()
 
 	/**
 	 * The step report the engine handed in the run context, if any.
@@ -392,6 +421,7 @@ class CodeNode extends LogicNodeBase implements
 	 *
 	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-without-the-runner-the-code-step-is-hidden-and-refused
 	 */
+	#[\Override]
 	public function unavailableReason(): ?string {
 		if ($this->runner->isAvailable() === true) {
 			return null;
@@ -411,6 +441,7 @@ class CodeNode extends LogicNodeBase implements
 	 *
 	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-without-the-runner-the-code-step-is-hidden-and-refused
 	 */
+	#[\Override]
 	public function requiredRight(array $config): ?string {
 		return self::RIGHT;
 	}//end requiredRight()
@@ -422,6 +453,7 @@ class CodeNode extends LogicNodeBase implements
 	 *
 	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-without-the-runner-the-code-step-is-hidden-and-refused
 	 */
+	#[\Override]
 	public function declaredRights(): array {
 		return [self::RIGHT => 'Put a step that runs authored code in a flow.'];
 	}//end declaredRights()
@@ -433,6 +465,7 @@ class CodeNode extends LogicNodeBase implements
 	 *
 	 * @spec openspec/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
 	 */
+	#[\Override]
 	public function getKind(): string {
 		return IFlowNodeTaxonomy::KIND_SCRIPT_TASK;
 	}//end getKind()

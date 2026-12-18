@@ -93,6 +93,7 @@ class PartyService implements TrustedPartyReaderInterface, PartySchemaCatalogueI
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-without-an-account-carries-its-own-fields-and-is-reachable-req-prm-002
 	 */
+	#[\Override]
 	public function find(string $partyUuid): ?ObjectEntity {
 		if (trim($partyUuid) === '') {
 			return null;
@@ -193,6 +194,7 @@ class PartyService implements TrustedPartyReaderInterface, PartySchemaCatalogueI
 	 *
 	 * @spec openspec/changes/example-set-install-agrees-with-the-store/specs/example-sets/spec.md
 	 */
+	#[\Override]
 	public function findUnscoped(string $uuid): ?ObjectEntity {
 		if (trim($uuid) === '') {
 			return null;
@@ -214,6 +216,7 @@ class PartyService implements TrustedPartyReaderInterface, PartySchemaCatalogueI
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-without-an-account-carries-its-own-fields-and-is-reachable-req-prm-002
 	 */
+	#[\Override]
 	public function definitionFor(ObjectEntity $party): ?PartyDefinition {
 		$schemaId = (string)($party->getSchema() ?? '');
 		if ($schemaId === '') {
@@ -249,6 +252,7 @@ class PartyService implements TrustedPartyReaderInterface, PartySchemaCatalogueI
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-without-an-account-carries-its-own-fields-and-is-reachable-req-prm-002
 	 */
+	#[\Override]
 	public function partySchemas(): array {
 		$found = [];
 		foreach ($this->catalog->schemas()->findAll() as $schema) {
@@ -304,6 +308,7 @@ class PartyService implements TrustedPartyReaderInterface, PartySchemaCatalogueI
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-without-an-account-carries-its-own-fields-and-is-reachable-req-prm-002
 	 */
+	#[\Override]
 	public function addresses(ObjectEntity $party, ?PartyDefinition $definition = null): array {
 		$definition ??= $this->definitionFor(party: $party);
 		if ($definition === null) {
@@ -327,6 +332,7 @@ class PartyService implements TrustedPartyReaderInterface, PartySchemaCatalogueI
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-without-an-account-carries-its-own-fields-and-is-reachable-req-prm-002
 	 */
+	#[\Override]
 	public function addressesOfKind(ObjectEntity $party, PartyAddressSelection $selection): array {
 		return array_values(
 			array_filter(
@@ -351,6 +357,7 @@ class PartyService implements TrustedPartyReaderInterface, PartySchemaCatalogueI
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-an-indicator-on-a-party-declares-its-effect-and-is-honoured-req-prm-003
 	 */
+	#[\Override]
 	public function indicators(ObjectEntity $party, ?PartyDefinition $definition = null): array {
 		$definition ??= $this->definitionFor(party: $party);
 		if ($definition === null) {
@@ -402,6 +409,7 @@ class PartyService implements TrustedPartyReaderInterface, PartySchemaCatalogueI
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-without-an-account-carries-its-own-fields-and-is-reachable-req-prm-002
 	 */
+	#[\Override]
 	public function resolveByAddress(string $address): ?ObjectEntity {
 		$needle = self::normaliseValue(value: $address);
 		if ($needle === '') {
@@ -493,6 +501,7 @@ class PartyService implements TrustedPartyReaderInterface, PartySchemaCatalogueI
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-without-an-account-carries-its-own-fields-and-is-reachable-req-prm-002
 	 */
+	#[\Override]
 	public function assertParentAllowed(string $partyUuid, ?string $parentUuid): void {
 		if ($parentUuid === null || trim($parentUuid) === '') {
 			return;

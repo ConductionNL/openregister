@@ -983,6 +983,7 @@ class Organisation extends Entity implements JsonSerializable, OrganisationInter
 	 *     updated: null|string
 	 * }
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		$users = $this->getUserIds();
 		$groups = $this->getGroups();

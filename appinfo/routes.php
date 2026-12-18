@@ -23,6 +23,12 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
         ['name' => 'setup#status',    'url' => '/api/setup/status',            'verb' => 'GET'],
         ['name' => 'setup#runAction', 'url' => '/api/setup/action/{actionId}', 'verb' => 'POST', 'requirements' => ['actionId' => '[a-z0-9\\-]+']],
         ['name' => 'setup#saveConfig', 'url' => '/api/setup/config',           'verb' => 'POST'],
+        // Example sets over HTTP (example-set-admin-http): admin only; a run is a background job, polled at /run.
+        ['name' => 'exampleSet#index',   'url' => '/api/example-sets',             'verb' => 'GET'],
+        ['name' => 'exampleSet#run',     'url' => '/api/example-sets/{set}/run',     'verb' => 'GET',    'requirements' => ['set' => '[a-z0-9\\-]+']],
+        ['name' => 'exampleSet#check',   'url' => '/api/example-sets/{set}/check',   'verb' => 'POST',   'requirements' => ['set' => '[a-z0-9\\-]+']],
+        ['name' => 'exampleSet#install', 'url' => '/api/example-sets/{set}/install', 'verb' => 'POST',   'requirements' => ['set' => '[a-z0-9\\-]+']],
+        ['name' => 'exampleSet#remove',  'url' => '/api/example-sets/{set}',         'verb' => 'DELETE', 'requirements' => ['set' => '[a-z0-9\\-]+']],
         ['name' => 'federation#objects', 'url' => '/api/federation/{shareToken}/objects',      'verb' => 'GET', 'requirements' => ['shareToken' => '[^/]+']],
         ['name' => 'federation#object',  'url' => '/api/federation/{shareToken}/objects/{id}', 'verb' => 'GET', 'requirements' => ['shareToken' => '[^/]+', 'id' => '[^/]+']],
         ['name' => 'federation#meta',    'url' => '/api/federation/{shareToken}/meta',         'verb' => 'GET', 'requirements' => ['shareToken' => '[^/]+']],
@@ -2114,7 +2120,8 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
         ['name' => 'userSettings#setGitHubToken', 'url' => '/api/user-settings/github/token', 'verb' => 'POST'],
         ['name' => 'userSettings#removeGitHubToken', 'url' => '/api/user-settings/github/token', 'verb' => 'DELETE'],
         // Applications.
-        ['name' => 'applications#page', 'url' => '/applications', 'verb' => 'GET'],
+        // SPA page, served by UiController so it carries the shell's boot reads.
+        ['name' => 'ui#applications', 'url' => '/applications', 'verb' => 'GET'],
         // SPA detail route — see ConductionNL/openregister#1962.
         ['name' => 'ui#applicationDetails', 'url' => '/applications/{id}', 'verb' => 'GET', 'requirements' => ['id' => '[^/]+']],
         // Agents. The SPA page moved to hermiq (or-chat-engine-decommission);
@@ -2289,7 +2296,8 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
 		['name' => 'ui#featuresRoadmap', 'url' => '/features-roadmap', 'verb' => 'GET'],
 		// SPA my-account route — see ConductionNL/openregister#1962.
 		['name' => 'ui#myAccount', 'url' => '/mijn-account', 'verb' => 'GET'],
-		['name' => 'files#page', 'url' => '/files', 'verb' => 'GET'],
+		// SPA page, served by UiController so it carries the shell's boot reads.
+		['name' => 'ui#files', 'url' => '/files', 'verb' => 'GET'],
 
 		// Scoped API tokens: the calling principal and the grant its token carries.
 		['name' => 'whoami#show', 'url' => '/api/whoami', 'verb' => 'GET'],
@@ -2468,7 +2476,6 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
 			'requirements' => ['id' => '[^/]+'],
 		],
 		['name' => 'archival#recomputeNomination', 'url' => '/api/archival/objects/{id}/nomination/recompute', 'verb' => 'POST', 'requirements' => ['id' => '[^/]+']],
-		['name' => 'archival#classify', 'url' => '/api/archival/objects/{id}/classification', 'verb' => 'PUT', 'requirements' => ['id' => '[^/]+']],
 		['name' => 'archivalOverview#overview', 'url' => '/api/archival/overview', 'verb' => 'GET'],
 		// appraisal-inherited-from-a-parent (REQ-AIP-003): what the next destruction run holds back.
 		['name' => 'archivalHeldBack#index', 'url' => '/api/archival/held-back', 'verb' => 'GET'],

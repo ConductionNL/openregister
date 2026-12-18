@@ -209,6 +209,7 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'brp-haalcentraal';
 	}//end getId()
@@ -218,6 +219,7 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getLabel(): string {
 		return $this->l10n->t('BRP Person Register (HaalCentraal)');
 	}//end getLabel()
@@ -227,6 +229,7 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return 'AccountSearch';
 	}//end getIcon()
@@ -243,6 +246,7 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 	 *
 	 * @spec openspec/changes/archive/2026-10-05-integration-brp-haalcentraal/tasks.md
 	 */
+	#[\Override]
 	public function authRequirements(): array {
 		return [
 			'type' => 'external',
@@ -322,6 +326,7 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 	 *
 	 * @spec openspec/changes/integration-brp-audit-metadata/tasks.md
 	 */
+	#[\Override]
 	public function lookupByBsn(string $bsn): array {
 		$bsn    = trim($bsn);
 		$answer = $this->answerWithoutCall(bsn: $bsn);
@@ -414,6 +419,7 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 	 *
 	 * @spec openspec/specs/integration-person-lookup/spec.md
 	 */
+	#[\Override]
 	public function lookupFamily(string $bsn, array $relations, bool $sameAddressOnly): array {
 		$bsn       = trim($bsn);
 		$relations = array_values(array_intersect(self::FAMILY_RELATIONS, $relations));
@@ -543,6 +549,7 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 	 *
 	 * @spec openspec/specs/integration-person-lookup/spec.md
 	 */
+	#[\Override]
 	public function resolveFamilyReference(string $bsn, string $reference): ?string {
 		$bsn = trim($bsn);
 		$reference = strtolower(trim($reference));

@@ -106,6 +106,17 @@ final class ObjectEventSubscription {
 	public const PROXY_LISTENER = 'OCA\\OpenRegister\\Listener\\ObjectEventProxyListener';
 
 	/**
+	 * The proxy stops a slot at the first listener that stops the event's propagation.
+	 *
+	 * Apps that move refusing pre-save guards into a shared slot read this
+	 * constant to know the slot keeps the dispatcher's stop semantics; an
+	 * OpenRegister without it runs every later listener of the slot.
+	 *
+	 * @var boolean
+	 */
+	public const STOPS_ON_PROPAGATION = true;
+
+	/**
 	 * Declared subscriptions, keyed by event class name.
 	 *
 	 * @var array<string, array<int, array{listener: string, registers: array<int, string>|null, schemas: array<int, string>|null}>>

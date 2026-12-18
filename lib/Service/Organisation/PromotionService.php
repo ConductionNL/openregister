@@ -151,6 +151,7 @@ class PromotionService implements PromotionServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-configuration-as-a-deployment/tasks.md#8-promotion-between-environments-row-op-otap
 	 */
+	#[\Override]
 	public function promote(string $sourceUuid, string $targetUuid): array {
 		[$source, $target] = $this->forwardPair(sourceUuid: $sourceUuid, targetUuid: $targetUuid);
 

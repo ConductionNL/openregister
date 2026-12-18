@@ -3,21 +3,32 @@
 		<NcAppContentDetails>
 			<h2>{{ t('openregister', 'Rights') }}</h2>
 			<p class="lead">
-				{{ t('openregister', 'Who may do what with objects of this schema, per value of a field and per role group.') }}
+				{{
+					t(
+						'openregister',
+						'Who may do what with objects of this schema, per value of a field and per role group.',
+					)
+				}}
 			</p>
 
 			<div v-if="!declared" class="matrixSetup">
 				<label class="setupField">
 					{{ t('openregister', 'Field') }}
 					<select v-model="grid.field" data-testid="matrix-field">
-						<option v-for="name in propertyNames" :key="name" :value="name">
+						<option
+							v-for="name in propertyNames"
+							:key="name"
+							:value="name">
 							{{ name }}
 						</option>
 					</select>
 				</label>
 				<label class="setupField">
-					{{ t('openregister', 'Group prefix of a user\'s own values') }}
-					<input v-model="groupPrefix" type="text" data-testid="matrix-group-prefix">
+					{{ t('openregister', "Group prefix of a user's own values") }}
+					<input
+						v-model="groupPrefix"
+						type="text"
+						data-testid="matrix-group-prefix" />
 				</label>
 			</div>
 			<p v-else class="matrixField">
@@ -25,7 +36,12 @@
 			</p>
 
 			<p v-if="grid.kept.length > 0" class="hint">
-				{{ t('openregister', 'Rows with a condition or several values are kept as declared and not shown here.') }}
+				{{
+					t(
+						'openregister',
+						'Rows with a condition or several values are kept as declared and not shown here.',
+					)
+				}}
 			</p>
 
 			<div class="gridScroll">
@@ -35,7 +51,10 @@
 							<th scope="col">
 								{{ t('openregister', 'Value') }}
 							</th>
-							<th v-for="group in grid.groups" :key="group" scope="col">
+							<th
+								v-for="group in grid.groups"
+								:key="group"
+								scope="col">
 								{{ group }}
 							</th>
 						</tr>
@@ -46,16 +65,37 @@
 								<code>{{ value }}</code>
 							</th>
 							<td v-for="group in grid.groups" :key="group">
-								<label v-for="action in grid.actions" :key="action" class="actionCheck">
+								<label
+									v-for="action in grid.actions"
+									:key="action"
+									class="actionCheck">
 									<input
 										type="checkbox"
-										:checked="isGranted(cellKey(value, group), action)"
-										:aria-label="value + ' / ' + group + ' / ' + actionLabel(action)"
-										@change="toggle({ key: cellKey(value, group), action }, $event.target.checked)">
+										:checked="
+											isGranted(cellKey(value, group), action)
+										"
+										:aria-label="
+											value
+											+ ' / '
+											+ group
+											+ ' / '
+											+ actionLabel(action)
+										"
+										@change="
+											toggle(
+												{
+													key: cellKey(value, group),
+													action,
+												},
+												$event.target.checked,
+											)
+										" />
 									{{ actionLabel(action) }}
 								</label>
 								<p
-									v-for="finding in cellFindings[cellKey(value, group)] || []"
+									v-for="finding in cellFindings[
+										cellKey(value, group)
+									] || []"
 									:key="finding"
 									class="refusal">
 									{{ finding }}
@@ -73,9 +113,12 @@
 						v-model="newValue"
 						type="text"
 						data-testid="matrix-new-value"
-						@keyup.enter="addValue">
+						@keyup.enter="addValue" />
 				</label>
-				<NcButton v-if="!hasEnum" :disabled="newValue.trim() === ''" @click="addValue">
+				<NcButton
+					v-if="!hasEnum"
+					:disabled="newValue.trim() === ''"
+					@click="addValue">
 					{{ t('openregister', 'Add value') }}
 				</NcButton>
 				<label class="setupField">
@@ -84,7 +127,7 @@
 						v-model="newGroup"
 						type="text"
 						data-testid="matrix-new-group"
-						@keyup.enter="addGroup">
+						@keyup.enter="addGroup" />
 				</label>
 				<NcButton :disabled="newGroup.trim() === ''" @click="addGroup">
 					{{ t('openregister', 'Add role group') }}
@@ -120,10 +163,19 @@
 				</p>
 				<div v-else-if="preview" data-testid="matrix-preview">
 					<p>
-						{{ t('openregister', 'Own values: {values}', { values: preview.values.join(', ') || '-' }) }}
+						{{
+							t('openregister', 'Own values: {values}', {
+								values: preview.values.join(', ') || '-',
+							})
+						}}
 					</p>
 					<p v-if="previewScopes.length === 0">
-						{{ t('openregister', 'This matrix grants this user nothing.') }}
+						{{
+							t(
+								'openregister',
+								'This matrix grants this user nothing.',
+							)
+						}}
 					</p>
 					<ul v-else>
 						<li v-for="(scope, index) in previewScopes" :key="index">
@@ -140,7 +192,12 @@
 
 <script>
 import { translate as t } from '@nextcloud/l10n'
-import { NcAppContentDetails, NcButton, NcLoadingIcon, NcSelect } from '@nextcloud/vue'
+import {
+	NcAppContentDetails,
+	NcButton,
+	NcLoadingIcon,
+	NcSelect,
+} from '@nextcloud/vue'
 import SaveButton from '../../components/shared/SaveButton.vue'
 import {
 	cellKey,
@@ -209,7 +266,9 @@ function scopeLine(action, scope) {
  * @return {Array<{action: string, group: string, condition: string}>} The lines.
  */
 function scopeLinesOf(action, scopes) {
-	return Array.isArray(scopes) ? scopes.map((scope) => scopeLine(action, scope)) : []
+	return Array.isArray(scopes)
+		? scopes.map((scope) => scopeLine(action, scope))
+		: []
 }
 
 /**
@@ -254,8 +313,10 @@ export default {
 		 * @return {boolean}
 		 */
 		declared() {
-			return typeof this.schema?.authorization?.matrix?.field === 'string'
+			return (
+				typeof this.schema?.authorization?.matrix?.field === 'string'
 				&& this.schema.authorization.matrix.field !== ''
+			)
 		},
 
 		/**
@@ -285,8 +346,9 @@ export default {
 		 * @return {Array<{action: string, group: string, condition: string}>}
 		 */
 		previewScopes() {
-			return Object.entries(this.preview?.scopes ?? {})
-				.flatMap(([action, scopes]) => scopeLinesOf(action, scopes))
+			return Object.entries(this.preview?.scopes ?? {}).flatMap(
+				([action, scopes]) => scopeLinesOf(action, scopes),
+			)
 		},
 	},
 
@@ -337,7 +399,9 @@ export default {
 		 * @spec openspec/specs/rbac-scopes/spec.md
 		 */
 		toggle({ key, action }, granted) {
-			const cell = (this.grid.cells[key] ?? []).filter((name) => name !== action)
+			const cell = (this.grid.cells[key] ?? []).filter(
+				(name) => name !== action,
+			)
 			if (granted) {
 				cell.push(action)
 			}
@@ -383,7 +447,9 @@ export default {
 			this.generalFindings = []
 			this.cellFindings = {}
 			try {
-				await schemaStore.saveSchema(schemaWithMatrix(this.schema, this.grid))
+				await schemaStore.saveSchema(
+					schemaWithMatrix(this.schema, this.grid),
+				)
 			} catch (error) {
 				this.showRefusal(refusalText(error), cellsByRow)
 			} finally {
@@ -412,7 +478,9 @@ export default {
 		 */
 		showRefusal(text, cellsByRow) {
 			if (text === '') {
-				this.generalFindings = [t('openregister', 'The rights could not be saved.')]
+				this.generalFindings = [
+					t('openregister', 'The rights could not be saved.'),
+				]
 				return
 			}
 			const findings = findingsByCell(text, cellsByRow)
@@ -452,9 +520,14 @@ export default {
 			}
 			this.previewLoading = true
 			try {
-				this.preview = await fetchMatrixPreview(this.schema.id, this.previewUser.id)
+				this.preview = await fetchMatrixPreview(
+					this.schema.id,
+					this.previewUser.id,
+				)
 			} catch (error) {
-				this.previewError = refusalText(error) || t('openregister', 'The preview could not be loaded.')
+				this.previewError =
+					refusalText(error)
+					|| t('openregister', 'The preview could not be loaded.')
 			} finally {
 				this.previewLoading = false
 			}

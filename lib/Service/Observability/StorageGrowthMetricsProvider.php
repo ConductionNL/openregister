@@ -88,6 +88,7 @@ class StorageGrowthMetricsProvider implements IMetricsProvider {
 	 *
 	 * @spec openspec/specs/production-observability/spec.md#requirement-alerting-threshold-configuration
 	 */
+	#[\Override]
 	public function metrics(): array {
 		$growth = $this->growthBytes();
 		$threshold = $this->threshold();

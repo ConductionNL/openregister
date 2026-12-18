@@ -50,6 +50,7 @@ class SwitchNode extends LogicNodeBase implements IFlowNode, IFlowNodeConfigKeys
 	 *
 	 * @return string The id.
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'openregister.switch';
 	}//end getId()
@@ -59,6 +60,7 @@ class SwitchNode extends LogicNodeBase implements IFlowNode, IFlowNodeConfigKeys
 	 *
 	 * @return string The display name.
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return $this->l10n->t('Switch');
 	}//end getDisplayName()
@@ -68,6 +70,7 @@ class SwitchNode extends LogicNodeBase implements IFlowNode, IFlowNodeConfigKeys
 	 *
 	 * @return string The description.
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return $this->l10n->t('Send the flow down one of several branches, chosen by the condition on each.');
 	}//end getDescription()
@@ -77,6 +80,7 @@ class SwitchNode extends LogicNodeBase implements IFlowNode, IFlowNodeConfigKeys
 	 *
 	 * @return string The icon URL.
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return $this->urls->imagePath('core', 'actions/caret.svg');
 	}//end getIcon()
@@ -93,6 +97,7 @@ class SwitchNode extends LogicNodeBase implements IFlowNode, IFlowNodeConfigKeys
 	 *
 	 * @spec openspec/specs/flow-preflight/spec.md
 	 */
+	#[\Override]
 	public function configKeys(): array {
 		return [];
 	}//end configKeys()
@@ -108,6 +113,7 @@ class SwitchNode extends LogicNodeBase implements IFlowNode, IFlowNodeConfigKeys
 	 * @spec openspec/changes/archive/2026-12-05-flow-node-config-forms/tasks.md
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
 	 */
+	#[\Override]
 	public function configForm(): array {
 		// The conditions live on the outgoing edges, not on the node, so there is
 		// no key to describe.
@@ -126,6 +132,7 @@ class SwitchNode extends LogicNodeBase implements IFlowNode, IFlowNodeConfigKeys
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) IFlowNode::validateConfig() declares the config;
 	 *     this node takes no configuration to check.
 	 */
+	#[\Override]
 	public function validateConfig(array $config): void {
 
 	}//end validateConfig()
@@ -149,6 +156,7 @@ class SwitchNode extends LogicNodeBase implements IFlowNode, IFlowNodeConfigKeys
 	 *
 	 * @spec openspec/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
 	 */
+	#[\Override]
 	public function getKind(): string {
 		return IFlowNodeTaxonomy::KIND_GATEWAY;
 

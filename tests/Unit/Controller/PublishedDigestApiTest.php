@@ -55,6 +55,7 @@ use Psr\Log\LoggerInterface;
 /**
  * A published file carries its seal where it is listed, and its download is checked against it.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(FileFormattingHandler::class)]
 #[CoversClass(FilesController::class)]
 #[UsesClass(FileSession::class)]

@@ -40,6 +40,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Task\VtodoCalendarLocator
  * @uses \OCA\OpenRegister\Service\Task\TaskInboxRowFlags
  * @uses \OCA\OpenRegister\Service\Task\TaskInboxSubjectSources
+ * @uses \OCA\OpenRegister\Kernel\Compat\DirectServiceAliases
  */
 final class FlowWiringTaskServicesTest extends TestCase {
 

@@ -98,7 +98,9 @@ describe('MailThreadTab', () => {
 	it('asks the thread endpoint for the shown file', async () => {
 		axios.get.mockResolvedValue({ data: { thread: [], position: null } })
 		await mountTab(4)
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/v1/files/4/thread')
+		expect(axios.get).toHaveBeenCalledWith(
+			'/index.php/apps/openregister/api/v1/files/4/thread',
+		)
 	})
 
 	it('lists every message in date order with the shown one marked', async () => {
@@ -106,11 +108,15 @@ describe('MailThreadTab', () => {
 		const wrapper = await mountTab(4)
 
 		const items = wrapper.findAll('li')
-		expect(items.map((li) => li.find('.mail-thread-tab__subject').text())).toEqual([
-			'Mail 1', 'Mail 2', 'Mail 3', 'Mail 4', 'Mail 5',
-		])
+		expect(
+			items.map((li) => li.find('.mail-thread-tab__subject').text()),
+		).toEqual(['Mail 1', 'Mail 2', 'Mail 3', 'Mail 4', 'Mail 5'])
 		expect(items.map((li) => li.attributes('aria-current') ?? null)).toEqual([
-			null, null, null, 'true', null,
+			null,
+			null,
+			null,
+			'true',
+			null,
 		])
 		expect(items[3].classes()).toContain('mail-thread-tab__item--current')
 		expect(items[3].find('a').exists()).toBe(false)
@@ -121,7 +127,12 @@ describe('MailThreadTab', () => {
 		const wrapper = await mountTab(4)
 
 		const links = wrapper.findAll('a').map((a) => a.attributes('href'))
-		expect(links).toEqual(['/index.php/f/1', '/index.php/f/2', '/index.php/f/3', '/index.php/f/5'])
+		expect(links).toEqual([
+			'/index.php/f/1',
+			'/index.php/f/2',
+			'/index.php/f/3',
+			'/index.php/f/5',
+		])
 	})
 
 	it('places a reply under the message it answers', async () => {
@@ -138,8 +149,17 @@ describe('MailThreadTab', () => {
 	})
 
 	it('shows a gap by its Message-ID without a link', async () => {
-		const gap = { messageId: '<lost@x>', parent: null, sentAt: null, from: '', subject: '', gap: true }
-		axios.get.mockResolvedValue({ data: { thread: [gap, node(2, '<b@x>', '<lost@x>')], position: 1 } })
+		const gap = {
+			messageId: '<lost@x>',
+			parent: null,
+			sentAt: null,
+			from: '',
+			subject: '',
+			gap: true,
+		}
+		axios.get.mockResolvedValue({
+			data: { thread: [gap, node(2, '<b@x>', '<lost@x>')], position: 1 },
+		})
 		const wrapper = await mountTab(2)
 
 		const first = wrapper.findAll('li')[0]
@@ -147,20 +167,29 @@ describe('MailThreadTab', () => {
 		expect(first.text()).toContain('Not available')
 		expect(first.text()).toContain('<lost@x>')
 		expect(first.find('a').exists()).toBe(false)
-		expect(wrapper.findAll('li')[1].attributes('style')).toBe('--mail-thread-depth: 1;')
+		expect(wrapper.findAll('li')[1].attributes('style')).toBe(
+			'--mail-thread-depth: 1;',
+		)
 	})
 
 	it('says so when the mail is not part of a conversation', async () => {
 		axios.get.mockResolvedValue({ data: { thread: [], position: null } })
 		const wrapper = await mountTab()
-		expect(wrapper.find('.empty').text()).toBe('This message is not part of a conversation')
+		expect(wrapper.find('.empty').text()).toBe(
+			'This message is not part of a conversation',
+		)
 		expect(wrapper.find('li').exists()).toBe(false)
 	})
 
 	it('shows the error the endpoint names', async () => {
-		axios.get.mockRejectedValue({ message: 'boom', response: { data: { error: 'File not found' } } })
+		axios.get.mockRejectedValue({
+			message: 'boom',
+			response: { data: { error: 'File not found' } },
+		})
 		const wrapper = await mountTab()
-		expect(wrapper.find('.error').text()).toBe('Failed to load the conversation|File not found')
+		expect(wrapper.find('.error').text()).toBe(
+			'Failed to load the conversation|File not found',
+		)
 	})
 
 	it('reloads when another file is shown', async () => {
@@ -168,7 +197,9 @@ describe('MailThreadTab', () => {
 		const wrapper = await mountTab(4)
 		await wrapper.setProps({ fileId: 5 })
 		await flushPromises()
-		expect(axios.get).toHaveBeenLastCalledWith('/index.php/apps/openregister/api/v1/files/5/thread')
+		expect(axios.get).toHaveBeenLastCalledWith(
+			'/index.php/apps/openregister/api/v1/files/5/thread',
+		)
 	})
 })
 

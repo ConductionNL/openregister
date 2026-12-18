@@ -102,7 +102,14 @@ import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
 import { generateOcsUrl, generateUrl } from '@nextcloud/router'
-import { NcButton, NcLoadingIcon, NcSelect, NcSelectUsers, NcTextArea, NcTextField } from '@nextcloud/vue'
+import {
+	NcButton,
+	NcLoadingIcon,
+	NcSelect,
+	NcSelectUsers,
+	NcTextArea,
+	NcTextField,
+} from '@nextcloud/vue'
 import EmailOutline from 'vue-material-design-icons/EmailOutline.vue'
 import { addRequest } from '../../mail-sidebar/connectedItemActions.js'
 
@@ -113,7 +120,16 @@ const STARTERS = { card: 'loadBoards', task: 'startTask' }
 
 export default {
 	name: 'AddToConnectedItemDialog',
-	components: { EmailOutline, NcButton, CnDialog, NcLoadingIcon, NcSelect, NcSelectUsers, NcTextArea, NcTextField },
+	components: {
+		EmailOutline,
+		NcButton,
+		CnDialog,
+		NcLoadingIcon,
+		NcSelect,
+		NcSelectUsers,
+		NcTextArea,
+		NcTextField,
+	},
 
 	props: {
 		/** 'note', 'task' or 'card'; null keeps the dialog closed. */
@@ -145,13 +161,17 @@ export default {
 		},
 
 		request() {
-			return addRequest(this.kind, this.item, {
-				...this.form,
-				boardId: this.board?.id,
-				stackId: this.stack?.id,
-				assignee: this.assignee?.id,
-				calendarId: this.list?.id,
-			}, this.mail)
+			return addRequest(this.kind, {
+				obj: this.item,
+				form: {
+					...this.form,
+					boardId: this.board?.id,
+					stackId: this.stack?.id,
+					assignee: this.assignee?.id,
+					calendarId: this.list?.id,
+				},
+				mail: this.mail,
+			})
 		},
 	},
 
@@ -192,10 +212,15 @@ export default {
 		async loadBoards() {
 			this.loadingBoards = true
 			try {
-				const response = await axios.get(generateUrl('/apps/openregister/api/integrations/deck/boards'))
+				const response = await axios.get(
+					generateUrl('/apps/openregister/api/integrations/deck/boards'),
+				)
 				this.boards = listOf(response.data, 'boards')
 				const placement = await this.defaultPlacement()
-				this.board = this.boards.find((b) => b.id === placement?.boardId) || this.boards[0] || null
+				this.board =
+					this.boards.find((b) => b.id === placement?.boardId)
+					|| this.boards[0]
+					|| null
 				this.pendingStackId = placement?.stackId || null
 			} catch {
 				this.boards = []
@@ -213,7 +238,12 @@ export default {
 			const schema = this.item?.schemaSlug || this.item?.schema
 			if (!schema) return null
 			try {
-				const response = await axios.get(generateUrl('/apps/openregister/api/integrations/deck/default/{schema}', { schema }))
+				const response = await axios.get(
+					generateUrl(
+						'/apps/openregister/api/integrations/deck/default/{schema}',
+						{ schema },
+					),
+				)
 				return response.data?.boardId ? response.data : null
 			} catch {
 				return null
@@ -227,9 +257,17 @@ export default {
 		 */
 		async loadStacks(boardId) {
 			try {
-				const response = await axios.get(generateUrl('/apps/openregister/api/integrations/deck/boards/{boardId}/stacks', { boardId }))
+				const response = await axios.get(
+					generateUrl(
+						'/apps/openregister/api/integrations/deck/boards/{boardId}/stacks',
+						{ boardId },
+					),
+				)
 				this.stacks = listOf(response.data, 'stacks')
-				this.stack = this.stacks.find((s) => s.id === this.pendingStackId) || this.stacks[0] || null
+				this.stack =
+					this.stacks.find((s) => s.id === this.pendingStackId)
+					|| this.stacks[0]
+					|| null
 			} catch {
 				this.stacks = []
 			}
@@ -303,10 +341,16 @@ export default {
 			this.saving = true
 			try {
 				await axios.post(request.url, request.body)
-				showSuccess(t('openregister', 'Added to {title}', { title: this.name }))
+				showSuccess(
+					t('openregister', 'Added to {title}', { title: this.name }),
+				)
 				this.$emit('added', this.kind)
 			} catch {
-				showError(t('openregister', 'Could not add to {title}', { title: this.name }))
+				showError(
+					t('openregister', 'Could not add to {title}', {
+						title: this.name,
+					}),
+				)
 			} finally {
 				this.saving = false
 			}
@@ -323,7 +367,7 @@ export default {
  */
 function formFor(kind, mail) {
 	const titled = kind && kind !== 'note'
-	return { text: '', title: titled ? (mail.subject || '') : '', due: '' }
+	return { text: '', title: titled ? mail.subject || '' : '', due: '' }
 }
 
 /**
@@ -341,7 +385,14 @@ function deckState() {
  * @return {object}
  */
 function taskState() {
-	return { assignee: null, people: [], searchingPeople: false, lists: [], list: null, loadingLists: false }
+	return {
+		assignee: null,
+		people: [],
+		searchingPeople: false,
+		lists: [],
+		list: null,
+		loadingLists: false,
+	}
 }
 
 /**
@@ -353,12 +404,20 @@ function taskState() {
  */
 async function autocompletePeople(query, myId) {
 	const response = await axios.get(generateOcsUrl('core/autocomplete/get'), {
-		params: { search: query, itemType: ' ', itemId: ' ', 'shareTypes[]': 0, limit: 10 },
+		params: {
+			search: query,
+			itemType: ' ',
+			itemId: ' ',
+			'shareTypes[]': 0,
+			limit: 10,
+		},
 		headers: { 'OCS-APIRequest': 'true' },
 	})
 	return (response.data?.ocs?.data || [])
 		.filter((entry) => entry.id && entry.id !== myId)
-		.map((entry) => personOption({ uid: entry.id, displayName: entry.label || entry.id }))
+		.map((entry) =>
+			personOption({ uid: entry.id, displayName: entry.label || entry.id }),
+		)
 }
 
 /**
@@ -401,7 +460,10 @@ async function writableLists(uid) {
  * @return {Promise<Array<object>>}
  */
 async function fetchLists(uid) {
-	const response = await axios.get(generateUrl('/apps/openregister/api/integrations/tasks/lists'), { params: { user: uid } })
+	const response = await axios.get(
+		generateUrl('/apps/openregister/api/integrations/tasks/lists'),
+		{ params: { user: uid } },
+	)
 	return Array.isArray(response.data) ? response.data : []
 }
 
@@ -426,7 +488,11 @@ function personOption({ uid, displayName, subname = '' }) {
 function meOption() {
 	const me = getCurrentUser()
 	if (!me?.uid) return null
-	return personOption({ uid: me.uid, displayName: me.displayName || me.uid, subname: t('openregister', 'You') })
+	return personOption({
+		uid: me.uid,
+		displayName: me.displayName || me.uid,
+		subname: t('openregister', 'You'),
+	})
 }
 
 /**
@@ -449,7 +515,10 @@ function mineFor(me, query) {
  */
 function matches(person, query) {
 	const needle = query.toLowerCase()
-	return person.displayName.toLowerCase().includes(needle) || person.id.toLowerCase().includes(needle)
+	return (
+		person.displayName.toLowerCase().includes(needle)
+		|| person.id.toLowerCase().includes(needle)
+	)
 }
 
 /**

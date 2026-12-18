@@ -49,6 +49,7 @@ final class WebhookSubscriptions implements WebhookSubscriptionsInterface {
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
+	#[\Override]
 	public function subscriptions(): array {
 		$rows = [];
 		foreach ($this->webhooks->findAll(ListQuery::unbounded()) as $webhook) {
@@ -67,6 +68,7 @@ final class WebhookSubscriptions implements WebhookSubscriptionsInterface {
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
+	#[\Override]
 	public function subscribe(array $definition): int {
 		return (int) $this->webhooks->createFromArray($definition)->getId();
 	}//end subscribe()
@@ -81,6 +83,7 @@ final class WebhookSubscriptions implements WebhookSubscriptionsInterface {
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
+	#[\Override]
 	public function resubscribe(int $webhookId, array $definition): void {
 		$this->webhooks->updateFromArray($webhookId, $definition);
 	}//end resubscribe()

@@ -116,6 +116,7 @@ final class SchemaDeclarationChecksEvent extends Event implements SchemaDeclarat
 	 *
 	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
+	#[\Override]
 	public function addAt(int $position, Closure $check): void {
 		$this->add(check: new PositionedDeclarationCheck(position: $position, check: $check));
 	}//end addAt()

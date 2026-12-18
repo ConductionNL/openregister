@@ -9,7 +9,9 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 		v-if="navigationStore.dialog === 'deleteSchemaObjects'"
 		:name="t('openregister', 'Delete objects')"
 		:loading="loading"
-		:closeLabel="success ? t('openregister', 'Close') : t('openregister', 'Cancel')"
+		:closeLabel="
+			success ? t('openregister', 'Close') : t('openregister', 'Cancel')
+		"
 		:confirmLabel="t('openregister', 'Delete objects')"
 		:showConfirm="!success && !loading && !error && objectCount > 0"
 		@cancel="closeDialog"
@@ -17,7 +19,13 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 		<!-- Confirmation State -->
 		<div v-if="!success && !loading">
 			<p>
-				{{ t('openregister', 'Are you sure you want to delete all objects in the schema {schema}?', { schema: schemaStore.schemaItem?.title }) }}
+				{{
+					t(
+						'openregister',
+						'Are you sure you want to delete all objects in the schema {schema}?',
+						{ schema: schemaStore.schemaItem?.title },
+					)
+				}}
 			</p>
 
 			<!-- Dynamic Warning/Danger Messages -->
@@ -107,7 +115,11 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 		<div v-if="loading" class="loading-container">
 			<NcLoadingIcon :size="40" />
 			<p>
-				{{ t('openregister', 'Deleting objects from schema {schema}…', { schema: schemaStore.schemaItem?.title }) }}
+				{{
+					t('openregister', 'Deleting objects from schema {schema}…', {
+						schema: schemaStore.schemaItem?.title,
+					})
+				}}
 			</p>
 			<p class="loading-subtitle">
 				{{ t('openregister', 'This may take a moment for large datasets.') }}
@@ -119,9 +131,16 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 			<NcNoteCard type="success">
 				<h3>{{ t('openregister', 'Deletion completed successfully') }}</h3>
 				<p>
-					{{ t('openregister', 'Objects deleted: {count}', { count: deletionResult?.deleted_count || 0 }) }}
+					{{
+						t('openregister', 'Objects deleted: {count}', {
+							count: deletionResult?.deleted_count || 0,
+						})
+					}}
 				</p>
-				<p><strong>{{ t('openregister', 'Schema') }}:</strong> {{ schemaStore.schemaItem?.title }}</p>
+				<p>
+					<strong>{{ t('openregister', 'Schema') }}:</strong>
+					{{ schemaStore.schemaItem?.title }}
+				</p>
 			</NcNoteCard>
 		</div>
 
@@ -213,14 +232,18 @@ export default {
 			this.error = false
 
 			try {
-				const register = await registerHoldingSchema(schemaStore.schemaItem.id)
+				const register = await registerHoldingSchema(
+					schemaStore.schemaItem.id,
+				)
 				this.deletionResult = await this.deleteObjectsIn(register)
 				this.success = true
 
 				// Refresh schema stats after successful deletion
 				await schemaStore.getSchemaStats(schemaStore.schemaItem.id)
 			} catch (err) {
-				this.error = err.message || t('openregister', 'An error occurred during deletion')
+				this.error =
+					err.message
+					|| t('openregister', 'An error occurred during deletion')
 				console.error('Deletion error:', err)
 			} finally {
 				this.loading = false

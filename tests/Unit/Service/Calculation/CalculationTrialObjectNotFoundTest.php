@@ -24,6 +24,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Service\Calculation\CalculationTrialService
  * @uses \OCA\OpenRegister\Service\Calculation\UnresolvedTrialObject
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class CalculationTrialObjectNotFoundTest extends TestCase {
 

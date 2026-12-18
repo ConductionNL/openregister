@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Configuration\AttributionFormatter
  *
  * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-15
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class AttributionFormatterTest extends TestCase {
 	/**

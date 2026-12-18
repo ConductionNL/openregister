@@ -13,7 +13,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ObjectSource;
 
 use OCA\OpenRegister\Service\ObjectSource\DbalReadGuards;
 use OCA\OpenRegister\Db\Source;
-use OCA\OpenRegister\Db\SourceMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ConnectedSourcesInterface;
 use OCA\OpenRegister\Kernel\Contracts\DependencyBreakerInterface;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionException;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionFactory;
@@ -52,7 +52,7 @@ final class DbalObjectSourceProviderBreakerTest extends TestCase {
 		$breakers->expects($this->once())->method('recordFailure')->with('source:42');
 
 		$provider = new DbalObjectSourceProvider(
-			sourceMapper: $this->createMock(SourceMapperInterface::class),
+			sources: $this->createMock(ConnectedSourcesInterface::class),
 			connectionFactory: $factory,
 			logger: new NullLogger(),
 			guards: new DbalReadGuards(breakers: $breakers)

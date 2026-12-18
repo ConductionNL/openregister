@@ -342,6 +342,7 @@ class ContactLink extends Entity implements JsonSerializable, ContactLinkInterfa
 	 *
 	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		$values = get_object_vars($this);
 		$values['fieldTypes'] = $this->getFieldTypes();

@@ -34,11 +34,10 @@ describe('settleConfirmRequest', () => {
 
 	it('marks success and closes after two seconds', async () => {
 		const dialog = makeDialog()
-		await settleConfirmRequest(
-			dialog,
-			Promise.resolve({ response: { ok: true } }),
-			'Failed',
-		)
+		await settleConfirmRequest(dialog, {
+			request: Promise.resolve({ response: { ok: true } }),
+			failure: 'Failed',
+		})
 		expect(dialog).toMatchObject({ success: true, error: false, loading: false })
 		expect(dialog.closeModalTimeout).not.toBeNull()
 		jest.advanceTimersByTime(1999)
@@ -49,12 +48,15 @@ describe('settleConfirmRequest', () => {
 
 	it('stays open on a refused response', async () => {
 		const dialog = makeDialog()
-		await settleConfirmRequest(
-			dialog,
-			Promise.resolve({ response: { ok: false } }),
-			'Failed',
-		)
-		expect(dialog).toMatchObject({ success: false, error: false, loading: false })
+		await settleConfirmRequest(dialog, {
+			request: Promise.resolve({ response: { ok: false } }),
+			failure: 'Failed',
+		})
+		expect(dialog).toMatchObject({
+			success: false,
+			error: false,
+			loading: false,
+		})
 		expect(dialog.closeModalTimeout).toBeNull()
 		jest.runAllTimers()
 		expect(dialog.closeDialog).not.toHaveBeenCalled()
@@ -62,9 +64,19 @@ describe('settleConfirmRequest', () => {
 
 	it("shows the error's message, or the fallback without one", async () => {
 		const dialog = makeDialog()
-		await settleConfirmRequest(dialog, Promise.reject(new Error('Gone')), 'Failed')
-		expect(dialog).toMatchObject({ success: false, error: 'Gone', loading: false })
-		await settleConfirmRequest(dialog, Promise.reject(new Error('')), 'Failed')
+		await settleConfirmRequest(dialog, {
+			request: Promise.reject(new Error('Gone')),
+			failure: 'Failed',
+		})
+		expect(dialog).toMatchObject({
+			success: false,
+			error: 'Gone',
+			loading: false,
+		})
+		await settleConfirmRequest(dialog, {
+			request: Promise.reject(new Error('')),
+			failure: 'Failed',
+		})
 		expect(dialog.error).toBe('Failed')
 	})
 })

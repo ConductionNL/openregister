@@ -194,6 +194,7 @@ class Message extends Entity implements JsonSerializable {
 	 *     created: null|string
 	 * }
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'id' => $this->id,

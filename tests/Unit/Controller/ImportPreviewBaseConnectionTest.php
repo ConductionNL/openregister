@@ -44,6 +44,7 @@ use RuntimeException;
 /**
  * proposeBase() with `format=nocodb` and a token instead of an upload.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(ImportPreviewController::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ImportPreviewControllerServices::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ImportPreviewDomain::class)]

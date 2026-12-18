@@ -48,7 +48,10 @@ export function linkState(link, now = new Date()) {
  * @return {boolean} True once expired.
  */
 function hasExpired(link, now) {
-	return Boolean(link.expiresAt) && new Date(link.expiresAt).getTime() <= now.getTime()
+	return (
+		Boolean(link.expiresAt)
+		&& new Date(link.expiresAt).getTime() <= now.getTime()
+	)
 }
 
 /**
@@ -74,9 +77,11 @@ export function linksForSubject(links, subject) {
  * @return {boolean} True for a live link over the subject.
  */
 function isLiveLinkOver(link, subject) {
-	return link.subjectType === subject.subjectType
+	return (
+		link.subjectType === subject.subjectType
 		&& String(link.subjectId) === String(subject.subjectId)
 		&& !link.revokedAt
+	)
 }
 
 /**

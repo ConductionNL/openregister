@@ -181,6 +181,7 @@ class SecurityService implements InboundAuthRateLimitInterface, RequestSecurityI
 	 *
 	 * @spec openspec/specs/auth-system/spec.md#requirement-rate-limiting-must-protect-against-brute-force-attacks-and-api-abuse
 	 */
+	#[\Override]
 	public function checkAuthRateLimit(string $identity, string $ipAddress): array {
 		$compositeKey = $this->buildAuthCompositeKey(identity: $identity, ipAddress: $ipAddress);
 		$ipAddress = $this->sanitizeForCacheKey(input: $ipAddress);
@@ -233,6 +234,7 @@ class SecurityService implements InboundAuthRateLimitInterface, RequestSecurityI
 	 *
 	 * @spec openspec/specs/auth-system/spec.md#requirement-rate-limiting-must-protect-against-brute-force-attacks-and-api-abuse
 	 */
+	#[\Override]
 	public function recordFailedAuthAttempt(FailedAttempt $attempt): void {
 		$run = new AuthFailureRun(
 			compositeKey: $this->buildAuthCompositeKey(identity: $attempt->subject, ipAddress: $attempt->ipAddress),
@@ -288,6 +290,7 @@ class SecurityService implements InboundAuthRateLimitInterface, RequestSecurityI
 	 *
 	 * @spec openspec/specs/auth-system/spec.md#requirement-rate-limiting-must-protect-against-brute-force-attacks-and-api-abuse
 	 */
+	#[\Override]
 	public function recordSuccessfulAuth(string $identity, string $ipAddress): void {
 		$compositeKey = $this->buildAuthCompositeKey(identity: $identity, ipAddress: $ipAddress);
 
@@ -307,6 +310,7 @@ class SecurityService implements InboundAuthRateLimitInterface, RequestSecurityI
 	 *
 	 * @spec openspec/specs/auth-system/spec.md#requirement-cors-policy-must-be-enforced-per-consumer-and-prevent-csrf
 	 */
+	#[\Override]
 	public function getTrustedClientIpAddress(IRequest $request): string {
 		return $request->getRemoteAddress();
 	}//end getTrustedClientIpAddress()

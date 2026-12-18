@@ -66,6 +66,7 @@ class PersonalTokenGrantMiddleware extends Middleware {
 	 *
 	 * @spec openspec/specs/auth-system/spec.md
 	 */
+	#[\Override]
 	public function beforeController($controller, $methodName): void {
 		$this->binder->bind(now: time());
 	}//end beforeController()
@@ -85,6 +86,7 @@ class PersonalTokenGrantMiddleware extends Middleware {
 	 *
 	 * @spec openspec/specs/auth-system/spec.md#scenario-one-runaway-integration-does-not-take-the-balie-down
 	 */
+	#[\Override]
 	public function afterException($controller, $methodName, Exception $exception): Response {
 		if (($exception instanceof TokenRateLimitExceededException) === false) {
 			throw $exception;

@@ -83,6 +83,7 @@ class ApiVersionNegotiator implements ApiVersionNegotiatorInterface {
 	 *
 	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
+	#[\Override]
 	public function negotiate(IRequest $request): ApiVersionNegotiation {
 		$named = $this->readRequestedIdentifier(request: $request);
 		if ($named === null) {
@@ -120,6 +121,7 @@ class ApiVersionNegotiator implements ApiVersionNegotiatorInterface {
 	 *
 	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
+	#[\Override]
 	public function acceptableIdentifiers(): array {
 		return $this->catalogue->servedIdentifiers();
 

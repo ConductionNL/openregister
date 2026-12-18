@@ -90,6 +90,7 @@ class ScheduledMessageScheduler implements ScheduledMessagesInterface {
 	 *
 	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
 	 */
+	#[\Override]
 	public function schedule(array $message, ?ObjectEntity $object, DateTimeImmutable $now): array {
 		$sendAt = self::futureMoment(value: (string)($message['sendAt'] ?? ''), now: $now);
 		$row = $this->rowFor(message: $message, object: $object);

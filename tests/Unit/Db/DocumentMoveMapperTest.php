@@ -29,6 +29,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Builds the mapper over a recording query builder.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(DocumentMoveMapper::class)]
 #[CoversClass(DocumentMove::class)]
 #[UsesClass(TypedFieldsJson::class)]

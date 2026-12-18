@@ -58,6 +58,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Form\FormRequiredFindings
  * @uses \OCA\OpenRegister\Service\Form\ExtendingFormValues
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\RuleReachRecorder
+ * @uses \OCA\OpenRegister\Service\Form\JourneyStepContext
  */
 class FormBodyValidatorTest extends TestCase {
 

@@ -24,7 +24,11 @@ const STORAGE_STATE = path.resolve(__dirname, '..', '.auth', 'admin.json')
 const API = '/index.php/apps/openregister/api'
 const OCS_USERS = '/ocs/v2.php/cloud/users'
 const AUDIT_PAGE = '/index.php/apps/openregister/audit-trails'
-const JSON_HEADERS = { Accept: 'application/json', 'Content-Type': 'application/json', 'OCS-APIRequest': 'true' }
+const JSON_HEADERS = {
+	Accept: 'application/json',
+	'Content-Type': 'application/json',
+	'OCS-APIRequest': 'true',
+}
 const OCS_HEADERS = { Accept: 'application/json', 'OCS-APIRequest': 'true' }
 const RUN = Date.now().toString(36)
 const GROUP = `bsn-geautoriseerd-${RUN}`
@@ -42,11 +46,21 @@ const COLLEAGUE = { id: `collega-${RUN}`, password: `Collega-${RUN}-2026!` }
  * @param url The object's URL.
  * @return The status and the body.
  */
-async function readAs(baseURL: string, user: { id: string, password: string }, url: string): Promise<{ status: number, body: Record<string, unknown> }> {
+async function readAs(
+	baseURL: string,
+	user: { id: string; password: string },
+	url: string,
+): Promise<{ status: number; body: Record<string, unknown> }> {
 	const response = await fetch(`${baseURL}${url}`, {
-		headers: { ...JSON_HEADERS, Authorization: `Basic ${Buffer.from(`${user.id}:${user.password}`).toString('base64')}` },
+		headers: {
+			...JSON_HEADERS,
+			Authorization: `Basic ${Buffer.from(`${user.id}:${user.password}`).toString('base64')}`,
+		},
 	})
-	return { status: response.status, body: await response.json() as Record<string, unknown> }
+	return {
+		status: response.status,
+		body: (await response.json()) as Record<string, unknown>,
+	}
 }
 
 /**
@@ -59,10 +73,18 @@ async function readAs(baseURL: string, user: { id: string, password: string }, u
  * @param groups The groups.
  * @return Nothing.
  */
-async function createUser(request: APIRequestContext, user: { id: string, password: string }, groups: string[]): Promise<void> {
+async function createUser(
+	request: APIRequestContext,
+	user: { id: string; password: string },
+	groups: string[],
+): Promise<void> {
 	const response = await request.post(OCS_USERS, {
 		headers: OCS_HEADERS,
-		form: { userid: user.id, password: user.password, ...Object.fromEntries(groups.map((group, i) => [`groups[${i}]`, group])) },
+		form: {
+			userid: user.id,
+			password: user.password,
+			...Object.fromEntries(groups.map((group, i) => [`groups[${i}]`, group])),
+		},
 	})
 	expect(response.status(), `user ${user.id} is created`).toBe(200)
 }
@@ -71,67 +93,157 @@ test.describe('reveal-audit', () => {
 	test.use({ storageState: STORAGE_STATE, viewport: { width: 1600, height: 900 } })
 	test.setTimeout(120_000)
 
-	test('a handler\'s look at an audited field is on the audit page under Reveal', async ({ page, request, baseURL }) => {
+	test("a handler's look at an audited field is on the audit page under Reveal", async ({
+		page,
+		request,
+		baseURL,
+	}) => {
 		const cleanup: Array<() => Promise<unknown>> = []
 		try {
-			expect((await request.post('/ocs/v2.php/cloud/groups', { headers: OCS_HEADERS, form: { groupid: GROUP } })).status()).toBe(200)
-			cleanup.push(() => request.delete(`/ocs/v2.php/cloud/groups/${GROUP}`, { headers: OCS_HEADERS }))
+			expect(
+				(
+					await request.post('/ocs/v2.php/cloud/groups', {
+						headers: OCS_HEADERS,
+						form: { groupid: GROUP },
+					})
+				).status(),
+			).toBe(200)
+			cleanup.push(() =>
+				request.delete(`/ocs/v2.php/cloud/groups/${GROUP}`, {
+					headers: OCS_HEADERS,
+				}),
+			)
 			await createUser(request, HANDLER, [GROUP])
-			cleanup.push(() => request.delete(`${OCS_USERS}/${HANDLER.id}`, { headers: OCS_HEADERS }))
+			cleanup.push(() =>
+				request.delete(`${OCS_USERS}/${HANDLER.id}`, {
+					headers: OCS_HEADERS,
+				}),
+			)
 			await createUser(request, COLLEAGUE, [])
-			cleanup.push(() => request.delete(`${OCS_USERS}/${COLLEAGUE.id}`, { headers: OCS_HEADERS }))
+			cleanup.push(() =>
+				request.delete(`${OCS_USERS}/${COLLEAGUE.id}`, {
+					headers: OCS_HEADERS,
+				}),
+			)
 
-			const schema = await (await request.post(`${API}/schemas`, {
-				headers: JSON_HEADERS,
-				data: {
-					title: `Reveal persoon ${RUN}`,
-					slug: `reveal-persoon-${RUN}`,
-					properties: {
-						naam: { type: 'string', title: 'Naam' },
-						bsn: { type: 'string', title: 'BSN', authorization: { read: [{ group: GROUP }], audit: true } },
+			const schema = await (
+				await request.post(`${API}/schemas`, {
+					headers: JSON_HEADERS,
+					data: {
+						title: `Reveal persoon ${RUN}`,
+						slug: `reveal-persoon-${RUN}`,
+						properties: {
+							naam: { type: 'string', title: 'Naam' },
+							bsn: {
+								type: 'string',
+								title: 'BSN',
+								authorization: {
+									read: [{ group: GROUP }],
+									audit: true,
+								},
+							},
+						},
 					},
-				},
-			})).json()
+				})
+			).json()
 			expect(schema.id, 'the schema with an audited bsn is saved').toBeTruthy()
-			cleanup.push(() => request.delete(`${API}/schemas/${schema.id}`, { headers: JSON_HEADERS }))
+			cleanup.push(() =>
+				request.delete(`${API}/schemas/${schema.id}`, {
+					headers: JSON_HEADERS,
+				}),
+			)
 
-			const register = await (await request.post(`${API}/registers`, {
-				headers: JSON_HEADERS,
-				data: { title: `Reveal register ${RUN}`, slug: `reveal-register-${RUN}`, schemas: [schema.id] },
-			})).json()
+			const register = await (
+				await request.post(`${API}/registers`, {
+					headers: JSON_HEADERS,
+					data: {
+						title: `Reveal register ${RUN}`,
+						slug: `reveal-register-${RUN}`,
+						schemas: [schema.id],
+					},
+				})
+			).json()
 			expect(register.id, 'the register is saved').toBeTruthy()
-			cleanup.push(() => request.delete(`${API}/registers/${register.id}`, { headers: JSON_HEADERS }))
+			cleanup.push(() =>
+				request.delete(`${API}/registers/${register.id}`, {
+					headers: JSON_HEADERS,
+				}),
+			)
 
 			const objects = `${API}/objects/${register.slug}/${schema.slug}`
-			const person = await (await request.post(objects, { headers: JSON_HEADERS, data: { naam: 'Sanne de Vries', bsn: '123456782' } })).json()
+			const person = await (
+				await request.post(objects, {
+					headers: JSON_HEADERS,
+					data: { naam: 'Sanne de Vries', bsn: '123456782' },
+				})
+			).json()
 			expect(person.id, 'the person is saved').toBeTruthy()
-			cleanup.unshift(() => request.delete(`${objects}/${person.id}`, { headers: JSON_HEADERS }))
+			cleanup.unshift(() =>
+				request.delete(`${objects}/${person.id}`, { headers: JSON_HEADERS }),
+			)
 
-			const reveals = async () => ((await (await request.get(`${API}/audit-trails?action=property.revealed&_limit=200`, { headers: JSON_HEADERS })).json()).results as Array<{ user: string, objectUuid: string, changed: { property?: string } }>)
-				.filter((row) => row.objectUuid === person.id)
+			const reveals = async () =>
+				(
+					(
+						await (
+							await request.get(
+								`${API}/audit-trails?action=property.revealed&_limit=200`,
+								{ headers: JSON_HEADERS },
+							)
+						).json()
+					).results as Array<{
+						user: string
+						objectUuid: string
+						changed: { property?: string }
+					}>
+				).filter((row) => row.objectUuid === person.id)
 
-			const colleagueRead = await readAs(baseURL as string, COLLEAGUE, `${objects}/${person.id}`)
+			const colleagueRead = await readAs(
+				baseURL as string,
+				COLLEAGUE,
+				`${objects}/${person.id}`,
+			)
 			expect(colleagueRead.status, 'the colleague reads the person').toBe(200)
-			expect(colleagueRead.body.bsn, 'outside the group the field is absent').toBeUndefined()
-			expect(await reveals(), 'a read without the field leaves no reveal').toHaveLength(0)
+			expect(
+				colleagueRead.body.bsn,
+				'outside the group the field is absent',
+			).toBeUndefined()
+			expect(
+				await reveals(),
+				'a read without the field leaves no reveal',
+			).toHaveLength(0)
 
-			const handlerRead = await readAs(baseURL as string, HANDLER, `${objects}/${person.id}`)
+			const handlerRead = await readAs(
+				baseURL as string,
+				HANDLER,
+				`${objects}/${person.id}`,
+			)
 			expect(handlerRead.status).toBe(200)
-			expect(handlerRead.body.bsn, 'the handler sees the field').toBe('123456782')
+			expect(handlerRead.body.bsn, 'the handler sees the field').toBe(
+				'123456782',
+			)
 			const recorded = await reveals()
 			expect(recorded, 'one reveal for one read').toHaveLength(1)
 			expect(recorded[0].user).toBe(HANDLER.id)
 			expect(recorded[0].changed.property).toBe('bsn')
 
 			await page.goto(AUDIT_PAGE, { waitUntil: 'domcontentloaded' })
-			await expect(page.getByText('Record history', { exact: true })).toBeVisible({ timeout: 60_000 })
+			await expect(
+				page.getByText('Record history', { exact: true }),
+			).toBeVisible({ timeout: 60_000 })
 			await page.locator('#actionSelect').click()
 			await page.getByRole('option', { name: 'Reveal' }).click()
 			await page.keyboard.press('Escape')
 
 			const row = page.locator('tr', { hasText: HANDLER.id }).first()
-			await expect(row, 'the handler\'s reveal is listed under the Reveal filter').toBeVisible({ timeout: 30_000 })
-			await expect(page.locator('tbody tr', { hasText: COLLEAGUE.id }), 'the colleague left no reveal').toHaveCount(0)
+			await expect(
+				row,
+				"the handler's reveal is listed under the Reveal filter",
+			).toBeVisible({ timeout: 30_000 })
+			await expect(
+				page.locator('tbody tr', { hasText: COLLEAGUE.id }),
+				'the colleague left no reveal',
+			).toHaveCount(0)
 		} finally {
 			for (const step of cleanup.reverse()) {
 				await step().catch(() => undefined)

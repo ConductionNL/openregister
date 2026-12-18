@@ -78,18 +78,22 @@ class BookmarksProvider extends AbstractIntegrationProvider {
 		$this->l10n = $description->l10n;
 	}//end __construct()
 
+	#[\Override]
 	public function getId(): string {
 		return 'bookmarks';
 	}//end getId()
 
+	#[\Override]
 	public function getLabel(): string {
 		return $this->l10n->t('Bookmarks');
 	}//end getLabel()
 
+	#[\Override]
 	public function getIcon(): string {
 		return 'Bookmark';
 	}//end getIcon()
 
+	#[\Override]
 	public function getGroup(): ?string {
 		return 'docs';
 	}//end getGroup()
@@ -145,6 +149,7 @@ class BookmarksProvider extends AbstractIntegrationProvider {
 	 * @spec exclude Static enabled/disabled descriptor echoing IAppManager::isInstalled — no standalone health
 	 *              behaviour; the health/OCS contract is owned by pluggable-integration-registry task-2.
 	 */
+	#[\Override]
 	public function health(): array {
 		return $this->installedHealth(available: $this->appManager->isInstalled(self::REQUIRED_APP) === true, missing: 'NC Bookmarks app is not installed');
 	}//end health()

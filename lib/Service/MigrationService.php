@@ -78,6 +78,7 @@ class MigrationService implements MigrationServiceInterface {
 	 *
 	 * @spec openspec/specs/register-scoped-slug-resolution/spec.md
 	 */
+	#[\Override]
 	public function resolveRegisterAndSchema(string|int $registerId, string|int $schemaId): array {
 		return $this->scopedSchemaResolver->resolvePair(registerRef: $registerId, schemaRef: $schemaId);
 	}//end resolveRegisterAndSchema()
@@ -95,6 +96,7 @@ class MigrationService implements MigrationServiceInterface {
 	 *
 	 * @spec exclude Reporting shim: assembles register/schema/magic-table-count read into a response array; no business rule.
 	 */
+	#[\Override]
 	public function getStorageStatus(Register $register, Schema $schema): array {
 		return [
 			'register' => $this->identity(entity: $register),
@@ -143,6 +145,7 @@ class MigrationService implements MigrationServiceInterface {
 	 *
 	 * @spec exclude Deprecated no-op stub; blob storage retired, returns a static report pointing to BlobMigrationJob.
 	 */
+	#[\Override]
 	public function migrateToMagicTable(Register $register, Schema $schema, int $batchSize, bool $dryRun): array {
 		return $this->retiredReport(direction: 'to-magic', dryRun: $dryRun);
 	}//end migrateToMagicTable()
@@ -164,6 +167,7 @@ class MigrationService implements MigrationServiceInterface {
 	 *
 	 * @spec exclude Deprecated no-op stub; reverse migration to retired blob storage is no longer supported.
 	 */
+	#[\Override]
 	public function migrateToBlobStorage(Register $register, Schema $schema, int $batchSize, bool $dryRun): array {
 		return $this->retiredReport(direction: 'to-blob', dryRun: $dryRun);
 	}//end migrateToBlobStorage()

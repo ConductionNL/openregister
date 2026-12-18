@@ -123,6 +123,9 @@ use ZipArchive;
  * @uses \OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\JurisdictionPatternSets
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Service\File\ArchiveLevel
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\ArchiveReading
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionPeople
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionRules
  */
 class ArchiveMemberExtractionTest extends TestCase {
 

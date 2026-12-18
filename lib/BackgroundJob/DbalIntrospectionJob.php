@@ -30,7 +30,7 @@ namespace OCA\OpenRegister\BackgroundJob;
 
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\SourceInterface;
-use OCA\OpenRegister\Db\SourceMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ConnectedSourcesInterface;
 use OCA\OpenRegister\Service\Dbal\DatabaseIntrospectionServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
@@ -54,7 +54,7 @@ class DbalIntrospectionJob extends TimedJob {
 	 * Constructor.
 	 *
 	 * @param ITimeFactory                          $time                 Time factory for scheduling.
-	 * @param SourceMapperInterface                          $sourceMapper         Loads database sources.
+	 * @param ConnectedSourcesInterface             $sources              Loads database sources.
 	 * @param DatabaseIntrospectionServiceInterface $introspectionService Re-introspects a source and applies diffs.
 	 * @param LoggerInterface                       $logger               Secret-free diagnostics.
 	 *
@@ -62,7 +62,7 @@ class DbalIntrospectionJob extends TimedJob {
 	 */
 	public function __construct(
 		ITimeFactory $time,
-		private readonly SourceMapperInterface $sourceMapper,
+		private readonly ConnectedSourcesInterface $sources,
 		private readonly DatabaseIntrospectionServiceInterface $introspectionService,
 		private readonly LoggerInterface $logger,
 	) {
@@ -83,6 +83,7 @@ class DbalIntrospectionJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$sources = $this->loadDatabaseSources();
 		if ($sources === []) {
@@ -163,7 +164,7 @@ class DbalIntrospectionJob extends TimedJob {
 	 */
 	private function loadDatabaseSources(): array {
 		try {
-			return $this->sourceMapper->findList(query: ListQuery::unbounded(filters: ['type' => self::DATABASE_SOURCE_TYPE]));
+			return $this->sources->connectedSources(query: ListQuery::unbounded(filters: ['type' => self::DATABASE_SOURCE_TYPE]));
 		} catch (Throwable $e) {
 			$this->logger->warning('[DbalIntrospectionJob] could not list database sources: ' . $e->getMessage());
 			return [];

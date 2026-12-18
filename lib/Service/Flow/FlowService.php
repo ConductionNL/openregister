@@ -159,6 +159,7 @@ class FlowService implements FlowServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function findAll(?string $app=null, ?string $applicationSlug=null, ?bool $enabled=null, int $limit=100, int $offset=0): array {
 		$filters = ['app' => $app, 'applicationSlug' => $applicationSlug, 'enabled' => $enabled];
 		return $this->listFlows(query: new ListQuery(limit: $limit, offset: $offset, filters: $filters));
@@ -214,6 +215,7 @@ class FlowService implements FlowServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function count(?string $app = null, ?string $applicationSlug = null): int {
 		$organisation = $this->caller()->activeOrganisation();
 		if ($organisation === null) {
@@ -244,6 +246,7 @@ class FlowService implements FlowServiceInterface {
 	 *
 	 * @spec openspec/changes/flow-engine-unification/specs/flow-storage/spec.md
 	 */
+	#[\Override]
 	public function find(string $uuid): Flow {
 		$flow = $this->definitions->mapper->findByUuid($uuid);
 
@@ -278,6 +281,7 @@ class FlowService implements FlowServiceInterface {
 	 *
 	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
 	 */
+	#[\Override]
 	public function updateShares(string $uuid, mixed $entries): Flow {
 		$flow = $this->find(uuid: $uuid);
 		$this->assertEditable(flow: $flow);
@@ -309,6 +313,7 @@ class FlowService implements FlowServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-pins/spec.md#requirement-an-author-keeps-pinned-step-output-on-the-draft-req-pin-003
 	 */
+	#[\Override]
 	public function updatePins(string $uuid, mixed $pins): Flow {
 		$flow = $this->find(uuid: $uuid);
 		$this->assertEditable(flow: $flow);
@@ -330,6 +335,7 @@ class FlowService implements FlowServiceInterface {
 	 *
 	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
 	 */
+	#[\Override]
 	public function sharedWithCaller(ListQuery $query): array {
 		$organisation = $this->caller()->activeOrganisation();
 		$viewer       = ($this->runAuthorization()->viewer() ?? $this->adminAsViewer());
@@ -390,6 +396,7 @@ class FlowService implements FlowServiceInterface {
 	 *
 	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
 	 */
+	#[\Override]
 	public function assertEditable(Flow $flow): void {
 		$viewer = $this->runAuthorization()->viewer();
 		if ($viewer !== null && $viewer->mayEdit(flow: $flow) === false) {
@@ -426,6 +433,7 @@ class FlowService implements FlowServiceInterface {
 	 *
 	 * @spec openspec/changes/flow-runs-honour-their-declaration/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function assertRunnable(Flow $flow): void {
 		$authorization = $this->runAuthorization();
 
@@ -479,6 +487,7 @@ class FlowService implements FlowServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-storage/spec.md
 	 */
+	#[\Override]
 	public function adopt(Flow $flow): Flow {
 		$uid = $this->caller()->actingUser();
 		if ($uid === null) {
@@ -582,6 +591,7 @@ class FlowService implements FlowServiceInterface {
 	 *
 	 * @spec openspec/changes/flow-engine-unification/specs/flow-storage/spec.md
 	 */
+	#[\Override]
 	public function save(array $data, ?string $uuid = null): Flow {
 		$flow = $this->flowToSave(data: $data, uuid: $uuid);
 
@@ -709,6 +719,7 @@ class FlowService implements FlowServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
 	 */
+	#[\Override]
 	public function assertCallerMayAuthor(array $document, ?array $stored=null): void {
 		try {
 			$guard = $this->platform->container->get(FlowNodeRightsGuardInterface::class);
@@ -763,6 +774,7 @@ class FlowService implements FlowServiceInterface {
 	 *
 	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#scenario-the-secret-is-shown-once-and-can-be-rotated
 	 */
+	#[\Override]
 	public function issuedWebhookSecrets(): array {
 		$issued = $this->issuedWebhookSecrets;
 		$this->issuedWebhookSecrets = [];
@@ -1075,6 +1087,7 @@ class FlowService implements FlowServiceInterface {
 	 *
 	 * @spec openspec/changes/flow-engine-unification/specs/flow-storage/spec.md
 	 */
+	#[\Override]
 	public function delete(string $uuid): void {
 		$flow = $this->find(uuid: $uuid);
 		$this->assertEditable(flow: $flow);
@@ -1101,6 +1114,7 @@ class FlowService implements FlowServiceInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-flows
 	 */
+	#[\Override]
 	public function deleteStored(Flow $flow): void {
 		$uuid = (string)$flow->getUuid();
 		$this->definitions->mapper->delete($flow);
@@ -1212,6 +1226,7 @@ class FlowService implements FlowServiceInterface {
 	 *
 	 * @spec openspec/changes/flow-engine-unification/specs/flow-storage/spec.md
 	 */
+	#[\Override]
 	public function run(string $uuid, array $subject=[], array $context=[], bool $sync=false, string $trigger=Flow::TRIGGER_MANUAL): FlowRun {
 		return $this->runFlow(uuid: $uuid, options: new FlowRunOptions(subject: $subject, context: $context, sync: $sync, trigger: $trigger));
 	}//end run()

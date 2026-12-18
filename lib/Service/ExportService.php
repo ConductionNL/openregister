@@ -30,6 +30,7 @@ namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectExporterInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectNameCacheInterface;
 use OCA\OpenRegister\Kernel\Contracts\TablePdfRendererInterface;
 use OCA\OpenRegister\Contract\ObjectSelection;
 use OCA\OpenRegister\Kernel\Contracts\RegisterInterface;
@@ -54,13 +55,16 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\ExportTooLargeException;
 use OCA\OpenRegister\Exception\OfficeServerRequiredException;
 use OCA\OpenRegister\Service\Export\DocumentStyleReader;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
+use OCA\OpenRegister\Service\Export\ExportServiceAccess;
+use OCA\OpenRegister\Service\Export\ExportServiceOutput;
+use OCA\OpenRegister\Service\Export\ExportServiceReaders;
 use OCA\OpenRegister\Service\Export\Odt\OdtHouseStyle;
 use OCA\OpenRegister\Service\Export\Odt\OdtWriter;
 use OCA\OpenRegister\Kernel\Contracts\Files\OfficeDocumentConversionInterface;
-use OCA\OpenRegister\Service\Object\CacheHandlerInterface;
 use OCP\IGroupManager;
 use OCP\IUser;
-use OCA\OpenRegister\Service\Rbac\ProcessRevealAuditInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ProcessRevealAuditInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RevealingProcess;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use Symfony\Component\Uid\Uuid;
@@ -163,16 +167,16 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	/**
 	 * Cache handler for UUID-to-name resolution
 	 *
-	 * @var CacheHandlerInterface
+	 * @var ObjectNameCacheInterface
 	 */
-	private readonly CacheHandlerInterface $cacheHandler;
+	private readonly ObjectNameCacheInterface $cacheHandler;
 
 	/**
 	 * Property RBAC handler for property-level authorization checks
 	 *
-	 * @var PropertyRbacHandler
+	 * @var PropertyAccessInterface
 	 */
-	private readonly PropertyRbacHandler $propertyRbacHandler;
+	private readonly PropertyAccessInterface $propertyRbacHandler;
 
 
 	/**
@@ -190,34 +194,47 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	private array $maskedColumns = [];
 
 	/**
+	 * Office server conversion; PDF output needs it.
+	 *
+	 * @var OfficeDocumentConversionInterface|null
+	 */
+	private readonly ?OfficeDocumentConversionInterface $officeConverter;
+
+	/**
+	 * Records, once per export, that it revealed audited values.
+	 *
+	 * @var ProcessRevealAuditInterface|null
+	 */
+	private readonly ?ProcessRevealAuditInterface $processAudit;
+
+	/**
+	 * Reads the organisation's house style for PDF output, when thematiq offers one.
+	 *
+	 * @var DocumentStyleReader|null
+	 */
+	private readonly ?DocumentStyleReader $documentStyle;
+
+	/**
 	 * Constructor for the ExportService.
 	 *
-	 * @param RegisterMapperInterface $registerMapper The register mapper.
-	 * @param IGroupManager $groupManager The group manager.
-	 * @param ObjectOperationsInterface $objectService The object service.
-	 * @param CacheHandlerInterface $cacheHandler The cache handler for name resolution.
-	 * @param PropertyRbacHandler $propertyRbacHandler The property RBAC handler.
-	 * @param OfficeDocumentConversionInterface|null $officeConverter Office server conversion; PDF output needs it.
-	 * @param ProcessRevealAuditInterface|null $processAudit Records, once per export, that it revealed audited values.
-	 * @param DocumentStyleReader|null $documentStyle Reads the organisation's house style for PDF output, when thematiq offers one.
-	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
+	 * @param ExportServiceReaders     $readers The register mapper, object service and name cache.
+	 * @param ExportServiceAccess      $access  The admin-group lookup and the property RBAC handler.
+	 * @param ExportServiceOutput|null $output  The optional office converter, reveal audit and house style.
 	 */
 	public function __construct(
-		RegisterMapperInterface $registerMapper,
-		IGroupManager $groupManager,
-		ObjectOperationsInterface $objectService,
-		CacheHandlerInterface $cacheHandler,
-		PropertyRbacHandler $propertyRbacHandler,
-		private readonly ?OfficeDocumentConversionInterface $officeConverter = null,
-		private readonly ?ProcessRevealAuditInterface $processAudit = null,
-		private readonly ?DocumentStyleReader $documentStyle = null,
+		ExportServiceReaders $readers,
+		ExportServiceAccess $access,
+		?ExportServiceOutput $output = null,
 	) {
-		$this->registerMapper = $registerMapper;
-		$this->groupManager = $groupManager;
-		$this->objectService = $objectService;
-		$this->cacheHandler = $cacheHandler;
-		$this->propertyRbacHandler = $propertyRbacHandler;
+		$output = ($output ?? new ExportServiceOutput());
+		$this->registerMapper      = $readers->registerMapper;
+		$this->objectService       = $readers->objectService;
+		$this->cacheHandler        = $readers->cacheHandler;
+		$this->groupManager        = $access->groupManager;
+		$this->propertyRbacHandler = $access->propertyRbacHandler;
+		$this->officeConverter     = $output->officeConverter;
+		$this->processAudit        = $output->processAudit;
+		$this->documentStyle       = $output->documentStyle;
 	}//end __construct()
 
 	/**
@@ -254,6 +271,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function exportToExcel(ObjectExportRequest $request): Spreadsheet {
 		return $this->spreadsheetFor(request: ExportRequest::fromContract(request: $request));
 	}//end exportToExcel()
@@ -295,6 +313,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function exportToCsv(ObjectExportRequest $request): string {
 		return $this->csvFor(request: ExportRequest::fromContract(request: $request));
 	}//end exportToCsv()
@@ -338,6 +357,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function exportToTsv(ObjectExportRequest $request): string {
 		return $this->tsvFor(request: ExportRequest::fromContract(request: $request));
 	}//end exportToTsv()
@@ -386,6 +406,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 *
 	 * @spec exclude Retrofit — JSON object export added alongside the existing Excel/CSV exporters; no dedicated openspec change.
 	 */
+	#[\Override]
 	public function exportToJson(ObjectExportRequest $request): string {
 		return $this->jsonFor(request: ExportRequest::fromContract(request: $request));
 	}//end exportToJson()
@@ -427,6 +448,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-system-must-support-structured-export-to-csv-excel-xlsx-json-xml-and-ods-formats
 	 */
+	#[\Override]
 	public function exportToXml(ObjectExportRequest $request): string {
 		return $this->xmlFor(request: ExportRequest::fromContract(request: $request));
 	}//end exportToXml()
@@ -475,6 +497,17 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 			return $rows;
 		}
 
+		return self::anonymousRows(rows: $rows);
+	}//end documentRows()
+
+	/**
+	 * Rows for a public document: without `@self` and with personal data redacted.
+	 *
+	 * @param array<int, array<string, mixed>> $rows The rows.
+	 *
+	 * @return array<int, array<string, mixed>> The redacted rows.
+	 */
+	private static function anonymousRows(array $rows): array {
 		$envelope = new AnonymousEnvelope();
 
 		return array_map(
@@ -484,7 +517,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 			},
 			$rows
 		);
-	}//end documentRows()
+	}//end anonymousRows()
 
 	/**
 	 * Export data to PDF format
@@ -509,6 +542,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 *
 	 * @spec openspec/specs/export-pdf-format/spec.md
 	 */
+	#[\Override]
 	public function exportToPdf(ObjectExportRequest $request): string {
 		$this->assertPdfAvailable();
 
@@ -598,20 +632,31 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 		$this->assertPdfAvailable();
 
 		$this->maskedColumns = array_fill_keys(ExplicitReveal::explicitProperties(schema: $schema), true);
-		$data = $object->getObject();
 		$table = (new RecordPdfRows())->table(
 			title: (string) ($object->getName() ?? $object->getUuid() ?? 'Record'),
 			uuid: $object->getUuid(),
 			properties: $schema->getProperties(),
-			readable: fn (string $name): bool => $this->propertyRbacHandler->canReadProperty(
-				property: new SchemaProperty(schema: $schema, name: $name),
-				request: new PropertyAccessRequest(object: $data)
-			),
+			readable: $this->propertyReadable(schema: $schema, data: $object->getObject()),
 			value: fn (string $name): ?string => $this->getObjectValue(object: $object, header: $name)
 		);
 
 		return $this->renderPdfDocument(sections: [(new RowsPdfSection())->build(table: $table)], uid: $currentUser?->getUID());
 	}//end recordToPdf()
+
+	/**
+	 * Whether the current user may read a property of a record, by name.
+	 *
+	 * @param Schema               $schema The record's schema.
+	 * @param array<string, mixed> $data   The record's data.
+	 *
+	 * @return \Closure(string): bool The check.
+	 */
+	private function propertyReadable(Schema $schema, array $data): \Closure {
+		return fn (string $name): bool => $this->propertyRbacHandler->canReadProperty(
+			property: new SchemaProperty(schema: $schema, name: $name),
+			request: new PropertyAccessRequest(object: $data)
+		);
+	}//end propertyReadable()
 
 	/**
 	 * Render a table a caller in another component built as a PDF, as renderTableToPdf() does.
@@ -630,6 +675,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Port other components call; dropping the flag's default would break their calls.
 	 */
+	#[\Override]
 	public function renderRowsToPdf(string $title, array $columns, array $rows, bool $wholeCells=false): string {
 		return $this->renderTableToPdf(table: new RowsTable(title: $title, columns: $columns, rows: $rows, wholeCells: $wholeCells));
 	}//end renderRowsToPdf()
@@ -647,9 +693,26 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 * @throws ExportTooLargeException When the combined object count exceeds {@see self::MAX_PDF_EXPORT_ROWS}.
 	 */
 	private function buildPdfSectionsForRegister(ExportRequest $request): array {
+		$sectionInput = $this->pdfSectionInputs(request: $request);
+
+		$sections = [];
+		foreach ($sectionInput as $input) {
+			$sections[] = $this->buildPdfSection(request: $input['request'], objects: $input['objects']);
+		}
+
+		return $sections;
+	}//end buildPdfSectionsForRegister()
+
+	/**
+	 * Each schema's request and objects for a register PDF, refused past the row cap before any section renders.
+	 *
+	 * @param ExportRequest $request The register export.
+	 *
+	 * @return array<int, array{request: ExportRequest, objects: array}> The inputs.
+	 */
+	private function pdfSectionInputs(ExportRequest $request): array {
 		$sectionInput = [];
 		$totalRows = 0;
-
 		foreach ($this->getSchemasForRegister(register: $request->register) as $schemaItem) {
 			$schemaRequest = $this->schemaRequest(request: $request, schema: $schemaItem);
 			$objects = $this->fetchObjectsForExport(request: $schemaRequest);
@@ -659,13 +722,8 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 
 		$this->guardPdfRowCap(rowCount: $totalRows);
 
-		$sections = [];
-		foreach ($sectionInput as $input) {
-			$sections[] = $this->buildPdfSection(request: $input['request'], objects: $input['objects']);
-		}
-
-		return $sections;
-	}//end buildPdfSectionsForRegister()
+		return $sectionInput;
+	}//end pdfSectionInputs()
 
 	/**
 	 * Guard the PDF row-count cap.
@@ -750,6 +808,27 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 * @return string
 	 */
 	private function pdfBreakdownTable(string $property, array $objects): string {
+		$counts = self::breakdownCounts(property: $property, objects: $objects);
+		$total  = count($objects);
+		$html  = '<table class="summary"><thead><tr><th>' . htmlspecialchars($property, ENT_QUOTES, 'UTF-8')
+			. '</th><th>Count</th><th>%</th></tr></thead><tbody>';
+		foreach ($counts as $label => $count) {
+			$html .= '<tr><td>' . htmlspecialchars((string)$label, ENT_QUOTES, 'UTF-8') . '</td><td>' . $count . '</td><td>'
+				. number_format((($count * 100) / $total), 1, '.', '') . '%</td></tr>';
+		}
+
+		return $html . '<tr><td>Total</td><td>' . $total . '</td><td>100.0%</td></tr></tbody></table>';
+	}//end pdfBreakdownTable()
+
+	/**
+	 * How many objects carry each value of a property, most frequent first; blank and non-scalar values count as `(none)`.
+	 *
+	 * @param string             $property The property.
+	 * @param array<ObjectEntity> $objects  The objects.
+	 *
+	 * @return array<string, int> The count per label.
+	 */
+	private static function breakdownCounts(string $property, array $objects): array {
 		$counts = [];
 		foreach ($objects as $object) {
 			$value = ($object->getObject()[$property] ?? null);
@@ -762,16 +841,9 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 		}
 
 		arsort($counts);
-		$total = count($objects);
-		$html  = '<table class="summary"><thead><tr><th>' . htmlspecialchars($property, ENT_QUOTES, 'UTF-8')
-			. '</th><th>Count</th><th>%</th></tr></thead><tbody>';
-		foreach ($counts as $label => $count) {
-			$html .= '<tr><td>' . htmlspecialchars((string)$label, ENT_QUOTES, 'UTF-8') . '</td><td>' . $count . '</td><td>'
-				. number_format((($count * 100) / $total), 1, '.', '') . '%</td></tr>';
-		}
 
-		return $html . '<tr><td>Total</td><td>' . $total . '</td><td>100.0%</td></tr></tbody></table>';
-	}//end pdfBreakdownTable()
+		return $counts;
+	}//end breakdownCounts()
 
 	/**
 	 * The property a PDF report breaks the objects down by: the first breakdown
@@ -801,38 +873,72 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 */
 	private function buildPdfSection(ExportRequest $request, array $objects): string {
 		$table = $this->exportTable(
-			headers: $this->getHeaders(schema: $request->schema, currentUser: $request->currentUser, leftOut: $request->personalPropertiesLeftOut()),
+			headers: $this->getHeaders(request: $request, leftOut: $request->personalPropertiesLeftOut()),
 			objects: $objects
 		);
 
+		return '<div class="pdf-section">'
+			. $this->pdfSectionHead(request: $request, count: count($objects))
+			. $this->pdfSummary(request: $request, table: $table)
+			. $this->pdfTableHtml(table: $table)
+			. '</div>';
+	}//end buildPdfSection()
+
+	/**
+	 * The escaped title and meta line (export time, object count) of a PDF section.
+	 *
+	 * @param ExportRequest $request The export; its register and schema title the section.
+	 * @param int           $count   How many objects the section holds.
+	 *
+	 * @return string Escaped HTML for the heading and the meta line.
+	 */
+	private function pdfSectionHead(ExportRequest $request, int $count): string {
 		$timestamp = (new DateTime())->format('Y-m-d H:i:s');
 
-		$html = '<div class="pdf-section">';
-		$html .= '<h1>' . htmlspecialchars($this->pdfSectionTitle(request: $request), ENT_QUOTES, 'UTF-8') . '</h1>';
-		$html .= '<p class="meta">'
+		return '<h1>' . htmlspecialchars($this->pdfSectionTitle(request: $request), ENT_QUOTES, 'UTF-8') . '</h1>'
+			. '<p class="meta">'
 			. 'Exported: ' . htmlspecialchars($timestamp, ENT_QUOTES, 'UTF-8')
-			. ' &middot; Objects: ' . count($objects)
+			. ' &middot; Objects: ' . $count
 			. '</p>';
-		$html .= $this->pdfSummary(request: $request, table: $table);
-		$html .= '<table><thead><tr>';
+	}//end pdfSectionHead()
 
+	/**
+	 * The escaped HTML table of a PDF section: one header cell per column, one row per object.
+	 *
+	 * @param ExportTable $table The exported columns and objects.
+	 *
+	 * @return string Escaped HTML for the table.
+	 */
+	private function pdfTableHtml(ExportTable $table): string {
+		$html = '<table><thead><tr>';
 		foreach ($table->headers as $header) {
 			$html .= '<th>' . htmlspecialchars((string)$header, ENT_QUOTES, 'UTF-8') . '</th>';
 		}
 
 		$html .= '</tr></thead><tbody>';
-
 		foreach ($table->objects as $object) {
-			$html .= '<tr>';
-			foreach ($this->rowValues(table: $table, object: $object) as $value) {
-				$html .= '<td>' . htmlspecialchars($this->truncatePdfCellValue(value: $value), ENT_QUOTES, 'UTF-8') . '</td>';
-			}
-
-			$html .= '</tr>';
+			$html .= $this->pdfRowHtml(table: $table, object: $object);
 		}
 
-		return $html . '</tbody></table></div>';
-	}//end buildPdfSection()
+		return $html . '</tbody></table>';
+	}//end pdfTableHtml()
+
+	/**
+	 * One escaped table row of a PDF section, its cell values truncated.
+	 *
+	 * @param ExportTable  $table  The exported columns.
+	 * @param ObjectEntity $object The object the row shows.
+	 *
+	 * @return string Escaped HTML for the row.
+	 */
+	private function pdfRowHtml(ExportTable $table, ObjectEntity $object): string {
+		$html = '<tr>';
+		foreach ($this->rowValues(table: $table, object: $object) as $value) {
+			$html .= '<td>' . htmlspecialchars($this->truncatePdfCellValue(value: $value), ENT_QUOTES, 'UTF-8') . '</td>';
+		}
+
+		return $html . '</tr>';
+	}//end pdfRowHtml()
 
 	/**
 	 * The heading of a PDF section: the register and schema titles, or "Export".
@@ -912,6 +1018,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 *
 	 * @spec openspec/specs/export-pdf-format/spec.md
 	 */
+	#[\Override]
 	public function isPdfAvailable(): bool {
 		return $this->officeConverter?->isAvailable() === true;
 	}//end isPdfAvailable()
@@ -942,21 +1049,33 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 			throw new OfficeServerRequiredException();
 		}
 
-		$profile = $this->documentStyle?->forUser(uid: $uid);
 		$odt = (new OdtWriter())->fromHtml(
 			html: implode('', $sections),
 			landscape: true,
-			houseStyle: OdtHouseStyle::withFonts(
-				style: OdtHouseStyle::withLogo(
-					style: OdtHouseStyle::fromProfile(profile: $profile),
-					logo: $this->documentStyle?->logo(profile: $profile)
-				),
-				fonts: ($this->documentStyle?->fonts(profile: $profile) ?? [])
-			)
+			houseStyle: $this->houseStyleFor(uid: $uid)
 		);
 
 		return $this->officeConverter->odtToPdf(odtBytes: $odt);
 	}//end renderPdfDocument()
+
+	/**
+	 * The house style of a user's documents: their style profile, its logo and its fonts.
+	 *
+	 * @param string|null $uid The user, or null for the default profile.
+	 *
+	 * @return OdtHouseStyle|null The style, or null for none.
+	 */
+	private function houseStyleFor(?string $uid): ?OdtHouseStyle {
+		$profile = $this->documentStyle?->forUser(uid: $uid);
+
+		return OdtHouseStyle::withFonts(
+			style: OdtHouseStyle::withLogo(
+				style: OdtHouseStyle::fromProfile(profile: $profile),
+				logo: $this->documentStyle?->logo(profile: $profile)
+			),
+			fonts: ($this->documentStyle?->fonts(profile: $profile) ?? [])
+		);
+	}//end houseStyleFor()
 
 	/**
 	 * Build an empty import template spreadsheet for a schema
@@ -975,6 +1094,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 * @spec openspec/specs/data-import-export/spec.md#import-templates-must-be-downloadable-per-schema (builds a header-only
 	 *       template spreadsheet from a schema's properties, with register-context per-language column expansion)
 	 */
+	#[\Override]
 	public function buildTemplateSpreadsheet(ObjectExportRequest $request): Spreadsheet {
 		return $this->templateSpreadsheetFor(request: $this->templateRequest(request: $request));
 	}//end buildTemplateSpreadsheet()
@@ -999,7 +1119,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 		$sheet = $spreadsheet->createSheet();
 		$sheet->setTitle(SheetTitle::for(spreadsheet: $spreadsheet, slug: $request->schema?->getSlug()));
 
-		foreach ($this->getHeaders(schema: $request->schema, currentUser: $request->currentUser) as $col => $header) {
+		foreach ($this->getHeaders(request: $request) as $col => $header) {
 			SpreadsheetCell::set(sheet: $sheet, coordinate: $col . '1', value: $header);
 		}
 
@@ -1023,6 +1143,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 * @spec openspec/specs/data-import-export/spec.md#import-templates-must-be-downloadable-per-schema (renders the per-schema
 	 *       import template as a UTF-8 BOM-prefixed CSV so Excel opens it correctly)
 	 */
+	#[\Override]
 	public function buildTemplateCsv(ObjectExportRequest $request): string {
 		return $this->templateCsvFor(request: $this->templateRequest(request: $request));
 	}//end buildTemplateCsv()
@@ -1087,7 +1208,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 		$sheet = $spreadsheet->createSheet();
 		$sheet->setTitle(SheetTitle::for(spreadsheet: $spreadsheet, slug: $request->schema?->getSlug()));
 
-		$headers = $this->getHeaders(schema: $request->schema, currentUser: $request->currentUser, leftOut: $request->personalPropertiesLeftOut());
+		$headers = $this->getHeaders(request: $request, leftOut: $request->personalPropertiesLeftOut());
 		foreach ($headers as $col => $header) {
 			SpreadsheetCell::set(sheet: $sheet, coordinate: $col . '1', value: $header);
 		}
@@ -1113,6 +1234,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function countExportRows(ObjectExportRequest $request): int {
 		return count($this->fetchObjectsForExport(request: ExportRequest::fromContract(request: $request)));
 	}//end countExportRows()
@@ -1146,13 +1268,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 */
 	private function fetchObjectsForExport(ExportRequest $request): array {
 		$selection = $this->exportSelection(request: $request);
-		$query     = $selection['query'];
-		$page      = $request->page();
-		if ($page !== null) {
-			// A bounded export (design D-4) reads one page of the same selection.
-			$query['_limit']  = $page->size;
-			$query['_offset'] = (($page->number - 1) * $page->size);
-		}
+		$query     = self::pagedQuery(query: $selection['query'], request: $request);
 
 		$search = fn (): array => $this->objectService->searchObjects(
 			query: $query,
@@ -1169,6 +1285,25 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 
 		return $this->processAudit->run(run: new RevealingProcess(process: 'export', runId: Uuid::v4()->toRfc4122()), operation: $search);
 	}//end fetchObjectsForExport()
+
+	/**
+	 * The selection query, narrowed to one page when the export is bounded.
+	 *
+	 * @param array<string, mixed> $query   The selection query.
+	 * @param ExportRequest        $request The export.
+	 *
+	 * @return array<string, mixed> The query to run.
+	 */
+	private static function pagedQuery(array $query, ExportRequest $request): array {
+		$page = $request->page();
+		if ($page !== null) {
+			// A bounded export (design D-4) reads one page of the same selection.
+			$query['_limit']  = $page->size;
+			$query['_offset'] = (($page->number - 1) * $page->size);
+		}
+
+		return $query;
+	}//end pagedQuery()
 
 	/**
 	 * How many objects the export's selection holds over all its pages.
@@ -1204,32 +1339,17 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 * @return array{query: array<string, mixed>, multitenancy: bool, ids: array<int, string>|null}
 	 */
 	private function exportSelection(ExportRequest $request): array {
-		$register = $request->register;
-		$schema   = $request->schema;
-		$filters  = $request->filters;
-		// Build filters for MagicMapper->findAll() method.
-		$objectFilters = [];
-
-		if ($register !== null) {
-			$objectFilters['register'] = $register->getId();
-		}
-
-		if ($schema !== null) {
-			$objectFilters['schema'] = $schema->getId();
-		}
+		$filters = $request->filters;
 
 		[$metaFilters, $propertyFilters] = self::splitFilters(filters: $filters);
 		// A metadata filter is applied after the register and schema, as it always was.
-		$objectFilters = array_replace($objectFilters, $metaFilters);
+		$objectFilters = array_replace(self::scopeFilters(request: $request), $metaFilters);
 
 		// `_multi` may narrow an export to the organisation for anyone, but only
 		// an administrator may lift the organisation boundary with it.
 		$isAdmin = $this->isUserAdmin(user: $request->currentUser);
 		$multitenancy = (self::requestedMultitenancy(filters: $filters) === true || $isAdmin === false);
-		$multiExplicitlySet = (isset($filters['_multi']) || isset($filters['multi']))
-			&& ($isAdmin === true || self::requestedMultitenancy(filters: $filters) === true);
-
-		$selectedIds = self::selectedIds(filters: $filters);
+		$multiExplicitlySet = self::multiExplicitlySet(filters: $filters, isAdmin: $isAdmin);
 
 		// Use ObjectService::searchObjects directly with proper RBAC and multi-tenancy filtering.
 		// An export needs every row, so it asks for no limit: a number would be
@@ -1242,8 +1362,44 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 			'_multitenancy_explicit' => $multiExplicitlySet,
 		] + $propertyFilters;
 
-		return ['query' => $query, 'multitenancy' => $multitenancy, 'ids' => $selectedIds];
+		return ['query' => $query, 'multitenancy' => $multitenancy, 'ids' => self::selectedIds(filters: $filters)];
 	}//end exportSelection()
+
+	/**
+	 * The register and schema filters of an export, for MagicMapper->findAll().
+	 *
+	 * @param ExportRequest $request The export.
+	 *
+	 * @return array<string, mixed> The `register` and `schema` ids the export names.
+	 */
+	private static function scopeFilters(ExportRequest $request): array {
+		$objectFilters = [];
+		if ($request->register !== null) {
+			$objectFilters['register'] = $request->register->getId();
+		}
+
+		if ($request->schema !== null) {
+			$objectFilters['schema'] = $request->schema->getId();
+		}
+
+		return $objectFilters;
+	}//end scopeFilters()
+
+	/**
+	 * Whether the export's `_multi` choice counts as explicitly set: given, and by an admin or narrowing.
+	 *
+	 * @param array<string, mixed> $filters The export filters.
+	 * @param bool                 $isAdmin Whether the exporting user is an administrator.
+	 *
+	 * @return bool True when the multi-tenancy choice is explicit.
+	 */
+	private static function multiExplicitlySet(array $filters, bool $isAdmin): bool {
+		if (isset($filters['_multi']) === false && isset($filters['multi']) === false) {
+			return false;
+		}
+
+		return $isAdmin === true || self::requestedMultitenancy(filters: $filters) === true;
+	}//end multiExplicitlySet()
 
 	/**
 	 * The ids an export is narrowed to, or null for no narrowing.
@@ -1287,15 +1443,25 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 				continue;
 			}
 
-			if (str_starts_with($key, '_') === false && str_starts_with($key, '@') === false
-				&& in_array($key, self::NON_FILTER_EXPORT_PARAMS, true) === false
-			) {
+			if (self::isPropertyFilter(key: $key) === true) {
 				$propertyFilters[$key] = $value;
 			}
 		}
 
 		return [$metaFilters, $propertyFilters];
 	}//end splitFilters()
+
+	/**
+	 * Whether an export parameter filters on a property: not a `_` control, not `@`-metadata, not a route parameter.
+	 *
+	 * @param string $key The parameter name.
+	 *
+	 * @return bool True when the parameter is a property filter.
+	 */
+	private static function isPropertyFilter(string $key): bool {
+		return str_starts_with($key, '_') === false && str_starts_with($key, '@') === false
+			&& in_array($key, self::NON_FILTER_EXPORT_PARAMS, true) === false;
+	}//end isPropertyFilter()
 
 	/**
 	 * The multitenancy an export's filters ask for: `_multi`, else `multi`, else on.
@@ -1353,30 +1519,8 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 			return [];
 		}
 
-		$uuidToNameMap = [];
-
-		// Pre-seed name map from already-loaded objects (saves DB lookups for self-references).
-		foreach ($objects as $object) {
-			$uuid = $object->getUuid();
-			$name = $object->getName();
-			if ($uuid !== null && $name !== null) {
-				$uuidToNameMap[$uuid] = $name;
-			}
-		}
-
-		// Collect all UUIDs from relation columns across all objects.
-		$allUuids = [];
-		foreach ($objects as $object) {
-			$objectData = $object->getObject();
-			foreach ($nameColumns as $sourceProperty) {
-				$value = $objectData[$sourceProperty] ?? null;
-				if ($value === null) {
-					continue;
-				}
-
-				$this->collectUuids(value: $value, allUuids: $allUuids);
-			}
-		}
+		$uuidToNameMap = $this->namesOfLoadedObjects(objects: $objects);
+		$allUuids      = $this->relationUuids(objects: $objects, nameColumns: $nameColumns);
 
 		// Only resolve UUIDs not already in the pre-seeded map.
 		$uniqueUuids = array_unique($allUuids);
@@ -1389,6 +1533,49 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 
 		return $uuidToNameMap;
 	}//end resolveUuidNameMap()
+
+	/**
+	 * Map the UUID of every already-loaded object to its name, so self-references need no lookup.
+	 *
+	 * @param ObjectEntity[] $objects The full set of exported objects.
+	 *
+	 * @return array<string, string> Map of UUID to name, for objects that have both.
+	 */
+	private function namesOfLoadedObjects(array $objects): array {
+		$names = [];
+		foreach ($objects as $object) {
+			$uuid = $object->getUuid();
+			$name = $object->getName();
+			if ($uuid !== null && $name !== null) {
+				$names[$uuid] = $name;
+			}
+		}
+
+		return $names;
+	}//end namesOfLoadedObjects()
+
+	/**
+	 * Collect every UUID referenced from the relation columns of the exported objects.
+	 *
+	 * @param ObjectEntity[] $objects     The full set of exported objects.
+	 * @param array          $nameColumns Map of column letter to source property name.
+	 *
+	 * @return string[] The referenced UUIDs, duplicates included.
+	 */
+	private function relationUuids(array $objects, array $nameColumns): array {
+		$allUuids = [];
+		foreach ($objects as $object) {
+			$objectData = $object->getObject();
+			foreach ($nameColumns as $sourceProperty) {
+				$value = $objectData[$sourceProperty] ?? null;
+				if ($value !== null) {
+					$this->collectUuids(value: $value, allUuids: $allUuids);
+				}
+			}
+		}
+
+		return $allUuids;
+	}//end relationUuids()
 
 	/**
 	 * The table of one section: its objects, columns and resolved relation names.
@@ -1457,8 +1644,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 * companion _propertyName columns immediately after each relation column.
 	 * These companion columns will contain human-readable names resolved from UUIDs.
 	 *
-	 * @param Schema|null $schema Optional schema to export
-	 * @param IUser|null $currentUser Current user for permission checks
+	 * @param ExportRequest      $request The export: its optional schema, and the current user for permission checks.
 	 * @param array<int, string> $leftOut The property names left out as personal data.
 	 *
 	 * @return (int|string)[]
@@ -1473,7 +1659,8 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) ExplicitReveal's rules are pure functions.
 	 */
-	private function getHeaders(?Schema $schema = null, ?IUser $currentUser = null, array $leftOut = []): array {
+	private function getHeaders(ExportRequest $request, array $leftOut = []): array {
+		$schema = $request->schema;
 		// The export's explicit-reveal columns read masked, as on every other route.
 		$this->maskedColumns = array_fill_keys(ExplicitReveal::explicitProperties(schema: $schema), true);
 
@@ -1484,13 +1671,35 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 		}
 
 		// REQUIREMENT: Add @self metadata fields only if user is admin.
-		if ($this->isUserAdmin(user: $currentUser) === true) {
-			foreach (self::ADMIN_METADATA_FIELDS as $field) {
-				$names[] = '@self.'.$field;
-			}
+		if ($this->isUserAdmin(user: $request->currentUser) === true) {
+			$names = array_merge($names, self::adminMetadataColumns());
 		}
 
-		// Columns are keyed by spreadsheet letter: A, B, ..., Z, AA, ...
+		return self::byColumnLetter(names: $names);
+	}//end getHeaders()
+
+	/**
+	 * The `@self.` metadata columns only an administrator's export carries.
+	 *
+	 * @return string[] One `@self.<field>` name per admin metadata field.
+	 */
+	private static function adminMetadataColumns(): array {
+		$columns = [];
+		foreach (self::ADMIN_METADATA_FIELDS as $field) {
+			$columns[] = '@self.'.$field;
+		}
+
+		return $columns;
+	}//end adminMetadataColumns()
+
+	/**
+	 * Key column names by spreadsheet letter: A, B, ..., Z, AA, ...
+	 *
+	 * @param string[] $names The column names, in order.
+	 *
+	 * @return array<string, string> Letter to column name.
+	 */
+	private static function byColumnLetter(array $names): array {
 		$headers = [];
 		$col     = 'A';
 		foreach ($names as $name) {
@@ -1499,7 +1708,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 		}
 
 		return $headers;
-	}//end getHeaders()
+	}//end byColumnLetter()
 
 	/**
 	 * The export columns of a schema's properties, in schema order.
@@ -1518,30 +1727,57 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 		$columns    = [];
 		foreach ($properties as $fieldName => $property) {
 			// The default headers and the personal-data properties left out (dossiq#5323).
-			if (in_array($fieldName, self::DEFAULT_HEADER_FIELDS, true) === true
-				|| in_array($fieldName, $leftOut, true) === true
+			if (self::isLeftOut(fieldName: $fieldName, leftOut: $leftOut) === true
 				|| $this->isVisibleProperty(schema: $schema, fieldName: $fieldName, property: $property) === false
 			) {
 				continue;
 			}
 
-			if (($property['translatable'] ?? false) === true) {
-				foreach ($this->resolveExportLanguages() as $long) {
-					$columns[] = $fieldName.'_'.$long;
-				}
-
-				continue;
-			}
-
-			// Always use the property key as the header to ensure consistent data access.
-			$columns[] = $fieldName;
-			if ($this->isRelationProperty(property: $property) === true) {
-				$columns[] = '_'.$fieldName;
-			}
-		}//end foreach
+			$columns = array_merge($columns, $this->propertyColumns(fieldName: $fieldName, property: $property));
+		}
 
 		return $columns;
 	}//end schemaColumns()
+
+	/**
+	 * Whether a property is left out of the columns: a default header, or personal data left out.
+	 *
+	 * @param string             $fieldName The property name.
+	 * @param array<int, string> $leftOut   The property names left out as personal data.
+	 *
+	 * @return bool True when the property gets no column of its own.
+	 */
+	private static function isLeftOut(string $fieldName, array $leftOut): bool {
+		return in_array($fieldName, self::DEFAULT_HEADER_FIELDS, true) === true
+			|| in_array($fieldName, $leftOut, true) === true;
+	}//end isLeftOut()
+
+	/**
+	 * The columns of one visible property: one per export language when translatable,
+	 * else the property key plus a `_<name>` companion for a relation.
+	 *
+	 * @param string               $fieldName The property name.
+	 * @param array<string, mixed> $property  The property definition.
+	 *
+	 * @return string[] The property's columns, in order.
+	 */
+	private function propertyColumns(string $fieldName, array $property): array {
+		if (($property['translatable'] ?? false) === true) {
+			$columns = [];
+			foreach ($this->resolveExportLanguages() as $long) {
+				$columns[] = $fieldName.'_'.$long;
+			}
+
+			return $columns;
+		}
+
+		// Always use the property key as the header to ensure consistent data access.
+		if ($this->isRelationProperty(property: $property) === true) {
+			return [$fieldName, '_'.$fieldName];
+		}
+
+		return [$fieldName];
+	}//end propertyColumns()
 
 	/**
 	 * Whether a schema property is visible in an export to the current user.
@@ -1608,10 +1844,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 */
 	private function metadataValue(ObjectEntity $object, string $field): ?string {
 		$value = $object->getObjectArray()[$field] ?? null;
-		if (is_string($value) === false
-			|| str_contains(haystack: $value, needle: 'T') === false
-			|| str_contains(haystack: $value, needle: 'Z') === false
-		) {
+		if ($this->looksLikeIsoTimestamp(value: $value) === false) {
 			return $this->convertValueToString(value: $value);
 		}
 
@@ -1621,6 +1854,21 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 			return $value;
 		}
 	}//end metadataValue()
+
+	/**
+	 * Whether a metadata value reads as an ISO 8601 UTC timestamp (a string holding a `T` and a `Z`).
+	 *
+	 * @param mixed $value The metadata value.
+	 *
+	 * @return bool True for a string with both markers.
+	 *
+	 * @psalm-assert-if-true string $value
+	 */
+	private function looksLikeIsoTimestamp(mixed $value): bool {
+		return is_string($value) === true
+			&& str_contains(haystack: $value, needle: 'T') === true
+			&& str_contains(haystack: $value, needle: 'Z') === true;
+	}//end looksLikeIsoTimestamp()
 
 	/**
 	 * The export value of an object's property column.
@@ -1643,12 +1891,24 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 		}
 
 		$value = $objectData[$header] ?? null;
-		if (isset($this->maskedColumns[$header]) === true && $value !== null && $value !== '') {
+		if ($this->isMaskedValue(header: $header, value: $value) === true) {
 			return ExplicitReveal::mask(value: $value);
 		}
 
 		return $this->convertValueToString(value: $value);
 	}//end propertyValue()
+
+	/**
+	 * Whether a property value is written masked: its column is an explicit-reveal one and the value is not empty.
+	 *
+	 * @param string $header The property column.
+	 * @param mixed  $value  The property value.
+	 *
+	 * @return bool True when the value is masked.
+	 */
+	private function isMaskedValue(string $header, mixed $value): bool {
+		return isset($this->maskedColumns[$header]) === true && $value !== null && $value !== '';
+	}//end isMaskedValue()
 
 	/**
 	 * Resolve the language list to use for translatable column emission.
@@ -1680,31 +1940,47 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 * @return string|null The language slot value, or null if not present.
 	 */
 	private function extractLanguageSlot(array $objectData, string $header): ?string {
-		$underscore = strrpos($header, '_');
-		if ($underscore === false || $underscore === 0) {
+		$pair = $this->splitLanguageHeader(header: $header);
+		if ($pair === null) {
 			return null;
 		}
 
-		$field = substr($header, 0, $underscore);
-		$long = substr($header, $underscore + 1);
-		if ($field === '' || $long === ''
-			|| preg_match('/^[a-zA-Z][a-zA-Z0-9-]{0,15}$/D', $long) !== 1
-		) {
+		$value = $objectData[$pair['field']] ?? null;
+		if (is_array($value) === false) {
 			return null;
 		}
 
-		$value = $objectData[$field] ?? null;
-		if (is_array($value) === false || isset($value[$long]) === false) {
-			return null;
-		}
-
-		$slotValue = $value[$long];
+		$slotValue = $value[$pair['lang']] ?? null;
 		if (is_scalar($slotValue) === true) {
 			return (string)$slotValue;
 		}
 
 		return null;
 	}//end extractLanguageSlot()
+
+	/**
+	 * Split a `field_lang` header into its field and language code.
+	 *
+	 * The language code follows the last underscore and is a BCP-47-like tag of
+	 * at most 16 characters; the field before it must not be empty.
+	 *
+	 * @param string $header The header name (field_lang).
+	 *
+	 * @return array{field: string, lang: string}|null The pair, or null when the header has none.
+	 */
+	private function splitLanguageHeader(string $header): ?array {
+		$underscore = strrpos($header, '_');
+		if ($underscore === false || $underscore === 0) {
+			return null;
+		}
+
+		$lang = substr($header, $underscore + 1);
+		if (preg_match('/^[a-zA-Z][a-zA-Z0-9-]{0,15}$/D', $lang) !== 1) {
+			return null;
+		}
+
+		return ['field' => substr($header, 0, $underscore), 'lang' => $lang];
+	}//end splitLanguageHeader()
 
 	/**
 	 * Convert a value to a string representation
@@ -1722,27 +1998,29 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 			return var_export($value, true);
 		}
 
-		if (is_scalar($value) === true) {
-			return (string)$value;
-		}
-
-		if (is_array($value) === true) {
-			// Convert array to JSON string.
+		if (self::exportsAsJson(value: $value) === true) {
+			// Arrays and objects without a string form become a JSON string.
 			return json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 		}
 
-		if (is_object($value) === true) {
-			if (method_exists(object_or_class: $value, method: '__toString') === true) {
-				return (string)$value;
-			}
-
-			// Convert object to JSON string.
-			return json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-		}
-
-		// Fallback for any other type.
+		// Scalars, objects with __toString and any other type.
 		return (string)$value;
 	}//end convertValueToString()
+
+	/**
+	 * Whether a cell value is written as JSON: an array, or an object without __toString.
+	 *
+	 * @param mixed $value The cell value.
+	 *
+	 * @return bool True when the value is JSON-encoded.
+	 */
+	private static function exportsAsJson(mixed $value): bool {
+		if (is_array($value) === true) {
+			return true;
+		}
+
+		return is_object($value) === true && method_exists(object_or_class: $value, method: '__toString') === false;
+	}//end exportsAsJson()
 
 	/**
 	 * Check if a schema property contains UUID references to other objects
@@ -1757,28 +2035,27 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 * @return bool True if the property contains UUID references
 	 */
 	private function isRelationProperty(array $property): bool {
-		$format = $property['format'] ?? '';
-		$ref = $property['$ref'] ?? '';
-		$type = $property['type'] ?? '';
-
 		// Single UUID reference: format is 'uuid' or has a non-empty $ref.
-		if ($format === 'uuid' || (empty($ref) === false)) {
+		if (self::referencesByUuid(definition: $property) === true) {
 			return true;
 		}
 
 		// Array of UUID references: items have format 'uuid' or non-empty $ref.
-		if ($type === 'array' && isset($property['items']) === true) {
-			$items = $property['items'];
-			$itemFormat = $items['format'] ?? '';
-			$itemRef = $items['$ref'] ?? '';
-
-			if ($itemFormat === 'uuid' || (empty($itemRef) === false)) {
-				return true;
-			}
-		}
-
-		return false;
+		$items = $property['items'] ?? null;
+		return ($property['type'] ?? '') === 'array' && is_array($items) === true
+			&& self::referencesByUuid(definition: $items) === true;
 	}//end isRelationProperty()
+
+	/**
+	 * Whether a property or items definition holds a UUID reference: format 'uuid' or a non-empty $ref.
+	 *
+	 * @param array $definition The property or items definition.
+	 *
+	 * @return bool True when it references another object by UUID.
+	 */
+	private static function referencesByUuid(array $definition): bool {
+		return ($definition['format'] ?? '') === 'uuid' || empty($definition['$ref'] ?? '') === false;
+	}//end referencesByUuid()
 
 	/**
 	 * Collect UUIDs from a property value into a flat array
@@ -1846,15 +2123,8 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 		}
 
 		if (is_string($value) === true) {
-			// Try to decode as JSON array first.
-			$decoded = json_decode($value, true);
-			if (is_array($decoded) === true) {
-				return $this->namesOfList(items: $decoded, uuidToNameMap: $uuidToNameMap);
-			}
-
-			// Single UUID string → single name.
-			return $uuidToNameMap[$value] ?? $value;
-		}//end if
+			return $this->namesOfString(value: $value, uuidToNameMap: $uuidToNameMap);
+		}
 
 		if (is_array($value) === true) {
 			return $this->namesOfList(items: $value, uuidToNameMap: $uuidToNameMap);
@@ -1862,6 +2132,24 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 
 		return $this->convertValueToString(value: $value);
 	}//end resolveUuidsToNames()
+
+	/**
+	 * A string value's name(s): a JSON-encoded array of UUIDs as a JSON array of names,
+	 * else the single UUID's name (the UUID itself when no name is known).
+	 *
+	 * @param string $value         The UUID or JSON-encoded array of UUIDs.
+	 * @param array  $uuidToNameMap Map of UUID to name.
+	 *
+	 * @return string The resolved name(s).
+	 */
+	private function namesOfString(string $value, array $uuidToNameMap): string {
+		$decoded = json_decode($value, true);
+		if (is_array($decoded) === true) {
+			return $this->namesOfList(items: $decoded, uuidToNameMap: $uuidToNameMap);
+		}
+
+		return $uuidToNameMap[$value] ?? $value;
+	}//end namesOfString()
 
 	/**
 	 * A list of UUIDs as a JSON array of names; empty strings are dropped.

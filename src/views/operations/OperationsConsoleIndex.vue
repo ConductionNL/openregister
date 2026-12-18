@@ -450,7 +450,11 @@ export default {
 		 */
 		ruleColumns() {
 			return [
-				{ key: 'ruleId', label: t('openregister', 'Rule'), cellClass: 'cn-cell--wrap' },
+				{
+					key: 'ruleId',
+					label: t('openregister', 'Rule'),
+					cellClass: 'cn-cell--wrap',
+				},
 				{ key: 'schemaSlug', label: t('openregister', 'Schema') },
 				{ key: 'lastError', label: t('openregister', 'Last error') },
 				{ key: 'lastErrorAt', label: t('openregister', 'When') },
@@ -465,7 +469,11 @@ export default {
 		 */
 		runColumns() {
 			return [
-				{ key: 'name', label: t('openregister', 'Job'), cellClass: 'cn-cell--wrap' },
+				{
+					key: 'name',
+					label: t('openregister', 'Job'),
+					cellClass: 'cn-cell--wrap',
+				},
 				{ key: 'started', label: t('openregister', 'Started') },
 				{ key: 'duration', label: t('openregister', 'Took') },
 				{ key: 'outcome', label: t('openregister', 'Outcome') },
@@ -519,8 +527,14 @@ export default {
 		 */
 		maintenanceActions() {
 			return [
-				['search-index-rebuild', t('openregister', 'Rebuild the search index')],
-				['cache-clear-and-warm', t('openregister', 'Clear and warm the cache')],
+				[
+					'search-index-rebuild',
+					t('openregister', 'Rebuild the search index'),
+				],
+				[
+					'cache-clear-and-warm',
+					t('openregister', 'Clear and warm the cache'),
+				],
 				['consistency-check', t('openregister', 'Check the data')],
 			].map(([slug, label]) => ({ slug, label }))
 		},
@@ -543,7 +557,9 @@ export default {
 		 * @return {string} The cell class
 		 */
 		cellClass(row, col) {
-			return ['failure', 'lastError', 'message'].includes(col.key) ? 'failureCell cn-cell--wrap' : ''
+			return ['failure', 'lastError', 'message'].includes(col.key)
+				? 'failureCell cn-cell--wrap'
+				: ''
 		},
 
 		/**
@@ -633,7 +649,10 @@ export default {
 			try {
 				await this.loadAll()
 			} catch {
-				this.error = t('openregister', 'The console could not be read. Try again, or check the server log.')
+				this.error = t(
+					'openregister',
+					'The console could not be read. Try again, or check the server log.',
+				)
 			} finally {
 				this.loading = false
 			}
@@ -834,13 +853,18 @@ export default {
 		 * @spec openspec/specs/operations-console/spec.md#requirement-maintenance-mode-closes-the-instance-without-locking-administration-out-req-aoc-006
 		 */
 		async enterMaintenance() {
-			await this.perform({ acting: 'maintenance', field: 'message' }, async () => {
-				const answer = await axios.post(
-					generateUrl('/apps/openregister/api/v1/operations/maintenance'),
-					{ message: this.maintenance.message || undefined },
-				)
-				this.maintenance = answer.data
-			})
+			await this.perform(
+				{ acting: 'maintenance', field: 'message' },
+				async () => {
+					const answer = await axios.post(
+						generateUrl(
+							'/apps/openregister/api/v1/operations/maintenance',
+						),
+						{ message: this.maintenance.message || undefined },
+					)
+					this.maintenance = answer.data
+				},
+			)
 		},
 
 		/**
@@ -850,12 +874,17 @@ export default {
 		 * @spec openspec/specs/operations-console/spec.md#requirement-maintenance-mode-closes-the-instance-without-locking-administration-out-req-aoc-006
 		 */
 		async leaveMaintenance() {
-			await this.perform({ acting: 'maintenance', field: 'message' }, async () => {
-				const answer = await axios.delete(
-					generateUrl('/apps/openregister/api/v1/operations/maintenance'),
-				)
-				this.maintenance = answer.data
-			})
+			await this.perform(
+				{ acting: 'maintenance', field: 'message' },
+				async () => {
+					const answer = await axios.delete(
+						generateUrl(
+							'/apps/openregister/api/v1/operations/maintenance',
+						),
+					)
+					this.maintenance = answer.data
+				},
+			)
 		},
 
 		/**

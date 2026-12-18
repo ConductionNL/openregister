@@ -32,6 +32,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Service\Object\SaveObject\LinkedEntityPropertyHandler
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class LinkedEntityIdsMergeTest extends TestCase {
 

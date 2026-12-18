@@ -34,6 +34,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\Audit\ContentReportService
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ContentReportServiceConfigFallbackTest extends TestCase {
 

@@ -2,7 +2,7 @@
 
 exports[`ImportRegister import summary lists the supported file types before a file is picked 1`] = `
 "<div class="fileTypes">
-  <p class="fileTypesTitle">t:Supported file types:</p>
+  <p class="fileTypesTitle">t:Supported file types: </p>
   <ul class="fileTypesList">
     <li><strong>JSON</strong> - Register configuration and objects.<br><em>You can create or update objects for multiple schemas at once.</em></li>
     <li><strong>Excel</strong> (.xlsx, .xls) - Objects data.<br><em>You can create or update objects for multiple schemas at once.</em></li>

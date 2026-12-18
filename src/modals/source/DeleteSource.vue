@@ -12,12 +12,20 @@ import { navigationStore, sourceStore } from '../../store/store.js'
 		:loading="loading"
 		:showConfirm="!success"
 		successText="Source successfully deleted"
-		:closeLabel="success ? t('openregister', 'Close') : t('openregister', 'Cancel')"
+		:closeLabel="
+			success ? t('openregister', 'Close') : t('openregister', 'Cancel')
+		"
 		:confirmLabel="t('openregister', 'Delete')"
 		@cancel="closeDialog"
 		@confirm="deleteSource()">
 		<p v-if="!success">
-			{{ t('openregister', 'Do you want to permanently delete {name}? This action cannot be undone.', { name: sourceStore.sourceItem?.title }) }}
+			{{
+				t(
+					'openregister',
+					'Do you want to permanently delete {name}? This action cannot be undone.',
+					{ name: sourceStore.sourceItem?.title },
+				)
+			}}
 		</p>
 	</ConfirmDialogFrame>
 </template>
@@ -44,11 +52,10 @@ export default {
 		async deleteSource() {
 			this.loading = true
 
-			settleConfirmRequest(
-				this,
-				sourceStore.deleteSource({ ...sourceStore.sourceItem }),
-				'An error occurred while deleting the source',
-			)
+			settleConfirmRequest(this, {
+				request: sourceStore.deleteSource({ ...sourceStore.sourceItem }),
+				failure: 'An error occurred while deleting the source',
+			})
 		},
 	},
 }

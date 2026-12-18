@@ -164,6 +164,7 @@ class FormSubmitService implements FormSubmitServiceInterface {
 	 *
 	 * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-writing-several-objects-must-commit-all-or-none
 	 */
+	#[\Override]
 	public function submit(FormSubmission $submission, ?string $idempotencyKey = null): array {
 		return $this->submitKeyed(submission: $submission, key: trim((string)$idempotencyKey));
 	}//end submit()
@@ -181,6 +182,7 @@ class FormSubmitService implements FormSubmitServiceInterface {
 	 *
 	 * @spec openspec/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
 	 */
+	#[\Override]
 	public function saveDraft(FormSubmission $submission): array {
 		$owner = DraftOwner::resolve(subject: $submission->subject, owner: $submission->owner);
 		if ($owner === null) {
@@ -382,6 +384,7 @@ class FormSubmitService implements FormSubmitServiceInterface {
 	 *
 	 * @spec openspec/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
 	 */
+	#[\Override]
 	public function isOwnerOfDraft(array $destination, FormSubmitter $submitter): bool {
 		$pair = $this->destinationOrNull(destination: $destination);
 		if ($pair === null || $submitter->draftId === null) {
@@ -436,6 +439,7 @@ class FormSubmitService implements FormSubmitServiceInterface {
 	 *
 	 * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
 	 */
+	#[\Override]
 	public function readDraft(array $destination, FormSubmitter $submitter): array {
 		$register = $this->register(reference: $destination['register'] ?? null);
 		$schema = $this->schema(reference: $destination['schema'] ?? null);
@@ -466,6 +470,7 @@ class FormSubmitService implements FormSubmitServiceInterface {
 	 *
 	 * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
 	 */
+	#[\Override]
 	public function findDraft(array $destination, FormSubmitter $submitter, array $match = []): ?array {
 		$owner = DraftOwner::resolve(subject: $submitter->subject, owner: $submitter->owner);
 		$pair  = $this->destinationOrNull(destination: $destination);

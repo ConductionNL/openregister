@@ -65,6 +65,7 @@ class TaskTransitionedEvent extends AbstractTaskEvent {
 	 *
 	 * @spec openspec/specs/flow-user-task-node/spec.md#requirement-the-run-continues-on-task-terminality-never-on-a-nudge
 	 */
+	#[\Override]
 	public function getTask(): Task {
 		return $this->task;
 	}//end getTask()

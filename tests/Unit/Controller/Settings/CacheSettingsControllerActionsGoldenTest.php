@@ -47,6 +47,7 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\OpenRegister\Controller\Settings\CacheSettingsController
  * @uses \OCA\OpenRegister\Controller\Support\CacheSettingsControllerServices
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class CacheSettingsControllerActionsGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/cache-settings-actions-golden.json';

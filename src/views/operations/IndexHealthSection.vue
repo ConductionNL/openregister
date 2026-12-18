@@ -12,8 +12,15 @@
 		<h2>{{ t('openregister', 'Index') }}</h2>
 
 		<div class="indexHealthBar">
-			<NcButton :disabled="checking" data-testid="index-health-check" @click="check">
-				{{ checking ? t('openregister', 'Running') : t('openregister', 'Run now') }}
+			<NcButton
+				:disabled="checking"
+				data-testid="index-health-check"
+				@click="check">
+				{{
+					checking
+						? t('openregister', 'Running')
+						: t('openregister', 'Run now')
+				}}
 			</NcButton>
 		</div>
 
@@ -30,7 +37,10 @@
 				</tr>
 			</thead>
 			<tbody>
-				<tr v-for="finding in findings" :key="finding.slug" :data-testid="`index-probe-${finding.slug}`">
+				<tr
+					v-for="finding in findings"
+					:key="finding.slug"
+					:data-testid="`index-probe-${finding.slug}`">
 					<td>
 						<strong>{{ finding.title }}</strong>
 						<div class="indexHealthMuted">
@@ -38,10 +48,16 @@
 						</div>
 					</td>
 					<td :data-testid="`index-probe-count-${finding.slug}`">
-						{{ finding.unavailable ? t('openregister', 'Not available') : finding.count }}
+						{{
+							finding.unavailable
+								? t('openregister', 'Not available')
+								: finding.count
+						}}
 					</td>
 					<td>
-						<span v-if="finding.unavailable" class="indexHealthMuted">{{ finding.unavailable }}</span>
+						<span v-if="finding.unavailable" class="indexHealthMuted">{{
+							finding.unavailable
+						}}</span>
 						<template v-else-if="finding.count > 0">
 							<NcButton
 								variant="tertiary"
@@ -57,7 +73,10 @@
 								@click="apply(finding.slug)">
 								{{ t('openregister', 'Apply') }}
 							</NcButton>
-							<p v-if="plans[finding.slug]" class="indexHealthPlan" :data-testid="`index-probe-plan-${finding.slug}`">
+							<p
+								v-if="plans[finding.slug]"
+								class="indexHealthPlan"
+								:data-testid="`index-probe-plan-${finding.slug}`">
 								{{ planText(finding.slug) }}
 							</p>
 						</template>
@@ -95,8 +114,13 @@
 		<div v-if="run" class="indexHealthRun" data-testid="index-reindex-run">
 			<span>{{ t('openregister', 'Progress') }}:</span>
 			<strong data-testid="index-reindex-progress">{{ progressLabel }}</strong>
-			<span v-if="runFailed > 0">{{ t('openregister', 'Failed') }}: {{ runFailed }}</span>
-			<NcButton variant="tertiary" data-testid="index-reindex-refresh" @click="refreshRun">
+			<span v-if="runFailed > 0"
+				>{{ t('openregister', 'Failed') }}: {{ runFailed }}</span
+			>
+			<NcButton
+				variant="tertiary"
+				data-testid="index-reindex-refresh"
+				@click="refreshRun">
 				{{ t('openregister', 'Refresh') }}
 			</NcButton>
 		</div>
@@ -167,7 +191,9 @@ export default {
 			this.checking = true
 			this.error = null
 			try {
-				const answer = await axios.get(generateUrl('/apps/openregister/api/operations/consistency'))
+				const answer = await axios.get(
+					generateUrl('/apps/openregister/api/operations/consistency'),
+				)
 				this.findings = indexFindings(answer.data)
 				this.plans = {}
 			} catch (error) {
@@ -187,7 +213,10 @@ export default {
 		async preview(slug) {
 			this.error = null
 			try {
-				const answer = await axios.get(generateUrl('/apps/openregister/api/operations/repair-plan'), { params: { check: slug } })
+				const answer = await axios.get(
+					generateUrl('/apps/openregister/api/operations/repair-plan'),
+					{ params: { check: slug } },
+				)
 				this.plans = { ...this.plans, [slug]: answer.data }
 			} catch (error) {
 				this.error = error?.response?.data?.message || error.message
@@ -205,7 +234,10 @@ export default {
 			this.repairing = slug
 			this.error = null
 			try {
-				await axios.post(generateUrl('/apps/openregister/api/operations/repair'), { check: slug })
+				await axios.post(
+					generateUrl('/apps/openregister/api/operations/repair'),
+					{ check: slug },
+				)
 				await this.check()
 			} catch (error) {
 				this.error = error?.response?.data?.message || error.message
@@ -231,7 +263,11 @@ export default {
 		 * @return {object} The body.
 		 */
 		reindexRequest() {
-			return reindexBody({ register: this.register, schema: this.schema, ids: this.ids })
+			return reindexBody({
+				register: this.register,
+				schema: this.schema,
+				ids: this.ids,
+			})
 		},
 
 		/**
@@ -244,7 +280,10 @@ export default {
 			this.starting = true
 			this.error = null
 			try {
-				const answer = await axios.post(generateUrl('/apps/openregister/api/operations/reindex'), this.reindexRequest())
+				const answer = await axios.post(
+					generateUrl('/apps/openregister/api/operations/reindex'),
+					this.reindexRequest(),
+				)
 				this.run = answer.data
 				this.runDetails = null
 			} catch (error) {
@@ -262,9 +301,12 @@ export default {
 		 */
 		async refreshRun() {
 			try {
-				const answer = await axios.get(generateUrl('/apps/openregister/api/operations/runs'), {
-					params: { job: REINDEX_JOB, hours: 24, limit: 1 },
-				})
+				const answer = await axios.get(
+					generateUrl('/apps/openregister/api/operations/runs'),
+					{
+						params: { job: REINDEX_JOB, hours: 24, limit: 1 },
+					},
+				)
 				this.runDetails = answer.data?.results?.[0]?.details || null
 			} catch (error) {
 				this.error = error?.response?.data?.message || error.message

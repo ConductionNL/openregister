@@ -73,6 +73,7 @@ class GenerateVapidKeys extends Command {
 	 *
 	 * @spec openspec/specs/web-push-delivery/spec.md
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:web-push:generate-vapid')
 			->setDescription('Generate and store the VAPID keypair used to sign Web Push payloads.')
@@ -97,6 +98,7 @@ class GenerateVapidKeys extends Command {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) minishlink/web-push only offers VAPID key creation as a static call.
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$force = (bool)$input->getOption('force');
 		$existing = $this->appConfig->getValueString(self::APP_ID, WebPushService::VAPID_PUBLIC_KEY, '');

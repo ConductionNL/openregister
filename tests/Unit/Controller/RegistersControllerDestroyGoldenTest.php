@@ -71,6 +71,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Configuration\RegisterBundleBinding
  * @uses \OCA\OpenRegister\Service\Configuration\RegisterBundles
  * @uses \OCA\OpenRegister\Service\MigrationPack\MigrationPackDefinitions
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class RegistersControllerDestroyGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/registers-destroy-golden.json';

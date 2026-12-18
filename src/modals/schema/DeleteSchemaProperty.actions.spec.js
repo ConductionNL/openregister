@@ -30,11 +30,16 @@ const { navigationStore, schemaStore } = jest.requireMock('../../store/store.js'
  */
 function dialog() {
 	const vm = { ...DeleteSchemaProperty.data.call({}) }
-	for (const [name, fn] of Object.entries(DeleteSchemaProperty.methods)) vm[name] = fn.bind(vm)
+	for (const [name, fn] of Object.entries(DeleteSchemaProperty.methods))
+		vm[name] = fn.bind(vm)
 	return vm
 }
 
-const flush = () => new Promise((resolve) => jest.requireActual('timers').setImmediate(resolve))
+function flush() {
+	return new Promise((resolve) =>
+		jest.requireActual('timers').setImmediate(resolve),
+	)
+}
 
 beforeEach(() => {
 	jest.clearAllMocks()
@@ -106,11 +111,21 @@ describe('DeleteSchemaProperty.deleteProperty', () => {
 describe('DeleteSchemaProperty.closeModal', () => {
 	it('closes the modal, forgets the property and resets the state', () => {
 		const vm = dialog()
-		Object.assign(vm, { success: true, error: 'x', objects: [{ id: 1 }], isUpdated: true })
+		Object.assign(vm, {
+			success: true,
+			error: 'x',
+			objects: [{ id: 1 }],
+			isUpdated: true,
+		})
 		vm.closeModal()
 		expect(navigationStore.setModal).toHaveBeenCalledWith(null)
 		expect(schemaStore.setSchemaPropertyKey).toHaveBeenCalledWith(null)
-		expect(vm).toMatchObject({ success: null, error: false, objects: [], isUpdated: false })
+		expect(vm).toMatchObject({
+			success: null,
+			error: false,
+			objects: [],
+			isUpdated: false,
+		})
 	})
 
 	it('cancels a pending automatic close', () => {

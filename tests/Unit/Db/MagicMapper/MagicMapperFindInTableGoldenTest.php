@@ -24,6 +24,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Exception\ObjectLookupFailedException;
+use OCA\OpenRegister\Db\MagicMapper\ReadPosture;
+use OCA\OpenRegister\Db\MagicMapper\MagicReadTable;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperLookups;
@@ -48,6 +50,7 @@ use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Db\MagicMapper\TableFilterRun;
 
 /**
  * @covers \OCA\OpenRegister\Db\MagicMapper
@@ -297,7 +300,14 @@ class MagicMapperFindInTableGoldenTest extends TestCase {
 
 		$search = $this->createMock(MagicSearchHandler::class);
 		$search->method('applyAccessControlToQuery')->willReturnCallback(
-			function (IQueryBuilder $qb, Schema $schema, bool $_rbac = true, bool $_multitenancy = true, ?int $registerId = null, ?string $tableName = null): void {
+			function (TableFilterRun $run, ReadPosture $posture): void {
+				$qb    = $run->qb;
+				$table = $run->table;
+				$schema = $table->schema;
+				$_rbac = $posture->rbac;
+				$_multitenancy = $posture->multitenancy;
+				$registerId = $table->registerId;
+				$tableName = $table->tableName;
 				$this->events[] = ['accessControl' => [$schema->getId(), $_rbac, $_multitenancy, $registerId, $tableName]];
 			}
 		);

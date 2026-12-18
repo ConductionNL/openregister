@@ -17,9 +17,7 @@
 						:primary="true"
 						:menuName="t('openregister', 'Actions')">
 						<template #icon>
-							<LockOutline
-								v-if="lockInfo"
-								:size="20" />
+							<LockOutline v-if="lockInfo" :size="20" />
 							<DotsHorizontal v-else :size="20" />
 						</template>
 						<NcActionButton
@@ -42,9 +40,7 @@
 						<NcActionButton
 							v-if="lockInfo"
 							closeAfterClick
-							@click="
-								unlockRecord()
-							">
+							@click="unlockRecord()">
 							<template #icon>
 								<LockOpenOutline :size="20" />
 							</template>
@@ -109,10 +105,7 @@
 					</NcActions>
 				</div>
 
-				<NcNoteCard
-					v-if="lockInfo"
-					type="warning"
-					:showClose="false">
+				<NcNoteCard v-if="lockInfo" type="warning" :showClose="false">
 					<template #icon>
 						<LockOutline :size="20" />
 					</template>
@@ -345,13 +338,22 @@
 										</div>
 									</template>
 									<template #subname>
-										{{ attachment?.type || t('openregister', 'No type') }}
+										{{
+											attachment?.type
+											|| t('openregister', 'No type')
+										}}
 										<!-- The SHA-256 sealed when the file was published (published-file-digest 2.5). -->
 										<span
-											v-if="attachment?.publishedDigest?.sha256"
+											v-if="
+												attachment?.publishedDigest?.sha256
+											"
 											class="fileDigest"
-											:title="attachment.publishedDigest.sha256">
-											{{ `SHA-256 ${attachment.publishedDigest.sha256.slice(0, 12)}…` }}
+											:title="
+												attachment.publishedDigest.sha256
+											">
+											{{
+												`SHA-256 ${attachment.publishedDigest.sha256.slice(0, 12)}…`
+											}}
 										</span>
 									</template>
 									<template #actions>
@@ -398,7 +400,9 @@
 									:size="64"
 									class="loadingIcon"
 									appearance="dark"
-									:name="t('openregister', 'Loading attachments…')" />
+									:name="
+										t('openregister', 'Loading attachments…')
+									" />
 							</div>
 						</AppTab>
 						<AppTab :title="t('openregister', 'Syncs')">
@@ -413,7 +417,9 @@
 								{{ t('openregister', 'No synchronizations found') }}
 							</div>
 						</AppTab>
-						<AppTab v-if="relationContext && linkedTypeShown('email')" :title="t('openregister', 'Emails')">
+						<AppTab
+							v-if="relationContext && linkedTypeShown('email')"
+							:title="t('openregister', 'Emails')">
 							<template #title>
 								{{ t('openregister', 'Emails') }}
 								<NcCounterBubble
@@ -426,7 +432,9 @@
 								:schema="relationContext.schema"
 								:objectId="relationContext.id" />
 						</AppTab>
-						<AppTab v-if="relationContext && linkedTypeShown('calendar')" :title="t('openregister', 'Events')">
+						<AppTab
+							v-if="relationContext && linkedTypeShown('calendar')"
+							:title="t('openregister', 'Events')">
 							<template #title>
 								{{ t('openregister', 'Events') }}
 								<NcCounterBubble
@@ -439,7 +447,9 @@
 								:schema="relationContext.schema"
 								:objectId="relationContext.id" />
 						</AppTab>
-						<AppTab v-if="relationContext && linkedTypeShown('contacts')" :title="t('openregister', 'Contacts')">
+						<AppTab
+							v-if="relationContext && linkedTypeShown('contacts')"
+							:title="t('openregister', 'Contacts')">
 							<template #title>
 								{{ t('openregister', 'Contacts') }}
 								<NcCounterBubble
@@ -452,7 +462,9 @@
 								:schema="relationContext.schema"
 								:objectId="relationContext.id" />
 						</AppTab>
-						<AppTab v-if="relationContext && linkedTypeShown('deck')" :title="t('openregister', 'Deck')">
+						<AppTab
+							v-if="relationContext && linkedTypeShown('deck')"
+							:title="t('openregister', 'Deck')">
 							<template #title>
 								{{ t('openregister', 'Deck') }}
 								<NcCounterBubble
@@ -465,7 +477,9 @@
 								:schema="relationContext.schema"
 								:objectId="relationContext.id" />
 						</AppTab>
-						<AppTab v-if="relationContext" :title="t('openregister', 'Relations')">
+						<AppTab
+							v-if="relationContext"
+							:title="t('openregister', 'Relations')">
 							<RelationsTab
 								:register="relationContext.register"
 								:schema="relationContext.schema"
@@ -478,7 +492,9 @@
 							record as anchor and shows only the verbs each row's `can`
 							allows. VTODO reminders stay in the Integrations tab (D-3).
 						-->
-						<AppTab v-if="relationContext" data-testid="record-tasks-tab">
+						<AppTab
+							v-if="relationContext"
+							data-testid="record-tasks-tab">
 							<template #title>
 								{{ t('openregister', 'Tasks') }}
 								<NcCounterBubble
@@ -573,17 +589,34 @@
 								data-testid="object-flow-runs">
 								<h3>{{ t('openregister', 'Runs') }}</h3>
 								<ul>
-									<li v-for="flowRun in flowRuns" :key="flowRun.run">
+									<li
+										v-for="flowRun in flowRuns"
+										:key="flowRun.run">
 										<router-link
-											:to="{ name: 'flow-run-detail', params: { uuid: flowRun.run } }">
-											{{ t('openregister', 'Run {id}', { id: flowRun.run.slice(0, 8) }) }}
+											:to="{
+												name: 'flow-run-detail',
+												params: { uuid: flowRun.run },
+											}">
+											{{
+												t('openregister', 'Run {id}', {
+													id: flowRun.run.slice(0, 8),
+												})
+											}}
 										</router-link>
 										<span
 											v-if="flowRun.nodes.length"
-											class="objectFlowRuns__nodes">{{ flowRun.nodes.join(' › ') }}</span>
+											class="objectFlowRuns__nodes"
+											>{{ flowRun.nodes.join(' › ') }}</span
+										>
 										<span
 											v-if="flowRun.lastAt"
-											class="objectFlowRuns__when">{{ new Date(flowRun.lastAt).toLocaleString() }}</span>
+											class="objectFlowRuns__when"
+											>{{
+												new Date(
+													flowRun.lastAt,
+												).toLocaleString()
+											}}</span
+										>
 									</li>
 								</ul>
 							</section>
@@ -658,7 +691,9 @@
 							preview, promote and discard; a promotion replaces the
 							published object shown here.
 						-->
-						<AppTab v-if="relationContext" :title="t('openregister', 'Drafts')">
+						<AppTab
+							v-if="relationContext"
+							:title="t('openregister', 'Drafts')">
 							<DraftsTab
 								:register="relationContext.register"
 								:schema="relationContext.schema"
@@ -732,13 +767,29 @@ import AppTabs from '../../components/tabs/AppTabs.vue'
 import ObjectRelationItem from './ObjectRelationItem.vue'
 import * as nextcloudFiles from '../../composables/nextcloudFiles.js'
 import { ensureTypeWithSlugs, slugsOfPair } from '../../store/objectTypeSlugs.js'
-import { navigationStore, objectStore, registerStore, schemaStore } from '../../store/store.js'
-import { integrationInclude, linkedTypeShown, schemaLinkedTypes } from './linkedTypeTabs.js'
+import {
+	navigationStore,
+	objectStore,
+	registerStore,
+	schemaStore,
+} from '../../store/store.js'
+import {
+	integrationInclude,
+	linkedTypeShown,
+	schemaLinkedTypes,
+} from './linkedTypeTabs.js'
 import { breaksLock } from './lockBreak.js'
 import { objectDataJson } from './objectDataJson.js'
 import { flowRunsOf } from './objectFlowRuns.js'
 import { handoffsPath, offeredHandoffs } from './objectHandoffs.js'
-import { canTranslate, registerLanguages, sameRecord, translatableProperties, withAllLanguages, withTranslations } from './objectTranslation.js'
+import {
+	canTranslate,
+	registerLanguages,
+	sameRecord,
+	translatableProperties,
+	withAllLanguages,
+	withTranslations,
+} from './objectTranslation.js'
 import {
 	fetchRecordCan,
 	followProps,
@@ -884,11 +935,22 @@ function lockNoticeText(lock) {
 	const date = lockExpiry(lock)
 	if (lock.process) {
 		return date
-			? t('openregister', 'This object is locked by {user} for process {process} until {date}', { user: lock.user, process: lock.process, date })
-			: t('openregister', 'This object is locked by {user} for process {process}', { user: lock.user, process: lock.process })
+			? t(
+					'openregister',
+					'This object is locked by {user} for process {process} until {date}',
+					{ user: lock.user, process: lock.process, date },
+				)
+			: t(
+					'openregister',
+					'This object is locked by {user} for process {process}',
+					{ user: lock.user, process: lock.process },
+				)
 	}
 	return date
-		? t('openregister', 'This object is locked by {user} until {date}', { user: lock.user, date })
+		? t('openregister', 'This object is locked by {user} until {date}', {
+				user: lock.user,
+				date,
+			})
 		: t('openregister', 'This object is locked by {user}', { user: lock.user })
 }
 
@@ -900,7 +962,9 @@ function lockNoticeText(lock) {
  */
 function lockExpiry(lock) {
 	const expires = lock.expiration ? new Date(lock.expiration) : null
-	return expires && !Number.isNaN(expires.getTime()) ? expires.toLocaleString() : ''
+	return expires && !Number.isNaN(expires.getTime())
+		? expires.toLocaleString()
+		: ''
 }
 
 /**
@@ -913,9 +977,15 @@ function lockExpiry(lock) {
  */
 function handoffDoneMessage(data, handoff) {
 	if (data?.status === 'parked') {
-		return t('openregister', 'Queued until an app that can receive {kind} is installed.', { kind: handoff.kind })
+		return t(
+			'openregister',
+			'Queued until an app that can receive {kind} is installed.',
+			{ kind: handoff.kind },
+		)
 	}
-	return t('openregister', 'Handed over to {provider}.', { provider: handoff.provider || handoff.kind })
+	return t('openregister', 'Handed over to {provider}.', {
+		provider: handoff.provider || handoff.kind,
+	})
 }
 
 /**
@@ -926,7 +996,10 @@ function handoffDoneMessage(data, handoff) {
  * @return {Promise<{languages: Array, translatable: Array}>} The facts.
  */
 async function translationFacts(ctx) {
-	const [register, schema] = await Promise.all([translationRegister(ctx), translationSchema(ctx)])
+	const [register, schema] = await Promise.all([
+		translationRegister(ctx),
+		translationSchema(ctx),
+	])
 	return {
 		languages: registerLanguages(register),
 		translatable: translatableProperties(schema),
@@ -942,9 +1015,11 @@ async function translationFacts(ctx) {
  * @return {object|Promise<object>} The register.
  */
 function translationRegister(ctx) {
-	return sameRecord(registerStore.registerItem, ctx.register)
+	return (
+		sameRecord(registerStore.registerItem, ctx.register)
 		|| registerStore.registerRead(ctx.register)
 		|| readV1('registers', ctx.register)
+	)
 }
 
 /**
@@ -954,9 +1029,11 @@ function translationRegister(ctx) {
  * @return {object|Promise<object>} The schema.
  */
 function translationSchema(ctx) {
-	return sameRecord(schemaStore.schemaItem, ctx.schema)
+	return (
+		sameRecord(schemaStore.schemaItem, ctx.schema)
 		|| schemaStore.schemaRead(ctx.schema)
 		|| readV1('schemas', ctx.schema)
+	)
 }
 
 /**
@@ -988,7 +1065,9 @@ function failureMessage(error) {
  * @return {string} The URL.
  */
 function objectUrl(ctx, uuid) {
-	return generateUrl(`/apps/openregister/api/objects/${encodeURIComponent(ctx.register)}/${encodeURIComponent(ctx.schema)}/${encodeURIComponent(uuid)}`)
+	return generateUrl(
+		`/apps/openregister/api/objects/${encodeURIComponent(ctx.register)}/${encodeURIComponent(ctx.schema)}/${encodeURIComponent(uuid)}`,
+	)
 }
 
 /**
@@ -999,7 +1078,13 @@ function objectUrl(ctx, uuid) {
  * @return {Promise<object>} The answer's data.
  */
 function readV1(kind, id) {
-	return axios.get(generateUrl(`/apps/openregister/api/v1/${kind}/${encodeURIComponent(id)}`)).then(({ data }) => data)
+	return axios
+		.get(
+			generateUrl(
+				`/apps/openregister/api/v1/${kind}/${encodeURIComponent(id)}`,
+			),
+		)
+		.then(({ data }) => data)
 }
 
 /**
@@ -1175,13 +1260,15 @@ export default {
 		 * @spec openspec/changes/ai-translation-with-a-glossary/tasks.md
 		 */
 		canTranslateObject() {
-			return this.translation.key !== ''
+			return (
+				this.translation.key !== ''
 				&& this.translation.key === this.translationKey
 				&& canTranslate({
 					isAdmin: getCurrentUser()?.isAdmin === true,
 					languages: this.translation.languages,
 					translatable: this.translation.translatable,
 				})
+			)
 		},
 
 		/**
@@ -1204,7 +1291,10 @@ export default {
 		 */
 		followToggle() {
 			const item = objectStore?.objectItem
-			const context = this.followContext.id === recordAddress(item)?.id ? this.followContext : {}
+			const context =
+				this.followContext.id === recordAddress(item)?.id
+					? this.followContext
+					: {}
 			return followProps(item, context)
 		},
 
@@ -1470,12 +1560,20 @@ export default {
 		 */
 		handoffLabel(handoff) {
 			if (handoff.state === 'available') {
-				return t('openregister', 'Hand over to {provider}', { provider: handoff.provider || handoff.kind })
+				return t('openregister', 'Hand over to {provider}', {
+					provider: handoff.provider || handoff.kind,
+				})
 			}
 			if (handoff.state === 'queued') {
-				return t('openregister', 'Waiting for an app that can receive {kind}', { kind: handoff.kind })
+				return t(
+					'openregister',
+					'Waiting for an app that can receive {kind}',
+					{ kind: handoff.kind },
+				)
 			}
-			return t('openregister', 'Queue for an app that can receive {kind}', { kind: handoff.kind })
+			return t('openregister', 'Queue for an app that can receive {kind}', {
+				kind: handoff.kind,
+			})
 		},
 
 		/**
@@ -1509,11 +1607,17 @@ export default {
 		 */
 		async runHandoff(ctx, handoff) {
 			try {
-				const { data } = await axios.post(generateUrl(handoffsPath(ctx, handoff.id)))
+				const { data } = await axios.post(
+					generateUrl(handoffsPath(ctx, handoff.id)),
+				)
 				showSuccess(handoffDoneMessage(data, handoff))
 				await this.reloadAfterHandoff()
 			} catch (error) {
-				showError(t('openregister', 'Failed: {error}', { error: failureMessage(error) }))
+				showError(
+					t('openregister', 'Failed: {error}', {
+						error: failureMessage(error),
+					}),
+				)
 				await this.loadHandoffs()
 			}
 		},
@@ -1552,10 +1656,20 @@ export default {
 			}
 
 			// An administrator freeing another holder's lock breaks it, which the audit trail records.
-			const action = breaksLock(this.lockInfo, getCurrentUser()) ? 'lock/break' : 'unlock'
-			await axios.post(generateUrl(`/apps/openregister/api/v1/objects/${encodeURIComponent(ctx.register)}/${encodeURIComponent(ctx.schema)}/${encodeURIComponent(ctx.id)}/${action}`))
+			const action = breaksLock(this.lockInfo, getCurrentUser())
+				? 'lock/break'
+				: 'unlock'
+			await axios.post(
+				generateUrl(
+					`/apps/openregister/api/v1/objects/${encodeURIComponent(ctx.register)}/${encodeURIComponent(ctx.schema)}/${encodeURIComponent(ctx.id)}/${action}`,
+				),
+			)
 			const item = objectStore.objectItem
-			objectStore.setObjectItem({ ...item, locked: null, '@self': { ...(item['@self'] || {}), locked: null } })
+			objectStore.setObjectItem({
+				...item,
+				locked: null,
+				'@self': { ...(item['@self'] || {}), locked: null },
+			})
 		},
 
 		/**
@@ -1634,7 +1748,12 @@ export default {
 				objectStore.setObjectItem(saved)
 				return
 			}
-			showError(t('openregister', 'The translations could not be saved on the object.'))
+			showError(
+				t(
+					'openregister',
+					'The translations could not be saved on the object.',
+				),
+			)
 		},
 
 		/**
@@ -1647,7 +1766,11 @@ export default {
 		 * @spec openspec/changes/ai-translation-with-a-glossary/tasks.md
 		 */
 		async translatedRecord(target, result) {
-			const base = withAllLanguages(objectStore.objectItem, await this.allLanguagesOf(target), this.translation.translatable)
+			const base = withAllLanguages(
+				objectStore.objectItem,
+				await this.allLanguagesOf(target),
+				this.translation.translatable,
+			)
 			return base === null ? null : withTranslations(base, result)
 		},
 
@@ -1673,7 +1796,10 @@ export default {
 		 */
 		async allLanguagesOf(target) {
 			try {
-				const response = await axios.get(objectUrl(target.ctx, target.uuid), { params: { _translations: 'all' } })
+				const response = await axios.get(
+					objectUrl(target.ctx, target.uuid),
+					{ params: { _translations: 'all' } },
+				)
 				return response?.data ?? null
 			} catch {
 				return null
@@ -1696,7 +1822,7 @@ export default {
 
 			this.readMarkedFor = address.id
 			await this.$nextTick()
-			await sendReadState(address, 'PUT')
+			await sendReadState({ address, method: 'PUT' })
 		},
 
 		/**
@@ -1714,7 +1840,11 @@ export default {
 
 			const result = await downloadRecordPdf(address)
 			if (result.ok === false) {
-				showError(t('openregister', 'Export failed: {error}', { error: result.message }))
+				showError(
+					t('openregister', 'Export failed: {error}', {
+						error: result.message,
+					}),
+				)
 			}
 		},
 
@@ -1740,7 +1870,11 @@ export default {
 				return
 			}
 
-			this.followContext = { id: address.id, notifies: schemaNotifiesWatchers(schema), can }
+			this.followContext = {
+				id: address.id,
+				notifies: schemaNotifiesWatchers(schema),
+				can,
+			}
 			this.linkedTypes = schemaLinkedTypes(schema)
 		},
 
@@ -1775,7 +1909,10 @@ export default {
 			}
 
 			try {
-				return (await this.sharedSchemaRead(reference)) ?? await schemaStore.getSchema(reference)
+				return (
+					(await this.sharedSchemaRead(reference))
+					?? (await schemaStore.getSchema(reference))
+				)
 			} catch {
 				return null
 			}
@@ -1813,7 +1950,7 @@ export default {
 			}
 
 			// On a failure the user stays on the record, which is still read.
-			if (await sendReadState(address, 'DELETE') === false) {
+			if ((await sendReadState({ address, method: 'DELETE' })) === false) {
 				return
 			}
 
@@ -1861,9 +1998,17 @@ export default {
 			}
 
 			try {
-				const { data } = await axios.get(generateUrl('/apps/openregister/api/v1/flow-tasks'), {
-					params: { objectUuid: String(context.id), scope: 'all', isTerminal: 'false', limit: 1 },
-				})
+				const { data } = await axios.get(
+					generateUrl('/apps/openregister/api/v1/flow-tasks'),
+					{
+						params: {
+							objectUuid: String(context.id),
+							scope: 'all',
+							isTerminal: 'false',
+							limit: 1,
+						},
+					},
+				)
 				this.openTaskCount = Number(data?.total) || 0
 			} catch {
 				this.openTaskCount = null
@@ -2172,12 +2317,15 @@ export default {
 		 * @return {Promise<Array>} The page's rows (the store keeps the page)
 		 */
 		fetchAuditTrailPage() {
-			return objectStore.fetchAuditTrails(objectStore.currentType, objectStore.objectItem.id, {
-				_limit: this.pagination.auditTrails.limit,
-				_page: this.pagination.auditTrails.currentPage,
-			})
+			return objectStore.fetchAuditTrails(
+				objectStore.currentType,
+				objectStore.objectItem.id,
+				{
+					_limit: this.pagination.auditTrails.limit,
+					_page: this.pagination.auditTrails.currentPage,
+				},
+			)
 		},
-
 
 		/**
 		 * Fetch the object's relations for display (race-safe).
@@ -2262,7 +2410,14 @@ export default {
 		 */
 		relationTitle(relation) {
 			const self = relation?.['@self'] || {}
-			const names = [self.name, self.title, relation?.title, relation?.name, self.id, relation?.id]
+			const names = [
+				self.name,
+				self.title,
+				relation?.title,
+				relation?.name,
+				self.id,
+				relation?.id,
+			]
 			return String(names.find(Boolean) || '')
 		},
 

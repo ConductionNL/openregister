@@ -36,7 +36,7 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
-use OCA\OpenRegister\Kernel\Contracts\Search\AggregationCacheInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AggregationCacheInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Container\ContainerInterface;
@@ -82,6 +82,7 @@ class AggregationCacheInvalidationListener implements IEventListener {
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-openregister/tasks.md#task-20
 	 * @spec openspec/specs/aggregations-backend-native/spec.md#requirement-an-object-write-must-evict-the-aggregations-of-its-schema
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$object = $this->extractObject(event: $event);
 		if ($object !== null) {

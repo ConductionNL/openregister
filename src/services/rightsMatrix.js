@@ -39,12 +39,17 @@ const GRID_ROW_KEYS = ['value', 'group', 'actions']
  * @spec openspec/specs/rbac-scopes/spec.md
  */
 export function isGridRow(row) {
-	if (!isPlainObject(row) || Object.keys(row).some((key) => !GRID_ROW_KEYS.includes(key))) {
+	if (
+		!isPlainObject(row)
+		|| Object.keys(row).some((key) => !GRID_ROW_KEYS.includes(key))
+	) {
 		return false
 	}
-	return typeof row.value === 'string'
+	return (
+		typeof row.value === 'string'
 		&& typeof row.group === 'string'
 		&& Array.isArray(row.actions)
+	)
 }
 
 /**
@@ -174,7 +179,9 @@ export function rowsFromGrid(grid) {
 	for (const value of grid.values) {
 		for (const group of grid.groups) {
 			const key = cellKey(value, group)
-			const granted = grid.actions.filter((action) => (grid.cells[key] ?? []).includes(action))
+			const granted = grid.actions.filter((action) =>
+				(grid.cells[key] ?? []).includes(action),
+			)
 			if (granted.length > 0) {
 				rows.push({ value, group, actions: granted })
 				cellsByRow.push(key)
@@ -259,7 +266,10 @@ export function findingsByCell(text, cellsByRow) {
  */
 function findingParts(text) {
 	const body = text.replace(/^authorization\.matrix:\s*/, '')
-	return body.split(/\s+(?=Row \d+ )/).map((part) => part.trim()).filter(Boolean)
+	return body
+		.split(/\s+(?=Row \d+ )/)
+		.map((part) => part.trim())
+		.filter(Boolean)
 }
 
 /**
@@ -271,7 +281,10 @@ function findingParts(text) {
  * @spec openspec/specs/rbac-scopes/spec.md
  */
 export async function fetchMatrixPreview(schema, user) {
-	const url = generateUrl('/apps/openregister/api/v1/schemas/{schema}/authorization/matrix/preview', { schema })
+	const url = generateUrl(
+		'/apps/openregister/api/v1/schemas/{schema}/authorization/matrix/preview',
+		{ schema },
+	)
 	const { data } = await axios.get(url, { params: { user } })
 	return data
 }

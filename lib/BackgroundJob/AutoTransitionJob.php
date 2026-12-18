@@ -132,6 +132,7 @@ class AutoTransitionJob extends ActorForwardedJob {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	protected function runDeferred(DeferredListenerContext $context): void {
 		if ($this->actorIsUsable(userId: $context->getUserId()) === false) {
 			return;

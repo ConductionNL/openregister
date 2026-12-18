@@ -117,6 +117,7 @@ class RelationCascadeHandler implements SchemaReferenceResolverInterface {
 	 *
 	 * @spec openspec/specs/linked-entity-types/spec.md
 	 */
+	#[\Override]
 	public function resolveSchemaReference(string $reference, array $scope = []): ?string {
 		if (empty($reference) === true) {
 			return null;

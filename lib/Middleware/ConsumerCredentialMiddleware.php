@@ -115,6 +115,7 @@ class ConsumerCredentialMiddleware extends Middleware {
 	 *
 	 * @spec openspec/specs/auth-system/spec.md
 	 */
+	#[\Override]
 	public function beforeController($controller, $methodName): void {
 		$this->refusedHere = false;
 		$onApi = str_contains((string) $this->request->getPathInfo(), '/api/');
@@ -159,6 +160,7 @@ class ConsumerCredentialMiddleware extends Middleware {
 	 *
 	 * @spec openspec/specs/auth-system/spec.md
 	 */
+	#[\Override]
 	public function afterException($controller, $methodName, Exception $exception): Response {
 		if ($this->refusedHere === false) {
 			throw $exception;

@@ -61,6 +61,7 @@ final class ViewSeeding implements ViewSeedInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-saved-views-for-the-sets-own-accounts
 	 */
+	#[\Override]
 	public function seed(string $uuid, array $data): void {
 		$view = $this->service->create(edit: $this->viewEdit(data: $data));
 		$view->setUuid($uuid);
@@ -77,6 +78,7 @@ final class ViewSeeding implements ViewSeedInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-saved-views-for-the-sets-own-accounts
 	 */
+	#[\Override]
 	public function reseed(string $uuid, array $data): void {
 		$this->service->revise(id: $uuid, edit: $this->viewEdit(data: $data));
 	}//end reseed()
@@ -90,6 +92,7 @@ final class ViewSeeding implements ViewSeedInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-saved-views-for-the-sets-own-accounts
 	 */
+	#[\Override]
 	public function stored(string $uuid): ?ViewInterface {
 		try {
 			return $this->mapper->find(id: $uuid, _rbac: false, _multitenancy: false);
@@ -107,6 +110,7 @@ final class ViewSeeding implements ViewSeedInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-saved-views-for-the-sets-own-accounts
 	 */
+	#[\Override]
 	public function remove(string $uuid): void {
 		$this->mapper->delete($this->mapper->find(id: $uuid, _rbac: false, _multitenancy: false));
 	}//end remove()

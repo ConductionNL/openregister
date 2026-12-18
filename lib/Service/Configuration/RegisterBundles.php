@@ -59,6 +59,7 @@ final class RegisterBundles implements RegisterBundlesInterface {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function uploadedBundle(array $params, ?array $files): array|JSONResponse {
 		return $this->configurations->getUploadedJson(data: $params, uploadedFiles: $files);
 	}//end uploadedBundle()
@@ -73,6 +74,7 @@ final class RegisterBundles implements RegisterBundlesInterface {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-bundle-uploaded-by-a-register-manager-stays-inside-that-register
 	 */
+	#[\Override]
 	public function refusalFor(Register $register, array $bundle): ?string {
 		return $this->binding->refusalFor(register: $register, bundle: $bundle);
 	}//end refusalFor()
@@ -87,6 +89,7 @@ final class RegisterBundles implements RegisterBundlesInterface {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function importBundle(array $bundle, BundleImport $import): array {
 		return $this->configurations->importFromJson(
 			data: $bundle,
@@ -108,6 +111,7 @@ final class RegisterBundles implements RegisterBundlesInterface {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function exportRegister(Register $register, bool $includeObjects): array {
 		return $this->configurations->exportConfig(input: $register, includeObjects: $includeObjects);
 	}//end exportRegister()

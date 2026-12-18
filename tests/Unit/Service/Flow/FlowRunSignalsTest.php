@@ -24,6 +24,7 @@ use ReflectionProperty;
  * @covers \OCA\OpenRegister\Service\Flow\FlowRunSignals
  * @uses   \OCA\OpenRegister\Service\Flow\FlowRunSignalService
  * @uses   \OCA\OpenRegister\Service\Flow\FlowRunAssignee
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class FlowRunSignalsTest extends TestCase {
 

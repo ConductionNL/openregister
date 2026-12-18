@@ -76,6 +76,7 @@ class ObjectMetricSource implements MetricSourceInterface {
 	 *
 	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-3.2
 	 */
+	#[\Override]
 	public function kind(): string {
 		// This source handles two kinds; the engine routes both here.
 		return 'objectCount';
@@ -91,6 +92,7 @@ class ObjectMetricSource implements MetricSourceInterface {
 	 *
 	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-3.2
 	 */
+	#[\Override]
 	public function collect(string $appId, MetricDescriptor $descriptor): array {
 		$source = $descriptor->source;
 		$help   = $descriptor->help ?? sprintf('%s for %s', $descriptor->kind, $source['schema'] ?? 'objects');

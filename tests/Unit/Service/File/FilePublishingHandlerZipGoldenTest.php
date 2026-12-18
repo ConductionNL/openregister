@@ -52,6 +52,7 @@ use ZipArchive;
  * @uses \OCA\OpenRegister\Db\FileDigest
  * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class FilePublishingHandlerZipGoldenTest extends TestCase {
 	use PassThroughDigestsTrait;

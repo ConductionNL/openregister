@@ -244,9 +244,9 @@ import {
 							<span class="activityPeriod">{{
 								formatActivityPeriod(activity.period)
 							}}</span>
-							<span class="activityCount"
-								>{{ searchesLabel(activity.searches) }}</span
-							>
+							<span class="activityCount">{{
+								searchesLabel(activity.searches)
+							}}</span>
 						</div>
 					</div>
 					<div v-else class="noActivityData">
@@ -360,7 +360,10 @@ function searchFilterState() {
 	return {
 		activeTab: 'filters-tab',
 		selectedSuccessStatus: null,
-		selectedActivityPeriod: { value: 'daily', label: t('openregister', 'Daily') },
+		selectedActivityPeriod: {
+			value: 'daily',
+			label: t('openregister', 'Daily'),
+		},
 		searchTermFilter: '',
 		executionTimeFrom: '',
 		executionTimeTo: '',
@@ -430,19 +433,26 @@ const RANGE_FILTERS = Object.keys(ROUTE_FIELDS)
 const SIDEBAR_PANELS = {
 	statistics: {
 		loader: 'loadStatistics',
-		show: (vm) => Object.assign(vm, searchStatisticsOf(searchTrailStore.statistics)),
+		show: (vm) =>
+			Object.assign(vm, searchStatisticsOf(searchTrailStore.statistics)),
 	},
 	popularTerms: {
 		loader: 'loadPopularTerms',
-		show: (vm) => { vm.popularTerms = searchTrailStore.popularTerms || [] },
+		show: (vm) => {
+			vm.popularTerms = searchTrailStore.popularTerms || []
+		},
 	},
 	registerSchemaStats: {
 		loader: 'loadRegisterSchemaStats',
-		show: (vm) => { vm.registerSchemaStats = searchTrailStore.registerSchemaStats || [] },
+		show: (vm) => {
+			vm.registerSchemaStats = searchTrailStore.registerSchemaStats || []
+		},
 	},
 	userAgentStats: {
 		loader: 'loadUserAgentStats',
-		show: (vm) => { vm.userAgentStats = searchTrailStore.userAgentStats || [] },
+		show: (vm) => {
+			vm.userAgentStats = searchTrailStore.userAgentStats || []
+		},
 	},
 	activity: {
 		loader: 'loadActivityData',
@@ -499,7 +509,10 @@ function chosenFilters(fields) {
 	}
 	addScopeIds(filters, selectedScope())
 	addJoinedValues(filters, ['user', fields.selectedUsers])
-	addPresent(filters, Object.entries(VALUE_FILTERS).map(([key, field]) => [key, fields[field]]))
+	addPresent(
+		filters,
+		Object.entries(VALUE_FILTERS).map(([key, field]) => [key, fields[field]]),
+	)
 	return filters
 }
 
@@ -511,8 +524,7 @@ function chosenFilters(fields) {
 function addStoreScope(query) {
 	if (registerStore.registerItem)
 		query.register = String(registerStore.registerItem.id)
-	if (schemaStore.schemaItem)
-		query.schema = String(schemaStore.schemaItem.id)
+	if (schemaStore.schemaItem) query.schema = String(schemaStore.schemaItem.id)
 }
 
 export default {
@@ -561,7 +573,10 @@ export default {
 		 * @return {Array<{key: string, label: string, title: string}>} The levels
 		 */
 		complexityLevels() {
-			return Object.entries(COMPLEXITY_LEVELS).map(([key, level]) => ({ key, ...level() }))
+			return Object.entries(COMPLEXITY_LEVELS).map(([key, level]) => ({
+				key,
+				...level(),
+			}))
 		},
 	},
 
@@ -608,7 +623,9 @@ export default {
 		 * @return {string} The label
 		 */
 		searchesLabel(count) {
-			return n('openregister', '{count} search', '{count} searches', count, { count })
+			return n('openregister', '{count} search', '{count} searches', count, {
+				count,
+			})
 		},
 
 		/**
@@ -667,7 +684,6 @@ export default {
 			this.resultCountTo = ''
 		},
 
-
 		/**
 		 * Handle search term filter change with debouncing
 		 *
@@ -720,8 +736,6 @@ export default {
 			this.updateRouteQueryFromState()
 		},
 
-
-
 		/**
 		 * Update filtered count from store
 		 *
@@ -752,7 +766,9 @@ export default {
 					show(this, period)
 				}
 			}
-			await Promise.all(failed.map((panel) => this[SIDEBAR_PANELS[panel].loader]()))
+			await Promise.all(
+				failed.map((panel) => this[SIDEBAR_PANELS[panel].loader]()),
+			)
 		},
 
 		/**
@@ -955,14 +971,18 @@ export default {
 			this.dateFrom = routeDate(q.dateFrom)
 			this.dateTo = routeDate(q.dateTo)
 			this.applyRangeFilters(q)
-			const period = this.activityPeriodOptions.find((option) => option.value === q.period)
+			const period = this.activityPeriodOptions.find(
+				(option) => option.value === q.period,
+			)
 			if (period) this.selectedActivityPeriod = period
 			// Apply store filters once selection ready
 			applyRouteScope(q, () => {
 				this.applyFilters()
 				// The activity follows its period, not the register/schema scope:
 				// read it here only when the panels read did not bring that period.
-				if (this.panelsActivityPeriod !== this.selectedActivityPeriod.value) {
+				if (
+					this.panelsActivityPeriod !== this.selectedActivityPeriod.value
+				) {
 					this.loadActivityData()
 				}
 			})

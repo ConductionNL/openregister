@@ -89,6 +89,7 @@ class DedupeRegistersCommand extends Command {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:registers:dedupe')
 			->setDescription(
@@ -124,6 +125,7 @@ class DedupeRegistersCommand extends Command {
 	 *
 	 * @return int Symfony command exit code.
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		// Default to dry-run: a destructive sweep must be opted into with --apply (OPS-9).
 		// --dry-run is accepted as an explicit no-op alias for the default behaviour.

@@ -55,7 +55,9 @@ async function clearDialogs(page: Page): Promise<void> {
 
 /** Create one record of the test schema; return its uuid. */
 async function createRecord(title: string): Promise<string> {
-	const object = await api.post(`${API}/objects/${registerSlug}/${schemaSlug}`, { data: { titel: title } })
+	const object = await api.post(`${API}/objects/${registerSlug}/${schemaSlug}`, {
+		data: { titel: title },
+	})
 	expect(object.ok(), `object create: ${object.status()}`).toBeTruthy()
 	const body = await object.json()
 	return body.id ?? body['@self']?.id
@@ -63,18 +65,32 @@ async function createRecord(title: string): Promise<string> {
 
 /** Open the record, its Integrations tab and the Chat tab in it; return the Chat panel. */
 async function openChat(page: Page, uuid: string): Promise<Locator> {
-	await page.goto(`/index.php/apps/openregister/objects/${registerSlug}/${schemaSlug}/${uuid}`, { waitUntil: 'domcontentloaded' })
+	await page.goto(
+		`/index.php/apps/openregister/objects/${registerSlug}/${schemaSlug}/${uuid}`,
+		{ waitUntil: 'domcontentloaded' },
+	)
 	const integrations = page.getByRole('tab', { name: 'Integrations', exact: true })
-	await expect(integrations, 'no Integrations tab on the object detail page').toBeVisible({ timeout: 30_000 })
+	await expect(
+		integrations,
+		'no Integrations tab on the object detail page',
+	).toBeVisible({ timeout: 30_000 })
 	await expect(async () => {
 		await clearDialogs(page)
 		await integrations.click()
-		await expect(integrations).toHaveAttribute('aria-selected', 'true', { timeout: 2_000 })
-		await page.getByTestId('cn-integration-widget-tab-talk').click({ timeout: 5_000 })
-		await expect(page.locator('.cn-integration-widget__panel .cn-talk-tab')).toBeVisible({ timeout: 5_000 })
+		await expect(integrations).toHaveAttribute('aria-selected', 'true', {
+			timeout: 2_000,
+		})
+		await page
+			.getByTestId('cn-integration-widget-tab-talk')
+			.click({ timeout: 5_000 })
+		await expect(
+			page.locator('.cn-integration-widget__panel .cn-talk-tab'),
+		).toBeVisible({ timeout: 5_000 })
 	}).toPass({ timeout: 40_000 })
 	const panel = page.locator('.cn-integration-widget__panel .cn-talk-tab')
-	await expect(panel.locator('.icon-loading, .loading-icon')).toHaveCount(0, { timeout: 15_000 })
+	await expect(panel.locator('.icon-loading, .loading-icon')).toHaveCount(0, {
+		timeout: 15_000,
+	})
 	return panel
 }
 
@@ -85,7 +101,9 @@ function rows(panel: Locator): Locator {
 
 /** A group conversation made in Talk the way the Talk app does it; returns its token. */
 async function talkRoom(name: string): Promise<string> {
-	const response = await api.post(`${TALK}/v4/room?format=json`, { data: { roomType: 2, roomName: name } })
+	const response = await api.post(`${TALK}/v4/room?format=json`, {
+		data: { roomType: 2, roomName: name },
+	})
 	expect(response.ok(), `Talk room create: ${response.status()}`).toBeTruthy()
 	const token = String((await response.json()).ocs.data.token)
 	roomTokens.push(token)
@@ -93,14 +111,20 @@ async function talkRoom(name: string): Promise<string> {
 }
 
 /** The conversations the record has linked, read from OpenRegister. */
-async function linkedRooms(uuid: string): Promise<Array<{ token: string, name: string }>> {
-	const response = await api.get(`${API}/objects/${registerSlug}/${schemaSlug}/${uuid}/talk`)
+async function linkedRooms(
+	uuid: string,
+): Promise<Array<{ token: string; name: string }>> {
+	const response = await api.get(
+		`${API}/objects/${registerSlug}/${schemaSlug}/${uuid}/talk`,
+	)
 	expect(response.ok(), `talk links: ${response.status()}`).toBeTruthy()
 	const body = await response.json()
-	return (body.results ?? []).map((row: { roomToken: unknown, roomName: unknown }) => ({
-		token: String(row.roomToken),
-		name: String(row.roomName),
-	}))
+	return (body.results ?? []).map(
+		(row: { roomToken: unknown; roomName: unknown }) => ({
+			token: String(row.roomToken),
+			name: String(row.roomName),
+		}),
+	)
 }
 
 test.describe.configure({ mode: 'serial' })
@@ -118,12 +142,20 @@ test.describe('the Chat tab on a record', () => {
 			},
 		})
 
-		const apps = await api.get('/ocs/v2.php/cloud/apps?filter=enabled&format=json')
-		const enabled: string[] = apps.ok() ? (await apps.json()).ocs?.data?.apps ?? [] : []
+		const apps = await api.get(
+			'/ocs/v2.php/cloud/apps?filter=enabled&format=json',
+		)
+		const enabled: string[] = apps.ok()
+			? ((await apps.json()).ocs?.data?.apps ?? [])
+			: []
 		expect(enabled, 'the Talk app (spreed) must be enabled').toContain('spreed')
 
 		const schema = await api.post(`${API}/schemas`, {
-			data: { title: `Kunstwerk ${RUN}`, slug: `kunstwerk-talk-${RUN}`, properties: { titel: { type: 'string' } } },
+			data: {
+				title: `Kunstwerk ${RUN}`,
+				slug: `kunstwerk-talk-${RUN}`,
+				properties: { titel: { type: 'string' } },
+			},
 		})
 		expect(schema.ok(), `schema create: ${schema.status()}`).toBeTruthy()
 		const schemaBody = await schema.json()
@@ -131,7 +163,11 @@ test.describe('the Chat tab on a record', () => {
 		schemaSlug = schemaBody.slug
 
 		const register = await api.post(`${API}/registers`, {
-			data: { title: `Talk ${RUN}`, slug: `talk-${RUN}`, schemas: [Number(schemaId)] },
+			data: {
+				title: `Talk ${RUN}`,
+				slug: `talk-${RUN}`,
+				schemas: [Number(schemaId)],
+			},
 		})
 		expect(register.ok(), `register create: ${register.status()}`).toBeTruthy()
 		const registerBody = await register.json()
@@ -144,11 +180,15 @@ test.describe('the Chat tab on a record', () => {
 			await api.delete(`${TALK}/v4/room/${token}`).catch(() => {})
 		}
 		if (registerId) {
-			const objects = await api.get(`${API}/objects/${registerSlug}/${schemaSlug}?_limit=50`).catch(() => null)
+			const objects = await api
+				.get(`${API}/objects/${registerSlug}/${schemaSlug}?_limit=50`)
+				.catch(() => null)
 			const list = objects?.ok() ? ((await objects.json()).results ?? []) : []
 			for (const object of list) {
 				const id = object.id ?? object['@self']?.id
-				await api.delete(`${API}/objects/${registerSlug}/${schemaSlug}/${id}`).catch(() => {})
+				await api
+					.delete(`${API}/objects/${registerSlug}/${schemaSlug}/${id}`)
+					.catch(() => {})
 			}
 			await api.delete(`${API}/registers/${registerId}`).catch(() => {})
 		}
@@ -161,18 +201,28 @@ test.describe('the Chat tab on a record', () => {
 	/**
 	 * @e2e integration-talk::object-without-conversation-shows-empty-state
 	 */
-	test('a record without a conversation shows the empty state, and its call to action starts one in Talk', async ({ page }) => {
+	test('a record without a conversation shows the empty state, and its call to action starts one in Talk', async ({
+		page,
+	}) => {
 		const uuid = await createRecord('Kademuur Oude Haven')
 		let panel = await openChat(page, uuid)
 
 		await expect(panel.locator('.cn-talk-tab__empty')).toBeVisible()
-		await expect(panel.locator('.cn-talk-tab__empty')).toContainText('No conversations linked yet')
-		await expect(panel.locator('.cn-talk-tab__empty').getByRole('link', { name: 'Open Talk' })).toHaveAttribute('href', '/index.php/apps/spreed')
+		await expect(panel.locator('.cn-talk-tab__empty')).toContainText(
+			'No conversations linked yet',
+		)
+		await expect(
+			panel
+				.locator('.cn-talk-tab__empty')
+				.getByRole('link', { name: 'Open Talk' }),
+		).toHaveAttribute('href', '/index.php/apps/spreed')
 		await expect(rows(panel)).toHaveCount(0)
 
 		// The call to action: start a conversation for this record.
 		await panel.getByRole('button', { name: 'Create new room' }).click()
-		const dialog = page.getByRole('dialog').filter({ has: page.getByLabel('Room name') })
+		const dialog = page
+			.getByRole('dialog')
+			.filter({ has: page.getByLabel('Room name') })
 		await expect(dialog).toBeVisible()
 		await dialog.getByLabel('Room name').fill(CREATED_ROOM)
 		await dialog.getByRole('button', { name: 'Create room' }).click()
@@ -190,7 +240,9 @@ test.describe('the Chat tab on a record', () => {
 		const inTalk = await api.get(`${TALK}/v4/room/${token}?format=json`)
 		expect(inTalk.status(), 'the conversation exists in Talk').toBe(200)
 		// Talk names it after the record (OpenRegister's marker, which the tab strips).
-		expect((await inTalk.json()).ocs.data.displayName).toBe(`${CREATED_ROOM} [or:${uuid}]`)
+		expect((await inTalk.json()).ocs.data.displayName).toBe(
+			`${CREATED_ROOM} [or:${uuid}]`,
+		)
 		await expect(rows(panel).first()).not.toContainText('[or:')
 
 		// It survives a reload.
@@ -205,19 +257,29 @@ test.describe('the Chat tab on a record', () => {
 	 * CnTalkTab is a conversation list. This test holds the half that is: the
 	 * most recent conversation comes first, with its last message.
 	 */
-	test('a record with earlier conversations opens on the most recent one, with its last message', async ({ page }) => {
+	test('a record with earlier conversations opens on the most recent one, with its last message', async ({
+		page,
+	}) => {
 		const uuid = await createRecord('Sluis Noord')
 		const older = await talkRoom(OLDER_ROOM)
 		const recent = await talkRoom(RECENT_ROOM)
 
-		const message = await api.post(`${TALK}/v1/chat/${recent}?format=json`, { data: { message: RECENT_MESSAGE } })
+		const message = await api.post(`${TALK}/v1/chat/${recent}?format=json`, {
+			data: { message: RECENT_MESSAGE },
+		})
 		expect(message.ok(), `chat message: ${message.status()}`).toBeTruthy()
 
 		// The older conversation is linked first, the recent one a moment later.
-		const linkOlder = await api.post(`${API}/objects/${registerSlug}/${schemaSlug}/${uuid}/talk`, { data: { roomToken: older } })
+		const linkOlder = await api.post(
+			`${API}/objects/${registerSlug}/${schemaSlug}/${uuid}/talk`,
+			{ data: { roomToken: older } },
+		)
 		expect(linkOlder.ok(), `link older: ${linkOlder.status()}`).toBeTruthy()
 		await new Promise((resolve) => setTimeout(resolve, 1_500))
-		const linkRecent = await api.post(`${API}/objects/${registerSlug}/${schemaSlug}/${uuid}/talk`, { data: { roomToken: recent } })
+		const linkRecent = await api.post(
+			`${API}/objects/${registerSlug}/${schemaSlug}/${uuid}/talk`,
+			{ data: { roomToken: recent } },
+		)
 		expect(linkRecent.ok(), `link recent: ${linkRecent.status()}`).toBeTruthy()
 
 		const panel = await openChat(page, uuid)
@@ -228,9 +290,17 @@ test.describe('the Chat tab on a record', () => {
 		// the last message posted in Talk as its preview.
 		const first = rows(panel).first()
 		await expect(first).toContainText(RECENT_ROOM)
-		await expect(first.locator('.cn-talk-tab__preview')).toHaveText(RECENT_MESSAGE, { timeout: 15_000 })
-		await expect(first.locator('a').first()).toHaveAttribute('href', `/index.php/call/${recent}`)
+		await expect(first.locator('.cn-talk-tab__preview')).toHaveText(
+			RECENT_MESSAGE,
+			{ timeout: 15_000 },
+		)
+		await expect(first.locator('a').first()).toHaveAttribute(
+			'href',
+			`/index.php/call/${recent}`,
+		)
 		await expect(rows(panel).nth(1)).toContainText(OLDER_ROOM)
-		await expect(rows(panel).nth(1).locator('.cn-talk-tab__preview')).not.toHaveText(RECENT_MESSAGE)
+		await expect(
+			rows(panel).nth(1).locator('.cn-talk-tab__preview'),
+		).not.toHaveText(RECENT_MESSAGE)
 	})
 })

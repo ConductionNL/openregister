@@ -67,6 +67,7 @@ use stdClass;
  * @uses \OCA\OpenRegister\Service\Configuration\RegisterBundleBinding
  * @uses \OCA\OpenRegister\Service\Configuration\RegisterBundles
  * @uses \OCA\OpenRegister\Service\MigrationPack\MigrationPackDefinitions
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class RegistersControllerRollbackGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/registers-rollback-golden.json';

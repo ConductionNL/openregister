@@ -63,6 +63,7 @@ class SchemaChangeNoticeJob extends QueuedJob {
 	 *
 	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$changelogId = 0;
 		$note = null;

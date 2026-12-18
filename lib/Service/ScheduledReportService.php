@@ -293,6 +293,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md
 	 */
+	#[\Override]
 	public function find(int $id): ScheduledReport {
 		return $this->mapper->find(id: $id);
 	}//end find()
@@ -306,6 +307,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md
 	 */
+	#[\Override]
 	public function findForOwner(string $ownerUid): array {
 		return $this->mapper->findByOwner(owner: $ownerUid);
 	}//end findForOwner()
@@ -317,6 +319,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md
 	 */
+	#[\Override]
 	public function findAllForAdmin(): array {
 		return $this->mapper->findAll();
 	}//end findAllForAdmin()
@@ -333,6 +336,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md
 	 */
+	#[\Override]
 	public function create(array $data, string $ownerUid): ScheduledReport {
 		$this->validate(data: $data);
 
@@ -433,6 +437,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md
 	 */
+	#[\Override]
 	public function applyUpdate(ScheduledReportUpdate $update): ScheduledReport {
 		$report = $this->mapper->find(id: $update->id);
 		$this->assertMayAccess(report: $report, caller: $update->caller);
@@ -572,6 +577,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md
 	 */
+	#[\Override]
 	public function deleteAs(int $id, ReportCaller $caller): void {
 		$report = $this->mapper->find(id: $id);
 		$this->assertMayAccess(report: $report, caller: $caller);
@@ -590,6 +596,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md
 	 */
+	#[\Override]
 	public function assertMayAccess(ScheduledReportInterface $report, ReportCaller $caller): void {
 		if ($caller->isAdmin === true) {
 			return;
@@ -1124,6 +1131,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md
 	 */
+	#[\Override]
 	public function isDue(ScheduledReportInterface $report, DateTimeInterface $now): bool {
 		if ($report->getEnabled() !== true) {
 			return false;
@@ -1165,6 +1173,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md
 	 */
+	#[\Override]
 	public function runOne(ScheduledReportInterface $report): void {
 		if (($report instanceof ScheduledReport) === false) {
 			throw new InvalidArgumentException('Only a stored ScheduledReport row can run.');
@@ -2004,7 +2013,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 			return 'Email delivery failed: ' . $e->getMessage();
 		}
 
-		if (is_array($failed) === true && $failed !== []) {
+		if ($failed !== []) {
 			return 'Email delivery failed for ' . implode(', ', array_map('strval', $failed)) . '.';
 		}
 

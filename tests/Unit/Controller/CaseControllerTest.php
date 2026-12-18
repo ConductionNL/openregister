@@ -79,6 +79,7 @@ use OCA\OpenRegister\Service\Case\CaseAdHocRequest;
  * @uses \OCA\OpenRegister\Service\Case\CasePlanProvenance
  * @uses \OCA\OpenRegister\Middleware\Support\ApiPathAliases
  * @uses \OCA\OpenRegister\Middleware\Support\StandardProtocolPaths
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class CaseControllerTest extends TestCase {
 
@@ -190,7 +191,7 @@ class CaseControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testCmmnIsExportOnly(): void {
-		$routes = \OCA\OpenRegister\Middleware\Support\ApiPathAliases::expanded(routes: include __DIR__ . '/../../../appinfo/routes.php');
+		$routes = \OCA\OpenRegister\Tests\Unit\Support\DeclaredRoutes::expanded();
 		$cmmn   = [];
 		foreach (($routes['routes'] ?? []) as $route) {
 			$text = (string)($route['url'] ?? '') . ' ' . (string)($route['name'] ?? '');

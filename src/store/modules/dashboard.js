@@ -155,8 +155,10 @@ async function requestTotals(scope) {
  * @spec openspec/changes/archive/2026-11-30-dashboard-totals-only-read/tasks.md#task-2.1
  */
 function totalsEntry(state, title) {
-	return state.registers.find((register) => register.title === title)
+	return (
+		state.registers.find((register) => register.title === title)
 		?? state.totals.find((register) => register.title === title)
+	)
 }
 
 /**
@@ -271,7 +273,9 @@ function keepPanels(store, { answers, panels }) {
 			store[`${panel.group}Data`][panel.key] = answer.data
 			return
 		}
-		const error = new Error(answer?.data?.error || `The dashboard did not answer panel ${panel.key}`)
+		const error = new Error(
+			answer?.data?.error || `The dashboard did not answer panel ${panel.key}`,
+		)
 		logFailure(PANEL_LOGS[panel.key], error)
 		failure = failure || error
 	})
@@ -295,22 +299,28 @@ function keepPanels(store, { answers, panels }) {
  * @spec openspec/specs/built-in-dashboards/spec.md
  */
 async function fetchPanelsAtOnce(store, { params, panels = PANELS }) {
-	panels.forEach((panel) => { store[`${panel.group}Loading`][panel.key] = true })
-	const failure = await axios.get(
-		generateUrl('/apps/openregister/api/v1/dashboard/panels'),
-		{ params: panelsRequestParams(params, panels) },
-	).then(
-		(response) => {
-			notePanelScope(store, { panels, params })
-			return keepPanels(store, { answers: response.data, panels })
-		},
-		(error) => {
-			logFailure('Error fetching dashboard panels:', error)
-			return error
-		},
-	).finally(() => {
-		panels.forEach((panel) => { store[`${panel.group}Loading`][panel.key] = false })
+	panels.forEach((panel) => {
+		store[`${panel.group}Loading`][panel.key] = true
 	})
+	const failure = await axios
+		.get(generateUrl('/apps/openregister/api/v1/dashboard/panels'), {
+			params: panelsRequestParams(params, panels),
+		})
+		.then(
+			(response) => {
+				notePanelScope(store, { panels, params })
+				return keepPanels(store, { answers: response.data, panels })
+			},
+			(error) => {
+				logFailure('Error fetching dashboard panels:', error)
+				return error
+			},
+		)
+		.finally(() => {
+			panels.forEach((panel) => {
+				store[`${panel.group}Loading`][panel.key] = false
+			})
+		})
 	if (failure) throw failure
 }
 
@@ -397,8 +407,14 @@ function notePanelScope(store, { panels, params }) {
  */
 export function panelsHoldScope(store, scope) {
 	const scopes = panelScopes.get(store) ?? {}
-	const groups = [['chart', store.chartData], ['statistics', store.statisticsData]]
-		.filter(([, data]) => Object.values(data || {}).some((value) => value !== null && value !== undefined))
+	const groups = [
+		['chart', store.chartData],
+		['statistics', store.statisticsData],
+	].filter(([, data]) =>
+		Object.values(data || {}).some(
+			(value) => value !== null && value !== undefined,
+		),
+	)
 	return groups.every(([group]) => scopes[group] === scopeKey(scope))
 }
 
@@ -461,7 +477,10 @@ function pendingRegistersRead() {
 async function schemaListForJoin() {
 	try {
 		const schemaStore = useSchemaStore()
-		if (Array.isArray(schemaStore.schemaList) && schemaStore.schemaList.length > 0) {
+		if (
+			Array.isArray(schemaStore.schemaList)
+			&& schemaStore.schemaList.length > 0
+		) {
 			return schemaStore.schemaList
 		}
 		const result = await schemaStore.refreshSchemaList()
@@ -481,10 +500,11 @@ async function schemaListForJoin() {
  */
 async function joinedRegisters(params) {
 	const [response, schemas] = await Promise.all([
-		axios.get(
-			generateUrl('/apps/openregister/api/v1/dashboard'),
-			{ params: { ...params, _schemas: 'stats' } },
-		).catch(() => null),
+		axios
+			.get(generateUrl('/apps/openregister/api/v1/dashboard'), {
+				params: { ...params, _schemas: 'stats' },
+			})
+			.catch(() => null),
 		schemaListForJoin(),
 	])
 	if (response === null || schemas === null) {
@@ -568,10 +588,7 @@ export const useDashboardStore = defineStore('dashboard', {
 					// Registers (sidebar tables), charts and statistics only read
 					// the active register/schema ids, not each other: load them
 					// side by side instead of one wave after another.
-					await Promise.all([
-						this.fetchRegisters(),
-						this.fetchAllPanels(),
-					])
+					await Promise.all([this.fetchRegisters(), this.fetchAllPanels()])
 				},
 			)
 		},
@@ -664,7 +681,10 @@ export const useDashboardStore = defineStore('dashboard', {
 		 */
 		async fetchAllChartData(scope = {}) {
 			if (!CHART_PANELS.some((panel) => this.chartLoading[panel.key])) {
-				await fetchPanelsAtOnce(this, { params: storePanelParams(this, scope), panels: CHART_PANELS })
+				await fetchPanelsAtOnce(this, {
+					params: storePanelParams(this, scope),
+					panels: CHART_PANELS,
+				})
 				return
 			}
 			await Promise.all([
@@ -754,7 +774,9 @@ export const useDashboardStore = defineStore('dashboard', {
 		 * @spec openspec/specs/built-in-dashboards/spec.md
 		 */
 		async fetchAllPanels(hours = 24, limit = 10) {
-			const busy = PANELS.some((panel) => this[`${panel.group}Loading`][panel.key])
+			const busy = PANELS.some(
+				(panel) => this[`${panel.group}Loading`][panel.key],
+			)
 			if (busy) {
 				await Promise.all([
 					this.fetchAllChartData(),
@@ -762,7 +784,9 @@ export const useDashboardStore = defineStore('dashboard', {
 				])
 				return
 			}
-			await fetchPanelsAtOnce(this, { params: storePanelParams(this, { hours, limit }) })
+			await fetchPanelsAtOnce(this, {
+				params: storePanelParams(this, { hours, limit }),
+			})
 		},
 
 		/**
@@ -912,10 +936,12 @@ export function setupDashboardStoreWatchers() {
 			}
 			// Every chart (dashboard charts) and statistics panel (audit
 			// trail sidebar), in one request
-			if (hasLoadedPanels(dashboardStore) && !panelsHoldScope(dashboardStore, scopeParams())) {
+			if (
+				hasLoadedPanels(dashboardStore)
+				&& !panelsHoldScope(dashboardStore, scopeParams())
+			) {
 				dashboardStore.fetchAllPanels()
 			}
 		},
 	)
 }
-

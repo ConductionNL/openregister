@@ -95,6 +95,7 @@ final class EmlAttachment implements JsonSerializable {
 	 * @spec exclude Value-object serialiser: maps public readonly properties to an array (content base64-encoded);
 	 *              field shape specified by text-extraction-eml.
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'filename' => $this->filename,

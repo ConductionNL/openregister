@@ -47,6 +47,7 @@ interface FileOwnershipHandlerInterface extends FileAccountInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function transferFileOwnershipIfNeeded(File $file, ?FileSharingHandlerInterface $fileSharingHandler=null): void;
 
 	/**

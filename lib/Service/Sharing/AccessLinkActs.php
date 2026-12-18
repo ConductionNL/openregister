@@ -42,7 +42,7 @@ use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\OpenRegister\Service\File\FileTarget;
 use OCA\OpenRegister\Kernel\Contracts\UploadMalwareCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\UploadScanUnavailable;
-use OCA\OpenRegister\Kernel\Contracts\NoteServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notes\NoteWriterInterface;
 
 /**
  * The comment and the upload a link may make.
@@ -61,12 +61,12 @@ class AccessLinkActs implements AccessLinkActsInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param NoteServiceInterface $notes Writes the comment.
+	 * @param NoteWriterInterface $notes Writes the comment.
 	 * @param ObjectFilesInterface    $files        Stores the file.
 	 * @param UploadMalwareCheckInterface|null $malwareCheck Scans a file before it is stored; without it a file is refused.
 	 */
 	public function __construct(
-		private readonly NoteServiceInterface $notes,
+		private readonly NoteWriterInterface $notes,
 		private readonly ObjectFilesInterface $files,
 		private readonly ?UploadMalwareCheckInterface $malwareCheck = null,
 	) {
@@ -85,6 +85,7 @@ class AccessLinkActs implements AccessLinkActsInterface {
 	 *
 	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-declares-its-capabilities-carries-an-expiry-and-may-carry-a-password-req-abl-002
 	 */
+	#[\Override]
 	public function comment(LinkAct $act, string $message): array {
 		return $this->notes->postNote(
 			draft: new NoteDraft(
@@ -111,6 +112,7 @@ class AccessLinkActs implements AccessLinkActsInterface {
 	 *
 	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-declares-its-capabilities-carries-an-expiry-and-may-carry-a-password-req-abl-002
 	 */
+	#[\Override]
 	public function upload(LinkAct $act, LinkFile $file): array {
 		// REQ-UMS-001: the file is scanned before anything is written.
 		$check = ($this->malwareCheck ?? throw new UploadScanUnavailable());

@@ -35,9 +35,17 @@ describe('audit trail store — client-side analytics', () => {
 		})
 
 		it('logs and returns [] when the list cannot be read', async () => {
-			store.auditTrailList = { length: 1, filter: () => { throw new Error('bad list') } }
+			store.auditTrailList = {
+				length: 1,
+				filter: () => {
+					throw new Error('bad list')
+				},
+			}
 			await expect(store.getActionDistribution()).resolves.toEqual([])
-			expect(errorSpy).toHaveBeenCalledWith('Error getting action distribution:', expect.any(Error))
+			expect(errorSpy).toHaveBeenCalledWith(
+				'Error getting action distribution:',
+				expect.any(Error),
+			)
 		})
 	})
 
@@ -58,7 +66,8 @@ describe('audit trail store — client-side analytics', () => {
 
 		it('keeps only the top ten objects', async () => {
 			store.auditTrailList = Array.from({ length: 12 }, (_, i) =>
-				Array.from({ length: i + 1 }, () => ({ object: `o${i}` }))).flat()
+				Array.from({ length: i + 1 }, () => ({ object: `o${i}` })),
+			).flat()
 			const top = await store.getTopObjects()
 			expect(top).toHaveLength(10)
 			expect(top[0]).toEqual({ id: 'o11', name: 'Object o11', count: 12 })
@@ -67,9 +76,16 @@ describe('audit trail store — client-side analytics', () => {
 		})
 
 		it('logs and returns [] when the list cannot be read', async () => {
-			store.auditTrailList = { forEach: () => { throw new Error('bad list') } }
+			store.auditTrailList = {
+				forEach: () => {
+					throw new Error('bad list')
+				},
+			}
 			await expect(store.getTopObjects()).resolves.toEqual([])
-			expect(errorSpy).toHaveBeenCalledWith('Error getting top objects:', expect.any(Error))
+			expect(errorSpy).toHaveBeenCalledWith(
+				'Error getting top objects:',
+				expect.any(Error),
+			)
 		})
 	})
 })

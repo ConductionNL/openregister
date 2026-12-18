@@ -157,6 +157,7 @@ class FileMapper extends QBMapper implements FileMapperInterface {
 	 *
 	 * @return File|null The OR-side metadata row, or null when no row exists yet.
 	 */
+	#[\Override]
 	public function findByFileId(int $fileId): ?File {
 		try {
 			return $this->findEntity(query: $this->fileIdQuery(fileId: $fileId));
@@ -196,6 +197,7 @@ class FileMapper extends QBMapper implements FileMapperInterface {
 	 *
 	 * @return File The persisted entity (existing or freshly created).
 	 */
+	#[\Override]
 	public function findOrCreateByFileId(int $fileId): File {
 		$existing = $this->findByFileId(fileId: $fileId);
 		if ($existing !== null) {
@@ -218,6 +220,7 @@ class FileMapper extends QBMapper implements FileMapperInterface {
 	 *
 	 * @return File The updated entity.
 	 */
+	#[\Override]
 	public function setDescriptionForFile(int $fileId, ?string $description): File {
 		$file = $this->findOrCreateByFileId(fileId: $fileId);
 		$file->setDescription($description);
@@ -233,6 +236,7 @@ class FileMapper extends QBMapper implements FileMapperInterface {
 	 *
 	 * @return File The updated entity.
 	 */
+	#[\Override]
 	public function setCategoryForFile(int $fileId, ?string $category): File {
 		$file = $this->findOrCreateByFileId(fileId: $fileId);
 		$file->setCategory($category);
@@ -248,6 +252,7 @@ class FileMapper extends QBMapper implements FileMapperInterface {
 	 *
 	 * @return File The updated entity.
 	 */
+	#[\Override]
 	public function setLabelsForFile(int $fileId, ?array $labels): File {
 		$file = $this->findOrCreateByFileId(fileId: $fileId);
 		$file->setLabels($labels);
@@ -270,6 +275,7 @@ class FileMapper extends QBMapper implements FileMapperInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-file-publication-window/specs/file-publication-window/spec.md#requirement-a-file-carries-its-own-publication-window-req-fpw-101
 	 */
+	#[\Override]
 	public function setPublicationWindowForFile(int $fileId, PublicationWindow $window): File {
 		$file = $this->findOrCreateByFileId(fileId: $fileId);
 		$file->setPublished($window->published);
@@ -286,6 +292,7 @@ class FileMapper extends QBMapper implements FileMapperInterface {
 	 *
 	 * @return File The updated entity with the incremented counter.
 	 */
+	#[\Override]
 	public function incrementDownloadCount(int $fileId): File {
 		$file = $this->findOrCreateByFileId(fileId: $fileId);
 		$current = ($file->getDownloadCount() ?? 0);
@@ -302,6 +309,7 @@ class FileMapper extends QBMapper implements FileMapperInterface {
 	 *
 	 * @return array<int, File> Map of fileId => File for rows that exist.
 	 */
+	#[\Override]
 	public function findByFileIds(array $fileIds): array {
 		if (empty($fileIds) === true) {
 			return [];
@@ -347,6 +355,7 @@ class FileMapper extends QBMapper implements FileMapperInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function findCategoriesByFileIds(array $fileIds): array {
 		$categories = [];
 		foreach ($this->findByFileIds(fileIds: $fileIds) as $fileId => $row) {
@@ -368,6 +377,7 @@ class FileMapper extends QBMapper implements FileMapperInterface {
 	 * @phpstan-param  array<int>|null $ids
 	 * @phpstan-return list<FilecacheRow>
 	 */
+	#[\Override]
 	public function getFiles(?int $node = null, ?array $ids = null): array {
 		$qb = $this->db->getQueryBuilder();
 		$this->selectFilecacheWithShares(qb: $qb);
@@ -419,6 +429,7 @@ class FileMapper extends QBMapper implements FileMapperInterface {
 	 * @phpstan-param  int $fileId
 	 * @phpstan-return FilecacheRow|null
 	 */
+	#[\Override]
 	public function getFile(int $fileId): ?array {
 		// Create a new query builder instance.
 		$qb = $this->db->getQueryBuilder();
@@ -521,6 +532,7 @@ class FileMapper extends QBMapper implements FileMapperInterface {
 	 * @phpstan-param  array<int, int|string> $fileIds
 	 * @phpstan-return array<int|string, FilecacheRow>
 	 */
+	#[\Override]
 	public function getFilesByIds(array $fileIds): array {
 		$normalisedIds = $this->normalisedFileIds(fileIds: $fileIds);
 		if (empty($normalisedIds) === true) {
@@ -570,6 +582,7 @@ class FileMapper extends QBMapper implements FileMapperInterface {
 	 * @phpstan-param  ObjectEntity $object
 	 * @phpstan-return list<FilecacheRow>
 	 */
+	#[\Override]
 	public function getFilesForObject(ObjectEntity $object): array {
 		// If the folder property is set, it is the node id.
 		$folder = $object->getFolder();
@@ -640,6 +653,7 @@ class FileMapper extends QBMapper implements FileMapperInterface {
 	 *
 	 * @return array<string, int[]> Map of UUID -> list of file IDs (empty array if none).
 	 */
+	#[\Override]
 	public function getFileIdsForObjects(array $uuids): array {
 		$result = $this->emptyFileIdsPerUuid(uuids: $uuids);
 		if (empty($result) === true) {
@@ -799,6 +813,7 @@ class FileMapper extends QBMapper implements FileMapperInterface {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public function findOwningObjectUuid(int $fileId): ?string {
 		$qb = $this->db->getQueryBuilder();
 		// SECURITY: unscoped filecache join — see docblock. Safety comes from
@@ -891,6 +906,7 @@ class FileMapper extends QBMapper implements FileMapperInterface {
 	 *
 	 * @psalm-return array{id: int, token: string, accessUrl: string, downloadUrl: string, published: string}
 	 */
+	#[\Override]
 	public function publishFile(PublicShareRequest $request): array {
 		// Check if a public share already exists for this file.
 		$existingShare = $this->getPublicShare(fileId: $request->fileId);
@@ -1034,6 +1050,7 @@ class FileMapper extends QBMapper implements FileMapperInterface {
 	 * @phpstan-param  int $fileId
 	 * @phpstan-return array{deleted_shares: int, file_id: int}
 	 */
+	#[\Override]
 	public function depublishFile(int $fileId): array {
 		// Delete all public shares for this file.
 		$qb = $this->db->getQueryBuilder();
@@ -1063,6 +1080,7 @@ class FileMapper extends QBMapper implements FileMapperInterface {
 	 * @phpstan-param  int $fileId
 	 * @phpstan-return bool
 	 */
+	#[\Override]
 	public function isFilePublished(int $fileId): bool {
 		return $this->getPublicShare(fileId: $fileId) !== null;
 	}//end isFilePublished()
@@ -1158,6 +1176,7 @@ class FileMapper extends QBMapper implements FileMapperInterface {
 	 *
 	 * @phpstan-return int
 	 */
+	#[\Override]
 	public function countAllFiles(): int {
 		$qb = $this->db->getQueryBuilder();
 		$dirType = $qb->createNamedParameter('httpd/unix-directory', IQueryBuilder::PARAM_STR);
@@ -1180,6 +1199,7 @@ class FileMapper extends QBMapper implements FileMapperInterface {
 	 *
 	 * @phpstan-return int
 	 */
+	#[\Override]
 	public function getTotalFilesSize(): int {
 		$qb = $this->db->getQueryBuilder();
 		$dirType = $qb->createNamedParameter('httpd/unix-directory', IQueryBuilder::PARAM_STR);
@@ -1207,6 +1227,7 @@ class FileMapper extends QBMapper implements FileMapperInterface {
 	 *
 	 * @spec openspec/specs/organisation-usage-measured/spec.md
 	 */
+	#[\Override]
 	public function sumSizesByFileIds(array $fileIds): int {
 		$total = 0;
 		foreach (array_chunk(array_values(array_unique($fileIds)), 1000) as $chunk) {
@@ -1256,6 +1277,7 @@ class FileMapper extends QBMapper implements FileMapperInterface {
 	 *
 	 * @spec openspec/specs/text-extraction/spec.md
 	 */
+	#[\Override]
 	public function findUntrackedFiles(int $limit = 100, int $offset = 0): array {
 		$qb = $this->db->getQueryBuilder();
 
@@ -1297,6 +1319,7 @@ class FileMapper extends QBMapper implements FileMapperInterface {
 	 *
 	 * @return int Number of untracked files
 	 */
+	#[\Override]
 	public function countUntrackedFiles(): int {
 		$qb = $this->db->getQueryBuilder();
 

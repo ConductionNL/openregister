@@ -45,6 +45,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Controller\Support\TrimmedRequestParam
  * @uses   \OCA\OpenRegister\Service\Sharing\AccessLinkTerms
  * @uses   \OCA\OpenRegister\Service\Sharing\LinkMintRequest
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class AccessLinkEditMintControllerTest extends TestCase {
 

@@ -24,6 +24,7 @@ use PHPUnit\Framework\TestCase;
  * Parsing a map filter definition, its first value and its lookups.
  *
  * @covers \OCA\OpenRegister\Service\Object\SaveObject\MapFilterDefinition
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class MapFilterDefinitionTest extends TestCase {
 

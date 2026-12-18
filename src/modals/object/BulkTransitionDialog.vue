@@ -20,7 +20,12 @@
 		<div v-if="job === null" class="bulkTransition">
 			<NcLoadingIcon v-if="loading" :size="32" />
 			<p v-else-if="actions.length === 0" data-testid="bulk-transition-none">
-				{{ t('openregister', 'None of the selected records can change status.') }}
+				{{
+					t(
+						'openregister',
+						'None of the selected records can change status.',
+					)
+				}}
 			</p>
 			<template v-else>
 				<NcSelect
@@ -37,7 +42,11 @@
 					:label="input.label"
 					:data-testid="`bulk-transition-input-${input.key}`" />
 			</template>
-			<p v-if="refusal" class="bulkTransition__error" role="alert" data-testid="bulk-transition-refusal">
+			<p
+				v-if="refusal"
+				class="bulkTransition__error"
+				role="alert"
+				data-testid="bulk-transition-refusal">
 				{{ refusal }}
 			</p>
 		</div>
@@ -49,8 +58,15 @@
 			@finished="finished" />
 
 		<template #actions>
-			<NcButton :disabled="busy" data-testid="bulk-transition-cancel" @click="close">
-				{{ job === null ? t('openregister', 'Cancel') : t('openregister', 'Close') }}
+			<NcButton
+				:disabled="busy"
+				data-testid="bulk-transition-cancel"
+				@click="close">
+				{{
+					job === null
+						? t('openregister', 'Cancel')
+						: t('openregister', 'Close')
+				}}
 			</NcButton>
 			<NcButton
 				v-if="job === null"
@@ -149,7 +165,14 @@ export function refusalOf(error) {
 export default {
 	name: 'BulkTransitionDialog',
 
-	components: { CnBulkJobProgress, NcButton, CnDialog, NcLoadingIcon, NcSelect, NcTextField },
+	components: {
+		CnBulkJobProgress,
+		NcButton,
+		CnDialog,
+		NcLoadingIcon,
+		NcSelect,
+		NcTextField,
+	},
 
 	props: {
 		/** The register id of the selection. */
@@ -183,7 +206,10 @@ export default {
 		 */
 		inputs() {
 			const properties = this.picked?.inputs?.properties || {}
-			return Object.keys(properties).map((key) => ({ key, label: String(properties[key]?.title || key) }))
+			return Object.keys(properties).map((key) => ({
+				key,
+				label: String(properties[key]?.title || key),
+			}))
 		},
 	},
 
@@ -202,10 +228,16 @@ export default {
 		 */
 		async loadActions() {
 			this.loading = true
-			const reads = this.ids.slice(0, PROBE_LIMIT).map((id) => axios
-				.get(generateUrl(`/apps/openregister/api/objects/${this.register}/${this.schema}/${id}/actions`))
-				.then((response) => response.data?.actions || [])
-				.catch(() => []))
+			const reads = this.ids.slice(0, PROBE_LIMIT).map((id) =>
+				axios
+					.get(
+						generateUrl(
+							`/apps/openregister/api/objects/${this.register}/${this.schema}/${id}/actions`,
+						),
+					)
+					.then((response) => response.data?.actions || [])
+					.catch(() => []),
+			)
 			this.actions = transitionsOf(await Promise.all(reads))
 			this.picked = this.actions.length === 1 ? this.actions[0] : null
 			this.loading = false
@@ -224,7 +256,10 @@ export default {
 			this.busy = true
 			this.refusal = ''
 			try {
-				const response = await axios.post(generateUrl('/apps/openregister/api/bulk-jobs'), this.jobRequest())
+				const response = await axios.post(
+					generateUrl('/apps/openregister/api/bulk-jobs'),
+					this.jobRequest(),
+				)
 				this.job = response.data
 			} catch (error) {
 				this.refusal = refusalOf(error)
@@ -242,7 +277,11 @@ export default {
 		jobRequest() {
 			return {
 				action: 'openregister:transition',
-				parameters: { action: this.picked.key, data: filledInputs(this.inputs, this.data) },
+				parameters: {
+					action: this.picked.key,
+					data: filledInputs(this.inputs, this.data),
+				},
+
 				selection: { ids: this.ids.map(String) },
 				register: Number(this.register),
 				schema: Number(this.schema),

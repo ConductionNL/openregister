@@ -70,6 +70,7 @@ class SendEmailNode extends MessagingNodeBase implements
 	 *
 	 * @return string The id.
 	 */
+	#[\Override]
 	public function getId(): string {
 		return self::TYPE;
 	}//end getId()
@@ -79,6 +80,7 @@ class SendEmailNode extends MessagingNodeBase implements
 	 *
 	 * @return string The display name.
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return $this->l10n->t('Send an email');
 	}//end getDisplayName()
@@ -88,6 +90,7 @@ class SendEmailNode extends MessagingNodeBase implements
 	 *
 	 * @return string The description.
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return $this->l10n->t('Send an email to people, at this point in the flow.');
 	}//end getDescription()
@@ -97,6 +100,7 @@ class SendEmailNode extends MessagingNodeBase implements
 	 *
 	 * @return string The icon URL.
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return $this->urls->imagePath('core', 'actions/mail.svg');
 	}//end getIcon()
@@ -108,6 +112,7 @@ class SendEmailNode extends MessagingNodeBase implements
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-can-say-what-it-would-do
 	 */
+	#[\Override]
 	protected function channel(): string {
 		return 'email';
 	}//end channel()
@@ -121,6 +126,7 @@ class SendEmailNode extends MessagingNodeBase implements
 	 * @spec openspec/specs/flow-send-email-external-recipients/spec.md#requirement-a-send-email-step-reaches-an-address-only-as-far-as-the-step-allows
 	 * @spec openspec/specs/external-recipient-opt-out/spec.md#requirement-the-send-email-step-declares-a-message-category-req-ero-002
 	 */
+	#[\Override]
 	public function configKeys(): array {
 		// `messageCategory`, not `category`: getCategory() already names the
 		// palette category, and a config key of that name would read as it.
@@ -142,6 +148,7 @@ class SendEmailNode extends MessagingNodeBase implements
 	 * @spec openspec/specs/flow-send-email-external-recipients/spec.md#requirement-a-send-email-step-reaches-an-address-only-as-far-as-the-step-allows
 	 * @spec openspec/specs/external-recipient-opt-out/spec.md#requirement-the-send-email-step-declares-a-message-category-req-ero-002
 	 */
+	#[\Override]
 	public function validateConfig(array $config): void {
 		if (trim((string)($config['body'] ?? '')) === '') {
 			throw new UnexpectedValueException($this->l10n->t('An email needs a body.'));
@@ -195,6 +202,7 @@ class SendEmailNode extends MessagingNodeBase implements
 	 * @spec openspec/specs/flow-send-email-external-recipients/spec.md#requirement-a-send-email-step-reaches-an-address-only-as-far-as-the-step-allows
 	 * @spec openspec/specs/external-recipient-opt-out/spec.md#requirement-the-send-email-step-declares-a-message-category-req-ero-002
 	 */
+	#[\Override]
 	public function configForm(): array {
 		return [
 			$this->requiredField(field: new NodeFormField(key: 'recipients', label: $this->l10n->t('Who to mail'), type: 'text', help: $this->l10n->t(
@@ -293,6 +301,7 @@ class SendEmailNode extends MessagingNodeBase implements
 	 *
 	 * @spec openspec/specs/flow-messaging-nodes/spec.md#requirement-flows-send-through-the-notification-subsystem-never-beside-it
 	 */
+	#[\Override]
 	protected function send(MessageSend $step): void {
 		$this->messaging->email(request: $step);
 	}//end send()
@@ -309,6 +318,7 @@ class SendEmailNode extends MessagingNodeBase implements
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) IFlowNode::requiredRight() declares the config;
 	 *     the right this node needs does not depend on it.
 	 */
+	#[\Override]
 	public function requiredRight(array $config): ?string {
 		return self::RIGHT;
 	}//end requiredRight()
@@ -320,6 +330,7 @@ class SendEmailNode extends MessagingNodeBase implements
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
 	 */
+	#[\Override]
 	public function declaredRights(): array {
 		return [self::RIGHT => 'Put a step that sends e-mail in a flow.'];
 	}//end declaredRights()

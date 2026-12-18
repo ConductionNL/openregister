@@ -40,7 +40,9 @@ use OCA\OpenRegister\Files\Service\File\OfficeDocumentSanitizer;
 use OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationRequest;
 use OCA\OpenRegister\Service\File\AnonymiqRegionDetector;
 use OCA\OpenRegister\Service\File\ImageBurner;
+use OCA\OpenRegister\Service\File\ImageRedactionRecords;
 use OCA\OpenRegister\Service\File\ImageRedactionService;
+use OCA\OpenRegister\Service\File\ImageRedactionTools;
 use OCA\OpenRegister\Service\File\ImageRegionDetectorRegistry;
 use OCA\OpenRegister\Service\File\ImageRegionNotBurnableException;
 use OCA\OpenRegister\Service\File\OcrWordLocator;
@@ -78,6 +80,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore
  * @uses \OCA\OpenRegister\Files\Service\File\DocumentRedactionFormats
  * @uses \OCA\OpenRegister\Files\Service\File\DocumentRedactionRecords
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class DocumentProcessingHandlerImageTest extends TestCase {
 
@@ -106,12 +109,16 @@ final class DocumentProcessingHandlerImageTest extends TestCase {
 		$images = null;
 		if ($withSeam === true) {
 			$images = new ImageRedactionService(
-				$this->createMock(ChunkSourceReaderInterface::class),
-				$this->relations,
-				$entities,
-				new ImageRegionDetectorRegistry($anonymiq),
-				new OcrWordLocator(),
-				new ImageBurner()
+				records: new ImageRedactionRecords(
+					chunks: $this->createMock(ChunkSourceReaderInterface::class),
+					relations: $this->relations,
+					entities: $entities
+				),
+				tools: new ImageRedactionTools(
+					detectors: new ImageRegionDetectorRegistry($anonymiq),
+					locator: new OcrWordLocator(),
+					burner: new ImageBurner()
+				)
 			);
 		}
 

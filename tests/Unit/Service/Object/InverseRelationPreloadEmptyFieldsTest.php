@@ -40,6 +40,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Object\InverseObjectHooks
  * @uses \OCA\OpenRegister\Service\Object\InverseRenderSupport
  * @uses \OCA\OpenRegister\Service\Object\InverseSchemaLookups
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class InverseRelationPreloadEmptyFieldsTest extends TestCase {
 

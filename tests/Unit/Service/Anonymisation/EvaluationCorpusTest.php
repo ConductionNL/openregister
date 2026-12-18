@@ -16,11 +16,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Anonymisation;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Anonymisation\EvaluationCorpus;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The corpus is what its README says, and a malformed one is refused.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(EvaluationCorpus::class)]
 final class EvaluationCorpusTest extends TestCase {
 

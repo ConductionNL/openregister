@@ -6,13 +6,29 @@
 		<div class="rebase-dialog-content">
 			<h3>⚠️ {{ t('openregister', 'Confirm rebase') }}</h3>
 			<p>
-				{{ t('openregister', 'This operation recalculates deletion times for all objects and logs from the current retention settings. It also assigns default owners and organisations to objects that have none.') }}
+				{{
+					t(
+						'openregister',
+						'This operation recalculates deletion times for all objects and logs from the current retention settings. It also assigns default owners and organisations to objects that have none.',
+					)
+				}}
 			</p>
-			<p><strong>{{ t('openregister', 'This operation may take some time to complete.') }}</strong></p>
+			<p>
+				<strong>{{
+					t(
+						'openregister',
+						'This operation may take some time to complete.',
+					)
+				}}</strong>
+			</p>
 
 			<SettingsDialogActions
 				:busy="rebasing"
-				:label="rebasing ? t('openregister', 'Rebasing…') : t('openregister', 'Confirm rebase')"
+				:label="
+					rebasing
+						? t('openregister', 'Rebasing…')
+						: t('openregister', 'Confirm rebase')
+				"
 				@cancel="$emit('closing')"
 				@confirm="$emit('confirm')">
 				<template #icon>

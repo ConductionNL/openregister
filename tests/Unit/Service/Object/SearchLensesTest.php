@@ -28,6 +28,7 @@ use PHPUnit\Framework\TestCase;
  * SearchLenses narrows a query to the caller's own lenses, and to nothing for an anonymous caller.
  *
  * @covers \OCA\OpenRegister\Service\Object\SearchLenses
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class SearchLensesTest extends TestCase {
 

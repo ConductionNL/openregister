@@ -57,7 +57,10 @@ function section(store) {
 		ctx[name] = method.bind(ctx)
 	}
 	for (const [name, getter] of Object.entries(StatisticsOverview.computed)) {
-		Object.defineProperty(ctx, name, { get: getter.bind(ctx), configurable: true })
+		Object.defineProperty(ctx, name, {
+			get: getter.bind(ctx),
+			configurable: true,
+		})
 	}
 	return ctx
 }
@@ -77,22 +80,64 @@ describe('StatisticsOverview behaviour', () => {
 	})
 
 	it('flags only the warnings with a positive count', () => {
-		const ctx = section({ stats: { warnings: { objectsWithoutOwner: 3, objectsWithoutOrganisation: 0, expiredObjects: 1 } } })
+		const ctx = section({
+			stats: {
+				warnings: {
+					objectsWithoutOwner: 3,
+					objectsWithoutOrganisation: 0,
+					expiredObjects: 1,
+				},
+			},
+		})
 		const rows = ctx.warningRows
 		expect(rows).toHaveLength(7)
-		expect(rows[0]).toEqual({ label: 'Objects without owner', count: 3, danger: true, size: '-' })
-		expect(rows[1]).toEqual({ label: 'Objects without organisation', count: 0, danger: false, size: '-' })
+		expect(rows[0]).toEqual({
+			label: 'Objects without owner',
+			count: 3,
+			danger: true,
+			size: '-',
+		})
+		expect(rows[1]).toEqual({
+			label: 'Objects without organisation',
+			count: 0,
+			danger: false,
+			size: '-',
+		})
 		expect(rows[2].danger).toBe(false)
-		expect(rows[6]).toEqual({ label: 'Expired objects', count: 1, danger: true, size: '-' })
+		expect(rows[6]).toEqual({
+			label: 'Expired objects',
+			count: 1,
+			danger: true,
+			size: '-',
+		})
 	})
 
 	it('builds a total row with its size, its clearing state and its clear action', () => {
-		const store = { stats: { totals: { totalObjects: 5, totalSize: 2048, totalAuditTrails: 9 } }, clearingAuditTrails: true }
+		const store = {
+			stats: {
+				totals: { totalObjects: 5, totalSize: 2048, totalAuditTrails: 9 },
+			},
+			clearingAuditTrails: true,
+		}
 		const ctx = section(store)
-		expect(ctx.totalRow({ label: 'Objects', count: 'totalObjects', size: 'totalSize' })).toEqual({
-			label: 'Objects', count: 5, size: ctx.formatBytes(2048), clearing: false, clear: null,
+		expect(
+			ctx.totalRow({
+				label: 'Objects',
+				count: 'totalObjects',
+				size: 'totalSize',
+			}),
+		).toEqual({
+			label: 'Objects',
+			count: 5,
+			size: ctx.formatBytes(2048),
+			clearing: false,
+			clear: null,
 		})
-		const audit = ctx.totalRow({ label: 'Audit trails', count: 'totalAuditTrails', clear: 'AuditTrails' })
+		const audit = ctx.totalRow({
+			label: 'Audit trails',
+			count: 'totalAuditTrails',
+			clear: 'AuditTrails',
+		})
 		expect(audit.count).toBe(9)
 		expect(audit.size).toBe('-')
 		expect(audit.clearing).toBe(true)
@@ -106,10 +151,15 @@ describe('StatisticsOverview behaviour', () => {
 	})
 
 	it('opens the modal at once and loads the object count and an all-objects prediction', async () => {
-		const prediction = { prediction_safe: false, formatted: { total_predicted: '2 GB', available: '1 GB' } }
+		const prediction = {
+			prediction_safe: false,
+			formatted: { total_predicted: '2 GB', available: '1 GB' },
+		}
 		const store = {
 			stats: { totals: { totalObjects: 42 } },
-			loadMassValidateMemoryPrediction: jest.fn(() => Promise.resolve(prediction)),
+			loadMassValidateMemoryPrediction: jest.fn(() =>
+				Promise.resolve(prediction),
+			),
 		}
 		const ctx = section(store)
 		const opening = ctx.openMassValidateModal()
@@ -131,11 +181,18 @@ describe('StatisticsOverview behaviour', () => {
 	})
 
 	it('keeps the unknown prediction when the prediction cannot be loaded', async () => {
-		const store = { loadMassValidateMemoryPrediction: jest.fn(() => Promise.reject(new Error('down'))) }
+		const store = {
+			loadMassValidateMemoryPrediction: jest.fn(() =>
+				Promise.reject(new Error('down')),
+			),
+		}
 		const ctx = section(store)
 		await ctx.loadMemoryPrediction(500)
 		expect(store.loadMassValidateMemoryPrediction).toHaveBeenCalledWith(500)
-		expect(ctx.memoryPrediction).toEqual({ prediction_safe: true, formatted: { total_predicted: 'Unknown', available: 'Unknown' } })
+		expect(ctx.memoryPrediction).toEqual({
+			prediction_safe: true,
+			formatted: { total_predicted: 'Unknown', available: 'Unknown' },
+		})
 		expect(ctx.memoryPredictionLoading).toBe(false)
 		expect(warnings).toHaveBeenCalled()
 	})
@@ -143,7 +200,12 @@ describe('StatisticsOverview behaviour', () => {
 	it('runs a mass validation with a copy of the config and marks it completed', async () => {
 		const store = { massValidate: jest.fn(() => Promise.resolve()) }
 		const ctx = section(store)
-		const config = { mode: 'parallel', maxObjects: 10, batchSize: 5, collectErrors: true }
+		const config = {
+			mode: 'parallel',
+			maxObjects: 10,
+			batchSize: 5,
+			collectErrors: true,
+		}
 		const running = ctx.handleStartMassValidate(config)
 		expect(ctx.massValidateCompleted).toBe(false)
 		await running
@@ -164,19 +226,39 @@ describe('StatisticsOverview behaviour', () => {
 	it('retries with the last config', async () => {
 		const store = { massValidate: jest.fn(() => Promise.resolve()) }
 		const ctx = section(store)
-		await ctx.handleStartMassValidate({ mode: 'parallel', maxObjects: 3, batchSize: 1, collectErrors: false })
+		await ctx.handleStartMassValidate({
+			mode: 'parallel',
+			maxObjects: 3,
+			batchSize: 1,
+			collectErrors: false,
+		})
 		await ctx.handleRetryMassValidate()
 		expect(store.massValidate).toHaveBeenCalledTimes(2)
-		expect(store.massValidate.mock.calls[1][0]).toEqual({ mode: 'parallel', maxObjects: 3, batchSize: 1, collectErrors: false })
+		expect(store.massValidate.mock.calls[1][0]).toEqual({
+			mode: 'parallel',
+			maxObjects: 3,
+			batchSize: 1,
+			collectErrors: false,
+		})
 	})
 
 	it('resets to the default config and closing clears the completed state', () => {
 		const ctx = section({})
 		ctx.massValidateCompleted = true
-		ctx.massValidateConfig = { mode: 'parallel', maxObjects: 3, batchSize: 1, collectErrors: true }
+		ctx.massValidateConfig = {
+			mode: 'parallel',
+			maxObjects: 3,
+			batchSize: 1,
+			collectErrors: true,
+		}
 		ctx.handleResetMassValidate()
 		expect(ctx.massValidateCompleted).toBe(false)
-		expect(ctx.massValidateConfig).toEqual({ mode: 'serial', maxObjects: 0, batchSize: 1000, collectErrors: false })
+		expect(ctx.massValidateConfig).toEqual({
+			mode: 'serial',
+			maxObjects: 0,
+			batchSize: 1000,
+			collectErrors: false,
+		})
 		ctx.showMassValidateModal = true
 		ctx.massValidateCompleted = true
 		ctx.closeMassValidateModal()
@@ -189,7 +271,10 @@ describe('StatisticsOverview behaviour', () => {
 		['clearAllSearchTrails'],
 		['clearAllBlobObjects'],
 	])('%s clears through the store and reloads the stats', async (action) => {
-		const store = { [action]: jest.fn(() => Promise.resolve()), loadStats: jest.fn() }
+		const store = {
+			[action]: jest.fn(() => Promise.resolve()),
+			loadStats: jest.fn(),
+		}
 		await section(store)[action]()
 		expect(store[action]).toHaveBeenCalledTimes(1)
 		expect(store.loadStats).toHaveBeenCalledTimes(1)
@@ -200,7 +285,10 @@ describe('StatisticsOverview behaviour', () => {
 		['clearAllSearchTrails'],
 		['clearAllBlobObjects'],
 	])('%s does not reload the stats when clearing fails', async (action) => {
-		const store = { [action]: jest.fn(() => Promise.reject(new Error('no'))), loadStats: jest.fn() }
+		const store = {
+			[action]: jest.fn(() => Promise.reject(new Error('no'))),
+			loadStats: jest.fn(),
+		}
 		await expect(section(store)[action]()).resolves.toBeUndefined()
 		expect(store.loadStats).not.toHaveBeenCalled()
 		expect(errors).toHaveBeenCalled()

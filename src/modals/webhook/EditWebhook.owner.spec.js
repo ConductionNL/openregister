@@ -9,10 +9,16 @@
  */
 import { getCurrentUser } from '@nextcloud/auth'
 import axios from '@nextcloud/axios'
-import EditWebhook, { OWNED_WEBHOOK_EVENTS, ownedScopeComplete } from './EditWebhook.vue'
+import EditWebhook, {
+	OWNED_WEBHOOK_EVENTS,
+	ownedScopeComplete,
+} from './EditWebhook.vue'
 
 jest.mock('@nextcloud/auth', () => ({ getCurrentUser: jest.fn() }))
-jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn() } }))
+jest.mock('@nextcloud/axios', () => ({
+	__esModule: true,
+	default: { get: jest.fn(), post: jest.fn() },
+}))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
 jest.mock('@nextcloud/dialogs', () => ({ showSuccess: jest.fn() }))
 jest.mock('@nextcloud/l10n', () => ({ t: (app, text) => text }))
@@ -48,7 +54,10 @@ const { computed, methods } = EditWebhook
 function modal(state = {}) {
 	const vm = EditWebhook.data.call({})
 	for (const [name, fn] of Object.entries(computed)) {
-		Object.defineProperty(vm, name, { get: () => fn.call(vm), configurable: true })
+		Object.defineProperty(vm, name, {
+			get: () => fn.call(vm),
+			configurable: true,
+		})
 	}
 	for (const [name, fn] of Object.entries(methods)) {
 		vm[name] = fn.bind(vm)
@@ -58,11 +67,41 @@ function modal(state = {}) {
 }
 
 const catalogue = [
-	{ class: 'OCA\\OpenRegister\\Event\\ObjectCreatingEvent', name: 'Object Creating', category: 'Object', type: 'before', properties: ['object'] },
-	{ class: 'OCA\\OpenRegister\\Event\\ObjectCreatedEvent', name: 'Object Created', category: 'Object', type: 'after', properties: ['object'] },
-	{ class: 'OCA\\OpenRegister\\Event\\ObjectUpdatedEvent', name: 'Object Updated', category: 'Object', type: 'after', properties: ['newObject', 'oldObject'] },
-	{ class: 'OCA\\OpenRegister\\Event\\ObjectDeletedEvent', name: 'Object Deleted', category: 'Object', type: 'after', properties: ['object'] },
-	{ class: 'OCA\\OpenRegister\\Event\\SchemaCreatedEvent', name: 'Schema Created', category: 'Schema', type: 'after', properties: ['schema'] },
+	{
+		class: 'OCA\\OpenRegister\\Event\\ObjectCreatingEvent',
+		name: 'Object Creating',
+		category: 'Object',
+		type: 'before',
+		properties: ['object'],
+	},
+	{
+		class: 'OCA\\OpenRegister\\Event\\ObjectCreatedEvent',
+		name: 'Object Created',
+		category: 'Object',
+		type: 'after',
+		properties: ['object'],
+	},
+	{
+		class: 'OCA\\OpenRegister\\Event\\ObjectUpdatedEvent',
+		name: 'Object Updated',
+		category: 'Object',
+		type: 'after',
+		properties: ['newObject', 'oldObject'],
+	},
+	{
+		class: 'OCA\\OpenRegister\\Event\\ObjectDeletedEvent',
+		name: 'Object Deleted',
+		category: 'Object',
+		type: 'after',
+		properties: ['object'],
+	},
+	{
+		class: 'OCA\\OpenRegister\\Event\\SchemaCreatedEvent',
+		name: 'Schema Created',
+		category: 'Schema',
+		type: 'after',
+		properties: ['schema'],
+	},
 ]
 
 beforeEach(() => {
@@ -87,7 +126,9 @@ describe('EditWebhook for an owner', () => {
 		await vm.loadAvailableEvents()
 
 		expect(vm.ownerView).toBe(true)
-		expect(vm.eventOptions.map((option) => option.value)).toEqual(OWNED_WEBHOOK_EVENTS)
+		expect(vm.eventOptions.map((option) => option.value)).toEqual(
+			OWNED_WEBHOOK_EVENTS,
+		)
 	})
 
 	it('loads the registers and schemas to scope to', async () => {
@@ -98,7 +139,9 @@ describe('EditWebhook for an owner', () => {
 	})
 
 	it('offers the schemas of the chosen register only, and re-asks them when the register changes', () => {
-		const vm = modal({ webhookItem: { name: 'Tasks', url: 'https://receiver.example' } })
+		const vm = modal({
+			webhookItem: { name: 'Tasks', url: 'https://receiver.example' },
+		})
 		expect(vm.schemaOptions).toEqual([])
 
 		vm.updateScopeRegister({ value: '7', label: 'Planning' })
@@ -108,16 +151,31 @@ describe('EditWebhook for an owner', () => {
 			{ value: '12', label: 'Milestone' },
 		])
 
-		vm.updateScopeSchemas([{ value: '11', label: 'Task' }, { value: '12', label: 'Milestone' }])
-		expect(vm.webhookItem.filters).toEqual({ register: '7', schema: ['11', '12'] })
-		expect(vm.selectedSchemaOptions.map((option) => option.label)).toEqual(['Task', 'Milestone'])
+		vm.updateScopeSchemas([
+			{ value: '11', label: 'Task' },
+			{ value: '12', label: 'Milestone' },
+		])
+		expect(vm.webhookItem.filters).toEqual({
+			register: '7',
+			schema: ['11', '12'],
+		})
+		expect(vm.selectedSchemaOptions.map((option) => option.label)).toEqual([
+			'Task',
+			'Milestone',
+		])
 
 		vm.updateScopeRegister({ value: '8', label: 'Other' })
 		expect(vm.webhookItem.filters).toEqual({ register: '8', schema: [] })
 	})
 
 	it('cannot be saved without an event, a register and a schema', () => {
-		const vm = modal({ webhookItem: { name: 'Tasks', url: 'https://receiver.example', events: [] } })
+		const vm = modal({
+			webhookItem: {
+				name: 'Tasks',
+				url: 'https://receiver.example',
+				events: [],
+			},
+		})
 		expect(vm.isValid).toBe(false)
 
 		vm.webhookItem.events = [OWNED_WEBHOOK_EVENTS[0]]
@@ -133,7 +191,9 @@ describe('EditWebhook for an administrator', () => {
 	beforeEach(() => getCurrentUser.mockReturnValue({ uid: 'admin', isAdmin: true }))
 
 	it('keeps every event and needs only a name and URL', async () => {
-		const vm = modal({ webhookItem: { name: 'All', url: 'https://receiver.example' } })
+		const vm = modal({
+			webhookItem: { name: 'All', url: 'https://receiver.example' },
+		})
 		await vm.loadAvailableEvents()
 		await vm.loadScopeOptions()
 
@@ -156,7 +216,9 @@ describe('ownedScopeComplete', () => {
 		expect(ownedScopeComplete(full)).toBe(true)
 		expect(ownedScopeComplete({ ...full, events: [] })).toBe(false)
 		expect(ownedScopeComplete({ ...full, filters: { schema: [2] } })).toBe(false)
-		expect(ownedScopeComplete({ ...full, filters: { register: 1, schema: 2 } })).toBe(false)
+		expect(
+			ownedScopeComplete({ ...full, filters: { register: 1, schema: 2 } }),
+		).toBe(false)
 		expect(ownedScopeComplete(null)).toBe(false)
 	})
 })

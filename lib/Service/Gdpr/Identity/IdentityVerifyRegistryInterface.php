@@ -52,5 +52,6 @@ interface IdentityVerifyRegistryInterface extends IdentityVerifyProviderIdsInter
 	 *
 	 * @spec openspec/specs/dsar-identity-verify-seam/spec.md
 	 */
+	#[\Override]
 	public function listIds(): array;
 }//end interface

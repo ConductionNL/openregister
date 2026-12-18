@@ -43,7 +43,9 @@ export function translatableProperties(schema) {
 	if (!properties || typeof properties !== 'object' || Array.isArray(properties)) {
 		return []
 	}
-	return Object.keys(properties).filter((name) => properties[name]?.translatable === true)
+	return Object.keys(properties).filter(
+		(name) => properties[name]?.translatable === true,
+	)
 }
 
 /**
@@ -55,7 +57,11 @@ export function translatableProperties(schema) {
  */
 export function registerLanguages(register) {
 	const languages = Array.isArray(register?.languages) ? register.languages : []
-	return [...new Set(languages.filter((code) => typeof code === 'string' && code !== ''))]
+	return [
+		...new Set(
+			languages.filter((code) => typeof code === 'string' && code !== ''),
+		),
+	]
 }
 
 /**
@@ -140,7 +146,11 @@ export function withTranslations(object, result) {
  * @return {boolean} True when there is something to save.
  */
 function hasTranslated(translated) {
-	return Boolean(translated) && typeof translated === 'object' && Object.keys(translated).length > 0
+	return (
+		Boolean(translated)
+		&& typeof translated === 'object'
+		&& Object.keys(translated).length > 0
+	)
 }
 
 /**
@@ -175,7 +185,10 @@ export function draftedAndSkipped(result) {
 	for (const [property, reason] of Object.entries(result?.skipped || {})) {
 		const text = String(reason ?? '')
 		if (text.startsWith(GLOSSARY_MISS)) {
-			drafted.push({ property, terms: text.slice(GLOSSARY_MISS.length).trim() })
+			drafted.push({
+				property,
+				terms: text.slice(GLOSSARY_MISS.length).trim(),
+			})
 		} else {
 			skipped.push({ property, reason: text })
 		}

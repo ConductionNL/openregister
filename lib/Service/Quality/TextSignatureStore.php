@@ -72,6 +72,7 @@ final class TextSignatureStore implements TextSignatureStoreInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) TextSignature::fromRecord is the entity's named constructor.
 	 */
+	#[\Override]
 	public function store(int $fileId, string $text): bool {
 		try {
 			$record = $this->signer->sign(text: $text);
@@ -96,6 +97,7 @@ final class TextSignatureStore implements TextSignatureStoreInterface {
 	 *
 	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-every-extracted-file-carries-a-text-signature-req-ndt-001
 	 */
+	#[\Override]
 	public function forget(int $fileId): bool {
 		try {
 			$this->mapper->deleteByFileId(fileId: $fileId);

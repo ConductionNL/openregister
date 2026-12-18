@@ -67,6 +67,7 @@ class CalendarObjectChangedListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/integration-calendar/spec.md#requirement-inbound-calendar-changes-refresh-the-link-table-req-cal-inb-001
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		try {
 			$this->dispatch(event: $event);

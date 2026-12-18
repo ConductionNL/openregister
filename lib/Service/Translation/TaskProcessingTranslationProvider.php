@@ -76,6 +76,7 @@ class TaskProcessingTranslationProvider implements DetailedTranslationProviderIn
 	 *
 	 * @spec openspec/changes/ai-translation-with-a-glossary/specs
 	 */
+	#[\Override]
 	public function translate(string $text, LanguagePair $pair): ?string {
 		return $this->translateDetailed(text: $text, pair: $pair)?->text;
 	}//end translate()
@@ -87,6 +88,7 @@ class TaskProcessingTranslationProvider implements DetailedTranslationProviderIn
 	 *
 	 * @spec openspec/changes/ai-translation-with-a-glossary/specs
 	 */
+	#[\Override]
 	public function getIdentifier(): string {
 		return self::IDENTIFIER;
 	}//end getIdentifier()
@@ -129,6 +131,7 @@ class TaskProcessingTranslationProvider implements DetailedTranslationProviderIn
 	 *
 	 * @spec openspec/changes/ai-translation-with-a-glossary/specs
 	 */
+	#[\Override]
 	public function translateDetailed(string $text, LanguagePair $pair, ?string $register=null): ?TranslationOutcome {
 		$entries = $this->glossary->entriesFor(text: $text, pair: $pair, register: $register);
 		$style   = $this->glossary->styleGuideFor(language: $pair->toLong);

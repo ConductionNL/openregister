@@ -49,6 +49,7 @@ class Version1Date20260520120000 extends SimpleMigrationStep {
 	 *
 	 * @return ISchemaWrapper|null Modified schema wrapper, or null when nothing changed.
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema
@@ -99,6 +100,7 @@ class Version1Date20260520120000 extends SimpleMigrationStep {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function postSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		// The actual back-fill is intentionally delegated to the
 		// `openregister:translations:backfill-source-language` console

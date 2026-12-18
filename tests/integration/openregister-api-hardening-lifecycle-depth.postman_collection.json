@@ -1,0 +1,2118 @@
+{
+	"info": {
+		"_postman_id": "or-api-hardening-lifecycle-depth-2026-12-15",
+		"name": "OpenRegister hardening lifecycle depth",
+		"description": "The elevated hardening writes that succeed: publish, accept, re-publish and withdraw a statement; set a control, raise or lower its floor and read the report back; the 409 and 400 refusals with their numbers. One cookie jar for the admin so the elevation sticks. Creates and removes one non-admin user; controls and floors are put back.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"auth": {
+		"type": "basic",
+		"basic": [
+			{
+				"key": "username",
+				"value": "{{username}}",
+				"type": "string"
+			},
+			{
+				"key": "password",
+				"value": "{{password}}",
+				"type": "string"
+			}
+		]
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost",
+			"type": "string"
+		},
+		{
+			"key": "base_url",
+			"value": "http://localhost",
+			"type": "string"
+		},
+		{
+			"key": "username",
+			"value": "admin",
+			"type": "string"
+		},
+		{
+			"key": "password",
+			"value": "admin",
+			"type": "string"
+		},
+		{
+			"key": "hl_user",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "hl_pass",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "hl_v1",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "hl_v2",
+			"value": "",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "00 - Setup",
+			"item": [
+				{
+					"name": "setup: random names and versions",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/health",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"health"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const n = Date.now();",
+									"pm.collectionVariables.set('hl_user', 'hardlife' + n);",
+									"pm.collectionVariables.set('hl_pass', 'Hl-' + n + '-Xy9!');",
+									"pm.collectionVariables.set('hl_v1', 'nl-' + n + '-a');",
+									"pm.collectionVariables.set('hl_v2', 'nl-' + n + '-b');"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "setup: create a non-admin account",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/cloud/users?format=json",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"cloud",
+								"users"
+							],
+							"query": [
+								{
+									"key": "format",
+									"value": "json"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"userid\": \"{{hl_user}}\", \"password\": \"{{hl_pass}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "setup: elevate the admin session with the password",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/hardening/elevation",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"hardening",
+								"elevation"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"password\": \"{{password}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"elevated for the period\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.elevated).to.eql(true);",
+									"    pm.expect(b.periodSeconds).to.eql(900);",
+									"    pm.expect(b.remainingSeconds).to.be.within(1, 900);",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "01 - Statement lifecycle",
+			"item": [
+				{
+					"name": "publish a statement: version, title, body, publisher and time come back",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/hardening/statement",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"hardening",
+								"statement"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"version\": \"{{hl_v1}}\", \"title\": \"House rules\", \"body\": \"Be kind to the data.\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"the statement in force\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.version).to.eql(pm.collectionVariables.get('hl_v1'));",
+									"    pm.expect(b.publishedBy).to.eql('admin');",
+									"    pm.expect(b.publishedAt).to.be.a('string').and.not.empty;",
+									"    pm.expect(b.title).to.eql('House rules');",
+									"    pm.expect(b.body).to.eql('Be kind to the data.');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a non-admin sees the statement and has to accept it",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/hardening/statement",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"hardening",
+								"statement"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{hl_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{hl_pass}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"needs acceptance\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.statement.version).to.eql(pm.collectionVariables.get('hl_v1'));",
+									"    pm.expect(b.statement.title).to.eql('House rules');",
+									"    pm.expect(b.acceptance).to.eql(null);",
+									"    pm.expect(b.needsAcceptance).to.eql(true);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "accepting a version that is not in force is refused and names the one that is",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/hardening/statement/acceptance",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"hardening",
+								"statement",
+								"acceptance"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"version\": \"not-the-version\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{hl_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{hl_pass}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"says why\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.error).to.eql('The statement has moved on to version ' + pm.collectionVariables.get('hl_v1') + '. Read it again before accepting.');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "accepting the version in force records it",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/hardening/statement/acceptance",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"hardening",
+								"statement",
+								"acceptance"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"version\": \"{{hl_v1}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{hl_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{hl_pass}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"acceptance recorded\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.version).to.eql(pm.collectionVariables.get('hl_v1'));",
+									"    pm.expect(b.acceptedAt).to.be.a('string').and.not.empty;",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "after accepting nothing is asked any more",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/hardening/statement",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"hardening",
+								"statement"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{hl_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{hl_pass}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"gate closed\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.needsAcceptance).to.eql(false);",
+									"    pm.expect(b.acceptance.version).to.eql(pm.collectionVariables.get('hl_v1'));",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a new version replaces the one in force",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/hardening/statement",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"hardening",
+								"statement"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"version\": \"{{hl_v2}}\", \"title\": \"House rules\", \"body\": \"Be kind to the data.\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"version 2 in force\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.version).to.eql(pm.collectionVariables.get('hl_v2'));",
+									"    pm.expect(b.publishedBy).to.eql('admin');",
+									"    pm.expect(b.publishedAt).to.be.a('string').and.not.empty;",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a new version re-opens the gate and the old acceptance stays on record",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/hardening/statement",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"hardening",
+								"statement"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{hl_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{hl_pass}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"asked again\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.statement.version).to.eql(pm.collectionVariables.get('hl_v2'));",
+									"    pm.expect(b.acceptance.version).to.eql(pm.collectionVariables.get('hl_v1'));",
+									"    pm.expect(b.needsAcceptance).to.eql(true);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "publishing the same version again replaces its text",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/hardening/statement",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"hardening",
+								"statement"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"version\": \"{{hl_v2}}\", \"title\": \"House rules\", \"body\": \"Be kind, and keep it tidy.\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"text replaced\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.version).to.eql(pm.collectionVariables.get('hl_v2'));",
+									"    pm.expect(b.body).to.eql('Be kind, and keep it tidy.');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "the replaced text is what the account reads",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/hardening/statement",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"hardening",
+								"statement"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{hl_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{hl_pass}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"new text\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.statement.body).to.eql('Be kind, and keep it tidy.');",
+									"    pm.expect(b.needsAcceptance).to.eql(true);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "accepting version 2 closes the gate again",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/hardening/statement/acceptance",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"hardening",
+								"statement",
+								"acceptance"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"version\": \"{{hl_v2}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{hl_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{hl_pass}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"v2 accepted\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.version).to.eql(pm.collectionVariables.get('hl_v2'));",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "withdrawing the statement empties it",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/hardening/statement",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"hardening",
+								"statement"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"nothing in force\", function () {",
+									"    pm.expect(pm.response.json()).to.eql({statement: null});",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "after the withdrawal nothing is asked, the acceptance is kept",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/hardening/statement",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"hardening",
+								"statement"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{hl_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{hl_pass}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"nothing to accept\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.statement).to.eql(null);",
+									"    pm.expect(b.needsAcceptance).to.eql(false);",
+									"    pm.expect(b.acceptance.version).to.eql(pm.collectionVariables.get('hl_v2'));",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "accepting with no statement published is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/hardening/statement/acceptance",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"hardening",
+								"statement",
+								"acceptance"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"version\": \"{{hl_v2}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{hl_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{hl_pass}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"says why\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.error).to.eql(\"This instance publishes no statement, so there is nothing to accept.\");",
+									"    pm.expect(b.detail).to.eql(b.error);",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "02 - Controls and floors",
+			"item": [
+				{
+					"name": "set a control within its floor: the answer echoes it",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/hardening/controls",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"hardening",
+								"controls"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"controls\": {\"auth.rateLimit.attemptsPerIdentity\": 15}}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"stored\", function () {",
+									"    pm.expect(pm.response.json().controls[\"auth.rateLimit.attemptsPerIdentity\"]).to.eql(15);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "the report shows the administered value against the floor",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/hardening/report",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"hardening",
+								"report"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"15 against 20\", function () {",
+									"    const b = pm.response.json();",
+									"    const row = b.controls.find(c => c.id === \"auth.rateLimit.attemptsPerIdentity\");",
+									"    pm.expect(row).to.be.an('object');",
+									"    pm.expect(row.value).to.eql(15);",
+									"    pm.expect(row.floor).to.eql(20);",
+									"    pm.expect(row.comparator).to.eql('atMost');",
+									"    pm.expect(row.source).to.eql('administered');",
+									"    pm.expect(row.meetsFloor).to.eql(true);",
+									"    pm.expect(b.failing).to.not.include(\"auth.rateLimit.attemptsPerIdentity\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a stronger floor than the value is accepted",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/hardening/floors",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"hardening",
+								"floors"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"floors\": {\"auth.rateLimit.attemptsPerIdentity\": 10}}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"floor stored\", function () {",
+									"    pm.expect(pm.response.json().floors[\"auth.rateLimit.attemptsPerIdentity\"]).to.eql(10);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "the report goes red and names the control",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/hardening/report",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"hardening",
+								"report"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"fails its floor\", function () {",
+									"    const b = pm.response.json();",
+									"    const row = b.controls.find(c => c.id === \"auth.rateLimit.attemptsPerIdentity\");",
+									"    pm.expect(row).to.be.an('object');",
+									"    pm.expect(row.floor).to.eql(10);",
+									"    pm.expect(row.meetsFloor).to.eql(false);",
+									"    pm.expect(b.meetsAllFloors).to.eql(false);",
+									"    pm.expect(b.failing).to.include(\"auth.rateLimit.attemptsPerIdentity\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a control value past the declared floor is 409 with the numbers",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/hardening/controls",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"hardening",
+								"controls"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"controls\": {\"auth.rateLimit.attemptsPerIdentity\": 12}}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 409\", function () {",
+									"    pm.response.to.have.status(409);",
+									"});",
+									"pm.test(\"refused\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.error).to.include('declared a floor of at most 10');",
+									"    pm.expect(b.error).to.include('Raise the floor first');",
+									"    pm.expect(b.control).to.eql(\"auth.rateLimit.attemptsPerIdentity\");",
+									"    pm.expect(b.floor).to.eql(10);",
+									"    pm.expect(b.proposed).to.eql(12);",
+									"    pm.expect(b.comparator).to.eql('atMost');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a floor weaker than the shipped baseline is 409",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/hardening/floors",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"hardening",
+								"floors"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"floors\": {\"auth.rateLimit.attemptsPerIdentity\": 30}}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 409\", function () {",
+									"    pm.response.to.have.status(409);",
+									"});",
+									"pm.test(\"refused\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.error).to.eql('The floor for auth.rateLimit.attemptsPerIdentity may not be weaker than the shipped baseline of 20.');",
+									"    pm.expect(b.control).to.eql(\"auth.rateLimit.attemptsPerIdentity\");",
+									"    pm.expect(b.floor).to.eql(20);",
+									"    pm.expect(b.proposed).to.eql(30);",
+									"    pm.expect(b.comparator).to.eql('atMost');",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "restore the baseline floor",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/hardening/floors",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"hardening",
+								"floors"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"floors\": {\"auth.rateLimit.attemptsPerIdentity\": 20}}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"floor back\", function () {",
+									"    pm.expect(pm.response.json().floors[\"auth.rateLimit.attemptsPerIdentity\"]).to.eql(20);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "the report is green for that control again",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/hardening/report",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"hardening",
+								"report"
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"meets 20\", function () {",
+									"    const b = pm.response.json();",
+									"    const row = b.controls.find(c => c.id === \"auth.rateLimit.attemptsPerIdentity\");",
+									"    pm.expect(row).to.be.an('object');",
+									"    pm.expect(row.floor).to.eql(20);",
+									"    pm.expect(row.meetsFloor).to.eql(true);",
+									"    pm.expect(b.failing).to.not.include(\"auth.rateLimit.attemptsPerIdentity\");",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "an unknown control cannot be administered",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/hardening/controls",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"hardening",
+								"controls"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"controls\": {\"nope.control\": 1}}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"says why\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.error).to.eql(\"This instance does not administer nope.control.\");",
+									"    pm.expect(b.detail).to.eql(b.error);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "a platform-owned control cannot be administered here",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/hardening/controls",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"hardening",
+								"controls"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"controls\": {\"password.minimumLength\": 3}}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"says why\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.error).to.eql(\"This instance does not administer password.minimumLength.\");",
+									"    pm.expect(b.detail).to.eql(b.error);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "an unknown control has no floor to set",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/hardening/floors",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"hardening",
+								"floors"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"floors\": {\"nope.control\": 1}}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"pm.test(\"says why\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.error).to.eql(\"This instance does not report nope.control.\");",
+									"    pm.expect(b.detail).to.eql(b.error);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "put the control back to the baseline value",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/hardening/controls",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"hardening",
+								"controls"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"controls\": {\"auth.rateLimit.attemptsPerIdentity\": 20}}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"pm.test(\"baseline\", function () {",
+									"    pm.expect(pm.response.json().controls[\"auth.rateLimit.attemptsPerIdentity\"]).to.eql(20);",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "03 - Cleanup",
+			"item": [
+				{
+					"name": "teardown: delete the non-admin account",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/cloud/users/{{hl_user}}?format=json",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"cloud",
+								"users",
+								"{{hl_user}}"
+							],
+							"query": [
+								{
+									"key": "format",
+									"value": "json"
+								}
+							]
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{username}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		}
+	]
+}

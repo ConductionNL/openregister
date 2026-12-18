@@ -75,6 +75,7 @@ class FlowScheduleWorker extends TimedJob {
 	 * @spec openspec/changes/or-flow-scheduled-trigger/specs/flow-scheduled-trigger/spec.md
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) TimedJob::run() fixes the signature; the job takes no argument.
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		try {
 			$this->fireDue();

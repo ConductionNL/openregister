@@ -149,6 +149,7 @@ final class AggregationAnnotationValidator implements AggregationAnnotationValid
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-openregister/tasks.md#task-18
 	 */
+	#[\Override]
 	public function validate(array $schema): array {
 		if (isset($schema['x-openregister-aggregations']) === false) {
 			return [];

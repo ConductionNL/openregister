@@ -16,10 +16,7 @@
 		<NcButton variant="tertiary" :disabled="saving" @click="$emit('close')">
 			{{ t('openregister', 'Cancel') }}
 		</NcButton>
-		<NcButton
-			variant="primary"
-			type="submit"
-			:disabled="saving || incomplete">
+		<NcButton variant="primary" type="submit" :disabled="saving || incomplete">
 			<template #icon>
 				<NcLoadingIcon v-if="saving" :size="20" />
 			</template>

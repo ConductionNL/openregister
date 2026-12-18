@@ -134,6 +134,7 @@ class WebhookInterceptionCache implements WebhookInterceptionCacheInterface {
 	 *
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md#request-interception-must-support-pre-event-webhooks
 	 */
+	#[\Override]
 	public function get(string $eventType): ?bool {
 		// Cache disabled (no distributed backend) → always a miss, so the
 		// caller falls back to computing the flag from the database.
@@ -159,6 +160,7 @@ class WebhookInterceptionCache implements WebhookInterceptionCacheInterface {
 	 *
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md#request-interception-must-support-pre-event-webhooks
 	 */
+	#[\Override]
 	public function set(string $eventType, bool $hasWebhooks): void {
 		// ICache values must be scalars; store as int for backend portability.
 		// No-op when the cache is disabled (no distributed backend).
@@ -175,6 +177,7 @@ class WebhookInterceptionCache implements WebhookInterceptionCacheInterface {
 	 *
 	 * @return bool|null The answer; null without a distributed cache (then $read is not called).
 	 */
+	#[\Override]
 	public function anyEnabled(callable $read): ?bool {
 		if ($this->cache === null) {
 			return null;
@@ -201,6 +204,7 @@ class WebhookInterceptionCache implements WebhookInterceptionCacheInterface {
 	 *
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md#request-interception-must-support-pre-event-webhooks
 	 */
+	#[\Override]
 	public function invalidate(): void {
 		// No-op when the cache is disabled (no distributed backend).
 		$this->cache?->clear(self::KEY_PREFIX);

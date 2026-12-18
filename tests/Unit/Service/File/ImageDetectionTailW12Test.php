@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\File\ImageDetection
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ImageDetectionTailW12Test extends TestCase {
 

@@ -43,7 +43,7 @@ use OCA\OpenRegister\Controller\Support\ObjectLinkRoute;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\EmailLinkServiceInterface;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectPermissionCheckInterface;
 use OCA\OpenRegister\Service\EmailMessageRef;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
@@ -79,9 +79,9 @@ class EmailLinksController extends Controller {
 	/**
 	 * Answers the object update right
 	 *
-	 * @var PermissionHandlerInterface
+	 * @var ObjectPermissionCheckInterface
 	 */
-	private readonly PermissionHandlerInterface $permissions;
+	private readonly ObjectPermissionCheckInterface $permissions;
 
 	/**
 	 * Constructor.

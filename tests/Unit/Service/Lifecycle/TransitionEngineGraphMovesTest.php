@@ -171,7 +171,7 @@ class TransitionEngineGraphMovesTest extends TestCase {
 		);
 
 		$this->actions = new \OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext();
-		$this->engine = new TransitionEngine(
+		$this->engine = new TransitionEngine(new \OCA\OpenRegister\Service\Lifecycle\TransitionEngineServices(
 			new \OCA\OpenRegister\Service\Lifecycle\TransitionSubjects(
 				$this->objectService,
 				new \OCA\OpenRegister\Db\SchemaCatalog(
@@ -187,7 +187,7 @@ class TransitionEngineGraphMovesTest extends TestCase {
 			),
 			new \OCA\OpenRegister\Service\Lifecycle\TransitionPlatform($this->createMock(IUserSession::class), $appConfig, $this->createMock(LoggerInterface::class)),
 			$permission
-		);
+		));
 	}//end setUp()
 
 	/**

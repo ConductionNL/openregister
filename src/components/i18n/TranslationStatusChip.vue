@@ -17,9 +17,18 @@ import { TRANSLATION_STATUSES } from '../../store/modules/translations.js'
 
 const STATUS_META = {
 	[TRANSLATION_STATUSES.DRAFT]: { icon: '✎', label: t('openregister', 'Draft') },
-	[TRANSLATION_STATUSES.MACHINE_TRANSLATED]: { icon: '⚙', label: t('openregister', 'Machine translated') },
-	[TRANSLATION_STATUSES.HUMAN_REVIEWED]: { icon: '👁', label: t('openregister', 'Reviewed') },
-	[TRANSLATION_STATUSES.APPROVED]: { icon: '✓', label: t('openregister', 'Approved') },
+	[TRANSLATION_STATUSES.MACHINE_TRANSLATED]: {
+		icon: '⚙',
+		label: t('openregister', 'Machine translated'),
+	},
+	[TRANSLATION_STATUSES.HUMAN_REVIEWED]: {
+		icon: '👁',
+		label: t('openregister', 'Reviewed'),
+	},
+	[TRANSLATION_STATUSES.APPROVED]: {
+		icon: '✓',
+		label: t('openregister', 'Approved'),
+	},
 }
 
 export default {

@@ -57,6 +57,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\MapNode
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ObjectNodeBase
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class FlowNodeCatalogueParityNodesTest extends TestCase {
 

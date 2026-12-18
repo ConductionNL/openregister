@@ -42,7 +42,9 @@
 					:disabled="saving"
 					@click="attach(result)">
 					<span class="or-attach-dialog__title">{{ result.title }}</span>
-					<span class="or-attach-dialog__where">{{ labelOf(result) }}</span>
+					<span class="or-attach-dialog__where">{{
+						labelOf(result)
+					}}</span>
 				</NcButton>
 			</li>
 		</ul>
@@ -72,11 +74,14 @@ export const SEARCH_DELAY = 300
  * @return {string}
  */
 function objectFilesUrl(result, route) {
-	return generateUrl('/apps/openregister/api/v1/objects/{register}/{schema}/{id}/files/' + route, {
-		register: result.register,
-		schema: result.schema,
-		id: result.objectUuid,
-	})
+	return generateUrl(
+		'/apps/openregister/api/v1/objects/{register}/{schema}/{id}/files/' + route,
+		{
+			register: result.register,
+			schema: result.schema,
+			id: result.objectUuid,
+		},
+	)
 }
 
 export default {
@@ -131,7 +136,9 @@ export default {
 		 * @return {string}
 		 */
 		dialogName() {
-			return this.chat ? t('openregister', 'Save chat to object') : t('openregister', 'Add to object')
+			return this.chat
+				? t('openregister', 'Save chat to object')
+				: t('openregister', 'Add to object')
 		},
 	},
 
@@ -181,7 +188,10 @@ export default {
 				this.results = data?.results ?? []
 			} catch {
 				this.results = []
-				this.error = t('openregister', 'The file could not be added to the object.')
+				this.error = t(
+					'openregister',
+					'The file could not be added to the object.',
+				)
 			} finally {
 				this.loading = false
 				this.searched = true
@@ -197,8 +207,14 @@ export default {
 		 */
 		async fetchMatches(search) {
 			const targets = await this.narrowing()
-			const params = targets === null ? { search } : { search, targets: targets.join(',') }
-			const { data } = await axios.get(generateUrl('/apps/openregister/api/v1/files/attach-targets'), { params })
+			const params =
+				targets === null
+					? { search }
+					: { search, targets: targets.join(',') }
+			const { data } = await axios.get(
+				generateUrl('/apps/openregister/api/v1/files/attach-targets'),
+				{ params },
+			)
 			return data
 		},
 
@@ -229,7 +245,10 @@ export default {
 		 * @return {string}
 		 */
 		labelOf(result) {
-			return this.offered.find((target) => target.schema === result.schema)?.label ?? result.schema
+			return (
+				this.offered.find((target) => target.schema === result.schema)?.label
+				?? result.schema
+			)
 		},
 
 		/**
@@ -242,10 +261,17 @@ export default {
 			this.saving = true
 			this.error = ''
 			try {
-				this.attached = this.chat ? await this.saveChat(result) : await this.attachNode(result)
+				this.attached = this.chat
+					? await this.saveChat(result)
+					: await this.attachNode(result)
 				this.$emit('close', this.attached)
 			} catch (e) {
-				this.error = e?.response?.data?.error ?? t('openregister', 'The file could not be added to the object.')
+				this.error =
+					e?.response?.data?.error
+					?? t(
+						'openregister',
+						'The file could not be added to the object.',
+					)
 			} finally {
 				this.saving = false
 			}
@@ -273,7 +299,9 @@ export default {
 		 * @return {Promise<object>} The picked object with the server's answer
 		 */
 		async attachNode(result) {
-			const { data } = await axios.post(objectFilesUrl(result, 'attach'), { nodeId: this.nodeId })
+			const { data } = await axios.post(objectFilesUrl(result, 'attach'), {
+				nodeId: this.nodeId,
+			})
 			return { object: result, ...data }
 		},
 	},

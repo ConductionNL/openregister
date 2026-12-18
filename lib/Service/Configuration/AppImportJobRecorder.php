@@ -234,6 +234,7 @@ class AppImportJobRecorder implements AppImportJobOwnersInterface {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-http-rollback-route-must-refuse-an-app-imports-job-id
 	 */
+	#[\Override]
 	public function appForJob(string $importJobId): ?string {
 		foreach ($this->appConfig->getKeys('openregister') as $key) {
 			if (str_starts_with($key, self::KEY_PREFIX) === false) {

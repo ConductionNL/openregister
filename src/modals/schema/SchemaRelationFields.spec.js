@@ -25,10 +25,22 @@ jest.mock('@nextcloud/vue', () => ({}))
 function field(name) {
 	return {
 		name,
-		props: ['modelValue', 'disabled', 'inputLabel', 'label', 'options', 'placeholder'],
+		props: [
+			'modelValue',
+			'disabled',
+			'inputLabel',
+			'label',
+			'options',
+			'placeholder',
+		],
 		emits: ['update:modelValue'],
 		setup(props, { slots }) {
-			return () => h('div', { class: name, 'data-label': props.inputLabel || props.label }, slots.default?.())
+			return () =>
+				h(
+					'div',
+					{ class: name, 'data-label': props.inputLabel || props.label },
+					slots.default?.(),
+				)
 		},
 	}
 }
@@ -57,56 +69,100 @@ function render(relation = {}, extra = {}) {
 		schemas: [{ id: 2, label: 'Person' }],
 		...extra,
 	}
-	return { wrapper: mount(SchemaRelationFields, { props, global: { stubs } }), props }
+	return {
+		wrapper: mount(SchemaRelationFields, { props, global: { stubs } }),
+		props,
+	}
 }
 
-function byLabel (wrapper, label) {
-  return wrapper.findAllComponents({ name: 'NcSelect' })
-	.concat(wrapper.findAllComponents({ name: 'NcTextField' }))
-	.find((c) => c.props('inputLabel') === label || c.props('label') === label)
+function byLabel(wrapper, label) {
+	return wrapper
+		.findAllComponents({ name: 'NcSelect' })
+		.concat(wrapper.findAllComponents({ name: 'NcTextField' }))
+		.find((c) => c.props('inputLabel') === label || c.props('label') === label)
 }
 
 describe('SchemaRelationFields', () => {
 	it('disables the schema, query and inversed fields until a register and schema are set', () => {
 		const { wrapper } = render({})
 		expect(byLabel(wrapper, 't:Register').props('disabled')).toBe(false)
-		expect(byLabel(wrapper, 't:Schema reference ($ref)').props('disabled')).toBe(true)
-		expect(byLabel(wrapper, 't:Extra query parameters').props('disabled')).toBe(true)
-		expect(byLabel(wrapper, 't:Property name of inversed relation').props('disabled')).toBe(true)
+		expect(byLabel(wrapper, 't:Schema reference ($ref)').props('disabled')).toBe(
+			true,
+		)
+		expect(byLabel(wrapper, 't:Extra query parameters').props('disabled')).toBe(
+			true,
+		)
+		expect(
+			byLabel(wrapper, 't:Property name of inversed relation').props(
+				'disabled',
+			),
+		).toBe(true)
 	})
 
 	it('enables the schema field once a register is chosen, and the rest once a schema is', () => {
 		let { wrapper } = render({ register: 1 })
-		expect(byLabel(wrapper, 't:Schema reference ($ref)').props('disabled')).toBe(false)
-		expect(byLabel(wrapper, 't:Extra query parameters').props('disabled')).toBe(true);
-		({ wrapper } = render({ register: 1, $ref: 2 }))
-		expect(byLabel(wrapper, 't:Extra query parameters').props('disabled')).toBe(false)
-		expect(byLabel(wrapper, 't:Property name of inversed relation').props('disabled')).toBe(false)
+		expect(byLabel(wrapper, 't:Schema reference ($ref)').props('disabled')).toBe(
+			false,
+		)
+		expect(byLabel(wrapper, 't:Extra query parameters').props('disabled')).toBe(
+			true,
+		)
+		;({ wrapper } = render({ register: 1, $ref: 2 }))
+		expect(byLabel(wrapper, 't:Extra query parameters').props('disabled')).toBe(
+			false,
+		)
+		expect(
+			byLabel(wrapper, 't:Property name of inversed relation').props(
+				'disabled',
+			),
+		).toBe(false)
 	})
 
 	it('disables the dependent fields while loading and the register field on request', () => {
-		const { wrapper } = render({ register: 1, $ref: 2 }, { loading: true, registerDisabled: true })
+		const { wrapper } = render(
+			{ register: 1, $ref: 2 },
+			{ loading: true, registerDisabled: true },
+		)
 		expect(byLabel(wrapper, 't:Register').props('disabled')).toBe(true)
-		expect(byLabel(wrapper, 't:Schema reference ($ref)').props('disabled')).toBe(true)
-		expect(byLabel(wrapper, 't:Extra query parameters').props('disabled')).toBe(true)
+		expect(byLabel(wrapper, 't:Schema reference ($ref)').props('disabled')).toBe(
+			true,
+		)
+		expect(byLabel(wrapper, 't:Extra query parameters').props('disabled')).toBe(
+			true,
+		)
 	})
 
 	it('shows no write-back switch without an inversed relation', () => {
 		const { wrapper } = render({ register: 1, $ref: 2 })
-		expect(wrapper.findAllComponents({ name: 'NcCheckboxRadioSwitch' })).toHaveLength(0)
+		expect(
+			wrapper.findAllComponents({ name: 'NcCheckboxRadioSwitch' }),
+		).toHaveLength(0)
 		expect(wrapper.findAll('.helper-text')).toHaveLength(0)
 	})
 
 	it('offers write-back with its hint once the relation is inversed', () => {
-		const { wrapper } = render({ register: 1, $ref: 2, inversedBy: 'owner', writeBack: false })
+		const { wrapper } = render({
+			register: 1,
+			$ref: 2,
+			inversedBy: 'owner',
+			writeBack: false,
+		})
 		const switches = wrapper.findAllComponents({ name: 'NcCheckboxRadioSwitch' })
 		expect(switches).toHaveLength(1)
 		expect(switches[0].text()).toBe('t:Enable write-back to target objects')
-		expect(wrapper.find('.helper-text').text()).toContain('update the target objects to include a reference back')
+		expect(wrapper.find('.helper-text').text()).toContain(
+			'update the target objects to include a reference back',
+		)
 	})
 
 	it('offers removal after write-back with its hint once write-back is on', () => {
-		const { wrapper } = render({ register: 1, $ref: 2, inversedBy: 'owner', writeBack: true, removeAfterWriteBack: false })
+		const { wrapper } = render({
+			register: 1,
+			$ref: 2,
+			inversedBy: 'owner',
+			writeBack: true,
+			removeAfterWriteBack: false,
+		})
 		const switches = wrapper.findAllComponents({ name: 'NcCheckboxRadioSwitch' })
 		expect(switches.map((s) => s.text())).toEqual([
 			't:Enable write-back to target objects',
@@ -118,12 +174,21 @@ describe('SchemaRelationFields', () => {
 	})
 
 	it('hides both hints once removal after write-back is on', () => {
-		const { wrapper } = render({ inversedBy: 'owner', writeBack: true, removeAfterWriteBack: true })
+		const { wrapper } = render({
+			inversedBy: 'owner',
+			writeBack: true,
+			removeAfterWriteBack: true,
+		})
 		expect(wrapper.findAll('.helper-text')).toHaveLength(0)
 	})
 
 	it('sends each change as the matching event', async () => {
-		const relation = { register: 1, $ref: 2, inversedBy: 'owner', writeBack: true }
+		const relation = {
+			register: 1,
+			$ref: 2,
+			inversedBy: 'owner',
+			writeBack: true,
+		}
 		const { wrapper, props } = render(relation)
 		const selects = wrapper.findAllComponents({ name: 'NcSelect' })
 		const [handling, register, schema, inversed] = selects
@@ -131,8 +196,12 @@ describe('SchemaRelationFields', () => {
 		register.vm.$emit('update:modelValue', { id: 3 })
 		schema.vm.$emit('update:modelValue', { id: 4 })
 		inversed.vm.$emit('update:modelValue', 'author')
-		wrapper.findComponent({ name: 'NcTextField' }).vm.$emit('update:modelValue', 'status=active')
-		const [writeBack, removeAfter] = wrapper.findAllComponents({ name: 'NcCheckboxRadioSwitch' })
+		wrapper
+			.findComponent({ name: 'NcTextField' })
+			.vm.$emit('update:modelValue', 'status=active')
+		const [writeBack, removeAfter] = wrapper.findAllComponents({
+			name: 'NcCheckboxRadioSwitch',
+		})
 		writeBack.vm.$emit('update:modelValue', false)
 		removeAfter.vm.$emit('update:modelValue', true)
 		await wrapper.vm.$nextTick()
@@ -150,9 +219,21 @@ describe('SchemaRelationFields', () => {
 
 	it('passes the current values and options to the fields', () => {
 		const { wrapper } = render({ register: 1, $ref: 2, inversedBy: 'owner' })
-		expect(byLabel(wrapper, 't:Register').props()).toMatchObject({ modelValue: 1, options: [{ id: 1, label: 'People' }] })
-		expect(byLabel(wrapper, 't:Schema reference ($ref)').props()).toMatchObject({ modelValue: 2, options: [{ id: 2, label: 'Person' }] })
-		expect(byLabel(wrapper, 't:Property name of inversed relation').props('modelValue')).toBe('owner')
-		expect(byLabel(wrapper, 't:Object handling').props('modelValue')).toBe('related-object')
+		expect(byLabel(wrapper, 't:Register').props()).toMatchObject({
+			modelValue: 1,
+			options: [{ id: 1, label: 'People' }],
+		})
+		expect(byLabel(wrapper, 't:Schema reference ($ref)').props()).toMatchObject({
+			modelValue: 2,
+			options: [{ id: 2, label: 'Person' }],
+		})
+		expect(
+			byLabel(wrapper, 't:Property name of inversed relation').props(
+				'modelValue',
+			),
+		).toBe('owner')
+		expect(byLabel(wrapper, 't:Object handling').props('modelValue')).toBe(
+			'related-object',
+		)
 	})
 })

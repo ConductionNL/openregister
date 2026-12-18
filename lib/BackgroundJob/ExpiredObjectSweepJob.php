@@ -61,6 +61,7 @@ class ExpiredObjectSweepJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/expired-object-sweep/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		if ($this->sweeper->isEnabled() === false) {
 			return;

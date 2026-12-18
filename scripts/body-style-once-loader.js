@@ -29,7 +29,8 @@
  *
  * @type {RegExp}
  */
-const BODY_READ = /window\.getComputedStyle\(document\.body\)\.getPropertyValue\((["'])(--[\w-]+)\1\)/g
+const BODY_READ =
+	/window\.getComputedStyle\(document\.body\)\.getPropertyValue\((["'])(--[\w-]+)\1\)/g
 
 /**
  * The memo the rewritten reads call. One map per page, shared by every chunk,
@@ -58,7 +59,12 @@ function readBodyStyleOnce(source) {
 		return source
 	}
 	BODY_READ.lastIndex = 0
-	return source.replace(BODY_READ, (_read, quote, name) => `__cnBodyStyleValue(${quote}${name}${quote})`) + MEMO
+	return (
+		source.replace(
+			BODY_READ,
+			(_read, quote, name) => `__cnBodyStyleValue(${quote}${name}${quote})`,
+		) + MEMO
+	)
 }
 
 module.exports = readBodyStyleOnce

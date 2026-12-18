@@ -38,6 +38,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Service\SecurityService
  * @uses   \OCA\OpenRegister\Service\Security\SafeFetchUrl
  * @uses   \OCA\OpenRegister\Service\Security\OutboundAddressGuard
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class UrlFileFetcherTest extends TestCase {
 

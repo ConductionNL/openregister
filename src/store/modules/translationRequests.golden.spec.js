@@ -61,10 +61,19 @@ const CALLS = [
 	['fetchByObject', ['o1', 's1']],
 	['fetchByObject', ['o/2']],
 	['fetchByObject', ['']],
-	['setStatus', ['o1', 'title', 'nl', 'human_reviewed']],
-	['setStatus', ['o2', 'title', 'nl', 'human_reviewed']],
-	['setStatus', ['missing', 'title', 'nl', 'approved']],
-	['setStatus', ['o1', 'title', 'nl', 'bogus']],
+	[
+		'setStatus',
+		['o1', { property: 'title', language: 'nl', status: 'human_reviewed' }],
+	],
+	[
+		'setStatus',
+		['o2', { property: 'title', language: 'nl', status: 'human_reviewed' }],
+	],
+	[
+		'setStatus',
+		['missing', { property: 'title', language: 'nl', status: 'approved' }],
+	],
+	['setStatus', ['o1', { property: 'title', language: 'nl', status: 'bogus' }]],
 ]
 
 describe('translation requests golden', () => {

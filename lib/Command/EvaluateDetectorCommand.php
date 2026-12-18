@@ -76,6 +76,7 @@ class EvaluateDetectorCommand extends Command {
 	 *
 	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: self::NAME)
 			->setDescription(
@@ -115,6 +116,7 @@ class EvaluateDetectorCommand extends Command {
 	 *
 	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$evaluation = $this->measure(input: $input, output: $output);
 		if ($evaluation === null) {

@@ -35,16 +35,16 @@ export const CAPACITIES = ['public-office', 'professional', 'private', 'unknown'
  */
 export function capacityLabel(capacity) {
 	switch (capacity) {
-	case 'public-office':
-		return t('openregister', 'Public office')
-	case 'professional':
-		return t('openregister', 'Professional capacity')
-	case 'private':
-		return t('openregister', 'Private person')
-	case 'unknown':
-		return t('openregister', 'Capacity unknown')
-	default:
-		return String(capacity)
+		case 'public-office':
+			return t('openregister', 'Public office')
+		case 'professional':
+			return t('openregister', 'Professional capacity')
+		case 'private':
+			return t('openregister', 'Private person')
+		case 'unknown':
+			return t('openregister', 'Capacity unknown')
+		default:
+			return String(capacity)
 	}
 }
 
@@ -58,10 +58,14 @@ export function capacityLabel(capacity) {
  */
 export function capacityLine(relation) {
 	if (relation?.capacityApplied) {
-		return t('openregister', 'Confirmed capacity: {capacity}', { capacity: capacityLabel(relation.capacityApplied) })
+		return t('openregister', 'Confirmed capacity: {capacity}', {
+			capacity: capacityLabel(relation.capacityApplied),
+		})
 	}
 	if (relation?.capacity) {
-		return t('openregister', 'Suggested capacity: {capacity}', { capacity: capacityLabel(relation.capacity) })
+		return t('openregister', 'Suggested capacity: {capacity}', {
+			capacity: capacityLabel(relation.capacity),
+		})
 	}
 	return null
 }
@@ -75,9 +79,11 @@ export function capacityLine(relation) {
  * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-2.3
  */
 export function canConfirmCapacity(relation) {
-	return Boolean(relation)
+	return (
+		Boolean(relation)
 		&& !relation.capacityApplied
 		&& CAPACITIES.includes(relation.capacity)
+	)
 }
 
 /**
@@ -91,7 +97,9 @@ export function canConfirmCapacity(relation) {
  * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-2.3
  */
 export async function confirmCapacity(relation) {
-	const url = generateUrl('/apps/openregister/api/v1/entity-relations/{id}', { id: relation.id })
+	const url = generateUrl('/apps/openregister/api/v1/entity-relations/{id}', {
+		id: relation.id,
+	})
 	const response = await axios.patch(url, { capacity: relation.capacity })
 	return response.data
 }

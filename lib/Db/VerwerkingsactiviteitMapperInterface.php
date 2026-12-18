@@ -95,5 +95,6 @@ interface VerwerkingsactiviteitMapperInterface extends RetainingActivityResolver
 	 *
 	 * @return Verwerkingsactiviteit|null
 	 */
+	#[\Override]
 	public function resolveReference(string $reference): ?Verwerkingsactiviteit;
 }//end interface

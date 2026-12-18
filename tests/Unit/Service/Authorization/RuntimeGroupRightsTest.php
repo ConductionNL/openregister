@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Authorization\RuntimeGroupRights
  * @uses   \OCA\OpenRegister\Service\Authorization\DeclaredGroupRights
  * @uses   \OCA\OpenRegister\Service\Authorization\RbacGroupCollector
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class RuntimeGroupRightsTest extends TestCase {
 

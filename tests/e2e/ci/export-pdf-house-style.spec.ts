@@ -143,13 +143,19 @@ test.describe('a PDF export carries the house style thematiq sets', () => {
 
 		const settings = await admin.get(DOCUMENT_STYLE)
 		test.skip(settings.status() === 404, 'thematiq is not enabled on this stack')
-		expect(settings.ok(), `thematiq document-style settings: ${await settings.text()}`).toBeTruthy()
+		expect(
+			settings.ok(),
+			`thematiq document-style settings: ${await settings.text()}`,
+		).toBeTruthy()
 		const before = await settings.json()
 		previousFooterLine = String(before.footerLine ?? '')
 		previousLogo = Boolean(before.assets?.logo)
 
 		const reg = await admin.post(`${API}/registers`, {
-			data: { title: `e2e pdf house style register ${RUN}`, description: 'e2e' },
+			data: {
+				title: `e2e pdf house style register ${RUN}`,
+				description: 'e2e',
+			},
 		})
 		expect(reg.ok(), `register create failed: ${await reg.text()}`).toBeTruthy()
 		registerId = String((await reg.json()).id)
@@ -159,8 +165,16 @@ test.describe('a PDF export carries the house style thematiq sets', () => {
 				title: `e2e pdf house style schema ${RUN}`,
 				description: 'e2e',
 				properties: {
-					zaaknummer: { type: 'string', title: 'Zaaknummer', maxLength: 64 },
-					omschrijving: { type: 'string', title: 'Omschrijving', maxLength: 255 },
+					zaaknummer: {
+						type: 'string',
+						title: 'Zaaknummer',
+						maxLength: 64,
+					},
+					omschrijving: {
+						type: 'string',
+						title: 'Omschrijving',
+						maxLength: 255,
+					},
 				},
 			},
 		})
@@ -171,8 +185,14 @@ test.describe('a PDF export carries the house style thematiq sets', () => {
 			{ zaaknummer: `PDF-${RUN}-1`, omschrijving: 'eerste rij' },
 			{ zaaknummer: `PDF-${RUN}-2`, omschrijving: 'tweede rij' },
 		]) {
-			const obj = await admin.post(`${API}/objects/${registerId}/${schemaId}`, { data: row })
-			expect(obj.ok(), `object create failed: ${await obj.text()}`).toBeTruthy()
+			const obj = await admin.post(
+				`${API}/objects/${registerId}/${schemaId}`,
+				{ data: row },
+			)
+			expect(
+				obj.ok(),
+				`object create failed: ${await obj.text()}`,
+			).toBeTruthy()
 			objectUuids.push(uuidOf(await obj.json()))
 		}
 	})
@@ -183,7 +203,9 @@ test.describe('a PDF export carries the house style thematiq sets', () => {
 		}
 
 		if (previousFooterLine !== null) {
-			await admin.post(DOCUMENT_STYLE, { data: { footerLine: previousFooterLine } })
+			await admin.post(DOCUMENT_STYLE, {
+				data: { footerLine: previousFooterLine },
+			})
 			if (previousLogo === false) {
 				await admin.delete(`${DOCUMENT_STYLE}/logo`)
 			}
@@ -210,14 +232,24 @@ test.describe('a PDF export carries the house style thematiq sets', () => {
 
 	// @e2e export-pdf-format::a-municipalitys-export-carries-its-logo-and-footer
 	test('the footer line and the logo set in thematiq are in the exported list', async () => {
-		test.skip(hasTool('pdftotext') === false, 'pdftotext (poppler-utils) is not installed')
+		test.skip(
+			hasTool('pdftotext') === false,
+			'pdftotext (poppler-utils) is not installed',
+		)
 
-		const footer = await admin.post(DOCUMENT_STYLE, { data: { footerLine: FOOTER_LINE } })
-		expect(footer.ok(), `footer line save failed: ${await footer.text()}`).toBeTruthy()
+		const footer = await admin.post(DOCUMENT_STYLE, {
+			data: { footerLine: FOOTER_LINE },
+		})
+		expect(
+			footer.ok(),
+			`footer line save failed: ${await footer.text()}`,
+		).toBeTruthy()
 		expect((await footer.json()).footerLine).toBe(FOOTER_LINE)
 
 		const logo = await admin.post(`${DOCUMENT_STYLE}/logo`, {
-			multipart: { file: { name: 'logo.png', mimeType: 'image/png', buffer: logoPng() } },
+			multipart: {
+				file: { name: 'logo.png', mimeType: 'image/png', buffer: logoPng() },
+			},
 		})
 		expect(logo.ok(), `logo upload failed: ${await logo.text()}`).toBeTruthy()
 
@@ -225,7 +257,10 @@ test.describe('a PDF export carries the house style thematiq sets', () => {
 			`${API}/objects/${registerId}/${schemaId}/export?type=pdf`,
 			{ headers: { Accept: 'application/pdf' } },
 		)
-		test.skip(exported.status() === 501, 'no office server converts ODT to PDF on this stack')
+		test.skip(
+			exported.status() === 501,
+			'no office server converts ODT to PDF on this stack',
+		)
 		expect(exported.status(), `PDF export: ${exported.status()}`).toBe(200)
 		expect(exported.headers()['content-type']).toContain('application/pdf')
 
@@ -238,40 +273,62 @@ test.describe('a PDF export carries the house style thematiq sets', () => {
 		// this run, so finding it on every page proves the profile thematiq
 		// answers now reached the file, not a leftover. (Cell text is not
 		// asserted: the list's narrow columns wrap it mid-word.)
-		const pages = execFileSync('pdftotext', ['-layout', file, '-'], { encoding: 'utf8' })
+		const pages = execFileSync('pdftotext', ['-layout', file, '-'], {
+			encoding: 'utf8',
+		})
 			.split('\f')
 			.filter((page) => page.trim() !== '')
 		expect(pages.length).toBeGreaterThan(0)
 		pages.forEach((page, index) => {
-			expect(page, `page ${index + 1} carries the footer line`).toContain(FOOTER_LINE)
+			expect(page, `page ${index + 1} carries the footer line`).toContain(
+				FOOTER_LINE,
+			)
 		})
 
 		if (hasTool('pdfimages')) {
-			const images = execFileSync('pdfimages', ['-list', file], { encoding: 'utf8' })
+			const images = execFileSync('pdfimages', ['-list', file], {
+				encoding: 'utf8',
+			})
 				.split('\n')
 				.slice(2)
 				.filter((line) => line.trim() !== '')
-			expect(images.length, 'the document logo is embedded as an image').toBeGreaterThan(0)
+			expect(
+				images.length,
+				'the document logo is embedded as an image',
+			).toBeGreaterThan(0)
 		}
 	})
 
 	// The counter-proof: the footer line in the first test came from the profile, not from a leftover.
 	test('without a footer line the export leaves it out', async () => {
-		test.skip(hasTool('pdftotext') === false, 'pdftotext (poppler-utils) is not installed')
+		test.skip(
+			hasTool('pdftotext') === false,
+			'pdftotext (poppler-utils) is not installed',
+		)
 
-		const cleared = await admin.post(DOCUMENT_STYLE, { data: { footerLine: '' } })
-		expect(cleared.ok(), `footer line clear failed: ${await cleared.text()}`).toBeTruthy()
+		const cleared = await admin.post(DOCUMENT_STYLE, {
+			data: { footerLine: '' },
+		})
+		expect(
+			cleared.ok(),
+			`footer line clear failed: ${await cleared.text()}`,
+		).toBeTruthy()
 
 		const exported = await admin.get(
 			`${API}/objects/${registerId}/${schemaId}/export?type=pdf`,
 			{ headers: { Accept: 'application/pdf' } },
 		)
-		test.skip(exported.status() === 501, 'no office server converts ODT to PDF on this stack')
+		test.skip(
+			exported.status() === 501,
+			'no office server converts ODT to PDF on this stack',
+		)
 		expect(exported.status()).toBe(200)
 
 		const file = join(work, 'export-plain.pdf')
 		writeFileSync(file, await exported.body())
-		const text = execFileSync('pdftotext', ['-layout', file, '-'], { encoding: 'utf8' })
+		const text = execFileSync('pdftotext', ['-layout', file, '-'], {
+			encoding: 'utf8',
+		})
 		expect(text).toContain('Page 1 /')
 		expect(text).not.toContain(FOOTER_LINE)
 	})

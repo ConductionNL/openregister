@@ -65,6 +65,7 @@ class ShareCreatorCheck implements FederationShareCreatorCheckInterface {
 	 *
 	 * @spec openspec/specs/federation-scope-enforcement/spec.md#requirement-a-share-never-grants-more-than-its-creator-holds-req-fse-005
 	 */
+	#[\Override]
 	public function refusal(FederatedShareInterface $share): ?string {
 		$owner = (string)$share->getOwner();
 		if ($owner === '') {

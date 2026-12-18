@@ -76,6 +76,7 @@ class LifecycleActionExecutor implements LifecycleActionExecutorInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function run(array $actions, TransitionPayload $payload): array {
 		return $this->runActions(actions: $actions, payload: $payload)->objectData;
 	}//end run()

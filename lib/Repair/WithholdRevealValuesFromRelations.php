@@ -81,6 +81,7 @@ class WithholdRevealValuesFromRelations implements IRepairStep {
 	 *
 	 * @spec openspec/specs/authorization-rbac/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Take the values of explicit-reveal properties out of the stored relations index';
 	}//end getName()
@@ -94,6 +95,7 @@ class WithholdRevealValuesFromRelations implements IRepairStep {
 	 *
 	 * @spec openspec/specs/authorization-rbac/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		try {
 			$schemas = array_filter(

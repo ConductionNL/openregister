@@ -15,11 +15,12 @@ import { generateUrl } from '@nextcloud/router'
  * and `fileId`: hand a successful payload to `keep`, show the error otherwise.
  *
  * @param {object} tab The tab component instance
- * @param {string} endpoint The API path, with `{fileId}` in it
- * @param {Function} keep Receives the response's data on success
+ * @param {object} request What to load and where it goes
+ * @param {string} request.endpoint The API path, with `{fileId}` in it
+ * @param {Function} request.keep Receives the response's data on success
  * @return {Promise<Error|null>} The failure of the request, for the tab to log
  */
-export async function fetchFileTab(tab, endpoint, keep) {
+export async function fetchFileTab(tab, { endpoint, keep }) {
 	startLoading(tab)
 	try {
 		const url = generateUrl(endpoint, { fileId: tab.fileId })

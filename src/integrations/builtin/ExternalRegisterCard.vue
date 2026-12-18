@@ -21,7 +21,10 @@
 			{{ title }}
 		</h3>
 
-		<NcLoadingIcon v-if="loading" :size="24" data-testid="external-register-loading" />
+		<NcLoadingIcon
+			v-if="loading"
+			:size="24"
+			data-testid="external-register-loading" />
 
 		<template v-else>
 			<p
@@ -32,8 +35,14 @@
 				{{ message }}
 			</p>
 
-			<dl v-if="fields.length" class="external-register-card__fields" data-testid="external-register-fields">
-				<div v-for="field in fields" :key="field.name" class="external-register-card__field">
+			<dl
+				v-if="fields.length"
+				class="external-register-card__fields"
+				data-testid="external-register-fields">
+				<div
+					v-for="field in fields"
+					:key="field.name"
+					class="external-register-card__field">
 					<dt>{{ field.name }}</dt>
 					<dd>{{ field.value }}</dd>
 				</div>
@@ -44,7 +53,12 @@
 					v-if="fetchedAt"
 					class="external-register-card__fetched"
 					data-testid="external-register-fetched">
-					{{ t('openregister', 'Fetched {time} from {source}', { time: fetchedLabel, source: source || schema }) }}
+					{{
+						t('openregister', 'Fetched {time} from {source}', {
+							time: fetchedLabel,
+							source: source || schema,
+						})
+					}}
 				</span>
 				<NcButton
 					v-if="String(keyValue) !== ''"
@@ -68,7 +82,11 @@ import { generateUrl } from '@nextcloud/router'
 // library (emoji picker, date picker, dialogs, every @mdi/js icon).
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
-import { externalRegisterFields, externalRegisterMessage, externalRegisterUrl } from './externalRegisterState.js'
+import {
+	externalRegisterFields,
+	externalRegisterMessage,
+	externalRegisterUrl,
+} from './externalRegisterState.js'
 
 export default {
 	name: 'ExternalRegisterCard',
@@ -130,7 +148,9 @@ export default {
 		 */
 		fetchedLabel() {
 			const at = new Date(this.fetchedAt)
-			return Number.isNaN(at.getTime()) ? String(this.fetchedAt) : at.toLocaleString()
+			return Number.isNaN(at.getTime())
+				? String(this.fetchedAt)
+				: at.toLocaleString()
 		},
 	},
 
@@ -154,7 +174,10 @@ export default {
 		 * @return {Promise<void>}
 		 */
 		async load(refresh) {
-			const url = externalRegisterUrl({ register: this.register, schema: this.schema, key: this.keyValue }, refresh)
+			const url = externalRegisterUrl(
+				{ register: this.register, schema: this.schema, key: this.keyValue },
+				refresh,
+			)
 			if (url === null) {
 				this.apply({ state: 'no-key' })
 				return
@@ -180,7 +203,9 @@ export default {
 				return response.data || {}
 			} catch (e) {
 				// A 404 is a schema the caller may not read, or none: the same answer.
-				return { state: e?.response?.status === 404 ? 'refused' : 'unreachable' }
+				return {
+					state: e?.response?.status === 404 ? 'refused' : 'unreachable',
+				}
 			}
 		},
 

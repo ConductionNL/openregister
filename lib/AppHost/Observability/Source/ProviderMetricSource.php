@@ -61,6 +61,7 @@ class ProviderMetricSource implements MetricSourceInterface {
 	 *
 	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-3.5
 	 */
+	#[\Override]
 	public function kind(): string {
 		return 'provider';
 	}//end kind()
@@ -75,6 +76,7 @@ class ProviderMetricSource implements MetricSourceInterface {
 	 *
 	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-3.5
 	 */
+	#[\Override]
 	public function collect(string $appId, MetricDescriptor $descriptor): array {
 		try {
 			return self::familyOf(samples: $this->providerSamples(appId: $appId), name: $descriptor->name);

@@ -68,17 +68,14 @@ class SearchIndexListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-unified-search-must-ask-a-per-object-index-which-schemas-can-hold-a-hit-when-it-is-enabled
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
-		$object = $this->writtenObject(event: $event);
-		if ($object === null || $this->indexIsOn() === false) {
+		$object = $this->indexable(event: $event);
+		if ($object === null) {
 			return;
 		}
 
-		$uuid = $object->getUuid();
-		if ($uuid === null || $uuid === '') {
-			return;
-		}
-
+		$uuid = (string)$object->getUuid();
 		try {
 			if ($event instanceof ObjectDeletedEvent) {
 				$this->store->remove(uuid: $uuid);
@@ -93,6 +90,38 @@ class SearchIndexListener implements IEventListener {
 			);
 		}
 	}//end handle()
+
+	/**
+	 * The written object to index: null for another event, when the index is off, or when the object has no uuid.
+	 *
+	 * @param Event $event The event.
+	 *
+	 * @return ObjectEntity|null
+	 */
+	private function indexable(Event $event): ?ObjectEntity {
+		$object = $this->writtenObject(event: $event);
+		if ($object === null || $this->indexIsOn() === false) {
+			return null;
+		}
+
+		if (self::hasUuid(object: $object) === false) {
+			return null;
+		}
+
+		return $object;
+	}//end indexable()
+
+	/**
+	 * Whether an object names a uuid.
+	 *
+	 * @param ObjectEntity $object The object.
+	 *
+	 * @return bool
+	 */
+	private static function hasUuid(ObjectEntity $object): bool {
+		$uuid = $object->getUuid();
+		return $uuid !== null && $uuid !== '';
+	}//end hasUuid()
 
 	/**
 	 * The object an object create, update or delete event carries; null for any other event.

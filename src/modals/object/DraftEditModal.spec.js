@@ -9,7 +9,10 @@
  */
 import { flushPromises, mount } from '@vue/test-utils'
 import DraftEditModal from './DraftEditModal.vue'
-import { createDraft, updateDraft } from '../../components/object-drafts/draftsApi.js'
+import {
+	createDraft,
+	updateDraft,
+} from '../../components/object-drafts/draftsApi.js'
 
 jest.mock('../../components/object-drafts/draftsApi.js', () => ({
 	...jest.requireActual('../../components/object-drafts/draftsApi.js'),
@@ -24,15 +27,31 @@ jest.mock('@nextcloud/vue', () => {
 		name,
 		props: ['modelValue', 'label', 'error', 'disabled', 'helperText'],
 		emits: ['update:modelValue'],
-		template: '<textarea :data-label="label" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
+		template:
+			'<textarea :data-label="label" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
 	})
 	return {
-	NcDialog: { name: 'NcDialog', props: ['name'], template: '<div><h2>{{ name }}</h2><slot /><slot name="actions" /></div>' },
-	NcButton: { name: 'NcButton', props: ['disabled', 'variant'], emits: ['click'], template: '<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>' },
-	NcLoadingIcon: { name: 'NcLoadingIcon', render: () => null },
-	NcNoteCard: { name: 'NcNoteCard', props: ['type'], template: '<div class="note"><slot /></div>' },
-	NcTextArea: field('NcTextArea'),
-	NcTextField: field('NcTextField'),
+		NcDialog: {
+			name: 'NcDialog',
+			props: ['name'],
+			template:
+				'<div><h2>{{ name }}</h2><slot /><slot name="actions" /></div>',
+		},
+		NcButton: {
+			name: 'NcButton',
+			props: ['disabled', 'variant'],
+			emits: ['click'],
+			template:
+				'<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
+		},
+		NcLoadingIcon: { name: 'NcLoadingIcon', render: () => null },
+		NcNoteCard: {
+			name: 'NcNoteCard',
+			props: ['type'],
+			template: '<div class="note"><slot /></div>',
+		},
+		NcTextArea: field('NcTextArea'),
+		NcTextField: field('NcTextField'),
 	}
 })
 
@@ -44,7 +63,12 @@ const TARGET = { register: 'zaken', schema: 'vergunning', id: 'v-1' }
  * @param {object} wrapper The wrapper.
  * @return {object} The button.
  */
-const save = (wrapper) => wrapper.findAll('button').filter((b) => b.text() === 'Save').at(0)
+function save(wrapper) {
+	return wrapper
+		.findAll('button')
+		.filter((b) => b.text() === 'Save')
+		.at(0)
+}
 
 beforeEach(() => jest.resetAllMocks())
 
@@ -57,40 +81,67 @@ describe('DraftEditModal', () => {
 
 		await wrapper.find('[data-label="Key"]').setValue(' status-update ')
 		await wrapper.find('[data-label="Name"]').setValue('Status update')
-		await wrapper.find('[data-label="Changes"]').setValue('{"status": "in_behandeling"}')
+		await wrapper
+			.find('[data-label="Changes"]')
+			.setValue('{"status": "in_behandeling"}')
 		await save(wrapper).trigger('click')
 		await flushPromises()
 
-		expect(createDraft).toHaveBeenCalledWith(TARGET, { key: 'status-update', name: 'Status update', changes: { status: 'in_behandeling' } })
+		expect(createDraft).toHaveBeenCalledWith(TARGET, {
+			key: 'status-update',
+			name: 'Status update',
+			changes: { status: 'in_behandeling' },
+		})
 		expect(wrapper.emitted('saved')).toEqual([[{ key: 'status-update' }]])
 	})
 
 	it('adds changes to an existing draft, starting from its current ones', async () => {
 		updateDraft.mockResolvedValue({ key: 'status-update' })
-		const wrapper = mount(DraftEditModal, { props: { target: TARGET, draft: { key: 'status-update', name: 'Status update' }, changes: { status: 'x' } } })
+		const wrapper = mount(DraftEditModal, {
+			props: {
+				target: TARGET,
+				draft: { key: 'status-update', name: 'Status update' },
+				changes: { status: 'x' },
+			},
+		})
 		expect(wrapper.find('h2').text()).toBe('Status update')
 		expect(wrapper.find('[data-label="Key"]').exists()).toBe(false)
-		expect(JSON.parse(wrapper.find('[data-label="Changes"]').element.value)).toEqual({ status: 'x' })
+		expect(
+			JSON.parse(wrapper.find('[data-label="Changes"]').element.value),
+		).toEqual({ status: 'x' })
 
 		await wrapper.find('[data-label="Changes"]').setValue('{"status": "y"}')
 		await save(wrapper).trigger('click')
 		await flushPromises()
-		expect(updateDraft).toHaveBeenCalledWith(TARGET, 'status-update', { status: 'y' })
+		expect(updateDraft).toHaveBeenCalledWith(TARGET, {
+			key: 'status-update',
+			changes: { status: 'y' },
+		})
 		expect(createDraft).not.toHaveBeenCalled()
 	})
 
 	it('refuses changes that are not a JSON object and shows the server refusal', async () => {
-		const wrapper = mount(DraftEditModal, { props: { target: TARGET, draft: { key: 'a' } } })
+		const wrapper = mount(DraftEditModal, {
+			props: { target: TARGET, draft: { key: 'a' } },
+		})
 		await wrapper.find('[data-label="Changes"]').setValue('[1, 2]')
 		expect(save(wrapper).attributes('disabled')).toBeDefined()
 		await wrapper.vm.save()
 		expect(updateDraft).not.toHaveBeenCalled()
 
-		updateDraft.mockRejectedValue({ response: { data: { error: 'The key "main" is reserved for the published version.' } } })
+		updateDraft.mockRejectedValue({
+			response: {
+				data: {
+					error: 'The key "main" is reserved for the published version.',
+				},
+			},
+		})
 		await wrapper.find('[data-label="Changes"]').setValue('{}')
 		await save(wrapper).trigger('click')
 		await flushPromises()
-		expect(wrapper.find('.note').text()).toBe('The key "main" is reserved for the published version.')
+		expect(wrapper.find('.note').text()).toBe(
+			'The key "main" is reserved for the published version.',
+		)
 		expect(wrapper.emitted('saved')).toBeUndefined()
 	})
 })

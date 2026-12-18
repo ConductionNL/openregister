@@ -164,11 +164,9 @@ function firstSet(raw, fields) {
  */
 function entryTexts(raw, type) {
 	const fallback = TYPE_FALLBACK_FIELDS.get(type) || NO_FALLBACK_FIELDS
-	const title =
-		firstSet(raw, [...RELATION_FIELDS.title, ...fallback.title]) || ''
+	const title = firstSet(raw, [...RELATION_FIELDS.title, ...fallback.title]) || ''
 	const subtitle =
-		firstSet(raw, [...RELATION_FIELDS.subtitle, ...fallback.subtitle])
-		|| ''
+		firstSet(raw, [...RELATION_FIELDS.subtitle, ...fallback.subtitle]) || ''
 	return { title, subtitle }
 }
 
@@ -202,7 +200,9 @@ function bucketOf(data, keys) {
  * @return {Array<object>} The items
  */
 function typedItems(data) {
-	return TYPED_BUCKETS.flatMap(([type, keys]) => [...bucketOf(data, keys)].map((item) => ({ ...item, type })))
+	return TYPED_BUCKETS.flatMap(([type, keys]) =>
+		[...bucketOf(data, keys)].map((item) => ({ ...item, type })),
+	)
 }
 
 /**

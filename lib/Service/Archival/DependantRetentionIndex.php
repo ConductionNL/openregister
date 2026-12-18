@@ -67,6 +67,7 @@ class DependantRetentionIndex implements DependantRetentionIndexInterface {
 	 *
 	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
+	#[\Override]
 	public function dependantsOf(Schema $source): array {
 		$names = array_filter(
 			[(string)$source->getId(), (string)$source->getUuid(), (string)$source->getSlug()],
@@ -93,6 +94,7 @@ class DependantRetentionIndex implements DependantRetentionIndexInterface {
 	 *
 	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
+	#[\Override]
 	public function watchedPropertiesOf(Schema $source): array {
 		return array_values(array_unique(array_column($this->dependantsOf(source: $source), 'property')));
 	}//end watchedPropertiesOf()

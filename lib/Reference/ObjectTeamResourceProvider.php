@@ -141,6 +141,7 @@ final class ObjectTeamResourceProvider implements ITeamResourceProvider {
 	 *
 	 * @spec openspec/specs/platform-team-resources/spec.md#requirement-a-teams-page-lists-the-objects-that-team-owns-req-ptr-001
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'openregister';
 	}//end getId()
@@ -152,6 +153,7 @@ final class ObjectTeamResourceProvider implements ITeamResourceProvider {
 	 *
 	 * @spec openspec/specs/platform-team-resources/spec.md#requirement-a-teams-page-lists-the-objects-that-team-owns-req-ptr-001
 	 */
+	#[\Override]
 	public function getName(): string {
 		return $this->l10n->t('Open Register');
 	}//end getName()
@@ -163,6 +165,7 @@ final class ObjectTeamResourceProvider implements ITeamResourceProvider {
 	 *
 	 * @spec openspec/specs/platform-team-resources/spec.md#requirement-a-teams-page-lists-the-objects-that-team-owns-req-ptr-001
 	 */
+	#[\Override]
 	public function getIconSvg(): string {
 		$path = __DIR__ . '/../../img/app-dark.svg';
 		if (is_readable($path) === false) {
@@ -189,6 +192,7 @@ final class ObjectTeamResourceProvider implements ITeamResourceProvider {
 	 *
 	 * @spec openspec/specs/platform-team-resources/spec.md#requirement-a-teams-page-lists-the-objects-that-team-owns-req-ptr-001
 	 */
+	#[\Override]
 	public function getSharedWith(string $teamId): array {
 		return $this->listPage(teamId: $teamId)->resources;
 	}//end getSharedWith()
@@ -264,6 +268,7 @@ final class ObjectTeamResourceProvider implements ITeamResourceProvider {
 	 *
 	 * @spec openspec/specs/platform-team-resources/spec.md#requirement-the-provider-answers-whether-one-object-belongs-to-a-team-req-ptr-002
 	 */
+	#[\Override]
 	public function isSharedWithTeam(string $teamId, string $resourceId): bool {
 		return in_array(trim($teamId), $this->getTeamsForResource(resourceId: $resourceId), true);
 	}//end isSharedWithTeam()
@@ -281,6 +286,7 @@ final class ObjectTeamResourceProvider implements ITeamResourceProvider {
 	 *
 	 * @spec openspec/specs/platform-team-resources/spec.md#requirement-the-provider-answers-whether-one-object-belongs-to-a-team-req-ptr-002
 	 */
+	#[\Override]
 	public function getTeamsForResource(string $resourceId): array {
 		try {
 			$object = $this->readableObject(resourceId: $resourceId);

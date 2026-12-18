@@ -107,6 +107,7 @@ class PollLinkService implements PollLinkServiceInterface {
 	 *
 	 * @return bool
 	 */
+	#[\Override]
 	public function isPollsAvailable(): bool {
 		return $this->runtime->appManager()->isEnabledForUser('polls');
 	}//end isPollsAvailable()
@@ -126,6 +127,7 @@ class PollLinkService implements PollLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
+	#[\Override]
 	public function linkPoll(LinkTarget $target, int $pollId): PollLink {
 		$user = $this->runtime->userSession()->getUser() ?? throw new Exception('No user logged in');
 		$this->assertLinkable(objectUuid: $target->objectUuid, pollId: $pollId);
@@ -233,6 +235,7 @@ class PollLinkService implements PollLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
+	#[\Override]
 	public function unlinkPoll(string $objectUuid, int $pollId): void {
 		$deleted = $this->pollLinkMapper->deleteByObjectAndPoll($objectUuid, $pollId);
 		if ($deleted === 0) {
@@ -256,6 +259,7 @@ class PollLinkService implements PollLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
+	#[\Override]
 	public function getLinkedPolls(string $objectUuid): array {
 		$links     = $this->pollLinkMapper->findByObjectUuid($objectUuid);
 		$available = $this->isPollsAvailable();
@@ -481,6 +485,7 @@ class PollLinkService implements PollLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
+	#[\Override]
 	public function getAvailablePolls(?string $search = null): array {
 		if ($this->isPollsAvailable() === false) {
 			return [];
@@ -577,6 +582,7 @@ class PollLinkService implements PollLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
+	#[\Override]
 	public function createAndLinkPoll(LinkTarget $target, PollDraft $draft): PollLink {
 		$user = $this->runtime->userSession()->getUser() ?? throw new Exception('No user logged in');
 

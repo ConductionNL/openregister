@@ -33,7 +33,12 @@ import {
 					</template>
 					<div class="tabContent">
 						<p class="tabDescription">
-							{{ t('openregister', 'Search GitHub and GitLab for OpenRegister configurations created by the community.') }}
+							{{
+								t(
+									'openregister',
+									'Search GitHub and GitLab for OpenRegister configurations created by the community.',
+								)
+							}}
 						</p>
 
 						<!-- Token Warning -->
@@ -41,8 +46,7 @@ import {
 							v-if="!hasGithubToken || !hasGitlabToken"
 							type="warning">
 							<p>
-								<strong>{{ getTokenWarningTitle() }}</strong
-								><br />
+								<strong>{{ getTokenWarningTitle() }}</strong><br />
 								{{ getTokenWarningMessage() }}
 							</p>
 							<p style="margin-top: 8px">
@@ -53,7 +57,13 @@ import {
 										color: var(--color-primary-element);
 										font-weight: 600;
 									">
-									→ {{ t('openregister', 'Configure API tokens in settings') }}
+									→
+									{{
+										t(
+											'openregister',
+											'Configure API tokens in settings',
+										)
+									}}
 								</a>
 							</p>
 						</NcNoteCard>
@@ -109,13 +119,35 @@ import {
 							class="token-warnings">
 							<div v-if="!hasGithubToken" class="token-warning-item">
 								<Github :size="16" />
-								<span v-if="githubTokenRefusal">{{ t('openregister', 'GitHub token test failed: {message}', { message: githubTokenRefusal }) }}</span>
-								<span v-else>{{ t('openregister', 'GitHub token not configured, search disabled') }}</span>
+								<span v-if="githubTokenRefusal">{{
+									t(
+										'openregister',
+										'GitHub token test failed: {message}',
+										{ message: githubTokenRefusal },
+									)
+								}}</span>
+								<span v-else>{{
+									t(
+										'openregister',
+										'GitHub token not configured, search disabled',
+									)
+								}}</span>
 							</div>
 							<div v-if="!hasGitlabToken" class="token-warning-item">
 								<Gitlab :size="16" />
-								<span v-if="gitlabTokenRefusal">{{ t('openregister', 'GitLab token test failed: {message}', { message: gitlabTokenRefusal }) }}</span>
-								<span v-else>{{ t('openregister', 'GitLab token not configured, search disabled') }}</span>
+								<span v-if="gitlabTokenRefusal">{{
+									t(
+										'openregister',
+										'GitLab token test failed: {message}',
+										{ message: gitlabTokenRefusal },
+									)
+								}}</span>
+								<span v-else>{{
+									t(
+										'openregister',
+										'GitLab token not configured, search disabled',
+									)
+								}}</span>
 							</div>
 						</div>
 
@@ -123,7 +155,11 @@ import {
 
 						<!-- Search Error -->
 						<NcNoteCard v-else-if="searchError" type="error">
-							<p><strong>{{ t('openregister', 'Search failed') }}</strong></p>
+							<p>
+								<strong>{{
+									t('openregister', 'Search failed')
+								}}</strong>
+							</p>
 							<p>{{ searchError }}</p>
 						</NcNoteCard>
 
@@ -141,7 +177,12 @@ import {
 						<NcEmptyContent
 							v-else-if="hasSearched"
 							:name="t('openregister', 'No configurations found')"
-							:description="t('openregister', 'Try other search terms or another source.')">
+							:description="
+								t(
+									'openregister',
+									'Try other search terms or another source.',
+								)
+							">
 							<template #icon>
 								<Magnify :size="64" />
 							</template>
@@ -158,7 +199,12 @@ import {
 					</template>
 					<div class="tabContent">
 						<p class="tabDescription">
-							{{ t('openregister', 'Import a configuration from a specific GitHub or GitLab repository and branch.') }}
+							{{
+								t(
+									'openregister',
+									'Import a configuration from a specific GitHub or GitLab repository and branch.',
+								)
+							}}
 						</p>
 
 						<NcSelect
@@ -220,8 +266,9 @@ import {
 									{{ file.config.description || 'No description' }}
 								</p>
 								<span class="filePath">{{ file.path }}</span>
-								<!-- eslint-disable-next-line vue/no-bare-strings-in-template -- the version prefix, not prose -->
-								<span class="fileVersion">v{{ file.config.version }}</span>
+								<span class="fileVersion">{{
+									'v' + file.config.version
+								}}</span>
 							</div>
 						</div>
 					</div>
@@ -235,7 +282,12 @@ import {
 					</template>
 					<div class="tabContent">
 						<p class="tabDescription">
-							{{ t('openregister', 'Import a configuration from a direct URL. The URL must point to a valid OpenRegister JSON file.') }}
+							{{
+								t(
+									'openregister',
+									'Import a configuration from a direct URL. The URL must point to a valid OpenRegister JSON file.',
+								)
+							}}
 						</p>
 
 						<NcTextField
@@ -258,7 +310,12 @@ import {
 					</template>
 					<div class="tabContent">
 						<p class="tabDescription">
-							{{ t('openregister', 'Upload a configuration JSON file from your computer.') }}
+							{{
+								t(
+									'openregister',
+									'Upload a configuration JSON file from your computer.',
+								)
+							}}
 						</p>
 
 						<!-- Only a button while the zone is empty: once a file is picked the
@@ -291,8 +348,15 @@ import {
 							<FileUpload :size="48" class="uploadIcon" />
 
 							<p v-if="!selectedUploadFile" class="uploadText">
-								<strong>{{ t('openregister', 'Drop the configuration file here') }}</strong><br />
-								{{ t('openregister', 'or click anywhere to browse') }}
+								<strong>{{
+									t(
+										'openregister',
+										'Drop the configuration file here',
+									)
+								}}</strong><br />
+								{{
+									t('openregister', 'or click anywhere to browse')
+								}}
 							</p>
 
 							<div v-else class="selectedFileInfo">
@@ -350,7 +414,10 @@ import {
 		</div>
 
 		<template #actions>
-			<CloseCancelButton :label="t('openregister', 'Cancel')" :disabled="loading" @click="closeModal" />
+			<CloseCancelButton
+				:label="t('openregister', 'Cancel')"
+				:disabled="loading"
+				@click="closeModal" />
 			<NcButton
 				:disabled="loading || !canImport"
 				variant="primary"
@@ -689,7 +756,10 @@ export default {
 
 			try {
 				await importDiscovered(result)
-				await completeImport(this, t('openregister', 'Configuration imported successfully'))
+				await completeImport(
+					this,
+					t('openregister', 'Configuration imported successfully'),
+				)
 			} catch (error) {
 				showDiscoveredImportFailure(this, error)
 				// Always refresh all lists to update UI
@@ -712,7 +782,8 @@ export default {
 				this.branches = branches.map(branchOption)
 				await this.selectDefaultBranch(branches)
 			} catch (error) {
-				this.error = error.message || t('openregister', 'Failed to load branches')
+				this.error =
+					error.message || t('openregister', 'Failed to load branches')
 			} finally {
 				this.loading = false
 			}
@@ -794,7 +865,9 @@ export default {
 			try {
 				this.configFiles = await this.requestConfigurationFiles()
 			} catch (error) {
-				this.error = error.message || t('openregister', 'Failed to fetch configuration files')
+				this.error =
+					error.message
+					|| t('openregister', 'Failed to fetch configuration files')
 			} finally {
 				this.loading = false
 			}
@@ -825,7 +898,9 @@ export default {
 					await completeImport(this, message)
 				}
 			} catch (error) {
-				this.error = error.message || t('openregister', 'Failed to import configuration')
+				this.error =
+					error.message
+					|| t('openregister', 'Failed to import configuration')
 			} finally {
 				this.loading = false
 			}
@@ -1009,7 +1084,9 @@ async function readTokenPresence(modal) {
 async function tokenTestAnswer(service) {
 	try {
 		const response = await axios.post(
-			generateUrl('/apps/openregister/api/v1/settings/api-tokens/test/' + service),
+			generateUrl(
+				'/apps/openregister/api/v1/settings/api-tokens/test/' + service,
+			),
 			{},
 		)
 		return response.data
@@ -1059,7 +1136,8 @@ async function completeImport(modal, message) {
  * @return {void}
  */
 function showDiscoveredImportFailure(modal, error) {
-	const errorMessage = error.message || t('openregister', 'Failed to import configuration')
+	const errorMessage =
+		error.message || t('openregister', 'Failed to import configuration')
 	if (!errorMessage.includes('already exists')) {
 		modal.error = errorMessage
 	}
@@ -1095,7 +1173,9 @@ function isSetToken(token) {
  * @return {string} The reason, never empty
  */
 function refusalReason(message) {
-	const reason = String(message || '').replace(/^Git(Hub|Lab) token test failed:\s*/, '').trim()
+	const reason = String(message || '')
+		.replace(/^Git(Hub|Lab) token test failed:\s*/, '')
+		.trim()
 	return reason || '?'
 }
 
@@ -1164,9 +1244,11 @@ function clearUrlAndUpload(modal) {
  */
 function showSearchFailure(modal, error) {
 	// Set search-specific error for contextual display in the Discover tab
-	modal.searchError = error.message || t('openregister', 'Failed to search configurations')
+	modal.searchError =
+		error.message || t('openregister', 'Failed to search configurations')
 	// Also set general error for top-level display
-	modal.error = error.message || t('openregister', 'Failed to search configurations')
+	modal.error =
+		error.message || t('openregister', 'Failed to search configurations')
 	console.error('Search error:', error)
 }
 

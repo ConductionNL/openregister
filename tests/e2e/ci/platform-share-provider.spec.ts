@@ -38,7 +38,12 @@ const PASS = 'E2e-Share-Pass-123'
 const API = '/index.php/apps/openregister/api'
 const OCS_SHARES = '/ocs/v2.php/apps/files_sharing/api/v1/shares'
 const RUN = Math.random().toString(36).slice(2, 10)
-const ADMINS_ONLY = { read: ['admin'], create: ['admin'], update: ['admin'], delete: ['admin'] }
+const ADMINS_ONLY = {
+	read: ['admin'],
+	create: ['admin'],
+	update: ['admin'],
+	delete: ['admin'],
+}
 
 let admin: APIRequestContext
 let other: APIRequestContext
@@ -63,17 +68,26 @@ function contextFor(user: string, password: string): Promise<APIRequestContext> 
 
 /** Create one object and return its uuid. */
 async function createObject(schemaId: string, title: string): Promise<string> {
-	const created = await admin.post(`${API}/objects/${registerId}/${schemaId}`, { data: { title } })
+	const created = await admin.post(`${API}/objects/${registerId}/${schemaId}`, {
+		data: { title },
+	})
 	expect(created.status(), await created.text()).toBe(201)
 	const body = await created.json()
 	return String(body['@self']?.id ?? body.id)
 }
 
 /** Grant one user read access through OpenRegister's own share route. */
-async function grantRead(schemaId: string, uuid: string, user: string): Promise<void> {
-	const grant = await admin.post(`${API}/objects/${registerId}/${schemaId}/${uuid}/shares`, {
-		data: { type: 'user', shareWith: user, permissions: 1 },
-	})
+async function grantRead(
+	schemaId: string,
+	uuid: string,
+	user: string,
+): Promise<void> {
+	const grant = await admin.post(
+		`${API}/objects/${registerId}/${schemaId}/${uuid}/shares`,
+		{
+			data: { type: 'user', shareWith: user, permissions: 1 },
+		},
+	)
 	expect(grant.ok(), `grant failed: ${await grant.text()}`).toBeTruthy()
 }
 
@@ -81,13 +95,20 @@ async function grantRead(schemaId: string, uuid: string, user: string): Promise<
 async function sharedWithMe(ctx: APIRequestContext): Promise<string[]> {
 	const res = await ctx.get(`${OCS_SHARES}?shared_with_me=true&format=json`)
 	expect(res.ok(), await res.text()).toBeTruthy()
-	return ((await res.json()).ocs.data as Array<{ path: string }>).map((share) => share.path)
+	return ((await res.json()).ocs.data as Array<{ path: string }>).map(
+		(share) => share.path,
+	)
 }
 
 /** Share the object folder through core's sharing API, as the administrator. */
 function platformShare(uuid: string, user: string, permissions: number) {
 	return admin.post(`${OCS_SHARES}?format=json`, {
-		form: { path: `/${uuid}`, shareType: '0', shareWith: user, permissions: String(permissions) },
+		form: {
+			path: `/${uuid}`,
+			shareType: '0',
+			shareWith: user,
+			permissions: String(permissions),
+		},
 	})
 }
 
@@ -112,13 +133,22 @@ test.describe('an object share is a Nextcloud share', () => {
 		offeredSchema = String((await offeredRes.json()).id)
 
 		const plainRes = await admin.post(`${API}/schemas`, {
-			data: { title: `Not shareable ${RUN}`, slug: `not-shareable-${RUN}`, properties: { title: { type: 'string' } }, authorization: ADMINS_ONLY },
+			data: {
+				title: `Not shareable ${RUN}`,
+				slug: `not-shareable-${RUN}`,
+				properties: { title: { type: 'string' } },
+				authorization: ADMINS_ONLY,
+			},
 		})
 		expect(plainRes.status(), await plainRes.text()).toBe(201)
 		plainSchema = String((await plainRes.json()).id)
 
 		const register = await admin.post(`${API}/registers`, {
-			data: { title: `Sharing ${RUN}`, slug: `sharing-${RUN}`, schemas: [Number(offeredSchema), Number(plainSchema)] },
+			data: {
+				title: `Sharing ${RUN}`,
+				slug: `sharing-${RUN}`,
+				schemas: [Number(offeredSchema), Number(plainSchema)],
+			},
 		})
 		expect(register.status(), await register.text()).toBe(201)
 		registerId = String((await register.json()).id)
@@ -128,9 +158,14 @@ test.describe('an object share is a Nextcloud share', () => {
 	})
 
 	test.afterAll(async () => {
-		for (const [schemaId, uuid] of [[offeredSchema, offered], [plainSchema, plain]]) {
+		for (const [schemaId, uuid] of [
+			[offeredSchema, offered],
+			[plainSchema, plain],
+		]) {
 			if (uuid !== '') {
-				await admin.delete(`${API}/objects/${registerId}/${schemaId}/${uuid}`)
+				await admin.delete(
+					`${API}/objects/${registerId}/${schemaId}/${uuid}`,
+				)
 			}
 		}
 		if (registerId !== '') {
@@ -144,18 +179,23 @@ test.describe('an object share is a Nextcloud share', () => {
 		await Promise.all([admin.dispose(), other.dispose(), owner.dispose()])
 	})
 
-	test('a granted object is in the colleague\'s shared with you', async () => {
+	test("a granted object is in the colleague's shared with you", async () => {
 		await grantRead(offeredSchema, offered, OTHER)
 		expect(await sharedWithMe(other)).toContain(`/${offered}`)
 	})
 
 	test('a read share grants reading and nothing else', async () => {
-		const read = await other.get(`${API}/objects/${registerId}/${offeredSchema}/${offered}`)
+		const read = await other.get(
+			`${API}/objects/${registerId}/${offeredSchema}/${offered}`,
+		)
 		expect(read.status(), 'the read share lets the colleague read').toBe(200)
 
-		const update = await other.put(`${API}/objects/${registerId}/${offeredSchema}/${offered}`, {
-			data: { title: 'changed through a read share' },
-		})
+		const update = await other.put(
+			`${API}/objects/${registerId}/${offeredSchema}/${offered}`,
+			{
+				data: { title: 'changed through a read share' },
+			},
+		)
 		expect(update.status(), await update.text()).toBe(403)
 	})
 
@@ -165,16 +205,22 @@ test.describe('an object share is a Nextcloud share', () => {
 		expect(await sharedWithMe(owner)).not.toContain(`/${offered}`)
 	})
 
-	test('a read share made through the platform surface is the object\'s share, once', async () => {
+	test("a read share made through the platform surface is the object's share, once", async () => {
 		const made = await platformShare(offered, OWNER, 1)
 		expect(made.ok(), await made.text()).toBeTruthy()
 		expect(await sharedWithMe(owner)).toContain(`/${offered}`)
 
-		const listed = await admin.get(`${API}/objects/${registerId}/${offeredSchema}/${offered}/shares`)
+		const listed = await admin.get(
+			`${API}/objects/${registerId}/${offeredSchema}/${offered}/shares`,
+		)
 		expect(listed.ok(), await listed.text()).toBeTruthy()
-		const toOwner = ((await listed.json()).results as Array<{ sharedWith: string }>)
-			.filter((share) => share.sharedWith === OWNER)
-		expect(toOwner, 'the object lists the platform share exactly once').toHaveLength(1)
+		const toOwner = (
+			(await listed.json()).results as Array<{ sharedWith: string }>
+		).filter((share) => share.sharedWith === OWNER)
+		expect(
+			toOwner,
+			'the object lists the platform share exactly once',
+		).toHaveLength(1)
 	})
 
 	test('an object of a schema that declares nothing is not offered', async () => {

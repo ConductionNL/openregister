@@ -117,6 +117,7 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 	 *
 	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
 	 */
+	#[\Override]
 	public function findTextGroups(array $fileIds, ?float $threshold=null): array {
 		return $this->texts->groups->find(fileIds: $fileIds, threshold: $threshold);
 	}//end findTextGroups()
@@ -138,6 +139,7 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 	 *
 	 * @spec openspec/changes/mdm-foundation/tasks.md#task-6
 	 */
+	#[\Override]
 	public function findDuplicates(DedupRun $request): array {
 		return $this->duplicatesFor(request: $request);
 	}//end findDuplicates()
@@ -202,6 +204,7 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 	 *
 	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-candidate-can-be-checked-against-the-stored-objects-before-it-is-saved
 	 */
+	#[\Override]
 	public function checkCandidate(DedupRun $request, array $candidate): array {
 		$run = $this->ruleResolver->resolve(request: $request);
 		if ($run === null) {
@@ -301,6 +304,7 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 	 *
 	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-schema-declares-what-a-strong-match-does-at-create
 	 */
+	#[\Override]
 	public function effectiveThreshold(DedupRun $request): float {
 		$run = $this->ruleResolver->resolve(request: $request);
 		return $run?->getCutOff() ?? DedupRuleResolver::DEFAULT_THRESHOLD;
@@ -320,6 +324,7 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 	 *
 	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-schema-declares-what-a-strong-match-does-at-create
 	 */
+	#[\Override]
 	public function dedupAnnotation($register, $schema): array {
 		return $this->ruleResolver->annotation(register: $register, schema: $schema);
 	}//end dedupAnnotation()
@@ -335,6 +340,7 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 	 *
 	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-reviewed-pair-is-recorded-as-not-a-duplicate-and-stops-being-offered-req-dmd-003
 	 */
+	#[\Override]
 	public function dismissalScope(mixed $register, mixed $schema): array {
 		return $this->ruleResolver->scopeSlugs(register: $register, schema: $schema);
 	}//end dismissalScope()
@@ -361,6 +367,7 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 	 *
 	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-reviewed-pair-is-recorded-as-not-a-duplicate-and-stops-being-offered-req-dmd-003
 	 */
+	#[\Override]
 	public function pairFingerprint(array $payloads, array $rules): string {
 		return $this->fingerprintOf(payloads: $payloads, rules: $this->ruleResolver->sanitise(rules: $rules));
 	}//end pairFingerprint()
@@ -398,6 +405,7 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 	 *
 	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-reviewed-pair-is-recorded-as-not-a-duplicate-and-stops-being-offered-req-dmd-003
 	 */
+	#[\Override]
 	public function effectiveRules($register, $schema): array {
 		$run = $this->ruleResolver->resolve(request: new DedupRun(register: $register, schema: $schema));
 		if ($run === null) {

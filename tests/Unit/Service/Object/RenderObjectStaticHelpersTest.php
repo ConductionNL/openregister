@@ -69,4 +69,28 @@ class RenderObjectStaticHelpersTest extends TestCase {
 
 		$this->assertNull($method->invoke(null, new ObjectEntity()));
 	}
+
+	/**
+	 * A page row names its schema id only when it is an object with a uuid and a schema.
+	 *
+	 * @return void
+	 */
+	public function testRowSchemaId(): void {
+		$method = new ReflectionMethod(RenderObject::class, 'rowSchemaId');
+
+		$row = new ObjectEntity();
+		$row->setUuid('u-1');
+		$row->setSchema('7');
+		$this->assertSame('7', $method->invoke(null, $row));
+
+		$noUuid = new ObjectEntity();
+		$noUuid->setSchema('7');
+		$this->assertNull($method->invoke(null, $noUuid));
+
+		$noSchema = new ObjectEntity();
+		$noSchema->setUuid('u-2');
+		$this->assertNull($method->invoke(null, $noSchema));
+
+		$this->assertNull($method->invoke(null, ['uuid' => 'u-3', 'schema' => '7']));
+	}
 }

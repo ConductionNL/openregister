@@ -92,6 +92,7 @@ class BackfillObjectSlugsCommand extends Command {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-occ-openregisterbackfill-slugs-must-fill-missing-slugs-idempotently-and-must-not-silently-change-duplicates
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:backfill-slugs')
 			->setDescription(
@@ -116,6 +117,7 @@ class BackfillObjectSlugsCommand extends Command {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-occ-openregisterbackfill-slugs-must-fill-missing-slugs-idempotently-and-must-not-silently-change-duplicates
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		try {
 			$request = $this->resolveRequest(input: $input);

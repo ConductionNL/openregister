@@ -93,6 +93,7 @@ class SubjectExportService implements SubjectExportServiceInterface, SubjectExpo
 	 *
 	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md
 	 */
+	#[\Override]
 	public function requestFor(SubjectExportRequest $request): SubjectExport {
 		$export = $this->queue->mapper->createFromArray(
 			[
@@ -122,6 +123,7 @@ class SubjectExportService implements SubjectExportServiceInterface, SubjectExpo
 	 *
 	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md
 	 */
+	#[\Override]
 	public function request(string $subject, ?string $type = null, ?string $requestId = null): SubjectExport {
 		return $this->requestFor(request: new SubjectExportRequest(subject: $subject, type: $type, requestId: $requestId));
 	}//end request()
@@ -135,6 +137,7 @@ class SubjectExportService implements SubjectExportServiceInterface, SubjectExpo
 	 *
 	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md
 	 */
+	#[\Override]
 	public function assemble(string $uuid): ?SubjectExport {
 		$export = $this->findQueued(uuid: $uuid);
 		if ($export === null) {
@@ -166,6 +169,7 @@ class SubjectExportService implements SubjectExportServiceInterface, SubjectExpo
 	 *
 	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md
 	 */
+	#[\Override]
 	public function load(string $uuid): ?SubjectExport {
 		try {
 			$export = $this->queue->mapper->findByUuid(uuid: $uuid);
@@ -196,6 +200,7 @@ class SubjectExportService implements SubjectExportServiceInterface, SubjectExpo
 	 *
 	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md
 	 */
+	#[\Override]
 	public function download(string $uuid, ?DateTime $now = null): ?string {
 		$export = $this->load(uuid: $uuid);
 		if ($export === null || $export->isDownloadableAt($now) === false) {

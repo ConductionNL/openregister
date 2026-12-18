@@ -93,6 +93,7 @@ class SeedFlowRunTriggerSubject implements IRepairStep {
 	 *
 	 * @spec openspec/specs/flow-run-subjects/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Record what existing runs fired on as their trigger subject';
 	}//end getName()
@@ -106,6 +107,7 @@ class SeedFlowRunTriggerSubject implements IRepairStep {
 	 *
 	 * @spec openspec/specs/flow-run-subjects/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		try {
 			$runs = $this->container->get(FlowRunMapperInterface::class);

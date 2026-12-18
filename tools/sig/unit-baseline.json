@@ -9139,7 +9139,7 @@
   "lib/Service/TimeTrackerLinkService.php": {"c": [0, 0, 0], "i": [7, 0, 0], "lang": "php", "loc": 465, "s": [0, 0, 0], "sha": "6efd82b1a47b"},
   "lib/Service/TimeTrackerLinkServiceInterface.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "f282f04a42a3"},
   "lib/Service/TmloService.php": {"c": [16, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 192, "s": [16, 0, 0], "sha": "a8a7faa6fb62"},
-  "lib/Service/TmloServiceInterface.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "4425d1ce7204"},
+  "lib/Kernel/Contracts/Core/TmloServiceInterface.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "4425d1ce7204"},
   "lib/Service/Translation/DetailedTranslationProviderInterface.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "8bb8526c3112"},
   "lib/Service/Translation/GlossaryMatch.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 3, "s": [0, 0, 0], "sha": "91e4cbea602b"},
   "lib/Service/Translation/GlossaryService.php": {"c": [0, 0, 0], "i": [24, 0, 0], "lang": "php", "loc": 133, "s": [93, 0, 0], "sha": "2d6dbf5db9d1"},

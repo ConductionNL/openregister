@@ -20,7 +20,10 @@ export const GRANTABLE_VERBS = ['read', 'create', 'update', 'delete', 'share']
  * @return {string[]|null} the slugs
  */
 function slugs(text) {
-	const list = String(text || '').split(',').map((slug) => slug.trim()).filter((slug) => slug !== '')
+	const list = String(text || '')
+		.split(',')
+		.map((slug) => slug.trim())
+		.filter((slug) => slug !== '')
 	return list.length === 0 ? null : [...new Set(list)]
 }
 
@@ -34,7 +37,9 @@ function slugs(text) {
 export function formFromGrant(grant) {
 	const g = isObject(grant) ? grant : {}
 	return {
-		verbs: Array.isArray(g.verbs) ? g.verbs.filter((verb) => GRANTABLE_VERBS.includes(verb)) : ['read'],
+		verbs: Array.isArray(g.verbs)
+			? g.verbs.filter((verb) => GRANTABLE_VERBS.includes(verb))
+			: ['read'],
 		registers: listText(g.registers),
 		schemas: listText(g.schemas),
 		match: isObject(g.match) ? JSON.stringify(g.match, null, 2) : '',

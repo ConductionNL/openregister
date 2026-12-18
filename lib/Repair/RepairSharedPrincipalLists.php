@@ -73,6 +73,7 @@ class RepairSharedPrincipalLists implements IRepairStep {
 	 *
 	 * @spec openspec/changes/shared-credentials-and-flows/tasks.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Recompute the derived share lists of brokered credentials';
 	}//end getName()
@@ -86,6 +87,7 @@ class RepairSharedPrincipalLists implements IRepairStep {
 	 *
 	 * @spec openspec/changes/shared-credentials-and-flows/tasks.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$services = $this->resolve(output: $output);
 		if ($services === null) {

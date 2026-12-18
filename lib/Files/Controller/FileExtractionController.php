@@ -477,7 +477,7 @@ class FileExtractionController extends Controller {
 	 *     organisation: null|string, overlapSize: int, owner: null|string,
 	 *     positionReference: array|null, sourceId: int|null,
 	 *     sourceType: null|string, startOffset: int, updatedAt: null|string,
-	 *     uuid: null|string, vectorized: bool}>}, array<never, never>>
+	 *     uuid: null|string, vectorized: bool}>}, array{}>
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */

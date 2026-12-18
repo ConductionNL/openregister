@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Db\DraftVersionMapper
  * @covers \OCA\OpenRegister\Migration\Version1Date20261113140200
  * @uses   \OCA\OpenRegister\Db\DraftVersion
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class DraftVersionMapperTest extends TestCase {
 	use RecordingQueryBuilderTrait;

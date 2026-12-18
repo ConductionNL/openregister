@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\CodeNode
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase
  * @uses \OCA\OpenRegister\Service\Flow\CodeRunFailedException
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class FlowCodeTestControllerTest extends TestCase {
 

@@ -1,9 +1,5 @@
 <template>
-	<CnDialog
-		:open="open"
-		:name="name"
-		width="confirm"
-		@closing="$emit('closing')">
+	<CnDialog :open="open" :name="name" width="confirm" @closing="$emit('closing')">
 		<div class="clear-dialog-content">
 			<h3>⚠️ {{ heading }}</h3>
 			<p>{{ description }}</p>
@@ -11,11 +7,22 @@
 				<strong>{{ countText }}</strong>
 			</p>
 			<p v-if="warning" class="warning-text">{{ warning }}</p>
-			<p><strong>{{ t('openregister', 'This operation may take some time to complete.') }}</strong></p>
+			<p>
+				<strong>{{
+					t(
+						'openregister',
+						'This operation may take some time to complete.',
+					)
+				}}</strong>
+			</p>
 
 			<SettingsDialogActions
 				:busy="clearing"
-				:label="clearing ? t('openregister', 'Clearing…') : t('openregister', 'Clear all')"
+				:label="
+					clearing
+						? t('openregister', 'Clearing…')
+						: t('openregister', 'Clear all')
+				"
 				@cancel="$emit('closing')"
 				@confirm="$emit('confirm')">
 				<template #icon>

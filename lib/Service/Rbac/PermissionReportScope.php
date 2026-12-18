@@ -59,6 +59,7 @@ class PermissionReportScope implements PermissionReportScopeInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function registers(?string $filter): array {
 		try {
 			if ($filter !== null && $filter !== '') {
@@ -87,6 +88,7 @@ class PermissionReportScope implements PermissionReportScopeInterface {
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
+	#[\Override]
 	public function schemas(?string $filter, ?Register $within = null): array {
 		try {
 			if ($filter !== null && $filter !== '') {

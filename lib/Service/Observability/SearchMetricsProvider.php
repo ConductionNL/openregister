@@ -64,6 +64,7 @@ final class SearchMetricsProvider implements IMetricsProvider {
 	 *
 	 * @spec openspec/specs/production-observability/spec.md
 	 */
+	#[\Override]
 	public function metrics(): array {
 		$samples = [];
 

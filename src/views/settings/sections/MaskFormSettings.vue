@@ -10,7 +10,12 @@
 <template>
 	<div class="mask-forms" data-testid="mask-forms">
 		<p class="mask-forms__description">
-			{{ t('openregister', 'How a detected value appears in the anonymised copy. A form that would show too much of a value falls back to the placeholder.') }}
+			{{
+				t(
+					'openregister',
+					'How a detected value appears in the anonymised copy. A form that would show too much of a value falls back to the placeholder.',
+				)
+			}}
 		</p>
 		<div
 			v-for="row in rows"
@@ -45,7 +50,13 @@
 <script>
 import { translate as t } from '@nextcloud/l10n'
 import { NcSelect, NcTextField } from '@nextcloud/vue'
-import { COUNTED_FORMS, DEFAULT_KEEP, MASK_FORM_TYPES, maskFormsFromRows, rowsFromMaskForms } from './maskForms.js'
+import {
+	COUNTED_FORMS,
+	DEFAULT_KEEP,
+	MASK_FORM_TYPES,
+	maskFormsFromRows,
+	rowsFromMaskForms,
+} from './maskForms.js'
 
 /**
  * Per detected type, the form the anonymised copy shows.
@@ -93,7 +104,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-07-anonymisation-placeholder-id-scope/tasks.md#task-9.5
 		 */
 		typeLabel(type) {
-			const entry = MASK_FORM_TYPES.find((candidate) => candidate.type === type)
+			const entry = MASK_FORM_TYPES.find(
+				(candidate) => candidate.type === type,
+			)
 			return entry.translate ? t('openregister', entry.label) : entry.label
 		},
 
@@ -112,7 +125,9 @@ export default {
 				'email-local': t('openregister', 'Hide the part before the @'),
 				generalise: t('openregister', 'Keep only the year or postcode area'),
 			}
-			return MASK_FORM_TYPES.find((entry) => entry.type === type).forms.map((id) => ({ id, label: labels[id] }))
+			return MASK_FORM_TYPES.find((entry) => entry.type === type).forms.map(
+				(id) => ({ id, label: labels[id] }),
+			)
 		},
 
 		/**
@@ -201,7 +216,8 @@ export default {
 .mask-forms__row {
 	display: flex;
 	align-items: flex-end;
-	gap: var(--default-grid-baseline, 4px) calc(var(--default-grid-baseline, 4px) * 3);
+	gap: var(--default-grid-baseline, 4px)
+		calc(var(--default-grid-baseline, 4px) * 3);
 	margin-block: calc(var(--default-grid-baseline, 4px) * 2);
 	flex-wrap: wrap;
 }

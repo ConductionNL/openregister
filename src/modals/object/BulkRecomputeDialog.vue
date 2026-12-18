@@ -27,7 +27,9 @@
 				<h3 v-if="phase === 'preview'" class="bulkRecompute__phase">
 					{{ t('openregister', 'Preview') }}
 				</h3>
-				<dl class="bulkRecompute__counts" data-testid="bulk-recompute-counts">
+				<dl
+					class="bulkRecompute__counts"
+					data-testid="bulk-recompute-counts">
 					<dt>{{ t('openregister', 'Updated') }}</dt>
 					<dd data-testid="bulk-recompute-touched">
 						{{ counts.touched }}
@@ -42,14 +44,25 @@
 					</dd>
 				</dl>
 			</template>
-			<p v-if="refusal" class="bulkRecompute__error" role="alert" data-testid="bulk-recompute-refusal">
+			<p
+				v-if="refusal"
+				class="bulkRecompute__error"
+				role="alert"
+				data-testid="bulk-recompute-refusal">
 				{{ refusal }}
 			</p>
 		</div>
 
 		<template #actions>
-			<NcButton :disabled="busy" data-testid="bulk-recompute-close" @click="close">
-				{{ phase === 'preview' ? t('openregister', 'Cancel') : t('openregister', 'Close') }}
+			<NcButton
+				:disabled="busy"
+				data-testid="bulk-recompute-close"
+				@click="close">
+				{{
+					phase === 'preview'
+						? t('openregister', 'Cancel')
+						: t('openregister', 'Close')
+				}}
 			</NcButton>
 			<NcButton
 				v-if="phase === 'preview'"
@@ -80,7 +93,9 @@ export function countsOf(body) {
 	return {
 		touched: Number(body?.touched || 0),
 		unchanged: Number(body?.unchanged || 0),
-		failed: Array.isArray(body?.failed) ? body.failed.length : Number(body?.failed || 0),
+		failed: Array.isArray(body?.failed)
+			? body.failed.length
+			: Number(body?.failed || 0),
 	}
 }
 
@@ -140,7 +155,9 @@ export default {
 			this.refusal = ''
 			try {
 				const response = await axios.post(
-					generateUrl(`/apps/openregister/api/objects/${this.register}/${this.schema}/recompute`),
+					generateUrl(
+						`/apps/openregister/api/objects/${this.register}/${this.schema}/recompute`,
+					),
 					{ ids: this.ids.map(String), dryRun },
 				)
 				this.showAnswer(response, dryRun)

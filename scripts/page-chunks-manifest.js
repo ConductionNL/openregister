@@ -45,8 +45,13 @@ function registryImports(source) {
  */
 function manifestRoutes(manifests) {
 	return manifests
-		.flatMap((manifest) => (Array.isArray(manifest?.pages) ? manifest.pages : []))
-		.filter((page) => typeof page.route === 'string' && typeof page.component === 'string')
+		.flatMap((manifest) =>
+			Array.isArray(manifest?.pages) ? manifest.pages : [],
+		)
+		.filter(
+			(page) =>
+				typeof page.route === 'string' && typeof page.component === 'string',
+		)
 		.map((page) => ({ route: page.route, component: page.component }))
 }
 
@@ -74,7 +79,10 @@ function filesByRequest(chunkGroups, registryPath) {
 	const byRequest = new Map()
 	for (const group of chunkGroups) {
 		for (const origin of group.origins || []) {
-			if (moduleResource(origin.module) !== registryPath || typeof origin.request !== 'string') {
+			if (
+				moduleResource(origin.module) !== registryPath
+				|| typeof origin.request !== 'string'
+			) {
 				continue
 			}
 			const files = group.chunks
@@ -99,7 +107,14 @@ function filesByRequest(chunkGroups, registryPath) {
  * @param {number} [input.maxBytes] Leave out a route whose view is heavier than this
  * @return {Object<string, Array<string>>} Route -> JS files, routes without lazy chunks left out
  */
-function pageChunks({ routes, imports, files, entryFiles, sizeOf = () => 0, maxBytes = Infinity }) {
+function pageChunks({
+	routes,
+	imports,
+	files,
+	entryFiles,
+	sizeOf = () => 0,
+	maxBytes = Infinity,
+}) {
 	const loaded = new Set(entryFiles)
 	const manifest = {}
 	for (const { route, component } of routes) {
@@ -118,7 +133,6 @@ function pageChunks({ routes, imports, files, entryFiles, sizeOf = () => 0, maxB
  * Writes `<output>/<filename>` after every emit.
  */
 class PageChunksManifest {
-
 	/**
 	 * @param {object} options The options
 	 * @param {string} options.registry Absolute path of src/registry.js
@@ -143,7 +157,11 @@ class PageChunksManifest {
 				return
 			}
 			const manifest = pageChunks({
-				routes: manifestRoutes(manifests.map((file) => JSON.parse(fs.readFileSync(file, 'utf8')))),
+				routes: manifestRoutes(
+					manifests.map((file) =>
+						JSON.parse(fs.readFileSync(file, 'utf8')),
+					),
+				),
 				imports: registryImports(fs.readFileSync(registry, 'utf8')),
 				files: filesByRequest(compilation.chunkGroups, registry),
 				entryFiles: entrypoint.getFiles().map((file) => file.split('?')[0]),
@@ -159,7 +177,6 @@ class PageChunksManifest {
 			)
 		})
 	}
-
 }
 
 module.exports = PageChunksManifest

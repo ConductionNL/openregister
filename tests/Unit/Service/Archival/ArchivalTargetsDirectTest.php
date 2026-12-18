@@ -65,6 +65,7 @@ use RuntimeException;
 /**
  * prepare(), actEntry() and refresh() called by name.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(ContentIndexAnonymisationTarget::class)]
 #[CoversClass(StateHistoryAnonymisationTarget::class)]
 #[CoversClass(VectorAnonymisationTarget::class)]

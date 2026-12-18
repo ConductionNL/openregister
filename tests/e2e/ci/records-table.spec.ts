@@ -67,14 +67,21 @@ test.describe('records table', () => {
 		expect(schema.ok(), await schema.text()).toBe(true)
 		schemaId = String((await schema.json()).id)
 		const register = await admin.post(`${API}/registers`, {
-			data: { title: `Verlichting ${RUN}`, slug: `verlichting${RUN}`, schemas: [Number(schemaId)] },
+			data: {
+				title: `Verlichting ${RUN}`,
+				slug: `verlichting${RUN}`,
+				schemas: [Number(schemaId)],
+			},
 		})
 		expect(register.ok(), await register.text()).toBe(true)
 		registerId = String((await register.json()).id)
 		for (let i = 1; i <= COUNT; i++) {
-			const record = await admin.post(`${API}/objects/${registerId}/${schemaId}`, {
-				data: { naam: `Paal ${i}`, nummer: i, wijk: `Wijk ${i % 3}` },
-			})
+			const record = await admin.post(
+				`${API}/objects/${registerId}/${schemaId}`,
+				{
+					data: { naam: `Paal ${i}`, nummer: i, wijk: `Wijk ${i % 3}` },
+				},
+			)
 			expect(record.status(), await record.text()).toBe(201)
 			ids.push((await record.json())['@self'].id)
 		}
@@ -95,8 +102,14 @@ test.describe('records table', () => {
 
 	/** Open the records table of this run's schema. */
 	async function openTable(page: Page): Promise<void> {
-		await page.goto(`/index.php/apps/openregister/tables?register=${registerId}&schema=${schemaId}`, { waitUntil: 'domcontentloaded' })
-		await expect(page.locator('tbody tr').first(), 'the records are listed').toBeVisible({ timeout: 60_000 })
+		await page.goto(
+			`/index.php/apps/openregister/tables?register=${registerId}&schema=${schemaId}`,
+			{ waitUntil: 'domcontentloaded' },
+		)
+		await expect(
+			page.locator('tbody tr').first(),
+			'the records are listed',
+		).toBeVisible({ timeout: 60_000 })
 	}
 
 	/** The Naam cell of the first row. */
@@ -105,39 +118,76 @@ test.describe('records table', () => {
 	}
 
 	// @e2e records-api-and-table-stated::a-second-click-sorts-descending-across-pages
-	test('a header sorts ascending, then descending, and the next page continues the order', async ({ page }) => {
+	test('a header sorts ascending, then descending, and the next page continues the order', async ({
+		page,
+	}) => {
 		await openTable(page)
 		const nummer = page.getByRole('columnheader', { name: /Nummer/ })
 
 		await nummer.click()
-		await expect(nummer, 'one click sorts ascending').toHaveAttribute('aria-sort', 'ascending')
+		await expect(nummer, 'one click sorts ascending').toHaveAttribute(
+			'aria-sort',
+			'ascending',
+		)
 		await expect(firstName(page)).toContainText('Paal 1')
 
 		await nummer.click()
-		await expect(nummer, 'a second click sorts descending').toHaveAttribute('aria-sort', 'descending')
+		await expect(nummer, 'a second click sorts descending').toHaveAttribute(
+			'aria-sort',
+			'descending',
+		)
 		await expect(firstName(page)).toContainText(`Paal ${COUNT}`)
 
 		await page.getByRole('button', { name: /^Next/ }).first().click()
-		await expect(page.getByText('Page 2 of 2').first(), 'the second page opens').toBeVisible()
-		await expect(firstName(page), 'page two continues the descending order').toContainText(`Paal ${COUNT - 20}`)
-		await expect(nummer, 'the order is kept on page two').toHaveAttribute('aria-sort', 'descending')
+		await expect(
+			page.getByText('Page 2 of 2').first(),
+			'the second page opens',
+		).toBeVisible()
+		await expect(
+			firstName(page),
+			'page two continues the descending order',
+		).toContainText(`Paal ${COUNT - 20}`)
+		await expect(nummer, 'the order is kept on page two').toHaveAttribute(
+			'aria-sort',
+			'descending',
+		)
 	})
 
 	// @e2e records-api-and-table-stated::picked-columns-survive-a-reload
 	test('columns picked in the sidebar survive a reload', async ({ page }) => {
 		await openTable(page)
-		await expect(page.getByRole('columnheader', { name: 'Wijk' }), 'every property is a column at first').toBeVisible()
+		await expect(
+			page.getByRole('columnheader', { name: 'Wijk' }),
+			'every property is a column at first',
+		).toBeVisible()
 
 		await page.getByRole('tab', { name: 'Columns' }).click()
 		const columns = page.locator('.cn-sidebar-columns')
-		await columns.getByRole('checkbox', { name: 'Naam', exact: true }).check({ force: true })
-		await columns.getByRole('checkbox', { name: 'Nummer', exact: true }).check({ force: true })
-		await expect(page.getByRole('columnheader', { name: 'Wijk' }), 'Wijk is left out once a pick is made').toHaveCount(0)
-		await expect(page.getByRole('columnheader', { name: /Nummer/ })).toBeVisible()
+		await columns
+			.getByRole('checkbox', { name: 'Naam', exact: true })
+			.check({ force: true })
+		await columns
+			.getByRole('checkbox', { name: 'Nummer', exact: true })
+			.check({ force: true })
+		await expect(
+			page.getByRole('columnheader', { name: 'Wijk' }),
+			'Wijk is left out once a pick is made',
+		).toHaveCount(0)
+		await expect(
+			page.getByRole('columnheader', { name: /Nummer/ }),
+		).toBeVisible()
 
 		await page.reload({ waitUntil: 'domcontentloaded' })
-		await expect(page.locator('tbody tr').first()).toBeVisible({ timeout: 60_000 })
-		await expect(page.getByRole('columnheader', { name: /Nummer/ }), 'Nummer is still shown after the reload').toBeVisible()
-		await expect(page.getByRole('columnheader', { name: 'Wijk' }), 'Wijk stays left out after the reload').toHaveCount(0)
+		await expect(page.locator('tbody tr').first()).toBeVisible({
+			timeout: 60_000,
+		})
+		await expect(
+			page.getByRole('columnheader', { name: /Nummer/ }),
+			'Nummer is still shown after the reload',
+		).toBeVisible()
+		await expect(
+			page.getByRole('columnheader', { name: 'Wijk' }),
+			'Wijk stays left out after the reload',
+		).toHaveCount(0)
 	})
 })

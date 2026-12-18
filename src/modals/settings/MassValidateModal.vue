@@ -7,7 +7,12 @@
 		@closing="$emit('close')">
 		<div class="dialog-content">
 			<p class="validate-description">
-				{{ t('openregister', 'Re-save objects so their validation and business logic run again under the current rules and schemas.') }}
+				{{
+					t(
+						'openregister',
+						'Re-save objects so their validation and business logic run again under the current rules and schemas.',
+					)
+				}}
 			</p>
 
 			<!-- Loading State -->
@@ -17,18 +22,34 @@
 				</div>
 				<h4>{{ t('openregister', 'Mass validating objects…') }}</h4>
 				<p class="loading-description">
-					{{ t('openregister', 'This can take several minutes, depending on the number of objects and the settings.') }}
+					{{
+						t(
+							'openregister',
+							'This can take several minutes, depending on the number of objects and the settings.',
+						)
+					}}
 				</p>
 				<div class="loading-details">
 					<p>
 						<strong>{{ t('openregister', 'Mode:') }}</strong>
-						{{ config.mode === 'serial' ? t('openregister', 'Serial') : t('openregister', 'Parallel') }}
+						{{
+							config.mode === 'serial'
+								? t('openregister', 'Serial')
+								: t('openregister', 'Parallel')
+						}}
 					</p>
 					<p>
 						<strong>{{ t('openregister', 'Max objects') }}:</strong>
-						{{ config.maxObjects === 0 ? t('openregister', 'All') : config.maxObjects }}
+						{{
+							config.maxObjects === 0
+								? t('openregister', 'All')
+								: config.maxObjects
+						}}
 					</p>
-					<p><strong>{{ t('openregister', 'Batch size') }}:</strong> {{ config.batchSize }}</p>
+					<p>
+						<strong>{{ t('openregister', 'Batch size') }}:</strong>
+						{{ config.batchSize }}
+					</p>
 					<p>
 						<strong>{{ t('openregister', 'Error handling') }}:</strong>
 						{{
@@ -52,7 +73,10 @@
 					<h4 :class="results.success ? 'success-text' : 'error-text'">
 						{{
 							results.success
-								? t('openregister', 'Mass validation completed successfully')
+								? t(
+										'openregister',
+										'Mass validation completed successfully',
+									)
 								: t('openregister', 'Mass validation failed')
 						}}
 					</h4>
@@ -74,7 +98,9 @@
 						<details
 							v-if="results.error_details || hasDetailedError"
 							class="error-details-toggle">
-							<summary>{{ t('openregister', 'Technical details') }}</summary>
+							<summary>
+								{{ t('openregister', 'Technical details') }}
+							</summary>
 							<pre class="error-details-content">{{
 								formatErrorDetails()
 							}}</pre>
@@ -89,7 +115,9 @@
 					<h5>{{ t('openregister', 'Performance summary') }}</h5>
 					<div class="summary-grid">
 						<div class="summary-item">
-							<span class="summary-label">{{ t('openregister', 'Execution time') }}:</span>
+							<span class="summary-label"
+								>{{ t('openregister', 'Execution time') }}:</span
+							>
 							<span class="summary-value">{{
 								formatExecutionTime(
 									results.execution_time_ms
@@ -100,7 +128,9 @@
 						<div
 							v-if="results.stats?.processed_objects !== undefined"
 							class="summary-item">
-							<span class="summary-label">{{ t('openregister', 'Objects processed') }}:</span>
+							<span class="summary-label"
+								>{{ t('openregister', 'Objects processed') }}:</span
+							>
 							<span class="summary-value">{{
 								results.stats.processed_objects.toLocaleString()
 							}}</span>
@@ -108,7 +138,9 @@
 						<div
 							v-if="results.stats?.successful_saves !== undefined"
 							class="summary-item">
-							<span class="summary-label">{{ t('openregister', 'Successful saves') }}:</span>
+							<span class="summary-label"
+								>{{ t('openregister', 'Successful saves') }}:</span
+							>
 							<span class="summary-value">{{
 								results.stats.successful_saves.toLocaleString()
 							}}</span>
@@ -116,7 +148,9 @@
 						<div
 							v-if="results.stats?.failed_saves !== undefined"
 							class="summary-item">
-							<span class="summary-label">{{ t('openregister', 'Failed saves') }}:</span>
+							<span class="summary-label"
+								>{{ t('openregister', 'Failed saves') }}:</span
+							>
 							<span
 								class="summary-value"
 								:class="{ error: results.stats.failed_saves > 0 }"
@@ -126,13 +160,17 @@
 						<div
 							v-if="results.batches_processed !== undefined"
 							class="summary-item">
-							<span class="summary-label">{{ t('openregister', 'Batches processed') }}:</span>
+							<span class="summary-label"
+								>{{ t('openregister', 'Batches processed') }}:</span
+							>
 							<span class="summary-value">{{
 								results.batches_processed
 							}}</span>
 						</div>
 						<div v-if="results.memory_usage" class="summary-item">
-							<span class="summary-label">{{ t('openregister', 'Memory used') }}:</span>
+							<span class="summary-label"
+								>{{ t('openregister', 'Memory used') }}:</span
+							>
 							<span class="summary-value">{{
 								results.memory_usage.formatted.actual_used
 							}}</span>
@@ -143,7 +181,9 @@
 								&& results.memory_usage.formatted.peak_percentage
 							"
 							class="summary-item">
-							<span class="summary-label">{{ t('openregister', 'Peak memory') }}:</span>
+							<span class="summary-label"
+								>{{ t('openregister', 'Peak memory') }}:</span
+							>
 							<span
 								class="summary-value"
 								:class="
@@ -170,8 +210,17 @@
 								:class="getSuccessRateClass()" />
 						</div>
 						<div class="success-rate-text">
-							{{ t('openregister', '{pct}% success rate', { pct: getSuccessRate().toFixed(1) }) }}
-							({{ t('openregister', '{saved} of {total} saved', { saved: results.stats.successful_saves, total: results.stats.total_objects }) }})
+							{{
+								t('openregister', '{pct}% success rate', {
+									pct: getSuccessRate().toFixed(1),
+								})
+							}}
+							({{
+								t('openregister', '{saved} of {total} saved', {
+									saved: results.stats.successful_saves,
+									total: results.stats.total_objects,
+								})
+							}})
 						</div>
 					</div>
 				</div>
@@ -180,7 +229,13 @@
 				<div
 					v-if="results.errors && results.errors.length > 0"
 					class="error-collection">
-					<h5>{{ t('openregister', 'Collected errors ({count})', { count: results.errors.length }) }}</h5>
+					<h5>
+						{{
+							t('openregister', 'Collected errors ({count})', {
+								count: results.errors.length,
+							})
+						}}
+					</h5>
 					<div class="error-list-container">
 						<div
 							v-for="(error, index) in results.errors.slice(0, 10)"
@@ -188,8 +243,14 @@
 							class="error-item">
 							<div class="error-item-header">
 								<span class="error-index">#{{ index + 1 }}</span>
-								<span v-if="error.object_id" class="error-object-id"
-									>{{ t('openregister', 'Object ID: {id}', { id: error.object_id }) }}</span
+								<span
+									v-if="error.object_id"
+									class="error-object-id"
+									>{{
+										t('openregister', 'Object ID: {id}', {
+											id: error.object_id,
+										})
+									}}</span
 								>
 							</div>
 							<div class="error-item-message">
@@ -199,7 +260,11 @@
 						<div
 							v-if="results.errors.length > 10"
 							class="error-overflow">
-							{{ t('openregister', 'Errors not shown: {count}', { count: results.errors.length - 10 }) }}
+							{{
+								t('openregister', 'Errors not shown: {count}', {
+									count: results.errors.length - 10,
+								})
+							}}
 						</div>
 					</div>
 				</div>
@@ -213,21 +278,31 @@
 								t('openregister', 'Mode:')
 							}}</span>
 							<span class="config-value">{{
-								config.mode === 'serial' ? t('openregister', 'Serial') : t('openregister', 'Parallel')
+								config.mode === 'serial'
+									? t('openregister', 'Serial')
+									: t('openregister', 'Parallel')
 							}}</span>
 						</div>
 						<div class="config-item">
-							<span class="config-label">{{ t('openregister', 'Max objects') }}:</span>
+							<span class="config-label"
+								>{{ t('openregister', 'Max objects') }}:</span
+							>
 							<span class="config-value">{{
-								config.maxObjects === 0 ? t('openregister', 'All') : config.maxObjects
+								config.maxObjects === 0
+									? t('openregister', 'All')
+									: config.maxObjects
 							}}</span>
 						</div>
 						<div class="config-item">
-							<span class="config-label">{{ t('openregister', 'Batch size') }}:</span>
+							<span class="config-label"
+								>{{ t('openregister', 'Batch size') }}:</span
+							>
 							<span class="config-value">{{ config.batchSize }}</span>
 						</div>
 						<div class="config-item">
-							<span class="config-label">{{ t('openregister', 'Error handling') }}:</span>
+							<span class="config-label"
+								>{{ t('openregister', 'Error handling') }}:</span
+							>
 							<span class="config-value">{{
 								config.collectErrors
 									? t('openregister', 'Collect all errors')
@@ -244,10 +319,38 @@
 					<h4>⚠️ {{ t('openregister', 'Important:') }}</h4>
 					<div class="warning-box">
 						<ul>
-							<li>{{ t('openregister', 'All objects are saved again, which runs their validation and business logic.') }}</li>
-							<li>{{ t('openregister', 'This can take several minutes, depending on the number of objects and the settings.') }}</li>
-							<li>{{ t('openregister', 'Objects are updated to the current processing rules.') }}</li>
-							<li>{{ t('openregister', 'This does not delete any data.') }}</li>
+							<li>
+								{{
+									t(
+										'openregister',
+										'All objects are saved again, which runs their validation and business logic.',
+									)
+								}}
+							</li>
+							<li>
+								{{
+									t(
+										'openregister',
+										'This can take several minutes, depending on the number of objects and the settings.',
+									)
+								}}
+							</li>
+							<li>
+								{{
+									t(
+										'openregister',
+										'Objects are updated to the current processing rules.',
+									)
+								}}
+							</li>
+							<li>
+								{{
+									t(
+										'openregister',
+										'This does not delete any data.',
+									)
+								}}
+							</li>
 						</ul>
 					</div>
 				</div>
@@ -276,7 +379,12 @@
 						</NcCheckboxRadioSwitch>
 					</div>
 					<p class="form-description">
-						{{ t('openregister', 'Serial mode processes one object at a time. Parallel mode processes several at once and finishes sooner.') }}
+						{{
+							t(
+								'openregister',
+								'Serial mode processes one object at a time. Parallel mode processes several at once and finishes sooner.',
+							)
+						}}
 					</p>
 				</div>
 
@@ -286,12 +394,16 @@
 					<!-- Object Count Prediction -->
 					<div class="object-prediction">
 						<div class="prediction-header">
-							<h5>📊 {{ t('openregister', 'Object count prediction') }}</h5>
+							<h5>
+								📊 {{ t('openregister', 'Object count prediction') }}
+							</h5>
 							<div
 								v-if="objectStats.loading"
 								class="loading-indicator">
 								<NcLoadingIcon :size="16" />
-								<span>{{ t('openregister', 'Loading object count…') }}</span>
+								<span>{{
+									t('openregister', 'Loading object count…')
+								}}</span>
 							</div>
 						</div>
 						<div
@@ -331,7 +443,12 @@
 													< objectStats.totalObjects
 											"
 											class="limited-indicator">
-											{{ t('openregister', '(limited by the max objects setting)') }}
+											{{
+												t(
+													'openregister',
+													'(limited by the max objects setting)',
+												)
+											}}
 										</span>
 									</span>
 								</div>
@@ -361,7 +478,11 @@
 									</span>
 								</div>
 								<div class="stat-item">
-									<span class="stat-label">{{ t('openregister', 'Memory prediction') }}:</span>
+									<span class="stat-label"
+										>{{
+											t('openregister', 'Memory prediction')
+										}}:</span
+									>
 									<span
 										v-if="memoryPredictionLoading"
 										class="stat-value loading">
@@ -383,7 +504,12 @@
 						<div
 							v-else-if="!objectStats.loading"
 							class="prediction-error">
-							<span>{{ t('openregister', 'The object count could not be loaded. Validation will process all available objects.') }}</span>
+							<span>{{
+								t(
+									'openregister',
+									'The object count could not be loaded. Validation will process all available objects.',
+								)
+							}}</span>
 						</div>
 					</div>
 
@@ -393,7 +519,12 @@
 								t('openregister', 'Max objects (0 = all)')
 							}}</strong>
 							<p class="form-description">
-								{{ t('openregister', 'Maximum number of objects to process. 0 means all objects.') }}
+								{{
+									t(
+										'openregister',
+										'Maximum number of objects to process. 0 means all objects.',
+									)
+								}}
 							</p>
 						</label>
 						<div class="form-input">
@@ -444,11 +575,26 @@
 						v-model="localConfig.collectErrors"
 						:disabled="massValidating"
 						type="switch">
-						{{ t('openregister', 'Continue on errors (collect all errors)') }}
+						{{
+							t(
+								'openregister',
+								'Continue on errors (collect all errors)',
+							)
+						}}
 					</NcCheckboxRadioSwitch>
 					<p class="form-description">
-						{{ t('openregister', 'When enabled, validation keeps going after an error and lists every error at the end.') }}<br />
-						{{ t('openregister', 'When disabled, validation stops at the first error.') }}
+						{{
+							t(
+								'openregister',
+								'When enabled, validation keeps going after an error and lists every error at the end.',
+							)
+						}}<br />
+						{{
+							t(
+								'openregister',
+								'When disabled, validation stops at the first error.',
+							)
+						}}
 					</p>
 				</div>
 			</div>
@@ -456,7 +602,14 @@
 
 		<template #actions>
 			<div class="modal-actions">
-				<CloseCancelButton :label="massValidating || completed ? t('openregister', 'Close') : t('openregister', 'Cancel')" :disabled="massValidating" @click="$emit('close')" />
+				<CloseCancelButton
+					:label="
+						massValidating || completed
+							? t('openregister', 'Close')
+							: t('openregister', 'Cancel')
+					"
+					:disabled="massValidating"
+					@click="$emit('close')" />
 
 				<NcButton
 					v-if="!massValidating && !completed"
@@ -482,11 +635,7 @@
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
 import { getCanonicalLocale, translate as t } from '@nextcloud/l10n'
-import {
-	NcButton,
-	NcCheckboxRadioSwitch,
-	NcLoadingIcon,
-} from '@nextcloud/vue'
+import { NcButton, NcCheckboxRadioSwitch, NcLoadingIcon } from '@nextcloud/vue'
 import CheckCircle from 'vue-material-design-icons/CheckCircle.vue'
 import Refresh from 'vue-material-design-icons/Refresh.vue'
 import CloseCancelButton from '../../components/shared/CloseCancelButton.vue'
@@ -500,24 +649,20 @@ import CloseCancelButton from '../../components/shared/CloseCancelButton.vue'
  * @return {number} The objects to validate
  */
 function objectsToValidate(maxObjects, totalObjects) {
-	return maxObjects === 0
-		? totalObjects
-		: Math.min(
-				maxObjects,
-				totalObjects,
-			)
+	return maxObjects === 0 ? totalObjects : Math.min(maxObjects, totalObjects)
 }
 
 /**
  * A number with its unit, worded and pluralised by the reader's locale.
  *
  * @param {number} value The amount
- * @param {string} unit An `Intl` unit: millisecond, second, minute or hour
- * @param {string} display `long` (4 minutes) or `narrow` (4m)
- * @param {number|undefined} digits Fixed fraction digits, if any
+ * @param {object} format How to word it
+ * @param {string} format.unit An `Intl` unit: millisecond, second, minute or hour
+ * @param {string} format.display `long` (4 minutes) or `narrow` (4m)
+ * @param {number|undefined} [format.digits] Fixed fraction digits, if any
  * @return {string} The wording
  */
-function withUnit(value, unit, display, digits = undefined) {
+function withUnit(value, { unit, display, digits = undefined }) {
 	const options = { style: 'unit', unit, unitDisplay: display }
 	if (digits !== undefined) {
 		options.minimumFractionDigits = digits
@@ -534,13 +679,13 @@ function withUnit(value, unit, display, digits = undefined) {
  */
 function roughDuration(totalSeconds) {
 	if (totalSeconds < 60) {
-		return `~${withUnit(Math.ceil(totalSeconds), 'second', 'long')}`
+		return `~${withUnit(Math.ceil(totalSeconds), { unit: 'second', display: 'long' })}`
 	} else if (totalSeconds < 3600) {
-		return `~${withUnit(Math.ceil(totalSeconds / 60), 'minute', 'long')}`
+		return `~${withUnit(Math.ceil(totalSeconds / 60), { unit: 'minute', display: 'long' })}`
 	} else {
 		const hours = Math.floor(totalSeconds / 3600)
 		const minutes = Math.ceil((totalSeconds % 3600) / 60)
-		return `~${withUnit(hours, 'hour', 'narrow')} ${withUnit(minutes, 'minute', 'narrow')}`
+		return `~${withUnit(hours, { unit: 'hour', display: 'narrow' })} ${withUnit(minutes, { unit: 'minute', display: 'narrow' })}`
 	}
 }
 
@@ -704,13 +849,21 @@ export default {
 			if (!milliseconds) return t('openregister', 'Unknown')
 
 			if (milliseconds < 1000) {
-				return withUnit(milliseconds, 'millisecond', 'narrow', 0)
+				return withUnit(milliseconds, {
+					unit: 'millisecond',
+					display: 'narrow',
+					digits: 0,
+				})
 			} else if (milliseconds < 60000) {
-				return withUnit(milliseconds / 1000, 'second', 'narrow', 2)
+				return withUnit(milliseconds / 1000, {
+					unit: 'second',
+					display: 'narrow',
+					digits: 2,
+				})
 			} else {
 				const minutes = Math.floor(milliseconds / 60000)
 				const seconds = (milliseconds % 60000) / 1000
-				return `${withUnit(minutes, 'minute', 'narrow')} ${withUnit(seconds, 'second', 'narrow', 1)}`
+				return `${withUnit(minutes, { unit: 'minute', display: 'narrow' })} ${withUnit(seconds, { unit: 'second', display: 'narrow', digits: 1 })}`
 			}
 		},
 
@@ -730,7 +883,10 @@ export default {
 				return t('openregister', 'Unknown')
 			}
 
-			return t('openregister', '{used} / {available} available', { used: prediction.total_predicted, available: prediction.available })
+			return t('openregister', '{used} / {available} available', {
+				used: prediction.total_predicted,
+				available: prediction.available,
+			})
 		},
 
 		/**
@@ -773,7 +929,10 @@ export default {
 					: JSON.stringify(this.results.error_details, null, 2)
 			}
 
-			return this.results?.error || t('openregister', 'No detailed error information available')
+			return (
+				this.results?.error
+				|| t('openregister', 'No detailed error information available')
+			)
 		},
 
 		/**

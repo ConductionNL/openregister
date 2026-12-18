@@ -153,6 +153,7 @@ class AvgRetentionService implements AvgRetentionPassInterface {
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
+	#[\Override]
 	public function runRetentionPass(bool $dryRun = false): array {
 		$pass = new RetentionPass(now: new DateTime(), dryRun: $dryRun);
 		$summary = self::EMPTY_SUMMARY;

@@ -50,14 +50,13 @@ use OCA\OpenRegister\Service\Audit\ReadableAuditTrailListerInterface;
 use OCA\OpenRegister\Service\Audit\TrailPageOptions;
 use OCA\OpenRegister\Service\AuditHashServiceInterface;
 use OCA\OpenRegister\Service\LogService;
-use OCA\OpenRegister\Service\Rbac\ExplicitRevealTrailMaskerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ExplicitRevealTrailMaskerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ExternalDatabaseFailureInterface;
 use OCA\OpenRegister\Controller\Support\ResultWindow;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\ReadPurposeRefusalInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceException;
-use OCA\OpenRegister\Service\ObjectSource\DbalWriteException;
 use OCA\OpenRegister\Service\WriteCause;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
@@ -1016,7 +1015,7 @@ class AuditTrailController extends Controller {
 	 *     array{error?: string,
 	 *     results?: array<array|\OCA\OpenRegister\Db\AuditTrail>,
 	 *     total?: int<0, max>, page?: int|null, pages?: float, limit?: int,
-	 *     offset?: int|null}, array<never, never>>
+	 *     offset?: int|null}, array{}>
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-must-use-cryptographic-hash-chaining
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-history-of-one-object-is-readable-by-whoever-may-read-that-object
@@ -1181,7 +1180,7 @@ class AuditTrailController extends Controller {
 	 *     page?: float|int<1, max>, pages?: 1|float, limit?: int<1, max>,
 	 *     offset?: int<0, max>, next?: string, prev?: string,
 	 *     message?: string, error?: string},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-history-of-one-object-is-readable-by-whoever-may-read-that-object
 	 */
@@ -1336,10 +1335,10 @@ class AuditTrailController extends Controller {
 	 *
 	 * @return JSONResponse The 404 answer.
 	 *
-	 * @throws DbalObjectSourceException|DbalWriteException For ObjectSourceErrorMiddleware to answer.
+	 * @throws ExternalDatabaseFailureInterface For ObjectSourceErrorMiddleware to answer.
 	 */
 	private function historyLookupFailure(\Exception $failure): JSONResponse {
-		if ($failure instanceof DbalObjectSourceException || $failure instanceof DbalWriteException) {
+		if ($failure instanceof ExternalDatabaseFailureInterface) {
 			throw $failure;
 		}
 

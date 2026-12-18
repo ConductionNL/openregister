@@ -84,6 +84,7 @@ class ContentProvider implements IContentProvider, ContentProviderInterface {
 	 *
 	 * @spec openspec/specs/context-chat-provider/spec.md
 	 */
+	#[\Override]
 	public function getId(): string {
 		return self::PROVIDER_ID;
 	}//end getId()
@@ -95,6 +96,7 @@ class ContentProvider implements IContentProvider, ContentProviderInterface {
 	 *
 	 * @spec openspec/specs/context-chat-provider/spec.md
 	 */
+	#[\Override]
 	public function getAppId(): string {
 		return self::APP_ID;
 	}//end getAppId()
@@ -113,6 +115,7 @@ class ContentProvider implements IContentProvider, ContentProviderInterface {
 	 *
 	 * @spec openspec/specs/context-chat-provider/spec.md#requirement-getitemurl-and-initial-import-reuse-existing-openregister-infrastructure
 	 */
+	#[\Override]
 	public function getItemUrl(string $id): string {
 		$object = $this->findObjectForUrl(id: $id);
 		if ($object === null) {
@@ -225,6 +228,7 @@ class ContentProvider implements IContentProvider, ContentProviderInterface {
 	 *
 	 * @spec openspec/specs/context-chat-provider/spec.md#requirement-getitemurl-and-initial-import-reuse-existing-openregister-infrastructure
 	 */
+	#[\Override]
 	public function triggerInitialImport(): void {
 		$this->reindex(registerId: null, schemaId: null);
 	}//end triggerInitialImport()
@@ -241,6 +245,7 @@ class ContentProvider implements IContentProvider, ContentProviderInterface {
 	 *
 	 * @spec openspec/specs/context-chat-provider/spec.md#requirement-getitemurl-and-initial-import-reuse-existing-openregister-infrastructure
 	 */
+	#[\Override]
 	public function reindex(?int $registerId, ?int $schemaId): int {
 		$submitted = 0;
 

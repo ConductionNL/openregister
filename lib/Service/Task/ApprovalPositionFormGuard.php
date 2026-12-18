@@ -89,6 +89,7 @@ class ApprovalPositionFormGuard implements ApprovalPositionFormCheckInterface {
 	 *
 	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
 	 */
+	#[\Override]
 	public function violations(array $data): array {
 		$schema     = $this->bodySchema(data: $data);
 		$violations = [];

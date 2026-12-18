@@ -60,23 +60,38 @@ test.describe('every write leaves its audit entry', () => {
 			},
 		})
 		const schema = await api.post(`${API}/schemas`, {
-			data: { title: `Melding ${RUN}`, slug: `melding-${RUN}`, properties: { title: { type: 'string' } } },
+			data: {
+				title: `Melding ${RUN}`,
+				slug: `melding-${RUN}`,
+				properties: { title: { type: 'string' } },
+			},
 		})
 		expect(schema.status(), await schema.text()).toBe(201)
 		schemaId = String((await schema.json()).id)
 		const register = await api.post(`${API}/registers`, {
-			data: { title: `Meldingen ${RUN}`, slug: `meldingen-${RUN}`, schemas: [Number(schemaId)] },
+			data: {
+				title: `Meldingen ${RUN}`,
+				slug: `meldingen-${RUN}`,
+				schemas: [Number(schemaId)],
+			},
 		})
 		expect(register.status(), await register.text()).toBe(201)
 		registerId = String((await register.json()).id)
 
-		const created = await api.post(`${API}/objects/${registerId}/${schemaId}`, { data: { title: 'Overlast' } })
+		const created = await api.post(`${API}/objects/${registerId}/${schemaId}`, {
+			data: { title: 'Overlast' },
+		})
 		expect(created.status(), await created.text()).toBe(201)
 		const body = await created.json()
 		const uuid = String(body['@self']?.id ?? body.id)
-		const updated = await api.put(`${API}/objects/${registerId}/${schemaId}/${uuid}`, { data: { title: 'Geluidsoverlast' } })
+		const updated = await api.put(
+			`${API}/objects/${registerId}/${schemaId}/${uuid}`,
+			{ data: { title: 'Geluidsoverlast' } },
+		)
 		expect(updated.status(), await updated.text()).toBeLessThan(300)
-		const deleted = await api.delete(`${API}/objects/${registerId}/${schemaId}/${uuid}`)
+		const deleted = await api.delete(
+			`${API}/objects/${registerId}/${schemaId}/${uuid}`,
+		)
 		expect(deleted.status(), await deleted.text()).toBeLessThan(300)
 	})
 
@@ -90,13 +105,24 @@ test.describe('every write leaves its audit entry', () => {
 		await api.dispose()
 	})
 
-	test('the audit trail page lists a create, an update and a delete entry by the acting user', async ({ page }) => {
+	test('the audit trail page lists a create, an update and a delete entry by the acting user', async ({
+		page,
+	}) => {
 		await page.goto('/index.php/apps/openregister/audit-trails')
-		await expect(page.locator('table tbody tr').first()).toBeVisible({ timeout: 30_000 })
+		await expect(page.locator('table tbody tr').first()).toBeVisible({
+			timeout: 30_000,
+		})
 		await expect(async () => {
 			const rows = await ownRows(page)
-			const actions = rows.map((row) => row.split('\t')[0]).filter((action) => action !== 'READ').sort()
-			expect(actions, 'one entry per write, by the acting user').toEqual(['CREATE', 'DELETE', 'UPDATE'])
+			const actions = rows
+				.map((row) => row.split('\t')[0])
+				.filter((action) => action !== 'READ')
+				.sort()
+			expect(actions, 'one entry per write, by the acting user').toEqual([
+				'CREATE',
+				'DELETE',
+				'UPDATE',
+			])
 		}).toPass({ timeout: 30_000, intervals: [2000] })
 	})
 })

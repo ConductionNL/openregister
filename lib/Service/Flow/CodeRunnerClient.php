@@ -110,6 +110,7 @@ final class CodeRunnerClient implements CodeRunnerClientInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-without-the-runner-the-code-step-is-hidden-and-refused
 	 */
+	#[\Override]
 	public function isAvailable(): bool {
 		$cached = $this->cache?->get(self::HEALTH_KEY);
 		if ($cached === '1' || $cached === '0') {
@@ -139,6 +140,7 @@ final class CodeRunnerClient implements CodeRunnerClientInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
 	 */
+	#[\Override]
 	public function run(CodeRun $run): CodeRunAnswer {
 		// AppAPI cuts a request at 3 s unless told otherwise; the runner itself
 		// stops the code at its limit, so wait that long plus a margin.

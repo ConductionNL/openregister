@@ -69,7 +69,12 @@ export function rootParams(page = 1) {
  * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
  */
 export function branchParams(parentField, parentId, page = 1) {
-	return { [parentField]: parentId, _childCount: true, _limit: LEVEL_LIMIT, _page: page }
+	return {
+		[parentField]: parentId,
+		_childCount: true,
+		_limit: LEVEL_LIMIT,
+		_page: page,
+	}
 }
 
 /**
@@ -80,6 +85,20 @@ export function branchParams(parentField, parentId, page = 1) {
  */
 export function recordId(object) {
 	return String(object?.['@self']?.id ?? object?.id ?? '')
+}
+
+/**
+ * The records of a list answer that name a uuid: its `results`, or the answer
+ * itself when it is a list.
+ *
+ * @param {unknown} data The answer body.
+ * @return {Array<object>} The records.
+ */
+export function listedRecords(data) {
+	const results = Array.isArray(data?.results) ? data.results : data
+	return Array.isArray(results)
+		? results.filter((object) => recordId(object) !== '')
+		: []
 }
 
 /**
@@ -166,7 +185,11 @@ export function isPlaceholder(node) {
  * @return {boolean}
  */
 export function needsBranch(node) {
-	return Array.isArray(node?.children) && node.children.length === 1 && isPlaceholder(node.children[0])
+	return (
+		Array.isArray(node?.children)
+		&& node.children.length === 1
+		&& isPlaceholder(node.children[0])
+	)
 }
 
 /**
@@ -179,7 +202,11 @@ export function needsBranch(node) {
  * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
  */
 export function withChildren(nodes, id, children) {
-	return (nodes || []).map((node) => (node.id === id ? { ...node, children } : withChildrenBelow(node, { id, children })))
+	return (nodes || []).map((node) =>
+		node.id === id
+			? { ...node, children }
+			: withChildrenBelow(node, { id, children }),
+	)
 }
 
 /**
@@ -204,7 +231,11 @@ function withChildrenBelow(node, branch) {
  * @return {boolean}
  */
 function hasLoadedChildren(node) {
-	return Array.isArray(node.children) && node.children.length > 0 && !needsBranch(node)
+	return (
+		Array.isArray(node.children)
+		&& node.children.length > 0
+		&& !needsBranch(node)
+	)
 }
 
 /**
@@ -258,7 +289,10 @@ export function rememberedBranches(viewKey) {
  * @return {void}
  */
 export function rememberBranches(viewKey, ids) {
-	openBranches.set(String(viewKey), [...(ids || [])].filter((id) => !String(id).startsWith(PLACEHOLDER_PREFIX)))
+	openBranches.set(
+		String(viewKey),
+		[...(ids || [])].filter((id) => !String(id).startsWith(PLACEHOLDER_PREFIX)),
+	)
 }
 
 /**
@@ -268,7 +302,12 @@ export function rememberBranches(viewKey, ids) {
  * @return {object} The placeholder.
  */
 function placeholder(parentId) {
-	return { id: PLACEHOLDER_PREFIX + parentId, label: '', placeholder: true, children: [] }
+	return {
+		id: PLACEHOLDER_PREFIX + parentId,
+		label: '',
+		placeholder: true,
+		children: [],
+	}
 }
 
 /**

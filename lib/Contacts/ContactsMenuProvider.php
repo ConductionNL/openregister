@@ -124,6 +124,7 @@ class ContactsMenuProvider implements IProvider {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function process(IEntry $entry): void {
 		try {
 			$this->doProcess(entry: $entry);

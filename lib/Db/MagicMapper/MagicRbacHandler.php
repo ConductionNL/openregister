@@ -112,7 +112,7 @@ use Throwable;
  *      interpreters apply the byte-identical transform. Injecting it would let this one be constructed without it and
  *      silently diverge from the PHP-layer evaluator on which entries are inert — the exact drift ADR-011 warns about.
  */
-class MagicRbacHandler implements RelatedRowRbacInterface {
+class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterface {
 
 	/**
 	 * Raw-SQL impossible predicate used to fail closed on the SQL-string RBAC path.
@@ -465,6 +465,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @return bool True when the caller has at least one granted object.
 	 */
+	#[\Override]
 	public function currentCallerHoldsObjectGrants(): bool {
 		return $this->objectGrants()?->hasAnyGrant(userId: $this->getCurrentUserId()) === true;
 	}//end currentCallerHoldsObjectGrants()
@@ -843,6 +844,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function applyRbacFilters(RbacFilterCall $call): void {
 		$user = $this->identifyCaller(call: $call);
 		$this->applyTokenCeiling(call: $call);
@@ -1577,6 +1579,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function publicReadLiftsOrganisationFilter(Schema $schema): bool {
 		if (OrganisationContext::isActive() === true) {
 			return false;
@@ -1595,6 +1598,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function hasCrossOrganisationBranch(Schema $schema): bool {
 		if (OrganisationContext::isActive() === true || $this->getCurrentUserId() === null || $this->isAdmin() === true) {
 			return false;
@@ -1615,6 +1619,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function getCrossOrganisationBranch(IQueryBuilder $qb, Schema $schema): mixed {
 		$compiler = $this->queryMatch(qb: $qb);
 		$columns = new RuleColumns(schema: $schema);
@@ -1640,6 +1645,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function getCrossOrganisationBranchSql(Schema $schema): ?string {
 		$columns = new RuleColumns(schema: $schema);
 		$branches = [];
@@ -1952,6 +1958,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @spec openspec/specs/rbac-zaaktype/spec.md
 	 */
+	#[\Override]
 	public function hasPermission(RbacPermissionAsk $ask): bool {
 		$check = $this->permissionCheckFor(schema: $ask->schema, action: $ask->action)
 			->onObject(objectData: $ask->objectData, objectAuthorization: null)
@@ -1975,6 +1982,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @spec openspec/specs/rbac-zaaktype/spec.md
 	 */
+	#[\Override]
 	public function hasRowPermission(RbacPermissionAsk $ask, ObjectEntity $row): bool {
 		$check = $this->permissionCheckFor(schema: $ask->schema, action: $ask->action)
 			->onObject(objectData: $row->getMatchEnvelope(), objectAuthorization: $row->getAuthorization())
@@ -2444,6 +2452,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public function buildRbacPredicateForAlias(Schema $schema, AliasedRows $rows): string {
 		$this->assertPredicateAlias(alias: $rows->alias);
 		$call   = (new RbacAccessCall(schema: $schema, columnPrefix: $rows->alias . '.'))->forAction(action: $rows->action);
@@ -2538,6 +2547,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.NPathComplexity) Mirrors applyRbacFilters dispatch; carries the system-owner carve-out (openregister#1617).
 	 */
+	#[\Override]
 	public function buildRbacConditionsSql(RbacAccessCall $call): array {
 		return $this->accessConditions(call: $call);
 	}//end buildRbacConditionsSql()
@@ -2750,6 +2760,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
+	#[\Override]
 	public function applyAdministratorClassification(RbacFilterCall $call): void {
 		$user = $this->identifyCaller(call: $call);
 
@@ -2767,6 +2778,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
+	#[\Override]
 	public function administratorClassificationSql(RbacAccessCall $call): ?string {
 		$user    = $this->identifyCaller(call: $call);
 		$ceiling = $this->tokenCeilingSqlFor(call: $call);
@@ -3130,6 +3142,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @return string|null The current user ID or null if not authenticated
 	 */
+	#[\Override]
 	public function getCurrentUserId(): ?string {
 		return $this->userSession->getUser()?->getUID();
 	}//end getCurrentUserId()
@@ -3179,6 +3192,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
+	#[\Override]
 	public function isAdmin(): bool {
 		return AdministratorCheck::isAdministrator(groupManager: $this->groupManager, user: $this->userSession->getUser());
 	}//end isAdmin()
@@ -3283,6 +3297,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function hasConditionalRulesBypassingMultitenancy(Schema $schema, string $action = 'read'): bool {
 		// Code acting for an organisation stays inside it: no rule lifts the filter.
 		if (OrganisationContext::isActive() === true) {
@@ -3322,6 +3337,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-register-level-authorization-cascade
 	 */
+	#[\Override]
 	public function admitsOrganisationlessRowsThroughCascade(Schema $schema, string $action = 'read'): bool {
 		$ownAuthorization = (new UndecidablePosture())->rulesOf(
 			authorization: RbacCollaborators::withoutMcpScope(authorization: $schema->getAuthorization())

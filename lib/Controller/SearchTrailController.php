@@ -34,7 +34,7 @@ use OCA\OpenRegister\Kernel\Contracts\AuditorGroupInterface;
 use OCA\OpenRegister\Controller\Support\ResultWindow;
 use OCA\OpenRegister\Controller\Support\SearchTrailPageLinks;
 use OCA\OpenRegister\Db\SearchTrail;
-use OCA\OpenRegister\Db\SearchTrailMapperInterface;
+use OCA\OpenRegister\Db\SearchTrail\SearchTrailRowsInterface;
 use OCA\OpenRegister\Service\SearchPeriod;
 use OCA\OpenRegister\Service\SearchTrailServiceInterface;
 use OCP\AppFramework\Controller;
@@ -106,9 +106,9 @@ class SearchTrailController extends Controller {
 	/**
 	 * Mapper the admin clear-all path deletes through
 	 *
-	 * @var SearchTrailMapperInterface
+	 * @var SearchTrailRowsInterface
 	 */
-	private readonly SearchTrailMapperInterface $searchTrailMapper;
+	private readonly SearchTrailRowsInterface $searchTrailMapper;
 
 	/**
 	 * Active user session for caller identity

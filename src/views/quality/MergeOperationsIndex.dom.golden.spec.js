@@ -16,14 +16,29 @@ jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, text, vars) => `t:${text}${vars ? JSON.stringify(vars) : ''}`,
 	translatePlural: (app, one) => `n:${one}`,
 }))
-jest.mock('@nextcloud/vue', () => jest.requireActual('../../../tests/unit/support/ncGolden.js').ncLibrary())
-jest.mock('vue-material-design-icons/Merge.vue', () => ({ __esModule: true, default: { name: 'Merge', render: () => null } }))
-jest.mock('./RangePager.vue', () => ({ __esModule: true, default: { name: 'RangePager', render: () => null } }))
+jest.mock('@nextcloud/vue', () =>
+	jest.requireActual('../../../tests/unit/support/ncGolden.js').ncLibrary(),
+)
+jest.mock('vue-material-design-icons/Merge.vue', () => ({
+	__esModule: true,
+	default: { name: 'Merge', render: () => null },
+}))
+jest.mock('./RangePager.vue', () => ({
+	__esModule: true,
+	default: { name: 'RangePager', render: () => null },
+}))
 jest.mock('../../store/store.js', () => ({
 	qualityStore: {
 		isLoading: false,
 		mergeOperations: [
-			{ id: 1, into: 'a', from: 'b', reason: 'same', mergedAt: '2026-01-02', reversible: true },
+			{
+				id: 1,
+				into: 'a',
+				from: 'b',
+				reason: 'same',
+				mergedAt: '2026-01-02',
+				reversible: true,
+			},
 			{ id: 2, into: 'c', from: 'd' },
 		],
 		mergeOperationsTotal: 2,
@@ -39,6 +54,11 @@ describe('MergeOperationsIndex table', () => {
 			global: { mocks: { t: (app, text) => `t:${text}` } },
 		})
 		await flushPromises()
-		expect(wrapper.find('table.mergeOperationsTable').html().replace(/ data-v-[0-9a-f]+=""/g, '')).toMatchSnapshot()
+		expect(
+			wrapper
+				.find('table.mergeOperationsTable')
+				.html()
+				.replace(/ data-v-[0-9a-f]+=""/g, ''),
+		).toMatchSnapshot()
 	})
 })

@@ -17,7 +17,9 @@
 					<span
 						v-if="nativeName(lang)"
 						class="register-languages-editor__native"
-						:lang="lang">{{ nativeName(lang) }}</span>
+						:lang="lang"
+						>{{ nativeName(lang) }}</span
+					>
 					<span
 						v-if="idx === 0"
 						class="register-languages-editor__default"
@@ -96,7 +98,9 @@
 				class="register-languages-editor__input"
 				:list="suggestionsId"
 				@keydown.enter.prevent="addCurrent" />
-			<datalist :id="suggestionsId" class="register-languages-editor__suggestions">
+			<datalist
+				:id="suggestionsId"
+				class="register-languages-editor__suggestions">
 				<option
 					v-for="option in suggestions"
 					:key="option.code"
@@ -227,7 +231,7 @@ export default {
 
 		addLabel: {
 			type: String,
-			default: 'Add',
+			default: () => t('openregister', 'Add'),
 		},
 
 		moveUpLabel: {
@@ -242,7 +246,7 @@ export default {
 
 		removeLabel: {
 			type: String,
-			default: 'Remove',
+			default: () => t('openregister', 'Remove'),
 		},
 	},
 
@@ -288,13 +292,13 @@ export default {
 		 * @return {Array<{code: string, label: string}>} The suggestions.
 		 */
 		suggestions() {
-			const taken = new Set((this.value || []).map((lang) => String(lang).toLowerCase()))
-			return ISO_639_1
-				.filter((code) => !taken.has(code))
-				.map((code) => {
-					const name = nativeLanguageName(code)
-					return { code, label: name ? `${name} (${code})` : code }
-				})
+			const taken = new Set(
+				(this.value || []).map((lang) => String(lang).toLowerCase()),
+			)
+			return ISO_639_1.filter((code) => !taken.has(code)).map((code) => {
+				const name = nativeLanguageName(code)
+				return { code, label: name ? `${name} (${code})` : code }
+			})
 		},
 	},
 
@@ -378,7 +382,10 @@ export default {
 			const tag = this.confirming
 			this.confirming = null
 			if (this.disabled || tag === null) return
-			this.$emit('input', (this.value || []).filter((lang) => lang !== tag))
+			this.$emit(
+				'input',
+				(this.value || []).filter((lang) => lang !== tag),
+			)
 		},
 
 		/**

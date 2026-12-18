@@ -122,7 +122,9 @@ export async function copyRows(request) {
 	const successfulIds = []
 	const failedIds = []
 	for (const id of request.ids) {
-		const row = request.rows.find((candidate) => String(candidate.id) === String(id))
+		const row = request.rows.find(
+			(candidate) => String(candidate.id) === String(id),
+		)
 		const saved = await savedCopy(request, row)
 		const outcome = saved ? successfulIds : failedIds
 		outcome.push(id)

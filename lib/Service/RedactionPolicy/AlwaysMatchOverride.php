@@ -72,6 +72,7 @@ class AlwaysMatchOverride implements AlwaysMatchOverrideInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
 	 */
+	#[\Override]
 	public function refusal(?string $policyMatch, array $fields, ?string $note, string $actorId, ReviewPolicyInterface $policy): ?array {
 		$rule = $this->releasedAlwaysRule(ruleUuid: (string) $policyMatch, fields: $fields);
 		if ($rule === null) {

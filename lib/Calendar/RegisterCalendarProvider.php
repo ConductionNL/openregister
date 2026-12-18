@@ -91,6 +91,7 @@ class RegisterCalendarProvider implements ICalendarProvider {
 	 * @spec openspec/specs/calendar-integration/spec.md
 	 * @spec openspec/specs/calendar-integration/spec.md
 	 */
+	#[\Override]
 	public function getCalendars(string $principalUri, array $calendarUris = []): array {
 		try {
 			// Reject anonymous/unauthenticated principals.

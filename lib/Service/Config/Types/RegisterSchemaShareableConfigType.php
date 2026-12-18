@@ -66,6 +66,7 @@ class RegisterSchemaShareableConfigType implements IShareableConfigType, Registe
 	 *
 	 * @return string The id.
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'openregister.registers';
 	}//end getId()
@@ -75,6 +76,7 @@ class RegisterSchemaShareableConfigType implements IShareableConfigType, Registe
 	 *
 	 * @return string The name.
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return 'Registers & schemas';
 	}//end getDisplayName()
@@ -84,6 +86,7 @@ class RegisterSchemaShareableConfigType implements IShareableConfigType, Registe
 	 *
 	 * @return string The topic.
 	 */
+	#[\Override]
 	public function getTopic(): string {
 		return 'openregister-register';
 	}//end getTopic()
@@ -103,6 +106,7 @@ class RegisterSchemaShareableConfigType implements IShareableConfigType, Registe
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
+	#[\Override]
 	public function serialise(array $selection): array {
 		$ref = trim((string)($selection['register'] ?? ''));
 		if ($ref === '') {
@@ -137,6 +141,7 @@ class RegisterSchemaShareableConfigType implements IShareableConfigType, Registe
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
+	#[\Override]
 	public function deserialise(array $bundle): array {
 		$this->crossingGuard->assertAllowed(bundle: $bundle);
 		$this->manageGuard->assertAllowed(bundle: $bundle);

@@ -118,6 +118,7 @@ class OpenRegisterAdmin implements IDelegatedSettings {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 * @spec openspec/changes/add-live-updates/tasks.md#task-10
 	 */
+	#[\Override]
 	public function getForm() {
 		$pushStatus = $this->getPushStatus();
 
@@ -146,6 +147,7 @@ class OpenRegisterAdmin implements IDelegatedSettings {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function getSection() {
 		// Name of the previously created section.
 		$sectionName = 'openregister';
@@ -164,6 +166,7 @@ class OpenRegisterAdmin implements IDelegatedSettings {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function getPriority() {
 		return 11;
 	}//end getPriority()
@@ -186,6 +189,7 @@ class OpenRegisterAdmin implements IDelegatedSettings {
 	 *
 	 * @return string|null The delegation name.
 	 */
+	#[\Override]
 	public function getName(): ?string {
 		return null;
 	}//end getName()
@@ -195,6 +199,7 @@ class OpenRegisterAdmin implements IDelegatedSettings {
 	 *
 	 * @return array<string, array<int, string>> The allowlist.
 	 */
+	#[\Override]
 	public function getAuthorizedAppConfig(): array {
 		return [];
 	}//end getAuthorizedAppConfig()

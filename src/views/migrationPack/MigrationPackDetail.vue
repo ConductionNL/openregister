@@ -1277,11 +1277,10 @@ export default {
 						this.saveProblem = this.conflictProblem()
 						return
 					}
-					this.pack = await updatePack(
-						this.packId,
+					this.pack = await updatePack(this.packId, {
 						definition,
-						this.pack.updatedAt,
-					)
+						expectedUpdatedAt: this.pack.updatedAt,
+					})
 					this.reset()
 					this.saved = true
 				},
@@ -1293,10 +1292,12 @@ export default {
 					} else if (error?.response?.data?.error === 'pack-changed') {
 						this.saveProblem = this.conflictProblem()
 					} else {
-						this.saveProblem = explainError(
-							error,
-							t('openregister', 'Could not save the migration pack.'),
-						)
+						this.saveProblem = explainError(error, {
+							fallback: t(
+								'openregister',
+								'Could not save the migration pack.',
+							),
+						})
 					}
 				},
 			)
@@ -1382,10 +1383,12 @@ export default {
 					})
 				},
 				(error) => {
-					this.saveProblem = explainError(
-						error,
-						t('openregister', 'Could not save the migration pack.'),
-					)
+					this.saveProblem = explainError(error, {
+						fallback: t(
+							'openregister',
+							'Could not save the migration pack.',
+						),
+					})
 				},
 			)
 		},

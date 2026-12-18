@@ -33,7 +33,7 @@ use OCA\OpenRegister\Controller\FederatedConfigController;
 use OCA\OpenRegister\Service\Config\FederatedConfigAccess;
 use OCA\OpenRegister\Service\Config\FederatedConfigService;
 use OCA\OpenRegister\Service\Config\FederatedConfigTransport;
-use OCA\OpenRegister\Service\Audit\SecuritySettingRegistry;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\AuditSettingsInterface;
 use OCA\OpenRegister\Service\Rbac\SettingsChangeAuditor;
 use OCA\OpenRegister\Service\Settings\SettingsAuditTrail;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\FederatedConfigControllerFactory;
@@ -57,6 +57,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Config\FederatedConfigTransport
  * @uses \OCA\OpenRegister\Service\Settings\SettingsAuditTrail
  * @uses \OCA\OpenRegister\Service\Config\FederatedConfigRuntime
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class FederatedConfigControllerTrustGateTest extends TestCase {
 
@@ -152,7 +153,7 @@ class FederatedConfigControllerTrustGateTest extends TestCase {
 			$this->access,
 			new \OCA\OpenRegister\Controller\Support\ControllerSession($this->userSession, $this->groupManager, $this->logger),
 			$this->createMock(IConfig::class),
-			new SettingsAuditTrail($this->auditor, $this->createMock(SecuritySettingRegistry::class)));
+			new SettingsAuditTrail($this->auditor, $this->createMock(AuditSettingsInterface::class)));
 
 	}//end controllerFor()
 

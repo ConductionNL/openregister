@@ -44,6 +44,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FlowNodeCall::class)]
 #[CoversClass(FlowNodeRunController::class)]
 #[UsesClass(PermissionAsk::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\DsarCasePlatform::class)]
@@ -55,6 +56,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 final class FlowNodeRunControllerTailTest extends TestCase {
 
 	public function testAnAnonymousCallerIsAskedAboutAsNobodyAndRefused(): void {

@@ -80,6 +80,7 @@ class ObjectTextExtractionChunkJob extends ActorForwardedJob {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-object-text-extraction-in-background-mode-is-deferred-in-chunks
 	 */
+	#[\Override]
 	protected function runDeferred(DeferredListenerContext $context): void {
 		$entries = $context->getEntries();
 		if ($this->isEnabled() === false) {

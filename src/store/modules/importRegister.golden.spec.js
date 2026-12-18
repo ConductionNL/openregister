@@ -59,7 +59,10 @@ async function runCase(c) {
 	console.error.mockClear()
 	const record = {}
 	try {
-		const result = await store.importRegister(c.file, c.callback, c.options)
+		const result = await store.importRegister(c.file, {
+			onHeartbeat: c.callback,
+			options: c.options,
+		})
 		record.result = {
 			keys: Object.keys(result),
 			responseStatus: result.response.status,
@@ -169,7 +172,12 @@ describe('registerStore.importRegister (golden)', () => {
 			registerId: 5,
 			schema: { id: 9 },
 			answer: 'ok',
-			options: { includeObjects: true, validation: true, events: false, rbac: true },
+			options: {
+				includeObjects: true,
+				validation: true,
+				events: false,
+				rbac: true,
+			},
 		})
 		expect(record.fetch[0].body).toEqual([
 			['file', 'Data.CSV'],
@@ -179,7 +187,12 @@ describe('registerStore.importRegister (golden)', () => {
 			['events', 'false'],
 		])
 
-		const without = await runCase({ file: CSV, registerId: 5, schema: { id: 9 }, answer: 'ok' })
+		const without = await runCase({
+			file: CSV,
+			registerId: 5,
+			schema: { id: 9 },
+			answer: 'ok',
+		})
 		expect(without.fetch[0].body).toEqual([
 			['file', 'Data.CSV'],
 			['schema', '9'],

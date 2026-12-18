@@ -71,6 +71,7 @@ final class DatabaseHealthMetricsProvider implements IMetricsProvider {
 	 *
 	 * @spec openspec/specs/production-observability/spec.md
 	 */
+	#[\Override]
 	public function metrics(): array {
 		return [
 			new MetricSample(

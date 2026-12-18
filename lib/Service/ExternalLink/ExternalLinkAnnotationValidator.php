@@ -88,6 +88,7 @@ final class ExternalLinkAnnotationValidator implements ExternalLinkAnnotationVal
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-a-schema-declares-links-out-of-its-objects-req-avs-001
 	 */
+	#[\Override]
 	public function validate(array $shape): array {
 		$declarations = ($shape[ExternalLinkResolver::ANNOTATION] ?? null);
 		if ($declarations === null) {

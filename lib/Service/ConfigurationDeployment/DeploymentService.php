@@ -88,6 +88,7 @@ class DeploymentService implements DeploymentServiceInterface {
 	 *
 	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
+	#[\Override]
 	public function deploy(string $setUuid, ?string $name = null): ConfigurationDeployment {
 		$set = $this->values->drafts->loadSet(uuid: $setUuid);
 		$this->requireDeployable(set: $set);
@@ -137,6 +138,7 @@ class DeploymentService implements DeploymentServiceInterface {
 	 *
 	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
+	#[\Override]
 	public function rollback(string $deploymentUuid, ?string $name = null): ConfigurationDeployment {
 		$original = $this->loadDeployment(uuid: $deploymentUuid);
 		$label = $original->getName() ?? $deploymentUuid;
@@ -231,6 +233,7 @@ class DeploymentService implements DeploymentServiceInterface {
 	 *
 	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
+	#[\Override]
 	public function loadDeployment(string $uuid): ConfigurationDeployment {
 		try {
 			return $this->records->deployments->findByUuid(uuid: $uuid);
@@ -254,6 +257,7 @@ class DeploymentService implements DeploymentServiceInterface {
 	 *
 	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
+	#[\Override]
 	public function history(int $limit = 100): array {
 		return $this->records->deployments->findHistory(limit: $limit);
 

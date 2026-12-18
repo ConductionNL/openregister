@@ -23,16 +23,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\File;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\ImageBurnerInterface;
-use OCA\OpenRegister\Kernel\Contracts\EntityOrganisationResolverInterface;
 use OCA\OpenRegister\Kernel\Contracts\PdfPageImagesInterface;
 use DateTime;
 use OCA\OpenRegister\Db\EntityRelation;
 use OCA\OpenRegister\Db\GdprEntity;
-use OCA\OpenRegister\Db\GdprEntityMapperInterface;
 use OCA\OpenRegister\Files\Db\AnonymisationLog;
-use OCA\OpenRegister\Files\Db\AnonymisationLogMapper;
-use OCA\OpenRegister\Files\Db\ChunkSourceReaderInterface;
-use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityCategory;
 use OCA\OpenRegister\Service\Anonymisation\PipelineSteps;
 use OCP\Files\File;
@@ -69,34 +64,14 @@ class ImageRedactionService {
 	/**
 	 * Constructor.
 	 *
-	 * @param ChunkSourceReaderInterface    $chunks    The file's chunks, where the OCR words are kept.
-	 * @param EntityRelationMapperInterface $relations The entity relations.
-	 * @param GdprEntityMapperInterface     $entities  The entities.
-	 * @param ImageRegionDetectorRegistry $detectors The registered detectors.
-	 * @param OcrWordLocator              $locator   Finds values among OCR words.
-	 * @param ImageBurnerInterface        $burner    Burns regions into pixels.
-	 * @param AnonymisationLogMapper|null $runs      Where detection runs are recorded; none records nothing.
-	 * @param OfficeMediaBurner|null      $media     Burns regions into the images of DOCX and ODT files.
-	 * @param EntityOrganisationResolverInterface|null $entityOrganisation The organisation a new entity belongs to.
-	 * @param PdfPageImagesInterface|null $pdfImages Reads the page images of a PDF for the detectors; none hands them no PDF.
-	 * @param PdfTextLayerWords|null      $textLayer Places a scanned PDF's text-layer words on its page image; none locates nothing without OCR words.
+	 * @param ImageRedactionRecords $records Where findings are read from and kept: chunks, relations, entities, the run log.
+	 * @param ImageRedactionTools   $tools   What finds and burns regions: detectors, locator, burners, PDF readers.
 	 *
 	 * @spec openspec/specs/image-anonymisation/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) Nextcloud DI requires constructor injection
 	 */
 	public function __construct(
-		private readonly ChunkSourceReaderInterface $chunks,
-		private readonly EntityRelationMapperInterface $relations,
-		private readonly GdprEntityMapperInterface $entities,
-		private readonly ImageRegionDetectorRegistry $detectors,
-		private readonly OcrWordLocator $locator,
-		private readonly ImageBurnerInterface $burner,
-		private readonly ?AnonymisationLogMapper $runs = null,
-		private readonly ?OfficeMediaBurner $media = null,
-		private readonly ?EntityOrganisationResolverInterface $entityOrganisation = null,
-		private readonly ?PdfPageImagesInterface $pdfImages = null,
-		private readonly ?PdfTextLayerWords $textLayer = null,
+		private readonly ImageRedactionRecords $records,
+		private readonly ImageRedactionTools $tools,
 	) {
 	}//end __construct()
 
@@ -114,7 +89,7 @@ class ImageRedactionService {
 		$ocr = $this->ocrWordsOf(fileId: $fileId);
 		$mimeType = (string)$file->getMimeType();
 		$pages = $this->pagesOf(file: $file, mimeType: $mimeType);
-		$chunkId = $this->detectionChunkId(ocr: $ocr, mimeType: $mimeType, pages: $pages);
+		$chunkId = $this->detectionChunkId(ocr: $ocr, pages: $pages);
 		if ($chunkId === null) {
 			return $this->recordRun(file: $file, detection: ImageDetection::notDetected(reason: self::NO_OCR));
 		}
@@ -138,7 +113,7 @@ class ImageRedactionService {
 	private function runDetectors(array $pages, array $target): array {
 		$regions  = [];
 		$statuses = [];
-		foreach ($this->detectors->all() as $name => $detector) {
+		foreach ($this->tools->detectors->all() as $name => $detector) {
 			$run = $this->runDetector(detector: $detector, pages: $pages);
 			$statuses[$name] = $this->detectorStatus(run: $run);
 			foreach ($run['regions'] as $region) {
@@ -153,33 +128,33 @@ class ImageRedactionService {
 	 * The chunk a detection is stored on: the OCR chunk when it holds words, else, for a
 	 * born-digital PDF with page images, the file's anchor chunk; null when neither applies.
 	 *
-	 * @param array{chunkId: int|null, anchorChunkId: int|null, organisation: string|null, words: list<mixed>} $ocr      The file's OCR words,
+	 * @param array{chunkId: int|null, anchorChunkId: int|null, organisation: string|null, words: list<mixed>} $ocr   The file's OCR words,
 	 *                                                                                                         from ocrWordsOf().
-	 * @param string                                                                                         $mimeType The file's MIME type.
-	 * @param array{images?: array<int, string>, standalone?: string, reason?: string}                       $pages    The images, from pagesOf().
+	 * @param array{images?: array<int, string>, standalone?: string, reason?: string}                       $pages The images, from pagesOf().
 	 *
 	 * @return int|null
 	 */
-	private function detectionChunkId(array $ocr, string $mimeType, array $pages): ?int {
+	private function detectionChunkId(array $ocr, array $pages): ?int {
 		if ($ocr['chunkId'] !== null && $ocr['words'] !== []) {
 			return $ocr['chunkId'];
 		}
 
-		return $this->pageImagesChunkId(anchorChunkId: $ocr['anchorChunkId'], mimeType: $mimeType, pages: $pages);
+		return $this->pageImagesChunkId(anchorChunkId: $ocr['anchorChunkId'], pages: $pages);
 	}//end detectionChunkId()
 
 	/**
 	 * The anchor chunk of a born-digital PDF whose page images the detectors can look at; null otherwise.
 	 *
+	 * Only a PDF has `images`: pagesOf() reads page images for the PDF MIME type alone.
+	 *
 	 * @param int|null                                                                 $anchorChunkId The file's anchor chunk.
-	 * @param string                                                                   $mimeType      The file's MIME type.
 	 * @param array{images?: array<int, string>, standalone?: string, reason?: string} $pages         The images, from pagesOf().
 	 *
 	 * @return int|null
 	 */
-	private function pageImagesChunkId(?int $anchorChunkId, string $mimeType, array $pages): ?int {
+	private function pageImagesChunkId(?int $anchorChunkId, array $pages): ?int {
 		// A born-digital PDF has no OCR words, but its embedded images can still be looked at.
-		if ($mimeType !== PdfPageImagesInterface::MIME_TYPE || ($pages['images'] ?? []) === []) {
+		if (($pages['images'] ?? []) === []) {
 			return null;
 		}
 
@@ -210,7 +185,7 @@ class ImageRedactionService {
 	 * @return string|null
 	 */
 	private function regionOrganisation(?string $sourceOrganisation): ?string {
-		return $this->entityOrganisation?->forSource(sourceOrganisation: $sourceOrganisation) ?? $sourceOrganisation;
+		return $this->records->entityOrganisation?->forSource(sourceOrganisation: $sourceOrganisation) ?? $sourceOrganisation;
 	}//end regionOrganisation()
 
 	/**
@@ -225,7 +200,7 @@ class ImageRedactionService {
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-a-born-digital-pdfs-embedded-images-reach-the-detectors-req-ais-005
 	 */
 	public function detectsPdfPageImages(): bool {
-		return $this->pdfImages !== null;
+		return $this->tools->pdfImages !== null;
 	}//end detectsPdfPageImages()
 
 	/**
@@ -250,9 +225,9 @@ class ImageRedactionService {
 	public function locateTextFindings(File $file): int {
 		$fileId = (int)$file->getId();
 		$words = $this->ocrWordsOf(fileId: $fileId)['words'];
-		if ($words === [] && $this->textLayer !== null && (string)$file->getMimeType() === PdfPageImagesInterface::MIME_TYPE) {
+		if ($words === [] && $this->tools->textLayer !== null && (string)$file->getMimeType() === PdfPageImagesInterface::MIME_TYPE) {
 			// A scan with an OCR text layer was read as text, so no OCR words were stored; its text layer places the words.
-			$words = $this->textLayer->words(bytes: (string)$file->getContent());
+			$words = $this->tools->textLayer->words(bytes: (string)$file->getContent());
 		}
 
 		if ($words === []) {
@@ -278,14 +253,14 @@ class ImageRedactionService {
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-region-detectors-plug-into-the-seam-and-an-absent-one-is-never-read-as-run-req-ais-002
 	 */
 	private function recordRun(File $file, ImageDetection $detection): ImageDetection {
-		if ($this->runs === null) {
+		if ($this->records->runs === null) {
 			return $detection;
 		}
 
 		$run = $this->detectionLog(file: $file, detection: $detection);
 		$run->setSteps((string)json_encode(['image-detection' => $this->detectionStep(detection: $detection)]));
 		$run->setCreated(new DateTime());
-		$this->runs->insert(entity: $run);
+		$this->records->runs->insert(entity: $run);
 
 		return $detection;
 	}//end recordRun()
@@ -349,7 +324,7 @@ class ImageRedactionService {
 	 */
 	public function decidedRegions(File $file): array {
 		$regions = [];
-		foreach ($this->relations->findByFileId((int)$file->getId()) as $relation) {
+		foreach ($this->records->relations->findByFileId((int)$file->getId()) as $relation) {
 			$box = $relation->getBox();
 			if (is_array($box) === false || $relation->getSkipAnonymization() === true) {
 				continue;
@@ -411,7 +386,7 @@ class ImageRedactionService {
 			);
 		}
 
-		$burned = $this->burner->burn(bytes: (string)$file->getContent(), mimeType: $mimeType, regions: $regions, fileName: $file->getName());
+		$burned = $this->tools->burner->burn(bytes: (string)$file->getContent(), mimeType: $mimeType, regions: $regions, fileName: $file->getName());
 
 		return $this->writeSibling(file: $file, bytes: $burned);
 	}//end redactImage()
@@ -444,7 +419,7 @@ class ImageRedactionService {
 	 * @return OfficeMediaBurner
 	 */
 	private function mediaBurner(): OfficeMediaBurner {
-		return ($this->media ?? new OfficeMediaBurner(burner: $this->burner));
+		return ($this->tools->media ?? new OfficeMediaBurner(burner: $this->tools->burner));
 	}//end mediaBurner()
 
 	/**
@@ -481,7 +456,7 @@ class ImageRedactionService {
 	 */
 	public function burnEmbeddedImages(string $bytes, string $mimeType, array $regions, string $fileName): string {
 		if ($mimeType === ImageBurnerInterface::PDF_TYPE) {
-			return $this->burner->burnPdfPages(bytes: $bytes, regions: $regions, fileName: $fileName);
+			return $this->tools->burner->burnPdfPages(bytes: $bytes, regions: $regions, fileName: $fileName);
 		}
 
 		if ($this->mediaBurner()->handles(mimeType: $mimeType) === false) {
@@ -530,9 +505,9 @@ class ImageRedactionService {
 		$places = [];
 		$seen = [];
 		$regions = [];
-		foreach ($this->relations->findEntitiesForFile($fileId) as $row) {
+		foreach ($this->records->relations->findEntitiesForFile($fileId) as $row) {
 			$value = (string)($row['entity_value'] ?? '');
-			$places[$value] ??= $this->locator->locate(value: $value, words: $words);
+			$places[$value] ??= $this->tools->locator->locate(value: $value, words: $words);
 			$nth = ($seen[$value] ?? 0);
 			$seen[$value] = ($nth + 1);
 			if (isset($places[$value][$nth]) === true) {
@@ -552,10 +527,10 @@ class ImageRedactionService {
 	 * @return ImageRegion The located region.
 	 */
 	private function placeTextRelation(array $row, array $place): ImageRegion {
-		$relation = $this->relations->find((int)$row['relation_id']);
+		$relation = $this->records->relations->find((int)$row['relation_id']);
 		$relation->setPage($place['page']);
 		$relation->setBox($place['box']);
-		$this->relations->update($relation);
+		$this->records->relations->update($relation);
 
 		return new ImageRegion(
 			page: $place['page'],
@@ -580,11 +555,11 @@ class ImageRedactionService {
 			return ['standalone' => (string)$file->getContent()];
 		}
 
-		if ($mimeType !== PdfPageImagesInterface::MIME_TYPE || $this->pdfImages === null) {
+		if ($mimeType !== PdfPageImagesInterface::MIME_TYPE || $this->tools->pdfImages === null) {
 			return ['reason' => sprintf('page images of %s files are not handed to detectors yet', $mimeType)];
 		}
 
-		return $this->pdfPagesOf(file: $file, pdfImages: $this->pdfImages);
+		return $this->pdfPagesOf(file: $file, pdfImages: $this->tools->pdfImages);
 	}//end pagesOf()
 
 	/**
@@ -790,7 +765,7 @@ class ImageRedactionService {
 	private function storeDetectorRegion(ImageRegion $region, array $target): ImageRegion {
 		$organisation = $this->regionOrganisation(sourceOrganisation: $target['sourceOrganisation']);
 		$entity       = $this->regionEntity(region: $region, organisation: $organisation);
-		foreach ($this->relations->findByEntityId((int)$entity->getId()) as $existing) {
+		foreach ($this->records->relations->findByEntityId((int)$entity->getId()) as $existing) {
 			if ($existing->getFileId() === $target['fileId']) {
 				return $region->withRelation(relationId: (int)$existing->getId());
 			}
@@ -800,7 +775,7 @@ class ImageRedactionService {
 		$relation->setEntityId((int)$entity->getId());
 		$relation->setChunkId($target['chunkId']);
 		$relation->setFileId($target['fileId']);
-		$stored = $this->relations->insert($relation);
+		$stored = $this->records->relations->insert($relation);
 
 		return $region->withRelation(relationId: (int)$stored->getId());
 	}//end storeDetectorRegion()
@@ -837,7 +812,7 @@ class ImageRedactionService {
 	 */
 	private function regionEntity(ImageRegion $region, ?string $organisation=null): GdprEntity {
 		$value    = $this->regionValue(region: $region);
-		$existing = $this->entities->findOneInOrganisation($value, $region->entityType, $organisation);
+		$existing = $this->records->entities->findOneInOrganisation($value, $region->entityType, $organisation);
 		if ($existing !== null) {
 			return $existing;
 		}
@@ -863,7 +838,7 @@ class ImageRedactionService {
 		$entity->setDetectedAt(new DateTime());
 		$entity->setUpdatedAt(new DateTime());
 
-		return $this->entities->insert($entity);
+		return $this->records->entities->insert($entity);
 	}//end insertRegionEntity()
 
 	/**
@@ -894,7 +869,7 @@ class ImageRedactionService {
 	 */
 	private function entityTypeOf(EntityRelation $relation): string {
 		try {
-			return (string)$this->entities->find((int)$relation->getEntityId())->getType();
+			return (string)$this->records->entities->find((int)$relation->getEntityId())->getType();
 		} catch (Throwable $e) {
 			return '';
 		}
@@ -914,15 +889,14 @@ class ImageRedactionService {
 	 */
 	private function ocrWordsOf(int $fileId): array {
 		$anchor = null;
-		foreach ($this->chunks->findBySource(sourceType: 'file', sourceId: $fileId) as $chunk) {
+		foreach ($this->records->chunks->findBySource(sourceType: 'file', sourceId: $fileId) as $chunk) {
 			if ($chunk->getChunkIndex() !== -1) {
 				$anchor ??= ['chunkId' => (int)$chunk->getId(), 'organisation' => $chunk->getOrganisation()];
 				continue;
 			}
 
 			return $this->metadataChunkWords(
-				chunkId: (int)$chunk->getId(),
-				organisation: $chunk->getOrganisation(),
+				chunk: ['chunkId' => (int)$chunk->getId(), 'organisation' => $chunk->getOrganisation()],
 				positionReference: $chunk->getPositionReference()
 			);
 		}
@@ -951,14 +925,15 @@ class ImageRedactionService {
 	 *
 	 * Takes the chunk's values, not the chunk: lib/Service does not name the Files entity class (H15).
 	 *
-	 * @param int         $chunkId           The metadata chunk's id (index -1).
-	 * @param string|null $organisation      The chunk's organisation.
-	 * @param mixed       $positionReference The chunk's position reference, where the OCR words are kept.
+	 * @param array{chunkId: int, organisation: string|null} $chunk             The metadata chunk's id (index -1) and
+	 *                                                                         organisation.
+	 * @param mixed                                          $positionReference The chunk's position reference, where the
+	 *                                                                         OCR words are kept.
 	 *
 	 * @return array{chunkId: int, anchorChunkId: int, organisation: string|null, words: list<array{text: string, page: int|null,
 	 *     box: array{x: float, y: float, w: float, h: float}}>} The chunk and words.
 	 */
-	private function metadataChunkWords(int $chunkId, ?string $organisation, mixed $positionReference): array {
+	private function metadataChunkWords(array $chunk, mixed $positionReference): array {
 		$words = null;
 		if (is_array($positionReference) === true) {
 			$words = ($positionReference['ocrWords'] ?? null);
@@ -969,9 +944,9 @@ class ImageRedactionService {
 		}
 
 		return [
-			'chunkId' => $chunkId,
-			'anchorChunkId' => $chunkId,
-			'organisation' => $organisation,
+			'chunkId' => $chunk['chunkId'],
+			'anchorChunkId' => $chunk['chunkId'],
+			'organisation' => $chunk['organisation'],
 			'words' => OcrWords::normalise(words: $words),
 		];
 	}//end metadataChunkWords()

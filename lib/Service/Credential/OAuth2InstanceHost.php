@@ -59,6 +59,7 @@ final class OAuth2InstanceHost implements OAuth2InstanceHostInterface {
 	 *
 	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-a-per-account-host-is-pinned-at-mint-and-immutable-afterwards
 	 */
+	#[\Override]
 	public function origin(string $candidate): string {
 		return OAuth2InstanceOrigin::normalise(candidate: $candidate);
 	}//end origin()

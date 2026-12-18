@@ -30,7 +30,9 @@ export function qualityPaging(fetchAction, prefix) {
 			 * @spec exclude UI pagination handler — delegates to the store's fetch action
 			 */
 			async nextPage() {
-				await this.fetchPage(this[`${prefix}Offset`] + this[`${prefix}Limit`])
+				await this.fetchPage(
+					this[`${prefix}Offset`] + this[`${prefix}Limit`],
+				)
 			},
 
 			/**

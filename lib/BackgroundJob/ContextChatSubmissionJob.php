@@ -86,6 +86,7 @@ class ContextChatSubmissionJob extends QueuedJob {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$this->forwarded->runForwarded(
 			argument: $argument,

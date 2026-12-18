@@ -85,25 +85,47 @@ test.describe('a flow version on screen', () => {
 		// published flow is refused, so only a draft is published here).
 		const head = await (await admin.get(`${API}/flows/${flowId}`)).json()
 		if (head.lifecycleStatus !== 'published') {
-			const published = await admin.post(`${API}/flows/${flowId}/publish`, { data: {} })
+			const published = await admin.post(`${API}/flows/${flowId}/publish`, {
+				data: {},
+			})
 			expect(published.status(), await published.text()).toBeLessThan(300)
 		}
 
 		// The run is pinned to version 1.
-		const run = await admin.post(`${API}/flows/${flowId}/run`, { data: { sync: true } })
+		const run = await admin.post(`${API}/flows/${flowId}/run`, {
+			data: { sync: true },
+		})
 		expect(run.status(), await run.text()).toBeLessThan(300)
 		runUuid = String((await run.json()).uuid)
 
 		// Version 2 is published, which deprecates version 1.
 		const draft = await admin.post(`${API}/flows/${flowId}/draft`, { data: {} })
 		expect(draft.status(), await draft.text()).toBeLessThan(300)
-		const second = await admin.post(`${API}/flows/${flowId}/publish`, { data: {} })
+		const second = await admin.post(`${API}/flows/${flowId}/publish`, {
+			data: {},
+		})
 		expect(second.status(), await second.text()).toBeLessThan(300)
 
-		const versions = await (await admin.get(`${API}/flows/${flowId}/versions`)).json()
-		const statuses = Object.fromEntries((versions.results ?? []).map((row: { version: number, status: string }) => [row.version, row.status]))
+		const versions = await (
+			await admin.get(`${API}/flows/${flowId}/versions`)
+		).json()
+		const statuses = Object.fromEntries(
+			(versions.results ?? []).map(
+				(row: { version: number; status: string }) => [
+					row.version,
+					row.status,
+				],
+			),
+		)
 		expect(statuses).toMatchObject({ 1: 'deprecated', 2: 'published' })
-		const semver = Object.fromEntries((versions.results ?? []).map((row: { version: number, semver: string | null }) => [row.version, row.semver]))
+		const semver = Object.fromEntries(
+			(versions.results ?? []).map(
+				(row: { version: number; semver: string | null }) => [
+					row.version,
+					row.semver,
+				],
+			),
+		)
 		pinnedLabel = `v${semver[1] ?? 1}`
 		headLabel = `v${semver[2] ?? 2}`
 		expect(pinnedLabel).not.toBe(headLabel)
@@ -120,30 +142,48 @@ test.describe('a flow version on screen', () => {
 		await admin.dispose()
 	})
 
-	test('a run pinned to a deprecated version names that version and marks it deprecated', async ({ page }) => {
-		await page.goto(`${APP}/flow-runs/${runUuid}`, { waitUntil: 'domcontentloaded' })
+	test('a run pinned to a deprecated version names that version and marks it deprecated', async ({
+		page,
+	}) => {
+		await page.goto(`${APP}/flow-runs/${runUuid}`, {
+			waitUntil: 'domcontentloaded',
+		})
 		await closeWelcome(page)
 
-		await expect(page.getByTestId('run-detail-title')).toContainText(`Versies ${RUN}`, { timeout: 30_000 })
+		await expect(page.getByTestId('run-detail-title')).toContainText(
+			`Versies ${RUN}`,
+			{ timeout: 30_000 },
+		)
 		const badges = page.locator('.runPage__badges')
 		// The run's own version, not the flow's head (version 2).
 		await expect(badges).toContainText(pinnedLabel)
 		await expect(badges).not.toContainText(headLabel)
 		// And it says that version no longer backs new runs.
-		await expect(page.getByTestId('run-detail-version-retired')).toHaveText('Deprecated')
+		await expect(page.getByTestId('run-detail-version-retired')).toHaveText(
+			'Deprecated',
+		)
 	})
 
-	test('the canvas of a published version is read-only and offers a draft', async ({ page }) => {
+	test('the canvas of a published version is read-only and offers a draft', async ({
+		page,
+	}) => {
 		await page.goto(`${APP}/flows/${flowId}`, { waitUntil: 'domcontentloaded' })
 		await closeWelcome(page)
 
 		// The version number and the lifecycle status are on screen.
-		await expect(page.getByTestId('flow-lifecycle').first()).toHaveText('Published', { timeout: 30_000 })
-		await expect(page.getByTestId('flow-version').first()).toContainText(/^v\s*\S+/)
+		await expect(page.getByTestId('flow-lifecycle').first()).toHaveText(
+			'Published',
+			{ timeout: 30_000 },
+		)
+		await expect(page.getByTestId('flow-version').first()).toContainText(
+			/^v\s*\S+/,
+		)
 
 		// The graph is locked: Save is disabled and the page says why.
 		await expect(page.getByTestId('flow-save-button')).toBeDisabled()
-		const lockNote = page.locator('.cn-flow-canvas-messages__text', { hasText: 'This version is read-only.' })
+		const lockNote = page.locator('.cn-flow-canvas-messages__text', {
+			hasText: 'This version is read-only.',
+		})
 		await expect(lockNote).toBeVisible()
 
 		// "Create draft version" is offered, and pressing it opens a draft

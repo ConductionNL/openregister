@@ -79,6 +79,7 @@ class TaskSubjectLocator implements TaskSubjectLocatorInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md
 	 */
+	#[\Override]
 	public function locateMany(array $uuids): array {
 		$uuids = array_values(array_unique(array_filter(array_map('trim', $uuids), fn (string $uuid): bool => $uuid !== '')));
 		if ($uuids === []) {

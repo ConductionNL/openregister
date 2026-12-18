@@ -38,7 +38,6 @@ use OCA\OpenRegister\Db\MapperRegistrar;
 use OCA\OpenRegister\Db\PlatformMapperRegistrar;
 use OCA\OpenRegister\Db\ConfigurationMapperRegistrar;
 use OCA\OpenRegister\Db\ComplianceMapperRegistrar;
-use OCA\OpenRegister\Db\FilesMapperRegistrar;
 use OCA\OpenRegister\Db\IntegrationsMapperRegistrar;
 use OCA\OpenRegister\Db\ProcessesMapperRegistrar;
 use OCA\OpenRegister\Db\Register;
@@ -138,9 +137,10 @@ class Application extends App implements IBootstrap {
 	 *
 	 * @spec openspec/archive/retrofit-b2b-crossrefs-2026-04-28/tasks.md
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) The 33 *Registrar / *Bootstrap classes are stateless boot-time registration steps. Registration
+	 * @SuppressWarnings(PHPMD.StaticAccess) The 32 *Registrar / *Bootstrap classes are stateless boot-time registration steps. Registration
 	 * runs before the container can inject. WritePhase is a stateless helper over its arguments; there is nothing to inject.
 	 */
+	#[\Override]
 	public function register(IRegistrationContext $context): void {
 		include_once __DIR__ . '/../../vendor/autoload.php';
 		\OCA\OpenRegister\Service\WritePhase::stamp('or.register.in');
@@ -208,7 +208,6 @@ class Application extends App implements IBootstrap {
 		PlatformMapperRegistrar::register(context: $context);
 		ConfigurationMapperRegistrar::register(context: $context);
 		ComplianceMapperRegistrar::register(context: $context);
-		FilesMapperRegistrar::register(context: $context);
 		IntegrationsMapperRegistrar::register(context: $context);
 		ProcessesMapperRegistrar::register(context: $context);
 	}//end registerBindingsAndMappers()
@@ -283,6 +282,7 @@ class Application extends App implements IBootstrap {
 	 * AppDeclaredVerbs holds the process-wide verb catalogue source set at boot. WritePhase is a stateless helper over its arguments; there
 	 * is nothing to inject.
 	 */
+	#[\Override]
 	public function boot(IBootContext $context): void {
 		\OCA\OpenRegister\Service\WritePhase::stamp('or.boot.in');
 		// The deep link registry asks the apps for their links on its first

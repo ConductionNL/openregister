@@ -7,11 +7,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Confidentiality;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadAsk;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The question ConfidentialityReadGate answers: its defaults and the two bypasses it reads.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(ConfidentialityReadAsk::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class ConfidentialityReadAskTest extends TestCase {

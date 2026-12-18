@@ -97,10 +97,11 @@ final class BagAddressLookup {
 			_multitenancy: false
 		);
 
+		$asked   = ['postcode' => $postcode, 'number' => $number, 'letter' => $letter, 'addition' => $addition];
 		$results = [];
 		foreach ((array) $rows as $row) {
 			$address = self::dataOf(row: $row);
-			if (self::matches(address: $address, postcode: $postcode, number: $number, letter: $letter, addition: $addition) === false) {
+			if (self::matches(address: $address, asked: $asked) === false) {
 				continue;
 			}
 
@@ -188,32 +189,30 @@ final class BagAddressLookup {
 	 * Whether a stored address is a live one at the asked postcode, number, letter and addition.
 	 *
 	 * The search narrows; this decides, so stored values in another case or a
-	 * store that ignores a filter can never answer another address.
+	 * store that ignores a filter can never answer another address. A null
+	 * letter or addition in what was asked matches any.
 	 *
-	 * @param array<string, mixed> $address  The stored address.
-	 * @param string               $postcode The normalised postcode.
-	 * @param int                  $number   The number.
-	 * @param string|null          $letter   The normalised letter, or null for any.
-	 * @param string|null          $addition The normalised addition, or null for any.
+	 * @param array<string, mixed>                                                     $address The stored address.
+	 * @param array{postcode: string, number: int, letter: ?string, addition: ?string} $asked   What was asked, normalised.
 	 *
 	 * @return bool True when it matches.
 	 */
-	private static function matches(array $address, string $postcode, int $number, ?string $letter, ?string $addition): bool {
+	private static function matches(array $address, array $asked): bool {
 		if ((string) ($address['status'] ?? '') === self::WITHDRAWN) {
 			return false;
 		}
 
-		if (strtoupper(str_replace(' ', '', (string) ($address['postcode'] ?? ''))) !== $postcode
-			|| (int) ($address['huisnummer'] ?? 0) !== $number
+		if (strtoupper(str_replace(' ', '', (string) ($address['postcode'] ?? ''))) !== $asked['postcode']
+			|| (int) ($address['huisnummer'] ?? 0) !== $asked['number']
 		) {
 			return false;
 		}
 
-		if ($letter !== null && self::stored(value: ($address['huisletter'] ?? null)) !== $letter) {
+		if ($asked['letter'] !== null && self::stored(value: ($address['huisletter'] ?? null)) !== $asked['letter']) {
 			return false;
 		}
 
-		return $addition === null || self::stored(value: ($address['huisnummertoevoeging'] ?? null)) === $addition;
+		return $asked['addition'] === null || self::stored(value: ($address['huisnummertoevoeging'] ?? null)) === $asked['addition'];
 	}//end matches()
 
 	/**
@@ -224,22 +223,9 @@ final class BagAddressLookup {
 	 * @return array<string, mixed> The answer.
 	 */
 	private static function answer(array $address): array {
-		$object = ($address['adresseerbaarObject'] ?? ($address['verblijfsobject'] ?? null));
-		if (is_array($object) === true) {
-			$object = ($object['identificatie'] ?? ($object['id'] ?? null));
-		}
-
-		if ($object === '') {
-			$object = null;
-		}
-
-		if ($object !== null) {
-			$object = (string) $object;
-		}
-
 		return [
 			'nummeraanduiding' => (string) ($address['identificatie'] ?? ''),
-			'verblijfsobject'  => $object,
+			'verblijfsobject'  => self::verblijfsobject(address: $address),
 			'straat'           => (string) ($address['openbareRuimteNaam'] ?? ''),
 			'huisnummer'       => (int) ($address['huisnummer'] ?? 0),
 			'huisletter'       => self::stored(value: ($address['huisletter'] ?? null)),
@@ -248,6 +234,26 @@ final class BagAddressLookup {
 			'plaats'           => (string) ($address['woonplaatsNaam'] ?? ''),
 		];
 	}//end answer()
+
+	/**
+	 * The addressable object's identification: the embedded object's id or the plain value, null when absent or empty.
+	 *
+	 * @param array<string, mixed> $address One address from the lookup response.
+	 *
+	 * @return string|null The verblijfsobject identification.
+	 */
+	private static function verblijfsobject(array $address): ?string {
+		$object = ($address['adresseerbaarObject'] ?? ($address['verblijfsobject'] ?? null));
+		if (is_array($object) === true) {
+			$object = ($object['identificatie'] ?? ($object['id'] ?? null));
+		}
+
+		if ($object === null || $object === '') {
+			return null;
+		}
+
+		return (string) $object;
+	}//end verblijfsobject()
 
 	/**
 	 * Order answers by letter, then addition; the plain number first.

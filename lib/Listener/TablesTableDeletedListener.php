@@ -73,6 +73,7 @@ class TablesTableDeletedListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/tables-virtual-register/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$tableId = $this->tableIdFromEvent(event: $event);
 		if ($tableId === null) {

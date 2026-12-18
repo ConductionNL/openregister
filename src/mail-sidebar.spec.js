@@ -13,7 +13,10 @@ const mockMixin = jest.fn()
 const mockCreateApp = jest.fn(() => ({ mixin: mockMixin, mount: mockMount }))
 jest.mock('vue', () => ({ createApp: (...a) => mockCreateApp(...a) }))
 jest.mock('./mail-sidebar/MailSidebar.vue', () => ({ name: 'MailSidebar' }))
-jest.mock('@nextcloud/l10n', () => ({ translate: jest.fn(), translatePlural: jest.fn() }))
+jest.mock('@nextcloud/l10n', () => ({
+	translate: jest.fn(),
+	translatePlural: jest.fn(),
+}))
 const mockEnsure = jest.fn()
 jest.mock('./integrations/bootstrap.js', () => ({
 	ensureIntegrationRegistry: () => mockEnsure(),
@@ -153,7 +156,9 @@ describe('mail-sidebar entry', () => {
 		jest.advanceTimersByTime(500)
 		await settle()
 		expect(mockCreateApp).toHaveBeenCalledTimes(1)
-		expect(mockMount).toHaveBeenCalledWith(document.getElementById('openregister-mail-sidebar'))
+		expect(mockMount).toHaveBeenCalledWith(
+			document.getElementById('openregister-mail-sidebar'),
+		)
 
 		// Mounted once: later navigation does not mount again, and the poll stopped.
 		goTo('/index.php/apps/mail/box/2/thread/8')
@@ -177,7 +182,9 @@ describe('mail-sidebar entry', () => {
 
 	it('waits for DOMContentLoaded while the document is loading', async () => {
 		mailPage()
-		const state = jest.spyOn(document, 'readyState', 'get').mockReturnValue('loading')
+		const state = jest
+			.spyOn(document, 'readyState', 'get')
+			.mockReturnValue('loading')
 		load()
 		expect(mockCreateApp).not.toHaveBeenCalled()
 		state.mockRestore()

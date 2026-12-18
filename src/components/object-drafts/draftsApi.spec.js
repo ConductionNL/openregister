@@ -28,11 +28,13 @@ jest.mock('@nextcloud/axios', () => ({
 	default: { get: jest.fn(), post: jest.fn(), put: jest.fn(), delete: jest.fn() },
 }))
 jest.mock('@nextcloud/router', () => ({
-	generateUrl: (path, params = {}) => '/index.php' + path.replace(/{(\w+)}/g, (m, key) => params[key]),
+	generateUrl: (path, params = {}) =>
+		'/index.php' + path.replace(/{(\w+)}/g, (m, key) => params[key]),
 }))
 
 const TARGET = { register: 'zaken', schema: 'vergunning', id: 'v-1' }
-const BASE = '/index.php/apps/openregister/api/v1/objects/zaken/vergunning/v-1/versions'
+const BASE =
+	'/index.php/apps/openregister/api/v1/objects/zaken/vergunning/v-1/versions'
 
 beforeEach(() => {
 	jest.resetAllMocks()
@@ -41,9 +43,13 @@ beforeEach(() => {
 describe('versionsUrl', () => {
 	it('addresses the object, a draft and an action on a draft', () => {
 		expect(versionsUrl(TARGET)).toBe(BASE)
-		expect(versionsUrl(TARGET, 'status-update')).toBe(BASE + '/status-update')
-		expect(versionsUrl(TARGET, 'status-update', 'promote')).toBe(BASE + '/status-update/promote')
-		expect(versionsUrl(TARGET, '', 'promote')).toBe(BASE)
+		expect(versionsUrl(TARGET, { key: 'status-update' })).toBe(
+			BASE + '/status-update',
+		)
+		expect(
+			versionsUrl(TARGET, { key: 'status-update', action: 'promote' }),
+		).toBe(BASE + '/status-update/promote')
+		expect(versionsUrl(TARGET, { action: 'promote' })).toBe(BASE)
 	})
 })
 
@@ -59,18 +65,32 @@ describe('the versions calls', () => {
 
 	it('reads one draft merged onto the object', async () => {
 		axios.get.mockResolvedValueOnce({ data: { status: 'in_behandeling' } })
-		expect(await readDraft(TARGET, 'status-update')).toEqual({ status: 'in_behandeling' })
+		expect(await readDraft(TARGET, 'status-update')).toEqual({
+			status: 'in_behandeling',
+		})
 		expect(axios.get).toHaveBeenCalledWith(BASE + '/status-update')
 	})
 
 	it('creates a draft with its changes under `object`, and updates one', async () => {
 		axios.post.mockResolvedValueOnce({ data: { key: 'status-update' } })
-		expect(await createDraft(TARGET, { key: 'status-update', name: 'Status', changes: { status: 'x' } })).toEqual({ key: 'status-update' })
-		expect(axios.post).toHaveBeenCalledWith(BASE, { key: 'status-update', name: 'Status', object: { status: 'x' } })
+		expect(
+			await createDraft(TARGET, {
+				key: 'status-update',
+				name: 'Status',
+				changes: { status: 'x' },
+			}),
+		).toEqual({ key: 'status-update' })
+		expect(axios.post).toHaveBeenCalledWith(BASE, {
+			key: 'status-update',
+			name: 'Status',
+			object: { status: 'x' },
+		})
 
 		axios.put.mockResolvedValueOnce({ data: { key: 'status-update' } })
-		await updateDraft(TARGET, 'status-update', { status: 'y' })
-		expect(axios.put).toHaveBeenCalledWith(BASE + '/status-update', { object: { status: 'y' } })
+		await updateDraft(TARGET, { key: 'status-update', changes: { status: 'y' } })
+		expect(axios.put).toHaveBeenCalledWith(BASE + '/status-update', {
+			object: { status: 'y' },
+		})
 	})
 
 	it('discards, promotes with and without force, and previews', async () => {
@@ -79,24 +99,36 @@ describe('the versions calls', () => {
 		expect(axios.delete).toHaveBeenCalledWith(BASE + '/a')
 
 		axios.post.mockResolvedValue({ data: { id: 'v-1' } })
-		await promoteDraft(TARGET, 'a')
+		await promoteDraft(TARGET, { key: 'a' })
 		expect(axios.post).toHaveBeenLastCalledWith(BASE + '/a/promote', {})
-		await promoteDraft(TARGET, 'a', true)
-		expect(axios.post).toHaveBeenLastCalledWith(BASE + '/a/promote', { force: true })
+		await promoteDraft(TARGET, { key: 'a', force: true })
+		expect(axios.post).toHaveBeenLastCalledWith(BASE + '/a/promote', {
+			force: true,
+		})
 
-		axios.post.mockResolvedValueOnce({ data: { previewUrl: 'https://site/p?token=t' } })
-		expect(await previewDraft(TARGET, 'a')).toEqual({ previewUrl: 'https://site/p?token=t' })
+		axios.post.mockResolvedValueOnce({
+			data: { previewUrl: 'https://site/p?token=t' },
+		})
+		expect(await previewDraft(TARGET, 'a')).toEqual({
+			previewUrl: 'https://site/p?token=t',
+		})
 		expect(axios.post).toHaveBeenLastCalledWith(BASE + '/a/preview', {})
 	})
 })
 
 describe('schemaPreviewUrl', () => {
 	it('is the declared template, else null, and null when the schema cannot be read', async () => {
-		axios.get.mockResolvedValueOnce({ data: { configuration: { previewUrl: 'https://site/{uuid}' } } })
+		axios.get.mockResolvedValueOnce({
+			data: { configuration: { previewUrl: 'https://site/{uuid}' } },
+		})
 		expect(await schemaPreviewUrl('vergunning')).toBe('https://site/{uuid}')
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/v1/schemas/vergunning')
+		expect(axios.get).toHaveBeenCalledWith(
+			'/index.php/apps/openregister/api/v1/schemas/vergunning',
+		)
 
-		axios.get.mockResolvedValueOnce({ data: { configuration: { previewUrl: '' } } })
+		axios.get.mockResolvedValueOnce({
+			data: { configuration: { previewUrl: '' } },
+		})
 		expect(await schemaPreviewUrl('vergunning')).toBeNull()
 
 		axios.get.mockResolvedValueOnce({ data: {} })
@@ -109,12 +141,17 @@ describe('schemaPreviewUrl', () => {
 
 describe('compareRows and displayValue', () => {
 	it('pairs each changed field with its published and draft value', () => {
-		expect(compareRows(['status', 'tags', 'missing'], { status: 'nieuw', tags: ['a'] }, { status: 'in_behandeling', tags: ['a', 'b'] })).toEqual([
+		expect(
+			compareRows(['status', 'tags', 'missing'], {
+				published: { status: 'nieuw', tags: ['a'] },
+				merged: { status: 'in_behandeling', tags: ['a', 'b'] },
+			}),
+		).toEqual([
 			{ field: 'status', published: 'nieuw', draft: 'in_behandeling' },
 			{ field: 'tags', published: '["a"]', draft: '["a","b"]' },
 			{ field: 'missing', published: '—', draft: '—' },
 		])
-		expect(compareRows(undefined, {}, {})).toEqual([])
+		expect(compareRows(undefined, { published: {}, merged: {} })).toEqual([])
 	})
 
 	it('reads absent values as a dash and keeps zero and false', () => {

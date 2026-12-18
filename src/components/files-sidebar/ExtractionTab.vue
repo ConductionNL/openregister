@@ -283,15 +283,18 @@ export default {
 		 * @spec exclude API passthrough loading extraction status; extraction contract owned by text-extraction capability
 		 */
 		async fetchExtractionStatus() {
-			const failure = await fetchFileTab(
-				this,
-				'/apps/openregister/api/v1/files/{fileId}/extraction-status',
-				(data) => {
+			const failure = await fetchFileTab(this, {
+				endpoint:
+					'/apps/openregister/api/v1/files/{fileId}/extraction-status',
+				keep: (data) => {
 					this.status = data
 				},
-			)
+			})
 			if (failure) {
-				console.error('[ExtractionTab] Failed to fetch extraction status:', failure)
+				console.error(
+					'[ExtractionTab] Failed to fetch extraction status:',
+					failure,
+				)
 			}
 		},
 

@@ -82,6 +82,7 @@ class RevealAuditMiddleware extends Middleware {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
+	#[\Override]
 	public function afterController($controller, $methodName, Response $response): Response {
 		$this->flushQuietly();
 
@@ -107,6 +108,7 @@ class RevealAuditMiddleware extends Middleware {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
+	#[\Override]
 	public function afterException($controller, $methodName, Exception $exception): Response {
 		$this->flushQuietly();
 

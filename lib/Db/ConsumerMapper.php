@@ -72,6 +72,7 @@ class ConsumerMapper extends QBMapper implements ConsumerMapperInterface {
 	 *
 	 * @spec openspec/specs/auth-system/spec.md
 	 */
+	#[\Override]
 	public function insert(Entity $entity): Entity {
 		$this->byName->forget();
 		$this->sealConfiguration(entity: $entity);
@@ -91,6 +92,7 @@ class ConsumerMapper extends QBMapper implements ConsumerMapperInterface {
 	 *
 	 * @spec openspec/specs/auth-system/spec.md
 	 */
+	#[\Override]
 	public function update(Entity $entity): Entity {
 		$this->byName->forget();
 		$this->sealConfiguration(entity: $entity);
@@ -149,6 +151,7 @@ class ConsumerMapper extends QBMapper implements ConsumerMapperInterface {
 	 *
 	 * @return Entity The consumer.
 	 */
+	#[\Override]
 	protected function mapRowToEntity(array $row): Entity {
 		$stored = ($row['authorization_configuration'] ?? null);
 		if ($this->secrets !== null && is_string($stored) === true && $stored !== '') {
@@ -168,6 +171,7 @@ class ConsumerMapper extends QBMapper implements ConsumerMapperInterface {
 	 *
 	 * @return Consumer The found Consumer entity
 	 */
+	#[\Override]
 	public function find(int $id): Consumer {
 		$qb = $this->db->getQueryBuilder();
 
@@ -191,6 +195,7 @@ class ConsumerMapper extends QBMapper implements ConsumerMapperInterface {
 	 *
 	 * @spec exclude Persistence primitive: builds the ListQuery and delegates to findPage().
 	 */
+	#[\Override]
 	public function findAll(?int $limit = null, ?int $offset = null, ?array $filters = []): array {
 		if (self::isIssuerLookup(page: [$limit, $offset], filters: ($filters ?? [])) === true) {
 			return $this->findByName(name: $filters['name']);
@@ -272,6 +277,7 @@ class ConsumerMapper extends QBMapper implements ConsumerMapperInterface {
 	 *
 	 * @spec exclude Persistence primitive: a paged column-filter read with no behaviour of its own.
 	 */
+	#[\Override]
 	public function findPage(ListQuery $query): array {
 		$qb = $this->db->getQueryBuilder();
 
@@ -292,6 +298,7 @@ class ConsumerMapper extends QBMapper implements ConsumerMapperInterface {
 	 *
 	 * @return Consumer The newly created Consumer entity
 	 */
+	#[\Override]
 	public function createFromArray(array $object): Consumer {
 		$obj = new Consumer();
 		$obj->hydrate($object);
@@ -311,6 +318,7 @@ class ConsumerMapper extends QBMapper implements ConsumerMapperInterface {
 	 *
 	 * @return Consumer The updated Consumer entity
 	 */
+	#[\Override]
 	public function updateFromArray(int $id, array $object): Consumer {
 		$obj = $this->find(id: $id);
 		$obj->hydrate(object: $object);
@@ -323,6 +331,7 @@ class ConsumerMapper extends QBMapper implements ConsumerMapperInterface {
 	 *
 	 * @return int The total number of consumers in the database.
 	 */
+	#[\Override]
 	public function getTotalCallCount(): int {
 		$qb = $this->db->getQueryBuilder();
 

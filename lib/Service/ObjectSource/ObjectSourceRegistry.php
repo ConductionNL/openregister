@@ -1,11 +1,11 @@
 <?php
 
 /**
- * ObjectSourceRegistry — discovers and resolves ObjectSourceProvider
+ * ObjectSourceRegistry — discovers and resolves ObjectSourceProviderInterface
  * implementations registered at app bootstrap.
  *
  * Mirrors IntegrationRegistry's registration model: each app that ships an
- * ObjectSourceProvider calls `addProvider()` from its own `Application` boot
+ * ObjectSourceProviderInterface calls `addProvider()` from its own `Application` boot
  * hook. The registry is a single per-request shared service so every app sees
  * the same instance. Duplicate ids follow a first-wins policy and log a warning
  * (matching the integration-registry collision policy).
@@ -40,16 +40,17 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\ObjectSource;
 
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectSourceProviderInterface;
 
 /**
- * Registry of all ObjectSourceProvider implementations on this NC instance.
+ * Registry of all ObjectSourceProviderInterface implementations on this NC instance.
  */
 class ObjectSourceRegistry {
 
 	/**
 	 * Registered providers, keyed by id.
 	 *
-	 * @var array<string, ObjectSourceProvider>
+	 * @var array<string, ObjectSourceProviderInterface>
 	 */
 	private array $providers = [];
 
@@ -84,13 +85,13 @@ class ObjectSourceRegistry {
 	 *
 	 * Duplicate id: first registration wins, second logs a warning.
 	 *
-	 * @param ObjectSourceProvider $provider The provider to register.
+	 * @param ObjectSourceProviderInterface $provider The provider to register.
 	 *
 	 * @return bool True when accepted, false when rejected (duplicate id).
 	 *
 	 * @spec openspec/changes/object-source-providers/tasks.md#task-1.2
 	 */
-	public function addProvider(ObjectSourceProvider $provider): bool {
+	public function addProvider(ObjectSourceProviderInterface $provider): bool {
 		// Pending loaders go first, so the order of registration (and with it
 		// first-wins on a duplicate id) is the same as when they ran eagerly.
 		$this->runLoaders();
@@ -113,7 +114,7 @@ class ObjectSourceRegistry {
 	/**
 	 * Replace the entire provider set in one call (test seam).
 	 *
-	 * @param array<int, ObjectSourceProvider> $providers Provider instances.
+	 * @param array<int, ObjectSourceProviderInterface> $providers Provider instances.
 	 *
 	 * @return void
 	 *
@@ -132,11 +133,11 @@ class ObjectSourceRegistry {
 	 *
 	 * @param string $id The provider id (e.g. 'caldav-vtodo').
 	 *
-	 * @return ObjectSourceProvider|null Provider, or null when unknown.
+	 * @return ObjectSourceProviderInterface|null Provider, or null when unknown.
 	 *
 	 * @spec openspec/changes/object-source-providers/tasks.md#task-1.2
 	 */
-	public function get(string $id): ?ObjectSourceProvider {
+	public function get(string $id): ?ObjectSourceProviderInterface {
 		$this->runLoaders();
 		return $this->providers[$id] ?? null;
 	}//end get()
@@ -144,7 +145,7 @@ class ObjectSourceRegistry {
 	/**
 	 * List every registered provider, irrespective of isEnabled().
 	 *
-	 * @return array<int, ObjectSourceProvider>
+	 * @return array<int, ObjectSourceProviderInterface>
 	 *
 	 * @spec openspec/changes/object-source-providers/tasks.md#task-1.2
 	 */

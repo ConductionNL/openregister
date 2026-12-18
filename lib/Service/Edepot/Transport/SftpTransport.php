@@ -64,6 +64,7 @@ class SftpTransport implements SftpTransportInterface {
 	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-system-must-assemble-sip-packages-for-e-depot-transfer
 	 * @spec openspec/specs/edepot-transfer/spec.md
 	 */
+	#[\Override]
 	public function send(string $sipFilePath, array $config): TransportResult {
 		$this->logger->info(
 			message: '[SftpTransport] Starting SFTP transfer',
@@ -132,6 +133,7 @@ class SftpTransport implements SftpTransportInterface {
 	 *
 	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-system-must-assemble-sip-packages-for-e-depot-transfer
 	 */
+	#[\Override]
 	public function testConnection(array $config): bool {
 		try {
 			$this->validateConfig(config: $config);
@@ -151,6 +153,7 @@ class SftpTransport implements SftpTransportInterface {
 	 *
 	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-system-must-assemble-sip-packages-for-e-depot-transfer
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'sftp';
 	}//end getName()

@@ -11,11 +11,19 @@
 import ObjectsTab from './ObjectsTab.vue'
 import { subjectLineText } from '../composables/useSubjectLine.js'
 
-jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn(), delete: jest.fn(), post: jest.fn() } }))
-jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showSuccess: jest.fn() }))
+jest.mock('@nextcloud/axios', () => ({
+	__esModule: true,
+	default: { get: jest.fn(), delete: jest.fn(), post: jest.fn() },
+}))
+jest.mock('@nextcloud/dialogs', () => ({
+	showError: jest.fn(),
+	showSuccess: jest.fn(),
+}))
 jest.mock('@nextcloud/l10n', () => ({
-	translate: (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (all, key) => vars[key] ?? all),
-	translatePlural: (app, one, many, count) => (count === 1 ? one : many).replace('%n', count),
+	translate: (app, text, vars = {}) =>
+		text.replace(/\{(\w+)\}/g, (all, key) => vars[key] ?? all),
+	translatePlural: (app, one, many, count) =>
+		(count === 1 ? one : many).replace('%n', count),
 }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
 jest.mock('@nextcloud/vue', () => ({}))
@@ -31,14 +39,26 @@ jest.mock('../icons.js', () => ({ schemaIconComponent: jest.fn() }))
  */
 function tab(state = {}) {
 	const emitted = []
-	const ctx = { ...ObjectsTab.data.call({}), kindNames: {}, emitted, $emit: (...args) => emitted.push(args), ...state }
+	const ctx = {
+		...ObjectsTab.data.call({}),
+		kindNames: {},
+		emitted,
+		$emit: (...args) => emitted.push(args),
+		...state,
+	}
 	for (const [name, method] of Object.entries(ObjectsTab.methods)) {
 		ctx[name] = method.bind(ctx)
 	}
 	return ctx
 }
 
-const CASE = { uuid: 'c1', schema: 'Case', schemaId: 49, register: 27, identifier: '2026-4871' }
+const CASE = {
+	uuid: 'c1',
+	schema: 'Case',
+	schemaId: 49,
+	register: 27,
+	identifier: '2026-4871',
+}
 
 describe('ObjectsTab kind of a connected item', () => {
 	it('reads the section name for the schema, else the stored title', () => {
@@ -50,13 +70,24 @@ describe('ObjectsTab kind of a connected item', () => {
 
 	it('hands the items on with their kind, and again when the names arrive', () => {
 		const ctx = tab({ objects: [CASE, { uuid: 'bare' }] })
-		expect(ctx.namedObjects()).toEqual([{ ...CASE, kind: 'Case' }, { uuid: 'bare' }])
+		expect(ctx.namedObjects()).toEqual([
+			{ ...CASE, kind: 'Case' },
+			{ uuid: 'bare' },
+		])
 		ctx.kindNames = { 49: 'Zaak' }
 		ObjectsTab.watch.kindNames.call(ctx)
-		expect(ctx.emitted).toEqual([['objects', [{ ...CASE, kind: 'Zaak' }, { uuid: 'bare' }]]])
+		expect(ctx.emitted).toEqual([
+			['objects', [{ ...CASE, kind: 'Zaak' }, { uuid: 'bare' }]],
+		])
 	})
 
 	it('names the kind in the line under the subject', () => {
-		expect(subjectLineText(1, 'Postvak in', [{ ...CASE, kind: 'Zaak' }])).toBe('1 message · Postvak in · connected to zaak #2026-4871')
+		expect(
+			subjectLineText({
+				messages: 1,
+				mailbox: 'Postvak in',
+				connected: [{ ...CASE, kind: 'Zaak' }],
+			}),
+		).toBe('1 message · Postvak in · connected to zaak #2026-4871')
 	})
 })

@@ -93,6 +93,7 @@ final class McpToolClient implements McpToolCallerInterface {
 	 *
 	 * @spec openspec/specs/flow-mcp/spec.md#requirement-a-flow-step-calls-a-tool-on-an-external-mcp-server-req-fmcp-002
 	 */
+	#[\Override]
 	public function callTool(McpToolCall $call): array {
 		$this->assertServerUrl(serverUrl: $call->endpoint->url);
 		$post = $this->transport(endpoint: $call->endpoint);

@@ -28,7 +28,11 @@ jest.mock('@nextcloud/vue', () => {
 		name,
 		inheritAttrs: false,
 		render() {
-			return h(`x-${name}`, {}, [this.$slots.default?.(), this.$slots.icon?.(), this.$slots.actions?.()])
+			return h(`x-${name}`, {}, [
+				this.$slots.default?.(),
+				this.$slots.icon?.(),
+				this.$slots.actions?.(),
+			])
 		},
 	})
 	return {
@@ -43,8 +47,16 @@ jest.mock('@nextcloud/vue', () => {
 			render() {
 				const { options = [], modelValue } = this.$attrs
 				return h('x-NcSelect', { id: this.$attrs.inputId }, [
-					...options.map((option) => h('div', { class: 'option' }, this.$slots.option(option))),
-					modelValue ? h('div', { class: 'selected' }, this.$slots['selected-option'](modelValue)) : null,
+					...options.map((option) =>
+						h('div', { class: 'option' }, this.$slots.option(option)),
+					),
+					modelValue
+						? h(
+								'div',
+								{ class: 'selected' },
+								this.$slots['selected-option'](modelValue),
+							)
+						: null,
 				])
 			},
 		},
@@ -73,7 +85,13 @@ jest.mock('../../store/store.js', () => ({
 }))
 
 const ORGANISATIONS = [
-	{ uuid: 'o-1', name: 'Gemeente A', description: 'The town hall', users: ['ann', 'bob'], isDefault: true },
+	{
+		uuid: 'o-1',
+		name: 'Gemeente A',
+		description: 'The town hall',
+		users: ['ann', 'bob'],
+		isDefault: true,
+	},
 	{ uuid: 'o-2', name: 'Waterschap B' },
 ]
 
@@ -85,15 +103,21 @@ const ORGANISATIONS = [
 async function dialog() {
 	const stores = jest.requireMock('../../store/store.js')
 	stores.organisationStore.searchOrganisations.mockResolvedValue(ORGANISATIONS)
-	global.fetch = jest.fn(() => Promise.resolve({
-		ok: true,
-		json: () => Promise.resolve({ ocs: { data: { users: ['bob', 'carl'] } } }),
-	}))
+	global.fetch = jest.fn(() =>
+		Promise.resolve({
+			ok: true,
+			json: () =>
+				Promise.resolve({ ocs: { data: { users: ['bob', 'carl'] } } }),
+		}),
+	)
 	const { translate: t, translatePlural: n } = jest.requireMock('@nextcloud/l10n')
 	const bindings = { ...JoinOrganisation.components, ...stores, t, n }
-	const wrapper = mount({ ...JoinOrganisation, setup: () => bindings }, {
-		global: { config: { warnHandler: () => {} } },
-	})
+	const wrapper = mount(
+		{ ...JoinOrganisation, setup: () => bindings },
+		{
+			global: { config: { warnHandler: () => {} } },
+		},
+	)
 	await flushPromises()
 	return wrapper
 }
@@ -106,7 +130,9 @@ async function dialog() {
  * @return {object} The select component
  */
 function select(wrapper, id) {
-	return wrapper.findAllComponents({ name: 'NcSelect' }).find((item) => item.vm.$attrs.inputId === id)
+	return wrapper
+		.findAllComponents({ name: 'NcSelect' })
+		.find((item) => item.vm.$attrs.inputId === id)
 }
 
 /**
@@ -116,7 +142,9 @@ function select(wrapper, id) {
  * @return {object} The button component, or undefined once it is hidden
  */
 function addButton(wrapper) {
-	return wrapper.findAllComponents({ name: 'NcButton' }).find((item) => item.text().includes('Add user'))
+	return wrapper
+		.findAllComponents({ name: 'NcButton' })
+		.find((item) => item.text().includes('Add user'))
 }
 
 let consoleError
@@ -136,27 +164,49 @@ afterEach(() => {
 describe('JoinOrganisation options', () => {
 	it('shows each organisation with its badge, description and member count', async () => {
 		const wrapper = await dialog()
-		const options = select(wrapper, 'organisation-select').findAll('.organisation-option')
-		expect(options.map((option) => ({
-			name: option.find('.organisation-name').text(),
-			isDefault: option.find('.badge-default').exists(),
-			description: option.find('.organisation-description').exists()
-				? option.find('.organisation-description').text()
-				: null,
-			meta: option.find('.organisation-meta').text(),
-		}))).toEqual([
-			{ name: 'Gemeente A', isDefault: true, description: 'The town hall', meta: 't:2 members' },
-			{ name: 'Waterschap B', isDefault: false, description: null, meta: 't:0 members' },
+		const options = select(wrapper, 'organisation-select').findAll(
+			'.organisation-option',
+		)
+		expect(
+			options.map((option) => ({
+				name: option.find('.organisation-name').text(),
+				isDefault: option.find('.badge-default').exists(),
+				description: option.find('.organisation-description').exists()
+					? option.find('.organisation-description').text()
+					: null,
+				meta: option.find('.organisation-meta').text(),
+			})),
+		).toEqual([
+			{
+				name: 'Gemeente A',
+				isDefault: true,
+				description: 'The town hall',
+				meta: 't:2 members',
+			},
+			{
+				name: 'Waterschap B',
+				isDefault: false,
+				description: null,
+				meta: 't:0 members',
+			},
 		])
 	})
 
 	it('shows each user with display name and id, the current user selected', async () => {
 		const wrapper = await dialog()
 		const users = select(wrapper, 'user-select')
-		expect(users.findAll('.user-option').map((option) => [
-			option.find('.user-name').text(),
-			option.find('.user-id').text(),
-		])).toEqual([['Ann', 'ann'], ['bob', 'bob'], ['carl', 'carl']])
+		expect(
+			users
+				.findAll('.user-option')
+				.map((option) => [
+					option.find('.user-name').text(),
+					option.find('.user-id').text(),
+				]),
+		).toEqual([
+			['Ann', 'ann'],
+			['bob', 'bob'],
+			['carl', 'carl'],
+		])
 		expect(users.find('.selected').text()).toBe('Ann')
 	})
 
@@ -175,12 +225,21 @@ describe('JoinOrganisation searches and selections', () => {
 		jest.useFakeTimers()
 		const wrapper = await dialog()
 		const { organisationStore } = jest.requireMock('../../store/store.js')
-		organisationStore.searchOrganisations.mockResolvedValueOnce([{ uuid: 'o-9', name: 'Found' }])
+		organisationStore.searchOrganisations.mockResolvedValueOnce([
+			{ uuid: 'o-9', name: 'Found' },
+		])
 		select(wrapper, 'organisation-select').vm.$emit('search', '  Fou ')
 		await jest.advanceTimersByTimeAsync(500)
 		await flushPromises()
-		expect(organisationStore.searchOrganisations).toHaveBeenLastCalledWith('Fou', 20, 0)
-		expect(select(wrapper, 'organisation-select').findAll('.organisation-name').map((n) => n.text())).toEqual(['Found'])
+		expect(organisationStore.searchOrganisations).toHaveBeenLastCalledWith(
+			'Fou',
+			{ limit: 20, offset: 0 },
+		)
+		expect(
+			select(wrapper, 'organisation-select')
+				.findAll('.organisation-name')
+				.map((n) => n.text()),
+		).toEqual(['Found'])
 	})
 
 	it('searches users after the debounce, from the select', async () => {
@@ -199,11 +258,16 @@ describe('JoinOrganisation searches and selections', () => {
 		const wrapper = await dialog()
 		const [, second] = wrapper.vm.organisationOptions
 		select(wrapper, 'organisation-select').vm.$emit('update:modelValue', second)
-		select(wrapper, 'user-select').vm.$emit('update:modelValue', { id: 'bob', displayName: 'bob' })
+		select(wrapper, 'user-select').vm.$emit('update:modelValue', {
+			id: 'bob',
+			displayName: 'bob',
+		})
 		await flushPromises()
 		expect(wrapper.vm.selectedOrganisation).toBe(second)
 		expect(wrapper.vm.selectedUser).toEqual({ id: 'bob', displayName: 'bob' })
-		expect(select(wrapper, 'organisation-select').find('.selected').text()).toBe('Waterschap B')
+		expect(select(wrapper, 'organisation-select').find('.selected').text()).toBe(
+			'Waterschap B',
+		)
 	})
 })
 
@@ -219,14 +283,18 @@ describe('JoinOrganisation adding', () => {
 	it('adds the user from the button, then shows success and hides the form', async () => {
 		jest.useFakeTimers()
 		const wrapper = await dialog()
-		const { organisationStore, navigationStore } = jest.requireMock('../../store/store.js')
+		const { organisationStore, navigationStore } = jest.requireMock(
+			'../../store/store.js',
+		)
 		organisationStore.joinOrganisation.mockResolvedValue({})
 		wrapper.vm.selectedOrganisation = wrapper.vm.organisationOptions[0]
 		await flushPromises()
 		await addButton(wrapper).vm.$attrs.onClick()
 		await flushPromises()
 		expect(organisationStore.joinOrganisation).toHaveBeenCalledWith('o-1', 'ann')
-		expect(wrapper.text()).toContain('t:Successfully added user to organisation: Gemeente A')
+		expect(wrapper.text()).toContain(
+			't:Successfully added user to organisation: Gemeente A',
+		)
 		expect(wrapper.find('.selection-section').exists()).toBe(false)
 		expect(addButton(wrapper)).toBeUndefined()
 		expect(navigationStore.setModal).not.toHaveBeenCalled()
@@ -237,7 +305,9 @@ describe('JoinOrganisation adding', () => {
 	it('shows the refusal the store reports', async () => {
 		const wrapper = await dialog()
 		const { organisationStore } = jest.requireMock('../../store/store.js')
-		organisationStore.joinOrganisation.mockRejectedValue(new Error('Already a member'))
+		organisationStore.joinOrganisation.mockRejectedValue(
+			new Error('Already a member'),
+		)
 		wrapper.vm.selectedOrganisation = wrapper.vm.organisationOptions[0]
 		await flushPromises()
 		await addButton(wrapper).vm.$attrs.onClick()

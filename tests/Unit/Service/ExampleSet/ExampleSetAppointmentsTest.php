@@ -145,6 +145,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @uses \OCA\OpenRegister\Service\ObjectLinkSeeds
  * @uses \OCA\OpenRegister\Service\Task\TaskSeeds
  * @uses \OCA\OpenRegister\Db\Flow\FlowSelection
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ExampleSetAppointmentsTest extends ExampleSetTestCase {
 	/**

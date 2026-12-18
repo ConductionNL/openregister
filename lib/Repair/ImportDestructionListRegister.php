@@ -81,6 +81,7 @@ class ImportDestructionListRegister extends AbstractRegisterImportStep {
 	 * @spec openspec/specs/retention-management/spec.md
 	 *   (Requirement: OpenRegister ships a register for destruction lists)
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Import OpenRegister destruction-list register';
 	}//end getName()

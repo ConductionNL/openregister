@@ -39,6 +39,7 @@ class WorkSubjectRenderer extends SubjectRenderer {
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
+	#[\Override]
 	public function render(INotification $notification, IL10N $l): ?INotification {
 		return match ($notification->getSubject()) {
 			'configuration_update_available' => $this->configurationUpdate(notification: $notification, l: $l),

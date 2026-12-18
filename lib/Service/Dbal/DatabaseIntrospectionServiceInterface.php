@@ -49,6 +49,7 @@ interface DatabaseIntrospectionServiceInterface extends DatabaseIntrospectionInt
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
+	#[\Override]
 	public function introspect(SourceInterface $source): array;
 
 	/**
@@ -64,5 +65,6 @@ interface DatabaseIntrospectionServiceInterface extends DatabaseIntrospectionInt
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
+	#[\Override]
 	public function listTables(SourceInterface $source): array;
 }//end interface

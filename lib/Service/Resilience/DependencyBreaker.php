@@ -52,6 +52,7 @@ final class DependencyBreaker implements DependencyBreakerInterface {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function allow(string $key): void {
 		$this->breakers->breaker()->allow(key: $key);
 	}//end allow()
@@ -64,6 +65,7 @@ final class DependencyBreaker implements DependencyBreakerInterface {
 	 *
 	 * @return mixed What the call returned.
 	 */
+	#[\Override]
 	public function call(string $key, callable $call): mixed {
 		return $this->breakers->breaker()->call(key: $key, call: $call);
 	}//end call()
@@ -75,6 +77,7 @@ final class DependencyBreaker implements DependencyBreakerInterface {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function recordSuccess(string $key): void {
 		$this->breakers->breaker()->recordSuccess(key: $key);
 	}//end recordSuccess()
@@ -87,6 +90,7 @@ final class DependencyBreaker implements DependencyBreakerInterface {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function recordFailure(string $key, ?int $retryAfter = null): void {
 		$this->breakers->breaker()->recordFailure(key: $key, retryAfter: $retryAfter);
 	}//end recordFailure()
@@ -96,6 +100,7 @@ final class DependencyBreaker implements DependencyBreakerInterface {
 	 *
 	 * @return string The key.
 	 */
+	#[\Override]
 	public function llmKey(): string {
 		return BreakerKeys::llmKey();
 	}//end llmKey()
@@ -107,6 +112,7 @@ final class DependencyBreaker implements DependencyBreakerInterface {
 	 *
 	 * @return string The key.
 	 */
+	#[\Override]
 	public function webhookKey(string $host): string {
 		return BreakerKeys::webhookKey(host: $host);
 	}//end webhookKey()
@@ -118,6 +124,7 @@ final class DependencyBreaker implements DependencyBreakerInterface {
 	 *
 	 * @return string The key.
 	 */
+	#[\Override]
 	public function sourceKey(string|int $sourceId): string {
 		return BreakerKeys::sourceKey(sourceId: $sourceId);
 	}//end sourceKey()

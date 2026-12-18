@@ -21,7 +21,7 @@
 namespace OCA\OpenRegister\Controller;
 
 use Exception;
-use OCA\OpenRegister\Kernel\Contracts\GitHubClientInterface;
+use OCA\OpenRegister\Kernel\Contracts\GitHub\GitHubTokensInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -46,9 +46,9 @@ class UserSettingsController extends Controller {
 	/**
 	 * GitHub service instance.
 	 *
-	 * @var GitHubClientInterface The GitHub service instance.
+	 * @var GitHubTokensInterface The GitHub service instance.
 	 */
-	private GitHubClientInterface $gitHubService;
+	private GitHubTokensInterface $gitHubService;
 
 	/**
 	 * User session instance.

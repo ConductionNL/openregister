@@ -54,6 +54,7 @@ class InvalidPackDefinitionException extends MigrationPackRefusedException {
 	 *
 	 * @spec openspec/specs/migration-mapping-packs/spec.md#the-system-must-validate-migration-pack-definitions-structurally-before-storing-them
 	 */
+	#[\Override]
 	public function getErrors(): array {
 		return array_values($this->errors);
 	}//end getErrors()

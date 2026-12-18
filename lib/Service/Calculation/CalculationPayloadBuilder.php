@@ -86,6 +86,7 @@ class CalculationPayloadBuilder implements CalculationPayloadBuilderInterface {
 	 * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-deadline-escalation/spec.md
 	 *   (Requirement: Time-dependent calculated fields re-evaluate without object writes)
 	 */
+	#[\Override]
 	public function build(ObjectEntity $object, Schema $schema): array {
 		$data = (new CalculationPayload())->withSelf(data: $object->getObject(), entity: $object);
 		$run  = new PayloadBuildRun(object: $object, schema: $schema);
@@ -151,6 +152,7 @@ class CalculationPayloadBuilder implements CalculationPayloadBuilderInterface {
 	 * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-deadline-escalation/spec.md
 	 *   (Requirement: Time-dependent calculated fields re-evaluate without object writes)
 	 */
+	#[\Override]
 	public function stripSyntheticKeys(array $data): array {
 		unset($data['@self'], $data['@ref'], $data['@aggregate'], $data[self::UNRESOLVED_KEY]);
 
@@ -171,6 +173,7 @@ class CalculationPayloadBuilder implements CalculationPayloadBuilderInterface {
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
+	#[\Override]
 	public function unresolvedReferencesUsedBy(array $payload, mixed $expression): array {
 		$unresolved = ($payload[self::UNRESOLVED_KEY] ?? []);
 		if (is_array($unresolved) === false || $unresolved === []) {

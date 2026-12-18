@@ -38,6 +38,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Db\RuleRunFilter
  * @uses   \OCA\OpenRegister\Db\RuleRunSelection
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class RuleRunMapperQueriesGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;

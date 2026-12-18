@@ -38,6 +38,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Confidentiality\ConfidentialityAnnotationValidator
  * @uses \OCA\OpenRegister\Service\Confidentiality\ConfidentialityRule
  * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ConfidentialityReadGateDeclaresTest extends TestCase {
 

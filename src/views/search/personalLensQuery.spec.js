@@ -25,11 +25,18 @@ describe('lensSearchParams', () => {
 	})
 
 	it('drops the column sort for Recent, which owns the order', () => {
-		expect(lensSearchParams(2)).toEqual({ ...CLEARED, _recent: true, _order: null })
+		expect(lensSearchParams(2)).toEqual({
+			...CLEARED,
+			_recent: true,
+			_order: null,
+		})
 	})
 
 	it('follows the lenses the page passes', () => {
-		expect(lensSearchParams(1, ['unread'])).toEqual({ ...CLEARED, _unread: true })
+		expect(lensSearchParams(1, ['unread'])).toEqual({
+			...CLEARED,
+			_unread: true,
+		})
 	})
 
 	it('clears every lens for an index the tabs do not have', () => {

@@ -24,6 +24,14 @@ use RuntimeException;
  * REQ-I18N-BE-001 (openregister#1904).
  *
  * @covers \OCA\OpenRegister\Middleware\ErrorMessageTranslationMiddleware
+ *
+ * @uses \OCA\OpenRegister\Service\ObjectSource\DbalWriteException
+ * @uses \OCA\OpenRegister\Exception\ObjectStateMarker
+ * @uses \OCA\OpenRegister\Exception\SchemaImportException
+ * @uses \OCA\OpenRegister\Service\CapturedTime
+ * @uses \OCA\OpenRegister\Db\Flow\FlowShares
+ * @uses \OCA\OpenRegister\Exception\ObjectExistsException
+ * @uses \OCA\OpenRegister\Service\Schema\SchemaChangeNote
  */
 class ErrorMessageTranslationMiddlewareTest extends TestCase {
 
@@ -4719,5 +4727,96 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			}
 		}
 	}//end testTheControllerWrittenRefusalsAreTranslatedEverywhere()
+
+	/**
+	 * The save refusals a create or update answers with 403 (WriteFailureAnswer) are translated.
+	 *
+	 * A malformed data URI in a file property and a dry run against an externally
+	 * served schema reach the caller as `{"error": <message>}` with status 403,
+	 * so each message is a key in every backend catalogue (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheSaveInputRefusalsAreTranslatedEverywhere(): void {
+		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
+		);
+		$middleware = new ErrorMessageTranslationMiddleware(l10n: $l10n);
+
+		$keys = [
+			'Invalid data URI format',
+			'Invalid base64 content in data URI',
+			'Invalid base64 content',
+			'A dry run cannot preview a write to a schema served from an external source.',
+		];
+		foreach ($keys as $key) {
+			$out = $middleware->afterController(null, 'x', new JSONResponse(['error' => $key], 403));
+			$this->assertSame($nl[$key], $out->getData()['error'], $key);
+			$this->assertNotSame($key, $out->getData()['error'], $key);
+
+			foreach (glob(__DIR__ . '/../../../l10n/*.json') as $file) {
+				$translations = json_decode((string)file_get_contents($file), true)['translations'];
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file));
+				}
+			}
+		}
+	}//end testTheSaveInputRefusalsAreTranslatedEverywhere()
+
+	/**
+	 * The file property refusals of the object save path (upload guard, file property handler, uploaded file
+	 * reader) reach the caller through WriteFailureAnswer as `{"error": <message>}` with status 403; each is a
+	 * template, read in the Dutch catalogue's words with its values in place, and translated in every backend
+	 * locale but English (#1904).
+	 *
+	 * @return void
+	 */
+	public function testTheFilePropertyRefusalsAreTranslatedEverywhere(): void {
+		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
+		);
+		$middleware = new ErrorMessageTranslationMiddleware(l10n: $l10n);
+
+		$cases = [
+			['File at %s contains script shebang. Script files are blocked for security reasons.', ['attachment']],
+			['File at %s contains PHP code. PHP files are blocked for security reasons.', ['attachments[2]']],
+			["File at %s has invalid type '%s'. Allowed types: %s", ['attachment', 'text/html', 'application/pdf, image/png']],
+			['File at %s exceeds maximum size (%s bytes). File size: %s bytes', ['attachment', '1048576', '2097152']],
+			[
+				'File at %s is an executable file (.%s). Executable files are blocked for security reasons. '
+				. 'Allowed formats: documents, images, archives, data files.',
+				['attachment', 'exe'],
+			],
+			["File at %s has executable MIME type '%s'. Executable files are blocked for security reasons.", ['attachment', 'application/x-msdownload']],
+			['File at %s contains executable code (%s). Executable files are blocked for security reasons.', ['attachment', 'ELF']],
+			["File property '%s' only accepts files in the object's folder", ['attachment']],
+			["Property '%s' is configured as array but received non-array value", ['attachments']],
+			["Unsupported file input type for property '%s'", ['attachment']],
+			["File object for property '%s' has no downloadable URL", ['attachment']],
+			['Unable to fetch file from URL: %s', ['https://example.com/a%20b.pdf']],
+			["Failed to read uploaded file for field '%s'", ['attachment']],
+		];
+		foreach ($cases as [$key, $values]) {
+			$this->assertContains($key, ErrorMessageTranslationMiddleware::TEMPLATES, $key);
+			$sent = vsprintf($key, $values);
+			$out  = $middleware->afterController(null, 'x', new JSONResponse(['error' => $sent], 403));
+			$this->assertSame(vsprintf($nl[$key], $values), $out->getData()['error'], $key);
+			$this->assertNotSame($sent, $out->getData()['error'], $key);
+
+			foreach (glob(__DIR__ . '/../../../l10n/*.json') as $file) {
+				$translations = json_decode((string)file_get_contents($file), true)['translations'];
+				$this->assertArrayHasKey($key, $translations, basename($file));
+				if (basename($file) !== 'en.json') {
+					$this->assertNotSame($key, $translations[$key], basename($file));
+					$this->assertSame(substr_count($key, '%s'), substr_count($translations[$key], '%s'), basename($file));
+				}
+			}
+		}
+	}//end testTheFilePropertyRefusalsAreTranslatedEverywhere()
 
 }//end class

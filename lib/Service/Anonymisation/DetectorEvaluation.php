@@ -225,6 +225,7 @@ final class DetectorEvaluation implements JsonSerializable {
 	 *
 	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'method' => $this->method,

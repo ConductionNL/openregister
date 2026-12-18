@@ -56,6 +56,7 @@ final class NotificationDeclarationException extends Exception implements Declar
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
+	#[\Override]
 	public function getErrors(): array {
 		return $this->errors;
 	}//end getErrors()

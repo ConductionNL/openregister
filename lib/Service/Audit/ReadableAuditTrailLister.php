@@ -131,6 +131,7 @@ class ReadableAuditTrailLister implements ReadableAuditTrailListerInterface {
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-is-readable-within-a-callers-own-scope
 	 */
+	#[\Override]
 	public function page(?string $userId, TrailPageOptions $options=new TrailPageOptions()): array {
 		$limit  = max(1, min($options->limit, self::MAX_LIMIT));
 		$cursor = $options->cursor;
@@ -157,6 +158,7 @@ class ReadableAuditTrailLister implements ReadableAuditTrailListerInterface {
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-is-readable-within-a-callers-own-scope
 	 */
+	#[\Override]
 	public function query(array $filters = [], ?string $search = null): AuditTrailQuery {
 		return new AuditTrailQuery(filters: $filters, search: $search);
 	}//end query()

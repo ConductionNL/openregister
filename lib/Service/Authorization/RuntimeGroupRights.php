@@ -70,6 +70,7 @@ final class RuntimeGroupRights implements RuntimeGroupRightsInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-rules-an-app-projects-at-runtime-are-declared-rights-req-rpg-001
 	 */
+	#[\Override]
 	public function declare(string $appId, string $kind, string $slug, array $authorization): void {
 		$slug = strtolower(trim($slug));
 		if (self::isDeclarable(appId: $appId, kind: $kind, slug: $slug) === false) {
@@ -129,6 +130,7 @@ final class RuntimeGroupRights implements RuntimeGroupRightsInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-rules-an-app-projects-at-runtime-are-declared-rights-req-rpg-001
 	 */
+	#[\Override]
 	public function forApp(string $appId): array {
 		$decoded = json_decode($this->appConfig->getValueString('openregister', self::PREFIX . $appId, ''), true);
 		$declared = ['schemas' => [], 'registers' => []];

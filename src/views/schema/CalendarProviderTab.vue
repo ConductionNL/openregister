@@ -384,7 +384,10 @@ function providerDefaults() {
  */
 function filledOrDefault(config, defaults) {
 	return Object.fromEntries(
-		Object.entries(defaults).map(([key, fallback]) => [key, config[key] || fallback]),
+		Object.entries(defaults).map(([key, fallback]) => [
+			key,
+			config[key] || fallback,
+		]),
 	)
 }
 </script>

@@ -87,6 +87,7 @@ class MailMessageLinksListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/integration-email/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$account = $this->call(subject: $event, method: 'getAccount');
 		$accountId = $this->call(subject: $account, method: 'getId');

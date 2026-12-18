@@ -17,6 +17,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Flow\ExternalRecipientPolicy
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ExternalRecipientPolicyTest extends TestCase {
 

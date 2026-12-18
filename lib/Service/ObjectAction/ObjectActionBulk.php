@@ -73,6 +73,7 @@ class ObjectActionBulk implements ObjectActionBulkInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
 	 */
+	#[\Override]
 	public function start(ObjectActionSelection $selection, ObjectActionRequest $request): BulkJob {
 		$parameters = ['action' => $request->key, 'inputs' => $request->given, 'register' => $selection->register, 'schema' => $selection->schemaRef];
 

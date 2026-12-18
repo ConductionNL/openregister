@@ -16,13 +16,17 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Case\Interchange;
 use DOMDocument;
 use DOMXPath;
 use OCA\OpenRegister\Service\Case\Interchange\CmmnExport;
+use OCA\OpenRegister\Service\Case\Interchange\CmmnPlanWriter;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Which items land under which stage, and which get an item control.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(CmmnExport::class)]
+#[CoversClass(CmmnPlanWriter::class)]
 final class CmmnExportControlTest extends TestCase {
 
 	/**

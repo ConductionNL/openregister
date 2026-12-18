@@ -53,6 +53,7 @@ class IdempotentAnswerStore implements IdempotentAnswerStoreInterface {
 	 *
 	 * @spec openspec/specs/integration-registry/spec.md
 	 */
+	#[\Override]
 	public function bindingFor(string $subject, array $payload): string {
 		return $this->store->bindingFor(subject: $subject, payload: $payload);
 	}//end bindingFor()
@@ -67,6 +68,7 @@ class IdempotentAnswerStore implements IdempotentAnswerStoreInterface {
 	 *
 	 * @spec openspec/specs/integration-registry/spec.md
 	 */
+	#[\Override]
 	public function tryReserve(string $scope, string $key): bool {
 		try {
 			$this->store->reserve(scope: $scope, key: $key);
@@ -87,6 +89,7 @@ class IdempotentAnswerStore implements IdempotentAnswerStoreInterface {
 	 *
 	 * @spec openspec/specs/integration-registry/spec.md
 	 */
+	#[\Override]
 	public function release(string $scope, string $key): void {
 		$this->store->release(scope: $scope, key: $key);
 	}//end release()
@@ -102,6 +105,7 @@ class IdempotentAnswerStore implements IdempotentAnswerStoreInterface {
 	 *
 	 * @spec openspec/specs/integration-registry/spec.md
 	 */
+	#[\Override]
 	public function remembered(string $scope, string $key, string $binding): array {
 		try {
 			$answer = $this->store->answerFor(request: new IdempotentRequest(scope: $scope, key: $key, binding: $binding));
@@ -128,6 +132,7 @@ class IdempotentAnswerStore implements IdempotentAnswerStoreInterface {
 	 *
 	 * @spec openspec/specs/integration-registry/spec.md
 	 */
+	#[\Override]
 	public function remember(string $scope, string $key, string $binding, array $answer): void {
 		$this->store->keep(request: new IdempotentRequest(scope: $scope, key: $key, binding: $binding), response: $answer);
 	}//end remember()

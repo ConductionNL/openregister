@@ -22,10 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Handoff;
 
-use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Exception\HandoffException;
-use OCA\OpenRegister\Exception\NotAuthorizedException;
-use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectHandoffInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ParkedHandoffDrainInterface;
 
 /**
@@ -35,74 +31,10 @@ use OCA\OpenRegister\Kernel\Contracts\Integrations\ParkedHandoffDrainInterface;
  * handoff listeners call; the engine's internals stay on the class. Running
  * one handoff is the Kernel port it extends, widened here by the queue-drain
  * arguments.
+ *
+ * It is the union of HandoffExecutionInterface (run a declared handoff on an object) and
+ * HandoffAvailabilityInterface (list the handoffs available on an object, run one on behalf of an app), plus
+ * ParkedHandoffDrainInterface.
  */
-interface HandoffServiceInterface extends ObjectHandoffInterface, ParkedHandoffDrainInterface {
-
-	/**
-	 * Report, per declared handoff on the object's schema, whether it can run.
-	 *
-	 * @param HandoffSourceRef $ref The register and schema (slug or id) and the object id/uuid.
-	 *
-	 * @return array<int, array<string, mixed>> One availability record per declared handoff.
-	 *
-	 * @throws \Exception When the object cannot be read by the caller.
-	 *
-	 * @spec openspec/specs/semantic-object-handoff/spec.md
-	 */
-	public function listAvailability(HandoffSourceRef $ref): array;
-
-	/**
-	 * Execute one declared handoff on a source object, or park it in queue mode.
-	 *
-	 * @param string      $register      The source register slug or id.
-	 * @param string      $schema        The source schema slug or id.
-	 * @param string      $id            The source object id/uuid.
-	 * @param string      $handoffId     The declared handoff entry id.
-	 * @param bool        $deferred      True when draining a parked queue entry.
-	 * @param string|null $correlationId Correlation id to reuse (queue drain); minted when null.
-	 *
-	 * @return array<string, mixed> `{status: executed, ...}` or `{status: parked, ...}`.
-	 *
-	 * @throws HandoffException       For not-declared / provider-unavailable (hide mode).
-	 * @throws NotAuthorizedException When the caller lacks write-on-source or create-on-target.
-	 * @throws \Exception             Underlying write-path errors (surfaced after rollback).
-	 *
-	 * @spec openspec/specs/semantic-object-handoff/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A published signature consumer apps pass by name; splitting it breaks them.
-	 */
-	public function execute(
-		string $register,
-		string $schema,
-		string $id,
-		string $handoffId,
-		bool $deferred = false,
-		?string $correlationId = null,
-	): array;
-
-	/**
-	 * Execute a declared handoff unattended, as the app that declared it.
-	 *
-	 * @param string $appId     The declaring app's id.
-	 * @param string $register  The source register slug or id.
-	 * @param string $schema    The source schema slug or id.
-	 * @param string $id        The source object id/uuid.
-	 * @param string $handoffId The declared handoff entry id.
-	 *
-	 * @return array<string, mixed> The executed result.
-	 *
-	 * @spec openspec/specs/semantic-object-handoff/spec.md#requirement-an-unattended-handoff-runs-as-the-app-that-declared-it
-	 */
-	public function executeAsApp(string $appId, string $register, string $schema, string $id, string $handoffId): array;
-
-	/**
-	 * All `x-openregister-handoff` entries declared on a schema.
-	 *
-	 * @param Schema $schema The source schema.
-	 *
-	 * @return array<int, array<string, mixed>> The declared entries (empty when none).
-	 *
-	 * @spec openspec/specs/semantic-object-handoff/spec.md
-	 */
-	public function declaredHandoffs(Schema $schema): array;
+interface HandoffServiceInterface extends HandoffExecutionInterface, HandoffAvailabilityInterface, ParkedHandoffDrainInterface {
 }//end interface

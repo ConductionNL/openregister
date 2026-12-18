@@ -180,6 +180,7 @@ final class ObjectEventProxyListener implements IEventListener {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectEventSubscription is the request-wide subscription table every listener shares by design.
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$this->route(event: $event, subscriptions: ObjectEventSubscription::subscriptionsFor($event::class));
 
@@ -208,6 +209,9 @@ final class ObjectEventProxyListener implements IEventListener {
 	/**
 	 * Invoke the subscriptions of one slot that want the written object.
 	 *
+	 * Stops at the first listener that stops the event's propagation, the way
+	 * the dispatcher itself does between listeners.
+	 *
 	 * @param Event $event The dispatched event.
 	 * @param array<int, array{listener: string, registers: array<int,string>|null, schemas: array<int,string>|null}> $subscriptions Slot's.
 	 *
@@ -229,6 +233,11 @@ final class ObjectEventProxyListener implements IEventListener {
 			}
 
 			$listenerNs += $this->invoke(class: $subscription['listener'], event: $event);
+			if ($event->isPropagationStopped() === true) {
+				// Parity with Nextcloud's dispatcher: a listener that stops
+				// propagation (a refusing pre-save guard) ends the slot too.
+				break;
+			}
 		}
 
 		$this->traceTotals(start: $start, listenerNs: $listenerNs);

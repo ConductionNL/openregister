@@ -108,6 +108,7 @@ class ExampleSetRemover implements ExampleSetRemoverInterface {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-remove-deletes-exactly-what-the-install-made-req-exs-007
 	 * @spec openspec/specs/example-sets/spec.md#requirement-remove-deletes-what-the-set-wrote-even-in-an-archival-schema-and-says-why-anything-stays-req-exs-022
 	 */
+	#[\Override]
 	public function remove(string $set): array {
 		if ($this->lock !== null && $this->lock->hold(set: $set) === false) {
 			return ['installed' => true, 'removed' => [], 'left' => [], 'failed' => [$this->lock->busy(set: $set)]];

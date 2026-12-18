@@ -95,6 +95,7 @@ class SlotOccupantAuditListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-grant-may-name-a-role-slot-on-the-record-rather-than-a-principal-req-gsr-001
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof AbstractPersonLinkEvent) === false) {
 			return;

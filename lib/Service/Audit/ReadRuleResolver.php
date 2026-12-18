@@ -81,6 +81,7 @@ final class ReadRuleResolver implements ReadRuleResolverInterface {
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-a-read-entry-names-the-access-rule-that-let-the-reader-see-the-object
 	 */
+	#[\Override]
 	public function resolve(ObjectEntityInterface $object): ?ReadRuleMatch {
 		$schemaId = $object->getSchema();
 		if ($schemaId === null || $schemaId === '') {

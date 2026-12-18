@@ -43,23 +43,44 @@ test.describe('the records list opened by URL', () => {
 			},
 		})
 		const schema = await admin.post(`${API}/schemas`, {
-			data: { title: `e2e deep link ${RUN}`, description: 'e2e', properties: { titel: { type: 'string', title: 'Titel' } } },
+			data: {
+				title: `e2e deep link ${RUN}`,
+				description: 'e2e',
+				properties: { titel: { type: 'string', title: 'Titel' } },
+			},
 		})
-		expect(schema.ok(), `schema create failed: ${await schema.text()}`).toBeTruthy()
+		expect(
+			schema.ok(),
+			`schema create failed: ${await schema.text()}`,
+		).toBeTruthy()
 		schemaId = String((await schema.json()).id)
 		const register = await admin.post(`${API}/registers`, {
-			data: { title: `e2e deep link register ${RUN}`, description: 'e2e', schemas: [Number(schemaId)] },
+			data: {
+				title: `e2e deep link register ${RUN}`,
+				description: 'e2e',
+				schemas: [Number(schemaId)],
+			},
 		})
-		expect(register.ok(), `register create failed: ${await register.text()}`).toBeTruthy()
+		expect(
+			register.ok(),
+			`register create failed: ${await register.text()}`,
+		).toBeTruthy()
 		registerId = String((await register.json()).id)
-		const record = await admin.post(`${API}/objects/${registerId}/${schemaId}`, { data: { titel: `Melding ${RUN}` } })
-		expect(record.ok(), `record create failed: ${await record.text()}`).toBeTruthy()
+		const record = await admin.post(`${API}/objects/${registerId}/${schemaId}`, {
+			data: { titel: `Melding ${RUN}` },
+		})
+		expect(
+			record.ok(),
+			`record create failed: ${await record.text()}`,
+		).toBeTruthy()
 		recordId = String((await record.json()).id)
 	})
 
 	test.afterAll(async () => {
 		if (recordId !== '') {
-			await admin.delete(`${API}/objects/${registerId}/${schemaId}/${recordId}`)
+			await admin.delete(
+				`${API}/objects/${registerId}/${schemaId}/${recordId}`,
+			)
 		}
 		if (registerId !== '') {
 			await admin.delete(`${API}/registers/${registerId}`)
@@ -70,18 +91,32 @@ test.describe('the records list opened by URL', () => {
 		await admin.dispose()
 	})
 
-	test('lists the records, and asks for no object as a path segment', async ({ page }) => {
+	test('lists the records, and asks for no object as a path segment', async ({
+		page,
+	}) => {
 		const malformed: string[] = []
 		page.on('request', (request) => {
-			if (request.url().includes('object%20Object') || request.url().includes('[object Object]')) {
+			if (
+				request.url().includes('object%20Object')
+				|| request.url().includes('[object Object]')
+			) {
 				malformed.push(request.url())
 			}
 		})
 
-		await page.goto(`/index.php/apps/openregister/tables?register=${registerId}&schema=${schemaId}`, { waitUntil: 'domcontentloaded' })
+		await page.goto(
+			`/index.php/apps/openregister/tables?register=${registerId}&schema=${schemaId}`,
+			{ waitUntil: 'domcontentloaded' },
+		)
 
-		await expect(page.getByText(`Melding ${RUN}`).first(), 'the record is not listed').toBeVisible({ timeout: 30_000 })
+		await expect(
+			page.getByText(`Melding ${RUN}`).first(),
+			'the record is not listed',
+		).toBeVisible({ timeout: 30_000 })
 		await expect(page.getByText('An error occurred')).toHaveCount(0)
-		expect(malformed, 'a request carried a register or schema object in its URL').toEqual([])
+		expect(
+			malformed,
+			'a request carried a register or schema object in its URL',
+		).toEqual([])
 	})
 })

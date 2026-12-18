@@ -42,6 +42,7 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Service\Object\RenderRun
  * @uses \OCA\OpenRegister\Service\Object\RenderRuntime
  * @uses \OCA\OpenRegister\Service\Object\RowRedaction
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class RenderObjectEarlyReturnsTest extends TestCase {
 

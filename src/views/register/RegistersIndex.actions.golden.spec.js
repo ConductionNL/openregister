@@ -13,7 +13,6 @@ import {
 	registerStore,
 } from '../../store/store.js'
 
-
 jest.mock('@nextcloud/axios', () => ({ post: jest.fn() }))
 jest.mock('@nextcloud/dialogs', () => ({
 	showError: jest.fn(),
@@ -45,7 +44,12 @@ jest.mock('../../store/store.js', () => ({
 	schemaStore: { setSchemaItem: jest.fn() },
 }))
 
-const EXTERNAL = { id: 9, title: 'Remote config', sourceType: 'github', registers: [1] }
+const EXTERNAL = {
+	id: 9,
+	title: 'Remote config',
+	sourceType: 'github',
+	registers: [1],
+}
 
 /**
  * A list instance with the page's methods and a spied form dialog.
@@ -61,7 +65,10 @@ function page() {
 		downloadOas: jest.fn(),
 	}
 	for (const [name, method] of Object.entries(vm)) {
-		if (typeof method === 'function' && RegistersIndex.methods[name] === method) {
+		if (
+			typeof method === 'function'
+			&& RegistersIndex.methods[name] === method
+		) {
 			vm[name] = method.bind(vm)
 		}
 	}
@@ -85,22 +92,30 @@ beforeEach(() => {
 
 describe('RegistersIndex.registerActions', () => {
 	it('leaves edit and delete open for a free, empty register', () => {
-		expect(shown(page().registerActions({ id: 1, title: 'R' }))).toMatchSnapshot()
+		expect(
+			shown(page().registerActions({ id: 1, title: 'R' })),
+		).toMatchSnapshot()
 	})
 
 	it('locks edit for an externally managed register and names the configuration', () => {
 		configurationStore.configurationList = [EXTERNAL]
-		expect(shown(page().registerActions({ id: 1, title: 'R' }))).toMatchSnapshot()
+		expect(
+			shown(page().registerActions({ id: 1, title: 'R' })),
+		).toMatchSnapshot()
 	})
 
 	it('leaves edit open for a locally managed register', () => {
 		configurationStore.configurationList = [{ ...EXTERNAL, sourceType: 'local' }]
-		expect(shown(page().registerActions({ id: 1, title: 'R' }))).toMatchSnapshot()
+		expect(
+			shown(page().registerActions({ id: 1, title: 'R' })),
+		).toMatchSnapshot()
 	})
 
 	it('locks delete while objects are attached', () => {
 		expect(
-			shown(page().registerActions({ id: 1, title: 'R', stats: { total: 3 } })),
+			shown(
+				page().registerActions({ id: 1, title: 'R', stats: { total: 3 } }),
+			),
 		).toMatchSnapshot()
 	})
 

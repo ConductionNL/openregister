@@ -135,7 +135,7 @@ class ApiTokenSettingsController extends Controller {
 	 *
 	 * @psalm-return JSONResponse<200|500,
 	 *     array{error?: string, github_token?: string, gitlab_token?: string,
-	 *     gitlab_url?: string}, array<never, never>>
+	 *     gitlab_url?: string}, array{}>
 	 *
 	 * @spec openspec/specs/production-observability/spec.md
 	 */

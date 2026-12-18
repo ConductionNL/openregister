@@ -94,6 +94,7 @@ class SelectielijstReferenceResolver implements SelectielijstReferenceResolverIn
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
+	#[\Override]
 	public function isResolvable(string $url): bool {
 		$parts = parse_url($url);
 		if (is_array($parts) === false || ($parts['scheme'] ?? '') !== 'https' || isset($parts['user']) === true || isset($parts['port']) === true) {
@@ -116,6 +117,7 @@ class SelectielijstReferenceResolver implements SelectielijstReferenceResolverIn
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
+	#[\Override]
 	public function resolve(string $url): ?array {
 		if ($this->isResolvable(url: $url) === false) {
 			return null;

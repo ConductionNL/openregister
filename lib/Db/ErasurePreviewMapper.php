@@ -76,6 +76,7 @@ class ErasurePreviewMapper extends QBMapper implements ErasurePreviewMapperInter
 	 *
 	 * @throws DoesNotExistException When no such preview exists.
 	 */
+	#[\Override]
 	public function findByUuid(string $uuid): ErasurePreview {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -114,6 +115,7 @@ class ErasurePreviewMapper extends QBMapper implements ErasurePreviewMapperInter
 	 *
 	 * @return ErasurePreview The persisted preview.
 	 */
+	#[\Override]
 	public function createFromArray(array $data): ErasurePreview {
 		$preview = new ErasurePreview();
 		$preview->hydrate($data);
@@ -143,6 +145,7 @@ class ErasurePreviewMapper extends QBMapper implements ErasurePreviewMapperInter
 	 *
 	 * @return ErasurePreview The updated preview.
 	 */
+	#[\Override]
 	public function save(ErasurePreview $preview): ErasurePreview {
 		$preview->setUpdated(new DateTime());
 

@@ -158,6 +158,7 @@ class AuditRetentionResolver implements AuditRetentionResolverInterface {
 	 *                                                                 resolved expiry (null meaning "retain indefinitely") and the
 	 *                                                                 machine-readable token explaining which branch produced it.
 	 */
+	#[\Override]
 	public function resolve(ObjectEntity $object, DateTimeInterface $createdAt): array {
 		$retention = self::objectRetention(object: $object);
 

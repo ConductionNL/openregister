@@ -31,7 +31,10 @@ function textOf(value) {
 function addStep(steps, row) {
 	const node = textOf(row.flowNode)
 	if (node !== '' && !steps.has(node)) {
-		steps.set(node, Number.isInteger(row.flowStep) ? row.flowStep : Number.MAX_SAFE_INTEGER)
+		steps.set(
+			node,
+			Number.isInteger(row.flowStep) ? row.flowStep : Number.MAX_SAFE_INTEGER,
+		)
 	}
 }
 
@@ -66,7 +69,9 @@ function addRow(runs, row) {
 function listed({ run, steps, lastAt, changes }) {
 	return {
 		run,
-		nodes: [...steps.entries()].sort((a, b) => a[1] - b[1]).map(([node]) => node),
+		nodes: [...steps.entries()]
+			.sort((a, b) => a[1] - b[1])
+			.map(([node]) => node),
 		lastAt,
 		changes,
 	}

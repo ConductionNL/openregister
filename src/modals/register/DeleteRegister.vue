@@ -22,11 +22,21 @@ import { navigationStore, registerStore } from '../../store/store.js'
 		@confirm="deleteRegister()">
 		<p v-if="!success && registerStore.registerItem?.schemas.length === 0">
 			{{ t('openregister', 'Are you sure you want to permanently delete') }}
-			<b>{{ registerStore.registerItem?.title }}</b>? {{ t('openregister', 'This action cannot be undone.') }}
+			<b>{{ registerStore.registerItem?.title }}</b>?
+			{{ t('openregister', 'This action cannot be undone.') }}
 		</p>
 		<p v-if="!success && registerStore.registerItem?.schemas.length > 0">
-			{{ t('openregister', 'This register cannot be deleted because it still contains schemas. Delete all its schemas first.') }}
-			{{ t('openregister', 'Schemas in this register: {count}', { count: registerStore.registerItem?.schemas.length }) }}
+			{{
+				t(
+					'openregister',
+					'This register cannot be deleted because it still contains schemas. Delete all its schemas first.',
+				)
+			}}
+			{{
+				t('openregister', 'Schemas in this register: {count}', {
+					count: registerStore.registerItem?.schemas.length,
+				})
+			}}
 		</p>
 	</ConfirmDialogFrame>
 </template>
@@ -55,11 +65,13 @@ export default {
 				return
 			}
 			this.loading = true
-			settleConfirmRequest(
-				this,
-				registerStore.deleteRegister({ ...registerStore.registerItem }),
-				'Er is een fout opgetreden bij het verwijderen van het register',
-			)
+			settleConfirmRequest(this, {
+				request: registerStore.deleteRegister({
+					...registerStore.registerItem,
+				}),
+				failure:
+					'Er is een fout opgetreden bij het verwijderen van het register',
+			})
 		},
 	},
 }

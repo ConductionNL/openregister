@@ -95,6 +95,7 @@ class FlowRunStepMapper extends QBMapper implements FlowRunStepMapperInterface {
 	 *
 	 * @spec openspec/changes/flow-engine-unification/specs/flow-execution-history/spec.md
 	 */
+	#[\Override]
 	public function highestSequence(string $runUuid): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->selectAlias($qb->func()->max('sequence'), 'top')
@@ -122,6 +123,7 @@ class FlowRunStepMapper extends QBMapper implements FlowRunStepMapperInterface {
 	 *
 	 * @spec openspec/changes/flow-engine-unification/specs/flow-execution-history/spec.md
 	 */
+	#[\Override]
 	public function deleteByRun(string $runUuid): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->delete($this->getTableName())
@@ -189,6 +191,7 @@ class FlowRunStepMapper extends QBMapper implements FlowRunStepMapperInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
 	 */
+	#[\Override]
 	public function aggregatesByNode(string $flowId, string $organisation, DateTime $from, DateTime $to): array {
 
 		$qb = $this->db->getQueryBuilder();
@@ -221,6 +224,7 @@ class FlowRunStepMapper extends QBMapper implements FlowRunStepMapperInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
 	 */
+	#[\Override]
 	public function lastFinishedByRun(string $flowId, string $organisation, DateTime $from, DateTime $to): array {
 
 		$qb = $this->db->getQueryBuilder();

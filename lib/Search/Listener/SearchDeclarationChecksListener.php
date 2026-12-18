@@ -63,6 +63,7 @@ final class SearchDeclarationChecksListener implements IEventListener {
 	 *
 	 * @spec exclude schema save plumbing moved out of SchemaMapper, not a capability of its own
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof SchemaDeclarationChecksEvent) === false) {
 			return;

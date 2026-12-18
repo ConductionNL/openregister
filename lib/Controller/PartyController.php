@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Controller;
 use Exception;
 use OCA\OpenRegister\Controller\Support\PartyControllerServices;
 use OCA\OpenRegister\Controller\Support\PartyObjectAccess;
-use OCA\OpenRegister\Db\ContactLink;
+use OCA\OpenRegister\Kernel\Contracts\ContactLinkInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
@@ -334,9 +334,9 @@ class PartyController extends Controller {
 	 *
 	 * @param ObjectEntity $object The object, its update right already asked.
 	 *
-	 * @return ContactLink The link as stored.
+	 * @return ContactLinkInterface The link as stored.
 	 */
-	private function addParty(ObjectEntity $object): ContactLink {
+	private function addParty(ObjectEntity $object): ContactLinkInterface {
 		return $this->roles->addParty(
 			objectUuid: (string)$object->getUuid(),
 			registerId: (int)($object->getRegister() ?? 0),

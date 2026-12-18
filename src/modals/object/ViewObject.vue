@@ -100,7 +100,9 @@ import {
 												<th
 													scope="col"
 													class="tableColumnConstrained">
-													{{ t('openregister', 'Property') }}
+													{{
+														t('openregister', 'Property')
+													}}
 												</th>
 												<th
 													scope="col"
@@ -125,7 +127,10 @@ import {
 													'non-editable-row':
 														!isPropertyEditable(
 															key,
-															propertyValue(key, value),
+															propertyValue(
+																key,
+																value,
+															),
 														),
 													...getPropertyValidationClass(
 														key,
@@ -186,13 +191,19 @@ import {
 															v-else-if="
 																!isPropertyEditable(
 																	key,
-																	propertyValue(key, value),
+																	propertyValue(
+																		key,
+																		value,
+																	),
 																)
 															"
 															:title="
 																getEditabilityWarning(
 																	key,
-																	propertyValue(key, value),
+																	propertyValue(
+																		key,
+																		value,
+																	),
 																)
 															"
 															class="validation-icon lock-icon"
@@ -218,7 +229,10 @@ import {
 															selectedProperty === key
 															&& isPropertyEditable(
 																key,
-																propertyValue(key, value),
+																propertyValue(
+																	key,
+																	value,
+																),
 															)
 														"
 														class="value-input-container"
@@ -232,7 +246,10 @@ import {
 																=== 'NcCheckboxRadioSwitch'
 															"
 															:modelValue="
-																propertyValue(key, value)
+																propertyValue(
+																	key,
+																	value,
+																)
 															"
 															type="switch"
 															@update:modelValue="
@@ -258,7 +275,10 @@ import {
 															"
 															:modelValue="
 																stringToDate(
-																	propertyValue(key, value),
+																	propertyValue(
+																		key,
+																		value,
+																	),
 																	currentSchema
 																		.properties[
 																		key
@@ -292,7 +312,10 @@ import {
 															:modelValue="
 																enumOptionFor(
 																	key,
-																	propertyValue(key, value),
+																	propertyValue(
+																		key,
+																		value,
+																	),
 																)
 															"
 															:options="
@@ -344,12 +367,21 @@ import {
 															"
 															:value="
 																geometryValueFor(
-																	propertyValue(key, value),
+																	propertyValue(
+																		key,
+																		value,
+																	),
 																)
 															"
 															:geoType="
-																currentSchema?.properties?.[key]?.format
-																	|| currentSchema?.properties?.[key]?.type
+																currentSchema
+																	?.properties?.[
+																	key
+																]?.format
+																|| currentSchema
+																	?.properties?.[
+																	key
+																]?.type
 															"
 															:label="
 																getPropertyDisplayName(
@@ -373,7 +405,10 @@ import {
 															"
 															:value="
 																translationValueFor(
-																	propertyValue(key, value),
+																	propertyValue(
+																		key,
+																		value,
+																	),
 																)
 															"
 															:languages="
@@ -397,9 +432,13 @@ import {
 															ref="propertyValueInput"
 															:modelValue="
 																String(
-																	formData[key] !== undefined
-																		? formData[key]
-																		: value || '',
+																	formData[key]
+																		!== undefined
+																		? formData[
+																				key
+																			]
+																		: value
+																				|| '',
 																)
 															"
 															:type="
@@ -440,28 +479,63 @@ import {
 													<div v-else>
 														<pre
 															v-if="
-																typeof propertyValue(key, value) === 'object'
-																&& propertyValue(key, value) !== null
+																typeof propertyValue(
+																	key,
+																	value,
+																) === 'object'
+																&& propertyValue(
+																	key,
+																	value,
+																) !== null
 															"
 															:title="`JSON object${editedSuffix(key)}`"
 															class="json-value"
-															>{{ formatValue(propertyValue(key, value)) }}</pre>
+															>{{
+																formatValue(
+																	propertyValue(
+																		key,
+																		value,
+																	),
+																)
+															}}</pre>
 														<span
-															v-else-if="displaysAsDate(propertyValue(key, value), currentSchema?.properties?.[key])"
+															v-else-if="
+																displaysAsDate(
+																	propertyValue(
+																		key,
+																		value,
+																	),
+																	currentSchema
+																		?.properties?.[
+																		key
+																	],
+																)
+															"
 															:title="`Date: ${new Date(propertyValue(key, value)).toISOString()}${editedSuffix(key)}`"
 															>{{
 																new Date(
-																	propertyValue(key, value),
+																	propertyValue(
+																		key,
+																		value,
+																	),
 																).toLocaleString()
 															}}</span
 														>
 														<span
 															v-else
 															:title="
-																currentSchema?.properties?.[key]?.description
+																currentSchema
+																	?.properties?.[
+																	key
+																]?.description
 																|| `Property: ${key}${editedSuffix(key)}`
 															"
-															>{{ getDisplayValue(key, value) }}</span
+															>{{
+																getDisplayValue(
+																	key,
+																	value,
+																)
+															}}</span
 														>
 													</div>
 												</td>
@@ -492,7 +566,9 @@ import {
 												<th
 													scope="col"
 													class="tableColumnActions">
-													{{ t('openregister', 'Actions') }}
+													{{
+														t('openregister', 'Actions')
+													}}
 												</th>
 											</tr>
 										</thead>
@@ -588,7 +664,9 @@ import {
 									<span
 										v-if="!isValidJson(jsonData)"
 										class="error-message">
-										{{ t('openregister', 'Invalid JSON format') }}
+										{{
+											t('openregister', 'Invalid JSON format')
+										}}
 									</span>
 								</div>
 							</AppTab>
@@ -675,14 +753,27 @@ import {
 														:title="
 															selectedAttachments.length
 															=== 0
-																? t('openregister', 'Select one or more files to use mass actions')
-																: t('openregister', '{count} selected', { count: selectedAttachments.length })
+																? t(
+																		'openregister',
+																		'Select one or more files to use mass actions',
+																	)
+																: t(
+																		'openregister',
+																		'{count} selected',
+																		{
+																			count: selectedAttachments.length,
+																		},
+																	)
 														"
 														:menuName="
-						t('openregister', 'Mass actions ({count})', {
-							count: selectedAttachments.length,
-						})
-					">
+															t(
+																'openregister',
+																'Mass actions ({count})',
+																{
+																	count: selectedAttachments.length,
+																},
+															)
+														">
 														<template #icon>
 															<FormatListChecks
 																:size="20" />
@@ -708,7 +799,15 @@ import {
 																	v-else
 																	:size="20" />
 															</template>
-															{{ t('openregister', 'Delete selected ({count})', { count: selectedAttachments.length }) }}
+															{{
+																t(
+																	'openregister',
+																	'Delete selected ({count})',
+																	{
+																		count: selectedAttachments.length,
+																	},
+																)
+															}}
 														</NcActionButton>
 													</NcActions>
 												</th>
@@ -763,7 +862,12 @@ import {
 															!attachment.accessUrl
 															&& !attachment.downloadUrl
 														"
-														:title="t('openregister', 'Not shared')"
+														:title="
+															t(
+																'openregister',
+																'Not shared',
+															)
+														"
 														class="warningIcon"
 														:size="20" />
 													<!-- Show published icon if file is shared -->
@@ -787,7 +891,11 @@ import {
 												</td>
 												<td class="tableColumnConstrained">
 													{{
-														attachment?.type || t('openregister', 'No type')
+														attachment?.type
+														|| t(
+															'openregister',
+															'No type',
+														)
 													}}
 												</td>
 												<td class="tableColumnConstrained">
@@ -797,11 +905,12 @@ import {
 															!== attachment.id
 														"
 														class="fileLabelsContainer">
-														<NcCounterBubble
+														<span
 															v-for="label of attachment.labels"
-															:key="label">
+															:key="label"
+															class="fileLabel">
 															{{ label }}
-														</NcCounterBubble>
+														</span>
 													</div>
 													<div
 														v-else
@@ -880,7 +989,12 @@ import {
 																<OpenInNew
 																	:size="20" />
 															</template>
-															{{ t('openregister', 'View') }}
+															{{
+																t(
+																	'openregister',
+																	'View',
+																)
+															}}
 														</NcActionButton>
 														<NcActionButton
 															@click="
@@ -891,7 +1005,12 @@ import {
 															<template #icon>
 																<Tag :size="20" />
 															</template>
-															{{ t('openregister', 'Labels') }}
+															{{
+																t(
+																	'openregister',
+																	'Labels',
+																)
+															}}
 														</NcActionButton>
 														<NcActionButton
 															:disabled="
@@ -916,7 +1035,12 @@ import {
 																	v-else
 																	:size="20" />
 															</template>
-															{{ t('openregister', 'Delete') }}
+															{{
+																t(
+																	'openregister',
+																	'Delete',
+																)
+															}}
 														</NcActionButton>
 													</NcActions>
 												</td>
@@ -929,8 +1053,14 @@ import {
 									:name="t('openregister', 'No files attached')"
 									:description="
 										isNewObject
-											? t('openregister', 'Save the object first to attach files')
-											: t('openregister', 'No files have been attached to this object')
+											? t(
+													'openregister',
+													'Save the object first to attach files',
+												)
+											: t(
+													'openregister',
+													'No files have been attached to this object',
+												)
 									">
 									<template #icon>
 										<FileOutline :size="64" />
@@ -978,7 +1108,9 @@ import {
 			</div>
 
 			<template #actions>
-				<CloseCancelButton :label="t('openregister', 'Close')" @click="closeModal" />
+				<CloseCancelButton
+					:label="t('openregister', 'Close')"
+					@click="closeModal" />
 				<NcButton
 					v-if="!isNewObject"
 					@click="
@@ -1029,7 +1161,6 @@ import {
 	NcActions,
 	NcButton,
 	NcCheckboxRadioSwitch,
-	NcCounterBubble,
 	NcDateTimePickerNative,
 	NcEmptyContent,
 	NcLoadingIcon,
@@ -1356,9 +1487,14 @@ function translatableKeys(schema) {
  * @return {object} Per key, its translation map.
  */
 function translationMaps(all, keys) {
-	return Object.fromEntries(keys
-		.map((key) => [key, all?.[key]])
-		.filter(([, value]) => value && typeof value === 'object' && !Array.isArray(value)))
+	return Object.fromEntries(
+		keys
+			.map((key) => [key, all?.[key]])
+			.filter(
+				([, value]) =>
+					value && typeof value === 'object' && !Array.isArray(value),
+			),
+	)
 }
 
 /**
@@ -1369,7 +1505,10 @@ function translationMaps(all, keys) {
  */
 async function fetchJson(url) {
 	const response = await fetch(url, {
-		headers: { Accept: 'application/json', requesttoken: getRequestToken() || '' },
+		headers: {
+			Accept: 'application/json',
+			requesttoken: getRequestToken() || '',
+		},
 	})
 	return response.ok ? response.json() : undefined
 }
@@ -1429,10 +1568,12 @@ function schemaDisplayName(schema) {
  * @return {boolean} True for an immutable property with a value.
  */
 function isFilledImmutable(property, value) {
-	return Boolean(property?.immutable)
+	return (
+		Boolean(property?.immutable)
 		&& value !== null
 		&& value !== undefined
 		&& value !== ''
+	)
 }
 
 /**
@@ -1704,7 +1845,6 @@ export default {
 		CnDialog,
 		NcButton,
 		NcNoteCard,
-		NcCounterBubble,
 		NcTextField,
 		NcCheckboxRadioSwitch,
 		NcLoadingIcon,
@@ -2360,7 +2500,12 @@ export default {
 			try {
 				const all = await fetchJson(target.url)
 				if (all === undefined || this.formData !== before) return
-				this.applyTranslations(all, target.keys.filter((key) => this.formData[key] === original[key]))
+				this.applyTranslations(
+					all,
+					target.keys.filter(
+						(key) => this.formData[key] === original[key],
+					),
+				)
 			} catch {
 				// Keep the record as the page holds it.
 			}
@@ -2379,12 +2524,19 @@ export default {
 		translationTarget(item) {
 			const ids = recordIdsOf(item)
 			const keys = translatableKeys(this.currentSchema)
-			if (!hasRecordIds(ids) || keys.length === 0 || this.registerLanguages.length < 2) {
+			if (
+				!hasRecordIds(ids)
+				|| keys.length === 0
+				|| this.registerLanguages.length < 2
+			) {
 				return null
 			}
 			const { registerId, schemaId, objectId } = ids
 			return {
-				url: generateUrl(`/apps/openregister/api/objects/${registerId}/${schemaId}/${objectId}?_translations=all`),
+				url: generateUrl(
+					`/apps/openregister/api/objects/${registerId}/${schemaId}/${objectId}?_translations=all`,
+				),
+
 				keys,
 			}
 		},
@@ -2540,12 +2692,19 @@ export default {
 		 */
 		async storeObject(dataToSave) {
 			const type = `${this.currentRegister.id}-${this.currentSchema.id}`
-			objectStore.registerObjectType(type, this.currentSchema.id, this.currentRegister.id)
+			objectStore.registerObjectType(
+				type,
+				this.currentSchema.id,
+				this.currentRegister.id,
+			)
 			const data = await objectStore.saveObject(type, dataToSave)
 			if (!data) {
 				// The store answers a refused save with null and keeps the
 				// server's reason (naming the property) until its next request.
-				throw new Error(objectStore.errors?.[type]?.message || t('openregister', 'Failed to save object'))
+				throw new Error(
+					objectStore.errors?.[type]?.message
+						|| t('openregister', 'Failed to save object'),
+				)
 			}
 			objectStore.setObjectItem(data)
 			await this.refreshSavedObjectLists()
@@ -2896,7 +3055,13 @@ export default {
 		async persistFileLabels(fileId, labels) {
 			const { type, objectId } = this._getFileParams()
 			const { registerId, schemaId } = this._getRegisterSchemaIds()
-			await updateFileLabels({ registerId, schemaId, objectId, fileId, labels })
+			await updateFileLabels({
+				registerId,
+				schemaId,
+				objectId,
+				fileId,
+				labels,
+			})
 			await objectStore.fetchFiles(type, objectId)
 		},
 
@@ -2920,7 +3085,9 @@ export default {
 				return 'property-new'
 			}
 			// In both schema and object: valid (green) or invalid (red)
-			return this.isValidPropertyValue(key, value) ? 'property-valid' : 'property-invalid'
+			return this.isValidPropertyValue(key, value)
+				? 'property-valid'
+				: 'property-invalid'
 		},
 
 		/**
@@ -2933,7 +3100,10 @@ export default {
 			const isRequired =
 				this.currentSchema?.required?.includes(key)
 				|| schemaProperty.required
-			return isValidPropertyValue(value, schemaProperty, isRequired)
+			return isValidPropertyValue(value, {
+				property: schemaProperty,
+				isRequired,
+			})
 		},
 
 		/**
@@ -2953,7 +3123,10 @@ export default {
 				required: this.isRequiredProperty(key, property),
 				isValidDate: (v) => this.isValidDate(v),
 			}
-			return firstPropertyProblem(check) || `Property '${key}' has an invalid value`
+			return (
+				firstPropertyProblem(check)
+				|| `Property '${key}' has an invalid value`
+			)
 		},
 
 		/**
@@ -3239,7 +3412,10 @@ export default {
 			if (!schemaProperty) return true
 
 			// A const property, or an immutable one that already has a value, cannot be edited
-			return schemaProperty.const === undefined && !isFilledImmutable(schemaProperty, value)
+			return (
+				schemaProperty.const === undefined
+				&& !isFilledImmutable(schemaProperty, value)
+			)
 		},
 
 		/**
@@ -3294,7 +3470,9 @@ export default {
 			if (typeof value === 'string') {
 				return parseGeometryText(value).value
 			}
-			return value && typeof value === 'object' && !Array.isArray(value) ? value : null
+			return value && typeof value === 'object' && !Array.isArray(value)
+				? value
+				: null
 		},
 
 		/**

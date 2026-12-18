@@ -90,6 +90,7 @@ class Version1Date20260812100000 extends SimpleMigrationStep
      *
      * @spec openspec/specs/flow-engine/spec.md
      */
+    #[\Override]
     public function postSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void
     {
         $platform = $this->connection->getDatabasePlatform();
@@ -147,6 +148,7 @@ class Version1Date20260812100000 extends SimpleMigrationStep
      *
      * @spec openspec/specs/flow-engine/spec.md
      */
+    #[\Override]
     public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper
     {
         /*

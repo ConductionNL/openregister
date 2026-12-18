@@ -64,6 +64,7 @@ final class RelationDeclarationException extends Exception implements Declaratio
 	 *
 	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
+	#[\Override]
 	public function getErrors(): array {
 		return $this->errors;
 	}//end getErrors()

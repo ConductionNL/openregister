@@ -1,4 +1,10 @@
-import type { APIRequestContext, Browser, BrowserContext, Locator, Page } from '@playwright/test'
+import type {
+	APIRequestContext,
+	Browser,
+	BrowserContext,
+	Locator,
+	Page,
+} from '@playwright/test'
 
 /*
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
@@ -45,24 +51,42 @@ let objectId: string
 let operationId: number | undefined
 
 /** A browser context signed in through the login form. */
-async function signedIn(browser: Browser, user: string, password: string): Promise<BrowserContext> {
-	const context = await browser.newContext({ baseURL: BASE, storageState: { cookies: [], origins: [] }, extraHTTPHeaders: {}, viewport: { width: 1600, height: 1000 } })
+async function signedIn(
+	browser: Browser,
+	user: string,
+	password: string,
+): Promise<BrowserContext> {
+	const context = await browser.newContext({
+		baseURL: BASE,
+		storageState: { cookies: [], origins: [] },
+		extraHTTPHeaders: {},
+		viewport: { width: 1600, height: 1000 },
+	})
 	const page = await context.newPage()
 	await page.goto('/index.php/login')
 	await page.fill('#user', user)
 	await page.fill('#password', password)
 	await page.locator('#password').press('Enter')
-	await page.waitForURL((url) => !url.pathname.includes('/login'), { timeout: 30_000 })
+	await page.waitForURL((url) => !url.pathname.includes('/login'), {
+		timeout: 30_000,
+	})
 	await page.close()
 	return context
 }
 
 /** Open the test object's Integrations tab and its Flow tab; answers the Flow panel. */
 async function openFlowTab(page: Page): Promise<Locator> {
-	await page.goto(`/index.php/apps/openregister/objects/${registerId}/${schemaId}/${objectId}`, { waitUntil: 'domcontentloaded' })
-	await expect(page.getByRole('heading', { name: objectId })).toBeVisible({ timeout: 30_000 })
+	await page.goto(
+		`/index.php/apps/openregister/objects/${registerId}/${schemaId}/${objectId}`,
+		{ waitUntil: 'domcontentloaded' },
+	)
+	await expect(page.getByRole('heading', { name: objectId })).toBeVisible({
+		timeout: 30_000,
+	})
 	await page.getByRole('tab', { name: 'Integrations', exact: true }).click()
-	const surface = page.locator('.cn-integration-widget[data-surface="detail-page"]')
+	const surface = page.locator(
+		'.cn-integration-widget[data-surface="detail-page"]',
+	)
 	const tab = surface.getByRole('tab', { name: 'Flow', exact: true })
 	await tab.click()
 	await expect(tab).toHaveAttribute('aria-selected', 'true')
@@ -74,7 +98,10 @@ async function openFlowTab(page: Page): Promise<Locator> {
 test.describe.configure({ mode: 'serial', timeout: 120_000 })
 
 test.describe('the Flow tab of an object', () => {
-	test.use({ storageState: STORAGE_STATE, viewport: { width: 1600, height: 1000 } })
+	test.use({
+		storageState: STORAGE_STATE,
+		viewport: { width: 1600, height: 1000 },
+	})
 
 	test.beforeAll(async () => {
 		api = await pwRequest.newContext({
@@ -87,16 +114,26 @@ test.describe('the Flow tab of an object', () => {
 			},
 		})
 		const schema = await api.post(`${API}/schemas`, {
-			data: { title: `Flow tab ${RUN}`, slug: `flowtab${RUN}`, properties: { naam: { type: 'string' } } },
+			data: {
+				title: `Flow tab ${RUN}`,
+				slug: `flowtab${RUN}`,
+				properties: { naam: { type: 'string' } },
+			},
 		})
 		expect(schema.ok(), await schema.text()).toBe(true)
 		schemaId = String((await schema.json()).id)
 		const register = await api.post(`${API}/registers`, {
-			data: { title: `Flow tab ${RUN}`, slug: `flowtab${RUN}`, schemas: [Number(schemaId)] },
+			data: {
+				title: `Flow tab ${RUN}`,
+				slug: `flowtab${RUN}`,
+				schemas: [Number(schemaId)],
+			},
 		})
 		expect(register.ok(), await register.text()).toBe(true)
 		registerId = String((await register.json()).id)
-		const object = await api.post(`${API}/objects/${registerId}/${schemaId}`, { data: { naam: 'met automatisering' } })
+		const object = await api.post(`${API}/objects/${registerId}/${schemaId}`, {
+			data: { naam: 'met automatisering' },
+		})
 		expect(object.status(), await object.text()).toBe(201)
 		objectId = (await object.json())['@self'].id
 
@@ -105,7 +142,13 @@ test.describe('the Flow tab of an object', () => {
 			data: {
 				class: 'OCA\\Files_Versions\\BlockVersioningOperation',
 				name: RULE,
-				checks: [{ class: 'OCA\\WorkflowEngine\\Check\\FileName', operator: 'is', value: `probe-${RUN}.txt` }],
+				checks: [
+					{
+						class: 'OCA\\WorkflowEngine\\Check\\FileName',
+						operator: 'is',
+						value: `probe-${RUN}.txt`,
+					},
+				],
 				operation: '',
 				entity: 'OCA\\WorkflowEngine\\Entity\\File',
 				events: ['\\OCP\\Files::postCreate'],
@@ -114,13 +157,18 @@ test.describe('the Flow tab of an object', () => {
 		expect(rule.ok(), await rule.text()).toBe(true)
 		operationId = Number((await rule.json()).ocs.data.id)
 
-		const link = await api.post(`${API}/objects/${registerId}/${schemaId}/${objectId}/flow`, { data: { operationId } })
+		const link = await api.post(
+			`${API}/objects/${registerId}/${schemaId}/${objectId}/flow`,
+			{ data: { operationId } },
+		)
 		expect(link.ok(), await link.text()).toBe(true)
 	})
 
 	test.afterAll(async () => {
 		if (operationId !== undefined) {
-			await api.delete(`${API}/objects/${registerId}/${schemaId}/${objectId}/flow/${operationId}`)
+			await api.delete(
+				`${API}/objects/${registerId}/${schemaId}/${objectId}/flow/${operationId}`,
+			)
 			await api.delete(`${WORKFLOWS}/${operationId}`)
 		}
 		if (registerId !== undefined) {
@@ -135,7 +183,9 @@ test.describe('the Flow tab of an object', () => {
 	/**
 	 * @e2e integration-flow::tab-lists-the-linked-flow-automations-only
 	 */
-	test('an administrator sees one list of the linked automation with its name, entity, trigger and state', async ({ page }) => {
+	test('an administrator sees one list of the linked automation with its name, entity, trigger and state', async ({
+		page,
+	}) => {
 		const panel = await openFlowTab(page)
 
 		const rows = panel.locator('.cn-flow-tab__row')
@@ -150,18 +200,24 @@ test.describe('the Flow tab of an object', () => {
 
 		// One list only: no OpenRegister workflow rules beside it.
 		await expect(panel.locator('.cn-flow-tab__list')).toHaveCount(1)
-		await expect(panel.getByText(/OR workflow rules|OpenRegister workflow rules/i)).toHaveCount(0)
+		await expect(
+			panel.getByText(/OR workflow rules|OpenRegister workflow rules/i),
+		).toHaveCount(0)
 
 		// An administrator manages the links here.
 		await expect(panel.getByTestId('cn-flow-tab-link')).toBeVisible()
 		await expect(row.getByTestId('cn-flow-tab-unlink')).toBeVisible()
-		await expect(row.getByTestId('cn-flow-tab-unlink')).toHaveAccessibleName('Unlink automation')
+		await expect(row.getByTestId('cn-flow-tab-unlink')).toHaveAccessibleName(
+			'Unlink automation',
+		)
 	})
 
 	/**
 	 * @e2e integration-flow::non-admin-user-sees-a-read-only-flow-tab
 	 */
-	test('a non-administrator sees the linked automation without a link button or an unlink action', async ({ browser }) => {
+	test('a non-administrator sees the linked automation without a link button or an unlink action', async ({
+		browser,
+	}) => {
 		const context = await signedIn(browser, OTHER, OTHER_PASS)
 		const page = await context.newPage()
 		await seedFirstVisitOverlaysSeen(page)
@@ -173,7 +229,9 @@ test.describe('the Flow tab of an object', () => {
 			await expect(panel.getByTestId('cn-flow-tab-link')).toHaveCount(0)
 			await expect(panel.getByText('Link existing automation')).toHaveCount(0)
 			await expect(page.getByTestId('cn-flow-tab-unlink')).toHaveCount(0)
-			await expect(page.getByRole('button', { name: 'Unlink automation' })).toHaveCount(0)
+			await expect(
+				page.getByRole('button', { name: 'Unlink automation' }),
+			).toHaveCount(0)
 		} finally {
 			await context.close()
 		}

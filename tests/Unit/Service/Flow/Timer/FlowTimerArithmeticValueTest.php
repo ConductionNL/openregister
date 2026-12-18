@@ -22,11 +22,13 @@ use OCA\OpenRegister\Service\Flow\Timer\FlowTimerArithmetic;
 use OCA\OpenRegister\Service\Flow\Timer\SlaCalculatorInterface;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The calendars, calculator and ladder the timer service computes with. Every constructor argument is carried unchanged.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(FlowTimerArithmetic::class)]
 final class FlowTimerArithmeticValueTest extends TestCase {
 

@@ -90,6 +90,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
  * @uses \OCA\OpenRegister\Controller\Support\LazyObjectTransfer
  * @uses   \OCA\OpenRegister\Service\Object\DraftAccess
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ObjectsControllerDraftVersionTest extends TestCase {
 

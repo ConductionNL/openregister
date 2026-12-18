@@ -38,6 +38,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use DateTime;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenantKeyRotationInterface;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use OCP\Security\ICrypto;
@@ -144,6 +145,7 @@ class TenantKeyService implements TenantKeyRotationInterface {
 	 *
 	 * @spec openspec/specs/saas-multi-tenant/spec.md#new-active-keys-must-be-stored-encrypted-with-status-active
 	 */
+	#[\Override]
 	public function rotateTenantKey(string $tenantId): array {
 		$rotatedAt = (new DateTime())->format('c');
 		$this->db->beginTransaction();
@@ -192,6 +194,7 @@ class TenantKeyService implements TenantKeyRotationInterface {
 	 *
 	 * @spec openspec/specs/saas-multi-tenant/spec.md
 	 */
+	#[\Override]
 	public function hasActiveKey(string $tenantId): bool {
 		return $this->fetchActiveRow(tenantId: $tenantId) !== null;
 	}//end hasActiveKey()

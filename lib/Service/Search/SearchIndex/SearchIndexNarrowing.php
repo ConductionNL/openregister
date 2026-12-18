@@ -64,6 +64,7 @@ class SearchIndexNarrowing implements SearchSchemaNarrowingInterface {
 	 *
 	 * @return array<int, int> The schemas that may hold a hit, plus every schema the index does not cover.
 	 */
+	#[\Override]
 	public function narrow(array $schemaIds, ?string $term): array {
 		$term = trim((string) $term);
 		if ($this->mayNarrow(schemaIds: $schemaIds, term: $term) === false) {

@@ -73,6 +73,7 @@ class PurposeAttribution implements PurposeAttributionInterface {
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
+	#[\Override]
 	public function apply(AuditTrail $auditTrail): void {
 		$rows    = new AuditRowAttribution();
 		$context = $rows->requestContext(container: $this->container, class: PurposeContext::class);

@@ -115,4 +115,19 @@ class MagicMapperIdentifierBoundTest extends TestCase {
 	public function testTheIdentifierListKeepsOnlyNumericIdsAndDeduplicates(): void {
 		$this->assertSame([7, 8], $this->call('identifierList', [[7, '8', 7, 'not-an-id']]));
 	}//end testTheIdentifierListKeepsOnlyNumericIdsAndDeduplicates()
+
+	public function testValuesThatCannotBeAnIdentifierAreRefused(): void {
+		$this->assertNull($this->call('soleIdentifier', [null]));
+		$this->assertNull($this->call('soleIdentifier', [7.0]));
+		$this->assertNull($this->call('soleIdentifier', [[null]]));
+		$this->assertNull($this->call('soleIdentifier', [[[7]]]));
+		$this->assertSame('', $this->call('soleIdentifier', [['']]));
+	}//end testValuesThatCannotBeAnIdentifierAreRefused()
+
+	public function testTheIdentifierListOfAScalarOrNothing(): void {
+		$this->assertSame([], $this->call('identifierList', [null]));
+		$this->assertSame([12], $this->call('identifierList', ['12']));
+		$this->assertSame([], $this->call('identifierList', ['-3']));
+		$this->assertSame([], $this->call('identifierList', [[1.0, true, '']]));
+	}//end testTheIdentifierListOfAScalarOrNothing()
 }//end class

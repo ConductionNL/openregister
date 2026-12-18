@@ -62,6 +62,7 @@ class MigrateSchemaApplicationCommand extends Command {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:migrate-application')
 			->setDescription('Re-point registers and schemas from one owning app id to another (app rename)')
@@ -82,6 +83,7 @@ class MigrateSchemaApplicationCommand extends Command {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$from = (string)$input->getArgument('from');
 		$to   = (string)$input->getArgument('to');

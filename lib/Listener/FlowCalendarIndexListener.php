@@ -63,6 +63,7 @@ class FlowCalendarIndexListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#scenario-a-moved-end-date-moves-the-reminder
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		try {
 			if ($event instanceof ObjectDeletedEvent) {

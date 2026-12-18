@@ -86,7 +86,10 @@ const ANSWERS = {
 			{ id: 2, name: 'Second view' },
 		],
 	},
-	'/apps/openregister/api/v1/objects/vectorize/stats': { success: true, stats: { total_objects: 4321, views: [2] } },
+	'/apps/openregister/api/v1/objects/vectorize/stats': {
+		success: true,
+		stats: { total_objects: 4321, views: [2] },
+	},
 }
 
 const FILE_PROPS = {

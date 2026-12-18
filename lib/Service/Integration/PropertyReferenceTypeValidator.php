@@ -77,6 +77,7 @@ class PropertyReferenceTypeValidator {
 	 *
 	 * @spec openspec/changes/pluggable-integration-registry/tasks.md#task-10
 	 */
+	#[\Override]
 	public function validate(array $property, ?string $propertyName = null): void {
 		$value = ($property['referenceType'] ?? null);
 		if ($value === null) {

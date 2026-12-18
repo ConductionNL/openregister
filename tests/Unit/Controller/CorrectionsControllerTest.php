@@ -49,6 +49,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
  * @uses \OCA\OpenRegister\Service\Object\CorrectionTarget
  * @uses \OCA\OpenRegister\Service\Object\CorrectionTargets
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class CorrectionsControllerTest extends TestCase {
 

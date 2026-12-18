@@ -55,6 +55,7 @@ final class ObjectGrants implements ObjectGrantsInterface {
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
+	#[\Override]
 	public function claim(OwnedRecord $record, bool $cascade=false): array {
 		return $this->services->ownership->claim(record: $record, cascade: $cascade);
 	}//end claim()
@@ -69,6 +70,7 @@ final class ObjectGrants implements ObjectGrantsInterface {
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
+	#[\Override]
 	public function reassign(array $identifiers, OwnershipReassignment $reassignment): array {
 		return $this->services->ownership->reassign(identifiers: $identifiers, reassignment: $reassignment);
 	}//end reassign()
@@ -83,6 +85,7 @@ final class ObjectGrants implements ObjectGrantsInterface {
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
+	#[\Override]
 	public function grant(ObjectEntity $object, GrantRequest $request): array {
 		return $this->services->sharing->grantWithTerms(object: $object, request: $request);
 	}//end grant()
@@ -97,6 +100,7 @@ final class ObjectGrants implements ObjectGrantsInterface {
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
+	#[\Override]
 	public function revoke(ObjectEntity $object, string $shareId): void {
 		$this->services->sharing->revoke(object: $object, shareId: $shareId);
 	}//end revoke()
@@ -110,6 +114,7 @@ final class ObjectGrants implements ObjectGrantsInterface {
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
+	#[\Override]
 	public function grantsOf(ObjectEntity $object): array {
 		return $this->services->sharing->listGrants(object: $object);
 	}//end grantsOf()
@@ -124,6 +129,7 @@ final class ObjectGrants implements ObjectGrantsInterface {
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
+	#[\Override]
 	public function isGranted(GrantLookup $lookup, string $action='read'): bool {
 		return $this->services->grants->isGranted(lookup: $lookup, action: $action);
 	}//end isGranted()
@@ -137,6 +143,7 @@ final class ObjectGrants implements ObjectGrantsInterface {
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
+	#[\Override]
 	public function mayManageDefinition(?array $authorization): bool {
 		return $this->services->definitionRights->mayManage(authorization: $authorization);
 	}//end mayManageDefinition()
@@ -148,6 +155,7 @@ final class ObjectGrants implements ObjectGrantsInterface {
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
+	#[\Override]
 	public function verbs(): array {
 		return $this->services->catalogue->verbs();
 	}//end verbs()
@@ -161,6 +169,7 @@ final class ObjectGrants implements ObjectGrantsInterface {
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
+	#[\Override]
 	public function tokenGrantRefusal(TokenGrantIssue $issue): ?string {
 		return $this->tokens->refusalFor(issue: $issue);
 	}//end tokenGrantRefusal()
@@ -176,6 +185,7 @@ final class ObjectGrants implements ObjectGrantsInterface {
 	 *
 	 * @spec openspec/specs/organisation-special-rights/spec.md
 	 */
+	#[\Override]
 	public function mayUse(string $right, string $userId, ?string $organisationUuid): bool {
 		return $this->specialRights->mayUse(right: $right, userId: $userId, organisationUuid: $organisationUuid);
 	}//end mayUse()

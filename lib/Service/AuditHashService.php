@@ -372,6 +372,7 @@ class AuditHashService implements
 	 *
 	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
+	#[\Override]
 	public function startKeyedChain(): array {
 		if ($this->chainKey === null || $this->chainKey->keyedFrom() !== null) {
 			return ['started' => false, 'keyedFrom' => $this->chainKey?->keyedFrom(), 'unkeyedChain' => null];
@@ -448,6 +449,7 @@ class AuditHashService implements
 	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 * @spec openspec/specs/audit-hash-chain/spec.md#requirement-the-seal-pass-shall-never-re-hash-an-already-sealed-row
 	 */
+	#[\Override]
 	public function sealRows(array $ids): int {
 		$ids = self::positiveIds(ids: $ids);
 
@@ -520,6 +522,7 @@ class AuditHashService implements
 	 *
 	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
+	#[\Override]
 	public function sealUnsealed(int $limit = self::SWEEP_BATCH_SIZE): int {
 		$fromId = $this->sweepStart(limit: $limit);
 		if ($fromId === null) {
@@ -734,6 +737,7 @@ class AuditHashService implements
 	 *
 	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
+	#[\Override]
 	public function countUnsealed(): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select($qb->func()->count('id', 'unsealed'))
@@ -767,6 +771,7 @@ class AuditHashService implements
 	 *
 	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
+	#[\Override]
 	public function getIntegrityStatus(): array {
 		$total = $this->countAuditRows();
 		$unsealed = $this->countUnsealed();
@@ -879,6 +884,7 @@ class AuditHashService implements
 	 *
 	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
+	#[\Override]
 	public function rechainAll(int $batchSize = self::SWEEP_BATCH_SIZE): array {
 		$this->logRechainStarted();
 
@@ -933,6 +939,7 @@ class AuditHashService implements
 	 *
 	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#requirement-the-trail-keeps-the-act-and-loses-the-values-req-aao-006
 	 */
+	#[\Override]
 	public function resealFrom(int $fromId): array {
 		if ($fromId < 1) {
 			throw new InvalidArgumentException(sprintf('Cannot re-seal the audit chain from row %d: it is not a row id.', $fromId));
@@ -1634,6 +1641,7 @@ class AuditHashService implements
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 */
+	#[\Override]
 	public function verifyChain(?int $from = null, ?int $to = null): array {
 		$walk = $this->startChainWalk(from: $from, to: $to);
 

@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Db\StateHistoryMapper
  * @uses \OCA\OpenRegister\Db\StateHistory\TrackedProperty
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class StateHistoryCloseGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;

@@ -134,6 +134,8 @@ class TimeseriesDateRangeFilterTest extends TestCase {
 			'matched by a list' => [['dateField' => 'opened'] + $march, ['opened' => ['2026-03-15']], 'is also matched by value'],
 			'already bounded below' => [['dateField' => 'opened'] + $march, ['opened' => ['gt' => '2026-01-01']], '`filter[opened][gt]`'],
 			'already bounded above' => [['dateField' => 'opened'] + $march, ['opened' => ['lte' => '2026-12-31']], '`filter[opened][lte]`'],
+			'bounded twice names the first' => [['dateField' => 'opened'] + $march, ['opened' => ['lte' => '2026-12-31', 'gte' => '2026-01-01']], '`filter[opened][gte]`'],
+			'a missing bound before an unparseable one' => [['dateField' => 'opened', 'from' => 'not a date'], [], '`from` and `to` are required'],
 		];
 	}//end refusedRequests()
 

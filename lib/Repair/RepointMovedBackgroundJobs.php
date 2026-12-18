@@ -64,6 +64,7 @@ class RepointMovedBackgroundJobs implements IRepairStep {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Point OpenRegister background jobs whose class moved at the new class name';
 	}//end getName()
@@ -77,6 +78,7 @@ class RepointMovedBackgroundJobs implements IRepairStep {
 	 *
 	 * @spec exclude Upgrade plumbing for moved job classes; no capability spec covers the job list.
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		foreach ($this->movedJobs() as $old => $class) {
 			try {

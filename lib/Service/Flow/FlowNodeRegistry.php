@@ -251,6 +251,7 @@ class FlowNodeRegistry implements FlowNodeCatalogueInterface {
 	 *
 	 * @spec openspec/specs/flow-nodes/spec.md
 	 */
+	#[\Override]
 	public function palette(int $scope = IManager::SCOPE_ADMIN): array {
 		$palette = [];
 		foreach ($this->all(scope: $scope) as $id => $node) {
@@ -489,6 +490,7 @@ class FlowNodeRegistry implements FlowNodeCatalogueInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
 	 */
+	#[\Override]
 	public function logActions(array $entry): array {
 		$node = $this->logActionsNodeFor(entry: $entry);
 		if ($node === null) {
@@ -544,6 +546,7 @@ class FlowNodeRegistry implements FlowNodeCatalogueInterface {
 	 *
 	 * @spec openspec/specs/flow-nodes/spec.md
 	 */
+	#[\Override]
 	public function get(string $type): IFlowNode {
 		$this->load();
 		$type = $this->renamedTo(type: $type);
@@ -605,6 +608,7 @@ class FlowNodeRegistry implements FlowNodeCatalogueInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-declares-whether-it-triggers-or-ends-a-path
 	 */
+	#[\Override]
 	public function isEnd(string $type): bool {
 		if (trim($type) === '') {
 			return false;
@@ -631,6 +635,7 @@ class FlowNodeRegistry implements FlowNodeCatalogueInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-declares-whether-it-triggers-or-ends-a-path
 	 */
+	#[\Override]
 	public function isTrigger(string $type): bool {
 		if (trim($type) === '') {
 			return false;

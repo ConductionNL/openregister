@@ -39,6 +39,7 @@ final class WriteCauseLookup implements LookupReadInterface {
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function asLookup(callable $operation): mixed {
 		return WriteCause::asLookup(operation: $operation);
 	}//end asLookup()

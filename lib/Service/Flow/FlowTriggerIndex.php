@@ -229,6 +229,7 @@ class FlowTriggerIndex implements FlowTriggerIndexInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-cutover-from-trigger-columns-to-trigger-nodes-must-be-proven-per-flow
 	 */
+	#[\Override]
 	public function rebuild(array $flows): array {
 		$written = [];
 		$unconverted = [];

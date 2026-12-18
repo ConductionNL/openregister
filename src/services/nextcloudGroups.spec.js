@@ -28,7 +28,9 @@ describe('nextcloudGroups', () => {
 	it('answers null when the request fails or names no groups', async () => {
 		global.fetch = jest.fn().mockResolvedValue({ ok: false })
 		await expect(fetchGroupIds()).resolves.toBeNull()
-		global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({ ocs: {} }) })
+		global.fetch = jest
+			.fn()
+			.mockResolvedValue({ ok: true, json: async () => ({ ocs: {} }) })
 		await expect(fetchGroupIds()).resolves.toBeNull()
 	})
 

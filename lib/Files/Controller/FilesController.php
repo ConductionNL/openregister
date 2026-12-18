@@ -1018,7 +1018,7 @@ class FilesController extends Controller {
 		}
 
 		foreach ($page['results'] as $index => $file) {
-			$url = $this->officeUrlOf(route: $route, file: $file, office: $this->officeSessionService);
+			$url = $this->officeUrlOf(route: $route, file: $file);
 			if ($url !== null) {
 				$page['results'][$index]['officeUrl'] = $url;
 			}
@@ -1030,14 +1030,14 @@ class FilesController extends Controller {
 	/**
 	 * The Nextcloud Office page of one listed file, or null when Office does not open it.
 	 *
-	 * @param FileObjectRoute      $route  The object the file belongs to.
-	 * @param mixed                $file   The formatted file.
-	 * @param OfficeSessionService $office Builds the Office page URL.
+	 * @param FileObjectRoute $route The object the file belongs to.
+	 * @param mixed           $file  The formatted file.
 	 *
 	 * @return string|null
 	 */
-	private function officeUrlOf(FileObjectRoute $route, mixed $file, OfficeSessionService $office): ?string {
-		if (is_array($file) === false) {
+	private function officeUrlOf(FileObjectRoute $route, mixed $file): ?string {
+		$office = $this->officeSessionService;
+		if ($office === null || is_array($file) === false) {
 			return null;
 		}
 
@@ -1364,7 +1364,7 @@ class FilesController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @psalm-return JSONResponse<200|400|403|404, array{error?: mixed|string, labels?: list<string>,...}, array<never, never>>
+	 * @psalm-return JSONResponse<200|400|403|404, array{error?: mixed|string, labels?: list<string>,...}, array{}>
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md
 	 *
@@ -1621,7 +1621,7 @@ class FilesController extends Controller {
 	 *
 	 * @psalm-return JSONResponse<200|400|403|404,
 	 *     array{error?: mixed|string, labels?: list<string>,...},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-2/tasks.md#task-12
 	 *
@@ -1727,7 +1727,7 @@ class FilesController extends Controller {
 	 * @psalm-return JSONResponse<200|207|400|403|404,
 	 *     array{error?: string, rejected?: list<array{name: string, error: string}>,
 	 *     results?: mixed, summary?: array<string, int>, 0?: array<string, mixed>,...},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-2/tasks.md#task-12
 	 *
@@ -2215,7 +2215,7 @@ class FilesController extends Controller {
 	 *
 	 * @psalm-return JSONResponse<200|400|404,
 	 *     array{error?: string, success?: bool},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md
 	 *
@@ -2262,8 +2262,8 @@ class FilesController extends Controller {
 	 * @phpstan-return JSONResponse|\OCP\AppFramework\Http\StreamResponse
 	 *
 	 * @psalm-return JSONResponse<403|404|409|500, array{error: string},
-	 *     array<never, never>>|\OCP\AppFramework\Http\StreamResponse<200,
-	 *     array<never, never>>
+	 *     array{}>|\OCP\AppFramework\Http\StreamResponse<200,
+	 *     array{}>
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-2/tasks.md#task-12
 	 */
@@ -3681,25 +3681,4 @@ class FilesController extends Controller {
 
 		return $this->officeSessionService;
 	}//end officeSessions()
-
-	/**
-	 * Render the Files page
-	 *
-	 * @NoAdminRequired
-	 *
-	 * @NoCSRFRequired
-	 *
-	 * @return TemplateResponse
-	 *
-	 * @psalm-return TemplateResponse<200, array<never, never>>
-	 *
-	 * @spec exclude SPA-mount stub — returns the Vue `index` template; client-side router owns navigation. No HTTP contract beyond the shell.
-	 */
-	public function page(): TemplateResponse {
-		return new TemplateResponse(
-			appName: 'openregister',
-			templateName: 'index',
-			params: []
-		);
-	}//end page()
 }//end class

@@ -59,6 +59,7 @@ final class PropertyCalculations implements PropertyCalculationsInterface {
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
+	#[\Override]
 	public function fromProperties(array $properties): array {
 		$collected = [];
 		foreach ($properties as $name => $definition) {
@@ -116,6 +117,7 @@ final class PropertyCalculations implements PropertyCalculationsInterface {
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
+	#[\Override]
 	public function merge(array $annotation, array $properties): array {
 		return array_merge($annotation, $this->fromProperties(properties: $properties));
 	}//end merge()
@@ -133,6 +135,7 @@ final class PropertyCalculations implements PropertyCalculationsInterface {
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
+	#[\Override]
 	public function duplicates(array $annotation, array $properties): array {
 		return array_values(
 			array_intersect(
@@ -157,6 +160,7 @@ final class PropertyCalculations implements PropertyCalculationsInterface {
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
+	#[\Override]
 	public function blockingErrors(array $errors, array $forwarded): array {
 		$blocking = [];
 		foreach ($errors as $error) {

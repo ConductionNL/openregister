@@ -95,6 +95,7 @@ class DocumentStore implements DocumentStoreInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function root(): string {
 		$root = trim($this->appConfig->getValueString('openregister', self::ROOT_KEY, self::DEFAULT_ROOT), " \t/");
 		if ($root === '' || in_array('..', explode('/', $root), true) === true) {
@@ -140,6 +141,7 @@ class DocumentStore implements DocumentStoreInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function describe(): array {
 		$folder = $this->rootFolder();
 		$storage = $folder->getStorage();

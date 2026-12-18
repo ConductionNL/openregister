@@ -409,12 +409,14 @@ class ConnectionHealthReportBuilder {
 	 */
 	private function connectionAttentionRow(array $connection): array {
 		return $this->attentionRow(
-			app: (string)($connection['app'] ?? ''),
-			name: $this->connectionName(connection: $connection),
-			status: (string)($connection['status'] ?? ''),
-			message: (string)($connection['statusMessage'] ?? ''),
-			since: (string)($connection['checkedAt'] ?? ''),
-			link: (string)($connection['settingsUrl'] ?? '')
+			row: [
+				'app'     => (string)($connection['app'] ?? ''),
+				'name'    => $this->connectionName(connection: $connection),
+				'status'  => (string)($connection['status'] ?? ''),
+				'message' => (string)($connection['statusMessage'] ?? ''),
+				'since'   => (string)($connection['checkedAt'] ?? ''),
+				'link'    => (string)($connection['settingsUrl'] ?? ''),
+			]
 		);
 	}//end connectionAttentionRow()
 
@@ -445,12 +447,13 @@ class ConnectionHealthReportBuilder {
 	 */
 	private function failedRunsRow(array $row): array {
 		return $this->attentionRow(
-			app: $row['source'],
-			name: $row['name'],
-			status: $this->l10n->t('%1$d of %2$d runs failed', [$row['failed'], $row['runs']]),
-			message: $row['message'],
-			since: $row['last'],
-			link: ''
+			row: [
+				'app'     => $row['source'],
+				'name'    => $row['name'],
+				'status'  => $this->l10n->t('%1$d of %2$d runs failed', [$row['failed'], $row['runs']]),
+				'message' => $row['message'],
+				'since'   => $row['last'],
+			]
 		);
 	}//end failedRunsRow()
 
@@ -465,12 +468,13 @@ class ConnectionHealthReportBuilder {
 		$out = [];
 		foreach ($this->lastStartsBefore(window: $window) as $syncId => $startedAt) {
 			$out[] = $this->attentionRow(
-				app: ($window->names[$syncId]['source'] ?? ''),
-				name: $this->synchronizationName(syncId: (string)$syncId, names: $window->names),
-				status: $this->l10n->t('stopped running'),
-				message: $this->l10n->t('No run in this period; the last one started at %s.', [$startedAt]),
-				since: $startedAt,
-				link: ''
+				row: [
+					'app'     => ($window->names[$syncId]['source'] ?? ''),
+					'name'    => $this->synchronizationName(syncId: (string)$syncId, names: $window->names),
+					'status'  => $this->l10n->t('stopped running'),
+					'message' => $this->l10n->t('No run in this period; the last one started at %s.', [$startedAt]),
+					'since'   => $startedAt,
+				]
 			);
 		}
 
@@ -541,12 +545,13 @@ class ConnectionHealthReportBuilder {
 		$syncId = (string)($run['synchronizationId'] ?? '');
 
 		return $this->attentionRow(
-			app: ($names[$syncId]['source'] ?? ''),
-			name: $this->synchronizationName(syncId: $syncId, names: $names),
-			status: $this->l10n->t('stuck'),
-			message: $this->l10n->t('Still running after more than 6 hours.'),
-			since: (string)($run['startedAt'] ?? ''),
-			link: ''
+			row: [
+				'app'     => ($names[$syncId]['source'] ?? ''),
+				'name'    => $this->synchronizationName(syncId: $syncId, names: $names),
+				'status'  => $this->l10n->t('stuck'),
+				'message' => $this->l10n->t('Still running after more than 6 hours.'),
+				'since'   => (string)($run['startedAt'] ?? ''),
+			]
 		);
 	}//end stuckRow()
 
@@ -571,19 +576,23 @@ class ConnectionHealthReportBuilder {
 	}//end connectionRows()
 
 	/**
-	 * One attention row.
+	 * One attention row, in the report's column order.
 	 *
-	 * @param string $app     The app, or the source system for a synchronization.
-	 * @param string $name    The connection or synchronization.
-	 * @param string $status  The status or failure.
-	 * @param string $message The message.
-	 * @param string $since   Since when.
-	 * @param string $link    Where to act.
+	 * @param array{app: string, name: string, status: string, message: string, since: string, link?: string} $row The
+	 *        app (or the source system for a synchronization), the connection or synchronization, the status or
+	 *        failure, the message, since when, and where to act (none when absent).
 	 *
 	 * @return array<string, string> The row.
 	 */
-	private function attentionRow(string $app, string $name, string $status, string $message, string $since, string $link): array {
-		return ['app' => $app, 'name' => $name, 'status' => $status, 'message' => trim($message), 'since' => $since, 'link' => $link];
+	private function attentionRow(array $row): array {
+		return [
+			'app'     => $row['app'],
+			'name'    => $row['name'],
+			'status'  => $row['status'],
+			'message' => trim($row['message']),
+			'since'   => $row['since'],
+			'link'    => ($row['link'] ?? ''),
+		];
 	}//end attentionRow()
 
 	/**

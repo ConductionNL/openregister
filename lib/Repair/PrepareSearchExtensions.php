@@ -66,6 +66,7 @@ class PrepareSearchExtensions implements IRepairStep {
 	 *
 	 * @spec openspec/changes/search-accent-insensitive/tasks.md#1.1
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Create the search extensions (pg_trgm, unaccent) a fresh PostgreSQL install skipped';
 	}//end getName()
@@ -79,6 +80,7 @@ class PrepareSearchExtensions implements IRepairStep {
 	 *
 	 * @spec openspec/changes/search-accent-insensitive/tasks.md#1.1
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$noSchema = static fn () => null;
 		foreach (['the trigram extension' => $this->trigrams, 'accent folding' => $this->folding] as $what => $step) {

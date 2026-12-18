@@ -91,6 +91,7 @@ class MigrateRenamedFlowNodeTypes implements IRepairStep {
 	 *
 	 * @return string The name.
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Rewrite renamed flow node types in stored flow definitions';
 	}//end getName()
@@ -104,6 +105,7 @@ class MigrateRenamedFlowNodeTypes implements IRepairStep {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		if ($this->renamedTypes() === []) {
 			$output->info('OpenRegister: no flow node types are aliased — nothing to rewrite.');

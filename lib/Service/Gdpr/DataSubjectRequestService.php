@@ -130,6 +130,7 @@ class DataSubjectRequestService implements DataSubjectRequestServiceInterface {
 	 *
 	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md
 	 */
+	#[\Override]
 	public function findSubjectData(SubjectQuery $query, bool $rbac = true, bool $multitenancy = true): array {
 		return $this->serialiseHits(hits: $this->findSubjectObjects(query: $query, rbac: $rbac, multitenancy: $multitenancy));
 	}//end findSubjectData()
@@ -274,6 +275,7 @@ class DataSubjectRequestService implements DataSubjectRequestServiceInterface {
 	 *
 	 * @return array{subject: string, type: string|null, generatedAt: string, objectCount: int, objects: array}
 	 */
+	#[\Override]
 	public function assembleAccessExport(string $subjectId, ?string $type = null): array {
 		$envelopes = $this->findSubjectData(query: new SubjectQuery(subjectId: $subjectId, type: $type));
 
@@ -299,6 +301,7 @@ class DataSubjectRequestService implements DataSubjectRequestServiceInterface {
 	 *
 	 * @return array<string, mixed>|null Updated object envelope, or null on miss/refusal.
 	 */
+	#[\Override]
 	public function rectify(string $objectIdentifier, array $changes): ?array {
 		$object = $this->records->loader->loadByIdentifier(identifier: $objectIdentifier);
 		if ($object === null || $this->refusesRectify(object: $object, identifier: $objectIdentifier) === true) {
@@ -339,6 +342,7 @@ class DataSubjectRequestService implements DataSubjectRequestServiceInterface {
 	 *
 	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#requirement-erasure-honours-legal-hold-and-is-mode-parameterised
 	 */
+	#[\Override]
 	public function erase(ErasureRequest $request): array {
 		$eraseMode = $this->normaliseEraseMode(eraseMode: $request->eraseMode);
 		$subjectId = trim($request->subjectId);
@@ -376,6 +380,7 @@ class DataSubjectRequestService implements DataSubjectRequestServiceInterface {
 	 *
 	 * @return array<string, mixed>|null Updated object envelope, or null on miss.
 	 */
+	#[\Override]
 	public function setRestriction(string $objectIdentifier, ProcessingFlag $flag): ?array {
 		return $this->setMarker(
 			objectIdentifier: $objectIdentifier,
@@ -392,6 +397,7 @@ class DataSubjectRequestService implements DataSubjectRequestServiceInterface {
 	 *
 	 * @return array<string, mixed>|null Updated object envelope, or null on miss.
 	 */
+	#[\Override]
 	public function setObjection(string $objectIdentifier, ProcessingFlag $flag): ?array {
 		return $this->setMarker(
 			objectIdentifier: $objectIdentifier,

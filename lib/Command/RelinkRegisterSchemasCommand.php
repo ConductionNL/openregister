@@ -63,6 +63,7 @@ class RelinkRegisterSchemasCommand extends Command {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:registers:relink-schemas')
 			->setDescription('Rebuild a register\'s schemas list from its physical object tables (dry run by default)');
@@ -77,6 +78,7 @@ class RelinkRegisterSchemasCommand extends Command {
 	 *
 	 * @return int The exit code.
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$report = $this->repair->inspect(registerId: RegisterRepairOptions::registerId(input: $input));
 

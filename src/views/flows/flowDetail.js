@@ -525,7 +525,9 @@ function loggedStepRow(entry, step) {
  * @spec openspec/specs/flow-engine/spec.md#requirement-a-run-says-how-it-ended
  */
 function stepStatus(entry) {
-	return entry.status === 'stopped' && !entry.checkId ? 'completed' : (entry.status || '')
+	return entry.status === 'stopped' && !entry.checkId
+		? 'completed'
+		: entry.status || ''
 }
 
 /**
@@ -585,11 +587,14 @@ function loggedStepRows(run, flow) {
 	const rows = new Map()
 	for (const entry of runLog(run).filter((logged) => logged?.transition)) {
 		const nodeId = entry.transition
-		rows.set(nodeId, loggedStepRow(entry, {
+		rows.set(
 			nodeId,
-			label: nodeLabel(nodeFor(entry, flow.ordered), flow.names),
-			previous: rows.get(nodeId),
-		}))
+			loggedStepRow(entry, {
+				nodeId,
+				label: nodeLabel(nodeFor(entry, flow.ordered), flow.names),
+				previous: rows.get(nodeId),
+			}),
+		)
 	}
 	return rows
 }

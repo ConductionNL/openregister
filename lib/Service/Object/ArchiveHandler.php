@@ -92,6 +92,7 @@ class ArchiveHandler implements ArchiveHandlerInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function archiveWith(ObjectStateRequest $request): array {
 		$context = $this->resolveAndAuthorize(request: $request);
 		$object  = $context['object'];
@@ -125,6 +126,7 @@ class ArchiveHandler implements ArchiveHandlerInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function unarchiveWith(ObjectStateRequest $request): array {
 		// A read by identifier is deliberately unaffected by the archive: the
 		// exclusion is a property of the LIST, not of the record. That is what
@@ -163,6 +165,7 @@ class ArchiveHandler implements ArchiveHandlerInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function freeze(ObjectStateRequest $request, ?string $state = null): array {
 		$context = $this->resolveAndAuthorize(request: $request);
 		$object  = $context['object'];
@@ -192,6 +195,7 @@ class ArchiveHandler implements ArchiveHandlerInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function unfreezeWith(ObjectStateRequest $request): array {
 		// A frozen object never left the working views, so the ordinary lookup
 		// still finds it and no archive lens is needed here.

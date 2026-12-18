@@ -18,6 +18,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Service\Object\SchemaRevalidation;
@@ -286,12 +289,9 @@ class ObjectHandlersIntegrationTest extends TestCase {
 	): ObjectEntity {
 		$useSchema = $schema ?? $this->testSchema;
 		$result = $this->saveHandler->saveObject(
-			$this->testRegister,
-			$useSchema,
-			$data,
-			null,
-			$rbac,
-			$multitenancy
+			data: $data,
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->testRegister, schema: $useSchema)),
+			guards: new ObjectSaveGuards(rbac: $rbac, multitenancy: $multitenancy)
 		);
 		$this->createdObjectUuids[] = $result->getUuid();
 		return $result;
@@ -314,7 +314,7 @@ class ObjectHandlersIntegrationTest extends TestCase {
 
 		$result = $this->validationHandler->validateObjectsBySchema(
 			$this->testSchema->getId(),
-			function ($data, $extend, $register, $schema, $uuid, $rbac, $multi, $silent) {
+			function (array $data, ObjectSaveOptions $options, bool $rbac, bool $multitenancy) {
 				// Simple callback that always succeeds.
 			}
 		);
@@ -334,7 +334,7 @@ class ObjectHandlersIntegrationTest extends TestCase {
 
 		$result = $this->validationHandler->validateObjectsBySchema(
 			$this->testSchema->getId(),
-			function ($data, $extend, $register, $schema, $uuid, $rbac, $multi, $silent) {
+			function (array $data, ObjectSaveOptions $options, bool $rbac, bool $multitenancy) {
 				throw new \Exception('Simulated validation error');
 			}
 		);
@@ -674,11 +674,25 @@ class ObjectHandlersIntegrationTest extends TestCase {
 	 * Test buildSearchQuery with metadata fields.
 	 */
 	public function testBuildSearchQueryMetadataFields(): void {
-		$result = $this->searchQueryHandler->buildSearchQuery(
-			['organisation' => 'test-org', 'owner' => 'admin'],
-			null,
-			null
-		);
+		// An anonymous caller's owner filter is dropped on purpose (SearchLenses,
+		// row-field-level-security), so the metadata move is read as a logged-in user.
+		$userSession = \OC::$server->get(\OCP\IUserSession::class);
+		$previous = $userSession->getUser();
+		$admin = \OC::$server->get(\OCP\IUserManager::class)->get('admin');
+		if ($admin === null) {
+			$this->markTestSkipped('no admin user on this instance');
+		}
+
+		$userSession->setUser($admin);
+		try {
+			$result = $this->searchQueryHandler->buildSearchQuery(
+				['organisation' => 'test-org', 'owner' => 'admin'],
+				null,
+				null
+			);
+		} finally {
+			$userSession->setUser($previous);
+		}
 
 		$this->assertArrayHasKey('@self', $result);
 		$this->assertEquals('test-org', $result['@self']['organisation']);

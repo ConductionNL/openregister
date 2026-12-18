@@ -104,13 +104,12 @@ function textValue(value) {
  * page 1 (the list is paged client-side). Ties keep that order.
  *
  * @param {Array<object>} schemas The schemas.
- * @param {string|null} sortKey The column key, or null for the default.
- * @param {string} sortOrder `asc` or `desc`.
+ * @param {{key?: string|null, order?: string}} [sort] The column key (none for the default) and `desc` (anything else is ascending).
  * @return {Array<object>} A sorted copy.
  *
  * @spec openspec/specs/audit-trail-immutable/spec.md
  */
-export function sortSchemas(schemas, sortKey, sortOrder = 'asc') {
+export function sortSchemas(schemas, { key: sortKey, order: sortOrder } = {}) {
 	const newestFirst = [...(schemas || [])].sort(
 		(a, b) => Number(b?.id ?? 0) - Number(a?.id ?? 0),
 	)

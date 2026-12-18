@@ -104,7 +104,7 @@ class ObjectServiceScopeContextGoldenTest extends TestCase
     private function renderer(): RenderObject
     {
         $render = $this->createMock(RenderObject::class);
-        $render->method('renderEntities')->willReturn(['rendered']);
+        $render->method('renderRows')->willReturn(['rendered']);
 
         return $render;
     }

@@ -17,6 +17,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Service\Rbac\ClassificationLimits
  * @uses   \OCA\OpenRegister\Service\Rbac\ClassificationScale
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ClassificationLimitsTest extends TestCase {
 

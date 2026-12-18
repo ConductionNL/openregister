@@ -85,6 +85,7 @@ class TranslationProjectionService implements TranslationProjectionServiceInterf
 	 *
 	 * @spec openspec/specs/register-i18n/spec.md
 	 */
+	#[\Override]
 	public function project(ObjectEntity $object): void {
 		$uuid = $object->getUuid();
 		if ($uuid === null || $uuid === '') {
@@ -328,6 +329,7 @@ class TranslationProjectionService implements TranslationProjectionServiceInterf
 	 *
 	 * @spec openspec/specs/register-i18n/spec.md
 	 */
+	#[\Override]
 	public function purge(ObjectEntity $object): void {
 		$uuid = $object->getUuid();
 		if ($uuid === null || $uuid === '') {
@@ -407,6 +409,7 @@ class TranslationProjectionService implements TranslationProjectionServiceInterf
 	 *
 	 * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-2
 	 */
+	#[\Override]
 	public function resolveSourceLanguage(SourceLanguageLookup $lookup): string {
 		$rule = new PropertySourceLanguage(schema: $lookup->schema, registerDefault: $lookup->registerDefault);
 		return $rule->forProperty(body: (array)($lookup->object->getObject()), property: $lookup->property);

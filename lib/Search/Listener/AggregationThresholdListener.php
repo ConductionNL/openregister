@@ -94,6 +94,7 @@ class AggregationThresholdListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$object = $this->extractObject(event: $event);
 		if ($object === null) {

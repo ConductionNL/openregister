@@ -80,6 +80,7 @@ class LifecycleTransitionResolver implements LifecycleTransitionResolverInterfac
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function resolve(array $transitions, StateMove $move): array|null {
 		foreach ($this->candidates(transitions: $transitions, uuid: $move->uuid) as $candidate) {
 			$spec = $candidate[1];
@@ -156,6 +157,7 @@ class LifecycleTransitionResolver implements LifecycleTransitionResolverInterfac
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-refresh-writes-declared-state-as-the-system
 	 */
+	#[\Override]
 	public function writesDeclaredState(string $uuid): bool {
 		return $this->context->writesDeclaredState(uuid: $uuid);
 	}//end writesDeclaredState()
@@ -169,6 +171,7 @@ class LifecycleTransitionResolver implements LifecycleTransitionResolverInterfac
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function namesTransition(string $uuid): bool {
 		return $this->context->declaredFor(uuid: $uuid) !== null;
 	}//end namesTransition()
@@ -182,6 +185,7 @@ class LifecycleTransitionResolver implements LifecycleTransitionResolverInterfac
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function movesOffTheEdges(string $uuid): bool {
 		return $this->offEdge->appFor(uuid: $uuid) !== null;
 	}//end movesOffTheEdges()

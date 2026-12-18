@@ -72,9 +72,11 @@ describe('loadLibraryTranslations', () => {
 		warnSpy.mockRestore()
 	})
 
-	it('fetches only the reader\'s catalogue and the English one, and registers the reader\'s with plural keys', async () => {
+	it("fetches only the reader's catalogue and the English one, and registers the reader's with plural keys", async () => {
 		getLanguage.mockReturnValue('nl_NL')
-		const load = jest.fn((lang) => Promise.resolve(lang === 'nl' ? DUTCH : ENGLISH))
+		const load = jest.fn((lang) =>
+			Promise.resolve(lang === 'nl' ? DUTCH : ENGLISH),
+		)
 
 		await loadLibraryTranslations(load)
 
@@ -94,16 +96,26 @@ describe('loadLibraryTranslations', () => {
 		await loadLibraryTranslations(load)
 
 		expect(load).toHaveBeenCalledTimes(1)
-		expect(register).toHaveBeenCalledWith('nextcloud-vue', expect.objectContaining({ 'Task deadline': 'Deadline' }))
+		expect(register).toHaveBeenCalledWith(
+			'nextcloud-vue',
+			expect.objectContaining({ 'Task deadline': 'Deadline' }),
+		)
 	})
 
 	it('falls back to English for a language the library does not ship', async () => {
 		getLanguage.mockReturnValue('xx')
-		const load = jest.fn((lang) => (lang === 'en' ? Promise.resolve(ENGLISH) : Promise.reject(new Error('none'))))
+		const load = jest.fn((lang) =>
+			lang === 'en'
+				? Promise.resolve(ENGLISH)
+				: Promise.reject(new Error('none')),
+		)
 
 		await loadLibraryTranslations(load)
 
-		expect(register).toHaveBeenCalledWith('nextcloud-vue', expect.objectContaining({ 'Task deadline': 'Deadline' }))
+		expect(register).toHaveBeenCalledWith(
+			'nextcloud-vue',
+			expect.objectContaining({ 'Task deadline': 'Deadline' }),
+		)
 		expect(warnSpy).not.toHaveBeenCalled()
 	})
 
@@ -114,17 +126,25 @@ describe('loadLibraryTranslations', () => {
 		await loadLibraryTranslations(load)
 
 		expect(load.mock.calls).toEqual([['en']])
-		expect(register).toHaveBeenCalledWith('nextcloud-vue', expect.objectContaining({ 'Task deadline': 'Deadline' }))
+		expect(register).toHaveBeenCalledWith(
+			'nextcloud-vue',
+			expect.objectContaining({ 'Task deadline': 'Deadline' }),
+		)
 	})
 
 	it('loads the base language of a hyphenated locale', async () => {
 		getLanguage.mockReturnValue('nl-BE')
-		const load = jest.fn((lang) => Promise.resolve(lang === 'nl' ? DUTCH : ENGLISH))
+		const load = jest.fn((lang) =>
+			Promise.resolve(lang === 'nl' ? DUTCH : ENGLISH),
+		)
 
 		await loadLibraryTranslations(load)
 
 		expect(load.mock.calls).toEqual([['en'], ['nl']])
-		expect(register).toHaveBeenCalledWith('nextcloud-vue', expect.objectContaining({ Save: 'Opslaan' }))
+		expect(register).toHaveBeenCalledWith(
+			'nextcloud-vue',
+			expect.objectContaining({ Save: 'Opslaan' }),
+		)
 	})
 
 	it('never rejects and warns when the English catalogue cannot be fetched', async () => {
@@ -144,8 +164,18 @@ describe('loadLibraryTranslations', () => {
 
 describe('libraryPluralEntries', () => {
 	it('skips a plural with no English counterpart or no forms', () => {
-		const bundle = { plurals: { '{count} member': ['a', 'b'], orphan: ['x', 'y'], broken: 'x' } }
-		expect(libraryPluralEntries(bundle, { plurals: { ...ENGLISH.plurals, broken: ['b', 'bs'] } })).toEqual({
+		const bundle = {
+			plurals: {
+				'{count} member': ['a', 'b'],
+				orphan: ['x', 'y'],
+				broken: 'x',
+			},
+		}
+		expect(
+			libraryPluralEntries(bundle, {
+				plurals: { ...ENGLISH.plurals, broken: ['b', 'bs'] },
+			}),
+		).toEqual({
 			'_{count} member_::_{count} members_': ['a', 'b'],
 		})
 	})
@@ -157,8 +187,12 @@ describe('libraryPluralEntries', () => {
 
 describe('LIBRARY_CATALOGUES', () => {
 	it('names exactly the catalogues the installed library ships', () => {
-		const dir = path.join(path.dirname(require.resolve('@conduction/nextcloud-vue/package.json')), 'l10n')
-		const shipped = fs.readdirSync(dir)
+		const dir = path.join(
+			path.dirname(require.resolve('@conduction/nextcloud-vue/package.json')),
+			'l10n',
+		)
+		const shipped = fs
+			.readdirSync(dir)
 			.filter((file) => file.endsWith('.json'))
 			.map((file) => file.replace(/\.json$/, ''))
 			.sort()
@@ -171,7 +205,9 @@ describe('loadLibraryTranslationsWhenIdle', () => {
 		const listeners = {}
 		return {
 			document: { readyState },
-			addEventListener: jest.fn((name, fn) => { listeners[name] = fn }),
+			addEventListener: jest.fn((name, fn) => {
+				listeners[name] = fn
+			}),
 			requestIdleCallback: idle ? jest.fn((fn) => fn()) : undefined,
 			setTimeout: jest.fn((fn) => fn()),
 			fire: (name) => listeners[name]?.(),
@@ -179,19 +215,29 @@ describe('loadLibraryTranslationsWhenIdle', () => {
 	}
 
 	it('waits for the page to load, then loads in idle time', () => {
-		const { loadLibraryTranslationsWhenIdle } = require('./libraryTranslations.js')
+		const {
+			loadLibraryTranslationsWhenIdle,
+		} = require('./libraryTranslations.js')
 		const win = fakeWindow('interactive')
 		const loadNow = jest.fn()
 		loadLibraryTranslationsWhenIdle(win, loadNow)
 		expect(loadNow).not.toHaveBeenCalled()
-		expect(win.addEventListener).toHaveBeenCalledWith('load', expect.any(Function), { once: true })
+		expect(win.addEventListener).toHaveBeenCalledWith(
+			'load',
+			expect.any(Function),
+			{ once: true },
+		)
 		win.fire('load')
-		expect(win.requestIdleCallback).toHaveBeenCalledWith(expect.any(Function), { timeout: 2000 })
+		expect(win.requestIdleCallback).toHaveBeenCalledWith(expect.any(Function), {
+			timeout: 2000,
+		})
 		expect(loadNow).toHaveBeenCalledTimes(1)
 	})
 
 	it('loads in idle time at once when the page has already loaded', () => {
-		const { loadLibraryTranslationsWhenIdle } = require('./libraryTranslations.js')
+		const {
+			loadLibraryTranslationsWhenIdle,
+		} = require('./libraryTranslations.js')
 		const win = fakeWindow('complete')
 		const loadNow = jest.fn()
 		loadLibraryTranslationsWhenIdle(win, loadNow)
@@ -200,7 +246,9 @@ describe('loadLibraryTranslationsWhenIdle', () => {
 	})
 
 	it('falls back to a timeout without requestIdleCallback', () => {
-		const { loadLibraryTranslationsWhenIdle } = require('./libraryTranslations.js')
+		const {
+			loadLibraryTranslationsWhenIdle,
+		} = require('./libraryTranslations.js')
 		const win = fakeWindow('complete', false)
 		const loadNow = jest.fn()
 		loadLibraryTranslationsWhenIdle(win, loadNow)

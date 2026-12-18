@@ -58,26 +58,38 @@ describe('EditSource harvest fields', () => {
 		expect(modal.typeOptions.options[3].label).toBe('DCAT catalogue')
 	})
 
-	it('selects the edited source\'s app type once the list knows it', () => {
+	it("selects the edited source's app type once the list knows it", () => {
 		sourceStore.sourceItem = { id: 3, type: 'opencatalogi.dcat-jsonld' }
 		const modal = instance()
 
-		modal.addTypes([{ type: 'opencatalogi.dcat-jsonld', displayName: 'DCAT catalogue' }])
+		modal.addTypes([
+			{ type: 'opencatalogi.dcat-jsonld', displayName: 'DCAT catalogue' },
+		])
 
-		expect(modal.typeOptions.value).toEqual({ label: 'DCAT catalogue', id: 'opencatalogi.dcat-jsonld' })
+		expect(modal.typeOptions.value).toEqual({
+			label: 'DCAT catalogue',
+			id: 'opencatalogi.dcat-jsonld',
+		})
 	})
 
 	it('reads the types from the sources API and keeps the built-ins when that fails', async () => {
 		global.fetch.mockResolvedValueOnce({
 			ok: true,
-			json: async () => ({ results: [{ type: 'app.csv', displayName: 'CSV file' }] }),
+			json: async () => ({
+				results: [{ type: 'app.csv', displayName: 'CSV file' }],
+			}),
 		})
 		const modal = instance()
 
 		await modal.loadTypes()
 
-		expect(global.fetch).toHaveBeenCalledWith('/apps/openregister/api/v1/sources/types', expect.any(Object))
-		expect(modal.typeOptions.options.map((option) => option.id)).toContain('app.csv')
+		expect(global.fetch).toHaveBeenCalledWith(
+			'/apps/openregister/api/v1/sources/types',
+			expect.any(Object),
+		)
+		expect(modal.typeOptions.options.map((option) => option.id)).toContain(
+			'app.csv',
+		)
 
 		global.fetch.mockRejectedValueOnce(new Error('offline'))
 		const offline = instance()
@@ -85,12 +97,18 @@ describe('EditSource harvest fields', () => {
 		expect(offline.typeOptions.options).toHaveLength(3)
 	})
 
-	it('prefills a new source\'s account with the current admin and leaves an edited one alone', () => {
+	it("prefills a new source's account with the current admin and leaves an edited one alone", () => {
 		const created = instance()
 		created.initializeSourceItem()
 		expect(created.sourceItem.runAs).toBe('admin')
 
-		sourceStore.sourceItem = { id: 4, title: 'Feed', runAs: 'harvester', schedule: '0 * * * *', type: 'internal' }
+		sourceStore.sourceItem = {
+			id: 4,
+			title: 'Feed',
+			runAs: 'harvester',
+			schedule: '0 * * * *',
+			type: 'internal',
+		}
 		const edited = instance()
 		edited.initializeSourceItem()
 		expect(edited.sourceItem.runAs).toBe('harvester')
@@ -99,9 +117,18 @@ describe('EditSource harvest fields', () => {
 
 	it('sends the schedule and account with the source', () => {
 		const modal = instance()
-		modal.sourceItem = { title: 'Feed', schedule: '0 * * * *', runAs: 'admin', databaseUrl: '' }
+		modal.sourceItem = {
+			title: 'Feed',
+			schedule: '0 * * * *',
+			runAs: 'admin',
+			databaseUrl: '',
+		}
 		modal.isDatabaseType = false
 
-		expect(modal.sourcePayload()).toMatchObject({ schedule: '0 * * * *', runAs: 'admin', type: 'internal' })
+		expect(modal.sourcePayload()).toMatchObject({
+			schedule: '0 * * * *',
+			runAs: 'admin',
+			type: 'internal',
+		})
 	})
 })

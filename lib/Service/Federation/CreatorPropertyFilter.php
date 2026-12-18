@@ -73,6 +73,7 @@ class CreatorPropertyFilter implements SharedObjectPropertiesInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) ExplicitRevealMasks' rules are pure functions.
 	 */
+	#[\Override]
 	public function readable(FederatedShareInterface $share, ObjectEntity $object, array $rendered): array {
 		$bare = $this->withoutProperties(rendered: $rendered);
 

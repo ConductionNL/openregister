@@ -80,6 +80,7 @@ class SearchBackendHandler implements SearchBackendSettingsInterface {
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-database-backed-search-architecture
 	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
 	 */
+	#[\Override]
 	public function getSearchBackendConfig(): array {
 		return [
 			'active' => 'database',
@@ -124,6 +125,7 @@ class SearchBackendHandler implements SearchBackendSettingsInterface {
 	 *
 	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
 	 */
+	#[\Override]
 	public function setAccentInsensitive(bool $enabled): array {
 		if ($this->accentFolding === null) {
 			throw new InvalidArgumentException('The search settings cannot be stored.');

@@ -38,7 +38,10 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 						:loading="searchLoading"
 						:options="organisationOptions"
 						:filterable="true"
-						:filterBy="(option, label, search) => matchesOrganisation(option, search)"
+						:filterBy="
+							(option, label, search) =>
+								matchesOrganisation(option, search)
+						"
 						:placeholder="
 							t('openregister', 'Type to search for organisations')
 						"
@@ -60,9 +63,15 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 									{{ description }}
 								</p>
 								<span class="organisation-meta">{{
-									n('openregister', '{count} member', '{count} members', users?.length || 0, {
-										count: users?.length || 0,
-									})
+									n(
+										'openregister',
+										'{count} member',
+										'{count} members',
+										users?.length || 0,
+										{
+											count: users?.length || 0,
+										},
+									)
 								}}</span>
 							</div>
 						</template>
@@ -140,15 +149,14 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
-import {
-	NcButton,
-	NcLoadingIcon,
-	NcNoteCard,
-	NcSelect,
-} from '@nextcloud/vue'
+import { NcButton, NcLoadingIcon, NcNoteCard, NcSelect } from '@nextcloud/vue'
 import AccountPlus from 'vue-material-design-icons/AccountPlus.vue'
 import CloseCancelButton from '../../components/shared/CloseCancelButton.vue'
-import { fetchUserOptions, organisationMatches, organisationOption } from './joinOptions.js'
+import {
+	fetchUserOptions,
+	organisationMatches,
+	organisationOption,
+} from './joinOptions.js'
 
 /**
  * A fetched organisation as an NcSelect option, keyed by its uuid.
@@ -175,7 +183,10 @@ function preselectedOption(organisation) {
  * @return {Promise<Array<object>>} The options
  */
 async function organisationOptionsFor(query) {
-	const results = await organisationStore.searchOrganisations(query, 20, 0)
+	const results = await organisationStore.searchOrganisations(query, {
+		limit: 20,
+		offset: 0,
+	})
 	return results.map(organisationOption)
 }
 
@@ -541,7 +552,6 @@ export default {
 		 * @spec exclude client-side filter helper for organisation select
 		 */
 		matchesOrganisation: organisationMatches,
-
 
 		/**
 		 * Join the selected organisation

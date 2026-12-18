@@ -66,7 +66,10 @@ async function quietDialogs(page: Page): Promise<void> {
 	await page.addInitScript(() => {
 		const read = Storage.prototype.getItem
 		Storage.prototype.getItem = function (key: string) {
-			if (typeof key === 'string' && key.startsWith('cn-support-dialog-shown:')) {
+			if (
+				typeof key === 'string'
+				&& key.startsWith('cn-support-dialog-shown:')
+			) {
 				return '1'
 			}
 			return read.call(this, key)
@@ -98,12 +101,20 @@ async function addStep(page: Page, name: string): Promise<Locator> {
 	await press(
 		picker
 			.locator('[data-testid="flow-step-picker-item"]')
-			.filter({ has: page.locator('.cn-step-picker__name', { hasText: new RegExp(`^${name}$`) }) })
+			.filter({
+				has: page.locator('.cn-step-picker__name', {
+					hasText: new RegExp(`^${name}$`),
+				}),
+			})
 			.first(),
 	)
 	await expect(picker).toBeHidden()
 	await page.getByRole('button', { name: 'Fit the whole flow in view' }).click()
-	const node = page.locator('.cn-flow-node', { hasText: new RegExp(`^\\s*${name.slice(0, 18)}`) }).first()
+	const node = page
+		.locator('.cn-flow-node', {
+			hasText: new RegExp(`^\\s*${name.slice(0, 18)}`),
+		})
+		.first()
 	await expect(node, `the ${name} step did not reach the canvas`).toBeVisible()
 
 	return node
@@ -133,11 +144,15 @@ async function editNode(page: Page, node: Locator, title: string): Promise<Locat
  */
 async function newFlow(page: Page): Promise<void> {
 	await quietDialogs(page)
-	await page.goto('/index.php/apps/openregister/flows', { waitUntil: 'domcontentloaded' })
+	await page.goto('/index.php/apps/openregister/flows', {
+		waitUntil: 'domcontentloaded',
+	})
 	const cta = page.getByTestId('cn-cta-primary').filter({ hasText: 'New flow' })
 	await expect(cta).toBeVisible({ timeout: 30_000 })
 	await cta.click()
-	await expect(saveButton(page), 'the editor never initialised').toBeEnabled({ timeout: 30_000 })
+	await expect(saveButton(page), 'the editor never initialised').toBeEnabled({
+		timeout: 30_000,
+	})
 
 	const manual = page.locator('.cn-flow-node', { hasText: 'When someone ru' })
 	await page.getByRole('button', { name: 'Fit the whole flow in view' }).click()
@@ -162,7 +177,10 @@ async function drawScheduleFlow(page: Page): Promise<Locator> {
 	const end = await addStep(page, 'End')
 	await trigger.press('c')
 	await end.press('c')
-	await expect(page.locator('.vue-flow__edge'), 'the connection did not reach the canvas').toHaveCount(1)
+	await expect(
+		page.locator('.vue-flow__edge'),
+		'the connection did not reach the canvas',
+	).toHaveCount(1)
 
 	return trigger
 }
@@ -173,7 +191,9 @@ async function drawScheduleFlow(page: Page): Promise<Locator> {
  * @param page The page.
  */
 function saveButton(page: Page): Locator {
-	return page.getByRole('toolbar', { name: 'Flow editor' }).getByRole('button', { name: 'Save', exact: true })
+	return page
+		.getByRole('toolbar', { name: 'Flow editor' })
+		.getByRole('button', { name: 'Save', exact: true })
 }
 
 /**
@@ -204,9 +224,13 @@ async function pickRunAs(page: Page, trigger: Locator, uid: string): Promise<voi
 	const select = form.getByRole('combobox', { name: 'Run as user' })
 	await select.click()
 	const option = page.locator('.vs__dropdown-option', { hasText: uid }).first()
-	await expect(option, `the picker does not offer ${uid}`).toBeVisible({ timeout: 15_000 })
+	await expect(option, `the picker does not offer ${uid}`).toBeVisible({
+		timeout: 15_000,
+	})
 	await option.click()
-	await expect(form.locator('.vs__selected', { hasText: uid }).first()).toBeVisible()
+	await expect(
+		form.locator('.vs__selected', { hasText: uid }).first(),
+	).toBeVisible()
 	await press(form.getByRole('button', { name: 'Done' }))
 	await expect(form).toBeHidden()
 }
@@ -219,7 +243,11 @@ async function pickRunAs(page: Page, trigger: Locator, uid: string): Promise<voi
  * @param trigger The trigger node.
  * @param config The whole config.
  */
-async function writeConfigJson(page: Page, trigger: Locator, config: Record<string, unknown>): Promise<void> {
+async function writeConfigJson(
+	page: Page,
+	trigger: Locator,
+	config: Record<string, unknown>,
+): Promise<void> {
 	const form = await editNode(page, trigger, 'On a schedule')
 	await form.getByText('Advanced: edit as JSON').click()
 	const json = form.getByRole('textbox', { name: 'Configuration (JSON)' })
@@ -235,16 +263,25 @@ async function writeConfigJson(page: Page, trigger: Locator, config: Record<stri
  *
  * @param page The page.
  */
-async function saveAndCatch(page: Page): Promise<{ status: number, body: Record<string, unknown>, method: string }> {
+async function saveAndCatch(
+	page: Page,
+): Promise<{ status: number; body: Record<string, unknown>; method: string }> {
 	const written = page.waitForResponse(
-		(response) => ['POST', 'PUT', 'PATCH'].includes(response.request().method())
-			&& /\/apps\/openregister\/api\/(v1\/)?flows(\/[0-9a-f-]+)?$/.test(new URL(response.url()).pathname),
+		(response) =>
+			['POST', 'PUT', 'PATCH'].includes(response.request().method())
+			&& /\/apps\/openregister\/api\/(v1\/)?flows(\/[0-9a-f-]+)?$/.test(
+				new URL(response.url()).pathname,
+			),
 		{ timeout: 15_000 },
 	)
 	await press(saveButton(page))
 	const response = await written
 
-	return { status: response.status(), body: await response.json().catch(() => ({})), method: response.request().method() }
+	return {
+		status: response.status(),
+		body: await response.json().catch(() => ({})),
+		method: response.request().method(),
+	}
 }
 
 /**
@@ -252,12 +289,21 @@ async function saveAndCatch(page: Page): Promise<{ status: number, body: Record<
  *
  * @param uuid The flow.
  */
-async function stored(uuid: string): Promise<{ enabled: boolean, runAs: unknown, declaredBy: unknown }> {
+async function stored(
+	uuid: string,
+): Promise<{ enabled: boolean; runAs: unknown; declaredBy: unknown }> {
 	const flow = await (await admin.get(`${API}/flows/${uuid}`)).json()
-	const trigger = (flow.nodes ?? []).find((node: Record<string, unknown>) => node.type === 'openregister.trigger-schedule')
+	const trigger = (flow.nodes ?? []).find(
+		(node: Record<string, unknown>) =>
+			node.type === 'openregister.trigger-schedule',
+	)
 	expect(trigger, 'the stored flow has no schedule trigger').toBeTruthy()
 
-	return { enabled: flow.enabled, runAs: trigger.config?.runAs, declaredBy: trigger.config?.runAsDeclaredBy }
+	return {
+		enabled: flow.enabled,
+		runAs: trigger.config?.runAs,
+		declaredBy: trigger.config?.runAsDeclaredBy,
+	}
 }
 
 /**
@@ -268,13 +314,21 @@ async function stored(uuid: string): Promise<{ enabled: boolean, runAs: unknown,
  */
 async function expectRefused(page: Page, names: RegExp[]): Promise<void> {
 	const write = await saveAndCatch(page)
-	expect(write.status, `the save was not refused: ${JSON.stringify(write.body).slice(0, 300)}`).toBe(400)
+	expect(
+		write.status,
+		`the save was not refused: ${JSON.stringify(write.body).slice(0, 300)}`,
+	).toBe(400)
 	const detail = String(write.body.detail ?? write.body.error ?? '')
 	for (const name of names) {
 		expect(detail, 'the refusal does not name the fault').toMatch(name)
 	}
-	const shown = page.locator('.cn-flow-canvas-messages__text').filter({ hasText: names[0] }).first()
-	await expect(shown, 'the refusal is not shown on the canvas').toBeVisible({ timeout: 10_000 })
+	const shown = page
+		.locator('.cn-flow-canvas-messages__text')
+		.filter({ hasText: names[0] })
+		.first()
+	await expect(shown, 'the refusal is not shown on the canvas').toBeVisible({
+		timeout: 10_000,
+	})
 	for (const name of names) {
 		await expect(shown).toContainText(name)
 	}
@@ -289,7 +343,9 @@ test.beforeAll(async () => {
 			Accept: 'application/json',
 		},
 	})
-	const made = await admin.post(OCS_USERS, { form: { userid: COLLEAGUE, password: `Collega-${RUN}-e2e!` } })
+	const made = await admin.post(OCS_USERS, {
+		form: { userid: COLLEAGUE, password: `Collega-${RUN}-e2e!` },
+	})
 	// OCS answers 200 with its own status code; 100 is the one that means created.
 	expect((await made.json())?.ocs?.meta?.statuscode, await made.text()).toBe(100)
 })
@@ -308,7 +364,10 @@ test.describe('a schedule trigger names who it runs as', () => {
 	let page: Page
 
 	test.beforeAll(async ({ browser }) => {
-		page = await browser.newPage({ storageState: STORAGE_STATE, viewport: { width: 1600, height: 1000 } })
+		page = await browser.newPage({
+			storageState: STORAGE_STATE,
+			viewport: { width: 1600, height: 1000 },
+		})
 	})
 
 	test.afterAll(async () => {
@@ -320,7 +379,10 @@ test.describe('a schedule trigger names who it runs as', () => {
 		trigger = await drawScheduleFlow(page)
 
 		const write = await saveAndCatch(page)
-		expect(write.status, `the switched-off flow was not stored: ${JSON.stringify(write.body).slice(0, 300)}`).toBe(201)
+		expect(
+			write.status,
+			`the switched-off flow was not stored: ${JSON.stringify(write.body).slice(0, 300)}`,
+		).toBe(201)
 		flowUuid = String(write.body.id ?? '')
 		expect(flowUuid).toMatch(/^[0-9a-f-]{8,}$/)
 		flows.push(flowUuid)
@@ -328,18 +390,27 @@ test.describe('a schedule trigger names who it runs as', () => {
 		const now = await stored(flowUuid)
 		expect(now.enabled).toBe(false)
 		expect(String(now.runAs ?? '')).toBe('')
-		await expect(page.locator('.cn-flow-canvas-messages__text').filter({ hasText: 'runAs' })).toHaveCount(0)
+		await expect(
+			page
+				.locator('.cn-flow-canvas-messages__text')
+				.filter({ hasText: 'runAs' }),
+		).toHaveCount(0)
 	})
 
 	test('switched on without "Run as user", the save is refused naming runAs', async () => {
 		await toggleEnabled(page, 'Enable')
 		await expectRefused(page, [/must carry a "runAs"/])
-		expect((await stored(flowUuid)).enabled, 'a refused save switched the flow on anyway').toBe(false)
+		expect(
+			(await stored(flowUuid)).enabled,
+			'a refused save switched the flow on anyway',
+		).toBe(false)
 	})
 
 	test('"Run as user" naming nobody is refused naming that user', async () => {
 		await writeConfigJson(page, trigger, { cron: CRON, runAs: NOBODY })
-		await expectRefused(page, [new RegExp(`"${NOBODY}", which is not an existing user account`)])
+		await expectRefused(page, [
+			new RegExp(`"${NOBODY}", which is not an existing user account`),
+		])
 		const now = await stored(flowUuid)
 		expect(now.enabled).toBe(false)
 		expect(String(now.runAs ?? '')).toBe('')
@@ -347,7 +418,10 @@ test.describe('a schedule trigger names who it runs as', () => {
 
 	test('"Run as user" naming a colleague the author holds no grant for is refused naming both', async () => {
 		await writeConfigJson(page, trigger, { cron: CRON, runAs: COLLEAGUE })
-		await expectRefused(page, [new RegExp(`names "${COLLEAGUE}"`), new RegExp(`"${ADMIN}" holds no grant to act as "${COLLEAGUE}"`)])
+		await expectRefused(page, [
+			new RegExp(`names "${COLLEAGUE}"`),
+			new RegExp(`"${ADMIN}" holds no grant to act as "${COLLEAGUE}"`),
+		])
 		const now = await stored(flowUuid)
 		expect(now.enabled).toBe(false)
 		expect(String(now.runAs ?? '')).toBe('')
@@ -356,17 +430,26 @@ test.describe('a schedule trigger names who it runs as', () => {
 	test('"Run as user" naming the author saves the flow switched on', async () => {
 		await pickRunAs(page, trigger, ADMIN)
 		const write = await saveAndCatch(page)
-		expect(write.status, `naming the author was refused: ${JSON.stringify(write.body).slice(0, 300)}`).toBeLessThan(300)
+		expect(
+			write.status,
+			`naming the author was refused: ${JSON.stringify(write.body).slice(0, 300)}`,
+		).toBeLessThan(300)
 		const now = await stored(flowUuid)
 		expect(now.enabled).toBe(true)
 		expect(now.runAs).toBe(ADMIN)
 		// Naming yourself is not delegation: no grant was consulted, so no stamp.
 		expect(now.declaredBy ?? null).toBeNull()
-		await expect(page.locator('.cn-flow-canvas-messages__text').filter({ hasText: 'runAs' })).toHaveCount(0)
+		await expect(
+			page
+				.locator('.cn-flow-canvas-messages__text')
+				.filter({ hasText: 'runAs' }),
+		).toHaveCount(0)
 	})
 })
 
-test('a new flow switched on without "Run as user" is refused and never stored', async ({ page }) => {
+test('a new flow switched on without "Run as user" is refused and never stored', async ({
+	page,
+}) => {
 	await newFlow(page)
 	await drawScheduleFlow(page)
 	await toggleEnabled(page, 'Enable')
@@ -376,7 +459,10 @@ test('a new flow switched on without "Run as user" is refused and never stored',
 	await expectRefused(page, [/must carry a "runAs"/])
 
 	const after = await (await admin.get(`${API}/flows?limit=500`)).json()
-	expect((after.results ?? after).length, 'the refused flow was stored anyway').toBe(countBefore)
+	expect(
+		(after.results ?? after).length,
+		'the refused flow was stored anyway',
+	).toBe(countBefore)
 })
 
 test.describe('a switched-off flow does not run', () => {
@@ -396,7 +482,15 @@ test.describe('a switched-off flow does not run', () => {
 				enabled,
 				executionMode: 'sync',
 				nodes: [
-					{ id: 'created', type: 'openregister.trigger-object', config: { event: 'object.created', register: registerId, schema: schemaId } },
+					{
+						id: 'created',
+						type: 'openregister.trigger-object',
+						config: {
+							event: 'object.created',
+							register: registerId,
+							schema: schemaId,
+						},
+					},
 					{ id: 'end', type: 'openregister.end', config: {} },
 				],
 				edges: [{ id: 'a', from: 'created', to: 'end' }],
@@ -405,7 +499,9 @@ test.describe('a switched-off flow does not run', () => {
 		expect(created.status(), await created.text()).toBe(201)
 		const uuid = String((await created.json()).id)
 		flows.push(uuid)
-		const published = await admin.post(`${API}/flows/${uuid}/publish`, { data: {} })
+		const published = await admin.post(`${API}/flows/${uuid}/publish`, {
+			data: {},
+		})
 		expect(published.status(), await published.text()).toBe(200)
 
 		return uuid
@@ -417,21 +513,31 @@ test.describe('a switched-off flow does not run', () => {
 	 * @param uuid The flow.
 	 */
 	async function runsOf(uuid: string): Promise<number> {
-		const runs = await (await admin.get(`${API}/flow-runs?flowId=${uuid}&limit=25`)).json()
+		const runs = await (
+			await admin.get(`${API}/flow-runs?flowId=${uuid}&limit=25`)
+		).json()
 
 		return (runs.results ?? []).length
 	}
 
 	test.beforeAll(async () => {
-		const reg = await admin.post(`${API}/registers`, { data: { title: `e2e uit register ${RUN}`, description: 'e2e' } })
+		const reg = await admin.post(`${API}/registers`, {
+			data: { title: `e2e uit register ${RUN}`, description: 'e2e' },
+		})
 		expect(reg.ok(), await reg.text()).toBeTruthy()
 		registerId = String((await reg.json()).id)
 		const sch = await admin.post(`${API}/schemas`, {
-			data: { title: `e2e uit melding ${RUN}`, description: 'e2e', properties: { onderwerp: { type: 'string', maxLength: 255 } } },
+			data: {
+				title: `e2e uit melding ${RUN}`,
+				description: 'e2e',
+				properties: { onderwerp: { type: 'string', maxLength: 255 } },
+			},
 		})
 		expect(sch.ok(), await sch.text()).toBeTruthy()
 		schemaId = String((await sch.json()).id)
-		const linked = await admin.put(`${API}/registers/${registerId}`, { data: { title: `e2e uit register ${RUN}`, schemas: [Number(schemaId)] } })
+		const linked = await admin.put(`${API}/registers/${registerId}`, {
+			data: { title: `e2e uit register ${RUN}`, schemas: [Number(schemaId)] },
+		})
 		expect(linked.ok(), await linked.text()).toBeTruthy()
 
 		flowOf.off = await publishedFlow(false)
@@ -454,32 +560,55 @@ test.describe('a switched-off flow does not run', () => {
 		}
 	})
 
-	test('a new record runs the switched-on flow and not the switched-off one', async ({ page }) => {
+	test('a new record runs the switched-on flow and not the switched-off one', async ({
+		page,
+	}) => {
 		await quietDialogs(page)
 
 		// GIVEN: the flow page says it is switched off (its menu offers to switch it on).
-		await page.goto(`/index.php/apps/openregister/flows/${flowOf.off}`, { waitUntil: 'domcontentloaded' })
-		await expect(page.locator('[data-testid="flow-lifecycle"]').first()).toHaveText('Published', { timeout: 30_000 })
+		await page.goto(`/index.php/apps/openregister/flows/${flowOf.off}`, {
+			waitUntil: 'domcontentloaded',
+		})
+		await expect(
+			page.locator('[data-testid="flow-lifecycle"]').first(),
+		).toHaveText('Published', { timeout: 30_000 })
 		await press(page.locator('.app-sidebar-header__menu button').first())
-		await expect(page.getByRole('menuitem', { name: 'Enable', exact: true }).first()).toBeVisible()
+		await expect(
+			page.getByRole('menuitem', { name: 'Enable', exact: true }).first(),
+		).toBeVisible()
 		await page.keyboard.press('Escape')
 
 		// WHEN a user creates a record of that schema.
-		const record = await admin.post(`${API}/objects/${registerId}/${schemaId}`, { data: { onderwerp: `Melding ${RUN}` } })
+		const record = await admin.post(`${API}/objects/${registerId}/${schemaId}`, {
+			data: { onderwerp: `Melding ${RUN}` },
+		})
 		expect(record.ok(), await record.text()).toBeTruthy()
 
 		// The event fired: the switched-on flow ran on it.
-		await expect.poll(() => runsOf(flowOf.on), { message: 'the switched-on flow never ran, so the event did not fire', timeout: 30_000 }).toBe(1)
+		await expect
+			.poll(() => runsOf(flowOf.on), {
+				message: 'the switched-on flow never ran, so the event did not fire',
+				timeout: 30_000,
+			})
+			.toBe(1)
 
 		// THEN no run is queued for the switched-off flow, and its Runs tab says so.
 		expect(await runsOf(flowOf.off)).toBe(0)
 		await page.reload({ waitUntil: 'domcontentloaded' })
-		await expect(page.locator('[data-testid="flow-lifecycle"]').first()).toHaveText('Published', { timeout: 30_000 })
-		await expect(page.getByText('This flow has never run.')).toBeVisible({ timeout: 15_000 })
+		await expect(
+			page.locator('[data-testid="flow-lifecycle"]').first(),
+		).toHaveText('Published', { timeout: 30_000 })
+		await expect(page.getByText('This flow has never run.')).toBeVisible({
+			timeout: 15_000,
+		})
 		await expect(page.locator('[data-testid="flow-run-link"]')).toHaveCount(0)
 
 		// The switched-on flow's Runs tab lists its one run: the same view can show a run.
-		await page.goto(`/index.php/apps/openregister/flows/${flowOf.on}`, { waitUntil: 'domcontentloaded' })
-		await expect(page.locator('[data-testid="flow-run-link"]')).toHaveCount(1, { timeout: 30_000 })
+		await page.goto(`/index.php/apps/openregister/flows/${flowOf.on}`, {
+			waitUntil: 'domcontentloaded',
+		})
+		await expect(page.locator('[data-testid="flow-run-link"]')).toHaveCount(1, {
+			timeout: 30_000,
+		})
 	})
 })

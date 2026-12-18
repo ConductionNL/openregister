@@ -29,6 +29,7 @@ namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTablesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaTeardownInterface;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
@@ -149,6 +150,7 @@ class SchemaDeletionService implements SchemaTeardownInterface {
 	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md
 	 * @spec openspec/changes/schema-delete-cascade/specs/runtime-schema-api/spec.md
 	 */
+	#[\Override]
 	public function deleteObjectsBySchema(RegisterSchemaRef $table, TableDeletionOptions $options = new TableDeletionOptions()): array {
 		$register = $this->stores->registerMapper->find(id: (int)$table->register);
 		$run      = new TableDeletionRun(
@@ -258,6 +260,7 @@ class SchemaDeletionService implements SchemaTeardownInterface {
 	 *
 	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md#requirement-schema-wide-object-deletion-is-refused-on-an-archival-schema
 	 */
+	#[\Override]
 	public function deleteObjectsByRegister(Register $register, TableDeletionOptions $options = new TableDeletionOptions()): array {
 		$triggeredBy = ($options->triggeredBy ?? self::TRIGGER_BULK_REGISTER_DELETE);
 
@@ -327,6 +330,7 @@ class SchemaDeletionService implements SchemaTeardownInterface {
 	 * @spec openspec/changes/schema-delete-cascade/specs/runtime-schema-api/spec.md
 	 * @spec openspec/specs/retention-management/spec.md#requirement-a-schema-teardown-refuses-kept-rows-unless-forced-on-the-command-line
 	 */
+	#[\Override]
 	public function cascadeDeleteSchema(
 		Schema $schema,
 		SchemaTeardownOverride $override = new SchemaTeardownOverride(),
@@ -427,6 +431,7 @@ class SchemaDeletionService implements SchemaTeardownInterface {
 	 *
 	 * @spec openspec/specs/retention-management/spec.md#requirement-a-schema-teardown-refuses-kept-rows-unless-forced-on-the-command-line
 	 */
+	#[\Override]
 	public function countKeptRows(Schema $schema): int {
 		return $this->teardownGuard()->countKept(
 			tables: $this->resolveMagicTablesForSchema(schema: $schema),
@@ -477,6 +482,7 @@ class SchemaDeletionService implements SchemaTeardownInterface {
 	 *
 	 * @spec openspec/specs/schema-import/spec.md#requirement-a-schema-retired-from-a-descriptor-must-be-removable-from-the-instance
 	 */
+	#[\Override]
 	public function countObjectsCascadeWouldDelete(Schema $schema): int {
 		$total = 0;
 		foreach ($this->resolveMagicTablesForSchema(schema: $schema) as $entry) {
@@ -531,6 +537,7 @@ class SchemaDeletionService implements SchemaTeardownInterface {
 	 *
 	 * @spec openspec/changes/schema-delete-cascade/specs/runtime-schema-api/spec.md
 	 */
+	#[\Override]
 	public function dropEmptyTablesForSchema(Schema $schema): bool {
 		$schemaId = (int)$schema->getId();
 

@@ -71,7 +71,7 @@ use OCA\OpenRegister\Support\NullFilter;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use OCA\OpenRegister\Kernel\Contracts\Search\AggregationCacheInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AggregationCacheInterface;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationSlot;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
@@ -132,6 +132,34 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * The comparison operators of an operator map and their SQL spelling.
 	 */
 	private const NATIVE_COMPARISONS = ['gt' => '>', 'gte' => '>=', 'lt' => '<', 'lte' => '<=', 'ne' => '<>'];
+
+	/**
+	 * gmdate() formats of the PHP bucket fallback, per date-bucket gap whose
+	 * start a format can express; `week` and `quarter` are computed.
+	 *
+	 * @var array<string, string>
+	 */
+	private const GMDATE_BUCKET_FORMATS = [
+		'minute' => 'Y-m-d\TH:i:00\Z',
+		'hour'   => 'Y-m-d\TH:00:00\Z',
+		'day'    => 'Y-m-d\T00:00:00\Z',
+		'month'  => 'Y-m-01\T00:00:00\Z',
+		'year'   => 'Y-01-01\T00:00:00\Z',
+	];
+
+	/**
+	 * SQLite strftime() formats of the native bucket expression, per gap;
+	 * `week` and `quarter` have their own expressions.
+	 *
+	 * @var array<string, string>
+	 */
+	private const SQLITE_BUCKET_FORMATS = [
+		'minute' => '%Y-%m-%dT%H:%M:00Z',
+		'hour'   => '%Y-%m-%dT%H:00:00Z',
+		'day'    => '%Y-%m-%dT00:00:00Z',
+		'month'  => '%Y-%m-01T00:00:00Z',
+		'year'   => '%Y-01-01T00:00:00Z',
+	];
 
 	/**
 	 * Magic-table mapper used for the PHP fallback path.
@@ -325,6 +353,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-openregister/tasks.md#task-19
 	 */
+	#[\Override]
 	public function run(NamedAggregationRef $ref, ?NamedAggregationOptions $options=null): array {
 		$options ??= new NamedAggregationOptions(bypassRbac: false);
 		$run = $this->namedRun(ref: $ref->registerSchema(), name: $ref->name);
@@ -1061,21 +1090,11 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @return array<string, mixed>|null
 	 */
 	private function nativeAdhocEnvelope(AdhocAggregationRun $run): ?array {
-		$query  = $run->query;
 		$native = $this->tryNativeWithSpec(
 			request: new NativeAggregationRequest(
 				register: $run->register,
 				schema: $run->schema,
-				spec: [
-					'metric'     => $query->metric,
-					'field'      => $query->field,
-					'filter'     => $run->resolvedQuery->filter,
-					'groupBy'    => $query->groupBy,
-					'dateBucket' => $query->dateBucket,
-					'metrics'    => $query->getMetrics(),
-					'cumulative' => $query->cumulative,
-					'rowRbac'    => $run->bypassRbac === false,
-				]
+				spec: $this->adhocNativeSpec(run: $run)
 			)
 		);
 		if ($native === null) {
@@ -1087,6 +1106,30 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			'cached' => false,
 		] + $native;
 	}//end nativeAdhocEnvelope()
+
+	/**
+	 * The native-path spec of an ad-hoc run: its query's metric, field,
+	 * grouping and bucketing, the resolved filter, and whether row RBAC
+	 * applies.
+	 *
+	 * @param AdhocAggregationRun $run The ad-hoc run.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function adhocNativeSpec(AdhocAggregationRun $run): array {
+		$query = $run->query;
+
+		return [
+			'metric'     => $query->metric,
+			'field'      => $query->field,
+			'filter'     => $run->resolvedQuery->filter,
+			'groupBy'    => $query->groupBy,
+			'dateBucket' => $query->dateBucket,
+			'metrics'    => $query->getMetrics(),
+			'cumulative' => $query->cumulative,
+			'rowRbac'    => $run->bypassRbac === false,
+		];
+	}//end adhocNativeSpec()
 
 	/**
 	 * Delegate an ad-hoc aggregation to the DBAL object-source provider when
@@ -1330,6 +1373,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 *
 	 * @spec openspec/specs/aggregations-backend-native/spec.md
 	 */
+	#[\Override]
 	public function runAdhocByRef(
 		string $registerRef,
 		string $schemaRef,
@@ -1369,6 +1413,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 *              the REST controller can validate field allow-lists before building an AggregationQuery.
 	 *              No business logic of its own.
 	 */
+	#[\Override]
 	public function findSchema(string $schemaRef, ?string $registerRef = null): Schema {
 		if ($registerRef !== null && $registerRef !== '') {
 			return $this->loadSchemaInRegister(schemaRef: $schemaRef, registerRef: $registerRef)['schema'];
@@ -1623,37 +1668,48 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @return string ISO-8601-UTC bucket label at the gap-start.
 	 */
 	private function truncateTimestamp(int $timestamp, string $gap): string {
-		// `week` and `quarter` need bespoke handling below — the rest
-		// map directly to a gmdate format string.
-		$format = match ($gap) {
-			'minute' => 'Y-m-d\TH:i:00\Z',
-			'hour' => 'Y-m-d\TH:00:00\Z',
-			'day' => 'Y-m-d\T00:00:00\Z',
-			'week' => null,
-			'month' => 'Y-m-01\T00:00:00\Z',
-			'quarter' => null,
-			'year' => 'Y-01-01\T00:00:00\Z',
-			default => 'Y-m-d\T00:00:00\Z',
-		};
-
+		// `week` and `quarter` need bespoke handling — the rest map
+		// directly to a gmdate format string.
 		if ($gap === 'week') {
-			// ISO week starts Monday. Use gmdate('N') to find the day of
-			// the week then back-shift.
-			$dayOfWeek = (int)gmdate('N', $timestamp);
-			$weekStartTs = ($timestamp - (($dayOfWeek - 1) * 86400));
-			return gmdate('Y-m-d\T00:00:00\Z', $weekStartTs);
+			return $this->isoWeekStartLabel(timestamp: $timestamp);
 		}
 
 		if ($gap === 'quarter') {
-			// Truncate to the first month of the quarter.
-			$month = (int)gmdate('n', $timestamp);
-			$qStart = ((int)(($month - 1) / 3) * 3) + 1;
-			$year = (int)gmdate('Y', $timestamp);
-			return sprintf('%04d-%02d-01T00:00:00Z', $year, $qStart);
+			return $this->quarterStartLabel(timestamp: $timestamp);
 		}
 
-		return gmdate($format, $timestamp);
+		return gmdate((self::GMDATE_BUCKET_FORMATS[$gap] ?? self::GMDATE_BUCKET_FORMATS['day']), $timestamp);
 	}//end truncateTimestamp()
+
+	/**
+	 * The ISO-8601-UTC label of the Monday that starts the ISO week of a
+	 * Unix timestamp.
+	 *
+	 * @param int $timestamp Unix timestamp.
+	 *
+	 * @return string `Y-m-d\T00:00:00\Z` of that week's Monday.
+	 */
+	private function isoWeekStartLabel(int $timestamp): string {
+		// ISO week starts Monday: gmdate('N') gives the day of the week.
+		$dayOfWeek = (int) gmdate('N', $timestamp);
+
+		return gmdate('Y-m-d\T00:00:00\Z', ($timestamp - (($dayOfWeek - 1) * 86400)));
+	}//end isoWeekStartLabel()
+
+	/**
+	 * The ISO-8601-UTC label of the first day of the quarter of a Unix
+	 * timestamp.
+	 *
+	 * @param int $timestamp Unix timestamp.
+	 *
+	 * @return string `Y-MM-01T00:00:00Z` of that quarter's first month.
+	 */
+	private function quarterStartLabel(int $timestamp): string {
+		$month  = (int) gmdate('n', $timestamp);
+		$qStart = ((int) (($month - 1) / 3) * 3) + 1;
+
+		return sprintf('%04d-%02d-01T00:00:00Z', (int) gmdate('Y', $timestamp), $qStart);
+	}//end quarterStartLabel()
 
 	/**
 	 * Compute a single scalar metric over the given rows.
@@ -1763,34 +1819,50 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 		$run->groupFields = $this->resolveGroupFields(groupBy: $run->getGroupBy());
 		$run->joinConsumed = false;
 
-		$joinSpec = ($run->getJoinArg() ?? []);
-		$through = (string)($joinSpec['through'] ?? '');
-		$qualified = $this->joinQualifiedGroupFields(groupFields: $run->groupFields, through: $through);
+		$qualified = $this->joinQualifiedGroupFields(groupFields: $run->groupFields, through: (string)(($run->getJoinArg() ?? [])['through'] ?? ''));
 		if ($qualified === []) {
 			return $rows;
 		}
 
-		$onMap = $this->joinedProjectionKeyMap(joinSpec: $joinSpec, qualified: $qualified[0]);
-
-		$parentKey = (string)array_key_first($onMap);
-		$joinedRows = $this->loadJoinedRowsForProjection(
-			joinSpec: $joinSpec,
-			bypassRbac: $run->bypassRbac
-		);
-
-		foreach ($qualified as $groupField) {
-			$projection = new JoinedColumnProjection(
-				parentKey: $parentKey,
-				joinedKey: (string)$onMap[$parentKey],
-				sourceField: substr($groupField, (strlen($through) + 1)),
-				column: $groupField
-			);
+		$projections = $this->joinedColumnProjections(joinSpec: ($run->getJoinArg() ?? []), qualified: $qualified);
+		$joinedRows = $this->loadJoinedRowsForProjection(joinSpec: ($run->getJoinArg() ?? []), bypassRbac: $run->bypassRbac);
+		foreach ($projections as $projection) {
 			$rows = $projection->stamp(rows: $rows, joinedRows: $joinedRows);
 		}
 
 		$run->joinConsumed = true;
 		return $rows;
 	}//end projectJoinedGroupFields()
+
+	/**
+	 * One projection per join-qualified group field: the joined field it reads, stamped under the qualified name.
+	 *
+	 * @param array<string, mixed> $joinSpec  The join spec (`through`, `on`, ...).
+	 * @param array<int, string>   $qualified The join-qualified group fields, at least one.
+	 *
+	 * @return array<int, JoinedColumnProjection> The projections, in group-field order.
+	 *
+	 * @throws RuntimeException When the join spec has no usable key map.
+	 *
+	 * @spec openspec/specs/aggregation-api/spec.md
+	 */
+	private function joinedColumnProjections(array $joinSpec, array $qualified): array {
+		$prefix = strlen((string)($joinSpec['through'] ?? '')) + 1;
+		$onMap = $this->joinedProjectionKeyMap(joinSpec: $joinSpec, qualified: $qualified[0]);
+		$parentKey = (string)array_key_first($onMap);
+
+		$projections = [];
+		foreach ($qualified as $groupField) {
+			$projections[] = new JoinedColumnProjection(
+				parentKey: $parentKey,
+				joinedKey: (string)$onMap[$parentKey],
+				sourceField: substr($groupField, $prefix),
+				column: $groupField
+			);
+		}
+
+		return $projections;
+	}//end joinedColumnProjections()
 
 	/**
 	 * The group fields qualified by the join's `through` schema (`Through.field`).
@@ -4394,28 +4466,34 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 		}
 
 		if ($gap === 'quarter') {
-			$parts = [];
-			$parts[] = sprintf('CASE WHEN CAST(strftime(\'%%m\', %1$s) AS INTEGER) <= 3', $column);
-			$parts[] = sprintf('THEN strftime(\'%%Y-01-01T00:00:00Z\', %1$s)', $column);
-			$parts[] = sprintf('WHEN CAST(strftime(\'%%m\', %1$s) AS INTEGER) <= 6', $column);
-			$parts[] = sprintf('THEN strftime(\'%%Y-04-01T00:00:00Z\', %1$s)', $column);
-			$parts[] = sprintf('WHEN CAST(strftime(\'%%m\', %1$s) AS INTEGER) <= 9', $column);
-			$parts[] = sprintf('THEN strftime(\'%%Y-07-01T00:00:00Z\', %1$s)', $column);
-			$parts[] = sprintf('ELSE strftime(\'%%Y-10-01T00:00:00Z\', %1$s) END', $column);
-			return implode(' ', $parts);
+			return $this->sqliteQuarterExpression(column: $column);
 		}
 
-		$format = match ($gap) {
-			'minute' => '%Y-%m-%dT%H:%M:00Z',
-			'hour' => '%Y-%m-%dT%H:00:00Z',
-			'day' => '%Y-%m-%dT00:00:00Z',
-			'month' => '%Y-%m-01T00:00:00Z',
-			'year' => '%Y-01-01T00:00:00Z',
-			default => '%Y-%m-%dT00:00:00Z',
-		};
+		$format = (self::SQLITE_BUCKET_FORMATS[$gap] ?? self::SQLITE_BUCKET_FORMATS['day']);
 
 		return 'strftime(\'' . $format . '\', ' . $column . ')';
 	}//end sqliteBucketExpression()
+
+	/**
+	 * The SQLite expression that truncates a column to the first day of its
+	 * quarter, as an ISO-8601-UTC label.
+	 *
+	 * @param string $column Identifier-quoted column reference.
+	 *
+	 * @return string The quarter bucket SQL expression.
+	 */
+	private function sqliteQuarterExpression(string $column): string {
+		$parts = [];
+		$parts[] = sprintf('CASE WHEN CAST(strftime(\'%%m\', %1$s) AS INTEGER) <= 3', $column);
+		$parts[] = sprintf('THEN strftime(\'%%Y-01-01T00:00:00Z\', %1$s)', $column);
+		$parts[] = sprintf('WHEN CAST(strftime(\'%%m\', %1$s) AS INTEGER) <= 6', $column);
+		$parts[] = sprintf('THEN strftime(\'%%Y-04-01T00:00:00Z\', %1$s)', $column);
+		$parts[] = sprintf('WHEN CAST(strftime(\'%%m\', %1$s) AS INTEGER) <= 9', $column);
+		$parts[] = sprintf('THEN strftime(\'%%Y-07-01T00:00:00Z\', %1$s)', $column);
+		$parts[] = sprintf('ELSE strftime(\'%%Y-10-01T00:00:00Z\', %1$s) END', $column);
+
+		return implode(' ', $parts);
+	}//end sqliteQuarterExpression()
 
 	/**
 	 * Convert a value to its SQL bind shape.
@@ -4634,51 +4712,23 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	/**
 	 * Narrow the joined filter by the caller's constraints the joined schema declares.
 	 *
+	 * SECURITY (control 4): the caller's NARROWING filter must reach the joined
+	 * side too. It did not, and the result was a cross-tenant read: the parent
+	 * rows were narrowed to one administration while the joined aggregate was
+	 * computed over EVERY administration. Measured on a live instance:
+	 * CommitmentLine narrowed to `ADM-001` returned the right sums, and the
+	 * joined `CommitmentBudget.authorised_amount` came back as the ADM-001 budget
+	 * plus both of `adm-demo`'s, because the join matches on `programmeCode`
+	 * alone. mergeNarrowingFilter()'s docblock promises the failure mode is never
+	 * "you saw more than you should"; on the parent that held, the join bypassed it.
+	 *
 	 * @param JoinedAggregation    $joined      The joined side; its filter is narrowed here.
 	 * @param array<string, mixed> $extraFilter The caller's narrowing constraints.
 	 *
 	 * @return void
 	 */
 	private function narrowJoinedFilter(JoinedAggregation $joined, array $extraFilter): void {
-		// SECURITY (control 4): the caller's NARROWING filter must reach the
-		// joined side too.
-		//
-		// It did not, and the result was a cross-tenant read. The parent rows
-		// were correctly narrowed to one administration while the joined
-		// aggregate was computed over EVERY administration, so the joined
-		// figures described a different population than the groups they were
-		// attached to. Measured on a live instance: CommitmentLine narrowed to
-		// `ADM-001` returned the right sums, and the joined
-		// `CommitmentBudget.authorised_amount` came back 160,000,000 — the
-		// ADM-001 budget (80,000,000) plus both of `adm-demo`'s (50,000,000 +
-		// 30,000,000), because the join matches on `programmeCode` alone. The
-		// page rendered another tenant's money as this tenant's authorised
-		// budget, with no error and a perfectly plausible number.
-		//
-		// mergeNarrowingFilter()'s docblock promises the failure mode is never
-		// "you saw more than you should". On the parent that held; the join
-		// bypassed it entirely.
-		//
-		// Restricted to keys the joined schema DECLARES. A filter on a property
-		// a schema does not have is not an error in this stack — it matches
-		// nothing and returns an empty set — so forwarding an unknown key would
-		// silently zero the join instead of narrowing it, trading a figure that
-		// is too big for one that is always zero. Keys the joined schema does
-		// not declare are dropped and logged; the join then stays as wide as it
-		// was, which is the pre-existing behaviour rather than a new one.
-		$joinedProperties = array_keys($joined->schema->getProperties());
-		$applicable = array_intersect_key($extraFilter, array_flip($joinedProperties));
-		$ignored = array_keys(array_diff_key($extraFilter, $applicable));
-		if ($ignored !== []) {
-			$this->logger?->debug(
-				'Aggregation join: caller filter keys not declared by the joined schema were dropped.',
-				[
-					'through' => $joined->through,
-					'ignored' => $ignored,
-				]
-			);
-		}
-
+		$applicable = $this->declaredJoinFilter(joined: $joined, extraFilter: $extraFilter);
 		if ($applicable !== []) {
 			$joined->filter = $this->mergeNarrowingFilter(
 				declared: $joined->filter,
@@ -4686,6 +4736,49 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			);
 		}
 	}//end narrowJoinedFilter()
+
+	/**
+	 * The caller's constraints restricted to keys the joined schema DECLARES.
+	 *
+	 * A filter on a property a schema does not have is not an error in this
+	 * stack: it matches nothing and returns an empty set, so forwarding an
+	 * unknown key would silently zero the join instead of narrowing it. Keys the
+	 * joined schema does not declare are dropped and logged; the join then stays
+	 * as wide as it was, which is the pre-existing behaviour rather than a new one.
+	 *
+	 * @param JoinedAggregation    $joined      The joined side.
+	 * @param array<string, mixed> $extraFilter The caller's narrowing constraints.
+	 *
+	 * @return array<string, mixed> The constraints on declared properties.
+	 */
+	private function declaredJoinFilter(JoinedAggregation $joined, array $extraFilter): array {
+		$joinedProperties = array_keys($joined->schema->getProperties());
+		$applicable       = array_intersect_key($extraFilter, array_flip($joinedProperties));
+		$this->logDroppedJoinFilterKeys(joined: $joined, ignored: array_keys(array_diff_key($extraFilter, $applicable)));
+		return $applicable;
+	}//end declaredJoinFilter()
+
+	/**
+	 * Log the caller's filter keys the joined schema does not declare, which the join drops.
+	 *
+	 * @param JoinedAggregation $joined  The joined side.
+	 * @param list<int|string>  $ignored The dropped filter keys; nothing is logged when empty.
+	 *
+	 * @return void
+	 */
+	private function logDroppedJoinFilterKeys(JoinedAggregation $joined, array $ignored): void {
+		if ($ignored === []) {
+			return;
+		}
+
+		$this->logger?->debug(
+			'Aggregation join: caller filter keys not declared by the joined schema were dropped.',
+			[
+				'through' => $joined->through,
+				'ignored' => $ignored,
+			]
+		);
+	}//end logDroppedJoinFilterKeys()
 
 	/**
 	 * Aggregate the joined side and attach its values to each parent group.
@@ -5439,6 +5532,13 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	/**
 	 * Load the `from` schema, gate on it, and find the register that carries it.
 	 *
+	 * A slug is unique within a register, not across the instance: the run's own
+	 * register answers first, and only a `from:` it does not carry resolves
+	 * globally (it may legitimately name another register's schema). Read
+	 * permission on the target is checked (crossTargetReader) before the register
+	 * is looked up, so a cross-schema aggregation cannot leak counts from a schema
+	 * the caller may not list.
+	 *
 	 * @param NamedAggregationRun  $run       The named run on the parent schema.
 	 * @param array<string, mixed> $parentRow Parent object fields for `@self.*` resolution.
 	 *
@@ -5447,56 +5547,66 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @throws RuntimeException When `from` is empty, the target is missing or forbidden, or no register carries it.
 	 */
 	private function resolveCrossTarget(NamedAggregationRun $run, array $parentRow): CrossSchemaAggregationRun {
-		$fromRef = (string)($run->spec['from'] ?? '');
-		if ($fromRef === '') {
-			throw new RuntimeException('Cross-schema aggregation spec is missing a non-empty `from` key.');
-		}
-
-		// Load the target schema. A slug is unique within a register, not
-		// across the instance: the run's own register answers first, and only a
-		// `from:` it does not carry resolves globally (it may legitimately name
-		// another register's schema).
+		$fromRef      = self::crossFromRef(run: $run);
 		$scoped       = (new SchemaRefInRegister(schemas: $this->schemaMapper))->findInRegister(schemaRef: $fromRef, register: $run->register);
 		$targetSchema = ($scoped ?? $this->loadSchema(schemaRef: $fromRef));
-
-		// SECURITY: gate on read permission for the *target* schema so a
-		// cross-schema aggregation cannot leak counts from a schema the
-		// caller is not allowed to list.
-		//
-		// `objectOwner: null` is intentional here: this is a list-level
-		// check across the entire target schema (the aggregation hasn't
-		// selected any specific row yet), so there is no single
-		// owner-context to gate against. The owner-specific branch of
-		// permissionHandler->hasPermission() only applies when both
-		// $userId and $objectOwner are non-null. The corresponding
-		// `object: null` reinforces this: PermissionHandlerInterface treats the
-		// (null, null) pair as the list-level form.
-		$userId = $this->crossTargetReader(run: $run, targetSchema: $targetSchema);
-
-		// Find the register that owns the target schema: the run's own when it
-		// answered the slug, else the first register that lists it.
-		$targetRegister = $run->register;
+		$userId       = $this->crossTargetReader(run: $run, targetSchema: $targetSchema);
+		$register     = $run->register;
 		if ($scoped === null) {
-			$targetRegister = $this->findRegisterForSchema(schema: $targetSchema);
-		}
-		if ($targetRegister === null) {
-			throw new RuntimeException(
-				sprintf('No register found that contains schema "%s".', $fromRef)
-			);
+			$register = $this->findRegisterForSchema(schema: $targetSchema);
 		}
 
-		$cross = new CrossSchemaAggregationRun(
-			parent: $run,
-			parentRow: $parentRow,
-			targetSchema: $targetSchema,
-			targetRegister: $targetRegister
-		);
+		$register = self::requireCrossRegister(register: $register, fromRef: $fromRef);
+		$cross    = new CrossSchemaAggregationRun(parent: $run, parentRow: $parentRow, targetSchema: $targetSchema, targetRegister: $register);
 		$cross->userId = $userId;
 		return $cross;
 	}//end resolveCrossTarget()
 
 	/**
+	 * The cross-schema spec's `from` schema reference.
+	 *
+	 * @param NamedAggregationRun $run The named run on the parent schema.
+	 *
+	 * @return string The non-empty `from` reference.
+	 *
+	 * @throws RuntimeException When `from` is missing or empty.
+	 */
+	private static function crossFromRef(NamedAggregationRun $run): string {
+		$fromRef = (string)($run->spec['from'] ?? '');
+		if ($fromRef === '') {
+			throw new RuntimeException('Cross-schema aggregation spec is missing a non-empty `from` key.');
+		}
+
+		return $fromRef;
+	}//end crossFromRef()
+
+	/**
+	 * The register that carries the cross-schema target.
+	 *
+	 * @param Register|null $register The run's own register when it answered the slug, else the first register listing the target.
+	 * @param string        $fromRef  The `from` reference, for the refusal.
+	 *
+	 * @return Register
+	 *
+	 * @throws RuntimeException When no register carries the target.
+	 */
+	private static function requireCrossRegister(?Register $register, string $fromRef): Register {
+		if ($register === null) {
+			throw new RuntimeException(
+				sprintf('No register found that contains schema "%s".', $fromRef)
+			);
+		}
+
+		return $register;
+	}//end requireCrossRegister()
+
+	/**
 	 * The calling user, once they may aggregate a cross-schema target (always, for an internal-system run).
+	 *
+	 * SECURITY: this is a list-level check across the entire target schema (no
+	 * row is selected yet), so there is no single owner to gate against: the
+	 * permission check runs with no object and no owner, the pair
+	 * PermissionHandlerInterface treats as the list-level form.
 	 *
 	 * @param NamedAggregationRun $run          The parent run (its `from` key and bypass flag).
 	 * @param Schema              $targetSchema The cross-schema target.
@@ -5765,6 +5875,16 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	/**
 	 * The parent row's value for an `@self.<field>` reference.
 	 *
+	 * AN UNANSWERABLE CORRELATION IS AN ERROR, NOT AN EMPTY FILTER. A null here
+	 * would be applied as a real filter VALUE, so the aggregation would return the
+	 * target rows whose own field is null (for a segment P&L keyed on
+	 * `@self.code`, the unassigned-cost-centre total), under HTTP 200 and
+	 * identically for every parent record. No production caller supplies a
+	 * parent row today, so silence would make every such declaration answer
+	 * wrongly rather than visibly. A key PRESENT but null is left alone:
+	 * correlating on null is a legitimate query. Only an ABSENT key (no parent
+	 * row, or a typo in the field name) is refused.
+	 *
 	 * @param string               $reference The `@self.<field>` reference.
 	 * @param array<string, mixed> $parentRow Parent object's field values.
 	 *
@@ -5775,39 +5895,32 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	private static function parentRowValue(string $reference, array $parentRow): mixed {
 		// Strip the leading '@self.' prefix (6 characters) to get the field name.
 		$fieldName = substr($reference, 6);
-
-		// AN UNANSWERABLE CORRELATION IS AN ERROR, NOT AN EMPTY FILTER.
-		//
-		// This used to resolve to null and was described as failing
-		// closed. It does not: the null is applied as a real filter
-		// VALUE, so the aggregation returns the target rows whose own
-		// field is null. For a segment P&L keyed on `@self.code` that
-		// is the unassigned-cost-centre total — returned confidently,
-		// under HTTP 200, identically for every parent record, with
-		// nothing in the envelope naming what went wrong.
-		//
-		// No production caller supplies a parent row today (the REST
-		// controller, ReportRenderService and ThresholdEvaluationService
-		// all call run() without one), so silence here means every such
-		// declaration answers wrongly rather than visibly.
-		//
-		// A key PRESENT but null is left alone: correlating on null is a
-		// legitimate query. It is the ABSENT key — no parent row, or a
-		// typo in the field name — that is refused.
 		if (array_key_exists($fieldName, $parentRow) === false) {
-			throw new RuntimeException(
-				sprintf(
-					'Cannot resolve "%s": the parent row supplies no "%s" field. '
-					.'A cross-schema aggregation correlating on @self requires the '
-					.'caller to pass the parent object as parentRow.',
-					$reference,
-					$fieldName
-				)
-			);
+			throw self::unanswerableCorrelation(reference: $reference, fieldName: $fieldName);
 		}
 
 		return $parentRow[$fieldName];
 	}//end parentRowValue()
+
+	/**
+	 * The refusal for an `@self` reference the parent row cannot answer.
+	 *
+	 * @param string $reference The `@self.<field>` reference.
+	 * @param string $fieldName The field it names.
+	 *
+	 * @return RuntimeException
+	 */
+	private static function unanswerableCorrelation(string $reference, string $fieldName): RuntimeException {
+		return new RuntimeException(
+			sprintf(
+				'Cannot resolve "%s": the parent row supplies no "%s" field. '
+				.'A cross-schema aggregation correlating on @self requires the '
+				.'caller to pass the parent object as parentRow.',
+				$reference,
+				$fieldName
+			)
+		);
+	}//end unanswerableCorrelation()
 
 	/**
 	 * Find the first register that contains the given schema.

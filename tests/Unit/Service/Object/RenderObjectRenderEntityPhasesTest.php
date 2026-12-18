@@ -676,7 +676,7 @@ class RenderObjectRenderEntityPhasesTest extends TestCase {
 		$watchers = $this->watchers(maySee: true, counts: ['u-1' => 2, 'u-3' => 5]);
 		$watchers->expects($this->once())->method('primeWatcherCounts')->with(['u-1', 'u-2', 'u-3']);
 
-		$rows = $this->render(container: $this->containerWithWatchers($watchers))->renderEntities(entities: $this->pageOf(['u-1', 'u-2', 'u-3']), _extend: ['@self.watcherCount']);
+		$rows = $this->render(container: $this->containerWithWatchers($watchers))->renderRows(entities: $this->pageOf(['u-1', 'u-2', 'u-3']), selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: ['@self.watcherCount']));
 
 		$this->assertSame([2, 0, 5], array_map(fn (ObjectEntity $row): ?int => (fn () => $this->watcherCount)->call($row), $rows));
 	}//end testAPagePrimesItsWatcherCountsOnce()
@@ -692,7 +692,7 @@ class RenderObjectRenderEntityPhasesTest extends TestCase {
 		$this->givenSchema();
 		$hidden = $this->watchers(maySee: false);
 		$hidden->expects($this->never())->method('primeWatcherCounts');
-		$this->render(container: $this->containerWithWatchers($hidden))->renderEntities(entities: $this->pageOf(['u-1', 'u-2']), _extend: ['@self.watcherCount']);
+		$this->render(container: $this->containerWithWatchers($hidden))->renderRows(entities: $this->pageOf(['u-1', 'u-2']), selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: ['@self.watcherCount']));
 
 		$single = $this->watchers(maySee: true, counts: [self::UUID => 4]);
 		$single->expects($this->never())->method('primeWatcherCounts');
@@ -733,7 +733,7 @@ class RenderObjectRenderEntityPhasesTest extends TestCase {
 			->willReturn(['u-1' => $nl, 'u-2' => [], 'u-3' => $nl]);
 		$this->translationStatus->expects($this->never())->method('completenessForObject');
 
-		$rows = $this->render()->renderEntities(entities: $this->pageOf(['u-1', 'u-2', 'u-3']));
+		$rows = $this->render()->renderRows(entities: $this->pageOf(['u-1', 'u-2', 'u-3']), selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: []));
 
 		$this->assertSame([$nl, null, $nl], array_map(fn (ObjectEntity $row) => $row->getTranslationCompleteness(), $rows));
 	}//end testAPageAsksTheCompletenessOfItsRowsOnce()
@@ -754,12 +754,12 @@ class RenderObjectRenderEntityPhasesTest extends TestCase {
 		$messages = $this->collectDebugMessages();
 
 		$render = $this->render();
-		$rows   = $render->renderEntities(entities: $this->pageOf(['u-1', 'u-2']));
+		$rows   = $render->renderRows(entities: $this->pageOf(['u-1', 'u-2']), selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: []));
 		$this->assertSame([$nl, $nl], array_map(fn (ObjectEntity $row) => $row->getTranslationCompleteness(), $rows));
 		$this->assertContains('[RenderObject] page translation completeness lookup failed; rows ask one by one: boom', $messages->getArrayCopy());
 
 		// The second page primes u-1 as untranslated; a later single read of u-1 asks again.
-		$this->assertNull($render->renderEntities(entities: $this->pageOf(['u-1']))[0]->getTranslationCompleteness());
+		$this->assertNull($render->renderRows(entities: $this->pageOf(['u-1']), selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: []))[0]->getTranslationCompleteness());
 		$single = $this->entity();
 		$single->setUuid('u-1');
 		$this->assertSame($nl, $render->renderEntity(entity: $single)->getTranslationCompleteness());
@@ -778,7 +778,7 @@ class RenderObjectRenderEntityPhasesTest extends TestCase {
 		$completeness = $this->createMock(TranslationCompletenessInterface::class);
 		$completeness->expects($this->exactly(2))->method('completenessForObject')->willReturn($nl);
 
-		$rows = $this->render(completeness: $completeness)->renderEntities(entities: $this->pageOf(['u-1', 'u-2']));
+		$rows = $this->render(completeness: $completeness)->renderRows(entities: $this->pageOf(['u-1', 'u-2']), selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: []));
 
 		$this->assertSame([$nl, $nl], array_map(fn (ObjectEntity $row) => $row->getTranslationCompleteness(), $rows));
 	}//end testACompletenessServiceWithoutTheBatchContractIsAskedPerRow()
@@ -833,7 +833,7 @@ class RenderObjectRenderEntityPhasesTest extends TestCase {
 		$readState = $this->readState(uid: 'anna', unread: ['u-2']);
 		$readState->expects($this->once())->method('primeUnreadMarkers')->with(['u-1', 'u-2', 'u-3']);
 
-		$rows = $this->render(container: $this->containerWithReadState($readState))->renderEntities(entities: $this->pageOf(['u-1', 'u-2', 'u-3']), _extend: ['@self.unread']);
+		$rows = $this->render(container: $this->containerWithReadState($readState))->renderRows(entities: $this->pageOf(['u-1', 'u-2', 'u-3']), selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: ['@self.unread']));
 
 		$this->assertSame([false, true, false], array_map(fn (ObjectEntity $row): ?bool => $row->jsonSerialize()['@self']['unread'] ?? null, $rows));
 	}//end testAPagePrimesItsReadStateOnce()
@@ -849,12 +849,12 @@ class RenderObjectRenderEntityPhasesTest extends TestCase {
 		$this->givenSchema();
 		$readState = $this->readState(uid: 'anna', unread: ['u-2']);
 		$readState->expects($this->never())->method('primeUnreadMarkers');
-		$rows = $this->render(container: $this->containerWithReadState($readState))->renderEntities(entities: $this->pageOf(['u-1', 'u-2']));
+		$rows = $this->render(container: $this->containerWithReadState($readState))->renderRows(entities: $this->pageOf(['u-1', 'u-2']), selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: []));
 		$this->assertSame([null, null], array_map(fn (ObjectEntity $row): ?bool => $row->jsonSerialize()['@self']['unread'] ?? null, $rows));
 
 		$watchers = $this->watchers(maySee: true, counts: ['u-1' => 2]);
 		$watchers->expects($this->never())->method('callerUid');
-		$this->render(container: $this->containerWithWatchers($watchers))->renderEntities(entities: $this->pageOf(['u-1']));
+		$this->render(container: $this->containerWithWatchers($watchers))->renderRows(entities: $this->pageOf(['u-1']), selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: []));
 	}//end testAPageWithoutTheExtrasAsksNoMarkers()
 
 	/**
@@ -868,7 +868,7 @@ class RenderObjectRenderEntityPhasesTest extends TestCase {
 		$this->givenSchema();
 		$anonymous = $this->readState(uid: null);
 		$anonymous->expects($this->never())->method('primeUnreadMarkers');
-		$this->render(container: $this->containerWithReadState($anonymous))->renderEntities(entities: $this->pageOf(['u-1', 'u-2']));
+		$this->render(container: $this->containerWithReadState($anonymous))->renderRows(entities: $this->pageOf(['u-1', 'u-2']), selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: []));
 
 		$single = $this->readState(uid: 'anna', unread: [self::UUID]);
 		$single->expects($this->never())->method('primeUnreadMarkers');
@@ -917,7 +917,7 @@ class RenderObjectRenderEntityPhasesTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->with(RegistrySubscriptionService::class)->willReturn($registry);
 
-		$rows = $this->render(container: $container)->renderEntities(entities: $this->pageOf(['u-1', 'u-2', 'u-3']));
+		$rows = $this->render(container: $container)->renderRows(entities: $this->pageOf(['u-1', 'u-2', 'u-3']), selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: []));
 
 		$this->assertSame(
 			[['status' => 'subscribed'], null, ['status' => 'requested']],
@@ -943,7 +943,7 @@ class RenderObjectRenderEntityPhasesTest extends TestCase {
 		[$kept, $noUuid] = $this->pageOf(['u-1', 'u-2']);
 		$noUuid->setUuid(null);
 
-		$rows = $this->render(container: $container)->renderEntities(entities: [$kept, $noUuid]);
+		$rows = $this->render(container: $container)->renderRows(entities: [$kept, $noUuid], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: []));
 
 		$this->assertSame(['status' => 'subscribed'], $rows[0]->getRegistryState());
 	}//end testAPageRegistryAskLeavesOutARowWithoutAUuid()
@@ -963,7 +963,7 @@ class RenderObjectRenderEntityPhasesTest extends TestCase {
 		$plain->expects($this->never())->method('stateFor');
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($plain);
-		$this->render(container: $container)->renderEntities(entities: $this->pageOf(['u-1', 'u-2']));
+		$this->render(container: $container)->renderRows(entities: $this->pageOf(['u-1', 'u-2']), selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: []));
 
 		$failing = $this->createMock(RegistrySubscriptionService::class);
 		$failing->method('annotationFor')->willReturn(['source' => 'x']);
@@ -971,7 +971,7 @@ class RenderObjectRenderEntityPhasesTest extends TestCase {
 		$failing->expects($this->exactly(2))->method('stateFor')->willReturn(['status' => 'subscribed']);
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($failing);
-		$rows = $this->render(container: $container)->renderEntities(entities: $this->pageOf(['u-1', 'u-2']));
+		$rows = $this->render(container: $container)->renderRows(entities: $this->pageOf(['u-1', 'u-2']), selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: []));
 		$this->assertSame(['status' => 'subscribed'], $rows[1]->getRegistryState());
 
 		$single = $this->createMock(RegistrySubscriptionService::class);
@@ -1062,7 +1062,7 @@ class RenderObjectRenderEntityPhasesTest extends TestCase {
 		$sidecar->expects($this->never())->method('rowStatus');
 
 		$rows = $this->render(request: $this->languageMetaRequest(), translationMapper: $sidecar, languageService: $languages)
-			->renderEntities(entities: $this->pageOf(['u-1', 'u-2', 'u-3']));
+			->renderRows(entities: $this->pageOf(['u-1', 'u-2', 'u-3']), selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: []));
 
 		$this->assertSame(['published', 'missing', 'draft'], self::titleStatuses($rows));
 	}//end testAPageAsksItsSidecarStatusesOnce()
@@ -1082,13 +1082,13 @@ class RenderObjectRenderEntityPhasesTest extends TestCase {
 
 		$unasked = $this->createMock(TranslationMapper::class);
 		$unasked->expects($this->never())->method('rowStatusesFor');
-		$this->render(translationMapper: $unasked, languageService: $languages)->renderEntities(entities: $this->pageOf(['u-1']));
+		$this->render(translationMapper: $unasked, languageService: $languages)->renderRows(entities: $this->pageOf(['u-1']), selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: []));
 
 		$failing = $this->createMock(TranslationMapper::class);
 		$failing->method('rowStatusesFor')->willThrowException(new RuntimeException('down'));
 		$failing->expects($this->exactly(2))->method('rowStatus')->willReturn('published');
 		$rows = $this->render(request: $this->languageMetaRequest(), translationMapper: $failing, languageService: $languages)
-			->renderEntities(entities: $this->pageOf(['u-1', 'u-2']));
+			->renderRows(entities: $this->pageOf(['u-1', 'u-2']), selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: []));
 		$this->assertSame(['published', 'published'], self::titleStatuses($rows));
 
 		$single = $this->createMock(TranslationMapper::class);

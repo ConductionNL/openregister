@@ -19,7 +19,10 @@
 
 	@each $tone in (info, success, warning, error) {
 		#{$box}--#{$tone} {
-			background: var(--color-#{$tone}-light, rgba(var(--color-#{$tone}-rgb), 0.1));
+			background: var(
+				--color-#{$tone}-light,
+				rgba(var(--color-#{$tone}-rgb), 0.1)
+			);
 			border-color: var(--color-#{$tone});
 		}
 

@@ -66,6 +66,7 @@ class EntityEditAuditListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/design.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		match (true) {
 			$event instanceof SchemaCreatedEvent => $this->auditor->recordCreated(entity: $event->getSchema()),

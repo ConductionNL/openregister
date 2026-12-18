@@ -53,8 +53,11 @@ class ParameterRangeMiddleware extends Middleware {
 	 *
 	 * @throws Throwable Anything that is not an out-of-range parameter.
 	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) Fixed by the Middleware contract.
+	 *
 	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
+	#[\Override]
 	public function afterException($controller, $methodName, Throwable $exception): Response {
 		if ($exception instanceof ParameterOutOfRangeException === false) {
 			throw $exception;

@@ -81,6 +81,7 @@ class ConversionManagerConverter implements NcOfficeConverterInterface {
 	 *
 	 * @spec openspec/specs/export-pdf-format/spec.md
 	 */
+	#[\Override]
 	public function isAvailable(): bool {
 		return $this->supports(from: 'odt', to: 'pdf');
 	}//end isAvailable()
@@ -97,6 +98,7 @@ class ConversionManagerConverter implements NcOfficeConverterInterface {
 	 *
 	 * @spec openspec/specs/export-pdf-format/spec.md
 	 */
+	#[\Override]
 	public function pdfToOdt(string $pdfBytes): string {
 		return $this->convert(bytes: $pdfBytes, route: ['pdf', 'odt']);
 	}//end pdfToOdt()
@@ -113,6 +115,7 @@ class ConversionManagerConverter implements NcOfficeConverterInterface {
 	 *
 	 * @spec openspec/specs/export-pdf-format/spec.md
 	 */
+	#[\Override]
 	public function odtToPdf(string $odtBytes): string {
 		return $this->convert(bytes: $odtBytes, route: ['odt', 'pdf']);
 	}//end odtToPdf()

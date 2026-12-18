@@ -106,6 +106,7 @@ use ZipArchive;
  * @uses \OCA\OpenRegister\Service\File\FileListOptions
  * @uses \OCA\OpenRegister\Files\Service\FileSettingRules
  * @uses \OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class PlaceholderGroundTest extends TestCase {
 

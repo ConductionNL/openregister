@@ -19,7 +19,11 @@ jest.mock('../../store/store.js', () => {
 	const { reactive } = require('vue')
 	return {
 		__esModule: true,
-		organisationStore: reactive({ organisationItem: null, userStats: { active: null }, deleteOrganisation: jest.fn() }),
+		organisationStore: reactive({
+			organisationItem: null,
+			userStats: { active: null },
+			deleteOrganisation: jest.fn(),
+		}),
 		navigationStore: { setModal: jest.fn(), setDialog: jest.fn() },
 	}
 })
@@ -49,7 +53,12 @@ const text = (wrapper) => wrapper.text().replace(/\s+/g, ' ')
 function open() {
 	// The <script setup> block only imports; supplying its bindings the same
 	// way keeps the options-API part (the subject) as written.
-	const bindings = { ...DeleteOrganisation.components, navigationStore, organisationStore, t: (app, s) => s }
+	const bindings = {
+		...DeleteOrganisation.components,
+		navigationStore,
+		organisationStore,
+		t: (app, s) => s,
+	}
 	return mount(
 		{ ...DeleteOrganisation, setup: () => bindings },
 		{ global: { config: { globalProperties: { $router: router } } } },
@@ -63,7 +72,14 @@ function open() {
  * @return {object} The organisation
  */
 function deletable(overrides = {}) {
-	return { uuid: 'org-1', name: 'Gemeente', owner: 'current-user', users: ['current-user'], isDefault: false, ...overrides }
+	return {
+		uuid: 'org-1',
+		name: 'Gemeente',
+		owner: 'current-user',
+		users: ['current-user'],
+		isDefault: false,
+		...overrides,
+	}
 }
 
 describe('DeleteOrganisation', () => {
@@ -90,10 +106,30 @@ describe('DeleteOrganisation', () => {
 	})
 
 	it.each([
-		['the default organisation', { isDefault: true }, null, 'The default organisation cannot be deleted'],
-		['an organisation someone else owns', { owner: 'other' }, null, 'You can only delete organisations you own'],
-		['an organisation with members', { users: ['current-user', 'b', 'c'] }, null, 'Remove all members before deleting it'],
-		['the active organisation', {}, { uuid: 'org-1' }, 'Your active organisation cannot be deleted'],
+		[
+			'the default organisation',
+			{ isDefault: true },
+			null,
+			'The default organisation cannot be deleted',
+		],
+		[
+			'an organisation someone else owns',
+			{ owner: 'other' },
+			null,
+			'You can only delete organisations you own',
+		],
+		[
+			'an organisation with members',
+			{ users: ['current-user', 'b', 'c'] },
+			null,
+			'Remove all members before deleting it',
+		],
+		[
+			'the active organisation',
+			{},
+			{ uuid: 'org-1' },
+			'Your active organisation cannot be deleted',
+		],
 	])('refuses %s', (label, fields, active, reason) => {
 		organisationStore.organisationItem = deletable(fields)
 		if (active) {
@@ -115,14 +151,20 @@ describe('DeleteOrganisation', () => {
 	})
 
 	it('confirm deletes a copy of the organisation, navigates back and closes after two seconds', async () => {
-		organisationStore.deleteOrganisation.mockResolvedValue({ response: { ok: true } })
+		organisationStore.deleteOrganisation.mockResolvedValue({
+			response: { ok: true },
+		})
 		const wrapper = open()
 		frame(wrapper).vm.$emit('confirm')
 		expect(wrapper.vm.loading).toBe(true)
 		await flushPromises()
 
-		expect(organisationStore.deleteOrganisation).toHaveBeenCalledWith(deletable())
-		expect(organisationStore.deleteOrganisation.mock.calls[0][0]).not.toBe(organisationStore.organisationItem)
+		expect(organisationStore.deleteOrganisation).toHaveBeenCalledWith(
+			deletable(),
+		)
+		expect(organisationStore.deleteOrganisation.mock.calls[0][0]).not.toBe(
+			organisationStore.organisationItem,
+		)
 		expect(router.push).toHaveBeenCalledWith('/organisation')
 		expect(attrs(wrapper).success).toBe(true)
 		expect(attrs(wrapper).loading).toBe(false)
@@ -135,7 +177,9 @@ describe('DeleteOrganisation', () => {
 	})
 
 	it('a refused delete neither navigates nor closes', async () => {
-		organisationStore.deleteOrganisation.mockResolvedValue({ response: { ok: false } })
+		organisationStore.deleteOrganisation.mockResolvedValue({
+			response: { ok: false },
+		})
 		const wrapper = open()
 		frame(wrapper).vm.$emit('confirm')
 		await flushPromises()
@@ -148,15 +192,18 @@ describe('DeleteOrganisation', () => {
 	it.each([
 		[new Error('Forbidden'), 'Forbidden'],
 		[{}, 'An error occurred while deleting the organisation'],
-	])('shows the failure message when the delete throws %p', async (failure, message) => {
-		organisationStore.deleteOrganisation.mockRejectedValue(failure)
-		const wrapper = open()
-		frame(wrapper).vm.$emit('confirm')
-		await flushPromises()
-		expect(attrs(wrapper).error).toBe(message)
-		expect(attrs(wrapper).success).toBe(false)
-		expect(attrs(wrapper).loading).toBe(false)
-	})
+	])(
+		'shows the failure message when the delete throws %p',
+		async (failure, message) => {
+			organisationStore.deleteOrganisation.mockRejectedValue(failure)
+			const wrapper = open()
+			frame(wrapper).vm.$emit('confirm')
+			await flushPromises()
+			expect(attrs(wrapper).error).toBe(message)
+			expect(attrs(wrapper).success).toBe(false)
+			expect(attrs(wrapper).loading).toBe(false)
+		},
+	)
 
 	it('cancel closes the modal and clears its state', async () => {
 		const wrapper = open()

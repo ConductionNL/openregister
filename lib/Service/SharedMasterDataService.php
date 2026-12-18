@@ -100,6 +100,7 @@ class SharedMasterDataService implements SharedMasterDataServiceInterface {
 	 *
 	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
 	 */
+	#[\Override]
 	public function clearCache(): void {
 		self::$declarationMemo ??= new WeakMap();
 		unset(self::$declarationMemo[$this->db]);
@@ -337,6 +338,7 @@ class SharedMasterDataService implements SharedMasterDataServiceInterface {
 	 *
 	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
 	 */
+	#[\Override]
 	public function sharedIds(string $table, array $consumerOrgUuids): array {
 		if ($consumerOrgUuids === []) {
 			return [];
@@ -378,6 +380,7 @@ class SharedMasterDataService implements SharedMasterDataServiceInterface {
 	 *
 	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
 	 */
+	#[\Override]
 	public function holdersForResource(DeclaredPair $pair, array $consumerOrgUuids): array {
 		// The register first, then the schema; an unknown one asks nothing.
 		return $this->holdersAcross(
@@ -508,6 +511,7 @@ class SharedMasterDataService implements SharedMasterDataServiceInterface {
 	 *
 	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
 	 */
+	#[\Override]
 	public function assertWritable(DeclaredRow $row, array $activeOrgUuids): void {
 		$declaration = null;
 		if ($row->id !== null && $activeOrgUuids !== []) {

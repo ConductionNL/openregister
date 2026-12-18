@@ -14,6 +14,7 @@ namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts;
 use Error;
 use OCA\OpenRegister\Db\FlowMapper;
 use OCA\OpenRegister\Event\AgentRunRequestedEvent;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\ReleasedArguments;
 use OCA\OpenRegister\Service\Integration\LeafDescriptor;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -28,6 +29,11 @@ use OCP\IDBConnection;
 #[UsesClass(AgentRunRequestedEvent::class)]
 #[UsesClass(LeafDescriptor::class)]
 #[UsesClass(FlowMapper::class)]
+#[UsesClass(ListQuery::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Integration\LeafAvailability::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Integration\LeafIdentity::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Integration\LeafRendering::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Flow\FlowSelection::class)]
 class ReleasedArgumentsTest extends TestCase {
 
 	private const DEFAULTS = ['first' => null, 'second' => 2, 'third' => []];

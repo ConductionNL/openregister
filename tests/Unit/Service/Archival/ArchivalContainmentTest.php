@@ -20,6 +20,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Archival\ArchivalContainment
  *
  * @spec openspec/changes/archive/2026-11-30-archival-conformance/tasks.md#task-1.3
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ArchivalContainmentTest extends TestCase {
 

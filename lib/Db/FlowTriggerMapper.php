@@ -89,6 +89,7 @@ class FlowTriggerMapper implements FlowTriggerMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-trigger-matching-must-not-scale-with-the-number-of-flows
 	 */
+	#[\Override]
 	public function flowUuidsSubscribedTo(string $event, RegisterSchemaRef $table): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->selectDistinct('flow_uuid')
@@ -173,6 +174,7 @@ class FlowTriggerMapper implements FlowTriggerMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function findBySchema(string $schemaSlug): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('flow_uuid', 'event', 'register', 'enabled')
@@ -217,6 +219,7 @@ class FlowTriggerMapper implements FlowTriggerMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-cutover-from-trigger-columns-to-trigger-nodes-must-be-proven-per-flow
 	 */
+	#[\Override]
 	public function representedFlowUuids(): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->selectDistinct('flow_uuid')->from(self::TABLE);
@@ -238,6 +241,7 @@ class FlowTriggerMapper implements FlowTriggerMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-trigger-matching-must-not-scale-with-the-number-of-flows
 	 */
+	#[\Override]
 	public function replaceFor(FlowTriggerSet $set): int {
 		$this->deleteFor(flowUuid: $set->flowUuid);
 
@@ -297,6 +301,7 @@ class FlowTriggerMapper implements FlowTriggerMapperInterface {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-trigger-matching-must-not-scale-with-the-number-of-flows
 	 */
+	#[\Override]
 	public function deleteFor(string $flowUuid): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->delete(self::TABLE)

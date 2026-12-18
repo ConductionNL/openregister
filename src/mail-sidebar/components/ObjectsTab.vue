@@ -1,9 +1,10 @@
 <template>
-	<section
-		class="or-tab-objects"
-		:aria-label="t('openregister', 'Connected to')">
+	<section class="or-tab-objects" :aria-label="t('openregister', 'Connected to')">
 		<h4 class="or-mail-panel__section-title">
-			{{ t('openregister', 'Connected to') }}<span v-if="objects.length > 0" class="or-mail-panel__count"> · {{ objects.length }}</span>
+			{{ t('openregister', 'Connected to')
+			}}<span v-if="objects.length > 0" class="or-mail-panel__count">
+				· {{ objects.length }}</span
+			>
 		</h4>
 		<div v-if="loading" class="or-tab-loading">
 			<NcLoadingIcon :size="20" />
@@ -108,7 +109,9 @@ function unwrapLocaleMap(raw) {
 		return raw
 	}
 	try {
-		const values = Object.values(JSON.parse(raw)).filter((v) => typeof v === 'string')
+		const values = Object.values(JSON.parse(raw)).filter(
+			(v) => typeof v === 'string',
+		)
 		return values.length > 0 ? values[0] : raw
 	} catch {
 		return raw // not JSON
@@ -171,7 +174,9 @@ export default {
 		 */
 		kindOf(obj) {
 			const name = this.kindNames?.[obj?.schemaId]
-			return typeof name === 'string' && name.trim() !== '' ? name.trim() : String(obj?.schema ?? '')
+			return typeof name === 'string' && name.trim() !== ''
+				? name.trim()
+				: String(obj?.schema ?? '')
 		},
 
 		/**
@@ -200,7 +205,7 @@ export default {
 		 * @spec openspec/specs/mail-sidebar/spec.md
 		 */
 		nameOf(uid) {
-			return uid ? (this.names[uid] || '') : ''
+			return uid ? this.names[uid] || '' : ''
 		},
 
 		/**
@@ -212,7 +217,9 @@ export default {
 		 * @spec openspec/specs/mail-sidebar/spec.md
 		 */
 		async addAttachment(attachment, uuid) {
-			const obj = this.objects.find((candidate) => !uuid || candidate.uuid === uuid)
+			const obj = this.objects.find(
+				(candidate) => !uuid || candidate.uuid === uuid,
+			)
 			if (!obj) return
 			await this.uploadDroppedAttachment(JSON.stringify(attachment), obj)
 		},
@@ -246,7 +253,12 @@ export default {
 		 */
 		async mailSubject() {
 			try {
-				const response = await axios.get(generateUrl('/apps/mail/api/messages/{id}/body', { id: this.messageId }), { timeout: 10000 })
+				const response = await axios.get(
+					generateUrl('/apps/mail/api/messages/{id}/body', {
+						id: this.messageId,
+					}),
+					{ timeout: 10000 },
+				)
 				const envelope = response.data?.data || response.data
 				return envelope?.subject || ''
 			} catch {
@@ -263,7 +275,10 @@ export default {
 		 */
 		async unlinkNow(uuid) {
 			try {
-				const base = generateUrl('/apps/openregister/api/v1/objects/{uuid}/_linked/mail', { uuid })
+				const base = generateUrl(
+					'/apps/openregister/api/v1/objects/{uuid}/_linked/mail',
+					{ uuid },
+				)
 				await axios.delete(`${base}/${this.accountId}/${this.messageId}`)
 				this.loadObjects()
 				return true
@@ -455,11 +470,17 @@ export default {
 			const target = uploadTargetOf(obj)
 			if (!target) return
 			try {
-				const response = await axios.get(generateUrl('/apps/openregister/api/v1/objects/{register}/{schema}/{uuid}', {
-					register: target.register,
-					schema: target.schema,
-					uuid: target.objectId,
-				}), { params: { _extend: 'status' } })
+				const response = await axios.get(
+					generateUrl(
+						'/apps/openregister/api/v1/objects/{register}/{schema}/{uuid}',
+						{
+							register: target.register,
+							schema: target.schema,
+							uuid: target.objectId,
+						},
+					),
+					{ params: { _extend: 'status' } },
+				)
 				this.keepDetail(obj, response.data)
 			} catch {
 				// The lookup's row stays what the card shows.
@@ -637,9 +658,7 @@ async function downloadAttachment(attachment) {
 		credentials: 'same-origin',
 	})
 	if (!response.ok) {
-		throw new Error(
-			`Attachment download failed with status ${response.status}`,
-		)
+		throw new Error(`Attachment download failed with status ${response.status}`)
 	}
 	const blob = await response.blob()
 	return attachmentFile(attachment, blob)
@@ -654,8 +673,7 @@ async function downloadAttachment(attachment) {
  * @return {File} The file
  */
 function attachmentFile(attachment, blob) {
-	const fileName =
-		attachment.fileName || `attachment-${attachment.attachmentId}`
+	const fileName = attachment.fileName || `attachment-${attachment.attachmentId}`
 	return new File([blob], fileName, {
 		type: attachment.mime || blob.type || 'application/octet-stream',
 	})

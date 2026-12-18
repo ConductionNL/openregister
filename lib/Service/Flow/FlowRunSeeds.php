@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow;
 
 use DateTime;
+use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowMapperInterface;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapperInterface;
@@ -67,8 +68,29 @@ class FlowRunSeeds implements FlowRunSeedInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md
 	 */
+	#[\Override]
 	public function seed(array $run): string {
 		$flow   = $this->flows->findByUuid((string) ($run['flow'] ?? ''));
+		$entity = self::runEntity(run: $run, flow: $flow);
+		self::stampTimes(entity: $entity, run: $run);
+		if ($entity->getStatus() === FlowRun::STATUS_SUSPENDED) {
+			$this->park(run: $entity, node: (string) ($run['node'] ?? ''));
+		}
+
+		$this->runs->insert($entity);
+
+		return (string) $entity->getUuid();
+	}//end seed()
+
+	/**
+	 * A new run of the flow, with the seed's status, subject, trigger and error.
+	 *
+	 * @param array<string, mixed> $run  The seed row.
+	 * @param Flow                 $flow The flow the run belongs to.
+	 *
+	 * @return FlowRun The unsaved run.
+	 */
+	private static function runEntity(array $run, Flow $flow): FlowRun {
 		$entity = new FlowRun();
 		$entity->setUuid(Uuid::v4()->toRfc4122());
 		$entity->setFlowId((string) $flow->getUuid());
@@ -81,17 +103,23 @@ class FlowRunSeeds implements FlowRunSeedInterface {
 		$entity->setTriggeredBy(($run['triggeredBy'] ?? null));
 		$entity->setError(($run['error'] ?? null));
 		$entity->setOrganisation($flow->getOrganisation());
+
+		return $entity;
+	}//end runEntity()
+
+	/**
+	 * Set the run's created and updated times from the seed; updated defaults to created.
+	 *
+	 * @param FlowRun              $entity The run.
+	 * @param array<string, mixed> $run    The seed row.
+	 *
+	 * @return void
+	 */
+	private static function stampTimes(FlowRun $entity, array $run): void {
 		$created = new DateTime((string) ($run['created'] ?? 'now'));
 		$entity->setCreated($created);
 		$entity->setUpdated(new DateTime((string) ($run['updated'] ?? $created->format('c'))));
-		if ($entity->getStatus() === FlowRun::STATUS_SUSPENDED) {
-			$this->park(run: $entity, node: (string) ($run['node'] ?? ''));
-		}
-
-		$this->runs->insert($entity);
-
-		return (string) $entity->getUuid();
-	}//end seed()
+	}//end stampTimes()
 
 	/**
 	 * Whether the run exists and waits on a step.
@@ -102,6 +130,7 @@ class FlowRunSeeds implements FlowRunSeedInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md
 	 */
+	#[\Override]
 	public function isParked(string $runUuid): bool {
 		try {
 			return $this->runs->findByUuid(uuid: $runUuid)->getStatus() === FlowRun::STATUS_SUSPENDED;

@@ -110,6 +110,7 @@ class OrganisationLifecycleAuditor implements OrganisationEditAuditorInterface {
 	 *
 	 * @spec openspec/specs/tenant-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function recordUpdate(Organisation $organisation, OrganisationEdit $edit): void {
 		$changed = self::changedFields(before: $edit->before, after: $edit->after);
 		if ($changed !== []) {

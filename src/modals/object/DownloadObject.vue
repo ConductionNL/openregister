@@ -9,8 +9,8 @@ import { navigationStore, objectStore } from '../../store/store.js'
 		:name="
 			objectName(objectStore.objectItem)
 				? t('openregister', 'Download {name}', {
-					name: objectName(objectStore.objectItem),
-				})
+						name: objectName(objectStore.objectItem),
+					})
 				: t('openregister', 'Download object')
 		"
 		size="normal"
@@ -108,15 +108,14 @@ export default {
 		 */
 		downloadObject() {
 			this.loading = true
-			return settleConfirmRequest(
-				this,
+			return settleConfirmRequest(this, {
 				// Started inside the chain, so a store call that throws is shown
 				// like any other failure.
-				Promise.resolve()
+				request: Promise.resolve()
 					.then(() => objectStore.downloadObject(objectStore.objectItem))
 					.then((response) => ({ response })),
-				'An error occurred while downloading the object',
-			)
+				failure: 'An error occurred while downloading the object',
+			})
 		},
 	},
 }

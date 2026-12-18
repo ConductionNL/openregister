@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Db\RedactionReviewMarkMapper
  * @uses   \OCA\OpenRegister\Db\OriginalCustody
  * @uses   \OCA\OpenRegister\Db\RedactionReviewMark
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class CustodyAndRedactionMarkMappersTest extends TestCase {
 	use RecordsQueries;

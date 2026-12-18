@@ -18,11 +18,18 @@ jest.mock('vue-material-design-icons/Information.vue', () => ({}))
 jest.mock('vue-material-design-icons/Key.vue', () => ({}))
 jest.mock('vue-material-design-icons/Magnify.vue', () => ({}))
 jest.mock('vue-material-design-icons/Refresh.vue', () => ({}))
-jest.mock('@nextcloud/dialogs', () => ({ __esModule: true, showError: jest.fn(), showSuccess: jest.fn() }))
+jest.mock('@nextcloud/dialogs', () => ({
+	__esModule: true,
+	showError: jest.fn(),
+	showSuccess: jest.fn(),
+}))
 jest.mock('../../../components/shared/SettingsCard.vue', () => ({}))
 jest.mock('../../../components/shared/SettingsSection.vue', () => ({}))
 jest.mock('@nextcloud/vue', () => ({}))
-jest.mock('@nextcloud/l10n', () => ({ __esModule: true, translate: (app, text) => `[${text}]` }))
+jest.mock('@nextcloud/l10n', () => ({
+	__esModule: true,
+	translate: (app, text) => `[${text}]`,
+}))
 
 const { computed, methods } = FileConfiguration
 
@@ -101,7 +108,9 @@ describe('FileConfiguration jurisdiction pattern sets', () => {
 		await vm.savePatternSets([{ id: 'nl', label: 'NL' }])
 
 		expect(store.saveFileSettings).toHaveBeenCalledTimes(1)
-		expect(store.saveFileSettings.mock.calls[0][0].entityPatternSets).toEqual(['nl'])
+		expect(store.saveFileSettings.mock.calls[0][0].entityPatternSets).toEqual([
+			'nl',
+		])
 	})
 
 	it('sends an empty list when every set is cleared', async () => {
@@ -121,6 +130,8 @@ describe('FileConfiguration jurisdiction pattern sets', () => {
 		await vm.saveSettings()
 
 		expect(store.saveFileSettings).toHaveBeenCalledTimes(1)
-		expect('entityPatternSets' in store.saveFileSettings.mock.calls[0][0]).toBe(false)
+		expect('entityPatternSets' in store.saveFileSettings.mock.calls[0][0]).toBe(
+			false,
+		)
 	})
 })

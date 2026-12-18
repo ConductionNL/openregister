@@ -17,7 +17,12 @@ const HEARTBEAT = '/index.php/apps/openregister/api/v1/heartbeat'
  * @return {object} Response-like object.
  */
 function reply(status) {
-	return { ok: status < 300, status, statusText: `S${status}`, json: async () => ({}) }
+	return {
+		ok: status < 300,
+		status,
+		statusText: `S${status}`,
+		json: async () => ({}),
+	}
 }
 
 describe('register store heartbeat', () => {
@@ -44,7 +49,10 @@ describe('register store heartbeat', () => {
 		expect(global.fetch).toHaveBeenCalledTimes(3)
 		expect(global.fetch).toHaveBeenCalledWith(HEARTBEAT, {
 			method: 'GET',
-			headers: { 'X-Requested-With': 'XMLHttpRequest', 'Cache-Control': 'no-cache' },
+			headers: {
+				'X-Requested-With': 'XMLHttpRequest',
+				'Cache-Control': 'no-cache',
+			},
 			signal: 'signal',
 		})
 		expect(AbortSignal.timeout).toHaveBeenCalledWith(10000)
@@ -67,14 +75,23 @@ describe('register store heartbeat', () => {
 		await jest.advanceTimersByTimeAsync(100)
 		expect(hb.getStatus()).toEqual({ healthy: false, failures: 3, count: 3 })
 		expect(notify).toHaveBeenCalledTimes(1)
-		expect(notify).toHaveBeenLastCalledWith({ healthy: false, failures: 3, count: 3, error: 'HTTP 500: S500' })
+		expect(notify).toHaveBeenLastCalledWith({
+			healthy: false,
+			failures: 3,
+			count: 3,
+			error: 'HTTP 500: S500',
+		})
 
 		await jest.advanceTimersByTimeAsync(100)
 		expect(notify).toHaveBeenCalledTimes(1)
 
 		await jest.advanceTimersByTimeAsync(100)
 		expect(hb.getStatus()).toEqual({ healthy: true, failures: 0, count: 5 })
-		expect(notify).toHaveBeenLastCalledWith({ healthy: true, failures: 0, count: 5 })
+		expect(notify).toHaveBeenLastCalledWith({
+			healthy: true,
+			failures: 0,
+			count: 5,
+		})
 
 		await jest.advanceTimersByTimeAsync(100)
 		expect(notify).toHaveBeenCalledTimes(2)
@@ -91,7 +108,10 @@ describe('register store heartbeat', () => {
 		const hb = useRegisterStore().startImportHeartbeat(100)
 		await jest.advanceTimersByTimeAsync(100)
 		expect(hb.getStatus()).toEqual({ healthy: true, failures: 1, count: 1 })
-		expect(errSpy).toHaveBeenCalledWith('RegisterStore: Heartbeat #1 failed (failure 1):', 'network')
+		expect(errSpy).toHaveBeenCalledWith(
+			'RegisterStore: Heartbeat #1 failed (failure 1):',
+			'network',
+		)
 		await jest.advanceTimersByTimeAsync(100)
 		expect(hb.getStatus()).toEqual({ healthy: true, failures: 0, count: 2 })
 		hb.stop()
@@ -122,7 +142,11 @@ describe('register store state', () => {
 	it('setRegisterItem records the error when the entity cannot be built', () => {
 		const store = useRegisterStore()
 		const bad = {}
-		Object.defineProperty(bad, 'id', { get() { throw new Error('unreadable') } })
+		Object.defineProperty(bad, 'id', {
+			get() {
+				throw new Error('unreadable')
+			},
+		})
 		store.setRegisterItem(bad)
 		expect(store.getError).toBe('unreadable')
 		expect(store.isLoading).toBe(false)
@@ -140,8 +164,12 @@ describe('register store state', () => {
 	it('refuses to delete or save without a register', async () => {
 		global.fetch = jest.fn()
 		const store = useRegisterStore()
-		await expect(store.deleteRegister({})).rejects.toThrow('No register item to delete')
-		await expect(store.saveRegister(null)).rejects.toThrow('No register item to save')
+		await expect(store.deleteRegister({})).rejects.toThrow(
+			'No register item to delete',
+		)
+		await expect(store.saveRegister(null)).rejects.toThrow(
+			'No register item to save',
+		)
 		expect(global.fetch).not.toHaveBeenCalled()
 		delete global.fetch
 	})

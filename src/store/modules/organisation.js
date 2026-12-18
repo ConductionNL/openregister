@@ -59,7 +59,8 @@ function readPageOrganisations() {
  * @return {object|null} The answer, or null when it is not one.
  */
 function organisationListOrNull(data) {
-	const isList = data !== null && typeof data === 'object' && Array.isArray(data.results)
+	const isList =
+		data !== null && typeof data === 'object' && Array.isArray(data.results)
 	return isList ? data : null
 }
 
@@ -214,7 +215,10 @@ async function fetchJsonOrExplain(endpoint, init) {
  * log, and what it failed to do, for the thrown error.
  */
 const FAILURES = {
-	setActiveOrganisationById: ['setting active organisation', 'set active organisation'],
+	setActiveOrganisationById: [
+		'setting active organisation',
+		'set active organisation',
+	],
 	joinOrganisation: ['joining organisation', 'join organisation'],
 	leaveOrganisation: ['leaving organisation', 'leave organisation'],
 	createOrganisation: ['creating organisation', 'create organisation'],
@@ -594,7 +598,10 @@ export const useOrganisationStore = defineStore('organisation', {
 			const cleanedData = this.cleanOrganisationForSave(organisationData)
 
 			try {
-				const { response, data } = await putOrganisation(organisationId, cleanedData)
+				const { response, data } = await putOrganisation(
+					organisationId,
+					cleanedData,
+				)
 				const savedOrganisation = data.organisation || data
 				applySavedOrganisation(this, { organisationId, savedOrganisation })
 
@@ -640,13 +647,14 @@ export const useOrganisationStore = defineStore('organisation', {
 		 * Search organisations by name with pagination support
 		 *
 		 * @param {string} [query] - Search query (empty, the default, returns all)
-		 * @param {number} [limit] - Maximum number of results to return (default 50)
-		 * @param {number} [offset] - Number of results to skip (default 0)
+		 * @param {object} [page] - Which page of results
+		 * @param {number} [page.limit] - Maximum number of results to return (default 50)
+		 * @param {number} [page.offset] - Number of results to skip (default 0)
 		 * @return {Promise<Array>} List of organisations
 		 *
 		 * @spec exclude Thin API passthrough — GET /api/organisations/search; observable contract owned by tenant-lifecycle.
 		 */
-		async searchOrganisations(query, limit, offset) {
+		async searchOrganisations(query, { limit, offset } = {}) {
 			const params = organisationSearchParams({ query, limit, offset })
 			try {
 				const { data } = await fetchJson(

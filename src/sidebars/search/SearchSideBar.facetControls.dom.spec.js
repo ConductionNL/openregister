@@ -10,7 +10,10 @@ import { showError, showSuccess } from '@nextcloud/dialogs'
  */
 import { mount } from '@vue/test-utils'
 import SearchSideBar from './SearchSideBar.vue'
-jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showSuccess: jest.fn() }))
+jest.mock('@nextcloud/dialogs', () => ({
+	showError: jest.fn(),
+	showSuccess: jest.fn(),
+}))
 // OC.Notification is gone on Nextcloud 34: toasts come from @nextcloud/dialogs.
 beforeEach(() => {
 	showError.mockClear()
@@ -32,14 +35,18 @@ jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
 jest.mock('@nextcloud/vue', () => mockLibrary())
 jest.mock('vue-material-design-icons/CogOutline.vue', () => mockStub('CogOutline'))
-jest.mock('vue-material-design-icons/ContentSaveOutline.vue', () => mockStub('ContentSaveOutline'))
+jest.mock('vue-material-design-icons/ContentSaveOutline.vue', () =>
+	mockStub('ContentSaveOutline'),
+)
 jest.mock('vue-material-design-icons/Delete.vue', () => mockStub('Delete'))
 jest.mock('vue-material-design-icons/Filter.vue', () => mockStub('Filter'))
 jest.mock('vue-material-design-icons/Magnify.vue', () => mockStub('Magnify'))
 jest.mock('vue-material-design-icons/Pencil.vue', () => mockStub('Pencil'))
 jest.mock('vue-material-design-icons/Star.vue', () => mockStub('Star'))
 jest.mock('vue-material-design-icons/StarOutline.vue', () => mockStub('StarOutline'))
-jest.mock('vue-material-design-icons/ViewDashboardOutline.vue', () => mockStub('ViewDashboardOutline'))
+jest.mock('vue-material-design-icons/ViewDashboardOutline.vue', () =>
+	mockStub('ViewDashboardOutline'),
+)
 jest.mock('../../modals/view/DeleteView.vue', () => mockStub('DeleteView'))
 jest.mock('../../modals/view/EditView.vue', () => mockStub('EditView'))
 jest.mock('../../store/store.js', () => ({}))
@@ -83,12 +90,15 @@ function mockStub(name) {
 			const attrs = {}
 			for (const [key, value] of Object.entries(this.$attrs)) {
 				if (key === 'onClick') attrs.onClick = value
-				else if (!/^on[A-Z]/.test(key) && typeof value !== 'object') attrs[key] = value
+				else if (!/^on[A-Z]/.test(key) && typeof value !== 'object')
+					attrs[key] = value
 			}
 			return h(
 				`x-${name}`,
 				attrs,
-				Object.keys(this.$slots).map((slot) => this.$slots[slot]({ title: 'Pets', description: 'All pets' })),
+				Object.keys(this.$slots).map((slot) =>
+					this.$slots[slot]({ title: 'Pets', description: 'All pets' }),
+				),
 			)
 		},
 	}
@@ -97,7 +107,7 @@ function mockStub(name) {
 /**
  * Anything at all: the store parts these tests do not read.
  */
-const anything = new Proxy(function() {}, {
+const anything = new Proxy(function () {}, {
 	get(target, key) {
 		if (key === Symbol.toPrimitive) return () => ''
 		if (key === Symbol.iterator) return [][Symbol.iterator].bind([])
@@ -202,14 +212,18 @@ const FACETS = {
 
 describe('search sidebar facet controls', () => {
 	it('stores a picked metadata facet value under its @self key and refreshes the search', async () => {
-		const wrapper = await sidebar({ state: { facetableFields: FACETABLE, facetData: FACETS } })
+		const wrapper = await sidebar({
+			state: { facetableFields: FACETABLE, facetData: FACETS },
+		})
 		const selects = wrapper.findAllComponents({ name: 'NcSelect' })
 		const register = selects[selects.length - 2]
 
 		register.vm.$emit('update:modelValue', [{ value: 'r1', label: 'r1 (3)' }])
 		await settle()
 
-		expect(wrapper.vm.facetFilters).toEqual({ '@self.register': [{ value: 'r1', label: 'r1 (3)' }] })
+		expect(wrapper.vm.facetFilters).toEqual({
+			'@self.register': [{ value: 'r1', label: 'r1 (3)' }],
+		})
 		expect(stores.objectStore.loading).toBe(false)
 	})
 
@@ -227,7 +241,10 @@ describe('search sidebar facet controls', () => {
 		colour.vm.$emit('update:modelValue', ['red'])
 		await settle()
 
-		expect(wrapper.vm.facetFilters).toEqual({ '@self.register': ['r1'], colour: ['red'] })
+		expect(wrapper.vm.facetFilters).toEqual({
+			'@self.register': ['r1'],
+			colour: ['red'],
+		})
 	})
 
 	it('runs the faceted search once a register and a schema are picked', async () => {
@@ -282,25 +299,32 @@ describe('search sidebar facet controls', () => {
 		expect(wrapper.vm.enabledFacets).toEqual({})
 		expect(wrapper.vm.facetFilters).toEqual({})
 		expect(wrapper.vm.facetData).toBe(null)
-		expect(stores.objectStore.updateSearchParams).toHaveBeenCalledWith({ filters: {} })
+		expect(stores.objectStore.updateSearchParams).toHaveBeenCalledWith({
+			filters: {},
+		})
 		expect(stores.objectStore.refetchSearchCollection).not.toHaveBeenCalled()
 		expect(wrapper.find('.active-facets-container').exists()).toBe(false)
 	})
 })
 
 describe('search sidebar favourite toggle', () => {
-	it('adds the user to a view\'s favourites through PATCH', async () => {
+	it("adds the user to a view's favourites through PATCH", async () => {
 		globalThis.fetch.mockResolvedValue({ ok: true })
-		const wrapper = await sidebar({ views: [{ uuid: 'v-3', name: 'Plain', favoredBy: ['other'] }] })
+		const wrapper = await sidebar({
+			views: [{ uuid: 'v-3', name: 'Plain', favoredBy: ['other'] }],
+		})
 
 		await button(wrapper.find('.viewRow'), 'Add to favorites').trigger('click')
 		await settle()
 
-		expect(globalThis.fetch).toHaveBeenCalledWith('/apps/openregister/api/v1/views/v-3', {
-			method: 'PATCH',
-			headers: { 'Content-Type': 'application/json', requesttoken: 'tok' },
-			body: JSON.stringify({ favoredBy: ['other', 'me'] }),
-		})
+		expect(globalThis.fetch).toHaveBeenCalledWith(
+			'/apps/openregister/api/v1/views/v-3',
+			{
+				method: 'PATCH',
+				headers: { 'Content-Type': 'application/json', requesttoken: 'tok' },
+				body: JSON.stringify({ favoredBy: ['other', 'me'] }),
+			},
+		)
 		expect(stores.viewsStore.fetchViews).toHaveBeenCalledTimes(1)
 		expect(showSuccess).toHaveBeenCalledWith('Added to favorites')
 	})
@@ -313,7 +337,9 @@ describe('search sidebar favourite toggle', () => {
 		await settle()
 
 		expect(globalThis.fetch).not.toHaveBeenCalled()
-		expect(showError).toHaveBeenCalledWith('You must be logged in to favorite views')
+		expect(showError).toHaveBeenCalledWith(
+			'You must be logged in to favorite views',
+		)
 	})
 
 	it('reports a favourite the server refuses', async () => {

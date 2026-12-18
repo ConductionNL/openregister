@@ -70,7 +70,10 @@ async function signedInAs(browser: Browser, uid: string): Promise<Page> {
 	await context.addInitScript(() => {
 		const read = Storage.prototype.getItem
 		Storage.prototype.getItem = function (key: string) {
-			if (typeof key === 'string' && key.startsWith('cn-support-dialog-shown:')) {
+			if (
+				typeof key === 'string'
+				&& key.startsWith('cn-support-dialog-shown:')
+			) {
 				return '1'
 			}
 			return read.call(this, key)
@@ -78,8 +81,17 @@ async function signedInAs(browser: Browser, uid: string): Promise<Page> {
 	})
 	const page = await context.newPage()
 	await page.goto('/index.php/apps/dashboard/', { waitUntil: 'domcontentloaded' })
-	await expect(page.locator('#user-menu, header [aria-label="Settings menu"]').first()).toBeVisible({ timeout: 60_000 })
-	const me = await page.evaluate(() => (window as unknown as { OC?: { getCurrentUser?: () => { uid: string } } }).OC?.getCurrentUser?.().uid)
+	await expect(
+		page.locator('#user-menu, header [aria-label="Settings menu"]').first(),
+	).toBeVisible({ timeout: 60_000 })
+	const me = await page.evaluate(
+		() =>
+			(
+				window as unknown as {
+					OC?: { getCurrentUser?: () => { uid: string } }
+				}
+			).OC?.getCurrentUser?.().uid,
+	)
 	expect(me).toBe(uid)
 
 	return page
@@ -106,8 +118,13 @@ async function dismissSetupWizard(page: Page): Promise<void> {
  * @param slug The schema and register slug.
  * @param schema The schema body without title and slug.
  */
-async function registerWith(slug: string, schema: Record<string, unknown>): Promise<[string, string]> {
-	const madeSchema = await admin.post(`${API}/schemas`, { data: { title: slug, slug, ...schema } })
+async function registerWith(
+	slug: string,
+	schema: Record<string, unknown>,
+): Promise<[string, string]> {
+	const madeSchema = await admin.post(`${API}/schemas`, {
+		data: { title: slug, slug, ...schema },
+	})
 	expect(madeSchema.status(), await madeSchema.text()).toBeLessThan(300)
 	const schemaId = String((await madeSchema.json()).id)
 	schemaIds.push(schemaId)
@@ -129,8 +146,14 @@ async function registerWith(slug: string, schema: Record<string, unknown>): Prom
  * @param schemaId The schema.
  * @param data The object.
  */
-async function createObject(registerId: string, schemaId: string, data: Record<string, unknown>): Promise<string> {
-	const res = await admin.post(`${API}/objects/${registerId}/${schemaId}`, { data })
+async function createObject(
+	registerId: string,
+	schemaId: string,
+	data: Record<string, unknown>,
+): Promise<string> {
+	const res = await admin.post(`${API}/objects/${registerId}/${schemaId}`, {
+		data,
+	})
 	expect(res.status(), await res.text()).toBeLessThan(300)
 	const body = await res.json()
 	const uuid = String(body['@self']?.id ?? body.id)
@@ -146,7 +169,11 @@ async function createObject(registerId: string, schemaId: string, data: Record<s
  * @param schemaId The schema.
  * @param uuid The object.
  */
-async function readObject(registerId: string, schemaId: string, uuid: string): Promise<Record<string, any>> {
+async function readObject(
+	registerId: string,
+	schemaId: string,
+	uuid: string,
+): Promise<Record<string, any>> {
 	const res = await admin.get(`${API}/objects/${registerId}/${schemaId}/${uuid}`)
 	expect(res.status(), await res.text()).toBe(200)
 
@@ -161,12 +188,17 @@ async function readObject(registerId: string, schemaId: string, uuid: string): P
  * @param schemaId The schema.
  */
 async function openMergeWizard(registerId: string, schemaId: string): Promise<void> {
-	await handlerPage.goto(`${APP}/duplicates?register=${registerId}&schema=${schemaId}`, { waitUntil: 'domcontentloaded' })
+	await handlerPage.goto(
+		`${APP}/duplicates?register=${registerId}&schema=${schemaId}`,
+		{ waitUntil: 'domcontentloaded' },
+	)
 	await dismissSetupWizard(handlerPage)
 	const row = handlerPage.getByTestId('mdm-duplicate-row')
 	await expect(row).toHaveCount(1, { timeout: 30_000 })
 	await row.getByTestId('mdm-merge-launch').click()
-	await expect(handlerPage.getByRole('dialog', { name: 'Merge objects' })).toBeVisible()
+	await expect(
+		handlerPage.getByRole('dialog', { name: 'Merge objects' }),
+	).toBeVisible()
 }
 
 /** The dedup rules both merge schemas use: same e-mail, same normalised name. */
@@ -189,7 +221,9 @@ test.beforeAll(async ({ browser }) => {
 			Accept: 'application/json',
 		},
 	})
-	const user = await admin.post(`${OCS}/users`, { form: { userid: HANDLER, password: PASS } })
+	const user = await admin.post(`${OCS}/users`, {
+		form: { userid: HANDLER, password: PASS },
+	})
 	expect(user.ok(), await user.text()).toBe(true)
 	const group = await admin.post(`${OCS}/groups`, { form: { groupid: CARE_TEAM } })
 	expect(group.ok(), await group.text()).toBe(true)
@@ -224,27 +258,50 @@ test('a handler outside the care team cannot merge two clients: the wizard names
 			email: { type: 'string' },
 			medicalNote: { type: 'string', authorization: { read: [CARE_TEAM] } },
 		},
-		authorization: { read: ['authenticated'], create: ['authenticated'], update: ['authenticated'] },
+		authorization: {
+			read: ['authenticated'],
+			create: ['authenticated'],
+			update: ['authenticated'],
+		},
 		configuration: DEDUP,
 	})
-	const first = await createObject(registerId, schemaId, { name: 'Jan Jansen', email: `jan-${RUN}@example.test`, medicalNote: MEDICAL_NOTE })
-	const second = await createObject(registerId, schemaId, { name: 'jan jansen ', email: `jan-${RUN}@example.test`, medicalNote: MEDICAL_NOTE })
+	const first = await createObject(registerId, schemaId, {
+		name: 'Jan Jansen',
+		email: `jan-${RUN}@example.test`,
+		medicalNote: MEDICAL_NOTE,
+	})
+	const second = await createObject(registerId, schemaId, {
+		name: 'jan jansen ',
+		email: `jan-${RUN}@example.test`,
+		medicalNote: MEDICAL_NOTE,
+	})
 
-	const previewed = handlerPage.waitForResponse((res) => /\/merge\/preview$/.test(new URL(res.url()).pathname))
+	const previewed = handlerPage.waitForResponse((res) =>
+		/\/merge\/preview$/.test(new URL(res.url()).pathname),
+	)
 	await openMergeWizard(registerId, schemaId)
 	expect((await previewed).status()).toBe(403)
 
 	const wizard = handlerPage.getByRole('dialog', { name: 'Merge objects' })
-	await expect(wizard).toContainText('This merge touches properties you may not read: medicalNote.')
+	await expect(wizard).toContainText(
+		'This merge touches properties you may not read: medicalNote.',
+	)
 	await expect(wizard).not.toContainText(MEDICAL_NOTE)
 	await expect(wizard.getByTestId('mdm-merge-confirm')).toBeDisabled()
 
 	// Both records carry the attempt; neither was changed.
 	for (const uuid of [first, second]) {
-		const trail = await admin.get(`${API}/objects/${registerId}/${schemaId}/${uuid}/audit-trails?_limit=50`)
+		const trail = await admin.get(
+			`${API}/objects/${registerId}/${schemaId}/${uuid}/audit-trails?_limit=50`,
+		)
 		expect(trail.status(), await trail.text()).toBe(200)
-		const rows = ((await trail.json()).results ?? []) as Array<Record<string, any>>
-		expect(rows.map((r) => r.action), `audit trail of ${uuid}`).toContain('merge.refused')
+		const rows = ((await trail.json()).results ?? []) as Array<
+			Record<string, any>
+		>
+		expect(
+			rows.map((r) => r.action),
+			`audit trail of ${uuid}`,
+		).toContain('merge.refused')
 		const object = await readObject(registerId, schemaId, uuid)
 		expect(object.medicalNote).toBe(MEDICAL_NOTE)
 		expect(object.status ?? null).toBeNull()
@@ -253,14 +310,33 @@ test('a handler outside the care team cannot merge two clients: the wizard names
 
 test('a handler who may read but not change modules is refused at Confirm merge, and nothing is merged', async () => {
 	const [registerId, schemaId] = await registerWith(`modules${RUN}`, {
-		properties: { name: { type: 'string' }, email: { type: 'string' }, status: { type: 'string' } },
-		authorization: { read: ['authenticated'], create: ['admin'], update: ['admin'], delete: ['admin'] },
+		properties: {
+			name: { type: 'string' },
+			email: { type: 'string' },
+			status: { type: 'string' },
+		},
+		authorization: {
+			read: ['authenticated'],
+			create: ['admin'],
+			update: ['admin'],
+			delete: ['admin'],
+		},
 		configuration: DEDUP,
 	})
-	const first = await createObject(registerId, schemaId, { name: 'Zaaksysteem', email: `zs-${RUN}@example.test`, status: 'active' })
-	const second = await createObject(registerId, schemaId, { name: 'zaaksysteem ', email: `zs-${RUN}@example.test`, status: 'active' })
+	const first = await createObject(registerId, schemaId, {
+		name: 'Zaaksysteem',
+		email: `zs-${RUN}@example.test`,
+		status: 'active',
+	})
+	const second = await createObject(registerId, schemaId, {
+		name: 'zaaksysteem ',
+		email: `zs-${RUN}@example.test`,
+		status: 'active',
+	})
 
-	const previewed = handlerPage.waitForResponse((res) => /\/merge\/preview$/.test(new URL(res.url()).pathname))
+	const previewed = handlerPage.waitForResponse((res) =>
+		/\/merge\/preview$/.test(new URL(res.url()).pathname),
+	)
 	await openMergeWizard(registerId, schemaId)
 	expect((await previewed).status()).toBe(200)
 
@@ -270,7 +346,9 @@ test('a handler who may read but not change modules is refused at Confirm merge,
 	await handlerPage.getByRole('option', { name: 'Confirmed duplicate' }).click()
 	await expect(confirm).toBeEnabled()
 
-	const executed = handlerPage.waitForResponse((res) => /\/merge\/execute$/.test(new URL(res.url()).pathname))
+	const executed = handlerPage.waitForResponse((res) =>
+		/\/merge\/execute$/.test(new URL(res.url()).pathname),
+	)
 	await confirm.click()
 	const status = (await executed).status()
 	expect([403, 404]).toContain(status)
@@ -284,10 +362,13 @@ test('a handler who may read but not change modules is refused at Confirm merge,
 	for (const uuid of [first, second]) {
 		expect((await readObject(registerId, schemaId, uuid)).status).toBe('active')
 	}
-	const operations = await admin.get(`${API}/objects/merge-operation/mergeOperation?_limit=200`)
+	const operations = await admin.get(
+		`${API}/objects/merge-operation/mergeOperation?_limit=200`,
+	)
 	expect(operations.status(), await operations.text()).toBe(200)
-	const mine = (((await operations.json()).results ?? []) as Array<Record<string, any>>)
-		.filter((row) => [first, second].includes(row.mergedIntoUuid))
+	const mine = (
+		((await operations.json()).results ?? []) as Array<Record<string, any>>
+	).filter((row) => [first, second].includes(row.mergedIntoUuid))
 	expect(mine).toEqual([])
 })
 
@@ -300,7 +381,12 @@ test('a handler who may read but not change a survivorship record cannot save an
 			attributeProvenance: { type: 'object' },
 			attributeOverrides: { type: 'object' },
 		},
-		authorization: { read: ['authenticated'], create: ['admin'], update: ['admin'], delete: ['admin'] },
+		authorization: {
+			read: ['authenticated'],
+			create: ['admin'],
+			update: ['admin'],
+			delete: ['admin'],
+		},
 		configuration: {
 			'x-openregister-survivorship': {
 				sourceLinkField: 'sources',
@@ -318,11 +404,19 @@ test('a handler who may read but not change a survivorship record cannot save an
 		],
 	})
 	const before = await readObject(registerId, schemaId, person)
-	const other = before.goldenRecord.name === 'Anna de Vries' ? 'Anna de Vries-Jansen (brp)' : 'Anna de Vries (crm)'
+	const other =
+		before.goldenRecord.name === 'Anna de Vries'
+			? 'Anna de Vries-Jansen (brp)'
+			: 'Anna de Vries (crm)'
 
-	await handlerPage.goto(`${APP}/master-entities?register=${registerId}&schema=${schemaId}`, { waitUntil: 'domcontentloaded' })
+	await handlerPage.goto(
+		`${APP}/master-entities?register=${registerId}&schema=${schemaId}`,
+		{ waitUntil: 'domcontentloaded' },
+	)
 	await dismissSetupWizard(handlerPage)
-	const row = handlerPage.getByTestId('mdm-master-entity-row').filter({ hasText: person })
+	const row = handlerPage
+		.getByTestId('mdm-master-entity-row')
+		.filter({ hasText: person })
 	await expect(row).toHaveCount(1, { timeout: 30_000 })
 	await row.getByTestId('mdm-view-golden-record').click()
 	await handlerPage.getByTestId('mdm-resolve-conflicts').click()
@@ -330,16 +424,27 @@ test('a handler who may read but not change a survivorship record cannot save an
 	const conflicts = handlerPage.getByTestId('conflict-row')
 	await expect(conflicts).toHaveCount(1, { timeout: 20_000 })
 	await conflicts.first().getByTestId('mdm-conflict-source-select').click()
-	await handlerPage.locator('.vs__dropdown-menu').getByText(other, { exact: true }).click()
+	await handlerPage
+		.locator('.vs__dropdown-menu')
+		.getByText(other, { exact: true })
+		.click()
 	await conflicts.first().getByText('One-off (this record only)').click()
 
-	const saved = handlerPage.waitForResponse((res) => /survivorship/.test(new URL(res.url()).pathname) && res.request().method() !== 'GET')
+	const saved = handlerPage.waitForResponse(
+		(res) =>
+			/survivorship/.test(new URL(res.url()).pathname)
+			&& res.request().method() !== 'GET',
+	)
 	await handlerPage.getByTestId('mdm-conflict-save').click()
 	expect([403, 404]).toContain((await saved).status())
 
 	// The dialog stays open with an error, and nothing was stored.
 	await expect(conflicts).toHaveCount(1)
-	await expect(handlerPage.getByRole('dialog', { name: 'Resolve conflicts' }).locator('.notecard--error')).toBeVisible()
+	await expect(
+		handlerPage
+			.getByRole('dialog', { name: 'Resolve conflicts' })
+			.locator('.notecard--error'),
+	).toBeVisible()
 	const after = await readObject(registerId, schemaId, person)
 	expect(after.goldenRecord.name).toBe(before.goldenRecord.name)
 	expect(after.attributeOverrides?.name ?? null).toBeNull()

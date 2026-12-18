@@ -17,7 +17,11 @@ import { configurationStore, navigationStore } from '../../store/store.js'
 
 		<div class="formContainer">
 			<p v-if="configTitle">
-				{{ t('openregister', 'Export configuration "{title}"?', { title: configTitle }) }}
+				{{
+					t('openregister', 'Export configuration "{title}"?', {
+						title: configTitle,
+					})
+				}}
 			</p>
 
 			<NcCheckboxRadioSwitch
@@ -28,7 +32,9 @@ import { configurationStore, navigationStore } from '../../store/store.js'
 		</div>
 
 		<template #actions>
-			<CloseCancelButton :label="t('openregister', 'Cancel')" @click="closeModal" />
+			<CloseCancelButton
+				:label="t('openregister', 'Cancel')"
+				@click="closeModal" />
 			<BusyButton
 				:busy="loading"
 				:disabled="loading || !isValid"
@@ -78,10 +84,7 @@ function downloadExport(response, id) {
 	window.URL.revokeObjectURL(downloadUrl)
 }
 
-import {
-	NcCheckboxRadioSwitch,
-	NcNoteCard,
-} from '@nextcloud/vue'
+import { NcCheckboxRadioSwitch, NcNoteCard } from '@nextcloud/vue'
 import Export from 'vue-material-design-icons/Export.vue'
 import BusyButton from '../../components/shared/BusyButton.vue'
 import CloseCancelButton from '../../components/shared/CloseCancelButton.vue'

@@ -34,6 +34,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(AnnotationNotifier::class)]
 #[UsesClass(\OCA\OpenRegister\Notification\NotificationPrepareRun::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\ObjectDeepLinks::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
 final class AnnotationNotifierEmptyTranslationTailTest extends TestCase {
 
 	public function testAnEmptyTranslationFallsBackToTheEnglishLabel(): void {

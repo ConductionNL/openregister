@@ -72,6 +72,7 @@ class ReferenceOptionsReader implements ReferenceOptionsReaderInterface {
 	 *
 	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
+	#[\Override]
 	public function plan(Schema $schema, ReferencePick $pick): array {
 		$property   = $pick->property;
 		$properties = $schema->getProperties();
@@ -101,6 +102,7 @@ class ReferenceOptionsReader implements ReferenceOptionsReaderInterface {
 	 *
 	 * @return bool Whether options may be listed.
 	 */
+	#[\Override]
 	public function isAnswerable(array $plan): bool {
 		return (($plan['needs'] ?? []) === []);
 	}//end isAnswerable()
@@ -120,6 +122,7 @@ class ReferenceOptionsReader implements ReferenceOptionsReaderInterface {
 	 *
 	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
+	#[\Override]
 	public function limitFor(mixed $requested): int {
 		if (is_numeric($requested) === false) {
 			return self::DEFAULT_LIMIT;
@@ -147,6 +150,7 @@ class ReferenceOptionsReader implements ReferenceOptionsReaderInterface {
 	 *
 	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
+	#[\Override]
 	public function queryFor(array $plan, ListQuery $page): array {
 		$query = FilterParams::withoutResolvedReaderKeys(query: ($plan['filter'] ?? []));
 

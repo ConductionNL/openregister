@@ -11,14 +11,25 @@ jest.mock('@nextcloud/router', () => ({
 
 describe('access links helpers', () => {
 	it('mintPayload carries the label only when one is given', () => {
-		const base = { subjectType: 'object', subjectId: 7, capabilities: ['read'], expiresOn: '2026-12-31' }
-		expect(mintPayload({ ...base, label: 'Voor de notaris' }).label).toBe('Voor de notaris')
+		const base = {
+			subjectType: 'object',
+			subjectId: 7,
+			capabilities: ['read'],
+			expiresOn: '2026-12-31',
+		}
+		expect(mintPayload({ ...base, label: 'Voor de notaris' }).label).toBe(
+			'Voor de notaris',
+		)
 		expect(mintPayload(base)).not.toHaveProperty('label')
 	})
 
 	it('publicLinkUrl builds the holder URL for the anchor with an optional suffix', () => {
-		expect(publicLinkUrl('abc')).toBe('/index.php/apps/openregister/api/v1/public/links/abc')
-		expect(publicLinkUrl('abc', '/files')).toBe('/index.php/apps/openregister/api/v1/public/links/abc/files')
+		expect(publicLinkUrl('abc')).toBe(
+			'/index.php/apps/openregister/api/v1/public/links/abc',
+		)
+		expect(publicLinkUrl('abc', '/files')).toBe(
+			'/index.php/apps/openregister/api/v1/public/links/abc/files',
+		)
 	})
 
 	describe('fileAsBase64', () => {
@@ -37,7 +48,9 @@ describe('access links helpers', () => {
 				}
 			}
 			try {
-				await expect(fileAsBase64(new File(['x'], 'x'))).rejects.toBe(failure)
+				await expect(fileAsBase64(new File(['x'], 'x'))).rejects.toBe(
+					failure,
+				)
 			} finally {
 				global.FileReader = original
 			}

@@ -348,10 +348,15 @@
 									size="small" />
 							</template>
 							<template #column-publishedAt="{ row: version }">
-								<template v-if="version.publishedAt && version.publishedBy">
+								<template
+									v-if="
+										version.publishedAt && version.publishedBy
+									">
 									{{
 										t('openregister', '{date} by {person}', {
-											date: formatDateTime(version.publishedAt),
+											date: formatDateTime(
+												version.publishedAt,
+											),
 											person: version.publishedBy,
 										})
 									}}
@@ -409,7 +414,9 @@
 							{{ formatDuration(runDuration(run)) }}
 						</template>
 						<template #column-subjectUuid="{ value }">
-							<span class="mono" :title="value || ''">{{ shortUuid(value) }}</span>
+							<span class="mono" :title="value || ''">{{
+								shortUuid(value)
+							}}</span>
 						</template>
 						<template #column-stoppedAt="{ row: run }">
 							{{ stoppedAt(run) }}
@@ -518,7 +525,11 @@ export default {
 			return [
 				{ key: 'semver', label: t('openregister', 'Version') },
 				{ key: 'status', label: t('openregister', 'Status') },
-				{ key: 'publishedAt', label: t('openregister', 'Published'), cellClass: 'cn-cell--wrap' },
+				{
+					key: 'publishedAt',
+					label: t('openregister', 'Published'),
+					cellClass: 'cn-cell--wrap',
+				},
 			]
 		},
 
@@ -528,7 +539,10 @@ export default {
 		 * @return {Array<object>} The rows.
 		 */
 		versionRows() {
-			return this.versions.map((version) => ({ ...version, id: version.id || version.version }))
+			return this.versions.map((version) => ({
+				...version,
+				id: version.id || version.version,
+			}))
 		},
 
 		/**
@@ -542,7 +556,11 @@ export default {
 				{ key: 'created', label: t('openregister', 'Started') },
 				{ key: 'duration', label: t('openregister', 'Duration') },
 				{ key: 'subjectUuid', label: t('openregister', 'About') },
-				{ key: 'stoppedAt', label: t('openregister', 'Stopped at'), cellClass: 'cn-cell--wrap' },
+				{
+					key: 'stoppedAt',
+					label: t('openregister', 'Stopped at'),
+					cellClass: 'cn-cell--wrap',
+				},
 				{ key: 'flowVersion', label: t('openregister', 'Version') },
 			]
 		},
@@ -575,7 +593,10 @@ export default {
 		lastRun() {
 			// A queued or running run has no outcome yet, so it is not the last run (REQ-FS-012).
 			const finished = ['completed', 'stopped', 'failed', 'dead_letter']
-			return this.runs.find((run) => finished.includes(String(run?.status || ''))) || null
+			return (
+				this.runs.find((run) => finished.includes(String(run?.status || '')))
+				|| null
+			)
 		},
 
 		/**

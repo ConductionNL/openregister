@@ -52,9 +52,11 @@ describe('access links service (#4061)', () => {
 				revokedAt: '2026-09-06',
 			},
 		]
-		expect(linksForSubject(links, { subjectType: 'object', subjectId: 'a' }).map((link) => link.id)).toEqual(
-			[4, 1],
-		)
+		expect(
+			linksForSubject(links, { subjectType: 'object', subjectId: 'a' }).map(
+				(link) => link.id,
+			),
+		).toEqual([4, 1])
 	})
 
 	it('builds the mint body the API reads, expiring at the end of the picked day', () => {
@@ -95,11 +97,17 @@ describe('access links service (#4061)', () => {
 		axios.delete.mockResolvedValue({ data: [] })
 
 		expect(await listAccessLinks()).toEqual([{ id: 7 }])
-		expect(axios.get).toHaveBeenCalledWith('/apps/openregister/api/v1/access-links', { params: {} })
+		expect(axios.get).toHaveBeenCalledWith(
+			'/apps/openregister/api/v1/access-links',
+			{ params: {} },
+		)
 		await listAccessLinks({ subjectType: 'view', subjectId: 12 })
-		expect(axios.get).toHaveBeenLastCalledWith('/apps/openregister/api/v1/access-links', {
-			params: { subjectType: 'view', subjectId: '12' },
-		})
+		expect(axios.get).toHaveBeenLastCalledWith(
+			'/apps/openregister/api/v1/access-links',
+			{
+				params: { subjectType: 'view', subjectId: '12' },
+			},
+		)
 
 		expect((await mintAccessLink({ a: 1 })).pageUrl).toBe('p')
 		expect(axios.post).toHaveBeenCalledWith(

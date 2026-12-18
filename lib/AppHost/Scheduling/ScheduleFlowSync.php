@@ -31,13 +31,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\AppHost\Scheduling;
 
 use OCA\OpenRegister\Db\Flow;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ScheduleManifestReaderInterface;
 use OCA\OpenRegister\Service\Flow\FlowTenantMembershipInterface;
 use Throwable;
 
 /**
  * Brings one application's compiled flows in line with its production manifest.
- *
- * @SuppressWarnings(PHPMD.StaticAccess) ScheduleManifest::fromManifest is its named constructor.
  *
  * @spec openspec/specs/apphost-scheduling/spec.md
  */
@@ -49,12 +48,14 @@ class ScheduleFlowSync {
 	 * @param FlowTenantMembershipInterface $membership Answers whether the publisher is in the organisation.
 	 * @param ScheduleAuditTrail $audit Records identity changes.
 	 * @param ScheduleRefusals $refusals Logs a refusal and keeps it for the response.
+	 * @param ScheduleManifestReaderInterface $manifests Reads the manifest's schedules and their flow nodes.
 	 */
 	public function __construct(
 		private readonly ScheduleFlowStore $store,
 		private readonly FlowTenantMembershipInterface $membership,
 		private readonly ScheduleAuditTrail $audit,
 		private readonly ScheduleRefusals $refusals,
+		private readonly ScheduleManifestReaderInterface $manifests,
 	) {
 	}//end __construct()
 
@@ -109,16 +110,12 @@ class ScheduleFlowSync {
 	 * @return ScheduleDescriptor[] The schedules.
 	 */
 	private function schedulesOf(ScheduleRelease $release): array {
-		$manifest = ScheduleManifest::fromManifest(
-			applicationId: $release->slug(),
-			manifest: $release->manifest,
-			cron: new CronScheduleEvaluator()
-		);
-		foreach ($manifest->diagnostics as $diagnostic) {
+		$manifest = $this->manifests->read(applicationId: $release->slug(), manifest: $release->manifest);
+		foreach ($manifest['diagnostics'] as $diagnostic) {
 			$this->refusals->refuse(release: $release, reason: $diagnostic);
 		}
 
-		return $manifest->schedules;
+		return $manifest['schedules'];
 	}//end schedulesOf()
 
 	/**
@@ -178,7 +175,7 @@ class ScheduleFlowSync {
 			return null;
 		}
 
-		$node = (new ScheduleActionNodes())->flowNode(schedule: $schedule);
+		$node = $this->manifests->flowNode(schedule: $schedule);
 		if ($node === null) {
 			$this->refusals->refuse(release: $release, reason: 'Schedule "' . $schedule->id . '": action or argument not allowed.');
 			return null;

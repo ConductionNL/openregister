@@ -61,6 +61,7 @@ class RefuseInProcessUpdate implements IRepairStep {
 	 *
 	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-an-update-that-runs-on-the-previous-releases-registrations-stops-before-it-changes-anything
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Check that OpenRegister updates in a process that registered this release';
 	}//end getName()
@@ -76,6 +77,7 @@ class RefuseInProcessUpdate implements IRepairStep {
 	 *
 	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-an-update-that-runs-on-the-previous-releases-registrations-stops-before-it-changes-anything
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		if ($this->applicationIsLoaded() === false) {
 			// Nothing registered yet, so nothing stale: the container builds every step from the files on disk.

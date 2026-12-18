@@ -165,7 +165,7 @@ class EndpointsController extends Controller {
 	 * @psalm-return JSONResponse<200|500,
 	 *     array{error?: 'Failed to list endpoints',
 	 *     results?: array<\OCA\OpenRegister\Db\Endpoint>, total?: int<0, max>},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-2/tasks.md#task-7
 	 */
@@ -197,9 +197,9 @@ class EndpointsController extends Controller {
 	 * @NoCSRFRequired
 	 *
 	 * @psalm-return JSONResponse<200, \OCA\OpenRegister\Db\Endpoint,
-	 *     array<never, never>>|JSONResponse<404|500,
+	 *     array{}>|JSONResponse<404|500,
 	 *     array{error: 'Endpoint not found'|'Failed to retrieve endpoint'},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-2/tasks.md#task-7
 	 */
@@ -229,8 +229,8 @@ class EndpointsController extends Controller {
 	 * @return JSONResponse JSON response with created endpoint or error
 	 *
 	 * @psalm-return JSONResponse<201, \OCA\OpenRegister\Db\Endpoint,
-	 *     array<never, never>>|JSONResponse<400|403|500, array{error: string},
-	 *     array<never, never>>
+	 *     array{}>|JSONResponse<400|403|500, array{error: string},
+	 *     array{}>
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-2/tasks.md#task-7
 	 */
@@ -264,8 +264,8 @@ class EndpointsController extends Controller {
 	 * @return JSONResponse JSON response with updated endpoint or error
 	 *
 	 * @psalm-return JSONResponse<200, \OCA\OpenRegister\Db\Endpoint,
-	 *     array<never, never>>|JSONResponse<403|404|500, array{error: string},
-	 *     array<never, never>>
+	 *     array{}>|JSONResponse<403|404|500, array{error: string},
+	 *     array{}>
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-2/tasks.md#task-7
 	 */
@@ -302,9 +302,9 @@ class EndpointsController extends Controller {
 	 * @NoCSRFRequired
 	 *
 	 * @psalm-return JSONResponse<204, null,
-	 *     array<never, never>>|JSONResponse<404|500,
+	 *     array{}>|JSONResponse<404|500,
 	 *     array{error: 'Endpoint not found'|'Failed to delete endpoint'},
-	 *     array<never, never>>
+	 *     array{}>
 	 */
 
 	/**
@@ -379,7 +379,7 @@ class EndpointsController extends Controller {
 	 * @psalm-return JSONResponse<Http::STATUS_*,
 	 *     array{error?: string, success?: bool, message?: string,
 	 *     statusCode?: int, response?: mixed},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * @spec openspec/specs/openapi-generation/spec.md#requirement-schema-authoring-sub-resources-and-meta-entity-operational-endpoints
 	 */
@@ -417,7 +417,7 @@ class EndpointsController extends Controller {
 	 * @psalm-return JSONResponse<200|404|500,
 	 *     array{error?: 'Endpoint not found'|'Failed to retrieve endpoint logs',
 	 *     results?: list<\OCA\OpenRegister\Db\EndpointLog>, total?: int<0, max>},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * @spec openspec/specs/production-observability/spec.md#requirement-per-entity-statistics-and-endpoint-delivery-log-api
 	 */
@@ -457,7 +457,7 @@ class EndpointsController extends Controller {
 	 * @psalm-return JSONResponse<200|404|500,
 	 *     array{error?: 'Endpoint not found'|
 	 *     'Failed to retrieve endpoint log statistics', total?: int,
-	 *     success?: int, failed?: int}, array<never, never>>
+	 *     success?: int, failed?: int}, array{}>
 	 *
 	 * @spec openspec/specs/production-observability/spec.md#requirement-per-entity-statistics-and-endpoint-delivery-log-api
 	 */
@@ -495,7 +495,7 @@ class EndpointsController extends Controller {
 	 * @psalm-return JSONResponse<200|500,
 	 *     array{error?: string, results?: array<\OCA\OpenRegister\Db\EndpointLog>,
 	 *     total?: int<0, max>},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * @spec openspec/specs/production-observability/spec.md#requirement-per-entity-statistics-and-endpoint-delivery-log-api
 	 */

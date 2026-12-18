@@ -67,6 +67,7 @@ final class DeferredPublicTimeline implements PublicTimelineInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The projected entries.
 	 */
+	#[\Override]
 	public function forObject(ObjectEntity $object, int $limit = 50): array {
 		if ($this->timeline === null) {
 			$this->timeline = $this->container->get(PublicTimeline::class);

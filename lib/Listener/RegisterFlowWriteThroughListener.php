@@ -82,6 +82,7 @@ class RegisterFlowWriteThroughListener implements RegisterFlowWriteThroughInterf
 	 *
 	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$object = $this->writtenObject(event: $event);
 		if ($object === null || $this->isRegisterFlow(object: $object) === false) {

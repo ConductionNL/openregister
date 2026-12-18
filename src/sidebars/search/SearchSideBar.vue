@@ -515,7 +515,10 @@ import ViewDashboardOutline from 'vue-material-design-icons/ViewDashboardOutline
 import SelectOption from '../../components/shared/SelectOption.vue'
 import DeleteView from '../../modals/view/DeleteView.vue'
 import EditView from '../../modals/view/EditView.vue'
-import { presentationErrorsFrom, saveFailureMessage } from '../../modals/view/presentationErrors.js'
+import {
+	presentationErrorsFrom,
+	saveFailureMessage,
+} from '../../modals/view/presentationErrors.js'
 import { freshState } from '../../services/initialState.js'
 import {
 	navigationStore,
@@ -526,7 +529,10 @@ import {
 } from '../../store/store.js'
 import { inheritedProperties } from '../../views/search/inheritedProperties.js'
 import { scopeListLoader } from '../scopeListLoader.js'
-import { rememberedSearchColumns, rememberSearchColumns } from './searchColumnMemory.js'
+import {
+	rememberedSearchColumns,
+	rememberSearchColumns,
+} from './searchColumnMemory.js'
 
 /**
  * The state every instance of this component starts from.
@@ -704,10 +710,7 @@ function metadataFacetCategory(facetableFields) {
 		title: t('openregister', 'Metadata filters'),
 		entries: facetEntries(
 			facetableFields['@self'],
-			(fieldName) => [
-				`@self.${fieldName}`,
-				`facet-@self-${fieldName}`,
-			],
+			(fieldName) => [`@self.${fieldName}`, `facet-@self-${fieldName}`],
 			(field, fieldName) => field.description || fieldName,
 		),
 	}
@@ -726,8 +729,7 @@ function contentFacetCategory(facetableFields) {
 		entries: facetEntries(
 			facetableFields.object_fields,
 			(fieldName) => [fieldName, `facet-${fieldName}`],
-			(field, fieldName) =>
-				field.title || field.description || fieldName,
+			(field, fieldName) => field.title || field.description || fieldName,
 		),
 	}
 }
@@ -945,7 +947,11 @@ export default {
 			}
 
 			// Sort: favorited views first, then by name
-			return views.sort((a, b) => favouritesFirst(this.isFavorited(a), this.isFavorited(b)) || byViewName(a, b))
+			return views.sort(
+				(a, b) =>
+					favouritesFirst(this.isFavorited(a), this.isFavorited(b))
+					|| byViewName(a, b),
+			)
 		},
 
 		/**
@@ -1268,7 +1274,10 @@ export default {
 			}
 			// A list that is not loaded yet leaves this to applyRouteOnceListsArrive().
 			if (applyRegisters() === false || applySchemas() === false) return
-			if (this.selectedRegisters.length > 0 && this.selectedSchemas.length > 0) {
+			if (
+				this.selectedRegisters.length > 0
+				&& this.selectedSchemas.length > 0
+			) {
 				this.performSearchWithFacets()
 			} else {
 				objectStore.clearSearchCollection()
@@ -1284,7 +1293,8 @@ export default {
 		applyRouteOnceListsArrive() {
 			if (this.$route.path !== '/tables') return
 			if (this.$route.query.register === undefined) return
-			if (this.selectedRegisters.length > 0 && this.selectedSchemas.length > 0) return
+			if (this.selectedRegisters.length > 0 && this.selectedSchemas.length > 0)
+				return
 			this.applyQueryParamsFromRoute()
 		},
 
@@ -1391,8 +1401,13 @@ export default {
 			}
 			// The columns are the user's choice FOR THIS SCHEMA: switching to
 			// another schema shows the columns picked there, or its defaults.
-			if (String(schemaId ?? '') !== String(objectStore.searchParams?.schema ?? '')) {
-				objectStore.setSearchVisibleColumns(rememberedSearchColumns(schemaId))
+			if (
+				String(schemaId ?? '')
+				!== String(objectStore.searchParams?.schema ?? '')
+			) {
+				objectStore.setSearchVisibleColumns(
+					rememberedSearchColumns(schemaId),
+				)
 			}
 			objectStore.setSearchParams({
 				register: registerId,
@@ -1921,13 +1936,13 @@ export default {
 				this.showSaveForm = false
 
 				// Show success message
-				showSuccess(
-					this.t('openregister', 'View saved successfully!'),
-				)
+				showSuccess(this.t('openregister', 'View saved successfully!'))
 			} catch (error) {
 				console.error('Error saving view:', error)
 				// A refused presentation stays in the form, under the field it names.
-				this.viewPresentationErrors = presentationErrorsFrom(saveFailureMessage(error))
+				this.viewPresentationErrors = presentationErrorsFrom(
+					saveFailureMessage(error),
+				)
 				showError(
 					this.t('openregister', 'Failed to save view: {error}', {
 						error: error.message,
@@ -2005,9 +2020,7 @@ export default {
 				viewsStore.activeView = updatedView
 				this.activeViewName = viewsStore.activeView.name
 
-				showSuccess(
-					this.t('openregister', 'View updated successfully!'),
-				)
+				showSuccess(this.t('openregister', 'View updated successfully!'))
 			} catch (error) {
 				console.error('Error updating view:', error)
 				showError(
@@ -2137,33 +2150,10 @@ export default {
 				}
 
 				const isFavorited = this.isFavorited(view)
-				const currentFavoredBy = view.favoredBy || []
-
-				// Add or remove user from favoredBy array
-				const updatedFavoredBy = isFavorited
-					? currentFavoredBy.filter((uid) => uid !== currentUser)
-					: [...currentFavoredBy, currentUser]
-
-				// Use PATCH to update only the favoredBy property
-				const response = await fetch(
-					generateUrl(
-						`/apps/openregister/api/v1/views/${view.id || view.uuid}`,
-					),
-					{
-						method: 'PATCH',
-						headers: {
-							'Content-Type': 'application/json',
-							requesttoken: OC.requestToken,
-						},
-						body: JSON.stringify({
-							favoredBy: updatedFavoredBy,
-						}),
-					},
+				await this.patchFavoredBy(
+					view,
+					this.toggledFavoredBy(view, currentUser),
 				)
-
-				if (!response.ok) {
-					throw new Error('Failed to toggle favorite status')
-				}
 
 				// Refresh views list to get updated favoredBy
 				await viewsStore.fetchViews()
@@ -2175,9 +2165,47 @@ export default {
 				)
 			} catch (error) {
 				console.error('Error toggling favorite:', error)
-				showError(
-					this.t('openregister', 'Failed to update favorite status'),
-				)
+				showError(this.t('openregister', 'Failed to update favorite status'))
+			}
+		},
+
+		/**
+		 * The view's favoredBy list with the user added, or removed when already there.
+		 *
+		 * @param {object} view The view
+		 * @param {string} currentUser The user id
+		 * @return {Array<string>} The new favoredBy list
+		 */
+		toggledFavoredBy(view, currentUser) {
+			const currentFavoredBy = view.favoredBy || []
+			return this.isFavorited(view)
+				? currentFavoredBy.filter((uid) => uid !== currentUser)
+				: [...currentFavoredBy, currentUser]
+		},
+
+		/**
+		 * PATCH only the view's favoredBy property.
+		 *
+		 * @param {object} view The view
+		 * @param {Array<string>} favoredBy The new favoredBy list
+		 * @return {Promise<void>}
+		 */
+		async patchFavoredBy(view, favoredBy) {
+			const response = await fetch(
+				generateUrl(
+					`/apps/openregister/api/v1/views/${view.id || view.uuid}`,
+				),
+				{
+					method: 'PATCH',
+					headers: {
+						'Content-Type': 'application/json',
+						requesttoken: OC.requestToken,
+					},
+					body: JSON.stringify({ favoredBy }),
+				},
+			)
+			if (!response.ok) {
+				throw new Error('Failed to toggle favorite status')
 			}
 		},
 

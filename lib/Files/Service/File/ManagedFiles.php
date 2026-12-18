@@ -52,6 +52,7 @@ final class ManagedFiles implements ManagedFilesInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function root(): string {
 		return $this->store->root();
 	}//end root()
@@ -67,6 +68,7 @@ final class ManagedFiles implements ManagedFilesInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function ownerOf(Node $file): ?ObjectEntity {
 		return $this->owners->find(file: $file);
 	}//end ownerOf()

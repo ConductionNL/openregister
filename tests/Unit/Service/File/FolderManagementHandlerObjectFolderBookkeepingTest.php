@@ -32,6 +32,7 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
+use OCA\OpenRegister\Service\File\FolderManagementHandlerServices;
 use OCA\OpenRegister\Service\FileService;
 use Exception;
 use OCA\OpenRegister\Tests\Unit\Support\FolderDenialAuditDispatcher;
@@ -107,15 +108,17 @@ class FolderManagementHandlerObjectFolderBookkeepingTest extends TestCase {
 		$groupManager->method('groupExists')->willReturn(true);
 
 		$this->handler = new FolderManagementHandler(
-			rootFolder: $rootFolder,
-			objectEntityMapper: $this->objectMapper,
-			registerMapper: $registerMapper,
-			userSession: $userSession,
-			groupManager: $groupManager,
-			logger: $this->createMock(LoggerInterface::class),
-			eventDispatcher: new FolderDenialAuditDispatcher($this->createMock(AuditTrailMapper::class), $this->createMock(LoggerInterface::class)),
-			mountCache: $this->createMock(IUserMountCache::class),
-			folderRecorder: $recorder
+			services: new FolderManagementHandlerServices(
+				rootFolder: $rootFolder,
+				objectEntityMapper: $this->objectMapper,
+				registerMapper: $registerMapper,
+				userSession: $userSession,
+				groupManager: $groupManager,
+				logger: $this->createMock(LoggerInterface::class),
+				eventDispatcher: new FolderDenialAuditDispatcher($this->createMock(AuditTrailMapper::class), $this->createMock(LoggerInterface::class)),
+				mountCache: $this->createMock(IUserMountCache::class),
+				folderRecorder: $recorder
+			)
 		);
 		$this->handler->setFileService($fileService);
 	}//end setUp()

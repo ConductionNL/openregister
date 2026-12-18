@@ -59,7 +59,8 @@ jest.mock('@nextcloud/auth', () => ({
 jest.mock('@conduction/nextcloud-vue', () => ({
 	__esModule: true,
 	CnAppNav: { name: 'CnAppNav', render: () => null },
-	CnDataTable: jest.requireActual('../../../tests/unit/support/tableGolden.js').CnDataTableStub,
+	CnDataTable: jest.requireActual('../../../tests/unit/support/tableGolden.js')
+		.CnDataTableStub,
 	// The dialogs mount the dialog shell; serve it the same slot-rendering stand-in as an Nc* component.
 	CnDialog: jest.requireMock('@nextcloud/vue').CnDialog,
 }))
@@ -81,50 +82,50 @@ jest.mock('../../services/getTheme.js', () => ({
 	getTheme: () => 'light',
 }))
 // Stub each icon the screens import.
-jest.mock(
-	'vue-material-design-icons/ArrowDown.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/ArrowLeft.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/ArrowUp.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/ContentSave.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/Download.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/Eye.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/Finance.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/Pencil.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/Plus.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/TrashCanOutline.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
-jest.mock(
-	'vue-material-design-icons/Upload.vue',
-	() => ({ __esModule: true, default: { name: 'icon', render: () => null } }),
-)
+jest.mock('vue-material-design-icons/ArrowDown.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/ArrowLeft.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/ArrowUp.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/ContentSave.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/Download.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/Eye.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/Finance.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/Pencil.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/Plus.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/TrashCanOutline.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
+jest.mock('vue-material-design-icons/Upload.vue', () => ({
+	__esModule: true,
+	default: { name: 'icon', render: () => null },
+}))
 // Each @nextcloud/vue component is a <div data-nc="Name"> that renders its
 // slots and carries its bindings as attributes, so a mounted screen shows
 // what its own template puts inside NcAppContent, NcDialog or NcNoteCard.
@@ -1547,12 +1548,15 @@ describe('the key/value rows', () => {
 describe('the API helpers', () => {
 	it('send the definition in an envelope, never as a bare body', async () => {
 		axios.put.mockResolvedValue({ data: { id: 5 } })
-		await updatePack(5, { id: 'slug' })
+		await updatePack(5, { definition: { id: 'slug' } })
 		expect(axios.put).toHaveBeenCalledWith(
 			'/apps/openregister/api/v1/migration-packs/5',
 			{ definition: { id: 'slug' } },
 		)
-		await updatePack(5, { id: 'slug' }, '2026-10-12T10:00:00+00:00')
+		await updatePack(5, {
+			definition: { id: 'slug' },
+			expectedUpdatedAt: '2026-10-12T10:00:00+00:00',
+		})
 		expect(axios.put).toHaveBeenLastCalledWith(
 			'/apps/openregister/api/v1/migration-packs/5',
 			{
@@ -1560,7 +1564,9 @@ describe('the API helpers', () => {
 				expectedUpdatedAt: '2026-10-12T10:00:00+00:00',
 			},
 		)
-		expect(exportUrl(5)).toBe('/apps/openregister/api/v1/migration-packs/5/export')
+		expect(exportUrl(5)).toBe(
+			'/apps/openregister/api/v1/migration-packs/5/export',
+		)
 	})
 
 	it('explain a refusal in one message with a list of details', () => {
@@ -1572,10 +1578,10 @@ describe('the API helpers', () => {
 						data: { error: 'Administrator privileges required' },
 					},
 				},
-				'x',
+				{ fallback: 'x' },
 			).message,
 		).toBe('Only administrators can change migration packs.')
-		expect(explainError({}, 'Fallback')).toMatchObject({
+		expect(explainError({}, { fallback: 'Fallback' })).toMatchObject({
 			message: 'Fallback',
 			details: [],
 			status: 0,
@@ -1592,7 +1598,7 @@ describe('the API helpers', () => {
 						},
 					},
 				},
-				'x',
+				{ fallback: 'x' },
 			),
 		).toEqual({
 			message: 'The pack is not valid.',
@@ -1604,7 +1610,10 @@ describe('the API helpers', () => {
 
 	it('read the slug, never the wording, of an error', () => {
 		const explain = (status, data, texts) =>
-			explainError({ response: { status, data } }, 'Fallback', texts)
+			explainError(
+				{ response: { status, data } },
+				{ fallback: 'Fallback', texts },
+			)
 		expect(explain(404, { message: 'x', error: 'pack-not-found' }).message).toBe(
 			'This migration pack does not exist.',
 		)

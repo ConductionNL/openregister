@@ -170,6 +170,7 @@ class OAuth2RefreshService implements OAuth2CredentialSweepInterface {
 	 *
 	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-a-daily-job-refreshes-active-token-sets-before-they-expire
 	 */
+	#[\Override]
 	public function sweepCredential(array $credential, array $provider, string $credentialId, string $scope): bool {
 		$address = new TokenSetAddress(credentialId: $credentialId, scope: $scope);
 		$owner   = $this->nullIfEmpty(value: trim((string)($credential['owner'] ?? '')));

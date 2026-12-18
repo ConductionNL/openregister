@@ -92,6 +92,7 @@ class AuditTrailExportJob extends RecordedQueuedJob {
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-filtered-audit-list-exports-with-its-hash-chain
 	 */
+	#[\Override]
 	protected function runRecorded(mixed $argument): void {
 		$this->deliver(argument: (array)$argument);
 	}//end runRecorded()

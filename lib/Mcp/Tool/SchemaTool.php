@@ -72,6 +72,7 @@ class SchemaTool extends AbstractTool {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'schema';
 	}//end getName()
@@ -83,6 +84,7 @@ class SchemaTool extends AbstractTool {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		$description = 'Manage schemas: list, view, create, update, or delete schemas. ';
 		$description .= 'Schemas define structure and validation rules.';
@@ -147,6 +149,7 @@ class SchemaTool extends AbstractTool {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function executeFunction(string $functionName, array $parameters, ?string $userId = null): array {
 		return $this->executeWithUser(call: new ToolCall(functionName: $functionName, parameters: $parameters), userId: $userId);
 	}//end executeFunction()

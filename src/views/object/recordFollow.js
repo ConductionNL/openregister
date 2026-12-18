@@ -110,7 +110,8 @@ function watchState(self) {
 	return {
 		watching: self.watching === true,
 		notify: typeof self.watchNotify === 'boolean' ? self.watchNotify : null,
-		watcherCount: typeof self.watcherCount === 'number' ? self.watcherCount : null,
+		watcherCount:
+			typeof self.watcherCount === 'number' ? self.watcherCount : null,
 	}
 }
 
@@ -133,8 +134,11 @@ export function schemaNotifiesWatchers(schema) {
 		return false
 	}
 
-	return Object.values(rules).some((rule) => Array.isArray(rule?.recipients)
-		&& rule.recipients.some((recipient) => recipient?.watchers === true))
+	return Object.values(rules).some(
+		(rule) =>
+			Array.isArray(rule?.recipients)
+			&& rule.recipients.some((recipient) => recipient?.watchers === true),
+	)
 }
 
 /**
@@ -167,7 +171,9 @@ export function schemaMatches(schema, reference) {
  */
 export async function fetchRecordCan(address, fetchFn = globalThis.fetch) {
 	try {
-		const response = await fetchFn(`${objectUrl(address)}?_extend=@self.can`, { headers: apiHeaders() })
+		const response = await fetchFn(`${objectUrl(address)}?_extend=@self.can`, {
+			headers: apiHeaders(),
+		})
 		if (response.ok !== true) {
 			return null
 		}
@@ -196,7 +202,9 @@ function canOf(body) {
  * @return {string} The URL
  */
 function objectUrl(address) {
-	const parts = [address.register, address.schema, address.id].map(encodeURIComponent)
+	const parts = [address.register, address.schema, address.id].map(
+		encodeURIComponent,
+	)
 	return `/index.php/apps/openregister/api/v1/objects/${parts.join('/')}`
 }
 
@@ -230,15 +238,20 @@ export function readStateUrl(address) {
  * A failure is reported as false rather than thrown: the read state is a
  * courtesy beside the record, and losing it must not break the page.
  *
- * @param {{register: string, schema: string, id: string}} address The record's address
- * @param {'PUT'|'DELETE'} method PUT marks it read, DELETE unread
+ * @param {{address: {register: string, schema: string, id: string}, method: 'PUT'|'DELETE'}} change The record's address, and PUT to mark it read or DELETE unread
  * @param {Function} fetchFn The fetch to send it with
  * @return {Promise<boolean>} Whether the server accepted it
  * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
  */
-export async function sendReadState(address, method, fetchFn = globalThis.fetch) {
+export async function sendReadState(
+	{ address, method },
+	fetchFn = globalThis.fetch,
+) {
 	try {
-		const response = await fetchFn(readStateUrl(address), { method, headers: apiHeaders() })
+		const response = await fetchFn(readStateUrl(address), {
+			method,
+			headers: apiHeaders(),
+		})
 		// Read the (small) body: until it is read the browser keeps the
 		// request open, so a page-load measurement never sees it finish.
 		await response.text?.().catch(() => '')

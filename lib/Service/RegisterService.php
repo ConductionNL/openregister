@@ -126,6 +126,7 @@ class RegisterService implements RegisterServiceInterface {
 	 *
 	 * @spec exclude Pure pass-through to RegisterMapper::find; no business logic.
 	 */
+	#[\Override]
 	public function find(int|string $id, array $_extend = [], bool $_multitenancy = true): Register {
 		// NB: `_extend` is declared for signature compatibility with the
 		// pre-spec contract; the mapper no longer accepts it. Use
@@ -159,6 +160,7 @@ class RegisterService implements RegisterServiceInterface {
 	 *
 	 * @spec exclude Pure pass-through to RegisterMapper::findAll; no business logic.
 	 */
+	#[\Override]
 	public function findAll(
 		?int $limit = null,
 		?int $offset = null,
@@ -365,6 +367,7 @@ class RegisterService implements RegisterServiceInterface {
 	 *   (after mapper create, assigns the active/default organisation for multi-tenancy
 	 *   and provisions the register's backing folder)
 	 */
+	#[\Override]
 	public function createFromArray(array $data): Register {
 		// Create the register first.
 		$register = $this->storage->registerMapper->createFromArray(object: $data);
@@ -423,6 +426,7 @@ class RegisterService implements RegisterServiceInterface {
 	 *   (after mapper update, ensures the register's backing folder exists,
 	 *   healing legacy null/string folder properties)
 	 */
+	#[\Override]
 	public function updateFromArray(int $id, array $data): Register {
 		// Update the register first.
 		$register = $this->storage->registerMapper->updateFromArray(id: $id, object: $data);
@@ -451,6 +455,7 @@ class RegisterService implements RegisterServiceInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function delete(Register $register): Register {
 		$deleted = $this->storage->registerMapper->delete($register);
 
@@ -566,6 +571,7 @@ class RegisterService implements RegisterServiceInterface {
 	 *
 	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
+	#[\Override]
 	public function getSchemaObjectCounts(int $registerId, array $schemas): array {
 		if (empty($schemas) === true) {
 			return [];

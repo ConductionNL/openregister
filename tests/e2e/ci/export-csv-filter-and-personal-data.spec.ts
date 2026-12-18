@@ -54,20 +54,35 @@ test.describe('the CSV export filters rows and can leave personal data out', () 
 		expect(schema.ok(), await schema.text()).toBeTruthy()
 		schemaId = (await schema.json()).id
 		const register = await admin.post(`${API}/registers`, {
-			data: { title: `CSV export ${RUN}`, slug: `csv-export-reg-${RUN}`, schemas: [schemaId] },
+			data: {
+				title: `CSV export ${RUN}`,
+				slug: `csv-export-reg-${RUN}`,
+				schemas: [schemaId],
+			},
 		})
 		expect(register.ok(), await register.text()).toBeTruthy()
 		registerId = (await register.json()).id
 		exportPath = `${API}/objects/${registerId}/${schemaId}/export`
-		for (const [titel, status, bsn] of [['Een', 'afgehandeld', '111111111'], ['Twee', 'afgehandeld', '222222222'], ['Drie', 'open', '333333333']]) {
-			const made = await admin.post(`${API}/objects/${registerId}/${schemaId}`, { data: { titel, status, bsn } })
+		for (const [titel, status, bsn] of [
+			['Een', 'afgehandeld', '111111111'],
+			['Twee', 'afgehandeld', '222222222'],
+			['Drie', 'open', '333333333'],
+		]) {
+			const made = await admin.post(
+				`${API}/objects/${registerId}/${schemaId}`,
+				{ data: { titel, status, bsn } },
+			)
 			expect(made.ok(), await made.text()).toBeTruthy()
 		}
 	})
 
 	test.afterAll(async () => {
-		if (registerId !== null) await admin.delete(`${API}/registers/${registerId}`).catch(() => undefined)
-		if (schemaId !== null) await admin.delete(`${API}/schemas/${schemaId}`).catch(() => undefined)
+		if (registerId !== null)
+			await admin
+				.delete(`${API}/registers/${registerId}`)
+				.catch(() => undefined)
+		if (schemaId !== null)
+			await admin.delete(`${API}/schemas/${schemaId}`).catch(() => undefined)
 		await admin.dispose()
 	})
 
@@ -76,10 +91,14 @@ test.describe('the CSV export filters rows and can leave personal data out', () 
 		expect(answer.status()).toBe(200)
 		expect(answer.headers()['content-type']).toContain('text/csv')
 		expect(answer.headers()['content-disposition']).toMatch(
-			new RegExp(`filename=csv-export-reg-${RUN}_csv-export-${RUN}_\\d{4}-\\d{2}-\\d{2}_\\d{6}\\.csv`),
+			new RegExp(
+				`filename=csv-export-reg-${RUN}_csv-export-${RUN}_\\d{4}-\\d{2}-\\d{2}_\\d{6}\\.csv`,
+			),
 		)
 		const text = await answer.text()
-		const dataRows = text.split('\n').filter((line) => /^"[0-9a-f-]{36}"/.test(line.replace(/^﻿/, '')))
+		const dataRows = text
+			.split('\n')
+			.filter((line) => /^"[0-9a-f-]{36}"/.test(line.replace(/^\uFEFF/, '')))
 		expect(dataRows, 'exactly the two afgehandeld rows').toHaveLength(2)
 		expect(text).toContain('"Een"')
 		expect(text).toContain('"Twee"')
@@ -87,7 +106,9 @@ test.describe('the CSV export filters rows and can leave personal data out', () 
 	})
 
 	test('_excludePersonal drops the personal column, and without it the column stays', async () => {
-		const without = await (await admin.get(`${exportPath}?format=csv&_excludePersonal=true`)).text()
+		const without = await (
+			await admin.get(`${exportPath}?format=csv&_excludePersonal=true`)
+		).text()
 		const header = without.split('\n')[0]
 		expect(header).not.toContain('"bsn"')
 		expect(without).not.toContain('111111111')

@@ -88,6 +88,7 @@ final class CalculationAnnotationValidator implements CalculationAnnotationValid
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-compute-profile-org/tasks.md#task-2
 	 */
+	#[\Override]
 	public function validate(array $schema): array {
 		if (isset($schema['x-openregister-calculations']) === false) {
 			return [];

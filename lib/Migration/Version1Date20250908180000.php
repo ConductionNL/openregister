@@ -55,6 +55,7 @@ class Version1Date20250908180000 extends SimpleMigrationStep {
 	 *
 	 * @return null Updated schema
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		// Get schema wrapper instance from closure (validation only).
 		$schema = $schemaClosure();
@@ -77,6 +78,7 @@ class Version1Date20250908180000 extends SimpleMigrationStep {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function postSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		$output->info(message: '🔧 Modifying updated column to auto-update on row changes...');
 

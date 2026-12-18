@@ -16,7 +16,10 @@ jest.mock('@nextcloud/router', () => ({
 	generateUrl: (url, params = {}) => url.replace(/{(\w+)}/g, (m, k) => params[k]),
 }))
 
-const { declaredAttachTargets, loadDeclaredAttachTargets } = require('./attachTargets.js')
+const {
+	declaredAttachTargets,
+	loadDeclaredAttachTargets,
+} = require('./attachTargets.js')
 
 beforeEach(() => {
 	jest.clearAllMocks()
@@ -24,13 +27,33 @@ beforeEach(() => {
 
 describe('declaredAttachTargets', () => {
 	it('reads schema slugs and register/schema pairs, once each', () => {
-		const manifest = { fileActions: { attachTargets: ['case', { register: 'cases', schema: 'permit' }, ' case '] } }
+		const manifest = {
+			fileActions: {
+				attachTargets: [
+					'case',
+					{ register: 'cases', schema: 'permit' },
+					' case ',
+				],
+			},
+		}
 
 		expect(declaredAttachTargets(manifest)).toEqual(['case', 'permit'])
 	})
 
 	it('drops entries that name no schema', () => {
-		const manifest = { fileActions: { attachTargets: ['', '   ', 7, null, { register: 'cases' }, { schema: ' ' }, 'case'] } }
+		const manifest = {
+			fileActions: {
+				attachTargets: [
+					'',
+					'   ',
+					7,
+					null,
+					{ register: 'cases' },
+					{ schema: ' ' },
+					'case',
+				],
+			},
+		}
 
 		expect(declaredAttachTargets(manifest)).toEqual(['case'])
 	})
@@ -38,18 +61,26 @@ describe('declaredAttachTargets', () => {
 	it('pins nothing without a declaration, or with one that names nothing', () => {
 		expect(declaredAttachTargets(null)).toBeNull()
 		expect(declaredAttachTargets({})).toBeNull()
-		expect(declaredAttachTargets({ fileActions: { attachTargets: 'case' } })).toBeNull()
-		expect(declaredAttachTargets({ fileActions: { attachTargets: [] } })).toBeNull()
+		expect(
+			declaredAttachTargets({ fileActions: { attachTargets: 'case' } }),
+		).toBeNull()
+		expect(
+			declaredAttachTargets({ fileActions: { attachTargets: [] } }),
+		).toBeNull()
 	})
 })
 
 describe('loadDeclaredAttachTargets', () => {
-	it('reads the declaration from the app\'s manifest', async () => {
-		mockGet.mockResolvedValue({ data: { fileActions: { attachTargets: ['case'] } } })
+	it("reads the declaration from the app's manifest", async () => {
+		mockGet.mockResolvedValue({
+			data: { fileActions: { attachTargets: ['case'] } },
+		})
 
 		await expect(loadDeclaredAttachTargets('dossiq')).resolves.toEqual(['case'])
 
-		expect(mockGet).toHaveBeenCalledWith('/apps/openregister/api/v1/manifest/dossiq')
+		expect(mockGet).toHaveBeenCalledWith(
+			'/apps/openregister/api/v1/manifest/dossiq',
+		)
 	})
 
 	it('pins nothing when the manifest cannot be read', async () => {

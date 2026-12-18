@@ -32,7 +32,6 @@ use OCA\OpenRegister\Service\ApplicationServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\AppFramework\Http\TemplateResponse;
 use OCP\IRequest;
 use Psr\Log\LoggerInterface;
 
@@ -59,7 +58,6 @@ use Psr\Log\LoggerInterface;
  */
 class ApplicationsController extends Controller {
 	use AnswersResourceWrites;
-
 
 	/**
 	 * Application service for business logic
@@ -113,32 +111,6 @@ class ApplicationsController extends Controller {
 	}//end __construct()
 
 	/**
-	 * Render the Applications page
-	 *
-	 * Returns the template for the main applications page.
-	 * All routing is handled client-side by the SPA.
-	 *
-	 * @NoAdminRequired
-	 *
-	 * @NoCSRFRequired
-	 *
-	 * @return TemplateResponse Template response for applications SPA
-	 *
-	 * @psalm-return TemplateResponse<200, array<never, never>>
-	 *
-	 * @spec exclude Trivial SPA-mount route stub: returns the Vue index template for client-side routing.
-	 *              SPA-mount contract owned by no-code-app-builder via retrofit-2026-05-24-b-ctrl-misc/tasks.md#task-1.
-	 */
-	public function page(): TemplateResponse {
-		// Return SPA template response (routing handled client-side).
-		return new TemplateResponse(
-			appName: 'openregister',
-			templateName: 'index',
-			params: []
-		);
-	}//end page()
-
-	/**
 	 * Get all applications
 	 *
 	 * Retrieves a list of all applications with optional pagination and filtering.
@@ -153,7 +125,7 @@ class ApplicationsController extends Controller {
 	 * @psalm-return JSONResponse<200|500,
 	 *     array{error?: 'Failed to retrieve applications',
 	 *     results?: array<\OCA\OpenRegister\Db\Application>},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * @spec openspec/specs/openapi-generation/spec.md
 	 *
@@ -192,8 +164,8 @@ class ApplicationsController extends Controller {
 	 * @NoCSRFRequired
 	 *
 	 * @psalm-return JSONResponse<200, \OCA\OpenRegister\Db\Application,
-	 *     array<never, never>>|JSONResponse<404,
-	 *     array{error: 'Application not found'}, array<never, never>>
+	 *     array{}>|JSONResponse<404,
+	 *     array{error: 'Application not found'}, array{}>
 	 *
 	 * @spec exclude Thin read endpoint for the applications resource route; delegates to
 	 *     ApplicationService (domain layer), not a raw ObjectService duplication. gate-17's
@@ -300,8 +272,8 @@ class ApplicationsController extends Controller {
 	 * @return JSONResponse JSON response containing patched application
 	 *
 	 * @psalm-return JSONResponse<200, \OCA\OpenRegister\Db\Application,
-	 *     array<never, never>>|JSONResponse<400, array{error: string},
-	 *     array<never, never>>
+	 *     array{}>|JSONResponse<400, array{error: string},
+	 *     array{}>
 	 *
 	 * @spec openspec/specs/openapi-generation/spec.md
 	 *
@@ -327,7 +299,7 @@ class ApplicationsController extends Controller {
 	 *
 	 * @psalm-return JSONResponse<200|400,
 	 *     array{error?: 'Failed to delete application',
-	 *     message?: 'Application deleted successfully'}, array<never, never>>
+	 *     message?: 'Application deleted successfully'}, array{}>
 	 *
 	 * @spec openspec/specs/openapi-generation/spec.md
 	 *

@@ -37,6 +37,7 @@ use RuntimeException;
 /**
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicJsonColumnNarrower
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicColumnSql
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class MagicJsonColumnNarrowerTest extends TestCase {
 

@@ -430,6 +430,7 @@ class Application extends Entity implements JsonSerializable, ApplicationInterfa
 	 *     managedByConfiguration: array{id: int, uuid: null|string,
 	 *     title: null|string}|null}
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return array_merge($this->identityJson(), $this->accessJson());
 	}//end jsonSerialize()
@@ -496,6 +497,7 @@ class Application extends Entity implements JsonSerializable, ApplicationInterfa
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	protected function configurationMemberKind(): string {
 		return 'applications';
 	}//end configurationMemberKind()

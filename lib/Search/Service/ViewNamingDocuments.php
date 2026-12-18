@@ -52,6 +52,7 @@ class ViewNamingDocuments implements ViewNamingDocumentsInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-modelling-rename-without-loss/tasks.md#1.2
 	 */
+	#[\Override]
 	public function namingDocuments(): array {
 		try {
 			$views = $this->views->findAll();

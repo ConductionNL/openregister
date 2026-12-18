@@ -1320,6 +1320,22 @@ class SaveObjectTest extends TestCase {
 		$this->assertArrayNotHasKey('id', $cleanedData);
 	}
 
+	public function testExtractUuidAndSelfDataReadsANonStringIdSafely(): void {
+		// A client sends any JSON type as the id: a number is its text, an array / object / bool is no id (was a TypeError, HTTP 500).
+		[$uuid] = $this->invokePrivateMethod('splitSelfData', [['id' => 5, 'name' => 'Test'], null]);
+		$this->assertSame('5', $uuid);
+
+		[$uuid, , $cleanedData] = $this->invokePrivateMethod('splitSelfData', [['id' => ['a'], 'name' => 'Test'], null]);
+		$this->assertNull($uuid);
+		$this->assertArrayNotHasKey('id', $cleanedData);
+
+		[$uuid] = $this->invokePrivateMethod('splitSelfData', [['@self' => ['id' => ['o' => 1]], 'name' => 'Test'], null]);
+		$this->assertNull($uuid);
+
+		[$uuid] = $this->invokePrivateMethod('splitSelfData', [['id' => true], null]);
+		$this->assertNull($uuid);
+	}
+
 	public function testExtractUuidAndSelfDataNormalizesEmptyString(): void {
 		$data = ['name' => 'Test'];
 

@@ -58,16 +58,9 @@ final class ViewObjectQuery implements ViewObjectQueryInterface {
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-alert-fires-once-per-crossing-and-re-arms
 	 */
+	#[\Override]
 	public function forView(array $viewQuery): ?array {
-		$query = $this->bounds(viewQuery: $viewQuery);
-
-		foreach ((array) ($viewQuery['filters'] ?? []) as $field => $value) {
-			$field = (string) $field;
-			if ($field !== '' && $field[0] !== '_' && $field[0] !== '@') {
-				$query[$field] = $value;
-			}
-		}
-
+		$query = ($this->bounds(viewQuery: $viewQuery) + $this->plainFilters(viewQuery: $viewQuery));
 		$query = $this->withFacets(query: $query, facetFilters: (array) ($viewQuery['facetFilters'] ?? []));
 		if ($query === null) {
 			return null;
@@ -105,6 +98,35 @@ final class ViewObjectQuery implements ViewObjectQueryInterface {
 	}//end bounds()
 
 	/**
+	 * The view's plain `filters`, without internal (`_`) or metadata (`@`) keys.
+	 *
+	 * @param array<string, mixed> $viewQuery The view's stored query.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function plainFilters(array $viewQuery): array {
+		$filters = [];
+		foreach ((array) ($viewQuery['filters'] ?? []) as $field => $value) {
+			if ($this->isPlainField(field: (string) $field) === true) {
+				$filters[(string) $field] = $value;
+			}
+		}
+
+		return $filters;
+	}//end plainFilters()
+
+	/**
+	 * Whether a filter field is a plain data field: not empty, not internal (`_`), not metadata (`@`).
+	 *
+	 * @param string $field The field name.
+	 *
+	 * @return bool
+	 */
+	private function isPlainField(string $field): bool {
+		return $field !== '' && $field[0] !== '_' && $field[0] !== '@';
+	}//end isPlainField()
+
+	/**
 	 * Add the view's facet filters; null when one excludes a `filters` value.
 	 *
 	 * @param array<string, mixed> $query        The query so far.
@@ -114,31 +136,60 @@ final class ViewObjectQuery implements ViewObjectQueryInterface {
 	 */
 	private function withFacets(array $query, array $facetFilters): ?array {
 		foreach ($facetFilters as $field => $values) {
-			$values = array_values((array) $values);
-			if ($values === []) {
-				continue;
+			$query = $this->withFacet(query: $query, facet: [(string) $field, array_values((array) $values)]);
+			if ($query === null) {
+				return null;
 			}
-
-			$field = (string) $field;
-			if (str_starts_with($field, '@self.') === true) {
-				$query['@self'][substr($field, 6)] = $values;
-				continue;
-			}
-
-			if (array_key_exists($field, $query) === true) {
-				$values = array_values(
-					array_intersect(array_map('strval', (array) $query[$field]), array_map('strval', $values))
-				);
-				if ($values === []) {
-					return null;
-				}
-			}
-
-			$query[$field] = $values;
-		}//end foreach
+		}
 
 		return $query;
 	}//end withFacets()
+
+	/**
+	 * Add one facet filter; null when it excludes the `filters` value of the same field.
+	 *
+	 * @param array<string, mixed>       $query The query so far.
+	 * @param array{0: string, 1: array} $facet The field and its selected values.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function withFacet(array $query, array $facet): ?array {
+		[$field, $values] = $facet;
+		if ($values === []) {
+			return $query;
+		}
+
+		if (str_starts_with($field, '@self.') === true) {
+			$query['@self'][substr($field, 6)] = $values;
+			return $query;
+		}
+
+		return $this->withDataFacet(query: $query, facet: $facet);
+	}//end withFacet()
+
+	/**
+	 * Add a data-field facet; a field `filters` already sets keeps only the values both allow.
+	 *
+	 * @param array<string, mixed>       $query The query so far.
+	 * @param array{0: string, 1: array} $facet The field and its selected values (not empty).
+	 *
+	 * @return array<string, mixed>|null Null when no value is left.
+	 */
+	private function withDataFacet(array $query, array $facet): ?array {
+		[$field, $values] = $facet;
+		if (array_key_exists($field, $query) === true) {
+			$values = array_values(
+				array_intersect(array_map('strval', (array) $query[$field]), array_map('strval', $values))
+			);
+		}
+
+		if ($values === []) {
+			return null;
+		}
+
+		$query[$field] = $values;
+		return $query;
+	}//end withDataFacet()
 
 	/**
 	 * The view's search terms as one search string.

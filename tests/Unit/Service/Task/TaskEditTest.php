@@ -65,6 +65,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\TaskActorRef;
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\TaskActorRef
  * @uses \OCA\OpenRegister\Service\Task\Authorization\TaskAssigneeMatch
  * @uses \OCA\OpenRegister\Service\Task\TaskBuilder
+ * @uses \OCA\OpenRegister\Service\Task\TaskGuards
  */
 class TaskEditTest extends TestCase {
 

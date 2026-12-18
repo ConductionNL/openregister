@@ -85,6 +85,7 @@ class BagRefreshJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		if ($this->appConfig->getValueBool('openregister', self::CONFIG_ENABLED, false) === false) {
 			return;

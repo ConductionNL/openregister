@@ -41,7 +41,11 @@ const NOT_A_BSN = '123456789'
 const CASE_NUMBER = 'ZK-12-AB-34'
 const FILE = `e2e-plate-${RUN}.txt`
 const CONTENT = `Het voertuig met kenteken ${PLATE} stond geparkeerd. BSN ${BSN}, nummer ${NOT_A_BSN}, zaak ${CASE_NUMBER}.\n`
-const SETTINGS = { entityRecognitionEnabled: true, entityRecognitionMethod: 'regex', entityPatternSets: ['nl'] }
+const SETTINGS = {
+	entityRecognitionEnabled: true,
+	entityRecognitionMethod: 'regex',
+	entityPatternSets: ['nl'],
+}
 
 test.describe.configure({ mode: 'serial' })
 
@@ -54,7 +58,9 @@ test.describe('detection-dutch-licence-plates: a plate in a document', () => {
 
 	/** The administrator's account settings over OCS. */
 	async function setLanguage(language: string): Promise<void> {
-		const res = await admin.put(`/ocs/v1.php/cloud/users/${ADMIN}?format=json`, { data: { key: 'language', value: language } })
+		const res = await admin.put(`/ocs/v1.php/cloud/users/${ADMIN}?format=json`, {
+			data: { key: 'language', value: language },
+		})
 		expect(res.status(), await res.text()).toBe(200)
 	}
 
@@ -71,27 +77,41 @@ test.describe('detection-dutch-licence-plates: a plate in a document', () => {
 		const settings = await admin.get(`${API}/settings/files`)
 		expect(settings.status(), await settings.text()).toBe(200)
 		const current = await settings.json()
-		settingsBefore = Object.fromEntries(Object.keys(SETTINGS).map((key) => [key, current[key]]))
-		const changed = await admin.patch(`${API}/settings/files`, { data: SETTINGS })
+		settingsBefore = Object.fromEntries(
+			Object.keys(SETTINGS).map((key) => [key, current[key]]),
+		)
+		const changed = await admin.patch(`${API}/settings/files`, {
+			data: SETTINGS,
+		})
 		expect(changed.status(), await changed.text()).toBe(200)
 
 		const user = await admin.get(`/ocs/v1.php/cloud/users/${ADMIN}?format=json`)
 		languageBefore = String((await user.json()).ocs.data.language ?? '')
 		await setLanguage('nl')
 
-		const put = await admin.fetch(`/remote.php/dav/files/${ADMIN}/${FILE}`, { method: 'PUT', data: CONTENT, headers: { 'Content-Type': 'text/plain' } })
+		const put = await admin.fetch(`/remote.php/dav/files/${ADMIN}/${FILE}`, {
+			method: 'PUT',
+			data: CONTENT,
+			headers: { 'Content-Type': 'text/plain' },
+		})
 		expect(put.status(), 'upload the file').toBe(201)
 		const props = await admin.fetch(`/remote.php/dav/files/${ADMIN}/${FILE}`, {
 			method: 'PROPFIND',
 			headers: { Depth: '0', 'Content-Type': 'application/xml' },
 			data: '<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns"><d:prop><oc:fileid/></d:prop></d:propfind>',
 		})
-		fileId = Number(/<oc:fileid>(\d+)<\/oc:fileid>/.exec(await props.text())?.[1] ?? 0)
+		fileId = Number(
+			/<oc:fileid>(\d+)<\/oc:fileid>/.exec(await props.text())?.[1] ?? 0,
+		)
 		expect(fileId, 'the file has a file id').toBeGreaterThan(0)
 	})
 
 	test.afterAll(async () => {
-		for (const path of [`/remote.php/dav/files/${ADMIN}/${FILE}`, anonymisedPath && `/remote.php/dav${anonymisedPath.replace(`/${ADMIN}/files/`, `/files/${ADMIN}/`)}`]) {
+		for (const path of [
+			`/remote.php/dav/files/${ADMIN}/${FILE}`,
+			anonymisedPath
+				&& `/remote.php/dav${anonymisedPath.replace(`/${ADMIN}/files/`, `/files/${ADMIN}/`)}`,
+		]) {
 			if (path) {
 				await admin.fetch(path, { method: 'DELETE' })
 			}
@@ -113,23 +133,39 @@ test.describe('detection-dutch-licence-plates: a plate in a document', () => {
 
 		const res = await admin.get(`${API}/entities?_limit=1000`)
 		expect(res.status(), await res.text()).toBe(200)
-		const entities = (await res.json()).data as Array<{ type: string, value: string }>
-		const typed = (type: string): string[] => entities.filter((entity) => entity.type === type).map((entity) => entity.value)
+		const entities = (await res.json()).data as Array<{
+			type: string
+			value: string
+		}>
+		const typed = (type: string): string[] =>
+			entities
+				.filter((entity) => entity.type === type)
+				.map((entity) => entity.value)
 
 		expect(typed('LICENSE_PLATE')).toContain(PLATE)
 		expect(typed('SSN')).toContain(BSN)
-		expect(typed('LICENSE_PLATE').filter((value) => CASE_NUMBER.includes(value)), 'the case number is no plate').toEqual([])
-		expect(typed('SSN'), 'a number that fails the elfproef is no BSN').not.toContain(NOT_A_BSN)
+		expect(
+			typed('LICENSE_PLATE').filter((value) => CASE_NUMBER.includes(value)),
+			'the case number is no plate',
+		).toEqual([])
+		expect(
+			typed('SSN'),
+			'a number that fails the elfproef is no BSN',
+		).not.toContain(NOT_A_BSN)
 	})
 
 	// @e2e pii-entity-detection::the-anonymised-copy-shows-a-dutch-placeholder
 	test('the anonymised copy shows Dutch placeholders and neither the plate nor the BSN', async () => {
-		const res = await admin.post(`${API}/files/${fileId}/anonymize`, { data: {} })
+		const res = await admin.post(`${API}/files/${fileId}/anonymize`, {
+			data: {},
+		})
 		expect(res.status(), await res.text()).toBe(200)
 		anonymisedPath = String((await res.json()).anonymized_path ?? '')
 		expect(anonymisedPath, 'the answer names the copy').not.toBe('')
 
-		const copy = await admin.fetch(`/remote.php/dav${anonymisedPath.replace(`/${ADMIN}/files/`, `/files/${ADMIN}/`)}`)
+		const copy = await admin.fetch(
+			`/remote.php/dav${anonymisedPath.replace(`/${ADMIN}/files/`, `/files/${ADMIN}/`)}`,
+		)
 		expect(copy.status(), 'read the anonymised copy').toBe(200)
 		const text = await copy.text()
 

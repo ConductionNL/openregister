@@ -64,6 +64,7 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Db\QueryPage
  * @uses \OCA\OpenRegister\Db\TypedFieldsJson
  * @uses   \OCA\OpenRegister\Notifications\Db\Watcher
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class SharedDbMethodsGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;

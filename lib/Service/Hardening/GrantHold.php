@@ -104,6 +104,7 @@ class GrantHold implements GrantHoldInterface {
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
 	 */
+	#[\Override]
 	public function hold(RegisterInterface|SchemaInterface $target, array $document, string $requestedBy): ?array {
 		if ($target instanceof Register === false && $target instanceof Schema === false) {
 			throw new InvalidArgumentException('A grant is held on a stored register or schema.');

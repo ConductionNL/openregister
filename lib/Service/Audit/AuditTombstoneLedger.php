@@ -111,6 +111,7 @@ class AuditTombstoneLedger implements AuditTombstoneLedgerInterface {
 	 *
 	 * @spec openspec/specs/audit-hash-chain/spec.md#requirement-a-tombstone-shall-be-proven-by-the-tombstone-ledger
 	 */
+	#[\Override]
 	public function isAdopted(): bool {
 		return $this->appConfig->getValueString('openregister', self::ADOPTED_KEY, '') !== '';
 	}//end isAdopted()
@@ -128,6 +129,7 @@ class AuditTombstoneLedger implements AuditTombstoneLedgerInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.CountInLoopExpression) paging loop: the count is a new page on every pass.
 	 */
+	#[\Override]
 	public function adopt(): int {
 		if ($this->isAdopted() === true) {
 			return 0;
@@ -182,6 +184,7 @@ class AuditTombstoneLedger implements AuditTombstoneLedgerInterface {
 	 *
 	 * @spec openspec/specs/audit-hash-chain/spec.md#requirement-a-tombstone-shall-be-proven-by-the-tombstone-ledger
 	 */
+	#[\Override]
 	public function record(array $hashesById, string $reason): int {
 		if ($hashesById === []) {
 			return 0;
@@ -204,6 +207,7 @@ class AuditTombstoneLedger implements AuditTombstoneLedgerInterface {
 	 *
 	 * @spec openspec/specs/audit-hash-chain/spec.md#requirement-a-tombstone-shall-be-proven-by-the-tombstone-ledger
 	 */
+	#[\Override]
 	public function entriesFor(array $auditIds): array {
 		$entries = [];
 		foreach (array_chunk(array_values(array_unique($auditIds)), self::WINDOW) as $chunk) {
@@ -244,6 +248,7 @@ class AuditTombstoneLedger implements AuditTombstoneLedgerInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.CountInLoopExpression) paging loop: the count is a new page on every pass.
 	 */
+	#[\Override]
 	public function verify(): array {
 		$walk = $this->walkLedger();
 

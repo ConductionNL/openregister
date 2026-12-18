@@ -55,6 +55,7 @@ final class DraftTrailRedactionListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#requirement-a-removed-draft-leaves-no-values-in-the-audit-trail
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectDeletedEvent) === false || $event->isSoft() === true) {
 			return;

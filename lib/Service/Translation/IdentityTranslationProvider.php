@@ -50,6 +50,7 @@ class IdentityTranslationProvider implements TranslationProviderInterface {
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) TranslationProviderInterface::translate()
 	 *     declares the pair; the identity provider returns the text unchanged.
 	 */
+	#[\Override]
 	public function translate(string $text, LanguagePair $pair): ?string {
 		// Same-language translation is a degenerate but valid request.
 		// Different-language: passthrough (the operator should plug a
@@ -64,6 +65,7 @@ class IdentityTranslationProvider implements TranslationProviderInterface {
 	 *
 	 * @spec openspec/specs/register-i18n/spec.md
 	 */
+	#[\Override]
 	public function getIdentifier(): string {
 		return self::IDENTIFIER;
 	}//end getIdentifier()

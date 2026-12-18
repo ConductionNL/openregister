@@ -115,6 +115,7 @@ class DeepLinkRegistryService implements DeepLinkRegistryServiceInterface, AppDe
 	 *
 	 * @spec openspec/specs/deep-link-registry/spec.md
 	 */
+	#[\Override]
 	public function add(DeepLinkRegistration $registration): void {
 		$this->store(registration: $this->withEffectiveIcon(registration: $registration));
 	}//end add()
@@ -283,6 +284,7 @@ class DeepLinkRegistryService implements DeepLinkRegistryServiceInterface, AppDe
 	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-deep-link-registry-shall-resolve-urls-for-unified-search-results
 	 * @spec openspec/specs/deep-link-registry/spec.md
 	 */
+	#[\Override]
 	public function resolveUrl(int $registerId, int $schemaId, array $objectData, array $contactContext = []): ?string {
 		$registration = $this->resolve(registerId: $registerId, schemaId: $schemaId);
 		return $registration?->resolveUrl(objectData: $objectData, contactContext: $contactContext);
@@ -302,6 +304,7 @@ class DeepLinkRegistryService implements DeepLinkRegistryServiceInterface, AppDe
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
 	 */
+	#[\Override]
 	public function resolveTaskUrl(int $registerId, int $schemaId, array $taskData): ?string {
 		$registration = $this->resolve(registerId: $registerId, schemaId: $schemaId);
 		return $registration?->resolveTaskUrl(taskData: $taskData);
@@ -321,6 +324,7 @@ class DeepLinkRegistryService implements DeepLinkRegistryServiceInterface, AppDe
 	 *
 	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
 	 */
+	#[\Override]
 	public function resolveFileUrl(int $registerId, int $schemaId, array $fileData): ?string {
 		$registration = $this->resolve(registerId: $registerId, schemaId: $schemaId);
 		return $registration?->resolveFileUrl(fileData: $fileData);
@@ -337,6 +341,7 @@ class DeepLinkRegistryService implements DeepLinkRegistryServiceInterface, AppDe
 	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-deep-link-registry-shall-resolve-urls-for-unified-search-results
 	 * @spec openspec/specs/deep-link-registry/spec.md
 	 */
+	#[\Override]
 	public function resolveIcon(int $registerId, int $schemaId): ?string {
 		$registration = $this->resolve(registerId: $registerId, schemaId: $schemaId);
 		return $registration?->icon;
@@ -357,6 +362,7 @@ class DeepLinkRegistryService implements DeepLinkRegistryServiceInterface, AppDe
 	 *
 	 * @spec openspec/specs/deep-link-registry/spec.md
 	 */
+	#[\Override]
 	public function resolveDisplayName(int $registerId, int $schemaId): ?string {
 		$registration = $this->resolve(registerId: $registerId, schemaId: $schemaId);
 		if ($registration === null) {
@@ -380,6 +386,7 @@ class DeepLinkRegistryService implements DeepLinkRegistryServiceInterface, AppDe
 	 *
 	 * @spec openspec/changes/platform-comments-entity/tasks.md#task-1.1
 	 */
+	#[\Override]
 	public function registrations(): array {
 		if (empty(self::$registrations) === true) {
 			$this->requestRegistrations();
@@ -399,6 +406,7 @@ class DeepLinkRegistryService implements DeepLinkRegistryServiceInterface, AppDe
 	 *
 	 * @spec openspec/changes/platform-comments-entity/tasks.md#task-1.2
 	 */
+	#[\Override]
 	public function resolveAppId(int $registerId, int $schemaId): ?string {
 		return $this->resolve(registerId: $registerId, schemaId: $schemaId)?->appId;
 
@@ -417,6 +425,7 @@ class DeepLinkRegistryService implements DeepLinkRegistryServiceInterface, AppDe
 	 *
 	 * @spec openspec/changes/notification-links-in-releases-and-case-insensitive-order/specs/deep-link-registry/spec.md#requirement-the-registry-must-fill-itself-in-a-process-that-never-booted-openregister
 	 */
+	#[\Override]
 	public function requestRegistrations(?IEventDispatcher $dispatcher = null): void {
 		if (self::$appsAsked === true) {
 			return;

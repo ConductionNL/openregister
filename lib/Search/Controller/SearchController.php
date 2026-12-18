@@ -88,7 +88,7 @@ class SearchController extends Controller {
 	 *
 	 * @psalm-return JSONResponse<200, array{results: array<int, array{id: mixed|null, name: 'Unknown'|mixed,
 	 *                                type: 'object', url: mixed|null, source: 'openregister'}>, total: 0|int,
-	 *                                facets: array<never, never>}, array<never, never>>
+	 *                                facets: array<never, never>}, array{}>
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
