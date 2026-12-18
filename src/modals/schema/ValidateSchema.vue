@@ -392,9 +392,7 @@ export default {
 		 * @spec exclude Modal action plumbing — posts to the bulk schema-validate endpoint.
 		 */
 		async startValidation() {
-			this.loading = true
-			this.error = false
-
+			Object.assign(this, { loading: true, error: false })
 			try {
 				// Call the new direct validation API
 				const url = `/index.php/apps/openregister/api/v1/bulk/schema/${schemaStore.schemaItem.id}/validate`

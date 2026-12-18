@@ -97,8 +97,7 @@ export default {
 		 * @return {Promise<void>}
 		 */
 		async load() {
-			this.loading = true
-			this.error = false
+			Object.assign(this, { loading: true, error: false })
 			try {
 				const url = generateUrl(
 					'/apps/openregister/api/v1/admin/anonymisation/pipeline',
