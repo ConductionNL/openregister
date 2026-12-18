@@ -440,3 +440,4 @@
 2026-12-18T12:00:19Z rc-3 end run: red-pr-a fixed 1, learniq/shillinq/thematiq blocked on .github#1116, launchpad frontend done
 2026-12-18T12:09:09Z rc-7 start
 2026-12-18T12:16:16Z rc-8 start
+2026-12-18T12:16:41Z rc-8 end stale-pr-triage-b done (only parked dependabot majors); main-green-learniq/shillinq set waiting
