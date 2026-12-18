@@ -1,1 +1,1 @@
-2026-12-18T11:37:05Z jc-1 filinq#2927 opened (gate 106 slugs on current main; #2924 superseded, rest already on main via #2926); local PHPUnit not run (composer dist blocked)
+2026-12-18T13:38:59Z jc-7 draft filinq#2942 (4 param refactors); floor needs ~330 more NLOC out of PHP 3+ band, see log

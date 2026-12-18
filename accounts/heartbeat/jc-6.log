@@ -108,3 +108,6 @@
 2026-12-18T09:59:49Z jc-6 end main-green-dossiq unchanged, waits .github#1118
 2026-12-18T10:00:37Z jc-6 end main-green-decidiq decidiq#3085 risky-test fix
 2026-12-18T10:01:50Z jc-6 end main-green-openregister openregister#16431 graphql-php bump
+2026-12-18T13:00:28Z jc-6 start
+2026-12-18T13:21:34Z jc-6 end cov-pw-shillinq-3 shillinq#4033 merged, 4 thin tests strengthened
+2026-12-18T13:23:09Z jc-6 end red-pr-c fixed 1, closed 0, withdrawn 0

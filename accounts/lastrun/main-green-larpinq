@@ -1,1 +1,1 @@
-2026-12-18T11:13:20Z rc-7 larpinq#1374 passes no-new-red (PHPUnit fixed); only red left on it and main: maintainability-floor component rows 'none' = .github#1116 estimator, nothing changeable in larpinq
+2026-12-18T13:17:01Z rc-8 rechecked: main CI 11:15Z only red = floor (component rows none, .github#1116 open); waiting
