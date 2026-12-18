@@ -1,1 +1,1 @@
-2026-12-18T13:43:36Z rc-3 fixed 0, closed 0, withdrawn 0: only hermiq#2469 held and it is decided (floor recovery via main-green-hermiq); workspace-demo#349 not in REPOS
+2026-12-18T14:29:31Z jc-8 fixed 0, closed 0, withdrawn 0: only hermiq#2469 held (decided 12:35Z, main-green-hermiq); its PHPUnit red is the coverage guard (-2.54% on kept/added code), not the test
