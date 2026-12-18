@@ -24066,3 +24066,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-18T19:45:14Z coordinator (pool merge) MERGED portaliq#4701@a3588b80 
 - 2026-12-18T19:48:19Z or-mod-builder-4 HALTED (no WORKER=, trig_01RSzAUmzGmXPN7rjmYfbmP1): no work, no leases held
 - 2026-12-18T20:05:58Z or-mod-builder-1 HALTED (13 Dec HALT in wave5/BUILDER.md; no WORKER=, no unpushed work, no leases held, no new work started) [skip ci]
+- 2026-12-18T20:16:10Z coordinator (pool merge) MERGED portaliq#4700@7df55215 
