@@ -406,3 +406,5 @@
 2026-12-18T10:58:59Z rc-2 end ovf-n1 #4926 already fixed on main, no PR
 2026-12-18T10:59:09Z rc-2 idle remaining free lanes are overflow batches (or-n1, integriq-n1 same list as ovf-n1) or have fresh waiting files; stackiq#2809 READY queued
 2026-12-18T11:04:21Z rc-8 end tables-proto-w4 #3431 done #97, #3432 partial #100, #3433 partial #101
+2026-12-18T11:09:08Z rc-7 start
+2026-12-18T11:11:17Z rc-7 end merge-b 0 conflicting, 2 pass no-new-red
