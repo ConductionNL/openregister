@@ -183,22 +183,11 @@ export default {
 		 * @return {Array<object>} The CnDataTable columns
 		 */
 		columns() {
+			const wrap = 'cn-cell--wrap'
 			return [
-				{
-					key: 'name',
-					label: t('openregister', 'Name'),
-					cellClass: 'cn-cell--wrap',
-				},
-				{
-					key: 'tools',
-					label: t('openregister', 'Tools'),
-					cellClass: 'cn-cell--wrap',
-				},
-				{
-					key: 'views',
-					label: t('openregister', 'Views'),
-					cellClass: 'cn-cell--wrap',
-				},
+				{ key: 'name', label: t('openregister', 'Name'), cellClass: wrap },
+				{ key: 'tools', label: t('openregister', 'Tools'), cellClass: wrap },
+				{ key: 'views', label: t('openregister', 'Views'), cellClass: wrap },
 			]
 		},
 	},
