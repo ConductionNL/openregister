@@ -1,0 +1,1 @@
+- 2026-12-18T10:48:05Z main-green-openregister (pool jc-8) MERGE PLEASE (Ruben) .github#1137: quality 'Changed paths' cancelled at 5 min on openregister (full-branch clone), so PHPUnit/Newman/E2E never run on its PRs; blobless checkout fixes it. NOTE MEMORY: a cancelled 'changes' job silently drops the whole test tier, not 'runs everything'.
