@@ -1,0 +1,4 @@
+# portaliq maintainability floor worklist
+## rc-6 2026-12-18T12:42:04Z (portaliq#4687, non-draft)
+Floor measure: python3 hydra-gates/scripts/lib/floor_check.py against-floor <clone> (needs pip lizard==1.24.3, npm jscpd@4.0.5). Before: overall 4.45, unit_size 4.67, unit_complexity 3.84, interfacing 2.64. After this PR: 4.57 / 4.74 / 4.44 / 2.68. Floor: 4.59 / 4.76 / 4.50 / 2.77.
+Done: ~450 JS units below McCabe 6 (lizard counts ||, &&, ?., ??, ?:, default params, each lambda). Left: ~114 JS units (src/site/lib mostly: accessibilityStatement, actions, authApi, cosign, formSubmission, residentActions, shellData, siteNavigation, stepUp...; src/site/journey), then PHP unit_interfacing (constructors with many DI params, ContributionController 44, PortalIntakeController 28; php share >2 params 28.6%). Tip: python3 lizard list script; subagents in worktrees worked well; do not commit a node_modules symlink.

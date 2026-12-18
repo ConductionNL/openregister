@@ -1,1 +1,1 @@
-2026-12-18T10:00:00Z rc-5 portaliq#4683 gate-16 @spec on provision fixed (662b393); left: gate-122 on PR (measurement, .github#1071), CI + merge
+2026-12-18T12:42:04Z rc-6 portaliq#4687 JS complexity floor 3.84->4.44, left: 114 JS units + PHP interfacing
