@@ -1,1 +1,1 @@
-2026-12-18T09:32:24Z rc-1 decidiq#3084 (non-draft): re-landed the lost #[UsesClass] commit (178 risky tests), gate 23 (rename ApprovalStepRules->RouteActionRules), gate 17 (store delete passthrough removed); gate 7 (6) waits on .github#1118; phpunit unrun locally
+2026-12-18T09:42:40Z rc-3 rc-1 worked it 8 min ago (decidiq#3084); gate-7 waits .github#1118; released untouched
