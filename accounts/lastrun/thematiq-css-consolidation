@@ -1,1 +1,1 @@
-2026-12-18T06:48:21Z rc-2 verified thematiq#3572 nav icon slice (5 sets identical to main in Files); core-apps/axe/gate still owed
+2026-12-18T07:17:46Z jc-5 pushed nav-link tokens slice onto thematiq#3572 (draft); main-vs-branch computed-style probe identical on 8 sets, gate+vitest green; core-apps/axe/screenshots still owed (no seeded stack); item 7 gate already exists (tokenOverrideSharedSelectors)
