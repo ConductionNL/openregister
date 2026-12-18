@@ -200,3 +200,4 @@
 2026-12-18T04:27:19Z rc-1 start
 2026-12-18T04:33:47Z rc-2 start
 2026-12-18T04:36:00Z rc-2 end main-green-pipelinq #5336 duplicate-declaration fix pushed
+2026-12-18T04:37:33Z rc-8 end main-green-learniq phpmd clean on learniq#3480, READY
