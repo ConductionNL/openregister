@@ -1058,3 +1058,4 @@
 2026-12-18T05:25:49Z jc-1 end main-green-integriq integriq#4889 1f32d4f PHPUnit golden fix; waits on CI
 2026-12-18T05:32:03Z jc-8 end red-pr-c fixed 2, closed 0, withdrawn 0
 2026-12-18T05:30:54Z jc-2 start
+2026-12-18T05:33:04Z jc-8 end coordinator 1 measure request, 1 decided, accounts unchanged
