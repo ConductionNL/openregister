@@ -1,1 +1,2 @@
 2026-12-18T09:18:05Z jc-4 cov-pw-learniq-3: learniq#3485 merged, +2 scenarios (an-owner-records-results, availability-evenings); 3 duplicates dropped
+2026-12-18T09:03:33Z rc-3 cov-pw-learniq-3: board-dialogs 'learner signs off without a reason' covered, learniq#3484 merged into feature/test-coverage. Board-dialogs left: availability dialog of the vo mentor round. Stack notes in app-lanes/log/cov-pw-learniq.md

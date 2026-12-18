@@ -331,8 +331,18 @@
 2026-12-18T08:40:57Z rc-7 end tables-proto-w2 #3422 partial (tables#93)
 2026-12-18T08:42:41Z rc-3 end build-keepiq nothing new to build
 2026-12-18T08:42:30Z rc-7 end tables-proto-w10 #3468 partial (tables#94)
+2026-12-18T09:01:17Z rc-3 end cov-pw-learniq learniq#3483 merged, 2 scenarios covered
 2026-12-18T08:47:12Z rc-8 end build-officeeu-set external pin verified on main; waits on measure of #3565
 2026-12-18T08:46:24Z rc-1 end integriq-n1 own list closed; batch 1 waits on port branches; remaining free lanes were run by siblings in the last 15 min or are waiting on .github PRs (#1127, #1130, #1116); budget-light end
 2026-12-18T08:52:35Z rc-8 end main-green-shillinq shillinq#4029 non-draft: coverage 99.36->99.404% (+44 stmts, tests only) for main's only real red (PHPUnit coverage floor); main's 08:2xZ run otherwise red only on gate-122 (excluded) + Quality Report aggregate
 2026-12-18T08:49:14Z rc-4 start
 2026-12-18T08:49:54Z rc-4 end main-green-launchpad blocked on .github#1116
+2026-12-18T09:05:25Z rc-4 end cov-pw-buildiq 3 scenarios pushed; earlier: launchpad blocked on .github#1116, ovf-n1/dossiq nothing free
+2026-12-18T08:54:43Z rc-5 start
+2026-12-18T09:01:32Z rc-3 start cov-pw-learniq-3
+2026-12-18T09:02:59Z rc-6 start
+2026-12-18T09:03:33Z rc-3 end cov-pw-learniq-3 learniq#3484 merged, board-dialogs withdraw scenario covered
+2026-12-18T09:10:10Z rc-4 end cov-pw-buildiq +delete-schema scenario (79df25a)
+2026-12-18T09:09:27Z rc-7 start
+2026-12-18T09:14:14Z rc-5 end main-green-hermiq hermiq#2469 phpmd 11->8
+2026-12-18T09:16:56Z rc-8 start

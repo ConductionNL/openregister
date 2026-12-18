@@ -1132,3 +1132,17 @@
 2026-12-18T08:43:48Z jc-8 end red-pr-b fixed 1, closed 0, withdrawn 0
 2026-12-18T08:44:56Z jc-7 end-run: main-green-filinq gate-122 53->22 + READY filinq#2926; coordinator 3 QUESTIONs decided; HEXWAVE-FADE still waits on nc-vue#3606
 2026-12-18T08:46:24Z jc-8 end merge-a merged 0, nothing conflicting
+2026-12-18T08:55:07Z jc-8 end main-green-portaliq #4683 (floor artefact), floor still short
+2026-12-18T08:58:51Z jc-6 start
+2026-12-18T08:59:16Z jc-6 end main-green-thematiq waiting on .github#1116
+2026-12-18T09:08:22Z jc-6 end main-green-portaliq portaliq#4683 +10 refactors, floor still red
+2026-12-18T09:06:20Z jc-7 start
+2026-12-18T09:06:55Z jc-7 end demos-launchpad-mail-usecases-1218 marked done (#347 merged)
+2026-12-18T09:08:26Z jc-7 end merge-b 0 conflicting, nothing own-red to fix
+2026-12-18T09:10:46Z jc-6 end main-green-portaliq portaliq#4683 floor still red (3.83/4.50)
+2026-12-18T09:13:45Z jc-8 start
+2026-12-18T09:15:07Z jc-8 end stale-pr-triage-a done: only openregister#14207 left, no-new-red green
+2026-12-18T09:15:30Z jc-8 end red-pr-c fixed 0, closed 0, withdrawn 0 (no holds)
+2026-12-18T09:16:14Z jc-8 end red-pr-b fixed 0, closed 0, withdrawn 0 (thematiq#3575 no-new-red green, #3576 follows it)
+2026-12-18T09:16:07Z jc-7 end main-green-integriq #4889 coverage-guard fix pushed
+2026-12-18T09:17:54Z jc-8 end stale-pr-triage-b keepiq#2308 merged; 6 dependabot PRs wait on a coordinator merge
