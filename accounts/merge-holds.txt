@@ -1,3 +1,2 @@
-# PRs the pool merge held at 2026-12-18T01:18:18Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
-integriq#4889 new red: PHP Quality (phpcs) PHP Quality (phpmd) PHP Quality (psalm);
+# PRs the pool merge held at 2026-12-18T01:49:15Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
 portaliq#4677 new red: Hydra Gates;
