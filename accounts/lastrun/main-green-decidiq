@@ -1,1 +1,1 @@
-2026-12-18T06:41:43Z jc-7 decidiq#3072 +0b0b44d PortalContributionProvider 29->22 methods (PortalActions); left CBO x32, FullExportService StaticAccess
+2026-12-18T06:58:26Z jc-4 no code: no vendor/PHPUnit here and env setup refused by auto mode; notes in ci-baseline/decidiq.md
