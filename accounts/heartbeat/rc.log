@@ -323,3 +323,4 @@
 2026-12-18T08:35:48Z rc-7 end ovf-n1 nothing free
 2026-12-18T08:36:11Z rc-7 end stale-pr-triage-b nothing new
 2026-12-18T08:36:33Z rc-7 end main-green-larpinq waits on .github#1116
+2026-12-18T08:39:51Z rc-7 end tables-proto-w2 #3422 partial, draft tables#93

@@ -1,0 +1,1 @@
+2026-12-18T08:39:51Z rc-7 #3422 partial: draft ConductionNL/tables#93 (data widget reads one page via api/2 listing, pager stand-in, eslint+build OK); next: NcTable/NcPagination copies, pageSize setting, widget filters, Playwright spec, live check + screenshots
