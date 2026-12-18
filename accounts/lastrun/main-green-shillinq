@@ -1,1 +1,1 @@
-2026-12-18T06:42:59Z jc-3 checked: main red only phpmd, fixed in #4026, CI queued; waiting
+2026-12-18T06:44:58Z rc-2 inspected shillinq#4026 gate-122 constructors; no change (needs param cuts across 3 classes + tests, low value until .github#1130)

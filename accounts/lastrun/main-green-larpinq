@@ -1,1 +1,1 @@
-2026-12-18T06:17:30Z rc-6 larpinq#1373 non-draft: interfacing and overall floor met (4.72/5.01); duplication 4.95/5.14, size 4.71/4.73, complexity 4.84/4.88 still below. Next: vue duplication, units >30 lines. See accounts/main-green/larpinq-floor-worklist.md
+2026-12-18T06:47:54Z rc-8 no change: my PdfTemplateDialog refactor duplicated c3f4434 pushed 06:46Z by another worker while this lease was held (lease file was then removed by that run's end); dropped mine unpushed. Next on the worklist: dialog/controller boilerplate (duplication 5.06 vs 5.14)
