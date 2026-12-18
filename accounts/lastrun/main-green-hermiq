@@ -1,1 +1,1 @@
-2026-12-18T02:39:26Z jc-7 no change (started 02:39 right after jc-1, too little run time left for the next phpmd split; jc-1's hermiq#2464 list stands)
+2026-12-18T03:37:23Z rc-7 hermiq#2465 (non-draft): phpmd 32->28 (SeedHydraTriageAgent, TalkSessionRoom, ResearchRunner coupling; AgentTemplateController length+TooManyMethods); next: AgentsController/ContextRetrievalHandler coupling 18, complexity on 6 services; ReasoningOllamaChatTest fails locally on main too (source-installed deps)
