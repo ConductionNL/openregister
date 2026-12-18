@@ -550,3 +550,4 @@
 2026-12-18T17:18:06Z rc-8 end red-pr-b fixed 1, closed 0, withdrawn 0
 2026-12-18T17:35:06Z rc-8 end env-portal-boards-conduction portaliq#4698 phone header + greeting buttons + figure state chip
 2026-12-18T17:34:20Z rc-2 start
+2026-12-18T17:35:04Z rc-2 end main-green-openregister no push, CI on #16419 head 4e204b88 running; every other lane waiting/leased/not due (red-pr-* next due 17:48-17:57Z)
