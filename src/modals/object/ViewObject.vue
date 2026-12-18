@@ -2500,10 +2500,8 @@ export default {
 			try {
 				const all = await fetchJson(target.url)
 				if (all === undefined || this.formData !== before) return
-				this.applyTranslations(
-					all,
-					this.unchangedKeys(target.keys, original),
-				)
+				const keys = this.unchangedKeys(target.keys, original)
+				this.applyTranslations(all, keys)
 			} catch {
 				// Keep the record as the page holds it.
 			}

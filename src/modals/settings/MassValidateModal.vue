@@ -848,19 +848,14 @@ export default {
 		formatExecutionTime(milliseconds) {
 			if (!milliseconds) return t('openregister', 'Unknown')
 
+			const display = 'narrow'
 			if (milliseconds < 1000) {
-				return withUnit(milliseconds, {
-					unit: 'millisecond',
-					display: 'narrow',
-					digits: 0,
-				})
+				const unit = 'millisecond'
+				return withUnit(milliseconds, { unit, display, digits: 0 })
 			}
 			if (milliseconds < 60000) {
-				return withUnit(milliseconds / 1000, {
-					unit: 'second',
-					display: 'narrow',
-					digits: 2,
-				})
+				const seconds = milliseconds / 1000
+				return withUnit(seconds, { unit: 'second', display, digits: 2 })
 			}
 			return this.minutesAndSeconds(milliseconds)
 		},
