@@ -1,1 +1,1 @@
-2026-12-18T02:31:46Z rc-7 thematiq#3565 +128be07 (draft): favourite badge list+grid light/dark via --thematiq-files-favorite-*, icon clip token; gate+vitest green; pixel diffs still owed
+2026-12-18T02:37:26Z rc-2 verified external pin renders on thematiq#3565 (no code change); pixel diffs/chip/READY still open
