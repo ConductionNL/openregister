@@ -1,1 +1,1 @@
-2026-12-18T13:19:01Z rc-8 dossiq#10034 only gate-7 (6, all trait guards); .github#1118 verified to clear them; waiting
+2026-12-18T15:31:51Z jc-2 dossiq#10034 re-checked: only Hydra Gates gate-7 red, waits on .github#1118 merge (still open); no dossiq code left to change
