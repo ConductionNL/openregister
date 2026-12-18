@@ -1,1 +1,1 @@
-2026-12-18T09:32:49Z rc-6 portaliq#4683 +6 commits: 11 js units split, nloc in cc>5 units 9930->9778, unit_complexity 3.83->3.84 vs floor 4.50; node tests green; notes in ci-baseline/portaliq.md
+2026-12-18T09:39:39Z rc-2 portaliq#4683 +2 commits: js cc>5 nloc 9778->9665, tests green
