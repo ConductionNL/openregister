@@ -1190,7 +1190,6 @@
   "lib/Service/PersonLinkRef.php",
   "lib/Service/ProcessingRead.php",
   "lib/Service/PropertyAccessRequest.php",
-  "lib/Service/PropertyRbacHandler.php",
   "lib/Service/PropertyRbacHandlerInterface.php",
   "lib/Service/Quality/QualityAuditPass.php",
   "lib/Service/Quality/QualityListingRequest.php",
@@ -1290,6 +1289,7 @@
   "lib/Support/FilterParams.php",
   "lib/Support/FleetAppId.php",
   "lib/Support/NullFilter.php",
+  "lib/Support/NumericValue.php",
   "lib/Support/OrderParameter.php",
   "lib/Support/Pdf/PdfPageTreeGuard.php",
   "lib/Support/QueryLimit.php",
@@ -1300,10 +1300,10 @@
  "exposed_loc": {
   "Compliance": 650,
   "Configuration": 121,
-  "Core": 18432,
+  "Core": 18043,
   "Files": 266,
-  "Integrations": 1957,
-  "Kernel": 14004,
+  "Integrations": 1959,
+  "Kernel": 14048,
   "Notifications": 880,
   "Platform": 0,
   "Processes": 669,
@@ -2093,6 +2093,7 @@
   "lib/Support/FleetApp/FleetAppProbe.php",
   "lib/Support/FleetAppId.php",
   "lib/Support/NullFilter.php",
+  "lib/Support/NumericValue.php",
   "lib/Support/OrderParameter.php",
   "lib/Support/Pdf/PdfPageTreeGuard.php",
   "lib/Support/QueryLimit.php",
@@ -2101,7 +2102,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 16744,
- "total_loc": 575493,
+ "kernel_loc": 16792,
+ "total_loc": 575732,
  "violation_degree": 0.0019
 }
