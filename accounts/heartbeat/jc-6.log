@@ -104,3 +104,4 @@
 2026-12-18T08:30:59Z jc-6 end main-green-hermiq hermiq#2468 +MessagePayload extraction (MessageHistoryHandler complexity fixed), phpmd 12->11, suite == base. Left phpmd 11: CBO AgentsController 18, ContextRetrievalHandler 18; TooManyMethods SessionController/HermiqToolProvider/FacadeToolInvoker/ResponseGenerationHandler/EvalRunService; complexity DelegationService, ResponseGenerationHandler, ScheduleFlowBridge, ServerSideWorkspaceProvider
 2026-12-18T08:32:31Z jc-6 end red-pr-a fixed 0, closed 0, withdrawn 0; integriq#4889 diagnosed (coverage drop, 5 uncovered added stmts listed in lastrun)
 2026-12-18T09:58:56Z jc-6 start
+2026-12-18T09:59:40Z jc-6 end main-green-pipelinq nothing left in code; waits on .github#1116
