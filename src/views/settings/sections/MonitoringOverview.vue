@@ -427,18 +427,22 @@ export default {
 		alertRow({ key, label }, { alert, unit }) {
 			const threshold = alert?.threshold ?? null
 			if (threshold === null) {
-				return {
-					key,
-					label,
-					threshold: null,
-					outcome: this.t('openregister', 'Not set'),
-					tone: 'neutral',
-				}
+				return this.unsetRow({ key, label })
 			}
-			return this.exceededRow(
-				{ key, label },
-				{ alert, threshold: threshold + unit },
-			)
+			const shown = threshold + unit
+			return this.exceededRow({ key, label }, { alert, threshold: shown })
+		},
+
+		/**
+		 * An alert row whose threshold is not set.
+		 *
+		 * @param {{key: string, label: string}} def The row key and label.
+		 * @return {object} The row.
+		 * @spec exclude helper of alertRow
+		 */
+		unsetRow({ key, label }) {
+			const outcome = this.t('openregister', 'Not set')
+			return { key, label, threshold: null, outcome, tone: 'neutral' }
 		},
 
 		/**

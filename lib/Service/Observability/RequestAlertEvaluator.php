@@ -348,7 +348,7 @@ class RequestAlertEvaluator {
 				parameters: ['ratePercent' => round($rate, 1), 'thresholdPercent' => $threshold, 'windowMinutes' => $minutes]
 			),
 			logLine: '[Observability] error rate '.(string) round($rate, 1).'% over the last '.$minutes
-				.' minutes is over the alert threshold of '.$threshold.'%'
+				.' minutes is over the alert threshold of '.(string) $threshold.'%'
 		);
 	}//end raiseErrorRate()
 
