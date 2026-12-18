@@ -1,1 +1,1 @@
-2026-12-18T05:45:00Z jc-3 BLOCKED: ghcr demo images denied (docker pull ghcr.io/conductionnl/workspace-demo-conduction-db -> denied); dockerd starts
+2026-12-18T05:51:02Z rc-4 BLOCKED ghcr denied, waiting file written
