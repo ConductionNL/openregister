@@ -79,3 +79,9 @@
 2026-12-18T03:42:02Z jc-2 end main-green-decidiq phpmd 68->66 on decidiq#3072
 2026-12-18T04:31:16Z jc-2 start
 2026-12-18T04:46:37Z jc-2 end main-green-decidiq decidiq#3072 +5 class splits, phpmd complexity/method-count items cleared except PortalContributionProvider
+2026-12-18T08:30:34Z jc-2 start
+2026-12-18T08:31:34Z jc-2 end build-portaliq nothing buildable (design Q blocked)
+2026-12-18T08:32:00Z jc-2 end build-keepiq nothing new (only ci sync)
+2026-12-18T08:32:10Z jc-2 end integriq-n1 nothing new
+2026-12-18T08:32:18Z jc-2 end movie-lane-mov not due
+2026-12-18T08:41:40Z jc-2 end cov-pw-versioniq versioniq#1146 +4 scenarios
