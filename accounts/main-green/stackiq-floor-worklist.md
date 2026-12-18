@@ -38,3 +38,8 @@ Next 3+ (plain nloc/params): ContactPersonHandler::assignUserGroups 86/3 (isFirs
 - Pinned reader: PHP 7+ params 385 -> 328 lines (0.00609, needs <= ~0.00615); 3+ 0.1242. floor_check against-floor: unit_interfacing 4.69 (floor 4.67). Only component_independence/entanglement 'none' left, which is .github#1116.
 - Gate-122 ratchet vs 4265f7c: 0 findings. Unit 5501 OK (pcov, no risky), phpcs 0 errors, phpmd and psalm clean on touched files. DI not proven on a live Nextcloud: the two factories use the same container keys as before; RoleGrantSyncJob autowires with one dependency fewer.
 - Next: once #2830 merges, open this branch as the lane's PR (or push it onto #2830).
+
+## 2026-12-18T12:18:44Z jc-7 (pool): floor branch landed on #2830
+- #2830's in-PR batches (head 0a4edc12, 4.59) grew 20 units: gate-122 red on run 50287809073. Reverted them in one commit (tree back to f3fb3a4), merged feature/fix-main-green-stackiq-floor (a9a89e2e) and main: #2830 head 6b433a41, pushed, body updated.
+- Local on 6b433a41: gate-122 ratchet vs origin/main 0 findings (72 units, 37 files); floor_check against-floor unit_interfacing 4.69 (floor 4.67), overall 4.12, only component_* 'none' left (.github#1116); PHPUnit unit 5501 OK; phpcs 0 errors; full-repo run-hydra-gates.sh: only gate-22/53 fail locally because ajv is not installed (no npm ci), gates 101/26/106/123 PASS.
+- The floor branch needs no PR of its own any more. Nothing changeable left for stackiq main; waits on #2830 CI + merge and .github#1116.
