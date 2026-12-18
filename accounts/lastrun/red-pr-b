@@ -1,1 +1,1 @@
-2026-12-18T01:32:49Z jc-8 only portaliq#4677 held (gate-122: SiteShellRequest/ProvenTimelineObject constructors); left to main-green-portaliq, whose waiting file is removed because the coordinator DECIDED its question at 01:07Z
+2026-12-18T04:45:17Z jc-3 pipelinq#5336 +1 commit b585aad (prettier on saveStepBranches.spec.js, the Frontend Check format red); fixed 1, closed 0, withdrawn 0; portaliq#4677 left to its lane

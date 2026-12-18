@@ -1,1 +1,1 @@
-2026-12-18T03:51:29Z rc-3 pipelinq#5336: no code change; gate-23 findings need OR mdm/handoff surfaces (ADR-045/051), QUESTION queued to coordinator
+2026-12-18T04:36:00Z rc-2 pipelinq#5336 merged main in and renamed the duplicate RequestConversionSection (vitest 99 pass); PR was red on registry.js duplicate declaration, phpmd fix unchanged

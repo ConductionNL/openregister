@@ -1,1 +1,1 @@
-2026-12-17T06:28:34Z ag-6 no scenario landed: stack built (NC35 sqlite, OpenRegister main + integriq main built and enabled, composer-cloud with ignore ext-soap; ~12 min for OR composer+npm, ~3 min integriq); next run: run tests/e2e/ci-seed.sh from the NC root, start php -S with bin/php-s-router.php, pick a spec from cov measure (integriq measure row), mutate to prove red
+2026-12-18T04:41:05Z jc-1 cov-pw-integriq-2: integriq#4891 merged to feature/test-coverage, 2 scenarios; stale-spec findings in app-lanes/log

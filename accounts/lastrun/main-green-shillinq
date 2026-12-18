@@ -1,1 +1,1 @@
-2026-12-18T03:34:01Z jc-1 shillinq#4026 14392e8 fixed the 4 real PR reds (vitest cbcrAccountMapping, psalm+phpstan SoftCloseJob/ExtractionRequestController/CreditScoreService); phpunit/phpcs/phpmd/psalm clean locally; waiting on CI
+2026-12-18T04:44:08Z rc-7 #4026 risky 241->0 (unit green locally), gate-122 117->18 with .github#1130; continues
