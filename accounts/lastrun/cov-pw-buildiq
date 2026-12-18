@@ -1,1 +1,1 @@
-2026-12-18T09:10:10Z rc-4 4 buildiq scenarios on feature/test-coverage (8ff7c69, 79df25a), red under mutation
+2026-12-18T14:39:31Z rc-6 +4 buildiq schema-designer scenarios total (relations x2, a11y labels x2) on feature/test-coverage, mutation-checked; remaining: page-designer validator-debounce
