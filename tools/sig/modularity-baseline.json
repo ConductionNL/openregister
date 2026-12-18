@@ -1289,6 +1289,7 @@
   "lib/Support/FilterParams.php",
   "lib/Support/FleetAppId.php",
   "lib/Support/NullFilter.php",
+  "lib/Support/NumericValue.php",
   "lib/Support/OrderParameter.php",
   "lib/Support/Pdf/PdfPageTreeGuard.php",
   "lib/Support/QueryLimit.php",
@@ -1299,10 +1300,10 @@
  "exposed_loc": {
   "Compliance": 650,
   "Configuration": 121,
-  "Core": 18081,
+  "Core": 18083,
   "Files": 266,
   "Integrations": 1957,
-  "Kernel": 13982,
+  "Kernel": 14018,
   "Notifications": 880,
   "Platform": 0,
   "Processes": 678,
@@ -2090,6 +2091,7 @@
   "lib/Support/FleetApp/FleetAppProbe.php",
   "lib/Support/FleetAppId.php",
   "lib/Support/NullFilter.php",
+  "lib/Support/NumericValue.php",
   "lib/Support/OrderParameter.php",
   "lib/Support/Pdf/PdfPageTreeGuard.php",
   "lib/Support/QueryLimit.php",
@@ -2098,7 +2100,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 16722,
- "total_loc": 575904,
+ "kernel_loc": 16762,
+ "total_loc": 576046,
  "violation_degree": 0.0019
 }
