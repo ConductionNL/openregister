@@ -392,3 +392,4 @@
 2026-12-18T10:49:52Z rc-4 start
 2026-12-18T10:49:51Z rc-1 end cov-pw-keepiq no work: stack ~20 min, keepiq#2299 merge refused by auto mode, queued
 2026-12-18T10:49:50Z rc-7 end tables-proto-w6 #3439 partial (tables#99)
+2026-12-18T10:54:01Z rc-3 start build-officeeu-set
