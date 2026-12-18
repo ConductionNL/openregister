@@ -1,1 +1,1 @@
-2026-12-18T09:21:51Z jc-7 .github#1135 opened (gate-122 ratchet: constructors out of the param bound, PHP preamble out of clones; filinq main 22->6); #2926 merged
+2026-12-18T11:37:05Z jc-1 filinq#2927 opened (gate 106 slugs on current main; #2924 superseded, rest already on main via #2926); local PHPUnit not run (composer dist blocked)
