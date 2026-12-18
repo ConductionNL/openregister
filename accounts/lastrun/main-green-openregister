@@ -1,1 +1,1 @@
-2026-12-18T08:43:39Z rc-1 main-green-openregister: #16419 jest syntax + unit-size + deptrac fixes pushed (4f441f1509)
+2026-12-18T10:01:50Z jc-6 openregister#16431 (non-draft): lock bump webonyx/graphql-php 15.54.6 clears 1 of 2 composer advisories. Left: openai-php/client 0.19.2 pinned by llphant ^0.19.2 (needs llphant release), PHPUnit shards, phpstan, phpmd, psalm, Newman, ratchet; #16419 (jc-8) works the splits

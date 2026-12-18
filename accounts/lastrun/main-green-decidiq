@@ -1,1 +1,1 @@
-2026-12-18T09:42:40Z rc-3 rc-1 worked it 8 min ago (decidiq#3084); gate-7 waits .github#1118; released untouched
+2026-12-18T10:00:37Z jc-6 decidiq#3085 (non-draft): main PHPUnit risky test VotingRoundOpenGoldenTest, +2 @uses (VotingRoundWriter, RegisterOptions). Only gate-7 left, waits .github#1118
