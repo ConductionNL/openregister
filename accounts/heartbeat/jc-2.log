@@ -108,3 +108,4 @@
 2026-12-18T16:43:26Z jc-2 end main-green-stackiq #2834 coverage fix
 2026-12-18T16:43:38Z jc-2 continue
 2026-12-18T16:43:58Z jc-2 end main-green-pipelinq covered by #5356
+2026-12-18T16:44:10Z jc-2 idle: priority 3 and 10 lanes done, leased, waiting or covered by open PRs; 50-band cov-pw needs a ~10 min stack build with under 25 min left, so not started
