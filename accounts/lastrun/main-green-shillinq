@@ -1,1 +1,1 @@
-2026-12-18T10:57:51Z rc-3 no PR: shillinq main red only on maintainability-floor (interfacing 2.61 vs 2.77: PHP 20.2% of unit lines in 3+ param units vs 15.4%, ~7000 lines to move; independence is estimator .github#1116); coverage red already fixed by #4029; worklist in accounts/main-green/shillinq-floor-worklist.md, first lever DunningRunService/InventoryMobileScannerService/ManualMatchService/VATReturnService
+2026-12-18T11:08:31Z jc-3 shillinq PR (non-draft): InventoryMobileScannerService scope object, interfacing 2.61->2.63 of 2.77; worklist updated

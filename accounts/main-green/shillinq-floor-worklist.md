@@ -85,3 +85,6 @@ Largest single units with 3+ params (top 40: nloc params file:line unit):
 - 45 4 lib/Reporting/Schedule/ReportScheduleService.php:224 ReportScheduleService::validated
 - 45 3 lib/Service/WithdrawalService.php:422 WithdrawalService::isWithdrawable
 - 44 7 lib/BackgroundJob/LotExpiryAlertJob.php:285 LotExpiryAlertJob::ensureAlert
+
+## jc-3 2026-12-18T11:08:31Z (shillinq PR from feature/fix-main-green-shillinq-20261218-11)
+InventoryMobileScannerService done with a ScannerBatchScope value object (processOperation/applyMutation/... now 2 params): interfacing 2.61 -> 2.63 (floor 2.77). Pattern for the next ones: one readonly scope/context object per service run (object service, register, tenant, user, timestamp), and an array{...} shape for the one remaining argument. Next: DunningRunService (421 lines, transferToIncasso 4 params, materialiseWriteOffGl 5), ManualMatchService, VATReturnService (scanRubrieken, createReturn 5).
