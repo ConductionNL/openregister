@@ -92,7 +92,7 @@ use OCP\AppFramework\Db\Entity;
  * @method string|null getCause()
  * @method void setCause(?string $cause)
  * @method string|null getCauseRun()
- * @method int getId()
+ * @method int|null getId()
  * @method void setCauseRun(?string $causeRun)
  * @method void setFlowRun(?string $flowRun)
  * @method string|null getFlowNode()
