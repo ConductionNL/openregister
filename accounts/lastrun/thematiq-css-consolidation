@@ -1,1 +1,1 @@
-2026-12-18T22:23:44Z rc-7 #3572 core-apps 8 sets main vs branch: no added findings; 2 unannounced settings-nav changes (commonground section headings shrink to captions, kvk entries 2px tighter) to fix next; gate+lint green
+2026-12-18T23:09:31Z rc-4 pin-tab, launchpad-column and login lost-link slices pushed to thematiq#3572 (d7f1e3b86), vitest 3940/3940, probes identical; gate/core-apps/axe/screenshots not run (no composer vendor); next candidates: brand name/caption text, app-menu popover title row
