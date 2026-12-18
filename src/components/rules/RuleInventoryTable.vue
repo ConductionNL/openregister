@@ -126,20 +126,6 @@ export default {
 				{ key: 'enabled', label: t('openregister', 'On') },
 			]
 		},
-				{ key: 'kind', label: t('openregister', 'Kind') },
-				{
-					key: 'source',
-					label: t('openregister', 'Declared in'),
-					cellClass: 'cn-cell--wrap',
-				},
-				{
-					key: 'lastRun',
-					label: t('openregister', 'Last run'),
-					cellClass: 'cn-cell--wrap',
-				},
-				{ key: 'enabled', label: t('openregister', 'On') },
-			]
-		},
 	},
 
 	methods: {

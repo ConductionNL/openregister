@@ -255,29 +255,6 @@ export default {
 		webhookColumns() {
 			return webhookColumnList()
 		},
-				{ key: 'url', label: t('openregister', 'URL'), class: 'column-url' },
-				{
-					key: 'method',
-					label: t('openregister', 'Method'),
-					class: 'column-method',
-				},
-				{
-					key: 'enabled',
-					label: t('openregister', 'Status'),
-					class: 'column-status',
-				},
-				{
-					key: 'lastTriggeredAt',
-					label: t('openregister', 'Last triggered'),
-					class: 'column-last-triggered',
-				},
-				{
-					key: 'successRate',
-					label: t('openregister', 'Success rate'),
-					class: 'column-success-rate',
-				},
-			]
-		},
 
 		/**
 		 * Whether the webhook list is being fetched.
