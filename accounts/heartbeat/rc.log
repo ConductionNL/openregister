@@ -295,6 +295,7 @@
 2026-12-18T07:33:48Z rc-4 end demos-launchpad-mail-usecases-1218 pushed e044e10 to #347, READY queued
 2026-12-18T07:33:50Z rc-2 start
 2026-12-18T07:34:35Z rc-2 end env-green-thematiq-quality no code fix (floor red waits on .github#1116)
+2026-12-18T07:43:47Z rc-2 end main-green-larpinq pushed 2 refactors to larpinq#1373
 2026-12-18T07:41:23Z rc-3 start
 2026-12-18T07:41:54Z rc-3 end env-green-launchpad-frontend no code fix, launchpad main 2e51873 frontend all green
 2026-12-18T07:42:10Z rc-3 idle remaining free lanes (main-green-decidiq/openregister) worked by jc-7 within last 10 min, thematiq-quality just run by rc-2; no duplicate work
