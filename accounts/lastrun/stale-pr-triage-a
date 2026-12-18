@@ -1,1 +1,1 @@
-2026-12-18T07:10:47Z rc-7 openregister#14207 lock re-synced with npm 11 (24916d1c), CI rerunning; no other pre-10-Dec PRs left
+2026-12-18T09:15:07Z jc-8 openregister#14207 head 24916d1c passes bin/no-new-red.sh (rc=0), left to the merge routine; no other pre-10-Dec non-draft PRs in openregister,nextcloud-vue,integriq,hermiq besides the excluded ones
