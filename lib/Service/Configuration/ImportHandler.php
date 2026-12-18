@@ -3295,7 +3295,7 @@ class ImportHandler {
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	private function resolveSchemaComponentReferences(ImportRun $run, ImportComponent $component): void {
-		$schemaSlug = $component->data['slug'] ?? $component->key;
+		$schemaSlug = (string) ($component->data['slug'] ?? $component->key);
 		if ($this->isMissingFromSchemasMap(schemaSlug: $schemaSlug) === true) {
 			return;
 		}

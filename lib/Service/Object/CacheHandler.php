@@ -1894,7 +1894,7 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	 * @return array{name: string|null} The hit.
 	 */
 	private function takeDistributedName(string $key, array $envelope): array {
-		$this->rememberName(key: $key, entry: new CachedName(name: $envelope['n'], organisation: $envelope['o'], source: $envelope['s']));
+		$this->rememberName(key: (string) $key, entry: new CachedName(name: $envelope['n'], organisation: $envelope['o'], source: $envelope['s']));
 		$this->stats['name_hits']++;
 		$this->countLookups(cache: 'name', hit: true);
 		return ['name' => ($this->visibleNames(candidates: [$key => $envelope['n']])[$key] ?? null)];
@@ -2171,7 +2171,7 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 				return false;
 			}
 
-			$this->rememberName(key: $key, entry: new CachedName(name: $envelope['n'], organisation: $envelope['o'], source: $envelope['s']));
+			$this->rememberName(key: (string) $key, entry: new CachedName(name: $envelope['n'], organisation: $envelope['o'], source: $envelope['s']));
 			$run->candidates[$key] = $envelope['n'];
 			$this->stats['name_hits']++;
 			return true;
