@@ -333,3 +333,4 @@
 2026-12-18T08:42:30Z rc-7 end tables-proto-w10 #3468 partial (tables#94)
 2026-12-18T08:47:12Z rc-8 end build-officeeu-set external pin verified on main; waits on measure of #3565
 2026-12-18T08:46:24Z rc-1 end integriq-n1 own list closed; batch 1 waits on port branches; remaining free lanes were run by siblings in the last 15 min or are waiting on .github PRs (#1127, #1130, #1116); budget-light end
+2026-12-18T08:52:35Z rc-8 end main-green-shillinq shillinq#4029 non-draft: coverage 99.36->99.404% (+44 stmts, tests only) for main's only real red (PHPUnit coverage floor); main's 08:2xZ run otherwise red only on gate-122 (excluded) + Quality Report aggregate
