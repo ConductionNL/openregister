@@ -38,6 +38,41 @@ import { translate as t } from '@nextcloud/l10n'
 import { NcButton, NcNoteCard } from '@nextcloud/vue'
 import { runLifecycleAction } from '../../services/organisationLifecycle.js'
 
+/**
+ * What each lifecycle action does, in plain words.
+ *
+ * @spec exclude Pure text table for the lifecycle dialog.
+ * @return {object} The text per action
+ */
+function lifecycleTexts() {
+	return {
+		...reversibleLifecycleTexts(),
+		deprovision: t(
+			'openregister',
+			'Access ends at once and the data of the organisation is deleted when its retention period is over. This cannot be undone.',
+		),
+	}
+}
+
+/**
+ * The explanations of the lifecycle actions that can be undone.
+ *
+ * @spec exclude Pure text table for the lifecycle dialog.
+ * @return {{suspend: string, activate: string}} The texts per action
+ */
+function reversibleLifecycleTexts() {
+	return {
+		suspend: t(
+			'openregister',
+			'Members can no longer use this organisation and its API is blocked. Its data stays and it can be reactivated later.',
+		),
+		activate: t(
+			'openregister',
+			'Members can use this organisation and its API again.',
+		),
+	}
+}
+
 export default {
 	name: 'OrganisationLifecycleDialog',
 	components: { CnDialog, NcButton, NcNoteCard },
@@ -87,22 +122,7 @@ export default {
 		 * @return {string}
 		 */
 		text() {
-			return {
-				suspend: t(
-					'openregister',
-					'Members can no longer use this organisation and its API is blocked. Its data stays and it can be reactivated later.',
-				),
-
-				activate: t(
-					'openregister',
-					'Members can use this organisation and its API again.',
-				),
-
-				deprovision: t(
-					'openregister',
-					'Access ends at once and the data of the organisation is deleted when its retention period is over. This cannot be undone.',
-				),
-			}[this.action]
+			return lifecycleTexts()[this.action]
 		},
 
 		/**

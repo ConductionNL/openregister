@@ -118,15 +118,28 @@ class PublicFormPageController extends Controller {
 		$response->setHeaderTitle($form['title'] ?? $this->l10n->t('Form'));
 		$response->setFooterVisible(false);
 
-		// Nextcloud answers noindex on every page; only a form that declares it may be indexed lifts that.
-		if (($form['indexable'] ?? null) === true) {
-			$response->addHeader(self::ROBOTS_HEADER, self::INDEX);
-		}
-
-		if (($form['indexable'] ?? null) === false) {
-			$response->addHeader(self::ROBOTS_HEADER, self::NOINDEX);
-		}
+		$this->addRobotsHeader(response: $response, indexable: ($form['indexable'] ?? null));
 
 		return $response;
 	}//end show()
+
+	/**
+	 * Say whether the page may be indexed, when the form declares it.
+	 *
+	 * Nextcloud answers noindex on every page; only a form that declares it may be indexed lifts that.
+	 *
+	 * @param PublicTemplateResponse $response  The response to mark
+	 * @param mixed                  $indexable The form's declared flag, or null when undeclared
+	 *
+	 * @return void
+	 */
+	private function addRobotsHeader(PublicTemplateResponse $response, mixed $indexable): void {
+		if ($indexable === true) {
+			$response->addHeader(self::ROBOTS_HEADER, self::INDEX);
+		}
+
+		if ($indexable === false) {
+			$response->addHeader(self::ROBOTS_HEADER, self::NOINDEX);
+		}
+	}//end addRobotsHeader()
 }//end class

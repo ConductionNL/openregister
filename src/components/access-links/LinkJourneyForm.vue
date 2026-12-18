@@ -131,17 +131,27 @@ export default {
 			this.error = ''
 			this.notice = ''
 			try {
-				const response = await axios.post(
-					this.journeyUrl,
-					{ answers: this.answers },
-					this.requestOptions,
-				)
-				this.applySaved(response.data)
+				this.applySaved(await this.postAnswers())
 			} catch (e) {
 				this.error = refusalMessage(e)
 			} finally {
 				this.busy = false
 			}
+		},
+
+		/**
+		 * Post the answers.
+		 *
+		 * @return {Promise<object>} The server's response data
+		 * @spec exclude helper of save
+		 */
+		async postAnswers() {
+			const response = await axios.post(
+				this.journeyUrl,
+				{ answers: this.answers },
+				this.requestOptions,
+			)
+			return response.data
 		},
 
 		/**

@@ -436,26 +436,23 @@ class FlowWebhookController extends Controller {
 	}//end rendered()
 
 	/**
-	 * The answer's body as JSON-shaped data: a plain object answers its public fields, as json_encode would.
+	 * A rendered body as a value JSONResponse encodes the same way.
+	 *
+	 * An expression yields JSON values; any other object is encoded as its
+	 * public properties, which is what json_encode() makes of it, and a
+	 * resource has no JSON form.
 	 *
 	 * @param mixed $body The rendered body.
 	 *
-	 * @return \JsonSerializable|\stdClass|array|scalar|null
+	 * @return array<array-key, mixed>|string|int|float|bool|\stdClass|\JsonSerializable|null
 	 */
-	private static function jsonBody(mixed $body): mixed {
-		if (is_array($body) === true || is_scalar($body) === true || $body === null) {
-			return $body;
-		}
-
-		if ($body instanceof \JsonSerializable || $body instanceof \stdClass) {
-			return $body;
-		}
-
-		if (is_object($body) === true) {
-			return get_object_vars($body);
-		}
-
-		return null;
+	private static function jsonBody(mixed $body): array|string|int|float|bool|\stdClass|\JsonSerializable|null {
+		return match (true) {
+			$body === null, is_scalar($body) === true, is_array($body) === true => $body,
+			$body instanceof \stdClass, $body instanceof \JsonSerializable => $body,
+			is_object($body) === true => get_object_vars($body),
+			default => null,
+		};
 	}//end jsonBody()
 
 	/**

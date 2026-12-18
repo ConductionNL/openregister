@@ -111,13 +111,22 @@ export default {
 				this.apply(response.data)
 				showSuccess(this.t('openregister', 'Configuration saved'))
 			} catch (error) {
-				showError(
-					error?.response?.data?.error
-						|| this.t('openregister', 'Failed to save configuration.'),
-				)
+				showError(this.saveErrorText(error))
 			} finally {
 				this.saving = false
 			}
+		},
+
+		/**
+		 * @spec exclude error text plumbing for the save call
+		 * @param {object} error The failed request.
+		 * @return {string} What to tell the administrator.
+		 */
+		saveErrorText(error) {
+			return (
+				error?.response?.data?.error
+				|| this.t('openregister', 'Failed to save configuration.')
+			)
 		},
 	},
 }

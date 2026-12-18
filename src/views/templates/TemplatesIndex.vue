@@ -94,6 +94,7 @@ import OffsetPager from '../../components/shared/OffsetPager.vue'
 import { displayDateTime } from '../../services/displayDateTime.js'
 import { refreshAction } from '../../services/menuActions.js'
 import { offsetPaging } from '../offsetPaging.js'
+import { wrappedColumn } from '../wrappedColumn.js'
 
 /**
  * Main view for managing templates
@@ -134,17 +135,9 @@ export default {
 		 */
 		columns() {
 			return [
-				{
-					key: 'name',
-					label: t('openregister', 'Name'),
-					cellClass: 'cn-cell--wrap',
-				},
+				wrappedColumn('name', t('openregister', 'Name')),
 				{ key: 'type', label: t('openregister', 'Type') },
-				{
-					key: 'description',
-					label: t('openregister', 'Description'),
-					cellClass: 'cn-cell--wrap',
-				},
+				wrappedColumn('description', t('openregister', 'Description')),
 				{ key: 'updatedAt', label: t('openregister', 'Updated at') },
 			]
 		},

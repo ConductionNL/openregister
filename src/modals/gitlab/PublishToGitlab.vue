@@ -165,18 +165,28 @@ export default {
 			}
 			this.beginPublish()
 			try {
-				const data = await postToGitlab(
-					this.configuration.id,
-					gitlabPublishBody(this),
-				)
-				this.successMessage = publishedMessage(data)
-				await configurationStore.refreshConfigurationList()
+				await this.sendPublish()
 			} catch (e) {
 				this.error =
 					e.message || t('openregister', 'Failed to publish configuration')
 			} finally {
 				this.loading = false
 			}
+		},
+
+		/**
+		 * Post the publish request, show its outcome and refresh the list.
+		 *
+		 * @return {Promise<void>}
+		 * @spec exclude helper of publish
+		 */
+		async sendPublish() {
+			const data = await postToGitlab(
+				this.configuration.id,
+				gitlabPublishBody(this),
+			)
+			this.successMessage = publishedMessage(data)
+			await configurationStore.refreshConfigurationList()
 		},
 
 		/**

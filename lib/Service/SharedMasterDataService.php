@@ -119,9 +119,9 @@ class SharedMasterDataService implements SharedMasterDataServiceInterface {
 	 */
 	private function declarations(): array {
 		self::$declarationMemo ??= new WeakMap();
-		$memo = self::$declarationMemo[$this->db] ?? null;
-		if ($memo !== null) {
-			return $memo;
+		$memoised = (self::$declarationMemo[$this->db] ?? null);
+		if ($memoised !== null) {
+			return $memoised;
 		}
 
 		$declarations = [

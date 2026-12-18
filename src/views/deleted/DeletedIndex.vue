@@ -289,6 +289,54 @@ function sameFilters(apiFilters, current) {
 	)
 }
 
+/**
+ * A column that keeps to the constrained width.
+ *
+ * @spec exclude list-view table layout
+ * @param {string} key The row field
+ * @param {string} label The header text
+ * @return {object} The CnDataTable column
+ */
+function constrainedColumn(key, label) {
+	return { key, label, class: 'tableColumnConstrained' }
+}
+
+/**
+ * The columns that say which object was deleted.
+ *
+ * @spec exclude list-view table layout
+ * @return {Array<object>} The CnDataTable columns
+ */
+function identityColumns() {
+	return [
+		{
+			key: 'title',
+			label: t('openregister', 'Title'),
+			cellClass: 'cn-cell--wrap',
+		},
+		constrainedColumn('register', t('openregister', 'Register')),
+		constrainedColumn('schema', t('openregister', 'Schema')),
+	]
+}
+
+/**
+ * The columns that say when and by whom it was deleted and when it may go.
+ *
+ * @spec exclude list-view table layout
+ * @return {Array<object>} The CnDataTable columns
+ */
+function retentionColumns() {
+	return [
+		{ key: 'deleted', label: t('openregister', 'Deleted date') },
+		{ key: 'deletedBy', label: t('openregister', 'Deleted by') },
+		{
+			key: 'destroyableFrom',
+			label: t('openregister', 'Destroyable from'),
+		},
+		constrainedColumn('daysLeft', t('openregister', 'Days left')),
+	]
+}
+
 export default {
 	name: 'DeletedIndex',
 	components: {
@@ -334,34 +382,7 @@ export default {
 		 * @return {Array<object>} The CnDataTable columns
 		 */
 		columns() {
-			return [
-				{
-					key: 'title',
-					label: t('openregister', 'Title'),
-					cellClass: 'cn-cell--wrap',
-				},
-				{
-					key: 'register',
-					label: t('openregister', 'Register'),
-					class: 'tableColumnConstrained',
-				},
-				{
-					key: 'schema',
-					label: t('openregister', 'Schema'),
-					class: 'tableColumnConstrained',
-				},
-				{ key: 'deleted', label: t('openregister', 'Deleted date') },
-				{ key: 'deletedBy', label: t('openregister', 'Deleted by') },
-				{
-					key: 'destroyableFrom',
-					label: t('openregister', 'Destroyable from'),
-				},
-				{
-					key: 'daysLeft',
-					label: t('openregister', 'Days left'),
-					class: 'tableColumnConstrained',
-				},
-			]
+			return [...identityColumns(), ...retentionColumns()]
 		},
 
 		/**

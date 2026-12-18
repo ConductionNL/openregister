@@ -132,6 +132,7 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogue;
  * @uses \OCA\OpenRegister\Service\File\FileUpload
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetDeclaredPreference
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ExampleSetInstallerTailW12Test extends ExampleSetTestCase {
 
 	protected function setUp(): void {

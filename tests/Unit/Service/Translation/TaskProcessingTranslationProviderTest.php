@@ -43,6 +43,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Translation\GlossaryService
  * @uses \OCA\OpenRegister\Service\Translation\GlossaryMatch
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class TaskProcessingTranslationProviderTest extends TestCase {
 
 	/**

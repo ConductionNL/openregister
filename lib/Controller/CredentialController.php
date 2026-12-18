@@ -1654,8 +1654,8 @@ class CredentialController extends Controller {
 		$object = $this->loadCredential(id: $id);
 
 		$refusal = $this->refuseManagement(object: $object, uid: $uid);
-		if ($refusal !== null) {
-			return $refusal;
+		if ($refusal !== null || $object === null) {
+			return ($refusal ?? new JSONResponse(['message' => 'Forbidden'], Http::STATUS_FORBIDDEN));
 		}
 
 		if ($object === null) {

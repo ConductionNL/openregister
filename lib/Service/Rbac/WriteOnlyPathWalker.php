@@ -166,9 +166,7 @@ final class WriteOnlyPathWalker {
 		// Deliberately never logs the value — only that a restore happened.
 		$this->logPath(message: '[PropertyRbacHandler] Preserved omitted write-only value on save', path: $stored->path);
 
-		$slot = &$this->slotAt(node: $prepared, segments: $segments);
-		$slot = $stored->value;
-		unset($slot);
+		$this->assignAt(node: $prepared, leaf: ['segments' => $segments, 'value' => $stored->value]);
 		return $prepared;
 	}//end restore()
 
@@ -235,26 +233,25 @@ final class WriteOnlyPathWalker {
 	}//end canHold()
 
 	/**
-	 * Descend the segments, creating an absent or null parent, and hand back the leaf's slot.
+	 * Descend the segments, creating an absent or null parent, and write the value at the leaf.
 	 *
 	 * Only called once canHold() said every parent can hold a child.
 	 *
-	 * @param array              $node     The payload the slot is found or created in.
-	 * @param array<int, string> $segments The path segments, at least one.
+	 * @param array                                              $node The payload the value is written into.
+	 * @param array{segments: array<int, string>, value: mixed} $leaf The path segments (at least one) and the value to write.
 	 *
-	 * @return mixed A reference to the leaf's slot.
-	 *
-	 * @psalm-suppress UnusedReturnValue psalm does not see the `$slot = &$this->slotAt()` reference binding in restore() as a use.
+	 * @return void
 	 */
-	private function &slotAt(array &$node, array $segments): mixed {
+	private function assignAt(array &$node, array $leaf): void {
 		$cursor = &$node;
-		foreach ($segments as $segment) {
+		foreach ($leaf['segments'] as $segment) {
 			$cursor[$segment] = ($cursor[$segment] ?? []);
 			$cursor = &$cursor[$segment];
 		}
 
-		return $cursor;
-	}//end slotAt()
+		$cursor = $leaf['value'];
+		unset($cursor);
+	}//end assignAt()
 
 	/**
 	 * Debug-log one path; never the value at it.

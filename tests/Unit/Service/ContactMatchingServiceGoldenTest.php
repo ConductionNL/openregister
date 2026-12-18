@@ -112,6 +112,7 @@ class ContactMatchingServiceGoldenTest extends TestCase {
 		);
 
 		$linkedSchema = new Schema();
+		$linkedSchema->setId(2);
 		$linkedSchema->setConfiguration(['linkedTypes' => $linked === true ? ['contacts'] : []]);
 		$schemas = $this->createMock(SchemaMapper::class);
 		$schemas->method('findAll')->willReturn([$linkedSchema]);
@@ -127,6 +128,7 @@ class ContactMatchingServiceGoldenTest extends TestCase {
 			}
 		);
 		$registers = $this->createMock(RegisterMapper::class);
+		$registers->method('getAllRegisterIdsWithSchema')->willReturn([1]);
 		$registers->method('find')->willReturnCallback(
 			function ($id) {
 				if ($id === 9) {

@@ -2500,15 +2500,23 @@ export default {
 			try {
 				const all = await fetchJson(target.url)
 				if (all === undefined || this.formData !== before) return
-				this.applyTranslations(
-					all,
-					target.keys.filter(
-						(key) => this.formData[key] === original[key],
-					),
-				)
+				const keys = this.unchangedKeys(target.keys, original)
+				this.applyTranslations(all, keys)
 			} catch {
 				// Keep the record as the page holds it.
 			}
+		},
+
+		/**
+		 * The keys whose form value still equals the original one.
+		 *
+		 * @param {string[]} keys The keys to look at.
+		 * @param {object} original The form as it was.
+		 * @return {string[]} The unchanged keys.
+		 * @spec exclude helper of loadAllTranslations
+		 */
+		unchangedKeys(keys, original) {
+			return keys.filter((key) => this.formData[key] === original[key])
 		},
 
 		/**
@@ -2524,21 +2532,40 @@ export default {
 		translationTarget(item) {
 			const ids = recordIdsOf(item)
 			const keys = translatableKeys(this.currentSchema)
-			if (
-				!hasRecordIds(ids)
-				|| keys.length === 0
-				|| this.registerLanguages.length < 2
-			) {
+			if (!this.canTranslate(ids, keys)) {
 				return null
 			}
-			const { registerId, schemaId, objectId } = ids
-			return {
-				url: generateUrl(
-					`/apps/openregister/api/objects/${registerId}/${schemaId}/${objectId}?_translations=all`,
-				),
+			return { url: this.translationsUrl(ids), keys }
+		},
 
-				keys,
-			}
+		/**
+		 * Whether a record can be read with every language.
+		 *
+		 * @param {object} ids The record's ids.
+		 * @param {string[]} keys The translatable keys.
+		 * @return {boolean} True when it can.
+		 * @spec exclude helper of translationTarget
+		 */
+		canTranslate(ids, keys) {
+			return (
+				hasRecordIds(ids)
+				&& keys.length > 0
+				&& this.registerLanguages.length >= 2
+			)
+		},
+
+		/**
+		 * The URL of a record with every language.
+		 *
+		 * @param {object} ids The record's ids.
+		 * @return {string} The URL.
+		 * @spec exclude helper of translationTarget
+		 */
+		translationsUrl(ids) {
+			const { registerId, schemaId, objectId } = ids
+			return generateUrl(
+				`/apps/openregister/api/objects/${registerId}/${schemaId}/${objectId}?_translations=all`,
+			)
 		},
 
 		/**
@@ -2692,23 +2719,45 @@ export default {
 		 */
 		async storeObject(dataToSave) {
 			const type = `${this.currentRegister.id}-${this.currentSchema.id}`
+			this.registerStoreType(type)
+			const data = await objectStore.saveObject(type, dataToSave)
+			if (!data) {
+				throw new Error(this.saveFailureMessage(type))
+			}
+			objectStore.setObjectItem(data)
+			await this.refreshSavedObjectLists()
+			return data
+		},
+
+		/**
+		 * Register the current register and schema as an object type.
+		 *
+		 * @param {string} type The object type key.
+		 * @return {void}
+		 * @spec exclude helper of storeObject
+		 */
+		registerStoreType(type) {
 			objectStore.registerObjectType(
 				type,
 				this.currentSchema.id,
 				this.currentRegister.id,
 			)
-			const data = await objectStore.saveObject(type, dataToSave)
-			if (!data) {
-				// The store answers a refused save with null and keeps the
-				// server's reason (naming the property) until its next request.
-				throw new Error(
-					objectStore.errors?.[type]?.message
-						|| t('openregister', 'Failed to save object'),
-				)
-			}
-			objectStore.setObjectItem(data)
-			await this.refreshSavedObjectLists()
-			return data
+		},
+
+		/**
+		 * The reason a save was refused. The store answers a refused save with
+		 * null and keeps the server's reason (naming the property) until its
+		 * next request.
+		 *
+		 * @param {string} type The object type key.
+		 * @return {string} The message.
+		 * @spec exclude helper of storeObject
+		 */
+		saveFailureMessage(type) {
+			return (
+				objectStore.errors?.[type]?.message
+				|| t('openregister', 'Failed to save object')
+			)
 		},
 
 		/**
@@ -3116,17 +3165,29 @@ export default {
 			if (!property) {
 				return `Property '${key}' is not defined in the current schema. This property exists in the object but is not part of the schema definition.`
 			}
-			const check = {
+			return (
+				firstPropertyProblem(this.propertyCheck(key, value))
+				|| `Property '${key}' has an invalid value`
+			)
+		},
+
+		/**
+		 * The input of the property problem check.
+		 *
+		 * @param {string} key The property key.
+		 * @param {unknown} value The value.
+		 * @return {object} The check input.
+		 * @spec exclude helper of getPropertyErrorMessage
+		 */
+		propertyCheck(key, value) {
+			const property = this.currentSchema?.properties?.[key]
+			return {
 				key,
 				value,
 				property,
 				required: this.isRequiredProperty(key, property),
 				isValidDate: (v) => this.isValidDate(v),
 			}
-			return (
-				firstPropertyProblem(check)
-				|| `Property '${key}' has an invalid value`
-			)
 		},
 
 		/**

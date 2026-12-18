@@ -23,7 +23,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db\SchemaMapper;
 
 use Closure;
-use LogicException;
 use Exception;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Rules\NamedConditionLibrary;
@@ -89,8 +88,6 @@ final class RelativeTimeCalendarCheck {
 	 * The `$age` evaluation, built on first use when it was deferred.
 	 *
 	 * @return RelativeTimeEvaluation
-	 *
-	 * @throws LogicException When called without an evaluation; check() returns before that.
 	 */
 	private function evaluation(): RelativeTimeEvaluation {
 		if ($this->time instanceof Closure) {
@@ -98,7 +95,7 @@ final class RelativeTimeCalendarCheck {
 		}
 
 		if ($this->time === null) {
-			throw new LogicException('No relative time evaluation to check against.');
+			throw new \LogicException('A relative-time check without an evaluation cannot evaluate');
 		}
 
 		return $this->time;

@@ -112,6 +112,7 @@ use OCA\OpenRegister\Tests\Unit\Service\Object\Support\ObjectServiceFactory;
  * @uses \OCA\OpenRegister\Contract\SearchOptions
  * @uses \OCA\OpenRegister\Service\SearchMeasurement
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ObjectServiceSearchPaginatedGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/object-service-search-paginated-golden.json';

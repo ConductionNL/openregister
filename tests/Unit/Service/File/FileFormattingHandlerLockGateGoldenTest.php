@@ -53,6 +53,7 @@ use Psr\Log\AbstractLogger;
  * @uses   \OCA\OpenRegister\Service\File\FileLockEnvelope
  * @uses   \OCA\OpenRegister\Service\File\FileSession
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class FileFormattingHandlerLockGateGoldenTest extends TestCase {
 
 	private const LOCK = ['type' => 'user', 'scope' => 'exclusive', 'owner' => 'alice', 'createdAt' => '~', 'expiresAt' => '~'];

@@ -193,7 +193,7 @@ class ExtendInputNode extends ObjectNodeBase implements
 	 */
 	#[\Override]
 	public function validateConfig(array $config): void {
-		$this->assertNamed(properties: $this->namedProperties(config: $config));
+		$this->requireFields(properties: $this->namedProperties(config: $config));
 	}//end validateConfig()
 
 	/**
@@ -290,13 +290,13 @@ class ExtendInputNode extends ObjectNodeBase implements
 	 */
 	private function properties(array $config): array {
 		$properties = $this->namedProperties(config: $config);
-		$this->assertNamed(properties: $properties);
+		$this->requireFields(properties: $properties);
 
-		return array_values(array_unique($properties));
+		return $properties;
 	}//end properties()
 
 	/**
-	 * The non-empty field paths the configuration names, in order and with repeats.
+	 * The field paths the configuration names, trimmed and without duplicates; none when it names none.
 	 *
 	 * @param array $config The step configuration.
 	 *
@@ -313,23 +313,23 @@ class ExtendInputNode extends ObjectNodeBase implements
 			}
 		}
 
-		return $properties;
+		return array_values(array_unique($properties));
 	}//end namedProperties()
 
 	/**
 	 * Refuse a configuration that names no field.
 	 *
-	 * @param array<int, string> $properties The named field paths.
+	 * @param array<int, string> $properties The field paths named.
 	 *
 	 * @return void
 	 *
 	 * @throws UnexpectedValueException When no field is named.
 	 */
-	private function assertNamed(array $properties): void {
+	private function requireFields(array $properties): void {
 		if ($properties === []) {
 			throw new UnexpectedValueException($this->presentation->l10n->t('An extend-references step needs the fields to extend.'));
 		}
-	}//end assertNamed()
+	}//end requireFields()
 
 	/**
 	 * The configured fields as given: a list, or a comma-separated text split into one.

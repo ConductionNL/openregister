@@ -87,7 +87,8 @@ interface SettingsSectionWriterInterface {
 	 *
 	 * @param array $data Organisation settings data
 	 *
-	 * @return array Updated organisation settings, or the pending write when drafting is on.
+	 * @return array<string, mixed> Updated organisation settings, or the pending
+	 *                              write when the settings facade stages it.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
 	 */

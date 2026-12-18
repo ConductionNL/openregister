@@ -167,7 +167,9 @@ interface RegisterInterface extends JsonSerializable {
 	 *
 	 * Prepares the entity data for JSON serialization
 	 *
-	 * @return array<string, mixed> The register by field name (RegisterJson fixes the keys and their order)
+	 * The keys are listed in RegisterJson, which builds the array.
+	 *
+	 * @return array<string, mixed> Array of serializable entity data
 	 */
 	#[\Override]
 	public function jsonSerialize(): array;

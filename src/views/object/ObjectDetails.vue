@@ -933,19 +933,40 @@ function isPlainObject(value) {
  */
 function lockNoticeText(lock) {
 	const date = lockExpiry(lock)
-	if (lock.process) {
-		return date
-			? t(
-					'openregister',
-					'This object is locked by {user} for process {process} until {date}',
-					{ user: lock.user, process: lock.process, date },
-				)
-			: t(
-					'openregister',
-					'This object is locked by {user} for process {process}',
-					{ user: lock.user, process: lock.process },
-				)
-	}
+	return lock.process ? processLockNotice(lock, date) : plainLockNotice(lock, date)
+}
+
+/**
+ * The lock notice for a lock taken for a process.
+ *
+ * @spec exclude presentation helper
+ * @param {object} lock The lock.
+ * @param {string} date The expiry text, or ''.
+ * @return {string} The notice.
+ */
+function processLockNotice(lock, date) {
+	return date
+		? t(
+				'openregister',
+				'This object is locked by {user} for process {process} until {date}',
+				{ user: lock.user, process: lock.process, date },
+			)
+		: t(
+				'openregister',
+				'This object is locked by {user} for process {process}',
+				{ user: lock.user, process: lock.process },
+			)
+}
+
+/**
+ * The lock notice for a lock taken without a process.
+ *
+ * @spec exclude presentation helper
+ * @param {object} lock The lock.
+ * @param {string} date The expiry text, or ''.
+ * @return {string} The notice.
+ */
+function plainLockNotice(lock, date) {
 	return date
 		? t('openregister', 'This object is locked by {user} until {date}', {
 				user: lock.user,
@@ -1045,6 +1066,92 @@ function translationSchema(ctx) {
 async function readHandoffs(ctx) {
 	const { data } = await axios.get(generateUrl(handoffsPath(ctx)))
 	return Array.isArray(data?.handoffs) ? data.handoffs : []
+}
+
+/**
+ * The API path of a lock action on one record.
+ *
+ * @spec exclude URL builder
+ * @param {{register: string|number, schema: string|number, id: string}} ctx The record.
+ * @param {string} action `unlock` or `lock/break`.
+ * @return {string} The path.
+ */
+function lockActionPath(ctx, action) {
+	const parts = [ctx.register, ctx.schema, ctx.id].map(encodeURIComponent)
+	return `/apps/openregister/api/v1/objects/${parts.join('/')}/${action}`
+}
+
+/**
+ * The record with its lock cleared.
+ *
+ * @spec exclude pure record transform
+ * @param {object} item The record.
+ * @return {object} The unlocked copy.
+ */
+function unlockedItem(item) {
+	return {
+		...item,
+		locked: null,
+		'@self': { ...(item['@self'] || {}), locked: null },
+	}
+}
+
+/**
+ * The query that counts the open flow tasks anchored on a record.
+ *
+ * @spec exclude request builder
+ * @param {{id: string|number}} context The record's context.
+ * @return {object} The query params.
+ */
+function openTasksParams(context) {
+	return {
+		objectUuid: String(context.id),
+		scope: 'all',
+		isTerminal: 'false',
+		limit: 1,
+	}
+}
+
+/**
+ * Ask the server how many open flow tasks a record has.
+ *
+ * @spec exclude request helper
+ * @param {{id: string|number}} context The record's context.
+ * @return {Promise<number|null>} The count, or null when the read failed.
+ */
+async function fetchOpenTaskCount(context) {
+	try {
+		const { data } = await axios.get(
+			generateUrl('/apps/openregister/api/v1/flow-tasks'),
+			{ params: openTasksParams(context) },
+		)
+		return Number(data?.total) || 0
+	} catch {
+		return null
+	}
+}
+
+/**
+ * Tell the user the translations could not be saved.
+ *
+ * @spec exclude presentation helper
+ * @return {void}
+ */
+function showTranslationSaveError() {
+	showError(
+		t('openregister', 'The translations could not be saved on the object.'),
+	)
+}
+
+/**
+ * Tell the user a request failed.
+ *
+ * @spec exclude presentation helper
+ * @param {object} error The thrown error.
+ * @return {void}
+ */
+function showFailure(error) {
+	showError(t('openregister', 'Failed: {error}', { error: failureMessage(error) }))
 }
 
 /**
@@ -1564,6 +1671,17 @@ export default {
 					provider: handoff.provider || handoff.kind,
 				})
 			}
+			return this.waitingHandoffLabel(handoff)
+		},
+
+		/**
+		 * The label of a handoff that no installed app can take yet.
+		 *
+		 * @param {object} handoff An entry of offeredHandoffs
+		 * @spec exclude presentation helper
+		 * @return {string}
+		 */
+		waitingHandoffLabel(handoff) {
 			if (handoff.state === 'queued') {
 				return t(
 					'openregister',
@@ -1613,11 +1731,7 @@ export default {
 				showSuccess(handoffDoneMessage(data, handoff))
 				await this.reloadAfterHandoff()
 			} catch (error) {
-				showError(
-					t('openregister', 'Failed: {error}', {
-						error: failureMessage(error),
-					}),
-				)
+				showFailure(error)
 				await this.loadHandoffs()
 			}
 		},
@@ -1659,17 +1773,8 @@ export default {
 			const action = breaksLock(this.lockInfo, getCurrentUser())
 				? 'lock/break'
 				: 'unlock'
-			await axios.post(
-				generateUrl(
-					`/apps/openregister/api/v1/objects/${encodeURIComponent(ctx.register)}/${encodeURIComponent(ctx.schema)}/${encodeURIComponent(ctx.id)}/${action}`,
-				),
-			)
-			const item = objectStore.objectItem
-			objectStore.setObjectItem({
-				...item,
-				locked: null,
-				'@self': { ...(item['@self'] || {}), locked: null },
-			})
+			await axios.post(generateUrl(lockActionPath(ctx, action)))
+			objectStore.setObjectItem(unlockedItem(objectStore.objectItem))
 		},
 
 		/**
@@ -1742,18 +1847,25 @@ export default {
 			if (!target || !withTranslations(objectStore.objectItem, result)) {
 				return
 			}
-			const updated = await this.translatedRecord(target, result)
-			const saved = updated ? await this.saveLiveRecord(target, updated) : null
+			const saved = await this.saveTranslated(target, result)
 			if (saved) {
 				objectStore.setObjectItem(saved)
 				return
 			}
-			showError(
-				t(
-					'openregister',
-					'The translations could not be saved on the object.',
-				),
-			)
+			showTranslationSaveError()
+		},
+
+		/**
+		 * Build the translated record and save it.
+		 *
+		 * @param {{ctx: object, uuid: string}} target The record.
+		 * @param {object} result The bulk-translate answer.
+		 * @spec exclude helper of saveTranslations
+		 * @return {Promise<object|null>} The saved record, or null.
+		 */
+		async saveTranslated(target, result) {
+			const updated = await this.translatedRecord(target, result)
+			return updated ? await this.saveLiveRecord(target, updated) : null
 		},
 
 		/**
@@ -1870,6 +1982,18 @@ export default {
 				return
 			}
 
+			this.applyFollowFacts(address, { schema, can })
+		},
+
+		/**
+		 * Keep what the schema and the record say about following.
+		 *
+		 * @param {object} address The record's address.
+		 * @param {{schema: object, can: object|null}} facts The record's schema and `@self.can`.
+		 * @spec exclude helper of loadFollowContext
+		 * @return {void}
+		 */
+		applyFollowFacts(address, { schema, can }) {
 			this.followContext = {
 				id: address.id,
 				notifies: schemaNotifiesWatchers(schema),
@@ -1997,22 +2121,7 @@ export default {
 				return
 			}
 
-			try {
-				const { data } = await axios.get(
-					generateUrl('/apps/openregister/api/v1/flow-tasks'),
-					{
-						params: {
-							objectUuid: String(context.id),
-							scope: 'all',
-							isTerminal: 'false',
-							limit: 1,
-						},
-					},
-				)
-				this.openTaskCount = Number(data?.total) || 0
-			} catch {
-				this.openTaskCount = null
-			}
+			this.openTaskCount = await fetchOpenTaskCount(context)
 		},
 
 		/**

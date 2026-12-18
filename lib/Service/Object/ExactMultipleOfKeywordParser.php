@@ -35,12 +35,15 @@ use Opis\JsonSchema\Parsers\SchemaParser;
  */
 final class ExactMultipleOfKeywordParser extends MultipleOfKeywordParser {
 	/**
-	 * A parser for one keyword.
+	 * Constructor.
 	 *
-	 * @param string $keyword The keyword it parses (`multipleOf`).
+	 * Declared here, not inherited from opis's trait, so static analysis sees
+	 * an ordinary constructor on this class.
+	 *
+	 * @param string $keyword The keyword this parser reads (`multipleOf`).
 	 */
 	public function __construct(string $keyword) {
-		parent::__construct(keyword: $keyword);
+		$this->keyword = $keyword;
 	}//end __construct()
 
 	/**

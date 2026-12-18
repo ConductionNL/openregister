@@ -110,11 +110,21 @@ export async function runCode(request, options = {}) {
 	} catch (error) {
 		throw failureOf(error, run)
 	} finally {
-		clearTimeout(run.timer)
-		run.controller.abort()
-		if (!run.isolate.isDisposed) {
-			run.isolate.dispose()
-		}
+		disposeRun(run)
+	}
+}
+
+/**
+ * Stop a run's timer and fetches and free its isolate.
+ *
+ * @param {{timer: object, controller: AbortController, isolate: object}} run The run
+ * @return {void}
+ */
+function disposeRun(run) {
+	clearTimeout(run.timer)
+	run.controller.abort()
+	if (!run.isolate.isDisposed) {
+		run.isolate.dispose()
 	}
 }
 
@@ -324,25 +334,37 @@ function deadlineOf(run) {
  */
 function itemsOf(output, run) {
 	if (!Array.isArray(output)) {
-		throw new RunError(
-			run.mode === 'allItems'
-				? 'the code must return a list of items'
-				: 'the code returned no items',
-			run.logs,
-		)
+		throw new RunError(notAListReason(run), run.logs)
 	}
-	if (
-		output.some(
-			(item) =>
-				item === null || typeof item !== 'object' || Array.isArray(item),
-		)
-	) {
+	if (output.some(isNotAnObject)) {
 		throw new RunError(
 			'the code returned an item that is not an object',
 			run.logs,
 		)
 	}
 	return output
+}
+
+/**
+ * Why a result that is not a list is refused.
+ *
+ * @param {{mode: string}} run The run
+ * @return {string} The reason
+ */
+function notAListReason(run) {
+	return run.mode === 'allItems'
+		? 'the code must return a list of items'
+		: 'the code returned no items'
+}
+
+/**
+ * Whether a value is not a plain object.
+ *
+ * @param {unknown} item The value
+ * @return {boolean} True when it is not an object
+ */
+function isNotAnObject(item) {
+	return item === null || typeof item !== 'object' || Array.isArray(item)
 }
 
 /**

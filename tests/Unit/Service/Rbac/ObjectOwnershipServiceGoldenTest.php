@@ -117,6 +117,7 @@ use Throwable;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ObjectOwnershipServiceGoldenTest extends TestCase {
 
 	private IUserSession $userSession;

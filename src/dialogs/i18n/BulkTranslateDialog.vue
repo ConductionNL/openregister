@@ -120,6 +120,54 @@ import { draftedAndSkipped } from '../../views/object/objectTranslation.js'
  *
  * @spec openspec/changes/ai-translation-with-a-glossary/tasks.md
  */
+/**
+ * Whether a skip reason is the translation provider failing.
+ *
+ * @spec exclude UI display helper for the bulk-translate result.
+ * @param {string} reason The reason code
+ * @return {boolean} True for a provider failure
+ */
+function isProviderFailure(reason) {
+	return (
+		reason.startsWith('provider-error') || reason === 'provider-returned-empty'
+	)
+}
+
+/**
+ * The skip reasons the server is known to give, in words.
+ *
+ * @spec exclude UI display helper for the bulk-translate result.
+ * @return {object} The text by reason code
+ */
+function knownSkipReasons() {
+	return {
+		'no-source-value': t('openregister', 'No text in the source language.'),
+		'target-slot-already-filled': t(
+			'openregister',
+			'Already has a text in the target language.',
+		),
+		'encrypted-at-rest': t(
+			'openregister',
+			'Stored encrypted, so it is not sent for translation.',
+		),
+	}
+}
+
+/**
+ * The text to show for a failed bulk translate.
+ *
+ * @spec exclude UI display helper for the bulk-translate result.
+ * @param {Error} e The failure
+ * @return {string} The text
+ */
+function errorTextOf(e) {
+	return (
+		e?.response?.data?.error
+		?? e?.message
+		?? t('openregister', 'The translation failed.')
+	)
+}
+
 export default {
 	name: 'BulkTranslateDialog',
 
@@ -293,31 +341,13 @@ export default {
 		 * @spec openspec/changes/ai-translation-with-a-glossary/tasks.md
 		 */
 		reasonText(reason) {
-			if (
-				reason.startsWith('provider-error')
-				|| reason === 'provider-returned-empty'
-			) {
+			if (isProviderFailure(reason)) {
 				return t(
 					'openregister',
 					'The translation service gave no translation.',
 				)
 			}
-			const known = {
-				'no-source-value': t(
-					'openregister',
-					'No text in the source language.',
-				),
-
-				'target-slot-already-filled': t(
-					'openregister',
-					'Already has a text in the target language.',
-				),
-
-				'encrypted-at-rest': t(
-					'openregister',
-					'Stored encrypted, so it is not sent for translation.',
-				),
-			}
+			const known = knownSkipReasons()
 			return known[reason] ?? reason
 		},
 
@@ -326,21 +356,14 @@ export default {
 		 */
 		async onSubmit() {
 			if (!this.canSubmit) return
-			this.loading = true
-			this.error = null
-			this.result = null
+			Object.assign(this, { loading: true, error: null, result: null })
 			try {
 				const store = useTranslationsStore()
-				this.result = await store.bulkTranslate(this.uuid, {
-					from: this.from,
-					to: this.to,
-				})
+				const pair = { from: this.from, to: this.to }
+				this.result = await store.bulkTranslate(this.uuid, pair)
 				this.$emit('translated', this.result)
 			} catch (e) {
-				this.error =
-					e?.response?.data?.error
-					?? e?.message
-					?? t('openregister', 'The translation failed.')
+				this.error = errorTextOf(e)
 			} finally {
 				this.loading = false
 			}
