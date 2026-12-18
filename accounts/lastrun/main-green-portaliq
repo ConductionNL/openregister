@@ -1,1 +1,1 @@
-2026-12-18T13:23:03Z rc-6 portaliq#4690 non-draft: 12 JS units below McCabe 6, node specs 622 pass 0 fail, eslint 0 errors; left ~100 JS units + PHP interfacing
+2026-12-18T13:47:42Z rc-3 portaliq#4690 +9 JS units below McCabe 6 (eafacaa), 4229 specs pass; ~90 left
