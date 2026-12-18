@@ -1,1 +1,1 @@
-2026-12-18T10:11:02Z jc-5 hermiq#2470 policy-filter spec green and mutation-checked, merge refused by sandbox; findings in app-lanes/log/cov-pw-hermiq.md
+2026-12-18T17:28:41Z rc-1 merged hermiq#2470 into feature/test-coverage; lane at ceiling (needs run-seeding fixture)
