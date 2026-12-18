@@ -1,1 +1,1 @@
-2026-12-18T04:48:33Z jc-8 0 conflicting in 13 repos; 8 open non-draft Ruben PRs: 7 blocked by running CI or main-green reds (decidiq#3072/#3069/#3026, shillinq#4026/#3904, learniq#3480/#3393, buildiq#2482: main-green lanes own them), thematiq#3557 clean (base feature/test-coverage)
+2026-12-18T07:08:45Z jc-7 0 conflicting; nothing own-red to fix; in-flight PRs owned by main-green lanes

@@ -1,1 +1,1 @@
-2026-12-18T05:10:36Z dossiq#10034 CI on 7b2225e2; gate-7 waits on .github#1118 merge (only item left)
+2026-12-18T07:16:36Z dossiq#10034 7b2225e2: only gate-7 red; re-verified 6->0 with .github#1118's checker, waits on Ruben merging .github#1118 (FOR-RUBEN)

@@ -1,1 +1,2 @@
-2026-12-18T06:30:25Z rc-7 filinq#2926 (non-draft, from main): phpmd on lib/ now clean, the last 6 CBO classes cleared via traits + VerificationQrPlacement; it carries #2924's 56 phpmd commits without the 2 rename commits (893b8b6, b217442), unit 9759 OK, psalm/phpcs/eslint clean. #2924 (draft, hold) also has the 6 new commits. Left on main: gate-106 (the held rename) and gate-123 sig-floor.
+2026-12-18T06:58:49Z rc-2 filinq#2926 CI reds fixed (risky, l10n sites, format, gates 7/16/49)
+2026-12-18T07:27:35Z main-green-filinq: filinq#2926 DRAFT, gate-122 122 findings left (see COORDINATOR-QUEUE NOTE); coverage tests pushed at 9d42d782

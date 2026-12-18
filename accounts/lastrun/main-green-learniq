@@ -1,1 +1,1 @@
-2026-12-18T06:49:39Z rc-2 learniq#3480 UsesClass fix for 93 risky tests
+2026-12-18T07:23:47Z rc-7 learniq#3480: phpmd clean locally on the branch, CI Hydra Gates red only on gate-122 (full-repo figure, off the list); PHPUnit pgsql still running

@@ -1,1 +1,1 @@
-2026-12-18T06:41:43Z jc-7 decidiq#3072 +0b0b44d PortalContributionProvider 29->22 methods (PortalActions); left CBO x32, FullExportService StaticAccess
+2026-12-18T07:23:23Z jc-7 decidiq#3080 (supersedes withdrawn #3072): HttpStatuses trait, phpmd 33->23; unit 6754 OK

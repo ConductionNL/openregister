@@ -1,1 +1,1 @@
-2026-12-18T06:49:05Z rc-1 stackiq#2822 +80421e9: ListenerRegistrar split (phpmd 6->5), PHPUnit 5499 ok; next: CatalogueLocator, StackiqContactSyncService, ViewService
+2026-12-18T07:24:08Z jc-5 stackiq#2824 (non-draft): CatalogueLocator class complexity 80->64 via AmefConfigReader, VoorzieningenRegisterLookup, ConfiguredSchemaIds; CBO 17->18 (limit 13). unit 5499 ok, phpcs clean. Next: register-id group + OpenRegister service accessors (return types are the coupling), then ViewService (67 methods, CBO 16)
