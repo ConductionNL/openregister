@@ -1,1 +1,1 @@
-2026-12-18T03:29:28Z rc-1 launchpad#4482 merged, main CI 50215609907 in progress and green so far; QUESTION about maintainability-floor 'none' metrics queued
+2026-12-18T04:04:03Z rc-6 launchpad main 99483a9b: only Hydra Gates floor step red (overall/unit_complexity/module_coupling below floor; component_* none until .github#1116); needs the floor measurement tool for a verified refactor, not available here; no change
