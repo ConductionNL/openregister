@@ -176,7 +176,11 @@ export const useTranslationsStore = defineStore('translations', {
 						{ status },
 					)
 					// Patch local cache: update the matching slot in place.
-					patchSlotStatus(this.byObject[uuid], { property, language, status })
+					patchSlotStatus(this.byObject[uuid], {
+						property,
+						language,
+						status,
+					})
 				},
 			})
 		},

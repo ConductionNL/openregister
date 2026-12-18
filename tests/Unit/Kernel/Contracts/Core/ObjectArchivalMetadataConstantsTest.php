@@ -22,7 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts\Core;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectArchivalMetadataInterface;
 use OCA\OpenRegister\Service\TmloService;
-use OCA\OpenRegister\Service\TmloServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TmloServiceInterface;
 use PHPUnit\Framework\TestCase;
 
 /**
