@@ -232,3 +232,4 @@
 2026-12-18T05:44:25Z rc-8 end main-green-filinq filinq#2924 CBO 7->6 (Template fixed, PolicyCrud/SignedArtifact lowered)
 2026-12-18T05:44:53Z rc-8 end main-green-stackiq no change, #2820 merged; next PortfolioReportService split
 2026-12-18T05:49:33Z rc-4 start
+2026-12-18T05:51:06Z rc-8 end main-green-filinq no further change (source-grep test blocks the AnonymizationPersistence shortcut)
