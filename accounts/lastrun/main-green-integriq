@@ -1,1 +1,1 @@
-2026-12-18T00:44:59Z rc-7 integriq#4889 +f5584902 EudiOfferInput::validate split (gate-122 108->106); ~106 left (SynchronizationService 29, EndpointService 23)
+2026-12-18T00:52:14Z rc-8 integriq#4889 3b2ce0f0: gate-122 106->101 (FilePartRules, CallRecorder, EndpointService::uriPropertyNames); vendor works after php8.4-soap
