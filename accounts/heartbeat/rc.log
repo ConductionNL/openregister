@@ -171,3 +171,4 @@
 2026-12-18T03:29:28Z rc-1 end main-green-launchpad #4482 merged, main CI running, QUESTION floor none-metrics
 2026-12-18T03:32:04Z rc-1 end main-green-pipelinq #5336 gate-119 fixed, gate-23 next
 2026-12-18T03:34:44Z rc-2 start
+2026-12-18T03:39:59Z rc-2 end main-green-integriq integriq#4889 gate-122 16->6 findings
