@@ -24087,3 +24087,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-18T21:36:51Z build-pipelinq-spec-gaps-1218 (pool rc-2) READY pipelinq#5360 every item done: product export item resolved per the 19:12:25Z decision (spec follows OpenRegister's export, 7bdbb4e); earlier items, vitest/eslint/l10n/manifest green per rc-5
 - 2026-12-18T21:35:51Z or-mod-builder HALTED (wave5 builder 3: 13 Dec halt in BUILDER.md, no WORKER=; no unpushed work, no leases held) [skip ci]
 - 2026-12-18T21:44:31Z coordinator (pool merge) MERGED portaliq#4699@3e1f5e05 openregister#16437@fe033dbe 
+- 2026-12-18T21:48:07Z or-mod-builder HALTED (wave5 builder 4: 13 Dec halt in BUILDER.md, no WORKER=; no unpushed work, no leases held) [skip ci]
