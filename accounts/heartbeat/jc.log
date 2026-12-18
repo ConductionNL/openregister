@@ -1166,3 +1166,4 @@
 2026-12-18T10:58:04Z jc-3 end main-green-decidiq decidiq#3086 floor passes locally
 2026-12-18T10:48:31Z jc-8 end-run (final): openregister#16431 +4 main-green fixes; .github#1137 (Changed paths timeout drops test tier on openregister PRs, MERGE PLEASE Ruben); tables#96 #3434 done, tables#98 #3435 backend + rebind (partial); red-pr-c nothing held
 2026-12-18T10:49:35Z jc-7 end thematiq-css-consolidation #3572 main merged, gates green, zuiddrecht core-apps equal to main; still draft
+2026-12-18T11:08:31Z jc-3 end main-green-shillinq scanner scope object, interfacing 2.63/2.77
