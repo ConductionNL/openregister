@@ -144,6 +144,27 @@ function olderCursor(page, previous) {
 }
 
 /**
+ * Import the modules the picker needs, in one chunk.
+ *
+ * @return {Promise<Array<object>>} The four modules
+ */
+function importPickerModules() {
+	return Promise.all([
+		import(
+			/* webpackChunkName: "talk-actions-app" */ '@nextcloud/vue/functions/dialog'
+		),
+		import(
+			/* webpackChunkName: "talk-actions-app" */ '../dialogs/files/AttachToObjectDialog.vue'
+		),
+		import(/* webpackChunkName: "talk-actions-app" */ '@nextcloud/dialogs'),
+		import(
+			/* webpackChunkName: "talk-actions-app" */ '../services/libraryTranslations.js'
+		),
+	])
+
+}
+
+/**
  * The picker, its dialog and the toasts, loaded on first use so Talk's page
  * stays light for everyone who never runs the action. The dialog shell draws
  * nextcloud-vue's own labels (Close, Cancel), so they are registered here too.
@@ -156,18 +177,7 @@ async function loadPicker() {
 		{ default: AttachToObjectDialog },
 		{ showError, showSuccess },
 		{ registerLibraryTranslations },
-	] = await Promise.all([
-		import(
-			/* webpackChunkName: "talk-actions-app" */ '@nextcloud/vue/functions/dialog'
-		),
-		import(
-			/* webpackChunkName: "talk-actions-app" */ '../dialogs/files/AttachToObjectDialog.vue'
-		),
-		import(/* webpackChunkName: "talk-actions-app" */ '@nextcloud/dialogs'),
-		import(
-			/* webpackChunkName: "talk-actions-app" */ '../services/libraryTranslations.js'
-		),
-	])
+	] = await importPickerModules()
 	registerLibraryTranslations()
 	return { spawnDialog, AttachToObjectDialog, showError, showSuccess }
 }
@@ -236,18 +246,13 @@ function conversationName(metadata) {
  */
 export async function saveChat({ metadata } = {}) {
 	const token = metadata?.token
-	if (typeof token !== 'string' || token === '') {
-		return null
-	}
+	if (typeof token !== 'string' || token === '') return null
 	const picker = await loadPicker()
 	const messages = await messagesToSave(token, picker.showError)
-	if (messages === null) {
-		return false
-	}
+	if (messages === null) return false
 	const conversation = conversationName(metadata)
-	const saved = await picker.spawnDialog(picker.AttachToObjectDialog, {
-		chat: { conversation, messages },
-	})
+	const chat = { conversation, messages }
+	const saved = await picker.spawnDialog(picker.AttachToObjectDialog, { chat })
 	return reportSaved(saved, picker)
 }
 

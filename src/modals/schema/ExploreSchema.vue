@@ -957,20 +957,77 @@ function propertyUpdateOf(config) {
 async function postPropertyUpdates(propertyUpdates) {
 	const endpoint = `/index.php/apps/openregister/api/v1/schemas/${schemaStore.schemaItem.id}/update-from-exploration`
 
-	const response = await fetch(
-		endpoint,
-		withRequestToken({
-			method: 'POST',
-			headers: {
-				'Content-Type': 'application/json',
-			},
-			body: JSON.stringify({
-				properties: propertyUpdates,
-			}),
-		}),
-	)
+	const init = withRequestToken({
+		method: 'POST',
+		headers: { 'Content-Type': 'application/json' },
+		body: JSON.stringify({ properties: propertyUpdates }),
+	})
 
-	return jsonOrThrow(response)
+	return jsonOrThrow(await fetch(endpoint, init))
+}
+
+/**
+ * The first column of property behaviour switches.
+ *
+ * @param {Function} tr The translate function
+ * @return {Array<object>} A field and label each
+ */
+function behaviorColumnOne(tr) {
+	return [
+		{ field: 'required', label: tr('openregister', 'Required field') },
+		{ field: 'immutable', label: tr('openregister', 'Immutable') },
+		{ field: 'deprecated', label: tr('openregister', 'Deprecated') },
+		{ field: 'visible', label: tr('openregister', 'Visible to users') },
+	]
+}
+
+/**
+ * The second column of property behaviour switches.
+ *
+ * @param {Function} tr The translate function
+ * @return {Array<object>} A field and label each
+ */
+function behaviorColumnTwo(tr) {
+	return [
+		{ field: 'hideOnCollection', label: tr('openregister', 'Hide in list view') },
+		{ field: 'hideOnForm', label: tr('openregister', 'Hide in forms') },
+		{ field: 'facetable', label: tr('openregister', 'Enable faceting') },
+	]
+}
+
+/**
+ * The counts shown above the analysis results.
+ *
+ * @param {Function} tr The translate function
+ * @param {object} source The exploration `data` and the `selected` properties
+ * @return {Array<object>} One label and value per card
+ */
+function summaryCardList(tr, source) {
+	const { data, selected } = source
+	const summary = data.analysis_summary
+	const discovered = Object.keys(data.discovered_properties || {}).length
+	return [
+		{ label: tr('openregister', 'Objects analyzed'), value: data.total_objects },
+		{ label: tr('openregister', 'New properties'), value: summary?.new_properties_count || discovered },
+		{ label: tr('openregister', 'Existing improvements'), value: summary?.existing_properties_improvements || 0 },
+		{ label: tr('openregister', 'Selected'), value: selected.length },
+	]
+}
+
+/**
+ * Static property-type select options.
+ *
+ * @return {Array<object>} The options
+ */
+function typeOptionList() {
+	return [
+		{ label: 'String', value: 'string', key: 'string' },
+		{ label: 'Integer', value: 'integer', key: 'integer' },
+		{ label: t('openregister', 'Number'), value: 'number', key: 'number' },
+		{ label: 'Boolean', value: 'boolean', key: 'boolean' },
+		{ label: 'Array', value: 'array', key: 'array' },
+		{ label: t('openregister', 'Object'), value: 'object', key: 'object' },
+	]
 }
 
 /**
@@ -1176,27 +1233,7 @@ export default {
 		 * @return {Array<object>} One label and value per card.
 		 */
 		summaryCards() {
-			const data = this.explorationData
-			const summary = data.analysis_summary
-			const discovered = Object.keys(data.discovered_properties || {}).length
-			return [
-				{
-					label: this.t('openregister', 'Objects analyzed'),
-					value: data.total_objects,
-				},
-				{
-					label: this.t('openregister', 'New properties'),
-					value: summary?.new_properties_count || discovered,
-				},
-				{
-					label: this.t('openregister', 'Existing improvements'),
-					value: summary?.existing_properties_improvements || 0,
-				},
-				{
-					label: this.t('openregister', 'Selected'),
-					value: this.selectedProperties.length,
-				},
-			]
+			return summaryCardList(this.t, { data: this.explorationData, selected: this.selectedProperties })
 		},
 
 		/**
@@ -1205,38 +1242,8 @@ export default {
 		 */
 		behaviorColumns() {
 			return [
-				[
-					{
-						field: 'required',
-						label: this.t('openregister', 'Required field'),
-					},
-					{
-						field: 'immutable',
-						label: this.t('openregister', 'Immutable'),
-					},
-					{
-						field: 'deprecated',
-						label: this.t('openregister', 'Deprecated'),
-					},
-					{
-						field: 'visible',
-						label: this.t('openregister', 'Visible to users'),
-					},
-				],
-				[
-					{
-						field: 'hideOnCollection',
-						label: this.t('openregister', 'Hide in list view'),
-					},
-					{
-						field: 'hideOnForm',
-						label: this.t('openregister', 'Hide in forms'),
-					},
-					{
-						field: 'facetable',
-						label: this.t('openregister', 'Enable faceting'),
-					},
-				],
+				behaviorColumnOne(this.t),
+				behaviorColumnTwo(this.t),
 			]
 		},
 
@@ -1244,22 +1251,7 @@ export default {
 		 * @spec exclude UI display helper — static property-type select options.
 		 */
 		typeOptions() {
-			return [
-				{ label: 'String', value: 'string', key: 'string' },
-				{ label: 'Integer', value: 'integer', key: 'integer' },
-				{
-					label: t('openregister', 'Number'),
-					value: 'number',
-					key: 'number',
-				},
-				{ label: 'Boolean', value: 'boolean', key: 'boolean' },
-				{ label: 'Array', value: 'array', key: 'array' },
-				{
-					label: t('openregister', 'Object'),
-					value: 'object',
-					key: 'object',
-				},
-			]
+			return typeOptionList()
 		},
 
 		/**
@@ -1528,15 +1520,10 @@ export default {
 			this.error = null
 
 			try {
-				const data = await postPropertyUpdates(
-					this.selectedPropertyUpdates(),
-				)
-				this.applyUpdatedSchema(data)
+				this.applyUpdatedSchema(await postPropertyUpdates(this.selectedPropertyUpdates()))
 			} catch (error) {
 				console.error('Schema update failed:', error)
-				this.error =
-					error.message
-					|| this.t('openregister', 'Failed to update schema properties')
+				this.error = error.message || this.t('openregister', 'Failed to update schema properties')
 			} finally {
 				this.loading = false
 			}

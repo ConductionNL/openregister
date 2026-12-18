@@ -281,9 +281,7 @@ export default {
 				this.saved = true
 				this.closeTimeout = setTimeout(this.closeDialog, 2000)
 			} catch (e) {
-				this.error =
-					e?.message
-					|| translate('openregister', 'The template could not be saved.')
+				this.error = e?.message || translate('openregister', 'The template could not be saved.')
 			} finally {
 				this.saving = false
 			}

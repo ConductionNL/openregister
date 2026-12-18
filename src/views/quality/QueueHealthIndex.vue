@@ -139,22 +139,10 @@ export default {
 		 */
 		failureColumns() {
 			return [
-				{
-					key: 'webhook',
-					label: t('openregister', 'Webhook'),
-					cellClass: 'cn-cell--wrap',
-				},
-				{
-					key: 'eventClass',
-					label: t('openregister', 'Event'),
-					cellClass: 'cn-cell--wrap',
-				},
+				{ key: 'webhook', label: t('openregister', 'Webhook'), cellClass: 'cn-cell--wrap' },
+				{ key: 'eventClass', label: t('openregister', 'Event'), cellClass: 'cn-cell--wrap' },
 				{ key: 'statusCode', label: t('openregister', 'Status code') },
-				{
-					key: 'errorMessage',
-					label: t('openregister', 'Error'),
-					cellClass: 'cn-cell--wrap',
-				},
+				{ key: 'errorMessage', label: t('openregister', 'Error'), cellClass: 'cn-cell--wrap' },
 				{ key: 'created', label: t('openregister', 'Created') },
 			]
 		},

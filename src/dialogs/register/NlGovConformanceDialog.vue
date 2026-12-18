@@ -270,10 +270,7 @@ export default {
 				this.report = response.data ?? null
 			} catch {
 				this.report = null
-				this.error = t(
-					'openregister',
-					'The conformance report could not be read.',
-				)
+				this.error = t('openregister', 'The conformance report could not be read.')
 			} finally {
 				this.loading = false
 			}

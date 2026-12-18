@@ -66,6 +66,30 @@ import { generateUrl } from '@nextcloud/router'
  *
  * @spec openspec/specs/data-import-export/spec.md
  */
+/**
+ * One named failure as a line: file, entity and slug, reason.
+ *
+ * @spec exclude Display formatting of the seed report.
+ * @param {object} failure The failure as the server wrote it.
+ * @return {string} The line.
+ */
+function failureLine(failure) {
+	const subject = [failure.entity, failure.slug].filter(Boolean).join(' ')
+	return [failure.file, subject, failure.reason].filter(Boolean).join(': ')
+}
+
+/**
+ * The report a response carries, or null when it carries none.
+ *
+ * @spec exclude Display formatting of the seed report.
+ * @param {object} data The response data.
+ * @return {object|null} The report.
+ */
+function reportOf(data) {
+	const report = data?.report
+	return report !== null && typeof report === 'object' ? report : null
+}
+
 export default {
 	name: 'SeedReportSection',
 
@@ -136,15 +160,7 @@ export default {
 				.flatMap((file) =>
 					Array.isArray(file?.failures) ? file.failures : [],
 				)
-				.map((failure) =>
-					[
-						failure.file,
-						[failure.entity, failure.slug].filter(Boolean).join(' '),
-						failure.reason,
-					]
-						.filter(Boolean)
-						.join(': '),
-				)
+				.map(failureLine)
 
 			return [...problems, ...failures]
 		},
@@ -168,9 +184,7 @@ export default {
 				const response = await axios.get(
 					generateUrl('/apps/openregister/api/v1/settings/seed'),
 				)
-				const report = response.data?.report
-				this.report =
-					report !== null && typeof report === 'object' ? report : null
+				this.report = reportOf(response.data)
 			} catch {
 				this.report = null
 				this.error = true

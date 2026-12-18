@@ -676,26 +676,14 @@ export const useQualityStore = defineStore('quality', {
 		 * @param {string} [params.rationale]  Optional steward rationale.
 		 * @spec openspec/specs/mdm-conflict-resolution-ui/spec.md#scenario-persisttrustrule-creates-a-trust-configuration-object
 		 */
-		async persistTrustRule({
-			entityType,
-			attribute,
-			sourceSystem,
-			trustTier,
-			rationale,
-		}) {
+		async persistTrustRule({ entityType, attribute, sourceSystem, trustTier, rationale }) {
 			return sendRequest(this, {
 				failure: 'Failed to persist the trust rule',
 				tag: '[quality.persistTrustRule]',
 				send: () =>
 					axios.post(
 						`${API_BASE}/objects/trust-configuration/trustConfiguration`,
-						{
-							entityType,
-							attribute,
-							sourceSystem,
-							trustTier,
-							rationale,
-						},
+						{ entityType, attribute, sourceSystem, trustTier, rationale },
 					),
 			})
 		},

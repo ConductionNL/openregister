@@ -338,47 +338,14 @@ export default {
 		 */
 		alertRows() {
 			const alerts = this.summary?.alerts ?? {}
-			const row = ({ key, label }, { alert, unit }) => {
-				const threshold = alert?.threshold ?? null
-				if (threshold === null) {
-					return {
-						key,
-						label,
-						threshold: null,
-						outcome: this.t('openregister', 'Not set'),
-						tone: 'neutral',
-					}
-				}
-				const exceeded = alert.exceeded === true
-				return {
-					key,
-					label,
-					threshold: threshold + unit,
-					outcome: exceeded
-						? this.t('openregister', 'Exceeded')
-						: this.t('openregister', 'Within threshold'),
-
-					tone: exceeded ? 'bad' : 'good',
-				}
+			const errorRate = { key: 'error-rate', label: this.t('openregister', 'Error rate') }
+			const responseTime = {
+				key: 'response-time',
+				label: this.t('openregister', 'Response time (95th percentile)'),
 			}
 			return [
-				row(
-					{
-						key: 'error-rate',
-						label: this.t('openregister', 'Error rate'),
-					},
-					{ alert: alerts.errorRate, unit: '%' },
-				),
-				row(
-					{
-						key: 'response-time',
-						label: this.t(
-							'openregister',
-							'Response time (95th percentile)',
-						),
-					},
-					{ alert: alerts.responseTime, unit: ' ms' },
-				),
+				this.alertRow(errorRate, { alert: alerts.errorRate, unit: '%' }),
+				this.alertRow(responseTime, { alert: alerts.responseTime, unit: ' ms' }),
 			]
 		},
 
@@ -390,22 +357,13 @@ export default {
 		 */
 		totals() {
 			const totals = this.summary?.totals ?? {}
+			const objects = { key: 'objects', label: this.t('openregister', 'Objects') }
+			const registers = { key: 'registers', label: this.t('openregister', 'Registers') }
+			const schemas = { key: 'schemas', label: this.t('openregister', 'Schemas') }
 			return [
-				{
-					key: 'objects',
-					label: this.t('openregister', 'Objects'),
-					value: totals.objects ?? null,
-				},
-				{
-					key: 'registers',
-					label: this.t('openregister', 'Registers'),
-					value: totals.registers ?? null,
-				},
-				{
-					key: 'schemas',
-					label: this.t('openregister', 'Schemas'),
-					value: totals.schemas ?? null,
-				},
+				this.totalRow(objects, totals),
+				this.totalRow(registers, totals),
+				this.totalRow(schemas, totals),
 			]
 		},
 
@@ -431,6 +389,61 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * One total row, null when the figure could not be read.
+		 *
+		 * @param {{key: string, label: string}} def The row key and label.
+		 * @param {object} totals The totals of the summary.
+		 * @return {{key: string, label: string, value: number|null}} The row.
+		 * @spec exclude helper of totals
+		 */
+		totalRow({ key, label }, totals) {
+			return { key, label, value: totals[key] ?? null }
+		},
+
+		/**
+		 * One alert threshold row with its outcome in the last window.
+		 *
+		 * @param {{key: string, label: string}} def The row key and label.
+		 * @param {{alert: object|undefined, unit: string}} source The alert and its unit.
+		 * @return {object} The row.
+		 * @spec exclude helper of alertRows
+		 */
+		alertRow({ key, label }, { alert, unit }) {
+			const threshold = alert?.threshold ?? null
+			if (threshold === null) {
+				return {
+					key,
+					label,
+					threshold: null,
+					outcome: this.t('openregister', 'Not set'),
+					tone: 'neutral',
+				}
+			}
+			return this.exceededRow({ key, label }, { alert, threshold: threshold + unit })
+		},
+
+		/**
+		 * An alert row whose threshold is set.
+		 *
+		 * @param {{key: string, label: string}} def The row key and label.
+		 * @param {{alert: object, threshold: string}} source The alert and shown threshold.
+		 * @return {object} The row.
+		 * @spec exclude helper of alertRow
+		 */
+		exceededRow({ key, label }, { alert, threshold }) {
+			const exceeded = alert.exceeded === true
+			return {
+				key,
+				label,
+				threshold,
+				outcome: exceeded
+					? this.t('openregister', 'Exceeded')
+					: this.t('openregister', 'Within threshold'),
+				tone: exceeded ? 'bad' : 'good',
+			}
+		},
+
 		/**
 		 * Read health and the monitoring figures.
 		 *

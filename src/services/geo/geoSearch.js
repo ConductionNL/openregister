@@ -63,19 +63,24 @@ function entriesWhere(source, keep) {
 export function geoSearchBody(searchParams, within) {
 	// eslint-disable-next-line no-unused-vars -- register and schema travel in the URL, not the body
 	const { register, schema, filters, ...rest } = searchParams || {}
-	const fieldFilters =
-		filters && typeof filters === 'object'
-			? entriesWhere(filters, isActiveFilter)
-			: {}
 	const body = {
 		...entriesWhere(rest, isSet),
-		...fieldFilters,
+		...activeFieldFilters(filters),
 		geometry: { within: within.area },
 	}
-	if (within.property) {
-		body.property = within.property
-	}
+	if (within.property) body.property = within.property
 	return body
+}
+
+/**
+ * The active entries of the `filters` object, spread into field filters.
+ *
+ * @spec exclude Request body helper for the geo search.
+ * @param {*} filters The `filters` search parameter.
+ * @return {object} The active field filters.
+ */
+function activeFieldFilters(filters) {
+	return filters && typeof filters === 'object' ? entriesWhere(filters, isActiveFilter) : {}
 }
 
 /**
@@ -108,13 +113,7 @@ export async function searchWithinArea(searchParams, within) {
 		'/apps/openregister/api/v1/objects/{register}/{schema}/geo-search',
 		{ register, schema },
 	)
-	const response = await fetch(
-		url,
-		withRequestToken({
-			method: 'POST',
-			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify(geoSearchBody(searchParams, within)),
-		}),
-	)
-	return resultsOf(response)
+	const body = JSON.stringify(geoSearchBody(searchParams, within))
+	const init = withRequestToken({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body })
+	return resultsOf(await fetch(url, init))
 }

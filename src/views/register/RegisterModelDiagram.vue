@@ -175,6 +175,25 @@ import {
  *
  * @spec openspec/specs/schema-diagram/spec.md#requirement-the-register-page-draws-the-model
  */
+/**
+ * Hand an SVG text to the browser as a file download.
+ *
+ * @spec exclude Browser download plumbing.
+ * @param {string} svg The SVG text
+ * @param {string} filename The file name
+ * @return {void}
+ */
+function saveSvgFile(svg, filename) {
+	const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }))
+	const link = document.createElement('a')
+	link.href = url
+	link.download = filename
+	document.body.appendChild(link)
+	link.click()
+	link.remove()
+	URL.revokeObjectURL(url)
+}
+
 export default {
 	name: 'RegisterModelDiagram',
 	components: { CnGraphCanvas, Download, NcButton, NcLoadingIcon, NcNoteCard },
@@ -295,11 +314,21 @@ export default {
 				return
 			}
 
+			await this.saveLayout(positions)
+		},
+
+		/**
+		 * Store the box positions as a preference; a failure is only logged.
+		 *
+		 * @spec openspec/specs/schema-diagram/spec.md#requirement-the-register-page-draws-the-model
+		 * @param {object} positions The box positions
+		 * @return {Promise<void>}
+		 */
+		async saveLayout(positions) {
+			const key = modelLayoutKey(this.registerId)
 			try {
 				await axios.put(
-					generateUrl(
-						`/apps/openregister/api/v1/preferences/${modelLayoutKey(this.registerId)}`,
-					),
+					generateUrl(`/apps/openregister/api/v1/preferences/${key}`),
 					{ value: JSON.stringify(positions) },
 				)
 			} catch (error) {
@@ -396,16 +425,7 @@ export default {
 					dangling: t('openregister', 'Broken link'),
 				},
 			)
-			const url = URL.createObjectURL(
-				new Blob([svg], { type: 'image/svg+xml' }),
-			)
-			const link = document.createElement('a')
-			link.href = url
-			link.download = `register-${String(this.registerId)}-model.svg`
-			document.body.appendChild(link)
-			link.click()
-			link.remove()
-			URL.revokeObjectURL(url)
+			saveSvgFile(svg, `register-${String(this.registerId)}-model.svg`)
 		},
 	},
 }

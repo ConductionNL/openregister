@@ -282,6 +282,17 @@ export default {
 		},
 
 		/**
+		 * Mark a request as running and clear the last error.
+		 *
+		 * @spec exclude UI plumbing: busy state
+		 * @return {void}
+		 */
+		beginRequest() {
+			this.busy = true
+			this.error = ''
+		},
+
+		/**
 		 * Revoke a connection upstream where possible and disable it locally.
 		 *
 		 * @param {object} connection The connection to disconnect.
@@ -291,16 +302,12 @@ export default {
 		 * @spec openspec/specs/credential-oauth2-connect/spec.md#requirement-a-person-can-connect-see-and-repair-a-connection-from-user-settings
 		 */
 		async disconnect(connection) {
-			this.busy = true
-			this.error = ''
+			this.beginRequest()
 			try {
 				await axios.delete(
-					generateUrl(
-						'/apps/openregister/api/v1/credentials/oauth2/{id}',
-						{
-							id: connection.id,
-						},
-					),
+					generateUrl('/apps/openregister/api/v1/credentials/oauth2/{id}', {
+						id: connection.id,
+					}),
 				)
 				await this.load()
 			} catch {
@@ -319,8 +326,7 @@ export default {
 		 * @spec openspec/specs/credential-oauth2-connect/spec.md#requirement-a-person-can-connect-see-and-repair-a-connection-from-user-settings
 		 */
 		async startFlow(payload) {
-			this.busy = true
-			this.error = ''
+			this.beginRequest()
 			try {
 				const response = await axios.post(
 					generateUrl(

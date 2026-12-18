@@ -212,15 +212,10 @@ export default {
 		async loadBoards() {
 			this.loadingBoards = true
 			try {
-				const response = await axios.get(
-					generateUrl('/apps/openregister/api/integrations/deck/boards'),
-				)
+				const response = await axios.get(generateUrl('/apps/openregister/api/integrations/deck/boards'))
 				this.boards = listOf(response.data, 'boards')
 				const placement = await this.defaultPlacement()
-				this.board =
-					this.boards.find((b) => b.id === placement?.boardId)
-					|| this.boards[0]
-					|| null
+				this.board = pickById(this.boards, placement?.boardId)
 				this.pendingStackId = placement?.stackId || null
 			} catch {
 				this.boards = []
@@ -257,17 +252,10 @@ export default {
 		 */
 		async loadStacks(boardId) {
 			try {
-				const response = await axios.get(
-					generateUrl(
-						'/apps/openregister/api/integrations/deck/boards/{boardId}/stacks',
-						{ boardId },
-					),
-				)
+				const url = generateUrl('/apps/openregister/api/integrations/deck/boards/{boardId}/stacks', { boardId })
+				const response = await axios.get(url)
 				this.stacks = listOf(response.data, 'stacks')
-				this.stack =
-					this.stacks.find((s) => s.id === this.pendingStackId)
-					|| this.stacks[0]
-					|| null
+				this.stack = pickById(this.stacks, this.pendingStackId)
 			} catch {
 				this.stacks = []
 			}
@@ -533,6 +521,18 @@ function listOf(data, key) {
 	if (Array.isArray(data?.[key])) return data[key]
 	if (Array.isArray(data?.results)) return data.results
 	return []
+}
+
+/**
+ * The entry with the given id, else the first one, else null.
+ *
+ * @spec exclude Selection helper for the Deck pickers.
+ * @param {Array<object>} list The entries.
+ * @param {number|undefined} id The wanted id.
+ * @return {object|null}
+ */
+function pickById(list, id) {
+	return list.find((entry) => entry.id === id) || list[0] || null
 }
 </script>
 

@@ -178,6 +178,18 @@ function goldenRecordRef(object) {
 	return Object.values(ref).every(Boolean) ? ref : null
 }
 
+/**
+ * A provenance table column whose cells wrap.
+ *
+ * @spec exclude UI plumbing — column definition for the provenance table
+ * @param {string} key The row field
+ * @param {string} label The header text
+ * @return {object} The CnDataTable column
+ */
+function wrappedColumn(key, label) {
+	return { key, label, cellClass: 'cn-cell--wrap' }
+}
+
 export default {
 	name: 'GoldenRecordDetail',
 
@@ -225,21 +237,9 @@ export default {
 		 */
 		provenanceColumns() {
 			return [
-				{
-					key: 'attribute',
-					label: t('openregister', 'Attribute'),
-					cellClass: 'cn-cell--wrap',
-				},
-				{
-					key: 'source',
-					label: t('openregister', 'Winning source'),
-					cellClass: 'cn-cell--wrap',
-				},
-				{
-					key: 'confidence',
-					label: t('openregister', 'Confidence'),
-					cellClass: 'cn-cell--wrap',
-				},
+				wrappedColumn('attribute', t('openregister', 'Attribute')),
+				wrappedColumn('source', t('openregister', 'Winning source')),
+				wrappedColumn('confidence', t('openregister', 'Confidence')),
 				{ key: 'timestamp', label: t('openregister', 'Timestamp') },
 			]
 		},

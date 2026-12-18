@@ -1465,14 +1465,10 @@ export default {
 			this.error = null
 
 			try {
-				await configurationStore.saveConfiguration(
-					configurationStore.configurationItem,
-				)
+				await configurationStore.saveConfiguration(configurationStore.configurationItem)
 				this.closeModal()
 			} catch (error) {
-				this.error =
-					error.message
-					|| t('openregister', 'Failed to save configuration')
+				this.error = error.message || t('openregister', 'Failed to save configuration')
 			} finally {
 				this.loading = false
 			}

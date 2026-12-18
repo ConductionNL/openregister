@@ -159,9 +159,7 @@ export default {
 			this.loading = true
 			this.failed = false
 			try {
-				const response = await axios.get(
-					generateUrl('/apps/openregister/api/settings/integrations'),
-				)
+				const response = await axios.get(generateUrl('/apps/openregister/api/settings/integrations'))
 				const rows = response.data?.rows
 				this.rows = Array.isArray(rows) ? rows : []
 			} catch {

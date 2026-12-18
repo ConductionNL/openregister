@@ -15,31 +15,25 @@ import { translate as t } from '@nextcloud/l10n'
  * @return {object} JSON-schema-like definition for the form
  */
 export function registerFormSchema(extraProperties = {}) {
-	const required = (title, order) => ({
-		type: 'string',
-		title,
-		required: true,
-		minLength: 1,
-		order,
-	})
 	return {
 		title: t('openregister', 'Register'),
-		properties: {
-			title: required(t('openregister', 'Title'), 1),
-			slug: required(t('openregister', 'Slug'), 2),
-			description: {
-				type: 'string',
-				title: t('openregister', 'Description'),
-				order: 3,
-			},
-			schemas: {
-				type: 'array',
-				title: t('openregister', 'Schemas'),
-				order: 4,
-			},
-			...extraProperties,
-		},
+		properties: { ...sharedProperties(), ...extraProperties },
 		required: ['title', 'slug'],
+	}
+}
+
+/**
+ * The properties every register form lists first.
+ *
+ * @return {object} The property definitions
+ */
+function sharedProperties() {
+	const required = (title, order) => ({ type: 'string', title, required: true, minLength: 1, order })
+	return {
+		title: required(t('openregister', 'Title'), 1),
+		slug: required(t('openregister', 'Slug'), 2),
+		description: { type: 'string', title: t('openregister', 'Description'), order: 3 },
+		schemas: { type: 'array', title: t('openregister', 'Schemas'), order: 4 },
 	}
 }
 

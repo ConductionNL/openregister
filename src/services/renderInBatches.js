@@ -53,30 +53,23 @@ export function whenIdle(then) {
  * @return {function(): void} Stops the batches.
  * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-register-page-mounts-its-schema-cards-in-batches
  */
-export function renderInBatches({
-	total,
-	onCount,
-	first = FIRST_BATCH,
-	step = BATCH,
-	schedule = whenIdle,
-}) {
+export function renderInBatches({ total, onCount, first = FIRST_BATCH, step = BATCH, schedule = whenIdle }) {
 	let count = Math.min(total, Math.max(first, 0))
 	let cancel = null
 	let stopped = false
+	const more = () => {
+		cancel = count < total ? schedule(grow) : cancel
+	}
 	const grow = () => {
 		if (stopped) {
 			return
 		}
 		count = Math.min(total, count + Math.max(step, 1))
 		onCount(count)
-		if (count < total) {
-			cancel = schedule(grow)
-		}
+		more()
 	}
 	onCount(count)
-	if (count < total) {
-		cancel = schedule(grow)
-	}
+	more()
 	return () => {
 		stopped = true
 		cancel?.()

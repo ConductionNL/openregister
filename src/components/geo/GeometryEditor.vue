@@ -41,6 +41,21 @@ import {
 import { loadLeaflet } from '../../services/geo/leaflet.js'
 import { defaultBaseLayer, tileUrl } from '../../services/geo/mapData.js'
 
+/**
+ * The options of the draw control: the allowed shapes and the layer to edit.
+ *
+ * @spec exclude Map plumbing helper for the geometry editor.
+ * @param {object} shapes The shapes the property's format allows
+ * @param {object} featureGroup The layer group the shapes are drawn in
+ * @return {object} The draw control options
+ */
+function drawControlOptions(shapes, featureGroup) {
+	return {
+		draw: { ...shapes, rectangle: false, circle: false, circlemarker: false },
+		edit: { featureGroup },
+	}
+}
+
 export default {
 	name: 'GeometryEditor',
 	components: { NcTextArea },
@@ -188,17 +203,7 @@ export default {
 				return
 			}
 			const shapes = drawShapes(this.geoType)
-			this.map.addControl(
-				new L.Control.Draw({
-					draw: {
-						...shapes,
-						rectangle: false,
-						circle: false,
-						circlemarker: false,
-					},
-					edit: { featureGroup: this.drawnLayer },
-				}),
-			)
+			this.map.addControl(new L.Control.Draw(drawControlOptions(shapes, this.drawnLayer)))
 			this.map.on(L.Draw.Event.CREATED, (event) => this.onDrawn(event.layer))
 			this.map.on(L.Draw.Event.DELETED, () => this.onDeleted())
 		},

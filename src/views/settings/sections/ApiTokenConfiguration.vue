@@ -764,15 +764,8 @@ export default {
 				username: data.username,
 				scopes: data.scopes,
 			}
-			showSuccess(
-				this.t(
-					'openregister',
-					'GitHub token is valid! Username: {username}',
-					{
-						username: data.username,
-					},
-				),
-			)
+			const { username } = data
+			showSuccess(this.t('openregister', 'GitHub token is valid! Username: {username}', { username }))
 		},
 
 		/**
@@ -831,15 +824,8 @@ export default {
 				username: data.username,
 				instance: data.instance,
 			}
-			showSuccess(
-				this.t(
-					'openregister',
-					'GitLab token is valid! Username: {username}',
-					{
-						username: data.username,
-					},
-				),
-			)
+			const { username } = data
+			showSuccess(this.t('openregister', 'GitLab token is valid! Username: {username}', { username }))
 		},
 
 		/**

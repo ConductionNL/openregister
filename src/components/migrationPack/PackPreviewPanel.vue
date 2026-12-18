@@ -211,21 +211,9 @@ export default {
 		 */
 		problemColumns() {
 			return [
-				{
-					key: 'source',
-					label: t('openregister', 'Source column'),
-					cellClass: 'cn-cell--wrap',
-				},
-				{
-					key: 'target',
-					label: t('openregister', 'Target field'),
-					cellClass: 'cn-cell--wrap',
-				},
-				{
-					key: 'message',
-					label: t('openregister', 'Problem'),
-					cellClass: 'cn-cell--wrap',
-				},
+				{ key: 'source', label: t('openregister', 'Source column'), cellClass: 'cn-cell--wrap' },
+				{ key: 'target', label: t('openregister', 'Target field'), cellClass: 'cn-cell--wrap' },
+				{ key: 'message', label: t('openregister', 'Problem'), cellClass: 'cn-cell--wrap' },
 			]
 		},
 

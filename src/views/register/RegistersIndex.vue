@@ -303,6 +303,16 @@ function failureText(error) {
 }
 
 /**
+ * Whether a register row is a real register, not a synthetic totals row.
+ *
+ * @param {object} register The register row
+ * @return {boolean} True for a real register
+ */
+function isRealRegister(register) {
+	return register.title !== 'System Totals' && register.title !== 'Orphaned Items'
+}
+
+/**
  * Whether objects are still attached to a register.
  *
  * @param {object} register The register row
@@ -422,11 +432,7 @@ export default {
 		 */
 		filteredRegisters() {
 			const registers = filterRows(
-				registerStore.registerList.filter(
-					(register) =>
-						register.title !== 'System Totals'
-						&& register.title !== 'Orphaned Items',
-				),
+				registerStore.registerList.filter(isRealRegister),
 				{ filters: this.activeFilters },
 			)
 			return this.sortKey

@@ -140,11 +140,7 @@ async function bodyOf(request) {
 	for await (const chunk of request) {
 		size += chunk.length
 		if (size > MAX_REQUEST_BYTES) {
-			throw new RunError(
-				`the request is larger than ${MAX_REQUEST_BYTES} bytes`,
-				[],
-				413,
-			)
+			throw new RunError(`the request is larger than ${MAX_REQUEST_BYTES} bytes`, [], 413)
 		}
 		chunks.push(chunk)
 	}

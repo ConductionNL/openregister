@@ -121,13 +121,9 @@ export default {
 			this.loading = true
 			this.error = null
 			try {
-				const url = generateUrl(
-					'/apps/openregister/api/v1/{kind}/{id}/changes',
-					{ kind: this.kind, id: this.entityId },
-				)
-				const response = await axios.get(url, {
-					params: { _page: page, _limit: 20 },
-				})
+				const route = '/apps/openregister/api/v1/{kind}/{id}/changes'
+				const url = generateUrl(route, { kind: this.kind, id: this.entityId })
+				const response = await axios.get(url, { params: { _page: page, _limit: 20 } })
 				this.showPage(page, response?.data ?? {})
 			} catch {
 				this.error = t('openregister', 'Error loading audit trails')

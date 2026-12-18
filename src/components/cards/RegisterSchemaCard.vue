@@ -1254,16 +1254,8 @@ export default {
 			}
 			const title = this.managingConfiguration?.title || ''
 			return this.type === 'register'
-				? t(
-						'openregister',
-						'Cannot edit: This register is managed by external configuration {title}',
-						{ title },
-					)
-				: t(
-						'openregister',
-						'Cannot edit: This schema is managed by external configuration {title}',
-						{ title },
-					)
+				? t('openregister', 'Cannot edit: This register is managed by external configuration {title}', { title })
+				: t('openregister', 'Cannot edit: This schema is managed by external configuration {title}', { title })
 		},
 
 		/**

@@ -324,6 +324,36 @@ function leaveFailure(error) {
 	})
 }
 
+/**
+ * The status line of a tenant lifecycle status, by status.
+ *
+ * @spec exclude Pure text picker for the usage panel.
+ * @return {object} Per status: the date member and a text builder
+ */
+function lifecycleLines() {
+	return {
+		suspended: ['suspendedAt', (date) => t('openregister', 'Suspended since {date}, API blocked', { date })],
+		deprovisioning: ['deprovisionedAt', (date) => t('openregister', 'Being removed since {date}', { date })],
+		retained: ['retainedAt', (date) => t('openregister', 'Retained since {date}', { date })],
+	}
+}
+
+/**
+ * The success message of a lifecycle action.
+ *
+ * @spec exclude Pure text picker for the lifecycle toast.
+ * @param {object} args The action and the organisation name
+ * @return {string} The message, empty for an unknown action
+ */
+function lifecycleDoneMessage({ action, name }) {
+	const messages = {
+		suspend: () => t('openregister', '{organisation} is suspended', { organisation: name }),
+		activate: () => t('openregister', '{organisation} is active again', { organisation: name }),
+		deprovision: () => t('openregister', '{organisation} is being removed', { organisation: name }),
+	}
+	return messages[action]?.() ?? ''
+}
+
 export default {
 	name: 'OrganisationsIndex',
 	components: {
@@ -427,26 +457,7 @@ export default {
 		 */
 		lifecycleLine() {
 			const organisation = this.usageOrganisation
-			const lines = {
-				suspended: [
-					'suspendedAt',
-					(date) =>
-						t('openregister', 'Suspended since {date}, API blocked', {
-							date,
-						}),
-				],
-
-				deprovisioning: [
-					'deprovisionedAt',
-					(date) =>
-						t('openregister', 'Being removed since {date}', { date }),
-				],
-
-				retained: [
-					'retainedAt',
-					(date) => t('openregister', 'Retained since {date}', { date }),
-				],
-			}
+			const lines = lifecycleLines()
 			const line = lines[this.lifecycleOf(organisation)]
 			if (!organisation || !line || !organisation[line[0]]) {
 				return ''
@@ -865,21 +876,7 @@ export default {
 			const action = this.lifecycleAction
 			this.lifecycleAction = null
 			const name = result?.name ?? this.usageOrganisation?.name ?? ''
-			showSuccess(
-				{
-					suspend: t('openregister', '{organisation} is suspended', {
-						organisation: name,
-					}),
-					activate: t('openregister', '{organisation} is active again', {
-						organisation: name,
-					}),
-					deprovision: t(
-						'openregister',
-						'{organisation} is being removed',
-						{ organisation: name },
-					),
-				}[action] ?? '',
-			)
+			showSuccess(lifecycleDoneMessage({ action, name }))
 			await organisationStore.refreshOrganisationList()
 		},
 

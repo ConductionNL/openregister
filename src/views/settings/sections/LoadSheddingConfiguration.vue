@@ -74,6 +74,18 @@ import SettingsSection from '../../../components/shared/SettingsSection.vue'
 import { useSettingsStore } from '../../../store/settings.js'
 
 /**
+ * One field of a group.
+ *
+ * @spec exclude Pure data builder for the settings form.
+ * @param {string} name The setting name.
+ * @param {string} label The translated label.
+ * @return {object} `{ name, label }`.
+ */
+function field(name, label) {
+	return { name, label }
+}
+
+/**
  * The dependency breaker fields, with the words a reader sees.
  *
  * @return {object} `{ id, label, fields: [{ name, label }] }`.
@@ -83,35 +95,11 @@ function breakerGroup() {
 		id: 'breaker',
 		label: t('openregister', 'Dependency breakers'),
 		fields: [
-			{
-				name: 'breakerMinCalls',
-				label: t('openregister', 'Calls a breaker needs before it can open'),
-			},
-			{
-				name: 'breakerMinFailures',
-				label: t(
-					'openregister',
-					'Failures a breaker needs before it can open',
-				),
-			},
-			{
-				name: 'breakerFailurePercent',
-				label: t(
-					'openregister',
-					'Share of failed calls that opens a breaker (%)',
-				),
-			},
-			{
-				name: 'breakerCoolDown',
-				label: t('openregister', 'First wait before a trial call (seconds)'),
-			},
-			{
-				name: 'breakerMaxCoolDown',
-				label: t(
-					'openregister',
-					'Longest wait before a trial call (seconds)',
-				),
-			},
+			field('breakerMinCalls', t('openregister', 'Calls a breaker needs before it can open')),
+			field('breakerMinFailures', t('openregister', 'Failures a breaker needs before it can open')),
+			field('breakerFailurePercent', t('openregister', 'Share of failed calls that opens a breaker (%)')),
+			field('breakerCoolDown', t('openregister', 'First wait before a trial call (seconds)')),
+			field('breakerMaxCoolDown', t('openregister', 'Longest wait before a trial call (seconds)')),
 		],
 	}
 }
@@ -126,34 +114,10 @@ function pressureGroup() {
 		id: 'pressure',
 		label: t('openregister', 'Database pressure'),
 		fields: [
-			{
-				name: 'pressureMinRequests',
-				label: t(
-					'openregister',
-					'Requests needed before pressure is judged',
-				),
-			},
-			{
-				name: 'pressureSlowMs',
-				label: t(
-					'openregister',
-					'A request counts as slow after (milliseconds)',
-				),
-			},
-			{
-				name: 'pressureSlowPercent',
-				label: t(
-					'openregister',
-					'Share of slow requests that means pressure (%)',
-				),
-			},
-			{
-				name: 'pressureErrorPercent',
-				label: t(
-					'openregister',
-					'Share of database errors that means pressure (%)',
-				),
-			},
+			field('pressureMinRequests', t('openregister', 'Requests needed before pressure is judged')),
+			field('pressureSlowMs', t('openregister', 'A request counts as slow after (milliseconds)')),
+			field('pressureSlowPercent', t('openregister', 'Share of slow requests that means pressure (%)')),
+			field('pressureErrorPercent', t('openregister', 'Share of database errors that means pressure (%)')),
 		],
 	}
 }

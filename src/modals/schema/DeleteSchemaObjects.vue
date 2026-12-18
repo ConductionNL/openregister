@@ -225,6 +225,18 @@ export default {
 		},
 
 		/**
+		 * Show and log a failed deletion.
+		 *
+		 * @param {Error} err The failure
+		 * @spec exclude modal submit plumbing — failure display.
+		 * @return {void}
+		 */
+		reportFailure(err) {
+			this.error = err.message || t('openregister', 'An error occurred during deletion')
+			console.error('Deletion error:', err)
+		},
+
+		/**
 		 * @spec exclude modal submit handler for bulk schema-object deletion
 		 */
 		async confirmDeletion() {
@@ -232,19 +244,13 @@ export default {
 			this.error = false
 
 			try {
-				const register = await registerHoldingSchema(
-					schemaStore.schemaItem.id,
-				)
+				const schemaId = schemaStore.schemaItem.id
+				const register = await registerHoldingSchema(schemaId)
 				this.deletionResult = await this.deleteObjectsIn(register)
 				this.success = true
-
-				// Refresh schema stats after successful deletion
-				await schemaStore.getSchemaStats(schemaStore.schemaItem.id)
+				await schemaStore.getSchemaStats(schemaId)
 			} catch (err) {
-				this.error =
-					err.message
-					|| t('openregister', 'An error occurred during deletion')
-				console.error('Deletion error:', err)
+				this.reportFailure(err)
 			} finally {
 				this.loading = false
 			}
