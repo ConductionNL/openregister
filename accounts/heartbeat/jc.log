@@ -1085,3 +1085,4 @@
 2026-12-18T06:42:01Z jc-2 end red-pr-b fixed 2, closed 0, withdrawn 0
 2026-12-18T06:43:20Z jc-7 end main-green-portaliq no code: portaliq#4677 still open/blocked on gate-122 (DI ctors, .github#1130); waiting file refreshed
 2026-12-18T06:43:45Z jc-2 end red-pr-c fixed 1, closed 0, withdrawn 0
+2026-12-18T06:43:57Z jc-8 end main-green-larpinq larpinq#1373 floor: only duplication left (5.06/5.14)
