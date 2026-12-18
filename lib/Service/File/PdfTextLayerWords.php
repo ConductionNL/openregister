@@ -289,7 +289,7 @@ class PdfTextLayerWords {
 		}
 
 		$length = max(1, strlen($run['text']));
-		$perChar = ($width / $length);
+		$perChar = ((float) $width / $length);
 		$out = [];
 		foreach ($tokens as [$token, $offset]) {
 			$start = ($run['x'] + ($offset * $perChar) - $perChar);
