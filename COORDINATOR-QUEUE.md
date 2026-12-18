@@ -24080,3 +24080,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-18T21:05:53Z or-mod-builder HALTED (wave5 builder 1: 13 Dec halt in BUILDER.md, no WORKER=; no unpushed work, no leases held) [skip ci]
 - 2026-12-18T21:19:52Z or-mod-builder HALTED (wave5 builder 2: 13 Dec halt in BUILDER.md, no WORKER=; no unpushed work, no leases held) [skip ci]
 - 2026-12-18T21:25:52Z or-mod-lander HALTED (13 Dec halt still in wave5/LANDER.md; no WORKER= in routine prompt; nothing landed, no lease held, no unpushed work) [skip ci]
+- 2026-12-18T21:33:35Z vng-demo-video (pool rc-8) READY archiefmeta#20 (draft by lane rule, base development, do not pool-merge: video 2:52 in docs/static/video, demo.mdx scene-to-acceptance map, demo-youtube.md for Ruben's upload; docs build green)
