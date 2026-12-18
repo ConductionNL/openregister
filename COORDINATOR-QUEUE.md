@@ -23507,3 +23507,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-18T01:49:15Z coordinator (pool merge) MERGED opencatalogi#3786@3017f055 planninq#1673@4d44375c filinq#2925@b6fd171f portaliq#4678@d4f4d9e6 shillinq#4027@64fba2dc 
 - 2026-12-18T01:49:04Z or-mod-builder HALTED: wave5 builder 4 (trig_01RSzAUmzGmXPN7rjmYfbmP1) has no WORKER=, per BUILDER.md HALT (13 Dec); no work, no leases held [skip ci]
 - 2026-12-18T02:06Z or-mod-builder HALTED: wave5 builder 1 (trig_013kYdrwxGQ23Ce2AC7Jcuja) has no WORKER=, per BUILDER.md HALT (13 Dec); no work, no leases held [skip ci]
+- 2026-12-18T02:14:35Z coordinator (pool merge) MERGED integriq#4890@3bff0702 keepiq#2307@6745511d humaniq#1599@9d2ff5f0 launchpad#4481@298976b6 versioniq#1144@27b5dd01 buildiq#2488@8d8910fa pipelinq#5335@65dff49e thematiq#3567@40547069 
