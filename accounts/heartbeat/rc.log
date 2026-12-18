@@ -389,4 +389,5 @@
 2026-12-18T10:41:43Z rc-3 start
 2026-12-18T10:49:04Z rc-1 end cov-pw-versioniq +6 scenarios, versioniq#1147 #1148 merged into feature/test-coverage
 2026-12-18T10:49:52Z rc-4 start
+2026-12-18T10:49:51Z rc-1 end cov-pw-keepiq no work: stack ~20 min, keepiq#2299 merge refused by auto mode, queued
 2026-12-18T10:49:50Z rc-7 end tables-proto-w6 #3439 partial (tables#99)
