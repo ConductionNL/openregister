@@ -1,2 +1,1 @@
-2026-12-18T16:43:26Z jc-2 stackiq#2834 coverage floor fix (CoversClass + 8 new tests), non-draft; only floor component_* left (.github#1116)
-2026-12-18T16:53:04Z rc-1 stackiq#2835 duplicate of #2834 (same coverage fix, +registrars/summary/sbom tests); see queue
+2026-12-18T17:02:20Z rc-6 nothing changeable: waits on stackiq#2834 merge and .github#1116
