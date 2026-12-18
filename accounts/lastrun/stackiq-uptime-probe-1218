@@ -1,1 +1,1 @@
-2026-12-18T17:41:39Z rc-8 stackiq#2832: task 6 probe widget + probe i18n were pushed by another session at 17:39Z (69b4c8b2, no lease) while rc-8 built the same; rc-8's duplicate dropped, nothing pushed. Next: 'Omgevingen met storing' in launchpad LpToday, vitest for the page, live NC35 run, beta
+2026-12-18T17:45:09Z jc-8 stackiq#2832 draft 065eb4c1: env page probe widget, probe l10n (schema-l10n red fixed), live NC35 run ok/failed/incident recorded; next: launchpad 'Omgevingen met storing' probe state, screenshot, full check, non-draft, beta release
