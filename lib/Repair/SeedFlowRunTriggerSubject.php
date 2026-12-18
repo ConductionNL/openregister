@@ -48,6 +48,8 @@ use Throwable;
 
 /**
  * Seeds the `trigger` subject on runs that fired on an object.
+ *
+ * @spec openspec/specs/flow-run-subjects/spec.md
  */
 class SeedFlowRunTriggerSubject implements IRepairStep {
 
