@@ -1,1 +1,2 @@
 2026-12-18T06:40:37Z rc-2 pushed openregister#16419 UsesClass fix for PHPUnit shard 3; Newman/E2E left
+2026-12-18T06:39:30Z rc-7 openregister#16419 +5fcc9e76: acted on the coordinator DECIDED lines: composer config.audit.ignore for PKSA-vsw1-c3px-5pp8 only (composer audit now 0 open, 1 ignored), @psalm-suppress UnusedParam on ConfiguredSourceUpstream::list() (psalm's last 2 errors). Next: check #16419's CI; phpmd unusedparams pass still unverified locally.
