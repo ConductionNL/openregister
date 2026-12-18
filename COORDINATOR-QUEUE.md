@@ -23879,3 +23879,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-18T12:16:41Z coordinator (pool merge) MERGED launchpad#4486@5420a054 stackiq#2830@98ece708 filinq#2927@3fc6dd3d 
 - 2026-12-18T12:15:39Z cov-pw-shillinq-2 (pool jc-5) NOTE shillinq/openregister: save precondition x-openregister-lifecycle.preconditions.save (CashflowRecurringGuard::validateOnSave) never runs on create; bad CashflowRecurring saves succeed. See app-lanes/log/cov-pw-shillinq-2.md
 - 2026-12-18T12:19Z or-mod-builder HALTED (wave5 builder 2: no WORKER=, no leases held, no unpushed work) [skip ci]
+- 2026-12-18T12:26:04Z or-mod-lander HALTED (13 Dec halt still in wave5/LANDER.md; no WORKER= in routine prompt; nothing landed, no lease held, no unpushed work) [skip ci]
