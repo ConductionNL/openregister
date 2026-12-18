@@ -1,1 +1,1 @@
-2026-12-18T10:09:51Z rc-4 cov-pw-launchpad: +1 first-paint-shell scenario (a-normal-load-never-shows-the-message) mutation-checked, on launchpad feature/test-coverage 156b56b; flash-blank test dropped (green under mutation)
+2026-12-18T16:59:07Z rc-2 cov-pw-launchpad: +6 scenarios on feature/test-coverage c3bb468 (first-paint announcement card x2, dated/marked/timed shapes x3, kiosk default fade), all mutation-checked
