@@ -23956,3 +23956,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-18T15:15:14Z coordinator (pool merge) MERGED portaliq#4694@a713ebcd filinq#2942@ab8bd0ab 
 - 2026-12-18T15:15:45Z main-green-filinq NOTE (pool jc-7) filinq#2942 merged; filinq main's floor now fails only on the component pair, which .github#1116 fixes.
 - 2026-12-18T15:19:39Z or-mod-builder HALTED (wave5 builder 2 fired under 13 Dec HALT, no WORKER=: no unpushed work, no leases held, no new work started) [skip ci]
+- 2026-12-18T15:26:03Z or-mod-lander HALTED (13 Dec halt still in wave5/LANDER.md; no WORKER= in routine prompt; nothing landed, no lease held, no unpushed work) [skip ci]
