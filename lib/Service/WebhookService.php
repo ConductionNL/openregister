@@ -418,24 +418,26 @@ class WebhookService {
 	 */
 	public function dispatch(WebhookEvent $event): void {
 		$eventName = $event->name;
-		$payload = $event->payload;
 		$webhooks = $this->webhooksForEvent(eventName: $eventName);
 		if ($webhooks === []) {
 			return;
 		}
-
-		$this->logDispatch(eventName: $eventName, count: count($webhooks));
 
 		// Enqueue delivery (including the FIRST attempt) as a background job so
 		// the object-write response never blocks on an external endpoint — with
 		// N webhooks each up to a 30s timeout, synchronous delivery made write
 		// latency a function of third-party uptime (async-webhook-delivery /
 		// ADR-009 Rule 5). WebhookDeliveryJob performs the same delivery + logging.
+		$queued = 0;
 		foreach ($webhooks as $webhook) {
-			if ($this->broadcastSkips(webhook: $webhook, event: $event) === false) {
-				$this->queueDeliveryJob(arguments: $this->deliveryJobArguments(webhook: $webhook, event: $event));
+			if ($this->broadcastSkips(webhook: $webhook, event: $event) === false
+				&& $this->queueDeliveryJob(arguments: $this->deliveryJobArguments(webhook: $webhook, event: $event)) === true
+			) {
+				$queued++;
 			}
 		}
+
+		$this->logDispatch(eventName: $eventName, count: count($webhooks), queued: $queued);
 	}//end dispatch()
 
 	/**
@@ -443,13 +445,20 @@ class WebhookService {
 	 *
 	 * @param string $eventName The event class name.
 	 * @param int    $count     The number of webhooks subscribed to it.
+	 * @param int    $queued    The number of delivery jobs queued (skipped and refused ones excluded).
 	 *
 	 * @return void
 	 */
-	private function logDispatch(string $eventName, int $count): void {
+	private function logDispatch(string $eventName, int $count, int $queued): void {
 		$this->logger->info(
 			message: '[WebhookService] Dispatching event to webhooks',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'event' => $eventName, 'webhook_count' => $count]
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'event' => $eventName,
+				'webhook_count' => $count,
+				'queued' => $queued,
+			]
 		);
 	}//end logDispatch()
 
