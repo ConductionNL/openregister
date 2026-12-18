@@ -1,1 +1,2 @@
-2026-12-18T16:53:04Z rc-1 stackiq#2835 non-draft: unit coverage 98.99 -> 99.38 vs floor 99.34 (tests only), local guard OK; floor component_* still waits .github#1116
+2026-12-18T16:43:26Z jc-2 stackiq#2834 coverage floor fix (CoversClass + 8 new tests), non-draft; only floor component_* left (.github#1116)
+2026-12-18T16:53:04Z rc-1 stackiq#2835 duplicate of #2834 (same coverage fix, +registrars/summary/sbom tests); see queue
