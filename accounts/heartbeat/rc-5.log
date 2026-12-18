@@ -1,2 +1,4 @@
 2026-12-18T14:55:58Z rc-5 start
 2026-12-18T15:15:52Z rc-5 end cov-pw-shillinq stack recipe proven, no scenarios covered; higher lanes all waiting on merges
+2026-12-18T15:56:08Z rc-5 start
+2026-12-18T15:56:57Z rc-5 end red-pr-b fixed 0, closed 0, withdrawn 0 (no holds in group)
