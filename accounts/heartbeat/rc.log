@@ -322,3 +322,4 @@
 2026-12-18T08:35:23Z rc-7 end or-phpunit-failures waits on openregister#16419
 2026-12-18T08:35:48Z rc-7 end ovf-n1 nothing free
 2026-12-18T08:36:11Z rc-7 end stale-pr-triage-b nothing new
+2026-12-18T08:36:33Z rc-7 end main-green-larpinq waits on .github#1116
