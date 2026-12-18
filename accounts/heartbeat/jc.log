@@ -1054,3 +1054,5 @@
 2026-12-18T05:13:03Z jc-8 start
 2026-12-18T05:13:52Z jc-8 end main-green-larpinq still waits on .github#1116
 2026-12-18T05:26:42Z jc-8 end main-green-stackiq stackiq#2820 +2e6ad4c6 GroupHandler CBO fixed; next PortfolioReportService
+2026-12-18T05:24:16Z jc-1 start
+2026-12-18T05:25:49Z jc-1 end main-green-integriq integriq#4889 1f32d4f PHPUnit golden fix; waits on CI
