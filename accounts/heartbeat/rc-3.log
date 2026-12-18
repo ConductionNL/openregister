@@ -17,3 +17,4 @@
 2026-12-18T21:43:49Z rc-3 end red-pr-c fixed 0, closed 0, withdrawn 0 (no holds in its repos)
 2026-12-18T21:44:26Z rc-3 end red-pr-a fixed 0, closed 0, withdrawn 0 (or#16419 red = clone flake)
 2026-12-18T22:40:55Z rc-3 start
+2026-12-18T23:15:12Z rc-3 end cov-newman-4 hermiq success-paths-1 pushed (a996d06)
