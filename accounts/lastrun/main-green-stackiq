@@ -1,1 +1,1 @@
-2026-12-18T06:49:05Z rc-1 stackiq#2822 +80421e9: ListenerRegistrar split (phpmd 6->5), PHPUnit 5499 ok; next: CatalogueLocator, StackiqContactSyncService, ViewService
+2026-12-18T07:03:39Z jc-3 stackiq#2823 (non-draft; carries rc-1's orphaned ListenerRegistrar split 80421e9 pushed after #2822 merged): phpmd 6->3 (StackiqContactSyncService split into ContactVCardWriter/ContactResultFilters/CardDavAddressBookReader), unit 3425 ok. Left: CatalogueLocator (CCN 80, CBO 18), ViewService (67 methods, CBO 16)
