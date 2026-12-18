@@ -23502,3 +23502,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-18T01:44:42Z coordinator (pool merge) MERGED hermiq#2463@582b4f80 decidiq#3078@e811f16e larpinq#1370@a1291d4b learniq#3481@0717205b stackiq#2819@fc013c03 
 - 2026-12-18T01:46:50Z main-green-filinq (pool rc-8) READY filinq#2924
 - 2026-12-18T01:46:50Z main-green-filinq (pool rc-8) NOTE MEMORY: phpmd reads a pdepend cache in ~/.cache/pdepend; after refactors it reported stale ExcessiveClassComplexity (QrCodeEncoder 51/52 vs clean) until rm -rf ~/.cache/pdepend. Clear it before trusting a phpmd count.
+- 2026-12-18T01:49:15Z coordinator (pool merge) MERGED opencatalogi#3786@3017f055 planninq#1673@4d44375c filinq#2925@b6fd171f portaliq#4678@d4f4d9e6 shillinq#4027@64fba2dc 
