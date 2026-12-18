@@ -118,8 +118,8 @@ class GeoSpatialEvaluator {
 		$dPhi = deg2rad(($to->lat - $from->lat));
 		$dLam = deg2rad(($to->lon - $from->lon));
 
-		$a = (sin($dPhi / 2) ** 2) + cos($phi1) * cos($phi2) * (sin($dLam / 2) ** 2);
-		$c = 2 * atan2(sqrt($a), sqrt(1 - $a));
+		$a = (sin($dPhi / 2.0) ** 2.0) + cos($phi1) * cos($phi2) * (sin($dLam / 2.0) ** 2.0);
+		$c = 2.0 * atan2(sqrt($a), sqrt(1.0 - $a));
 		return self::EARTH_RADIUS_M * $c;
 	}//end haversineMeters()
 

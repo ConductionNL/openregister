@@ -704,7 +704,7 @@ class SaveObjects {
 			...self::chunkCounts(statistics: ($chunkResult['statistics'] ?? [])),
 			// Milliseconds; objects per second; the per-phase breakdown in milliseconds.
 			'processingTime' => round($chunkTime * 1000.0, 2),
-			'speed' => round(count($chunk) / max($chunkTime, 0.001), 2),
+			'speed' => round((float)count($chunk) / max((float)$chunkTime, 0.001), 2),
 			'phaseMs' => ($chunkResult['statistics']['phaseMs'] ?? []),
 		];
 	}//end saveBulkChunk()
@@ -776,7 +776,7 @@ class SaveObjects {
 		return [
 			'totalTime' => round($totalTime, 3),
 			'totalTimeMs' => round($totalTime * 1000.0, 2),
-			'objectsPerSecond' => round($processedCount / max($totalTime, 0.001), 2),
+			'objectsPerSecond' => round((float)$processedCount / max((float)$totalTime, 0.001), 2),
 			'totalProcessed' => $processedCount,
 			'totalRequested' => $run->totalObjects,
 			'efficiency' => self::preparedShare(processedCount: $processedCount, totalObjects: $run->totalObjects),
@@ -2440,7 +2440,7 @@ class SaveObjects {
 			[
 				'objectsProcessed' => count($preparedObjects),
 				'timeMs' => round($elapsed * 1000.0, 2),
-				'speed' => round(count($preparedObjects) / max($elapsed, 0.001), 2),
+				'speed' => round((float)count($preparedObjects) / max((float)$elapsed, 0.001), 2),
 			]
 		);
 	}//end logSingleSchemaPreparation()
