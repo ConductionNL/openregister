@@ -64,6 +64,7 @@ class ExplodeNode extends LogicNodeBase implements IFlowNode, ExplodeNodeInterfa
 	 *
 	 * @spec openspec/specs/flow-nodes/spec.md
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'openregister.explode';
 	}//end getId()
@@ -75,6 +76,7 @@ class ExplodeNode extends LogicNodeBase implements IFlowNode, ExplodeNodeInterfa
 	 *
 	 * @spec openspec/specs/flow-nodes/spec.md
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return $this->l10n->t('Explode');
 	}//end getDisplayName()
@@ -86,6 +88,7 @@ class ExplodeNode extends LogicNodeBase implements IFlowNode, ExplodeNodeInterfa
 	 *
 	 * @spec openspec/specs/flow-nodes/spec.md
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return $this->l10n->t('Turn a list on the item into one item per entry, so later steps act on each.');
 	}//end getDescription()
@@ -97,6 +100,7 @@ class ExplodeNode extends LogicNodeBase implements IFlowNode, ExplodeNodeInterfa
 	 *
 	 * @spec openspec/specs/flow-nodes/spec.md
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return $this->urls->imagePath('openregister', 'app-dark.svg');
 	}//end getIcon()
@@ -108,6 +112,7 @@ class ExplodeNode extends LogicNodeBase implements IFlowNode, ExplodeNodeInterfa
 	 *
 	 * @spec openspec/specs/flow-preflight/spec.md
 	 */
+	#[\Override]
 	public function configKeys(): array {
 		return ['path', 'as', 'keepRecord'];
 	}//end configKeys()
@@ -119,6 +124,7 @@ class ExplodeNode extends LogicNodeBase implements IFlowNode, ExplodeNodeInterfa
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
 	 */
+	#[\Override]
 	public function configForm(): array {
 		return [
 			[
@@ -154,6 +160,7 @@ class ExplodeNode extends LogicNodeBase implements IFlowNode, ExplodeNodeInterfa
 	 *
 	 * @spec openspec/specs/flow-nodes/spec.md
 	 */
+	#[\Override]
 	public function validateConfig(array $config): void {
 		if (trim((string)($config['path'] ?? '')) === '') {
 			throw new UnexpectedValueException($this->l10n->t('An explode step needs the path of a list.'));
@@ -308,6 +315,7 @@ class ExplodeNode extends LogicNodeBase implements IFlowNode, ExplodeNodeInterfa
 	 *
 	 * @spec openspec/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
 	 */
+	#[\Override]
 	public function getKind(): string {
 		return IFlowNodeTaxonomy::KIND_SCRIPT_TASK;
 

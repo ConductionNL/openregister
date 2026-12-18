@@ -82,6 +82,7 @@ class GitHubRequestValidator implements GitHubRequestValidatorInterface {
 	 *
 	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-3
 	 */
+	#[\Override]
 	public function validateRepoFormat(string $repo): ?JSONResponse {
 		if (preg_match('#^[A-Za-z0-9][A-Za-z0-9_.-]*/[A-Za-z0-9][A-Za-z0-9_.-]*$#D', $repo) === 1) {
 			return null;
@@ -99,6 +100,7 @@ class GitHubRequestValidator implements GitHubRequestValidatorInterface {
 	 *
 	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-3
 	 */
+	#[\Override]
 	public function validatePerPage(int $perPage): ?JSONResponse {
 		if ($perPage >= 1 && $perPage <= 100) {
 			return null;
@@ -116,6 +118,7 @@ class GitHubRequestValidator implements GitHubRequestValidatorInterface {
 	 *
 	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-3
 	 */
+	#[\Override]
 	public function validateTitleLength(string $title): ?JSONResponse {
 		$length = strlen($title);
 		if ($length >= 3 && $length <= 200) {
@@ -134,6 +137,7 @@ class GitHubRequestValidator implements GitHubRequestValidatorInterface {
 	 *
 	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-3
 	 */
+	#[\Override]
 	public function validateBodyLength(string $body): ?JSONResponse {
 		if (strlen($body) >= 10) {
 			return null;
@@ -151,6 +155,7 @@ class GitHubRequestValidator implements GitHubRequestValidatorInterface {
 	 *
 	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-16
 	 */
+	#[\Override]
 	public function validateSpecRef(?string $specRef): ?JSONResponse {
 		if ($specRef === null) {
 			return null;
@@ -183,6 +188,7 @@ class GitHubRequestValidator implements GitHubRequestValidatorInterface {
 	 *
 	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-20
 	 */
+	#[\Override]
 	public function validateSort(string $sort): ?JSONResponse {
 		if (in_array($sort, self::SORT_ALLOWLIST, true) === true) {
 			return null;
@@ -200,6 +206,7 @@ class GitHubRequestValidator implements GitHubRequestValidatorInterface {
 	 *
 	 * @spec openspec/specs/github-issue-proxy/spec.md#issues-list-endpoint
 	 */
+	#[\Override]
 	public function validateLabels(?array $labels): ?JSONResponse {
 		if ($labels === null || $labels === []) {
 			return null;

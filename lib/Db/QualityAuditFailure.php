@@ -77,6 +77,7 @@ class QualityAuditFailure extends Entity implements JsonSerializable {
 	 *
 	 * @return array{record: string|null, rules: array<int, string>} The failure.
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'record' => $this->record,

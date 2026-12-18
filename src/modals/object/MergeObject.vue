@@ -571,7 +571,8 @@ import { t } from './l10n.js'
 									|| t('openregister', 'Untitled')
 								}}</span>
 								<span class="object-status deleted"
-									>{{ t('openregister', 'Status') }}: {{ t('openregister', 'Deleted') }}</span
+									>{{ t('openregister', 'Status') }}:
+									{{ t('openregister', 'Deleted') }}</span
 								>
 							</div>
 						</div>
@@ -856,24 +857,9 @@ export default {
 
 	data() {
 		return {
-			step: 1, // 1: select target, 2: configure merge, 3: report
-			loading: false,
-			searchTerm: '',
-			availableObjects: [],
-			selectedTargetObject: null,
-			mergedData: {},
-			customValues: {},
-			propertySelections: {}, // Intermediate values for NcSelect v-model
-			fileAction: 'transfer',
-			relationAction: 'transfer',
-			referenceAction: 'transfer',
-			mergeResult: null,
-			showFileList: true,
-			showRelationList: true,
-			showReferenceList: true,
-			sourceFiles: [],
-			sourceRelations: [],
-			sourceIncomingReferences: [],
+			...selectionState(),
+			...mergeChoiceState(),
+			...sourceListState(),
 		}
 	},
 
@@ -1057,32 +1043,23 @@ export default {
 		 * @spec exclude Builds the source/target/custom option list for a property dropdown; UI presentation helper.
 		 */
 		getMergeOptions(property) {
-			const options = []
 			const sourceValue = this.sourceObject[property]
 			const targetValue = this.selectedTargetObject[property]
-
-			if (isFilled(sourceValue)) {
-				options.push({
-					label: t('openregister', 'From source: {value}', {
-						value: this.displayValue(sourceValue),
-					}),
-					value: sourceValue,
+			const fromSource = () =>
+				t('openregister', 'From source: {value}', {
+					value: this.displayValue(sourceValue),
 				})
-			}
-
-			if (isFilled(targetValue)) {
-				options.push({
-					label: t('openregister', 'From target: {value}', {
-						value: this.displayValue(targetValue),
-					}),
-					value: targetValue,
+			const fromTarget = () =>
+				t('openregister', 'From target: {value}', {
+					value: this.displayValue(targetValue),
 				})
-			}
 
-			// Always add the custom option
-			options.push(customOption())
-
-			return options
+			// Always end with the custom option
+			return [
+				...filledOption(sourceValue, fromSource),
+				...filledOption(targetValue, fromTarget),
+				customOption(),
+			]
 		},
 
 		/**
@@ -1113,19 +1090,11 @@ export default {
 				return 'N/A'
 			}
 
-			let displayText
-			if (typeof value === 'object') {
-				displayText = JSON.stringify(value, null, 2)
-			} else {
-				displayText = String(value)
-			}
-
 			// Truncate if too long
-			if (displayText.length > maxLength) {
-				return displayText.substring(0, maxLength) + '...'
-			}
-
-			return displayText
+			const displayText = valueText(value)
+			return displayText.length > maxLength
+				? displayText.substring(0, maxLength) + '...'
+				: displayText
 		},
 
 		/**
@@ -1440,6 +1409,75 @@ async function fetchIncomingReferences(url) {
  */
 function isFilled(value) {
 	return value !== undefined && value !== null && value !== ''
+}
+
+/**
+ * A merge option for a value, or none when the value is not filled in.
+ *
+ * @param {unknown} value The value of one side
+ * @param {() => string} label Builds the option label
+ * @return {Array<{label: string, value: unknown}>} Zero or one option
+ */
+function filledOption(value, label) {
+	return isFilled(value) ? [{ label: label(), value }] : []
+}
+
+/**
+ * A value as text: objects as indented JSON, anything else as a string.
+ *
+ * @param {unknown} value The value
+ * @return {string} The text
+ */
+function valueText(value) {
+	return typeof value === 'object' ? JSON.stringify(value, null, 2) : String(value)
+}
+
+/**
+ * The wizard step, the target search and the per-property merge choices.
+ *
+ * @return {object} The initial state
+ */
+function selectionState() {
+	return {
+		step: 1, // 1: select target, 2: configure merge, 3: report
+		loading: false,
+		searchTerm: '',
+		availableObjects: [],
+		selectedTargetObject: null,
+		mergedData: {},
+		customValues: {},
+		propertySelections: {}, // Intermediate values for NcSelect v-model
+	}
+}
+
+/**
+ * What happens to files, relations and references, and the merge result.
+ *
+ * @return {object} The initial state
+ */
+function mergeChoiceState() {
+	return {
+		fileAction: 'transfer',
+		relationAction: 'transfer',
+		referenceAction: 'transfer',
+		mergeResult: null,
+	}
+}
+
+/**
+ * The source object's files, relations and references, and whether each list shows.
+ *
+ * @return {object} The initial state
+ */
+function sourceListState() {
+	return {
+		showFileList: true,
+		showRelationList: true,
+		showReferenceList: true,
+		sourceFiles: [],
+		sourceRelations: [],
+		sourceIncomingReferences: [],
+	}
 }
 </script>
 

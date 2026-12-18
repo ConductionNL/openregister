@@ -53,6 +53,7 @@ import { navigationStore } from '../store/store.js'
 	<UploadFiles v-if="navigationStore.modal === 'uploadFiles'" />
 	<ViewSource v-if="navigationStore.modal === 'viewSource'" />
 	<ViewConfiguration v-if="navigationStore.modal === 'viewConfiguration'" />
+	<PreviewConfiguration v-if="navigationStore.modal === 'previewConfiguration'" />
 	<JoinOrganisation v-if="navigationStore.modal === 'joinOrganisation'" />
 	<!-- EditOrganisation: modal={{ navigationStore.modal }} -->
 	<EditOrganisation v-if="navigationStore.modal === 'editOrganisation'" />
@@ -74,54 +75,125 @@ import { defineAsyncComponent } from 'vue'
 // code editor of the download dialog, the schema editors) and their styles
 // into the chunks every OpenRegister page loads, and mounted with the dialog
 // closed every page built them and inserted their styles at boot.
-const ExportRegister = defineAsyncComponent(() => import('./register/ExportRegister.vue'))
-const PublishRegister = defineAsyncComponent(() => import('./register/PublishRegister.vue'))
-const DeleteRegister = defineAsyncComponent(() => import('./register/DeleteRegister.vue'))
-const DeleteConfiguration = defineAsyncComponent(() => import('./configuration/DeleteConfiguration.vue'))
-const ExportConfiguration = defineAsyncComponent(() => import('./configuration/ExportConfiguration.vue'))
-const InstanceBackup = defineAsyncComponent(() => import('./configuration/InstanceBackup.vue'))
-const PublishConfiguration = defineAsyncComponent(() => import('./configuration/PublishConfiguration.vue'))
-const PublishToGitlab = defineAsyncComponent(() => import('./gitlab/PublishToGitlab.vue'))
+const ExportRegister = defineAsyncComponent(
+	() => import('./register/ExportRegister.vue'),
+)
+const PublishRegister = defineAsyncComponent(
+	() => import('./register/PublishRegister.vue'),
+)
+const DeleteRegister = defineAsyncComponent(
+	() => import('./register/DeleteRegister.vue'),
+)
+const DeleteConfiguration = defineAsyncComponent(
+	() => import('./configuration/DeleteConfiguration.vue'),
+)
+const ExportConfiguration = defineAsyncComponent(
+	() => import('./configuration/ExportConfiguration.vue'),
+)
+const PreviewConfiguration = defineAsyncComponent(
+	() => import('./configuration/PreviewConfiguration.vue'),
+)
+const InstanceBackup = defineAsyncComponent(
+	() => import('./configuration/InstanceBackup.vue'),
+)
+const PublishConfiguration = defineAsyncComponent(
+	() => import('./configuration/PublishConfiguration.vue'),
+)
+const PublishToGitlab = defineAsyncComponent(
+	() => import('./gitlab/PublishToGitlab.vue'),
+)
 const DeleteSchema = defineAsyncComponent(() => import('./schema/DeleteSchema.vue'))
-const DeleteSchemaProperty = defineAsyncComponent(() => import('./schema/DeleteSchemaProperty.vue'))
+const DeleteSchemaProperty = defineAsyncComponent(
+	() => import('./schema/DeleteSchemaProperty.vue'),
+)
 const EditSource = defineAsyncComponent(() => import('./source/EditSource.vue'))
 const DeleteSource = defineAsyncComponent(() => import('./source/DeleteSource.vue'))
 const DeleteObject = defineAsyncComponent(() => import('./object/DeleteObject.vue'))
 const LockObject = defineAsyncComponent(() => import('./object/LockObject.vue'))
 const UploadFiles = defineAsyncComponent(() => import('./file/UploadFiles.vue'))
-const ViewConfiguration = defineAsyncComponent(() => import('./configuration/ViewConfiguration.vue'))
-const RecordImportDialog = defineAsyncComponent(() => import('../dialogs/recordImport/RecordImportDialog.vue'))
-const EditApplication = defineAsyncComponent(() => import('./application/EditApplication.vue'))
-const EditConfiguration = defineAsyncComponent(() => import('./configuration/EditConfiguration.vue'))
-const ImportConfiguration = defineAsyncComponent(() => import('./configuration/ImportConfiguration.vue'))
-const PurgeMultiple = defineAsyncComponent(() => import('./deleted/PurgeMultiple.vue'))
-const RestoreMultiple = defineAsyncComponent(() => import('./deleted/RestoreMultiple.vue'))
-const DeleteEndpoint = defineAsyncComponent(() => import('./endpoint/DeleteEndpoint.vue'))
-const EditEndpoint = defineAsyncComponent(() => import('./endpoint/EditEndpoint.vue'))
+const ViewConfiguration = defineAsyncComponent(
+	() => import('./configuration/ViewConfiguration.vue'),
+)
+const RecordImportDialog = defineAsyncComponent(
+	() => import('../dialogs/recordImport/RecordImportDialog.vue'),
+)
+const EditApplication = defineAsyncComponent(
+	() => import('./application/EditApplication.vue'),
+)
+const EditConfiguration = defineAsyncComponent(
+	() => import('./configuration/EditConfiguration.vue'),
+)
+const ImportConfiguration = defineAsyncComponent(
+	() => import('./configuration/ImportConfiguration.vue'),
+)
+const PurgeMultiple = defineAsyncComponent(
+	() => import('./deleted/PurgeMultiple.vue'),
+)
+const RestoreMultiple = defineAsyncComponent(
+	() => import('./deleted/RestoreMultiple.vue'),
+)
+const DeleteEndpoint = defineAsyncComponent(
+	() => import('./endpoint/DeleteEndpoint.vue'),
+)
+const EditEndpoint = defineAsyncComponent(
+	() => import('./endpoint/EditEndpoint.vue'),
+)
 const CopyObject = defineAsyncComponent(() => import('./object/CopyObject.vue'))
-const DownloadObject = defineAsyncComponent(() => import('./object/DownloadObject.vue'))
-const MassDeleteObject = defineAsyncComponent(() => import('./object/MassDeleteObject.vue'))
-const MassValidateObjects = defineAsyncComponent(() => import('./object/MassValidateObjects.vue'))
+const DownloadObject = defineAsyncComponent(
+	() => import('./object/DownloadObject.vue'),
+)
+const MassDeleteObject = defineAsyncComponent(
+	() => import('./object/MassDeleteObject.vue'),
+)
+const MassValidateObjects = defineAsyncComponent(
+	() => import('./object/MassValidateObjects.vue'),
+)
 const MergeObject = defineAsyncComponent(() => import('./object/MergeObject.vue'))
-const MigrationObject = defineAsyncComponent(() => import('./object/MigrationObject.vue'))
-const SaveRecordTemplate = defineAsyncComponent(() => import('./object/SaveRecordTemplate.vue'))
+const MigrationObject = defineAsyncComponent(
+	() => import('./object/MigrationObject.vue'),
+)
+const SaveRecordTemplate = defineAsyncComponent(
+	() => import('./object/SaveRecordTemplate.vue'),
+)
 const UploadObject = defineAsyncComponent(() => import('./object/UploadObject.vue'))
 const ViewObject = defineAsyncComponent(() => import('./object/ViewObject.vue'))
-const ViewObjectAuditTrail = defineAsyncComponent(() => import('./objectAuditTrail/ViewObjectAuditTrail.vue'))
-const DeleteOrganisation = defineAsyncComponent(() => import('./organisation/DeleteOrganisation.vue'))
-const EditOrganisation = defineAsyncComponent(() => import('./organisation/EditOrganisation.vue'))
-const JoinOrganisation = defineAsyncComponent(() => import('./organisation/JoinOrganisation.vue'))
-const ManageOrganisationRoles = defineAsyncComponent(() => import('./organisation/ManageOrganisationRoles.vue'))
-const ImportRegister = defineAsyncComponent(() => import('./register/ImportRegister.vue'))
-const DeleteSchemaObjects = defineAsyncComponent(() => import('./schema/DeleteSchemaObjects.vue'))
+const ViewObjectAuditTrail = defineAsyncComponent(
+	() => import('./objectAuditTrail/ViewObjectAuditTrail.vue'),
+)
+const DeleteOrganisation = defineAsyncComponent(
+	() => import('./organisation/DeleteOrganisation.vue'),
+)
+const EditOrganisation = defineAsyncComponent(
+	() => import('./organisation/EditOrganisation.vue'),
+)
+const JoinOrganisation = defineAsyncComponent(
+	() => import('./organisation/JoinOrganisation.vue'),
+)
+const ManageOrganisationRoles = defineAsyncComponent(
+	() => import('./organisation/ManageOrganisationRoles.vue'),
+)
+const ImportRegister = defineAsyncComponent(
+	() => import('./register/ImportRegister.vue'),
+)
+const DeleteSchemaObjects = defineAsyncComponent(
+	() => import('./schema/DeleteSchemaObjects.vue'),
+)
 const EditSchema = defineAsyncComponent(() => import('./schema/EditSchema.vue'))
-const EditSchemaProperty = defineAsyncComponent(() => import('./schema/EditSchemaProperty.vue'))
-const ExploreSchema = defineAsyncComponent(() => import('./schema/ExploreSchema.vue'))
+const EditSchemaProperty = defineAsyncComponent(
+	() => import('./schema/EditSchemaProperty.vue'),
+)
+const ExploreSchema = defineAsyncComponent(
+	() => import('./schema/ExploreSchema.vue'),
+)
 const UploadSchema = defineAsyncComponent(() => import('./schema/UploadSchema.vue'))
-const ValidateSchema = defineAsyncComponent(() => import('./schema/ValidateSchema.vue'))
+const ValidateSchema = defineAsyncComponent(
+	() => import('./schema/ValidateSchema.vue'),
+)
 const ViewSource = defineAsyncComponent(() => import('./source/ViewSource.vue'))
 const EditWebhook = defineAsyncComponent(() => import('./webhook/EditWebhook.vue'))
-const ViewWebhookLog = defineAsyncComponent(() => import('./webhook/ViewWebhookLog.vue'))
+const ViewWebhookLog = defineAsyncComponent(
+	() => import('./webhook/ViewWebhookLog.vue'),
+)
 
 export default {
 	name: 'Modals',
@@ -165,6 +237,7 @@ export default {
 		PurgeMultiple,
 		ViewSource,
 		ViewConfiguration,
+		PreviewConfiguration,
 		JoinOrganisation,
 		EditOrganisation,
 		DeleteOrganisation,

@@ -82,6 +82,7 @@ class CredentialUpdateRequest implements CredentialUpdateRequestInterface {
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
+	#[\Override]
 	public function applyTo(array $data): array {
 		$name = $this->request->getParam('name');
 		if (is_string($name) === true && trim($name) !== '') {
@@ -104,6 +105,7 @@ class CredentialUpdateRequest implements CredentialUpdateRequestInterface {
 	 *
 	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-a-per-account-host-is-pinned-at-mint-and-immutable-afterwards
 	 */
+	#[\Override]
 	public function wouldRepointHost(array $data): bool {
 		$proposed = $this->request->getParam('instanceBaseUrl');
 		if (is_string($proposed) === false || trim($proposed) === '') {
@@ -124,6 +126,7 @@ class CredentialUpdateRequest implements CredentialUpdateRequestInterface {
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
+	#[\Override]
 	public function exceedsBounds(array $data): bool {
 		$name = $data['name'] ?? '';
 		if (is_string($name) === true && mb_strlen($name) > self::NAME_MAX_LENGTH) {
@@ -146,6 +149,7 @@ class CredentialUpdateRequest implements CredentialUpdateRequestInterface {
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
+	#[\Override]
 	public function rotatedSecret(): ?string {
 		$secret = $this->request->getParam('secret');
 		if (is_string($secret) === false || trim($secret) === '') {

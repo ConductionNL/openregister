@@ -135,7 +135,9 @@
 									'Select which property from the event should be used as the webhook payload data',
 								)
 							"
-							:inputLabel="t('openregister', 'Event property for payload')"
+							:inputLabel="
+								t('openregister', 'Event property for payload')
+							"
 							:options="eventPropertyOptions"
 							label="label"
 							trackBy="value"
@@ -169,7 +171,9 @@
 								trackBy="value"
 								:multiple="true"
 								:labelOutside="true"
-								:placeholder="t('openregister', 'Select one or more schemas')"
+								:placeholder="
+									t('openregister', 'Select one or more schemas')
+								"
 								@update:modelValue="updateScopeSchemas" />
 						</template>
 					</div>
@@ -443,7 +447,12 @@ import {
 	storedSelections,
 	webhookPayload,
 } from '../../services/webhookForm.js'
-import { navigationStore, registerStore, schemaStore, webhookStore } from '../../store/store.js'
+import {
+	navigationStore,
+	registerStore,
+	schemaStore,
+	webhookStore,
+} from '../../store/store.js'
 import {
 	defaultWebhookConfiguration,
 	defaultWebhookItem,
@@ -464,6 +473,23 @@ export const OWNED_WEBHOOK_EVENTS = [
 	'OCA\\OpenRegister\\Event\\ObjectUpdatedEvent',
 	'OCA\\OpenRegister\\Event\\ObjectDeletedEvent',
 ]
+
+/**
+ * Whether an owned webhook names its scope: at least one event, a register and
+ * at least one schema.
+ *
+ * @param {object|null} webhookItem The webhook being edited
+ * @return {boolean} True when the scope is complete
+ */
+export function ownedScopeComplete(webhookItem) {
+	const filters = webhookItem?.filters || {}
+	const schemas = Array.isArray(filters.schema) ? filters.schema : []
+	return (
+		(webhookItem?.events || []).length > 0
+		&& Boolean(filters.register)
+		&& schemas.length > 0
+	)
+}
 
 /**
  * The id of a register or schema, whether given as an id or as the entity.
@@ -541,13 +567,7 @@ export default {
 			if (!this.ownerView) {
 				return basics
 			}
-
-			const filters = this.webhookItem?.filters || {}
-			const schemas = Array.isArray(filters.schema) ? filters.schema : []
-			return basics
-				&& (this.webhookItem?.events || []).length > 0
-				&& Boolean(filters.register)
-				&& schemas.length > 0
+			return basics && ownedScopeComplete(this.webhookItem)
 		},
 
 		/**
@@ -593,7 +613,11 @@ export default {
 		 */
 		selectedRegisterOption() {
 			const registerId = this.webhookItem?.filters?.register
-			return this.registerOptions.find((option) => option.value === String(registerId)) || null
+			return (
+				this.registerOptions.find(
+					(option) => option.value === String(registerId),
+				) || null
+			)
 		},
 
 		/**
@@ -602,7 +626,9 @@ export default {
 		 */
 		selectedSchemaOptions() {
 			const chosen = (this.webhookItem?.filters?.schema || []).map(String)
-			return this.schemaOptions.filter((option) => chosen.includes(option.value))
+			return this.schemaOptions.filter((option) =>
+				chosen.includes(option.value),
+			)
 		},
 
 		/**
@@ -695,7 +721,11 @@ export default {
 	 * @spec exclude Vue lifecycle hook — loads events and initializes the webhook form.
 	 */
 	async created() {
-		await Promise.all([this.loadAvailableEvents(), this.loadMappings(), this.loadScopeOptions()])
+		await Promise.all([
+			this.loadAvailableEvents(),
+			this.loadMappings(),
+			this.loadScopeOptions(),
+		])
 		this.initializeWebhook()
 	},
 
@@ -1005,7 +1035,10 @@ export default {
 			}
 
 			try {
-				await Promise.all([registerStore.refreshRegisterList(), schemaStore.refreshSchemaList()])
+				await Promise.all([
+					registerStore.refreshRegisterList(),
+					schemaStore.refreshSchemaList(),
+				])
 			} catch {
 				// The pickers stay empty and saving stays disabled; the server checks the scope anyway.
 			}
@@ -1028,7 +1061,10 @@ export default {
 			} else {
 				filters.register = registerId
 			}
-			if (String(this.webhookItem.filters?.register ?? '') !== String(registerId ?? '')) {
+			if (
+				String(this.webhookItem.filters?.register ?? '')
+				!== String(registerId ?? '')
+			) {
 				filters.schema = []
 			}
 			this.webhookItem.filters = filters
@@ -1046,7 +1082,9 @@ export default {
 			}
 			this.webhookItem.filters = {
 				...(this.webhookItem.filters || {}),
-				schema: (options || []).map((option) => String(option.value ?? option)),
+				schema: (options || []).map((option) =>
+					String(option.value ?? option),
+				),
 			}
 		},
 
@@ -1062,7 +1100,9 @@ export default {
 
 				if (response.data.events) {
 					const events = this.ownerView
-						? response.data.events.filter((event) => OWNED_WEBHOOK_EVENTS.includes(event.class))
+						? response.data.events.filter((event) =>
+								OWNED_WEBHOOK_EVENTS.includes(event.class),
+							)
 						: response.data.events
 					this.availableEvents = events
 					this.eventOptions = events.map((event) => ({

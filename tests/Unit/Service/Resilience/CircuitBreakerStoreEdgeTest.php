@@ -22,6 +22,9 @@ use RuntimeException;
 /**
  * @covers \OCA\OpenRegister\Service\Resilience\CircuitBreaker
  * @uses   \OCA\OpenRegister\Service\Resilience\BreakerThresholds
+ * @uses   \OCA\OpenRegister\Service\Resilience\BreakerTrip
+ * @uses   \OCA\OpenRegister\Service\Resilience\BreakerBackoff
+ * @uses   \OCA\OpenRegister\Service\Resilience\BreakerWindow
  */
 final class CircuitBreakerStoreEdgeTest extends TestCase {
 

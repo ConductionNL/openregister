@@ -43,6 +43,7 @@ use OCA\OpenRegister\Service\Observability\OpenRegisterHealthChecks;
 use OCA\OpenRegister\Service\Observability\OpenRegisterMetricsProvider;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
+use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 
 /**
  * The wiring behind ObservabilityRegistrar.
@@ -56,6 +57,20 @@ use Psr\Container\ContainerInterface;
  * Application::register() calls register() once.
  */
 final class ObservabilityWiring {
+
+	/**
+	 * The three generic controllers, by the literal service key their routes name, and the factory that builds each.
+	 *
+	 * GET /api/ready ('AppHost\Controller\GenericReadiness#index') needs the
+	 * same literal key, or it answers 503.
+	 *
+	 * @var array<string, string>
+	 */
+	private const CONTROLLER_FACTORIES = [
+		'AppHost\\Controller\\GenericHealthController' => 'healthController',
+		'AppHost\\Controller\\GenericMetricsController' => 'metricsController',
+		'AppHost\\Controller\\GenericReadinessController' => 'readinessController',
+	];
 
 	/**
 	 * Register the AppHost declarative observability engine (ADR-040).
@@ -78,6 +93,26 @@ final class ObservabilityWiring {
 	public static function register(IRegistrationContext $context, string $appId): void {
 		self::registerEngineServices(context: $context);
 
+		self::registerOwnProviders(context: $context, appId: $appId);
+
+		// The object mapper (Core) times its queries through the Kernel contract.
+		DirectServiceAliases::alias(context: $context, alias: QueryTimerInterface::class, target: DatabaseQueryTimer::class);
+		$context->registerService(MetricsEngine::class, self::metricsEngine(...));
+
+		self::registerControllers(context: $context, appId: $appId);
+	}//end register()
+
+	/**
+	 * Register OpenRegister's own metrics and health-check providers under the aliases the sources look up.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 * @param string               $appId   The id of the hosting app.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/apphost-observability/spec.md
+	 */
+	private static function registerOwnProviders(IRegistrationContext $context, string $appId): void {
 		// OpenRegister's own IMetricsProvider, under the alias
 		// ProviderMetricSource looks up for this app id. It carries the
 		// metrics the declarative kinds cannot express because they compare
@@ -103,13 +138,7 @@ final class ObservabilityWiring {
 				return $container->get(OpenRegisterHealthChecks::class);
 			}
 		);
-
-		// The object mapper (Core) times its queries through the Kernel contract.
-		$context->registerServiceAlias(QueryTimerInterface::class, DatabaseQueryTimer::class);
-		$context->registerService(MetricsEngine::class, self::metricsEngine(...));
-
-		self::registerControllers(context: $context, appId: $appId);
-	}//end register()
+	}//end registerOwnProviders()
 
 	/**
 	 * Register the manifest loader, the health-check executor, the four metric
@@ -165,28 +194,14 @@ final class ObservabilityWiring {
 	 * @return void
 	 */
 	private static function registerControllers(IRegistrationContext $context, string $appId): void {
-		$context->registerService(
-			'AppHost\\Controller\\GenericHealthController',
-			function (ContainerInterface $container) use ($appId) {
-				return self::healthController(container: $container, appId: $appId);
-			}
-		);
-
-		$context->registerService(
-			'AppHost\\Controller\\GenericMetricsController',
-			function (ContainerInterface $container) use ($appId) {
-				return self::metricsController(container: $container, appId: $appId);
-			}
-		);
-
-		// GET /api/ready ('AppHost\Controller\GenericReadiness#index') needs the
-		// same literal key, or it answers the 503 described above.
-		$context->registerService(
-			'AppHost\\Controller\\GenericReadinessController',
-			function (ContainerInterface $container) use ($appId) {
-				return self::readinessController(container: $container, appId: $appId);
-			}
-		);
+		foreach (self::CONTROLLER_FACTORIES as $key => $factory) {
+			$context->registerService(
+				$key,
+				function (ContainerInterface $container) use ($appId, $factory) {
+					return self::$factory(container: $container, appId: $appId);
+				}
+			);
+		}
 	}//end registerControllers()
 
 	/**
@@ -285,22 +300,48 @@ final class ObservabilityWiring {
 	 */
 	private static function metricsEngine(ContainerInterface $container): MetricsEngine {
 		return new MetricsEngine(
-			sources: new MetricSources(
-				object: $container->get(ObjectMetricSource::class),
-				table: $container->get(TableMetricSource::class),
-				appConfig: $container->get(AppConfigMetricSource::class),
-				provider: $container->get(ProviderMetricSource::class)
-			),
+			sources: self::metricSources(container: $container),
 			renderer: $container->get(PrometheusRenderer::class),
-			runtime: new MetricsRuntime(
-				manifestLoader: $container->get(ManifestLoader::class),
-				cacheFactory: $container->get('OCP\ICacheFactory'),
-				config: $container->get('OCP\IConfig')
-			),
+			runtime: self::metricsRuntime(container: $container),
 			logger: $container->get('Psr\Log\LoggerInterface'),
 			health: $container->get(HealthCheckExecutor::class)
 		);
 	}//end metricsEngine()
+
+	/**
+	 * The four metric sources the engine reads.
+	 *
+	 * @param ContainerInterface $container The DI container.
+	 *
+	 * @return MetricSources
+	 *
+	 * @spec openspec/specs/apphost-observability/spec.md
+	 */
+	private static function metricSources(ContainerInterface $container): MetricSources {
+		return new MetricSources(
+			object: $container->get(ObjectMetricSource::class),
+			table: $container->get(TableMetricSource::class),
+			appConfig: $container->get(AppConfigMetricSource::class),
+			provider: $container->get(ProviderMetricSource::class)
+		);
+	}//end metricSources()
+
+	/**
+	 * The manifest loader, cache and config the engine runs on.
+	 *
+	 * @param ContainerInterface $container The DI container.
+	 *
+	 * @return MetricsRuntime
+	 *
+	 * @spec openspec/specs/apphost-observability/spec.md
+	 */
+	private static function metricsRuntime(ContainerInterface $container): MetricsRuntime {
+		return new MetricsRuntime(
+			manifestLoader: $container->get(ManifestLoader::class),
+			cacheFactory: $container->get('OCP\ICacheFactory'),
+			config: $container->get('OCP\IConfig')
+		);
+	}//end metricsRuntime()
 
 	/**
 	 * Build the generic health controller for the hosting app.

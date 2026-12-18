@@ -49,6 +49,7 @@ class SetPropertiesAction extends AbstractPropertyWriteAction implements SetProp
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
+	#[\Override]
 	public function getId(): string {
 		return self::ID;
 	}//end getId()
@@ -60,6 +61,7 @@ class SetPropertiesAction extends AbstractPropertyWriteAction implements SetProp
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
+	#[\Override]
 	public function getLabel(): string {
 		return 'Set properties';
 	}//end getLabel()
@@ -71,6 +73,7 @@ class SetPropertiesAction extends AbstractPropertyWriteAction implements SetProp
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return 'Writes the same properties on every selected object. Objects that already carry those values are skipped.';
 	}//end getDescription()
@@ -82,6 +85,7 @@ class SetPropertiesAction extends AbstractPropertyWriteAction implements SetProp
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
+	#[\Override]
 	public function requiresJustification(): bool {
 		return false;
 	}//end requiresJustification()
@@ -93,6 +97,7 @@ class SetPropertiesAction extends AbstractPropertyWriteAction implements SetProp
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
+	#[\Override]
 	public function getGuards(): array {
 		return [self::GUARD_HOMOGENEITY];
 	}//end getGuards()
@@ -108,6 +113,7 @@ class SetPropertiesAction extends AbstractPropertyWriteAction implements SetProp
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
+	#[\Override]
 	public function validateParameters(array $parameters): void {
 		$properties = ($parameters['properties'] ?? null);
 
@@ -125,6 +131,7 @@ class SetPropertiesAction extends AbstractPropertyWriteAction implements SetProp
 	 *
 	 * @return array<string, mixed> The merge patch.
 	 */
+	#[\Override]
 	protected function patchFor(array $parameters): array {
 		$properties = ($parameters['properties'] ?? []);
 
@@ -140,6 +147,7 @@ class SetPropertiesAction extends AbstractPropertyWriteAction implements SetProp
 	 *
 	 * @return string The skip reason.
 	 */
+	#[\Override]
 	protected function alreadyThereReason(): string {
 		return 'the object already carries these values';
 	}//end alreadyThereReason()

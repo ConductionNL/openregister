@@ -44,6 +44,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(AdministrativeRetention::class)]
 #[CoversClass(AdministrativeRetentionPeriod::class)]
 #[UsesClass(AuditTrail::class)]

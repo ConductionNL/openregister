@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import { markRaw } from 'vue'
 import { Register } from '../../entities/index.js'
 import {
 	getJson,
@@ -29,21 +30,43 @@ async function csvImportSchemaId(file) {
 		: null
 }
 
+/** The import flags a caller may set, by the names the server reads. */
+const IMPORT_FLAGS = ['includeObjects', 'validation', 'events']
+
+/**
+ * Append the import flags the caller gave to the form, as 'true'/'false'.
+ * A flag left out (or not a boolean) keeps the server's default.
+ *
+ * @param {FormData} formData The form.
+ * @param {{includeObjects?: boolean, validation?: boolean, events?: boolean}|null} options The import flags the dialog set.
+ */
+function appendImportFlags(formData, options) {
+	const flags = IMPORT_FLAGS.filter((flag) => typeof options?.[flag] === 'boolean')
+	for (const flag of flags) {
+		formData.append(flag, options[flag] ? 'true' : 'false')
+	}
+}
+
 /**
  * The endpoint and form an import posts.
  *
- * @param {File} file The file to import.
- * @param {{registerId: string|number, schemaId: string|number|null}} target The register, and the schema for a CSV file.
+ * The import flags the server reads (RegistersController::IMPORT_FLAG_DEFAULTS)
+ * are sent as form fields when the caller gives them; a flag left out keeps the
+ * server's default.
+ *
+ * @param {{file: File, registerId: string|number, schemaId: string|number|null, options?: object|null}} input The file, the register, the schema for a CSV file and the import flags the dialog set.
  * @return {{endpoint: string, formData: FormData}} The request.
+ * @spec openspec/specs/data-import-export/spec.md#scenario-validation-errors-with-partial-success
  */
-function importRequest(file, target) {
-	let endpoint = `/index.php/apps/openregister/api/v1/registers/${target.registerId}/import`
+function importRequest({ file, registerId, schemaId, options }) {
+	let endpoint = `/index.php/apps/openregister/api/v1/registers/${registerId}/import`
 	const formData = new FormData()
 	formData.append('file', file)
-	if (target.schemaId) {
-		endpoint += `?schema=${target.schemaId}`
-		formData.append('schema', target.schemaId)
+	if (schemaId) {
+		endpoint += `?schema=${schemaId}`
+		formData.append('schema', schemaId)
 	}
+	appendImportFlags(formData, options)
 	return { endpoint, formData }
 }
 
@@ -64,11 +87,14 @@ async function postImport(request) {
 		5 * 60 * 1000,
 	) // 5 minutes warning
 
-	const response = await fetch(request.endpoint, withRequestToken({
-		method: 'POST',
-		body: request.formData,
-		signal: controller.signal,
-	}))
+	const response = await fetch(
+		request.endpoint,
+		withRequestToken({
+			method: 'POST',
+			body: request.formData,
+			signal: controller.signal,
+		}),
+	)
 
 	clearTimeout(timeoutId)
 	const responseData = await importAnswer(response)
@@ -225,19 +251,31 @@ async function schemaListForJoin() {
  */
 async function readRegisterList(search) {
 	if (search === null || search === '') {
-		const [response, schemas] = await Promise.all([
-			fetch(REGISTER_BOOT_LIST, { method: 'GET' }),
-			schemaListForJoin(),
-		])
-		if (response.ok && schemas !== null) {
-			const joined = joinRegisterSchemas((await response.json()).results, schemas)
-			if (joined !== null) {
-				return { response, data: joined }
-			}
+		const joined = await readJoinedBootList()
+		if (joined !== null) {
+			return joined
 		}
 	}
 	const response = await fetch(registerListUrl(search), { method: 'GET' })
 	return { response, data: (await response.json()).results }
+}
+
+/**
+ * The boot read joined with the schema list, or null when a read fails or the
+ * join cannot place every schema.
+ *
+ * @return {Promise<{response: Response, data: Array<object>}|null>} The answer and the registers, or null.
+ */
+async function readJoinedBootList() {
+	const [response, schemas] = await Promise.all([
+		fetch(REGISTER_BOOT_LIST, { method: 'GET' }),
+		schemaListForJoin(),
+	])
+	if (!response.ok || schemas === null) {
+		return null
+	}
+	const joined = joinRegisterSchemas((await response.json()).results, schemas)
+	return joined === null ? null : { response, data: joined }
 }
 
 /**
@@ -358,12 +396,20 @@ export const useRegisterStore = defineStore('register', {
 			}
 		},
 		/**
+		 * Hold the register list as plain, non-reactive rows.
+		 *
+		 * Each row embeds its schemas whole (with `_extend[]=schemas`), so a
+		 * deep-reactive list makes every card render build a proxy and a
+		 * dependency for every schema property it walks. Nothing changes a row
+		 * in place: every write replaces the whole list, which stays reactive,
+		 * so the views still update on each refresh.
+		 *
 		 * @param registerList
 		 * @spec exclude Client state mutator — maps the register list to entities. No backend contract.
 		 */
 		setRegisterList(registerList) {
-			this.registerList = registerList.map(
-				(registerItem) => new Register(registerItem),
+			this.registerList = registerList.map((registerItem) =>
+				markRaw(new Register(registerItem)),
 			)
 		},
 		...listStateActions(14),
@@ -449,9 +495,12 @@ export const useRegisterStore = defineStore('register', {
 				failure: 'Failed to delete register',
 				log: (error) => console.error('Error deleting register:', error),
 				run: async () => {
-					const response = await fetch(registerUrl(registerItem), withRequestToken({
-						method: 'DELETE',
-					}))
+					const response = await fetch(
+						registerUrl(registerItem),
+						withRequestToken({
+							method: 'DELETE',
+						}),
+					)
 					const responseData = await objectAnswer(response)
 					this.refreshRegisterList()
 					this.setRegisterItem(null)
@@ -533,16 +582,16 @@ export const useRegisterStore = defineStore('register', {
 		},
 
 		/**
-		 * @param file
-		 * @param heartbeatCallback
+		 * @param {File} file The register file to import
+		 * @param {{onHeartbeat?: Function|null, options?: object|null}} run The heartbeat callback, and the import flags the dialog set ({ includeObjects, validation, events }); null sends none.
 		 * @spec exclude Thin API passthrough — POST /api/registers/{id}/import; observable contract owned by data-import-export (the heartbeat it spins up is spec'd separately under frontend-client-state-orchestration REQ-001).
 		 */
-		async importRegister(file, heartbeatCallback = null) {
+		async importRegister(file, { onHeartbeat = null, options = null } = {}) {
 			const registerId = importTargetId(this, file)
 			const schemaId = await csvImportSchemaId(file)
-			const request = importRequest(file, { registerId, schemaId })
+			const request = importRequest({ file, registerId, schemaId, options })
 			// Heartbeats every 15 seconds keep large imports past the gateway timeout.
-			const heartbeat = this.startImportHeartbeat(15000, heartbeatCallback)
+			const heartbeat = this.startImportHeartbeat(15000, onHeartbeat)
 			try {
 				return await importAndRefresh(this, request)
 			} finally {

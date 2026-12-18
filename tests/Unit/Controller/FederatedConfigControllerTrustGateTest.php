@@ -33,7 +33,7 @@ use OCA\OpenRegister\Controller\FederatedConfigController;
 use OCA\OpenRegister\Service\Config\FederatedConfigAccess;
 use OCA\OpenRegister\Service\Config\FederatedConfigService;
 use OCA\OpenRegister\Service\Config\FederatedConfigTransport;
-use OCA\OpenRegister\Service\Audit\SecuritySettingRegistry;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\AuditSettingsInterface;
 use OCA\OpenRegister\Service\Rbac\SettingsChangeAuditor;
 use OCA\OpenRegister\Service\Settings\SettingsAuditTrail;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\FederatedConfigControllerFactory;
@@ -56,6 +56,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Controller\Support\FederatedConfigControllerServices
  * @uses \OCA\OpenRegister\Service\Config\FederatedConfigTransport
  * @uses \OCA\OpenRegister\Service\Settings\SettingsAuditTrail
+ * @uses \OCA\OpenRegister\Service\Config\FederatedConfigRuntime
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class FederatedConfigControllerTrustGateTest extends TestCase {
 
@@ -151,7 +153,7 @@ class FederatedConfigControllerTrustGateTest extends TestCase {
 			$this->access,
 			new \OCA\OpenRegister\Controller\Support\ControllerSession($this->userSession, $this->groupManager, $this->logger),
 			$this->createMock(IConfig::class),
-			new SettingsAuditTrail($this->auditor, $this->createMock(SecuritySettingRegistry::class)));
+			new SettingsAuditTrail($this->auditor, $this->createMock(AuditSettingsInterface::class)));
 
 	}//end controllerFor()
 
@@ -226,12 +228,12 @@ class FederatedConfigControllerTrustGateTest extends TestCase {
 	public function testAnAdminCanTrustAPublisherKey(): void {
 		$this->service->expects($this->once())
 			->method('trustPublisherKey')
-			->with('a-public-key');
-		$this->service->method('getTrustConfig')->willReturn(['trustedKeys' => ['a-public-key']]);
+			->with('AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=');
+		$this->service->method('getTrustConfig')->willReturn(['trustedKeys' => ['AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=']]);
 		$this->request->method('getParam')->willReturnCallback(
 			static function (string $name, mixed $default = null) {
 				if ($name === 'trustKey') {
-					return 'a-public-key';
+					return 'AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=';
 				}
 
 				return $default;
@@ -241,9 +243,35 @@ class FederatedConfigControllerTrustGateTest extends TestCase {
 		$response = $this->controllerFor(isAdmin: true)->setTrust();
 
 		$this->assertSame(200, $response->getStatus());
-		$this->assertSame(['a-public-key'], $response->getData()['trustedKeys']);
+		$this->assertSame(['AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE='], $response->getData()['trustedKeys']);
 
 	}//end testAnAdminCanTrustAPublisherKey()
+
+	/**
+	 * A trustKey that is not a base64 Ed25519 public key is refused before anything is stored:
+	 * free text, a wrong length, two keys joined by a comma, and non-canonical base64.
+	 *
+	 * @return void
+	 */
+	public function testAMalformedTrustKeyIsRefusedAndNothingIsStored(): void {
+		$key = base64_encode(str_repeat("\x01", SODIUM_CRYPTO_SIGN_PUBLICKEYBYTES));
+		foreach (['not-a-key', base64_encode('short'), $key.','.$key, rtrim($key, '=')] as $value) {
+			$service = $this->createMock(FederatedConfigService::class);
+			$service->expects($this->never())->method('trustPublisherKey');
+			$this->service = $service;
+			$request = $this->createMock(IRequest::class);
+			$request->method('getParam')->willReturnCallback(
+				static fn (string $name, mixed $default = null): mixed => ($name === 'trustKey' ? $value : $default)
+			);
+			$this->request = $request;
+
+			$response = $this->controllerFor(isAdmin: true)->setTrust();
+
+			$this->assertSame(400, $response->getStatus(), $value);
+			$this->assertSame(['error' => 'Invalid key'], $response->getData(), $value);
+		}
+
+	}//end testAMalformedTrustKeyIsRefusedAndNothingIsStored()
 
 	/**
 	 * An administrator supplying neither a key nor a field gets a 400 — the
@@ -323,14 +351,14 @@ class FederatedConfigControllerTrustGateTest extends TestCase {
 	 */
 	public function testATrustChangeIsRecordedWithActorOldAndNewValue(): void {
 		$before = ['sourceAllowlist' => '', 'trustedKeys' => 'old-key'];
-		$after  = ['sourceAllowlist' => '', 'trustedKeys' => 'old-key,a-public-key'];
+		$after  = ['sourceAllowlist' => '', 'trustedKeys' => 'old-key,AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE='];
 		$this->service->method('getTrustConfig')->willReturnOnConsecutiveCalls($before, $after);
 		$this->request->method('getParam')->willReturnCallback(
-			static fn (string $name, mixed $default = null): mixed => ($name === 'trustKey' ? 'a-public-key' : $default)
+			static fn (string $name, mixed $default = null): mixed => ($name === 'trustKey' ? 'AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=' : $default)
 		);
 		$this->logger->expects($this->once())->method('info')->with(
 			$this->stringContains('Trust configuration changed'),
-			['actor' => 'someone', 'changes' => ['trustedKeys' => ['old' => 'old-key', 'new' => 'old-key,a-public-key']]]
+			['actor' => 'someone', 'changes' => ['trustedKeys' => ['old' => 'old-key', 'new' => 'old-key,AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=']]]
 		);
 		$this->auditor->expects($this->once())->method('recordUpdate')
 			->with('openregister.federated-config', $before, $after);
@@ -346,10 +374,10 @@ class FederatedConfigControllerTrustGateTest extends TestCase {
 	 */
 	public function testAFailingAuditWriteIsLoggedNotReported(): void {
 		$before = ['sourceAllowlist' => '', 'trustedKeys' => 'old-key'];
-		$after  = ['sourceAllowlist' => '', 'trustedKeys' => 'old-key,a-public-key'];
+		$after  = ['sourceAllowlist' => '', 'trustedKeys' => 'old-key,AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE='];
 		$this->service->method('getTrustConfig')->willReturnOnConsecutiveCalls($before, $after);
 		$this->request->method('getParam')->willReturnCallback(
-			static fn (string $name, mixed $default = null): mixed => ($name === 'trustKey' ? 'a-public-key' : $default)
+			static fn (string $name, mixed $default = null): mixed => ($name === 'trustKey' ? 'AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=' : $default)
 		);
 		$this->auditor->method('recordUpdate')->willThrowException(new \RuntimeException('audit table gone'));
 		$this->logger->expects($this->once())->method('error')->with(
@@ -415,8 +443,7 @@ class FederatedConfigControllerTrustGateTest extends TestCase {
 				$this->createMock(\OCP\Http\Client\IClientService::class)
 			),
 			$this->createMock(\OCA\OpenRegister\Service\Config\ShareableConfigTypeRegistry::class),
-			$appConfig,
-			$this->createMock(\Psr\Log\LoggerInterface::class)
+			new \OCA\OpenRegister\Service\Config\FederatedConfigRuntime($appConfig, $this->createMock(\Psr\Log\LoggerInterface::class))
 		);
 		$this->request->method('getParam')->willReturnCallback(
 			static fn (string $name, mixed $default = null): mixed => match ($name) {

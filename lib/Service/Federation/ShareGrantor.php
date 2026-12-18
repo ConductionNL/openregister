@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Federation;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\FederatedShareInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\FederationShareGrantorInterface;
 use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use OCA\OpenRegister\Service\Rbac\SchemaManageGate;
 use OCP\IUserSession;
@@ -39,7 +40,7 @@ use OCP\IUserSession;
  *
  * @spec openspec/specs/federation-scope-enforcement/spec.md#requirement-a-share-never-grants-more-than-its-creator-holds-req-fse-005
  */
-class ShareGrantor implements ShareGrantorInterface {
+class ShareGrantor implements ShareGrantorInterface, FederationShareGrantorInterface {
 
 	/**
 	 * Constructor.
@@ -64,6 +65,7 @@ class ShareGrantor implements ShareGrantorInterface {
 	 *
 	 * @spec openspec/specs/federation-scope-enforcement/spec.md#requirement-a-share-never-grants-more-than-its-creator-holds-req-fse-005
 	 */
+	#[\Override]
 	public function userId(): ?string {
 		return $this->userSession->getUser()?->getUID();
 	}//end userId()
@@ -75,6 +77,7 @@ class ShareGrantor implements ShareGrantorInterface {
 	 *
 	 * @spec openspec/specs/federation-scope-enforcement/spec.md#requirement-a-share-never-grants-more-than-its-creator-holds-req-fse-005
 	 */
+	#[\Override]
 	public function organisation(): ?string {
 		return $this->organisationService->getActiveOrganisation()?->getUuid();
 	}//end organisation()
@@ -88,6 +91,7 @@ class ShareGrantor implements ShareGrantorInterface {
 	 *
 	 * @spec openspec/specs/federation-scope-enforcement/spec.md#requirement-a-share-never-grants-more-than-its-creator-holds-req-fse-005
 	 */
+	#[\Override]
 	public function refusal(FederatedShareInterface $share): ?string {
 		if ($this->userId() === null) {
 			return 'Sharing needs a signed-in user';
@@ -151,6 +155,7 @@ class ShareGrantor implements ShareGrantorInterface {
 	 *
 	 * @spec openspec/specs/federation/spec.md#requirement-a-federated-share-declares-what-crosses-req-pcf-002
 	 */
+	#[\Override]
 	public function federationRefusal(FederatedShareInterface $share): ?string {
 		if ($share->getScope() === 'register') {
 			return $this->registerFederationRefusal(share: $share);
@@ -199,6 +204,7 @@ class ShareGrantor implements ShareGrantorInterface {
 	 *
 	 * @spec openspec/specs/federation-scope-enforcement/spec.md#requirement-a-share-never-grants-more-than-its-creator-holds-req-fse-005
 	 */
+	#[\Override]
 	public function changeRefusal(FederatedShareInterface $share): ?string {
 		if ($this->manageGate->callerIsAdministrator() === true) {
 			return null;

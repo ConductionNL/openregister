@@ -44,6 +44,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Archival\ArchivalText
  * @uses \OCA\OpenRegister\Service\Rbac\ObjectLookup
  * @uses \OCA\OpenRegister\Service\Rbac\PrincipalDirectory
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 final class SiteAndSourceObjectsTest extends TestCase {
 

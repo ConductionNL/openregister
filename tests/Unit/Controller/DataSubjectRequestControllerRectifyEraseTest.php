@@ -40,6 +40,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * DataSubjectRequestControllerRectifyEraseTest.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(DataSubjectRequestController::class)]
 #[UsesClass(ErasureRequest::class)]
 #[UsesClass(ProcessingFlag::class)]

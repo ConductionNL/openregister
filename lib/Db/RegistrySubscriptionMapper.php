@@ -53,6 +53,7 @@ class RegistrySubscriptionMapper extends QBMapper implements RegistrySubscriptio
 	 *
 	 * @return RegistrySubscription|null The row, when any.
 	 */
+	#[\Override]
 	public function findForObject(string $objectUuid): ?RegistrySubscription {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -76,6 +77,7 @@ class RegistrySubscriptionMapper extends QBMapper implements RegistrySubscriptio
 	 *
 	 * @return array<string, RegistrySubscription> Rows found, keyed by object uuid.
 	 */
+	#[\Override]
 	public function findForObjects(array $objectUuids): array {
 		if (count($objectUuids) === 0) {
 			return [];
@@ -105,6 +107,7 @@ class RegistrySubscriptionMapper extends QBMapper implements RegistrySubscriptio
 	 *
 	 * @return array<int, RegistrySubscription> Matching active rows.
 	 */
+	#[\Override]
 	public function findActiveByIdentity(string $registry, string $identityValue): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -130,6 +133,7 @@ class RegistrySubscriptionMapper extends QBMapper implements RegistrySubscriptio
 	 *
 	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-an-object-carries-a-subscription-state-a-user-can-request-or-end
 	 */
+	#[\Override]
 	public function findLiveByIdentity(string $registry, string $identityValue): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -156,6 +160,7 @@ class RegistrySubscriptionMapper extends QBMapper implements RegistrySubscriptio
 	 *
 	 * @return RegistrySubscription The persisted row.
 	 */
+	#[\Override]
 	public function save(RegistrySubscription $subscription): RegistrySubscription {
 		if ($subscription->getId() === null) {
 			return $this->insert(entity: $subscription);

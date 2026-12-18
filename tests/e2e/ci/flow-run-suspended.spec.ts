@@ -57,16 +57,25 @@ test.describe('a run that waits', () => {
 				enabled: true,
 				nodes: [
 					{ id: 'start', type: 'openregister.trigger-manual', config: {} },
-					{ id: 'pause', type: 'openregister.wait', config: { for: '2 days' } },
+					{
+						id: 'pause',
+						type: 'openregister.wait',
+						config: { for: '2 days' },
+					},
 					{ id: 'after', type: 'openregister.end', config: {} },
 				],
-				edges: [{ id: 'e1', from: 'start', to: 'pause' }, { id: 'e2', from: 'pause', to: 'after' }],
+				edges: [
+					{ id: 'e1', from: 'start', to: 'pause' },
+					{ id: 'e2', from: 'pause', to: 'after' },
+				],
 			},
 		})
 		expect(created.status(), await created.text()).toBeLessThan(300)
 		flowId = String((await created.json()).id)
 
-		const run = await admin.post(`${API}/flows/${flowId}/run`, { data: { sync: true } })
+		const run = await admin.post(`${API}/flows/${flowId}/run`, {
+			data: { sync: true },
+		})
 		expect(run.status(), await run.text()).toBeLessThan(300)
 		const body = await run.json()
 		runUuid = String(body.uuid)
@@ -80,14 +89,21 @@ test.describe('a run that waits', () => {
 		await admin.dispose()
 	})
 
-	test('the run page reads Waiting, says when it wakes up and stands on the wait step', async ({ page }) => {
-		await page.goto(`${APP}/flow-runs/${runUuid}`, { waitUntil: 'domcontentloaded' })
+	test('the run page reads Waiting, says when it wakes up and stands on the wait step', async ({
+		page,
+	}) => {
+		await page.goto(`${APP}/flow-runs/${runUuid}`, {
+			waitUntil: 'domcontentloaded',
+		})
 		const modal = page.locator('[data-testid="cn-modal"]')
 		if ((await modal.count()) > 0) {
 			await modal.first().getByRole('button', { name: 'Close' }).click()
 		}
 
-		await expect(page.getByTestId('run-detail-title')).toContainText(`Wacht ${RUN}`, { timeout: 30_000 })
+		await expect(page.getByTestId('run-detail-title')).toContainText(
+			`Wacht ${RUN}`,
+			{ timeout: 30_000 },
+		)
 		await expect(page.getByTestId('run-detail-status')).toHaveText('Waiting')
 
 		// resumeAt is set, about two days on, and the page says so.
@@ -97,15 +113,21 @@ test.describe('a run that waits', () => {
 		expect(wakes).toBeLessThan(49 * 60 * 60 * 1000)
 		const wakesUp = page.locator('dt', { hasText: 'Wakes up at' })
 		await expect(wakesUp).toBeVisible()
-		await expect(wakesUp.locator('xpath=following-sibling::dd[1]')).not.toHaveText('')
+		await expect(
+			wakesUp.locator('xpath=following-sibling::dd[1]'),
+		).not.toHaveText('')
 
 		// A waiting run can be woken by hand; a finished one could not.
 		await expect(page.getByTestId('run-detail-resume')).toBeVisible()
 
 		// The marking has not moved past the wait: that step waits, the step after it was never reached.
 		const steps = page.getByTestId('run-detail-steps')
-		const pause = steps.locator('li').filter({ has: page.locator('strong', { hasText: /^Wait$/ }) })
-		const after = steps.locator('li').filter({ has: page.locator('strong', { hasText: /^End$/ }) })
+		const pause = steps
+			.locator('li')
+			.filter({ has: page.locator('strong', { hasText: /^Wait$/ }) })
+		const after = steps
+			.locator('li')
+			.filter({ has: page.locator('strong', { hasText: /^End$/ }) })
 		await expect(pause).toContainText('Waiting')
 		await expect(after).toContainText('Not reached')
 		await expect(after).toHaveClass(/runSteps__row--skipped/)

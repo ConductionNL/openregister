@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Command;
 
+use OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminServiceInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogueInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRecordInterface;
 use Symfony\Component\Console\Command\Command;
@@ -42,14 +43,16 @@ class ExampleSetListCommand extends Command {
 	/**
 	 * Constructor.
 	 *
-	 * @param ExampleSetCatalogueInterface $catalogue Finds the fragments.
-	 * @param ExampleSetRecordInterface $record    Says whether a set is installed.
+	 * @param ExampleSetCatalogueInterface         $catalogue Finds the fragments.
+	 * @param ExampleSetRecordInterface            $record    Says whether a set is installed.
+	 * @param ExampleSetAdminServiceInterface|null $admin     Runs started over HTTP, shown next to their set.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly ExampleSetCatalogueInterface $catalogue,
 		private readonly ExampleSetRecordInterface $record,
+		private readonly ?ExampleSetAdminServiceInterface $admin=null,
 	) {
 		parent::__construct();
 	}//end __construct()
@@ -61,6 +64,7 @@ class ExampleSetListCommand extends Command {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-an-administrator-can-list-the-sets-req-exs-008
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:example-set:list')
 			->setDescription(description: 'List the example sets the enabled apps ship, and whether each is installed');
@@ -78,6 +82,7 @@ class ExampleSetListCommand extends Command {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-an-administrator-can-list-the-sets-req-exs-008
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$sets = $this->catalogue->sets();
 		if ($sets === []) {
@@ -89,6 +94,11 @@ class ExampleSetListCommand extends Command {
 			$state = 'installed';
 			if ($this->record->isEmpty(record: $this->record->read(set: $set)) === true) {
 				$state = 'not installed';
+			}
+
+			$run = $this->admin?->activeRun(set: (string) $set);
+			if ($run !== null) {
+				$state .= ', '.($run['action'] ?? 'run').' '.($run['state'] ?? 'queued').' from the web';
 			}
 
 			$output->writeln($set.' ('.$state.'): '.implode(', ', $apps));

@@ -43,7 +43,9 @@ use Throwable;
  */
 class RewriteLegacyEmbeddings implements IRepairStep {
 
-	/** App config key: the last vector id checked, or 'done'. */
+	/**
+	 * App config key: the last vector id checked, or 'done'.
+	 */
 	public const CURSOR_KEY = 'embedding_json_cursor';
 
 	private const BATCH = 200;
@@ -93,8 +95,14 @@ class RewriteLegacyEmbeddings implements IRepairStep {
 			return;
 		}
 
-		$this->appConfig->setValueString('openregister', self::CURSOR_KEY, ($complete === true) ? 'done' : (string)$last);
-		$suffix = ($complete === true) ? ' All embeddings are JSON.' : ' The next upgrade continues after vector ' . $last . '; both formats are read until then.';
+		$cursor = (string)$last;
+		$suffix = ' The next upgrade continues after vector '.$last.'; both formats are read until then.';
+		if ($complete === true) {
+			$cursor = 'done';
+			$suffix = ' All embeddings are JSON.';
+		}
+
+		$this->appConfig->setValueString('openregister', self::CURSOR_KEY, $cursor);
 		$output->info(sprintf('Rewrote %d embedding(s) as JSON.', $rewritten) . $suffix);
 	}//end run()
 

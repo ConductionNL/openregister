@@ -147,15 +147,17 @@ class ImportHandlerComponentStepsGoldenTest extends TestCase {
 				schemas: $schemaMapper,
 				tables: $this->createMock(MagicMapper::class)
 			),
-			records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
-				configurations: $this->createMock(ConfigurationMapper::class),
-				mappings: $mappingMapper,
-				appConfig: $appConfig
-			),
-			schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
-			logger:              $logger,
-			appDataPath:         '/tmp',
-			objectService:       $this->createMock(ObjectService::class)
+			services: new \OCA\OpenRegister\Service\Configuration\ImportHandlerServices(
+				records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
+					configurations: $this->createMock(ConfigurationMapper::class),
+					mappings: $mappingMapper,
+					appConfig: $appConfig
+				),
+				schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
+				objectService: $this->createMock(ObjectService::class),
+				appDataPath: '/tmp',
+				logger: $logger
+			)
 		);
 		$handler->setMagicMapper($magicMapper);
 		return $handler;

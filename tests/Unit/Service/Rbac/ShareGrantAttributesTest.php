@@ -43,6 +43,7 @@ use RuntimeException;
 /**
  * @covers \OCA\OpenRegister\Service\Rbac\ShareGrantAttributes
  * @uses   \OCA\OpenRegister\Formats\UuidFormat
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ShareGrantAttributesTest extends TestCase {
 

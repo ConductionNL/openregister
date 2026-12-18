@@ -77,11 +77,10 @@ describe('Views Store — kanban/calendar presentation fetches (object-views-kan
 			}
 			fetch.mockResolvedValueOnce({ ok: true, json: async () => result })
 
-			const data = await store.fetchCalendarObjects(
-				'view-2',
-				'2026-07-01',
-				'2026-07-31',
-			)
+			const data = await store.fetchCalendarObjects('view-2', {
+				rangeStart: '2026-07-01',
+				rangeEnd: '2026-07-31',
+			})
 
 			const [url, options] = fetch.mock.calls[0]
 			expect(url).toContain('/views/view-2/calendar')
@@ -91,16 +90,30 @@ describe('Views Store — kanban/calendar presentation fetches (object-views-kan
 			expect(data).toEqual(result)
 		})
 
-		it('sends a reader\'s presentation for this page only (REQ-VIEW-PRES-07)', async () => {
+		it("sends a reader's presentation for this page only (REQ-VIEW-PRES-07)", async () => {
 			fetch.mockResolvedValue({ ok: true, json: async () => ({}) })
-			const calendar = { viewType: 'calendar', calendar: { dateField: 'ontvangstdatum' } }
-			await store.fetchCalendarObjects('view-2', '2026-07-01', '2026-07-31', calendar)
-			await store.fetchKanbanBoard('view-2', { _limit: 20, _presentation: { viewType: 'kanban' } })
+			const calendar = {
+				viewType: 'calendar',
+				calendar: { dateField: 'ontvangstdatum' },
+			}
+			await store.fetchCalendarObjects('view-2', {
+				rangeStart: '2026-07-01',
+				rangeEnd: '2026-07-31',
+				presentation: calendar,
+			})
+			await store.fetchKanbanBoard('view-2', {
+				_limit: 20,
+				_presentation: { viewType: 'kanban' },
+			})
 
 			const calendarUrl = new URL(fetch.mock.calls[0][0], 'http://x')
-			expect(JSON.parse(calendarUrl.searchParams.get('_presentation'))).toEqual(calendar)
+			expect(
+				JSON.parse(calendarUrl.searchParams.get('_presentation')),
+			).toEqual(calendar)
 			const boardUrl = new URL(fetch.mock.calls[1][0], 'http://x')
-			expect(JSON.parse(boardUrl.searchParams.get('_presentation'))).toEqual({ viewType: 'kanban' })
+			expect(JSON.parse(boardUrl.searchParams.get('_presentation'))).toEqual({
+				viewType: 'kanban',
+			})
 			expect(boardUrl.searchParams.get('_limit')).toBe('20')
 		})
 
@@ -114,7 +127,10 @@ describe('Views Store — kanban/calendar presentation fetches (object-views-kan
 			})
 
 			await expect(
-				store.fetchCalendarObjects('view-2', '', ''),
+				store.fetchCalendarObjects('view-2', {
+					rangeStart: '',
+					rangeEnd: '',
+				}),
 			).rejects.toThrow(
 				'Both start and end (the visible date range) are required',
 			)
@@ -130,7 +146,10 @@ describe('Views Store — kanban/calendar presentation fetches (object-views-kan
 
 			await store.createView({
 				name: 'Board',
-				presentation: { viewType: 'kanban', kanban: { groupByField: 'status' } },
+				presentation: {
+					viewType: 'kanban',
+					kanban: { groupByField: 'status' },
+				},
 			})
 
 			const [, options] = fetch.mock.calls[0]
@@ -149,12 +168,18 @@ describe('Views Store — kanban/calendar presentation fetches (object-views-kan
 			await store.updateView('v9', {
 				id: 'v9',
 				name: 'Board',
-				presentation: { viewType: 'calendar', calendar: { dateField: 'ontvangst' } },
+				presentation: {
+					viewType: 'calendar',
+					calendar: { dateField: 'ontvangst' },
+				},
 			})
 
 			const [, options] = fetch.mock.calls[0]
 			const sent = JSON.parse(options.body)
-			expect(sent.presentation).toEqual({ viewType: 'calendar', calendar: { dateField: 'ontvangst' } })
+			expect(sent.presentation).toEqual({
+				viewType: 'calendar',
+				calendar: { dateField: 'ontvangst' },
+			})
 			expect(sent.id).toBeUndefined()
 		})
 
@@ -162,17 +187,24 @@ describe('Views Store — kanban/calendar presentation fetches (object-views-kan
 			fetch.mockResolvedValueOnce({
 				ok: false,
 				status: 400,
-				json: async () => ({ error: 'A calendar presentation requires a non-empty calendar.dateField' }),
+				json: async () => ({
+					error: 'A calendar presentation requires a non-empty calendar.dateField',
+				}),
 			})
 
 			await expect(
-				store.updateView('v9', { name: 'Bad', presentation: { viewType: 'calendar', calendar: {} } }),
+				store.updateView('v9', {
+					name: 'Bad',
+					presentation: { viewType: 'calendar', calendar: {} },
+				}),
 			).rejects.toMatchObject({
 				status: 400,
-				body: { error: 'A calendar presentation requires a non-empty calendar.dateField' },
-				message: 'A calendar presentation requires a non-empty calendar.dateField',
+				body: {
+					error: 'A calendar presentation requires a non-empty calendar.dateField',
+				},
+				message:
+					'A calendar presentation requires a non-empty calendar.dateField',
 			})
 		})
 	})
-
 })

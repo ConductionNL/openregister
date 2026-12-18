@@ -246,8 +246,8 @@ class ConfigurationServiceDelegationTest extends TestCase {
 	public function testStraightDelegations(): void {
 		$this->uploadHandler->expects($this->once())->method('getUploadedJson')
 			->with(['url' => 'u'], null)->willReturn(['a' => 1]);
-		$this->importHandler->expects($this->once())->method('importFromFilePath')
-			->with('app', 'lib/Settings/x.json', '2.0', true)->willReturn(['b' => 2]);
+		$this->importHandler->expects($this->once())->method('importFile')
+			->with(new \OCA\OpenRegister\Service\Configuration\ConfigurationFileImport('app', 'lib/Settings/x.json', '2.0', true))->willReturn(['b' => 2]);
 		$configuration = new Configuration();
 		$preview       = new JSONResponse(['error' => 'x'], 400);
 		$this->previewHandler->expects($this->once())->method('previewConfigurationChanges')
@@ -267,8 +267,8 @@ class ConfigurationServiceDelegationTest extends TestCase {
 	 */
 	public function testAnAppImportRunsAsASystemOperation(): void {
 		$scoped = null;
-		$this->importHandler->expects($this->once())->method('importFromApp')
-			->with('app', ['x' => 1], '3.0', false)
+		$this->importHandler->expects($this->once())->method('importApp')
+			->with(new \OCA\OpenRegister\Service\Configuration\AppImport('app', ['x' => 1], '3.0', false))
 			->willReturnCallback(
 				static function () use (&$scoped): array {
 					$scoped = SystemOperationContext::isActive();

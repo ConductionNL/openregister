@@ -119,7 +119,10 @@ function html(wrapper) {
 		.replace(/ data-v-[a-z0-9]+(="")?/g, '')
 		.replace(/data-attrs="([^"]*)"/g, (_, json) => {
 			const attrs = JSON.parse(json.replace(/&quot;/g, '"'))
-			return `data-attrs="${Object.keys(attrs).sort().map((key) => `${key}=${JSON.stringify(attrs[key])}`).join(' ')}"`
+			return `data-attrs="${Object.keys(attrs)
+				.sort()
+				.map((key) => `${key}=${JSON.stringify(attrs[key])}`)
+				.join(' ')}"`
 		})
 		.replace(/>\s+/g, '>')
 		.replace(/\s+</g, '<')

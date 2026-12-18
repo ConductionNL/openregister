@@ -26,9 +26,11 @@ use OCA\OpenRegister\Service\Dbal\DatabaseIntrospectionService;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionFactory;
 use OCA\OpenRegister\Service\Dbal\IntrospectionTools;
 use OCA\OpenRegister\Service\Dbal\SqlTypeMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\TablesSchemaRetirementInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\UserTaskListInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
+use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 
 /**
  * The wiring behind ObjectSourceRegistrar.
@@ -55,6 +57,7 @@ final class ObjectSourceWiring {
 	public const BINDINGS = [
 		TablesCatalogueInterface::class => TablesTableReader::class,
 		TablesSchemaReconcilerInterface::class => TablesSchemaSyncService::class,
+		TablesSchemaRetirementInterface::class => TablesSchemaSyncService::class,
 	];
 
 	/**
@@ -173,12 +176,16 @@ final class ObjectSourceWiring {
 			'schemaMapper'   => \OCA\OpenRegister\Db\SchemaMapperInterface::class,
 			'logger'         => 'Psr\Log\LoggerInterface',
 		],
+		// The DBAL provider's read guards: the default read-only scope and SQL guard, and each
+		// source behind its own breaker, `source:{id}` (operate-load-shedding D-3).
+		DbalReadGuards::class => [
+			'breakers' => \OCA\OpenRegister\Kernel\Contracts\DependencyBreakerInterface::class,
+		],
 		DbalObjectSourceProvider::class => [
-			'sourceMapper'      => \OCA\OpenRegister\Db\SourceMapperInterface::class,
+			'sources'           => \OCA\OpenRegister\Kernel\Contracts\Core\ConnectedSourcesInterface::class,
 			'connectionFactory' => DbalConnectionFactory::class,
 			'logger'            => 'Psr\Log\LoggerInterface',
-			// Each source behind its own breaker, `source:{id}` (operate-load-shedding D-3).
-			'breakers'          => \OCA\OpenRegister\Kernel\Contracts\DependencyBreakerInterface::class,
+			'guards'            => DbalReadGuards::class,
 		],
 		// Tables provider stack: a guarded reader (the sole Tables boundary), pure mappers, a schema-sync reconciler and the provider.
 		TablesUuidDeriver::class => [],
@@ -231,7 +238,7 @@ final class ObjectSourceWiring {
 		}
 
 		foreach (self::BINDINGS as $contract => $service) {
-			$context->registerServiceAlias($contract, $service);
+			DirectServiceAliases::alias(context: $context, alias: $contract, target: $service);
 		}
 	}//end register()
 

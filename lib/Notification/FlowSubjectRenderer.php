@@ -50,6 +50,7 @@ class FlowSubjectRenderer extends SubjectRenderer {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function render(INotification $notification, IL10N $l): ?INotification {
 		if ($notification->getSubject() !== self::SUBJECT_SCHEDULE_DISABLED) {
 			return null;

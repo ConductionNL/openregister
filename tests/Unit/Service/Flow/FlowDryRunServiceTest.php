@@ -45,6 +45,7 @@ class FlowDryRunServiceTest extends TestCase {
 	private FlowDryRunService $service;
 	private FlowNodeRegistry $registry;
 	private FlowService $flows;
+	private Flow $flowRow;
 
 	protected function setUp(): void {
 		$this->mail = new DryRunCountingNode('mail');
@@ -55,13 +56,14 @@ class FlowDryRunServiceTest extends TestCase {
 		$registry = $this->createMock(FlowNodeRegistry::class);
 		$registry->method('get')->willReturnCallback(static fn (string $type): IFlowNode => $nodes[$type]);
 
+		$this->flowRow = new Flow();
 		$flows = $this->createMock(FlowService::class);
 		$flows->method('find')->willReturnCallback(function (string $uuid): Flow {
 			if ($uuid !== 'f1') {
 				throw new DoesNotExistException('No such flow');
 			}
 
-			return new Flow();
+			return $this->flowRow;
 		});
 
 		$this->registry = $registry;
@@ -124,6 +126,31 @@ class FlowDryRunServiceTest extends TestCase {
 		$this->objects->expects($this->once())->method('find')
 			->with(...FindCallShape::findArgs('o1', [], false, 'dossiq', 'case', true, true, true, false))
 			->willReturn($object);
+	}
+
+	/**
+	 * @spec openspec/specs/flow-pins/spec.md#requirement-an-author-keeps-pinned-step-output-on-the-draft-req-pin-003
+	 */
+	public function testAStepPinnedOnTheDraftIsNotWalkedAndReportsAsPinned(): void {
+		$this->flowRow->setPins(['tell' => [['json' => ['sent' => true]]]]);
+
+		$result = $this->service->dryRunPayload(flowId: 'f1', payload: ['amount' => 5000]);
+
+		self::assertSame(['check', 'tell'], array_column($result['steps'], 'nodeId'));
+		self::assertSame('pinned', $result['steps'][1]['status']);
+		self::assertNull($result['steps'][1]['preview']);
+		self::assertSame(1, $result['steps'][1]['itemsOut']);
+		self::assertSame('completed', $result['status']);
+	}
+
+	/**
+	 * @spec openspec/specs/flow-pins/spec.md#requirement-an-author-keeps-pinned-step-output-on-the-draft-req-pin-003
+	 */
+	public function testAFlowWithoutPinsWalksEveryStep(): void {
+		$result = $this->service->dryRunPayload(flowId: 'f1', payload: ['amount' => 5000]);
+
+		self::assertNotSame('pinned', $result['steps'][1]['status']);
+		self::assertSame(['performed' => false, 'summary' => 'Counting mail would run'], $result['steps'][1]['preview']);
 	}
 
 	public function testTakesTheBranchTheObjectLeadsToAndPerformsNoSideEffect(): void {
@@ -203,5 +230,25 @@ class FlowDryRunServiceTest extends TestCase {
 	public function testRefusesAPayloadOnAFlowTheCallerCannotSee(): void {
 		$this->expectException(DoesNotExistException::class);
 		$this->service->dryRunPayload(flowId: 'other', payload: ['amount' => 5000]);
+	}
+
+	public function testRefusesAFlowWhoseDocumentDoesNotResolve(): void {
+		// The flow row is in reach, but no definition resolves for it: refused as
+		// absent, before the object is read.
+		$locator = $this->createMock(FlowLocator::class);
+		$locator->expects($this->once())->method('resolveFlow')->with('f1')->willReturn(null);
+		$this->objects = $this->createMock(ObjectService::class);
+		$this->objects->expects($this->never())->method('find');
+		$service = new FlowDryRunService(
+			lookups: new FlowDryRunLookups(flows: $this->flows, locator: $locator, objects: $this->objects),
+			walk: new FlowRunWalkServices(
+				engine: new FlowEngine(new FlowDefinitionBuilder(), $this->createMock(LoggerInterface::class)),
+				registry: $this->registry
+			)
+		);
+
+		$this->expectException(DoesNotExistException::class);
+		$this->expectExceptionMessage('No such flow');
+		$service->dryRun(flowId: 'f1', register: 'dossiq', schema: 'case', objectId: 'o1');
 	}
 }

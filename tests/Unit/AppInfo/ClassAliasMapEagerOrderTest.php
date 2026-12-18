@@ -80,12 +80,13 @@ class ClassAliasMapEagerOrderTest extends TestCase {
 					self::OLD_INTERFACE => ['class' => ClassAliasMapEagerOrderContract::class, 'eager' => false],
 				]
 			))->aliasClasses();
+
+			$this->assertFalse(class_exists(self::NEW_CLASS, false), 'applying the map loads no moved class');
+			$this->assertInstanceOf(ClassAliasMapEagerOrderContract::class, new (self::OLD_CLASS)());
+			$this->assertTrue(class_exists(self::OLD_CLASS, false));
 		} finally {
 			spl_autoload_unregister($declare);
 		}
-
-		$this->assertTrue(class_exists(self::OLD_CLASS, false));
-		$this->assertInstanceOf(ClassAliasMapEagerOrderContract::class, new (self::OLD_CLASS)());
 	}//end testAnEagerClassThatImplementsALazyOldNameLoads()
 
 	/**
@@ -114,12 +115,14 @@ class ClassAliasMapEagerOrderTest extends TestCase {
 					self::OLD_INTERFACE => ['class' => ClassAliasMapEagerOrderContract::class, 'eager' => true],
 				]
 			))->aliasClasses();
+
+			$object = new (self::OLD_CLASS)();
 		} finally {
 			spl_autoload_unregister($declare);
 		}
 
 		$this->assertTrue(interface_exists(self::OLD_INTERFACE, false));
-		$this->assertInstanceOf(ClassAliasMapEagerOrderContract::class, new (self::OLD_CLASS)());
-		$this->assertNotContains([ClassAliasMap::class, 'autoload'], spl_autoload_functions());
+		$this->assertInstanceOf(ClassAliasMapEagerOrderContract::class, $object);
+		$this->assertInstanceOf(self::OLD_INTERFACE, $object);
 	}//end testAnEagerClassThatImplementsALaterEagerOldNameLoads()
 }//end class

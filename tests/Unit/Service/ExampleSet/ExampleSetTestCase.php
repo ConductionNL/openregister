@@ -63,6 +63,8 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetAuditEntries;
 use OCA\OpenRegister\Notifications\Service\ExampleSet\ExampleSetTimelineEntries;
 use OCA\OpenRegister\Notifications\Db\TimelineEntry;
 use OCA\OpenRegister\Notifications\Db\TimelineEntryMapper;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\TimelineSeedInterface;
+use OCA\OpenRegister\Notifications\Service\TimelineSeeds;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineKindService;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineValidationException;
 use OCA\OpenRegister\Db\AuditTrail;
@@ -374,7 +376,9 @@ abstract class ExampleSetTestCase extends TestCase {
 		$changes         = new ExampleSetChanges(store: $this->store, values: new ExampleSetValues());
 		$container       = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(fn (string $id): object => match ($id) {
-			\OCA\OpenRegister\Service\ObjectFilesInterface::class => $this->fileService(),
+			\OCA\OpenRegister\Kernel\Contracts\Core\ObjectFilesInterface::class => $this->fileService(),
+			\OCA\OpenRegister\Kernel\Contracts\Core\StoredFileReaderInterface::class => $this->fileService(),
+			\OCA\OpenRegister\Kernel\Contracts\Core\StoredFileWriterInterface::class => $this->fileService(),
 			\OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface::class => $this->fileService(),
 			OrganisationMapperInterface::class => $this->organisationMapper(),
 			OrganisationObjectCountInterface::class => $this->organisationObjectCounter(),
@@ -383,6 +387,7 @@ abstract class ExampleSetTestCase extends TestCase {
 			\OCA\OpenRegister\Kernel\Contracts\TaskCalendarCopyRemoverInterface::class => $this->taskProjector(),
 			ViewService::class        => $this->viewService(),
 			ViewMapperInterface::class         => $this->viewMapper(),
+			\OCA\OpenRegister\Kernel\Contracts\Search\ViewSeedInterface::class => new \OCA\OpenRegister\Search\Service\ViewSeeding(service: $this->viewService(), mapper: $this->viewMapper()),
 			ObjectFollowsInterface::class      => $this->objectFollows(),
 			PartyRoleService::class   => $this->partyRoles(),
 			PartyService::class       => $this->partyService(),
@@ -391,6 +396,7 @@ abstract class ExampleSetTestCase extends TestCase {
 			ContactLinkMapperInterface::class => $this->contactLinks(),
 			ICommentsManager::class   => $this->commentsManager(),
 			ObjectReadStateMapperInterface::class => $this->readStateMapper(),
+			\OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface::class => $this->readStateReader(),
 			FlowMapper::class         => $this->flowMapper(),
 			FlowVersionService::class => $this->flowVersions(),
 			FlowService::class        => $this->flowService(),
@@ -417,8 +423,10 @@ abstract class ExampleSetTestCase extends TestCase {
 			ExampleSetTalkStore::class => $this->talkStore(),
 			TalkLinkMapperInterface::class => $this->talkLinkMapper(),
 			AuditTrailMapperInterface::class => $this->auditTrailMapper(),
+			\OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface::class => new \OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder($this->auditTrailMapper()),
 			TimelineEntryMapper::class => $this->timelineEntryMapper(),
 			TimelineKindService::class => $this->timelineKindService(),
+			TimelineSeedInterface::class => new TimelineSeeds(entries: $this->timelineEntryMapper(), kinds: $this->timelineKindService()),
 			DeckLinkMapperInterface::class => $this->deckLinkMapper(),
 			EmailLinkMapperInterface::class => $this->emailLinkMapper(),
 			CalDavBackend::class      => $this->caldav(),
@@ -434,6 +442,7 @@ abstract class ExampleSetTestCase extends TestCase {
 			CaseItemMapperInterface::class => $this->caseItemMapper(),
 			IUserManager::class       => $this->createMock(IUserManager::class),
 			OrganisationServiceInterface::class => $this->organisationService(),
+			\OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface::class => $this->organisationService(),
 			DefaultOrganisationInterface::class => $this->organisationService(),
 			// Nextcloud 34+: ExampleSetFiles sets the account's storage up through it.
 			\OCP\Files\ISetupManager::class => $this->createMock(\OCP\Files\ISetupManager::class),
@@ -855,11 +864,15 @@ abstract class ExampleSetTestCase extends TestCase {
 		return new \OCA\OpenRegister\Service\Flow\FlowDefinitions(
 			mapper: $this->flowMapper(),
 			flows: $this->flowService(),
-			versions: $this->flowVersions(),
-			published: $this->createMock(\OCA\OpenRegister\Db\FlowVersionMapperInterface::class),
-			caller: $this->createMock(\OCA\OpenRegister\Service\Flow\FlowCaller::class),
-			active: $active,
-			defaults: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\DefaultOrganisationInterface::class)
+			versions: new \OCA\OpenRegister\Service\Flow\FlowDefinitionVersions(
+				service: $this->flowVersions(),
+				published: $this->createMock(\OCA\OpenRegister\Db\FlowVersionMapperInterface::class)
+			),
+			owners: new \OCA\OpenRegister\Service\Flow\FlowNewOwnership(
+				caller: $this->createMock(\OCA\OpenRegister\Service\Flow\FlowCaller::class),
+				active: $active,
+				defaults: $this->createMock(\OCA\OpenRegister\Kernel\Contracts\DefaultOrganisationInterface::class)
+			)
 		);
 	}
 
@@ -1460,6 +1473,28 @@ abstract class ExampleSetTestCase extends TestCase {
 		});
 
 		return $mapper;
+	}
+
+	/**
+	 * The Core object reader port's read states over $readStates, keyed `<user> <object uuid>`.
+	 *
+	 * @return \OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface
+	 */
+	private function readStateReader(): \OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface {
+		$reader = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface::class);
+		$reader->method('markSeen')->willReturnCallback(
+			function (string $userId, string $objectUuid, ?string $register = null, ?string $schema = null, ?\DateTime $seenAt = null): void {
+				$this->readStates[$userId.' '.$objectUuid] = ($seenAt ?? new \DateTime());
+			}
+		);
+		$reader->method('readState')->willReturnCallback(fn (string $userId, string $objectUuid): ?ObjectReadState => (isset($this->readStates[$userId.' '.$objectUuid]) === true ? new ObjectReadState() : null));
+		$reader->method('markUnread')->willReturnCallback(function (string $userId, string $objectUuid): bool {
+			$had = isset($this->readStates[$userId.' '.$objectUuid]);
+			unset($this->readStates[$userId.' '.$objectUuid]);
+			return $had;
+		});
+
+		return $reader;
 	}
 
 	/**

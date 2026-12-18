@@ -56,6 +56,7 @@ final class RegistryAnnotationValidator implements RegistryAnnotationValidatorIn
 	 *
 	 * @spec openspec/changes/registry-subscriptions/specs/registry-subscriptions/spec.md#requirement-a-schema-declares-which-registry-owns-which-properties
 	 */
+	#[\Override]
 	public function validate(array $schema): array {
 		if (isset($schema['x-openregister-registry']) === false) {
 			return [];

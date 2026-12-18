@@ -26,6 +26,9 @@ use OCA\OpenRegister\Service\File\OcrWordLocator;
 use OCA\OpenRegister\Service\File\OcrWords;
 use OCA\OpenRegister\Service\File\PdfTextLayerWords;
 use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
+use RuntimeException;
+use Smalot\PdfParser\Page;
 
 /**
  * The fixtures are one 100 x 100 pt page; the scan draws its image over the whole page.
@@ -145,4 +148,18 @@ class PdfTextLayerWordsTest extends TestCase {
 		$this->assertSame(['BSN', '123456782'], array_column($words, 'text'));
 		$this->assertEqualsWithDelta(0.135, $words[0]['box']['h'], 1e-9, 'a zero vertical scale is read as one');
 	}//end testEmptyAndZeroSizedRunsAreLeftOutAndAFlatMatrixReadsAsUnscaled()
+
+	/**
+	 * A page the parser fails on while it is read has no words; the other pages still count.
+	 *
+	 * @return void
+	 */
+	public function testAPageThatFailsWhileReadHasNoWords(): void {
+		$page = $this->createMock(originalClassName: Page::class);
+		$page->method('getDetails')->willThrowException(new RuntimeException('broken page dictionary'));
+
+		$scanPageWords = new ReflectionMethod(PdfTextLayerWords::class, 'scanPageWords');
+
+		$this->assertSame(expected: [], actual: $scanPageWords->invoke(new PdfTextLayerWords(), $page, 1));
+	}//end testAPageThatFailsWhileReadHasNoWords()
 }//end class

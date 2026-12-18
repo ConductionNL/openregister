@@ -74,6 +74,7 @@ class Version1Date20261121150000 extends TargetedMigrationStep {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	protected function afterTargetedSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		$config = $this->textSearch->active();
 		if ($config === null) {

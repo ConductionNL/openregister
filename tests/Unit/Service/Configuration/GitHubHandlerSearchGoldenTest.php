@@ -45,6 +45,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\RepositorySearchPage;
  * @covers \OCA\OpenRegister\Service\Configuration\GitHubHandler
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\GitHubFileLocation
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\RepositorySearchPage
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class GitHubHandlerSearchGoldenTest extends TestCase {
 

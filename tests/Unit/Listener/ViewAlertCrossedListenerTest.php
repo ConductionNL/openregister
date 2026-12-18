@@ -79,7 +79,7 @@ use Psr\Log\AbstractLogger;
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\MailContent
  * @uses \OCA\OpenRegister\Search\Db\ViewFormatting
  * @uses \OCA\OpenRegister\Service\Rbac\CallerContext
- * @uses \OCA\OpenRegister\Service\Rbac\ViewerReach
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach
  * @uses \OCA\OpenRegister\Service\View\ViewAlertLine
  */
 class ViewAlertCrossedListenerTest extends TestCase {

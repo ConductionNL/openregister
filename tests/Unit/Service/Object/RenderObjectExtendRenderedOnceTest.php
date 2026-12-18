@@ -68,7 +68,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
  * @uses \OCA\OpenRegister\Db\SchemaCatalog
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses \OCA\OpenRegister\Kernel\Contracts\RenderSelection
  * @uses \OCA\OpenRegister\Service\Archival\ArchivalDecisionSources
  * @uses \OCA\OpenRegister\Service\Archival\ArchivalText
@@ -99,6 +99,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
  * @uses \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
  * @uses \OCA\OpenRegister\Service\Relation\RelationPropertyShape
+ * @uses \OCA\OpenRegister\Service\Object\LanguageMetaSubject
  */
 class RenderObjectExtendRenderedOnceTest extends TestCase {
 	private const STATUS = '22222222-2222-4222-8222-222222222222';
@@ -277,7 +278,7 @@ class RenderObjectExtendRenderedOnceTest extends TestCase {
 	}
 
 	public function testAPageRendersAnExtendedObjectOnceForEveryRow(): void {
-		$rendered = $this->renderer()->renderEntities(entities: $this->rows(count: 3), _extend: ['status']);
+		$rendered = $this->renderer()->renderRows(entities: $this->rows(count: 3), selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: ['status']));
 
 		$this->assertSame(1, $this->statusRenders);
 		$statuses = self::statuses(rendered: $rendered);
@@ -288,7 +289,7 @@ class RenderObjectExtendRenderedOnceTest extends TestCase {
 	}
 
 	public function testTheRowsCarryWhatAPerRowRenderGives(): void {
-		$page = self::statuses(rendered: $this->renderer()->renderEntities(entities: $this->rows(count: 2), _extend: ['status']));
+		$page = self::statuses(rendered: $this->renderer()->renderRows(entities: $this->rows(count: 2), selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: ['status'])));
 		$single = $this->renderer()->renderEntity(entity: $this->rows(count: 1)[0], _extend: ['status'])->jsonSerialize()['status'];
 
 		$this->assertSame($single, $page[0]);
@@ -296,15 +297,15 @@ class RenderObjectExtendRenderedOnceTest extends TestCase {
 	}
 
 	public function testAnExtendThatReachesFurtherRendersPerRow(): void {
-		$this->renderer()->renderEntities(entities: $this->rows(count: 3), _extend: ['status', 'status.next']);
+		$this->renderer()->renderRows(entities: $this->rows(count: 3), selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: ['status', 'status.next']));
 
 		$this->assertGreaterThanOrEqual(3, $this->statusRenders);
 	}
 
 	public function testTheNextPageRendersAgain(): void {
 		$renderer = $this->renderer();
-		$renderer->renderEntities(entities: $this->rows(count: 2), _extend: ['status']);
-		$renderer->renderEntities(entities: $this->rows(count: 2), _extend: ['status']);
+		$renderer->renderRows(entities: $this->rows(count: 2), selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: ['status']));
+		$renderer->renderRows(entities: $this->rows(count: 2), selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: ['status']));
 
 		$this->assertSame(2, $this->statusRenders);
 	}

@@ -35,7 +35,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
-use OCA\OpenRegister\Service\Quality\QualityScorerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\QualityScorerInterface;
 use OCA\OpenRegister\Listener\Support\EventSchemaLookup;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -81,6 +81,7 @@ class QualityScoreOnSaveListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/mdm-foundation/tasks.md#task-2
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent) {
 			$this->process(object: $event->getObject());

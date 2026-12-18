@@ -30,6 +30,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rbac;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\RevealingProcess;
+
 /**
  * Wraps an internal run in a reveal count.
  *
@@ -61,6 +63,7 @@ class ProcessRevealAudit implements ProcessRevealAuditInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
+	#[\Override]
 	public function run(RevealingProcess $run, callable $operation): mixed {
 		$this->collector->beginProcess(run: $run);
 		try {

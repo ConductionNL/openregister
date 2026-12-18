@@ -30,7 +30,7 @@ use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Db\ConfigurationMapperInterface;
 use OCA\OpenRegister\Db\ConfigurationSyncResult;
 use OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold;
-use OCA\OpenRegister\Kernel\Contracts\GitHubClientInterface;
+use OCA\OpenRegister\Kernel\Contracts\GitHub\GitHubFilesInterface;
 use OCA\OpenRegister\Service\Configuration\GitLabHandlerInterface;
 use OCA\OpenRegister\Service\AppConfigurationImporterInterface;
 use OCA\OpenRegister\Service\Config\ConfigurationRecords;
@@ -86,7 +86,7 @@ class SyncConfigurationsJob extends TimedJob {
 	 *
 	 * @param ITimeFactory           $time          Time factory for job scheduling
 	 * @param ConfigurationRecords   $records       Configuration mapper and the service that imports them
-	 * @param GitHubClientInterface  $githubService GitHub service
+	 * @param GitHubFilesInterface   $githubService GitHub service
 	 * @param GitLabHandlerInterface $gitlabService GitLab service
 	 * @param Client                 $httpClient    HTTP client
 	 * @param LoggerInterface        $logger        Logger
@@ -96,7 +96,7 @@ class SyncConfigurationsJob extends TimedJob {
 	public function __construct(
 		ITimeFactory $time,
 		ConfigurationRecords $records,
-		private readonly GitHubClientInterface $githubService,
+		private readonly GitHubFilesInterface $githubService,
 		private readonly GitLabHandlerInterface $gitlabService,
 		private readonly Client $httpClient,
 		private readonly LoggerInterface $logger,
@@ -120,6 +120,7 @@ class SyncConfigurationsJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/faceting-configuration/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$this->logInfo(message: 'Starting configuration sync job');
 

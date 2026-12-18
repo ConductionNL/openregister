@@ -24,7 +24,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Calculation;
 
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
-use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
+use OCA\OpenRegister\Kernel\Contracts\Core\AdhocAggregationInterface;
 use OCA\OpenRegister\Service\Calculation\ReferringObject;
 use OCA\OpenRegister\Service\Calculation\AggregateReferenceResolver;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -35,7 +35,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/calc-engine-aggregate-reference/tasks.md#task-5
  */
 class AggregateReferenceResolverTest extends TestCase {
-	/** @var AggregationRunner&MockObject */
+	/** @var AdhocAggregationInterface&MockObject */
 	private $runner;
 
 	/** @var LoggerInterface&MockObject */
@@ -44,7 +44,7 @@ class AggregateReferenceResolverTest extends TestCase {
 	private AggregateReferenceResolver $resolver;
 
 	protected function setUp(): void {
-		$this->runner = $this->createMock(AggregationRunner::class);
+		$this->runner = $this->createMock(AdhocAggregationInterface::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->resolver = new AggregateReferenceResolver($this->runner, $this->logger);
 	}//end setUp()

@@ -83,6 +83,20 @@ class WebhooksController extends Controller {
 	use HandlesExceptionsTrait;
 
 	/**
+	 * Per action on one webhook: the error line it logs and the error it answers with when it fails.
+	 *
+	 * @var array<string, array{string, string}>
+	 */
+	private const FAILURES = [
+		'show' => ['Error retrieving webhook', 'Failed to retrieve webhook'],
+		'destroy' => ['Error deleting webhook', 'Failed to delete webhook'],
+		'logs' => ['Error retrieving webhook logs', 'Failed to retrieve webhook logs'],
+		'logStats' => ['Error retrieving webhook log statistics', 'Failed to retrieve webhook log statistics'],
+		'index' => ['Error listing webhooks', 'Failed to list webhooks'],
+		'ownedIndex' => ['Error listing owned webhooks', 'Failed to list webhooks'],
+	];
+
+	/**
 	 * The webhook event types a subscription can name, with their display metadata.
 	 *
 	 * @var list<array{class: string, name: string, description: string, category: string, type: string, properties: list<string>}>
@@ -612,8 +626,42 @@ class WebhooksController extends Controller {
 			return $this->forbiddenResponse();
 		}
 
+		return $this->unownedRefusal(id: $id);
+	}//end ownedRefusal()
+
+	/**
+	 * The 404 for a webhook the caller holding `webhook.own` does not own, or
+	 * that does not exist; null when it is theirs.
+	 *
+	 * @param int $id The webhook id.
+	 *
+	 * @return JSONResponse|null
+	 *
+	 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-a-person-with-the-right-may-own-webhook-subscriptions
+	 */
+	private function unownedRefusal(int $id): ?JSONResponse {
+		$webhook = $this->webhookOrRefusal(id: $id);
+		if ($webhook instanceof JSONResponse) {
+			return $webhook;
+		}
+
+		if ($this->mayManage(webhook: $webhook) === false) {
+			return $this->webhookNotFound();
+		}
+
+		return null;
+	}//end unownedRefusal()
+
+	/**
+	 * The webhook with this id, or the 404 / logged 500 that answers for it.
+	 *
+	 * @param int $id The webhook id.
+	 *
+	 * @return Webhook|JSONResponse The webhook, or the refusal.
+	 */
+	private function webhookOrRefusal(int $id): Webhook|JSONResponse {
 		try {
-			$webhook = $this->webhookMapper->find($id);
+			return $this->webhookMapper->find($id);
 		} catch (DoesNotExistException $e) {
 			return $this->webhookNotFound();
 		} catch (\Exception $e) {
@@ -623,13 +671,7 @@ class WebhooksController extends Controller {
 				data: ['error' => 'Failed to retrieve webhook']
 			);
 		}
-
-		if ($this->mayManage(webhook: $webhook) === false) {
-			return $this->webhookNotFound();
-		}
-
-		return null;
-	}//end ownedRefusal()
+	}//end webhookOrRefusal()
 
 	/**
 	 * Whether the caller is neither an administrator nor a holder of `webhook.own`.
@@ -690,6 +732,63 @@ class WebhooksController extends Controller {
 	}//end loggedFailure()
 
 	/**
+	 * Log a failed action on one webhook as an error and answer 500, worded per action.
+	 *
+	 * @param string     $action The action, a key of FAILURES.
+	 * @param int        $id     The webhook id.
+	 * @param \Exception $e      What went wrong.
+	 *
+	 * @return JSONResponse The 500 response.
+	 */
+	private function failedOn(string $action, int $id, \Exception $e): JSONResponse {
+		[$logLine, $error] = self::FAILURES[$action];
+
+		return $this->loggedFailure(
+			logMessage: '[WebhooksController] ' . $logLine . ': ' . $e->getMessage(),
+			context: ['id' => $id, 'trace' => $e->getTraceAsString()],
+			data: ['error' => $error]
+		);
+	}//end failedOn()
+
+	/**
+	 * Log a failed listing as an error and answer 500, worded per action.
+	 *
+	 * @param string     $action The action, a key of FAILURES.
+	 * @param \Exception $e      What went wrong.
+	 *
+	 * @return JSONResponse The 500 response.
+	 */
+	private function listingFailed(string $action, \Exception $e): JSONResponse {
+		[$logLine, $error] = self::FAILURES[$action];
+
+		return $this->loggedFailure(
+			logMessage: '[WebhooksController] ' . $logLine . ': ' . $e->getMessage(),
+			context: ['trace' => $e->getTraceAsString()],
+			data: ['error' => $error]
+		);
+	}//end listingFailed()
+
+	/**
+	 * Log that a webhook was changed, naming it.
+	 *
+	 * @param string  $message The log line.
+	 * @param Webhook $webhook The webhook.
+	 *
+	 * @return void
+	 */
+	private function logChanged(string $message, Webhook $webhook): void {
+		$this->logger->info(
+			message: $message,
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'id' => $webhook->getId(),
+				'name' => $webhook->getName(),
+			]
+		);
+	}//end logChanged()
+
+	/**
 	 * List all webhooks
 	 *
 	 * Returns a JSON response containing an array of all webhooks in the system.
@@ -730,52 +829,35 @@ class WebhooksController extends Controller {
 		}
 
 		try {
-			// Get request parameters for filtering and searching.
-			$params = $this->request->getParams();
-
-			$listPage = new RequestListPage(params: $params);
-			$limit = $listPage->limit();
-			$offset = $listPage->offset();
-
-			// Extract filters from request parameters.
-			$filters = $params['filters'] ?? [];
-
-			// Retrieve webhooks using mapper with pagination and filters.
-			$webhooks = $this->webhookMapper->findAll(
-				new ListQuery(limit: ($limit ?? ListQuery::UNBOUNDED), offset: $offset, filters: $filters)
-			);
-
-			// Get total count for pagination (without limit/offset but with filters).
-			$allWebhooks = $this->webhookMapper->findAll(ListQuery::unbounded(filters: $filters));
-			$total = count($allWebhooks);
-
-			// Serialize webhooks to arrays.
-			$webhooksArr = array_map(
-				function ($webhook) {
-					return $webhook->jsonSerialize();
-				},
-				$webhooks
-			);
-
-			return new JSONResponse(
-				data: [
-					'results' => $webhooksArr,
-					'total' => $total,
-				],
-				statusCode: 200
-			);
+			return new JSONResponse(data: $this->webhookPage(params: $this->request->getParams()), statusCode: 200);
 		} catch (\Exception $e) {
-			return $this->loggedFailure(
-				logMessage: '[WebhooksController] Error listing webhooks: ' . $e->getMessage(),
-				context: [
-					'trace' => $e->getTraceAsString(),
-				],
-				data: [
-					'error' => 'Failed to list webhooks',
-				]
-			);
-		}//end try
+			return $this->listingFailed(action: 'index', e: $e);
+		}
 	}//end index()
+
+	/**
+	 * One page of all webhooks, with the total the filters match.
+	 *
+	 * @param array<string, mixed> $params The request parameters: paging and `filters`.
+	 *
+	 * @return array{results: array<int, array>, total: int}
+	 */
+	private function webhookPage(array $params): array {
+		$listPage = new RequestListPage(params: $params);
+		$limit    = $listPage->limit();
+		$offset   = $listPage->offset();
+		$filters  = $params['filters'] ?? [];
+
+		$webhooks = $this->webhookMapper->findAll(
+			new ListQuery(limit: ($limit ?? ListQuery::UNBOUNDED), offset: $offset, filters: $filters)
+		);
+		$total    = count($this->webhookMapper->findAll(ListQuery::unbounded(filters: $filters)));
+
+		return [
+			'results' => array_map(static fn ($webhook) => $webhook->jsonSerialize(), $webhooks),
+			'total' => $total,
+		];
+	}//end webhookPage()
 
 	/**
 	 * Get a single webhook
@@ -811,23 +893,12 @@ class WebhooksController extends Controller {
 		}
 
 		try {
-			$webhook = $this->webhookMapper->find($id);
-
-			return new JSONResponse(data: $webhook);
+			return new JSONResponse(data: $this->webhookMapper->find($id));
 		} catch (DoesNotExistException $e) {
 			return $this->webhookNotFound();
 		} catch (\Exception $e) {
-			return $this->loggedFailure(
-				logMessage: '[WebhooksController] Error retrieving webhook: ' . $e->getMessage(),
-				context: [
-					'id' => $id,
-					'trace' => $e->getTraceAsString(),
-				],
-				data: [
-					'error' => 'Failed to retrieve webhook',
-				]
-			);
-		}//end try
+			return $this->failedOn(action: 'show', id: $id, e: $e);
+		}
 	}//end show()
 
 	/**
@@ -870,45 +941,69 @@ class WebhooksController extends Controller {
 		}
 
 		try {
-			$data = $this->newWebhookInput();
-
-			// Validate required fields.
-			if (empty($data['name']) === true || empty($data['url']) === true) {
-				return new JSONResponse(
-					data: [
-						'error' => 'Name and URL are required',
-					],
-					statusCode: 400
-				);
-			}
-
-			$refused = $this->destinationRefused(url: $data['url']);
-			if ($refused !== null) {
-				return $refused;
-			}
-
-			if ($this->isCurrentUserAdmin() === false) {
-				return $this->createOwned(data: $data);
-			}
-
-			$webhook = $this->webhookMapper->createFromArray($data);
-
-			$this->logger->info(
-				message: '[WebhooksController] Webhook created',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'id' => $webhook->getId(),
-					'name' => $webhook->getName(),
-					'url' => $webhook->getUrl(),
-				]
-			);
-
-			return new JSONResponse(data: $webhook, statusCode: 201);
+			return $this->createFromRequest();
 		} catch (\Exception $e) {
 			return $this->handleApiException(e: $e, context: $this->withFieldNames(label: 'Webhook creation failed'));
-		}//end try
+		}
 	}//end create()
+
+	/**
+	 * Create the webhook the request describes, as the administrator's or as the caller's own.
+	 *
+	 * @return JSONResponse 201 with the webhook, or the refusal.
+	 */
+	private function createFromRequest(): JSONResponse {
+		$data    = $this->newWebhookInput();
+		$refused = $this->newWebhookRefusal(data: $data);
+		if ($refused !== null) {
+			return $refused;
+		}
+
+		if ($this->isCurrentUserAdmin() === false) {
+			return $this->createOwned(data: $data);
+		}
+
+		return $this->createAsAdmin(data: $data);
+	}//end createFromRequest()
+
+	/**
+	 * Why a new webhook is refused: 400 without a name or URL, or the refused destination; null when it is not.
+	 *
+	 * @param array<string, mixed> $data The new webhook.
+	 *
+	 * @return JSONResponse|null
+	 */
+	private function newWebhookRefusal(array $data): ?JSONResponse {
+		if (empty($data['name']) === true || empty($data['url']) === true) {
+			return new JSONResponse(data: ['error' => 'Name and URL are required'], statusCode: 400);
+		}
+
+		return $this->destinationRefused(url: $data['url']);
+	}//end newWebhookRefusal()
+
+	/**
+	 * Create a webhook as an administrator, and log it.
+	 *
+	 * @param array<string, mixed> $data The new webhook.
+	 *
+	 * @return JSONResponse 201 with the webhook.
+	 */
+	private function createAsAdmin(array $data): JSONResponse {
+		$webhook = $this->webhookMapper->createFromArray($data);
+
+		$this->logger->info(
+			message: '[WebhooksController] Webhook created',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'id' => $webhook->getId(),
+				'name' => $webhook->getName(),
+				'url' => $webhook->getUrl(),
+			]
+		);
+
+		return new JSONResponse(data: $webhook, statusCode: 201);
+	}//end createAsAdmin()
 
 	/**
 	 * Update an existing webhook
@@ -930,42 +1025,56 @@ class WebhooksController extends Controller {
 		}
 
 		try {
-			$data = $this->request->getParams();
-
-			// Remove ID from data if present.
-			unset($data['id']);
-
-			if (array_key_exists('url', $data) === true) {
-				$refused = $this->destinationRefused(url: $data['url']);
-				if ($refused !== null) {
-					return $refused;
-				}
-			}
-
-			$data = $this->ownedUpdate(id: $id, data: $data);
-			if ($data instanceof JSONResponse) {
-				return $data;
-			}
-
-			$webhook = $this->webhookMapper->updateFromArray(id: $id, data: $data);
-
-			$this->logger->info(
-				message: '[WebhooksController] Webhook updated',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'id' => $webhook->getId(),
-					'name' => $webhook->getName(),
-				]
-			);
-
-			return new JSONResponse(data: $webhook);
+			return $this->updateFromRequest(id: $id);
 		} catch (DoesNotExistException $e) {
 			return $this->webhookNotFound();
 		} catch (\Exception $e) {
 			return $this->handleApiException(e: $e, context: $this->withFieldNames(label: 'Webhook update failed'));
-		}//end try
+		}
 	}//end update()
+
+	/**
+	 * Apply the request's changes to a webhook.
+	 *
+	 * @param int $id The webhook id.
+	 *
+	 * @return JSONResponse The updated webhook, or the refusal.
+	 */
+	private function updateFromRequest(int $id): JSONResponse {
+		$data = $this->updateInput(id: $id);
+		if ($data instanceof JSONResponse) {
+			return $data;
+		}
+
+		$webhook = $this->webhookMapper->updateFromArray(id: $id, data: $data);
+		$this->logChanged(message: '[WebhooksController] Webhook updated', webhook: $webhook);
+
+		return new JSONResponse(data: $webhook);
+	}//end updateFromRequest()
+
+	/**
+	 * The request's update for a webhook, without its id: refused when it points at a refused destination
+	 * or, for an owned webhook, at a subscription its owner may not have.
+	 *
+	 * @param int $id The webhook id.
+	 *
+	 * @return array<string, mixed>|JSONResponse The data to store, or the refusal.
+	 *
+	 * @throws DoesNotExistException When the webhook does not exist.
+	 */
+	private function updateInput(int $id): array|JSONResponse {
+		$data = $this->request->getParams();
+		unset($data['id']);
+
+		if (array_key_exists('url', $data) === true) {
+			$refused = $this->destinationRefused(url: $data['url']);
+			if ($refused !== null) {
+				return $refused;
+			}
+		}
+
+		return $this->ownedUpdate(id: $id, data: $data);
+	}//end updateInput()
 
 	/**
 	 * Delete a webhook
@@ -997,35 +1106,30 @@ class WebhooksController extends Controller {
 		}
 
 		try {
-			$webhook = $this->webhookMapper->find($id);
-			$this->webhookMapper->delete($webhook);
-
-			$this->logger->info(
-				message: '[WebhooksController] Webhook deleted',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'id' => $webhook->getId(),
-					'name' => $webhook->getName(),
-				]
-			);
+			$this->deleteWebhook(id: $id);
 
 			return new JSONResponse(data: null, statusCode: 204);
 		} catch (DoesNotExistException $e) {
 			return $this->webhookNotFound();
 		} catch (\Exception $e) {
-			return $this->loggedFailure(
-				logMessage: '[WebhooksController] Error deleting webhook: ' . $e->getMessage(),
-				context: [
-					'id' => $id,
-					'trace' => $e->getTraceAsString(),
-				],
-				data: [
-					'error' => 'Failed to delete webhook',
-				]
-			);
-		}//end try
+			return $this->failedOn(action: 'destroy', id: $id, e: $e);
+		}
 	}//end destroy()
+
+	/**
+	 * Delete a webhook and log it.
+	 *
+	 * @param int $id The webhook id.
+	 *
+	 * @return void
+	 *
+	 * @throws DoesNotExistException When the webhook does not exist.
+	 */
+	private function deleteWebhook(int $id): void {
+		$webhook = $this->webhookMapper->find($id);
+		$this->webhookMapper->delete($webhook);
+		$this->logChanged(message: '[WebhooksController] Webhook deleted', webhook: $webhook);
+	}//end deleteWebhook()
 
 	/**
 	 * Preview the payload a webhook would send, with the mapping the dialog holds
@@ -1055,6 +1159,20 @@ class WebhooksController extends Controller {
 			$payload = $this->samplePayload();
 		}
 
+		$webhook = self::draftWebhook(data: $data);
+		$preview = $this->webhookService->previewPayload(webhook: $webhook, event: new WebhookEvent(name: $eventName, payload: $payload));
+
+		return new JSONResponse(data: $preview + ['event' => $eventName]);
+	}//end preview()
+
+	/**
+	 * An unsaved webhook carrying the mapping and configuration a preview asks about.
+	 *
+	 * @param array<string, mixed> $data The request parameters.
+	 *
+	 * @return Webhook The draft.
+	 */
+	private static function draftWebhook(array $data): Webhook {
 		$webhook = new Webhook();
 		$webhook->hydrate(
 			[
@@ -1063,10 +1181,8 @@ class WebhooksController extends Controller {
 			]
 		);
 
-		$preview = $this->webhookService->previewPayload(webhook: $webhook, event: new WebhookEvent(name: $eventName, payload: $payload));
-
-		return new JSONResponse(data: $preview + ['event' => $eventName]);
-	}//end preview()
+		return $webhook;
+	}//end draftWebhook()
 
 	/**
 	 * A created object, in the shape the webhook listener hands a delivery
@@ -1111,46 +1227,81 @@ class WebhooksController extends Controller {
 		}
 
 		try {
-			$webhook = $this->webhookMapper->find($id);
-
-			$testPayload = [
-				'test' => true,
-				'message' => 'This is a test webhook from OpenRegister',
-				'timestamp' => date('c'),
-			];
-
-			$success = $this->webhookService->deliverWebhook(
-				new WebhookDelivery(webhook: $webhook, event: new WebhookEvent(name: 'OCA\OpenRegister\Event\TestEvent', payload: $testPayload), attempt: 1)
-			);
-
-			if ($success === true) {
-				return new JSONResponse(
-					data: [
-						'success' => true,
-						'message' => 'Test webhook delivered successfully',
-					]
-				);
-			}
-
-			return $this->failedDeliveryResponse(webhookId: $id, message: 'Test webhook delivery failed');
+			return $this->testDelivery(id: $id);
 		} catch (DoesNotExistException $e) {
 			return $this->webhookNotFound();
 		} catch (GuzzleException $e) {
-			return $this->loggedFailure(
-				logMessage: '[WebhooksController] Error testing webhook: ' . $e->getMessage(),
-				context: [
-					'id' => $id,
-					'trace' => $e->getTraceAsString(),
-				],
-				data: [
-					'success' => false,
-					'message' => 'Test webhook delivery failed: ' . $e->getMessage(),
-				]
-			);
+			return $this->testFailed(id: $id, e: $e);
 		} catch (\Exception $e) {
 			return $this->handleApiException(e: $e, context: 'Webhook test failed');
 		}//end try
 	}//end test()
+
+	/**
+	 * Send the test payload to a webhook and answer with the outcome.
+	 *
+	 * @param int $id The webhook id.
+	 *
+	 * @return JSONResponse 200 on success, or the failure with what the latest log says.
+	 */
+	private function testDelivery(int $id): JSONResponse {
+		$success = $this->deliverTestPayload(webhook: $this->webhookMapper->find($id));
+
+		return $this->testOutcome(webhookId: $id, success: $success);
+	}//end testDelivery()
+
+	/**
+	 * Log a test delivery the HTTP client refused and answer 500 with its message.
+	 *
+	 * @param int             $id The webhook id.
+	 * @param GuzzleException $e  What went wrong.
+	 *
+	 * @return JSONResponse The 500 response.
+	 */
+	private function testFailed(int $id, GuzzleException $e): JSONResponse {
+		return $this->loggedFailure(
+			logMessage: '[WebhooksController] Error testing webhook: ' . $e->getMessage(),
+			context: ['id' => $id, 'trace' => $e->getTraceAsString()],
+			data: ['success' => false, 'message' => 'Test webhook delivery failed: ' . $e->getMessage()]
+		);
+	}//end testFailed()
+
+	/**
+	 * The response to a test delivery: success, or the failed-delivery response.
+	 *
+	 * @param int  $webhookId The webhook id.
+	 * @param bool $success   Whether the test payload was delivered.
+	 *
+	 * @return JSONResponse
+	 */
+	private function testOutcome(int $webhookId, bool $success): JSONResponse {
+		if ($success === true) {
+			return new JSONResponse(data: ['success' => true, 'message' => 'Test webhook delivered successfully']);
+		}
+
+		return $this->failedDeliveryResponse(webhookId: $webhookId, message: 'Test webhook delivery failed');
+	}//end testOutcome()
+
+	/**
+	 * Deliver the test payload to a webhook.
+	 *
+	 * @param Webhook $webhook The webhook.
+	 *
+	 * @return bool Whether it was delivered.
+	 *
+	 * @throws GuzzleException When the transport fails.
+	 */
+	private function deliverTestPayload(Webhook $webhook): bool {
+		$testPayload = [
+			'test' => true,
+			'message' => 'This is a test webhook from OpenRegister',
+			'timestamp' => date('c'),
+		];
+
+		return $this->webhookService->deliverWebhook(
+			new WebhookDelivery(webhook: $webhook, event: new WebhookEvent(name: 'OCA\OpenRegister\Event\TestEvent', payload: $testPayload), attempt: 1)
+		);
+	}//end deliverTestPayload()
 
 	/**
 	 * List available events with metadata
@@ -1214,36 +1365,34 @@ class WebhooksController extends Controller {
 		}
 
 		try {
-			// Validate webhook exists by attempting to find it.
-			$this->webhookMapper->find($id);
+			$logs = $this->logsOf(id: $id);
 
-			$limit = (int)($this->request->getParam('limit') ?? 50);
-			$offset = (int)($this->request->getParam('offset') ?? 0);
-
-			$logs = $this->webhookLogMapper->findByWebhook(webhookId: $id, page: new ListQuery(limit: $limit, offset: $offset));
-
-			return new JSONResponse(
-				data: [
-					'results' => $logs,
-					'total' => count($logs),
-				],
-				statusCode: 200
-			);
+			return new JSONResponse(data: ['results' => $logs, 'total' => count($logs)], statusCode: 200);
 		} catch (DoesNotExistException $e) {
 			return $this->webhookNotFound();
 		} catch (\Exception $e) {
-			return $this->loggedFailure(
-				logMessage: '[WebhooksController] Error retrieving webhook logs: ' . $e->getMessage(),
-				context: [
-					'id' => $id,
-					'trace' => $e->getTraceAsString(),
-				],
-				data: [
-					'error' => 'Failed to retrieve webhook logs',
-				]
-			);
-		}//end try
+			return $this->failedOn(action: 'logs', id: $id, e: $e);
+		}
 	}//end logs()
+
+	/**
+	 * The page of a webhook's delivery logs the request asks for.
+	 *
+	 * @param int $id The webhook id.
+	 *
+	 * @return array<WebhookLog> The logs.
+	 *
+	 * @throws DoesNotExistException When the webhook does not exist.
+	 */
+	private function logsOf(int $id): array {
+		// Validate webhook exists by attempting to find it.
+		$this->webhookMapper->find($id);
+
+		$limit  = (int)($this->request->getParam('limit') ?? 50);
+		$offset = (int)($this->request->getParam('offset') ?? 0);
+
+		return $this->webhookLogMapper->findByWebhook(webhookId: $id, page: new ListQuery(limit: $limit, offset: $offset));
+	}//end logsOf()
 
 	/**
 	 * Get statistics for a specific webhook
@@ -1259,7 +1408,7 @@ class WebhooksController extends Controller {
 	 * @psalm-return JSONResponse<200|404|500,
 	 *     array{error?: 'Failed to retrieve webhook log statistics'|
 	 *     'Webhook not found', total?: int, successful?: int, failed?: int,
-	 *     pendingRetries?: int<0, max>}, array<never, never>>
+	 *     pendingRetries?: int<0, max>}, array{}>
 	 *
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md
 	 */
@@ -1273,38 +1422,47 @@ class WebhooksController extends Controller {
 		}
 
 		try {
-			// Validate webhook exists by attempting to find it.
-			$this->webhookMapper->find($id);
-			$stats = $this->webhookLogMapper->getStatistics($id);
-
-			// Count pending retries.
-			$now = new DateTime();
-			$pendingLogs = $this->webhookLogMapper->findFailedForRetry($now);
-			if ($this->isCurrentUserAdmin() === false) {
-				// An owner counts only their own webhook's retries.
-				$pendingLogs = array_filter($pendingLogs, fn ($log) => $log->getWebhook() === $id);
-			}
-
-			$pendingRetries = count($pendingLogs);
-
-			$stats['pendingRetries'] = $pendingRetries;
-
-			return new JSONResponse(data: $stats);
+			return new JSONResponse(data: $this->statsOf(id: $id));
 		} catch (DoesNotExistException $e) {
 			return $this->webhookNotFound();
 		} catch (\Exception $e) {
-			return $this->loggedFailure(
-				logMessage: '[WebhooksController] Error retrieving webhook log statistics: ' . $e->getMessage(),
-				context: [
-					'id' => $id,
-					'trace' => $e->getTraceAsString(),
-				],
-				data: [
-					'error' => 'Failed to retrieve webhook log statistics',
-				]
-			);
-		}//end try
+			return $this->failedOn(action: 'logStats', id: $id, e: $e);
+		}
 	}//end logStats()
+
+	/**
+	 * A webhook's delivery statistics, with the retries still pending.
+	 *
+	 * @param int $id The webhook id.
+	 *
+	 * @return array<string, mixed> The statistics.
+	 *
+	 * @throws DoesNotExistException When the webhook does not exist.
+	 */
+	private function statsOf(int $id): array {
+		// Validate webhook exists by attempting to find it.
+		$this->webhookMapper->find($id);
+		$stats = $this->webhookLogMapper->getStatistics($id);
+		$stats['pendingRetries'] = $this->pendingRetries(id: $id);
+
+		return $stats;
+	}//end statsOf()
+
+	/**
+	 * How many failed deliveries wait for a retry; an owner counts only their own webhook's.
+	 *
+	 * @param int $id The webhook id.
+	 *
+	 * @return int The count.
+	 */
+	private function pendingRetries(int $id): int {
+		$pendingLogs = $this->webhookLogMapper->findFailedForRetry(new DateTime());
+		if ($this->isCurrentUserAdmin() === false) {
+			$pendingLogs = array_filter($pendingLogs, fn ($log) => $log->getWebhook() === $id);
+		}
+
+		return count($pendingLogs);
+	}//end pendingRetries()
 
 	/**
 	 * Get all webhook logs with optional filtering
@@ -1349,7 +1507,7 @@ class WebhooksController extends Controller {
 	private function readLogQuery(): WebhookLogQuery {
 		$query     = new WebhookLogQuery();
 		$webhookId = $this->request->getParam('webhook_id');
-		if ($webhookId !== null && $webhookId !== '' && $webhookId !== '0') {
+		if (in_array($webhookId, [null, '', '0'], true) === false) {
 			$query->webhookId = (int)$webhookId;
 		}
 
@@ -1372,25 +1530,27 @@ class WebhooksController extends Controller {
 	 */
 	private function ownedIndex(): JSONResponse {
 		try {
-			$listPage = new RequestListPage(params: $this->request->getParams());
-			$owned    = $this->webhookMapper->findOwnedBy(uid: (string)$this->caller()?->getUID());
-			$page     = array_slice($owned, ($listPage->offset() ?? 0), $listPage->limit());
-
-			return new JSONResponse(
-				data: [
-					'results' => array_map(fn ($webhook) => $webhook->jsonSerialize(), $page),
-					'total' => count($owned),
-				],
-				statusCode: 200
-			);
+			return new JSONResponse(data: $this->ownedPage(), statusCode: 200);
 		} catch (\Exception $e) {
-			return $this->loggedFailure(
-				logMessage: '[WebhooksController] Error listing owned webhooks: ' . $e->getMessage(),
-				context: ['trace' => $e->getTraceAsString()],
-				data: ['error' => 'Failed to list webhooks']
-			);
+			return $this->listingFailed(action: 'ownedIndex', e: $e);
 		}
 	}//end ownedIndex()
+
+	/**
+	 * The page of the caller's own webhooks the request asks for.
+	 *
+	 * @return array{results: list<mixed>, total: int} The page and the number owned.
+	 */
+	private function ownedPage(): array {
+		$listPage = new RequestListPage(params: $this->request->getParams());
+		$owned    = $this->webhookMapper->findOwnedBy(uid: (string)$this->caller()?->getUID());
+		$page     = array_slice($owned, ($listPage->offset() ?? 0), $listPage->limit());
+
+		return [
+			'results' => array_map(fn ($webhook) => $webhook->jsonSerialize(), $page),
+			'total' => count($owned),
+		];
+	}//end ownedPage()
 
 	/**
 	 * Create a webhook owned by the caller, after its subscription is checked.
@@ -1417,14 +1577,25 @@ class WebhooksController extends Controller {
 		}
 
 		$webhook = $this->webhookMapper->createOwnedFromArray(data: $checked['data'], owner: $uid);
-
-		$this->logger->info(
-			message: '[WebhooksController] Owned webhook created',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'id' => $webhook->getId(), 'owner' => $uid]
-		);
+		$this->logOwnedCreated(webhook: $webhook, owner: $uid);
 
 		return new JSONResponse(data: $webhook, statusCode: 201);
 	}//end createOwned()
+
+	/**
+	 * Log that an owned webhook was created, naming it and its owner.
+	 *
+	 * @param Webhook $webhook The webhook.
+	 * @param string  $owner   Its owner.
+	 *
+	 * @return void
+	 */
+	private function logOwnedCreated(Webhook $webhook, string $owner): void {
+		$this->logger->info(
+			message: '[WebhooksController] Owned webhook created',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'id' => $webhook->getId(), 'owner' => $owner]
+		);
+	}//end logOwnedCreated()
 
 	/**
 	 * The update data for an owned webhook, checked; for any other webhook as given.
@@ -1453,16 +1624,29 @@ class WebhooksController extends Controller {
 		}
 
 		$webhook = $this->webhookMapper->find($id);
-		$owner   = trim((string)$webhook->getOwner());
-		if ($owner === '') {
+		if (trim((string)$webhook->getOwner()) === '') {
 			return $data;
 		}
 
-		$after = [
+		return $this->checkedOwnedUpdate(webhook: $webhook, data: $data);
+	}//end ownedUpdate()
+
+	/**
+	 * Check an owned webhook's subscription as it would be after the update, and keep the
+	 * filters the check settled on.
+	 *
+	 * @param Webhook              $webhook The owned webhook.
+	 * @param array<string, mixed> $data    The update.
+	 *
+	 * @return array<string, mixed>|JSONResponse The update, or the 422 refusal.
+	 */
+	private function checkedOwnedUpdate(Webhook $webhook, array $data): array|JSONResponse {
+		$after   = [
 			'events' => ($data['events'] ?? $webhook->getEventsArray()),
 			'filters' => ($data['filters'] ?? $webhook->getFiltersArray()),
 			'configuration' => ($data['configuration'] ?? $webhook->getConfigurationArray()),
 		];
+		$owner   = trim((string)$webhook->getOwner());
 		$checked = $this->ownership->validator->check(data: $after, owner: $owner, creating: false);
 		if ($checked['refusal'] !== null) {
 			return $this->ownedWebhookRefused(refusal: $checked['refusal']);
@@ -1471,7 +1655,7 @@ class WebhooksController extends Controller {
 		$data['filters'] = $checked['data']['filters'];
 
 		return $data;
-	}//end ownedUpdate()
+	}//end checkedOwnedUpdate()
 
 	/**
 	 * The delivery logs of the caller's own webhooks, newest first.
@@ -1483,24 +1667,12 @@ class WebhooksController extends Controller {
 	 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-a-person-with-the-right-may-own-webhook-subscriptions
 	 */
 	private function ownedLogs(WebhookLogQuery $query): JSONResponse {
-		$ownedIds = array_map(
-			fn ($webhook) => (int)$webhook->getId(),
-			$this->webhookMapper->findOwnedBy(uid: (string)$this->caller()?->getUID())
-		);
+		$ownedIds = $this->ownedIds();
 		if ($query->webhookId !== null) {
-			if (in_array($query->webhookId, $ownedIds, true) === false) {
-				return $this->webhookNotFound();
-			}
-
-			return new JSONResponse(data: $this->logPage(query: $query), statusCode: 200);
+			return $this->ownedWebhookLogs(query: $query, ownedIds: $ownedIds);
 		}
 
-		$logs = [];
-		foreach ($ownedIds as $ownedId) {
-			$logs = array_merge($logs, $this->webhookLogMapper->findByWebhook(webhookId: $ownedId, page: ListQuery::unbounded()));
-		}
-
-		usort($logs, fn ($left, $right) => (int)$right->getId() <=> (int)$left->getId());
+		$logs = $this->newestFirstLogs(webhookIds: $ownedIds);
 		if ($query->success !== null) {
 			$logs = $this->withOutcome(logs: $logs, success: $query->success);
 		}
@@ -1512,6 +1684,52 @@ class WebhooksController extends Controller {
 	}//end ownedLogs()
 
 	/**
+	 * The ids of the caller's own webhooks.
+	 *
+	 * @return list<int> The ids.
+	 */
+	private function ownedIds(): array {
+		return array_map(
+			fn ($webhook) => (int)$webhook->getId(),
+			$this->webhookMapper->findOwnedBy(uid: (string)$this->caller()?->getUID())
+		);
+	}//end ownedIds()
+
+	/**
+	 * The logs of the one webhook the query names, which must be among the caller's own.
+	 *
+	 * @param WebhookLogQuery $query    The log query, naming a webhook.
+	 * @param list<int>       $ownedIds The caller's own webhooks.
+	 *
+	 * @return JSONResponse The page, or 404.
+	 */
+	private function ownedWebhookLogs(WebhookLogQuery $query, array $ownedIds): JSONResponse {
+		if (in_array($query->webhookId, $ownedIds, true) === false) {
+			return $this->webhookNotFound();
+		}
+
+		return new JSONResponse(data: $this->logPage(query: $query), statusCode: 200);
+	}//end ownedWebhookLogs()
+
+	/**
+	 * Every delivery log of these webhooks, newest first.
+	 *
+	 * @param list<int> $webhookIds The webhooks.
+	 *
+	 * @return array<WebhookLog> The logs.
+	 */
+	private function newestFirstLogs(array $webhookIds): array {
+		$logs = [];
+		foreach ($webhookIds as $webhookId) {
+			$logs = array_merge($logs, $this->webhookLogMapper->findByWebhook(webhookId: $webhookId, page: ListQuery::unbounded()));
+		}
+
+		usort($logs, fn ($left, $right) => (int)$right->getId() <=> (int)$left->getId());
+
+		return $logs;
+	}//end newestFirstLogs()
+
+	/**
 	 * One page of delivery logs and the total the filters match.
 	 *
 	 * @param WebhookLogQuery $query The query.
@@ -1521,25 +1739,40 @@ class WebhooksController extends Controller {
 	 * @spec openspec/changes/archive/2026-12-05-log-lists-count-in-the-database/tasks.md#task-1.2
 	 */
 	private function logPage(WebhookLogQuery $query): array {
-		$logs  = [];
-		$total = 0;
-		if ($query->webhookId !== null) {
-			$logs  = $this->webhookLogMapper->findByWebhook(webhookId: $query->webhookId, page: new ListQuery(limit: $query->limit, offset: $query->offset));
-			$total = $this->webhookLogMapper->countByWebhook(webhookId: $query->webhookId);
-		}
-
-		if ($query->webhookId === null) {
-			$logs  = $this->webhookLogMapper->findAll(limit: $query->limit, offset: $query->offset);
-			$total = $this->webhookLogMapper->countAll();
-		}
-
+		$page = $this->unfilteredLogPage(query: $query);
 		if ($query->success !== null) {
-			$logs  = $this->withOutcome(logs: $logs, success: $query->success);
-			$total = $this->outcomeTotal(query: $query);
+			$page = [
+				'results' => $this->withOutcome(logs: $page['results'], success: $query->success),
+				'total' => $this->outcomeTotal(query: $query),
+			];
 		}
 
-		return ['results' => $logs, 'total' => $total];
+		return $page;
 	}//end logPage()
+
+	/**
+	 * One page of logs, of the named webhook or of all, before the outcome filter.
+	 *
+	 * @param WebhookLogQuery $query The log query.
+	 *
+	 * @return array{results: array<\OCP\AppFramework\Db\Entity>, total: int} The page and the total.
+	 */
+	private function unfilteredLogPage(WebhookLogQuery $query): array {
+		if ($query->webhookId !== null) {
+			return [
+				'results' => $this->webhookLogMapper->findByWebhook(
+					webhookId: $query->webhookId,
+					page: new ListQuery(limit: $query->limit, offset: $query->offset)
+				),
+				'total' => $this->webhookLogMapper->countByWebhook(webhookId: $query->webhookId),
+			];
+		}
+
+		return [
+			'results' => $this->webhookLogMapper->findAll(limit: $query->limit, offset: $query->offset),
+			'total' => $this->webhookLogMapper->countAll(),
+		];
+	}//end unfilteredLogPage()
 
 	/**
 	 * The number of logs, of every webhook or the query's one, with the query's outcome.
@@ -1626,19 +1859,44 @@ class WebhooksController extends Controller {
 		try {
 			return $this->retryLog(logId: $logId, isAdmin: $isAdmin);
 		} catch (DoesNotExistException $e) {
-			$this->logger->error(
-				message: '[WebhooksController] Webhook log not found for retry: ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__, 'log_id' => $logId, 'trace' => $e->getTraceAsString()]
-			);
-			return new JSONResponse(data: ['error' => 'Webhook log not found'], statusCode: 404);
+			return $this->retryLogMissing(logId: $logId, e: $e);
 		} catch (\Exception $e) {
-			return $this->loggedFailure(
-				logMessage: '[WebhooksController] Error retrying webhook: ' . $e->getMessage(),
-				context: ['log_id' => $logId, 'trace' => $e->getTraceAsString()],
-				data: ['error' => 'Failed to retry webhook']
-			);
+			return $this->retryFailed(logId: $logId, e: $e);
 		}
 	}//end retry()
+
+	/**
+	 * Log a failed retry as an error and answer 500.
+	 *
+	 * @param int        $logId The log id.
+	 * @param \Exception $e     What went wrong.
+	 *
+	 * @return JSONResponse The 500 response.
+	 */
+	private function retryFailed(int $logId, \Exception $e): JSONResponse {
+		return $this->loggedFailure(
+			logMessage: '[WebhooksController] Error retrying webhook: ' . $e->getMessage(),
+			context: ['log_id' => $logId, 'trace' => $e->getTraceAsString()],
+			data: ['error' => 'Failed to retry webhook']
+		);
+	}//end retryFailed()
+
+	/**
+	 * Log a retry of a log that does not exist and answer 404.
+	 *
+	 * @param int                   $logId The log id.
+	 * @param DoesNotExistException $e     The lookup failure.
+	 *
+	 * @return JSONResponse The 404 response.
+	 */
+	private function retryLogMissing(int $logId, DoesNotExistException $e): JSONResponse {
+		$this->logger->error(
+			message: '[WebhooksController] Webhook log not found for retry: ' . $e->getMessage(),
+			context: ['file' => __FILE__, 'line' => __LINE__, 'log_id' => $logId, 'trace' => $e->getTraceAsString()]
+		);
+
+		return new JSONResponse(data: ['error' => 'Webhook log not found'], statusCode: 404);
+	}//end retryLogMissing()
 
 	/**
 	 * Retry the delivery a failed log entry records.
@@ -1685,11 +1943,7 @@ class WebhooksController extends Controller {
 		}
 
 		$success = $this->webhookService->deliverWebhook(
-			new WebhookDelivery(
-				webhook: $webhook,
-				event: new WebhookEvent(name: $log->getEventClass(), payload: $payload['data'] ?? $payload),
-				attempt: $log->getAttempt() + 1
-			)
+			new WebhookDelivery(webhook: $webhook, event: self::retryEvent(log: $log, payload: $payload), attempt: $log->getAttempt() + 1)
 		);
 		if ($success === true) {
 			return new JSONResponse(data: ['success' => true, 'message' => 'Webhook retry delivered successfully']);
@@ -1697,6 +1951,18 @@ class WebhooksController extends Controller {
 
 		return $this->failedDeliveryResponse(webhookId: $webhook->getId(), message: 'Webhook retry delivery failed');
 	}//end redeliver()
+
+	/**
+	 * The logged event, to deliver again.
+	 *
+	 * @param WebhookLog   $log     The failed delivery's log.
+	 * @param array<mixed> $payload The payload the log carried.
+	 *
+	 * @return WebhookEvent The event.
+	 */
+	private static function retryEvent(WebhookLog $log, array $payload): WebhookEvent {
+		return new WebhookEvent(name: $log->getEventClass(), payload: $payload['data'] ?? $payload);
+	}//end retryEvent()
 
 	/**
 	 * The payload a failed delivery is retried with: the logged request body, else the stored payload.
@@ -1738,17 +2004,7 @@ class WebhooksController extends Controller {
 		];
 
 		if (empty($latestLogs) === false) {
-			$latestLog = $latestLogs[0];
-			if ($latestLog->getErrorMessage() !== null) {
-				$responseData['message'] = $latestLog->getErrorMessage();
-			}
-
-			if ($latestLog->getStatusCode() !== null) {
-				$responseData['error_details'] = [
-					'status_code' => $latestLog->getStatusCode(),
-					'response_body' => $latestLog->getResponseBody(),
-				];
-			}
+			$responseData = self::withLatestLog(responseData: $responseData, latestLog: $latestLogs[0]);
 		}
 
 		return new JSONResponse(
@@ -1756,4 +2012,27 @@ class WebhooksController extends Controller {
 			statusCode: 500
 		);
 	}//end failedDeliveryResponse()
+
+	/**
+	 * The failure answer, told what the latest delivery log says went wrong.
+	 *
+	 * @param array<string, mixed> $responseData The answer so far.
+	 * @param WebhookLog           $latestLog    The webhook's latest delivery log.
+	 *
+	 * @return array<string, mixed> The answer.
+	 */
+	private static function withLatestLog(array $responseData, WebhookLog $latestLog): array {
+		if ($latestLog->getErrorMessage() !== null) {
+			$responseData['message'] = $latestLog->getErrorMessage();
+		}
+
+		if ($latestLog->getStatusCode() !== null) {
+			$responseData['error_details'] = [
+				'status_code' => $latestLog->getStatusCode(),
+				'response_body' => $latestLog->getResponseBody(),
+			];
+		}
+
+		return $responseData;
+	}//end withLatestLog()
 }//end class

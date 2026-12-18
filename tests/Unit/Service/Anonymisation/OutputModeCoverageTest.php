@@ -48,6 +48,7 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\PptxSanitizer
  * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\OoxmlCommonParts
  * @uses   \OCA\OpenRegister\Files\Service\File\Sanitizer\OfficePartSurgery
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class OutputModeCoverageTest extends TestCase {
 

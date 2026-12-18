@@ -11,8 +11,13 @@ import axios from '@nextcloud/axios'
 import { flushPromises, mount } from '@vue/test-utils'
 import PackPreviewPanel, { PREVIEW_DEBOUNCE_MS } from './PackPreviewPanel.vue'
 
-jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { post: jest.fn(), get: jest.fn() } }))
-jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => '/index.php' + path }))
+jest.mock('@nextcloud/axios', () => ({
+	__esModule: true,
+	default: { post: jest.fn(), get: jest.fn() },
+}))
+jest.mock('@nextcloud/router', () => ({
+	generateUrl: (path) => '/index.php' + path,
+}))
 jest.mock('@nextcloud/auth', () => ({ getCurrentUser: () => ({ uid: 'admin' }) }))
 jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, text, vars = {}) =>
@@ -23,10 +28,15 @@ jest.mock('@nextcloud/vue', () => ({
 		name: 'NcButton',
 		props: ['disabled'],
 		emits: ['click'],
-		template: '<button class="test" :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
+		template:
+			'<button class="test" :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
 	},
 	NcLoadingIcon: { name: 'NcLoadingIcon', template: '<i class="loading" />' },
-	NcNoteCard: { name: 'NcNoteCard', props: ['type'], template: '<div class="note" :data-type="type"><slot /></div>' },
+	NcNoteCard: {
+		name: 'NcNoteCard',
+		props: ['type'],
+		template: '<div class="note" :data-type="type"><slot /></div>',
+	},
 }))
 jest.mock('@conduction/nextcloud-vue', () => ({
 	CnDataTable: {
@@ -69,7 +79,9 @@ describe('PackPreviewPanel', () => {
 	})
 
 	it('runs once, debounced, after typing a sample value', async () => {
-		axios.post.mockResolvedValue({ data: { rows: [{ data: { name: 'Ann', age: 4 } }] } })
+		axios.post.mockResolvedValue({
+			data: { rows: [{ data: { name: 'Ann', age: 4 } }] },
+		})
 		const wrapper = mountPanel()
 		const inputs = wrapper.findAll('td.value input')
 		expect(inputs[0].attributes('aria-label')).toBe('Sample value for naam')
@@ -84,8 +96,14 @@ describe('PackPreviewPanel', () => {
 			definition: DEFINITION,
 			rows: [{ naam: 'Ann', leeftijd: '4' }],
 		})
-		expect(wrapper.findAll('td.name').map((c) => c.text())).toEqual(['name', 'age'])
-		expect(wrapper.findAll('td.value code').map((c) => c.text())).toEqual(['"Ann"', '4'])
+		expect(wrapper.findAll('td.name').map((c) => c.text())).toEqual([
+			'name',
+			'age',
+		])
+		expect(wrapper.findAll('td.value code').map((c) => c.text())).toEqual([
+			'"Ann"',
+			'4',
+		])
 	})
 
 	it('does not run for an all-empty sample', async () => {
@@ -97,20 +115,43 @@ describe('PackPreviewPanel', () => {
 
 	it('lists the problems of the row, with a dash for a missing side', async () => {
 		axios.post.mockResolvedValue({
-			data: { rows: [{ errors: [{ source: 'naam', message: 'Too long' }, { target: 'age', message: 'Not a number' }] }] },
+			data: {
+				rows: [
+					{
+						errors: [
+							{ source: 'naam', message: 'Too long' },
+							{ target: 'age', message: 'Not a number' },
+						],
+					},
+				],
+			},
 		})
 		const wrapper = mountPanel()
 		await wrapper.find('button.test').trigger('click')
 		await flushPromises()
-		expect(wrapper.text()).toContain('No fields: every mapping was empty or failed.')
-		expect(wrapper.findAll('td.source').map((c) => c.text())).toEqual(['naam', '-'])
-		expect(wrapper.findAll('td.target').map((c) => c.text())).toEqual(['-', 'age'])
-		expect(wrapper.findAll('td.message').map((c) => c.text())).toEqual(['Too long', 'Not a number'])
+		expect(wrapper.text()).toContain(
+			'No fields: every mapping was empty or failed.',
+		)
+		expect(wrapper.findAll('td.source').map((c) => c.text())).toEqual([
+			'naam',
+			'-',
+		])
+		expect(wrapper.findAll('td.target').map((c) => c.text())).toEqual([
+			'-',
+			'age',
+		])
+		expect(wrapper.findAll('td.message').map((c) => c.text())).toEqual([
+			'Too long',
+			'Not a number',
+		])
 	})
 
 	it('shows a refused test with its details', async () => {
 		axios.post.mockRejectedValue({
-			response: { status: 400, data: { message: 'Bad pack', details: { errors: ['field x'] } } },
+			response: {
+				status: 400,
+				data: { message: 'Bad pack', details: { errors: ['field x'] } },
+			},
 		})
 		const wrapper = mountPanel()
 		await wrapper.find('button.test').trigger('click')
@@ -123,7 +164,9 @@ describe('PackPreviewPanel', () => {
 	it('drops an answer that a newer run overtook', async () => {
 		let first
 		axios.post
-			.mockImplementationOnce(() => new Promise((resolve) => (first = resolve)))
+			.mockImplementationOnce(
+				() => new Promise((resolve) => (first = resolve)),
+			)
 			.mockResolvedValueOnce({ data: { rows: [{ data: { v: 'new' } }] } })
 		const wrapper = mountPanel()
 		const button = wrapper.find('button.test')
@@ -132,7 +175,9 @@ describe('PackPreviewPanel', () => {
 		await flushPromises()
 		first({ data: { rows: [{ data: { v: 'old' } }] } })
 		await flushPromises()
-		expect(wrapper.findAll('td.value code').map((c) => c.text())).toEqual(['"new"'])
+		expect(wrapper.findAll('td.value code').map((c) => c.text())).toEqual([
+			'"new"',
+		])
 	})
 
 	it('clears the result and blocks testing when the definition goes away', async () => {
@@ -143,7 +188,9 @@ describe('PackPreviewPanel', () => {
 		expect(wrapper.text()).toContain('Fields the import would write')
 		await wrapper.setProps({ definition: null })
 		expect(wrapper.text()).not.toContain('Fields the import would write')
-		expect(wrapper.find('.note[data-type="warning"]').text()).toBe('Fix the mapping')
+		expect(wrapper.find('.note[data-type="warning"]').text()).toBe(
+			'Fix the mapping',
+		)
 		await wrapper.vm.run()
 		expect(axios.post).toHaveBeenCalledTimes(1)
 	})
@@ -157,6 +204,9 @@ describe('PackPreviewPanel', () => {
 		await wrapper.setProps({ definition: { name: 'pack2' } })
 		jest.advanceTimersByTime(PREVIEW_DEBOUNCE_MS)
 		await flushPromises()
-		expect(axios.post).toHaveBeenLastCalledWith(URL, expect.objectContaining({ definition: { name: 'pack2' } }))
+		expect(axios.post).toHaveBeenLastCalledWith(
+			URL,
+			expect.objectContaining({ definition: { name: 'pack2' } }),
+		)
 	})
 })

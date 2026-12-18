@@ -35,7 +35,7 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\TextSignature as TextSignatureRow;
-use OCA\OpenRegister\Db\TextSignatureMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\TextSignatureRowsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Search\Service\Quality\DedupScoringSources;
 use OCA\OpenRegister\Search\Service\Quality\DismissedPairStore;
@@ -72,6 +72,8 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
  * @uses   \OCA\OpenRegister\Service\RegisterScopedSchemaResolver
+ * @uses \OCA\OpenRegister\Search\Service\Quality\DedupRunSources
+ * @uses \OCA\OpenRegister\Search\Service\Quality\DedupTextSources
  */
 final class TextGroupsTest extends TestCase {
 
@@ -97,13 +99,13 @@ final class TextGroupsTest extends TestCase {
 	private array $asked = [];
 
 	/**
-	 * The service under test, with a real finder over a mocked mapper and app config.
+	 * The service under test, with a real finder over a mocked signature port and app config.
 	 *
 	 * @return DuplicateDetectionService The service.
 	 */
 	private function service(): DuplicateDetectionService {
-		/** @var TextSignatureMapper&MockObject $mapper */
-		$mapper = $this->createMock(TextSignatureMapper::class);
+		/** @var TextSignatureRowsInterface&MockObject $mapper */
+		$mapper = $this->createMock(TextSignatureRowsInterface::class);
 		$mapper->method('findByFileIds')->willReturnCallback(
 			function (array $fileIds): array {
 				$this->asked[] = $fileIds;
@@ -132,12 +134,10 @@ final class TextGroupsTest extends TestCase {
 		);
 
 		return new DuplicateDetectionService(
-			$this->createMock(ObjectOperationsInterface::class),
+			new \OCA\OpenRegister\Search\Service\Quality\DedupRunSources(objects: $this->createMock(ObjectOperationsInterface::class), schemaLookup: \OCA\OpenRegister\Service\RegisterScopedSchemaResolvers::over(registerMapper: $sources->registerMapper, schemaMapper: $sources->schemaMapper), dismissals: $this->createMock(DismissedPairStore::class)),
 			$sources,
-			\OCA\OpenRegister\Service\RegisterScopedSchemaResolvers::over(registerMapper: $sources->registerMapper, schemaMapper: $sources->schemaMapper),
-			$this->createMock(DismissedPairStore::class),
-			$this->createMock(LoggerInterface::class),
-			$finder
+			new \OCA\OpenRegister\Search\Service\Quality\DedupTextSources(groups: $finder),
+			$this->createMock(LoggerInterface::class)
 		);
 	}//end bareService()
 

@@ -135,6 +135,9 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Schemas\ScopedPropertyGovernance
  * @uses \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
  * @uses \OCA\OpenRegister\Service\Search\SearchResultDeclaration
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class SchemaMapperActionStepsAuthorTest extends TestCase {
 
@@ -176,7 +179,7 @@ final class SchemaMapperActionStepsAuthorTest extends TestCase {
 	/**
 	 * The container the declaration checks resolve from: a real guard over a signed-in user.
 	 */
-	private function container(bool $holdsSendEmail): ContainerInterface {
+	private function container(bool $holdsSendEmail, bool $withGuard=true): ContainerInterface {
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('manager');
 		$access = $this->createMock(FlowAccessInterface::class);
@@ -197,6 +200,9 @@ final class SchemaMapperActionStepsAuthorTest extends TestCase {
 			ObjectActionValidatorInterface::class => $validator,
 			FlowNodeRightsGuardInterface::class => new FlowNodeRightsGuard(nodes: $nodes, access: $access, appConfig: $appConfig),
 		];
+		if ($withGuard === false) {
+			unset($services[FlowNodeRightsGuardInterface::class]);
+		}
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($services): object {
@@ -212,7 +218,7 @@ final class SchemaMapperActionStepsAuthorTest extends TestCase {
 		return $container;
 	}//end container()
 
-	private function mapper(bool $holdsSendEmail): SchemaMapper {
+	private function mapper(bool $holdsSendEmail, bool $withGuard=true): SchemaMapper {
 		$expr = $this->createMock(IExpressionBuilder::class);
 		$expr->method('eq')->willReturn('id = :id');
 
@@ -228,7 +234,7 @@ final class SchemaMapperActionStepsAuthorTest extends TestCase {
 		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturn($qb);
 
-		$listener   = new SchemaDeclarationChecksListener(logger: new NullLogger(), container: $this->container(holdsSendEmail: $holdsSendEmail));
+		$listener   = new SchemaDeclarationChecksListener(logger: new NullLogger(), container: $this->container(holdsSendEmail: $holdsSendEmail, withGuard: $withGuard));
 		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			static function (object $event) use ($listener): void {
@@ -331,4 +337,13 @@ final class SchemaMapperActionStepsAuthorTest extends TestCase {
 		$this->expectException(FlowNodeRightRefused::class);
 		$this->mapper(holdsSendEmail: false)->createFromArray(['title' => 'Lead', 'configuration' => self::withSteps('a@example.org')]);
 	}//end testCreatingASchemaWithTheStepIsRefused()
+
+	public function testWithoutABuildableGuardACliSaveKeepsItsSteps(): void {
+		// The container cannot build the node-rights guard: on the CLI (occ, repair steps) the save goes through.
+		self::$storedConfiguration = [];
+
+		$saved = $this->mapper(holdsSendEmail: false, withGuard: false)->update($this->edited(self::withSteps('a@example.org')));
+
+		$this->assertSame(self::withSteps('a@example.org')['x-openregister-action'], $saved->getConfiguration()['x-openregister-action']);
+	}//end testWithoutABuildableGuardACliSaveKeepsItsSteps()
 }//end class

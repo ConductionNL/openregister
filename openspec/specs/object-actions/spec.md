@@ -31,14 +31,12 @@ once, under the declared action's key. The caller SHALL need `read` on the objec
 - **GIVEN** a schema granting `publish` only to group `redactie`
 - **WHEN** a user outside `redactie` lists an object's actions
 - **THEN** `publish` is not in the list
-- @e2e exclude {authorization filter, covered by unit tests}
 
 #### Scenario: transitions from a provider lifecycle are listed
 
 - **GIVEN** a schema whose lifecycle is in `provider` mode
 - **WHEN** an object's actions are listed
 - **THEN** the provider's transitions appear with `kind: transition` and their inputs as JSON Schema
-- @e2e exclude {provider merge, covered by unit tests with a fake provider}
 
 ### Requirement: Running an action validates inputs, checks the right and the precondition, then executes its body
 
@@ -72,21 +70,18 @@ The run SHALL execute as the caller. Nothing SHALL be written before step 5.
 - **WHEN** it is run with `{"inputs": {"from": "tomorrow-ish"}}`
 - **THEN** the response is 422 naming `from`
 - **AND** no run is queued and the object is unchanged
-- @e2e exclude {validation order, covered by unit tests}
 
 #### Scenario: a precondition refusal is distinct from a permission refusal
 
 - **GIVEN** a permitted user and an object for which `when` does not hold
 - **WHEN** the user runs the action
 - **THEN** the response is 409 with `error: action-precondition-unmet` and the declared message
-- @e2e exclude {status mapping, covered by unit tests}
 
 #### Scenario: an action over a transition keeps the transition's guards
 
 - **GIVEN** action `finish` with `transition: finish`, whose lifecycle `requires` a guard that refuses
 - **WHEN** a permitted user runs `finish`
 - **THEN** the response is 422 with the guard's message and the status is unchanged
-- @e2e exclude {guard passthrough, covered by unit tests}
 
 ### Requirement: Inline steps are a straight line lowered to the one flow engine
 
@@ -101,14 +96,12 @@ the saver of the schema.
 
 - **WHEN** a schema is saved with an action whose `steps` include `openregister.user-task`
 - **THEN** the save fails with HTTP 422 naming the step and saying to declare a flow and bind it with `flow`
-- @e2e exclude {lowering refusal, covered by FlowDefinitionBuilder unit tests}
 
 #### Scenario: a steps action leaves a run that can be opened
 
 - **WHEN** a steps action runs
 - **THEN** the answer carries a run uuid
 - **AND** `/api/flow-runs/{uuid}` shows each step with its outcome
-- @e2e exclude {run record, covered by unit tests}
 
 ### Requirement: An action may run asynchronously and report its run
 
@@ -121,14 +114,12 @@ and SHALL NOT report the run as completed. A `transition` action SHALL always ru
 - **GIVEN** action `export-dossier` with `mode: async`
 - **WHEN** a permitted user runs it
 - **THEN** the response is 202 with a run uuid whose status can be read until it is `completed`
-- @e2e exclude {async path, covered by unit tests}
 
 #### Scenario: a suspended sync flow does not claim completion
 
 - **GIVEN** a sync action bound to a flow that creates a user task and waits
 - **WHEN** the action runs
 - **THEN** the response is 202 with `status: suspended`
-- @e2e exclude {suspension reporting, covered by unit tests}
 
 ### Requirement: Selections run per object, and large selections become a bulk job
 
@@ -143,13 +134,11 @@ accepted. `GET /api/object-actions/{register}/{schema}` SHALL list them.
 - **GIVEN** action `assign-to-me` offered on `bulk`
 - **WHEN** it is run on 250 ids
 - **THEN** the response is 202 with a bulk job whose preview counts 250 members
-- @e2e exclude {bulk handoff, covered by unit tests}
 
 #### Scenario: an action not offered on bulk is refused for a selection
 
 - **WHEN** an action whose surfaces omit `bulk` is run on a selection
 - **THEN** the response is 400 naming the action
-- @e2e exclude {surface rule, covered by unit tests}
 
 ### Requirement: Every run is audited once and the object's action history can be read
 
@@ -165,14 +154,12 @@ first, each with its run link, to callers with `read` on the object.
 - **GIVEN** `hold` ran on a case and wrote a field and sent a notification
 - **WHEN** the case's action history is read
 - **THEN** the newest entry names `hold`, its run, and two changes, a `write` and a `message`
-- @e2e exclude {audit context, covered by unit tests}
 
 #### Scenario: old macro entries stay readable
 
 - **GIVEN** a case with an `action.macro` entry from before this change
 - **WHEN** its action history is read
 - **THEN** that entry is listed beside the `action.run` entries
-- @e2e exclude {legacy read, covered by unit tests}
 
 ### Requirement: Two built-in nodes cover transitions and linked objects
 
@@ -189,7 +176,6 @@ NOT succeed silently. Both nodes SHALL declare their kind and category as `flow-
 - **WHEN** the action runs
 - **THEN** the run fails at that step with `not-available`
 - **AND** the action answers 422 naming it
-- @e2e exclude {node failure path, covered by node unit tests}
 
 ### Requirement: A step's refusal can carry details to the action's answer
 
@@ -209,4 +195,3 @@ A flow node MAY refuse with a message and a JSON-safe `details` map (`FlowStepRe
 - **GIVEN** an action whose node throws a plain exception
 - **WHEN** a user runs the action synchronously
 - **THEN** the response is 422 with `error`, `run`, `outcome`, `action` and `links`, and no `details`
-- @e2e exclude {covered by ObjectActionFlowStartTest; seen live in tasks 2.1}

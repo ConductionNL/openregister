@@ -111,6 +111,7 @@ class RegisterSchemaLinkageRepairService implements RegisterSchemaLinkageRepairS
 	 *
 	 * @spec openspec/specs/register-scoped-slug-resolution/spec.md
 	 */
+	#[\Override]
 	public function inspect(?int $registerId=null): array {
 		$pairs = $this->physicalPairs();
 		if ($pairs === []) {
@@ -206,6 +207,7 @@ class RegisterSchemaLinkageRepairService implements RegisterSchemaLinkageRepairS
 	 *
 	 * @spec openspec/specs/register-scoped-slug-resolution/spec.md
 	 */
+	#[\Override]
 	public function apply(int $registerId, array $schemaIds): array {
 		$register = $this->registerMapper->find($registerId);
 		$current  = $this->normaliseIds(candidates: $register->getSchemas());

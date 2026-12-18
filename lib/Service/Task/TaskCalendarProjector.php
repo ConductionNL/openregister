@@ -323,6 +323,7 @@ class TaskCalendarProjector implements TaskCalendarCopyRemoverInterface {
 	 *
 	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-assigned-task-appears-in-the-assignees-own-calendar
 	 */
+	#[\Override]
 	public function remove(string $taskUuid): void {
 		$state = $this->services->states->findForTask(taskUuid: $taskUuid);
 		if ($state === null) {

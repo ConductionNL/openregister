@@ -75,6 +75,7 @@ class ScheduledMessageStore implements ScheduledMessageStoreInterface {
 	 *
 	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-the-scheduled-sweep-is-bounded-and-sends-once
 	 */
+	#[\Override]
 	public function open(int $limit): array {
 		$qb = $this->db->getQueryBuilder();
 		$open = [ScheduledMessagePolicy::PENDING, ScheduledMessagePolicy::CLAIMED];
@@ -108,6 +109,7 @@ class ScheduledMessageStore implements ScheduledMessageStoreInterface {
 	 *
 	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-the-scheduled-sweep-is-bounded-and-sends-once
 	 */
+	#[\Override]
 	public function compareAndSet(array $expect, array $set): bool {
 		$qb = $this->db->getQueryBuilder();
 		$qb->update(self::TABLE);
@@ -129,6 +131,7 @@ class ScheduledMessageStore implements ScheduledMessageStoreInterface {
 	 *
 	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-the-scheduled-sweep-is-bounded-and-sends-once
 	 */
+	#[\Override]
 	public function record(string $id, array $fields): void {
 		$qb = $this->db->getQueryBuilder();
 		$qb->update(self::TABLE);
@@ -146,6 +149,7 @@ class ScheduledMessageStore implements ScheduledMessageStoreInterface {
 	 *
 	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
 	 */
+	#[\Override]
 	public function insert(array $message): string {
 		$now = gmdate('Y-m-d H:i:s');
 		$values = [
@@ -184,6 +188,7 @@ class ScheduledMessageStore implements ScheduledMessageStoreInterface {
 	 *
 	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
 	 */
+	#[\Override]
 	public function forObject(string $objectUuid, int $limit): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -212,6 +217,7 @@ class ScheduledMessageStore implements ScheduledMessageStoreInterface {
 	 *
 	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
 	 */
+	#[\Override]
 	public function find(string $id): ?array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')

@@ -31,7 +31,7 @@ namespace OCA\OpenRegister\Service\Notification;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Service\Object\SaveObject\RelationCascadeHandler;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaReferenceResolverInterface;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\MailOptOutInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\OptOutQuestion;
@@ -115,6 +115,7 @@ class ReferencedAddressNotifier implements ReferencedAddressNotifierInterface {
 	 *
 	 * @spec openspec/specs/external-recipient-opt-out/spec.md#requirement-an-email-recipient-reads-its-address-through-a-reference-req-ero-007
 	 */
+	#[\Override]
 	public function mail(ReferenceOrigin $origin, MailingRequest $request): array {
 		$entries = $this->emailEntries(origin: $origin, recipients: $request->recipients);
 		if ($entries === []) {
@@ -218,7 +219,17 @@ class ReferencedAddressNotifier implements ReferencedAddressNotifierInterface {
 			return ['address' => null, 'reason' => $followed['reason']];
 		}
 
-		$value = ($followed['data'][$last] ?? null);
+		return self::addressIn(value: ($followed['data'][$last] ?? null));
+	}//end resolveAddress()
+
+	/**
+	 * The email address a path's last value holds, or why it holds none.
+	 *
+	 * @param mixed $value The value the path's last segment reads.
+	 *
+	 * @return array{address: string|null, reason: string|null}
+	 */
+	private static function addressIn(mixed $value): array {
 		if (is_string($value) === false || trim($value) === '') {
 			return ['address' => null, 'reason' => self::REASON_NO_REFERENCE];
 		}
@@ -229,7 +240,7 @@ class ReferencedAddressNotifier implements ReferencedAddressNotifierInterface {
 		}
 
 		return ['address' => $address, 'reason' => null];
-	}//end resolveAddress()
+	}//end addressIn()
 
 	/**
 	 * Follow each reference segment to the object it names.
@@ -240,34 +251,64 @@ class ReferencedAddressNotifier implements ReferencedAddressNotifierInterface {
 	 * @return array{data: array<string, mixed>, reason: string|null} The data reached, or why it was not.
 	 */
 	private function follow(ReferenceOrigin $origin, array $segments): array {
-		$current = $origin->data;
-		$currentSchema = $origin->schema;
+		$at = $origin;
 		foreach ($segments as $segment) {
-			$reference = $this->referenceOf(value: ($current[$segment] ?? null));
-			if ($reference === null) {
-				return ['data' => [], 'reason' => self::REASON_NO_REFERENCE];
+			$next = $this->hop(at: $at, segment: $segment);
+			if (is_string($next) === true) {
+				return ['data' => [], 'reason' => $next];
 			}
 
-			$related = $this->findReferenced(id: $reference);
-			if ($related === null) {
-				return ['data' => [], 'reason' => self::REASON_REFERENCE_NOT_FOUND];
-			}
-
-			if ($this->sameTenant(origin: $origin->object, related: $related) === false) {
-				return ['data' => [], 'reason' => self::REASON_OTHER_TENANT];
-			}
-
-			$declared = $this->declaredReference(schema: $currentSchema, property: $segment);
-			if ($declared === null || $this->isOfDeclaredSchema(property: $declared, related: $related) === false) {
-				return ['data' => [], 'reason' => self::REASON_REFERENCE_NOT_FOUND];
-			}
-
-			$current = $related->getObject();
-			$currentSchema = $this->schemaOf(object: $related);
+			$at = $next;
 		}
 
-		return ['data' => $current, 'reason' => null];
+		return ['data' => $at->data, 'reason' => null];
 	}//end follow()
+
+	/**
+	 * Follow one reference segment from where the walk stands.
+	 *
+	 * The position keeps the triggering object, so every hop is held to the
+	 * triggering object's tenant; its data and schema move to the referenced object.
+	 *
+	 * @param ReferenceOrigin $at      The triggering object, with the data and schema reached so far.
+	 * @param string          $segment The reference property to follow.
+	 *
+	 * @return ReferenceOrigin|string The position after the hop, or the reason it could not be made.
+	 */
+	private function hop(ReferenceOrigin $at, string $segment): ReferenceOrigin|string {
+		$related = $this->referencedBy(at: $at, segment: $segment);
+		if (is_string($related) === true) {
+			return $related;
+		}
+
+		if ($this->sameTenant(origin: $at->object, related: $related) === false) {
+			return self::REASON_OTHER_TENANT;
+		}
+
+		$declared = $this->declaredReference(schema: $at->schema, property: $segment);
+		if ($declared === null || $this->isOfDeclaredSchema(property: $declared, related: $related) === false) {
+			return self::REASON_REFERENCE_NOT_FOUND;
+		}
+
+		return new ReferenceOrigin(object: $at->object, data: $related->getObject(), schema: $this->schemaOf(object: $related));
+	}//end hop()
+
+	/**
+	 * The object a segment's value references, or the reason there is none.
+	 *
+	 * @param ReferenceOrigin $at      The data reached so far.
+	 * @param string          $segment The reference property.
+	 *
+	 * @return ObjectEntity|string The referenced object, or why it was not found.
+	 */
+	private function referencedBy(ReferenceOrigin $at, string $segment): ObjectEntity|string {
+		$reference = $this->referenceOf(value: ($at->data[$segment] ?? null));
+		if ($reference === null) {
+			return self::REASON_NO_REFERENCE;
+		}
+
+		return $this->findReferenced(id: $reference) ?? self::REASON_REFERENCE_NOT_FOUND;
+	}//end referencedBy()
 
 	/**
 	 * Send one resolved entry, or name why it was not sent.
@@ -394,12 +435,7 @@ class ReferencedAddressNotifier implements ReferencedAddressNotifierInterface {
 	 * @return ReferenceProperty|null
 	 */
 	private function declaredReference(?Schema $schema, string $property): ?ReferenceProperty {
-		$declared = (($schema?->getProperties() ?? [])[$property] ?? null);
-		$ref = null;
-		if (is_array($declared) === true) {
-			$ref = ($declared['$ref'] ?? null);
-		}
-
+		$ref = self::refOf(declared: (($schema?->getProperties() ?? [])[$property] ?? null));
 		if (is_string($ref) === false || trim($ref) === '') {
 			$this->logger->debug(
 				sprintf('[ReferencedAddressNotifier] property "%s" declares no $ref, so its reference is not followed', $property)
@@ -409,6 +445,21 @@ class ReferencedAddressNotifier implements ReferencedAddressNotifierInterface {
 
 		return new ReferenceProperty(name: $property, ref: trim($ref));
 	}//end declaredReference()
+
+	/**
+	 * The `$ref` of a property declaration, or null when the declaration is not an array.
+	 *
+	 * @param mixed $declared The property declaration.
+	 *
+	 * @return mixed The `$ref` as declared.
+	 */
+	private static function refOf(mixed $declared): mixed {
+		if (is_array($declared) === false) {
+			return null;
+		}
+
+		return ($declared['$ref'] ?? null);
+	}//end refOf()
 
 	/**
 	 * Whether a referenced object is of the schema its reference property points at.
@@ -423,7 +474,7 @@ class ReferencedAddressNotifier implements ReferencedAddressNotifierInterface {
 	private function isOfDeclaredSchema(ReferenceProperty $property, ObjectEntity $related): bool {
 		// System-side: the comparison is metadata, and a writer who cannot read the target schema (an anonymous
 		// form submit, a background job) must not silently turn the rule into one that sends nothing.
-		$expected = $this->lookups->refs->resolveSchemaReference(reference: $property->ref, scope: RelationCascadeHandler::SYSTEM_SCOPE);
+		$expected = $this->lookups->refs->resolveSchemaReference(reference: $property->ref, scope: SchemaReferenceResolverInterface::SYSTEM_SCOPE);
 		$actual = (string)($related->getSchema() ?? '');
 		if ($expected === null || $actual === '' || $expected !== $actual) {
 			$this->logger->debug(

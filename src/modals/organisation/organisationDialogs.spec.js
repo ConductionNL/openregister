@@ -58,7 +58,12 @@ const IDLE = { loading: false, loadingUsers: false, removingUser: null }
  */
 function members(props = {}) {
 	return mount(OrganisationMembers, {
-		props: { organisation: ORGANISATION, members: ['anna', 'bram'], state: IDLE, ...props },
+		props: {
+			organisation: ORGANISATION,
+			members: ['anna', 'bram'],
+			state: IDLE,
+			...props,
+		},
 	})
 }
 
@@ -67,8 +72,13 @@ describe('OrganisationMembers', () => {
 		const wrapper = members()
 
 		expect(wrapper.find('h3').text()).toBe('t:Members (2)')
-		expect(wrapper.findAll('.user-id').map((node) => node.text())).toEqual(['anna', 'bram'])
-		expect(wrapper.findAll('.owner-badge').map((node) => node.text())).toEqual(['t:Owner'])
+		expect(wrapper.findAll('.user-id').map((node) => node.text())).toEqual([
+			'anna',
+			'bram',
+		])
+		expect(wrapper.findAll('.owner-badge').map((node) => node.text())).toEqual([
+			't:Owner',
+		])
 
 		const remove = wrapper.findAll('.user-item')[1].find('button')
 		expect(wrapper.findAll('.user-item')[0].find('button').exists()).toBe(false)
@@ -84,8 +94,12 @@ describe('OrganisationMembers', () => {
 
 		const unsaved = members({ organisation: { owner: 'anna' }, members: [] })
 		expect(unsaved.find('.users-header button').exists()).toBe(false)
-		expect(unsaved.find('[data-type="warning"]').text()).toBe('t:Save the organisation first to manage users.')
-		expect(unsaved.find('.no-users').text()).toBe('t:No users in this organisation.')
+		expect(unsaved.find('[data-type="warning"]').text()).toBe(
+			't:Save the organisation first to manage users.',
+		)
+		expect(unsaved.find('.no-users').text()).toBe(
+			't:No users in this organisation.',
+		)
 	})
 
 	it('shows the loading state instead of the list', () => {
@@ -97,7 +111,10 @@ describe('OrganisationMembers', () => {
 	})
 
 	it('disables the buttons while busy and spins on the member being removed', () => {
-		const removing = members({ members: ['anna', 'bram', 'cees'], state: { ...IDLE, removingUser: 'bram' } })
+		const removing = members({
+			members: ['anna', 'bram', 'cees'],
+			state: { ...IDLE, removingUser: 'bram' },
+		})
 		const [bram, cees] = removing.findAll('.user-item').slice(1)
 		expect(bram.find('button').attributes('disabled')).toBeDefined()
 		expect(bram.find('.x-NcLoadingIcon').exists()).toBe(true)
@@ -105,15 +122,26 @@ describe('OrganisationMembers', () => {
 		expect(cees.find('.x-NcLoadingIcon').exists()).toBe(false)
 
 		const busy = members({ state: { ...IDLE, loading: true } })
-		expect(busy.find('.users-header button').attributes('disabled')).toBeDefined()
-		expect(busy.findAll('.user-item')[1].find('button').attributes('disabled')).toBeDefined()
+		expect(
+			busy.find('.users-header button').attributes('disabled'),
+		).toBeDefined()
+		expect(
+			busy.findAll('.user-item')[1].find('button').attributes('disabled'),
+		).toBeDefined()
 	})
 })
 
 describe('RemoveUserDialog', () => {
 	const ConfirmDialogFrame = {
 		name: 'ConfirmDialogFrame',
-		props: ['name', 'closable', 'loading', 'cancelDisabled', 'confirmLabel', 'showConfirm'],
+		props: [
+			'name',
+			'closable',
+			'loading',
+			'cancelDisabled',
+			'confirmLabel',
+			'showConfirm',
+		],
 		emits: ['cancel', 'confirm'],
 		template: '<div class="frame"><slot /></div>',
 	}
@@ -125,7 +153,10 @@ describe('RemoveUserDialog', () => {
 	 * @return {object} The wrapper
 	 */
 	function dialog(props) {
-		return mount(RemoveUserDialog, { props, global: { stubs: { ConfirmDialogFrame, AccountMinus: true } } })
+		return mount(RemoveUserDialog, {
+			props,
+			global: { stubs: { ConfirmDialogFrame, AccountMinus: true } },
+		})
 	}
 
 	it('names the user and forwards cancel and confirm', () => {
@@ -133,7 +164,13 @@ describe('RemoveUserDialog', () => {
 		const frame = wrapper.findComponent(ConfirmDialogFrame)
 
 		expect(wrapper.text()).toContain('t:Remove bram from this organisation?')
-		expect(frame.props()).toMatchObject({ name: 't:Remove user', closable: true, loading: false, cancelDisabled: false, confirmLabel: 't:Remove user' })
+		expect(frame.props()).toMatchObject({
+			name: 't:Remove user',
+			closable: true,
+			loading: false,
+			cancelDisabled: false,
+			confirmLabel: 't:Remove user',
+		})
 		frame.vm.$emit('confirm')
 		frame.vm.$emit('cancel')
 		expect(wrapper.emitted('confirm')).toEqual([[]])
@@ -142,15 +179,28 @@ describe('RemoveUserDialog', () => {
 
 	it('cannot be closed while removing, and renders nothing when hidden', () => {
 		const removing = dialog({ show: true, userId: 'bram', removing: true })
-		expect(removing.findComponent(ConfirmDialogFrame).props()).toMatchObject({ closable: false, loading: true, cancelDisabled: true })
+		expect(removing.findComponent(ConfirmDialogFrame).props()).toMatchObject({
+			closable: false,
+			loading: true,
+			cancelDisabled: true,
+		})
 
-		expect(dialog({ show: false, userId: 'bram' }).findComponent(ConfirmDialogFrame).exists()).toBe(false)
+		expect(
+			dialog({ show: false, userId: 'bram' })
+				.findComponent(ConfirmDialogFrame)
+				.exists(),
+		).toBe(false)
 	})
 })
 
 describe('SwitchOrganisationModal', () => {
 	const ORGANISATIONS = [
-		{ uuid: 'a', name: 'Gemeente A', isDefault: true, description: 'Hoofdorganisatie' },
+		{
+			uuid: 'a',
+			name: 'Gemeente A',
+			isDefault: true,
+			description: 'Hoofdorganisatie',
+		},
 		{ uuid: 'b', name: 'Gemeente B' },
 	]
 
@@ -161,23 +211,42 @@ describe('SwitchOrganisationModal', () => {
 	 * @return {object} The wrapper
 	 */
 	function switcher(props = {}) {
-		return mount(SwitchOrganisationModal, { props: { show: true, organisations: ORGANISATIONS, activeOrganisationUuid: 'b', ...props } })
+		return mount(SwitchOrganisationModal, {
+			props: {
+				show: true,
+				organisations: ORGANISATIONS,
+				activeOrganisationUuid: 'b',
+				...props,
+			},
+		})
 	}
 
 	it('marks the default and the active organisation', () => {
 		const options = switcher().findAll('.organisationOption')
 
-		expect(options.map((option) => option.find('.organisationOptionName').text())).toEqual(['Gemeente A', 'Gemeente B'])
-		expect(options.map((option) => option.classes('active'))).toEqual([false, true])
+		expect(
+			options.map((option) => option.find('.organisationOptionName').text()),
+		).toEqual(['Gemeente A', 'Gemeente B'])
+		expect(options.map((option) => option.classes('active'))).toEqual([
+			false,
+			true,
+		])
 		expect(options[0].find('.defaultBadge').text()).toBe('t:Default')
 		expect(options[0].find('.activeBadge').exists()).toBe(false)
 		expect(options[1].find('.activeBadge').text()).toBe('t:Current')
-		expect(options[0].find('.organisationOptionDescription').text()).toBe('Hoofdorganisatie')
-		expect(options[1].find('.organisationOptionDescription').exists()).toBe(false)
+		expect(options[0].find('.organisationOptionDescription').text()).toBe(
+			'Hoofdorganisatie',
+		)
+		expect(options[1].find('.organisationOptionDescription').exists()).toBe(
+			false,
+		)
 	})
 
 	it('treats no active organisation as none active, even one without a uuid', () => {
-		const wrapper = switcher({ activeOrganisationUuid: null, organisations: [{ name: 'Zonder uuid', uuid: null }] })
+		const wrapper = switcher({
+			activeOrganisationUuid: null,
+			organisations: [{ name: 'Zonder uuid', uuid: null }],
+		})
 
 		expect(wrapper.find('.organisationOption').classes('active')).toBe(false)
 	})
@@ -191,11 +260,17 @@ describe('SwitchOrganisationModal', () => {
 		await second.trigger('keydown', { key: ' ' })
 		wrapper.findComponent({ name: 'CnDialog' }).vm.$emit('closing')
 
-		expect(wrapper.emitted('switch')).toEqual([[ORGANISATIONS[0]], [ORGANISATIONS[1]], [ORGANISATIONS[1]]])
+		expect(wrapper.emitted('switch')).toEqual([
+			[ORGANISATIONS[0]],
+			[ORGANISATIONS[1]],
+			[ORGANISATIONS[1]],
+		])
 		expect(wrapper.emitted('close')).toEqual([[]])
 	})
 
 	it('renders nothing when hidden', () => {
-		expect(switcher({ show: false }).find('.organisationSwitcher').exists()).toBe(false)
+		expect(
+			switcher({ show: false }).find('.organisationSwitcher').exists(),
+		).toBe(false)
 	})
 })

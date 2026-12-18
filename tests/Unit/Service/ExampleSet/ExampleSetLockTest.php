@@ -29,6 +29,7 @@ use PHPUnit\Framework\TestCase;
  * One exclusive lock per set path; a held lock refuses the second run without throwing.
  *
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetLock
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ExampleSetLockTest extends TestCase {
 

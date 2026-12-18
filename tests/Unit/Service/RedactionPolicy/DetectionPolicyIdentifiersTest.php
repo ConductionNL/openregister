@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\RedactionPolicy;
 use OCA\OpenRegister\Service\RedactionPolicy\DetectionPolicy;
 use OCA\OpenRegister\Service\RedactionPolicy\PolicyIndex;
 use OCA\OpenRegister\Service\RedactionPolicy\PolicyIndexCache;
+use OCA\OpenRegister\Service\RedactionPolicy\TermDetection;
 use OCA\OpenRegister\Service\RedactionPolicy\TermRuleMatcher;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -33,6 +34,7 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(DetectionPolicy::class)]
 #[UsesClass(PolicyIndex::class)]
+#[UsesClass(TermDetection::class)]
 final class DetectionPolicyIdentifiersTest extends TestCase {
 
 	public function testADetectedBsnWithoutDigitsHandsNoIdentifier(): void {
@@ -44,8 +46,8 @@ final class DetectionPolicyIdentifiersTest extends TestCase {
 		$matcher = $this->createMock(TermRuleMatcher::class);
 		$matcher->method('findAlwaysTerms')->willReturn([]);
 		$matcher->method('match')->willReturnCallback(
-			static function (PolicyIndex $index, string $text, string $entityType, array $identifiers = []) use (&$seen) {
-				$seen[] = [$entityType, $identifiers];
+			static function (PolicyIndex $index, TermDetection $detection) use (&$seen) {
+				$seen[] = [$detection->entityType, $detection->identifiers];
 				return null;
 			}
 		);

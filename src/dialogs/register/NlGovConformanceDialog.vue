@@ -11,7 +11,11 @@
 -->
 <template>
 	<CnDialog
-		:name="t('openregister', 'Dutch API design rules for {register}', { register: registerName })"
+		:name="
+			t('openregister', 'Dutch API design rules for {register}', {
+				register: registerName,
+			})
+		"
 		size="large"
 		:open="true"
 		@update:open="onOpenChange">
@@ -22,9 +26,18 @@
 		<NcLoadingIcon v-if="loading" :size="32" />
 		<div v-else-if="report !== null" class="or-nlgov">
 			<p class="or-nlgov__meta" data-testid="nlgov-meta">
-				{{ t('openregister', 'Ruleset {ruleset}, generated {moment}.', { ruleset: report.ruleset, moment: momentLabel(report.generatedAt) }) }}
+				{{
+					t('openregister', 'Ruleset {ruleset}, generated {moment}.', {
+						ruleset: report.ruleset,
+						moment: momentLabel(report.generatedAt),
+					})
+				}}
 				<template v-if="report.probedAt">
-					{{ t('openregister', 'Responses probed {moment}.', { moment: momentLabel(report.probedAt) }) }}
+					{{
+						t('openregister', 'Responses probed {moment}.', {
+							moment: momentLabel(report.probedAt),
+						})
+					}}
 				</template>
 			</p>
 
@@ -37,14 +50,25 @@
 					{{ group.label }} ({{ group.rules.length }})
 				</h3>
 				<ul class="or-nlgov__rules">
-					<li v-for="rule in group.rules" :key="rule.id" class="or-nlgov__rule">
+					<li
+						v-for="rule in group.rules"
+						:key="rule.id"
+						class="or-nlgov__rule">
 						<span class="or-nlgov__title">{{ rule.title }}</span>
 						<code class="or-nlgov__id">{{ rule.id }}</code>
 						<p v-if="rule.deviation" class="or-nlgov__deviation">
-							{{ t('openregister', 'Deviation: {reason}', { reason: rule.deviation }) }}
+							{{
+								t('openregister', 'Deviation: {reason}', {
+									reason: rule.deviation,
+								})
+							}}
 						</p>
-						<ul v-if="rule.findings.length > 0" class="or-nlgov__findings">
-							<li v-for="(finding, index) in rule.findings" :key="index">
+						<ul
+							v-if="rule.findings.length > 0"
+							class="or-nlgov__findings">
+							<li
+								v-for="(finding, index) in rule.findings"
+								:key="index">
 								{{ findingText(finding) }}
 							</li>
 						</ul>
@@ -84,6 +108,36 @@ import { NcButton, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
 export const RESULT_ORDER = ['fail', 'deviation', 'manual', 'not-probed', 'pass']
 
 /**
+ * The value when it is an array, an empty array otherwise.
+ *
+ * @param {unknown} value The value
+ * @return {Array} The array
+ */
+function asArray(value) {
+	return Array.isArray(value) ? value : []
+}
+
+/**
+ * The rules of a report per result, in the order the results first occur,
+ * each rule with a findings array.
+ *
+ * @param {Array<object>} rules The report's rules
+ * @return {Map<string, Array<object>>} The rules per result
+ */
+function rulesByResult(rules) {
+	const byResult = new Map()
+	for (const rule of asArray(rules)) {
+		const result = String(rule?.result ?? '')
+		if (!byResult.has(result)) {
+			byResult.set(result, [])
+		}
+		byResult.get(result).push({ ...rule, findings: asArray(rule?.findings) })
+	}
+
+	return byResult
+}
+
+/**
  * The rules of a report grouped by result, in RESULT_ORDER, empty groups left
  * out; a result outside the order is grouped after the known ones.
  *
@@ -92,22 +146,16 @@ export const RESULT_ORDER = ['fail', 'deviation', 'manual', 'not-probed', 'pass'
  * @spec openspec/specs/oas-validation/spec.md
  */
 export function groupRules(rules) {
-	const byResult = new Map()
-	for (const rule of Array.isArray(rules) ? rules : []) {
-		const result = String(rule?.result ?? '')
-		if (!byResult.has(result)) {
-			byResult.set(result, [])
-		}
-		byResult.get(result).push({
-			...rule,
-			findings: Array.isArray(rule?.findings) ? rule.findings : [],
-		})
-	}
-
+	const byResult = rulesByResult(rules)
 	const known = RESULT_ORDER.filter((result) => byResult.has(result))
-	const unknown = [...byResult.keys()].filter((result) => !RESULT_ORDER.includes(result))
+	const unknown = [...byResult.keys()].filter(
+		(result) => !RESULT_ORDER.includes(result),
+	)
 
-	return [...known, ...unknown].map((result) => ({ result, rules: byResult.get(result) }))
+	return [...known, ...unknown].map((result) => ({
+		result,
+		rules: byResult.get(result),
+	}))
 }
 
 /**
@@ -159,7 +207,12 @@ export default {
 		 * @return {string} The name
 		 */
 		registerName() {
-			return String(this.register?.title || this.register?.slug || this.register?.id || '')
+			return String(
+				this.register?.title
+					|| this.register?.slug
+					|| this.register?.id
+					|| '',
+			)
 		},
 
 		/**
@@ -197,7 +250,10 @@ export default {
 		 * @return {string} The URL
 		 */
 		reportUrl(suffix = '') {
-			return generateUrl('/apps/openregister/api/v1/registers/{id}/oas/conformance' + suffix, { id: this.register.id })
+			return generateUrl(
+				'/apps/openregister/api/v1/registers/{id}/oas/conformance' + suffix,
+				{ id: this.register.id },
+			)
 		},
 
 		/**
@@ -214,7 +270,10 @@ export default {
 				this.report = response.data ?? null
 			} catch {
 				this.report = null
-				this.error = t('openregister', 'The conformance report could not be read.')
+				this.error = t(
+					'openregister',
+					'The conformance report could not be read.',
+				)
 			} finally {
 				this.loading = false
 			}
@@ -246,7 +305,9 @@ export default {
 		 * @return {string} The line
 		 */
 		findingText(finding) {
-			return [finding?.path, finding?.message].filter((part) => part).join(': ')
+			return [finding?.path, finding?.message]
+				.filter((part) => part)
+				.join(': ')
 		},
 
 		/**

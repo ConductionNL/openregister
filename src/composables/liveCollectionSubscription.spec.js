@@ -18,7 +18,10 @@ jest.mock('../store/store.js', () => ({
 	schemaStore: {},
 }))
 
-const methods = liveCollectionMethods({ tag: '[test]', currentType: (vm) => vm.type })
+const methods = liveCollectionMethods({
+	tag: '[test]',
+	currentType: (vm) => vm.type,
+})
 
 /**
  * Reset the stores: a package object store with a registry, and the register
@@ -46,16 +49,41 @@ function stores(registry, register, schema) {
 
 describe('ensureLiveObjectType', () => {
 	it('fills the slugs into a type the record page registered without them', () => {
-		stores({ '25-38': { schema: '38', register: '25', registerSlug: null, schemaSlug: null } }, { id: 25, slug: 'vocabulary' }, { id: 38, slug: 'conceptScheme' })
+		stores(
+			{
+				'25-38': {
+					schema: '38',
+					register: '25',
+					registerSlug: null,
+					schemaSlug: null,
+				},
+			},
+			{ id: 25, slug: 'vocabulary' },
+			{ id: 38, slug: 'conceptScheme' },
+		)
 
 		expect(methods.ensureLiveObjectType('25-38')).toBe(true)
 		expect(objectStore.registerObjectType).not.toHaveBeenCalled()
-		expect(objectStore.objectTypeRegistry['25-38']).toEqual({ schema: '38', register: '25', registerSlug: 'vocabulary', schemaSlug: 'conceptScheme' })
+		expect(objectStore.objectTypeRegistry['25-38']).toEqual({
+			schema: '38',
+			register: '25',
+			registerSlug: 'vocabulary',
+			schemaSlug: 'conceptScheme',
+		})
 	})
 
 	it('adds no slugs of another register or schema to a known type', () => {
-		const config = { schema: 38, register: 25, registerSlug: null, schemaSlug: null }
-		stores({ '25-38': config }, { id: 7, slug: 'other' }, { id: 9, slug: 'elsewhere' })
+		const config = {
+			schema: 38,
+			register: 25,
+			registerSlug: null,
+			schemaSlug: null,
+		}
+		stores(
+			{ '25-38': config },
+			{ id: 7, slug: 'other' },
+			{ id: 9, slug: 'elsewhere' },
+		)
 
 		expect(methods.ensureLiveObjectType('25-38')).toBe(true)
 		expect(objectStore.objectTypeRegistry['25-38']).toBe(config)
@@ -65,7 +93,31 @@ describe('ensureLiveObjectType', () => {
 		stores({}, { id: 25, slug: 'vocabulary' }, { id: 38, slug: 'conceptScheme' })
 
 		expect(methods.ensureLiveObjectType('25-38')).toBe(true)
-		expect(objectStore.registerObjectType).toHaveBeenCalledWith('25-38', 38, 25, { registerSlug: 'vocabulary', schemaSlug: 'conceptScheme' })
+		expect(objectStore.registerObjectType).toHaveBeenCalledWith(
+			'25-38',
+			38,
+			25,
+			{ registerSlug: 'vocabulary', schemaSlug: 'conceptScheme' },
+		)
+	})
+
+	it('accepts a type the store lists without a registry entry', () => {
+		stores({ '25-38': null }, null, null)
+
+		expect(methods.ensureLiveObjectType('25-38')).toBe(true)
+		expect(objectStore.registerObjectType).not.toHaveBeenCalled()
+	})
+
+	it('registers an unknown type with null slugs when the items have none', () => {
+		stores({}, { id: 25 }, { id: 38 })
+
+		expect(methods.ensureLiveObjectType('25-38')).toBe(true)
+		expect(objectStore.registerObjectType).toHaveBeenCalledWith(
+			'25-38',
+			38,
+			25,
+			{ registerSlug: null, schemaSlug: null },
+		)
 	})
 
 	it('registers nothing without a register and schema in scope', () => {

@@ -22,20 +22,18 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\BackgroundJob;
 
+use OCA\OpenRegister\Kernel\Contracts\Search\SearchJobHandlesInterface as KernelSearchJobHandles;
+
 /**
  * The class names of the Search jobs that other components start.
  *
  * A caller outside lib/Search only needs the job's class string to hand to the job list, never the job class
  * itself, so the job classes stay internal to this component. Each constant is exactly the value the caller used
  * before (`Job::class`), so what lands on the job list does not change. An interface, so a caller outside
- * lib/Search names no concrete Search class; it is a constant holder, never bound or resolved.
+ * lib/Search names no concrete Search class; it is a constant holder, never bound or resolved. The values
+ * live on the Kernel contract, which callers outside lib/Search name instead of this interface.
  *
  * @spec openspec/specs/operations-console/spec.md
  */
-interface SearchJobHandlesInterface {
-
-	/**
-	 * The search index rebuild, started from the operations console.
-	 */
-	public const SEARCH_INDEX_REBUILD = SearchIndexRebuildJob::class;
+interface SearchJobHandlesInterface extends KernelSearchJobHandles {
 }//end interface

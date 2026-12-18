@@ -32,6 +32,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(RelationScanner::class)]
 #[UsesClass(RelationScanRun::class)]
 #[UsesClass(RelationScanLevel::class)]
@@ -41,6 +42,7 @@ final class RelationScannerUnreadableSchemaTest extends TestCase {
 	public function testAnUnreadableSchemaEndsTheScanWithTheRelationsSoFar(): void {
 		$schema = $this->createMock(Schema::class);
 		$schema->method('getSchemaObject')->willReturn((object) ['properties' => []]);
+		$schema->method('getSchemaArray')->willReturn(['properties' => []]);
 		$schema->method('getProperties')->willThrowException(new RuntimeException('properties column unreadable'));
 
 		$relations = (new RelationScanner($this->createMock(IURLGenerator::class)))->scan(

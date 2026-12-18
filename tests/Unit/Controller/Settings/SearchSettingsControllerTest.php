@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Search\TextSearchConfiguration
  *
  * @spec openspec/specs/zoeken-filteren/spec.md
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class SearchSettingsControllerTest extends TestCase {
 

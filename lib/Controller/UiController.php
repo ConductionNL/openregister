@@ -662,6 +662,51 @@ class UiController extends Controller {
 	}//end applicationDetails()
 
 	/**
+	 * Render the Applications list UI (`/applications`).
+	 *
+	 * Served here, like every other OpenRegister page, so the page carries the
+	 * shell's boot reads (walkthrough preferences, setup status, organisations,
+	 * user preferences) instead of the app asking for each after it boots.
+	 *
+	 * @NoAdminRequired
+	 *
+	 * @NoCSRFRequired
+	 *
+	 * @phpstan-return TemplateResponse
+	 *
+	 * @psalm-return TemplateResponse<200|500, array<string, mixed>>
+	 *
+	 * @return TemplateResponse The SPA template response
+	 *
+	 * @spec openspec/changes/spa-pages-carry-boot-reads/tasks.md
+	 */
+	public function applications(): TemplateResponse {
+		return $this->makeSpaResponse();
+	}//end applications()
+
+	/**
+	 * Render the Files UI (`/files`).
+	 *
+	 * Served here, like every other OpenRegister page, so the page carries the
+	 * shell's boot reads instead of the app asking for each after it boots.
+	 *
+	 * @NoAdminRequired
+	 *
+	 * @NoCSRFRequired
+	 *
+	 * @phpstan-return TemplateResponse
+	 *
+	 * @psalm-return TemplateResponse<200|500, array<string, mixed>>
+	 *
+	 * @return TemplateResponse The SPA template response
+	 *
+	 * @spec openspec/changes/spa-pages-carry-boot-reads/tasks.md
+	 */
+	public function files(): TemplateResponse {
+		return $this->makeSpaResponse();
+	}//end files()
+
+	/**
 	 * Render Object-detail (deep-link) UI
 	 *
 	 * Serves the Single Page Application template for

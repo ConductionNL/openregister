@@ -48,6 +48,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Service\Rbac\RuleOrigin
  * @uses \OCA\OpenRegister\Service\Audit\ObjectTrailReader
  * @uses   \OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ObjectAccessHistoryEdgeTest extends TestCase {
 
@@ -137,4 +138,25 @@ class ObjectAccessHistoryEdgeTest extends TestCase {
 
 		return (new ObjectTrailReader(mapper: $mapper))->objectTrail(objectUuid: 'object-1', limit: 50);
 	}//end trailOf()
+
+	/**
+	 * A block stored as JSON text that is not a map reads as null, and a change after the moment does not answer.
+	 *
+	 * @return void
+	 */
+	public function testScalarJsonBlockAndALaterChange(): void {
+		$history = (new ObjectAccessHistory())->forEntries(
+			entries: $this->trailOf([
+				$this->entry(changed: ['authorization' => ['old' => '5', 'new' => '"text"']], at: '2026-09-01T00:00:00+00:00'),
+				$this->entry(changed: ['authorization' => ['old' => null, 'new' => '{"read":["a"]}']], at: '2026-01-01T00:00:00+00:00'),
+			]),
+			moment: '2026-06-01T00:00:00+00:00'
+		);
+
+		$this->assertNull($history['changes'][0]['from']);
+		$this->assertNull($history['changes'][0]['to']);
+		$this->assertSame(['read' => ['a']], $history['changes'][1]['to']);
+		$this->assertSame('2026-01-01T00:00:00+00:00', $history['asOf']['at']);
+		$this->assertSame('2026-09-01T00:00:00+00:00', $history['asOf']['changedAfterwardsBy']['at']);
+	}//end testScalarJsonBlockAndALaterChange()
 }//end class

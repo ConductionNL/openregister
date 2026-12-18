@@ -168,25 +168,59 @@ class NoteVersionService {
 	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function summaries(array $noteIds): array {
-		$ids = array_values(array_unique(array_map('intval', $noteIds)));
-		$empty = [
+		$ids       = array_values(array_unique(array_map('intval', $noteIds)));
+		$summaries = array_fill_keys($ids, self::emptySummary());
+		if (count($ids) === 0) {
+			return $summaries;
+		}
+
+		foreach ($this->storedSummaries(ids: $ids) as $id => $summary) {
+			$summaries[$id] = $this->withDisplayName(summary: $summary);
+		}
+
+		return $summaries;
+	}//end summaries()
+
+	/**
+	 * A stored summary with the editor's display name added.
+	 *
+	 * @param array{editedAt: string|null, editedBy: string|null, versionCount: int} $summary The stored summary.
+	 *
+	 * @return array{editedAt: string|null, editedBy: string|null, editedByDisplayName: string|null, versionCount: int}
+	 */
+	private function withDisplayName(array $summary): array {
+		return [
+			'editedAt' => $summary['editedAt'],
+			'editedBy' => $summary['editedBy'],
+			'editedByDisplayName' => $this->displayName(userId: $summary['editedBy']),
+			'versionCount' => $summary['versionCount'],
+		];
+	}//end withDisplayName()
+
+	/**
+	 * The summary of a note nobody edited.
+	 *
+	 * @return array{editedAt: null, editedBy: null, editedByDisplayName: null, versionCount: int}
+	 */
+	private static function emptySummary(): array {
+		return [
 			'editedAt' => null,
 			'editedBy' => null,
 			'editedByDisplayName' => null,
 			'versionCount' => 0,
 		];
+	}//end emptySummary()
 
-		$summaries = [];
-		foreach ($ids as $id) {
-			$summaries[$id] = $empty;
-		}
-
-		if (count($ids) === 0) {
-			return $summaries;
-		}
-
+	/**
+	 * The stored edit summaries of the given notes; none when the history cannot be read.
+	 *
+	 * @param int[] $ids The notes to summarise, deduplicated.
+	 *
+	 * @return array<int, array{editedAt: string|null, editedBy: string|null, versionCount: int}> Keyed by note id.
+	 */
+	private function storedSummaries(array $ids): array {
 		try {
-			$stored = $this->mapper->summariesFor(commentIds: $ids);
+			return $this->mapper->summariesFor(commentIds: $ids);
 		} catch (Throwable $e) {
 			// A note list must still render when the history cannot be read;
 			// reporting "not edited" here is wrong but recoverable, and it is
@@ -196,20 +230,9 @@ class NoteVersionService {
 				['exception' => $e]
 			);
 
-			return $summaries;
+			return [];
 		}
-
-		foreach ($stored as $id => $summary) {
-			$summaries[$id] = [
-				'editedAt' => $summary['editedAt'],
-				'editedBy' => $summary['editedBy'],
-				'editedByDisplayName' => $this->displayName(userId: $summary['editedBy']),
-				'versionCount' => $summary['versionCount'],
-			];
-		}
-
-		return $summaries;
-	}//end summaries()
+	}//end storedSummaries()
 
 	/**
 	 * Drop the versions of the given notes.
@@ -301,16 +324,25 @@ class NoteVersionService {
 		} catch (Throwable $e) {
 			// The text has already been replaced and the version already
 			// written; losing the trail entry must not lose the edit.
-			$this->logger->error(
-				'[NoteVersionService] Note ' . $context['noteId'] . ' was ' . $this->pastTense(action: $action) . ' but the audit entry could not be written',
-				['exception' => $e]
-			);
+			$this->logger->error($this->lostEntryMessage(noteId: $context['noteId'], action: $action), ['exception' => $e]);
 
 			return false;
 		}
 
 		return true;
 	}//end writeEditEntry()
+
+	/**
+	 * The log line for a note change whose trail entry could not be written.
+	 *
+	 * @param int|string $noteId The note that changed.
+	 * @param string     $action The audit action.
+	 *
+	 * @return string The message.
+	 */
+	private function lostEntryMessage(int|string $noteId, string $action): string {
+		return '[NoteVersionService] Note ' . $noteId . ' was ' . $this->pastTense(action: $action) . ' but the audit entry could not be written';
+	}//end lostEntryMessage()
 
 	/**
 	 * What happened to the note, in the words of the log line.

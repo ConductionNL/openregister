@@ -46,9 +46,15 @@
 		<div v-if="result" class="replayResult">
 			<p>
 				{{
-					n('openregister', 'This would touch {count} object.', 'This would touch {count} objects.', result.count, {
-						count: result.count,
-					})
+					n(
+						'openregister',
+						'This would touch {count} object.',
+						'This would touch {count} objects.',
+						result.count,
+						{
+							count: result.count,
+						},
+					)
 				}}
 				<span v-if="result.maxObjects">{{
 					t('openregister', 'The ceiling on this rule is {max}.', {
@@ -96,12 +102,14 @@ import { messageFor, replayRule } from '../../services/rules.js'
  * @return {object} The refusal.
  */
 function replayFailure(failure) {
-	return failure?.response?.data?.error ?? {
-		message: messageFor(
-			failure,
-			t('openregister', 'The replay could not be previewed.'),
-		),
-	}
+	return (
+		failure?.response?.data?.error ?? {
+			message: messageFor(
+				failure,
+				t('openregister', 'The replay could not be previewed.'),
+			),
+		}
+	)
 }
 
 /**
@@ -201,7 +209,10 @@ export default {
 		 * @return {Promise<void>}
 		 */
 		async previewReplay() {
-			const data = await replayRule(this.schema, this.ruleId, this.replayPayload())
+			const data = await replayRule(
+				{ schema: this.schema, ruleId: this.ruleId },
+				this.replayPayload(),
+			)
 			if (data.ok === false) {
 				this.refusal = data.error
 				return

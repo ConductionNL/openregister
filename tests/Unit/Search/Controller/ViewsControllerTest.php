@@ -6,7 +6,7 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Controller;
 
 use OCA\OpenRegister\Search\Controller\ViewsController;
 use OCA\OpenRegister\Search\Db\View;
-use OCA\OpenRegister\Service\Rbac\ViewerReach;
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach;
 use OCA\OpenRegister\Service\Rbac\ViewerReachResolver;
 use OCA\OpenRegister\Search\Service\ViewPresentationService;
 use OCA\OpenRegister\Search\Service\ViewAudience;
@@ -63,7 +63,8 @@ class ViewsControllerTest extends TestCase {
 				$this->viewService,
 				$this->viewPresentationService,
 				$this->logger,
-				$this->viewers
+				$this->viewers,
+				new \OCA\OpenRegister\Service\View\ViewAlertDeclarations()
 			)
 		);
 	}

@@ -619,7 +619,7 @@ return array (
       ),
       1 => 
       array (
-        0 => 'renderEntities',
+        0 => 'renderRows',
         1 => 
         array (
           0 => 
@@ -1403,7 +1403,7 @@ return array (
       ),
       1 => 
       array (
-        0 => 'renderEntities',
+        0 => 'renderRows',
         1 => 
         array (
           0 => 
@@ -1498,7 +1498,7 @@ return array (
       ),
       1 => 
       array (
-        0 => 'renderEntities',
+        0 => 'renderRows',
         1 => 
         array (
           0 => 
@@ -1576,7 +1576,7 @@ return array (
       ),
       1 => 
       array (
-        0 => 'renderEntities',
+        0 => 'renderRows',
         1 => 
         array (
           0 => 
@@ -1732,7 +1732,7 @@ return array (
       ),
       1 => 
       array (
-        0 => 'renderEntities',
+        0 => 'renderRows',
         1 => 
         array (
           0 => 
@@ -1887,7 +1887,7 @@ return array (
       ),
       1 => 
       array (
-        0 => 'renderEntities',
+        0 => 'renderRows',
         1 => 
         array (
           0 => 
@@ -1959,7 +1959,7 @@ return array (
       ),
       1 => 
       array (
-        0 => 'renderEntities',
+        0 => 'renderRows',
         1 => 
         array (
           0 => 
@@ -2086,7 +2086,7 @@ return array (
       ),
       1 => 
       array (
-        0 => 'renderEntities',
+        0 => 'renderRows',
         1 => 
         array (
           0 => 
@@ -2271,7 +2271,7 @@ return array (
       ),
       1 => 
       array (
-        0 => 'renderEntities',
+        0 => 'renderRows',
         1 => 
         array (
           0 => 

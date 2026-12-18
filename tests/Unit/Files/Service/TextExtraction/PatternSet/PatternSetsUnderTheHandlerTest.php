@@ -52,7 +52,10 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Formats\LicensePlateNlFormat
  * @uses \OCA\OpenRegister\Service\TextExtraction\EntityRecognitionBackends
  * @uses \OCA\OpenRegister\Files\Service\TextExtraction\EntityCategory
+ * @uses \OCA\OpenRegister\Files\Db\FileSourceOrder
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionPeople::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionRules::class)]
 final class PatternSetsUnderTheHandlerTest extends TestCase {
 
 	private const TEXT = 'Het voertuig met kenteken 12-GBK-3 van BSN 111222333.';

@@ -50,6 +50,7 @@ use ReflectionClass;
 use OCA\OpenRegister\Tests\Unit\Service\Object\SaveObject\SaveLookupsAccess;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
 
 /**
  * The permission check of the nested create records the RBAC mode it is asked in and then
@@ -82,7 +83,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
  * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugStore
  * @uses   \OCA\OpenRegister\Db\SchemaCatalog
  * @uses   \OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration
- * @uses   \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses   \OCA\OpenRegister\Db\Schema\SchemaPropertyDocument
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
@@ -116,7 +117,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Db\SchemaCatalog
  * @uses \OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration
- * @uses \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses \OCA\OpenRegister\Db\Schema\SchemaPropertyDocument
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
@@ -157,6 +158,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
  * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
  * @uses \OCA\OpenRegister\Contract\SaveActor
  * @uses \OCA\OpenRegister\Contract\SavePolicy
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectCreation
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards
  */
 class SaveObjectCascadeScopeTest extends TestCase {
 
@@ -252,7 +255,7 @@ class SaveObjectCascadeScopeTest extends TestCase {
 		SaveLookupsAccess::set($handler, 'schemaCache', ['2' => $note, '1' => $incident]);
 
 		try {
-			$handler->saveObject(data: ['note' => ['text' => 'nested']], options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $incident), uuid: $uuid), _rbac: $rbac);
+			$handler->saveObject(data: ['note' => ['text' => 'nested']], options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $incident), uuid: $uuid), guards: new ObjectSaveGuards(rbac: $rbac));
 			$this->fail('The refused nested create was saved.');
 		} catch (NotAuthorizedException $e) {
 			$this->assertSame('no create in note', $e->getMessage());

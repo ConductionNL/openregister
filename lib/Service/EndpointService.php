@@ -144,6 +144,7 @@ class EndpointService implements EndpointServiceInterface {
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md
 	 */
+	#[\Override]
 	public function testEndpoint(Endpoint $endpoint, array $testData = []): array {
 		try {
 			if ($this->canExecuteEndpoint(endpoint: $endpoint) === false) {

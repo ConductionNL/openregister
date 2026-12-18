@@ -61,6 +61,7 @@ class WidenMagicNumberColumns implements IRepairStep {
 	 *
 	 * @spec openspec/specs/magic-table-columns/spec.md#requirement-a-number-column-holds-every-value-its-property-accepts-req-mtc-001
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Widen the number columns of existing object tables so they keep their decimals';
 	}//end getName()
@@ -74,6 +75,7 @@ class WidenMagicNumberColumns implements IRepairStep {
 	 *
 	 * @spec openspec/specs/magic-table-columns/spec.md#requirement-a-number-column-holds-every-value-its-property-accepts-req-mtc-001
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$sweep  = new MagicTableSweepRun(step: 'WidenMagicNumberColumns', output: $output);
 		$tables = $sweep->listTables(magicMapper: $this->magicMapper, logger: $this->logger);

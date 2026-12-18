@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\DerivedTranslationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DocumentStoreInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RequestLanguagesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\TranslationCompletenessBatchInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\TranslationCompletenessInterface;
@@ -135,7 +136,7 @@ use OCA\OpenRegister\Service\Object\CacheHandlerInterface;
 use OCA\OpenRegister\Service\Object\ConflictReport;
 use OCA\OpenRegister\Service\Object\ConflictReportInterface;
 use OCA\OpenRegister\Service\Object\CorrectionTargets;
-use OCA\OpenRegister\Service\Object\CorrectionTargetsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\CorrectionTargetsInterface;
 use OCA\OpenRegister\Service\Object\DraftActivation;
 use OCA\OpenRegister\Service\Object\DraftActivationInterface;
 use OCA\OpenRegister\Service\Object\DraftExpiry;
@@ -185,9 +186,13 @@ use OCA\OpenRegister\Service\Object\RevertHandlerInterface;
 use OCA\OpenRegister\Service\Object\RunLockRegistry;
 use OCA\OpenRegister\Service\Object\RunLockReleaseInterface;
 use OCA\OpenRegister\Service\Object\SaveObject;
+use OCA\OpenRegister\Service\Object\SaveObjectCascadeInterface;
+use OCA\OpenRegister\Service\Object\SaveObjectDefaultsInterface;
 use OCA\OpenRegister\Service\Object\SaveObjectInterface;
 use OCA\OpenRegister\Service\Object\SaveObjectRelatedUpdateGuardInterface;
 use OCA\OpenRegister\Service\Object\SaveObjectRelationScannerInterface;
+use OCA\OpenRegister\Service\Object\SaveObjectRunStateInterface;
+use OCA\OpenRegister\Service\Object\SaveObjectStreamingInterface;
 use OCA\OpenRegister\Service\Object\SaveObjectUpdaterInterface;
 use OCA\OpenRegister\Service\Object\SaveObjectWriterInterface;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugHandler;
@@ -208,9 +213,9 @@ use OCA\OpenRegister\Service\Object\WriteConstraintValidatorInterface;
 use OCA\OpenRegister\Service\Organisation\OrganisationEditAuditorInterface;
 use OCA\OpenRegister\Service\Organisation\OrganisationLifecycleAuditor;
 use OCA\OpenRegister\Service\Quality\QualityScorer;
-use OCA\OpenRegister\Service\Quality\QualityScorerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\QualityScorerInterface;
 use OCA\OpenRegister\Service\Quality\QualityStatisticsService;
-use OCA\OpenRegister\Service\Quality\QualityStatisticsServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\QualityStatisticsServiceInterface;
 use OCA\OpenRegister\Service\Quality\UniqueHintWarnings;
 use OCA\OpenRegister\Service\Quality\UniqueHintWarningsInterface;
 use OCA\OpenRegister\Service\Rbac\AccessReviewGate;
@@ -231,9 +236,9 @@ use OCA\OpenRegister\Service\Rbac\DerivedGrantStoreInterface;
 use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
 use OCA\OpenRegister\Service\Rbac\ExplicitRevealInterface;
 use OCA\OpenRegister\Service\Rbac\ExplicitRevealTrailMasker;
-use OCA\OpenRegister\Service\Rbac\ExplicitRevealTrailMaskerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ExplicitRevealTrailMaskerInterface;
 use OCA\OpenRegister\Service\Rbac\ExternalGrantLapseNotifier;
-use OCA\OpenRegister\Service\Rbac\ExternalGrantLapseNotifierInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ExternalGrantLapseNotifierInterface;
 use OCA\OpenRegister\Service\Rbac\GrantChangeAuditor;
 use OCA\OpenRegister\Service\Rbac\GrantChangeAuditorInterface;
 use OCA\OpenRegister\Service\Rbac\MandateEvidence;
@@ -340,7 +345,7 @@ use OCA\OpenRegister\Service\Sharing\AccessLinkServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectAccessLinksInterface;
 use OCA\OpenRegister\Service\Sharing\ObjectAccessLinks;
 use OCA\OpenRegister\Service\Sharing\AccessLinkSubject;
-use OCA\OpenRegister\Service\Sharing\AccessLinkSubjectInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AccessLinkSubjectInterface;
 use OCA\OpenRegister\Service\Sharing\SharePrincipalDeriver;
 use OCA\OpenRegister\Service\Sharing\SharePrincipalDeriverInterface;
 use OCA\OpenRegister\Service\Survivorship\SourceRecordResolver;
@@ -356,7 +361,7 @@ use OCA\OpenRegister\Service\Vectorization\Strategies\FileVectorizationStrategyI
 use OCA\OpenRegister\Service\Vectorization\Strategies\ObjectVectorizationStrategy;
 use OCA\OpenRegister\Service\Vectorization\Strategies\ObjectVectorizationStrategyInterface;
 use OCA\OpenRegister\Service\View\ViewObjectQuery;
-use OCA\OpenRegister\Service\View\ViewObjectQueryInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewObjectQueryInterface;
 use OCA\OpenRegister\Service\Vocabulary\CodedOptionsBuilder;
 use OCA\OpenRegister\Service\Vocabulary\CodedOptionsBuilderInterface;
 use OCA\OpenRegister\Service\Vocabulary\CodedValueGuard;
@@ -371,6 +376,7 @@ use OCA\OpenRegister\Service\Vocabulary\VocabularyDeclarationResolver;
 use OCA\OpenRegister\Service\Vocabulary\VocabularyDeclarationResolverInterface;
 use OCA\OpenRegister\Kernel\Contracts\CurrentTokenGrantInterface;
 use OCA\OpenRegister\Kernel\Contracts\PersonalTokenGrantBinderInterface;
+use OCA\OpenRegister\Kernel\Contracts\LookupReadInterface;
 use OCA\OpenRegister\Service\Rbac\TokenGrantSource;
 use OCA\OpenRegister\Service\Rbac\PersonalTokenGrantBinder;
 use OCA\OpenRegister\Kernel\Contracts\Core\FilterPlaceholdersInterface;
@@ -400,11 +406,18 @@ final class CoreServiceBindings {
 		\OCA\OpenRegister\Service\Organisation\PromotionServiceInterface::class => \OCA\OpenRegister\Service\Organisation\PromotionService::class,
 		\OCA\OpenRegister\Kernel\Contracts\ObjectFileCarrierInterface::class => \OCA\OpenRegister\Service\File\ObjectFileCarrier::class,
 		DocumentStoreRootInterface::class => File\DocumentStore::class,
+		DocumentStoreInterface::class => File\DocumentStore::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\FolderBindingCheckInterface::class => File\FolderManagementHandler::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\ManagedFoldersInterface::class => File\FolderManagementHandler::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\ManagedNodesInterface::class => File\FolderManagementHandler::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\ManagedObjectFoldersInterface::class => File\FolderManagementHandler::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\ManagedRegisterFoldersInterface::class => File\FolderManagementHandler::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\ManagedFolderRootInterface::class => File\FolderManagementHandler::class,
 		Organisation\PromotionPackageReaderInterface::class => Organisation\PromotionPackageReader::class,
 		\OCA\OpenRegister\Kernel\Contracts\SchemaReadRightInterface::class => \OCA\OpenRegister\Service\Object\SchemaReadRight::class,
 		\OCA\OpenRegister\Kernel\Contracts\ActiveOrganisationReaderInterface::class => ActiveOrganisationReader::class,
-		\OCA\OpenRegister\Kernel\Contracts\EntityOrganisationResolverInterface::class => \OCA\OpenRegister\Service\Organisation\EntityOrganisationResolver::class,
+		\OCA\OpenRegister\Kernel\Contracts\EntityOrganisationResolverInterface::class
+			=> \OCA\OpenRegister\Service\Organisation\EntityOrganisationResolver::class,
 		\OCA\OpenRegister\Kernel\Contracts\ObjectAuditSealInterface::class => \OCA\OpenRegister\Db\AuditTrail\ObjectAuditSeal::class,
 		ExpiredObjectStoreInterface::class => ExpiredObjectStore::class,
 		DerivedTranslationsInterface::class => TranslationStatusService::class,
@@ -418,6 +431,10 @@ final class CoreServiceBindings {
 		TranslationCompletenessBatchInterface::class => TranslationStatusService::class,
 		\OCA\OpenRegister\Kernel\Contracts\SchemaConfigurationCheckInterface::class => \OCA\OpenRegister\Db\Schema\ConfigurationCheck::class,
 		EntityEventsInterface::class => EntityEventPublisher::class,
+		\OCA\OpenRegister\Kernel\Contracts\EntityEvents\AppEntityEventsInterface::class => EntityEventPublisher::class,
+		\OCA\OpenRegister\Kernel\Contracts\EntityEvents\RecordEventsInterface::class => EntityEventPublisher::class,
+		\OCA\OpenRegister\Kernel\Contracts\EntityEvents\RegisterSchemaEventsInterface::class => EntityEventPublisher::class,
+		\OCA\OpenRegister\Kernel\Contracts\EntityEvents\SourceEventsInterface::class => EntityEventPublisher::class,
 		ObjectMergerInterface::class => MergeService::class,
 		ObjectNameCacheInterface::class => CacheHandler::class,
 		\OCA\OpenRegister\Kernel\Contracts\ObjectNamesByUuidInterface::class => \OCA\OpenRegister\Service\Object\ObjectNamesByUuid::class,
@@ -441,6 +458,7 @@ final class CoreServiceBindings {
 		\OCA\OpenRegister\Service\Authorization\ActingHumanGuardInterface::class => \OCA\OpenRegister\Service\Authorization\ActingHumanGuard::class,
 		Authorization\AppPasswordIssuerInterface::class => Authorization\NextcloudAppPasswordIssuer::class,
 		\OCA\OpenRegister\Kernel\Contracts\ActingHumanRecordInterface::class => \OCA\OpenRegister\Service\Authorization\ActingHumanContext::class,
+		LookupReadInterface::class => WriteCauseLookup::class,
 		GroupReconcilerInterface::class => GroupReconciler::class,
 		\OCA\OpenRegister\Kernel\Contracts\DeclaredGroupsReconcileInterface::class => GroupReconciler::class,
 		\OCA\OpenRegister\Kernel\Contracts\DeclaredGroupRightsInterface::class
@@ -462,6 +480,11 @@ final class CoreServiceBindings {
 		ExternalLinkAnnotationValidatorInterface::class => ExternalLinkAnnotationValidator::class,
 		ExternalLinkResolverInterface::class => ExternalLinkResolver::class,
 		ShareGrantorInterface::class => ShareGrantor::class,
+		// What federation (FederationShareService) asks of the share checks (Y52).
+		\OCA\OpenRegister\Kernel\Contracts\Core\FederationShareGrantorInterface::class => ShareGrantor::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\FederationShareCreatorCheckInterface::class
+			=> \OCA\OpenRegister\Service\Federation\ShareCreatorCheck::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\FederationShareLifetimeInterface::class => \OCA\OpenRegister\Service\Federation\ShareLifetime::class,
 		FieldEncryptionHandlerInterface::class => FieldEncryptionHandler::class,
 		PdokGeocoderInterface::class => PdokGeocoder::class,
 		HingeAnnotationValidatorInterface::class => HingeAnnotationValidator::class,
@@ -477,8 +500,9 @@ final class CoreServiceBindings {
 		JsonLdContextServiceInterface::class => JsonLdContextService::class,
 		AbsoluteIriCheckInterface::class => JsonLdContextService::class,
 		JsonLdSerializerInterface::class => JsonLdSerializer::class,
-		LoginSecurityInterface::class => SecurityService::class,
 		MdiIconSvgInterface::class => MdiIconSvg::class,
+		// The settings area reads and stores the accent folding choice through Core's port.
+		\OCA\OpenRegister\Kernel\Contracts\Core\AccentFoldingStateInterface::class => \OCA\OpenRegister\Db\MagicMapper\AccentFoldingState::class,
 		MasterRecomputeInterface::class => MasterRecomputeService::class,
 		// Merge relinking (mdm-merge-relinks-every-reference): the relation index finds each reference, the save path moves it.
 		ReferenceFinderInterface::class => RelationIndexReferenceFinder::class,
@@ -529,9 +553,13 @@ final class CoreServiceBindings {
 		RevertHandlerInterface::class => RevertHandler::class,
 		RunLockReleaseInterface::class => RunLockRegistry::class,
 		ObjectSlugTargetInterface::class => ObjectSlugHandler::class,
+		SaveObjectCascadeInterface::class => SaveObject::class,
+		SaveObjectDefaultsInterface::class => SaveObject::class,
 		SaveObjectInterface::class => SaveObject::class,
 		SaveObjectRelatedUpdateGuardInterface::class => SaveObject::class,
 		SaveObjectRelationScannerInterface::class => SaveObject::class,
+		SaveObjectRunStateInterface::class => SaveObject::class,
+		SaveObjectStreamingInterface::class => SaveObject::class,
 		SaveObjectUpdaterInterface::class => SaveObject::class,
 		SaveObjectWriterInterface::class => SaveObject::class,
 		SchemaTypeConverterInterface::class => SchemaTypeConverter::class,
@@ -546,6 +574,11 @@ final class CoreServiceBindings {
 		ObjectHandlerAccessInterface::class => ObjectService::class,
 		ObjectStreamingSaveInterface::class => ObjectService::class,
 		OrganisationEditAuditorInterface::class => OrganisationLifecycleAuditor::class,
+		OrganisationAccessInterface::class => OrganisationService::class,
+		OrganisationActiveContextInterface::class => OrganisationService::class,
+		OrganisationDefaultsInterface::class => OrganisationService::class,
+		OrganisationJoinInterface::class => OrganisationService::class,
+		OrganisationSystemUserInterface::class => OrganisationService::class,
 		OrganisationServiceInterface::class => OrganisationService::class,
 		DefaultOrganisationInterface::class => OrganisationService::class,
 		ShellBootReadsInterface::class => ShellBootReads::class,
@@ -562,17 +595,20 @@ final class CoreServiceBindings {
 		QualityScorerInterface::class => QualityScorer::class,
 		QualityStatisticsServiceInterface::class => QualityStatisticsService::class,
 		UniqueHintWarningsInterface::class => UniqueHintWarnings::class,
-		RateLimitResetInterface::class => SecurityService::class,
 		AccessReviewGateInterface::class => AccessReviewGate::class,
 		AdminGateInterface::class => AdminGate::class,
 		AnonymousEnvelopeInterface::class => AnonymousEnvelope::class,
 		DefinitionWriteRightsInterface::class => DefinitionWriteRights::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\SchemaAuthorizationRulesInterface::class => \OCA\OpenRegister\Service\Rbac\SchemaAuthorizationRules::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\SharedObjectPropertiesInterface::class => \OCA\OpenRegister\Service\Federation\CreatorPropertyFilter::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\DefinitionManageRightsInterface::class => DefinitionWriteRights::class,
 		DenyEnforcementModeInterface::class => DenyEnforcementMode::class,
 		DenyResolverInterface::class => DenyResolver::class,
 		DerivedGrantLoginInterface::class => DerivedGrantStore::class,
 		DerivedGrantStoreInterface::class => DerivedGrantStore::class,
 		ExplicitRevealInterface::class => ExplicitReveal::class,
 		ExplicitRevealTrailMaskerInterface::class => ExplicitRevealTrailMasker::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\AuditExportFormatterInterface::class => \OCA\OpenRegister\Service\LogExportFormatter::class,
 		ExternalGrantLapseNotifierInterface::class => ExternalGrantLapseNotifier::class,
 		GrantChangeAuditorInterface::class => GrantChangeAuditor::class,
 		MatrixRowKeys::class => MatrixRowWhere::class,
@@ -582,6 +618,8 @@ final class CoreServiceBindings {
 		ObjectGrantsReportInterface::class => ObjectGrantsReport::class,
 		ObjectOwnershipServiceInterface::class => ObjectOwnershipService::class,
 		ObjectScopeResolverInterface::class => ObjectScopeResolver::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\SchemaReferenceResolverInterface::class
+			=> \OCA\OpenRegister\Service\Object\SaveObject\RelationCascadeHandler::class,
 		ObjectSharingServiceInterface::class => ObjectSharingService::class,
 		OrganisationSpecialRightsInterface::class => OrganisationSpecialRights::class,
 		PermissionCatalogueInterface::class => PermissionCatalogue::class,
@@ -626,7 +664,7 @@ final class CoreServiceBindings {
 		SemanticRoleHandlerInterface::class => SemanticRoleHandler::class,
 		UniqueConstraintEvaluatorInterface::class => UniqueConstraintEvaluator::class,
 		ObjectSearchResultFormatterInterface::class => ObjectSearchResultFormatter::class,
-		SecurityHeadersInterface::class => SecurityService::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\SearchResultEntryFormatterInterface::class => ObjectSearchResultFormatter::class,
 		SemanticTypeResolverInterface::class => SemanticTypeResolver::class,
 		CoreSemanticTypeResolverInterface::class => SemanticTypeResolver::class,
 		RegisterSerializerInterface::class => RegisterSerializer::class,
@@ -637,14 +675,16 @@ final class CoreServiceBindings {
 		ObjectAccessLinksInterface::class => ObjectAccessLinks::class,
 		AccessLinkSubjectInterface::class => AccessLinkSubject::class,
 		SharePrincipalDeriverInterface::class => SharePrincipalDeriver::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\SharePrincipalsInterface::class => SharePrincipalDeriver::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\ShareExpiryInterface::class => \OCA\OpenRegister\Service\Federation\ShareLifetime::class,
 		SourceRecordResolverInterface::class => SourceRecordResolver::class,
 		SurvivorshipAnnotationValidatorInterface::class => SurvivorshipAnnotationValidator::class,
 		SurvivorshipResolverInterface::class => SurvivorshipResolver::class,
 		TrustTierResolverInterface::class => TrustTierResolver::class,
 		TenantLifecycleServiceInterface::class => TenantLifecycleService::class,
+		TenantTransitionsInterface::class => TenantLifecycleService::class,
 		TenantLogRedactorInterface::class => TenantLogRedactor::class,
 		UrnServiceInterface::class => UrnService::class,
-		UserServiceInterface::class => UserService::class,
 		FileVectorizationStrategyInterface::class => FileVectorizationStrategy::class,
 		ObjectVectorizationStrategyInterface::class => ObjectVectorizationStrategy::class,
 		ViewObjectQueryInterface::class => ViewObjectQuery::class,
@@ -671,26 +711,45 @@ final class CoreServiceBindings {
 			=> \OCA\OpenRegister\Db\ObjectIndexMapper::class,
 		\OCA\OpenRegister\Kernel\Contracts\SearchSchemaNarrowingInterface::class
 			=> \OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexNarrowing::class,
-		\OCA\OpenRegister\Kernel\Contracts\PdfPageImagesInterface::class
-			=> \OCA\OpenRegister\Service\File\PdfImageBurner::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\TextSignatureStoreInterface::class => \OCA\OpenRegister\Service\Quality\TextSignatureStore::class,
 		// The Core ports of core.md section 3.2 (X17): one Core class each, same shared instance as its existing aliases.
 		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface::class => \OCA\OpenRegister\Service\Object\ObjectWrites::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectDraftsInterface::class => \OCA\OpenRegister\Service\Object\DraftFinder::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectDestructionInterface::class => \OCA\OpenRegister\Service\Deletion\DestructionServices::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectRenderingInterface::class => \OCA\OpenRegister\Service\Object\RenderObject::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ListenerDeferralInterface::class => ListenerDeferralService::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\ProcessRevealAuditInterface::class => ProcessRevealAudit::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\ActorForwardedRunInterface::class => \OCA\OpenRegister\BackgroundJob\ForwardedJobRunner::class,
+		// The GraphQL object reads and writes the generated schema (Search) resolves its fields with.
+		\OCA\OpenRegister\Kernel\Contracts\Core\GraphQLObjectResolverInterface::class => \OCA\OpenRegister\Service\GraphQL\GraphQLResolver::class,
 		\OCA\OpenRegister\Kernel\Contracts\ObjectExtractionDeferralInterface::class => ObjectExtractionDeferral::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface::class => \OCA\OpenRegister\Service\Object\PermissionHandler::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuthorizationRulesInterface::class => \OCA\OpenRegister\Service\Object\PermissionHandler::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectPermissionCacheInterface::class => \OCA\OpenRegister\Service\Object\PermissionHandler::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectPermissionCheckInterface::class => \OCA\OpenRegister\Service\Object\PermissionHandler::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectReadDecisionsInterface::class => \OCA\OpenRegister\Service\Object\PermissionHandler::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface::class => \OCA\OpenRegister\Service\PropertyRbacHandler::class,
+		// The ordering date a schema declares for its results, which the platform search provider (Search) reads.
+		\OCA\OpenRegister\Kernel\Contracts\Core\SearchResultOrderDateInterface::class => \OCA\OpenRegister\Service\Search\SearchResultDeclarations::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectGrantsInterface::class => \OCA\OpenRegister\Service\Rbac\ObjectGrants::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ViewerReachInterface::class => ViewerReachResolver::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\RevealInterface::class => \OCA\OpenRegister\Service\Rbac\ExplicitReveal::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\RequestSecurityInterface::class => SecurityService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface::class => OrganisationService::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\TenancyActiveOrganisationInterface::class => OrganisationService::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\TenancyMembershipInterface::class => OrganisationService::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\TenancyLookupInterface::class => OrganisationService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\SchemaLookupInterface::class => RegisterScopedSchemaResolver::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\SchemaEvolutionInterface::class => \OCA\OpenRegister\Service\Schema\SchemaEvolution::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionsInterface::class => \OCA\OpenRegister\Service\ApiVersion\ApiVersions::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ProblemDetailsInterface::class => ProblemDetailsBuilder::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ViewAlertsInterface::class => \OCA\OpenRegister\Service\View\ViewAlertDeclarations::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\AppConfigurationImportInterface::class => AppConfigurationImporterInterface::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\DbalConnectionsInterface::class => DbalConnectionFactory::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\DatabaseIntrospectionInterface::class => DatabaseIntrospectionService::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\QueryPreviewInterface::class => \OCA\OpenRegister\Service\Dbal\QueryPreviewService::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\AdhocAggregationInterface::class => AggregationRunner::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\ConsentEnvelopeEvaluatorInterface::class
+			=> \OCA\OpenRegister\Service\Consent\ConsentEnvelopeEvaluator::class,
 	];
 }//end class

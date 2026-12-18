@@ -37,6 +37,9 @@ require_once __DIR__ . '/FakeMemcache.php';
  * @covers \OCA\OpenRegister\Service\Resilience\CircuitBreaker
  * @covers \OCA\OpenRegister\Service\Resilience\DependencyUnavailableException
  * @covers \OCA\OpenRegister\Service\Resilience\BreakerThresholds
+ * @covers \OCA\OpenRegister\Service\Resilience\BreakerTrip
+ * @covers \OCA\OpenRegister\Service\Resilience\BreakerBackoff
+ * @covers \OCA\OpenRegister\Service\Resilience\BreakerWindow
  * @uses \OCA\OpenRegister\Service\Resilience\BreakerKeys
  */
 class CircuitBreakerTest extends TestCase {

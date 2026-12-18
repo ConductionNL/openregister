@@ -97,6 +97,7 @@ class IntegrationsCapability implements ICapability {
 	 *
 	 * @return array<string,mixed>
 	 */
+	#[\Override]
 	public function getCapabilities(): array {
 		$registry = $this->registryRows();
 

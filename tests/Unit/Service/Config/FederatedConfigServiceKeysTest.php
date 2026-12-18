@@ -36,6 +36,7 @@ use Psr\Log\LoggerInterface;
 /**
  * @covers \OCA\OpenRegister\Service\Config\FederatedConfigService
  * @uses   \OCA\OpenRegister\Service\Config\FederatedConfigTransport
+ * @uses \OCA\OpenRegister\Service\Config\FederatedConfigRuntime
  */
 class FederatedConfigServiceKeysTest extends TestCase {
 
@@ -62,8 +63,7 @@ class FederatedConfigServiceKeysTest extends TestCase {
 		return new FederatedConfigService(
 			new FederatedConfigTransport($this->createMock(CredentialBrokerService::class), $this->signer, $this->createMock(IClientService::class)),
 			$this->createMock(ShareableConfigTypeRegistry::class),
-			$this->config,
-			$this->createMock(LoggerInterface::class)
+			new \OCA\OpenRegister\Service\Config\FederatedConfigRuntime($this->config, $this->createMock(LoggerInterface::class))
 		);
 	}//end service()
 

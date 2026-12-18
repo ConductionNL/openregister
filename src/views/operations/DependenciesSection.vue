@@ -26,7 +26,10 @@
 				}}
 			</NcNoteCard>
 
-			<NcNoteCard v-if="pressureLine.attention" type="warning" class="dependenciesPressure">
+			<NcNoteCard
+				v-if="pressureLine.attention"
+				type="warning"
+				class="dependenciesPressure">
 				{{ pressureLine.text }}
 			</NcNoteCard>
 			<p v-else class="dependenciesPressure">
@@ -78,6 +81,44 @@ import axios from '@nextcloud/axios'
 import { t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcNoteCard } from '@nextcloud/vue'
+
+/**
+ * The line per database pressure state: its words, and whether it wants attention.
+ */
+const PRESSURE_LINES = {
+	off: {
+		text: () =>
+			t('openregister', 'Shedding under database pressure is switched off.'),
+		attention: false,
+	},
+	pressed: {
+		text: () =>
+			t(
+				'openregister',
+				'The database is under pressure: heavy requests such as exports are refused for now.',
+			),
+		attention: true,
+	},
+	calm: {
+		text: () => t('openregister', 'The database is not under pressure.'),
+		attention: false,
+	},
+}
+
+/**
+ * Which pressure line applies: switched off wins over under pressure.
+ *
+ * @spec openspec/specs/load-shedding/spec.md
+ * @param {object} pressure The pressure the backend reported.
+ * @return {string} One of off, pressed, calm.
+ */
+function pressureState(pressure) {
+	if (pressure.enabled === false) {
+		return 'off'
+	}
+
+	return pressure.underPressure === true ? 'pressed' : 'calm'
+}
 
 /**
  * The breakers with state, the database pressure, and a reset per open breaker.
@@ -137,24 +178,9 @@ export default {
 		 * @return {{text: string, attention: boolean}} The line.
 		 */
 		pressureLine() {
-			if (this.pressure.enabled === false) {
-				return {
-					text: t('openregister', 'Shedding under database pressure is switched off.'),
-					attention: false,
-				}
-			}
+			const line = PRESSURE_LINES[pressureState(this.pressure)]
 
-			if (this.pressure.underPressure === true) {
-				return {
-					text: t('openregister', 'The database is under pressure: heavy requests such as exports are refused for now.'),
-					attention: true,
-				}
-			}
-
-			return {
-				text: t('openregister', 'The database is not under pressure.'),
-				attention: false,
-			}
+			return { text: line.text(), attention: line.attention }
 		},
 	},
 
@@ -207,10 +233,17 @@ export default {
 			this.error = ''
 
 			try {
-				const answer = await axios.get(generateUrl('/apps/openregister/api/v1/operations/dependencies'))
+				const answer = await axios.get(
+					generateUrl('/apps/openregister/api/v1/operations/dependencies'),
+				)
 				const data = answer.data || {}
-				this.dependencies = Array.isArray(data.dependencies) ? data.dependencies : []
-				this.pressure = data.pressure || { enabled: true, underPressure: false }
+				this.dependencies = Array.isArray(data.dependencies)
+					? data.dependencies
+					: []
+				this.pressure = data.pressure || {
+					enabled: true,
+					underPressure: false,
+				}
 				this.shared = data.shared !== false
 				this.loaded = true
 			} catch {
@@ -231,11 +264,14 @@ export default {
 
 			try {
 				await axios.post(
-					generateUrl(`/apps/openregister/api/v1/operations/dependencies/${encodeURIComponent(key)}/reset`),
+					generateUrl(
+						`/apps/openregister/api/v1/operations/dependencies/${encodeURIComponent(key)}/reset`,
+					),
 				)
 				await this.load()
 			} catch (exception) {
-				this.error = (exception.response || {}).data?.error
+				this.error =
+					(exception.response || {}).data?.error
 					|| t('openregister', 'That did not go through.')
 			} finally {
 				this.resetting = null

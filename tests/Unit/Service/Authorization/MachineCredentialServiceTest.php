@@ -158,18 +158,18 @@ class MachineCredentialServiceTest extends TestCase {
 		$this->users->expects(self::never())->method('createUser');
 
 		$cases = [
-			'name' => ['name' => ' !! '],
-			'owner group' => ['ownerGroup' => ''],
-			'contact name' => ['contactName' => '  '],
-			'contact e-mail' => ['contactEmail' => 'not-an-address'],
-			'purpose' => ['purpose' => ''],
+			'A service account needs a name.' => ['name' => ' !! '],
+			'A service account needs an owner group.' => ['ownerGroup' => ''],
+			'A service account needs a contact name.' => ['contactName' => '  '],
+			'A service account needs a contact e-mail.' => ['contactEmail' => 'not-an-address'],
+			'A service account needs a purpose.' => ['purpose' => ''],
 		];
-		foreach ($cases as $missing => $override) {
+		foreach ($cases as $refusal => $override) {
 			try {
 				$this->service->provision(request: self::request(override: $override), createdBy: 'admin');
-				self::fail('Provisioned without a '.$missing);
+				self::fail('Provisioned although: '.$refusal);
 			} catch (InvalidArgumentException $e) {
-				self::assertSame('A service account needs a '.$missing.'.', $e->getMessage());
+				self::assertSame($refusal, $e->getMessage());
 			}
 		}
 

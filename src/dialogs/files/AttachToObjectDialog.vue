@@ -42,7 +42,9 @@
 					:disabled="saving"
 					@click="attach(result)">
 					<span class="or-attach-dialog__title">{{ result.title }}</span>
-					<span class="or-attach-dialog__where">{{ labelOf(result) }}</span>
+					<span class="or-attach-dialog__where">{{
+						labelOf(result)
+					}}</span>
 				</NcButton>
 			</li>
 		</ul>
@@ -63,6 +65,24 @@ import { loadDeclaredAttachTargets } from '../../services/attachTargets.js'
 
 /** How long typing must pause before the picker searches, in ms. */
 export const SEARCH_DELAY = 300
+
+/**
+ * The route that attaches a file to (or saves a chat on) a picked object.
+ *
+ * @param {{objectUuid: string, schema: string, register: string}} result The picked object
+ * @param {string} route `attach` or `chat`
+ * @return {string}
+ */
+function objectFilesUrl(result, route) {
+	return generateUrl(
+		'/apps/openregister/api/v1/objects/{register}/{schema}/{id}/files/' + route,
+		{
+			register: result.register,
+			schema: result.schema,
+			id: result.objectUuid,
+		},
+	)
+}
 
 export default {
 	name: 'AttachToObjectDialog',
@@ -116,7 +136,9 @@ export default {
 		 * @return {string}
 		 */
 		dialogName() {
-			return this.chat ? t('openregister', 'Save chat to object') : t('openregister', 'Add to object')
+			return this.chat
+				? t('openregister', 'Save chat to object')
+				: t('openregister', 'Add to object')
 		},
 	},
 
@@ -148,24 +170,52 @@ export default {
 				this.searched = false
 				return
 			}
+			await this.lookUp(search)
+		},
+
+		/**
+		 * Ask the server for the objects matching a non-empty search, and show them.
+		 *
+		 * @param {string} search The trimmed search
+		 * @return {Promise<void>}
+		 */
+		async lookUp(search) {
 			this.loading = true
 			this.error = ''
 			try {
-				const params = { search }
-				const targets = await this.narrowing()
-				if (targets !== null) {
-					params.targets = targets.join(',')
-				}
-				const { data } = await axios.get(generateUrl('/apps/openregister/api/v1/files/attach-targets'), { params })
+				const data = await this.fetchMatches(search)
 				this.offered = data?.targets ?? []
 				this.results = data?.results ?? []
 			} catch {
 				this.results = []
-				this.error = t('openregister', 'The file could not be added to the object.')
+				this.error = t(
+					'openregister',
+					'The file could not be added to the object.',
+				)
 			} finally {
 				this.loading = false
 				this.searched = true
 			}
+		},
+
+		/**
+		 * The server's answer to a search: the offered targets and the matching
+		 * objects, within the narrowing when there is one.
+		 *
+		 * @param {string} search The trimmed search
+		 * @return {Promise<{targets?: Array<object>, results?: Array<object>}|null>}
+		 */
+		async fetchMatches(search) {
+			const targets = await this.narrowing()
+			const params =
+				targets === null
+					? { search }
+					: { search, targets: targets.join(',') }
+			const { data } = await axios.get(
+				generateUrl('/apps/openregister/api/v1/files/attach-targets'),
+				{ params },
+			)
+			return data
 		},
 
 		/**
@@ -195,7 +245,10 @@ export default {
 		 * @return {string}
 		 */
 		labelOf(result) {
-			return this.offered.find((target) => target.schema === result.schema)?.label ?? result.schema
+			return (
+				this.offered.find((target) => target.schema === result.schema)?.label
+				?? result.schema
+			)
 		},
 
 		/**
@@ -208,29 +261,48 @@ export default {
 			this.saving = true
 			this.error = ''
 			try {
-				const route = this.chat ? 'chat' : 'attach'
-				const url = generateUrl('/apps/openregister/api/v1/objects/{register}/{schema}/{id}/files/' + route, {
-					register: result.register,
-					schema: result.schema,
-					id: result.objectUuid,
-				})
-				if (this.chat) {
-					// The chat route answers the one transcript file it wrote.
-					const { data } = await axios.post(url, {
-						conversation: this.chat.conversation ?? '',
-						messages: this.chat.messages ?? [],
-					})
-					this.attached = { object: result, attached: data ? [data] : [], skipped: 0 }
-				} else {
-					const { data } = await axios.post(url, { nodeId: this.nodeId })
-					this.attached = { object: result, ...data }
-				}
+				this.attached = this.chat
+					? await this.saveChat(result)
+					: await this.attachNode(result)
 				this.$emit('close', this.attached)
 			} catch (e) {
-				this.error = e?.response?.data?.error ?? t('openregister', 'The file could not be added to the object.')
+				this.error =
+					e?.response?.data?.error
+					?? t(
+						'openregister',
+						'The file could not be added to the object.',
+					)
 			} finally {
 				this.saving = false
 			}
+		},
+
+		/**
+		 * Save the chat as a text file on the picked object.
+		 *
+		 * @param {{objectUuid: string, schema: string, register: string}} result The picked object
+		 * @return {Promise<{object: object, attached: Array<object>, skipped: number}>}
+		 */
+		async saveChat(result) {
+			// The chat route answers the one transcript file it wrote.
+			const { data } = await axios.post(objectFilesUrl(result, 'chat'), {
+				conversation: this.chat.conversation ?? '',
+				messages: this.chat.messages ?? [],
+			})
+			return { object: result, attached: data ? [data] : [], skipped: 0 }
+		},
+
+		/**
+		 * Attach the node to the picked object.
+		 *
+		 * @param {{objectUuid: string, schema: string, register: string}} result The picked object
+		 * @return {Promise<object>} The picked object with the server's answer
+		 */
+		async attachNode(result) {
+			const { data } = await axios.post(objectFilesUrl(result, 'attach'), {
+				nodeId: this.nodeId,
+			})
+			return { object: result, ...data }
 		},
 	},
 }

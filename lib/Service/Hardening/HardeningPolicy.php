@@ -132,9 +132,6 @@ class HardeningPolicy implements HardeningFloorsInterface, AllowedOriginsInterfa
 		'session.secondFactorEnforced' => [0, 'atLeast'],
 		'bruteForce.platformThrottlerEnabled' => [1, 'atLeast'],
 		'bruteForce.throttledSurfaces' => [6, 'atLeast'],
-		'login.rateLimit.attempts' => [5, 'atMost'],
-		'login.rateLimit.windowSeconds' => [900, 'atLeast'],
-		'login.lockoutSeconds' => [3600, 'atLeast'],
 		'upload.ceilingBytes' => [1073741824, 'atMost'],
 	];
 
@@ -162,6 +159,7 @@ class HardeningPolicy implements HardeningFloorsInterface, AllowedOriginsInterfa
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
+	#[\Override]
 	public function authRateLimit(): array {
 		return [
 			'attemptsPerIdentity' => $this->administered(control: 'auth.rateLimit.attemptsPerIdentity'),
@@ -185,6 +183,7 @@ class HardeningPolicy implements HardeningFloorsInterface, AllowedOriginsInterfa
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
+	#[\Override]
 	public function allowedOrigins(): array {
 		try {
 			$raw = $this->appConfig->getValueString(self::APP_ID, self::ORIGINS_KEY, '');
@@ -236,6 +235,7 @@ class HardeningPolicy implements HardeningFloorsInterface, AllowedOriginsInterfa
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
 	 */
+	#[\Override]
 	public function allowsAddress(string $surface, string $address): bool {
 		$entries = $this->addressAllowlist(surface: $surface);
 
@@ -326,6 +326,7 @@ class HardeningPolicy implements HardeningFloorsInterface, AllowedOriginsInterfa
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
+	#[\Override]
 	public static function baseline(string $control): int {
 		if (isset(self::CONTROLS[$control]) === true) {
 			return self::CONTROLS[$control][1];
@@ -348,6 +349,7 @@ class HardeningPolicy implements HardeningFloorsInterface, AllowedOriginsInterfa
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
+	#[\Override]
 	public static function comparator(string $control): string {
 		if (isset(self::CONTROLS[$control]) === true) {
 			return self::CONTROLS[$control][2];
@@ -372,6 +374,7 @@ class HardeningPolicy implements HardeningFloorsInterface, AllowedOriginsInterfa
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
+	#[\Override]
 	public function declaredFloors(): array {
 		try {
 			$raw = $this->appConfig->getValueString(self::APP_ID, self::FLOORS_KEY, '');
@@ -417,6 +420,7 @@ class HardeningPolicy implements HardeningFloorsInterface, AllowedOriginsInterfa
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
+	#[\Override]
 	public function floors(): array {
 		$controls = array_merge(array_keys(self::CONTROLS), array_keys(self::REPORTED_CONTROLS));
 

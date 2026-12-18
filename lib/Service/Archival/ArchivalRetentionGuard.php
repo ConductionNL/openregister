@@ -226,6 +226,7 @@ class ArchivalRetentionGuard implements CascadeRetentionCheckInterface {
 	 *
 	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md
 	 */
+	#[\Override]
 	public function cascadeRefusal(string $uuid, string|int|null $schemaIdentifier): ?array {
 		return $this->refusalFor(
 			candidate: new DeletionCandidate(uuid: $uuid, schema: $schemaIdentifier, register: null, operation: self::CONTEXT_CASCADE)
@@ -242,6 +243,7 @@ class ArchivalRetentionGuard implements CascadeRetentionCheckInterface {
 	 *
 	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md
 	 */
+	#[\Override]
 	public function heldCascadeRefusal(string $uuid, string|int|null $schemaIdentifier): array {
 		return $this->report(
 			candidate: new DeletionCandidate(uuid: $uuid, schema: $schemaIdentifier, register: null, operation: self::CONTEXT_CASCADE),

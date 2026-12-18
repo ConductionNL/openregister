@@ -41,6 +41,7 @@ class Version1Date20250712080102 extends SimpleMigrationStep {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function preSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		// No pre-schema changes required.
 	}//end preSchemaChange()
@@ -54,6 +55,7 @@ class Version1Date20250712080102 extends SimpleMigrationStep {
 	 *
 	 * @return ISchemaWrapper
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		$schema = $schemaClosure();
 
@@ -122,7 +124,8 @@ class Version1Date20250712080102 extends SimpleMigrationStep {
 
 			// Add indexes for performance.
 			$table->addIndex(['uuid'], 'search_trails_uuid_index');
-			$table->addIndex(['search_term'], 'search_trails_search_term_index');
+			// MySQL caps an InnoDB key at 3072 bytes; 1000 utf8mb4 characters is 4000.
+			$table->addIndex(['search_term'], 'search_trails_search_term_index', [], ['lengths' => [255]]);
 			$table->addIndex(['register'], 'search_trails_register_index');
 			$table->addIndex(['schema'], 'search_trails_schema_index');
 			$table->addIndex(['user'], 'search_trails_user_index');
@@ -149,6 +152,7 @@ class Version1Date20250712080102 extends SimpleMigrationStep {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function postSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		// No post-schema changes required.
 	}//end postSchemaChange()

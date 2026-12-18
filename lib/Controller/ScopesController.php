@@ -332,7 +332,7 @@ class ScopesController extends Controller {
 			return $this->orNothing(read: fn (): array => [$this->registerMapper->find($filter, _rbac: false)]);
 		}
 
-		return $this->orNothing(read: fn (): array => $this->registerMapper->findAll(_rbac: false));
+		return $this->orNothing(read: fn (): array => $this->registerMapper->findAll());
 
 	}//end resolveRegisters()
 

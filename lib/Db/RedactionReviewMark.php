@@ -92,6 +92,7 @@ class RedactionReviewMark extends Entity implements JsonSerializable {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.2
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'id' => $this->id,

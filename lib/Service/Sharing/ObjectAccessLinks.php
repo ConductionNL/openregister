@@ -61,6 +61,7 @@ class ObjectAccessLinks implements ObjectAccessLinksInterface {
 	 *
 	 * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-002-an-invitation-is-answerable-without-an-account
 	 */
+	#[\Override]
 	public function mintObjectLink(string $minter, string $objectUuid, string $expiresAt, string $label): array {
 		$minted = $this->links->mint(
 			request: new LinkMintRequest(
@@ -83,6 +84,7 @@ class ObjectAccessLinks implements ObjectAccessLinksInterface {
 	 *
 	 * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-002-an-invitation-is-answerable-without-an-account
 	 */
+	#[\Override]
 	public function liveObjectLink(string $anchor): ?AccessLinkInterface {
 		$link = $this->links->resolve(anchor: $anchor);
 		if ($link === null || $link->getSubjectType() !== AccessLink::SUBJECT_OBJECT) {
@@ -108,6 +110,7 @@ class ObjectAccessLinks implements ObjectAccessLinksInterface {
 	 *
 	 * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-002-an-invitation-is-answerable-without-an-account
 	 */
+	#[\Override]
 	public function recordObjectUse(
 		AccessLinkInterface $link,
 		ObjectEntityInterface $object,

@@ -81,6 +81,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Service\Flow\FlowNodeRightsGuard
  * @uses   \OCA\OpenRegister\Service\Flow\FlowPublishOptions
  * @uses \OCA\OpenRegister\Exception\BpmnImportRefused
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class FlowControllerTest extends TestCase {
 
@@ -1039,6 +1040,24 @@ class FlowControllerTest extends TestCase {
 		$this->assertArrayNotHasKey('runSummarySince', $data);
 		$this->assertSame(['results', 'total', 'limit', 'offset'], array_keys($data));
 	}//end testIndexCarriesNoRunSummaryUnlessAReadableMomentIsAsked()
+
+	/**
+	 * The list clamps its window to 1..200 rows from offset 0 and passes the
+	 * filters through: a blank filter is absent, `enabled` is read as a boolean.
+	 *
+	 * @return void
+	 */
+	public function testIndexClampsTheWindowAndPassesTheFilters(): void {
+		$this->stubParams(['limit' => 500, 'offset' => -3, 'app' => 'procest', 'applicationSlug' => '  ', 'enabled' => 'false']);
+		$this->flows->expects($this->once())->method('findAll')
+			->with('procest', null, false, 200, 0)
+			->willReturn([]);
+		$this->flows->expects($this->once())->method('count')->with('procest', null)->willReturn(7);
+
+		$data = $this->controller->index()->getData();
+
+		$this->assertSame(['results' => [], 'total' => 7, 'limit' => 200, 'offset' => 0], $data);
+	}//end testIndexClampsTheWindowAndPassesTheFilters()
 
 	/**
 	 * A controller wired without a reader (older wiring, tests) answers the plain list.

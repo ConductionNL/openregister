@@ -420,6 +420,7 @@ class EntityRelation extends Entity implements JsonSerializable, EntityRelationI
  *     createdAt: null|string, redactionDecision: string,
  *     decidedBy: null|string, decidedAt: null|string}
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return (new TypedFieldsJson())->renamed(
 			json: (new TypedFieldsJson())->serialise(fieldTypes: $this->getFieldTypes(), values: get_object_vars($this)),

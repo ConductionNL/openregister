@@ -68,4 +68,11 @@ final class RowRedaction {
 	 * @var boolean
 	 */
 	public bool $decrypt = true;
+
+	/**
+	 * The schema id the plan above was made for, so rows of one schema share it.
+	 *
+	 * @var integer|string|null
+	 */
+	public int|string|null $plannedFor = null;
 }//end class

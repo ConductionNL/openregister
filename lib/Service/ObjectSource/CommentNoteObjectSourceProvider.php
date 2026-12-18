@@ -114,6 +114,7 @@ class CommentNoteObjectSourceProvider implements ObjectSourceProvider {
 	 *
 	 * @spec openspec/specs/object-source-providers/spec.md
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'notes-source';
 	}//end getId()
@@ -131,6 +132,7 @@ class CommentNoteObjectSourceProvider implements ObjectSourceProvider {
 	 *
 	 * @spec openspec/specs/object-source-providers/spec.md#requirement-a-persons-own-notes-on-objects-as-a-read-only-source
 	 */
+	#[\Override]
 	public function findAll(SourcedTable $source, array $query = []): array {
 		$limit  = (int)($query['limit'] ?? self::READ_CAP);
 		$offset = (int)($query['offset'] ?? 0);
@@ -150,6 +152,7 @@ class CommentNoteObjectSourceProvider implements ObjectSourceProvider {
 	 *
 	 * @spec openspec/specs/object-source-providers/spec.md#requirement-a-persons-own-notes-on-objects-as-a-read-only-source
 	 */
+	#[\Override]
 	public function count(SourcedTable $source, array $query = []): int {
 		return count($this->comments());
 	}//end count()
@@ -164,6 +167,7 @@ class CommentNoteObjectSourceProvider implements ObjectSourceProvider {
 	 *
 	 * @spec openspec/specs/object-source-providers/spec.md#requirement-a-persons-own-notes-on-objects-as-a-read-only-source
 	 */
+	#[\Override]
 	public function find(SourcedTable $source, string $id): ?ObjectEntity {
 		foreach ($this->comments() as $comment) {
 			if ((string)($comment['id'] ?? '') === $id) {

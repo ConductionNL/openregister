@@ -34,12 +34,14 @@ use Psr\Log\LoggerInterface;
 /**
  * A blank topic leaves the repository's topics untouched: neither read nor written.
  */
+#[UsesClass(\OCA\OpenRegister\Service\Config\GitHubApiCall::class)]
 #[CoversClass(FederatedConfigService::class)]
 #[UsesClass(ConfigPublishTarget::class)]
 #[UsesClass(BrokeredPublishTarget::class)]
 #[UsesClass(ConfigPublishRequest::class)]
 #[UsesClass(FederatedConfigTransport::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Config\BrokerIdentity::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Config\FederatedConfigRuntime::class)]
 final class FederatedConfigServiceTailTest extends TestCase {
 
 	/**
@@ -85,8 +87,7 @@ final class FederatedConfigServiceTailTest extends TestCase {
 		(new FederatedConfigService(
 			new FederatedConfigTransport($broker, $signer, $this->createMock(IClientService::class)),
 			$registry,
-			$this->createMock(IAppConfig::class),
-			$this->createMock(LoggerInterface::class)
+			new \OCA\OpenRegister\Service\Config\FederatedConfigRuntime($this->createMock(IAppConfig::class), $this->createMock(LoggerInterface::class))
 		))->publish('demo.type', ['x' => 1], new ConfigPublishTarget('o/r', 'set.json'), 'cred-1');
 
 		$this->assertNotSame([], $calls);

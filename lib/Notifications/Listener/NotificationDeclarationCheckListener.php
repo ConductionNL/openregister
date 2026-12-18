@@ -59,6 +59,7 @@ final class NotificationDeclarationCheckListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof SchemaDeclarationChecksEvent) === false) {
 			return;

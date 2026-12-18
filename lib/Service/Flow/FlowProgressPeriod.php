@@ -96,7 +96,7 @@ final class FlowProgressPeriod {
 		$longest = (clone $start)->add(new DateInterval('P' . self::MAX_DAYS . 'D'));
 		if ($end > $longest) {
 			throw new InvalidArgumentException(
-				sprintf('Parameter "from" is too early: a window spans at most %d days.', self::MAX_DAYS)
+				sprintf('Parameter "from" is too early: a window spans at most %s days.', self::MAX_DAYS)
 			);
 		}
 

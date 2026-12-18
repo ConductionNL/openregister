@@ -48,11 +48,7 @@
 			</template>
 		</NcEmptyContent>
 
-		<CnDataTable
-			v-else
-			class="runTable"
-			:columns="columns"
-			:rows="runs">
+		<CnDataTable v-else class="runTable" :columns="columns" :rows="runs">
 			<template #column-ranAt="{ row: run }">
 				{{ run.ranAt || run.created }}
 			</template>
@@ -156,7 +152,11 @@ export default {
 				{ key: 'ranAt', label: t('openregister', 'When') },
 				{ key: 'verdict', label: t('openregister', 'Verdict') },
 				{ key: 'objectUuid', label: t('openregister', 'Object') },
-				{ key: 'operand', label: t('openregister', 'What decided it'), cellClass: 'cn-cell--wrap' },
+				{
+					key: 'operand',
+					label: t('openregister', 'What decided it'),
+					cellClass: 'cn-cell--wrap',
+				},
 			]
 		},
 	},

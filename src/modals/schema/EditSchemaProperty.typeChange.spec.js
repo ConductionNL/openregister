@@ -14,17 +14,30 @@ jest.mock('../../store/store.js', () => ({
 	__esModule: true,
 	navigationStore: { setModal: jest.fn() },
 	registerStore: {},
-	schemaStore: { schemaList: [], setSchemaPropertyKey: jest.fn(), schemaItem: null, schemaPropertyKey: null },
+	schemaStore: {
+		schemaList: [],
+		setSchemaPropertyKey: jest.fn(),
+		schemaItem: null,
+		schemaPropertyKey: null,
+	},
 }))
 jest.mock('@nextcloud/vue', () => ({ __esModule: true }))
-jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn() } }))
+jest.mock('@nextcloud/axios', () => ({
+	__esModule: true,
+	default: { get: jest.fn(), post: jest.fn() },
+}))
 jest.mock('@nextcloud/router', () => ({ __esModule: true, generateUrl: (p) => p }))
-jest.mock('@nextcloud/l10n', () => ({ translate: (app, s) => s, translatePlural: (app, s) => s }))
+jest.mock('@nextcloud/l10n', () => ({
+	translate: (app, s) => s,
+	translatePlural: (app, s) => s,
+}))
 jest.mock('vue-material-design-icons/Cancel.vue', () => ({}))
 jest.mock('../../components/shared/CloseCancelButton.vue', () => ({}))
 jest.mock('vue-material-design-icons/ContentSaveOutline.vue', () => ({}))
 jest.mock('vue-material-design-icons/Plus.vue', () => ({}))
-jest.mock('../../composables/registerSchemaLists.js', () => ({ ensureRegisterAndSchemaLists: jest.fn() }))
+jest.mock('../../composables/registerSchemaLists.js', () => ({
+	ensureRegisterAndSchemaLists: jest.fn(),
+}))
 
 const { registerStore, schemaStore } = jest.requireMock('../../store/store.js')
 const { computed, methods } = EditSchemaProperty
@@ -83,7 +96,13 @@ describe('EditSchemaProperty — changing the type', () => {
 
 		onTypeChange.call(ctx, { type: 'integer' }, { type: 'string' })
 
-		expect(ctx.properties).toMatchObject({ minimum: 0, maximum: 0, multipleOf: 0, exclusiveMin: 0, exclusiveMax: 0 })
+		expect(ctx.properties).toMatchObject({
+			minimum: 0,
+			maximum: 0,
+			multipleOf: 0,
+			exclusiveMin: 0,
+			exclusiveMax: 0,
+		})
 	})
 
 	it('keeps the numeric bounds when switching to number', () => {
@@ -91,7 +110,13 @@ describe('EditSchemaProperty — changing the type', () => {
 
 		onTypeChange.call(ctx, { type: 'number' }, { type: 'integer' })
 
-		expect(ctx.properties).toMatchObject({ minimum: 5, maximum: 9, multipleOf: 2, exclusiveMin: 1, exclusiveMax: 8 })
+		expect(ctx.properties).toMatchObject({
+			minimum: 5,
+			maximum: 9,
+			multipleOf: 2,
+			exclusiveMin: 1,
+			exclusiveMax: 8,
+		})
 	})
 
 	it('zeroes the item counts when leaving array, and keeps them on array', () => {
@@ -107,8 +132,16 @@ describe('EditSchemaProperty — changing the type', () => {
 
 describe('EditSchemaProperty — option labels', () => {
 	it('labels a register and a schema by title, else name, else id', () => {
-		registerStore.registerList = [{ id: 1, title: 'Reg' }, { id: 2, name: 'reg-two' }, { id: 3 }]
-		schemaStore.schemaList = [{ id: 4, title: 'Sch' }, { id: 5, name: 'sch-five' }, { id: 6 }]
+		registerStore.registerList = [
+			{ id: 1, title: 'Reg' },
+			{ id: 2, name: 'reg-two' },
+			{ id: 3 },
+		]
+		schemaStore.schemaList = [
+			{ id: 4, title: 'Sch' },
+			{ id: 5, name: 'sch-five' },
+			{ id: 6 },
+		]
 
 		expect(computed.availableRegisters.call({})).toEqual([
 			{ id: 1, label: 'Reg' },
@@ -130,13 +163,20 @@ describe('EditSchemaProperty — help text', () => {
 
 		vm.helpTextNl = '  Vul in  '
 		vm.helpTextEn = ''
-		expect(methods.codeListAnnotations.call(vm)['x-openregister-help']).toEqual({ nl: 'Vul in' })
+		expect(methods.codeListAnnotations.call(vm)['x-openregister-help']).toEqual({
+			nl: 'Vul in',
+		})
 
 		vm.helpTextEn = ' Fill in '
-		expect(methods.codeListAnnotations.call(vm)['x-openregister-help']).toEqual({ nl: 'Vul in', en: 'Fill in' })
+		expect(methods.codeListAnnotations.call(vm)['x-openregister-help']).toEqual({
+			nl: 'Vul in',
+			en: 'Fill in',
+		})
 
 		vm.helpTextNl = '   '
 		vm.helpTextEn = ''
-		expect(methods.codeListAnnotations.call(vm)['x-openregister-help']).toBeUndefined()
+		expect(
+			methods.codeListAnnotations.call(vm)['x-openregister-help'],
+		).toBeUndefined()
 	})
 })

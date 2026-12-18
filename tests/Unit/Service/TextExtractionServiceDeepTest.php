@@ -436,6 +436,30 @@ class TextExtractionServiceDeepTest extends TestCase {
 	}//end testChunkDocumentRecursive()
 
 	/**
+	 * chunkDocument() logs its start with the text length and the resolved settings, in this order.
+	 *
+	 * @return void
+	 */
+	public function testChunkDocumentLogsItsStart(): void {
+		$started = [];
+		$this->logger->method('debug')->willReturnCallback(
+			static function (string|\Stringable $message, array $context = []) use (&$started): void {
+				if ((string) $message === '[TextExtractionService] Chunking document') {
+					unset($context['file'], $context['line']);
+					$started[] = $context;
+				}
+			}
+		);
+
+		$this->service->chunkDocument('Short text.', ['chunk_size' => 500, 'chunk_overlap' => 50]);
+
+		$this->assertSame(
+			expected: [['text_length' => 11, 'chunk_size' => 500, 'chunk_overlap' => 50, 'strategy' => 'RECURSIVE_CHARACTER']],
+			actual: $started
+		);
+	}//end testChunkDocumentLogsItsStart()
+
+	/**
 	 * Test chunkDocument with fixed size strategy
 	 *
 	 * @return void
@@ -712,6 +736,49 @@ class TextExtractionServiceDeepTest extends TestCase {
 		$this->assertEquals('nl', $result['language']);
 
 	}//end testSummarizeMetadataPayload()
+
+	/**
+	 * The summary keeps its key order, defaults and optional extras.
+	 *
+	 * @return void
+	 */
+	public function testSummarizeMetadataPayloadShape(): void {
+		$method = new \ReflectionMethod(TextExtractionService::class, 'summarizeMetadataPayload');
+
+		$this->assertSame(
+			[
+				'source_type'       => null,
+				'source_id'         => null,
+				'chunk_checksum'    => null,
+				'text_length'       => null,
+				'language'          => null,
+				'language_level'    => null,
+				'organisation'      => null,
+				'owner'             => null,
+				'extraction_method' => null,
+				'file_metadata'     => [],
+			],
+			$method->invoke($this->service, ['unrelated' => 'x'])
+		);
+
+		$result = $method->invoke(
+			$this->service,
+			[
+				'method'            => 'ocr',
+				'length'            => 7,
+				'extraction_status' => 'truncated',
+				'ceiling_bytes'     => 10,
+				'archive'           => ['member' => 'a.txt'],
+			]
+		);
+		$this->assertSame('ocr', $result['extraction_method']);
+		$this->assertSame(7, $result['text_length']);
+		$this->assertSame(
+			['extraction_method', 'file_metadata', 'extraction_status', 'ceiling_bytes', 'archive'],
+			array_slice(array_keys($result), 8)
+		);
+		$this->assertSame(['member' => 'a.txt'], $result['archive']);
+	}//end testSummarizeMetadataPayloadShape()
 
 	/**
 	 * Test summarizeMetadataPayload with empty payload

@@ -44,7 +44,6 @@ naming the ceiling.
 - **GIVEN** an instance ceiling and a job whose recorded prior values would exceed it
 - **WHEN** the job is created
 - **THEN** creation fails naming the ceiling
-- @e2e exclude {a creation-time refusal with no HTTP fixture large enough to trip it; asserted in tests/Unit/Service/BulkJob/BulkJobPriorValueCaptureTest.php::testAJobAboveTheUndoCeilingIsRefusedAtCreationNamingTheCeiling}
 
 ### Requirement: A reversal is a new job that names the job it undoes (REQ-UBA-003)
 
@@ -62,14 +61,12 @@ original write and the reversal as two acts with their own actors.
 - **WHEN** it is reversed inside its window
 - **THEN** a new job runs restoring the recorded prior value on each member
 - **AND** the new job names the original as its cause
-- @e2e exclude {needs the background worker to have walked the original's members, which no HTTP call can guarantee; asserted in tests/Unit/Service/BulkJob/BulkJobReversalTest.php::testAHundredCasesGoBackAsOneJobNamingTheOriginal and tests/Unit/BulkAction/RestorePriorValuesActionTest.php::testTheRecordedPriorValueIsWrittenBack}
 
 #### Scenario: the reversal is authorised for the person doing it
 
 - **GIVEN** a completed job created by an administrator
 - **WHEN** a caller without write access to the members requests the reversal
 - **THEN** the reversal is refused and nothing is written
-- @e2e exclude {needs a completed job, so the same worker dependency; asserted in tests/Unit/Controller/BulkJobsControllerTest.php::testACallerWhoCannotReadTheJobCannotUndoIt and ::testTheReversalRunsAsThePersonAskingForItNotTheOriginalActor}
 
 #### Scenario: a reversal outside the window is refused
 
@@ -91,14 +88,12 @@ a later change.
 - **WHEN** the job is reversed
 - **THEN** nine objects are restored
 - **AND** the tenth is reported as not reversible, naming the later change
-- @e2e exclude {needs the background worker to have walked both jobs; asserted in tests/Unit/BulkAction/RestorePriorValuesActionTest.php::testALaterEditIsReportedByNameAndNeverOverwritten}
 
 #### Scenario: the report is readable after the reversal
 
 - **GIVEN** a completed reversal with skipped members
 - **WHEN** the reversal job is read
 - **THEN** each skipped member is listed with its reason
-- @e2e exclude {needs a completed reversal, so the same worker dependency; asserted in tests/Unit/Controller/BulkJobsControllerTest.php::testTheMembersRouteCarriesTheOutcomeAndItsReason and tests/Unit/BulkAction/RestorePriorValuesActionTest.php::testALaterEditIsReportedByNameAndNeverOverwritten}
 
 ### Requirement: A bulk action is one job with an actor, a selection and a reason (REQ-BAJ-001)
 
@@ -132,7 +127,6 @@ ceiling.
 - **GIVEN** an instance ceiling of 1,000 and a selection of 4,000
 - **WHEN** the job is created
 - **THEN** the creation fails naming the ceiling and the count
-- @e2e exclude {a creation-time validator; asserted in tests/Unit/Service/BulkJob/BulkJobServiceTest.php}
 
 ### Requirement: A bulk action is previewed before it commits (REQ-BAJ-002)
 
@@ -190,14 +184,12 @@ version, naming the versions and their counts.
 - **WHEN** it is retried
 - **THEN** the 300 applied members are skipped as already applied
 - **AND** the remaining 100 are processed
-- @e2e exclude {needs a job that already failed part way, which the worker produces and HTTP cannot; asserted in tests/Unit/Service/BulkJob/BulkJobServiceTest.php}
 
 #### Scenario: a mixed-version attribute write is refused
 
 - **GIVEN** an attribute write action declaring the homogeneity guard, and a selection spanning two schema versions
 - **WHEN** the job is previewed
 - **THEN** the job is refused naming both versions and their counts
-- @e2e exclude {needs two live schema versions over one population; asserted in tests/Unit/Service/BulkJob/BulkJobExecutorTest.php}
 
 ### Requirement: The Tables page runs bulk actions as jobs
 
@@ -209,11 +201,9 @@ The Tables page SHALL list, for a selection, the bulk actions the bulk action re
 - **WHEN** the user chooses Set properties with `prioriteit: hoog` and reads the preview
 - **THEN** the preview says 37 applied and 3 skipped, and nothing has been written
 - **AND** after commit the 37 records carry `prioriteit: hoog` and the outcome lists the 3 skipped with their reason
-- @e2e exclude {specified only; task 2.3 adds tests/e2e/ci/tables-bulk-jobs.spec.ts}
 
 #### Scenario: select all matching
 
 - **GIVEN** a filtered list with 260 matching records and a page size of 25
 - **WHEN** the user selects all 260 matching and exports them
 - **THEN** the job's selection is the query and its count at creation is 260
-- @e2e exclude {specified only; task 2.3 covers it}

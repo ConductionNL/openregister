@@ -19,6 +19,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Mcp\McpProviderDiscovery
  * @uses \OCA\OpenRegister\Mcp\McpWiring
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Compat\DirectServiceAliases::class)]
 class McpRegistrarTest extends TestCase
 {
     public function testEveryInterfaceIsBoundToItsImplementation(): void
@@ -34,13 +35,21 @@ class McpRegistrarTest extends TestCase
 
         $this->assertCount(6, $expected);
 
+        // The listener contracts the ordered listener list registers come next.
+        foreach (McpRegistrar::LISTENER_BINDINGS as $contract => $service) {
+            $this->assertTrue(is_subclass_of($service, $contract), $service.' implements '.$contract);
+            $expected[] = ['alias' => $contract, 'target' => $service];
+        }
+
+        $this->assertCount(8, $expected);
+
         // The factory-registered McpToolsService is aliased after the autowired bindings.
         foreach (McpWiring::FACTORY_BINDINGS as $contract => $service) {
             $this->assertTrue(is_subclass_of($service, $contract), $service.' implements '.$contract);
             $expected[] = ['alias' => $contract, 'target' => $service];
         }
 
-        $this->assertCount(7, $expected);
+        $this->assertCount(9, $expected);
         $this->assertSame($expected, $context->aliases);
     }//end testEveryInterfaceIsBoundToItsImplementation()
 }//end class

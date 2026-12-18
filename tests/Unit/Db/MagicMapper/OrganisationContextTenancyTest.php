@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity;
+use OCA\OpenRegister\Db\MagicMapper\ReadPosture;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Platforms\SqlitePlatform;
@@ -68,6 +69,7 @@ use ReflectionClass;
 use RuntimeException;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
+use OCA\OpenRegister\Db\MagicMapper\TableFilterRun;
 
 /**
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler
@@ -121,6 +123,8 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
  * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices
  * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices
  * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices
+ * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionScopeServices
+ * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionPartyServices
  * @uses   \OCA\OpenRegister\Service\Object\PreservedListLens
  * @uses   \OCA\OpenRegister\Service\Object\PreservedListing
  * @uses   \OCA\OpenRegister\Service\Rbac\AuthorizationColumn
@@ -389,10 +393,8 @@ class OrganisationContextTenancyTest extends TestCase {
 				$qb = $this->db->getQueryBuilder();
 				$qb->select('t._uuid')->from('t', 't');
 				$this->searchHandler()->applyAccessControlToQuery(
-					qb: $qb,
-					schema: $this->schema(read: $read),
-					_rbac: ($query['_rbac'] ?? true),
-					_multitenancy: ($query['_multitenancy'] ?? true)
+					run: new TableFilterRun(qb: $qb, query: [], table: new MagicReadTable(schema: $this->schema(read: $read))),
+					posture: new ReadPosture(rbac: ($query['_rbac'] ?? true), multitenancy: ($query['_multitenancy'] ?? true), multitenancyExplicit: false)
 				);
 				return $this->uuids(qb: $qb);
 			}
@@ -464,7 +466,7 @@ class OrganisationContextTenancyTest extends TestCase {
 					'rules bypass' => $this->rbac->hasConditionalRulesBypassingMultitenancy(schema: $schema),
 					'cross branch' => $this->rbac->hasCrossOrganisationBranch(schema: $schema),
 					'flag' => $resolve->invoke($handler, ($query['_multitenancy'] ?? true), false, $schema),
-					'applies' => $applies->invoke($handler, $schema, ($query['_rbac'] ?? true), ($query['_multitenancy'] ?? true), false),
+					'applies' => $applies->invoke($handler, $schema, new \OCA\OpenRegister\Db\MagicMapper\ReadPosture(rbac: ($query['_rbac'] ?? true), multitenancy: ($query['_multitenancy'] ?? true), multitenancyExplicit: false)),
 				];
 			}
 		);

@@ -58,6 +58,7 @@ final class NotificationRules implements NotificationRulesInterface {
 	 *
 	 * @spec openspec/changes/openregister-system-notifications/tasks.md#task-2
 	 */
+	#[\Override]
 	public function dispatch(ObjectEntity $object, string $trigger, array $context=[]): void {
 		$this->dispatcher->dispatch(object: $object, trigger: $trigger, context: $context);
 	}//end dispatch()
@@ -74,6 +75,7 @@ final class NotificationRules implements NotificationRulesInterface {
 	 *
 	 * @spec openspec/changes/openregister-system-notifications/tasks.md#task-2
 	 */
+	#[\Override]
 	public function dispatchWithSchema(ObjectEntity $object, string $trigger, array $context, Schema $schema): void {
 		$this->dispatcher->dispatchWithSchema(object: $object, trigger: $trigger, context: $context, schema: $schema);
 	}//end dispatchWithSchema()
@@ -88,6 +90,7 @@ final class NotificationRules implements NotificationRulesInterface {
 	 *
 	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
 	 */
+	#[\Override]
 	public function notifyTransition(TaskInterface $task, TransitionNotice $notice): void {
 		$this->tasks->notifyTransition(task: $task, notice: $notice);
 	}//end notifyTransition()

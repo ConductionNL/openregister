@@ -29,14 +29,24 @@ describe('page documentation links (#1922)', () => {
 		expect(page.config?.documentationUrl).toMatch(new RegExp('^' + DOCS))
 	})
 
-	it.each(Object.entries(PAGES))('%s view declares the prop and hands it to its Cn page', (id, file) => {
-		const source = fs.readFileSync(path.join(__dirname, file), 'utf8')
-		expect(source).toMatch(/props: \{[\s\S]*?documentationUrl: \{\s*type: String,/)
-		expect(source).toMatch(/<Cn(IndexPage|DashboardPage|DetailPage)\b[^>]*:documentationUrl="documentationUrl"/)
-	})
+	it.each(Object.entries(PAGES))(
+		'%s view declares the prop and hands it to its Cn page',
+		(id, file) => {
+			const source = fs.readFileSync(path.join(__dirname, file), 'utf8')
+			expect(source).toMatch(
+				/props: \{[\s\S]*?documentationUrl: \{\s*type: String,/,
+			)
+			expect(source).toMatch(
+				/<Cn(IndexPage|DashboardPage|DetailPage)\b[^>]*:documentationUrl="documentationUrl"/,
+			)
+		},
+	)
 
-	it.each(['flows', 'flow-task-inbox', 'connections'])('index page %s names a docs page', (id) => {
-		const page = manifest.pages.find((p) => p.id === id)
-		expect(page.config.documentationUrl).toMatch(new RegExp('^' + DOCS))
-	})
+	it.each(['flows', 'flow-task-inbox', 'connections'])(
+		'index page %s names a docs page',
+		(id) => {
+			const page = manifest.pages.find((p) => p.id === id)
+			expect(page.config.documentationUrl).toMatch(new RegExp('^' + DOCS))
+		},
+	)
 })

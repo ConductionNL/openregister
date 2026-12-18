@@ -124,8 +124,12 @@ describe('ExtractionTab', () => {
 			'No',
 		])
 		expect(wrapper.find('.extraction-tab__badge--error').text()).toBe('High')
-		expect(wrapper.findComponent({ name: 'ExtractNowButton' }).exists()).toBe(false)
-		expect(wrapper.findComponent({ name: 'TextDisclosureList' }).props('fileId')).toBe(9)
+		expect(wrapper.findComponent({ name: 'ExtractNowButton' }).exists()).toBe(
+			false,
+		)
+		expect(
+			wrapper.findComponent({ name: 'TextDisclosureList' }).props('fileId'),
+		).toBe(9)
 	})
 
 	it('shows the spinner while loading', () => {
@@ -153,13 +157,16 @@ describe('ExtractionTab', () => {
 		['failed', 'medium', 'Failed', 'Medium', 'warning'],
 		['completed', 'very_high', 'Completed', 'Very high', 'critical'],
 		['odd', 'weird', 'odd', 'weird', 'neutral'],
-	])('labels status %s and risk %s', async (state, risk, label, riskText, badge) => {
-		serve(status({ extractionStatus: state, riskLevel: risk }))
-		const wrapper = await mountTab()
-		expect(wrapper.find('.extraction-tab__badge--status').text()).toBe(label)
-		const riskBadge = wrapper.find(`.extraction-tab__badge--${badge}[title]`)
-		expect(riskBadge.text()).toBe(riskText)
-	})
+	])(
+		'labels status %s and risk %s',
+		async (state, risk, label, riskText, badge) => {
+			serve(status({ extractionStatus: state, riskLevel: risk }))
+			const wrapper = await mountTab()
+			expect(wrapper.find('.extraction-tab__badge--status').text()).toBe(label)
+			const riskBadge = wrapper.find(`.extraction-tab__badge--${badge}[title]`)
+			expect(riskBadge.text()).toBe(riskText)
+		},
+	)
 
 	it('shows anonymized and hides the date when there is none', async () => {
 		serve(status({ anonymized: true, extractedAt: null }))
@@ -176,7 +183,9 @@ describe('ExtractionTab', () => {
 		expect(wrapper.find('.empty').text()).toContain(
 			'No extraction data available for this file',
 		)
-		expect(wrapper.findComponent({ name: 'ExtractNowButton' }).exists()).toBe(true)
+		expect(wrapper.findComponent({ name: 'ExtractNowButton' }).exists()).toBe(
+			true,
+		)
 	})
 
 	it('posts the extraction and reloads the status', async () => {
@@ -193,7 +202,9 @@ describe('ExtractionTab', () => {
 			'/index.php/apps/openregister/api/v1/files/9/extract',
 		)
 		expect(axios.get).toHaveBeenCalledTimes(2)
-		expect(wrapper.find('.extraction-tab__badge--status').text()).toBe('Completed')
+		expect(wrapper.find('.extraction-tab__badge--status').text()).toBe(
+			'Completed',
+		)
 		expect(wrapper.vm.extracting).toBe(false)
 	})
 
@@ -211,7 +222,10 @@ describe('ExtractionTab', () => {
 	})
 
 	it('shows the error state when the status cannot be loaded', async () => {
-		axios.get.mockRejectedValue({ message: 'm', response: { data: { error: 'Denied' } } })
+		axios.get.mockRejectedValue({
+			message: 'm',
+			response: { data: { error: 'Denied' } },
+		})
 		const wrapper = await mountTab()
 		const error = wrapper.findComponent({ name: 'TabErrorState' })
 		expect(error.props()).toEqual({

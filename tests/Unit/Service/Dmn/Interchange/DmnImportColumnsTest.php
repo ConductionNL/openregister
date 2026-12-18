@@ -142,6 +142,90 @@ class DmnImportColumnsTest extends TestCase {
 	}//end testARuleIdIsCutOnlyForItsOwnDecision()
 
 	/**
+	 * A DMN list of values in an input cell becomes the evaluator's set; commas inside quotes and brackets do not split.
+	 *
+	 * @return void
+	 */
+	public function testAnInputListOfValuesBecomesASet(): void {
+		$rule = self::element(
+			'<rule id="r1">'
+			.'<inputEntry id="c1"><text>"NL","B\"E,", 2, -1.5</text></inputEntry>'
+			.'<inputEntry id="c2"><text>[1,2]</text></inputEntry>'
+			.'<inputEntry id="c3"><text>in (1, 2)</text></inputEntry>'
+			.'<inputEntry id="c4"><text>&gt; 5</text></inputEntry>'
+			.'</rule>'
+		);
+
+		$this->assertSame(
+			['id' => 'r1', 'inputEntries' => ['in ("NL", "B\"E,", 2, -1.5)', '[1,2]', 'in (1, 2)', '> 5'], 'outputEntries' => []],
+			$this->columns()->rule($rule, '', [])
+		);
+		$this->assertSame([], $this->refusals());
+	}//end testAnInputListOfValuesBecomesASet()
+
+	/**
+	 * A list whose members are not all values, or holds null, is refused with the cell named and kept as written.
+	 *
+	 * @return void
+	 */
+	public function testAnInputListOfTestsIsRefused(): void {
+		$rule = self::element(
+			'<rule id="r2"><inputEntry><text>&lt; 2, &gt; 5</text></inputEntry><inputEntry><text>1, null</text></inputEntry></rule>'
+		);
+
+		$this->assertSame(['< 2, > 5', '1, null'], $this->columns()->rule($rule, '', [])['inputEntries']);
+		$this->assertSame(
+			[
+				'rule r2, input 1: "< 2, > 5" is a list of tests; the evaluator only reads a list whose members are all values.',
+				'rule r2, input 2: "1, null" is a list of tests; the evaluator only reads a list whose members are all values.',
+			],
+			$this->refusals()
+		);
+	}//end testAnInputListOfTestsIsRefused()
+
+	/**
+	 * Output cells are FEEL literals; one that is not is refused with the column named, by name or by position.
+	 *
+	 * @return void
+	 */
+	public function testOutputCellsAreLiteralsAndOthersAreRefusedByColumn(): void {
+		$rule = self::element(
+			'<rule id="r3">'
+			.'<outputEntry><text>42</text></outputEntry>'
+			.'<outputEntry><text>-0.5</text></outputEntry>'
+			.'<outputEntry><text>true</text></outputEntry>'
+			.'<outputEntry><text>"a \"b\""</text></outputEntry>'
+			.'<outputEntry><text>null</text></outputEntry>'
+			.'<outputEntry><text>amount * 2</text></outputEntry>'
+			.'</rule>'
+		);
+
+		$this->assertSame(
+			[42, -0.5, true, 'a "b"', null, null],
+			$this->columns()->rule($rule, '', [['name' => 'n'], ['name' => 'f'], ['name' => 'b'], ['name' => 's']])['outputEntries']
+		);
+		$this->assertSame(
+			['rule r3, output 5: "amount * 2" is FEEL the evaluator cannot run: an output must be a string, number, true, false or null.'],
+			$this->refusals()
+		);
+	}//end testOutputCellsAreLiteralsAndOthersAreRefusedByColumn()
+
+	/**
+	 * The literal parser, directly.
+	 *
+	 * @return void
+	 */
+	public function testParseLiteral(): void {
+		$this->assertSame(['ok' => true, 'value' => null], DmnImportColumns::parseLiteral(' '));
+		$this->assertSame(['ok' => true, 'value' => false], DmnImportColumns::parseLiteral(' false '));
+		$this->assertSame(['ok' => true, 'value' => 7], DmnImportColumns::parseLiteral('7'));
+		$this->assertSame(['ok' => true, 'value' => 0.25], DmnImportColumns::parseLiteral('.25'));
+		$this->assertSame(['ok' => true, 'value' => 3.0], DmnImportColumns::parseLiteral('3.'));
+		$this->assertSame(['ok' => true, 'value' => 'x\\y'], DmnImportColumns::parseLiteral('"x\\\\y"'));
+		$this->assertSame(['ok' => false, 'value' => null], DmnImportColumns::parseLiteral('1e3'));
+	}//end testParseLiteral()
+
+	/**
 	 * The columns reader with two known types.
 	 *
 	 * @return DmnImportColumns

@@ -91,6 +91,7 @@ class DependentValueListener implements IEventListener, DependentValueCheckInter
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent || $event instanceof ObjectUpdatingEvent) {
 			$this->validate(event: $event);
@@ -112,6 +113,7 @@ class DependentValueListener implements IEventListener, DependentValueCheckInter
 	 *
 	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it
 	 */
+	#[\Override]
 	public function check(array $object, Schema $schema, ?ObjectEntity $existing): array {
 		try {
 			$violations = $this->violationsAgainst(

@@ -81,15 +81,12 @@ final class D14InterfaceBindingsTest extends TestCase {
 	/**
 	 * Outside files still allowed to name the class, and why.
 	 *
-	 * ListenerRegistrar registers ContextChatSubmissionListener as the listener of the
-	 * object created, updated and deleted events. Moving those three lines would change
-	 * the order listeners run in, so the registration is kept as it is.
+	 * None: the ordered listener list registers ContextChatSubmissionListener's Kernel
+	 * contract (ContextChatObjectListenerInterface) at its position, and McpWiring binds it.
 	 *
 	 * @var array<class-string, list<string>>
 	 */
-	private const KEPT_CALLERS = [
-		ContextChatSubmissionListener::class => ['Listener/ListenerRegistrar.php'],
-	];
+	private const KEPT_CALLERS = [];
 
 	/**
 	 * One case per class.

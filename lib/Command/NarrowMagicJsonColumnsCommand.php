@@ -61,6 +61,7 @@ class NarrowMagicJsonColumnsCommand extends Command {
 	 *
 	 * @spec openspec/specs/magic-table-columns/spec.md#requirement-a-json-column-does-not-slow-every-schema-read-of-the-instance-req-mtc-003
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:tables:narrow-json')
 			->setDescription(
@@ -80,6 +81,7 @@ class NarrowMagicJsonColumnsCommand extends Command {
 	 *
 	 * @spec openspec/specs/magic-table-columns/spec.md#requirement-a-json-column-does-not-slow-every-schema-read-of-the-instance-req-mtc-003
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		if ($this->narrower->applies() === false) {
 			$output->writeln('<comment>This database stores JSON natively — nothing to narrow.</comment>');

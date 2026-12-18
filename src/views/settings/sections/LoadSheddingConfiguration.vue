@@ -31,7 +31,12 @@
 				type="switch"
 				:disabled="loading || saving"
 				@update:modelValue="values.pressureEnabled = $event">
-				{{ t('openregister', 'Refuse heavy requests under database pressure') }}
+				{{
+					t(
+						'openregister',
+						'Refuse heavy requests under database pressure',
+					)
+				}}
 			</NcCheckboxRadioSwitch>
 
 			<fieldset
@@ -55,9 +60,7 @@
 
 			<NcButton variant="primary" :disabled="loading || saving" @click="save">
 				{{
-					saving
-						? t('openregister', 'Saving…')
-						: t('openregister', 'Save')
+					saving ? t('openregister', 'Saving…') : t('openregister', 'Save')
 				}}
 			</NcButton>
 		</template>
@@ -69,6 +72,91 @@ import { t } from '@nextcloud/l10n'
 import { NcButton, NcCheckboxRadioSwitch, NcTextField } from '@nextcloud/vue'
 import SettingsSection from '../../../components/shared/SettingsSection.vue'
 import { useSettingsStore } from '../../../store/settings.js'
+
+/**
+ * The dependency breaker fields, with the words a reader sees.
+ *
+ * @return {object} `{ id, label, fields: [{ name, label }] }`.
+ */
+function breakerGroup() {
+	return {
+		id: 'breaker',
+		label: t('openregister', 'Dependency breakers'),
+		fields: [
+			{
+				name: 'breakerMinCalls',
+				label: t('openregister', 'Calls a breaker needs before it can open'),
+			},
+			{
+				name: 'breakerMinFailures',
+				label: t(
+					'openregister',
+					'Failures a breaker needs before it can open',
+				),
+			},
+			{
+				name: 'breakerFailurePercent',
+				label: t(
+					'openregister',
+					'Share of failed calls that opens a breaker (%)',
+				),
+			},
+			{
+				name: 'breakerCoolDown',
+				label: t('openregister', 'First wait before a trial call (seconds)'),
+			},
+			{
+				name: 'breakerMaxCoolDown',
+				label: t(
+					'openregister',
+					'Longest wait before a trial call (seconds)',
+				),
+			},
+		],
+	}
+}
+
+/**
+ * The database pressure fields, with the words a reader sees.
+ *
+ * @return {object} `{ id, label, fields: [{ name, label }] }`.
+ */
+function pressureGroup() {
+	return {
+		id: 'pressure',
+		label: t('openregister', 'Database pressure'),
+		fields: [
+			{
+				name: 'pressureMinRequests',
+				label: t(
+					'openregister',
+					'Requests needed before pressure is judged',
+				),
+			},
+			{
+				name: 'pressureSlowMs',
+				label: t(
+					'openregister',
+					'A request counts as slow after (milliseconds)',
+				),
+			},
+			{
+				name: 'pressureSlowPercent',
+				label: t(
+					'openregister',
+					'Share of slow requests that means pressure (%)',
+				),
+			},
+			{
+				name: 'pressureErrorPercent',
+				label: t(
+					'openregister',
+					'Share of database errors that means pressure (%)',
+				),
+			},
+		],
+	}
+}
 
 export default {
 	name: 'LoadSheddingConfiguration',
@@ -112,29 +200,7 @@ export default {
 		 * @return {Array<object>} `{ id, label, fields: [{ name, label }] }` per group.
 		 */
 		groups() {
-			return [
-				{
-					id: 'breaker',
-					label: t('openregister', 'Dependency breakers'),
-					fields: [
-						{ name: 'breakerMinCalls', label: t('openregister', 'Calls a breaker needs before it can open') },
-						{ name: 'breakerMinFailures', label: t('openregister', 'Failures a breaker needs before it can open') },
-						{ name: 'breakerFailurePercent', label: t('openregister', 'Share of failed calls that opens a breaker (%)') },
-						{ name: 'breakerCoolDown', label: t('openregister', 'First wait before a trial call (seconds)') },
-						{ name: 'breakerMaxCoolDown', label: t('openregister', 'Longest wait before a trial call (seconds)') },
-					],
-				},
-				{
-					id: 'pressure',
-					label: t('openregister', 'Database pressure'),
-					fields: [
-						{ name: 'pressureMinRequests', label: t('openregister', 'Requests needed before pressure is judged') },
-						{ name: 'pressureSlowMs', label: t('openregister', 'A request counts as slow after (milliseconds)') },
-						{ name: 'pressureSlowPercent', label: t('openregister', 'Share of slow requests that means pressure (%)') },
-						{ name: 'pressureErrorPercent', label: t('openregister', 'Share of database errors that means pressure (%)') },
-					],
-				},
-			]
+			return [breakerGroup(), pressureGroup()]
 		},
 	},
 
@@ -174,12 +240,18 @@ export default {
 		helperOf(name) {
 			if (this.invalid.includes(name)) {
 				const { min, max } = this.boundsOf(name)
-				return t('openregister', 'Must be a whole number from {min} to {max}.', { min, max })
+				return t(
+					'openregister',
+					'Must be a whole number from {min} to {max}.',
+					{ min, max },
+				)
 			}
 
 			return this.defaults[name] === undefined
 				? ''
-				: t('openregister', 'Default: {value}', { value: this.defaults[name] })
+				: t('openregister', 'Default: {value}', {
+						value: this.defaults[name],
+					})
 		},
 
 		/**
@@ -194,10 +266,12 @@ export default {
 				.filter((name) => {
 					const value = Number(this.values[name])
 					const { min, max } = this.boundsOf(name)
-					return String(this.values[name] ?? '').trim() === ''
+					return (
+						String(this.values[name] ?? '').trim() === ''
 						|| Number.isInteger(value) === false
 						|| value < min
 						|| value > max
+					)
 				})
 		},
 
@@ -216,20 +290,42 @@ export default {
 				return
 			}
 
-			const payload = { pressureEnabled: this.values.pressureEnabled !== false }
+			try {
+				const stored = await this.settingsStore.updateLoadSheddingSettings(
+					this.payload(),
+				)
+				this.keepStored(stored)
+			} catch {
+				// The store has already shown the server's refusal; the form keeps what was typed.
+			}
+		},
+
+		/**
+		 * What a save sends: the pressure switch, and every field as a number.
+		 *
+		 * @return {object} The settings to store.
+		 */
+		payload() {
+			const payload = {
+				pressureEnabled: this.values.pressureEnabled !== false,
+			}
 			for (const group of this.groups) {
 				for (const field of group.fields) {
 					payload[field.name] = Number(this.values[field.name])
 				}
 			}
+			return payload
+		},
 
-			try {
-				const stored = await this.settingsStore.updateLoadSheddingSettings(payload)
-				if (stored && stored.values) {
-					this.values = { ...stored.values }
-				}
-			} catch {
-				// The store has already shown the server's refusal; the form keeps what was typed.
+		/**
+		 * Show what the server stored, when it answered the values.
+		 *
+		 * @param {object|undefined} stored The store's answer.
+		 * @return {void}
+		 */
+		keepStored(stored) {
+			if (stored && stored.values) {
+				this.values = { ...stored.values }
 			}
 		},
 	},

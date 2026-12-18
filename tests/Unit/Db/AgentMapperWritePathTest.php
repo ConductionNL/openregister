@@ -58,6 +58,9 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Db\Tenancy\OrganisationWriteGuardTrait
  * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
  * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses \OCA\OpenRegister\Db\QueryPage
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class AgentMapperWritePathTest extends TestCase {
 	use RecordingQueryBuilderTrait;
@@ -127,6 +130,39 @@ class AgentMapperWritePathTest extends TestCase {
 			$this->queryLog
 		);
 	}//end testFindLooksUpByIdAndKeepsGlobalAgentsVisible()
+
+	public function testListFiltersBindActiveAsBooleanListsAsInAndSkipNullAndRoute(): void {
+		$mapper = $this->mapper(rows: [[]]);
+		$mapper->findAll(
+			filters: ['active' => '1', 'type' => 'chat', 'name' => null, '_route' => 'agents.index', 'model' => ['a', 'b']],
+			order: ['name' => 'desc']
+		);
+
+		$this->assertSame(
+			[
+				'#1 select(*)',
+				'#1 from(openregister_agents, NULL)',
+				'#1 param :p1 = true, ' . IQueryBuilder::PARAM_BOOL,
+				'#1 expr.eq(active, :p1, NULL)',
+				'#1 andWhere(eq(active, :p1, NULL))',
+				'#1 param :p2 = chat, ' . IQueryBuilder::PARAM_STR,
+				'#1 expr.eq(type, :p2, NULL)',
+				'#1 andWhere(eq(type, :p2, NULL))',
+				'#1 param :p3 = ["a","b"], ' . IQueryBuilder::PARAM_STR_ARRAY,
+				'#1 expr.in(model, :p3, NULL)',
+				'#1 andWhere(in(model, :p3, NULL))',
+			],
+			array_slice($this->queryLog, 0, 11)
+		);
+		$this->assertContains('#1 addOrderBy(name, DESC)', $this->queryLog);
+	}//end testListFiltersBindActiveAsBooleanListsAsInAndSkipNullAndRoute()
+
+	public function testCountAppliesTheSameFilters(): void {
+		$this->mapper(rows: [[['COUNT(*)' => 3]]])->count(filters: ['active' => 0]);
+
+		$this->assertContains('#1 param :p1 = false, ' . IQueryBuilder::PARAM_BOOL, $this->queryLog);
+		$this->assertContains('#1 andWhere(eq(active, :p1, NULL))', $this->queryLog);
+	}//end testCountAppliesTheSameFilters()
 
 	public function testFindByUuidLooksUpByUuid(): void {
 		$agent = $this->mapper(rows: [[['id' => 7, 'uuid' => 'u-7']]])->findByUuid(uuid: 'u-7');

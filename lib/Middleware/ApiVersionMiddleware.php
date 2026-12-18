@@ -126,6 +126,7 @@ class ApiVersionMiddleware extends Middleware {
 	 *
 	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
+	#[\Override]
 	public function beforeController($controller, $methodName): void {
 		if ($this->isApiRequest() === false) {
 			return;
@@ -177,6 +178,7 @@ class ApiVersionMiddleware extends Middleware {
 	 *
 	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
+	#[\Override]
 	public function afterException($controller, $methodName, Exception $exception): Response {
 		return $this->refusalResponse(exception: $exception);
 
@@ -215,6 +217,7 @@ class ApiVersionMiddleware extends Middleware {
 	 *
 	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
+	#[\Override]
 	public function afterController($controller, $methodName, Response $response): Response {
 		return $this->withVersionHeaders(response: $response);
 

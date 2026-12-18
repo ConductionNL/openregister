@@ -102,6 +102,7 @@ class DsarRetentionSweepJob extends AbstractRetentionJob {
 	 *
 	 * @spec openspec/specs/dsar-retention-sweep/spec.md
 	 */
+	#[\Override]
 	protected function runPass(bool $dryRun): array {
 		$summary = $this->sweepService->runSweep(dryRun: $dryRun);
 

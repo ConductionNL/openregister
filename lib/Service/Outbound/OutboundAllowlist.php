@@ -81,19 +81,47 @@ class OutboundAllowlist {
 			return null;
 		}
 
+		return self::hostRefusal(entries: $entries, url: $url);
+	}//end refusal()
+
+	/**
+	 * Why a destination's host is not admitted by a non-empty allowlist, or null when it is.
+	 *
+	 * @param array<int, string> $entries The administered entries.
+	 * @param string             $url     The destination URL.
+	 *
+	 * @return string|null The refusal; null when an entry admits the host.
+	 */
+	private static function hostRefusal(array $entries, string $url): ?string {
 		$host = strtolower(trim((string)parse_url(trim($url), PHP_URL_HOST), '[]'));
 		if ($host === '') {
 			return 'the destination names no host, so it is not on the outbound allowlist (' . self::KEY . ')';
 		}
 
-		foreach ($entries as $entry) {
-			if (self::admits(entry: $entry, host: $host) === true) {
-				return null;
-			}
+		if (self::admittedByAny(entries: $entries, host: $host) === true) {
+			return null;
 		}
 
 		return 'the destination host "' . $host . '" is not on the outbound allowlist (' . self::KEY . ')';
-	}//end refusal()
+	}//end hostRefusal()
+
+	/**
+	 * Whether any entry admits the host.
+	 *
+	 * @param array<int, string> $entries The administered entries.
+	 * @param string             $host    The destination host, lower-cased.
+	 *
+	 * @return bool
+	 */
+	private static function admittedByAny(array $entries, string $host): bool {
+		foreach ($entries as $entry) {
+			if (self::admits(entry: $entry, host: $host) === true) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end admittedByAny()
 
 	/**
 	 * The administered entries, lower-cased, without blanks.
@@ -108,20 +136,42 @@ class OutboundAllowlist {
 			return [];
 		}
 
+		return self::cleaned(list: self::rawList(raw: $raw));
+	}//end entries()
+
+	/**
+	 * The stored list, as JSON or else split on whitespace and commas.
+	 *
+	 * @param string $raw The stored value, not blank.
+	 *
+	 * @return array<mixed>
+	 */
+	private static function rawList(string $raw): array {
 		$list = json_decode($raw, true);
 		if (is_array($list) === false) {
 			$list = preg_split('/[\s,]+/', $raw);
 		}
 
+		return (array)$list;
+	}//end rawList()
+
+	/**
+	 * The non-blank string entries, trimmed and lower-cased, each once.
+	 *
+	 * @param array<mixed> $list The stored list.
+	 *
+	 * @return array<int, string>
+	 */
+	private static function cleaned(array $list): array {
 		$entries = [];
-		foreach ((array)$list as $entry) {
+		foreach ($list as $entry) {
 			if (is_string($entry) === true && trim($entry) !== '') {
 				$entries[] = strtolower(trim($entry));
 			}
 		}
 
 		return array_values(array_unique($entries));
-	}//end entries()
+	}//end cleaned()
 
 	/**
 	 * Whether one entry admits a host.

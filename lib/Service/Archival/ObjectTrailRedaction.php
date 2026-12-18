@@ -61,11 +61,8 @@ class ObjectTrailRedaction {
 	/**
 	 * Redact every audit value of the object outside the kept properties.
 	 *
-	 * @param ObjectEntity         $object  The object, read before its values were removed.
-	 * @param string               $profile The profile and decision the act entry names.
-	 * @param array<int, string>   $keep    Properties whose values stay in the trail.
-	 * @param array<string, mixed> $after   The object's data once its values are removed.
-	 * @param string|null          $job     The job acting, or null when a user (or nobody) does.
+	 * @param ObjectEntity          $object    The object, read before its values were removed.
+	 * @param TrailRedactionRequest $redaction The profile, kept properties, remaining data and acting job.
 	 *
 	 * @return void
 	 *
@@ -73,43 +70,87 @@ class ObjectTrailRedaction {
 	 *
 	 * @spec openspec/specs/expired-object-sweep/spec.md#requirement-anonymisation-takes-the-removed-values-out-of-the-audit-trail-req-exp-004
 	 */
-	public function redactTrail(ObjectEntity $object, string $profile, array $keep=[], array $after=[], ?string $job=null): void {
-		$uuid = (string)($object->getUuid() ?? '');
-		if ($uuid === '') {
+	public function redactTrail(ObjectEntity $object, TrailRedactionRequest $redaction): void {
+		$payload = $this->payloadOf(object: $object, redaction: $redaction);
+		if ($payload === null) {
 			return;
 		}
 
-		$properties = array_values(array_diff($this->propertiesIn(diffs: $this->store->diffsOfObject(objectUuid: $uuid)), $keep));
-		if ($properties === []) {
-			return;
-		}
-
-		$plan     = new AnonymisationPlan(
-			objectUuid: $uuid,
-			profileName: $profile,
-			payload: new AnonymisedPayload(
-				before: (array)$object->getObject(),
-				after: $after,
-				changedProperties: $properties,
-				keptProperties: array_values($keep)
-			),
+		$plan   = new AnonymisationPlan(
+			objectUuid: (string)$object->getUuid(),
+			profileName: $redaction->profile,
+			payload: $payload,
 			saltFingerprint: ''
 		);
+		$target = $this->targetFor(object: $object, redaction: $redaction);
+		$target->prepare(plan: $plan);
+		$target->apply(plan: $plan);
+
+	}//end redactTrail()
+
+	/**
+	 * The anonymised payload of the object's trail, null when nothing outside the kept properties is in it.
+	 *
+	 * @param ObjectEntity          $object    The object, read before its values were removed.
+	 * @param TrailRedactionRequest $redaction The kept properties and the remaining data.
+	 *
+	 * @return AnonymisedPayload|null
+	 */
+	private function payloadOf(ObjectEntity $object, TrailRedactionRequest $redaction): ?AnonymisedPayload {
+		$properties = $this->removedProperties(object: $object, keep: $redaction->keep);
+		if ($properties === []) {
+			return null;
+		}
+
+		return new AnonymisedPayload(
+			before: (array)$object->getObject(),
+			after: $redaction->after,
+			changedProperties: $properties,
+			keptProperties: array_values($redaction->keep)
+		);
+
+	}//end payloadOf()
+
+	/**
+	 * The properties of the object's stored diffs that are not kept; none for an object without a uuid.
+	 *
+	 * @param ObjectEntity       $object The object.
+	 * @param array<int, string> $keep   The kept properties.
+	 *
+	 * @return array<int, string>
+	 */
+	private function removedProperties(ObjectEntity $object, array $keep): array {
+		$uuid = (string)($object->getUuid() ?? '');
+		if ($uuid === '') {
+			return [];
+		}
+
+		return array_values(array_diff($this->propertiesIn(diffs: $this->store->diffsOfObject(objectUuid: $uuid)), $keep));
+
+	}//end removedProperties()
+
+	/**
+	 * The audit trail target the anonymisation is applied to.
+	 *
+	 * @param ObjectEntity          $object    The object.
+	 * @param TrailRedactionRequest $redaction The profile and acting job.
+	 *
+	 * @return AuditTrailAnonymisationTarget
+	 */
+	private function targetFor(ObjectEntity $object, TrailRedactionRequest $redaction): AuditTrailAnonymisationTarget {
 		$objectId = $object->getId();
 		if ($objectId !== null) {
 			$objectId = (int)$objectId;
 		}
 
-		$target = new AuditTrailAnonymisationTarget(
+		return new AuditTrailAnonymisationTarget(
 			store: $this->store,
 			chain: $this->chain,
-			authority: $this->authority(job: $job, decision: $profile),
+			authority: $this->authority(job: $redaction->job, decision: $redaction->profile),
 			objectId: $objectId
 		);
-		$target->prepare(plan: $plan);
-		$target->apply(plan: $plan);
 
-	}//end redactTrail()
+	}//end targetFor()
 
 	/**
 	 * The properties named in any of the object's stored diffs.

@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(CodedValueValidationListener::class)]
 #[CoversClass(DependentValueListener::class)]
 #[CoversClass(ObjectSaveChecks::class)]

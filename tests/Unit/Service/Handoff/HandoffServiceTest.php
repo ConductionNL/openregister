@@ -281,6 +281,36 @@ class HandoffServiceTest extends TestCase {
 	}//end testExecuteHappyPath()
 
 	/**
+	 * A handoff that declares nothing to set on success leaves the source unwritten.
+	 *
+	 * @return void
+	 */
+	public function testAHandoffWithNothingToSetLeavesTheSourceUnwritten(): void {
+		$this->wireSourceSchema(onSuccess: false);
+		$this->wireProvider();
+		$source = $this->sourceObject();
+		$this->objectService->method('find')->willReturn($source);
+		$target = $this->targetObject();
+		$saved = [];
+		$this->objectService->method('saveObject')->willReturnCallback(
+			function (array|ObjectEntity $object, ObjectSaveOptions $options = new ObjectSaveOptions()) use ($target, &$saved) {
+				$saved[] = $options->uuid;
+				return $target;
+			}
+		);
+		$rawEntities = ['src-uuid' => $this->rawEntity('src-uuid'), 'tgt-uuid' => $this->rawEntity('tgt-uuid')];
+		$this->objectMapper->method('find')->willReturnCallback(static fn ($identifier) => $rawEntities[$identifier]);
+		$this->objectMapper->method('update')->willReturnCallback(static fn (ObjectEntity $entity) => $entity);
+		$this->auditTrailMapper->method('recordObjectEvent')->willReturn(new \OCA\OpenRegister\Db\AuditTrail());
+
+		$result = $this->service->execute(register: '7', schema: '12', id: 'src-uuid', handoffId: 'request-to-case');
+
+		$this->assertSame('executed', $result['status']);
+		$this->assertNotContains('src-uuid', $saved, 'nothing declared to set, so the source is not saved');
+		$this->assertCount(1, $saved, 'only the target is created');
+	}//end testAHandoffWithNothingToSetLeavesTheSourceUnwritten()
+
+	/**
 	 * Unknown handoff id → typed handoff-not-declared, no writes.
 	 *
 	 * @return void
@@ -501,6 +531,26 @@ class HandoffServiceTest extends TestCase {
 		$this->assertSame(['drained' => 0, 'failed' => 0, 'skipped' => 1], $summary);
 
 	}//end testDrainSkipsUnresolvableKind()
+
+	/**
+	 * An entry parked without a target kind stays parked, even while a provider
+	 * for the usual kind exists: there is nothing to resolve it against.
+	 *
+	 * @return void
+	 */
+	public function testDrainSkipsAnEntryWithoutATargetKind(): void {
+		$this->wireSourceSchema(whenUnavailable: 'queue');
+		$this->wireProvider();
+		$entry = $this->queueEntry();
+		$entry->setTargetKind('');
+		$this->queueMapper->method('findParked')->willReturn([$entry]);
+		$this->queueMapper->expects($this->never())->method('update');
+		$this->objectService->expects($this->never())->method('find');
+		// No schema is searched for an empty kind.
+		$this->schemaMapper->expects($this->never())->method('findAll');
+
+		$this->assertSame(['drained' => 0, 'failed' => 0, 'skipped' => 1], $this->service->drainParked());
+	}//end testDrainSkipsAnEntryWithoutATargetKind()
 
 	/**
 	 * Drain re-evaluates RBAC as the recorded requester: lost create
@@ -1406,11 +1456,13 @@ class HandoffServiceTest extends TestCase {
 	/**
 	 * Wire the source schema (id 12) into the schema mapper's find().
 	 *
-	 * @param string $whenUnavailable The degradation mode to declare.
+	 * @param string     $whenUnavailable The degradation mode to declare.
+	 * @param array|null $unattended      The unattended block, or null for none.
+	 * @param bool       $onSuccess       False to declare no `onSuccess.set`.
 	 *
 	 * @return Schema The source schema.
 	 */
-	private function wireSourceSchema(string $whenUnavailable = 'hide', ?array $unattended = null): Schema {
+	private function wireSourceSchema(string $whenUnavailable = 'hide', ?array $unattended = null, bool $onSuccess = true): Schema {
 		$schema = new Schema();
 		$schema->setId(12);
 		$schema->setSlug('request');
@@ -1448,7 +1500,7 @@ class HandoffServiceTest extends TestCase {
 							],
 							'source' => ['provenance' => true],
 						],
-						'onSuccess' => ['set' => ['status' => 'handed-off']],
+						'onSuccess' => ($onSuccess === true ? ['set' => ['status' => 'handed-off']] : ['set' => []]),
 					] + ($unattended === null ? [] : ['unattended' => $unattended]),
 				],
 			]

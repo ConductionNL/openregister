@@ -26,6 +26,7 @@ use OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendService;
 use OCA\OpenRegister\Service\Anonymisation\BackendInfo;
 use OCA\OpenRegister\Service\Anonymisation\BackendState;
 use OCA\OpenRegister\Service\Anonymisation\DetectorEvaluation;
+use OCA\OpenRegister\Service\Anonymisation\DetectorMeasurement;
 use OCA\OpenRegister\Service\Anonymisation\DetectorEvaluationService;
 use OCA\OpenRegister\Service\Anonymisation\DetectorEvaluationStore;
 use OCA\OpenRegister\Service\Anonymisation\DetectorVersion;
@@ -38,8 +39,10 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(DetectorEvaluationService::class)]
 #[UsesClass(DetectorEvaluation::class)]
+#[UsesClass(DetectorMeasurement::class)]
 #[UsesClass(DetectorEvaluationStore::class)]
 #[UsesClass(BackendInfo::class)]
 #[UsesClass(BackendState::class)]

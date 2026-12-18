@@ -43,7 +43,10 @@ const RUN = Math.random().toString(36).slice(2, 10)
 const PIXEL_HOST = `pixel-${RUN}.example.org`
 const PIXEL = `https://${PIXEL_HOST}/open.gif?m=${RUN}`
 /** A 1x1 transparent GIF. */
-const GIF = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64')
+const GIF = Buffer.from(
+	'R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',
+	'base64',
+)
 
 /** The message: an HTML body with one remote image. */
 function eml(): string {
@@ -61,7 +64,10 @@ function eml(): string {
 }
 
 test.describe('a tracking pixel does not fire', () => {
-	test.use({ storageState: join(__dirname, '..', '.auth', 'admin.json'), viewport: { width: 1440, height: 1000 } })
+	test.use({
+		storageState: join(__dirname, '..', '.auth', 'admin.json'),
+		viewport: { width: 1440, height: 1000 },
+	})
 
 	let api: APIRequestContext
 	const dav = `/remote.php/dav/files/${ADMIN}/melding-${RUN}.eml`
@@ -76,7 +82,10 @@ test.describe('a tracking pixel does not fire', () => {
 				Accept: 'application/json',
 			},
 		})
-		const put = await api.put(dav, { data: eml(), headers: { 'Content-Type': 'message/rfc822' } })
+		const put = await api.put(dav, {
+			data: eml(),
+			headers: { 'Content-Type': 'message/rfc822' },
+		})
 		expect(put.status(), 'uploading the message failed').toBeLessThan(300)
 		const found = await api.fetch(dav, {
 			method: 'PROPFIND',
@@ -114,16 +123,26 @@ test.describe('a tracking pixel does not fire', () => {
 	 * @return The tab panel
 	 */
 	async function openMessageTab(page: Page) {
-		await page.goto(`/index.php/apps/files/files/${fileId}?dir=/&opendetails=true`, { waitUntil: 'domcontentloaded' })
+		await page.goto(
+			`/index.php/apps/files/files/${fileId}?dir=/&opendetails=true`,
+			{ waitUntil: 'domcontentloaded' },
+		)
 		const tab = page.getByRole('tab', { name: 'Message' })
-		await expect(tab, 'the Files sidebar has no Message tab').toBeVisible({ timeout: 30_000 })
+		await expect(tab, 'the Files sidebar has no Message tab').toBeVisible({
+			timeout: 30_000,
+		})
 		await tab.click()
 		const panel = page.locator('.mail-message-tab')
-		await expect(panel.locator('.mail-message-tab__subject')).toHaveText(`Uw melding ${RUN}`, { timeout: 20_000 })
+		await expect(panel.locator('.mail-message-tab__subject')).toHaveText(
+			`Uw melding ${RUN}`,
+			{ timeout: 20_000 },
+		)
 		return panel
 	}
 
-	test('the image is held until the handler allows it, and the choice is recorded', async ({ page }) => {
+	test('the image is held until the handler allows it, and the choice is recorded', async ({
+		page,
+	}) => {
 		test.setTimeout(120_000)
 		const counter = await countPixelHits(page)
 		const started = Date.now()
@@ -131,33 +150,67 @@ test.describe('a tracking pixel does not fire', () => {
 		const panel = await openMessageTab(page)
 		const frame = panel.locator('iframe.mail-message-tab__body')
 		await expect(frame).toBeVisible()
-		await expect(panel.locator('.mail-message-tab__held')).toContainText('External images and content are blocked to protect your privacy.')
+		await expect(panel.locator('.mail-message-tab__held')).toContainText(
+			'External images and content are blocked to protect your privacy.',
+		)
 		// The frame renders the body, without the remote reference.
-		await expect(page.frameLocator('iframe.mail-message-tab__body').getByText('Uw melding is ontvangen.')).toBeVisible()
+		await expect(
+			page
+				.frameLocator('iframe.mail-message-tab__body')
+				.getByText('Uw melding is ontvangen.'),
+		).toBeVisible()
 		expect(await frame.getAttribute('srcdoc')).not.toContain(PIXEL_HOST)
 		await page.waitForTimeout(1_500)
-		expect(counter.hits, 'the pixel was fetched before the handler allowed it').toBe(0)
-		await page.screenshot({ path: test.info().outputPath('message-remote-held.png') })
+		expect(
+			counter.hits,
+			'the pixel was fetched before the handler allowed it',
+		).toBe(0)
+		await page.screenshot({
+			path: test.info().outputPath('message-remote-held.png'),
+		})
 
 		// The handler allows external content for this message: now the image loads.
-		const allowed = page.waitForResponse((response) => response.url().includes(`/files/${fileId}/message/remote-content`))
-		await panel.getByRole('button', { name: 'Show external content for this message' }).click()
+		const allowed = page.waitForResponse((response) =>
+			response.url().includes(`/files/${fileId}/message/remote-content`),
+		)
+		await panel
+			.getByRole('button', { name: 'Show external content for this message' })
+			.click()
 		expect((await allowed).status()).toBe(200)
 		await expect(panel.locator('.mail-message-tab__held')).toHaveCount(0)
 		expect(await frame.getAttribute('srcdoc')).toContain(PIXEL)
 
 		// The choice is recorded: the audit trail holds it for this file.
 		// (The audit API masks the changed values, so the row is matched by action, actor and time.)
-		const trail = await (await api.get(`${API}/audit-trails?action=message.remote_content_allowed&_limit=50`)).json()
-		const rows = ((trail.results ?? trail) as Array<Record<string, any>>)
-			.filter((row) => row.action === 'message.remote_content_allowed' && row.user === ADMIN && Date.parse(row.created) >= started - 2_000)
+		const trail = await (
+			await api.get(
+				`${API}/audit-trails?action=message.remote_content_allowed&_limit=50`,
+			)
+		).json()
+		const rows = ((trail.results ?? trail) as Array<Record<string, any>>).filter(
+			(row) =>
+				row.action === 'message.remote_content_allowed'
+				&& row.user === ADMIN
+				&& Date.parse(row.created) >= started - 2_000,
+		)
 		expect(rows, 'exactly one audit row records this allowance').toHaveLength(1)
-		expect(Object.keys(rows[0].changed ?? {}).sort()).toEqual(['fileId', 'heldReferences'])
+		expect(Object.keys(rows[0].changed ?? {}).sort()).toEqual([
+			'fileId',
+			'heldReferences',
+		])
 
 		// And on a fresh visit the tab no longer asks: the frame carries the image at once.
 		const again = await openMessageTab(page)
-		await expect(page.frameLocator('iframe.mail-message-tab__body').getByText('Uw melding is ontvangen.')).toBeVisible()
+		await expect(
+			page
+				.frameLocator('iframe.mail-message-tab__body')
+				.getByText('Uw melding is ontvangen.'),
+		).toBeVisible()
 		await expect(again.locator('.mail-message-tab__held')).toHaveCount(0)
-		expect(await again.locator('iframe.mail-message-tab__body').getAttribute('srcdoc')).toContain(PIXEL)
+		expect(
+			await again
+				.locator('iframe.mail-message-tab__body')
+				.getAttribute('srcdoc'),
+		).toContain(PIXEL)
 	})
 })

@@ -140,10 +140,29 @@ import ActionMenu from '../../components/shared/ActionMenu.vue'
 import IndexRowDescription from '../IndexRowDescription.vue'
 import ActiveStatus from './ActiveStatus.vue'
 import { deleteAction, editAction } from '../../services/menuActions.js'
-import {
-	BUILTIN_ACTIONS_OFF,
-	rowOpeners,
-} from '../indexPageOptions.js'
+import { BUILTIN_ACTIONS_OFF, rowOpeners } from '../indexPageOptions.js'
+
+/**
+ * One column of the applications table.
+ *
+ * @param {string} key The row property the column shows
+ * @param {string} label The translated column heading
+ * @return {object} The column definition
+ */
+function column(key, label) {
+	return { key, label }
+}
+
+/**
+ * One sortable column of the applications table.
+ *
+ * @param {string} key The row property the column shows
+ * @param {string} label The translated column heading
+ * @return {object} The column definition
+ */
+function sortableColumn(key, label) {
+	return { key, label, sortable: true }
+}
 
 export default {
 	name: 'ApplicationsIndex',
@@ -184,20 +203,13 @@ export default {
 		 */
 		tableColumns() {
 			return [
-				{ key: 'name', label: t('openregister', 'Name'), sortable: true },
-				{ key: 'version', label: t('openregister', 'Version') },
-				{ key: 'active', label: t('openregister', 'Status') },
-				{
-					key: 'configurations',
-					label: t('openregister', 'Configurations'),
-				},
-				{ key: 'registers', label: t('openregister', 'Registers') },
-				{ key: 'schemas', label: t('openregister', 'Schemas') },
-				{
-					key: 'created',
-					label: t('openregister', 'Created'),
-					sortable: true,
-				},
+				sortableColumn('name', t('openregister', 'Name')),
+				column('version', t('openregister', 'Version')),
+				column('active', t('openregister', 'Status')),
+				column('configurations', t('openregister', 'Configurations')),
+				column('registers', t('openregister', 'Registers')),
+				column('schemas', t('openregister', 'Schemas')),
+				sortableColumn('created', t('openregister', 'Created')),
 			]
 		},
 

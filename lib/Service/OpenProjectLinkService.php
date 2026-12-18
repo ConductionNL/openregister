@@ -115,6 +115,7 @@ class OpenProjectLinkService implements OpenProjectLinkServiceInterface {
 	 *
 	 * @return bool
 	 */
+	#[\Override]
 	public function isOpenConnectorAvailable(): bool {
 		return FleetAppId::isEnabledForUser($this->runtime->appManager(), self::REQUIRED_APP);
 	}//end isOpenConnectorAvailable()
@@ -132,10 +133,12 @@ class OpenProjectLinkService implements OpenProjectLinkServiceInterface {
 	 * @return OpenProjectLink The persisted link row.
 	 *
 	 * @throws Exception On missing user (401), duplicate (409),
+	 *                   a work package OpenProject does not know (404),
 	 *                   OpenConnector/source unavailable (503).
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-svc-flat-2/tasks.md#task-2
 	 */
+	#[\Override]
 	public function linkWorkPackage(LinkTarget $target, int $workPackageId): OpenProjectLink {
 		$this->runtime->requireUid();
 
@@ -147,8 +150,9 @@ class OpenProjectLinkService implements OpenProjectLinkServiceInterface {
 
 		// Best-effort metadata fetch — when the source is unconfigured /
 		// down we still persist the link with the id so the row survives,
-		// then refresh later (wave-5.2 graceful degradation).
-		$info = $this->fetchWorkPackage(
+		// then refresh later (wave-5.2 graceful degradation). When OpenProject
+		// answers that the work package does not exist, the link is refused.
+		$info = $this->fetchWorkPackageToLink(
 			ref: new ObjectRef(register: (string)$target->registerId, schema: (string)$target->schemaId(), id: $target->objectUuid),
 			workPackageId: $workPackageId
 		);
@@ -203,6 +207,7 @@ class OpenProjectLinkService implements OpenProjectLinkServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-svc-flat-2/tasks.md#task-2
 	 */
+	#[\Override]
 	public function createAndLinkDraft(LinkTarget $target, WorkPackageDraft $draft): OpenProjectLink {
 		$this->runtime->requireUid();
 
@@ -333,6 +338,7 @@ class OpenProjectLinkService implements OpenProjectLinkServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-svc-flat-2/tasks.md#task-2
 	 */
+	#[\Override]
 	public function unlink(string $objectUuid, int $workPackageId): void {
 		$this->runtime->requireUid();
 
@@ -353,6 +359,7 @@ class OpenProjectLinkService implements OpenProjectLinkServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-svc-flat-2/tasks.md#task-2
 	 */
+	#[\Override]
 	public function getLinkedWorkPackages(string $objectUuid): array {
 		$links = $this->openProjectLinkMapper->findByObjectUuid($objectUuid);
 		$available = $this->isOpenConnectorAvailable();
@@ -382,6 +389,7 @@ class OpenProjectLinkService implements OpenProjectLinkServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-svc-flat-2/tasks.md#task-2
 	 */
+	#[\Override]
 	public function getAvailableWorkPackages(?string $search = null): array {
 		if ($this->isOpenConnectorAvailable() === false) {
 			throw new Exception('OpenConnector app is not available', 503);
@@ -483,6 +491,35 @@ class OpenProjectLinkService implements OpenProjectLinkServiceInterface {
 	}//end saveRefreshed()
 
 	/**
+	 * Fetch one work package for a new link, refusing one OpenProject says does not exist.
+	 *
+	 * Returns null (link keeps the id) when the source is unconfigured or
+	 * unreachable; a 404/410 answer is a refusal.
+	 *
+	 * @param ObjectRef $ref           The OR register, schema and object uuid (context).
+	 * @param int       $workPackageId OpenProject work-package id.
+	 *
+	 * @return array<string,mixed>|null
+	 *
+	 * @throws Exception When OpenProject answers that the work package does not exist (404).
+	 */
+	private function fetchWorkPackageToLink(ObjectRef $ref, int $workPackageId): ?array {
+		try {
+			return $this->fetchWorkPackageRow(ref: $ref, workPackageId: $workPackageId);
+		} catch (ProviderUnavailableException $e) {
+			if ($e->isUpstreamNotFound() === true) {
+				throw new Exception('OpenProject work package not found', 404);
+			}
+
+			$this->runtime->logger()->debug('OpenProjectLinkService::fetchWorkPackage failed: ' . $e->getMessage());
+			return null;
+		} catch (Throwable $e) {
+			$this->runtime->logger()->debug('OpenProjectLinkService::fetchWorkPackage failed: ' . $e->getMessage());
+			return null;
+		}
+	}//end fetchWorkPackageToLink()
+
+	/**
 	 * Fetch one work package from OpenProject (through the provider).
 	 *
 	 * Returns null when the source is unconfigured / unreachable or the
@@ -494,23 +531,37 @@ class OpenProjectLinkService implements OpenProjectLinkServiceInterface {
 	 * @return array<string,mixed>|null
 	 */
 	private function fetchWorkPackage(ObjectRef $ref, int $workPackageId): ?array {
-		if ($this->isOpenConnectorAvailable() === false) {
-			return null;
-		}
-
 		try {
-			$row = (new IntegrationProviderInvoker())->get(
-				provider: $this->provider,
-				ref: new ObjectRef(register: (string)$ref->register, schema: (string)$ref->schema, id: $ref->id),
-				entityId: (string)$workPackageId
-			);
+			return $this->fetchWorkPackageRow(ref: $ref, workPackageId: $workPackageId);
 		} catch (Throwable $e) {
 			$this->runtime->logger()->debug('OpenProjectLinkService::fetchWorkPackage failed: ' . $e->getMessage());
 			return null;
 		}
+	}//end fetchWorkPackage()
+
+	/**
+	 * Read one work package through the provider, letting a failure through.
+	 *
+	 * @param ObjectRef $ref           The OR register, schema and object uuid (context).
+	 * @param int       $workPackageId OpenProject work-package id.
+	 *
+	 * @return array<string,mixed>|null Null when the connector is not available.
+	 *
+	 * @throws Throwable When the provider call fails.
+	 */
+	private function fetchWorkPackageRow(ObjectRef $ref, int $workPackageId): ?array {
+		if ($this->isOpenConnectorAvailable() === false) {
+			return null;
+		}
+
+		$row = (new IntegrationProviderInvoker())->get(
+			provider: $this->provider,
+			ref: new ObjectRef(register: (string)$ref->register, schema: (string)$ref->schema, id: $ref->id),
+			entityId: (string)$workPackageId
+		);
 
 		return $this->normaliseRow(row: $row);
-	}//end fetchWorkPackage()
+	}//end fetchWorkPackageRow()
 
 	/**
 	 * Translate a ProviderUnavailableException into a 503 Exception that

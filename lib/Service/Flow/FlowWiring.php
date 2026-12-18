@@ -25,7 +25,7 @@ use OCA\OpenRegister\AppHost\Scheduling\ScheduleFlowStoreInterface;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleRefusalReportInterface;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleRefusals;
 use OCA\OpenRegister\Contract\ObjectTaskReaderInterface;
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\FacetWeekNumberingInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\BulkRowRefusalsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\DependentValueCheckInterface;
@@ -120,6 +120,8 @@ use OCA\OpenRegister\Service\Task\ApprovalPositionFormGuard;
 use OCA\OpenRegister\Service\Task\TaskCalendarDocument;
 use OCA\OpenRegister\Service\Task\TaskCalendarDocumentInterface;
 use OCA\OpenRegister\Service\Task\TaskInboxService;
+use OCA\OpenRegister\Service\Task\TaskInboxRowFlags;
+use OCA\OpenRegister\Service\Task\TaskInboxSubjectSources;
 use OCA\OpenRegister\Service\Task\TaskMetricsProvider;
 use OCA\OpenRegister\Service\TaskService;
 use OCA\OpenRegister\Service\Lifecycle\StateFieldRuleResolver;
@@ -131,6 +133,7 @@ use OCA\OpenRegister\Service\Quota\ObjectQuotaService;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 
 /**
  * The wiring behind FlowRegistrar.
@@ -201,6 +204,7 @@ final class FlowWiring {
 		CalendarRecomputeInterface::class => CalendarRecompute::class,
 		FacetWeekNumberingInterface::class => FacetWeekNumbering::class,
 		TermDiagnosticInterface::class => TermDiagnostic::class,
+		\OCA\OpenRegister\Kernel\Contracts\ConfigurationFlowTransferInterface::class => ConfigurationFlowTransfer::class,
 		WorkingCalendarDefinitionsInterface::class => WorkingCalendars::class,
 		TaskCalendarDocumentInterface::class => TaskCalendarDocument::class,
 		PartySearchInterface::class => PartySearchService::class,
@@ -244,7 +248,7 @@ final class FlowWiring {
 		self::registerStepDispatcher(context: $context);
 		self::registerFieldRulesSource(context: $context);
 		foreach (self::BINDINGS as $contract => $service) {
-			$context->registerServiceAlias($contract, $service);
+			DirectServiceAliases::alias(context: $context, alias: $contract, target: $service);
 		}
 
 		self::registerLifecycleState(context: $context);
@@ -378,7 +382,7 @@ final class FlowWiring {
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	private static function registerFieldRulesSource(IRegistrationContext $context): void {
-		$context->registerServiceAlias(FieldRulesSourceInterface::class, StateFieldRuleResolver::class);
+		DirectServiceAliases::alias(context: $context, alias: FieldRulesSourceInterface::class, target: StateFieldRuleResolver::class);
 	}//end registerFieldRulesSource()
 
 	/**
@@ -434,7 +438,7 @@ final class FlowWiring {
 			PortalPartyResolver::class,
 			function (ContainerInterface $container) {
 				return new PortalPartyResolver(
-					objects: $container->get(MagicMapperInterface::class)
+					objects: $container->get(ObjectReaderInterface::class)
 				);
 			}
 		);
@@ -470,11 +474,40 @@ final class FlowWiring {
 			return new TaskInboxService(
 				tasks: $container->get(\OCA\OpenRegister\Db\TaskMapper::class),
 				logger: $container->get('Psr\Log\LoggerInterface'),
-				objects: $container->get(MagicMapperInterface::class),
+				subjects: self::buildTaskInboxSubjects(container: $container),
+				flags: self::buildTaskInboxRowFlags(container: $container)
+			);
+	}//end buildTaskInboxService()
+
+	/**
+	 * Build where the inbox reads a row's subject context and delivery state from.
+	 *
+	 * @param ContainerInterface $container The container.
+	 *
+	 * @return TaskInboxSubjectSources
+	 */
+	private static function buildTaskInboxSubjects(ContainerInterface $container): TaskInboxSubjectSources {
+			return new TaskInboxSubjectSources(
+				objects: $container->get(ObjectReaderInterface::class),
 				deliveries: $container->get(\OCA\OpenRegister\Db\PortalTaskDeliveryMapper::class),
 				// Reads a located task's subject from its own table instead
 				// of searching every magic table for it.
-				locator: $container->get(\OCA\OpenRegister\Service\Task\TaskSubjectLocator::class),
+				locator: $container->get(\OCA\OpenRegister\Service\Task\TaskSubjectLocator::class)
+			);
+	}//end buildTaskInboxSubjects()
+
+	/**
+	 * Build what answers the derived flags of an inbox row.
+	 *
+	 * @param ContainerInterface $container The container.
+	 *
+	 * @return TaskInboxRowFlags
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
+	 *       (the blocker mapper answers the derived `blocked` flag of each row)
+	 */
+	private static function buildTaskInboxRowFlags(ContainerInterface $container): TaskInboxRowFlags {
+			return new TaskInboxRowFlags(
 				// Answers which blockers are still open, for the derived
 				// `blocked` flag (a-task-may-wait-on-another-task 2.1).
 				// Without it every row read blocked: false.
@@ -486,7 +519,7 @@ final class FlowWiring {
 				// absentUntil), tasks-delegation-and-substitution task 3.4.
 				substitution: $container->get(\OCA\OpenRegister\Service\Task\TaskSubstitution::class)
 			);
-	}//end buildTaskInboxService()
+	}//end buildTaskInboxRowFlags()
 
 	/**
 	 * Build the TaskService service.

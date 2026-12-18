@@ -83,6 +83,7 @@ class SharerAccessSweepJob extends TimedJob {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The TimedJob contract; the sweep takes no argument.
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		try {
 			$ended = $this->sweep();

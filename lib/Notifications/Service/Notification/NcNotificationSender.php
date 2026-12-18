@@ -87,6 +87,7 @@ class NcNotificationSender implements NcNotificationSenderInterface {
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 * @spec openspec/specs/flow-messaging-nodes/spec.md#requirement-flows-send-through-the-notification-subsystem-never-beside-it
 	 */
+	#[\Override]
 	public function notify(InAppNotice $notice): string {
 		return $this->dispatch(
 			uid: $notice->uid,
@@ -238,6 +239,7 @@ class NcNotificationSender implements NcNotificationSenderInterface {
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
+	#[\Override]
 	public function enqueuePush(PushRideAlong $push): void {
 		$this->enqueueFor(
 			recipients: $push->recipients,

@@ -64,7 +64,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\SchemaCatalog
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses \OCA\OpenRegister\Kernel\Contracts\RenderSelection
  * @uses \OCA\OpenRegister\Service\Archival\ArchivalDecisionSources
  * @uses \OCA\OpenRegister\Service\Archival\ArchivalText
@@ -96,6 +96,8 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
  * @uses \OCA\OpenRegister\Service\Relation\RelationPropertyShape
+ * @uses \OCA\OpenRegister\Service\Object\LanguageMetaSubject
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class RenderObjectExtendReadCheckTest extends TestCase {
 	private const PARENT = '11111111-1111-4111-8111-111111111111';
@@ -297,10 +299,7 @@ return new RenderObject(
 
 	public function testAPageKeepsTheIdentifierOfWhatTheCallerMayNotRead(): void {
 		$renderer = $this->renderer();
-		$page = $renderer->renderEntities(
-			entities: [$this->parent(self::CLOSED, [self::OPEN, self::CLOSED])],
-			_extend: ['one', 'many']
-		);
+		$page = $renderer->renderRows(entities: [$this->parent(self::CLOSED, [self::OPEN, self::CLOSED])], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: ['one', 'many']));
 
 		$data = $page[0]->getObject();
 		$this->assertSame(self::CLOSED, $data['one']);
@@ -379,11 +378,7 @@ return new RenderObject(
 
 	public function testARenderAcrossOrganisationsAnswersToTheObjectRule(): void {
 		$renderer = $this->renderer();
-		$page = $renderer->renderEntities(
-			entities: [$this->parent(self::FOREIGN, [self::CLOSED])],
-			_extend: ['one', 'many'],
-			_multitenancy: false
-		);
+		$page = $renderer->renderRows(entities: [$this->parent(self::FOREIGN, [self::CLOSED])], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: ['one', 'many']), _multitenancy: false);
 
 		$data = $page[0]->getObject();
 		$this->assertTrue(self::extended($data['one']));
@@ -421,7 +416,7 @@ return new RenderObject(
 	public function testAPageThroughALinkThatDeclaresAnExposureShowsNothingToAReaderWithoutTheReadRight(): void {
 		$renderer = $this->renderer(['name']);
 
-		$page = $renderer->renderEntities(entities: [$this->parent(self::CLOSED, [])], _extend: ['one']);
+		$page = $renderer->renderRows(entities: [$this->parent(self::CLOSED, [])], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: ['one']));
 
 		$this->assertSame(self::CLOSED, $page[0]->getObject()['one']);
 	}
@@ -541,7 +536,7 @@ return new RenderObject(
 		$this->cache = $this->createMock(CacheHandler::class);
 		$this->cache->method('preloadObjects')->willReturn([$this->target(self::CLOSED), $other]);
 
-		$this->renderer()->renderEntities(entities: [$this->parent(self::CLOSED, [self::OPEN])], _extend: ['one', 'many']);
+		$this->renderer()->renderRows(entities: [$this->parent(self::CLOSED, [self::OPEN])], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: ['one', 'many']));
 
 		$this->assertSame([[1, 2, [self::CLOSED]], [1, 3, [self::OPEN]]], array_slice($asked, 0, 2));
 	}

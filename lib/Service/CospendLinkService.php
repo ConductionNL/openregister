@@ -110,6 +110,7 @@ class CospendLinkService implements CospendLinkServiceInterface {
 	 *
 	 * @return bool
 	 */
+	#[\Override]
 	public function isCospendAvailable(): bool {
 		return $this->runtime->appManager()->isEnabledForUser(self::REQUIRED_APP);
 	}//end isCospendAvailable()
@@ -151,11 +152,12 @@ class CospendLinkService implements CospendLinkServiceInterface {
 	 *
 	 * @spec exclude ADR-019 Tier-2 integration link-service facade; the link contract is owned by the integration-cospend capability.
 	 */
+	#[\Override]
 	public function linkProject(LinkTarget $target, string $projectId): CospendLink {
 		$uid = $this->runtime->requireUid();
 		$this->assertProjectLinkable(target: $target, projectId: $projectId);
 
-		$project = $this->fetchProject(projectId: $projectId);
+		$project = $this->fetchProject(projectId: $projectId, ownerUid: $uid);
 		if ($project === null) {
 			throw new Exception('Cospend project not found', 404);
 		}
@@ -229,6 +231,7 @@ class CospendLinkService implements CospendLinkServiceInterface {
 	 *
 	 * @spec exclude ADR-019 Tier-2 integration link-service facade; the link contract is owned by the integration-cospend capability.
 	 */
+	#[\Override]
 	public function linkBill(LinkTarget $target, string $projectId, int $billId): CospendLink {
 		$entry = (new CospendEntryKey(entryType: self::ENTRY_BILL, projectId: $projectId))->withBill(billId: $billId);
 		return $this->linkBillEntry(target: $target, entry: $entry);
@@ -249,7 +252,12 @@ class CospendLinkService implements CospendLinkServiceInterface {
 		$uid = $this->runtime->requireUid();
 		$this->assertBillLinkable(target: $target, entry: $entry);
 
-		$bill = $this->fetchBill(projectId: $entry->projectId, billId: (int)$entry->billId());
+		// A bill is linkable only inside a project the caller owns, as the picker lists them.
+		$bill = null;
+		if ($this->fetchProject(projectId: $entry->projectId, ownerUid: $uid) !== null) {
+			$bill = $this->fetchBill(projectId: $entry->projectId, billId: (int)$entry->billId());
+		}
+
 		if ($bill === null) {
 			throw new Exception('Cospend bill not found', 404);
 		}
@@ -336,6 +344,7 @@ class CospendLinkService implements CospendLinkServiceInterface {
 	 *
 	 * @spec exclude ADR-019 Tier-2 integration link-service facade; the create-and-link contract is owned by the integration-cospend capability.
 	 */
+	#[\Override]
 	public function createAndLinkProject(LinkTarget $target, CospendProjectDraft $draft): CospendLink {
 		$uid  = $this->runtime->requireUid();
 		$name = self::requiredProjectName(draft: $draft);
@@ -590,6 +599,7 @@ class CospendLinkService implements CospendLinkServiceInterface {
 	 *
 	 * @spec exclude ADR-019 Tier-2 integration link-service facade; the unlink contract is owned by the integration-cospend capability.
 	 */
+	#[\Override]
 	public function unlink(string $objectUuid, int $entryId): void {
 		$this->runtime->requireUid();
 
@@ -610,6 +620,7 @@ class CospendLinkService implements CospendLinkServiceInterface {
 	 * @spec exclude ADR-019 Tier-2 integration link-service facade; the linked-entries listing contract is owned
 	 *              by the integration-cospend capability.
 	 */
+	#[\Override]
 	public function getLinkedEntries(string $objectUuid): array {
 		$links = $this->cospendLinkMapper->findByObjectUuid($objectUuid);
 		$available = $this->isCospendAvailable();
@@ -664,6 +675,7 @@ class CospendLinkService implements CospendLinkServiceInterface {
 	 *
 	 * @spec exclude ADR-019 Tier-2 integration link-service facade; the picker-source contract is owned by the integration-cospend capability.
 	 */
+	#[\Override]
 	public function getAvailableProjects(?string $search = null): array {
 		if ($this->isCospendAvailable() === false) {
 			return [];
@@ -837,12 +849,13 @@ class CospendLinkService implements CospendLinkServiceInterface {
 	 * Fetch a normalised Cospend project row by id.
 	 *
 	 * @param string $projectId The Cospend project id.
+	 * @param string|null $ownerUid When set, only a project this user owns is returned.
 	 *
 	 * @return array<string,mixed>|null
 	 */
-	private function fetchProject(string $projectId): ?array {
+	private function fetchProject(string $projectId, ?string $ownerUid = null): ?array {
 		try {
-			$result = $this->projectQuery(projectId: $projectId)->executeQuery();
+			$result = $this->projectQuery(projectId: $projectId, ownerUid: $ownerUid)->executeQuery();
 			$row = $result->fetch();
 			$result->closeCursor();
 
@@ -861,15 +874,19 @@ class CospendLinkService implements CospendLinkServiceInterface {
 	 * The query for one project.
 	 *
 	 * @param string $projectId The Cospend project id.
+	 * @param string|null $ownerUid When set, only a project this user owns is returned.
 	 *
 	 * @return \OCP\DB\QueryBuilder\IQueryBuilder
 	 */
-	private function projectQuery(string $projectId): \OCP\DB\QueryBuilder\IQueryBuilder {
+	private function projectQuery(string $projectId, ?string $ownerUid = null): \OCP\DB\QueryBuilder\IQueryBuilder {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
 			->from(self::PROJECTS_TABLE)
 			->where($qb->expr()->eq('id', $qb->createNamedParameter($projectId)))
 			->setMaxResults(1);
+		if ($ownerUid !== null) {
+			$qb->andWhere($qb->expr()->eq('user_id', $qb->createNamedParameter($ownerUid)));
+		}
 
 		return $qb;
 	}//end projectQuery()

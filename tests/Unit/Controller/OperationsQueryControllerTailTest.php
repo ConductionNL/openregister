@@ -21,6 +21,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\OperationsQueryController;
 use OCA\OpenRegister\Service\GraphQL\AdminQueryAudit;
+use OCA\OpenRegister\Service\GraphQL\AdminQueryRequest;
 use OCA\OpenRegister\Service\GraphQL\AdminQueryExport;
 use OCA\OpenRegister\Service\GraphQL\AdminQueryRunner;
 use OCP\IRequest;
@@ -28,8 +29,10 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(OperationsQueryController::class)]
 #[UsesClass(AdminQueryExport::class)]
+#[UsesClass(AdminQueryRequest::class)]
 final class OperationsQueryControllerTailTest extends TestCase {
 
 	public function testANamedOperationThatErrorsIsAuditedAsAnErrorUnderItsName(): void {
@@ -47,9 +50,7 @@ final class OperationsQueryControllerTailTest extends TestCase {
 		$audit = $this->createMock(AdminQueryAudit::class);
 		$audit->expects($this->once())->method('record')->with(
 			'query.run',
-			'query Things { things { id } }',
-			[],
-			'Things',
+			new AdminQueryRequest(query: 'query Things { things { id } }', variables: [], operation: 'Things'),
 			['rows' => 0, 'truncated' => false, 'durationMs' => 2, 'outcome' => 'error']
 		);
 

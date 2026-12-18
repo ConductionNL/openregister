@@ -30,6 +30,7 @@ use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageAudienceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRulesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationStatisticsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\TimelineSeedInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ScheduledMessagesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageChannelsInterface;
 use OCA\OpenRegister\Notifications\Db\NotificationHistoryMapper;
@@ -84,6 +85,7 @@ use OCA\OpenRegister\Notifications\Service\PresenceServiceInterface;
 use OCA\OpenRegister\Notifications\Service\NotificationRules;
 use OCA\OpenRegister\Notifications\Service\ObjectTimeline;
 use OCA\OpenRegister\Notifications\Service\NotificationStatistics;
+use OCA\OpenRegister\Notifications\Service\TimelineSeeds;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
 use OCA\OpenRegister\Notifications\Service\Timeline\PublicTimeline;
@@ -94,6 +96,7 @@ use OCP\App\IAppManager;
 use OCP\Files\AppData\IAppDataFactory;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 
 /**
  * The wiring behind NotificationsRegistrar.
@@ -145,6 +148,7 @@ final class NotificationsWiring {
 		ObjectTimelineInterface::class => ObjectTimeline::class,
 		ScheduledMessagesInterface::class => ScheduledMessageScheduler::class,
 		NotificationStatisticsInterface::class => NotificationStatistics::class,
+		TimelineSeedInterface::class => TimelineSeeds::class,
 	];
 
 	/**
@@ -159,6 +163,11 @@ final class NotificationsWiring {
 	public static function register(IRegistrationContext $context): void {
 		$context->registerService(HexIconService::class, self::buildHexIconService(...));
 
+		// The public half is resolved on first read: PublicTimeline reads the
+		// note service, which normalises visibility through this timeline, so
+		// building it eagerly loops until the stack runs out.
+		$context->registerService(ObjectTimeline::class, self::buildObjectTimeline(...));
+
 		// One recorder for the whole container, so what it counted survives
 		// the dispatcher instance that counted it: the dispatcher reads it from
 		// its DeliveryLedger, which the container autowires with this one
@@ -171,7 +180,7 @@ final class NotificationsWiring {
 		$context->registerSearchProvider(TimelineEntriesProvider::class);
 
 		foreach (self::BINDINGS as $contract => $service) {
-			$context->registerServiceAlias($contract, $service);
+			DirectServiceAliases::alias(context: $context, alias: $contract, target: $service);
 		}
 	}//end register()
 
@@ -189,6 +198,20 @@ final class NotificationsWiring {
 			logger: $container->get(LoggerInterface::class)
 		);
 	}//end buildHexIconService()
+
+	/**
+	 * Build the ObjectTimeline with a public half it resolves on first read.
+	 *
+	 * @param ContainerInterface $container The container.
+	 *
+	 * @return ObjectTimeline
+	 */
+	private static function buildObjectTimeline(ContainerInterface $container): ObjectTimeline {
+		return new ObjectTimeline(
+			visibility: $container->get(TimelineVisibilityServiceInterface::class),
+			container: $container
+		);
+	}//end buildObjectTimeline()
 
 	/**
 	 * Build the one RuleReachRecorder of this container.

@@ -89,6 +89,8 @@ use Stringable;
  * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices
  * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices
  * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices
+ * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionScopeServices
+ * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionPartyServices
  * @uses   \OCA\OpenRegister\Service\Rbac\DenyQuestion
  * @uses   \OCA\OpenRegister\Service\Rbac\McpScope
  * @uses   \OCA\OpenRegister\Service\Rbac\StagedDenial
@@ -103,6 +105,8 @@ use Stringable;
  * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices
  * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices
  * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices
+ * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionScopeServices
+ * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionPartyServices
  * @uses \OCA\OpenRegister\Service\Rbac\DenyQuestion
  * @uses \OCA\OpenRegister\Service\Rbac\McpScope
  * @uses \OCA\OpenRegister\Service\Rbac\StagedDenial
@@ -118,6 +122,7 @@ use Stringable;
  * @uses \OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator
  * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  * @uses \OCA\OpenRegister\Service\Rbac\NarrowedAuthorization
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class PermissionHandlerChainContractTest extends TestCase {
 

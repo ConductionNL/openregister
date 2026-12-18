@@ -33,6 +33,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener;
 
+use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskBlockerMapperInterface;
 use OCA\OpenRegister\Event\TaskTerminalEvent;
 use OCA\OpenRegister\Kernel\Contracts\TaskManagerInterface;
@@ -73,39 +74,75 @@ class TaskBlockerReleaseListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof TaskTerminalEvent === false || $event->isCommitted() === false) {
 			return;
 		}
 
-		$blocker = $event->getTaskUuid();
+		$dependants = $this->dependantsOf(blocker: $event->getTaskUuid());
+		if ($dependants === null) {
+			return;
+		}
+
+		foreach ($dependants as $dependant) {
+			$this->recordRelease(event: $event, dependant: $dependant);
+		}
+	}//end handle()
+
+	/**
+	 * The open tasks waiting on a blocker, or null when they could not be read (logged).
+	 *
+	 * @param string $blocker The UUID of the task that reached a terminal state.
+	 *
+	 * @return array<int, Task>|null The open dependants, or null on a lookup failure.
+	 */
+	private function dependantsOf(string $blocker): ?array {
 		try {
-			$dependants = $this->tasks->findOpenBlockedBy(blockerUuid: $blocker);
+			return $this->tasks->findOpenBlockedBy(blockerUuid: $blocker);
 		} catch (Throwable $failure) {
 			$this->logger->warning(
 				'[TaskBlockerReleaseListener] Could not find the tasks waiting on a closed task: ' . $failure->getMessage(),
 				['blocker' => $blocker]
 			);
 
-			return;
+			return null;
 		}
+	}//end dependantsOf()
 
-		foreach ($dependants as $dependant) {
-			try {
-				$this->service->record(
-					entry: new TaskAuditEntry(
-						uuid: (string)$dependant->getUuid(),
-						action: 'released',
-						actor: null,
-						reason: sprintf("Task '%s' it waited on reached state '%s'.", $blocker, $event->getState())
-					)
-				);
-			} catch (Throwable $failure) {
-				$this->logger->warning(
-					'[TaskBlockerReleaseListener] Could not record a release: ' . $failure->getMessage(),
-					['blocker' => $blocker, 'task' => $dependant->getUuid()]
-				);
-			}
+	/**
+	 * Record on one dependant that its blocker closed; a failure is logged, never thrown.
+	 *
+	 * @param TaskTerminalEvent $event     The terminal event of the blocker.
+	 * @param Task              $dependant The task that waited on it.
+	 *
+	 * @return void
+	 */
+	private function recordRelease(TaskTerminalEvent $event, Task $dependant): void {
+		try {
+			$this->service->record(entry: self::releaseEntry(event: $event, dependant: $dependant));
+		} catch (Throwable $failure) {
+			$this->logger->warning(
+				'[TaskBlockerReleaseListener] Could not record a release: ' . $failure->getMessage(),
+				['blocker' => $event->getTaskUuid(), 'task' => $dependant->getUuid()]
+			);
 		}
-	}//end handle()
+	}//end recordRelease()
+
+	/**
+	 * The audit entry that releases a dependant: its blocker reached a terminal state.
+	 *
+	 * @param TaskTerminalEvent $event     The terminal event of the blocker.
+	 * @param Task              $dependant The task that waited on it.
+	 *
+	 * @return TaskAuditEntry
+	 */
+	private static function releaseEntry(TaskTerminalEvent $event, Task $dependant): TaskAuditEntry {
+		return new TaskAuditEntry(
+			uuid: (string)$dependant->getUuid(),
+			action: 'released',
+			actor: null,
+			reason: sprintf("Task '%s' it waited on reached state '%s'.", $event->getTaskUuid(), $event->getState())
+		);
+	}//end releaseEntry()
 }//end class

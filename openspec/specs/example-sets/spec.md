@@ -122,7 +122,6 @@ The loader SHALL create a Nextcloud account for every cast person with a `uid`, 
 - **GIVEN** a fragment with ten `dossiq case` objects and two changes on `dossiq case`
 - **WHEN** the set is checked and then installed
 - **THEN** the check SHALL report `dossiq case: 10 checked` and `dossiq case: 2 change(s) checked`, and the install `dossiq case: 10 declared`
-- @e2e exclude {console output; covered by ExampleSetLiveCheckTest}
 
 #### Scenario: An account the set creates passes a user format before it exists
 - **GIVEN** a ticket whose `assignee` (format `user`) is `{{cast:daan.uid}}`, and no account `daan.verbeek` on the instance
@@ -575,7 +574,7 @@ them. A view already gone SHALL count as removed.
 The Zuiddrecht cast SHALL carry Fatma Kaya (`fatma.kaya`, regisseur jeugdteam, groups medewerkers and Sociaal domein),
 the handler of dossiq's jeugdwet example case.
 
-#### Scenario: the shipped set
+#### Scenario: The shipped set carries the jeugdteam regisseur
 - **GIVEN** the shipped Zuiddrecht set
 - **THEN** its cast holds Fatma Kaya in Sociaal domein
 - @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetCatalogueTest::testTheShippedZuiddrechtSetIsWhole}
@@ -585,7 +584,7 @@ the handler of dossiq's jeugdwet example case.
 The Zuiddrecht cast SHALL carry Pieter Jansen (`pieter`, behandelaar, groups medewerkers and Vergunningen), the handler
 dossiq's boards draw as the reader, so a fragment can give him a saved view of his own.
 
-#### Scenario: the shipped set
+#### Scenario: The shipped set carries the dossiq handler
 - **GIVEN** the shipped Zuiddrecht set
 - **THEN** its cast holds 18 people, Pieter Jansen among them in Vergunningen with the account id `pieter`
 
@@ -655,7 +654,7 @@ The check SHALL refuse:
 
 Remove SHALL unsubscribe each follow the record holds, and only those.
 
-#### Scenario: Removing the set
+#### Scenario: Removing the set removes its follows
 - **GIVEN** the set was installed with one follow
 - **WHEN** the set is removed
 - **THEN** the follow SHALL be gone and the report SHALL count one removed watcher
@@ -718,7 +717,7 @@ Install SHALL link the party to the object in that role through the party model,
 - **THEN** the case's parties SHALL list J. van Wijk under `gemachtigde` with that end date
 - @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetPartiesTest::testARepresentativeIsLinkedOnceAndUnlinkedOnRemove}
 
-#### Scenario: Removing the set
+#### Scenario: Removing the set removes its parties
 - **GIVEN** the set was installed with one party link
 - **WHEN** the set is removed
 - **THEN** the link SHALL be gone and the report SHALL count one removed party
@@ -788,7 +787,7 @@ and time.
 Remove SHALL delete every note the record holds and put every recorded object back to unread for its user. A note or
 read state that disappeared SHALL be reported missing by the next install.
 
-#### Scenario: Removing the set
+#### Scenario: Removing the set removes its notes and read states
 - @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetNotesAndReadStatesTest::testANoteAndAReadStateAreWrittenOnceAtTheirMomentAndTakenAwayOnRemove}
 
 - **GIVEN** the set installed with one note and one read state
@@ -879,7 +878,7 @@ with the set.
 - THEN the flow is reported failed and no draft of it is left behind
 - @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetFlowsBehaviourTest::testARefusedPublishLeavesNoDraftBehind}
 
-#### Scenario: Removing the set
+#### Scenario: Removing the set removes its flows
 - WHEN the set is removed
 - THEN the flow is deleted with its versions
 - @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetFlowsTest::testAFlowIsWrittenOnceSwitchedOffAndPublishedAndTakenAwayOnRemove and ExampleSetFlowsBehaviourTest::testRevertDeletesTheStoredFlow}
@@ -1901,7 +1900,7 @@ The check SHALL refuse a row with any other field, without an expiry, with an ex
 - **AND** the record SHALL hold its id and uuid, not its anchor
 - @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by ExampleSetAccessLinksAndGrantsTest::testALinkIsMintedAsItsAccountAndRecordedWithoutItsAnchor}
 
-#### Scenario: Removing the set
+#### Scenario: Removing the set removes its access links
 - **GIVEN** the set was installed with one access link
 - **WHEN** the set is removed
 - **THEN** the link row SHALL be gone and the report SHALL count one removed access link
@@ -1960,6 +1959,7 @@ account ids MUST NOT clash with any other shipped set, every e-mail address MUST
 declare a BSN, KVK number or required register.
 
 #### Scenario: the frankendesk cast gathers
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by FrankendeskCastTest::testTheCastGathers}
 
 - GIVEN OpenRegister is enabled
 - WHEN the set `frankendesk` is gathered
@@ -1967,6 +1967,7 @@ declare a BSN, KVK number or required register.
 - AND its contact `mathilde` has no account
 
 #### Scenario: the set shares an instance with kvk and zuiddrecht
+- @e2e exclude {no screen: an example set is gathered, checked, installed and removed only by the occ commands openregister:example-set:install/list/remove, no page shows or drives it; asserted by FrankendeskCastTest::testNoAccountIdClashesWithTheOtherSets}
 
 - GIVEN the casts of `kvk` and `zuiddrecht`
 - WHEN the account ids of `frankendesk` are compared with them
@@ -1983,3 +1984,103 @@ the handler of a case and the list shows their name.
 - GIVEN the set `frankendesk` is gathered
 - WHEN its people with an account are listed
 - THEN they are `ines`, `jonas`, `sofia`, `piotr`, `nadia` and `anneli`
+
+### Requirement: The Wilgenboom set takes its school from learniq's po set
+
+OpenRegister SHALL ship a set `wilgenboom` ("Basisschool De Wilgenboom", Europe/Amsterdam) whose cast is empty: the school's accounts, groups and pupils come from learniq's po set, which is loaded first, so the set SHALL create and take over no account. Other apps add their part in their own `lib/Settings/example-sets/wilgenboom.json` and name the school's people by their account ids.
+
+#### Scenario: The set gathers without accounts
+- **GIVEN** OpenRegister and portaliq are enabled, each shipping a wilgenboom file, and learniq is not
+- **WHEN** the set is gathered
+- **THEN** its cast SHALL hold no entries, the fragments SHALL be openregister then portaliq, and learniq SHALL be named as skipped
+
+### Requirement: An administrator can run an example set over HTTP
+
+OpenRegister SHALL serve admin-only routes that list the example sets, check one, install one (with an optional list of adopted account ids and an optional refresh) and remove one. A check, install or removal SHALL run in a background job, not in the admin's request, and its state SHALL be readable at `GET /api/example-sets/{set}/run`.
+
+#### Scenario: an admin installs a set from the browser
+
+- **GIVEN** an admin and an instance where set `zuiddrecht` is not loaded
+- **WHEN** the admin posts `POST /api/example-sets/zuiddrecht/install`
+- **THEN** the response is 202 with the run state `queued`
+- **AND** after the background job ran, `GET /api/example-sets/zuiddrecht/run` reports `done` with the install report
+- @e2e exclude {needs a cron run between the two calls; covered by ExampleSetAdminServiceTest and ExampleSetControllerTest}
+
+#### Scenario: a non-admin is refused
+
+- **GIVEN** a signed-in user who is not an admin
+- **WHEN** they post `POST /api/example-sets/zuiddrecht/install`
+- **THEN** Nextcloud refuses the request before any run is queued
+- @e2e exclude {AuthorizedAdminSetting is Nextcloud's own middleware}
+
+### Requirement: One run of a set at a time over HTTP
+
+A second check, install or removal of a set SHALL be refused with 409 while a run of that set is queued or running, or while another process holds the set's lock. The refused request SHALL queue nothing.
+
+#### Scenario: two admins load the same set
+
+- **GIVEN** an install of `conduction` is queued
+- **WHEN** another admin posts `POST /api/example-sets/conduction/install`
+- **THEN** the response is 409 and names the run that holds the set
+- @e2e exclude {needs two concurrent requests against one queued job; covered by ExampleSetControllerTest}
+
+### Requirement: New passwords are shown once
+
+The passwords an install made for new accounts SHALL be stored encrypted with Nextcloud's ICrypto, SHALL be returned by the first status read after the run, and SHALL be deleted by that read.
+
+#### Scenario: the wizard reads the result
+
+- **GIVEN** an install that created two accounts has finished
+- **WHEN** the wizard reads `GET /api/example-sets/conduction/run` twice
+- **THEN** the first response carries both passwords
+- **AND** the second response carries none
+- @e2e exclude {covered by ExampleSetAdminServiceTest}
+
+### Requirement: OpenRegister's own wizard loads example sets
+
+OpenRegister's first-time setup wizard SHALL offer an optional example-set step that lists the sets of the enabled apps by name. The step's load action SHALL take a list of sets (`sets`) or one set (`set`), queue a check for each when `dryRun` is true and an install otherwise, and answer 409 while a run of any posted set is queued or running. A remove action SHALL queue a removal per posted set. Loading or skipping SHALL answer the step, so the wizard does not reopen for it.
+
+#### Scenario: the admin checks, then loads two sets
+
+- **GIVEN** an admin in the setup wizard on an instance with sets `kvk` and `zuidwaard`
+- **WHEN** the step posts `POST /api/setup/action/load-example-set` with `{ sets: ["kvk", "zuidwaard"], dryRun: true }`
+- **THEN** a check of each set is queued and the answer is 202 with one message per set
+- **AND** posting the same list without `dryRun` queues an install of each set and records the step as answered
+- @e2e exclude {needs a cron run per queued set; covered by SetupControllerTest}
+
+#### Scenario: the admin removes a loaded set
+
+- **GIVEN** set `voorbeeldzaken` is loaded
+- **WHEN** the step posts `POST /api/setup/action/remove-example-set` with `{ sets: ["voorbeeldzaken"] }`
+- **THEN** a removal of that set is queued and the answer is 202
+- @e2e exclude {needs a cron run; covered by SetupControllerTest}
+
+### Requirement: Other apps use the same service in-process
+
+`ExampleSetAdminServiceInterface` SHALL be resolvable from the server container, so another app's setup controller can list, start and poll a run without an HTTP round trip.
+
+#### Scenario: decidiq's wizard starts an install
+
+- **GIVEN** OpenRegister is enabled
+- **WHEN** another app resolves `OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminServiceInterface` and calls `start('install', 'zuiddrecht')`
+- **THEN** the run is queued exactly as the HTTP route queues it
+- @e2e exclude {in-process PHP contract; covered by ExampleSetAdminServiceTest}
+
+### Requirement: The occ commands share the admin runs
+
+The occ install (also with `--check`) and remove commands SHALL ask `ExampleSetAdminServiceInterface::activeRun()` first and SHALL exit 1, writing nothing, while a run of the same set is queued or running over HTTP. The list command SHALL show such a run next to its set.
+
+#### Scenario: a shell install while the wizard's install is queued
+
+- **GIVEN** an admin started an install of `zuiddrecht` from the wizard and it is still queued
+- **WHEN** someone runs `occ openregister:example-set:install zuiddrecht`
+- **THEN** the command prints that an install of `zuiddrecht` is queued from the web and exits 1
+- **AND** the queued run is the only install of the set
+- @e2e exclude {occ command; covered by ExampleSetCommandsAdminBusyTest}
+
+#### Scenario: the list shows a web run
+
+- **GIVEN** a removal of `kvk` is running over HTTP
+- **WHEN** someone runs `occ openregister:example-set:list`
+- **THEN** the `kvk` line ends its state with `remove running from the web`
+- @e2e exclude {occ command; covered by ExampleSetCommandsAdminBusyTest}

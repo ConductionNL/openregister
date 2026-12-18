@@ -94,7 +94,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Audit\TrailPageOptions
  * @uses \OCA\OpenRegister\Service\LogExportFormatter
  * @uses \OCA\OpenRegister\Service\LogObjectInTable
- * @uses \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses \OCA\OpenRegister\Service\Audit\HistoryRedactionRun
  * @uses \OCA\OpenRegister\Service\Audit\ObjectHistoryServices
  * @uses \OCA\OpenRegister\Service\Audit\ReadableObject
@@ -115,7 +115,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Service\Audit\TrailPageOptions
  * @uses   \OCA\OpenRegister\Service\LogExportFormatter
  * @uses   \OCA\OpenRegister\Service\LogObjectInTable
- * @uses   \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses   \OCA\OpenRegister\Service\Audit\HistoryRedactionRun
  * @uses   \OCA\OpenRegister\Service\Audit\ObjectHistoryServices
  * @uses   \OCA\OpenRegister\Service\Audit\ReadableObject
@@ -134,6 +134,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Controller\Support\AuditorOrAdminGate
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
  * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Kernel\Contracts\AuditCategory
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ExplicitRevealAuditTrailTest extends TestCase {
 
@@ -180,7 +182,9 @@ class ExplicitRevealAuditTrailTest extends TestCase {
 
 		return new LogService(
 			$trails,
-			new SchemaCatalog($this->createMock(RegisterMapper::class), $schemas, $this->createMock(MagicMapper::class))
+			new SchemaCatalog($this->createMock(RegisterMapper::class), $schemas, $this->createMock(MagicMapper::class)),
+			new \OCA\OpenRegister\Service\Rbac\ExplicitRevealTrailMasker(schemaMapper: $schemas),
+			new \OCA\OpenRegister\Service\LogExportFormatter()
 		);
 	}//end logService()
 

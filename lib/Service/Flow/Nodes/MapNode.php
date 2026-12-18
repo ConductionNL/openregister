@@ -75,6 +75,7 @@ class MapNode extends LogicNodeBase implements IFlowNode, MapNodeInterface, IFlo
 	 *
 	 * @spec openspec/specs/flow-mapping/spec.md
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'openregister.map';
 	}//end getId()
@@ -86,6 +87,7 @@ class MapNode extends LogicNodeBase implements IFlowNode, MapNodeInterface, IFlo
 	 *
 	 * @spec openspec/specs/flow-mapping/spec.md
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return $this->l10n->t('Map');
 	}//end getDisplayName()
@@ -97,6 +99,7 @@ class MapNode extends LogicNodeBase implements IFlowNode, MapNodeInterface, IFlo
 	 *
 	 * @spec openspec/specs/flow-mapping/spec.md
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return $this->l10n->t('Reshape each item through a stored mapping.');
 	}//end getDescription()
@@ -108,6 +111,7 @@ class MapNode extends LogicNodeBase implements IFlowNode, MapNodeInterface, IFlo
 	 *
 	 * @spec openspec/specs/flow-mapping/spec.md
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return $this->urls->imagePath('core', 'actions/rename.svg');
 	}//end getIcon()
@@ -119,6 +123,7 @@ class MapNode extends LogicNodeBase implements IFlowNode, MapNodeInterface, IFlo
 	 *
 	 * @spec openspec/specs/flow-mapping/spec.md
 	 */
+	#[\Override]
 	public function configKeys(): array {
 		return ['mapping'];
 	}//end configKeys()
@@ -131,6 +136,7 @@ class MapNode extends LogicNodeBase implements IFlowNode, MapNodeInterface, IFlo
 	 * @spec openspec/changes/archive/2026-12-05-flow-node-config-forms/tasks.md
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
 	 */
+	#[\Override]
 	public function configForm(): array {
 		return [
 			[
@@ -161,6 +167,7 @@ class MapNode extends LogicNodeBase implements IFlowNode, MapNodeInterface, IFlo
 	 *
 	 * @spec openspec/specs/flow-mapping/spec.md
 	 */
+	#[\Override]
 	public function validateConfig(array $config): void {
 		$mapping = trim((string)($config['mapping'] ?? ''));
 		if ($mapping === '') {
@@ -324,6 +331,7 @@ class MapNode extends LogicNodeBase implements IFlowNode, MapNodeInterface, IFlo
 	 *
 	 * @spec openspec/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
 	 */
+	#[\Override]
 	public function getKind(): string {
 		return IFlowNodeTaxonomy::KIND_SCRIPT_TASK;
 

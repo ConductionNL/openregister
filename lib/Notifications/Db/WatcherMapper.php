@@ -82,6 +82,7 @@ class WatcherMapper extends QBMapper implements WatcherMapperInterface {
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md
 	 */
+	#[\Override]
 	public function findOne(string $userId, string $objectUuid): ?Watcher {
 		$found = $this->findFirstOrNull(qb: $this->selectWhereEquals(columns: ['user_id' => $userId, 'object_uuid' => $objectUuid]));
 		if ($found instanceof Watcher) {
@@ -100,6 +101,7 @@ class WatcherMapper extends QBMapper implements WatcherMapperInterface {
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md
 	 */
+	#[\Override]
 	public function findByObject(string $objectUuid): array {
 		$qb = $this->selectWhereEquals(columns: ['object_uuid' => $objectUuid]);
 		$qb->orderBy('created', 'ASC');
@@ -116,6 +118,7 @@ class WatcherMapper extends QBMapper implements WatcherMapperInterface {
 	 *
 	 * @spec openspec/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
 	 */
+	#[\Override]
 	public function findByUser(string $userId): array {
 		$qb = $this->selectWhereEquals(columns: ['user_id' => $userId]);
 		$qb->orderBy('id', 'ASC');
@@ -137,6 +140,7 @@ class WatcherMapper extends QBMapper implements WatcherMapperInterface {
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-notification-rule-may-address-the-objects-watchers
 	 */
+	#[\Override]
 	public function findNotifyingByObject(string $objectUuid): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -163,6 +167,7 @@ class WatcherMapper extends QBMapper implements WatcherMapperInterface {
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-a-user-can-watch-an-object-they-may-read
 	 */
+	#[\Override]
 	public function notifyMapForUser(string $userId): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('object_uuid', 'notify')
@@ -186,6 +191,7 @@ class WatcherMapper extends QBMapper implements WatcherMapperInterface {
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md
 	 */
+	#[\Override]
 	public function countsByObject(int $limit = self::COUNT_MAP_LIMIT): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('object_uuid')
@@ -231,6 +237,7 @@ class WatcherMapper extends QBMapper implements WatcherMapperInterface {
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md
 	 */
+	#[\Override]
 	public function countForObject(string $objectUuid): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->selectAlias($qb->createFunction('COUNT(*)'), 'watcher_count')
@@ -257,6 +264,7 @@ class WatcherMapper extends QBMapper implements WatcherMapperInterface {
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-watchers-are-a-lens-and-a-list
 	 */
+	#[\Override]
 	public function countsForObjects(array $objectUuids): array {
 		$counts = [];
 		foreach (array_chunk(array_values(array_unique($objectUuids)), 1000) as $chunk) {
@@ -290,6 +298,7 @@ class WatcherMapper extends QBMapper implements WatcherMapperInterface {
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-a-user-can-watch-an-object-they-may-read
 	 */
+	#[\Override]
 	public function subscribe(Watcher $watcher, ?bool $notify = null): Watcher {
 		$existing = $this->findOne(userId: $watcher->getUserId(), objectUuid: $watcher->getObjectUuid());
 		if ($existing !== null) {
@@ -360,6 +369,7 @@ class WatcherMapper extends QBMapper implements WatcherMapperInterface {
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md
 	 */
+	#[\Override]
 	public function unsubscribe(string $userId, string $objectUuid): bool {
 		return ($this->deleteWhereEquals(columns: ['user_id' => $userId, 'object_uuid' => $objectUuid])->executeStatement() > 0);
 	}//end unsubscribe()

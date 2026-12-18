@@ -23,13 +23,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\ObjectSource;
 
+use OCA\OpenRegister\Service\ObjectSource\DbalReadGuards;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\Source;
-use OCA\OpenRegister\Db\SourceMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ConnectedSourcesInterface;
 use OCA\OpenRegister\Service\Credential\CredentialStore;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionFactory;
 use OCA\OpenRegister\Service\Dbal\ReadOnlyReadScope;
@@ -97,10 +98,8 @@ class DbalObjectSourceProviderQueryBackedTest extends TestCase {
 		$source->setType('database');
 		$source->setAuthConfig(['driver' => 'pdo_sqlite', 'path' => $this->dbPath]);
 
-		$sourceMapper = $this->createMock(SourceMapper::class);
-		$sourceMapper->method('find')->willReturn($source);
-		$sourceMapper->method('findAll')->willReturn([$source]);
-		$sourceMapper->method('findForSystem')->willReturn($source);
+		$sourceMapper = $this->createMock(ConnectedSourcesInterface::class);
+		$sourceMapper->method('forSystem')->willReturn($source);
 
 		$store = new class implements CredentialStore {
 			/**
@@ -158,10 +157,10 @@ class DbalObjectSourceProviderQueryBackedTest extends TestCase {
 		};
 
 		return new DbalObjectSourceProvider(
-			sourceMapper: $sourceMapper,
+			sources: $sourceMapper,
 			connectionFactory: new DbalConnectionFactory(credentialStore: $store, logger: new NullLogger()),
 			logger: new NullLogger(),
-			readScope: $scope
+			guards: new DbalReadGuards(readScope: $scope)
 		);
 	}//end provider()
 

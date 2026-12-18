@@ -121,31 +121,56 @@ class ValidationHandler {
 
 		// The mapper's findBySchema() bypasses RBAC and multi-tenancy.
 		foreach ($this->catalog->tables()->findBySchema($schemaId) as $object) {
-			$data = $object->getObject();
-			$error = $this->silentSaveError(
-				object: $object,
-				save: static fn () => $saveCallback(
-					$data,
-					new ObjectSaveOptions(
-						target: new ObjectFindTarget(register: $object->getRegister(), schema: $schemaId),
-						uuid: $object->getUuid(),
-						policy: new SavePolicy(silent: true),
-					),
-					false,
-					false
-				)
-			);
-			$entry = ['id' => $object->getId(), 'uuid' => $object->getUuid(), 'name' => $object->getName(), 'data' => $data];
-			if ($error === null) {
+			$entry = $this->validationEntry(object: $object, schemaId: $schemaId, saveCallback: $saveCallback);
+			if (isset($entry['error']) === false) {
 				$result['valid'][] = $entry;
 				continue;
 			}
 
-			$result['invalid'][] = $entry + ['error' => $error];
+			$result['invalid'][] = $entry;
 		}
 
 		return $result;
 	}//end validateObjectsBySchema()
+
+	/**
+	 * Silently save one object and describe it, with the error when the save failed.
+	 *
+	 * @param ObjectEntity $object       The object.
+	 * @param int          $schemaId     The schema ID.
+	 * @param callable     $saveCallback The save (object, options, _rbac, _multitenancy, positionally).
+	 *
+	 * @return array{id: int, uuid: string, name: string|null, data: array<string, mixed>, error?: string}
+	 */
+	private function validationEntry(ObjectEntity $object, int $schemaId, callable $saveCallback): array {
+		$data  = $object->getObject();
+		$error = $this->silentSaveError(
+			object: $object,
+			save: static fn () => $saveCallback($data, self::silentSaveOptions(object: $object, schemaId: $schemaId), false, false)
+		);
+		$entry = ['id' => $object->getId(), 'uuid' => $object->getUuid(), 'name' => $object->getName(), 'data' => $data];
+		if ($error === null) {
+			return $entry;
+		}
+
+		return $entry + ['error' => $error];
+	}//end validationEntry()
+
+	/**
+	 * The options of a silent save of one object under its own register and the given schema.
+	 *
+	 * @param ObjectEntity $object   The object.
+	 * @param int          $schemaId The schema ID.
+	 *
+	 * @return ObjectSaveOptions
+	 */
+	private static function silentSaveOptions(ObjectEntity $object, int $schemaId): ObjectSaveOptions {
+		return new ObjectSaveOptions(
+			target: new ObjectFindTarget(register: $object->getRegister(), schema: $schemaId),
+			uuid: $object->getUuid(),
+			policy: new SavePolicy(silent: true),
+		);
+	}//end silentSaveOptions()
 
 	/**
 	 * Run a silent save (no RBAC, no multitenancy) of one object and return why it failed.
@@ -232,14 +257,7 @@ class ValidationHandler {
 	 * @return array{processed: int, updated: int, failed: int, total: int, errors: array}
 	 */
 	private function validateLoaded(array $loaded, ValidationRun $run): array {
-		// All objects are stored in magic tables.
-		$this->logger->info(
-			message: '[ValidationHandler] Loading objects for validation',
-			context: [
-				'file' => __FILE__, 'line' => __LINE__, 'schema_id' => $run->schemaId,
-				'storage_type' => 'magic_table', 'limit' => $run->limit, 'offset' => $run->offset,
-			]
-		);
+		$this->logLoading(run: $run);
 
 		$allObjects = $this->loadObjectsForValidation(loaded: $loaded, schemaId: $run->schemaId);
 		if ($allObjects === null) {
@@ -252,6 +270,23 @@ class ValidationHandler {
 		$this->planChunks(allObjects: $allObjects, run: $run);
 		return $this->completed(totals: $this->processAllChunks(allObjects: $allObjects, run: $run), run: $run);
 	}//end validateLoaded()
+
+	/**
+	 * Log the start of loading the run's objects; all objects are stored in magic tables.
+	 *
+	 * @param ValidationRun $run The run.
+	 *
+	 * @return void
+	 */
+	private function logLoading(ValidationRun $run): void {
+		$this->logger->info(
+			message: '[ValidationHandler] Loading objects for validation',
+			context: [
+				'file' => __FILE__, 'line' => __LINE__, 'schema_id' => $run->schemaId,
+				'storage_type' => 'magic_table', 'limit' => $run->limit, 'offset' => $run->offset,
+			]
+		);
+	}//end logLoading()
 
 	/**
 	 * Log and answer the totals of a finished run.
@@ -298,17 +333,8 @@ class ValidationHandler {
 				'register' => $register,
 			];
 		} catch (\Exception $e) {
-			$this->logger->error(
-				message: '[ValidationHandler] Failed to load schema or register',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'register_id' => $registerId,
-					'schema_id' => $schemaId,
-					'error' => $e->getMessage(),
-				]
-			);
-
+			$details = ['register_id' => $registerId, 'schema_id' => $schemaId];
+			$this->logLoadFailure(message: '[ValidationHandler] Failed to load schema or register', details: $details, error: $e);
 			return null;
 		}//end try
 	}//end loadSchemaAndRegister()
@@ -328,19 +354,27 @@ class ValidationHandler {
 			$table = new RegisterSchema(register: $loaded['register'], schema: $loaded['schema']);
 			return $this->catalog->tables()->findAllInRegisterSchemaTable(table: $table);
 		} catch (\Exception $e) {
-			$this->logger->error(
-				message: '[ValidationHandler] Failed to get objects from magic table',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'schema_id' => $schemaId,
-					'error' => $e->getMessage(),
-				]
-			);
-
+			$details = ['schema_id' => $schemaId];
+			$this->logLoadFailure(message: '[ValidationHandler] Failed to get objects from magic table', details: $details, error: $e);
 			return null;
 		}//end try
 	}//end loadObjectsForValidation()
+
+	/**
+	 * Log a failed load with what was being loaded and why it failed.
+	 *
+	 * @param string               $message The log message.
+	 * @param array<string, mixed> $details What was being loaded.
+	 * @param \Exception           $error   The failure.
+	 *
+	 * @return void
+	 */
+	private function logLoadFailure(string $message, array $details, \Exception $error): void {
+		$this->logger->error(
+			message: $message,
+			context: ['file' => __FILE__, 'line' => __LINE__] + $details + ['error' => $error->getMessage()]
+		);
+	}//end logLoadFailure()
 
 	/**
 	 * Apply the run's limit and offset to the objects array for API-level chunking.
@@ -353,24 +387,38 @@ class ValidationHandler {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function applyLimitOffset(array $allObjects, ValidationRun $run): array {
-		if ($run->limit !== null || $run->offset > 0) {
-			$allObjects = array_slice($allObjects, $run->offset, $run->limit);
-			$this->logger->info(
-				message: '[ValidationHandler] Applied limit/offset for chunked validation',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'schema_id' => $run->schemaId,
-					'total_objects' => $run->totalObjects,
-					'offset' => $run->offset,
-					'limit' => $run->limit,
-					'objects_to_process' => count($allObjects),
-				]
-			);
+		if ($run->limit === null && $run->offset <= 0) {
+			return $allObjects;
 		}
+
+		$allObjects = array_slice($allObjects, $run->offset, $run->limit);
+		$this->logSlice(run: $run, objectsToProcess: count($allObjects));
 
 		return $allObjects;
 	}//end applyLimitOffset()
+
+	/**
+	 * Log the page of objects a limit or offset left to process.
+	 *
+	 * @param ValidationRun $run              The run.
+	 * @param int           $objectsToProcess How many objects the page holds.
+	 *
+	 * @return void
+	 */
+	private function logSlice(ValidationRun $run, int $objectsToProcess): void {
+		$this->logger->info(
+			message: '[ValidationHandler] Applied limit/offset for chunked validation',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'schema_id' => $run->schemaId,
+				'total_objects' => $run->totalObjects,
+				'offset' => $run->offset,
+				'limit' => $run->limit,
+				'objects_to_process' => $objectsToProcess,
+			]
+		);
+	}//end logSlice()
 
 	/**
 	 * Fix the run's chunk size and expected chunk count, and log the plan.
@@ -385,7 +433,17 @@ class ValidationHandler {
 	private function planChunks(array $allObjects, ValidationRun $run): void {
 		$objectsToProcess = count($allObjects);
 		$run->plan(objectsToProcess: $objectsToProcess, chunkSize: $this->calculateChunkSize(objectsToProcess: $objectsToProcess));
+		$this->logPlan(run: $run);
+	}//end planChunks()
 
+	/**
+	 * Log the chunk plan of a run.
+	 *
+	 * @param ValidationRun $run The planned run.
+	 *
+	 * @return void
+	 */
+	private function logPlan(ValidationRun $run): void {
 		$this->logger->info(
 			message: '[ValidationHandler] Starting chunked validation',
 			context: [
@@ -398,7 +456,7 @@ class ValidationHandler {
 				'estimated_chunks' => $run->estimatedChunks,
 			]
 		);
-	}//end planChunks()
+	}//end logPlan()
 
 	/**
 	 * Calculate the optimal chunk size based on the number of objects to process.
@@ -448,9 +506,7 @@ class ValidationHandler {
 				run: $run
 			);
 
-			$totals['processed'] += $chunkResult['processed'];
-			$totals['updated'] += $chunkResult['updated'];
-			$totals['failed'] += $chunkResult['failed'];
+			$totals = self::addCounts(totals: $totals, counts: $chunkResult);
 
 			unset($objectsChunk);
 			gc_collect_cycles();
@@ -458,6 +514,22 @@ class ValidationHandler {
 
 		return $totals;
 	}//end processAllChunks()
+
+	/**
+	 * The running totals with one chunk's counts added.
+	 *
+	 * @param array{processed: int, updated: int, failed: int} $totals The totals so far.
+	 * @param array{processed: int, updated: int, failed: int} $counts The chunk's counts.
+	 *
+	 * @return array{processed: int, updated: int, failed: int}
+	 */
+	private static function addCounts(array $totals, array $counts): array {
+		foreach (['processed', 'updated', 'failed'] as $key) {
+			$totals[$key] += $counts[$key];
+		}
+
+		return $totals;
+	}//end addCounts()
 
 	/**
 	 * Bulk-save one chunk with validation and enrichment, and count the outcome.
@@ -483,13 +555,27 @@ class ValidationHandler {
 			$this->logger->info(message: '[ValidationHandler] Chunk validation completed', context: $context + $done);
 			return $counts;
 		} catch (\Exception $e) {
-			$this->logger->error(
-				message: '[ValidationHandler] Chunk validation failed',
-				context: $context + ['chunkOffset' => $chunk->offset, 'error' => $e->getMessage()]
-			);
-			return ['processed' => 0, 'updated' => 0, 'failed' => count($chunk->objects)];
+			return $this->chunkFailed(chunk: $chunk, context: $context, error: $e);
 		}
 	}//end processValidationChunk()
+
+	/**
+	 * Log a failed chunk and count all its objects as failed.
+	 *
+	 * @param ValidationChunk      $chunk   The chunk.
+	 * @param array<string, mixed> $context The chunk's log context.
+	 * @param \Exception           $error   The failure.
+	 *
+	 * @return array{processed: int, updated: int, failed: int}
+	 */
+	private function chunkFailed(ValidationChunk $chunk, array $context, \Exception $error): array {
+		$this->logger->error(
+			message: '[ValidationHandler] Chunk validation failed',
+			context: $context + ['chunkOffset' => $chunk->offset, 'error' => $error->getMessage()]
+		);
+
+		return ['processed' => 0, 'updated' => 0, 'failed' => count($chunk->objects)];
+	}//end chunkFailed()
 
 	/**
 	 * The log context every line about one chunk starts with.
@@ -575,18 +661,29 @@ class ValidationHandler {
 			throw new Exception('Cannot access bulk save method');
 		}
 
-		// Validation and enrichment update metadata like _name; events are off for performance.
 		return $objectService->saveObjects(
 			objects: $objectsData,
-			options: new BulkSaveOptions(
-				defaults: new BulkBatchDefaults(register: $run->registerId, schema: $run->schemaId),
-				validation: true,
-				events: false
-			),
+			options: self::bulkSaveOptions(run: $run),
 			_rbac: false,
 			_multitenancy: false
 		);
 	}//end bulkSave()
+
+	/**
+	 * The bulk save options of a run: validation and enrichment update metadata like _name;
+	 * events are off for performance.
+	 *
+	 * @param ValidationRun $run The run.
+	 *
+	 * @return BulkSaveOptions
+	 */
+	private static function bulkSaveOptions(ValidationRun $run): BulkSaveOptions {
+		return new BulkSaveOptions(
+			defaults: new BulkBatchDefaults(register: $run->registerId, schema: $run->schemaId),
+			validation: true,
+			events: false
+		);
+	}//end bulkSaveOptions()
 
 	/**
 	 * Convert a chunk of objects to plain arrays for bulk processing.

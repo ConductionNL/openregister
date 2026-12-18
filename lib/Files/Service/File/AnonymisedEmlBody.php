@@ -53,6 +53,7 @@ final class AnonymisedEmlBody implements JsonSerializable
 	 *
 	 * @return array{plain: string|null, html: string|null}
 	 */
+	#[\Override]
 	public function jsonSerialize(): array
 	{
 		return [

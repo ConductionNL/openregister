@@ -70,6 +70,7 @@ class CaseItemTimerListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-plan-item-deadlines-run-on-the-shared-clock
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof CaseItemTransitionedEvent) {
 			$this->onTransitioned(event: $event);

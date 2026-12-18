@@ -345,7 +345,7 @@ when Doriath is unavailable.
 - **THEN** it detects the existing registration and makes no new keypair, CSR, registration call, or suite
 - @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by RegisterOpenRegisterWithDoriathTest::testSkipsWhenAlreadyRegisteredWithLiveRow
 
-#### Scenario: Doriath unavailable degrades
+#### Scenario: Doriath unavailable degrades OpenRegister self-registration
 
 - **WHEN** the repair step runs while Doriath is absent or disabled
 - **THEN** it logs/outputs a warning and completes without error
@@ -518,7 +518,6 @@ the fail-closed behaviour SHALL be unchanged.
 
 A provider catalogue entry MAY carry a `kind` field and, when that kind is `oauth2-token-set`, an `oauth2` block declaring the authorization endpoint, the token endpoint, the revoke endpoint where the provider has one, the refresh grant shape, the scope separator, and whether the token request authenticates with a client secret or with PKCE alone. These fields SHALL be read only from the shipped, runtime-immutable file, so an endpoint the broker will exchange a code or a refresh token at can only ever change in a reviewed release.
 
-`@e2e exclude catalogue file contents; asserted by PHPUnit on ProviderCatalogue and by the JSON strictness check`
 
 #### Scenario: An OAuth2 endpoint cannot be supplied at runtime
 
@@ -534,7 +533,6 @@ A provider catalogue entry MAY carry a `kind` field and, when that kind is `oaut
 
 `CredentialBrokerService::request()` SHALL resolve the value substituted into the provider's `authScheme` template through a kind-aware step: for a `secret` kind the stored secret verbatim, for an `oauth2-token-set` kind the access token in force after any refresh required by the margin. All four existing guards SHALL run before that step, unchanged and in the same order.
 
-`@e2e exclude broker injection path; asserted by PHPUnit including a guard-ordering test`
 
 #### Scenario: Guards still run before any refresh
 
@@ -550,7 +548,6 @@ A provider catalogue entry MAY carry a `kind` field and, when that kind is `oaut
 
 `CredentialBrokerService::resolveInjectable()` SHALL refuse a credential whose catalogue entry declares the `oauth2-token-set` kind, and SHALL decide that on the kind rather than on the entry's `inject_only` flag. A refusal SHALL return the same "call `request()` instead" signal every other proxied credential returns, so a caller learns nothing about why. The stored document for this kind is a whole token set including a long-lived refresh token, and handing it to an app is the case ADR-064 decision #8 closes.
 
-`@e2e exclude in-process resolution path with no HTTP route; asserted by PHPUnit`
 
 #### Scenario: A token set marked inject-only is still refused
 
@@ -659,7 +656,7 @@ throw); the app's OR app-key onboarding and the broker SHALL continue unchanged.
 - **AND** brokered secret custody remains under OpenRegister's single self-registered Doriath application vault
 - @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by DoriathApplicationRegistrarTest::testRegistersPendingIdentityOnlyApplicationOnFirstOnboarding
 
-#### Scenario: Doriath unavailable degrades
+#### Scenario: Doriath unavailable degrades per-app registration
 
 - **WHEN** the onboarding hook runs while Doriath is absent, disabled, or its `ApplicationService` is unloadable
 - **THEN** it logs/outputs a warning and completes without error
@@ -1122,7 +1119,6 @@ the custody leaf, the database, a log or a response.
 - **WHEN** integriq calls the source
 - **THEN** the broker answers with an upstream error naming the vault connection, not the source
 - **AND** the credential's `lastError` holds a fixed sentence without the vault's response body
-- @e2e exclude {specified only; covered by OutsideVaultReader unit test in task 2.1}
 
 ### Requirement: Authorization is decided before an outside secret is read
 
@@ -1135,7 +1131,6 @@ the outside vault for a caller the guards refuse.
 - **GIVEN** an outside credential whose `allowedApps` lists only integriq
 - **WHEN** another app asks the broker to resolve it through `resolveInjectable()`
 - **THEN** the broker refuses the app and makes no request to the vault
-- @e2e exclude {specified only; covered by CredentialBrokerServiceTest in task 2.2}
 
 ### Requirement: A multi-field credential is read field by field
 
@@ -1158,14 +1153,12 @@ rules as `resolveInjectable()` (#4009).
 - **GIVEN** a keepiq secret with url `https://zaken.example.nl`, login `client-42`, key `hmac` and additionalFields `{"mtls-key": "PEM"}`
 - **WHEN** an allowed app resolves it through `resolveInjectableFields()`
 - **THEN** it receives `url` and `login` with `secret: false`, and `key` and `mtls-key` with `secret: true`
-- @e2e exclude {needs keepiq with a filled secret request; covered by DoriathCredentialStoreFieldsTest and CredentialBrokerServiceTest}
 
 #### Scenario: a single-value store answers only the key
 
 - **GIVEN** a credential held in the Nextcloud vault
 - **WHEN** an allowed app resolves its fields
 - **THEN** it receives one field, `key`, with `secret: true`
-- @e2e exclude {unit-level contract; covered by CredentialBrokerServiceTest}
 
 ### Requirement: A credential that is still referenced is not deleted
 
@@ -1175,19 +1168,16 @@ rules as `resolveInjectable()` (#4009).
 - **GIVEN** an app config value that holds the credential's id
 - **WHEN** the owner deletes the credential
 - **THEN** the response MUST be HTTP 409 listing that app and config key, and the credential and its secret MUST still exist
-- @e2e exclude {asserted in tests/Unit/Controller/CredentialControllerTest.php}
 
 #### Scenario: Another app reports a reference
 - **GIVEN** a listener that adds a reference for the credential
 - **WHEN** the owner deletes the credential
 - **THEN** the response MUST be HTTP 409 and list that reference
-- @e2e exclude {asserted in tests/Unit/Service/Credential/CredentialReferencesTest.php}
 
 #### Scenario: Force deletes a referenced credential
 - **GIVEN** a referenced credential
 - **WHEN** the owner deletes it with `force=true`
 - **THEN** the credential MUST be deleted
-- @e2e exclude {asserted in tests/Unit/Controller/CredentialControllerTest.php}
 ### Requirement: A GitHub App credential resolves to a short-lived installation token
 
 A catalogue entry of kind `github-app-installation` (provider `github-app`,
@@ -1212,14 +1202,12 @@ a failed mint SHALL raise an upstream error and return nothing (#2281).
 - **WHEN** an allowed app resolves it through `resolveInjectable()`
 - **THEN** the broker posts a signed App JWT to the installation's access_tokens endpoint with exactly those repositories and permissions
 - **AND** the app receives the installation token, never the private key
-- @e2e exclude {needs a registered GitHub App; covered by GitHubAppInstallationTokensTest}
 
 #### Scenario: a document that would mint the full installation grant is refused
 
 - **GIVEN** a `github-app` credential whose document has no `repositories`, no `permissions`, or a `workflows` permission
 - **WHEN** an allowed app resolves it
 - **THEN** the broker refuses without calling GitHub
-- @e2e exclude {unit-level contract; covered by GitHubAppInstallationTokensTest}
 
 ### Requirement: A client-credentials provider exchanges its secret for a token before the call
 
@@ -1241,7 +1229,6 @@ HTTP status and the OAuth2 `error` code, never the answer body, the secret or th
 token. The client secret SHALL never be resolved app-side, and an outside vault
 cannot hold it. A declared provider cannot carry this kind (#2720).
 
-`@e2e exclude needs a live OAuth2 token endpoint; asserted by ClientCredentialsExchangeTest and CredentialBrokerClientCredentialsTest`
 
 #### Scenario: the exchanged token is injected, the client secret never leaves
 
@@ -1281,7 +1268,6 @@ The session broker endpoint (`POST /api/credentials/{id}/session-request`) SHALL
 - **GIVEN** a user on dossiq's page, which received the nonce for `dossiq`
 - **WHEN** a session broker call names `appId: hermiq` and carries that nonce
 - **THEN** the call is refused with 403 and no upstream request is made
-- @e2e exclude {needs two apps' pages in one session; covered by CredentialControllerTest::testSessionBrokerNonceBindsTheBootedApp}
 
 #### Scenario: a call without a nonce while it is required
 
@@ -1289,3 +1275,49 @@ The session broker endpoint (`POST /api/credentials/{id}/session-request`) SHALL
 - **WHEN** a session broker call carries no nonce
 - **THEN** the call is refused with 403
 - @e2e exclude {app setting without a screen; covered by CredentialControllerTest}
+
+### Requirement: An allowed app rewrites an inject-only secret in place
+
+The credential broker SHALL let a trusted in-process caller replace the stored secret of
+an existing inject-only credential under the same credential id, admitted by the same
+access and allowed-app guards as resolving it, under the per-credential lock, and SHALL
+change no other property of the credential.
+
+#### Scenario: A rewritten secret is read back under the same id
+
+- **GIVEN** an inject-only credential whose allowedApps include `integriq`
+- **WHEN** `integriq` rewrites its secret in process and then resolves it
+- **THEN** the resolved secret is the rewritten value
+- **AND** the credential id, name, provider, allowedApps and scope are unchanged
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by CredentialBrokerServiceTest
+
+#### Scenario: An app not on the allowed list cannot rewrite
+
+- **GIVEN** an inject-only credential whose allowedApps do not include `pipelinq`
+- **WHEN** `pipelinq` asks to rewrite its secret
+- **THEN** the broker refuses with an access-denied error
+- **AND** the stored secret is unchanged
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by CredentialBrokerServiceTest
+
+#### Scenario: A token set is not rewritten this way
+
+- **GIVEN** an OAuth2 token-set credential
+- **WHEN** an allowed app asks to rewrite its secret
+- **THEN** the broker refuses, because a token set rotates through its own refresh
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by CredentialBrokerServiceTest
+
+#### Scenario: A concurrent rewrite loses the lock and re-reads
+
+- **GIVEN** one rewrite of a credential holds its lock
+- **WHEN** a second rewrite of the same credential starts
+- **THEN** the second is refused without writing
+- **AND** a resolve after the first finishes returns the first rewrite's value
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by CredentialBrokerServiceTest
+
+#### Scenario: A personal secret rewritten without the owner's session lands in the owner's vault
+
+- **GIVEN** a personal inject-only credential owned by `alice`, allowed for `integriq`
+- **WHEN** `integriq` rewrites its secret in process with no user signed in, asserting `alice` as the acting user
+- **THEN** the new secret is stored in `alice`'s vault
+- **AND** a later resolve as `alice` returns the new secret
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by CredentialBrokerServiceTest

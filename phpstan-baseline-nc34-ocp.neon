@@ -48,3 +48,20 @@ parameters:
 			message: "#^Parameter \\$shareType of method OCP\\\\Share\\\\IManager\\:\\:getSharesBy\\(\\) expects 0\\|1\\|2\\|3\\|4\\|6\\|7\\|8\\|9\\|10\\|12\\|13\\|15, int given\\.$#"
 			count: 1
 			path: lib/Files/Service/File/FileSharingHandler.php
+
+		# IAppManager::getAppNamespace() is @since 34, the stub says it always
+		# exists; the app declares NC 32-35, so the method_exists() guard is the
+		# only thing keeping NC 32/33 from a fatal. Removable when min-version is 34.
+		-
+			message: "#^Call to function method_exists\\(\\) with OCP\\\\App\\\\IAppManager and 'getAppNamespace' will always evaluate to true\\.$#"
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: lib/Middleware/LeanListenerManifestMiddleware.php
+
+		# ObjectStoreStorage is a private OC class absent from nextcloud/ocp, so it
+		# cannot be written as ::class; the string is the only portable spelling.
+		-
+			message: "#^Parameter \\#1 \\$class of method OCP\\\\Files\\\\Storage\\\\IStorage\\:\\:instanceOfStorage\\(\\) expects class\\-string\\<OCP\\\\Files\\\\Storage\\\\IStorage\\>, string given\\.$#"
+			identifier: argument.type
+			count: 1
+			path: lib/Files/Service/File/ObjectFileMigration.php

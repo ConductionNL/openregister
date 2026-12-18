@@ -140,6 +140,8 @@ use OCA\OpenRegister\Service\Lifecycle\TransitionPayload;
  * @uses \OCA\OpenRegister\Service\Rules\NamedConditionEvaluator
  * @uses \OCA\OpenRegister\Service\Rules\NamedConditionLibrary
  * @uses \OCA\OpenRegister\Service\Rules\NamedConditionScope
+ * @uses \OCA\OpenRegister\Service\Flow\FlowExpressionOperators
+ * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
  */
 class LifecycleListenersGoldenTest extends TestCase {
 	private SchemaMapper&MockObject $schemaMapper;

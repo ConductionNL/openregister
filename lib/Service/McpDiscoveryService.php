@@ -689,6 +689,7 @@ class McpDiscoveryService implements McpCatalogueInterface {
 	 * @spec openspec/specs/mcp-discovery/spec.md#requirement-tier-1-discovery-catalog
 	 * @spec openspec/specs/mcp-discovery/spec.md
 	 */
+	#[\Override]
 	public function getCatalog(): array {
 		$capabilities = self::CATALOG_CAPABILITIES;
 
@@ -714,6 +715,7 @@ class McpDiscoveryService implements McpCatalogueInterface {
 	 *
 	 * @spec openspec/specs/mcp-discovery/spec.md#requirement-capability-coverage
 	 */
+	#[\Override]
 	public function getCapabilityIds(): array {
 		return self::CAPABILITY_IDS;
 	}//end getCapabilityIds()
@@ -732,6 +734,7 @@ class McpDiscoveryService implements McpCatalogueInterface {
 	 * @spec openspec/specs/mcp-discovery/spec.md#requirement-tier-2-capability-detail-with-live-data
 	 * @spec openspec/specs/mcp-discovery/spec.md
 	 */
+	#[\Override]
 	public function getCapabilityDetail(string $capability): ?array {
 		$builders = self::CAPABILITY_BUILDERS;
 

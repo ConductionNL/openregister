@@ -12,32 +12,65 @@
  */
 
 /**
+ * Whether a value is a scalar: null or anything that is not an object.
+ *
+ * @param {object|Array|string|number|boolean|null} value The value
+ * @return {boolean} True for a scalar
+ */
+function isScalar(value) {
+	return value === null || typeof value !== 'object'
+}
+
+/**
+ * The node of one connection edge, or the edge itself when it carries none.
+ *
+ * @param {object|string|number|boolean|null} edge The edge
+ * @return {object|string|number|boolean|null} The node
+ */
+function nodeOf(edge) {
+	return !isScalar(edge) && 'node' in edge ? edge.node : edge
+}
+
+/**
+ * The records one value of `data` holds as a list, or null when it is not one.
+ *
+ * A connection's `edges` win over its `groupBy` buckets; a connection asked only
+ * for its `groups` buckets answers with the buckets.
+ *
+ * @param {object|Array|string|number|boolean|null} value One value of the result's `data`
+ * @return {Array|null} The records
+ */
+function listOf(value) {
+	if (isScalar(value)) {
+		return null
+	}
+
+	if (Array.isArray(value.edges)) {
+		return value.edges.map(nodeOf)
+	}
+
+	if (Array.isArray(value)) {
+		return value
+	}
+
+	return Array.isArray(value.groups) ? value.groups : null
+}
+
+/**
  * The records of the first list in a result's `data`, or null when there is none.
  *
  * @param {object|null} data The result's `data`
  * @return {Array|null} The records
  */
 export function firstList(data) {
-	if (data === null || typeof data !== 'object') {
+	if (isScalar(data)) {
 		return null
 	}
 
 	for (const value of Object.values(data)) {
-		if (value === null || typeof value !== 'object') {
-			continue
-		}
-
-		if (Array.isArray(value.edges)) {
-			return value.edges.map((edge) => (edge !== null && typeof edge === 'object' && 'node' in edge ? edge.node : edge))
-		}
-
-		if (Array.isArray(value)) {
-			return value
-		}
-
-		// A connection asked only for its `groupBy` buckets: the buckets are the answer.
-		if (Array.isArray(value.groups)) {
-			return value.groups
+		const list = listOf(value)
+		if (list !== null) {
+			return list
 		}
 	}
 
@@ -52,7 +85,7 @@ export function firstList(data) {
  * @return {object} The flattened record
  */
 export function flatten(value, prefix = '') {
-	if (value === null || typeof value !== 'object') {
+	if (isScalar(value)) {
 		return { [prefix]: value }
 	}
 
@@ -62,10 +95,21 @@ export function flatten(value, prefix = '') {
 
 	let flat = {}
 	for (const [key, nested] of Object.entries(value)) {
-		flat = { ...flat, ...flatten(nested, prefix === '' ? key : `${prefix}.${key}`) }
+		flat = { ...flat, ...flatten(nested, childPath(prefix, key)) }
 	}
 
 	return flat
+}
+
+/**
+ * The dotted path of a key under a prefix.
+ *
+ * @param {string} prefix The dotted path so far, empty at the top
+ * @param {string} key The key
+ * @return {string} The path
+ */
+function childPath(prefix, key) {
+	return prefix === '' ? key : `${prefix}.${key}`
 }
 
 /**

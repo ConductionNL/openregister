@@ -137,7 +137,7 @@ class HierarchyDescender {
 		// authorization works, and running it through the authorization it is
 		// about is how a resolver ends up depending on itself.
 		$schemas = $this->schemaMapper->findAll(_rbac: false, _multitenancy: false);
-		$registers = $this->registerMapper->findAll(_rbac: false, _multitenancy: false);
+		$registers = $this->registerMapper->findAll(_multitenancy: false);
 
 		foreach ($schemas as $schema) {
 			$resolved = array_merge(

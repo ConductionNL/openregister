@@ -347,15 +347,17 @@ class ImportHandlerImportFromAppCharacterizationTest extends TestCase {
 				schemas: $this->createMock(SchemaMapper::class),
 				tables: $this->createMock(MagicMapper::class)
 			),
-			records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
-				configurations: $configMapper,
-				mappings: $this->createMock(MappingMapper::class),
-				appConfig: $this->createMock(IAppConfig::class)
-			),
-			schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
-			logger: $logger,
-			appDataPath: '/tmp',
-			objectService: $this->createMock(ObjectService::class)
+			services: new \OCA\OpenRegister\Service\Configuration\ImportHandlerServices(
+				records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
+					configurations: $configMapper,
+					mappings: $this->createMock(MappingMapper::class),
+					appConfig: $this->createMock(IAppConfig::class)
+				),
+				schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
+				objectService: $this->createMock(ObjectService::class),
+				appDataPath: '/tmp',
+				logger: $logger
+			)
 		) extends ImportHandler {
 
 			/**
@@ -411,12 +413,12 @@ class ImportHandlerImportFromAppCharacterizationTest extends TestCase {
 		$handler->setRegisterFolderProvisioner($folders);
 
 		try {
-			$result = $handler->importFromApp(
+			$result = $handler->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport(
 				appId: 'myapp',
 				data: $case['data'],
 				version: ($case['version'] ?? '2.5.0'),
 				force: ($case['force'] ?? false)
-			);
+			));
 			$this->calls[] = ['returned', $this->normalise(value: $result)];
 		} catch (\Throwable $e) {
 			$this->calls[] = ['threw', get_class($e), $e->getMessage()];

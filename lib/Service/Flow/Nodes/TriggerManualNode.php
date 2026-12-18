@@ -68,6 +68,7 @@ class TriggerManualNode extends TriggerNodeBase implements IFlowNode, TriggerMan
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-trigger-is-a-node-and-a-flow-may-carry-several
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'openregister.trigger-manual';
 	}//end getId()
@@ -79,6 +80,7 @@ class TriggerManualNode extends TriggerNodeBase implements IFlowNode, TriggerMan
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-trigger-is-a-node-and-a-flow-may-carry-several
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return $this->l10n->t('When someone runs it');
 	}//end getDisplayName()
@@ -90,6 +92,7 @@ class TriggerManualNode extends TriggerNodeBase implements IFlowNode, TriggerMan
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-trigger-is-a-node-and-a-flow-may-carry-several
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return $this->l10n->t('Start the flow on demand. Says "a person starts this" out loud, which a flow with no trigger at all cannot.');
 	}//end getDescription()
@@ -101,6 +104,7 @@ class TriggerManualNode extends TriggerNodeBase implements IFlowNode, TriggerMan
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-trigger-is-a-node-and-a-flow-may-carry-several
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return $this->urls->imagePath('core', 'actions/play.svg');
 	}//end getIcon()
@@ -116,6 +120,7 @@ class TriggerManualNode extends TriggerNodeBase implements IFlowNode, TriggerMan
 	 *
 	 * @spec openspec/changes/archive/2026-12-06-macro-flows-with-next-item/specs/flow-engine/spec.md#requirement-a-manual-trigger-declares-where-the-person-goes-next
 	 */
+	#[\Override]
 	public function configKeys(): array {
 		return ['next', 'runAs'];
 	}//end configKeys()
@@ -127,6 +132,7 @@ class TriggerManualNode extends TriggerNodeBase implements IFlowNode, TriggerMan
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
 	 */
+	#[\Override]
 	public function configForm(): array {
 		// A manual trigger takes no subject; its one key says where the person
 		// who ran it goes afterwards. Inline options are not part of the field
@@ -171,6 +177,7 @@ class TriggerManualNode extends TriggerNodeBase implements IFlowNode, TriggerMan
 	 *
 	 * @spec openspec/changes/archive/2026-12-06-macro-flows-with-next-item/specs/flow-engine/spec.md#requirement-a-manual-trigger-declares-where-the-person-goes-next
 	 */
+	#[\Override]
 	public function validateConfig(array $config): void {
 		$this->validateRunAs(config: $config);
 

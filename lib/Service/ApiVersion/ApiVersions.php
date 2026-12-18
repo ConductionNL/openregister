@@ -52,6 +52,7 @@ final class ApiVersions implements ApiVersionsInterface {
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
+	#[\Override]
 	public function all(): array {
 		return $this->catalogue->all();
 	}//end all()
@@ -63,6 +64,7 @@ final class ApiVersions implements ApiVersionsInterface {
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
+	#[\Override]
 	public function current(): ApiVersionInterface {
 		return $this->catalogue->current();
 	}//end current()
@@ -76,6 +78,7 @@ final class ApiVersions implements ApiVersionsInterface {
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
+	#[\Override]
 	public function negotiate(IRequest $request): ApiVersionNegotiationInterface {
 		return $this->negotiator->negotiate(request: $request);
 	}//end negotiate()
@@ -87,6 +90,7 @@ final class ApiVersions implements ApiVersionsInterface {
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
+	#[\Override]
 	public function publicCapabilities(): array {
 		return $this->capabilities->publicCapabilities();
 	}//end publicCapabilities()
@@ -98,7 +102,30 @@ final class ApiVersions implements ApiVersionsInterface {
 	 *
 	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
+	#[\Override]
 	public function acceptableIdentifiers(): array {
 		return $this->negotiator->acceptableIdentifiers();
 	}//end acceptableIdentifiers()
+
+	/**
+	 * Why the stored declaration fell back to the built-in contract, per version.
+	 *
+	 * @return array<string, string> Identifier to reason.
+	 */
+	#[\Override]
+	public function rejections(): array {
+		return $this->catalogue->rejections();
+	}//end rejections()
+
+	/**
+	 * Why a candidate declaration could not be served, without storing it.
+	 *
+	 * @param array<int, mixed> $declarations The candidate declarations.
+	 *
+	 * @return array<string, string> The refusals, keyed by the version they concern.
+	 */
+	#[\Override]
+	public function inspect(array $declarations): array {
+		return $this->catalogue->inspect(declarations: $declarations);
+	}//end inspect()
 }//end class

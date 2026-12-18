@@ -23,7 +23,10 @@ jest.mock('vue-material-design-icons/TrashCanOutline.vue', () => ({}))
  */
 function context() {
 	const parts = [...(ClearAuditTrails.mixins ?? []), ClearAuditTrails]
-	const ctx = { ...Object.assign({}, ...parts.map((part) => part.data?.call({}))), filteredCount: 4 }
+	const ctx = {
+		...Object.assign({}, ...parts.map((part) => part.data?.call({}))),
+		filteredCount: 4,
+	}
 	ctx.t = (app, text, vars) => (vars ? `${text} ${JSON.stringify(vars)}` : text)
 	for (const [name, method] of Object.entries(
 		Object.assign({}, ...parts.map((part) => part.methods)),

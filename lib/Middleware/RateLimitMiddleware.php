@@ -93,6 +93,7 @@ class RateLimitMiddleware extends Middleware {
 	 *
 	 * @spec openspec/specs/auth-system/spec.md#requirement-rate-limiting-must-protect-against-brute-force-attacks-and-api-abuse
 	 */
+	#[\Override]
 	public function beforeController(Controller $controller, string $methodName): void {
 		try {
 			$this->refuseLockedOut(method: new DispatchedMethod(controller: $controller, methodName: $methodName));
@@ -125,6 +126,7 @@ class RateLimitMiddleware extends Middleware {
 	 *
 	 * @spec openspec/specs/auth-system/spec.md#requirement-rate-limiting-must-protect-against-brute-force-attacks-and-api-abuse
 	 */
+	#[\Override]
 	public function afterController(Controller $controller, string $methodName, Response $response): Response {
 		$this->recordSuccessFailingOpen();
 		return $response;
@@ -157,6 +159,7 @@ class RateLimitMiddleware extends Middleware {
 	 *
 	 * @spec openspec/specs/auth-system/spec.md#requirement-rate-limiting-must-protect-against-brute-force-attacks-and-api-abuse
 	 */
+	#[\Override]
 	public function afterException(Controller $controller, string $methodName, \Exception $exception): ?Response {
 		return $this->answerException(method: new DispatchedMethod(controller: $controller, methodName: $methodName), exception: $exception);
 	}//end afterException()

@@ -22,7 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use Exception;
 use OCA\OpenRegister\Search\Service\Vectorization\SemanticSearchRequest;
-use OCA\OpenRegister\Service\Vectorization\Strategies\VectorizationStrategyInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\VectorizationStrategyInterface;
 use OCA\OpenRegister\Search\Service\Vectorization\VectorEmbeddings;
 use OCA\OpenRegister\Search\Service\VectorizationService;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -30,7 +30,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
 use OCA\OpenRegister\Search\Service\Vectorization\HybridSearchRequest;
-use OCA\OpenRegister\Search\Service\Vectorization\EmbeddingProbe;
+use OCA\OpenRegister\Kernel\Contracts\Search\EmbeddingProbe;
 
 class VectorizationServiceCoverageTest extends TestCase {
 	private VectorizationService $service;

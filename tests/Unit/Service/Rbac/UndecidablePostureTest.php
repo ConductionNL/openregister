@@ -35,6 +35,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Db\Schema\AuthorizationRulesValidator
  * @uses   \OCA\OpenRegister\Db\Schema\DeclaredActions
  * @uses   \OCA\OpenRegister\Db\JsonArrayColumn
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class UndecidablePostureTest extends TestCase {
 

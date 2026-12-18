@@ -119,11 +119,7 @@ import {
 /**
  * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-must-use-cryptographic-hash-chaining
  */
-import {
-	NcAppSidebar,
-	NcCheckboxRadioSwitch,
-	NcTextField,
-} from '@nextcloud/vue'
+import { NcAppSidebar, NcCheckboxRadioSwitch, NcTextField } from '@nextcloud/vue'
 import CogOutline from 'vue-material-design-icons/CogOutline.vue'
 import Delete from 'vue-material-design-icons/Delete.vue'
 import Eye from 'vue-material-design-icons/Eye.vue'
@@ -185,6 +181,28 @@ function zeroStatistics() {
  */
 function actionOption(byValue, value) {
 	return byValue.get(value) || { value, label: value }
+}
+
+/**
+ * The store filters the sidebar state selects: actions, register and schema
+ * scope, users, date range, object and the only-with-changes switch.
+ *
+ * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-the-audit-trail-page-browses-filters-and-exports-entries-req-ads-001
+ * @param {object} state The sidebar: selectedActions, selectedUsers, dateFrom, dateTo, objectFilter, showOnlyWithChanges
+ * @return {object} The filters
+ */
+function storeFiltersOf(state) {
+	const filters = {}
+	addJoinedValues(filters, ['action', state.selectedActions])
+	addScopeIds(filters, selectedScope())
+	addJoinedValues(filters, ['user', state.selectedUsers])
+	addPresent(filters, [
+		['dateFrom', isoDate(state.dateFrom)],
+		['dateTo', isoDate(state.dateTo)],
+		['object', state.objectFilter],
+	])
+	if (state.showOnlyWithChanges) filters.onlyWithChanges = true
+	return filters
 }
 
 export default {
@@ -277,9 +295,10 @@ export default {
 		 * @return {string} The label
 		 */
 		entriesLabel(count) {
-			return n('openregister', '{count} entry', '{count} entries', count, { count })
+			return n('openregister', '{count} entry', '{count} entries', count, {
+				count,
+			})
 		},
-
 
 		/**
 		 * Handle object filter change with debouncing
@@ -306,7 +325,6 @@ export default {
 		applyFilters() {
 			this.updateRouteQueryFromState()
 		},
-
 
 		/**
 		 * Update changes filter
@@ -458,17 +476,7 @@ export default {
 		 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-the-audit-trail-page-browses-filters-and-exports-entries-req-ads-001
 		 */
 		applyFiltersToStore() {
-			const filters = {}
-			addJoinedValues(filters, ['action', this.selectedActions])
-			addScopeIds(filters, selectedScope())
-			addJoinedValues(filters, ['user', this.selectedUsers])
-			addPresent(filters, [
-				['dateFrom', isoDate(this.dateFrom)],
-				['dateTo', isoDate(this.dateTo)],
-				['object', this.objectFilter],
-			])
-			if (this.showOnlyWithChanges) filters.onlyWithChanges = true
-
+			const filters = storeFiltersOf(this)
 			// The index loads the list on mount; only a change of filters needs another load.
 			if (
 				JSON.stringify(filters)

@@ -60,6 +60,7 @@ final class ArchivalDeclarationChecksListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof SchemaDeclarationChecksEvent) === false) {
 			return;

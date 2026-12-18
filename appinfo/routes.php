@@ -1,7 +1,9 @@
 <?php
 
-// Every unversioned API route is also served under /api/v1/; see ApiPathAliases.
-return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases([
+// Every unversioned API route is also served under /api/v1/, by the same route
+// (/api{action}/...); see ApiPathAliases::withVersionedPaths(). Readers that list
+// paths use ApiPathAliases::expanded() on this declaration.
+return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
     'resources' => [
         'Registers' => ['url' => 'api/registers'],
         'Schemas' => ['url' => 'api/schemas'],
@@ -21,6 +23,12 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         ['name' => 'setup#status',    'url' => '/api/setup/status',            'verb' => 'GET'],
         ['name' => 'setup#runAction', 'url' => '/api/setup/action/{actionId}', 'verb' => 'POST', 'requirements' => ['actionId' => '[a-z0-9\\-]+']],
         ['name' => 'setup#saveConfig', 'url' => '/api/setup/config',           'verb' => 'POST'],
+        // Example sets over HTTP (example-set-admin-http): admin only; a run is a background job, polled at /run.
+        ['name' => 'exampleSet#index',   'url' => '/api/example-sets',             'verb' => 'GET'],
+        ['name' => 'exampleSet#run',     'url' => '/api/example-sets/{set}/run',     'verb' => 'GET',    'requirements' => ['set' => '[a-z0-9\\-]+']],
+        ['name' => 'exampleSet#check',   'url' => '/api/example-sets/{set}/check',   'verb' => 'POST',   'requirements' => ['set' => '[a-z0-9\\-]+']],
+        ['name' => 'exampleSet#install', 'url' => '/api/example-sets/{set}/install', 'verb' => 'POST',   'requirements' => ['set' => '[a-z0-9\\-]+']],
+        ['name' => 'exampleSet#remove',  'url' => '/api/example-sets/{set}',         'verb' => 'DELETE', 'requirements' => ['set' => '[a-z0-9\\-]+']],
         ['name' => 'federation#objects', 'url' => '/api/federation/{shareToken}/objects',      'verb' => 'GET', 'requirements' => ['shareToken' => '[^/]+']],
         ['name' => 'federation#object',  'url' => '/api/federation/{shareToken}/objects/{id}', 'verb' => 'GET', 'requirements' => ['shareToken' => '[^/]+', 'id' => '[^/]+']],
         ['name' => 'federation#meta',    'url' => '/api/federation/{shareToken}/meta',         'verb' => 'GET', 'requirements' => ['shareToken' => '[^/]+']],
@@ -498,10 +506,6 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         ['name' => 'store#publish', 'url' => '/api/store/publish', 'verb' => 'POST'],
         ['name' => 'Settings\CacheSettings#clearAppStoreCache', 'url' => '/api/settings/cache/appstore', 'verb' => 'DELETE'],
 
-        // Security management - Rate limiting and IP blocking.
-        ['name' => 'Settings\SecuritySettings#clearIpRateLimits', 'url' => '/api/settings/security/unblock-ip', 'verb' => 'POST'],
-        ['name' => 'Settings\SecuritySettings#clearUserRateLimits', 'url' => '/api/settings/security/unblock-user', 'verb' => 'POST'],
-        ['name' => 'Settings\SecuritySettings#clearAllRateLimits', 'url' => '/api/settings/security/unblock', 'verb' => 'POST'],
         // Instance hardening - the controls an administrator switches and sees.
         // Administrator-only on purpose: the report names the security posture of
         // one gemeente's installation, and a caller that may read it may read what
@@ -994,6 +998,8 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         ['name' => 'flow#run',     'url' => '/api/flows/{id}/run', 'verb' => 'POST',   'requirements' => ['id' => '[^/]+']],
         // Try a flow against an object without effect (flow-dry-run): the `flow.update` right.
         ['name' => 'flowDryRun#dryRun', 'url' => '/api/flows/{id}/dry-run', 'verb' => 'POST', 'requirements' => ['id' => '[^/]+']],
+        // The author's pinned step output on the draft, which the dry run walks with (flow-pins REQ-PIN-003): the `flow.update` right.
+        ['name' => 'flowPin#update', 'url' => '/api/flows/{id}/pins', 'verb' => 'PUT', 'requirements' => ['id' => '[^/]+']],
         // BPMN 2.0 interchange. Export is read-guarded and import is
         // flow.create-guarded, both inside the controller; the auth posture is
         // declared there with #[NoAdminRequired] and no CSRF exemption, because
@@ -2114,7 +2120,8 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         ['name' => 'userSettings#setGitHubToken', 'url' => '/api/user-settings/github/token', 'verb' => 'POST'],
         ['name' => 'userSettings#removeGitHubToken', 'url' => '/api/user-settings/github/token', 'verb' => 'DELETE'],
         // Applications.
-        ['name' => 'applications#page', 'url' => '/applications', 'verb' => 'GET'],
+        // SPA page, served by UiController so it carries the shell's boot reads.
+        ['name' => 'ui#applications', 'url' => '/applications', 'verb' => 'GET'],
         // SPA detail route — see ConductionNL/openregister#1962.
         ['name' => 'ui#applicationDetails', 'url' => '/applications/{id}', 'verb' => 'GET', 'requirements' => ['id' => '[^/]+']],
         // Agents. The SPA page moved to hermiq (or-chat-engine-decommission);
@@ -2289,10 +2296,9 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
 		['name' => 'ui#featuresRoadmap', 'url' => '/features-roadmap', 'verb' => 'GET'],
 		// SPA my-account route — see ConductionNL/openregister#1962.
 		['name' => 'ui#myAccount', 'url' => '/mijn-account', 'verb' => 'GET'],
-		['name' => 'files#page', 'url' => '/files', 'verb' => 'GET'],
+		// SPA page, served by UiController so it carries the shell's boot reads.
+		['name' => 'ui#files', 'url' => '/files', 'verb' => 'GET'],
 
-		// User - Profile management and authentication.
-		['name' => 'user#me', 'url' => '/api/user/me', 'verb' => 'GET'],
 		// Scoped API tokens: the calling principal and the grant its token carries.
 		['name' => 'whoami#show', 'url' => '/api/whoami', 'verb' => 'GET'],
 		// Machine credentials: service accounts an administrator provisions, lists and revokes (REQ-SAT-007).
@@ -2307,24 +2313,6 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
 		['name' => 'personalTokenGrants#show', 'url' => '/api/tokens/{tokenId}/grant', 'verb' => 'GET', 'requirements' => ['tokenId' => '\\d+']],
 		['name' => 'personalTokenGrants#update', 'url' => '/api/tokens/{tokenId}/grant', 'verb' => 'PUT', 'requirements' => ['tokenId' => '\\d+']],
 		['name' => 'personalTokenGrants#destroy', 'url' => '/api/tokens/{tokenId}/grant', 'verb' => 'DELETE', 'requirements' => ['tokenId' => '\\d+']],
-		['name' => 'user#updateMe', 'url' => '/api/user/me', 'verb' => 'PUT'],
-		['name' => 'user#login', 'url' => '/api/user/login', 'verb' => 'POST'],
-		['name' => 'user#logout', 'url' => '/api/user/logout', 'verb' => 'POST'],
-
-		// profile-actions — self-service endpoints for the current user (/api/user/me).
-		['name' => 'user#changePassword',                  'url' => '/api/user/me/password',             'verb' => 'PUT'],
-		['name' => 'user#uploadAvatar',                    'url' => '/api/user/me/avatar',               'verb' => 'POST'],
-		['name' => 'user#deleteAvatar',                    'url' => '/api/user/me/avatar',               'verb' => 'DELETE'],
-		['name' => 'user#exportData',                      'url' => '/api/user/me/export',               'verb' => 'GET'],
-		['name' => 'user#getNotificationPreferences',      'url' => '/api/user/me/notifications',        'verb' => 'GET'],
-		['name' => 'user#updateNotificationPreferences',   'url' => '/api/user/me/notifications',        'verb' => 'PUT'],
-		['name' => 'user#getActivity',                     'url' => '/api/user/me/activity',             'verb' => 'GET'],
-		['name' => 'user#listTokens',                      'url' => '/api/user/me/tokens',               'verb' => 'GET'],
-		['name' => 'user#createToken',                     'url' => '/api/user/me/tokens',               'verb' => 'POST'],
-		['name' => 'user#revokeToken',                     'url' => '/api/user/me/tokens/{id}',          'verb' => 'DELETE', 'requirements' => ['id' => '[^/]+']],
-		['name' => 'user#requestDeactivation',             'url' => '/api/user/me/deactivate',           'verb' => 'POST'],
-		['name' => 'user#getDeactivationStatus',           'url' => '/api/user/me/deactivation-status',  'verb' => 'GET'],
-		['name' => 'user#cancelDeactivation',              'url' => '/api/user/me/deactivate',           'verb' => 'DELETE'],
 
 		// Webhooks.
 		['name' => 'webhooks#index', 'url' => '/api/webhooks', 'verb' => 'GET'],
@@ -2480,8 +2468,14 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
 		['name' => 'archival#assignReviewer', 'url' => '/api/archival/destruction-lists/{id}/entries/{entryId}/reviewer', 'verb' => 'PUT', 'requirements' => ['id' => '[^/]+', 'entryId' => '[^/]+']],
 		['name' => 'archival#decideEntry', 'url' => '/api/archival/destruction-lists/{id}/entries/{entryId}/decision', 'verb' => 'POST', 'requirements' => ['id' => '[^/]+', 'entryId' => '[^/]+']],
 		['name' => 'archival#myPendingReviews', 'url' => '/api/archival/reviews/pending', 'verb' => 'GET'],
+		// Per-record-category-write (#2030): an archivist sets one record's selectielijst category.
+		[
+			'name' => 'archivalClassification#update',
+			'url' => '/api/archival/objects/{id}/classification',
+			'verb' => 'PUT',
+			'requirements' => ['id' => '[^/]+'],
+		],
 		['name' => 'archival#recomputeNomination', 'url' => '/api/archival/objects/{id}/nomination/recompute', 'verb' => 'POST', 'requirements' => ['id' => '[^/]+']],
-		['name' => 'archival#classify', 'url' => '/api/archival/objects/{id}/classification', 'verb' => 'PUT', 'requirements' => ['id' => '[^/]+']],
 		['name' => 'archivalOverview#overview', 'url' => '/api/archival/overview', 'verb' => 'GET'],
 		// appraisal-inherited-from-a-parent (REQ-AIP-003): what the next destruction run holds back.
 		['name' => 'archivalHeldBack#index', 'url' => '/api/archival/held-back', 'verb' => 'GET'],

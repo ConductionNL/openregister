@@ -3266,7 +3266,7 @@ exports[`views store requests golden deleteView([99]) 1`] = `
 ]
 `;
 
-exports[`views store requests golden fetchCalendarObjects([7,"2026-01-01","2026-01-31T23:59:59Z"]) 1`] = `
+exports[`views store requests golden fetchCalendarObjects([7,{"rangeStart":"2026-01-01","rangeEnd":"2026-01-31T23:59:59Z"}]) 1`] = `
 [
   [
     "wrapped",

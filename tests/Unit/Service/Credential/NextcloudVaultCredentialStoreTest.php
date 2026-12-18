@@ -68,6 +68,43 @@ class NextcloudVaultCredentialStoreTest extends TestCase {
 		$this->assertNull($this->store->get('uuid-1'));
 	}
 
+	/**
+	 * A share recipient's call reads the secret the OWNER stored (10.1): the read is
+	 * keyed by the named owner, not by the signed-in user ('alice' here).
+	 */
+	public function testGetForOwnerReadsTheOwnersVault(): void {
+		$this->vault->expects($this->once())
+			->method('retrieve')
+			->with('bob', 'openregister/credential/uuid-1')
+			->willReturn('sekret');
+
+		$this->assertSame('sekret', $this->store->getForOwner('uuid-1', 'bob'));
+	}
+
+	public function testGetFieldsForOwnerWrapsTheOwnersSecretAsTheKeyField(): void {
+		$this->vault->method('retrieve')
+			->with('bob', 'openregister/credential/uuid-1')
+			->willReturn('sekret');
+
+		$this->assertSame(
+			['key' => ['value' => 'sekret', 'secret' => true]],
+			$this->store->getFieldsForOwner('uuid-1', 'bob')
+		);
+	}
+
+	public function testGetFieldsForOwnerIsNullWhenNothingIsStored(): void {
+		$this->vault->method('retrieve')->willReturn(null);
+
+		$this->assertNull($this->store->getFieldsForOwner('uuid-1', 'bob'));
+	}
+
+	public function testGetForOwnerNeverReadsTheSystemIdentity(): void {
+		$this->vault->expects($this->never())->method('retrieve');
+
+		$this->assertNull($this->store->getForOwner('uuid-1', ''));
+		$this->assertNull($this->store->getForOwner('uuid-1', '  '));
+	}
+
 	public function testDeleteRemovesKey(): void {
 		$this->vault->expects($this->once())
 			->method('delete')
@@ -110,6 +147,53 @@ class NextcloudVaultCredentialStoreTest extends TestCase {
 			->willReturn(1);
 
 		$this->store->delete('uuid-1', 'organisation');
+	}
+
+	/**
+	 * A rewrite keyed by the owner lands in the OWNER's vault while someone else ('alice') is signed in.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md#scenario-a-personal-secret-rewritten-without-the-owners-session-lands-in-the-owners-vault
+	 */
+	public function testPutForOwnerWritesTheOwnersVault(): void {
+		$this->vault->expects($this->once())
+			->method('store')
+			->with('bob', 'openregister/credential/uuid-1', 'rotated');
+
+		$this->store->putForOwner('uuid-1', 'rotated', 'bob');
+	}
+
+	/**
+	 * Without any session the owner-keyed write still lands in the owner's vault, and reads back there.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md#scenario-a-personal-secret-rewritten-without-the-owners-session-lands-in-the-owners-vault
+	 */
+	public function testPutForOwnerWorksWithoutASessionAndReadsBack(): void {
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn(null);
+		$store = new NextcloudVaultCredentialStore($this->vault, $session);
+
+		$held = [];
+		$this->vault->method('store')->willReturnCallback(function (string $uid, string $key, $value) use (&$held): void {
+			$held[$uid . '|' . $key] = $value;
+		});
+		$this->vault->method('retrieve')->willReturnCallback(function (string $uid, string $key) use (&$held) {
+			return ($held[$uid . '|' . $key] ?? null);
+		});
+
+		$store->putForOwner('uuid-1', 'rotated', 'bob');
+
+		$this->assertSame('rotated', $store->getForOwner('uuid-1', 'bob'));
+		$this->assertSame(['bob|openregister/credential/uuid-1'], array_keys($held));
+	}
+
+	/**
+	 * A blank owner is the system identity: an owner-keyed write refuses it.
+	 */
+	public function testPutForOwnerRefusesABlankOwner(): void {
+		$this->vault->expects($this->never())->method('store');
+		$this->expectException(CredentialAccessDeniedException::class);
+
+		$this->store->putForOwner('uuid-1', 'rotated', ' ');
 	}
 
 	/**

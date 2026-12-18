@@ -44,12 +44,35 @@ final class FacetBucketSum {
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-facets-of-a-content-search-count-both-arms
 	 */
 	public function sum(array $facets, array $more): array {
-		if (isset($facets['buckets']) === true && is_array($facets['buckets']) === true
-			&& is_array($more['buckets'] ?? null) === true
-		) {
+		if ($this->bothBucketed(facets: $facets, more: $more) === true) {
 			return $this->sumFacet(facet: $facets, more: $more);
 		}
 
+		return $this->sumByKey(facets: $facets, more: $more);
+	}//end sum()
+
+	/**
+	 * Whether both sides are a bucketed facet (each carries a `buckets` list).
+	 *
+	 * @param array<mixed> $facets The first side.
+	 * @param array<mixed> $more   The second side.
+	 *
+	 * @return bool
+	 */
+	private function bothBucketed(array $facets, array $more): bool {
+		return isset($facets['buckets']) === true && is_array($facets['buckets']) === true
+			&& is_array($more['buckets'] ?? null) === true;
+	}//end bothBucketed()
+
+	/**
+	 * Two facet maps merged key by key: a key only the second has is copied, two arrays are summed.
+	 *
+	 * @param array<mixed> $facets The facets of the first set.
+	 * @param array<mixed> $more   The facets of the second set.
+	 *
+	 * @return array<mixed> The merged map.
+	 */
+	private function sumByKey(array $facets, array $more): array {
 		foreach ($more as $key => $value) {
 			if (array_key_exists($key, $facets) === false) {
 				$facets[$key] = $value;
@@ -62,7 +85,7 @@ final class FacetBucketSum {
 		}
 
 		return $facets;
-	}//end sum()
+	}//end sumByKey()
 
 	/**
 	 * One facet of both sets: buckets added by key, missing counts added.
@@ -73,10 +96,7 @@ final class FacetBucketSum {
 	 * @return array<mixed> The facet of the union.
 	 */
 	private function sumFacet(array $facet, array $more): array {
-		$position = [];
-		foreach ($facet['buckets'] as $index => $bucket) {
-			$position[$this->keyOf(bucket: $bucket)] = $index;
-		}
+		$position = $this->positions(buckets: $facet['buckets']);
 
 		foreach ($more['buckets'] as $bucket) {
 			$key = $this->keyOf(bucket: $bucket);
@@ -86,11 +106,7 @@ final class FacetBucketSum {
 				continue;
 			}
 
-			foreach (['results', 'count'] as $counter) {
-				if (isset($bucket[$counter]) === true && is_numeric($bucket[$counter]) === true) {
-					$facet['buckets'][$position[$key]][$counter] = (int)($facet['buckets'][$position[$key]][$counter] ?? 0) + (int)$bucket[$counter];
-				}
-			}
+			$facet['buckets'][$position[$key]] = $this->withCounts(target: $facet['buckets'][$position[$key]], bucket: $bucket);
 		}
 
 		if (is_numeric($more['missing']['results'] ?? null) === true) {
@@ -99,6 +115,40 @@ final class FacetBucketSum {
 
 		return $facet;
 	}//end sumFacet()
+
+	/**
+	 * The index of each bucket by its key.
+	 *
+	 * @param array<mixed> $buckets The buckets of one facet.
+	 *
+	 * @return array<string, int|string> Bucket key to index.
+	 */
+	private function positions(array $buckets): array {
+		$position = [];
+		foreach ($buckets as $index => $bucket) {
+			$position[$this->keyOf(bucket: $bucket)] = $index;
+		}
+
+		return $position;
+	}//end positions()
+
+	/**
+	 * A bucket with the numeric `results` and `count` of another bucket for the same key added.
+	 *
+	 * @param mixed $target The bucket of the first set.
+	 * @param mixed $bucket The bucket of the second set.
+	 *
+	 * @return mixed The summed bucket.
+	 */
+	private function withCounts(mixed $target, mixed $bucket): mixed {
+		foreach (['results', 'count'] as $counter) {
+			if (isset($bucket[$counter]) === true && is_numeric($bucket[$counter]) === true) {
+				$target[$counter] = (int)($target[$counter] ?? 0) + (int)$bucket[$counter];
+			}
+		}
+
+		return $target;
+	}//end withCounts()
 
 	/**
 	 * A bucket's key as a string that tells every key apart.

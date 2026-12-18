@@ -40,6 +40,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Db\SyncRecord
  * @uses   \OCA\OpenRegister\Service\Sync\SyncRecordStatus
  * @uses \OCA\OpenRegister\Db\TypedFieldsJson
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class SyncRecordMapperGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;

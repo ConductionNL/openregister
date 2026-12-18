@@ -139,6 +139,7 @@ class SurvivorshipRecomputeListener implements IEventListener {
 	 *
 	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#4.1
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$object = self::savedObjectOf(event: $event);
 		if ($object !== null) {

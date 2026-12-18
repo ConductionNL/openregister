@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Query;
 
-use OCA\OpenRegister\Db\Schema\PropertyAuthorization;
+use OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization;
 use OCA\OpenRegister\Service\PropertyAccessRequest;
 use OCA\OpenRegister\Service\SchemaProperty;
 use OCA\OpenRegister\Db\Schema;
@@ -85,6 +85,127 @@ class PropertyReadGuard {
 
 		return $this->checkedRead(property: new SchemaProperty(schema: $schema, name: $property), container: $this->container);
 	}//end mayRead()
+
+	/**
+	 * Whether the caller may filter a property on one exact value it would be shown on every matching row.
+	 *
+	 * A read rule such as `{group: larpers, match: {ownerUid: $userId}}` withholds
+	 * the property in general (mayRead() asks with an empty object), yet a filter
+	 * `ownerUid = <the caller>` only returns rows on which the rule shows the
+	 * caller that very value, so the match answers nothing the rows do not.
+	 * Admitted only when every conditional read rule matches on this property
+	 * alone: a rule that also looks at another field cannot be decided from the
+	 * filter value, and is refused as before.
+	 *
+	 * @param Schema $schema   The schema the property belongs to.
+	 * @param string $property The property name.
+	 * @param mixed  $value    The filter value; only a single string or integer can qualify.
+	 *
+	 * @return bool True when the read rule admits the caller on rows holding exactly this value.
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-a-property-read-rule-holds-on-every-route-that-returns-its-value
+	 */
+	public function mayFilterOnValue(Schema $schema, string $property, mixed $value): bool {
+		if (self::isFilterableValue(value: $value) === false || $this->container === null) {
+			return false;
+		}
+
+		$rules = self::readRules(schema: $schema, property: $property);
+		if (self::matchesOnlyOn(rules: $rules, property: $property) === false) {
+			return false;
+		}
+
+		try {
+			return $this->container->get(PropertyRbacHandler::class)->canReadProperty(
+				property: new SchemaProperty(schema: $schema, name: $property),
+				request: new PropertyAccessRequest(object: [$property => $value])
+			);
+		} catch (Throwable $e) {
+			return $this->refuseUncheckable(property: $property, error: $e);
+		}
+	}//end mayFilterOnValue()
+
+	/**
+	 * Whether a filter value can qualify: a single string or integer.
+	 *
+	 * @param mixed $value The filter value.
+	 *
+	 * @return bool
+	 */
+	private static function isFilterableValue(mixed $value): bool {
+		return is_string($value) === true || is_int($value) === true;
+	}//end isFilterableValue()
+
+	/**
+	 * The read rules a schema declares on one property; empty when it declares none.
+	 *
+	 * @param Schema $schema   The schema the property belongs to.
+	 * @param string $property The property name.
+	 *
+	 * @return mixed The rules as declared.
+	 */
+	private static function readRules(Schema $schema, string $property): mixed {
+		return ((new PropertyAuthorization())->forProperty(properties: $schema->getProperties(), propertyName: $property)['read'] ?? []);
+	}//end readRules()
+
+	/**
+	 * Whether a read rule list has a conditional rule, and every conditional rule matches on the property alone.
+	 *
+	 * A plain group rule is left out: mayRead() already asked it, and it did not admit the caller.
+	 *
+	 * @param mixed  $rules    The property's read rules.
+	 * @param string $property The property name.
+	 *
+	 * @return bool
+	 */
+	private static function matchesOnlyOn(mixed $rules, string $property): bool {
+		if (is_array($rules) === false) {
+			return false;
+		}
+
+		$matches = self::conditionalMatches(rules: $rules);
+		foreach ($matches as $match) {
+			if (is_array($match) === false || array_keys($match) !== [$property]) {
+				return false;
+			}
+		}
+
+		return $matches !== [];
+	}//end matchesOnlyOn()
+
+	/**
+	 * The non-empty `match` clause of every conditional rule, in rule order.
+	 *
+	 * @param array<mixed> $rules The property's read rules.
+	 *
+	 * @return array<int, mixed> The clauses as written.
+	 */
+	private static function conditionalMatches(array $rules): array {
+		$matches = [];
+		foreach ($rules as $rule) {
+			$match = self::matchOf(rule: $rule);
+			if (empty($match) === false) {
+				$matches[] = $match;
+			}
+		}
+
+		return $matches;
+	}//end conditionalMatches()
+
+	/**
+	 * A rule's `match` clause, or null when the rule is not a map or has none.
+	 *
+	 * @param mixed $rule The rule as written.
+	 *
+	 * @return mixed
+	 */
+	private static function matchOf(mixed $rule): mixed {
+		if (is_array($rule) === false) {
+			return null;
+		}
+
+		return ($rule['match'] ?? null);
+	}//end matchOf()
 
 	/**
 	 * Refuse a governed property when there is no container to resolve its read rule.

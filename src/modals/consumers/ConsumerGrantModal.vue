@@ -1,5 +1,8 @@
 <template>
-	<CnDialog :name="consumer.name || t('openregister', 'Grant')" size="normal" @closing="$emit('close')">
+	<CnDialog
+		:name="consumer.name || t('openregister', 'Grant')"
+		size="normal"
+		@closing="$emit('close')">
 		<div class="consumer-grant-modal">
 			<TokenGrantEditor
 				:grant="grant"
@@ -16,7 +19,10 @@
 				<h4>{{ t('openregister', 'Renewals') }}</h4>
 				<ul>
 					<li v-for="renewal in renewals" :key="renewal.at" data-renewal>
-						{{ renewal.by }}: {{ formatDate(renewal.from) }} → {{ formatDate(renewal.expiresAt) }} ({{ formatDate(renewal.at) }})
+						{{ renewal.by }}: {{ formatDate(renewal.from) }} →
+						{{ formatDate(renewal.expiresAt) }} ({{
+							formatDate(renewal.at)
+						}})
 					</li>
 				</ul>
 			</section>
@@ -54,7 +60,11 @@ export default {
 		 */
 		configuration() {
 			const configuration = this.consumer.authorizationConfiguration
-			return configuration && typeof configuration === 'object' && !Array.isArray(configuration) ? configuration : {}
+			return configuration
+				&& typeof configuration === 'object'
+				&& !Array.isArray(configuration)
+				? configuration
+				: {}
 		},
 
 		/**
@@ -89,7 +99,10 @@ export default {
 		 * @return {Promise<void>}
 		 */
 		async save(grant) {
-			await this.patch({ ...this.configuration, grant }, t('openregister', 'Grant saved'))
+			await this.patch(
+				{ ...this.configuration, grant },
+				t('openregister', 'Grant saved'),
+			)
 		},
 
 		/**
@@ -115,10 +128,17 @@ export default {
 			this.busy = true
 			this.error = ''
 			try {
-				await axios.patch(generateUrl(`/apps/openregister/api/v1/consumers/${this.consumer.id}`), { authorizationConfiguration })
+				await axios.patch(
+					generateUrl(
+						`/apps/openregister/api/v1/consumers/${this.consumer.id}`,
+					),
+					{ authorizationConfiguration },
+				)
 				this.$emit('saved', message)
 			} catch (e) {
-				this.error = e?.response?.data?.error || t('openregister', 'Failed to save grant')
+				this.error =
+					e?.response?.data?.error
+					|| t('openregister', 'Failed to save grant')
 			} finally {
 				this.busy = false
 			}

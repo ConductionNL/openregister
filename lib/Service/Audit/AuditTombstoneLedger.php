@@ -111,6 +111,7 @@ class AuditTombstoneLedger implements AuditTombstoneLedgerInterface {
 	 *
 	 * @spec openspec/specs/audit-hash-chain/spec.md#requirement-a-tombstone-shall-be-proven-by-the-tombstone-ledger
 	 */
+	#[\Override]
 	public function isAdopted(): bool {
 		return $this->appConfig->getValueString('openregister', self::ADOPTED_KEY, '') !== '';
 	}//end isAdopted()
@@ -128,6 +129,7 @@ class AuditTombstoneLedger implements AuditTombstoneLedgerInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.CountInLoopExpression) paging loop: the count is a new page on every pass.
 	 */
+	#[\Override]
 	public function adopt(): int {
 		if ($this->isAdopted() === true) {
 			return 0;
@@ -139,26 +141,36 @@ class AuditTombstoneLedger implements AuditTombstoneLedgerInterface {
 				return 0;
 			}
 
-			$adopted = 0;
-			$afterId = 0;
-			do {
-				$rows = $this->tombstonesAfter(afterId: $afterId);
-				$hashes = [];
-				foreach ($rows as $row) {
-					$afterId = (int)$row['id'];
-					$hashes[$afterId] = (string)$row['hash'];
-				}
-
-				$adopted += $this->append(hashesById: $hashes, reason: self::REASON_PRE_LEDGER);
-			} while (count($rows) === self::WINDOW);
-
-			$this->appConfig->setValueString('openregister', self::ADOPTED_KEY, gmdate('Y-m-d\TH:i:s\Z'));
-
-			return $adopted;
+			return $this->adoptAll();
 		} finally {
 			$this->unlock();
 		}
 	}//end adopt()
+
+	/**
+	 * Append every existing tombstone, window by window, and mark the ledger adopted.
+	 *
+	 * Runs under the ledger lock.
+	 *
+	 * @return int The number of entries appended.
+	 */
+	private function adoptAll(): int {
+		$adopted = 0;
+		$afterId = 0;
+		do {
+			$rows = $this->tombstonesAfter(afterId: $afterId);
+			$hashes = [];
+			foreach ($rows as $row) {
+				$hashes[(int)$row['id']] = (string)$row['hash'];
+			}
+
+			$afterId = max([$afterId, ...array_keys($hashes)]);
+			$adopted += $this->append(hashesById: $hashes, reason: self::REASON_PRE_LEDGER);
+		} while (count($rows) === self::WINDOW);
+
+		$this->appConfig->setValueString('openregister', self::ADOPTED_KEY, gmdate('Y-m-d\TH:i:s\Z'));
+		return $adopted;
+	}//end adoptAll()
 
 	/**
 	 * Append an entry for each audit row a purge has just tombstoned.
@@ -172,6 +184,7 @@ class AuditTombstoneLedger implements AuditTombstoneLedgerInterface {
 	 *
 	 * @spec openspec/specs/audit-hash-chain/spec.md#requirement-a-tombstone-shall-be-proven-by-the-tombstone-ledger
 	 */
+	#[\Override]
 	public function record(array $hashesById, string $reason): int {
 		if ($hashesById === []) {
 			return 0;
@@ -194,26 +207,37 @@ class AuditTombstoneLedger implements AuditTombstoneLedgerInterface {
 	 *
 	 * @spec openspec/specs/audit-hash-chain/spec.md#requirement-a-tombstone-shall-be-proven-by-the-tombstone-ledger
 	 */
+	#[\Override]
 	public function entriesFor(array $auditIds): array {
 		$entries = [];
 		foreach (array_chunk(array_values(array_unique($auditIds)), self::WINDOW) as $chunk) {
-			$qb = $this->db->getQueryBuilder();
-			$qb->select('audit_id', 'audit_hash', 'reason')
-				->from(self::TABLE)
-				->where($qb->expr()->in('audit_id', $qb->createNamedParameter($chunk, IQueryBuilder::PARAM_INT_ARRAY)));
-			$result = $qb->executeQuery();
-			foreach ($result->fetchAll() as $row) {
-				$entries[(int)$row['audit_id']] = [
-					'auditHash' => (string)$row['audit_hash'],
-					'reason' => (string)$row['reason'],
-				];
-			}
-
-			$result->closeCursor();
+			$entries = array_replace($entries, $this->entriesInChunk(auditIds: $chunk));
 		}
 
 		return $entries;
 	}//end entriesFor()
+
+	/**
+	 * The ledger entries of one window of audit ids.
+	 *
+	 * @param list<int> $auditIds At most WINDOW audit ids.
+	 *
+	 * @return array<int, array{auditHash: string, reason: string}>
+	 */
+	private function entriesInChunk(array $auditIds): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('audit_id', 'audit_hash', 'reason')
+			->from(self::TABLE)
+			->where($qb->expr()->in('audit_id', $qb->createNamedParameter($auditIds, IQueryBuilder::PARAM_INT_ARRAY)));
+		$result = $qb->executeQuery();
+		$entries = [];
+		foreach ($result->fetchAll() as $row) {
+			$entries[(int)$row['audit_id']] = ['auditHash' => (string)$row['audit_hash'], 'reason' => (string)$row['reason']];
+		}
+
+		$result->closeCursor();
+		return $entries;
+	}//end entriesInChunk()
 
 	/**
 	 * Walk the ledger's own chain, oldest entry first, stopping at the first break.
@@ -224,7 +248,24 @@ class AuditTombstoneLedger implements AuditTombstoneLedgerInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.CountInLoopExpression) paging loop: the count is a new page on every pass.
 	 */
+	#[\Override]
 	public function verify(): array {
+		$walk = $this->walkLedger();
+
+		return [
+			'valid' => $walk['brokenAt'] === null,
+			'entriesVerified' => $walk['verified'],
+			'brokenAt' => $walk['brokenAt'],
+			'unkeyedEntries' => $walk['unkeyed'],
+		];
+	}//end verify()
+
+	/**
+	 * Walk the ledger from genesis, window by window, until the end or the first broken link.
+	 *
+	 * @return array{previousHash: string, seenKeyed: bool, verified: int, unkeyed: int, brokenAt: int|null}
+	 */
+	private function walkLedger(): array {
 		$walk = ['previousHash' => $this->genesisHash(), 'seenKeyed' => false, 'verified' => 0, 'unkeyed' => 0, 'brokenAt' => null];
 		$afterId = 0;
 		do {
@@ -238,13 +279,8 @@ class AuditTombstoneLedger implements AuditTombstoneLedgerInterface {
 			}
 		} while (count($rows) === self::WINDOW);
 
-		return [
-			'valid' => $walk['brokenAt'] === null,
-			'entriesVerified' => $walk['verified'],
-			'brokenAt' => $walk['brokenAt'],
-			'unkeyedEntries' => $walk['unkeyed'],
-		];
-	}//end verify()
+		return $walk;
+	}//end walkLedger()
 
 	/**
 	 * Carry the ledger walk over one entry.
@@ -256,12 +292,7 @@ class AuditTombstoneLedger implements AuditTombstoneLedgerInterface {
 	 */
 	private function verifyEntry(array $walk, array $row): array {
 		$keyed = self::isTrue(value: ($row['keyed'] ?? false));
-		$downgraded = ($keyed === false && $walk['seenKeyed'] === true);
-		$unverifiable = ($keyed === true && $this->canKey() === false);
-		if ($downgraded === true || $unverifiable === true
-			|| (string)$row['previous_hash'] !== $walk['previousHash']
-			|| $this->link(previousHash: $walk['previousHash'], entry: self::entryOf(row: $row), keyed: $keyed) !== (string)$row['hash']
-		) {
+		if ($this->breaksChain(walk: $walk, row: $row, keyed: $keyed) === true) {
 			$walk['brokenAt'] = (int)$row['id'];
 			return $walk;
 		}
@@ -275,6 +306,24 @@ class AuditTombstoneLedger implements AuditTombstoneLedgerInterface {
 
 		return $walk;
 	}//end verifyEntry()
+
+	/**
+	 * Whether a row breaks the chain: a keyed-to-unkeyed downgrade, a keyed row
+	 * this instance cannot check, a wrong back link or a wrong hash.
+	 *
+	 * @param array<string, mixed> $walk  The walk so far.
+	 * @param array<string, mixed> $row   The ledger row.
+	 * @param bool                 $keyed Whether the row is keyed.
+	 *
+	 * @return bool
+	 */
+	private function breaksChain(array $walk, array $row, bool $keyed): bool {
+		$downgraded = ($keyed === false && $walk['seenKeyed'] === true);
+		$unverifiable = ($keyed === true && $this->canKey() === false);
+		return $downgraded === true || $unverifiable === true
+			|| (string)$row['previous_hash'] !== $walk['previousHash']
+			|| $this->link(previousHash: $walk['previousHash'], entry: self::entryOf(row: $row), keyed: $keyed) !== (string)$row['hash'];
+	}//end breaksChain()
 
 	/**
 	 * Append entries for the given rows onto the ledger head; the caller holds the lock.
@@ -294,16 +343,24 @@ class AuditTombstoneLedger implements AuditTombstoneLedgerInterface {
 
 		ksort($hashesById);
 		$known = $this->entriesFor(auditIds: array_keys($hashesById));
+		return $this->chain(fresh: array_diff_key($hashesById, $known), reason: $reason);
+	}//end append()
+
+	/**
+	 * Link each fresh audit hash onto the head of the ledger, in id order.
+	 *
+	 * @param array<int, string> $fresh  Audit hashes by audit id, none in the ledger yet.
+	 * @param string             $reason Why the rows were purged.
+	 *
+	 * @return int The number of entries appended.
+	 */
+	private function chain(array $fresh, string $reason): int {
 		$previousHash = $this->headHash();
 		$keyed = $this->canKey();
 		$purgedAt = gmdate('Y-m-d H:i:s');
 		$appended = 0;
 
-		foreach ($hashesById as $auditId => $auditHash) {
-			if (isset($known[$auditId]) === true) {
-				continue;
-			}
-
+		foreach ($fresh as $auditId => $auditHash) {
 			$entry = ['auditHash' => $auditHash, 'auditId' => (int)$auditId, 'purgedAt' => $purgedAt, 'reason' => $reason];
 			$hash = $this->link(previousHash: $previousHash, entry: $entry, keyed: $keyed);
 			$this->insertEntry(entry: $entry, keyed: $keyed, previousHash: $previousHash, hash: $hash);
@@ -312,7 +369,7 @@ class AuditTombstoneLedger implements AuditTombstoneLedgerInterface {
 		}
 
 		return $appended;
-	}//end append()
+	}//end chain()
 
 	/**
 	 * Write one ledger row.
@@ -326,18 +383,15 @@ class AuditTombstoneLedger implements AuditTombstoneLedgerInterface {
 	 */
 	private function insertEntry(array $entry, bool $keyed, string $previousHash, string $hash): void {
 		$qb = $this->db->getQueryBuilder();
-		$qb->insert(self::TABLE)
-			->values(
-				[
-					'audit_id' => $qb->createNamedParameter($entry['auditId'], IQueryBuilder::PARAM_INT),
-					'audit_hash' => $qb->createNamedParameter($entry['auditHash']),
-					'reason' => $qb->createNamedParameter($entry['reason']),
-					'purged_at' => $qb->createNamedParameter($entry['purgedAt']),
-					'keyed' => $qb->createNamedParameter($keyed, IQueryBuilder::PARAM_BOOL),
-					'previous_hash' => $qb->createNamedParameter($previousHash),
-					'hash' => $qb->createNamedParameter($hash),
-				]
-			);
+		$qb->insert(self::TABLE)->values([
+			'audit_id' => $qb->createNamedParameter($entry['auditId'], IQueryBuilder::PARAM_INT),
+			'audit_hash' => $qb->createNamedParameter($entry['auditHash']),
+			'reason' => $qb->createNamedParameter($entry['reason']),
+			'purged_at' => $qb->createNamedParameter($entry['purgedAt']),
+			'keyed' => $qb->createNamedParameter($keyed, IQueryBuilder::PARAM_BOOL),
+			'previous_hash' => $qb->createNamedParameter($previousHash),
+			'hash' => $qb->createNamedParameter($hash),
+		]);
 		$qb->executeStatement();
 	}//end insertEntry()
 

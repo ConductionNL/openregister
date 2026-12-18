@@ -51,6 +51,12 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\FlowRunStep
  * @uses   \OCA\OpenRegister\Service\Flow\FlowStepHistory
  * @uses \OCA\OpenRegister\Service\Flow\FlowStepOutcome
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditActor
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditChange
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditFlowHop
+ * @uses \OCA\OpenRegister\Db\Flow\FlowSelection
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class FlowHopAuditTest extends TestCase {
 

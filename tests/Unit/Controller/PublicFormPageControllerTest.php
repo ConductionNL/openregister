@@ -42,6 +42,7 @@ use ReflectionMethod;
  * @covers \OCA\OpenRegister\Controller\PublicFormPageController
  * @uses \OCA\OpenRegister\Middleware\Support\ApiPathAliases
  * @uses \OCA\OpenRegister\Middleware\Support\StandardProtocolPaths
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class PublicFormPageControllerTest extends TestCase {
 
@@ -159,7 +160,7 @@ class PublicFormPageControllerTest extends TestCase {
 	 */
 	public function testThePageIsRoutedWithItsTemplateAndScript(): void {
 		$root = dirname(__DIR__, 3);
-		$routes = require $root . '/appinfo/routes.php';
+		$routes = \OCA\OpenRegister\Tests\Unit\Support\DeclaredRoutes::expanded();
 		$found = array_values(array_filter($routes['routes'], static fn (array $route): bool => $route['name'] === 'publicFormPage#show'));
 
 		$this->assertSame([['name' => 'publicFormPage#show', 'url' => '/forms/{formId}', 'verb' => 'GET']], $found);

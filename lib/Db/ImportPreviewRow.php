@@ -240,6 +240,7 @@ class ImportPreviewRow extends Entity implements JsonSerializable {
 	 *
 	 * @return array<string, mixed> The serialised row.
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return array_merge(
 			(new TypedFieldsJson())->renamed(

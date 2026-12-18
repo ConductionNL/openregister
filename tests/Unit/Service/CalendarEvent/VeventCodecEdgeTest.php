@@ -36,6 +36,7 @@ use OCA\OpenRegister\Service\CalendarEvent\CalendarObjectAddress;
  * @covers \OCA\OpenRegister\Service\CalendarEvent\VeventCodec
  * @uses \OCA\OpenRegister\Service\CalendarEvent\VeventDraft
  * @uses \OCA\OpenRegister\Service\CalendarEvent\CalendarObjectAddress
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class VeventCodecEdgeTest extends TestCase
 {

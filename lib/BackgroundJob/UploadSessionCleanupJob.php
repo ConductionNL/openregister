@@ -69,6 +69,7 @@ class UploadSessionCleanupJob extends TimedJob {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-3-2
 	 */
+	#[\Override]
 	protected function run(mixed $argument): void {
 		try {
 			$removed = $this->uploads->removeExpired();

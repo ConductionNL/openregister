@@ -19,21 +19,18 @@ only.
 - **GIVEN** an organisation the caller may read but not update
 - **WHEN** the caller gives a person a role on it
 - **THEN** the answer is 403 and the organisation holds no new party
-- @e2e exclude {authorization behaviour, covered by unit tests on the controller}
 
 #### Scenario: a reader cannot unlink a party or replace the primary party
 
 - **GIVEN** an organisation with a main contact, which the caller may read but not update
 - **WHEN** the caller takes the main contact off, or names another primary party
 - **THEN** each answer is 403 and the organisation's parties are unchanged
-- @e2e exclude {authorization behaviour, covered by unit tests on the controller}
 
 #### Scenario: an editor links a party
 
 - **GIVEN** an organisation the caller may update
 - **WHEN** the caller gives a person the role `chair` on it
 - **THEN** the answer is 201 with the link
-- @e2e exclude {authorization behaviour, covered by unit tests on the controller}
 
 ### Requirement: A party kind names its identity shapes
 
@@ -81,7 +78,6 @@ schema does not accept SHALL be refused, naming the kind.
 - **GIVEN** a schema that accepts only the party kind `organisation`
 - **WHEN** a party of kind `person` is added to one of its objects
 - **THEN** the write is refused and the message names the kind
-- @e2e exclude {validator behaviour, covered by unit tests}
 
 #### Scenario: the primary party is replaced and the change is recorded
 
@@ -102,7 +98,6 @@ that party rather than creating a second party.
 - **GIVEN** a party with no account and one correspondence address
 - **WHEN** an outbound message is addressed to that party
 - **THEN** the message is delivered to the correspondence address
-- @e2e exclude {delivery path, covered by unit tests with a mail fixture}
 
 #### Scenario: a second address resolves to the same party
 
@@ -115,7 +110,6 @@ that party rather than creating a second party.
 - **GIVEN** an organisation party A whose parent is organisation B
 - **WHEN** B is given A as its parent
 - **THEN** the write is refused naming the cycle
-- @e2e exclude {tree guard, covered by unit tests}
 
 ### Requirement: An indicator on a party declares its effect and is honoured (REQ-PRM-003)
 
@@ -155,7 +149,6 @@ the refused attempt to the audit trail with the actor and the query.
 - **GIVEN** the refusal above
 - **WHEN** an administrator reads the audit trail
 - **THEN** one entry names the actor, the query and the cap
-- @e2e exclude {audit assertion, covered by unit tests}
 
 ### Requirement: A party schema may declare a shipped profile
 
@@ -175,7 +168,6 @@ does not ship. The report SHALL be a warning: the schema SHALL be saved and its 
 - **AND** the schema declares every property of the profile with the profile's types
 - **WHEN** the schema is saved
 - **THEN** the party annotation check reports nothing
-- @e2e exclude {save-time validator, covered by unit tests}
 
 #### Scenario: A drifted officer field is named by its path
 
@@ -184,21 +176,18 @@ does not ship. The report SHALL be a warning: the schema SHALL be saved and its 
 - **WHEN** the schema is saved
 - **THEN** the check reports `party.profile-type-mismatch` naming `officers[].since`
 - **AND** the schema is saved with its party annotation
-- @e2e exclude {save-time validator, covered by unit tests}
 
 #### Scenario: A missing profile property is named
 
 - **GIVEN** a party schema declaring `profile: "registered-organisation"` without a `beneficialOwners` property
 - **WHEN** the schema is saved
 - **THEN** the check reports `party.profile-missing-property` naming `beneficialOwners`
-- @e2e exclude {save-time validator, covered by unit tests}
 
 #### Scenario: An unknown profile is named
 
 - **GIVEN** a party schema declaring `profile: "chamber"`
 - **WHEN** the schema is saved
 - **THEN** the check reports `party.unknown-profile` naming `chamber`
-- @e2e exclude {save-time validator, covered by unit tests}
 
 #### Scenario: Adding the profile to an existing schema is compatible
 
@@ -206,4 +195,3 @@ does not ship. The report SHALL be a warning: the schema SHALL be saved and its 
 - **WHEN** an app adds the profile's properties to it
 - **THEN** the schema diff classifies every change as compatible, because no profile property is required and no
   existing property changes
-- @e2e exclude {schema diff behaviour, covered by the profile's own test that it requires nothing}

@@ -86,6 +86,7 @@ class TemporalCalculationSweepService implements TemporalCalculationSweepService
 	 * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-deadline-escalation/spec.md
 	 *   (Scenario: Untouched case crosses the reminder tier)
 	 */
+	#[\Override]
 	public function runSweep(): array {
 		$summary = $this->emptySummary();
 		$schemas = $this->scan->schemas();

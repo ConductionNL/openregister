@@ -45,6 +45,7 @@ use ReflectionClass;
  * @uses \OCA\OpenRegister\Search\Service\Geo\GetFeatureRequest
  * @uses \OCA\OpenRegister\Service\Geo\GeocodeOptions
  * @uses \OCA\OpenRegister\Search\Service\Geo\SpatialFilter
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ObjectsControllerGeoRoutesGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/objects-geo-routes-golden.json';
@@ -214,7 +215,7 @@ class ObjectsControllerGeoRoutesGoldenTest extends TestCase {
 		$request->method('getParams')->willReturn($case['params']);
 
 		$listing = $this->createMock(ObjectListingInterface::class);
-		$listing->method('scopedListing')->willReturnCallback(function (string $register, string $schema) use ($case): JSONResponse {
+		$listing->method('renderScopedListing')->willReturnCallback(function (string $register, string $schema) use ($case): JSONResponse {
 			$this->calls[] = ['index' => [$register, $schema]];
 			return new JSONResponse(data: $case['listing'] ?? []);
 		});

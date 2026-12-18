@@ -62,6 +62,8 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Object\ExactDecimalSchemaParser
  * @uses \OCA\OpenRegister\Service\Object\ExactMultipleOfKeywordParser
  * @uses \OCA\OpenRegister\Service\Object\ExactMultipleOfParsers
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses \OCA\OpenRegister\Service\Configuration\ImportHandlerServices
  */
 class ImportHandlerSchemaShapeTest extends TestCase {
 
@@ -77,17 +79,19 @@ class ImportHandlerSchemaShapeTest extends TestCase {
 				schemas: $this->createMock(SchemaMapper::class),
 				tables: $this->createMock(MagicMapper::class)
 			),
-			records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
-				configurations: $this->createMock(ConfigurationMapper::class),
-				mappings: $this->createMock(MappingMapper::class),
-				appConfig: $this->createMock(IAppConfig::class)
-			),
-			schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(
-				shapeValidator: new OasRequestValidator()
-			),
-			logger: $this->createMock(LoggerInterface::class),
-			appDataPath: '/tmp',
-			objectService: $this->createMock(ObjectService::class)
+			services: new \OCA\OpenRegister\Service\Configuration\ImportHandlerServices(
+				records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
+					configurations: $this->createMock(ConfigurationMapper::class),
+					mappings: $this->createMock(MappingMapper::class),
+					appConfig: $this->createMock(IAppConfig::class)
+				),
+				schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(
+					shapeValidator: new OasRequestValidator()
+				),
+				objectService: $this->createMock(ObjectService::class),
+				appDataPath: '/tmp',
+				logger: $this->createMock(LoggerInterface::class)
+			)
 		);
 	}//end handler()
 

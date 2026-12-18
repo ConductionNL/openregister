@@ -16,7 +16,11 @@
  *
  * @type {string[]}
  */
-const PRESENTATION_PATHS = ['kanban.groupByField', 'calendar.dateField', 'calendar.endDateField']
+const PRESENTATION_PATHS = [
+	'kanban.groupByField',
+	'calendar.dateField',
+	'calendar.endDateField',
+]
 
 /**
  * A map of picker path to message, empty when the message names none.
@@ -43,5 +47,7 @@ export function presentationErrorsFrom(message) {
  * @spec openspec/changes/archive/2026-12-05-saved-view-presentation-picker/tasks.md#2.2
  */
 export function saveFailureMessage(error) {
-	return error?.body?.error || error?.response?.data?.error || error?.message || null
+	return (
+		error?.body?.error || error?.response?.data?.error || error?.message || null
+	)
 }

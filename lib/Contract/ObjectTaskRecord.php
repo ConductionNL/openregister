@@ -34,45 +34,132 @@ use DateTimeImmutable;
 class ObjectTaskRecord {
 
 	/**
+	 * The task uuid.
+	 *
+	 * @var string
+	 */
+	public readonly string $uuid;
+
+	/**
+	 * The task title.
+	 *
+	 * @var string
+	 */
+	public readonly string $title;
+
+	/**
+	 * The step of the app's chain this task stands for.
+	 *
+	 * @var string|null
+	 */
+	public readonly ?string $workflowStepId;
+
+	/**
+	 * The lifecycle state.
+	 *
+	 * @var string
+	 */
+	public readonly string $state;
+
+	/**
+	 * Whether the task is finished.
+	 *
+	 * @var boolean
+	 */
+	public readonly bool $isTerminal;
+
+	/**
+	 * The completion outcome, once finished.
+	 *
+	 * @var string|null
+	 */
+	public readonly ?string $outcome;
+
+	/**
+	 * Who holds the task now.
+	 *
+	 * @var string|null
+	 */
+	public readonly ?string $assignee;
+
+	/**
+	 * Who finished it.
+	 *
+	 * @var string|null
+	 */
+	public readonly ?string $decidedBy;
+
+	/**
+	 * The original performer of a delegated task.
+	 *
+	 * @var string|null
+	 */
+	public readonly ?string $onBehalfOf;
+
+	/**
+	 * The authority a delegation relied on.
+	 *
+	 * @var string|null
+	 */
+	public readonly ?string $mandate;
+
+	/**
+	 * When it was finished.
+	 *
+	 * @var DateTimeImmutable|null
+	 */
+	public readonly ?DateTimeImmutable $decidedAt;
+
+	/**
+	 * When it was created.
+	 *
+	 * @var DateTimeImmutable|null
+	 */
+	public readonly ?DateTimeImmutable $createdAt;
+
+	/**
+	 * The kind of work, such as `advice`; null for an unkinded task.
+	 *
+	 * @var string|null
+	 */
+	public readonly ?string $kind;
+
+	/**
+	 * When it is due.
+	 *
+	 * @var DateTimeImmutable|null
+	 */
+	public readonly ?DateTimeImmutable $dueAt;
+
+	/**
+	 * What the creator stored on the task, handed back as stored (the engine never interprets it).
+	 *
+	 * @var array<string,mixed>
+	 */
+	public readonly array $metadata;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param string                 $uuid           The task uuid.
-	 * @param string                 $title          The task title.
-	 * @param string|null            $workflowStepId The step of the app's chain this task stands for.
-	 * @param string                 $state          The lifecycle state.
-	 * @param bool                   $isTerminal     Whether the task is finished.
-	 * @param string|null            $outcome        The completion outcome, once finished.
-	 * @param string|null            $assignee       Who holds the task now.
-	 * @param string|null            $decidedBy      Who finished it.
-	 * @param string|null            $onBehalfOf     The original performer of a delegated task.
-	 * @param string|null            $mandate        The authority a delegation relied on.
-	 * @param DateTimeImmutable|null $decidedAt      When it was finished.
-	 * @param DateTimeImmutable|null $createdAt      When it was created.
-	 * @param string|null            $kind           The kind of work, such as `advice`; null for an unkinded task.
-	 * @param DateTimeImmutable|null $dueAt          When it is due.
-	 * @param array<string,mixed>    $metadata       What the creator stored on the task, handed back as stored (the engine never interprets it).
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A record field, not a mode switch.
-	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) One field per published column.
+	 * @param ObjectTaskFields $fields The task's published columns.
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-consuming-app-reads-the-tasks-on-its-object
 	 */
-	public function __construct(
-		public readonly string $uuid,
-		public readonly string $title,
-		public readonly ?string $workflowStepId,
-		public readonly string $state,
-		public readonly bool $isTerminal,
-		public readonly ?string $outcome=null,
-		public readonly ?string $assignee=null,
-		public readonly ?string $decidedBy=null,
-		public readonly ?string $onBehalfOf=null,
-		public readonly ?string $mandate=null,
-		public readonly ?DateTimeImmutable $decidedAt=null,
-		public readonly ?DateTimeImmutable $createdAt=null,
-		public readonly ?string $kind=null,
-		public readonly ?DateTimeImmutable $dueAt=null,
-		public readonly array $metadata=[],
-	) {
+	public function __construct(ObjectTaskFields $fields) {
+		$this->uuid = $fields->uuid;
+		$this->title = $fields->title;
+		$this->workflowStepId = $fields->workflowStepId;
+		$this->state = $fields->state;
+		$this->isTerminal = $fields->isTerminal;
+		$this->outcome = $fields->outcome;
+		$this->assignee = $fields->assignee;
+		$this->decidedBy = $fields->decidedBy;
+		$this->onBehalfOf = $fields->onBehalfOf;
+		$this->mandate = $fields->mandate;
+		$this->decidedAt = $fields->decidedAt;
+		$this->createdAt = $fields->createdAt;
+		$this->kind = $fields->kind;
+		$this->dueAt = $fields->dueAt;
+		$this->metadata = $fields->metadata;
 	}//end __construct()
 }//end class

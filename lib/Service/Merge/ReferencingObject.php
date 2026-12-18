@@ -42,4 +42,26 @@ final readonly class ReferencingObject {
 		public array $data,
 	) {
 	}//end __construct()
+
+	/**
+	 * The move of one of this object's fields from its value before to after.
+	 *
+	 * @param string $path   The field that moves.
+	 * @param mixed  $before The field's value now.
+	 * @param mixed  $after  The field's value once relinked.
+	 *
+	 * @return ReferenceMove
+	 *
+	 * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
+	 */
+	public function moveOf(string $path, mixed $before, mixed $after): ReferenceMove {
+		return new ReferenceMove(
+			objectUuid: $this->uuid,
+			register: $this->register,
+			schema: $this->schema,
+			path: $path,
+			before: $before,
+			after: $after
+		);
+	}//end moveOf()
 }//end class

@@ -84,7 +84,7 @@ final class ReferrersRecipientValidator {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function ofErrors(RecipientEntry $entry): array {
-		if (is_array($entry->recipient) === false || array_key_exists('of', $entry->recipient) === false) {
+		if ($this->hasOf(entry: $entry) === false) {
 			return [];
 		}
 
@@ -93,14 +93,35 @@ final class ReferrersRecipientValidator {
 			return [];
 		}
 
-		$named = '';
-		if (is_scalar($property) === true) {
-			$named = (string)$property;
-		}
-
-		$detail = sprintf('kind=referrers of "%s" is not declared on the schema.', $named);
+		$detail = sprintf('kind=referrers of "%s" is not declared on the schema.', $this->nameOf(property: $property));
 		return [$entry->error(code: 'notification-recipient-referrers-bad-of', detail: $detail)];
 	}//end ofErrors()
+
+	/**
+	 * Whether the entry names an `of` at all.
+	 *
+	 * @param RecipientEntry $entry The entry.
+	 *
+	 * @return bool
+	 */
+	private function hasOf(RecipientEntry $entry): bool {
+		return is_array($entry->recipient) === true && array_key_exists('of', $entry->recipient) === true;
+	}//end hasOf()
+
+	/**
+	 * The named `of` as text for the error, or '' when it is no scalar.
+	 *
+	 * @param mixed $property The declared `of`.
+	 *
+	 * @return string
+	 */
+	private function nameOf(mixed $property): string {
+		if (is_scalar($property) === true) {
+			return (string)$property;
+		}
+
+		return '';
+	}//end nameOf()
 
 	/**
 	 * Errors for the nested `recipients`: a non-empty list, no `referrers`, each entry well-formed.
@@ -118,7 +139,7 @@ final class ReferrersRecipientValidator {
 
 		$errors = [];
 		foreach ($recipients as $index => $recipient) {
-			if (is_array($recipient) === true && ($recipient['kind'] ?? null) === self::KIND) {
+			if ($this->isReferrersBlock(recipient: $recipient) === true) {
 				$detail   = sprintf('kind=referrers recipients[%s] may not be another referrers block.', (string)$index);
 				$errors[] = $entry->error(code: 'notification-recipient-referrers-nested', detail: $detail);
 				continue;
@@ -129,4 +150,15 @@ final class ReferrersRecipientValidator {
 
 		return $errors;
 	}//end nestedErrors()
+
+	/**
+	 * Whether a nested recipient is itself a referrers block.
+	 *
+	 * @param mixed $recipient The nested recipient.
+	 *
+	 * @return bool
+	 */
+	private function isReferrersBlock(mixed $recipient): bool {
+		return is_array($recipient) === true && ($recipient['kind'] ?? null) === self::KIND;
+	}//end isReferrersBlock()
 }//end class

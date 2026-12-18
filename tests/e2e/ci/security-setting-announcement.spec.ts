@@ -171,7 +171,10 @@ test.describe('a security setting change is announced', () => {
 		// as a secret (the search-index password went with the SOLR settings).
 		const LLM = '/index.php/apps/openregister/api/settings/llm'
 		const before = await admin.get(LLM)
-		expect(before.ok(), `reading the LLM settings failed: ${await before.text()}`).toBeTruthy()
+		expect(
+			before.ok(),
+			`reading the LLM settings failed: ${await before.text()}`,
+		).toBeTruthy()
 		const previousKey = String((await before.json()).openaiConfig?.apiKey ?? '')
 
 		try {
@@ -186,14 +189,18 @@ test.describe('a security setting change is announced', () => {
 			const announced = await expect
 				.poll(
 					async () =>
-						(await announcementsFor(admin, 'llm.openaiConfig.apiKey')).length,
+						(await announcementsFor(admin, 'llm.openaiConfig.apiKey'))
+							.length,
 					{
 						timeout: 15000,
 					},
 				)
 				.toBeGreaterThan(0)
 				.then(
-					async () => (await announcementsFor(admin, 'llm.openaiConfig.apiKey'))[0],
+					async () =>
+						(
+							await announcementsFor(admin, 'llm.openaiConfig.apiKey')
+						)[0],
 				)
 
 			const text = `${announced.subject ?? ''} ${announced.message ?? ''}`
@@ -213,7 +220,9 @@ test.describe('a security setting change is announced', () => {
 				'the credential is stored in the notification',
 			).not.toContain(SECRET)
 		} finally {
-			await admin.patch(LLM, { data: { openaiConfig: { apiKey: previousKey } } })
+			await admin.patch(LLM, {
+				data: { openaiConfig: { apiKey: previousKey } },
+			})
 		}
 	})
 

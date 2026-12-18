@@ -103,6 +103,7 @@ class ReadStateService implements ReadStateServiceInterface, ObjectUnreadMarkerI
 	 *
 	 * @spec openspec/specs/object-read-state/spec.md
 	 */
+	#[\Override]
 	public function callerUid(): ?string {
 		return $this->userSession->getUser()?->getUID();
 
@@ -123,6 +124,7 @@ class ReadStateService implements ReadStateServiceInterface, ObjectUnreadMarkerI
 	 *
 	 * @spec openspec/specs/object-read-state/spec.md#requirement-an-object-carries-a-read-state-per-user-req-ors-001
 	 */
+	#[\Override]
 	public function markRead(AddressedObject $target, ?string $subResource = null): ObjectReadState {
 		$now = new DateTime();
 
@@ -155,6 +157,7 @@ class ReadStateService implements ReadStateServiceInterface, ObjectUnreadMarkerI
 	 *
 	 * @spec openspec/specs/object-read-state/spec.md#requirement-an-object-carries-a-read-state-per-user-req-ors-001
 	 */
+	#[\Override]
 	public function markUnread(ObjectEntity $object): bool {
 		$uid = $this->requireCaller();
 		$uuid = $this->requireUuid(object: $object);
@@ -181,6 +184,7 @@ class ReadStateService implements ReadStateServiceInterface, ObjectUnreadMarkerI
 	 *
 	 * @spec openspec/specs/object-read-state/spec.md#requirement-an-object-carries-a-read-state-per-user-req-ors-001
 	 */
+	#[\Override]
 	public function readStateFor(ObjectEntity $object, ?string $userId = null): ?ObjectReadState {
 		$uid = $this->requireCaller();
 		$this->refuseAnotherUser(userId: $userId, uid: $uid);
@@ -220,6 +224,7 @@ class ReadStateService implements ReadStateServiceInterface, ObjectUnreadMarkerI
 	 *
 	 * @spec openspec/specs/object-read-state/spec.md#requirement-unread-is-a-filter-and-a-badge-resolved-in-the-query-req-ors-002
 	 */
+	#[\Override]
 	public function isUnreadForCaller(string $objectUuid): bool {
 		if ($objectUuid === '') {
 			return false;
@@ -247,6 +252,7 @@ class ReadStateService implements ReadStateServiceInterface, ObjectUnreadMarkerI
 	 *
 	 * @spec openspec/specs/object-read-state/spec.md#requirement-unread-is-a-filter-and-a-badge-resolved-in-the-query-req-ors-002
 	 */
+	#[\Override]
 	public function primeUnreadMarkers(array $objectUuids): void {
 		$uid = $this->callerUid();
 		$wanted = array_values(
@@ -289,6 +295,7 @@ class ReadStateService implements ReadStateServiceInterface, ObjectUnreadMarkerI
 	 *
 	 * @spec openspec/specs/object-read-state/spec.md#requirement-unread-is-a-filter-and-a-badge-resolved-in-the-query-req-ors-002
 	 */
+	#[\Override]
 	public function unreadCounts(ObjectEntity $object): array {
 		$uid = $this->callerUid();
 		$uuid = (string)$object->getUuid();
@@ -317,6 +324,7 @@ class ReadStateService implements ReadStateServiceInterface, ObjectUnreadMarkerI
 	 *
 	 * @spec openspec/specs/object-read-state/spec.md#requirement-an-object-carries-a-read-state-per-user-req-ors-001
 	 */
+	#[\Override]
 	public function invalidate(string $objectUuid, ?string $actorUid = null): int {
 		if ($objectUuid === '') {
 			return 0;
@@ -344,6 +352,7 @@ class ReadStateService implements ReadStateServiceInterface, ObjectUnreadMarkerI
 	 *
 	 * @spec openspec/specs/object-read-state/spec.md
 	 */
+	#[\Override]
 	public function cleanupForObject(string $objectUuid): int {
 		if ($objectUuid === '') {
 			return 0;

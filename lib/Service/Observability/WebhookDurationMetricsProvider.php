@@ -68,6 +68,7 @@ final class WebhookDurationMetricsProvider implements IMetricsProvider {
 	 *
 	 * @spec openspec/specs/production-observability/spec.md
 	 */
+	#[\Override]
 	public function metrics(): array {
 		try {
 			$stats = $this->logs->deliveryDurationStats(boundsMs: self::BUCKETS_MS);

@@ -101,7 +101,7 @@ use OCA\OpenRegister\Service\Operations\JobScheduleServiceInterface;
 use OCA\OpenRegister\Service\Operations\MaintenanceModeService;
 use OCA\OpenRegister\Service\Operations\MaintenanceModeServiceInterface;
 use OCA\OpenRegister\Service\Operations\MovedJobState;
-use OCA\OpenRegister\Service\Operations\MovedJobStateInterface;
+use OCA\OpenRegister\Kernel\Contracts\Configuration\MovedJobStateInterface;
 use OCA\OpenRegister\Service\Operations\OperationsJobsService;
 use OCA\OpenRegister\Service\Operations\OperationsJobsServiceInterface;
 use OCA\OpenRegister\Service\Operations\SupportBundleService;
@@ -118,7 +118,6 @@ use OCA\OpenRegister\Listener\RedactionPolicyCacheListener;
 use OCA\OpenRegister\Service\RecordTemplate\RecordTemplateService;
 use OCA\OpenRegister\Service\RecordTemplate\RecordTemplateStoreInterface;
 use OCA\OpenRegister\Service\RedactionPolicy\DetectionPatternSourceInterface;
-use OCA\OpenRegister\Service\Settings\ArchivalSettingsReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\TranslationBindingInterface;
 use OCA\OpenRegister\Service\Translation\TranslationBindingDescription;
 use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
@@ -128,6 +127,7 @@ use OCA\OpenRegister\Service\ShippedBaseline\ShippedBaselineResetServiceInterfac
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedConflictService;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedConflictServiceInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 
 /**
  * Registers each contract as an alias of the service that implements it.
@@ -156,7 +156,6 @@ final class ContractBindings {
 		WholeSetExportActionInterface::class => ExportWholeSetAction::class,
 		\OCA\OpenRegister\BulkAction\SelectionExportActionInterface::class => \OCA\OpenRegister\BulkAction\ExportSelectionAction::class,
 		AppSettingsInterface::class => SettingsService::class,
-		ArchivalSettingsReaderInterface::class => ObjectRetentionHandler::class,
 		\OCA\OpenRegister\Kernel\Contracts\Compliance\ArchivalSettingsInterface::class => ObjectRetentionHandler::class,
 		\OCA\OpenRegister\Kernel\Contracts\ExportKeySealersInterface::class => \OCA\OpenRegister\Service\Exchange\ExportKeySealers::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\FileSettingsReaderInterface::class => \OCA\OpenRegister\Service\Settings\FileSettingsHandler::class,
@@ -173,19 +172,14 @@ final class ContractBindings {
 		DeploymentPreviewServiceInterface::class => DeploymentPreviewService::class,
 		DeploymentServiceInterface::class => DeploymentService::class,
 		\OCA\OpenRegister\Kernel\Contracts\PromotionLandingInterface::class => \OCA\OpenRegister\Service\ConfigurationDeployment\PromotionLanding::class,
-		\OCA\OpenRegister\Kernel\Contracts\Configuration\SeedDirectoryInterface::class => \OCA\OpenRegister\Service\Configuration\SeedDirectoryImporter::class,
+		\OCA\OpenRegister\Kernel\Contracts\Configuration\SeedDirectoryInterface::class
+			=> \OCA\OpenRegister\Service\Configuration\SeedDirectoryImporter::class,
 		ShippedBaselineResetServiceInterface::class => ShippedBaselineResetService::class,
 		ShippedConflictServiceInterface::class => ShippedConflictService::class,
 		MaintenanceModeServiceInterface::class => MaintenanceModeService::class,
 		\OCA\OpenRegister\Service\Operations\MaintenanceModeHoldInterface::class => MaintenanceModeService::class,
 		RecordTemplateStoreInterface::class => RecordTemplateService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\AuditEntryWriterInterface::class => \OCA\OpenRegister\Service\Audit\AuditEntryWriter::class,
-		\OCA\OpenRegister\Kernel\Contracts\Core\AccessLinkUseRecorderInterface::class => \OCA\OpenRegister\Service\Audit\AccessLinkUseRecorder::class,
-		\OCA\OpenRegister\Kernel\Contracts\Core\SchemaAccessChangeLogInterface::class => \OCA\OpenRegister\Service\AuthorizationAuditService::class,
-		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectTrailReaderInterface::class => \OCA\OpenRegister\Service\Audit\ObjectTrailReader::class,
-		\OCA\OpenRegister\Service\TenantKeyRotationInterface::class => \OCA\OpenRegister\Service\TenantKeyService::class,
-		\OCA\OpenRegister\Service\TmloServiceInterface::class => \OCA\OpenRegister\Service\TmloService::class,
-		\OCA\OpenRegister\Service\SchemaTeardownInterface::class => \OCA\OpenRegister\Service\SchemaDeletionService::class,
 		BulkTranslationServiceInterface::class => BulkTranslationService::class,
 		ConsistencyCheckServiceInterface::class => ConsistencyCheckService::class,
 		ConsistencyRepairServiceInterface::class => ConsistencyRepairService::class,
@@ -204,6 +198,10 @@ final class ContractBindings {
 		FederatedConfigAccessInterface::class => FederatedConfigAccess::class,
 		RegisterBundleBindingInterface::class => RegisterBundleBinding::class,
 		GitHubClientInterface::class => GitHubHandler::class,
+		\OCA\OpenRegister\Kernel\Contracts\GitHub\GitHubFilesInterface::class => GitHubHandler::class,
+		\OCA\OpenRegister\Kernel\Contracts\GitHub\GitHubIssuesInterface::class => GitHubHandler::class,
+		\OCA\OpenRegister\Kernel\Contracts\GitHub\GitHubRepositoriesInterface::class => GitHubHandler::class,
+		\OCA\OpenRegister\Kernel\Contracts\GitHub\GitHubTokensInterface::class => GitHubHandler::class,
 		\OCA\OpenRegister\Service\Configuration\GitHubGuardsInterface::class
 			=> \OCA\OpenRegister\Service\Configuration\GitHubGuards::class,
 		\OCA\OpenRegister\Service\Configuration\GitHubRequestValidatorInterface::class
@@ -223,6 +221,7 @@ final class ContractBindings {
 		\OCA\OpenRegister\Service\MigrationPack\MigrationPackRequestReaderInterface::class
 			=> \OCA\OpenRegister\Service\MigrationPack\MigrationPackRequestReader::class,
 		MigrationPackServiceInterface::class => MigrationPackService::class,
+		\OCA\OpenRegister\Kernel\Contracts\Configuration\BuiltinMigrationPacksInterface::class => MigrationPackService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\MigrationPackDefinitionsInterface::class
 			=> \OCA\OpenRegister\Service\MigrationPack\MigrationPackDefinitions::class,
 		MigrationServiceInterface::class => MigrationService::class,
@@ -251,6 +250,8 @@ final class ContractBindings {
 		\OCA\OpenRegister\Service\ExampleSet\ExampleSetDailyRefreshInterface::class => \OCA\OpenRegister\Service\ExampleSet\ExampleSetDailyRefresh::class,
 		\OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogueInterface::class => \OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogue::class,
 		\OCA\OpenRegister\Service\ExampleSet\ExampleSetDailyMarksInterface::class => \OCA\OpenRegister\Service\ExampleSet\ExampleSetDailyRefresh::class,
+		\OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminServiceInterface::class => \OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminService::class,
+		\OCA\OpenRegister\Kernel\Contracts\ExampleSetListingInterface::class => \OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminService::class,
 		ExampleSetTimelineRowsInterface::class => ExampleSetTimelineEntries::class,
 		ExampleSetViewRowsInterface::class => ExampleSetViews::class,
 		ConfigurationServiceInterface::class => ConfigurationService::class,
@@ -280,7 +281,7 @@ final class ContractBindings {
 	 */
 	public static function register(IRegistrationContext $context): void {
 		foreach (self::BINDINGS as $contract => $service) {
-			$context->registerServiceAlias($contract, $service);
+			DirectServiceAliases::alias(context: $context, alias: $contract, target: $service);
 		}
 	}//end register()
 }//end class

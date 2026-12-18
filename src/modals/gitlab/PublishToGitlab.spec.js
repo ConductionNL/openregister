@@ -18,7 +18,9 @@ jest.mock('@nextcloud/vue', () => ({
 	NcNoteCard: { name: 'NcNoteCard', template: '<div />' },
 	NcTextField: { name: 'NcTextField', template: '<input />' },
 }))
-jest.mock('../../services/requestToken.js', () => ({ withRequestToken: (init) => init }))
+jest.mock('../../services/requestToken.js', () => ({
+	withRequestToken: (init) => init,
+}))
 jest.mock('../../store/store.js', () => ({
 	navigationStore: { modal: 'publishConfigurationGitLab', setModal: jest.fn() },
 	configurationStore: {
@@ -27,13 +29,32 @@ jest.mock('../../store/store.js', () => ({
 	},
 }))
 
-const { navigationStore, configurationStore } = jest.requireMock('../../store/store.js')
+const { navigationStore, configurationStore } = jest.requireMock(
+	'../../store/store.js',
+)
 
 const stubs = {
-	NcDialog: { name: 'NcDialog', props: ['name'], template: '<div><slot /><slot name="actions" /></div>' },
-	NcNoteCard: { name: 'NcNoteCard', props: ['type'], template: '<div class="note" :data-type="type"><slot /></div>' },
-	NcTextField: { name: 'NcTextField', props: ['modelValue', 'label'], template: '<input />' },
-	NcButton: { name: 'NcButton', props: ['disabled', 'variant'], template: '<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>' },
+	NcDialog: {
+		name: 'NcDialog',
+		props: ['name'],
+		template: '<div><slot /><slot name="actions" /></div>',
+	},
+	NcNoteCard: {
+		name: 'NcNoteCard',
+		props: ['type'],
+		template: '<div class="note" :data-type="type"><slot /></div>',
+	},
+	NcTextField: {
+		name: 'NcTextField',
+		props: ['modelValue', 'label'],
+		template: '<input />',
+	},
+	NcButton: {
+		name: 'NcButton',
+		props: ['disabled', 'variant'],
+		template:
+			'<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
+	},
 	NcLoadingIcon: true,
 }
 
@@ -52,7 +73,9 @@ beforeEach(() => {
 describe('PublishToGitlab', () => {
 	it('names itself after GitLab and keeps Publish off until the repository names a project', async () => {
 		const wrapper = mountDialog()
-		expect(wrapper.findComponent({ name: 'NcDialog' }).props('name')).toBe('t:Publish configuration to GitLab')
+		expect(wrapper.findComponent({ name: 'NcDialog' }).props('name')).toBe(
+			't:Publish configuration to GitLab',
+		)
 		expect(wrapper.vm.canPublish).toBe(false)
 
 		await wrapper.setData({ repository: 'conduction' })
@@ -65,10 +88,18 @@ describe('PublishToGitlab', () => {
 	it('posts the configuration to GitLab, shows the file and refreshes the list', async () => {
 		global.fetch.mockResolvedValue({
 			ok: true,
-			json: async () => ({ success: true, message: 'Configuration published successfully to GitLab', file_url: 'https://gitlab.example/conduction/config/-/blob/main/zaken.json' }),
+			json: async () => ({
+				success: true,
+				message: 'Configuration published successfully to GitLab',
+				file_url:
+					'https://gitlab.example/conduction/config/-/blob/main/zaken.json',
+			}),
 		})
 		const wrapper = mountDialog()
-		await wrapper.setData({ repository: 'conduction/config', filePath: 'zaken.json' })
+		await wrapper.setData({
+			repository: 'conduction/config',
+			filePath: 'zaken.json',
+		})
 
 		await wrapper.vm.publish()
 		await flush()
@@ -77,14 +108,45 @@ describe('PublishToGitlab', () => {
 			'/index.php/apps/openregister/api/v1/configurations/9/publish/gitlab',
 			expect.objectContaining({ method: 'POST' }),
 		)
-		expect(JSON.parse(global.fetch.mock.calls[0][1].body)).toEqual({ namespace: 'conduction', project: 'config', branch: 'main', path: 'zaken.json' })
+		expect(JSON.parse(global.fetch.mock.calls[0][1].body)).toEqual({
+			namespace: 'conduction',
+			project: 'config',
+			branch: 'main',
+			path: 'zaken.json',
+		})
 		expect(wrapper.vm.successMessage).toContain('/-/blob/main/zaken.json')
 		expect(wrapper.vm.error).toBeNull()
 		expect(configurationStore.refreshConfigurationList).toHaveBeenCalled()
 	})
 
-	it('shows the server\'s refusal and refreshes nothing', async () => {
-		global.fetch.mockResolvedValue({ ok: false, json: async () => ({ error: 'Only local configurations can be published' }) })
+	it("shows only the server's message when it names no file", async () => {
+		global.fetch.mockResolvedValue({
+			ok: true,
+			json: async () => ({ success: true, message: 'Published' }),
+		})
+		const wrapper = mountDialog()
+		await wrapper.setData({ repository: 'conduction/config' })
+
+		await wrapper.vm.publish()
+		await flush()
+
+		expect(wrapper.vm.successMessage).toBe('Published')
+		expect(wrapper.vm.loading).toBe(false)
+	})
+
+	it('posts nothing while no project is named', async () => {
+		const wrapper = mountDialog()
+		await wrapper.vm.publish()
+		expect(global.fetch).not.toHaveBeenCalled()
+	})
+
+	it("shows the server's refusal and refreshes nothing", async () => {
+		global.fetch.mockResolvedValue({
+			ok: false,
+			json: async () => ({
+				error: 'Only local configurations can be published',
+			}),
+		})
 		const wrapper = mountDialog()
 		await wrapper.setData({ repository: 'conduction/config' })
 

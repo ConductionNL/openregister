@@ -17,52 +17,127 @@ jest.mock('@nextcloud/l10n', () => ({
 	translatePlural: (app, one, many, count) => `n:${count}:${many}`,
 }))
 jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: {} }))
-jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showSuccess: jest.fn() }))
+jest.mock('@nextcloud/dialogs', () => ({
+	showError: jest.fn(),
+	showSuccess: jest.fn(),
+}))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
-jest.mock('@nextcloud/vue', () => jest.requireActual('../../../tests/unit/support/ncGolden.js').ncLibrary())
+jest.mock('@nextcloud/vue', () =>
+	jest.requireActual('../../../tests/unit/support/ncGolden.js').ncLibrary(),
+)
 // The page mixes <script setup> and an options block; its compiled template
 // reads the library components through 'vue', as listActions.dom.golden.spec.js notes.
 jest.mock('vue', () => {
-	const nc = jest.requireActual('../../../tests/unit/support/ncGolden.js').ncLibrary()
-	const names = ['NcActionButton', 'NcActions', 'NcAppContent', 'NcCheckboxRadioSwitch', 'NcEmptyContent', 'NcLoadingIcon']
-	return { ...jest.requireActual('vue'), ...Object.fromEntries(names.map((name) => [name, nc[name]])) }
+	const nc = jest
+		.requireActual('../../../tests/unit/support/ncGolden.js')
+		.ncLibrary()
+	const names = [
+		'NcActionButton',
+		'NcActions',
+		'NcAppContent',
+		'NcCheckboxRadioSwitch',
+		'NcEmptyContent',
+		'NcLoadingIcon',
+	]
+	return {
+		...jest.requireActual('vue'),
+		...Object.fromEntries(names.map((name) => [name, nc[name]])),
+	}
 })
 jest.mock('@conduction/nextcloud-vue', () => {
-	const { CnDataTableStub } = jest.requireActual('../../../tests/unit/support/tableGolden.js')
+	const { CnDataTableStub } = jest.requireActual(
+		'../../../tests/unit/support/tableGolden.js',
+	)
 	// With rowClickToView a row click navigates (row-click) instead of selecting,
 	// as CnDataTable does; the stand-in's only row-driven emit is that select.
 	return {
 		__esModule: true,
 		CnDataTable: {
 			...CnDataTableStub,
-			props: { ...CnDataTableStub.props, rowClickToView: { type: Boolean, default: false } },
+			props: {
+				...CnDataTableStub.props,
+				rowClickToView: { type: Boolean, default: false },
+			},
 			render() {
 				const view = new Proxy(this, {
-					get: (target, key) => (key === '$emit' && target.rowClickToView
-						? (event, ...args) => target.$emit(event === 'select' ? 'row-click' : event, ...args)
-						: target[key]),
+					get: (target, key) =>
+						key === '$emit' && target.rowClickToView
+							? (event, ...args) =>
+									target.$emit(
+										event === 'select' ? 'row-click' : event,
+										...args,
+									)
+							: target[key],
 				})
 				return CnDataTableStub.render.call(view)
 			},
 		},
 	}
 })
-jest.mock('vue-material-design-icons/AlertCircle.vue', () => ({ __esModule: true, default: { name: 'AlertCircle', render: () => null } }))
-jest.mock('vue-material-design-icons/ApplicationCog.vue', () => ({ __esModule: true, default: { name: 'ApplicationCog', render: () => null } }))
-jest.mock('vue-material-design-icons/CheckCircle.vue', () => ({ __esModule: true, default: { name: 'CheckCircle', render: () => null } }))
-jest.mock('vue-material-design-icons/ClockOutline.vue', () => ({ __esModule: true, default: { name: 'ClockOutline', render: () => null } }))
-jest.mock('vue-material-design-icons/Cloud.vue', () => ({ __esModule: true, default: { name: 'Cloud', render: () => null } }))
-jest.mock('vue-material-design-icons/CloudUpload.vue', () => ({ __esModule: true, default: { name: 'CloudUpload', render: () => null } }))
-jest.mock('vue-material-design-icons/CogOutline.vue', () => ({ __esModule: true, default: { name: 'CogOutline', render: () => null } }))
-jest.mock('vue-material-design-icons/Download.vue', () => ({ __esModule: true, default: { name: 'Download', render: () => null } }))
-jest.mock('vue-material-design-icons/EyeOutline.vue', () => ({ __esModule: true, default: { name: 'EyeOutline', render: () => null } }))
-jest.mock('vue-material-design-icons/Plus.vue', () => ({ __esModule: true, default: { name: 'Plus', render: () => null } }))
-jest.mock('vue-material-design-icons/Refresh.vue', () => ({ __esModule: true, default: { name: 'Refresh', render: () => null } }))
-jest.mock('vue-material-design-icons/Sync.vue', () => ({ __esModule: true, default: { name: 'Sync', render: () => null } }))
-jest.mock('vue-material-design-icons/Update.vue', () => ({ __esModule: true, default: { name: 'Update', render: () => null } }))
-jest.mock('vue-material-design-icons/Eye.vue', () => ({ __esModule: true, default: { name: 'Eye', render: () => null } }))
-jest.mock('vue-material-design-icons/Pencil.vue', () => ({ __esModule: true, default: { name: 'Pencil', render: () => null } }))
-jest.mock('vue-material-design-icons/TrashCanOutline.vue', () => ({ __esModule: true, default: { name: 'TrashCanOutline', render: () => null } }))
+jest.mock('vue-material-design-icons/AlertCircle.vue', () => ({
+	__esModule: true,
+	default: { name: 'AlertCircle', render: () => null },
+}))
+jest.mock('vue-material-design-icons/ApplicationCog.vue', () => ({
+	__esModule: true,
+	default: { name: 'ApplicationCog', render: () => null },
+}))
+jest.mock('vue-material-design-icons/CheckCircle.vue', () => ({
+	__esModule: true,
+	default: { name: 'CheckCircle', render: () => null },
+}))
+jest.mock('vue-material-design-icons/ClockOutline.vue', () => ({
+	__esModule: true,
+	default: { name: 'ClockOutline', render: () => null },
+}))
+jest.mock('vue-material-design-icons/Cloud.vue', () => ({
+	__esModule: true,
+	default: { name: 'Cloud', render: () => null },
+}))
+jest.mock('vue-material-design-icons/CloudUpload.vue', () => ({
+	__esModule: true,
+	default: { name: 'CloudUpload', render: () => null },
+}))
+jest.mock('vue-material-design-icons/CogOutline.vue', () => ({
+	__esModule: true,
+	default: { name: 'CogOutline', render: () => null },
+}))
+jest.mock('vue-material-design-icons/Download.vue', () => ({
+	__esModule: true,
+	default: { name: 'Download', render: () => null },
+}))
+jest.mock('vue-material-design-icons/EyeOutline.vue', () => ({
+	__esModule: true,
+	default: { name: 'EyeOutline', render: () => null },
+}))
+jest.mock('vue-material-design-icons/Plus.vue', () => ({
+	__esModule: true,
+	default: { name: 'Plus', render: () => null },
+}))
+jest.mock('vue-material-design-icons/Refresh.vue', () => ({
+	__esModule: true,
+	default: { name: 'Refresh', render: () => null },
+}))
+jest.mock('vue-material-design-icons/Sync.vue', () => ({
+	__esModule: true,
+	default: { name: 'Sync', render: () => null },
+}))
+jest.mock('vue-material-design-icons/Update.vue', () => ({
+	__esModule: true,
+	default: { name: 'Update', render: () => null },
+}))
+jest.mock('vue-material-design-icons/Eye.vue', () => ({
+	__esModule: true,
+	default: { name: 'Eye', render: () => null },
+}))
+jest.mock('vue-material-design-icons/Pencil.vue', () => ({
+	__esModule: true,
+	default: { name: 'Pencil', render: () => null },
+}))
+jest.mock('vue-material-design-icons/TrashCanOutline.vue', () => ({
+	__esModule: true,
+	default: { name: 'TrashCanOutline', render: () => null },
+}))
 jest.mock('../../components/shared/ActionMenu.vue', () => ({
 	__esModule: true,
 	default: {
@@ -70,14 +145,43 @@ jest.mock('../../components/shared/ActionMenu.vue', () => ({
 		props: ['actions'],
 		render() {
 			const { h } = jest.requireActual('vue')
-			return h('menu', this.actions.filter((a) => !a.hidden).map((a) => h('button', { class: 'menuItem', onClick: (event) => { event.stopPropagation(); a.run() } }, a.label)))
+			return h(
+				'menu',
+				this.actions
+					.filter((a) => !a.hidden)
+					.map((a) =>
+						h(
+							'button',
+							{
+								class: 'menuItem',
+								onClick: (event) => {
+									event.stopPropagation()
+									a.run()
+								},
+							},
+							a.label,
+						),
+					),
+			)
 		},
 	},
 }))
-jest.mock('../../components/cards/ConfigurationCard.vue', () => ({ __esModule: true, default: { render: () => null } }))
-jest.mock('../../components/shared/ListActionsBar.vue', () => ({ __esModule: true, default: { render: () => null } }))
-jest.mock('../../components/shared/ViewModeSwitch.vue', () => ({ __esModule: true, default: { render: () => null } }))
-jest.mock('../../components/PaginationComponent.vue', () => ({ __esModule: true, default: { render: () => null } }))
+jest.mock('../../components/cards/ConfigurationCard.vue', () => ({
+	__esModule: true,
+	default: { render: () => null },
+}))
+jest.mock('../../components/shared/ListActionsBar.vue', () => ({
+	__esModule: true,
+	default: { render: () => null },
+}))
+jest.mock('../../components/shared/ViewModeSwitch.vue', () => ({
+	__esModule: true,
+	default: { render: () => null },
+}))
+jest.mock('../../components/PaginationComponent.vue', () => ({
+	__esModule: true,
+	default: { render: () => null },
+}))
 jest.mock('../../store/store.js', () => {
 	const { reactive } = jest.requireActual('vue')
 	return {
@@ -93,9 +197,31 @@ jest.mock('../../store/store.js', () => {
 })
 
 const CONFIGURATIONS = [
-	{ id: 1, title: 'Local', description: 'Shipped', sourceType: 'local', isLocal: true, app: 'opencatalogi', localVersion: '1.0' },
-	{ id: 2, title: 'Remote', sourceType: 'github', localVersion: '1', remoteVersion: '2', syncEnabled: true, syncStatus: 'failed' },
-	{ id: 3, title: 'Synced', sourceType: 'url', syncEnabled: true, syncStatus: 'success' },
+	{
+		id: 1,
+		title: 'Local',
+		description: 'Shipped',
+		sourceType: 'local',
+		isLocal: true,
+		app: 'opencatalogi',
+		localVersion: '1.0',
+	},
+	{
+		id: 2,
+		title: 'Remote',
+		sourceType: 'github',
+		localVersion: '1',
+		remoteVersion: '2',
+		syncEnabled: true,
+		syncStatus: 'failed',
+	},
+	{
+		id: 3,
+		title: 'Synced',
+		sourceType: 'url',
+		syncEnabled: true,
+		syncStatus: 'success',
+	},
 ]
 
 /**
@@ -105,7 +231,8 @@ const CONFIGURATIONS = [
  * @return {Promise<object>} The wrapper
  */
 async function mounted(list) {
-	jest.requireMock('../../store/store.js').configurationStore.configurationList = list
+	jest.requireMock('../../store/store.js').configurationStore.configurationList =
+		list
 	const wrapper = mount(ConfigurationsIndex)
 	wrapper.vm.$.proxy.viewMode = 'table'
 	await flushPromises()
@@ -122,7 +249,9 @@ describe('ConfigurationsIndex table', () => {
 
 	it('lets the title and status cells wrap', async () => {
 		const wrapper = await mounted(CONFIGURATIONS)
-		const wrapping = wrapper.findComponent({ name: 'CnDataTable' }).props('columns')
+		const wrapping = wrapper
+			.findComponent({ name: 'CnDataTable' })
+			.props('columns')
 			.filter((column) => column.cellClass === 'cn-cell--wrap')
 			.map((column) => column.key)
 		expect(wrapping).toEqual(['title', 'status'])
@@ -138,9 +267,13 @@ describe('ConfigurationsIndex table', () => {
 		const wrapper = await mounted(CONFIGURATIONS)
 		await wrapper.findAll('tbody tr')[0].trigger('click')
 		expect(wrapper.vm.selectedConfigurations).toEqual([])
-		const { configurationStore, navigationStore } = jest.requireMock('../../store/store.js')
+		const { configurationStore, navigationStore } = jest.requireMock(
+			'../../store/store.js',
+		)
 		await wrapper.findAll('tbody tr')[0].findAll('.menuItem')[1].trigger('click')
-		expect(configurationStore.setConfigurationItem).toHaveBeenCalledWith(CONFIGURATIONS[0])
+		expect(configurationStore.setConfigurationItem).toHaveBeenCalledWith(
+			CONFIGURATIONS[0],
+		)
 		expect(navigationStore.setModal).toHaveBeenCalledWith('editConfiguration')
 	})
 

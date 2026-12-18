@@ -162,6 +162,8 @@ use Stringable;
  * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices
  * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices
  * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices
+ * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionScopeServices
+ * @uses   \OCA\OpenRegister\Service\Object\Permission\PermissionPartyServices
  * @uses   \OCA\OpenRegister\Service\Object\PreservedListLens
  * @uses   \OCA\OpenRegister\Service\Object\PreservedListing
  * @uses   \OCA\OpenRegister\Service\Object\SchemaTypeConverter
@@ -217,6 +219,7 @@ use Stringable;
  * @uses \OCA\OpenRegister\Db\MagicMapper\RbacMatchValue
  * @uses \OCA\OpenRegister\Service\Rbac\NarrowedAuthorization
  * @uses \OCA\OpenRegister\Service\Rbac\NestedMatchPath
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ObjectAccessContractTest extends TestCase {
 

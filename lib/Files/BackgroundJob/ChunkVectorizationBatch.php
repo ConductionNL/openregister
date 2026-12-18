@@ -109,15 +109,22 @@ final class ChunkVectorizationBatch {
 			return [0, 0];
 		}
 
-		$texts = array_map(
-			static fn (Chunk $chunk): string => (string)$chunk->getTextContent(),
-			$chunks
-		);
-
 		// The batch-embedding call tolerates per-text failures (null embedding
 		// entries) but throws when the provider itself is unavailable.
-		$embeddingResults = $this->embeddings->generateBatchEmbeddings($texts);
+		$vectorized = $this->vectorizeAll(chunks: $chunks, embeddingResults: $this->embedBatch(chunks: $chunks));
 
+		return [$vectorized, count($chunks) - $vectorized];
+	}//end vectorize()
+
+	/**
+	 * Store each chunk's embedding, counting the chunks that were vectorized.
+	 *
+	 * @param Chunk[]                  $chunks           The chunks
+	 * @param array<int|string, mixed> $embeddingResults The batch-embedding result, keyed as the chunks
+	 *
+	 * @return int How many chunks were vectorized
+	 */
+	private function vectorizeAll(array $chunks, array $embeddingResults): int {
 		$vectorized = 0;
 		foreach ($chunks as $index => $chunk) {
 			if ($this->vectorizeChunk(chunk: $chunk, embeddingData: $embeddingResults[$index] ?? null) === true) {
@@ -125,8 +132,8 @@ final class ChunkVectorizationBatch {
 			}
 		}
 
-		return [$vectorized, count($chunks) - $vectorized];
-	}//end vectorize()
+		return $vectorized;
+	}//end vectorizeAll()
 
 	/**
 	 * Store one chunk's embedding and mark the chunk vectorized.
@@ -137,39 +144,107 @@ final class ChunkVectorizationBatch {
 	 * @return bool Whether the chunk was vectorized
 	 */
 	private function vectorizeChunk(Chunk $chunk, ?array $embeddingData): bool {
-		if ($embeddingData === null || ($embeddingData['embedding'] ?? null) === null) {
-			$this->logger->warning(
-				message: '[ChunkVectorizationJob] Embedding failed for chunk, will retry next run',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'chunk_id' => $chunk->getId(),
-					'error' => $embeddingData['error'] ?? 'No embedding returned',
-				]
-			);
+		if ($this->hasEmbedding(chunk: $chunk, embeddingData: $embeddingData) === false) {
 			return false;
 		}
 
 		try {
 			$this->storeVector(chunk: $chunk, embeddingData: $embeddingData);
-
-			$chunk->setVectorized(true);
-			$chunk->setUpdatedAt(new DateTime());
-			$this->chunkMapper->update($chunk);
+			$this->markVectorized(chunk: $chunk);
 			return true;
 		} catch (Exception $e) {
-			$this->logger->warning(
-				message: '[ChunkVectorizationJob] Failed to store vector for chunk, will retry next run',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'chunk_id' => $chunk->getId(),
-					'error' => $e->getMessage(),
-				]
-			);
+			$this->warnStoreFailed(chunk: $chunk, error: $e);
 			return false;
-		}//end try
+		}
 	}//end vectorizeChunk()
+
+	/**
+	 * Log a chunk whose vector could not be stored; it is retried next run.
+	 *
+	 * @param Chunk     $chunk The chunk
+	 * @param Exception $error Why storing failed
+	 *
+	 * @return void
+	 */
+	private function warnStoreFailed(Chunk $chunk, Exception $error): void {
+		$this->logger->warning(
+			message: '[ChunkVectorizationJob] Failed to store vector for chunk, will retry next run',
+			context: self::retryContext(chunk: $chunk, error: $error->getMessage())
+		);
+	}//end warnStoreFailed()
+
+	/**
+	 * Whether the batch returned an embedding for the chunk; a missing one is logged for retry.
+	 *
+	 * @param Chunk                     $chunk         The chunk
+	 * @param array<string, mixed>|null $embeddingData Its entry from the batch-embedding result
+	 *
+	 * @return bool Whether an embedding is present
+	 *
+	 * @psalm-assert-if-true array<string, mixed> $embeddingData
+	 * @phpstan-assert-if-true array<string, mixed> $embeddingData
+	 */
+	private function hasEmbedding(Chunk $chunk, ?array $embeddingData): bool {
+		if ($embeddingData !== null && ($embeddingData['embedding'] ?? null) !== null) {
+			return true;
+		}
+
+		$this->logger->warning(
+			message: '[ChunkVectorizationJob] Embedding failed for chunk, will retry next run',
+			context: self::retryContext(chunk: $chunk, error: $embeddingData['error'] ?? 'No embedding returned')
+		);
+		return false;
+	}//end hasEmbedding()
+
+	/**
+	 * Embed the text of every chunk in one batch call.
+	 *
+	 * @param Chunk[] $chunks The chunks, keyed as the result is
+	 *
+	 * @return array<int|string, mixed> The batch-embedding result, one entry per chunk
+	 *
+	 * @throws Exception When the batch-embedding call itself fails
+	 */
+	private function embedBatch(array $chunks): array {
+		$texts = array_map(
+			static fn (Chunk $chunk): string => (string)$chunk->getTextContent(),
+			$chunks
+		);
+
+		return $this->embeddings->generateBatchEmbeddings($texts);
+	}//end embedBatch()
+
+	/**
+	 * Mark a chunk vectorized and persist it.
+	 *
+	 * @param Chunk $chunk The chunk
+	 *
+	 * @return void
+	 *
+	 * @throws Exception When the chunk cannot be updated
+	 */
+	private function markVectorized(Chunk $chunk): void {
+		$chunk->setVectorized(true);
+		$chunk->setUpdatedAt(new DateTime());
+		$this->chunkMapper->update($chunk);
+	}//end markVectorized()
+
+	/**
+	 * The log context of a chunk that will be retried next run.
+	 *
+	 * @param Chunk  $chunk The chunk
+	 * @param string $error Why it failed
+	 *
+	 * @return array<string, mixed> The log context
+	 */
+	private static function retryContext(Chunk $chunk, string $error): array {
+		return [
+			'file' => __FILE__,
+			'line' => __LINE__,
+			'chunk_id' => $chunk->getId(),
+			'error' => $error,
+		];
+	}//end retryContext()
 
 	/**
 	 * Store the vector of one chunk.

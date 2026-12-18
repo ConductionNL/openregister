@@ -61,7 +61,10 @@ describe('PublishToGithub opening', () => {
 	})
 
 	it('loads the repositories and fills the defaults when it opens', async () => {
-		const ctx = context({ entity: { title: 'Zaken' }, defaultFilePath: 'registers/zaken.json' })
+		const ctx = context({
+			entity: { title: 'Zaken' },
+			defaultFilePath: 'registers/zaken.json',
+		})
 		PublishToGithub.watch.isOpen.handler.call(ctx, true)
 		await Promise.resolve()
 		await Promise.resolve()

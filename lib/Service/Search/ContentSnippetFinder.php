@@ -86,6 +86,31 @@ final class ContentSnippetFinder {
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
 	 */
 	public function find(string $search, array $row): ?array {
+		$hit = self::matchedHit(row: $row);
+		if ($hit === null) {
+			return null;
+		}
+
+		try {
+			return $this->firstSnippet(search: $search, hit: $hit);
+		} catch (Throwable $e) {
+			$this->logger->debug(
+				message: '[ContentSnippetFinder] Could not read the facts of a content hit; no snippet',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'object' => $hit['uuid'], 'error' => $e->getMessage()]
+			);
+		}
+
+		return null;
+	}//end find()
+
+	/**
+	 * The matched file and the object's uuid of a search row, or null when the row is no content hit.
+	 *
+	 * @param array<string, mixed> $row The search result row.
+	 *
+	 * @return array{matched: int, uuid: string}|null The hit, or null.
+	 */
+	private static function matchedHit(array $row): ?array {
 		$self    = (array) ($row['@self'] ?? []);
 		$matched = (int) ($self['matchedFileId'] ?? 0);
 		$uuid    = ($self['id'] ?? ($row['id'] ?? null));
@@ -93,22 +118,27 @@ final class ContentSnippetFinder {
 			return null;
 		}
 
-		try {
-			foreach ($this->copiesOf(uuid: $uuid, matched: $matched) as $fileId => $file) {
-				$snippet = $this->fromCopy(search: $search, fileId: $fileId, file: $file);
-				if ($snippet !== null) {
-					return $snippet;
-				}
+		return ['matched' => $matched, 'uuid' => $uuid];
+	}//end matchedHit()
+
+	/**
+	 * The snippet of the first copy that yields one, the matched file first.
+	 *
+	 * @param string                             $search The search term.
+	 * @param array{matched: int, uuid: string}  $hit    The content hit.
+	 *
+	 * @return array{source: string, fileId: int, text: string}|null The snippet, or null.
+	 */
+	private function firstSnippet(string $search, array $hit): ?array {
+		foreach ($this->copiesOf(uuid: $hit['uuid'], matched: $hit['matched']) as $fileId => $file) {
+			$snippet = $this->fromCopy(search: $search, fileId: $fileId, file: $file);
+			if ($snippet !== null) {
+				return $snippet;
 			}
-		} catch (Throwable $e) {
-			$this->logger->debug(
-				message: '[ContentSnippetFinder] Could not read the facts of a content hit; no snippet',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'object' => $uuid, 'error' => $e->getMessage()]
-			);
 		}
 
 		return null;
-	}//end find()
+	}//end firstSnippet()
 
 	/**
 	 * The anonymised copies in the object's folder, the matched file first when it is one.

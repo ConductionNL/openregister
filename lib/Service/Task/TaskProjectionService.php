@@ -67,6 +67,7 @@ class TaskProjectionService implements TaskProjectionServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-delivery-failure-never-fails-the-task
 	 */
+	#[\Override]
 	public function afterTransition(TaskTransitionedEvent $event): void {
 		$task = $event->getTask();
 		try {
@@ -85,6 +86,7 @@ class TaskProjectionService implements TaskProjectionServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-truth-flows-one-way-and-the-one-path-back-is-a-gate
 	 */
+	#[\Override]
 	public function reconcile(string $taskUuid): bool {
 		try {
 			$task = $this->tasks->findByUuid(uuid: $taskUuid);
@@ -109,6 +111,7 @@ class TaskProjectionService implements TaskProjectionServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-truth-flows-one-way-and-the-one-path-back-is-a-gate
 	 */
+	#[\Override]
 	public function reconcileTask(Task $task): bool {
 		try {
 			$this->calendar->reconcile(task: $task);

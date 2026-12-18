@@ -156,4 +156,46 @@ class VerwerkingsactiviteitMapperMigratedTest extends TestCase {
 
 		$this->assertSame([], $this->mapper->findAll());
 	}//end testInsertRefusesInvalidRecords()
+
+	/**
+	 * OR-PA-1: special categories need their Art 9 basis, legitimate interest its assessment;
+	 * with them the activity is stored and reads back with both.
+	 *
+	 * @return void
+	 */
+	public function testBasisDocumentsAreRequiredAndStored(): void {
+		$special = self::activity(name: 'Jeugdhulp');
+		$special->setSpecialCategories(true);
+		$special->setSpecialCategoriesBasis(' ');
+		try {
+			$this->mapper->insert($special);
+			$this->fail('Special-category processing without an Art 9 basis was stored.');
+		} catch (InvalidArgumentException $e) {
+			$this->assertStringContainsString('specialCategoriesBasis', $e->getMessage());
+		}
+
+		$interest = self::activity(name: 'Nieuwsbrief');
+		$interest->setLegalBasis('legitimate_interest');
+		try {
+			$this->mapper->insert($interest);
+			$this->fail('A legitimate-interest activity without an assessment was stored.');
+		} catch (InvalidArgumentException $e) {
+			$this->assertStringContainsString('legitimateInterestAssessment', $e->getMessage());
+		}
+
+		$this->assertSame([], $this->mapper->findAll());
+
+		$special->setSpecialCategoriesBasis('Art 9(2)(h): zorg en sociale bescherming');
+		$interest->setLegitimateInterestAssessment('Belangenafweging 2026-12, opt-out per bericht');
+		$storedSpecial  = $this->mapper->find(id: (int) $this->mapper->insert($special)->getId());
+		$storedInterest = $this->mapper->find(id: (int) $this->mapper->insert($interest)->getId());
+		$this->assertTrue($storedSpecial->getSpecialCategories());
+		$this->assertSame('Art 9(2)(h): zorg en sociale bescherming', $storedSpecial->getSpecialCategoriesBasis());
+		$this->assertSame('Belangenafweging 2026-12, opt-out per bericht', $storedInterest->getLegitimateInterestAssessment());
+		$this->assertFalse((bool) $this->mapper->insert(self::activity(name: 'Wmo-aanvraag'))->getSpecialCategories());
+
+		$storedInterest->setLegitimateInterestAssessment(null);
+		$this->expectException(InvalidArgumentException::class);
+		$this->mapper->update($storedInterest);
+	}//end testBasisDocumentsAreRequiredAndStored()
 }//end class

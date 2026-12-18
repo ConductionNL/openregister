@@ -80,6 +80,7 @@ class Provider implements IProvider {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
+	#[\Override]
 	public function parse($language, IEvent $event, ?IEvent $previousEvent = null): IEvent {
 		$this->assertHandled(event: $event);
 		$this->subjectHandler->applySubjectText(event: $event, language: $language);

@@ -60,10 +60,13 @@ import { navigationStore, objectStore } from '../../store/store.js'
 						&& objectStore.getPagination(objectStore.currentType).total
 							> limit
 					">
-					<span>{{ t('openregister', 'Page {current} of {total}', {
-						current: currentPage,
-						total: objectStore.getPagination(objectStore.currentType).pages,
-					}) }}</span>
+					<span>{{
+						t('openregister', 'Page {current} of {total}', {
+							current: currentPage,
+							total: objectStore.getPagination(objectStore.currentType)
+								.pages,
+						})
+					}}</span>
 					<CnPagination
 						class="listPagination"
 						:currentPage="currentPage"
@@ -137,7 +140,9 @@ import { navigationStore, objectStore } from '../../store/store.js'
 						<NcActionButton
 							v-if="object.locked"
 							closeAfterClick
-							@click="objectStore.unlockObject(objectStore.objectItem.id)">
+							@click="
+								objectStore.unlockObject(objectStore.objectItem.id)
+							">
 							<template #icon>
 								<LockOpenOutline />
 							</template>
@@ -167,7 +172,10 @@ import { navigationStore, objectStore } from '../../store/store.js'
 				appearance="dark"
 				:name="t('openregister', 'Loading objects…')" />
 
-			<div v-if="objectStore.getCollection(objectStore.currentType)?.length === 0">
+			<div
+				v-if="
+					objectStore.getCollection(objectStore.currentType)?.length === 0
+				">
 				{{ t('openregister', 'No objects have been defined yet.') }}
 			</div>
 		</RecordFileDropTarget>

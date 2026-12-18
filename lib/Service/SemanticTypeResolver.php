@@ -118,6 +118,7 @@ final class SemanticTypeResolver implements SemanticTypeResolverInterface, CoreS
 	 * @spec openspec/changes/cross-app-semantic-references/specs/semantic-schema-references/spec.md
 	 *   (Requirement: Resolution is null-safe across installed schemas)
 	 */
+	#[\Override]
 	public function resolveSchemaByImplements(string $uri, ?int $consumingRegisterId = null): ?Schema {
 		if ($uri === '') {
 			return null;
@@ -326,6 +327,7 @@ final class SemanticTypeResolver implements SemanticTypeResolverInterface, CoreS
 	 * @spec openspec/changes/cross-app-semantic-references/specs/semantic-schema-references/spec.md
 	 *   (Requirement: Resolution is null-safe across installed schemas)
 	 */
+	#[\Override]
 	public function findRegisterForSchema(Schema $schema): ?Register {
 		$schemaId = $schema->getId();
 		foreach ($this->allRegisters(schemaId: $schemaId) as $register) {
@@ -506,6 +508,7 @@ final class SemanticTypeResolver implements SemanticTypeResolverInterface, CoreS
 	 *
 	 * @spec openspec/changes/cross-app-semantic-references/specs/semantic-schema-references/spec.md
 	 */
+	#[\Override]
 	public function clearCache(): void {
 		$this->resolveCache = [];
 

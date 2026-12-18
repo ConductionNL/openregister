@@ -84,6 +84,7 @@ class NameCacheWarmupJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/faceting-configuration/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$startTime = microtime(true);
 

@@ -98,6 +98,7 @@ abstract class AbstractTool implements ToolInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function setAgent(?Agent $agent): void {
 		$this->agent = $agent;
 	}//end setAgent()
@@ -116,6 +117,7 @@ abstract class AbstractTool implements ToolInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function getFunctions(): array {
 		return ToolFunctionTable::expand(rows: static::FUNCTIONS);
 	}//end getFunctions()

@@ -26,6 +26,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The recorded host of a URL.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(TextDisclosureRecorder::class)]
 #[UsesClass(TextDisclosureSource::class)]
 #[UsesClass(TextDisclosure::class)]

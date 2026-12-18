@@ -10,16 +10,40 @@ import OrganisationConfiguration from './OrganisationConfiguration.vue'
  * @spec exclude Golden record of the client-side organisation settings section.
  */
 
-jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn(), put: jest.fn() } }))
-jest.mock('@nextcloud/router', () => ({ __esModule: true, generateUrl: (path) => `/gen${path}` }))
-jest.mock('@nextcloud/l10n', () => ({ __esModule: true, translate: (app, text) => `t:${text}` }))
+jest.mock('@nextcloud/axios', () => ({
+	__esModule: true,
+	default: { get: jest.fn(), put: jest.fn() },
+}))
+jest.mock('@nextcloud/router', () => ({
+	__esModule: true,
+	generateUrl: (path) => `/gen${path}`,
+}))
+jest.mock('@nextcloud/l10n', () => ({
+	__esModule: true,
+	translate: (app, text) => `t:${text}`,
+}))
 jest.mock('@nextcloud/vue', () => ({ __esModule: true }))
-jest.mock('vue-material-design-icons/ContentSaveOutline.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/OfficeBuilding.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/Refresh.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/UndoVariant.vue', () => ({ __esModule: true, default: {} }))
+jest.mock('vue-material-design-icons/ContentSaveOutline.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/OfficeBuilding.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/Refresh.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/UndoVariant.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
 
-const ORGS = [{ uuid: 'o1', name: 'One' }, { uuid: 'o2', name: 'Two' }]
+const ORGS = [
+	{ uuid: 'o1', name: 'One' },
+	{ uuid: 'o2', name: 'Two' },
+]
 
 /**
  * A bare section carrying the section's data and methods.
@@ -43,7 +67,12 @@ function section(state = {}) {
  * @return {object} The data
  */
 function dataOf(ctx) {
-	return Object.fromEntries(Object.entries(ctx).filter(([key, value]) => typeof value !== 'function' && key !== 'saveSuccessTimeout'))
+	return Object.fromEntries(
+		Object.entries(ctx).filter(
+			([key, value]) =>
+				typeof value !== 'function' && key !== 'saveSuccessTimeout',
+		),
+	)
 }
 
 let logged
@@ -76,18 +105,32 @@ describe('OrganisationConfiguration', () => {
 			return answer()
 		})
 		await ctx.loadOrganisations()
-		expect({ data: dataOf(ctx), seen, logged: logged.mock.calls.map(([text]) => text) }).toMatchSnapshot()
+		expect({
+			data: dataOf(ctx),
+			seen,
+			logged: logged.mock.calls.map(([text]) => text),
+		}).toMatchSnapshot()
 	})
 
 	it.each([
-		['a default that is listed', ORGS, { default_organisation: 'o2', auto_create_default_organisation: false }],
+		[
+			'a default that is listed',
+			ORGS,
+			{ default_organisation: 'o2', auto_create_default_organisation: false },
+		],
 		['a default that is not listed', ORGS, { default_organisation: 'o9' }],
-		['a default before any organisation is listed', [], { default_organisation: 'o1' }],
+		[
+			'a default before any organisation is listed',
+			[],
+			{ default_organisation: 'o1' },
+		],
 		['no default', ORGS, { auto_create_default_organisation: true }],
 		['no settings at all', ORGS, undefined],
 	])('loads the settings with %s', async (label, organisations, settings) => {
 		const ctx = section({ organisations })
-		axios.get.mockResolvedValue({ data: settings === undefined ? {} : { organisation: settings } })
+		axios.get.mockResolvedValue({
+			data: settings === undefined ? {} : { organisation: settings },
+		})
 		await ctx.loadSettings()
 		expect({ data: dataOf(ctx), calls: axios.get.mock.calls }).toMatchSnapshot()
 	})
@@ -96,40 +139,72 @@ describe('OrganisationConfiguration', () => {
 		const ctx = section({ organisations: ORGS, autoCreateDefault: 'kept' })
 		axios.get.mockRejectedValue(new Error('offline'))
 		await ctx.loadSettings()
-		expect({ data: dataOf(ctx), logged: logged.mock.calls.map(([text]) => text) }).toMatchSnapshot()
+		expect({
+			data: dataOf(ctx),
+			logged: logged.mock.calls.map(([text]) => text),
+		}).toMatchSnapshot()
 	})
 
 	it.each([
-		['a selected default', { selectedDefaultOrganisation: { uuid: 'o1', id: 'o1', label: 'One' }, autoCreateDefault: false }],
-		['no default', { selectedDefaultOrganisation: null, autoCreateDefault: true }],
-	])('saves %s and hides the success after three seconds', async (label, state) => {
-		jest.useFakeTimers()
-		const ctx = section({ ...state, saveError: 'old', saveSuccess: false })
-		const seen = []
-		axios.put.mockImplementation((...args) => {
-			seen.push([args, ctx.saving, ctx.saveSuccess, ctx.saveError])
-			return Promise.resolve({})
-		})
-		await ctx.saveSettings()
-		const afterSave = dataOf(ctx)
-		jest.advanceTimersByTime(2999)
-		const before = ctx.saveSuccess
-		jest.advanceTimersByTime(1)
-		expect({ seen, afterSave, beforeThreeSeconds: before, afterThreeSeconds: ctx.saveSuccess }).toMatchSnapshot()
-	})
+		[
+			'a selected default',
+			{
+				selectedDefaultOrganisation: { uuid: 'o1', id: 'o1', label: 'One' },
+				autoCreateDefault: false,
+			},
+		],
+		[
+			'no default',
+			{ selectedDefaultOrganisation: null, autoCreateDefault: true },
+		],
+	])(
+		'saves %s and hides the success after three seconds',
+		async (label, state) => {
+			jest.useFakeTimers()
+			const ctx = section({ ...state, saveError: 'old', saveSuccess: false })
+			const seen = []
+			axios.put.mockImplementation((...args) => {
+				seen.push([args, ctx.saving, ctx.saveSuccess, ctx.saveError])
+				return Promise.resolve({})
+			})
+			await ctx.saveSettings()
+			const afterSave = dataOf(ctx)
+			jest.advanceTimersByTime(2999)
+			const before = ctx.saveSuccess
+			jest.advanceTimersByTime(1)
+			expect({
+				seen,
+				afterSave,
+				beforeThreeSeconds: before,
+				afterThreeSeconds: ctx.saveSuccess,
+			}).toMatchSnapshot()
+		},
+	)
 
 	it.each([
 		['the server message', { response: { data: { message: 'Not allowed' } } }],
 		['the fallback', new Error('offline')],
 	])('reports a failed save with %s', async (label, failure) => {
-		const ctx = section({ selectedDefaultOrganisation: { uuid: 'o1' }, originalDefaultOrganisation: null })
+		const ctx = section({
+			selectedDefaultOrganisation: { uuid: 'o1' },
+			originalDefaultOrganisation: null,
+		})
 		axios.put.mockRejectedValue(failure)
 		await ctx.saveSettings()
-		expect({ data: dataOf(ctx), logged: logged.mock.calls.map(([text]) => text) }).toMatchSnapshot()
+		expect({
+			data: dataOf(ctx),
+			logged: logged.mock.calls.map(([text]) => text),
+		}).toMatchSnapshot()
 	})
 
 	it.each([
-		['full statistics', () => Promise.resolve({ data: { total: 4, active: 3, totalMembers: 9, avgMembers: 2.25 } })],
+		[
+			'full statistics',
+			() =>
+				Promise.resolve({
+					data: { total: 4, active: 3, totalMembers: 9, avgMembers: 2.25 },
+				}),
+		],
 		['empty statistics', () => Promise.resolve({ data: {} })],
 		['no answer body', () => Promise.resolve({ data: null })],
 		['a failure', () => Promise.reject(new Error('offline'))],
@@ -137,7 +212,11 @@ describe('OrganisationConfiguration', () => {
 		const ctx = section({ stats: { kept: true } })
 		axios.get.mockImplementation(answer)
 		await ctx.loadStatistics()
-		expect({ stats: ctx.stats, calls: axios.get.mock.calls, logged: logged.mock.calls.map(([text]) => text) }).toMatchSnapshot()
+		expect({
+			stats: ctx.stats,
+			calls: axios.get.mock.calls,
+			logged: logged.mock.calls.map(([text]) => text),
+		}).toMatchSnapshot()
 	})
 
 	it('lists organisation options and detects unsaved changes', () => {
@@ -169,8 +248,15 @@ describe('OrganisationConfiguration', () => {
 
 		ctx.selectDefaultOrganisation('o2')
 
-		expect(ctx.selectedDefaultOrganisation).toMatchObject({ uuid: 'o2', id: 'o2', label: 'Two' })
-		expect(ctx.originalDefaultOrganisation).toMatchObject({ uuid: 'o2', label: 'Two' })
+		expect(ctx.selectedDefaultOrganisation).toMatchObject({
+			uuid: 'o2',
+			id: 'o2',
+			label: 'Two',
+		})
+		expect(ctx.originalDefaultOrganisation).toMatchObject({
+			uuid: 'o2',
+			label: 'Two',
+		})
 	})
 
 	it('selects nothing for an absent uuid, an empty list or an unknown organisation', () => {

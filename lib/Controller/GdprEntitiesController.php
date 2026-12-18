@@ -735,12 +735,8 @@ class GdprEntitiesController extends Controller {
 	 * @return IQueryBuilder The unpaginated list query.
 	 */
 	private function entityListQuery(?array $orgUuids, array $filters): IQueryBuilder {
-		$qb = $this->db->getQueryBuilder();
-
-		$subQb = $this->db->getQueryBuilder();
-		$subQb->select($subQb->func()->count('*'))
-			->from('openregister_entity_relations', 'r')
-			->where($subQb->expr()->eq('r.entity_id', 'e.id'));
+		$qb    = $this->db->getQueryBuilder();
+		$subQb = $this->relationCountQuery();
 
 		$qb->select(
 			'e.id',
@@ -759,6 +755,20 @@ class GdprEntitiesController extends Controller {
 
 		return $qb;
 	}//end entityListQuery()
+
+	/**
+	 * The correlated sub-query counting an entity's relations (`e.id` is the outer entity).
+	 *
+	 * @return IQueryBuilder The relation count sub-query.
+	 */
+	private function relationCountQuery(): IQueryBuilder {
+		$subQb = $this->db->getQueryBuilder();
+		$subQb->select($subQb->func()->count('*'))
+			->from('openregister_entity_relations', 'r')
+			->where($subQb->expr()->eq('r.entity_id', 'e.id'));
+
+		return $subQb;
+	}//end relationCountQuery()
 
 	/**
 	 * Count the entities matching the list scope and filters.

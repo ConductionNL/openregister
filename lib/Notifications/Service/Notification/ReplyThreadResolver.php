@@ -136,29 +136,55 @@ class ReplyThreadResolver {
 	 *         Every object hit so far, and the earliest hit.
 	 */
 	private function collectHits(array $headers, callable $lookup): array {
-		$objects = [];
-		$firstMatch = null;
+		$found = ['objects' => [], 'firstMatch' => null];
 
 		foreach ($this->hitsByHeader(headers: $headers, lookup: $lookup) as $header => $hits) {
-			foreach ($hits as $hit) {
-				$objects[$hit['objectUuid']] = true;
-				$firstMatch ??= $hit;
-			}
-
-			// `In-Reply-To` is the direct parent, so a single unambiguous hit
-			// there is the answer and `References` is not consulted. Walking
-			// on would only add ancestors that can disagree with it.
-			if (count($objects) === 1 && $firstMatch !== null && $firstMatch['matchedOn'] === $header) {
-				break;
-			}
-
-			if (count($objects) > 1) {
+			$found = self::withHits(found: $found, hits: $hits);
+			if (self::decided(found: $found, header: (string)$header) === true) {
 				break;
 			}
 		}
 
-		return ['objects' => $objects, 'firstMatch' => $firstMatch];
+		return $found;
 	}//end collectHits()
+
+	/**
+	 * The hits so far, with one header's hits added.
+	 *
+	 * @param array<string, mixed>      $found The hits so far: `objects` and `firstMatch`, as collectHits() returns them.
+	 * @param array<int, array<string, string>> $hits  One header's hits: objectUuid, matchedOn, messageId.
+	 *
+	 * @return array{objects: array<string, true>, firstMatch: ?array{objectUuid:string,matchedOn:string,messageId:string}}
+	 */
+	private static function withHits(array $found, array $hits): array {
+		foreach ($hits as $hit) {
+			$found['objects'][$hit['objectUuid']] = true;
+			$found['firstMatch'] ??= $hit;
+		}
+
+		return $found;
+	}//end withHits()
+
+	/**
+	 * Whether the hits so far decide the answer, so later headers need not be read.
+	 *
+	 * `In-Reply-To` is the direct parent, so a single unambiguous hit
+	 * there is the answer and `References` is not consulted. Walking
+	 * on would only add ancestors that can disagree with it. More than
+	 * one object is ambiguous whatever follows.
+	 *
+	 * @param array<string, mixed> $found  The hits so far: `objects` and `firstMatch`, as collectHits() returns them.
+	 * @param string               $header The header just read.
+	 *
+	 * @return bool
+	 */
+	private static function decided(array $found, string $header): bool {
+		if (count($found['objects']) > 1) {
+			return true;
+		}
+
+		return count($found['objects']) === 1 && $found['firstMatch'] !== null && $found['firstMatch']['matchedOn'] === $header;
+	}//end decided()
 
 	/**
 	 * The answer for a reply that threads onto no object.
@@ -254,22 +280,7 @@ class ReplyThreadResolver {
 	 * @spec openspec/specs/integration-email/spec.md
 	 */
 	public function referencesIn(array $headers, string $header): array {
-		$raw = '';
-		foreach ($headers as $name => $value) {
-			// Header names are case-insensitive per RFC 5322, and a client
-			// that writes `in-reply-to` is not malformed. Matching case
-			// sensitively would drop the thread for that client alone, which
-			// is the kind of bug nobody reproduces.
-			if (strcasecmp((string)$name, $header) === 0) {
-				if (is_array($value) === true) {
-					$raw = implode(' ', $value);
-					break;
-				}
-
-				$raw = (string)$value;
-				break;
-			}
-		}
+		$raw = self::headerValue(headers: $headers, header: $header);
 
 		if (trim($raw) === '') {
 			return [];
@@ -285,6 +296,33 @@ class ReplyThreadResolver {
 
 		return array_slice($ids, 0, self::MAX_REFERENCES);
 	}//end referencesIn()
+
+	/**
+	 * The text of one header, the first that matches, with a list joined by spaces.
+	 *
+	 * Header names are case-insensitive per RFC 5322, and a client
+	 * that writes `in-reply-to` is not malformed. Matching case
+	 * sensitively would drop the thread for that client alone, which
+	 * is the kind of bug nobody reproduces.
+	 *
+	 * @param array<string,mixed> $headers The headers.
+	 * @param string              $header  Which one to read.
+	 *
+	 * @return string The value; empty when the header is absent.
+	 */
+	private static function headerValue(array $headers, string $header): string {
+		foreach ($headers as $name => $value) {
+			if (strcasecmp((string)$name, $header) === 0) {
+				if (is_array($value) === true) {
+					return implode(' ', $value);
+				}
+
+				return (string)$value;
+			}
+		}
+
+		return '';
+	}//end headerValue()
 
 	/**
 	 * Whether this outcome may be filed automatically.

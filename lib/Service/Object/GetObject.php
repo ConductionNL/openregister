@@ -93,12 +93,8 @@ class GetObject
     private function sourceBinding(ReadScope $scope): ?ObjectSourceBinding
     {
         $schema = $scope->schema;
-        if ($schema === null) {
-            return null;
-        }
-
-        $source = $schema->getObjectSource();
-        if ($source === null) {
+        $source = $schema?->getObjectSource();
+        if ($schema === null || $source === null) {
             return null;
         }
 
@@ -173,8 +169,28 @@ class GetObject
         //
         // The same row is what "recently opened" (the `_recent` lens) reads
         // back, so this is the only place a view is recorded.
-        return $this->withReadRegistered(object: $this->findInTable(request: $request, scope: $scope), audit: $request->audit);
+        $audit = ($request->audit === true && self::auditsReads(schema: $scope->schema) === true);
+
+        return $this->withReadRegistered(object: $this->findInTable(request: $request, scope: $scope), audit: $audit);
     }//end find()
+
+    /**
+     * Whether reads of a schema's objects go on the audit trail: unless the schema sets `x-openregister-audit-reads: false`.
+     *
+     * @param Schema|null $schema The schema, when known.
+     *
+     * @return bool
+     *
+     * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-every-user-facing-read-of-an-object-is-logged-as-a-read
+     */
+    private static function auditsReads(?Schema $schema): bool
+    {
+        if ($schema === null) {
+            return true;
+        }
+
+        return (($schema->getConfiguration() ?? [])[Schema::AUDIT_READS_ANNOTATION] ?? true) !== false;
+    }//end auditsReads()
 
     /**
      * Fetch one object live from its object source.
@@ -315,23 +331,53 @@ class GetObject
         // handler honours them. These are read from the query array downstream;
         // passing them only as method arguments left them silently dropped, so
         // a caller's `_rbac:false` (e.g. installer/system context) had no effect.
-        $query   = $request->query;
-        $listing = new ListQuery(
-            limit: $query->limit,
-            offset: $query->offset,
-            filters: array_merge($query->filters, ['_rbac' => $_rbac, '_multitenancy' => $_multitenancy]),
-            sort: $query->sort,
-            search: $query->search
+        $listRequest = new MagicListRequest(
+            table: self::tableOf(scope: $request->scope),
+            query: self::postured(query: $request->query, rbac: $_rbac, multitenancy: $_multitenancy),
+            ids: $request->selection->ids,
+            uses: $request->selection->uses
         );
-        $table   = null;
-        if ($request->scope->register !== null && $request->scope->schema !== null) {
-            $table = new RegisterSchema(register: $request->scope->register, schema: $request->scope->schema);
-        }
-
-        $listRequest = new MagicListRequest(table: $table, query: $listing, ids: $request->selection->ids, uses: $request->selection->uses);
         $objects     = $this->objectMapper->findAllListed(request: $listRequest);
         return $this->withFilesHydrated(objects: $objects, files: $request->files);
     }//end findAll()
+
+    /**
+     * The listing query with the caller's RBAC and multitenancy posture added to its filters.
+     *
+     * @param ListQuery $query        The caller's page, filters, sort and search.
+     * @param bool      $rbac         Whether to apply RBAC checks.
+     * @param bool      $multitenancy Whether to apply multitenancy filtering.
+     *
+     * @return ListQuery The query the search handler reads.
+     *
+     * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The two postures are flags by nature.
+     */
+    private static function postured(ListQuery $query, bool $rbac, bool $multitenancy): ListQuery
+    {
+        return new ListQuery(
+            limit: $query->limit,
+            offset: $query->offset,
+            filters: array_merge($query->filters, ['_rbac' => $rbac, '_multitenancy' => $multitenancy]),
+            sort: $query->sort,
+            search: $query->search
+        );
+    }//end postured()
+
+    /**
+     * The table a listing reads: its register and schema, or null when either is open.
+     *
+     * @param ReadScope $scope The register and schema being read.
+     *
+     * @return RegisterSchema|null The table.
+     */
+    private static function tableOf(ReadScope $scope): ?RegisterSchema
+    {
+        if ($scope->register === null || $scope->schema === null) {
+            return null;
+        }
+
+        return new RegisterSchema(register: $scope->register, schema: $scope->schema);
+    }//end tableOf()
 
     /**
      * List objects live from their object-source provider; a missing provider lists nothing.
@@ -345,8 +391,23 @@ class GetObject
      */
     private function findAllInSource(ObjectSourceBinding $source, ObjectListRequest $request): array
     {
-        $query       = $request->query;
-        $sourceQuery = [
+        return $source->provider?->findAll(
+            source: new SourcedTable(table: new RegisterSchema(register: $source->register, schema: $source->schema), config: $source->config()),
+            query: self::sourceQuery(request: $request)
+        ) ?? [];
+    }//end findAllInSource()
+
+    /**
+     * The listing as an object-source provider reads it.
+     *
+     * @param ObjectListRequest $request The page, filters and ids of the listing.
+     *
+     * @return array<string, mixed> The provider query.
+     */
+    private static function sourceQuery(ObjectListRequest $request): array
+    {
+        $query = $request->query;
+        return [
             'limit'   => $query->limitOrNull(),
             'offset'  => $query->offset,
             'filters' => $query->filters,
@@ -354,11 +415,7 @@ class GetObject
             'search'  => $query->search,
             'ids'     => $request->selection->ids,
         ];
-        return $source->provider?->findAll(
-            source: new SourcedTable(table: new RegisterSchema(register: $source->register, schema: $source->schema), config: $source->config()),
-            query: $sourceQuery
-        ) ?? [];
-    }//end findAllInSource()
+    }//end sourceQuery()
 
     /**
      * Hydrate files onto every listed object when asked.
@@ -398,18 +455,30 @@ class GetObject
                 continue;
             }
 
-            $objectData[$propertyName] = [
-                'name' => $file->getName(),
-                'type' => $file->getMimeType(),
-                'size' => $file->getSize(),
-                'url'  => $file->getPath(),
-            ];
+            $objectData[$propertyName] = self::fileSummary(file: $file);
         }
 
         $object->setObject($objectData);
 
         return $object;
     }//end hydrateFiles()
+
+    /**
+     * What a hydrated property shows of its file.
+     *
+     * @param mixed $file The file node.
+     *
+     * @return array{name: mixed, type: mixed, size: mixed, url: mixed} The summary.
+     */
+    private static function fileSummary(mixed $file): array
+    {
+        return [
+            'name' => $file->getName(),
+            'type' => $file->getMimeType(),
+            'size' => $file->getSize(),
+            'url'  => $file->getPath(),
+        ];
+    }//end fileSummary()
 
     /**
      * Find the whole history of an object, newest first.

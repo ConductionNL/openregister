@@ -15,6 +15,24 @@ import { t } from '@nextcloud/l10n'
 import RadioFilterSidebar from './shared/RadioFilterSidebar.vue'
 import { radioFilterSidebarHost } from './shared/radioFilterSidebarHost.js'
 
+/** The option id of each enabled-status filter value. */
+const ENABLED_OPTION_IDS = new Map([
+	[null, 'all'],
+	[true, 'enabled'],
+	[false, 'disabled'],
+])
+
+/**
+ * One option of the enabled-status filter.
+ *
+ * @param {boolean|null} value The filter value, null for all webhooks
+ * @param {string} label The translated label
+ * @return {{id: string, value: boolean|null, label: string}} The option
+ */
+function enabledOption(value, label) {
+	return { id: ENABLED_OPTION_IDS.get(value), value, label }
+}
+
 /**
  * The options of the enabled-status filter: all, enabled or disabled webhooks.
  *
@@ -22,21 +40,9 @@ import { radioFilterSidebarHost } from './shared/radioFilterSidebarHost.js'
  */
 function enabledOptions() {
 	return [
-		{
-			id: 'all',
-			value: null,
-			label: t('openregister', 'All webhooks'),
-		},
-		{
-			id: 'enabled',
-			value: true,
-			label: t('openregister', 'Enabled'),
-		},
-		{
-			id: 'disabled',
-			value: false,
-			label: t('openregister', 'Disabled'),
-		},
+		enabledOption(null, t('openregister', 'All webhooks')),
+		enabledOption(true, t('openregister', 'Enabled')),
+		enabledOption(false, t('openregister', 'Disabled')),
 	]
 }
 

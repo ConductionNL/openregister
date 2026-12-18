@@ -87,6 +87,7 @@ class ConfigSetShareableConfigType implements IShareableConfigType, ConfigSetSha
 	 *
 	 * @return string The id.
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'openregister.configset';
 	}//end getId()
@@ -96,6 +97,7 @@ class ConfigSetShareableConfigType implements IShareableConfigType, ConfigSetSha
 	 *
 	 * @return string The name.
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return 'Configuration set';
 	}//end getDisplayName()
@@ -105,6 +107,7 @@ class ConfigSetShareableConfigType implements IShareableConfigType, ConfigSetSha
 	 *
 	 * @return string The topic.
 	 */
+	#[\Override]
 	public function getTopic(): string {
 		return 'openregister-configset';
 	}//end getTopic()
@@ -123,6 +126,7 @@ class ConfigSetShareableConfigType implements IShareableConfigType, ConfigSetSha
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
+	#[\Override]
 	public function serialise(array $selection): array {
 		$configuration = $this->resolve(selection: $selection);
 
@@ -148,11 +152,13 @@ class ConfigSetShareableConfigType implements IShareableConfigType, ConfigSetSha
 	 *
 	 * @return array The import result.
 	 *
-	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When the bundle would change a register or schema the caller may not manage, or seeds objects.
+	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When the bundle would change a register or schema the caller
+	 *                                                              may not manage, or seeds objects.
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 * @spec openspec/changes/configset-install-tracks-a-configuration/specs/federated-config-sharing/spec.md
 	 */
+	#[\Override]
 	public function deserialise(array $bundle): array {
 		$this->crossingGuard->assertAllowed(bundle: $bundle);
 		$this->manageGuard->assertAllowed(bundle: $bundle);

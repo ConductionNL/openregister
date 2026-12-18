@@ -74,4 +74,42 @@ final class NocoDbBaseReaderCoverageTest extends TestCase {
 		$this->assertSame(['Tags' => ['a', '2'], 'Aantal' => 'n.v.t.', 'Gewicht' => 2.5, 'Buren' => []], $table->rows['1']);
 		$this->assertSame(['Tags' => ['x', 'y'], 'Aantal' => 7, 'Gewicht' => 'zwaar', 'Buren' => ['1']], $table->rows['2']);
 	}
+
+	public function testRowsWithoutAPrimaryKeyAndLinkShapesReadAsRowIds(): void {
+		$this->path = (string) tempnam(sys_get_temp_dir(), 'or_nocotest_');
+		file_put_contents($this->path, json_encode([
+			'title' => 'Proef',
+			'tables' => [[
+				'id' => 'm1',
+				'title' => 'Buren',
+				'columns' => [
+					['title' => 'Naam', 'uidt' => 'SingleLineText'],
+					['title' => 'Buur', 'uidt' => 'LinkToAnotherRecord', 'colOptions' => ['type' => 'bt', 'fk_related_model_id' => 'm1']],
+					['title' => 'Terug', 'uidt' => 'Links', 'colOptions' => ['type' => 'hm', 'fk_related_model_id' => 'm1']],
+				],
+				'records' => [
+					'not a record',
+					['Naam' => 'a', 'Buur' => ['id' => 7]],
+					['Naam' => 'b', 'Buur' => [5, ['Id' => null], ['nested' => true], 'x']],
+				],
+			]],
+		]));
+
+		$set   = (new NocoDbBaseReader())->read($this->path);
+		$table = $set->table('Buren');
+
+		$this->assertSame('Proef', $set->name);
+		$this->assertSame(['Naam', 'Buur'], array_map(static fn ($column): string => $column->name, $table->columns));
+		$this->assertSame(['0', '1'], array_map('strval', array_keys($table->rows)), 'without a primary key a row is keyed by its position');
+		$this->assertSame(['Naam' => 'a', 'Buur' => ['7']], $table->rows['0']);
+		$this->assertSame(['Naam' => 'b', 'Buur' => ['5', 'x']], $table->rows['1']);
+	}
+
+	public function testAFileWithoutABaseIsRefused(): void {
+		$this->path = (string) tempnam(sys_get_temp_dir(), 'or_nocotest_');
+		file_put_contents($this->path, json_encode(['title' => 'Geen basis', 'tables' => ['m1' => ['columns' => []]]]));
+
+		$this->expectException(\InvalidArgumentException::class);
+		(new NocoDbBaseReader())->read($this->path);
+	}
 }

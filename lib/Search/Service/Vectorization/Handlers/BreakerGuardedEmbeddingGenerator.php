@@ -72,6 +72,7 @@ final class BreakerGuardedEmbeddingGenerator implements EmbeddingGeneratorInterf
 	 *
 	 * @spec openspec/specs/load-shedding/spec.md
 	 */
+	#[\Override]
 	public function embedText(string $text): array {
 		return $this->breaker->call(
 			key: $this->breaker->llmKey(),
@@ -88,6 +89,7 @@ final class BreakerGuardedEmbeddingGenerator implements EmbeddingGeneratorInterf
 	 *
 	 * @spec openspec/specs/load-shedding/spec.md
 	 */
+	#[\Override]
 	public function embedDocument(Document $document): Document {
 		return $this->breaker->call(
 			key: $this->breaker->llmKey(),
@@ -104,6 +106,7 @@ final class BreakerGuardedEmbeddingGenerator implements EmbeddingGeneratorInterf
 	 *
 	 * @spec openspec/specs/load-shedding/spec.md
 	 */
+	#[\Override]
 	public function embedDocuments(array $documents): array {
 		return $this->breaker->call(
 			key: $this->breaker->llmKey(),
@@ -118,6 +121,7 @@ final class BreakerGuardedEmbeddingGenerator implements EmbeddingGeneratorInterf
 	 *
 	 * @spec openspec/specs/load-shedding/spec.md
 	 */
+	#[\Override]
 	public function getEmbeddingLength(): int {
 		return $this->inner->getEmbeddingLength();
 	}//end getEmbeddingLength()

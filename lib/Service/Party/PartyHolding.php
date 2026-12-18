@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Party;
 
-use OCA\OpenRegister\Db\ContactLink;
+use OCA\OpenRegister\Kernel\Contracts\ContactLinkInterface;
 
 /**
  * A party, and the one role it holds or null for every role it holds.
@@ -46,13 +46,13 @@ final readonly class PartyHolding {
 	/**
 	 * Whether a link is the party's, in the one role or in every role.
 	 *
-	 * @param ContactLink $link The link.
+	 * @param ContactLinkInterface $link The link.
 	 *
 	 * @return bool
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-holds-a-typed-role-on-an-object-for-a-period-req-prm-001
 	 */
-	public function matches(ContactLink $link): bool {
+	public function matches(ContactLinkInterface $link): bool {
 		return $link->getPartyUuid() === $this->partyUuid
 			&& ($this->role === null || $link->getRole() === $this->role);
 	}//end matches()

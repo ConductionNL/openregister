@@ -57,7 +57,7 @@ class AnonymiserEntityTypesController extends Controller {
 	 *
 	 * @return JSONResponse `{entityTypes: string[]}`, or 503 when OpenAnonymiser gives no list.
 	 *
-	 * @psalm-return JSONResponse<200|503, array, array<never, never>>
+	 * @psalm-return JSONResponse<200|503, array, array{}>
 	 *
 	 * @spec openspec/specs/app-connections/spec.md
 	 */

@@ -32,6 +32,7 @@ use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
 
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(BagAddressController::class)]
 #[UsesClass(BagAddressLookup::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\RegisterSchemaSlugs::class)]

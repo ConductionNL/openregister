@@ -1,0 +1,311 @@
+{
+  "info": {
+    "name": "OpenRegister API: reach depth 4",
+    "description": "Newman depth for routes earlier collections reach once or twice, on the unhappy and empty paths: geo WFS for an unknown schema, GitHub branch discovery without parameters, unknown share tokens, unknown public link anchors, unknown DSAR cases and contacts without linked objects, with the anonymous refusals. Read only, no data changes.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "admin_user",
+      "value": "admin"
+    },
+    {
+      "key": "admin_password",
+      "value": "admin"
+    }
+  ],
+  "auth": {
+    "type": "basic",
+    "basic": [
+      {
+        "key": "username",
+        "value": "{{admin_user}}",
+        "type": "string"
+      },
+      {
+        "key": "password",
+        "value": "{{admin_password}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "geo WFS: an unknown register and schema yield an empty FeatureCollection",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('FeatureCollection with zero features and a matching count', function () { const b = pm.response.json(); pm.expect(b.type).to.eql('FeatureCollection'); pm.expect(b.features).to.be.an('array'); pm.expect(b.numberReturned).to.eql(b.features.length); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/geo/nosuchregister/nosuchschema/wfs"
+      }
+    },
+    {
+      "name": "github branches: missing owner and repo are a 400",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 400', function () { pm.response.to.have.status(400); });",
+              "pm.test('problem+json with status 400', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('problem+json'); pm.expect(pm.response.json().status).to.eql(400); });",
+              "pm.test('detail names the reason', function () { pm.expect(pm.response.json().detail).to.eql('Owner and repo parameters are required'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/configurations/github/branches"
+      }
+    },
+    {
+      "name": "github branches: anonymous is refused",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 401', function () { pm.response.to.have.status(401); });",
+              "pm.test('problem+json body naming the reason', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('problem+json'); const b = pm.response.json(); pm.expect(b.status).to.eql(401); pm.expect(b.detail).to.eql('Current user is not logged in'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/configurations/github/branches",
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "shared object: an unknown token is a 404 'No such share'",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 404', function () { pm.response.to.have.status(404); });",
+              "pm.test('problem+json with status 404', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('problem+json'); pm.expect(pm.response.json().status).to.eql(404); });",
+              "pm.test('detail names the reason', function () { pm.expect(pm.response.json().detail).to.eql('No such share'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/shared/nonexistent-token"
+      }
+    },
+    {
+      "name": "public link download: an unknown anchor is a 404",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 404', function () { pm.response.to.have.status(404); });",
+              "pm.test('problem+json with status 404', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('problem+json'); pm.expect(pm.response.json().status).to.eql(404); });",
+              "pm.test('detail names the reason', function () { pm.expect(pm.response.json().detail).to.eql('Not Found'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/public/links/nonexistentanchor1/download"
+      }
+    },
+    {
+      "name": "DSAR dossier: an unknown case is a 404 that does not reveal existence",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 404', function () { pm.response.to.have.status(404); });",
+              "pm.test('problem+json with status 404', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('problem+json'); pm.expect(pm.response.json().status).to.eql(404); });",
+              "pm.test('error names the reason', function () { pm.expect(pm.response.json().error).to.eql('Not found or not authorised.'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/gdpr/cases/999999/dossier"
+      }
+    },
+    {
+      "name": "DSAR bundle download: an unknown case is the same 404",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 404', function () { pm.response.to.have.status(404); });",
+              "pm.test('problem+json with status 404', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('problem+json'); pm.expect(pm.response.json().status).to.eql(404); });",
+              "pm.test('error names the reason', function () { pm.expect(pm.response.json().error).to.eql('Not found or not authorised.'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/gdpr/cases/999999/bundle/download"
+      }
+    },
+    {
+      "name": "DSAR dossier: anonymous gets the same 404, not a 401 that would confirm the route",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 404', function () { pm.response.to.have.status(404); });",
+              "pm.test('problem+json with status 404', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('problem+json'); pm.expect(pm.response.json().status).to.eql(404); });",
+              "pm.test('error names the reason', function () { pm.expect(pm.response.json().error).to.eql('Not found or not authorised.'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/gdpr/cases/999999/dossier",
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "contacts objects: an unlinked contact has no objects",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('empty results with total zero', function () { const b = pm.response.json(); pm.expect(b.results).to.be.an('array').that.is.empty; pm.expect(b.total).to.eql(0); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/contacts/nouid-0000/objects"
+      }
+    }
+  ]
+}

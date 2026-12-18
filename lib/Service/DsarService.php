@@ -227,6 +227,7 @@ class DsarService implements DsarServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-11
 	 */
+	#[\Override]
 	public function findObjectsFor(DsarSubjectQuery $query): array {
 		$this->assertPrivileged();
 
@@ -317,6 +318,7 @@ class DsarService implements DsarServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-11
 	 */
+	#[\Override]
 	public function eraseObjectsFor(DsarSubjectQuery $query, bool $dryRun): array {
 		$this->assertPrivileged();
 
@@ -690,6 +692,7 @@ class DsarService implements DsarServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-12
 	 */
+	#[\Override]
 	public function rectifyObjectForSubject(int $objectId, array $changes): ?array {
 		$this->assertPrivileged();
 

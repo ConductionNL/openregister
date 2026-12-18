@@ -30,8 +30,9 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\SchemaProperty
  * @uses \OCA\OpenRegister\Service\SystemOperationContext
  * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class AggregateVisibilityTest extends TestCase {
 

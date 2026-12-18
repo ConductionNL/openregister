@@ -100,6 +100,7 @@ class ReindexSelectionService implements ReindexSelectionServiceInterface {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-an-administrator-reindexes-a-selection-and-watches-it-run-req-sqf-007
 	 */
+	#[\Override]
 	public function start(array $params, string $actor): array {
 		$selection = ReindexSelection::fromRequest(params: $params);
 		$total = count($this->uuidsOf(selection: $selection));
@@ -136,6 +137,7 @@ class ReindexSelectionService implements ReindexSelectionServiceInterface {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-an-administrator-reindexes-a-selection-and-watches-it-run-req-sqf-007
 	 */
+	#[\Override]
 	public function run(string $runKey, string $actor, callable $onProgress): ReindexProgress {
 		$key = self::STORE_PREFIX.$runKey;
 		$stored = $this->config->getValueArray(app: AppIdentity::APP_ID, key: $key, default: [], lazy: true);

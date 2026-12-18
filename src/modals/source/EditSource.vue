@@ -187,7 +187,13 @@ import BusyButton from '../../components/shared/BusyButton.vue'
 import CloseCancelButton from '../../components/shared/CloseCancelButton.vue'
 import DatabaseTablePicker from './DatabaseTablePicker.vue'
 import { freshState } from '../../services/initialState.js'
-import { authConfigOf, closedForm, connectionOf, optionOf } from './sourceForm.js'
+import {
+	authConfigOf,
+	closedForm,
+	connectionOf,
+	newTypeOptions,
+	optionOf,
+} from './sourceForm.js'
 
 /**
  * The state every instance of this component starts from.
@@ -301,12 +307,31 @@ export default {
 		initializeSourceItem() {
 			const source = sourceStore.sourceItem
 			if (!source?.id) {
-				// The harvest account is prefilled with the admin creating the
-				// source, visibly and editable; nothing fills it in silently.
-				this.sourceItem.runAs = getCurrentUser()?.uid || ''
+				this.prefillRunAs()
 				return
 			}
+			this.loadSource(source)
+		},
 
+		/**
+		 * Prefill the harvest account of a new source with the admin creating
+		 * it, visibly and editable; nothing fills it in silently.
+		 *
+		 * @spec openspec/specs/entity-management-modals/spec.md
+		 * @return {void}
+		 */
+		prefillRunAs() {
+			this.sourceItem.runAs = getCurrentUser()?.uid || ''
+		},
+
+		/**
+		 * Fill the form from a stored source: its fields, type, connection and driver.
+		 *
+		 * @spec openspec/specs/entity-management-modals/spec.md
+		 * @param {object} source The stored source
+		 * @return {void}
+		 */
+		loadSource(source) {
 			const authConfig = source.authConfig || {}
 			this.sourceItem = { ...source }
 			this.typeOptions.value =
@@ -326,9 +351,12 @@ export default {
 		 */
 		async loadTypes() {
 			try {
-				const response = await fetch(generateUrl('/apps/openregister/api/v1/sources/types'), {
-					headers: { requesttoken: window.OC?.requestToken || '' },
-				})
+				const response = await fetch(
+					generateUrl('/apps/openregister/api/v1/sources/types'),
+					{
+						headers: { requesttoken: window.OC?.requestToken || '' },
+					},
+				)
 				if (!response?.ok) return
 				const body = await response.json()
 				this.addTypes(body?.results || [])
@@ -345,12 +373,8 @@ export default {
 		 * @return {void}
 		 */
 		addTypes(types) {
-			const known = new Set(this.typeOptions.options.map((option) => option.id))
-			for (const entry of types) {
-				if (!entry?.type || known.has(entry.type)) continue
-				this.typeOptions.options.push({ label: entry.displayName || entry.type, id: entry.type })
-				known.add(entry.type)
-			}
+			const known = this.typeOptions.options.map((option) => option.id)
+			this.typeOptions.options.push(...newTypeOptions(types, known))
 			const current = optionOf(this.typeOptions, sourceStore.sourceItem?.type)
 			if (current) this.typeOptions.value = current
 		},
@@ -425,7 +449,9 @@ export default {
 		 */
 		showSaveFailure(error) {
 			this.success = false
-			this.error = error.message || t('openregister', 'An error occurred while saving the source')
+			this.error =
+				error.message
+				|| t('openregister', 'An error occurred while saving the source')
 		},
 
 		/**

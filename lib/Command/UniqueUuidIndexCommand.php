@@ -55,6 +55,7 @@ class UniqueUuidIndexCommand extends MagicTableCommand {
 	 *
 	 * @spec openspec/specs/magic-table-columns/spec.md
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:unique-uuid-index')
 			->setDescription('Report duplicate uuids per object table, and add the unique uuid index to tables without duplicates.');
@@ -70,6 +71,7 @@ class UniqueUuidIndexCommand extends MagicTableCommand {
 	 *
 	 * @spec openspec/specs/magic-table-columns/spec.md
 	 */
+	#[\Override]
 	protected function announce(MagicTableRun $run): void {
 		$run->output->writeln(sprintf('<info>Checking the unique uuid index of object tables%s</info>', $run->dryRunNote(words: ' (dry run)')));
 	}//end announce()
@@ -85,6 +87,7 @@ class UniqueUuidIndexCommand extends MagicTableCommand {
 	 * @spec openspec/specs/magic-table-columns/spec.md
 	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
+	#[\Override]
 	protected function workOn(MagicTableTarget $target, MagicTableRun $run): void {
 		if ($this->index->isUnique(tableName: $target->tableName) === true) {
 			return;
@@ -117,6 +120,7 @@ class UniqueUuidIndexCommand extends MagicTableCommand {
 	 *
 	 * @spec openspec/specs/magic-table-columns/spec.md
 	 */
+	#[\Override]
 	protected function finish(MagicTableRun $run): int {
 		$run->output->writeln(
 			sprintf(

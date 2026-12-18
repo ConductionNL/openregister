@@ -24,6 +24,11 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Object\ViewScopeApplier;
 use OCA\OpenRegister\Service\Interaction\ReadHistoryService;
 use OCA\OpenRegister\Service\Object\SearchQueryHandler;
+use OCA\OpenRegister\Service\Object\SearchQueryHandlerServices;
+use OCA\OpenRegister\Service\Object\SearchQuerySchemaLookup;
+use OCA\OpenRegister\Service\Object\SearchQueryLensServices;
+use OCA\OpenRegister\Service\Object\SearchQueryTermServices;
+use OCA\OpenRegister\Service\Object\SearchTrailServices;
 use OCA\OpenRegister\Service\SearchTrailService;
 use OCA\OpenRegister\Service\SettingsService;
 use OCP\IUser;
@@ -72,15 +77,22 @@ class SearchQueryHandlerPersonalLensesTest extends TestCase {
 		}
 
 		return new SearchQueryHandler(
-			$this->createMock(ViewScopeApplier::class),
-			$schemaMapper,
-			$this->createMock(SettingsService::class),
-			$this->createMock(LoggerInterface::class),
-			$this->createMock(SearchTrailService::class),
-			$session,
-			null,
-			null,
-			$readHistory
+			new SearchQueryHandlerServices(
+				schemas: new SearchQuerySchemaLookup(
+					schemaMapper: $schemaMapper
+				),
+				lenses: new SearchQueryLensServices(
+					viewScope: $this->createMock(ViewScopeApplier::class),
+					userSession: $session,
+					readHistory: $readHistory
+				),
+				terms: new SearchQueryTermServices(),
+				trail: new SearchTrailServices(
+					settingsService: $this->createMock(SettingsService::class),
+					searchTrailService: $this->createMock(SearchTrailService::class),
+					logger: $this->createMock(LoggerInterface::class)
+				)
+			)
 		);
 
 	}//end makeHandler()

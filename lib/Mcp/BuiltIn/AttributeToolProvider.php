@@ -131,6 +131,7 @@ class AttributeToolProvider implements IMcpToolProvider {
 	 *
 	 * @return string The owning app id this instance was constructed for.
 	 */
+	#[\Override]
 	public function getAppId(): string {
 		return $this->appId;
 	}//end getAppId()
@@ -155,6 +156,7 @@ class AttributeToolProvider implements IMcpToolProvider {
 	 * @spec openspec/specs/ai-mcp/spec.md
 	 *   (Requirement: REQ-ATTR-005 — Attribute-declared hints/scope reach both MCP surfaces)
 	 */
+	#[\Override]
 	public function getTools(): array {
 		$tools = [];
 
@@ -245,6 +247,7 @@ class AttributeToolProvider implements IMcpToolProvider {
 	 * @spec openspec/specs/ai-mcp/spec.md
 	 *   (Requirement: REQ-ATTR-004 — Attributed-tool invocations obey the same audit + RBAC rules as derived tools)
 	 */
+	#[\Override]
 	public function invokeTool(string $toolId, array $arguments): array {
 		$entry = $this->findEntry(toolId: $toolId);
 		if ($entry === null) {

@@ -45,6 +45,20 @@ final class AggregateReportEnvelope {
 	public const HAVING_OPERATORS = ['eq', 'ne', 'gt', 'gte', 'lt', 'lte'];
 
 	/**
+	 * Per `having` operator, the outcomes of `figure <=> operand` it holds for.
+	 *
+	 * @var array<string, list<int>>
+	 */
+	private const HOLDING_ORDERS = [
+		'eq' => [0],
+		'ne' => [-1, 1],
+		'gt' => [1],
+		'gte' => [0, 1],
+		'lt' => [-1],
+		'lte' => [-1, 0],
+	];
+
+	/**
 	 * The report's metadata group fields and the column each reads.
 	 *
 	 * @var array<string, string>
@@ -86,21 +100,49 @@ final class AggregateReportEnvelope {
 		$names = self::metricNames(metrics: $metrics);
 		$rows = [];
 		foreach ($groups as $group) {
-			$row = self::keyColumns(group: $group, groupFields: $groupFields);
-			$values = [(string)reset($names) => ($group['value'] ?? null)];
-			if (isset($group['values']) === true && is_array($group['values']) === true) {
-				$values = $group['values'];
-			}
-
-			foreach ($values as $runnerKey => $value) {
-				$row[($names[$runnerKey] ?? (string)$runnerKey)] = $value;
-			}
-
-			$rows[] = $row;
+			$metricColumns = self::metricColumns(values: self::groupValues(group: $group, names: $names), names: $names);
+			$rows[]        = array_replace(self::keyColumns(group: $group, groupFields: $groupFields), $metricColumns);
 		}
 
 		return $rows;
 	}//end rows()
+
+	/**
+	 * A group's metric values by runner key: its `values`, else its single `value` under the first metric.
+	 *
+	 * @param array<string, mixed>  $group The runner's group.
+	 * @param array<string, string> $names Runner key => column name.
+	 *
+	 * @return array<int|string, mixed> Runner key => value.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-a-general-purpose-aggregation-api
+	 */
+	private static function groupValues(array $group, array $names): array {
+		if (isset($group['values']) === true && is_array($group['values']) === true) {
+			return $group['values'];
+		}
+
+		return [(string)reset($names) => ($group['value'] ?? null)];
+	}//end groupValues()
+
+	/**
+	 * Metric values keyed by their column name; a key without a known name keeps the runner's key.
+	 *
+	 * @param array<int|string, mixed> $values Runner key => value.
+	 * @param array<string, string>    $names  Runner key => column name.
+	 *
+	 * @return array<string, mixed> Column => value.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-a-general-purpose-aggregation-api
+	 */
+	private static function metricColumns(array $values, array $names): array {
+		$columns = [];
+		foreach ($values as $runnerKey => $value) {
+			$columns[($names[$runnerKey] ?? (string)$runnerKey)] = $value;
+		}
+
+		return $columns;
+	}//end metricColumns()
 
 	/**
 	 * The report's total: the sum of the count column when count is one of
@@ -116,11 +158,10 @@ final class AggregateReportEnvelope {
 		$total = 0;
 		$hasCount = false;
 		foreach ($rows as $row) {
-			if (array_key_exists(AggregationQuery::METRIC_COUNT, $row) === true) {
+			$count = self::countOf(row: $row);
+			if ($count !== null) {
 				$hasCount = true;
-				if (is_numeric($row[AggregationQuery::METRIC_COUNT]) === true) {
-					$total += ($row[AggregationQuery::METRIC_COUNT] + 0);
-				}
+				$total   += $count;
 			}
 		}
 
@@ -130,6 +171,27 @@ final class AggregateReportEnvelope {
 
 		return $total;
 	}//end total()
+
+	/**
+	 * A row's count figure: null when it has no count column, 0 when the figure is not a number.
+	 *
+	 * @param array<string, mixed> $row The row.
+	 *
+	 * @return int|float|null The count.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-a-general-purpose-aggregation-api
+	 */
+	private static function countOf(array $row): int|float|null {
+		if (array_key_exists(AggregationQuery::METRIC_COUNT, $row) === false) {
+			return null;
+		}
+
+		if (is_numeric($row[AggregationQuery::METRIC_COUNT]) === false) {
+			return 0;
+		}
+
+		return ($row[AggregationQuery::METRIC_COUNT] + 0);
+	}//end countOf()
 
 	/**
 	 * Parse the `having` param: `having[count][gt]=10`, or `having[count]=10`
@@ -145,7 +207,7 @@ final class AggregateReportEnvelope {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-a-general-purpose-aggregation-api
 	 */
 	public static function parseHaving(mixed $raw, array $columns): array {
-		if ($raw === null || $raw === '' || $raw === []) {
+		if (self::isBlank(raw: $raw) === true) {
 			return [];
 		}
 
@@ -155,17 +217,43 @@ final class AggregateReportEnvelope {
 
 		$having = [];
 		foreach ($raw as $column => $condition) {
-			if (in_array((string)$column, $columns, true) === false) {
-				throw new InvalidArgumentException(
-					sprintf('`having` names "%s", which is not one of the metrics (%s)', (string)$column, implode(', ', $columns))
-				);
-			}
-
+			self::assertMetricColumn(column: (string)$column, columns: $columns);
 			$having[(string)$column] = self::parseCondition(column: (string)$column, condition: $condition);
 		}
 
 		return $having;
 	}//end parseHaving()
+
+	/**
+	 * Whether the raw `having` param is absent: null, an empty string or an empty array.
+	 *
+	 * @param mixed $raw The raw `having` param.
+	 *
+	 * @return bool
+	 */
+	private static function isBlank(mixed $raw): bool {
+		return $raw === null || $raw === '' || $raw === [];
+	}//end isBlank()
+
+	/**
+	 * Refuse a `having` column that is not one of the metric columns.
+	 *
+	 * @param string             $column  The named column.
+	 * @param array<int, string> $columns The metric columns the rows carry.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the column is not a metric column.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-a-general-purpose-aggregation-api
+	 */
+	private static function assertMetricColumn(string $column, array $columns): void {
+		if (in_array($column, $columns, true) === false) {
+			throw new InvalidArgumentException(
+				sprintf('`having` names "%s", which is not one of the metrics (%s)', $column, implode(', ', $columns))
+			);
+		}
+	}//end assertMetricColumn()
 
 	/**
 	 * One metric's `having` condition: an operator map, or a bare number for equality.
@@ -184,12 +272,7 @@ final class AggregateReportEnvelope {
 
 		$parsed = [];
 		foreach ($condition as $operator => $operand) {
-			if (in_array((string)$operator, self::HAVING_OPERATORS, true) === false) {
-				throw new InvalidArgumentException(
-					sprintf('`having` operator "%s" MUST be one of %s', (string)$operator, implode(', ', self::HAVING_OPERATORS))
-				);
-			}
-
+			self::assertOperator(operator: (string)$operator);
 			if (is_numeric($operand) === false) {
 				throw new InvalidArgumentException(sprintf('`having[%s][%s]` MUST be a number', $column, (string)$operator));
 			}
@@ -199,6 +282,23 @@ final class AggregateReportEnvelope {
 
 		return $parsed;
 	}//end parseCondition()
+
+	/**
+	 * Refuse a `having` operator this envelope does not know.
+	 *
+	 * @param string $operator The operator.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the operator is unknown.
+	 */
+	private static function assertOperator(string $operator): void {
+		if (in_array($operator, self::HAVING_OPERATORS, true) === false) {
+			throw new InvalidArgumentException(
+				sprintf('`having` operator "%s" MUST be one of %s', $operator, implode(', ', self::HAVING_OPERATORS))
+			);
+		}
+	}//end assertOperator()
 
 	/**
 	 * The rows every `having` condition holds for; a null figure holds for none.
@@ -240,12 +340,7 @@ final class AggregateReportEnvelope {
 		$uses = array_count_values(array_map(static fn (array $entry): string => $entry['metric'], $metrics));
 		$names = [];
 		foreach ($metrics as $entry) {
-			$field = null;
-			if (is_string($entry['field'] ?? null) === true) {
-				$field = $entry['field'];
-			}
-
-			$runnerKey = AggregationQuery::metricResponseKey(metric: $entry['metric'], field: $field);
+			$runnerKey = AggregationQuery::metricResponseKey(metric: $entry['metric'], field: self::fieldOf(entry: $entry));
 			$names[$runnerKey] = $runnerKey;
 			if ($uses[$entry['metric']] === 1) {
 				$names[$runnerKey] = $entry['metric'];
@@ -254,6 +349,21 @@ final class AggregateReportEnvelope {
 
 		return $names;
 	}//end metricNames()
+
+	/**
+	 * A metric entry's field when it is a string, else null.
+	 *
+	 * @param array{metric: string, field: mixed} $entry The metric entry.
+	 *
+	 * @return string|null The field.
+	 */
+	private static function fieldOf(array $entry): ?string {
+		if (is_string($entry['field'] ?? null) === true) {
+			return $entry['field'];
+		}
+
+		return null;
+	}//end fieldOf()
 
 	/**
 	 * Whether every condition holds for one row.
@@ -270,24 +380,32 @@ final class AggregateReportEnvelope {
 				return false;
 			}
 
-			$figure = (float)$figure;
-			foreach ($conditions as $operator => $operand) {
-				$holds = match ($operator) {
-					'eq' => $figure === $operand,
-					'ne' => $figure !== $operand,
-					'gt' => $figure > $operand,
-					'gte' => $figure >= $operand,
-					'lt' => $figure < $operand,
-					default => $figure <= $operand,
-				};
-				if ($holds === false) {
-					return false;
-				}
+			if (self::figureHolds(figure: (float)$figure, conditions: $conditions) === false) {
+				return false;
 			}
 		}
 
 		return true;
 	}//end holds()
+
+	/**
+	 * Whether every operator/operand condition holds for one figure.
+	 *
+	 * @param float                $figure     The row's figure.
+	 * @param array<string, float> $conditions Operator => operand.
+	 *
+	 * @return bool
+	 */
+	private static function figureHolds(float $figure, array $conditions): bool {
+		foreach ($conditions as $operator => $operand) {
+			$orders = (self::HOLDING_ORDERS[$operator] ?? self::HOLDING_ORDERS['lte']);
+			if (in_array(($figure <=> $operand), $orders, true) === false) {
+				return false;
+			}
+		}
+
+		return true;
+	}//end figureHolds()
 
 	/**
 	 * A group's key as report columns, named by the group fields.

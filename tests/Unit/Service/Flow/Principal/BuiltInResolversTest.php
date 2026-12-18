@@ -53,6 +53,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Service\Flow\Principal\RegisterPrincipalResolversEvent
  * @uses \OCA\OpenRegister\Service\Flow\Principal\PrincipalResolverRegistry
  * @uses \OCA\OpenRegister\Service\Flow\Principal\PrincipalReference
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class BuiltInResolversTest extends TestCase {
 

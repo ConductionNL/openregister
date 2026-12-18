@@ -82,6 +82,7 @@ class LeafBundle implements LeafBundleInterface {
 	 *
 	 * @spec openspec/specs/leaf-provider-registration/spec.md#requirement-a-render-leaf-whose-app-ships-no-bundle-is-reported-req-lpr-020
 	 */
+	#[\Override]
 	public function existsFor(string $appId): bool {
 		$path = $this->pathFor(appId: $appId);
 		if ($path === null) {

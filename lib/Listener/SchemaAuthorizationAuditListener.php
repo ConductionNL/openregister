@@ -74,6 +74,7 @@ class SchemaAuthorizationAuditListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-changes-to-authorisation-rules-api-tokens-and-record-types-are-on-the-audit-trail
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof SchemaUpdatedEvent === false) {
 			return;

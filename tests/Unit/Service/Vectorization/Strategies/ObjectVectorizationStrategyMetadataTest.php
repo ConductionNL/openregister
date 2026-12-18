@@ -47,6 +47,12 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
  * @uses \OCA\OpenRegister\Contract\ObjectSelection
  * @uses \OCA\OpenRegister\Contract\SearchOptions
+ * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
+ * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
  */
 class ObjectVectorizationStrategyMetadataTest extends TestCase {
 
@@ -225,4 +231,15 @@ class ObjectVectorizationStrategyMetadataTest extends TestCase {
 		);
 		$this->assertSame('Dutch', $meta['additional_metadata']['description']);
 	}
+
+	/**
+	 * Object data handed over as an array is read as it is, not serialized: it has no jsonSerialize().
+	 *
+	 * @return void
+	 */
+	public function testObjectDataGivenAsAnArrayIsReadAsItIs(): void {
+		self::assertSame(7, $this->strategy->getEntityIdentifier(['id' => 7, 'title' => 'Plan']));
+		self::assertSame('unknown', $this->strategy->getEntityIdentifier(['title' => 'Plan']));
+		self::assertSame(9, $this->strategy->getEntityIdentifier(self::entity(['id' => 9])), 'an entity is still serialized');
+	}//end testObjectDataGivenAsAnArrayIsReadAsItIs()
 }

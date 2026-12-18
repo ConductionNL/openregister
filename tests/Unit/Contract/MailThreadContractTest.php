@@ -44,7 +44,7 @@ use ReflectionMethod;
 final class MailThreadContractTest extends TestCase {
 
 	public function testTheRouteIsFixed(): void {
-		$routes = require __DIR__ . '/../../../appinfo/routes.php';
+		$routes = \OCA\OpenRegister\Tests\Unit\Support\DeclaredRoutes::expanded();
 		$found = array_values(
 			array_filter(
 				$routes['routes'],

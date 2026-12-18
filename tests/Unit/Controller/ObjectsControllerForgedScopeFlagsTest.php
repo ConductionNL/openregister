@@ -86,6 +86,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Controller\Support\MagicMappedTable
  * @uses \OCA\OpenRegister\Controller\Support\ObjectsRouteScope
  * @uses \OCA\OpenRegister\Controller\Support\ObjectsTableRead
+ * @uses \OCA\OpenRegister\Controller\Support\LazyObjectTransfer
+ * @uses \OCA\OpenRegister\Controller\Support\CrossTableTargets
  */
 class ObjectsControllerForgedScopeFlagsTest extends TestCase {
 

@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\ReadPosture;
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicReadTable;
@@ -62,6 +63,7 @@ use RuntimeException;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacSettings;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
+use OCA\OpenRegister\Db\MagicMapper\TableFilterRun;
 
 /**
  * Tests that a marked public rule widens the organisation filter by its own rows only.
@@ -113,6 +115,8 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
  * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices
  * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices
  * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices
+ * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionScopeServices
+ * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionPartyServices
  * @uses \OCA\OpenRegister\Service\Rbac\AuthorizationColumn
  * @uses \OCA\OpenRegister\Service\Rbac\GrantedRows
  * @uses \OCA\OpenRegister\Service\Rbac\McpScope
@@ -464,8 +468,8 @@ class MagicSearchHandlerPublicReadBranchTest extends TestCase {
 		$qb->expects($this->atLeastOnce())->method('andWhere');
 
 		$this->searchHandler(organisation: $organisation)->applyAccessControlToQuery(
-			qb: $qb,
-			schema: $this->schema(read: [self::PUBLIC_OPEN_MARKED, self::TEAM_RULE], inherit: true)
+			run: new TableFilterRun(qb: $qb, query: [], table: new MagicReadTable(schema: $this->schema(read: [self::PUBLIC_OPEN_MARKED, self::TEAM_RULE], inherit: true))),
+			posture: new ReadPosture(rbac: true, multitenancy: true, multitenancyExplicit: false)
 		);
 
 	}//end testSingleObjectReadByATeamMemberKeepsTheFilterWithACrossOrganisationBranch()
@@ -499,8 +503,8 @@ class MagicSearchHandlerPublicReadBranchTest extends TestCase {
 		$organisation->expects($this->never())->method('resolveOrganizationScope');
 
 		$this->searchHandler(organisation: $organisation)->applyAccessControlToQuery(
-			qb: $this->queryBuilder(),
-			schema: $this->schema(read: [self::TEAM_RULE], inherit: true)
+			run: new TableFilterRun(qb: $this->queryBuilder(), query: [], table: new MagicReadTable(schema: $this->schema(read: [self::TEAM_RULE], inherit: true))),
+			posture: new ReadPosture(rbac: true, multitenancy: true, multitenancyExplicit: false)
 		);
 
 	}//end testSingleObjectReadWithoutAPublicRuleAppliesThePlainFilter()

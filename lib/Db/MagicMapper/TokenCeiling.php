@@ -112,20 +112,67 @@ final class TokenCeiling {
 	 * @spec openspec/changes/archive/2026-12-05-scoped-api-tokens/tasks.md#1-1d
 	 */
 	public function refuses(?array $authorization, string $action, ?array $objectData): bool {
-		if (is_array(($authorization[TokenGrantNarrower::MARKER] ?? null)) === false
-			|| $this->narrower->markerPermits(authorization: $authorization, action: $action) === false
-		) {
+		if ($this->markerRefuses(authorization: $authorization, action: $action) === true) {
 			return true;
 		}
 
+		return $this->objectRefused(authorization: $authorization, objectData: $objectData);
+	}//end refuses()
+
+	/**
+	 * Whether the token's match refuses the object; no match or no object refuses nothing.
+	 *
+	 * @param array<string, mixed>|null $authorization The caller's resolved authorization.
+	 * @param array<string, mixed>|null $objectData    The object, or null when there is none.
+	 *
+	 * @return bool True when the object falls outside the match.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-scoped-api-tokens/tasks.md#1-1d
+	 */
+	private function objectRefused(?array $authorization, ?array $objectData): bool {
 		$match = $this->narrower->markerMatch(authorization: $authorization);
 		if ($match === null || $objectData === null) {
 			return false;
 		}
 
-		return $this->matcher->namesUnknownMetadata(match: $match, object: $objectData) === true
-			|| $this->matcher->objectMatchesConditions(object: $objectData, match: $match) === false;
-	}//end refuses()
+		return $this->outsideMatch(match: $match, objectData: $objectData);
+	}//end objectRefused()
+
+	/**
+	 * Whether the token's marker is missing or does not permit the action.
+	 *
+	 * @param array<string, mixed>|null $authorization The caller's resolved authorization.
+	 * @param string                    $action        The action asked for.
+	 *
+	 * @return bool True when the marker alone refuses.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-scoped-api-tokens/tasks.md#1-1d
+	 */
+	private function markerRefuses(?array $authorization, string $action): bool {
+		if (is_array(($authorization[TokenGrantNarrower::MARKER] ?? null)) === false) {
+			return true;
+		}
+
+		return $this->narrower->markerPermits(authorization: $authorization, action: $action) === false;
+	}//end markerRefuses()
+
+	/**
+	 * Whether the object falls outside the token's match.
+	 *
+	 * @param array<string, mixed> $match      The token's match.
+	 * @param array<string, mixed> $objectData The object.
+	 *
+	 * @return bool True when the match names unknown metadata or the object does not meet it.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-scoped-api-tokens/tasks.md#1-1d
+	 */
+	private function outsideMatch(array $match, array $objectData): bool {
+		if ($this->matcher->namesUnknownMetadata(match: $match, object: $objectData) === true) {
+			return true;
+		}
+
+		return $this->matcher->objectMatchesConditions(object: $objectData, match: $match) === false;
+	}//end outsideMatch()
 
 	/**
 	 * An access result with the ceiling applied.

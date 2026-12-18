@@ -90,7 +90,8 @@ describe('quality store', () => {
 
 	it('fetchWebhookHealth keeps a null stat for a webhook whose stats fail', async () => {
 		axios.get.mockImplementation(async (url) => {
-			if (url.endsWith('/webhooks')) return { data: { results: [{ id: 'ok' }, { id: 'bad' }] } }
+			if (url.endsWith('/webhooks'))
+				return { data: { results: [{ id: 'ok' }, { id: 'bad' }] } }
 			if (url.includes('/webhooks/bad/')) throw new Error('500')
 			if (url.includes('/webhooks/ok/')) return { data: { delivered: 2 } }
 			return { data: { results: [{ id: 'f1' }] } }
@@ -99,7 +100,10 @@ describe('quality store', () => {
 		const result = await store.fetchWebhookHealth()
 		expect(result.stats).toEqual({ ok: { delivered: 2 }, bad: null })
 		expect(store.webhookStats.bad).toBeNull()
-		expect(errSpy).toHaveBeenCalledWith('[quality.fetchWebhookHealth] per-webhook stats failed', expect.objectContaining({ webhook: { id: 'bad' } }))
+		expect(errSpy).toHaveBeenCalledWith(
+			'[quality.fetchWebhookHealth] per-webhook stats failed',
+			expect.objectContaining({ webhook: { id: 'bad' } }),
+		)
 	})
 })
 
@@ -127,8 +131,12 @@ describe('source store', () => {
 	it('refuses to delete or save without a source', async () => {
 		global.fetch = jest.fn()
 		const store = useSourceStore()
-		await expect(store.deleteSource({})).rejects.toThrow('No source item to delete')
-		await expect(store.saveSource(null)).rejects.toThrow('No source item to save')
+		await expect(store.deleteSource({})).rejects.toThrow(
+			'No source item to delete',
+		)
+		await expect(store.saveSource(null)).rejects.toThrow(
+			'No source item to save',
+		)
 		expect(global.fetch).not.toHaveBeenCalled()
 		delete global.fetch
 	})
@@ -139,10 +147,16 @@ describe('translations store', () => {
 		axios.get.mockRejectedValue(new Error('timeout'))
 		const store = useTranslationsStore()
 		await expect(store.search({ q: 'a' })).rejects.toThrow('timeout')
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/v1/translations/search', { params: { q: 'a' } })
+		expect(axios.get).toHaveBeenCalledWith(
+			'/index.php/apps/openregister/api/v1/translations/search',
+			{ params: { q: 'a' } },
+		)
 		expect(store.error).toBe('timeout')
 		expect(store.loading).toBe(false)
-		expect(errSpy).toHaveBeenCalledWith('[translations.search]', expect.any(Error))
+		expect(errSpy).toHaveBeenCalledWith(
+			'[translations.search]',
+			expect.any(Error),
+		)
 	})
 
 	it('search falls back to a fixed message when the error has none', async () => {

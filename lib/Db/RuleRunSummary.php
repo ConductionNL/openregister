@@ -117,6 +117,7 @@ class RuleRunSummary extends Entity implements JsonSerializable {
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'ruleId' => $this->ruleId,

@@ -147,7 +147,9 @@ import {
 			<!-- Objects Distribution chart widget -->
 			<template #widget-objects-chart>
 				<NcLoadingIcon v-if="waiting" class="widget-loading" :size="32" />
-				<div v-else-if="registerData.length > 0" class="chart-widget-content">
+				<div
+					v-else-if="registerData.length > 0"
+					class="chart-widget-content">
 					<Apexchart
 						type="pie"
 						height="260"
@@ -439,9 +441,15 @@ export default {
 		 */
 		objectsSub() {
 			if (this.totalRegisters <= 0) return ''
-			return n('openregister', 'across {count} register', 'across {count} registers', this.totalRegisters, {
-				count: this.totalRegisters.toLocaleString(),
-			})
+			return n(
+				'openregister',
+				'across {count} register',
+				'across {count} registers',
+				this.totalRegisters,
+				{
+					count: this.totalRegisters.toLocaleString(),
+				},
+			)
 		},
 
 		/**
@@ -525,23 +533,8 @@ export default {
 	async mounted() {
 		this.syncLiveSubscription()
 		this.loadPersistedRange()
-		// The page and its sidebar show the System Totals, the Orphaned Items
-		// and the charts: a totals-only read, not every register's entry with
-		// its full schemas (megabytes on an install with hundreds of schemas).
-		dashboardStore.preloadRegisters()
-		dashboardStore.fetchAllPanels()
-		dashboardStore.fetchAllChartData()
-		registerStore.refreshRegisterList()
-		schemaStore.refreshSchemaList()
-		// Fetch the range-driven audit-trail chart for the active range so the
-		// Events KPI can sum it (no-op for "all time", which uses log totals).
-		dashboardStore.setDateRange(this.kpiRange.from, this.kpiRange.till)
-		try {
-			await this.loadSearchTrailData()
-		} catch (error) {
-			console.warn('Search trail data not available:', error)
-			this.setEmptySearchTrailData()
-		}
+		this.preloadDashboardData()
+		await this.loadInitialSearchTrailData()
 	},
 
 	/**
@@ -722,18 +715,66 @@ export default {
 		async refreshDashboard() {
 			this.refreshing = true
 			try {
-				await Promise.all([
-					this.refreshTotals(),
-					dashboardStore.fetchAllPanels(),
-				])
-				await dashboardStore.fetchAllChartData()
-				await registerStore.refreshRegisterList()
-				await schemaStore.refreshSchemaList()
-				await this.loadSearchTrailData()
+				await this.reloadDashboardData()
 			} catch (error) {
 				console.error('Error refreshing dashboard:', error)
 			} finally {
 				this.refreshing = false
+			}
+		},
+
+		/**
+		 * Read every source of the dashboard again, one after the other; the
+		 * first failure stops the rest and reaches the caller.
+		 *
+		 * @spec openspec/specs/built-in-dashboards/spec.md
+		 * @return {Promise<void>}
+		 */
+		async reloadDashboardData() {
+			await Promise.all([
+				this.refreshTotals(),
+				dashboardStore.fetchAllPanels(),
+			])
+			await dashboardStore.fetchAllChartData()
+			await registerStore.refreshRegisterList()
+			await schemaStore.refreshSchemaList()
+			await this.loadSearchTrailData()
+		},
+
+		/**
+		 * Start the page's first reads without waiting for them.
+		 *
+		 * The page and its sidebar show the System Totals, the Orphaned Items
+		 * and the charts: a totals-only read, not every register's entry with
+		 * its full schemas (megabytes on an install with hundreds of schemas).
+		 * The range-driven audit-trail chart is fetched for the active range so
+		 * the Events KPI can sum it (no-op for "all time", which uses log totals).
+		 *
+		 * @spec openspec/specs/built-in-dashboards/spec.md
+		 * @return {void}
+		 */
+		preloadDashboardData() {
+			dashboardStore.preloadRegisters()
+			dashboardStore.fetchAllPanels()
+			dashboardStore.fetchAllChartData()
+			registerStore.refreshRegisterList()
+			schemaStore.refreshSchemaList()
+			dashboardStore.setDateRange(this.kpiRange.from, this.kpiRange.till)
+		},
+
+		/**
+		 * Load the search-trail data on mount, falling back to the empty
+		 * defaults when it is not available.
+		 *
+		 * @spec openspec/specs/built-in-dashboards/spec.md
+		 * @return {Promise<void>}
+		 */
+		async loadInitialSearchTrailData() {
+			try {
+				await this.loadSearchTrailData()
+			} catch (error) {
+				console.warn('Search trail data not available:', error)
+				this.setEmptySearchTrailData()
 			}
 		},
 

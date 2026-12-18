@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Service\Operations;
 
 use DateTime;
 use OCA\OpenRegister\BackgroundJob\ConfigurationJobHandlesInterface;
-use OCA\OpenRegister\Search\BackgroundJob\SearchJobHandlesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Search\SearchJobHandlesInterface;
 use OCA\OpenRegister\Db\JobRun;
 use OCA\OpenRegister\Db\JobRunFilter as RunQuery;
 use OCA\OpenRegister\Db\JobRunMapperInterface;
@@ -90,6 +90,7 @@ class OperationsJobsService implements OperationsJobsServiceInterface {
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
 	 */
+	#[\Override]
 	public function runs(
 		JobRunFilter $filter = new JobRunFilter(),
 		ListQuery $page = new ListQuery(limit: JobRunMapperInterface::DEFAULT_LIMIT, offset: 0),
@@ -130,6 +131,7 @@ class OperationsJobsService implements OperationsJobsServiceInterface {
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-a-run-is-started-again-from-the-console-once-req-aoc-002
 	 */
+	#[\Override]
 	public function runNow(string $jobClass, string $actor): array {
 		$class = (self::MAINTENANCE_ACTIONS[$jobClass] ?? $jobClass);
 
@@ -240,6 +242,7 @@ class OperationsJobsService implements OperationsJobsServiceInterface {
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-a-recurring-jobs-schedule-is-administered-and-failures-raise-an-alert-req-aoc-003
 	 */
+	#[\Override]
 	public function schedule(string $jobClass): array {
 		return $this->schedules->describe(
 			jobClass: $jobClass,
@@ -258,6 +261,7 @@ class OperationsJobsService implements OperationsJobsServiceInterface {
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-a-recurring-jobs-schedule-is-administered-and-failures-raise-an-alert-req-aoc-003
 	 */
+	#[\Override]
 	public function administerSchedule(string $jobClass, JobScheduleChange $change): array {
 		$this->schedules->administer(jobClass: $jobClass, change: $change);
 
@@ -274,6 +278,7 @@ class OperationsJobsService implements OperationsJobsServiceInterface {
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-a-recurring-jobs-schedule-is-administered-and-failures-raise-an-alert-req-aoc-003
 	 */
+	#[\Override]
 	public function alerts(array $jobClasses): array {
 		return [
 			'settings' => $this->alerts->settings(),

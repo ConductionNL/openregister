@@ -30,6 +30,7 @@ use JsonSerializable;
 use OC\Files\Node\File;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Db\ObjectEntity\ObjectEntityFieldTypes;
+use OCA\OpenRegister\Exception\LockedException;
 use OCP\AppFramework\Db\Entity;
 use OCP\IUserSession;
 
@@ -1409,6 +1410,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return mixed The property value, or [] for unset array fields
 	 */
+	#[\Override]
 	protected function getter(string $name): mixed {
 		// Array fields that should return [] instead of null when unset.
 		$arrayEmptyDefaults = [
@@ -1445,6 +1447,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @psalm-return array{id: mixed|null|string,...}
 	 */
+	#[\Override]
 	public function getObject(): array {
 		// Initialize the object data with an empty array if null.
 		$objectData = $this->object ?? [];
@@ -1484,6 +1487,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return string|null
 	 */
+	#[\Override]
 	public function getUuid(): ?string {
 		return $this->uuid;
 	}//end getUuid()
@@ -1493,6 +1497,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return string|null
 	 */
+	#[\Override]
 	public function getRegister(): ?string {
 		return $this->register;
 	}//end getRegister()
@@ -1502,6 +1507,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return string|null
 	 */
+	#[\Override]
 	public function getSchema(): ?string {
 		return $this->schema;
 	}//end getSchema()
@@ -1511,6 +1517,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return string|null
 	 */
+	#[\Override]
 	public function getOrganisation(): ?string {
 		return $this->organisation;
 	}//end getOrganisation()
@@ -1520,6 +1527,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return string|null
 	 */
+	#[\Override]
 	public function getOwner(): ?string {
 		return $this->owner;
 	}//end getOwner()
@@ -1578,6 +1586,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *     updated: null|string, created: null|string,
 	 *     deleted: array|null},...}
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		// Backwards compatibility for old objects.
 		$object = [];
@@ -2031,30 +2040,77 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 			return false;
 		}
 
-		$lock = ($this->locked ?? []);
-		$kind = ($lock['kind'] ?? self::LOCK_KIND_USER);
-
-		if ($kind === self::LOCK_KIND_RUN) {
-			$holder = ($lock['runUuid'] ?? null);
-			if (is_string($holder) === false || trim($holder) === '') {
-				// Malformed run lock: admit nobody.
-				return true;
-			}
-
-			return ($runUuid === null || trim($runUuid) !== trim($holder));
+		$lock = (array)$this->locked;
+		if (self::isRunLock(lock: $lock) === true) {
+			return self::isRunLockHeldAgainst(lock: $lock, runUuid: $runUuid);
 		}
 
+		return $this->isUserLockHeldAgainst(userId: $userId, runUuid: $runUuid);
+	}//end isLockedBySomeoneElse()
+
+	/**
+	 * Whether the live USER lock is held against this caller.
+	 *
+	 * @param string|null $userId  The caller's user id, or null when anonymous.
+	 * @param string|null $runUuid The caller's flow-run uuid, when the caller is a run.
+	 *
+	 * @return bool True when the caller must be refused.
+	 */
+	private function isUserLockHeldAgainst(?string $userId, ?string $runUuid): bool {
 		// A USER lock and a caller acting for a run: different holders, so the
 		// lock is held against it. The kinds are compared BEFORE the user id
 		// because they are what distinguishes the holders — a run under
 		// `alice` matching a lock alice took is exactly the confusion that let
 		// a flow take over a person's lock.
-		if ($runUuid !== null && trim($runUuid) !== '') {
+		if (self::isBlank(value: $runUuid) === false) {
 			return true;
 		}
 
-		return (($lock['user'] ?? null) !== $userId);
-	}//end isLockedBySomeoneElse()
+		return (($this->locked['user'] ?? null) !== $userId);
+	}//end isUserLockHeldAgainst()
+
+	/**
+	 * Whether a lock payload is a RUN lock; a payload without a kind is a user lock.
+	 *
+	 * @param array<string, mixed> $lock The lock payload.
+	 *
+	 * @return bool
+	 */
+	private static function isRunLock(array $lock): bool {
+		return (($lock['kind'] ?? self::LOCK_KIND_USER) === self::LOCK_KIND_RUN);
+	}//end isRunLock()
+
+	/**
+	 * Whether a live RUN lock is held against a caller presenting this run uuid.
+	 *
+	 * Only the recorded run is admitted; a run lock that recorded no run uuid
+	 * admits nobody (a malformed lock fails closed).
+	 *
+	 * @param array<string, mixed> $lock    The live lock payload.
+	 * @param string|null          $runUuid The caller's flow-run uuid, if any.
+	 *
+	 * @return bool True when the caller must be refused.
+	 */
+	private static function isRunLockHeldAgainst(array $lock, ?string $runUuid): bool {
+		$holder = ($lock['runUuid'] ?? null);
+		if (is_string($holder) === false || trim($holder) === '') {
+			// Malformed run lock: admit nobody.
+			return true;
+		}
+
+		return ($runUuid === null || trim($runUuid) !== trim($holder));
+	}//end isRunLockHeldAgainst()
+
+	/**
+	 * Whether a value is null or only whitespace.
+	 *
+	 * @param string|null $value The value.
+	 *
+	 * @return bool
+	 */
+	private static function isBlank(?string $value): bool {
+		return ($value === null || trim($value) === '');
+	}//end isBlank()
 
 	/**
 	 * Describe the live lock's holder for a refusal message.
@@ -2072,11 +2128,22 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 			return null;
 		}
 
-		$lock = ($this->locked ?? []);
-		if (($lock['kind'] ?? self::LOCK_KIND_USER) !== self::LOCK_KIND_RUN) {
+		$lock = (array)$this->locked;
+		if (self::isRunLock(lock: $lock) === false) {
 			return (string)($lock['user'] ?? 'another user');
 		}
 
+		return self::describeRunHolder(lock: $lock);
+	}//end describeLockHolder()
+
+	/**
+	 * Describe the flow run holding a live RUN lock, for a refusal message.
+	 *
+	 * @param array<string, mixed> $lock The live lock payload.
+	 *
+	 * @return string The holder description.
+	 */
+	private static function describeRunHolder(array $lock): string {
 		$run = trim((string)($lock['runUuid'] ?? ''));
 		if ($run === '') {
 			return 'a flow run that did not record its identity';
@@ -2088,7 +2155,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 		}
 
 		return sprintf('flow run %s, running as %s', $run, $runAs);
-	}//end describeLockHolder()
+	}//end describeRunHolder()
 
 	/**
 	 * Get the flow run holding this object, when a run holds it.
@@ -2214,7 +2281,8 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 * @param array{kind: string, runUuid: ?string, user: string, process: ?string, created: string, duration: ?int} $payload The
 	 *        caller's new lock payload.
 	 *
-	 * @throws Exception If the lock data is missing or another holder has the lock
+	 * @throws Exception If the lock data is missing
+	 * @throws LockedException If another holder has the lock
 	 *
 	 * @return array The payload keeping the current lock's creation time and, when none is given, its process.
 	 */
@@ -2225,7 +2293,8 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 		}
 
 		if ($this->isLockedBySomeoneElse(userId: $payload['user'], runUuid: $payload['runUuid']) === true) {
-			throw new Exception(sprintf('Object is locked by %s', (string)$this->describeLockHolder()));
+			// A LockedException, so the lock endpoint answers 423 with the holder, not a 500.
+			throw LockedException::lockHeldBy(object: $this);
 		}
 
 		$payload['process'] = ($payload['process'] ?? $lock['process']);
@@ -2381,28 +2450,36 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 			return false;
 		}
 
-		// Check if lock has expired.
-		$now = new DateTime();
-
-		// Check if expiration key exists.
-		if (isset($this->locked['expiration']) === true) {
-			// New format with expiration.
-			$expiration = new DateTime($this->locked['expiration']);
-			return $now < $expiration;
+		$expiration = $this->lockExpiration();
+		if ($expiration === null) {
+			// If no expiration info, treat as permanently locked (until explicitly unlocked).
+			return true;
 		}
 
-		// Legacy format: calculate expiration from lockedAt + duration.
-		if (isset($this->locked['lockedAt']) === true && isset($this->locked['duration']) === true) {
-			$lockedAt = new DateTime($this->locked['lockedAt']);
-			$duration = (int)$this->locked['duration'];
-			$expiration = clone $lockedAt;
-			$expiration->add(new DateInterval('PT' . $duration . 'S'));
-			return $now < $expiration;
-		}
-
-		// If no expiration info, treat as permanently locked (until explicitly unlocked).
-		return true;
+		return new DateTime() < $expiration;
 	}//end isLocked()
+
+	/**
+	 * The moment the recorded lock expires, or null when it records none.
+	 *
+	 * The current format stores `expiration`; the legacy format stores
+	 * `lockedAt` plus a `duration` in seconds.
+	 *
+	 * @return DateTime|null The expiry, or null for a lock without expiry information.
+	 */
+	private function lockExpiration(): ?DateTime {
+		if (isset($this->locked['expiration']) === true) {
+			return new DateTime($this->locked['expiration']);
+		}
+
+		if (isset($this->locked['lockedAt']) === true && isset($this->locked['duration']) === true) {
+			$expiration = new DateTime($this->locked['lockedAt']);
+			$expiration->add(new DateInterval('PT' . (int)$this->locked['duration'] . 'S'));
+			return $expiration;
+		}
+
+		return null;
+	}//end lockExpiration()
 
 	/**
 	 * Get lock information
@@ -2773,6 +2850,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	protected function configurationMemberKind(): string {
 		return 'objects';
 	}//end configurationMemberKind()

@@ -51,7 +51,7 @@ use OCA\OpenRegister\Service\Flow\IFlowNodeConfigKeys;
 use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectHandoffInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Service\WriteCause;
+use OCA\OpenRegister\Kernel\Contracts\LookupReadInterface;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use RuntimeException;
@@ -63,13 +63,14 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
  * Creates a related object, or runs a declared handoff, per item.
  *
  * @SuppressWarnings(PHPMD.StaticAccess) FlowValueTemplate::render() and FlowItems::item() are the
- *   stateless renderer and item builder every node uses; WriteCause::asLookup() marks a lookup.
+ *   stateless renderer and item builder every node uses.
  *
  * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-two-built-in-nodes-cover-transitions-and-linked-objects
  */
 class LinkObjectNode extends ObjectNodeBase implements IFlowNode, LinkObjectNodeInterface, IFlowNodeConfigKeys, IFlowNodeTaxonomy,
 	IFlowNodeConfigForm
 {
+	use FormFieldsTrait;
 
 	/**
 	 * The step type.
@@ -92,12 +93,14 @@ class LinkObjectNode extends ObjectNodeBase implements IFlowNode, LinkObjectNode
 	 * @param ObjectHandoffInterface    $handoffs The handoff engine.
 	 * @param IL10N                     $l10n     Translations.
 	 * @param IURLGenerator             $urls     For the palette icon.
+	 * @param LookupReadInterface       $lookups  Labels the source read as a lookup.
 	 */
 	public function __construct(
 		private readonly ObjectOperationsInterface $objects,
 		private readonly ObjectHandoffInterface $handoffs,
 		private readonly IL10N $l10n,
 		private readonly IURLGenerator $urls,
+		private readonly LookupReadInterface $lookups,
 	) {
 	}//end __construct()
 
@@ -108,6 +111,7 @@ class LinkObjectNode extends ObjectNodeBase implements IFlowNode, LinkObjectNode
 	 *
 	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-two-built-in-nodes-cover-transitions-and-linked-objects
 	 */
+	#[\Override]
 	public function getId(): string {
 		return self::TYPE;
 	}//end getId()
@@ -119,6 +123,7 @@ class LinkObjectNode extends ObjectNodeBase implements IFlowNode, LinkObjectNode
 	 *
 	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-two-built-in-nodes-cover-transitions-and-linked-objects
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return $this->l10n->t('Create or link an object');
 	}//end getDisplayName()
@@ -130,6 +135,7 @@ class LinkObjectNode extends ObjectNodeBase implements IFlowNode, LinkObjectNode
 	 *
 	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-two-built-in-nodes-cover-transitions-and-linked-objects
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return $this->l10n->t('Create a related object and link it, or hand the object over to another app.');
 	}//end getDescription()
@@ -141,6 +147,7 @@ class LinkObjectNode extends ObjectNodeBase implements IFlowNode, LinkObjectNode
 	 *
 	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-two-built-in-nodes-cover-transitions-and-linked-objects
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return $this->urls->imagePath('core', 'actions/public.svg');
 	}//end getIcon()
@@ -152,6 +159,7 @@ class LinkObjectNode extends ObjectNodeBase implements IFlowNode, LinkObjectNode
 	 *
 	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-two-built-in-nodes-cover-transitions-and-linked-objects
 	 */
+	#[\Override]
 	public function configKeys(): array {
 		return ['register', 'schema', 'data', 'relation', 'handoff'];
 	}//end configKeys()
@@ -168,48 +176,73 @@ class LinkObjectNode extends ObjectNodeBase implements IFlowNode, LinkObjectNode
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
 	 * @spec openspec/changes/archive/2026-11-30-server-hands-out-versioned-paths/tasks.md
 	 */
+	#[\Override]
 	public function configForm(): array {
 		return [
-			[
-				'key' => 'register',
-				'label' => $this->l10n->t('Register'),
-				'type' => 'select',
-				'help' => $this->l10n->t(
-					'Create mode: the register the new object is created in. Name a register and schema, or a handoff, '
-						. 'not both.'
-				),
-				'optionsFrom' => '/apps/openregister/api/v1/registers',
-			],
-			[
-				'key' => 'schema',
-				'label' => $this->l10n->t('Schema'),
-				'type' => 'select',
-				'help' => $this->l10n->t(
-					'Create mode: the schema of the new object. Its properties are edited in the JSON pane as "data"; '
-						. 'placeholders such as {{uuid}} are filled in from each item.'
-				),
-				'optionsFrom' => '/apps/openregister/api/v1/schemas',
-			],
-			[
-				'key' => 'relation',
-				'label' => $this->l10n->t('Link through property'),
-				'type' => 'text',
-				'help' => $this->l10n->t(
-					'Create mode: the property of the item\'s object that receives the new object\'s uuid. Leave empty to '
-						. 'create without linking.'
-				),
-			],
-			[
-				'key' => 'handoff',
-				'label' => $this->l10n->t('Handoff'),
-				'type' => 'text',
-				'help' => $this->l10n->t(
-					'Handoff mode: the key of a handoff the item\'s schema declares. A handoff whose app is not installed '
-						. 'fails the step.'
-				),
-			],
+			$this->registerField(),
+			$this->schemaField(),
+			$this->relationField(),
+			$this->handoffField(),
 		];
 	}//end configForm()
+
+	/**
+	 * Create mode: the register the new object is created in.
+	 *
+	 * @return array<string, mixed> The field.
+	 */
+	private function registerField(): array {
+		$help = $this->l10n->t(
+			'Create mode: the register the new object is created in. Name a register and schema, or a handoff, '
+				. 'not both.'
+		);
+
+		return $this->field(field: new NodeFormField(key: 'register', label: $this->l10n->t('Register'), type: 'select', help: $help))
+			+ ['optionsFrom' => '/apps/openregister/api/v1/registers'];
+	}//end registerField()
+
+	/**
+	 * Create mode: the schema of the new object.
+	 *
+	 * @return array<string, mixed> The field.
+	 */
+	private function schemaField(): array {
+		$help = $this->l10n->t(
+			'Create mode: the schema of the new object. Its properties are edited in the JSON pane as "data"; '
+				. 'placeholders such as {{uuid}} are filled in from each item.'
+		);
+
+		return $this->field(field: new NodeFormField(key: 'schema', label: $this->l10n->t('Schema'), type: 'select', help: $help))
+			+ ['optionsFrom' => '/apps/openregister/api/v1/schemas'];
+	}//end schemaField()
+
+	/**
+	 * Create mode: the property that receives the new object's uuid.
+	 *
+	 * @return array<string, mixed> The field.
+	 */
+	private function relationField(): array {
+		$help = $this->l10n->t(
+			'Create mode: the property of the item\'s object that receives the new object\'s uuid. Leave empty to '
+				. 'create without linking.'
+		);
+
+		return $this->field(field: new NodeFormField(key: 'relation', label: $this->l10n->t('Link through property'), type: 'text', help: $help));
+	}//end relationField()
+
+	/**
+	 * Handoff mode: the declared handoff to run.
+	 *
+	 * @return array<string, mixed> The field.
+	 */
+	private function handoffField(): array {
+		$help = $this->l10n->t(
+			'Handoff mode: the key of a handoff the item\'s schema declares. A handoff whose app is not installed '
+				. 'fails the step.'
+		);
+
+		return $this->field(field: new NodeFormField(key: 'handoff', label: $this->l10n->t('Handoff'), type: 'text', help: $help));
+	}//end handoffField()
 
 	/**
 	 * Refuse a step that names neither a target nor a handoff, or both.
@@ -222,6 +255,7 @@ class LinkObjectNode extends ObjectNodeBase implements IFlowNode, LinkObjectNode
 	 *
 	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-two-built-in-nodes-cover-transitions-and-linked-objects
 	 */
+	#[\Override]
 	public function validateConfig(array $config): void {
 		$handoff = trim((string)($config['handoff'] ?? ''));
 		$target = (trim((string)($config['register'] ?? '')) !== '' && trim((string)($config['schema'] ?? '')) !== '');
@@ -304,13 +338,26 @@ class LinkObjectNode extends ObjectNodeBase implements IFlowNode, LinkObjectNode
 				handoffId: $handoff
 			);
 		} catch (HandoffException $e) {
-			if ($e->getErrorCode() === HandoffException::PROVIDER_UNAVAILABLE) {
-				throw new RuntimeException(self::NOT_AVAILABLE . ': ' . $e->getMessage(), 0, $e);
-			}
-
-			throw new RuntimeException($e->getMessage(), 0, $e);
+			throw self::stepFailure(refusal: $e);
 		}
 	}//end handOver()
+
+	/**
+	 * The step failure for a handoff refusal: `not-available` when the implementer is absent,
+	 * otherwise the refusal's own message.
+	 *
+	 * @param HandoffException $refusal The handoff engine's refusal.
+	 *
+	 * @return RuntimeException
+	 */
+	private static function stepFailure(HandoffException $refusal): RuntimeException {
+		$message = $refusal->getMessage();
+		if ($refusal->getErrorCode() === HandoffException::PROVIDER_UNAVAILABLE) {
+			$message = self::NOT_AVAILABLE . ': ' . $message;
+		}
+
+		return new RuntimeException($message, 0, $refusal);
+	}//end stepFailure()
 
 	/**
 	 * Create the configured object and write its uuid into the relation.
@@ -368,7 +415,7 @@ class LinkObjectNode extends ObjectNodeBase implements IFlowNode, LinkObjectNode
 	private function linkSource(array $json): ObjectEntity {
 		$subject = $this->subjectOf(json: $json);
 		// A lookup to write back to, not a person opening the object.
-		$source = WriteCause::asLookup(fn () => $this->objects->find(id: $subject['uuid']));
+		$source = $this->lookups->asLookup(fn () => $this->objects->find(id: $subject['uuid']));
 		if ($source === null) {
 			throw new RuntimeException($this->l10n->t('The object to link to no longer exists.'));
 		}

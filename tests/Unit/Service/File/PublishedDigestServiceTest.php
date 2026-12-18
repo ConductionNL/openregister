@@ -54,6 +54,8 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Service\File\PublishedDigestTrail
  * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditSeal
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class PublishedDigestServiceTest extends TestCase {
 

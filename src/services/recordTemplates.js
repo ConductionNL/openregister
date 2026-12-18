@@ -24,9 +24,12 @@ const RECORD_KEYS = ['@self', 'id', 'uuid']
 export async function fetchRecordTemplates({ register, schema }) {
 	if (!register || !schema) return []
 	try {
-		const response = await axios.get(generateUrl('/apps/openregister/api/v1/record-templates'), {
-			params: { register, schema },
-		})
+		const response = await axios.get(
+			generateUrl('/apps/openregister/api/v1/record-templates'),
+			{
+				params: { register, schema },
+			},
+		)
 		const results = response?.data?.results
 		return Array.isArray(results) ? results : []
 	} catch {
@@ -43,7 +46,8 @@ export async function fetchRecordTemplates({ register, schema }) {
 export function valueType(value) {
 	if (value === null) return 'null'
 	if (Array.isArray(value)) return 'array'
-	if (typeof value === 'number') return Number.isInteger(value) ? 'integer' : 'number'
+	if (typeof value === 'number')
+		return Number.isInteger(value) ? 'integer' : 'number'
 	return typeof value
 }
 
@@ -64,7 +68,8 @@ export function fitsProperty(value, property) {
 	return types.some((type) => {
 		if (type === actual) return true
 		if (type === 'number' && actual === 'integer') return true
-		if (type === 'file') return ['integer', 'string', 'object', 'array'].includes(actual)
+		if (type === 'file')
+			return ['integer', 'string', 'object', 'array'].includes(actual)
 		return false
 	})
 }
@@ -83,19 +88,32 @@ export function applyTemplate(template, schema) {
 	const properties = schema?.properties || {}
 	const values = {}
 	const dropped = []
-	for (const [field, value] of Object.entries(template?.values || {})) {
-		if (RECORD_KEYS.includes(field)) continue
-		if (!Object.hasOwn(properties, field)) {
-			dropped.push({ field, reason: 'missing' })
-			continue
+	const entries = Object.entries(template?.values || {}).filter(
+		([field]) => !RECORD_KEYS.includes(field),
+	)
+	for (const [field, value] of entries) {
+		const reason = dropReason([field, value], properties)
+		if (reason) {
+			dropped.push({ field, reason })
+		} else {
+			values[field] = value
 		}
-		if (!fitsProperty(value, properties[field])) {
-			dropped.push({ field, reason: 'type' })
-			continue
-		}
-		values[field] = value
 	}
 	return { values, dropped }
+}
+
+/**
+ * Why a template value no longer applies to a schema: its property is gone
+ * (`missing`) or no longer takes its type (`type`). Empty when it applies.
+ *
+ * @param {Array} entry The template's `[field, value]`.
+ * @param {object} properties The schema's properties.
+ * @return {''|'missing'|'type'} The reason, or ''.
+ */
+function dropReason(entry, properties) {
+	const [field, value] = entry
+	if (!Object.hasOwn(properties, field)) return 'missing'
+	return fitsProperty(value, properties[field]) ? '' : 'type'
 }
 
 /** Property formats whose value belongs to one record: its identity and its dates. */
@@ -117,9 +135,29 @@ const RELATION_FORMATS = ['uri', 'url', 'relation', 'objectId']
 export function belongsToOneRecord(field, property) {
 	if (['id', 'uuid', 'identifier'].includes(field)) return true
 	if (!property || typeof property !== 'object') return false
+	return pointsElsewhere(property) || ONE_RECORD_FORMATS.includes(property.format)
+}
+
+/**
+ * Whether a property points at another record or holds files: a reference,
+ * an inverse relation, a file, or a relation format.
+ *
+ * @param {object} property The schema property.
+ * @return {boolean}
+ */
+function pointsElsewhere(property) {
 	if (property.$ref || property.items?.$ref || property.inversedBy) return true
-	if (property.type === 'file' || property.items?.type === 'file') return true
-	return ONE_RECORD_FORMATS.includes(property.format) || RELATION_FORMATS.includes(property.format)
+	return holdsFiles(property) || RELATION_FORMATS.includes(property.format)
+}
+
+/**
+ * Whether a property holds a file or a list of files.
+ *
+ * @param {object} property The schema property.
+ * @return {boolean}
+ */
+function holdsFiles(property) {
+	return property.type === 'file' || property.items?.type === 'file'
 }
 
 /**
@@ -130,7 +168,7 @@ export function belongsToOneRecord(field, property) {
  * @return {boolean}
  */
 function hasValue(value) {
-	if (value === null || value === undefined || value === '') return false
+	if ([null, undefined, ''].includes(value)) return false
 	if (Array.isArray(value)) return value.length > 0
 	if (typeof value === 'object') return Object.keys(value).length > 0
 	return true
@@ -150,9 +188,12 @@ function hasValue(value) {
 export function templateFieldChoices(record, schema) {
 	const properties = schema?.properties || {}
 	const declared = Object.keys(properties)
-	const fields = declared.length > 0
-		? declared
-		: Object.keys(record || {}).filter((field) => !field.startsWith('@') && !field.startsWith('_'))
+	const fields =
+		declared.length > 0
+			? declared
+			: Object.keys(record || {}).filter(
+					(field) => !field.startsWith('@') && !field.startsWith('_'),
+				)
 	return fields
 		.filter((field) => !RECORD_KEYS.includes(field) && hasValue(record?.[field]))
 		.map((field) => ({
@@ -173,7 +214,8 @@ export function templateFieldChoices(record, schema) {
 export function templateValues(record, fields) {
 	const values = {}
 	for (const field of fields) {
-		if (RECORD_KEYS.includes(field) || !Object.hasOwn(record || {}, field)) continue
+		if (RECORD_KEYS.includes(field) || !Object.hasOwn(record || {}, field))
+			continue
 		values[field] = JSON.parse(JSON.stringify(record[field]))
 	}
 	return values
@@ -189,10 +231,22 @@ export function templateValues(record, fields) {
  * @return {{isPublic: boolean, sharedWith: Array<{group: string, mode: string}>}}
  */
 export function templateSharing(visibility, group = '') {
-	const name = String(group || '').trim()
 	if (visibility === 'public') return { isPublic: true, sharedWith: [] }
-	if (visibility === 'group' && name !== '') return { isPublic: false, sharedWith: [{ group: name, mode: 'read' }] }
-	return { isPublic: false, sharedWith: [] }
+	return {
+		isPublic: false,
+		sharedWith: visibility === 'group' ? groupShare(group) : [],
+	}
+}
+
+/**
+ * The share with one group to use a template; none without a group name.
+ *
+ * @param {string} group The group id.
+ * @return {Array<{group: string, mode: string}>}
+ */
+function groupShare(group) {
+	const name = String(group || '').trim()
+	return name === '' ? [] : [{ group: name, mode: 'read' }]
 }
 
 /**
@@ -206,10 +260,14 @@ export function templateSharing(visibility, group = '') {
  */
 export async function saveRecordTemplate(template) {
 	try {
-		const response = await axios.post(generateUrl('/apps/openregister/api/v1/record-templates'), template)
+		const response = await axios.post(
+			generateUrl('/apps/openregister/api/v1/record-templates'),
+			template,
+		)
 		return response?.data
 	} catch (e) {
-		const message = e?.response?.data?.message || e?.response?.data?.error || e?.message
+		const message =
+			e?.response?.data?.message || e?.response?.data?.error || e?.message
 		throw new Error(message || '', { cause: e })
 	}
 }

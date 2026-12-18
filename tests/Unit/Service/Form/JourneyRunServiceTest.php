@@ -18,7 +18,9 @@ use OCA\OpenRegister\Exception\FormSubmitRefusedException;
 use OCA\OpenRegister\Service\Form\FormSubmission;
 use OCA\OpenRegister\Service\Form\FormSubmitServiceInterface;
 use OCA\OpenRegister\Service\Form\FormSubmitter;
+use OCA\OpenRegister\Service\Form\JourneyRunLookup;
 use OCA\OpenRegister\Service\Form\JourneyRunService;
+use OCA\OpenRegister\Service\Form\JourneyStepInput;
 use OCA\OpenRegister\Service\Form\LocalConditionEvaluator;
 use OCA\OpenRegister\Service\Object\DraftOwner;
 use OCA\OpenRegister\Service\ObjectService;
@@ -54,6 +56,9 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
  * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Service\Form\JourneyRunLookup
+ * @uses \OCA\OpenRegister\Service\Form\JourneyStepInput
+ * @uses \OCA\OpenRegister\Service\Form\JourneyRepeatItem
  */
 class JourneyRunServiceTest extends TestCase {
 
@@ -192,9 +197,7 @@ class JourneyRunServiceTest extends TestCase {
 		$this->submits->expects($this->never())->method('saveDraft');
 
 		$outcome = $this->service(body: $this->registration())->answer(
-			journeyId: 'journey-1',
-			stepId: 'about',
-			answers: ['kind' => 'company', 'reason' => 'trade'],
+			input: new JourneyStepInput(journeyId: 'journey-1', stepId: 'about', answers: ['kind' => 'company', 'reason' => 'trade']),
 			submitter: new FormSubmitter()
 		);
 
@@ -210,9 +213,7 @@ class JourneyRunServiceTest extends TestCase {
 	 */
 	public function testANextRuleBranches(): void {
 		$outcome = $this->service(body: $this->registration())->answer(
-			journeyId: 'journey-1',
-			stepId: 'about',
-			answers: ['kind' => 'none'],
+			input: new JourneyStepInput(journeyId: 'journey-1', stepId: 'about', answers: ['kind' => 'none']),
 			submitter: new FormSubmitter()
 		);
 
@@ -238,11 +239,8 @@ class JourneyRunServiceTest extends TestCase {
 
 		$answers = ['kind' => 'company', 'orgName' => 'Acme', 'email' => 'a@acme.nl'];
 		$outcome = $this->service(body: $this->registration(access: 'authenticated'))->answer(
-			journeyId: 'journey-1',
-			stepId: 'organisation',
-			answers: $answers,
-			submitter: new FormSubmitter(subject: $subject, scope: 'ignored', draftId: 'draft-9'),
-			idempotencyKey: 'key-1'
+			input: new JourneyStepInput(journeyId: 'journey-1', stepId: 'organisation', answers: $answers, reference: 'key-1'),
+			submitter: new FormSubmitter(subject: $subject, scope: 'ignored', draftId: 'draft-9')
 		);
 
 		[$submission, $key] = $submitted;
@@ -267,9 +265,7 @@ class JourneyRunServiceTest extends TestCase {
 
 		$refusal = $this->refusal(
 			fn () => $this->service(body: $this->registration())->answer(
-				journeyId: 'journey-1',
-				stepId: 'organisation',
-				answers: ['orgName' => 'Acme', 'email' => 'nope'],
+				input: new JourneyStepInput(journeyId: 'journey-1', stepId: 'organisation', answers: ['orgName' => 'Acme', 'email' => 'nope']),
 				submitter: new FormSubmitter()
 			)
 		);
@@ -288,9 +284,7 @@ class JourneyRunServiceTest extends TestCase {
 
 		$refusal = $this->refusal(
 			fn () => $this->service(body: $this->registration())->answer(
-				journeyId: 'journey-1',
-				stepId: 'about',
-				answers: ['kind' => 'company', 'email' => 'a@acme.nl'],
+				input: new JourneyStepInput(journeyId: 'journey-1', stepId: 'about', answers: ['kind' => 'company', 'email' => 'a@acme.nl']),
 				submitter: new FormSubmitter()
 			)
 		);
@@ -300,6 +294,24 @@ class JourneyRunServiceTest extends TestCase {
 		$this->assertSame('out-of-step', $refusal->getFindings()[0]['code']);
 		$this->assertCount(1, $refusal->getFindings());
 	}//end testAnAnswerForALaterStepsFieldIsRefused()
+
+	/**
+	 * Every out-of-step field gets its own finding, in the order answered, naming the field and the step.
+	 *
+	 * @return void
+	 */
+	public function testEachOutOfStepFieldIsItsOwnFindingInAnswerOrder(): void {
+		$refusal = $this->refusal(
+			fn () => $this->service(body: $this->registration())->save(
+				input: new JourneyStepInput(journeyId: 'journey-1', stepId: 'about', answers: ['zip' => '1234', 'kind' => 'company', 'email' => 'a@acme.nl']),
+				submitter: new FormSubmitter()
+			)
+		);
+
+		$this->assertSame(422, $refusal->getStatus());
+		$this->assertSame(['zip', 'email'], array_column($refusal->getFindings(), 'field'));
+		$this->assertSame('The field email is not asked for at step about.', $refusal->getFindings()[1]['message']);
+	}//end testEachOutOfStepFieldIsItsOwnFindingInAnswerOrder()
 
 	/**
 	 * Saving part-way saves a draft of the first destination and activates nothing.
@@ -318,9 +330,7 @@ class JourneyRunServiceTest extends TestCase {
 		)->willReturn(['id' => 'draft-1', 'status' => 'draft']);
 
 		$draft = $this->service(body: $this->registration(access: 'authenticated'))->save(
-			journeyId: 'journey-1',
-			stepId: 'about',
-			answers: ['kind' => 'company'],
+			input: new JourneyStepInput(journeyId: 'journey-1', stepId: 'about', answers: ['kind' => 'company']),
 			submitter: new FormSubmitter(subject: $subject)
 		);
 
@@ -337,7 +347,7 @@ class JourneyRunServiceTest extends TestCase {
 		unset($body['steps'][1]['writes']);
 
 		$refusal = $this->refusal(
-			fn () => $this->service(body: $body)->save(journeyId: 'journey-1', stepId: 'about', answers: [], submitter: new FormSubmitter())
+			fn () => $this->service(body: $body)->save(input: new JourneyStepInput(journeyId: 'journey-1', stepId: 'about', answers: []), submitter: new FormSubmitter())
 		);
 
 		$this->assertSame(422, $refusal->getStatus());
@@ -392,7 +402,7 @@ class JourneyRunServiceTest extends TestCase {
 	 */
 	public function testAnUnknownStepIsA404(): void {
 		$refusal = $this->refusal(
-			fn () => $this->service(body: $this->registration())->answer(journeyId: 'journey-1', stepId: 'nope', answers: [], submitter: new FormSubmitter())
+			fn () => $this->service(body: $this->registration())->answer(input: new JourneyStepInput(journeyId: 'journey-1', stepId: 'nope', answers: []), submitter: new FormSubmitter())
 		);
 
 		$this->assertSame(404, $refusal->getStatus());
@@ -414,7 +424,7 @@ class JourneyRunServiceTest extends TestCase {
 			}
 		);
 
-		$run = $this->service(body: $this->registration())->resume(journeyId: 'journey-1', runId: null, token: 'tok', submitter: new FormSubmitter());
+		$run = $this->service(body: $this->registration())->resume(run: new JourneyRunLookup(journeyId: 'journey-1', runId: null, token: 'tok'), submitter: new FormSubmitter());
 
 		$this->assertSame(['orgName' => 'Acme'], $run['answers']);
 		$this->assertSame('about', $run['step']);
@@ -434,7 +444,7 @@ class JourneyRunServiceTest extends TestCase {
 			['id' => 'run-2', 'status' => 'draft', 'data' => ['kind' => 'none', 'reason' => 'just looking', '_owner' => 'x', 'id' => 'run-2'], 'updatedAt' => 'now']
 		);
 
-		$branched = $this->service(body: $body)->resume(journeyId: 'journey-1', runId: null, token: 'tok', submitter: new FormSubmitter());
+		$branched = $this->service(body: $body)->resume(run: new JourneyRunLookup(journeyId: 'journey-1', runId: null, token: 'tok'), submitter: new FormSubmitter());
 
 		$this->assertSame(['kind' => 'none', 'reason' => 'just looking'], $branched['answers']);
 		$this->assertSame('done', $branched['step']);
@@ -454,7 +464,7 @@ class JourneyRunServiceTest extends TestCase {
 			['id' => 'run-3', 'status' => 'draft', 'data' => ['kind' => 'company', 'reason' => 'growing', 'email' => null], 'updatedAt' => 'now']
 		);
 
-		$run = $this->service(body: $body)->resume(journeyId: 'journey-1', runId: null, token: 'tok', submitter: new FormSubmitter());
+		$run = $this->service(body: $body)->resume(run: new JourneyRunLookup(journeyId: 'journey-1', runId: null, token: 'tok'), submitter: new FormSubmitter());
 
 		$this->assertSame('organisation', $run['step']);
 		$this->assertSame(['email'], $run['fields']);
@@ -469,10 +479,10 @@ class JourneyRunServiceTest extends TestCase {
 		$this->submits->expects($this->never())->method('findDraft');
 
 		$refusal = $this->refusal(
-			fn () => $this->service(body: $this->registration(access: 'authenticated'))->resume(journeyId: 'journey-1', runId: null, token: 'tok', submitter: new FormSubmitter())
+			fn () => $this->service(body: $this->registration(access: 'authenticated'))->resume(run: new JourneyRunLookup(journeyId: 'journey-1', runId: null, token: 'tok'), submitter: new FormSubmitter())
 		);
 		$unknown = $this->refusal(
-			fn () => $this->service(body: null)->resume(journeyId: 'journey-1', runId: null, token: 'tok', submitter: new FormSubmitter())
+			fn () => $this->service(body: null)->resume(run: new JourneyRunLookup(journeyId: 'journey-1', runId: null, token: 'tok'), submitter: new FormSubmitter())
 		);
 
 		$this->assertSame(401, $refusal->getStatus());
@@ -512,8 +522,8 @@ class JourneyRunServiceTest extends TestCase {
 		);
 		$service = $this->service(body: $this->registration());
 
-		$first  = $service->save(journeyId: 'journey-1', stepId: 'about', answers: ['kind' => 'company'], submitter: new FormSubmitter());
-		$second = $service->save(journeyId: 'journey-1', stepId: 'about', answers: ['kind' => 'company'], submitter: new FormSubmitter(draftId: 'run-3'), token: $first['token']);
+		$first  = $service->save(input: new JourneyStepInput(journeyId: 'journey-1', stepId: 'about', answers: ['kind' => 'company']), submitter: new FormSubmitter());
+		$second = $service->save(input: new JourneyStepInput(journeyId: 'journey-1', stepId: 'about', answers: ['kind' => 'company'], reference: $first['token']), submitter: new FormSubmitter(draftId: 'run-3'));
 
 		$this->assertSame(JourneyRunService::tokenOwner(token: $first['token']), $seen);
 		$this->assertSame(['id' => 'run-3', 'status' => 'draft'], $second);
@@ -537,9 +547,7 @@ class JourneyRunServiceTest extends TestCase {
 		$owner = DraftOwner::portalSubject(subjectRef: 'bsn:999993653');
 
 		$draft = $this->service(body: $this->registration(access: 'authenticated'))->save(
-			journeyId: 'journey-1',
-			stepId: 'about',
-			answers: ['kind' => 'company'],
+			input: new JourneyStepInput(journeyId: 'journey-1', stepId: 'about', answers: ['kind' => 'company']),
 			submitter: new FormSubmitter(owner: $owner)
 		);
 
@@ -564,9 +572,7 @@ class JourneyRunServiceTest extends TestCase {
 		);
 
 		$run = $this->service(body: $this->registration(access: 'authenticated'))->resume(
-			journeyId: 'journey-1',
-			runId: null,
-			token: null,
+			run: new JourneyRunLookup(journeyId: 'journey-1', runId: null, token: null),
 			submitter: new FormSubmitter(owner: $owner)
 		);
 
@@ -748,12 +754,10 @@ class JourneyRunServiceTest extends TestCase {
 	public function testEachProductIsWrittenToItsOwnTargetUnderTheBundle(): void {
 		$store   = new \ArrayObject();
 		$outcome = $this->storeService(store: $store)->answer(
-			journeyId: 'journey-1',
-			stepId: 'aanvraag',
-			answers: [
+			input: new JourneyStepInput(journeyId: 'journey-1', stepId: 'aanvraag', answers: [
 				'aanvrager' => 'J. Jansen',
 				'producten' => [['product' => 'parkeervergunning', 'kenteken' => 'AB-12-CD'], ['product' => 'afvalcontainer']],
-			],
+			]),
 			submitter: new FormSubmitter(draftId: 'draft-7')
 		);
 
@@ -782,12 +786,10 @@ class JourneyRunServiceTest extends TestCase {
 	public function testARefusedItemKeepsTheEarlierItems(): void {
 		$store   = new \ArrayObject();
 		$outcome = $this->storeService(store: $store)->answer(
-			journeyId: 'journey-1',
-			stepId: 'aanvraag',
-			answers: [
+			input: new JourneyStepInput(journeyId: 'journey-1', stepId: 'aanvraag', answers: [
 				'aanvrager' => 'J. Jansen',
 				'producten' => [['product' => 'parkeervergunning', 'kenteken' => 'AB-12-CD'], ['product' => 'parkeervergunning', 'kenteken' => 'FOUT']],
-			],
+			]),
 			submitter: new FormSubmitter(draftId: 'draft-7')
 		);
 
@@ -813,17 +815,13 @@ class JourneyRunServiceTest extends TestCase {
 		$service = $this->storeService(store: $store);
 		$first   = ['product' => 'parkeervergunning', 'kenteken' => 'AB-12-CD'];
 		$service->answer(
-			journeyId: 'journey-1',
-			stepId: 'aanvraag',
-			answers: ['aanvrager' => 'J. Jansen', 'producten' => [$first, ['product' => 'afvalcontainer', 'kenteken' => 'FOUT']]],
+			input: new JourneyStepInput(journeyId: 'journey-1', stepId: 'aanvraag', answers: ['aanvrager' => 'J. Jansen', 'producten' => [$first, ['product' => 'afvalcontainer', 'kenteken' => 'FOUT']]]),
 			submitter: new FormSubmitter(draftId: 'draft-7')
 		);
 		$this->assertCount(1, self::objectsOf(store: $store, schema: 'zaak'));
 
 		$outcome = $service->answer(
-			journeyId: 'journey-1',
-			stepId: 'aanvraag',
-			answers: ['aanvrager' => 'J. Jansen', 'producten' => [$first, ['product' => 'afvalcontainer']]],
+			input: new JourneyStepInput(journeyId: 'journey-1', stepId: 'aanvraag', answers: ['aanvrager' => 'J. Jansen', 'producten' => [$first, ['product' => 'afvalcontainer']]]),
 			submitter: new FormSubmitter(draftId: 'draft-7')
 		);
 
@@ -842,8 +840,8 @@ class JourneyRunServiceTest extends TestCase {
 		$store   = new \ArrayObject();
 		$service = $this->storeService(store: $store);
 		$answers = ['aanvrager' => 'J. Jansen', 'producten' => [['product' => 'afvalcontainer']]];
-		$service->answer(journeyId: 'journey-1', stepId: 'aanvraag', answers: $answers, submitter: new FormSubmitter(draftId: 'draft-7'));
-		$service->answer(journeyId: 'journey-1', stepId: 'aanvraag', answers: $answers, submitter: new FormSubmitter(draftId: 'draft-8'));
+		$service->answer(input: new JourneyStepInput(journeyId: 'journey-1', stepId: 'aanvraag', answers: $answers), submitter: new FormSubmitter(draftId: 'draft-7'));
+		$service->answer(input: new JourneyStepInput(journeyId: 'journey-1', stepId: 'aanvraag', answers: $answers), submitter: new FormSubmitter(draftId: 'draft-8'));
 
 		$this->assertCount(2, self::objectsOf(store: $store, schema: 'aanvraagbundel'));
 		$this->assertCount(2, self::objectsOf(store: $store, schema: 'zaak'));
@@ -862,9 +860,7 @@ class JourneyRunServiceTest extends TestCase {
 
 		$refusal = $this->refusal(
 			fn () => $service->answer(
-				journeyId: 'journey-1',
-				stepId: 'aanvraag',
-				answers: ['aanvrager' => 'J. Jansen', 'producten' => [], 'item.kenteken' => 'AB-12-CD'],
+				input: new JourneyStepInput(journeyId: 'journey-1', stepId: 'aanvraag', answers: ['aanvrager' => 'J. Jansen', 'producten' => [], 'item.kenteken' => 'AB-12-CD']),
 				submitter: new FormSubmitter()
 			)
 		);
@@ -881,9 +877,7 @@ class JourneyRunServiceTest extends TestCase {
 		$store   = new \ArrayObject();
 		$refusal = $this->refusal(
 			fn () => $this->storeService(store: $store)->answer(
-				journeyId: 'journey-1',
-				stepId: 'aanvraag',
-				answers: ['aanvrager' => 'J. Jansen', 'producten' => 'parkeervergunning'],
+				input: new JourneyStepInput(journeyId: 'journey-1', stepId: 'aanvraag', answers: ['aanvrager' => 'J. Jansen', 'producten' => 'parkeervergunning']),
 				submitter: new FormSubmitter()
 			)
 		);
@@ -901,9 +895,7 @@ class JourneyRunServiceTest extends TestCase {
 	public function testAnItemWithoutATargetIsRefusedOnItsOwn(): void {
 		$store   = new \ArrayObject();
 		$outcome = $this->storeService(store: $store)->answer(
-			journeyId: 'journey-1',
-			stepId: 'aanvraag',
-			answers: ['aanvrager' => 'J. Jansen', 'producten' => [['product' => 'hondenbelasting'], ['product' => 'afvalcontainer']]],
+			input: new JourneyStepInput(journeyId: 'journey-1', stepId: 'aanvraag', answers: ['aanvrager' => 'J. Jansen', 'producten' => [['product' => 'hondenbelasting'], ['product' => 'afvalcontainer']]]),
 			submitter: new FormSubmitter()
 		);
 
@@ -931,7 +923,7 @@ class JourneyRunServiceTest extends TestCase {
 			}
 		);
 
-		$run = $this->service(body: $this->registration())->resume(journeyId: 'journey-1', runId: 'run-7', token: 'tok', submitter: new FormSubmitter());
+		$run = $this->service(body: $this->registration())->resume(run: new JourneyRunLookup(journeyId: 'journey-1', runId: 'run-7', token: 'tok'), submitter: new FormSubmitter());
 
 		$this->assertSame('run-7', $run['run']);
 		$this->assertSame('then', $run['updatedAt']);
@@ -948,8 +940,8 @@ class JourneyRunServiceTest extends TestCase {
 		$this->submits->method('findDraft')->willReturn(null);
 		$service = $this->service(body: $this->registration());
 
-		$named  = $this->refusal(fn () => $service->resume(journeyId: 'journey-1', runId: 'run-9', token: 'tok', submitter: new FormSubmitter()));
-		$newest = $this->refusal(fn () => $service->resume(journeyId: 'journey-1', runId: null, token: 'tok', submitter: new FormSubmitter()));
+		$named  = $this->refusal(fn () => $service->resume(run: new JourneyRunLookup(journeyId: 'journey-1', runId: 'run-9', token: 'tok'), submitter: new FormSubmitter()));
+		$newest = $this->refusal(fn () => $service->resume(run: new JourneyRunLookup(journeyId: 'journey-1', runId: null, token: 'tok'), submitter: new FormSubmitter()));
 
 		foreach ([$named, $newest] as $refusal) {
 			$this->assertSame(404, $refusal->getStatus());
@@ -966,7 +958,7 @@ class JourneyRunServiceTest extends TestCase {
 		$this->submits->method('readDraft')->willThrowException(new FormSubmitRefusedException('Not yours.', 403));
 
 		$refusal = $this->refusal(
-			fn () => $this->service(body: $this->registration())->resume(journeyId: 'journey-1', runId: 'run-9', token: 'tok', submitter: new FormSubmitter())
+			fn () => $this->service(body: $this->registration())->resume(run: new JourneyRunLookup(journeyId: 'journey-1', runId: 'run-9', token: 'tok'), submitter: new FormSubmitter())
 		);
 
 		$this->assertSame(403, $refusal->getStatus());
@@ -985,10 +977,10 @@ class JourneyRunServiceTest extends TestCase {
 		unset($writeless['steps'][1]['writes']);
 
 		$anonymous = $this->refusal(
-			fn () => $this->service(body: $this->registration())->resume(journeyId: 'journey-1', runId: null, token: null, submitter: new FormSubmitter())
+			fn () => $this->service(body: $this->registration())->resume(run: new JourneyRunLookup(journeyId: 'journey-1', runId: null, token: null), submitter: new FormSubmitter())
 		);
 		$nothing = $this->refusal(
-			fn () => $this->service(body: $writeless)->resume(journeyId: 'journey-1', runId: null, token: 'tok', submitter: new FormSubmitter())
+			fn () => $this->service(body: $writeless)->resume(run: new JourneyRunLookup(journeyId: 'journey-1', runId: null, token: 'tok'), submitter: new FormSubmitter())
 		);
 
 		$this->assertSame([404, 404], [$anonymous->getStatus(), $nothing->getStatus()]);
@@ -1010,7 +1002,7 @@ class JourneyRunServiceTest extends TestCase {
 		];
 		$this->submits->method('findDraft')->willReturn(['id' => 'run-3', 'status' => 'draft', 'data' => ['x' => 1, 'y' => 2], 'updatedAt' => 'now']);
 
-		$run = $this->service(body: $body)->resume(journeyId: 'journey-1', runId: null, token: 'tok', submitter: new FormSubmitter());
+		$run = $this->service(body: $body)->resume(run: new JourneyRunLookup(journeyId: 'journey-1', runId: null, token: 'tok'), submitter: new FormSubmitter());
 
 		$this->assertSame('a', $run['step']);
 		$this->assertSame(['x'], $run['fields']);

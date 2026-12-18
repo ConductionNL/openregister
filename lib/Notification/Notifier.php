@@ -153,6 +153,7 @@ class Notifier implements INotifier {
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
+	#[\Override]
 	public function getID(): string {
 		return 'openregister';
 	}//end getID()
@@ -164,6 +165,7 @@ class Notifier implements INotifier {
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return $this->factory->get('openregister')->t('OpenRegister');
 	}//end getName()
@@ -183,6 +185,7 @@ class Notifier implements INotifier {
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
+	#[\Override]
 	public function prepare(INotification $notification, string $languageCode): INotification {
 		if ($notification->getApp() !== 'openregister') {
 			// Not our notification.

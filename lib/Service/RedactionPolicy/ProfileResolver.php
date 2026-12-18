@@ -129,9 +129,8 @@ final class ProfileResolver {
 				continue;
 			}
 
-			foreach (array_intersect(self::documentTypesOf(profile: $profile), self::documentTypesOf(profile: $other)) as $type) {
-				$conflicts[$type] = self::identityOf(profile: $other);
-			}
+			$shared    = array_intersect(self::documentTypesOf(profile: $profile), self::documentTypesOf(profile: $other));
+			$conflicts = array_replace($conflicts, array_fill_keys($shared, self::identityOf(profile: $other)));
 		}
 
 		return $conflicts;
@@ -145,6 +144,25 @@ final class ProfileResolver {
 	 * @return array<int, array<string, mixed>> The applicable profiles, in their given order.
 	 */
 	private static function applicable(array $profiles): array {
+		$overridden = self::overriddenSlugs(profiles: $profiles);
+		$applicable = [];
+		foreach ($profiles as $profile) {
+			if (self::applies(profile: $profile, overridden: $overridden) === true) {
+				$applicable[] = $profile;
+			}
+		}
+
+		return $applicable;
+	}//end applicable()
+
+	/**
+	 * The slugs of the base profiles a local profile overrides.
+	 *
+	 * @param array<int, array<string, mixed>> $profiles The profiles.
+	 *
+	 * @return array<int, string> The overridden slugs.
+	 */
+	private static function overriddenSlugs(array $profiles): array {
 		$overridden = [];
 		foreach ($profiles as $profile) {
 			$overrides = trim((string) ($profile['overrides'] ?? ''));
@@ -153,16 +171,24 @@ final class ProfileResolver {
 			}
 		}
 
-		$applicable = [];
-		foreach ($profiles as $profile) {
-			$isOverridden = ($profile['layer'] ?? 'local') === 'base' && in_array(self::slugOf(profile: $profile), $overridden, true) === true;
-			if (($profile['active'] ?? true) !== false && $isOverridden === false) {
-				$applicable[] = $profile;
-			}
+		return $overridden;
+	}//end overriddenSlugs()
+
+	/**
+	 * Whether a profile may apply: active, and not a base profile a local one overrides.
+	 *
+	 * @param array<string, mixed> $profile    The profile.
+	 * @param array<int, string>   $overridden The slugs local profiles override.
+	 *
+	 * @return bool True when it may apply.
+	 */
+	private static function applies(array $profile, array $overridden): bool {
+		if (($profile['active'] ?? true) === false) {
+			return false;
 		}
 
-		return $applicable;
-	}//end applicable()
+		return ($profile['layer'] ?? 'local') !== 'base' || in_array(self::slugOf(profile: $profile), $overridden, true) === false;
+	}//end applies()
 
 	/**
 	 * The profile a call names, by slug, else by name.
@@ -175,16 +201,9 @@ final class ProfileResolver {
 	 * @throws InvalidArgumentException When no applicable profile carries it.
 	 */
 	private static function named(array $profiles, string $name): array {
-		foreach ($profiles as $profile) {
-			if (self::slugOf(profile: $profile) === $name) {
-				return $profile;
-			}
-		}
-
-		foreach ($profiles as $profile) {
-			if ((string) ($profile['name'] ?? '') === $name) {
-				return $profile;
-			}
+		$profile = self::withSlug(profiles: $profiles, slug: $name) ?? self::withName(profiles: $profiles, name: $name);
+		if ($profile !== null) {
+			return $profile;
 		}
 
 		if ($name === self::WOO_SLUG) {
@@ -193,6 +212,42 @@ final class ProfileResolver {
 
 		throw new InvalidArgumentException(sprintf('There is no redaction profile "%s".', $name));
 	}//end named()
+
+	/**
+	 * The first profile with this slug, or null.
+	 *
+	 * @param array<int, array<string, mixed>> $profiles The profiles.
+	 * @param string                           $slug     The slug.
+	 *
+	 * @return array<string, mixed>|null The profile, or null.
+	 */
+	private static function withSlug(array $profiles, string $slug): ?array {
+		foreach ($profiles as $profile) {
+			if (self::slugOf(profile: $profile) === $slug) {
+				return $profile;
+			}
+		}
+
+		return null;
+	}//end withSlug()
+
+	/**
+	 * The first profile with this name, or null.
+	 *
+	 * @param array<int, array<string, mixed>> $profiles The profiles.
+	 * @param string                           $name     The name.
+	 *
+	 * @return array<string, mixed>|null The profile, or null.
+	 */
+	private static function withName(array $profiles, string $name): ?array {
+		foreach ($profiles as $profile) {
+			if ((string) ($profile['name'] ?? '') === $name) {
+				return $profile;
+			}
+		}
+
+		return null;
+	}//end withName()
 
 	/**
 	 * The one profile bound to a document type, or null when none is.

@@ -109,6 +109,33 @@ class LocalStoreRegistryBehaviourTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	/**
+	 * Entities are serialised, other items dropped, and only rows with the requested slug are kept.
+	 *
+	 * @return void
+	 */
+	public function testAReadSerialisesEntitiesDropsOtherItemsAndKeepsTheRequestedSlug(): void {
+		$entity = new class implements \JsonSerializable {
+			public function jsonSerialize(): array {
+				return ['slug' => 'b', 'from' => 'entity'];
+			}
+		};
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->expects($this->exactly(2))->method('searchObjectsBySlug')->willReturn([['slug' => 'a'], $entity, 'not a row', ['slug' => 'b']]);
+
+		$registry = new LocalStoreRegistry($this->container($objects, $objects), $this->createMock(LoggerInterface::class));
+		$store    = new RegisterSchemaRef(register: 'store', schema: 'item');
+
+		$this->assertSame(
+			['outcome' => GenericStoreService::OUTCOME_OK, 'results' => [['slug' => 'a'], ['slug' => 'b', 'from' => 'entity'], ['slug' => 'b']]],
+			$registry->read($store, ['_limit' => 10])
+		);
+		$this->assertSame(
+			['outcome' => GenericStoreService::OUTCOME_OK, 'results' => [['slug' => 'b', 'from' => 'entity']]],
+			$registry->read($store, ['_limit' => 1, 'slug' => 'b'])
+		);
+	}//end testAReadSerialisesEntitiesDropsOtherItemsAndKeepsTheRequestedSlug()
+
 	public function testAWriteWhoseLookupFailsAnswersTheLookupOutcome(): void {
 		$registry = new LocalStoreRegistry($this->container(new stdClass()), $this->createMock(LoggerInterface::class));
 

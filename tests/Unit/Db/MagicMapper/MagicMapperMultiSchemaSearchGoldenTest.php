@@ -53,6 +53,7 @@ use ReflectionProperty;
  * @uses \OCA\OpenRegister\Db\Register\RegisterJson
  * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
  * @uses \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class MagicMapperMultiSchemaSearchGoldenTest extends TestCase {
 
@@ -71,6 +72,8 @@ class MagicMapperMultiSchemaSearchGoldenTest extends TestCase {
 			'no schema survives' => [[$search, $count, [], [5, 6]], [true, true], null],
 			'membership fails' => [[$search, $count, [], [2]], [true, true], 'membership'],
 			'encrypted filter' => [[$search, $count, [], [2, 3]], [true, true], 'encrypted'],
+			'property filter, counted first' => [[$search + ['status' => 'open'], $count + ['status' => 'open'], [], [2, 3]], [true, true], null],
+			'property filter on an encrypted field, refused before the search' => [[$search + ['bsn' => '1'], $count + ['bsn' => '1'], [], [2, 3]], [true, true], 'encrypted'],
 		];
 	}//end cases()
 

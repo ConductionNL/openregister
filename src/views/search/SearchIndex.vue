@@ -47,7 +47,12 @@ import {
 	viewsStore,
 } from '../../store/store.js'
 import { bulkEditConfig, bulkJobsHref, bulkListQuery } from './bulkEdit.js'
-import { exportErrorMessage, exportFileName, exportSelection, startExportJob } from './exportJob.js'
+import {
+	exportErrorMessage,
+	exportFileName,
+	exportSelection,
+	startExportJob,
+} from './exportJob.js'
 import { inheritedProperties } from './inheritedProperties.js'
 import { lensSearchParams, TABLE_LENSES } from './personalLensQuery.js'
 import { headerSortOf, orderParams } from './searchSort.js'
@@ -88,9 +93,7 @@ function withNumericOrder(rawProperties) {
 	const properties = {}
 	for (const [key, prop] of Object.entries(rawProperties)) {
 		properties[key] =
-			prop.order !== undefined
-				? { ...prop, order: Number(prop.order) }
-				: prop
+			prop.order !== undefined ? { ...prop, order: Number(prop.order) } : prop
 	}
 	return properties
 }
@@ -112,6 +115,52 @@ function extendSearch(key) {
 	if (extend.includes(key)) return false
 	objectStore.updateSearchParams({ _extend: [...extend, key] })
 	return true
+}
+
+/**
+ * The display title of the entity with the given id in a store list: its
+ * label, else its title; the fallback when the list does not hold it.
+ *
+ * @param {Array<object>} list The registers or schemas
+ * @param {number|string} id The id to look up
+ * @param {string} fallback The title when no entity matches
+ * @return {string} The title
+ */
+function entityTitle(list, id, fallback) {
+	const entity = list.find((item) => item.id === id)
+	return entity ? entity.label || entity.title : fallback
+}
+
+/**
+ * The initial state of the board, calendar and map presentations.
+ *
+ * @return {object} The presentation state
+ */
+function presentationData() {
+	return {
+		// Kanban board state (REQ-VIEW-KANBAN-02): the pre-built `columns`
+		// shape from GET /api/views/{id}/kanban, refetched wholesale on
+		// "load more" (see fetchKanbanBoard/handleKanbanLoadMore) since the
+		// backend paginates every column with the same _limit/_offset.
+		kanbanBoard: null,
+		kanbanLoading: false,
+		// Column values currently doing a "load more" fetch — drives
+		// CnObjectKanban's per-column spinner.
+		loadingColumns: [],
+		// Calendar objects for the currently visible range
+		// (REQ-VIEW-CAL-04), refetched on CnObjectCalendar's `range-change`.
+		calendarObjects: [],
+		calendarLoading: false,
+		// Map presentation (geometry-on-a-map REQ-GEOMAP-002): open on
+		// request for a schema with a geometry property; `mapArea` is the
+		// drawn polygon and `mapAreaObjects` the records geo-search found
+		// inside it (null while no area is drawn).
+		mapOpen: false,
+		mapArea: null,
+		mapAreaObjects: null,
+		mapLoading: false,
+		mapError: '',
+	}
 }
 
 export default {
@@ -171,28 +220,7 @@ export default {
 			// A reader's switch of the open view's presentation, for this page
 			// only (REQ-VIEW-PRES-07); null shows the view's own presentation.
 			sessionPresentation: null,
-			// Kanban board state (REQ-VIEW-KANBAN-02): the pre-built `columns`
-			// shape from GET /api/views/{id}/kanban, refetched wholesale on
-			// "load more" (see fetchKanbanBoard/handleKanbanLoadMore) since the
-			// backend paginates every column with the same _limit/_offset.
-			kanbanBoard: null,
-			kanbanLoading: false,
-			// Column values currently doing a "load more" fetch — drives
-			// CnObjectKanban's per-column spinner.
-			loadingColumns: [],
-			// Calendar objects for the currently visible range
-			// (REQ-VIEW-CAL-04), refetched on CnObjectCalendar's `range-change`.
-			calendarObjects: [],
-			calendarLoading: false,
-			// Map presentation (geometry-on-a-map REQ-GEOMAP-002): open on
-			// request for a schema with a geometry property; `mapArea` is the
-			// drawn polygon and `mapAreaObjects` the records geo-search found
-			// inside it (null while no area is drawn).
-			mapOpen: false,
-			mapArea: null,
-			mapAreaObjects: null,
-			mapLoading: false,
-			mapError: '',
+			...presentationData(),
 		}
 	},
 
@@ -260,16 +288,14 @@ export default {
 		 */
 		pageTitle() {
 			if (!this.hasSelectedRegisters) return 'No register selected'
-			const reg = registerStore.registerList.find(
-				(r) => r.id === objectStore.searchParams.register,
+			const { register, schema } = objectStore.searchParams
+			const regTitle = entityTitle(
+				registerStore.registerList,
+				register,
+				'Register',
 			)
-			const regTitle = reg ? reg.label || reg.title : 'Register'
 			if (!this.hasSelectedSchemas) return `${regTitle} / No schema selected`
-			const schema = schemaStore.schemaList.find(
-				(s) => s.id === objectStore.searchParams.schema,
-			)
-			const schemaTitle = schema ? schema.label || schema.title : 'Schema'
-			return `${regTitle} / ${schemaTitle}`
+			return `${regTitle} / ${entityTitle(schemaStore.schemaList, schema, 'Schema')}`
 		},
 
 		/**
@@ -324,7 +350,10 @@ export default {
 			// Merge inherited properties from allOf parent schemas so extended schemas
 			// expose the full property set (own + inherited) for columns and form fields.
 			// Own properties take precedence over inherited; normalize order values
-			const rawProperties = { ...inheritedProperties(schema), ...schema.properties }
+			const rawProperties = {
+				...inheritedProperties(schema),
+				...schema.properties,
+			}
 			return { ...schema, properties: withNumericOrder(rawProperties) }
 		},
 
@@ -336,7 +365,10 @@ export default {
 		 * @return {{fields: Array<string>}|null}
 		 */
 		bulkEdit() {
-			return bulkEditConfig(this.normalizedSchema, this.hasSelectedRegisters && this.hasSelectedSchemas)
+			return bulkEditConfig(
+				this.normalizedSchema,
+				this.hasSelectedRegisters && this.hasSelectedSchemas,
+			)
 		},
 
 		/**
@@ -424,7 +456,9 @@ export default {
 		 * @return {Array<object>}
 		 */
 		mapObjects() {
-			return this.mapAreaObjects !== null ? normalizeObjects(this.mapAreaObjects) : this.normalizedObjects
+			return this.mapAreaObjects !== null
+				? normalizeObjects(this.mapAreaObjects)
+				: this.normalizedObjects
 		},
 
 		/**
@@ -485,7 +519,10 @@ export default {
 		 * @return {Array<object>}
 		 */
 		galleryObjects() {
-			return galleryCards(this.normalizedObjects, this.galleryConfig, this.normalizedSchema)
+			return galleryCards(this.normalizedObjects, {
+				gallery: this.galleryConfig,
+				schema: this.normalizedSchema,
+			})
 		},
 
 		/**
@@ -641,7 +678,10 @@ export default {
 			// always false and no answer was ever shown.
 			const stillDrawn = () => toRaw(this.mapArea) === area
 			try {
-				const results = await searchWithinArea(objectStore.searchParams, area, this.geoProperty)
+				const results = await searchWithinArea(objectStore.searchParams, {
+					area,
+					property: this.geoProperty,
+				})
 				if (stillDrawn()) {
 					this.mapAreaObjects = results
 				}
@@ -688,7 +728,11 @@ export default {
 		 */
 		requestGalleryCover() {
 			const field = this.galleryConfig.coverField
-			if (!field || field === this.normalizedSchema?.configuration?.objectImageField) return
+			if (
+				!field
+				|| field === this.normalizedSchema?.configuration?.objectImageField
+			)
+				return
 			if (extendSearch(field)) {
 				objectStore.refetchSearchCollection()
 			}
@@ -759,6 +803,29 @@ export default {
 		},
 
 		/**
+		 * Apply a column-header filter and re-run the search. The table's
+		 * header filter speaks the sidebar's query language, so its values
+		 * go into the same filter map the facet selects write; without this
+		 * listener Apply in a header filter did nothing on this page.
+		 *
+		 * @param {object} root0 The filter event payload.
+		 * @param {string} root0.key The property the filter is on.
+		 * @param {Array|undefined} root0.values The chosen values; empty clears it.
+		 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-field-level-filtering-with-comparison-operators
+		 * @return {void}
+		 */
+		handleColumnFilter({ key, values }) {
+			const filters = { ...(objectStore.searchParams?.filters || {}) }
+			if (Array.isArray(values) && values.length > 0) {
+				filters[key] = values
+			} else {
+				delete filters[key]
+			}
+			objectStore.updateSearchParams({ filters })
+			objectStore.refetchSearchCollection()
+		},
+
+		/**
 		 * Apply a personal lens (Following, Recent, Unread) from the quick
 		 * filters and re-run the search from the first page.
 		 *
@@ -767,7 +834,9 @@ export default {
 		 * @return {void}
 		 */
 		handleLensChange(index) {
-			objectStore.updateSearchParams(lensSearchParams(index, this.personalLenses))
+			objectStore.updateSearchParams(
+				lensSearchParams(index, this.personalLenses),
+			)
 			objectStore.refetchSearchCollection()
 		},
 
@@ -799,7 +868,10 @@ export default {
 		 * @return {void}
 		 */
 		handleContentSearch(on) {
-			objectStore.updateSearchParams({ _page: 1, _content_search: on === true ? 'true' : null })
+			objectStore.updateSearchParams({
+				_page: 1,
+				_content_search: on === true ? 'true' : null,
+			})
 			objectStore.refetchSearchCollection()
 		},
 
@@ -980,21 +1052,33 @@ export default {
 				allMatching: Boolean(indexPage?.allMatchingSelected),
 			})
 			if (selection === null) {
-				indexPage?.setExportResult({ error: t('openregister', 'Select a register and schema') })
+				indexPage?.setExportResult({
+					error: t('openregister', 'Select a register and schema'),
+				})
 				return
 			}
 			try {
 				const { path } = await startExportJob({
 					selection,
 					register: this.searchRegisterId,
-					schema: this.normalizedSchema?.id ?? objectStore.searchParams?.schema,
+					schema:
+						this.normalizedSchema?.id
+						?? objectStore.searchParams?.schema,
 					fileName: exportFileName(this.normalizedSchema),
 				})
-				showSuccess(t('openregister', 'The export runs in the background and fills {path} in your Files.', { path }))
+				showSuccess(
+					t(
+						'openregister',
+						'The export runs in the background and fills {path} in your Files.',
+						{ path },
+					),
+				)
 				indexPage?.setExportResult({ success: true })
 			} catch (error) {
 				indexPage?.setExportResult({
-					error: t('openregister', 'Export failed: {error}', { error: exportErrorMessage(error) }),
+					error: t('openregister', 'Export failed: {error}', {
+						error: exportErrorMessage(error),
+					}),
 				})
 			}
 		},
@@ -1021,7 +1105,9 @@ export default {
 		 * @return {void}
 		 */
 		handleMassTransition(ids) {
-			const rows = this.normalizedObjects.filter((r) => ids.includes(String(r.id)))
+			const rows = this.normalizedObjects.filter((r) =>
+				ids.includes(String(r.id)),
+			)
 			const self = rows[0]?.['@self'] || {}
 			if (rows.length === 0 || !self.register || !self.schema) {
 				return
@@ -1042,7 +1128,9 @@ export default {
 		 * @return {void}
 		 */
 		handleMassRecompute(ids) {
-			const rows = this.normalizedObjects.filter((r) => ids.includes(String(r.id)))
+			const rows = this.normalizedObjects.filter((r) =>
+				ids.includes(String(r.id)),
+			)
 			const self = rows[0]?.['@self'] || {}
 			if (rows.length === 0 || !self.register || !self.schema) {
 				return
@@ -1181,7 +1269,9 @@ export default {
 		 * @return {void}
 		 */
 		handleKanbanMoveRejected({ reason }) {
-			showError(reason || t('openregister', 'The move was rejected by the server.'))
+			showError(
+				reason || t('openregister', 'The move was rejected by the server.'),
+			)
 		},
 
 		/**
@@ -1200,9 +1290,11 @@ export default {
 			try {
 				const result = await viewsStore.fetchCalendarObjects(
 					this.activeViewId,
-					rangeStart,
-					rangeEnd,
-					this.sessionPresentation || null,
+					{
+						rangeStart,
+						rangeEnd,
+						presentation: this.sessionPresentation || null,
+					},
 				)
 				this.calendarObjects = result?.objects || []
 			} catch (e) {
@@ -1286,6 +1378,7 @@ export default {
 			@massExport="handleMassExport"
 			@rowClick="handleRowClick"
 			@sort="handleSort"
+			@filterChange="handleColumnFilter"
 			@pageChanged="handlePageChanged"
 			@pageSizeChanged="handlePageSizeChanged"
 			@select="handleSelect">
@@ -1366,7 +1459,9 @@ export default {
 						</template>
 						{{ t('openregister', 'Copy') }}
 					</NcActionButton>
-					<NcActionButton closeAfterClick @click="handleSaveAsTemplateRow(row)">
+					<NcActionButton
+						closeAfterClick
+						@click="handleSaveAsTemplateRow(row)">
 						<template #icon>
 							<FileDocumentPlusOutline :size="20" />
 						</template>
@@ -1455,31 +1550,41 @@ export default {
 				@click="(card) => handleRowClick(recordOfCard(card))">
 				<template #card-actions="{ object }">
 					<NcActions>
-						<NcActionButton closeAfterClick @click="handleRowClick(recordOfCard(object))">
+						<NcActionButton
+							closeAfterClick
+							@click="handleRowClick(recordOfCard(object))">
 							<template #icon>
 								<Pencil :size="20" />
 							</template>
 							{{ t('openregister', 'Edit') }}
 						</NcActionButton>
-						<NcActionButton closeAfterClick @click="handleMergeRow(recordOfCard(object))">
+						<NcActionButton
+							closeAfterClick
+							@click="handleMergeRow(recordOfCard(object))">
 							<template #icon>
 								<Merge :size="20" />
 							</template>
 							{{ t('openregister', 'Merge') }}
 						</NcActionButton>
-						<NcActionButton closeAfterClick @click="handleCopyRow(recordOfCard(object))">
+						<NcActionButton
+							closeAfterClick
+							@click="handleCopyRow(recordOfCard(object))">
 							<template #icon>
 								<ContentCopy :size="20" />
 							</template>
 							{{ t('openregister', 'Copy') }}
 						</NcActionButton>
-						<NcActionButton closeAfterClick @click="handleSaveAsTemplateRow(recordOfCard(object))">
+						<NcActionButton
+							closeAfterClick
+							@click="handleSaveAsTemplateRow(recordOfCard(object))">
 							<template #icon>
 								<FileDocumentPlusOutline :size="20" />
 							</template>
 							{{ t('openregister', 'Save as template') }}
 						</NcActionButton>
-						<NcActionButton closeAfterClick @click="handleDeleteRow(recordOfCard(object))">
+						<NcActionButton
+							closeAfterClick
+							@click="handleDeleteRow(recordOfCard(object))">
 							<template #icon>
 								<TrashCanOutline :size="20" />
 							</template>
@@ -1489,7 +1594,10 @@ export default {
 				</template>
 			</CnCardGrid>
 			<CnPagination
-				v-if="objectStore.searchPagination && objectStore.searchPagination.pages > 1"
+				v-if="
+					objectStore.searchPagination
+					&& objectStore.searchPagination.pages > 1
+				"
 				:currentPage="objectStore.searchPagination.page || 1"
 				:totalPages="objectStore.searchPagination.pages || 1"
 				:totalItems="objectStore.searchPagination.total || 0"

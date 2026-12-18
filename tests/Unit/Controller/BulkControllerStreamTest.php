@@ -64,6 +64,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
  * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
  * @uses \OCA\OpenRegister\Controller\Support\FormerSlugSignal
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class BulkControllerStreamTest extends TestCase {
 

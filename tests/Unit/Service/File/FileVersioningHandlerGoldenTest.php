@@ -102,6 +102,13 @@ class FileVersioningHandlerGoldenTest extends TestCase {
 	 * @return void
 	 */
 	private static function declareManager(string $kind): void {
+		// Under Nextcloud files_versions is installed and autoloads the real
+		// interface: the manager path is already open, and declaring it again
+		// is a fatal "Cannot declare interface".
+		if (interface_exists(self::MANAGER) === true || class_exists(self::MANAGER) === true) {
+			return;
+		}
+
 		eval('namespace OCA\Files_Versions\Versions; '.$kind.' IVersionManager {}');
 	}//end declareManager()
 

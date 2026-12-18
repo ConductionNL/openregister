@@ -71,7 +71,7 @@ final class SchemaChangeNote {
 		}
 
 		if (mb_strlen($text) > self::MAX) {
-			throw new InvalidArgumentException(sprintf('changeNotice may be at most %d characters.', self::MAX));
+			throw new InvalidArgumentException(sprintf('changeNotice may be at most %s characters.', (string)self::MAX));
 		}
 
 		return $text;

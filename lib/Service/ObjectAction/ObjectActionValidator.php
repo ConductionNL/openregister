@@ -70,6 +70,7 @@ class ObjectActionValidator implements ObjectActionValidatorInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-a-declared-action-may-carry-inputs-a-precondition-surfaces-and-one-body
 	 */
+	#[\Override]
 	public function refusals(Schema $schema): array {
 		$configuration = ($schema->getConfiguration() ?? []);
 

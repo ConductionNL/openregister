@@ -93,6 +93,7 @@ final class TaskMetricsProvider implements TaskMetricsProviderInterface {
 	 *
 	 * @spec openspec/specs/apphost-observability/spec.md
 	 */
+	#[\Override]
 	public function metrics(): array {
 		$now = $this->temporal->now();
 		$overdue = $this->mapper->countOverdueOpen(now: $now);

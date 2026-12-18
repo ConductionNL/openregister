@@ -37,6 +37,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Search\Service\Search\PlaceholderResolver
  * @uses \OCA\OpenRegister\Service\Calculation\CalculationWalk
  * @uses \OCA\OpenRegister\Service\Calculation\DependencyCycleFinder
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ArithmeticAliasesTest extends TestCase {
 

@@ -1,5 +1,8 @@
 <template>
-	<CnDialog :name="t('openregister', 'Access links')" size="normal" @closing="$emit('close')">
+	<CnDialog
+		:name="t('openregister', 'Access links')"
+		size="normal"
+		@closing="$emit('close')">
 		<div class="view-access-links-modal">
 			<p v-if="view.name" class="view-access-links-modal__name">
 				{{ view.name }}

@@ -89,6 +89,7 @@ class HardeningFloorException extends RuntimeException implements HardeningFloor
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
+	#[\Override]
 	public function toArray(): array {
 		return [
 			'error' => $this->getMessage(),

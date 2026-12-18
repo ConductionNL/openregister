@@ -50,6 +50,7 @@ final class BusinessTime implements BusinessTimeInterface {
 	 *
 	 * @return BusinessCalendarInterface The calendar.
 	 */
+	#[\Override]
 	public function calendarFor(?string $organisation): BusinessCalendarInterface {
 		return $this->calendars->resolve(calendarSlug: null, organisation: $organisation);
 	}//end calendarFor()
@@ -67,6 +68,7 @@ final class BusinessTime implements BusinessTimeInterface {
 	 *
 	 * @return DateTimeImmutable The result.
 	 */
+	#[\Override]
 	public function add(DateTimeImmutable $start, float $value, string $unit, ?BusinessCalendarInterface $calendar): DateTimeImmutable {
 		$working = null;
 		if ($calendar instanceof WorkingCalendarInterface) {

@@ -67,6 +67,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @uses \OCA\OpenRegister\Search\Service\ViewAudience
  * @uses \OCA\OpenRegister\Search\Service\ViewDefinition
  * @uses \OCA\OpenRegister\Search\Service\ViewEdit
+ * @uses \OCA\OpenRegister\Search\Service\ViewSeeding
  * @uses \OCA\OpenRegister\Service\CauseFrame
  * @uses \OCA\OpenRegister\Service\ExampleSet\CastOrganisationsRun
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAccountTerms
@@ -124,6 +125,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetActingAs
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetBackgroundRun
  * @uses \OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViewOwner
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetDeclaredPreference
  */
 class ExampleSetViewsTest extends ExampleSetTestCase {
 	protected function setUp(): void {

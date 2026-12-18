@@ -97,6 +97,7 @@ class MapLinkService implements MapLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/integration-maps/spec.md
 	 */
+	#[\Override]
 	public function isMapsAvailable(): bool {
 		return $this->runtime->appManager()->isEnabledForUser(self::REQUIRED_APP);
 	}//end isMapsAvailable()
@@ -142,6 +143,7 @@ class MapLinkService implements MapLinkServiceInterface {
 	 *
 	 * @spec exclude ADR-019 Tier-2 integration link-service facade; the link-POI contract is owned by the integration-maps capability.
 	 */
+	#[\Override]
 	public function linkPoi(LinkTarget $target, int $favoriteId): MapLink {
 		$uid = $this->runtime->requireUid();
 		if ($this->isMapsAvailable() === false) {
@@ -194,6 +196,7 @@ class MapLinkService implements MapLinkServiceInterface {
 	 *
 	 * @spec exclude ADR-019 Tier-2 integration link-service facade; the create-and-link-POI contract is owned by the integration-maps capability.
 	 */
+	#[\Override]
 	public function createAndLinkPoi(LinkTarget $target, PoiDraft $poi): MapLink {
 		$uid = $this->runtime->requireUid();
 
@@ -265,6 +268,7 @@ class MapLinkService implements MapLinkServiceInterface {
 	 *
 	 * @spec exclude ADR-019 Tier-2 integration link-service facade; the unlink-POI contract is owned by the integration-maps capability.
 	 */
+	#[\Override]
 	public function unlinkPoi(string $objectUuid, int $favoriteId): void {
 		$this->runtime->requireUid();
 
@@ -287,6 +291,7 @@ class MapLinkService implements MapLinkServiceInterface {
 	 *
 	 * @spec exclude ADR-019 Tier-2 integration link-service facade; the linked-POIs listing contract is owned by the integration-maps capability.
 	 */
+	#[\Override]
 	public function getLinkedPois(string $objectUuid): array {
 		$links = $this->mapLinkMapper->findByObjectUuid($objectUuid);
 
@@ -312,6 +317,7 @@ class MapLinkService implements MapLinkServiceInterface {
 	 *
 	 * @spec exclude ADR-019 Tier-2 integration link-service facade; the picker-source contract is owned by the integration-maps capability.
 	 */
+	#[\Override]
 	public function getAvailablePois(?string $search = null): array {
 		$out = [];
 		foreach ($this->currentUserFavorites() as $favorite) {

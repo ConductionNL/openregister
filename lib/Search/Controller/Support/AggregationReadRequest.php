@@ -79,6 +79,7 @@ final class AggregationReadRequest implements IRequest {
 	 *
 	 * @spec openspec/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
 	 */
+	#[\Override]
 	public function getHeader(string $name): string {
 		return $this->request->getHeader($name);
 	}//end getHeader()
@@ -93,6 +94,7 @@ final class AggregationReadRequest implements IRequest {
 	 *
 	 * @spec openspec/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
 	 */
+	#[\Override]
 	public function getParam(string $key, $default = null) {
 		if (array_key_exists($key, $this->params) === true) {
 			return $this->params[$key];
@@ -108,6 +110,7 @@ final class AggregationReadRequest implements IRequest {
 	 *
 	 * @spec openspec/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
 	 */
+	#[\Override]
 	public function getParams(): array {
 		return $this->params;
 	}//end getParams()
@@ -119,6 +122,7 @@ final class AggregationReadRequest implements IRequest {
 	 *
 	 * @spec openspec/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
 	 */
+	#[\Override]
 	public function getMethod(): string {
 		return 'GET';
 	}//end getMethod()
@@ -133,6 +137,7 @@ final class AggregationReadRequest implements IRequest {
 	 * @spec openspec/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is fixed by OCP IRequest::getUploadedFile(); a read carries no upload.
 	 */
+	#[\Override]
 	public function getUploadedFile(string $key) {
 		return null;
 	}//end getUploadedFile()
@@ -146,6 +151,7 @@ final class AggregationReadRequest implements IRequest {
 	 *
 	 * @spec openspec/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
 	 */
+	#[\Override]
 	public function getEnv(string $key) {
 		return $this->request->getEnv($key);
 	}//end getEnv()
@@ -159,6 +165,7 @@ final class AggregationReadRequest implements IRequest {
 	 *
 	 * @spec openspec/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
 	 */
+	#[\Override]
 	public function getCookie(string $key) {
 		return $this->request->getCookie($key);
 	}//end getCookie()
@@ -170,6 +177,7 @@ final class AggregationReadRequest implements IRequest {
 	 *
 	 * @spec openspec/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
 	 */
+	#[\Override]
 	public function passesCSRFCheck(): bool {
 		return $this->request->passesCSRFCheck();
 	}//end passesCSRFCheck()
@@ -181,6 +189,7 @@ final class AggregationReadRequest implements IRequest {
 	 *
 	 * @spec openspec/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
 	 */
+	#[\Override]
 	public function passesStrictCookieCheck(): bool {
 		return $this->request->passesStrictCookieCheck();
 	}//end passesStrictCookieCheck()
@@ -192,6 +201,7 @@ final class AggregationReadRequest implements IRequest {
 	 *
 	 * @spec openspec/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
 	 */
+	#[\Override]
 	public function passesLaxCookieCheck(): bool {
 		return $this->request->passesLaxCookieCheck();
 	}//end passesLaxCookieCheck()
@@ -203,6 +213,7 @@ final class AggregationReadRequest implements IRequest {
 	 *
 	 * @spec openspec/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
 	 */
+	#[\Override]
 	public function getId(): string {
 		return $this->request->getId();
 	}//end getId()
@@ -214,6 +225,7 @@ final class AggregationReadRequest implements IRequest {
 	 *
 	 * @spec openspec/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
 	 */
+	#[\Override]
 	public function getRemoteAddress(): string {
 		return $this->request->getRemoteAddress();
 	}//end getRemoteAddress()
@@ -225,6 +237,7 @@ final class AggregationReadRequest implements IRequest {
 	 *
 	 * @spec openspec/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
 	 */
+	#[\Override]
 	public function getServerProtocol(): string {
 		return $this->request->getServerProtocol();
 	}//end getServerProtocol()
@@ -236,6 +249,7 @@ final class AggregationReadRequest implements IRequest {
 	 *
 	 * @spec openspec/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
 	 */
+	#[\Override]
 	public function getHttpProtocol(): string {
 		return $this->request->getHttpProtocol();
 	}//end getHttpProtocol()
@@ -247,6 +261,7 @@ final class AggregationReadRequest implements IRequest {
 	 *
 	 * @spec openspec/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
 	 */
+	#[\Override]
 	public function getRequestUri(): string {
 		return $this->request->getRequestUri();
 	}//end getRequestUri()
@@ -258,6 +273,7 @@ final class AggregationReadRequest implements IRequest {
 	 *
 	 * @spec openspec/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
 	 */
+	#[\Override]
 	public function getRawPathInfo(): string {
 		return $this->request->getRawPathInfo();
 	}//end getRawPathInfo()
@@ -269,6 +285,7 @@ final class AggregationReadRequest implements IRequest {
 	 *
 	 * @spec openspec/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
 	 */
+	#[\Override]
 	public function getPathInfo() {
 		return $this->request->getPathInfo();
 	}//end getPathInfo()
@@ -280,6 +297,7 @@ final class AggregationReadRequest implements IRequest {
 	 *
 	 * @spec openspec/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
 	 */
+	#[\Override]
 	public function getScriptName(): string {
 		return $this->request->getScriptName();
 	}//end getScriptName()
@@ -293,6 +311,7 @@ final class AggregationReadRequest implements IRequest {
 	 *
 	 * @spec openspec/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
 	 */
+	#[\Override]
 	public function isUserAgent(array $agent): bool {
 		return $this->request->isUserAgent($agent);
 	}//end isUserAgent()
@@ -304,6 +323,7 @@ final class AggregationReadRequest implements IRequest {
 	 *
 	 * @spec openspec/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
 	 */
+	#[\Override]
 	public function getInsecureServerHost(): string {
 		return $this->request->getInsecureServerHost();
 	}//end getInsecureServerHost()
@@ -315,6 +335,7 @@ final class AggregationReadRequest implements IRequest {
 	 *
 	 * @spec openspec/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
 	 */
+	#[\Override]
 	public function getServerHost(): string {
 		return $this->request->getServerHost();
 	}//end getServerHost()
@@ -326,6 +347,7 @@ final class AggregationReadRequest implements IRequest {
 	 *
 	 * @spec openspec/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
 	 */
+	#[\Override]
 	public function throwDecodingExceptionIfAny(): void {
 	}//end throwDecodingExceptionIfAny()
 
@@ -336,6 +358,7 @@ final class AggregationReadRequest implements IRequest {
 	 *
 	 * @spec openspec/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
 	 */
+	#[\Override]
 	public function getFormat(): ?string {
 		return $this->request->getFormat();
 	}//end getFormat()

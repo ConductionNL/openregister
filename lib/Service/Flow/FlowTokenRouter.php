@@ -145,26 +145,15 @@ class FlowTokenRouter {
 	 */
 	private function branchingExitsTaken(FlowNodeExits $exits, FlowStepOutput $output): array {
 		$errorPlaces = $this->placesForExit(exits: $exits, exitId: FlowErrorPolicy::ERROR_EXIT);
-		$errorKeys   = array_merge([FlowErrorPolicy::ERROR_EXIT], $errorPlaces);
-		$rest        = [];
-		$failed      = false;
-		foreach ($output->items as $item) {
-			if (is_array($item) === true && in_array(FlowItems::outputOf(member: $item), $errorKeys, true) === true) {
-				$failed = true;
-				continue;
-			}
-
-			$rest[] = $item;
-		}
+		$rest        = self::itemsNotTaggedFor(items: $output->items, keys: array_merge([FlowErrorPolicy::ERROR_EXIT], $errorPlaces));
+		$failed      = count($rest) !== count($output->items);
 
 		$taken = [];
 		if ($rest !== [] || $failed === false) {
-			$normal = new FlowNodeExits(
-				flow: $exits->flow,
-				nodeId: $exits->nodeId,
-				candidates: array_values(array_diff($exits->candidates, $errorPlaces))
+			$taken = $this->normalExitsTaken(
+				exits: self::withoutPlaces(exits: $exits, places: $errorPlaces),
+				output: new FlowStepOutput(items: $rest, context: $output->context)
 			);
-			$taken  = $this->normalExitsTaken(exits: $normal, output: new FlowStepOutput(items: $rest, context: $output->context));
 		}
 
 		if ($failed === true) {
@@ -173,6 +162,43 @@ class FlowTokenRouter {
 
 		return $taken;
 	}//end branchingExitsTaken()
+
+	/**
+	 * The items not tagged for any of the given outputs, in order.
+	 *
+	 * @param array<mixed>       $items The step's output items.
+	 * @param array<int, string> $keys  The output ids and places to leave out.
+	 *
+	 * @return list<mixed> The remaining items.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
+	 */
+	private static function itemsNotTaggedFor(array $items, array $keys): array {
+		$rest = [];
+		foreach ($items as $item) {
+			if (is_array($item) === false || in_array(FlowItems::outputOf(member: $item), $keys, true) === false) {
+				$rest[] = $item;
+			}
+		}
+
+		return $rest;
+	}//end itemsNotTaggedFor()
+
+	/**
+	 * The same firing node with some of its output places left out.
+	 *
+	 * @param FlowNodeExits $exits  The fired node within its flow, among its output places.
+	 * @param array<string> $places The places to leave out.
+	 *
+	 * @return FlowNodeExits The node among the remaining places.
+	 */
+	private static function withoutPlaces(FlowNodeExits $exits, array $places): FlowNodeExits {
+		return new FlowNodeExits(
+			flow: $exits->flow,
+			nodeId: $exits->nodeId,
+			candidates: array_values(array_diff($exits->candidates, $places))
+		);
+	}//end withoutPlaces()
 
 	/**
 	 * Under `onError: "branch"`, point the step's untagged items at its one normal place.
@@ -205,23 +231,35 @@ class FlowTokenRouter {
 			return $items;
 		}
 
-		$normal = array_values(array_diff($exits->candidates, $this->placesForExit(exits: $exits, exitId: FlowErrorPolicy::ERROR_EXIT)));
+		$normal = self::withoutPlaces(
+			exits: $exits,
+			places: $this->placesForExit(exits: $exits, exitId: FlowErrorPolicy::ERROR_EXIT)
+		)->candidates;
 		if (count($normal) !== 1) {
 			return $items;
 		}
 
-		return array_map(
-			static function (mixed $item) use ($normal): mixed {
-				if (is_array($item) === false || FlowItems::outputOf(member: $item) !== null) {
-					return $item;
-				}
-
-				$item[FlowItems::OUTPUT] = $normal[0];
-				return $item;
-			},
-			$items
-		);
+		return array_map(static fn (mixed $item): mixed => self::pointedAt(item: $item, place: $normal[0]), $items);
 	}//end keepSucceededOffTheErrorBranch()
+
+	/**
+	 * An untagged item tagged for the given place; any other item unchanged.
+	 *
+	 * @param mixed  $item  One output item.
+	 * @param string $place The place to point it at.
+	 *
+	 * @return mixed The item.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
+	 */
+	private static function pointedAt(mixed $item, string $place): mixed {
+		if (is_array($item) === false || FlowItems::outputOf(member: $item) !== null) {
+			return $item;
+		}
+
+		$item[FlowItems::OUTPUT] = $place;
+		return $item;
+	}//end pointedAt()
 
 	/**
 	 * The output places a firing reaches by its declared exits, as {@see takenExits()} documents.
@@ -299,8 +337,7 @@ class FlowTokenRouter {
 	 * @SuppressWarnings(PHPMD.StaticAccess) FlowExpression wraps the static json-logic engine; its operators register once per request.
 	 */
 	private function chooseExit(FlowExitChoice $choice, array $exits): array {
-		$tagged = null;
-		$fallback = null;
+		$unconditioned = [];
 
 		foreach ($exits as $exit) {
 			$targets = $this->targetsOfExit(exits: $choice->exits, exit: $exit);
@@ -310,12 +347,7 @@ class FlowTokenRouter {
 
 			$condition = $this->guardOf(exit: $exit);
 			if ($condition === null) {
-				$keys = array_merge([(string)($exit['id'] ?? '')], $targets);
-				if ($tagged === null && $this->exitIsTagged(keys: $keys, tags: $choice->tags) === true) {
-					$tagged = $targets;
-				}
-
-				$fallback = ($fallback ?? $targets);
+				$unconditioned[] = ['keys' => array_merge([(string)($exit['id'] ?? '')], $targets), 'targets' => $targets];
 				continue;
 			}
 
@@ -324,13 +356,32 @@ class FlowTokenRouter {
 			}
 		}//end foreach
 
-		// Nothing matched a condition. An exit the items are routed to beats
-		// the declaration-order else; the else takes it otherwise. A branching
-		// node is required to have one, so reaching null here means the
-		// document got past the builder's guard and the token would vanish —
-		// return nothing rather than silently broadcasting to every branch.
-		return ($tagged ?? $fallback ?? []);
+		return $this->elseExit(unconditioned: $unconditioned, tags: $choice->tags);
 	}//end chooseExit()
+
+	/**
+	 * The places of the exit taken when no condition held.
+	 *
+	 * An exit the items are routed to beats the declaration-order else; the
+	 * else takes it otherwise. A branching node is required to have one, so
+	 * finding none here means the document got past the builder's guard and
+	 * the token would vanish — return nothing rather than silently
+	 * broadcasting to every branch.
+	 *
+	 * @param array<int, array<string, array>> $unconditioned The unconditioned exits (`keys`, `targets`), in declaration order.
+	 * @param array<string, bool>              $tags          The outputs the items are routed to, as keys.
+	 *
+	 * @return array<string> The output places that receive the token.
+	 */
+	private function elseExit(array $unconditioned, array $tags): array {
+		foreach ($unconditioned as $exit) {
+			if ($this->exitIsTagged(keys: $exit['keys'], tags: $tags) === true) {
+				return $exit['targets'];
+			}
+		}
+
+		return ($unconditioned[0]['targets'] ?? []);
+	}//end elseExit()
 
 	/**
 	 * The output places one declared exit reaches; none for a malformed exit.

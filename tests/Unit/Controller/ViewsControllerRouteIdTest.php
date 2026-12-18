@@ -29,7 +29,7 @@ use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Search\Service\ViewEdit;
 use OCA\OpenRegister\Search\Service\ViewPresentationService;
 use OCA\OpenRegister\Search\Service\ViewService;
-use OCA\OpenRegister\Service\Rbac\ViewerReach;
+use OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach;
 use OCA\OpenRegister\Service\Rbac\ViewerReachResolver;
 use OCA\OpenRegister\Tests\Unit\Support\MergingRequestFake;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -52,12 +52,13 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Search\Service\ViewAudience
  * @uses \OCA\OpenRegister\Search\Service\ViewDefinition
  * @uses \OCA\OpenRegister\Search\Service\ViewEdit
- * @uses \OCA\OpenRegister\Service\Rbac\ReachedView
- * @uses \OCA\OpenRegister\Service\Rbac\ViewerReach
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ReachedView
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach
  * @uses \OCA\OpenRegister\Service\View\ViewAlert
  * @uses \OCA\OpenRegister\Tests\Unit\Support\MergingRequestFake
  *
  * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-read-can-be-written-back-unchanged
+ * @uses \OCA\OpenRegister\Service\View\ViewAlertDeclarations
  */
 class ViewsControllerRouteIdTest extends TestCase {
 
@@ -155,7 +156,8 @@ class ViewsControllerRouteIdTest extends TestCase {
 				$service,
 				$this->createMock(ViewPresentationService::class),
 				$this->createMock(LoggerInterface::class),
-				$viewers
+				$viewers,
+				new \OCA\OpenRegister\Service\View\ViewAlertDeclarations()
 			)
 		);
 	}//end controller()

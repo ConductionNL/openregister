@@ -92,6 +92,8 @@ use OCP\AppFramework\Db\Entity;
  * @method void setSources(?array $sources)
  * @method array|null getMappings()
  * @method void setMappings(?array $mappings)
+ * @method array|null getFlows()
+ * @method void setFlows(?array $flows)
  * @method array|null getApplications()
  * @method void setApplications(?array $applications)
  * @method string|null getOrganisation()
@@ -324,6 +326,13 @@ class Configuration extends Entity implements JsonSerializable, ConfigurationMem
 	protected ?array $mappings = [];
 
 	/**
+	 * Array of Flow uuids managed by this configuration
+	 *
+	 * @var array|null
+	 */
+	protected ?array $flows = [];
+
+	/**
 	 * Array of application IDs managed by this configuration
 	 *
 	 * @var array|null
@@ -432,6 +441,7 @@ class Configuration extends Entity implements JsonSerializable, ConfigurationMem
 	 *     updated: null|string
 	 * }
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		$typed = new TypedFieldsJson();
 		$json = $typed->serialise(fieldTypes: $this->getFieldTypes(), values: get_object_vars($this));
@@ -507,6 +517,7 @@ class Configuration extends Entity implements JsonSerializable, ConfigurationMem
 	 *
 	 * @spec exclude shared entity plumbing, not a capability of its own
 	 */
+	#[\Override]
 	public function listsMember(string $kind, int|string $id): bool {
 		$members = match ($kind) {
 			'objects' => $this->objects,

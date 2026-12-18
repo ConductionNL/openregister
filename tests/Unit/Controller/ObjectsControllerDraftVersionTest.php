@@ -39,6 +39,7 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Deletion\DeletionWindowService;
 use OCA\OpenRegister\Service\ExportService;
 use OCA\OpenRegister\Service\ImportService;
+use OCA\OpenRegister\Service\Object\DraftAccess;
 use OCA\OpenRegister\Service\Object\DraftService;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -86,6 +87,10 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\DraftVersion
  * @uses \OCA\OpenRegister\Kernel\Contracts\RenderSelection
  * @uses \OCA\OpenRegister\Service\Object\VerbListing
+ * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
+ * @uses \OCA\OpenRegister\Controller\Support\LazyObjectTransfer
+ * @uses   \OCA\OpenRegister\Service\Object\DraftAccess
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ObjectsControllerDraftVersionTest extends TestCase {
 
@@ -160,7 +165,12 @@ class ObjectsControllerDraftVersionTest extends TestCase {
 
 	public function testADraftTheCallerMayNotSeeAnswersNotFound(): void {
 		$this->drafts->expects($this->once())->method('find')
-			->with($this->isInstanceOf(ObjectEntity::class), $this->isInstanceOf(Schema::class), 'update-1', 'bob')
+			->with(
+				$this->callback(
+					static fn (DraftAccess $access): bool => $access->object instanceof ObjectEntity && $access->schema instanceof Schema && $access->caller === 'bob'
+				),
+				'update-1'
+			)
 			->willReturn(null);
 		$this->drafts->expects($this->never())->method('merged');
 

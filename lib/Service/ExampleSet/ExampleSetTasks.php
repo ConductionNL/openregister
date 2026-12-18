@@ -96,6 +96,7 @@ class ExampleSetTasks extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-tasks-on-its-objects
 	 */
+	#[\Override]
 	public function part(): string {
 		return 'tasks';
 	}//end part()
@@ -107,6 +108,7 @@ class ExampleSetTasks extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-tasks-on-its-objects
 	 */
+	#[\Override]
 	public function noun(): string {
 		return 'task';
 	}//end noun()
@@ -121,6 +123,7 @@ class ExampleSetTasks extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-tasks-on-its-objects
 	 */
+	#[\Override]
 	public function refusal(array $data, array $users): string {
 		return $this->firstOf(
 			reasons: [
@@ -144,6 +147,7 @@ class ExampleSetTasks extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md
 	 */
+	#[\Override]
 	protected function refusalIn(FilledRow $row, array $context): string {
 		return $this->firstOf(
 			reasons: [
@@ -194,6 +198,7 @@ class ExampleSetTasks extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-tasks-on-its-objects
 	 */
+	#[\Override]
 	public function write(ExampleSetRow $row): array {
 		$fields = $this->fields(row: $row);
 
@@ -307,6 +312,7 @@ class ExampleSetTasks extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-put-tasks-on-its-objects
 	 */
+	#[\Override]
 	public function lost(array $entry): bool {
 		return $this->seeds()->find(uuid: (string) $entry['uuid']) === null;
 	}//end lost()
@@ -321,6 +327,7 @@ class ExampleSetTasks extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-remove-deletes-the-tasks-a-set-wrote
 	 */
+	#[\Override]
 	public function revert(array $entry): string {
 		if ($this->seeds()->unseed(uuid: (string) $entry['uuid']) === false) {
 			return 'failed';

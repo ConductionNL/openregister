@@ -33,7 +33,12 @@ import {
 					</template>
 					<div class="tabContent">
 						<p class="tabDescription">
-							{{ t('openregister', 'Search GitHub and GitLab for OpenRegister configurations created by the community.') }}
+							{{
+								t(
+									'openregister',
+									'Search GitHub and GitLab for OpenRegister configurations created by the community.',
+								)
+							}}
 						</p>
 
 						<!-- Token Warning -->
@@ -41,8 +46,7 @@ import {
 							v-if="!hasGithubToken || !hasGitlabToken"
 							type="warning">
 							<p>
-								<strong>{{ getTokenWarningTitle() }}</strong
-								><br />
+								<strong>{{ getTokenWarningTitle() }}</strong><br />
 								{{ getTokenWarningMessage() }}
 							</p>
 							<p style="margin-top: 8px">
@@ -53,7 +57,13 @@ import {
 										color: var(--color-primary-element);
 										font-weight: 600;
 									">
-									→ {{ t('openregister', 'Configure API tokens in settings') }}
+									→
+									{{
+										t(
+											'openregister',
+											'Configure API tokens in settings',
+										)
+									}}
 								</a>
 							</p>
 						</NcNoteCard>
@@ -109,13 +119,35 @@ import {
 							class="token-warnings">
 							<div v-if="!hasGithubToken" class="token-warning-item">
 								<Github :size="16" />
-								<span v-if="githubTokenRefusal">{{ t('openregister', 'GitHub token test failed: {message}', { message: githubTokenRefusal }) }}</span>
-								<span v-else>{{ t('openregister', 'GitHub token not configured, search disabled') }}</span>
+								<span v-if="githubTokenRefusal">{{
+									t(
+										'openregister',
+										'GitHub token test failed: {message}',
+										{ message: githubTokenRefusal },
+									)
+								}}</span>
+								<span v-else>{{
+									t(
+										'openregister',
+										'GitHub token not configured, search disabled',
+									)
+								}}</span>
 							</div>
 							<div v-if="!hasGitlabToken" class="token-warning-item">
 								<Gitlab :size="16" />
-								<span v-if="gitlabTokenRefusal">{{ t('openregister', 'GitLab token test failed: {message}', { message: gitlabTokenRefusal }) }}</span>
-								<span v-else>{{ t('openregister', 'GitLab token not configured, search disabled') }}</span>
+								<span v-if="gitlabTokenRefusal">{{
+									t(
+										'openregister',
+										'GitLab token test failed: {message}',
+										{ message: gitlabTokenRefusal },
+									)
+								}}</span>
+								<span v-else>{{
+									t(
+										'openregister',
+										'GitLab token not configured, search disabled',
+									)
+								}}</span>
 							</div>
 						</div>
 
@@ -123,7 +155,11 @@ import {
 
 						<!-- Search Error -->
 						<NcNoteCard v-else-if="searchError" type="error">
-							<p><strong>{{ t('openregister', 'Search failed') }}</strong></p>
+							<p>
+								<strong>{{
+									t('openregister', 'Search failed')
+								}}</strong>
+							</p>
 							<p>{{ searchError }}</p>
 						</NcNoteCard>
 
@@ -141,7 +177,12 @@ import {
 						<NcEmptyContent
 							v-else-if="hasSearched"
 							:name="t('openregister', 'No configurations found')"
-							:description="t('openregister', 'Try other search terms or another source.')">
+							:description="
+								t(
+									'openregister',
+									'Try other search terms or another source.',
+								)
+							">
 							<template #icon>
 								<Magnify :size="64" />
 							</template>
@@ -158,7 +199,12 @@ import {
 					</template>
 					<div class="tabContent">
 						<p class="tabDescription">
-							{{ t('openregister', 'Import a configuration from a specific GitHub or GitLab repository and branch.') }}
+							{{
+								t(
+									'openregister',
+									'Import a configuration from a specific GitHub or GitLab repository and branch.',
+								)
+							}}
 						</p>
 
 						<NcSelect
@@ -220,8 +266,9 @@ import {
 									{{ file.config.description || 'No description' }}
 								</p>
 								<span class="filePath">{{ file.path }}</span>
-								<!-- eslint-disable-next-line vue/no-bare-strings-in-template -- the version prefix, not prose -->
-								<span class="fileVersion">v{{ file.config.version }}</span>
+								<span class="fileVersion">{{
+									'v' + file.config.version
+								}}</span>
 							</div>
 						</div>
 					</div>
@@ -235,7 +282,12 @@ import {
 					</template>
 					<div class="tabContent">
 						<p class="tabDescription">
-							{{ t('openregister', 'Import a configuration from a direct URL. The URL must point to a valid OpenRegister JSON file.') }}
+							{{
+								t(
+									'openregister',
+									'Import a configuration from a direct URL. The URL must point to a valid OpenRegister JSON file.',
+								)
+							}}
 						</p>
 
 						<NcTextField
@@ -258,7 +310,12 @@ import {
 					</template>
 					<div class="tabContent">
 						<p class="tabDescription">
-							{{ t('openregister', 'Upload a configuration JSON file from your computer.') }}
+							{{
+								t(
+									'openregister',
+									'Upload a configuration JSON file from your computer.',
+								)
+							}}
 						</p>
 
 						<!-- Only a button while the zone is empty: once a file is picked the
@@ -291,8 +348,15 @@ import {
 							<FileUpload :size="48" class="uploadIcon" />
 
 							<p v-if="!selectedUploadFile" class="uploadText">
-								<strong>{{ t('openregister', 'Drop the configuration file here') }}</strong><br />
-								{{ t('openregister', 'or click anywhere to browse') }}
+								<strong>{{
+									t(
+										'openregister',
+										'Drop the configuration file here',
+									)
+								}}</strong><br />
+								{{
+									t('openregister', 'or click anywhere to browse')
+								}}
 							</p>
 
 							<div v-else class="selectedFileInfo">
@@ -350,7 +414,10 @@ import {
 		</div>
 
 		<template #actions>
-			<CloseCancelButton :label="t('openregister', 'Cancel')" :disabled="loading" @click="closeModal" />
+			<CloseCancelButton
+				:label="t('openregister', 'Cancel')"
+				:disabled="loading"
+				@click="closeModal" />
 			<NcButton
 				:disabled="loading || !canImport"
 				variant="primary"
@@ -409,25 +476,45 @@ import {
  */
 async function importDiscovered(result) {
 	if (result.repository) {
-		const [owner, repo] = result.repository.split('/')
-		await configurationStore.importFromGitHub({
-			owner,
-			repo,
-			path: result.path,
-			branch: result.ref || 'main',
-			syncEnabled: true,
-			syncInterval: 24,
-		})
+		await configurationStore.importFromGitHub(gitHubImportOf(result))
 		return
 	}
-	await configurationStore.importFromGitLab({
+	await configurationStore.importFromGitLab(gitLabImportOf(result))
+}
+
+/**
+ * The GitHub import of a discovered configuration: its repository, path and ref (main by default), synced daily.
+ *
+ * @param {object} result The discovered configuration, with `owner/repo` in its repository
+ * @return {object} The parameters of configurationStore.importFromGitHub
+ */
+function gitHubImportOf(result) {
+	const [owner, repo] = result.repository.split('/')
+	return {
+		owner,
+		repo,
+		path: result.path,
+		branch: result.ref || 'main',
+		syncEnabled: true,
+		syncInterval: 24,
+	}
+}
+
+/**
+ * The GitLab import of a discovered configuration: its project, path and ref (main by default), synced daily.
+ *
+ * @param {object} result The discovered configuration, with a namespace and project
+ * @return {object} The parameters of configurationStore.importFromGitLab
+ */
+function gitLabImportOf(result) {
+	return {
 		namespace: result.namespace,
 		project: result.project,
 		path: result.path,
 		ref: result.ref || 'main',
 		syncEnabled: true,
 		syncInterval: 24,
-	})
+	}
 }
 
 /**
@@ -561,18 +648,7 @@ export default {
 		 * @spec exclude On-mount fetch of masked api-token presence to toggle UI warnings; modal init plumbing.
 		 */
 		async checkTokenAvailability() {
-			try {
-				const response = await axios.get(
-					generateUrl('/apps/openregister/api/v1/settings/api-tokens'),
-				)
-				// Check if tokens exist and are not empty strings
-				// The backend returns masked tokens, so we just check if they exist
-				this.hasGithubToken = isSetToken(response.data.github_token)
-				this.hasGitlabToken = isSetToken(response.data.gitlab_token)
-			} catch {
-				// Assume no tokens if check fails
-				this.hasGithubToken = false
-				this.hasGitlabToken = false
+			if (!(await readTokenPresence(this))) {
 				return
 			}
 
@@ -594,20 +670,7 @@ export default {
 		async verifySavedToken(service) {
 			const has = service === 'github' ? 'hasGithubToken' : 'hasGitlabToken'
 			const refusal = service + 'TokenRefusal'
-			let answer
-			try {
-				const response = await axios.post(
-					generateUrl('/apps/openregister/api/v1/settings/api-tokens/test/' + service),
-					{},
-				)
-				answer = response.data
-			} catch (error) {
-				if (error?.response?.status !== 400) {
-					return
-				}
-				answer = error.response.data
-			}
-
+			const answer = await tokenTestAnswer(service)
 			if (answer?.success === false) {
 				this[has] = false
 				this[refusal] = refusalReason(answer.message)
@@ -670,12 +733,7 @@ export default {
 		 * @spec exclude Discover-tab search handler delegating to configurationStore.discoverConfigurations; UI search plumbing.
 		 */
 		async searchConfigurations() {
-			this.searchLoading = true
-			this.hasSearched = true
-			this.error = null
-			this.searchError = null
-			this.searchResults = []
-
+			beginSearch(this)
 			try {
 				this.searchResults = await configurationStore.discoverConfigurations(
 					this.searchSource,
@@ -698,19 +756,12 @@ export default {
 
 			try {
 				await importDiscovered(result)
-
-				this.successMessage = t('openregister', 'Configuration imported successfully')
-				this.success = true
-				// Refresh all lists to show newly imported entities
-				await refreshImportedLists()
-				setTimeout(() => this.closeModal(), 1500)
+				await completeImport(
+					this,
+					t('openregister', 'Configuration imported successfully'),
+				)
 			} catch (error) {
-				// Don't show error if configuration already exists (UI shows this visually)
-				const errorMessage =
-					error.message || t('openregister', 'Failed to import configuration')
-				if (!errorMessage.includes('already exists')) {
-					this.error = errorMessage
-				}
+				showDiscoveredImportFailure(this, error)
 				// Always refresh all lists to update UI
 				await refreshImportedLists()
 			} finally {
@@ -731,7 +782,8 @@ export default {
 				this.branches = branches.map(branchOption)
 				await this.selectDefaultBranch(branches)
 			} catch (error) {
-				this.error = error.message || t('openregister', 'Failed to load branches')
+				this.error =
+					error.message || t('openregister', 'Failed to load branches')
 			} finally {
 				this.loading = false
 			}
@@ -757,8 +809,7 @@ export default {
 		clearRepositoryChoice() {
 			this.branches = []
 			this.selectedBranch = null
-			this.configFiles = []
-			this.selectedFile = null
+			clearFileChoice(this)
 		},
 
 		/**
@@ -809,19 +860,29 @@ export default {
 
 			this.loading = true
 			this.error = null
-			this.configFiles = []
-			this.selectedFile = null
+			clearFileChoice(this)
 
 			try {
-				this.configFiles = await configurationStore.getConfigurationFiles(
-					this.repoSource.toLowerCase(),
-					this.branchParams(),
-				)
+				this.configFiles = await this.requestConfigurationFiles()
 			} catch (error) {
-				this.error = error.message || t('openregister', 'Failed to fetch configuration files')
+				this.error =
+					error.message
+					|| t('openregister', 'Failed to fetch configuration files')
 			} finally {
 				this.loading = false
 			}
+		},
+
+		/**
+		 * Ask the chosen source for the configuration files on the selected branch.
+		 *
+		 * @return {Promise<Array<object>>} The configuration files
+		 */
+		requestConfigurationFiles() {
+			return configurationStore.getConfigurationFiles(
+				this.repoSource.toLowerCase(),
+				this.branchParams(),
+			)
 		},
 
 		/**
@@ -833,19 +894,13 @@ export default {
 
 			try {
 				const message = await this.importFromTab()
-				if (message === false) {
-					return
+				if (message !== false) {
+					await completeImport(this, message)
 				}
-				if (message) {
-					this.successMessage = message
-				}
-
-				this.success = true
-				// Refresh all lists to show newly imported entities
-				await refreshImportedLists()
-				setTimeout(() => this.closeModal(), 1500)
 			} catch (error) {
-				this.error = error.message || t('openregister', 'Failed to import configuration')
+				this.error =
+					error.message
+					|| t('openregister', 'Failed to import configuration')
 			} finally {
 				this.loading = false
 			}
@@ -880,21 +935,16 @@ export default {
 		 */
 		async importFromRepository() {
 			const params = {
+				...this.branchParams(),
 				path: this.selectedFile.path,
 				syncEnabled: this.syncEnabled,
 				syncInterval: parseInt(this.syncInterval),
 			}
 
 			if (this.repoSource === 'GitHub') {
-				await configurationStore.importFromGitHub({
-					...this.branchParams(),
-					...params,
-				})
+				await configurationStore.importFromGitHub(params)
 			} else {
-				await configurationStore.importFromGitLab({
-					...this.branchParams(),
-					...params,
-				})
+				await configurationStore.importFromGitLab(params)
 			}
 		},
 
@@ -1004,6 +1054,107 @@ export default {
 }
 
 /**
+ * Read which forge tokens the settings hold; when they cannot be read, assume none.
+ *
+ * @param {object} modal The import modal
+ * @return {Promise<boolean>} True when the settings were read
+ */
+async function readTokenPresence(modal) {
+	try {
+		const response = await axios.get(
+			generateUrl('/apps/openregister/api/v1/settings/api-tokens'),
+		)
+		modal.hasGithubToken = isSetToken(response.data.github_token)
+		modal.hasGitlabToken = isSetToken(response.data.gitlab_token)
+		return true
+	} catch {
+		modal.hasGithubToken = false
+		modal.hasGitlabToken = false
+		return false
+	}
+}
+
+/**
+ * What the test of a saved forge token answered: the answer of a passed test or
+ * of a refusal (HTTP 400), nothing when the test could not be run.
+ *
+ * @param {string} service 'github' or 'gitlab'
+ * @return {Promise<object|undefined>} The answer
+ */
+async function tokenTestAnswer(service) {
+	try {
+		const response = await axios.post(
+			generateUrl(
+				'/apps/openregister/api/v1/settings/api-tokens/test/' + service,
+			),
+			{},
+		)
+		return response.data
+	} catch (error) {
+		return error?.response?.status === 400 ? error.response.data : undefined
+	}
+}
+
+/**
+ * Show a running search with no results and no error yet.
+ *
+ * @param {object} modal The import modal
+ * @return {void}
+ */
+function beginSearch(modal) {
+	modal.searchLoading = true
+	modal.hasSearched = true
+	modal.error = null
+	modal.searchError = null
+	modal.searchResults = []
+}
+
+/**
+ * Show an import as done: its message when there is one, the refreshed lists,
+ * and close the modal after a moment.
+ *
+ * @param {object} modal The import modal
+ * @param {string|undefined} message The success message, or nothing to keep the current one
+ * @return {Promise<void>}
+ */
+async function completeImport(modal, message) {
+	if (message) {
+		modal.successMessage = message
+	}
+	modal.success = true
+	// Refresh all lists to show newly imported entities
+	await refreshImportedLists()
+	setTimeout(() => modal.closeModal(), 1500)
+}
+
+/**
+ * Show why a discovered configuration did not import, except that it already
+ * exists: the result card shows that.
+ *
+ * @param {object} modal The import modal
+ * @param {Error} error What the import threw
+ * @return {void}
+ */
+function showDiscoveredImportFailure(modal, error) {
+	const errorMessage =
+		error.message || t('openregister', 'Failed to import configuration')
+	if (!errorMessage.includes('already exists')) {
+		modal.error = errorMessage
+	}
+}
+
+/**
+ * Forget the configuration files of the previous branch.
+ *
+ * @param {object} modal The import modal
+ * @return {void}
+ */
+function clearFileChoice(modal) {
+	modal.configFiles = []
+	modal.selectedFile = null
+}
+
+/**
  * Whether the settings hold a token: the backend returns masked tokens, so
  * only their presence is checked.
  *
@@ -1022,7 +1173,9 @@ function isSetToken(token) {
  * @return {string} The reason, never empty
  */
 function refusalReason(message) {
-	const reason = String(message || '').replace(/^Git(Hub|Lab) token test failed:\s*/, '').trim()
+	const reason = String(message || '')
+		.replace(/^Git(Hub|Lab) token test failed:\s*/, '')
+		.trim()
 	return reason || '?'
 }
 
@@ -1091,9 +1244,11 @@ function clearUrlAndUpload(modal) {
  */
 function showSearchFailure(modal, error) {
 	// Set search-specific error for contextual display in the Discover tab
-	modal.searchError = error.message || t('openregister', 'Failed to search configurations')
+	modal.searchError =
+		error.message || t('openregister', 'Failed to search configurations')
 	// Also set general error for top-level display
-	modal.error = error.message || t('openregister', 'Failed to search configurations')
+	modal.error =
+		error.message || t('openregister', 'Failed to search configurations')
 	console.error('Search error:', error)
 }
 

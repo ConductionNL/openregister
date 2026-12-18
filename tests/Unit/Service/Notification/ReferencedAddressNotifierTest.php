@@ -30,7 +30,7 @@ use OCA\OpenRegister\Service\Notification\MailingRequest;
 use OCA\OpenRegister\Service\Notification\ReferencedAddressNotifier;
 use OCA\OpenRegister\Service\Notification\ReferenceLookupServices;
 use OCA\OpenRegister\Service\Notification\ReferenceOrigin;
-use OCA\OpenRegister\Service\Object\SaveObject\RelationCascadeHandler;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaReferenceResolverInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -66,7 +66,7 @@ class ReferencedAddressNotifierTest extends TestCase {
 	/**
 	 * Resolves a `$ref` to a schema id.
 	 *
-	 * @var RelationCascadeHandler&MockObject
+	 * @var SchemaReferenceResolverInterface&MockObject
 	 */
 	private $refs;
 
@@ -118,10 +118,10 @@ class ReferencedAddressNotifierTest extends TestCase {
 				return MessageChannelsInterface::OUTCOME_DISPATCHED;
 			}
 		);
-		$this->refs = $this->createMock(RelationCascadeHandler::class);
+		$this->refs = $this->createMock(SchemaReferenceResolverInterface::class);
 		$this->refs->method('resolveSchemaReference')->willReturnCallback(
 			// Only a system-side lookup resolves: a caller-scoped one would not see the schema of an anonymous submit.
-			static fn (string $reference, array $scope = []): ?string => (($scope === RelationCascadeHandler::SYSTEM_SCOPE && $reference === '#/components/schemas/supplier') ? self::SUPPLIER_SCHEMA : null)
+			static fn (string $reference, array $scope = []): ?string => (($scope === SchemaReferenceResolverInterface::SYSTEM_SCOPE && $reference === '#/components/schemas/supplier') ? self::SUPPLIER_SCHEMA : null)
 		);
 		$this->optOut = $this->createMock(OptOutAuthority::class);
 		$this->optOut->method('withLink')->willReturnCallback(

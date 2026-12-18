@@ -159,6 +159,7 @@ class TaskService implements ObjectCalendarTasksInterface, UserTaskListInterface
 	 *
 	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-the-projection-carries-a-real-assignee-not-prose
 	 */
+	#[\Override]
 	public function listUserTasks(?string $status, ListQuery $query): array {
 		$allTasks = $this->userTasksByDue(status: $status);
 
@@ -330,6 +331,7 @@ class TaskService implements ObjectCalendarTasksInterface, UserTaskListInterface
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md
 	 */
+	#[\Override]
 	public function getTasksForObject(string $objectUuid): array {
 		$calendar = $this->findUserCalendar();
 		$calendarId = $calendar['id'];
@@ -443,6 +445,7 @@ class TaskService implements ObjectCalendarTasksInterface, UserTaskListInterface
 	 * @spec openspec/specs/object-interactions/spec.md
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-tasks-on-objects-via-caldav-vtodo
 	 */
+	#[\Override]
 	public function createObjectTask(ObjectRef $ref, LinkedTaskDraft $draft): ?array {
 		if ($this->carriesEngineIdentity(data: $draft->data) === true) {
 			throw new TaskAccessDeniedException(
@@ -509,6 +512,7 @@ class TaskService implements ObjectCalendarTasksInterface, UserTaskListInterface
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-10
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-task-compatibility-with-nextcloud-tasks-app
 	 */
+	#[\Override]
 	public function changeTask(TaskLocation $at, array $data): ?array {
 		$stored = $this->storedCalendarData(at: $at);
 		if (TaskCalendarProjector::taskUuidOf(calendarData: (string)$stored) !== null) {
@@ -577,6 +581,7 @@ class TaskService implements ObjectCalendarTasksInterface, UserTaskListInterface
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
+	#[\Override]
 	public function requireTaskAt(string $objectUuid, TaskLocation $at): void {
 		try {
 			$tasks = $this->getTasksForObject(objectUuid: $objectUuid);
@@ -611,6 +616,7 @@ class TaskService implements ObjectCalendarTasksInterface, UserTaskListInterface
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-10
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-tasks-on-objects-via-caldav-vtodo
 	 */
+	#[\Override]
 	public function deleteTask(string $calendarId, string $taskUri): void {
 		$calendarIdInt = (int)$calendarId;
 		$existing = $this->calDavBackend->getCalendarObject($calendarIdInt, $taskUri);
@@ -633,6 +639,7 @@ class TaskService implements ObjectCalendarTasksInterface, UserTaskListInterface
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md
 	 */
+	#[\Override]
 	public function writableTaskLists(string $owner): array {
 		$caller = $this->sessionUid();
 		if (trim($owner) === '') {

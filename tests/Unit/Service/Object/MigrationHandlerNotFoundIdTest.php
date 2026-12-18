@@ -49,6 +49,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Object\ObjectChangeRecording
  * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChange
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails
  */
 class MigrationHandlerNotFoundIdTest extends TestCase {
 

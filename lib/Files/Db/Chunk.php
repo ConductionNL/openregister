@@ -281,6 +281,7 @@ class Chunk extends Entity implements JsonSerializable {
 	 *     createdAt: null|string, updatedAt: null|string,
 	 *     positionReference: array|null}
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return (new TypedFieldsJson())->pick(values: get_object_vars($this), names: self::JSON_FIELDS);
 	}//end jsonSerialize()

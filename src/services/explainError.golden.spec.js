@@ -70,12 +70,15 @@ const CASES = [
 describe('explainError golden', () => {
 	it.each(CASES)('%s', (_label, error) => {
 		expect({
-			plain: explainError(error, 'Fallback'),
-			ownTexts: explainError(error, 'Fallback', {
-				'pack-not-found': 'Own not found',
-				'some-other-slug': 'Own other',
-				'admin-required': 'Own admin',
-				'migration-pack-error': 'Own generic',
+			plain: explainError(error, { fallback: 'Fallback' }),
+			ownTexts: explainError(error, {
+				fallback: 'Fallback',
+				texts: {
+					'pack-not-found': 'Own not found',
+					'some-other-slug': 'Own other',
+					'admin-required': 'Own admin',
+					'migration-pack-error': 'Own generic',
+				},
 			}),
 		}).toMatchSnapshot()
 	})

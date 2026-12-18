@@ -22,21 +22,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Dashboard;
 
-use OCA\OpenRegister\AppHost\Observability\MetricSample;
-use OCA\OpenRegister\Service\Observability\ObjectCountMetricsProvider;
-use OCA\OpenRegister\Service\Observability\RequestAlertEvaluator;
 use OCP\Dashboard\IAPIWidgetV2;
 use OCP\Dashboard\IConditionalWidget;
 use OCP\Dashboard\IIconWidget;
 use OCP\Dashboard\Model\WidgetItem;
 use OCP\Dashboard\Model\WidgetItems;
-use OCP\IDBConnection;
-use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IURLGenerator;
-use OCP\IUserSession;
-use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Lists total objects, registers and schemas, and the errors and average response time of
@@ -61,24 +53,16 @@ class OperationsDashboardWidget implements IAPIWidgetV2, IConditionalWidget, IIc
 	/**
 	 * Constructor.
 	 *
-	 * @param IL10N                      $l10n    Translations.
-	 * @param IURLGenerator              $urls    Builds the links and the icon.
-	 * @param IUserSession               $session The viewer.
-	 * @param IGroupManager              $groups  Decides who is an administrator.
-	 * @param IDBConnection              $db      Counts registers and schemas.
-	 * @param ObjectCountMetricsProvider $objects Counts the live objects.
-	 * @param RequestAlertEvaluator      $windows Holds the last judged request window.
-	 * @param LoggerInterface            $logger  Logs a figure that cannot be read.
+	 * @param IL10N             $l10n    Translations.
+	 * @param IURLGenerator     $urls    Builds the links and the icon.
+	 * @param OperationsViewer  $viewer  Decides whether the viewer is an administrator.
+	 * @param OperationsFigures $figures Reads the counts and the last judged request window.
 	 */
 	public function __construct(
 		private readonly IL10N $l10n,
 		private readonly IURLGenerator $urls,
-		private readonly IUserSession $session,
-		private readonly IGroupManager $groups,
-		private readonly IDBConnection $db,
-		private readonly ObjectCountMetricsProvider $objects,
-		private readonly RequestAlertEvaluator $windows,
-		private readonly LoggerInterface $logger,
+		private readonly OperationsViewer $viewer,
+		private readonly OperationsFigures $figures,
 	) {
 	}//end __construct()
 
@@ -89,6 +73,7 @@ class OperationsDashboardWidget implements IAPIWidgetV2, IConditionalWidget, IIc
 	 *
 	 * @spec openspec/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
 	 */
+	#[\Override]
 	public function getId(): string {
 		return self::ID;
 	}//end getId()
@@ -100,6 +85,7 @@ class OperationsDashboardWidget implements IAPIWidgetV2, IConditionalWidget, IIc
 	 *
 	 * @spec openspec/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
 	 */
+	#[\Override]
 	public function getTitle(): string {
 		return $this->l10n->t('OpenRegister operations');
 	}//end getTitle()
@@ -111,6 +97,7 @@ class OperationsDashboardWidget implements IAPIWidgetV2, IConditionalWidget, IIc
 	 *
 	 * @spec openspec/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
 	 */
+	#[\Override]
 	public function getOrder(): int {
 		return 30;
 	}//end getOrder()
@@ -122,6 +109,7 @@ class OperationsDashboardWidget implements IAPIWidgetV2, IConditionalWidget, IIc
 	 *
 	 * @spec openspec/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
 	 */
+	#[\Override]
 	public function getIconClass(): string {
 		return '';
 	}//end getIconClass()
@@ -133,6 +121,7 @@ class OperationsDashboardWidget implements IAPIWidgetV2, IConditionalWidget, IIc
 	 *
 	 * @spec openspec/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
 	 */
+	#[\Override]
 	public function getIconUrl(): string {
 		return $this->urls->getAbsoluteURL($this->urls->imagePath('openregister', 'app-dark.svg'));
 	}//end getIconUrl()
@@ -144,6 +133,7 @@ class OperationsDashboardWidget implements IAPIWidgetV2, IConditionalWidget, IIc
 	 *
 	 * @spec openspec/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
 	 */
+	#[\Override]
 	public function getUrl(): ?string {
 		return $this->urls->linkToRouteAbsolute('openregister.dashboard.page');
 	}//end getUrl()
@@ -155,6 +145,7 @@ class OperationsDashboardWidget implements IAPIWidgetV2, IConditionalWidget, IIc
 	 *
 	 * @spec openspec/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
 	 */
+	#[\Override]
 	public function load(): void {
 	}//end load()
 
@@ -165,9 +156,9 @@ class OperationsDashboardWidget implements IAPIWidgetV2, IConditionalWidget, IIc
 	 *
 	 * @spec openspec/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
 	 */
+	#[\Override]
 	public function isEnabled(): bool {
-		$user = $this->session->getUser();
-		return $user !== null && $this->groups->isAdmin($user->getUID()) === true;
+		return $this->viewer->isAdministrator();
 	}//end isEnabled()
 
 	/**
@@ -183,100 +174,77 @@ class OperationsDashboardWidget implements IAPIWidgetV2, IConditionalWidget, IIc
 	 *
 	 * @spec openspec/specs/production-observability/spec.md#requirement-nextcloud-dashboard-integration
 	 */
+	#[\Override]
 	public function getItemsV2(string $userId, ?string $since=null, int $limit=7): WidgetItems {
-		if ($this->groups->isAdmin($userId) === false) {
+		if ($this->viewer->isAdmin(userId: $userId) === false) {
 			return new WidgetItems(items: [], emptyContentMessage: $this->l10n->t('Only administrators see the OpenRegister operations figures.'));
 		}
 
 		$dashboard = $this->urls->linkToRouteAbsolute('openregister.dashboard.page');
-		$items     = [];
+		$items     = array_merge($this->countItems(dashboard: $dashboard), $this->windowItems(dashboard: $dashboard));
 
-		$objects = $this->objectTotal();
-		if ($objects !== null) {
-			$items[] = new WidgetItem(title: (string) $objects, subtitle: $this->l10n->t('Objects'), link: $dashboard);
-		}
+		return new WidgetItems(items: $items, emptyContentMessage: $this->l10n->t('No OpenRegister figures are available yet.'));
+	}//end getItemsV2()
+	/**
+	 * The object, register and schema totals, each only when it could be counted.
+	 *
+	 * @param string $dashboard The link to the OpenRegister dashboard.
+	 *
+	 * @return array<int, WidgetItem> The items.
+	 */
+	private function countItems(string $dashboard): array {
+		$counts = [
+			[$this->l10n->t('Objects'), $this->figures->objectTotal()],
+			[$this->l10n->t('Registers'), $this->figures->rowCount(table: 'openregister_registers')],
+			[$this->l10n->t('Schemas'), $this->figures->rowCount(table: 'openregister_schemas')],
+		];
 
-		foreach (['openregister_registers' => $this->l10n->t('Registers'), 'openregister_schemas' => $this->l10n->t('Schemas')] as $table => $label) {
-			$count = $this->rowCount(table: $table);
+		$items = [];
+		foreach ($counts as [$label, $count]) {
 			if ($count !== null) {
 				$items[] = new WidgetItem(title: (string) $count, subtitle: $label, link: $dashboard);
 			}
 		}
 
-		$window = $this->lastWindow();
-		if ($window !== null) {
-			$minutes  = (string) $window['minutes'];
-			$settings = $this->urls->linkToRouteAbsolute('settings.AdminSettings.index', ['section' => 'openregister']).'#monitoring';
-			$items[]  = new WidgetItem(
-				title: (string) $window['errors'],
-				subtitle: $this->l10n->t('Server errors in the last %s minutes', [$minutes]),
-				link: $settings
-			);
-			$average  = $this->l10n->t('no requests');
-			if ($window['averageMs'] !== null) {
-				$average = $window['averageMs'].' ms';
-			}
-
-			$items[] = new WidgetItem(
-				title: $average,
-				subtitle: $this->l10n->t('Average response time in the last %s minutes', [$minutes]),
-				link: $dashboard
-			);
-		}
-
-		return new WidgetItems(items: $items, emptyContentMessage: $this->l10n->t('No OpenRegister figures are available yet.'));
-	}//end getItemsV2()
+		return $items;
+	}//end countItems()
 
 	/**
-	 * The live objects over every register and schema, or null when they cannot be counted.
+	 * The server errors and the average response time of the last monitoring window, when one was recorded.
 	 *
-	 * @return int|null
+	 * @param string $dashboard The link to the OpenRegister dashboard.
+	 *
+	 * @return array<int, WidgetItem> The items.
 	 */
-	private function objectTotal(): ?int {
-		try {
-			$families = $this->objects->metrics();
-		} catch (Throwable $e) {
-			$this->logger->warning('[OperationsDashboardWidget] objects could not be counted: '.$e->getMessage());
-			return null;
+	private function windowItems(string $dashboard): array {
+		$window = $this->figures->lastWindow();
+		if ($window === null) {
+			return [];
 		}
 
-		$samples = array_merge(...array_map(static fn (MetricSample $family): array => $family->samples, $families));
-		return array_sum(array_map(static fn (array $sample): int => (int) $sample['value'], $samples));
-	}//end objectTotal()
+		$minutes  = (string) $window['minutes'];
+		$settings = $this->urls->linkToRouteAbsolute('settings.AdminSettings.index', ['section' => 'openregister']).'#monitoring';
+		$errors   = $this->l10n->t('Server errors in the last %s minutes', [$minutes]);
+		$average  = $this->l10n->t('Average response time in the last %s minutes', [$minutes]);
+
+		return [
+			new WidgetItem(title: (string) $window['errors'], subtitle: $errors, link: $settings),
+			new WidgetItem(title: $this->averageLabel(averageMs: $window['averageMs']), subtitle: $average, link: $dashboard),
+		];
+	}//end windowItems()
 
 	/**
-	 * The row count of a table, or null when it cannot be counted.
+	 * The average response time as shown, or that there were no requests.
 	 *
-	 * @param string $table The table.
+	 * @param int|null $averageMs The average in milliseconds, null without requests.
 	 *
-	 * @return int|null
+	 * @return string The label.
 	 */
-	private function rowCount(string $table): ?int {
-		try {
-			$qb = $this->db->getQueryBuilder();
-			$qb->select($qb->func()->count('*', 'cnt'))->from($table);
-			$result = $qb->executeQuery();
-			$count  = (int) $result->fetchOne();
-			$result->closeCursor();
-		} catch (Throwable $e) {
-			$this->logger->warning('[OperationsDashboardWidget] '.$table.' could not be counted: '.$e->getMessage());
-			return null;
+	private function averageLabel(?int $averageMs): string {
+		if ($averageMs === null) {
+			return $this->l10n->t('no requests');
 		}
 
-		return $count;
-	}//end rowCount()
-
-	/**
-	 * The last judged request window, or null before there is one or when it cannot be read.
-	 *
-	 * @return array{minutes: int, requests: int, errors: int, averageMs: int|null}|null
-	 */
-	private function lastWindow(): ?array {
-		try {
-			return $this->windows->lastWindow();
-		} catch (Throwable $e) {
-			$this->logger->warning('[OperationsDashboardWidget] the request window could not be read: '.$e->getMessage());
-			return null;
-		}
-	}//end lastWindow()
+		return $averageMs.' ms';
+	}//end averageLabel()
 }//end class

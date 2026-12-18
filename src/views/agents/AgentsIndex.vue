@@ -44,7 +44,9 @@
 					{{ labels(agent.views, viewOptions) }}
 				</template>
 				<template #actions-header>
-					<span class="hidden-visually">{{ t('openregister', 'Actions') }}</span>
+					<span class="hidden-visually">{{
+						t('openregister', 'Actions')
+					}}</span>
 				</template>
 				<template #row-actions="{ row: agent }">
 					<NcButton
@@ -57,9 +59,7 @@
 						@click="editing = agent">
 						{{ t('openregister', 'Edit limits') }}
 					</NcButton>
-					<span
-						v-else-if="!isListGrant(agent)"
-						class="agents__readonly">
+					<span v-else-if="!isListGrant(agent)" class="agents__readonly">
 						{{
 							t(
 								'openregister',
@@ -136,6 +136,27 @@ function viewOptionsOf(response) {
 	}))
 }
 
+/**
+ * Whether stored ids are a structured grant (an object keyed by app) rather than a list.
+ *
+ * @param {Array<string>|object|null} ids The stored ids
+ * @return {boolean} True for a structured grant
+ */
+function isStructuredGrant(ids) {
+	return Boolean(ids) && !Array.isArray(ids) && typeof ids === 'object'
+}
+
+/**
+ * The label of a known option, else the id itself.
+ *
+ * @param {Array<{id: string, label: string}>} options Known options
+ * @param {string} id The id
+ * @return {string} The label
+ */
+function optionLabel(options, id) {
+	return options.find((o) => o.id === id)?.label || id
+}
+
 export default {
 	name: 'AgentsIndex',
 	components: {
@@ -163,9 +184,21 @@ export default {
 		 */
 		columns() {
 			return [
-				{ key: 'name', label: t('openregister', 'Name'), cellClass: 'cn-cell--wrap' },
-				{ key: 'tools', label: t('openregister', 'Tools'), cellClass: 'cn-cell--wrap' },
-				{ key: 'views', label: t('openregister', 'Views'), cellClass: 'cn-cell--wrap' },
+				{
+					key: 'name',
+					label: t('openregister', 'Name'),
+					cellClass: 'cn-cell--wrap',
+				},
+				{
+					key: 'tools',
+					label: t('openregister', 'Tools'),
+					cellClass: 'cn-cell--wrap',
+				},
+				{
+					key: 'views',
+					label: t('openregister', 'Views'),
+					cellClass: 'cn-cell--wrap',
+				},
 			]
 		},
 	},
@@ -238,15 +271,13 @@ export default {
 		 * @spec openspec/specs/agent-tool-governance/spec.md#requirement-an-agent-is-held-to-its-tool-grant-on-every-path
 		 */
 		labels(ids, options) {
-			if (ids && !Array.isArray(ids) && typeof ids === 'object') {
+			if (isStructuredGrant(ids)) {
 				return Object.keys(ids).join(', ')
 			}
 			if (!Array.isArray(ids) || ids.length === 0) {
 				return '-'
 			}
-			return ids
-				.map((id) => options.find((o) => o.id === id)?.label || id)
-				.join(', ')
+			return ids.map((id) => optionLabel(options, id)).join(', ')
 		},
 
 		/**

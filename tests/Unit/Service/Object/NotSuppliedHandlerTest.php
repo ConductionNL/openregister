@@ -32,6 +32,7 @@ use stdClass;
  * @uses \OCA\OpenRegister\Db\Schema\NotSuppliedReasons
  * @uses \OCA\OpenRegister\Service\Object\NotSuppliedEntry
  * @uses \OCA\OpenRegister\Service\Object\NotSuppliedRules
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class NotSuppliedHandlerTest extends TestCase {
 

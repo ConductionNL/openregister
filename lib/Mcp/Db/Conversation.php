@@ -195,6 +195,7 @@ class Conversation extends Entity implements JsonSerializable, ConversationInter
 	 *     updated: null|string
 	 * }
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'id' => $this->id,

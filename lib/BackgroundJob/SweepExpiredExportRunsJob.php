@@ -100,6 +100,7 @@ class SweepExpiredExportRunsJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$total = $this->sweepPasses();
 

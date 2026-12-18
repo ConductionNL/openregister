@@ -58,7 +58,7 @@ use Throwable;
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration
- * @uses   \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  */
 final class SaveObjectResolvedSaveGuardsTest extends TestCase {
 

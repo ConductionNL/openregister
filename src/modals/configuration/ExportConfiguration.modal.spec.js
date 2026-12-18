@@ -12,8 +12,13 @@ import { mount } from '@vue/test-utils'
 import ExportConfiguration from './ExportConfiguration.vue'
 
 jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: jest.fn() }))
-jest.mock('@nextcloud/l10n', () => ({ translate: (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m)) }))
-jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => `/index.php${path}` }))
+jest.mock('@nextcloud/l10n', () => ({
+	translate: (app, text, vars = {}) =>
+		text.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m)),
+}))
+jest.mock('@nextcloud/router', () => ({
+	generateUrl: (path) => `/index.php${path}`,
+}))
 // The compiled component binds `@nextcloud/vue` and `vue` to one variable, so
 // the library stand-ins have to be reachable through `vue` as well.
 jest.mock('@nextcloud/vue', () => mockLibrary())
@@ -35,7 +40,9 @@ jest.mock('../../store/store.js', () => ({
 	navigationStore: { modal: null, setModal: jest.fn() },
 }))
 
-const { configurationStore, navigationStore } = jest.requireMock('../../store/store.js')
+const { configurationStore, navigationStore } = jest.requireMock(
+	'../../store/store.js',
+)
 
 /**
  * Stand-ins for the dialog, the note card and the switch.
@@ -49,7 +56,10 @@ function mockLibrary() {
 			name: 'NcDialog',
 			props: ['name', 'title'],
 			render() {
-				return h('x-dialog', [this.$slots.default?.(), this.$slots.actions?.()])
+				return h('x-dialog', [
+					this.$slots.default?.(),
+					this.$slots.actions?.(),
+				])
 			},
 		},
 		NcNoteCard: {
@@ -84,7 +94,11 @@ function mockButton(name, props) {
 		props,
 		emits: ['click'],
 		render() {
-			return h('button', { class: name, onClick: () => this.$emit('click') }, this.$slots.default?.())
+			return h(
+				'button',
+				{ class: name, onClick: () => this.$emit('click') },
+				this.$slots.default?.(),
+			)
 		},
 	}
 }
@@ -129,7 +143,9 @@ describe('ExportConfiguration modal', () => {
 		expect(wrapper.findComponent({ name: 'NcDialog' }).props('name')).toBe(
 			'Export configuration',
 		)
-		expect(wrapper.find('.formContainer p').text()).toBe('Export configuration "Base"?')
+		expect(wrapper.find('.formContainer p').text()).toBe(
+			'Export configuration "Base"?',
+		)
 		expect(wrapper.findComponent({ name: 'NcNoteCard' }).exists()).toBe(false)
 		expect(wrapper.findComponent({ name: 'BusyButton' }).props()).toEqual({
 			busy: false,
@@ -145,17 +161,25 @@ describe('ExportConfiguration modal', () => {
 		expect(wrapper.findComponent({ name: 'NcNoteCard' }).text()).toBe(
 			'No configuration selected for export',
 		)
-		expect(wrapper.findComponent({ name: 'BusyButton' }).props('disabled')).toBe(true)
+		expect(wrapper.findComponent({ name: 'BusyButton' }).props('disabled')).toBe(
+			true,
+		)
 	})
 
 	it('tracks the include-objects switch', async () => {
 		const wrapper = modal()
 
-		wrapper.findComponent({ name: 'NcCheckboxRadioSwitch' }).vm.$emit('update:modelValue', true)
+		wrapper
+			.findComponent({ name: 'NcCheckboxRadioSwitch' })
+			.vm.$emit('update:modelValue', true)
 		await wrapper.vm.$nextTick()
 
 		expect(wrapper.vm.includeObjects).toBe(true)
-		expect(wrapper.findComponent({ name: 'NcCheckboxRadioSwitch' }).props('modelValue')).toBe(true)
+		expect(
+			wrapper
+				.findComponent({ name: 'NcCheckboxRadioSwitch' })
+				.props('modelValue'),
+		).toBe(true)
 	})
 
 	it('exports with the switch setting, downloads and closes', async () => {
@@ -164,7 +188,9 @@ describe('ExportConfiguration modal', () => {
 			headers: { 'content-disposition': 'attachment; filename="base.json"' },
 		})
 		const wrapper = modal()
-		wrapper.findComponent({ name: 'NcCheckboxRadioSwitch' }).vm.$emit('update:modelValue', true)
+		wrapper
+			.findComponent({ name: 'NcCheckboxRadioSwitch' })
+			.vm.$emit('update:modelValue', true)
 
 		await wrapper.find('button.BusyButton').trigger('click')
 		await settle()
@@ -191,13 +217,17 @@ describe('ExportConfiguration modal', () => {
 		await settle()
 
 		expect(navigationStore.setModal).not.toHaveBeenCalled()
-		expect(wrapper.findComponent({ name: 'NcNoteCard' }).text()).toBe('No access')
+		expect(wrapper.findComponent({ name: 'NcNoteCard' }).text()).toBe(
+			'No access',
+		)
 	})
 
 	it('closes and resets its state on cancel', async () => {
 		axios.mockRejectedValue(new Error('Timed out'))
 		const wrapper = modal()
-		wrapper.findComponent({ name: 'NcCheckboxRadioSwitch' }).vm.$emit('update:modelValue', true)
+		wrapper
+			.findComponent({ name: 'NcCheckboxRadioSwitch' })
+			.vm.$emit('update:modelValue', true)
 		await wrapper.find('button.BusyButton').trigger('click')
 		await settle()
 		expect(wrapper.vm.error).toBe('Timed out')

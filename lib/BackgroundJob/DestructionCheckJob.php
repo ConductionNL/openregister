@@ -103,6 +103,7 @@ class DestructionCheckJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$logger = $this->container->get(LoggerInterface::class);
 		$logger->info('[DestructionCheckJob] Starting destruction check');

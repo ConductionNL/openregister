@@ -43,11 +43,14 @@ let taskUuid = ''
  *
  * @return The ISO timestamp and its YYYY-MM-DD date.
  */
-function tomorrowNoon(): { iso: string, day: string } {
+function tomorrowNoon(): { iso: string; day: string } {
 	const due = new Date()
 	due.setUTCDate(due.getUTCDate() + 1)
 	due.setUTCHours(12, 0, 0, 0)
-	return { iso: due.toISOString().replace('.000Z', '+00:00'), day: due.toISOString().slice(0, 10) }
+	return {
+		iso: due.toISOString().replace('.000Z', '+00:00'),
+		day: due.toISOString().slice(0, 10),
+	}
 }
 
 /**
@@ -70,8 +73,17 @@ async function signedIn(browser: Browser, user: string): Promise<Page> {
 	})
 	const page = await context.newPage()
 	await page.goto('/index.php/apps/dashboard/', { waitUntil: 'domcontentloaded' })
-	await expect(page.locator('#user-menu, header [aria-label="Settings menu"]').first()).toBeVisible({ timeout: 60_000 })
-	const me = await page.evaluate(() => (window as unknown as { OC?: { getCurrentUser?: () => { uid: string } } }).OC?.getCurrentUser?.().uid)
+	await expect(
+		page.locator('#user-menu, header [aria-label="Settings menu"]').first(),
+	).toBeVisible({ timeout: 60_000 })
+	const me = await page.evaluate(
+		() =>
+			(
+				window as unknown as {
+					OC?: { getCurrentUser?: () => { uid: string } }
+				}
+			).OC?.getCurrentUser?.().uid,
+	)
 	expect(me).toBe(user)
 	return page
 }
@@ -90,19 +102,29 @@ test.describe('the calendar projection of an assigned task', () => {
 				Accept: 'application/json',
 			},
 		})
-		const made = await admin.post('/ocs/v2.php/cloud/users?format=json', { data: { userid: DAAN, password: PASS } })
+		const made = await admin.post('/ocs/v2.php/cloud/users?format=json', {
+			data: { userid: DAAN, password: PASS },
+		})
 		expect(made.ok(), await made.text()).toBeTruthy()
 	})
 
 	test.afterAll(async () => {
 		if (taskUuid !== '') {
-			await admin.post(`${API}/flow-tasks/${taskUuid}/cancel`, { data: { reason: `e2e ${RUN} cleanup` } }).catch(() => undefined)
+			await admin
+				.post(`${API}/flow-tasks/${taskUuid}/cancel`, {
+					data: { reason: `e2e ${RUN} cleanup` },
+				})
+				.catch(() => undefined)
 		}
-		await admin.delete(`/ocs/v2.php/cloud/users/${DAAN}?format=json`).catch(() => undefined)
+		await admin
+			.delete(`/ocs/v2.php/cloud/users/${DAAN}?format=json`)
+			.catch(() => undefined)
 		await admin.dispose()
 	})
 
-	test('the task is in his calendar and its link opens the task', async ({ browser }) => {
+	test('the task is in his calendar and its link opens the task', async ({
+		browser,
+	}) => {
 		const daan = await signedIn(browser, DAAN)
 		const due = tomorrowNoon()
 
@@ -123,12 +145,22 @@ test.describe('the calendar projection of an assigned task', () => {
 		// The VTODO in his own calendar: title, due date, priority and a link.
 		// Nextcloud 34's `personal` calendar takes events only, so the task
 		// sits in a task list of his: look in each of his calendars.
-		const listing = await daan.request.fetch(`/remote.php/dav/calendars/${DAAN}/`, { method: 'PROPFIND', headers: { Depth: '1' } })
+		const listing = await daan.request.fetch(
+			`/remote.php/dav/calendars/${DAAN}/`,
+			{ method: 'PROPFIND', headers: { Depth: '1' } },
+		)
 		expect(listing.status()).toBe(207)
-		const calendars = [...(await listing.text()).matchAll(/<d:href>([^<]+\/)<\/d:href>/g)].map((m) => m[1]).filter((href) => href !== `/remote.php/dav/calendars/${DAAN}/`)
+		const calendars = [
+			...(await listing.text()).matchAll(/<d:href>([^<]+\/)<\/d:href>/g),
+		]
+			.map((m) => m[1])
+			.filter((href) => href !== `/remote.php/dav/calendars/${DAAN}/`)
 		let body = ''
 		for (const href of calendars) {
-			const ics = await daan.request.get(`${href}openregister-task-${taskUuid}.ics`, { headers: { Accept: 'text/calendar' } })
+			const ics = await daan.request.get(
+				`${href}openregister-task-${taskUuid}.ics`,
+				{ headers: { Accept: 'text/calendar' } },
+			)
 			if (ics.status() === 200) {
 				body = (await ics.text()).replace(/\r?\n[ \t]/g, '')
 				break
@@ -143,12 +175,18 @@ test.describe('the calendar projection of an assigned task', () => {
 		expect(url).not.toContain('/api/')
 
 		// In the Calendar app, on the day it is due.
-		await daan.goto(`/index.php/apps/calendar/timeGridWeek/${due.day}`, { waitUntil: 'domcontentloaded' })
-		await expect(daan.locator('.fc').getByText(TITLE).first()).toBeVisible({ timeout: 45_000 })
+		await daan.goto(`/index.php/apps/calendar/timeGridWeek/${due.day}`, {
+			waitUntil: 'domcontentloaded',
+		})
+		await expect(daan.locator('.fc').getByText(TITLE).first()).toBeVisible({
+			timeout: 45_000,
+		})
 
 		// The link it carries opens the task itself.
 		await daan.goto(url, { waitUntil: 'domcontentloaded' })
-		await expect(daan.getByTestId('task-title')).toContainText(TITLE, { timeout: 30_000 })
+		await expect(daan.getByTestId('task-title')).toContainText(TITLE, {
+			timeout: 30_000,
+		})
 		expect(daan.url()).toContain(`/flow-tasks/${taskUuid}`)
 		await daan.context().close()
 	})

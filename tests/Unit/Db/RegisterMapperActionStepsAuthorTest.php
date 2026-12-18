@@ -73,6 +73,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Search\Db\ViewMapper
  * @uses \OCA\OpenRegister\Db\Tenancy\OrganisationWriteGuardTrait
  * @uses \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class RegisterMapperActionStepsAuthorTest extends TestCase {
 

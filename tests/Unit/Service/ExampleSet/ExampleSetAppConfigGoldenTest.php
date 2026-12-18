@@ -40,6 +40,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigKey
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigStore
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetConfigValue
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ExampleSetAppConfigGoldenTest extends TestCase {
 

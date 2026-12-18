@@ -53,9 +53,9 @@ beforeEach(() => {
 	log = []
 	showSuccess.mockImplementation((text) => log.push(['success', text]))
 	showError.mockImplementation((text) => log.push(['error', text]))
-	jest
-		.spyOn(console, 'error')
-		.mockImplementation((...args) => log.push(['console', ...args]))
+	jest.spyOn(console, 'error').mockImplementation((...args) =>
+		log.push(['console', ...args]),
+	)
 })
 
 afterEach(() => {
@@ -89,9 +89,9 @@ describe('AuditTrailIndex.exportFilteredAuditTrails', () => {
 			log.push(['remove', node.tagName])
 			return node
 		})
-		jest
-			.spyOn(HTMLAnchorElement.prototype, 'click')
-			.mockImplementation(() => log.push(['click']))
+		jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() =>
+			log.push(['click']),
+		)
 	})
 
 	afterEach(() => {
@@ -120,10 +120,21 @@ describe('AuditTrailIndex.exportFilteredAuditTrails', () => {
 		'defaults without filters': [{}, null, SAVED],
 		'given options with filters': [
 			{ format: 'json', includeChanges: true, includeMetadata: true },
-			{ action: 'update', user: '', schema: null, register: undefined, size: 0, ok: false },
+			{
+				action: 'update',
+				user: '',
+				schema: null,
+				register: undefined,
+				size: 0,
+				ok: false,
+			},
 			SAVED,
 		],
-		'a refusal with a reason': [{}, {}, Promise.resolve({ success: false, error: 'Too big' })],
+		'a refusal with a reason': [
+			{},
+			{},
+			Promise.resolve({ success: false, error: 'Too big' }),
+		],
 		'a refusal without a reason': [{}, {}, Promise.resolve({ success: true })],
 		'a broken answer': [{}, {}, Promise.reject(new Error('bad json'))],
 	}

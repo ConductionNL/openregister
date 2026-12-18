@@ -28,6 +28,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Archival\ObjectTrailRedaction;
+use OCA\OpenRegister\Service\Archival\TrailRedactionRequest;
 use OCA\OpenRegister\Service\Retention\ExpiredObjectStoreInterface;
 use OCA\OpenRegister\Service\Retention\ExpiredObjectSweeper;
 use OCA\OpenRegister\Service\RetentionServiceInterface;
@@ -41,10 +42,12 @@ use Psr\Log\LoggerInterface;
  * and change nothing in a dry run.
  *
  * @covers \OCA\OpenRegister\Service\Retention\ExpiredObjectSweeper
+ * @uses   \OCA\OpenRegister\Service\Archival\TrailRedactionRequest
  * @uses   \OCA\OpenRegister\Service\Retention\ExpiryDeclaration
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Db\Register
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Service\Retention\ExpiredTableSweep
  */
 final class ExpiredObjectSweeperTest extends TestCase {
 
@@ -92,13 +95,14 @@ final class ExpiredObjectSweeperTest extends TestCase {
 	 * @param array{0?: int, 1?: bool}  $config  Batch size and enabled flag.
 	 * @param LoggerInterface|null     $logger  The logger.
 	 * @param int|null                 $total   How many are expired in all.
+	 * @param Schema|null              $schema  The opted-in table's schema, the intake schema when null.
 	 *
 	 * @return ExpiredObjectSweeper
 	 */
-	private function sweeper(array $objects, array $held=[], array $config=[], ?LoggerInterface $logger=null, ?int $total=null): ExpiredObjectSweeper {
+	private function sweeper(array $objects, array $held=[], array $config=[], ?LoggerInterface $logger=null, ?int $total=null, ?Schema $schema=null): ExpiredObjectSweeper {
 		$register = new Register();
 		$register->setSlug('portal');
-		$table   = ['register' => $register, 'schema' => self::schema()];
+		$table   = ['register' => $register, 'schema' => ($schema ?? self::schema())];
 		$writes  = &$this->writes;
 		$store   = new class($table, $objects, $total ?? count($objects), $writes) implements ExpiredObjectStoreInterface {
 			/**
@@ -158,12 +162,12 @@ final class ExpiredObjectSweeperTest extends TestCase {
 
 		$trail = $this->createMock(ObjectTrailRedaction::class);
 		$trail->method('redactTrail')->willReturnCallback(
-			function (ObjectEntity $object, string $profile, array $keep, array $after, ?string $job) use (&$writes): void {
+			function (ObjectEntity $object, TrailRedactionRequest $redaction) use (&$writes): void {
 				if ($object->getUuid() === 'unredactable') {
 					throw new \RuntimeException('audit row 7 would still hold 1 removed value(s)');
 				}
 
-				$writes[] = ['redactTrail', $object->getUuid(), $profile, $keep, $job];
+				$writes[] = ['redactTrail', $object->getUuid(), $redaction->profile, $redaction->keep, $redaction->job];
 			}
 		);
 
@@ -262,7 +266,7 @@ final class ExpiredObjectSweeperTest extends TestCase {
 	 */
 	public function testAFailedWriteIsCountedAndNotAudited(): void {
 		$logger = $this->createMock(LoggerInterface::class);
-		$logger->expects($this->once())->method('error')->with($this->stringContains('anonymise failed for object broken: disk full'));
+		$logger->expects($this->once())->method('error')->with('[ExpiredObjectSweep] anonymise failed for object broken: disk full', $this->arrayHasKey('exception'));
 		$sweeper = $this->sweeper(objects: [self::submission('broken', 'anonymise'), self::submission('undeletable', 'delete')], logger: $logger);
 
 		$report = $sweeper->sweep(now: new DateTimeImmutable('2026-11-13'));
@@ -321,6 +325,30 @@ final class ExpiredObjectSweeperTest extends TestCase {
 	}//end testADryRunChangesNothing()
 
 	/**
+	 * A schema without an expiry declaration reports zeros and reads nothing from the store.
+	 *
+	 * @return void
+	 */
+	public function testASchemaWithoutExpiryReportsZeros(): void {
+		$schema = new Schema();
+		$schema->setSlug('plain');
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('info')->with(
+			'[ExpiredObjectSweep] portal/plain deleted=0 anonymised=0 archived=0 kept=0 held=0 failed=0 left=0',
+			$this->anything()
+		);
+		$sweeper = $this->sweeper(objects: [self::submission('draft', 'delete')], logger: $logger, schema: $schema);
+
+		$report = $sweeper->sweep(now: new DateTimeImmutable('2026-11-13'));
+
+		$this->assertSame(
+			[['register' => 'portal', 'schema' => 'plain', 'deleted' => 0, 'anonymised' => 0, 'archived' => 0, 'kept' => 0, 'held' => 0, 'failed' => 0, 'left' => 0]],
+			$report
+		);
+		$this->assertSame([], $this->writes);
+	}//end testASchemaWithoutExpiryReportsZeros()
+
+	/**
 	 * The switch reads the app config, default on.
 	 *
 	 * @return void
@@ -329,4 +357,24 @@ final class ExpiredObjectSweeperTest extends TestCase {
 		$this->assertTrue($this->sweeper(objects: [])->isEnabled());
 		$this->assertFalse($this->sweeper(objects: [], config: [500, false])->isEnabled());
 	}//end testTheSwitch()
+
+	/**
+	 * A table whose expiry block no longer holds (it keeps a property the schema lost) is reported untouched:
+	 * nothing is counted, read or written.
+	 *
+	 * @return void
+	 */
+	public function testATableWithoutAValidDeclarationIsLeftAlone(): void {
+		$schema = self::schema();
+		$schema->setConfiguration(['x-openregister' => ['expiry' => ['action' => 'delete', 'keep' => ['gone']]]]);
+		$sweeper = $this->sweeper(objects: [self::submission('draft', 'delete')], total: 3, schema: $schema);
+
+		$report = $sweeper->sweep(now: new DateTimeImmutable('2026-11-13'));
+
+		$this->assertSame(
+			[['register' => 'portal', 'schema' => 'portalIntakeSubmission', 'deleted' => 0, 'anonymised' => 0, 'archived' => 0, 'kept' => 0, 'held' => 0, 'failed' => 0, 'left' => 0]],
+			$report
+		);
+		$this->assertSame([], $this->writes);
+	}//end testATableWithoutAValidDeclarationIsLeftAlone()
 }//end class

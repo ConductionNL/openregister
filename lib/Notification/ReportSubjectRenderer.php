@@ -39,6 +39,7 @@ class ReportSubjectRenderer extends SubjectRenderer {
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md
 	 */
+	#[\Override]
 	public function render(INotification $notification, IL10N $l): ?INotification {
 		return match ($notification->getSubject()) {
 			'scheduled_report_delivered' => $this->delivered(notification: $notification, l: $l),

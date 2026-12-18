@@ -35,9 +35,7 @@ import {
 				<!-- The header menu mounts with the row menus, once the card is
 					pointed at or focused: until then a button drawn like the
 					menu's own primary trigger stands in. -->
-				<div
-					v-if="!rowActionsReady"
-					class="headerActionsStandIn">
+				<div v-if="!rowActionsReady" class="headerActionsStandIn">
 					<NcButton
 						variant="primary"
 						aria-haspopup="menu"
@@ -229,21 +227,29 @@ import {
 										schema.stats.objects.total
 											- schema.stats.objects.deleted || 0
 									}}
-									<span class="deletedCount">({{
-										t('openregister', 'Deleted: {count}', {
-											count: schema.stats?.objects?.deleted || 0,
-										})
-									}})</span>
+									<span class="deletedCount"
+										>({{
+											t('openregister', 'Deleted: {count}', {
+												count:
+													schema.stats?.objects?.deleted
+													|| 0,
+											})
+										}})</span
+									>
 								</span>
 								<span v-else>
 									{{ schema.stats?.objects?.total || 0 }}
 								</span>
 							</td>
-							<td class="tableColumnActions" :data-schema-row="schema.id">
+							<td
+								class="tableColumnActions"
+								:data-schema-row="schema.id">
 								<!-- The row menus mount once the card is pointed at or
 									focused: until then a plain trigger stands in, so the
 									list renders without one action menu per schema row. -->
-								<span v-if="!rowActionsReady" class="rowActionsTriggerBox">
+								<span
+									v-if="!rowActionsReady"
+									class="rowActionsTriggerBox">
 									<button
 										type="button"
 										class="rowActionsTrigger"
@@ -482,11 +488,7 @@ import {
 <script>
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
-import {
-	NcActionButton,
-	NcActions,
-	NcButton,
-} from '@nextcloud/vue'
+import { NcActionButton, NcActions, NcButton } from '@nextcloud/vue'
 import ApiIcon from 'vue-material-design-icons/Api.vue'
 import CheckCircle from 'vue-material-design-icons/CheckCircle.vue'
 import ChevronDown from 'vue-material-design-icons/ChevronDown.vue'
@@ -537,7 +539,12 @@ function apiUrl(path) {
  * @return {string} The message
  */
 function errorText(error) {
-	return error.response?.data?.message || error.response?.data?.error || error.message || t('openregister', 'Unknown error')
+	return (
+		error.response?.data?.message
+		|| error.response?.data?.error
+		|| error.message
+		|| t('openregister', 'Unknown error')
+	)
 }
 
 /**
@@ -931,6 +938,114 @@ function hardDeletionPrompt(counts) {
 }
 
 /**
+ * Why there is nothing to soft-delete.
+ *
+ * @param {string} schema The schema title
+ * @return {string} The text
+ */
+function noActiveObjectsText(schema) {
+	return t(
+		'openregister',
+		'No active objects to soft-delete for schema {schema}. Use "Permanently delete" to remove soft-deleted objects.',
+		{ schema },
+	)
+}
+
+/**
+ * The rows a card shows before "View more" is clicked.
+ */
+const PREVIEW_ROWS = 5
+
+/**
+ * The schemas a register card lists: the first few until expanded.
+ *
+ * @param {Array<object>|undefined} schemas The register's schemas
+ * @param {boolean} expanded Whether the list is expanded
+ * @return {Array<object>} The schemas to list
+ */
+function previewSchemas(schemas, expanded) {
+	if (!schemas || schemas.length === 0) {
+		return []
+	}
+	return expanded ? schemas : schemas.slice(0, PREVIEW_ROWS)
+}
+
+/**
+ * The properties a schema card lists: the first few until expanded.
+ *
+ * @param {object} properties The sorted properties, keyed by name
+ * @param {boolean} expanded Whether the list is expanded
+ * @return {object} The properties to list
+ */
+function previewProperties(properties, expanded) {
+	if (expanded) {
+		return properties
+	}
+	return Object.fromEntries(Object.entries(properties).slice(0, PREVIEW_ROWS))
+}
+
+/**
+ * Where a property sorts by its explicit order: its order when positive,
+ * otherwise after every ordered property.
+ *
+ * @param {object} property The property definition
+ * @return {number} The rank
+ */
+function orderRank(property) {
+	const order = property.order || 0
+	return order > 0 ? order : Infinity
+}
+
+/**
+ * Sort properties with an explicit order first, by that order, and the
+ * others after them by creation date.
+ *
+ * @param {Array} entryA A `[name, property]` entry
+ * @param {Array} entryB Another entry
+ * @return {number} The sort order
+ */
+function compareProperties(entryA, entryB) {
+	const [a, b] = [entryA[1], entryB[1]]
+	const rankA = orderRank(a)
+	const rankB = orderRank(b)
+	if (rankA === Infinity && rankB === Infinity) {
+		return (a.created || '').localeCompare(b.created || '')
+	}
+	return rankA - rankB
+}
+
+/**
+ * The objects of a schema that are not soft-deleted.
+ *
+ * @param {object|null} schema The schema with its stats
+ * @return {number} The count, 0 without stats
+ */
+function activeObjectCount(schema) {
+	const objects = schema?.stats?.objects
+	if (!objects) {
+		return 0
+	}
+	return (objects.total || 0) - (objects.deleted || 0)
+}
+
+/**
+ * The stand-in that keyboard focus entered the card on, as the header or a
+ * schema row, or null when the card was pointed at or focus landed elsewhere.
+ *
+ * @param {Event} [event] The pointerenter or focusin event
+ * @return {{inHeader: boolean, row: string|undefined}|null} The stand-in
+ */
+function focusedStandIn(event) {
+	const target = event?.type === 'focusin' ? event.target : null
+	const inHeader = Boolean(target?.closest?.('.headerActionsStandIn'))
+	const row = target?.closest?.('[data-schema-row]')?.dataset.schemaRow
+	if (!inHeader && row === undefined) {
+		return null
+	}
+	return { inHeader, row }
+}
+
+/**
  * The confirmation text for a soft delete, or null after explaining that
  * there are no active objects.
  *
@@ -939,13 +1054,7 @@ function hardDeletionPrompt(counts) {
  */
 function softDeletionPrompt(counts) {
 	if (counts.active === 0) {
-		showError(
-			t(
-				'openregister',
-				'No active objects to soft-delete for schema {schema}. Use "Permanently delete" to remove soft-deleted objects.',
-				{ schema: counts.schema },
-			),
-		)
+		showError(noActiveObjectsText(counts.schema))
 		return null
 	}
 	return t(
@@ -1145,8 +1254,16 @@ export default {
 			}
 			const title = this.managingConfiguration?.title || ''
 			return this.type === 'register'
-				? t('openregister', 'Cannot edit: This register is managed by external configuration {title}', { title })
-				: t('openregister', 'Cannot edit: This schema is managed by external configuration {title}', { title })
+				? t(
+						'openregister',
+						'Cannot edit: This register is managed by external configuration {title}',
+						{ title },
+					)
+				: t(
+						'openregister',
+						'Cannot edit: This schema is managed by external configuration {title}',
+						{ title },
+					)
 		},
 
 		/**
@@ -1164,15 +1281,9 @@ export default {
 		 */
 		displayedItems() {
 			if (this.type === 'register') {
-				if (!this.item.schemas || this.item.schemas.length === 0) return []
-				if (this.itemsExpanded) return this.item.schemas
-				return this.item.schemas.slice(0, 5)
+				return previewSchemas(this.item.schemas, this.itemsExpanded)
 			}
-			// Schema: show sorted properties
-			const sorted = this.sortedProperties
-			const entries = Object.entries(sorted)
-			if (this.itemsExpanded) return sorted
-			return Object.fromEntries(entries.slice(0, 5))
+			return previewProperties(this.sortedProperties, this.itemsExpanded)
 		},
 
 		/**
@@ -1191,22 +1302,9 @@ export default {
 		 * @spec exclude computed order-sorted property list for display, UI plumbing
 		 */
 		sortedProperties() {
-			const properties = this.item.properties || {}
-			return Object.entries(properties)
-				.sort(([, propA], [, propB]) => {
-					const orderA = propA.order || 0
-					const orderB = propB.order || 0
-					if (orderA > 0 && orderB > 0) return orderA - orderB
-					if (orderA > 0) return -1
-					if (orderB > 0) return 1
-					const createdA = propA.created || ''
-					const createdB = propB.created || ''
-					return createdA.localeCompare(createdB)
-				})
-				.reduce((acc, [key, value]) => {
-					acc[key] = value
-					return acc
-				}, {})
+			return Object.fromEntries(
+				Object.entries(this.item.properties || {}).sort(compareProperties),
+			)
 		},
 	},
 
@@ -1229,19 +1327,27 @@ export default {
 				return
 			}
 			this.rowActionsReady = true
-			const target = event?.type === 'focusin' ? event.target : null
-			const inHeader = Boolean(target?.closest?.('.headerActionsStandIn'))
-			const row = target?.closest?.('[data-schema-row]')?.dataset.schemaRow
-			if (!inHeader && row === undefined) {
+			const standIn = focusedStandIn(event)
+			if (standIn === null) {
 				return
 			}
 			await this.$nextTick()
-			const cell = inHeader
+			const cell = standIn.inHeader
 				? this.$el.querySelector('.cardHeaderTitleRow')
-				: [...this.$el.querySelectorAll('[data-schema-row]')].find(
-					(td) => td.dataset.schemaRow === row,
-				)
+				: this.schemaRowCell(standIn.row)
 			cell?.querySelector('button')?.focus()
+		},
+
+		/**
+		 * The action cell of a schema row.
+		 *
+		 * @param {string} row The row's schema id, as its data attribute holds it
+		 * @return {HTMLElement|undefined} The cell
+		 */
+		schemaRowCell(row) {
+			return [...this.$el.querySelectorAll('[data-schema-row]')].find(
+				(td) => td.dataset.schemaRow === row,
+			)
 		},
 
 		/**
@@ -1256,10 +1362,9 @@ export default {
 		async openRowActions(schemaId) {
 			this.rowActionsReady = true
 			await this.$nextTick()
-			const cell = [...this.$el.querySelectorAll('[data-schema-row]')].find(
-				(td) => td.dataset.schemaRow === String(schemaId),
+			const trigger = this.schemaRowCell(String(schemaId))?.querySelector(
+				'button',
 			)
-			const trigger = cell?.querySelector('button')
 			trigger?.click()
 			trigger?.focus()
 		},
@@ -1400,12 +1505,7 @@ export default {
 		 * @spec exclude computed active-object count from schema stats for display, UI plumbing
 		 */
 		getSchemaObjectCount(schema) {
-			if (!schema || !schema.stats || !schema.stats.objects) {
-				return 0
-			}
-			const total = schema.stats.objects.total || 0
-			const deleted = schema.stats.objects.deleted || 0
-			return total - deleted
+			return activeObjectCount(schema)
 		},
 
 		/**
@@ -1645,7 +1745,10 @@ function allObjectsDeletionPrompt(counts) {
 	margin: 0 !important;
 	padding: 1px 0 0;
 	border: none;
-	border-radius: var(--border-radius-element, calc(var(--default-clickable-area) / 2));
+	border-radius: var(
+		--border-radius-element,
+		calc(var(--default-clickable-area) / 2)
+	);
 	background-color: transparent;
 	color: var(--color-main-text);
 	cursor: pointer;

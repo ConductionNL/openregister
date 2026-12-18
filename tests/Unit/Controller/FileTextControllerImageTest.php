@@ -52,6 +52,8 @@ use ReflectionProperty;
  * @uses \OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler
  * @uses \OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform
  * @uses \OCA\OpenRegister\Files\Service\File\DocumentRedactionServices
+ * @uses \OCA\OpenRegister\Files\Service\File\DocumentRedactionFormats
+ * @uses \OCA\OpenRegister\Files\Service\File\DocumentRedactionRecords
  * @uses \OCA\OpenRegister\Files\Service\File\DocumentReplacement
  * @uses \OCA\OpenRegister\Files\Service\File\MaskForm
  * @uses \OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator
@@ -89,6 +91,9 @@ use ReflectionProperty;
  * @uses \OCA\OpenRegister\Files\Service\FileExtractionOptions
  *
  * @spec openspec/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
+ * @uses \OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard
+ * @uses \OCA\OpenRegister\Service\File\PdfImageDecoder
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class FileTextControllerImageTest extends TestCase {
 	use PdfAnonymiseHarness;

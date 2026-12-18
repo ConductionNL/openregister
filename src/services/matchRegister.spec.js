@@ -64,6 +64,16 @@ describe('registerAnswersTo', () => {
 		expect(registerAnswersTo(unslugged, 'null')).toBe(false)
 		expect(registerAnswersTo(unslugged, 3)).toBe(true)
 	})
+
+	it('matches the slug when the uuid is absent, and a register without an id by name', () => {
+		expect(
+			registerAnswersTo({ id: 4, uuid: '', slug: 'Archive' }, 'archive'),
+		).toBe(true)
+		expect(registerAnswersTo({ uuid: 'x-1', slug: 'loose' }, 'X-1')).toBe(true)
+		expect(registerAnswersTo({ uuid: 'x-1', slug: 'loose' }, 'other')).toBe(
+			false,
+		)
+	})
 })
 
 describe('findRegisterByIdentifier', () => {

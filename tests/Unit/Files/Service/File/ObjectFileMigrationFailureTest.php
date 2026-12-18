@@ -186,7 +186,7 @@ class ObjectFileMigrationFailureTest extends TestCase {
 
 		return new ObjectFileMigration(
 			new ObjectFileMigrationFiles($this->root, $users, $ownership, $this->reowner),
-			new ObjectFileMigrationSettings($this->appConfig, $encryption, $this->config),
+			new ObjectFileMigrationSettings($this->appConfig, $encryption, $this->config, new DocumentStore($this->appConfig, $this->root)),
 			$this->logger
 		);
 	}//end migration()

@@ -28,6 +28,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Db\StateHistoryMapper
  * @uses \OCA\OpenRegister\Db\StateChangePeriod
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class StateHistoryMapperChangedBetweenTest extends TestCase {
 	use RecordingQueryBuilderTrait;

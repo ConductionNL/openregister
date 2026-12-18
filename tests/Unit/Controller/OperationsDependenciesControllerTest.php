@@ -34,6 +34,7 @@ use ReflectionMethod;
 
 /**
  * @covers \OCA\OpenRegister\Controller\OperationsDependenciesController
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class OperationsDependenciesControllerTest extends TestCase {
 

@@ -36,8 +36,11 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Import\RecordImport\ConfirmedMapping::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\RecordImport\RecordFileReader::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\RecordImport\RecordImportRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\RecordImport\RecordImportTally::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\BatchOperationStatus::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\StreamingSave::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 class RecordImportServiceTailTest extends TestCase {
 
 	/**
@@ -82,4 +85,46 @@ class RecordImportServiceTailTest extends TestCase {
 		$this->assertSame(1, $result['createdCount']);
 		$this->assertSame(0, $result['updatedCount']);
 	}//end testACountAnswerMatchesNothingAndTheRowIsCreated()
+
+	/**
+	 * A hit that carries no uuid is not a match, so one real hit beside it updates that object instead of refusing the row as ambiguous.
+	 *
+	 * @return void
+	 */
+	public function testAHitWithoutAUuidIsNoMatch(): void {
+		$path = tempnam(sys_get_temp_dir(), 'imp') . '.csv';
+		file_put_contents($path, "ref,Plaats\nA-1,Utrecht\n");
+
+		$saved   = [];
+		$objects = $this->createMock(ObjectService::class);
+		$objects->method('searchObjects')->willReturn(['stray', ['@self' => []], ['@self' => ['id' => 'u-1']]]);
+		$objects->expects($this->once())->method('saveObjectsStreaming')->willReturnCallback(
+			static function (StreamingSave $save) use (&$saved): BatchOperationStatus {
+				$status = new BatchOperationStatus();
+				foreach ($save->rows as $row) {
+					$saved[] = $row;
+					$status->recordUpdated('u-1');
+				}
+
+				return $status;
+			}
+		);
+
+		$register = new Register();
+		$register->setId(7);
+		$schema = new Schema();
+		$schema->setId(9);
+		$mapping = (new ColumnMapper())->confirm(['ref', 'Plaats'], ['reference', 'city'], ['ref' => 'reference', 'Plaats' => 'city'], 'reference');
+
+		try {
+			$result = (new RecordImportService($objects, new RecordFileReader()))->import(
+				new RecordImportRequest($path, RecordFileReader::CSV, $register, $schema, $mapping)
+			);
+		} finally {
+			@unlink($path);
+		}
+
+		$this->assertSame([['reference' => 'A-1', 'city' => 'Utrecht', 'id' => 'u-1']], $saved);
+		$this->assertSame(0, $result['createdCount']);
+	}//end testAHitWithoutAUuidIsNoMatch()
 }//end class

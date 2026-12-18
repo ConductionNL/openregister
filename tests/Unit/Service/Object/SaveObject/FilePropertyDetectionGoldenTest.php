@@ -31,6 +31,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\FileUploadGuard
  *
  * @spec openspec/specs/content-versioning/spec.md
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class FilePropertyDetectionGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/file-property-detection-golden.json';

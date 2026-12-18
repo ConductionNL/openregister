@@ -230,6 +230,18 @@ final class GeneratedIdentifierDeclaration implements GeneratedIdentifierDeclara
 			throw self::refusal(message: sprintf($message, self::ANNOTATION, $path), path: $path);
 		}
 
+		return self::withCapacity(random: self::randomSettings(raw: $raw, path: $path), path: $path);
+	}//end randomOf()
+
+	/**
+	 * A random declaration's alphabet and length, refused unless the length is a whole number and the alphabet text.
+	 *
+	 * @param array<string, mixed> $raw  The declaration as written.
+	 * @param string               $path Where it was declared.
+	 *
+	 * @return array{alphabet: string, length: int} The settings.
+	 */
+	private static function randomSettings(array $raw, string $path): array {
 		$length = ($raw['length'] ?? null);
 		$alphabet = ($raw['alphabet'] ?? self::DEFAULT_ALPHABET);
 		if (is_int($length) === false || is_string($alphabet) === false) {
@@ -237,14 +249,26 @@ final class GeneratedIdentifierDeclaration implements GeneratedIdentifierDeclara
 			throw self::refusal(message: sprintf($message, self::ANNOTATION, $path), path: $path);
 		}
 
+		return ['alphabet' => $alphabet, 'length' => $length];
+	}//end randomSettings()
+
+	/**
+	 * The settings, refused when the alphabet and length cannot hold a code (RandomSequenceCode's own check).
+	 *
+	 * @param array{alphabet: string, length: int} $random The settings.
+	 * @param string                               $path   Where they were declared.
+	 *
+	 * @return array{alphabet: string, length: int} The settings.
+	 */
+	private static function withCapacity(array $random, string $path): array {
 		try {
-			RandomSequenceCode::capacityOf(base: count(RandomSequenceCode::symbolsOf(alphabet: $alphabet)), length: $length);
+			RandomSequenceCode::capacityOf(base: count(RandomSequenceCode::symbolsOf(alphabet: $random['alphabet'])), length: $random['length']);
 		} catch (\InvalidArgumentException $e) {
 			throw self::refusal(message: sprintf('%s at \'%s\': %s', self::ANNOTATION, $path, $e->getMessage()), path: $path);
 		}
 
-		return ['alphabet' => $alphabet, 'length' => $length];
-	}//end randomOf()
+		return $random;
+	}//end withCapacity()
 
 	/**
 	 * The property whose value splits the counter, or null for one counter.
@@ -253,6 +277,7 @@ final class GeneratedIdentifierDeclaration implements GeneratedIdentifierDeclara
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-sequence-may-count-separately-per-value-of-a-property
 	 */
+	#[\Override]
 	public function getPartitionBy(): ?string {
 		return $this->partitionBy;
 	}//end getPartitionBy()
@@ -264,6 +289,7 @@ final class GeneratedIdentifierDeclaration implements GeneratedIdentifierDeclara
 	 *
 	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-sequence-may-be-random-rather-than-counted-req-gid-004
 	 */
+	#[\Override]
 	public function isRandom(): bool {
 		return $this->random !== null;
 	}//end isRandom()
@@ -278,6 +304,7 @@ final class GeneratedIdentifierDeclaration implements GeneratedIdentifierDeclara
 	 *
 	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-two-schemas-may-share-one-sequence
 	 */
+	#[\Override]
 	public function sequence(): string {
 		return $this->sequence;
 
@@ -309,6 +336,7 @@ final class GeneratedIdentifierDeclaration implements GeneratedIdentifierDeclara
 	 *
 	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
 	 */
+	#[\Override]
 	public function periodAt(DateTimeInterface $moment): string {
 		if ($this->resetOn === self::RESET_YEAR) {
 			return $moment->format('Y');
@@ -336,17 +364,10 @@ final class GeneratedIdentifierDeclaration implements GeneratedIdentifierDeclara
 	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
 	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-sequence-may-be-random-rather-than-counted-req-gid-004
 	 */
+	#[\Override]
 	public function render(int $sequenceValue, DateTimeInterface $moment, ?string $randomKey=null): string {
 		$number = (string)$sequenceValue;
-		$code = null;
-		if ($this->random !== null) {
-			if ($randomKey === null || $randomKey === '') {
-				throw new LogicException('A random sequence is rendered with its key.');
-			}
-
-			$code = (new RandomSequenceCode(alphabet: $this->random['alphabet'], length: $this->random['length'], key: $randomKey))
-				->encode(number: $sequenceValue);
-		}
+		$code = $this->randomCode(sequenceValue: $sequenceValue, randomKey: $randomKey);
 
 		return (string)preg_replace_callback(
 			self::PLACEHOLDER,
@@ -358,6 +379,42 @@ final class GeneratedIdentifierDeclaration implements GeneratedIdentifierDeclara
 			$this->format
 		);
 	}//end render()
+
+	/**
+	 * The random code for a sequence value, or null for a counter sequence.
+	 *
+	 * @param int         $sequenceValue The sequence value.
+	 * @param string|null $randomKey     The key a random sequence is rendered with.
+	 *
+	 * @return string|null The code.
+	 *
+	 * @throws LogicException When a random sequence is rendered without its key.
+	 */
+	private function randomCode(int $sequenceValue, ?string $randomKey): ?string {
+		if ($this->random === null) {
+			return null;
+		}
+
+		return (new RandomSequenceCode(alphabet: $this->random['alphabet'], length: $this->random['length'], key: self::requiredKey(randomKey: $randomKey)))
+			->encode(number: $sequenceValue);
+	}//end randomCode()
+
+	/**
+	 * The key a random sequence is rendered with; it cannot be missing.
+	 *
+	 * @param string|null $randomKey The key.
+	 *
+	 * @return string The key.
+	 *
+	 * @throws LogicException When it is missing or empty.
+	 */
+	private static function requiredKey(?string $randomKey): string {
+		if ($randomKey === null || $randomKey === '') {
+			throw new LogicException('A random sequence is rendered with its key.');
+		}
+
+		return $randomKey;
+	}//end requiredKey()
 
 	/**
 	 * Read back the sequence number and period a value was rendered from.
@@ -376,6 +433,7 @@ final class GeneratedIdentifierDeclaration implements GeneratedIdentifierDeclara
 	 *
 	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-generated-identifier-is-frozen-after-creation
 	 */
+	#[\Override]
 	public function parse(string $value): ?array {
 		// A random code does not read back to its number without the key, and the
 		// counter behind it is not ordered by code, so there is nothing to advance.
@@ -408,6 +466,7 @@ final class GeneratedIdentifierDeclaration implements GeneratedIdentifierDeclara
 	 *
 	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
 	 */
+	#[\Override]
 	public function isReserved(string $value): bool {
 		foreach ($this->reserved as $entry) {
 			if (self::isPattern(entry: $entry) === true && preg_match($entry, $value) === 1) {

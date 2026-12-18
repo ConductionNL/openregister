@@ -88,21 +88,16 @@ final class ExternalLinkAnnotationValidator implements ExternalLinkAnnotationVal
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-a-schema-declares-links-out-of-its-objects-req-avs-001
 	 */
+	#[\Override]
 	public function validate(array $shape): array {
 		$declarations = ($shape[ExternalLinkResolver::ANNOTATION] ?? null);
 		if ($declarations === null) {
 			return [];
 		}
 
-		if (is_array($declarations) === false || array_is_list($declarations) === false) {
-			return [ExternalLinkResolver::ANNOTATION . ' must be a list of link declarations.'];
-		}
-
-		if (count($declarations) > self::MAX_LINKS) {
-			return [
-				ExternalLinkResolver::ANNOTATION . ' declares ' . count($declarations)
-					. ' links; at most ' . self::MAX_LINKS . ' are allowed, because every one of them is resolved on every render.',
-			];
+		$listError = $this->listError(declarations: $declarations);
+		if ($listError !== null) {
+			return [$listError];
 		}
 
 		$known = $this->knownPaths(properties: ($shape['properties'] ?? []));
@@ -117,6 +112,26 @@ final class ExternalLinkAnnotationValidator implements ExternalLinkAnnotationVal
 		return $errors;
 
 	}//end validate()
+
+	/**
+	 * The error of an annotation that is not a list, or declares too many links; null when the list is usable.
+	 *
+	 * @param mixed $declarations The declared annotation.
+	 *
+	 * @return string|null The error, or null.
+	 */
+	private function listError(mixed $declarations): ?string {
+		if (is_array($declarations) === false || array_is_list($declarations) === false) {
+			return ExternalLinkResolver::ANNOTATION . ' must be a list of link declarations.';
+		}
+
+		if (count($declarations) > self::MAX_LINKS) {
+			return ExternalLinkResolver::ANNOTATION . ' declares ' . count($declarations)
+				. ' links; at most ' . self::MAX_LINKS . ' are allowed, because every one of them is resolved on every render.';
+		}
+
+		return null;
+	}//end listError()
 
 	/**
 	 * Validate one declaration.
@@ -262,6 +277,19 @@ final class ExternalLinkAnnotationValidator implements ExternalLinkAnnotationVal
 			return [];
 		}
 
+		return $this->unknownConditionPaths(condition: $condition, known: $known);
+
+	}//end validateCondition()
+
+	/**
+	 * An error for every path a condition names that the schema does not define.
+	 *
+	 * @param array<string, mixed> $condition The declared condition map.
+	 * @param array<int, string>   $known     The property paths the schema defines.
+	 *
+	 * @return array<int, string> The errors.
+	 */
+	private function unknownConditionPaths(array $condition, array $known): array {
 		$errors = [];
 		foreach (array_keys($condition) as $path) {
 			if ($this->isKnown(path: (string)$path, known: $known) === false) {
@@ -270,8 +298,7 @@ final class ExternalLinkAnnotationValidator implements ExternalLinkAnnotationVal
 		}
 
 		return $errors;
-
-	}//end validateCondition()
+	}//end unknownConditionPaths()
 
 	/**
 	 * Whether a placeholder path is one the schema defines.

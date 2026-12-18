@@ -104,6 +104,7 @@ class ObjectReferenceProvider extends ADiscoverableReferenceProvider implements
 	 *
 	 * @spec openspec/specs/deep-link-registry/spec.md
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'openregister-ref-objects';
 	}//end getId()
@@ -115,6 +116,7 @@ class ObjectReferenceProvider extends ADiscoverableReferenceProvider implements
 	 *
 	 * @spec openspec/specs/deep-link-registry/spec.md
 	 */
+	#[\Override]
 	public function getTitle(): string {
 		return $this->l10n->t('Register objects');
 	}//end getTitle()
@@ -126,6 +128,7 @@ class ObjectReferenceProvider extends ADiscoverableReferenceProvider implements
 	 *
 	 * @spec openspec/specs/deep-link-registry/spec.md
 	 */
+	#[\Override]
 	public function getOrder(): int {
 		return 10;
 	}//end getOrder()
@@ -137,6 +140,7 @@ class ObjectReferenceProvider extends ADiscoverableReferenceProvider implements
 	 *
 	 * @spec openspec/specs/deep-link-registry/spec.md
 	 */
+	#[\Override]
 	public function getIconUrl(): string {
 		return $this->urlGenerator->imagePath('openregister', 'app-dark.svg');
 	}//end getIconUrl()
@@ -148,6 +152,7 @@ class ObjectReferenceProvider extends ADiscoverableReferenceProvider implements
 	 *
 	 * @spec openspec/specs/deep-link-registry/spec.md
 	 */
+	#[\Override]
 	public function getSupportedSearchProviderIds(): array {
 		return ['openregister_objects'];
 	}//end getSupportedSearchProviderIds()
@@ -168,6 +173,7 @@ class ObjectReferenceProvider extends ADiscoverableReferenceProvider implements
 	 *
 	 * @spec openspec/specs/deep-link-registry/spec.md
 	 */
+	#[\Override]
 	public function matchReference(string $referenceText): bool {
 		return $this->formatter()->parseReference(referenceText: $referenceText) !== null;
 	}//end matchReference()
@@ -184,6 +190,7 @@ class ObjectReferenceProvider extends ADiscoverableReferenceProvider implements
 	 *
 	 * @spec openspec/specs/deep-link-registry/spec.md
 	 */
+	#[\Override]
 	public function resolveReference(string $referenceText): ?IReference {
 		return $this->formatter()->buildReference(referenceText: $referenceText);
 	}//end resolveReference()
@@ -197,6 +204,7 @@ class ObjectReferenceProvider extends ADiscoverableReferenceProvider implements
 	 *
 	 * @spec openspec/specs/deep-link-registry/spec.md
 	 */
+	#[\Override]
 	public function getCachePrefix(string $referenceId): string {
 		return $this->formatter()->resolveCachePrefix(referenceText: $referenceId);
 	}//end getCachePrefix()
@@ -214,6 +222,7 @@ class ObjectReferenceProvider extends ADiscoverableReferenceProvider implements
 	 *
 	 * @spec openspec/specs/deep-link-registry/spec.md
 	 */
+	#[\Override]
 	public function getCacheKey(string $referenceId): ?string {
 		return $this->userId ?? '';
 	}//end getCacheKey()
@@ -238,6 +247,7 @@ class ObjectReferenceProvider extends ADiscoverableReferenceProvider implements
 	 *
 	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d5
 	 */
+	#[\Override]
 	public function resolveReferencePublic(string $referenceText, string $sharingToken): ?IReference {
 		return $this->resolveReference(referenceText: $referenceText);
 	}//end resolveReferencePublic()
@@ -259,6 +269,7 @@ class ObjectReferenceProvider extends ADiscoverableReferenceProvider implements
 	 *
 	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d5
 	 */
+	#[\Override]
 	public function getCacheKeyPublic(string $referenceId, string $sharingToken): ?string {
 		return $sharingToken;
 	}//end getCacheKeyPublic()

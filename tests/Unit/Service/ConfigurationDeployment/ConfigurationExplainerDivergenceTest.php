@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationScope
  * @uses \OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationSnapshot
  * @uses \OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationLayer
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ConfigurationExplainerDivergenceTest extends TestCase {
 

@@ -36,11 +36,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Task;
 
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\PortalTaskDelivery;
 use OCA\OpenRegister\Db\PortalTaskDeliveryMapper;
 use OCA\OpenRegister\Db\TaskInboxCriteria;
-use OCA\OpenRegister\Db\TaskBlockerMapperInterface;
 use OCA\OpenRegister\Db\TaskMapper;
 use OCA\OpenRegister\Kernel\Contracts\TaskInterface;
 use Psr\Log\LoggerInterface;
@@ -73,49 +71,19 @@ class TaskInboxService implements TaskInboxServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param TaskMapper $tasks The datastore queries.
-	 * @param LoggerInterface $logger Failure reporting.
-	 * @param MagicMapperInterface|null $objects Resolves subject objects for
-	 *                                           row context. Nullable so the
-	 *                                           service stays constructible
-	 *                                           without the object store; a
-	 *                                           row's subject context then
-	 *                                           reads null, which is honest —
-	 *                                           the TASK list never fails
-	 *                                           over a context lookup.
-	 * @param PortalTaskDeliveryMapper|null $deliveries Reads the delivery
-	 *                                                  state of an EXTERNAL
-	 *                                                  task's ask, attached
-	 *                                                  to its row so the
-	 *                                                  caseworker sees "not
-	 *                                                  yet delivered" instead
-	 *                                                  of silence. Nullable
-	 *                                                  for the same reason as
-	 *                                                  the object store; absent,
-	 *                                                  the row says so.
-	 * @param TaskSubjectLocator|null $locator Reads located subjects from
-	 *                                         their own tables. Nullable for
-	 *                                         hand-built test services;
-	 *                                         absent, every subject is
-	 *                                         resolved by the cross-table search.
-	 * @param TaskBlockerMapperInterface|null $blockers Answers which blockers are still
-	 *                                         open, for the derived `blocked`
-	 *                                         flag. Absent, no row is blocked.
-	 * @param TaskVerbList|null $verbs The per-row `can` list; without it a row read for someone carries an empty one.
-	 * @param TaskSubstitution|null $substitution Says whether a user
-	 *                                            assignee is away and until
-	 *                                            when; absent, rows carry no
-	 *                                            absence fields.
+	 * @param TaskMapper              $tasks    The datastore queries.
+	 * @param LoggerInterface         $logger   Failure reporting.
+	 * @param TaskInboxSubjectSources $subjects Where a row's subject context and delivery state come
+	 *                                          from; each source is optional, and an absent one leaves
+	 *                                          its row fields null rather than failing the list.
+	 * @param TaskInboxRowFlags       $flags    The derived per-row flags (blocked, can, absence); an
+	 *                                          absent source leaves its flag at its neutral value.
 	 */
 	public function __construct(
 		private readonly TaskMapper $tasks,
 		private readonly LoggerInterface $logger,
-		private readonly ?MagicMapperInterface $objects = null,
-		private readonly ?PortalTaskDeliveryMapper $deliveries = null,
-		private readonly ?TaskSubjectLocator $locator = null,
-		private readonly ?TaskBlockerMapperInterface $blockers = null,
-		private readonly ?TaskVerbList $verbs = null,
-		private readonly ?TaskSubstitution $substitution = null,
+		private readonly TaskInboxSubjectSources $subjects = new TaskInboxSubjectSources(),
+		private readonly TaskInboxRowFlags $flags = new TaskInboxRowFlags(),
 	) {
 		$this->temporal = new TaskTemporalProjection();
 	}//end __construct()
@@ -137,6 +105,7 @@ class TaskInboxService implements TaskInboxServiceInterface {
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-may-wait-on-another-task-and-waits-out-of-sight
 	 */
+	#[\Override]
 	public function inbox(TaskInboxCriteria $criteria, ?TaskInboxPage $page = null): array {
 		return $this->page(criteria: $criteria, page: $page, forms: null);
 	}//end inbox()
@@ -159,6 +128,7 @@ class TaskInboxService implements TaskInboxServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-task-forms/spec.md#requirement-the-rendered-form-carries-the-declarations-required-flags-and-order
 	 */
+	#[\Override]
 	public function inboxWithForms(TaskInboxCriteria $criteria, ?TaskInboxPage $page, TaskFormResolverInterface $forms): array {
 		return $this->page(criteria: $criteria, page: $page, forms: $forms);
 	}//end inboxWithForms()
@@ -183,10 +153,7 @@ class TaskInboxService implements TaskInboxServiceInterface {
 
 		$tasks = $this->tasks->findInbox(criteria: $criteria, page: new ListQuery(limit: $page->limit, offset: $page->offset));
 		$total = $this->tasks->countInbox(criteria: $criteria);
-		$subjects = $this->subjectContexts(tasks: $tasks);
-		$openBlockers = $this->openBlockers(tasks: $tasks);
-
-		$listing = new InboxListing(subjects: $subjects, now: $this->temporal->now(), openBlockers: $openBlockers, caller: $criteria->uid);
+		$listing = $this->listingFor(tasks: $tasks, caller: $criteria->uid);
 		$results = [];
 		foreach ($tasks as $task) {
 			$results[] = array_merge($this->row(task: $task, listing: $listing), $this->formSurface(task: $task, forms: $forms));
@@ -194,6 +161,21 @@ class TaskInboxService implements TaskInboxServiceInterface {
 
 		return $page->envelope(results: $results, total: $total);
 	}//end page()
+
+	/**
+	 * What a page of rows shares: the tasks' subjects, the moment, the open blockers and the reader.
+	 *
+	 * @param array<int, TaskInterface> $tasks  The page's tasks.
+	 * @param string                    $caller The reader's uid.
+	 *
+	 * @return InboxListing
+	 */
+	private function listingFor(array $tasks, string $caller): InboxListing {
+		$subjects = $this->subjectContexts(tasks: $tasks);
+		$openBlockers = $this->openBlockers(tasks: $tasks);
+
+		return new InboxListing(subjects: $subjects, now: $this->temporal->now(), openBlockers: $openBlockers, caller: $caller);
+	}//end listingFor()
 
 	/**
 	 * The form a task presents, as its row carries it; empty without a resolver or when it fails.
@@ -232,6 +214,7 @@ class TaskInboxService implements TaskInboxServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
 	 */
+	#[\Override]
 	public function count(TaskInboxCriteria $criteria): int {
 		if (trim($criteria->uid) === '') {
 			return 0;
@@ -262,21 +245,47 @@ class TaskInboxService implements TaskInboxServiceInterface {
 		$row['blocked'] = ($blockedBy !== '' && in_array($blockedBy, $listing->openBlockers, true) === true);
 		$row['subject'] = self::subjectIn(task: $task, subjects: $listing->subjects);
 		$row['displayTitle'] = $this->displayTitle(task: $task, subject: $row['subject']);
-		$row = array_merge($row, $this->dueFields(task: $task, now: $listing->now));
-		if ((string)$task->getPerformerType() === TaskInterface::PERFORMER_EXTERNAL) {
-			$row['delivery'] = $this->deliveryState(task: $task);
-		}
-
-		$row = array_merge($row, $this->absenceFields(task: $task));
+		$row = array_merge($row, $this->derivedFields(task: $task, listing: $listing));
 
 		// The verbs the reader may run now (record-tasks-tab D-4), only when the
 		// row is read FOR someone: a notification or a job has no reader to ask.
 		if ($listing->caller !== null) {
-			$row['can'] = ($this->verbs?->for(task: $task, caller: $listing->caller) ?? []);
+			$row['can'] = ($this->flags->verbs?->for(task: $task, caller: $listing->caller) ?? []);
 		}
 
 		return $row;
 	}//end row()
+
+	/**
+	 * The fields derived for a row, in order: due, delivery (external performers only) and assignee absence.
+	 *
+	 * @param TaskInterface $task    The task.
+	 * @param InboxListing  $listing What the page shares: the moment judged at.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function derivedFields(TaskInterface $task, InboxListing $listing): array {
+		return array_merge(
+			$this->dueFields(task: $task, now: $listing->now),
+			$this->deliveryFields(task: $task),
+			$this->absenceFields(task: $task)
+		);
+	}//end derivedFields()
+
+	/**
+	 * The delivery state of a task an external performer works, under `delivery`; nothing for any other task.
+	 *
+	 * @param TaskInterface $task The task.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function deliveryFields(TaskInterface $task): array {
+		if ((string)$task->getPerformerType() !== TaskInterface::PERFORMER_EXTERNAL) {
+			return [];
+		}
+
+		return ['delivery' => $this->deliveryState(task: $task)];
+	}//end deliveryFields()
 
 	/**
 	 * Whether a user assignee is away, and until when, so a requester sees
@@ -290,7 +299,7 @@ class TaskInboxService implements TaskInboxServiceInterface {
 	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
 	 */
 	private function absenceFields(TaskInterface $task): array {
-		if ($this->substitution === null) {
+		if ($this->flags->substitution === null) {
 			return [];
 		}
 
@@ -299,17 +308,28 @@ class TaskInboxService implements TaskInboxServiceInterface {
 			return ['assigneeAbsent' => false, 'absentUntil' => null];
 		}
 
-		if (array_key_exists($assignee, $this->absences) === false) {
-			$this->absences[$assignee] = $this->substitution->absenceOf(uid: $assignee);
-		}
-
-		$absence = $this->absences[$assignee];
+		$absence = $this->absenceOf(assignee: $assignee);
 
 		return [
 			'assigneeAbsent' => ($absence !== null),
 			'absentUntil' => $absence['end'] ?? null,
 		];
 	}//end absenceFields()
+
+	/**
+	 * An assignee's current absence, read once per assignee per service instance.
+	 *
+	 * @param string $assignee The assignee's uid; substitution is configured.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function absenceOf(string $assignee): ?array {
+		if (array_key_exists($assignee, $this->absences) === false) {
+			$this->absences[$assignee] = $this->flags->substitution->absenceOf(uid: $assignee);
+		}
+
+		return $this->absences[$assignee];
+	}//end absenceOf()
 
 	/**
 	 * The subject context of a task, when the listing read one.
@@ -364,8 +384,8 @@ class TaskInboxService implements TaskInboxServiceInterface {
 	 */
 	public function deliveryState(TaskInterface $task): array {
 		$rows = null;
-		if ($this->deliveries !== null) {
-			$rows = $this->deliveryRows(deliveries: $this->deliveries, task: $task);
+		if ($this->subjects->deliveries !== null) {
+			$rows = $this->deliveryRows(deliveries: $this->subjects->deliveries, task: $task);
 		}
 
 		if ($rows === null) {
@@ -430,6 +450,7 @@ class TaskInboxService implements TaskInboxServiceInterface {
 	 *
 	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-truth-flows-one-way-and-the-one-path-back-is-a-gate
 	 */
+	#[\Override]
 	public function enrich(TaskInterface $task, ?string $caller = null): array {
 		$listing = new InboxListing(
 			subjects: $this->subjectContexts(tasks: [$task]),
@@ -455,12 +476,12 @@ class TaskInboxService implements TaskInboxServiceInterface {
 	 */
 	private function openBlockers(array $tasks): array {
 		$uuids = self::blockerUuids(tasks: $tasks);
-		if ($uuids === [] || $this->blockers === null) {
+		if ($uuids === [] || $this->flags->blockers === null) {
 			return [];
 		}
 
 		try {
-			return $this->blockers->openBlockerUuids(uuids: array_values(array_unique($uuids)));
+			return $this->flags->blockers->openBlockerUuids(uuids: array_values(array_unique($uuids)));
 		} catch (Throwable $failure) {
 			$this->logger->debug('[TaskInboxService] Could not read blocker state: ' . $failure->getMessage());
 
@@ -551,7 +572,7 @@ class TaskInboxService implements TaskInboxServiceInterface {
 	 */
 	private function subjectContexts(array $tasks): array {
 		$uuids = self::subjectUuids(tasks: $tasks);
-		if ($uuids === [] || $this->objects === null) {
+		if ($uuids === [] || $this->subjects->objects === null) {
 			return [];
 		}
 
@@ -613,23 +634,39 @@ class TaskInboxService implements TaskInboxServiceInterface {
 	 * @spec openspec/specs/flow-tasks/spec.md
 	 */
 	private function subjectObjects(array $tasks, array $uuids): array {
-		$found = ($this->locator?->readLocated(tasks: $tasks) ?? []);
+		$found = ($this->subjects->locator?->readLocated(tasks: $tasks) ?? []);
 		$unlocated = array_values(array_diff($uuids, array_keys($found)));
-		if ($unlocated === [] || $this->objects === null) {
+		if ($unlocated === [] || $this->subjects->objects === null) {
 			return $found;
 		}
 
+		$more = $this->unlocatedObjects(uuids: $unlocated);
+		if ($more === null) {
+			return $found;
+		}
+
+		return array_merge($found, $more);
+	}//end subjectObjects()
+
+	/**
+	 * The subject objects no locator found, read by uuid; null (logged) when the read failed.
+	 *
+	 * @param array<int, string> $uuids The unlocated uuids.
+	 *
+	 * @return array<mixed>|null
+	 */
+	private function unlocatedObjects(array $uuids): ?array {
 		try {
-			return array_merge($found, $this->objects->findMultiple(ids: $unlocated));
+			return $this->subjects->objects->findMultiple(ids: $uuids);
 		} catch (Throwable $failure) {
 			$this->logger->debug(
 				'[TaskInboxService] Could not resolve subject objects: ' . $failure->getMessage(),
-				['count' => count($unlocated)]
+				['count' => count($uuids)]
 			);
 
-			return $found;
+			return null;
 		}
-	}//end subjectObjects()
+	}//end unlocatedObjects()
 
 	/**
 	 * One subject's context row, read from its REAL serialised shape.
@@ -650,11 +687,7 @@ class TaskInboxService implements TaskInboxServiceInterface {
 	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
 	 */
 	private function contextRow(array $serialised): ?array {
-		$self = ($serialised['@self'] ?? null);
-		if (is_array($self) === false) {
-			$self = [];
-		}
-
+		$self = self::selfOf(serialised: $serialised);
 		$uuid = trim((string)($self['id'] ?? ($serialised['id'] ?? ($serialised['uuid'] ?? ''))));
 		if ($uuid === '') {
 			return null;
@@ -668,6 +701,22 @@ class TaskInboxService implements TaskInboxServiceInterface {
 			'identifier' => $this->subjectIdentifier(serialised: $serialised),
 		];
 	}//end contextRow()
+
+	/**
+	 * A serialised object's `@self` block, or an empty one.
+	 *
+	 * @param array<string, mixed> $serialised The serialised object.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function selfOf(array $serialised): array {
+		$self = ($serialised['@self'] ?? null);
+		if (is_array($self) === false) {
+			return [];
+		}
+
+		return $self;
+	}//end selfOf()
 
 	/**
 	 * The subject's own human number, such as a case number ("2026-0074"):

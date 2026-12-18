@@ -63,6 +63,7 @@ class ScheduledMessageSweepJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-the-scheduled-sweep-is-bounded-and-sends-once
 	 */
+	#[\Override]
 	protected function run(mixed $argument): void {
 		$now   = DateTimeImmutable::createFromInterface($this->time->getDateTime());
 		$tally = $this->sweep->run(attempt: new ClaimAttempt(worker: uniqid('sweep-', true), at: $now));

@@ -112,6 +112,7 @@ class TaskFormResolver implements TaskFormResolverInterface {
 	 *
 	 * @spec openspec/specs/flow-task-forms/spec.md#requirement-the-rendered-form-carries-the-declarations-required-flags-and-order
 	 */
+	#[\Override]
 	public function describe(TaskInterface $task): array {
 		return $this->surfaceOf(task: $task) + ['behaviours' => $this->behavioursOf(task: $task)];
 	}//end describe()

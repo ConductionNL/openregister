@@ -38,7 +38,6 @@ use OCA\OpenRegister\Db\MapperRegistrar;
 use OCA\OpenRegister\Db\PlatformMapperRegistrar;
 use OCA\OpenRegister\Db\ConfigurationMapperRegistrar;
 use OCA\OpenRegister\Db\ComplianceMapperRegistrar;
-use OCA\OpenRegister\Db\FilesMapperRegistrar;
 use OCA\OpenRegister\Db\IntegrationsMapperRegistrar;
 use OCA\OpenRegister\Db\ProcessesMapperRegistrar;
 use OCA\OpenRegister\Db\Register;
@@ -63,7 +62,10 @@ use OCA\OpenRegister\Service\ServiceBootstrap;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IBootstrap;
+use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCP\IContainer;
+use ReflectionProperty;
 use OCP\AppFramework\Http\ContentSecurityPolicy;
 use OCP\IAppConfig;
 use OCP\Security\IContentSecurityPolicyManager;
@@ -135,9 +137,10 @@ class Application extends App implements IBootstrap {
 	 *
 	 * @spec openspec/archive/retrofit-b2b-crossrefs-2026-04-28/tasks.md
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) The 33 *Registrar / *Bootstrap classes are stateless boot-time registration steps. Registration
+	 * @SuppressWarnings(PHPMD.StaticAccess) The 32 *Registrar / *Bootstrap classes are stateless boot-time registration steps. Registration
 	 * runs before the container can inject. WritePhase is a stateless helper over its arguments; there is nothing to inject.
 	 */
+	#[\Override]
 	public function register(IRegistrationContext $context): void {
 		include_once __DIR__ . '/../../vendor/autoload.php';
 		\OCA\OpenRegister\Service\WritePhase::stamp('or.register.in');
@@ -145,9 +148,33 @@ class Application extends App implements IBootstrap {
 		// Which release registered: RefuseInProcessUpdate stops an update that runs on another release's registrations (#11363).
 		RegisteredRelease::record(infoXml: __DIR__ . '/../../appinfo/info.xml');
 
-		// Old names of classes that moved to a component directory.
-		ClassAliasMap::fromFile()->apply(context: $context);
+		// Aliases go straight onto this app's container: Nextcloud's queue for them drains in quadratic time.
+		DirectServiceAliases::bind(container: $this->aliasContainer());
+		try {
+			// Old names of classes that moved to a component directory.
+			ClassAliasMap::fromFile()->apply(context: $context);
 
+			$this->registerComponents(context: $context);
+			$this->registerBindingsAndMappers(context: $context);
+			$this->registerProvidersAndListeners(context: $context);
+		} finally {
+			DirectServiceAliases::bind(container: null);
+		}
+
+		\OCA\OpenRegister\Service\WritePhase::stamp('or.register.out');
+	}//end register()
+
+	/**
+	 * Register the components' own registrars: feature toggles, app hosting, search,
+	 * files, MCP, notifications, context chat, bulk actions, flows and RBAC.
+	 *
+	 * @param IRegistrationContext $context The registration context
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) The registrars are stateless boot-time registration steps.
+	 */
+	private function registerComponents(IRegistrationContext $context): void {
 		FeatureToggleRegistrar::register(context: $context);
 		AppHostRegistrar::register(context: $context);
 		AppHostRegistrar::aliasOwnStoreController(context: $context);
@@ -158,11 +185,21 @@ class Application extends App implements IBootstrap {
 		NotificationsRegistrar::register(context: $context);
 		ContextChatRegistrar::register(context: $context);
 		BulkActionRegistrar::register(context: $context);
-
 		FlowRegistrar::register(context: $context);
 		RbacRegistrar::register(context: $context);
+	}//end registerComponents()
 
-		// The contracts other components type-hint, bound to their services.
+	/**
+	 * Bind the contracts other components type-hint to their services, then the
+	 * components' mappers.
+	 *
+	 * @param IRegistrationContext $context The registration context
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) The registrars are stateless boot-time registration steps.
+	 */
+	private function registerBindingsAndMappers(IRegistrationContext $context): void {
 		ContractBindingsRegistrar::register(context: $context);
 		PlatformServiceRegistrar::register(context: $context);
 		NotificationsServiceRegistrar::register(context: $context);
@@ -171,14 +208,25 @@ class Application extends App implements IBootstrap {
 		PlatformMapperRegistrar::register(context: $context);
 		ConfigurationMapperRegistrar::register(context: $context);
 		ComplianceMapperRegistrar::register(context: $context);
-		FilesMapperRegistrar::register(context: $context);
 		IntegrationsMapperRegistrar::register(context: $context);
 		ProcessesMapperRegistrar::register(context: $context);
+	}//end registerBindingsAndMappers()
 
+	/**
+	 * Register the middleware, the remaining mappers and the configuration services, then
+	 * the reference provider, the user migrator, the integrations, capabilities, object
+	 * sources, listeners, observability and the dashboard widget.
+	 *
+	 * @param IRegistrationContext $context The registration context
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) The registrars are stateless boot-time registration steps.
+	 */
+	private function registerProvidersAndListeners(IRegistrationContext $context): void {
 		MiddlewareRegistrar::register(context: $context);
 		MapperRegistrar::register(context: $context);
 		ConfigurationServiceRegistrar::register(context: $context);
-
 		$context->registerReferenceProvider(\OCA\OpenRegister\Reference\ObjectReferenceProvider::class);
 		// A user's saved views and watches leave and arrive with them; objects do not (platform-user-migrator).
 		$context->registerUserMigrator(\OCA\OpenRegister\Service\UserMigration\PersonalStateMigrator::class);
@@ -194,11 +242,32 @@ class Application extends App implements IBootstrap {
 		// registry client-side and mounts each leaf's `user-dashboard`
 		// widget — locked in over the 24-tile alternative because per-
 		// integration NC widgets would clutter the global dashboard.
-		$context->registerDashboardWidget(
-			\OCA\OpenRegister\Dashboard\IntegrationDashboardWidget::class
-		);
-		\OCA\OpenRegister\Service\WritePhase::stamp('or.register.out');
-	}//end register()
+		$context->registerDashboardWidget(\OCA\OpenRegister\Dashboard\IntegrationDashboardWidget::class);
+	}//end registerProvidersAndListeners()
+
+	/**
+	 * This app's container for {@see DirectServiceAliases}, or null when there is none to register on.
+	 *
+	 * A test may build this class without its constructor: its aliases then stay on the context.
+	 *
+	 * @return IContainer|null The app container.
+	 */
+	private function aliasContainer(): ?IContainer {
+		// Read the property, not getContainer(): Nextcloud's App declares it untyped, so an instance built
+		// without its constructor holds null there and getContainer()'s IAppContainer return type throws.
+		$property = new ReflectionProperty(App::class, 'container');
+		if ($property->isInitialized($this) === false) {
+			return null;
+		}
+
+		$container = $property->getValue($this);
+		if ($container instanceof IContainer === false) {
+			return null;
+		}
+
+		return $container;
+	}//end aliasContainer()
+
 
 	/**
 	 * Boot application components
@@ -213,16 +282,33 @@ class Application extends App implements IBootstrap {
 	 * AppDeclaredVerbs holds the process-wide verb catalogue source set at boot. WritePhase is a stateless helper over its arguments; there
 	 * is nothing to inject.
 	 */
+	#[\Override]
 	public function boot(IBootContext $context): void {
 		\OCA\OpenRegister\Service\WritePhase::stamp('or.boot.in');
 		// The deep link registry asks the apps for their links on its first
 		// read, not here: boot() runs on every Nextcloud request.
 		$server = $context->getServerContainer();
 
-		// Install the loaders for the built-in IntegrationProvider
-		// implementations and the leaf providers. Both run on the
-		// registry's first read, so a request that never reads it
-		// constructs none of them.
+		$this->bootRegistries(server: $server);
+		$this->relaxContentSecurityPolicy(server: $server);
+		\OCA\OpenRegister\Service\WritePhase::stamp('or.boot.out');
+	}//end boot()
+
+	/**
+	 * Install the loaders for the built-in IntegrationProvider implementations, the leaf
+	 * providers and the object sources, then the collaboration provider, federation and
+	 * the declared RBAC verbs.
+	 *
+	 * Both loaders run on the registry's first read, so a request that never reads it
+	 * constructs none of them.
+	 *
+	 * @param mixed $server Server container (passed in from boot()).
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) The registrars are stateless boot-time registration steps.
+	 */
+	private function bootRegistries($server): void {
 		IntegrationRegistrar::boot(server: $server);
 		IntegrationRegistrar::bootLeafRegistry(server: $server);
 		ObjectSourceRegistrar::boot(server: $server);
@@ -234,27 +320,28 @@ class Application extends App implements IBootstrap {
 			->registerResourceProvider(\OCA\OpenRegister\Collaboration\ObjectResourceProvider::class);
 		IntegrationRegistrar::bootFederation(server: $server);
 		RbacRegistrar::bootDeclaredVerbs(server: $server);
+	}//end bootRegistries()
 
-		// Allow GitHub-hosted avatars in img-src so the CnRoadmapItem
-		// component can render submitter faces alongside the issues
-		// surfaced by the github-issue-proxy. The browser refuses
-		// `<img src="https://avatars.githubusercontent.com/...">` under
-		// Nextcloud's default img-src ('self' data: blob:), leaving a
-		// broken-image glyph next to every roadmap card. Allowlisting
-		// the host here lifts the block instance-wide for any app that
-		// proxies GitHub issues through OpenRegister.
+	/**
+	 * Widen Nextcloud's default Content-Security-Policy where the app needs it.
+	 *
+	 * GitHub-hosted avatars in img-src, so the CnRoadmapItem component can render
+	 * submitter faces alongside the issues surfaced by the github-issue-proxy (the
+	 * browser refuses them under Nextcloud's default img-src 'self' data: blob:); the
+	 * PDOK and OpenStreetMap tiles the records map draws (geometry-on-a-map); and
+	 * `worker-src 'self'` for the Web Push Service Worker
+	 * (openregister-web-push-engine), whose script cannot carry the nonce of
+	 * Nextcloud's nonce-based script-src.
+	 *
+	 * @param mixed $server Server container (passed in from boot()).
+	 *
+	 * @return void
+	 */
+	private function relaxContentSecurityPolicy($server): void {
 		$this->relaxCspForGithubAvatars(server: $server);
-		// The records map draws PDOK and OpenStreetMap tiles (geometry-on-a-map).
 		$this->relaxCspForMapTiles(server: $server);
-
-		// Allow registering the Web Push Service Worker (openregister-web-push-engine).
-		// Nextcloud's default CSP uses a nonce-based script-src, which a Service
-		// Worker script cannot carry, so navigator.serviceWorker.register() is
-		// rejected with "violates the Content Security Policy". Adding
-		// `worker-src 'self'` lets the same-origin SW register.
 		$this->relaxCspForWebPushWorker(server: $server);
-		\OCA\OpenRegister\Service\WritePhase::stamp('or.boot.out');
-	}//end boot()
+	}//end relaxContentSecurityPolicy()
 
 	/**
 	 * Push an `img-src https://avatars.githubusercontent.com` allowlist

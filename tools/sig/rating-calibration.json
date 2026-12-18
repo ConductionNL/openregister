@@ -1,0 +1,21 @@
+{
+ "note": "A one-point calibration of tools/sig/check_sig_maintainability.py against the external maintainability scan. For each property: the rating the scan published for one snapshot (reference) and our raw estimate of the same snapshot (raw); tools/sig/calibrate_rating.py adds reference - raw to a new raw estimate. One snapshot cannot show whether the gap is constant, so the calibrated value is an indication, not a measurement. Recomputed on 2026-12-15 after the counting fit (tools/sig/estimator-fit-2026-12.md): PHP unit lines from signature to closing brace, file-level code as a unit, '??' as a decision point, and module fan-in per call site. Those changes follow the scan's own unit and fan-in lists, not these offsets; the offsets are still from that one snapshot.",
+ "reference": {
+  "source": "the external maintainability scan",
+  "snapshot": "c14c238",
+  "measured": "2026-11-12",
+  "recorded": "2026-12-15",
+  "raw_measured_with": "tools/sig/check_sig_maintainability.py report (lizard 1.24.3, jscpd 4.0.5, ScanUnitReader and call-level fan-in), run on 2026-12-15; the sigrid.yaml view, and the functional view with SIG_COMPONENTS_YAML=sigrid.components.yaml for the functional entanglement row"
+ },
+ "properties": {
+  "duplication": {"reference": 5.4, "raw": 4.98},
+  "unit_size": {"reference": 4.4, "raw": 4.5},
+  "unit_complexity": {"reference": 4.9, "raw": 4.94},
+  "unit_interfacing": {"reference": 4.5, "raw": 5.1},
+  "module_coupling": {"reference": 4.4, "raw": 4.19},
+  "component_entanglement": {"reference": 1.4, "raw": 4.17, "view": "the components sigrid.yaml declares (folders)"},
+  "component_entanglement_functional": {"reference": 1.1, "raw": 2.25, "view": "the functional areas of sigrid.components.yaml"},
+  "maintainability_p1": {"reference": 4.2, "raw": 4.31},
+  "maintainability_p-1": {"reference": 4.2, "raw": 4.24}
+ }
+}

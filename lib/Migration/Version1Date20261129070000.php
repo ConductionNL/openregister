@@ -69,6 +69,7 @@ class Version1Date20261129070000 extends TargetedMigrationStep {
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-audit-totals-read-from-a-covering-index/tasks.md#task-1
 	 */
+	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		$schema = $schemaClosure();
 		if ($schema->hasTable(self::TABLE) === false) {

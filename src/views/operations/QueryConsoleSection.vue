@@ -11,17 +11,19 @@
 	<section class="consoleSection queryConsole">
 		<h2>{{ t('openregister', 'Query console') }}</h2>
 		<p class="queryConsoleNote">
-			{{ t('openregister', 'Runs as the signed-in administrator, in the active organisation. Read only. At most 1,000 rows and 30 seconds. Every run is recorded.') }}
+			{{
+				t(
+					'openregister',
+					'Runs as the signed-in administrator, in the active organisation. Read only. At most 1,000 rows and 30 seconds. Every run is recorded.',
+				)
+			}}
 		</p>
 
 		<p class="queryConsoleLabel">
 			{{ t('openregister', 'GraphQL query') }}
 		</p>
 		<div class="queryConsoleEditor" data-test="query-editor">
-			<CodeMirror
-				v-model="query"
-				:basic="true"
-				:dark="dark" />
+			<CodeMirror v-model="query" :basic="true" :dark="dark" />
 		</div>
 
 		<p class="queryConsoleLabel">
@@ -42,10 +44,14 @@
 				@click="run">
 				{{ t('openregister', 'Run query') }}
 			</NcButton>
-			<NcButton :disabled="running || query.trim() === ''" @click="download('csv')">
+			<NcButton
+				:disabled="running || query.trim() === ''"
+				@click="download('csv')">
 				{{ t('openregister', 'Download CSV') }}
 			</NcButton>
-			<NcButton :disabled="running || query.trim() === ''" @click="download('json')">
+			<NcButton
+				:disabled="running || query.trim() === ''"
+				@click="download('json')">
 				{{ t('openregister', 'Download JSON') }}
 			</NcButton>
 		</div>
@@ -56,7 +62,12 @@
 
 		<template v-if="result !== null">
 			<p class="queryConsoleFacts">
-				{{ t('openregister', 'Rows: {count}. Duration: {duration} ms.', { count: rowCount, duration: durationMs }) }}
+				{{
+					t('openregister', 'Rows: {count}. Duration: {duration} ms.', {
+						count: rowCount,
+						duration: durationMs,
+					})
+				}}
 			</p>
 			<NcNoteCard v-if="truncated" type="warning">
 				{{ t('openregister', 'The result was cut off at 1,000 rows.') }}
@@ -98,6 +109,12 @@ import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcCheckboxRadioSwitch, NcNoteCard } from '@nextcloud/vue'
 import CodeMirror from 'vue-codemirror6'
 import { getTheme } from '../../services/getTheme.js'
+import {
+	downloadName,
+	failureMessage,
+	messageOf,
+	parseVariables,
+} from './queryConsoleRequest.js'
 import { tableOf } from './queryConsoleTable.js'
 
 /** The route a run posts to. */
@@ -166,7 +183,9 @@ export default {
 		 * @return {number} The count
 		 */
 		rowCount() {
-			return Number(this.result?.extensions?.rows ?? this.table?.rows.length ?? 0)
+			return Number(
+				this.result?.extensions?.rows ?? this.table?.rows.length ?? 0,
+			)
 		},
 
 		/**
@@ -218,17 +237,8 @@ export default {
 		 * @return {object|null} The body
 		 */
 		body() {
-			const text = this.variablesText.trim()
-			let variables = {}
-			if (text !== '') {
-				try {
-					variables = JSON.parse(text)
-				} catch {
-					variables = undefined
-				}
-			}
-
-			if (variables === undefined || variables === null || typeof variables !== 'object' || Array.isArray(variables)) {
+			const variables = parseVariables(this.variablesText)
+			if (variables === null) {
 				this.error = t('openregister', 'The variables are not valid JSON.')
 				return null
 			}
@@ -237,25 +247,25 @@ export default {
 		},
 
 		/**
-		 * The message a failed request or a result carries.
+		 * Name the message a result or a failed request carries.
 		 *
-		 * @param {object|null} payload The response body or GraphQL result
-		 * @return {string} The message, empty when there is none
+		 * @param {string} message The message
+		 * @return {void}
 		 */
-		messageOf(payload) {
-			if (Array.isArray(payload?.errors) && payload.errors.length > 0) {
-				return String(payload.errors[0]?.message ?? '')
-			}
-
-			return String(payload?.message ?? payload?.error ?? '')
+		couldNotRun(message) {
+			this.error = t('openregister', 'The query could not run: {message}', {
+				message,
+			})
 		},
 
 		/**
-		 * Run the query and show its result.
+		 * Send the request body while the console shows it is running, and name what went wrong.
 		 *
+		 * @param {(body: object) => Promise<void>} send Sends the body
+		 * @param {() => void} [onFailure] Called first when sending failed
 		 * @return {Promise<void>}
 		 */
-		async run() {
+		async request(send, onFailure = () => {}) {
 			this.error = ''
 			const body = this.body()
 			if (body === null) {
@@ -264,20 +274,45 @@ export default {
 
 			this.running = true
 			try {
-				const response = await axios.post(generateUrl(RUN_ROUTE), body)
-				this.result = response.data
-				const message = this.messageOf(response.data)
-				if (message !== '') {
-					this.error = t('openregister', 'The query could not run: {message}', { message })
-				}
+				await send(body)
 			} catch (failure) {
-				this.result = null
-				this.error = t('openregister', 'The query could not run: {message}', {
-					message: this.messageOf(failure?.response?.data) || String(failure?.message ?? ''),
-				})
+				await this.fail(failure, onFailure)
 			} finally {
 				this.running = false
 			}
+		},
+
+		/**
+		 * Undo what a failed request left, then name what went wrong.
+		 *
+		 * @param {object} failure The axios failure
+		 * @param {() => void} onFailure Undoes what the request left
+		 * @return {Promise<void>}
+		 */
+		async fail(failure, onFailure) {
+			onFailure()
+			this.couldNotRun(await failureMessage(failure))
+		},
+
+		/**
+		 * Run the query and show its result.
+		 *
+		 * @return {Promise<void>}
+		 */
+		async run() {
+			await this.request(
+				async (body) => {
+					const response = await axios.post(generateUrl(RUN_ROUTE), body)
+					this.result = response.data
+					const message = messageOf(response.data)
+					if (message !== '') {
+						this.couldNotRun(message)
+					}
+				},
+				() => {
+					this.result = null
+				},
+			)
 		},
 
 		/**
@@ -287,33 +322,14 @@ export default {
 		 * @return {Promise<void>}
 		 */
 		async download(format) {
-			this.error = ''
-			const body = this.body()
-			if (body === null) {
-				return
-			}
-
-			this.running = true
-			try {
-				const response = await axios.post(generateUrl(EXPORT_ROUTE), { ...body, format }, { responseType: 'blob' })
-				const disposition = String(response.headers?.['content-disposition'] ?? '')
-				const named = disposition.match(/filename="?([^";]+)"?/)
-				this.save(response.data, named !== null ? named[1] : `query.${format}`)
-			} catch (failure) {
-				let payload = failure?.response?.data
-				if (typeof payload?.text === 'function') {
-					try {
-						payload = JSON.parse(await payload.text())
-					} catch {
-						payload = null
-					}
-				}
-				this.error = t('openregister', 'The query could not run: {message}', {
-					message: this.messageOf(payload) || String(failure?.message ?? ''),
-				})
-			} finally {
-				this.running = false
-			}
+			await this.request(async (body) => {
+				const response = await axios.post(
+					generateUrl(EXPORT_ROUTE),
+					{ ...body, format },
+					{ responseType: 'blob' },
+				)
+				this.save(response.data, downloadName(response, format))
+			})
 		},
 
 		/**

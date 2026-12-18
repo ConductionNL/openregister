@@ -70,6 +70,7 @@ class ApprovalChainAdvanceListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/approval-workflow/spec.md#req-010
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof TaskSequenceCompletedEvent) === false) {
 			return;

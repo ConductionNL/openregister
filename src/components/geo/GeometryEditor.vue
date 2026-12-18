@@ -33,7 +33,11 @@ import { translate as t } from '@nextcloud/l10n'
  * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-001-a-geometry-is-validated-on-save
  */
 import { NcTextArea } from '@nextcloud/vue'
-import { drawnGeometry, drawShapes, parseGeometryText } from '../../services/geo/geometryValue.js'
+import {
+	drawnGeometry,
+	drawShapes,
+	parseGeometryText,
+} from '../../services/geo/geometryValue.js'
 import { loadLeaflet } from '../../services/geo/leaflet.js'
 import { defaultBaseLayer, tileUrl } from '../../services/geo/mapData.js'
 
@@ -117,7 +121,9 @@ export default {
 			this.text = text
 			const parsed = parseGeometryText(text)
 			if (parsed.error !== '') {
-				this.error = t('openregister', 'That is not valid JSON: {reason}', { reason: parsed.error })
+				this.error = t('openregister', 'That is not valid JSON: {reason}', {
+					reason: parsed.error,
+				})
 				return
 			}
 			this.error = ''
@@ -161,18 +167,40 @@ export default {
 			}
 			this.map = L.map(this.$refs.mapContainer).setView([52.1, 5.3], 7)
 			const layer = defaultBaseLayer()
-			L.tileLayer(tileUrl(layer), { attribution: layer.label, maxZoom: 19 }).addTo(this.map)
+			L.tileLayer(tileUrl(layer), {
+				attribution: layer.label,
+				maxZoom: 19,
+			}).addTo(this.map)
 			this.drawnLayer = new L.FeatureGroup().addTo(this.map)
-			if (L.Control && L.Control.Draw) {
-				const shapes = drawShapes(this.geoType)
-				this.map.addControl(new L.Control.Draw({
-					draw: { ...shapes, rectangle: false, circle: false, circlemarker: false },
-					edit: { featureGroup: this.drawnLayer },
-				}))
-				this.map.on(L.Draw.Event.CREATED, (event) => this.onDrawn(event.layer))
-				this.map.on(L.Draw.Event.DELETED, () => this.onDeleted())
-			}
+			this.addDrawControl(L)
 			this.showValue()
+		},
+
+		/**
+		 * Add the draw control for the shapes the property's format allows,
+		 * when the draw plugin is loaded.
+		 *
+		 * @param {object} L The Leaflet library.
+		 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-001-a-geometry-is-validated-on-save
+		 */
+		addDrawControl(L) {
+			if (!L.Control || !L.Control.Draw) {
+				return
+			}
+			const shapes = drawShapes(this.geoType)
+			this.map.addControl(
+				new L.Control.Draw({
+					draw: {
+						...shapes,
+						rectangle: false,
+						circle: false,
+						circlemarker: false,
+					},
+					edit: { featureGroup: this.drawnLayer },
+				}),
+			)
+			this.map.on(L.Draw.Event.CREATED, (event) => this.onDrawn(event.layer))
+			this.map.on(L.Draw.Event.DELETED, () => this.onDeleted())
 		},
 
 		/**
@@ -185,11 +213,22 @@ export default {
 			}
 			this.drawnLayer.clearLayers()
 			const value = parseGeometryText(this.text).value
-			if (value === null) {
-				return
+			if (value !== null) {
+				this.drawValue(L, value)
 			}
+		},
+
+		/**
+		 * Draw a geometry on the map and fit the map to it.
+		 *
+		 * @param {object} L The Leaflet library.
+		 * @param {object} value The GeoJSON geometry.
+		 */
+		drawValue(L, value) {
 			try {
-				L.geoJSON(value).eachLayer((shape) => this.drawnLayer.addLayer(shape))
+				L.geoJSON(value).eachLayer((shape) =>
+					this.drawnLayer.addLayer(shape),
+				)
 				const bounds = this.drawnLayer.getBounds()
 				if (bounds.isValid()) {
 					this.map.fitBounds(bounds, { padding: [24, 24], maxZoom: 16 })

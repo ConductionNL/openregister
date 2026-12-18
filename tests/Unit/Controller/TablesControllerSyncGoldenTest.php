@@ -35,6 +35,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\Register
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Service\RegisterScopedSchemaResolvers
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class TablesControllerSyncGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/tables-sync-golden.json';

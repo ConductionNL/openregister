@@ -8,7 +8,10 @@
 import axios from '@nextcloud/axios'
 import AccessLinkPage from '../../views/accessLink/AccessLinkPage.vue'
 import ObjectAccessLinks from './ObjectAccessLinks.vue'
-import SubjectAccessLinks, { SUBJECT_TYPES, subjectTexts } from './SubjectAccessLinks.vue'
+import SubjectAccessLinks, {
+	SUBJECT_TYPES,
+	subjectTexts,
+} from './SubjectAccessLinks.vue'
 
 jest.mock('@nextcloud/vue', () => ({
 	__esModule: true,
@@ -93,7 +96,12 @@ describe('SubjectAccessLinks (#4061)', () => {
 			allLinks: [
 				{ id: 1, subjectType: 'object', subjectId: '12' },
 				{ id: 2, subjectType: 'view', subjectId: '12' },
-				{ id: 3, subjectType: 'view', subjectId: '12', revokedAt: '2026-09-01' },
+				{
+					id: 3,
+					subjectType: 'view',
+					subjectId: '12',
+					revokedAt: '2026-09-01',
+				},
 			],
 		}
 		expect(
@@ -105,17 +113,26 @@ describe('SubjectAccessLinks (#4061)', () => {
 		['object', 'uuid-1', 'uuid-1'],
 		['view', 12, '12'],
 		['file', 'uuid-1/345', 'uuid-1/345'],
-	])('mints a link over a %s with that subject', async (subjectType, subjectId, sent) => {
-		axios.post.mockResolvedValueOnce({ data: { id: 9, url: 'u', pageUrl: 'p' } })
-		const ctx = panel(subjectType, subjectId)
-		await ctx.create()
-		expect(axios.post).toHaveBeenCalledTimes(1)
-		const [url, body] = axios.post.mock.calls[0]
-		expect(url).toBe('/apps/openregister/api/v1/access-links')
-		expect([body.subjectType, body.subjectId, body.capabilities]).toEqual([subjectType, sent, ['read']])
-		expect(ctx.created).toEqual({ id: 9, url: 'u', pageUrl: 'p' })
-		expect(ctx.load).toHaveBeenCalledTimes(1)
-	})
+	])(
+		'mints a link over a %s with that subject',
+		async (subjectType, subjectId, sent) => {
+			axios.post.mockResolvedValueOnce({
+				data: { id: 9, url: 'u', pageUrl: 'p' },
+			})
+			const ctx = panel(subjectType, subjectId)
+			await ctx.create()
+			expect(axios.post).toHaveBeenCalledTimes(1)
+			const [url, body] = axios.post.mock.calls[0]
+			expect(url).toBe('/apps/openregister/api/v1/access-links')
+			expect([body.subjectType, body.subjectId, body.capabilities]).toEqual([
+				subjectType,
+				sent,
+				['read'],
+			])
+			expect(ctx.created).toEqual({ id: 9, url: 'u', pageUrl: 'p' })
+			expect(ctx.load).toHaveBeenCalledTimes(1)
+		},
+	)
 
 	it('accepts exactly the subject types the server knows', () => {
 		const { validator } = SubjectAccessLinks.props.subjectType
@@ -130,12 +147,23 @@ describe('SubjectAccessLinks (#4061)', () => {
 		expect(subjectTexts('view').intro).toContain('access to this view.')
 		expect(subjectTexts('file').intro).toContain('access to this file.')
 	})
+
+	it('falls back to the object texts for any other subject type', () => {
+		expect(subjectTexts('register')).toEqual(subjectTexts('object'))
+		expect(subjectTexts(undefined)).toEqual(subjectTexts('object'))
+		expect(subjectTexts('constructor')).toEqual(subjectTexts('object'))
+	})
 })
 
 describe('ObjectAccessLinks (#4061)', () => {
 	it('stays the object tab: one object uuid, handed on as an object subject', () => {
-		expect(ObjectAccessLinks.props.objectId).toEqual({ type: String, required: true })
-		expect(ObjectAccessLinks.components.SubjectAccessLinks).toBe(SubjectAccessLinks)
+		expect(ObjectAccessLinks.props.objectId).toEqual({
+			type: String,
+			required: true,
+		})
+		expect(ObjectAccessLinks.components.SubjectAccessLinks).toBe(
+			SubjectAccessLinks,
+		)
 	})
 })
 

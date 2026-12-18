@@ -100,12 +100,17 @@ let privateRowId: string | null = null
  * @param registerId The register.
  * @return The row ids.
  */
-async function listedRows(context: APIRequestContext, registerId: number | null): Promise<string[]> {
-	const listed = await context.get(`${API}/objects/${registerId}/${schemaId}?_limit=100`)
+async function listedRows(
+	context: APIRequestContext,
+	registerId: number | null,
+): Promise<string[]> {
+	const listed = await context.get(
+		`${API}/objects/${registerId}/${schemaId}?_limit=100`,
+	)
 	expect(listed.status(), `listing failed: ${await listed.text()}`).toBe(200)
 
-	return ((await listed.json()).results ?? []).map(
-		(row: Record<string, any>) => String(row['@self']?.id ?? row.id ?? row.uuid),
+	return ((await listed.json()).results ?? []).map((row: Record<string, any>) =>
+		String(row['@self']?.id ?? row.id ?? row.uuid),
 	)
 }
 
@@ -190,7 +195,9 @@ async function createOrganisationFor(name: string, user: string): Promise<string
 async function insideA<T>(work: () => Promise<T>): Promise<T> {
 	const before = await admin.get(`${API}/organisations/active`)
 	const adminActive = (await before.json())?.activeOrganisation?.uuid ?? null
-	await admin.post(`${API}/organisations/${orgA}/join`, { data: { userId: ADMIN } })
+	await admin.post(`${API}/organisations/${orgA}/join`, {
+		data: { userId: ADMIN },
+	})
 	await admin.post(`${API}/organisations/${orgA}/set-active`)
 	try {
 		return await work()
@@ -198,7 +205,9 @@ async function insideA<T>(work: () => Promise<T>): Promise<T> {
 		if (adminActive !== null && adminActive !== orgA) {
 			await admin.post(`${API}/organisations/${adminActive}/set-active`)
 		}
-		await admin.post(`${API}/organisations/${orgA}/leave`, { data: { userId: ADMIN } })
+		await admin.post(`${API}/organisations/${orgA}/leave`, {
+			data: { userId: ADMIN },
+		})
 	}
 }
 
@@ -208,7 +217,11 @@ test.describe('shared master data across legal entities', () => {
 	test.beforeAll(async () => {
 		admin = await pwRequest.newContext({
 			baseURL: BASE,
-			httpCredentials: { username: ADMIN, password: ADMIN_PASS, send: 'always' },
+			httpCredentials: {
+				username: ADMIN,
+				password: ADMIN_PASS,
+				send: 'always',
+			},
 			extraHTTPHeaders: {
 				'OCS-APIRequest': 'true',
 				Accept: 'application/json',
@@ -331,20 +344,34 @@ test.describe('shared master data across legal entities', () => {
 			data: { userId: ADMIN },
 		})
 		if (!leftA.ok()) {
-			console.warn(`[shared-master-data] the admin leaving A answered ${leftA.status()}`)
+			console.warn(
+				`[shared-master-data] the admin leaving A answered ${leftA.status()}`,
+			)
 		}
 
 		// A's rows, written by A's own user inside A.
-		const row = await asA.post(`${API}/objects/${sharedRegisterId}/${schemaId}`, {
-			data: { value: 'AB', label: `Afvalbak ${RUN}` },
-		})
-		expect(row.status(), `A writing its code failed: ${await row.text()}`).toBeLessThanOrEqual(201)
+		const row = await asA.post(
+			`${API}/objects/${sharedRegisterId}/${schemaId}`,
+			{
+				data: { value: 'AB', label: `Afvalbak ${RUN}` },
+			},
+		)
+		expect(
+			row.status(),
+			`A writing its code failed: ${await row.text()}`,
+		).toBeLessThanOrEqual(201)
 		sharedRowId = String((await row.json())['@self']?.id)
 
-		const own = await asA.post(`${API}/objects/${privateRegisterId}/${schemaId}`, {
-			data: { value: 'PR', label: `Prive ${RUN}` },
-		})
-		expect(own.status(), `A writing its private row failed: ${await own.text()}`).toBeLessThanOrEqual(201)
+		const own = await asA.post(
+			`${API}/objects/${privateRegisterId}/${schemaId}`,
+			{
+				data: { value: 'PR', label: `Prive ${RUN}` },
+			},
+		)
+		expect(
+			own.status(),
+			`A writing its private row failed: ${await own.text()}`,
+		).toBeLessThanOrEqual(201)
 		privateRowId = String((await own.json())['@self']?.id)
 	})
 
@@ -359,15 +386,23 @@ test.describe('shared master data across legal entities', () => {
 		// over if a later step fails.
 		await insideA(async () => {
 			if (sharedRegisterId !== null) {
-				const unshare = await admin.put(`${API}/registers/${sharedRegisterId}`, {
-					data: { sharedWith: [] },
-				})
+				const unshare = await admin.put(
+					`${API}/registers/${sharedRegisterId}`,
+					{
+						data: { sharedWith: [] },
+					},
+				)
 				if (!unshare.ok()) warn('unshare', unshare.status())
 			}
 
-			for (const [registerId, rowId] of [[sharedRegisterId, sharedRowId], [privateRegisterId, privateRowId]] as const) {
+			for (const [registerId, rowId] of [
+				[sharedRegisterId, sharedRowId],
+				[privateRegisterId, privateRowId],
+			] as const) {
 				if (registerId === null || rowId === null) continue
-				const del = await admin.delete(`${API}/objects/${registerId}/${schemaId}/${rowId}`)
+				const del = await admin.delete(
+					`${API}/objects/${registerId}/${schemaId}/${rowId}`,
+				)
 				if (!del.ok()) warn(`row ${rowId} delete`, del.status())
 			}
 
@@ -382,7 +417,9 @@ test.describe('shared master data across legal entities', () => {
 				const del = await admin.delete(`${API}/registers/${id}`)
 				if (!del.ok()) warn(`register ${id} delete`, del.status())
 			}
-		}).catch((e) => console.warn(`[shared-master-data] teardown inside A failed: ${e}`))
+		}).catch((e) =>
+			console.warn(`[shared-master-data] teardown inside A failed: ${e}`),
+		)
 
 		for (const org of [orgA, orgB, orgC]) {
 			if (org === null) continue
@@ -413,9 +450,11 @@ test.describe('shared master data across legal entities', () => {
 	})
 
 	test('an administrator declares B a consumer and the declaration is stored, not dropped', async () => {
-		const declared = await insideA(() => admin.put(`${API}/registers/${sharedRegisterId}`, {
-			data: { sharedWith: [orgB] },
-		}))
+		const declared = await insideA(() =>
+			admin.put(`${API}/registers/${sharedRegisterId}`, {
+				data: { sharedWith: [orgB] },
+			}),
+		)
 		expect(
 			declared.status(),
 			`declaring the share failed: ${await declared.text()}`,
@@ -441,16 +480,21 @@ test.describe('shared master data across legal entities', () => {
 	})
 
 	test("a user of B cannot write the holder's row, and the refusal names the holder", async () => {
-		const refused = await asB.put(`${API}/objects/${sharedRegisterId}/${schemaId}/${sharedRowId}`, {
-			data: { value: 'AB', label: `Rewritten by B ${RUN}` },
-		})
+		const refused = await asB.put(
+			`${API}/objects/${sharedRegisterId}/${schemaId}/${sharedRowId}`,
+			{
+				data: { value: 'AB', label: `Rewritten by B ${RUN}` },
+			},
+		)
 
 		expect(refused.status()).toBe(403)
 		expect(await refused.text()).toContain(ORG_A_NAME)
 
 		// A refusal that also has to leave the row alone. A 403 returned after
 		// the write landed would pass the status assertion and be the worse bug.
-		const reread = await asA.get(`${API}/objects/${sharedRegisterId}/${schemaId}/${sharedRowId}`)
+		const reread = await asA.get(
+			`${API}/objects/${sharedRegisterId}/${schemaId}/${sharedRowId}`,
+		)
 		expect((await reread.json()).label).toBe(`Afvalbak ${RUN}`)
 	})
 

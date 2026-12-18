@@ -83,12 +83,20 @@ describe('Dialogs', () => {
 	it('mounts the Translate dialog with what the object page handed it, and passes the answer back', async () => {
 		const onTranslated = jest.fn()
 		navigationStore.dialog = 'bulkTranslate'
-		navigationStore.transferData = { uuid: 'uuid-1', languages: ['nl', 'en'], onTranslated }
+		navigationStore.transferData = {
+			uuid: 'uuid-1',
+			languages: ['nl', 'en'],
+			onTranslated,
+		}
 		const wrapper = mount(Dialogs)
 		await nextTick()
 
 		const dialog = wrapper.findComponent({ name: 'BulkTranslateDialog' })
-		expect(dialog.props()).toEqual({ open: true, uuid: 'uuid-1', languages: ['nl', 'en'] })
+		expect(dialog.props()).toEqual({
+			open: true,
+			uuid: 'uuid-1',
+			languages: ['nl', 'en'],
+		})
 		const answer = { to: 'en', translated: { title: 'Permit' }, skipped: {} }
 		dialog.vm.$emit('translated', answer)
 		await nextTick()

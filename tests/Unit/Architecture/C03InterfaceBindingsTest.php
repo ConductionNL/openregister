@@ -33,8 +33,6 @@ use OCA\OpenRegister\Service\Rbac\ReachRevocationService;
 use OCA\OpenRegister\Service\Rbac\ReachRevocationServiceInterface;
 use OCA\OpenRegister\Service\Rbac\ScopeAudit;
 use OCA\OpenRegister\Service\Rbac\ScopeAuditInterface;
-use OCA\OpenRegister\Service\UserService;
-use OCA\OpenRegister\Service\UserServiceInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
@@ -63,7 +61,6 @@ final class C03InterfaceBindingsTest extends TestCase {
 		PermissionReportScope::class => [PermissionReportScopeInterface::class, CoreServiceBindings::class],
 		ReachRevocationService::class => [ReachRevocationServiceInterface::class, CoreServiceBindings::class],
 		ScopeAudit::class => [ScopeAuditInterface::class, CoreServiceBindings::class],
-		UserService::class => [UserServiceInterface::class, CoreServiceBindings::class],
 	];
 
 	/**

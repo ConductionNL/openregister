@@ -27,9 +27,35 @@
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import { defineStore } from 'pinia'
-import { failureText as errorText, whileLoading } from './loadingState.js'
+import { whileLoading } from './loadingState.js'
 
 const API_BASE = generateUrl('/apps/openregister/api/v1')
+
+// The lowest-quality objects listing: its path, state names, fallback error text and log tag.
+const LOW_QUALITY_LISTING = {
+	path: 'quality',
+	keys: {
+		items: 'lowQualityObjects',
+		total: 'lowQualityTotal',
+		limit: 'lowQualityLimit',
+		offset: 'lowQualityOffset',
+	},
+	failure: 'Failed to fetch lowest-quality objects',
+	tag: '[quality.fetchLowQualityObjects]',
+}
+
+// The duplicate candidates listing: its path, state names, fallback error text and log tag.
+const DUPLICATES_LISTING = {
+	path: 'duplicates',
+	keys: {
+		items: 'duplicates',
+		total: 'duplicatesTotal',
+		limit: 'duplicatesLimit',
+		offset: 'duplicatesOffset',
+	},
+	failure: 'Failed to fetch duplicate candidates',
+	tag: '[quality.fetchDuplicates]',
+}
 
 /**
  * Read one page of a (register, schema)-scoped listing into the store.
@@ -62,6 +88,48 @@ async function readScopedPage(store, page) {
 			return data
 		},
 	})
+}
+
+/**
+ * Send one request with the store's loading flag raised; a failure is stored,
+ * logged under the action's tag and rethrown.
+ *
+ * @param {object} store The quality store.
+ * @param {{send: function(): Promise<object>, failure: string, tag: string, keep: (function(unknown): unknown|undefined)}} request
+ *     What sends the request, the fallback error text, the log tag and, optionally,
+ *     what stores the answer's data and gives the result.
+ * @return {Promise<unknown>} The answer's data, or what `keep` made of it.
+ * @spec exclude Client-side loading and error state around API passthroughs.
+ */
+function sendRequest(store, request) {
+	const keep = request.keep ?? ((data) => data)
+	return whileLoading(store, {
+		failure: request.failure,
+		log: (e) => console.error(request.tag, e),
+		run: async () => keep((await request.send()).data),
+	})
+}
+
+/**
+ * The path of object references below the API, each one URL-encoded.
+ *
+ * @param {...(string|number)} refs The register, schema, object or other references.
+ * @return {string} The references joined by slashes.
+ * @spec exclude Client-side building of an API path.
+ */
+function refPath(...refs) {
+	return refs.map((ref) => encodeURIComponent(ref)).join('/')
+}
+
+/**
+ * The list a selector read answers: under `results`, or the answer itself.
+ *
+ * @param {unknown} data The answer.
+ * @return {Array<object>} The list.
+ * @spec exclude Client-side read of a selector answer.
+ */
+function selectorList(data) {
+	return data?.results ?? data ?? []
 }
 
 /**
@@ -288,21 +356,18 @@ export const useQualityStore = defineStore('quality', {
 		 * @spec exclude API passthrough to GET /api/registers?_extend[]=schemas (selector data source)
 		 */
 		async fetchRegisters() {
-			this.loading = true
-			this.error = null
-			try {
-				const response = await axios.get(`${API_BASE}/registers`, {
-					params: { '_extend[]': 'schemas' },
-				})
-				this.registers = response.data?.results ?? response.data ?? []
-				return this.registers
-			} catch (e) {
-				this.error = errorText(e, 'Failed to fetch registers')
-				console.error('[quality.fetchRegisters]', e)
-				throw e
-			} finally {
-				this.loading = false
-			}
+			return sendRequest(this, {
+				failure: 'Failed to fetch registers',
+				tag: '[quality.fetchRegisters]',
+				send: () =>
+					axios.get(`${API_BASE}/registers`, {
+						params: { '_extend[]': 'schemas' },
+					}),
+				keep: (data) => {
+					this.registers = selectorList(data)
+					return this.registers
+				},
+			})
 		},
 
 		/**
@@ -316,21 +381,18 @@ export const useQualityStore = defineStore('quality', {
 				this.schemas = []
 				return this.schemas
 			}
-			this.loading = true
-			this.error = null
-			try {
-				const response = await axios.get(
-					`${API_BASE}/registers/${encodeURIComponent(registerId)}/schemas`,
-				)
-				this.schemas = response.data?.results ?? response.data ?? []
-				return this.schemas
-			} catch (e) {
-				this.error = errorText(e, 'Failed to fetch schemas')
-				console.error('[quality.fetchSchemasForRegister]', e)
-				throw e
-			} finally {
-				this.loading = false
-			}
+			return sendRequest(this, {
+				failure: 'Failed to fetch schemas',
+				tag: '[quality.fetchSchemasForRegister]',
+				send: () =>
+					axios.get(
+						`${API_BASE}/registers/${refPath(registerId)}/schemas`,
+					),
+				keep: (data) => {
+					this.schemas = selectorList(data)
+					return this.schemas
+				},
+			})
 		},
 
 		/**
@@ -343,72 +405,51 @@ export const useQualityStore = defineStore('quality', {
 		 */
 		async fetchQualityStats(register, schema) {
 			if (!register || !schema) return null
-			this.loading = true
-			this.error = null
-			try {
-				const response = await axios.get(
-					`${API_BASE}/objects/quality/${encodeURIComponent(register)}/${encodeURIComponent(schema)}/stats`,
-				)
-				this.qualityStats = response.data ?? null
-				return this.qualityStats
-			} catch (e) {
-				this.error = errorText(e, 'Failed to fetch quality statistics')
-				console.error('[quality.fetchQualityStats]', e)
-				throw e
-			} finally {
-				this.loading = false
-			}
+			return sendRequest(this, {
+				failure: 'Failed to fetch quality statistics',
+				tag: '[quality.fetchQualityStats]',
+				send: () =>
+					axios.get(
+						`${API_BASE}/objects/quality/${refPath(register, schema)}/stats`,
+					),
+				keep: (data) => {
+					this.qualityStats = data ?? null
+					return this.qualityStats
+				},
+			})
 		},
 
 		/**
 		 * Fetch the lowest-quality object listing (paginated).
 		 *
-		 * @param {string|number} register Register reference.
-		 * @param {string|number} schema   Schema reference.
+		 * @param {{register: string|number, schema: string|number}} scope Register and schema references.
 		 * @param {object} params { limit, offset, qualityStatus, sort, order }
 		 * @spec openspec/specs/mdm-frontend/spec.md#requirement-data-quality-dashboard
 		 */
-		async fetchLowQualityObjects(register, schema, params = {}) {
+		async fetchLowQualityObjects({ register, schema }, params = {}) {
 			if (!register || !schema) return { items: [], total: 0 }
 			return readScopedPage(this, {
-				path: 'quality',
+				...LOW_QUALITY_LISTING,
 				register,
 				schema,
 				params,
-				keys: {
-					items: 'lowQualityObjects',
-					total: 'lowQualityTotal',
-					limit: 'lowQualityLimit',
-					offset: 'lowQualityOffset',
-				},
-				failure: 'Failed to fetch lowest-quality objects',
-				tag: '[quality.fetchLowQualityObjects]',
 			})
 		},
 
 		/**
 		 * Fetch duplicate-candidate pairs (paginated, read-only).
 		 *
-		 * @param {string|number} register Register reference.
-		 * @param {string|number} schema   Schema reference.
+		 * @param {{register: string|number, schema: string|number}} scope Register and schema references.
 		 * @param {object} params { limit, offset, threshold }
 		 * @spec openspec/specs/mdm-frontend/spec.md#requirement-duplicate-candidates-view-read-only
 		 */
-		async fetchDuplicates(register, schema, params = {}) {
+		async fetchDuplicates({ register, schema }, params = {}) {
 			if (!register || !schema) return { items: [], total: 0 }
 			return readScopedPage(this, {
-				path: 'duplicates',
+				...DUPLICATES_LISTING,
 				register,
 				schema,
 				params,
-				keys: {
-					items: 'duplicates',
-					total: 'duplicatesTotal',
-					limit: 'duplicatesLimit',
-					offset: 'duplicatesOffset',
-				},
-				failure: 'Failed to fetch duplicate candidates',
-				tag: '[quality.fetchDuplicates]',
 			})
 		},
 
@@ -418,12 +459,11 @@ export const useQualityStore = defineStore('quality', {
 		 * endpoint (ADR-022 — reuses the generic object list, does not
 		 * re-implement object fetching).
 		 *
-		 * @param {string|number} register Register reference.
-		 * @param {string|number} schema   Schema reference.
+		 * @param {{register: string|number, schema: string|number}} scope Register and schema references.
 		 * @param {object} params { limit, offset, sort, order }
 		 * @spec openspec/specs/mdm-frontend/spec.md#requirement-master-entity-list-with-golden-record-detail
 		 */
-		async fetchMasterEntities(register, schema, params = {}) {
+		async fetchMasterEntities({ register, schema }, params = {}) {
 			if (!register || !schema) return { results: [], total: 0 }
 			return whileLoading(this, {
 				failure: 'Failed to fetch master entities',
@@ -446,28 +486,24 @@ export const useQualityStore = defineStore('quality', {
 		 * Fetch a single master entity's golden record (including its
 		 * materialised `attributeProvenance` map) for the detail panel.
 		 *
-		 * @param {string|number} register Register reference.
-		 * @param {string|number} schema   Schema reference.
-		 * @param {string|number} id       Object id/uuid.
+		 * @param {{register: string|number, schema: string|number, id: string|number}} object
+		 *     Register and schema references and the object id/uuid.
 		 * @spec openspec/specs/mdm-frontend/spec.md#requirement-master-entity-list-with-golden-record-detail
 		 */
-		async fetchGoldenRecord(register, schema, id) {
+		async fetchGoldenRecord({ register, schema, id }) {
 			if (!register || !schema || !id) return null
-			this.loading = true
-			this.error = null
-			try {
-				const response = await axios.get(
-					`${API_BASE}/objects/${encodeURIComponent(register)}/${encodeURIComponent(schema)}/${encodeURIComponent(id)}`,
-				)
-				this.goldenRecord = response.data ?? null
-				return this.goldenRecord
-			} catch (e) {
-				this.error = errorText(e, 'Failed to fetch golden record')
-				console.error('[quality.fetchGoldenRecord]', e)
-				throw e
-			} finally {
-				this.loading = false
-			}
+			return sendRequest(this, {
+				failure: 'Failed to fetch golden record',
+				tag: '[quality.fetchGoldenRecord]',
+				send: () =>
+					axios.get(
+						`${API_BASE}/objects/${refPath(register, schema, id)}`,
+					),
+				keep: (data) => {
+					this.goldenRecord = data ?? null
+					return this.goldenRecord
+				},
+			})
 		},
 
 		/**
@@ -504,21 +540,12 @@ export const useQualityStore = defineStore('quality', {
 		 * @spec openspec/specs/mdm-merge-ui/spec.md#requirement-merge-wizard-previews-the-post-merge-golden-record-before-executing
 		 */
 		async previewMerge(from, into) {
-			this.loading = true
-			this.error = null
-			try {
-				const response = await axios.post(
-					`${API_BASE}/objects/merge/preview`,
-					{ from, into },
-				)
-				return response.data
-			} catch (e) {
-				this.error = errorText(e, 'Failed to preview merge')
-				console.error('[quality.previewMerge]', e)
-				throw e
-			} finally {
-				this.loading = false
-			}
+			return sendRequest(this, {
+				failure: 'Failed to preview merge',
+				tag: '[quality.previewMerge]',
+				send: () =>
+					axios.post(`${API_BASE}/objects/merge/preview`, { from, into }),
+			})
 		},
 
 		/**
@@ -526,27 +553,22 @@ export const useQualityStore = defineStore('quality', {
 		 * survivor, and persist a `mergeOperation` row. Thin wrapper over the
 		 * merge engine's execute endpoint.
 		 *
-		 * @param {string|number} from   Merged-away object id.
-		 * @param {string|number} into   Surviving object id.
-		 * @param {string}        reason Steward-supplied merge reason.
+		 * @param {{from: string|number, into: string|number, reason: string}} merge
+		 *     The merged-away object id, the surviving object id and the
+		 *     steward-supplied merge reason.
 		 * @spec openspec/specs/mdm-merge-ui/spec.md#requirement-merge-wizard-captures-a-reason-and-executes-an-auditable-merge
 		 */
-		async executeMerge(from, into, reason) {
-			this.loading = true
-			this.error = null
-			try {
-				const response = await axios.post(
-					`${API_BASE}/objects/merge/execute`,
-					{ from, into, reason },
-				)
-				return response.data
-			} catch (e) {
-				this.error = errorText(e, 'Failed to execute merge')
-				console.error('[quality.executeMerge]', e)
-				throw e
-			} finally {
-				this.loading = false
-			}
+		async executeMerge({ from, into, reason }) {
+			return sendRequest(this, {
+				failure: 'Failed to execute merge',
+				tag: '[quality.executeMerge]',
+				send: () =>
+					axios.post(`${API_BASE}/objects/merge/execute`, {
+						from,
+						into,
+						reason,
+					}),
+			})
 		},
 
 		/**
@@ -589,20 +611,12 @@ export const useQualityStore = defineStore('quality', {
 		 * @spec openspec/specs/mdm-merge-ui/spec.md#requirement-steward-reverses-a-merge-within-its-reversal-window
 		 */
 		async reverseMerge(id) {
-			this.loading = true
-			this.error = null
-			try {
-				const response = await axios.post(
-					`${API_BASE}/objects/merge/${encodeURIComponent(id)}/reverse`,
-				)
-				return response.data
-			} catch (e) {
-				this.error = errorText(e, 'Failed to reverse merge')
-				console.error('[quality.reverseMerge]', e)
-				throw e
-			} finally {
-				this.loading = false
-			}
+			return sendRequest(this, {
+				failure: 'Failed to reverse merge',
+				tag: '[quality.reverseMerge]',
+				send: () =>
+					axios.post(`${API_BASE}/objects/merge/${refPath(id)}/reverse`),
+			})
 		},
 
 		/**
@@ -611,28 +625,22 @@ export const useQualityStore = defineStore('quality', {
 		 * (#E). The endpoint triggers a recompute server-side; the caller is
 		 * responsible for refreshing the golden record afterwards.
 		 *
-		 * @param {string|number} id        Master object id/uuid.
-		 * @param {string} attribute        Attribute name to override.
-		 * @param {*} value                 Winning value to pin.
-		 * @param {string} [rationale]      Optional steward rationale.
+		 * @param {string|number} id Master object id/uuid.
+		 * @param {{attribute: string, value: unknown, rationale?: string}} override
+		 *     The attribute name to override, the winning value to pin and an
+		 *     optional steward rationale.
 		 * @spec openspec/specs/mdm-conflict-resolution-ui/spec.md#scenario-setattributeoverride-posts-to-the-override-endpoint
 		 */
-		async setAttributeOverride(id, attribute, value, rationale) {
-			this.loading = true
-			this.error = null
-			try {
-				const response = await axios.post(
-					`${API_BASE}/objects/survivorship/${encodeURIComponent(id)}/override`,
-					{ attribute, value, rationale },
-				)
-				return response.data
-			} catch (e) {
-				this.error = errorText(e, 'Failed to set the attribute override')
-				console.error('[quality.setAttributeOverride]', e)
-				throw e
-			} finally {
-				this.loading = false
-			}
+		async setAttributeOverride(id, { attribute, value, rationale }) {
+			return sendRequest(this, {
+				failure: 'Failed to set the attribute override',
+				tag: '[quality.setAttributeOverride]',
+				send: () =>
+					axios.post(
+						`${API_BASE}/objects/survivorship/${refPath(id)}/override`,
+						{ attribute, value, rationale },
+					),
+			})
 		},
 
 		/**
@@ -644,21 +652,15 @@ export const useQualityStore = defineStore('quality', {
 		 * @spec openspec/specs/mdm-survivorship/spec.md#scenario-clearing-an-override-falls-back-to-trust-resolution
 		 */
 		async clearAttributeOverride(id, attribute) {
-			this.loading = true
-			this.error = null
-			try {
-				const response = await axios.post(
-					`${API_BASE}/objects/survivorship/${encodeURIComponent(id)}/override`,
-					{ attribute, clear: true },
-				)
-				return response.data
-			} catch (e) {
-				this.error = errorText(e, 'Failed to clear the attribute override')
-				console.error('[quality.clearAttributeOverride]', e)
-				throw e
-			} finally {
-				this.loading = false
-			}
+			return sendRequest(this, {
+				failure: 'Failed to clear the attribute override',
+				tag: '[quality.clearAttributeOverride]',
+				send: () =>
+					axios.post(
+						`${API_BASE}/objects/survivorship/${refPath(id)}/override`,
+						{ attribute, clear: true },
+					),
+			})
 		},
 
 		/**
@@ -681,21 +683,21 @@ export const useQualityStore = defineStore('quality', {
 			trustTier,
 			rationale,
 		}) {
-			this.loading = true
-			this.error = null
-			try {
-				const response = await axios.post(
-					`${API_BASE}/objects/trust-configuration/trustConfiguration`,
-					{ entityType, attribute, sourceSystem, trustTier, rationale },
-				)
-				return response.data
-			} catch (e) {
-				this.error = errorText(e, 'Failed to persist the trust rule')
-				console.error('[quality.persistTrustRule]', e)
-				throw e
-			} finally {
-				this.loading = false
-			}
+			return sendRequest(this, {
+				failure: 'Failed to persist the trust rule',
+				tag: '[quality.persistTrustRule]',
+				send: () =>
+					axios.post(
+						`${API_BASE}/objects/trust-configuration/trustConfiguration`,
+						{
+							entityType,
+							attribute,
+							sourceSystem,
+							trustTier,
+							rationale,
+						},
+					),
+			})
 		},
 
 		/**
@@ -706,27 +708,20 @@ export const useQualityStore = defineStore('quality', {
 		 * master object and therefore would not otherwise trigger a
 		 * recompute of this object's golden record (design.md).
 		 *
-		 * @param {string|number} register Register reference.
-		 * @param {string|number} schema   Schema reference.
-		 * @param {string|number} id       Master object id/uuid.
+		 * @param {{register: string|number, schema: string|number, id: string|number}} object
+		 *     Register and schema references and the object id/uuid.
 		 * @spec openspec/specs/mdm-conflict-resolution-ui/spec.md#scenario-persistent-choice-writes-a-trust-configuration-row
 		 */
-		async touchObject(register, schema, id) {
-			this.loading = true
-			this.error = null
-			try {
-				const response = await axios.patch(
-					`${API_BASE}/objects/${encodeURIComponent(register)}/${encodeURIComponent(schema)}/${encodeURIComponent(id)}`,
-					{},
-				)
-				return response.data
-			} catch (e) {
-				this.error = errorText(e, 'Failed to recompute the master object')
-				console.error('[quality.touchObject]', e)
-				throw e
-			} finally {
-				this.loading = false
-			}
+		async touchObject({ register, schema, id }) {
+			return sendRequest(this, {
+				failure: 'Failed to recompute the master object',
+				tag: '[quality.touchObject]',
+				send: () =>
+					axios.patch(
+						`${API_BASE}/objects/${refPath(register, schema, id)}`,
+						{},
+					),
+			})
 		},
 
 		/**
@@ -739,17 +734,11 @@ export const useQualityStore = defineStore('quality', {
 		 * @spec openspec/specs/mdm-frontend/spec.md#requirement-queue-sync-health-view
 		 */
 		async fetchWebhookHealth() {
-			this.loading = true
-			this.error = null
-			try {
-				return await loadWebhookHealth(this)
-			} catch (e) {
-				this.error = errorText(e, 'Failed to fetch webhook health')
-				console.error('[quality.fetchWebhookHealth]', e)
-				throw e
-			} finally {
-				this.loading = false
-			}
+			return whileLoading(this, {
+				failure: 'Failed to fetch webhook health',
+				log: (e) => console.error('[quality.fetchWebhookHealth]', e),
+				run: () => loadWebhookHealth(this),
+			})
 		},
 	},
 })

@@ -27,7 +27,10 @@ import { resolveBaseUrl } from '../base-url.ts'
 
 const STORAGE_STATE = path.resolve(__dirname, '../.auth/admin.json')
 
-test.use({ ...(fs.existsSync(STORAGE_STATE) ? { storageState: STORAGE_STATE } : {}), viewport: { width: 1600, height: 1000 } })
+test.use({
+	...(fs.existsSync(STORAGE_STATE) ? { storageState: STORAGE_STATE } : {}),
+	viewport: { width: 1600, height: 1000 },
+})
 test.describe.configure({ mode: 'serial', timeout: 120_000 })
 
 const BASE = resolveBaseUrl()
@@ -52,7 +55,9 @@ const tasks: string[] = []
  * @return The task uuid.
  */
 async function task(data: Record<string, unknown>): Promise<string> {
-	const made = await admin.post(`${API}/flow-tasks`, { data: { objectUuid: caseUuid, ...data } })
+	const made = await admin.post(`${API}/flow-tasks`, {
+		data: { objectUuid: caseUuid, ...data },
+	})
 	expect(made.status(), await made.text()).toBe(201)
 	const uuid = String((await made.json()).uuid)
 	tasks.push(uuid)
@@ -66,8 +71,12 @@ async function task(data: Record<string, unknown>): Promise<string> {
  * @param query The query string, without `?`.
  */
 async function openInbox(page: Page, query = ''): Promise<void> {
-	await page.goto(`${APP}/flow-tasks${query ? `?${query}` : ''}`, { waitUntil: 'domcontentloaded' })
-	await expect(page.getByRole('heading', { name: 'Tasks' }).first()).toBeVisible({ timeout: 60_000 })
+	await page.goto(`${APP}/flow-tasks${query ? `?${query}` : ''}`, {
+		waitUntil: 'domcontentloaded',
+	})
+	await expect(page.getByRole('heading', { name: 'Tasks' }).first()).toBeVisible({
+		timeout: 60_000,
+	})
 }
 
 /**
@@ -89,12 +98,18 @@ function runRows(page: Page) {
 async function search(page: Page, term: string): Promise<URL> {
 	const read = page.waitForResponse((response) => {
 		const url = new URL(response.url())
-		return /\/flow-tasks$/.test(url.pathname) && url.searchParams.get('_search') === term
+		return (
+			/\/flow-tasks$/.test(url.pathname)
+			&& url.searchParams.get('_search') === term
+		)
 	})
 	// The search box sits in the index sidebar, which opens on demand.
 	const box = page.getByRole('textbox', { name: 'Search', exact: true })
 	if (!(await box.isVisible())) {
-		const toggle = page.getByTestId('cn-actions-bar-filter-button').or(page.getByRole('button', { name: 'Search and columns' })).first()
+		const toggle = page
+			.getByTestId('cn-actions-bar-filter-button')
+			.or(page.getByRole('button', { name: 'Search and columns' }))
+			.first()
 		await toggle.click()
 	}
 	await expect(box).toBeVisible()
@@ -116,32 +131,52 @@ test.beforeAll(async () => {
 	})
 
 	const schema = await admin.post(`${API}/schemas`, {
-		data: { title: `Inbox filters ${RUN}`, slug: `inboxfilters${RUN}`, properties: { title: { type: 'string' } } },
+		data: {
+			title: `Inbox filters ${RUN}`,
+			slug: `inboxfilters${RUN}`,
+			properties: { title: { type: 'string' } },
+		},
 	})
 	expect(schema.ok(), await schema.text()).toBe(true)
 	schemaId = String((await schema.json()).id)
 
 	const register = await admin.post(`${API}/registers`, {
-		data: { title: `Inbox filters ${RUN}`, slug: `inboxfiltersregister${RUN}`, schemas: [Number(schemaId)] },
+		data: {
+			title: `Inbox filters ${RUN}`,
+			slug: `inboxfiltersregister${RUN}`,
+			schemas: [Number(schemaId)],
+		},
 	})
 	expect(register.ok(), await register.text()).toBe(true)
 	registerId = String((await register.json()).id)
 
-	const record = await admin.post(`${API}/objects/${registerId}/${schemaId}`, { data: { title: `Omgevingsvergunning ${RUN}` } })
+	const record = await admin.post(`${API}/objects/${registerId}/${schemaId}`, {
+		data: { title: `Omgevingsvergunning ${RUN}` },
+	})
 	expect(record.status(), await record.text()).toBe(201)
 	caseUuid = (await record.json())['@self'].id
 
-	const made = await admin.post('/ocs/v2.php/cloud/users?format=json', { data: { userid: STRANGER, password: PASS } })
+	const made = await admin.post('/ocs/v2.php/cloud/users?format=json', {
+		data: { userid: STRANGER, password: PASS },
+	})
 	expect(made.ok(), await made.text()).toBeTruthy()
 })
 
 test.afterAll(async () => {
 	for (const uuid of tasks) {
-		await admin.post(`${API}/flow-tasks/${uuid}/cancel`, { data: { reason: 'e2e teardown' } }).catch(() => undefined)
+		await admin
+			.post(`${API}/flow-tasks/${uuid}/cancel`, {
+				data: { reason: 'e2e teardown' },
+			})
+			.catch(() => undefined)
 	}
 	if (caseUuid !== '') {
-		await admin.delete(`${API}/objects/${registerId}/${schemaId}/${caseUuid}`).catch(() => undefined)
-		await admin.delete(`${API}/deleted/${caseUuid}?force=true`).catch(() => undefined)
+		await admin
+			.delete(`${API}/objects/${registerId}/${schemaId}/${caseUuid}`)
+			.catch(() => undefined)
+		await admin
+			.delete(`${API}/deleted/${caseUuid}?force=true`)
+			.catch(() => undefined)
 	}
 	if (registerId !== '') {
 		await admin.delete(`${API}/registers/${registerId}`).catch(() => undefined)
@@ -149,12 +184,16 @@ test.afterAll(async () => {
 	if (schemaId !== '') {
 		await admin.delete(`${API}/schemas/${schemaId}`).catch(() => undefined)
 	}
-	await admin.delete(`/ocs/v2.php/cloud/users/${STRANGER}?format=json`).catch(() => undefined)
+	await admin
+		.delete(`/ocs/v2.php/cloud/users/${STRANGER}?format=json`)
+		.catch(() => undefined)
 	await admin.dispose()
 })
 
 // @e2e flow-tasks::the-inbox-narrows-to-a-search-term
-test('a word typed in the inbox search lists only the task that holds it', async ({ page }) => {
+test('a word typed in the inbox search lists only the task that holds it', async ({
+	page,
+}) => {
 	await task({ title: `Check bouwtekeningen ${RUN}`, assignee: ADMIN })
 	await task({ title: `Check constructie ${RUN}`, assignee: ADMIN })
 	await task({ title: `Check situatie ${RUN}`, assignee: ADMIN })
@@ -167,26 +206,42 @@ test('a word typed in the inbox search lists only the task that holds it', async
 	const url = await search(page, term)
 	// Narrowed by the server: the term went out as `_search`, and the same
 	// read answers a total of one.
-	const direct = await (await admin.get(`${API}/flow-tasks?${url.searchParams.toString()}`)).json()
+	const direct = await (
+		await admin.get(`${API}/flow-tasks?${url.searchParams.toString()}`)
+	).json()
 	expect(direct.total).toBe(1)
 
 	await expect(runRows(page)).toHaveCount(1)
 	await expect(runRows(page).first()).toContainText(`Check bouwtekeningen ${RUN}`)
-	await expect(page.locator('tbody tr', { hasText: `Check constructie ${RUN}` })).toHaveCount(0)
-	await expect(page.locator('tbody tr', { hasText: `Check situatie ${RUN}` })).toHaveCount(0)
+	await expect(
+		page.locator('tbody tr', { hasText: `Check constructie ${RUN}` }),
+	).toHaveCount(0)
+	await expect(
+		page.locator('tbody tr', { hasText: `Check situatie ${RUN}` }),
+	).toHaveCount(0)
 })
 
 // @e2e flow-tasks::the-inbox-answers-one-kind
-test('the inbox opened for reminders lists the reminder and not the plain task', async ({ page }) => {
-	await task({ title: `Herinnering verlenging ${RUN}`, assignee: ADMIN, kind: 'reminder' })
+test('the inbox opened for reminders lists the reminder and not the plain task', async ({
+	page,
+}) => {
+	await task({
+		title: `Herinnering verlenging ${RUN}`,
+		assignee: ADMIN,
+		kind: 'reminder',
+	})
 	await task({ title: `Beoordeel verlenging ${RUN}`, assignee: ADMIN })
 
 	await openInbox(page, 'kind=reminder')
 	await search(page, `verlenging ${RUN}`)
 
 	await expect(runRows(page)).toHaveCount(1)
-	await expect(runRows(page).first()).toContainText(`Herinnering verlenging ${RUN}`)
-	await expect(page.locator('tbody tr', { hasText: `Beoordeel verlenging ${RUN}` })).toHaveCount(0)
+	await expect(runRows(page).first()).toContainText(
+		`Herinnering verlenging ${RUN}`,
+	)
+	await expect(
+		page.locator('tbody tr', { hasText: `Beoordeel verlenging ${RUN}` }),
+	).toHaveCount(0)
 
 	// Without the kind both are listed, so the narrowing is the kind's.
 	await openInbox(page)
@@ -195,11 +250,23 @@ test('the inbox opened for reminders lists the reminder and not the plain task',
 })
 
 // @e2e flow-tasks::a-months-tasks-by-deadline
-test('sorting the inbox by deadline lists an open task before a finished one due earlier', async ({ page }) => {
+test('sorting the inbox by deadline lists an open task before a finished one due earlier', async ({
+	page,
+}) => {
 	const year = new Date().getUTCFullYear() + 1
-	const finished = await task({ title: `Termijn afgerond ${RUN}`, assignee: ADMIN, dueAt: `${year}-10-06T09:00:00Z` })
-	await task({ title: `Termijn open ${RUN}`, assignee: ADMIN, dueAt: `${year}-10-07T09:00:00Z` })
-	const done = await admin.post(`${API}/flow-tasks/${finished}/complete`, { data: {} })
+	const finished = await task({
+		title: `Termijn afgerond ${RUN}`,
+		assignee: ADMIN,
+		dueAt: `${year}-10-06T09:00:00Z`,
+	})
+	await task({
+		title: `Termijn open ${RUN}`,
+		assignee: ADMIN,
+		dueAt: `${year}-10-07T09:00:00Z`,
+	})
+	const done = await admin.post(`${API}/flow-tasks/${finished}/complete`, {
+		data: {},
+	})
 	expect(done.status(), await done.text()).toBeLessThan(300)
 
 	await openInbox(page, 'scope=all')
@@ -208,7 +275,11 @@ test('sorting the inbox by deadline lists an open task before a finished one due
 
 	const sorted = page.waitForResponse((response) => {
 		const url = new URL(response.url())
-		return /\/flow-tasks$/.test(url.pathname) && url.searchParams.get('sort') === 'dueAt' && url.searchParams.get('openFirst') === 'true'
+		return (
+			/\/flow-tasks$/.test(url.pathname)
+			&& url.searchParams.get('sort') === 'dueAt'
+			&& url.searchParams.get('openFirst') === 'true'
+		)
 	})
 	await page.locator('thead th', { hasText: 'Due' }).first().click()
 	await sorted
@@ -237,7 +308,9 @@ async function signedIn(browser: Browser, user: string): Promise<Page> {
 	})
 	const page = await context.newPage()
 	await page.goto('/index.php/apps/dashboard/', { waitUntil: 'domcontentloaded' })
-	await expect(page.locator('#user-menu, header [aria-label="Settings menu"]').first()).toBeVisible({ timeout: 60_000 })
+	await expect(
+		page.locator('#user-menu, header [aria-label="Settings menu"]').first(),
+	).toBeVisible({ timeout: 60_000 })
 	return page
 }
 
@@ -250,44 +323,72 @@ async function signedIn(browser: Browser, user: string): Promise<Page> {
  * @param title The task's title.
  * @return The audit trail's actions.
  */
-async function claimAndComplete(page: Page, uuid: string, title: string): Promise<string[]> {
+async function claimAndComplete(
+	page: Page,
+	uuid: string,
+	title: string,
+): Promise<string[]> {
 	await page.goto(`${APP}/flow-tasks/${uuid}`, { waitUntil: 'domcontentloaded' })
-	await expect(page.getByRole('heading', { name: title })).toBeVisible({ timeout: 30_000 })
+	await expect(page.getByRole('heading', { name: title })).toBeVisible({
+		timeout: 30_000,
+	})
 	await expect(page.getByText('Unassigned, open for claiming')).toBeVisible()
 
 	await page.getByTestId('task-claim').click()
 	await expect(page.getByTestId('task-claim')).toHaveCount(0)
-	await expect(page.getByTestId('task-audit').locator('tr[data-action="claim"]')).toHaveCount(1)
+	await expect(
+		page.getByTestId('task-audit').locator('tr[data-action="claim"]'),
+	).toHaveCount(1)
 
 	await page.getByTestId('task-complete').first().click()
 	await expect(page.getByTestId('task-complete')).toHaveCount(0)
-	await expect(page.locator('td', { hasText: /^Completed$/ }).first()).toBeVisible()
-	await expect(page.getByTestId('task-audit').locator('tr[data-action="complete"]')).toHaveCount(1)
+	await expect(
+		page.locator('td', { hasText: /^Completed$/ }).first(),
+	).toBeVisible()
+	await expect(
+		page.getByTestId('task-audit').locator('tr[data-action="complete"]'),
+	).toHaveCount(1)
 
-	return await page.getByTestId('task-audit').locator('tbody tr').evaluateAll(
-		(rows) => rows.map((row) => String(row.getAttribute('data-action'))),
-	)
+	return await page
+		.getByTestId('task-audit')
+		.locator('tbody tr')
+		.evaluateAll((rows) =>
+			rows.map((row) => String(row.getAttribute('data-action'))),
+		)
 }
 
 // @e2e flow-tasks::a-kind-changes-nothing-about-the-lifecycle
-test('a reminder is claimed and completed from its page exactly as a plain task, and refused to a stranger the same way', async ({ page, browser }) => {
+test('a reminder is claimed and completed from its page exactly as a plain task, and refused to a stranger the same way', async ({
+	page,
+	browser,
+}) => {
 	const plainTitle = `Controleer aanvraag ${RUN}`
 	const kindTitle = `Herinner aanvrager ${RUN}`
 	const plain = await task({ title: plainTitle, candidateUsers: [ADMIN] })
-	const kinded = await task({ title: kindTitle, candidateUsers: [ADMIN], kind: 'reminder' })
+	const kinded = await task({
+		title: kindTitle,
+		candidateUsers: [ADMIN],
+		kind: 'reminder',
+	})
 
 	// The stranger is refused both, the same way.
 	const stranger = await signedIn(browser, STRANGER)
 	for (const uuid of [plain, kinded]) {
-		await stranger.goto(`${APP}/flow-tasks/${uuid}`, { waitUntil: 'domcontentloaded' })
-		await expect(stranger.getByText('No such task').first()).toBeVisible({ timeout: 30_000 })
+		await stranger.goto(`${APP}/flow-tasks/${uuid}`, {
+			waitUntil: 'domcontentloaded',
+		})
+		await expect(stranger.getByText('No such task').first()).toBeVisible({
+			timeout: 30_000,
+		})
 		await expect(stranger.getByTestId('task-claim')).toHaveCount(0)
 	}
 	await stranger.context().close()
 
 	const plainTrail = await claimAndComplete(page, plain, plainTitle)
 	const kindTrail = await claimAndComplete(page, kinded, kindTitle)
-	expect(plainTrail).toEqual(expect.arrayContaining(['create', 'claim', 'complete']))
+	expect(plainTrail).toEqual(
+		expect.arrayContaining(['create', 'claim', 'complete']),
+	)
 	expect(kindTrail).toEqual(plainTrail)
 
 	const a = await (await admin.get(`${API}/flow-tasks/${plain}`)).json()

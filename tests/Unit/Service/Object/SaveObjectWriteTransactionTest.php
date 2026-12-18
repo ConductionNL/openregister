@@ -50,6 +50,7 @@ use OCA\OpenRegister\Kernel\Contracts\CreateCandidate;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
+use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
 
 /**
  * One transaction per object write: a persisting save runs in one
@@ -83,7 +84,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses   \OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration
- * @uses   \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
@@ -116,7 +117,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses \OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration
- * @uses \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
@@ -175,6 +176,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
  * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
  * @uses \OCA\OpenRegister\Contract\SaveActor
  * @uses \OCA\OpenRegister\Contract\SavePolicy
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectCreation
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards
  */
 final class SaveObjectWriteTransactionTest extends TestCase {
 
@@ -321,7 +325,7 @@ final class SaveObjectWriteTransactionTest extends TestCase {
 	}
 
 	public function testACreateWithoutNestedObjectsCommitsOnceAndQueuesItsJobAfterTheCommit(): void {
-		$this->saveObject()->saveObject(data: ['name' => 'New'], options: $this->options(), _rbac: false);
+		$this->saveObject()->saveObject(data: ['name' => 'New'], options: $this->options(), guards: new ObjectSaveGuards(rbac: false));
 
 		$this->assertSame(['begin', 'insert', 'commit', 'job'], $this->log);
 		$this->assertSame(['object'], $this->rows);
@@ -332,7 +336,7 @@ final class SaveObjectWriteTransactionTest extends TestCase {
 		$this->auditTrailMapper->method('recordChange')->willThrowException(new RuntimeException('audit store down'));
 
 		try {
-			$this->saveObject(auditTrails: true)->saveObject(data: ['name' => 'New'], options: $this->options(), _rbac: false);
+			$this->saveObject(auditTrails: true)->saveObject(data: ['name' => 'New'], options: $this->options(), guards: new ObjectSaveGuards(rbac: false));
 			$this->fail('The failing audit write must reach the caller.');
 		} catch (RuntimeException $e) {
 			$this->assertSame('audit store down', $e->getMessage());
@@ -344,7 +348,7 @@ final class SaveObjectWriteTransactionTest extends TestCase {
 	}
 
 	public function testANonPersistingSaveOpensNoTransaction(): void {
-		$this->saveObject()->saveObject(data: ['name' => 'New'], options: $this->options(), _rbac: false, persist: false);
+		$this->saveObject()->saveObject(data: ['name' => 'New'], options: $this->options(), guards: new ObjectSaveGuards(rbac: false, persist: false));
 
 		$this->assertNotContains('begin', $this->log);
 	}
@@ -352,7 +356,7 @@ final class SaveObjectWriteTransactionTest extends TestCase {
 	public function testTheSettingTurnsTheWriteTransactionOff(): void {
 		$this->transactionSetting = '0';
 
-		$this->saveObject()->saveObject(data: ['name' => 'New'], options: $this->options(), _rbac: false);
+		$this->saveObject()->saveObject(data: ['name' => 'New'], options: $this->options(), guards: new ObjectSaveGuards(rbac: false));
 
 		$this->assertSame(['insert', 'job'], $this->log);
 	}

@@ -15,9 +15,28 @@ name: Spec Validation
 
 on:
   push:
-    branches: [main, master, 'stable*', 'feature/**', 'bugfix/**', 'hotfix/**', 'chore/**', 'fix/**', 'spec/**']
-  pull_request:
     branches: [main, master, 'stable*']
+    paths:
+      - 'src/manifest.json'
+      - 'src/manifest.d/**'
+      - 'lib/**'
+      - 'tests/validate-*.js'
+      - 'tests/schemas/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/spec-validation.yml'
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches: [main, master, 'stable*']
+    paths:
+      - 'src/manifest.json'
+      - 'src/manifest.d/**'
+      - 'lib/**'
+      - 'tests/validate-*.js'
+      - 'tests/schemas/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/spec-validation.yml'
   workflow_dispatch:
 
 permissions:
@@ -34,6 +53,7 @@ concurrency:
 
 jobs:
   validate:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     # Observed fleet-wide across 170 executions: median 0.5 min, max 3.2 min
     # (app-versions). No job in this workflow declared a timeout, so a hang ran

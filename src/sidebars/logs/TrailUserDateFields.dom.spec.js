@@ -27,7 +27,15 @@ function mockField(name) {
 	const { h } = require('vue')
 	return {
 		name,
-		props: ['modelValue', 'options', 'placeholder', 'label', 'multiple', 'type', 'id'],
+		props: [
+			'modelValue',
+			'options',
+			'placeholder',
+			'label',
+			'multiple',
+			'type',
+			'id',
+		],
 		emits: ['update:modelValue'],
 		render() {
 			return h('x-field')
@@ -50,7 +58,10 @@ describe('TrailUserDateFields', () => {
 		const from = new Date('2026-01-02T03:04:00Z')
 		const wrapper = fields({
 			users: ['alice'],
-			userOptions: [{ label: 'Alice', value: 'alice' }, { label: 'Bob', value: 'bob' }],
+			userOptions: [
+				{ label: 'Alice', value: 'alice' },
+				{ label: 'Bob', value: 'bob' },
+			],
 			dateFrom: from,
 			dateTo: '2026-02-01T00:00',
 		})
@@ -64,7 +75,9 @@ describe('TrailUserDateFields', () => {
 		expect(select.props('label')).toBe('Users')
 		expect(select.props('placeholder')).toBe('All users')
 
-		const [fromPicker, toPicker] = wrapper.findAllComponents({ name: 'NcDateTimePickerNative' })
+		const [fromPicker, toPicker] = wrapper.findAllComponents({
+			name: 'NcDateTimePickerNative',
+		})
 		expect(fromPicker.props('modelValue')).toBe(from)
 		expect(fromPicker.props('label')).toBe('From date')
 		expect(fromPicker.props('type')).toBe('datetime-local')
@@ -79,7 +92,9 @@ describe('TrailUserDateFields', () => {
 		const select = wrapper.findComponent({ name: 'SidebarFilterSelect' })
 		expect(select.props('modelValue')).toEqual([])
 		expect(select.props('options')).toEqual([])
-		for (const picker of wrapper.findAllComponents({ name: 'NcDateTimePickerNative' })) {
+		for (const picker of wrapper.findAllComponents({
+			name: 'NcDateTimePickerNative',
+		})) {
 			expect(picker.props('modelValue')).toBeNull()
 		}
 	})
@@ -87,7 +102,9 @@ describe('TrailUserDateFields', () => {
 	it('passes a user change up as update:users, then announces one change', async () => {
 		const wrapper = fields()
 
-		await wrapper.findComponent({ name: 'SidebarFilterSelect' }).vm.$emit('update:modelValue', ['bob'])
+		await wrapper
+			.findComponent({ name: 'SidebarFilterSelect' })
+			.vm.$emit('update:modelValue', ['bob'])
 
 		expect(wrapper.emitted('update:users')).toEqual([[['bob']]])
 		expect(wrapper.emitted('change')).toEqual([[]])
@@ -97,7 +114,9 @@ describe('TrailUserDateFields', () => {
 
 	it('passes each date change up under its own name', async () => {
 		const wrapper = fields()
-		const [fromPicker, toPicker] = wrapper.findAllComponents({ name: 'NcDateTimePickerNative' })
+		const [fromPicker, toPicker] = wrapper.findAllComponents({
+			name: 'NcDateTimePickerNative',
+		})
 		const from = new Date('2026-03-01T00:00:00Z')
 
 		await fromPicker.vm.$emit('update:modelValue', from)

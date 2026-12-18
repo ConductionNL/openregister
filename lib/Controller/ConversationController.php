@@ -129,9 +129,9 @@ class ConversationController extends Controller implements ChatFamilyControllerI
 	 *
 	 * @param IRequest $request Request object
 	 * @param ConversationControllerServices $services The conversation controller services.
-	 * @param string $userId User ID
+	 * @param string|null $userId User ID; null for an anonymous request, which the security middleware refuses with a 401 before any action runs
 	 */
-	public function __construct(IRequest $request, ConversationControllerServices $services, string $userId) {
+	public function __construct(IRequest $request, ConversationControllerServices $services, ?string $userId) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->conversationMapper = $services->mappers->conversationMapper;
 		$this->messageMapper = $services->mappers->messageMapper;
@@ -140,7 +140,7 @@ class ConversationController extends Controller implements ChatFamilyControllerI
 		$this->organisationService = $services->domain->organisationService;
 		$this->chatService = $services->domain->chatService;
 		$this->logger = $services->platform->logger;
-		$this->userId = $userId;
+		$this->userId = (string)$userId;
 	}//end __construct()
 
 	/**
@@ -163,7 +163,7 @@ class ConversationController extends Controller implements ChatFamilyControllerI
 	 *     deletedAt: null|string, id: int, metadata: array|null,
 	 *     organisation: null|string, title: null|string, updated: null|string,
 	 *     userId: null|string, uuid: null|string}>,
-	 *     total?: int, limit?: int, offset?: int}, array<never, never>>
+	 *     total?: int, limit?: int, offset?: int}, array{}>
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
@@ -267,7 +267,7 @@ class ConversationController extends Controller implements ChatFamilyControllerI
 	 *     uuid?: null|string, title?: null|string, userId?: null|string,
 	 *     organisation?: null|string, agentId?: int|null, metadata?: array|null,
 	 *     deletedAt?: null|string, created?: null|string, updated?: null|string,
-	 *     messageCount?: int}, array<never, never>>
+	 *     messageCount?: int}, array{}>
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
@@ -303,7 +303,7 @@ class ConversationController extends Controller implements ChatFamilyControllerI
 	 *     results?: list<array{content: null|string, conversationId: int|null,
 	 *     created: null|string, id: int, role: null|string, sources: array|null,
 	 *     uuid: null|string}>, total?: int, limit?: int, offset?: int},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
@@ -537,7 +537,7 @@ class ConversationController extends Controller implements ChatFamilyControllerI
 	 *     uuid?: null|string, title?: null|string, userId?: null|string,
 	 *     organisation?: null|string, agentId?: int|null, metadata?: array|null,
 	 *     deletedAt?: null|string, created?: null|string, updated?: null|string},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
@@ -590,7 +590,7 @@ class ConversationController extends Controller implements ChatFamilyControllerI
 	 * @psalm-return JSONResponse<200|403|404|500,
 	 *     array{error?: 'Access denied'|'Conversation not found'|
 	 *     'Failed to delete conversation', message: string, uuid?: string,
-	 *     archived?: true}, array<never, never>>
+	 *     archived?: true}, array{}>
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
@@ -626,7 +626,7 @@ class ConversationController extends Controller implements ChatFamilyControllerI
 	 *     uuid?: null|string, title?: null|string, userId?: null|string,
 	 *     organisation?: null|string, agentId?: int|null, metadata?: array|null,
 	 *     deletedAt?: null|string, created?: null|string, updated?: null|string},
-	 *     array<never, never>>
+	 *     array{}>
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */
@@ -655,7 +655,7 @@ class ConversationController extends Controller implements ChatFamilyControllerI
 	 * @psalm-return JSONResponse<200|403|404|500,
 	 *     array{error?: 'Access denied'|'Conversation not found'|
 	 *     'Failed to permanently delete conversation', message: string,
-	 *     uuid?: string}, array<never, never>>
+	 *     uuid?: string}, array{}>
 	 *
 	 * @spec openspec/specs/chat-ai/spec.md
 	 */

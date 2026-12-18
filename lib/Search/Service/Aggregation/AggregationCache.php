@@ -31,6 +31,7 @@ namespace OCA\OpenRegister\Search\Service\Aggregation;
 
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AggregationCacheInterface;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IUserSession;
@@ -115,6 +116,7 @@ class AggregationCache implements AggregationCacheInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-openregister/tasks.md#task-20
 	 */
+	#[\Override]
 	public function get(AggregationSlot $slot): ?array {
 		return $this->read(slot: $slot);
 	}//end get()
@@ -129,6 +131,7 @@ class AggregationCache implements AggregationCacheInterface {
 	 *
 	 * @spec openspec/specs/aggregations-backend-native/spec.md
 	 */
+	#[\Override]
 	public function set(AggregationSlot $slot, array $result): void {
 		$this->write(slot: $slot, result: $result);
 	}//end set()
@@ -215,6 +218,7 @@ class AggregationCache implements AggregationCacheInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-openregister/tasks.md#task-20
 	 */
+	#[\Override]
 	public function getAdhoc(string $registerSlug, string $schemaSlug, AggregationQuery $query): ?array {
 		$table = new RegisterSchemaRef(register: $registerSlug, schema: $schemaSlug);
 		return $this->read(slot: AggregationSlot::fromAdhocQuery(table: $table, query: $query));
@@ -236,6 +240,7 @@ class AggregationCache implements AggregationCacheInterface {
 	 *
 	 * @spec openspec/specs/aggregations-backend-native/spec.md
 	 */
+	#[\Override]
 	public function setAdhoc(string $registerSlug, string $schemaSlug, AggregationQuery $query, array $result): void {
 		$table = new RegisterSchemaRef(register: $registerSlug, schema: $schemaSlug);
 		$this->write(slot: AggregationSlot::fromAdhocQuery(table: $table, query: $query), result: $result);
@@ -257,6 +262,7 @@ class AggregationCache implements AggregationCacheInterface {
 	 *
 	 * @spec openspec/specs/aggregations-backend-native/spec.md
 	 */
+	#[\Override]
 	public function evictForSchema(string $registerSlug, string $schemaSlug): void {
 		if ($this->cache === null) {
 			return;

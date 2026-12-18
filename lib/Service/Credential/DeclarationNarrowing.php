@@ -45,26 +45,74 @@ final class DeclarationNarrowing {
 	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-a-declaration-that-widens-beyond-its-base-is-rejected-never-escalated
 	 */
 	public function narrowingError(array $entry, array $catalogue): ?string {
-		$baseId = ($entry['extends'] ?? null);
-		$base = null;
-		if (is_string($baseId) === true) {
-			$base = ($catalogue[$baseId] ?? null);
-		}
-
-		if (is_array($base) === false) {
+		$base = self::baseOf(entry: $entry, catalogue: $catalogue);
+		if ($base === null) {
 			return 'extends names no reviewed provider';
 		}
 
+		return (self::baseShapeError(entry: $entry, base: $base) ?? $this->uncoveredRuleError(entry: $entry, base: $base));
+	}//end narrowingError()
+
+	/**
+	 * The reviewed entry an `extends` declaration names, or null when it names none.
+	 *
+	 * @param array<string, mixed> $entry     The declared entry.
+	 * @param array<string, mixed> $catalogue The reviewed catalogue.
+	 *
+	 * @return array<string, mixed>|null The base entry.
+	 */
+	private static function baseOf(array $entry, array $catalogue): ?array {
+		$baseId = ($entry['extends'] ?? null);
+		if (is_string($baseId) === false || is_array($catalogue[$baseId] ?? null) === false) {
+			return null;
+		}
+
+		return $catalogue[$baseId];
+	}//end baseOf()
+
+	/**
+	 * Why a base cannot be narrowed by this entry, or null when it can.
+	 *
+	 * @param array<string, mixed> $entry The declared entry.
+	 * @param array<string, mixed> $base  The reviewed base entry.
+	 *
+	 * @return string|null The problem.
+	 */
+	private static function baseShapeError(array $entry, array $base): ?string {
 		if (($base['inject_only'] ?? false) === true || isset($base['kind']) === true) {
 			return 'extends names a provider that cannot be narrowed';
 		}
 
-		if (($entry['baseUrl'] ?? null) !== ($base['baseUrl'] ?? null)
-			|| ($entry['authScheme'] ?? null) !== ($base['authScheme'] ?? null)
-		) {
+		if (self::keepsEndpoint(entry: $entry, base: $base) === false) {
 			return 'extends must keep the base baseUrl and authScheme';
 		}
 
+		return null;
+	}//end baseShapeError()
+
+	/**
+	 * Whether the entry keeps the base's baseUrl and authScheme.
+	 *
+	 * @param array<string, mixed> $entry The declared entry.
+	 * @param array<string, mixed> $base  The reviewed base entry.
+	 *
+	 * @return bool True when both are unchanged.
+	 */
+	private static function keepsEndpoint(array $entry, array $base): bool {
+		$endpoint = static fn (array $from): array => [($from['baseUrl'] ?? null), ($from['authScheme'] ?? null)];
+
+		return $endpoint($entry) === $endpoint($base);
+	}//end keepsEndpoint()
+
+	/**
+	 * The first declared rule no base rule covers, as a problem, or null when every rule is covered.
+	 *
+	 * @param array<string, mixed> $entry The declared entry.
+	 * @param array<string, mixed> $base  The reviewed base entry.
+	 *
+	 * @return string|null The problem.
+	 */
+	private function uncoveredRuleError(array $entry, array $base): ?string {
 		foreach ($entry['allowRules'] as $rule) {
 			if ($this->ruleIsCovered(rule: $rule, baseRules: ($base['allowRules'] ?? [])) === false) {
 				return 'the rule ' . $rule['method'] . ' ' . $rule['pathPattern'] . ' is not narrower than the base';
@@ -72,7 +120,7 @@ final class DeclarationNarrowing {
 		}
 
 		return null;
-	}//end narrowingError()
+	}//end uncoveredRuleError()
 
 	/**
 	 * Whether a base `fnmatch()` pattern matches every path a declared pattern can produce.
@@ -119,16 +167,29 @@ final class DeclarationNarrowing {
 		}
 
 		foreach ($baseRules as $baseRule) {
-			if (is_array($baseRule) === true
-				&& strtoupper((string)($baseRule['method'] ?? '')) === $rule['method']
-				&& $this->covers(basePattern: (string)($baseRule['pathPattern'] ?? ''), declaredPattern: $rule['pathPattern']) === true
-			) {
+			if ($this->baseRuleCovers(baseRule: $baseRule, rule: $rule) === true) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end ruleIsCovered()
+
+	/**
+	 * Whether one base rule has the declared rule's method and covers its pattern.
+	 *
+	 * @param mixed                $baseRule The base rule.
+	 * @param array<string, mixed> $rule     The declared rule.
+	 *
+	 * @return bool True when it covers the rule.
+	 */
+	private function baseRuleCovers(mixed $baseRule, array $rule): bool {
+		if (is_array($baseRule) === false || strtoupper((string)($baseRule['method'] ?? '')) !== $rule['method']) {
+			return false;
+		}
+
+		return $this->covers(basePattern: (string)($baseRule['pathPattern'] ?? ''), declaredPattern: $rule['pathPattern']);
+	}//end baseRuleCovers()
 
 	/**
 	 * Whether the base pattern's `*`s can absorb the declared pattern, literal for literal.
@@ -139,31 +200,57 @@ final class DeclarationNarrowing {
 	 * @return bool True when every declared token is consumed.
 	 */
 	private function absorbs(string $base, string $declared): bool {
-		$baseLength = strlen($base);
+		$baseLength     = strlen($base);
 		$declaredLength = strlen($declared);
 
 		// $reach[$j] — the base prefix of length $i can consume the declared prefix of length $j.
 		$reach = array_fill(0, ($declaredLength + 1), false);
 		$reach[0] = true;
-		for ($i = 1; $i <= $baseLength; $i++) {
-			$next = array_fill(0, ($declaredLength + 1), false);
-			$baseChar = $base[($i - 1)];
-			for ($j = 0; $j <= $declaredLength; $j++) {
-				if ($baseChar === '*') {
-					// A base `*` consumes nothing, or extends over the next declared token.
-					$next[$j] = ($reach[$j] === true || ($j > 0 && $next[($j - 1)] === true));
-					continue;
-				}
-
-				// A base literal only matches the same declared literal, never a declared `*`.
-				$next[$j] = ($j > 0 && $reach[($j - 1)] === true && $declared[($j - 1)] === $baseChar);
+		for ($i = 0; $i < $baseLength; $i++) {
+			if ($base[$i] === '*') {
+				$reach = self::starStep(reach: $reach);
+				continue;
 			}
 
-			$reach = $next;
+			$reach = self::literalStep(reach: $reach, declared: $declared, literal: $base[$i]);
 		}
 
 		return $reach[$declaredLength];
 	}//end absorbs()
+
+	/**
+	 * One base `*`: it consumes nothing, or extends over the next declared token.
+	 *
+	 * @param array<int, bool> $reach Which declared prefixes the base prefix so far consumes.
+	 *
+	 * @return array<int, bool> The same after the `*`.
+	 */
+	private static function starStep(array $reach): array {
+		$next = [];
+		foreach ($reach as $j => $reached) {
+			$next[$j] = ($reached === true || ($j > 0 && $next[($j - 1)] === true));
+		}
+
+		return $next;
+	}//end starStep()
+
+	/**
+	 * One base literal: it only matches the same declared literal, never a declared `*`.
+	 *
+	 * @param array<int, bool> $reach    Which declared prefixes the base prefix so far consumes.
+	 * @param string           $declared The declared pattern.
+	 * @param string           $literal  The base literal.
+	 *
+	 * @return array<int, bool> The same after the literal.
+	 */
+	private static function literalStep(array $reach, string $declared, string $literal): array {
+		$next = [0 => false];
+		for ($j = 1; $j < count($reach); $j++) {
+			$next[$j] = ($reach[($j - 1)] === true && $declared[($j - 1)] === $literal);
+		}
+
+		return $next;
+	}//end literalStep()
 
 	/**
 	 * Whether a declared pattern is simple enough to reason about.
@@ -173,17 +260,30 @@ final class DeclarationNarrowing {
 	 * @return bool True for a `/`-rooted pattern of literals and `*` with no traversal.
 	 */
 	private function isProvablePattern(string $pattern): bool {
-		if ($pattern === '' || $pattern[0] !== '/' || strpbrk($pattern, '?[\\') !== false) {
+		if (str_starts_with($pattern, '/') === false || strpbrk($pattern, '?[\\') !== false) {
 			return false;
 		}
 
 		$segments = explode('/', substr($pattern, 1));
+		$last     = (count($segments) - 1);
 		foreach ($segments as $index => $segment) {
-			if ($segment === '..' || $segment === '.' || ($segment === '' && $index < (count($segments) - 1))) {
+			if (self::isUnprovableSegment(segment: $segment, isLast: $index === $last) === true) {
 				return false;
 			}
 		}
 
 		return str_contains($pattern, '..') === false;
 	}//end isProvablePattern()
+
+	/**
+	 * Whether one path segment of a declared pattern defeats the proof: a traversal, or an empty inner segment.
+	 *
+	 * @param string $segment The segment.
+	 * @param bool   $isLast  Whether it is the last segment, which may be empty (a trailing `/`).
+	 *
+	 * @return bool True when the segment cannot be reasoned about.
+	 */
+	private static function isUnprovableSegment(string $segment, bool $isLast): bool {
+		return in_array($segment, ['..', '.'], true) === true || ($segment === '' && $isLast === false);
+	}//end isUnprovableSegment()
 }//end class

@@ -69,6 +69,12 @@ use ReflectionNamedType;
  * @uses \OCA\OpenRegister\Db\Source
  * @uses \OCA\OpenRegister\Db\Support\SecretAtRest
  * @uses \OCA\OpenRegister\Db\Webhook
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationCheck
+ * @uses \OCA\OpenRegister\Db\RegisterListing
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaSearchConditions
+ * @uses \OCA\OpenRegister\Db\Support\ConsumerRowsByName
+ * @uses \OCA\OpenRegister\Db\Support\OpenedSecretMemo
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class MapperColumnFiltersGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
@@ -78,7 +84,7 @@ class MapperColumnFiltersGoldenTest extends TestCase {
 	private static function sites(): array {
 		return [
 			'webhook findAll' => [WebhookMapper::class, 'findAll', ['query' => ListQuery::class]],
-			'register findAll' => [RegisterMapper::class, 'findAll', ['_rbac' => false, '_multitenancy' => false]],
+			'register findAll' => [RegisterMapper::class, 'findAll', ['_multitenancy' => false]],
 			'organisation findAll' => [OrganisationMapper::class, 'findAll', []],
 			'organisation findLocalTenants' => [OrganisationMapper::class, 'findLocalTenants', []],
 			'schema findAll' => [SchemaMapper::class, 'findAll', ['_rbac' => false, '_multitenancy' => false]],

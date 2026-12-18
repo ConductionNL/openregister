@@ -48,6 +48,8 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ExportGuardInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\Object\ObjectReadAccessInterface;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
+use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
 use OCA\OpenRegister\Service\Relation\GraphExportOptions;
 use OCA\OpenRegister\Service\Relation\Derivation;
 use OCA\OpenRegister\Service\Relation\AffectedSetQuery;
@@ -130,6 +132,13 @@ class ObjectRelationsController extends Controller {
 	private readonly ObjectReadAccessInterface $access;
 
 	/**
+	 * Asks the object's update right before a relation row is written onto it or withdrawn from it.
+	 *
+	 * @var PermissionCheckInterface
+	 */
+	private readonly PermissionCheckInterface $permissions;
+
+	/**
 	 * The bounded walk along a schema's parent property.
 	 *
 	 * @var ObjectTreeServiceInterface
@@ -166,6 +175,7 @@ class ObjectRelationsController extends Controller {
 		$this->objectService = $services->graph->objectService;
 		$this->exportGate = $services->graph->exportGate;
 		$this->access = $services->guards->access;
+		$this->permissions = $services->guards->permissions;
 		$this->trees = $services->guards->trees;
 		$this->purposeScope = self::purposeScopeOf(services: $services);
 		$this->params = new ObjectRelationsRequest(request: $request);
@@ -196,6 +206,9 @@ class ObjectRelationsController extends Controller {
 	 * @return JSONResponse The rows.
 	 *
 	 * @spec openspec/specs/referential-integrity/spec.md
+	 *
+	 * @no-admin-idor-exempt Guarded in-body: readableObject() answers 404 unless the caller can read the object (ObjectService, read RBAC +
+	 *   multitenancy); the listing is that readable object's own relation rows.
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -244,6 +257,10 @@ class ObjectRelationsController extends Controller {
 	 * @return JSONResponse The row or rows, or the refusal.
 	 *
 	 * @spec openspec/specs/referential-integrity/spec.md
+	 *
+	 * @no-admin-idor-exempt Guarded in-body: readableObject() answers 404 unless the caller can read the object (ObjectService, read RBAC +
+	 *   multitenancy), mayUpdate() answers 403 unless they also hold its update right (a row hangs off the object), and a prose
+	 *   reference's far object must be readable to the caller too.
 	 */
 	#[NoAdminRequired]
 	public function addLink(string $register, string $schema, string $id): JSONResponse {
@@ -258,9 +275,9 @@ class ObjectRelationsController extends Controller {
 	 * @return JSONResponse
 	 */
 	private function addLinkFor(ObjectRef $ref): JSONResponse {
-		$object = $this->readableObject(ref: $ref);
-		if ($object === null) {
-			return $this->access->notReadable();
+		$object = $this->changeableObject(ref: $ref);
+		if ($object instanceof JSONResponse) {
+			return $object;
 		}
 
 		$target = $this->params->stringParam(name: 'target');
@@ -273,6 +290,26 @@ class ObjectRelationsController extends Controller {
 
 		return $this->addExternalLink(object: $object);
 	}//end addLinkFor()
+
+	/**
+	 * The object the route names when the caller may read and change it, else the refusal.
+	 *
+	 * @param ObjectRef $ref The object the route names.
+	 *
+	 * @return ObjectEntity|JSONResponse
+	 */
+	private function changeableObject(ObjectRef $ref): ObjectEntity|JSONResponse {
+		$object = $this->readableObject(ref: $ref);
+		if ($object === null) {
+			return $this->access->notReadable();
+		}
+
+		if ($this->mayUpdate(object: $object) === false) {
+			return $this->notChangeable();
+		}
+
+		return $object;
+	}//end changeableObject()
 
 	/**
 	 * Add an external address to an object.
@@ -421,6 +458,10 @@ class ObjectRelationsController extends Controller {
 	 * @return JSONResponse How many rows went.
 	 *
 	 * @spec openspec/specs/referential-integrity/spec.md
+	 *
+	 * @no-admin-idor-exempt Guarded in-body: readableObject() answers 404 unless the caller can read the object (ObjectService, read RBAC +
+	 *   multitenancy), and mayUpdate() answers 403 unless they also hold its update right: withdrawing the text's references
+	 *   changes the object, whoever wrote the text.
 	 */
 	#[NoAdminRequired]
 	public function removeReferences(string $register, string $schema, string $id, string $anchor): JSONResponse {
@@ -436,9 +477,9 @@ class ObjectRelationsController extends Controller {
 	 * @return JSONResponse
 	 */
 	private function removeReferencesFor(ObjectRef $ref, string $anchor): JSONResponse {
-		$object = $this->readableObject(ref: $ref);
-		if ($object === null) {
-			return $this->access->notReadable();
+		$object = $this->changeableObject(ref: $ref);
+		if ($object instanceof JSONResponse) {
+			return $object;
 		}
 
 		return new JSONResponse(
@@ -526,6 +567,10 @@ class ObjectRelationsController extends Controller {
 	 * @return JSONResponse The created object and the relation row.
 	 *
 	 * @spec openspec/specs/referential-integrity/spec.md
+	 *
+	 * @no-admin-idor-exempt Guarded in-body: readableObject() answers 404 unless the caller can read the object (ObjectService, read RBAC +
+	 *   multitenancy), and the derived child is written by ObjectService::saveObject under the caller's create RBAC; it only
+	 *   inherits values from that readable parent.
 	 */
 	#[NoAdminRequired]
 	public function derive(string $register, string $schema, string $id): JSONResponse {
@@ -547,10 +592,7 @@ class ObjectRelationsController extends Controller {
 
 		$data = $this->request->getParam('object');
 		if (is_array($data) === false) {
-			return new JSONResponse(
-				data: ['error' => 'A derived object needs an "object" body to start from'],
-				statusCode: 422
-			);
+			return self::noObjectBody();
 		}
 
 		return $this->deriveFrom(
@@ -558,6 +600,18 @@ class ObjectRelationsController extends Controller {
 			data: $data
 		);
 	}//end deriveFor()
+
+	/**
+	 * The 422 for a derive without an `object` body.
+	 *
+	 * @return JSONResponse
+	 */
+	private static function noObjectBody(): JSONResponse {
+		return new JSONResponse(
+			data: ['error' => 'A derived object needs an "object" body to start from'],
+			statusCode: 422
+		);
+	}//end noObjectBody()
 
 	/**
 	 * Create the derived object and record where it came from.
@@ -570,23 +624,37 @@ class ObjectRelationsController extends Controller {
 	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private function deriveFrom(ObjectDerivation $derivation, array $data): JSONResponse {
-		$source = $derivation->source;
-		$link = $this->declaredLink(source: $source);
-		$applied = $this->relations->inherit(
-			inheritance: new ParentInheritance(parent: $source, childData: $data, inherits: $link['inherits'])
-		);
-		$created = $this->saveDerived(data: $applied['data'], derivation: $derivation);
+		$source      = $derivation->source;
+		$inheritance = $this->inheritance(source: $source, data: $data);
+		$created     = $this->saveDerived(data: $inheritance['applied']['data'], derivation: $derivation);
 		if ($created instanceof JSONResponse) {
 			return $created;
 		}
 
 		$row = $this->recordProvenance(
-			lineage: new DerivedLineage(source: $source, created: $created, inherited: $applied['inherited']),
-			link: $link
+			lineage: new DerivedLineage(source: $source, created: $created, inherited: $inheritance['applied']['inherited']),
+			link: $inheritance['link']
 		);
 
 		return $this->derivedAnswer(created: $created, row: $row);
 	}//end deriveFrom()
+
+	/**
+	 * The source's declared link and the data with what it passes down applied.
+	 *
+	 * @param ObjectEntity         $source The object the new one comes out of.
+	 * @param array<string, mixed> $data   The body the new object starts from.
+	 *
+	 * @return array{link: array, applied: array}
+	 */
+	private function inheritance(ObjectEntity $source, array $data): array {
+		$link    = $this->declaredLink(source: $source);
+		$applied = $this->relations->inherit(
+			inheritance: new ParentInheritance(parent: $source, childData: $data, inherits: $link['inherits'])
+		);
+
+		return ['link' => $link, 'applied' => $applied];
+	}//end inheritance()
 
 	/**
 	 * The answer to a derive: the created object and its provenance row.
@@ -728,6 +796,10 @@ class ObjectRelationsController extends Controller {
 	 * @return JSONResponse The graph.
 	 *
 	 * @spec openspec/specs/referential-integrity/spec.md
+	 *
+	 * @no-admin-idor-exempt Guarded in-body: readableWithinPurpose() answers 404 unless the caller can read the root (ObjectService, read RBAC +
+	 *   multitenancy) and refuses a purpose the caller did not name; RelationGraphService loads every node through
+	 *   MagicObjectFinderInterface::find with RBAC on, and purposeScope->narrow drops out-of-purpose nodes.
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -765,6 +837,9 @@ class ObjectRelationsController extends Controller {
 	 * @return JSONResponse The affected set.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
+	 *
+	 * @no-admin-idor-exempt Guarded in-body: readableWithinPurpose() answers 404 unless the caller can read the root (ObjectService, read RBAC +
+	 *   multitenancy) and refuses a purpose the caller did not name; the sets are derived from the same RBAC-loaded, purpose-narrowed graph.
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -862,6 +937,9 @@ class ObjectRelationsController extends Controller {
 	 * @return JSONResponse The tree.
 	 *
 	 * @spec openspec/specs/referential-integrity/spec.md
+	 *
+	 * @no-admin-idor-exempt Guarded in-body: readableWithinPurpose() answers 404 unless the caller can read the root (ObjectService, read RBAC +
+	 *   multitenancy); ObjectTreeService::tree applies the caller's read access to every node (_rbac true by default).
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -925,6 +1003,10 @@ class ObjectRelationsController extends Controller {
 	 * @return DataDownloadResponse|JSONResponse The export, or the refusal.
 	 *
 	 * @spec openspec/specs/referential-integrity/spec.md
+	 *
+	 * @no-admin-idor-exempt Guarded in-body: readableWithinPurpose() answers 404 unless the caller can read the root (ObjectService, read RBAC +
+	 *   multitenancy), then the export gate refuses a caller without the export right on the schema; the CSV is the
+	 *   RBAC-loaded, purpose-narrowed graph.
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -1010,4 +1092,44 @@ class ObjectRelationsController extends Controller {
 	private function readableObject(ObjectRef $ref): ?ObjectEntity {
 		return $this->access->readable(register: (string)$ref->register, schema: (string)$ref->schema, id: $ref->id);
 	}//end readableObject()
+
+	/**
+	 * Whether the caller holds the update right on an object they can already read.
+	 *
+	 * Reading an object is not enough to change what hangs off it: a relation
+	 * row written onto it, or a prose reference withdrawn from it, is a change
+	 * to that object. A schema that does not resolve refuses.
+	 *
+	 * @param ObjectEntity $object The object, already read under the caller's RBAC.
+	 *
+	 * @return bool True when the caller may update it.
+	 *
+	 * @spec openspec/specs/referential-integrity/spec.md
+	 */
+	private function mayUpdate(ObjectEntity $object): bool {
+		$schema = $this->access->schemaOf(object: $object);
+		if ($schema === null) {
+			return false;
+		}
+
+		return $this->permissions->hasPermission(
+			ask: (new PermissionAsk(schema: $schema, action: 'update'))
+				->askedBy(userId: null, objectOwner: $object->getOwner())
+				->about(object: $object, register: null)
+		);
+	}//end mayUpdate()
+
+	/**
+	 * The answer to a caller who can read the object but may not change it.
+	 *
+	 * 403, not 404: the caller can already see the object, so the refusal
+	 * confirms nothing they do not know.
+	 *
+	 * @return JSONResponse The refusal.
+	 *
+	 * @spec openspec/specs/referential-integrity/spec.md
+	 */
+	private function notChangeable(): JSONResponse {
+		return new JSONResponse(data: ['error' => 'You may not change this object.'], statusCode: 403);
+	}//end notChangeable()
 }//end class

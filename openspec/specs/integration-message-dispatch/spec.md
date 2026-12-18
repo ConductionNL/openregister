@@ -37,7 +37,6 @@ delivery-status reconciliation SHALL remain in the consuming app (pipelinq).
 - THEN it issues a `POST` to that path through `ExternalIntegrationRouter`
   against the `twilio-sms` source and returns
   `{ status: 'sent', source: 'twilio-sms', response }`
-- @e2e exclude Backend transport — verified by PHPUnit against a mocked router, not a browser flow.
 
 #### Scenario: an unknown source is rejected before the router
 
@@ -45,7 +44,6 @@ delivery-status reconciliation SHALL remain in the consuming app (pipelinq).
 - WHEN the leaf validates the source against the allow-list
 - THEN it returns `{ unavailable: true, cause: 'openconnector-source-missing' }`
   without invoking the router
-- @e2e exclude Backend guard — verified by PHPUnit, not a browser flow.
 
 #### Scenario: a missing/down source degrades non-fatally
 
@@ -53,7 +51,6 @@ delivery-status reconciliation SHALL remain in the consuming app (pipelinq).
 - WHEN the leaf dispatches a message through it
 - THEN it returns `{ unavailable: true, cause }` (e.g. `upstream-service-down`)
   rather than throwing, so the consuming app never fatals (AD-23)
-- @e2e exclude Backend degraded path — verified by PHPUnit + the live dormant-source check, not a browser flow.
 
 ### Requirement: Outbound-messaging send endpoints
 
@@ -118,7 +115,6 @@ be capped per pass.
 - **GIVEN** one due message and two sweep passes started together
 - **WHEN** both run
 - **THEN** exactly one dispatch reaches the provider
-- @e2e exclude {claim, covered by sweep unit tests}
 
 ### Requirement: E-mail is a channel of the dispatch leaf
 

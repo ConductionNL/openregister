@@ -342,6 +342,7 @@ class FlowNodePreflight implements FlowNodePreflightInterface {
 	 *
 	 * @spec openspec/specs/flow-preflight/spec.md
 	 */
+	#[\Override]
 	public function looksLikeFlow(array $data): bool {
 		$nodes = ($data['nodes'] ?? null);
 		$edges = ($data['edges'] ?? null);
@@ -454,6 +455,7 @@ class FlowNodePreflight implements FlowNodePreflightInterface {
 	 *
 	 * @spec openspec/specs/flow-preflight/spec.md
 	 */
+	#[\Override]
 	public function inspect(array $flow): array {
 		$blocking = $this->preInversionFindings(flow: $flow);
 		if ($blocking !== []) {
@@ -645,7 +647,7 @@ class FlowNodePreflight implements FlowNodePreflightInterface {
 	 * @return array{blocking: array<int, array<string, string>>, warnings: array<int, array<string, string>>}
 	 *
 	 * @spec openspec/specs/flow-preflight/spec.md
-	 * @spec openspec/changes/flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-without-the-runner-the-code-step-is-hidden-and-refused
+	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-without-the-runner-the-code-step-is-hidden-and-refused
 	 */
 	private function resolvedFindings(IFlowNode $node, FlowPreflightStep $step): array {
 		$report = self::EMPTY_REPORT;
@@ -675,7 +677,7 @@ class FlowNodePreflight implements FlowNodePreflightInterface {
 	 *
 	 * @return string|null The node's reason, or null.
 	 *
-	 * @spec openspec/changes/flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-without-the-runner-the-code-step-is-hidden-and-refused
+	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-without-the-runner-the-code-step-is-hidden-and-refused
 	 */
 	private function runtimeUnavailable(IFlowNode $node): ?string {
 		if (($node instanceof IFlowNodeRuntime) === false) {
@@ -727,6 +729,7 @@ class FlowNodePreflight implements FlowNodePreflightInterface {
 	 *
 	 * @spec openspec/specs/flow-preflight/spec.md
 	 */
+	#[\Override]
 	public function assertRunnable(array $flow, ?string $label = null): void {
 		$report = $this->inspect(flow: $flow);
 		$name = ($label ?? (string)($flow['name'] ?? 'flow'));
@@ -797,6 +800,7 @@ class FlowNodePreflight implements FlowNodePreflightInterface {
 	 *
 	 * @spec openspec/specs/flow-preflight/spec.md
 	 */
+	#[\Override]
 	public function describe(string $flow, array $blocking): string {
 		$lines = array_map(fn (array $finding): string => $this->describeFinding(finding: $finding), $blocking);
 

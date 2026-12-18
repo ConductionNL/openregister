@@ -65,16 +65,16 @@ export const TRANSLATION_STATUSES = Object.freeze({
  * cleared; a failure is stored, logged and rethrown.
  *
  * @param {object} store The translations store.
- * @param {{run: function(): Promise<void>, failure: string, tag: string}} job
+ * @param {{run: function(): Promise<object|undefined>, failure: string, tag: string}} job
  *     The request, the error text when the failure has no message, and the log tag.
- * @return {Promise<void>}
+ * @return {Promise<object|undefined>} What the request resolved to.
  * @spec openspec/specs/frontend-store-client-state/spec.md
  */
 async function whileTranslating(store, job) {
 	store.loading = true
 	store.error = null
 	try {
-		await job.run()
+		return await job.run()
 	} catch (e) {
 		store.error = e.message ?? job.failure
 		console.error(job.tag, e)
@@ -158,12 +158,12 @@ export const useTranslationsStore = defineStore('translations', {
 		 * Promote a translation slot to a new workflow status.
 		 *
 		 * @param {string} uuid - Object UUID
-		 * @param {string} property - Property name
-		 * @param {string} language - Language code
-		 * @param {string} status - One of TRANSLATION_STATUSES
+		 * @param {{property: string, language: string, status: string}} slot - The property, the
+		 *     language code and the new status (one of TRANSLATION_STATUSES)
 		 * @spec openspec/specs/frontend-store-client-state/spec.md
 		 */
-		async setStatus(uuid, property, language, status) {
+		async setStatus(uuid, slot) {
+			const { property, language, status } = slot
 			if (!Object.values(TRANSLATION_STATUSES).includes(status)) {
 				throw new Error(`Invalid translation status "${status}"`)
 			}
@@ -190,28 +190,23 @@ export const useTranslationsStore = defineStore('translations', {
 		 * configured TranslationProvider.
 		 *
 		 * @param {string} uuid - Object UUID
-		 * @param {string} from - Source language
-		 * @param {string} to - Target language
-		 * @param {string[]} [properties] - Optional property whitelist
+		 * @param {{from: string, to: string, properties: (string[]|undefined)}} languages - Source
+		 *     language, target language and an optional property whitelist
 		 * @return {Promise<object>} - { translated: {prop: value}, skipped: {prop: reason} }
 		 * @spec exclude API passthrough to POST /api/translations/object/{uuid}/bulk-translate
 		 */
-		async bulkTranslate(uuid, from, to, properties) {
-			this.loading = true
-			this.error = null
-			try {
-				const response = await axios.post(
-					`${API_BASE}/object/${encodeURIComponent(uuid)}/bulk-translate`,
-					{ from, to, properties },
-				)
-				return response.data
-			} catch (e) {
-				this.error = e.message ?? 'Failed to bulk translate'
-				console.error('[translations.bulkTranslate]', e)
-				throw e
-			} finally {
-				this.loading = false
-			}
+		async bulkTranslate(uuid, { from, to, properties }) {
+			return whileTranslating(this, {
+				failure: 'Failed to bulk translate',
+				tag: '[translations.bulkTranslate]',
+				run: async () =>
+					(
+						await axios.post(
+							`${API_BASE}/object/${encodeURIComponent(uuid)}/bulk-translate`,
+							{ from, to, properties },
+						)
+					).data,
+			})
 		},
 
 		/**
@@ -226,18 +221,12 @@ export const useTranslationsStore = defineStore('translations', {
 		 * @spec exclude API passthrough to GET /api/translations/search
 		 */
 		async search(params = {}) {
-			this.loading = true
-			this.error = null
-			try {
-				const response = await axios.get(`${API_BASE}/search`, { params })
-				return response.data
-			} catch (e) {
-				this.error = e.message ?? 'Failed to search translations'
-				console.error('[translations.search]', e)
-				throw e
-			} finally {
-				this.loading = false
-			}
+			return whileTranslating(this, {
+				failure: 'Failed to search translations',
+				tag: '[translations.search]',
+				run: async () =>
+					(await axios.get(`${API_BASE}/search`, { params })).data,
+			})
 		},
 	},
 })

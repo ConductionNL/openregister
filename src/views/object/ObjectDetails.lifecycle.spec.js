@@ -10,23 +10,45 @@ import ObjectDetails from './ObjectDetails.vue'
 import { objectStore } from '../../store/store.js'
 
 jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
-jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => `/index.php${path}` }))
+jest.mock('@nextcloud/router', () => ({
+	generateUrl: (path) => `/index.php${path}`,
+}))
 jest.mock('@nextcloud/vue', () => mockLibrary())
-jest.mock('@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnTasksTab.vue.js', () => mockModule('CnTasksTab'))
+jest.mock(
+	'@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnTasksTab.vue.js',
+	() => mockModule('CnTasksTab'),
+)
 jest.mock('@conduction/nextcloud-vue', () =>
 	mockLibrary({ useIntegrationRegistry: () => ({ integrations: { value: [] } }) }),
 )
-jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn() } }))
+jest.mock('@nextcloud/axios', () => ({
+	__esModule: true,
+	default: { get: jest.fn() },
+}))
 jest.mock('@nextcloud/dialogs', () => ({ __esModule: true, showError: jest.fn() }))
 jest.mock('../../components/tabs/AppTab.vue', () => mockModule('AppTab'))
 jest.mock('../../components/tabs/AppTabs.vue', () => mockModule('AppTabs'))
-jest.mock('../../components/access-links/ObjectAccessLinks.vue', () => mockModule('ObjectAccessLinks'))
-jest.mock('../../components/object-relations/ContactsTab.vue', () => mockModule('ContactsTab'))
-jest.mock('../../components/object-relations/DeckTab.vue', () => mockModule('DeckTab'))
-jest.mock('../../components/object-relations/EmailsTab.vue', () => mockModule('EmailsTab'))
-jest.mock('../../components/object-relations/EventsTab.vue', () => mockModule('EventsTab'))
-jest.mock('../../components/object-relations/ReferencedByTab.vue', () => mockModule('ReferencedByTab'))
-jest.mock('../../components/object-relations/RelationsTab.vue', () => mockModule('RelationsTab'))
+jest.mock('../../components/access-links/ObjectAccessLinks.vue', () =>
+	mockModule('ObjectAccessLinks'),
+)
+jest.mock('../../components/object-relations/ContactsTab.vue', () =>
+	mockModule('ContactsTab'),
+)
+jest.mock('../../components/object-relations/DeckTab.vue', () =>
+	mockModule('DeckTab'),
+)
+jest.mock('../../components/object-relations/EmailsTab.vue', () =>
+	mockModule('EmailsTab'),
+)
+jest.mock('../../components/object-relations/EventsTab.vue', () =>
+	mockModule('EventsTab'),
+)
+jest.mock('../../components/object-relations/ReferencedByTab.vue', () =>
+	mockModule('ReferencedByTab'),
+)
+jest.mock('../../components/object-relations/RelationsTab.vue', () =>
+	mockModule('RelationsTab'),
+)
 jest.mock('../../store/store.js', () => ({
 	navigationStore: {},
 	objectStore: {},
@@ -42,7 +64,10 @@ function mockLibrary(extra = {}) {
 	return new Proxy(
 		{ __esModule: true, ...extra },
 		{
-			get: (target, key) => (key in target || typeof key !== 'string' ? target[key] : { name: key, render: () => null }),
+			get: (target, key) =>
+				key in target || typeof key !== 'string'
+					? target[key]
+					: { name: key, render: () => null },
 			has: () => true,
 		},
 	)
@@ -58,7 +83,18 @@ function mockModule(name) {
 	return { __esModule: true, default: { name, render: () => null } }
 }
 
-const LOADERS = ['loadOpenedTabs', 'loadTab', 'getFiles', 'getAuditTrails', 'getRelations', 'countOpenTasks', 'syncLiveSubscription', 'markReadAfterRender', 'loadFollowContext', 'releaseLiveSubscription']
+const LOADERS = [
+	'loadOpenedTabs',
+	'loadTab',
+	'getFiles',
+	'getAuditTrails',
+	'getRelations',
+	'countOpenTasks',
+	'syncLiveSubscription',
+	'markReadAfterRender',
+	'loadFollowContext',
+	'releaseLiveSubscription',
+]
 
 /**
  * A view context whose loaders are spies.
@@ -67,7 +103,13 @@ const LOADERS = ['loadOpenedTabs', 'loadTab', 'getFiles', 'getAuditTrails', 'get
  * @return {object} The context
  */
 function view(state = {}) {
-	const ctx = { currentActiveObject: null, fileLoading: false, openedTabs: { files: false, relations: false, auditTrails: false }, pagination: { files: { limit: 20, currentPage: 3 } }, ...state }
+	const ctx = {
+		currentActiveObject: null,
+		fileLoading: false,
+		openedTabs: { files: false, relations: false, auditTrails: false },
+		pagination: { files: { limit: 20, currentPage: 3 } },
+		...state,
+	}
 	for (const name of LOADERS) ctx[name] = jest.fn()
 	return ctx
 }
@@ -108,18 +150,31 @@ describe('ObjectDetails — tab lists read on open', () => {
 		const ctx = view()
 		ctx.loadTab = ObjectDetails.methods.loadTab.bind(ctx)
 
-		for (const tab of ['files', 'files', 'relations', 'relations', 'auditTrails', 'auditTrails']) {
+		for (const tab of [
+			'files',
+			'files',
+			'relations',
+			'relations',
+			'auditTrails',
+			'auditTrails',
+		]) {
 			ObjectDetails.methods.openTab.call(ctx, tab)
 		}
 
-		expect(ctx.openedTabs).toEqual({ files: true, relations: true, auditTrails: true })
+		expect(ctx.openedTabs).toEqual({
+			files: true,
+			relations: true,
+			auditTrails: true,
+		})
 		expect(ctx.getFiles).toHaveBeenCalledTimes(1)
 		expect(ctx.getRelations).toHaveBeenCalledTimes(1)
 		expect(ctx.getAuditTrails).toHaveBeenCalledTimes(1)
 	})
 
 	it('rereads only the opened tabs when the record changes', () => {
-		const ctx = view({ openedTabs: { files: false, relations: true, auditTrails: false } })
+		const ctx = view({
+			openedTabs: { files: false, relations: true, auditTrails: false },
+		})
 		ctx.loadTab = ObjectDetails.methods.loadTab.bind(ctx)
 
 		ObjectDetails.methods.loadOpenedTabs.call(ctx)
@@ -146,7 +201,13 @@ describe('ObjectDetails — switching objects', () => {
 		ObjectDetails.updated.call(ctx)
 
 		expect(ctx.currentActiveObject).toBe('b')
-		for (const name of ['loadOpenedTabs', 'countOpenTasks', 'syncLiveSubscription', 'markReadAfterRender', 'loadFollowContext']) {
+		for (const name of [
+			'loadOpenedTabs',
+			'countOpenTasks',
+			'syncLiveSubscription',
+			'markReadAfterRender',
+			'loadFollowContext',
+		]) {
 			expect(ctx[name]).toHaveBeenCalledTimes(1)
 		}
 		expect(ctx.getFiles).not.toHaveBeenCalled()
@@ -179,13 +240,21 @@ describe('ObjectDetails — files', () => {
 		let settle
 		objectStore.objectItem = { id: 'o-1' }
 		objectStore.currentType = '7-9'
-		objectStore.fetchFiles = jest.fn(() => new Promise((resolve) => { settle = resolve }))
+		objectStore.fetchFiles = jest.fn(
+			() =>
+				new Promise((resolve) => {
+					settle = resolve
+				}),
+		)
 		const ctx = view()
 
 		ObjectDetails.methods.getFiles.call(ctx)
 
 		// fetchFiles is the filesPlugin action; getFiles is its getter and never fetched.
-		expect(objectStore.fetchFiles).toHaveBeenCalledWith('7-9', 'o-1', { _limit: 20, _page: 3 })
+		expect(objectStore.fetchFiles).toHaveBeenCalledWith('7-9', 'o-1', {
+			_limit: 20,
+			_page: 3,
+		})
 		expect(ctx.fileLoading).toBe(true)
 		settle()
 		await Promise.resolve()

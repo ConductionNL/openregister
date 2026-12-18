@@ -133,6 +133,7 @@ class PortalPropertyMiddleware extends Middleware {
 	 *
 	 * @spec openspec/changes/a-property-says-what-the-portal-may-do-with-it/specs/schema-property-exploration/spec.md#scenario-the-resident-changes-only-what-they-may-change
 	 */
+	#[\Override]
 	public function beforeController(Controller $controller, string $methodName): void {
 		if ($this->applies(controller: $controller) === false || array_key_exists($methodName, self::WRITES) === false) {
 			return;
@@ -160,11 +161,10 @@ class PortalPropertyMiddleware extends Middleware {
 	 *
 	 * @spec openspec/changes/a-property-says-what-the-portal-may-do-with-it/specs/schema-property-exploration/spec.md#scenario-an-internal-note-stays-off-the-portal
 	 */
+	#[\Override]
 	public function afterController(Controller $controller, string $methodName, Response $response): Response {
-		if ($this->applies(controller: $controller) === false
-			|| in_array($methodName, self::READS, true) === false
-			|| ($response instanceof JSONResponse) === false
-			|| in_array($response->getStatus(), [Http::STATUS_OK, Http::STATUS_CREATED], true) === false
+		if ($this->isPortalRead(controller: $controller, methodName: $methodName) === false
+			|| self::isSuccessfulJson(response: $response) === false
 		) {
 			return $response;
 		}
@@ -181,6 +181,33 @@ class PortalPropertyMiddleware extends Middleware {
 	}//end afterController()
 
 	/**
+	 * Whether a call is a read on a controller the portal filter applies to.
+	 *
+	 * @param Controller $controller The controller.
+	 * @param string     $methodName The method that ran.
+	 *
+	 * @return bool True for a portal read.
+	 */
+	private function isPortalRead(Controller $controller, string $methodName): bool {
+		return $this->applies(controller: $controller) === true && in_array($methodName, self::READS, true) === true;
+	}//end isPortalRead()
+
+	/**
+	 * Whether an answer is a successful JSON answer.
+	 *
+	 * @param Response $response The answer.
+	 *
+	 * @return bool True for a 200 or 201 JSON answer.
+	 *
+	 * @phpstan-assert-if-true JSONResponse $response
+	 * @psalm-assert-if-true JSONResponse $response
+	 */
+	private static function isSuccessfulJson(Response $response): bool {
+		return ($response instanceof JSONResponse) === true
+			&& in_array($response->getStatus(), [Http::STATUS_OK, Http::STATUS_CREATED], true) === true;
+	}//end isSuccessfulJson()
+
+	/**
 	 * Answer a refused portal write with 403, naming the properties.
 	 *
 	 * @param Controller $controller The controller.
@@ -194,6 +221,7 @@ class PortalPropertyMiddleware extends Middleware {
 	 * @spec openspec/changes/a-property-says-what-the-portal-may-do-with-it/specs/schema-property-exploration/spec.md#scenario-the-resident-changes-only-what-they-may-change
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is fixed by OCP Middleware::afterException().
 	 */
+	#[\Override]
 	public function afterException(Controller $controller, string $methodName, Exception $exception): Response {
 		if (($exception instanceof PortalPropertyRefusedException) === false) {
 			throw $exception;
@@ -292,8 +320,8 @@ class PortalPropertyMiddleware extends Middleware {
 	 * @spec openspec/changes/a-property-says-what-the-portal-may-do-with-it/specs/schema-property-exploration/spec.md#requirement-a-property-declares-what-the-portal-may-do-with-it
 	 */
 	private function stored(string $methodName): ?array {
-		$id = $this->request->getParam('id');
-		if ($methodName === 'create' || (is_string($id) === false && is_int($id) === false)) {
+		$id = $this->storedId(methodName: $methodName);
+		if ($id === null) {
 			return null;
 		}
 
@@ -301,7 +329,7 @@ class PortalPropertyMiddleware extends Middleware {
 			$objects = $this->objects();
 			$objects->setRegister((string)$this->request->getParam('register'));
 			$objects->setSchema((string)$this->request->getParam('schema'));
-			$objects->setObject((string)$id);
+			$objects->setObject($id);
 			$object = $objects->getObject();
 		} catch (Throwable $e) {
 			// Nothing stored the caller may read: the write is judged as a
@@ -315,4 +343,20 @@ class PortalPropertyMiddleware extends Middleware {
 
 		return (array)$object->getObject();
 	}//end stored()
+
+	/**
+	 * The id of the object a write changes; null for a create or a request without a usable id.
+	 *
+	 * @param string $methodName The write.
+	 *
+	 * @return string|null The id.
+	 */
+	private function storedId(string $methodName): ?string {
+		$id = $this->request->getParam('id');
+		if ($methodName === 'create' || (is_string($id) === false && is_int($id) === false)) {
+			return null;
+		}
+
+		return (string)$id;
+	}//end storedId()
 }//end class

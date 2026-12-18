@@ -131,6 +131,7 @@ class RunObjectLock extends Entity implements JsonSerializable {
 	 *
 	 * @return array<string, mixed> The row as an array.
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'id' => $this->id,

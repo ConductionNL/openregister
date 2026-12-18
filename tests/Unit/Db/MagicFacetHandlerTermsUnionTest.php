@@ -54,12 +54,13 @@ use Psr\Container\ContainerInterface;
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicReadTable
  * @uses \OCA\OpenRegister\Db\MagicMapper\WhereClauseRequest
  * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks
  * @uses \OCA\OpenRegister\Db\CatalogueScope
  * @uses \OCA\OpenRegister\Db\MagicMapper\ReferenceFacetConfig
  * @uses \OCA\OpenRegister\Db\Register
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class MagicFacetHandlerTermsUnionTest extends TestCase {
 

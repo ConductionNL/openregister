@@ -519,6 +519,7 @@ class FlowRun extends Entity implements JsonSerializable {
 	 *
 	 * @spec openspec/specs/flow-runs/spec.md
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		$typed = new TypedFieldsJson();
 		$json = array_merge(

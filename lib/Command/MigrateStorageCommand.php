@@ -93,6 +93,7 @@ class MigrateStorageCommand extends Command {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:migrate-storage')
 			->setDescription('Migrate objects between blob storage and magic tables')
@@ -152,6 +153,7 @@ class MigrateStorageCommand extends Command {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$run = new MigrateStorageRun(input: $input, output: $output);
 		$resolved = $this->resolveTarget(run: $run);

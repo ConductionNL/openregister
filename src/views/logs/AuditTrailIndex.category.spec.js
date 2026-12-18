@@ -38,12 +38,20 @@ jest.mock('../../store/store.js', () => ({
 	navigationStore: { setDialog: jest.fn() },
 	searchTrailStore: {},
 }))
-jest.mock('../../eventBus.js', () => ({ emit: jest.fn(), on: jest.fn(), off: jest.fn() }))
+jest.mock('../../eventBus.js', () => ({
+	emit: jest.fn(),
+	on: jest.fn(),
+	off: jest.fn(),
+}))
 jest.mock('../../components/PaginationComponent.vue', () => ({}))
 jest.mock('../../components/shared/ActionMenu.vue', () => ({}))
 jest.mock('vue-material-design-icons/Check.vue', () => ({ name: 'Check' }))
-jest.mock('vue-material-design-icons/CompareHorizontal.vue', () => ({ name: 'CompareHorizontal' }))
-jest.mock('vue-material-design-icons/ContentCopy.vue', () => ({ name: 'ContentCopy' }))
+jest.mock('vue-material-design-icons/CompareHorizontal.vue', () => ({
+	name: 'CompareHorizontal',
+}))
+jest.mock('vue-material-design-icons/ContentCopy.vue', () => ({
+	name: 'ContentCopy',
+}))
 jest.mock('vue-material-design-icons/Delete.vue', () => ({ name: 'Delete' }))
 jest.mock('vue-material-design-icons/Download.vue', () => ({}))
 jest.mock('vue-material-design-icons/Eye.vue', () => ({ name: 'Eye' }))
@@ -56,7 +64,12 @@ const { methods } = AuditTrailIndex
 describe('AuditTrailIndex category switch', () => {
 	beforeEach(() => {
 		jest.clearAllMocks()
-		auditTrailStore.auditTrailPagination = { page: 3, limit: 50, total: 120, pages: 3 }
+		auditTrailStore.auditTrailPagination = {
+			page: 3,
+			limit: 50,
+			total: 120,
+			pages: 3,
+		}
 	})
 
 	it('switches the store to the administrative changes from the first page, clears the selection and reloads', async () => {
@@ -64,14 +77,24 @@ describe('AuditTrailIndex category switch', () => {
 
 		methods.setCategory.call(page, 'administrative')
 
-		expect(auditTrailStore.setAuditTrailCategory).toHaveBeenCalledWith('administrative')
-		expect(auditTrailStore.setAuditTrailPagination).toHaveBeenCalledWith({ page: 1, limit: 50, total: 120, pages: 3 })
+		expect(auditTrailStore.setAuditTrailCategory).toHaveBeenCalledWith(
+			'administrative',
+		)
+		expect(auditTrailStore.setAuditTrailPagination).toHaveBeenCalledWith({
+			page: 1,
+			limit: 50,
+			total: 120,
+			pages: 3,
+		})
 		expect(page.selectedAuditTrails).toEqual([])
 		expect(page.loadAuditTrails).toHaveBeenCalledTimes(1)
 	})
 
 	it('offers the two choices on the page', () => {
-		const source = require('fs').readFileSync(require.resolve('./AuditTrailIndex.vue'), 'utf8')
+		const source = require('fs').readFileSync(
+			require.resolve('./AuditTrailIndex.vue'),
+			'utf8',
+		)
 		expect(source).toContain('value="domain"')
 		expect(source).toContain('value="administrative"')
 		expect(source).toContain("t('openregister', 'Administrative changes')")

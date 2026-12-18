@@ -128,6 +128,52 @@ function failureMessage(vm, failure) {
 	)
 }
 
+/**
+ * The label of each notification permission state; `default` also covers a
+ * state not listed here.
+ *
+ * @type {{[state: string]: function(object): string}}
+ */
+const PERMISSION_LABELS = {
+	granted: (vm) => vm.t('openregister', 'Notification permission: granted'),
+	denied: (vm) =>
+		vm.t(
+			'openregister',
+			'Notification permission: denied. Re-enable notifications for this site in your browser settings.',
+		),
+	default: (vm) =>
+		vm.t(
+			'openregister',
+			'Notification permission: not yet requested. Enabling the toggle will ask for permission.',
+		),
+}
+
+/**
+ * Whether this browser offers web push: a service worker, the Push API and
+ * notifications.
+ *
+ * @return {boolean} True when web push is available
+ */
+function pushSupported() {
+	return (
+		typeof navigator !== 'undefined'
+		&& 'serviceWorker' in navigator
+		&& typeof window !== 'undefined'
+		&& 'PushManager' in window
+		&& 'Notification' in window
+	)
+}
+
+/**
+ * The browser's notification permission, or `unsupported` without the
+ * Notification API.
+ *
+ * @return {string} The permission state
+ */
+function currentPermission() {
+	return 'Notification' in window ? Notification.permission : 'unsupported'
+}
+
 export default {
 	name: 'BrowserNotificationsSection',
 	components: {
@@ -159,20 +205,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-10-05-openregister-web-push-engine/tasks.md#task-5.2
 		 */
 		permissionLabel() {
-			switch (this.permission) {
-				case 'granted':
-					return this.t('openregister', 'Notification permission: granted')
-				case 'denied':
-					return this.t(
-						'openregister',
-						'Notification permission: denied. Re-enable notifications for this site in your browser settings.',
-					)
-				default:
-					return this.t(
-						'openregister',
-						'Notification permission: not yet requested. Enabling the toggle will ask for permission.',
-					)
-			}
+			const label =
+				PERMISSION_LABELS[this.permission] || PERMISSION_LABELS.default
+			return label(this)
 		},
 	},
 
@@ -208,14 +243,8 @@ export default {
 			// mounts, and depending on it would wrongly report "not supported".
 			// The client global is only needed for the enable/disable actions,
 			// by which point the deferred script has long since run.
-			this.supported =
-				typeof navigator !== 'undefined'
-				&& 'serviceWorker' in navigator
-				&& typeof window !== 'undefined'
-				&& 'PushManager' in window
-				&& 'Notification' in window
-			this.permission =
-				'Notification' in window ? Notification.permission : 'unsupported'
+			this.supported = pushSupported()
+			this.permission = currentPermission()
 			// A granted permission does not guarantee an active subscription, but
 			// it is the only non-async signal we have without a network call; the
 			// authoritative enable/disable result comes from the toggle handlers.

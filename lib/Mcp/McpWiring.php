@@ -25,8 +25,11 @@ namespace OCA\OpenRegister\Mcp;
 use OCA\OpenRegister\Kernel\Contracts\AgentMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ChatServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\ConversationMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ContextChatObjectListenerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\McpDeclarationChecksListenerInterface;
 use OCA\OpenRegister\Mcp\Db\AgentMapper;
 use OCA\OpenRegister\Mcp\Listener\ContextChatSubmissionListener;
+use OCA\OpenRegister\Mcp\Listener\McpDeclarationChecksListener;
 use OCA\OpenRegister\ContextChat\Listener\ContextChatSubmissionListenerInterface;
 use OCA\OpenRegister\Mcp\Db\ConversationMapper;
 use OCA\OpenRegister\Mcp\Service\ChatService;
@@ -37,6 +40,7 @@ use OCA\OpenRegister\Mcp\Service\ToolRegistryInterface;
 use OCA\OpenRegister\Notifications\Db\MessageMapper;
 use OCA\OpenRegister\Notifications\Db\MessageMapperInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 
 /**
  * The wiring behind McpRegistrar.
@@ -57,6 +61,17 @@ final class McpWiring
         ConversationMapperInterface::class => ConversationMapper::class,
         MessageMapperInterface::class      => MessageMapper::class,
         ToolRegistryInterface::class => ToolRegistry::class,
+    ];
+
+    /**
+     * The listener contracts the ordered listener list (Processes) registers,
+     * bound to their Mcp listener, so the list names no Mcp class.
+     *
+     * @var array<class-string, class-string>
+     */
+    public const LISTENER_BINDINGS = [
+        ContextChatObjectListenerInterface::class    => ContextChatSubmissionListener::class,
+        McpDeclarationChecksListenerInterface::class => McpDeclarationChecksListener::class,
     ];
 
     /**
@@ -81,8 +96,8 @@ final class McpWiring
      */
     public static function register(IRegistrationContext $context): void
     {
-        foreach ([...self::BINDINGS, ...self::FACTORY_BINDINGS] as $contract => $service) {
-            $context->registerServiceAlias($contract, $service);
+        foreach ([...self::BINDINGS, ...self::LISTENER_BINDINGS, ...self::FACTORY_BINDINGS] as $contract => $service) {
+            DirectServiceAliases::alias(context: $context, alias: $contract, target: $service);
         }
 
         // McpToolsService is registered once, here, so the bootstrap names only

@@ -427,6 +427,7 @@ class IntegrationRegistry implements IntegrationCatalogueInterface, PageWidgetRe
 	 *
 	 * @spec openspec/changes/pluggable-integration-registry/tasks.md#task-3
 	 */
+	#[\Override]
 	public function list(): array {
 		$this->ensureLoaded();
 		return array_values($this->providers);
@@ -443,6 +444,7 @@ class IntegrationRegistry implements IntegrationCatalogueInterface, PageWidgetRe
 	 *
 	 * @spec openspec/changes/pluggable-integration-registry/tasks.md#task-3
 	 */
+	#[\Override]
 	public function listIds(): array {
 		$this->ensureLoaded();
 		return array_keys($this->providers);
@@ -457,6 +459,7 @@ class IntegrationRegistry implements IntegrationCatalogueInterface, PageWidgetRe
 	 *
 	 * @spec openspec/changes/pluggable-integration-registry/tasks.md#task-3
 	 */
+	#[\Override]
 	public function get(string $id): ?IntegrationProvider {
 		$this->ensureLoaded();
 		return $this->providers[$id] ?? null;
@@ -473,6 +476,7 @@ class IntegrationRegistry implements IntegrationCatalogueInterface, PageWidgetRe
 	 *
 	 * @return bool True when the id is registered.
 	 */
+	#[\Override]
 	public function isValidIntegrationId(string $id): bool {
 		$this->ensureLoaded();
 		return isset($this->providers[$id]);
@@ -506,6 +510,7 @@ class IntegrationRegistry implements IntegrationCatalogueInterface, PageWidgetRe
 	 *
 	 * @spec openspec/specs/integration-leaf-foundation/spec.md
 	 */
+	#[\Override]
 	public function registerPageWidget(array $descriptor): bool {
 		$id = (string)($descriptor['id'] ?? '');
 		$refusal = self::missingWidgetIdRefusal(id: $id) ?? $this->duplicateWidgetRefusal(id: $id);
@@ -576,6 +581,7 @@ class IntegrationRegistry implements IntegrationCatalogueInterface, PageWidgetRe
 	 *
 	 * @spec openspec/specs/integration-leaf-foundation/spec.md
 	 */
+	#[\Override]
 	public function listPageWidgets(): array {
 		return array_values($this->pageWidgets);
 	}//end listPageWidgets()
@@ -589,6 +595,7 @@ class IntegrationRegistry implements IntegrationCatalogueInterface, PageWidgetRe
 	 *
 	 * @spec openspec/specs/integration-leaf-foundation/spec.md
 	 */
+	#[\Override]
 	public function getPageWidget(string $id): ?array {
 		return $this->pageWidgets[$id] ?? null;
 	}//end getPageWidget()
@@ -604,6 +611,7 @@ class IntegrationRegistry implements IntegrationCatalogueInterface, PageWidgetRe
 	 *
 	 * @spec openspec/changes/pluggable-integration-registry/tasks.md#task-3
 	 */
+	#[\Override]
 	public function getEnabled(): array {
 		$this->ensureLoaded();
 		$enabled = [];

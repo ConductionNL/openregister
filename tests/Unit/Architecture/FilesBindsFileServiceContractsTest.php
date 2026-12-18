@@ -34,7 +34,7 @@ use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Service\FilesServiceBindings;
 use OCA\OpenRegister\Service\FileServiceInterface;
 use OCA\OpenRegister\Service\FileWriterInterface;
-use OCA\OpenRegister\Service\ObjectFilesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFilesInterface;
 use OCA\OpenRegister\Service\ServiceRegistrar;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use PHPUnit\Framework\TestCase;

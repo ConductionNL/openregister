@@ -59,6 +59,7 @@ final class ConsentEnvelopeEvaluator implements ConsentEnvelopeEvaluatorInterfac
 	 *
 	 * @spec openspec/specs/consent-evidence-envelope/spec.md
 	 */
+	#[\Override]
 	public function evaluate(ConsentPropertyWrite $write, ConsentEvidenceSource $source): array {
 		$violation = $this->appendOnlyViolation(write: $write);
 		if ($violation !== null) {

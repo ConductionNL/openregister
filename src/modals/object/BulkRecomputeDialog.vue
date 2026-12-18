@@ -27,7 +27,9 @@
 				<h3 v-if="phase === 'preview'" class="bulkRecompute__phase">
 					{{ t('openregister', 'Preview') }}
 				</h3>
-				<dl class="bulkRecompute__counts" data-testid="bulk-recompute-counts">
+				<dl
+					class="bulkRecompute__counts"
+					data-testid="bulk-recompute-counts">
 					<dt>{{ t('openregister', 'Updated') }}</dt>
 					<dd data-testid="bulk-recompute-touched">
 						{{ counts.touched }}
@@ -42,14 +44,25 @@
 					</dd>
 				</dl>
 			</template>
-			<p v-if="refusal" class="bulkRecompute__error" role="alert" data-testid="bulk-recompute-refusal">
+			<p
+				v-if="refusal"
+				class="bulkRecompute__error"
+				role="alert"
+				data-testid="bulk-recompute-refusal">
 				{{ refusal }}
 			</p>
 		</div>
 
 		<template #actions>
-			<NcButton :disabled="busy" data-testid="bulk-recompute-close" @click="close">
-				{{ phase === 'preview' ? t('openregister', 'Cancel') : t('openregister', 'Close') }}
+			<NcButton
+				:disabled="busy"
+				data-testid="bulk-recompute-close"
+				@click="close">
+				{{
+					phase === 'preview'
+						? t('openregister', 'Cancel')
+						: t('openregister', 'Close')
+				}}
 			</NcButton>
 			<NcButton
 				v-if="phase === 'preview'"
@@ -80,8 +93,21 @@ export function countsOf(body) {
 	return {
 		touched: Number(body?.touched || 0),
 		unchanged: Number(body?.unchanged || 0),
-		failed: Array.isArray(body?.failed) ? body.failed.length : Number(body?.failed || 0),
+		failed: Array.isArray(body?.failed)
+			? body.failed.length
+			: Number(body?.failed || 0),
 	}
+}
+
+/**
+ * Why the endpoint refused, from a failed request.
+ *
+ * @param {object} error The axios error.
+ * @return {string} The endpoint's message or error, else the error's own message, else ''.
+ */
+export function refusalOf(error) {
+	const body = error?.response?.data
+	return String(body?.message || body?.error || error?.message || '')
 }
 
 export default {
@@ -129,24 +155,37 @@ export default {
 			this.refusal = ''
 			try {
 				const response = await axios.post(
-					generateUrl(`/apps/openregister/api/objects/${this.register}/${this.schema}/recompute`),
+					generateUrl(
+						`/apps/openregister/api/objects/${this.register}/${this.schema}/recompute`,
+					),
 					{ ids: this.ids.map(String), dryRun },
 				)
-				if (response.status === 202) {
-					this.phase = 'queued'
-					this.counts = null
-				} else {
-					this.counts = countsOf(response.data)
-					this.phase = dryRun ? 'preview' : 'done'
-				}
-				if (!dryRun) {
-					this.$emit('done', response.data)
-				}
+				this.showAnswer(response, dryRun)
 			} catch (error) {
-				const body = error?.response?.data
-				this.refusal = String(body?.message || body?.error || error?.message || '')
+				this.refusal = refusalOf(error)
 			} finally {
 				this.busy = false
+			}
+		},
+
+		/**
+		 * Show a recompute answer: queued on a 202, else its counts; a real run
+		 * also tells the page.
+		 *
+		 * @param {{status: number, data: object}} response The endpoint's answer.
+		 * @param {boolean} dryRun Whether it was a count-only run.
+		 * @return {void}
+		 */
+		showAnswer(response, dryRun) {
+			if (response.status === 202) {
+				this.phase = 'queued'
+				this.counts = null
+			} else {
+				this.counts = countsOf(response.data)
+				this.phase = dryRun ? 'preview' : 'done'
+			}
+			if (!dryRun) {
+				this.$emit('done', response.data)
 			}
 		},
 

@@ -74,6 +74,7 @@ class FilesProvider extends CoreIntegrationProvider {
 	 *
 	 * @return string Stable provider identifier.
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'files';
 	}//end getId()
@@ -83,6 +84,7 @@ class FilesProvider extends CoreIntegrationProvider {
 	 *
 	 * @return string Translated, human-readable provider label.
 	 */
+	#[\Override]
 	public function getLabel(): string {
 		return $this->l10n->t('Files');
 	}//end getLabel()
@@ -92,6 +94,7 @@ class FilesProvider extends CoreIntegrationProvider {
 	 *
 	 * @return string MDI icon name for the provider.
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return 'Paperclip';
 	}//end getIcon()
@@ -101,6 +104,7 @@ class FilesProvider extends CoreIntegrationProvider {
 	 *
 	 * @return string Storage strategy hint for the registry.
 	 */
+	#[\Override]
 	public function getStorageStrategy(): string {
 		return 'magic-column';
 	}//end getStorageStrategy()

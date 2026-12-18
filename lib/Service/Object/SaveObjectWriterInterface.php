@@ -28,6 +28,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\DuplicateBlockedException;
 use OCA\OpenRegister\Exception\ObjectExistsException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
 
 /**
  * The save role of SaveObjectInterface, for callers that only store one object.
@@ -40,9 +41,8 @@ interface SaveObjectWriterInterface {
 	 * @param array             $data          The object data to save.
 	 * @param ObjectSaveOptions $options       The register and schema, the UUID of the object to update, the
 	 *                                         uploaded files, the save policy and the actor.
-	 * @param bool              $_rbac         Whether to apply RBAC checks (default: true).
-	 * @param bool              $_multitenancy Whether to apply multitenancy filtering (default: true).
-	 * @param bool              $persist       Whether to persist the object to database (default: true).
+	 * @param ObjectSaveGuards  $guards        Whether RBAC and multitenancy apply and whether the object is
+	 *                                         persisted (default: all three, a normal write).
 	 *
 	 * @return ObjectEntity The saved object entity.
 	 *
@@ -53,14 +53,6 @@ interface SaveObjectWriterInterface {
 	 *         strongly matches a stored object, and the caller may not override.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) An interface contract other apps implement and call by name.
 	 */
-	public function saveObject(
-		array $data,
-		ObjectSaveOptions $options,
-		bool $_rbac = true,
-		bool $_multitenancy = true,
-		bool $persist = true
-	): ObjectEntity;
+	public function saveObject(array $data, ObjectSaveOptions $options, ObjectSaveGuards $guards = new ObjectSaveGuards()): ObjectEntity;
 }//end interface

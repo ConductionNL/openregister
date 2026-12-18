@@ -134,6 +134,7 @@ class RedactionVerdictStore implements RedactionVerdictReaderInterface {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
 	 */
+	#[\Override]
 	public function verdictOf(int $fileId): ?string {
 		if ($fileId <= 0) {
 			return null;

@@ -75,7 +75,12 @@ import {
 										'No groups found. Try a different search.',
 									)
 								"
-								:hint="t('openregister', 'Only members of selected groups can access this application')"
+								:hint="
+									t(
+										'openregister',
+										'Only members of selected groups can access this application',
+									)
+								"
 								@searchChange="searchGroups"
 								@update:modelValue="updateGroups" />
 						</div>
@@ -97,7 +102,9 @@ import {
 
 							<NcTextField
 								:disabled="loading"
-								:label="t('openregister', 'Bandwidth quota (MB/month)')"
+								:label="
+									t('openregister', 'Bandwidth quota (MB/month)')
+								"
 								type="number"
 								:placeholder="t('openregister', '0 = unlimited')"
 								:modelValue="bandwidthQuotaMB"
@@ -105,7 +112,12 @@ import {
 
 							<NcTextField
 								:disabled="loading"
-								:label="t('openregister', 'API request quota (requests/day)')"
+								:label="
+									t(
+										'openregister',
+										'API request quota (requests/day)',
+									)
+								"
 								type="number"
 								:placeholder="t('openregister', '0 = unlimited')"
 								:modelValue="applicationItem.quota?.requests || 0"
@@ -115,7 +127,12 @@ import {
 								:disabled="loading"
 								:label="t('openregister', 'User quota')"
 								type="number"
-								:placeholder="t('openregister', '0 = unlimited (not applicable for applications)')"
+								:placeholder="
+									t(
+										'openregister',
+										'0 = unlimited (not applicable for applications)',
+									)
+								"
 								:modelValue="applicationItem.quota?.users || 0"
 								@update:modelValue="updateUserQuota" />
 
@@ -138,7 +155,12 @@ import {
 							<div class="rbac-container">
 								<div class="rbac-section">
 									<p class="rbac-description">
-										{{ t('openregister', 'Configure CRUD permissions for this application. Empty permissions mean open access for all application groups. The admin group always has full access.') }}
+										{{
+											t(
+												'openregister',
+												'Configure CRUD permissions for this application. Empty permissions mean open access for all application groups. The admin group always has full access.',
+											)
+										}}
 									</p>
 
 									<RbacTable
@@ -349,7 +371,10 @@ export default {
 					})
 					.catch((error) => {
 						console.error('Error loading Nextcloud groups:', error)
-						this.error = t('openregister', 'Failed to load Nextcloud groups')
+						this.error = t(
+							'openregister',
+							'Failed to load Nextcloud groups',
+						)
 						this.loadingGroups = false
 					})
 			}
@@ -566,7 +591,11 @@ export default {
 		showSaveFailure(error) {
 			this.success = false
 			this.error =
-				error.message || t('openregister', 'An error occurred while saving the application')
+				error.message
+				|| t(
+					'openregister',
+					'An error occurred while saving the application',
+				)
 		},
 
 		/**

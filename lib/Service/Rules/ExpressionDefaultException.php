@@ -72,6 +72,7 @@ final class ExpressionDefaultException extends RuntimeException implements Expre
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function toArray(): array {
 		return [
 			'code' => ExpressionDefaultResolver::CODE_UNEVALUABLE,

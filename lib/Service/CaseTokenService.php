@@ -213,6 +213,7 @@ class CaseTokenService implements CaseTokenServiceInterface {
 	 *
 	 * @spec openspec/specs/integration-leaf-foundation/spec.md
 	 */
+	#[\Override]
 	public function resolve(string $token): ?array {
 		$row = $this->validToken(token: $token);
 		if ($row === null) {

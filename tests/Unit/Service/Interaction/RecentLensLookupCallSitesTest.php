@@ -49,11 +49,12 @@ class RecentLensLookupCallSitesTest extends TestCase {
 	 * @var array<string, array<int, string>>
 	 */
 	private const OPENED = [
-		// grantedOnThisRecord is foundForShow's grant fallback: the same person opening the record.
-		'lib/Controller/ObjectsController.php' => ['foundForShow', 'grantedOnThisRecord'],
+		// rowWithoutRules is grantedOnThisRecord's read, foundForShow's grant fallback: the same person opening the record.
+		'lib/Controller/ObjectsController.php' => ['foundForShow', 'rowWithoutRules'],
 		'lib/Controller/TmloController.php' => ['exportSingle'],
 		'lib/Controller/ObjectShareLinkController.php' => ['show'],
-		'lib/Controller/RecordPdfController.php' => ['show'],
+		// pdfDownload is show's download step (split out in #15218).
+		'lib/Controller/RecordPdfController.php' => ['pdfDownload'],
 		'lib/Service/CaseTokenService.php' => ['resolve'],
 		'lib/Service/ObjectServiceMapperAdapter.php' => ['find'],
 	];
@@ -67,7 +68,8 @@ class RecentLensLookupCallSitesTest extends TestCase {
 		'lib/BackgroundJob/OriginalRetentionJob.php' => ['objectOf'],
 		'lib/BackgroundJob/SharerAccessSweepJob.php' => ['objectOf'],
 		'lib/Controller/BreakGlassController.php' => ['take'],
-		'lib/Controller/ContentReportController.php' => ['create'],
+		// filingFor is create's object read (split out in #15066); $objects is the MagicObjectFinderInterface.
+		'lib/Controller/ContentReportController.php' => ['filingFor'],
 		'lib/Service/Portal/PortalPartyResolver.php' => ['resolveFromObject'],
 		'lib/Service/Object/SaveObject/InverseRelations.php' => ['relatedObject'],
 		'lib/Service/Edepot/MdtoContainment.php' => ['nameOf'],
@@ -86,7 +88,7 @@ class RecentLensLookupCallSitesTest extends TestCase {
 	 * @var array<string, array<int, string>>
 	 */
 	private const WRAPPED_LOOKUPS = [
-		'lib/Files/Controller/FilesController.php' => ['objectUnderReadCheck'],
+		'lib/Files/Controller/FilesController.php' => ['lookUpRouted'],
 	];
 
 	/**
@@ -159,7 +161,8 @@ class RecentLensLookupCallSitesTest extends TestCase {
 	/**
 	 * Every `ObjectService::find()` in lib/ has a decision.
 	 *
-	 * Either it is a lookup (`WriteCause::asLookup`), or it writes no audit
+	 * Either it is a lookup (`WriteCause::asLookup`, or `asLookup` on the
+	 * Kernel LookupReadInterface outside Core), or it writes no audit
 	 * row (`_audit: false`, or `audit: false` in its ObjectFindOptions), or it
 	 * is one of the listed opens. A new internal
 	 * read that is none of these would put objects in people's recent lists
@@ -191,7 +194,7 @@ class RecentLensLookupCallSitesTest extends TestCase {
 				$method = $this->enclosingMethod(source: $source, offset: $offset);
 				$prefix = substr($source, max(0, $offset - 40), min(40, $offset));
 
-				if (str_contains($prefix, 'WriteCause::asLookup(fn () => ') === true
+				if (str_contains($prefix, 'asLookup(fn () => ') === true
 					|| $this->skipsTheAuditRow(call: $call) === true
 					|| in_array($method, (self::OPENED[$relative] ?? []), true) === true
 					|| in_array($method, (self::NOT_OBJECT_SERVICE[$relative] ?? []), true) === true

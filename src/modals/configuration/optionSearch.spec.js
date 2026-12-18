@@ -67,7 +67,12 @@ describe('debouncedOptionSearch', () => {
 	})
 
 	it('empties the options and logs when the search fails', async () => {
-		const vm = { timer: null, loading: false, options: [{ id: 1 }], selected: [] }
+		const vm = {
+			timer: null,
+			loading: false,
+			options: [{ id: 1 }],
+			selected: [],
+		}
 		global.fetch = jest.fn(() => Promise.reject(new Error('down')))
 		debouncedOptionSearch(vm, { ...FIELDS, url: () => '/u' })
 		await jest.runAllTimersAsync()

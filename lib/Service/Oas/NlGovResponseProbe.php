@@ -124,21 +124,7 @@ class NlGovResponseProbe {
 	 */
 	public function probe(string $registerId, array $oas): array {
 		$this->sent = 0;
-		$server     = rtrim((string) ($oas['servers'][0]['url'] ?? ''), '/');
-		$targets    = self::targets(oas: $oas);
-
-		$rules = [];
-		if ($targets['collection'] !== null) {
-			$rules += $this->checkCollection(url: $server.$targets['collection'], path: $targets['collection']);
-		}
-
-		if ($targets['item'] !== null) {
-			$rules += $this->checkError(url: $server.$targets['item'], path: $targets['item']);
-		}
-
-		foreach (['/core/version-header', '/core/transport/security-headers', '/core/date-time/timezone'] as $ruleId) {
-			$rules[$ruleId] ??= ['result' => 'fail', 'findings' => [['path' => 'paths', 'message' => 'No collection path to probe in the document.']]];
-		}
+		$rules      = $this->judge(oas: $oas);
 
 		$result = [
 			'probedAt' => $this->time->getDateTime('now', new DateTimeZone('UTC'))->format(\DateTimeInterface::ATOM),
@@ -149,6 +135,45 @@ class NlGovResponseProbe {
 
 		return $result;
 	}//end probe()
+
+	/**
+	 * Read the document's probe targets and judge every rule.
+	 *
+	 * @param array<string, mixed> $oas The register's generated document.
+	 *
+	 * @return array<string, array{result: string, findings: list<array{path: string, message: string}>}>
+	 */
+	private function judge(array $oas): array {
+		$server  = rtrim((string) ($oas['servers'][0]['url'] ?? ''), '/');
+		$targets = self::targets(oas: $oas);
+
+		$rules = [];
+		if ($targets['collection'] !== null) {
+			$rules += $this->checkCollection(url: $server.$targets['collection'], path: $targets['collection']);
+		}
+
+		if ($targets['item'] !== null) {
+			$rules += $this->checkError(url: $server.$targets['item'], path: $targets['item']);
+		}
+
+		return self::withUnprobedCollectionRules(rules: $rules);
+	}//end judge()
+
+	/**
+	 * Fail the collection rules no collection path could be probed for.
+	 *
+	 * @param array<string, array{result: string, findings: list<array{path: string, message: string}>}> $rules The rules judged so far.
+	 *
+	 * @return array<string, array{result: string, findings: list<array{path: string, message: string}>}>
+	 */
+	private static function withUnprobedCollectionRules(array $rules): array {
+		$unprobed = ['result' => 'fail', 'findings' => [['path' => 'paths', 'message' => 'No collection path to probe in the document.']]];
+		foreach (['/core/version-header', '/core/transport/security-headers', '/core/date-time/timezone'] as $ruleId) {
+			$rules[$ruleId] ??= $unprobed;
+		}
+
+		return $rules;
+	}//end withUnprobedCollectionRules()
 
 	/**
 	 * The last probe of a register, or null when none was kept.
@@ -198,22 +223,34 @@ class NlGovResponseProbe {
 	public static function targets(array $oas): array {
 		$targets = ['collection' => null, 'item' => null];
 		foreach (($oas['paths'] ?? []) as $path => $operations) {
-			if (is_string($path) === false || is_array($operations) === false || isset($operations['get']) === false) {
-				continue;
-			}
-
-			$parameters = preg_match_all('/\{[^}]+\}/', $path);
-			if ($parameters === 0 && $targets['collection'] === null) {
-				$targets['collection'] = $path;
-			}
-
-			if ($parameters === 1 && $targets['item'] === null) {
-				$targets['item'] = (string) preg_replace('/\{[^}]+\}/', self::NIL_UUID, $path);
+			if (is_string($path) === true && is_array($operations) === true && isset($operations['get']) === true) {
+				$targets = self::withTarget(targets: $targets, path: $path);
 			}
 		}
 
 		return $targets;
 	}//end targets()
+
+	/**
+	 * The targets with a readable path taken as the collection or the item, when that slot is still free.
+	 *
+	 * @param array{collection: string|null, item: string|null} $targets The targets so far.
+	 * @param string                                            $path    A path with a GET operation.
+	 *
+	 * @return array{collection: string|null, item: string|null}
+	 */
+	private static function withTarget(array $targets, string $path): array {
+		$parameters = preg_match_all('/\{[^}]+\}/', $path);
+		if ($parameters === 0 && $targets['collection'] === null) {
+			$targets['collection'] = $path;
+		}
+
+		if ($parameters === 1 && $targets['item'] === null) {
+			$targets['item'] = (string) preg_replace('/\{[^}]+\}/', self::NIL_UUID, $path);
+		}
+
+		return $targets;
+	}//end withTarget()
 
 	/**
 	 * Read a collection and judge its version header, security headers and date-time offsets.
@@ -274,27 +311,35 @@ class NlGovResponseProbe {
 		}
 
 		$this->sent++;
+		$options = $this->requestOptions();
+
+		try {
+			return $this->clients->newClient()->get($url, $options);
+		} catch (Throwable $e) {
+			return 'The response could not be read: '.$e->getMessage();
+		}
+	}//end send()
+
+	/**
+	 * The options of one bounded GET: JSON, no redirects, no exceptions on error statuses, the caller's Authorization passed on.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function requestOptions(): array {
 		$headers = ['Accept' => 'application/json', 'OCS-APIRequest' => 'true'];
 		$auth    = (string) ($this->request?->getHeader('Authorization') ?? '');
 		if ($auth !== '') {
 			$headers['Authorization'] = $auth;
 		}
 
-		try {
-			return $this->clients->newClient()->get(
-				$url,
-				[
-					'headers' => $headers,
-					'timeout' => self::TIMEOUT_SECONDS,
-					'allow_redirects' => false,
-					'http_errors' => false,
-					'nextcloud' => ['allow_local_address' => true],
-				]
-			);
-		} catch (Throwable $e) {
-			return 'The response could not be read: '.$e->getMessage();
-		}
-	}//end send()
+		return [
+			'headers' => $headers,
+			'timeout' => self::TIMEOUT_SECONDS,
+			'allow_redirects' => false,
+			'http_errors' => false,
+			'nextcloud' => ['allow_local_address' => true],
+		];
+	}//end requestOptions()
 
 	/**
 	 * What is wrong with the version header.
@@ -327,20 +372,37 @@ class NlGovResponseProbe {
 	 */
 	private static function securityFindings(IResponse $response, string $path): array {
 		$findings = [];
-		foreach (self::SECURITY_HEADERS as $name => $expected) {
-			$value = $response->getHeader($name);
-			if ($value === '') {
-				$findings[] = ['path' => $path, 'message' => sprintf('The response carries no %s header.', $name)];
-				continue;
-			}
-
-			if ($expected !== null && stripos($value, $expected) === false) {
-				$findings[] = ['path' => $path, 'message' => sprintf('%s is "%s", expected "%s".', $name, $value, $expected)];
+		foreach (array_keys(self::SECURITY_HEADERS) as $name) {
+			$message = self::securityMessage(response: $response, name: $name);
+			if ($message !== null) {
+				$findings[] = ['path' => $path, 'message' => $message];
 			}
 		}
 
 		return $findings;
 	}//end securityFindings()
+
+	/**
+	 * What is wrong with one mandatory security header, or null when it is present and as expected.
+	 *
+	 * @param IResponse $response The response.
+	 * @param string    $name     The header, a key of SECURITY_HEADERS.
+	 *
+	 * @return string|null
+	 */
+	private static function securityMessage(IResponse $response, string $name): ?string {
+		$value    = $response->getHeader($name);
+		$expected = self::SECURITY_HEADERS[$name];
+		if ($value === '') {
+			return sprintf('The response carries no %s header.', $name);
+		}
+
+		if ($expected !== null && stripos($value, $expected) === false) {
+			return sprintf('%s is "%s", expected "%s".', $name, $value, $expected);
+		}
+
+		return null;
+	}//end securityMessage()
 
 	/**
 	 * Which date-time values in a JSON body carry no time zone offset.
@@ -356,27 +418,35 @@ class NlGovResponseProbe {
 			return [];
 		}
 
+		$naked = self::nakedDateTimes(decoded: $decoded);
+		if ($naked === []) {
+			return [];
+		}
+
+		$message = sprintf('%d date-time values carry no time zone offset, for example "%s".', count($naked), $naked[0]);
+		return [['path' => $path, 'message' => $message]];
+	}//end timezoneFindings()
+
+	/**
+	 * The date-time strings anywhere in a decoded body that carry no time zone offset, in document order.
+	 *
+	 * @param array<array-key, mixed> $decoded The decoded body.
+	 *
+	 * @return list<string>
+	 */
+	private static function nakedDateTimes(array $decoded): array {
 		$naked = [];
 		array_walk_recursive(
 			$decoded,
 			static function (mixed $value) use (&$naked): void {
-				if (is_string($value) === true
-					&& preg_match('/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?$/', $value) === 1
-				) {
+				if (is_string($value) === true && preg_match('/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?$/', $value) === 1) {
 					$naked[] = $value;
 				}
 			}
 		);
 
-		if ($naked === []) {
-			return [];
-		}
-
-		return [[
-			'path' => $path,
-			'message' => sprintf('%d date-time values carry no time zone offset, for example "%s".', count($naked), $naked[0]),
-		]];
-	}//end timezoneFindings()
+		return $naked;
+	}//end nakedDateTimes()
 
 	/**
 	 * A rule's verdict from its findings.

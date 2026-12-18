@@ -8,8 +8,16 @@
 				)
 			}}
 		</p>
-		<p v-if="readonly" class="special-rights-readonly" data-testid="special-rights-readonly">
-			{{ t('openregister', 'Only an administrator or the owner of this organisation can change its special rights.') }}
+		<p
+			v-if="readonly"
+			class="special-rights-readonly"
+			data-testid="special-rights-readonly">
+			{{
+				t(
+					'openregister',
+					'Only an administrator or the owner of this organisation can change its special rights.',
+				)
+			}}
 		</p>
 
 		<table class="rbac-table special-rights-table">
@@ -45,7 +53,9 @@
 							v-if="narrowedOf(row).length > 0"
 							class="narrowed-entries"
 							:data-testid="`narrowed-${row.right}`">
-							<li v-for="(entry, index) in narrowedOf(row)" :key="index">
+							<li
+								v-for="(entry, index) in narrowedOf(row)"
+								:key="index">
 								{{ narrowedEntryLabel(entry) }}
 							</li>
 						</ul>
@@ -59,7 +69,11 @@
 <script>
 import { translate as t } from '@nextcloud/l10n'
 import { NcSelect } from '@nextcloud/vue'
-import { everyoneOption, narrowedEntryLabel, SPECIAL_RIGHTS } from './organisationRights.js'
+import {
+	everyoneOption,
+	narrowedEntryLabel,
+	SPECIAL_RIGHTS,
+} from './organisationRights.js'
 
 /**
  * The table granting each special right to groups.
@@ -116,7 +130,9 @@ export default {
 		 * @spec openspec/specs/object-ownership/spec.md
 		 */
 		narrowedOf(row) {
-			return Array.isArray(this.narrowed[row.right]) ? this.narrowed[row.right] : []
+			return Array.isArray(this.narrowed[row.right])
+				? this.narrowed[row.right]
+				: []
 		},
 	},
 }

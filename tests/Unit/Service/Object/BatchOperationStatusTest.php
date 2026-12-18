@@ -28,6 +28,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Service\Object\BatchOperationStatus
  * @uses \OCA\OpenRegister\Service\Object\RowFailure
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class BatchOperationStatusTest extends TestCase {
 

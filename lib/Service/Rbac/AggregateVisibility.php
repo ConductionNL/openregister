@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rbac;
 
-use OCA\OpenRegister\Db\Schema\PropertyAuthorization;
+use OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization;
 use OCA\OpenRegister\Service\PropertyAccessRequest;
 use OCA\OpenRegister\Service\SchemaProperty;
 use OCA\OpenRegister\Db\Schema;
@@ -89,6 +89,7 @@ class AggregateVisibility implements AggregateVisibilityInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function maySummarise(?Schema $schema, string $property): bool {
 		if ($schema === null) {
 			// No schema means no property-level rule to apply. A metadata
@@ -169,6 +170,7 @@ class AggregateVisibility implements AggregateVisibilityInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function mayReadOnSomeRow(Schema $schema, string $property): bool {
 		if ((new PropertyAuthorization())->forProperty(properties: $schema->getProperties(), propertyName: $property) === null) {
 			return true;
@@ -227,6 +229,7 @@ class AggregateVisibility implements AggregateVisibilityInterface {
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
+	#[\Override]
 	public function maySummariseValues(?Schema $schema, string $property): bool {
 		if ($this->isMaskedExplicit(schema: $schema, property: $property) === true) {
 			$this->warn(property: $property, reason: 'the property is shown only on an explicit reveal');

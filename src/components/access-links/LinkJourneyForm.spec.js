@@ -7,27 +7,46 @@ import LinkJourneyForm from './LinkJourneyForm.vue'
  * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-link-may-open-an-existing-record-for-change-req-fjr-008
  */
 
-jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn() } }))
-jest.mock('@nextcloud/l10n', () => ({ __esModule: true, translate: (app, text) => `t:${text}` }))
+jest.mock('@nextcloud/axios', () => ({
+	__esModule: true,
+	default: { get: jest.fn(), post: jest.fn() },
+}))
+jest.mock('@nextcloud/l10n', () => ({
+	__esModule: true,
+	translate: (app, text) => `t:${text}`,
+}))
 jest.mock('@nextcloud/vue', () => ({ __esModule: true }))
-jest.mock('./refusalMessage.js', () => ({ __esModule: true, refusalMessage: (e) => `refused:${e.response.status}` }))
+jest.mock('./refusalMessage.js', () => ({
+	__esModule: true,
+	refusalMessage: (e) => `refused:${e.response.status}`,
+}))
 jest.mock('../../services/accessLinks.js', () => ({
 	__esModule: true,
-	passwordOptions: (password) => (password ? { headers: { 'X-Password': password } } : {}),
+	passwordOptions: (password) =>
+		password ? { headers: { 'X-Password': password } } : {},
 	publicLinkUrl: (anchor, suffix = '') => `/public/${anchor}${suffix}`,
 }))
 
 /**
- * A bare form carrying the component's data and methods.
+ * A bare form carrying the component's data, computed properties and methods.
  *
  * @param {object} props The props
  * @return {object} The form
  */
 function form(props = {}) {
 	const emitted = []
-	const vm = { anchor: 'abc', password: '', ...LinkJourneyForm.data(), ...props, $emit: (...args) => emitted.push(args) }
+	const vm = {
+		anchor: 'abc',
+		password: '',
+		...LinkJourneyForm.data(),
+		...props,
+		$emit: (...args) => emitted.push(args),
+	}
 	for (const [name, method] of Object.entries(LinkJourneyForm.methods)) {
 		vm[name] = typeof method === 'function' ? method.bind(vm) : method
+	}
+	for (const [name, getter] of Object.entries(LinkJourneyForm.computed)) {
+		Object.defineProperty(vm, name, { get: getter.bind(vm) })
 	}
 	vm.emitted = emitted
 	return vm
@@ -52,23 +71,42 @@ test('the run is loaded through the link and every declared field is prefilled',
 
 	await vm.load()
 
-	expect(axios.get).toHaveBeenCalledWith('/public/abc/journey', { headers: { 'X-Password': 'secret' } })
+	expect(axios.get).toHaveBeenCalledWith('/public/abc/journey', {
+		headers: { 'X-Password': 'secret' },
+	})
 	expect(vm.run).toEqual(RUN)
 	expect(vm.answers).toEqual({ telefoon: '0612345678', email: '' })
 	expect(vm.error).toBe('')
 })
 
 test('a save posts the declared answers, shows the notice and tells the page', async () => {
-	axios.post.mockResolvedValue({ data: { changed: ['telefoon'], answers: { telefoon: '0687654321', email: '' } } })
+	axios.post.mockResolvedValue({
+		data: {
+			changed: ['telefoon'],
+			answers: { telefoon: '0687654321', email: '' },
+		},
+	})
 	const vm = form()
 	vm.answers = { telefoon: '0687654321', email: '' }
 
 	await vm.save()
 
-	expect(axios.post).toHaveBeenCalledWith('/public/abc/journey', { answers: { telefoon: '0687654321', email: '' } }, {})
+	expect(axios.post).toHaveBeenCalledWith(
+		'/public/abc/journey',
+		{ answers: { telefoon: '0687654321', email: '' } },
+		{},
+	)
 	expect(vm.notice).toBe('t:Updated')
 	expect(vm.busy).toBe(false)
-	expect(vm.emitted).toEqual([['saved', { changed: ['telefoon'], answers: { telefoon: '0687654321', email: '' } }]])
+	expect(vm.emitted).toEqual([
+		[
+			'saved',
+			{
+				changed: ['telefoon'],
+				answers: { telefoon: '0687654321', email: '' },
+			},
+		],
+	])
 })
 
 test('a refused load or save shows the refusal and saves nothing', async () => {

@@ -245,6 +245,18 @@ class ContextChatSubmissionListenerTest extends TestCase {
 	}
 
 	/**
+	 * An event that is no object lifecycle event is ignored: no schema lookup,
+	 * no submission, no removal.
+	 */
+	public function testAForeignEventIsIgnored(): void {
+		$this->schemaMapper->expects($this->never())->method('find');
+		$this->contentManager->expects($this->never())->method('deleteContent');
+		$this->contentManager->expects($this->never())->method('submitContent');
+
+		$this->listener->handle(new \OCP\EventDispatcher\Event());
+	}
+
+	/**
 	 * 6.5: object deletion issues a content-removal call once the schema is
 	 * (or was) opted in, regardless of publication state at delete time.
 	 */

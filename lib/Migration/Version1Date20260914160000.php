@@ -64,6 +64,7 @@ class Version1Date20260914160000 extends TargetedMigrationStep {
 	 *
 	 * @spec openspec/specs/calendar-provider/spec.md
 	 */
+	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		$schema = $schemaClosure();
 

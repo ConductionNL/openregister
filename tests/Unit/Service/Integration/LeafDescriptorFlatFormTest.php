@@ -26,6 +26,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Service\Integration\LeafIdentity
  * @uses   \OCA\OpenRegister\Service\Integration\LeafAvailability
  * @uses   \OCA\OpenRegister\Service\Integration\LeafRendering
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ReleasedArguments
  */
 final class LeafDescriptorFlatFormTest extends TestCase {
 

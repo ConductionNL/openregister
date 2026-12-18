@@ -131,6 +131,7 @@ class OdtWriter implements OdtWriterInterface {
 	 * @spec openspec/specs/export-pdf-format/spec.md
 	 * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
 	 */
+	#[\Override]
 	public function fromHtml(string $html, bool $landscape, ?OdtHouseStyle $houseStyle = null): string {
 		$converter = new HtmlToOdt();
 		$text = $converter->convert(html: $html);

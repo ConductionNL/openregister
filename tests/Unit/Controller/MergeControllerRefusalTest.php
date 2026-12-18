@@ -44,6 +44,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Exception\MergeNotFullyReadableException
  * @uses   \OCA\OpenRegister\Exception\NotAuthorizedException
  * @uses   \OCA\OpenRegister\Kernel\Contracts\MergeInstruction
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class MergeControllerRefusalTest extends TestCase {
 

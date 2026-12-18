@@ -63,5 +63,6 @@ interface ReadHistoryInterface extends RecentLensInterface {
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-the-recent-lens-says-why-it-is-empty
 	 */
+	#[\Override]
 	public function resolveRecentLens(?string $userId): array;
 }//end interface

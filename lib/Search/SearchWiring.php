@@ -33,7 +33,7 @@ use OCA\OpenRegister\Kernel\Contracts\EmbeddingGeneratorInterface;
 use OCA\OpenRegister\Kernel\Contracts\MetricsRetentionInterface;
 use OCA\OpenRegister\Search\Db\ViewMapperInterface;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationCache;
-use OCA\OpenRegister\Search\Service\Aggregation\AggregationCacheInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AggregationCacheInterface;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationAnnotationValidator;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationAnnotationValidatorInterface;
 use OCA\OpenRegister\Search\Service\Geo\GeoFeatureCollectionBuilder;
@@ -45,7 +45,7 @@ use OCA\OpenRegister\Search\Service\Geo\GeoFilterParserInterface;
 use OCA\OpenRegister\Search\Service\Geo\SpatialFilter;
 use OCA\OpenRegister\Kernel\Contracts\Core\SpatialFilterInterface;
 use OCA\OpenRegister\Search\Service\Aggregation\TimeseriesRequestValidator;
-use OCA\OpenRegister\Search\Service\Aggregation\TimeseriesRequestValidatorInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TimeseriesRequestValidatorInterface;
 use OCA\OpenRegister\Search\Service\Quality\DuplicateDetectionService;
 use OCA\OpenRegister\Search\Service\Quality\DuplicateDetectionServiceInterface;
 use OCA\OpenRegister\Search\Service\Quality\DedupCreatePolicy;
@@ -82,10 +82,13 @@ use OCA\OpenRegister\Kernel\Contracts\Search\SearchScopesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Search\VectorIndexInterface;
 use OCA\OpenRegister\Kernel\Contracts\Search\VectorSearchInterface;
 use OCA\OpenRegister\Search\Service\SavedViews;
+use OCA\OpenRegister\Kernel\Contracts\Search\ViewSeedInterface;
+use OCA\OpenRegister\Search\Service\ViewSeeding;
 use OCA\OpenRegister\Search\Service\Vectorization\ChunkVectorIndex;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 
 
 /**
@@ -131,6 +134,7 @@ final class SearchWiring {
 		PersonalStateSectionInterface::class => ViewPersonalState::class,
 		ViewNamingDocumentsInterface::class => ViewNamingDocuments::class,
 		SavedViewsInterface::class => SavedViews::class,
+		ViewSeedInterface::class => ViewSeeding::class,
 		VectorSearchInterface::class => VectorEmbeddings::class,
 		EmbeddingAdministrationInterface::class => VectorEmbeddings::class,
 		VectorIndexInterface::class => ChunkVectorIndex::class,
@@ -151,7 +155,7 @@ final class SearchWiring {
 		$context->registerService(VectorizationService::class, self::buildVectorizationService(...));
 
 		foreach (self::BINDINGS as $contract => $service) {
-			$context->registerServiceAlias($contract, $service);
+			DirectServiceAliases::alias(context: $context, alias: $contract, target: $service);
 		}
 
 		// The aggregations declaration check runs inside the schema save, in the

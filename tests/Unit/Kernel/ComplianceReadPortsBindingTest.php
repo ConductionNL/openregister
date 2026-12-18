@@ -32,7 +32,6 @@ use OCA\OpenRegister\Service\Connection\ConnectionReporter;
 use OCA\OpenRegister\Service\Connection\ConnectionReporterInterface;
 use OCA\OpenRegister\Service\ContractBindings;
 use OCA\OpenRegister\Service\Integration\IntegrationWiring;
-use OCA\OpenRegister\Service\Settings\ArchivalSettingsReaderInterface;
 use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
 use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
 use PHPUnit\Framework\TestCase;
@@ -46,7 +45,6 @@ final class ComplianceReadPortsBindingTest extends TestCase {
 
 	public function testConfigurationBindsTheSettingsPortsToTheHandlersThatAlreadyAnswerThem(): void {
 		$this->assertSame(ObjectRetentionHandler::class, ContractBindings::BINDINGS[ArchivalSettingsInterface::class]);
-		$this->assertSame(ObjectRetentionHandler::class, ContractBindings::BINDINGS[ArchivalSettingsReaderInterface::class]);
 		$this->assertSame(FileSettingsHandler::class, ContractBindings::BINDINGS[FileSettingsReaderInterface::class]);
 	}
 
@@ -55,7 +53,6 @@ final class ComplianceReadPortsBindingTest extends TestCase {
 	}
 
 	public function testTheExistingContractsAreThePorts(): void {
-		$this->assertTrue(is_subclass_of(ArchivalSettingsReaderInterface::class, ArchivalSettingsInterface::class));
 		$this->assertTrue(is_subclass_of(ObjectRetentionHandler::class, ArchivalSettingsInterface::class));
 		$this->assertTrue(is_subclass_of(ConnectionReporterInterface::class, ConnectionStatusReporterInterface::class));
 		$this->assertTrue(is_subclass_of(ConnectionReporter::class, ConnectionStatusReporterInterface::class));

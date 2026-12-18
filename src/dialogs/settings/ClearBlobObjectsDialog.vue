@@ -4,8 +4,17 @@
 		:clearing="clearing"
 		:name="t('openregister', 'Clear blob storage objects')"
 		:heading="t('openregister', 'Clear all blob storage objects?')"
-		:description="t('openregister', 'All objects in blob storage will be permanently deleted. Objects in magic tables are not affected.')"
-		:countText="t('openregister', 'Current blob storage objects: {count}', { count: totalBlobObjects })"
+		:description="
+			t(
+				'openregister',
+				'All objects in blob storage will be permanently deleted. Objects in magic tables are not affected.',
+			)
+		"
+		:countText="
+			t('openregister', 'Current blob storage objects: {count}', {
+				count: totalBlobObjects,
+			})
+		"
 		warning="⚠️ This action cannot be undone!"
 		@closing="$emit('closing')"
 		@confirm="$emit('confirm')" />

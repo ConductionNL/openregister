@@ -19,7 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Portal;
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\PortalPartyNotFoundException;
 use OCA\OpenRegister\Service\Portal\PortalCase;
@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Portal\PortalCase
  * @uses \OCA\OpenRegister\Service\Portal\PortalSubjectClaims
  * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class PortalPartyResolverTest extends TestCase {
 
@@ -108,7 +109,7 @@ class PortalPartyResolverTest extends TestCase {
 	public function testResolutionByUuidReadsTheCaseFromTheStore(): void {
 		$object = new ObjectEntity();
 		$object->setObject(['initiator' => ['subjectRef' => 'sub-9']]);
-		$objects = $this->createMock(MagicMapperInterface::class);
+		$objects = $this->createMock(ObjectReaderInterface::class);
 		$objects->expects($this->once())
 			->method('find')
 			->with('case-7', null, null, false, false, false)
@@ -123,7 +124,7 @@ class PortalPartyResolverTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableCaseOrAbsentStoreRefuses(): void {
-		$objects = $this->createMock(MagicMapperInterface::class);
+		$objects = $this->createMock(ObjectReaderInterface::class);
 		$objects->method('find')->willThrowException(new DoesNotExistException('gone'));
 		try {
 			(new PortalPartyResolver(objects: $objects))->resolveFromObject(objectUuid: 'case-7', role: 'initiator');

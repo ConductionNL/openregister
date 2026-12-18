@@ -12,13 +12,17 @@ const mockIntegrations = ref([])
 jest.mock('@nextcloud/vue', () => mockLibrary())
 jest.mock('@conduction/nextcloud-vue', () => {
 	const lib = mockLibrary()
-	return new Proxy({}, {
-		get(target, key) {
-			if (key === 'useIntegrationRegistry') return () => ({ integrations: mockIntegrations })
-			return lib[key]
+	return new Proxy(
+		{},
+		{
+			get(target, key) {
+				if (key === 'useIntegrationRegistry')
+					return () => ({ integrations: mockIntegrations })
+				return lib[key]
+			},
+			has: () => true,
 		},
-		has: () => true,
-	})
+	)
 })
 
 /**
@@ -46,14 +50,17 @@ function mockStub(name) {
  */
 function mockLibrary() {
 	const made = {}
-	return new Proxy({ __esModule: true }, {
-		get(target, key) {
-			if (key in target || typeof key !== 'string') return target[key]
-			made[key] = made[key] || mockStub(key)
-			return made[key]
+	return new Proxy(
+		{ __esModule: true },
+		{
+			get(target, key) {
+				if (key in target || typeof key !== 'string') return target[key]
+				made[key] = made[key] || mockStub(key)
+				return made[key]
+			},
+			has: () => true,
 		},
-		has: () => true,
-	})
+	)
 }
 
 /**
@@ -64,23 +71,37 @@ function mockLibrary() {
  */
 function mountWith(params) {
 	return mount(IntegrationsView, {
-		global: { mocks: { $route: { params }, t: (app, text, vars = {}) => text.replace(/{(\w+)}/g, (m, k) => (k in vars ? String(vars[k]) : m)) } },
+		global: {
+			mocks: {
+				$route: { params },
+				t: (app, text, vars = {}) =>
+					text.replace(/{(\w+)}/g, (m, k) =>
+						k in vars ? String(vars[k]) : m,
+					),
+			},
+		},
 	})
 }
 
 describe('IntegrationsView', () => {
-	beforeEach(() => { mockIntegrations.value = [] })
+	beforeEach(() => {
+		mockIntegrations.value = []
+	})
 
 	it('waits for the registry while there are no providers', () => {
 		const wrapper = mountWith({ register: 'r', schema: 's', objectId: 'o' })
-		expect(wrapper.find('.integrations-view__empty').text()).toContain('Waiting for the integration registry')
+		expect(wrapper.find('.integrations-view__empty').text()).toContain(
+			'Waiting for the integration registry',
+		)
 		expect(wrapper.find('.stub-CnIntegrationWidget').exists()).toBe(false)
 	})
 
 	it('asks for all three params when one is missing', () => {
 		mockIntegrations.value = [{ id: 'mail' }]
 		const wrapper = mountWith({ register: 'r', schema: 's' })
-		expect(wrapper.find('.integrations-view__empty').text()).toContain('The URL needs a register, a schema and an object')
+		expect(wrapper.find('.integrations-view__empty').text()).toContain(
+			'The URL needs a register, a schema and an object',
+		)
 	})
 
 	it('renders the widget for the object with the provider count', () => {
@@ -91,7 +112,9 @@ describe('IntegrationsView', () => {
 		expect(widget.attributes('schema')).toBe('6')
 		expect(widget.attributes('objectid')).toBe('abc')
 		expect(widget.attributes('surface')).toBe('detail-page')
-		expect(wrapper.find('.integrations-view__subtitle').text()).toContain('Providers: 2')
+		expect(wrapper.find('.integrations-view__subtitle').text()).toContain(
+			'Providers: 2',
+		)
 	})
 
 	it('treats a null registry list as empty', () => {

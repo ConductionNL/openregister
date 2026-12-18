@@ -142,6 +142,7 @@ class Decision extends Entity implements JsonSerializable, DecisionInterface {
 	 *
 	 * @spec openspec/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'uuid' => $this->uuid,

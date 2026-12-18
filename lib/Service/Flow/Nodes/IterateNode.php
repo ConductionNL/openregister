@@ -102,6 +102,7 @@ class IterateNode extends LogicNodeBase implements IFlowNode, IterateNodeInterfa
 	 *
 	 * @spec openspec/specs/flow-iteration/spec.md
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'openregister.iterate';
 	}//end getId()
@@ -113,6 +114,7 @@ class IterateNode extends LogicNodeBase implements IFlowNode, IterateNodeInterfa
 	 *
 	 * @spec openspec/specs/flow-iteration/spec.md
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return $this->l10n->t('Repeat until done');
 	}//end getDisplayName()
@@ -124,6 +126,7 @@ class IterateNode extends LogicNodeBase implements IFlowNode, IterateNodeInterfa
 	 *
 	 * @spec openspec/specs/flow-iteration/spec.md
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return $this->l10n->t('Run a chain of steps once per batch, until the source runs out.');
 	}//end getDescription()
@@ -135,6 +138,7 @@ class IterateNode extends LogicNodeBase implements IFlowNode, IterateNodeInterfa
 	 *
 	 * @spec openspec/specs/flow-iteration/spec.md
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return $this->urls->imagePath('core', 'actions/history.svg');
 	}//end getIcon()
@@ -146,6 +150,7 @@ class IterateNode extends LogicNodeBase implements IFlowNode, IterateNodeInterfa
 	 *
 	 * @spec openspec/specs/flow-iteration/spec.md
 	 */
+	#[\Override]
 	public function configKeys(): array {
 		return ['source', 'body', 'maxIterations', 'onLimit'];
 	}//end configKeys()
@@ -157,6 +162,7 @@ class IterateNode extends LogicNodeBase implements IFlowNode, IterateNodeInterfa
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
 	 */
+	#[\Override]
 	public function configForm(): array {
 		// `source` (a step that produces each batch) and `body` (the chain of
 		// steps to repeat) are nested step declarations; they stay in the JSON
@@ -196,6 +202,7 @@ class IterateNode extends LogicNodeBase implements IFlowNode, IterateNodeInterfa
 	 *
 	 * @spec openspec/specs/flow-iteration/spec.md
 	 */
+	#[\Override]
 	public function validateConfig(array $config): void {
 		$this->assertSource(source: ($config['source'] ?? null));
 		$this->assertBody(body: ($config['body'] ?? null));
@@ -444,6 +451,7 @@ class IterateNode extends LogicNodeBase implements IFlowNode, IterateNodeInterfa
 	 *
 	 * @spec openspec/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
 	 */
+	#[\Override]
 	public function getKind(): string {
 		return IFlowNodeTaxonomy::KIND_SCRIPT_TASK;
 

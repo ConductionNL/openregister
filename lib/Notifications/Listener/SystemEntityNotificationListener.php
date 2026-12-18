@@ -114,6 +114,7 @@ class SystemEntityNotificationListener implements IEventListener {
 	 * @spec openspec/changes/openregister-system-notifications/tasks.md#task-3
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		$eventData = $this->extractEventData(event: $event);
 		[$entity, $slug] = $eventData;

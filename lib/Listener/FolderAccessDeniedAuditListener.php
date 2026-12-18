@@ -65,6 +65,7 @@ final class FolderAccessDeniedAuditListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/self-folder-access-control/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof FolderAccessDeniedEvent === false) {
 			return;

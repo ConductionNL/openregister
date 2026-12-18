@@ -142,6 +142,7 @@ class ApiVersionCatalogue implements ApiVersionCatalogueInterface {
 	 *
 	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
+	#[\Override]
 	public function all(): array {
 		if ($this->resolved === null) {
 			$this->resolved = $this->resolve();
@@ -189,6 +190,7 @@ class ApiVersionCatalogue implements ApiVersionCatalogueInterface {
 	 *
 	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
+	#[\Override]
 	public function servedIdentifiers(): array {
 		return array_values(array_map(static fn (ApiVersion $version): string => $version->id, $this->served()));
 
@@ -208,6 +210,7 @@ class ApiVersionCatalogue implements ApiVersionCatalogueInterface {
 	 *
 	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
+	#[\Override]
 	public function get(string $identifier): ?ApiVersion {
 		return ($this->all()[trim($identifier)] ?? null);
 
@@ -223,6 +226,7 @@ class ApiVersionCatalogue implements ApiVersionCatalogueInterface {
 	 *
 	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
+	#[\Override]
 	public function current(): ApiVersion {
 		$supported = array_filter(
 			$this->all(),
@@ -243,6 +247,7 @@ class ApiVersionCatalogue implements ApiVersionCatalogueInterface {
 	 *
 	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
+	#[\Override]
 	public function rejections(): array {
 		if ($this->resolved === null) {
 			$this->resolved = $this->resolve();
@@ -321,6 +326,7 @@ class ApiVersionCatalogue implements ApiVersionCatalogueInterface {
 	 *
 	 * @spec openspec/specs/openapi-generation/spec.md
 	 */
+	#[\Override]
 	public function inspect(array $declarations): array {
 		$rejected = [];
 		$usable = array_values(array_filter($declarations, 'is_array'));

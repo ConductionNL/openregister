@@ -32,6 +32,7 @@ namespace OCA\OpenRegister\Service\Integration\Providers;
 
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\Integration\AbstractIntegrationProvider;
+use OCA\OpenRegister\Service\Integration\ExternalRecordRef;
 use OCA\OpenRegister\Service\Integration\ExternalRegisterLookupInterface;
 use OCP\IL10N;
 
@@ -106,6 +107,7 @@ class ExternalRegisterProvider extends AbstractIntegrationProvider {
 	 *
 	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
 	 */
+	#[\Override]
 	public function getId(): string {
 		return self::ID;
 	}//end getId()
@@ -117,6 +119,7 @@ class ExternalRegisterProvider extends AbstractIntegrationProvider {
 	 *
 	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
 	 */
+	#[\Override]
 	public function getLabel(): string {
 		return $this->l10n->t('External register');
 	}//end getLabel()
@@ -128,6 +131,7 @@ class ExternalRegisterProvider extends AbstractIntegrationProvider {
 	 *
 	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return 'DatabaseSearchOutline';
 	}//end getIcon()
@@ -139,6 +143,7 @@ class ExternalRegisterProvider extends AbstractIntegrationProvider {
 	 *
 	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
 	 */
+	#[\Override]
 	public function getGroup(): ?string {
 		return 'data';
 	}//end getGroup()
@@ -150,6 +155,7 @@ class ExternalRegisterProvider extends AbstractIntegrationProvider {
 	 *
 	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
 	 */
+	#[\Override]
 	public function getRequiredApp(): ?string {
 		return null;
 	}//end getRequiredApp()
@@ -161,6 +167,7 @@ class ExternalRegisterProvider extends AbstractIntegrationProvider {
 	 *
 	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
 	 */
+	#[\Override]
 	public function getStorageStrategy(): string {
 		return 'external';
 	}//end getStorageStrategy()
@@ -172,6 +179,7 @@ class ExternalRegisterProvider extends AbstractIntegrationProvider {
 	 *
 	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
 	 */
+	#[\Override]
 	public function isEnabled(): bool {
 		return true;
 	}//end isEnabled()
@@ -203,9 +211,7 @@ class ExternalRegisterProvider extends AbstractIntegrationProvider {
 		}
 
 		$answer = $this->lookup->read(
-			register: $register,
-			schema: $schema,
-			key: (string)($filters['key'] ?? ''),
+			ref: new ExternalRecordRef(register: $register, schema: $schema, key: (string)($filters['key'] ?? '')),
 			refresh: in_array($filters['_refresh'] ?? false, [true, 'true', '1', 1], true)
 		);
 		if ($answer === null) {

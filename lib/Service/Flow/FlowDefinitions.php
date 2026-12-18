@@ -24,9 +24,6 @@ namespace OCA\OpenRegister\Service\Flow;
 use DateTime;
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowMapperInterface;
-use OCA\OpenRegister\Db\FlowVersionMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\ActiveOrganisationReaderInterface;
-use OCA\OpenRegister\Kernel\Contracts\DefaultOrganisationInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\FlowDefinitionsInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use Symfony\Component\Uid\Uuid;
@@ -36,8 +33,8 @@ use Throwable;
  * Installs, changes, publishes and removes flow definitions for the areas above Processes.
  *
  * Composes the flow table, FlowService (the organisation-scoped read and the
- * delete with its trigger rows), FlowVersionService and FlowCaller (the one
- * place that decides a caller's ownership).
+ * delete with its trigger rows), FlowVersionService and FlowNewOwnership (who
+ * a newly installed flow belongs to).
  *
  * @spec openspec/specs/example-sets/spec.md
  */
@@ -65,24 +62,18 @@ class FlowDefinitions implements FlowDefinitionsInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param FlowMapperInterface               $mapper    Stores the flows.
-	 * @param FlowServiceInterface              $flows     Reads a flow as the caller's organisation may, deletes one with its triggers.
-	 * @param FlowVersionServiceInterface       $versions  Publishes a flow's head.
-	 * @param FlowVersionMapperInterface        $published Reads a flow's published version.
-	 * @param FlowCaller                        $caller    The caller's ownership.
-	 * @param ActiveOrganisationReaderInterface $active    The active organisation a new shipped flow goes to.
-	 * @param DefaultOrganisationInterface      $defaults  The default organisation, when there is no active one.
+	 * @param FlowMapperInterface    $mapper   Stores the flows.
+	 * @param FlowServiceInterface   $flows    Reads a flow as the caller's organisation may, deletes one with its triggers.
+	 * @param FlowDefinitionVersions $versions Publishes a flow's head and reads its published version.
+	 * @param FlowNewOwnership       $owners   Who a newly installed flow belongs to.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly FlowMapperInterface $mapper,
 		private readonly FlowServiceInterface $flows,
-		private readonly FlowVersionServiceInterface $versions,
-		private readonly FlowVersionMapperInterface $published,
-		private readonly FlowCaller $caller,
-		private readonly ActiveOrganisationReaderInterface $active,
-		private readonly DefaultOrganisationInterface $defaults,
+		private readonly FlowDefinitionVersions $versions,
+		private readonly FlowNewOwnership $owners,
 	) {
 	}//end __construct()
 
@@ -95,6 +86,7 @@ class FlowDefinitions implements FlowDefinitionsInterface {
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
+	#[\Override]
 	public function find(string $uuid): ?array {
 		try {
 			$flow = $this->flows->find(uuid: $uuid);
@@ -102,7 +94,7 @@ class FlowDefinitions implements FlowDefinitionsInterface {
 			return null;
 		}
 
-		return $flow->jsonSerialize() + ['publishedVersion' => $this->published->findPublished(flowUuid: $uuid)?->getVersion()];
+		return $flow->jsonSerialize() + ['publishedVersion' => $this->versions->published->findPublished(flowUuid: $uuid)?->getVersion()];
 	}//end find()
 
 	/**
@@ -118,6 +110,7 @@ class FlowDefinitions implements FlowDefinitionsInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md
 	 */
+	#[\Override]
 	public function install(array $definition, string $owner): string {
 		$flow = new Flow();
 		$flow->setUuid((string) ($definition['uuid'] ?? Uuid::v4()->toRfc4122()));
@@ -131,7 +124,7 @@ class FlowDefinitions implements FlowDefinitionsInterface {
 			$this->flows->assertCallerMayAuthor(document: ['nodes' => $flow->getNodes(), 'edges' => $flow->getEdges()]);
 		}
 
-		['owner' => $person, 'organisation' => $organisation] = $this->ownership(byCaller: $byCaller);
+		['owner' => $person, 'organisation' => $organisation] = $this->owners->of(byCaller: $byCaller);
 		$flow->setOwner($person);
 		$flow->setOrganisation($organisation);
 		$flow->setCreated(new DateTime());
@@ -139,33 +132,6 @@ class FlowDefinitions implements FlowDefinitionsInterface {
 
 		return (string) $this->mapper->insert($flow)->getUuid();
 	}//end install()
-
-	/**
-	 * Who a new flow belongs to: the caller, or nobody personally in the active organisation, else the default one.
-	 *
-	 * @param bool $byCaller Whether the caller owns it.
-	 *
-	 * @return array{owner: string|null, organisation: string|null}
-	 *
-	 * @throws DoesNotExistException When the caller owns it and has no owner or organisation.
-	 */
-	private function ownership(bool $byCaller): array {
-		if ($byCaller === false) {
-			// The organisation a new entity gets: the active one, else the default.
-			$organisation = ($this->active->activeOrganisationUuid() ?? $this->defaults->ensureDefaultOrganisation()->getUuid());
-			return ['owner' => null, 'organisation' => $organisation];
-		}
-
-		$ownership = $this->caller->ownership();
-		if ($ownership['owner'] === null || $ownership['organisation'] === null) {
-			throw new DoesNotExistException(
-				'Installing a flow needs a signed-in owner and an active organisation; '
-				.'refusing to store one that belongs to nobody — it could never be seen again.'
-			);
-		}
-
-		return $ownership;
-	}//end ownership()
 
 	/**
 	 * Change a flow's declared fields; nothing is written when nothing changes.
@@ -177,6 +143,7 @@ class FlowDefinitions implements FlowDefinitionsInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md
 	 */
+	#[\Override]
 	public function update(string $uuid, array $definition): bool {
 		$flow   = $this->mapper->findByUuid($uuid);
 		$before = json_encode($flow->jsonSerialize());
@@ -201,13 +168,14 @@ class FlowDefinitions implements FlowDefinitionsInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md
 	 */
+	#[\Override]
 	public function publish(string $uuid, bool $shippedUpdate): ?int {
 		$flow = $this->mapper->findByUuid($uuid);
 		if ($shippedUpdate === true) {
-			return $this->versions->publishShippedUpdate(flow: $flow)?->getVersion();
+			return $this->versions->service->publishShippedUpdate(flow: $flow)?->getVersion();
 		}
 
-		return $this->versions->publish(flow: $flow)->getVersion();
+		return $this->versions->service->publish(flow: $flow)->getVersion();
 	}//end publish()
 
 	/**
@@ -219,6 +187,7 @@ class FlowDefinitions implements FlowDefinitionsInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md
 	 */
+	#[\Override]
 	public function isStored(string $uuid): bool {
 		try {
 			$this->mapper->findByUuid($uuid);
@@ -238,6 +207,7 @@ class FlowDefinitions implements FlowDefinitionsInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md
 	 */
+	#[\Override]
 	public function remove(string $uuid): bool {
 		try {
 			$this->flows->deleteStored(flow: $this->mapper->findByUuid($uuid));

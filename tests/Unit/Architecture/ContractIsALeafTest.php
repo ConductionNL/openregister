@@ -55,6 +55,7 @@ class ContractIsALeafTest extends TestCase {
 		'ObjectSaveOptions.php',
 		'ObjectSelection.php',
 		'ObjectServiceInterface.php',
+		'ObjectTaskFields.php',
 		'ObjectTaskReaderInterface.php',
 		'ObjectTaskRecord.php',
 		'ObjectValidationVerdict.php',
@@ -78,7 +79,13 @@ class ContractIsALeafTest extends TestCase {
 	 * @var array<int, string>
 	 */
 	private const KERNEL_NAMING_DB = [
-		'ObjectOperationsInterface.php',
+		'Objects/ContextReaderInterface.php',
+		'Objects/ContextSetterInterface.php',
+		'Objects/ObjectFinderInterface.php',
+		'Objects/ObjectPatchDeleteInterface.php',
+		'Objects/ObjectRenderingInterface.php',
+		'Objects/ObjectValidationInterface.php',
+		'Objects/ObjectWriterInterface.php',
 	];
 
 	/**
@@ -88,10 +95,12 @@ class ContractIsALeafTest extends TestCase {
 	 */
 	public function testKernelContractsNameNoDbClassBeyondTheShrinkingList(): void {
 		$naming = [];
-		foreach ((array)glob(self::LIB . '/Kernel/Contracts/*.php') as $path) {
+		// Objects/ holds the roles ObjectOperationsInterface was split into; they keep its Db names.
+		$paths = array_merge((array)glob(self::LIB . '/Kernel/Contracts/*.php'), (array)glob(self::LIB . '/Kernel/Contracts/Objects/*.php'));
+		foreach ($paths as $path) {
 			foreach ($this->referencedClasses(source: (string)file_get_contents((string)$path)) as $class) {
 				if (str_starts_with($class, 'OCA\\OpenRegister\\Db\\') === true) {
-					$naming[basename((string)$path)] = true;
+					$naming[substr((string)$path, strlen(self::LIB . '/Kernel/Contracts/'))] = true;
 				}
 			}
 		}

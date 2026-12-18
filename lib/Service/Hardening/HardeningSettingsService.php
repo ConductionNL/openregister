@@ -73,6 +73,7 @@ class HardeningSettingsService implements HardeningSettingsServiceInterface {
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
+	#[\Override]
 	public function setControl(string $control, int $value): int {
 		if (isset(HardeningPolicy::CONTROLS[$control]) === false || $control === 'origins.allowlistEntries') {
 			throw new InvalidArgumentException('This instance does not administer ' . $control . '.');
@@ -104,6 +105,7 @@ class HardeningSettingsService implements HardeningSettingsServiceInterface {
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
+	#[\Override]
 	public function setAllowedOrigins(array $origins): array {
 		$cleaned = $this->cleanedOrigins(origins: $origins);
 
@@ -142,6 +144,7 @@ class HardeningSettingsService implements HardeningSettingsServiceInterface {
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
 	 */
+	#[\Override]
 	public function setAddressAllowlist(string $surface, array $entries, string $requesterAddress): array {
 		$key = (HardeningPolicy::ADDRESS_KEYS[$surface] ?? null);
 		if ($key === null) {
@@ -179,17 +182,9 @@ class HardeningSettingsService implements HardeningSettingsServiceInterface {
 	private static function cleanedAddresses(array $entries): array {
 		$cleaned = [];
 		foreach ($entries as $candidate) {
-			if (is_string($candidate) === false) {
-				throw new InvalidArgumentException('An address must be written out as text.');
-			}
-
-			$entry = strtolower(trim($candidate));
+			$entry = self::cleanedAddress(candidate: $candidate);
 			if ($entry === '') {
 				continue;
-			}
-
-			if (AddressAllowlist::isValidEntry(entry: $entry) === false) {
-				throw new InvalidArgumentException('Each entry must be an address or a range in CIDR notation, such as 192.0.2.0/24.');
 			}
 
 			if (in_array($entry, $cleaned, true) === false) {
@@ -199,6 +194,28 @@ class HardeningSettingsService implements HardeningSettingsServiceInterface {
 
 		return $cleaned;
 	}//end cleanedAddresses()
+
+	/**
+	 * One submitted address trimmed and lowercased; '' for a blank one.
+	 *
+	 * @param mixed $candidate The submitted entry.
+	 *
+	 * @return string The cleaned entry.
+	 *
+	 * @throws InvalidArgumentException When it is not text or not an address or range.
+	 */
+	private static function cleanedAddress(mixed $candidate): string {
+		if (is_string($candidate) === false) {
+			throw new InvalidArgumentException('An address must be written out as text.');
+		}
+
+		$entry = strtolower(trim($candidate));
+		if ($entry !== '' && AddressAllowlist::isValidEntry(entry: $entry) === false) {
+			throw new InvalidArgumentException('Each entry must be an address or a range in CIDR notation, such as 192.0.2.0/24.');
+		}
+
+		return $entry;
+	}//end cleanedAddress()
 
 	/**
 	 * The submitted origins normalised, blanks dropped, each once in order.
@@ -261,6 +278,7 @@ class HardeningSettingsService implements HardeningSettingsServiceInterface {
 	 * pure functions over it. Injecting a stateless lookup would add a constructor argument
 	 * to every caller and change nothing about what the lookup can answer.
 	 */
+	#[\Override]
 	public function setFloor(string $control, int $floor): int {
 		if (HardeningPolicy::isKnown(control: $control) === false) {
 			throw new InvalidArgumentException('This instance does not report ' . $control . '.');
@@ -344,6 +362,21 @@ class HardeningSettingsService implements HardeningSettingsServiceInterface {
 			throw new InvalidArgumentException('An origin reads as https://example.nl, with no path.');
 		}
 
+		self::assertHttpWithoutExtras(parts: $parts);
+
+		return $parts;
+	}//end originParts()
+
+	/**
+	 * Refuses an origin that is not http(s) or that carries a path, query or credentials.
+	 *
+	 * @param array<string, int|string> $parts The parsed origin, with a scheme and a host.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When it is not such an origin.
+	 */
+	private static function assertHttpWithoutExtras(array $parts): void {
 		if (in_array($parts['scheme'], ['http', 'https'], true) === false) {
 			throw new InvalidArgumentException('An origin is http or https.');
 		}
@@ -352,9 +385,7 @@ class HardeningSettingsService implements HardeningSettingsServiceInterface {
 		if (array_filter($extras, static fn ($value): bool => ($value !== '' && $value !== null)) !== []) {
 			throw new InvalidArgumentException('An origin carries no path, query or credentials.');
 		}
-
-		return $parts;
-	}//end originParts()
+	}//end assertHttpWithoutExtras()
 
 	/**
 	 * Write one audit row, whichever way the guard decided.

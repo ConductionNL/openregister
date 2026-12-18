@@ -92,8 +92,8 @@ class ObjectPermissionsResolver {
 		$denied = [];
 
 		foreach (self::LEVELS as $level) {
-			$block = ($blocks[$level] ?? null);
-			if (is_array($block) === false || $block === []) {
+			$block = self::nonEmptyBlock(block: ($blocks[$level] ?? null));
+			if ($block === null) {
 				continue;
 			}
 
@@ -102,10 +102,8 @@ class ObjectPermissionsResolver {
 				$holders = $this->fold(into: $holders, entry: $grant);
 			}
 
-			$deny = $this->denyResolver->denyBlock(authorization: $block);
-			foreach ($this->grantsIn(block: $deny, run: $run) as $rule) {
-				$denied[] = $rule;
-			}
+			$deny   = $this->denyResolver->denyBlock(authorization: $block);
+			$denied = [...$denied, ...$this->grantsIn(block: $deny, run: $run)];
 		}//end foreach
 
 		return ['holders' => array_values($holders), 'denied' => $denied];
@@ -120,38 +118,58 @@ class ObjectPermissionsResolver {
 	 * @return array<int, array<string, mixed>> The rules.
 	 */
 	private function grantsIn(?array $block, HoldersRun $run): array {
-		if (is_array($block) === false || $block === []) {
-			return [];
-		}
-
-		// The control keys minus `roles`, which is handled on its own branch
-		// below. Subtracting it rather than relying on the branch order keeps
-		// the two readings of the same key from contradicting each other.
-		$settings = array_values(array_diff(PermissionCatalogue::CONTROL_KEYS, [self::ROLES_KEY]));
-
 		$rules = [];
-		foreach ($block as $key => $entries) {
-			if (is_string($key) === false || is_array($entries) === false) {
+		foreach (($block ?? []) as $key => $entries) {
+			if (self::isGrantKey(key: $key, entries: $entries) === false) {
 				continue;
 			}
 
 			if ($key === self::ROLES_KEY) {
-				$rules = array_merge(
-					$rules,
-					$this->roleGrantsIn(assignments: $entries, run: $run)
-				);
+				$rules = [...$rules, ...$this->roleGrantsIn(assignments: $entries, run: $run)];
 				continue;
 			}
 
-			if (in_array($key, $settings, true) === true) {
-				continue;
-			}
-
-			$rules = array_merge($rules, $this->verbGrantsIn(entries: $entries, origin: new RuleOrigin(level: $run->level, action: $key)));
-		}//end foreach
+			$rules = [...$rules, ...$this->verbGrantsIn(entries: $entries, origin: new RuleOrigin(level: $run->level, action: $key))];
+		}
 
 		return $rules;
 	}//end grantsIn()
+
+	/**
+	 * Whether one key of a block grants something: a verb or the `roles` map, written as a list.
+	 *
+	 * The control keys minus `roles` are settings, not grants. Subtracting `roles`
+	 * rather than relying on the branch order in grantsIn() keeps the two readings
+	 * of the same key from contradicting each other.
+	 *
+	 * @param mixed $key     The key as written.
+	 * @param mixed $entries What is written under it.
+	 *
+	 * @return bool
+	 *
+	 * @phpstan-assert-if-true string $key
+	 * @phpstan-assert-if-true array $entries
+	 */
+	private static function isGrantKey(mixed $key, mixed $entries): bool {
+		$settings = array_diff(PermissionCatalogue::CONTROL_KEYS, [self::ROLES_KEY]);
+
+		return is_string($key) === true && is_array($entries) === true && in_array($key, $settings, true) === false;
+	}//end isGrantKey()
+
+	/**
+	 * A block that holds something, or null for an empty or non-array one.
+	 *
+	 * @param mixed $block The block as written at one level.
+	 *
+	 * @return array|null The block.
+	 */
+	private static function nonEmptyBlock(mixed $block): ?array {
+		if (is_array($block) === false || $block === []) {
+			return null;
+		}
+
+		return $block;
+	}//end nonEmptyBlock()
 
 	/**
 	 * Every entry written directly under one verb, as a rule apiece.
@@ -301,21 +319,32 @@ class ObjectPermissionsResolver {
 	 * @return string|null The principal, or null when the entry names none.
 	 */
 	private function principalOf(mixed $rule): ?string {
-		if (is_string($rule) === true && $rule !== '') {
-			return $rule;
-		}
-
 		if (is_array($rule) === false) {
-			return null;
+			return self::nonEmptyString(value: $rule);
 		}
 
 		foreach (['principal', 'group', 'role', 'user'] as $key) {
-			$value = ($rule[$key] ?? null);
-			if (is_string($value) === true && $value !== '') {
+			$value = self::nonEmptyString(value: ($rule[$key] ?? null));
+			if ($value !== null) {
 				return $value;
 			}
 		}
 
 		return null;
 	}//end principalOf()
+
+	/**
+	 * A value when it is a non-empty string, else null.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return string|null
+	 */
+	private static function nonEmptyString(mixed $value): ?string {
+		if (is_string($value) === true && $value !== '') {
+			return $value;
+		}
+
+		return null;
+	}//end nonEmptyString()
 }//end class

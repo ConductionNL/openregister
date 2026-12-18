@@ -20,9 +20,13 @@
 		<ul v-else class="entityChanges__list">
 			<li v-for="row in rows" :key="row.uuid" class="entityChanges__row">
 				<div class="entityChanges__head">
-					<strong class="entityChanges__who">{{ row.userName || row.user }}</strong>
+					<strong class="entityChanges__who">{{
+						row.userName || row.user
+					}}</strong>
 					<span class="entityChanges__when">{{ when(row.created) }}</span>
-					<span v-if="row.cause" class="entityChanges__cause">{{ row.cause }}</span>
+					<span v-if="row.cause" class="entityChanges__cause">{{
+						row.cause
+					}}</span>
 					<span class="entityChanges__action">{{ verb(row.action) }}</span>
 				</div>
 				<table v-if="fields(row).length > 0" class="entityChanges__fields">
@@ -117,18 +121,34 @@ export default {
 			this.loading = true
 			this.error = null
 			try {
-				const url = generateUrl('/apps/openregister/api/v1/{kind}/{id}/changes', { kind: this.kind, id: this.entityId })
-				const response = await axios.get(url, { params: { _page: page, _limit: 20 } })
-				const data = response?.data ?? {}
-				const results = Array.isArray(data.results) ? data.results : []
-				this.rows = page === 1 ? results : [...this.rows, ...results]
-				this.page = page
-				this.hasMore = data.hasMore === true
+				const url = generateUrl(
+					'/apps/openregister/api/v1/{kind}/{id}/changes',
+					{ kind: this.kind, id: this.entityId },
+				)
+				const response = await axios.get(url, {
+					params: { _page: page, _limit: 20 },
+				})
+				this.showPage(page, response?.data ?? {})
 			} catch {
 				this.error = t('openregister', 'Error loading audit trails')
 			} finally {
 				this.loading = false
 			}
+		},
+
+		/**
+		 * Show a loaded page: the first replaces the rows, a later one is appended.
+		 *
+		 * @param {number} page The page
+		 * @param {object} data The response body: `results` and `hasMore`
+		 * @return {void}
+		 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/tasks.md#task-3-1
+		 */
+		showPage(page, data) {
+			const results = Array.isArray(data.results) ? data.results : []
+			this.rows = page === 1 ? results : [...this.rows, ...results]
+			this.page = page
+			this.hasMore = data.hasMore === true
 		},
 
 		/**
@@ -176,12 +196,16 @@ export default {
 		 * @return {string}
 		 */
 		verb(action) {
-			const verb = String(action ?? '').split('.').pop()
-			return {
-				created: t('openregister', 'Created'),
-				updated: t('openregister', 'Updated'),
-				deleted: t('openregister', 'Deleted'),
-			}[verb] ?? verb
+			const verb = String(action ?? '')
+				.split('.')
+				.pop()
+			return (
+				{
+					created: t('openregister', 'Created'),
+					updated: t('openregister', 'Updated'),
+					deleted: t('openregister', 'Deleted'),
+				}[verb] ?? verb
+			)
 		},
 	},
 }

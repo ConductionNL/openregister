@@ -25,7 +25,6 @@ namespace OCA\OpenRegister\Tests\Unit\Kernel;
 
 use OCA\OpenRegister\Kernel\Contracts\Compliance\ArchivalSettingsInterface;
 use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
-use OCA\OpenRegister\Service\Settings\ArchivalSettingsReaderInterface;
 use OCA\OpenRegister\Service\ContractBindings;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
 use PHPUnit\Framework\TestCase;
@@ -40,11 +39,9 @@ final class ArchivalSettingsBindingTest extends TestCase {
 		ContractBindings::register(context: $context);
 
 		$this->assertContains(['alias' => ArchivalSettingsInterface::class, 'target' => ObjectRetentionHandler::class], $context->aliases);
-		$this->assertContains(['alias' => ArchivalSettingsReaderInterface::class, 'target' => ObjectRetentionHandler::class], $context->aliases);
 	}
 
 	public function testTheOldInterfaceIsThePort(): void {
-		$this->assertTrue(is_subclass_of(ArchivalSettingsReaderInterface::class, ArchivalSettingsInterface::class));
 		$this->assertTrue(is_subclass_of(ObjectRetentionHandler::class, ArchivalSettingsInterface::class));
 	}
 }//end class

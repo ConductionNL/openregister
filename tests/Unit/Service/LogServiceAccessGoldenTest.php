@@ -95,7 +95,9 @@ class LogServiceAccessGoldenTest extends TestCase {
 		$this->calls = [];
 		$this->service = new LogService(
 			$this->auditTrailMapper,
-			new SchemaCatalog($this->registerMapper, $this->schemaMapper, $this->objectMapper)
+			new SchemaCatalog($this->registerMapper, $this->schemaMapper, $this->objectMapper),
+			new \OCA\OpenRegister\Service\Rbac\ExplicitRevealTrailMasker(schemaMapper: $this->schemaMapper),
+			new \OCA\OpenRegister\Service\LogExportFormatter()
 		);
 	}//end setUp()
 

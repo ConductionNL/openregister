@@ -12,6 +12,8 @@
 
 import { isMessageView } from './mail-sidebar/mailUrl.js'
 
+import './services/axiosDefaults.js'
+
 /**
  * Load the sidebar app: Vue, the translation functions, the component, the
  * library translations and the integration registry bootstrap. This entry
@@ -24,12 +26,24 @@ import { isMessageView } from './mail-sidebar/mailUrl.js'
  * @spec openspec/specs/mail-sidebar/spec.md#requirement-webpack-entry-point-for-mail-sidebar-bundle
  */
 async function loadSidebarApp() {
-	const [{ createApp }, l10n, { default: MailSidebar }, { ensureIntegrationRegistry }, { registerLibraryTranslations }] = await Promise.all([
+	const [
+		{ createApp },
+		l10n,
+		{ default: MailSidebar },
+		{ ensureIntegrationRegistry },
+		{ registerLibraryTranslations },
+	] = await Promise.all([
 		import(/* webpackChunkName: "mail-sidebar-app" */ 'vue'),
 		import(/* webpackChunkName: "mail-sidebar-app" */ '@nextcloud/l10n'),
-		import(/* webpackChunkName: "mail-sidebar-app" */ './mail-sidebar/MailSidebar.vue'),
-		import(/* webpackChunkName: "mail-sidebar-app" */ './integrations/bootstrap.js'),
-		import(/* webpackChunkName: "mail-sidebar-app" */ './services/libraryTranslations.js'),
+		import(
+			/* webpackChunkName: "mail-sidebar-app" */ './mail-sidebar/MailSidebar.vue'
+		),
+		import(
+			/* webpackChunkName: "mail-sidebar-app" */ './integrations/bootstrap.js'
+		),
+		import(
+			/* webpackChunkName: "mail-sidebar-app" */ './services/libraryTranslations.js'
+		),
 	])
 	// The library's labels follow the reader's language, and any sub-component
 	// that uses useIntegrationRegistry() sees the populated singleton even when

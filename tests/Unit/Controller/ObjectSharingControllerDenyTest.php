@@ -70,6 +70,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\Rbac\ObjectScopeResolver
  * @uses   \OCA\OpenRegister\Service\Rbac\ObjectSharingContext
  * @uses \OCA\OpenRegister\Controller\Support\HiddenObjectAnswer
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ObjectSharingControllerDenyTest extends TestCase {
 

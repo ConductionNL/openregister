@@ -24,7 +24,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use OCA\OpenRegister\Controller\Support\RegisterAccessAudit;
-use OCA\OpenRegister\Controller\Support\RegisterUpdate;
+use OCA\OpenRegister\Kernel\Contracts\RegisterUpdate;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterAccessChangeLogInterface;
 use OCA\OpenRegister\Service\AuthorizationChange;
@@ -41,6 +41,28 @@ final class RegisterAccessAuditTest extends TestCase {
 		$register->setAuthorization($authorization);
 		$register->setConfiguration($roles === null ? [] : ['roles' => $roles]);
 		return $register;
+	}
+
+	/**
+	 * Hand each change to the log, as RegistersController and RegistersToolProvider do.
+	 */
+	private static function record(RegisterAccessAudit $audit, RegisterAccessChangeLogInterface $log, Register $after): void {
+		$change = $audit->authorizationChange(after: $after);
+		if ($change !== null) {
+			$log->recordRegisterChange(change: $change);
+		}
+
+		$change = $audit->roleChange(after: $after);
+		if ($change !== null) {
+			$log->recordRoleChange(change: $change);
+		}
+	}
+
+	public function testAWriteThatTouchesNeitherHasNoChange(): void {
+		$audit = new RegisterAccessAudit(update: new RegisterUpdate(id: 7, data: ['title' => 'x']), before: self::register(['read' => ['a']], ['clerk' => []]));
+
+		$this->assertNull($audit->authorizationChange(after: self::register(['read' => ['b']], null)));
+		$this->assertNull($audit->roleChange(after: self::register(null, ['clerk' => ['x']])));
 	}
 
 	public function testAnAuthorizationAndARoleChangeAreEachRecordedWithBeforeAndAfter(): void {
@@ -60,7 +82,7 @@ final class RegisterAccessAuditTest extends TestCase {
 
 		$audit = new RegisterAccessAudit(update: $update, before: $before);
 		$before->setAuthorization(['read' => ['changed after the snapshot']]);
-		$audit->log(service: $log, after: $after);
+		self::record(audit: $audit, log: $log, after: $after);
 	}
 
 	public function testAWriteThatTouchesNeitherRecordsNothing(): void {
@@ -69,7 +91,7 @@ final class RegisterAccessAuditTest extends TestCase {
 		$log->expects($this->never())->method('recordRoleChange');
 
 		$audit = new RegisterAccessAudit(update: new RegisterUpdate(id: 7, data: ['title' => 'x']), before: self::register(null, null));
-		$audit->log(service: $log, after: self::register(null, null));
+		self::record(audit: $audit, log: $log, after: self::register(null, null));
 	}
 
 	public function testOnlyTheRolesChangeIsRecordedWhenOnlyRolesAreWritten(): void {
@@ -81,6 +103,6 @@ final class RegisterAccessAuditTest extends TestCase {
 
 		$update = new RegisterUpdate(id: 3, data: ['configuration' => ['roles' => ['clerk' => []]]]);
 		$audit = new RegisterAccessAudit(update: $update, before: self::register(null, null));
-		$audit->log(service: $log, after: self::register(null, ['clerk' => []]));
+		self::record(audit: $audit, log: $log, after: self::register(null, ['clerk' => []]));
 	}
 }//end class

@@ -93,6 +93,7 @@ class ObjectRelationService implements ObjectRelationServiceInterface {
 	 *
 	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
+	#[\Override]
 	public function recordSplit(
 		ObjectEntity $source,
 		ObjectEntity $created,
@@ -127,6 +128,7 @@ class ObjectRelationService implements ObjectRelationServiceInterface {
 	 *
 	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
+	#[\Override]
 	public function inherit(ParentInheritance $inheritance): array {
 		$parentData = $inheritance->parent->getObject();
 		$childData = $inheritance->childData;
@@ -160,6 +162,7 @@ class ObjectRelationService implements ObjectRelationServiceInterface {
 	 *
 	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
+	#[\Override]
 	public function recordDerived(Derivation $derivation): ObjectRelation {
 		return $this->stores->mapper->createFromArray(
 			$this->fields->derivedLink(from: $derivation->child, to: $derivation->parent)
@@ -189,6 +192,7 @@ class ObjectRelationService implements ObjectRelationServiceInterface {
 	 *
 	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
+	#[\Override]
 	public function addExternalLink(RelationEndpoint $source, ExternalLink $link): ObjectRelation {
 		return $this->stores->mapper->createFromArray(
 			['sourceUuid' => $source->uuid, 'sourceRegister' => $source->register, 'sourceSchema' => $source->schema]
@@ -233,6 +237,7 @@ class ObjectRelationService implements ObjectRelationServiceInterface {
 	 *
 	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
+	#[\Override]
 	public function recordProseReference(ProseMention $mention): array {
 		if ($this->isNewProseReference(mention: $mention) === false) {
 			return [];
@@ -315,6 +320,7 @@ class ObjectRelationService implements ObjectRelationServiceInterface {
 	 *
 	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
+	#[\Override]
 	public function withdrawProseReferences(string $sourceUuid, string $anchor): int {
 		$removed = 0;
 		foreach ($this->stores->mapper->findByAnchor(sourceUuid: $sourceUuid, anchor: $anchor) as $row) {
@@ -336,6 +342,7 @@ class ObjectRelationService implements ObjectRelationServiceInterface {
 	 *
 	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
+	#[\Override]
 	public function remove(string $uuid): bool {
 		try {
 			$row = $this->stores->mapper->findByUuid(uuid: $uuid);
@@ -362,6 +369,7 @@ class ObjectRelationService implements ObjectRelationServiceInterface {
 	 *
 	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
+	#[\Override]
 	public function declarationFor(?int $schemaId, string $property, string $language = 'nl'): ?array {
 		// No schema reads as no declaration: the resolver answers null for it.
 		return $this->stores->relationTypes->descriptorFor(schema: $this->schemaOrNull(schemaId: $schemaId), property: $property, language: $language);
@@ -403,6 +411,7 @@ class ObjectRelationService implements ObjectRelationServiceInterface {
 	 *
 	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
+	#[\Override]
 	public function relationsFor(string $objectUuid, string $language = 'nl'): array {
 		$rows = [];
 
@@ -433,6 +442,7 @@ class ObjectRelationService implements ObjectRelationServiceInterface {
 	 *
 	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
+	#[\Override]
 	public function render(ObjectRelation $row, string $direction, string $language = 'nl'): array {
 		$relation = $this->stores->relationTypes->row(descriptor: $this->descriptorOf(row: $row, language: $language), direction: $direction, path: null);
 

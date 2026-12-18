@@ -204,7 +204,7 @@ class TextSearchConfiguration {
 		$name = strtolower(trim($name));
 		if (preg_match(self::IDENTIFIER, $name) !== 1 || in_array($name, $this->available(), true) === false) {
 			throw new InvalidArgumentException(
-				'Unknown text search configuration for '.self::KEY.'. Known: '.implode(', ', $this->available()).'.'
+				sprintf('Unknown text search configuration for %s. Known: %s.', self::KEY, implode(', ', $this->available()))
 			);
 		}
 

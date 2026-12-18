@@ -6,14 +6,14 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service;
 
 use Exception;
 use OCA\OpenRegister\Search\Service\Vectorization\SemanticSearchRequest;
-use OCA\OpenRegister\Service\Vectorization\Strategies\VectorizationStrategyInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\VectorizationStrategyInterface;
 use OCA\OpenRegister\Search\Service\Vectorization\VectorEmbeddings;
 use OCA\OpenRegister\Search\Service\VectorizationService;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Search\Service\Vectorization\HybridSearchRequest;
-use OCA\OpenRegister\Search\Service\Vectorization\EmbeddingProbe;
+use OCA\OpenRegister\Kernel\Contracts\Search\EmbeddingProbe;
 
 class VectorizationServiceTest extends TestCase {
 	private VectorizationService $service;
@@ -49,6 +49,28 @@ class VectorizationServiceTest extends TestCase {
 	public function testVectorizeBatchThrowsForUnregisteredEntityType(): void {
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessage('No vectorization strategy registered');
+
+		$this->service->vectorizeBatch('unknown');
+	}
+
+	public function testAFailingFetchIsLoggedOnceAndRethrown(): void {
+		$strategy = $this->createStrategy();
+		$strategy->method('fetchEntities')->willThrowException(new Exception('fetch broke'));
+		$this->service->registerStrategy('object', $strategy);
+
+		$this->logger->expects($this->once())->method('error')->with(
+			'[VectorizationService] Batch vectorization failed',
+			$this->callback(static fn (array $context): bool => $context['entityType'] === 'object' && $context['error'] === 'fetch broke')
+		);
+		$this->expectException(Exception::class);
+		$this->expectExceptionMessage('fetch broke');
+
+		$this->service->vectorizeBatch('object');
+	}
+
+	public function testAnUnregisteredTypeIsNotLoggedAsAFailedBatch(): void {
+		$this->logger->expects($this->never())->method('error');
+		$this->expectException(Exception::class);
 
 		$this->service->vectorizeBatch('unknown');
 	}

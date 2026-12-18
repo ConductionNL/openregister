@@ -32,7 +32,10 @@ const READER = `e2e-audit-reader-${RUN}`
 const READER_PASS = `E2e-Audit-${RUN}-Pass-7`
 
 /** An API context authenticated as one user. */
-async function contextFor(user: string, password: string): Promise<APIRequestContext> {
+async function contextFor(
+	user: string,
+	password: string,
+): Promise<APIRequestContext> {
 	return pwRequest.newContext({
 		baseURL: BASE,
 		// Without this the context inherits the describe's admin storageState,
@@ -72,7 +75,9 @@ test.describe('schema-edit-audit', () => {
 		expect(created.ok(), await created.text()).toBeTruthy()
 		schemaId = String((await created.json()).id)
 
-		const user = await admin.post('/ocs/v1.php/cloud/users?format=json', { form: { userid: READER, password: READER_PASS } })
+		const user = await admin.post('/ocs/v1.php/cloud/users?format=json', {
+			form: { userid: READER, password: READER_PASS },
+		})
 		expect(user.ok(), await user.text()).toBeTruthy()
 	})
 
@@ -83,7 +88,9 @@ test.describe('schema-edit-audit', () => {
 		await admin.delete(`/ocs/v1.php/cloud/users/${READER}?format=json`)
 	})
 
-	test('an administrator narrows a property and sees the edit on the Changes tab', async ({ page }) => {
+	test('an administrator narrows a property and sees the edit on the Changes tab', async ({
+		page,
+	}) => {
 		// Narrowing is a breaking change, so the save says it knows.
 		const narrowed = await admin.put(`${API}/schemas/${schemaId}`, {
 			data: { ...schemaBody(50), acknowledgeBreaking: true },
@@ -95,16 +102,34 @@ test.describe('schema-edit-audit', () => {
 		expect(changes.status()).toBe(200)
 		const fields = ((await changes.json()).results ?? [])
 			.filter((row: { action: string }) => row.action === 'schema.updated')
-			.flatMap((row: { changed?: { fields?: Array<{ path: string, old: unknown, new: unknown }> } }) => row.changed?.fields ?? [])
-		expect(fields).toContainEqual({ path: 'properties.title.maxLength', old: 200, new: 50 })
+			.flatMap(
+				(row: {
+					changed?: {
+						fields?: Array<{ path: string; old: unknown; new: unknown }>
+					}
+				}) => row.changed?.fields ?? [],
+			)
+		expect(fields).toContainEqual({
+			path: 'properties.title.maxLength',
+			old: 200,
+			new: 50,
+		})
 
-		await page.goto(`/index.php/apps/openregister/schemas/${schemaId}`, { waitUntil: 'domcontentloaded' })
+		await page.goto(`/index.php/apps/openregister/schemas/${schemaId}`, {
+			waitUntil: 'domcontentloaded',
+		})
 		const tab = page.locator('button.tabButton', { hasText: 'Changes' })
-		await expect(tab, 'an administrator has the Changes tab').toBeVisible({ timeout: 30_000 })
+		await expect(tab, 'an administrator has the Changes tab').toBeVisible({
+			timeout: 30_000,
+		})
 		await tab.click()
 
-		const row = page.locator('.entityChanges__fields tr', { hasText: 'properties.title.maxLength' })
-		await expect(row, 'the narrowed property is listed by its path').toBeVisible({ timeout: 15_000 })
+		const row = page.locator('.entityChanges__fields tr', {
+			hasText: 'properties.title.maxLength',
+		})
+		await expect(row, 'the narrowed property is listed by its path').toBeVisible(
+			{ timeout: 15_000 },
+		)
 		const cells = row.locator('td')
 		await expect(cells.nth(0)).toHaveText('properties.title.maxLength')
 		await expect(cells.nth(1), 'the old value').toHaveText('200')
@@ -114,7 +139,10 @@ test.describe('schema-edit-audit', () => {
 	test('a user who is not an administrator cannot read the changes', async () => {
 		const reader = await contextFor(READER, READER_PASS)
 		const who = await reader.get('/ocs/v2.php/cloud/user?format=json')
-		expect((await who.json()).ocs.data.id, 'the request runs as the reader, not as admin').toBe(READER)
+		expect(
+			(await who.json()).ocs.data.id,
+			'the request runs as the reader, not as admin',
+		).toBe(READER)
 		const response = await reader.get(`${API}/schemas/${schemaId}/changes`)
 		expect(response.status()).toBe(403)
 		await reader.dispose()

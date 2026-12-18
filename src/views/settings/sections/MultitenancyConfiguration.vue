@@ -20,7 +20,12 @@ import { translate as t } from '@nextcloud/l10n'
 		<!-- Section Description -->
 		<div class="section-description-full">
 			<p class="main-description">
-				{{ t('openregister', 'Multitenancy enables multiple organizations to use the same Open Register instance while keeping their data completely separate. Each tenant (organization) has isolated access to their own registers, schemas, and objects, ensuring data privacy and security.') }}
+				{{
+					t(
+						'openregister',
+						'Multitenancy enables multiple organizations to use the same Open Register instance while keeping their data completely separate. Each tenant (organization) has isolated access to their own registers, schemas, and objects, ensuring data privacy and security.',
+					)
+				}}
 			</p>
 			<p class="toggle-status">
 				<strong>{{ t('openregister', 'Status') }}:</strong>
@@ -42,18 +47,66 @@ import { translate as t } from '@nextcloud/l10n'
 					multitenancyOptions.enabled
 						? t('openregister', 'Disabling multitenancy will:')
 						: t('openregister', 'Enabling multitenancy will:')
-				}}</strong><br>
+				}}</strong><br />
 				<span v-if="!multitenancyOptions.enabled">
-					• {{ t('openregister', 'Enable multiple organizations to share the same system instance') }}<br>
-					• {{ t('openregister', 'Provide complete data isolation between different tenants') }}<br>
-					• {{ t('openregister', 'Allow centralized management while maintaining security boundaries') }}<br>
-					• {{ t('openregister', 'Reduce infrastructure costs by sharing resources across organizations') }}
+					•
+					{{
+						t(
+							'openregister',
+							'Enable multiple organizations to share the same system instance',
+						)
+					}}<br />
+					•
+					{{
+						t(
+							'openregister',
+							'Provide complete data isolation between different tenants',
+						)
+					}}<br />
+					•
+					{{
+						t(
+							'openregister',
+							'Allow centralized management while maintaining security boundaries',
+						)
+					}}<br />
+					•
+					{{
+						t(
+							'openregister',
+							'Reduce infrastructure costs by sharing resources across organizations',
+						)
+					}}
 				</span>
 				<span v-else>
-					• {{ t('openregister', 'Merge all tenant data into a single shared environment') }}<br>
-					• {{ t('openregister', 'Remove data isolation between organizations') }}<br>
-					• {{ t('openregister', 'Simplify the system to single-tenant mode') }}<br>
-					• {{ t('openregister', 'May expose sensitive data to unauthorized users') }}
+					•
+					{{
+						t(
+							'openregister',
+							'Merge all tenant data into a single shared environment',
+						)
+					}}<br />
+					•
+					{{
+						t(
+							'openregister',
+							'Remove data isolation between organizations',
+						)
+					}}<br />
+					•
+					{{
+						t(
+							'openregister',
+							'Simplify the system to single-tenant mode',
+						)
+					}}<br />
+					•
+					{{
+						t(
+							'openregister',
+							'May expose sensitive data to unauthorized users',
+						)
+					}}
 				</span>
 			</p>
 		</div>
@@ -85,7 +138,12 @@ import { translate as t } from '@nextcloud/l10n'
 				}}
 			</NcCheckboxRadioSwitch>
 			<p class="option-description">
-				{{ t('openregister', 'Allow administrators to bypass all multi-tenancy restrictions') }}
+				{{
+					t(
+						'openregister',
+						'Allow administrators to bypass all multi-tenancy restrictions',
+					)
+				}}
 			</p>
 		</div>
 
@@ -93,15 +151,27 @@ import { translate as t } from '@nextcloud/l10n'
 		<div v-if="multitenancyOptions.enabled">
 			<h4>{{ t('openregister', 'Default tenants') }}</h4>
 			<p class="option-description">
-				{{ t('openregister', 'Configure default tenant assignments for users and objects') }}
+				{{
+					t(
+						'openregister',
+						'Configure default tenant assignments for users and objects',
+					)
+				}}
 			</p>
 
 			<div class="groups-table">
 				<div class="groups-row">
 					<div class="group-label">
-						<strong>{{ t('openregister', 'Default user tenant') }}</strong>
+						<strong>{{
+							t('openregister', 'Default user tenant')
+						}}</strong>
 						<p class="user-type-description">
-							{{ t('openregister', 'The tenant assigned to users who are not part of any specific organization') }}
+							{{
+								t(
+									'openregister',
+									'The tenant assigned to users who are not part of any specific organization',
+								)
+							}}
 						</p>
 					</div>
 					<div class="group-select">
@@ -115,9 +185,16 @@ import { translate as t } from '@nextcloud/l10n'
 
 				<div class="groups-row">
 					<div class="group-label">
-						<strong>{{ t('openregister', 'Default object tenant') }}</strong>
+						<strong>{{
+							t('openregister', 'Default object tenant')
+						}}</strong>
 						<p class="user-type-description">
-							{{ t('openregister', 'The tenant assigned to objects when no specific organization is specified') }}
+							{{
+								t(
+									'openregister',
+									'The tenant assigned to objects when no specific organization is specified',
+								)
+							}}
 						</p>
 					</div>
 					<div class="group-select">
@@ -134,10 +211,7 @@ import { translate as t } from '@nextcloud/l10n'
 </template>
 
 <script>
-import {
-	NcCheckboxRadioSwitch,
-	NcSelect,
-} from '@nextcloud/vue'
+import { NcCheckboxRadioSwitch, NcSelect } from '@nextcloud/vue'
 import SettingsSection from '../../../components/shared/SettingsSection.vue'
 import SectionSaveActions from './SectionSaveActions.vue'
 import { settingsSectionState } from './settingsSectionState.js'

@@ -22,6 +22,7 @@ use OCA\OpenRegister\Files\Db\AnonymisationLog;
 use OCA\OpenRegister\Files\Db\AnonymisationLogMapper;
 use OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler;
 use OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform;
+use OCA\OpenRegister\Files\Service\File\DocumentRedactionRecords;
 use OCA\OpenRegister\Files\Service\File\DocumentRedactionServices;
 use OCA\OpenRegister\Files\Service\File\OfficeDocumentSanitizer;
 use OCA\OpenRegister\Files\Service\File\PipelineStepImplementers;
@@ -54,6 +55,8 @@ use ReflectionClass;
  * @uses   \OCA\OpenRegister\Service\Anonymisation\BackendState
  * @uses   \OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform
  * @uses   \OCA\OpenRegister\Files\Service\File\DocumentRedactionServices
+ * @uses   \OCA\OpenRegister\Files\Service\File\DocumentRedactionFormats
+ * @uses   \OCA\OpenRegister\Files\Service\File\DocumentRedactionRecords
  * @uses   \OCA\OpenRegister\Files\Service\File\DocumentReplacement
  * @uses   \OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator
  * @uses   \OCA\OpenRegister\Files\Service\File\PlaceholderLookup
@@ -75,6 +78,7 @@ use ReflectionClass;
  * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore
  * @uses \OCA\OpenRegister\Db\TypedFieldsJsonTrait
  * @uses \OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class PipelineStepReportTest extends TestCase {
 	private const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
@@ -213,7 +217,9 @@ final class PipelineStepReportTest extends TestCase {
 			redaction: new DocumentRedactionServices(
 				entityRelationMapper: $this->createMock(EntityRelationMapper::class),
 				sanitizer: $sanitizer,
-				anonymisationLogs: $logMapper
+				records: new DocumentRedactionRecords(
+					anonymisationLogs: $logMapper
+				)
 			),
 			logger: $this->createMock(LoggerInterface::class)
 		);

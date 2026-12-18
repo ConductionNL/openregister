@@ -67,7 +67,7 @@ trait SchemaRunPopulation {
 		$active = $this->runMapper->findActiveForSchema($schemaId);
 		if ($active !== null) {
 			throw new SchemaRunConcurrencyException(
-				message: sprintf('An active run (#%d) already exists for schema %d.', $active->getId(), $schemaId)
+				message: sprintf('An active run (#%s) already exists for schema %s.', $active->getId(), $schemaId)
 			);
 		}
 

@@ -28,17 +28,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow;
 
-use DateTime;
-use DateTimeImmutable;
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowMapperInterface;
 use OCA\OpenRegister\Db\FlowMoment;
 use OCA\OpenRegister\Db\FlowMomentMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\Flow\Nodes\TriggerCalendarMoment;
-use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarService;
-use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Writes, moves and removes the moments of calendar triggers.
@@ -62,31 +56,19 @@ class FlowCalendarIndex {
 	private ?array $triggers = null;
 
 	/**
-	 * Counts a moment from a date value.
-	 *
-	 * @var TriggerCalendarMoment
-	 */
-	private readonly TriggerCalendarMoment $clock;
-
-	/**
 	 * Constructor.
 	 *
-	 * @param FlowMapperInterface       $flows     Finds the flows holding a calendar trigger.
-	 * @param FlowMomentMapper          $moments   The index.
-	 * @param FlowTriggerSlugsInterface $slugs     Turns an object's register and schema ids into slugs.
-	 * @param WorkingCalendarService    $calendars Resolves a named working calendar.
-	 * @param LoggerInterface           $logger    Logs a trigger that cannot be counted.
-	 * @param TriggerCalendarMoment     $clock     Counts a moment from a date value.
+	 * @param FlowMapperInterface       $flows   Finds the flows holding a calendar trigger.
+	 * @param FlowMomentMapper          $moments The index.
+	 * @param FlowTriggerSlugsInterface $slugs   Turns an object's register and schema ids into slugs.
+	 * @param FlowCalendarDue           $due     Counts when a date value comes due.
 	 */
 	public function __construct(
 		private readonly FlowMapperInterface $flows,
 		private readonly FlowMomentMapper $moments,
 		private readonly FlowTriggerSlugsInterface $slugs,
-		private readonly WorkingCalendarService $calendars,
-		private readonly LoggerInterface $logger,
-		TriggerCalendarMoment $clock,
+		private readonly FlowCalendarDue $due,
 	) {
-		$this->clock = $clock;
 	}//end __construct()
 
 	/**
@@ -140,7 +122,7 @@ class FlowCalendarIndex {
 				continue;
 			}
 
-			$this->place(flow: $trigger['flow'], node: $trigger['node'], objectUuid: $uuid, data: $object->getObject());
+			$this->place(placement: new FlowCalendarPlacement(flow: $trigger['flow'], node: $trigger['node'], objectUuid: $uuid, data: $object->getObject()));
 		}
 	}//end index()
 
@@ -164,27 +146,15 @@ class FlowCalendarIndex {
 	/**
 	 * Write, move or remove one trigger's moment for one record.
 	 *
-	 * @param Flow                 $flow       The flow.
-	 * @param array<string, mixed> $node       The calendar trigger node.
-	 * @param string               $objectUuid The record.
-	 * @param array<string, mixed> $data       The record's data.
+	 * @param FlowCalendarPlacement $placement The flow, the trigger node, the record and its data.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
 	 */
-	public function place(Flow $flow, array $node, string $objectUuid, array $data): void {
-		$config = (array)($node['config'] ?? []);
-		$value = ($data[(string)($config['dateProperty'] ?? '')] ?? null);
-		$dateValue = '';
-		if (is_string($value) === true) {
-			$dateValue = trim($value);
-		}
-
-		$flowUuid = (string)$flow->getUuid();
-		$nodeId = (string)$node['id'];
-		$existing = $this->moments->findMoment(flowUuid: $flowUuid, nodeId: $nodeId, objectUuid: $objectUuid);
-		$due = $this->dueAt(flow: $flow, config: $config, dateValue: $dateValue);
+	public function place(FlowCalendarPlacement $placement): void {
+		$existing = $this->moments->findMoment(flowUuid: $placement->flowUuid(), nodeId: $placement->nodeId(), objectUuid: $placement->objectUuid);
+		$due = $this->due->dueAt(placement: $placement);
 		if ($due === null) {
 			if ($existing !== null) {
 				$this->moments->delete($existing);
@@ -193,30 +163,26 @@ class FlowCalendarIndex {
 			return;
 		}
 
+		$wanted = $placement->momentDueAt(due: $due);
 		if ($existing === null) {
-			$moment = new FlowMoment();
-			$moment->setFlowUuid($flowUuid);
-			$moment->setNodeId($nodeId);
-			$moment->setObjectUuid($objectUuid);
-			$moment->setDateValue($dateValue);
-			$moment->setDueAt($due);
-			$this->moments->insert($moment);
+			$this->moments->insert($wanted);
 			return;
 		}
 
-		$this->move(moment: $existing, dateValue: $dateValue, due: $due);
+		$this->move(moment: $existing, wanted: $wanted);
 	}//end place()
 
 	/**
 	 * Move an indexed moment; a new date value makes it wait again.
 	 *
-	 * @param FlowMoment $moment    The indexed moment.
-	 * @param string     $dateValue The record's date value now.
-	 * @param DateTime   $due       The moment it comes due now.
+	 * @param FlowMoment $moment The indexed moment.
+	 * @param FlowMoment $wanted The record's date value and due moment now.
 	 *
 	 * @return void
 	 */
-	private function move(FlowMoment $moment, string $dateValue, DateTime $due): void {
+	private function move(FlowMoment $moment, FlowMoment $wanted): void {
+		$dateValue = $wanted->getDateValue();
+		$due = $wanted->getDueAt();
 		$sameDate = ($moment->getDateValue() === $dateValue);
 		if ($sameDate === true && $moment->getDueAt()->getTimestamp() === $due->getTimestamp()) {
 			return;
@@ -232,43 +198,6 @@ class FlowCalendarIndex {
 
 		$this->moments->update($moment);
 	}//end move()
-
-	/**
-	 * When a date value comes due on a trigger, or null when it holds no date.
-	 *
-	 * @param Flow                 $flow      The flow, whose organisation scopes the working calendar.
-	 * @param array<string, mixed> $config    The trigger's config.
-	 * @param string               $dateValue The date value.
-	 *
-	 * @return DateTime|null
-	 */
-	private function dueAt(Flow $flow, array $config, string $dateValue): ?DateTime {
-		if ($dateValue === '') {
-			return null;
-		}
-
-		try {
-			$calendar = null;
-			$slug = trim((string)($config['workingCalendar'] ?? ''));
-			if ($slug !== '') {
-				$calendar = $this->calendars->resolve(calendarSlug: $slug, organisation: $flow->getOrganisation());
-			}
-
-			$moment = $this->clock->moment(value: $dateValue, offset: trim((string)($config['offset'] ?? '')), calendar: $calendar);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[FlowCalendarIndex] A calendar trigger\'s moment cannot be counted: ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__, 'flow' => $flow->getUuid()]
-			);
-			return null;
-		}
-
-		if ($moment === null) {
-			return null;
-		}
-
-		return DateTime::createFromImmutable(DateTimeImmutable::createFromInterface($moment));
-	}//end dueAt()
 
 	/**
 	 * The id and the slug a trigger may name a register or schema by.

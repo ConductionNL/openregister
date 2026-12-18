@@ -110,6 +110,7 @@ class SemanticProviderCatalogue implements SemanticProvidersInterface {
 	 *
 	 * @spec openspec/changes/cross-app-semantic-references/tasks.md#task-4.1
 	 */
+	#[\Override]
 	public function list(): array {
 		$key    = $this->cacheKey();
 		$cached = $this->cache?->get($key);

@@ -136,6 +136,7 @@ class SeedVocabularyRegister implements IRepairStep {
 	 *
 	 * @spec openspec/specs/skos-concept-registers/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Import OpenRegister vocabulary register and seed bundled TOOI Woo value lists';
 	}//end getName()
@@ -150,6 +151,7 @@ class SeedVocabularyRegister implements IRepairStep {
 	 *
 	 * @spec openspec/specs/skos-concept-registers/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		$this->importRegisterDescriptor(output: $output);
 		$this->seedTooiFixtures(output: $output);

@@ -22,10 +22,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Gdpr\Identity;
 
+use OCA\OpenRegister\Kernel\Contracts\Compliance\IdentityVerifyProviderIdsInterface;
+
 /**
  * The registered identity-verification providers, resolved by id.
  */
-interface IdentityVerifyRegistryInterface {
+interface IdentityVerifyRegistryInterface extends IdentityVerifyProviderIdsInterface {
 
 	/**
 	 * Resolve the identity provider for a pack selector, FAIL-CLOSED.
@@ -50,5 +52,6 @@ interface IdentityVerifyRegistryInterface {
 	 *
 	 * @spec openspec/specs/dsar-identity-verify-seam/spec.md
 	 */
+	#[\Override]
 	public function listIds(): array;
 }//end interface

@@ -31,6 +31,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Object;
 
 use OCA\OpenRegister\Db\AuditTrail\AuditedChange;
+use OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -875,7 +876,7 @@ class ReferentialIntegrityService {
 	 */
 	private function registersById(): array {
 		$registers = [];
-		foreach ($this->index->registerMapper->findAll(_rbac: false, _multitenancy: false) as $register) {
+		foreach ($this->index->registerMapper->findAll(_multitenancy: false) as $register) {
 			$registers[(string)$register->getId()] = $register;
 		}
 
@@ -2277,7 +2278,12 @@ class ReferentialIntegrityService {
 	private function cascadeAuditRow(ObjectEntity $entity, array $cascadeContext): mixed {
 		try {
 			return $this->controls->auditTrailMapper->buildEntry(
-				change: new AuditedChange(old: $entity, new: null, action: self::CASCADE_DELETE, cascadeContext: $cascadeContext)
+				change: new AuditedChange(
+					old: $entity,
+					new: null,
+					action: self::CASCADE_DELETE,
+					details: new AuditedChangeDetails(cascadeContext: $cascadeContext)
+				)
 			);
 		} catch (\Throwable $e) {
 			$this->logger->warning(

@@ -48,6 +48,7 @@ final class DetectorRecord implements DetectorRecordInterface {
 	 *
 	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-every-detection-backend-reports-what-it-is-built-from-req-adi-001
 	 */
+	#[\Override]
 	public function detectorRecord(): ?string {
 		$state = $this->backends->getState();
 		$info  = ($state->backends[$state->effectiveMethod] ?? null);

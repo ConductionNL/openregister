@@ -24,6 +24,13 @@ use PHPUnit\Framework\TestCase;
 class DmnExportSchemaTest extends TestCase {
 
 	/**
+	 * The entity loader in force before setUp(), put back in tearDown().
+	 *
+	 * @var callable|null
+	 */
+	private $previousEntityLoader = null;
+
+	/**
 	 * The vendored files and their SHA-256 sums (see schema/README.md).
 	 *
 	 * @var array<string, string>
@@ -46,6 +53,78 @@ class DmnExportSchemaTest extends TestCase {
 		return __DIR__ . '/schema/' . $name;
 
 	}//end schema()
+
+	/**
+	 * Install the entity loader a booted Nextcloud installs.
+	 *
+	 * `lib/base.php` sets `libxml_set_external_entity_loader(static fn () => null)`,
+	 * which also refuses the root XSD read from disk. The CI legs run under that
+	 * bootstrap and a bare PHP process does not, so without this a local run
+	 * passes for the wrong reason (see BpmnSchemaResolutionTest).
+	 *
+	 * @return void
+	 */
+	protected function setUp(): void {
+		parent::setUp();
+
+		if (function_exists('libxml_get_external_entity_loader') === true) {
+			$this->previousEntityLoader = libxml_get_external_entity_loader();
+		}
+
+		libxml_set_external_entity_loader(static fn (): mixed => null);
+
+	}//end setUp()
+
+	/**
+	 * Put the previous resolver back, rather than clearing it.
+	 *
+	 * @return void
+	 */
+	protected function tearDown(): void {
+		libxml_set_external_entity_loader($this->previousEntityLoader);
+
+		parent::tearDown();
+
+	}//end tearDown()
+
+	/**
+	 * Validate against the vendored DMN 1.3 set, reading only files in schema/.
+	 *
+	 * The scoped loader resolves the root XSD and its imports (DMNDI13, DI, DC)
+	 * from the vendored folder and refuses everything else, so nothing is read
+	 * over the network; the blocking loader goes back afterwards.
+	 *
+	 * @param DOMDocument $doc The document to validate.
+	 *
+	 * @return bool Whether the schema accepts it.
+	 */
+	private static function validateAgainstVendoredSchema(DOMDocument $doc): bool {
+		$dir = realpath(__DIR__ . '/schema');
+
+		libxml_set_external_entity_loader(
+			static function (?string $publicId, string $systemId) use ($dir): ?string {
+				unset($publicId);
+				$path = preg_replace('#^file://#', '', $systemId);
+				if (str_starts_with((string) $path, '/') === false) {
+					$path = $dir . '/' . $path;
+				}
+
+				$real = realpath((string) $path);
+				if ($real === false || dirname($real) !== $dir) {
+					return null;
+				}
+
+				return $real;
+			}
+		);
+
+		try {
+			return $doc->schemaValidate(self::schema(name: 'DMN13.xsd'), LIBXML_NONET);
+		} finally {
+			libxml_set_external_entity_loader(static fn (): mixed => null);
+		}
+
+	}//end validateAgainstVendoredSchema()
 
 	/**
 	 * The schema set on disk is the one the provenance note names.
@@ -73,7 +152,7 @@ class DmnExportSchemaTest extends TestCase {
 
 		$previous = libxml_use_internal_errors(true);
 		libxml_clear_errors();
-		$valid  = $doc->schemaValidate(self::schema(name: 'DMN13.xsd'), LIBXML_NONET);
+		$valid  = self::validateAgainstVendoredSchema(doc: $doc);
 		$errors = array_map(static fn ($error): string => trim($error->message) . ' (line ' . $error->line . ')', libxml_get_errors());
 		libxml_clear_errors();
 		libxml_use_internal_errors($previous);

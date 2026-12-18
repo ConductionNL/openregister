@@ -368,12 +368,26 @@ class WebhookService {
 			$payload   = $positionalPayload;
 		}
 
+		$this->dispatch(event: self::eventFrom(eventName: $eventName, payload: $payload));
+	}//end dispatchEvent()
+
+	/**
+	 * The event dispatchEvent() was given, once its arguments are in main's order.
+	 *
+	 * @param mixed $eventName The event name; anything but a string is refused.
+	 * @param mixed $payload   The event payload; anything but an array is refused.
+	 *
+	 * @return WebhookEvent The event to dispatch.
+	 *
+	 * @throws InvalidArgumentException When no event name or payload is given.
+	 */
+	private static function eventFrom(mixed $eventName, mixed $payload): WebhookEvent {
 		if (is_string($eventName) === false || is_array($payload) === false) {
 			throw new InvalidArgumentException('dispatchEvent() needs an event name and a payload.');
 		}
 
-		$this->dispatch(event: new WebhookEvent(name: $eventName, payload: $payload));
-	}//end dispatchEvent()
+		return new WebhookEvent(name: $eventName, payload: $payload);
+	}//end eventFrom()
 
 	/**
 	 * Whether any webhook is subscribed to an event.
@@ -410,15 +424,7 @@ class WebhookService {
 			return;
 		}
 
-		$this->logger->info(
-			message: '[WebhookService] Dispatching event to webhooks',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'event' => $eventName,
-				'webhook_count' => count($webhooks),
-			]
-		);
+		$this->logDispatch(eventName: $eventName, count: count($webhooks));
 
 		// Enqueue delivery (including the FIRST attempt) as a background job so
 		// the object-write response never blocks on an external endpoint — with
@@ -426,48 +432,112 @@ class WebhookService {
 		// latency a function of third-party uptime (async-webhook-delivery /
 		// ADR-009 Rule 5). WebhookDeliveryJob performs the same delivery + logging.
 		foreach ($webhooks as $webhook) {
-			// An owned webhook is filtered before a job is queued, so a busy
-			// instance does not queue one job per owned webhook per event only
-			// to drop it in the job (webhooks-for-owners D-5).
-			if ($this->ownedWebhookSkipsEvent(webhook: $webhook, eventName: $eventName, payload: $payload) === true) {
-				continue;
-			}
-
-			// A per-target webhook sends only to the URL a dispatchTo() call names.
-			if ($webhook->deliversPerTarget() === true) {
-				continue;
-			}
-
-			try {
-				$this->dispatch->jobList->add(
-					WebhookDeliveryJob::class,
-					[
-						'webhook_id' => $webhook->getId(),
-						'event_name' => $eventName,
-						'payload' => $payload,
-						'attempt' => 1,
-					]
-				);
-			} catch (Throwable $e) {
-				// Nextcloud refuses a job argument over 4000 characters (32 and 33)
-				// or 32000 (34 and later), and the payload is the whole event. The
-				// refusal must not abort the webhooks after this one, nor surface
-				// as an exception in the listener (where it is only a log line);
-				// this delivery is lost, and the log says which one and why.
-				$this->logger->error(
-					message: '[WebhookService] A webhook delivery could not be enqueued and was not sent',
-					context: [
-						'file' => __FILE__,
-						'line' => __LINE__,
-						'webhook_id' => $webhook->getId(),
-						'event' => $eventName,
-						'payload_length' => strlen((string)json_encode($payload)),
-						'error' => $e->getMessage(),
-					]
-				);
+			if ($this->broadcastSkips(webhook: $webhook, event: $event) === false) {
+				$this->queueDeliveryJob(arguments: $this->deliveryJobArguments(webhook: $webhook, event: $event));
 			}
 		}
 	}//end dispatch()
+
+	/**
+	 * Log that an event goes out to its webhooks.
+	 *
+	 * @param string $eventName The event class name.
+	 * @param int    $count     The number of webhooks subscribed to it.
+	 *
+	 * @return void
+	 */
+	private function logDispatch(string $eventName, int $count): void {
+		$this->logger->info(
+			message: '[WebhookService] Dispatching event to webhooks',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'event' => $eventName, 'webhook_count' => $count]
+		);
+	}//end logDispatch()
+
+	/**
+	 * Whether a broadcast of this event queues no job for this webhook.
+	 *
+	 * An owned webhook is filtered before a job is queued, so a busy instance
+	 * does not queue one job per owned webhook per event only to drop it in the
+	 * job (webhooks-for-owners D-5). A per-target webhook sends only to the URL
+	 * a dispatchTo() call names.
+	 *
+	 * @param Webhook      $webhook The webhook subscribed to the event.
+	 * @param WebhookEvent $event   The event name and payload.
+	 *
+	 * @return bool True to queue no job.
+	 */
+	private function broadcastSkips(Webhook $webhook, WebhookEvent $event): bool {
+		if ($this->ownedWebhookSkipsEvent(webhook: $webhook, eventName: $event->name, payload: $event->payload) === true) {
+			return true;
+		}
+
+		return $webhook->deliversPerTarget();
+	}//end broadcastSkips()
+
+	/**
+	 * The arguments of the first delivery job of an event to a webhook.
+	 *
+	 * @param Webhook      $webhook The webhook.
+	 * @param WebhookEvent $event   The event name and payload.
+	 *
+	 * @return array{webhook_id: int, event_name: string, payload: array, attempt: int}
+	 */
+	private function deliveryJobArguments(Webhook $webhook, WebhookEvent $event): array {
+		return [
+			'webhook_id' => $webhook->getId(),
+			'event_name' => $event->name,
+			'payload' => $event->payload,
+			'attempt' => 1,
+		];
+	}//end deliveryJobArguments()
+
+	/**
+	 * Queue a delivery job; a refusal by the job list is logged and the delivery is lost.
+	 *
+	 * Nextcloud refuses a job argument over 4000 characters (32 and 33) or 32000
+	 * (34 and later), and the payload is the whole event. The refusal must not
+	 * abort the webhooks after this one, nor surface as an exception in the
+	 * listener (where it is only a log line); the log says which delivery and why.
+	 *
+	 * @param array<string, mixed> $arguments The job arguments (with `target_url` for a per-target delivery).
+	 *
+	 * @return bool True when the job was queued.
+	 */
+	private function queueDeliveryJob(array $arguments): bool {
+		try {
+			$this->dispatch->jobList->add(WebhookDeliveryJob::class, $arguments);
+		} catch (Throwable $e) {
+			$this->logNotQueued(arguments: $arguments, error: $e);
+			return false;
+		}
+
+		return true;
+	}//end queueDeliveryJob()
+
+	/**
+	 * Log a delivery job the job list refused.
+	 *
+	 * @param array<string, mixed> $arguments The refused job arguments.
+	 * @param Throwable            $error     The refusal.
+	 *
+	 * @return void
+	 */
+	private function logNotQueued(array $arguments, Throwable $error): void {
+		$message = '[WebhookService] A per-target webhook delivery could not be enqueued and was not sent';
+		$context = [
+			'file' => __FILE__,
+			'line' => __LINE__,
+			'webhook_id' => $arguments['webhook_id'],
+			'event' => $arguments['event_name'],
+		];
+		if (isset($arguments['target_url']) === false) {
+			$message = '[WebhookService] A webhook delivery could not be enqueued and was not sent';
+			$context['payload_length'] = strlen((string)json_encode($arguments['payload']));
+		}
+
+		$context['error'] = $error->getMessage();
+		$this->logger->error(message: $message, context: $context);
+	}//end logNotQueued()
 
 	/**
 	 * Enqueue one delivery of an event to a URL the caller names, under a per-target webhook.
@@ -495,40 +565,28 @@ class WebhookService {
 			throw new InvalidArgumentException('dispatchTo() needs a webhook with configuration.perTargetDelivery set.');
 		}
 
-		$allowPrivate = (bool)($webhook->getConfigurationArray()['allowPrivateTargets'] ?? false);
+		$this->assertSafeWebhookUri(uri: $url, allowPrivate: $this->allowsPrivateTargets(webhook: $webhook));
+
+		$arguments = $this->deliveryJobArguments(webhook: $webhook, event: $event);
+		$arguments['target_url'] = $url;
+		return $this->queueDeliveryJob(arguments: $arguments);
+	}//end dispatchTo()
+
+	/**
+	 * Whether a per-target webhook may send to a private address: only an
+	 * administrator's webhook with `configuration.allowPrivateTargets` set.
+	 *
+	 * @param Webhook $webhook The webhook.
+	 *
+	 * @return bool True when private targets are allowed.
+	 */
+	private function allowsPrivateTargets(Webhook $webhook): bool {
 		if (trim((string)$webhook->getOwner()) !== '') {
-			$allowPrivate = false;
-		}
-
-		$this->assertSafeWebhookUri(uri: $url, allowPrivate: $allowPrivate);
-
-		try {
-			$this->dispatch->jobList->add(
-				WebhookDeliveryJob::class,
-				[
-					'webhook_id' => $webhook->getId(),
-					'event_name' => $event->name,
-					'payload' => $event->payload,
-					'attempt' => 1,
-					'target_url' => $url,
-				]
-			);
-		} catch (Throwable $e) {
-			$this->logger->error(
-				message: '[WebhookService] A per-target webhook delivery could not be enqueued and was not sent',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'webhook_id' => $webhook->getId(),
-					'event' => $event->name,
-					'error' => $e->getMessage(),
-				]
-			);
 			return false;
 		}
 
-		return true;
-	}//end dispatchTo()
+		return (bool)($webhook->getConfigurationArray()['allowPrivateTargets'] ?? false);
+	}//end allowsPrivateTargets()
 
 	/**
 	 * Whether an owned webhook would refuse this event anyway: an event it never
@@ -565,23 +623,31 @@ class WebhookService {
 		try {
 			$webhooks = $this->stores->webhookMapper->findForEvent($eventName);
 		} catch (\Exception $e) {
-			$this->logger->debug(
+			return $this->noWebhooks(
 				message: '[WebhookService] Webhook table does not exist yet, skipping webhook delivery',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'event' => $eventName, 'error' => $e->getMessage()]
+				context: ['event' => $eventName, 'error' => $e->getMessage()]
 			);
-			return [];
 		}
 
 		if (empty($webhooks) === true) {
-			$this->logger->debug(
-				message: '[WebhookService] No webhooks configured for event',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'event' => $eventName]
-			);
-			return [];
+			return $this->noWebhooks(message: '[WebhookService] No webhooks configured for event', context: ['event' => $eventName]);
 		}
 
 		return $webhooks;
 	}//end webhooksForEvent()
+
+	/**
+	 * No webhooks for an event: log why at debug level.
+	 *
+	 * @param string               $message The log message.
+	 * @param array<string, mixed> $context The event (and error) to log.
+	 *
+	 * @return array{} No webhooks.
+	 */
+	private function noWebhooks(string $message, array $context): array {
+		$this->logger->debug(message: $message, context: ['file' => __FILE__, 'line' => __LINE__] + $context);
+		return [];
+	}//end noWebhooks()
 
 	/**
 	 * Deliver one event to one webhook and log the outcome.
@@ -593,54 +659,107 @@ class WebhookService {
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md
 	 */
 	public function deliverWebhook(WebhookDelivery $delivery): bool {
-		$webhook = $delivery->webhook;
-		$eventName = $delivery->event->name;
-		$skipReason = $this->deliverySkipReason(webhook: $webhook, payload: $delivery->event->payload);
-		if ($skipReason !== null) {
-			$this->logger->debug(
-				message: $skipReason,
-				context: ['file' => __FILE__, 'line' => __LINE__, 'webhook_id' => $webhook->getId(), 'event' => $eventName]
-			);
-			return false;
-		}
-
-		$delivery = $this->ownerView(delivery: $delivery);
+		$delivery = $this->sendableDelivery(delivery: $delivery);
 		if ($delivery === null) {
 			return false;
 		}
 
 		$webhookPayload = $this->buildPayload(delivery: $delivery);
+		$attempt = $this->startAttempt(delivery: $delivery, webhookPayload: $webhookPayload);
 		$recorder = $this->deliveryRecorder();
-		$webhookLog = $recorder->startDeliveryLog(webhook: $webhook, webhookPayload: $webhookPayload);
-		$webhookLog->setEventClass($eventName);
-		$webhookLog->setAttempt($delivery->attempt);
-		$attempt = new WebhookDeliveryAttempt(webhook: $webhook, log: $webhookLog);
 
-		$breakerKey = $this->receiverBreakerKey(webhook: $webhook);
-		if ($breakerKey !== null) {
-			try {
-				$this->breakers->allow(key: $breakerKey);
-			} catch (DependencyRefusalInterface $open) {
-				return $this->deferDelivery(delivery: $attempt, refusal: $open);
-			}
+		$breakerKey = $this->receiverBreakerKey(webhook: $delivery->webhook);
+		$refusal = $this->breakerRefusal(key: $breakerKey);
+		if ($refusal !== null) {
+			return $this->deferDelivery(delivery: $attempt, refusal: $refusal);
 		}
 
 		try {
-			$response = $this->timedRequest(delivery: $delivery, payload: $webhookPayload, log: $webhookLog);
+			$response = $this->timedRequest(delivery: $delivery, payload: $webhookPayload, log: $attempt->log);
 			$this->countReceiverOutcome(key: $breakerKey, statusCode: (int) $response['status_code']);
 			return $recorder->recordResponse(delivery: $attempt, response: $response);
-		} catch (RequestException $e) {
-			$this->countReceiverOutcome(key: $breakerKey, statusCode: (int) $e->getResponse()?->getStatusCode());
-			return $recorder->recordRequestFailure(delivery: $attempt, exception: $e);
-		} catch (ConnectException $e) {
-			// Not a RequestException in Guzzle 7, but a failed delivery all the same: counted as the
-			// receiver's failure and retried while the webhook has retries left.
-			$this->countReceiverOutcome(key: $breakerKey, statusCode: 0);
+		} catch (RequestException | ConnectException $e) {
+			// A ConnectException is not a RequestException in Guzzle 7, but a failed delivery all the
+			// same: counted as the receiver's failure and retried while the webhook has retries left.
+			$this->countReceiverOutcome(key: $breakerKey, statusCode: self::failureStatus(exception: $e));
 			return $recorder->recordRequestFailure(delivery: $attempt, exception: $e);
 		} catch (\Exception $e) {
 			return $recorder->recordUnexpectedFailure(delivery: $attempt, exception: $e);
 		}
 	}//end deliverWebhook()
+
+	/**
+	 * The status a failed request answered with: 0 for a connection error or no response.
+	 *
+	 * @param RequestException|ConnectException $exception The failure.
+	 *
+	 * @return int The response status, or 0.
+	 */
+	private static function failureStatus(RequestException|ConnectException $exception): int {
+		if ($exception instanceof ConnectException) {
+			return 0;
+		}
+
+		return (int) $exception->getResponse()?->getStatusCode();
+	}//end failureStatus()
+
+	/**
+	 * The delivery as it may be sent, or null (the skip logged) when the webhook is
+	 * disabled, its filters do not match, or an owned webhook may send nothing.
+	 *
+	 * @param WebhookDelivery $delivery The delivery as requested.
+	 *
+	 * @return WebhookDelivery|null The delivery to send, or null.
+	 */
+	private function sendableDelivery(WebhookDelivery $delivery): ?WebhookDelivery {
+		$webhook = $delivery->webhook;
+		$skipReason = $this->deliverySkipReason(webhook: $webhook, payload: $delivery->event->payload);
+		if ($skipReason === null) {
+			return $this->ownerView(delivery: $delivery);
+		}
+
+		$this->logger->debug(
+			message: $skipReason,
+			context: ['file' => __FILE__, 'line' => __LINE__, 'webhook_id' => $webhook->getId(), 'event' => $delivery->event->name]
+		);
+		return null;
+	}//end sendableDelivery()
+
+	/**
+	 * Open the log entry of this delivery attempt.
+	 *
+	 * @param WebhookDelivery $delivery       The delivery.
+	 * @param array           $webhookPayload The payload that will be sent.
+	 *
+	 * @return WebhookDeliveryAttempt The webhook and its new log entry.
+	 */
+	private function startAttempt(WebhookDelivery $delivery, array $webhookPayload): WebhookDeliveryAttempt {
+		$webhookLog = $this->deliveryRecorder()->startDeliveryLog(webhook: $delivery->webhook, webhookPayload: $webhookPayload);
+		$webhookLog->setEventClass($delivery->event->name);
+		$webhookLog->setAttempt($delivery->attempt);
+		return new WebhookDeliveryAttempt(webhook: $delivery->webhook, log: $webhookLog);
+	}//end startAttempt()
+
+	/**
+	 * The open receiver breaker's refusal, or null when the request may go out.
+	 *
+	 * @param string|null $key The receiver's breaker key; null when the webhook has no breaker.
+	 *
+	 * @return DependencyRefusalInterface|null The refusal, or null.
+	 */
+	private function breakerRefusal(?string $key): ?DependencyRefusalInterface {
+		if ($key === null) {
+			return null;
+		}
+
+		try {
+			$this->breakers->allow(key: $key);
+		} catch (DependencyRefusalInterface $open) {
+			return $open;
+		}
+
+		return null;
+	}//end breakerRefusal()
 
 	/**
 	 * Send the request and stamp how long it took on the log, also when it throws.
@@ -706,13 +825,24 @@ class WebhookService {
 			return;
 		}
 
-		if ($statusCode === 0 || $statusCode >= 500 || $statusCode === 429) {
+		if (self::isReceiverFailure(statusCode: $statusCode) === true) {
 			$breaker->recordFailure(key: $key);
 			return;
 		}
 
 		$breaker->recordSuccess(key: $key);
 	}//end countReceiverOutcome()
+
+	/**
+	 * Whether a status counts as the receiver's failure: no status, a 5xx or a 429.
+	 *
+	 * @param int $statusCode The response status, 0 when there was none.
+	 *
+	 * @return bool True when the receiver failed.
+	 */
+	private static function isReceiverFailure(int $statusCode): bool {
+		return $statusCode === 0 || $statusCode >= 500 || $statusCode === 429;
+	}//end isReceiverFailure()
 
 	/**
 	 * Hold a delivery back while its receiver's breaker is open (design D-6).
@@ -736,20 +866,31 @@ class WebhookService {
 		$log->setErrorMessage(sprintf('Receiver not answering; delivery deferred for %d seconds', $refusal->retryAfter()));
 		$log->setNextRetryAt((new DateTime())->modify('+' . $refusal->retryAfter() . ' seconds'));
 		$this->stores->webhookLogMapper->insert($log);
+		$this->logDeferred(delivery: $delivery, refusal: $refusal);
 
+		return false;
+	}//end deferDelivery()
+
+	/**
+	 * Log a delivery the open receiver breaker deferred.
+	 *
+	 * @param WebhookDeliveryAttempt     $delivery The delivery and its log row.
+	 * @param DependencyRefusalInterface $refusal  The open breaker's refusal.
+	 *
+	 * @return void
+	 */
+	private function logDeferred(WebhookDeliveryAttempt $delivery, DependencyRefusalInterface $refusal): void {
 		$this->logger->warning(
 			message: '[WebhookService] Webhook receiver breaker open, delivery deferred',
 			context: [
 				'file' => __FILE__,
 				'line' => __LINE__,
 				'webhook_id' => $delivery->webhook->getId(),
-				'event' => $log->getEventClass(),
+				'event' => $delivery->log->getEventClass(),
 				'retry_after' => $refusal->retryAfter(),
 			]
 		);
-
-		return false;
-	}//end deferDelivery()
+	}//end logDeferred()
 
 	/**
 	 * The delivery as an owned webhook may send it, or null when it sends nothing.
@@ -910,73 +1051,114 @@ class WebhookService {
 	 *
 	 * @return array Webhook payload in mapped, CloudEvents, or standard format.
 	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) Three payload format strategies
-	 *
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-webhook-entity-must-support-an-optional-mapping-reference-for-payload-transformation
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-a-webhook-may-send-the-event-payload-as-it-is-req-ptd-002
 	 */
 	private function buildPayload(WebhookDelivery $delivery): array {
-		$webhook = $delivery->webhook;
-		$eventName = $delivery->event->name;
-		$payload = $delivery->event->payload;
-		$attempt = $delivery->attempt;
-
 		// Strategy 0: the receiver reads the event payload itself (configuration.payloadAsIs).
-		if ($webhook->sendsPayloadAsIs() === true) {
-			return $payload;
+		if ($delivery->webhook->sendsPayloadAsIs() === true) {
+			return $delivery->event->payload;
 		}
 
-		// Strategy 1: Apply mapping transformation if webhook references a Mapping entity.
-		$mappingId = $webhook->getMapping();
-		if ($mappingId !== null) {
-			$mappedPayload = $this->applyMappingTransformation(delivery: $delivery, mappingId: $mappingId);
-
-			if ($mappedPayload !== null) {
-				return $mappedPayload;
-			}
-
-			// Fall through to other formats if mapping failed.
+		// Strategy 1: Apply mapping transformation if webhook references a Mapping entity;
+		// fall through to the other formats when there is none or it failed.
+		$mappedPayload = $this->mappedPayload(delivery: $delivery);
+		if ($mappedPayload !== null) {
+			return $mappedPayload;
 		}
 
 		// Strategy 2: Use CloudEvents format if configured and formatter is available.
-		$config = $webhook->getConfigurationArray();
-		$useCloudEvents = ($config['useCloudEvents'] ?? false) === true;
-
-		if ($useCloudEvents === true && $this->dispatch->cloudEventFormatter !== null) {
-			// Add webhook metadata to payload.
-			$enrichedPayload = array_merge(
-				$payload,
-				[
-					'webhook' => [
-						'id' => $webhook->getUuid(),
-						'name' => $webhook->getName(),
-					],
-					'attempt' => $attempt,
-				]
-			);
-
-			return $this->dispatch->cloudEventFormatter->formatAsCloudEvent(
-				attributes: new CloudEventAttributes(
-					type: $eventName,
-					source: $config['cloudEventSource'] ?? null,
-					subject: $config['cloudEventSubject'] ?? null
-				),
-				payload: $enrichedPayload
-			);
+		$config = $delivery->webhook->getConfigurationArray();
+		if ($this->usesCloudEvents(config: $config) === true) {
+			return $this->cloudEventPayload(delivery: $delivery, config: $config);
 		}
 
 		// Strategy 3: Use standard format.
-		return [
-			'event' => $eventName,
-			'webhook' => [
-				'id' => $webhook->getUuid(),
-				'name' => $webhook->getName(),
-			],
-			'data' => $payload,
-			'timestamp' => date('c'),
-			'attempt' => $attempt,
-		];
+		return self::standardPayload(delivery: $delivery);
 	}//end buildPayload()
+
+	/**
+	 * The payload the webhook's Mapping makes of the event, if it references one.
+	 *
+	 * @param WebhookDelivery $delivery The webhook, the event and the delivery attempt number
+	 *
+	 * @return array|null The mapped payload, or null when there is no mapping or it failed.
+	 */
+	private function mappedPayload(WebhookDelivery $delivery): ?array {
+		$mappingId = $delivery->webhook->getMapping();
+		if ($mappingId === null) {
+			return null;
+		}
+
+		return $this->applyMappingTransformation(delivery: $delivery, mappingId: $mappingId);
+	}//end mappedPayload()
+
+	/**
+	 * Whether the webhook asks for CloudEvents and a formatter is there to make them.
+	 *
+	 * @param array $config The webhook's configuration.
+	 *
+	 * @return bool True when the payload is sent in CloudEvents format.
+	 */
+	private function usesCloudEvents(array $config): bool {
+		return ($config['useCloudEvents'] ?? false) === true && $this->dispatch->cloudEventFormatter !== null;
+	}//end usesCloudEvents()
+
+	/**
+	 * The standard payload: the event, the webhook, the data, a timestamp and the attempt.
+	 *
+	 * @param WebhookDelivery $delivery The webhook, the event and the delivery attempt number
+	 *
+	 * @return array The standard payload.
+	 */
+	private static function standardPayload(WebhookDelivery $delivery): array {
+		return [
+			'event' => $delivery->event->name,
+			'webhook' => [
+				'id' => $delivery->webhook->getUuid(),
+				'name' => $delivery->webhook->getName(),
+			],
+			'data' => $delivery->event->payload,
+			'timestamp' => date('c'),
+			'attempt' => $delivery->attempt,
+		];
+	}//end standardPayload()
+
+	/**
+	 * The event payload, enriched with the webhook and attempt, as a CloudEvent.
+	 *
+	 * @param WebhookDelivery      $delivery The webhook, the event and the delivery attempt number.
+	 * @param array<string, mixed> $config   The webhook configuration (cloudEventSource, cloudEventSubject).
+	 *
+	 * @return array The CloudEvents payload.
+	 */
+	private function cloudEventPayload(WebhookDelivery $delivery, array $config): array {
+		return $this->dispatch->cloudEventFormatter->formatAsCloudEvent(
+			attributes: new CloudEventAttributes(
+				type: $delivery->event->name,
+				source: $config['cloudEventSource'] ?? null,
+				subject: $config['cloudEventSubject'] ?? null
+			),
+			payload: self::enrichedPayload(delivery: $delivery)
+		);
+	}//end cloudEventPayload()
+
+	/**
+	 * The event payload with the webhook and the delivery attempt added.
+	 *
+	 * @param WebhookDelivery $delivery The webhook, the event and the delivery attempt number.
+	 *
+	 * @return array<string, mixed> The enriched payload.
+	 */
+	private static function enrichedPayload(WebhookDelivery $delivery): array {
+		return array_merge(
+			$delivery->event->payload,
+			[
+				'webhook' => ['id' => $delivery->webhook->getUuid(), 'name' => $delivery->webhook->getName()],
+				'attempt' => $delivery->attempt,
+			]
+		);
+	}//end enrichedPayload()
 
 	/**
 	 * Apply mapping transformation to event payload
@@ -993,60 +1175,91 @@ class WebhookService {
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-webhook-entity-must-support-an-optional-mapping-reference-for-payload-transformation
 	 */
 	private function applyMappingTransformation(WebhookDelivery $delivery, int $mappingId): ?array {
-		$webhook = $delivery->webhook;
-		try {
-			$mapping = $this->stores->mappingMapper->find($mappingId);
-		} catch (DoesNotExistException $e) {
-			$this->logger->warning(
-				message: '[WebhookService] Webhook references missing mapping, falling back to raw payload',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'webhook_id' => $webhook->getId(),
-					'mapping_id' => $mappingId,
-				]
-			);
+		$mapping = $this->loadMapping(delivery: $delivery, mappingId: $mappingId);
+		if ($mapping === null) {
 			return null;
-		} catch (\Exception $e) {
-			$this->logger->warning(
-				message: '[WebhookService] Failed to load mapping entity',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'webhook_id' => $webhook->getId(),
-					'mapping_id' => $mappingId,
-					'error' => $e->getMessage(),
-				]
-			);
-			return null;
-		}//end try
+		}
 
-		// Build the mapping input with full event context.
-		$mappingInput = array_merge(
-			$delivery->event->payload,
-			[
-				'event' => $this->getShortEventName(eventName: $delivery->event->name),
-				'timestamp' => date('c'),
-			]
-		);
+		return $this->executeMapping(delivery: $delivery, mapping: $mapping);
+	}//end applyMappingTransformation()
 
+	/**
+	 * Run the event payload through a mapping; null (logged) when the mapping fails.
+	 *
+	 * @param WebhookDelivery $delivery The webhook (for context) and the raw event.
+	 * @param Mapping         $mapping  The mapping the webhook references.
+	 *
+	 * @return array|null Transformed payload, or null on failure.
+	 */
+	private function executeMapping(WebhookDelivery $delivery, Mapping $mapping): ?array {
 		try {
-			return $this->stores->mappingService->executeMapping(mapping: $mapping, input: $mappingInput);
+			return $this->stores->mappingService->executeMapping(mapping: $mapping, input: $this->mappingInput(delivery: $delivery));
 		} catch (\Exception $e) {
 			$this->logger->warning(
 				message: '[WebhookService] Mapping transformation failed, falling back to raw payload',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'webhook_id' => $webhook->getId(),
-					'mapping_id' => $mappingId,
+				context: ['file' => __FILE__, 'line' => __LINE__] + $this->mappingLogContext(delivery: $delivery, mappingId: (int) $mapping->getId()) + [
 					'mapping_name' => $mapping->getName(),
 					'error' => $e->getMessage(),
 				]
 			);
 			return null;
 		}
-	}//end applyMappingTransformation()
+	}//end executeMapping()
+
+	/**
+	 * The mapping input: the event payload with the full event context (short event name, timestamp).
+	 *
+	 * @param WebhookDelivery $delivery The delivery whose event is mapped.
+	 *
+	 * @return array<string, mixed> The mapping input.
+	 */
+	private function mappingInput(WebhookDelivery $delivery): array {
+		return array_merge(
+			$delivery->event->payload,
+			[
+				'event' => $this->getShortEventName(eventName: $delivery->event->name),
+				'timestamp' => date('c'),
+			]
+		);
+	}//end mappingInput()
+
+	/**
+	 * The mapping a webhook references, or null (logged) when it is missing or cannot be loaded.
+	 *
+	 * @param WebhookDelivery $delivery  The delivery (for the webhook in the log).
+	 * @param int             $mappingId Mapping entity ID.
+	 *
+	 * @return Mapping|null The mapping, or null.
+	 */
+	private function loadMapping(WebhookDelivery $delivery, int $mappingId): ?Mapping {
+		try {
+			return $this->stores->mappingMapper->find($mappingId);
+		} catch (DoesNotExistException $e) {
+			$message = '[WebhookService] Webhook references missing mapping, falling back to raw payload';
+			$error = [];
+		} catch (\Exception $e) {
+			$message = '[WebhookService] Failed to load mapping entity';
+			$error = ['error' => $e->getMessage()];
+		}
+
+		$this->logger->warning(
+			message: $message,
+			context: ['file' => __FILE__, 'line' => __LINE__] + $this->mappingLogContext(delivery: $delivery, mappingId: $mappingId) + $error
+		);
+		return null;
+	}//end loadMapping()
+
+	/**
+	 * The webhook and mapping ids every mapping log line carries.
+	 *
+	 * @param WebhookDelivery $delivery  The delivery.
+	 * @param int             $mappingId Mapping entity ID.
+	 *
+	 * @return array{webhook_id: int, mapping_id: int}
+	 */
+	private function mappingLogContext(WebhookDelivery $delivery, int $mappingId): array {
+		return ['webhook_id' => $delivery->webhook->getId(), 'mapping_id' => $mappingId];
+	}//end mappingLogContext()
 
 	/**
 	 * Get short event class name from fully qualified class name
@@ -1081,15 +1294,31 @@ class WebhookService {
 	 */
 	private function sendRequest(WebhookDelivery $delivery, array $payload): array {
 		$webhook = $delivery->webhook;
-		// Per-hook opt-in (admin-set) to allow private/loopback targets for
-		// local testing. Defaults to false (full SSRF blocking) when the key
-		// is absent. See configuration.allowPrivateTargets.
-		$allowPrivate = (bool)($webhook->getConfigurationArray()['allowPrivateTargets'] ?? false);
-		// An owned webhook never reaches the instance's own network, whatever
-		// its configuration says (webhooks-for-owners D-4/D-5).
-		if (trim((string)$webhook->getOwner()) !== '') {
-			$allowPrivate = false;
-		}
+		$response = $this->client->request(
+			method: $webhook->getMethod(),
+			uri: $webhook->getUrl(),
+			options: $this->requestOptions(delivery: $delivery, payload: $payload)
+		);
+
+		// Cap the response body so a misbehaving (or hostile) endpoint cannot
+		// exhaust log storage by returning multi-MB responses.
+		return [
+			'status_code' => $response->getStatusCode(),
+			'body' => $this->capResponseBody(body: (string)$response->getBody()),
+		];
+	}//end sendRequest()
+
+	/**
+	 * The client options of one delivery: headers, timeouts, connection policy and the payload.
+	 *
+	 * @param WebhookDelivery $delivery The webhook and the optional timeout cap.
+	 * @param array           $payload  Payload to send.
+	 *
+	 * @return array<string, mixed> The Guzzle request options.
+	 */
+	private function requestOptions(WebhookDelivery $delivery, array $payload): array {
+		$webhook = $delivery->webhook;
+		$allowPrivate = $this->allowsPrivateTargets(webhook: $webhook);
 
 		// SSRF guard: validate the webhook target before issuing the request,
 		// keeping the addresses it was checked at so the connection is pinned to them.
@@ -1105,26 +1334,25 @@ class WebhookService {
 		);
 
 		// For GET requests, use query parameters; for others, send JSON body.
-		$payloadKey = 'json';
-		if (strtoupper($webhook->getMethod()) === 'GET') {
-			$payloadKey = 'query';
+		$options[self::payloadOption(method: (string)$webhook->getMethod())] = $payload;
+
+		return $options;
+	}//end requestOptions()
+
+	/**
+	 * The request option that carries the payload: query parameters for GET, a JSON body otherwise.
+	 *
+	 * @param string $method The HTTP method.
+	 *
+	 * @return string 'query' or 'json'.
+	 */
+	private static function payloadOption(string $method): string {
+		if (strtoupper($method) === 'GET') {
+			return 'query';
 		}
 
-		$options[$payloadKey] = $payload;
-
-		$response = $this->client->request(
-			method: $webhook->getMethod(),
-			uri: $webhook->getUrl(),
-			options: $options
-		);
-
-		// Cap the response body so a misbehaving (or hostile) endpoint cannot
-		// exhaust log storage by returning multi-MB responses.
-		return [
-			'status_code' => $response->getStatusCode(),
-			'body' => $this->capResponseBody(body: (string)$response->getBody()),
-		];
-	}//end sendRequest()
+		return 'json';
+	}//end payloadOption()
 
 	/**
 	 * The redirect policy and address pin of one delivery.

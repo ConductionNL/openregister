@@ -24,16 +24,22 @@ use OCA\OpenRegister\Controller\SyncRecordsController;
 use OCA\OpenRegister\Db\Source;
 use OCA\OpenRegister\Db\SourceMapperInterface;
 use OCA\OpenRegister\Db\SyncRecordMapperInterface;
+use OCA\OpenRegister\Service\Sync\SyncQueueFilter;
 use OCA\OpenRegister\Service\Sync\SyncRecordResolver;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(SyncRecordsController::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\SyncRecordsControllerServices::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\SyncRecordsCaller::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Sync\SyncQueueFilter::class)]
 final class SyncRecordsControllerTailTest extends TestCase {
 
 	public function testASessionGoneAtTheAdministratorCheckReadsTheQueueAsANonAdministrator(): void {
@@ -51,16 +57,16 @@ final class SyncRecordsControllerTailTest extends TestCase {
 		$request->method('getParam')->willReturn('');
 
 		$resolver = $this->createMock(SyncRecordResolver::class);
-		$resolver->expects($this->once())->method('queue')->with($source, null, false)->willReturn([['id' => 5]]);
+		$resolver->expects($this->once())->method('queue')->with($source, new SyncQueueFilter(status: null, isAdmin: false))->willReturn([['id' => 5]]);
 
 		$controller = new SyncRecordsController(
 			request: $request,
-			sources: $sources,
-			records: $this->createMock(SyncRecordMapperInterface::class),
-			resolver: $resolver,
-			userSession: $session,
-			groupManager: $groups,
-			logger: new NullLogger()
+			services: new \OCA\OpenRegister\Controller\Support\SyncRecordsControllerServices(
+				sources: $sources,
+				records: $this->createMock(SyncRecordMapperInterface::class),
+				resolver: $resolver,
+				session: new \OCA\OpenRegister\Controller\Support\SyncRecordsCaller(userSession: $session, groupManager: $groups, logger: new NullLogger())
+			)
 		);
 
 		$response = $controller->index(2);

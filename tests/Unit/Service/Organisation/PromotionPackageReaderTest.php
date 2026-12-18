@@ -31,8 +31,9 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Db\SourceMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ConnectedSourcesInterface;
 use OCA\OpenRegister\Kernel\Contracts\IntegrationPromotionRowsInterface;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\PromotionLandingInterface;
 use OCA\OpenRegister\Service\Organisation\PromotionComponent;
 use OCA\OpenRegister\Service\Organisation\PromotionPackageReader;
@@ -58,7 +59,7 @@ final class PromotionPackageReaderTest extends TestCase {
 
 	private SchemaMapperInterface&MockObject $schemas;
 
-	private SourceMapperInterface&MockObject $sources;
+	private ConnectedSourcesInterface&MockObject $sources;
 
 	private IntegrationPromotionRowsInterface&MockObject $integrations;
 
@@ -68,7 +69,7 @@ final class PromotionPackageReaderTest extends TestCase {
 		$this->landing      = $this->createMock(PromotionLandingInterface::class);
 		$this->registers    = $this->createMock(RegisterMapperInterface::class);
 		$this->schemas      = $this->createMock(SchemaMapperInterface::class);
-		$this->sources      = $this->createMock(SourceMapperInterface::class);
+		$this->sources      = $this->createMock(ConnectedSourcesInterface::class);
 		$this->integrations = $this->createMock(IntegrationPromotionRowsInterface::class);
 	}
 
@@ -114,7 +115,7 @@ final class PromotionPackageReaderTest extends TestCase {
 	public function testRegistersAndSchemasComeFromTheExportWithTheirSourceUuidBySlug(): void {
 		$cases = $this->register('reg-cases', 'cases');
 		$this->registers->expects($this->once())->method('findAll')
-			->with(null, null, ['organisation' => self::ORG], [], [], false, false)
+			->with(['organisation' => self::ORG], false)
 			->willReturn([$cases]);
 		$this->schemas->expects($this->once())->method('findAll')
 			->with(null, null, ['organisation' => self::ORG], [], [], [], false, false)
@@ -127,7 +128,7 @@ final class PromotionPackageReaderTest extends TestCase {
 				],
 			]
 		);
-		$this->sources->method('findAll')->willReturn([]);
+		$this->sources->method('connectedSources')->willReturn([]);
 		$this->integrations->method('rowsOf')->willReturn([]);
 
 		$components = $this->reader()->componentsOf(self::ORG);
@@ -143,11 +144,34 @@ final class PromotionPackageReaderTest extends TestCase {
 		);
 	}
 
+	public function testAnExportEntryThatIsNoDefinitionIsLeftOut(): void {
+		$cases = $this->register('reg-cases', 'cases');
+		$this->registers->method('findAll')->willReturn([$cases]);
+		$this->schemas->method('findAll')->willReturn([$this->schema('sch-case', 'case')]);
+		$this->landing->method('exportRegister')->willReturn(
+			[
+				'components' => [
+					'registers' => ['cases' => ['slug' => 'cases'], 'broken' => 'not-a-definition'],
+					'schemas' => ['case' => null],
+				],
+			]
+		);
+		$this->sources->method('connectedSources')->willReturn([]);
+		$this->integrations->method('rowsOf')->willReturn([]);
+
+		$components = $this->reader()->componentsOf(self::ORG);
+
+		$this->assertSame(
+			[['register', 'reg-cases', ['slug' => 'cases']]],
+			array_map(static fn (PromotionComponent $c): array => [$c->type, $c->sourceUuid, $c->definition], $components)
+		);
+	}
+
 	public function testAnOrganisationWithoutRegistersIsNotExported(): void {
 		$this->registers->method('findAll')->willReturn([]);
 		$this->schemas->expects($this->never())->method('findAll');
 		$this->landing->expects($this->never())->method('exportRegister');
-		$this->sources->method('findAll')->willReturn([]);
+		$this->sources->method('connectedSources')->willReturn([]);
 		$this->integrations->method('rowsOf')->willReturn([]);
 
 		$this->assertSame([], $this->reader()->componentsOf(self::ORG));
@@ -155,7 +179,7 @@ final class PromotionPackageReaderTest extends TestCase {
 
 	public function testSourcesAreTheOrganisationsOwnWithoutInstanceFieldsThenTheIntegrationRows(): void {
 		$this->registers->method('findAll')->willReturn([]);
-		$this->sources->expects($this->once())->method('findAll')->with(null, null, ['organisation' => self::ORG])->willReturn(
+		$this->sources->expects($this->once())->method('connectedSources')->with(ListQuery::unbounded(filters: ['organisation' => self::ORG]))->willReturn(
 			[
 				$this->row(['id' => 3, 'uuid' => 'u-src', 'organisation' => self::ORG, 'owner' => 'alice', 'location' => 'https://api']),
 				// The mapper's own scope may hand over another tenant's row: it never travels.

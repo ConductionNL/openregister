@@ -224,7 +224,7 @@ class GroupReconcilerGoldenTest extends TestCase {
 		$registers = $this->createMock(RegisterMapperInterface::class);
 		$registers->method('findAll')->willReturnCallback(
 			function (...$args) use (&$seen): array {
-				$seen['registers'] = array_slice($args, -2);
+				$seen['registers'] = array_slice($args, -1);
 				return [];
 			}
 		);
@@ -238,6 +238,6 @@ class GroupReconcilerGoldenTest extends TestCase {
 
 		$this->reconciler($registers, $schemas, $config, [])->collectDeclared();
 
-		$this->assertSame(['registers' => [false, false], 'schemas' => [false, false]], $seen);
+		$this->assertSame(['registers' => [false], 'schemas' => [false, false]], $seen);
 	}//end testTheLiveReadsBypassRbacAndTenancy()
 }//end class

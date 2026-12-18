@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 use OCA\OpenRegister\Controller\ObjectTransferController;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Service\Organisation\GraphTransferRequest;
 use OCA\OpenRegister\Service\Organisation\ObjectGraphTransfer;
 use OCA\OpenRegister\Service\Organisation\ObjectGraphTransferRefusal;
 use OCP\IRequest;
@@ -38,6 +39,7 @@ use RuntimeException;
 /**
  * Tests for the transfer routes.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(ObjectTransferController::class)]
 #[UsesClass(ObjectEntity::class)]
 #[UsesClass(ObjectGraphTransferRefusal::class)]
@@ -52,6 +54,7 @@ use RuntimeException;
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Organisation\GraphTransferRequest::class)]
 class ObjectTransferControllerTest extends TestCase {
 
 	/**
@@ -96,7 +99,7 @@ class ObjectTransferControllerTest extends TestCase {
 	public function testThePreviewAnswersThePlan(): void {
 		$root = new ObjectEntity();
 		$transfer = $this->createMock(ObjectGraphTransfer::class);
-		$transfer->expects($this->once())->method('preview')->with($root, 'org-b', ['10' => 'move', '11' => ''], 2)->willReturn(['digest' => 'abc']);
+		$transfer->expects($this->once())->method('preview')->with(new GraphTransferRequest(root: $root, target: 'org-b', policies: ['10' => 'move', '11' => ''], depth: 2))->willReturn(['digest' => 'abc']);
 
 		$response = $this->controller(
 			body: ['targetOrganisation' => 'org-b', 'policies' => ['10' => 'move', '11' => ['nested']], 'depth' => '2'],
@@ -116,7 +119,7 @@ class ObjectTransferControllerTest extends TestCase {
 	public function testTheTransferSendsTheApprovalAndMapsARefusal(): void {
 		$root = new ObjectEntity();
 		$transfer = $this->createMock(ObjectGraphTransfer::class);
-		$transfer->expects($this->once())->method('transfer')->with($root, 'org-b', [], 'digest-1', 1)
+		$transfer->expects($this->once())->method('transfer')->with(new GraphTransferRequest(root: $root, target: 'org-b', policies: [], depth: 1), 'digest-1')
 			->willThrowException(new ObjectGraphTransferRefusal('The graph or the policies changed since the approved preview', 409));
 
 		$response = $this->controller(
@@ -156,7 +159,7 @@ class ObjectTransferControllerTest extends TestCase {
 	public function testAPreviewRefusalAnswersItsOwnStatusAndANonTextTargetIsEmpty(): void {
 		$root = new ObjectEntity();
 		$transfer = $this->createMock(ObjectGraphTransfer::class);
-		$transfer->expects($this->once())->method('preview')->with($root, '', [], 1)
+		$transfer->expects($this->once())->method('preview')->with(new GraphTransferRequest(root: $root, target: '', policies: [], depth: 1))
 			->willThrowException(new ObjectGraphTransferRefusal('Choose an organisation to move to', 400));
 
 		$response = $this->controller(

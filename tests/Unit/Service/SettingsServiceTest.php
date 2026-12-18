@@ -30,6 +30,8 @@ use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
 use OCA\OpenRegister\Service\Settings\SearchBackendHandler;
 use OCA\OpenRegister\Service\Settings\ValidationOperationsHandler;
 use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Service\Settings\SettingsOperationHandlers;
+use OCA\OpenRegister\Service\Settings\SettingsStoreHandlers;
 use OCA\OpenRegister\Service\SettingsService;
 use OCP\AppFramework\IAppContainer;
 use OCP\ICacheFactory;
@@ -139,13 +141,17 @@ class SettingsServiceTest extends TestCase {
 			config: $this->config,
 			logger: $this->logger,
 			db: $this->db,
-			validOpsHandler: $this->validationOperationsHandler,
-			searchBackendHandler: $this->searchBackendHandler,
-			llmSettingsHandler: $this->llmSettingsHandler,
-			fileSettingsHandler: $this->fileSettingsHandler,
-			objRetentionHandler: $this->objectRetentionHandler,
-			cacheSettingsHandler: $this->cacheSettingsHandler,
-			cfgSettingsHandler: $this->configurationSettingsHandler
+			stores: new SettingsStoreHandlers(
+				llm: $this->llmSettingsHandler,
+				file: $this->fileSettingsHandler,
+				retention: $this->objectRetentionHandler,
+				configuration: $this->configurationSettingsHandler
+			),
+			operations: new SettingsOperationHandlers(
+				validation: $this->validationOperationsHandler,
+				searchBackend: $this->searchBackendHandler,
+				cache: $this->cacheSettingsHandler
+			)
 		);
 	}
 
@@ -213,6 +219,55 @@ class SettingsServiceTest extends TestCase {
 		// The failing database query leaves every warning count at zero.
 		$this->assertSame(0, $result['warnings']['objectsWithoutOwner']);
 		$this->assertArrayHasKey('timestamp', $result);
+	}
+
+	/**
+	 * Characterisation: a failing database query yields the full all-zero warnings and totals,
+	 * in their documented order, and a failing cache read is reported as an error entry.
+	 */
+	public function testGetStatsFallbacksWhenDatabaseAndCacheFail(): void {
+		$queryBuilder = $this->createMock(\OCP\DB\QueryBuilder\IQueryBuilder::class);
+		$this->db->method('getQueryBuilder')->willReturn($queryBuilder);
+		$this->db->method('executeQuery')->willThrowException(new \Exception('No database in unit test'));
+		$this->cacheSettingsHandler->method('getCacheStats')->willThrowException(new \Exception('cache down'));
+
+		$result = $this->settingsService->getStats();
+
+		$this->assertSame(
+			[
+				'objectsWithoutOwner' => 0,
+				'objectsWithoutOrganisation' => 0,
+				'auditTrailsWithoutExpiry' => 0,
+				'searchTrailsWithoutExpiry' => 0,
+				'expiredAuditTrails' => 0,
+				'expiredSearchTrails' => 0,
+				'expiredObjects' => 0,
+			],
+			$result['warnings']
+		);
+		$this->assertSame(
+			[
+				'totalObjects' => 0,
+				'totalBlobObjects' => 0,
+				'totalMagicObjects' => 0,
+				'totalSize' => 0,
+				'totalBlobSize' => 0,
+				'totalMagicSize' => 0,
+				'totalAuditTrails' => 0,
+				'totalSearchTrails' => 0,
+				'totalConfigurations' => 0,
+				'totalOrganisations' => 0,
+				'totalRegisters' => 0,
+				'totalSchemas' => 0,
+				'totalSources' => 0,
+				'totalWebhookLogs' => 0,
+				'deletedObjects' => 0,
+			],
+			$result['totals']
+		);
+		$this->assertSame(['error' => 'cache down'], $result['cache']);
+		$this->assertSame(['timestamp', 'date', 'warnings', 'totals', 'cache', 'system'], array_keys($result));
+		$this->assertSame(PHP_VERSION, $result['system']['php_version']);
 	}
 
 	/**
@@ -1130,13 +1185,17 @@ class SettingsServiceTest extends TestCase {
 			logger: $this->logger,
 			db: $this->db,
 			container: $container,
-			validOpsHandler: $this->validationOperationsHandler,
-			searchBackendHandler: $this->searchBackendHandler,
-			llmSettingsHandler: $this->llmSettingsHandler,
-			fileSettingsHandler: $this->fileSettingsHandler,
-			objRetentionHandler: $this->objectRetentionHandler,
-			cacheSettingsHandler: $this->cacheSettingsHandler,
-			cfgSettingsHandler: $this->configurationSettingsHandler
+			stores: new SettingsStoreHandlers(
+				llm: $this->llmSettingsHandler,
+				file: $this->fileSettingsHandler,
+				retention: $this->objectRetentionHandler,
+				configuration: $this->configurationSettingsHandler
+			),
+			operations: new SettingsOperationHandlers(
+				validation: $this->validationOperationsHandler,
+				searchBackend: $this->searchBackendHandler,
+				cache: $this->cacheSettingsHandler
+			)
 		);
 
 		$this->expectException(\InvalidArgumentException::class);
@@ -1156,13 +1215,17 @@ class SettingsServiceTest extends TestCase {
 			logger: $this->logger,
 			db: $this->db,
 			container: $container,
-			validOpsHandler: $this->validationOperationsHandler,
-			searchBackendHandler: $this->searchBackendHandler,
-			llmSettingsHandler: $this->llmSettingsHandler,
-			fileSettingsHandler: $this->fileSettingsHandler,
-			objRetentionHandler: $this->objectRetentionHandler,
-			cacheSettingsHandler: $this->cacheSettingsHandler,
-			cfgSettingsHandler: $this->configurationSettingsHandler
+			stores: new SettingsStoreHandlers(
+				llm: $this->llmSettingsHandler,
+				file: $this->fileSettingsHandler,
+				retention: $this->objectRetentionHandler,
+				configuration: $this->configurationSettingsHandler
+			),
+			operations: new SettingsOperationHandlers(
+				validation: $this->validationOperationsHandler,
+				searchBackend: $this->searchBackendHandler,
+				cache: $this->cacheSettingsHandler
+			)
 		);
 
 		$this->expectException(\InvalidArgumentException::class);
@@ -1182,13 +1245,17 @@ class SettingsServiceTest extends TestCase {
 			logger: $this->logger,
 			db: $this->db,
 			container: $container,
-			validOpsHandler: $this->validationOperationsHandler,
-			searchBackendHandler: $this->searchBackendHandler,
-			llmSettingsHandler: $this->llmSettingsHandler,
-			fileSettingsHandler: $this->fileSettingsHandler,
-			objRetentionHandler: $this->objectRetentionHandler,
-			cacheSettingsHandler: $this->cacheSettingsHandler,
-			cfgSettingsHandler: $this->configurationSettingsHandler
+			stores: new SettingsStoreHandlers(
+				llm: $this->llmSettingsHandler,
+				file: $this->fileSettingsHandler,
+				retention: $this->objectRetentionHandler,
+				configuration: $this->configurationSettingsHandler
+			),
+			operations: new SettingsOperationHandlers(
+				validation: $this->validationOperationsHandler,
+				searchBackend: $this->searchBackendHandler,
+				cache: $this->cacheSettingsHandler
+			)
 		);
 
 		$this->expectException(\InvalidArgumentException::class);
@@ -1358,17 +1425,21 @@ class SettingsServiceTest extends TestCase {
 		$container = $this->createMock(IAppContainer::class);
 
 		$service = new SettingsService(
-			$this->config,
-			$this->logger,
-			$this->db,
-			$container,
-			$this->validationOperationsHandler,
-			$this->searchBackendHandler,
-			$this->llmSettingsHandler,
-			$this->fileSettingsHandler,
-			$this->objectRetentionHandler,
-			$this->cacheSettingsHandler,
-			$this->configurationSettingsHandler
+			config: $this->config,
+			logger: $this->logger,
+			db: $this->db,
+			container: $container,
+			stores: new SettingsStoreHandlers(
+				llm: $this->llmSettingsHandler,
+				file: $this->fileSettingsHandler,
+				retention: $this->objectRetentionHandler,
+				configuration: $this->configurationSettingsHandler
+			),
+			operations: new SettingsOperationHandlers(
+				validation: $this->validationOperationsHandler,
+				searchBackend: $this->searchBackendHandler,
+				cache: $this->cacheSettingsHandler
+			)
 		);
 
 		$this->expectException(\InvalidArgumentException::class);
@@ -1384,17 +1455,21 @@ class SettingsServiceTest extends TestCase {
 		$container = $this->createMock(IAppContainer::class);
 
 		$service = new SettingsService(
-			$this->config,
-			$this->logger,
-			$this->db,
-			$container,
-			$this->validationOperationsHandler,
-			$this->searchBackendHandler,
-			$this->llmSettingsHandler,
-			$this->fileSettingsHandler,
-			$this->objectRetentionHandler,
-			$this->cacheSettingsHandler,
-			$this->configurationSettingsHandler
+			config: $this->config,
+			logger: $this->logger,
+			db: $this->db,
+			container: $container,
+			stores: new SettingsStoreHandlers(
+				llm: $this->llmSettingsHandler,
+				file: $this->fileSettingsHandler,
+				retention: $this->objectRetentionHandler,
+				configuration: $this->configurationSettingsHandler
+			),
+			operations: new SettingsOperationHandlers(
+				validation: $this->validationOperationsHandler,
+				searchBackend: $this->searchBackendHandler,
+				cache: $this->cacheSettingsHandler
+			)
 		);
 
 		// Both mode and batchSize are invalid, but mode is checked first.
@@ -1673,17 +1748,21 @@ class SettingsServiceTest extends TestCase {
 			->willReturn(json_encode(['active' => 'database', 'available' => ['database']]));
 
 		$service = new SettingsService(
-			$config,
-			$this->logger,
-			$this->db,
-			null,
-			$this->validationOperationsHandler,
-			$this->searchBackendHandler,
-			$this->llmSettingsHandler,
-			$this->fileSettingsHandler,
-			$this->objectRetentionHandler,
-			$this->cacheSettingsHandler,
-			$this->configurationSettingsHandler
+			config: $config,
+			logger: $this->logger,
+			db: $this->db,
+			container: null,
+			stores: new SettingsStoreHandlers(
+				llm: $this->llmSettingsHandler,
+				file: $this->fileSettingsHandler,
+				retention: $this->objectRetentionHandler,
+				configuration: $this->configurationSettingsHandler
+			),
+			operations: new SettingsOperationHandlers(
+				validation: $this->validationOperationsHandler,
+				searchBackend: $this->searchBackendHandler,
+				cache: $this->cacheSettingsHandler
+			)
 		);
 
 		$this->assertInstanceOf(SettingsService::class, $service);
@@ -1739,17 +1818,21 @@ class SettingsServiceTest extends TestCase {
 	 */
 	private function createServiceWithContainer($container): SettingsService {
 		return new SettingsService(
-			$this->config,
-			$this->logger,
-			$this->db,
-			$container,
-			$this->validationOperationsHandler,
-			$this->searchBackendHandler,
-			$this->llmSettingsHandler,
-			$this->fileSettingsHandler,
-			$this->objectRetentionHandler,
-			$this->cacheSettingsHandler,
-			$this->configurationSettingsHandler
+			config: $this->config,
+			logger: $this->logger,
+			db: $this->db,
+			container: $container,
+			stores: new SettingsStoreHandlers(
+				llm: $this->llmSettingsHandler,
+				file: $this->fileSettingsHandler,
+				retention: $this->objectRetentionHandler,
+				configuration: $this->configurationSettingsHandler
+			),
+			operations: new SettingsOperationHandlers(
+				validation: $this->validationOperationsHandler,
+				searchBackend: $this->searchBackendHandler,
+				cache: $this->cacheSettingsHandler
+			)
 		);
 	}
 

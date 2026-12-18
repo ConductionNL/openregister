@@ -19,7 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts\Compliance;
 
-use OCA\OpenRegister\Service\Audit\NamedIdentifier;
+use OCA\OpenRegister\Kernel\Contracts\Value\NamedIdentifier;
 
 /**
  * Names the one consumer an account is registered as.

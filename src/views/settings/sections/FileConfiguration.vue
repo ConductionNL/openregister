@@ -2,7 +2,12 @@
 	<SettingsSection
 		id="section-text-extraction"
 		:name="t('openregister', 'Text extraction')"
-		:description="t('openregister', 'Configure extraction pipelines for files, objects and detected entities')"
+		:description="
+			t(
+				'openregister',
+				'Configure extraction pipelines for files, objects and detected entities',
+			)
+		"
 		:loading="settingsStore.loadingFileSettings"
 		:loadingMessage="t('openregister', 'Loading text extraction settings…')">
 		<template #actions>
@@ -62,13 +67,33 @@
 		<!-- Section Description -->
 		<div class="section-description-full">
 			<p class="main-description">
-				{{ t('openregister', 'Text extraction turns uploaded files, object attachments and captured communications into searchable text that AI features can process.') }}
-				{{ t('openregister', 'Choose LLPhant (local PHP processing, best for simple files) or Dolphin AI (ByteDance API, best for complex documents, OCR, tables and formulas).') }}
-				{{ t('openregister', 'Extracted text is split into chunks for embeddings and semantic search.') }}
+				{{
+					t(
+						'openregister',
+						'Text extraction turns uploaded files, object attachments and captured communications into searchable text that AI features can process.',
+					)
+				}}
+				{{
+					t(
+						'openregister',
+						'Choose LLPhant (local PHP processing, best for simple files) or Dolphin AI (ByteDance API, best for complex documents, OCR, tables and formulas).',
+					)
+				}}
+				{{
+					t(
+						'openregister',
+						'Extracted text is split into chunks for embeddings and semantic search.',
+					)
+				}}
 			</p>
 			<p class="main-description info-note">
 				<strong>📝 {{ t('openregister', 'Note:') }}</strong>
-				{{ t('openregister', 'Text extraction is required before LLM vectorization: upload, text extraction, chunking, then embedding. Without it, content cannot be vectorized for semantic search.') }}
+				{{
+					t(
+						'openregister',
+						'Text extraction is required before LLM vectorization: upload, text extraction, chunking, then embedding. Without it, content cannot be vectorized for semantic search.',
+					)
+				}}
 			</p>
 		</div>
 
@@ -80,7 +105,9 @@
 			:defaultCollapsed="true">
 			<div class="settings-group compact">
 				<div class="setting-item">
-					<label for="extraction-scope">{{ t('openregister', 'Extract text from') }}</label>
+					<label for="extraction-scope">{{
+						t('openregister', 'Extract text from')
+					}}</label>
 					<LabeledSelect
 						v-model="fileSettings.extractionScope"
 						inputId="extraction-scope"
@@ -88,12 +115,19 @@
 						:options="extractionScopes"
 						@update:modelValue="saveSettings" />
 					<p class="setting-description">
-						{{ t('openregister', 'Choose which files should have text extracted for search and AI features.') }}
+						{{
+							t(
+								'openregister',
+								'Choose which files should have text extracted for search and AI features.',
+							)
+						}}
 					</p>
 				</div>
 
 				<div class="setting-item">
-					<label for="text-extractor">{{ t('openregister', 'Text extractor') }}</label>
+					<label for="text-extractor">{{
+						t('openregister', 'Text extractor')
+					}}</label>
 					<LabeledSelect
 						v-model="fileSettings.textExtractor"
 						inputId="text-extractor"
@@ -103,7 +137,12 @@
 						withIcon
 						@update:modelValue="saveSettings" />
 					<p class="setting-description">
-						{{ t('openregister', 'Choose the text extraction engine for processing documents.') }}
+						{{
+							t(
+								'openregister',
+								'Choose the text extraction engine for processing documents.',
+							)
+						}}
 					</p>
 				</div>
 
@@ -116,7 +155,9 @@
 							id="dolphin-endpoint"
 							v-model="fileSettings.dolphinApiEndpoint"
 							:label="t('openregister', 'Dolphin API endpoint')"
-							:hint="t('openregister', 'URL of your Dolphin API instance')"
+							:hint="
+								t('openregister', 'URL of your Dolphin API instance')
+							"
 							placeholder="https://api.your-dolphin-instance.com"
 							@update:modelValue="saveSettings">
 							<template #icon>
@@ -128,7 +169,12 @@
 							id="dolphin-key"
 							v-model="fileSettings.dolphinApiKey"
 							:label="t('openregister', 'Dolphin API key')"
-							:hint="t('openregister', 'Your Dolphin API authentication key')"
+							:hint="
+								t(
+									'openregister',
+									'Your Dolphin API authentication key',
+								)
+							"
 							type="password"
 							:placeholder="t('openregister', 'Enter your API key')"
 							@update:modelValue="saveSettings">
@@ -139,7 +185,8 @@
 
 						<NcButton variant="secondary" @click="testDolphinConnection">
 							<template #icon>
-								<ConnectionTestIcon :result="dolphinConnectionTested" />
+								<ConnectionTestIcon
+									:result="dolphinConnectionTested" />
 							</template>
 							{{ t('openregister', 'Test connection') }}
 						</NcButton>
@@ -147,7 +194,9 @@
 				</div>
 
 				<div class="setting-item">
-					<label for="extraction-mode">{{ t('openregister', 'Extraction mode') }}</label>
+					<label for="extraction-mode">{{
+						t('openregister', 'Extraction mode')
+					}}</label>
 					<LabeledSelect
 						v-model="fileSettings.extractionMode"
 						inputId="extraction-mode"
@@ -156,7 +205,12 @@
 						:options="extractionModes"
 						@update:modelValue="saveSettings" />
 					<p class="setting-description">
-						{{ t('openregister', 'Control when extraction happens relative to file upload.') }}
+						{{
+							t(
+								'openregister',
+								'Control when extraction happens relative to file upload.',
+							)
+						}}
 					</p>
 				</div>
 			</div>
@@ -168,7 +222,9 @@
 				<!-- First row: File size, chunking strategy, batch size -->
 				<div class="settings-group">
 					<div class="setting-item">
-						<label for="max-file-size">{{ t('openregister', 'Text extraction ceiling (MB)') }}</label>
+						<label for="max-file-size">{{
+							t('openregister', 'Text extraction ceiling (MB)')
+						}}</label>
 						<input
 							id="max-file-size"
 							v-model.number="fileSettings.maxFileSize"
@@ -177,12 +233,19 @@
 							max="500"
 							@change="saveSettings" />
 						<p class="setting-description">
-							{{ t('openregister', 'Files larger than this are not opened for text extraction (1-500 MB); they stay findable by name and metadata') }}
+							{{
+								t(
+									'openregister',
+									'Files larger than this are not opened for text extraction (1-500 MB); they stay findable by name and metadata',
+								)
+							}}
 						</p>
 					</div>
 
 					<div class="setting-item">
-						<label for="chunking-strategy">{{ t('openregister', 'Chunking strategy') }}</label>
+						<label for="chunking-strategy">{{
+							t('openregister', 'Chunking strategy')
+						}}</label>
 						<select
 							id="chunking-strategy"
 							v-model="fileSettings.chunkingStrategy"
@@ -201,12 +264,19 @@
 							</option>
 						</select>
 						<p class="setting-description">
-							{{ t('openregister', 'How to split text into chunks for processing') }}
+							{{
+								t(
+									'openregister',
+									'How to split text into chunks for processing',
+								)
+							}}
 						</p>
 					</div>
 
 					<div class="setting-item">
-						<label for="batch-size">{{ t('openregister', 'Batch processing size') }}</label>
+						<label for="batch-size">{{
+							t('openregister', 'Batch processing size')
+						}}</label>
 						<input
 							id="batch-size"
 							v-model.number="fileSettings.batchSize"
@@ -215,7 +285,12 @@
 							max="100"
 							@change="saveSettings" />
 						<p class="setting-description">
-							{{ t('openregister', 'Number of files to process in parallel background jobs') }}
+							{{
+								t(
+									'openregister',
+									'Number of files to process in parallel background jobs',
+								)
+							}}
 						</p>
 					</div>
 				</div>
@@ -223,7 +298,9 @@
 				<!-- Second row: Chunk size and overlap -->
 				<div class="settings-group" style="margin-top: 16px">
 					<div class="setting-item">
-						<label for="chunk-size">{{ t('openregister', 'Chunk size (characters)') }}</label>
+						<label for="chunk-size">{{
+							t('openregister', 'Chunk size (characters)')
+						}}</label>
 						<input
 							id="chunk-size"
 							v-model.number="fileSettings.chunkSize"
@@ -232,12 +309,19 @@
 							max="10000"
 							@change="saveSettings" />
 						<p class="setting-description">
-							{{ t('openregister', 'Size of text chunks for processing and embeddings (100-10000 characters)') }}
+							{{
+								t(
+									'openregister',
+									'Size of text chunks for processing and embeddings (100-10000 characters)',
+								)
+							}}
 						</p>
 					</div>
 
 					<div class="setting-item">
-						<label for="chunk-overlap">{{ t('openregister', 'Chunk overlap (characters)') }}</label>
+						<label for="chunk-overlap">{{
+							t('openregister', 'Chunk overlap (characters)')
+						}}</label>
 						<input
 							id="chunk-overlap"
 							v-model.number="fileSettings.chunkOverlap"
@@ -246,7 +330,12 @@
 							max="1000"
 							@change="saveSettings" />
 						<p class="setting-description">
-							{{ t('openregister', 'Overlap between consecutive chunks to maintain context (0-1000 characters)') }}
+							{{
+								t(
+									'openregister',
+									'Overlap between consecutive chunks to maintain context (0-1000 characters)',
+								)
+							}}
 						</p>
 					</div>
 
@@ -259,7 +348,12 @@
 							{{ t('openregister', 'Include in search results') }}
 						</NcCheckboxRadioSwitch>
 						<p class="setting-description">
-							{{ t('openregister', 'Files appear in Nextcloud\'s global search') }}
+							{{
+								t(
+									'openregister',
+									"Files appear in Nextcloud's global search",
+								)
+							}}
 						</p>
 					</div>
 				</div>
@@ -274,7 +368,9 @@
 			:defaultCollapsed="true">
 			<div class="settings-group compact">
 				<div class="setting-item">
-					<label for="object-extraction-mode">{{ t('openregister', 'Extraction mode') }}</label>
+					<label for="object-extraction-mode">{{
+						t('openregister', 'Extraction mode')
+					}}</label>
 					<LabeledSelect
 						v-model="objectSettings.extractionMode"
 						inputId="object-extraction-mode"
@@ -282,7 +378,12 @@
 						:options="extractionModes"
 						@update:modelValue="saveObjectSettings" />
 					<p class="setting-description">
-						{{ t('openregister', 'Control when text extraction happens for OpenRegister objects. Objects contain structured data that is converted to searchable text chunks.') }}
+						{{
+							t(
+								'openregister',
+								'Control when text extraction happens for OpenRegister objects. Objects contain structured data that is converted to searchable text chunks.',
+							)
+						}}
 					</p>
 				</div>
 			</div>
@@ -304,7 +405,12 @@
 						{{ t('openregister', 'Enable entity recognition') }}
 					</NcCheckboxRadioSwitch>
 					<p class="setting-description">
-						{{ t('openregister', 'Detect personal data (names, emails, phone numbers, IBAN, BSN) in extracted text for GDPR compliance.') }}
+						{{
+							t(
+								'openregister',
+								'Detect personal data (names, emails, phone numbers, IBAN, BSN) in extracted text for GDPR compliance.',
+							)
+						}}
 					</p>
 				</div>
 
@@ -316,10 +422,20 @@
 						type="switch"
 						data-testid="require-review-switch"
 						@update:modelValue="setRequireReview">
-						{{ t('openregister', 'Require a review before anonymised output is written') }}
+						{{
+							t(
+								'openregister',
+								'Require a review before anonymised output is written',
+							)
+						}}
 					</NcCheckboxRadioSwitch>
 					<p class="setting-description" data-testid="require-review-note">
-						{{ t('openregister', 'When on, an anonymised copy is only made once every detection is decided and the document is marked as checked. Unattended pipelines, such as the Woo pipeline of OpenCatalogi, then wait for officers to decide.') }}
+						{{
+							t(
+								'openregister',
+								'When on, an anonymised copy is only made once every detection is decided and the document is marked as checked. Unattended pipelines, such as the Woo pipeline of OpenCatalogi, then wait for officers to decide.',
+							)
+						}}
 					</p>
 				</div>
 
@@ -336,7 +452,9 @@
 				<div
 					v-if="fileSettings.entityRecognitionEnabled"
 					class="setting-item">
-					<label for="entity-recognition-method">{{ t('openregister', 'Detection method') }}</label>
+					<label for="entity-recognition-method">{{
+						t('openregister', 'Detection method')
+					}}</label>
 					<LabeledSelect
 						v-model="fileSettings.entityRecognitionMethod"
 						inputId="entity-recognition-method"
@@ -345,7 +463,12 @@
 						withIcon
 						@update:modelValue="saveSettings" />
 					<p class="setting-description">
-						{{ t('openregister', 'Choose how entities are detected. Regex is fast and local; external services provide better accuracy for names and context.') }}
+						{{
+							t(
+								'openregister',
+								'Choose how entities are detected. Regex is fast and local; external services provide better accuracy for names and context.',
+							)
+						}}
 					</p>
 				</div>
 
@@ -353,17 +476,26 @@
 				<div
 					v-if="fileSettings.entityRecognitionEnabled"
 					class="setting-item">
-					<label for="entity-pattern-sets">{{ t('openregister', 'Country-specific identifiers') }}</label>
+					<label for="entity-pattern-sets">{{
+						t('openregister', 'Country-specific identifiers')
+					}}</label>
 					<LabeledSelect
 						:modelValue="selectedPatternSets"
 						inputId="entity-pattern-sets"
-						:inputLabel="t('openregister', 'Country-specific identifiers')"
+						:inputLabel="
+							t('openregister', 'Country-specific identifiers')
+						"
 						:options="entityPatternSetOptions"
 						:multiple="true"
 						:closeOnSelect="false"
 						@update:modelValue="savePatternSets" />
 					<p class="setting-description">
-						{{ t('openregister', 'Detected with every detection method. The default follows the server\'s default phone region.') }}
+						{{
+							t(
+								'openregister',
+								"Detected with every detection method. The default follows the server's default phone region.",
+							)
+						}}
 					</p>
 				</div>
 
@@ -462,7 +594,9 @@
 								<template #icon>
 									<ConnectionTestIcon
 										:result="backendTestResults[backend.name]"
-										:testing="testingBackendMethod === backend.name"
+										:testing="
+											testingBackendMethod === backend.name
+										"
 										testingFirst />
 								</template>
 								{{ t('openregister', 'Test connection') }}
@@ -485,7 +619,18 @@
 						</h4>
 						<template v-if="row.accuracy.state === 'measured'">
 							<p class="setting-description">
-								{{ t('openregister', 'Measured on {corpus} version {version} with {detector}, {date}', { corpus: row.accuracy.corpus, version: row.accuracy.corpusVersion, detector: row.accuracy.detector, date: row.accuracy.measuredAt }) }}
+								{{
+									t(
+										'openregister',
+										'Measured on {corpus} version {version} with {detector}, {date}',
+										{
+											corpus: row.accuracy.corpus,
+											version: row.accuracy.corpusVersion,
+											detector: row.accuracy.detector,
+											date: row.accuracy.measuredAt,
+										},
+									)
+								}}
 							</p>
 							<table class="backend-accuracy">
 								<thead>
@@ -505,7 +650,9 @@
 									</tr>
 								</thead>
 								<tbody>
-									<tr v-for="figure in row.accuracy.types" :key="figure.type">
+									<tr
+										v-for="figure in row.accuracy.types"
+										:key="figure.type">
 										<td>{{ figure.type }}</td>
 										<td>{{ figure.precision }}</td>
 										<td>{{ figure.recall }}</td>
@@ -514,29 +661,55 @@
 								</tbody>
 							</table>
 						</template>
-						<p v-else class="setting-description" :data-testid="'not-measured-' + row.name">
-							{{ t('openregister', '{detector} is not measured.', { detector: row.accuracy.detector }) }}
+						<p
+							v-else
+							class="setting-description"
+							:data-testid="'not-measured-' + row.name">
+							{{
+								t('openregister', '{detector} is not measured.', {
+									detector: row.accuracy.detector,
+								})
+							}}
 						</p>
 
 						<div class="backend-statement">
-							<label :for="'training-use-' + row.name">{{ t('openregister', 'Training use') }}</label>
+							<label :for="'training-use-' + row.name">{{
+								t('openregister', 'Training use')
+							}}</label>
 							<select
 								:id="'training-use-' + row.name"
 								:value="statementDraft(row).trainingUse"
 								:disabled="!row.editable"
-								@change="setStatementDraft(row, 'trainingUse', $event.target.value)">
-								<option v-for="use in trainingUses" :key="use" :value="use">
+								@change="
+									setStatementDraft(
+										row,
+										'trainingUse',
+										$event.target.value,
+									)
+								">
+								<option
+									v-for="use in trainingUses"
+									:key="use"
+									:value="use">
 									{{ trainingUseLabel(use) }}
 								</option>
 							</select>
-							<label :for="'retention-' + row.name">{{ t('openregister', 'Retention') }}</label>
+							<label :for="'retention-' + row.name">{{
+								t('openregister', 'Retention')
+							}}</label>
 							<input
 								:id="'retention-' + row.name"
 								type="text"
 								:value="statementDraft(row).retention"
 								:disabled="!row.editable"
 								:aria-describedby="'retention-hint-' + row.name"
-								@input="setStatementDraft(row, 'retention', $event.target.value)">
+								@input="
+									setStatementDraft(
+										row,
+										'retention',
+										$event.target.value,
+									)
+								" />
 							<NcButton
 								v-if="row.editable"
 								variant="secondary"
@@ -545,12 +718,25 @@
 								{{ t('openregister', 'Save statement') }}
 							</NcButton>
 						</div>
-						<p :id="'retention-hint-' + row.name" class="setting-description">
-							{{ row.editable
-								? t('openregister', 'Retention is none, unknown or an ISO 8601 duration such as P30D.')
-								: t('openregister', 'Stated by the product: the text is not used for training and not kept.') }}
+						<p
+							:id="'retention-hint-' + row.name"
+							class="setting-description">
+							{{
+								row.editable
+									? t(
+											'openregister',
+											'Retention is none, unknown or an ISO 8601 duration such as P30D.',
+										)
+									: t(
+											'openregister',
+											'Stated by the product: the text is not used for training and not kept.',
+										)
+							}}
 						</p>
-						<p v-if="statementErrors[row.name]" class="backend-statement-error" role="alert">
+						<p
+							v-if="statementErrors[row.name]"
+							class="backend-statement-error"
+							role="alert">
 							{{ statementErrors[row.name] }}
 						</p>
 					</div>
@@ -567,7 +753,12 @@
 							id="presidio-endpoint"
 							v-model="fileSettings.presidioApiEndpoint"
 							:label="t('openregister', 'Presidio API endpoint')"
-							:hint="t('openregister', 'URL of your Presidio Analyzer instance')"
+							:hint="
+								t(
+									'openregister',
+									'URL of your Presidio Analyzer instance',
+								)
+							"
 							placeholder="http://openregister-presidio-analyzer:3000"
 							@update:modelValue="saveSettings">
 							<template #icon>
@@ -637,7 +828,9 @@
 								<template #icon>
 									<ConnectionTestIcon
 										:result="backendTestResults.openanonymiser"
-										:testing="testingBackendMethod === 'openanonymiser'"
+										:testing="
+											testingBackendMethod === 'openanonymiser'
+										"
 										testingFirst />
 								</template>
 								{{ t('openregister', 'Test connection') }}
@@ -665,7 +858,9 @@
 							<SettingsTextField
 								id="openanonymiser-endpoint"
 								v-model="fileSettings.openAnonymiserApiEndpoint"
-								:label="t('openregister', 'OpenAnonymiser API endpoint')"
+								:label="
+									t('openregister', 'OpenAnonymiser API endpoint')
+								"
 								:hint="
 									t(
 										'openregister',
@@ -682,7 +877,9 @@
 							<SettingsTextField
 								id="openanonymiser-username"
 								v-model="fileSettings.openAnonymiserUsername"
-								:label="t('openregister', 'OpenAnonymiser user name')"
+								:label="
+									t('openregister', 'OpenAnonymiser user name')
+								"
 								:hint="
 									t(
 										'openregister',
@@ -709,7 +906,9 @@
 										? t('openregister', 'A password is stored')
 										: ''
 								"
-								@update:modelValue="openAnonymiserPasswordChanged = true"
+								@update:modelValue="
+									openAnonymiserPasswordChanged = true
+								"
 								@blur="saveOpenAnonymiserPassword">
 								<template #icon>
 									<KeyIcon :size="20" />
@@ -755,9 +954,19 @@
 				class="compatibility-note info-note">
 				<InformationIcon :size="20" />
 				<div>
-					{{ t('openregister', 'LLPhant supports most document formats, including PDF, DOCX, XLSX, TXT, MD, HTML, JSON, XML and CSV.') }}
+					{{
+						t(
+							'openregister',
+							'LLPhant supports most document formats, including PDF, DOCX, XLSX, TXT, MD, HTML, JSON, XML and CSV.',
+						)
+					}}
 					<br /><strong>{{ t('openregister', 'Note:') }}</strong>
-					{{ t('openregister', 'Image files (JPG, PNG, GIF, WebP) need Dolphin AI for OCR text extraction.') }}
+					{{
+						t(
+							'openregister',
+							'Image files (JPG, PNG, GIF, WebP) need Dolphin AI for OCR text extraction.',
+						)
+					}}
 				</div>
 			</div>
 			<div
@@ -765,8 +974,18 @@
 				class="compatibility-note success-note">
 				<CheckIcon :size="20" />
 				<div>
-					{{ t('openregister', 'Dolphin AI supports all file types, with advanced parsing for tables, formulas and complex layouts.') }}
-					<strong>{{ t('openregister', 'It includes OCR for scanned documents and images (JPG, PNG, GIF, WebP).') }}</strong>
+					{{
+						t(
+							'openregister',
+							'Dolphin AI supports all file types, with advanced parsing for tables, formulas and complex layouts.',
+						)
+					}}
+					<strong>{{
+						t(
+							'openregister',
+							'It includes OCR for scanned documents and images (JPG, PNG, GIF, WebP).',
+						)
+					}}</strong>
 				</div>
 			</div>
 
@@ -813,19 +1032,25 @@
 
 		<!-- Extraction Statistics -->
 		<div class="stats-section">
-			<h3 class="stats-title">📊 {{ t('openregister', 'Extraction statistics') }}</h3>
+			<h3 class="stats-title">
+				📊 {{ t('openregister', 'Extraction statistics') }}
+			</h3>
 			<div class="stats-grid stats-grid-8">
 				<div class="stat-card">
 					<div class="stat-value">
 						{{ extractionStats.totalFiles || 0 }}
 					</div>
-					<div class="stat-label">{{ t('openregister', 'Total files') }}</div>
+					<div class="stat-label">
+						{{ t('openregister', 'Total files') }}
+					</div>
 				</div>
 				<div class="stat-card">
 					<div class="stat-value">
 						{{ extractionStats.untrackedFiles || 0 }}
 					</div>
-					<div class="stat-label">{{ t('openregister', 'Untracked') }}</div>
+					<div class="stat-label">
+						{{ t('openregister', 'Untracked') }}
+					</div>
 				</div>
 				<div class="stat-card">
 					<div class="stat-value">
@@ -837,7 +1062,9 @@
 					<div class="stat-value">
 						{{ extractionStats.processedFiles || 0 }}
 					</div>
-					<div class="stat-label">{{ t('openregister', 'Processed') }}</div>
+					<div class="stat-label">
+						{{ t('openregister', 'Processed') }}
+					</div>
 				</div>
 				<div class="stat-card highlight error">
 					<div class="stat-value">
@@ -904,7 +1131,12 @@ import OpenAnonymiserHint from './OpenAnonymiserHint.vue'
 import SettingsTextField from './SettingsTextField.vue'
 import { freshState } from '../../../services/initialState.js'
 import { useSettingsStore } from '../../../store/settings.js'
-import { disclosureRows, isRetention, statementsPayload, TRAINING_USES } from './anonymisationDisclosure.js'
+import {
+	disclosureRows,
+	isRetention,
+	statementsPayload,
+	TRAINING_USES,
+} from './anonymisationDisclosure.js'
 import { saveMessageMethods } from './saveMessage.js'
 
 /**
@@ -1022,8 +1254,18 @@ const PLAIN_SETTING_DEFAULTS = [
  * @return {object|undefined} The option, if the list has it.
  */
 function optionFor(options, value) {
-	const id = typeof value === 'string' ? value : value.id
+	const id = storedId(value)
 	return options.find((option) => option.id === id)
+}
+
+/**
+ * The id a stored select value carries: the value itself, or its `id`.
+ *
+ * @param {string|object} value The stored value.
+ * @return {string|undefined} The id.
+ */
+function storedId(value) {
+	return typeof value === 'string' ? value : value.id
 }
 
 /**
@@ -1035,19 +1277,18 @@ function optionFor(options, value) {
  */
 function applySelectedOptions(vm, settings) {
 	for (const [field, list, fallback, keepUnknown] of SELECT_SETTINGS) {
-		if (!settings[field]) {
+		const value = settings[field]
+		if (!value) {
 			continue
 		}
-		const option = optionFor(vm[list], settings[field])
-		if (option) {
-			vm.fileSettings[field] = option
-		} else if (keepUnknown) {
-			// Shown as the fallback until resolved, but still carrying the stored id.
-			const id = typeof settings[field] === 'string' ? settings[field] : settings[field].id
-			vm.fileSettings[field] = { ...vm[list][fallback], id }
-		} else {
-			vm.fileSettings[field] = vm[list][fallback]
-		}
+		// An unlisted value shows as the fallback; where unknown ids are kept,
+		// still carrying the stored id until resolved.
+		const fallbackOption = vm[list][fallback]
+		vm.fileSettings[field] =
+			optionFor(vm[list], value)
+			|| (keepUnknown
+				? { ...fallbackOption, id: storedId(value) }
+				: fallbackOption)
 	}
 }
 
@@ -1077,11 +1318,23 @@ function applyPlainSettings(fileSettings, settings) {
  * @return {void}
  */
 function applyRequireReview(fileSettings, settings) {
-	if (settings.anonymisation && typeof settings.anonymisation === 'object') {
-		fileSettings.requireReview = settings.anonymisation.requireReview === true
-		const maskForms = settings.anonymisation.maskForms
-		fileSettings.maskForms = maskForms && typeof maskForms === 'object' && !Array.isArray(maskForms) ? maskForms : {}
+	const anonymisation = settings.anonymisation
+	if (isObject(anonymisation)) {
+		fileSettings.requireReview = anonymisation.requireReview === true
+		const maskForms = anonymisation.maskForms
+		fileSettings.maskForms =
+			isObject(maskForms) && !Array.isArray(maskForms) ? maskForms : {}
 	}
+}
+
+/**
+ * Whether a value is a non-null object (arrays included).
+ *
+ * @param {unknown} value The value.
+ * @return {boolean}
+ */
+function isObject(value) {
+	return Boolean(value) && typeof value === 'object'
 }
 
 /**
@@ -1098,9 +1351,19 @@ function anonymisationFields(settings, sendMaskForms = false) {
 	if (typeof settings.requireReview === 'boolean') {
 		anonymisation.requireReview = settings.requireReview
 	}
-	if (sendMaskForms && settings.maskForms && typeof settings.maskForms === 'object') {
+	if (sendMaskForms && isObject(settings.maskForms)) {
 		anonymisation.maskForms = settings.maskForms
 	}
+	return anonymisationPatch(anonymisation)
+}
+
+/**
+ * The anonymisation part of a save: left out when there is nothing to send.
+ *
+ * @param {object} anonymisation The anonymisation fields to send
+ * @return {object} `{ anonymisation }`, or nothing
+ */
+function anonymisationPatch(anonymisation) {
 	return Object.keys(anonymisation).length > 0 ? { anonymisation } : {}
 }
 
@@ -1282,7 +1545,10 @@ const INITIAL_STATE = {
 		},
 
 		textExtractor: { id: 'llphant', label: 'LLPhant' },
-		extractionMode: { id: 'background', label: t('openregister', 'Background job') },
+		extractionMode: {
+			id: 'background',
+			label: t('openregister', 'Background job'),
+		},
 		includeInSearch: true,
 		maxFileSize: 100,
 		chunkSize: 1000,
@@ -1325,7 +1591,10 @@ const INITIAL_STATE = {
 	// Persistent per-backend test outcomes: { [method]: 'success' | 'error' }.
 	backendTestResults: {},
 	objectSettings: {
-		extractionMode: { id: 'background', label: t('openregister', 'Background job') },
+		extractionMode: {
+			id: 'background',
+			label: t('openregister', 'Background job'),
+		},
 	},
 
 	fileTypes: FILE_TYPE_ROWS.map(toFileType),
@@ -1356,17 +1625,26 @@ const INITIAL_STATE = {
 		{
 			id: 'all',
 			label: t('openregister', 'All files'),
-			description: t('openregister', 'Extract text from every file uploaded to Nextcloud'),
+			description: t(
+				'openregister',
+				'Extract text from every file uploaded to Nextcloud',
+			),
 		},
 		{
 			id: 'folders',
 			label: t('openregister', 'Files in specific folders'),
-			description: t('openregister', 'Extract text only from files in chosen folders'),
+			description: t(
+				'openregister',
+				'Extract text only from files in chosen folders',
+			),
 		},
 		{
 			id: 'objects',
 			label: t('openregister', 'Files attached to objects'),
-			description: t('openregister', 'Extract text only from files attached to objects (recommended)'),
+			description: t(
+				'openregister',
+				'Extract text only from files attached to objects (recommended)',
+			),
 		},
 	],
 
@@ -1379,7 +1657,10 @@ const INITIAL_STATE = {
 		{
 			id: 'background',
 			label: t('openregister', 'Background job'),
-			description: t('openregister', 'Extract shortly after upload, in a background job'),
+			description: t(
+				'openregister',
+				'Extract shortly after upload, in a background job',
+			),
 		},
 		{
 			id: 'cron',
@@ -1389,7 +1670,10 @@ const INITIAL_STATE = {
 		{
 			id: 'manual',
 			label: t('openregister', 'Manual only'),
-			description: t('openregister', 'Extract only when started from the Actions menu'),
+			description: t(
+				'openregister',
+				'Extract only when started from the Actions menu',
+			),
 		},
 	],
 
@@ -1419,25 +1703,37 @@ const INITIAL_STATE = {
 			id: 'regex',
 			label: 'Regex',
 			icon: '🔤',
-			description: t('openregister', 'Local pattern matching. Fast and private, finds email addresses, phone numbers and IBANs'),
+			description: t(
+				'openregister',
+				'Local pattern matching. Fast and private, finds email addresses, phone numbers and IBANs',
+			),
 		},
 		{
 			id: 'presidio',
 			label: 'Presidio',
 			icon: '🛡️',
-			description: t('openregister', 'Microsoft Presidio. Accurate for names, organisations and places in English text'),
+			description: t(
+				'openregister',
+				'Microsoft Presidio. Accurate for names, organisations and places in English text',
+			),
 		},
 		{
 			id: 'openanonymiser',
 			label: 'OpenAnonymiser',
 			icon: '🇳🇱',
-			description: t('openregister', 'Built for Dutch text. Best for Dutch names, BSN and addresses'),
+			description: t(
+				'openregister',
+				'Built for Dutch text. Best for Dutch names, BSN and addresses',
+			),
 		},
 		{
 			id: 'hybrid',
 			label: t('openregister', 'Hybrid'),
 			icon: '⚡',
-			description: t('openregister', 'Combines regex with external services for the widest coverage'),
+			description: t(
+				'openregister',
+				'Combines regex with external services for the widest coverage',
+			),
 		},
 	],
 }
@@ -1501,8 +1797,9 @@ export default {
 		selectedPatternSets() {
 			return (this.fileSettings.entityPatternSets || []).map(
 				(code) =>
-					this.entityPatternSetOptions.find((option) => option.id === code)
-					|| { id: code, label: code },
+					this.entityPatternSetOptions.find(
+						(option) => option.id === code,
+					) || { id: code, label: code },
 			)
 		},
 
@@ -1708,7 +2005,10 @@ export default {
 		 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
 		 */
 		setStatementDraft(row, field, value) {
-			this.statementDrafts = { ...this.statementDrafts, [row.name]: { ...this.statementDraft(row), [field]: value } }
+			this.statementDrafts = {
+				...this.statementDrafts,
+				[row.name]: { ...this.statementDraft(row), [field]: value },
+			}
 		},
 
 		/**
@@ -1722,7 +2022,13 @@ export default {
 		async saveStatement(row) {
 			const draft = this.statementDraft(row)
 			if (!isRetention(draft.retention)) {
-				this.statementErrors = { ...this.statementErrors, [row.name]: t('openregister', 'Retention is none, unknown or an ISO 8601 duration such as P30D.') }
+				this.statementErrors = {
+					...this.statementErrors,
+					[row.name]: t(
+						'openregister',
+						'Retention is none, unknown or an ISO 8601 duration such as P30D.',
+					),
+				}
 				return
 			}
 			this.statementErrors = { ...this.statementErrors, [row.name]: '' }
@@ -1730,13 +2036,24 @@ export default {
 			try {
 				await this.settingsStore.saveFileSettings({
 					...this.fileSettingsPayload(),
-					anonymisation: { statements: statementsPayload(this.backendState, row.name, draft) },
+					anonymisation: {
+						statements: statementsPayload(this.backendState, {
+							name: row.name,
+							statement: draft,
+						}),
+					},
 				})
 				const { [row.name]: saved, ...rest } = this.statementDrafts
 				this.statementDrafts = rest
 				await this.loadBackendState()
 			} catch {
-				this.statementErrors = { ...this.statementErrors, [row.name]: t('openregister', 'The statement could not be saved.') }
+				this.statementErrors = {
+					...this.statementErrors,
+					[row.name]: t(
+						'openregister',
+						'The statement could not be saved.',
+					),
+				}
 			} finally {
 				this.savingStatement = null
 			}
@@ -1841,7 +2158,8 @@ export default {
 		 */
 		async loadBackendState(pending = null) {
 			try {
-				const state = await (pending ?? this.settingsStore.getAnonymisationBackendState())
+				const state = await (pending
+					?? this.settingsStore.getAnonymisationBackendState())
 				this.backendState = state
 				this.openAnonymiserError = null
 				if (state) {
@@ -2116,7 +2434,9 @@ export default {
 				? await this.runConnectionTest('Presidio', () =>
 						this.settingsStore.testPresidioConnection({ apiEndpoint }),
 					)
-				: this.missingConnectionInput('Please provide the Presidio API endpoint')
+				: this.missingConnectionInput(
+						'Please provide the Presidio API endpoint',
+					)
 			this.testingPresidio = false
 		},
 
@@ -2131,7 +2451,9 @@ export default {
 			const apiEndpoint = this.fileSettings.openAnonymiserApiEndpoint
 			this.openAnonymiserConnectionTested = apiEndpoint
 				? await this.runConnectionTest('OpenAnonymiser', () =>
-						this.settingsStore.testOpenAnonymiserConnection({ apiEndpoint }),
+						this.settingsStore.testOpenAnonymiserConnection({
+							apiEndpoint,
+						}),
 					)
 				: this.missingConnectionInput(
 						'Please provide the OpenAnonymiser API endpoint',
@@ -2163,7 +2485,10 @@ export default {
 			try {
 				const response = await request()
 				if (response.success) {
-					this.showSaveMessage(`${service} connection successful!`, 'success')
+					this.showSaveMessage(
+						`${service} connection successful!`,
+						'success',
+					)
 					return 'success'
 				}
 				this.showSaveMessage(`Connection failed: ${response.error}`, 'error')
@@ -2711,6 +3036,7 @@ export default {
 		transition: none;
 	}
 }
+
 .backend-disclosure {
 	margin-top: 12px;
 	padding: 8px 12px;

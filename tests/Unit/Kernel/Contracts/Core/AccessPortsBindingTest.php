@@ -40,7 +40,7 @@ use OCA\OpenRegister\Service\Rbac\ObjectGrants;
 use OCA\OpenRegister\Service\Rbac\ViewerReachResolver;
 use OCA\OpenRegister\Service\Rbac\ViewerReachResolverInterface;
 use OCA\OpenRegister\Service\SecurityService;
-use OCA\OpenRegister\Service\SecurityHeadersInterface;
+use OCA\OpenRegister\Service\InboundAuthRateLimitInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -62,7 +62,7 @@ final class AccessPortsBindingTest extends TestCase {
 			'grants'           => [ObjectGrantsInterface::class, ObjectGrants::class, null],
 			'viewer reach'     => [ViewerReachInterface::class, ViewerReachResolver::class, ViewerReachResolverInterface::class],
 			'reveal'           => [RevealInterface::class, ExplicitReveal::class, ExplicitRevealInterface::class],
-			'request security' => [RequestSecurityInterface::class, SecurityService::class, SecurityHeadersInterface::class],
+			'request security' => [RequestSecurityInterface::class, SecurityService::class, InboundAuthRateLimitInterface::class],
 		];
 	}
 

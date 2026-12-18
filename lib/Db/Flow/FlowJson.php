@@ -76,6 +76,7 @@ final class FlowJson {
 			'nodes' => ($values['nodes'] ?? []),
 			'edges' => ($values['edges'] ?? []),
 			'annotations' => ($values['annotations'] ?? []),
+			'pins' => ($values['pins'] ?? []),
 			'limits' => ($values['limits'] ?? []),
 			'sharedWith' => ($values['sharedWith'] ?? []),
 			'credentialIdentity' => ($values['credentialIdentity'] ?? Flow::CREDENTIAL_IDENTITY_RUNNER),

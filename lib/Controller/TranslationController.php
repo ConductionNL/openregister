@@ -280,6 +280,9 @@ class TranslationController extends Controller {
 	 * @return JSONResponse JSON response with the updated row.
 	 *
 	 * @spec openspec/specs/register-i18n/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function setStatus(string $uuid, string $property, string $language, ?string $status = null): JSONResponse {
 		return $this->setSlotStatus(slot: new TranslationSlot(uuid: $uuid, property: $property, language: $language), status: $status);
@@ -330,6 +333,9 @@ class TranslationController extends Controller {
 	 * @return JSONResponse JSON response with translation result.
 	 *
 	 * @spec openspec/specs/register-i18n/spec.md
+	 *
+	 * @auth admin-only Nextcloud's default posture: this method carries no NoAdminRequired, PublicPage or
+	 *   AuthorizedAdminSetting attribute, so the security middleware refuses every non-administrator (403).
 	 */
 	public function bulkTranslate(
 		string $uuid,

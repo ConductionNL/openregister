@@ -187,21 +187,33 @@ final class RedactionPackageRouteReader {
 
 		try {
 			file_put_contents($path, $bytes);
-			$zip = new ZipArchive();
-			if ($zip->open($path, ZipArchive::RDONLY) !== true) {
-				return null;
-			}
-
-			$parts = $this->read(zip: $zip, depth: $depth);
-			$zip->close();
+			return $this->readFile(path: $path, depth: $depth);
 		} finally {
 			if (file_exists($path) === true) {
 				unlink($path);
 			}
 		}
+	}//end parts()
+
+	/**
+	 * Every part of the package stored at a path.
+	 *
+	 * @param string $path  The package file.
+	 * @param int    $depth How deep inside embedded packages this is.
+	 *
+	 * @return array<string, string>|null The parts, or null when unreadable.
+	 */
+	private function readFile(string $path, int $depth): ?array {
+		$zip = new ZipArchive();
+		if ($zip->open($path, ZipArchive::RDONLY) !== true) {
+			return null;
+		}
+
+		$parts = $this->read(zip: $zip, depth: $depth);
+		$zip->close();
 
 		return $parts;
-	}//end parts()
+	}//end readFile()
 
 	/**
 	 * Read every entry of an open archive.
@@ -220,12 +232,26 @@ final class RedactionPackageRouteReader {
 				return null;
 			}
 
-			$parts[$name] = strtolower($content);
-			if ($depth < 2 && str_starts_with($content, "PK\x03\x04") === true) {
-				$parts[$name] .= "\n" . implode("\n", ($this->parts(bytes: $content, depth: ($depth + 1)) ?? []));
-			}
+			$parts[$name] = $this->partText(content: $content, depth: $depth);
 		}
 
 		return $parts;
 	}//end read()
+
+	/**
+	 * One entry, lower-cased, with the parts of an embedded package appended.
+	 *
+	 * @param string $content The entry's bytes.
+	 * @param int    $depth   How deep inside embedded packages the entry is.
+	 *
+	 * @return string
+	 */
+	private function partText(string $content, int $depth): string {
+		$text = strtolower($content);
+		if ($depth < 2 && str_starts_with($content, "PK\x03\x04") === true) {
+			$text .= "\n" . implode("\n", ($this->parts(bytes: $content, depth: ($depth + 1)) ?? []));
+		}
+
+		return $text;
+	}//end partText()
 }//end class

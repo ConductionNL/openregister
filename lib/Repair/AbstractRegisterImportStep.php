@@ -89,6 +89,7 @@ abstract class AbstractRegisterImportStep implements IRepairStep {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function run(\OCP\Migration\IOutput $output): void {
 		try {
 			$data = $this->readDescriptor(output: $output);

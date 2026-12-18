@@ -24,7 +24,7 @@
 namespace OCA\OpenRegister\Db;
 
 use DateTime;
-use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
+use OCA\OpenRegister\Kernel\Contracts\EntityEvents\SourceEventsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
 use OCP\AppFramework\Db\Entity;
@@ -74,9 +74,9 @@ class SourceMapper extends QBMapper implements SourceMapperInterface {
 	/**
 	 * Announces source events
 	 *
-	 * @var EntityEventsInterface
+	 * @var SourceEventsInterface
 	 */
-	private EntityEventsInterface $entityEvents;
+	private SourceEventsInterface $entityEvents;
 
 	/**
 	 * Organisation mapper for multi-tenancy
@@ -97,13 +97,13 @@ class SourceMapper extends QBMapper implements SourceMapperInterface {
 	 *
 	 * @param IDBConnection $db Database connection
 	 * @param TenancyServices $tenancy Organisation mapper, session and groups
-	 * @param EntityEventsInterface $entityEvents Announces source events
+	 * @param SourceEventsInterface $entityEvents Announces source events
 	 * @param IAppConfig $appConfig App configuration
 	 */
 	public function __construct(
 		IDBConnection $db,
 		TenancyServices $tenancy,
-		EntityEventsInterface $entityEvents,
+		SourceEventsInterface $entityEvents,
 		IAppConfig $appConfig,
 	) {
 		parent::__construct(db: $db, tableName: 'openregister_sources', entityClass: Source::class);
@@ -122,6 +122,7 @@ class SourceMapper extends QBMapper implements SourceMapperInterface {
 	 * @return Source The source
 	 * @throws \Exception If user doesn't have read permission
 	 */
+	#[\Override]
 	public function find(int $id): Source {
 		// Verify RBAC permission to read.
 		$this->verifyRbacPermission(action: 'read', entityType: 'source');
@@ -155,6 +156,7 @@ class SourceMapper extends QBMapper implements SourceMapperInterface {
 	 *
 	 * @psalm-return list<\OCA\OpenRegister\Db\Source>
 	 */
+	#[\Override]
 	public function findAll(int|null $limit=null, int|null $offset=null, array|null $filters=[]): array {
 		$limit = ($limit ?? ListQuery::UNBOUNDED);
 		return $this->findList(query: new ListQuery(limit: $limit, offset: $offset, filters: ($filters ?? [])));
@@ -171,6 +173,7 @@ class SourceMapper extends QBMapper implements SourceMapperInterface {
 	 *
 	 * @psalm-return list<\OCA\OpenRegister\Db\Source>
 	 */
+	#[\Override]
 	public function findList(ListQuery $query): array {
 		// Verify RBAC permission to read.
 		$this->verifyRbacPermission(action: 'read', entityType: 'source');
@@ -205,6 +208,7 @@ class SourceMapper extends QBMapper implements SourceMapperInterface {
 	 *
 	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
+	#[\Override]
 	public function findBySyncEnabled(): array {
 		$qb = $this->db->getQueryBuilder();
 
@@ -255,6 +259,7 @@ class SourceMapper extends QBMapper implements SourceMapperInterface {
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 * @spec openspec/specs/dbal-source-resolution-system-context/spec.md
 	 */
+	#[\Override]
 	public function findForSystem(string $sourceId): ?Source {
 		$qb = $this->db->getQueryBuilder();
 
@@ -279,6 +284,7 @@ class SourceMapper extends QBMapper implements SourceMapperInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) Uuid::v4 is standard Symfony UID pattern
 	 */
+	#[\Override]
 	public function insert(Entity $entity): Source {
 		// Verify RBAC permission to create.
 		$this->verifyRbacPermission(action: 'create', entityType: 'source');
@@ -312,6 +318,7 @@ class SourceMapper extends QBMapper implements SourceMapperInterface {
 	 * @return Source The updated source
 	 * @throws \Exception If user doesn't have update permission or access to this organisation
 	 */
+	#[\Override]
 	public function update(Entity $entity): Source {
 		// Verify RBAC permission to update.
 		$this->verifyRbacPermission(action: 'update', entityType: 'source');
@@ -344,6 +351,7 @@ class SourceMapper extends QBMapper implements SourceMapperInterface {
 	 *
 	 * @psalm-suppress PossiblyUnusedReturnValue
 	 */
+	#[\Override]
 	public function delete(Entity $entity): Source {
 		// Verify RBAC permission to delete.
 		$this->verifyRbacPermission(action: 'delete', entityType: 'source');
@@ -368,6 +376,7 @@ class SourceMapper extends QBMapper implements SourceMapperInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) Uuid::v4 is standard Symfony UID pattern
 	 */
+	#[\Override]
 	public function createFromArray(array $object): Source {
 		$source = new Source();
 		$source->hydrate(object: $object);
@@ -388,6 +397,7 @@ class SourceMapper extends QBMapper implements SourceMapperInterface {
 	 *
 	 * @return Source The updated source
 	 */
+	#[\Override]
 	public function updateFromArray(int $id, array $object): Source {
 		$obj = $this->find(id: $id);
 		$obj->hydrate($object);

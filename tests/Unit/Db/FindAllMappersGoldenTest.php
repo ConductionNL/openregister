@@ -35,6 +35,8 @@ use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
+use OCA\OpenRegister\Db\RegisterListing;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\SourceMapper;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
@@ -93,6 +95,9 @@ use OCA\OpenRegister\Db\RegisterMapperServices;
  * @uses   \OCA\OpenRegister\Service\Registers\EntityEventPublisher
  * @uses   \OCA\OpenRegister\Service\SharedMasterDataService
  * @uses   \OCA\OpenRegister\Service\TenancyCollaborators
+ * @uses \OCA\OpenRegister\Db\RegisterListing
+ * @uses \OCA\OpenRegister\Db\Support\ConsumerRowsByName
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class FindAllMappersGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
@@ -119,6 +124,28 @@ final class FindAllMappersGoldenTest extends TestCase {
 	}//end readCases()
 
 	/**
+	 * The register listing one read case asks for: the page, column filters, raw
+	 * search conditions and parameters the case lists, nulls read as "none".
+	 * The RBAC flag of the old seven-argument findAll() narrowed nothing, so the
+	 * rbac true and false rows of the golden read the same listing.
+	 *
+	 * @param array<int, mixed> $args         The case's limit, offset, filters, search conditions and params.
+	 * @param bool              $multitenancy Whether the organisation filter applies.
+	 *
+	 * @return RegisterListing The listing.
+	 */
+	private static function registerListing(array $args, bool $multitenancy): RegisterListing {
+		[$limit, $offset, $filters, $conditions, $params] = ($args + [null, null, [], [], []]);
+
+		return new RegisterListing(
+			query: new ListQuery(limit: ($limit ?? ListQuery::UNBOUNDED), offset: ($offset ?? 0), filters: ($filters ?? [])),
+			searchConditions: ($conditions ?? []),
+			searchParams: ($params ?? []),
+			multitenancy: $multitenancy
+		);
+	}//end registerListing()
+
+	/**
 	 * The callers a read is made as.
 	 *
 	 * @return array<string, array<string, mixed>>
@@ -143,7 +170,7 @@ final class FindAllMappersGoldenTest extends TestCase {
 			foreach ([[true, true], [false, true], [true, false], [false, false]] as [$rbac, $mt]) {
 				$label = 'register rbac ' . var_export($rbac, true) . ' mt ' . var_export($mt, true) . ': ' . $name;
 				$actual[$label] = $this->recorded(
-					fn () => $this->registerMapper(persona: self::personas()['granted user'])->findAll(...[...($args + [null, null, [], [], []]), $rbac, $mt])
+					fn () => $this->registerMapper(persona: self::personas()['granted user'])->findListed(listing: self::registerListing(args: $args, multitenancy: $mt))
 				);
 			}
 

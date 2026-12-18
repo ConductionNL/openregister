@@ -26,7 +26,9 @@ const path = require('path')
  * @return {string} The stylesheet to copy
  */
 function librarySheet(entry) {
-	const imported = /@import\s+(?:url\()?['"]([^'"]+)['"]/.exec(fs.readFileSync(entry, 'utf8'))
+	const imported = /@import\s+(?:url\()?['"]([^'"]+)['"]/.exec(
+		fs.readFileSync(entry, 'utf8'),
+	)
 	return imported ? path.resolve(path.dirname(entry), imported[1]) : entry
 }
 
@@ -34,7 +36,6 @@ function librarySheet(entry) {
  * Copies the library stylesheet to `<target>` after webpack emits.
  */
 class LibraryStylesheetCopy {
-
 	/**
 	 * @param {object} options The options
 	 * @param {string} options.target Where to write the sheet
@@ -61,11 +62,12 @@ class LibraryStylesheetCopy {
 	 * @return {void}
 	 */
 	copy() {
-		const source = librarySheet(this.resolve('@conduction/nextcloud-vue/css/index.css'))
+		const source = librarySheet(
+			this.resolve('@conduction/nextcloud-vue/css/index.css'),
+		)
 		fs.mkdirSync(path.dirname(this.target), { recursive: true })
 		fs.copyFileSync(source, this.target)
 	}
-
 }
 
 module.exports = LibraryStylesheetCopy

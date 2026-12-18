@@ -55,6 +55,19 @@ class ScheduledTemplateReport implements ScheduledTemplateReportInterface {
 	public const PERIODS = ['previous-day', 'previous-week', 'previous-month', 'previous-quarter', 'previous-year'];
 
 	/**
+	 * Each period to the method that computes it from today's midnight.
+	 *
+	 * @var array<string, string>
+	 */
+	private const PERIOD_BUILDERS = [
+		'previous-day'     => 'previousDay',
+		'previous-week'    => 'previousWeek',
+		'previous-month'   => 'previousMonth',
+		'previous-quarter' => 'previousQuarter',
+		'previous-year'    => 'previousYear',
+	];
+
+	/**
 	 * The period when none is given.
 	 */
 	public const DEFAULT_PERIOD = 'previous-month';
@@ -94,23 +107,66 @@ class ScheduledTemplateReport implements ScheduledTemplateReportInterface {
 			throw new InvalidArgumentException('A report-template report needs options with a templateId.');
 		}
 
+		return [
+			'templateId' => self::templateIdOf(options: $options),
+			'period'     => self::periodOf(options: $options),
+			'format'     => self::formatOf(options: $options),
+		];
+	}//end options()
+
+	/**
+	 * The template id of the options, trimmed.
+	 *
+	 * @param array<string, mixed> $options The report's options.
+	 *
+	 * @return string The template id.
+	 *
+	 * @throws InvalidArgumentException When it is missing or not a non-empty string or integer.
+	 */
+	private static function templateIdOf(array $options): string {
 		$templateId = $options['templateId'] ?? null;
 		if ((is_string($templateId) === false && is_int($templateId) === false) || trim((string)$templateId) === '') {
 			throw new InvalidArgumentException('options.templateId is required for a report-template report.');
 		}
 
+		return trim((string)$templateId);
+	}//end templateIdOf()
+
+	/**
+	 * The period of the options, the default when none is given.
+	 *
+	 * @param array<string, mixed> $options The report's options.
+	 *
+	 * @return string The period.
+	 *
+	 * @throws InvalidArgumentException When the period is not one of PERIODS.
+	 */
+	private static function periodOf(array $options): string {
 		$period = (string)($options['period'] ?? self::DEFAULT_PERIOD);
 		if (in_array($period, self::PERIODS, true) === false) {
 			throw new InvalidArgumentException(sprintf('options.period must be one of: %s', implode(', ', self::PERIODS)));
 		}
 
+		return $period;
+	}//end periodOf()
+
+	/**
+	 * The format of the options, lower-cased, the default when none is given.
+	 *
+	 * @param array<string, mixed> $options The report's options.
+	 *
+	 * @return string The format.
+	 *
+	 * @throws InvalidArgumentException When the format is not one the renderer writes.
+	 */
+	private static function formatOf(array $options): string {
 		$format = strtolower((string)($options['format'] ?? self::DEFAULT_FORMAT));
 		if (in_array($format, ReportRenderService::FORMATS, true) === false) {
 			throw new InvalidArgumentException(sprintf('options.format must be one of: %s', implode(', ', ReportRenderService::FORMATS)));
 		}
 
-		return ['templateId' => trim((string)$templateId), 'period' => $period, 'format' => $format];
-	}//end options()
+		return $format;
+	}//end formatOf()
 
 	/**
 	 * Validate and normalise the options of a report-template report.
@@ -123,6 +179,7 @@ class ScheduledTemplateReport implements ScheduledTemplateReportInterface {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-scheduled-report-generation
 	 */
+	#[\Override]
 	public function validOptions(mixed $options): array {
 		return self::options(options: $options);
 	}//end validOptions()
@@ -140,29 +197,80 @@ class ScheduledTemplateReport implements ScheduledTemplateReportInterface {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-scheduled-report-generation
 	 */
 	public static function periodFor(string $period, DateTimeImmutable $now): ReportPeriod {
-		$today = $now->setTime(0, 0);
-		switch ($period) {
-			case 'previous-day':
-				$day = $today->modify('-1 day')->format('Y-m-d');
-				return new ReportPeriod(from: $day, to: $day);
-			case 'previous-week':
-				$monday = $today->modify('monday this week')->modify('-7 days');
-				return new ReportPeriod(from: $monday->format('Y-m-d'), to: $monday->modify('+6 days')->format('Y-m-d'));
-			case 'previous-month':
-				$first = $today->modify('first day of previous month');
-				return new ReportPeriod(from: $first->format('Y-m-d'), to: $first->format('Y-m-t'));
-			case 'previous-quarter':
-				$startMonth = ((intdiv(((int)$today->format('n') - 1), 3) * 3) + 1);
-				$quarterStart = $today->setDate((int)$today->format('Y'), $startMonth, 1)->modify('-3 months');
-				$quarterEnd = $quarterStart->modify('+2 months');
-				return new ReportPeriod(from: $quarterStart->format('Y-m-d'), to: $quarterEnd->format('Y-m-t'));
-			case 'previous-year':
-				$year = ((int)$today->format('Y') - 1);
-				return new ReportPeriod(from: $year . '-01-01', to: $year . '-12-31');
-			default:
-				throw new InvalidArgumentException(sprintf('options.period must be one of: %s', implode(', ', self::PERIODS)));
-		}//end switch
+		$builder = self::PERIOD_BUILDERS[$period] ?? null;
+		if ($builder === null) {
+			throw new InvalidArgumentException(sprintf('options.period must be one of: %s', implode(', ', self::PERIODS)));
+		}
+
+		return self::$builder($now->setTime(0, 0));
 	}//end periodFor()
+
+	/**
+	 * The day before today.
+	 *
+	 * @param DateTimeImmutable $today Today, at midnight.
+	 *
+	 * @return ReportPeriod The period.
+	 */
+	private static function previousDay(DateTimeImmutable $today): ReportPeriod {
+		$day = $today->modify('-1 day')->format('Y-m-d');
+
+		return new ReportPeriod(from: $day, to: $day);
+	}//end previousDay()
+
+	/**
+	 * Monday to Sunday of the week before this one.
+	 *
+	 * @param DateTimeImmutable $today Today, at midnight.
+	 *
+	 * @return ReportPeriod The period.
+	 */
+	private static function previousWeek(DateTimeImmutable $today): ReportPeriod {
+		$monday = $today->modify('monday this week')->modify('-7 days');
+
+		return new ReportPeriod(from: $monday->format('Y-m-d'), to: $monday->modify('+6 days')->format('Y-m-d'));
+	}//end previousWeek()
+
+	/**
+	 * The first to the last day of the month before this one.
+	 *
+	 * @param DateTimeImmutable $today Today, at midnight.
+	 *
+	 * @return ReportPeriod The period.
+	 */
+	private static function previousMonth(DateTimeImmutable $today): ReportPeriod {
+		$first = $today->modify('first day of previous month');
+
+		return new ReportPeriod(from: $first->format('Y-m-d'), to: $first->format('Y-m-t'));
+	}//end previousMonth()
+
+	/**
+	 * The calendar quarter before this one.
+	 *
+	 * @param DateTimeImmutable $today Today, at midnight.
+	 *
+	 * @return ReportPeriod The period.
+	 */
+	private static function previousQuarter(DateTimeImmutable $today): ReportPeriod {
+		$startMonth   = ((intdiv(((int)$today->format('n') - 1), 3) * 3) + 1);
+		$quarterStart = $today->setDate((int)$today->format('Y'), $startMonth, 1)->modify('-3 months');
+		$quarterEnd   = $quarterStart->modify('+2 months');
+
+		return new ReportPeriod(from: $quarterStart->format('Y-m-d'), to: $quarterEnd->format('Y-m-t'));
+	}//end previousQuarter()
+
+	/**
+	 * The calendar year before this one.
+	 *
+	 * @param DateTimeImmutable $today Today, at midnight.
+	 *
+	 * @return ReportPeriod The period.
+	 */
+	private static function previousYear(DateTimeImmutable $today): ReportPeriod {
+		$year = ((int)$today->format('Y') - 1);
+
+		return new ReportPeriod(from: $year . '-01-01', to: $year . '-12-31');
+	}//end previousYear()
 
 	/**
 	 * Render the template over the period, as whoever is in the session.
@@ -181,6 +289,7 @@ class ScheduledTemplateReport implements ScheduledTemplateReportInterface {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-scheduled-report-generation
 	 */
+	#[\Override]
 	public function run(array $options, DateTimeImmutable $now): array {
 		$options = self::options(options: $options);
 		$identifier = $options['templateId'];

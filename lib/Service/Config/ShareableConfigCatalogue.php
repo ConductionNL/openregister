@@ -61,6 +61,7 @@ final class ShareableConfigCatalogue implements ShareableConfigCatalogueInterfac
 	 *
 	 * @spec openspec/changes/store-over-federated-config/specs/apphost-store-plane/spec.md#requirement-a-store-must-be-able-to-offer-configuration-not-only-objects
 	 */
+	#[\Override]
 	public function declaredType(string $typeId): ?DeclaredShareableType {
 		$type = $this->registry->get(id: $typeId);
 		if ($type === null) {
@@ -79,6 +80,7 @@ final class ShareableConfigCatalogue implements ShareableConfigCatalogueInterfac
 	 *
 	 * @spec openspec/changes/store-over-federated-config/specs/apphost-store-plane/spec.md#requirement-a-store-must-be-able-to-offer-configuration-not-only-objects
 	 */
+	#[\Override]
 	public function discover(string $topic): array {
 		return $this->federated->discover(topic: $topic);
 	}//end discover()
@@ -93,6 +95,7 @@ final class ShareableConfigCatalogue implements ShareableConfigCatalogueInterfac
 	 *
 	 * @spec openspec/changes/store-over-federated-config/specs/apphost-store-plane/spec.md#requirement-a-store-must-be-able-to-offer-configuration-not-only-objects
 	 */
+	#[\Override]
 	public function fetchBundle(string $repo, string $path): array {
 		return $this->federated->fetchBundle(repo: $repo, path: $path);
 	}//end fetchBundle()
@@ -106,6 +109,7 @@ final class ShareableConfigCatalogue implements ShareableConfigCatalogueInterfac
 	 *
 	 * @spec openspec/changes/store-over-federated-config/specs/apphost-store-plane/spec.md#requirement-a-store-must-be-able-to-offer-configuration-not-only-objects
 	 */
+	#[\Override]
 	public function isSourceAllowed(string $source): bool {
 		return $this->federated->isSourceAllowed(source: $source);
 	}//end isSourceAllowed()
@@ -123,6 +127,7 @@ final class ShareableConfigCatalogue implements ShareableConfigCatalogueInterfac
 	 * @spec openspec/changes/store-over-federated-config/specs/apphost-store-plane/spec.md#requirement-a-configuration-install-must-run-through-its-owning-type
 	 * @spec openspec/changes/store-install-target/specs/apphost-store-plane/spec.md#requirement-an-install-can-go-into-a-target-the-app-declares
 	 */
+	#[\Override]
 	public function install(string $typeId, array $bundle, string $source, ?BundleObjectStamp $stamp = null): array {
 		$prepare = null;
 		if ($stamp !== null) {

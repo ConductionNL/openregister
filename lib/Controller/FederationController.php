@@ -36,7 +36,6 @@ use OCA\OpenRegister\Exception\FederatedShareNotDeliveredException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Exception\ReferentialIntegrityException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Service\Federation\CreatorPropertyFilter;
 use OCA\OpenRegister\Service\Federation\RemoteRecipientGate;
 use OCA\OpenRegister\Service\Federation\ShareCrosses;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -60,6 +59,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
+use OCA\OpenRegister\Kernel\Contracts\Core\SharedObjectPropertiesInterface;
 
 /**
  * Token-scoped federation serving endpoints (read; write-through in a later phase).
@@ -77,6 +77,23 @@ use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
  * @SuppressWarnings(PHPMD.TooManyPublicMethods) One public action per federation route.
  */
 class FederationController extends Controller {
+
+	/**
+	 * The parameters a share create reads, in order, with the value an absent one takes.
+	 *
+	 * @var array<string, string|null>
+	 */
+	private const SHARE_PARAM_DEFAULTS = [
+		'scope'             => 'schema',
+		'register'          => null,
+		'schema'            => null,
+		'objectUri'         => null,
+		'queryFilter'       => null,
+		'permissions'       => 'read',
+		'sharedWith'        => null,
+		'remoteInstanceUrl' => null,
+		'crosses'           => null,
+	];
 
 	/**
 	 * Brute-force throttler action name for failed share-token presentations.
@@ -158,9 +175,9 @@ class FederationController extends Controller {
 	/**
 	 * Keeps an object-scope share to the properties its creator may read.
 	 *
-	 * @var CreatorPropertyFilter
+	 * @var SharedObjectPropertiesInterface
 	 */
-	private readonly CreatorPropertyFilter $creatorProperties;
+	private readonly SharedObjectPropertiesInterface $creatorProperties;
 
 	/**
 	 * Judges the share's recipient by the deny rules, as one more principal (REQ-PCF-001).
@@ -231,20 +248,8 @@ class FederationController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function createShare(): JSONResponse {
-		$params = [
-			'scope' => $this->request->getParam('scope', 'schema'),
-			'register' => $this->request->getParam('register'),
-			'schema' => $this->request->getParam('schema'),
-			'objectUri' => $this->request->getParam('objectUri'),
-			'queryFilter' => $this->request->getParam('queryFilter'),
-			'permissions' => $this->request->getParam('permissions', 'read'),
-			'sharedWith' => $this->request->getParam('sharedWith'),
-			'remoteInstanceUrl' => $this->request->getParam('remoteInstanceUrl'),
-			'crosses' => $this->request->getParam('crosses'),
-		];
-
 		try {
-			$share = $this->shareService->createOutgoingShare(params: $params);
+			$share = $this->shareService->createOutgoingShare(params: $this->shareParams());
 		} catch (\InvalidArgumentException $e) {
 			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
 		} catch (NotAuthorizedException $e) {
@@ -258,6 +263,20 @@ class FederationController extends Controller {
 
 		return new JSONResponse(data: $share, statusCode: Http::STATUS_CREATED);
 	}//end createShare()
+
+	/**
+	 * The share a create request asks for, read from its parameters (`scope` defaults to `schema`, `permissions` to `read`).
+	 *
+	 * @return array<string, mixed> The share parameters for createOutgoingShare().
+	 */
+	private function shareParams(): array {
+		$params = [];
+		foreach (self::SHARE_PARAM_DEFAULTS as $name => $default) {
+			$params[$name] = $this->request->getParam($name, $default);
+		}
+
+		return $params;
+	}//end shareParams()
 
 	/**
 	 * Revoke a federated share.
@@ -402,9 +421,40 @@ class FederationController extends Controller {
 	public function objects(string $shareToken): JSONResponse {
 		$share = $this->resolveAcceptedShare(shareToken: $shareToken);
 		if ($share === null) {
-			return new JSONResponse(data: ['error' => 'Invalid, unaccepted or revoked share'], statusCode: Http::STATUS_FORBIDDEN);
+			return self::shareRefused();
 		}
 
+		try {
+			$objects = $this->servedPage(share: $share);
+		} catch (Throwable $e) {
+			return $this->serverError(log: '[Federation] serve objects failed: ' . self::failureOf(error: $e), error: 'Could not read shared objects');
+		}
+
+		$objects = $this->applyShareVisibility(objects: $objects, share: $share);
+
+		return new JSONResponse(data: ['results' => $objects, 'total' => count($objects)]);
+	}//end objects()
+
+	/**
+	 * One page of the objects in a share's scope, read in the share's serve context.
+	 *
+	 * @param FederatedShare $share The accepted share.
+	 *
+	 * @return array The objects findAll returned, before share visibility is applied.
+	 */
+	private function servedPage(FederatedShare $share): array {
+		$this->setServeContext(share: $share);
+		return $this->objectService->findAll(config: $this->pageConfig(share: $share), _rbac: false, _multitenancy: false);
+	}//end servedPage()
+
+	/**
+	 * The findAll config for one page of a share's objects: its scope plus the request's paging and search.
+	 *
+	 * @param FederatedShare $share The accepted share.
+	 *
+	 * @return array<string, mixed> The config for ObjectService::findAll().
+	 */
+	private function pageConfig(FederatedShare $share): array {
 		$config = $this->buildScopeConfig(share: $share);
 		$config['limit'] = (int)$this->request->getParam('_limit', 50);
 		$config['offset'] = (int)$this->request->getParam('_offset', 0);
@@ -414,19 +464,41 @@ class FederationController extends Controller {
 			$config['search'] = (string)$search;
 		}
 
-		try {
-			$this->setServeContext(share: $share);
-			$objects = $this->objectService->findAll(config: $config, _rbac: false, _multitenancy: false);
-		} catch (Throwable $e) {
-			$this->logger->error('[Federation] serve objects failed: ' . get_class($e) . ': ' . $e->getMessage()
-				. ' @ ' . $e->getFile() . ':' . $e->getLine());
-			return new JSONResponse(data: ['error' => 'Could not read shared objects'], statusCode: Http::STATUS_INTERNAL_SERVER_ERROR);
-		}
+		return $config;
+	}//end pageConfig()
 
-		$objects = $this->applyShareVisibility(objects: $objects, share: $share);
+	/**
+	 * A failure as logged: its class, message and where it was thrown.
+	 *
+	 * @param Throwable $error The failure.
+	 *
+	 * @return string `<class>: <message> @ <file>:<line>`.
+	 */
+	private static function failureOf(Throwable $error): string {
+		return get_class($error) . ': ' . $error->getMessage() . ' @ ' . $error->getFile() . ':' . $error->getLine();
+	}//end failureOf()
 
-		return new JSONResponse(data: ['results' => $objects, 'total' => count($objects)]);
-	}//end objects()
+	/**
+	 * The 403 for a share token that is invalid, not accepted or revoked.
+	 *
+	 * @return JSONResponse The 403 response.
+	 */
+	private static function shareRefused(): JSONResponse {
+		return new JSONResponse(data: ['error' => 'Invalid, unaccepted or revoked share'], statusCode: Http::STATUS_FORBIDDEN);
+	}//end shareRefused()
+
+	/**
+	 * Log a failure and answer it with a 500.
+	 *
+	 * @param string $log   The message for the error log.
+	 * @param string $error The message for the caller.
+	 *
+	 * @return JSONResponse The 500 response.
+	 */
+	private function serverError(string $log, string $error): JSONResponse {
+		$this->logger->error($log);
+		return new JSONResponse(data: ['error' => $error], statusCode: Http::STATUS_INTERNAL_SERVER_ERROR);
+	}//end serverError()
 
 	/**
 	 * Serve a single shared object by id/uuid.
@@ -445,14 +517,13 @@ class FederationController extends Controller {
 	public function object(string $shareToken, string $id): JSONResponse {
 		$share = $this->resolveAcceptedShare(shareToken: $shareToken);
 		if ($share === null) {
-			return new JSONResponse(data: ['error' => 'Invalid, unaccepted or revoked share'], statusCode: Http::STATUS_FORBIDDEN);
+			return self::shareRefused();
 		}
 
 		try {
 			$visible = $this->reachableObject(share: $share, id: $id);
 		} catch (Throwable $e) {
-			$this->logger->error('[Federation] serve object failed: ' . $e->getMessage());
-			return new JSONResponse(data: ['error' => 'Could not read shared object'], statusCode: Http::STATUS_INTERNAL_SERVER_ERROR);
+			return $this->serverError(log: '[Federation] serve object failed: ' . $e->getMessage(), error: 'Could not read shared object');
 		}
 
 		if ($visible === null) {
@@ -488,6 +559,44 @@ class FederationController extends Controller {
 			return new JSONResponse(data: ['error' => 'This share does not cover the object to create'], statusCode: Http::STATUS_FORBIDDEN);
 		}
 
+		return $this->createdObjectResponse(share: $share, data: $data);
+	}//end createObject()
+
+	/**
+	 * Save a new object the share admits and answer with it rendered, or with the failure.
+	 *
+	 * @param FederatedShare       $share The writable share the object is created through.
+	 * @param array<string, mixed> $data  The request body without the token and route.
+	 *
+	 * @return JSONResponse 201 with the object, or 500.
+	 *
+	 * @spec openspec/specs/federation-scope-enforcement/spec.md
+	 */
+	private function createdObjectResponse(FederatedShare $share, array $data): JSONResponse {
+		try {
+			$saved = $this->saveNewObjectInPlace(share: $share, data: $this->newObjectPayload(share: $share, data: $data));
+		} catch (Throwable $e) {
+			return $this->serverError(log: '[Federation] create object failed: ' . $e->getMessage(), error: 'Could not create object');
+		}
+
+		if ($saved === null) {
+			return new JSONResponse(data: ['error' => 'Could not create object'], statusCode: Http::STATUS_INTERNAL_SERVER_ERROR);
+		}
+
+		return new JSONResponse(data: $this->rendered(share: $share, object: $saved), statusCode: Http::STATUS_CREATED);
+	}//end createdObjectResponse()
+
+	/**
+	 * The create payload with the caller's identity stripped and the sharing organisation pinned.
+	 *
+	 * @param FederatedShare       $share The writable share.
+	 * @param array<string, mixed> $data  The caller's payload, route params removed.
+	 *
+	 * @return array<string, mixed> The payload to save as a NEW object.
+	 *
+	 * @spec openspec/specs/federation-scope-enforcement/spec.md
+	 */
+	private function newObjectPayload(FederatedShare $share, array $data): array {
 		// 🔴 STRIP THE CALLER'S IDENTITY. This endpoint CREATES.
 		//
 		// `saveObject()` resolves its target from the payload:
@@ -527,28 +636,53 @@ class FederationController extends Controller {
 		$self['organisation'] = $share->getOrganisation();
 		$data['@self'] = $self;
 
-		try {
-			$saved = $this->objectService->saveObject(
-				object: $data,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $share->getRegister(), schema: $share->getSchema()),
-					actor: new SaveActor(organisation: $share->getOrganisation())
-				),
-				_rbac: false,
-				_multitenancy: false
-			);
-		} catch (Throwable $e) {
-			$this->logger->error('[Federation] create object failed: ' . $e->getMessage());
-			return new JSONResponse(data: ['error' => 'Could not create object'], statusCode: Http::STATUS_INTERNAL_SERVER_ERROR);
-		}
+		return $data;
+	}//end newObjectPayload()
 
+	/**
+	 * Save a new object into the share's register and schema, as the sharing organisation.
+	 *
+	 * Runs without RBAC and without the organisation filter: the share is the
+	 * authorisation, and SaveActor's trusted organisation is the pin that holds.
+	 *
+	 * @param FederatedShare       $share The writable share.
+	 * @param array<string, mixed> $data  The payload from newObjectPayload().
+	 *
+	 * @return ObjectEntity The saved object.
+	 *
+	 * @spec openspec/specs/federation-scope-enforcement/spec.md
+	 */
+	private function saveNewObject(FederatedShare $share, array $data): ObjectEntity {
+		return $this->objectService->saveObject(
+			object: $data,
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: $share->getRegister(), schema: $share->getSchema()),
+				actor: new SaveActor(organisation: $share->getOrganisation())
+			),
+			_rbac: false,
+			_multitenancy: false
+		);
+	}//end saveNewObject()
+
+	/**
+	 * Save a new object and keep it only when it landed in the share's organisation.
+	 *
+	 * @param FederatedShare       $share The writable share.
+	 * @param array<string, mixed> $data  The payload from newObjectPayload().
+	 *
+	 * @return ObjectEntity|null The saved object, or null when it landed elsewhere and was removed.
+	 *
+	 * @spec openspec/specs/federation-scope-enforcement/spec.md
+	 */
+	private function saveNewObjectInPlace(FederatedShare $share, array $data): ?ObjectEntity {
+		$saved = $this->saveNewObject(share: $share, data: $data);
 		if ($saved->getOrganisation() !== $share->getOrganisation()) {
 			$this->removeMisplacedObject(saved: $saved, share: $share);
-			return new JSONResponse(data: ['error' => 'Could not create object'], statusCode: Http::STATUS_INTERNAL_SERVER_ERROR);
+			return null;
 		}
 
-		return new JSONResponse(data: $this->rendered(share: $share, object: $saved), statusCode: Http::STATUS_CREATED);
-	}//end createObject()
+		return $saved;
+	}//end saveNewObjectInPlace()
 
 	/**
 	 * Remove an object a token create stored outside the share's organisation.
@@ -566,15 +700,7 @@ class FederationController extends Controller {
 			['share' => $share->getId(), 'expected' => $share->getOrganisation(), 'stored' => $saved->getOrganisation()]
 		);
 		try {
-			$this->objectService->deleteObject(
-				deletion: new ObjectDeletion(
-					uuid: (string)$saved->getUuid(),
-					target: new ObjectFindTarget(register: $share->getRegister(), schema: $share->getSchema()),
-					reach: fn (string $uuid): bool => $uuid !== '' && $this->reachableEntity(share: $share, id: $uuid) !== null
-				),
-				_rbac: false,
-				_multitenancy: false
-			);
+			$this->deleteInShare(share: $share, uuid: (string)$saved->getUuid());
 		} catch (Throwable $e) {
 			$this->logger->error('[Federation] could not remove a misplaced object: ' . $e->getMessage());
 		}
@@ -600,8 +726,43 @@ class FederationController extends Controller {
 			return $target;
 		}
 
-		$share = $target['share'];
+		try {
+			$saved = $this->updateInShare(target: $target);
+		} catch (Throwable $e) {
+			return $this->serverError(log: '[Federation] update object failed: ' . $e->getMessage(), error: 'Could not update object');
+		}
 
+		return new JSONResponse(data: $this->rendered(share: $target['share'], object: $saved));
+	}//end updateObject()
+
+	/**
+	 * Save the request's payload over the object a write target names, without RBAC or the organisation filter.
+	 *
+	 * @param array{share: FederatedShare, uuid: string} $target The target writableTarget() returned.
+	 *
+	 * @return ObjectEntity The saved object.
+	 */
+	private function updateInShare(array $target): ObjectEntity {
+		$share = $target['share'];
+		return $this->objectService->saveObject(
+			object: $this->updatePayload(share: $share),
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: $share->getRegister(), schema: $share->getSchema()),
+				uuid: $target['uuid']
+			),
+			_rbac: false,
+			_multitenancy: false
+		);
+	}//end updateInShare()
+
+	/**
+	 * The update payload from the request, route params removed and the sharing organisation pinned.
+	 *
+	 * @param FederatedShare $share The writable share.
+	 *
+	 * @return array<string, mixed> The payload to save over the addressed object.
+	 */
+	private function updatePayload(FederatedShare $share): array {
 		$data = (array)$this->request->getParams();
 		unset($data['shareToken'], $data['id'], $data['_route']);
 		// Assigned, as on create: `+` would keep a caller-supplied organisation.
@@ -609,23 +770,8 @@ class FederationController extends Controller {
 		$self['organisation'] = $share->getOrganisation();
 		$data['@self'] = $self;
 
-		try {
-			$saved = $this->objectService->saveObject(
-				object: $data,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $share->getRegister(), schema: $share->getSchema()),
-					uuid: $target['uuid']
-				),
-				_rbac: false,
-				_multitenancy: false
-			);
-		} catch (Throwable $e) {
-			$this->logger->error('[Federation] update object failed: ' . $e->getMessage());
-			return new JSONResponse(data: ['error' => 'Could not update object'], statusCode: Http::STATUS_INTERNAL_SERVER_ERROR);
-		}
-
-		return new JSONResponse(data: $this->rendered(share: $share, object: $saved));
-	}//end updateObject()
+		return $data;
+	}//end updatePayload()
 
 	/**
 	 * Delete a shared object (read-write shares only).
@@ -647,26 +793,36 @@ class FederationController extends Controller {
 			return $target;
 		}
 
-		$share = $target['share'];
 		try {
-			$deleted = $this->objectService->deleteObject(
-				deletion: new ObjectDeletion(
-					uuid: $target['uuid'],
-					target: new ObjectFindTarget(register: $share->getRegister(), schema: $share->getSchema()),
-					reach: fn (string $uuid): bool => $uuid !== '' && $this->reachableEntity(share: $share, id: $uuid) !== null
-				),
-				_rbac: false,
-				_multitenancy: false
-			);
+			$deleted = $this->deleteInShare(share: $target['share'], uuid: $target['uuid']);
 		} catch (ReferentialIntegrityException $e) {
 			return new JSONResponse(data: ['error' => self::blockedDeleteMessage(refusal: $e)], statusCode: Http::STATUS_CONFLICT);
 		} catch (Throwable $e) {
-			$this->logger->error('[Federation] delete object failed: ' . $e->getMessage());
-			return new JSONResponse(data: ['error' => 'Could not delete object'], statusCode: Http::STATUS_INTERNAL_SERVER_ERROR);
+			return $this->serverError(log: '[Federation] delete object failed: ' . $e->getMessage(), error: 'Could not delete object');
 		}
 
 		return new JSONResponse(data: ['deleted' => $deleted]);
 	}//end deleteObject()
+
+	/**
+	 * Delete an object in the share's register and schema, cascading only to objects the share reaches.
+	 *
+	 * @param FederatedShare $share The writable share.
+	 * @param string         $uuid  The uuid of the object to delete.
+	 *
+	 * @return bool Whether the object was deleted.
+	 */
+	private function deleteInShare(FederatedShare $share, string $uuid): bool {
+		return $this->objectService->deleteObject(
+			deletion: new ObjectDeletion(
+				uuid: $uuid,
+				target: new ObjectFindTarget(register: $share->getRegister(), schema: $share->getSchema()),
+				reach: fn (string $id): bool => $id !== '' && $this->reachableEntity(share: $share, id: $id) !== null
+			),
+			_rbac: false,
+			_multitenancy: false
+		);
+	}//end deleteInShare()
 
 	/**
 	 * Whether a share's scope covers an object about to be created.
@@ -749,6 +905,28 @@ class FederationController extends Controller {
 			return new JSONResponse(data: ['error' => 'Invalid share or read-only'], statusCode: Http::STATUS_FORBIDDEN);
 		}
 
+		$target = $this->lookedUpWriteTarget(share: $share, id: $id);
+		if ($target instanceof JSONResponse) {
+			return $target;
+		}
+
+		// The recipient is a principal: a deny on the write verb refuses it, as it would refuse a local caller.
+		if ($this->remoteRecipients->refuses(share: $share, object: $target, verb: $verb) === true) {
+			return new JSONResponse(data: ['error' => 'Not permitted for this recipient'], statusCode: Http::STATUS_FORBIDDEN);
+		}
+
+		return ['share' => $share, 'uuid' => (string) $target->getUuid()];
+	}//end writableTarget()
+
+	/**
+	 * The object a write addresses when the share reaches it, else a 404 (not reached, or no uuid) or a 500 (lookup failed).
+	 *
+	 * @param FederatedShare $share The writable share being served.
+	 * @param string         $id    The object id/uuid taken from the URL.
+	 *
+	 * @return ObjectEntity|JSONResponse The object, or the 404 or 500 response.
+	 */
+	private function lookedUpWriteTarget(FederatedShare $share, string $id): ObjectEntity|JSONResponse {
 		try {
 			$target = $this->reachableEntity(share: $share, id: $id);
 		} catch (Throwable $e) {
@@ -757,18 +935,12 @@ class FederationController extends Controller {
 		}
 
 		// The write names the object the guard checked by its uuid; one without a uuid is not written.
-		$uuid = (string) ($target?->getUuid() ?? '');
-		if ($uuid === '') {
+		if ($target === null || (string) ($target->getUuid() ?? '') === '') {
 			return new JSONResponse(data: ['error' => 'Not found'], statusCode: Http::STATUS_NOT_FOUND);
 		}
 
-		// The recipient is a principal: a deny on the write verb refuses it, as it would refuse a local caller.
-		if ($target !== null && $this->remoteRecipients->refuses(share: $share, object: $target, verb: $verb) === true) {
-			return new JSONResponse(data: ['error' => 'Not permitted for this recipient'], statusCode: Http::STATUS_FORBIDDEN);
-		}
-
-		return ['share' => $share, 'uuid' => $uuid];
-	}//end writableTarget()
+		return $target;
+	}//end lookedUpWriteTarget()
 
 	/**
 	 * The object a single-object call addresses, rendered, when the share reaches it.
@@ -818,8 +990,42 @@ class FederationController extends Controller {
 			return null;
 		}
 
+		$entity = $this->findInShare(share: $share, id: $id);
+		if ($entity === null || $this->shareShows(share: $share, entity: $entity) === false) {
+			return null;
+		}
+
+		return $entity;
+	}//end reachableEntity()
+
+	/**
+	 * Whether a share's query covers a stored object and its visibility keeps it.
+	 *
+	 * @param FederatedShare $share  The share being served.
+	 * @param ObjectEntity   $entity The stored object.
+	 *
+	 * @return bool True when the share shows the object.
+	 */
+	private function shareShows(FederatedShare $share, ObjectEntity $entity): bool {
+		return $this->queryCoversObject(share: $share, entity: $entity) === true
+			&& $this->applyShareVisibility(objects: [$entity], share: $share) !== [];
+	}//end shareShows()
+
+	/**
+	 * The stored object with this id in the share's register and schema, without access control, or null.
+	 *
+	 * @param FederatedShare $share The share being served.
+	 * @param string         $id    The object id/uuid taken from the URL.
+	 *
+	 * @return ObjectEntity|null The object, or null when it does not exist.
+	 *
+	 * @throws Throwable When the lookup itself fails.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 */
+	private function findInShare(FederatedShare $share, string $id): ?ObjectEntity {
 		try {
-			$entity = WriteCause::asLookup(fn () => $this->objectService->find(
+			return WriteCause::asLookup(fn () => $this->objectService->find(
 				id: $id,
 				options: new ObjectFindOptions(register: $share->getRegister(), schema: $share->getSchema()),
 				_rbac: false,
@@ -828,16 +1034,7 @@ class FederationController extends Controller {
 		} catch (DoesNotExistException $e) {
 			return null;
 		}
-
-		if ($entity === null
-			|| $this->queryCoversObject(share: $share, entity: $entity) === false
-			|| $this->applyShareVisibility(objects: [$entity], share: $share) === []
-		) {
-			return null;
-		}
-
-		return $entity;
-	}//end reachableEntity()
+	}//end findInShare()
 
 	/**
 	 * Whether a query-scope share's filter selects the record being addressed.
@@ -873,6 +1070,18 @@ class FederationController extends Controller {
 
 		$this->setServeContext(share: $share);
 
+		return $this->findsObject(config: $config, uuid: $uuid);
+	}//end queryCoversObject()
+
+	/**
+	 * Whether the share's narrowed search returns the object with this uuid.
+	 *
+	 * @param array<string, mixed> $config The search, narrowed to the uuid.
+	 * @param string               $uuid   The object's uuid.
+	 *
+	 * @return bool True when it is among the hits.
+	 */
+	private function findsObject(array $config, string $uuid): bool {
 		foreach ($this->objectService->findAll(config: $config, _rbac: false, _multitenancy: false) as $hit) {
 			if ($uuid !== '' && $hit instanceof ObjectEntity === true && $hit->getUuid() === $uuid) {
 				return true;
@@ -880,7 +1089,7 @@ class FederationController extends Controller {
 		}
 
 		return false;
-	}//end queryCoversObject()
+	}//end findsObject()
 
 	/**
 	 * Whether a query's own `_ids` condition lists the record, by uuid or slug as the search does.
@@ -961,7 +1170,7 @@ class FederationController extends Controller {
 	public function meta(string $shareToken): JSONResponse {
 		$share = $this->resolveAcceptedShare(shareToken: $shareToken);
 		if ($share === null) {
-			return new JSONResponse(data: ['error' => 'Invalid, unaccepted or revoked share'], statusCode: Http::STATUS_FORBIDDEN);
+			return self::shareRefused();
 		}
 
 		return new JSONResponse(
@@ -982,29 +1191,27 @@ class FederationController extends Controller {
 	 * @return FederatedShare|null The share when valid + accepted, else null.
 	 */
 	private function resolveAcceptedShare(string $shareToken): ?FederatedShare {
-		if ($shareToken === '') {
-			$this->registerFailedTokenAttempt();
-			return null;
-		}
-
-		try {
-			$share = $this->shareMapper->findByToken(shareToken: $shareToken);
-		} catch (DoesNotExistException $e) {
-			$this->registerFailedTokenAttempt();
-			return null;
-		} catch (Throwable $e) {
-			$this->logger->warning('[Federation] token lookup failed: ' . $e->getMessage());
-			$this->registerFailedTokenAttempt();
-			return null;
-		}
+		$share = $this->findShareByToken(shareToken: $shareToken);
 
 		// Only outgoing shares are served here, and only once accepted.
-		if ($share->getDirection() !== 'outgoing' || $share->getStatus() === 'revoked' || $share->getStatus() === 'declined') {
+		if ($share === null || self::isLiveOutgoing(share: $share) === false) {
 			$this->registerFailedTokenAttempt();
 			return null;
 		}
 
-		// A share hands out only what its creator still holds, judged on every use.
+		return $this->servableShare(share: $share);
+	}//end resolveAcceptedShare()
+
+	/**
+	 * The share when its creator still holds what it hands out, else null (logged).
+	 *
+	 * Judged on every use, so a share stops serving the moment its creator loses access.
+	 *
+	 * @param FederatedShare $share A live outgoing share.
+	 *
+	 * @return FederatedShare|null The share, or null when it may not be served.
+	 */
+	private function servableShare(FederatedShare $share): ?FederatedShare {
 		$refusal = $this->shareService->servingRefusal(share: $share);
 		if ($refusal !== null) {
 			$this->logger->warning(
@@ -1015,7 +1222,40 @@ class FederationController extends Controller {
 		}
 
 		return $share;
-	}//end resolveAcceptedShare()
+	}//end servableShare()
+
+	/**
+	 * The share a token names, or null when the token is empty, unknown or the lookup fails.
+	 *
+	 * @param string $shareToken The scoped bearer share token.
+	 *
+	 * @return FederatedShare|null The share, whatever its direction or status.
+	 */
+	private function findShareByToken(string $shareToken): ?FederatedShare {
+		if ($shareToken === '') {
+			return null;
+		}
+
+		try {
+			return $this->shareMapper->findByToken(shareToken: $shareToken);
+		} catch (DoesNotExistException $e) {
+			return null;
+		} catch (Throwable $e) {
+			$this->logger->warning('[Federation] token lookup failed: ' . $e->getMessage());
+			return null;
+		}
+	}//end findShareByToken()
+
+	/**
+	 * Whether a share is outgoing and neither revoked nor declined.
+	 *
+	 * @param FederatedShare $share The share a token named.
+	 *
+	 * @return bool True when the share may be served from this side.
+	 */
+	private static function isLiveOutgoing(FederatedShare $share): bool {
+		return $share->getDirection() === 'outgoing' && $share->getStatus() !== 'revoked' && $share->getStatus() !== 'declined';
+	}//end isLiveOutgoing()
 
 	/**
 	 * Record a failed share-token presentation with the brute-force throttler.
@@ -1071,12 +1311,7 @@ class FederationController extends Controller {
 		 * The organisation + confidentiality guards run in PHP (applyShareVisibility).
 		 */
 
-		$filters = [];
-
-		if ($share->getScope() === 'object' && $share->getObjectUri() !== null && $share->getObjectUri() !== '') {
-			// The objectUri stores the object uuid for an object-scope share.
-			$filters['uuid'] = $this->uuidFromUri(uri: $share->getObjectUri());
-		}
+		$filters = $this->objectScopeFilters(share: $share);
 
 		if ($share->getScope() === 'query' && is_array($share->getQueryFilter()) === true) {
 			$filters = array_merge($filters, $share->getQueryFilter());
@@ -1086,6 +1321,22 @@ class FederationController extends Controller {
 
 		return ['filters' => $filters];
 	}//end buildScopeConfig()
+
+	/**
+	 * The uuid filter of an object-scope share; none for any other scope or without an object URI.
+	 *
+	 * @param FederatedShare $share The share.
+	 *
+	 * @return array<string, string> The filters.
+	 */
+	private function objectScopeFilters(FederatedShare $share): array {
+		if ($share->getScope() === 'object' && $share->getObjectUri() !== null && $share->getObjectUri() !== '') {
+			// The objectUri stores the object uuid for an object-scope share.
+			return ['uuid' => $this->uuidFromUri(uri: $share->getObjectUri())];
+		}
+
+		return [];
+	}//end objectScopeFilters()
 
 	/**
 	 * Set the register/schema context on ObjectService for a share.
@@ -1133,34 +1384,72 @@ class FederationController extends Controller {
 	 * @return array<int, array<string, mixed>> The visible records, rendered.
 	 */
 	private function applyShareVisibility(array $objects, FederatedShare $share): array {
-		$org = (string)$share->getOrganisation();
 		$visible = [];
 		foreach ($objects as $object) {
-			if ($object instanceof ObjectEntity === false || (string)$object->getOrganisation() !== $org) {
-				continue;
-			}
-
-			// The recipient is a principal: a deny that takes `read` from it
-			// keeps the object at home (REQ-PCF-001, design D-1).
-			if ($this->remoteRecipients->refuses(share: $share, object: $object, verb: 'read') === true) {
-				continue;
-			}
-
-			$rendered = $this->rendered(share: $share, object: $object);
-			if ($share->getScope() === 'object') {
+			$rendered = $this->visibleRendering(object: $object, share: $share);
+			if ($rendered !== null) {
 				$visible[] = $rendered;
-				continue;
 			}
-
-			if (in_array($this->readConfidentiality(object: $rendered), self::PUBLIC_CONFIDENTIALITY, true) === false) {
-				continue;
-			}
-
-			$visible[] = $rendered;
 		}
 
 		return $visible;
 	}//end applyShareVisibility()
+
+	/**
+	 * One record rendered for the share, or null when the share may not serve it.
+	 *
+	 * @param mixed          $object A record found.
+	 * @param FederatedShare $share  The share being served.
+	 *
+	 * @return array<string, mixed>|null The rendered record, or null.
+	 */
+	private function visibleRendering(mixed $object, FederatedShare $share): ?array {
+		if ($this->sameOrganisation(object: $object, share: $share) === false) {
+			return null;
+		}
+
+		// The recipient is a principal: a deny that takes `read` from it
+		// keeps the object at home (REQ-PCF-001, design D-1).
+		if ($this->remoteRecipients->refuses(share: $share, object: $object, verb: 'read') === true) {
+			return null;
+		}
+
+		$rendered = $this->rendered(share: $share, object: $object);
+		if ($this->confidentialityServes(rendered: $rendered, share: $share) === false) {
+			return null;
+		}
+
+		return $rendered;
+	}//end visibleRendering()
+
+	/**
+	 * Whether the share may serve a record of this confidentiality: an object-scope share serves the one
+	 * object the sharer chose, every other scope only public records.
+	 *
+	 * @param array<string, mixed> $rendered The rendered record.
+	 * @param FederatedShare       $share    The share being served.
+	 *
+	 * @return bool True when the share may serve it.
+	 */
+	private function confidentialityServes(array $rendered, FederatedShare $share): bool {
+		return $share->getScope() === 'object'
+			|| in_array($this->readConfidentiality(object: $rendered), self::PUBLIC_CONFIDENTIALITY, true) === true;
+	}//end confidentialityServes()
+
+	/**
+	 * Whether this is a record whose own organisation field equals the share's (both empty counts as equal).
+	 *
+	 * @param mixed          $object A record found.
+	 * @param FederatedShare $share  The share being served.
+	 *
+	 * @return bool True for a record of the share's organisation.
+	 *
+	 * @psalm-assert-if-true ObjectEntity $object
+	 */
+	private function sameOrganisation(mixed $object, FederatedShare $share): bool {
+		return $object instanceof ObjectEntity
+			&& (string)$object->getOrganisation() === (string)$share->getOrganisation();
+	}//end sameOrganisation()
 
 	/**
 	 * An object as a share serves it: an object-scope share keeps to the properties its creator may read,

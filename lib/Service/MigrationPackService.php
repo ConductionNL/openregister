@@ -79,6 +79,7 @@ class MigrationPackService implements MigrationPackServiceInterface {
 	 *
 	 * @spec openspec/specs/migration-mapping-packs/spec.md
 	 */
+	#[\Override]
 	public function findAll(): array {
 		return $this->mapper->findAll();
 	}//end findAll()
@@ -94,6 +95,7 @@ class MigrationPackService implements MigrationPackServiceInterface {
 	 *
 	 * @spec openspec/specs/migration-mapping-packs/spec.md
 	 */
+	#[\Override]
 	public function find(int $id): MigrationPack {
 		return $this->mapper->find(id: $id);
 	}//end find()
@@ -109,6 +111,7 @@ class MigrationPackService implements MigrationPackServiceInterface {
 	 *
 	 * @spec openspec/specs/migration-mapping-packs/spec.md
 	 */
+	#[\Override]
 	public function findByPackSlug(string $packSlug): MigrationPack {
 		return $this->mapper->findByPackSlug(packSlug: $packSlug);
 	}//end findByPackSlug()
@@ -131,6 +134,7 @@ class MigrationPackService implements MigrationPackServiceInterface {
 	 *
 	 * @spec openspec/specs/migration-mapping-packs/spec.md
 	 */
+	#[\Override]
 	public function create(array $definition, ?string $ownerUid = null): MigrationPack {
 		$this->assertInsertable(definition: $definition);
 
@@ -154,6 +158,7 @@ class MigrationPackService implements MigrationPackServiceInterface {
 	 *
 	 * @spec openspec/specs/migration-mapping-packs/spec.md
 	 */
+	#[\Override]
 	public function seedBuiltin(array $definition): MigrationPack {
 		$this->assertInsertable(definition: $definition);
 
@@ -252,6 +257,7 @@ class MigrationPackService implements MigrationPackServiceInterface {
 	 *
 	 * @spec openspec/specs/migration-mapping-packs/spec.md#the-system-must-validate-migration-pack-definitions-structurally-before-storing-them
 	 */
+	#[\Override]
 	public function revise(int $id, PackRevision $revision): MigrationPack {
 		$definition = $revision->definition;
 		$this->validator->assertValid(definition: $definition);
@@ -281,6 +287,7 @@ class MigrationPackService implements MigrationPackServiceInterface {
 	 *
 	 * @spec openspec/specs/migration-mapping-packs/spec.md#the-system-must-validate-migration-pack-definitions-structurally-before-storing-them
 	 */
+	#[\Override]
 	public function update(int $id, array $definition): MigrationPack {
 		return $this->revise(id: $id, revision: new PackRevision(definition: $definition));
 	}//end update()
@@ -370,6 +377,7 @@ class MigrationPackService implements MigrationPackServiceInterface {
 	 *
 	 * @spec openspec/specs/migration-mapping-packs/spec.md#migration-packs-must-be-manageable-via-admin-gated-rest-crud-with-json-file-importexport
 	 */
+	#[\Override]
 	public function delete(int $id): MigrationPack {
 		$pack = $this->mapper->find(id: $id);
 		if ($pack->getBuiltin() === true) {
@@ -411,6 +419,7 @@ class MigrationPackService implements MigrationPackServiceInterface {
 	 *
 	 * @spec openspec/specs/migration-mapping-packs/spec.md#the-mapping-engine-must-apply-pack-transforms-per-row-and-never-leak-unresolved-references
 	 */
+	#[\Override]
 	public function previewRows(array $definition, array $rows): array {
 		$this->validator->assertValid(definition: $definition);
 
@@ -444,6 +453,7 @@ class MigrationPackService implements MigrationPackServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-pack-changes-must-be-limited-to-administrators-and-logged
 	 */
+	#[\Override]
 	public function importDefinition(array $definition, ?string $ownerUid = null): MigrationPackImportResult {
 		$this->validator->assertValid(definition: $definition);
 

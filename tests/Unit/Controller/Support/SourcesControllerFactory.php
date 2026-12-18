@@ -65,6 +65,7 @@ final class SourcesControllerFactory {
 					pipeline: $pipeline,
 					connectionFactory: $connectionFactory,
 					introspectionService: $introspectionService,
+					queryPreview: new \OCA\OpenRegister\Service\Dbal\QueryPreviewService(connectionFactory: $connectionFactory),
 				),
 				platform: new \OCA\OpenRegister\Controller\Support\SourcesPlatform(
 					config: $config,

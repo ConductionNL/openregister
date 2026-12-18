@@ -29,6 +29,8 @@ use DateTime;
 use Exception;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapper;
+use OCA\OpenRegister\Service\Organisation\OrganisationPlatformServices;
+use OCA\OpenRegister\Service\Organisation\OrganisationUserServices;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCA\OpenRegister\Service\SettingsServiceInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -57,6 +59,8 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\Organisation
  * @uses \OCA\OpenRegister\Service\OrganisationContext
  * @uses \OCA\OpenRegister\Service\Organisation\NewOrganisation
+ * @uses \OCA\OpenRegister\Service\Organisation\OrganisationPlatformServices
+ * @uses \OCA\OpenRegister\Service\Organisation\OrganisationUserServices
  */
 class OrganisationServiceCharacterisationTest extends TestCase {
 
@@ -101,15 +105,19 @@ class OrganisationServiceCharacterisationTest extends TestCase {
 	 */
 	private function service(?SettingsServiceInterface $settings=null): OrganisationService {
 		return new OrganisationService(
-			$this->mapper,
-			$this->userSession,
-			$this->session,
-			$this->config,
-			$this->appConfig,
-			$this->groupManager,
-			$this->userManager,
-			$this->logger,
-			$settings
+			organisationMapper: $this->mapper,
+			users: new OrganisationUserServices(
+				userSession: $this->userSession,
+				session: $this->session,
+				groupManager: $this->groupManager,
+				userManager: $this->userManager
+			),
+			platform: new OrganisationPlatformServices(
+				config: $this->config,
+				appConfig: $this->appConfig,
+				logger: $this->logger,
+				settingsService: $settings
+			)
 		);
 	}//end service()
 
@@ -383,6 +391,7 @@ class OrganisationServiceCharacterisationTest extends TestCase {
 			[
 				['openregister_active_organisation_alice', $entry],
 				['openregister_active_organisation_timestamp_alice', $timestamp],
+				['user_id', 'alice'],
 			]
 		);
 		$this->config->method('getUserValue')->willReturn('');

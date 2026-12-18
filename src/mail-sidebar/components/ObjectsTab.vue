@@ -1,9 +1,10 @@
 <template>
-	<section
-		class="or-tab-objects"
-		:aria-label="t('openregister', 'Connected to')">
+	<section class="or-tab-objects" :aria-label="t('openregister', 'Connected to')">
 		<h4 class="or-mail-panel__section-title">
-			{{ t('openregister', 'Connected to') }}<span v-if="objects.length > 0" class="or-mail-panel__count"> · {{ objects.length }}</span>
+			{{ t('openregister', 'Connected to')
+			}}<span v-if="objects.length > 0" class="or-mail-panel__count">
+				· {{ objects.length }}</span
+			>
 		</h4>
 		<div v-if="loading" class="or-tab-loading">
 			<NcLoadingIcon :size="20" />
@@ -88,13 +89,33 @@ function addedToText(name) {
  * @return {{register: *, schema: *, objectId: *}|null} The target, or null when the object lacks its register, schema or id
  */
 function uploadTargetOf(obj) {
-	const register = obj.register
-	const schema = obj.schemaId || obj.schema
-	const objectId = obj.id || obj.uuid
-	if (!register || !schema || !objectId) {
-		return null
+	const target = {
+		register: obj.register,
+		schema: obj.schemaId || obj.schema,
+		objectId: obj.id || obj.uuid,
 	}
-	return { register, schema, objectId }
+	return Object.values(target).every(Boolean) ? target : null
+}
+
+/**
+ * A name as the card shows it: OR sometimes derives it as a JSON-encoded
+ * locale map (e.g. `{"nl":"…"}`), whose first text is the readable name.
+ *
+ * @param {unknown} raw The name
+ * @return {unknown} The first string value of the map, else the name itself
+ */
+function unwrapLocaleMap(raw) {
+	if (typeof raw !== 'string' || !raw.startsWith('{')) {
+		return raw
+	}
+	try {
+		const values = Object.values(JSON.parse(raw)).filter(
+			(v) => typeof v === 'string',
+		)
+		return values.length > 0 ? values[0] : raw
+	} catch {
+		return raw // not JSON
+	}
 }
 
 export default {
@@ -153,7 +174,9 @@ export default {
 		 */
 		kindOf(obj) {
 			const name = this.kindNames?.[obj?.schemaId]
-			return typeof name === 'string' && name.trim() !== '' ? name.trim() : String(obj?.schema ?? '')
+			return typeof name === 'string' && name.trim() !== ''
+				? name.trim()
+				: String(obj?.schema ?? '')
 		},
 
 		/**
@@ -182,7 +205,7 @@ export default {
 		 * @spec openspec/specs/mail-sidebar/spec.md
 		 */
 		nameOf(uid) {
-			return uid ? (this.names[uid] || '') : ''
+			return uid ? this.names[uid] || '' : ''
 		},
 
 		/**
@@ -194,7 +217,9 @@ export default {
 		 * @spec openspec/specs/mail-sidebar/spec.md
 		 */
 		async addAttachment(attachment, uuid) {
-			const obj = this.objects.find((candidate) => !uuid || candidate.uuid === uuid)
+			const obj = this.objects.find(
+				(candidate) => !uuid || candidate.uuid === uuid,
+			)
 			if (!obj) return
 			await this.uploadDroppedAttachment(JSON.stringify(attachment), obj)
 		},
@@ -228,7 +253,12 @@ export default {
 		 */
 		async mailSubject() {
 			try {
-				const response = await axios.get(generateUrl('/apps/mail/api/messages/{id}/body', { id: this.messageId }), { timeout: 10000 })
+				const response = await axios.get(
+					generateUrl('/apps/mail/api/messages/{id}/body', {
+						id: this.messageId,
+					}),
+					{ timeout: 10000 },
+				)
 				const envelope = response.data?.data || response.data
 				return envelope?.subject || ''
 			} catch {
@@ -245,7 +275,10 @@ export default {
 		 */
 		async unlinkNow(uuid) {
 			try {
-				const base = generateUrl('/apps/openregister/api/v1/objects/{uuid}/_linked/mail', { uuid })
+				const base = generateUrl(
+					'/apps/openregister/api/v1/objects/{uuid}/_linked/mail',
+					{ uuid },
+				)
 				await axios.delete(`${base}/${this.accountId}/${this.messageId}`)
 				this.loadObjects()
 				return true
@@ -263,18 +296,7 @@ export default {
 		 * @spec openspec/specs/mail-sidebar/spec.md
 		 */
 		displayName(obj) {
-			const raw = obj.name || obj.uuid || ''
-			if (typeof raw === 'string' && raw.startsWith('{')) {
-				try {
-					const values = Object.values(JSON.parse(raw)).filter(
-						(v) => typeof v === 'string',
-					)
-					if (values.length > 0) return values[0]
-				} catch {
-					// not JSON — fall through to the raw value
-				}
-			}
-			return raw
+			return unwrapLocaleMap(obj.name || obj.uuid || '')
 		},
 
 		/**
@@ -350,6 +372,17 @@ export default {
 		},
 
 		/**
+		 * Say removing the connection failed, and log why.
+		 *
+		 * @param {Error} err What went wrong
+		 * @return {void}
+		 */
+		showUnlinkFailure(err) {
+			showError(t('openregister', 'Failed to remove connection'))
+			console.error('[ObjectsTab] Unlink failed:', err)
+		},
+
+		/**
 		 * Say the connection was removed, close the dialog and reload.
 		 *
 		 * @return {void}
@@ -365,9 +398,7 @@ export default {
 		 */
 		async loadObjects() {
 			if (!this.accountId || !this.messageId) {
-				this.objects = []
-				this.$emit('count', 0)
-				this.$emit('objects', [])
+				this.showNoMessage()
 				return
 			}
 
@@ -378,11 +409,31 @@ export default {
 				this.showLoadFailure(err)
 			} finally {
 				this.loading = false
-				this.$emit('count', this.objects.length)
-				this.$emit('objects', this.namedObjects())
-				this.resolveNames()
-				this.loadDetails()
+				this.showLoaded()
 			}
+		},
+
+		/**
+		 * No message is open: show and announce no objects.
+		 *
+		 * @return {void}
+		 */
+		showNoMessage() {
+			this.objects = []
+			this.$emit('count', 0)
+			this.$emit('objects', [])
+		},
+
+		/**
+		 * Announce the loaded objects, then read their handlers' names and details.
+		 *
+		 * @return {void}
+		 */
+		showLoaded() {
+			this.$emit('count', this.objects.length)
+			this.$emit('objects', this.namedObjects())
+			this.resolveNames()
+			this.loadDetails()
 		},
 
 		/**
@@ -405,23 +456,49 @@ export default {
 		 * @spec openspec/specs/mail-sidebar/spec.md
 		 */
 		async loadDetails() {
-			await Promise.all(this.objects.map(async (obj) => {
-				const target = uploadTargetOf(obj)
-				if (!target) return
-				try {
-					const response = await axios.get(generateUrl('/apps/openregister/api/v1/objects/{register}/{schema}/{uuid}', {
-						register: target.register,
-						schema: target.schema,
-						uuid: target.objectId,
-					}), { params: { _extend: 'status' } })
-					if (response.data && typeof response.data === 'object') {
-						this.details = { ...this.details, [obj.uuid]: response.data }
-						this.resolveNames([response.data])
-					}
-				} catch {
-					// The lookup's row stays what the card shows.
-				}
-			}))
+			await Promise.all(this.objects.map((obj) => this.loadDetail(obj)))
+		},
+
+		/**
+		 * Read one connected item as an object with its status extended. An item
+		 * without register, schema or id, or a failed read, keeps the lookup's row.
+		 *
+		 * @param {object} obj The connected item.
+		 * @return {Promise<void>}
+		 */
+		async loadDetail(obj) {
+			const target = uploadTargetOf(obj)
+			if (!target) return
+			try {
+				const response = await axios.get(
+					generateUrl(
+						'/apps/openregister/api/v1/objects/{register}/{schema}/{uuid}',
+						{
+							register: target.register,
+							schema: target.schema,
+							uuid: target.objectId,
+						},
+					),
+					{ params: { _extend: 'status' } },
+				)
+				this.keepDetail(obj, response.data)
+			} catch {
+				// The lookup's row stays what the card shows.
+			}
+		},
+
+		/**
+		 * Keep what an item's read answered, when it is an object.
+		 *
+		 * @param {object} obj The connected item.
+		 * @param {unknown} data The answer.
+		 * @return {void}
+		 */
+		keepDetail(obj, data) {
+			if (data && typeof data === 'object') {
+				this.details = { ...this.details, [obj.uuid]: data }
+				this.resolveNames([data])
+			}
 		},
 
 		/**
@@ -475,8 +552,7 @@ export default {
 				await axios.delete(this.unlinkUrl(obj))
 				this.showUnlinked()
 			} catch (err) {
-				showError(t('openregister', 'Failed to remove connection'))
-				console.error('[ObjectsTab] Unlink failed:', err)
+				this.showUnlinkFailure(err)
 			} finally {
 				this.removing = false
 			}
@@ -582,9 +658,7 @@ async function downloadAttachment(attachment) {
 		credentials: 'same-origin',
 	})
 	if (!response.ok) {
-		throw new Error(
-			`Attachment download failed with status ${response.status}`,
-		)
+		throw new Error(`Attachment download failed with status ${response.status}`)
 	}
 	const blob = await response.blob()
 	return attachmentFile(attachment, blob)
@@ -599,8 +673,7 @@ async function downloadAttachment(attachment) {
  * @return {File} The file
  */
 function attachmentFile(attachment, blob) {
-	const fileName =
-		attachment.fileName || `attachment-${attachment.attachmentId}`
+	const fileName = attachment.fileName || `attachment-${attachment.attachmentId}`
 	return new File([blob], fileName, {
 		type: attachment.mime || blob.type || 'application/octet-stream',
 	})

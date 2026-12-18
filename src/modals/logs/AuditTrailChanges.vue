@@ -242,16 +242,12 @@ export default {
 		 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-must-use-cryptographic-hash-chaining
 		 */
 		getChangeType(change) {
-			if (!Object.hasOwn(change, 'old') && Object.hasOwn(change, 'new')) {
-				return 'added'
+			const hasOld = Object.hasOwn(change, 'old')
+			const hasNew = Object.hasOwn(change, 'new')
+			if (hasOld !== hasNew) {
+				return hasNew ? 'added' : 'removed'
 			}
-			if (Object.hasOwn(change, 'old') && !Object.hasOwn(change, 'new')) {
-				return 'removed'
-			}
-			if (change.old !== change.new) {
-				return 'modified'
-			}
-			return 'unchanged'
+			return change.old !== change.new ? 'modified' : 'unchanged'
 		},
 
 		/**

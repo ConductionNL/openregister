@@ -31,6 +31,9 @@ use ReflectionClass;
  * @covers \OCA\OpenRegister\Db\PlatformMapperRegistrar
  * @covers \OCA\OpenRegister\Db\PlatformMapperBindings
  * @uses   \OCA\OpenRegister\Db\DbRegistrar
+ * @covers \OCA\OpenRegister\Db\ServiceAliases
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses \OCA\OpenRegister\Kernel\Compat\DirectServiceAliases
  */
 final class AreaMapperRegistrarsTest extends TestCase {
 

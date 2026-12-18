@@ -207,6 +207,7 @@ interface RegisterInterface extends JsonSerializable {
 	 *     deleted: null|string
 	 * }
 	 */
+	#[\Override]
 	public function jsonSerialize(): array;
 
 	/**

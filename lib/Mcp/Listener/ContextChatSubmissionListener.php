@@ -60,9 +60,12 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Exception\AuthorizationUnresolvableException;
-use OCA\OpenRegister\Service\Deferral\ListenerDeferralInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ContextChatObjectListenerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ListenerDeferralInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
+use OCA\OpenRegister\Service\Deferral\DeferralOptions;
+use OCA\OpenRegister\Kernel\Contracts\Core\DeferredEntry;
 use OCA\OpenRegister\Service\Object\GroupRuleRequest;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCP\ContextChat\ContentItem;
 use OCP\ContextChat\IContentManager;
 use OCP\EventDispatcher\Event;
@@ -78,7 +81,7 @@ use Throwable;
  *
  * @spec openspec/specs/context-chat-provider/spec.md
  */
-class ContextChatSubmissionListener implements IEventListener, ContextChatSubmissionListenerInterface {
+class ContextChatSubmissionListener implements IEventListener, ContextChatSubmissionListenerInterface, ContextChatObjectListenerInterface {
 
 	/**
 	 * Request-scoped cache of "seen" (logged in at least once) user ids,
@@ -149,7 +152,7 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 	 * as those servers do; see the fleet note in ContextChatReindexCommand.
 	 *
 	 * @param ContextChatSubmissionServices $services          Container, schema lookup, user manager and logger.
-	 * @param PermissionHandlerInterface    $permissionHandler RBAC evaluator, used for the publication predicate + audience.
+	 * @param ObjectAccessInterface         $permissionHandler RBAC evaluator (Core's object-access port), used for the publication predicate + audience.
 	 *
 	 * @return void
 	 *
@@ -157,7 +160,7 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 	 */
 	public function __construct(
 		ContextChatSubmissionServices $services,
-		private readonly PermissionHandlerInterface $permissionHandler,
+		private readonly ObjectAccessInterface $permissionHandler,
 	) {
 		$this->container = $services->container;
 		$this->schemaMapper = $services->schemaMapper;
@@ -205,6 +208,7 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 	 *
 	 * @spec openspec/specs/context-chat-provider/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		try {
 			if ($this->deferral !== null && $this->deferral->isDeferralEnabled() === true) {
@@ -212,20 +216,7 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 				return;
 			}
 
-			if ($event instanceof ObjectDeletedEvent) {
-				$this->remove(object: $event->getObject());
-				return;
-			}
-
-			if ($event instanceof ObjectCreatedEvent) {
-				$this->submitIfEligible(object: $event->getObject());
-				return;
-			}
-
-			if ($event instanceof ObjectUpdatedEvent) {
-				$this->submitIfEligible(object: $event->getNewObject());
-				return;
-			}
+			$this->processNow(event: $event);
 		} catch (Throwable $e) {
 			// Context Chat submission must never break the write it observes.
 			$this->logger->warning(
@@ -256,15 +247,7 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-post-event-object-listeners-must-defer-heavy-work-through-the-existing-deferral-contract
 	 */
 	private function deferEvent(Event $event): void {
-		$object = null;
-		if ($event instanceof ObjectCreatedEvent || $event instanceof ObjectDeletedEvent) {
-			$object = $event->getObject();
-		}
-
-		if ($event instanceof ObjectUpdatedEvent) {
-			$object = $event->getNewObject();
-		}
-
+		$object = self::objectOf(event: $event);
 		if ($object === null) {
 			return;
 		}
@@ -275,12 +258,61 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 			return;
 		}
 
-		$this->deferral?->defer(
-			jobClass: IntegrationsJobHandlesInterface::CONTEXT_CHAT_SUBMISSION,
-			entry: ['uuid' => $uuid, 'schemaId' => (string)$object->getSchema()],
-			dedupeKey: $uuid
+		$this->deferral?->deferEntry(
+			deferred: new DeferredEntry(
+				jobClass: IntegrationsJobHandlesInterface::CONTEXT_CHAT_SUBMISSION,
+				entry: ['uuid' => $uuid, 'schemaId' => (string)$object->getSchema()]
+			),
+			options: new DeferralOptions(dedupeKey: $uuid)
 		);
 	}//end deferEvent()
+
+	/**
+	 * Submit or remove the object of a lifecycle event right away.
+	 *
+	 * A delete removes the object's content; a create or update submits the
+	 * object when it is eligible. Any other event is ignored.
+	 *
+	 * @param Event $event Inbound dispatcher event.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/context-chat-provider/spec.md
+	 */
+	private function processNow(Event $event): void {
+		$object = self::objectOf(event: $event);
+		if ($object === null) {
+			return;
+		}
+
+		if ($event instanceof ObjectDeletedEvent) {
+			$this->remove(object: $object);
+			return;
+		}
+
+		$this->submitIfEligible(object: $object);
+	}//end processNow()
+
+	/**
+	 * The object a lifecycle event is about: the new state for an update.
+	 *
+	 * @param Event $event Inbound dispatcher event.
+	 *
+	 * @return ObjectEntity|null The object, or null for an event that is no object lifecycle event.
+	 *
+	 * @spec openspec/specs/context-chat-provider/spec.md
+	 */
+	private static function objectOf(Event $event): ?ObjectEntity {
+		if ($event instanceof ObjectUpdatedEvent) {
+			return $event->getNewObject();
+		}
+
+		if ($event instanceof ObjectCreatedEvent || $event instanceof ObjectDeletedEvent) {
+			return $event->getObject();
+		}
+
+		return null;
+	}//end objectOf()
 
 	/**
 	 * Submit an object's content when its schema is opted in AND it
@@ -296,6 +328,7 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 	 * @spec openspec/specs/context-chat-provider/spec.md#requirement-only-opted-in-published-objects-are-submitted-to-context-chat
 	 * @spec openspec/specs/context-chat-provider/spec.md#requirement-only-opted-in-published-objects-are-submitted-to-context-chat
 	 */
+	#[\Override]
 	public function submitIfEligible(ObjectEntity $object, ?Schema $schema = null): bool {
 		$schema = ($schema ?? $this->resolveSchema(object: $object));
 		if ($schema === null || $schema->isContextChatIndexingEnabled() === false) {
@@ -329,6 +362,7 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 	 *
 	 * @spec openspec/specs/context-chat-provider/spec.md#requirement-only-opted-in-published-objects-are-submitted-to-context-chat
 	 */
+	#[\Override]
 	public function remove(ObjectEntity $object, ?Schema $schema = null): void {
 		$schema = ($schema ?? $this->resolveSchema(object: $object));
 		if ($schema === null || $schema->isContextChatIndexingEnabled() === false) {

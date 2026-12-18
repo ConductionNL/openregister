@@ -77,6 +77,7 @@ class TaskVtodoWriteBackListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-unauthorized-write-back-is-undone-and-explained
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof CalendarObjectUpdatedEvent) {
 			$this->onUpdated(event: $event);

@@ -39,6 +39,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
+use OCA\OpenRegister\Service\Organisation\OrganisationPlatformServices;
+use OCA\OpenRegister\Service\Organisation\OrganisationUserServices;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\OrganisationControllerFactory;
 use OCA\OpenRegister\Controller\OrganisationController;
 use OCA\OpenRegister\Db\Organisation;
@@ -162,13 +164,17 @@ class UserOrganisationRelationshipTest extends TestCase {
 		// Create service instance with mocked dependencies.
 		$this->organisationService = new OrganisationService(
 			organisationMapper: $this->organisationMapper,
-			userSession: $this->userSession,
-			session: $this->session,
-			config: $this->config,
-			appConfig: $this->appConfig,
-			groupManager: $this->groupManager,
-			userManager: $this->userManager,
-			logger: $this->logger
+			users: new OrganisationUserServices(
+				userSession: $this->userSession,
+				session: $this->session,
+				groupManager: $this->groupManager,
+				userManager: $this->userManager
+			),
+			platform: new OrganisationPlatformServices(
+				config: $this->config,
+				appConfig: $this->appConfig,
+				logger: $this->logger
+			)
 		);
 
 		// Create controller instance with mocked dependencies.

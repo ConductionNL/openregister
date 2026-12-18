@@ -90,6 +90,7 @@ class HandoffAnnotationValidator implements HandoffAnnotationValidatorInterface 
 	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Requirement: `x-openregister-handoff` declarative dialect)
 	 */
+	#[\Override]
 	public function validate(array $schema): array {
 		if (isset($schema['x-openregister-handoff']) === false) {
 			return [];

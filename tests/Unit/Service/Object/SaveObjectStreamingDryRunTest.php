@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use ReflectionProperty;
+use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
 
 /**
  * `saveObject()` is the stub; the loop, the dry-run marker and the verdict routing are real.
@@ -53,6 +54,8 @@ use ReflectionProperty;
  * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
  * @uses \OCA\OpenRegister\Contract\SaveActor
  * @uses \OCA\OpenRegister\Contract\SavePolicy
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards
  */
 class SaveObjectStreamingDryRunTest extends TestCase {
 
@@ -82,8 +85,8 @@ class SaveObjectStreamingDryRunTest extends TestCase {
 
 		$call = 0;
 		$handler->method('saveObject')->willReturnCallback(
-			function (array $data, $options, bool $rbac = true, bool $multitenancy = true, bool $persist = true) use ($handler, $previewing, $slot, $verdicts, &$call): ObjectEntity {
-				$this->seen[] = ['persist' => $persist, 'previewing' => $previewing->getValue($handler)];
+			function (array $data, $options, ObjectSaveGuards $guards = new ObjectSaveGuards()) use ($handler, $previewing, $slot, $verdicts, &$call): ObjectEntity {
+				$this->seen[] = ['persist' => $guards->persist, 'previewing' => $previewing->getValue($handler)];
 				if (($data['title'] ?? '') === 'bad') {
 					throw new ValidationException('title is not valid');
 				}

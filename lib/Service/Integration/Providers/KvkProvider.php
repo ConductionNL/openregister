@@ -122,6 +122,7 @@ class KvkProvider extends AbstractIntegrationProvider implements KvkLookupInterf
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'kvk';
 	}//end getId()
@@ -131,6 +132,7 @@ class KvkProvider extends AbstractIntegrationProvider implements KvkLookupInterf
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getLabel(): string {
 		return $this->l10n->t('KvK company register');
 	}//end getLabel()
@@ -140,6 +142,7 @@ class KvkProvider extends AbstractIntegrationProvider implements KvkLookupInterf
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return 'OfficeBuilding';
 	}//end getIcon()
@@ -196,6 +199,7 @@ class KvkProvider extends AbstractIntegrationProvider implements KvkLookupInterf
 	 *
 	 * @spec openspec/changes/archive/2026-10-05-integration-kvk-opencorporates/tasks.md
 	 */
+	#[\Override]
 	public function lookupByKvkNumber(string $kvkNumber): array {
 		$kvkNumber = trim($kvkNumber);
 		if ($kvkNumber === '') {
@@ -226,6 +230,7 @@ class KvkProvider extends AbstractIntegrationProvider implements KvkLookupInterf
 	 *
 	 * @spec openspec/changes/archive/2026-10-05-integration-kvk-opencorporates/tasks.md
 	 */
+	#[\Override]
 	public function searchCompanies(CompanySearch $search): array {
 		$run = $search->run(operation: 'KvkProvider::searchCompanies');
 		if ($this->answersFromMockRegister() === true) {

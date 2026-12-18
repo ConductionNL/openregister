@@ -57,6 +57,7 @@ final class WebhookRequestInterceptionListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md#request-interception-must-support-pre-event-webhooks
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectWriteRequestEvent) === false) {
 			return;

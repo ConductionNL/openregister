@@ -36,6 +36,7 @@ use ReflectionNamedType;
  * The read bundle types the port, and Files answers it with the same mapper.
  *
  * @covers \OCA\OpenRegister\Service\File\ReadFileSources
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ReadFileSourcesPortTest extends TestCase {
 

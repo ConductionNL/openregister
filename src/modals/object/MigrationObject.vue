@@ -423,12 +423,7 @@ import { n, t } from './l10n.js'
 
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
-import {
-	NcButton,
-	NcLoadingIcon,
-	NcNoteCard,
-	NcSelect,
-} from '@nextcloud/vue'
+import { NcButton, NcLoadingIcon, NcNoteCard, NcSelect } from '@nextcloud/vue'
 import ArrowLeft from 'vue-material-design-icons/ArrowLeft.vue'
 import ArrowRight from 'vue-material-design-icons/ArrowRight.vue'
 // Icons
@@ -452,19 +447,32 @@ import { failedTransfer } from './transferResult.js'
  * @throws {Error} With the server's error when the migration is refused
  */
 async function postMigration(request) {
-	const response = await fetch('/index.php/apps/openregister/api/v1/migrate', withRequestToken({
-		method: 'POST',
-		headers: {
-			'Content-Type': 'application/json',
-		},
-		body: JSON.stringify(request),
-	}))
+	const response = await fetch(
+		'/index.php/apps/openregister/api/v1/migrate',
+		withRequestToken({
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/json',
+			},
+			body: JSON.stringify(request),
+		}),
+	)
 
 	const result = await response.json().catch(() => ({}))
 	if (!response.ok) {
 		throw new Error(result.error)
 	}
 	return result
+}
+
+/**
+ * Per wizard step, whether it is complete so "next" may leave it: step 1
+ * needs a selection, step 2 a target register and schema. The mapping step
+ * (3) and the report (4) have no "next".
+ */
+const STEP_COMPLETE = {
+	1: (vm) => vm.selectedObjects.length > 0,
+	2: (vm) => Boolean(vm.targetRegister && vm.targetSchema),
 }
 
 export default {
@@ -590,10 +598,9 @@ export default {
 		 * @spec exclude Wizard forward-navigation guard across migration steps; UI step plumbing.
 		 */
 		nextStep() {
-			if (this.step === 1 && this.selectedObjects.length > 0) {
-				this.step = 2
-			} else if (this.step === 2 && this.targetRegister && this.targetSchema) {
-				this.step = 3
+			const canLeave = STEP_COMPLETE[this.step]
+			if (canLeave && canLeave(this)) {
+				this.step++
 			}
 		},
 
@@ -699,7 +706,15 @@ export default {
 
 			// Make sure our mapping is up to date before sending
 			this.convertUIToMapping()
+			await this.submitMigration()
+		},
 
+		/**
+		 * Send the migration and show its report, or the failure.
+		 *
+		 * @return {Promise<void>}
+		 */
+		async submitMigration() {
 			this.loading = true
 			try {
 				this.migrationResult = await postMigration(this.migrationRequest())

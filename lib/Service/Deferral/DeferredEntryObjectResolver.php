@@ -72,53 +72,91 @@ class DeferredEntryObjectResolver implements DeferredEntryObjectResolverInterfac
 	 *                           has been soft-deleted (stale no-op signal).
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
+	#[\Override]
 	public function resolve(array $entry): ?ObjectEntity {
 		$uuid = $this->nonEmptyString(value: ($entry['uuid'] ?? null));
 		if ($uuid === null) {
 			return null;
 		}
 
-		try {
-			$object = WriteCause::asLookup(fn () => $this->objectService->find(
-				id: $uuid,
-				options: new ObjectFindOptions(
-					register: $this->nonEmptyString(value: ($entry['register'] ?? null)),
-					schema: $this->nonEmptyString(value: ($entry['schema'] ?? null)),
-					render: false
-				),
-				_rbac: false,
-				_multitenancy: false
-			));
-		} catch (\Throwable $e) {
-			$this->logger->info(
-				message: '[DeferredEntryObjectResolver] Object no longer resolvable — stale entry skipped',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'uuid' => $uuid,
-					'error' => $e->getMessage(),
-				]
-			);
-			return null;
-		}//end try
-
-		if ($object === null) {
-			return null;
-		}
-
-		// Soft-deleted objects are stale for deferred side effects: the
-		// delete path already ran its inline cleanup (e.g. translation
-		// purge) and re-projecting/notifying would resurrect state.
-		$deleted = ($object->getDeleted() ?? []);
-		if (count($deleted) > 0) {
+		$object = $this->findQuietly(uuid: $uuid, entry: $entry);
+		if ($object === null || $this->isSoftDeleted(object: $object) === true) {
 			return null;
 		}
 
 		return $object;
 	}//end resolve()
+
+	/**
+	 * Look the entry's object up without RBAC or multitenancy, logging and
+	 * swallowing any failure.
+	 *
+	 * @param string               $uuid  Object UUID from the entry.
+	 * @param array<string, mixed> $entry Entry carrying optional `register` and `schema`.
+	 *
+	 * @return ObjectEntity|null The entity, or null when it cannot be resolved.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 */
+	private function findQuietly(string $uuid, array $entry): ?ObjectEntity {
+		$options = $this->findOptions(entry: $entry);
+
+		try {
+			return WriteCause::asLookup(fn () => $this->objectService->find(
+				id: $uuid,
+				options: $options,
+				_rbac: false,
+				_multitenancy: false
+			));
+		} catch (\Throwable $e) {
+			$this->logStale(uuid: $uuid, error: $e);
+			return null;
+		}
+	}//end findQuietly()
+
+	/**
+	 * Unrendered find options scoped to the entry's register and schema, when given.
+	 *
+	 * @param array<string, mixed> $entry Entry carrying optional `register` and `schema`.
+	 *
+	 * @return ObjectFindOptions The lookup options.
+	 */
+	private function findOptions(array $entry): ObjectFindOptions {
+		return new ObjectFindOptions(
+			register: $this->nonEmptyString(value: ($entry['register'] ?? null)),
+			schema: $this->nonEmptyString(value: ($entry['schema'] ?? null)),
+			render: false
+		);
+	}//end findOptions()
+
+	/**
+	 * Log that an entry's object could not be resolved and is skipped.
+	 *
+	 * @param string     $uuid  Object UUID from the entry.
+	 * @param \Throwable $error The lookup failure.
+	 *
+	 * @return void
+	 */
+	private function logStale(string $uuid, \Throwable $error): void {
+		$this->logger->info(
+			message: '[DeferredEntryObjectResolver] Object no longer resolvable — stale entry skipped',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $uuid, 'error' => $error->getMessage()]
+		);
+	}//end logStale()
+
+	/**
+	 * Whether an object is soft-deleted. Soft-deleted objects are stale for
+	 * deferred side effects: the delete path already ran its inline cleanup
+	 * (e.g. translation purge) and re-projecting/notifying would resurrect state.
+	 *
+	 * @param ObjectEntity $object The resolved entity.
+	 *
+	 * @return bool True when the object carries a non-empty deleted marker.
+	 */
+	private function isSoftDeleted(ObjectEntity $object): bool {
+		return count($object->getDeleted() ?? []) > 0;
+	}//end isSoftDeleted()
 
 	/**
 	 * Normalise a raw entry field to a non-empty string or null.

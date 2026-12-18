@@ -57,6 +57,7 @@ final class LazySchemaCatalog implements SchemaCatalogInterface {
 	 *
 	 * @spec exclude ADR-011 constructor aggregate, container plumbing with no behaviour of its own
 	 */
+	#[\Override]
 	public function registers(): RegisterMapperInterface {
 		return $this->container->get(RegisterMapperInterface::class);
 	}//end registers()
@@ -68,6 +69,7 @@ final class LazySchemaCatalog implements SchemaCatalogInterface {
 	 *
 	 * @spec exclude ADR-011 constructor aggregate, container plumbing with no behaviour of its own
 	 */
+	#[\Override]
 	public function schemas(): SchemaMapperInterface {
 		return $this->container->get(SchemaMapperInterface::class);
 	}//end schemas()
@@ -79,6 +81,7 @@ final class LazySchemaCatalog implements SchemaCatalogInterface {
 	 *
 	 * @spec exclude ADR-011 constructor aggregate, container plumbing with no behaviour of its own
 	 */
+	#[\Override]
 	public function tables(): MagicMapperInterface {
 		return $this->container->get(MagicMapperInterface::class);
 	}//end tables()

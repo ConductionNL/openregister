@@ -169,21 +169,7 @@ final class LifecycleEdgeResolver {
 	 *                               `matchIfEmpty` names a value for that definition property.
 	 */
 	private function wantedValues(array $edges, array $data): array {
-		$wanted = [];
-		$ifEmpty = (array)($edges['matchIfEmpty'] ?? []);
-		foreach ((array)($edges['match'] ?? []) as $definitionProperty => $objectProperty) {
-			$value = ($data[(string)$objectProperty] ?? '');
-			if (is_scalar($value) === false) {
-				$value = '';
-			}
-
-			if ($value === '' && is_scalar($ifEmpty[$definitionProperty] ?? null) === true) {
-				$value = $ifEmpty[$definitionProperty];
-			}
-
-			$wanted[(string)$definitionProperty] = $value;
-		}
-
+		$wanted = $this->matchedValues(edges: $edges, data: $data);
 		foreach ((array)($edges['where'] ?? []) as $definitionProperty => $constant) {
 			if (is_scalar($constant) === true) {
 				$wanted[(string)$definitionProperty] = $constant;
@@ -192,6 +178,47 @@ final class LifecycleEdgeResolver {
 
 		return $wanted;
 	}//end wantedValues()
+
+	/**
+	 * The `match` values read off the object, with `matchIfEmpty` standing in for an empty one.
+	 *
+	 * @param array<string, mixed> $edges The `edges` block.
+	 * @param array<string, mixed> $data  The object's data.
+	 *
+	 * @return array<string, scalar> Definition property to value.
+	 */
+	private function matchedValues(array $edges, array $data): array {
+		$wanted  = [];
+		$ifEmpty = (array)($edges['matchIfEmpty'] ?? []);
+		foreach ((array)($edges['match'] ?? []) as $definitionProperty => $objectProperty) {
+			$wanted[(string)$definitionProperty] = $this->matchedValue(
+				value: ($data[(string)$objectProperty] ?? ''),
+				ifEmpty: ($ifEmpty[$definitionProperty] ?? null)
+			);
+		}
+
+		return $wanted;
+	}//end matchedValues()
+
+	/**
+	 * One matched value: a non-scalar reads as '', and an empty value as `ifEmpty` when that is scalar.
+	 *
+	 * @param mixed $value   The object's value.
+	 * @param mixed $ifEmpty The declared `matchIfEmpty` value, or null.
+	 *
+	 * @return scalar
+	 */
+	private function matchedValue(mixed $value, mixed $ifEmpty): bool|int|float|string {
+		if (is_scalar($value) === false) {
+			$value = '';
+		}
+
+		if ($value === '' && is_scalar($ifEmpty) === true) {
+			return $ifEmpty;
+		}
+
+		return $value;
+	}//end matchedValue()
 
 	/**
 	 * The definitions that hold every wanted value.
@@ -212,15 +239,14 @@ final class LifecycleEdgeResolver {
 		}
 
 		$filters = $this->narrowingFilters(schema: $schema, register: $register, wanted: $wanted);
-		$found = $this->objects()->findAll(config: ['filters' => $filters], _rbac: false, _multitenancy: false);
-		$matches = [];
-		foreach ($found as $candidate) {
-			if ($candidate instanceof ObjectEntity && $this->holds(data: $candidate->getObject(), wanted: $wanted) === true) {
-				$matches[] = $candidate;
-			}
-		}
+		$found   = $this->objects()->findAll(config: ['filters' => $filters], _rbac: false, _multitenancy: false);
 
-		return $matches;
+		return array_values(
+			array_filter(
+				$found,
+				fn ($candidate): bool => $candidate instanceof ObjectEntity && $this->holds(data: $candidate->getObject(), wanted: $wanted) === true
+			)
+		);
 	}//end definitions()
 
 	/**
@@ -255,7 +281,17 @@ final class LifecycleEdgeResolver {
 			return '';
 		}
 
-		$value = ($data[$property] ?? '');
+		return $this->idOf(value: ($data[$property] ?? ''));
+	}//end pinOf()
+
+	/**
+	 * The id a pin value carries: itself, or an embedded object's `id` (else `uuid`); '' when not a string or int.
+	 *
+	 * @param mixed $value The pin property's value.
+	 *
+	 * @return string
+	 */
+	private function idOf(mixed $value): string {
 		if (is_array($value) === true) {
 			$value = ($value['id'] ?? ($value['uuid'] ?? ''));
 		}
@@ -265,7 +301,7 @@ final class LifecycleEdgeResolver {
 		}
 
 		return (string)$value;
-	}//end pinOf()
+	}//end idOf()
 
 	/**
 	 * The pinned definition: the definition of the edges schema whose id or uuid is the pin.
@@ -285,21 +321,45 @@ final class LifecycleEdgeResolver {
 			return [];
 		}
 
+		$filters = $this->scopeFilters(schema: $schema, register: $register);
+		$found   = $this->objects()->findAll(config: ['filters' => $filters, 'ids' => [$pin]], _rbac: false, _multitenancy: false);
+
+		return array_values(
+			array_filter(
+				$found,
+				fn ($candidate): bool => $candidate instanceof ObjectEntity && $this->isPinned(candidate: $candidate, pin: $pin) === true
+			)
+		);
+	}//end pinned()
+
+	/**
+	 * Whether the candidate's uuid or id is the pin.
+	 *
+	 * @param ObjectEntity $candidate The candidate definition.
+	 * @param string       $pin       The pinned definition id or uuid.
+	 *
+	 * @return bool
+	 */
+	private function isPinned(ObjectEntity $candidate, string $pin): bool {
+		return (string)$candidate->getUuid() === $pin || (string)$candidate->getId() === $pin;
+	}//end isPinned()
+
+	/**
+	 * The schema filter, plus the register when the object has one.
+	 *
+	 * @param string $schema   The definition schema.
+	 * @param string $register The object's register.
+	 *
+	 * @return array<string, string>
+	 */
+	private function scopeFilters(string $schema, string $register): array {
 		$filters = ['schema' => $schema];
 		if ($register !== '') {
 			$filters['register'] = $register;
 		}
 
-		$found = $this->objects()->findAll(config: ['filters' => $filters, 'ids' => [$pin]], _rbac: false, _multitenancy: false);
-		$matches = [];
-		foreach ($found as $candidate) {
-			if ($candidate instanceof ObjectEntity && ((string)$candidate->getUuid() === $pin || (string)$candidate->getId() === $pin)) {
-				$matches[] = $candidate;
-			}
-		}
-
-		return $matches;
-	}//end pinned()
+		return $filters;
+	}//end scopeFilters()
 
 	/**
 	 * The store filters that narrow the read: schema, register and every non-empty string value.
@@ -311,11 +371,7 @@ final class LifecycleEdgeResolver {
 	 * @return array<string, scalar>
 	 */
 	private function narrowingFilters(string $schema, string $register, array $wanted): array {
-		$filters = ['schema' => $schema];
-		if ($register !== '') {
-			$filters['register'] = $register;
-		}
-
+		$filters = $this->scopeFilters(schema: $schema, register: $register);
 		foreach ($wanted as $property => $value) {
 			if (is_string($value) === true && $value !== '') {
 				$filters[$property] = $value;

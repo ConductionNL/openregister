@@ -65,6 +65,7 @@ abstract class MagicTableCommand extends Command {
 	 *
 	 * @spec openspec/specs/auth-system/spec.md
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$run = new MagicTableRun(input: $input, output: $output);
 		if ($this->isReady(run: $run) === false) {

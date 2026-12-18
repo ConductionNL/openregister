@@ -13,7 +13,8 @@ import DeletedSideBar from './DeletedSideBar.vue'
 jest.mock('@nextcloud/vue', () => ({}))
 jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, s, vars) => (vars ? s.replace('{count}', vars.count) : s),
-	translatePlural: (app, s, p, c, vars) => (c === 1 ? s : p).replace('{count}', vars ? vars.count : c),
+	translatePlural: (app, s, p, c, vars) =>
+		(c === 1 ? s : p).replace('{count}', vars ? vars.count : c),
 }))
 jest.mock('vue-material-design-icons/AccountCircle.vue', () => ({}))
 jest.mock('../../components/shared/CountListItem.vue', () => ({}))
@@ -21,15 +22,34 @@ jest.mock('../../components/shared/SidebarStatCard.vue', () => ({}))
 jest.mock('../../components/shared/StatisticsSidebarTab.vue', () => ({}))
 jest.mock('../ScopeFiltersTab.vue', () => ({}))
 jest.mock('../SidebarFilterSelect.vue', () => ({}))
-jest.mock('../../eventBus.js', () => ({ __esModule: true, default: { emit: jest.fn(), on: jest.fn(), off: jest.fn() } }))
+jest.mock('../../eventBus.js', () => ({
+	__esModule: true,
+	default: { emit: jest.fn(), on: jest.fn(), off: jest.fn() },
+}))
 jest.mock('../../store/store.js', () => ({
-	deletedStore: { deletedList: [], fetchStatistics: jest.fn(), fetchTopDeleters: jest.fn() },
+	deletedStore: {
+		deletedList: [],
+		fetchStatistics: jest.fn(),
+		fetchTopDeleters: jest.fn(),
+	},
 	navigationStore: {},
-	registerStore: { registerItem: null, registerList: [], refreshRegisterList: jest.fn(), setRegisterItem: jest.fn() },
-	schemaStore: { schemaItem: null, schemaList: [], refreshSchemaList: jest.fn(), setSchemaItem: jest.fn() },
+	registerStore: {
+		registerItem: null,
+		registerList: [],
+		refreshRegisterList: jest.fn(),
+		setRegisterItem: jest.fn(),
+	},
+	schemaStore: {
+		schemaItem: null,
+		schemaList: [],
+		refreshSchemaList: jest.fn(),
+		setSchemaItem: jest.fn(),
+	},
 }))
 
-const { deletedStore, registerStore, schemaStore } = jest.requireMock('../../store/store.js')
+const { deletedStore, registerStore, schemaStore } = jest.requireMock(
+	'../../store/store.js',
+)
 const eventBus = jest.requireMock('../../eventBus.js').default
 const { computed, methods } = DeletedSideBar
 
@@ -47,7 +67,11 @@ function sidebar(state = {}) {
 		updateRouteQueryFromState: jest.fn(),
 	}
 	for (const [name, fn] of Object.entries(computed)) {
-		if (typeof fn === 'function') Object.defineProperty(vm, name, { get: () => fn.call(vm), configurable: true })
+		if (typeof fn === 'function')
+			Object.defineProperty(vm, name, {
+				get: () => fn.call(vm),
+				configurable: true,
+			})
 	}
 	for (const [name, fn] of Object.entries(methods)) {
 		if (!(name in state)) vm[name] = fn.bind(vm)
@@ -79,7 +103,10 @@ describe('DeletedSideBar', () => {
 			{ '@self': { deleted: { deletedBy: 'ann' } } },
 			{ '@self': {} },
 		]
-		expect(sidebar().userOptions).toEqual([{ label: 'ann', value: 'ann' }, { label: 'bob', value: 'bob' }])
+		expect(sidebar().userOptions).toEqual([
+			{ label: 'ann', value: 'ann' },
+			{ label: 'bob', value: 'bob' },
+		])
 	})
 
 	it('labels the deletion count', () => {
@@ -119,7 +146,12 @@ describe('DeletedSideBar', () => {
 		registerStore.registerList = []
 		schemaStore.schemaList = []
 		let answer
-		registerStore.refreshRegisterList.mockImplementationOnce(() => new Promise((resolve) => { answer = resolve }))
+		registerStore.refreshRegisterList.mockImplementationOnce(
+			() =>
+				new Promise((resolve) => {
+					answer = resolve
+				}),
+		)
 		const vm = sidebar({ applyQueryParamsFromRoute: jest.fn() })
 		const mounting = DeletedSideBar.mounted.call(vm)
 		expect(deletedStore.fetchStatistics).toHaveBeenCalled()
@@ -134,7 +166,10 @@ describe('DeletedSideBar', () => {
 	it('writes the scope, deleter and dates to the route query', () => {
 		registerStore.registerItem = { id: 1 }
 		schemaStore.schemaItem = { id: 2 }
-		const vm = sidebar({ selectedDeletedBy: { value: 'ann' }, dateFrom: new Date('2026-01-02T00:00:00Z') })
+		const vm = sidebar({
+			selectedDeletedBy: { value: 'ann' },
+			dateFrom: new Date('2026-01-02T00:00:00Z'),
+		})
 		const query = vm.buildQueryFromState()
 		expect(query).toMatchObject({ register: '1', schema: '2', deletedBy: 'ann' })
 		expect(query.dateFrom).toBeTruthy()
@@ -150,7 +185,12 @@ describe('DeletedSideBar', () => {
 	})
 
 	it('reads the deleter and dates from the route and announces the filters', () => {
-		const vm = sidebar({ $route: { path: '/deleted', query: { deletedBy: 'bob', dateFrom: '2026-03-01' } } })
+		const vm = sidebar({
+			$route: {
+				path: '/deleted',
+				query: { deletedBy: 'bob', dateFrom: '2026-03-01' },
+			},
+		})
 		vm.applyQueryParamsFromRoute()
 		expect(vm.selectedDeletedBy).toEqual({ value: 'bob', label: 'bob' })
 		expect(vm.dateFrom).toBeInstanceOf(Date)
@@ -165,11 +205,16 @@ describe('DeletedSideBar', () => {
 	})
 
 	it('ignores other routes and clears an empty deleter', () => {
-		const elsewhere = sidebar({ $route: { path: '/registers', query: { deletedBy: 'bob' } } })
+		const elsewhere = sidebar({
+			$route: { path: '/registers', query: { deletedBy: 'bob' } },
+		})
 		elsewhere.applyQueryParamsFromRoute()
 		expect(elsewhere.selectedDeletedBy).toBeNull()
 
-		const vm = sidebar({ selectedDeletedBy: { value: 'x' }, $route: { path: '/deleted', query: { deletedBy: '' } } })
+		const vm = sidebar({
+			selectedDeletedBy: { value: 'x' },
+			$route: { path: '/deleted', query: { deletedBy: '' } },
+		})
 		vm.applyQueryParamsFromRoute()
 		expect(vm.selectedDeletedBy).toBeNull()
 	})
@@ -178,7 +223,13 @@ describe('DeletedSideBar', () => {
 		registerStore.registerItem = { id: 4 }
 		schemaStore.schemaItem = { id: 5 }
 		sidebar().applyFiltersToStore()
-		expect(eventBus.emit).toHaveBeenCalledWith('deleted-filters-changed', { register: 4, schema: 5, deletedBy: null, dateFrom: null, dateTo: null })
+		expect(eventBus.emit).toHaveBeenCalledWith('deleted-filters-changed', {
+			register: 4,
+			schema: 5,
+			deletedBy: null,
+			dateFrom: null,
+			dateTo: null,
+		})
 	})
 })
 

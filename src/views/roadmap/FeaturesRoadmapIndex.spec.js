@@ -8,7 +8,9 @@ import { loadState } from '@nextcloud/initial-state'
 import { mount } from '@vue/test-utils'
 import FeaturesRoadmapIndex from './FeaturesRoadmapIndex.vue'
 
-jest.mock('@nextcloud/initial-state', () => ({ loadState: jest.fn((app, key, fallback) => fallback) }))
+jest.mock('@nextcloud/initial-state', () => ({
+	loadState: jest.fn((app, key, fallback) => fallback),
+}))
 jest.mock('@nextcloud/vue', () => mockLibrary())
 jest.mock('@conduction/nextcloud-vue', () => mockLibrary())
 
@@ -37,30 +39,45 @@ function mockStub(name) {
  */
 function mockLibrary() {
 	const made = {}
-	return new Proxy({ __esModule: true }, {
-		get(target, key) {
-			if (key in target || typeof key !== 'string') return target[key]
-			made[key] = made[key] || mockStub(key)
-			return made[key]
+	return new Proxy(
+		{ __esModule: true },
+		{
+			get(target, key) {
+				if (key in target || typeof key !== 'string') return target[key]
+				made[key] = made[key] || mockStub(key)
+				return made[key]
+			},
+			has: () => true,
 		},
-		has: () => true,
-	})
+	)
 }
 
 describe('FeaturesRoadmapIndex', () => {
 	it('falls back to the openregister repo, no features and enabled', () => {
-		const view = mount(FeaturesRoadmapIndex).findComponent({ name: 'CnFeaturesAndRoadmapView' })
+		const view = mount(FeaturesRoadmapIndex).findComponent({
+			name: 'CnFeaturesAndRoadmapView',
+		})
 		expect(view.vm.$attrs.repo).toBe('ConductionNL/openregister')
 		// The server provides the manifest; without it the tab shows its empty state (spec).
 		expect(view.vm.$attrs.features).toEqual([])
 		expect(view.vm.$attrs.disabled).toBe(false)
-		expect(loadState).toHaveBeenCalledWith('openregister', 'features_roadmap_repo', 'ConductionNL/openregister')
+		expect(loadState).toHaveBeenCalledWith(
+			'openregister',
+			'features_roadmap_repo',
+			'ConductionNL/openregister',
+		)
 	})
 
 	it('passes the initial state it was given', () => {
-		const state = { features_roadmap_repo: 'acme/x', features_roadmap_features: [{ id: 'f' }], features_roadmap_disabled: true }
+		const state = {
+			features_roadmap_repo: 'acme/x',
+			features_roadmap_features: [{ id: 'f' }],
+			features_roadmap_disabled: true,
+		}
 		loadState.mockImplementation((app, key) => state[key])
-		const view = mount(FeaturesRoadmapIndex).findComponent({ name: 'CnFeaturesAndRoadmapView' })
+		const view = mount(FeaturesRoadmapIndex).findComponent({
+			name: 'CnFeaturesAndRoadmapView',
+		})
 		expect(view.vm.$attrs.repo).toBe('acme/x')
 		expect(view.vm.$attrs.features).toEqual([{ id: 'f' }])
 		expect(view.vm.$attrs.disabled).toBe(true)

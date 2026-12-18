@@ -46,6 +46,7 @@ use OCA\OpenRegister\Service\Object\SaveObject\TemplateSource;
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class MetadataHydrationHandlerBranchesTest extends TestCase {
 

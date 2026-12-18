@@ -61,6 +61,8 @@ use OCA\OpenRegister\Service\Archival\DestructionListRepository;
 use OCA\OpenRegister\Service\Archival\DestructionListRepositoryInterface;
 use OCA\OpenRegister\Service\Archival\DestructionReviewReminderInterface;
 use OCA\OpenRegister\Service\Archival\DestructionReviewService;
+use OCA\OpenRegister\Service\Archival\DestructionReviewEntriesInterface;
+use OCA\OpenRegister\Service\Archival\DestructionReviewRecordingInterface;
 use OCA\OpenRegister\Service\Archival\DestructionReviewServiceInterface;
 use OCA\OpenRegister\Service\Archival\DestructionService;
 use OCA\OpenRegister\Service\Archival\DestructionServiceInterface;
@@ -114,6 +116,9 @@ use OCA\OpenRegister\Service\Audit\ReadableAuditTrailListerInterface;
 use OCA\OpenRegister\Service\Audit\TokenAttribution;
 use OCA\OpenRegister\Service\Audit\TokenAttributionInterface;
 use OCA\OpenRegister\Service\Audit\TokenContext;
+use OCA\OpenRegister\Service\Audit\AuditSettings;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\AuditSettingsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\TokenAttributionContextInterface;
 use OCA\OpenRegister\Service\Edepot\EdepotTransferAttemptInterface;
 use OCA\OpenRegister\Service\Edepot\EdepotTransferService;
 use OCA\OpenRegister\Service\Edepot\EdepotTransferServiceInterface;
@@ -122,6 +127,11 @@ use OCA\OpenRegister\Service\Edepot\TransferListService;
 use OCA\OpenRegister\Service\Edepot\TransferListServiceInterface;
 use OCA\OpenRegister\Service\Edepot\TransferRecordService;
 use OCA\OpenRegister\Service\Edepot\TransferRecordServiceInterface;
+use OCA\OpenRegister\Service\Edepot\TransferConnections;
+use OCA\OpenRegister\Service\Archival\SelectionListSeeder;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\AnonymisationInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\ArchiveTransferConnectionsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\SelectionListSeedingInterface;
 use OCA\OpenRegister\Service\Edepot\TransferRecordStoreInterface;
 use OCA\OpenRegister\Service\Edepot\Transport\OpenConnectorTransport;
 use OCA\OpenRegister\Service\Edepot\Transport\OpenConnectorTransportInterface;
@@ -237,6 +247,8 @@ final class ComplianceServiceBindings {
 		ErasureRunnerInterface::class                  => ErasureRunner::class,
 		CorrectionServiceInterface::class              => CorrectionService::class,
 		DestructionListRepositoryInterface::class      => DestructionListRepository::class,
+		DestructionReviewEntriesInterface::class       => DestructionReviewService::class,
+		DestructionReviewRecordingInterface::class     => DestructionReviewService::class,
 		DestructionReviewServiceInterface::class       => DestructionReviewService::class,
 		DestructionReviewReminderInterface::class      => DestructionReviewService::class,
 		LegalHoldServiceInterface::class               => LegalHoldService::class,
@@ -253,6 +265,16 @@ final class ComplianceServiceBindings {
 		TransferRecordServiceInterface::class          => TransferRecordService::class,
 		TransferListRunInterface::class                => TransferListService::class,
 		TransferRecordStoreInterface::class            => TransferRecordService::class,
+		ArchiveTransferConnectionsInterface::class     => TransferConnections::class,
+		SelectionListSeedingInterface::class           => SelectionListSeeder::class,
+		// Compliance services behind Core and Compliance ports, bound by their own area (wave 6 Y05).
+		\OCA\OpenRegister\Kernel\Contracts\Core\AccessLinkUseRecorderInterface::class => \OCA\OpenRegister\Service\Audit\AccessLinkUseRecorder::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\SchemaAccessChangeLogInterface::class => \OCA\OpenRegister\Service\AuthorizationAuditService::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectTrailReaderInterface::class => \OCA\OpenRegister\Service\Audit\ObjectTrailReader::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\TenantKeyRotationInterface::class => \OCA\OpenRegister\Service\TenantKeyService::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\TmloServiceInterface::class => \OCA\OpenRegister\Service\TmloService::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\SchemaTeardownInterface::class => \OCA\OpenRegister\Service\SchemaDeletionService::class,
+		AnonymisationInterface::class                  => AnonymisationBackendService::class,
 		SftpTransportInterface::class                  => SftpTransport::class,
 		SubjectExportServiceInterface::class           => SubjectExportService::class,
 		CaseAccessControlInterface::class              => CaseAccessControl::class,
@@ -261,8 +283,10 @@ final class ComplianceServiceBindings {
 		EvidenceHarvestServiceInterface::class         => EvidenceHarvestService::class,
 		ExportBundleServiceInterface::class            => ExportBundleService::class,
 		IdentityVerifyRegistryInterface::class         => IdentityVerifyRegistry::class,
+		\OCA\OpenRegister\Kernel\Contracts\Compliance\IdentityVerifyProviderIdsInterface::class => IdentityVerifyRegistry::class,
 		RedactionWriteServiceInterface::class          => RedactionWriteService::class,
 		RegulatorEscalateRegistryInterface::class      => RegulatorEscalateRegistry::class,
+		\OCA\OpenRegister\Kernel\Contracts\Compliance\RegulatorEscalateProviderIdsInterface::class => RegulatorEscalateRegistry::class,
 		SubjectExportAssemblerInterface::class         => SubjectExportService::class,
 		ArchivalAnnotationValidatorInterface::class    => ArchivalAnnotationValidator::class,
 		ElementMappingValidatorInterface::class        => ElementMappingValidator::class,
@@ -280,6 +304,8 @@ final class ComplianceServiceBindings {
 		PurposeAttributionInterface::class             => PurposeAttribution::class,
 		TokenAttributionInterface::class               => TokenAttribution::class,
 		\OCA\OpenRegister\Kernel\Contracts\CallingTokenInterface::class => TokenContext::class,
+		TokenAttributionContextInterface::class        => TokenContext::class,
+		AuditSettingsInterface::class                  => AuditSettings::class,
 		AuditRetentionResolverInterface::class         => AuditRetentionResolver::class,
 		SearchTrailServiceInterface::class             => SearchTrailService::class,
 		RetentionServiceInterface::class               => RetentionService::class,

@@ -104,15 +104,17 @@ class ImportHandlerCoverageTest extends TestCase {
 				schemas: $this->schemaMapper,
 				tables: $this->objectEntityMapper
 			),
-			records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
-				configurations: $this->configurationMapper,
-				mappings: $this->mappingMapper,
-				appConfig: $this->appConfig
-			),
-			schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
-			logger: $this->logger,
-			appDataPath: '/tmp',
-			objectService: $this->objectService
+			services: new \OCA\OpenRegister\Service\Configuration\ImportHandlerServices(
+				records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
+					configurations: $this->configurationMapper,
+					mappings: $this->mappingMapper,
+					appConfig: $this->appConfig
+				),
+				schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
+				objectService: $this->objectService,
+				appDataPath: '/tmp',
+				logger: $this->logger
+			)
 		);
 
 	}//end setUp()
@@ -266,6 +268,60 @@ class ImportHandlerCoverageTest extends TestCase {
 		$this->assertSame('2.0.0', $result->getVersion());
 
 	}//end testImportMappingSetsVersionFromParam()
+
+	/**
+	 * A stored mapping at least as new as the import is kept as it is.
+	 */
+	public function testImportMappingKeepsACurrentStoredMapping(): void {
+		$stored = $this->makeMapping(5, 'test-mapping', '2.0.0');
+		$this->mappingMapper->method('find')->willReturn($stored);
+		$this->mappingMapper->expects($this->never())->method('updateFromArray');
+		$this->mappingMapper->expects($this->never())->method('createFromArray');
+
+		$run = new ImportRun(data: [], configuration: $this->makeConfiguration(1));
+		$run->slugsAndIdsMap = ['test-mapping' => 5];
+		$run->version = '2.0.0';
+		$result = $this->invokeMethod($this->handler, 'importMapping', [$run, ['slug' => 'test-mapping']]);
+
+		$this->assertSame($stored, $result);
+	}//end testImportMappingKeepsACurrentStoredMapping()
+
+	/**
+	 * A newer import updates the stored mapping with its own version and the configuration link.
+	 */
+	public function testImportMappingUpdatesAnOlderStoredMapping(): void {
+		$this->mappingMapper->method('find')->willReturn($this->makeMapping(5, 'test-mapping', '1.0.0'));
+		$updated = $this->makeMapping(5, 'test-mapping', '1.5.0');
+		$this->mappingMapper->expects($this->once())->method('updateFromArray')
+			->with(5, $this->callback(static fn (array $data): bool => $data['version'] === '1.5.0' && count($data['configurations']) === 1))
+			->willReturn($updated);
+
+		$run = new ImportRun(data: [], configuration: $this->makeConfiguration(1));
+		$run->slugsAndIdsMap = ['test-mapping' => 5];
+		$run->version = '9.0.0';
+		$result = $this->invokeMethod($this->handler, 'importMapping', [$run, ['slug' => 'test-mapping', 'version' => '1.5.0']]);
+
+		$this->assertSame($updated, $result);
+	}//end testImportMappingUpdatesAnOlderStoredMapping()
+
+	/**
+	 * A forced import updates a stored mapping even when it is not newer, under the configuration's version.
+	 */
+	public function testImportMappingForcedUpdatesACurrentStoredMapping(): void {
+		$this->mappingMapper->method('find')->willReturn($this->makeMapping(5, 'test-mapping', '3.0.0'));
+		$updated = $this->makeMapping(5, 'test-mapping', '1.0.0');
+		$this->mappingMapper->expects($this->once())->method('updateFromArray')
+			->with(5, $this->callback(static fn (array $data): bool => $data['version'] === '1.0.0'))
+			->willReturn($updated);
+
+		$run = new ImportRun(data: [], configuration: $this->makeConfiguration(1));
+		$run->slugsAndIdsMap = ['test-mapping' => 5];
+		$run->version = '1.0.0';
+		$run->force = true;
+		$result = $this->invokeMethod($this->handler, 'importMapping', [$run, ['name' => 'test-mapping']]);
+
+		$this->assertSame($updated, $result);
+	}//end testImportMappingForcedUpdatesACurrentStoredMapping()
 
 	// =========================================================================
 	// getDuplicateRegisterInfo — date formatting (line 777)
@@ -1033,7 +1089,7 @@ class ImportHandlerCoverageTest extends TestCase {
 			'components' => [],
 		];
 
-		$result = $this->handler->importFromApp('my-app', $data, '1.0.0');
+		$result = $this->handler->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport('my-app', $data, '1.0.0'));
 
 		$this->assertIsArray($result);
 		$this->assertCount(0, $result['schemas']);
@@ -1066,7 +1122,7 @@ class ImportHandlerCoverageTest extends TestCase {
 		// The failed source-URL lookup falls back to the app's own configuration.
 		$this->configurationMapper->expects($this->never())->method('insert');
 
-		$result = $this->handler->importFromApp('test-app', $data, '1.0.0');
+		$result = $this->handler->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport('test-app', $data, '1.0.0'));
 
 		$this->assertIsArray($result);
 		$this->assertSame([], $result['schemas']);
@@ -1097,7 +1153,7 @@ class ImportHandlerCoverageTest extends TestCase {
 			'components' => [],
 		];
 
-		$result = $this->handler->importFromApp('new-app', $data, '1.0.0');
+		$result = $this->handler->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport('new-app', $data, '1.0.0'));
 
 		$this->assertIsArray($result);
 		$this->assertSame([], $result['schemas']);
@@ -1149,7 +1205,7 @@ class ImportHandlerCoverageTest extends TestCase {
 			],
 		];
 
-		$result = $this->handler->importFromApp('legacy-gh-app', $data, '1.0.0');
+		$result = $this->handler->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport('legacy-gh-app', $data, '1.0.0'));
 
 		$this->assertIsArray($result);
 		$this->assertCount(1, $result['schemas']);
@@ -1194,7 +1250,7 @@ class ImportHandlerCoverageTest extends TestCase {
 			],
 		];
 
-		$result = $this->handler->importFromApp('desc-app', $data, '1.0.0');
+		$result = $this->handler->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport('desc-app', $data, '1.0.0'));
 
 		$this->assertIsArray($result);
 		$this->assertSame('XOR Description', $config->getDescription());
@@ -1597,7 +1653,7 @@ class ImportHandlerCoverageTest extends TestCase {
 			],
 		];
 
-		$result = $this->handler->importFromApp('type-check-app', $data, '1.0.0');
+		$result = $this->handler->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport('type-check-app', $data, '1.0.0'));
 
 		$this->assertIsArray($result);
 		$this->assertCount(1, $result['schemas']);
@@ -1615,7 +1671,7 @@ class ImportHandlerCoverageTest extends TestCase {
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessageMatches('/Configuration file not found/');
 
-		$this->handler->importFromFilePath('test-app', 'nonexistent/path.json', '1.0.0');
+		$this->handler->importFile(new \OCA\OpenRegister\Service\Configuration\ConfigurationFileImport('test-app', 'nonexistent/path.json', '1.0.0'));
 
 	}//end testImportFromFilePathThrowsOnMissingFile()
 

@@ -66,17 +66,46 @@ final class PropertyTitles {
 			self::refuse(key: self::KEY, path: $path, message: "'titles' at '$path' must be an object of language tags to names");
 		}
 
+		self::assertEntries(titles: $titles, path: $path);
+	}//end assert()
+
+	/**
+	 * Refuse a `titles` entry whose key is not a language tag or whose name is empty.
+	 *
+	 * @param array<int|string, mixed> $titles The `titles` map.
+	 * @param string                   $path   The property's path in the schema, for the message.
+	 *
+	 * @return void
+	 *
+	 * @throws PropertyVocabularyException When a key or a name is not acceptable.
+	 */
+	private static function assertEntries(array $titles, string $path): void {
 		foreach ($titles as $language => $name) {
 			$language = (string) $language;
 			if (preg_match(PropertyValidatorHandler::LANGUAGE_TAG_PATTERN, $language) !== 1) {
 				self::refuse(key: $language, path: $path, message: "'titles' at '$path' has '$language', which is not a language tag such as nl or pt-BR");
 			}
 
-			if (is_string($name) === false || trim($name) === '') {
+			if (self::nonBlank(value: $name) === null) {
 				self::refuse(key: $language, path: $path, message: "'titles.$language' at '$path' must be a non-empty name");
 			}
 		}
-	}//end assert()
+	}//end assertEntries()
+
+	/**
+	 * A string trimmed, or null when the value is not a string or only whitespace.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return string|null
+	 */
+	private static function nonBlank(mixed $value): ?string {
+		if (is_string($value) === false || trim($value) === '') {
+			return null;
+		}
+
+		return trim($value);
+	}//end nonBlank()
 
 	/**
 	 * The language a schema read asks for: `_lang`, else the first `Accept-Language` range, else none.
@@ -89,11 +118,12 @@ final class PropertyTitles {
 	 * @spec openspec/specs/schema-property-exploration/spec.md
 	 */
 	public static function requestedLanguage(mixed $langParam, mixed $acceptLanguage): ?string {
-		if (is_string($langParam) === true && trim($langParam) !== '') {
-			return trim($langParam);
+		$lang = self::nonBlank(value: $langParam);
+		if ($lang !== null) {
+			return $lang;
 		}
 
-		if (is_string($acceptLanguage) === false || trim($acceptLanguage) === '') {
+		if (self::nonBlank(value: $acceptLanguage) === null) {
 			return null;
 		}
 
@@ -180,13 +210,31 @@ final class PropertyTitles {
 		$byLanguage = array_change_key_case($titles, CASE_LOWER);
 		$wanted = strtolower($language);
 		foreach ([$wanted, explode('-', $wanted)[0]] as $tag) {
-			if (is_string($byLanguage[$tag] ?? null) === true && $byLanguage[$tag] !== '') {
-				return $byLanguage[$tag];
+			$name = self::nameAt(byLanguage: $byLanguage, tag: $tag);
+			if ($name !== null) {
+				return $name;
 			}
 		}
 
 		return null;
 	}//end titleIn()
+
+	/**
+	 * The non-empty name a lower-cased `titles` map holds for one tag, or null.
+	 *
+	 * @param array<int|string, mixed> $byLanguage The `titles` map with lower-case keys.
+	 * @param string                   $tag        The lower-case language tag.
+	 *
+	 * @return string|null
+	 */
+	private static function nameAt(array $byLanguage, string $tag): ?string {
+		$name = ($byLanguage[$tag] ?? null);
+		if (is_string($name) === true && $name !== '') {
+			return $name;
+		}
+
+		return null;
+	}//end nameAt()
 
 	/**
 	 * Throw the refusal for one key.

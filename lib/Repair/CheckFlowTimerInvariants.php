@@ -74,6 +74,7 @@ class CheckFlowTimerInvariants implements IRepairStep {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-business-timer-is-durable-subject-bound-and-cancelled-by-completion
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Check business-timer invariants (armed fire_at, suspended NULLs, orphaned timers) and report defects';
 	}//end getName()
@@ -87,6 +88,7 @@ class CheckFlowTimerInvariants implements IRepairStep {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-business-timer-is-durable-subject-bound-and-cancelled-by-completion
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		try {
 			$counts = $this->measure();

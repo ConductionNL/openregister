@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Service\Anonymisation\CapacitySuggester
  * @covers \OCA\OpenRegister\Kernel\Contracts\CapacityPolicy
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class CapacitySuggesterTest extends TestCase {
 

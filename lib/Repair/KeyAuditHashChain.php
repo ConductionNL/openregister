@@ -70,6 +70,7 @@ class KeyAuditHashChain implements IRepairStep {
 	 *
 	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Key the OpenRegister audit hash chain from the next row on';
 	}//end getName()
@@ -83,6 +84,7 @@ class KeyAuditHashChain implements IRepairStep {
 	 *
 	 * @spec openspec/specs/audit-hash-chain/spec.md
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		try {
 			$result = $this->hashes->startKeyedChain();
@@ -96,27 +98,35 @@ class KeyAuditHashChain implements IRepairStep {
 			return;
 		}
 
-		$verdict = (array)$result['unkeyedChain'];
+		$verdict   = (array)$result['unkeyedChain'];
+		$keyedFrom = (int)$result['keyedFrom'];
 		$this->config->setValueString('openregister', self::VERDICT_KEY, (string)json_encode(['keyedFrom' => $result['keyedFrom'], 'verdict' => $verdict]));
+		$this->reportVerdict(output: $output, verdict: $verdict, keyedFrom: $keyedFrom);
+	}//end run()
 
+	/**
+	 * Report the verdict on the unkeyed rows: a warning when broken, otherwise how many were verified.
+	 *
+	 * @param IOutput              $output    Progress output.
+	 * @param array<string, mixed> $verdict   The verdict on the unkeyed rows.
+	 * @param int                  $keyedFrom The first keyed row.
+	 *
+	 * @return void
+	 */
+	private function reportVerdict(IOutput $output, array $verdict, int $keyedFrom): void {
 		if (($verdict['brokenAt'] ?? null) !== null) {
 			$output->warning(
 				sprintf(
 					'The unkeyed audit chain is broken at row %d; the verdict is kept under %s. Rows from %d on are keyed.',
 					(int)$verdict['brokenAt'],
 					self::VERDICT_KEY,
-					(int)$result['keyedFrom']
+					$keyedFrom
 				)
 			);
 			return;
 		}
 
-		$output->info(
-			sprintf(
-				'Verified %d unkeyed audit row(s); rows from %d on are chained with the key.',
-				(int)($verdict['entriesVerified'] ?? 0),
-				(int)$result['keyedFrom']
-			)
-		);
-	}//end run()
+		$message = 'Verified %d unkeyed audit row(s); rows from %d on are chained with the key.';
+		$output->info(sprintf($message, (int)($verdict['entriesVerified'] ?? 0), $keyedFrom));
+	}//end reportVerdict()
 }//end class

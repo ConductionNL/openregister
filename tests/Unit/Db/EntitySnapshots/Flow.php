@@ -26,6 +26,7 @@ return array (
     'nodes' => 'json',
     'edges' => 'json',
     'annotations' => 'json',
+    'pins' => 'json',
     'limits' => 'json',
     'retentionDays' => 'integer',
     'auditEnabled' => 'boolean',
@@ -71,6 +72,9 @@ return array (
     array (
     ),
     'annotations' => 
+    array (
+    ),
+    'pins' => 
     array (
     ),
     'limits' => 
@@ -125,6 +129,10 @@ return array (
     array (
       'k' => 'annotations',
     ),
+    'pins' => 
+    array (
+      'k' => 'pins',
+    ),
     'limits' => 
     array (
       'k' => 'limits',
@@ -170,25 +178,26 @@ return array (
     16 => 'nodes',
     17 => 'edges',
     18 => 'annotations',
-    19 => 'limits',
-    20 => 'retentionDays',
-    21 => 'auditEnabled',
-    22 => 'owner',
-    23 => 'sharedWith',
-    24 => 'sharedUsers',
-    25 => 'sharedGroups',
-    26 => 'credentialIdentity',
-    27 => 'organisation',
-    28 => 'notes',
-    29 => 'comment',
-    30 => 'created',
-    31 => 'updated',
-    32 => 'status',
-    33 => 'statusMessage',
-    34 => 'lastRunUuid',
-    35 => 'lastRunStatus',
-    36 => 'lastRunMessage',
-    37 => 'lastRunAt',
+    19 => 'pins',
+    20 => 'limits',
+    21 => 'retentionDays',
+    22 => 'auditEnabled',
+    23 => 'owner',
+    24 => 'sharedWith',
+    25 => 'sharedUsers',
+    26 => 'sharedGroups',
+    27 => 'credentialIdentity',
+    28 => 'organisation',
+    29 => 'notes',
+    30 => 'comment',
+    31 => 'created',
+    32 => 'updated',
+    33 => 'status',
+    34 => 'statusMessage',
+    35 => 'lastRunUuid',
+    36 => 'lastRunStatus',
+    37 => 'lastRunMessage',
+    38 => 'lastRunAt',
   ),
   'refused' => 
   array (

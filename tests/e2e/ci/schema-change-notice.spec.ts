@@ -33,7 +33,10 @@ const SCHEMA = `noticeschema${RUN}`
 const NOTE = 'Field toelichting is removed, use naam'
 
 /** An API context signed in as one user, without a session cookie that would override it. */
-async function contextFor(user: string, password: string): Promise<APIRequestContext> {
+async function contextFor(
+	user: string,
+	password: string,
+): Promise<APIRequestContext> {
 	return pwRequest.newContext({
 		baseURL: BASE,
 		storageState: { cookies: [], origins: [] },
@@ -46,12 +49,21 @@ async function contextFor(user: string, password: string): Promise<APIRequestCon
 }
 
 /** The schema body, with or without the property the breaking change removes. */
-function schemaBody(withToelichting: boolean, extra: Record<string, unknown> = {}): Record<string, unknown> {
+function schemaBody(
+	withToelichting: boolean,
+	extra: Record<string, unknown> = {},
+): Record<string, unknown> {
 	const properties: Record<string, unknown> = { naam: { type: 'string' } }
 	if (withToelichting) {
 		properties.toelichting = { type: 'string' }
 	}
-	return { title: `Notice ${RUN}`, slug: SCHEMA, properties, authorization: { read: ['authenticated'] }, ...extra }
+	return {
+		title: `Notice ${RUN}`,
+		slug: SCHEMA,
+		properties,
+		authorization: { read: ['authenticated'] },
+		...extra,
+	}
 }
 
 test.describe.configure({ mode: 'serial' })
@@ -67,13 +79,20 @@ test.describe('a breaking schema change is announced', () => {
 	let uuid: string
 
 	/** The openregister notifications one user holds about this schema. */
-	async function noticesFor(user: APIRequestContext): Promise<Array<{ subject: string, link: string }>> {
-		const res = await user.get('/ocs/v2.php/apps/notifications/api/v2/notifications?format=json')
+	async function noticesFor(
+		user: APIRequestContext,
+	): Promise<Array<{ subject: string; link: string }>> {
+		const res = await user.get(
+			'/ocs/v2.php/apps/notifications/api/v2/notifications?format=json',
+		)
 		if (!res.ok()) {
 			return []
 		}
-		return ((await res.json()).ocs.data || [])
-			.filter((n: { app: string, link: string }) => n.app === 'openregister' && String(n.link).includes(`/schemas/${schemaId}/changelog`))
+		return ((await res.json()).ocs.data || []).filter(
+			(n: { app: string; link: string }) =>
+				n.app === 'openregister'
+				&& String(n.link).includes(`/schemas/${schemaId}/changelog`),
+		)
 	}
 
 	test.beforeAll(async () => {
@@ -85,11 +104,19 @@ test.describe('a breaking schema change is announced', () => {
 		expect(schema.ok(), await schema.text()).toBe(true)
 		schemaId = String((await schema.json()).id)
 
-		const register = await admin.post(`${API}/registers`, { data: { title: `Notice ${RUN}`, slug: REGISTER, schemas: [Number(schemaId)] } })
+		const register = await admin.post(`${API}/registers`, {
+			data: {
+				title: `Notice ${RUN}`,
+				slug: REGISTER,
+				schemas: [Number(schemaId)],
+			},
+		})
 		expect(register.ok(), await register.text()).toBe(true)
 		registerId = String((await register.json()).id)
 
-		const record = await admin.post(`${API}/objects/${registerId}/${schemaId}`, { data: { naam: 'Paspoort', toelichting: 'oud veld' } })
+		const record = await admin.post(`${API}/objects/${registerId}/${schemaId}`, {
+			data: { naam: 'Paspoort', toelichting: 'oud veld' },
+		})
 		expect(record.status(), await record.text()).toBe(201)
 		uuid = (await record.json())['@self'].id
 	})
@@ -115,20 +142,33 @@ test.describe('a breaking schema change is announced', () => {
 		const call = await caller.get(`${API}/objects/${REGISTER}/${SCHEMA}`)
 		expect(call.status(), await call.text()).toBe(200)
 
-		const follow = await follower.post(`${API}/schemas/${schemaId}/change-followers`)
+		const follow = await follower.post(
+			`${API}/schemas/${schemaId}/change-followers`,
+		)
 		expect(follow.status()).toBe(201)
 
-		const refused = await admin.put(`${API}/schemas/${schemaId}`, { data: schemaBody(false) })
+		const refused = await admin.put(`${API}/schemas/${schemaId}`, {
+			data: schemaBody(false),
+		})
 		expect(refused.status()).toBe(409)
 		const reach = await refused.json()
 		expect(reach.classification).toBe('breaking')
 		expect(reach.affectedCallers.recorded).toBe(true)
-		expect(reach.affectedCallers.top.map((row: { principal: string }) => row.principal)).toContain('e2e-other')
+		expect(
+			reach.affectedCallers.top.map(
+				(row: { principal: string }) => row.principal,
+			),
+		).toContain('e2e-other')
 		expect(reach.followers).toBe(1)
 	})
 
 	test('the acknowledged change is applied and recorded in the changelog', async () => {
-		const applied = await admin.put(`${API}/schemas/${schemaId}`, { data: schemaBody(false, { acknowledgeBreaking: true, changeNotice: NOTE }) })
+		const applied = await admin.put(`${API}/schemas/${schemaId}`, {
+			data: schemaBody(false, {
+				acknowledgeBreaking: true,
+				changeNotice: NOTE,
+			}),
+		})
 		expect(applied.status(), await applied.text()).toBe(200)
 
 		const changelog = await admin.get(`${API}/schemas/${schemaId}/changelog`)
@@ -136,7 +176,9 @@ test.describe('a breaking schema change is announced', () => {
 		const [entry] = (await changelog.json()).results
 		expect(entry.classification).toBe('breaking')
 		expect(entry.acknowledgedBy).toBe(ADMIN)
-		expect(entry.changes).toContainEqual(expect.objectContaining({ property: 'toelichting', kind: 'removed' }))
+		expect(entry.changes).toContainEqual(
+			expect.objectContaining({ property: 'toelichting', kind: 'removed' }),
+		)
 	})
 
 	test('the caller and the follower are both told', async () => {
@@ -147,15 +189,27 @@ test.describe('a breaking schema change is announced', () => {
 		const deadline = Date.now() + 120_000
 		while (Date.now() < deadline) {
 			await admin.get('/cron.php')
-			delivered = (await noticesFor(caller)).length + (await noticesFor(follower)).length
+			delivered =
+				(await noticesFor(caller)).length
+				+ (await noticesFor(follower)).length
 			if (delivered > 0) {
 				break
 			}
 			await new Promise((resolve) => setTimeout(resolve, 2_000))
 		}
-		test.skip(delivered === 0, 'the notice job has not run on this instance within two minutes (background job queue)')
+		test.skip(
+			delivered === 0,
+			'the notice job has not run on this instance within two minutes (background job queue)',
+		)
 
-		await expect.poll(async () => (await noticesFor(caller)).length + (await noticesFor(follower)).length, { timeout: 30_000 }).toBe(2)
+		await expect
+			.poll(
+				async () =>
+					(await noticesFor(caller)).length
+					+ (await noticesFor(follower)).length,
+				{ timeout: 30_000 },
+			)
+			.toBe(2)
 		const [told] = await noticesFor(follower)
 		expect(told.subject).toContain(`Notice ${RUN}`)
 		const changelog = await admin.get(`${API}/schemas/${schemaId}/changelog`)
@@ -165,7 +219,9 @@ test.describe('a breaking schema change is announced', () => {
 	test('a read of the objects carries the change header', async () => {
 		const read = await caller.get(`${API}/objects/${REGISTER}/${SCHEMA}`)
 		expect(read.status()).toBe(200)
-		expect(read.headers()['openregister-schema-changed']).toMatch(/version="[^"]+", at="[^"]+", breaking/)
+		expect(read.headers()['openregister-schema-changed']).toMatch(
+			/version="[^"]+", at="[^"]+", breaking/,
+		)
 		expect(read.headers().link).toContain(`/schemas/${schemaId}/changelog`)
 	})
 })

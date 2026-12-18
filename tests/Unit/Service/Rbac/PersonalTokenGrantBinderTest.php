@@ -48,6 +48,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(PersonalTokenGrantBinder::class)]
 #[UsesClass(PersonalTokenGrantStore::class)]
 #[UsesClass(TokenGrant::class)]

@@ -53,6 +53,7 @@ final class StateHistoryAnonymisationTarget implements AnonymisationTarget {
 	 *
 	 * @spec openspec/specs/retention-management/spec.md#requirement-anonymising-reaches-every-derived-copy-or-does-nothing-req-aao-003
 	 */
+	#[\Override]
 	public function name(): string {
 		return 'the state-history projection';
 	}//end name()
@@ -67,6 +68,7 @@ final class StateHistoryAnonymisationTarget implements AnonymisationTarget {
 	 *
 	 * @spec openspec/specs/retention-management/spec.md#requirement-anonymising-reaches-every-derived-copy-or-does-nothing-req-aao-003
 	 */
+	#[\Override]
 	public function prepare(AnonymisationPlan $plan): void {
 		$this->history->countForObjectProperties(objectUuid: $plan->objectUuid, properties: $plan->changedProperties);
 	}//end prepare()
@@ -80,6 +82,7 @@ final class StateHistoryAnonymisationTarget implements AnonymisationTarget {
 	 *
 	 * @spec openspec/specs/retention-management/spec.md#requirement-anonymising-reaches-every-derived-copy-or-does-nothing-req-aao-003
 	 */
+	#[\Override]
 	public function apply(AnonymisationPlan $plan): void {
 		$this->history->deleteForObjectProperties(objectUuid: $plan->objectUuid, properties: $plan->changedProperties);
 	}//end apply()

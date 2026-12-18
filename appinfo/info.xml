@@ -40,7 +40,7 @@ Open Register drijft apps zoals OpenCatalogi, Procest, Pipelinq en Software Cata
 
 Vrij en open source onder de EUPL-licentie.
     ]]></description>
-    <version>2.2.0-dev.74</version>
+    <version>2.2.0-beta.1</version>
     <licence>EUPL-1.2</licence>
     <author mail="info@conduction.nl" homepage="https://www.conduction.nl/">Conduction</author>
     <namespace>OpenRegister</namespace>
@@ -68,7 +68,7 @@ Vrij en open source onder de EUPL-licentie.
 
     <!-- @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-007 -->
     <dependencies>
-        <php min-version="8.3" min-int-size="64"/>
+        <php min-version="8.4" min-int-size="64"/>
         <database min-version="10">pgsql</database>
         <database>sqlite</database>
         <database min-version="8.0">mysql</database>
@@ -94,8 +94,8 @@ Vrij en open source onder de EUPL-licentie.
              declares 32. Until this change that assertion was false.
 
              It also matches what is actually tested. This repo's CI matrix is
-             a single leg — PHP 8.3 / stable32 (.github/workflows/
-             code-quality.yml). There has never been a job below 32, so
+             a single leg — PHP 8.3 / stable32 (.github/
+             workflow-sync.yml). There has never been a job below 32, so
              declaring 28-31 supported claimed coverage that does not exist.
 
              WHAT THIS COSTS, MEASURED — read before lowering it again
@@ -114,8 +114,8 @@ Vrij en open source onder de EUPL-licentie.
              regression — if these failures reappear, the fix is to move the
              consumer matrices up, NOT to lower this floor again.
 
-             Note: `<php min-version="8.3">` above is enforced independently of
-             the Nextcloud version, so the PHP 8.3 requirement does not itself
+             Note: `<php min-version="8.4">` above is enforced independently of
+             the Nextcloud version, so the PHP 8.4 requirement does not itself
              depend on this floor.
 
              max-version is 35 as of 2026-09-15 for Nextcloud 35 readiness.
@@ -128,7 +128,7 @@ Vrij en open source onder de EUPL-licentie.
 
              This ceiling is exercised in CI, and this element is what
              exercises it: the PHPUnit matrix is derived from the range declared
-             here rather than pinned in code-quality.yml, so declaring 35 is
+             here rather than pinned in .github/workflow-sync.yml, so declaring 35 is
              precisely what creates the stable35 leg. The tested range and the
              declared range cannot drift apart. An earlier revision of this
              paragraph recorded the opposite, which was true only while the
@@ -472,6 +472,7 @@ Vrij en open source onder de EUPL-licentie.
 			     each table's first request. Post-migration only: a fresh install
 			     creates its tables at the new size. Idempotent. -->
 			<step>OCA\OpenRegister\Repair\WidenMagicNumberColumns</step>
+			<step>OCA\OpenRegister\Repair\CreateMissingMagicTableIndexes</step>
 			<!-- The export verb (export-as-its-own-right). Exporting is now a
 			     right of its own, and an instance that granted read granted an
 			     export with it. This step writes that grant down so an

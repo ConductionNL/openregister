@@ -42,6 +42,8 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Audit\AuditEntryWriter
  * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry
  * @uses \OCA\OpenRegister\Service\Organisation\OrganisationChange
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditActor
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditChange
  */
 class OrganisationLifecycleAuditorBehaviourTest extends TestCase {
 

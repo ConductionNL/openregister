@@ -46,11 +46,16 @@ const DUTCH_PASS = `Wallet-nl-${RUN}-pass!`
 
 /** The shipped catalogue, read from disk so the test follows it. */
 const CATALOGUE: Record<string, { title?: string }> = (() => {
-	const file = path.resolve(__dirname, '../../../lib/Settings/credential-providers.json')
+	const file = path.resolve(
+		__dirname,
+		'../../../lib/Settings/credential-providers.json',
+	)
 	const raw = JSON.parse(fs.readFileSync(file, 'utf8'))
-	const list = Array.isArray(raw.providers) ? raw.providers : Object.values(raw.providers)
+	const list = Array.isArray(raw.providers)
+		? raw.providers
+		: Object.values(raw.providers)
 	const out: Record<string, { title?: string }> = {}
-	for (const entry of list as Array<{ identifier: string, title?: string }>) {
+	for (const entry of list as Array<{ identifier: string; title?: string }>) {
 		out[entry.identifier] = entry
 	}
 	return out
@@ -73,7 +78,10 @@ async function quietFirstRun(page: Page): Promise<void> {
 		window.localStorage.setItem('cn-walkthrough-seen:openregister', '999.0.0')
 		window.localStorage.setItem('cn-support-dialog-shown:openregister', '1')
 		for (let v = 0; v <= 20; v++) {
-			window.localStorage.setItem(`cn-setup-wizard-dismissed:openregister:${v}`, '1')
+			window.localStorage.setItem(
+				`cn-setup-wizard-dismissed:openregister:${v}`,
+				'1',
+			)
 		}
 	})
 }
@@ -98,14 +106,20 @@ test.describe('the credential wallet in the user settings dialog', () => {
 	const createdCredentials: string[] = []
 
 	test.beforeAll(async () => {
-		admin = await pwRequest.newContext({ baseURL: BASE, extraHTTPHeaders: basic(ADMIN, ADMIN_PASS) })
+		admin = await pwRequest.newContext({
+			baseURL: BASE,
+			extraHTTPHeaders: basic(ADMIN, ADMIN_PASS),
+		})
 		const made = await admin.post('/ocs/v2.php/cloud/users?format=json', {
 			form: { userid: DUTCH_USER, password: DUTCH_PASS },
 		})
 		expect(made.status(), await made.text()).toBe(200)
-		const lang = await admin.put(`/ocs/v2.php/cloud/users/${DUTCH_USER}?format=json`, {
-			form: { key: 'language', value: 'nl' },
-		})
+		const lang = await admin.put(
+			`/ocs/v2.php/cloud/users/${DUTCH_USER}?format=json`,
+			{
+				form: { key: 'language', value: 'nl' },
+			},
+		)
 		expect(lang.status(), await lang.text()).toBe(200)
 	})
 
@@ -124,7 +138,9 @@ test.describe('the credential wallet in the user settings dialog', () => {
 	/**
 	 * @e2e credential-broker::the-picker-receives-dash-free-titles-with-unchanged-identifiers
 	 */
-	test('the picker offers every provider by a dash-free title, the fleet identifiers included', async ({ page }) => {
+	test('the picker offers every provider by a dash-free title, the fleet identifiers included', async ({
+		page,
+	}) => {
 		const titles = await openPicker(page)
 
 		expect(titles.length).toBeGreaterThan(10)
@@ -132,7 +148,13 @@ test.describe('the credential wallet in the user settings dialog', () => {
 			expect(title, `tile "${title}" carries a dash`).not.toMatch(/[–—]/)
 		}
 		// The identifiers the fleet relies on are still offered, under their catalogue title.
-		for (const id of ['anthropic', 'anthropic-oauth', 'anthropic-cli', 'github-push', 'bluesky']) {
+		for (const id of [
+			'anthropic',
+			'anthropic-oauth',
+			'anthropic-cli',
+			'github-push',
+			'bluesky',
+		]) {
 			const title = CATALOGUE[id]?.title
 			expect(title, `catalogue entry ${id} is gone`).toBeTruthy()
 			expect(titles, `no tile for ${id}`).toContain(title)
@@ -142,8 +164,13 @@ test.describe('the credential wallet in the user settings dialog', () => {
 	/**
 	 * @e2e credential-broker::a-dutch-reader-gets-dutch-titles
 	 */
-	test('a Dutch reader gets Dutch titles, and an untranslated entry keeps its English title', async ({ browser }) => {
-		const context = await browser.newContext({ baseURL: BASE, extraHTTPHeaders: basic(DUTCH_USER, DUTCH_PASS) })
+	test('a Dutch reader gets Dutch titles, and an untranslated entry keeps its English title', async ({
+		browser,
+	}) => {
+		const context = await browser.newContext({
+			baseURL: BASE,
+			extraHTTPHeaders: basic(DUTCH_USER, DUTCH_PASS),
+		})
 		const page = await context.newPage()
 		await quietFirstRun(page)
 
@@ -160,26 +187,38 @@ test.describe('the credential wallet in the user settings dialog', () => {
 	/**
 	 * @e2e credential-broker::metadata-never-carries-a-secret
 	 */
-	test('a credential added in the wizard is listed by its metadata, and its secret is shown nowhere', async ({ page }) => {
+	test('a credential added in the wizard is listed by its metadata, and its secret is shown nowhere', async ({
+		page,
+	}) => {
 		const name = `Wallet e2e ${RUN}`
 		const secret = `sk-wallet-${RUN}-do-not-show`
 
 		await openPicker(page)
 		const wallet = page.locator('.cn-credentials')
-		await wallet.locator('.cn-credentials__grid-tile', { hasText: CATALOGUE.anthropic.title as string }).click()
+		await wallet
+			.locator('.cn-credentials__grid-tile', {
+				hasText: CATALOGUE.anthropic.title as string,
+			})
+			.click()
 
 		const form = wallet.locator('form.cn-credentials__form')
 		await expect(form).toBeVisible()
 		await form.locator('input').nth(0).fill(name)
 		await form.locator('input[type="password"]').fill(secret)
 
-		const listed = page.waitForResponse((res) => LISTING.test(res.url()) && res.request().method() === 'GET')
-		const created = page.waitForResponse((res) => LISTING.test(res.url()) && res.request().method() === 'POST')
+		const listed = page.waitForResponse(
+			(res) => LISTING.test(res.url()) && res.request().method() === 'GET',
+		)
+		const created = page.waitForResponse(
+			(res) => LISTING.test(res.url()) && res.request().method() === 'POST',
+		)
 		await form.locator('button[type="submit"]').click()
 		const createdRes = await created
 		expect(createdRes.status(), await createdRes.text()).toBeLessThan(300)
 		const createdBody = await createdRes.json()
-		createdCredentials.push(String(createdBody.id ?? createdBody.uuid ?? createdBody['@self']?.id))
+		createdCredentials.push(
+			String(createdBody.id ?? createdBody.uuid ?? createdBody['@self']?.id),
+		)
 
 		// The listing the page reloads carries the metadata, never the secret.
 		const listing = await (await listed).text()
@@ -189,11 +228,15 @@ test.describe('the credential wallet in the user settings dialog', () => {
 		// On screen: the new row names the credential and its provider.
 		const row = wallet.locator('.cn-credentials__item', { hasText: name })
 		await expect(row).toBeVisible()
-		await expect(row.locator('.cn-credentials__item-provider')).toHaveText(CATALOGUE.anthropic.title as string)
+		await expect(row.locator('.cn-credentials__item-provider')).toHaveText(
+			CATALOGUE.anthropic.title as string,
+		)
 
 		// The secret is nowhere on the page: not as text, not in any input.
 		await expect(page.locator('body')).not.toContainText(secret)
-		const values = await page.locator('input').evaluateAll((els) => els.map((el) => (el as HTMLInputElement).value))
+		const values = await page
+			.locator('input')
+			.evaluateAll((els) => els.map((el) => (el as HTMLInputElement).value))
 		expect(values).not.toContain(secret)
 	})
 })

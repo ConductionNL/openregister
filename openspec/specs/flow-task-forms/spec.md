@@ -41,7 +41,6 @@ and nothing else. Declaring a form SHALL be opt-in per step.
 - **THEN** the step's field list MUST be exactly those two fields with that
   required flag
 - **AND** the step configuration MUST NOT have restated either field
-- @e2e exclude covered by task-form resolution unit tests
 
 #### Scenario: A step with no form still completes
 
@@ -87,7 +86,6 @@ a reason nobody can see.
 - **WHEN** the step configuration is validated
 - **THEN** validation MUST fail naming the schema and the field
 - **AND** the step MUST NOT be saved
-- @e2e exclude covered by user-task config-validation unit tests
 
 #### Scenario: A read-only field is refused rather than rendered blank
 
@@ -95,7 +93,6 @@ a reason nobody can see.
   read-only
 - **WHEN** the step configuration is validated
 - **THEN** validation MUST fail with a reason naming read-only
-- @e2e exclude covered by user-task config-validation unit tests
 
 #### Scenario: A field the schema dropped later is visible as broken
 
@@ -145,7 +142,6 @@ and the live schema. It SHALL NOT be cached on the task record.
   schema's own order nor alphabetical
 - **WHEN** the form renders
 - **THEN** the three fields MUST appear in the declared order
-- @e2e exclude covered by task-form binding unit tests
 
 ### Requirement: A completion payload is validated by the lifecycle input allowlist and by nothing else
 
@@ -182,7 +178,6 @@ object; both checks SHALL apply and either SHALL be able to refuse.
 - **WHEN** a completion is submitted carrying that field and one more
 - **THEN** the completion MUST be refused naming the undeclared field
 - **AND** the subject object MUST be unchanged
-- @e2e exclude covered by completion-payload validation unit tests
 
 #### Scenario: A value that violates the schema is refused by the schema
 
@@ -191,7 +186,6 @@ object; both checks SHALL apply and either SHALL be able to refuse.
 - **WHEN** the completion is submitted
 - **THEN** the write MUST be refused by the ordinary save-path validation
 - **AND** the task MUST NOT be completed
-- @e2e exclude covered by completion-payload validation unit tests
 
 #### Scenario: Values and the state change land together
 
@@ -200,7 +194,6 @@ object; both checks SHALL apply and either SHALL be able to refuse.
 - **WHEN** the completion is submitted
 - **THEN** the subject object's lifecycle field MUST be unchanged
 - **AND** no partial write MUST be observable
-- @e2e exclude covered by transition-write unit tests
 
 ### Requirement: A validation failure names its fields and completes nothing
 
@@ -237,14 +230,12 @@ The task SHALL NOT complete. Specifically, after a failed completion:
 - **GIVEN** a form filled with several values, one of which fails validation
 - **WHEN** the failure is shown
 - **THEN** the other values MUST still be present in the form
-- @e2e exclude covered by task-form component tests
 
 #### Scenario: A refused completion is not an audited completion
 
 - **GIVEN** a task whose completion was refused for a missing required field
 - **WHEN** its audit trail is read
 - **THEN** it MUST NOT contain a completion entry
-- @e2e exclude covered by task audit unit tests
 
 ### Requirement: The form a task presents is the one its flow version declared
 
@@ -283,7 +274,6 @@ the form as specified above — never resolved by silently dropping a field.
 - **GIVEN** the same flow after the edit above
 - **WHEN** a new run reaches that step
 - **THEN** its task's form MUST present four fields
-- @e2e exclude covered by task-form resolution unit tests
 
 #### Scenario: An unresolvable version fails loudly
 
@@ -292,7 +282,6 @@ the form as specified above — never resolved by silently dropping a field.
 - **WHEN** a performer opens its form
 - **THEN** the failure MUST name the flow and the version
 - **AND** no empty form MUST be presented as completable
-- @e2e exclude covered by task-form resolution unit tests
 
 ### Requirement: A checklist is presented beside the field form, never merged into it
 
@@ -317,7 +306,6 @@ does not complete and the run does not advance.
 - **WHEN** a performer checks one checklist item
 - **THEN** only that item's state MUST change
 - **AND** the subject object MUST be unchanged
-- @e2e exclude covered by checklist and completion unit tests
 
 #### Scenario: An unchecked mandatory item refuses the completion
 
@@ -359,7 +347,6 @@ the work.
 - **GIVEN** an instance without the Nextcloud Forms app
 - **WHEN** a user-task step declaring an external form is saved
 - **THEN** the configuration MUST be refused naming the missing app
-- @e2e exclude covered by user-task config-validation unit tests
 
 #### Scenario: An external submission writes no object fields
 
@@ -374,7 +361,6 @@ the work.
 - **GIVEN** a task whose bound form has expired
 - **WHEN** a performer opens the task
 - **THEN** the task MUST state that the form is unavailable
-- @e2e exclude covered by form-link state unit tests
 
 ### Requirement: An inline form field may be an answer kept on the task, not written to the subject
 

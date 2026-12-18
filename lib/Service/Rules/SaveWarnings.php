@@ -59,6 +59,7 @@ final class SaveWarnings implements SaveWarningsInterface {
 	 *
 	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function add(?string $object, array $warning): void {
 		if (count($this->warnings) >= self::LIMIT) {
 			return;
@@ -74,6 +75,7 @@ final class SaveWarnings implements SaveWarningsInterface {
 	 *
 	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function drain(): array {
 		$warnings       = $this->warnings;
 		$this->warnings = [];

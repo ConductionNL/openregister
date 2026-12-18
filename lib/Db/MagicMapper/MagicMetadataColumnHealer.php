@@ -125,6 +125,7 @@ class MagicMetadataColumnHealer {
 	 * @param MagicTableSql        $sql         The connection the ALTER statements run on, the table prefix and the logger.
 	 * @param MagicMapperInterface $magicMapper Column definitions, column introspection and DDL rendering.
 	 * @param ICache|null          $cache       Distributed cache shared across requests, null for none.
+	 * @param MagicCatalogueCache|null $catalogue The cross-request catalogue answers a column add makes stale.
 	 *
 	 * @return void
 	 */
@@ -132,6 +133,7 @@ class MagicMetadataColumnHealer {
 		private readonly MagicTableSql $sql,
 		private readonly MagicMapperInterface $magicMapper,
 		private readonly ?ICache $cache = null,
+		private readonly ?MagicCatalogueCache $catalogue = null,
 	) {
 	}//end __construct()
 
@@ -456,6 +458,7 @@ class MagicMetadataColumnHealer {
 
 		try {
 			$this->sql->db->executeStatement($this->magicMapper->buildAddColumnSql(tableName: $tableName, definition: $definition));
+			$this->catalogue?->bump();
 			return null;
 		} catch (\Throwable $e) {
 			// Another request may have added it between our read and our
@@ -566,6 +569,15 @@ class MagicMetadataColumnHealer {
 	 * @spec openspec/changes/archive/2026-11-30-healer-reads-one-cache-entry/tasks.md#task-1
 	 */
 	private function readHealthyMap(): array {
+		return self::unexpired(stored: $this->storedHealthyMap());
+	}//end readHealthyMap()
+
+	/**
+	 * The healthy-table map as the distributed cache holds it, or an empty one when there is no cache, it fails or holds no map.
+	 *
+	 * @return array<mixed> The stored map, unchecked.
+	 */
+	private function storedHealthyMap(): array {
 		if ($this->cache === null) {
 			return [];
 		}
@@ -580,6 +592,17 @@ class MagicMetadataColumnHealer {
 			return [];
 		}
 
+		return $stored;
+	}//end storedHealthyMap()
+
+	/**
+	 * The entries of a stored map whose expiry is an integer still in the future.
+	 *
+	 * @param array<mixed> $stored The stored map.
+	 *
+	 * @return array<string, int> Bare table name => expiry time.
+	 */
+	private static function unexpired(array $stored): array {
 		$now = time();
 		$map = [];
 		foreach ($stored as $table => $expires) {
@@ -589,7 +612,7 @@ class MagicMetadataColumnHealer {
 		}
 
 		return $map;
-	}//end readHealthyMap()
+	}//end unexpired()
 
 	/**
 	 * Put a table into the healthy-table map, or take it out, and store the map.
@@ -611,29 +634,49 @@ class MagicMetadataColumnHealer {
 			return;
 		}
 
-		if ($expires === null || self::$healthyMap === null) {
+		if ($expires === null) {
+			$this->removeFromMap(tableName: $tableName);
+			return;
+		}
+
+		if (self::$healthyMap === null) {
 			self::$healthyMap = $this->readHealthyMap();
 		}
 
-		if ($expires === null) {
-			if (isset(self::$healthyMap[$tableName]) === false) {
-				return;
-			}
+		self::$healthyMap[$tableName] = $expires;
+		$this->writeHealthyMap();
+	}//end storeInMap()
 
-			unset(self::$healthyMap[$tableName]);
+	/**
+	 * Take a table out of the healthy-table map, re-read first, and store the map when it was in it.
+	 *
+	 * @param string $tableName Bare magic table name.
+	 *
+	 * @return void
+	 */
+	private function removeFromMap(string $tableName): void {
+		self::$healthyMap = $this->readHealthyMap();
+		if (isset(self::$healthyMap[$tableName]) === false) {
+			return;
 		}
 
-		if ($expires !== null) {
-			self::$healthyMap[$tableName] = $expires;
-		}
+		unset(self::$healthyMap[$tableName]);
+		$this->writeHealthyMap();
+	}//end removeFromMap()
 
+	/**
+	 * Store this process's healthy-table map in the distributed cache.
+	 *
+	 * @return void
+	 */
+	private function writeHealthyMap(): void {
 		try {
-			$this->cache->set($this->healthyMapKey(), self::$healthyMap, self::HEALTHY_TTL);
+			$this->cache?->set($this->healthyMapKey(), self::$healthyMap, self::HEALTHY_TTL);
 		} catch (\Throwable $e) {
 			// A cache that cannot be written only costs per-table reads later.
 			return;
 		}
-	}//end storeInMap()
+	}//end writeHealthyMap()
 
 	/**
 	 * The healthy or degraded answer the distributed cache holds for a table.

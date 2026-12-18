@@ -67,6 +67,7 @@ class EncryptedFieldFilterMiddleware extends Middleware {
 	 *
 	 * @spec openspec/specs/field-level-encryption/spec.md#requirement-encrypted-fields-are-excluded-from-search-and-facets
 	 */
+	#[\Override]
 	public function afterException(Controller $controller, string $methodName, Exception $exception): Response {
 		if ($exception instanceof EncryptedFieldFilterException === false) {
 			throw $exception;

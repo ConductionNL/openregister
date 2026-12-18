@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Repair;
 
-use OCA\OpenRegister\Service\AppConfigurationImporterInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AppConfigurationImportInterface;
 use OCP\App\IAppManager;
 use Psr\Log\LoggerInterface;
 
@@ -39,12 +39,12 @@ final class RegisterDescriptorImport {
 	/**
 	 * Constructor.
 	 *
-	 * @param AppConfigurationImporterInterface $configurationService The OR configuration importer.
-	 * @param IAppManager                       $appManager           Resolves the openregister app path on disk.
-	 * @param LoggerInterface                   $logger               Logger for import diagnostics.
+	 * @param AppConfigurationImportInterface $configurationService The OR configuration importer.
+	 * @param IAppManager                     $appManager           Resolves the openregister app path on disk.
+	 * @param LoggerInterface                 $logger               Logger for import diagnostics.
 	 */
 	public function __construct(
-		public readonly AppConfigurationImporterInterface $configurationService,
+		public readonly AppConfigurationImportInterface $configurationService,
 		public readonly IAppManager $appManager,
 		public readonly LoggerInterface $logger,
 	) {

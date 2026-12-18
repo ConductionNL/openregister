@@ -59,6 +59,7 @@ class QualityAuditMapper extends QBMapper implements QualityAuditMapperInterface
 	 *
 	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
 	 */
+	#[\Override]
 	public function find(int $id): QualityAudit {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -77,6 +78,7 @@ class QualityAuditMapper extends QBMapper implements QualityAuditMapperInterface
 	 *
 	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
 	 */
+	#[\Override]
 	public function findPage(ListQuery $query): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -96,6 +98,7 @@ class QualityAuditMapper extends QBMapper implements QualityAuditMapperInterface
 	 *
 	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
 	 */
+	#[\Override]
 	public function findScheduled(): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -115,6 +118,7 @@ class QualityAuditMapper extends QBMapper implements QualityAuditMapperInterface
 	 *
 	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
 	 */
+	#[\Override]
 	public function persist(QualityAudit $audit): QualityAudit {
 		$now = new DateTime();
 		$audit->setUpdated($now);
@@ -141,6 +145,7 @@ class QualityAuditMapper extends QBMapper implements QualityAuditMapperInterface
 	 *
 	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-declares-a-population-a-rule-set-and-a-tolerance-req-rcn-003
 	 */
+	#[\Override]
 	public function remove(QualityAudit $audit): QualityAudit {
 		return $this->delete(entity: $audit);
 	}//end remove()

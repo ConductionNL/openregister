@@ -32,6 +32,16 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
 final class SearchProviderRegistrar {
 
 	/**
+	 * The unified search provider of OpenRegister objects.
+	 *
+	 * Named here so a caller of another area (the platform integration
+	 * catalogue) reads it from this small registrar, not from the provider.
+	 *
+	 * @var class-string
+	 */
+	public const PROVIDER = ObjectsProvider::class;
+
+	/**
 	 * Register the unified search providers.
 	 *
 	 * @param IRegistrationContext $context The registration context.
@@ -43,7 +53,7 @@ final class SearchProviderRegistrar {
 	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
 	 */
 	public static function register(IRegistrationContext $context): void {
-		$context->registerSearchProvider(ObjectsProvider::class);
+		$context->registerSearchProvider(self::PROVIDER);
 
 		// The timeline entries beside the objects and the flow tasks in the
 		// searcher's inbox have their own providers, registered by the

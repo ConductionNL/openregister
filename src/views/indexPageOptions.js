@@ -33,8 +33,18 @@ export const BUILTIN_ACTIONS_OFF = Object.freeze({
  */
 export function timestampColumns(extra = {}) {
 	return [
-		{ key: 'created', label: t('openregister', 'Created'), sortable: true, ...extra },
-		{ key: 'updated', label: t('openregister', 'Updated'), sortable: true, ...extra },
+		{
+			key: 'created',
+			label: t('openregister', 'Created'),
+			sortable: true,
+			...extra,
+		},
+		{
+			key: 'updated',
+			label: t('openregister', 'Updated'),
+			sortable: true,
+			...extra,
+		},
 	]
 }
 

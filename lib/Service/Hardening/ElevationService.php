@@ -89,6 +89,7 @@ class ElevationService implements ElevationServiceInterface {
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-administration-requires-a-fresh-expiring-authentication-req-ihc-002
 	 */
+	#[\Override]
 	public function periodSeconds(): int {
 		return $this->posture->policy->administered(control: self::PERIOD_CONTROL);
 
@@ -108,6 +109,7 @@ class ElevationService implements ElevationServiceInterface {
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-administration-requires-a-fresh-expiring-authentication-req-ihc-002
 	 */
+	#[\Override]
 	public function elevate(string $password): bool {
 		$user = $this->identity->userSession->getUser();
 		if ($user === null || $password === '') {
@@ -192,6 +194,7 @@ class ElevationService implements ElevationServiceInterface {
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-administration-requires-a-fresh-expiring-authentication-req-ihc-002
 	 */
+	#[\Override]
 	public function remainingSeconds(): int {
 		$since = $this->elevatedSince();
 		if ($since <= 0) {
@@ -242,6 +245,7 @@ class ElevationService implements ElevationServiceInterface {
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-administration-requires-a-fresh-expiring-authentication-req-ihc-002
 	 */
+	#[\Override]
 	public function requireElevated(): void {
 		if ($this->isElevated() === true) {
 			return;

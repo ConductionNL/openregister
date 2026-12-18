@@ -9,7 +9,10 @@ import { showError, showSuccess } from '@nextcloud/dialogs'
  */
 import SearchSideBar from './SearchSideBar.vue'
 import { registerStore, schemaStore, viewsStore } from '../../store/store.js'
-jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showSuccess: jest.fn() }))
+jest.mock('@nextcloud/dialogs', () => ({
+	showError: jest.fn(),
+	showSuccess: jest.fn(),
+}))
 // OC.Notification is gone on Nextcloud 34: toasts come from @nextcloud/dialogs.
 beforeEach(() => {
 	showError.mockClear()
@@ -51,8 +54,7 @@ jest.mock('../../store/store.js', () => ({
 function sidebar() {
 	const vm = {
 		...SearchSideBar.methods,
-		t: (app, text, vars) =>
-			vars ? text.replace('{error}', vars.error) : text,
+		t: (app, text, vars) => (vars ? text.replace('{error}', vars.error) : text),
 		selectedRegisters: [1],
 		selectedSchemas: [11],
 		searchTerms: ['alpha'],
@@ -107,9 +109,7 @@ describe('SearchSideBar saved views', () => {
 		expect(vm.activeViewName).toBe('Mine')
 		expect(vm.showSaveForm).toBe(false)
 		expect(vm.viewIsPublic).toBe(false)
-		expect(showSuccess).toHaveBeenCalledWith(
-			'View saved successfully!',
-		)
+		expect(showSuccess).toHaveBeenCalledWith('View saved successfully!')
 	})
 
 	it('reports a view that could not be saved', async () => {
@@ -119,9 +119,7 @@ describe('SearchSideBar saved views', () => {
 
 		await vm.saveView()
 
-		expect(showError).toHaveBeenCalledWith(
-			'Failed to save view: nope',
-		)
+		expect(showError).toHaveBeenCalledWith('Failed to save view: nope')
 	})
 
 	it('saves nothing without a name', async () => {
@@ -155,9 +153,7 @@ describe('SearchSideBar saved views', () => {
 			configuration: CONFIGURATION,
 		})
 		expect(vm.activeViewName).toBe('New')
-		expect(showSuccess).toHaveBeenCalledWith(
-			'View updated successfully!',
-		)
+		expect(showSuccess).toHaveBeenCalledWith('View updated successfully!')
 	})
 
 	it('offers the registers and the schemas of the picked registers', () => {

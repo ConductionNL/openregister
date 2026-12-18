@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use Doctrine\DBAL\Platforms\MySQLPlatform;
+use OCA\OpenRegister\Db\MagicMapper\ReadPosture;
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicReadTable;
@@ -44,6 +45,7 @@ use OCP\IDBConnection;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use TypeError;
+use OCA\OpenRegister\Db\MagicMapper\TableFilterRun;
 
 /**
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler
@@ -74,6 +76,7 @@ use TypeError;
  * @uses \OCA\OpenRegister\Service\Search\SearchGrammar
  * @uses \OCA\OpenRegister\Db\MagicMapper\IdentifierFilterLift
  * @uses \OCA\OpenRegister\Db\MagicMapper\RegistryLens
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class MagicSearchHandlerAccessPostureGoldenTest extends TestCase {
 
@@ -357,12 +360,8 @@ final class MagicSearchHandlerAccessPostureGoldenTest extends TestCase {
 		$recorded = $this->record(
 			static function (MagicSearchHandler $handler, array $query, Schema $schema): void {
 				$handler->applyAccessControlToQuery(
-					qb: (new \ReflectionProperty($handler, 'db'))->getValue($handler)->getQueryBuilder(),
-					schema: $schema,
-					_rbac: (($query['_rbac'] ?? true) === true),
-					_multitenancy: (($query['_multitenancy'] ?? true) === true),
-					registerId: 3,
-					tableName: 'openregister_table_1_5'
+					run: new TableFilterRun(qb: (new \ReflectionProperty($handler, 'db'))->getValue($handler)->getQueryBuilder(), query: [], table: new MagicReadTable(schema: $schema, registerId: 3, tableName: 'openregister_table_1_5')),
+					posture: new ReadPosture(rbac: (($query['_rbac'] ?? true) === true), multitenancy: (($query['_multitenancy'] ?? true) === true), multitenancyExplicit: false)
 				);
 			}
 		);

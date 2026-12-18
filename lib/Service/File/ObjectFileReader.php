@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\File;
 
 use OCA\OpenRegister\Contract\ObjectFileReaderInterface;
-use OCA\OpenRegister\Service\ObjectFilesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFilesInterface;
 use OCP\Files\File;
 
 /**
@@ -50,6 +50,7 @@ class ObjectFileReader implements ObjectFileReaderInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function getObjectFiles(string $objectUuid): array {
 		$files = [];
 		foreach ($this->fileService->getFiles(object: $objectUuid) as $node) {

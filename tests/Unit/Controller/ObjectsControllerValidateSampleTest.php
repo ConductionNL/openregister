@@ -74,6 +74,7 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
  * @uses \OCA\OpenRegister\Controller\Support\FormerSlugSignal
  * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
  * @uses \OCA\OpenRegister\Exception\RegisterNotFoundException
+ * @uses \OCA\OpenRegister\Controller\Support\LazyObjectTransfer
  */
 class ObjectsControllerValidateSampleTest extends TestCase {
 
@@ -258,7 +259,7 @@ class ObjectsControllerValidateSampleTest extends TestCase {
 	}
 
 	public function testTheRouteIsDeclaredBeforeTheObjectWildcardThatWouldSwallowIt(): void {
-		$routes = (require dirname(__DIR__, 3).'/appinfo/routes.php')['routes'];
+		$routes = \OCA\OpenRegister\Tests\Unit\Support\DeclaredRoutes::expanded()['routes'];
 		$index = static fn (string $name, string $url, string $verb): ?int => array_key_first(array_filter(
 			$routes,
 			static fn (array $route): bool => ($route['name'] ?? '') === $name && ($route['url'] ?? '') === $url && ($route['verb'] ?? '') === $verb

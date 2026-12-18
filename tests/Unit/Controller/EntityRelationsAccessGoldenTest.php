@@ -27,7 +27,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\EntityRelationsController;
-use OCA\OpenRegister\Db\EmailLink;
 use OCA\OpenRegister\Db\EmailLinkMapper;
 use OCA\OpenRegister\Db\EntityRelation;
 use OCA\OpenRegister\Kernel\Contracts\Files\EntityMentionDecisionsInterface;
@@ -195,14 +194,10 @@ class EntityRelationsAccessGoldenTest extends TestCase {
 	 *
 	 * @param int $registerId The parent's register id (0 for none).
 	 *
-	 * @return EmailLink
+	 * @return array{objectUuid: string, registerId: int}
 	 */
-	private function emailLink(int $registerId): EmailLink {
-		$link = new EmailLink();
-		$link->setObjectUuid('parent-uuid');
-		$link->setRegisterId($registerId);
-
-		return $link;
+	private function emailLink(int $registerId): array {
+		return ['objectUuid' => 'parent-uuid', 'registerId' => $registerId];
 	}
 
 	// --- object-bound ---------------------------------------------------
@@ -271,7 +266,7 @@ class EntityRelationsAccessGoldenTest extends TestCase {
 		$register = new Register();
 		$schema = new Schema();
 		$object = $this->object();
-		$this->emailLinks->expects($this->once())->method('find')->with(7)->willReturn($this->emailLink(5));
+		$this->emailLinks->expects($this->once())->method('parentOf')->with(7)->willReturn($this->emailLink(5));
 		$this->registerMapper->expects($this->once())->method('find')->with('5')->willReturn($register);
 		$this->magicMapper->expects($this->once())->method('find')->with('parent-uuid', $register)->willReturn($object);
 		$this->schemaMapper->expects($this->once())->method('find')->with('schema-from-object')->willReturn($schema);
@@ -282,7 +277,7 @@ class EntityRelationsAccessGoldenTest extends TestCase {
 	}
 
 	public function testEmailBoundIsRefusedWhenThePermissionDeniesUpdateOnTheParent(): void {
-		$this->emailLinks->method('find')->willReturn($this->emailLink(5));
+		$this->emailLinks->method('parentOf')->willReturn($this->emailLink(5));
 		$this->registerMapper->method('find')->willReturn(new Register());
 		$this->magicMapper->method('find')->willReturn($this->object());
 		$this->schemaMapper->method('find')->willReturn(new Schema());
@@ -293,7 +288,7 @@ class EntityRelationsAccessGoldenTest extends TestCase {
 	}
 
 	public function testEmailBoundWithoutAParentRegisterLooksUpTheParentAlone(): void {
-		$this->emailLinks->method('find')->willReturn($this->emailLink(0));
+		$this->emailLinks->method('parentOf')->willReturn($this->emailLink(0));
 		$this->registerMapper->expects($this->never())->method('find');
 		$this->magicMapper->expects($this->once())->method('find')->with('parent-uuid', null)->willReturn($this->object());
 		$this->schemaMapper->method('find')->willReturn(new Schema());
@@ -303,14 +298,14 @@ class EntityRelationsAccessGoldenTest extends TestCase {
 	}
 
 	public function testEmailBoundIsRefusedWhenTheEmailLinkDoesNotLoad(): void {
-		$this->emailLinks->method('find')->willThrowException(new DoesNotExistException('x'));
+		$this->emailLinks->method('parentOf')->willThrowException(new DoesNotExistException('x'));
 		$this->permissions->expects($this->never())->method('hasPermission');
 
 		$this->assertSame(403, $this->patch($this->emailRelation()));
 	}
 
 	public function testEmailBoundIsRefusedWhenTheParentDoesNotResolve(): void {
-		$this->emailLinks->method('find')->willReturn($this->emailLink(5));
+		$this->emailLinks->method('parentOf')->willReturn($this->emailLink(5));
 		$this->registerMapper->method('find')->willReturn(new Register());
 		$this->magicMapper->method('find')->willThrowException(new DoesNotExistException('x'));
 		$this->permissions->expects($this->never())->method('hasPermission');
@@ -319,7 +314,7 @@ class EntityRelationsAccessGoldenTest extends TestCase {
 	}
 
 	public function testEmailBoundIsRefusedWhenTheParentSchemaDoesNotLoad(): void {
-		$this->emailLinks->method('find')->willReturn($this->emailLink(0));
+		$this->emailLinks->method('parentOf')->willReturn($this->emailLink(0));
 		$this->magicMapper->method('find')->willReturn($this->object());
 		$this->schemaMapper->method('find')->willThrowException(new \RuntimeException('gone'));
 		$this->permissions->expects($this->never())->method('hasPermission');
@@ -380,7 +375,7 @@ class EntityRelationsAccessGoldenTest extends TestCase {
 	}
 
 	public function testAZeroObjectIdFallsThroughToTheEmailSubject(): void {
-		$this->emailLinks->expects($this->once())->method('find')->willThrowException(new DoesNotExistException('x'));
+		$this->emailLinks->expects($this->once())->method('parentOf')->willThrowException(new DoesNotExistException('x'));
 		$this->magicMapper->expects($this->never())->method('find');
 
 		$relation = $this->emailRelation();
@@ -400,7 +395,7 @@ class EntityRelationsAccessGoldenTest extends TestCase {
 
 	public function testAnAllowedCallerSendingNoJsonGets415(): void {
 		$this->request->method('getHeader')->willReturn('text/plain');
-		$this->emailLinks->method('find')->willReturn($this->emailLink(0));
+		$this->emailLinks->method('parentOf')->willReturn($this->emailLink(0));
 		$this->magicMapper->method('find')->willReturn($this->object());
 		$this->schemaMapper->method('find')->willReturn(new Schema());
 		$this->permissions->method('hasPermission')->willReturn(true);

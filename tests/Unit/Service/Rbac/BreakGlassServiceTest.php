@@ -30,6 +30,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration;
+use OCA\OpenRegister\Service\Rbac\BreakGlassPeople;
+use OCA\OpenRegister\Service\Rbac\BreakGlassRuntime;
 use OCA\OpenRegister\Service\Rbac\BreakGlassService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
@@ -49,6 +51,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\Rbac\BreakGlassService
  * @uses   \OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration
  * @uses   \OCA\OpenRegister\Service\Rbac\BreakGlassPolicy
+ * @uses   \OCA\OpenRegister\Service\Rbac\BreakGlassHistory
  * @uses   \OCA\OpenRegister\Service\Rbac\BreakGlassTake
  * @uses   \OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions
  * @uses   \OCA\OpenRegister\Db\AuditTrail
@@ -56,6 +59,10 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
+ * @uses \OCA\OpenRegister\Service\Rbac\BreakGlassPeople
+ * @uses \OCA\OpenRegister\Service\Rbac\BreakGlassRuntime
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses \OCA\OpenRegister\Service\Rbac\BreakGlassAsk
  */
 class BreakGlassServiceTest extends TestCase {
 
@@ -150,12 +157,8 @@ class BreakGlassServiceTest extends TestCase {
 
 		return new BreakGlassService(
 			trail: $this->trail(),
-			userSession: $session,
-			groupManager: $groupManager,
-			notifications: $this->notifier(),
-			appConfig: $appConfig,
-			clock: $clock,
-			logger: new NullLogger()
+			people: new BreakGlassPeople(userSession: $session, groupManager: $groupManager, notifications: $this->notifier()),
+			runtime: new BreakGlassRuntime(appConfig: $appConfig, clock: $clock, logger: new NullLogger())
 		);
 	}//end serviceFor()
 
@@ -435,6 +438,21 @@ class BreakGlassServiceTest extends TestCase {
 		$this->assertSame('2026-03-02T09:00:00+00:00', $uses[0][1]['takenAt']);
 		$this->assertSame('2026-03-02T13:00:00+00:00', $uses[0][1]['until']);
 	}//end testAUseIsAuditedAsMadeUnderTheGrant()
+
+	/**
+	 * A running take never admits an anonymous caller, an empty user id or a verb break glass refuses.
+	 *
+	 * @return void
+	 */
+	public function testARunningTakeAdmitsNoAnonymousCallerAndNoRefusedVerb(): void {
+		$service = $this->serviceFor(userId: 'ana');
+		$service->take(object: self::record(), schema: self::declaring(), reason: 'balie');
+
+		$this->assertFalse($service->grants(userId: null, object: self::record(), schema: self::declaring(), verb: 'read'));
+		$this->assertFalse($service->grants(userId: '', object: self::record(), schema: self::declaring(), verb: 'read'));
+		$this->assertFalse($service->grants(userId: 'ana', object: self::record(), schema: self::declaring(overrides: ['verbs' => ['read', 'manage']]), verb: 'manage'));
+		$this->assertFalse($service->grants(userId: 'ana', object: self::record(), schema: null, verb: 'read'));
+	}//end testARunningTakeAdmitsNoAnonymousCallerAndNoRefusedVerb()
 
 	/**
 	 * Narrowing the declaration takes effect on a take still running.

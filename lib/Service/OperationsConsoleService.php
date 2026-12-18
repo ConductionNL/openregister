@@ -194,6 +194,7 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
 	 */
+	#[\Override]
 	public function panes(int $windowHours = self::DEFAULT_WINDOW_HOURS): array {
 		$since = $this->windowStart(windowHours: $windowHours);
 
@@ -314,6 +315,7 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
 	 */
+	#[\Override]
 	public function jobs(?string $state = null, int $limit = 50): array {
 		$jobs = $this->runs->bulkJobs(state: $state, limit: max(1, min($limit, self::MAX_ROWS)));
 
@@ -338,6 +340,7 @@ class OperationsConsoleService implements OperationsConsoleServiceInterface {
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
 	 */
+	#[\Override]
 	public function ruleRuns(int $windowHours = self::DEFAULT_WINDOW_HOURS, int $limit = 50): array {
 		$runs = $this->runs->ruleRuns(
 			since: $this->windowStart(windowHours: $windowHours),

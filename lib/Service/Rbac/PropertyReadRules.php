@@ -51,6 +51,7 @@ final class PropertyReadRules implements PropertyReadRulesInterface {
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
+	#[\Override]
 	public function couldReadProperty(SchemaInterface $schema, string $property): bool {
 		if ($schema instanceof Schema === false) {
 			return false;
@@ -69,6 +70,7 @@ final class PropertyReadRules implements PropertyReadRulesInterface {
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
+	#[\Override]
 	public function filterReadableProperties(SchemaInterface $schema, array $object): array {
 		if ($schema instanceof Schema === false) {
 			return [];

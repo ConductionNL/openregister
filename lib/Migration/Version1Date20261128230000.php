@@ -59,6 +59,7 @@ class Version1Date20261128230000 extends TargetedMigrationStep {
 	 *
 	 * @spec openspec/specs/data-sync-harvesting/spec.md#requirement-the-system-must-support-configurable-sync-source-definitions-with-connection-details-authentication-and-scheduling
 	 */
+	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema

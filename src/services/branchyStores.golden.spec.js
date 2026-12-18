@@ -257,14 +257,17 @@ describe('branchy stores golden', () => {
 			['nothing', () => axios.get.mockRejectedValue({})],
 		]
 		const calls = [
-			['fetchMasterEntities', ['r', 's', { limit: 3 }]],
-			['fetchMasterEntities', ['', 's']],
-			['fetchMasterEntities', ['r', null]],
+			['fetchMasterEntities', [{ register: 'r', schema: 's' }, { limit: 3 }]],
+			['fetchMasterEntities', [{ register: '', schema: 's' }]],
+			['fetchMasterEntities', [{ register: 'r', schema: null }]],
 			['fetchMergeOperations', [{ limit: 2, offset: 4 }]],
 			['fetchMergeOperations', []],
-			['fetchLowQualityObjects', ['r', 's', { limit: 7 }]],
-			['fetchLowQualityObjects', ['r', 's']],
-			['fetchDuplicates', ['r', 's', { offset: 7 }]],
+			[
+				'fetchLowQualityObjects',
+				[{ register: 'r', schema: 's' }, { limit: 7 }],
+			],
+			['fetchLowQualityObjects', [{ register: 'r', schema: 's' }]],
+			['fetchDuplicates', [{ register: 'r', schema: 's' }, { offset: 7 }]],
 		]
 		const out = []
 		for (const [answerName, answer] of answers) {

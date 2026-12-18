@@ -11,12 +11,22 @@ import axios from '@nextcloud/axios'
 import { mount } from '@vue/test-utils'
 import InstanceBackup from './InstanceBackup.vue'
 
-jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn() } }))
-jest.mock('@nextcloud/l10n', () => ({ translate: (app, text, vars) => (vars ? text.replace('{error}', vars.error) : text) }))
-jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => `/index.php${path}` }))
+jest.mock('@nextcloud/axios', () => ({
+	__esModule: true,
+	default: { get: jest.fn(), post: jest.fn() },
+}))
+jest.mock('@nextcloud/l10n', () => ({
+	translate: (app, text, vars) =>
+		vars ? text.replace('{error}', vars.error) : text,
+}))
+jest.mock('@nextcloud/router', () => ({
+	generateUrl: (path) => `/index.php${path}`,
+}))
 jest.mock('@nextcloud/vue', () => mockLibrary())
 jest.mock('vue', () => ({ ...jest.requireActual('vue'), ...mockLibrary() }))
-jest.mock('../../store/store.js', () => ({ navigationStore: { modal: 'instanceBackup', setModal: jest.fn() } }))
+jest.mock('../../store/store.js', () => ({
+	navigationStore: { modal: 'instanceBackup', setModal: jest.fn() },
+}))
 
 const { navigationStore } = jest.requireMock('../../store/store.js')
 
@@ -31,7 +41,10 @@ function mockLibrary() {
 		name,
 		inheritAttrs: false,
 		render() {
-			return h(tag, this.$attrs, [this.$slots.default?.(), this.$slots.actions?.()])
+			return h(tag, this.$attrs, [
+				this.$slots.default?.(),
+				this.$slots.actions?.(),
+			])
 		},
 	})
 	return {
@@ -52,7 +65,9 @@ function mockLibrary() {
  * @return {Promise<object>} The wrapper
  */
 async function dialog(restore = false) {
-	axios.get.mockResolvedValue({ data: { results: [{ id: 'key-1', fingerprint: 'abcd1234abcd1234' }] } })
+	axios.get.mockResolvedValue({
+		data: { results: [{ id: 'key-1', fingerprint: 'abcd1234abcd1234' }] },
+	})
 	const wrapper = mount(InstanceBackup, { props: { restore } })
 	await Promise.resolve()
 	return wrapper
@@ -85,9 +100,15 @@ describe('InstanceBackup', () => {
 		axios.get.mockResolvedValue({ data: { id: 4, state: 'running' } })
 		await wrapper.vm.start()
 
-		expect(axios.post).toHaveBeenCalledWith('/index.php/apps/openregister/api/instance-sets', {
-			encryption: { mode: 'passphrase', passphrase: 'correct horse battery staple' },
-		})
+		expect(axios.post).toHaveBeenCalledWith(
+			'/index.php/apps/openregister/api/instance-sets',
+			{
+				encryption: {
+					mode: 'passphrase',
+					passphrase: 'correct horse battery staple',
+				},
+			},
+		)
 		expect(wrapper.vm.passphrase).toBe('')
 		expect(wrapper.vm.repeat).toBe('')
 	})
@@ -120,8 +141,12 @@ describe('InstanceBackup', () => {
 		await wrapper.vm.start()
 		await Promise.resolve()
 
-		expect(axios.post.mock.calls[0][1]).toEqual({ encryption: { mode: 'key', keyId: 'key-1' } })
-		expect(wrapper.vm.downloadUrl).toBe('/index.php/apps/openregister/api/instance-sets/5')
+		expect(axios.post.mock.calls[0][1]).toEqual({
+			encryption: { mode: 'key', keyId: 'key-1' },
+		})
+		expect(wrapper.vm.downloadUrl).toBe(
+			'/index.php/apps/openregister/api/instance-sets/5',
+		)
 	})
 
 	it('restores a file with its passphrase and names a failed job', async () => {
@@ -132,15 +157,72 @@ describe('InstanceBackup', () => {
 		wrapper.vm.file = new File(['x'], 'backup.orsetenc')
 		expect(wrapper.vm.canStart).toBe(true)
 		axios.post.mockResolvedValue({ data: { id: 6, state: 'running' } })
-		axios.get.mockResolvedValue({ data: { id: 6, state: 'failed', report: { error: 'This file was changed or the key is wrong.' } } })
+		axios.get.mockResolvedValue({
+			data: {
+				id: 6,
+				state: 'failed',
+				report: { error: 'This file was changed or the key is wrong.' },
+			},
+		})
 
 		await wrapper.vm.start()
 		await Promise.resolve()
 
 		const [url, form] = axios.post.mock.calls[0]
 		expect(url).toBe('/index.php/apps/openregister/api/instance-sets/load')
-		expect(JSON.parse(form.get('encryption'))).toEqual({ mode: 'passphrase', passphrase: 'correct horse battery staple' })
-		expect(wrapper.vm.errorMessage).toContain('This file was changed or the key is wrong.')
+		expect(JSON.parse(form.get('encryption'))).toEqual({
+			mode: 'passphrase',
+			passphrase: 'correct horse battery staple',
+		})
+		expect(wrapper.vm.errorMessage).toContain(
+			'This file was changed or the key is wrong.',
+		)
+	})
+
+	it('names a refused start and is no longer busy', async () => {
+		const wrapper = await dialog()
+		wrapper.vm.passphrase = 'correct horse battery staple'
+		wrapper.vm.repeat = 'correct horse battery staple'
+		wrapper.vm.understood = true
+		axios.post.mockRejectedValue({
+			message: 'Network Error',
+			response: { data: { error: 'No space left.' } },
+		})
+
+		await wrapper.vm.start()
+
+		expect(wrapper.vm.errorMessage).toContain('No space left.')
+		expect(wrapper.vm.busy).toBe(false)
+		expect(wrapper.vm.job).toBeNull()
+		expect(wrapper.vm.passphrase).toBe('correct horse battery staple')
+	})
+
+	it('keeps asking while the job runs, through a missed answer, and says a restore is done', async () => {
+		const wrapper = await dialog(true)
+		wrapper.vm.passphrase = 'correct horse battery staple'
+		wrapper.vm.file = new File(['x'], 'backup.orsetenc')
+		axios.post.mockResolvedValue({ data: { id: 7, state: 'queued' } })
+		axios.get
+			.mockRejectedValueOnce(new Error('timeout'))
+			.mockResolvedValueOnce({ data: { id: 7, state: 'running' } })
+			.mockResolvedValueOnce({ data: { id: 7, state: 'completed' } })
+
+		await wrapper.vm.start()
+		await Promise.resolve()
+		expect(wrapper.vm.finished).toBe(false)
+		expect(wrapper.vm.job.state).toBe('queued')
+
+		await jest.advanceTimersByTimeAsync(2000)
+		expect(wrapper.vm.finished).toBe(false)
+		expect(wrapper.vm.job.state).toBe('running')
+
+		await jest.advanceTimersByTimeAsync(2000)
+		expect(wrapper.vm.finished).toBe(true)
+		expect(wrapper.vm.doneMessage).toBe('The backup is restored.')
+		expect(wrapper.vm.downloadUrl).toBe('')
+		expect(axios.get).toHaveBeenLastCalledWith(
+			'/index.php/apps/openregister/api/bulk-jobs/7',
+		)
 	})
 
 	it('closes through the navigation store', async () => {

@@ -87,6 +87,7 @@ class FileRestrictionGuard implements FileRestrictionGuardInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md#requirement-a-restricted-file-is-readable-only-by-its-listed-principals-administrators-and-admitted-callers-req-pfrr-002
 	 */
+	#[\Override]
 	public function readable(array $fileIds): array {
 		$fileIds = array_values(array_unique(array_map('intval', $fileIds)));
 		if ($fileIds === []) {
@@ -201,6 +202,7 @@ class FileRestrictionGuard implements FileRestrictionGuardInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md#requirement-every-openregister-file-path-honours-the-restriction-req-pfrr-003
 	 */
+	#[\Override]
 	public function readableNodes(array $nodes): array {
 		$ids = [];
 		foreach ($nodes as $node) {
@@ -228,6 +230,7 @@ class FileRestrictionGuard implements FileRestrictionGuardInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md#requirement-a-restricted-file-has-no-public-link-req-pfrr-004
 	 */
+	#[\Override]
 	public function isRestricted(int $fileId): bool {
 		try {
 			return $this->store->find(fileId: $fileId) !== null;

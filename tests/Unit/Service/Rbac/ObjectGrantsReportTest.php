@@ -113,6 +113,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\Rbac\UndeclaredPropertyConditions
  * @uses \OCA\OpenRegister\Service\Audit\ObjectTrailReader
  * @uses \OCA\OpenRegister\Service\Rbac\NestedMatchPath
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ObjectGrantsReportTest extends TestCase {
 
@@ -560,4 +561,22 @@ class ObjectGrantsReportTest extends TestCase {
 
 		$this->assertSame([], $this->rowsNaming($report, 'waarnemers'));
 	}//end testARowLeftWithoutVerbsIsDropped()
+
+	/**
+	 * An enforcing deny whose condition does not fit the record removes nothing.
+	 *
+	 * @return void
+	 */
+	public function testADenyThatDoesNotFitTheRecordRemovesNothing(): void {
+		$block = [
+			'read'   => [self::TEAM_RULE],
+			'update' => [self::TEAM_RULE],
+			'deny'   => ['update' => [['group' => 'woo-team', 'match' => ['caseType' => ['$in' => ['ct-ander']]]]]],
+		];
+
+		$report = $this->rowsFor(schemaBlock: $block, denyMode: DenyEnforcementMode::MODE_ENFORCING);
+
+		$this->assertSame(['read', 'update'], $this->rowsNaming($report, 'woo-team')[0]['verbs']);
+		$this->assertSame('enforcing', $report['denyEnforcement']);
+	}//end testADenyThatDoesNotFitTheRecordRemovesNothing()
 }//end class

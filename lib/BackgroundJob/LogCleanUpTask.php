@@ -23,7 +23,7 @@ namespace OCA\OpenRegister\BackgroundJob;
 use DateTime;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\SearchTrailCleanupInterface;
-use OCA\OpenRegister\Db\StateHistoryMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\StateHistoryPruningInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RetentionSettingsInterface;
 use OCA\OpenRegister\Kernel\Contracts\MetricsRetentionInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -92,9 +92,9 @@ class LogCleanUpTask extends TimedJob {
 	/**
 	 * The derived state-history projection, pruned with the trail
 	 *
-	 * @var ?StateHistoryMapperInterface
+	 * @var ?StateHistoryPruningInterface
 	 */
-	private readonly ?StateHistoryMapperInterface $stateHistory;
+	private readonly ?StateHistoryPruningInterface $stateHistory;
 
 	/**
 	 * The operational metrics, cut to their retention
@@ -151,6 +151,7 @@ class LogCleanUpTask extends TimedJob {
 	 *
 	 * @spec openspec/specs/retention-management/spec.md#requirement-the-hourly-log-cleanup-job-must-enforce-the-configured-search-trail-retention
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$this->clearAuditTrails();
 		$this->clearSearchTrails();
@@ -217,13 +218,13 @@ class LogCleanUpTask extends TimedJob {
 	 * for ten years vanish from "was ever in bezwaar" the day its oldest audit
 	 * row expired.
 	 *
-	 * @param StateHistoryMapperInterface $history The projection.
+	 * @param StateHistoryPruningInterface $history The projection.
 	 *
 	 * @return int
 	 *
 	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
 	 */
-	private function prunePurgedIntervals(StateHistoryMapperInterface $history): int {
+	private function prunePurgedIntervals(StateHistoryPruningInterface $history): int {
 		$pruned = 0;
 		foreach ($this->auditTrailMapper->findPurgedHorizons(limit: self::PRUNE_BATCH) as $uuid => $horizon) {
 			if ($horizon !== '') {

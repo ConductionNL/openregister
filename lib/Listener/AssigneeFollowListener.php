@@ -82,6 +82,7 @@ final class AssigneeFollowListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-being-assigned-an-object-follows-it-with-notifications-on
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectUpdatedEvent) {
 			$this->followSafely(object: $event->getNewObject(), old: $event->getOldObject());

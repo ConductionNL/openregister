@@ -34,6 +34,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ObjectSource;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\TablesSchemaRetirementInterface;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
@@ -47,7 +48,7 @@ use Throwable;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  */
-class TablesSchemaSyncService implements TablesSchemaReconcilerInterface {
+class TablesSchemaSyncService implements TablesSchemaReconcilerInterface, TablesSchemaRetirementInterface {
 
 	/**
 	 * The virtual register slug every Tables schema is seeded under.
@@ -94,6 +95,7 @@ class TablesSchemaSyncService implements TablesSchemaReconcilerInterface {
 	 *
 	 * @spec openspec/specs/tables-virtual-register/spec.md
 	 */
+	#[\Override]
 	public function reconcile(array $tables): array {
 		$register = $this->ensureRegister();
 		$stats = ['seeded' => 0, 'retired' => 0, 'skipped' => 0];
@@ -124,6 +126,7 @@ class TablesSchemaSyncService implements TablesSchemaReconcilerInterface {
 	 *
 	 * @spec openspec/specs/tables-virtual-register/spec.md
 	 */
+	#[\Override]
 	public function retireByTableId(int $tableId): bool {
 		try {
 			$register = $this->registerMapper->find(self::REGISTER_SLUG, _rbac: false, _multitenancy: false);

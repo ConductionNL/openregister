@@ -48,6 +48,7 @@ use Psr\Log\NullLogger;
 /**
  * @covers \OCA\OpenRegister\Controller\ObjectIntegrationsController
  * @uses \OCA\OpenRegister\Controller\Support\ObjectIntegrationsAccess
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectIntegrationRoute
  * @uses \OCA\OpenRegister\Controller\Support\ObjectIntegrationsControllerServices
  * @uses \OCA\OpenRegister\Controller\Support\ObjectIntegrationsDomain
  * @uses \OCA\OpenRegister\Controller\Support\ObjectLinkRoute
@@ -69,6 +70,8 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\Object\PermissionCheckOptions
  * @uses \OCA\OpenRegister\Service\Integration\IntegrationCreateIdempotency
  * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
+ * @uses \OCA\OpenRegister\Service\Integration\IntegrationCreateRequest
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class ObjectIntegrationsControllerA24GoldenTest extends TestCase {
 

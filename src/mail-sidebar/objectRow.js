@@ -17,7 +17,10 @@
 export function objectIdentifier(obj) {
 	for (const key of ['identifier', 'number', 'reference']) {
 		const value = obj?.[key]
-		if ((typeof value === 'string' || typeof value === 'number') && String(value) !== '') {
+		if (
+			(typeof value === 'string' || typeof value === 'number')
+			&& String(value) !== ''
+		) {
 			return String(value)
 		}
 	}
@@ -37,6 +40,8 @@ export function objectSubline(obj) {
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
+const STATUS_KEYS = ['statusLabel', 'statusPublicLabel', 'statusName', 'status']
+
 /**
  * The object's status as a reader names it: the name of an extended status
  * object, its `statusLabel`, `statusPublicLabel` or `statusName`, else a
@@ -46,19 +51,32 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
  * @return {string}
  */
 export function objectStatus(obj) {
-	// A status read with _extend=status is the status object itself: its name.
-	const status = obj?.status
-	if (status && typeof status === 'object') {
-		const name = status.name ?? status.title
-		if (typeof name === 'string' && name !== '') return name
-	}
-	for (const key of ['statusLabel', 'statusPublicLabel', 'statusName', 'status']) {
-		const value = obj?.[key]
-		if (typeof value === 'string' && value !== '' && !UUID_RE.test(value)) {
-			return value
-		}
-	}
-	return ''
+	const name = extendedStatusName(obj?.status)
+	if (name !== '') return name
+	const key = STATUS_KEYS.find((candidate) => isReadableStatus(obj?.[candidate]))
+	return key === undefined ? '' : obj[key]
+}
+
+/**
+ * The name of a status read with _extend=status, which is the status object itself, or ''.
+ *
+ * @param {object|string|null|undefined} status The object's `status`.
+ * @return {string}
+ */
+function extendedStatusName(status) {
+	if (!status || typeof status !== 'object') return ''
+	const name = status.name ?? status.title
+	return typeof name === 'string' ? name : ''
+}
+
+/**
+ * Whether a value names a status a reader can read: a non-empty string that is not a reference id.
+ *
+ * @param {string|object|null|undefined} value The candidate.
+ * @return {boolean}
+ */
+function isReadableStatus(value) {
+	return typeof value === 'string' && value !== '' && !UUID_RE.test(value)
 }
 
 /**
@@ -87,9 +105,16 @@ export function objectHandler(obj) {
 export function markParts(text, term) {
 	const source = String(text || '')
 	const needle = String(term || '').trim()
-	const at = needle === '' ? -1 : source.toLocaleLowerCase().indexOf(needle.toLocaleLowerCase())
+	const at =
+		needle === ''
+			? -1
+			: source.toLocaleLowerCase().indexOf(needle.toLocaleLowerCase())
 	if (at < 0) {
 		return { before: source, match: '', after: '' }
 	}
-	return { before: source.slice(0, at), match: source.slice(at, at + needle.length), after: source.slice(at + needle.length) }
+	return {
+		before: source.slice(0, at),
+		match: source.slice(at, at + needle.length),
+		after: source.slice(at + needle.length),
+	}
 }

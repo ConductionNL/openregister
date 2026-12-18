@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Service\Export\ExportRequest;
 use OCA\OpenRegister\Service\ExportService;
 use OCA\OpenRegister\Service\Object\RenderObject;
 use OCA\OpenRegister\Service\Object\RowRedaction;
@@ -76,7 +77,7 @@ use ReflectionClass;
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
- * @uses \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses \OCA\OpenRegister\Service\FieldDecryptionScope
  * @uses \OCA\OpenRegister\Service\Object\RenderReadExtensions
  * @uses \OCA\OpenRegister\Service\Object\RenderRuntime
@@ -91,7 +92,7 @@ use ReflectionClass;
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
- * @uses   \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses   \OCA\OpenRegister\Service\FieldDecryptionScope
  * @uses   \OCA\OpenRegister\Service\Object\RenderReadExtensions
  * @uses   \OCA\OpenRegister\Service\Object\RenderRuntime
@@ -105,6 +106,7 @@ use ReflectionClass;
  * @uses   \OCA\OpenRegister\Service\Sharing\AccessLinkReaderFilters
  * @uses \OCA\OpenRegister\Files\Service\Sharing\AccessLinkReaderSources
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ExplicitRevealRoutesTest extends TestCase {
 
@@ -193,7 +195,7 @@ class ExplicitRevealRoutesTest extends TestCase {
 		$object = new ObjectEntity();
 		$object->setObject(['displayName' => 'Sanne', 'citizenServiceNumber' => self::BSN]);
 
-		$this->call($export, 'getHeaders', ['schema' => $this->schema(), 'currentUser' => null]);
+		$this->call($export, 'getHeaders', ['request' => new ExportRequest(schema: $this->schema())]);
 
 		$this->assertSame(self::MASK, $this->call($export, 'getObjectValue', ['object' => $object, 'header' => 'citizenServiceNumber']));
 		$this->assertSame('Sanne', $this->call($export, 'getObjectValue', ['object' => $object, 'header' => 'displayName']));

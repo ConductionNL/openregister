@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * SurveyAnswerController over a mocked answering service.
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(SurveyAnswerController::class)]
 #[UsesClass(SurveyAnswerVisit::class)]
 #[UsesClass(SurveyAnswerRefusedException::class)]

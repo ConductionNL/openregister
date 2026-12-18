@@ -56,6 +56,7 @@ final class SearchTermSqlCompiler implements SearchTermSqlCompilerInterface {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public function compile(SearchTermNode $node, callable $leafBuilder): string {
 		if ($node->type === SearchTermNode::TYPE_TERM) {
 			return '(' . $leafBuilder($node->likePattern(), $node->value) . ')';

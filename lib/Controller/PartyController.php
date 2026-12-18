@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Controller;
 use Exception;
 use OCA\OpenRegister\Controller\Support\PartyControllerServices;
 use OCA\OpenRegister\Controller\Support\PartyObjectAccess;
-use OCA\OpenRegister\Db\ContactLink;
+use OCA\OpenRegister\Kernel\Contracts\ContactLinkInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
@@ -121,6 +121,9 @@ class PartyController extends Controller {
 	 * @NoCSRFRequired
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-holds-a-typed-role-on-an-object-for-a-period-req-prm-001
+	 *
+	 * @no-admin-idor-exempt Guarded downstream: PartyObjectAccess::read resolves the object through ObjectService (read RBAC + multitenancy)
+	 *   and answers 404 when the caller cannot read it; the listing is that object's own party roles.
 	 */
 	public function index(string $register, string $schema, string $id): JSONResponse {
 		return $this->indexForObject(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
@@ -331,9 +334,9 @@ class PartyController extends Controller {
 	 *
 	 * @param ObjectEntity $object The object, its update right already asked.
 	 *
-	 * @return ContactLink The link as stored.
+	 * @return ContactLinkInterface The link as stored.
 	 */
-	private function addParty(ObjectEntity $object): ContactLink {
+	private function addParty(ObjectEntity $object): ContactLinkInterface {
 		return $this->roles->addParty(
 			objectUuid: (string)$object->getUuid(),
 			registerId: (int)($object->getRegister() ?? 0),

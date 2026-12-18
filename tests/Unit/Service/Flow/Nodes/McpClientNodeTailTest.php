@@ -42,6 +42,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(McpClientNode::class)]
 #[UsesClass(FlowNodeCall::class)]
 #[UsesClass(FlowItems::class)]
@@ -49,6 +50,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(FlowValueTemplate::class)]
 #[UsesClass(FlowValueRenderer::class)]
 #[UsesClass(FlowItemShape::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\McpEndpoint::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\McpToolCall::class)]
 class McpClientNodeTailTest extends TestCase {
 
 	private McpToolCallerInterface&MockObject $caller;

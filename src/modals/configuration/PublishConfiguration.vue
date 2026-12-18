@@ -33,9 +33,22 @@ export default {
 		 */
 		copy() {
 			return {
+				...this.formTexts(),
+				commitPrefix: 'Update configuration: ',
+				publishedMessage: 'Configuration published successfully!',
+				failureMessage: 'Failed to publish configuration',
+			}
+		},
+	},
+
+	methods: {
+		/**
+		 * @spec exclude UI display helper — the translated headings, placeholders and hint of the publish form.
+		 */
+		formTexts() {
+			return {
 				title: t('openregister', 'Publish configuration to GitHub'),
 				entityHeading: t('openregister', 'Configuration'),
-
 				filePathPlaceholder: t(
 					'openregister',
 					'e.g., lib/settings/config.json',
@@ -47,14 +60,9 @@ export default {
 				),
 
 				commitPlaceholder: t('openregister', 'Update configuration: ...'),
-				commitPrefix: 'Update configuration: ',
-				publishedMessage: 'Configuration published successfully!',
-				failureMessage: 'Failed to publish configuration',
 			}
 		},
-	},
 
-	methods: {
 		/**
 		 * @spec exclude Modal action plumbing — refreshes the configuration list after a publish.
 		 */

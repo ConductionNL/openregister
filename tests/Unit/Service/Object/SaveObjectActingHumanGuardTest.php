@@ -45,6 +45,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
 
 /**
  * Through saveObject(): the guard is asked for a persisting save and its refusal stops the save.
@@ -107,7 +108,7 @@ use Throwable;
  * @uses   \OCA\OpenRegister\Exception\ActingHumanRefusedException
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
- * @uses   \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses   \OCA\OpenRegister\Db\Schema\SchemaPropertyDocument
  * @uses \OCA\OpenRegister\Db\Schema\InlineComposition
  * @uses \OCA\OpenRegister\Support\RouteUrlTemplate
@@ -116,6 +117,9 @@ use Throwable;
  * @uses \OCA\OpenRegister\Contract\SaveActor
  * @uses \OCA\OpenRegister\Contract\SavePolicy
  * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectCreation
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards
  */
 class SaveObjectActingHumanGuardTest extends TestCase {
 
@@ -145,7 +149,7 @@ class SaveObjectActingHumanGuardTest extends TestCase {
 			$this->handler()->saveObject(
 				data: ['name' => 'x'],
 				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->register(), schema: $this->schema())),
-				persist: false
+				guards: new ObjectSaveGuards(persist: false)
 			);
 		} catch (ActingHumanRefusedException $refusal) {
 			self::fail('a save that persists nothing writes nothing a human must answer for');

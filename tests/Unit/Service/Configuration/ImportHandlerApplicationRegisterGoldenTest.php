@@ -25,6 +25,7 @@ use OCA\OpenRegister\Db\ConfigurationMapper;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MappingMapper;
 use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\RegisterListing;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
@@ -63,6 +64,10 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Configuration\ImportedConfigurationUpdate
  * @uses \OCA\OpenRegister\Service\Configuration\SchemaImportSteps
  * @uses \OCA\OpenRegister\Service\Configuration\ShippedRegisterBaseline
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses \OCA\OpenRegister\Db\RegisterListing
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Service\Configuration\ImportHandlerServices
  */
 class ImportHandlerApplicationRegisterGoldenTest extends TestCase {
 
@@ -192,9 +197,19 @@ class ImportHandlerApplicationRegisterGoldenTest extends TestCase {
 		[$data, $existingKind, $withMagic, $resultKind, $configRegisterIds] = $case;
 
 		$registerMapper = $this->createMock(RegisterMapper::class);
-		$registerMapper->method('findAll')->willReturnCallback(
-			function (...$args) use ($existingKind): array {
-				$this->calls[] = ['register.findAll', $args];
+		$registerMapper->method('findListed')->willReturnCallback(
+			function (RegisterListing $listing) use ($existingKind): array {
+				$this->calls[] = [
+					'register.findListed',
+					[
+						$listing->query->limit,
+						$listing->query->offset,
+						$listing->query->filters,
+						$listing->searchConditions,
+						$listing->searchParams,
+						$listing->multitenancy,
+					],
+				];
 				if ($existingKind === 'none') {
 					return [];
 				}
@@ -263,15 +278,17 @@ class ImportHandlerApplicationRegisterGoldenTest extends TestCase {
 				schemas: $schemaMapper,
 				tables: $this->createMock(MagicMapper::class)
 			),
-			records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
-				configurations: $configurationMapper,
-				mappings: $this->createMock(MappingMapper::class),
-				appConfig: $this->createMock(IAppConfig::class)
-			),
-			schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
-			logger: $logger,
-			appDataPath: '/tmp',
-			objectService: $this->createMock(ObjectService::class)
+			services: new \OCA\OpenRegister\Service\Configuration\ImportHandlerServices(
+				records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
+					configurations: $configurationMapper,
+					mappings: $this->createMock(MappingMapper::class),
+					appConfig: $this->createMock(IAppConfig::class)
+				),
+				schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
+				objectService: $this->createMock(ObjectService::class),
+				appDataPath: '/tmp',
+				logger: $logger
+			)
 		);
 
 		if ($withMagic === true) {

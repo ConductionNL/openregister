@@ -12,7 +12,10 @@ import DeleteSchemaObjects from './DeleteSchemaObjects.vue'
 
 jest.mock('@nextcloud/l10n', () => ({
 	t: (app, text) => text,
-	translate: (app, text, vars = {}) => text.replace(/{(\w+)}/g, (whole, key) => (key in vars ? String(vars[key]) : whole)),
+	translate: (app, text, vars = {}) =>
+		text.replace(/{(\w+)}/g, (whole, key) =>
+			key in vars ? String(vars[key]) : whole,
+		),
 	translatePlural: (app, one) => one,
 }))
 jest.mock('@nextcloud/vue', () => mockLibrary())
@@ -103,7 +106,9 @@ describe('DeleteSchemaObjects states', () => {
 	it('warns about a soft delete and offers no hard delete without deleted objects', async () => {
 		const wrapper = await open({ total: 3, invalid: 0, deleted: 0 })
 
-		expect(wrapper.text()).toContain('Are you sure you want to delete all objects in the schema Project?')
+		expect(wrapper.text()).toContain(
+			'Are you sure you want to delete all objects in the schema Project?',
+		)
 		expect(wrapper.find('.deletion-warning').exists()).toBe(true)
 		expect(wrapper.text()).toContain('Soft delete mode')
 		expect(wrapper.find('.deletion-danger').exists()).toBe(false)
@@ -114,7 +119,9 @@ describe('DeleteSchemaObjects states', () => {
 		const wrapper = await open({ total: 3, invalid: 0, deleted: 2 })
 
 		expect(wrapper.find('.hard-delete-option').exists()).toBe(true)
-		expect(wrapper.find('.hard-delete-description').text()).toContain('This will permanently remove 2 already soft-deleted objects')
+		expect(wrapper.find('.hard-delete-description').text()).toContain(
+			'This will permanently remove 2 already soft-deleted objects',
+		)
 	})
 
 	it('turns the warning into a permanent-delete danger when hard delete is ticked', async () => {
@@ -124,8 +131,12 @@ describe('DeleteSchemaObjects states', () => {
 		await flushPromises()
 
 		expect(wrapper.find('.deletion-warning').exists()).toBe(false)
-		expect(wrapper.find('.deletion-danger').text()).toContain('Permanent delete mode')
-		expect(wrapper.find('.deletion-danger').text()).toContain('All 3 objects will be PERMANENTLY DELETED')
+		expect(wrapper.find('.deletion-danger').text()).toContain(
+			'Permanent delete mode',
+		)
+		expect(wrapper.find('.deletion-danger').text()).toContain(
+			'All 3 objects will be PERMANENTLY DELETED',
+		)
 	})
 
 	it('shows the progress and hides the question while deleting', async () => {
@@ -134,7 +145,9 @@ describe('DeleteSchemaObjects states', () => {
 		wrapper.vm.$.proxy.loading = true
 		await flushPromises()
 
-		expect(wrapper.find('.loading-container').text()).toContain('Deleting objects from schema Project…')
+		expect(wrapper.find('.loading-container').text()).toContain(
+			'Deleting objects from schema Project…',
+		)
 		expect(wrapper.text()).not.toContain('Are you sure you want to delete')
 	})
 
@@ -158,7 +171,9 @@ describe('DeleteSchemaObjects states', () => {
 		wrapper.vm.$.proxy.success = true
 		await flushPromises()
 
-		expect(wrapper.find('.success-container').text()).toContain('Objects deleted: 0')
+		expect(wrapper.find('.success-container').text()).toContain(
+			'Objects deleted: 0',
+		)
 	})
 
 	it('shows the failure', async () => {
@@ -168,7 +183,9 @@ describe('DeleteSchemaObjects states', () => {
 		await flushPromises()
 
 		expect(wrapper.text()).toContain('Deletion failed')
-		expect(wrapper.text()).toContain('Could not find register containing this schema')
+		expect(wrapper.text()).toContain(
+			'Could not find register containing this schema',
+		)
 	})
 
 	it('resets every state on close', async () => {
@@ -176,7 +193,13 @@ describe('DeleteSchemaObjects states', () => {
 		navigationStore.setDialog = setDialog
 		const wrapper = await open({ total: 3, invalid: 0, deleted: 2 })
 		const vm = wrapper.vm.$.proxy
-		Object.assign(vm, { loading: true, error: 'x', success: true, deletionResult: { deleted_count: 1 }, hardDelete: ['hardDelete'] })
+		Object.assign(vm, {
+			loading: true,
+			error: 'x',
+			success: true,
+			deletionResult: { deleted_count: 1 },
+			hardDelete: ['hardDelete'],
+		})
 
 		vm.closeDialog()
 

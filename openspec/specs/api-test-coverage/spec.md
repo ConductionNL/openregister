@@ -371,7 +371,7 @@ Every endpoint SHALL be tested with at least two authentication contexts. Public
 - **THEN** the request SHALL succeed (200/201) for valid operations
 
 #### Scenario: Unauthenticated user can access public endpoints
-- **GIVEN** endpoints annotated with `@PublicPage` (ObjectsController index/show, GraphQLController execute, McpController discover/discoverCapability, OasController generate/generateAll, NamesController index/show/stats/warmup/create, UserController login, FilesController specific routes)
+- **GIVEN** endpoints annotated with `@PublicPage` (ObjectsController index/show, GraphQLController execute, McpController discover/discoverCapability, OasController generate/generateAll, NamesController index/show/stats/warmup/create, FilesController specific routes)
 - **WHEN** the endpoint is called without authentication
 - **THEN** the response SHALL return 200 with valid data (no 401)
 
@@ -595,10 +595,10 @@ The 12 Settings sub-controllers expose configuration endpoints that affect syste
 - **WHEN** file settings operations are performed
 - **THEN** tests SHALL cover: `GET/PATCH/PUT /api/settings/files`, `GET /api/settings/files/stats`, `POST /api/settings/files/test-dolphin`, `POST /api/settings/files/test-presidio`, `POST /api/settings/files/test-openanonymiser`, `POST /api/solr/warmup/files`, `POST /api/solr/files/{fileId}/index`, `POST /api/solr/files/reindex`, `GET /api/solr/files/stats`
 
-#### Scenario: Security, validation, n8n, and API token settings
-- **GIVEN** the SecuritySettings, ValidationSettings, N8nSettings, and ApiTokenSettings controllers
+#### Scenario: Validation, n8n, and API token settings
+- **GIVEN** the ValidationSettings, N8nSettings, and ApiTokenSettings controllers
 - **WHEN** their operations are performed
-- **THEN** tests SHALL cover: `POST /api/settings/security/unblock-ip`, `POST /api/settings/security/unblock-user`, `POST /api/settings/security/unblock`, `POST /api/settings/validate-all-objects`, `POST /api/settings/mass-validate`, `POST /api/settings/mass-validate/memory-prediction`, `GET /api/settings/n8n`, `POST/PATCH/PUT /api/settings/n8n`, `POST /api/settings/n8n/test`, `POST /api/settings/n8n/initialize`, `GET /api/settings/n8n/workflows`, `GET /api/settings/api-tokens`, `POST /api/settings/api-tokens`, `POST /api/settings/api-tokens/test/github`, `POST /api/settings/api-tokens/test/gitlab`
+- **THEN** tests SHALL cover: `POST /api/settings/validate-all-objects`, `POST /api/settings/mass-validate`, `POST /api/settings/mass-validate/memory-prediction`, `GET /api/settings/n8n`, `POST/PATCH/PUT /api/settings/n8n`, `POST /api/settings/n8n/test`, `POST /api/settings/n8n/initialize`, `GET /api/settings/n8n/workflows`, `GET /api/settings/api-tokens`, `POST /api/settings/api-tokens`, `POST /api/settings/api-tokens/test/github`, `POST /api/settings/api-tokens/test/gitlab`
 
 ### Requirement: File operations testing (upload, download, extraction, search, anonymization)
 

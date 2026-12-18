@@ -136,4 +136,34 @@ class ProfileResolverTest extends TestCase {
 		$this->assertSame([], $resolver->bindingConflicts($this->profile('besluiten-openbaar', ['documentTypes' => ['besluit']]), $others), 'an update of the same profile is no conflict');
 		$this->assertSame([], $resolver->bindingConflicts($this->profile('nieuw', ['documentTypes' => ['besluit'], 'active' => false]), $others), 'an inactive profile binds nothing');
 	}
+
+	public function testASlugMatchWinsOverANameMatchOnAnotherProfile(): void {
+		$profiles = [
+			$this->profile('eerste', ['name' => 'tweede']),
+			$this->profile('tweede', ['name' => 'Iets anders']),
+		];
+
+		$this->assertSame(['named', 'tweede'], $this->chosen($profiles, ['profile' => 'tweede']));
+	}
+
+	public function testABaseProfileCannotOverrideAnother(): void {
+		$profiles = [
+			$this->shipped(),
+			$this->profile('ander', ['layer' => 'base', 'overrides' => 'woo']),
+		];
+
+		$this->assertSame(['named', 'woo'], $this->chosen($profiles, ['profile' => 'woo']));
+	}
+
+	public function testConflictsNameTheLastProfileBindingEachType(): void {
+		$others = [
+			$this->profile('een', ['documentTypes' => ['besluit', '7']]),
+			$this->profile('twee', ['documentTypes' => ['besluit']]),
+		];
+
+		$this->assertSame(
+			[7 => 'uuid-een', 'besluit' => 'uuid-twee'],
+			(new ProfileResolver())->bindingConflicts($this->profile('nieuw', ['documentTypes' => ['7', 'besluit']]), $others)
+		);
+	}
 }

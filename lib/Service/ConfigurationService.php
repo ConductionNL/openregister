@@ -34,9 +34,11 @@ use OCA\OpenRegister\Db\ConfigurationMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Service\Configuration\AppImport;
 use OCA\OpenRegister\Service\Configuration\AppImportJobRecorder;
 use OCA\OpenRegister\Service\Configuration\CacheHandler;
 use OCA\OpenRegister\Service\Configuration\ConfigurationGitHosts;
+use OCA\OpenRegister\Service\Configuration\ConfigurationFileImport;
 use OCA\OpenRegister\Service\Configuration\ConfigurationServicePlatform;
 use OCA\OpenRegister\Service\Configuration\ConfigurationTransferHandlers;
 use OCA\OpenRegister\Service\Configuration\ExportHandler;
@@ -74,7 +76,15 @@ use OCA\OpenRegister\Kernel\Contracts\Value\RepositorySearchPage;
  */
 class ConfigurationService implements ConfigurationServiceInterface {
 
-
+	/**
+	 * The comparison message when the remote version is no update, by version_compare(remote, local).
+	 *
+	 * @var array<int, string>
+	 */
+	private const NO_UPDATE_MESSAGES = [
+		0 => 'Local version is up to date',
+		-1 => 'Local version is newer than remote version',
+	];
 
 	/**
 	 * Configuration mapper instance for handling configuration operations.
@@ -246,6 +256,7 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 *
 	 * @spec exclude Facade plumbing: peer-app presence probe (installed-apps check + container resolve), no standalone behavioral contract.
 	 */
+	#[\Override]
 	public function hasOpenConnector(): bool {
 		// Both halves resolve through FleetAppId: the app is `integriq` with
 		// namespace OCA\Integriq on development and `openconnector` with
@@ -291,6 +302,7 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-6
 	 */
+	#[\Override]
 	public function exportConfig(array|Configuration|Register $input = [], bool $includeObjects = false): array {
 		// Delegate to ExportHandler for the actual export logic.
 		$openConnectorService = null;
@@ -321,6 +333,7 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-6
 	 */
+	#[\Override]
 	public function getUploadedJson(array $data, ?array $uploadedFiles): array|JSONResponse {
 		// Delegate to UploadHandler for processing uploaded JSON data.
 		return $this->uploadHandler->getUploadedJson(
@@ -338,7 +351,7 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 *
 	 * @return JSONResponse|array
 	 *
-	 * @psalm-return JSONResponse<400, array{error: string, 'Content-Type'?: string}, array<never, never>>|array
+	 * @psalm-return JSONResponse<400, array{error: string, 'Content-Type'?: string}, array{}>|array
 	 */
 
 	/**
@@ -394,6 +407,7 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-openregister/tasks.md#task-28
 	 */
+	#[\Override]
 	public function importFromJson(
 		array $data,
 		?Configuration $configuration = null,
@@ -468,8 +482,11 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-6
 	 */
+	#[\Override]
 	public function importFromFilePath(string $appId, string $filePath, string $version, bool $force = false): array {
-		return $this->getImportHandler()->importFromFilePath(appId: $appId, filePath: $filePath, version: $version, force: $force);
+		return $this->getImportHandler()->importFile(
+			import: new ConfigurationFileImport(appId: $appId, filePath: $filePath, version: $version, force: $force)
+		);
 	}//end importFromFilePath()
 
 	/**
@@ -508,6 +525,7 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext is a request-wide elevation depth, enterable only from code, shared by
 	 * design.
 	 */
+	#[\Override]
 	public function importFromApp(string $appId, array $data, string $version, bool $force = false): array {
 		// App config imports are code-initiated (the data is the app's own
 		// shipped register config) but frequently run without a user session:
@@ -516,7 +534,9 @@ class ConfigurationService implements ConfigurationServiceInterface {
 		// the CLI cron path instead of denying them as anonymous every boot.
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
 		return SystemOperationContext::run(
-			fn (): array => $this->getImportHandler()->importFromApp(appId: $appId, data: $data, version: $version, force: $force)
+			fn (): array => $this->getImportHandler()->importApp(
+				import: new AppImport(appId: $appId, data: $data, version: $version, force: $force)
+			)
 		);
 	}//end importFromApp()
 
@@ -533,6 +553,7 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-app-must-be-able-to-remove-the-objects-its-recorded-imports-created
 	 */
+	#[\Override]
 	public function listImportJobs(string $appId): array {
 		return $this->getImportJobRecorder()->jobs(appId: $appId);
 	}//end listImportJobs()
@@ -559,6 +580,7 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-app-must-be-able-to-remove-the-objects-its-recorded-imports-created
 	 */
+	#[\Override]
 	public function softDeleteAppImports(string $appId): array {
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
 		return SystemOperationContext::run(
@@ -582,9 +604,7 @@ class ConfigurationService implements ConfigurationServiceInterface {
 			$report = $importService->softDeleteByImportJobId(importJobId: $job['jobId']);
 			$summary['jobs'][] = $report;
 			$summary['softDeleted'] += count($report['softDeleted']);
-			foreach ($report['errors'] as $error) {
-				$summary['errors'][] = ['importJobId' => $job['jobId'], 'uuid' => $error['uuid'], 'error' => $error['error']];
-			}
+			$summary['errors'] = array_merge($summary['errors'], $this->removalErrors(importJobId: $job['jobId'], errors: $report['errors']));
 
 			if ($report['errors'] === []) {
 				$recorder->forget(appId: $appId, importJobId: $job['jobId']);
@@ -593,6 +613,21 @@ class ConfigurationService implements ConfigurationServiceInterface {
 
 		return $summary;
 	}//end removeRecordedImports()
+
+	/**
+	 * The errors of one import's removal, each naming the import job.
+	 *
+	 * @param string                                       $importJobId The import job.
+	 * @param array<int, array{uuid: string, error: string}> $errors      The objects that could not be removed.
+	 *
+	 * @return array<int, array{importJobId: string, uuid: string, error: string}>
+	 */
+	private function removalErrors(string $importJobId, array $errors): array {
+		return array_map(
+			static fn (array $error): array => ['importJobId' => $importJobId, 'uuid' => $error['uuid'], 'error' => $error['error']],
+			array_values($errors)
+		);
+	}//end removalErrors()
 
 	/**
 	 * The app import job recorder, resolved lazily like the ImportHandler.
@@ -616,44 +651,85 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-7
 	 */
+	#[\Override]
 	public function checkRemoteVersion(Configuration $configuration): ?string {
 		$sourceUrl = $this->remoteSourceUrl(configuration: $configuration);
 		if ($sourceUrl === null) {
 			return null;
 		}
 
+		return $this->checkVersionAt(configuration: $configuration, sourceUrl: $sourceUrl);
+	}//end checkRemoteVersion()
+
+	/**
+	 * Record the remote version found at a source URL; a failed request is logged and rethrown, anything else logged.
+	 *
+	 * @param Configuration $configuration The configuration to update.
+	 * @param string        $sourceUrl     The configuration's source URL.
+	 *
+	 * @return string|null The remote version, or null when there is none or the check failed.
+	 *
+	 * @throws GuzzleException If the HTTP request fails.
+	 */
+	private function checkVersionAt(Configuration $configuration, string $sourceUrl): ?string {
 		try {
-			$remoteVersion = $this->fetchRemoteVersion(sourceUrl: $sourceUrl);
-			if ($remoteVersion === null) {
-				return null;
-			}
-
-			$configuration->setRemoteVersion($remoteVersion);
-			$configuration->setLastChecked(new DateTime());
-			$this->configurationMapper->update($configuration);
-
-			$configId = $configuration->getId();
-			$this->logger->info(
-				message: "[ConfigurationService] Checked remote version for configuration {$configId}: {$remoteVersion}",
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-
-			return $remoteVersion;
+			return $this->recordRemoteVersion(configuration: $configuration, sourceUrl: $sourceUrl);
 		} catch (GuzzleException $e) {
 			$configId = $configuration->getId();
 			$this->logger->error(
 				message: "[ConfigurationService] Failed to check remote version for configuration {$configId}: {$e->getMessage()}",
-				context: ['file' => __FILE__, 'line' => __LINE__]
+				context: $this->logContext()
 			);
 			throw $e;
 		} catch (Exception $e) {
 			$this->logger->error(
-				message: '[ConfigurationService] Unexpected error checking remote version: ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__]
+				message: '[ConfigurationService] Unexpected error checking remote version: '.$e->getMessage(),
+				context: $this->logContext()
 			);
 			return null;
 		}//end try
-	}//end checkRemoteVersion()
+	}//end checkVersionAt()
+
+	/**
+	 * The context every log line of this service carries: this file and line, then the given values.
+	 *
+	 * @param array<string, mixed> $extra The values to add.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function logContext(array $extra=[]): array {
+		return (['file' => __FILE__, 'line' => __LINE__] + $extra);
+	}//end logContext()
+
+	/**
+	 * Fetch a configuration's remote version and record it, with the time it was checked.
+	 *
+	 * @param Configuration $configuration The configuration to update.
+	 * @param string        $sourceUrl     The configuration's source URL.
+	 *
+	 * @return string|null The remote version, or null when the remote has none.
+	 *
+	 * @throws GuzzleException If the HTTP request fails.
+	 * @throws Exception       If saving the configuration fails.
+	 */
+	private function recordRemoteVersion(Configuration $configuration, string $sourceUrl): ?string {
+		$remoteVersion = $this->fetchRemoteVersion(sourceUrl: $sourceUrl);
+		if ($remoteVersion === null) {
+			return null;
+		}
+
+		$configuration->setRemoteVersion($remoteVersion);
+		$configuration->setLastChecked(new DateTime());
+		$this->configurationMapper->update($configuration);
+
+		$configId = $configuration->getId();
+		$this->logger->info(
+			message: "[ConfigurationService] Checked remote version for configuration {$configId}: {$remoteVersion}",
+			context: ['file' => __FILE__, 'line' => __LINE__]
+		);
+
+		return $remoteVersion;
+	}//end recordRemoteVersion()
 
 	/**
 	 * The source URL of a remote configuration, or null (logged) when it has none to check.
@@ -666,7 +742,7 @@ class ConfigurationService implements ConfigurationServiceInterface {
 		if ($configuration->isRemoteSource() === false) {
 			$this->logger->info(
 				message: '[ConfigurationService] Configuration is not from a remote source, skipping version check',
-				context: ['file' => __FILE__, 'line' => __LINE__]
+				context: $this->logContext()
 			);
 			return null;
 		}
@@ -675,7 +751,7 @@ class ConfigurationService implements ConfigurationServiceInterface {
 		if (empty($sourceUrl) === true) {
 			$this->logger->warning(
 				message: '[ConfigurationService] Configuration has no source URL, cannot check remote version',
-				context: ['file' => __FILE__, 'line' => __LINE__]
+				context: $this->logContext()
 			);
 			return null;
 		}
@@ -691,25 +767,49 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 * @return mixed The version, or null (logged) when the fetch failed or there is none.
 	 */
 	private function fetchRemoteVersion(string $sourceUrl): mixed {
-		$remoteData = $this->getJSONfromURL(url: $sourceUrl);
-		if ($remoteData instanceof JSONResponse) {
-			$this->logger->error(
-				message: '[ConfigurationService] Failed to fetch remote configuration',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $remoteData->getData()]
-			);
+		$remoteData = $this->fetchRemoteData(sourceUrl: $sourceUrl);
+		if ($remoteData === null) {
 			return null;
 		}
 
-		$remoteVersion = $remoteData['version'] ?? $remoteData['info']['version'] ?? null;
+		$remoteVersion = $this->versionOf(document: $remoteData);
 		if ($remoteVersion === null) {
-			$this->logger->warning(
-				message: '[ConfigurationService] Remote configuration does not contain a version field',
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
+			$this->logger->warning(message: '[ConfigurationService] Remote configuration does not contain a version field', context: $this->logContext());
 		}
 
 		return $remoteVersion;
 	}//end fetchRemoteVersion()
+
+	/**
+	 * Fetch a remote configuration document, or null (logged) when the fetch failed.
+	 *
+	 * @param string $sourceUrl The configuration's URL.
+	 *
+	 * @return array|null The document.
+	 */
+	private function fetchRemoteData(string $sourceUrl): ?array {
+		$remoteData = $this->getJSONfromURL(url: $sourceUrl);
+		if ($remoteData instanceof JSONResponse) {
+			$this->logger->error(
+				message: '[ConfigurationService] Failed to fetch remote configuration',
+				context: $this->logContext(extra: ['error' => $remoteData->getData()])
+			);
+			return null;
+		}
+
+		return $remoteData;
+	}//end fetchRemoteData()
+
+	/**
+	 * A configuration document's version: `version`, else `info.version`, else null.
+	 *
+	 * @param array $document The configuration document.
+	 *
+	 * @return mixed The version.
+	 */
+	private function versionOf(array $document): mixed {
+		return $document['version'] ?? $document['info']['version'] ?? null;
+	}//end versionOf()
 
 	/**
 	 * Compare versions and get update status
@@ -729,22 +829,15 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 *     message: string
 	 * }
 	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) Version comparison has multiple null and comparison checks
-	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-7
 	 */
+	#[\Override]
 	public function compareVersions(Configuration $configuration): array {
 		$localVersion = $configuration->getLocalVersion();
 		$remoteVersion = $configuration->getRemoteVersion();
-		$lastChecked = $configuration->getLastChecked();
+		$lastCheckedFormatted = $configuration->getLastChecked()?->format('c');
 
-		// Format last checked date.
-		$lastCheckedFormatted = null;
-		if ($lastChecked !== null) {
-			$lastCheckedFormatted = $lastChecked->format('c');
-		}
-
-		// Build result array.
+		// The verdict overwrites hasUpdate and message in place, so the key order stays.
 		$result = [
 			'hasUpdate' => false,
 			'localVersion' => $localVersion,
@@ -753,37 +846,33 @@ class ConfigurationService implements ConfigurationServiceInterface {
 			'message' => '',
 		];
 
-		// Check if we have both versions to compare.
+		return array_merge($result, $this->versionVerdict(localVersion: $localVersion, remoteVersion: $remoteVersion));
+	}//end compareVersions()
+
+	/**
+	 * Whether a remote version is an update over a local one, and the message saying so.
+	 *
+	 * @param string|null $localVersion  The installed version, null when unknown.
+	 * @param string|null $remoteVersion The remote version, null when not checked yet.
+	 *
+	 * @return array{hasUpdate: bool, message: string} The verdict.
+	 */
+	private function versionVerdict(?string $localVersion, ?string $remoteVersion): array {
 		if ($localVersion === null) {
-			$result['message'] = 'No local version information available';
-			return $result;
+			return ['hasUpdate' => false, 'message' => 'No local version information available'];
 		}
 
 		if ($remoteVersion === null) {
-			$result['message'] = 'No remote version information available. Check remote version first.';
-			return $result;
+			return ['hasUpdate' => false, 'message' => 'No remote version information available. Check remote version first.'];
 		}
 
-		// Compare versions.
 		$comparison = version_compare($remoteVersion, $localVersion);
-
 		if ($comparison > 0) {
-			$result['hasUpdate'] = true;
-			$result['message'] = "Update available: {$localVersion} → {$remoteVersion}";
-
-			return $result;
+			return ['hasUpdate' => true, 'message' => "Update available: {$localVersion} → {$remoteVersion}"];
 		}
 
-		if ($comparison === 0) {
-			$result['message'] = 'Local version is up to date';
-
-			return $result;
-		}
-
-		$result['message'] = 'Local version is newer than remote version';
-
-		return $result;
-	}//end compareVersions()
+		return ['hasUpdate' => false, 'message' => self::NO_UPDATE_MESSAGES[$comparison]];
+	}//end versionVerdict()
 
 	/**
 	 * Fetch remote configuration data.
@@ -797,10 +886,11 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 *
 	 * @throws GuzzleException If HTTP request fails.
 	 *
-	 * @psalm-return JSONResponse<400|500, array{error: string, 'Content-Type'?: string}, array<never, never>>|array
+	 * @psalm-return JSONResponse<400|500, array{error: string, 'Content-Type'?: string}, array{}>|array
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-6
 	 */
+	#[\Override]
 	public function fetchRemoteConfiguration(Configuration $configuration): array|JSONResponse {
 		return $this->getFetchHandler()->fetchRemoteConfiguration($configuration);
 	}//end fetchRemoteConfiguration()
@@ -821,6 +911,7 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-6
 	 */
+	#[\Override]
 	public function previewConfigurationChanges(Configuration $configuration): array|JSONResponse {
 		return $this->previewHandler->previewConfigurationChanges($configuration);
 	}//end previewConfigurationChanges()
@@ -837,50 +928,61 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-7
 	 */
+	#[\Override]
 	public function getConfiguredAppVersion(string $appId): ?string {
 		try {
-			// Try to find configuration for this app by appId.
-			$configurations = $this->configurationMapper->findByApp($appId);
-
-			if (count($configurations) > 0) {
-				// Use the first (most recent) configuration.
-				$configuration = $configurations[0];
-				$version = $configuration->getVersion();
-
-				if ($version !== null && $version !== '') {
-					return $version;
-				}
-			}
-
-			// Fallback: Try to get the value from legacy appconfig.
-			$versionKey = $appId . '_config_version';
-			$version = $this->appConfig->getValueString(
-				app: 'openregister',
-				key: $versionKey,
-				default: ''
-			);
-
-			// Return null if empty string.
-			if ($version === '') {
-				return null;
-			}
-
-			return $version;
+			return ($this->versionFromConfiguration(appId: $appId) ?? $this->legacyConfiguredVersion(appId: $appId));
 		} catch (Exception $e) {
 			// Log error and return null.
 			$this->logger->error(
 				message: '[ConfigurationService] Failed to get configured app version',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'appId' => $appId,
-					'error' => $e->getMessage(),
-				]
+				context: $this->logContext(extra: ['appId' => $appId, 'error' => $e->getMessage()])
 			);
 
 			return null;
 		}//end try
 	}//end getConfiguredAppVersion()
+
+	/**
+	 * The version of the app's first (most recent) configuration.
+	 *
+	 * @param string $appId The app ID.
+	 *
+	 * @return string|null The version, or null when the app has no configuration or it carries none.
+	 */
+	private function versionFromConfiguration(string $appId): ?string {
+		$configurations = $this->configurationMapper->findByApp($appId);
+		if (count($configurations) === 0) {
+			return null;
+		}
+
+		$version = $configurations[0]->getVersion();
+		if ($version === null || $version === '') {
+			return null;
+		}
+
+		return $version;
+	}//end versionFromConfiguration()
+
+	/**
+	 * The version stored under the legacy `<appId>_config_version` app config key.
+	 *
+	 * @param string $appId The app ID.
+	 *
+	 * @return string|null The version, or null when the key is empty or unset.
+	 */
+	private function legacyConfiguredVersion(string $appId): ?string {
+		$version = $this->appConfig->getValueString(
+			app: 'openregister',
+			key: $appId . '_config_version',
+			default: ''
+		);
+		if ($version === '') {
+			return null;
+		}
+
+		return $version;
+	}//end legacyConfiguredVersion()
 
 	/**
 	 * Set the configured app version in appconfig
@@ -895,41 +997,39 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-7
 	 */
+	#[\Override]
 	public function setConfiguredAppVersion(string $appId, string $version): void {
-		// The key format is: <appId>_config_version.
-		$versionKey = $appId . '_config_version';
-
 		try {
-			// Store the version in appconfig.
-			$this->appConfig->setValueString(
-				app: 'openregister',
-				key: $versionKey,
-				value: $version
-			);
-
-			$this->logger->info(
-				message: '[ConfigurationService] Configured app version updated',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'appId' => $appId,
-					'version' => $version,
-				]
-			);
+			$this->storeConfiguredAppVersion(appId: $appId, version: $version);
 		} catch (Exception $e) {
 			// Log error but don't throw - version tracking is not critical.
 			$this->logger->error(
 				message: '[ConfigurationService] Failed to set configured app version',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'appId' => $appId,
-					'version' => $version,
-					'error' => $e->getMessage(),
-				]
+				context: $this->logContext(extra: ['appId' => $appId, 'version' => $version, 'error' => $e->getMessage()])
 			);
-		}//end try
+		}
 	}//end setConfiguredAppVersion()
+
+	/**
+	 * Store an app's configured version under its `<appId>_config_version` app config key, and log it.
+	 *
+	 * @param string $appId   The app ID.
+	 * @param string $version The version to store.
+	 *
+	 * @return void
+	 */
+	private function storeConfiguredAppVersion(string $appId, string $version): void {
+		$this->appConfig->setValueString(
+			app: 'openregister',
+			key: $appId . '_config_version',
+			value: $version
+		);
+
+		$this->logger->info(
+			message: '[ConfigurationService] Configured app version updated',
+			context: $this->logContext(extra: ['appId' => $appId, 'version' => $version])
+		);
+	}//end storeConfiguredAppVersion()
 
 	/**
 	 * Search GitHub for OpenRegister configurations
@@ -946,6 +1046,7 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 *
 	 * @spec exclude Facade plumbing: thin delegation to GitHubHandler::searchConfigurations, no standalone behavioral contract.
 	 */
+	#[\Override]
 	public function searchGitHub(string $search = '', int $page = 1, int $perPage = 30): array {
 		return $this->githubHandler->searchConfigurations(search: $search, page: new RepositorySearchPage(page: $page, perPage: $perPage));
 	}//end searchGitHub()
@@ -965,6 +1066,7 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 *
 	 * @spec exclude Facade plumbing: thin delegation to GitLabHandler::searchConfigurations, no standalone behavioral contract.
 	 */
+	#[\Override]
 	public function searchGitLab(string $search = '', int $page = 1, int $perPage = 30): array {
 		return $this->gitlabHandler->searchConfigurations(search: $search, page: $page, perPage: $perPage);
 	}//end searchGitLab()
@@ -974,6 +1076,7 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 *
 	 * @return GitHubHandler The GitHub handler
 	 */
+	#[\Override]
 	public function getGitHubHandler(): GitHubHandler {
 		return $this->githubHandler;
 	}//end getGitHubHandler()
@@ -983,6 +1086,7 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 *
 	 * @return GitLabHandler The GitLab handler
 	 */
+	#[\Override]
 	public function getGitLabHandler(): GitLabHandler {
 		return $this->gitlabHandler;
 	}//end getGitLabHandler()
@@ -992,6 +1096,7 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 *
 	 * @return CacheHandler The cache handler
 	 */
+	#[\Override]
 	public function getCacheHandler(): CacheHandler {
 		return $this->cacheHandler;
 	}//end getCacheHandler()
@@ -1021,57 +1126,127 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) ImportSelection is a stateless helper over its arguments; there is nothing to inject.
 	 */
+	#[\Override]
 	public function importConfigurationWithSelection(Configuration $configuration, array $selection): array {
-		$remoteData = $this->fetchRemoteConfiguration(configuration: $configuration);
-		if ($remoteData instanceof JSONResponse) {
-			$error = $remoteData->getData()['error'] ?? 'unknown error';
-			throw new Exception('Failed to fetch remote configuration: ' . $error);
-		}
-
+		$remoteData = $this->fetchRemoteDocument(configuration: $configuration);
 		$whole = ImportSelection::isEmpty(selection: $selection);
-		$data = $remoteData;
-		if ($whole === false) {
-			$data = ImportSelection::filter(document: $remoteData, selection: $selection);
-			if (ImportSelection::hasContent(filtered: $data) === false) {
-				return ['registers' => [], 'schemas' => [], 'objects' => []];
-			}
+		$data = $this->selectedPart(remoteData: $remoteData, selection: $selection);
+		if ($data === null) {
+			return ['registers' => [], 'schemas' => [], 'objects' => []];
 		}
 
-		$remoteVersion = $remoteData['version'] ?? $remoteData['info']['version'] ?? null;
+		$remoteVersion = $this->versionOf(document: $remoteData);
+		$result = $this->importSelectedPart(configuration: $configuration, data: $data, version: ($remoteVersion ?? $configuration->getVersion()));
+		if ($whole === true && $remoteVersion !== null) {
+			$configuration->setLocalVersion((string)$remoteVersion);
+		}
+
+		$this->trackImported(configuration: $configuration, result: $result, whole: $whole);
+		return $result;
+	}//end importConfigurationWithSelection()
+
+	/**
+	 * Import a configuration document under the configuration's app, with the schemas whose local edits were kept.
+	 *
+	 * @param Configuration $configuration The configuration.
+	 * @param array         $data          The document to import.
+	 * @param mixed         $version       The version to import it as.
+	 *
+	 * @return array Import results, keyed as importFromJson() returns them, plus `keptLocal`.
+	 *
+	 * @throws Exception When the import fails.
+	 */
+	private function importSelectedPart(Configuration $configuration, array $data, mixed $version): array {
 		$this->getImportHandler()->takeKeptLocalReport();
 		$result = $this->importFromJson(
 			data: $data,
 			configuration: $configuration,
 			owner: $configuration->getApp(),
 			appId: $configuration->getApp(),
-			version: $remoteVersion ?? $configuration->getVersion(),
+			version: $version,
 			force: false
 		);
 		$result['keptLocal'] = ['schemas' => $this->getImportHandler()->takeKeptLocalReport()];
 
+		return $result;
+	}//end importSelectedPart()
+
+	/**
+	 * Fetch a configuration's remote document, or throw when it cannot be fetched.
+	 *
+	 * @param Configuration $configuration The configuration.
+	 *
+	 * @return array The remote document.
+	 *
+	 * @throws Exception When the remote document cannot be fetched.
+	 */
+	private function fetchRemoteDocument(Configuration $configuration): array {
+		$remoteData = $this->fetchRemoteConfiguration(configuration: $configuration);
+		if ($remoteData instanceof JSONResponse) {
+			$error = $remoteData->getData()['error'] ?? 'unknown error';
+			throw new Exception('Failed to fetch remote configuration: ' . $error);
+		}
+
+		return $remoteData;
+	}//end fetchRemoteDocument()
+
+	/**
+	 * The part of a remote document a selection names: all of it for an empty selection.
+	 *
+	 * @param array $remoteData The remote document.
+	 * @param array $selection  The selection; empty = all.
+	 *
+	 * @return array|null The document to import, or null when the selection names nothing in it.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ImportSelection is a stateless helper over its arguments; there is nothing to inject.
+	 */
+	private function selectedPart(array $remoteData, array $selection): ?array {
+		if (ImportSelection::isEmpty(selection: $selection) === true) {
+			return $remoteData;
+		}
+
+		$data = ImportSelection::filter(document: $remoteData, selection: $selection);
+		if (ImportSelection::hasContent(filtered: $data) === false) {
+			return null;
+		}
+
+		return $data;
+	}//end selectedPart()
+
+	/**
+	 * Track every register, schema and object an import returned on the configuration, save it and log the import.
+	 *
+	 * @param Configuration $configuration The configuration.
+	 * @param array         $result        The import results.
+	 * @param bool          $whole         Whether the whole remote document was imported.
+	 *
+	 * @return void
+	 */
+	private function trackImported(Configuration $configuration, array $result, bool $whole): void {
 		$configuration->setRegisters($this->mergeIds(existing: $configuration->getRegisters(), entities: $result['registers'] ?? []));
 		$configuration->setSchemas($this->mergeIds(existing: $configuration->getSchemas(), entities: $result['schemas'] ?? []));
 		$configuration->setObjects($this->mergeIds(existing: $configuration->getObjects(), entities: $result['objects'] ?? []));
-		if ($whole === true && $remoteVersion !== null) {
-			$configuration->setLocalVersion((string)$remoteVersion);
-		}
-
 		$this->configurationMapper->update($configuration);
-
 		$this->logger->info(
 			message: '[ConfigurationService] Imported configuration ' . $configuration->getId(),
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'whole' => $whole,
-				'registers' => count($result['registers'] ?? []),
-				'schemas' => count($result['schemas'] ?? []),
-				'objects' => count($result['objects'] ?? []),
-			]
+			context: (['file' => __FILE__, 'line' => __LINE__, 'whole' => $whole] + $this->importCounts(result: $result))
 		);
+	}//end trackImported()
 
-		return $result;
-	}//end importConfigurationWithSelection()
+	/**
+	 * How many registers, schemas and objects an import returned.
+	 *
+	 * @param array $result The import results.
+	 *
+	 * @return array{registers: int, schemas: int, objects: int} The counts.
+	 */
+	private function importCounts(array $result): array {
+		return [
+			'registers' => count($result['registers'] ?? []),
+			'schemas' => count($result['schemas'] ?? []),
+			'objects' => count($result['objects'] ?? []),
+		];
+	}//end importCounts()
 
 	/**
 	 * Add the ids of imported entities to a tracked id list, without duplicates.

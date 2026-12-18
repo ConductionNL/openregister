@@ -43,6 +43,7 @@ final class PartyParent implements PartyParentInterface {
 	 *
 	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
+	#[\Override]
 	public function parentOf(Schema $schema): ?array {
 		$party = PartyDefinition::fromSchema(schema: $schema);
 		if ($party === null || $party->parentProperty() === null) {

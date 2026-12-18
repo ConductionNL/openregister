@@ -18,6 +18,8 @@ use OCA\OpenRegister\Db\StoredEntity;
 use OCA\OpenRegister\Kernel\Contracts\RegisterInterface;
 use OCA\OpenRegister\Kernel\Contracts\SchemaInterface;
 use OCA\OpenRegister\Service\ExportService;
+use OCA\OpenRegister\Service\Export\ExportServiceAccess;
+use OCA\OpenRegister\Service\Export\ExportServiceReaders;
 use OCA\OpenRegister\Service\Object\CacheHandler;
 use OCA\OpenRegister\Service\Object\TranslationHandler;
 use OCA\OpenRegister\Service\ObjectService;
@@ -40,6 +42,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Export\ExportServiceAccess::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Export\ExportServiceReaders::class)]
 class ExportServiceStoredRowTest extends TestCase {
 
 	/**
@@ -56,11 +60,16 @@ class ExportServiceStoredRowTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->service = new ExportService(
-			registerMapper: $this->createMock(RegisterMapper::class),
-			groupManager: $this->createMock(IGroupManager::class),
-			objectService: $this->createMock(ObjectService::class),
-			cacheHandler: $this->createMock(CacheHandler::class),
-			propertyRbacHandler: $this->createMock(PropertyRbacHandler::class));
+			new ExportServiceReaders(
+				registerMapper: $this->createMock(RegisterMapper::class),
+				objectService: $this->createMock(ObjectService::class),
+				cacheHandler: $this->createMock(CacheHandler::class)
+			),
+			new ExportServiceAccess(
+				groupManager: $this->createMock(IGroupManager::class),
+				propertyRbacHandler: $this->createMock(PropertyRbacHandler::class)
+			)
+		);
 	}//end setUp()
 
 	/**

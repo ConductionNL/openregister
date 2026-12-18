@@ -342,7 +342,8 @@ export default {
 				{
 					// A refusal answers as problem details (detail/message),
 					// the controller's own failures as { error }.
-					reason: e?.response?.data?.error
+					reason:
+						e?.response?.data?.error
 						?? e?.response?.data?.detail
 						?? e?.response?.data?.message
 						?? e.message,

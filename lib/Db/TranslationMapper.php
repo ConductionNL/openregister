@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Db;
 
 use DateTime;
 use OCA\OpenRegister\Db\Translation\LanguageCoverageCheck;
+use OCA\OpenRegister\Kernel\Contracts\Core\TranslationRowStatusBatchInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -37,7 +38,11 @@ use OCP\IDBConnection;
  *
  * @template-extends QBMapper<Translation>
  */
-class TranslationMapper extends QBMapper implements TranslationMapperInterface, TranslationSourceLanguageBackfillInterface {
+class TranslationMapper extends QBMapper implements
+	TranslationMapperInterface,
+	TranslationSourceLanguageBackfillInterface,
+	TranslationRowStatusBatchInterface
+{
 	/**
 	 * Construct the mapper bound to the translations table.
 	 *
@@ -61,6 +66,7 @@ class TranslationMapper extends QBMapper implements TranslationMapperInterface, 
 	 *
 	 * @return Translation Persisted translation row.
 	 */
+	#[\Override]
 	public function upsert(TranslationSlot $slot, TranslationEdit $edit): Translation {
 		$existing = $this->findOne(slot: $slot);
 		$entity = $existing ?? new Translation();
@@ -138,6 +144,7 @@ class TranslationMapper extends QBMapper implements TranslationMapperInterface, 
 	 *
 	 * @return Translation|null Matching row, or null when not found.
 	 */
+	#[\Override]
 	public function findOne(TranslationSlot $slot): ?Translation {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -159,6 +166,7 @@ class TranslationMapper extends QBMapper implements TranslationMapperInterface, 
 	 *
 	 * @spec openspec/specs/i18n-source-of-truth/spec.md
 	 */
+	#[\Override]
 	public function rowStatus(TranslationSlot $slot): ?string {
 		$row = $this->findOne(slot: $slot);
 		if ($row === null) {
@@ -167,6 +175,39 @@ class TranslationMapper extends QBMapper implements TranslationMapperInterface, 
 
 		return (string) ($row->getStatus() ?? Translation::STATUS_DRAFT);
 	}//end rowStatus()
+
+	/**
+	 * The workflow status of every stored translation of the objects in one language.
+	 *
+	 * Reads the status column only, in chunks of 500 uuids.
+	 *
+	 * @param array<int, string> $objectUuids The object uuids.
+	 * @param string             $language    The language.
+	 *
+	 * @return array<string, array<string, string>> Status (draft when the row has none) by object uuid and property.
+	 *
+	 * @spec openspec/specs/i18n-source-of-truth/spec.md
+	 */
+	#[\Override]
+	public function rowStatusesFor(array $objectUuids, string $language): array {
+		$statuses = [];
+		foreach (array_chunk(array_values(array_unique($objectUuids)), 500) as $chunk) {
+			$qb = $this->db->getQueryBuilder();
+			$qb->select('object_uuid', 'property', 'status')
+				->from('openregister_translations')
+				->where($qb->expr()->in('object_uuid', $qb->createNamedParameter($chunk, IQueryBuilder::PARAM_STR_ARRAY)))
+				->andWhere($qb->expr()->eq('language', $qb->createNamedParameter($language)));
+
+			$result = $qb->executeQuery();
+			while (($row = $result->fetch()) !== false) {
+				$statuses[(string) $row['object_uuid']][(string) $row['property']] ??= (string) ($row['status'] ?? Translation::STATUS_DRAFT);
+			}
+
+			$result->closeCursor();
+		}
+
+		return $statuses;
+	}//end rowStatusesFor()
 
 	/**
 	 * The one translation the query selects, or null when there is none.
@@ -190,6 +231,7 @@ class TranslationMapper extends QBMapper implements TranslationMapperInterface, 
 	 *
 	 * @return Translation[]
 	 */
+	#[\Override]
 	public function findByObject(string $objectUuid): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -205,6 +247,7 @@ class TranslationMapper extends QBMapper implements TranslationMapperInterface, 
 	 *
 	 * @return int Number of rows deleted.
 	 */
+	#[\Override]
 	public function deleteByObject(string $objectUuid): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->delete('openregister_translations')
@@ -222,6 +265,7 @@ class TranslationMapper extends QBMapper implements TranslationMapperInterface, 
 	 *
 	 * @return array<string, int>
 	 */
+	#[\Override]
 	public function getCompletenessByObject(string $objectUuid): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('language')
@@ -251,6 +295,7 @@ class TranslationMapper extends QBMapper implements TranslationMapperInterface, 
 	 *
 	 * @spec openspec/specs/register-i18n/spec.md
 	 */
+	#[\Override]
 	public function getCompletenessByObjects(array $objectUuids): array {
 		$out = [];
 		foreach (array_chunk(array_values(array_unique($objectUuids)), 1000) as $chunk) {
@@ -295,6 +340,7 @@ class TranslationMapper extends QBMapper implements TranslationMapperInterface, 
 	 *
 	 * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-3
 	 */
+	#[\Override]
 	public function search(TranslationFilter $filter, ?string $query, int $limit, bool $isOutOfDate): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
@@ -319,6 +365,7 @@ class TranslationMapper extends QBMapper implements TranslationMapperInterface, 
 	 *
 	 * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-2
 	 */
+	#[\Override]
 	public function markDerivedOutdated(TranslationSlot $source): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->update('openregister_translations')
@@ -349,6 +396,7 @@ class TranslationMapper extends QBMapper implements TranslationMapperInterface, 
 	 *
 	 * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-1
 	 */
+	#[\Override]
 	public function backfillSourceLanguage(array $registerDefaults, int $batchSize = 1000): int {
 		if (count($registerDefaults) === 0) {
 			return $this->fillEmptySourceLanguage();
@@ -445,6 +493,7 @@ class TranslationMapper extends QBMapper implements TranslationMapperInterface, 
 	 *
 	 * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-1
 	 */
+	#[\Override]
 	public function countMissingSourceLanguage(): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select($qb->createFunction('COUNT(*) AS pending'))
@@ -467,6 +516,7 @@ class TranslationMapper extends QBMapper implements TranslationMapperInterface, 
 	 *
 	 * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-3
 	 */
+	#[\Override]
 	public function getDominantSourceLanguage(string $objectUuid): ?string {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('source_language')
@@ -495,6 +545,7 @@ class TranslationMapper extends QBMapper implements TranslationMapperInterface, 
 	 *
 	 * @return string[] List of object_uuids missing at least one translation
 	 */
+	#[\Override]
 	public function findObjectsMissingLanguage(LanguageCoverageCheck $check): array {
 		$language = $check->language;
 		$properties = $check->properties;

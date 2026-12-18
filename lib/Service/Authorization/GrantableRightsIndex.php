@@ -125,6 +125,7 @@ class GrantableRightsIndex implements GrantableRightsIndexInterface {
 	 *
 	 * @spec openspec/specs/declared-actions/spec.md
 	 */
+	#[\Override]
 	public function getIndex(): array {
 		if ($this->memo !== null) {
 			return $this->memo;
@@ -193,6 +194,7 @@ class GrantableRightsIndex implements GrantableRightsIndexInterface {
 	 *
 	 * @spec openspec/specs/declared-actions/spec.md
 	 */
+	#[\Override]
 	public function invalidate(): void {
 		$this->memo = null;
 		$this->cacheFactory->createDistributed(self::CACHE_PREFIX)->remove(self::CACHE_KEY);

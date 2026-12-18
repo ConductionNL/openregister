@@ -31,7 +31,7 @@ use OCA\OpenRegister\Service\Notification\AddressDeliveryServices;
 use OCA\OpenRegister\Service\Notification\ReferencedAddressNotifier;
 use OCA\OpenRegister\Service\Notification\ReferenceLookupServices;
 use OCA\OpenRegister\Service\Notification\ReferenceOrigin;
-use OCA\OpenRegister\Service\Object\SaveObject\RelationCascadeHandler;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaReferenceResolverInterface;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -47,6 +47,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  */
 class ReferencedAddressNotifierEdgeTest extends TestCase {
 
@@ -62,7 +63,7 @@ class ReferencedAddressNotifierEdgeTest extends TestCase {
 	 * @return ReferencedAddressNotifier
 	 */
 	private function notifier(ObjectOperationsInterface $objects, SchemaMapperInterface $schemas, ?LoggerInterface $logger = null): ReferencedAddressNotifier {
-		$refs = $this->createMock(RelationCascadeHandler::class);
+		$refs = $this->createMock(SchemaReferenceResolverInterface::class);
 		$refs->method('resolveSchemaReference')->willReturnCallback(
 			static fn (string $reference): ?string => ($reference === self::REF ? '7' : null)
 		);

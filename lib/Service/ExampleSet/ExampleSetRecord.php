@@ -122,6 +122,7 @@ class ExampleSetRecord implements ExampleSetRecordInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-second-install-writes-nothing-req-exs-005
 	 */
+	#[\Override]
 	public function read(string $set): array {
 		$decoded = json_decode($this->stored(set: $set), true);
 		if (is_array($decoded) === false) {
@@ -239,6 +240,7 @@ class ExampleSetRecord implements ExampleSetRecordInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-second-install-writes-nothing-req-exs-005
 	 */
+	#[\Override]
 	public function isEmpty(array $record): bool {
 		foreach (array_keys(self::BLANK) as $part) {
 			$held = ($record[$part] ?? []);

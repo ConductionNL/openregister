@@ -83,7 +83,8 @@ class TimeEntryCaptureService {
 
 		$this->db->beginTransaction();
 		try {
-			$link = $this->book(target: $target, time: $time, uid: $uid);
+			$capture = new TimeCapture(target: $target, time: $time, owner: [$uid, $this->rows->newCommit(uid: $uid)]);
+			$link    = $this->book(capture: $capture);
 			$this->db->commit();
 		} catch (Throwable $e) {
 			$this->db->rollBack();
@@ -96,9 +97,7 @@ class TimeEntryCaptureService {
 	/**
 	 * The writes of one capture.
 	 *
-	 * @param LinkTarget   $target The object.
-	 * @param CapturedTime $time   The work.
-	 * @param string       $uid    The caller.
+	 * @param TimeCapture $capture The object, the work, the caller and the commit.
 	 *
 	 * @return TimeTrackerLink The link of the new time entry.
 	 *
@@ -106,12 +105,11 @@ class TimeEntryCaptureService {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) TimeManagerRows::stamp is a pure format of a moment.
 	 */
-	private function book(LinkTarget $target, CapturedTime $time, string $uid): TimeTrackerLink {
-		$linked = $this->links->findByObjectUuid($target->objectUuid);
-		$commit = $this->rows->newCommit(uid: $uid);
-		$owner = [$uid, $commit];
+	private function book(TimeCapture $capture): TimeTrackerLink {
+		$time   = $capture->time;
+		$linked = $this->links->findByObjectUuid($capture->target->objectUuid);
 
-		$taskUuid = $this->linkedTask(linked: $linked, uid: $uid) ?? $this->newTask(target: $target, linked: $linked, time: $time, owner: $owner);
+		$taskUuid = $this->linkedTask(linked: $linked, uid: $capture->uid()) ?? $this->newTask(capture: $capture, linked: $linked);
 
 		$timeUuid = $this->rows->insert(
 			table: TimeManagerRows::TIMES,
@@ -121,7 +119,7 @@ class TimeEntryCaptureService {
 				'task_uuid' => $taskUuid,
 				'note' => $time->note,
 			],
-			owner: $owner
+			owner: $capture->owner
 		);
 
 		$name = $time->note;
@@ -129,7 +127,7 @@ class TimeEntryCaptureService {
 			$name = $time->taskName;
 		}
 
-		$link = $this->linkOf(target: $target, type: 'time', name: $name, uid: $uid);
+		$link = $capture->newLink(type: 'time', name: $name);
 		// Only the time id: unlinking the task by its id must not take this link with it.
 		$link->setTimeId($timeUuid);
 		$link->setDuration($time->durationMinutes);
@@ -161,17 +159,17 @@ class TimeEntryCaptureService {
 	/**
 	 * A task named after the object under the project of its linked client, linked to the object.
 	 *
-	 * @param LinkTarget                  $target The object.
-	 * @param TimeTrackerLink[]           $linked The object's links.
-	 * @param CapturedTime                $time   The work, with the task and project names.
-	 * @param array{0: string, 1: string} $owner  The caller and the commit uuid.
+	 * @param TimeCapture       $capture The object, the work with the task and project names, the caller and the commit.
+	 * @param TimeTrackerLink[] $linked  The object's links.
 	 *
 	 * @return string The task's uuid.
 	 *
 	 * @throws Exception 409 when no client the caller owns is linked to the object.
 	 */
-	private function newTask(LinkTarget $target, array $linked, CapturedTime $time, array $owner): string {
-		$uid = $owner[0];
+	private function newTask(TimeCapture $capture, array $linked): string {
+		$uid   = $capture->uid();
+		$time  = $capture->time;
+		$owner = $capture->owner;
 		$clientUuid = $this->linkedClient(linked: $linked, uid: $uid)
 			?? throw new Exception('Link a TimeManager client or task to this object before booking time on it', 409);
 
@@ -188,7 +186,7 @@ class TimeEntryCaptureService {
 			owner: $owner
 		);
 
-		$link = $this->linkOf(target: $target, type: 'task', name: $time->taskName, uid: $uid);
+		$link = $capture->newLink(type: 'task', name: $time->taskName);
 		$link->setTaskId($taskUuid);
 		$this->links->insert($link);
 
@@ -214,23 +212,4 @@ class TimeEntryCaptureService {
 
 		return null;
 	}//end linkedClient()
-
-	/**
-	 * A new link row of one entry kind, stamped for the object and the caller.
-	 *
-	 * @param LinkTarget $target The object.
-	 * @param string     $type   `task` or `time`.
-	 * @param string     $name   The name the link shows.
-	 * @param string     $uid    The caller.
-	 *
-	 * @return TimeTrackerLink The unsaved link.
-	 */
-	private function linkOf(LinkTarget $target, string $type, string $name, string $uid): TimeTrackerLink {
-		$link = new TimeTrackerLink();
-		$link->setEntryType($type);
-		$link->setName($name);
-		$target->stamp(link: $link, linkedBy: $uid);
-
-		return $link;
-	}//end linkOf()
 }//end class

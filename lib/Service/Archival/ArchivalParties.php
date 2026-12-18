@@ -104,11 +104,7 @@ final class ArchivalParties {
 	 */
 	private static function partiesIn(mixed $value, string $role): array {
 		if (is_string($value) === true) {
-			if (trim($value) === '') {
-				return [];
-			}
-
-			return [['role' => $role, 'name' => trim($value)]];
+			return self::namedParty(name: $value, role: $role);
 		}
 
 		if (is_array($value) === false) {
@@ -116,16 +112,7 @@ final class ArchivalParties {
 		}
 
 		if (array_is_list($value) === true) {
-			$parties = [];
-			foreach ($value as $item) {
-				if (is_array($item) === true && array_is_list($item) === true) {
-					continue;
-				}
-
-				$parties = array_merge($parties, self::partiesIn(value: $item, role: $role));
-			}
-
-			return $parties;
+			return self::partiesInList(items: $value, role: $role);
 		}
 
 		$party = self::partyObject(value: $value, role: $role);
@@ -135,6 +122,43 @@ final class ArchivalParties {
 
 		return [$party];
 	}//end partiesIn()
+
+	/**
+	 * The party a plain name stands for, or none for a blank name.
+	 *
+	 * @param string $name The name.
+	 * @param string $role The property it came from.
+	 *
+	 * @return list<array{role: string, name: string}>
+	 */
+	private static function namedParty(string $name, string $role): array {
+		if (trim($name) === '') {
+			return [];
+		}
+
+		return [['role' => $role, 'name' => trim($name)]];
+	}//end namedParty()
+
+	/**
+	 * The parties of every item of a list; a nested list is skipped.
+	 *
+	 * @param list<mixed> $items The list.
+	 * @param string      $role  The property it came from.
+	 *
+	 * @return list<array{role: string, name: string, id?: string}>
+	 */
+	private static function partiesInList(array $items, string $role): array {
+		$parties = [];
+		foreach ($items as $item) {
+			if (is_array($item) === true && array_is_list($item) === true) {
+				continue;
+			}
+
+			$parties = array_merge($parties, self::partiesIn(value: $item, role: $role));
+		}
+
+		return $parties;
+	}//end partiesInList()
 
 	/**
 	 * A party from an object value, or null when it carries no name.
@@ -148,16 +172,27 @@ final class ArchivalParties {
 		foreach (self::NAME_KEYS as $key) {
 			$name = ($value[$key] ?? null);
 			if (is_string($name) === true && trim($name) !== '') {
-				$party = ['role' => $role, 'name' => trim($name)];
-				$id    = ($value['id'] ?? ($value['uuid'] ?? null));
-				if ((is_string($id) === true && trim($id) !== '') || is_int($id) === true) {
-					$party['id'] = trim((string) $id);
-				}
-
-				return $party;
+				return self::withId(party: ['role' => $role, 'name' => trim($name)], value: $value);
 			}
 		}
 
 		return null;
 	}//end partyObject()
+
+	/**
+	 * A party with the object's `id` (else `uuid`) added when it is a non-blank string or an integer.
+	 *
+	 * @param array{role: string, name: string} $party The party.
+	 * @param array<string, mixed>              $value The object it came from.
+	 *
+	 * @return array{role: string, name: string, id?: string}
+	 */
+	private static function withId(array $party, array $value): array {
+		$id = ($value['id'] ?? ($value['uuid'] ?? null));
+		if ((is_string($id) === true && trim($id) !== '') || is_int($id) === true) {
+			$party['id'] = trim((string) $id);
+		}
+
+		return $party;
+	}//end withId()
 }//end class

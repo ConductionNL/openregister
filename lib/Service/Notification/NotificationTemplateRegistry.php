@@ -415,6 +415,7 @@ class NotificationTemplateRegistry implements NotificationTemplatesInterface {
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-every-platform-event-ships-an-editable-template-req-nrg-006
 	 */
+	#[\Override]
 	public function listAll(): array {
 		$rows = [];
 		foreach ($this->events as $event => $meta) {
@@ -445,6 +446,7 @@ class NotificationTemplateRegistry implements NotificationTemplatesInterface {
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-every-platform-event-ships-an-editable-template-req-nrg-006
 	 */
+	#[\Override]
 	public function gaps(): array {
 		$missing = [];
 		foreach (array_keys($this->events) as $event) {
@@ -465,6 +467,7 @@ class NotificationTemplateRegistry implements NotificationTemplatesInterface {
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-every-platform-event-ships-an-editable-template-req-nrg-006
 	 */
+	#[\Override]
 	public function knows(string $event): bool {
 		return array_key_exists($event, $this->events);
 	}//end knows()
@@ -481,6 +484,7 @@ class NotificationTemplateRegistry implements NotificationTemplatesInterface {
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-every-platform-event-ships-an-editable-template-req-nrg-006
 	 */
+	#[\Override]
 	public function hasEdit(string $event): bool {
 		return ($this->editedTemplate(event: $event) !== null);
 	}//end hasEdit()
@@ -494,6 +498,7 @@ class NotificationTemplateRegistry implements NotificationTemplatesInterface {
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-every-platform-event-ships-an-editable-template-req-nrg-006
 	 */
+	#[\Override]
 	public function templateFor(string $event): ?array {
 		return ($this->editedTemplate(event: $event) ?? $this->shipped[$event] ?? null);
 	}//end templateFor()
@@ -509,6 +514,7 @@ class NotificationTemplateRegistry implements NotificationTemplatesInterface {
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-every-platform-event-ships-an-editable-template-req-nrg-006
 	 */
+	#[\Override]
 	public function renderFor(TemplateRendering $rendering): ?array {
 		$template = $this->templateFor(event: $rendering->event);
 		if ($template === null) {
@@ -562,6 +568,7 @@ class NotificationTemplateRegistry implements NotificationTemplatesInterface {
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-every-platform-event-ships-an-editable-template-req-nrg-006
 	 */
+	#[\Override]
 	public function edit(string $event, ?array $template): void {
 		if ($this->knows(event: $event) === false) {
 			throw new InvalidArgumentException(sprintf('"%s" is not an event the platform raises.', $event));

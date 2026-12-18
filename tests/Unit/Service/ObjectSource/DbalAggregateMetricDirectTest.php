@@ -27,7 +27,7 @@ use Doctrine\DBAL\DriverManager;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\Source;
-use OCA\OpenRegister\Db\SourceMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ConnectedSourcesInterface;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionFactory;
 use OCA\OpenRegister\Service\ObjectSource\DbalAggregationShape;
 use OCA\OpenRegister\Service\ObjectSource\DbalMetricRequest;
@@ -50,6 +50,9 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalFromClause
  * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalMetricRequest
  * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalObjectRef
+ * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalTarget
+ * @uses \OCA\OpenRegister\Service\ObjectSource\DbalReadGuards
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class DbalAggregateMetricDirectTest extends TestCase {
 
@@ -137,12 +140,12 @@ final class DbalAggregateMetricDirectTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMissingSourceFallsBack(): void {
-		$sourceMapper = $this->createMock(SourceMapper::class);
-		$sourceMapper->method('findForSystem')->willThrowException(new DoesNotExistException('no source'));
+		$sourceMapper = $this->createMock(ConnectedSourcesInterface::class);
+		$sourceMapper->method('forSystem')->willThrowException(new DoesNotExistException('no source'));
 		$factory = $this->createMock(DbalConnectionFactory::class);
 		$factory->expects($this->never())->method('getConnection');
 
-		$provider = new DbalObjectSourceProvider(sourceMapper: $sourceMapper, connectionFactory: $factory, logger: new NullLogger());
+		$provider = new DbalObjectSourceProvider(sources: $sourceMapper, connectionFactory: $factory, logger: new NullLogger());
 
 		$this->assertNull($provider->aggregateMetric(ref: $this->ref(), request: $this->request(metric: 'count', field: null)));
 	}//end testAMissingSourceFallsBack()
@@ -191,8 +194,8 @@ final class DbalAggregateMetricDirectTest extends TestCase {
 		$source->setType('database');
 		$source->setAuthConfig(['driver' => 'pdo_sqlite', 'path' => self::$dbPath]);
 
-		$sourceMapper = $this->createMock(SourceMapper::class);
-		$sourceMapper->method('findForSystem')->willReturn($source);
+		$sourceMapper = $this->createMock(ConnectedSourcesInterface::class);
+		$sourceMapper->method('forSystem')->willReturn($source);
 
 		$factory = $this->createMock(DbalConnectionFactory::class);
 		$factory->method('isDriverAvailable')->willReturn(true);
@@ -204,6 +207,6 @@ final class DbalAggregateMetricDirectTest extends TestCase {
 			static fn () => DriverManager::getConnection(['driver' => 'pdo_sqlite', 'path' => self::$dbPath])
 		);
 
-		return new DbalObjectSourceProvider(sourceMapper: $sourceMapper, connectionFactory: $factory, logger: new NullLogger());
+		return new DbalObjectSourceProvider(sources: $sourceMapper, connectionFactory: $factory, logger: new NullLogger());
 	}//end provider()
 }//end class

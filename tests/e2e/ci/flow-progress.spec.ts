@@ -18,6 +18,8 @@
  * `php /path/to/occ`) or `NC_CONTAINER` (docker exec as www-data). Without
  * either it skips, and says so.
  *
+ * @e2e flow-progress-report::from-the-flow-to-the-overdue-tasks
+ *
  * HERMETIC BY CONSTRUCTION. The spec makes its own flow and deletes it,
  * which removes its runs; the tasks the runs made are closed by that delete.
  */
@@ -52,7 +54,10 @@ function occ(args: string): string | null {
 	if (prefix === null) {
 		return null
 	}
-	return execSync(`${prefix} ${args}`, { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 })
+	return execSync(`${prefix} ${args}`, {
+		encoding: 'utf8',
+		maxBuffer: 32 * 1024 * 1024,
+	})
 }
 
 /**
@@ -61,7 +66,9 @@ function occ(args: string): string | null {
  * @return Whether it ran
  */
 function runWorker(): boolean {
-	const line = (occ('background-job:list') ?? '').split('\n').find((l) => l.includes('FlowRunWorker'))
+	const line = (occ('background-job:list') ?? '')
+		.split('\n')
+		.find((l) => l.includes('FlowRunWorker'))
 	const id = line?.match(/\|\s*(\d+)\s*\|/)?.[1]
 	if (!id) {
 		return false
@@ -81,7 +88,12 @@ function ask(id: string, dueAt: string): Row {
 	return {
 		id,
 		type: 'openregister.user-task',
-		config: { title: `${RUN} ${id}`, assignee: ADMIN, outcomes: 'approved, rejected', dueAt },
+		config: {
+			title: `${RUN} ${id}`,
+			assignee: ADMIN,
+			outcomes: 'approved, rejected',
+			dueAt,
+		},
 		position: { x: 0, y: 0 },
 	}
 }
@@ -94,7 +106,9 @@ function ask(id: string, dueAt: string): Row {
  * @return The task rows
  */
 async function openTasks(nodeId: string, extra = ''): Promise<Row[]> {
-	const response = await admin.get(`${API}/flow-tasks?scope=all&isTerminal=false&flow=${flowId}&node=${nodeId}&limit=100${extra}`)
+	const response = await admin.get(
+		`${API}/flow-tasks?scope=all&isTerminal=false&flow=${flowId}&node=${nodeId}&limit=100${extra}`,
+	)
 	expect(response.status(), await response.text()).toBe(200)
 	return (await response.json()).results as Row[]
 }
@@ -123,11 +137,16 @@ function step(report: Record<string, unknown>, nodeId: string): Row {
 	return found as Row
 }
 
-test.describe.serial('the progress of a workflow (tasks-progress-report 4.2)', () => {
+test.describe
+	.serial('the progress of a workflow (tasks-progress-report 4.2)', () => {
 	test.beforeAll(async () => {
 		admin = await pwRequest.newContext({
 			baseURL: BASE,
-			httpCredentials: { username: ADMIN, password: ADMIN_PASS, send: 'always' },
+			httpCredentials: {
+				username: ADMIN,
+				password: ADMIN_PASS,
+				send: 'always',
+			},
 			extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 		})
 
@@ -137,7 +156,11 @@ test.describe.serial('the progress of a workflow (tasks-progress-report 4.2)', (
 				description: 'Created by the flow-progress e2e spec.',
 				trigger: 'manual',
 				enabled: true,
-				nodes: [ask('check', '2026-01-01'), ask('decide', '+30 days')],
+				// The last step ends the flow on purpose: a dead end without `exit` is refused as not runnable.
+				nodes: [
+					ask('check', '2026-01-01'),
+					{ ...ask('decide', '+30 days'), exit: true },
+				],
 				edges: [{ id: 'e1', from: 'check', to: 'decide' }],
 			},
 		})
@@ -147,18 +170,35 @@ test.describe.serial('the progress of a workflow (tasks-progress-report 4.2)', (
 
 		for (let i = 0; i < 3; i++) {
 			// The test endpoint runs in the request; `POST /flows/{id}/run` queues for a worker.
-			const run = await admin.post(`${API}/flow-runs/test`, { data: { flowId, seedItems: [{ json: { name: `Run ${i + 1}` } }] } })
-			expect(run.status(), `run ${i + 1} failed: ${await run.text()}`).toBeLessThan(300)
+			const run = await admin.post(`${API}/flow-runs/test`, {
+				data: { flowId, seedItems: [{ json: { name: `Run ${i + 1}` } }] },
+			})
+			expect(
+				run.status(),
+				`run ${i + 1} failed: ${await run.text()}`,
+			).toBeLessThan(300)
 		}
-		await expect.poll(async () => (await openTasks('check')).length, { timeout: 30_000 }).toBe(3)
+		await expect
+			.poll(async () => (await openTasks('check')).length, { timeout: 30_000 })
+			.toBe(3)
 
 		// Two runs get past the first step; one stays there, overdue.
 		for (const task of (await openTasks('check')).slice(0, 2)) {
-			const done = await admin.post(`${API}/flow-tasks/${task.uuid}/complete`, { data: { outcome: 'approved', comment: null } })
+			const done = await admin.post(
+				`${API}/flow-tasks/${task.uuid}/complete`,
+				{ data: { outcome: 'approved', comment: null } },
+			)
 			expect(done.status(), await done.text()).toBe(200)
 		}
-		test.skip(!runWorker(), 'FlowRunWorker not reachable through occ (set OR_OCC or NC_CONTAINER)')
-		await expect.poll(async () => (await openTasks('decide')).length, { timeout: 30_000 }).toBe(2)
+		test.skip(
+			!runWorker(),
+			'FlowRunWorker not reachable through occ (set OR_OCC or NC_CONTAINER)',
+		)
+		await expect
+			.poll(async () => (await openTasks('decide')).length, {
+				timeout: 30_000,
+			})
+			.toBe(2)
 	})
 
 	test.afterAll(async () => {
@@ -178,28 +218,51 @@ test.describe.serial('the progress of a workflow (tasks-progress-report 4.2)', (
 	})
 
 	test.describe('the page', () => {
-		test.use({ storageState: STORAGE_STATE, viewport: { width: 1440, height: 900 } })
+		test.use({
+			storageState: STORAGE_STATE,
+			viewport: { width: 1440, height: 900 },
+		})
 
-		test('shows the counts and links the overdue work to the inbox', async ({ page }) => {
-			await page.goto(`/index.php/apps/openregister/flows/${flowId}/progress`, { waitUntil: 'domcontentloaded' })
-			await expect(page.getByTestId('flow-progress-title')).toBeVisible({ timeout: 30_000 })
+		// @e2e flow-progress-report::from-the-flow-to-the-overdue-tasks
+		test('shows the counts and links the overdue work to the inbox', async ({
+			page,
+		}) => {
+			await page.goto(
+				`/index.php/apps/openregister/flows/${flowId}/progress`,
+				{ waitUntil: 'domcontentloaded' },
+			)
+			await expect(page.getByTestId('flow-progress-title')).toBeVisible({
+				timeout: 30_000,
+			})
 
 			const overdue = page.getByTestId('flow-progress-overdue-check')
 			await expect(overdue).toHaveText('1')
-			await expect(page.getByTestId('flow-progress-overdue-decide')).toHaveCount(0)
-			await expect(page.getByTestId('flow-progress-open-decide')).toHaveText('2')
+			await expect(
+				page.getByTestId('flow-progress-overdue-decide'),
+			).toHaveCount(0)
+			await expect(page.getByTestId('flow-progress-open-decide')).toHaveText(
+				'2',
+			)
 
 			// The link names the flow, the step and the overdue filter.
 			const target = new URL(String(await overdue.getAttribute('href')), BASE)
 			expect(target.pathname).toMatch(/\/apps\/openregister\/flow-tasks$/)
-			expect(Object.fromEntries(target.searchParams)).toMatchObject({ flow: flowId, node: 'check', overdue: 'true' })
+			expect(Object.fromEntries(target.searchParams)).toMatchObject({
+				flow: flowId,
+				node: 'check',
+				overdue: 'true',
+			})
 
 			// Following it, the inbox lists that one overdue task and nothing of the
 			// flow's other step: the inbox reads flow, node and overdue from its address.
 			await overdue.click()
 			await expect(page).toHaveURL(/\/flow-tasks\?/)
-			await expect(page.getByText(`${RUN} check`, { exact: true })).toHaveCount(1, { timeout: 30_000 })
-			await expect(page.getByText(`${RUN} decide`, { exact: true })).toHaveCount(0)
+			await expect(
+				page.getByText(`${RUN} check`, { exact: true }),
+			).toHaveCount(1, { timeout: 30_000 })
+			await expect(
+				page.getByText(`${RUN} decide`, { exact: true }),
+			).toHaveCount(0)
 		})
 	})
 })

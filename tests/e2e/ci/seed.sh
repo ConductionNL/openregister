@@ -102,7 +102,7 @@ fi
 # repository still carries the old name; the same install as the Newman seed
 # (tests/integration/ci/seed.sh). Skipped when a re-run finds it in place.
 if [ ! -d apps/integriq ]; then
-	git clone --quiet --depth 1 --branch development https://github.com/ConductionNL/openconnector.git apps/integriq
+	git clone --quiet --depth 1 --branch main https://github.com/ConductionNL/openconnector.git apps/integriq
 	composer install --working-dir=apps/integriq --no-dev --no-progress --prefer-dist --no-scripts \
 		--ignore-platform-req=ext-soap --ignore-platform-req=ext-xsl
 fi
@@ -133,19 +133,29 @@ echo 'enabled contacts'
 
 # The Deck app, the deck integration's required app (integration-deck,
 # integration-deck-link-card.spec.ts): without it a record has no Deck tab and
-# the picker has no boards to walk. Pinned the same way as Calendar.
+# the picker has no boards to walk. Pinned the same way as Calendar, per
+# server major: Deck and Talk each ship one release line per Nextcloud major
+# (deck v1.18.x is 34 only, v1.19.x is 35 only), so a fixed pin fails
+# `app:enable` with "not compatible with this version of the server" as soon
+# as the e2e cell moves to the next major (it runs stable35 since info.xml
+# declares max-version 35).
+NC_MAJOR=$(php -r 'require "version.php"; echo $OC_Version[0];')
+case "$NC_MAJOR" in
+	34) DECK_VERSION=1.18.7; SPREED_VERSION=24.0.9 ;;
+	*) DECK_VERSION=1.19.3; SPREED_VERSION=25.0.9 ;;
+esac
 if [ ! -d apps/deck ]; then
-	curl -sSfL --max-time 300 https://github.com/nextcloud-releases/deck/releases/download/v1.18.7/deck-v1.18.7.tar.gz | tar xz -C apps
+	curl -sSfL --max-time 300 "https://github.com/nextcloud-releases/deck/releases/download/v${DECK_VERSION}/deck-v${DECK_VERSION}.tar.gz" | tar xz -C apps
 fi
 php occ app:enable deck
 echo 'enabled deck'
 
 # Talk (spreed), the talk integration's required app (integration-talk,
 # integration-talk-tab.spec.ts): without it a record has no Chat tab and there
-# are no rooms to link. The app store's release for Nextcloud 34, pinned the
-# same way as Calendar.
+# are no rooms to link. The app store's release for the server major, chosen
+# with Deck above (v24.x is Nextcloud 34, v25.x is 35).
 if [ ! -d apps/spreed ]; then
-	curl -sSfL --max-time 300 https://github.com/nextcloud-releases/spreed/releases/download/v24.0.9/spreed-v24.0.9.tar.gz | tar xz -C apps
+	curl -sSfL --max-time 300 "https://github.com/nextcloud-releases/spreed/releases/download/v${SPREED_VERSION}/spreed-v${SPREED_VERSION}.tar.gz" | tar xz -C apps
 fi
 php occ app:enable spreed
 echo 'enabled spreed'

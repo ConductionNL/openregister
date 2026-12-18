@@ -57,6 +57,9 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Service\CauseFrame
  * @uses \OCA\OpenRegister\Service\WriteCause
+ * @uses   \OCA\OpenRegister\Service\Audit\AuditTrailQuery
+ * @uses   \OCA\OpenRegister\Service\Audit\TrailPageOptions
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
  */
 class AuditTrailObjectLogsPageLinksTest extends TestCase {
 	use AdminFollowsGroups;

@@ -23,6 +23,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\MachineCredentialsController;
+use OCA\OpenRegister\Controller\Support\MachineCredentialGrantServices;
+use OCA\OpenRegister\Controller\Support\MachineCredentialPlatformServices;
 use OCA\OpenRegister\Controller\Support\MachineCredentialsServices;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntryWriterInterface;
@@ -50,8 +52,11 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(MachineCredentialsController::class)]
 #[UsesClass(MachineCredentialsServices::class)]
+#[UsesClass(MachineCredentialGrantServices::class)]
+#[UsesClass(MachineCredentialPlatformServices::class)]
 #[UsesClass(MachineCredentialService::class)]
 #[UsesClass(ServiceAccountRequest::class)]
 #[UsesClass(PersonalTokenGrantStore::class)]
@@ -62,6 +67,10 @@ use ReflectionMethod;
 #[UsesClass(AuditEntry::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantReach::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantTerms::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditActor::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditChange::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\PersonalTokenRef::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantWrite::class)]
 class MachineCredentialsControllerTest extends TestCase {
 
 	/** @var array<string, string> User config, keyed "uid/key". */
@@ -203,13 +212,13 @@ class MachineCredentialsControllerTest extends TestCase {
 		$services = new MachineCredentialsServices(
 			new MachineCredentialService($userManager, $groups, $config, $random),
 			$passwords,
-			new PersonalTokenGrantStore($config),
-			new TokenGrantValidator($catalogue),
-			$catalogue,
-			$groups,
-			$userManager,
-			$trail,
-			($this->logger ?? $this->createMock(LoggerInterface::class))
+			new MachineCredentialGrantServices(new PersonalTokenGrantStore($config), new TokenGrantValidator($catalogue), $catalogue),
+			new MachineCredentialPlatformServices(
+				$groups,
+				$userManager,
+				$trail,
+				($this->logger ?? $this->createMock(LoggerInterface::class))
+			)
 		);
 
 		return new MachineCredentialsController($request, $session, $services);
@@ -252,8 +261,8 @@ class MachineCredentialsControllerTest extends TestCase {
 
 		$listed = json_encode($this->controller('admin', true)->index()->getData());
 		$this->assertStringNotContainsString($token, (string) $listed);
-		$this->assertSame(MachineCredentialsController::ACTION_ISSUED, $this->audit[0]->action);
-		$this->assertStringNotContainsString($token, (string) json_encode($this->audit[0]->changed));
+		$this->assertSame(MachineCredentialsController::ACTION_ISSUED, $this->audit[0]->change->action);
+		$this->assertStringNotContainsString($token, (string) json_encode($this->audit[0]->change->changed));
 	}//end testTheTokenIsReturnedOnce()
 
 	public function testTheListShowsOwnerContactAndExpiry(): void {
@@ -283,7 +292,7 @@ class MachineCredentialsControllerTest extends TestCase {
 		$this->assertArrayNotHasKey($token, $this->live);
 		$this->assertFalse($this->users['svc-leverancier-scan']->isEnabled());
 		$this->assertSame('[]', $this->appValues[PersonalTokenGrantStore::INDEX_KEY]);
-		$this->assertSame(MachineCredentialsController::ACTION_REVOKED, end($this->audit)->action);
+		$this->assertSame(MachineCredentialsController::ACTION_REVOKED, end($this->audit)->change->action);
 	}//end testRevokeTakesEffectImmediately()
 
 	public function testAGrantWithoutAnEndDateCreatesNothing(): void {
@@ -357,6 +366,18 @@ class MachineCredentialsControllerTest extends TestCase {
 		$this->assertCount(1, $results[0]['tokens']);
 		$this->assertNotSame('999', $results[0]['tokens'][0]['tokenId']);
 	}//end testATokenInTheIndexWithoutAStoredGrantIsLeftOut()
+
+	public function testATokenWhoseStoredGrantIsUnreadableIsListedWithoutAnExpiry(): void {
+		$this->controller('admin', true, self::supplier())->create();
+		$index   = json_decode($this->appValues[PersonalTokenGrantStore::INDEX_KEY], true);
+		$tokenId = (string) $index[0]['tokenId'];
+		$this->userValues['svc-leverancier-scan/'.PersonalTokenGrantStore::KEY_PREFIX.$tokenId] = '{not json';
+
+		$tokens = $this->controller('admin', true)->index()->getData()['results'][0]['tokens'];
+
+		$this->assertCount(1, $tokens);
+		$this->assertSame([$tokenId, false, null], [$tokens[0]['tokenId'], $tokens[0]['grant'], $tokens[0]['expiresAt']]);
+	}//end testATokenWhoseStoredGrantIsUnreadableIsListedWithoutAnExpiry()
 
 	public function testAnAuditFailureThatEscapesTheRecorderIsLoggedAndTheChangeStands(): void {
 		$messages = [];

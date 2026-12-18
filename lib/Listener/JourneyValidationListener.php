@@ -89,6 +89,7 @@ class JourneyValidationListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent) {
 			$this->validate(event: $event, object: $event->getObject());
@@ -125,18 +126,12 @@ class JourneyValidationListener implements IEventListener {
 	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
 	 */
 	protected function validate(ObjectCreatingEvent|ObjectUpdatingEvent $event, ObjectEntity $object): void {
-		$schema = $this->slugOf(
-			find: fn (string $ref) => $this->schemas->find($ref, _rbac: false, _multitenancy: false),
-			reference: (string)$object->getSchema()
-		);
+		$schema = $this->schemaSlug(object: $object);
 		if ($schema !== null && $schema !== self::SCHEMA) {
 			return;
 		}
 
-		$register = $this->slugOf(
-			find: fn (string $ref) => $this->registers->find($ref, _rbac: false, _multitenancy: false),
-			reference: (string)$object->getRegister()
-		);
+		$register = $this->registerSlug(object: $object);
 		if ($schema !== null && $register !== null && $register !== self::REGISTER) {
 			return;
 		}
@@ -150,6 +145,46 @@ class JourneyValidationListener implements IEventListener {
 			return;
 		}
 
+		$this->judge(event: $event, object: $object);
+	}//end validate()
+
+	/**
+	 * The slug of the written object's schema: '' when absent or unknown, null when it cannot be read.
+	 *
+	 * @param ObjectEntity $object The object being written.
+	 *
+	 * @return string|null The slug.
+	 */
+	private function schemaSlug(ObjectEntity $object): ?string {
+		return $this->slugOf(
+			find: fn (string $ref) => $this->schemas->find($ref, _rbac: false, _multitenancy: false),
+			reference: (string)$object->getSchema()
+		);
+	}//end schemaSlug()
+
+	/**
+	 * The slug of the written object's register: '' when absent or unknown, null when it cannot be read.
+	 *
+	 * @param ObjectEntity $object The object being written.
+	 *
+	 * @return string|null The slug.
+	 */
+	private function registerSlug(ObjectEntity $object): ?string {
+		return $this->slugOf(
+			find: fn (string $ref) => $this->registers->find($ref, _rbac: false, _multitenancy: false),
+			reference: (string)$object->getRegister()
+		);
+	}//end registerSlug()
+
+	/**
+	 * Refuse a journey the validator finds fault with; let a sound one through.
+	 *
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event  The pre-write event.
+	 * @param ObjectEntity                            $object The journey about to be written.
+	 *
+	 * @return void
+	 */
+	private function judge(ObjectCreatingEvent|ObjectUpdatingEvent $event, ObjectEntity $object): void {
 		$findings = $this->validator->validate(body: $this->writtenData(object: $object));
 		if ($findings === []) {
 			return;
@@ -160,7 +195,7 @@ class JourneyValidationListener implements IEventListener {
 			message: 'The journey cannot be saved: ' . implode('; ', array_column($findings, 'message')),
 			findings: $findings
 		);
-	}//end validate()
+	}//end judge()
 
 	/**
 	 * Stop the write with the refusal.

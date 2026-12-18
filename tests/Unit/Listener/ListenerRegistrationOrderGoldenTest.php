@@ -73,8 +73,18 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	 * FlowCalendarIndexListener (#2905: a flow authored in the flows register reaches the flow table; 290 -> 292).
 	 * Then RegisterFilesShareListener on RegisterUpdatedEvent (#4473: the register edit switch shares into
 	 * Files at once; 292 -> 293).
+	 * Then ContentProviderRegistrationListener on ContentProviderRegisterEvent left this sequence: the
+	 * ContextChat component's own registrar registers it (Y08; 296 -> 295).
+	 * Then TablesTableDeletedListener on OCA\Tables\Event\TableDeletedEvent is registered by event name
+	 * without a class_exists() check (#15555), so it is in the sequence without the Tables app too
+	 * (295 -> 296); every other registration is unchanged and in the same order.
+	 * Then X61: the Integrations and MCP listeners (webhook delivery, leaf script, handoff checks and
+	 * queue drain, MCP declaration checks, context chat) register under their Kernel contracts in
+	 * Kernel\Contracts\Integrations instead of their concrete classes, in the same slots; the
+	 * AppEventWebhookListenerInterface alias moved to IntegrationRegistrar with the other bindings
+	 * (count unchanged).
 	 */
-	private const SEQUENCE_SHA256 = 'f6bc924163837ab8a88c19f5fa373d2732382bfe8903cb1eed4dbdfb93e964ad';
+	private const SEQUENCE_SHA256 = '03bd3b125b04cfda80c63b765b1ba927d4c61f04684a44ec47776ef5a7d6b790';
 
 	/**
 	 * The registration calls, in call order, with every argument.

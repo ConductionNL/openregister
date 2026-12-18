@@ -33,6 +33,7 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Listener\FormBodyValidationListener;
 use OCA\OpenRegister\Service\Form\FormBodyValidator;
+use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -162,4 +163,88 @@ class FormBodyValidationListenerTest extends TestCase {
 
 		$this->assertSame([$findings[1]], $kept);
 	}//end testAnEmptyObjectReadBackAsAnArrayIsNotAFinding()
+	public function testATypeFindingOnAPathTheConfigLacksStands(): void {
+		$findings = [
+			['path' => 'config/smartPaste/rules', 'keyword' => 'type', 'message' => 'config/smartPaste/rules: must be object'],
+			['path' => 'config/fields/0', 'keyword' => 'type', 'message' => 'config/fields/0: must be object'],
+		];
+
+		$kept = FormBodyValidationListener::withoutEmptyObjects(findings: $findings, config: ['smartPaste' => 'x', 'fields' => []]);
+
+		$this->assertSame($findings, $kept);
+	}//end testATypeFindingOnAPathTheConfigLacksStands()
+
+	public function testAnObjectWithoutASchemaIsNotAForm(): void {
+		$schemas = $this->createMock(SchemaMapperInterface::class);
+		$schemas->expects($this->never())->method('find');
+		$registers = $this->createMock(RegisterMapperInterface::class);
+		$registers->expects($this->never())->method('find');
+		$object = $this->row(data: ['config' => ['smartPaste' => ['enabled' => true]]]);
+		$object->setSchema(null);
+		$event = new ObjectCreatingEvent($object);
+
+		(new FormBodyValidationListener(schemas: $schemas, registers: $registers, validator: new FormBodyValidator()))->handle($event);
+
+		$this->assertFalse($event->isPropagationStopped());
+		$this->assertSame([], $event->getErrors());
+	}//end testAnObjectWithoutASchemaIsNotAForm()
+
+	public function testASchemaThatNoLongerExistsIsNotAForm(): void {
+		$schemas = $this->createMock(SchemaMapperInterface::class);
+		$schemas->expects($this->once())->method('find')->with('8')->willThrowException(new DoesNotExistException('gone'));
+		$registers = $this->createMock(RegisterMapperInterface::class);
+		$registers->expects($this->never())->method('find');
+		$event = new ObjectCreatingEvent($this->row(data: ['config' => ['smartPaste' => ['enabled' => true]]]));
+
+		(new FormBodyValidationListener(schemas: $schemas, registers: $registers, validator: new FormBodyValidator()))->handle($event);
+
+		$this->assertFalse($event->isPropagationStopped());
+		$this->assertSame([], $event->getErrors());
+	}//end testASchemaThatNoLongerExistsIsNotAForm()
+
+	/**
+	 * An unreadable register on a form schema refuses the save.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableRegisterRefusesTheSave(): void {
+		$event = new ObjectCreatingEvent($this->row(data: ['config' => ['fields' => []]]));
+		$this->listener(schemaSlug: 'form', registerSlug: null)->handle($event);
+
+		$this->assertTrue($event->isPropagationStopped());
+		$this->assertSame(FormBodyValidationListener::ERROR_CODE, $event->getErrors()['code']);
+		$this->assertSame([], $event->getErrors()['findings']);
+	}//end testAnUnreadableRegisterRefusesTheSave()
+
+	/**
+	 * An unreadable schema in a register that is not `forms` is not a form, so nothing is refused.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableSchemaInAnotherRegisterIsLeftAlone(): void {
+		$event = new ObjectCreatingEvent($this->row(data: ['config' => ['fields' => []]]));
+		$this->listener(schemaSlug: null, registerSlug: 'crm')->handle($event);
+
+		$this->assertFalse($event->isPropagationStopped());
+		$this->assertSame([], $event->getErrors());
+	}//end testAnUnreadableSchemaInAnotherRegisterIsLeftAlone()
+
+	/**
+	 * A schema that is readable and not `form` settles it: the register is never read.
+	 *
+	 * @return void
+	 */
+	public function testAnotherSchemaDoesNotReadTheRegister(): void {
+		$schema = new Schema();
+		$schema->setSlug('journey');
+		$schemas = $this->createMock(SchemaMapperInterface::class);
+		$schemas->method('find')->willReturn($schema);
+		$registers = $this->createMock(RegisterMapperInterface::class);
+		$registers->expects($this->never())->method('find');
+		$event = new ObjectCreatingEvent($this->row(data: ['config' => ['smartPaste' => ['enabled' => true]]]));
+
+		(new FormBodyValidationListener(schemas: $schemas, registers: $registers, validator: new FormBodyValidator()))->handle($event);
+
+		$this->assertFalse($event->isPropagationStopped());
+	}//end testAnotherSchemaDoesNotReadTheRegister()
 }//end class

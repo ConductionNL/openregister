@@ -13,7 +13,9 @@ jest.mock('@nextcloud/l10n', () => ({
 
 describe('flowDetail formatters', () => {
 	it('nodeDetail shows register › schema, else the node id, else nothing', () => {
-		expect(nodeDetail({ id: 'n1', config: { register: 'zaken', schema: 'zaak' } })).toBe('zaken › zaak')
+		expect(
+			nodeDetail({ id: 'n1', config: { register: 'zaken', schema: 'zaak' } }),
+		).toBe('zaken › zaak')
 		expect(nodeDetail({ id: 'n1', config: { register: 'zaken' } })).toBe('n1')
 		expect(nodeDetail({ id: 'n2' })).toBe('n2')
 		expect(nodeDetail(null)).toBe('')

@@ -14,6 +14,8 @@ use OCA\OpenRegister\Service\ImportService;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\ObjectsControllerFactory;
 use OCP\App\IAppManager;
+use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\AppFramework\Http;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
@@ -120,6 +122,37 @@ class ObjectsControllerBreakLockTest extends TestCase {
 	 *
 	 * @return ObjectsController The controller.
 	 */
+	public function testAnUnknownObjectAnswers404(): void {
+		$service = $this->createMock(ObjectService::class);
+		$service->method('breakObjectLock')->willThrowException(new DoesNotExistException('gone'));
+
+		$response = $this->controller(service: $service, admin: true)->breakLock(register: 'dossiq', schema: 'case', id: 'abc');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(['error' => 'Object not found'], $response->getData());
+	}
+
+	public function testAnAmbiguousIdentifierAnswers409(): void {
+		$service = $this->createMock(ObjectService::class);
+		$service->method('breakObjectLock')->willThrowException(new MultipleObjectsReturnedException('two'));
+
+		$response = $this->controller(service: $service, admin: true)->breakLock(register: 'dossiq', schema: 'case', id: 'abc');
+
+		$this->assertSame(Http::STATUS_CONFLICT, $response->getStatus());
+		$this->assertSame('ambiguous-identifier', ($response->getData()['error'] ?? null));
+		$this->assertStringContainsString('"abc"', ($response->getData()['message'] ?? ''));
+	}
+
+	public function testAnyOtherFailureIsA500WithItsMessage(): void {
+		$service = $this->createMock(ObjectService::class);
+		$service->method('breakObjectLock')->willThrowException(new Exception('lock table unavailable'));
+
+		$response = $this->controller(service: $service, admin: true)->breakLock(register: 'dossiq', schema: 'case', id: 'abc');
+
+		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		$this->assertSame(['error' => 'lock table unavailable'], $response->getData());
+	}
+
 	private function controller(ObjectService $service, bool $admin, bool $signedIn = true): ObjectsController {
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('caller');

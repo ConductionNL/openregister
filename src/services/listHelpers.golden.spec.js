@@ -209,13 +209,13 @@ describe('list helpers golden', () => {
 		expect(
 			SORT_KEYS.map((key) => [
 				key,
-				ids(sortSchemas(SCHEMAS, key)),
-				ids(sortSchemas(SCHEMAS, key, 'desc')),
-				ids(sortSchemas(SCHEMAS, key, 'other')),
+				ids(sortSchemas(SCHEMAS, { key })),
+				ids(sortSchemas(SCHEMAS, { key, order: 'desc' })),
+				ids(sortSchemas(SCHEMAS, { key, order: 'other' })),
 			]),
 		).toMatchSnapshot()
 		expect([
-			sortSchemas(null, 'title'),
+			sortSchemas(null, { key: 'title' }),
 			sortSchemas(undefined),
 		]).toMatchSnapshot()
 	})
@@ -225,14 +225,14 @@ describe('list helpers golden', () => {
 		expect(
 			FILTERS.map(([name, filters]) => [
 				name,
-				ids(filterRows(ROWS, filters)),
-				ids(filterRows(ROWS, filters, custom)),
+				ids(filterRows(ROWS, { filters })),
+				ids(filterRows(ROWS, { filters, read: custom })),
 			]),
 		).toMatchSnapshot()
-		expect(filterRows(ROWS, {})).not.toBe(ROWS)
+		expect(filterRows(ROWS, { filters: {} })).not.toBe(ROWS)
 		expect([
-			filterRows(null, { title: ['a'] }),
-			filterRows(undefined, {}),
+			filterRows(null, { filters: { title: ['a'] } }),
+			filterRows(undefined, { filters: {} }),
 		]).toMatchSnapshot()
 	})
 })

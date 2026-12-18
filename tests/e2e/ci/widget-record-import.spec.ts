@@ -48,7 +48,10 @@ interface ImportStatus {
 
 /** A CSV of `code,naam,doel` rows. */
 function csv(rows: Array<[string, string, string]>): Buffer {
-	return Buffer.from(['code,naam,doel', ...rows.map((row) => row.join(','))].join('\n') + '\n', 'utf8')
+	return Buffer.from(
+		['code,naam,doel', ...rows.map((row) => row.join(','))].join('\n') + '\n',
+		'utf8',
+	)
 }
 
 test.describe.configure({ mode: 'serial' })
@@ -64,11 +67,18 @@ test.describe('record import verification', () => {
 	let validating = false
 
 	/** Post a file to the import route (or its dry run) and answer the status and the failed-row CSV. */
-	async function importFile(file: Buffer, options: { dryRun?: boolean, decisions?: string } = {}): Promise<{ status: ImportStatus, failedRows: string }> {
+	async function importFile(
+		file: Buffer,
+		options: { dryRun?: boolean; decisions?: string } = {},
+	): Promise<{ status: ImportStatus; failedRows: string }> {
 		const route = `${API}/record-import/${registerId}/${rowSchemaId}${options.dryRun === true ? '/dry-run' : ''}`
 		const res = await admin.post(route, {
 			multipart: {
-				file: { name: `import-${RUN}.csv`, mimeType: 'text/csv', buffer: file },
+				file: {
+					name: `import-${RUN}.csv`,
+					mimeType: 'text/csv',
+					buffer: file,
+				},
 				decisions: options.decisions ?? DECISIONS,
 				identifier: 'code',
 			},
@@ -76,12 +86,17 @@ test.describe('record import verification', () => {
 		})
 		expect(res.status(), await res.text()).toBe(200)
 		const body = await res.json()
-		return { status: (body.status ?? body) as ImportStatus, failedRows: String(body.failedRows ?? '') }
+		return {
+			status: (body.status ?? body) as ImportStatus,
+			failedRows: String(body.failedRows ?? ''),
+		}
 	}
 
 	/** How many rows the row schema holds. */
 	async function rowCount(): Promise<number> {
-		const res = await admin.get(`${API}/objects/${registerId}/${rowSchemaId}?_limit=1`)
+		const res = await admin.get(
+			`${API}/objects/${registerId}/${rowSchemaId}?_limit=1`,
+		)
 		expect(res.ok(), await res.text()).toBe(true)
 		return Number((await res.json()).total)
 	}
@@ -98,7 +113,11 @@ test.describe('record import verification', () => {
 		})
 
 		const target = await admin.post(`${API}/schemas`, {
-			data: { title: `Import target ${RUN}`, slug: `importtarget${RUN}`, properties: { naam: { type: 'string' } } },
+			data: {
+				title: `Import target ${RUN}`,
+				slug: `importtarget${RUN}`,
+				properties: { naam: { type: 'string' } },
+			},
 		})
 		expect(target.ok(), await target.text()).toBe(true)
 		targetSchemaId = String((await target.json()).id)
@@ -111,7 +130,11 @@ test.describe('record import verification', () => {
 				properties: {
 					code: { type: 'string' },
 					naam: { type: 'string', minLength: 1, maxLength: 40 },
-					doel: { type: 'string', $ref: targetSchemaId, validateReference: true },
+					doel: {
+						type: 'string',
+						$ref: targetSchemaId,
+						validateReference: true,
+					},
 				},
 			},
 		})
@@ -119,19 +142,28 @@ test.describe('record import verification', () => {
 		rowSchemaId = String((await rows.json()).id)
 
 		const register = await admin.post(`${API}/registers`, {
-			data: { title: `Import ${RUN}`, slug: `import${RUN}`, schemas: [Number(targetSchemaId), Number(rowSchemaId)] },
+			data: {
+				title: `Import ${RUN}`,
+				slug: `import${RUN}`,
+				schemas: [Number(targetSchemaId), Number(rowSchemaId)],
+			},
 		})
 		expect(register.ok(), await register.text()).toBe(true)
 		registerId = String((await register.json()).id)
 
 		for (const naam of ['a', 'b', 'c']) {
-			const res = await admin.post(`${API}/objects/${registerId}/${targetSchemaId}`, { data: { naam } })
+			const res = await admin.post(
+				`${API}/objects/${registerId}/${targetSchemaId}`,
+				{ data: { naam } },
+			)
 			expect(res.status(), await res.text()).toBe(201)
 			targets.push((await res.json())['@self'].id)
 		}
 
 		// Is reference validation on for this administrator? One dangling row, dry run.
-		const probe = await importFile(csv([[`probe-${RUN}`, 'probe', DANGLING]]), { dryRun: true })
+		const probe = await importFile(csv([[`probe-${RUN}`, 'probe', DANGLING]]), {
+			dryRun: true,
+		})
 		validating = probe.status.failedCount === 1
 	})
 
@@ -148,8 +180,14 @@ test.describe('record import verification', () => {
 	})
 
 	test('V1: 5,000 rows over 3 targets report 3 cache misses and the rest hits', async () => {
-		test.skip(!validating, 'reference_validation_admin_bypass is on: an administrator import validates no reference')
-		const rows: Array<[string, string, string]> = Array.from({ length: 5000 }, (_, i) => [`v1-${i}`, `naam${i}`, targets[i % 3]])
+		test.skip(
+			!validating,
+			'reference_validation_admin_bypass is on: an administrator import validates no reference',
+		)
+		const rows: Array<[string, string, string]> = Array.from(
+			{ length: 5000 },
+			(_, i) => [`v1-${i}`, `naam${i}`, targets[i % 3]],
+		)
 		const { status } = await importFile(csv(rows))
 
 		expect(status.createdCount).toBe(5000)
@@ -159,9 +197,19 @@ test.describe('record import verification', () => {
 	})
 
 	test('V6: the non-streaming bulk save reports no cache counters', async () => {
-		test.skip(!validating, 'reference_validation_admin_bypass is on: an administrator import validates no reference')
-		const objects = Array.from({ length: 300 }, (_, i) => ({ code: `v6-${i}`, naam: `n${i}`, doel: targets[i % 3] }))
-		const res = await admin.post(`${API}/bulk/${registerId}/${rowSchemaId}/save`, { data: { objects } })
+		test.skip(
+			!validating,
+			'reference_validation_admin_bypass is on: an administrator import validates no reference',
+		)
+		const objects = Array.from({ length: 300 }, (_, i) => ({
+			code: `v6-${i}`,
+			naam: `n${i}`,
+			doel: targets[i % 3],
+		}))
+		const res = await admin.post(
+			`${API}/bulk/${registerId}/${rowSchemaId}/save`,
+			{ data: { objects } },
+		)
 		expect(res.ok(), await res.text()).toBe(true)
 		const text = await res.text()
 		expect(text).not.toContain('referenceCacheHits')
@@ -169,7 +217,10 @@ test.describe('record import verification', () => {
 	})
 
 	test('V2 and V5: one invalid row fails alone, and its corrected export changes only that row', async () => {
-		const rows: Array<[string, string, string]> = Array.from({ length: 1000 }, (_, i) => [`v2-${i}`, `naam${i}`, targets[i % 3]])
+		const rows: Array<[string, string, string]> = Array.from(
+			{ length: 1000 },
+			(_, i) => [`v2-${i}`, `naam${i}`, targets[i % 3]],
+		)
 		// Longer than the schema's maxLength: refused by the same validation the write path uses.
 		rows[500] = ['v2-500', 'x'.repeat(60), targets[0]]
 		const before = await rowCount()
@@ -185,8 +236,24 @@ test.describe('record import verification', () => {
 		expect(lines).toHaveLength(2)
 		expect(lines[1].startsWith('v2-500,')).toBe(true)
 
-		const corrected = Buffer.from(lines.map((line, index) => (index === 1 ? line.replace(/^v2-500,x{60},/, 'v2-500,gecorrigeerd,') : line)).join('\n') + '\n', 'utf8')
-		const fixed = await importFile(corrected, { decisions: JSON.stringify({ code: 'code', naam: 'naam', doel: 'doel', reason: null }) })
+		const corrected = Buffer.from(
+			lines
+				.map((line, index) =>
+					index === 1
+						? line.replace(/^v2-500,x{60},/, 'v2-500,gecorrigeerd,')
+						: line,
+				)
+				.join('\n') + '\n',
+			'utf8',
+		)
+		const fixed = await importFile(corrected, {
+			decisions: JSON.stringify({
+				code: 'code',
+				naam: 'naam',
+				doel: 'doel',
+				reason: null,
+			}),
+		})
 
 		expect(fixed.status.createdCount).toBe(1)
 		expect(fixed.status.updatedCount).toBe(0)
@@ -197,7 +264,10 @@ test.describe('record import verification', () => {
 	test('V3: a dry run over a populated register leaves the count unchanged', async () => {
 		const before = await rowCount()
 		expect(before).toBeGreaterThan(0)
-		const rows: Array<[string, string, string]> = Array.from({ length: 200 }, (_, i) => [`v3-${i}`, `naam${i}`, targets[i % 3]])
+		const rows: Array<[string, string, string]> = Array.from(
+			{ length: 200 },
+			(_, i) => [`v3-${i}`, `naam${i}`, targets[i % 3]],
+		)
 		const { status } = await importFile(csv(rows), { dryRun: true })
 
 		expect(status.createdCount).toBe(200)
@@ -205,7 +275,10 @@ test.describe('record import verification', () => {
 	})
 
 	test('V4: re-importing an unchanged file with an identifying column creates nothing', async () => {
-		const rows: Array<[string, string, string]> = Array.from({ length: 300 }, (_, i) => [`v4-${i}`, `naam${i}`, targets[i % 3]])
+		const rows: Array<[string, string, string]> = Array.from(
+			{ length: 300 },
+			(_, i) => [`v4-${i}`, `naam${i}`, targets[i % 3]],
+		)
 		const first = await importFile(csv(rows))
 		expect(first.status.createdCount).toBe(300)
 		const before = await rowCount()

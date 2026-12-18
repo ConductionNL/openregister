@@ -40,6 +40,7 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use Throwable;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\ActivityEntriesOptions;
 
 /**
  * Filtered + paginated read access to NC Activity entries linked to an
@@ -102,6 +103,7 @@ class ActivityFilterService implements ActivityFilterServiceInterface {
 	 *
 	 * @return bool
 	 */
+	#[\Override]
 	public function isActivityAvailable(): bool {
 		return $this->runtime->appManager()->isInstalled(self::REQUIRED_APP);
 	}//end isActivityAvailable()
@@ -118,6 +120,7 @@ class ActivityFilterService implements ActivityFilterServiceInterface {
 	 *
 	 * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
 	 */
+	#[\Override]
 	public function getActivityEntries(ActivityFilter $filter, ActivityEntriesOptions $options): array {
 		if ($this->servesEntries(visibility: $options->visibility) === false) {
 			return self::EMPTY_PAGE;
@@ -190,6 +193,7 @@ class ActivityFilterService implements ActivityFilterServiceInterface {
 	 *
 	 * @return array<int,string>
 	 */
+	#[\Override]
 	public function getActivityTypes(string $objectUuid): array {
 		return $this->distinctColumn(objectUuid: $objectUuid, column: 'type');
 	}//end getActivityTypes()
@@ -201,6 +205,7 @@ class ActivityFilterService implements ActivityFilterServiceInterface {
 	 *
 	 * @return array<int,string>
 	 */
+	#[\Override]
 	public function getActivityActors(string $objectUuid): array {
 		return $this->distinctColumn(objectUuid: $objectUuid, column: 'affecteduser');
 	}//end getActivityActors()

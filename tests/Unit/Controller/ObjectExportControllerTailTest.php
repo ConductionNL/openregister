@@ -39,6 +39,7 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 use PHPUnit\Framework\Attributes\UsesClass;
+use OCA\OpenRegister\Service\Export\ExportCompletion;
 #[CoversClass(ObjectExportController::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectExport::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ServedExport::class)]
@@ -73,7 +74,10 @@ final class ObjectExportControllerTailTest extends TestCase {
 		$right = $this->createMock(ExportRightService::class);
 		$right->method('refusalForFilteredList')->willReturn(null);
 		$recorder = $this->createMock(ExportAuditRecorderInterface::class);
-		$recorder->expects($this->once())->method('recordCompleted')->with($this->anything(), 0, 'json');
+		$recorder->expects($this->once())->method('recordCompletion')->with(
+			$this->callback(static fn (ExportCompletion $completion): bool => $completion->rowCount === 0 && $completion->format === 'json'),
+			$this->anything()
+		);
 		$services = [ReadPurposeCheckInterface::class => $guard, ExportRightService::class => $right, ExportAuditRecorderInterface::class => $recorder];
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('has')->willReturnCallback(static fn (string $id): bool => $id === ReadPurposeCheckInterface::class);

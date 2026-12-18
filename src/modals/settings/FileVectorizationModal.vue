@@ -335,7 +335,9 @@ export default {
 				this.vectorizeParams(),
 			)
 			if (!response.data.success) {
-				throw new Error(response.data.error || t('openregister', 'Unknown error'))
+				throw new Error(
+					response.data.error || t('openregister', 'Unknown error'),
+				)
 			}
 			return response.data.data
 		},

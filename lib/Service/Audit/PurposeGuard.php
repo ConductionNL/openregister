@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Audit;
 
-use OCA\OpenRegister\Db\AuditTrail\AuditedObject;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject;
 use OCA\OpenRegister\Db\AuditTrail\PurposeRefusal;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
@@ -133,6 +133,7 @@ class PurposeGuard implements PurposeGuardInterface {
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
+	#[\Override]
 	public function enforce(?Register $register, ?Schema $schema): ?string {
 		if ($this->isRequired(register: $register, schema: $schema) === false) {
 			return null;
@@ -159,6 +160,7 @@ class PurposeGuard implements PurposeGuardInterface {
 	 *
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
+	#[\Override]
 	public function allows(?Register $register, ?Schema $schema): bool {
 		if ($this->isRequired(register: $register, schema: $schema) === false) {
 			return true;

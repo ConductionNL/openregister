@@ -10,7 +10,6 @@ use OCA\OpenRegister\Db\ApplicationMapper;
 use OCA\OpenRegister\Service\ApplicationService;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\ApplicationsControllerFactory;
 use OCP\AppFramework\Http;
-use OCP\AppFramework\Http\TemplateResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -37,13 +36,6 @@ class ApplicationsControllerTest extends TestCase {
 			$this->applicationMapper,
 			$this->logger
 		);
-	}
-
-	public function testPage(): void {
-		$result = $this->controller->page();
-		$this->assertInstanceOf(TemplateResponse::class, $result);
-		$this->assertSame('index', $result->getTemplateName());
-		$this->assertSame('openregister', $result->getApp());
 	}
 
 	public function testIndexSuccess(): void {

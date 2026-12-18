@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/CMMN/20151109/MODEL" xmlns:openregister="https://www.openregister.app/schema/cmmn/1.0" id="definitions-7d1f0c2e-1111-4a2b-9c3d-000000000001" name="Permit" targetNamespace="https://www.openregister.app/schema/cmmn/1.0/7d1f0c2e-1111-4a2b-9c3d-000000000001">
+  <case id="case-7d1f0c2e-1111-4a2b-9c3d-000000000001" name="Permit">
+    <casePlanModel id="plan-7d1f0c2e-1111-4a2b-9c3d-000000000001" name="Permit">
+      <planItem id="item-intake-1" name="Intake" definitionRef="def-intake-1">
+        <itemControl id="control-intake-1">
+          <requiredRule id="required-intake-1"/>
+        </itemControl>
+      </planItem>
+      <planItem id="item-c-2nd-check-6" name="Second check" definitionRef="def-c-2nd-check-6">
+        <itemControl id="control-c-2nd-check-6">
+          <repetitionRule id="repeat-c-2nd-check-6"/>
+        </itemControl>
+      </planItem>
+      <planningTable id="plan-7d1f0c2e-1111-4a2b-9c3d-000000000001-planning">
+        <discretionaryItem id="item-advice-5" name="Ask for advice" definitionRef="def-advice-5"/>
+      </planningTable>
+      <stage id="def-intake-1" name="Intake">
+        <documentation>Check the request</documentation>
+        <planItem id="item-register-3" name="Register request" definitionRef="def-register-3">
+          <itemControl id="control-register-3">
+            <requiredRule id="required-register-3"/>
+          </itemControl>
+        </planItem>
+        <planItem id="item-review-2" name="Review documents" definitionRef="def-review-2">
+          <extensionElements>
+            <openregister:criteria>{"entryCriteria":[{"on":"object.updated"}]}</openregister:criteria>
+          </extensionElements>
+          <itemControl id="control-review-2">
+            <requiredRule id="required-review-2"/>
+          </itemControl>
+        </planItem>
+        <planItem id="item-complete-4" name="Request complete" definitionRef="def-complete-4">
+          <itemControl id="control-complete-4">
+            <requiredRule id="required-complete-4"/>
+          </itemControl>
+        </planItem>
+        <planningTable id="def-intake-1-planning">
+          <discretionaryItem id="item-sub-7" name="Sub stage" definitionRef="def-sub-7">
+            <extensionElements>
+              <openregister:criteria>{"exitCriteria":[{"if":"done"}]}</openregister:criteria>
+            </extensionElements>
+          </discretionaryItem>
+        </planningTable>
+        <processTask id="def-register-3" name="Register request"/>
+        <humanTask id="def-review-2" name="Review documents"/>
+        <milestone id="def-complete-4" name="Request complete"/>
+        <stage id="def-sub-7" name="Sub stage">
+          <documentation>Nested</documentation>
+          <planningTable id="def-sub-7-planning">
+            <discretionaryItem id="item-opt-8" name="opt" definitionRef="def-opt-8">
+              <itemControl id="control-opt-8">
+                <repetitionRule id="repeat-opt-8"/>
+              </itemControl>
+            </discretionaryItem>
+          </planningTable>
+          <humanTask id="def-opt-8" name="opt"/>
+        </stage>
+      </stage>
+      <humanTask id="def-advice-5" name="Ask for advice"/>
+      <humanTask id="def-c-2nd-check-6" name="Second check"/>
+    </casePlanModel>
+  </case>
+</definitions>

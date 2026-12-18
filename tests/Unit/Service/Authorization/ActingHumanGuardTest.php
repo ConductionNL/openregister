@@ -29,12 +29,14 @@ use OCA\OpenRegister\Db\DelegationGrantMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\ActingHumanRefusedException;
 use OCA\OpenRegister\Kernel\Contracts\ActingHumanRecordInterface;
-use OCA\OpenRegister\Service\Audit\NamedIdentifier;
+use OCA\OpenRegister\Kernel\Contracts\Value\NamedIdentifier;
 use OCA\OpenRegister\Service\Audit\TokenAttribution;
 use OCA\OpenRegister\Service\Audit\TokenContext;
-use OCA\OpenRegister\Service\Audit\TokenIdentity;
+use OCA\OpenRegister\Kernel\Contracts\Value\TokenIdentity;
 use OCA\OpenRegister\Service\Audit\TokenResolver;
 use OCA\OpenRegister\Service\Authorization\ActingHumanContext;
+use OCA\OpenRegister\Service\Authorization\ActingHumanCallerServices;
+use OCA\OpenRegister\Service\Authorization\ActingHumanDelegationServices;
 use OCA\OpenRegister\Service\Authorization\ActingHumanGuard;
 use OCA\OpenRegister\Service\Authorization\MachineCredentialService;
 use OCA\OpenRegister\Service\Delegation\DelegationResolver;
@@ -58,8 +60,8 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\Audit\TokenAttribution
  * @covers \OCA\OpenRegister\Service\Audit\TokenContext
  * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses \OCA\OpenRegister\Service\Audit\NamedIdentifier
- * @uses \OCA\OpenRegister\Service\Audit\TokenIdentity
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Value\NamedIdentifier
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Value\TokenIdentity
  * @uses \OCA\OpenRegister\Service\Delegation\DelegationRequest
  * @uses \OCA\OpenRegister\Service\Delegation\DelegationResolver
  * @uses \OCA\OpenRegister\Service\Delegation\DelegationVerdict
@@ -68,6 +70,9 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\DelegationGrant
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Db\AuditTrail
+ * @covers \OCA\OpenRegister\Service\Authorization\ActingHumanCallerServices
+ * @covers \OCA\OpenRegister\Service\Authorization\ActingHumanDelegationServices
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ActingHumanGuardTest extends TestCase {
 
@@ -329,13 +334,17 @@ class ActingHumanGuardTest extends TestCase {
 
 		return new ActingHumanGuard(
 			appConfig: $appConfig,
-			request: $request,
-			session: $session,
-			tokens: $tokens,
-			accounts: $accounts,
-			resolver: new DelegationResolver(grants: $store, logger: $this->createMock(LoggerInterface::class)),
-			context: $this->context,
-			time: $time
+			caller: new ActingHumanCallerServices(
+				request: $request,
+				session: $session,
+				tokens: $tokens,
+				accounts: $accounts
+			),
+			delegation: new ActingHumanDelegationServices(
+				resolver: new DelegationResolver(grants: $store, logger: $this->createMock(LoggerInterface::class)),
+				context: $this->context,
+				time: $time
+			)
 		);
 	}//end guard()
 

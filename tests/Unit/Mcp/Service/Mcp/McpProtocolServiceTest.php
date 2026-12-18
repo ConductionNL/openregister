@@ -125,6 +125,32 @@ class McpProtocolServiceTest extends TestCase {
 	}
 
 	/**
+	 * A valid request renews the session's TTL, so an active session does not
+	 * expire one hour after initialize (#4478).
+	 */
+	public function testValidateSessionRenewsTheSessionTtl(): void {
+		$this->cache->method('get')
+			->willReturn('admin');
+		$this->cache->expects($this->once())
+			->method('set')
+			->with('valid-session-id', 'admin', 3600);
+
+		$this->assertSame('admin', $this->service->validateSession('valid-session-id'));
+	}
+
+	/**
+	 * An unknown or expired session is not brought back to life
+	 */
+	public function testValidateSessionDoesNotRenewAnUnknownSession(): void {
+		$this->cache->method('get')
+			->willReturn(null);
+		$this->cache->expects($this->never())
+			->method('set');
+
+		$this->assertNull($this->service->validateSession('gone'));
+	}
+
+	/**
 	 * Test session validation with invalid session returns null
 	 */
 	public function testValidateSessionWithInvalidSession(): void {

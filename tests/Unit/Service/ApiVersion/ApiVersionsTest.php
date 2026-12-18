@@ -63,6 +63,28 @@ final class ApiVersionsTest extends TestCase {
 		$this->assertSame(['1', '2'], $versions->acceptableIdentifiers());
 	}
 
+	public function testTheDeclarationReadsComeFromTheCatalogue(): void {
+		$declarations = [['id' => '1', 'status' => 'supported']];
+
+		$catalogue = $this->createMock(ApiVersionCatalogueInterface::class);
+		$catalogue->expects($this->once())->method('rejections')->willReturn(['2' => 'no successor']);
+		$catalogue->expects($this->once())->method('inspect')->with($declarations)->willReturn(['*' => 'refused']);
+
+		$versions = new ApiVersions(
+			catalogue: $catalogue,
+			negotiator: $this->createMock(ApiVersionNegotiatorInterface::class),
+			capabilities: $this->createMock(ApiCapabilitiesServiceInterface::class),
+		);
+
+		$this->assertSame(['2' => 'no successor'], $versions->rejections());
+		$this->assertSame(['*' => 'refused'], $versions->inspect(declarations: $declarations));
+	}
+
+	public function testThePortsDeclarationKeyIsTheCataloguesKey(): void {
+		$this->assertSame('api_versions', ApiVersionsInterface::DECLARATION_CONFIG_KEY);
+		$this->assertSame(ApiVersionCatalogueInterface::CONFIG_KEY, ApiVersionsInterface::DECLARATION_CONFIG_KEY);
+	}
+
 	public function testThePortsResponseHeaderIsTheNegotiatorsLiteral(): void {
 		$this->assertSame(ApiVersionNegotiatorInterface::RESPONSE_HEADER, ApiVersionsInterface::RESPONSE_HEADER);
 	}

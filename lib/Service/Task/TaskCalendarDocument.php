@@ -44,6 +44,7 @@ final class TaskCalendarDocument implements TaskCalendarDocumentInterface {
 	 *
 	 * @spec openspec/specs/flow-task-projections/spec.md
 	 */
+	#[\Override]
 	public function taskUuidOf(string $calendarData): ?string {
 		return TaskCalendarProjector::taskUuidOf(calendarData: $calendarData);
 	}//end taskUuidOf()

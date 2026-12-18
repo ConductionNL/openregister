@@ -58,6 +58,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\SchemaCatalog
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Calendar\VeventComponents
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  */
 class RegisterCalendarSearchGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/register-calendar-search-golden.json';

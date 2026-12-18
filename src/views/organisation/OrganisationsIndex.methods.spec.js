@@ -11,20 +11,59 @@ import { navigationStore, organisationStore } from '../../store/store.js'
  */
 
 jest.mock('@conduction/nextcloud-vue', () => ({ __esModule: true, CnIndexPage: {} }))
-jest.mock('@nextcloud/auth', () => ({ __esModule: true, getCurrentUser: jest.fn(() => null) }))
-jest.mock('@nextcloud/dialogs', () => ({ __esModule: true, showError: jest.fn(), showSuccess: jest.fn() }))
-jest.mock('@nextcloud/l10n', () => ({ __esModule: true, translate: (app, text) => `t:${text}`, getCanonicalLocale: () => 'en-US' }))
+jest.mock('@nextcloud/auth', () => ({
+	__esModule: true,
+	getCurrentUser: jest.fn(() => null),
+}))
+jest.mock('@nextcloud/dialogs', () => ({
+	__esModule: true,
+	showError: jest.fn(),
+	showSuccess: jest.fn(),
+}))
+jest.mock('@nextcloud/l10n', () => ({
+	__esModule: true,
+	translate: (app, text) => `t:${text}`,
+	getCanonicalLocale: () => 'en-US',
+}))
 jest.mock('@nextcloud/vue', () => ({ __esModule: true }))
-jest.mock('vue-material-design-icons/AccountMultiplePlus.vue', () => ({ __esModule: true, default: { name: 'AccountMultiplePlus' } }))
-jest.mock('vue-material-design-icons/AccountPlus.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/Check.vue', () => ({ __esModule: true, default: { name: 'Check' } }))
-jest.mock('vue-material-design-icons/OfficeBuilding.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('vue-material-design-icons/OpenInNew.vue', () => ({ __esModule: true, default: { name: 'OpenInNew' } }))
-jest.mock('vue-material-design-icons/SwapHorizontal.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('../../components/shared/ActionMenu.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('../../modals/organisation/SwitchOrganisationModal.vue', () => ({ __esModule: true, default: {} }))
+jest.mock('vue-material-design-icons/AccountMultiplePlus.vue', () => ({
+	__esModule: true,
+	default: { name: 'AccountMultiplePlus' },
+}))
+jest.mock('vue-material-design-icons/AccountPlus.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/Check.vue', () => ({
+	__esModule: true,
+	default: { name: 'Check' },
+}))
+jest.mock('vue-material-design-icons/OfficeBuilding.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('vue-material-design-icons/OpenInNew.vue', () => ({
+	__esModule: true,
+	default: { name: 'OpenInNew' },
+}))
+jest.mock('vue-material-design-icons/SwapHorizontal.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('../../components/shared/ActionMenu.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
+jest.mock('../../modals/organisation/SwitchOrganisationModal.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
 jest.mock('../IndexRowDescription.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('../../services/AppInitializationService.js', () => ({ __esModule: true, reloadAppData: jest.fn(), loadActiveOrganisation: jest.fn(() => Promise.resolve()) }))
+jest.mock('../../services/AppInitializationService.js', () => ({
+	__esModule: true,
+	reloadAppData: jest.fn(),
+	loadActiveOrganisation: jest.fn(() => Promise.resolve()),
+}))
 jest.mock('../../services/menuActions.js', () => ({
 	__esModule: true,
 	deleteAction: (run, options) => ({ label: 'Delete', run, ...options }),
@@ -56,12 +95,18 @@ function page(data = {}) {
 		state[name] = fn.bind(state)
 	}
 	for (const [name, getter] of Object.entries(OrganisationsIndex.computed)) {
-		Object.defineProperty(state, name, { get: getter.bind(state), configurable: true })
+		Object.defineProperty(state, name, {
+			get: getter.bind(state),
+			configurable: true,
+		})
 	}
 	return state
 }
 
-const ORGS = Array.from({ length: 5 }, (_, i) => ({ uuid: `u${i}`, name: `Org ${i}` }))
+const ORGS = Array.from({ length: 5 }, (_, i) => ({
+	uuid: `u${i}`,
+	name: `Org ${i}`,
+}))
 
 beforeEach(() => {
 	jest.clearAllMocks()
@@ -78,14 +123,24 @@ describe('OrganisationsIndex paging', () => {
 	it('derives the page count from the total and the page size', () => {
 		organisationStore.pagination = { page: 2, limit: 2 }
 		organisationStore.userStats = { total: 5, list: ORGS }
-		expect(page().paginationData).toEqual({ page: 2, pages: 3, total: 5, limit: 2 })
+		expect(page().paginationData).toEqual({
+			page: 2,
+			pages: 3,
+			total: 5,
+			limit: 2,
+		})
 	})
 
 	it('defaults to page 1 of 20 with no organisations', () => {
-		expect(page().paginationData).toEqual({ page: 1, pages: 0, total: 0, limit: 20 })
+		expect(page().paginationData).toEqual({
+			page: 1,
+			pages: 0,
+			total: 0,
+			limit: 20,
+		})
 	})
 
-	it('slices the current page out of the user\'s organisations', () => {
+	it("slices the current page out of the user's organisations", () => {
 		organisationStore.pagination = { page: 3, limit: 2 }
 		organisationStore.userStats = { total: 5, list: ORGS }
 		expect(page().paginatedOrganisations).toEqual([ORGS[4]])
@@ -98,7 +153,11 @@ describe('OrganisationsIndex paging', () => {
 	})
 
 	it('shows the board columns: name (members below it), status and quota', () => {
-		expect(page().tableColumns.map((column) => column.key)).toEqual(['name', 'status', 'quota'])
+		expect(page().tableColumns.map((column) => column.key)).toEqual([
+			'name',
+			'status',
+			'quota',
+		])
 		expect(page().tableColumns[0].sortable).toBe(true)
 	})
 
@@ -118,7 +177,7 @@ describe('OrganisationsIndex paging', () => {
 })
 
 describe('OrganisationsIndex rows and rights', () => {
-	it('marks the active organisation\'s row', () => {
+	it("marks the active organisation's row", () => {
 		organisationStore.userStats.active = { uuid: 'u1' }
 		const state = page()
 		expect(state.getRowClass({ uuid: 'u1' })).toBe('viewTableRow--active')
@@ -161,18 +220,22 @@ describe('OrganisationsIndex rows and rights', () => {
 		[1, { owner: 'bob' }, false],
 		[2, { owner: 'bob', isDefault: true }, false],
 		[2, { owner: 'alice' }, false],
-	])('with %i organisations lets the user leave %j: %s', (total, organisation, allowed) => {
-		organisationStore.userStats.total = total
-		expect(page().canLeaveOrganisation(organisation)).toBe(allowed)
-	})
+	])(
+		'with %i organisations lets the user leave %j: %s',
+		(total, organisation, allowed) => {
+			organisationStore.userStats.total = total
+			expect(page().canLeaveOrganisation(organisation)).toBe(allowed)
+		},
+	)
 })
 
 describe('OrganisationsIndex menu and modals', () => {
-	it('builds view, activate, edit, go-to, add-user and delete in order, hiding what does not apply', () => {
+	it('builds activate, edit, go-to, add-user and delete in order, hiding what does not apply', () => {
 		organisationStore.userStats.active = { uuid: 'u1' }
 		const actions = page().organisationActions({ uuid: 'u1', owner: 'bob' })
-		expect(actions.map((action) => [action.label, Boolean(action.hidden)])).toEqual([
-			['View', false],
+		expect(
+			actions.map((action) => [action.label, Boolean(action.hidden)]),
+		).toEqual([
 			['t:Set as active', true],
 			['Edit', true],
 			['t:Go to organisation', true],
@@ -182,11 +245,15 @@ describe('OrganisationsIndex menu and modals', () => {
 	})
 
 	it('shows activate, edit, go-to and delete for an owned, inactive organisation with a website', () => {
-		const actions = page().organisationActions({ uuid: 'u2', owner: 'alice', website: 'x.nl' })
+		const actions = page().organisationActions({
+			uuid: 'u2',
+			owner: 'alice',
+			website: 'x.nl',
+		})
 		expect(actions.every((action) => !action.hidden)).toBe(true)
-		expect(actions[1].icon).toEqual({ name: 'Check' })
-		expect(actions[3].icon).toEqual({ name: 'OpenInNew' })
-		expect(actions[4].icon).toEqual({ name: 'AccountMultiplePlus' })
+		expect(actions[0].icon).toEqual({ name: 'Check' })
+		expect(actions[2].icon).toEqual({ name: 'OpenInNew' })
+		expect(actions[3].icon).toEqual({ name: 'AccountMultiplePlus' })
 	})
 
 	it('opens the edit modal for a new and for an existing organisation', () => {
@@ -194,27 +261,39 @@ describe('OrganisationsIndex menu and modals', () => {
 		expect(organisationStore.setOrganisationItem).toHaveBeenCalledWith(null)
 		expect(navigationStore.setModal).toHaveBeenCalledWith('editOrganisation')
 		const actions = page().organisationActions({ uuid: 'u2', owner: 'alice' })
-		actions[2].run()
-		expect(organisationStore.setOrganisationItem).toHaveBeenLastCalledWith({ uuid: 'u2', owner: 'alice' })
+		actions[1].run()
+		expect(organisationStore.setOrganisationItem).toHaveBeenLastCalledWith({
+			uuid: 'u2',
+			owner: 'alice',
+		})
 		expect(navigationStore.setModal).toHaveBeenLastCalledWith('editOrganisation')
 	})
 
 	it('opens the delete modal with the organisation', () => {
-		page().organisationActions({ uuid: 'u2', owner: 'alice' })[5].run()
-		expect(organisationStore.setOrganisationItem).toHaveBeenCalledWith({ uuid: 'u2', owner: 'alice' })
+		page().organisationActions({ uuid: 'u2', owner: 'alice' })[4].run()
+		expect(organisationStore.setOrganisationItem).toHaveBeenCalledWith({
+			uuid: 'u2',
+			owner: 'alice',
+		})
 		expect(navigationStore.setModal).toHaveBeenCalledWith('deleteOrganisation')
 	})
 
 	it('opens the join modal with the organisation uuid', () => {
-		page().organisationActions({ uuid: 'u3' })[4].run()
-		expect(navigationStore.setTransferData).toHaveBeenCalledWith({ organisationUuid: 'u3' })
+		page().organisationActions({ uuid: 'u3' })[3].run()
+		expect(navigationStore.setTransferData).toHaveBeenCalledWith({
+			organisationUuid: 'u3',
+		})
 		expect(navigationStore.setModal).toHaveBeenCalledWith('joinOrganisation')
 	})
 
 	it('opens the manage roles modal with the organisation', () => {
 		page().openManageRolesModal({ uuid: 'u3' })
-		expect(organisationStore.setOrganisationItem).toHaveBeenCalledWith({ uuid: 'u3' })
-		expect(navigationStore.setModal).toHaveBeenCalledWith('manageOrganisationRoles')
+		expect(organisationStore.setOrganisationItem).toHaveBeenCalledWith({
+			uuid: 'u3',
+		})
+		expect(navigationStore.setModal).toHaveBeenCalledWith(
+			'manageOrganisationRoles',
+		)
 	})
 
 	it.each([
@@ -235,10 +314,18 @@ describe('OrganisationsIndex menu and modals', () => {
 		open.mockRestore()
 	})
 
-	it('opens the organisation\'s publication page from View', () => {
+	it('offers no view action that opens an external publication page', () => {
+		const actions = page().organisationActions({
+			id: 9,
+			uuid: 'u9',
+			owner: 'alice',
+		})
+		expect(actions.map((action) => action.label)).not.toContain('View')
 		const open = jest.spyOn(window, 'open').mockImplementation(() => null)
-		page().organisationActions({ id: 9 })[0].run()
-		expect(open).toHaveBeenCalledWith(expect.stringMatching(/\/publicatie\/9$/), '_blank')
+		actions
+			.filter((action) => action.label !== 'Delete')
+			.forEach((action) => action.run?.())
+		expect(open).not.toHaveBeenCalled()
 		open.mockRestore()
 	})
 })
@@ -258,7 +345,9 @@ describe('OrganisationsIndex refresh', () => {
 
 	it('clears the flag when the reload fails', async () => {
 		const state = page({ isRefreshing: false })
-		organisationStore.refreshOrganisationList.mockImplementation(() => Promise.reject(new Error('down')))
+		organisationStore.refreshOrganisationList.mockImplementation(() =>
+			Promise.reject(new Error('down')),
+		)
 		await expect(state.handleRefresh()).rejects.toThrow('down')
 		expect(state.isRefreshing).toBe(false)
 	})
@@ -267,11 +356,20 @@ describe('OrganisationsIndex refresh', () => {
 describe('OrganisationsIndex mount', () => {
 	it('reads the groups and the organisations together, sharing a list read in flight, and takes the active organisation from the list', async () => {
 		let groupsAnswer
-		organisationStore.loadNextcloudGroups.mockImplementationOnce(() => new Promise((resolve) => { groupsAnswer = resolve }))
+		organisationStore.loadNextcloudGroups.mockImplementationOnce(
+			() =>
+				new Promise((resolve) => {
+					groupsAnswer = resolve
+				}),
+		)
 		const listed = { data: { results: [], active: { uuid: 'a' } } }
-		organisationStore.refreshOrganisationList.mockImplementationOnce(() => Promise.resolve(listed))
+		organisationStore.refreshOrganisationList.mockImplementationOnce(() =>
+			Promise.resolve(listed),
+		)
 		const mounting = OrganisationsIndex.mounted.call(page())
-		expect(organisationStore.refreshOrganisationList).toHaveBeenCalledWith({ shareInFlight: true })
+		expect(organisationStore.refreshOrganisationList).toHaveBeenCalledWith({
+			shareInFlight: true,
+		})
 		groupsAnswer()
 		await mounting
 		expect(loadActiveOrganisation).toHaveBeenCalledWith(listed.data)
@@ -279,9 +377,14 @@ describe('OrganisationsIndex mount', () => {
 
 	it('logs a failed load', async () => {
 		const logged = jest.spyOn(console, 'error').mockImplementation(() => {})
-		organisationStore.refreshOrganisationList.mockImplementationOnce(() => Promise.reject(new Error('down')))
+		organisationStore.refreshOrganisationList.mockImplementationOnce(() =>
+			Promise.reject(new Error('down')),
+		)
 		await OrganisationsIndex.mounted.call(page())
-		expect(logged).toHaveBeenCalledWith('Error loading organisation data:', expect.any(Error))
+		expect(logged).toHaveBeenCalledWith(
+			'Error loading organisation data:',
+			expect.any(Error),
+		)
 		expect(loadActiveOrganisation).not.toHaveBeenCalled()
 		logged.mockRestore()
 	})
@@ -289,8 +392,19 @@ describe('OrganisationsIndex mount', () => {
 
 describe('OrganisationsIndex quota column and usage panel', () => {
 	const GB = 1024 * 1024 * 1024
-	const oostwold = { uuid: 'o-1', name: 'Oostwold', owner: 'admin', quota: { objects: 20000, storage: 10 * GB, users: 0 }, usage: { objects: null, storage: null, users: 41 } }
-	const plain = { uuid: 'p-1', name: 'Proeftuin', quota: { users: 10 }, usage: { users: 3 } }
+	const oostwold = {
+		uuid: 'o-1',
+		name: 'Oostwold',
+		owner: 'admin',
+		quota: { objects: 20000, storage: 10 * GB, users: 0 },
+		usage: { objects: null, storage: null, users: 41 },
+	}
+	const plain = {
+		uuid: 'p-1',
+		name: 'Proeftuin',
+		quota: { users: 10 },
+		usage: { users: 3 },
+	}
 
 	beforeEach(() => {
 		organisationStore.userStats.list = [oostwold, plain]
@@ -312,7 +426,12 @@ describe('OrganisationsIndex quota column and usage panel', () => {
 	})
 
 	it('measures only rows with a record or storage quota, once', async () => {
-		global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => ({ organisation: { usage: { objects: 5, storage: 1 } } }) })
+		global.fetch = jest.fn().mockResolvedValue({
+			ok: true,
+			json: async () => ({
+				organisation: { usage: { objects: 5, storage: 1 } },
+			}),
+		})
 		const state = page({ measuredUsage: {}, selectedOrganisations: [] })
 		await state.loadMeasuredUsage([oostwold, plain])
 		await state.loadMeasuredUsage([oostwold])
@@ -321,7 +440,10 @@ describe('OrganisationsIndex quota column and usage panel', () => {
 	})
 
 	it('shows the usage panel for exactly one selected organisation', () => {
-		const state = page({ measuredUsage: { 'o-1': { objects: 18440 } }, selectedOrganisations: ['o-1'] })
+		const state = page({
+			measuredUsage: { 'o-1': { objects: 18440 } },
+			selectedOrganisations: ['o-1'],
+		})
 		expect(state.usageOrganisation.name).toBe('Oostwold')
 		expect(state.usageRows).toEqual([
 			{ kind: 'objects', label: 't:Records', text: 't:{used} of {limit}' },
@@ -337,7 +459,9 @@ describe('OrganisationsIndex lifecycle status column', () => {
 		const state = page({ measuredUsage: {}, selectedOrganisations: [] })
 		expect(state.lifecycleLabel({})).toBe('t:Active')
 		expect(state.lifecycleLabel({ status: 'suspended' })).toBe('t:Suspended')
-		expect(state.lifecycleLabel({ status: 'deprovisioning' })).toBe('t:Being removed')
+		expect(state.lifecycleLabel({ status: 'deprovisioning' })).toBe(
+			't:Being removed',
+		)
 		expect(state.lifecycleLabel({ status: 'retained' })).toBe('t:Retained')
 		expect(state.lifecycleLabel({ status: 'odd' })).toBe('odd')
 		expect(state.lifecycleOf({ status: 'archived' })).toBe('archived')

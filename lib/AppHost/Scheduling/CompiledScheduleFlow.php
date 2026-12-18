@@ -41,13 +41,15 @@ final class CompiledScheduleFlow {
 	 * Constructor.
 	 *
 	 * @param ScheduleRelease $release The publish this flow comes from.
-	 * @param ScheduleDescriptor $schedule The schedule.
+	 * @param string $scheduleId The schedule's id in its manifest.
+	 * @param bool $enabled Whether the schedule is active.
 	 * @param string $cron The cron expression it fires on.
 	 * @param array{type: string, config: array<string, string>} $node The allow-listed step.
 	 */
 	public function __construct(
 		public readonly ScheduleRelease $release,
-		public readonly ScheduleDescriptor $schedule,
+		public readonly string $scheduleId,
+		public readonly bool $enabled,
 		private readonly string $cron,
 		private readonly array $node,
 	) {
@@ -61,7 +63,7 @@ final class CompiledScheduleFlow {
 	 * @spec openspec/specs/apphost-scheduling/spec.md
 	 */
 	public function uuid(): string {
-		return $this->release->flowUuid(scheduleId: $this->schedule->id);
+		return $this->release->flowUuid(scheduleId: $this->scheduleId);
 	}//end uuid()
 
 	/**
@@ -75,7 +77,7 @@ final class CompiledScheduleFlow {
 	 */
 	public function matches(Flow $flow): bool {
 		return $this->graphMatches(flow: $flow)
-			&& $flow->getEnabled() === $this->schedule->enabled
+			&& $flow->getEnabled() === $this->enabled
 			&& $flow->getOwner() === $this->release->publisher
 			&& $flow->getOrganisation() === $this->release->organisation()
 			&& $flow->getStatus() !== Flow::STATUS_ERROR;
@@ -106,14 +108,14 @@ final class CompiledScheduleFlow {
 	 * @spec openspec/specs/apphost-scheduling/spec.md
 	 */
 	public function applyTo(Flow $flow): void {
-		$flow->setName($this->release->slug() . ': ' . $this->schedule->id);
+		$flow->setName($this->release->slug() . ': ' . $this->scheduleId);
 		$flow->setApp(Flow::APP_MANIFEST_SCHEDULE);
 		$flow->setApplicationSlug($this->release->applicationUuid());
 		$flow->setTrigger(Flow::TRIGGER_SCHEDULE);
 		$flow->setCron($this->cron);
 		$flow->setNodes($this->nodes());
 		$flow->setEdges($this->edges());
-		$flow->setEnabled($this->schedule->enabled);
+		$flow->setEnabled($this->enabled);
 		$flow->setOwner($this->release->publisher);
 		$flow->setOrganisation($this->release->organisation());
 		$flow->setStatus(null);

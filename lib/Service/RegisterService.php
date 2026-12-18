@@ -28,6 +28,7 @@ namespace OCA\OpenRegister\Service;
 use Exception;
 use OCA\OpenRegister\Db\CatalogueScope;
 use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\RegisterListing;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\Serializer\RegisterExpansion;
 use OCA\OpenRegister\Service\Serializer\RegisterListExtension;
@@ -125,6 +126,7 @@ class RegisterService implements RegisterServiceInterface {
 	 *
 	 * @spec exclude Pure pass-through to RegisterMapper::find; no business logic.
 	 */
+	#[\Override]
 	public function find(int|string $id, array $_extend = [], bool $_multitenancy = true): Register {
 		// NB: `_extend` is declared for signature compatibility with the
 		// pre-spec contract; the mapper no longer accepts it. Use
@@ -158,6 +160,7 @@ class RegisterService implements RegisterServiceInterface {
 	 *
 	 * @spec exclude Pure pass-through to RegisterMapper::findAll; no business logic.
 	 */
+	#[\Override]
 	public function findAll(
 		?int $limit = null,
 		?int $offset = null,
@@ -190,13 +193,17 @@ class RegisterService implements RegisterServiceInterface {
 	 * @spec openspec/specs/register-service-extensions/spec.md
 	 */
 	public function searchRegisters(RegisterSearch $search, bool $_multitenancy = true): array {
-		return $this->storage->registerMapper->findAll(
-			limit: $search->query->limitOrNull(),
-			offset: $search->query->offset,
-			filters: $search->query->filters,
-			searchConditions: $search->searchConditions,
-			searchParams: $search->searchParams,
-			_multitenancy: $_multitenancy
+		return $this->storage->registerMapper->findListed(
+			listing: new RegisterListing(
+				query: new ListQuery(
+					limit: ($search->query->limitOrNull() ?? ListQuery::UNBOUNDED),
+					offset: ($search->query->offset ?? 0),
+					filters: $search->query->filters
+				),
+				searchConditions: $search->searchConditions,
+				searchParams: $search->searchParams,
+				multitenancy: $_multitenancy
+			)
 		);
 	}//end searchRegisters()
 
@@ -271,45 +278,6 @@ class RegisterService implements RegisterServiceInterface {
 			schemas: $this->resolveSchemasForStats(schemaIds: $register->getSchemas())
 		);
 	}//end statsFor()
-
-	/**
-	 * Find all registers + serialize each with `_extend` applied
-	 *
-	 * Companion to {@see findAll()} that returns serialized arrays with
-	 * `_extend` honored. When `schemas` + `@self.stats` are both
-	 * requested, per-register stats are pre-computed and handed to the
-	 * serializer via `serializePage()`.
-	 *
-	 * @param int|null $limit Maximum number of results.
-	 * @param int|null $offset Pagination offset.
-	 * @param array|null $filters Mapper filters.
-	 * @param array|null $searchConditions Search conditions.
-	 * @param array|null $searchParams Search parameters.
-	 * @param array<string> $_extend Extension keys to apply.
-	 * @param bool $_multitenancy Whether to apply multitenancy filtering.
-	 *
-	 * @return array<int,array> Array of serialized register payloads.
-	 *
-	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) Mirrors findAll() so HTTP and DI
-	 *   callers can hand the same parameter set to either method without re-wrangling
-	 *   query params.
-	 *
-	 * @spec openspec/specs/register-service-extensions/spec.md
-	 *   (Requirement: RegisterService SHALL expose serialized query methods that honor `_extend`)
-	 */
-	public function findAllSerialized(
-		?int $limit = null,
-		?int $offset = null,
-		?array $filters = [],
-		?array $searchConditions = [],
-		?array $searchParams = [],
-		array $_extend = [],
-		bool $_multitenancy = true,
-	): array {
-		$query = new ListQuery(limit: ($limit ?? ListQuery::UNBOUNDED), offset: $offset, filters: ($filters ?? []));
-		$search = new RegisterSearch(query: $query, searchConditions: ($searchConditions ?? []), searchParams: ($searchParams ?? []), extend: $_extend);
-		return $this->searchRegistersSerialized(search: $search, _multitenancy: $_multitenancy);
-	}//end findAllSerialized()
 
 	/**
 	 * Find the registers one search selects and serialize each with its extensions applied.
@@ -399,6 +367,7 @@ class RegisterService implements RegisterServiceInterface {
 	 *   (after mapper create, assigns the active/default organisation for multi-tenancy
 	 *   and provisions the register's backing folder)
 	 */
+	#[\Override]
 	public function createFromArray(array $data): Register {
 		// Create the register first.
 		$register = $this->storage->registerMapper->createFromArray(object: $data);
@@ -457,6 +426,7 @@ class RegisterService implements RegisterServiceInterface {
 	 *   (after mapper update, ensures the register's backing folder exists,
 	 *   healing legacy null/string folder properties)
 	 */
+	#[\Override]
 	public function updateFromArray(int $id, array $data): Register {
 		// Update the register first.
 		$register = $this->storage->registerMapper->updateFromArray(id: $id, object: $data);
@@ -485,6 +455,7 @@ class RegisterService implements RegisterServiceInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function delete(Register $register): Register {
 		$deleted = $this->storage->registerMapper->delete($register);
 
@@ -600,6 +571,7 @@ class RegisterService implements RegisterServiceInterface {
 	 *
 	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
+	#[\Override]
 	public function getSchemaObjectCounts(int $registerId, array $schemas): array {
 		if (empty($schemas) === true) {
 			return [];

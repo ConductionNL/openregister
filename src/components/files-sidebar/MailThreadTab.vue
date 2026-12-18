@@ -33,7 +33,9 @@
 				:style="{ '--mail-thread-depth': entry.depth }"
 				:aria-current="entry.current ? 'true' : null">
 				<span v-if="entry.gap" class="mail-thread-tab__entry">
-					<span class="mail-thread-tab__subject">{{ t('openregister', 'Not available') }}</span>
+					<span class="mail-thread-tab__subject">{{
+						t('openregister', 'Not available')
+					}}</span>
 					<span class="mail-thread-tab__meta">{{ entry.messageId }}</span>
 				</span>
 				<span v-else-if="entry.current" class="mail-thread-tab__entry">
@@ -76,9 +78,10 @@ export function depthsOf(thread) {
 			return depths.get(messageId)
 		}
 		const parent = parents.get(messageId)
-		const depth = parent && parents.has(parent) && !seen.has(parent)
-			? depthOf(parent, new Set([...seen, messageId])) + 1
-			: 0
+		const depth =
+			parent && parents.has(parent) && !seen.has(parent)
+				? depthOf(parent, new Set([...seen, messageId])) + 1
+				: 0
 		depths.set(messageId, depth)
 		return depth
 	}
@@ -127,11 +130,15 @@ export default {
 				key: node.messageId || `gap-${index}`,
 				messageId: node.messageId,
 				subject: node.subject,
-				meta: [node.from, this.formatDate(node.sentAt)].filter(Boolean).join(' · '),
+				meta: [node.from, this.formatDate(node.sentAt)]
+					.filter(Boolean)
+					.join(' · '),
 				gap: node.gap === true,
 				current: index === this.position,
 				depth: depths.get(node.messageId) || 0,
-				href: node.fileId ? generateUrl('/f/{fileId}', { fileId: node.fileId }) : null,
+				href: node.fileId
+					? generateUrl('/f/{fileId}', { fileId: node.fileId })
+					: null,
 			}))
 		},
 	},
@@ -146,22 +153,44 @@ export default {
 		 * @spec openspec/specs/integration-email/spec.md#requirement-a-message-is-read-with-the-messages-around-it-req-rth-011
 		 */
 		async fetchThread() {
-			this.thread = []
-			this.position = null
-			this.loading = true
-			this.error = false
-			this.errorMessage = ''
+			this.startThreadLoad()
 			try {
-				const url = generateUrl('/apps/openregister/api/v1/files/{fileId}/thread', { fileId: this.fileId })
+				const url = generateUrl(
+					'/apps/openregister/api/v1/files/{fileId}/thread',
+					{ fileId: this.fileId },
+				)
 				const response = await axios.get(url)
-				this.thread = Array.isArray(response.data?.thread) ? response.data.thread : []
-				this.position = Number.isInteger(response.data?.position) ? response.data.position : null
+				this.showThread(response.data)
 			} catch (err) {
 				this.error = true
 				this.errorMessage = err.response?.data?.error || err.message
 			} finally {
 				this.loading = false
 			}
+		},
+
+		/**
+		 * Clear the shown thread and any error, and mark the tab loading.
+		 *
+		 * @return {void}
+		 */
+		startThreadLoad() {
+			this.thread = []
+			this.position = null
+			this.loading = true
+			this.error = false
+			this.errorMessage = ''
+		},
+
+		/**
+		 * Show the thread the server answered; anything malformed reads as empty.
+		 *
+		 * @param {object|undefined} data The response body: `thread` and `position`
+		 * @return {void}
+		 */
+		showThread(data) {
+			this.thread = Array.isArray(data?.thread) ? data.thread : []
+			this.position = Number.isInteger(data?.position) ? data.position : null
 		},
 
 		/**

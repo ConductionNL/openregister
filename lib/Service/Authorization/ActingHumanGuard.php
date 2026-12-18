@@ -26,14 +26,9 @@ namespace OCA\OpenRegister\Service\Authorization;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\ActingHumanRefusedException;
-use OCA\OpenRegister\Kernel\Contracts\CallingTokenInterface;
 use OCA\OpenRegister\Service\Delegation\DelegationRequest;
-use OCA\OpenRegister\Service\Delegation\DelegationResolver;
 use OCA\OpenRegister\Service\SystemOperationContext;
-use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
-use OCP\IRequest;
-use OCP\IUserSession;
 
 /**
  * The one check the object write path asks before a create, update or delete.
@@ -80,26 +75,16 @@ class ActingHumanGuard implements ActingHumanGuardInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param IAppConfig               $appConfig Holds the instance setting.
-	 * @param IRequest                 $request   Carries the acting-user header.
-	 * @param IUserSession             $session   The principal the request runs as.
-	 * @param CallingTokenInterface    $tokens    The token or Consumer the request came with.
-	 * @param MachineCredentialService $accounts  Says whether the principal is a service account.
-	 * @param DelegationResolver       $resolver  Judges whether the principal may act as the named human.
-	 * @param ActingHumanContext       $context   Receives the verified pair for the audit row.
-	 * @param ITimeFactory             $time      The moment the delegation is judged at.
+	 * @param IAppConfig                    $appConfig  Holds the instance setting.
+	 * @param ActingHumanCallerServices     $caller     The request, its principal, its token and service-account check.
+	 * @param ActingHumanDelegationServices $delegation The delegation resolver, the moment, and the audit context.
 	 *
 	 * @spec openspec/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
-		private readonly IRequest $request,
-		private readonly IUserSession $session,
-		private readonly CallingTokenInterface $tokens,
-		private readonly MachineCredentialService $accounts,
-		private readonly DelegationResolver $resolver,
-		private readonly ActingHumanContext $context,
-		private readonly ITimeFactory $time,
+		private readonly ActingHumanCallerServices $caller,
+		private readonly ActingHumanDelegationServices $delegation,
 	) {
 	}//end __construct()
 
@@ -114,6 +99,7 @@ class ActingHumanGuard implements ActingHumanGuardInterface {
 	 *
 	 * @spec openspec/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
 	 */
+	#[\Override]
 	public function assertMayWrite(?Schema $schema): void {
 		if ($this->isRequired(schema: $schema) === false) {
 			return;
@@ -124,25 +110,41 @@ class ActingHumanGuard implements ActingHumanGuardInterface {
 			return;
 		}
 
-		$named = trim($this->request->getHeader(self::HEADER));
+		$named = trim($this->caller->request->getHeader(self::HEADER));
 		if ($named === '') {
 			throw ActingHumanRefusedException::required();
 		}
 
-		$verdict = $this->resolver->resolve(
+		$this->assertDelegated(caller: $caller, named: $named);
+	}//end assertMayWrite()
+
+	/**
+	 * Refuse when the machine caller holds no live delegation from the named human, and record a verified pair.
+	 *
+	 * @param array{principal: string, via: string} $caller The machine caller and the credential it came through.
+	 * @param string                                 $named  The human the request names.
+	 *
+	 * @return void
+	 *
+	 * @throws ActingHumanRefusedException When the caller may not act for the named human.
+	 *
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
+	 */
+	private function assertDelegated(array $caller, string $named): void {
+		$verdict = $this->delegation->resolver->resolve(
 			request: new DelegationRequest(
 				principal: $caller['principal'],
 				actingAs: $named,
 				scope: [],
-				now: $this->time->getDateTime()
+				now: $this->delegation->time->getDateTime()
 			)
 		);
 		if ($verdict->permitted === false) {
 			throw ActingHumanRefusedException::notDelegated(actingUser: $named);
 		}
 
-		$this->context->record(actingUser: $named, actorVia: $caller['via'], grant: $verdict->grant?->getUuid());
-	}//end assertMayWrite()
+		$this->delegation->context->record(actingUser: $named, actorVia: $caller['via'], grant: $verdict->grant?->getUuid());
+	}//end assertDelegated()
 
 	/**
 	 * Whether the instance or the schema requires an acting human.
@@ -154,22 +156,43 @@ class ActingHumanGuard implements ActingHumanGuardInterface {
 	 * @spec openspec/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
 	 */
 	public function isRequired(?Schema $schema): bool {
-		$setting = strtolower(trim($this->appConfig->getValueString('openregister', self::SETTING, 'off')));
-		if (in_array($setting, ['on', 'true', '1', 'yes'], true) === true) {
+		if ($this->settingRequires() === true) {
 			return true;
 		}
 
-		if ($schema === null) {
-			return false;
-		}
+		return $schema !== null && $this->schemaRequires(schema: $schema) === true;
+	}//end isRequired()
 
+	/**
+	 * Whether the instance setting turns the guard on for every schema.
+	 *
+	 * @return bool True when the setting reads as on.
+	 *
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
+	 */
+	private function settingRequires(): bool {
+		$setting = strtolower(trim($this->appConfig->getValueString('openregister', self::SETTING, 'off')));
+
+		return in_array($setting, ['on', 'true', '1', 'yes'], true) === true;
+	}//end settingRequires()
+
+	/**
+	 * Whether the schema declares an acting human required.
+	 *
+	 * @param Schema $schema The schema written to.
+	 *
+	 * @return bool True when the annotation is `true` or `required`.
+	 *
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
+	 */
+	private function schemaRequires(Schema $schema): bool {
 		$declared = ($schema->getConfiguration() ?? [])[self::ANNOTATION] ?? null;
 		if ($declared === true) {
 			return true;
 		}
 
 		return is_string($declared) === true && strtolower(trim($declared)) === 'required';
-	}//end isRequired()
+	}//end schemaRequires()
 
 	/**
 	 * The machine principal behind this write and the credential it came through, or null for a person.
@@ -183,28 +206,66 @@ class ActingHumanGuard implements ActingHumanGuardInterface {
 			return null;
 		}
 
-		$uid   = (string)($this->session->getUser()?->getUID() ?? '');
-		$token = $this->tokens->callingToken();
+		$uid   = $this->sessionUid();
+		$token = $this->caller->tokens->callingToken();
 		if ($token !== null) {
-			$principal = $uid;
-			if ($principal === '') {
-				$principal = (string)($token['ownerUid'] ?? '');
-			}
-
-			return [
-				'principal' => $principal,
-				'via' => (string)($token['consumerUuid'] ?? $token['reference'] ?? $token['consumerName'] ?? ''),
-			];
+			return $this->tokenCaller(uid: $uid, token: $token);
 		}
 
+		return $this->sessionCaller(uid: $uid);
+	}//end machineCaller()
+
+	/**
+	 * The caller behind a write without a token: none signed in is the system, a service account is itself.
+	 *
+	 * @param string $uid The signed-in user, or '' when none.
+	 *
+	 * @return array{principal: string, via: string}|null The caller, or null when a person writes.
+	 *
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
+	 */
+	private function sessionCaller(string $uid): ?array {
 		if ($uid === '') {
 			return ['principal' => '', 'via' => 'system'];
 		}
 
-		if ($this->accounts->isServiceAccount(uid: $uid) === true) {
+		if ($this->caller->accounts->isServiceAccount(uid: $uid) === true) {
 			return ['principal' => $uid, 'via' => $uid];
 		}
 
 		return null;
-	}//end machineCaller()
+	}//end sessionCaller()
+
+	/**
+	 * The uid of the signed-in user, or '' when no one is signed in.
+	 *
+	 * @return string The uid, or ''.
+	 *
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
+	 */
+	private function sessionUid(): string {
+		return (string)($this->caller->session->getUser()?->getUID() ?? '');
+	}//end sessionUid()
+
+	/**
+	 * The caller behind a token: the signed-in user, else the token's owner, and the consumer it came through.
+	 *
+	 * @param string               $uid   The signed-in user, or '' when none.
+	 * @param array<string, mixed> $token The calling token.
+	 *
+	 * @return array{principal: string, via: string} The caller.
+	 *
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
+	 */
+	private function tokenCaller(string $uid, array $token): array {
+		$principal = $uid;
+		if ($principal === '') {
+			$principal = (string)($token['ownerUid'] ?? '');
+		}
+
+		return [
+			'principal' => $principal,
+			'via' => (string)($token['consumerUuid'] ?? $token['reference'] ?? $token['consumerName'] ?? ''),
+		];
+	}//end tokenCaller()
 }//end class

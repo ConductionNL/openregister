@@ -43,6 +43,7 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Service\File\FileUpload
  * @uses \OCA\OpenRegister\Service\Object\FileActionRun
  * @uses \OCA\OpenRegister\Service\Object\FileMove
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class MergeHandlerFileTransferTest extends TestCase {
 

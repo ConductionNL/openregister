@@ -57,6 +57,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\MapNode
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ObjectNodeBase
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class FlowNodeCatalogueParityNodesTest extends TestCase {
 
@@ -81,7 +82,8 @@ class FlowNodeCatalogueParityNodesTest extends TestCase {
 			new ExtendInputNode(
 				objects: $this->createMock(ObjectOperationsInterface::class),
 				userManager: $this->createMock(IUserManager::class),
-				presentation: new FlowNodePresentation(l10n: $l10n, urls: $urls)
+				presentation: new FlowNodePresentation(l10n: $l10n, urls: $urls),
+				lookups: new \OCA\OpenRegister\Service\WriteCauseLookup()
 			),
 		];
 

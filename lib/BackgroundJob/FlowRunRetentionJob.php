@@ -36,7 +36,7 @@ use DateTime;
 use OCA\OpenRegister\BackgroundJob\Support\FlowRunRetentionServices;
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowMapperInterface;
-use OCA\OpenRegister\Db\FlowRunMapperInterface;
+use OCA\OpenRegister\Db\FlowRunRetentionInterface;
 use OCA\OpenRegister\Db\FlowRunStepMapperInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
@@ -74,9 +74,9 @@ class FlowRunRetentionJob extends TimedJob {
 	/**
 	 * Deletes expired runs.
 	 *
-	 * @var FlowRunMapperInterface
+	 * @var FlowRunRetentionInterface
 	 */
-	private readonly FlowRunMapperInterface $runs;
+	private readonly FlowRunRetentionInterface $runs;
 
 	/**
 	 * Deletes those runs' step rows.
@@ -160,6 +160,7 @@ class FlowRunRetentionJob extends TimedJob {
 	 *
 	 * @spec openspec/changes/flow-engine-unification/specs/flow-execution-history/spec.md
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$defaultDays = $this->instanceRetentionDays();
 

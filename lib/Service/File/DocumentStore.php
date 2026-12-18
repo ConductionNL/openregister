@@ -29,7 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\File;
 
-use OCA\OpenRegister\Kernel\Contracts\DocumentStoreRootInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DocumentStoreInterface;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\Files\Node;
@@ -41,22 +41,12 @@ use RuntimeException;
  *
  * @spec openspec/specs/file-actions/spec.md
  */
-class DocumentStore implements DocumentStoreRootInterface {
+class DocumentStore implements DocumentStoreInterface {
 
 	/**
 	 * The app config key naming the root.
 	 */
 	public const ROOT_KEY = 'document_store_root';
-
-	/**
-	 * The account whose home holds the managed tree.
-	 */
-	public const ACCOUNT = 'openregister';
-
-	/**
-	 * The app config key the object file move sets once no person's home holds a managed folder.
-	 */
-	public const MOVE_DONE_KEY = 'object_files_move_done';
 
 	/**
 	 * The storage id prefix of object storage (S3, Swift, Azure) as primary storage.
@@ -105,6 +95,7 @@ class DocumentStore implements DocumentStoreRootInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function root(): string {
 		$root = trim($this->appConfig->getValueString('openregister', self::ROOT_KEY, self::DEFAULT_ROOT), " \t/");
 		if ($root === '' || in_array('..', explode('/', $root), true) === true) {
@@ -150,6 +141,7 @@ class DocumentStore implements DocumentStoreRootInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
+	#[\Override]
 	public function describe(): array {
 		$folder = $this->rootFolder();
 		$storage = $folder->getStorage();

@@ -87,6 +87,7 @@ class CasePlanAuthorizationService implements CasePlanAuthorizationServiceInterf
 	 *
 	 * @spec openspec/specs/flow-cases/spec.md#requirement-a-caseworker-may-attach-work-no-author-drew
 	 */
+	#[\Override]
 	public function assertIdentified(?string $uid, string $verb): string {
 		$identity = trim((string)$uid);
 		if ($identity === '') {

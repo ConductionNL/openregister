@@ -22,9 +22,9 @@ namespace OCA\OpenRegister\Listener;
 use Closure;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper\HandoffDeclarationRefusals;
-use OCA\OpenRegister\Db\SchemaMapper\PositionedDeclarationCheck;
-use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationOrder;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\HandoffDeclarationChecksListenerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationChecksInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 
@@ -34,11 +34,14 @@ use OCP\EventDispatcher\IEventListener;
  * Each runs in its slot of SchemaDeclarationOrder, so the schema save keeps
  * the order it had when the mapper ran these checks itself.
  *
- * @template-implements IEventListener<SchemaDeclarationChecksEvent>
+ * It reaches the schema save's collection through Core's
+ * SchemaDeclarationChecksInterface port.
+ *
+ * @template-implements IEventListener<Event>
  *
  * @spec openspec/specs/semantic-object-handoff/spec.md
  */
-final class HandoffDeclarationChecksListener implements IEventListener {
+final class HandoffDeclarationChecksListener implements IEventListener, HandoffDeclarationChecksListenerInterface {
 
 	/**
 	 * Contribute the checks.
@@ -49,13 +52,14 @@ final class HandoffDeclarationChecksListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
-		if (($event instanceof SchemaDeclarationChecksEvent) === false) {
+		if (($event instanceof SchemaDeclarationChecksInterface) === false) {
 			return;
 		}
 
 		foreach ($this->checks() as $position => $check) {
-			$event->add(check: new PositionedDeclarationCheck(position: $position, check: $check));
+			$event->addAt(position: $position, check: $check);
 		}
 	}//end handle()
 

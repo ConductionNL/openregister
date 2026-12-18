@@ -74,6 +74,7 @@ class AuditSinkStatus implements AuditSinkStatusInterface {
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function read(): array {
 		$stored = $this->storedState();
 
@@ -161,6 +162,7 @@ class AuditSinkStatus implements AuditSinkStatusInterface {
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function acknowledge(): array {
 		$status = $this->read();
 		$status['unshipped'] = 0;

@@ -185,6 +185,7 @@ class SourceRecordChangeListener implements IEventListener {
 	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#4.1
 	 * @spec openspec/changes/archive/2026-12-05-object-event-sync-async-split/tasks.md#5.1
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		try {
 			$this->dispatch(event: $event);

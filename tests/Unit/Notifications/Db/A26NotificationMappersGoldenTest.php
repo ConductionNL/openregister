@@ -336,6 +336,7 @@ class A26NotificationMappersGoldenTest extends TestCase {
 			'watcher findOne found'          => [$watchers, 'findOne', ['alice', 'o-1'], [[self::ROW]], false],
 			'watcher findOne missing'        => [$watchers, 'findOne', ['alice', 'o-1'], [[]], false],
 			'watcher findByObject'           => [$watchers, 'findByObject', ['o-1'], [[self::ROW]], false],
+			'watcher findByUser'             => [$watchers, 'findByUser', ['alice'], [[self::ROW, ['id' => 9]]], false],
 			'watcher findNotifying'          => [$watchers, 'findNotifyingByObject', ['o-1'], [[self::ROW]], false],
 			'watcher notifyMapForUser'       => [$watchers, 'notifyMapForUser', ['alice'], [self::ROWS_TWO], false],
 			'watcher countsByObject'         => [$watchers, 'countsByObject', [10], [self::ROWS_TWO], false],

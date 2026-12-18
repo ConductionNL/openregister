@@ -193,8 +193,16 @@ export default {
 		 */
 		writeColumns() {
 			return [
-				{ key: 'id', label: t('openregister', 'Property'), cellClass: 'cn-cell--wrap' },
-				{ key: 'value', label: t('openregister', 'Value'), cellClass: 'cn-cell--wrap' },
+				{
+					key: 'id',
+					label: t('openregister', 'Property'),
+					cellClass: 'cn-cell--wrap',
+				},
+				{
+					key: 'value',
+					label: t('openregister', 'Value'),
+					cellClass: 'cn-cell--wrap',
+				},
 			]
 		},
 
@@ -204,7 +212,10 @@ export default {
 		 * @return {Array<object>} One `{ id, value }` per write
 		 */
 		writeRows() {
-			return Object.entries(this.result?.writes || {}).map(([id, value]) => ({ id, value }))
+			return Object.entries(this.result?.writes || {}).map(([id, value]) => ({
+				id,
+				value,
+			}))
 		},
 	},
 
@@ -309,7 +320,10 @@ export default {
 		 * @return {Promise<void>}
 		 */
 		async tryRule(payload) {
-			this.result = await evaluateRule(this.schema, this.ruleId, payload)
+			this.result = await evaluateRule(
+				{ schema: this.schema, ruleId: this.ruleId },
+				payload,
+			)
 			if (this.result.ok === false) {
 				this.error = this.result.error?.message || notTriedText()
 				this.result = null

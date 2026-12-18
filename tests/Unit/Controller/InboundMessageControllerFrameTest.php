@@ -47,12 +47,16 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(InboundMessageController::class)]
 #[UsesClass(InboundMessageView::class)]
 #[UsesClass(RemoteContentConsent::class)]
 #[UsesClass(RemoteReferenceHold::class)]
 #[UsesClass(CallerFileAccess::class)]
 #[UsesClass(EmlParser::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlBody::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlHeaderParser::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlStructure::class)]
 final class InboundMessageControllerFrameTest extends TestCase {
 
 	private const EML = "From: Fien Fictief <fien@example.org>\r\nTo: balie@example.org\r\nSubject: Foto\r\n"

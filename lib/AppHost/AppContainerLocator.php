@@ -79,6 +79,7 @@ class AppContainerLocator implements AppContainerFinderInterface {
 	 *
 	 * @spec openspec/specs/apphost-observability/spec.md#requirement-a-leaf-apps-provider-must-be-resolved-from-that-apps-own-container
 	 */
+	#[\Override]
 	public function find(string $appId): ?ContainerInterface {
 		try {
 			// Reaching ANOTHER app's DI container has no OCP equivalent — \OCP\Server::get()

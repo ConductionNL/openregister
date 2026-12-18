@@ -25,12 +25,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\ObjectSource;
 
+use OCA\OpenRegister\Service\ObjectSource\DbalReadGuards;
 use Doctrine\DBAL\DriverManager;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\Source;
-use OCA\OpenRegister\Db\SourceMapper;
+use OCA\OpenRegister\Kernel\Contracts\Core\ConnectedSourcesInterface;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionFactory;
 use OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceException;
 use OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceProvider;
@@ -51,6 +52,9 @@ require_once __DIR__ . '/../Resilience/FakeMemcache.php';
  * @covers \OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceProvider
  * @uses   \OCA\OpenRegister\Service\Resilience\BreakerRegistry
  * @uses   \OCA\OpenRegister\Service\Resilience\BreakerThresholds
+ * @uses   \OCA\OpenRegister\Service\Resilience\BreakerTrip
+ * @uses   \OCA\OpenRegister\Service\Resilience\BreakerBackoff
+ * @uses   \OCA\OpenRegister\Service\Resilience\BreakerWindow
  * @uses   \OCA\OpenRegister\Service\Resilience\CircuitBreaker
  * @uses   \OCA\OpenRegister\Service\Resilience\DependencyBreaker
  * @uses   \OCA\OpenRegister\Service\Resilience\DependencyUnavailableException
@@ -68,6 +72,8 @@ require_once __DIR__ . '/../Resilience/FakeMemcache.php';
  * @uses   \OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceException
  * @uses \OCA\OpenRegister\Service\ObjectSource\DbalIdShape
  * @uses \OCA\OpenRegister\Service\Resilience\BreakerKeys
+ * @uses \OCA\OpenRegister\Service\ObjectSource\DbalReadGuards
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class DbalObjectSourceBreakerTest extends TestCase {
 
@@ -125,9 +131,8 @@ class DbalObjectSourceBreakerTest extends TestCase {
 		$source->setType('database');
 		$source->setAuthConfig(['driver' => 'pdo_sqlite', 'path' => self::$dbPath, 'writable' => false]);
 
-		$sourceMapper = $this->createMock(SourceMapper::class);
-		$sourceMapper->method('find')->willReturn($source);
-		$sourceMapper->method('findForSystem')->willReturn($source);
+		$sourceMapper = $this->createMock(ConnectedSourcesInterface::class);
+		$sourceMapper->method('forSystem')->willReturn($source);
 
 		$factory = $this->createMock(DbalConnectionFactory::class);
 		$factory->method('isDriverAvailable')->willReturn(true);
@@ -141,7 +146,7 @@ class DbalObjectSourceBreakerTest extends TestCase {
 		$registry = $this->createMock(BreakerRegistry::class);
 		$registry->method('breaker')->willReturn($this->breaker);
 
-		return new DbalObjectSourceProvider(sourceMapper: $sourceMapper, connectionFactory: $factory, logger: new NullLogger(), breakers: new DependencyBreaker($registry));
+		return new DbalObjectSourceProvider(sources: $sourceMapper, connectionFactory: $factory, logger: new NullLogger(), guards: new DbalReadGuards(breakers: new DependencyBreaker($registry)));
 	}
 
 	/**

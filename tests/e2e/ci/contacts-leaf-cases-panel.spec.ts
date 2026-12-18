@@ -44,14 +44,26 @@ const CONTACT = `Leaf Contact ${RUN}`
  * @param data The object.
  * @return The object's id.
  */
-async function createObject(request: APIRequestContext, schema: string, data: Record<string, unknown>): Promise<string> {
-	const response = await request.post(`${API}/objects/petstore/${schema}`, { data })
-	expect(response.status(), `POST ${schema}: ${await response.text()}`).toBeLessThan(300)
+async function createObject(
+	request: APIRequestContext,
+	schema: string,
+	data: Record<string, unknown>,
+): Promise<string> {
+	const response = await request.post(`${API}/objects/petstore/${schema}`, {
+		data,
+	})
+	expect(
+		response.status(),
+		`POST ${schema}: ${await response.text()}`,
+	).toBeLessThan(300)
 	return (await response.json()).id
 }
 
 test.describe('contacts-leaf-cases-panel', () => {
-	test.use({ storageState: STORAGE_STATE, viewport: { width: 1600, height: 1000 } })
+	test.use({
+		storageState: STORAGE_STATE,
+		viewport: { width: 1600, height: 1000 },
+	})
 	test.setTimeout(120_000)
 
 	const created: Array<[string, string]> = []
@@ -59,9 +71,16 @@ test.describe('contacts-leaf-cases-panel', () => {
 	test.beforeEach(async ({ request }) => {
 		const response = await request.get(MANIFEST)
 		const manifest = response.ok() ? await response.json() : null
-		const placed = (manifest?.pages ?? []).some((page: { config?: { widgets?: Array<{ type?: string }> } }) =>
-			(page?.config?.widgets ?? []).some((widget) => widget?.type === 'contact-search'))
-		test.skip(!placed, 'petstore is not on this instance or places no contact-search leaf')
+		const placed = (manifest?.pages ?? []).some(
+			(page: { config?: { widgets?: Array<{ type?: string }> } }) =>
+				(page?.config?.widgets ?? []).some(
+					(widget) => widget?.type === 'contact-search',
+				),
+		)
+		test.skip(
+			!placed,
+			'petstore is not on this instance or places no contact-search leaf',
+		)
 	})
 
 	test.afterEach(async ({ request }) => {
@@ -72,42 +91,92 @@ test.describe('contacts-leaf-cases-panel', () => {
 
 	// @e2e integration-contacts::a-contact-linked-to-two-cases-shows-both
 	// @e2e integration-contacts::a-partial-name-finds-the-contact
-	test('a partial name finds the contact, and its panel lists both linked objects under their schema', async ({ page, request }) => {
-		const category = await createObject(request, 'category', { name: `Leaf category ${RUN}` })
+	test('a partial name finds the contact, and its panel lists both linked objects under their schema', async ({
+		page,
+		request,
+	}) => {
+		const category = await createObject(request, 'category', {
+			name: `Leaf category ${RUN}`,
+		})
 		created.push(['category', category])
-		const rex = await createObject(request, 'pet', { name: `Leaf Rex ${RUN}`, status: 'available', category })
+		const rex = await createObject(request, 'pet', {
+			name: `Leaf Rex ${RUN}`,
+			status: 'available',
+			category,
+		})
 		created.push(['pet', rex])
-		const bella = await createObject(request, 'pet', { name: `Leaf Bella ${RUN}`, status: 'pending', category })
+		const bella = await createObject(request, 'pet', {
+			name: `Leaf Bella ${RUN}`,
+			status: 'pending',
+			category,
+		})
 		created.push(['pet', bella])
 
-		const made = await request.post(`${API}/objects/petstore/pet/${rex}/contacts/new`, {
-			data: { displayName: CONTACT, email: `leaf-${RUN}@example.org`, role: 'owner' },
-		})
+		const made = await request.post(
+			`${API}/objects/petstore/pet/${rex}/contacts/new`,
+			{
+				data: {
+					displayName: CONTACT,
+					email: `leaf-${RUN}@example.org`,
+					role: 'owner',
+				},
+			},
+		)
 		expect(made.status(), `contacts/new: ${await made.text()}`).toBe(201)
 		const card = await made.json()
-		const linked = await request.post(`${API}/objects/petstore/pet/${bella}/contacts`, {
-			data: { addressbookId: card.addressbookId, contactUri: card.contactUri, role: 'owner' },
-		})
+		const linked = await request.post(
+			`${API}/objects/petstore/pet/${bella}/contacts`,
+			{
+				data: {
+					addressbookId: card.addressbookId,
+					contactUri: card.contactUri,
+					role: 'owner',
+				},
+			},
+		)
 		expect(linked.status(), `link: ${await linked.text()}`).toBe(201)
 
 		await seedFirstVisitOverlaysSeen(page, 'petstore')
 		await page.goto(PAGE, { waitUntil: 'domcontentloaded' })
-		const search = page.locator('input[data-testid="cn-contact-cases-search"], [data-testid="cn-contact-cases-search"] input').first()
+		const search = page
+			.locator(
+				'input[data-testid="cn-contact-cases-search"], [data-testid="cn-contact-cases-search"] input',
+			)
+			.first()
 		await expect(search).toBeVisible({ timeout: 30_000 })
 		await search.fill('leaf contact')
 		const result = page.getByTestId(`cn-contact-cases-open-${card.contactUid}`)
-		await expect(result, 'a partial, lower-case name finds the contact').toBeVisible({ timeout: 30_000 })
+		await expect(
+			result,
+			'a partial, lower-case name finds the contact',
+		).toBeVisible({ timeout: 30_000 })
 		await result.click()
 
 		const group = page.locator('.cn-contact-cases-widget__group')
-		await expect(group, 'one schema, one group').toHaveCount(1, { timeout: 30_000 })
-		await expect(group.getByRole('heading'), 'headed by the schema title, with the count').toHaveText(/^\s*Pet\s*\(2\)\s*$/)
+		await expect(group, 'one schema, one group').toHaveCount(1, {
+			timeout: 30_000,
+		})
+		await expect(
+			group.getByRole('heading'),
+			'headed by the schema title, with the count',
+		).toHaveText(/^\s*Pet\s*\(2\)\s*$/)
 		const rows = group.locator('.cn-contact-cases-widget__row')
 		await expect(rows).toHaveCount(2)
-		await expect(rows.filter({ hasText: `Leaf Rex ${RUN}` })).toContainText('owner')
-		await expect(rows.filter({ hasText: `Leaf Rex ${RUN}` })).toContainText('available')
-		await expect(rows.filter({ hasText: `Leaf Bella ${RUN}` })).toContainText('owner')
-		await expect(rows.filter({ hasText: `Leaf Bella ${RUN}` })).toContainText('pending')
-		await expect(page.getByTestId('cn-contact-cases-back'), 'opened from the search, so there is a way back').toBeVisible()
+		await expect(rows.filter({ hasText: `Leaf Rex ${RUN}` })).toContainText(
+			'owner',
+		)
+		await expect(rows.filter({ hasText: `Leaf Rex ${RUN}` })).toContainText(
+			'available',
+		)
+		await expect(rows.filter({ hasText: `Leaf Bella ${RUN}` })).toContainText(
+			'owner',
+		)
+		await expect(rows.filter({ hasText: `Leaf Bella ${RUN}` })).toContainText(
+			'pending',
+		)
+		await expect(
+			page.getByTestId('cn-contact-cases-back'),
+			'opened from the search, so there is a way back',
+		).toBeVisible()
 	})
 })

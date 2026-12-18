@@ -44,6 +44,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(LeafIdentity::class)]
 #[UsesClass(LeafRendering::class)]
 #[UsesClass(LeafAvailability::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\ReleasedArguments::class)]
 class LeafRenderModeParityTest extends TestCase {
 
 	/**

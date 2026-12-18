@@ -67,6 +67,7 @@ class CalendarObjectChangedListener implements IEventListener {
 	 *
 	 * @spec openspec/specs/integration-calendar/spec.md#requirement-inbound-calendar-changes-refresh-the-link-table-req-cal-inb-001
 	 */
+	#[\Override]
 	public function handle(Event $event): void {
 		try {
 			$this->dispatch(event: $event);
@@ -84,44 +85,77 @@ class CalendarObjectChangedListener implements IEventListener {
 	 * @param Event $event The event.
 	 *
 	 * @return void
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) `InboundCalendarObject` is built through its named constructors.
 	 */
 	private function dispatch(Event $event): void {
 		if ($event instanceof CalendarObjectMovedEvent) {
-			$this->sync->refresh(
-				object: InboundCalendarObject::fromEventPayload(
-					calendarId: $event->getTargetCalendarId(),
-					calendarData: $event->getTargetCalendarData(),
-					objectData: $event->getObjectData()
-				),
-				source: InboundCalendarObject::fromEventPayload(
-					calendarId: $event->getSourceCalendarId(),
-					calendarData: $event->getSourceCalendarData(),
-					objectData: $event->getObjectData()
-				)
-			);
+			$this->dispatchMoved(event: $event);
 			return;
 		}
 
-		if (($event instanceof AbstractCalendarObjectEvent) === false) {
+		if ($event instanceof AbstractCalendarObjectEvent) {
+			$this->dispatchInPlace(event: $event);
+		}
+	}//end dispatch()
+
+	/**
+	 * A moved object refreshes its link rows from the source to the target calendar.
+	 *
+	 * @param CalendarObjectMovedEvent $event The event.
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) `InboundCalendarObject` is built through its named constructors.
+	 */
+	private function dispatchMoved(CalendarObjectMovedEvent $event): void {
+		$target = InboundCalendarObject::fromEventPayload(
+			calendarId: $event->getTargetCalendarId(),
+			calendarData: $event->getTargetCalendarData(),
+			objectData: $event->getObjectData()
+		);
+		$source = InboundCalendarObject::fromEventPayload(
+			calendarId: $event->getSourceCalendarId(),
+			calendarData: $event->getSourceCalendarData(),
+			objectData: $event->getObjectData()
+		);
+		$this->sync->refresh(object: $target, source: $source);
+	}//end dispatchMoved()
+
+	/**
+	 * A created or restored object gains its link row; it and an updated object refresh in place.
+	 *
+	 * @param AbstractCalendarObjectEvent $event The event.
+	 *
+	 * @return void
+	 */
+	private function dispatchInPlace(AbstractCalendarObjectEvent $event): void {
+		$linking   = ($event instanceof CalendarObjectCreatedEvent || $event instanceof CalendarObjectRestoredEvent);
+		$refreshes = ($linking === true || $event instanceof CalendarObjectUpdatedEvent);
+		if ($refreshes === false) {
 			return;
 		}
 
-		$object = InboundCalendarObject::fromEventPayload(
+		$object = self::objectOf(event: $event);
+		if ($linking === true) {
+			$this->sync->ensureLinked(object: $object);
+		}
+
+		$this->sync->refresh(object: $object, source: $object);
+	}//end dispatchInPlace()
+
+	/**
+	 * The calendar object an in-place event is about.
+	 *
+	 * @param AbstractCalendarObjectEvent $event The event.
+	 *
+	 * @return InboundCalendarObject The object.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) `InboundCalendarObject` is built through its named constructors.
+	 */
+	private static function objectOf(AbstractCalendarObjectEvent $event): InboundCalendarObject {
+		return InboundCalendarObject::fromEventPayload(
 			calendarId: $event->getCalendarId(),
 			calendarData: $event->getCalendarData(),
 			objectData: $event->getObjectData()
 		);
-
-		if ($event instanceof CalendarObjectCreatedEvent || $event instanceof CalendarObjectRestoredEvent) {
-			$this->sync->ensureLinked(object: $object);
-			$this->sync->refresh(object: $object, source: $object);
-			return;
-		}
-
-		if ($event instanceof CalendarObjectUpdatedEvent) {
-			$this->sync->refresh(object: $object, source: $object);
-		}
-	}//end dispatch()
+	}//end objectOf()
 }//end class

@@ -12,6 +12,26 @@
 export const GLOSSARY_MISS = 'glossary-terms-missing:'
 
 /**
+ * Whether a value is a `{lang: value}` map: an object that is not an array.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean} True for a map.
+ */
+function isMap(value) {
+	return Boolean(value) && typeof value === 'object' && !Array.isArray(value)
+}
+
+/**
+ * Whether a value is missing as a reference: undefined, null or empty text.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean} True when it names nothing.
+ */
+function isBlank(value) {
+	return value === undefined || value === null || value === ''
+}
+
+/**
  * The names of a schema's translatable properties, in schema order.
  *
  * @param {object|null} schema The schema, as `GET /api/schemas/{id}` answers it.
@@ -23,7 +43,9 @@ export function translatableProperties(schema) {
 	if (!properties || typeof properties !== 'object' || Array.isArray(properties)) {
 		return []
 	}
-	return Object.keys(properties).filter((name) => properties[name]?.translatable === true)
+	return Object.keys(properties).filter(
+		(name) => properties[name]?.translatable === true,
+	)
 }
 
 /**
@@ -35,7 +57,11 @@ export function translatableProperties(schema) {
  */
 export function registerLanguages(register) {
 	const languages = Array.isArray(register?.languages) ? register.languages : []
-	return [...new Set(languages.filter((code) => typeof code === 'string' && code !== ''))]
+	return [
+		...new Set(
+			languages.filter((code) => typeof code === 'string' && code !== ''),
+		),
+	]
 }
 
 /**
@@ -70,15 +96,24 @@ export function withAllLanguages(object, all, translatable) {
 	if (!object || !all || typeof all !== 'object') {
 		return null
 	}
+	return { ...object, ...languageMaps(all, translatable) }
+}
 
-	const updated = { ...object }
-	for (const property of translatable || []) {
-		const value = all[property]
-		if (value && typeof value === 'object' && !Array.isArray(value)) {
-			updated[property] = { ...value }
+/**
+ * A copy of each listed property of `source` that holds a `{lang: value}` map.
+ *
+ * @param {object} source The object read with `_translations=all`.
+ * @param {string[]|null} properties The translatable property names.
+ * @return {object} The maps, by property name.
+ */
+function languageMaps(source, properties) {
+	const maps = {}
+	for (const property of properties || []) {
+		if (isMap(source[property])) {
+			maps[property] = { ...source[property] }
 		}
 	}
-	return updated
+	return maps
 }
 
 /**
@@ -92,24 +127,47 @@ export function withAllLanguages(object, all, translatable) {
  * @spec openspec/changes/ai-translation-with-a-glossary/tasks.md
  */
 export function withTranslations(object, result) {
-	const translated = result?.translated
 	const to = result?.to
-	if (!object || !to || !translated || typeof translated !== 'object' || Object.keys(translated).length === 0) {
+	if (!object || !to || !hasTranslated(result.translated)) {
 		return null
 	}
 
 	const updated = { ...object }
-	for (const [property, text] of Object.entries(translated)) {
-		const existing = object[property]
-		let slots = {}
-		if (existing && typeof existing === 'object' && !Array.isArray(existing)) {
-			slots = { ...existing }
-		} else if (typeof existing === 'string' && existing !== '') {
-			slots = { nl: existing }
-		}
-		updated[property] = { ...slots, [to]: text }
+	for (const [property, text] of Object.entries(result.translated)) {
+		updated[property] = { ...languageSlots(object[property]), [to]: text }
 	}
 	return updated
+}
+
+/**
+ * Whether a bulk-translate answer's `translated` holds at least one field.
+ *
+ * @param {unknown} translated The answer's `translated`.
+ * @return {boolean} True when there is something to save.
+ */
+function hasTranslated(translated) {
+	return (
+		Boolean(translated)
+		&& typeof translated === 'object'
+		&& Object.keys(translated).length > 0
+	)
+}
+
+/**
+ * The language slots a field already holds: a copy of its map, a legacy
+ * plain string as the Dutch slot, or none.
+ *
+ * @param {unknown} existing The field's current value.
+ * @return {object} The slots, by language code.
+ */
+function languageSlots(existing) {
+	if (isMap(existing)) {
+		return { ...existing }
+	}
+	if (typeof existing === 'string' && existing !== '') {
+		return { nl: existing }
+	}
+	return {}
 }
 
 /**
@@ -127,7 +185,10 @@ export function draftedAndSkipped(result) {
 	for (const [property, reason] of Object.entries(result?.skipped || {})) {
 		const text = String(reason ?? '')
 		if (text.startsWith(GLOSSARY_MISS)) {
-			drafted.push({ property, terms: text.slice(GLOSSARY_MISS.length).trim() })
+			drafted.push({
+				property,
+				terms: text.slice(GLOSSARY_MISS.length).trim(),
+			})
 		} else {
 			skipped.push({ property, reason: text })
 		}
@@ -147,10 +208,10 @@ export function draftedAndSkipped(result) {
  * @spec openspec/changes/ai-translation-with-a-glossary/tasks.md
  */
 export function sameRecord(item, reference) {
-	if (!item || reference === undefined || reference === null || reference === '') {
+	if (!item || isBlank(reference)) {
 		return null
 	}
 	const wanted = String(reference)
-	const names = [item.id, item.slug, item.uuid].filter((value) => value !== undefined && value !== null && value !== '')
+	const names = [item.id, item.slug, item.uuid].filter((value) => !isBlank(value))
 	return names.some((value) => String(value) === wanted) ? item : null
 }

@@ -27,7 +27,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Search;
 
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\Search\SearchScopesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
 use OCP\IL10N;
@@ -47,15 +47,15 @@ class SearchScopeCatalog implements SearchScopesInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param SchemaCatalogInterface                $catalog  Schemas (the searchable flag) and registers (ownership).
-	 * @param LoggerInterface                       $logger   Where a description that cannot be built is reported.
-	 * @param AppDeepLinksInterface|null            $deepLink The (register, schema) pairs each app claims; null claims none.
-	 * @param IL10N|null                            $l10n     Names the OpenRegister provider identity; null offers no identities.
+	 * @param RegisterSchemaCatalogInterface $catalog  Schemas (the searchable flag) and registers (ownership).
+	 * @param LoggerInterface                $logger   Where a description that cannot be built is reported.
+	 * @param AppDeepLinksInterface|null     $deepLink The (register, schema) pairs each app claims; null claims none.
+	 * @param IL10N|null                     $l10n     Names the OpenRegister provider identity; null offers no identities.
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md
 	 */
 	public function __construct(
-		private readonly SchemaCatalogInterface $catalog,
+		private readonly RegisterSchemaCatalogInterface $catalog,
 		private readonly LoggerInterface $logger,
 		private readonly ?AppDeepLinksInterface $deepLink = null,
 		private readonly ?IL10N $l10n = null,
@@ -95,17 +95,14 @@ class SearchScopeCatalog implements SearchScopesInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
 	 */
+	#[\Override]
 	public function providers(array $rows): array {
 		if ($this->l10n === null || empty($rows) === true) {
 			return [];
 		}
 
 		$identities = new SearchProviderIdentities(l10n: $this->l10n, logger: $this->logger, claims: $this);
-
-		$owning = [];
-		foreach ($rows as $row) {
-			$owning[$identities->forPair(registerSlug: (string)$row['register'], schemaSlug: (string)$row['slug'])->id] = true;
-		}
+		$owning     = $this->owningIdentities(identities: $identities, rows: $rows);
 
 		$providers = [];
 		foreach ($identities->all() as $identity) {
@@ -116,6 +113,23 @@ class SearchScopeCatalog implements SearchScopesInterface {
 
 		return $providers;
 	}//end providers()
+
+	/**
+	 * The ids of the identities that own at least one of the rows.
+	 *
+	 * @param SearchProviderIdentities         $identities The identities.
+	 * @param array<int, array<string, mixed>> $rows       Described schemas.
+	 *
+	 * @return array<string, true> The owning identity ids.
+	 */
+	private function owningIdentities(SearchProviderIdentities $identities, array $rows): array {
+		$owning = [];
+		foreach ($rows as $row) {
+			$owning[$identities->forPair(registerSlug: (string)$row['register'], schemaSlug: (string)$row['slug'])->id] = true;
+		}
+
+		return $owning;
+	}//end owningIdentities()
 
 	/**
 	 * The searchable schemas with the names a scope uses for them.
@@ -139,34 +153,10 @@ class SearchScopeCatalog implements SearchScopesInterface {
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
 	 */
+	#[\Override]
 	public function describe(): array {
 		try {
-			$searchable = array_flip($this->catalog->schemas()->findSearchableIds());
-			$owners     = $this->registerOwners();
-			$claims     = $this->appClaims();
-
-			$described = [];
-			foreach ($this->catalog->schemas()->findAll() as $schema) {
-				$id = (int)$schema->getId();
-				if (array_key_exists($id, $searchable) === false) {
-					continue;
-				}
-
-				$owner = ($owners[$id] ?? ['slug' => '', 'title' => '']);
-				$slug  = (string)$schema->getSlug();
-
-				$described[] = [
-					'id' => $id,
-					'slug' => $slug,
-					'title' => (string)($schema->getTitle() ?? $slug),
-					'register' => $owner['slug'],
-					'registerTitle' => $owner['title'],
-					'apps' => ($claims[strtolower($owner['slug']).'::'.strtolower($slug)] ?? []),
-					'schema' => $schema,
-				];
-			}
-
-			return $described;
+			return $this->describeSearchable();
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'[SearchScopeCatalog] Failed to describe searchable schemas for scoping: {error}',
@@ -176,6 +166,51 @@ class SearchScopeCatalog implements SearchScopesInterface {
 			return [];
 		}//end try
 	}//end describe()
+
+	/**
+	 * Describe every searchable schema; throws when a catalogue cannot be read.
+	 *
+	 * @return array<int, array<string, mixed>> The schemas, as describe() returns them.
+	 */
+	private function describeSearchable(): array {
+		$searchable = array_flip($this->catalog->schemas()->findSearchableIds());
+		$owners     = $this->registerOwners();
+		$claims     = $this->appClaims();
+
+		$described = [];
+		foreach ($this->catalog->schemas()->findAll() as $schema) {
+			$id = (int)$schema->getId();
+			if (array_key_exists($id, $searchable) === true) {
+				$row         = $this->describeSchema(schema: $schema, owner: ($owners[$id] ?? ['slug' => '', 'title' => '']));
+				$row['apps'] = ($claims[strtolower($row['register']).'::'.strtolower($row['slug'])] ?? []);
+				$described[] = $row;
+			}
+		}
+
+		return $described;
+	}//end describeSearchable()
+
+	/**
+	 * One searchable schema with the register that owns it; `apps` is left for the caller to fill.
+	 *
+	 * @param Schema                             $schema The schema.
+	 * @param array{slug: string, title: string} $owner  The owning register.
+	 *
+	 * @return array<string, mixed> The description.
+	 */
+	private function describeSchema(Schema $schema, array $owner): array {
+		$slug = (string)$schema->getSlug();
+
+		return [
+			'id' => (int)$schema->getId(),
+			'slug' => $slug,
+			'title' => (string)($schema->getTitle() ?? $slug),
+			'register' => $owner['slug'],
+			'registerTitle' => $owner['title'],
+			'apps' => [],
+			'schema' => $schema,
+		];
+	}//end describeSchema()
 
 	/**
 	 * The slug and title of the register that owns each schema, keyed by schema id.
@@ -204,12 +239,8 @@ class SearchScopeCatalog implements SearchScopesInterface {
 	 * @return array<string, array<int, string>> The claiming app ids per pair.
 	 */
 	private function appClaims(): array {
-		if ($this->deepLink === null) {
-			return [];
-		}
-
 		try {
-			$registrations = $this->deepLink->registrations();
+			$registrations = $this->registrations();
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'[SearchScopeCatalog] Failed to read the deep-link registry; app scopes keep nothing: {error}',
@@ -219,6 +250,17 @@ class SearchScopeCatalog implements SearchScopesInterface {
 			return [];
 		}
 
+		return $this->claimsByPair(registrations: $registrations);
+	}//end appClaims()
+
+	/**
+	 * Group the registrations' app ids by their `register::schema` pair, in lower case.
+	 *
+	 * @param array<int, object> $registrations The deep link registrations.
+	 *
+	 * @return array<string, array<int, string>> The claiming app ids per pair, each once.
+	 */
+	private function claimsByPair(array $registrations): array {
 		$claims = [];
 		foreach ($registrations as $registration) {
 			$key = strtolower($registration->registerSlug).'::'.strtolower($registration->schemaSlug);
@@ -229,5 +271,5 @@ class SearchScopeCatalog implements SearchScopesInterface {
 		}
 
 		return $claims;
-	}//end appClaims()
+	}//end claimsByPair()
 }//end class

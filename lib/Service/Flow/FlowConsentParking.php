@@ -149,6 +149,7 @@ class FlowConsentParking implements FlowConsentSweepInterface {
 	 *
 	 * @spec openspec/specs/delegation-grants/spec.md
 	 */
+	#[\Override]
 	public function sweep(DateTime $now, int $waitHours = self::DEFAULT_WAIT_HOURS): array {
 		$released = 0;
 		$failed = 0;

@@ -36,7 +36,10 @@ const API = '/index.php/apps/openregister/api'
 const RUN = `${Date.now().toString(36)}${process.pid.toString(36)}`
 const NAME = `e2e gemeente Oosterwolde ${RUN}`
 
-test.use({ ...(fs.existsSync(STORAGE_STATE) ? { storageState: STORAGE_STATE } : {}), viewport: { width: 1600, height: 1000 } })
+test.use({
+	...(fs.existsSync(STORAGE_STATE) ? { storageState: STORAGE_STATE } : {}),
+	viewport: { width: 1600, height: 1000 },
+})
 test.describe.configure({ mode: 'serial', timeout: 180_000 })
 
 let admin: APIRequestContext
@@ -51,7 +54,10 @@ async function quietDialogs(page: Page): Promise<void> {
 	await page.addInitScript(() => {
 		const read = Storage.prototype.getItem
 		Storage.prototype.getItem = function (key: string) {
-			if (typeof key === 'string' && key.startsWith('cn-support-dialog-shown:')) {
+			if (
+				typeof key === 'string'
+				&& key.startsWith('cn-support-dialog-shown:')
+			) {
 				return '1'
 			}
 			return read.call(this, key)
@@ -65,8 +71,13 @@ async function quietDialogs(page: Page): Promise<void> {
  * @param page The page.
  */
 async function openOrganisation(page: Page): Promise<void> {
-	await page.goto(`/index.php/apps/openregister/objects/directory/nc-organisation/${uuid}`, { waitUntil: 'domcontentloaded' })
-	await expect(page.locator('#content').getByText(`"${NAME}"`)).toBeVisible({ timeout: 60_000 })
+	await page.goto(
+		`/index.php/apps/openregister/objects/directory/nc-organisation/${uuid}`,
+		{ waitUntil: 'domcontentloaded' },
+	)
+	await expect(page.locator('#content').getByText(`"${NAME}"`)).toBeVisible({
+		timeout: 60_000,
+	})
 }
 
 test.beforeAll(async () => {
@@ -78,7 +89,9 @@ test.beforeAll(async () => {
 			Accept: 'application/json',
 		},
 	})
-	const created = await admin.post(`${API}/objects/directory/nc-organisation`, { data: { name: NAME, description: 'Aangemaakt door de e2e-test.' } })
+	const created = await admin.post(`${API}/objects/directory/nc-organisation`, {
+		data: { name: NAME, description: 'Aangemaakt door de e2e-test.' },
+	})
 	expect(created.status(), await created.text()).toBeLessThan(300)
 	uuid = String((await created.json()).id)
 	expect(uuid).toMatch(/^[0-9a-f-]{36}$/)
@@ -88,16 +101,22 @@ test.afterAll(async () => {
 	await admin.dispose()
 })
 
-test('an organisation is listed and opened as an object by its uuid, with its identity and no tenancy administration', async ({ page }) => {
+test('an organisation is listed and opened as an object by its uuid, with its identity and no tenancy administration', async ({
+	page,
+}) => {
 	await quietDialogs(page)
 	await openOrganisation(page)
 
 	// The object list carries the organisation by its uuid, beside the default organisation.
-	const listed = await admin.get(`${API}/objects/directory/nc-organisation?_limit=200`)
+	const listed = await admin.get(
+		`${API}/objects/directory/nc-organisation?_limit=200`,
+	)
 	const rows = (await listed.json()).results as Array<Record<string, unknown>>
 	const mine = rows.find((row) => row.id === uuid)
 	expect(mine?.name).toBe(NAME)
-	const list = page.locator('.app-content-list, [class*="app-content-list"]').first()
+	const list = page
+		.locator('.app-content-list, [class*="app-content-list"]')
+		.first()
 	await expect(list).toContainText(uuid, { timeout: 60_000 })
 
 	// The Data tab shows the identity and none of the tenancy administration.
@@ -110,26 +129,38 @@ test('an organisation is listed and opened as an object by its uuid, with its id
 	}
 })
 
-test('deleting the organisation object from its Actions menu leaves the organisation in place', async ({ page }) => {
+test('deleting the organisation object from its Actions menu leaves the organisation in place', async ({
+	page,
+}) => {
 	await quietDialogs(page)
 	await openOrganisation(page)
 
 	await page.getByRole('button', { name: 'Actions' }).last().click()
 	await page.getByRole('menuitem', { name: 'Delete', exact: true }).click()
-	const dialog = page.getByRole('dialog').filter({ hasText: /delete/i }).last()
+	const dialog = page
+		.getByRole('dialog')
+		.filter({ hasText: /delete/i })
+		.last()
 	await expect(dialog).toBeVisible({ timeout: 30_000 })
 	const answered = page.waitForResponse(
-		(response) => response.request().method() === 'DELETE' && new URL(response.url()).pathname.includes(uuid),
+		(response) =>
+			response.request().method() === 'DELETE'
+			&& new URL(response.url()).pathname.includes(uuid),
 		{ timeout: 60_000 },
 	)
-	await dialog.getByRole('button', { name: /^Delete/ }).last().click()
+	await dialog
+		.getByRole('button', { name: /^Delete/ })
+		.last()
+		.click()
 
 	// The server refuses, and the refusal names merging as what retires an organisation.
 	const refused = await answered
 	expect(refused.status()).toBe(403)
 	expect((await refused.json()).error).toContain('Merge it instead.')
 	// The dialog shows the refusal. (nextcloud-vue's error helper still replaces the server's reason with a generic 403 text.)
-	await expect(dialog).toContainText(/Merge it instead\.|do not have permission/, { timeout: 30_000 })
+	await expect(dialog).toContainText(/Merge it instead\.|do not have permission/, {
+		timeout: 30_000,
+	})
 	await dialog.getByRole('button', { name: 'Close' }).last().click()
 
 	// The organisation is still there: through the object API and on the objects page.
@@ -137,5 +168,7 @@ test('deleting the organisation object from its Actions menu leaves the organisa
 	expect(still.status(), await still.text()).toBe(200)
 	expect((await still.json()).name).toBe(NAME)
 	await openOrganisation(page)
-	await expect(page.locator('.app-content-list, [class*="app-content-list"]').first()).toContainText(uuid, { timeout: 60_000 })
+	await expect(
+		page.locator('.app-content-list, [class*="app-content-list"]').first(),
+	).toContainText(uuid, { timeout: 60_000 })
 })

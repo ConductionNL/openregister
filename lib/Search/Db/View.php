@@ -30,7 +30,6 @@ use OCA\OpenRegister\Kernel\Contracts\ConfigurationMembershipInterface;
 use OCA\OpenRegister\Kernel\Contracts\ViewInterface;
 use OCP\AppFramework\Db\Entity;
 use OCA\OpenRegister\Db\IsoTimestampsTrait;
-use OCA\OpenRegister\Db\Organisation;
 
 /**
  * Entity class representing a View
@@ -270,6 +269,7 @@ class View extends Entity implements JsonSerializable, ViewInterface {
 	 *
 	 * @return array Array of user IDs who favorited this view
 	 */
+	#[\Override]
 	public function getFavoredBy(): array {
 		return $this->favoredBy ?? [];
 	}//end getFavoredBy()
@@ -281,6 +281,7 @@ class View extends Entity implements JsonSerializable, ViewInterface {
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
+	#[\Override]
 	public function getSharedWith(): array {
 		return ($this->sharedWith ?? []);
 	}//end getSharedWith()
@@ -311,6 +312,7 @@ class View extends Entity implements JsonSerializable, ViewInterface {
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
+	#[\Override]
 	public function getAccess(): ?string {
 		return $this->access;
 	}//end getAccess()
@@ -345,6 +347,7 @@ class View extends Entity implements JsonSerializable, ViewInterface {
 	 *
 	 * @return string|null The organisation UUID
 	 */
+	#[\Override]
 	public function getOrganisation(): ?string {
 		return $this->organisation;
 	}//end getOrganisation()
@@ -368,6 +371,7 @@ class View extends Entity implements JsonSerializable, ViewInterface {
 	 *     managedByConfiguration: array{id: int, uuid: null|string,
 	 *     title: null|string}|null}
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		$favoredBy = $this->favoredBy ?? [];
 

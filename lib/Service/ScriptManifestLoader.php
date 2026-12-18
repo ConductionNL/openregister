@@ -102,19 +102,17 @@ class ScriptManifestLoader {
 	 */
 	public static function resolveEntryScripts(string $appId, string $entry, ?string $jsDirectory = null): ?array {
 		$manifest = self::loadManifest(appId: $appId, jsDirectory: $jsDirectory);
+		$files    = ($manifest[$entry] ?? null);
 
-		if ($manifest === null || isset($manifest[$entry]) === false) {
+		if (is_array($files) === false) {
 			return null;
 		}
 
-		$chunks = [];
-		foreach ($manifest[$entry] as $file) {
-			// The manifest stores filenames with the '.js' extension; addScript
-			// expects the name without it.
-			$chunks[] = preg_replace('/\.js$/', '', $file);
-		}
-
-		return $chunks;
+		// The manifest stores filenames with the '.js' extension; addScript
+		// expects the name without it.
+		return array_values(
+			array_map(static fn ($file) => preg_replace('/\.js$/', '', $file), $files)
+		);
 	}//end resolveEntryScripts()
 
 	/**
@@ -166,23 +164,44 @@ class ScriptManifestLoader {
 			return [];
 		}
 
+		return self::pageChunkNames(files: self::routeFiles(manifest: $manifest, route: $route));
+	}//end resolvePageScripts()
+
+	/**
+	 * The file list of the first manifest route that matches an in-app route.
+	 *
+	 * @param array  $manifest The page-chunks manifest (route pattern -> files).
+	 * @param string $route    The in-app route (e.g. '/schemas/12').
+	 *
+	 * @return array The files of the first matching route; empty when none matches.
+	 */
+	private static function routeFiles(array $manifest, string $route): array {
 		foreach ($manifest as $pattern => $files) {
-			if (is_array($files) === false || preg_match(self::routePattern(route: (string) $pattern), $route) !== 1) {
-				continue;
+			if (is_array($files) === true && preg_match(self::routePattern(route: (string) $pattern), $route) === 1) {
+				return $files;
 			}
-
-			$chunks = [];
-			foreach ($files as $file) {
-				if (is_string($file) === true && preg_match('/^[A-Za-z0-9._-]+\.js$/', $file) === 1) {
-					$chunks[] = substr($file, 0, -3);
-				}
-			}
-
-			return $chunks;
 		}
 
 		return [];
-	}//end resolvePageScripts()
+	}//end routeFiles()
+
+	/**
+	 * The chunk names (without '.js') of the well-formed script files in a list.
+	 *
+	 * @param array $files The manifest entries; anything not a plain '<name>.js' is skipped.
+	 *
+	 * @return string[] The chunk names.
+	 */
+	private static function pageChunkNames(array $files): array {
+		$chunks = [];
+		foreach ($files as $file) {
+			if (is_string($file) === true && preg_match('/^[A-Za-z0-9._-]+\.js$/', $file) === 1) {
+				$chunks[] = substr($file, 0, -3);
+			}
+		}
+
+		return $chunks;
+	}//end pageChunkNames()
 
 	/**
 	 * The in-app route of a request path: '/apps/<appId>/schemas/12' -> '/schemas/12'.
@@ -201,8 +220,9 @@ class ScriptManifestLoader {
 			return null;
 		}
 
+		// The prefix must end at a segment boundary: '/apps/<appId>x' is another app.
 		$rest = substr($pathInfo, $position + strlen($prefix));
-		if ($rest !== '' && $rest[0] !== '/') {
+		if (str_starts_with($rest . '/', '/') === false) {
 			return null;
 		}
 

@@ -128,4 +128,28 @@ final class BaseImportRollbackTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$rollback->rollBack(404, 'beheer');
 	}
+
+	public function testAnImportThatCreatedNothingDeletesNothingAndRecordsZero(): void {
+		$id = $this->job(['report' => ['finishedAt' => '2026-12-01T10:00:00+00:00', 'tables' => [['table' => 'Wijken', 'pass' => 'rows']]]]);
+
+		$done = $this->rollback()->rollBack($id, 'beheer', new DateTimeImmutable('2026-12-02T10:00:00+00:00'));
+
+		$this->assertSame([], $this->deleted);
+		$this->assertSame(['at' => '2026-12-02T10:00:00+00:00', 'by' => 'beheer', 'deleted' => 0, 'skipped' => 0], $done['report']['rolledBack']);
+	}
+
+	public function testAUuidCreatedInTwoTablesIsDeletedOnce(): void {
+		$tables = [['table' => 'A', 'createdUuids' => ['x-1', 'x-2']], ['table' => 'B', 'createdUuids' => ['x-2', 'x-3']]];
+		$id     = $this->job(['report' => ['finishedAt' => '2026-12-01T10:00:00+00:00', 'tables' => $tables]]);
+
+		$this->rollback()->rollBack($id, 'beheer', new DateTimeImmutable('2026-12-08T10:00:00+00:00'));
+
+		$this->assertSame([['x-1', 'x-2', 'x-3']], $this->deleted, 'the last moment of the window still rolls back');
+	}
+
+	public function testARolledBackJobHasNoWindow(): void {
+		$report = ['finishedAt' => '2026-12-01T10:00:00+00:00', 'rolledBack' => ['by' => 'beheer']];
+
+		$this->assertNull($this->rollback()->until(['action' => BaseImportRun::ACTION, 'state' => RunRecordsInterface::STATE_COMPLETED, 'report' => $report]));
+	}
 }

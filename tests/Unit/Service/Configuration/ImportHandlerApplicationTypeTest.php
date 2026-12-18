@@ -31,6 +31,8 @@ use OCA\OpenRegister\Db\ConfigurationMapper;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MappingMapper;
 use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\RegisterListing;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
@@ -101,15 +103,17 @@ class ImportHandlerApplicationTypeTest extends TestCase {
 				schemas: $this->schemaMapper,
 				tables: $this->objectEntityMapper
 			),
-			records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
-				configurations: $this->configurationMapper,
-				mappings: $this->mappingMapper,
-				appConfig: $this->appConfig
-			),
-			schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
-			logger: $this->logger,
-			appDataPath: '/tmp',
-			objectService: $this->objectService
+			services: new \OCA\OpenRegister\Service\Configuration\ImportHandlerServices(
+				records: new \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords(
+					configurations: $this->configurationMapper,
+					mappings: $this->mappingMapper,
+					appConfig: $this->appConfig
+				),
+				schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
+				objectService: $this->objectService,
+				appDataPath: '/tmp',
+				logger: $this->logger
+			)
 		);
 
 	}//end setUp()
@@ -207,12 +211,8 @@ class ImportHandlerApplicationTypeTest extends TestCase {
 		// No existing Register on first import — lookup by slug only.
 		$this->registerMapper
 			->expects($this->once())
-			->method('findAll')
-			->with(
-				$this->equalTo(1),
-				$this->equalTo(0),
-				$this->equalTo(['slug' => 'openbuild'])
-			)
+			->method('findListed')
+			->with(new RegisterListing(query: new ListQuery(limit: 1, offset: 0, filters: ['slug' => 'openbuild']), multitenancy: true))
 			->willReturn([]);
 
 		// Insert is the canonical path on a fresh import.
@@ -274,7 +274,7 @@ class ImportHandlerApplicationTypeTest extends TestCase {
 
 		$this->registerMapper
 			->expects($this->once())
-			->method('findAll')
+			->method('findListed')
 			->willReturn([$existingRegister]);
 
 		// Re-import path uses update, NEVER createFromArray.
@@ -330,7 +330,7 @@ class ImportHandlerApplicationTypeTest extends TestCase {
 		$schemas = [$this->makeSchema(101, 'application')];
 
 		// ZERO mapper calls when type is not 'application'.
-		$this->registerMapper->expects($this->never())->method('findAll');
+		$this->registerMapper->expects($this->never())->method('findListed');
 		$this->registerMapper->expects($this->never())->method('createFromArray');
 		$this->registerMapper->expects($this->never())->method('update');
 
@@ -344,5 +344,75 @@ class ImportHandlerApplicationTypeTest extends TestCase {
 		$this->assertSame([], $configuration->getRegisters() ?? []);
 
 	}//end testLibraryTypedConfigDoesNotCreateRegister()
+
+	/**
+	 * REQ + SCENARIO: "Application import that declares its own registers".
+	 *
+	 * An application configuration whose components.registers declares a
+	 * register already places each schema; no application register listing
+	 * every imported schema is created or reconciled beside it.
+	 */
+	public function testApplicationConfigDeclaringRegistersCreatesNoApplicationRegister(): void {
+		$data = [
+			'info' => ['title' => 'OpenCatalogi'],
+			'x-openregister' => [
+				'type' => 'application',
+				'app' => 'opencatalogi',
+			],
+			'components' => [
+				'registers' => [
+					'publication' => ['slug' => 'publication', 'schemas' => ['catalog', 'listing']],
+				],
+			],
+		];
+
+		$declared = $this->makeRegister(28, 'publication', [101, 102]);
+		$schemas = [$this->makeSchema(101, 'catalog'), $this->makeSchema(102, 'listing')];
+
+		$this->registerMapper->expects($this->never())->method('findListed');
+		$this->registerMapper->expects($this->never())->method('createFromArray');
+		$this->registerMapper->expects($this->never())->method('update');
+		$this->configurationMapper->expects($this->never())->method('update');
+		$this->objectEntityMapper->expects($this->never())->method('ensureTableForRegisterSchema');
+
+		$configuration = new Configuration();
+		$configuration->setRegisters([28]);
+		$result = ['registers' => [$declared], 'schemas' => $schemas];
+
+		$this->invokeAutoCreate($data, 'opencatalogi', $schemas, $configuration, $result);
+
+		$this->assertSame([$declared], $result['registers']);
+		$this->assertSame([28], $configuration->getRegisters());
+
+	}//end testApplicationConfigDeclaringRegistersCreatesNoApplicationRegister()
+
+	/**
+	 * An empty components.registers declares nothing: the application register is still made.
+	 */
+	public function testApplicationConfigWithEmptyRegistersStillCreatesApplicationRegister(): void {
+		$data = [
+			'info' => ['title' => 'OpenBuild'],
+			'x-openregister' => [
+				'type' => 'application',
+				'app' => 'openbuild',
+			],
+			'components' => ['registers' => []],
+		];
+
+		$schemas = [$this->makeSchema(101, 'application')];
+		$newRegister = $this->makeRegister(7, 'openbuild', [101]);
+
+		$this->registerMapper->expects($this->once())->method('findListed')->willReturn([]);
+		$this->registerMapper->expects($this->once())->method('createFromArray')->willReturn($newRegister);
+
+		$configuration = new Configuration();
+		$configuration->setRegisters([]);
+		$result = ['registers' => [], 'schemas' => $schemas];
+
+		$this->invokeAutoCreate($data, 'openbuild', $schemas, $configuration, $result);
+
+		$this->assertSame([$newRegister], $result['registers']);
+
+	}//end testApplicationConfigWithEmptyRegistersStillCreatesApplicationRegister()
 
 }//end class

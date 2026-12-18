@@ -42,8 +42,13 @@ import {
 					:disabled="selectedItems.length === 0"
 					:title="
 						selectedItems.length === 0
-							? t('openregister', 'Select one or more objects to use mass actions')
-							: t('openregister', '{count} selected', { count: selectedItems.length })
+							? t(
+									'openregister',
+									'Select one or more objects to use mass actions',
+								)
+							: t('openregister', '{count} selected', {
+									count: selectedItems.length,
+								})
 					"
 					:menuName="
 						t('openregister', 'Mass actions ({count})', {
@@ -118,7 +123,10 @@ import {
 					}}
 				</template>
 				<template #column-deletedBy="{ row: item }">
-					{{ item['@self']?.deleted?.deletedBy || t('openregister', 'Unknown') }}
+					{{
+						item['@self']?.deleted?.deletedBy
+						|| t('openregister', 'Unknown')
+					}}
 				</template>
 				<template #column-destroyableFrom="{ row: item }">
 					{{
@@ -209,6 +217,78 @@ function deletionRange(filters) {
 	return range
 }
 
+/**
+ * The row menu of a deleted item: label, icon and the page method that runs
+ * against the item.
+ */
+const ITEM_ACTIONS = [
+	{
+		label: () => t('openregister', 'Restore'),
+		icon: Restore,
+		method: 'restoreItem',
+	},
+	{
+		label: () => t('openregister', 'Permanently delete'),
+		icon: Delete,
+		method: 'permanentlyDelete',
+	},
+	{
+		label: () => t('openregister', 'Restore with related records'),
+		icon: RestoreAlert,
+		method: 'restoreWithRelated',
+	},
+]
+
+/**
+ * Where a deleted item's title may be found, in order of preference; the
+ * item's id is the fallback.
+ */
+const TITLE_PATHS = [
+	['title'],
+	['fileName'],
+	['name'],
+	['object', 'title'],
+	['object', 'name'],
+]
+
+/**
+ * The value at a property path of an item, undefined where the path breaks off.
+ *
+ * @param {object} item The deleted item
+ * @param {Array<string>} path The property names
+ * @return {string|number|undefined} The value
+ */
+function valueAt(item, path) {
+	return path.reduce((value, key) => value?.[key], item)
+}
+
+/**
+ * Whether the store shows (or is loading) the first page of deleted items.
+ *
+ * @return {boolean} True on page 1
+ */
+function onFirstPage() {
+	return (deletedStore.deletedPagination?.page || 1) === 1
+}
+
+/**
+ * Whether two API filter sets ask for exactly the same thing.
+ *
+ * @param {object} apiFilters The filters in API format
+ * @param {object} current The filters the store last read with
+ * @return {boolean} True when they are equal
+ */
+function sameFilters(apiFilters, current) {
+	const keys = Object.keys(apiFilters)
+	return (
+		keys.length === Object.keys(current).length
+		&& keys.every(
+			(key) =>
+				JSON.stringify(apiFilters[key]) === JSON.stringify(current[key]),
+		)
+	)
+}
+
 export default {
 	name: 'DeletedIndex',
 	components: {
@@ -255,13 +335,32 @@ export default {
 		 */
 		columns() {
 			return [
-				{ key: 'title', label: t('openregister', 'Title'), cellClass: 'cn-cell--wrap' },
-				{ key: 'register', label: t('openregister', 'Register'), class: 'tableColumnConstrained' },
-				{ key: 'schema', label: t('openregister', 'Schema'), class: 'tableColumnConstrained' },
+				{
+					key: 'title',
+					label: t('openregister', 'Title'),
+					cellClass: 'cn-cell--wrap',
+				},
+				{
+					key: 'register',
+					label: t('openregister', 'Register'),
+					class: 'tableColumnConstrained',
+				},
+				{
+					key: 'schema',
+					label: t('openregister', 'Schema'),
+					class: 'tableColumnConstrained',
+				},
 				{ key: 'deleted', label: t('openregister', 'Deleted date') },
 				{ key: 'deletedBy', label: t('openregister', 'Deleted by') },
-				{ key: 'destroyableFrom', label: t('openregister', 'Destroyable from') },
-				{ key: 'daysLeft', label: t('openregister', 'Days left'), class: 'tableColumnConstrained' },
+				{
+					key: 'destroyableFrom',
+					label: t('openregister', 'Destroyable from'),
+				},
+				{
+					key: 'daysLeft',
+					label: t('openregister', 'Days left'),
+					class: 'tableColumnConstrained',
+				},
 			]
 		},
 
@@ -294,8 +393,6 @@ export default {
 		currentPage() {
 			return deletedStore.deletedPagination.page || 1
 		},
-
-
 
 		/**
 		 * @spec exclude list-view empty-state title text helper (computed)
@@ -394,23 +491,11 @@ export default {
 		 * @return {Array<object>} The ActionMenu entries
 		 */
 		itemActions(item) {
-			return [
-				{
-					label: t('openregister', 'Restore'),
-					icon: Restore,
-					run: () => this.restoreItem(item),
-				},
-				{
-					label: t('openregister', 'Permanently delete'),
-					icon: Delete,
-					run: () => this.permanentlyDelete(item),
-				},
-				{
-					label: t('openregister', 'Restore with related records'),
-					icon: RestoreAlert,
-					run: () => this.restoreWithRelated(item),
-				},
-			]
+			return ITEM_ACTIONS.map(({ label, icon, method }) => ({
+				label: label(),
+				icon,
+				run: () => this[method](item),
+			}))
 		},
 
 		/**
@@ -449,7 +534,17 @@ export default {
 			if (this.listReadWith(apiFilters)) {
 				return
 			}
+			await this.applyFilters(apiFilters)
+		},
 
+		/**
+		 * Store new API filters, read their first page and clear the selection.
+		 *
+		 * @spec exclude list-view filter apply plumbing via deletedStore
+		 * @param {object} apiFilters The filters in API format
+		 * @return {Promise<void>}
+		 */
+		async applyFilters(apiFilters) {
 			deletedStore.setDeletedFilters(apiFilters)
 
 			// Reset pagination and fetch new data
@@ -475,13 +570,10 @@ export default {
 		 * @return {boolean} True when reading again would fetch the same page
 		 */
 		listReadWith(apiFilters) {
-			if (!this.listRequested || (deletedStore.deletedPagination?.page || 1) !== 1) {
+			if (!this.listRequested || !onFirstPage()) {
 				return false
 			}
-			const current = deletedStore.deletedFilters || {}
-			const keys = Object.keys(apiFilters)
-			return keys.length === Object.keys(current).length
-				&& keys.every((key) => JSON.stringify(apiFilters[key]) === JSON.stringify(current[key]))
+			return sameFilters(apiFilters, deletedStore.deletedFilters || {})
 		},
 
 		/**
@@ -516,14 +608,8 @@ export default {
 		 */
 		getItemTitle(item) {
 			// Try various title fields, fallback to ID without "Object" prefix
-			return (
-				item.title
-				|| item.fileName
-				|| item.name
-				|| item.object?.title
-				|| item.object?.name
-				|| item.id
-			)
+			const path = TITLE_PATHS.find((candidate) => valueAt(item, candidate))
+			return path ? valueAt(item, path) : item.id
 		},
 
 		/**
@@ -572,8 +658,6 @@ export default {
 			)
 			return schema?.title || `Schema ${schemaId}`
 		},
-
-
 
 		/**
 		 * Restore selected items using dialog
@@ -737,8 +821,6 @@ export default {
 			eventBus.emit('deleted-selection-count', this.selectedItems.length)
 			eventBus.emit('deleted-filtered-count', this.filteredItems.length)
 		},
-
-
 
 		/**
 		 * Format purge date in ISO format yyyy:mm:dd hh:mm

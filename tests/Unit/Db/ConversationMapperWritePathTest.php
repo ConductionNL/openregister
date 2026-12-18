@@ -44,6 +44,8 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Mcp\Db\ConversationColumns
  * @uses   \OCA\OpenRegister\Event\AbstractConversationEvent
  * @uses   \OCA\OpenRegister\Event\ConversationUpdatedEvent
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\NewConversation
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ConversationMapperWritePathTest extends TestCase {
 	use RecordingQueryBuilderTrait;

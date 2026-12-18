@@ -17,6 +17,8 @@ name: Richdocuments Contract
 #   latest  the newest release of nextcloud-releases/richdocuments, resolved at
 #           run time, so a new release turns this red without a commit here.
 #   pinned  the release the Office path was built and verified against.
+#   lines   the newest release of each older richdocuments line that pairs
+#           with a Nextcloud major OpenRegister supports (34, 33, 32).
 # The schedule is what makes `latest` useful: it runs when richdocuments
 # releases, not only when OpenRegister changes.
 #
@@ -31,6 +33,7 @@ name: Richdocuments Contract
 # This suite needs no Nextcloud server at all, so it is one cheap job here.
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [main, 'stable*']
   push:
     branches: [main, 'stable*']
@@ -45,9 +48,11 @@ concurrency:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   contract:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     name: richdocuments ${{ matrix.richdocuments }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -59,21 +64,81 @@ jobs:
         # Office path has been checked against the new version.
         # v11.1.2 is the richdocuments line for Nextcloud 34, which
         # OpenRegister still supports; it passed the suite on 2026-10-05.
-        richdocuments: [latest, v12.0.1, v11.1.2]
+        # v10.3.4 (Nextcloud 33) and v9.2.4 (Nextcloud 32) are the newest
+        # releases of the two oldest lines in OpenRegister's NC 32-35 range
+        # (#4474); both passed the suite on 2026-12-11.
+        richdocuments: [latest, v12.0.1, v11.1.2, v10.3.4, v9.2.4]
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Changed paths (ADR-145 shape, decided inside this job so the check still
+      # reports and a required status is satisfied). Every later step carries
+      # `if: steps.scope.outputs.code != 'false'`. FAILS SAFE TOWARDS RUNNING:
+      # schedule, dispatch, branch creation, an unreadable or truncated diff,
+      # or a source file outside the globs all run the suite.
+      - name: Changed paths
+        id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BEFORE: ${{ github.event.before }}
+          BRANCH: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          GLOBS: 'lib/ src/ tests/ appinfo/ tools/ scripts/ templates/ composer.json composer.lock package.json package-lock.json phpunit .github/ sigrid'
+        run: |
+          set -uo pipefail
+          emit() {
+            echo "code=$1" >> "$GITHUB_OUTPUT"
+            echo "### Changed-path filter: this suite $([ "$1" = true ] && echo RUNS || echo is SKIPPED). $2" >> "$GITHUB_STEP_SUMMARY"
+            echo "$2"
+            exit 0
+          }
+          case "$EVENT" in
+            pull_request) BASE="$BASE_SHA" ;;
+            push)
+              case "$BEFORE" in ""|0000000000000000000000000000000000000000) emit true "the push created the branch." ;; esac
+              # Diff from the last push run on this branch that finished
+              # uncancelled: a cancelled run gave no verdict on its commits.
+              WF="$(gh api "repos/$REPO/actions/runs/$RUN_ID" --jq '"\(.workflow_id) \(.run_number)"' 2>/dev/null)" || emit true "could not read this run."
+              read -r WORKFLOW_ID RUN_NUMBER <<< "$WF"
+              BASE="$(gh api "repos/$REPO/actions/workflows/$WORKFLOW_ID/runs?branch=$BRANCH&event=push&status=completed&per_page=50" \
+                --jq "[.workflow_runs[] | select(.run_number < $RUN_NUMBER and .conclusion != \"cancelled\" and .conclusion != \"skipped\")] | sort_by(.run_number) | last | .head_sha // empty" 2>/dev/null)" \
+                || emit true "could not list earlier runs."
+              [ -n "$BASE" ] || emit true "no finished earlier push run to diff against."
+              ;;
+            *) emit true "the $EVENT event always runs." ;;
+          esac
+          [ -n "$BASE" ] || emit true "no base commit."
+          RESP="$(gh api "repos/$REPO/compare/${BASE}...${HEAD_SHA}" --paginate --jq '.files[].filename' 2>/dev/null)" || emit true "the compare API failed."
+          [ -n "$RESP" ] || emit true "the diff lists no files."
+          N="$(printf '%s\n' "$RESP" | wc -l)"
+          [ "$N" -lt 300 ] || emit true "the diff lists $N files (the API truncates at 300)."
+          for G in $GLOBS; do
+            if printf '%s\n' "$RESP" | grep -q "^$G"; then emit true "a changed path starts with $G."; fi
+          done
+          if printf '%s\n' "$RESP" | grep -qE '\.(php|js|mjs|cjs|ts|tsx|vue|css|scss)$'; then
+            emit true "a source file changed outside the code paths, so the filter is not trusted."
+          fi
+          emit false "no changed path touches code, tests, manifests or workflows ($N file(s))."
 
-      - name: Set up PHP
+      - if: steps.scope.outputs.code != 'false'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - if: steps.scope.outputs.code != 'false'
+        name: Set up PHP
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
-          php-version: '8.3'
+          php-version: '8.4'
           tools: composer:v2
           coverage: none
 
-      - name: Install composer dependencies
+      - if: steps.scope.outputs.code != 'false'
+        name: Install composer dependencies
         run: composer install --no-interaction --no-progress --prefer-dist
 
-      - name: Download richdocuments ${{ matrix.richdocuments }}
+      - if: steps.scope.outputs.code != 'false'
+        name: Download richdocuments ${{ matrix.richdocuments }}
         env:
           GH_TOKEN: ${{ github.token }}
           WANTED: ${{ matrix.richdocuments }}
@@ -98,5 +163,6 @@ jobs:
           echo "RICHDOCUMENTS_PATH=$RUNNER_TEMP/rd/richdocuments" >> "$GITHUB_ENV"
           echo "### richdocuments contract: $TAG" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Run the contract suite
+      - if: steps.scope.outputs.code != 'false'
+        name: Run the contract suite
         run: composer test:richdocuments-contract

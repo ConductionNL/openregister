@@ -145,9 +145,11 @@ class SetupControllerA24GoldenTest extends TestCase {
 				'version' => 1,
 				'completed' => true,
 				'datasets' => [['id' => 'none'], ['id' => 'demo'], ['id' => '7']],
+				'exampleSets' => [],
 				'steps' => [
 					'welcome' => ['done' => true],
 					'demo-data' => ['done' => true],
+					'example-sets' => ['done' => true],
 					'done' => ['done' => true],
 				],
 			],

@@ -13,7 +13,8 @@ jest.mock('@nextcloud/axios', () => ({
 	default: { get: jest.fn() },
 }))
 jest.mock('@nextcloud/l10n', () => ({
-	t: (app, text, vars = {}) => text.replace(/{(\w+)}/g, (m, k) => (k in vars ? String(vars[k]) : m)),
+	t: (app, text, vars = {}) =>
+		text.replace(/{(\w+)}/g, (m, k) => (k in vars ? String(vars[k]) : m)),
 }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (url) => `/gen${url}` }))
 
@@ -42,8 +43,30 @@ const report = {
 	totals: { imported: 4, skipped: 1, failed: 2 },
 	files: [
 		{ file: '10-base.json', status: 'imported', failures: [] },
-		{ file: '20-cases.json', status: 'failed', failures: [{ file: '20-cases.json', entity: 'schema', slug: 'case', reason: 'no slug' }] },
-		{ file: '30-link.json', status: 'refused', failures: [{ file: '30-link.json', entity: 'file', slug: '', reason: 'a symlink out of the directory' }] },
+		{
+			file: '20-cases.json',
+			status: 'failed',
+			failures: [
+				{
+					file: '20-cases.json',
+					entity: 'schema',
+					slug: 'case',
+					reason: 'no slug',
+				},
+			],
+		},
+		{
+			file: '30-link.json',
+			status: 'refused',
+			failures: [
+				{
+					file: '30-link.json',
+					entity: 'file',
+					slug: '',
+					reason: 'a symlink out of the directory',
+				},
+			],
+		},
 	],
 }
 
@@ -58,7 +81,9 @@ describe('SeedReportSection', () => {
 
 		await vm.load()
 
-		expect(axios.get).toHaveBeenCalledWith('/gen/apps/openregister/api/v1/settings/seed')
+		expect(axios.get).toHaveBeenCalledWith(
+			'/gen/apps/openregister/api/v1/settings/seed',
+		)
 		expect(vm.report).toEqual(report)
 		expect(vm.loaded).toBe(true)
 		expect(vm.error).toBe(false)
@@ -85,8 +110,12 @@ describe('SeedReportSection', () => {
 	})
 
 	it('names the outcome, keeps an unknown one as given', () => {
-		expect(section({ report: { status: 'success' } }).statusLabel).toBe('Succeeded')
-		expect(section({ report: { status: 'partial' } }).statusLabel).toBe('Partly succeeded')
+		expect(section({ report: { status: 'success' } }).statusLabel).toBe(
+			'Succeeded',
+		)
+		expect(section({ report: { status: 'partial' } }).statusLabel).toBe(
+			'Partly succeeded',
+		)
 		expect(section({ report: { status: 'failed' } }).statusLabel).toBe('Failed')
 		expect(section({ report: { status: 'odd' } }).statusLabel).toBe('odd')
 	})

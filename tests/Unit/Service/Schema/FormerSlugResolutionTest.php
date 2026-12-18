@@ -65,6 +65,17 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Exception\SchemaNotInRegisterException
  * @uses \OCA\OpenRegister\Formats\UuidFormat
  * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
+ * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
+ * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectSelection
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
+ * @uses \OCA\OpenRegister\Contract\SearchOptions
+ * @uses \OCA\OpenRegister\Service\Configuration\ImportHandlerServices
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class FormerSlugResolutionTest extends TestCase {
 	private static function renamed(): Schema {
@@ -199,15 +210,17 @@ class FormerSlugResolutionTest extends TestCase {
 	private function resolveForImport(SchemaMapper $schemas, string $slug): ?Schema {
 		$handler = new ImportHandler(
 			catalog: new SchemaCatalog(registers: $this->createMock(RegisterMapper::class), schemas: $schemas, tables: $this->createMock(MagicMapper::class)),
-			records: new ConfigurationImportRecords(
-				configurations: $this->createMock(ConfigurationMapper::class),
-				mappings: $this->createMock(MappingMapper::class),
-				appConfig: $this->createMock(IAppConfig::class)
-			),
-			schemaSteps: new SchemaImportSteps(),
-			logger: new NullLogger(),
-			appDataPath: '/tmp',
-			objectService: $this->createMock(ObjectService::class)
+			services: new \OCA\OpenRegister\Service\Configuration\ImportHandlerServices(
+				records: new ConfigurationImportRecords(
+					configurations: $this->createMock(ConfigurationMapper::class),
+					mappings: $this->createMock(MappingMapper::class),
+					appConfig: $this->createMock(IAppConfig::class)
+				),
+				schemaSteps: new SchemaImportSteps(),
+				objectService: $this->createMock(ObjectService::class),
+				appDataPath: '/tmp',
+				logger: new NullLogger()
+			)
 		);
 		$method = new ReflectionMethod(ImportHandler::class, 'resolveExistingSchemaForImport');
 

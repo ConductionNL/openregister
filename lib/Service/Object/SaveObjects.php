@@ -60,7 +60,7 @@
 
 namespace OCA\OpenRegister\Service\Object;
 
-use OCA\OpenRegister\Db\Schema\PropertyAuthorization;
+use OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization;
 use OCA\OpenRegister\Service\Rbac\MaskedWrite;
 use OCA\OpenRegister\Service\Rbac\ExplicitRevealRules;
 use Exception;
@@ -429,7 +429,19 @@ class SaveObjects {
 			return $this->nothingPreparedResult(run: $run);
 		}
 
-		$processedObjects = $this->applyBulkQuota(run: $run, rows: $processedObjects);
+		return $this->saveWithinQuota(run: $run, prepared: $processedObjects);
+	}//end runBulkSave()
+
+	/**
+	 * Hold the prepared rows to the quota, then save what is left in chunks.
+	 *
+	 * @param BulkSaveRun                      $run      The bulk save call.
+	 * @param array<int, array<string, mixed>> $prepared The prepared rows (not empty).
+	 *
+	 * @return array The result.
+	 */
+	private function saveWithinQuota(BulkSaveRun $run, array $prepared): array {
+		$processedObjects = $this->applyBulkQuota(run: $run, rows: $prepared);
 		if (empty($processedObjects) === true) {
 			return $this->allRejectedResult(run: $run);
 		}
@@ -439,7 +451,7 @@ class SaveObjects {
 		$this->saveBulkChunks(run: $run, processedObjects: $processedObjects);
 
 		return $this->finishBulkResult(run: $run, processedCount: count($processedObjects));
-	}//end runBulkSave()
+	}//end saveWithinQuota()
 
 	/**
 	 * Hold the prepared creates to each schema's per-organisation cap (object-quota-per-organisation 4.1).
@@ -465,6 +477,20 @@ class SaveObjects {
 			schemaOf: fn (string $schemaId): Schema => $this->loadSchemaWithCache(schemaId: $schemaId),
 			registerOf: fn (string $registerId): int => (int)$this->loadRegisterWithCache(registerId: $registerId)->getId()
 		);
+		$this->recordQuotaRefusals(run: $run, refused: $refused);
+
+		return $passed;
+	}//end applyBulkQuota()
+
+	/**
+	 * Add the rows the quota refused to the run's result as invalid rows and errors.
+	 *
+	 * @param BulkSaveRun                      $run     The bulk save call.
+	 * @param array<int, array<string, mixed>> $refused The refusals: `object`, `error` and `code`.
+	 *
+	 * @return void
+	 */
+	private function recordQuotaRefusals(BulkSaveRun $run, array $refused): void {
 		foreach ($refused as $refusal) {
 			$entry = ['error' => $refusal['error'], 'code' => $refusal['code'], 'index' => null, 'type' => 'ObjectQuotaException'];
 			$run->result['invalid'][] = ['object' => $refusal['object']] + $entry;
@@ -472,9 +498,7 @@ class SaveObjects {
 			$run->result['statistics']['invalid']++;
 			$run->result['statistics']['errors']++;
 		}
-
-		return $passed;
-	}//end applyBulkQuota()
+	}//end recordQuotaRefusals()
 
 	/**
 	 * The result of a run none of whose rows could be prepared.
@@ -532,13 +556,7 @@ class SaveObjects {
 	 */
 	private function safeguardBulkObjects(BulkSaveRun $run, array $objects): array {
 		$safeguardStart = microtime(true);
-		$objects = $this->refuseInvalidDecisionTables(run: $run, objects: $objects);
-		$batch   = new SafeguardBatchRun(
-			objects: $objects,
-			defaults: new BulkBatchDefaults(register: $run->register, schema: $run->schema),
-			flags: ['rbac' => $run->rbac, 'validation' => $run->validation, 'multitenancy' => $run->multitenancy],
-			result: $run->result
-		);
+		$batch       = $this->safeguardBatchOf(run: $run, objects: $this->refuseInvalidDecisionTables(run: $run, objects: $objects));
 		$objects     = $this->applyBulkSafeguards(batch: $batch);
 		$run->result = $batch->result;
 		if ($batch->screened === true) {
@@ -549,6 +567,23 @@ class SaveObjects {
 
 		return $objects;
 	}//end safeguardBulkObjects()
+
+	/**
+	 * The safeguard batch of a bulk save call: its rows, defaults, flags and result so far.
+	 *
+	 * @param BulkSaveRun $run     The bulk save call.
+	 * @param array       $objects The rows left after the decision-table check.
+	 *
+	 * @return SafeguardBatchRun
+	 */
+	private function safeguardBatchOf(BulkSaveRun $run, array $objects): SafeguardBatchRun {
+		return new SafeguardBatchRun(
+			objects: $objects,
+			defaults: new BulkBatchDefaults(register: $run->register, schema: $run->schema),
+			flags: ['rbac' => $run->rbac, 'validation' => $run->validation, 'multitenancy' => $run->multitenancy],
+			result: $run->result
+		);
+	}//end safeguardBatchOf()
 
 	/**
 	 * The result of a run whose every input row was rejected by the safeguards.

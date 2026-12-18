@@ -107,6 +107,7 @@ class PollLinkService implements PollLinkServiceInterface {
 	 *
 	 * @return bool
 	 */
+	#[\Override]
 	public function isPollsAvailable(): bool {
 		return $this->runtime->appManager()->isEnabledForUser('polls');
 	}//end isPollsAvailable()
@@ -126,24 +127,61 @@ class PollLinkService implements PollLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
+	#[\Override]
 	public function linkPoll(LinkTarget $target, int $pollId): PollLink {
 		$user = $this->runtime->userSession()->getUser() ?? throw new Exception('No user logged in');
-		if ($this->pollLinkMapper->findByObjectAndPoll($target->objectUuid, $pollId) !== null) {
+		$this->assertLinkable(objectUuid: $target->objectUuid, pollId: $pollId);
+
+		$pollRow = $this->ownedPollRow(pollId: $pollId, uid: $user->getUID());
+		$stats   = $this->liveStats(pollId: $pollId, pollRow: $pollRow);
+		$poll    = new PollIdentity(id: $pollId, title: (string)($pollRow['title'] ?? ''), type: (string)($pollRow['type'] ?? ''));
+		$link    = $this->newPollLink(poll: $poll, stats: $stats);
+		$target->stamp(link: $link, linkedBy: $user->getUID());
+
+		return $this->pollLinkMapper->insert($link);
+	}//end linkPoll()
+
+	/**
+	 * Refuse a link that already exists (409) or a link while Polls is unavailable (503).
+	 *
+	 * @param string $objectUuid Parent OR object uuid.
+	 * @param int    $pollId     Polls poll id.
+	 *
+	 * @return void
+	 *
+	 * @throws Exception On a duplicate link (409) or when Polls is not available (503).
+	 */
+	private function assertLinkable(string $objectUuid, int $pollId): void {
+		if ($this->pollLinkMapper->findByObjectAndPoll($objectUuid, $pollId) !== null) {
 			throw new Exception('Poll already linked to this object', 409);
 		}
 
 		if ($this->isPollsAvailable() === false) {
 			throw new Exception('Polls is not available', 503);
 		}
+	}//end assertLinkable()
 
-		$pollRow = $this->fetchPollRow(pollId: $pollId) ?? throw new Exception('Poll not found', 404);
-		$stats   = $this->liveStats(pollId: $pollId, pollRow: $pollRow);
-		$title   = (string)($pollRow['title'] ?? '');
-		$link    = $this->newPollLink(poll: new PollIdentity(id: $pollId, title: $title, type: (string)($pollRow['type'] ?? '')), stats: $stats);
-		$target->stamp(link: $link, linkedBy: $user->getUID());
+	/**
+	 * The `polls_polls` row of a poll the caller owns.
+	 *
+	 * Only a poll the caller owns, as the picker lists them; another user's poll
+	 * answers the same 404 as a poll that does not exist.
+	 *
+	 * @param int    $pollId Polls poll id.
+	 * @param string $uid    The caller.
+	 *
+	 * @return array<string,mixed> The poll row.
+	 *
+	 * @throws Exception When the poll is missing or owned by someone else (404).
+	 */
+	private function ownedPollRow(int $pollId, string $uid): array {
+		$pollRow = $this->fetchPollRow(pollId: $pollId);
+		if ($pollRow === null || (string)($pollRow['owner'] ?? '') !== $uid) {
+			throw new Exception('Poll not found', 404);
+		}
 
-		return $this->pollLinkMapper->insert($link);
-	}//end linkPoll()
+		return $pollRow;
+	}//end ownedPollRow()
 
 	/**
 	 * The live deadline, closed flag and tallies of a poll row.
@@ -197,6 +235,7 @@ class PollLinkService implements PollLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
+	#[\Override]
 	public function unlinkPoll(string $objectUuid, int $pollId): void {
 		$deleted = $this->pollLinkMapper->deleteByObjectAndPoll($objectUuid, $pollId);
 		if ($deleted === 0) {
@@ -220,6 +259,7 @@ class PollLinkService implements PollLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
+	#[\Override]
 	public function getLinkedPolls(string $objectUuid): array {
 		$links     = $this->pollLinkMapper->findByObjectUuid($objectUuid);
 		$available = $this->isPollsAvailable();
@@ -256,13 +296,9 @@ class PollLinkService implements PollLinkServiceInterface {
 			return $row;
 		}
 
-		$stats              = $this->liveStats(pollId: $pollId, pollRow: $pollRow);
-		$row['pollTitle']   = (string)($pollRow['title'] ?? $row['pollTitle']);
-		$row['pollType']    = (string)($pollRow['type'] ?? $row['pollType']);
-		$row['deadline']    = $stats['deadline']?->format(DateTime::ATOM);
-		$row['voterCount']  = $stats['voterCount'];
-		$row['optionCount'] = $stats['optionCount'];
-		$row['closed']      = $stats['closed'];
+		$row['pollTitle'] = (string)($pollRow['title'] ?? $row['pollTitle']);
+		$row['pollType']  = (string)($pollRow['type'] ?? $row['pollType']);
+		$row = array_merge($row, self::statFields(stats: $this->liveStats(pollId: $pollId, pollRow: $pollRow)));
 
 		$tally          = $this->optionTally(pollId: $pollId);
 		$row['options'] = $tally['options'];
@@ -270,6 +306,22 @@ class PollLinkService implements PollLinkServiceInterface {
 
 		return $row;
 	}//end withLiveStats()
+
+	/**
+	 * The serialised form of live stats: deadline as ATOM, tallies and closed flag.
+	 *
+	 * @param array{deadline:?DateTime,closed:bool,voterCount:int,optionCount:int} $stats The live stats.
+	 *
+	 * @return array{deadline:?string,voterCount:int,optionCount:int,closed:bool}
+	 */
+	private static function statFields(array $stats): array {
+		return [
+			'deadline' => $stats['deadline']?->format(DateTime::ATOM),
+			'voterCount' => $stats['voterCount'],
+			'optionCount' => $stats['optionCount'],
+			'closed' => $stats['closed'],
+		];
+	}//end statFields()
 
 	/**
 	 * Per-option answers and the reader's own answer, from `oc_polls_options`
@@ -288,16 +340,8 @@ class PollLinkService implements PollLinkServiceInterface {
 	private function optionTally(int $pollId): array {
 		$uid = (string)($this->runtime->userSession()->getUser()?->getUID() ?? '');
 		try {
-			$qb = $this->db->getQueryBuilder();
-			$qb->select('id', 'poll_option_text')->from('polls_options');
-			$this->whereLiveRowsOf(qb: $qb, pollId: $pollId);
-			$qb->orderBy('order', 'ASC');
-			$options = $qb->executeQuery()->fetchAll();
-
-			$qb = $this->db->getQueryBuilder();
-			$qb->select('vote_option_text', 'vote_answer', 'user_id')->from('polls_votes');
-			$this->whereLiveRowsOf(qb: $qb, pollId: $pollId);
-			$votes = $qb->executeQuery()->fetchAll();
+			$options = $this->liveOptionRows(pollId: $pollId);
+			$votes   = $this->liveVoteRows(pollId: $pollId);
 		} catch (Throwable $e) {
 			$this->runtime->logger()->debug('optionTally failed: ' . $e->getMessage());
 			return ['options' => [], 'totals' => ['yes' => 0, 'no' => 0, 'maybe' => 0]];
@@ -305,6 +349,37 @@ class PollLinkService implements PollLinkServiceInterface {
 
 		return self::tallyRows(options: $options, votes: $votes, uid: $uid);
 	}//end optionTally()
+
+	/**
+	 * The non-deleted `polls_options` rows of a poll, in their display order.
+	 *
+	 * @param int $pollId Poll id.
+	 *
+	 * @return array<int,array<string,mixed>> Rows with id and poll_option_text.
+	 */
+	private function liveOptionRows(int $pollId): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('id', 'poll_option_text')->from('polls_options');
+		$this->whereLiveRowsOf(qb: $qb, pollId: $pollId);
+		$qb->orderBy('order', 'ASC');
+
+		return $qb->executeQuery()->fetchAll();
+	}//end liveOptionRows()
+
+	/**
+	 * The non-deleted `polls_votes` rows of a poll.
+	 *
+	 * @param int $pollId Poll id.
+	 *
+	 * @return array<int,array<string,mixed>> Rows with vote_option_text, vote_answer and user_id.
+	 */
+	private function liveVoteRows(int $pollId): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('vote_option_text', 'vote_answer', 'user_id')->from('polls_votes');
+		$this->whereLiveRowsOf(qb: $qb, pollId: $pollId);
+
+		return $qb->executeQuery()->fetchAll();
+	}//end liveVoteRows()
 
 	/**
 	 * Count answers per option text; an answer other than yes/no/maybe is ignored.
@@ -318,35 +393,85 @@ class PollLinkService implements PollLinkServiceInterface {
 	 * @spec openspec/specs/integration-polls/spec.md#requirement-poll-lifecycle-display
 	 */
 	public static function tallyRows(array $options, array $votes, string $uid): array {
+		$byText = self::emptyOptionRows(options: $options);
+		$totals = ['yes' => 0, 'no' => 0, 'maybe' => 0];
+		foreach ($votes as $vote) {
+			$read            = self::readVote(vote: $vote, uid: $uid);
+			[$text, $answer] = $read;
+			if (isset($byText[$text]) === true && isset($totals[$answer]) === true) {
+				$byText[$text] = self::countVote(row: $byText[$text], read: $read);
+				$totals[$answer]++;
+			}
+		}
+
+		return ['options' => self::withYesVotes(rows: $byText), 'totals' => $totals];
+	}//end tallyRows()
+
+	/**
+	 * One zero-count tally row per option, keyed by option text.
+	 *
+	 * @param array<int,array<string,mixed>> $options `polls_options` rows (id, poll_option_text).
+	 *
+	 * @return array<string,array<string,mixed>>
+	 */
+	private static function emptyOptionRows(array $options): array {
 		$byText = [];
 		foreach ($options as $option) {
 			$text          = (string)($option['poll_option_text'] ?? '');
 			$byText[$text] = ['id' => (int)($option['id'] ?? 0), 'text' => $text, 'votes' => 0, 'yes' => 0, 'no' => 0, 'maybe' => 0, 'ownAnswer' => ''];
 		}
 
-		$totals = ['yes' => 0, 'no' => 0, 'maybe' => 0];
-		foreach ($votes as $vote) {
-			$text   = (string)($vote['vote_option_text'] ?? '');
-			$answer = (string)($vote['vote_answer'] ?? '');
-			if (isset($byText[$text]) === false || isset($totals[$answer]) === false) {
-				continue;
-			}
+		return $byText;
+	}//end emptyOptionRows()
 
-			$byText[$text][$answer]++;
-			$totals[$answer]++;
-			if ($uid !== '' && (string)($vote['user_id'] ?? '') === $uid) {
-				$byText[$text]['ownAnswer'] = $answer;
-			}
+	/**
+	 * A vote as [option text, answer, whether it is the reader's own].
+	 *
+	 * @param array<string,mixed> $vote A `polls_votes` row.
+	 * @param string              $uid  The reader; '' marks no vote as own.
+	 *
+	 * @return array{0:string,1:string,2:bool}
+	 */
+	private static function readVote(array $vote, string $uid): array {
+		$own = ($uid !== '' && (string)($vote['user_id'] ?? '') === $uid);
+
+		return [(string)($vote['vote_option_text'] ?? ''), (string)($vote['vote_answer'] ?? ''), $own];
+	}//end readVote()
+
+	/**
+	 * A tally row with one more answer counted, marked as own when it is.
+	 *
+	 * @param array<string,mixed>          $row  The option's tally row.
+	 * @param array{0:string,1:string,2:bool} $read The vote, as readVote() gives it.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function countVote(array $row, array $read): array {
+		[, $answer, $own] = $read;
+		$row[$answer]++;
+		if ($own === true) {
+			$row['ownAnswer'] = $answer;
 		}
 
-		$rows = [];
-		foreach ($byText as $row) {
+		return $row;
+	}//end countVote()
+
+	/**
+	 * The tally rows as a list, each with `votes` set to its yes answers.
+	 *
+	 * @param array<string,array<string,mixed>> $rows Tally rows keyed by option text.
+	 *
+	 * @return array<int,array<string,mixed>>
+	 */
+	private static function withYesVotes(array $rows): array {
+		$list = [];
+		foreach ($rows as $row) {
 			$row['votes'] = $row['yes'];
-			$rows[]       = $row;
+			$list[]       = $row;
 		}
 
-		return ['options' => $rows, 'totals' => $totals];
-	}//end tallyRows()
+		return $list;
+	}//end withYesVotes()
 
 	/**
 	 * Return polls visible to the current user (picker source).
@@ -360,6 +485,7 @@ class PollLinkService implements PollLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
+	#[\Override]
 	public function getAvailablePolls(?string $search = null): array {
 		if ($this->isPollsAvailable() === false) {
 			return [];
@@ -456,6 +582,7 @@ class PollLinkService implements PollLinkServiceInterface {
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
 	 */
+	#[\Override]
 	public function createAndLinkPoll(LinkTarget $target, PollDraft $draft): PollLink {
 		$user = $this->runtime->userSession()->getUser() ?? throw new Exception('No user logged in');
 

@@ -32,8 +32,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Exception\HookStoppedException;
-use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolver;
-use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
+use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ListenerDeferralInterface;
 use OCA\OpenRegister\Service\Lifecycle\AutoTransitionCandidate;
 use OCA\OpenRegister\Service\Lifecycle\AutoTransitionDecider;
 use OCA\OpenRegister\Service\Lifecycle\AutoTransitionDecision;
@@ -87,9 +87,9 @@ class AutoTransitionRunnerTest extends TestCase {
 
 	private SchemaMapper&MockObject $schemaMapper;
 
-	private ListenerDeferralService&MockObject $deferral;
+	private ListenerDeferralInterface&MockObject $deferral;
 
-	private DeferredEntryObjectResolver&MockObject $resolver;
+	private DeferredEntryObjectResolverInterface&MockObject $resolver;
 
 	private TransitionEngine&MockObject $engine;
 
@@ -103,14 +103,14 @@ class AutoTransitionRunnerTest extends TestCase {
 	protected function setUp(): void {
 		$this->container = $this->createMock(ContainerInterface::class);
 		$this->schemaMapper = $this->createMock(SchemaMapper::class);
-		$this->deferral = $this->createMock(ListenerDeferralService::class);
-		$this->resolver = $this->createMock(DeferredEntryObjectResolver::class);
+		$this->deferral = $this->createMock(ListenerDeferralInterface::class);
+		$this->resolver = $this->createMock(DeferredEntryObjectResolverInterface::class);
 		$this->engine = $this->createMock(TransitionEngine::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->container->method('get')->willReturnCallback(
 			function (string $id): object {
-				if ($id === DeferredEntryObjectResolver::class) {
+				if ($id === DeferredEntryObjectResolverInterface::class) {
 					return $this->resolver;
 				}
 

@@ -92,6 +92,7 @@ class SourceRecordRecomputeJob extends ActorForwardedJob {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
+	#[\Override]
 	protected function runDeferred(DeferredListenerContext $context): void {
 		foreach ($context->getEntries() as $entry) {
 			$masterUuid = (string)($entry['masterUuid'] ?? '');

@@ -124,39 +124,69 @@ class DuplicateController extends Controller {
 	public function index(string $register, string $schema): JSONResponse {
 		$threshold = $this->thresholdFromRequest(key: 'threshold');
 
-		$limit = (int)$this->request->getParam('limit', 20);
-		$offset = (int)$this->request->getParam('offset', 0);
-
-		if ($limit <= 0) {
-			$limit = 20;
-		}
-
-		if ($offset < 0) {
-			$offset = 0;
-		}
-
 		try {
 			$pairs = $this->duplicates->findDuplicates(
 				request: new DedupRun(register: $register, schema: $schema, matchRules: null, threshold: $threshold)
 			);
-		} catch (NotAuthorizedException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_FORBIDDEN);
-		} catch (RuntimeException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
+		} catch (NotAuthorizedException | RuntimeException $e) {
+			return $this->lookupRefusal(error: $e);
 		}
 
-		$total = count($pairs);
-		$page = array_slice($pairs, $offset, $limit);
+		return $this->pageOfPairs(pairs: $pairs);
+	}//end index()
+
+	/**
+	 * One page of candidate pairs, from the request's `limit` (default 20) and `offset` (default 0).
+	 *
+	 * @param array<int, mixed> $pairs Every candidate pair.
+	 *
+	 * @return JSONResponse `items`, `total`, `limit` and `offset`.
+	 */
+	private function pageOfPairs(array $pairs): JSONResponse {
+		$limit = (int)$this->request->getParam('limit', 20);
+		if ($limit <= 0) {
+			$limit = 20;
+		}
+
+		$offset = max(0, (int)$this->request->getParam('offset', 0));
 
 		return new JSONResponse(
 			[
-				'items' => $page,
-				'total' => $total,
+				'items' => array_slice($pairs, $offset, $limit),
+				'total' => count($pairs),
 				'limit' => $limit,
 				'offset' => $offset,
 			]
 		);
-	}//end index()
+	}//end pageOfPairs()
+
+	/**
+	 * A JSON error body carrying the exception's message.
+	 *
+	 * @param Throwable $error  The refusal.
+	 * @param int       $status The HTTP status.
+	 *
+	 * @return JSONResponse `{error: <message>}` with the given status.
+	 */
+	private function errorResponse(Throwable $error, int $status): JSONResponse {
+		return new JSONResponse(['error' => $error->getMessage()], $status);
+	}//end errorResponse()
+
+	/**
+	 * The refusal for a failed duplicate lookup: 403 when the caller may not
+	 * read the register or schema, 404 when either cannot be found.
+	 *
+	 * @param NotAuthorizedException|RuntimeException $error The failure.
+	 *
+	 * @return JSONResponse The refusal.
+	 */
+	private function lookupRefusal(NotAuthorizedException|RuntimeException $error): JSONResponse {
+		if ($error instanceof NotAuthorizedException) {
+			return $this->errorResponse(error: $error, status: Http::STATUS_FORBIDDEN);
+		}
+
+		return $this->errorResponse(error: $error, status: Http::STATUS_NOT_FOUND);
+	}//end lookupRefusal()
 
 	/**
 	 * Score an unsaved candidate against the stored objects of a
@@ -181,31 +211,40 @@ class DuplicateController extends Controller {
 	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-candidate-can-be-checked-against-the-stored-objects-before-it-is-saved
 	 */
 	public function check(string $register, string $schema): JSONResponse {
-		$candidate = $this->candidateFromRequest();
-
 		$threshold = $this->thresholdFromRequest(key: '_threshold');
 
 		try {
 			$matches = $this->duplicates->checkCandidate(
 				request: new DedupRun(register: $register, schema: $schema, threshold: $threshold),
-				candidate: $candidate
+				candidate: $this->candidateFromRequest()
 			);
-		} catch (NotAuthorizedException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_FORBIDDEN);
-		} catch (RuntimeException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
+		} catch (NotAuthorizedException | RuntimeException $e) {
+			return $this->lookupRefusal(error: $e);
 		}
 
+		return $this->matchesResponse(
+			matches: $matches,
+			run: new DedupRun(register: $register, schema: $schema, threshold: $threshold)
+		);
+	}//end check()
+
+	/**
+	 * The answer to a candidate check: the matches and the threshold they were scored against.
+	 *
+	 * @param array<int, mixed> $matches The candidate's matches.
+	 * @param DedupRun          $run     A fresh run for the same register, schema and threshold.
+	 *
+	 * @return JSONResponse `matches`, `total` and `threshold`.
+	 */
+	private function matchesResponse(array $matches, DedupRun $run): JSONResponse {
 		return new JSONResponse(
 			[
 				'matches' => $matches,
 				'total' => count($matches),
-				'threshold' => $this->duplicates->effectiveThreshold(
-					request: new DedupRun(register: $register, schema: $schema, threshold: $threshold)
-				),
+				'threshold' => $this->duplicates->effectiveThreshold(request: $run),
 			]
 		);
-	}//end check()
+	}//end matchesResponse()
 
 	/**
 	 * The posted body, with the routing keys and every control removed.
@@ -289,12 +328,9 @@ class DuplicateController extends Controller {
 	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-reviewed-pair-is-recorded-as-not-a-duplicate-and-stops-being-offered-req-dmd-003
 	 */
 	public function dismiss(string $register, string $schema): JSONResponse {
-		$objectA = (string)$this->request->getParam('objectA', '');
-		$objectB = (string)$this->request->getParam('objectB', '');
 		$reason = (string)$this->request->getParam('reason', '');
 
-		[$registerSlug, $schemaSlug] = $this->duplicates->dismissalScope(register: $register, schema: $schema);
-		$pair = new ReviewedPair(first: $objectA, second: $objectB, registerSlug: $registerSlug, schemaSlug: $schemaSlug);
+		$pair    = $this->requestedPair(register: $register, schema: $schema);
 		$refusal = $this->dismissRefusal(pair: $pair);
 		if ($refusal !== null) {
 			return $refusal;
@@ -399,26 +435,13 @@ class DuplicateController extends Controller {
 	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-reviewed-pair-is-recorded-as-not-a-duplicate-and-stops-being-offered-req-dmd-003
 	 */
 	public function undismiss(string $register, string $schema): JSONResponse {
-		$objectA = (string)$this->request->getParam('objectA', '');
-		$objectB = (string)$this->request->getParam('objectB', '');
-
-		if ($objectA === '' || $objectB === '') {
-			return new JSONResponse(
-				['error' => 'A reversal needs two objects.'],
-				Http::STATUS_BAD_REQUEST
-			);
+		$refusal = $this->undismissRefusal(register: $register, schema: $schema);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
-		if ($this->mayDismiss(register: $register, schema: $schema) === false) {
-			return new JSONResponse(
-				['error' => 'You are not in a group this schema allows to dismiss duplicate pairs.'],
-				Http::STATUS_FORBIDDEN
-			);
-		}
-
-		[$registerSlug, $schemaSlug] = $this->duplicates->dismissalScope(register: $register, schema: $schema);
 		$row = $this->dismissals->undismiss(
-			pair: new ReviewedPair(first: $objectA, second: $objectB, registerSlug: $registerSlug, schemaSlug: $schemaSlug),
+			pair: $this->requestedPair(register: $register, schema: $schema),
 			reversedBy: ((string)($this->session->userSession->getUser()?->getUID() ?? ''))
 		);
 
@@ -428,6 +451,48 @@ class DuplicateController extends Controller {
 
 		return new JSONResponse($row);
 	}//end undismiss()
+
+	/**
+	 * Why a reversal is refused: an object is missing from the request (400),
+	 * or the caller is in none of the schema's dismiss groups (403).
+	 *
+	 * @param string $register Register reference.
+	 * @param string $schema   Schema reference.
+	 *
+	 * @return JSONResponse|null The refusal, or null when the reversal may proceed.
+	 */
+	private function undismissRefusal(string $register, string $schema): ?JSONResponse {
+		$objectA = (string)$this->request->getParam('objectA', '');
+		$objectB = (string)$this->request->getParam('objectB', '');
+		if ($objectA === '' || $objectB === '') {
+			return new JSONResponse(['error' => 'A reversal needs two objects.'], Http::STATUS_BAD_REQUEST);
+		}
+
+		if ($this->mayDismiss(register: $register, schema: $schema) === false) {
+			return $this->notInADismissGroup();
+		}
+
+		return null;
+	}//end undismissRefusal()
+
+	/**
+	 * The pair named by the request's `objectA` and `objectB`, in the register's and schema's dismissal scope.
+	 *
+	 * @param string $register Register reference.
+	 * @param string $schema   Schema reference.
+	 *
+	 * @return ReviewedPair The two uuids with the register and schema slugs.
+	 */
+	private function requestedPair(string $register, string $schema): ReviewedPair {
+		[$registerSlug, $schemaSlug] = $this->duplicates->dismissalScope(register: $register, schema: $schema);
+
+		return new ReviewedPair(
+			first: (string)$this->request->getParam('objectA', ''),
+			second: (string)$this->request->getParam('objectB', ''),
+			registerSlug: $registerSlug,
+			schemaSlug: $schemaSlug
+		);
+	}//end requestedPair()
 
 	/**
 	 * Whether the caller is in a group the schema allows to dismiss pairs.
@@ -546,6 +611,27 @@ class DuplicateController extends Controller {
 	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
 	 */
 	public function nearDuplicates(): JSONResponse {
+		$refusal = $this->nearDuplicatesRefusal();
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		try {
+			$found = $this->textGroupsFromRequest();
+		} catch (InvalidArgumentException $e) {
+			return $this->errorResponse(error: $e, status: Http::STATUS_BAD_REQUEST);
+		}
+
+		return new JSONResponse(['groups' => $found['groups'], 'notCompared' => $found['notCompared']]);
+	}//end nearDuplicates()
+
+	/**
+	 * Why a near-duplicate request is refused: no signed-in user (401), or no
+	 * near-duplicate scope in this installation (503).
+	 *
+	 * @return JSONResponse|null The refusal, or null when the request may proceed.
+	 */
+	private function nearDuplicatesRefusal(): ?JSONResponse {
 		if ($this->session->userSession->getUser() === null) {
 			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
@@ -554,19 +640,27 @@ class DuplicateController extends Controller {
 			return new JSONResponse(['error' => 'Near-duplicate detection is not available'], Http::STATUS_SERVICE_UNAVAILABLE);
 		}
 
-		try {
-			$fileIds = $this->nearDuplicates->readableFileIds(
-				objectIds: $this->listParam(key: 'objectIds', ints: false),
-				folderId: $this->folderIdParam(),
-				fileIds: $this->listParam(key: 'fileIds', ints: true)
-			);
-			$found   = $this->duplicates->findTextGroups(fileIds: $fileIds, threshold: $this->thresholdFromRequest(key: 'threshold'));
-		} catch (InvalidArgumentException $e) {
-			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
-		}
+		return null;
+	}//end nearDuplicatesRefusal()
 
-		return new JSONResponse(['groups' => $found['groups'], 'notCompared' => $found['notCompared']]);
-	}//end nearDuplicates()
+	/**
+	 * The near-identical text groups among the files the request names and the caller may read.
+	 *
+	 * Reached only after nearDuplicatesRefusal(), so the scope is present.
+	 *
+	 * @return array{groups: list<mixed>, notCompared: list<mixed>} The groups and the files not compared.
+	 *
+	 * @throws InvalidArgumentException When a parameter is malformed or the scope is refused.
+	 */
+	private function textGroupsFromRequest(): array {
+		$fileIds = $this->nearDuplicates?->readableFileIds(
+			objectIds: $this->listParam(key: 'objectIds', ints: false),
+			folderId: $this->folderIdParam(),
+			fileIds: $this->listParam(key: 'fileIds', ints: true)
+		) ?? [];
+
+		return $this->duplicates->findTextGroups(fileIds: $fileIds, threshold: $this->thresholdFromRequest(key: 'threshold'));
+	}//end textGroupsFromRequest()
 
 	/**
 	 * A list request parameter, given as `key[]=a&key[]=b` or as `key=a,b`.
@@ -579,6 +673,33 @@ class DuplicateController extends Controller {
 	 * @throws InvalidArgumentException When a file id is not a positive integer.
 	 */
 	private function listParam(string $key, bool $ints): array {
+		$values = [];
+		foreach ($this->rawListParam(key: $key) as $value) {
+			if (is_scalar($value) === false || trim((string)$value) === '') {
+				continue;
+			}
+
+			$value = trim((string)$value);
+			if ($ints === true) {
+				$value = $this->fileIdValue(key: $key, value: $value);
+			}
+
+			$values[] = $value;
+		}
+
+		return $values;
+	}//end listParam()
+
+	/**
+	 * A list request parameter as given: an array, or a comma-separated string split on its commas.
+	 *
+	 * @param string $key The parameter.
+	 *
+	 * @return array<mixed> The raw values.
+	 *
+	 * @throws InvalidArgumentException When the parameter is neither a list nor a string.
+	 */
+	private function rawListParam(string $key): array {
 		$raw = $this->request->getParam($key, []);
 		if (is_string($raw) === true) {
 			$raw = explode(',', $raw);
@@ -588,27 +709,26 @@ class DuplicateController extends Controller {
 			throw new InvalidArgumentException($key.' must be a list');
 		}
 
-		$values = [];
-		foreach ($raw as $value) {
-			if (is_scalar($value) === false || trim((string)$value) === '') {
-				continue;
-			}
+		return $raw;
+	}//end rawListParam()
 
-			$value = trim((string)$value);
-			if ($ints === false) {
-				$values[] = $value;
-				continue;
-			}
-
-			if (ctype_digit($value) === false || (int)$value <= 0) {
-				throw new InvalidArgumentException($key.' must hold file ids');
-			}
-
-			$values[] = (int)$value;
+	/**
+	 * One trimmed list value read as a file id.
+	 *
+	 * @param string $key   The parameter, for the error message.
+	 * @param string $value The trimmed, non-empty value.
+	 *
+	 * @return int The file id.
+	 *
+	 * @throws InvalidArgumentException When the value is not a positive integer.
+	 */
+	private function fileIdValue(string $key, string $value): int {
+		if (ctype_digit($value) === false || (int)$value <= 0) {
+			throw new InvalidArgumentException($key.' must hold file ids');
 		}
 
-		return $values;
-	}//end listParam()
+		return (int)$value;
+	}//end fileIdValue()
 
 	/**
 	 * The `folderId` request parameter, or null when it is absent.

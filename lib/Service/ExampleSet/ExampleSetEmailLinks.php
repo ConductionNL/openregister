@@ -88,6 +88,7 @@ class ExampleSetEmailLinks extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-link-mail-to-its-objects
 	 */
+	#[\Override]
 	public function part(): string {
 		return 'emailLinks';
 	}//end part()
@@ -99,6 +100,7 @@ class ExampleSetEmailLinks extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-link-mail-to-its-objects
 	 */
+	#[\Override]
 	public function noun(): string {
 		return 'email link';
 	}//end noun()
@@ -113,6 +115,7 @@ class ExampleSetEmailLinks extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-link-mail-to-its-objects
 	 */
+	#[\Override]
 	public function refusal(array $data, array $users): string {
 		$rules = new ExampleSetFieldRules();
 		return $rules->firstRefusal(
@@ -222,6 +225,7 @@ class ExampleSetEmailLinks extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-link-mail-to-its-objects
 	 */
+	#[\Override]
 	public function write(ExampleSetRow $row): array {
 		$data = $row->data;
 		$object = $this->objectOfRow(container: $this->container, uuid: (string) $data['object']);
@@ -322,6 +326,7 @@ class ExampleSetEmailLinks extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-link-mail-to-its-objects
 	 */
+	#[\Override]
 	public function lost(array $entry): bool {
 		try {
 			return $this->links()->isSeeded(kind: 'email', linkId: (string) $entry['id']) === false;
@@ -339,6 +344,7 @@ class ExampleSetEmailLinks extends ExampleSetEngineRows {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-link-mail-to-its-objects
 	 */
+	#[\Override]
 	public function revert(array $entry): string {
 		try {
 			$this->links()->unseed(kind: 'email', linkId: (string) $entry['id']);

@@ -66,6 +66,7 @@ class ImportFlowRegister extends AbstractRegisterImportStep {
 	 *
 	 * @spec openspec/specs/flow-store/spec.md
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Import OpenRegister flow register (flows register + flow schema)';
 	}//end getName()

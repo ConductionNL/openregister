@@ -59,6 +59,7 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Service\Object\RenderRuntime
  * @uses \OCA\OpenRegister\Service\Object\RenderTranslations
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ComputedPass
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class RenderObjectReadTimeStepsTest extends TestCase {
 

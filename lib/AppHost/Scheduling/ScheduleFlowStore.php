@@ -99,6 +99,7 @@ class ScheduleFlowStore implements ScheduleFlowStoreInterface {
 	 *
 	 * @spec openspec/specs/apphost-scheduling/spec.md
 	 */
+	#[\Override]
 	public function hasFlowsNamedFor(string $slug): bool {
 		$selection = new FlowSelection(app: Flow::APP_MANIFEST_SCHEDULE);
 		foreach ($this->mapper->findAllFlows(selection: $selection, query: new ListQuery(limit: self::PAGE)) as $flow) {

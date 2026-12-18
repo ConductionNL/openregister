@@ -82,6 +82,7 @@ class DestructionListRepository implements DestructionListRepositoryInterface {
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
+	#[\Override]
 	public function isConfigured(): bool {
 		try {
 			$settings = $this->settingsHandler->getArchivalSettingsOnly();
@@ -105,6 +106,7 @@ class DestructionListRepository implements DestructionListRepositoryInterface {
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
+	#[\Override]
 	public function findLists(?array $statuses = null): array {
 		try {
 			return $this->listsInScope(statuses: $statuses);
@@ -180,6 +182,7 @@ class DestructionListRepository implements DestructionListRepositoryInterface {
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
+	#[\Override]
 	public function find(string $uuid): ?ObjectEntity {
 		try {
 			return $this->mappers->objectReader->findUnscoped(identifier: $uuid);
@@ -206,6 +209,7 @@ class DestructionListRepository implements DestructionListRepositoryInterface {
 	 *
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 */
+	#[\Override]
 	public function findCertificates(?string $listUuid = null): array {
 		$results = [];
 		$missing = [];
@@ -285,6 +289,7 @@ class DestructionListRepository implements DestructionListRepositoryInterface {
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
+	#[\Override]
 	public function save(ObjectEntity $list, array $listData): void {
 		$list->setObject($listData);
 

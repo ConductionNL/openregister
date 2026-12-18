@@ -21,6 +21,9 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Controller\PersonalTokenGrantsController;
+use OCA\OpenRegister\Controller\Support\PersonalTokenGrantCallers;
+use OCA\OpenRegister\Controller\Support\PersonalTokenGrantIssuing;
+use OCA\OpenRegister\Controller\Support\PersonalTokenGrantPreviewing;
 use OCA\OpenRegister\Controller\Support\PersonalTokenGrantsServices;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\Authorization\TokenGrantCeiling;
@@ -39,6 +42,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(PersonalTokenGrantsController::class)]
 #[UsesClass(PersonalTokenGrantsServices::class)]
 #[UsesClass(PersonalTokenActor::class)]
@@ -47,6 +51,9 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrant::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantReach::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantTerms::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\PersonalTokenGrantCallers::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\PersonalTokenGrantIssuing::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\PersonalTokenGrantPreviewing::class)]
 final class PersonalTokenGrantsControllerTailTest extends TestCase {
 
 	private function controller(PersonalTokenGrantStore $store, array $params = []): PersonalTokenGrantsController {
@@ -60,10 +67,8 @@ final class PersonalTokenGrantsControllerTailTest extends TestCase {
 
 		$services = new PersonalTokenGrantsServices(
 			store: $store,
-			binder: $this->createMock(PersonalTokenGrantBinder::class),
-			source: $this->createMock(TokenGrantSource::class),
-			validator: $this->createMock(TokenGrantValidator::class),
-			catalogue: $this->createMock(PermissionCatalogueInterface::class)
+			callers: new PersonalTokenGrantCallers(binder: $this->createMock(PersonalTokenGrantBinder::class), source: $this->createMock(TokenGrantSource::class)),
+			issuing: new PersonalTokenGrantIssuing(validator: $this->createMock(TokenGrantValidator::class), catalogue: $this->createMock(PermissionCatalogueInterface::class))
 		);
 
 		return new PersonalTokenGrantsController($request, $session, $services, new TokenGrantCeiling());

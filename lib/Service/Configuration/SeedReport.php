@@ -108,6 +108,26 @@ final class SeedReport implements SeedOutcomeInterface {
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public static function fileFromResult(string $file, array $result): array {
+		$counts = self::countsFromResult(result: $result);
+
+		return [
+			'file'     => $file,
+			'status'   => self::fileStatus(counts: $counts),
+			'counts'   => $counts,
+			'failures' => self::failuresFromResult(file: $file, result: $result),
+		];
+	}//end fileFromResult()
+
+	/**
+	 * The failures an import result names: each rejected schema and object, and
+	 * one line for the registers it skipped.
+	 *
+	 * @param string               $file   The file name.
+	 * @param array<string, mixed> $result What the import returned.
+	 *
+	 * @return array<int, array<string, string>> The failure entries.
+	 */
+	private static function failuresFromResult(string $file, array $result): array {
 		$failures = [];
 		foreach (($result['failed']['schemas'] ?? []) as $schema) {
 			// A schema rejected for lacking a slug is named by its key in the file.
@@ -133,23 +153,28 @@ final class SeedReport implements SeedOutcomeInterface {
 			);
 		}
 
-		$failedSchemas  = max(count($result['failed']['schemas'] ?? []), (int)($result['skipped']['schemas'] ?? 0));
-		$failedObjects  = count($result['failed']['objects'] ?? []);
-		$skippedObjects = (int)($result['unchanged']['objects'] ?? 0) + max(0, (int)($result['skipped']['objects'] ?? 0) - $failedObjects);
+		return $failures;
+	}//end failuresFromResult()
 
-		$counts = [
+	/**
+	 * The imported, skipped and failed counts per entity of an import result.
+	 *
+	 * @param array<string, mixed> $result What the import returned.
+	 *
+	 * @return array<string, array{imported: int, skipped: int, failed: int}> The counts.
+	 */
+	private static function countsFromResult(array $result): array {
+		$failedRegisters = (int)($result['skipped']['registers'] ?? 0);
+		$failedSchemas   = max(count($result['failed']['schemas'] ?? []), (int)($result['skipped']['schemas'] ?? 0));
+		$failedObjects   = count($result['failed']['objects'] ?? []);
+		$skippedObjects  = (int)($result['unchanged']['objects'] ?? 0) + max(0, (int)($result['skipped']['objects'] ?? 0) - $failedObjects);
+
+		return [
 			'registers' => ['imported' => count($result['registers'] ?? []), 'skipped' => 0, 'failed' => $failedRegisters],
 			'schemas'   => ['imported' => count($result['schemas'] ?? []), 'skipped' => 0, 'failed' => $failedSchemas],
 			'objects'   => ['imported' => count($result['objects'] ?? []), 'skipped' => $skippedObjects, 'failed' => $failedObjects],
 		];
-
-		return [
-			'file'     => $file,
-			'status'   => self::fileStatus(counts: $counts),
-			'counts'   => $counts,
-			'failures' => $failures,
-		];
-	}//end fileFromResult()
+	}//end countsFromResult()
 
 	/**
 	 * The entry for a file refused before it was read.

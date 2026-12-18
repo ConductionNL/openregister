@@ -15,7 +15,9 @@ jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: jest.fn() }))
 jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, text, vars) => `t:${text}${vars ? JSON.stringify(vars) : ''}`,
 }))
-jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => `/index.php${path}` }))
+jest.mock('@nextcloud/router', () => ({
+	generateUrl: (path) => `/index.php${path}`,
+}))
 jest.mock('@nextcloud/vue', () => mockLibrary())
 // The dialog mixes <script setup> with <script>; under vue3-jest the template
 // reads the library components through the `vue` module.
@@ -27,7 +29,9 @@ jest.mock('vue', () => ({
 }))
 jest.mock('vue-material-design-icons/Export.vue', () => mockModule('Export'))
 jest.mock('../../components/shared/BusyButton.vue', () => mockModule('BusyButton'))
-jest.mock('../../components/shared/CloseCancelButton.vue', () => mockModule('CloseCancelButton'))
+jest.mock('../../components/shared/CloseCancelButton.vue', () =>
+	mockModule('CloseCancelButton'),
+)
 jest.mock('../../store/store.js', () => {
 	const { reactive } = jest.requireActual('vue')
 	return {
@@ -37,7 +41,9 @@ jest.mock('../../store/store.js', () => {
 	}
 })
 
-const { navigationStore, registerStore, schemaStore } = jest.requireMock('../../store/store.js')
+const { navigationStore, registerStore, schemaStore } = jest.requireMock(
+	'../../store/store.js',
+)
 
 /**
  * Library stand-ins: every named export is a stub of that name.
@@ -83,8 +89,14 @@ function mockStub(name) {
 		render() {
 			const attrs = Object.fromEntries(
 				Object.entries(this.$attrs)
-					.filter(([key, value]) => !/^on[A-Z]/.test(key) && typeof value !== 'function')
-					.map(([key, value]) => [key, typeof value === 'object' ? JSON.stringify(value) : value]),
+					.filter(
+						([key, value]) =>
+							!/^on[A-Z]/.test(key) && typeof value !== 'function',
+					)
+					.map(([key, value]) => [
+						key,
+						typeof value === 'object' ? JSON.stringify(value) : value,
+					]),
 			)
 			const slots = Object.entries(this.$slots).map(([slot, fn]) =>
 				render('section', { 'data-slot': slot }, fn()),
@@ -117,7 +129,11 @@ beforeEach(() => {
 	window.URL.revokeObjectURL = jest.fn()
 	links = []
 	jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function () {
-		links.push({ href: this.href, download: this.download, attached: document.body.contains(this) })
+		links.push({
+			href: this.href,
+			download: this.download,
+			attached: document.body.contains(this),
+		})
 	})
 })
 
@@ -135,7 +151,9 @@ describe('ExportRegister mounted', () => {
 		const wrapper = open()
 		// NcDialog's heading is its `name`: a `title` is not shown, and an id
 		// passed as the name is what a user would read as the heading.
-		expect(wrapper.findComponent({ name: 'NcDialog' }).attributes('name')).toBe('t:Export objects')
+		expect(wrapper.findComponent({ name: 'NcDialog' }).attributes('name')).toBe(
+			't:Export objects',
+		)
 		expect(wrapper.get('.formContainer p').text()).toBe(
 			't:Export "{schema}" objects from "{register}"{"schema":"Person","register":"People"}',
 		)
@@ -156,7 +174,9 @@ describe('ExportRegister mounted', () => {
 	it('says Unknown for a missing register or schema', () => {
 		registerStore.registerItem = null
 		schemaStore.schemaItem = {}
-		expect(open().get('.formContainer p').text()).toContain('{"schema":"t:Unknown","register":"t:Unknown"}')
+		expect(open().get('.formContainer p').text()).toContain(
+			'{"schema":"t:Unknown","register":"t:Unknown"}',
+		)
 	})
 
 	it('refuses to export without both ids and shows why', async () => {
@@ -165,16 +185,23 @@ describe('ExportRegister mounted', () => {
 		await exportButton(wrapper).vm.$emit('click')
 		await flushPromises()
 		expect(axios).not.toHaveBeenCalled()
-		expect(wrapper.findComponent({ name: 'NcNoteCard' }).text()).toBe('t:Register and schema are required')
+		expect(wrapper.findComponent({ name: 'NcNoteCard' }).text()).toBe(
+			't:Register and schema are required',
+		)
 	})
 
 	it('downloads the chosen format under the server file name and closes', async () => {
 		axios.mockResolvedValue({
 			data: 'a;b',
-			headers: { 'content-type': 'text/csv', 'content-disposition': 'attachment; filename="people.csv"' },
+			headers: {
+				'content-type': 'text/csv',
+				'content-disposition': 'attachment; filename="people.csv"',
+			},
 		})
 		const wrapper = open()
-		await wrapper.findComponent({ name: 'NcSelect' }).vm.$emit('update:modelValue', 'csv')
+		await wrapper
+			.findComponent({ name: 'NcSelect' })
+			.vm.$emit('update:modelValue', 'csv')
 		await exportButton(wrapper).vm.$emit('click')
 		await flushPromises()
 
@@ -186,7 +213,9 @@ describe('ExportRegister mounted', () => {
 		})
 		const blob = window.URL.createObjectURL.mock.calls[0][0]
 		expect(blob.type).toBe('text/csv')
-		expect(links).toEqual([{ href: 'blob:export', download: 'people.csv', attached: true }])
+		expect(links).toEqual([
+			{ href: 'blob:export', download: 'people.csv', attached: true },
+		])
 		expect(document.querySelector('a[download]')).toBeNull()
 		expect(window.URL.revokeObjectURL).toHaveBeenCalledWith('blob:export')
 		expect(navigationStore.setModal).toHaveBeenCalledWith(false)
@@ -196,7 +225,10 @@ describe('ExportRegister mounted', () => {
 
 	it('builds a file name from the slugs, date and format when the server gives none', async () => {
 		jest.useFakeTimers().setSystemTime(new Date('2026-03-04T10:00:00Z'))
-		axios.mockResolvedValue({ data: 'x', headers: { 'content-type': 'application/vnd.ms-excel' } })
+		axios.mockResolvedValue({
+			data: 'x',
+			headers: { 'content-type': 'application/vnd.ms-excel' },
+		})
 		const wrapper = open()
 		await exportButton(wrapper).vm.$emit('click')
 		await flushPromises()
@@ -206,9 +238,31 @@ describe('ExportRegister mounted', () => {
 	})
 
 	it.each([
-		[{ response: { data: { error: 'Schema has no objects' } }, message: 'ignored' }, 'Schema has no objects'],
+		[
+			{
+				response: { data: { error: 'Schema has no objects' } },
+				message: 'ignored',
+			},
+			'Schema has no objects',
+		],
 		[{ message: 'Network Error' }, 'Network Error'],
 		[{}, 't:Failed to export objects'],
+		[
+			{
+				response: {
+					data: { text: async () => '{"message":"No office server"}' },
+				},
+				message: 'ignored',
+			},
+			'No office server',
+		],
+		[
+			{
+				response: { data: { text: async () => 'not json' } },
+				message: 'Request failed',
+			},
+			'Request failed',
+		],
 	])('shows why the export failed %#', async (failure, message) => {
 		axios.mockRejectedValue(Object.assign(new Error(), failure))
 		const wrapper = open()
@@ -221,7 +275,9 @@ describe('ExportRegister mounted', () => {
 
 	it('cancel closes the dialog and resets the format', async () => {
 		const wrapper = open()
-		await wrapper.findComponent({ name: 'NcSelect' }).vm.$emit('update:modelValue', 'csv')
+		await wrapper
+			.findComponent({ name: 'NcSelect' })
+			.vm.$emit('update:modelValue', 'csv')
 		wrapper.findComponent({ name: 'CloseCancelButton' }).vm.$emit('click')
 		expect(navigationStore.setModal).toHaveBeenCalledWith(false)
 		expect(wrapper.vm.exportFormat).toBe('excel')

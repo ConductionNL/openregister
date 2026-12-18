@@ -123,4 +123,28 @@ class ObjectIndexBackfillTest extends TestCase {
 
 		$this->assertCount(3, $this->synced);
 	}//end testRestartIgnoresTheCursor()
+
+	public function testProgressHearsEachTableWithItsRowCount(): void {
+		$this->index->method('cursor')->willReturn('');
+		$this->index->method('syncTable')->willReturnCallback(
+			static fn (string $tableName): int => ($tableName === 'openregister_table_1_5' ? 4 : 1)
+		);
+
+		$heard = [];
+		$this->backfill()->run(progress: static function (string $tableName, int $rows) use (&$heard): void {
+			$heard[] = [$tableName, $rows];
+		});
+
+		$this->assertSame(
+			[['openregister_table_1_3', 1], ['openregister_table_1_5', 4], ['openregister_table_2_1', 1]],
+			$heard
+		);
+	}//end testProgressHearsEachTableWithItsRowCount()
+
+	public function testTheBackfillIsCompleteExactlyWhenTheIndexIsReadable(): void {
+		$this->index->method('isReadable')->willReturnOnConsecutiveCalls(false, true);
+
+		$this->assertFalse($this->backfill()->isComplete());
+		$this->assertTrue($this->backfill()->isComplete());
+	}//end testTheBackfillIsCompleteExactlyWhenTheIndexIsReadable()
 }//end class

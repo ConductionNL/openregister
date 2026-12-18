@@ -42,6 +42,7 @@ class Version1Date20251107170000 extends SimpleMigrationStep {
 	 *
 	 * @return ISchemaWrapper|null The modified schema or null
 	 */
+	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
 		 * @var ISchemaWrapper $schema
@@ -92,6 +93,7 @@ class Version1Date20251107170000 extends SimpleMigrationStep {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function postSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		$output->info(message: '✅ Migration complete - Text extraction is now independent of SOLR');
 		$output->info(message: '   Chunks will be generated during extraction and stored for later use');

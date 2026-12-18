@@ -22,10 +22,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rbac;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ProcessRevealAuditInterface as ProcessRevealAuditPort;
+use OCA\OpenRegister\Kernel\Contracts\Core\RevealingProcess;
+
 /**
  * Runs an internal process and records, once, that it revealed audited values.
  */
-interface ProcessRevealAuditInterface {
+interface ProcessRevealAuditInterface extends ProcessRevealAuditPort {
 	/**
 	 * Run the operation as the named process, and record its reveals as one entry.
 	 *
@@ -36,5 +39,6 @@ interface ProcessRevealAuditInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
+	#[\Override]
 	public function run(RevealingProcess $run, callable $operation): mixed;
 }//end interface

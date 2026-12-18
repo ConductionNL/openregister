@@ -67,7 +67,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Relation\RelationTypeResolver
  * @uses \OCA\OpenRegister\Service\SystemOperationContext
  * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Db\Schema\PropertyAuthorization
+ * @uses \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
  * @uses \OCA\OpenRegister\Kernel\Contracts\RenderSelection
  * @uses \OCA\OpenRegister\Service\Archival\ArchivalDecisionSources
  * @uses \OCA\OpenRegister\Service\Archival\ArchivalText
@@ -97,6 +97,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
  * @uses \OCA\OpenRegister\Service\Relation\RelationPropertyShape
+ * @uses \OCA\OpenRegister\Service\Object\LanguageMetaSubject
  */
 class RenderObjectInverseReadCheckTest extends TestCase {
 	private const PARENT = '11111111-1111-4111-8111-111111111111';
@@ -288,7 +289,7 @@ class RenderObjectInverseReadCheckTest extends TestCase {
 		$this->mapper->method('findByRelationBatchInSchema')->willReturn($this->children());
 		$renderer = $this->renderer('2');
 
-		$rendered = $renderer->renderEntities(entities: [$this->object(self::PARENT, '1', ['name' => 'parent'])], _extend: ['children']);
+		$rendered = $renderer->renderRows(entities: [$this->object(self::PARENT, '1', ['name' => 'parent'])], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: ['children']));
 
 		$this->assertCount(1, $rendered[0]->getObject()['children']);
 		$this->assertArrayNotHasKey(self::CLOSED, $renderer->getObjectsCache());
@@ -303,11 +304,7 @@ class RenderObjectInverseReadCheckTest extends TestCase {
 	public function testATrustedPageReadKeepsEveryObject(): void {
 		$this->mapper->method('findByRelationBatchInSchema')->willReturn($this->children());
 
-		$rendered = $this->renderer('2')->renderEntities(
-			entities: [$this->object(self::PARENT, '1', ['name' => 'parent'])],
-			_extend: ['children'],
-			_rbac: false
-		);
+		$rendered = $this->renderer('2')->renderRows(entities: [$this->object(self::PARENT, '1', ['name' => 'parent'])], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: ['children']), _rbac: false);
 
 		$this->assertCount(2, $rendered[0]->getObject()['children']);
 	}
@@ -328,7 +325,7 @@ class RenderObjectInverseReadCheckTest extends TestCase {
 
 		$this->renderedChildren($renderer, false);
 		$renderer->clearCache();
-		$renderer->renderEntities(entities: [$this->object(self::PARENT, '1', ['name' => 'parent'])], _extend: ['children']);
+		$renderer->renderRows(entities: [$this->object(self::PARENT, '1', ['name' => 'parent'])], selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: ['children']));
 
 		$this->assertArrayNotHasKey(self::CLOSED, $renderer->getObjectsCache());
 	}

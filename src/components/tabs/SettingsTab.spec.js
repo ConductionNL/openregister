@@ -23,7 +23,9 @@ describe('SettingsTab', () => {
 			slots: {
 				default: () => [
 					h(AppTab, { title: 'Other' }, () => 'other panel'),
-					h(SettingsTab, null, () => h('div', { class: 'form-editor' }, 'settings panel')),
+					h(SettingsTab, null, () =>
+						h('div', { class: 'form-editor' }, 'settings panel'),
+					),
 				],
 			},
 		})

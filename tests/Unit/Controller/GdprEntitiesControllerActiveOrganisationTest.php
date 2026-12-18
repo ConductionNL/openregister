@@ -47,10 +47,11 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\Organisation
  * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
  * @uses \OCA\OpenRegister\Controller\Support\GdprEntitiesControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\GdprEntitiesDomain
+ * @covers \OCA\OpenRegister\Controller\Support\GdprEntitiesDomain
  * @uses \OCA\OpenRegister\Controller\Support\GdprEntitiesMappers
  * @uses \OCA\OpenRegister\Controller\Support\GdprEntitiesPlatform
  * @uses \OCA\OpenRegister\Controller\Support\OrganisationScopeFilter
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class GdprEntitiesControllerActiveOrganisationTest extends TestCase {
 	/** @var list<array{id: int, organisation: string, type: string, category: string, value: string}> */

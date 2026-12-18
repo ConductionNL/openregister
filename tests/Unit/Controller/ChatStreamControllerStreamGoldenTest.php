@@ -42,6 +42,7 @@ use Throwable;
 
 /**
  * Serves a fixed request body on php://input.
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ChatStreamGoldenInput {
 	/** @var string The body php://input returns. */
@@ -128,6 +129,7 @@ class GoldenChatStreamController extends ChatStreamController {
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Mcp\Service\Chat\StreamYieldChannels
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ChatMessageRequest
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Value\NewConversation
  */
 class ChatStreamControllerStreamGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/chat-stream-golden.json';

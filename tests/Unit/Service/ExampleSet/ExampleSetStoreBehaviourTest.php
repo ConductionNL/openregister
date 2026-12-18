@@ -48,6 +48,7 @@ use Throwable;
 /**
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetStore
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetDraft
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetWrite
  * @uses \OCA\OpenRegister\Service\ExampleSet\ObjectCheck
  * @uses \OCA\OpenRegister\Service\Object\DraftOwner
  * @uses \OCA\OpenRegister\Service\Object\PlannedAccountsCheck
@@ -76,6 +77,7 @@ use Throwable;
  * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
  * @uses \OCA\OpenRegister\Contract\SaveActor
  * @uses \OCA\OpenRegister\Contract\SavePolicy
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ExampleSetStoreBehaviourTest extends TestCase {
 	/**

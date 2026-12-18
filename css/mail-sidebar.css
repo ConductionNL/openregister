@@ -8,7 +8,8 @@
 
 /* While the panel is open, Mail's content ends where the panel starts.
  * #content-vue is fixed and full width, so a margin alone would not shrink it. */
-body:has(.or-mail-sidebar-root:not(.or-mail-sidebar-root--idle) .or-mail-sidebar) #content-vue.app-mail {
+body:has(.or-mail-sidebar-root:not(.or-mail-sidebar-root--idle) .or-mail-sidebar)
+	#content-vue.app-mail {
 	width: calc(100% - var(--or-mail-panel-width, 400px)) !important;
 }
 
@@ -117,7 +118,10 @@ body:has(.or-mail-sidebar-root:not(.or-mail-sidebar-root--idle) .or-mail-sidebar
 
 /* Important: the theme's button background outranks this rule otherwise. */
 #openregister-mail-sidebar .or-mail-connections-button[aria-pressed='true'] {
-	border-color: var(--color-primary-element-light-text, var(--color-primary-element));
+	border-color: var(
+		--color-primary-element-light-text,
+		var(--color-primary-element)
+	);
 	background: var(--color-primary-element-light) !important;
 	color: var(--color-primary-element-light-text, var(--color-primary-element));
 }
@@ -128,7 +132,10 @@ body:has(.or-mail-sidebar-root:not(.or-mail-sidebar-root--idle) .or-mail-sidebar
 	padding: 0 6px;
 	box-sizing: border-box;
 	border-radius: 10px;
-	background: var(--color-primary-element-light-text, var(--color-primary-element));
+	background: var(
+		--color-primary-element-light-text,
+		var(--color-primary-element)
+	);
 	color: var(--color-primary-element-text, #fff);
 	font-size: 12px;
 	line-height: 20px;
@@ -136,7 +143,11 @@ body:has(.or-mail-sidebar-root:not(.or-mail-sidebar-root--idle) .or-mail-sidebar
 }
 
 /* Mail's subject keeps clear of the button. */
-body:has(.or-mail-sidebar-root:not(.or-mail-sidebar-root--idle) .or-mail-connections-button) #mail-thread-header-fields {
+body:has(
+		.or-mail-sidebar-root:not(.or-mail-sidebar-root--idle)
+			.or-mail-connections-button
+	)
+	#mail-thread-header-fields {
 	padding-inline-end: 190px !important;
 }
 

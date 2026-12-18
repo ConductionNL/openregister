@@ -46,7 +46,6 @@ namespace OCA\OpenRegister\Service\Hardening;
 use OCA\OpenRegister\Kernel\Contracts\AddressAllowlistsInterface;
 use DateTimeImmutable;
 use OCA\OpenRegister\Service\ApiVersion\ApiCapabilitiesService;
-use OCA\OpenRegister\Service\SecurityService;
 
 /**
  * Builds the hardening report.
@@ -97,9 +96,6 @@ class HardeningReportService implements HardeningReportServiceInterface {
 		],
 		'auth.rateLimit.windowSeconds' => ['Failures are counted over this window', 'rateLimit', 'administered', 'seconds', ''],
 		'auth.rateLimit.lockoutSeconds' => ['A lockout lasts this long', 'rateLimit', 'administered', 'seconds', ''],
-		'login.rateLimit.attempts' => ['A sign-in may fail this many times before it is locked out', 'rateLimit', 'code', 'attempts', ''],
-		'login.rateLimit.windowSeconds' => ['Sign-in failures are counted over this window', 'rateLimit', 'code', 'seconds', ''],
-		'login.lockoutSeconds' => ['A sign-in lockout lasts this long', 'rateLimit', 'code', 'seconds', ''],
 		'bruteForce.platformThrottlerEnabled' => ['Nextcloud delays a client that keeps guessing', 'bruteForce', 'platform', 'switch', ''],
 		'bruteForce.throttledSurfaces' => ['Anonymous surfaces that register a failed attempt', 'bruteForce', 'code', 'surfaces', ''],
 		'origins.allowlistEntries' => [
@@ -141,6 +137,7 @@ class HardeningReportService implements HardeningReportServiceInterface {
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
+	#[\Override]
 	public function report(): array {
 		$controls = $this->controls();
 		$failing = $this->failingIds(controls: $controls);
@@ -258,7 +255,7 @@ class HardeningReportService implements HardeningReportServiceInterface {
 	}//end sessionRows()
 
 	/**
-	 * The inbound and interactive ceilings, read from what applies them.
+	 * The inbound ceiling, read from what applies it.
 	 *
 	 * @return array<int, HardeningControl> The rows.
 	 *
@@ -273,9 +270,6 @@ class HardeningReportService implements HardeningReportServiceInterface {
 				'auth.rateLimit.attemptsPerAddress' => $authLimit['attemptsPerAddress'],
 				'auth.rateLimit.windowSeconds' => $authLimit['windowSeconds'],
 				'auth.rateLimit.lockoutSeconds' => $authLimit['lockoutSeconds'],
-				'login.rateLimit.attempts' => SecurityService::LOGIN_RATE_LIMIT_ATTEMPTS,
-				'login.rateLimit.windowSeconds' => SecurityService::LOGIN_RATE_LIMIT_WINDOW,
-				'login.lockoutSeconds' => SecurityService::LOGIN_LOCKOUT_DURATION,
 			]
 		);
 

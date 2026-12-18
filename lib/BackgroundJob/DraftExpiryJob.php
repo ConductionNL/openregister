@@ -94,6 +94,7 @@ class DraftExpiryJob extends TimedJob {
 	 *
 	 * @spec openspec/specs/form-destination/spec.md#requirement-one-background-job-must-remove-drafts-past-their-schemas-lifetime
 	 */
+	#[\Override]
 	protected function run(mixed $argument): void {
 		$counts = $this->sweptCounts();
 

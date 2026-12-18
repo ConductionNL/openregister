@@ -93,6 +93,7 @@ class TriggerObjectNode extends TriggerNodeBase implements TriggerObjectNodeInte
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-trigger-is-a-node-and-a-flow-may-carry-several
 	 */
+	#[\Override]
 	public function getId(): string {
 		return 'openregister.trigger-object';
 	}//end getId()
@@ -104,6 +105,7 @@ class TriggerObjectNode extends TriggerNodeBase implements TriggerObjectNodeInte
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-trigger-is-a-node-and-a-flow-may-carry-several
 	 */
+	#[\Override]
 	public function getDisplayName(): string {
 		return $this->l10n->t('When an object changes');
 	}//end getDisplayName()
@@ -115,6 +117,7 @@ class TriggerObjectNode extends TriggerNodeBase implements TriggerObjectNodeInte
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-trigger-is-a-node-and-a-flow-may-carry-several
 	 */
+	#[\Override]
 	public function getDescription(): string {
 		return $this->l10n->t(
 			'Start the flow when one kind of object is created, updated or deleted. '
@@ -130,6 +133,7 @@ class TriggerObjectNode extends TriggerNodeBase implements TriggerObjectNodeInte
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-trigger-is-a-node-and-a-flow-may-carry-several
 	 */
+	#[\Override]
 	public function getIcon(): string {
 		return $this->urls->imagePath('core', 'actions/play.svg');
 	}//end getIcon()
@@ -145,6 +149,7 @@ class TriggerObjectNode extends TriggerNodeBase implements TriggerObjectNodeInte
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-trigger-is-a-node-and-a-flow-may-carry-several
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function configKeys(): array {
 		return ['event', 'register', 'schema', 'scope', 'transition', 'changedFields'];
 	}//end configKeys()
@@ -157,6 +162,7 @@ class TriggerObjectNode extends TriggerNodeBase implements TriggerObjectNodeInte
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
 	 * @spec openspec/changes/archive/2026-11-30-server-hands-out-versioned-paths/tasks.md
 	 */
+	#[\Override]
 	public function configForm(): array {
 		// `scope` ({ property, value }) is a keyed structure the field vocabulary
 		// cannot describe; it stays in the JSON pane, and the help below says so.
@@ -166,34 +172,65 @@ class TriggerObjectNode extends TriggerNodeBase implements TriggerObjectNodeInte
 		);
 
 		return [
-			[
-				'key' => 'event',
-				'label' => $this->l10n->t('Event'),
-				'type' => 'select',
-				'help' => $this->l10n->t('Which change starts the flow. This '
-					. 'trigger fires on an object being created, updated or deleted.').' '.$single,
-				'required' => true,
-				'optionsFrom' => '/apps/openregister/api/v1/flow/event-catalog',
-			],
-			[
-				'key' => 'register',
-				'label' => $this->l10n->t('Register'),
-				'type' => 'select',
-				'help' => $single,
-				'required' => true,
-				'optionsFrom' => '/apps/openregister/api/v1/registers',
-			],
-			[
-				'key' => 'schema',
-				'label' => $this->l10n->t('Schema'),
-				'type' => 'select',
-				'help' => $this->l10n->t('Which objects of the register the flow is about. '
-					. 'To narrow further, set a scope (one property and one value) in the JSON pane.'),
-				'required' => true,
-				'optionsFrom' => '/apps/openregister/api/v1/schemas',
-			],
+			$this->eventField(single: $single),
+			$this->registerField(single: $single),
+			$this->schemaField(),
 		];
 	}//end configForm()
+
+	/**
+	 * The `event` field of the form.
+	 *
+	 * @param string $single The help shared by every subject field.
+	 *
+	 * @return array<string, mixed> The field description.
+	 */
+	private function eventField(string $single): array {
+		return [
+			'key' => 'event',
+			'label' => $this->l10n->t('Event'),
+			'type' => 'select',
+			'help' => $this->l10n->t('Which change starts the flow. This '
+				. 'trigger fires on an object being created, updated or deleted.').' '.$single,
+			'required' => true,
+			'optionsFrom' => '/apps/openregister/api/v1/flow/event-catalog',
+		];
+	}//end eventField()
+
+	/**
+	 * The `register` field of the form.
+	 *
+	 * @param string $single The help shared by every subject field.
+	 *
+	 * @return array<string, mixed> The field description.
+	 */
+	private function registerField(string $single): array {
+		return [
+			'key' => 'register',
+			'label' => $this->l10n->t('Register'),
+			'type' => 'select',
+			'help' => $single,
+			'required' => true,
+			'optionsFrom' => '/apps/openregister/api/v1/registers',
+		];
+	}//end registerField()
+
+	/**
+	 * The `schema` field of the form.
+	 *
+	 * @return array<string, mixed> The field description.
+	 */
+	private function schemaField(): array {
+		return [
+			'key' => 'schema',
+			'label' => $this->l10n->t('Schema'),
+			'type' => 'select',
+			'help' => $this->l10n->t('Which objects of the register the flow is about. '
+				. 'To narrow further, set a scope (one property and one value) in the JSON pane.'),
+			'required' => true,
+			'optionsFrom' => '/apps/openregister/api/v1/schemas',
+		];
+	}//end schemaField()
 
 	/**
 	 * All three keys are REQUIRED, and `event` must be one the engine fires.
@@ -212,9 +249,26 @@ class TriggerObjectNode extends TriggerNodeBase implements TriggerObjectNodeInte
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-trigger-is-a-node-and-a-flow-may-carry-several
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
+	#[\Override]
 	public function validateConfig(array $config): void {
 		$this->assertEvent(event: trim((string)($config['event'] ?? '')));
 
+		$this->assertSubject(config: $config);
+		$this->assertScope(config: $config);
+		$this->assertTransition(config: $config);
+		$this->assertChangedFields(config: $config);
+	}//end validateConfig()
+
+	/**
+	 * Refuse a trigger that does not name one register and one schema.
+	 *
+	 * @param array<string, mixed> $config The trigger config.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the register or the schema is missing.
+	 */
+	private function assertSubject(array $config): void {
 		foreach (['register', 'schema'] as $key) {
 			if (trim((string)($config[$key] ?? '')) === '') {
 				throw new InvalidArgumentException(
@@ -227,11 +281,7 @@ class TriggerObjectNode extends TriggerNodeBase implements TriggerObjectNodeInte
 				);
 			}
 		}
-
-		$this->assertScope(config: $config);
-		$this->assertTransition(config: $config);
-		$this->assertChangedFields(config: $config);
-	}//end validateConfig()
+	}//end assertSubject()
 
 	/**
 	 * A `transition` filter belongs to `object.transitioned` and holds only non-empty lists of names.
@@ -259,6 +309,19 @@ class TriggerObjectNode extends TriggerNodeBase implements TriggerObjectNodeInte
 			);
 		}
 
+		$this->assertTransitionLists(filter: $filter);
+	}//end assertTransition()
+
+	/**
+	 * Refuse a transition list that is unknown or not a list of names.
+	 *
+	 * @param array<string, mixed> $filter The `transition` filter.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When a list is unknown or malformed.
+	 */
+	private function assertTransitionLists(array $filter): void {
 		foreach ($filter as $list => $names) {
 			if (in_array($list, self::TRANSITION_LISTS, true) === false) {
 				throw new InvalidArgumentException(
@@ -268,7 +331,7 @@ class TriggerObjectNode extends TriggerNodeBase implements TriggerObjectNodeInte
 
 			$this->assertNameList(names: $names, key: 'transition.' . $list);
 		}
-	}//end assertTransition()
+	}//end assertTransitionLists()
 
 	/**
 	 * A `changedFields` list belongs to `object.updated` and names properties as strings.

@@ -14,9 +14,7 @@
   SPDX-License-Identifier: EUPL-1.2
 -->
 <template>
-	<SettingsSection
-		:name="t('openregister', 'Flows')"
-		class="flow-settings">
+	<SettingsSection :name="t('openregister', 'Flows')" class="flow-settings">
 		<p class="flow-settings__intro">
 			{{
 				t(

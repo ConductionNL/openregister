@@ -125,6 +125,7 @@ final class StructurePreservation implements JsonSerializable {
 	 *
 	 * @spec openspec/specs/tag-preserving-redaction/spec.md
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return [
 			'requested' => $this->requested,

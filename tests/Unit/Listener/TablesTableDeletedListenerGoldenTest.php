@@ -26,7 +26,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Listener;
 
 use OCA\OpenRegister\Listener\TablesTableDeletedListener;
-use OCA\OpenRegister\Service\ObjectSource\TablesSchemaSyncService;
+use OCA\OpenRegister\Kernel\Contracts\Core\TablesSchemaRetirementInterface;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
@@ -123,7 +123,7 @@ class TablesTableDeletedListenerGoldenTest extends TestCase {
 	 * @return list<string>
 	 */
 	private function dispatch(object $event, mixed $outcome = true): array {
-		$sync = $this->createMock(TablesSchemaSyncService::class);
+		$sync = $this->createMock(TablesSchemaRetirementInterface::class);
 		$sync->method('retireByTableId')->willReturnCallback(
 			function (int $tableId) use ($outcome): bool {
 				$this->retired[] = $tableId;

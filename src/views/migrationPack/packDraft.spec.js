@@ -236,16 +236,25 @@ describe('rows that share a source or a target', () => {
 
 	it('saves a reordered pack in the new order', () => {
 		const draft = draftFromStored(fixture('stackiq', 'topdesk-module.json'))
-		draft.rows = moveRow(draft.rows, 4, -1)
+		draft.rows = moveRow(draft.rows, { index: 4, delta: -1 })
 		const sources = payloadFromDraft(draft).fieldMappings.map((m) => m.source)
 		expect(sources.slice(3, 5)).toEqual(['Roepnaam', 'Nickname'])
 	})
 
 	it('leaves the order alone for a move out of range', () => {
 		const rows = [{ uid: 'a' }, { uid: 'b' }]
-		expect(moveRow(rows, 0, -1).map((r) => r.uid)).toEqual(['a', 'b'])
-		expect(moveRow(rows, 1, 1).map((r) => r.uid)).toEqual(['a', 'b'])
-		expect(moveRow(rows, 1, -1).map((r) => r.uid)).toEqual(['b', 'a'])
+		expect(moveRow(rows, { index: 0, delta: -1 }).map((r) => r.uid)).toEqual([
+			'a',
+			'b',
+		])
+		expect(moveRow(rows, { index: 1, delta: 1 }).map((r) => r.uid)).toEqual([
+			'a',
+			'b',
+		])
+		expect(moveRow(rows, { index: 1, delta: -1 }).map((r) => r.uid)).toEqual([
+			'b',
+			'a',
+		])
 	})
 })
 
@@ -429,6 +438,24 @@ describe('checking a draft before it is saved', () => {
 		expect(messages.some((m) => m.includes('not valid JSON'))).toBe(true)
 		expect(validateTransform(newTransform('concat'))).toHaveLength(1)
 		expect(validateTransform(newTransform('trim'))).toEqual([])
+	})
+
+	it('checks a fixed value as JSON, and has no checks for an unknown or inherited type name', () => {
+		expect(
+			validateTransform({
+				type: 'const',
+				valueCell: { text: '[', json: true },
+			}),
+		).toEqual(['The fixed value is not valid JSON.'])
+		expect(
+			validateTransform({
+				type: 'const',
+				valueCell: { text: '42', json: true },
+			}),
+		).toEqual([])
+		expect(validateTransform({ type: 'constructor' })).toEqual([])
+		expect(validateTransform({ type: '__proto__' })).toEqual([])
+		expect(validateTransform({})).toEqual([])
 	})
 
 	it('lets a stored yes/no table with 1 and 0 be saved unchanged', () => {

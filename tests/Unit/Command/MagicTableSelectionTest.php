@@ -93,7 +93,7 @@ class MagicTableSelectionTest extends TestCase {
 	public function testNoRegisterReferenceSelectsEveryRegister(): void {
 		$all = [$this->register([]), $this->register([])];
 		$this->registers->expects($this->exactly(2))->method('findAll')
-			->with(null, null, [], [], [], false, false)
+			->with([], false)
 			->willReturn($all);
 		$this->registers->expects($this->never())->method('find');
 

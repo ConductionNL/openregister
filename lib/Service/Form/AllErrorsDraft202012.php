@@ -37,6 +37,7 @@ final class AllErrorsDraft202012 extends Draft202012 {
 	 *
 	 * @return array<int, \Opis\JsonSchema\Parsers\KeywordParser> The parsers.
 	 */
+	#[\Override]
 	protected function getKeywordParsers(): array {
 		$parsers = parent::getKeywordParsers();
 		foreach ($parsers as $index => $parser) {

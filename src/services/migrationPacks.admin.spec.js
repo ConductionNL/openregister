@@ -2,9 +2,15 @@ import { getCurrentUser } from '@nextcloud/auth'
 import { canEditPacks } from './migrationPacks.js'
 
 jest.mock('@nextcloud/auth', () => ({ __esModule: true, getCurrentUser: jest.fn() }))
-jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn() } }))
+jest.mock('@nextcloud/axios', () => ({
+	__esModule: true,
+	default: { get: jest.fn(), post: jest.fn() },
+}))
 jest.mock('@nextcloud/router', () => ({ __esModule: true, generateUrl: (p) => p }))
-jest.mock('../views/migrationPack/l10n.js', () => ({ __esModule: true, t: (s) => s }))
+jest.mock('../views/migrationPack/l10n.js', () => ({
+	__esModule: true,
+	t: (s) => s,
+}))
 
 describe('canEditPacks', () => {
 	it('allows an administrator', () => {

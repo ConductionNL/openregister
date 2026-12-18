@@ -24,6 +24,8 @@ namespace OCA\OpenRegister\Db;
 
 use OCA\OpenRegister\Db\AuditTrail\AuditDiffStore;
 use OCA\OpenRegister\Db\AuditTrail\AuditDiffStoreInterface;
+use OCA\OpenRegister\Db\SearchTrail\SearchTrailRowsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\AuditEventsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RetainingActivityResolverInterface;
 
 /**
@@ -44,6 +46,7 @@ final class ComplianceMapperBindings {
 	 */
 	public const BINDINGS = [
 		AuditDiffStoreInterface::class              => AuditDiffStore::class,
+		AuditEventsInterface::class                 => AuditTrailMapper::class,
 		AuditTrailMapperInterface::class            => AuditTrailMapper::class,
 		AuditTrailPageQueryInterface::class         => AuditTrailPageQuery::class,
 		ContentReportMapperInterface::class         => ContentReportMapper::class,
@@ -56,6 +59,7 @@ final class ComplianceMapperBindings {
 		RetainingActivityResolverInterface::class   => VerwerkingsactiviteitMapper::class,
 		SearchTrailCleanupInterface::class          => SearchTrailMapper::class,
 		SearchTrailMapperInterface::class           => SearchTrailMapper::class,
+		SearchTrailRowsInterface::class             => SearchTrailMapper::class,
 		SubjectExportMapperInterface::class         => SubjectExportMapper::class,
 		VerwerkingsactiviteitMapperInterface::class => VerwerkingsactiviteitMapper::class,
 	];

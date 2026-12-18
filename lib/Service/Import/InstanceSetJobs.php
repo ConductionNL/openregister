@@ -27,7 +27,6 @@ use OCA\OpenRegister\BackgroundJob\ConfigurationJobHandlesInterface;
 use OCA\OpenRegister\Kernel\Contracts\RunRecordsInterface;
 use OCA\OpenRegister\Service\Exchange\EncryptedSetException;
 use OCA\OpenRegister\Service\Exchange\InstanceSetEncryption;
-use OCP\BackgroundJob\IJobList;
 use Throwable;
 
 /**
@@ -74,18 +73,12 @@ class InstanceSetJobs {
 	/**
 	 * Constructor.
 	 *
-	 * @param RunRecordsInterface    $records    The bulk job records.
-	 * @param IJobList               $jobList    The background job queue.
-	 * @param InstanceSetSerialiser  $serialiser Writes the set.
-	 * @param InstanceSetLoader      $loader     Loads the set.
-	 * @param InstanceSetEncryption|null $encryption Turns an encryption choice into what a job may carry.
+	 * @param RunRecordsInterface     $records  The bulk job records.
+	 * @param InstanceSetJobsServices $services The background job queue, the serialiser, the loader and the encryption.
 	 */
 	public function __construct(
 		private readonly RunRecordsInterface $records,
-		private readonly IJobList $jobList,
-		private readonly InstanceSetSerialiser $serialiser,
-		private readonly InstanceSetLoader $loader,
-		private readonly ?InstanceSetEncryption $encryption=null,
+		private readonly InstanceSetJobsServices $services,
 	) {
 	}//end __construct()
 
@@ -139,9 +132,10 @@ class InstanceSetJobs {
 		}
 
 		$selection = ['path' => $staged];
-		if ($this->encryption !== null && $this->encryption->isEncrypted(path: $staged) === true) {
+		if ($this->isEncryptedFile(path: $staged) === true) {
 			try {
-				$entry = $this->encryptionFor(block: $encryption, jobName: 'instance-'.$token, uid: $uid, header: $this->encryption->headerOf(path: $staged));
+				$header = $this->services->encryption->headerOf(path: $staged);
+				$entry  = $this->encryptionFor(block: $encryption, jobName: 'instance-'.$token, uid: $uid, header: $header);
 			} catch (EncryptedSetException $error) {
 				$entry = null;
 			}
@@ -156,6 +150,17 @@ class InstanceSetJobs {
 
 		return $this->queue(action: self::ACTION_LOAD, uid: $uid, selection: $selection);
 	}//end queueLoad()
+
+	/**
+	 * Whether this instance has set encryption and the staged file is an encrypted set.
+	 *
+	 * @param string $path The staged file.
+	 *
+	 * @return bool
+	 */
+	private function isEncryptedFile(string $path): bool {
+		return $this->services->encryption !== null && $this->services->encryption->isEncrypted(path: $path) === true;
+	}//end isEncryptedFile()
 
 	/**
 	 * Run a queued instance set job to its end.
@@ -228,7 +233,7 @@ class InstanceSetJobs {
 	 */
 	public function setFileOf(int $id): string {
 		$job = $this->records->find($id);
-		if ($job === null || $job['action'] !== self::ACTION_SERIALISE || $job['state'] !== RunRecordsInterface::STATE_COMPLETED) {
+		if (self::isCompletedSerialisation(job: $job) === false) {
 			throw new InvalidArgumentException('This job has not written an instance set.');
 		}
 
@@ -239,6 +244,17 @@ class InstanceSetJobs {
 
 		return $path;
 	}//end setFileOf()
+
+	/**
+	 * Whether a job record is a serialisation that ran to its end.
+	 *
+	 * @param array<string, mixed>|null $job The job record, or null when there is none.
+	 *
+	 * @return bool
+	 */
+	private static function isCompletedSerialisation(?array $job): bool {
+		return $job !== null && $job['action'] === self::ACTION_SERIALISE && $job['state'] === RunRecordsInterface::STATE_COMPLETED;
+	}//end isCompletedSerialisation()
 
 	/**
 	 * Create the running job record and queue its runner.
@@ -261,7 +277,7 @@ class InstanceSetJobs {
 			]
 		);
 
-		$this->jobList->add(ConfigurationJobHandlesInterface::INSTANCE_SET_RUNNER, ['job_id' => $job['id']]);
+		$this->services->jobList->add(ConfigurationJobHandlesInterface::INSTANCE_SET_RUNNER, ['job_id' => $job['id']]);
 
 		return $job;
 	}//end queue()
@@ -299,10 +315,10 @@ class InstanceSetJobs {
 	 */
 	private function serialisedSet(bool $encrypted): array {
 		if ($encrypted === true) {
-			return $this->serialiser->serialiseEncrypted();
+			return $this->services->serialiser->serialiseEncrypted();
 		}
 
-		return $this->serialiser->serialise();
+		return $this->services->serialiser->serialise();
 	}//end serialisedSet()
 
 	/**
@@ -323,7 +339,7 @@ class InstanceSetJobs {
 		try {
 			$text  = $this->plainText(path: $path, entry: ($job['selection']['encryption'] ?? null));
 			$set   = json_decode($text, true, 512, JSON_THROW_ON_ERROR);
-			$rows = $this->loader->load(
+			$rows = $this->services->loader->load(
 				set: (array)$set,
 				progress: function (array $rows) use ($jobId): void {
 					$this->records->save($jobId, self::counts(rows: $rows));
@@ -350,15 +366,15 @@ class InstanceSetJobs {
 	 * @return array<string, string>|null The entry.
 	 */
 	private function encryptionFor(mixed $block, string $jobName, string $uid, mixed $header): ?array {
-		if ($block === null || $block === '' || $block === []) {
+		if (in_array($block, [null, '', []], true) === true) {
 			return null;
 		}
 
-		if ($this->encryption === null) {
+		if ($this->services->encryption === null) {
 			throw new InvalidArgumentException('Encrypted instance sets are not available here.');
 		}
 
-		return $this->encryption->forJob(block: $block, jobName: $jobName, uid: $uid, fileHeader: $header);
+		return $this->services->encryption->forJob(block: $block, jobName: $jobName, uid: $uid, fileHeader: $header);
 	}//end encryptionFor()
 
 	/**
@@ -429,11 +445,11 @@ class InstanceSetJobs {
 	 * @return InstanceSetEncryption
 	 */
 	private function encryptionService(): InstanceSetEncryption {
-		if ($this->encryption === null) {
+		if ($this->services->encryption === null) {
 			throw new InvalidArgumentException('Encrypted instance sets are not available here.');
 		}
 
-		return $this->encryption;
+		return $this->services->encryption;
 	}//end encryptionService()
 
 	/**

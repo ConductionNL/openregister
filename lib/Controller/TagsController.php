@@ -37,8 +37,6 @@ use OCA\OpenRegister\Service\ObjectHandlerAccessInterface;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
-use OCP\AppFramework\Http\Attribute\AnonRateLimit;
-use OCP\AppFramework\Http\Attribute\UserRateLimit;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUserSession;
@@ -95,12 +93,10 @@ class TagsController extends Controller {
 	 * @return JSONResponse JSON response with all tags, or a 401 error
 	 *                      envelope when no user is authenticated.
 	 *
-	 * @psalm-return JSONResponse<200, list<string>, array<never, never>>|JSONResponse<401, array{error: string}, array<never, never>>
+	 * @psalm-return JSONResponse<200, list<string>, array{}>|JSONResponse<401, array{error: string}, array{}>
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-misc/tasks.md#task-4
 	 */
-	#[AnonRateLimit(limit: 120, period: 60)]
-	#[UserRateLimit(limit: 600, period: 60)]
 	public function getAllTags(): JSONResponse {
 		// @PublicPage opens this route past the group-locked app gate so a
 		// consuming app (e.g. OpenCatalogi) can populate its label picker even
@@ -151,6 +147,9 @@ class TagsController extends Controller {
 	 * @NoCSRFRequired
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-misc/tasks.md#task-4
+	 *
+	 * @no-admin-idor-exempt Guarded downstream: selectObject() resolves the object through ObjectService (read RBAC + multitenancy), 404 otherwise;
+	 *   the listing is that readable object's own tags.
 	 */
 	public function index(string $register, string $schema, string $id): JSONResponse {
 		return $this->indexForObject(ref: new ObjectRef(register: $register, schema: $schema, id: $id));

@@ -45,22 +45,47 @@ describe('DetailChartGrid', () => {
 			'Objects by size distribution',
 		])
 		expect(chartProps(wrapper)).toEqual([
-			{ type: 'line', height: '350', options: OPTIONS.auditOptions, series: [{ name: 'create', data: [1] }], labels: undefined },
-			{ type: 'pie', height: '350', options: OPTIONS.distributionOptions, series: [3, 4], labels: ['A', 'B'] },
-			{ type: 'bar', height: '350', options: OPTIONS.sizeOptions, series: [{ name: 'Objects', data: [6, 7] }], labels: undefined },
+			{
+				type: 'line',
+				height: '350',
+				options: OPTIONS.auditOptions,
+				series: [{ name: 'create', data: [1] }],
+				labels: undefined,
+			},
+			{
+				type: 'pie',
+				height: '350',
+				options: OPTIONS.distributionOptions,
+				series: [3, 4],
+				labels: ['A', 'B'],
+			},
+			{
+				type: 'bar',
+				height: '350',
+				options: OPTIONS.sizeOptions,
+				series: [{ name: 'Objects', data: [6, 7] }],
+				labels: undefined,
+			},
 		])
 	})
 
-	it.each([[{}], [null]])('draws no chart before its data is there, keeping a box of its height, for %p', (chartData) => {
-		const wrapper = mountGrid(chartData)
+	it.each([[{}], [null]])(
+		'draws no chart before its data is there, keeping a box of its height, for %p',
+		(chartData) => {
+			const wrapper = mountGrid(chartData)
 
-		expect(chartProps(wrapper)).toEqual([])
-		expect(wrapper.findAll('.chartPending')).toHaveLength(3)
-		expect(wrapper.findAll('h3')).toHaveLength(3)
-	})
+			expect(chartProps(wrapper)).toEqual([])
+			expect(wrapper.findAll('.chartPending')).toHaveLength(3)
+			expect(wrapper.findAll('h3')).toHaveLength(3)
+		},
+	)
 
 	it('draws each chart once its own data is there, and empty series as empty', () => {
-		const wrapper = mountGrid({ auditTrailActions: {}, objectsBySchema: null, objectsBySize: {} })
+		const wrapper = mountGrid({
+			auditTrailActions: {},
+			objectsBySchema: null,
+			objectsBySize: {},
+		})
 		const [audit, size] = chartProps(wrapper)
 
 		expect(audit.series).toEqual([])
@@ -68,8 +93,10 @@ describe('DetailChartGrid', () => {
 		expect(wrapper.findAll('.chartPending')).toHaveLength(1)
 	})
 
-	it('hands the line chart a plain copy of the store\'s series, so drawing it fires no second series update', () => {
-		const store = reactive({ auditTrailActions: { series: [{ name: 'create', data: [1, 2] }] } })
+	it("hands the line chart a plain copy of the store's series, so drawing it fires no second series update", () => {
+		const store = reactive({
+			auditTrailActions: { series: [{ name: 'create', data: [1, 2] }] },
+		})
 		const wrapper = mountGrid(store)
 		const [audit] = chartProps(wrapper)
 
@@ -80,12 +107,16 @@ describe('DetailChartGrid', () => {
 	})
 
 	it('copies the line series again when the store gets new chart data', async () => {
-		const store = reactive({ auditTrailActions: { series: [{ name: 'create', data: [1] }] } })
+		const store = reactive({
+			auditTrailActions: { series: [{ name: 'create', data: [1] }] },
+		})
 		const wrapper = mountGrid(store)
 
 		store.auditTrailActions = { series: [{ name: 'update', data: [5] }] }
 		await wrapper.vm.$nextTick()
 
-		expect(chartProps(wrapper)[0].series).toEqual([{ name: 'update', data: [5] }])
+		expect(chartProps(wrapper)[0].series).toEqual([
+			{ name: 'update', data: [5] },
+		])
 	})
 })

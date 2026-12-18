@@ -152,17 +152,38 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	 *
 	 * @spec openspec/specs/object-ownership/spec.md
 	 */
+	#[\Override]
 	public function claim(OwnedRecord $record, bool $cascade = false): array {
 		$actor = $this->callerUid();
 		if ($actor === null) {
 			throw new NotAuthorizedException(message: 'Sign in to take ownership of a record');
 		}
 
-		// The rules decide, not this service. Somebody the rules admit to EDIT
-		// the record may take it over, which is what lets a colleague pick up a
-		// publication without an administrator. Somebody they refuse cannot,
-		// because a handover they could perform would hand them the edit rights
-		// the refusal just withheld.
+		$this->requireMayClaim(record: $record, cascade: $cascade);
+
+		return $this->transfer(
+			record: $record,
+			handover: new OwnershipHandover(newOwner: $actor, cascade: $cascade)
+		);
+	}//end claim()
+
+	/**
+	 * Refuse a claim by somebody the rules do not admit to edit the record (or, cascading, its family).
+	 *
+	 * The rules decide, not this service. Somebody the rules admit to EDIT
+	 * the record may take it over, which is what lets a colleague pick up a
+	 * publication without an administrator. Somebody they refuse cannot,
+	 * because a handover they could perform would hand them the edit rights
+	 * the refusal just withheld.
+	 *
+	 * @param OwnedRecord $record  The record to claim.
+	 * @param bool        $cascade Whether the claim carries to the record's children.
+	 *
+	 * @return void
+	 *
+	 * @throws NotAuthorizedException When the caller may not edit the record or a child.
+	 */
+	private function requireMayClaim(OwnedRecord $record, bool $cascade): void {
 		if ($this->mayEdit(schema: $record->schema, object: $record->object) === false) {
 			throw new NotAuthorizedException(
 				message: 'Only somebody who may edit this record can take ownership of it'
@@ -172,12 +193,7 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 		if ($cascade === true) {
 			$this->requireRightOnFamily(record: $record, action: 'update');
 		}
-
-		return $this->transfer(
-			record: $record,
-			handover: new OwnershipHandover(newOwner: $actor, cascade: $cascade)
-		);
-	}//end claim()
+	}//end requireMayClaim()
 
 	/**
 	 * Require that the caller holds a verb on every child a cascade would carry.
@@ -200,27 +216,87 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 			return;
 		}
 
-		$seen = [(string)$rootUuid => true];
-		$frontier = [[(string)$rootUuid, $record->depth]];
-		while ($frontier !== []) {
-			[$uuid, $depth] = array_shift($frontier);
-			if ($depth >= self::MAX_CASCADE_DEPTH) {
-				continue;
-			}
-
-			foreach ($this->childCandidates(uuid: $uuid) as $candidate) {
-				$child = $this->wholeChild(child: $candidate);
-				$childUuid = $child?->getUuid();
-				if ($child === null || $childUuid === null || isset($seen[$childUuid]) === true || $child->getOwner() !== $owner) {
-					continue;
-				}
-
-				$seen[$childUuid] = true;
-				$this->requireRightOnChild(child: $child, action: $action);
-				$frontier[] = [$childUuid, ($depth + 1)];
-			}
+		foreach ($this->familyOf(record: $record) as $child) {
+			$this->requireRightOnChild(child: $child, action: $action);
 		}
 	}//end requireRightOnFamily()
+
+	/**
+	 * The family a cascade would carry, breadth first, each member once, up to the depth cap.
+	 *
+	 * Lazy, so a refused member stops the walk before the next one is read.
+	 *
+	 * @param OwnedRecord $record The record being handed over; its uuid and owner are known to be set.
+	 *
+	 * @return \Generator<int, ObjectEntity> The members that share the record's owner.
+	 */
+	private function familyOf(OwnedRecord $record): \Generator {
+		$rootUuid = (string)$record->object->getUuid();
+		$seen     = [$rootUuid => true];
+		$frontier = [[$rootUuid, $record->depth]];
+		while ($frontier !== []) {
+			$node = array_shift($frontier);
+			foreach ($this->sameOwnerChildren(node: $node, owner: $record->previousOwner) as $child) {
+				$childUuid = (string)$child->getUuid();
+				if (self::firstVisit(seen: $seen, uuid: $childUuid) === true) {
+					yield $child;
+					$frontier[] = [$childUuid, ($node[1] + 1)];
+				}
+			}
+		}
+	}//end familyOf()
+
+	/**
+	 * Mark a uuid as seen, and tell whether this was the first time.
+	 *
+	 * @param array<string, true> $seen The uuids seen so far; the uuid is added.
+	 * @param string              $uuid The uuid.
+	 *
+	 * @return bool True when the uuid had not been seen before.
+	 */
+	private static function firstVisit(array &$seen, string $uuid): bool {
+		if (isset($seen[$uuid]) === true) {
+			return false;
+		}
+
+		$seen[$uuid] = true;
+		return true;
+	}//end firstVisit()
+
+	/**
+	 * The whole children of one family member that carry a uuid and share the owner; none at the depth cap.
+	 *
+	 * @param array{0: string, 1: int} $node  The member's uuid and depth.
+	 * @param string|null              $owner The owner the family shares.
+	 *
+	 * @return \Generator<int, ObjectEntity> The children.
+	 */
+	private function sameOwnerChildren(array $node, ?string $owner): \Generator {
+		if ($node[1] >= self::MAX_CASCADE_DEPTH) {
+			return;
+		}
+
+		foreach ($this->childCandidates(uuid: $node[0]) as $candidate) {
+			$child = $this->wholeChild(child: $candidate);
+			if (self::isOwnedChild(child: $child, owner: $owner) === true) {
+				yield $child;
+			}
+		}
+	}//end sameOwnerChildren()
+
+	/**
+	 * Whether a child was read, carries a uuid and has the given owner.
+	 *
+	 * @param ObjectEntity|null $child The child, or null when it could not be read.
+	 * @param string|null       $owner The owner.
+	 *
+	 * @return bool
+	 *
+	 * @phpstan-assert-if-true ObjectEntity $child
+	 */
+	private static function isOwnedChild(?ObjectEntity $child, ?string $owner): bool {
+		return $child !== null && $child->getUuid() !== null && $child->getOwner() === $owner;
+	}//end isOwnedChild()
 
 	/**
 	 * Require that the caller holds a verb on one child of a cascade.
@@ -233,28 +309,56 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	 * @return void
 	 */
 	private function requireRightOnChild(ObjectEntity $child, string $action): void {
-		try {
-			$schema = $this->sources->lookup->schemaMapper->find((int)$child->getSchema());
-		} catch (Throwable $e) {
-			$schema = null;
-		}
-
-		if ($action === 'assign') {
-			if ($schema === null || $this->mayAssign(schema: $schema, object: $child) === false) {
-				throw new NotAuthorizedException(
-					message: 'Only somebody who may assign every related record can assign this record with its related records'
-				);
-			}
-
+		if ($this->holdsRightOnChild(child: $child, action: $action) === true) {
 			return;
 		}
 
-		if ($schema === null || $this->mayEdit(schema: $schema, object: $child) === false) {
+		if ($action === 'assign') {
 			throw new NotAuthorizedException(
-				message: 'Only somebody who may edit every related record can take ownership of this record with its related records'
+				message: 'Only somebody who may assign every related record can assign this record with its related records'
 			);
 		}
+
+		throw new NotAuthorizedException(
+			message: 'Only somebody who may edit every related record can take ownership of this record with its related records'
+		);
 	}//end requireRightOnChild()
+
+	/**
+	 * Whether the caller holds the verb on a child: `assign` for an assignment, edit otherwise; never when its schema cannot be read.
+	 *
+	 * @param ObjectEntity $child  The child.
+	 * @param string       $action `update` for a claim, `assign` for an assignment.
+	 *
+	 * @return bool
+	 */
+	private function holdsRightOnChild(ObjectEntity $child, string $action): bool {
+		$schema = $this->childSchema(child: $child);
+		if ($schema === null) {
+			return false;
+		}
+
+		if ($action === 'assign') {
+			return $this->mayAssign(schema: $schema, object: $child);
+		}
+
+		return $this->mayEdit(schema: $schema, object: $child);
+	}//end holdsRightOnChild()
+
+	/**
+	 * The child's schema, or null when it cannot be read.
+	 *
+	 * @param ObjectEntity $child The child.
+	 *
+	 * @return Schema|null The schema.
+	 */
+	private function childSchema(ObjectEntity $child): ?Schema {
+		try {
+			return $this->sources->lookup->schemaMapper->find((int)$child->getSchema());
+		} catch (Throwable $e) {
+			return null;
+		}
+	}//end childSchema()
 
 	/**
 	 * Assign one record to a named owner.
@@ -283,6 +387,7 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	 * @spec openspec/specs/object-ownership/spec.md
 	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function assign(OwnedRecord $record, OwnershipHandover $handover): array {
 		$this->requireAssignRight(record: $record, cascade: $handover->cascade);
 		$this->requireExistingUser(uid: $handover->newOwner);
@@ -309,16 +414,13 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	 *
 	 * @spec openspec/specs/object-ownership/spec.md
 	 */
+	#[\Override]
 	public function releaseToSystem(OwnedRecord $record): array {
 		if (SystemOperationContext::isActive() === false) {
 			throw new NotAuthorizedException(message: 'Only a system operation can hand a record to the system');
 		}
 
-		$object = $record->object;
-		$uuid = $object->getUuid();
-		if ($uuid === null || $uuid === '') {
-			throw new InvalidArgumentException('A record with no uuid cannot change hands');
-		}
+		$uuid = self::requireUuid(object: $record->object);
 
 		$system = $this->sources->systemOwner();
 		$outcome = ['uuid' => $uuid, 'previousOwner' => $record->previousOwner, 'newOwner' => $system, 'changed' => false];
@@ -326,23 +428,70 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 			return $outcome;
 		}
 
-		$before = clone $object;
-		$this->writers->ownerWriter->writeOwner(
-			table: new RegisterSchema(register: $record->register, schema: $record->schema),
-			assignment: new OwnerAssignment(objectUuid: $uuid, owner: $system)
-		);
-		$object->setOwner($system);
-		$this->writers->auditTrailMapper->createAuditTrail(old: $before, new: $object, action: self::RELEASE_AUDIT_ACTION);
-
-		$this->log->logger->info(
-			message: '[ObjectOwnershipService] A record was handed to the system',
-			context: ['uuid' => $uuid, 'previousOwner' => $record->previousOwner]
-		);
+		$this->writeSystemOwner(record: $record, system: $system);
 
 		$outcome['changed'] = true;
 
 		return $outcome;
 	}//end releaseToSystem()
+
+	/**
+	 * Write the system as the record's owner, audit it as a release and log it.
+	 *
+	 * @param OwnedRecord $record The record, its register and schema; its uuid is known to be set.
+	 * @param string      $system The system owner.
+	 *
+	 * @return void
+	 */
+	private function writeSystemOwner(OwnedRecord $record, string $system): void {
+		$object = $record->object;
+		$before = clone $object;
+		$this->writeOwnerOf(record: $record, owner: $system);
+		$this->writers->auditTrailMapper->createAuditTrail(old: $before, new: $object, action: self::RELEASE_AUDIT_ACTION);
+
+		$this->log->logger->info(
+			message: '[ObjectOwnershipService] A record was handed to the system',
+			context: ['uuid' => $object->getUuid(), 'previousOwner' => $record->previousOwner]
+		);
+	}//end writeSystemOwner()
+
+	/**
+	 * Write a new owner to the record's row and to the entity in hand.
+	 *
+	 * @param OwnedRecord $record The record, its register and schema; its uuid is known to be set.
+	 * @param string      $owner  The new owner.
+	 *
+	 * @return void
+	 */
+	private function writeOwnerOf(OwnedRecord $record, string $owner): void {
+		$this->writers->ownerWriter->writeOwner(
+			table: new RegisterSchema(register: $record->register, schema: $record->schema),
+			assignment: new OwnerAssignment(objectUuid: (string)$record->object->getUuid(), owner: $owner)
+		);
+		$record->object->setOwner($owner);
+	}//end writeOwnerOf()
+
+	/**
+	 * The record's uuid; a record with no uuid cannot be addressed.
+	 *
+	 * Refused rather than cast, because the write is keyed on the uuid: `(string)null` is the empty
+	 * string, which is a WHERE clause that matches whatever rows happen to carry an empty uuid
+	 * instead of failing.
+	 *
+	 * @param ObjectEntity $object The record.
+	 *
+	 * @return string The uuid.
+	 *
+	 * @throws InvalidArgumentException When the record carries no uuid.
+	 */
+	private static function requireUuid(ObjectEntity $object): string {
+		$uuid = $object->getUuid();
+		if ($uuid === null || $uuid === '') {
+			throw new InvalidArgumentException('A record with no uuid cannot change hands');
+		}
+
+		return $uuid;
+	}//end requireUuid()
 
 	/**
 	 * Reassign many records to one owner, in one action.
@@ -366,6 +515,7 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	 *
 	 * @spec openspec/specs/object-ownership/spec.md
 	 */
+	#[\Override]
 	public function reassign(array $identifiers, OwnershipReassignment $reassignment): array {
 		$this->requireAdmin();
 		$this->requireExistingUser(uid: $reassignment->newOwner);
@@ -394,29 +544,37 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 			$buckets[$result['bucket']][] = $result['entry'];
 		}
 
-		$transferred = $buckets['transferred'];
-		$unchanged = $buckets['unchanged'];
-		$failed = $buckets['failed'];
+		$this->logBulkReassignment(newOwner: $newOwner, buckets: $buckets);
 
+		return [
+			'newOwner' => $newOwner,
+			'transferred' => $buckets['transferred'],
+			'unchanged' => $buckets['unchanged'],
+			'failed' => $buckets['failed'],
+		];
+	}//end reassignAll()
+
+	/**
+	 * Log the totals of a bulk reassignment.
+	 *
+	 * @param string                                                     $newOwner The new owner.
+	 * @param array{transferred: array, unchanged: array, failed: array} $buckets  The per-record outcomes.
+	 *
+	 * @return void
+	 */
+	private function logBulkReassignment(string $newOwner, array $buckets): void {
 		$this->log->logger->info(
 			message: '[ObjectOwnershipService] Reassigned records in bulk',
 			context: [
 				'file' => __FILE__,
 				'line' => __LINE__,
 				'newOwner' => $newOwner,
-				'transferred' => count($transferred),
-				'unchanged' => count($unchanged),
-				'failed' => count($failed),
+				'transferred' => count($buckets['transferred']),
+				'unchanged' => count($buckets['unchanged']),
+				'failed' => count($buckets['failed']),
 			]
 		);
-
-		return [
-			'newOwner' => $newOwner,
-			'transferred' => $transferred,
-			'unchanged' => $unchanged,
-			'failed' => $failed,
-		];
-	}//end reassignAll()
+	}//end logBulkReassignment()
 
 	/**
 	 * Reassign one record of a bulk run, never throwing.
@@ -452,20 +610,15 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	 * @throws Throwable When the record cannot be found or transferred.
 	 */
 	private function reassignFound(string $identifier, OwnershipReassignment $reassignment): array {
-		$context = $this->sources->lookup->magicMapper->findAcrossAllSources(identifier: $identifier);
-		$register = $context['register'];
-		$schema = $context['schema'];
-		if (($register instanceof Register) === false || ($schema instanceof Schema) === false) {
+		$record = $this->ownedRecordFound(identifier: $identifier);
+		if ($record === null) {
 			return [
 				'bucket' => 'failed',
 				'entry' => ['identifier' => $identifier, 'reason' => 'The record has no register or schema'],
 			];
 		}
 
-		$outcome = $this->transfer(
-			record: new OwnedRecord(register: $register, schema: $schema, object: $context['object']),
-			handover: $reassignment->handover()
-		);
+		$outcome = $this->transfer(record: $record, handover: $reassignment->handover());
 
 		if ($outcome['changed'] === false) {
 			return ['bucket' => 'unchanged', 'entry' => $identifier];
@@ -473,6 +626,26 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 
 		return ['bucket' => 'transferred', 'entry' => $outcome];
 	}//end reassignFound()
+
+	/**
+	 * The record an identifier names, across all sources, or null when it has no register or schema.
+	 *
+	 * @param string $identifier The record's identifier.
+	 *
+	 * @return OwnedRecord|null The record with its register and schema.
+	 *
+	 * @throws \Throwable When the lookup fails.
+	 */
+	private function ownedRecordFound(string $identifier): ?OwnedRecord {
+		$context  = $this->sources->lookup->magicMapper->findAcrossAllSources(identifier: $identifier);
+		$register = $context['register'];
+		$schema   = $context['schema'];
+		if (($register instanceof Register) === false || ($schema instanceof Schema) === false) {
+			return null;
+		}
+
+		return new OwnedRecord(register: $register, schema: $schema, object: $context['object']);
+	}//end ownedRecordFound()
 
 	/**
 	 * Name the group that owns one record, or take the owning group away.
@@ -491,6 +664,7 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	 *
 	 * @spec openspec/specs/object-ownership/spec.md
 	 */
+	#[\Override]
 	public function setOwnerGroup(Register $register, Schema $schema, ObjectEntity $object, ?string $group): array {
 		$record = new OwnedRecord(register: $register, schema: $schema, object: $object);
 
@@ -514,6 +688,7 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	 *
 	 * @spec openspec/specs/object-ownership/spec.md
 	 */
+	#[\Override]
 	public function setOwnerGroupFor(OwnedRecord $record, ?string $group): array {
 		$object = $record->object;
 		$this->requireMayNameOwnerGroup(object: $object, group: $group);
@@ -526,13 +701,7 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 		$before = $this->groupNameOf(value: ($block[ObjectScopeResolver::OWNER_GROUP_KEY] ?? null));
 
 		$block = $this->withOwnerGroup(block: $block, group: $group);
-
-		$this->writers->authorizationWriter->writeAuthorizationBlock(
-			table: new RegisterSchema(register: $record->register, schema: $record->schema),
-			assignment: new AuthorizationAssignment(objectUuid: (string)$object->getUuid(), block: $block)
-		);
-
-		$object->setAuthorization($block);
+		$this->writeAuthorization(record: $record, block: $block);
 
 		$this->log->grantAuditor?->recordOwnerGroup(
 			object: $object,
@@ -542,6 +711,23 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 
 		return $block;
 	}//end setOwnerGroupFor()
+
+	/**
+	 * Write a record's authorization block to its table and onto the loaded object.
+	 *
+	 * @param OwnedRecord          $record The record.
+	 * @param array<string, mixed> $block  The whole authorization block.
+	 *
+	 * @return void
+	 */
+	private function writeAuthorization(OwnedRecord $record, array $block): void {
+		$this->writers->authorizationWriter->writeAuthorizationBlock(
+			table: new RegisterSchema(register: $record->register, schema: $record->schema),
+			assignment: new AuthorizationAssignment(objectUuid: (string)$record->object->getUuid(), block: $block)
+		);
+
+		$record->object->setAuthorization($block);
+	}//end writeAuthorization()
 
 	/**
 	 * Refuse an owning group that does not exist; null or '' clears and passes.
@@ -616,54 +802,63 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	 * @return array{uuid: string, previousOwner: string|null, newOwner: string, changed: bool, children: array}
 	 */
 	private function transfer(OwnedRecord $record, OwnershipHandover $handover): array {
-		$uuid = $record->object->getUuid();
-		$previousOwner = $record->previousOwner;
-		$newOwner = $handover->newOwner;
-
-		// A record with no uuid cannot be addressed. Refused rather than cast,
-		// because the write is keyed on the uuid: `(string)null` is the empty
-		// string, which is a WHERE clause that matches whatever rows happen to
-		// carry an empty uuid instead of failing.
-		if ($uuid === null || $uuid === '') {
-			throw new InvalidArgumentException('A record with no uuid cannot change hands');
-		}
+		$uuid = self::requireUuid(object: $record->object);
 
 		$handover->visit(uuid: $uuid);
 
+		$outcome = self::unchangedOutcome(record: $record, newOwner: $handover->newOwner);
+
 		// Already theirs. Reported rather than written, so a repeated call is not
 		// a second audit entry and not a second notification.
-		if ($previousOwner === $newOwner) {
-			return [
-				'uuid' => $uuid,
-				'previousOwner' => $previousOwner,
-				'newOwner' => $newOwner,
-				'changed' => false,
-				'children' => [],
-			];
+		if ($record->previousOwner === $handover->newOwner) {
+			return $outcome;
 		}
 
-		$children = $this->handOver(record: $record, handover: $handover);
+		$outcome['children'] = $this->handOver(record: $record, handover: $handover);
+		$outcome['changed']  = true;
+		$this->logHandover(outcome: $outcome);
 
+		return $outcome;
+	}//end transfer()
+
+	/**
+	 * The outcome of a transfer that has not (yet) changed anything.
+	 *
+	 * @param OwnedRecord $record   The record, with who held it; its uuid is known to be set.
+	 * @param string      $newOwner Who is to hold it.
+	 *
+	 * @return array{uuid: string, previousOwner: string|null, newOwner: string, changed: bool, children: array}
+	 */
+	private static function unchangedOutcome(OwnedRecord $record, string $newOwner): array {
+		return [
+			'uuid' => (string)$record->object->getUuid(),
+			'previousOwner' => $record->previousOwner,
+			'newOwner' => $newOwner,
+			'changed' => false,
+			'children' => [],
+		];
+	}//end unchangedOutcome()
+
+	/**
+	 * Log a record that changed hands.
+	 *
+	 * @param array{uuid: string, previousOwner: string|null, newOwner: string, changed: bool, children: array} $outcome The transfer outcome.
+	 *
+	 * @return void
+	 */
+	private function logHandover(array $outcome): void {
 		$this->log->logger->info(
 			message: '[ObjectOwnershipService] A record changed hands',
 			context: [
 				'file' => __FILE__,
 				'line' => __LINE__,
-				'uuid' => $uuid,
-				'previousOwner' => $previousOwner,
-				'newOwner' => $newOwner,
-				'children' => count($children),
+				'uuid' => $outcome['uuid'],
+				'previousOwner' => $outcome['previousOwner'],
+				'newOwner' => $outcome['newOwner'],
+				'children' => count($outcome['children']),
 			]
 		);
-
-		return [
-			'uuid' => $uuid,
-			'previousOwner' => $previousOwner,
-			'newOwner' => $newOwner,
-			'changed' => true,
-			'children' => $children,
-		];
-	}//end transfer()
+	}//end logHandover()
 
 	/**
 	 * Write the new owner, record the change, tell the previous owner, and cascade.
@@ -674,30 +869,7 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	 * @return array The per-child outcomes.
 	 */
 	private function handOver(OwnedRecord $record, OwnershipHandover $handover): array {
-		$object = $record->object;
-
-		// The state the audit entry compares against. A clone, because the entity
-		// is mutated below and the trail would otherwise diff the row against
-		// itself and record a handover that changed nothing.
-		$before = clone $object;
-
-		$this->writers->ownerWriter->writeOwner(
-			table: new RegisterSchema(register: $record->register, schema: $record->schema),
-			assignment: new OwnerAssignment(objectUuid: (string)$object->getUuid(), owner: $handover->newOwner)
-		);
-		$object->setOwner($handover->newOwner);
-
-		if ($record->previousOwner !== null && $record->previousOwner !== '') {
-			$this->guards->sharerAccess?->endViewOf(object: $object, uid: $record->previousOwner);
-		}
-
-		$this->writers->auditTrailMapper->recordChange(
-			change: new AuditedChange(
-				old: $before,
-				new: $object,
-				action: self::AUDIT_ACTION
-			)
-		);
+		$this->writeAndAuditOwner(record: $record, newOwner: $handover->newOwner);
 
 		$this->notifyPreviousOwner(record: $record, newOwner: $handover->newOwner);
 
@@ -707,6 +879,32 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 
 		return [];
 	}//end handOver()
+
+	/**
+	 * Write the new owner, end the previous owner's view, and record the change.
+	 *
+	 * @param OwnedRecord $record   The record changing hands; its uuid is known to be set.
+	 * @param string      $newOwner Who holds it now.
+	 *
+	 * @return void
+	 */
+	private function writeAndAuditOwner(OwnedRecord $record, string $newOwner): void {
+		$object = $record->object;
+
+		// The state the audit entry compares against. A clone, because the entity
+		// is mutated below and the trail would otherwise diff the row against
+		// itself and record a handover that changed nothing.
+		$before = clone $object;
+		$this->writeOwnerOf(record: $record, owner: $newOwner);
+
+		if ($record->previousOwner !== null && $record->previousOwner !== '') {
+			$this->guards->sharerAccess?->endViewOf(object: $object, uid: $record->previousOwner);
+		}
+
+		$this->writers->auditTrailMapper->recordChange(
+			change: new AuditedChange(old: $before, new: $object, action: self::AUDIT_ACTION)
+		);
+	}//end writeAndAuditOwner()
 
 	/**
 	 * Carry one transfer down to the record's children.
@@ -734,22 +932,48 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 			return [];
 		}
 
-		$cascade = new OwnershipCascade(parent: $parent, handover: $handover);
+		return $this->carryToCandidates(
+			uuid: $uuid,
+			cascade: new OwnershipCascade(parent: $parent, handover: $handover)
+		);
+	}//end cascadeToChildren()
+
+	/**
+	 * Carry a cascade to every child candidate of a record, keeping the outcomes of the transfers that happened.
+	 *
+	 * @param string           $uuid    The parent record's uuid.
+	 * @param OwnershipCascade $cascade The cascade to carry.
+	 *
+	 * @return array<int, array<string, mixed>> The outcome per child that was carried.
+	 */
+	private function carryToCandidates(string $uuid, OwnershipCascade $cascade): array {
 		$outcomes = [];
 		foreach ($this->childCandidates(uuid: $uuid) as $candidate) {
-			$child = $this->wholeChild(child: $candidate);
-			if ($child === null || $handover->carries(child: $child, previousOwner: $previousOwner) === false) {
-				continue;
-			}
-
-			$outcome = $this->carryToChild(child: $child, cascade: $cascade);
+			$outcome = $this->carryToCandidate(candidate: $candidate, cascade: $cascade);
 			if ($outcome !== null) {
 				$outcomes[] = $outcome;
 			}
 		}
 
 		return $outcomes;
-	}//end cascadeToChildren()
+	}//end carryToCandidates()
+
+	/**
+	 * Carry a handover to one candidate child; null when it is not carried or that failed (logged).
+	 *
+	 * @param ObjectEntity     $candidate The candidate from the relation lookup.
+	 * @param OwnershipCascade $cascade   The parent and the transfer run.
+	 *
+	 * @return array|null The child's outcome.
+	 */
+	private function carryToCandidate(ObjectEntity $candidate, OwnershipCascade $cascade): ?array {
+		$child = $this->wholeChild(child: $candidate);
+		if ($child === null || $cascade->handover->carries(child: $child, previousOwner: $cascade->parent->previousOwner) === false) {
+			return null;
+		}
+
+		return $this->carryToChild(child: $child, cascade: $cascade);
+	}//end carryToCandidate()
 
 	/**
 	 * Whether a parent can seed a cascade: it has a uuid and had an owner.
@@ -808,13 +1032,24 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 			return null;
 		}
 
+		return self::wholeObjectOf(found: $found);
+	}//end wholeChild()
+
+	/**
+	 * The whole object a cross-source lookup found, or null when it found none or only a partial row.
+	 *
+	 * @param array<string, mixed> $found The lookup's answer.
+	 *
+	 * @return ObjectEntity|null
+	 */
+	private static function wholeObjectOf(array $found): ?ObjectEntity {
 		$object = ($found['object'] ?? null);
 		if (($object instanceof ObjectEntity) === false || ($object instanceof PartialObjectEntity) === true) {
 			return null;
 		}
 
 		return $object;
-	}//end wholeChild()
+	}//end wholeObjectOf()
 
 	/**
 	 * Carry a handover to one child, or null when that failed (logged).
@@ -831,18 +1066,28 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 				handover: $cascade->handover
 			);
 		} catch (Throwable $e) {
-			$this->log->logger->warning(
+			$this->warn(
 				message: '[ObjectOwnershipService] Could not carry a handover to a child record',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'uuid' => $child->getUuid(),
-					'error' => $e->getMessage(),
-				]
+				context: ['uuid' => $child->getUuid(), 'error' => $e->getMessage()]
 			);
 			return null;
 		}//end try
 	}//end carryToChild()
+
+	/**
+	 * Log a warning with this file and line in its context.
+	 *
+	 * @param string               $message The message.
+	 * @param array<string, mixed> $context What else to log.
+	 *
+	 * @return void
+	 */
+	private function warn(string $message, array $context): void {
+		$this->log->logger->warning(
+			message: $message,
+			context: array_merge(['file' => __FILE__, 'line' => __LINE__], $context)
+		);
+	}//end warn()
 
 	/**
 	 * A child record with its own register and schema resolved.
@@ -877,41 +1122,74 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	 * @return void
 	 */
 	private function notifyPreviousOwner(OwnedRecord $record, string $newOwner): void {
-		$object = $record->object;
-		$previousOwner = $record->previousOwner;
-		if ($this->shouldNotify(previousOwner: $previousOwner, newOwner: $newOwner) === false) {
+		if ($this->shouldNotify(previousOwner: $record->previousOwner, newOwner: $newOwner) === false) {
 			return;
 		}
 
 		try {
-			$notification = $this->writers->notificationManager->createNotification();
-			$notification->setApp('openregister');
-			$notification->setUser($previousOwner);
-			$notification->setDateTime(new DateTime());
-			$notification->setObject('object', (string)$object->getUuid());
-			$notification->setSubject(
-				self::NOTIFICATION_SUBJECT,
-				[
-					'objectTitle' => ($object->getName() ?? (string)$object->getUuid()),
-					'objectUuid' => (string)$object->getUuid(),
-					'previousOwner' => $previousOwner,
-					'newOwner' => $newOwner,
-					'actor' => ($this->callerUid() ?? $newOwner),
-				]
-			);
-			$this->writers->notificationManager->notify($notification);
+			$this->sendHandoverNotification(record: $record, newOwner: $newOwner);
 		} catch (Throwable $e) {
-			$this->log->logger->warning(
-				message: '[ObjectOwnershipService] Could not tell the previous owner about a handover',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'uuid' => $object->getUuid(),
-					'error' => $e->getMessage(),
-				]
-			);
-		}//end try
+			$this->logNotificationFailure(object: $record->object, error: $e);
+		}
 	}//end notifyPreviousOwner()
+
+	/**
+	 * Log a handover notification that could not be sent; the handover itself stands.
+	 *
+	 * @param ObjectEntity $object The record that changed hands.
+	 * @param Throwable    $error  Why the notification failed.
+	 *
+	 * @return void
+	 */
+	private function logNotificationFailure(ObjectEntity $object, Throwable $error): void {
+		$this->log->logger->warning(
+			message: '[ObjectOwnershipService] Could not tell the previous owner about a handover',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'uuid' => $object->getUuid(),
+				'error' => $error->getMessage(),
+			]
+		);
+	}//end logNotificationFailure()
+
+	/**
+	 * Send the previous owner the handover notification.
+	 *
+	 * @param OwnedRecord $record   The record, with who held it; the previous owner is known to be set.
+	 * @param string      $newOwner Who holds it now.
+	 *
+	 * @return void
+	 */
+	private function sendHandoverNotification(OwnedRecord $record, string $newOwner): void {
+		$object = $record->object;
+		$notification = $this->writers->notificationManager->createNotification();
+		$notification->setApp('openregister');
+		$notification->setUser((string)$record->previousOwner);
+		$notification->setDateTime(new DateTime());
+		$notification->setObject('object', (string)$object->getUuid());
+		$notification->setSubject(self::NOTIFICATION_SUBJECT, $this->handoverSubject(record: $record, newOwner: $newOwner));
+		$this->writers->notificationManager->notify($notification);
+	}//end sendHandoverNotification()
+
+	/**
+	 * The parameters of the handover notification's subject.
+	 *
+	 * @param OwnedRecord $record   The record, with who held it.
+	 * @param string      $newOwner Who holds it now.
+	 *
+	 * @return array<string, string|null>
+	 */
+	private function handoverSubject(OwnedRecord $record, string $newOwner): array {
+		$object = $record->object;
+		return [
+			'objectTitle' => ($object->getName() ?? (string)$object->getUuid()),
+			'objectUuid' => (string)$object->getUuid(),
+			'previousOwner' => $record->previousOwner,
+			'newOwner' => $newOwner,
+			'actor' => ($this->callerUid() ?? $newOwner),
+		];
+	}//end handoverSubject()
 
 	/**
 	 * Whether a previous owner exists, differs from the new one, and is still a user.
@@ -977,19 +1255,11 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	private function requireMayNameOwnerGroup(ObjectEntity $object, ?string $group): void {
-		$uid = $this->callerUid();
-		$groups = $this->callerGroups();
-
-		$admittedAs = $this->guards->grantManage->admittedAs(caller: new GrantCaller(userId: $uid, userGroups: $groups), object: $object);
-		if ($admittedAs === null) {
-			throw new NotAuthorizedException(
-				message: 'Only the owner or an administrator may change who owns this record'
-			);
-		}
-
+		$caller     = new GrantCaller(userId: $this->callerUid(), userGroups: $this->callerGroups());
+		$admittedAs = $this->admittedToManage(caller: $caller, object: $object);
 		if ($this->guards->grantManage->letsItselfIn(
 			admittedAs: $admittedAs,
-			caller: new GrantCaller(userId: $uid, userGroups: $groups),
+			caller: $caller,
 			principal: new GrantedPrincipal(group: $group)
 		) === true
 		) {
@@ -998,6 +1268,27 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 			);
 		}
 	}//end requireMayNameOwnerGroup()
+
+	/**
+	 * How the caller is admitted to manage the record's grants; refused when not at all.
+	 *
+	 * @param GrantCaller  $caller The caller.
+	 * @param ObjectEntity $object The record.
+	 *
+	 * @return string How the caller is admitted.
+	 *
+	 * @throws NotAuthorizedException When the caller is neither the owner nor an administrator.
+	 */
+	private function admittedToManage(GrantCaller $caller, ObjectEntity $object): string {
+		$admittedAs = $this->guards->grantManage->admittedAs(caller: $caller, object: $object);
+		if ($admittedAs === null) {
+			throw new NotAuthorizedException(
+				message: 'Only the owner or an administrator may change who owns this record'
+			);
+		}
+
+		return $admittedAs;
+	}//end admittedToManage()
 
 	/**
 	 * Require that the caller administers the instance, or that a trusted system operation runs.
@@ -1046,6 +1337,22 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 			return;
 		}
 
+		$this->requireAssignOnRecord(record: $record);
+		if ($cascade === true) {
+			$this->requireRightOnFamily(record: $record, action: 'assign');
+		}
+	}//end requireAssignRight()
+
+	/**
+	 * Require that a caller who is neither the system nor an administrator holds `assign` on the record itself.
+	 *
+	 * @param OwnedRecord $record The record being assigned.
+	 *
+	 * @throws NotAuthorizedException When nobody declared `assign` there, or the rules refuse it to the caller.
+	 *
+	 * @return void
+	 */
+	private function requireAssignOnRecord(OwnedRecord $record): void {
 		// Where nobody declared `assign`, the refusal is the one callers have
 		// always had: the right is still an administrator's.
 		if ($this->callerUid() === null || $this->assignDeclared(schema: $record->schema, object: $record->object) === false) {
@@ -1059,11 +1366,7 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 				message: 'Only an administrator, or somebody holding assign on this record, may assign it to somebody else'
 			);
 		}
-
-		if ($cascade === true) {
-			$this->requireRightOnFamily(record: $record, action: 'assign');
-		}
-	}//end requireAssignRight()
+	}//end requireAssignOnRecord()
 
 	/**
 	 * Whether the rules admit the caller to `assign` on a record.
@@ -1087,6 +1390,18 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 			return false;
 		}
 
+		return $this->assignPermitted(schema: $schema, object: $object);
+	}//end mayAssign()
+
+	/**
+	 * Whether the rules grant the caller `assign` on the record; false when no verdict could be reached.
+	 *
+	 * @param Schema       $schema The record's schema.
+	 * @param ObjectEntity $object The record.
+	 *
+	 * @return bool
+	 */
+	private function assignPermitted(Schema $schema, ObjectEntity $object): bool {
 		try {
 			return $this->guards->permissions->hasPermission(
 				ask: (new PermissionAsk(schema: $schema, action: 'assign'))
@@ -1095,13 +1410,13 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 			);
 		} catch (Throwable $e) {
 			// Fail closed: a verdict that could not be reached is not a yes.
-			$this->log->logger->warning(
+			$this->warn(
 				message: '[ObjectOwnershipService] Could not decide whether the caller may assign; refusing',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
+				context: ['error' => $e->getMessage()]
 			);
 			return false;
 		}
-	}//end mayAssign()
+	}//end assignPermitted()
 
 	/**
 	 * Whether the record's cascaded authorization block declares `assign`.

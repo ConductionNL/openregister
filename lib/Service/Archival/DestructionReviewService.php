@@ -83,6 +83,7 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
+	#[\Override]
 	public function entries(array $listData): array {
 		$entries = ($listData['objects'] ?? []);
 		if (is_array($entries) === false) {
@@ -102,6 +103,7 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
+	#[\Override]
 	public function entry(array $listData, string $entryUuid): ?array {
 		foreach ($this->entries(listData: $listData) as $entry) {
 			if (($entry['uuid'] ?? null) === $entryUuid) {
@@ -125,6 +127,7 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
+	#[\Override]
 	public function unassignedEntries(array $listData): array {
 		$unassigned = [];
 		foreach ($this->entries(listData: $listData) as $entry) {
@@ -160,6 +163,7 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
+	#[\Override]
 	public function assignReviewer(array $listData, ReviewerAssignment $assignment): array {
 		return $this->assign(listData: $listData, assignment: $assignment);
 	}//end assignReviewer()
@@ -236,6 +240,7 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 	 * @spec openspec/specs/retention-management/spec.md
 	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-destroying-over-a-conflict-needs-an-explicit-acknowledgement
 	 */
+	#[\Override]
 	public function recordAnswer(
 		array $listData,
 		string $entryUuid,
@@ -273,6 +278,7 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 	 *
 	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-destroying-over-a-conflict-needs-an-explicit-acknowledgement
 	 */
+	#[\Override]
 	public function assertConflictsAcknowledged(string $entryUuid, string $answer, bool $acknowledged): array {
 		if ($answer !== self::ANSWER_DESTROY || $this->conflicts === null) {
 			return [];
@@ -328,6 +334,7 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
+	#[\Override]
 	public function reviewerAnswer(string $answer, string $reason, ?string $newDate, ?string $reviewer): ReviewerAnswer {
 		return new ReviewerAnswer(answer: $answer, reason: $reason, newDate: $newDate, reviewer: $reviewer);
 	}//end reviewerAnswer()
@@ -412,6 +419,7 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
+	#[\Override]
 	public function pendingEntries(array $listData, PendingReviewQuery $query): array {
 		return $this->pending(listData: $listData, query: $query);
 	}//end pendingEntries()
@@ -504,6 +512,7 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
+	#[\Override]
 	public function countByReviewer(array $entries): array {
 		$counts = [];
 		foreach ($entries as $entry) {

@@ -376,6 +376,7 @@ class Source extends Entity implements JsonSerializable, SourceInterface {
 	 *
 	 * @return array<string, mixed> Array of serializable entity data
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return (new SourceJson())->serialise(fields: get_object_vars($this));
 	}//end jsonSerialize()
@@ -407,6 +408,7 @@ class Source extends Entity implements JsonSerializable, SourceInterface {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	protected function configurationMemberKind(): string {
 		return 'sources';
 	}//end configurationMemberKind()

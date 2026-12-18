@@ -55,6 +55,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\LockStepRun
  * @uses \OCA\OpenRegister\Contract\LockRequest
  * @uses \OCA\OpenRegister\Contract\LockRunStep
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 final class LockObjectNodeTailTest extends TestCase {
 

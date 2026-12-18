@@ -133,10 +133,7 @@ class FlowRunCommit {
 			$this->db->commit();
 		} catch (Throwable $e) {
 			$this->db->rollBack();
-			$this->logger->error(
-				message: '[FlowRunCommit] Firing commit rolled back',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'run' => $uuid, 'transition' => $commit->firing->transition, 'error' => $e->getMessage()]
-			);
+			$this->logRollback(context: ['run' => $uuid, 'transition' => $commit->firing->transition, 'error' => $e->getMessage()]);
 			throw $e;
 		}//end try
 
@@ -145,6 +142,37 @@ class FlowRunCommit {
 
 		return $result;
 	}//end commit()
+
+	/**
+	 * Log a firing commit that was rolled back.
+	 *
+	 * @param array<string, mixed> $context The run, the transition and the error.
+	 *
+	 * @return void
+	 */
+	private function logRollback(array $context): void {
+		$this->logger->error(
+			message: '[FlowRunCommit] Firing commit rolled back',
+			context: ['file' => __FILE__, 'line' => __LINE__] + $context
+		);
+	}//end logRollback()
+
+	/**
+	 * Release a pass's claims on the locked run, derive its status and store the row.
+	 *
+	 * @param FlowRun          $locked  The run, under the row lock.
+	 * @param string           $uuid    The run's uuid.
+	 * @param FlowStreamRelease $release What the pass releases.
+	 *
+	 * @return array<mixed> The live streams, as applyDerivedStatus returns them.
+	 */
+	private function releaseAndDerive(FlowRun $locked, string $uuid, FlowStreamRelease $release): array {
+		$this->rows->claims->release(runUuid: $uuid, places: $release->claimedPlaces);
+		$live = $this->applyDerivedStatus(run: $locked, release: $release);
+		$this->rows->runs->update($locked);
+
+		return $live;
+	}//end releaseAndDerive()
 
 	/**
 	 * The writes of one firing, inside the transaction and under the run-row lock.
@@ -173,9 +201,7 @@ class FlowRunCommit {
 		$locked->setUpdated($write->now);
 
 		// Release this firing's claims inside the lock, then derive.
-		$this->rows->claims->release(runUuid: $uuid, places: $commit->release->claimedPlaces);
-		$live = $this->applyDerivedStatus(run: $locked, release: $commit->release);
-		$this->rows->runs->update($locked);
+		$live = $this->releaseAndDerive(locked: $locked, uuid: $uuid, release: $commit->release);
 
 		return new FlowFiringResult(marking: $marking, placeItems: $placeItems, streams: $live, firings: (int)$locked->getFirings());
 	}//end writeFiring()
@@ -290,28 +316,10 @@ class FlowRunCommit {
 	 */
 	public function closeStream(FlowRun $run, FlowStreamClosure $closure): array {
 		$uuid = (string)$run->getUuid();
-		$ref = $closure->stream;
 
 		$this->db->beginTransaction();
 		try {
-			$locked = $this->rows->runs->lockByUuid(uuid: $uuid);
-			$write = new FlowCommitWrite(rows: $this->rows, run: $locked);
-			$now = $write->now;
-			$stream = $this->rows->streams->findByRunAndStream(runUuid: $uuid, streamId: $ref->streamId)
-				?? $write->mintStream(ref: $ref);
-			$stream->setStatus($closure->status);
-			if ($closure->parks() === true) {
-				$stream->setResumeAt($closure->resumeAt());
-			}
-
-			$stream->setError($closure->error());
-			$stream->setUpdated($now);
-			$this->rows->streams->update($stream);
-
-			$this->rows->claims->release(runUuid: $uuid, places: $closure->release->claimedPlaces);
-			$live = $this->applyDerivedStatus(run: $locked, release: $closure->release);
-			$locked->setUpdated($now);
-			$this->rows->runs->update($locked);
+			[$locked, $live] = $this->closeUnderLock(uuid: $uuid, closure: $closure);
 			$this->db->commit();
 		} catch (Throwable $e) {
 			$this->db->rollBack();
@@ -322,6 +330,50 @@ class FlowRunCommit {
 
 		return $live;
 	}//end closeStream()
+
+	/**
+	 * The writes of one stream closure, inside the transaction: the stream row, then the run's claims and status.
+	 *
+	 * @param string            $uuid    The run's uuid.
+	 * @param FlowStreamClosure $closure The stream, its new status and what it releases.
+	 *
+	 * @return array{0: FlowRun, 1: array<mixed>} The locked run and its live streams.
+	 */
+	private function closeUnderLock(string $uuid, FlowStreamClosure $closure): array {
+		$locked = $this->rows->runs->lockByUuid(uuid: $uuid);
+		$write  = new FlowCommitWrite(rows: $this->rows, run: $locked);
+		$this->writeClosedStream(write: $write, uuid: $uuid, closure: $closure);
+
+		$this->rows->claims->release(runUuid: $uuid, places: $closure->release->claimedPlaces);
+		$live = $this->applyDerivedStatus(run: $locked, release: $closure->release);
+		$locked->setUpdated($write->now);
+		$this->rows->runs->update($locked);
+
+		return [$locked, $live];
+	}//end closeUnderLock()
+
+	/**
+	 * Store a stream's closure: its status, when it resumes if it parks, its error.
+	 *
+	 * @param FlowCommitWrite   $write   The write, which mints a stream row that does not exist yet.
+	 * @param string            $uuid    The run's uuid.
+	 * @param FlowStreamClosure $closure The closure.
+	 *
+	 * @return void
+	 */
+	private function writeClosedStream(FlowCommitWrite $write, string $uuid, FlowStreamClosure $closure): void {
+		$ref    = $closure->stream;
+		$stream = $this->rows->streams->findByRunAndStream(runUuid: $uuid, streamId: $ref->streamId)
+			?? $write->mintStream(ref: $ref);
+		$stream->setStatus($closure->status);
+		if ($closure->parks() === true) {
+			$stream->setResumeAt($closure->resumeAt());
+		}
+
+		$stream->setError($closure->error());
+		$stream->setUpdated($write->now);
+		$this->rows->streams->update($stream);
+	}//end writeClosedStream()
 
 	/**
 	 * The pass's last word on a run: release everything this pass still
@@ -342,14 +394,7 @@ class FlowRunCommit {
 	public function end(FlowRun $run, FlowRunEnding $ending): string {
 		$this->db->beginTransaction();
 		try {
-			$locked = $this->rows->runs->lockByUuid(uuid: (string)$run->getUuid());
-			$this->rows->claims->releaseByOwner(runUuid: (string)$run->getUuid(), owner: $ending->owner);
-			$this->forceTerminal(run: $locked, ending: $ending);
-			// A run told to end has no enabled work left to honour: the
-			// projection then reads the (now uniformly terminal) streams.
-			$this->applyDerivedStatus(run: $locked, release: $ending->release());
-			$locked->setUpdated($ending->endedAt);
-			$this->rows->runs->update($locked);
+			$locked = $this->endUnderLock(uuid: (string)$run->getUuid(), ending: $ending);
 			$this->db->commit();
 		} catch (Throwable $e) {
 			$this->db->rollBack();
@@ -360,6 +405,27 @@ class FlowRunCommit {
 
 		return (string)$locked->getStatus();
 	}//end end()
+
+	/**
+	 * The writes of ending a run, inside the transaction: release the owner's claims, force the streams terminal, derive.
+	 *
+	 * @param string        $uuid   The run's uuid.
+	 * @param FlowRunEnding $ending Who ends it, when and how.
+	 *
+	 * @return FlowRun The locked run, stored.
+	 */
+	private function endUnderLock(string $uuid, FlowRunEnding $ending): FlowRun {
+		$locked = $this->rows->runs->lockByUuid(uuid: $uuid);
+		$this->rows->claims->releaseByOwner(runUuid: $uuid, owner: $ending->owner);
+		$this->forceTerminal(run: $locked, ending: $ending);
+		// A run told to end has no enabled work left to honour: the
+		// projection then reads the (now uniformly terminal) streams.
+		$this->applyDerivedStatus(run: $locked, release: $ending->release());
+		$locked->setUpdated($ending->endedAt);
+		$this->rows->runs->update($locked);
+
+		return $locked;
+	}//end endUnderLock()
 
 	/**
 	 * A run-level end: every non-terminal stream ends with it, so no branch

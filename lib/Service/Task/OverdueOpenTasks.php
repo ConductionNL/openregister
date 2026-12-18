@@ -70,6 +70,7 @@ final class OverdueOpenTasks implements OverdueTaskSourceInterface {
 	 *
 	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-deadline-notifications-filter-on-the-derived-predicate
 	 */
+	#[\Override]
 	public function overdueOpenTasks(DateTime $now, ListQuery $page): array {
 		$criteria = new TaskInboxCriteria(
 			audience: new TaskInboxAudience(uid: self::SWEEP_UID, isAdmin: true, scope: TaskInboxCriteria::SCOPE_ALL),

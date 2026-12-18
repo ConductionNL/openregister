@@ -11,7 +11,14 @@ import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import { defineStore } from 'pinia'
 import { Schema } from '../../entities/index.js'
-import { getJson, objectAnswer, okJson, readInFlight, sendJson, shareInFlight } from '../../services/listPage.js'
+import {
+	getJson,
+	objectAnswer,
+	okJson,
+	readInFlight,
+	sendJson,
+	shareInFlight,
+} from '../../services/listPage.js'
 import { withRequestToken } from '../../services/requestToken.js'
 import { listStateActions, listStateFields } from './listState.js'
 
@@ -22,6 +29,87 @@ import { listStateActions, listStateFields } from './listState.js'
 // e2e budget. CRUD-driven callers that pass a custom `search` bypass the
 // cache.
 let inFlightSchemaRefresh = null
+
+// The schemas collection of the OpenRegister API.
+const SCHEMAS_URL = '/index.php/apps/openregister/api/v1/schemas'
+
+/**
+ * Fetch options for a JSON request.
+ *
+ * @param {string} method The HTTP method.
+ * @param {object} [extra] Further options (a body).
+ * @return {object} The fetch options.
+ */
+function jsonRequest(method, extra = {}) {
+	return { method, headers: { 'Content-Type': 'application/json' }, ...extra }
+}
+
+/**
+ * The JSON body of a successful answer; a body naming an error is thrown as it.
+ *
+ * @param {Response} response The answer.
+ * @return {Promise<object>} The body.
+ */
+async function bodyOrError(response) {
+	const data = await okJson(response)
+	if (data.error) {
+		throw new Error(data.error)
+	}
+	return data
+}
+
+/**
+ * The schema list endpoint, searched when a search term is given.
+ *
+ * @param {string|null} search The search term, or null.
+ * @return {string} The endpoint.
+ */
+function schemaListEndpoint(search) {
+	if (search !== null && search !== '') {
+		return SCHEMAS_URL + '?_search=' + encodeURIComponent(search)
+	}
+	return SCHEMAS_URL
+}
+
+/**
+ * Read the schema list into the store.
+ *
+ * @param {object} store The schema store.
+ * @param {string|null} search The search term, or null.
+ * @return {Promise<{response: Response, data: Array}>} The answer and the list.
+ */
+async function readSchemaList(store, search) {
+	const response = await fetch(schemaListEndpoint(search), { method: 'GET' })
+	const data = (await response.json()).results
+	store.setSchemaList(data)
+	return { response, data }
+}
+
+/**
+ * A saved schema's answer as a Schema; anything but an object is refused.
+ *
+ * @param {object} responseData The answer.
+ * @return {Schema} The schema.
+ */
+function savedSchemaOf(responseData) {
+	if (!responseData || typeof responseData !== 'object') {
+		throw new Error('Invalid response data')
+	}
+	return new Schema(responseData)
+}
+
+/**
+ * Where an upload goes: a new schema is posted, the current one is put.
+ *
+ * @param {object|null} schemaItem The current schema, or null.
+ * @return {{endpoint: string, method: string}} The target.
+ */
+function uploadTarget(schemaItem) {
+	if (!schemaItem) {
+		return { endpoint: `${SCHEMAS_URL}/upload`, method: 'POST' }
+	}
+	return { endpoint: `${SCHEMAS_URL}/${schemaItem.id}/upload`, method: 'PUT' }
+}
 
 /**
  * The object count the loaded schema list already holds for a schema, if any.
@@ -127,13 +215,8 @@ function assertDownloadable(schema) {
  */
 async function fetchSchemaDownload(schema) {
 	const response = await fetch(
-		`/index.php/apps/openregister/api/v1/schemas/${schema.id}/download`,
-		{
-			method: 'GET',
-			headers: {
-				'Content-Type': 'application/json',
-			},
-		},
+		`${SCHEMAS_URL}/${schema.id}/download`,
+		jsonRequest('GET'),
 	)
 
 	if (!response.ok) {
@@ -319,26 +402,15 @@ export const useSchemaStore = defineStore('schema', {
 		 */
 		/* istanbul ignore next */ // ignore this for Jest until moved into a service
 		async refreshSchemaList(search = null) {
-			if (search === null && inFlightSchemaRefresh) {
-				return inFlightSchemaRefresh
+			if (search !== null) {
+				return readSchemaList(this, search)
 			}
-			let endpoint = '/index.php/apps/openregister/api/v1/schemas'
-			if (search !== null && search !== '') {
-				endpoint = endpoint + '?_search=' + encodeURIComponent(search)
-			}
-			const work = (async () => {
-				const response = await fetch(endpoint, { method: 'GET' })
-				const data = (await response.json()).results
-				this.setSchemaList(data)
-				return { response, data }
-			})()
-			if (search === null) {
-				inFlightSchemaRefresh = work.finally(() => {
+			if (!inFlightSchemaRefresh) {
+				inFlightSchemaRefresh = readSchemaList(this, null).finally(() => {
 					inFlightSchemaRefresh = null
 				})
-				return inFlightSchemaRefresh
 			}
-			return work
+			return inFlightSchemaRefresh
 		},
 		/**
 		 * Get a single schema by id.
@@ -351,21 +423,24 @@ export const useSchemaStore = defineStore('schema', {
 		getSchema(id, options = { setItem: false }) {
 			// Shared while in flight (per setItem, so a read that sets the
 			// active item is never answered by one that does not).
-			return shareInFlight(`schema:${id}:${Boolean(options.setItem)}`, async () => {
-				const endpoint = `/index.php/apps/openregister/api/v1/schemas/${id}`
-				try {
-					const data = await getJson(endpoint)
-					// Convert properties array to object if needed (backend sometimes returns array when empty)
-					if (data && Array.isArray(data.properties)) {
-						data.properties = {}
+			return shareInFlight(
+				`schema:${id}:${Boolean(options.setItem)}`,
+				async () => {
+					const endpoint = `/index.php/apps/openregister/api/v1/schemas/${id}`
+					try {
+						const data = await getJson(endpoint)
+						// Convert properties array to object if needed (backend sometimes returns array when empty)
+						if (data && Array.isArray(data.properties)) {
+							data.properties = {}
+						}
+						options.setItem && this.setSchemaItem(data)
+						return data
+					} catch (err) {
+						console.error(err)
+						throw err
 					}
-					options.setItem && this.setSchemaItem(data)
-					return data
-				} catch (err) {
-					console.error(err)
-					throw err
-				}
-			})
+				},
+			)
 		},
 		/**
 		 * The getSchema() read of this schema that is in flight, or null.
@@ -462,12 +537,7 @@ export const useSchemaStore = defineStore('schema', {
 				id: schemaItem?.id,
 				acknowledgeBreaking: options.acknowledgeBreaking === true,
 			})
-
-			if (!responseData || typeof responseData !== 'object') {
-				throw new Error('Invalid response data')
-			}
-
-			const data = new Schema(responseData)
+			const data = savedSchemaOf(responseData)
 
 			this.setSchemaItem(data)
 			this.refreshSchemaList()
@@ -509,11 +579,7 @@ export const useSchemaStore = defineStore('schema', {
 				throw new Error('No schema item to upload')
 			}
 
-			const isNewSchema = !this.schemaItem
-			const endpoint = isNewSchema
-				? '/index.php/apps/openregister/api/v1/schemas/upload'
-				: `/index.php/apps/openregister/api/v1/schemas/${this.schemaItem.id}/upload`
-			const method = isNewSchema ? 'POST' : 'PUT'
+			const { endpoint, method } = uploadTarget(this.schemaItem)
 
 			const response = await sendJson(endpoint, { method, body: schema })
 
@@ -550,22 +616,12 @@ export const useSchemaStore = defineStore('schema', {
 		 * @spec exclude API passthrough to GET /api/schemas/{id}/explore
 		 */
 		async exploreSchemaProperties(schemaId) {
-			const endpoint = `/index.php/apps/openregister/api/v1/schemas/${schemaId}/explore`
+			const response = await fetch(
+				`${SCHEMAS_URL}/${schemaId}/explore`,
+				jsonRequest('GET'),
+			)
 
-			const response = await fetch(endpoint, {
-				method: 'GET',
-				headers: {
-					'Content-Type': 'application/json',
-				},
-			})
-
-			const data = await okJson(response)
-
-			if (data.error) {
-				throw new Error(data.error)
-			}
-
-			return data
+			return bodyOrError(response)
 		},
 
 		/**
@@ -577,23 +633,16 @@ export const useSchemaStore = defineStore('schema', {
 		 * @spec exclude API passthrough to POST /api/schemas/{id}/update-from-exploration
 		 */
 		async updateSchemaFromExploration(schemaId, propertyUpdates) {
-			const endpoint = `/index.php/apps/openregister/api/v1/schemas/${schemaId}/update-from-exploration`
+			const response = await fetch(
+				`${SCHEMAS_URL}/${schemaId}/update-from-exploration`,
+				withRequestToken(
+					jsonRequest('POST', {
+						body: JSON.stringify({ properties: propertyUpdates }),
+					}),
+				),
+			)
 
-			const response = await fetch(endpoint, withRequestToken({
-				method: 'POST',
-				headers: {
-					'Content-Type': 'application/json',
-				},
-				body: JSON.stringify({
-					properties: propertyUpdates,
-				}),
-			}))
-
-			const data = await okJson(response)
-
-			if (data.error) {
-				throw new Error(data.error)
-			}
+			const data = await bodyOrError(response)
 
 			// Refresh schema store data
 			await this.refreshSchemaList()

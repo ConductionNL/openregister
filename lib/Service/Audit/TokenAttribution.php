@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Audit;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\TokenIdentity;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Kernel\Contracts\ActingHumanRecordInterface;
 use OCA\OpenRegister\Kernel\Contracts\CurrentTokenGrantInterface;
@@ -101,6 +102,7 @@ class TokenAttribution implements TokenAttributionInterface {
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
+	#[\Override]
 	public function apply(AuditTrail $auditTrail): void {
 		$this->applyActorVia(auditTrail: $auditTrail);
 		$this->applyActingHuman(auditTrail: $auditTrail);

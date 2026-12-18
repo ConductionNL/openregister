@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\AuditTrail\AuditedChange;
+use OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -56,6 +57,8 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/object-lifecycle/spec.md
  * @uses \OCA\OpenRegister\Service\Audit\ActingAgentAttribution
  * @uses \OCA\OpenRegister\Service\Audit\ActingAgentContext
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class AuditTrailMapperBuildGoldenTest extends TestCase {
 
@@ -150,7 +153,7 @@ class AuditTrailMapperBuildGoldenTest extends TestCase {
 			old: (array_key_exists('old', $case) === true && $case['old'] !== null) ? self::object($case['old']) : null,
 			new: (array_key_exists('new', $case) === true && $case['new'] !== null) ? self::object($case['new']) : null,
 			action: ($case['action'] ?? null),
-			cascadeContext: ($case['cascade'] ?? null)
+			details: new AuditedChangeDetails(cascadeContext: ($case['cascade'] ?? null))
 		));
 
 		$row = $trail->jsonSerialize();

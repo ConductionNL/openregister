@@ -123,6 +123,18 @@ class RecordFileReader {
 			return;
 		}
 
+		yield from $this->tabularRows(path: $path, format: $format);
+	}//end rows()
+
+	/**
+	 * The rows of a CSV or spreadsheet file: the first line is the header, blank lines are skipped.
+	 *
+	 * @param string $path   The file.
+	 * @param string $format One of the tabular format constants.
+	 *
+	 * @return Generator<int, array{line: int, values: array<string, mixed>}> Each row with its line number.
+	 */
+	private function tabularRows(string $path, string $format): Generator {
 		$header = null;
 		foreach ($this->tabularLines(path: $path, format: $format) as $line) {
 			if ($header === null) {
@@ -134,14 +146,26 @@ class RecordFileReader {
 				continue;
 			}
 
-			$values = [];
-			foreach ($header as $index => $column) {
-				$values[$column] = $line['cells'][$index] ?? null;
-			}
-
-			yield ['line' => $line['line'], 'values' => $values];
+			yield ['line' => $line['line'], 'values' => self::byColumn(header: $header, cells: $line['cells'])];
 		}//end foreach
-	}//end rows()
+	}//end tabularRows()
+
+	/**
+	 * A line's cells keyed by the header's column names; a missing cell is null.
+	 *
+	 * @param array<int, string> $header The column names by position.
+	 * @param array<int, mixed>  $cells  The cells of one line.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function byColumn(array $header, array $cells): array {
+		$values = [];
+		foreach ($header as $index => $column) {
+			$values[$column] = $cells[$index] ?? null;
+		}
+
+		return $values;
+	}//end byColumn()
 
 	/**
 	 * The lines of a CSV, TSV or XLSX file as lists of cells.
@@ -246,17 +270,31 @@ class RecordFileReader {
 					continue;
 				}
 
-				$values = json_decode($text, true);
-				if (is_array($values) === false || array_is_list($values) === true && $values !== []) {
-					throw new InvalidArgumentException(sprintf('Line %d is not a JSON object.', $number));
-				}
-
-				yield ['line' => $number, 'values' => $values];
+				yield ['line' => $number, 'values' => self::objectOn(text: $text, number: $number)];
 			}
 		} finally {
 			fclose($handle);
 		}
 	}//end jsonLines()
+
+	/**
+	 * The JSON object on one line.
+	 *
+	 * @param string $text   The line.
+	 * @param int    $number Its line number, for the message.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws InvalidArgumentException When the line is not a JSON object.
+	 */
+	private static function objectOn(string $text, int $number): array {
+		$values = json_decode($text, true);
+		if (is_array($values) === false || array_is_list($values) === true && $values !== []) {
+			throw new InvalidArgumentException(sprintf('Line %d is not a JSON object.', $number));
+		}
+
+		return $values;
+	}//end objectOn()
 
 	/**
 	 * Comma or semicolon, whichever the header line holds more of; spreadsheet exports in Dutch locales use semicolons.

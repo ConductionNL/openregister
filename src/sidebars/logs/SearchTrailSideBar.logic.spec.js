@@ -12,7 +12,11 @@ import SearchTrailSideBar from './SearchTrailSideBar.vue'
 
 jest.mock('../../store/store.js', () => ({
 	navigationStore: {},
-	registerStore: { registerItem: null, registerList: [], setRegisterItem: jest.fn() },
+	registerStore: {
+		registerItem: null,
+		registerList: [],
+		setRegisterItem: jest.fn(),
+	},
 	schemaStore: { schemaItem: null, schemaList: [], setSchemaItem: jest.fn() },
 	searchTrailStore: {
 		searchTrailList: [],
@@ -25,11 +29,15 @@ jest.mock('../../store/store.js', () => ({
 		getActivity: jest.fn(),
 	},
 }))
-jest.mock('../../eventBus.js', () => ({ __esModule: true, default: { emit: jest.fn(), on: jest.fn(), off: jest.fn() } }))
+jest.mock('../../eventBus.js', () => ({
+	__esModule: true,
+	default: { emit: jest.fn(), on: jest.fn(), off: jest.fn() },
+}))
 jest.mock('@nextcloud/vue', () => ({}))
 jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, s, vars) => (vars ? s.replace('{count}', vars.count) : s),
-	translatePlural: (app, s, p, c, vars) => (c === 1 ? s : p).replace('{count}', vars ? vars.count : c),
+	translatePlural: (app, s, p, c, vars) =>
+		(c === 1 ? s : p).replace('{count}', vars ? vars.count : c),
 }))
 jest.mock('vue-material-design-icons/ChartLine.vue', () => ({}))
 jest.mock('vue-material-design-icons/DatabaseOutline.vue', () => ({}))
@@ -39,7 +47,9 @@ jest.mock('vue-material-design-icons/MagnifyPlus.vue', () => ({}))
 jest.mock('vue-material-design-icons/Monitor.vue', () => ({}))
 jest.mock('vue-material-design-icons/TrendingUp.vue', () => ({}))
 
-const { registerStore, schemaStore, searchTrailStore } = jest.requireMock('../../store/store.js')
+const { registerStore, schemaStore, searchTrailStore } = jest.requireMock(
+	'../../store/store.js',
+)
 const eventBus = jest.requireMock('../../eventBus.js').default
 const { methods, computed } = SearchTrailSideBar
 
@@ -149,8 +159,14 @@ describe('SearchTrailSideBar statistics', () => {
 		const vm = sidebar({ queryComplexity: { simple: 1, medium: 1, complex: 2 } })
 		expect(vm.getComplexityPercentage('complex')).toBe(50)
 		expect(vm.getComplexityPercentage('simple')).toBe(25)
-		expect(sidebar({ queryComplexity: { simple: 0, medium: 0, complex: 0 } }).getComplexityPercentage('simple')).toBe(0)
-		expect(computed.complexityLevels.call(vm).map((level) => level.key)).toEqual(['simple', 'medium', 'complex'])
+		expect(
+			sidebar({
+				queryComplexity: { simple: 0, medium: 0, complex: 0 },
+			}).getComplexityPercentage('simple'),
+		).toBe(0)
+		expect(computed.complexityLevels.call(vm).map((level) => level.key)).toEqual(
+			['simple', 'medium', 'complex'],
+		)
 	})
 
 	it('labels counts, scopes and browsers', () => {
@@ -158,9 +174,17 @@ describe('SearchTrailSideBar statistics', () => {
 		schemaStore.schemaList = [{ id: 2, title: 'Sch' }]
 		const vm = sidebar()
 		expect(vm.searchesLabel(4)).toBe('4 searches')
-		expect(vm.getRegisterSchemaName({ register: 1, schema: 2 })).toBe('Reg / Sch')
-		expect(vm.getRegisterSchemaName({ register: 8, schema: 9 })).toBe('Register 8 / Schema 9')
-		expect(vm.getBrowserName({ browser_info: { browser: 'Firefox', version: '120' } })).toBe('Firefox 120')
+		expect(vm.getRegisterSchemaName({ register: 1, schema: 2 })).toBe(
+			'Reg / Sch',
+		)
+		expect(vm.getRegisterSchemaName({ register: 8, schema: 9 })).toBe(
+			'Register 8 / Schema 9',
+		)
+		expect(
+			vm.getBrowserName({
+				browser_info: { browser: 'Firefox', version: '120' },
+			}),
+		).toBe('Firefox 120')
 		expect(vm.getBrowserName({ browser_info: { browser: 'Edge' } })).toBe('Edge')
 		expect(vm.getBrowserName({ user_agent: 'curl/8' })).toBe('curl/8')
 		expect(vm.getBrowserName({})).toBe('Unknown Browser')
@@ -179,15 +203,27 @@ describe('SearchTrailSideBar filters', () => {
 		})
 		vm.applyFilters()
 		const filters = searchTrailStore.setSearchTrailFilters.mock.calls[0][0]
-		expect(filters).toMatchObject({ success: true, searchTerm: 'term', executionTimeFrom: '10' })
+		expect(filters).toMatchObject({
+			success: true,
+			searchTerm: 'term',
+			executionTimeFrom: '10',
+		})
 		expect(filters.resultCountTo).toBeUndefined()
 		expect(searchTrailStore.refreshSearchTrailList).toHaveBeenCalled()
-		expect(eventBus.emit).toHaveBeenCalledWith('search-trail-filters-changed', filters)
+		expect(eventBus.emit).toHaveBeenCalledWith(
+			'search-trail-filters-changed',
+			filters,
+		)
 		expect(vm.updateRouteQueryFromState).toHaveBeenCalled()
 	})
 
 	it('clears every filter and the scope', () => {
-		const vm = sidebar({ selectedSuccessStatus: { value: 1 }, searchTermFilter: 'x', executionTimeTo: '5', selectedUsers: ['a'] })
+		const vm = sidebar({
+			selectedSuccessStatus: { value: 1 },
+			searchTermFilter: 'x',
+			executionTimeTo: '5',
+			selectedUsers: ['a'],
+		})
 		vm.clearAllFilters()
 		expect(vm.selectedSuccessStatus).toBeNull()
 		expect(vm.searchTermFilter).toBe('')
@@ -227,18 +263,34 @@ describe('SearchTrailSideBar route query', () => {
 			executionTimeFrom: '5',
 			resultCountTo: '9',
 		})
-		expect(sidebar({ selectedSuccessStatus: { value: true } }).buildQueryFromState().success).toBe('true')
+		expect(
+			sidebar({ selectedSuccessStatus: { value: true } }).buildQueryFromState()
+				.success,
+		).toBe('true')
 	})
 
 	it('reads the selections and ranges back from the route', () => {
 		const vm = sidebar({
-			$route: { path: '/search-trails', query: { success: 'true', user: 'ann,bob', searchTerm: 'q', resultCountFrom: '2' } },
+			$route: {
+				path: '/search-trails',
+				query: {
+					success: 'true',
+					user: 'ann,bob',
+					searchTerm: 'q',
+					resultCountFrom: '2',
+				},
+			},
 			applyFilters: jest.fn(),
 			loadActivityData: jest.fn(),
 		})
 		vm.applyQueryParamsFromRoute()
-		expect(vm.selectedSuccessStatus).toEqual(vm.successOptions.find((o) => String(o.value) === 'true'))
-		expect(vm.selectedUsers).toEqual([{ label: 'ann', value: 'ann' }, { label: 'bob', value: 'bob' }])
+		expect(vm.selectedSuccessStatus).toEqual(
+			vm.successOptions.find((o) => String(o.value) === 'true'),
+		)
+		expect(vm.selectedUsers).toEqual([
+			{ label: 'ann', value: 'ann' },
+			{ label: 'bob', value: 'bob' },
+		])
 		expect(vm.searchTermFilter).toBe('q')
 		expect(vm.resultCountFrom).toBe('2')
 		expect(vm.executionTimeFrom).toBe('')
@@ -246,8 +298,35 @@ describe('SearchTrailSideBar route query', () => {
 		expect(vm.loadActivityData).toHaveBeenCalled()
 	})
 
+	it('carries a non-default activity period through the route both ways', () => {
+		const monthly = sidebar()
+		monthly.selectedActivityPeriod = monthly.activityPeriodOptions.find(
+			(o) => o.value === 'monthly',
+		)
+		expect(monthly.buildQueryFromState().period).toBe('monthly')
+		expect(sidebar().buildQueryFromState()).not.toHaveProperty('period')
+
+		const vm = sidebar({
+			$route: { path: '/search-trails', query: { period: 'weekly' } },
+			applyFilters: jest.fn(),
+			loadActivityData: jest.fn(),
+		})
+		vm.applyQueryParamsFromRoute()
+		expect(vm.selectedActivityPeriod.value).toBe('weekly')
+
+		const unknown = sidebar({
+			$route: { path: '/search-trails', query: { period: 'yearly' } },
+			applyFilters: jest.fn(),
+			loadActivityData: jest.fn(),
+		})
+		unknown.applyQueryParamsFromRoute()
+		expect(unknown.selectedActivityPeriod.value).toBe('daily')
+	})
+
 	it('ignores other routes and an unknown success value', () => {
-		const elsewhere = sidebar({ $route: { path: '/audit-trails', query: { searchTerm: 'q' } } })
+		const elsewhere = sidebar({
+			$route: { path: '/audit-trails', query: { searchTerm: 'q' } },
+		})
 		elsewhere.applyQueryParamsFromRoute()
 		expect(elsewhere.searchTermFilter).toBe('')
 

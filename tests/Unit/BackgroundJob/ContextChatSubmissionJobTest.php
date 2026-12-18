@@ -17,9 +17,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
 use OCA\OpenRegister\BackgroundJob\ContextChatSubmissionJob;
+use OCA\OpenRegister\BackgroundJob\ForwardedJobRunner;
 use OCA\OpenRegister\BackgroundJob\Support\ActorForwardingServices;
 use OCA\OpenRegister\ContextChat\Listener\ContextChatSubmissionListenerInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Core\ActorForwardedRunInterface;
 use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolverInterface;
 use OCA\OpenRegister\Service\Deferral\DeferredListenerContext;
 use OCA\OpenRegister\Service\OrganisationService;
@@ -36,6 +38,7 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\OpenRegister\BackgroundJob\ContextChatSubmissionJob
  * @uses \OCA\OpenRegister\BackgroundJob\ActorForwardedJob
+ * @uses \OCA\OpenRegister\BackgroundJob\ForwardedJobRunner
  * @uses \OCA\OpenRegister\BackgroundJob\Support\ActorForwardingServices
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Service\Deferral\DeferredListenerContext
@@ -59,12 +62,16 @@ class ContextChatSubmissionJobTest extends TestCase {
 
 		$this->job = new ContextChatSubmissionJob(
 			time: $this->createMock(ITimeFactory::class),
-			actor: new ActorForwardingServices(
-				userSession: $this->userSession,
-				userManager: $this->userManager,
-				organisation: $this->createMock(OrganisationService::class),
-				logger: $this->logger
+			forwarded: new ForwardedJobRunner(
+				time: $this->createMock(ITimeFactory::class),
+				actor: new ActorForwardingServices(
+					userSession: $this->userSession,
+					userManager: $this->userManager,
+					organisation: $this->createMock(OrganisationService::class),
+					logger: $this->logger
+				)
 			),
+			logger: $this->logger,
 			resolver: $this->resolver,
 			submission: $this->submission,
 		);
@@ -165,5 +172,43 @@ class ContextChatSubmissionJobTest extends TestCase {
 		$this->runJob([['uuid' => 'a', 'schemaId' => '7'], ['uuid' => 'b', 'schemaId' => '7']]);
 
 		$this->assertSame(['b'], $submitted);
+	}
+
+	public function testTheJobRunsItsWorkThroughTheCoreActorForwardingPort(): void {
+		$forwarded = $this->createMock(ActorForwardedRunInterface::class);
+		$argument = ['userId' => 'alice', 'entries' => [['uuid' => 'a', 'schemaId' => '7']]];
+		$forwarded->expects($this->once())->method('runForwarded')
+			->with($argument, ContextChatSubmissionJob::class, $this->isType('callable'))
+			->willReturnCallback(function (mixed $argument, string $job, callable $work): void {
+				$work([['uuid' => 'a', 'schemaId' => '7']]);
+			});
+		$live = $this->object(uuid: 'a');
+		$this->resolver->expects($this->once())->method('resolve')->with(['uuid' => 'a'])->willReturn($live);
+		$this->submission->expects($this->once())->method('submitIfEligible')->with($live)->willReturn(true);
+
+		$job = new ContextChatSubmissionJob(
+			time: $this->createMock(ITimeFactory::class),
+			forwarded: $forwarded,
+			logger: $this->logger,
+			resolver: $this->resolver,
+			submission: $this->submission,
+		);
+		$method = (new \ReflectionClass($job))->getMethod('run');
+		$method->setAccessible(true);
+		$method->invoke($job, $argument);
+	}
+
+	public function testAJobWhoseCapturedUserIsGoneRunsNothing(): void {
+		$this->userManager->method('get')->with('bob')->willReturn(null);
+		$this->resolver->expects($this->never())->method('resolve');
+		$this->logger->expects($this->once())->method('warning')
+			->with($this->stringContains('Captured user no longer resolves'), $this->callback(
+				fn (array $context): bool => $context['job'] === ContextChatSubmissionJob::class
+			));
+
+		$argument = (new DeferredListenerContext(userId: 'bob', orgUuid: null, entries: [['uuid' => 'a']]))->toJobArguments();
+		$method = (new \ReflectionClass($this->job))->getMethod('run');
+		$method->setAccessible(true);
+		$method->invoke($this->job, $argument);
 	}
 }

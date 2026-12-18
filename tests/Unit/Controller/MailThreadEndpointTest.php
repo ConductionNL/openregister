@@ -45,6 +45,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Files\Db\MailHeader
  * @uses   \OCA\OpenRegister\Files\Service\File\CallerFileAccess
  * @uses   \OCA\OpenRegister\Files\Controller\Support\FileSidebarControllerServices
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class MailThreadEndpointTest extends TestCase {
 

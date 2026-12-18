@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Service\Anonymisation;
 
 use OCA\OpenRegister\Kernel\Contracts\Files\RedactionSettingsInterface;
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
+use OCA\OpenRegister\Db\RedactionReviewMark;
 use OCA\OpenRegister\Db\RedactionReviewMarkMapper;
 use OCA\OpenRegister\Exception\ReviewRequiredException;
 use OCP\IUserSession;
@@ -91,19 +92,51 @@ class RedactionReviewGate {
 		}
 
 		$detections = $this->relations->findDetectionsForReview(fileId: $fileId);
+		self::assertAllDecided(detections: $detections);
+		$checkedBy = $this->currentCheckerOf(fileId: $fileId, detections: $detections);
+
+		if ($requireFourEyes === true) {
+			$this->assertSomeoneElseChecked(checkedBy: $checkedBy);
+		}
+	}//end assertMayAnonymise()
+
+	/**
+	 * Refuse while any detection has no decision.
+	 *
+	 * @param array<int, array<string, mixed>> $detections The detections for review.
+	 *
+	 * @return void
+	 *
+	 * @throws ReviewRequiredException When a detection is undecided.
+	 */
+	private static function assertAllDecided(array $detections): void {
 		$undecided = self::undecidedIn(detections: $detections);
-		if ($undecided > 0) {
-			throw new ReviewRequiredException(
-				reason: ReviewRequiredException::UNDECIDED_ENTITIES,
-				undecided: $undecided,
-				message: sprintf(
-					'This document must be checked before it is anonymised: %d of its detections have no decision yet. '
-					. 'Decide every detection, then mark the document as checked.',
-					$undecided
-				)
-			);
+		if ($undecided === 0) {
+			return;
 		}
 
+		throw new ReviewRequiredException(
+			reason: ReviewRequiredException::UNDECIDED_ENTITIES,
+			undecided: $undecided,
+			message: sprintf(
+				'This document must be checked before it is anonymised: %d of its detections have no decision yet. '
+				. 'Decide every detection, then mark the document as checked.',
+				$undecided
+			)
+		);
+	}//end assertAllDecided()
+
+	/**
+	 * Who checked the file's current run: its latest review mark, which must match the detections.
+	 *
+	 * @param int                              $fileId     The file.
+	 * @param array<int, array<string, mixed>> $detections The detections for review.
+	 *
+	 * @return string The checker's user id.
+	 *
+	 * @throws ReviewRequiredException When there is no mark, or the mark predates a change in the detections.
+	 */
+	private function currentCheckerOf(int $fileId, array $detections): string {
 		$mark = $this->marks->findLatestForFile(fileId: $fileId);
 		if ($mark === null) {
 			throw new ReviewRequiredException(
@@ -113,22 +146,31 @@ class RedactionReviewGate {
 			);
 		}
 
-		if (hash_equals($mark->getRunFingerprint(), RedactionRunFingerprint::of(detections: $detections)) === false) {
-			throw new ReviewRequiredException(
-				reason: ReviewRequiredException::STALE_MARK,
-				undecided: 0,
-				message: sprintf(
-					'This document must be checked again: it was checked by %s on %s, before the detection changed.',
-					$mark->getCheckedBy(),
-					(string)$mark->getCheckedAt()?->format('Y-m-d')
-				)
-			);
+		if (hash_equals($mark->getRunFingerprint(), RedactionRunFingerprint::of(detections: $detections)) === true) {
+			return $mark->getCheckedBy();
 		}
 
-		if ($requireFourEyes === true) {
-			$this->assertSomeoneElseChecked(checkedBy: $mark->getCheckedBy());
-		}
-	}//end assertMayAnonymise()
+		throw self::staleMarkRefusal(mark: $mark);
+	}//end currentCheckerOf()
+
+	/**
+	 * The refusal for a mark made before the detections changed.
+	 *
+	 * @param RedactionReviewMark $mark The latest review mark.
+	 *
+	 * @return ReviewRequiredException
+	 */
+	private static function staleMarkRefusal(RedactionReviewMark $mark): ReviewRequiredException {
+		return new ReviewRequiredException(
+			reason: ReviewRequiredException::STALE_MARK,
+			undecided: 0,
+			message: sprintf(
+				'This document must be checked again: it was checked by %s on %s, before the detection changed.',
+				$mark->getCheckedBy(),
+				(string)$mark->getCheckedAt()?->format('Y-m-d')
+			)
+		);
+	}//end staleMarkRefusal()
 
 	/**
 	 * How many detections have no decision yet.
@@ -160,17 +202,7 @@ class RedactionReviewGate {
 	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.3
 	 */
 	private function assertSomeoneElseChecked(string $checkedBy): void {
-		$actor = trim((string)$this->userSession?->getUser()?->getUID());
-		if ($actor === '') {
-			throw new ReviewRequiredException(
-				reason: ReviewRequiredException::ANONYMISER_UNKNOWN,
-				undecided: 0,
-				message: 'It is not known who is anonymising this document, so it cannot be shown that someone else checked it. '
-				. 'Sign in and try again.'
-			);
-		}
-
-		if ($actor === trim($checkedBy)) {
+		if ($this->anonymiser() === trim($checkedBy)) {
 			throw new ReviewRequiredException(
 				reason: ReviewRequiredException::SAME_PERSON,
 				undecided: 0,
@@ -178,4 +210,25 @@ class RedactionReviewGate {
 			);
 		}
 	}//end assertSomeoneElseChecked()
+
+	/**
+	 * Who is anonymising: the signed-in user.
+	 *
+	 * @return string The user id.
+	 *
+	 * @throws ReviewRequiredException When nobody is signed in.
+	 */
+	private function anonymiser(): string {
+		$actor = trim((string)$this->userSession?->getUser()?->getUID());
+		if ($actor !== '') {
+			return $actor;
+		}
+
+		throw new ReviewRequiredException(
+			reason: ReviewRequiredException::ANONYMISER_UNKNOWN,
+			undecided: 0,
+			message: 'It is not known who is anonymising this document, so it cannot be shown that someone else checked it. '
+			. 'Sign in and try again.'
+		);
+	}//end anonymiser()
 }//end class

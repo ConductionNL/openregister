@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Service\Observability;
 
 use OCA\OpenRegister\AppHost\IMetricsProvider;
 use OCA\OpenRegister\AppHost\Observability\MetricSample;
+use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IConfig;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
@@ -88,6 +89,7 @@ class ObjectCountMetricsProvider implements IMetricsProvider {
 	 *
 	 * @spec openspec/specs/production-observability/spec.md#requirement-register-schema-and-object-count-metrics
 	 */
+	#[\Override]
 	public function metrics(): array {
 		return [
 			new MetricSample(
@@ -105,31 +107,57 @@ class ObjectCountMetricsProvider implements IMetricsProvider {
 	 * @return array<int, array{labels: array{register: string, schema: string}, value: int}>
 	 */
 	private function samples(): array {
-		try {
-			$registers = $this->liveIds(table: 'openregister_registers');
-			$schemas = $this->liveIds(table: 'openregister_schemas');
-			$counts = $this->magicCounts();
-			foreach ($this->legacyCounts() as $key => $count) {
-				$counts[$key] = ($counts[$key] ?? 0) + $count;
-			}
-		} catch (Throwable $e) {
-			$this->logger->warning('[Observability] object counts could not be read: '.$e->getMessage());
+		$read = $this->readCounts();
+		if ($read === null) {
 			return [];
 		}
 
-		ksort($counts, SORT_NATURAL);
+		[$registers, $schemas, $counts] = $read;
 		$samples = [];
 		foreach ($counts as $key => $count) {
 			[$register, $schema] = explode('|', (string) $key);
-			if (isset($registers[$register], $schemas[$schema]) === false || $count === 0) {
-				continue;
+			if (isset($registers[$register], $schemas[$schema]) === true && $count !== 0) {
+				$samples[] = ['labels' => ['register' => $register, 'schema' => $schema], 'value' => $count];
 			}
-
-			$samples[] = ['labels' => ['register' => $register, 'schema' => $schema], 'value' => $count];
 		}
 
 		return $samples;
 	}//end samples()
+
+	/**
+	 * The live register ids, the live schema ids and the summed magic and legacy counts, or null (with a warning) when any read failed.
+	 *
+	 * @return array{0: array<string, true>, 1: array<string, true>, 2: array<string, int>}|null
+	 */
+	private function readCounts(): ?array {
+		try {
+			$registers = $this->liveIds(table: 'openregister_registers');
+			$schemas   = $this->liveIds(table: 'openregister_schemas');
+			$counts    = self::summed(counts: $this->magicCounts(), more: $this->legacyCounts());
+		} catch (Throwable $e) {
+			$this->logger->warning('[Observability] object counts could not be read: '.$e->getMessage());
+			return null;
+		}
+
+		ksort($counts, SORT_NATURAL);
+		return [$registers, $schemas, $counts];
+	}//end readCounts()
+
+	/**
+	 * Two keyed counts added together.
+	 *
+	 * @param array<string, int> $counts The first counts.
+	 * @param array<string, int> $more   The counts to add.
+	 *
+	 * @return array<string, int>
+	 */
+	private static function summed(array $counts, array $more): array {
+		foreach ($more as $key => $count) {
+			$counts[$key] = ($counts[$key] ?? 0) + $count;
+		}
+
+		return $counts;
+	}//end summed()
 
 	/**
 	 * The ids of a table's rows, as keys.
@@ -159,16 +187,7 @@ class ObjectCountMetricsProvider implements IMetricsProvider {
 	private function magicCounts(): array {
 		$counts = [];
 		foreach (array_chunk($this->magicTables(), self::BATCH_SIZE) as $batch) {
-			$arms = array_map(
-				static fn (array $table): string => sprintf(
-					'SELECT %d AS register_id, %d AS schema_id, COUNT(*) AS cnt FROM %s WHERE _deleted IS NULL',
-					$table['register'],
-					$table['schema'],
-					$table['name']
-				),
-				$batch
-			);
-			$stmt = $this->db->prepare(implode(' UNION ALL ', $arms));
+			$stmt   = $this->db->prepare(self::batchSql(batch: $batch));
 			$result = $stmt->execute();
 			foreach ($result->fetchAll() as $row) {
 				$key = (string) $row['register_id'].'|'.(string) $row['schema_id'];
@@ -182,6 +201,27 @@ class ObjectCountMetricsProvider implements IMetricsProvider {
 	}//end magicCounts()
 
 	/**
+	 * One `UNION ALL` query counting the live rows of each magic table in a batch.
+	 *
+	 * @param array<int, array{name: string, register: int, schema: int}> $batch The tables.
+	 *
+	 * @return string
+	 */
+	private static function batchSql(array $batch): string {
+		$arms = array_map(
+			static fn (array $table): string => sprintf(
+				'SELECT %d AS register_id, %d AS schema_id, COUNT(*) AS cnt FROM %s WHERE _deleted IS NULL',
+				$table['register'],
+				$table['schema'],
+				$table['name']
+			),
+			$batch
+		);
+
+		return implode(' UNION ALL ', $arms);
+	}//end batchSql()
+
+	/**
 	 * The magic tables that exist, by their prefixed name, register and schema id.
 	 *
 	 * Only tables of the instance's own database are listed (CatalogueScope), and only a
@@ -193,30 +233,72 @@ class ObjectCountMetricsProvider implements IMetricsProvider {
 	 * @throws \RuntimeException When the configured prefix is not a plain identifier.
 	 */
 	private function magicTables(): array {
+		$prefix = $this->tablePrefix();
+		$tables = [];
+		foreach ($this->listedTables(prefix: $prefix) as $name) {
+			$table = self::magicTable(name: $name, prefix: $prefix);
+			if ($table !== null) {
+				$tables[$table['name']] = $table;
+			}
+		}
+
+		return array_values($tables);
+	}//end magicTables()
+
+	/**
+	 * The names of this database's tables that start like a magic table.
+	 *
+	 * @param string $prefix The configured table prefix, a plain identifier.
+	 *
+	 * @return list<string>
+	 */
+	private function listedTables(string $prefix): array {
+		$stmt   = $this->db->prepare(
+			'SELECT table_name FROM information_schema.tables WHERE table_name LIKE ? AND '.$this->catalogueScope()
+		);
+		$result = $stmt->execute([$prefix.'openregister_table_%']);
+		$names  = array_map(
+			static fn (mixed $row): string => (string) ($row['table_name'] ?? $row['TABLE_NAME'] ?? ''),
+			$result->fetchAll()
+		);
+		$result->closeCursor();
+
+		return array_values($names);
+	}//end listedTables()
+
+	/**
+	 * The configured table prefix.
+	 *
+	 * @return string
+	 *
+	 * @throws \RuntimeException When the configured prefix is not a plain identifier.
+	 */
+	private function tablePrefix(): string {
 		$prefix = (string) $this->config->getSystemValue('dbtableprefix', 'oc_');
 		if (preg_match('/^[A-Za-z0-9_]*$/', $prefix) !== 1) {
 			throw new RuntimeException('the table prefix is not a plain identifier');
 		}
 
-		$stmt = $this->db->prepare(
-			'SELECT table_name FROM information_schema.tables WHERE table_name LIKE ? AND '.$this->catalogueScope()
-		);
-		$result = $stmt->execute([$prefix.'openregister_table_%']);
-		$tables = [];
-		foreach ($result->fetchAll() as $row) {
-			$name = (string) ($row['table_name'] ?? $row['TABLE_NAME'] ?? '');
-			if (str_starts_with($name, $prefix) === false
-				|| preg_match(self::MAGIC_TABLE, substr($name, strlen($prefix)), $matches) !== 1
-			) {
-				continue;
-			}
+		return $prefix;
+	}//end tablePrefix()
 
-			$tables[$name] = ['name' => $name, 'register' => (int) $matches[1], 'schema' => (int) $matches[2]];
+	/**
+	 * A listed table as a magic table with its register and schema id, or null when the name is not one.
+	 *
+	 * @param string $name   The prefixed table name.
+	 * @param string $prefix The configured table prefix.
+	 *
+	 * @return array{name: string, register: int, schema: int}|null
+	 */
+	private static function magicTable(string $name, string $prefix): ?array {
+		if (str_starts_with($name, $prefix) === false
+			|| preg_match(self::MAGIC_TABLE, substr($name, strlen($prefix)), $matches) !== 1
+		) {
+			return null;
 		}
 
-		$result->closeCursor();
-		return array_values($tables);
-	}//end magicTables()
+		return ['name' => $name, 'register' => (int) $matches[1], 'schema' => (int) $matches[2]];
+	}//end magicTable()
 
 	/**
 	 * The rows of the legacy blob table that are not deleted, keyed `<register>|<schema>`.
@@ -228,13 +310,7 @@ class ObjectCountMetricsProvider implements IMetricsProvider {
 			return [];
 		}
 
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('register', 'schema')
-			->selectAlias($qb->func()->count('*'), 'cnt')
-			->from(self::LEGACY_TABLE)
-			->where($qb->expr()->isNull('deleted'))
-			->groupBy('register', 'schema');
-		$result = $qb->executeQuery();
+		$result = $this->legacyCountQuery()->executeQuery();
 		$counts = [];
 		while (($row = $result->fetch()) !== false) {
 			$key = (string) $row['register'].'|'.(string) $row['schema'];
@@ -244,6 +320,22 @@ class ObjectCountMetricsProvider implements IMetricsProvider {
 		$result->closeCursor();
 		return $counts;
 	}//end legacyCounts()
+
+	/**
+	 * The query counting the legacy rows that are not deleted, per register and schema.
+	 *
+	 * @return IQueryBuilder
+	 */
+	private function legacyCountQuery(): IQueryBuilder {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('register', 'schema')
+			->selectAlias($qb->func()->count('*'), 'cnt')
+			->from(self::LEGACY_TABLE)
+			->where($qb->expr()->isNull('deleted'))
+			->groupBy('register', 'schema');
+
+		return $qb;
+	}//end legacyCountQuery()
 
 	/**
 	 * Limit an information_schema query to this instance's own database, as Db\CatalogueScope does.

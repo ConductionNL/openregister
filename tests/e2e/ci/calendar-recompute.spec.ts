@@ -52,7 +52,10 @@ function occ(args: string): string | null {
 	if (prefix === null) {
 		return null
 	}
-	return execSync(`${prefix} ${args}`, { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 })
+	return execSync(`${prefix} ${args}`, {
+		encoding: 'utf8',
+		maxBuffer: 32 * 1024 * 1024,
+	})
 }
 
 /**
@@ -80,11 +83,16 @@ async function dueAt(): Promise<string> {
 	return String((await response.json()).dueAt ?? '')
 }
 
-test.describe.serial('a calendar edit moves the deadlines on it (calendar-change-recomputes-timers 3.2)', () => {
+test.describe
+	.serial('a calendar edit moves the deadlines on it (calendar-change-recomputes-timers 3.2)', () => {
 	test.beforeAll(async () => {
 		admin = await pwRequest.newContext({
 			baseURL: BASE,
-			httpCredentials: { username: ADMIN, password: ADMIN_PASS, send: 'always' },
+			httpCredentials: {
+				username: ADMIN,
+				password: ADMIN_PASS,
+				send: 'always',
+			},
 			extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 		})
 
@@ -107,18 +115,20 @@ test.describe.serial('a calendar edit moves the deadlines on it (calendar-change
 				description: 'Created by the calendar-recompute e2e spec.',
 				trigger: 'manual',
 				enabled: true,
-				nodes: [{
-					id: 'ask',
-					type: 'openregister.user-task',
-					config: {
-						title: `${RUN} ask`,
-						assignee: ADMIN,
-						outcomes: 'approved',
-						sla: { value: 10, unit: 'businessDays' },
-						calendar: CAL_SLUG,
+				nodes: [
+					{
+						id: 'ask',
+						type: 'openregister.user-task',
+						config: {
+							title: `${RUN} ask`,
+							assignee: ADMIN,
+							outcomes: 'approved',
+							sla: { value: 10, unit: 'businessDays' },
+							calendar: CAL_SLUG,
+						},
+						position: { x: 0, y: 0 },
 					},
-					position: { x: 0, y: 0 },
-				}],
+				],
 				edges: [],
 			},
 		})
@@ -126,21 +136,34 @@ test.describe.serial('a calendar edit moves the deadlines on it (calendar-change
 		const body = await flow.json()
 		flowId = String(body.uuid ?? body.id)
 
-		const run = await admin.post(`${API}/flow-runs/test`, { data: { flowId, seedItems: [{ json: { name: 'one' } }] } })
+		const run = await admin.post(`${API}/flow-runs/test`, {
+			data: { flowId, seedItems: [{ json: { name: 'one' } }] },
+		})
 		expect(run.status(), await run.text()).toBeLessThan(300)
-		await expect.poll(async () => {
-			const tasks = await admin.get(`${API}/flow-tasks?scope=all&isTerminal=false&flow=${flowId}&limit=10`)
-			const rows = (await tasks.json()).results as Array<Record<string, unknown>>
-			taskUuid = String(rows[0]?.uuid ?? '')
-			return taskUuid
-		}, { timeout: 30_000 }).not.toBe('')
+		await expect
+			.poll(
+				async () => {
+					const tasks = await admin.get(
+						`${API}/flow-tasks?scope=all&isTerminal=false&flow=${flowId}&limit=10`,
+					)
+					const rows = (await tasks.json()).results as Array<
+						Record<string, unknown>
+					>
+					taskUuid = String(rows[0]?.uuid ?? '')
+					return taskUuid
+				},
+				{ timeout: 30_000 },
+			)
+			.not.toBe('')
 		dueBefore = await dueAt()
-		expect(dueBefore, 'the task carries the timer\'s due date').not.toBe('')
+		expect(dueBefore, "the task carries the timer's due date").not.toBe('')
 	})
 
 	test.afterAll(async () => {
 		if (taskUuid !== '') {
-			await admin.post(`${API}/flow-tasks/${taskUuid}/cancel`, { data: { reason: 'e2e cleanup' } })
+			await admin.post(`${API}/flow-tasks/${taskUuid}/cancel`, {
+				data: { reason: 'e2e cleanup' },
+			})
 		}
 		if (calendarId !== '') {
 			await admin.delete(`${CALENDARS}/${calendarId}`)
@@ -154,27 +177,50 @@ test.describe.serial('a calendar edit moves the deadlines on it (calendar-change
 	test.describe('the admin page', () => {
 		test.use({ storageState: STORAGE_STATE })
 
-		test('a closure day saved on the calendar moves the task one working day later', async ({ page }) => {
+		test('a closure day saved on the calendar moves the task one working day later', async ({
+			page,
+		}) => {
 			const closure = closureDate()
 			await page.goto(ADMIN_ROUTE, { waitUntil: 'domcontentloaded' })
-			await page.locator(`[data-testid="working-calendar-edit-${CAL_SLUG}"]`).click()
+			await page
+				.locator(`[data-testid="working-calendar-edit-${CAL_SLUG}"]`)
+				.click()
 
 			const form = page.locator('[data-testid="working-calendar-form"]')
 			await expect(form).toBeVisible({ timeout: 30_000 })
-			await form.locator('[data-testid="working-calendar-add-exception"]').click()
-			const row = form.locator('[data-testid="working-calendar-exception"]').last()
+			await form
+				.locator('[data-testid="working-calendar-add-exception"]')
+				.click()
+			const row = form
+				.locator('[data-testid="working-calendar-exception"]')
+				.last()
 			await row.locator('input[type="date"]').fill(closure)
-			await row.locator('input[type="text"]').first().fill('Lokale sluitingsdag')
+			await row
+				.locator('input[type="text"]')
+				.first()
+				.fill('Lokale sluitingsdag')
 			// Save sits in the dialog's action bar, outside the form element.
 			await page.locator('[data-testid="working-calendar-save"]').click()
 			await expect(form).toBeHidden({ timeout: 30_000 })
 
 			// The save queued the recompute for this calendar; run every one queued for it.
-			const listing = occ("background-job:list --class='OCA\\OpenRegister\\BackgroundJob\\RecomputeTimersForCalendarJob' --output=json")
-			test.skip(listing === null, 'occ not reachable (set OR_OCC or NC_CONTAINER)')
-			const ours = (JSON.parse(listing ?? '[]') as Array<{ id: string, argument: string }>)
-				.filter((job) => JSON.parse(job.argument ?? '{}').slug === CAL_SLUG)
-			expect(ours.length, 'saving the calendar queued a recompute naming it').toBeGreaterThan(0)
+			const listing = occ(
+				"background-job:list --class='OCA\\OpenRegister\\BackgroundJob\\RecomputeTimersForCalendarJob' --output=json",
+			)
+			test.skip(
+				listing === null,
+				'occ not reachable (set OR_OCC or NC_CONTAINER)',
+			)
+			const ours = (
+				JSON.parse(listing ?? '[]') as Array<{
+					id: string
+					argument: string
+				}>
+			).filter((job) => JSON.parse(job.argument ?? '{}').slug === CAL_SLUG)
+			expect(
+				ours.length,
+				'saving the calendar queued a recompute naming it',
+			).toBeGreaterThan(0)
 			for (const job of ours) {
 				occ(`background-job:execute ${job.id} --force-execute`)
 			}
@@ -190,7 +236,10 @@ test.describe.serial('a calendar edit moves the deadlines on it (calendar-change
 				const cursor = new Date(before.getTime() - 1)
 				const last = new Date(after.getTime() - 1)
 				cursor.setUTCDate(cursor.getUTCDate() + 1)
-				while (cursor.toISOString().slice(0, 10) <= last.toISOString().slice(0, 10)) {
+				while (
+					cursor.toISOString().slice(0, 10)
+					<= last.toISOString().slice(0, 10)
+				) {
 					if (cursor.getUTCDay() !== 0 && cursor.getUTCDay() !== 6) {
 						count++
 					}
@@ -198,7 +247,10 @@ test.describe.serial('a calendar edit moves the deadlines on it (calendar-change
 				}
 				return count
 			})()
-			expect(workingDaysMoved, `due ${dueBefore} -> ${after.toISOString()}`).toBe(1)
+			expect(
+				workingDaysMoved,
+				`due ${dueBefore} -> ${after.toISOString()}`,
+			).toBe(1)
 		})
 	})
 })

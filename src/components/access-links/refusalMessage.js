@@ -14,6 +14,8 @@ import { translate as t } from '@nextcloud/l10n'
  * @return {string} The message to show.
  */
 export function refusalMessage(error) {
-	return error?.response?.data?.message
+	return (
+		error?.response?.data?.message
 		|| t('openregister', 'That did not work. Try again later.')
+	)
 }

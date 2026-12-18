@@ -182,15 +182,9 @@ class ArchiveTextExtractor {
 		}
 
 		try {
-			$source = $file->fopen('r');
-			$target = fopen($path, 'w');
-			if ($source === false || $target === false) {
+			if ($this->copyToPath(file: $file, path: $path) === false) {
 				return $this->unreadable(archiveType: $mimeType, name: (string) $file->getName());
 			}
-
-			stream_copy_to_stream($source, $target);
-			fclose($source);
-			fclose($target);
 
 			return $this->extractPath(path: $path, archiveType: $mimeType);
 		} finally {
@@ -198,6 +192,27 @@ class ArchiveTextExtractor {
 			unlink($path);
 		}
 	}//end extractFile()
+
+	/**
+	 * Copy a Nextcloud file's content to a local path.
+	 *
+	 * @param File   $file The source file.
+	 * @param string $path The local target path.
+	 *
+	 * @return bool False when either side could not be opened.
+	 */
+	private function copyToPath(File $file, string $path): bool {
+		$source = $file->fopen('r');
+		$target = fopen($path, 'w');
+		if ($source === false || $target === false) {
+			return false;
+		}
+
+		stream_copy_to_stream($source, $target);
+		fclose($source);
+		fclose($target);
+		return true;
+	}//end copyToPath()
 
 	/**
 	 * The text of each member of a zip archive on disk.
@@ -214,19 +229,9 @@ class ArchiveTextExtractor {
 	public function extractPath(string $path, string $archiveType='application/zip', ?ArchiveBounds $bounds=null): ArchiveExtraction {
 		$extraction = new ArchiveExtraction(archiveType: $archiveType);
 		$listing    = $this->enumerator->enumeratePath(path: $path, bounds: $bounds);
-		$zip        = new ZipArchive();
-		if ($zip->open($path, ZipArchive::RDONLY) !== true) {
+		if ($this->readListing(path: $path, listing: $listing, extraction: $extraction) === false) {
 			$extraction->addUnread(path: '', reason: 'unreadable');
 			return $extraction;
-		}
-
-		$containers = new ArchiveContainers(outer: $zip);
-		try {
-			foreach ($listing->members() as $member) {
-				$this->readMember(member: $member, containers: $containers, extraction: $extraction);
-			}
-		} finally {
-			$containers->close();
 		}
 
 		if ($listing->stoppedAt() !== null) {
@@ -237,55 +242,121 @@ class ArchiveTextExtractor {
 	}//end extractPath()
 
 	/**
+	 * Open the archive and read every listed member into the extraction.
+	 *
+	 * @param string            $path       The archive path.
+	 * @param ArchiveListing    $listing    The members under the bounds.
+	 * @param ArchiveExtraction $extraction The extraction.
+	 *
+	 * @return bool False when the archive itself could not be opened.
+	 */
+	private function readListing(string $path, ArchiveListing $listing, ArchiveExtraction $extraction): bool {
+		$zip = new ZipArchive();
+		if ($zip->open($path, ZipArchive::RDONLY) !== true) {
+			return false;
+		}
+
+		$reading = new ArchiveReading(containers: new ArchiveContainers(outer: $zip), extraction: $extraction);
+		try {
+			foreach ($listing->members() as $member) {
+				$this->readMember(member: $member, reading: $reading);
+			}
+		} finally {
+			$reading->containers->close();
+		}
+
+		return true;
+	}//end readListing()
+
+	/**
 	 * Read one listed member into the extraction.
 	 *
-	 * @param array<string, mixed> $member     The listed member.
-	 * @param ArchiveContainers    $containers The open archives.
-	 * @param ArchiveExtraction    $extraction The extraction.
+	 * @param array<string, mixed> $member  The listed member.
+	 * @param ArchiveReading       $reading The open archives and the extraction.
 	 *
 	 * @return void
 	 */
-	private function readMember(array $member, ArchiveContainers $containers, ArchiveExtraction $extraction): void {
-		$path   = (string) $member['path'];
+	private function readMember(array $member, ArchiveReading $reading): void {
 		$status = (string) $member['status'];
 		if ($status !== ArchiveListing::LISTED) {
-			$extraction->addUnread(path: $path, reason: $status);
+			$reading->extraction->addUnread(path: (string) $member['path'], reason: $status);
 			return;
 		}
 
-		$mimeType = (string) $member['mimeType'];
-		if (self::isZip(mimeType: $mimeType) === true) {
+		if (self::isZip(mimeType: (string) $member['mimeType']) === true) {
 			// A nested archive is a container: its own members are listed after it.
-			$containers->openNested(path: $path);
+			$reading->containers->openNested(path: (string) $member['path']);
 			return;
 		}
 
-		$bytes = $containers->read(path: $path);
-		if ($bytes === null) {
-			$extraction->addUnread(path: $path, reason: 'unreadable');
+		$this->readLeaf(member: $member, reading: $reading);
+	}//end readMember()
+
+	/**
+	 * Read one listed member that is not a container into the extraction.
+	 *
+	 * @param array<string, mixed> $member  The listed member.
+	 * @param ArchiveReading       $reading The open archives and the extraction.
+	 *
+	 * @return void
+	 */
+	private function readLeaf(array $member, ArchiveReading $reading): void {
+		$path   = (string) $member['path'];
+		$text   = $this->safeMemberText(bytes: $reading->containers->read(path: $path), mimeType: (string) $member['mimeType']);
+		$reason = $this->unreadReason(text: $text);
+		if ($reason !== null) {
+			$reading->extraction->addUnread(path: $path, reason: $reason);
 			return;
+		}
+
+		if (trim($text) !== '') {
+			$reading->extraction->addText(path: $path, text: $text);
+		}
+	}//end readLeaf()
+
+	/**
+	 * Why a member's text is missing: `unreadable` when reading failed,
+	 * `unsupported` for a type without an extractor, null when there is text.
+	 *
+	 * @param string|null|false $text The member text, as safeMemberText() returns it.
+	 *
+	 * @return string|null The reason, or null.
+	 */
+	private function unreadReason(string|null|false $text): ?string {
+		if ($text === false) {
+			return 'unreadable';
+		}
+
+		if ($text === null) {
+			return 'unsupported';
+		}
+
+		return null;
+	}//end unreadReason()
+
+	/**
+	 * The text of a member's bytes, with a failing extractor logged.
+	 *
+	 * @param string|null $bytes    The member bytes, null when they could not be read.
+	 * @param string      $mimeType Its detected MIME type.
+	 *
+	 * @return string|null|false The text, null for a type without an extractor, false when reading failed.
+	 */
+	private function safeMemberText(?string $bytes, string $mimeType): string|null|false {
+		if ($bytes === null) {
+			return false;
 		}
 
 		try {
-			$text = $this->memberText(bytes: $bytes, mimeType: $mimeType);
+			return $this->memberText(bytes: $bytes, mimeType: $mimeType);
 		} catch (Throwable $failure) {
 			$this->logger->warning(
 				'[ArchiveTextExtractor] An archive member could not be read',
 				['mimeType' => $mimeType, 'exception' => get_class($failure)]
 			);
-			$extraction->addUnread(path: $path, reason: 'unreadable');
-			return;
+			return false;
 		}
-
-		if ($text === null) {
-			$extraction->addUnread(path: $path, reason: 'unsupported');
-			return;
-		}
-
-		if (trim($text) !== '') {
-			$extraction->addText(path: $path, text: $text);
-		}
-	}//end readMember()
+	}//end safeMemberText()
 
 	/**
 	 * The text of a member's bytes, read the way its type asks.
@@ -306,6 +377,18 @@ class ArchiveTextExtractor {
 			return $bytes;
 		}
 
+		return $this->documentText(bytes: $bytes, mimeType: $mimeType);
+	}//end memberText()
+
+	/**
+	 * The text of a document member (PDF, word processor, e-mail).
+	 *
+	 * @param string $bytes    The member bytes.
+	 * @param string $mimeType Its detected MIME type.
+	 *
+	 * @return string|null The text, or null for a type without an extractor.
+	 */
+	private function documentText(string $bytes, string $mimeType): ?string {
 		if ($mimeType === 'application/pdf') {
 			return $this->pdf->extractText(pdfBytes: $bytes);
 		}
@@ -319,7 +402,7 @@ class ArchiveTextExtractor {
 		}
 
 		return null;
-	}//end memberText()
+	}//end documentText()
 
 	/**
 	 * An extraction that could not open the archive at all.

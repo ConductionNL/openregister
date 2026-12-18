@@ -87,7 +87,7 @@ final class BulkObjectQuota {
 			}
 
 			$tally = $tallies[$key];
-			if ($tally === null || $tally->admit() === true) {
+			if (self::admitted(tally: $tally) === true) {
 				$passed[] = $row;
 				continue;
 			}
@@ -97,6 +97,17 @@ final class BulkObjectQuota {
 
 		return [$passed, $refused];
 	}//end screen()
+
+	/**
+	 * Whether a row is admitted under its scope's tally: always when the schema declares no cap.
+	 *
+	 * @param BulkQuotaTally|null $tally The scope's tally, null when uncapped.
+	 *
+	 * @return bool
+	 */
+	private static function admitted(?BulkQuotaTally $tally): bool {
+		return $tally === null || $tally->admit() === true;
+	}//end admitted()
 
 	/**
 	 * The register, schema and organisation a new row counts against; null when it is not counted.
@@ -112,8 +123,7 @@ final class BulkObjectQuota {
 			return null;
 		}
 
-		$uuid = (string)($self['uuid'] ?? $self['id'] ?? '');
-		if ($uuid !== '' && isset($storedUuids[$uuid]) === true) {
+		if (self::updatesStored(self: $self, storedUuids: $storedUuids) === true) {
 			return null;
 		}
 
@@ -128,6 +138,19 @@ final class BulkObjectQuota {
 
 		return $scope;
 	}//end scopeOf()
+
+	/**
+	 * Whether a row's `@self` names a stored object, so the row is an update that is not counted.
+	 *
+	 * @param array<string, mixed> $self        The row's `@self`.
+	 * @param array<string, bool>  $storedUuids Uuids of rows that update a stored object.
+	 *
+	 * @return bool
+	 */
+	private static function updatesStored(array $self, array $storedUuids): bool {
+		$uuid = (string)($self['uuid'] ?? $self['id'] ?? '');
+		return $uuid !== '' && isset($storedUuids[$uuid]) === true;
+	}//end updatesStored()
 
 	/**
 	 * Read the cap and count one scope once; null when its schema declares no cap.

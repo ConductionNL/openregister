@@ -37,6 +37,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(ContentSearchHandler::class)]
 #[UsesClass(MetadataArmPage::class)]
 #[UsesClass(ContentSearchWidening::class)]
@@ -45,6 +46,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(FileSourceOrder::class)]
 #[UsesClass(ObjectEntity::class)]
 #[UsesClass(StatisticsScope::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ContentSearchGuards::class)]
 final class ContentSearchHandlerOwnerlessHitsTest extends TestCase {
 
 	public function testAHitWithoutAnOwnerIsSkippedAndATablelessOwnerIsNotGrouped(): void {

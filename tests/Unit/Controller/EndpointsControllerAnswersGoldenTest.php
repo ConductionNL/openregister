@@ -182,7 +182,24 @@ class EndpointsControllerAnswersGoldenTest extends TestCase {
 	 * @return array<mixed>
 	 */
 	private function plain(array $args): array {
-		return array_map(fn ($arg) => $arg instanceof Endpoint ? ['endpoint' => $arg->getId()] : (is_object($arg) === true ? get_class($arg) : $arg), $args);
+		$plain = array_map(fn ($arg) => $arg instanceof Endpoint ? ['endpoint' => $arg->getId()] : (is_object($arg) === true ? get_class($arg) : $arg), $args);
+
+		return self::unmangled(data: $plain);
+	}
+
+	/**
+	 * An entity cast to an array mangles its non-public names by visibility, and
+	 * Entity's own fields change visibility between Nextcloud versions
+	 * (_fieldTypes is private on NC 32, protected later): compare bare names.
+	 *
+	 * @param array<mixed> $data
+	 *
+	 * @return array<mixed>
+	 */
+	private static function unmangled(array $data): array {
+		$keys = array_map(static fn ($key) => is_string($key) === true ? (string)preg_replace('/^\x00[^\x00]+\x00/', '', $key) : $key, array_keys($data));
+
+		return array_combine($keys, array_values($data));
 	}
 
 	/**
@@ -203,6 +220,11 @@ class EndpointsControllerAnswersGoldenTest extends TestCase {
 		}
 
 		$this->assertArrayHasKey($key, self::$golden);
-		$this->assertSame(self::$golden[$key], $actual);
+		$expected = self::$golden[$key];
+		if (is_array($expected['data'] ?? null) === true) {
+			$expected['data'] = self::unmangled(data: $expected['data']);
+		}
+
+		$this->assertSame($expected, $actual);
 	}
 }

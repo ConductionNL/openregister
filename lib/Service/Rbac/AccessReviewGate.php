@@ -75,6 +75,7 @@ class AccessReviewGate implements AccessReviewGateInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function resolve(ObjectRef $ref): ?ObjectEntity {
 		$this->objectService->setRegister((string)$ref->register);
 		$this->objectService->setSchema((string)$ref->schema);
@@ -120,6 +121,7 @@ class AccessReviewGate implements AccessReviewGateInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function mayReviewAccess(ObjectEntity $object): bool {
 		$userId = $this->callerUid();
 
@@ -147,6 +149,7 @@ class AccessReviewGate implements AccessReviewGateInterface {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function mayReadGrants(ObjectEntity $object): bool {
 		if ($this->mayReviewAccess(object: $object) === true) {
 			return true;

@@ -27,6 +27,9 @@ use DateTime;
 /**
  * What a grant allows and for how long, beside whom it is for.
  *
+ * A plain parameter value with no OpenRegister dependencies, so it counts to Kernel:
+ * the Core grants port takes it from callers in other areas, such as the example sets.
+ *
  * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
  */
 final class GrantTerms {

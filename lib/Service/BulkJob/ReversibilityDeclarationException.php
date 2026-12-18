@@ -64,6 +64,7 @@ final class ReversibilityDeclarationException extends Exception implements Decla
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
+	#[\Override]
 	public function getErrors(): array {
 		return $this->errors;
 	}//end getErrors()

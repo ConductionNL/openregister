@@ -77,4 +77,23 @@ class OasExtendedTypesTest extends TestCase {
 
 		$this->assertSame($oas, OasExtendedTypes::withUsedComponents($oas));
 	}//end testADocumentWithoutTheseTypesIsUnchanged()
+
+	public function testOnlyAKnownTypeOfAnArrayDefinitionHasAReference(): void {
+		$this->assertNull(OasExtendedTypes::referenceFor('calendar-range'));
+		$this->assertNull(OasExtendedTypes::referenceFor(['type' => ['calendar-range']]));
+		$this->assertNull(OasExtendedTypes::referenceFor(['type' => 'string']));
+		$this->assertSame(
+			['$ref' => '#/components/schemas/CalendarRange'],
+			OasExtendedTypes::referenceFor(['type' => 'calendar-range', 'description' => ''])
+		);
+	}//end testOnlyAKnownTypeOfAnArrayDefinitionHasAReference()
+
+	public function testAReferenceToAnotherOrUnknownComponentAddsNothing(): void {
+		$oas = [
+			'paths' => ['/x' => ['get' => ['schema' => ['$ref' => '#/components/schemas/Booking']]]],
+			'components' => ['schemas' => ['Other' => ['$ref' => '#/components/parameters/ImageUrl'], 'Odd' => ['$ref' => 7]]],
+		];
+
+		$this->assertSame($oas, OasExtendedTypes::withUsedComponents($oas));
+	}//end testAReferenceToAnotherOrUnknownComponentAddsNothing()
 }//end class

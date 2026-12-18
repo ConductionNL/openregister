@@ -34,7 +34,9 @@ describe('reports store dashboards', () => {
 		axios.get.mockResolvedValue({ data: { results: [{ id: 1 }] } })
 		const store = useReportsStore()
 		const list = await store.fetchDashboards({ status: 'published' })
-		expect(axios.get).toHaveBeenCalledWith(`${API}/objects/reports/dashboard`, { params: { _limit: 200, status: 'published' } })
+		expect(axios.get).toHaveBeenCalledWith(`${API}/objects/reports/dashboard`, {
+			params: { _limit: 200, status: 'published' },
+		})
 		expect(list).toEqual([{ id: 1 }])
 		expect(store.getDashboards).toEqual([{ id: 1 }])
 		expect(store.isLoading).toBe(false)
@@ -56,7 +58,10 @@ describe('reports store dashboards', () => {
 		const store = useReportsStore()
 		await expect(store.fetchDashboards()).rejects.toThrow()
 		expect(store.getError).toBeTruthy()
-		expect(errSpy).toHaveBeenCalledWith('[reports.fetchDashboards]', expect.any(Error))
+		expect(errSpy).toHaveBeenCalledWith(
+			'[reports.fetchDashboards]',
+			expect.any(Error),
+		)
 		store.clearError()
 		expect(store.getError).toBeNull()
 	})
@@ -70,7 +75,9 @@ describe('reports store dashboards', () => {
 		axios.get.mockResolvedValue({ data: { id: 'a/b', title: 'T' } })
 		const store = useReportsStore()
 		expect(await store.fetchDashboard('a/b')).toEqual({ id: 'a/b', title: 'T' })
-		expect(axios.get).toHaveBeenCalledWith(`${API}/objects/reports/dashboard/a%2Fb`)
+		expect(axios.get).toHaveBeenCalledWith(
+			`${API}/objects/reports/dashboard/a%2Fb`,
+		)
 		expect(store.getActiveDashboard).toEqual({ id: 'a/b', title: 'T' })
 		axios.get.mockResolvedValue({})
 		await store.fetchDashboard('x')
@@ -80,7 +87,10 @@ describe('reports store dashboards', () => {
 	it('fetchDashboard logs and rethrows a failure', async () => {
 		axios.get.mockRejectedValue(new Error('404'))
 		await expect(useReportsStore().fetchDashboard('x')).rejects.toThrow()
-		expect(errSpy).toHaveBeenCalledWith('[reports.fetchDashboard]', expect.any(Error))
+		expect(errSpy).toHaveBeenCalledWith(
+			'[reports.fetchDashboard]',
+			expect.any(Error),
+		)
 	})
 
 	it('fetchDashboardData returns an empty map without widgets', async () => {
@@ -93,7 +103,10 @@ describe('reports store dashboards', () => {
 	it('fetchDashboardData maps each widget index to its data and passes forceRefresh', async () => {
 		const store = useReportsStore()
 		store.fetchWidgetData = jest.fn(async (w) => `data-${w.n}`)
-		const out = await store.fetchDashboardData({ widgets: [{ n: 'a' }, { n: 'b' }] }, true)
+		const out = await store.fetchDashboardData(
+			{ widgets: [{ n: 'a' }, { n: 'b' }] },
+			true,
+		)
 		expect(out).toEqual({ 0: 'data-a', 1: 'data-b' })
 		expect(store.fetchWidgetData).toHaveBeenCalledWith({ n: 'a' }, true)
 		expect(store.fetchWidgetData).toHaveBeenCalledWith({ n: 'b' }, true)

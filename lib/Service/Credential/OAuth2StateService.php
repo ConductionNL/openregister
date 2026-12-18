@@ -103,6 +103,7 @@ class OAuth2StateService implements OAuth2StateServiceInterface {
 	 *
 	 * @spec openspec/specs/credential-oauth2-connect/spec.md#requirement-the-state-value-is-signed-single-use-and-short-lived
 	 */
+	#[\Override]
 	public function issue(array $claims): array {
 		$nonce    = $this->random->generate(self::NONCE_LENGTH, ISecureRandom::CHAR_ALPHANUMERIC);
 		$verifier = $this->random->generate(64, ISecureRandom::CHAR_ALPHANUMERIC);
@@ -149,6 +150,7 @@ class OAuth2StateService implements OAuth2StateServiceInterface {
 	 *
 	 * @spec openspec/specs/credential-oauth2-connect/spec.md#requirement-the-state-value-is-signed-single-use-and-short-lived
 	 */
+	#[\Override]
 	public function withdraw(string $nonce): void {
 		$this->vault->delete(self::SYSTEM_IDENTITY, self::PENDING_PREFIX . $nonce);
 	}//end withdraw()
@@ -168,6 +170,7 @@ class OAuth2StateService implements OAuth2StateServiceInterface {
 	 *
 	 * @spec openspec/specs/credential-oauth2-connect/spec.md#requirement-a-relay-forwards-a-code-and-never-exchanges-it
 	 */
+	#[\Override]
 	public function parseUnverified(string $state): ?array {
 		$parts = explode('.', $state);
 		if (count($parts) !== 2) {
@@ -195,6 +198,7 @@ class OAuth2StateService implements OAuth2StateServiceInterface {
 	 *
 	 * @spec openspec/specs/credential-oauth2-connect/spec.md#requirement-the-state-value-is-signed-single-use-and-short-lived
 	 */
+	#[\Override]
 	public function consume(string $state): ?array {
 		$claims = $this->verifiedClaims(state: $state);
 		if ($claims === null) {

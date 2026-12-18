@@ -23,6 +23,19 @@ export function defaultWebhookConfiguration() {
 }
 
 /**
+ * How a new webhook retries a failed delivery and how long it waits for one.
+ *
+ * @return {object} The delivery settings.
+ */
+function defaultDeliverySettings() {
+	return {
+		maxRetries: 3,
+		timeout: 30,
+		retryPolicy: 'exponential',
+	}
+}
+
+/**
  * The webhook a new form starts with.
  *
  * @return {object} A fresh webhook item.
@@ -34,9 +47,7 @@ export function defaultWebhookItem() {
 		method: 'POST',
 		enabled: true,
 		events: [],
-		maxRetries: 3,
-		timeout: 30,
-		retryPolicy: 'exponential',
+		...defaultDeliverySettings(),
 		secret: null,
 		headers: {},
 		filters: {},
