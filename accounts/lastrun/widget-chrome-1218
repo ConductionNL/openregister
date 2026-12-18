@@ -1,1 +1,1 @@
-2026-12-18T18:50:39Z rc-8 nextcloud-vue#3611 (draft) @1d0b2b5f: 3.2 160ms leave transition done (reduced motion none); jest 578/578. Next: 1.1 rest, 6.x, 7.1
+2026-12-18T19:09:27Z rc-8 nextcloud-vue#3611 (draft) @ad24ff90: 3.2 leave transition + duplicate schema 'variant' fixed (2.252.1); full jest green, lint 0 errors. Next: 1.1 rest, dev build, 7.1
