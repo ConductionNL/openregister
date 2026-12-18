@@ -201,3 +201,5 @@
 2026-12-18T04:33:47Z rc-2 start
 2026-12-18T04:36:00Z rc-2 end main-green-pipelinq #5336 duplicate-declaration fix pushed
 2026-12-18T04:37:33Z rc-8 end main-green-learniq phpmd clean on learniq#3480, READY
+2026-12-18T04:40:53Z rc-3 start
+2026-12-18T04:41:45Z rc-3 end main-green-buildiq only gate-14 (gate false positive, .github#1127 open)

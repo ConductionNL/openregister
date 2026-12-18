@@ -1,1 +1,1 @@
-2026-12-18T02:38:48Z waits on .github#1127 (gate-14 nested app roots), then a re-run of buildiq#2482's Hydra Gates
+2026-12-18T04:41:45Z rc-3 buildiq#2482 only gate-14 red (false positive, fix .github#1127 still open); merge-ready otherwise
