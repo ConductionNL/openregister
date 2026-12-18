@@ -391,9 +391,7 @@ test.describe('register language list', () => {
 				.filter({ hasText: 'Registergegevens' })
 			await expect(sidebar).toBeVisible({ timeout: 30_000 })
 			await sidebar.getByRole('button', { name: 'Acties' }).first().click()
-			await page
-				.getByRole('menuitem', { name: 'Register bewerken' })
-				.click()
+			await page.getByRole('menuitem', { name: 'Register bewerken' }).click()
 			const dialog = page
 				.getByRole('dialog')
 				.filter({ has: page.locator('.register-languages-editor') })
@@ -435,9 +433,7 @@ test.describe('register language list', () => {
 				.filter({ hasText: 'Registergegevens' })
 			await expect(sidebar).toBeVisible({ timeout: 30_000 })
 			await sidebar.getByRole('button', { name: 'Acties' }).first().click()
-			await page
-				.getByRole('menuitem', { name: 'Register bewerken' })
-				.click()
+			await page.getByRole('menuitem', { name: 'Register bewerken' }).click()
 			const dialog = page
 				.getByRole('dialog')
 				.filter({ has: page.locator('.register-languages-editor') })

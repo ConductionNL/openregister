@@ -23,10 +23,17 @@ import * as path from 'path'
 const STORAGE_STATE = path.resolve(__dirname, '..', '.auth', 'admin.json')
 const API = '/index.php/apps/openregister/api'
 const RUN_ID = `e2e${Date.now()}`
-const JSON_HEADERS = { Accept: 'application/json', 'Content-Type': 'application/json' }
+const JSON_HEADERS = {
+	Accept: 'application/json',
+	'Content-Type': 'application/json',
+}
 
 /** Create one entity over the API and return its id. */
-async function create(request: APIRequestContext, url: string, data: Record<string, unknown>): Promise<string> {
+async function create(
+	request: APIRequestContext,
+	url: string,
+	data: Record<string, unknown>,
+): Promise<string> {
 	const resp = await request.post(url, { headers: JSON_HEADERS, data })
 	expect(resp.status(), `POST ${url} is accepted`).toBeLessThan(300)
 	const body = await resp.json()
@@ -48,7 +55,13 @@ test.describe('deletion-audit-entry-ui', () => {
 	function deletePage(): string {
 		const from = new Date(Date.now() - 86_400_000).toISOString()
 		const to = new Date(Date.now() + 86_400_000).toISOString()
-		const query = new URLSearchParams({ register: registerId, schema: schemaId, action: 'delete', dateFrom: from, dateTo: to })
+		const query = new URLSearchParams({
+			register: registerId,
+			schema: schemaId,
+			action: 'delete',
+			dateFrom: from,
+			dateTo: to,
+		})
 		return `/index.php/apps/openregister/audit-trails?${query.toString()}`
 	}
 
@@ -63,8 +76,14 @@ test.describe('deletion-audit-entry-ui', () => {
 			slug: `${RUN_ID}-meldingen`,
 			schemas: [Number(schemaId)],
 		})
-		objectId = await create(request, `${API}/objects/${registerId}/${schemaId}`, { title: TITLE, status: 'afgehandeld' })
-		const deleted = await request.delete(`${API}/objects/${registerId}/${schemaId}/${objectId}`)
+		objectId = await create(
+			request,
+			`${API}/objects/${registerId}/${schemaId}`,
+			{ title: TITLE, status: 'afgehandeld' },
+		)
+		const deleted = await request.delete(
+			`${API}/objects/${registerId}/${schemaId}/${objectId}`,
+		)
 		expect(deleted.status(), 'the fixture delete is accepted').toBeLessThan(300)
 	})
 
@@ -78,20 +97,33 @@ test.describe('deletion-audit-entry-ui', () => {
 	})
 
 	// @e2e deletion-audit-trail::audit-trail-entry-for-user-initiated-deletion
-	test('the deleted object shows as one DELETE row by the deleting user', async ({ page }) => {
-		const listed = page.waitForResponse((resp) => /\/api\/(v1\/)?audit-trails\?/.test(resp.url())
-			&& resp.url().includes(`schema=${schemaId}`) && resp.url().includes('action=delete'))
+	test('the deleted object shows as one DELETE row by the deleting user', async ({
+		page,
+	}) => {
+		const listed = page.waitForResponse(
+			(resp) =>
+				/\/api\/(v1\/)?audit-trails\?/.test(resp.url())
+				&& resp.url().includes(`schema=${schemaId}`)
+				&& resp.url().includes('action=delete'),
+		)
 		await page.goto(deletePage(), { waitUntil: 'domcontentloaded' })
 		expect((await listed).status(), 'the filtered list answers').toBe(200)
 
 		const rows = page.locator('tbody tr')
-		await expect(rows, 'exactly the one delete of this run').toHaveCount(1, { timeout: 30_000 })
+		await expect(rows, 'exactly the one delete of this run').toHaveCount(1, {
+			timeout: 30_000,
+		})
 		await expect(rows.first()).toContainText('DELETE')
-		await expect(rows.first(), 'the entry names the deleting user').toContainText('admin')
+		await expect(
+			rows.first(),
+			'the entry names the deleting user',
+		).toContainText('admin')
 	})
 
 	// @e2e deletion-audit-trail::the-delete-entry-keeps-the-values-after-the-row-is-purged-4299
-	test('opening the delete entry shows the values the object held', async ({ page }) => {
+	test('opening the delete entry shows the values the object held', async ({
+		page,
+	}) => {
 		await page.goto(deletePage(), { waitUntil: 'domcontentloaded' })
 		const row = page.locator('tbody tr').first()
 		await expect(row).toBeVisible({ timeout: 30_000 })
@@ -100,7 +132,13 @@ test.describe('deletion-audit-entry-ui', () => {
 		await page.getByRole('menuitem', { name: 'View changes' }).click()
 
 		const dialog = page.getByRole('dialog').filter({ hasText: TITLE })
-		await expect(dialog, 'the dialog shows the title the object held').toBeVisible({ timeout: 30_000 })
-		await expect(dialog, 'the dialog shows the status the object held').toContainText('afgehandeld')
+		await expect(
+			dialog,
+			'the dialog shows the title the object held',
+		).toBeVisible({ timeout: 30_000 })
+		await expect(
+			dialog,
+			'the dialog shows the status the object held',
+		).toContainText('afgehandeld')
 	})
 })

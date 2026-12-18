@@ -305,28 +305,47 @@ test.describe('zoeken en filteren on the Tables page', () => {
 		)
 	})
 
-	test('a user turns a column on and another off in the sidebar, and the choice survives a reload', async ({ page }) => {
+	test('a user turns a column on and another off in the sidebar, and the choice survives a reload', async ({
+		page,
+	}) => {
 		// @e2e zoeken-filteren::a-user-picks-the-columns
 		await openTable(page, MELDING_TITLE)
-		const headers = async (): Promise<string[]> => (await page.locator('table thead th').allInnerTexts()).map((name) => name.trim())
+		const headers = async (): Promise<string[]> =>
+			(await page.locator('table thead th').allInnerTexts()).map((name) =>
+				name.trim(),
+			)
 
 		await page.getByRole('tab', { name: 'Columns' }).click()
 		const panel = page.locator('#tab-columns-tab')
-		const priority = panel.getByRole('checkbox', { name: 'priority', exact: true })
-		const description = panel.getByRole('checkbox', { name: 'description', exact: true })
+		const priority = panel.getByRole('checkbox', {
+			name: 'priority',
+			exact: true,
+		})
+		const description = panel.getByRole('checkbox', {
+			name: 'description',
+			exact: true,
+		})
 
 		await priority.check({ force: true })
-		await expect.poll(headers, 'turning priority on adds its column').toContain('priority')
+		await expect
+			.poll(headers, 'turning priority on adds its column')
+			.toContain('priority')
 		await description.uncheck({ force: true })
-		await expect.poll(headers, 'turning description off removes its column').not.toContain('description')
+		await expect
+			.poll(headers, 'turning description off removes its column')
+			.not.toContain('description')
 		expect(await headers()).toContain('priority')
 
 		await page.reload()
 		await clearDialogs(page)
 		await pick(page, 0, REGISTER_TITLE)
 		await pick(page, 1, MELDING_TITLE)
-		await expect(page.locator('table tbody tr').first()).toBeVisible({ timeout: 30_000 })
-		await expect.poll(headers, 'the choice is kept for the schema').toContain('priority')
+		await expect(page.locator('table tbody tr').first()).toBeVisible({
+			timeout: 30_000,
+		})
+		await expect
+			.poll(headers, 'the choice is kept for the schema')
+			.toContain('priority')
 		expect(await headers()).not.toContain('description')
 	})
 
