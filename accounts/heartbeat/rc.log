@@ -315,3 +315,4 @@
 2026-12-18T08:07:34Z rc-4 released main-green-decidiq lease; next: DecisionLifecycleService (16), ProcessTemplateService (19), VotingRoundOpener (18), AgendaItemConfidentialityListener (15), six controllers (exception classes + traits count as coupling; needs a shared error-mapper collaborator)
 2026-12-18T08:09:36Z rc-7 start
 2026-12-18T08:16:04Z rc-8 start
+2026-12-18T08:27:02Z rc-1 start
