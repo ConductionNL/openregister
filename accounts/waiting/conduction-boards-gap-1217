@@ -1,1 +1,1 @@
-2026-12-18T19:41:32Z workspace-demo#350 (pin bump, draft, no CI) must be ready+merged and the Image job rebuild conduction demo; measure table is stale until then
+2026-12-18T21:50:37Z workspace-demo#350 still draft and unmerged, Image job on main failing since 18 Dec 00:29Z; nothing to measure until the image rebuilds
