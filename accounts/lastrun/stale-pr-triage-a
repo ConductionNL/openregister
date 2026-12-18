@@ -1,0 +1,10 @@
+2026-12-18T06:34:45Z rc-7 tally 1 landed-ready, 8 withdrawn, 0 left
+openregister#14207 main merged in (d2979254), lock regenerated, graphiql 6.1.1; awaits CI
+openregister#11568 WITHDRAWN superseded (nc-vue 2.312.0-dev.132 on main)
+nextcloud-vue#2621 WITHDRAWN superseded (wdm not in lock)
+integriq#2959 WITHDRAWN superseded (yaml 6.4.51)
+integriq#1976 WITHDRAWN superseded (newer qs/colord/joi)
+integriq#1314 WITHDRAWN superseded (ci.yml consolidation)
+hermiq#1300 WITHDRAWN superseded (yaml 7.4.24)
+hermiq#1186 WITHDRAWN superseded (dompurify 3.5.1)
+hermiq#858 WITHDRAWN superseded (docs lock newer)
