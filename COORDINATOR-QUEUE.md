@@ -23727,3 +23727,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-18T07:44:57Z coordinator (pool merge) MERGED portaliq#4677@e9770c0e decidiq#3080@1710032a stackiq#2824@1016c031 
 - 2026-12-18T07:44:02Z main-green-hermiq (pool jc-8) NOTE hermiq#2468 opened non-draft from feature/fix-main-green-hermiq-2026121807 (#2467 merged 07:19Z before my push; merged main in, no rebase): phpmd 22->13 by splitting 8 over-coupled classes, no thresholds/suppressions. main-green-dossiq re-verified: dossiq#10034 gate-7 6->0 with .github#1118's checker, still waits on that merge.
 - 2026-12-18T07:45:09Z coordinator (pool merge) MERGED stackiq#2824@1016c031 
+- 2026-12-18T07:48:43Z or-mod-builder HALTED (wave 5 builder 4, 13 Dec halt still in BUILDER.md; no WORKER= in routine prompt; no package leased, no unpushed work) [skip ci]
