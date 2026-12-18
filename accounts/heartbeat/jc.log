@@ -1127,3 +1127,4 @@
 2026-12-18T08:23:28Z jc-8 end main-green-openregister #16419 +2 fixes (release secrets, UsesClass)
 2026-12-18T08:30:25Z jc-8 end main-green-larpinq #1373 floor passes locally with #1116 estimator
 2026-12-18T08:33:48Z jc-7 end main-green-filinq filinq#2926 gate-122 53->22
+2026-12-18T08:35:10Z jc-7 end coordinator 3 QUESTIONs decided
