@@ -1,1 +1,1 @@
-2026-12-18T13:43:00Z rc-7 re-ran #4888's cancelled Hydra Gates (Setup Node.js hang); main red only #4889 push-delta gate-122
+2026-12-18T14:36:16Z rc-2 integriq main 8f85bc80: only gate-122 push-delta (measurement, .github#1071), full-repo gate list empty, PHP Quality/Security/PHPUnit green; nothing to change
