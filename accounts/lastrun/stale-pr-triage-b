@@ -1,0 +1,15 @@
+2026-12-18T06:35:05Z rc-8 run 1: 13 PRs (created before 10 Dec, non-draft, base main) in dossiq,pipelinq,portaliq,launchpad,keepiq,stackiq
+dossiq#7980 updated with main (setup-buildx v4.4.1), CI running
+dossiq#7976 updated with main (checkout v7.0.1), CI running
+dossiq#7975 updated with main (login-action v4.8.0), CI running
+dossiq#7688 WITHDRAWN superseded (dompurify)
+dossiq#8492 WITHDRAWN superseded (composer.lock already newer)
+pipelinq#4502 WITHDRAWN superseded (dompurify/vite/vitest)
+launchpad#3725 WITHDRAWN stale (mostly on main, conflicts)
+launchpad#3719 WITHDRAWN stale (stylelint 18 peer conflict)
+launchpad#3708 updated with main (login-action v4), CI running
+launchpad#3706 updated with main (setup-buildx v4), CI running
+keepiq#2034 merged main, lock conflict resolved (symfony/yaml 7.4.25 only), CI running
+keepiq#1478 updated with main (iOS e2e timeouts, still wanted), CI running
+keepiq#1305 WITHDRAWN stale (mostly on main, conflicts)
+portaliq, stackiq: none

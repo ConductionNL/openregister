@@ -252,3 +252,4 @@
 2026-12-18T06:34:09Z rc-2 start
 2026-12-18T06:34:40Z rc-2 end build-officeeu-set waiting on measure/merge (no work)
 2026-12-18T06:34:45Z rc-7 end stale-pr-triage-a 1 landed-ready, 8 withdrawn
+2026-12-18T06:35:05Z rc-8 end stale-pr-triage-b 7 updated, 6 withdrawn
