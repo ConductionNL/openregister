@@ -1104,6 +1104,7 @@
 2026-12-18T07:26:11Z jc-1 end env-green-thematiq-quality no code fix, only floor red
 2026-12-18T07:35:11Z jc-1 end ncvue-widgets-without-dashboard-1218 nextcloud-vue#3610
 2026-12-18T07:31:09Z jc-2 start
+2026-12-18T08:01:09Z jc-2 end main-green-stackiq stackiq#2824 phpmd lib clean (CatalogueLocator + ViewService split)
 2026-12-18T07:37:04Z jc-7 end coordinator release window done, 2 decided
 2026-12-18T07:35:38Z jc-1 start (lane 2)
 2026-12-18T07:37:46Z jc-7 end main-green-pipelinq waits on .github#1116
@@ -1117,4 +1118,5 @@
 2026-12-18T07:45:49Z jc-4 end issue-link-convention waiting on .github#1117
 2026-12-18T07:47:08Z jc-4 end or-n1 nothing free, batch 3 already on main
 2026-12-18T07:48:50Z jc-8 end main-green-decidiq decidiq#3081 phpmd 19->18
+2026-12-18T07:49:37Z jc-1 end run (3 lanes + nc-vue#3610)
 2026-12-18T07:49:23Z jc-8 run-end after 3 lanes (dossiq waits .github#1118; hermiq#2468; decidiq#3081); next free were band-21 tables-proto (opus, env setup > time left)

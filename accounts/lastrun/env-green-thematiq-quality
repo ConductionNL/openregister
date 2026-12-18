@@ -1,1 +1,1 @@
-2026-12-18T07:34:35Z rc-2 no code fix: thematiq main b264f0a Hydra Gates red only on maintainability-floor independence/entanglement 'none', which .github#1116 (open) fixes; format/phpmd/psalm green; newman/e2e skipped on main
+2026-12-18T07:51:05Z rc-8 waiting on .github#1116, no code change
