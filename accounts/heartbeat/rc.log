@@ -129,3 +129,4 @@
 2026-12-18T01:33:55Z rc-2 start
 2026-12-18T01:41:08Z rc-3 start
 2026-12-18T01:37:56Z rc-2 end main-green-integriq failureState split, test fix, .github#1126
+2026-12-18T01:51:58Z rc-3 end main-green-shillinq shillinq#4026 SoftCloseJob gate-66 fix
