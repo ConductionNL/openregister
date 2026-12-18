@@ -1,1 +1,1 @@
-2026-12-18T04:57:37Z jc-8 learniq#3480 +74ee5a0: gate-23 ADR exception (1 -> 0 full-repo); gate 18 passes on main
+2026-12-18T05:28:48Z rc-1 learniq#3480 +1fe8b2e: phpstan class.notFound/argument.type fixed (IUser FQCN in AnswersTodayRead docblock); awaiting CI

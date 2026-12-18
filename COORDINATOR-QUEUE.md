@@ -23593,3 +23593,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-18T05:15:03Z coordinator (pool merge) MERGED planninq#1674@ef134196 larpinq#1371@378f25de versioniq#1145@7bfdaadb stackiq#2821@e5add0fb thematiq#3566@5b2c0b2c stackiq#2820@7dd11e35 
 - 2026-12-18T05:16:09Z coordinator (pool merge) MERGED dossiq#10035@8deb12ab pipelinq#5349@59b07085 
 - 2026-12-18T05:20Z or-mod-builder (wave5 builder 2) HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
+- 2026-12-18T05:26Z or-mod-lander HALTED: wave5 lander (trig_01Jk3WbwmWHssk3s7iYFwdxb) has no WORKER=, per LANDER.md HALT (13 Dec); nothing landed, no work, no leases held [skip ci]
