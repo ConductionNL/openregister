@@ -1,1 +1,1 @@
-2026-12-18T13:17:01Z .github#1116 merge (maintainability-floor component rows 'none'; overall 4.99->4.95 on main CI 11:15Z, only red left; Hydra gates otherwise pass)
+2026-12-18T16:17:53Z .github#1116 merge (larpinq main 25f6ee1 passes the floor with #1116: overall 5.05 vs 4.99, all checks within tolerance; CI red only on component_* none)
