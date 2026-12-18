@@ -98,3 +98,4 @@
 2026-12-18T00:17:46Z rc-8 end merge-b merged 0, no conflicting PR in merge-b repos
 2026-12-18T00:18:01Z rc-8 start main-green-pipelinq
 2026-12-18T00:19:25Z rc-8 end main-green-pipelinq gate-119/gate-23 analysed, 2 QUESTIONs, no code
+2026-12-18T00:24:24Z rc-6 end main-green-learniq phpmd CBO 50->44 on learniq#3480

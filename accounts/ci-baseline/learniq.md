@@ -12,3 +12,6 @@
 
 ## 2026-12-18T00:23:10Z rc-6 (sonnet) learniq#3480
 - date(DATE_ATOM) instead of (new DateTimeImmutable())->format(DATE_ATOM) in 9 classes where it was the only DateTimeImmutable use (LtiAgsScorePollJob, ConferenceSlotBookingStamp/Sync, ExemptionGrantHandler, GradeRollupHandler, HourWeekSubmissionStamp, LessonOnboardingFileListener, CatalogueSignUpService, CredentialReissueService). phpmd lib 48 -> 45 (all CBO); unit 9165 green, phpcs 0 errors. Still draft, no CI. Next: remaining 13-value classes needing one more type each (the Throwable catch-alls, IGroupManager/IUserSession lookups moved into a helper).
+
+## 2026-12-18T00:24:24Z rc-6 (sonnet) learniq#3480
+- LessonOnboardingFileListener: owner null check instead of instanceof IUser (CBO 14 -> 12). phpmd lib now at 44 findings (was 50 at the start of rc-6's run), all CouplingBetweenObjects. Event-class instanceof checks in the listeners are inherent, so what is left needs real extraction: the Throwable catch-alls into a shared guarded-call helper, IUserSession/IGroupManager lookups into one collaborator, portal controllers' shared pieces into a base/trait. Draft PR, no CI yet.
