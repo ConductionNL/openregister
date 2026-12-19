@@ -72,6 +72,8 @@ class ViewUpdateJudgedByChangeTest extends TestCase {
 
 	private ?View $written = null;
 
+	private View $view;
+
 	/**
 	 * The controller for one caller in the given groups.
 	 *
@@ -118,6 +120,7 @@ class ViewUpdateJudgedByChangeTest extends TestCase {
 		$view->setIsDefault(false);
 		$view->setQuery(['registers' => [1], 'schemas' => [2], 'searchTerms' => []]);
 		$view->setSharedWith(self::SHARES);
+		$this->view = $view;
 		$this->mapper->method('find')->willReturn($view);
 	}//end setUp()
 
@@ -270,4 +273,48 @@ class ViewUpdateJudgedByChangeTest extends TestCase {
 		$this->assertSame(200, $response->getStatus(), json_encode($response->getData()));
 		$this->assertSame(['x'], $this->written?->getQuery()['searchTerms']);
 	}//end testAWriteMemberPatchesTheQuery()
+
+	/**
+	 * A reader of a public view gets the 404 of a missing view and nothing is deleted.
+	 *
+	 * @spec openspec/specs/saved-search-views/spec.md#scenario-a-reader-of-a-public-view-cannot-delete-it
+	 * @e2e saved-search-views::a-reader-of-a-public-view-cannot-delete-it
+	 */
+	public function testAReaderOfAPublicViewCannotDeleteIt(): void {
+		$this->view->setIsPublic(true);
+		$this->view->setSharedWith([]);
+		$this->mapper->expects($this->never())->method('delete');
+
+		$response = $this->controllerFor('reader', ['audit'])->destroy('7');
+
+		$this->assertSame(404, $response->getStatus());
+	}//end testAReaderOfAPublicViewCannotDeleteIt()
+
+	/**
+	 * A write member of a share gets the 404 of a missing view and nothing is deleted.
+	 *
+	 * @spec openspec/specs/saved-search-views/spec.md#scenario-a-write-member-cannot-delete-a-shared-view
+	 * @e2e saved-search-views::a-write-member-cannot-delete-a-shared-view
+	 */
+	public function testAWriteMemberCannotDeleteASharedView(): void {
+		$this->mapper->expects($this->never())->method('delete');
+
+		$response = $this->controllerFor('member', ['sales'])->destroy('7');
+
+		$this->assertSame(404, $response->getStatus());
+	}//end testAWriteMemberCannotDeleteASharedView()
+
+	/**
+	 * The owner deletes the view: 204 and the mapper deletes it once.
+	 *
+	 * @spec openspec/specs/saved-search-views/spec.md#scenario-the-owner-deletes
+	 * @e2e saved-search-views::the-owner-deletes
+	 */
+	public function testTheOwnerDeletes(): void {
+		$this->mapper->expects($this->once())->method('delete')->with($this->view);
+
+		$response = $this->controllerFor('owner', [])->destroy('7');
+
+		$this->assertSame(204, $response->getStatus());
+	}//end testTheOwnerDeletes()
 }//end class
