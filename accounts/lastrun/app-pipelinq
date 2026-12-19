@@ -1,1 +1,1 @@
-2026-12-19T22:35:37Z rn-1 pipelinq#5414 2 scenarios linked (2605->2603), main green except image job cache-write denied
+2026-12-19T22:41:33Z cx-7 green: pipelinq#5416 (Container image cache-write fix, fleet-wide cause); cov: #5415 5 scenarios; perf: #5413
