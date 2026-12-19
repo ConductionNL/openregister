@@ -28,3 +28,6 @@
 - 2026-12-19T16:32:31Z rc-6 run-end 30m reason:other: both lanes taken (conduction-close-plain-x-1219, wizard-card-buttons-centred-1219) handed back; two lanes lost lease races to cx-7 and cx-8 (leases restored); app lanes left had setup longer than the remaining time lanes:conduction-close-plain-x-1219,wizard-card-buttons-centred-1219,app-dossiq(check only)
 2026-12-19T16:34:43Z rc-2 start
 2026-12-19T16:41:24Z rc-3 start
+2026-12-19T16:54:39Z rc-8 end app-keepiq green:yes scenarios:597->523 perf:0 sig:0 (fix PR keepiq#2340)
+- 2026-12-19T16:54:39Z rc-8 run-end 39m reason:other: stopped at 39m to leave the fix PR's CI rerun and bookkeeping inside the hour; keepiq coverage continues next run from app-state notes lanes:app-keepiq
+2026-12-19T17:09:44Z rc-7 start
