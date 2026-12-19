@@ -1,1 +1,1 @@
-2026-12-19T09:14:38Z waits on merge of launchpad#4495 (gate-46 fix ba489584 in CI; thematiq#3601 merged 09:14Z), then the workspace-demo pin
+2026-12-19T09:28:15Z thematiq#3601 MERGED; launchpad#4495 (dev.149 pin) still awaits the pool merge (blocked on a pending check); then the workspace-demo pin, DONE

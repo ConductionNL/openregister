@@ -1,1 +1,1 @@
-2026-12-19T07:19:51Z .github#1135 merge (gate-122: ctor params and preamble clones out of the ratchet); hermiq#2469's 15 remaining gate-122 findings are all that kind
+2026-12-19T09:24:33Z .github#1135 (gate-122 ctor params / preamble clones, Ruben merges) then hermiq#2469 CI re-run
