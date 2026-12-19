@@ -27,9 +27,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Search;
 
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
-use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use Psr\Container\ContainerInterface;
 use OCA\OpenRegister\Kernel\Contracts\SearchSchemaNarrowingInterface;
 use OCP\IUser;
@@ -80,13 +78,6 @@ use OCP\Search\SearchResultEntry;
  * @spec openspec/specs/unified-search-provider/spec.md
  */
 class ObjectsProvider implements IFilteringProvider {
-
-	/**
-	 * Maximum number of results returned per unified-search page.
-	 *
-	 * @var int
-	 */
-	private const PAGE_LIMIT = 25;
 
 	/**
 	 * Upper bound on the number of schemas one pipeline call may span.
@@ -144,12 +135,27 @@ class ObjectsProvider implements IFilteringProvider {
 	 */
 	private readonly ?SearchSchemaNarrowingInterface $indexNarrowing;
 
+
 	/**
-	 * The object service, resolved on the first search.
+	 * Runs a page over schema chunks and merges the answers in pipeline order.
 	 *
-	 * @var ObjectOperationsInterface|null
+	 * @var ObjectsChunkSearch
 	 */
-	private ?ObjectOperationsInterface $objectService = null;
+	private readonly ObjectsChunkSearch $chunkSearch;
+
+	/**
+	 * Lists the first page's file hits.
+	 *
+	 * @var ObjectsFileArm
+	 */
+	private readonly ObjectsFileArm $fileArm;
+
+	/**
+	 * Reads the created-date range and the page window of a search.
+	 *
+	 * @var ObjectsSearchWindow
+	 */
+	private readonly ObjectsSearchWindow $window;
 
 	/**
 	 * Constructor for the ObjectsProvider class
@@ -170,7 +176,7 @@ class ObjectsProvider implements IFilteringProvider {
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function __construct(
-		private readonly ContainerInterface $container,
+		ContainerInterface $container,
 		private readonly SchemaCatalogInterface $catalog,
 		private readonly ObjectsProviderOutput $output,
 		?ObjectsProviderArms $arms = null,
@@ -180,18 +186,10 @@ class ObjectsProvider implements IFilteringProvider {
 		$this->scopeCatalog   = ($arms->scopeCatalog ?? new SearchScopeCatalog(catalog: $catalog, logger: $output->logger));
 		$this->identities     = ($arms->identities
 			?? new SearchProviderIdentities(l10n: $output->l10n, logger: $output->logger, claims: $this->scopeCatalog));
+		$this->chunkSearch    = new ObjectsChunkSearch(container: $container, output: $output);
+		$this->fileArm        = new ObjectsFileArm(fileHits: $arms?->fileHits, output: $output);
+		$this->window         = new ObjectsSearchWindow();
 	}//end __construct()
-
-	/**
-	 * The object service for search operations.
-	 *
-	 * @return ObjectOperationsInterface The object service.
-	 *
-	 * @spec openspec/specs/zoeken-filteren/spec.md
-	 */
-	private function objects(): ObjectOperationsInterface {
-		return $this->objectService ??= $this->container->get(ObjectOperationsInterface::class);
-	}//end objects()
 
 	/**
 	 * Returns the unique identifier for this search provider
@@ -363,7 +361,7 @@ class ObjectsProvider implements IFilteringProvider {
 	 * @return SearchResult The page.
 	 */
 	private function objectArmOnlyPage(ListQuery $page, array $target): SearchResult {
-		$searchResults = $this->searchChunks(query: $this->withContentSearch(page: $page), schemaChunks: $target['chunks']);
+		$searchResults = $this->chunkSearch->searchChunks(query: $this->withContentSearch(page: $page), schemaChunks: $target['chunks']);
 		$entries = $this->formatEntries(results: $searchResults['results'], term: $page->search);
 		$this->logSearchCompleted(entries: $entries, total: $searchResults['total']);
 
@@ -389,11 +387,11 @@ class ObjectsProvider implements IFilteringProvider {
 		// the section for one broken table. A `files` scope keeps only file hits.
 		$searchResults = ['results' => [], 'total' => 0];
 		if ($target['filesOnly'] === false) {
-			$searchResults = $this->searchChunks(query: $page, schemaChunks: $target['chunks']);
+			$searchResults = $this->chunkSearch->searchChunks(query: $page, schemaChunks: $target['chunks']);
 		}
 
 		$entries = $this->kinded(entries: $this->formatEntries(results: $searchResults['results'], term: $page->search), kind: FileHitSearch::KIND_OBJECT);
-		$files   = $this->fileEntries(page: $page, target: $target);
+		$files   = $this->kinded(entries: $this->fileArm->entries(page: $page, target: $target), kind: FileHitSearch::KIND_FILE);
 		$this->logSearchCompleted(entries: array_merge($entries, $files), total: ($searchResults['total'] + count($files)));
 
 		return $this->resultPage(entries: $entries, page: $page, fileEntries: $files);
@@ -419,8 +417,8 @@ class ObjectsProvider implements IFilteringProvider {
 			$searchQuery['@self']['schema'] = $schema;
 		}
 
-		$searchQuery = $this->withCreatedRange(searchQuery: $searchQuery, query: $query);
-		[$limit, $offset] = $this->pageWindow(query: $query);
+		$searchQuery = $this->window->withCreatedRange(searchQuery: $searchQuery, query: $query);
+		[$limit, $offset] = $this->window->pageWindow(query: $query);
 
 		return new ListQuery(limit: $limit, offset: $offset, filters: $searchQuery, search: $search);
 	}//end requestedPage()
@@ -555,186 +553,6 @@ class ObjectsProvider implements IFilteringProvider {
 
 		return $entries;
 	}//end kinded()
-
-	/**
-	 * The file hits of the first page: the file name as title, the excerpt and a link.
-	 *
-	 * The link is the owning app's own file route when it registered one
-	 * (`fileUrlTemplate`), else the owning object's link.
-	 *
-	 * File hits ride on the first page only, after the object hits and bounded
-	 * by the page size, so paging through the object hits never repeats them.
-	 *
-	 * @param ListQuery                                                                                      $page   The requested page.
-	 * @param array{chunks: array<int, int[]|null>, schema: mixed, schemaIds: list<int>, register: mixed, filesOnly: bool} $target The schemas searched.
-	 *
-	 * @return array<int, SearchResultEntry> The file entries.
-	 *
-	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-searches-file-content-beside-object-data
-	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-same-contract-holds-with-and-without-a-search-backend
-	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
-	 */
-	private function fileEntries(ListQuery $page, array $target): array {
-		$term = trim((string)($page->search ?? ''));
-		if ($this->searchesFiles(page: $page, term: $term) === false) {
-			return [];
-		}
-
-		$entries = [];
-		foreach ($this->fileHitsOrNone(page: $page, target: $target) as $hit) {
-			if ($this->inRegister(object: $hit['object'], register: $target['register']) === false) {
-				continue;
-			}
-
-			$entries[] = $this->fileEntry(hit: $hit, term: $term);
-		}
-
-		return $this->kinded(entries: $entries, kind: FileHitSearch::KIND_FILE);
-	}//end fileEntries()
-
-	/**
-	 * Whether the file arm answers this page: a file search exists, the term is not empty and
-	 * the page is the first one (file hits are only listed on it).
-	 *
-	 * @param ListQuery $page The requested page, for its offset.
-	 * @param string    $term The trimmed search term.
-	 *
-	 * @return bool True when the file arm is searched.
-	 */
-	private function searchesFiles(ListQuery $page, string $term): bool {
-		return $this->fileHits !== null && $term !== '' && ($page->offset ?? 0) <= 0;
-	}//end searchesFiles()
-
-	/**
-	 * The file arm's hits for the page's term, or none when the file arm fails.
-	 *
-	 * @param ListQuery $page   The requested page, for its term and limit.
-	 * @param array     $target The schemas searched.
-	 *
-	 * @psalm-param array{chunks: array<int, int[]|null>, schema: mixed, schemaIds: list<int>, register: mixed, filesOnly: bool} $target
-	 *
-	 * @return array The file hits.
-	 */
-	private function fileHitsOrNone(ListQuery $page, array $target): array {
-		try {
-			return $this->fileHits->search(term: trim((string)($page->search ?? '')), schemaIds: $target['schemaIds'], limit: $page->limit);
-		} catch (\Throwable $e) {
-			$this->output->logger->error(
-				'[ObjectsProvider] The file arm of the search failed; the object hits still answer: {error}',
-				['error' => $e->getMessage(), 'exception' => $e]
-			);
-			return [];
-		}
-	}//end fileHitsOrNone()
-
-	/**
-	 * One file hit as a search entry: titled by the file (or its owner), the archive member appended.
-	 *
-	 * Its attributes carry the excerpt on its own and the owning object's uuid,
-	 * register and schema, beside the file id and name.
-	 *
-	 * @param array{fileId: int, fileName: string, member?: string|null, excerpt: string, object: ObjectEntity} $hit  The file hit.
-	 * @param string                                                                                            $term The search term.
-	 *
-	 * @return SearchResultEntry The entry.
-	 */
-	private function fileEntry(array $hit, string $term): SearchResultEntry {
-		$owner = $this->output->resultFormatter->format(result: $hit['object'], term: $term)->jsonSerialize();
-
-		$entry = new SearchResultEntry(
-			(string)($owner['thumbnailUrl'] ?? ''),
-			self::fileTitle(hit: $hit, owner: $owner),
-			trim($hit['excerpt'].' · '.(string)($owner['title'] ?? ''), ' ·'),
-			$this->fileLink(hit: $hit, ownerUrl: (string)($owner['resourceUrl'] ?? '')),
-			(string)($owner['icon'] ?? ''),
-			(bool)($owner['rounded'] ?? false)
-		);
-
-		return self::withFileAttributes(entry: $entry, hit: $hit);
-	}//end fileEntry()
-
-	/**
-	 * A file hit's title: the file name (or its owner's title), the archive member appended.
-	 *
-	 * @param array $hit   The file hit.
-	 * @param array $owner The owning object's formatted entry.
-	 *
-	 * @psalm-param array{fileId: int, fileName: string, member?: string|null, excerpt: string, object: ObjectEntity} $hit
-	 *
-	 * @return string The title.
-	 */
-	private static function fileTitle(array $hit, array $owner): string {
-		$title = $hit['fileName'];
-		if ($title === '') {
-			$title = (string)($owner['title'] ?? '');
-		}
-
-		$member = ($hit['member'] ?? null);
-		if ($member !== null) {
-			$title .= ' › '.$member;
-		}
-
-		return $title;
-	}//end fileTitle()
-
-	/**
-	 * A file entry with the file hit's attributes.
-	 *
-	 * @param SearchResultEntry $entry The entry.
-	 * @param array             $hit   The file hit.
-	 *
-	 * @psalm-param array{fileId: int, fileName: string, member?: string|null, excerpt: string, object: ObjectEntity} $hit
-	 *
-	 * @return SearchResultEntry The entry.
-	 */
-	private static function withFileAttributes(SearchResultEntry $entry, array $hit): SearchResultEntry {
-		$member = ($hit['member'] ?? null);
-		$entry->addAttribute('fileId', (string)$hit['fileId']);
-		$entry->addAttribute('fileName', $hit['fileName']);
-		// The passage alone and the owning object, so a client that lists its own
-		// records (a search page per schema) can put the passage on that record's row.
-		$entry->addAttribute('excerpt', $hit['excerpt']);
-		$entry->addAttribute('object', (string)$hit['object']->getUuid());
-		$entry->addAttribute('register', (string)$hit['object']->getRegister());
-		$entry->addAttribute('schema', (string)$hit['object']->getSchema());
-		if ($member !== null) {
-			$entry->addAttribute('member', $member);
-		}
-
-		return $entry;
-	}//end withFileAttributes()
-
-	/**
-	 * Where a file hit opens: the owning app's file route, else the object's link.
-	 *
-	 * @param array{fileId: int, fileName: string, member?: string|null, excerpt: string, object: ObjectEntity} $hit      The file hit.
-	 * @param string                                                                     $ownerUrl The owning object's link.
-	 *
-	 * @return string The link.
-	 *
-	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
-	 */
-	private function fileLink(array $hit, string $ownerUrl): string {
-		return ($this->output->resultFormatter->fileUrl(owner: $hit['object'], fileId: $hit['fileId']) ?? $ownerUrl);
-	}//end fileLink()
-
-	/**
-	 * Whether an object lies in the register the request names by id; any register when none or a slug is named.
-	 *
-	 * A register named by slug has already narrowed the schema ids the file arm searched.
-	 *
-	 * @param ObjectEntity $object   The object.
-	 * @param mixed        $register The `register` filter.
-	 *
-	 * @return bool
-	 */
-	private function inRegister(ObjectEntity $object, mixed $register): bool {
-		if (is_int($register) === false) {
-			return true;
-		}
-
-		return (string)$object->getRegister() === (string)$register;
-	}//end inRegister()
 
 	/**
 	 * The pipeline query for the search term and the register filter.
@@ -1118,316 +936,6 @@ class ObjectsProvider implements IFilteringProvider {
 
 		return $ids;
 	}//end identitySchemaIds()
-
-	/**
-	 * Add the `since` / `until` filters as a created-date range.
-	 *
-	 * @param array<string, mixed> $searchQuery The pipeline query
-	 * @param ISearchQuery         $query       The search query from Nextcloud
-	 *
-	 * @return array<string, mixed> The pipeline query with the range.
-	 */
-	private function withCreatedRange(array $searchQuery, ISearchQuery $query): array {
-		/*
-		 * @var string|null $since
-		 */
-
-		$since = $query->getFilter('since')?->get();
-
-		/*
-		 * @var string|null $until
-		 */
-
-		$until = $query->getFilter('until')?->get();
-
-		if ($since !== null) {
-			$searchQuery['@self']['created'] = ['$gte' => $since];
-		}
-
-		// Added to the range when there is one, else the range on its own.
-		if ($until !== null) {
-			$searchQuery['@self']['created']['$lte'] = $until;
-		}
-
-		return $searchQuery;
-	}//end withCreatedRange()
-
-	/**
-	 * The page size and offset of a search.
-	 *
-	 * The cursor is an integer offset serialised as a string (matching the NC
-	 * core files/contacts providers). The limit is capped at PAGE_LIMIT.
-	 *
-	 * @param ISearchQuery $query The search query from Nextcloud
-	 *
-	 * @return array{0: int, 1: int} The limit and the offset.
-	 */
-	private function pageWindow(ISearchQuery $query): array {
-		$limit = self::PAGE_LIMIT;
-		$queryLimit = $query->getLimit();
-		if ($queryLimit > 0 && $queryLimit < $limit) {
-			$limit = $queryLimit;
-		}
-
-		$offset = 0;
-		$cursor = $query->getCursor();
-		if (is_numeric($cursor) === true) {
-			$offset = max(0, (int)$cursor);
-		}
-
-		return [$limit, $offset];
-	}//end pageWindow()
-
-	/**
-	 * Run the pipeline search per schema chunk and merge the pages.
-	 *
-	 * One chunk pages inside the pipeline, exactly as before. Several
-	 * chunks each answer the head of their OWN ordering up to the end of
-	 * the requested page, because the page boundary only exists after the
-	 * merge; the merge re-sorts the combined head the way the pipeline
-	 * orders a cross-schema page (`_search_score DESC, _uuid ASC`, which
-	 * reaches the rendered row as `@self.relevance` and `@self.id`) and
-	 * slices the page out of it. The pipeline caps one call at its maximum
-	 * page size, so a merged page whose end lies beyond that cap is served
-	 * from a truncated head; at 25 entries per page that is page 41.
-	 *
-	 * A chunk that throws is logged at ERROR level with the schema ids it
-	 * spanned and skipped. The other chunks still answer.
-	 *
-	 * @param ListQuery              $query        The page window (limit, offset); its filters are the pipeline
-	 *                                             query without limit, offset or schema list.
-	 * @param array<int, int[]|null> $schemaChunks Schema-id chunks; a null chunk means the query already names its schema.
-	 *
-	 * @return array{results: array<int, mixed>, total: int} The page rows in pipeline order, and the summed total.
-	 *
-	 * @spec openspec/specs/unified-search-provider/spec.md
-	 */
-	private function searchChunks(ListQuery $query, array $schemaChunks): array {
-		$chunkCount = count($schemaChunks);
-		$searched = $this->searchEachChunk(fetch: $this->fetchWindow(query: $query, chunkCount: $chunkCount), schemaChunks: $schemaChunks);
-		if ($chunkCount === 1) {
-			return $searched;
-		}
-
-		return ['results' => $this->mergedPage(rows: $searched['results'], query: $query), 'total' => $searched['total']];
-	}//end searchChunks()
-
-	/**
-	 * Every chunk's rows, in chunk order, and the summed total.
-	 *
-	 * @param ListQuery              $fetch        The window each chunk is asked for.
-	 * @param array<int, int[]|null> $schemaChunks Schema-id chunks.
-	 *
-	 * @return array{results: array<int, mixed>, total: int} The rows and the total.
-	 */
-	private function searchEachChunk(ListQuery $fetch, array $schemaChunks): array {
-		$chunkCount = count($schemaChunks);
-		$rows = [];
-		$total = 0;
-
-		foreach ($schemaChunks as $index => $chunk) {
-			$page = $this->searchChunk(
-				chunkQuery: $this->chunkQuery(fetch: $fetch, chunk: $chunk),
-				where: ['chunk' => ($index + 1), 'chunks' => $chunkCount, 'schemas' => $chunk]
-			);
-			$rows = array_merge($rows, array_values($page['results'] ?? []));
-
-			$total += (int)($page['total'] ?? 0);
-		}
-
-		return ['results' => $rows, 'total' => $total];
-	}//end searchEachChunk()
-
-	/**
-	 * The window each chunk is asked for.
-	 *
-	 * One chunk pages inside the pipeline: it is asked for the page itself.
-	 * Several chunks each answer the head of their own ordering up to the end
-	 * of the requested page, because the page boundary only exists after the
-	 * merge.
-	 *
-	 * @param ListQuery $query      The requested page.
-	 * @param int       $chunkCount How many chunks the search fans out over.
-	 *
-	 * @return ListQuery The window each chunk is asked for.
-	 */
-	private function fetchWindow(ListQuery $query, int $chunkCount): ListQuery {
-		if ($chunkCount === 1) {
-			return $query;
-		}
-
-		return new ListQuery(limit: (($query->offset ?? 0) + $query->limit), offset: 0, filters: $query->filters);
-	}//end fetchWindow()
-
-	/**
-	 * The pipeline query for one schema chunk.
-	 *
-	 * @param ListQuery      $fetch The window the chunk is asked for, with the pipeline query as its filters.
-	 * @param array<int>|null $chunk The schema ids of the chunk; null means the query already names its schema.
-	 *
-	 * @return array<string, mixed> The pipeline query.
-	 */
-	private function chunkQuery(ListQuery $fetch, ?array $chunk): array {
-		$chunkQuery = $fetch->filters;
-		if ($chunk !== null) {
-			$chunkQuery['@self']['schema'] = $chunk;
-		}
-
-		$chunkQuery['_limit'] = $fetch->limit;
-		$chunkQuery['_offset'] = ($fetch->offset ?? 0);
-
-		return $chunkQuery;
-	}//end chunkQuery()
-
-	/**
-	 * Run the pipeline search for one chunk; a chunk that throws answers nothing.
-	 *
-	 * The failure is logged at ERROR level with the schema ids the chunk
-	 * spanned, so a broken table is a gap in the page, never a silent "no
-	 * results" for the whole section.
-	 *
-	 * @param array<string, mixed> $chunkQuery The pipeline query for the chunk.
-	 * @param array<string, mixed> $where      The log context naming the chunk (chunk, chunks, schemas).
-	 *
-	 * @return array<string, mixed> The pipeline page, or an empty array when the chunk failed.
-	 */
-	private function searchChunk(array $chunkQuery, array $where): array {
-		try {
-			return $this->objects()->searchObjectsPaginated(query: $chunkQuery, _rbac: true, _multitenancy: true);
-		} catch (\Throwable $e) {
-			$this->output->logger->error(
-				'[ObjectsProvider] OpenRegister search failed for schema chunk {chunk} of {chunks}; the other chunks still answer: {error}',
-				array_merge($where, ['error' => $e->getMessage(), 'exception' => $e])
-			);
-
-			return [];
-		}
-	}//end searchChunk()
-
-	/**
-	 * Re-sort the merged chunk heads the way the pipeline orders a page, and slice the page out.
-	 *
-	 * @param array<int, mixed> $rows  The rows of every chunk head.
-	 * @param ListQuery         $query The requested page.
-	 *
-	 * @return array<int, mixed> The page rows.
-	 */
-	private function mergedPage(array $rows, ListQuery $query): array {
-		usort($rows, fn (mixed $a, mixed $b): int => $this->compareRows(a: $a, b: $b));
-
-		return array_slice($rows, ($query->offset ?? 0), $query->limit);
-	}//end mergedPage()
-
-	/**
-	 * Order two result rows the way the pipeline orders a cross-schema page.
-	 *
-	 * Relevance descending, then the ordering date the row's schema declares
-	 * (newest first, a row without one after those with one), then uuid
-	 * ascending as the stable tiebreaker. A schema that declares no date
-	 * leaves its rows ordered exactly as before.
-	 *
-	 * @param mixed $a A rendered row (array) or an ObjectEntity.
-	 * @param mixed $b A rendered row (array) or an ObjectEntity.
-	 *
-	 * @return int Negative when $a sorts first, positive when $b does.
-	 *
-	 * @spec openspec/specs/unified-search-provider/spec.md
-	 */
-	private function compareRows(mixed $a, mixed $b): int {
-		[$scoreA, $uuidA] = $this->orderKey(row: $a);
-		[$scoreB, $uuidB] = $this->orderKey(row: $b);
-		if ($scoreA !== $scoreB) {
-			return $scoreB <=> $scoreA;
-		}
-
-		$dateA = $this->declaredOrderDate(row: $a);
-		$dateB = $this->declaredOrderDate(row: $b);
-		if ($dateA !== $dateB) {
-			return (($dateB ?? PHP_INT_MIN) <=> ($dateA ?? PHP_INT_MIN));
-		}
-
-		return strcmp($uuidA, $uuidB);
-	}//end compareRows()
-
-	/**
-	 * The ordering date a row's schema declares, as a timestamp, or null.
-	 *
-	 * @param mixed $row A rendered row (array) or an ObjectEntity.
-	 *
-	 * @return int|null The timestamp, or null when the schema declares none or the row has none.
-	 *
-	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
-	 */
-	private function declaredOrderDate(mixed $row): ?int {
-		if ($this->output->declarations === null) {
-			return null;
-		}
-
-		if ($row instanceof ObjectEntity) {
-			$row = $row->jsonSerialize();
-		}
-
-		$schemaId = self::rowSchemaId(row: $row);
-		if ($schemaId === null) {
-			return null;
-		}
-
-		return $this->output->declarations->orderDate(schemaId: $schemaId, object: $row);
-	}//end declaredOrderDate()
-
-	/**
-	 * The schema id under a rendered row's `@self`, or null when the row carries none.
-	 *
-	 * @param mixed $row A rendered row.
-	 *
-	 * @return int|null The schema id.
-	 */
-	private static function rowSchemaId(mixed $row): ?int {
-		if (is_array($row) === false) {
-			return null;
-		}
-
-		$self = $row['@self'] ?? [];
-		if (is_array($self) === false) {
-			return null;
-		}
-
-		$schema = ($self['schema'] ?? null);
-		if (is_numeric($schema) === false) {
-			return null;
-		}
-
-		return (int)$schema;
-	}//end rowSchemaId()
-
-	/**
-	 * The (relevance, uuid) pair a row is ordered on.
-	 *
-	 * @param mixed $row A rendered row (array) or an ObjectEntity.
-	 *
-	 * @return array{0: float, 1: string} Relevance (0 when absent) and uuid ('' when absent).
-	 *
-	 * @spec openspec/specs/unified-search-provider/spec.md
-	 */
-	private function orderKey(mixed $row): array {
-		if ($row instanceof ObjectEntity) {
-			return [(float)($row->getRelevance() ?? 0), (string)($row->getUuid() ?? '')];
-		}
-
-		if (is_array($row) === false) {
-			return [0.0, ''];
-		}
-
-		$self = $row['@self'] ?? [];
-		if (is_array($self) === false) {
-			$self = [];
-		}
-
-		$score = $self['relevance'] ?? $row['relevance'] ?? 0;
-		$uuid = $self['id'] ?? $row['id'] ?? $self['uuid'] ?? '';
-
-		return [(float)$score, (string)$uuid];
-	}//end orderKey()
 
 	/**
 	 * Resolve the searchable-schema allow-list.
