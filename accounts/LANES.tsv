@@ -388,7 +388,7 @@ ncvue-widgets-without-dashboard-1218	10	app-lanes/prompts/ncvue-widgets-without-
 gate122-scope	3	app-lanes/prompts/gate122-scope.md	LANE=gate122-scope	opus
 officeeu-signature-fixes-1218	0	app-lanes/prompts/officeeu-signature-fixes-1218.md	LANE=officeeu-signature-fixes-1218	any
 launchpad-hexwave-setting-1218	5	app-lanes/prompts/launchpad-hexwave-setting-1218.md	LANE=launchpad-hexwave-setting-1218	any
-widget-chrome-1218	5	app-lanes/prompts/widget-chrome-1218.md	LANE=widget-chrome-1218	opus
+widget-chrome-1218	1	app-lanes/prompts/widget-chrome-1218.md	LANE=widget-chrome-1218	opus
 env-portal-boards-conduction	20	app-lanes/prompts/env-portal-boards-conduction.md	LANE=env-portal-boards-conduction	opus
 env-portal-boards-commonground	20	app-lanes/prompts/env-portal-boards-commonground.md	LANE=env-portal-boards-commonground	opus
 filinq-2924-migration	3	app-lanes/prompts/filinq-2924-migration.md	LANE=filinq-2924-migration	opus
@@ -440,3 +440,4 @@ cov-map-humaniq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-humaniq REPO=humaniq
 cov-map-versioniq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-versioniq REPO=versioniq	opus
 cov-map-planninq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-planninq REPO=planninq	opus
 remaining-work-perf-claims	2	app-lanes/prompts/remaining-work.md	LANE=remaining-work-perf-claims PART=perf NOTE="Follow-up from accounts/remaining-work/perf.md: pair each open TAKEN claim line with its later closing line (same lane, later time, closes the TAKEN line) and tick it with (closed by <line time>, 19 Dec). Update perf.md and perf.json with the new open count."	opus
+or-notify-exclude-actor	5	app-lanes/prompts/or-notify-exclude-actor.md	LANE=or-notify-exclude-actor	any

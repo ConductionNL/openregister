@@ -1391,3 +1391,8 @@
 2026-12-19T12:10:50Z cx-1 end cov-pw-opencatalogi opencatalogi#3793 open (5 scenarios), merge refused by auto mode
 2026-12-19T12:10:50Z cx-1 end-run: main-green-pipelinq DONE (main green), main-green-hermiq waits .github#1135, cov-pw-opencatalogi #3793 (5 scenarios); ~46 min
 2026-12-19T12:15:00Z cx-8 start
+2026-12-19T12:17:39Z cx-8 end coordinator 1 decision + lane or-notify-exclude-actor
+2026-12-19T12:18:27Z cx-3 end cov-pw-integriq-3 integriq#4899 +6 scenarios, #4900 app fix
+2026-12-19T12:18:20Z cx-6 end cov-pw-learniq-3 learniq#3493 merged, +5 navigation scenarios
+2026-12-19T12:18:42Z cx-3 start red-pr-a
+2026-12-19T12:18:56Z cx-3 end red-pr-a fixed 0, closed 0, withdrawn 0
