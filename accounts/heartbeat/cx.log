@@ -1111,3 +1111,4 @@
 2026-12-19T05:14:25Z cx-2 run end: tables-proto-w7 #3443 #3444 #3449 done (tables#102 #111 #113), reader checks on #3475 #3420 #3466 (w11 w1 w9), red-pr-a nothing held; no leases held
 2026-12-19T05:14:25Z cx-4 end tables-proto-w4 #3432 server group labels (78ece11, proto/3432, PR tables#100); #3433 shared columns + titles + selection options in page filter (a4be0ed, ab8f65f, PR tables#101); suite 1899 OK. Next: #3433 date presets + Playwright run, then #3445
 2026-12-19T05:14:42Z cx-4 start
+2026-12-19T05:15:41Z cx-8 start (re-logged; lease tables-proto-w6)
