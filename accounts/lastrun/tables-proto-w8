@@ -1,1 +1,1 @@
-2026-12-19T06:11:07Z cx-3 #3451 done (menu order, view relations, start-page nodes, import as new app, delete option; tables#105) and #3452 done (rows export+import; tables#117, draft); next: #3457
+2026-12-19T07:35:10Z cx-7 #3457 slice 1 (template storage + routes, tables 2c9ac84, draft #123); next: slice 2 create-from-template dialog
