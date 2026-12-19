@@ -25,3 +25,10 @@
 ## 2026-12-19T15:01:34Z rc-4 (sonnet) app-integriq run
 - Goal 2 (unit): integriq#4908 merged into feature/test-coverage: StufEnvelopeReceivedEvent, ExchangeJobRunEvent, OutboundBindings, SynchronizationRunConfigForm, StufChildWriter (all mutation-checked). tests/Unit 14181 OK.
 - Left untested (list method above): IntakeConnectionSettingsController (319), PassworkSourceCall, FrameworkImportRun, RegistrationAdapterSupport, ContractPageWriter, SynchronizationStepRun, interfaces. Goals 1 (main green per earlier owners; #4907 open), scenarios, 3, 4 not started.
+
+## 2026-12-19T16:01Z cx-3 (opus) app-integriq run
+- Goal 1: main 8ee4e837 (after #4907 merged) CI, Release, Container image all success. Open non-dependabot PRs into main: #4900, #4888, #4884 (unchanged, not touched).
+- Goal 2 unit: integriq#4909 MERGED into feature/test-coverage: PassworkSourceCallTest, ContractPageWriterTest (both mutation-checked), AcknowledgementReceivedEventTest, FrameworkImportRunTest. tests/Unit 14195 OK. Left without a direct test: IntakeConnectionSettingsController (abstract; exercised by DsoPki/OpenFormulierenSettingsControllerTest), RegistrationAdapterSupport (trait), ~40 property-bag value objects, interfaces.
+- Goal 2 scenarios: #4909 (96) + #4910 (152) MERGED: 248 backend scenarios marked `@e2e exclude covered by <test>::<method> (phpunit)`, each THEN read against the asserts, cited tests run green. gate-19 report: uncovered 1411 -> 1163.
+- Method: `check_e2e_coverage.py . --mode report` -> Jaccard of scenario title vs test method tokens (+0.1 if the test file cites specs/<spec>/), threshold 0.6, then a view printing THEN lines next to each test's assert lines. Requirement-level `@e2e exclude` lines do NOT count for gate-19; the line must sit inside the scenario block.
+- Left out on purpose (see #4909/#4910 bodies): oso/rod/stuf-zkn/verzuimloket "one failing retry does not abort the sweep" (only an iWMO test exists: write one per adapter), case-system-operations unknown operation (THEN names the five operations), stuf-zkn zakLk01 toevoeging (verwerkingssoort T not asserted), XXE test (assertTrue(true)).
