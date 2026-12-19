@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Deletion\CascadeRestoreRefusedException;
 use OCA\OpenRegister\Service\Deletion\CascadeRestoreResult;
+use OCA\OpenRegister\Service\Deletion\DeletionWindowInterface;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 

@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Db\MagicMapper\DeletedFilter;
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Deletion\DeletionWindowQuery;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
