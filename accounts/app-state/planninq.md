@@ -23,3 +23,7 @@ Setup note: ~/pq with the composer-local route; vendor/bin/phpunit -c phpunit-un
 
 ## Goals 3, 4
 Not started.
+
+## 2026-12-19T14:10:25Z rn-1
+- planninq#1685 merged into feature/test-coverage: app-metadata licence scenario linked to a new InfoXmlLicenceTest (licence in info.xml, composer.json, publiccode.yml and LICENSE agree on EUPL-1.2, no AGPL, NC range accepts the EUPL value); the spec text now says min-version 31 or higher (32 today) and max-version 35, matching info.xml. Uncovered 75 -> 74. Mutation-checked. Remove 'app-metadata' from the stale-specs list above.
+- phpcs scans lib/ only here, so test files are not held to the named-argument rule.
