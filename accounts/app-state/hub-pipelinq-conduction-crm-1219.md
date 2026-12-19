@@ -1,0 +1,5 @@
+# hub-pipelinq-conduction-crm-1219
+
+- 2026-12-19T16:48:44Z rn-7: step 1 done as jira-migration#2 (feature/hub-pipelinq-conduction-crm-1219, 74f3dd4): `10b-crm-mapping.md`, AQ -> lead (one Sales pipeline, 7 stages incl. won/lost; Value/Chance/Product Type/Target end/Account/Saleskanaal/Bron mapped), BEHEER + BKISS -> ticket (ticketType/category per issue type, key in channelMetadata), 4 open questions in FOR-RUBEN. Verify before import: ticket status names vs pipelinq ticket lifecycle; Weight vs Value x Chance.
+  - Next: step 2 in pipelinq: opsx change for an installable generic CRM package (lib/Settings/packages/<id>/ like dossiq conduction-issues): Sales pipeline stages, ticket types/categories, an `externalKey` property on lead (and ticket); no client names. Then step 3 importer/pipelines/crm.py (base.py pattern, dry run default, assert_project_allowed, progress file), scrub stage, dry run, local load, reports/pipelinq-crm-load.md (counts only).
+  - jira-migration clone is 2.4 GB (shallow): clone with a 10 min timeout; push with -c push.negotiate=true.

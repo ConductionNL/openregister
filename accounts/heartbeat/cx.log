@@ -1504,3 +1504,17 @@
 2026-12-19T16:24:37Z cx-5 end app-decidiq green:yes scenarios:covered 1296->1121 uncovered perf:0 sig:0
 - 2026-12-19T16:24:37Z cx-5 run-end 31m reason:context-full lanes:app-decidiq
 2026-12-19T16:25:48Z cx-1 start
+2026-12-19T16:30:33Z cx-7 end launchpad-environments-kpi-1219 launchpad#4509 ready
+2026-12-19T16:30:49Z cx-7 start app-launchpad
+2026-12-19T16:30:46Z cx-6 end conduction-boards-gap-1217 title cell merged; #4741/#3624 READY hex tile
+- 2026-12-19T16:30:46Z cx-6 run-end 37m reason:other: two lane items done and READY; the next item (commonground nav wrap) needs a demo image newer than TAG=latest, and the 8 min left were too short to set up another app lane lanes:conduction-boards-gap-1217
+2026-12-19T16:33:07Z cx-2 start
+2026-12-19T16:37:03Z cx-8 end launchpad-announcement-form-1219 launchpad#4511 points 1-3, point 4 open
+2026-12-19T16:37:24Z cx-8 start app-learniq
+2026-12-19T16:40:07Z cx-3 start
+2026-12-19T16:42:41Z cx-7 end app-launchpad green:yes scenarios:413->379 perf:0 sig:0
+- 2026-12-19T16:42:41Z cx-7 run-end 32m reason:context-full lanes:launchpad-environments-kpi-1219,app-launchpad
+2026-12-19T16:47:17+00:00 cx-4 start
+2026-12-19T16:49:11Z cx-8 end app-learniq green:yes scenarios:unit-only (+3 classes) perf:0 sig:0
+- 2026-12-19T16:49:11Z cx-8 run-end 37m reason:other: both lanes handed back with PRs (launchpad#4511, learniq#3498); learniq's remaining unit-test targets are DTOs/interfaces or in open PRs and its next goals need a Nextcloud stack that would not finish before the 45-min mark lanes:launchpad-announcement-form-1219,app-learniq
+2026-12-19T16:50:01Z cx-2 end hub-eboekhouden-connector-1219 drafts integriq#4915 shillinq#4059 (spec + client/mapping)

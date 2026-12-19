@@ -45,3 +45,6 @@
 - Goal 2: dossiq#10060 merged into feature/test-coverage: 7 more scenarios linked (portal-contribution report-heard-twice, kcc stale records, termijn-binding phase/planned start, burger-notifications draft, process-mining slow week, task-management no-run). Matcher (Jaccard >= 0.3 over test method names, only scenarios with no @e2e in their block) now has ~1400 candidates but nearly all are wrong pairs; yield was 7 links of ~35 read.
 - Left open (test asserts less than the Then; strengthen then link): beschikking invalid transition (409 + allowed list), second extension (override path), extended-suspended import (409 on later extension), expired export (can be asked again), chain ends (case shows none planned), LHS each cell (declared inputs/output), days-left sign (signed()/between()), tenant-organisation-boundary pair.
 - NEXT: strengthen those tests, then browser scenarios (need a stack). Note: HOME is /root in this sandbox, ~/openregister is not a clone there, so CaseTypeRightsEnforcedAccessTest still cannot run.
+
+## 2026-12-19T16:32:31Z rc-6
+- Goal 1: checked only. dossiq#10034 is non-draft with 37 checks green (12 skipped), still waiting for the merge routine; main's reds (Quality Report, Hydra Gates) are what it fixes. No new work this slot (about 10 minutes left of the run, too short for a coverage setup).

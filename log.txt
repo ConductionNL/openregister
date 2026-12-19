@@ -9940,3 +9940,5 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-19T14:48:20Z or-mod-builder-20261219T144820-1c822862 HALTED or-mod-builder-4 trig_01RSzAUmzGmXPN7rjmYfbmP1: wave5/BUILDER.md HALT (13 Dec), no WORKER=; no package picked, no unpushed work, no leases held [skip ci]
 2026-12-19T15:26:06Z or-mod-builder-20261219T152606-4cad6974 HALTED or-mod-builder B2: halt in force (no WORKER=), no unpushed work, no leases held [skip ci]
 2026-12-19T16:13:21Z or-mod-lander-20261219T161321-f9a64734 HALTED or-mod-lander trig_01N7eZB7Tirqz4y2JbWQZ7tK (cloud modularity lander R1 :12) no WORKER=, nothing unpushed, no lease held [skip ci]
+2026-12-19T16:36:21Z or-mod-builder-20261219T163611-9366bd76 HALTED or-mod-builder B3 trig_01PBXdV7DrowjM28CCC2aewS: wave5/BUILDER.md HALT (13 Dec) in force, no WORKER=; no package picked, no unpushed work, no leases held [skip ci]
+2026-12-19T16:47:31Z or-mod-builder-20261219T164730-726ca6b4 HALTED or-mod-builder B4: routine has no WORKER=, per wave5/BUILDER.md HALT; no unpushed work, no leases held [skip ci]

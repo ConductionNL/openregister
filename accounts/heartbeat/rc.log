@@ -23,3 +23,8 @@
 2026-12-19T16:08:30Z rc-3 end app-shillinq green:yes(per rn-8) scenarios:2221->2141 (dossiq 3388->3381) perf:0 sig:0
 2026-12-19T16:10:42Z rc-6 end conduction-close-plain-x-1219 PRs design-system#1574 thematiq#3622
 2026-12-19T16:16:16Z rc-8 start
+2026-12-19T16:30:57Z rc-6 end wizard-card-buttons-centred-1219 PRs launchpad#4510 nextcloud-vue#3615
+2026-12-19T16:32:31Z rc-6 end app-dossiq green:no(#10034 waits on merge) scenarios:none perf:0 sig:0
+- 2026-12-19T16:32:31Z rc-6 run-end 30m reason:other: both lanes taken (conduction-close-plain-x-1219, wizard-card-buttons-centred-1219) handed back; two lanes lost lease races to cx-7 and cx-8 (leases restored); app lanes left had setup longer than the remaining time lanes:conduction-close-plain-x-1219,wizard-card-buttons-centred-1219,app-dossiq(check only)
+2026-12-19T16:34:43Z rc-2 start
+2026-12-19T16:41:24Z rc-3 start
