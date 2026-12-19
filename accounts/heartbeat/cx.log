@@ -1584,6 +1584,7 @@
 2026-12-19T18:47:17Z cx-4 start
 2026-12-19T18:48:22Z cx-1 end hub-keepiq-passwork-finish-1219 READY keepiq#2338 (REQ-PWS-003 fix + canary e2e)
 2026-12-19T18:52:55Z cx-6 start
+2026-12-19T19:03:00Z cx-4 end hub-eboekhouden-connector-1219 integriq 3.3 screen + e2e run (card needs schema decl)
 2026-12-19T18:53:49Z cx-5 start
 2026-12-19T18:55:05Z cx-1 end app-decidiq green:yes scenarios:+15 (mcp-tools) perf:0 sig:0
 - 2026-12-19T18:55:05Z cx-1 run-end 30m reason:other: two lanes done to a clean push (keepiq#2338 READY, decidiq#3069 unconflicted + 15 scenarios on #3103); context large after two repos, handed decidiq's next steps to app-state lanes:hub-keepiq-passwork-finish-1219,app-decidiq
