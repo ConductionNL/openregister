@@ -109,3 +109,4 @@ From accounts/build-blockers.md (lane build-blockers, pool rn-8, 2026-12-19T10:4
 - stackiq / retire-old-portal-routes (3.): Ruben: keep K2 removed (tick) or keep participant-direction flow (revert K2 part of stackiq#2604)
 - conduction demo images (main c6dc3b6b, run 50475516602, hex-wave fade): live redeploy of the demo is yours (coordinator 2026-12-19T11:15:59Z, from apps-extra-49 10:50:20Z)
 - 2026-12-19T11:33:21Z DONE: pre-pool routine 'cloud unit lane U03 complexity :32 (opus)' trig_01K6hysVAEMWn4UwuqRnjC6K (reine, :32) paused by its own halted run. [skip ci]
+- 2026-12-19T12:36:24Z DONE: pre-pool routine 'openregister wave 5 builder 3 (hourly)' trig_016umqamqkfC537m6TgZ6jaU paused by its own halted run (answers the 2026-12-17T18:09:59Z line above). [skip ci]
