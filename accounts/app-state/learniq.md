@@ -9,9 +9,11 @@
 - Spec/test disagreements found: portal-contribution 'Van school' vs test 'School'; bpv praktijkopleiderId vs practicalTrainerId and minTrust substantial vs low; assignments open-anonymity reviewerId.
 - Batch 2 running on the same branch: dashboard, parent-conferences, learning-plan, nextcloud-app and the small specs.
 
+## 2026-12-19T13:16:22Z coordinator decision (pool rn-7)
+- Add a lifecycle quickFilter to the AttendanceFlags index (manifest), fix to main, then cover attendance::filter-on-open-flags. See queue 2026-12-19T13:16:22Z.
 ## 2026-12-19T13:28:27Z cx-6 (batch 2)
-- learniq#3494 now 2 commits (head 63611731): 299 scenarios linked in total, uncovered 1052 -> 753 (gate-19 report on the branch). Waits for a merge into feature/test-coverage (auto mode blocks workers merging it).
 - Dropped on purpose as only partly asserted: see the PR body; remaining uncovered are mostly portal/board UI scenarios (portal-contribution 94, dashboard 52, example-sets 23, nextcloud-app 40) that need Playwright, plus specs with no PHPUnit refs (app-metadata, beta-alignment, compliance-exemptions, component-registry, content-adaptive-path, tenancy, timetable-calendar-feed, scholiq-notifications, i18n-locale-parity).
+- NEXT: Playwright for the portal/dashboard UI scenarios (needs the stack), or unit tests for the ~200 untested lib classes (list: grep each lib class short name in tests/). Goal 3 perf: PERF-HANDOFF learniq [M] item needs a live stack.
 - Possible bug: tests/Unit/Service/golden/AuditPackBuilder.json 'broken' case says 'All HMAC signatures verified. Evidence log is intact.' with Status: broken (compliance-audit spec 'An auditor reads a pack with a broken chain').
 - Spec/test drifts: report-card two scenarios carry @e2e lines to tests/e2e/spec-coverage/report-card.spec.ts that the gate does not count; avg-verwerkingsregister dashboard counts exchange-partner-approval vs spec DataExchangeJob.
-- NEXT: Playwright for the portal/dashboard UI scenarios (needs the stack), or unit tests for the ~200 untested lib classes (list: grep each lib class short name in tests/). Goal 3 perf: PERF-HANDOFF learniq [M] item needs a live stack.
+- learniq#3494 now 2 commits (head 63611731): 299 scenarios linked in total, uncovered 1052 -> 753 (gate-19 report on the branch). Waits for a merge into feature/test-coverage (auto mode blocks workers merging it).

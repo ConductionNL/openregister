@@ -7,3 +7,6 @@
 - What is left (158): the PHPUnit-linkable scenarios are used up. Remaining are UI scenarios: woo-transparency (22, deck/reading-room design the code no longer follows), retrofit-2026-05-26-* (about 30, Playwright), publication-attachment-defaults (10, nextcloud-vue CnFilesTab), publications (9), opencatalogi-adopt-or-abstractions (7), first-time-onboarding (spec says a config-check step, the code removed it: spec drift, fix the spec first). The next owner needs the Playwright stack (cov-lane.md "Your Nextcloud stack") for the rest.
 - Gate 102 manifest-l10n-coverage fails on 204 manifest strings without nl.json keys (inherited, not from this work): a l10n lane could close it.
 - Goals 3 (performance) and 4 (SIG) not started for this app.
+
+## 2026-12-19T13:16:22Z coordinator decision (pool rn-7)
+- main package-lock.json out of sync (npm ci: Missing pinia@4.1.1): regenerate with plain npm install on the main-green branch. See queue 2026-12-19T13:16:22Z.
