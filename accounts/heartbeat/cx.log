@@ -1515,3 +1515,5 @@
 2026-12-19T16:42:41Z cx-7 end app-launchpad green:yes scenarios:413->379 perf:0 sig:0
 - 2026-12-19T16:42:41Z cx-7 run-end 32m reason:context-full lanes:launchpad-environments-kpi-1219,app-launchpad
 2026-12-19T16:47:17+00:00 cx-4 start
+2026-12-19T16:49:11Z cx-8 end app-learniq green:yes scenarios:unit-only (+3 classes) perf:0 sig:0
+- 2026-12-19T16:49:11Z cx-8 run-end 37m reason:other: both lanes handed back with PRs (launchpad#4511, learniq#3498); learniq's remaining unit-test targets are DTOs/interfaces or in open PRs and its next goals need a Nextcloud stack that would not finish before the 45-min mark lanes:launchpad-announcement-form-1219,app-learniq
