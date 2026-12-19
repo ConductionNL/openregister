@@ -1,1 +1,1 @@
-2026-12-19T04:16:19Z cx-2 #3433 partial: application delete now forgets the page filters (df2d9f7 on proto/3433-page-filter, PR tables#101; delete tests 24 OK; 30 other failures are the unscoped vendor Uuid in this env). Next: #3433 shared columns + NcSelect options, then #3445
+2026-12-19T05:14:25Z cx-4 #3432 server group labels (78ece11, proto/3432, PR tables#100); #3433 shared columns + titles + selection options in page filter (a4be0ed, ab8f65f, PR tables#101); suite 1899 OK. Next: #3433 date presets + Playwright run, then #3445
