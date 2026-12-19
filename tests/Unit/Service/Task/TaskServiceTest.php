@@ -262,6 +262,7 @@ class TaskServiceTest extends TestCase {
 	 * transaction opens, so the task provably keeps its pre-call state.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-a-rejection-without-a-comment-is-refused
 	 */
 	public function testARejectionWithoutACommentMovesNothing(): void {
 		$this->tasks->method('findByUuid')->willReturn($this->openTask());
@@ -345,6 +346,7 @@ class TaskServiceTest extends TestCase {
 	 * expires_at before due_at is refused naming BOTH values.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-expires-at-before-due-at-is-refused
 	 */
 	public function testExpiryBeforeDueIsRefusedNamingBothValues(): void {
 		try {

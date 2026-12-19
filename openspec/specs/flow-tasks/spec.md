@@ -84,6 +84,7 @@ value. It SHALL NOT be silently coerced to a default state.
 - **WHEN** both are read back
 - **THEN** both MUST report state `completed` with `is_terminal` true
 - **AND** their `outcome` values MUST still differ
+- @e2e exclude validation and mapping logic with no screen of its own; asserted by phpunit:Service\Task\TaskStateTest::testDoneAndApprovedCollapseButOutcomesDiffer
 
 #### Scenario: An unmapped status is refused, not defaulted
 
@@ -94,6 +95,7 @@ value. It SHALL NOT be silently coerced to a default state.
 - **WHEN** the task is written
 - **THEN** the write MUST fail with an error naming the unmapped value
 - **AND** no task record MUST be created
+- @e2e exclude validation and mapping logic with no screen of its own; asserted by phpunit:Service\Task\TaskStateTest::testOpenAgainstAVocabularyWithoutItIsRefused and Service\Task\TaskStateTest::testUnknownValueIsRefusedByName
 
 ### Requirement: Overdue is derived and MUST NOT be stored
 
@@ -156,6 +158,7 @@ task on `due_at`.
 - **GIVEN** a task write with `expires_at` earlier than `due_at`
 - **WHEN** it is submitted
 - **THEN** it MUST be rejected with an error naming both values
+- @e2e exclude validation and mapping logic with no screen of its own; asserted by phpunit:Service\Task\TaskServiceTest::testExpiryBeforeDueIsRefusedNamingBothValues
 
 ### Requirement: The performer model spans people, groups, agents and workers
 
@@ -289,6 +292,7 @@ in their own app code.
 - **WHEN** complete is called
 - **THEN** it MUST be refused
 - **AND** the task MUST remain in its pre-call state
+- @e2e exclude validation and mapping logic with no screen of its own; asserted by phpunit:Service\Task\TaskServiceTest::testARejectionWithoutACommentMovesNothing
 
 ### Requirement: A task that has become moot is terminated, not orphaned
 
@@ -484,12 +488,14 @@ long as it existed.
 - **GIVEN** a task written with priority `1` from the VTODO wire format
 - **WHEN** it is read back
 - **THEN** its priority MUST be `urgent`
+- @e2e exclude validation and mapping logic with no screen of its own; asserted by phpunit:Service\Task\TaskPriorityTest::testAccepted
 
 #### Scenario: An off-scale value is refused
 
 - **GIVEN** a task written with priority `"normaal"`
 - **WHEN** the write is submitted
 - **THEN** it MUST be rejected with an error naming the value
+- @e2e exclude validation and mapping logic with no screen of its own; asserted by phpunit:Service\Task\TaskPriorityTest::testRefusedByName
 
 ### Requirement: A task may only be created on an object its creator may read
 
