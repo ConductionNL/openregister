@@ -23,3 +23,4 @@
 2026-12-19T10:53:56Z rn-7 end main-green-openregister scouted AggregationController, run over (~40 min, #16444 CI running)
 2026-12-19T11:22:31Z rn-8 start
 2026-12-19T11:49:54Z rn-8 end thematiq-css-consolidation #3607 field focus upstreamed to nldesign element-overrides behind --thematiq-field-focus-outside (conduction-new opts in), 7 sets identical
+2026-12-19T11:54:35Z rn-8 end red-pr-b red-pr-b fixed 0, closed 0, withdrawn 0 (portaliq#4711 conflict already resolved by a peer push 7f630c8, now mergeable; my identical resolution not pushed; check:specs green on it)

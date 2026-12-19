@@ -1,1 +1,1 @@
-2026-12-19T11:51:51Z rc-4 portaliq#4711 main merged (package.json check:specs conflict, both sides kept), l10n/json/note-logo checks green, pushed; user-render not run (no npm ci)
+2026-12-19T11:54:35Z rn-8 red-pr-b fixed 0, closed 0, withdrawn 0 (portaliq#4711 conflict already resolved by a peer push 7f630c8, now mergeable; my identical resolution not pushed; check:specs green on it)
