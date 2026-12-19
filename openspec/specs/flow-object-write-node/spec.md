@@ -17,11 +17,13 @@ whose every value is missing.
 - AND an item whose answers hold straat "Korenmolenstraat" and nr "8"
 - WHEN the step writes
 - THEN the payload's address is `{streetName: "Korenmolenstraat", houseNumber: 8}`
+- @e2e exclude flow node behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNestedFieldsBehaviourTest::testANestedFieldMapIsTemplatedAndCastToTheSchemaTypes
 
 #### Scenario: a missing nested value fails with its path
 - GIVEN `onMissing: fail` and a nested placeholder that resolves to nothing
 - WHEN the step writes
 - THEN it fails naming `address.houseNumber`
+- @e2e exclude flow node behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNestedFieldsBehaviourTest::testAMissingNestedValueFailsUnderOnMissingFailWithItsDottedPath
 
 ### Requirement: The payload is cast to the schema's scalar types
 
@@ -33,6 +35,7 @@ leave any other value unchanged.
 - GIVEN an integer property and the value "acht"
 - WHEN the payload is built
 - THEN the value stays "acht" and the save's validation decides
+- @e2e exclude flow node behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNestedFieldsBehaviourTest::testOnlyTextThatIsExactlyTheValueIsCast
 
 ### Requirement: The flow palette offers an object-write node (REQ-OWN-001)
 
@@ -89,6 +92,7 @@ writes one execution may perform.
 - **GIVEN** a step configured with `operation: create` receiving three items
 - **WHEN** the step executes
 - **THEN** three objects are created and three items are returned
+- @e2e exclude flow node behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeTest::testEachItemProducesOneAttributedCreate
 
 #### Scenario: Upsert inserts when nothing matches
 
@@ -105,6 +109,7 @@ writes one execution may perform.
 - **AND** exactly one object in the target register/schema has that `sourceId`
 - **WHEN** the step executes
 - **THEN** that object is patched and no new object is created
+- @e2e exclude flow node behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeTest::testUpsertPatchesWhenAMatchExists
 
 #### Scenario: The operation enum is exactly four values
 
@@ -141,6 +146,7 @@ exists to centralise.
 - **GIVEN** a run whose `triggeredBy` is `alice`
 - **WHEN** an object-write step creates an object
 - **THEN** the resulting audit trail entry records `alice` as the actor
+- @e2e exclude flow node behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeTest::testEachItemProducesOneAttributedCreate
 
 #### Scenario: The delete is attributed to the run owner
 
@@ -191,6 +197,7 @@ about the trigger.
 - **WHEN** an object-write step executes
 - **THEN** the step fails with an error naming the missing run owner
 - **AND** no object is created, updated or deleted
+- @e2e exclude flow node behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeTest::testARunWithNoOwnerWritesNothing
 
 #### Scenario: A configured owner cannot substitute for the run owner
 
@@ -198,6 +205,7 @@ about the trigger.
 - **AND** a step configuration that names a user
 - **WHEN** the step executes
 - **THEN** the step still fails and the configured user is not used
+- @e2e exclude flow node behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeTest::testAnOwnerNamedInTheConfigurationCannotSubstituteForTheRunOwner
 
 ### Requirement: Update and upsert carry existing fields forward (REQ-OWN-005)
 
@@ -228,6 +236,7 @@ next caller inherits it rather than re-deriving it.
 - **WHEN** the step executes
 - **THEN** the saved object has the new `status`
 - **AND** `title` is still `"Alpha"`
+- @e2e exclude flow node behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeTest::testAnUpdateGoesThroughPatchObjectSoUnmappedFieldsSurvive
 
 #### Scenario: Replacement is opt-in and honoured
 
@@ -236,6 +245,7 @@ next caller inherits it rather than re-deriving it.
 - **WHEN** the step executes
 - **THEN** the write goes through `saveObject()` with only the mapped fields
 - **AND** `title` is no longer set
+- @e2e exclude flow node behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeTest::testReplaceTrueBypassesPatchObjectAndGoesThroughSaveObject
 
 #### Scenario: Replace defaults to false
 
@@ -371,6 +381,7 @@ empty answer string. This node SHALL NOT copy it.
 - **WHEN** the step executes
 - **THEN** it does not return an item list at all
 - **AND** the run does not report the step as succeeded
+- @e2e exclude flow node behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeTest::testAServiceRefusalIsNeverSwallowedIntoAHollowSuccess
 
 ### Requirement: An unusable configuration is refused when the flow is saved (REQ-OWN-009)
 
@@ -400,18 +411,21 @@ message SHALL name which key is at fault.
 - **GIVEN** a configuration with a register and an operation but no schema
 - **WHEN** the flow is saved
 - **THEN** saving is refused with an error naming the missing schema
+- @e2e exclude flow node behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeTest::testAnUnusableConfigurationIsRefused
 
 #### Scenario: An upsert with no match key is refused
 
 - **GIVEN** a configuration with `operation: upsert` and no match block
 - **WHEN** the flow is saved
 - **THEN** saving is refused with an error naming the missing match
+- @e2e exclude flow node behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeTest::testAnUnusableConfigurationIsRefused
 
 #### Scenario: An unknown operation is refused
 
 - **GIVEN** a configuration with `operation: purge`
 - **WHEN** the flow is saved
 - **THEN** saving is refused with an error naming the unknown operation
+- @e2e exclude flow node behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeTest::testAnUnusableConfigurationIsRefused
 
 ### Requirement: An unresolvable register or schema at run time is an error (REQ-OWN-010)
 
@@ -480,6 +494,7 @@ the match rather than narrow it (REQ-OWN-014).
 - **WHEN** the payload is built
 - **THEN** the key is absent from the payload
 - **AND** neither `{}` nor `null` is sent for it
+- @e2e exclude flow node behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeTest::testAPathResolvingToNullOrAnEmptyArrayIsOmittedRatherThanSent
 
 #### Scenario: A validation error reaches the run log
 
@@ -493,6 +508,7 @@ the match rather than narrow it (REQ-OWN-014).
 - **WHEN** the payload is built
 - **THEN** `title` is absent from the payload
 - **AND** `title` is not set to `""`
+- @e2e exclude flow node behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeTest::testAnUnresolvedPlaceholderOmitsTheKeyAndIsNeverAnEmptyString
 
 #### Scenario: An unresolved placeholder in a match value fails the item
 
@@ -550,6 +566,7 @@ saves do.
 - **WHEN** the step executes
 - **THEN** that object is soft-deleted
 - **AND** no other object in the register is affected
+- @e2e exclude flow node behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeTest::testADeleteRemovesExactlyTheMatchedObjectThroughTheOrdinaryPath
 
 #### Scenario: A delete with no match block cannot be saved
 
@@ -573,6 +590,7 @@ saves do.
   resolves to no object
 - **WHEN** the step executes
 - **THEN** the item fails with an error naming the unmatched delete
+- @e2e exclude flow node behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeTest::testADeleteMatchingNothingErrorsByDefault
 
 #### Scenario: A delete matching nothing can be configured as a no-op
 

@@ -192,6 +192,9 @@ class ObjectWriteNodeTest extends TestCase {
 	/**
 	 *
 	 * @param array<string, mixed> $config
+	 * @spec openspec/specs/flow-object-write-node/spec.md#scenario-a-step-with-no-schema-is-refused
+	 * @spec openspec/specs/flow-object-write-node/spec.md#scenario-an-upsert-with-no-match-key-is-refused
+	 * @spec openspec/specs/flow-object-write-node/spec.md#scenario-an-unknown-operation-is-refused
 	 */
 	#[DataProvider('unusableConfigurations')]
 	public function testAnUnusableConfigurationIsRefused(array $config, string $because): void {
@@ -263,6 +266,9 @@ class ObjectWriteNodeTest extends TestCase {
 
 	// ── Fail closed on an ownerless run (REQ-OWN-004) ───────────────────
 
+	/**
+	 * @spec openspec/specs/flow-object-write-node/spec.md#scenario-a-run-with-no-owner-refuses-to-write
+	 */
 	public function testARunWithNoOwnerWritesNothing(): void {
 		$this->objects->expects($this->never())->method('saveObject');
 		$this->objects->expects($this->never())->method('patchObject');
@@ -275,6 +281,9 @@ class ObjectWriteNodeTest extends TestCase {
 
 	}//end testARunWithNoOwnerWritesNothing()
 
+	/**
+	 * @spec openspec/specs/flow-object-write-node/spec.md#scenario-a-configured-owner-cannot-substitute-for-the-run-owner
+	 */
 	public function testAnOwnerNamedInTheConfigurationCannotSubstituteForTheRunOwner(): void {
 		$this->objects->expects($this->never())->method('saveObject');
 
@@ -346,6 +355,10 @@ class ObjectWriteNodeTest extends TestCase {
 	}//end testACreateAsksTheSaveToRefuseATakenIdentifierOnlyUnderOnConflictFail()
 
 
+	/**
+	 * @spec openspec/specs/flow-object-write-node/spec.md#scenario-each-item-produces-one-write
+	 * @spec openspec/specs/flow-object-write-node/spec.md#scenario-the-write-is-attributed-to-the-run-owner
+	 */
 	public function testEachItemProducesOneAttributedCreate(): void {
 		$seen = [];
 		$this->objects->method('saveObject')->willReturnCallback(
@@ -518,6 +531,9 @@ class ObjectWriteNodeTest extends TestCase {
 
 	}//end testAnInlineTemplateStringifiesAroundItsLiteralText()
 
+	/**
+	 * @spec openspec/specs/flow-object-write-node/spec.md#scenario-an-unresolved-placeholder-does-not-become-an-empty-string
+	 */
 	public function testAnUnresolvedPlaceholderOmitsTheKeyAndIsNeverAnEmptyString(): void {
 		$payload = $this->payloadFor(['title' => '{{missing.path}}', 'kept' => 'yes'], ['other' => 1]);
 
@@ -527,6 +543,9 @@ class ObjectWriteNodeTest extends TestCase {
 
 	}//end testAnUnresolvedPlaceholderOmitsTheKeyAndIsNeverAnEmptyString()
 
+	/**
+	 * @spec openspec/specs/flow-object-write-node/spec.md#scenario-an-empty-nested-object-is-omitted-rather-than-sent
+	 */
 	public function testAPathResolvingToNullOrAnEmptyArrayIsOmittedRatherThanSent(): void {
 		$payload = $this->payloadFor(
 			['nested' => '{{nested}}', 'empty' => '{{empty}}'],
@@ -900,6 +919,9 @@ class ObjectWriteNodeTest extends TestCase {
 
 	}//end testUnderContinueTheWriteCapStillFailsTheStep()
 
+	/**
+	 * @spec openspec/specs/flow-object-write-node/spec.md#scenario-upsert-updates-when-a-match-exists
+	 */
 	public function testUpsertPatchesWhenAMatchExists(): void {
 		$this->tableOf([['uuid' => 'u-1', 'data' => ['sourceId' => 'x', 'title' => 'Alpha']]]);
 
@@ -960,6 +982,9 @@ class ObjectWriteNodeTest extends TestCase {
 
 	}//end testAnUpsertBatchReportsItsCreatedAndUpdatedCounts()
 
+	/**
+	 * @spec openspec/specs/flow-object-write-node/spec.md#scenario-unmapped-fields-survive-an-update
+	 */
 	public function testAnUpdateGoesThroughPatchObjectSoUnmappedFieldsSurvive(): void {
 		$this->tableOf([['uuid' => 'u-1', 'data' => ['sourceId' => 'x', 'title' => 'Alpha']]]);
 
@@ -1001,6 +1026,9 @@ class ObjectWriteNodeTest extends TestCase {
 
 	}//end testAnUpdateGoesThroughPatchObjectSoUnmappedFieldsSurvive()
 
+	/**
+	 * @spec openspec/specs/flow-object-write-node/spec.md#scenario-replacement-is-opt-in-and-honoured
+	 */
 	public function testReplaceTrueBypassesPatchObjectAndGoesThroughSaveObject(): void {
 		$this->tableOf([['uuid' => 'u-1', 'data' => ['sourceId' => 'x', 'title' => 'Alpha']]]);
 
@@ -1051,6 +1079,9 @@ class ObjectWriteNodeTest extends TestCase {
 
 	}//end deleteConfig()
 
+	/**
+	 * @spec openspec/specs/flow-object-write-node/spec.md#scenario-delete-removes-exactly-the-matched-object
+	 */
 	public function testADeleteRemovesExactlyTheMatchedObjectThroughTheOrdinaryPath(): void {
 		$this->tableOf(
 			[
@@ -1166,6 +1197,9 @@ class ObjectWriteNodeTest extends TestCase {
 
 	}//end testADeleteTheServiceReportsAsFailedIsNotCountedAsDeleted()
 
+	/**
+	 * @spec openspec/specs/flow-object-write-node/spec.md#scenario-a-delete-matching-nothing-errors-by-default
+	 */
 	public function testADeleteMatchingNothingErrorsByDefault(): void {
 		$this->tableOf([]);
 		$this->objects->expects($this->never())->method('deleteObject');
@@ -1374,6 +1408,9 @@ class ObjectWriteNodeTest extends TestCase {
 
 	}//end testAnAmbiguousDeleteMatchFailsRatherThanChoosing()
 
+	/**
+	 * @spec openspec/specs/flow-object-write-node/spec.md#scenario-failure-never-yields-a-hollow-success
+	 */
 	public function testAServiceRefusalIsNeverSwallowedIntoAHollowSuccess(): void {
 		$this->tableOf([['uuid' => 'u-1', 'data' => ['sourceId' => 'r1']]]);
 
