@@ -1401,3 +1401,4 @@
 2026-12-19T12:19:31Z cx-3 end cov-pw-integriq-2 triage only, realtime-updates next
 2026-12-19T12:19:45Z cx-3 end run: cov-pw-integriq-3 integriq#4899 +6 scenarios (READY) and #4900 app fix; red-pr-a no holds; cov-pw-integriq-2 triage
 2026-12-19T12:21:03Z cx-6 end widget-chrome-1218 pointer for FAIL 1 only; run ends (~35 min, next lanes need a fresh stack)
+2026-12-19T12:24:02Z cx-5 end cov-pw-shillinq shillinq#4044 merged (4 scenarios + materialise fix)
