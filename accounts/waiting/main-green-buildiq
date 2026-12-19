@@ -1,1 +1,0 @@
-2026-12-19T10:25:17Z buildiq#2482 (583eac8) waits on gate-14 fix .github#1127 (still open, FOR-RUBEN); all else on #2482 green (gate-4/16/101/123 + maintainability-floor PASS on run 50464790713) (rn-8 recheck)

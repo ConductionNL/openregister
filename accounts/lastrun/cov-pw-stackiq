@@ -1,1 +1,1 @@
-2026-12-19T10:24:57Z rn-6 stackiq#2846 (non-draft, main): 3 contract-decision-delegation scenarios (Active edit refused, Active create refused, decidesk-unavailable submit fails closed), 2 mutation-checked; spec text says create message is approval text but OR lifecycle refuses first. Stack recipe: cp -a /opt/nextcloud-35, pg, php -S :8095 (suite refuses :8080), symlink /opt/pw-browsers chromium-1254 -> 1243. Left: filter row UI
+2026-12-19T12:27:12Z rc-6 2 scenarios (connection CSV, diagram filter) merged into stackiq feature/test-coverage
