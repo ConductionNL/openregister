@@ -50,3 +50,5 @@
 2026-12-19T13:34:17Z rc-2 start
 2026-12-19T13:46:49Z rc-2 end app-portaliq green:fix PR#4730 open scenarios:covered +22 (tagged) perf:0 sig:1 unit
 2026-12-19T14:33:56Z rc-2 start
+2026-12-19T14:49:47Z rc-2 end app-humaniq green:yes scenarios:covered 917->824 uncovered perf:0 sig:0
+- 2026-12-19T14:49:47Z rc-2 run-end 19m reason:context-full lanes:app-humaniq
