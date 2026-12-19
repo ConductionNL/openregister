@@ -7,3 +7,4 @@
   - Decisions: write verbs deferred to 4.1 so the orphaned-write gate has a caller; dossiq fields in Dutch like the package's existing fields.
 - 2026-12-19T16:53:02Z rn-7: integriq#4914 merged 16:44 with the spec only; adapter commit re-landed as integriq#4916. dossiq#10061 gates red is inherited (7/23/124 also red on main).
 - 2026-12-19T17:08:45Z cx-1: task 2.2 on integriq#4916 (418eb5b, merged with 19261b3 refactor): GitHubAppTokenProvider (RS256 App JWT -> installation token, memory only, PAT/non-App credential refused without echo) + RequestBudget (floor 500, pause until reset); GitHubAppAuthTest 7 tests, IssueTrackerSync suite 15 OK, phpcs/phpmd clean, psalm no errors on the new files. tasks.md 2.2 ticked. Next: 1.3 board IqIssueTrackerSync, 3.1 webhook endpoint (github signature rule), wiring the credential-broker read into the 3.x configuration.
+- 2026-12-19T17:15:21Z rn-7: dossiq#10061 MERGED; integriq tasks.md 1.2 can be ticked in the next integriq PR.
