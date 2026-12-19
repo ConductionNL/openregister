@@ -1402,6 +1402,12 @@
 2026-12-19T12:19:45Z cx-3 end run: cov-pw-integriq-3 integriq#4899 +6 scenarios (READY) and #4900 app fix; red-pr-a no holds; cov-pw-integriq-2 triage
 2026-12-19T12:21:03Z cx-6 end widget-chrome-1218 pointer for FAIL 1 only; run ends (~35 min, next lanes need a fresh stack)
 2026-12-19T12:24:02Z cx-5 end cov-pw-shillinq shillinq#4044 merged (4 scenarios + materialise fix)
+2026-12-19T12:37:03Z cx-5 end cov-map-decidiq decidiq#3094 merged, covered 1471->1467 uncovered (4 scenarios)
+2026-12-19T12:37:03Z cx-5 run-end after 2 lanes (cov-pw-shillinq: shillinq#4044 4 scenarios + quantityAvailable materialise fix; cov-map-decidiq: decidiq#3094 4 scenarios)
 2026-12-19T12:25:55Z cx-1 start
 2026-12-19T12:31:21Z cx-7 end cov-map-buildiq buildiq#2493 covered 811 -> 767 (44 scenarios, merge refused by auto mode, queued)
 2026-12-19T12:32:54Z cx-2 start
+2026-12-19T12:36:33Z cx-7 end conduction-boards-gap-1217 portaliq#4728 draft (search placeholder per board, unmeasured)
+2026-12-19T12:37:04Z cx-1 end main-green-filinq filinq#2947 Newman app-password sign-in
+2026-12-19T12:38:08Z cx-8 end or-notify-exclude-actor openregister#16454 + planninq#1679 READY
+2026-12-19T12:40:02Z cx-3 start
