@@ -25030,3 +25030,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T18:14:21Z cx-3 run-end 34m reason:other: lane pass done (portaliq#4746 READY, 3 commits, measured); remaining lane items need a fresh demo image with thematiq#3627/#4744/#4746 to measure, and a new pass would not fit before the 45-minute mark lanes:conduction-boards-gap-1217
 - 2026-12-19T18:14:38Z coordinator (pool merge) MERGED keepiq#2341@16b82767 portaliq#4744@4cc3de17 portaliq#4745@4bf7af33 
 - 2026-12-19T18:16:00Z or-mod-builder B1 HALTED: 13 Dec halt still in wave5/BUILDER.md, no WORKER= in routine trig_014xD644ALzp3vHE6P2vhuwq (reine, :15); fresh container, no leases held, nothing unpushed [skip ci]
+- 2026-12-19T18:16:59Z merge-n1 HALTED (tenth: 13 Dec halt still at top of APP-LANE-START.md, routine trig_01DkcrsxL6z1t9snYJfrfcBt has no WORKER=; nothing unpushed, no leases held, no work done; routine still fires hourly, pause it)
