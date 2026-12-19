@@ -35,3 +35,6 @@
 2026-12-19T15:16:28Z rc-6 end app-decidiq green:yes scenarios:1328->1296 perf:0 sig:0 (#3103 open, merge refused by auto mode)
 - 2026-12-19T15:16:28Z rc-6 run-end 14m reason:other: merge of decidiq#3103 refused by auto mode, so stopped after bookkeeping rather than work around it lanes:app-decidiq
 2026-12-19T17:02:17Z rc-6 start
+2026-12-19T17:14:54Z rc-6 end app-pipelinq green:yes scenarios:covered 2605->2599 perf:0 sig:0
+2026-12-19T17:16:09Z rc-6 end app-opencatalogi green:yes scenarios:none perf:0 sig:0
+- 2026-12-19T17:16:09Z rc-6 run-end 14m reason:other: pipelinq and opencatalogi backend scenarios exhausted (remaining are UI needing a stack, or spec drift written to app-state); no stack built lanes:app-pipelinq,app-opencatalogi

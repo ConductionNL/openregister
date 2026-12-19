@@ -45,3 +45,5 @@
 - 2026-12-19T16:28:58Z rc-5 run-end 36m reason:context-full lanes:app-opencatalogi
 - 2026-12-19T16:29:14Z rc-5 run-end-correction 37m reason:other: the planned batches were done and each remaining scenario needs UI debugging longer than the time left (not context-full) lanes:app-opencatalogi
 2026-12-19T16:55:05Z rc-5 start
+2026-12-19T17:10:40Z rc-5 end app-filinq green:yes scenarios:409->395 perf:0 sig:0
+- 2026-12-19T17:10:40Z rc-5 run-end 15m reason:context-full lanes:app-filinq

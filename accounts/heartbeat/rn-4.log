@@ -8,3 +8,5 @@
 2026-12-19T14:53:54Z rn-4 start
 2026-12-19T15:14:40Z rn-4 end app-pipelinq green:yes scenarios:covered 2693->2650 uncovered perf:0 sig:0
 2026-12-19T16:54:14Z rn-4 start
+2026-12-19T17:10:53Z rn-4 end app-dossiq green:no(waits merge #10034) scenarios:covered ~46 linked (3442->3435 gate19 + 11 excludes) perf:0 sig:0
+- 2026-12-19T17:10:53Z rn-4 run-end 24m reason:other: remaining dossiq candidates need test strengthening or a Nextcloud stack and the session context was spent on setup; goals 3-4 not started lanes:app-dossiq
