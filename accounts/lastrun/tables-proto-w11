@@ -1,1 +1,1 @@
-2026-12-19T04:40:28Z rc-7 #3475 partial: import repoint, links-page reader view + editor (add page type, edit cards), live owner/no-access check + screenshots; other page types left; draft ConductionNL/tables#106
+2026-12-19T05:11:50Z cx-2 #3475 partial: read-only sharee live check done (reads 200, writes 403), page settings column vs #3449 settings page type naming clash noted; next: other page types or the rename
