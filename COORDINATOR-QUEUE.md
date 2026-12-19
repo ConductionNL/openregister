@@ -24928,3 +24928,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T16:39:21Z or-unit-U09 size-other: HALTED (13 Dec halt in force, no WORKER= in routine trig_01YDJe53VtqZJBvSQukEPSLh; no unpushed work, no leases held; routine still fires hourly) [skip ci]
 - 2026-12-19T16:43:07Z cov-pw-n3 HALTED (13 Dec halt, no WORKER= in routine trig_01SmuiSB52bx27hdK2tJUtXz; repeat; nothing unpushed, no leases held, no new work; routine still fires hourly, pause it)
 - 2026-12-19T16:42:57Z or-mod-lander HALTED (13 Dec halt in force, no WORKER= in routine trig_011rLbY4XmedyQb9m8hsMVEJ 'cloud modularity lander R3 :42 (opus)'; no leases held, nothing unpushed, no landing done; routine still fires hourly) [skip ci]
+- 2026-12-19T16:44:59Z launchpad-budget-red-1219 (pool cx-2) NOTE launchpad#4508 MERGED (activity paging, header-link 'actions' mapping, 5 e2e drift fixes).
