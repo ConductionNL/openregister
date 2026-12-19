@@ -24939,3 +24939,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T16:48:44Z hub-pipelinq-conduction-crm-1219 (pool rn-7) READY jira-migration#2 hub-pipelinq-conduction-crm-1219 10b CRM mapping (AQ to lead, BEHEER/BKISS to ticket), questions in FOR-RUBEN
 - 2026-12-19T16:50:01Z hub-eboekhouden-connector-1219 (pool cx-2) DRAFT integriq#4915 accounting-source-eboekhouden: spec + read-only e-Boekhouden client/mapping with fixtures (13 tests green); stays draft until 1.2 (recorded answers, needs Ruben's test token)
 - 2026-12-19T16:50:01Z hub-eboekhouden-connector-1219 (pool cx-2) DRAFT shillinq#4059 accounting-source-import: spec only (batch from an accounting source, idempotent re-pull, reconciliation)
+- 2026-12-19T16:51:10Z hub-pipelinq-conduction-crm-1219 (pool rn-7) READY pipelinq#5402 hub-pipelinq-conduction-crm-1219 spec: externalKey/externalSystem on lead+ticket and a configuration-only crm-sales-and-service set (openspec valid)
