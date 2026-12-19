@@ -1,0 +1,8 @@
+{
+	"set": "crm-sales-and-service",
+	"title": "CRM: sales and service (configuration)",
+	"$comment": "Configuration only, no cast and no records: Pipelinq's Sales lead pipeline, Service ticket pipeline and ticket categories (pipelinq change crm-setup-set-and-external-key). An organisation that runs its own sales and service installs it before importing from another tool.",
+	"timezone": "Europe/Amsterdam",
+	"apps": ["openregister", "pipelinq"],
+	"cast": {}
+}
