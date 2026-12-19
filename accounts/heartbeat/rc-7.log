@@ -3,3 +3,5 @@
 - 2026-12-19T16:31:32Z rc-7 run-end 23m reason:context-full lanes:app-thematiq
 2026-12-19T21:09:17Z rc-7 start
 2026-12-19T21:11:06Z rc-7 end coordinator decided 1 QUESTION
+2026-12-19T21:48:28Z rc-7 end app-opencatalogi green:yes scenarios:116->91 perf:0 sig:27 units (#3802 cov, #3803 refactor)
+- 2026-12-19T21:48:28Z rc-7 run-end 39m reason:other: wall clock ~41m, stopping after the final batch verify (27 splits + 25 links pushed); no lease left open lanes:coordinator,app-opencatalogi
