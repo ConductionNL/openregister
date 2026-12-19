@@ -7,3 +7,5 @@
 - 2026-12-19T21:48:28Z rc-7 run-end 39m reason:other: wall clock ~41m, stopping after the final batch verify (27 splits + 25 links pushed); no lease left open lanes:coordinator,app-opencatalogi
 2026-12-19T22:09:18Z rc-7 start
 2026-12-19T22:09:58Z rc-7 end coordinator decided 3 (buildiq QUESTION, humaniq seed, dossiq drift)
+2026-12-19T22:12:10Z rc-7 end perf-dossiq items 10/48 PR none (closed as met in code/merged/superseded)
+- 2026-12-19T22:12:10Z rc-7 run-end 2m (sandbox clock; tool calls were slow, real time longer) reason:other: coordinator done, perf-dossiq left only nextcloud-vue/OpenRegister levers or stack re-measures; stopping before a stack build would overrun lanes:coordinator,perf-dossiq
