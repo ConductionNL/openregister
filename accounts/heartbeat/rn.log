@@ -38,3 +38,4 @@
 2026-12-19T13:16:42Z rn-7 end coordinator 7 decisions, accounts unchanged
 2026-12-19T13:22:42Z rn-6 start (second lane)
 2026-12-19T13:23:06Z rn-6 start app-larpinq
+2026-12-19T13:27:51Z rn-6 end app-larpinq green:no (floor gate waits .github#1116) scenarios:covered 147->135 perf:0 sig:0
