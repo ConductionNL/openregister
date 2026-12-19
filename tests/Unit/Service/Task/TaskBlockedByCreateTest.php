@@ -199,6 +199,7 @@ class TaskBlockedByCreateTest extends TestCase {
 	 * A task cannot wait on itself.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-a-task-cannot-wait-on-itself-or-on-a-loop
 	 */
 	public function testATaskCannotWaitOnItself(): void {
 		$this->tasks->expects($this->never())->method('insert');
@@ -211,6 +212,7 @@ class TaskBlockedByCreateTest extends TestCase {
 	 * A blocker no task carries is refused, naming it.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-a-task-cannot-wait-on-itself-or-on-a-loop
 	 */
 	public function testAnUnknownBlockerIsRefused(): void {
 		$this->tasks->expects($this->never())->method('insert');
@@ -224,6 +226,7 @@ class TaskBlockedByCreateTest extends TestCase {
 	 * A chain that leads back to the new task is a loop, and is refused.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-a-task-cannot-wait-on-itself-or-on-a-loop
 	 */
 	public function testALoopOfBlockersIsRefused(): void {
 		// B waits on A; creating A blocked by B closes the loop.
@@ -239,6 +242,7 @@ class TaskBlockedByCreateTest extends TestCase {
 	 * An ordinary caller may not name a blocker they cannot read: it answers like a task that does not exist.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-a-blocker-the-caller-may-not-read-is-refused-like-a-missing-one
 	 */
 	public function testABlockerTheCallerMayNotReadAnswersLikeOneThatDoesNotExist(): void {
 		$this->store(uuid: 'task-elsewhere');

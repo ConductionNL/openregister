@@ -721,6 +721,7 @@ return to the inbox.
 - **GIVEN** task A blocked by task B
 - **WHEN** a task is created blocked by itself, by a uuid no task has, or as B's blocker with A's chain leading back to it
 - **THEN** the create SHALL be refused
+- @e2e exclude verb list and guard logic asserted in unit tests, no screen of its own; asserted by phpunit:Service\Task\TaskBlockedByCreateTest::testATaskCannotWaitOnItself and Service\Task\TaskBlockedByCreateTest::testAnUnknownBlockerIsRefused and Service\Task\TaskBlockedByCreateTest::testALoopOfBlockersIsRefused
 
 #### Scenario: A blocked portal task waits out of sight in the portal too
 @e2e exclude unit; TaskMapperExternalTest covers the predicate, PortalTaskServiceTest the read and the completion
@@ -735,6 +736,7 @@ return to the inbox.
 - **GIVEN** a task of another organisation that the caller may not read
 - **WHEN** the caller creates a task blocked by it
 - **THEN** the create SHALL be refused with the same message as for a uuid no task has
+- @e2e exclude verb list and guard logic asserted in unit tests, no screen of its own; asserted by phpunit:Service\Task\TaskBlockedByCreateTest::testABlockerTheCallerMayNotReadAnswersLikeOneThatDoesNotExist
 
 ### Requirement: A consuming app reads the tasks on its object
 
@@ -849,6 +851,7 @@ records the other performer types.
 - **GIVEN** an external task
 - **WHEN** claim or delegate is called by any caller
 - **THEN** the verb MUST be refused with an error naming the performer type
+- @e2e exclude verb list and guard logic asserted in unit tests, no screen of its own; asserted by phpunit:Service\Task\TaskAuthorizationExternalTest::testPoolingAndMandateVerbsAreRefusedForEveryoneNamingTheType
 
 #### Scenario: The caseworker still sees the ask on the case
 
@@ -962,6 +965,7 @@ OpenRegister's record page SHALL have a Tasks tab that lists the flow tasks whos
 - **GIVEN** a task assigned to another user, which the current user may see but not complete
 - **WHEN** the current user opens the Tasks tab
 - **THEN** the row offers no Complete action
+- @e2e exclude verb list and guard logic asserted in unit tests, no screen of its own; asserted by phpunit:Service\Task\TaskVerbListTest::testADeniedVerbIsLeftOutAndTheCallerIsTheActor
 
 ### Requirement: The Tasks tab creates a task with the task entity's own keys
 
@@ -983,12 +987,14 @@ Every row that `GET /api/flow-tasks` returns SHALL carry `can`, a list of the li
 - **GIVEN** an open task assigned to `jan`, requested by `annemarie`
 - **WHEN** `jan` lists `/api/flow-tasks?objectUuid=<record>`
 - **THEN** the row's `can` contains `complete`, `unclaim` and `delegate` and does not contain `cancel` or `reassign`
+- @e2e exclude verb list and guard logic asserted in unit tests, no screen of its own; asserted by phpunit:Service\Task\TaskInboxServiceCanTest::testTheAssigneeMayWorkTheTaskButNotRouteIt
 
 #### Scenario: the requester may cancel and reassign
 
 - **GIVEN** the same task
 - **WHEN** `annemarie` lists it
 - **THEN** the row's `can` contains `cancel`, `reassign` and `assign` and does not contain `complete`
+- @e2e exclude verb list and guard logic asserted in unit tests, no screen of its own; asserted by phpunit:Service\Task\TaskInboxServiceCanTest::testTheRequesterMayRouteAndCancelButNotWorkIt
 
 ### Requirement: A verb is listed only when the caller and the task's state admit it
 
@@ -999,12 +1005,14 @@ A verb SHALL be listed in a row's `can` only when `TaskAuthorizationService::ass
 - **GIVEN** an open task with `candidateGroups: ["backoffice"]` and no assignee
 - **WHEN** a member of `backoffice` lists it
 - **THEN** the row's `can` is `["claim"]`
+- @e2e exclude verb list and guard logic asserted in unit tests, no screen of its own; asserted by phpunit:Service\Task\TaskInboxServiceCanTest::testAPoolMemberMayClaimAnOpenTask
 
 #### Scenario: a finished task offers nothing
 
 - **GIVEN** a completed task
 - **WHEN** its requester or an administrator lists it
 - **THEN** the row's `can` is `[]`
+- @e2e exclude verb list and guard logic asserted in unit tests, no screen of its own; asserted by phpunit:Service\Task\TaskVerbListTest::testATerminalTaskOffersNothing and Service\Task\TaskInboxServiceCanTest::testATerminalTaskListsNothing
 
 ### Requirement: Who may answer a task is decided by resolving its performers
 
