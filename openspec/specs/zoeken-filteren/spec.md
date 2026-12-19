@@ -26,22 +26,26 @@ The system MUST support free-text search across all string-typed properties of r
 - **WHEN** the user searches with `?_search=lawaai`
 - **THEN** `melding-1` MUST appear in the results because `lawaai` matches the `description` column via `ILIKE '%lawaai%'`
 - **AND** the `priority` integer column MUST NOT be included in the search conditions (only `type: string` columns are searched)
+- @e2e exclude query-builder output asserted in unit tests, no screen of its own; asserted by phpunit:Db\MagicSearchHandlerBooleanTermTest::testOnlyStringColumnsAndTheNameAndSummaryAreScanned
 
 #### Scenario: Search matches metadata fields
 - **GIVEN** an object with `_name` set to `Parkeeroverlast Kerkstraat` and `_summary` set to `Melding over foutparkeren`
 - **WHEN** the user searches with `?_search=Kerkstraat`
 - **THEN** the object MUST appear in results because `_name` is always included in full-text search via `_name::text ILIKE '%kerkstraat%'`
 - **AND** searching for `foutparkeren` MUST also match via `_summary`
+- @e2e exclude query-builder output asserted in unit tests, no screen of its own; asserted by phpunit:Db\MagicSearchHandlerBooleanTermTest::testOnlyStringColumnsAndTheNameAndSummaryAreScanned
 
 #### Scenario: Case-insensitive search
 - **GIVEN** an object with title `Geluidsoverlast in Het Centrum`
 - **WHEN** the user searches with `?_search=het centrum`
 - **THEN** the object MUST appear in results because `MagicSearchHandler.applyFullTextSearch()` applies `LOWER()` to both column values and search terms before comparison
+- @e2e exclude query-builder output asserted in unit tests, no screen of its own; asserted by phpunit:Db\MagicSearchHandlerBooleanTermTest::testSearchIsCaseInsensitive
 
 #### Scenario: Date-formatted string properties excluded from text search
 - **GIVEN** a schema with property `aanmaakdatum` of `type: string, format: date`
 - **WHEN** the user performs a full-text search with `?_search=2026`
 - **THEN** the `aanmaakdatum` column MUST NOT be included in the ILIKE search conditions because `MagicSearchHandler` skips properties with format `date`, `date-time`, or `time`
+- @e2e exclude query-builder output asserted in unit tests, no screen of its own; asserted by phpunit:Db\MagicSearchHandlerBooleanTermTest::testOnlyStringColumnsAndTheNameAndSummaryAreScanned
 
 #### Scenario: Search across multiple schemas (UNION query)
 - **GIVEN** register `zaken` with schemas `meldingen` (table `or_r1_s1`) and `vergunningen` (table `or_r1_s2`)
