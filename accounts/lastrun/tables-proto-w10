@@ -1,1 +1,1 @@
-2026-12-18T18:52:36Z rc-7 #3468 partial: LinkService + permission rules (read rows to list, update rows to add/remove; validation before lookup) + LinkMapper::find, LinkServiceTest 8 OK standalone, pushed 35ae5a7 to proto/3468-object-links (draft ConductionNL/tables#94); next: api/2 routes + OpenAPI, delete with row transaction, repair step, providers, links tab
+2026-12-19T04:12:41Z cx-3 #3468 surveyed: api/2 route plan written in the insight (node-scoped routes via findInNode, Link::jsonSerialize + TablesLink missing); no code

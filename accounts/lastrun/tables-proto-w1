@@ -1,1 +1,1 @@
-2026-12-18T12:22:08Z jc-7 #3420 partial: api/2 createJsonColumn, ColumnType::JSON (api/1 + jsonSerialize), sort refused, 3 resolver tests on proto/3420-json-column abb545c5; tests not run (release NC has no tests/autoload.php); next: openapi regen, filter UI, editor, live check, draft PR
+2026-12-19T04:09:48Z cx-3 #3420 partial: tests green (3 + 97), openapi regen c26f0f3, draft ConductionNL/tables#107; next: editor/renderer, filter/sort menus, reader 403, live check
