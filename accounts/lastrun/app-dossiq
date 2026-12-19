@@ -1,1 +1,1 @@
-2026-12-19T21:42:08Z rc-8 app-dossiq: dossiq#10071 links 72 scenarios (new sweep tests + strengthened tests), ready, into feature/test-coverage
+2026-12-19T22:14:28Z cx-4 app-dossiq: dossiq#10072 +9 scenarios linked (sweep tests, mutation-checked), main unchanged (#10034 waits on merge)

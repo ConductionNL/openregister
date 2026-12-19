@@ -62,3 +62,6 @@
 ## 2026-12-19T21:55:21Z rn-3 (sonnet, 21:46-22:0xZ)
 - Main green (21 success, 9 skipped), larpinq#1401 clean. Wrote 5 unit-size splits on feature/refactor-larpinq-complexity-20261219 in the cloud clone (MigrateRegisterSlug::run + migrateStoredSlugValues, BackfillCharacterStatus::run, MigrateAppConfigKeys::migrateKey, CharacterService::calculateCharacter, SetupController::status); unit 1563 green, phpcs/psalm clean, phpmd output identical to base. The commit and push were refused by auto mode and not retried, so the work is NOT on GitHub; the next owner redoes it (small edits).
 - Large-unit list: pip install lizard; python3 -m lizard -l php lib -L 22 -w. Remaining NLOC>15 units include CastingService::confirm (needs a state object, not extra params), PortalContributionProvider::registrationCollection/rulebookCollection/skillListCollection, PortalCharacterController::create, CharacterPurchasesController::buy, EventRosterService::recordAttendance, CustomFieldGuard::check.
+
+## 2026-12-19T22:16:41Z rc-7 (perf-larpinq)
+- larpinq#1402 (feature/perf-larpinq-registry-lazy -> feature/performance, non-draft): registry views and dialogs lazy, larpinq-main.js 3,439,691 -> 2,844,176 B. vitest 933/933. Build needs `NODE_ENV=production npx webpack --config webpack.config.js` (webpack-cli rejects --progress=false).

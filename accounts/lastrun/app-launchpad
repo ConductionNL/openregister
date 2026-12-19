@@ -1,1 +1,1 @@
-2026-12-19T21:34:26Z rn-1 sonnet app-launchpad: scenarios 328->327, main green
+2026-12-19T22:19:08Z rc-4 sonnet app-launchpad: feature/test-coverage 352->307 uncovered (45 scenarios linked, 6 new or strengthened tests, mutation-checked, full vitest green), drift notes in app-state
