@@ -24,3 +24,7 @@
 - Left: mostly browser scenarios (setting-management 6, rpg-system 6, platform-baseline 6, pdf-export UI, event-feedback 4, phone pages, user-settings, portal, player-care). They need the Playwright stack (larpinq + OpenRegister in /opt/nextcloud-35). Goals 3/4 not started.
 - Setup used: composer-local route; phpstan 2.4.0 phar from the GitHub release works (curl to github.com/phpstan/phpstan/releases/download/2.4.0/phpstan.phar); npm ci --ignore-scripts takes 20 s.
 - cx-8 later: #1396 (event-feedback 3 + forms-registration 1, links) and #1397 (new CheckinCodeFragmentTest; event-checkin-roster acceptance scenario) merged into feature/test-coverage. Gate-19 uncovered there: 87. #1395 (to main) CI was running at 2026-12-19T14:49:01Z, first commit's gate-122 red is fixed by 455bd27b (local ratchet 0 findings).
+
+## 2026-12-19 rc-8 (15:16Z-)
+- Main CI queued on 777b5341 (#1395 merged); previous main run green. #1398 merged into feature/test-coverage: 2 new phpunit tests (Twig template over the PDF context; spec cast list), 4 pdf-export scenarios linked. Gate-19 uncovered on feature/test-coverage 87 -> 83. Also merged main into feature/test-coverage via that PR.
+- Spec drift also seen: larping-skill-widget facet-processing scenarios (SkillUsageChart dissolved into manifest chart widget, ADR-049 phase 4).
