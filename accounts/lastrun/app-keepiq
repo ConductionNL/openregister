@@ -1,1 +1,1 @@
-2026-12-19T18:13:03Z rn-4 sonnet keepiq#2339 coverage 411->385 (28 scenarios, 1 new test)
+2026-12-19T19:22:22Z rc-3 app-keepiq: keepiq#2342 85 links, gate-19 496->411, 11 new/strengthened tests, 8 drift items in app-state

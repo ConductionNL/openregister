@@ -78,3 +78,5 @@
 2026-12-19T18:56:00Z rn-8 end hub-github-dossiq-twoway-sync-1219 4.1 done integriq#4916 @957ecc9
 - 2026-12-19T18:55:42Z rn-8 run-end 36m reason:other: task 4.1 of hub-github-dossiq pushed (integriq#4916 @957ecc9); next step 4.2 (IssueSyncState object + conflict audit) does not fit the ~10 min left, and a further push now would cancel the PR's fresh CI lanes:hub-github-dossiq-twoway-sync-1219
 2026-12-19T19:07:33Z rn-6 start
+2026-12-19T19:18:06Z rn-6 end app-opencatalogi green:yes scenarios:unchanged perf:0 sig:9 units
+- 2026-12-19T19:18:06Z rn-6 run-end 12m reason:context-full lanes:app-opencatalogi
