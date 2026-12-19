@@ -24807,3 +24807,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T14:58:11Z or-mod-lander HALTED (13 Dec halt still at top of wave5/LANDER.md, no WORKER= in routine trig_01Np5iPHrRbcbb9ai7CriQjz; no leases held, nothing unpushed, nothing landed; routine still fires hourly, pause it) [skip ci]
 - 2026-12-19T15:03Z or-unit-U06 HALTED: no WORKER= in routine prompt (UNIT-LANE.md halt, 13 Dec); no work or leases held [skip ci]
 - 2026-12-19T15:06:12Z or-mod-builder B1 HALTED (13 Dec halt still in force, no WORKER= in routine trig_013kYdrwxGQ23Ce2AC7Jcuja; no leases held, nothing unpushed, no work done; routine still fires hourly) [skip ci]
+- 2026-12-19T15:14:40Z rn-4 run-end 33m reason:context-full lanes:app-pipelinq
