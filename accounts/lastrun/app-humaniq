@@ -1,1 +1,1 @@
-2026-12-19T14:08:06Z cx-4 coverage +100 scenarios linked (#1608-#1612 merged into feature/test-coverage), 7 new tests; 4 spec/data drifts noted
+2026-12-19T14:49:47Z rc-2 app-humaniq: +93 scenarios linked, humaniq#1613-#1617 merged into feature/test-coverage, uncovered 917->824; main green
