@@ -1373,3 +1373,4 @@
 2026-12-19T11:26:14Z cx-1 start
 2026-12-19T11:27:04Z cx-1 end main-green-pipelinq DONE: main green (run 50477765215)
 2026-12-19T11:27:41Z cx-1 end main-green-hermiq waits on .github#1135
+2026-12-19T11:28:41Z cx-5 end main-green-openregister ECL 6->3 (+Aggregation step) on side branch, awaiting #16444 CI before push
