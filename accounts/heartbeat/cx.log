@@ -1372,3 +1372,4 @@
 2026-12-19T11:21:54Z cx-4 end-run: remaining-work-cov (done: 24350 scenarios uncovered, report accounts/remaining-work/cov.md), cov-pw-versioniq (versioniq#1165 merged, 2 scenarios; failed-feed defect queued), thematiq-css-consolidation (forms slice planned); stopped at ~36 min: no time left to verify a 7-set CSS change
 2026-12-19T11:26:14Z cx-1 start
 2026-12-19T11:27:04Z cx-1 end main-green-pipelinq DONE: main green (run 50477765215)
+2026-12-19T11:27:41Z cx-1 end main-green-hermiq waits on .github#1135
