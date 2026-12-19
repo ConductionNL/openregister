@@ -175,6 +175,7 @@ The TTL SHALL be the existing 60-second class constant `AggregationCache::TTL`. 
 - **THEN** the response SHALL include `cached: true`
 - **AND** the underlying SQL SHALL NOT be executed
 - **AND** the `groups` (or `value`) field SHALL equal the first response's groups (or value)
+- @e2e exclude backend cache behaviour with no screen of its own; asserted by phpunit:Aggregation\AggregationRunnerAdhocCacheTest::testCacheHitFlipsCachedFlagAndSkipsDispatch and ::testCacheMissPopulatesCacheWithEnvelope
 
 #### Scenario: Differing query is a different cache entry
 - **GIVEN** the cache contains a result for `{field: 'created', interval: 'DAY', from: '2026-05-01', to: '2026-05-22'}`
@@ -197,11 +198,13 @@ The eviction granularity SHALL match the existing coarse-but-bounded approach: a
 - **WHEN** a new `applications` row is inserted (firing `ObjectCreatedEvent`)
 - **THEN** the next ad-hoc request for `(softwarecatalogus, applications, query=X)` SHALL include `cached: false`
 - **AND** the underlying SQL SHALL be re-executed against the now-updated row set
+- @e2e exclude backend cache behaviour with no screen of its own; asserted by phpunit:Listener\AggregationCacheEvictionBySlugTest::testInsertingARowEvictsTheAdhocCacheForTheSchema
 
 #### Scenario: Transitioning an object evicts the ad-hoc cache
 - **GIVEN** the cache contains an ad-hoc result for `(softwarecatalogus, applications, query=Y)`
 - **WHEN** an `applications` row transitions state (firing `ObjectTransitionedEvent`)
 - **THEN** the next ad-hoc request for `(softwarecatalogus, applications, query=Y)` SHALL include `cached: false`
+- @e2e exclude backend cache behaviour with no screen of its own; asserted by phpunit:Listener\AggregationCacheEvictionBySlugTest::testTransitioningAnObjectEvictsTheAdhocCache
 
 ### Requirement: The ad-hoc aggregation primitive SHALL be reachable in-process by a consuming PHP service
 
