@@ -131,3 +131,6 @@ Two steps of the Passwork → keepiq move need your real Passwork; the lane cann
 3. Save the Passwork master password as a secret in your own Keepiq vault.
 4. In the vault list toolbar: Sync Passwork → pick that secret → Open Passwork → map ONE Conduction vault to a team folder, Do not sync for the rest → Sync now.
 5. Compare the item and attachment counts in the report with Passwork, and open five items that have attachments. Paste the counts (numbers only, no names) in COORDINATOR-QUEUE.md and a worker ticks 5.2.
+
+## hub-pipelinq-conduction-crm-1219
+- 2026-12-19T16:48:44Z Four mapping questions in jira-migration `10b-crm-mapping.md` (PR jira-migration#2): (1) import all won/lost lead history or only open + won; (2) drop Weight when it equals Value x Chance, or keep it; (3) ISO operational items as pipelinq tickets or a decidesk incident schema; (4) attach the SLA project's tickets to that client's agreement. The lane proceeds with the plan's recommendations meanwhile (full history, Weight in a note, ISO parked, no agreement link).
