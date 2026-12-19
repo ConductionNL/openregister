@@ -111,6 +111,8 @@ class AuditHashChainConsistencyTest extends TestCase {
 	 * (c) computeHash must equal EXACTLY sha256(previousHash . canonicalJson)
 	 * — verifying the concatenation order and hash algorithm directly
 	 * against the formula, not just indirectly via determinism checks.
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#hash-chain-integrity
 	 */
 	public function testComputeHashMatchesExactFormula(): void {
 		$entry = new AuditTrail();

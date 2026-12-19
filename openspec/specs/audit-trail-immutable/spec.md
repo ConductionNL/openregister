@@ -52,10 +52,12 @@ The `AuditTrail` entity MUST be extended with `hash` and `previousHash` string f
 - **WHEN** an audit trail entry with hash chaining is serialized to JSON
 - **THEN** the JSON output MUST include `hash` and `previousHash` string fields
 - **AND** both fields MUST be 64-character hexadecimal strings (SHA-256 output)
+- @e2e exclude covered by tests/Unit/Db/AuditTrailTest.php::testJsonSerializeExposesSha256HashFields (phpunit)
 
 #### Scenario: Legacy entry without hash fields
 - **WHEN** an audit trail entry created before hash chaining is serialized to JSON
 - **THEN** the JSON output MUST include `hash` and `previousHash` as null values
+- @e2e exclude covered by tests/Unit/Db/AuditTrailTest.php::testJsonSerializeHashFieldsNullWhenNotSet (phpunit)
 
 ### Requirement: The audit trail MUST use cryptographic hash chaining
 Each audit trail entry MUST include a hash that chains to the previous entry, making any tampering detectable.
@@ -65,12 +67,14 @@ Each audit trail entry MUST include a hash that chains to the previous entry, ma
 - WHEN an auditor verifies the hash chain
 - THEN each entry's hash MUST equal SHA-256(previous_entry_hash + current_entry_json)
 - AND the first entry's hash MUST use a known genesis hash
+- @e2e exclude covered by tests/Unit/Service/AuditHashChainConsistencyTest.php::testComputeHashMatchesExactFormula and tests/Unit/Service/AuditHashServiceTest.php::testGetGenesisHash (phpunit)
 
 #### Scenario: Detect tampered entry
 - GIVEN an audit trail where entry #50 has been modified after creation
 - WHEN the hash chain is verified
 - THEN verification MUST fail at entry #50
 - AND the verification report MUST identify the exact entry where the chain broke
+- @e2e exclude covered by tests/Unit/Service/AuditHashVerifyPagingTest.php::testTamperedRowAtWindowBoundaryIsDetected (phpunit)
 
 ### Requirement: Audit trail entries MUST NOT be deletable or modifiable
 No user, including administrators, MUST be able to modify or delete audit trail entries through the application.
