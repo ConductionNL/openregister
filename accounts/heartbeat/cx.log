@@ -1417,4 +1417,6 @@
 2026-12-19T12:47:03Z cx-4 start
 2026-12-19T12:50:11Z cx-8 end app-dossiq green:waits on #10034 merge (0 own reds) scenarios:+17 linked (pipelinq-consumption 6, kcc-routing 7, inbound-mail-filters 3, termijn-binding 1) perf:0 sig:0
 2026-12-19T12:52:25Z cx-1 end app-filinq green:newman budget reds left (OR unknown-id lookups, core cloud/users) scenarios:720->678 perf:0 sig:0
+2026-12-19T12:53:12Z cx-8 end app-launchpad green:yes at baeb5f1c (bce13ef0 running) scenarios:+7 linked (#4504) perf:0 sig:0
+2026-12-19T12:53:12Z cx-8 end-run: coordinator (planninq QUESTION decided, lane or-notify-exclude-actor), or-notify-exclude-actor (openregister#16454 + planninq#1679 READY), app-dossiq (#10034 READY clears gates 7/23/124; #10043 10 classes + 17 scenarios), app-launchpad (#4504 7 scenarios); ~42 min
 2026-12-19T12:53:11Z cx-6 start

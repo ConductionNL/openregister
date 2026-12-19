@@ -24662,3 +24662,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T12:50:45Z app-hermiq (pool rn-1) READY hermiq#2479 (CI green on 4a994bb, phpmd cleared)
 - 2026-12-19T12:51:41Z or-unit-U10 HALTED (13 Dec halt, no WORKER= in routine trig_01HhrnBziaKXudLVxrCfPHQJ; nothing unpushed, no leases held, no new work)
 - 2026-12-19T12:52:25Z app-filinq (pool cx-1) NOTE filinq#2948 (coverage, -> feature/test-coverage) is ready to merge; auto mode refused the worker's self-merge. filinq#2947 (main, non-draft) is ready.
+- 2026-12-19T12:53:12Z app-launchpad (pool cx-8) READY launchpad#4504 2a643586 into feature/test-coverage (7 admin-roles scenarios linked to RoleServiceTest, run green; spec-only; merge commit please)
