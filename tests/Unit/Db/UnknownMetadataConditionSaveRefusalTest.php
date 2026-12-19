@@ -105,8 +105,7 @@ class UnknownMetadataConditionSaveRefusalTest extends TestCase {
 		if ($mapperClass === RegisterMapper::class) {
 			$rules = new RegisterWriteRules(
 				db: $connection,
-				eventDispatcher: $this->createMock(IEventDispatcher::class),
-				container: $this->createMock(\Psr\Container\ContainerInterface::class)
+				eventDispatcher: $this->createMock(IEventDispatcher::class)
 			);
 			(new \ReflectionMethod(RegisterWriteRules::class, 'validateAuthorizationDeny'))->invoke($rules, $entity);
 			return;

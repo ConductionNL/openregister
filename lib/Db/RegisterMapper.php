@@ -23,6 +23,7 @@
 
 namespace OCA\OpenRegister\Db;
 
+use OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache;
 use OCA\OpenRegister\Db\MagicMapper\StatisticsScope;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
 use OCA\OpenRegister\Event\RegisterCreatedEvent;
@@ -326,18 +327,20 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	 * @throws \OCP\AppFramework\Db\MultipleObjectsReturnedException Never in practice; findEntity() declares it.
 	 */
 	private function findFiltered(RegisterLookup $lookup): Register {
-		$this->identifierLookup()->logSearch(lookup: $lookup);
+		$diagnostics = new RegisterMissDiagnostics(db: $this->db, logger: $this->logger, findEntity: $this->findEntity(...));
+		$diagnostics->logSearch(lookup: $lookup);
 
 		// One column per query, so an index can serve each; the next arm is
 		// asked only when this one finds nothing (IdentifierArms).
 		foreach (IdentifierArms::of(id: $lookup->id) as $arm) {
-			$register = $this->identifierLookup()->lookupRegister(qb: $this->buildFilteredArmQuery(lookup: $lookup, arm: $arm));
+			$query    = $this->filteredArmQuery(qb: $diagnostics->identifierQuery(id: $lookup->id, arm: $arm), lookup: $lookup);
+			$register = $this->identifierLookup()->lookupRegister(qb: $query);
 			if ($register !== null) {
 				return $register;
 			}
 		}
 
-		$this->identifierLookup()->reportMiss(lookup: $lookup, e: null);
+		$diagnostics->reportMiss(lookup: $lookup, e: null);
 	}//end findFiltered()
 
 	/**
@@ -349,13 +352,12 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	 * (lowest-id) register wins; `openregister:registers:dedupe` merges
 	 * the duplicates.
 	 *
+	 * @param IQueryBuilder  $qb     The unfiltered query of one identifier arm.
 	 * @param RegisterLookup $lookup The identifier and filter flags.
-	 * @param string         $arm    The column to match, one of the IdentifierArms constants.
 	 *
 	 * @return IQueryBuilder The filtered query, capped to the oldest row.
 	 */
-	private function buildFilteredArmQuery(RegisterLookup $lookup, string $arm): IQueryBuilder {
-		$qb = $this->identifierLookup()->identifierQuery(id: $lookup->id, arm: $arm);
+	private function filteredArmQuery(IQueryBuilder $qb, RegisterLookup $lookup): IQueryBuilder {
 		$this->applyOrganisationFilter(
 			qb: $qb,
 			columnName: 'organisation',
@@ -366,19 +368,18 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 		$qb->setMaxResults(1);
 
 		return $qb;
-	}//end buildFilteredArmQuery()
+	}//end filteredArmQuery()
 
 	/**
 	 * The cross-request lookup cache and the miss diagnostics of this mapper.
 	 *
 	 * @return RegisterIdentifierLookup
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) fromContainer() is the named constructor of the cache.
 	 */
 	private function identifierLookup(): RegisterIdentifierLookup {
 		$this->identifierLookup ??= new RegisterIdentifierLookup(
-			db: $this->db,
-			logger: $this->logger,
-			container: $this->container,
-			appConfig: $this->appConfig,
+			newCache: fn (): MagicCatalogueCache => MagicCatalogueCache::fromContainer(container: $this->container, appConfig: $this->appConfig),
 			findEntity: $this->findEntity(...)
 		);
 
@@ -391,7 +392,7 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	 * @return RegisterWriteRules
 	 */
 	private function writeRules(): RegisterWriteRules {
-		return new RegisterWriteRules(db: $this->db, eventDispatcher: $this->eventDispatcher, container: $this->container);
+		return new RegisterWriteRules(db: $this->db, eventDispatcher: $this->eventDispatcher);
 	}//end writeRules()
 
 	/**
@@ -530,33 +531,18 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 			// Ids that do not resolve to exactly one register are left out of the result.
 			$this->logger->debug(
 				message: '[RegisterMapper] findMultiple skips a register id that does not resolve',
-				context: self::skipContext(lookup: $lookup, error: $e)
+				context: ['id' => $lookup->id, 'exception' => $e->getMessage()]
 			);
 		} catch (\OCP\DB\Exception $e) {
 			// A database error drops this id from the result rather than failing the whole batch.
 			$this->logger->warning(
 				message: '[RegisterMapper] findMultiple skips a register after a database error',
-				context: self::skipContext(lookup: $lookup, error: $e)
+				context: ['id' => $lookup->id, 'exception' => $e->getMessage()]
 			);
 		}
 
 		return null;
 	}//end findOrSkip()
-
-	/**
-	 * The log context of a register id findMultiple leaves out.
-	 *
-	 * @param RegisterLookup $lookup The lookup that was skipped.
-	 * @param \Throwable     $error  Why it was skipped.
-	 *
-	 * @return array{id: mixed, exception: string} The context.
-	 */
-	private static function skipContext(RegisterLookup $lookup, \Throwable $error): array {
-		return [
-			'id' => $lookup->id,
-			'exception' => $error->getMessage(),
-		];
-	}//end skipContext()
 
 	/**
 	 * Find multiple registers by IDs using a single optimized query
@@ -778,7 +764,7 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 
 		// Auto-set owner from current user session.
 		$this->setOwnerOnCreate(entity: $entity);
-		$this->writeRules()->assertActionStepAuthors(register: $entity, stored: null);
+		(new RegisterActionStepGuard(container: $this->container))->assertAuthors(register: $entity, stored: null);
 
 		$entity = parent::insert(entity: $entity);
 		$this->bumpLookups();
@@ -831,7 +817,7 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 
 		// Clean the register object to ensure UUID, slug, and version are set.
 		$this->writeRules()->clean(register: $entity);
-		$this->writeRules()->assertActionStepAuthors(register: $entity, stored: $oldSchema);
+		(new RegisterActionStepGuard(container: $this->container))->assertAuthors(register: $entity, stored: $oldSchema);
 
 		$entity = parent::update(entity: $entity);
 		$this->bumpLookups();
@@ -1059,7 +1045,7 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	#[\Override]
 	public function getAllRegisterIdsWithSchema(int $schemaId): array {
 		if ($this->registersBySchema === null) {
-			$this->registersBySchema = $this->identifierLookup()->registersBySchema();
+			$this->registersBySchema = $this->identifierLookup()->registersBySchema(qb: $this->db->getQueryBuilder());
 		}
 
 		return ($this->registersBySchema[(string)$schemaId] ?? []);

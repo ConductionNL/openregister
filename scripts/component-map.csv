@@ -4259,9 +4259,11 @@ Db/ProcessingLogReadScope.php,,Db,,,,,Compliance
 Db/ProcessingPurpose/ProcessingPurposeFieldTypes.php,,Db,,,,,Compliance
 Db/ProcessingPurposeMapperInterface.php,,Db,,,,,Compliance
 Db/RecordTemplateMapperInterface.php,,Db,,,,,Configuration
+Db/RegisterActionStepGuard.php,,Db,,,,,Core
 Db/RegisterIdentifierLookup.php,,Db,,,,,Core
 Db/RegisterLookup.php,,Db,,,,,Core
 Db/RegisterMapperServices.php,,Db,,,,,Core
+Db/RegisterMissDiagnostics.php,,Db,,,,,Core
 Db/RegisterWriteRules.php,,Db,,,,,Core
 Db/RegisterSchema.php,,Db,,,,,Kernel
 Db/RegistrySubscriptionMapperInterface.php,,Db,,,,,Core

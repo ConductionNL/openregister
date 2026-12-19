@@ -1,7 +1,7 @@
 <?php
 
 /**
- * The save-time rules of a register: defaults, action step authors and the authorization block.
+ * The save-time rules of a register: defaults and the authorization block.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -20,23 +20,20 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
-use OCA\OpenRegister\Kernel\Contracts\Core\NodeRightsMapInterface;
 use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators;
 use OCA\OpenRegister\Service\Rbac\GrantDeclaration;
 use OCA\OpenRegister\Service\Rbac\RbacChecks;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IDBConnection;
-use Psr\Container\ContainerInterface;
-use RuntimeException;
 use Symfony\Component\Uid\Uuid;
 
 /**
  * What RegisterMapper checks and fills in before a register is written.
  *
- * clean() gives a register its uuid, slug, version and source and refuses an
- * authorization block that contradicts itself; assertActionStepAuthors()
- * refuses inline action steps the saver may not author.
+ * Its clean() gives a register its uuid, slug, version and source and refuses an
+ * authorization block that contradicts itself. The action-step author check
+ * lives in RegisterActionStepGuard.
  *
  * @spec openspec/specs/rbac-scopes/spec.md
  */
@@ -45,16 +42,14 @@ final class RegisterWriteRules {
 	/**
 	 * Constructor.
 	 *
-	 * @param IDBConnection      $db              The connection the rule validators read.
-	 * @param IEventDispatcher   $eventDispatcher The dispatcher the permission catalogue is collected through.
-	 * @param ContainerInterface $container       The container the node-rights map is read from.
+	 * @param IDBConnection    $db              The connection the rule validators read.
+	 * @param IEventDispatcher $eventDispatcher The dispatcher the permission catalogue is collected through.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly IDBConnection $db,
 		private readonly IEventDispatcher $eventDispatcher,
-		private readonly ContainerInterface $container,
 	) {
 	}//end __construct()
 
@@ -82,59 +77,6 @@ final class RegisterWriteRules {
 
 		$this->validateAuthorizationDeny(register: $register);
 	}//end clean()
-
-	/**
-	 * Refuse new or changed inline action steps the saver may not author.
-	 *
-	 * A register's declared actions are inherited by its schemas, and their
-	 * steps are stored and published as a flow the first time anyone runs the
-	 * action, so the author is judged at the save that writes them (the node
-	 * rights live in Processes, behind NodeRightsMapInterface). An action whose
-	 * steps match the stored row is not judged. Without a node-rights map to
-	 * ask, only command-line work (install, `occ`) may change the actions.
-	 *
-	 * @param Register      $register The register being saved.
-	 * @param Register|null $stored   Its stored row, or null on a create.
-	 *
-	 * @return void
-	 *
-	 * @throws \RuntimeException When a step may not be declared by this saver.
-	 *
-	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
-	 */
-	public function assertActionStepAuthors(Register $register, ?Register $stored): void {
-		$configuration = $register->getConfiguration();
-		$before        = ($stored?->getConfiguration() ?? []);
-		$rights        = $this->nodeRights();
-		if ($rights !== null) {
-			$rights->assertCallerMayDeclareActionSteps(configuration: $configuration, stored: $before);
-			return;
-		}
-
-		$key = 'x-openregister-action';
-		if (PHP_SAPI !== 'cli' && ($configuration[$key] ?? null) !== ($before[$key] ?? null)) {
-			throw new RuntimeException('The declared actions cannot be checked against the node rights; refusing to save them.');
-		}
-	}//end assertActionStepAuthors()
-
-	/**
-	 * The node-rights map, or null when the container cannot provide one.
-	 *
-	 * @return NodeRightsMapInterface|null The map, or null.
-	 */
-	private function nodeRights(): ?NodeRightsMapInterface {
-		try {
-			$rights = $this->container->get(NodeRightsMapInterface::class);
-		} catch (\Throwable $e) {
-			return null;
-		}
-
-		if ($rights instanceof NodeRightsMapInterface) {
-			return $rights;
-		}
-
-		return null;
-	}//end nodeRights()
 
 	/**
 	 * A slug from a register title: lowercased, anything but a-z, 0-9 and dashes
