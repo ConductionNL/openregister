@@ -461,7 +461,7 @@ filinq, larpinq, buildiq, versioniq and planninq have no open changes.
 - **dashboard-discussion-widget**
   - NEEDS-LAPTOP · Laptop: place the widget on: place discussion widget on a shared dashboard with Talk; check conversation and revoked-user refusal
 - **first-paint-page-column**
-  - NEEDS-APP · 3.1: thematiq: kvk and rijkshuisstijl set the two first-paint column options
+  - OBSOLETE · 3.1: already on thematiq main (kvk.css:512-513, rijkshuisstijl.css:85-86), only needs ticking (rn-8 recheck)
 - **object-list-totals-next-step-links**
   - NEEDS-LAPTOP · Live check on an instance: live check with pipelinq's conduction example set: totals footer, next-step column, cross-app row/header links
 - **template-texts-per-language**
