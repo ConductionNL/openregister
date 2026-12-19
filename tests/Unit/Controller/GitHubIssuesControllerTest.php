@@ -101,6 +101,8 @@ class GitHubIssuesControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/add-features-roadmap-menu/specs/github-issue-proxy/spec.md (scenario "Title too short")
+	 * @spec openspec/specs/github-issue-proxy/spec.md#scenario-title-too-short
+	 * @e2e github-issue-proxy::title-too-short
 	 */
 	public function testCreateRejectsShortTitleWithoutHittingGithub(): void {
 		$handler = $this->createMock(GitHubHandler::class);
@@ -121,6 +123,8 @@ class GitHubIssuesControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-16
+	 * @spec openspec/specs/github-issue-proxy/spec.md#scenario-invalid-specref-format
+	 * @e2e github-issue-proxy::invalid-specref-format
 	 */
 	public function testCreateRejectsInvalidSpecRefWithoutHittingGithub(): void {
 		$handler = $this->createMock(GitHubHandler::class);
@@ -264,6 +268,8 @@ class GitHubIssuesControllerTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-6
+	 * @spec openspec/specs/github-issue-proxy/spec.md#scenario-second-submission-within-60-seconds
+	 * @e2e github-issue-proxy::second-submission-within-60-seconds
 	 */
 	public function testASecondSubmissionWithinTheWindowIsRateLimited(): void {
 		$handler = $this->createMock(GitHubHandler::class);
@@ -281,6 +287,9 @@ class GitHubIssuesControllerTest extends TestCase {
 		$this->assertNotSame(429, $first->getStatus());
 		$this->assertSame(429, $second->getStatus());
 		$this->assertSame('rate_limited', $second->getData()['error']);
+		$this->assertIsInt($second->getData()['retry_after']);
+		$this->assertGreaterThan(0, $second->getData()['retry_after']);
+		$this->assertLessThanOrEqual(60, $second->getData()['retry_after']);
 		$this->assertSame((string) $second->getData()['retry_after'], $second->getHeaders()['Retry-After']);
 	}//end testASecondSubmissionWithinTheWindowIsRateLimited()
 
