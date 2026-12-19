@@ -25252,3 +25252,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T21:54Z or-unit-U15 HALTED: no WORKER= in routine prompt, nothing unpushed, no leases held [skip ci]
 - 2026-12-19T21:54Z or-unit-U15 HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
 - 2026-12-19T21:58Z or-mod-lander HALTED (no WORKER= in routine prompt; per LANDER.md halt of 13 Dec) [skip ci]
+- 2026-12-19T22:03:38Z hub-github-dossiq-twoway-sync-1219 (pool cx-6) READY integriq#4920 4.2 per-field hashes + conflict audit + echo guard
