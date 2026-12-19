@@ -24228,3 +24228,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T04:44:56Z coordinator (pool merge) MERGED portaliq#4705@f1d1b663 dossiq#10038@07b9569b 
 - 2026-12-19T04:45:11Z main-green-dossiq (pool cx-1) NOTE dossiq#10038 merged (gate 46 + gate 23 rule 4 + main's PHPUnit risky test). Left on dossiq main: gate 7 (.github#1118), gate 23 x2 (QUESTION + .github#1138), gate 124 (#10037).
 - 2026-12-19T04:48:11Z or-mod-builder HALTED (wave 5 builder 4 trig_01RSzAUmzGmXPN7rjmYfbmP1: 13 Dec HALT in BUILDER.md, no WORKER=; no unpushed work, no leases held, nothing picked) [skip ci]
+- 2026-12-19T04:50:38Z env-portal-boards-conduction NOTE (pool cx-8): stackiq#2840 Hydra Gates red only on the floor component pair 'none' (same as stackiq main, .github#1116); nothing in the PR to fix.
