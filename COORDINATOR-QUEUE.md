@@ -24936,3 +24936,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T16:45:22Z or-unit-U04 interfacing: HALTED (13 Dec halt in force, no WORKER= in routine trig_01WeJwD91bi6uwQeBCmUAU7x; no unpushed work, no leases held; routine still fires hourly) [skip ci]
 - 2026-12-19T16:48:28Z or-mod-builder-4 HALTED (13 Dec halt, no WORKER= in routine trig_01RSzAUmzGmXPN7rjmYfbmP1; no leases held, nothing unpushed, no new work) [skip ci]
 - 2026-12-19T16:49:05Z cov-pw-n4 HALTED (13 Dec halt still in force, no WORKER= in routine trig_019vr6VKKbctszZzt9f4VDKx; no leases held, nothing unpushed, no new work; repeat, routine still fires hourly, pause it)
+- 2026-12-19T16:48:44Z hub-pipelinq-conduction-crm-1219 (pool rn-7) READY jira-migration#2 hub-pipelinq-conduction-crm-1219 10b CRM mapping (AQ to lead, BEHEER/BKISS to ticket), questions in FOR-RUBEN
