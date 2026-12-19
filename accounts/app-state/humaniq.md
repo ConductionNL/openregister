@@ -131,3 +131,10 @@
 ## 2026-12-19T22:59:07Z cx-1 (opus, short pass at the end of a run)
 - Goal 1: main de427edd: every check green except Release, whose signing step refuses the secret ('set but does not contain a BEGIN ... CERTIFICATE line'): a secret for Ruben to re-paste, not code. Open non-dependabot PRs: #1619 #1621 #1622 (feature/test-coverage, non-draft, clean), #1624 (feature/performance, DRAFT, lazy registry). None conflicting.
 - Nothing pushed this pass (about 8 minutes left in the run). Next owner: as rn-1's note above.
+
+## 2026-12-19T23:40:16Z rc-7 (opus)
+- Goal 1: not re-checked this pass (cx-1 at 22:59Z: main green apart from the Release signing secret). New: humaniq#1625 (container-image ignore-error, lane container-cache-ignore-error-1219) non-draft into main.
+- Goal 2: main merged into feature/test-coverage (f1d7e27e, merge commit; it was 8 behind), so #1623's clock tests are on the coverage branch. #1622 (feature/cov-humaniq-cx2-1219) got feature/test-coverage merged in (a669a0aa) and 71dc9b37: PackBoundaryTest gains testNoDateTimeIsBuiltFromTheClock + testTheOnlyExternalDataAreTheInjectedTablesAndInputs (import allow-list: Dsl, TaxTables, PayPeriod, JurisdictionPack, StepHandlerRegistry, core value types; no \OC/\OCP), both mutation-checked; jurisdiction-packs 'Evaluation cannot reach the network or the clock' now marked @e2e exclude (phpunit). PackBoundaryTest 4/4, PredicateEvaluatorTest clock test green, phpcs clean.
+- payroll-glpost 'Reconciliation rule goes green' was already covered (PayrollGLPostServiceTest::testAPostedRunPassesTheReconciliationRule); drop it from the left list.
+- Left: AOW-age intermediate figures trace (17,85 %, AHK 1.556), leave coverage warning, flex on-call average (spec figures), seeder-twice once #1621 merges; then UI specs (Playwright + stack).
+- Sandbox: composer-local route (phpstan dropped) takes ~6 min with --prefer-source; phpunit.xml at repo root runs single files without a NC tree.
