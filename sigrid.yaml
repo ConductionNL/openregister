@@ -293,6 +293,7 @@ components:
       - ".*/lib/Controller/Support/ObjectReadResult[.]php"
       - ".*/lib/Controller/Support/ObjectReadStateControllerServices[.]php"
       - ".*/lib/Controller/Support/ObjectRelationsControllerServices[.]php"
+      - ".*/lib/Controller/Support/ObjectRelationsDeriver[.]php"
       - ".*/lib/Controller/Support/ObjectRelationsGraph[.]php"
       - ".*/lib/Controller/Support/ObjectRelationsGuards[.]php"
       - ".*/lib/Controller/Support/ObjectRelationsMappers[.]php"

@@ -554,6 +554,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/ObjectRelationsControllerServices[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/ObjectRelationsDeriver[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/ObjectRelationsGraph[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ObjectRelationsGuards[.]php$'

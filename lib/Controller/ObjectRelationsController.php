@@ -39,6 +39,7 @@ use OCA\OpenRegister\Controller\Support\DerivedLineage;
 use OCA\OpenRegister\Controller\Support\ObjectDerivation;
 use OCA\OpenRegister\Controller\Support\ObjectLinkRoute;
 use OCA\OpenRegister\Controller\Support\ObjectRelationsControllerServices;
+use OCA\OpenRegister\Controller\Support\ObjectRelationsDeriver;
 use OCA\OpenRegister\Controller\Support\ObjectRelationsPurposeScope;
 use OCA\OpenRegister\Controller\Support\ObjectRelationsRequest;
 use OCA\OpenRegister\Controller\Support\ProseReference;
@@ -51,14 +52,13 @@ use OCA\OpenRegister\Service\Object\ObjectReadAccessInterface;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
 use OCA\OpenRegister\Service\Relation\GraphExportOptions;
-use OCA\OpenRegister\Service\Relation\Derivation;
 use OCA\OpenRegister\Service\Relation\AffectedSetQuery;
 use OCA\OpenRegister\Service\Relation\AffectedSets;
+use OCA\OpenRegister\Service\Relation\Derivation;
 use OCA\OpenRegister\Service\Relation\ExternalLink;
 use OCA\OpenRegister\Service\Relation\ObjectRelationServiceInterface;
 use OCA\OpenRegister\Service\Relation\ObjectTreeQuery;
 use OCA\OpenRegister\Service\Relation\ObjectTreeServiceInterface;
-use OCA\OpenRegister\Service\Relation\ParentInheritance;
 use OCA\OpenRegister\Service\Relation\ProseMention;
 use OCA\OpenRegister\Service\Relation\ProvenanceLink;
 use OCA\OpenRegister\Service\Relation\RelationEndpoint;
@@ -71,8 +71,6 @@ use OCP\AppFramework\Http\Attribute\UserRateLimit;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 
 /**
  * ObjectRelationsController.
@@ -160,6 +158,13 @@ class ObjectRelationsController extends Controller {
 	private readonly ObjectRelationsRequest $params;
 
 	/**
+	 * Creates a derived object and records its provenance.
+	 *
+	 * @var ObjectRelationsDeriver
+	 */
+	private readonly ObjectRelationsDeriver $deriver;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request HTTP request.
@@ -179,6 +184,7 @@ class ObjectRelationsController extends Controller {
 		$this->trees = $services->guards->trees;
 		$this->purposeScope = self::purposeScopeOf(services: $services);
 		$this->params = new ObjectRelationsRequest(request: $request);
+		$this->deriver = new ObjectRelationsDeriver(relations: $this->relations, objectService: $this->objectService, params: $this->params);
 	}//end __construct()
 
 	/**
@@ -624,37 +630,18 @@ class ObjectRelationsController extends Controller {
 	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private function deriveFrom(ObjectDerivation $derivation, array $data): JSONResponse {
-		$source      = $derivation->source;
-		$inheritance = $this->inheritance(source: $source, data: $data);
-		$created     = $this->saveDerived(data: $inheritance['applied']['data'], derivation: $derivation);
-		if ($created instanceof JSONResponse) {
-			return $created;
+		$derived = $this->deriver->derive(derivation: $derivation, data: $data);
+		if (is_string($derived) === true) {
+			return new JSONResponse(data: ['error' => $derived], statusCode: 422);
 		}
 
 		$row = $this->recordProvenance(
-			lineage: new DerivedLineage(source: $source, created: $created, inherited: $inheritance['applied']['inherited']),
-			link: $inheritance['link']
+			lineage: new DerivedLineage(source: $derivation->source, created: $derived['created'], inherited: $derived['inherited']),
+			link: $derived['link']
 		);
 
-		return $this->derivedAnswer(created: $created, row: $row);
+		return $this->derivedAnswer(created: $derived['created'], row: $row);
 	}//end deriveFrom()
-
-	/**
-	 * The source's declared link and the data with what it passes down applied.
-	 *
-	 * @param ObjectEntity         $source The object the new one comes out of.
-	 * @param array<string, mixed> $data   The body the new object starts from.
-	 *
-	 * @return array{link: array, applied: array}
-	 */
-	private function inheritance(ObjectEntity $source, array $data): array {
-		$link    = $this->declaredLink(source: $source);
-		$applied = $this->relations->inherit(
-			inheritance: new ParentInheritance(parent: $source, childData: $data, inherits: $link['inherits'])
-		);
-
-		return ['link' => $link, 'applied' => $applied];
-	}//end inheritance()
 
 	/**
 	 * The answer to a derive: the created object and its provenance row.
@@ -673,73 +660,6 @@ class ObjectRelationsController extends Controller {
 			statusCode: 201
 		);
 	}//end derivedAnswer()
-
-	/**
-	 * The link a derive asks for: its entry, its type and what the type inherits.
-	 *
-	 * The inheritance a relation type declares is read off the SOURCE object's
-	 * schema, because that is where the property naming the link lives. The
-	 * declared type applies only when the request names none.
-	 *
-	 * @param ObjectEntity $source The object the derive starts from.
-	 *
-	 * @return array{entry: ?string, type: ?string, inherits: array} The link.
-	 */
-	private function declaredLink(ObjectEntity $source): array {
-		$link = ['entry' => $this->params->stringParam(name: 'entry'), 'type' => $this->params->stringParam(name: 'type'), 'inherits' => []];
-		$descriptor = $this->declaration(source: $source);
-		if ($descriptor === null) {
-			return $link;
-		}
-
-		$link['inherits'] = ($descriptor['inherits'] ?? []);
-		if ($link['type'] === null) {
-			$link['type'] = ($descriptor['type'] ?? null);
-		}
-
-		return $link;
-	}//end declaredLink()
-
-	/**
-	 * The declaration of the property the request names on the source's schema, or null.
-	 *
-	 * @param ObjectEntity $source The object the derive starts from.
-	 *
-	 * @return array<string, mixed>|null The descriptor, or null when no property is named or none is declared.
-	 */
-	private function declaration(ObjectEntity $source): ?array {
-		$property = $this->params->stringParam(name: 'property');
-		if ($property === null) {
-			return null;
-		}
-
-		return $this->relations->declarationFor(
-			schemaId: $this->params->idOf(reference: $source->getSchema()),
-			property: $property,
-			language: $this->params->language()
-		);
-	}//end declaration()
-
-	/**
-	 * Save the derived object.
-	 *
-	 * @param array<string, mixed> $data       The object's data, with what it inherited.
-	 * @param ObjectDerivation     $derivation The register and schema the new object goes into.
-	 *
-	 * @return ObjectEntity|JSONResponse The created object, or the 422 when the save refuses it.
-	 */
-	private function saveDerived(array $data, ObjectDerivation $derivation): ObjectEntity|JSONResponse {
-		try {
-			return $this->objectService->saveObject(
-				object: $data,
-				options: new ObjectSaveOptions(
-					target: new ObjectFindTarget(register: $derivation->register, schema: $derivation->schema)
-				)
-			);
-		} catch (\Exception $e) {
-			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 422);
-		}
-	}//end saveDerived()
 
 	/**
 	 * Record where a newly created object came from: one row, not two.
