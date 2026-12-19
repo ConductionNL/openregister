@@ -99,3 +99,11 @@ Goal 2 (coverage): pushed 5 commits onto #16469 (feature/cov-app-openregister-12
 - FlowTimerServiceTest has a per-test ledger golden: a new test there needs `OR_GOLDEN_WRITE=1 vendor/bin/phpunit --filter <new test>` once (adds only that key).
 - #16475 CI (run 50536395036) was still running at 20:44Z; my second push cancelled the first run (d644b297). Check its phpmd leg finishes inside 20 min.
 - Next for goal 2: flow-business-timers left ~16 (sweep/rung ledger ones, counts-report-work needs a log assertion), deletion-audit-trail ~22 (mostly spec drift or need DeleteObject+RI integration tests), computed-fields ~40 (_ref lookups and identifier sequences: write new tests against ComputedFieldHandler with a MagicMapper mock).
+
+## 2026-12-19T21:15Z rc-6 (sonnet)
+Goal 2 (coverage): pushed 4 commits onto #16469 (feature/cov-app-openregister-1219-cx4, non-draft, into feature/test-coverage), every new test mutation-checked, every @spec anchor checked against the spec's scenario slugs:
+- OperatorScenarioTest (13: max/min/coalesce/abs/round/year/monthsElapsed/length), CalculationValidationScenarioTest (9 incl. materialised output needs a property), ComputedFieldDependencyScenarioTest (16: extraction, graph edges, DFS cycles, signatures), ComputedFieldPassScenarioTest (11: create/update/overwrite, read vs save vs demand, chains).
+- ~49 computed-fields scenarios now anchored. Left in computed-fields: _ref lookups, aggregate-refs, identifier sequences (needs MagicMapper mock), hooks, import/export, audit trail, recalculation jobs, UI (tooltip/edit form), sandbox/MappingExtension.
+- Old PRs #10464/#10280/#10281 are CONFLICTING by thousands of files (unrelated histories at depth): not mechanical, left. #10466 semantic (see rc-8).
+- Main CI run on 9e8158c3 sat 'pending' with 0 jobs for 20+ min (queue), so no fresh verdict on main; Newman warnings listed above were fixed by #16473.
+- Setup that worked: git clone ~/or, `bash ~/st/bin/composer-cloud.sh ~/or` (about 1 minute, cached), phpunit with `-c phpunit-unit-local.xml`. A test class must not define `run()` (final in PHPUnit).
