@@ -1238,3 +1238,4 @@
 2026-12-19T08:14:58Z cx-8 start
 2026-12-19T08:15:09Z cx-4 end main-green-filinq waits on filinq#2944 merge (all green)
 2026-12-19T08:16:46Z cx-5 end main-green-decidiq verified main+#3069 green locally; waits on merge of decidiq#3069
+2026-12-19T08:16:56Z cx-3 end main-green-portaliq portaliq#4717 ready (phpmd red from #4714 fixed)
