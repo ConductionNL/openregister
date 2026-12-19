@@ -156,6 +156,7 @@ tolerable condition.
 - **WHEN** the task is completed before either is due
 - **THEN** both timers MUST be recorded as cancelled with a reason
 - **AND** no escalation MUST be raised and no expiry outcome MUST be applied
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/FlowTimerServiceTest.php::testCompletingTheWorkCancelsBothTimersAndRaisesNothing (phpunit)
 
 #### Scenario: A run is not required
 
@@ -190,6 +191,7 @@ moments. Neither SHALL be derived from the other.
 - **THEN** the escalation MUST be raised
 - **AND** the task MUST remain in its current state, still assignable and still
   completable by its performer
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/FlowTimerServiceTest.php::testADueTimerPastItsMomentStaysArmedAndIsOverdueOnRead (phpunit)
 
 #### Scenario: skip and error are different outcomes
 
@@ -229,6 +231,7 @@ A calendar whose correctness ends on a known date SHALL be rejected.
   Saturday and Sunday are non-working
 - **WHEN** the fire moment is computed
 - **THEN** it MUST fall on the following Tuesday, not the following Sunday
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/SlaCalculatorTest.php::testThreeBusinessDaysFromThursdayLandOnTuesday (phpunit)
 
 #### Scenario: The calendar does not expire
 
@@ -243,6 +246,7 @@ A calendar whose correctness ends on a known date SHALL be rejected.
 - **WHEN** the timer is armed
 - **THEN** arming MUST fail with an error naming the missing calendar
 - **AND** no timer MUST be created with a substituted calendar
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/FlowTimerServiceTest.php::testAnUnknownCalendarIsRefusedNotDowngraded (phpunit)
 
 ### Requirement: A suspended deadline holds elapsed time, not a moment
 
@@ -274,6 +278,7 @@ that has to be evidenced.
   resumes
 - **THEN** the remaining term MUST be the original 8 weeks minus 19 days
 - **AND** the 6 suspended days MUST NOT have been consumed
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/FlowTimerServiceTest.php::testAHersteltermijnPauseReturnsTheRemainderIntact (phpunit)
 
 #### Scenario: A suspended term is not overdue
 
@@ -312,6 +317,7 @@ authorized operation that is itself recorded as an override.
 - **WHEN** a second extension is requested through the standard path
 - **THEN** it MUST be refused with an error naming the bound
 - **AND** the fire moment MUST be unchanged
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/FlowTimerServiceTest.php::testTheSecondExtensionIsRefusedNamingTheBoundAndTheOverrideIsRecordedAsOne (phpunit)
 
 #### Scenario: Extending after expiry is refused
 
@@ -319,6 +325,7 @@ authorized operation that is itself recorded as an override.
 - **WHEN** an extension is requested
 - **THEN** it MUST be refused
 - **AND** the recorded breach MUST remain recorded
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/FlowTimerServiceTest.php::testExtendingAfterExpiryIsRefusedAndTheBreachStays (phpunit)
 
 ### Requirement: Each escalation rung fires exactly once
 
@@ -470,6 +477,7 @@ exceeded does not stop being true when the work is eventually done.
 - **WHEN** each is reached in turn
 - **THEN** each MUST produce its own outcome independently
 - **AND** none MUST be overwritten or superseded by another
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/FlowTimerServiceTest.php::testASubjectMayCarryThreeDeadlinesWithDifferentMomentsIndependently (phpunit)
 
 #### Scenario: A service standard cannot enforce
 
@@ -511,6 +519,7 @@ deadline puts them back in the future.
   calendar day
 - **WHEN** the timer is armed
 - **THEN** the term MUST start on the 21st, not the 3rd
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/FlowTimerServiceTest.php::testTheClockStartsTheDayAfterTheWindowCloses (phpunit)
 
 #### Scenario: A moved window supersedes the timer
 
@@ -519,6 +528,7 @@ deadline puts them back in the future.
 - **THEN** the prior timer MUST be marked superseded and a successor MUST carry
   the recomputed moment
 - **AND** the superseded timer MUST NOT fire
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/FlowTimerServiceTest.php::testAMovedAnchorSupersedesTheTimerAndInheritsOnlyTheRungsStillInThePast (phpunit)
 
 ### Requirement: The sweep is bounded to due work by index, not by a page of candidates
 
