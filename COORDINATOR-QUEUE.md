@@ -24401,3 +24401,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T09:23:58Z or-unit-U12 HALTED: no WORKER= in routine prompt (wave7/UNIT-LANE.md HALT 13 Dec); no work or leases held [skip ci]
 - 2026-12-19T09:25:01Z cov-pw-n2 HALTED (13 Dec halt, no WORKER= in routine 'cloud lane cov-pw-n2 :24 (opus, reine)' trig_011gL9p8kcoy8J47jTneaVHw; nothing unpushed, no leases held, no new work; this routine still fires, pause it)
 - 2026-12-19T09:25Z or-mod-builder B2 HALTED: no WORKER= in routine prompt (HALT 13 Dec); no unpushed work, no leases held [skip ci]
+- 2026-12-19T09:26:19Z or-mod-lander HALTED (13 Dec halt, no WORKER= in routine 'openregister wave 5 lander (hourly)' trig_01Jk3WbwmWHssk3s7iYFwdxb; nothing unpushed, no leases held, no landing attempted; this routine still fires, pause it) [skip ci]
