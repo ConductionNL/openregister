@@ -1358,3 +1358,4 @@
 2026-12-19T10:58:41Z cx-1 end cov-pw-pipelinq-3 product-catalog triaged, nothing pushed (see log)
 2026-12-19T10:58:41Z cx-1 end-run: red-pr-c (no holds), movie-lane-mov (nothing new), tables-proto-w6 (#3448 done on tables#115, lane finished), cov-pw-pipelinq-3 (pipelinq#5375 merged; product-catalog triaged); conduction-boards-gap-1217 set waiting on its 4 READY PRs; stopped at ~36 min: not enough time left to verify another test
 2026-12-19T11:05:56Z cx-3 end cov-pw-pipelinq-2 pipelinq#5376 merged, 3 scenarios, gate-19 uncovered 3073->3070
+2026-12-19T11:06:19Z cx-2 end tables-proto-w10 #3468 partial, 9 commits on ConductionNL/tables#94
