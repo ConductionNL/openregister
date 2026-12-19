@@ -22,4 +22,4 @@
 ### Goal 3, performance (not started)
 - PERF-HANDOFF fleet lazy registry: decidiq src/registry.js still imports 132 SFCs eagerly. Recipe: lazyComponent(() => import(...), name), as in pipelinq#4543. Needs npm install, a build (decidiq's lean build once ran out of memory on 16 GB) and an A/B measurement.
 
-### Goal 4, SIG: not started.
+### Goal 4, maintainability refactoring: not started.
