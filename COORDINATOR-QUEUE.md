@@ -24748,3 +24748,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T14:12Z or-unit-U11 complexity: HALTED (no WORKER=, per UNIT-LANE.md halt; no unpushed work, no leases) [skip ci]
 - 2026-12-19T14:13Z or-mod-lander HALTED: 13 Dec halt still in wave5/LANDER.md, no WORKER= in routine trig_01N7eZB7Tirqz4y2JbWQZ7tK; no leases held, nothing unpushed, nothing landed [skip ci]
 - 2026-12-19T14:14:43Z coordinator (pool merge) MERGED learniq#3495@2bb3f941 launchpad#4505@d9cbf9c3 decidiq#3095@12d85fe9 shillinq#4042@c5222fa6 
+- 2026-12-19T14:15Z or-unit-U07 HALTED: no WORKER= in routine prompt; no leases held, no unpushed work [skip ci]
