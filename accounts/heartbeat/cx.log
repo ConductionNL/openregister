@@ -1473,3 +1473,5 @@
 2026-12-19T15:08:53Z cx-2 end app-dossiq green:1 red left (gates fixed by #10034, waiting on merge) scenarios:covered 3513->3388 uncovered perf:0 sig:0
 2026-12-19T15:10:20Z cx-7 start
 2026-12-19T15:14:58Z cx-8 start
+2026-12-19T15:15:46Z cx-5 end app-filinq green:yes scenarios:covered 645->548 uncovered perf:0 done sig:0 units
+- 2026-12-19T15:15:46Z cx-5 run-end 21m reason:context-full lanes:app-filinq
