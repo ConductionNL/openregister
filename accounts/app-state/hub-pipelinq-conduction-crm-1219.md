@@ -18,3 +18,4 @@
   - Lane is done once jira-migration#4, pipelinq#5404 and openregister#16470 are merged; then create accounts/done/hub-pipelinq-conduction-crm-1219. Nothing else to build.
 - 2026-12-19T19:45:16Z cx-7: jira-migration#4 MERGED; openregister#16470 merged. Only pipelinq#5404 left; when it merges, create accounts/done/hub-pipelinq-conduction-crm-1219.
 - 2026-12-19T20:15:04Z rn-8: pipelinq#5404 MERGED (e2e 1.3, archive 1.4, schema-l10n fix); change crm-setup-set-and-external-key is done. Remaining for the lane: openregister#16470 (cast file) and the crm.py local load (see the 18:01 note).
+- 2026-12-19T21:53:15Z cx-6: all PRs merged (pipelinq#5404 per rn-8 20:15, openregister#16470 verified merged) -> accounts/done created.

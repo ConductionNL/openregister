@@ -25221,6 +25221,7 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T21:26:06Z stackiq (pool cx-5) NOTE stackiq#2866 (into feature/test-coverage, non-draft) adds a Playwright test for the custom report dialog that needs main's CustomReportDialog @confirm fix; feature/test-coverage still has @create (dialog cannot save there). Merge main into feature/test-coverage before promoting it.
 - 2026-12-19T21:26:05Z or-mod-builder-B2 HALTED (13 Dec halt at top of wave5/BUILDER.md; routine trig_01XrjavuqJTedHLX5hFAWkqF has no WORKER=; no leases held, nothing unpushed, no work done; routine still fires hourly, pause it) [skip ci]
 - 2026-12-19T21:26:16Z or-mod-lander HALTED (13 Dec halt at top of wave5/LANDER.md; routine trig_01Jk3WbwmWHssk3s7iYFwdxb has no WORKER=; no leases held, nothing unpushed, nothing landed) [skip ci]
+- 2026-12-19T21:51:16Z app-hermiq (pool cx-1) WITHDRAWN hermiq#2469 superseded by 6da6bd89 (#2479 merged; main CI green incl. phpmd); #2469 is CONFLICTING
 - 2026-12-19T21:26:31Z or-mod-builder B2 HALTED: routine has no WORKER=, per wave5/BUILDER.md HALT (13 Dec); no work, no leases held [skip ci]
 - 2026-12-19T21:27Z or-unit-U08 HALTED: no WORKER= in routine prompt (wave7/UNIT-LANE.md halt); no unpushed work, no leases held [skip ci]
 - 2026-12-19T21:28:08Z or-mod-lander HALTED (13 Dec halt at top of wave5/LANDER.md; routine trig_0128MFyaDSB8Wqoy5NS964Tv has no WORKER=; no leases held, nothing unpushed, nothing landed) [skip ci]
@@ -25245,3 +25246,6 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T21:43:26Z or-mod-lander (trig_011rLbY4XmedyQb9m8hsMVEJ, R3 :42): HALTED (no WORKER= in routine prompt; no unpushed work, no leases held) [skip ci]
 - 2026-12-19T21:45:09Z refresh-n1 HALTED (routine trig_014V3oZNn4on63s3wBEDePzL, no WORKER=; no leases held, nothing unpushed, no work done; still fires hourly, pause it)
 - 2026-12-19T21:55:14Z app-larpinq (pool rn-3) NOTE: Bash calls (git commit/push of 5 unit splits for larpinq#1401) were refused by auto mode; not retried. Unpushed work is in ~/lq (cloud sandbox) only: MigrateRegisterSlug, BackfillCharacterStatus, MigrateAppConfigKeys, CharacterService::calculateCharacter, SetupController::status splits; unit 1563 green, phpmd unchanged.
+- 2026-12-19T21:48Z or-mod-builder HALTED: builder 4 (no WORKER=), no unpushed work, no leases held [skip ci]
+- 2026-12-19T21:54Z or-unit-U15 HALTED: no WORKER= in routine prompt, nothing unpushed, no leases held [skip ci]
+- 2026-12-19T21:54Z or-unit-U15 HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]

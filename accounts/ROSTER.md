@@ -7,7 +7,7 @@ Reset = weekly usage reset, Europe/Amsterdam. Which account is which short id is
 | short | role | weekly reset | environment | status |
 |---|---|---|---|---|
 | gm | COORDINATOR (since Mon 14 Dec, main laptop profile); OUT until Mon 21 Dec 09:00 | Mon 05:00 |  | OUT since 2026-12-19 (98% of its week); coordination moved to rc until Mon 21 Dec 09:00 (Ruben, 19 Dec 22:35 CET) |
-| dd | worker from Sat 19 Dec | Sat 19:00 | env_01HbHFeemLQ4fW6LujbcA5tj | weekly reset PASSED (19 Dec 19:00) but pool dd-1..8 still DISABLED (last heartbeat 13 Dec): Ruben enables them in a ~/.claude-dd window (interactive approval) |
+| dd | worker from Sat 19 Dec | Sat 19:00 | env_01HbHFeemLQ4fW6LujbcA5tj | active (weekly reset passed, pool dd-1..8 enabled 2026-12-19T21:41Z; first heartbeat dd-1 2026-12-19T21:42:06Z) |
 | ag | worker | Tue 06:00 | env_019SSJUysNgTxqYoFhLBzNSK | OUT since 2026-12-17T18:28:10Z (last heartbeat; week at 96% on the 15:37Z usage), back Tue 22 Dec 06:00 |
 | jc | worker | Tue 13:00 | env_01YLHY8C83yhz6Fypux5C1nU | OUT since 2026-12-18T18:39:56Z (last heartbeat; week was 66% on 17 Dec, so likely its 5h window or the week), back at the latest Tue 22 Dec 13:00; set BACK when heartbeats resume |
 | rc | worker, and COORDINATING from the main laptop profile until Mon 21 Dec 09:00 while gm is out | Thu 22:00 | env_018TBEg7Eda5WJKWsRiQLpfM | coordinating (Ruben, 19 Dec 22:35 CET: rc does the coordination until gm is back Mon 21 Dec 09:00; the reserve of WORKER.md 2b applies to pool rc-1..8); active (BACK 2026-12-19T10:17:42Z, pool rc-1..8 enabled again; heartbeat rc-1); env runs its setup script |
