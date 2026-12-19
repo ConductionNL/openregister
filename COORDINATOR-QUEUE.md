@@ -24620,3 +24620,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T12:21Z or-unit-U02 size-other: HALTED per wave7/UNIT-LANE.md (no WORKER= in routine prompt); no unpushed work, no leases held [skip ci]
 - 2026-12-19T12:23:09Z cov-unit-n2 HALTED (fourth firing today; 13 Dec halt, no WORKER= in routine trig_01GakYL4xp8rjTEsode3ePxe; no leases, nothing unpushed, no new work; pause this routine)
 - 2026-12-19T12:24:02Z cov-pw-shillinq (pool cx-5) NOTE MEMORY: OpenRegister evaluates only x-openregister-calculations entries with materialise:true (CalculationOnSaveListener); a non-materialised expression leaves the field empty on every read. shillinq has 73 such entries (fix shown on InventoryStock.quantityAvailable in shillinq#4044); worth a fix lane per app.
+- 2026-12-19T12:24Z or-unit-U12 HALTED: no WORKER= in routine prompt, no work or leases held [skip ci]
