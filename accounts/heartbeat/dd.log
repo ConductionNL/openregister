@@ -63,3 +63,5 @@
 2026-12-19T23:56:02Z dd-7 start
 2026-12-19T23:56:16Z dd-3 end app-shillinq green:yes scenarios:covered 1915->1875 perf:0 done sig:0 units
 - 2026-12-19T23:56:16Z dd-3 run-end 28m reason:other: wrapped up after a 40-scenario batch to leave time for the full-suite check and state bookkeeping; app-shillinq lease released for the next owner lanes:app-shillinq
+2026-12-19T23:59:38Z dd-5 end app-stackiq green:yes scenarios:covered 168->165 (combined base) perf:0 sig:0 (stackiq#2872)
+- 2026-12-19T23:59:38Z dd-5 run-end 17m reason:other: ~45m budget reached after one PR batch (wrap-up at 17m since start-heartbeat; clone/setup preceded) lanes:app-stackiq
