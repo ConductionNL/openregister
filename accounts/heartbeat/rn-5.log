@@ -8,3 +8,5 @@
 2026-12-19T14:01:05Z rn-5 start
 2026-12-19T14:11:10Z rn-5 end app-learniq green:yes(main) scenarios:#3494 merged, 0 new; blocked on composer auth
 2026-12-19T15:01:21Z rn-5 start
+2026-12-19T15:16:28Z rn-5 end app-opencatalogi green:yes(main) scenarios:128->127 perf:0 sig:0 units
+2026-12-19T15:16:28Z rn-5 run-end 25m reason:other: remaining coverage is UI-only and needs the Playwright stack; the vue-duplication refactor (345 lines) did not fit the time left and is planned in app-state lanes:app-opencatalogi
