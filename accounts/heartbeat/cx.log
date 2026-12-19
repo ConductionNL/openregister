@@ -1380,3 +1380,7 @@
 2026-12-19T11:33:22Z cx-5 end main-green-openregister ECL 6->2 on side branch 86f81b27 (#16444 CI still running, not pushed to PR)
 2026-12-19T11:43:21Z cx-7 run-end after 4 lanes (merge-a: 3 nc-vue PR branches updated; coordinator: rc BACK + 1 decision; cov-pw-portaliq: portaliq#4727 READY, 3 scenarios); lost lease races on merge-c, red-pr-a, cov-pw-planninq
 2026-12-19T11:40:07Z cx-3 start
+2026-12-19T11:47:18Z cx-4 start
+2026-12-19T11:48:09Z cx-4 end red-pr-a red-pr-a fixed 0, closed 0, withdrawn 0 (no holds for REPOS)
+2026-12-19T11:52:54Z cx-6 start
+2026-12-19T11:54:03Z cx-5 start

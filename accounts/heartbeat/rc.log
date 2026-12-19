@@ -793,5 +793,10 @@
 2026-12-19T11:21:37Z rc-8 end merge-b portaliq#4586 verified, #4573 closed
 2026-12-19T11:22:22Z rc-8 end main-green-launchpad main bf4329c0 green, done
 2026-12-19T11:34:08Z rc-2 start
+2026-12-19T11:46:47Z rc-2 end cov-pw-shillinq-2 1 test, 1 finding
 2026-12-19T11:36:30Z rc-7 end merge-c merged 0 (thematiq#3603 already merged by laptop)
 2026-12-19T11:38:42Z rc-7 end cov-pw-thematiq stack up, no tests yet (time); next run starts at token-sets uncovered refs
+2026-12-19T11:47:00Z rc-8 end cov-pw-openregister-3 openregister#16450 +5 scenarios READY
+2026-12-19T11:47:49Z rc-8 end main-green-pipelinq main e3a03e78 green, done
+2026-12-19T11:52:59Z rc-8 end widget-chrome-1218 launchpad#4500 menu at rest + label; READY+MEASURE PLEASE
+2026-12-19T11:53:37Z rc-8 released cov-pw-integriq-2 unworked (rc-4 re-checked it 11:52Z: only engine-backed scenarios left)

@@ -1,1 +1,1 @@
-2026-12-19T10:09:51Z rn-6 integriq flow-orchestration: every UI scenario is tagged or @e2e excluded; left are engine-backed (suspended-run presentation, approval, run triggers) needing an approval-suspended run from OpenRegister's engine, not built from integriq alone; no PR
+2026-12-19T11:52:21Z rc-4 cov-pw-integriq-2 re-checked: still only engine-backed scenarios left, no new work
