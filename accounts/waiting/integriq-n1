@@ -1,1 +1,1 @@
-2026-12-17T17:29:15Z batch 1 still waits on port/beta-user-api, port/beta-scim-jobs (unmerged)
+2026-12-19T04:16:41Z rc-3 18:41Z: own list fully landed; batch 1 waits on port/beta-user-api, port/beta-scim-jobs (cx-5 refresh)

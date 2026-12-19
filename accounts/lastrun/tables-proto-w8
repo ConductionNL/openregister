@@ -1,1 +1,1 @@
-2026-12-18T12:44:59Z jc-8 #3450 done (tables#103); #3451 partial (tables#105: preview + import of tables, columns, views in one transaction, 30 tests, suite 1888 OK, live round trip keep); next: #3451 pages/widgets/menu import, delete option, import as new application
+2026-12-19T04:24:59Z cx-6 #3451 pages + widgets import added (tables#105, 028542e; ImportService tests 11, manifest tests 33 OK); next: #3451 menu import, delete option, import as new application, live check of page import (needs scoped vendor build: composer post-install scoper)

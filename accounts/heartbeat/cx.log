@@ -1067,3 +1067,23 @@
 2026-12-19T04:12:41Z cx-3 end tables-proto-w10 #3468 plan only (run end)
 2026-12-19T04:14:27Z cx-6 end env-portal-boards-conduction portaliq#4705 + overview side column (READY)
 2026-12-19T04:15:06Z cx-8 start
+2026-12-19T04:30:17Z cx-8 end env-portal-boards-conduction portaliq#4708 tickets columns (READY)
+2026-12-19T04:16:19Z cx-2 end tables-proto-w4 #3433 app-delete forgets page filters (df2d9f7)
+2026-12-19T04:17:19Z cx-5 end tables-proto-w2 released untouched (run time)
+2026-12-19T04:17:19Z cx-5 run end: main-green-openregister #16438 619b67f0 StaticAccess 242->151; refreshed stale waiting for main-green-stackiq, build-keepiq, or-n1, integriq-n1, movie-lane-mov; no leases held
+2026-12-19T04:22:31Z cx-7 end env-portal-boards-commonground portaliq#4704 +widget block Opslag en gebruikers (25942e0)
+2026-12-19T04:23:07Z cx-7 end red-pr-b fixed 0, closed 0, withdrawn 0 (#5362 CI rerunning on new head)
+2026-12-19T04:23:32Z cx-7 end widget-chrome-1218 still waits on nextcloud-vue#3611
+2026-12-19T04:23:42Z cx-7 end build-pipelinq-spec-gaps-1218 finished (#5360 merged)
+2026-12-19T04:24:43Z cx-7 end or-phpunit-failures waits (PHPUnit skipped behind red phpmd)
+2026-12-19T04:24:54Z cx-7 end red-pr-c fixed 0, closed 0, withdrawn 0 (no holds)
+2026-12-19T04:24:59Z cx-6 end tables-proto-w8 #3451 pages import added (tables#105), menu next
+2026-12-19T04:25:56Z cx-1 start
+2026-12-19T04:26:32Z cx-7 end tables-proto-w5 #3435 a447d0b detail route reads its row
+2026-12-19T04:26:42Z cx-6 end tables-proto-w3 #3426 partial (tables#109)
+2026-12-19T04:27:37Z cx-7 end tables-proto-w5 #3435 f3b3071 row-bound data widget
+2026-12-19T04:27:53Z cx-7 run end: portaliq#4704 READY 25942e0 (widget block, Opslag en gebruikers), tables#98 +2 commits (#3435 frontend), or-phpunit NOTE (PHPUnit skipped behind red phpmd), build-pipelinq-spec-gaps-1218 done; no leases held
+2026-12-19T04:34:52Z cx-8 end env-portal-boards-conduction portaliq#4708 +SLA link (READY); thematiq-css-consolidation waits #3572 draft; run end
+2026-12-19T04:32:59Z cx-2 start
+2026-12-19T04:33:30Z cx-2 end red-pr-a fixed 0, closed 0, withdrawn 0 (nothing held)
+2026-12-19T04:40:06Z cx-3 start
