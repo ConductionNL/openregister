@@ -1,1 +1,1 @@
-2026-12-19T04:31:04Z thematiq#3572 READY line 01:53Z, still draft: waits on the laptop round to mark it ready and merge (items 2+ need it on main)
+2026-12-19T06:47:58Z thematiq#3572 golden re-recorded by 7aa19189 (06:35Z, after merge main); waits on CI + merge round. cx-2 confirmed unit suite = main baseline locally

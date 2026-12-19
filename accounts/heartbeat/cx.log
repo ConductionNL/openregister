@@ -1156,3 +1156,23 @@
 2026-12-19T06:26:11Z cx-1 start
 2026-12-19T06:25:57Z cx-5 end tables-proto-w10 #3468 count route, repair step, table/application/table-rows link removal
 2026-12-19T07:05:42Z cx-1 end main-green-openregister #16438 ECL 22->20, AggregatePaths red fixed, head dfaddf11
+2026-12-19T06:29:00Z cx-7 end main-green-hermiq hermiq#2469 gate-122 50->22 (7d2635e)
+2026-12-19T06:29:35Z cx-6 end tables-proto-w4 #3433 done PR101, #3445 PR119, #3446 PR120, #3447 PR121 partial
+2026-12-19T06:30:27Z cx-5 end tables-proto-w3 #3426 import fix + video widget (backend, frontend), not live-checked
+2026-12-19T06:30:31Z cx-6 end env-portal-site-reload read portaliq, plan for A in lastrun, no code
+2026-12-19T06:31:40Z cx-5 end tables-proto-w6 #3448 release-lock button for managers
+2026-12-19T06:33:03Z cx-2 start
+2026-12-19T06:33:57Z cx-8 end tables-proto-w2 #3422 one pager (cae6745), live + reader check; left NcTable copy, spec
+2026-12-19T06:34:49Z cx-7 end env-portal-boards-commonground portaliq#4711 PtSignIn dark card
+2026-12-19T06:35:13Z cx-7 run end: main-green-hermiq hermiq#2469 gate-122 50->22 (7d2635e); env-portal-boards-commonground portaliq#4711 PtSignIn dark card; widget-chrome-1218 waiting on nextcloud-vue#3611 merge; no leases held
+2026-12-19T06:41:38Z cx-3 start
+2026-12-19T06:47:04Z cx-4 start
+2026-12-19T06:47:28Z cx-4 end red-pr-c fixed 0, closed 0, withdrawn 0 (no holds for group)
+2026-12-19T06:47:58Z cx-2 end thematiq-css-consolidation #3572 golden fix already on branch (7aa19189), waiting
+2026-12-19T06:51:16Z cx-8 end env-portal-site-reload portaliq#4712 READY (A); B and C left
+2026-12-19T06:53:06Z cx-6 start
+2026-12-19T06:54:11Z cx-5 start
+2026-12-19T06:55:22Z cx-8 end env-portal-boards-conduction portaliq#4713 ticket head names the reporter
+2026-12-19T06:55:22Z cx-8 run end: red-pr-a fixed hermiq#2474 (PHPUnit) + integriq#4895 (format); tables-proto-w2 #3422 one pager; portaliq#4712 site reload READY; portaliq#4713; no leases held
+2026-12-19T06:59:36Z cx-3 end main-green-hermiq hermiq#2469 gate-122 22->16, risky test fixed (63f7c07)
+2026-12-19T07:04:29Z cx-3 end merge-c shillinq#4037 risky fix, thematiq#3596 format fix, no conflicts
