@@ -358,6 +358,7 @@ merged activity feed, SHALL read them through this reader path, for every caller
 - **WHEN** they list the object's audit-trail integration leaf
 - **THEN** the entry carries no value of that property and no `session`, `request` or `ipAddress`
 - **AND** a caller who may not read the object, or whose read the doelbinding guard refuses, gets no entries
+- @e2e exclude covered by tests/Unit/Service/Integration/AuditTrailProviderReaderPathTest.php::testAReaderGetsTheEntryWithoutTheHiddenPropertyOrTheSession (phpunit)
 
 #### Scenario: a reader of the object gets its history
 
@@ -377,6 +378,7 @@ merged activity feed, SHALL read them through this reader path, for every caller
 - **GIVEN** an administrator
 - **WHEN** they request an object's audit trail
 - **THEN** the entries are returned unfiltered, with their session, request and IP address, and the reader path is not used
+- @e2e exclude covered by tests/Unit/Controller/AuditTrailObjectLogsRouteGoldenTest.php::testAnAdministratorGetsTheRecordedResponse (phpunit)
 
 #### Scenario: the instance-wide listings stay admin-only
 
@@ -456,6 +458,7 @@ withheld property ever held a value.
 - **GIVEN** a schema with a `writeOnly` property `apiToken`, and an entry that changed it
 - **WHEN** a reader of the object requests its history
 - **THEN** the entry's `changed` does not carry `apiToken`
+- @e2e exclude covered by tests/Unit/Service/Audit/HistoryEntryRedactorMutationTest.php::testAWriteOnlyChangeIsWithheldAndTheRestStays (phpunit)
 
 #### Scenario: a search cannot find a withheld value
 

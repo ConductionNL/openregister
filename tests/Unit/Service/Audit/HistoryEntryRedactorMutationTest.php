@@ -134,6 +134,13 @@ final class HistoryEntryRedactorMutationTest extends TestCase {
 		$this->assertNull($visibleTrigger['cascadeContext']['triggerObject']);
 	}//end testTheCascadeDropsAHiddenTriggerProperty()
 
+	/**
+	 * A write-only value is withheld from the change set and the rest stays.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-an-objects-history-withholds-from-its-reader-what-the-object-withholds
+	 */
 	public function testAWriteOnlyChangeIsWithheldAndTheRestStays(): void {
 		$changed = $this->changed([
 			'wachtwoord' => ['old' => 'a', 'new' => 'b'],
