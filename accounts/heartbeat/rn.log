@@ -22,3 +22,4 @@
 2026-12-19T10:53:19Z rn-7 end main-green-openregister #16444 ECL 9->6
 2026-12-19T10:53:56Z rn-7 end main-green-openregister scouted AggregationController, run over (~40 min, #16444 CI running)
 2026-12-19T11:22:31Z rn-8 start
+2026-12-19T11:49:54Z rn-8 end thematiq-css-consolidation #3607 field focus upstreamed to nldesign element-overrides behind --thematiq-field-focus-outside (conduction-new opts in), 7 sets identical
