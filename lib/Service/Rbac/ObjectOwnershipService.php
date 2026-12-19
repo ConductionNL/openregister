@@ -58,7 +58,6 @@ use DateTime;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\AuditTrail\AuditedChange;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\PartialObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
@@ -117,6 +116,13 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	private const MAX_CASCADE_DEPTH = 5;
 
 	/**
+	 * Reads the child records a handover cascades to.
+	 *
+	 * @var OwnershipChildReader
+	 */
+	private readonly OwnershipChildReader $children;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param OwnershipGuards  $guards  The acting user, who may name an owning group, and the permission rules.
@@ -130,6 +136,7 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 		private readonly OwnershipWriters $writers,
 		private readonly OwnershipLog $log,
 	) {
+		$this->children = new OwnershipChildReader(sources: $sources, log: $log);
 	}//end __construct()
 
 	/**
@@ -276,8 +283,8 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 			return;
 		}
 
-		foreach ($this->childCandidates(uuid: $node[0]) as $candidate) {
-			$child = $this->wholeChild(child: $candidate);
+		foreach ($this->children->candidates(uuid: $node[0]) as $candidate) {
+			$child = $this->children->whole(child: $candidate);
 			if (self::isOwnedChild(child: $child, owner: $owner) === true) {
 				yield $child;
 			}
@@ -948,7 +955,7 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	 */
 	private function carryToCandidates(string $uuid, OwnershipCascade $cascade): array {
 		$outcomes = [];
-		foreach ($this->childCandidates(uuid: $uuid) as $candidate) {
+		foreach ($this->children->candidates(uuid: $uuid) as $candidate) {
 			$outcome = $this->carryToCandidate(candidate: $candidate, cascade: $cascade);
 			if ($outcome !== null) {
 				$outcomes[] = $outcome;
@@ -967,7 +974,7 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	 * @return array|null The child's outcome.
 	 */
 	private function carryToCandidate(ObjectEntity $candidate, OwnershipCascade $cascade): ?array {
-		$child = $this->wholeChild(child: $candidate);
+		$child = $this->children->whole(child: $candidate);
 		if ($child === null || $cascade->handover->carries(child: $child, previousOwner: $cascade->parent->previousOwner) === false) {
 			return null;
 		}
@@ -988,70 +995,6 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	}//end isCascadable()
 
 	/**
-	 * The records that relate to a parent, or none when they cannot be read.
-	 *
-	 * @param string $uuid The parent's uuid.
-	 *
-	 * @return ObjectEntity[] The candidates.
-	 */
-	private function childCandidates(string $uuid): array {
-		try {
-			return $this->sources->lookup->magicMapper->findByRelationUsingRelationsColumn($uuid);
-		} catch (Throwable $e) {
-			$this->log->logger->warning(
-				message: '[ObjectOwnershipService] Could not read the children of a record',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $uuid, 'error' => $e->getMessage()]
-			);
-			return [];
-		}
-	}//end childCandidates()
-
-	/**
-	 * The child as stored, read again when the relation lookup returned only some of its columns.
-	 *
-	 * The relation lookup answers partial rows without an owner, so the shared-owner
-	 * test would never hold for them. The read applies the caller's access rules: a
-	 * child the caller may not read is skipped.
-	 *
-	 * @param ObjectEntity $child The candidate from the relation lookup.
-	 *
-	 * @return ObjectEntity|null The whole child, or null when it cannot be read (logged).
-	 */
-	private function wholeChild(ObjectEntity $child): ?ObjectEntity {
-		if (($child instanceof PartialObjectEntity) === false) {
-			return $child;
-		}
-
-		try {
-			$found = $this->sources->lookup->magicMapper->findAcrossAllSources(identifier: (string)$child->getUuid());
-		} catch (Throwable $e) {
-			$this->log->logger->warning(
-				message: '[ObjectOwnershipService] Could not read a child record',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $child->getUuid(), 'exception' => get_class($e)]
-			);
-			return null;
-		}
-
-		return self::wholeObjectOf(found: $found);
-	}//end wholeChild()
-
-	/**
-	 * The whole object a cross-source lookup found, or null when it found none or only a partial row.
-	 *
-	 * @param array<string, mixed> $found The lookup's answer.
-	 *
-	 * @return ObjectEntity|null
-	 */
-	private static function wholeObjectOf(array $found): ?ObjectEntity {
-		$object = ($found['object'] ?? null);
-		if (($object instanceof ObjectEntity) === false || ($object instanceof PartialObjectEntity) === true) {
-			return null;
-		}
-
-		return $object;
-	}//end wholeObjectOf()
-
-	/**
 	 * Carry a handover to one child, or null when that failed (logged).
 	 *
 	 * @param ObjectEntity     $child   The child.
@@ -1062,7 +1005,7 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	private function carryToChild(ObjectEntity $child, OwnershipCascade $cascade): ?array {
 		try {
 			return $this->transfer(
-				record: $this->childRecord(child: $child, depth: $cascade->childDepth()),
+				record: $this->children->recordOf(child: $child, depth: $cascade->childDepth()),
 				handover: $cascade->handover
 			);
 		} catch (Throwable $e) {
@@ -1088,23 +1031,6 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 			context: array_merge(['file' => __FILE__, 'line' => __LINE__], $context)
 		);
 	}//end warn()
-
-	/**
-	 * A child record with its own register and schema resolved.
-	 *
-	 * @param ObjectEntity $child The child record.
-	 * @param int $depth Its generation below the transferred record.
-	 *
-	 * @return OwnedRecord The child, ready to change hands.
-	 *
-	 * @throws Throwable When its register or schema cannot be found.
-	 */
-	private function childRecord(ObjectEntity $child, int $depth): OwnedRecord {
-		$childRegister = $this->sources->lookup->registerMapper->find((int)$child->getRegister());
-		$childSchema = $this->sources->lookup->schemaMapper->find((int)$child->getSchema());
-
-		return new OwnedRecord(register: $childRegister, schema: $childSchema, object: $child, depth: $depth);
-	}//end childRecord()
 
 	/**
 	 * Tell the previous owner that their record changed hands.
