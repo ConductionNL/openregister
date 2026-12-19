@@ -1,1 +1,1 @@
-2026-12-18T23:43:01Z rc-3 released unworked: only ~20 min of the run left, too little for a stack plus a collection; next hermiq: skills, agent-templates, schedules, approvals, evals, then thematiq
+2026-12-19T00:13:46Z rc-5 hermiq newman: collections success-paths-2/3/4 (templates, schedule webhook secret, skills; 77 req / 140 asserts, mutation-checked) on feature/test-coverage; hermiq#2472 fix(skills) partial PUT
