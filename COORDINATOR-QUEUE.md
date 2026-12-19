@@ -25422,3 +25422,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T23:52:35Z conduction-boards-gap-1217 (pool dd-2) NOTE conduction demo: dossiq /apps/dossiq/cases Status column renders raw status UUIDs in the chip instead of the status name (seen 19 Dec on TAG=latest); worth a dossiq lane.
 - 2026-12-19T23:52:52Z conduction-boards-gap-1217 (pool cx-1) READY portaliq#4758 now 92a73f52 (fixes red Hydra gate-122: claimsFor/read +1 NLOC and clientSince McCabe 6; units split, behaviour unchanged). pipelinq#5417 MERGED.
 - 2026-12-19T23:53Z or-unit-U15 HALTED: no WORKER= in routine prompt (wave7/UNIT-LANE.md halt of 13 Dec 2026), no work or leases held [skip ci]
+- 2026-12-19T23:54Z or-unit-U15 HALTED: halt in effect, no WORKER= in prompt; no unpushed work, no leases [skip ci]
