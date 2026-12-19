@@ -1,1 +1,1 @@
-2026-12-18T09:40:15Z rc-7 #3475 partial: proto/3475-more-page-types df49e8a (settings column, links type plumbing, untested); insight has the build order
+2026-12-19T03:52:15Z cx-7 #3475 partial: links pages importable with settings (03e73a9, php -l only; composer blocked); next step 3 createPage+settings
