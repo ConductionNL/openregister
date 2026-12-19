@@ -87,3 +87,7 @@ thematiq#3614 (READY, 04776df3): bridge vocabulary --nldesign-website-button-min
 Footer CTA 'Contact en openingstijden' (pq-footer__cta, utrecht-button-link): live 46px, border 2 vs board 44 / 1 / padding 20: portaliq footer rule, not the bridge button.
 Trap: a Playwright probe signing in as Sanne found no page elements (sign-in bounced); compdiff's own run signs in reliably, trust its table.
 NEXT: commonground fields 44/15; conduction PtTickets head buttons (Exporteren + Nieuw ticket); PtTickets detail pane / side cards; PqCustomer.
+
+## cx-2 (second pass), 2026-12-19T14:09:31Z
+thematiq#3614 now 9d6a13dc: + commonground --nldesign-website-control-min-block-size 44px, -control-font-size 15px (board .g-field). Measured overlay: PtSignIn E-mailadres / Wachtwoord h 48 -> 44 = board. Their borderColor (live rgb(90,100,105), board rgb(111,120,125)) did NOT move with --nldesign-website-control-border-color: var(--commonground-color-field) in the set: the sign-in field's edge comes from another rule (find it with CDP getMatchedStylesForNode before editing). Row counts unchanged (PtSignIn 11/5: those fields still carry the colour flag).
+NEXT: sign-in field border colour source; conduction PtTickets head buttons (Exporteren + Nieuw ticket); PtTickets detail pane / side cards; PqCustomer.
