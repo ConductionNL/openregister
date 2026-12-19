@@ -6,3 +6,4 @@
 2026-12-19T09:54:12Z rn-4 start
 2026-12-19T10:08:23Z rn-6 start
 2026-12-19T10:09:51Z rn-6 end cov-pw-integriq-2 no new tests: integriq flow-orchestration UI scenarios all covered or excluded; rest engine-backed
+2026-12-19T10:24:57Z rn-6 end cov-pw-stackiq stackiq#2846 +3 contract scenarios
