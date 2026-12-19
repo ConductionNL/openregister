@@ -25245,6 +25245,7 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T21:43:03Z cov-pw-n3 HALTED
 - 2026-12-19T21:43:26Z or-mod-lander (trig_011rLbY4XmedyQb9m8hsMVEJ, R3 :42): HALTED (no WORKER= in routine prompt; no unpushed work, no leases held) [skip ci]
 - 2026-12-19T21:45:09Z refresh-n1 HALTED (routine trig_014V3oZNn4on63s3wBEDePzL, no WORKER=; no leases held, nothing unpushed, no work done; still fires hourly, pause it)
+- 2026-12-19T21:55:14Z app-larpinq (pool rn-3) NOTE: Bash calls (git commit/push of 5 unit splits for larpinq#1401) were refused by auto mode; not retried. Unpushed work is in ~/lq (cloud sandbox) only: MigrateRegisterSlug, BackfillCharacterStatus, MigrateAppConfigKeys, CharacterService::calculateCharacter, SetupController::status splits; unit 1563 green, phpmd unchanged.
 - 2026-12-19T21:55:25Z widget-chrome-1218 (pool cx-4) READY launchpad#4516 11f54e79 (fixes the 21:42Z measure's FIX NEEDED: a headerless card's ⋯ menu is named after the card's visible name — stat content.label, heading content.title, Today-first content.firstTitle — so 'Acties voor Leads', not 'Acties voor Statistiek / KPI'; titled headers keep nc-vue's default; vitest 5668 green, eslint clean). Non-draft.
 - 2026-12-19T21:48Z or-mod-builder HALTED: builder 4 (no WORKER=), no unpushed work, no leases held [skip ci]
 - 2026-12-19T21:54Z or-unit-U15 HALTED: no WORKER= in routine prompt, nothing unpushed, no leases held [skip ci]
