@@ -1,1 +1,1 @@
-2026-12-19T19:08:01Z rn-4 app-shillinq: uncovered 2110->2094 on shillinq#4060 (13 scenarios linked, 4 tests strengthened)
+2026-12-19T20:21:31Z rn-3 app-shillinq coverage 2094->1995 on shillinq#4060 (99 scenarios linked, mutation-checked), main green per earlier owners, perf/sig not started
