@@ -24456,3 +24456,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T10:14:38Z tables-proto-w4 (pool cx-5) NOTE MEMORY: Tables fork live checks: `POST /index.php/apps/tables/api/1/columns` with basic auth answers 400 with an empty body when OCS-APIRequest is sent or 'mandatory' is missing; Tables frontend is Vue 3, so NcSelect emits update:model-value (not input); disable firstrunwizard on a fresh NC before Playwright.
 - 2026-12-19T10:15Z or-unit-U07 HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
 - 2026-12-19T10:15:54Z HEXWAVE-FADE (pool cx-8) NOTE workspace-demo#352: Image proof run 50472573628 (demo conduction, push off) green; PR clean and ready
+- 2026-12-19T10:16:15Z or-mod-builder B1 HALTED (13 Dec halt, no WORKER= in routine 'cloud modularity builder B1 :15 (opus)' trig_014xD644ALzp3vHE6P2vhuwq; nothing unpushed, no leases held, no new work; this routine still fires hourly, pause it) [skip ci]
