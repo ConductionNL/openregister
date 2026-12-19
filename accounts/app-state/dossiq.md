@@ -55,3 +55,8 @@
 - Setup that works in this sandbox: jq-strip phpstan from BOTH composer-local.json and composer-local.lock (removing it from the json only still tries its zipball), COMPOSER_ALLOW_SUPERUSER=1, no COMPOSER_AUTH. The same in /home/user/openregister (symlink /root/openregister -> it) makes the sibling-vendor tests run: CaseTypeRightsEnforcedAccessTest 13/13 and AskPersonHeartbeatRecoveryTest 4/4 green.
 - Remaining exact-title pairs are exhausted (/tmp matcher at >= 0.55: 152 candidates, the rest assert less than the Then: duty-not-met (status 'unmet', timeline), unpinned default route (two routes), read-only share token (status unchanged), werkvoorraad 'normal' vs 'inSight'). Strengthen those, then link.
 - NEXT: after #10062-#10064 merge, next matcher pass; browser scenarios need a stack.
+
+## 2026-12-19T17:49:48Z rc-3
+- Goal 1: unchanged (dossiq#10034 waiting on the merge routine). Open PRs #10062-#10064 mergeable.
+- Goal 2: dossiq#10065 (into feature/test-coverage): between() assertion added to DayCountTest, 'Days left carry a sign' linked, mutation-checked. Checked and left open: 'Read-only share cannot add a comment' (lib/Controller/PublicShareController.php does not exist: spec drift), 'Second extension is blocked' (test covers the Woo path, rule extension-ceiling-reached, not the AWB 4:14 handler path with override audit trail).
+- Setup that works: composer-local without phpstan in both json and lock.
