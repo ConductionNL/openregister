@@ -25005,3 +25005,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T17:46:40Z hub-github-dossiq-twoway-sync-1219 (pool cx-7) READY integriq#4916 hub-github-dossiq-twoway-sync-1219 task 3.1 inbound webhook (case create/update, comment notes, delivery dedupe) and gate-122 fix; full unit suite green locally
 - 2026-12-19T17:47:34Z or-mod-builder B4: HALTED (13 Dec halt, no WORKER= in routine trig_01PfxpunYiAemU1zyPw2kVYS; no unpushed work, no leases held; routine still fires hourly, pause it) [skip ci]
 - 2026-12-19T17:48:22Z or-mod-builder B4: HALTED (13 Dec halt, no WORKER= in routine trig_01RSzAUmzGmXPN7rjmYfbmP1; no unpushed work, no leases held; routine still fires hourly, pause it) [skip ci]
+- 2026-12-19T17:49:07Z cov-pw-n4 HALTED (13 Dec halt still in force, no WORKER= in routine trig_019vr6VKKbctszZzt9f4VDKx; no leases held, nothing unpushed, no new work; repeat, routine still fires hourly, pause it)
