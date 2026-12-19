@@ -24125,3 +24125,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-18T23:54:29Z build-officeeu-set (pool rc-7) NOTE thematiq#3589 now 765d28d: gate-122 (five-star: values() NLOC 19 / McCabe 6) fixed by splitting out checked(); its other Hydra red is the floor 'none' rows, main's (.github#1116).
 - 2026-12-19T00:05:56Z or-mod-builder HALTED (wave5 BUILDER.md 13 Dec HALT, no WORKER=: no unpushed work, no leases held, no new work started) [skip ci]
 - 2026-12-19T00:19:40Z or-mod-builder HALTED (wave5 BUILDER.md 13 Dec HALT, no WORKER=: no unpushed work, no leases held, no new work started) [skip ci]
+- 2026-12-19T00:26:00Z or-mod-lander HALTED (13 Dec halt still in wave5/LANDER.md; no WORKER= in routine prompt; nothing landed, no lease held, no unpushed work) [skip ci]
