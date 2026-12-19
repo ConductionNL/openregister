@@ -1568,3 +1568,4 @@
 - 2026-12-19T18:14:20Z cx-5 run-end 20m reason:other: decidiq server-side coverage candidates used up (rest is UI/spec drift); context large after 49 marks lanes:app-decidiq
 2026-12-19T18:14:57Z cx-8 start
 2026-12-19T18:14:33Z cx-5 start app-planninq (second lane)
+2026-12-19T18:16:26Z cx-8 end coordinator 2 decisions
