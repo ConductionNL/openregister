@@ -198,6 +198,9 @@ class TermDiagnosticTest extends TestCase {
 	 * structurally rather than promised in a comment: the class has exactly
 	 * one dependency, and it is the calculator.
 	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#scenario-the-diagnostic-leaves-no-trace
+	 * @e2e flow-business-timers::the-diagnostic-leaves-no-trace
+	 *
 	 * @return void
 	 */
 	public function testTheDiagnosticHoldsNothingThatCanWrite(): void {
@@ -218,6 +221,9 @@ class TermDiagnosticTest extends TestCase {
 
 	/**
 	 * Ten calls leave the same answer and no accumulated state.
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#scenario-the-diagnostic-leaves-no-trace
+	 * @e2e flow-business-timers::the-diagnostic-leaves-no-trace
 	 *
 	 * @return void
 	 */

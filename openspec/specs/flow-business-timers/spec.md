@@ -696,6 +696,7 @@ endpoint SHALL create no timer, no ledger event and no audit entry.
 - **GIVEN** the timer table and the ledger before a diagnostic call
 - **WHEN** the diagnostic is called ten times
 - **THEN** both are unchanged
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/TermDiagnosticTest.php::testTheDiagnosticHoldsNothingThatCanWrite and tests/Unit/Service/Flow/Timer/TermDiagnosticTest.php::testTenCallsLeaveNoTrace (phpunit)
 
 ### Requirement: The diagnostic is reachable from the calendar admin page and by deep link
 
