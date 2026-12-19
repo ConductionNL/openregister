@@ -1349,3 +1349,4 @@
 2026-12-19T10:40:19Z cx-3 start
 2026-12-19T10:45:55Z cx-1 end tables-proto-w6 #3448 done (tables#115), lane finished
 2026-12-19T10:47:06Z cx-4 start
+2026-12-19T11:01:58Z cx-4 end remaining-work-cov 24350 scenarios uncovered, unit at floor ~99% except OR; report in accounts/remaining-work/cov.md

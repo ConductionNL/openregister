@@ -43,7 +43,7 @@ Measured today:
 - OpenRegister frontend line coverage 95.35 percent from today's CI run 'Frontend Coverage' (run 50475103424 on main).
 
 Taken from the repo, not re-measured:
-- PHPUnit line %: the committed .coverage-baseline, which CI enforces as a floor on every push to main (the ratchet only raises it). Live CI numbers for the other 19 apps could not be read from this session (only openregister's Actions API is reachable here). A local spot check of larpinq with pcov is reported below if it finished.
+- PHPUnit line %: the committed .coverage-baseline, which CI enforces as a floor on every push to main (the ratchet only raises it). Live CI numbers for the other 19 apps could not be read from this session (only openregister's Actions API is reachable here). A local spot check of larpinq with pcov (phpunit-unit.xml on main, 1557 tests OK) gave 99.80 percent lines (6360 of 6373) against its floor of 99.29, so the floors are a slightly conservative stand-in for the real figure.
 - Frontend line %: the vitest or jest suite in each app's committed coverage-summary.json. These were written 11 to 23 Nov and are stale; n/a means the app publishes no frontend suite.
 
 Estimated:
