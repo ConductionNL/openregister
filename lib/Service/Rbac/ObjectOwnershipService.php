@@ -61,7 +61,6 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
-use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use Throwable;
 
@@ -136,6 +135,13 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	private readonly OwnerGroupWriter $ownerGroups;
 
 	/**
+	 * Whether the rules admit the caller to edit or to assign a record.
+	 *
+	 * @var OwnershipVerdicts
+	 */
+	private readonly OwnershipVerdicts $verdicts;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param OwnershipGuards  $guards  The acting user, who may name an owning group, and the permission rules.
@@ -152,6 +158,7 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 		$this->children = new OwnershipChildReader(sources: $sources, log: $log);
 		$this->ownerGroups = new OwnerGroupWriter(sources: $sources, writers: $writers);
 		$this->notifier = new OwnershipHandoverNotifier(writers: $writers, log: $log);
+		$this->verdicts = new OwnershipVerdicts(guards: $guards, log: $log);
 	}//end __construct()
 
 	/**
@@ -206,7 +213,7 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	 * @throws NotAuthorizedException When the caller may not edit the record or a child.
 	 */
 	private function requireMayClaim(OwnedRecord $record, bool $cascade): void {
-		if ($this->mayEdit(schema: $record->schema, object: $record->object) === false) {
+		if ($this->verdicts->mayEdit(schema: $record->schema, object: $record->object) === false) {
 			throw new NotAuthorizedException(
 				message: 'Only somebody who may edit this record can take ownership of it'
 			);
@@ -278,32 +285,17 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	 * @return bool
 	 */
 	private function holdsRightOnChild(ObjectEntity $child, string $action): bool {
-		$schema = $this->childSchema(child: $child);
+		$schema = $this->children->schemaOf(child: $child);
 		if ($schema === null) {
 			return false;
 		}
 
 		if ($action === 'assign') {
-			return $this->mayAssign(schema: $schema, object: $child);
+			return $this->verdicts->mayAssign(schema: $schema, object: $child);
 		}
 
-		return $this->mayEdit(schema: $schema, object: $child);
+		return $this->verdicts->mayEdit(schema: $schema, object: $child);
 	}//end holdsRightOnChild()
-
-	/**
-	 * The child's schema, or null when it cannot be read.
-	 *
-	 * @param ObjectEntity $child The child.
-	 *
-	 * @return Schema|null The schema.
-	 */
-	private function childSchema(ObjectEntity $child): ?Schema {
-		try {
-			return $this->sources->lookup->schemaMapper->find((int)$child->getSchema());
-		} catch (Throwable $e) {
-			return null;
-		}
-	}//end childSchema()
 
 	/**
 	 * Assign one record to a named owner.
@@ -555,7 +547,7 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	 * @throws Throwable When the record cannot be found or transferred.
 	 */
 	private function reassignFound(string $identifier, OwnershipReassignment $reassignment): array {
-		$record = $this->ownedRecordFound(identifier: $identifier);
+		$record = $this->children->recordNamed(identifier: $identifier);
 		if ($record === null) {
 			return [
 				'bucket' => 'failed',
@@ -571,26 +563,6 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 
 		return ['bucket' => 'transferred', 'entry' => $outcome];
 	}//end reassignFound()
-
-	/**
-	 * The record an identifier names, across all sources, or null when it has no register or schema.
-	 *
-	 * @param string $identifier The record's identifier.
-	 *
-	 * @return OwnedRecord|null The record with its register and schema.
-	 *
-	 * @throws \Throwable When the lookup fails.
-	 */
-	private function ownedRecordFound(string $identifier): ?OwnedRecord {
-		$context  = $this->sources->lookup->magicMapper->findAcrossAllSources(identifier: $identifier);
-		$register = $context['register'];
-		$schema   = $context['schema'];
-		if (($register instanceof Register) === false || ($schema instanceof Schema) === false) {
-			return null;
-		}
-
-		return new OwnedRecord(register: $register, schema: $schema, object: $context['object']);
-	}//end ownedRecordFound()
 
 	/**
 	 * Name the group that owns one record, or take the owning group away.
@@ -935,35 +907,6 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	}//end shouldNotify()
 
 	/**
-	 * Whether the rules admit this caller to edit this record.
-	 *
-	 * Asked of {@see PermissionHandlerInterface} rather than answered here, so a takeover
-	 * is governed by the same verdict an ordinary edit is — including the private
-	 * scope, the owning group and any deny rule.
-	 *
-	 * @param Schema $schema The record's schema.
-	 * @param ObjectEntity $object The record.
-	 *
-	 * @return bool True when the caller may edit it.
-	 */
-	private function mayEdit(Schema $schema, ObjectEntity $object): bool {
-		try {
-			return $this->guards->permissions->hasPermission(
-				ask: (new PermissionAsk(schema: $schema, action: 'update'))
-					->askedBy(userId: null, objectOwner: $object->getOwner())
-					->about(object: $object, register: null)
-			);
-		} catch (Throwable $e) {
-			// Fail closed: a verdict that could not be reached is not a yes.
-			$this->log->logger->warning(
-				message: '[ObjectOwnershipService] Could not decide whether the caller may edit; refusing',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
-			);
-			return false;
-		}
-	}//end mayEdit()
-
-	/**
 	 * Require that the caller may name the group that owns the record.
 	 *
 	 * The owner, the owning group and an administrator, as before. Beside them a
@@ -1044,7 +987,7 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	 * Require that the caller may assign the record, and its family on a cascade.
 	 *
 	 * A trusted system operation and an administrator pass, unchanged. Anybody
-	 * else needs a signed-in session and `assign` on the record ({@see mayAssign()}).
+	 * else needs a signed-in session and `assign` on the record ({@see OwnershipVerdicts::mayAssign()}).
 	 *
 	 * @param OwnedRecord $record  The record being assigned.
 	 * @param bool        $cascade Whether the assignment carries to the record's children.
@@ -1064,112 +1007,11 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 			return;
 		}
 
-		$this->requireAssignOnRecord(record: $record);
+		$this->verdicts->requireAssignOnRecord(record: $record);
 		if ($cascade === true) {
 			$this->requireRightOnFamily(record: $record, action: 'assign');
 		}
 	}//end requireAssignRight()
-
-	/**
-	 * Require that a caller who is neither the system nor an administrator holds `assign` on the record itself.
-	 *
-	 * @param OwnedRecord $record The record being assigned.
-	 *
-	 * @throws NotAuthorizedException When nobody declared `assign` there, or the rules refuse it to the caller.
-	 *
-	 * @return void
-	 */
-	private function requireAssignOnRecord(OwnedRecord $record): void {
-		// Where nobody declared `assign`, the refusal is the one callers have
-		// always had: the right is still an administrator's.
-		if ($this->callerUid() === null || $this->assignDeclared(schema: $record->schema, object: $record->object) === false) {
-			throw new NotAuthorizedException(
-				message: 'Only an administrator may assign a record to somebody else'
-			);
-		}
-
-		if ($this->mayAssign(schema: $record->schema, object: $record->object) === false) {
-			throw new NotAuthorizedException(
-				message: 'Only an administrator, or somebody holding assign on this record, may assign it to somebody else'
-			);
-		}
-	}//end requireAssignOnRecord()
-
-	/**
-	 * Whether the rules admit the caller to `assign` on a record.
-	 *
-	 * Only a block that DECLARES `assign` (on the schema, or on the object, which
-	 * replaces the schema's key; {@see assignDeclared()}) can admit anybody: an
-	 * absent or empty `assign` leaves it to administrators. Without that, a schema with no block, which
-	 * the rule chain treats as open, would hand every caller the right to give
-	 * records away. A declared verb is then decided by the one evaluator, so
-	 * denies, private scopes and object grants apply as for every other verb.
-	 *
-	 * @param Schema       $schema The record's schema.
-	 * @param ObjectEntity $object The record.
-	 *
-	 * @return bool True when `assign` is declared and the caller holds it; false otherwise, and on any error.
-	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
-	 */
-	private function mayAssign(Schema $schema, ObjectEntity $object): bool {
-		if ($this->assignDeclared(schema: $schema, object: $object) === false) {
-			return false;
-		}
-
-		return $this->assignPermitted(schema: $schema, object: $object);
-	}//end mayAssign()
-
-	/**
-	 * Whether the rules grant the caller `assign` on the record; false when no verdict could be reached.
-	 *
-	 * @param Schema       $schema The record's schema.
-	 * @param ObjectEntity $object The record.
-	 *
-	 * @return bool
-	 */
-	private function assignPermitted(Schema $schema, ObjectEntity $object): bool {
-		try {
-			return $this->guards->permissions->hasPermission(
-				ask: (new PermissionAsk(schema: $schema, action: 'assign'))
-					->askedBy(userId: null, objectOwner: $object->getOwner())
-					->about(object: $object, register: null)
-			);
-		} catch (Throwable $e) {
-			// Fail closed: a verdict that could not be reached is not a yes.
-			$this->warn(
-				message: '[ObjectOwnershipService] Could not decide whether the caller may assign; refusing',
-				context: ['error' => $e->getMessage()]
-			);
-			return false;
-		}
-	}//end assignPermitted()
-
-	/**
-	 * Whether the record's cascaded authorization block declares `assign`.
-	 *
-	 * @param Schema       $schema The record's schema.
-	 * @param ObjectEntity $object The record.
-	 *
-	 * @return bool True when `assign` names at least one rule; false when absent, empty, malformed or unreadable.
-	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
-	 */
-	private function assignDeclared(Schema $schema, ObjectEntity $object): bool {
-		try {
-			$authorization = $this->guards->permissions->resolveAuthorization(schema: $schema, object: $object);
-		} catch (Throwable $e) {
-			$this->log->logger->warning(
-				message: '[ObjectOwnershipService] Could not read the authorization block; assign stays with administrators',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
-			);
-			return false;
-		}
-
-		$declared = ($authorization['assign'] ?? null);
-
-		return is_array($declared) === true && $declared !== [];
-	}//end assignDeclared()
 
 	/**
 	 * Require that a named new owner is a real user.

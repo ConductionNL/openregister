@@ -24,6 +24,8 @@ namespace OCA\OpenRegister\Service\Rbac;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\PartialObjectEntity;
+use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\Schema;
 use Throwable;
 
 /**
@@ -212,5 +214,44 @@ final class OwnershipChildReader {
 	private static function isOwnedChild(?ObjectEntity $child, ?string $owner): bool {
 		return $child !== null && $child->getUuid() !== null && $child->getOwner() === $owner;
 	}//end isOwnedChild()
+
+	/**
+	 * The child's schema, or null when it cannot be read.
+	 *
+	 * @param ObjectEntity $child The child.
+	 *
+	 * @return Schema|null The schema.
+	 *
+	 * @spec openspec/specs/object-ownership/spec.md
+	 */
+	public function schemaOf(ObjectEntity $child): ?Schema {
+		try {
+			return $this->sources->lookup->schemaMapper->find((int)$child->getSchema());
+		} catch (Throwable $e) {
+			return null;
+		}
+	}//end schemaOf()
+
+	/**
+	 * The record an identifier names, across all sources, or null when it has no register or schema.
+	 *
+	 * @param string $identifier The record's identifier.
+	 *
+	 * @return OwnedRecord|null The record with its register and schema.
+	 *
+	 * @throws Throwable When the lookup fails.
+	 *
+	 * @spec openspec/specs/object-ownership/spec.md
+	 */
+	public function recordNamed(string $identifier): ?OwnedRecord {
+		$context  = $this->sources->lookup->magicMapper->findAcrossAllSources(identifier: $identifier);
+		$register = $context['register'];
+		$schema   = $context['schema'];
+		if (($register instanceof Register) === false || ($schema instanceof Schema) === false) {
+			return null;
+		}
+
+		return new OwnedRecord(register: $register, schema: $schema, object: $context['object']);
+	}//end recordNamed()
 
 }//end class
