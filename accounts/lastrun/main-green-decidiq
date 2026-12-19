@@ -1,1 +1,1 @@
-2026-12-18T23:24:06Z rc-7 decidiq#3069 488fd63: psalm chain fixed at the root (@psalm-api on NotificationPreferenceController), 65 baseline lines dropped incl. apply/writeFor; gate-7 still waits .github#1118
+2026-12-19T03:26:09Z cx-8 decidiq#3069 a8b5145: gate-7 fixed in code (6 findings: AnnotationController counts/destroyOwn read session identity; ApiController holds ApiObjects as typed collaborator); .github#1118 never cleared them; awaits CI
