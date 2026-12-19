@@ -1,1 +1,1 @@
-2026-12-19T14:11:06Z cx-3 PR1167 +46 phpunit links, +3 tests, +2 Playwright specs (untagged 67->14); fix PR1168 to main; main green
+2026-12-19T14:41:48Z rn-2 app-versioniq floor passes on main (4.96/4.94), DONE
