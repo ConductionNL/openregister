@@ -25060,3 +25060,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T18:39Z or-unit-U09 HALTED: no WORKER= in routine prompt, no work or leases held [skip ci]
 - 2026-12-19T18:42Z or-unit-U14 HALTED: no WORKER= in routine prompt (13 Dec halt in wave7/UNIT-LANE.md); no unpushed work, no leases held [skip ci]
 - 2026-12-19T18:43Z or-mod-lander HALTED (no WORKER= in routine prompt; no leases held, nothing unpushed) [skip ci]
+- 2026-12-19T18:43:22Z cov-pw-n3 HALTED (13 Dec halt, no WORKER= in routine trig_01SmuiSB52bx27hdK2tJUtXz; repeat; nothing unpushed, no leases held, no new work; routine still fires hourly, pause it)
