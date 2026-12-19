@@ -1,1 +1,1 @@
-2026-12-18T23:52:35Z rc-4 red-pr-a fixed 1, closed 0, withdrawn 0; openregister#16438 conflicted in 17 files, took main's version where main already had the same psalm fix, merged 7d4439dc, php -l clean, CI to confirm
+2026-12-19T01:03:39Z rc-6 fixed-by-merge nextcloud-vue#3609 (merged development into branch; npm-audit red was an old lockfile); lane red-pr-a
