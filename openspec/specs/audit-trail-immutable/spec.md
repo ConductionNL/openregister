@@ -842,6 +842,7 @@ error *code* plus schema/operation context.
 - AND `error` MUST be the canonical code `"SCHEMA_APPEND_ONLY"`
 - AND `schema` MUST be `"xapi-statements"`
 - AND `operation` MUST be `"delete"`
+- @e2e exclude covered by tests/Unit/Exception/AppendOnlyExceptionTest.php::testTheResponseBodyHasExactlyItsFourKeys (phpunit)
 
 #### Scenario: HTTP code and default operation
 
@@ -851,6 +852,7 @@ error *code* plus schema/operation context.
 - AND `getOperation()` MUST default to `"update"`
 - AND `getMessage()` MUST be
   `"SCHEMA_APPEND_ONLY: Schema \"<schema>\" is append-only; <operation> operations are not permitted."`
+- @e2e exclude covered by tests/Unit/Exception/AppendOnlyExceptionTest.php::testTheCodeIs405AndTheOperationDefaultsToUpdate (phpunit)
 
 #### Scenario: Getters expose constructor args
 
@@ -858,6 +860,7 @@ error *code* plus schema/operation context.
   `schemaIdentifier = "attestations"` and `operation = "update"`
 - WHEN `getSchemaIdentifier()` and `getOperation()` are called
 - THEN they MUST return `"attestations"` and `"update"` unchanged
+- @e2e exclude covered by tests/Unit/Exception/AppendOnlyExceptionTest.php::testTheGettersReturnTheConstructorArguments (phpunit)
 
 ## Current Implementation Status
 - **Implemented:**
