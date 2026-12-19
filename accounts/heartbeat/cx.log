@@ -1598,3 +1598,5 @@
 2026-12-19T19:15:03Z cx-8 start
 2026-12-19T19:21:48Z cx-5 end app-integriq green:yes scenarios:964->900 perf:0 sig:0
 2026-12-19T19:21:58Z cx-5 start app-learniq
+2026-12-19T19:22:29Z cx-5 end app-learniq green:yes scenarios:unchanged perf:0 sig:0
+- 2026-12-19T19:22:29Z cx-5 run-end 28m reason:other: integriq goal-2 batch shipped (#4918) and state written; the next free app lane (learniq) only needs Playwright stack work, which does not fit the ~10 minutes left lanes:app-integriq,app-learniq

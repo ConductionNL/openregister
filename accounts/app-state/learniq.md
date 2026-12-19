@@ -53,3 +53,7 @@
 - Goal 2: learniq#3500 (feature/cov-learniq-1219f -> feature/test-coverage, non-draft, based on #3499): 7 more scenarios linked (data-exchange 3, assessment 1, certification 1, compliance-rule-coverage 1, parent-conferences 1). Uncovered 577 -> 570 on the gate report. Mutation-checked the migrated-certificate and primary-school ones; the rest assert register/guard config.
 - Method that finds candidates fast: list uncovered refs whose '@spec ...#scenario-<slug>' tag already sits in tests/Unit, then read the test against the Then. Left unlinked on purpose: assessment low-discrimination (test covers too-difficult, not recipients), bpv parent signs/signing flow (enum and flag only, no PokSignature append or signing page), report-card templated cohort (mentorComment not asserted), parent-conferences guardian books (UI half), compliance-audit/dossier ones not read.
 - Left: portal-contribution 90, dashboard 51, nextcloud-app 29 need the Playwright stack; perf and SIG not started.
+
+## 2026-12-19T19:22:29Z cx-5 (opus), short pass at the end of an integriq run
+- Goal 1: main 2bb3f941 CI/Release/Container success. Open PRs into feature/test-coverage #3487, #3496-#3500 all mergeable=clean (no conflicts); they wait on the laptop/merge Action (workers do not merge). #3393 (fleet deps -> main) mergeable unknown, not touched.
+- No code this pass (about 10 minutes left in the run; the remaining ~570 scenarios need the Playwright stack per rn-1).
