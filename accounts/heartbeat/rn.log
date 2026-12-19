@@ -42,3 +42,4 @@
 2026-12-19T13:28:02Z rn-6 start app-humaniq
 2026-12-19T13:31:02Z rn-6 end app-humaniq green:yes scenarios:covered 914->902 perf:0 sig:0
 2026-12-19T13:31:02Z rn-6 end run: 3 app lanes, no free app lane left; note: overwrote rc-7's app-buildiq lease once, restored the same minute
+2026-12-19T13:47:00Z rn-3 start
