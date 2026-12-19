@@ -44,6 +44,8 @@ class SystemOperationContextAssertTest extends TestCase {
 	 * A declared system write runs, and runs elevated.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/system-operation-context/spec.md#requirement-a-system-write-declares-itself-and-the-declaration-is-verified-req-swd-001
 	 */
 	public function testADeclaredSystemWriteRunsElevated(): void {
 		$seen = null;

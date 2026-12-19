@@ -21,10 +21,12 @@ failing.
 - **WHEN** a steward requests quality statistics for a register/schema whose objects carry materialised `qualityScore` and `qualityStatus`
 - **THEN** the response MUST include the average `qualityScore`, a count for each of `good`, `fair`, and `poor`, and the total object count
 - **AND** the sum of the three bucket counts MUST equal the total object count
+- @e2e exclude covered by tests/Unit/Service/Quality/QualityStatisticsServiceTest.php::testAverageAndBucketsOverScoredSchema (phpunit)
 
 #### Scenario: Status buckets honour the schema thresholds
 - **WHEN** the schema's `x-openregister-quality` annotation declares `thresholds` `{ good: 0.8, fair: 0.5 }`
 - **THEN** an object scoring `0.9` MUST be counted in `good`, `0.6` in `fair`, and `0.2` in `poor`, matching `QualityScorer::status()`
+- @e2e exclude covered by tests/Unit/Service/Quality/QualityStatisticsServiceTest.php::testStatusBucketsHonourSchemaThresholds (phpunit)
 
 #### Scenario: Score distribution histogram
 - **WHEN** quality statistics are requested

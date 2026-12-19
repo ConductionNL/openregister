@@ -995,6 +995,7 @@ objects — existence is a runtime concern. Validation errors SHALL use the exis
 - **GIVEN** a schema whose `x-openregister-lifecycle` declares a well-formed `graph` block and object-form `initial`
 - **WHEN** the schema is validated
 - **THEN** `LifecycleAnnotationValidator` MUST return no errors
+- @e2e exclude covered by tests/Unit/Service/Lifecycle/LifecycleAnnotationValidatorTest.php::testValidGraphAnnotationPasses (phpunit)
 
 #### Scenario: Invalid allowedMoves is rejected
 @e2e exclude a server-side rule (schema validation refuses an invalid allowedMoves) with no screen of its own; asserted by PHPUnit

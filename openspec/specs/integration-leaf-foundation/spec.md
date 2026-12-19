@@ -92,6 +92,7 @@ admin. A disallowed or unknown fetch MUST return HTTP 404 (no enumeration oracle
 - **GIVEN** a series registered with visibility `public`
 - **WHEN** any caller fetches it
 - **THEN** the chart-ready render contract MUST be returned
+- @e2e exclude covered by tests/Unit/Service/AnalyticsSeriesServiceTest.php::testFetchPublicSeriesReadableByAnyone (phpunit)
 
 #### Scenario: Private series denied to a non-creator
 - **GIVEN** a `private` series created by another user

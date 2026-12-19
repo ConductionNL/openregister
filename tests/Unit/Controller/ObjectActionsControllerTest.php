@@ -243,6 +243,9 @@ class ObjectActionsControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_FORBIDDEN, $this->controller->history('r', 'ticket', 'obj-1')->getStatus());
 	}//end testTheHistoryAnswersTheRunsAndNeedsRead()
 
+	/**
+	 * @spec openspec/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
+	 */
 	public function testASelectionOf250BecomesAPreviewedJob(): void {
 		$ids = array_map(static fn (int $n): string => 't-' . $n, range(1, 250));
 		$this->params(['ids' => $ids, 'inputs' => []]);

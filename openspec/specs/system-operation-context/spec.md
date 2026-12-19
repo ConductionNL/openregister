@@ -31,6 +31,7 @@ nothing logged.
 - **WHEN** it runs
 - **THEN** the system-operation scope SHALL be active for the whole operation
 - **AND** the operation's return value SHALL be handed back unchanged
+- @e2e exclude covered by tests/Unit/Service/SystemOperationContextAssertTest.php::testADeclaredSystemWriteRunsElevated (phpunit)
 
 #### Scenario: a write that did not elevate is refused
 

@@ -136,6 +136,7 @@ accepted. `GET /api/object-actions/{register}/{schema}` SHALL list them.
 - **GIVEN** action `assign-to-me` offered on `bulk`
 - **WHEN** it is run on 250 ids
 - **THEN** the response is 202 with a bulk job whose preview counts 250 members
+- @e2e exclude covered by tests/Unit/Controller/ObjectActionsControllerTest.php::testASelectionOf250BecomesAPreviewedJob (phpunit)
 
 #### Scenario: an action not offered on bulk is refused for a selection
 

@@ -494,6 +494,8 @@ class GenericStoreServiceTest extends TestCase {
 	 * pass for the wrong reason (proving only that everything is rejected).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/apphost-store-plane/spec.md#requirement-every-outbound-registry-url-must-be-ssrf-guarded-and-must-not-follow-redirects
 	 */
 	public function testUnresolvableRegistryHostIsRejectedFailClosed(): void {
 		$this->configure(url: 'https://registry.invalid/');

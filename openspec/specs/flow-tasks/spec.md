@@ -222,6 +222,7 @@ lifecycle rights whatsoever.
 - **WHEN** assignment runs
 - **THEN** the task MUST remain unassigned in the pool
 - **AND** no implicit assignment to requester or system identity MUST occur
+- @e2e exclude covered by tests/Unit/Service/Task/TaskPerformerResolverTest.php::testAStrategyThatFindsNobodyAssignsNobody (phpunit)
 
 ### Requirement: Every lifecycle verb is authorized fail-closed
 

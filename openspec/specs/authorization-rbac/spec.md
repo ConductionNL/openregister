@@ -192,6 +192,7 @@ granted, so that no existing instance loses a working export silently.
 - **GIVEN** a principal holding read but not export on a register
 - **WHEN** they export the list
 - **THEN** the request is refused, naming the export verb
+- @e2e exclude covered by tests/Unit/Service/Export/ExportRightServiceTest.php::testAReaderWhoMayNotTakeTheDataIsRefused (phpunit)
 
 #### Scenario: the API is gated too
 

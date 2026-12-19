@@ -95,6 +95,7 @@ connect). Connect and request timeouts MUST both be 10 seconds.
 - **GIVEN** `registry_url` names a host that does not resolve
 - **WHEN** `search()` is called
 - **THEN** the outcome MUST be `store_unreachable` and no request MUST be issued
+- @e2e exclude covered by tests/Unit/AppHost/Service/GenericStoreServiceTest.php::testUnresolvableRegistryHostIsRejectedFailClosed (phpunit)
 
 #### Scenario: Redirects are refused
 

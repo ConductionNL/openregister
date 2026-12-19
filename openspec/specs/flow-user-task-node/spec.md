@@ -403,6 +403,7 @@ Propagation SHALL NEVER reach a task that carries no run uuid.
 - **WHEN** the first branch's task is completed
 - **THEN** the second branch's task MUST be terminated with a reason naming
   the branch
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowTaskMootnessTest.php::testALosingBranchTakesItsTaskWithIt (phpunit)
 
 #### Scenario: Observing terminality twice terminates once
 

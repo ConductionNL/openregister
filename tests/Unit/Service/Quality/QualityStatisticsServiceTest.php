@@ -121,6 +121,9 @@ class QualityStatisticsServiceTest extends TestCase {
 		$this->stubScopedSchema($schema);
 	}//end stubQualityAnnotation()
 
+	/**
+	 * @spec openspec/specs/mdm-quality-api/spec.md#requirement-schema-scoped-quality-statistics
+	 */
 	public function testAverageAndBucketsOverScoredSchema(): void {
 		$this->stubQualityAnnotation(['thresholds' => ['good' => 0.8, 'fair' => 0.5]]);
 
@@ -144,6 +147,9 @@ class QualityStatisticsServiceTest extends TestCase {
 		$this->assertSame($stats['total'], $bucketSum);
 	}//end testAverageAndBucketsOverScoredSchema()
 
+	/**
+	 * @spec openspec/specs/mdm-quality-api/spec.md#requirement-schema-scoped-quality-statistics
+	 */
 	public function testStatusBucketsHonourSchemaThresholds(): void {
 		$this->stubQualityAnnotation(['thresholds' => ['good' => 0.8, 'fair' => 0.5]]);
 

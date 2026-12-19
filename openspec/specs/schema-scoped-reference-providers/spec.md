@@ -185,6 +185,7 @@ none SHALL render the object's title and its schema name.
 - **GIVEN** a schema declaring a title and two summary properties
 - **WHEN** one of its objects is referenced
 - **THEN** the card shows those three values
+- @e2e exclude covered by tests/Unit/Service/Reference/ReferenceCardFormattingTest.php::testADeclaredCardShowsTheDeclaredFields (phpunit)
 
 #### Scenario: an undeclared schema is dull, not wrong
 

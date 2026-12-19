@@ -189,6 +189,8 @@ class LifecycleAnnotationValidatorTest extends TestCase {
 	/**
 	 * A well-formed graph block with object-form `initial` passes validation
 	 * even though the lifecycle field is a `$ref` with no enum.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-schema-validation-accepts-the-graph-block-and-object-form-initial
 	 */
 	public function testValidGraphAnnotationPasses(): void {
 		$errors = $this->v->validate([
