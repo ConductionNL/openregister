@@ -151,12 +151,15 @@ Write `ANSWER hub-keepiq-passwork-finish-1219 a` or `b` in COORDINATOR-QUEUE.md.
 5. Compare the item and attachment counts in the report with Passwork, and open five items that have attachments. Paste the counts (numbers only, no names) in COORDINATOR-QUEUE.md and a worker ticks 5.2.
 
 ## hub-pipelinq-conduction-crm-1219
+- 2026-12-19 rn-8: two calls for the CRM import (jira-migration#2, crm.py):
+  1. **BKISS SLA terms.** Jira holds none. The importer creates the SLA policy as an inactive draft with one placeholder term (resolution within 5 business days), because pipelinq requires at least one. Fill in the agreed terms in pipelinq before activating it.
+  2. **Customers without an address book entry.** A pipelinq client needs a Nextcloud address book contact, so the import puts the customer name on each lead and ticket (organisation field) and links no client. Once the organisations are in the address book, pipelinq's contact import can link them. 26 of the Tempo accounts used in AQ/BEHEER/BKISS have no customer (internal accounts) and stay empty.
 - 2026-12-19T16:48:44Z ANSWERED 2026-12-19T16:59:07Z on the PR (recorded in 10b). Four mapping questions in jira-migration `10b-crm-mapping.md` (PR jira-migration#2): (1) import all won/lost lead history or only open + won; (2) drop Weight when it equals Value x Chance, or keep it; (3) ISO operational items as pipelinq tickets or a decidesk incident schema; (4) attach the SLA project's tickets to that client's agreement. The lane proceeds with the plan's recommendations meanwhile (full history, Weight in a note, ISO parked, no agreement link).
 
 ## hub-eboekhouden-connector-1219
 - **API credential to create (one per administration):** in e-Boekhouden, go to Beheer → Instellingen → API-token, choose the e-Boekhouden API (REST, not "API/SOAP (oud)"), create a token and keep it safe (it is shown once). Enter it only in integriq's connection settings for "eboekhouden", never in chat or a repo. For task 1.2 a separate **test administration** with its own token is ideal: one mutation of each type 1-7, one relation, one invoice.
 - **Parallel-run checklist:** (1) take the opening balance through shillinq's XAF import; (2) link integriq's eboekhouden connection and run a dry-run pull (no posting); approve the dry-run report; (3) pull daily; (4) the reconciliation report per month must read 0.00 difference on every ledger code; investigate every 'changed at source' and 'sign-rule-unverified' line; (5) after two clean month-ends, stop booking in e-Boekhouden and revoke the API token there.
-- Drafts: integriq#4915 (spec + read-only client/mapping), shillinq#4059 (spec).
+- Drafts: integriq#4915 (spec, read-only client/mapping, broker credential, source template, pull command for shillinq), shillinq#4059 (staging through integriq, sourceRef idempotency, reconciliation service). Still open: the two boards and screens, and the sign rules that wait on your test-administration token.
 
 ## hub-jira-worklogs-humaniq-1219
 - jira-migration#1 (draft): Tempo hours now go to humaniq TimeEntry (dry run over the full dump matches Tempo to 0.01 h; 200-entry local load read back exact). Open questions:

@@ -12,3 +12,5 @@
 2026-12-19T16:56:25Z rn-8 end hub-keepiq-passwork-finish-1219 keepiq#2338 draft: admin section + sync dialog + origin marker + docs + 2 run bugs fixed; integriq#4913 ready; Playwright left
 - 2026-12-19T16:56:51Z rn-8 run-end 35m reason:other: hub lane pushed to a natural stop (keepiq#2338 draft with 1.2/4.2/4.3/5.1, integriq#4913 ready); its last step (4.2 Playwright) needs a full NC stack build that does not fit the ~10 min left, the other free priority-1 lanes are large hub builds, app-buildiq (checked) is leased by rc-2 lanes:hub-keepiq-passwork-finish-1219
 2026-12-19T17:22:14Z rn-8 start
+2026-12-19T18:01:27Z rn-8 end hub-pipelinq-conduction-crm-1219 pipelinq#5404 READY; crm.py on jira-migration#2; local load next
+- 2026-12-19T18:01:38Z rn-8 run-end 40m reason:context-full (one long lane: two repos, a local stack and three load trials; state saved in app-state) lanes:hub-pipelinq-conduction-crm-1219

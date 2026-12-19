@@ -16,3 +16,7 @@
 2026-12-19T14:42:14Z rn-2 start app-thematiq
 2026-12-19T14:53:26Z rn-2 end app-thematiq green:yes scenarios:879->860 perf:0 sig:0
 - 2026-12-19T14:53:51Z rn-2 run-end 14m reason:other: versioniq goals met (floor passes on main); thematiq remaining scenarios need new tests, title matcher below useful precision, repeated tool-call refusals slowed the run lanes:app-versioniq,app-thematiq
+2026-12-19T17:40:01Z rn-2 start
+2026-12-19T17:50:03Z rn-2 end app-filinq green:yes scenarios:395->379 perf:0 sig:0
+2026-12-19T17:52:05Z rn-2 end app-pipelinq green:pending-#5405 scenarios:- perf:0 sig:0
+- 2026-12-19T17:52:05Z rn-2 run-end 17m reason:context-full lanes:app-filinq(#2961 coverage 395->379),app-pipelinq(#5405 main-green)
