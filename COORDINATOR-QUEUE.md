@@ -24378,3 +24378,5 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T09:12:12Z perf-create-n1 HALTED (13 Dec halt, no WORKER= in routine 'cloud lane perf-create-n1 :11 (opus, reine)' trig_011BsncYggmL1noA9AqTfW83; released own expired leases perf-or-create-5xx-under-load and perf-or-create-sequence-late; nothing unpushed, no new work; routine paused enabled:false; lane continues as perf-create in accounts/LANES.tsv)
 - 2026-12-19T09:12Z or-unit-U11 HALTED: no WORKER= in routine prompt; nothing unpushed, no leases held [skip ci]
 - 2026-12-19T09:13:13Z or-mod-lander HALTED (13 Dec halt, no WORKER= in routine 'cloud modularity lander R1 :12 (opus)' trig_01N7eZB7Tirqz4y2JbWQZ7tK; nothing unpushed, no leases held, no landing attempted; this routine still fires, pause it) [skip ci]
+- 2026-12-19T09:14:25Z coordinator (pool merge) MERGED thematiq#3601@c6e0e274 
+- 2026-12-19T09:14:26Z or-n1 HALTED (13 Dec halt, no WORKER= in routine 'cloud lane or-n1 :13 (opus, reine)' trig_01FfNFxqJrxXPqmPmz5nHwhC; nothing unpushed, no leases held, no new work; this routine still fires, pause it)
