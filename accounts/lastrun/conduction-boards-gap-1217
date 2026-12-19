@@ -1,1 +1,1 @@
-2026-12-19T14:44:18Z cx-7 2nd pass: located conduction-PtTickets table head source (CollectionTable utrecht header cell -> thematiq conduction-new table tokens), no code; PRs thematiq#3618 portaliq#4731 #4732 READY
+2026-12-19T14:50:24Z cx-7 thematiq#3618 (fields+edge+table heads) + portaliq#4736 READY, #4731/#4732 merged; next: PtTickets table padding/width, Meld een storing button
