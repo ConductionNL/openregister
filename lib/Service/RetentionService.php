@@ -41,8 +41,8 @@ use OCA\OpenRegister\Service\Archival\InheritedAppraisal;
 use OCA\OpenRegister\Service\Archival\CategoryChange;
 use OCA\OpenRegister\Service\Archival\DestructionListDraft;
 use OCA\OpenRegister\Service\Archival\DestructionListTally;
+use OCA\OpenRegister\Service\Archival\RetentionBlockRules;
 use OCA\OpenRegister\Service\Archival\PendingDestructionLists;
-use DateInterval;
 use DateTime;
 use Exception;
 use OCA\OpenRegister\Service\Archival\HoldStamp;
@@ -81,9 +81,9 @@ class RetentionService implements RetentionServiceInterface {
 	/**
 	 * Why a destruction rule refused an object (destructionRefusalIn()).
 	 */
-	public const REFUSAL_NOT_NOMINATED = 'not_nominated_for_destruction';
-	public const REFUSAL_NOT_LIVE = 'record_not_live';
-	public const REFUSAL_NOT_DUE = 'action_date_not_reached';
+	public const REFUSAL_NOT_NOMINATED = RetentionBlockRules::REFUSAL_NOT_NOMINATED;
+	public const REFUSAL_NOT_LIVE = RetentionBlockRules::REFUSAL_NOT_LIVE;
+	public const REFUSAL_NOT_DUE = RetentionBlockRules::REFUSAL_NOT_DUE;
 	public const REFUSAL_FROZEN = 'record_frozen';
 	public const REFUSAL_LEGAL_HOLD = 'legal_hold';
 	public const REFUSAL_ALREADY_LISTED = 'already_on_a_list';
@@ -125,6 +125,13 @@ class RetentionService implements RetentionServiceInterface {
 	private readonly DestructionListTally $tally;
 
 	/**
+	 * The disposal rules read from a retention block alone.
+	 *
+	 * @var RetentionBlockRules
+	 */
+	private readonly RetentionBlockRules $blockRules;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param RetentionStores $stores The object, schema, register and audit trail mappers.
@@ -151,6 +158,7 @@ class RetentionService implements RetentionServiceInterface {
 		$this->draft        = new DestructionListDraft();
 		$this->categoryChange = new CategoryChange();
 		$this->tally          = new DestructionListTally();
+		$this->blockRules     = new RetentionBlockRules();
 	}//end __construct()
 
 	/**
@@ -662,7 +670,7 @@ class RetentionService implements RetentionServiceInterface {
 		$extensionPeriod ??= $this->defaultExtensionPeriod();
 
 		try {
-			$retention = $this->withExtendedActionDate(retention: $retention, extensionPeriod: $extensionPeriod);
+			$retention = $this->blockRules->withExtendedActionDate(retention: $retention, extensionPeriod: $extensionPeriod);
 			$object->setRetention($retention);
 		} catch (Exception $e) {
 			$this->logExtensionFailure(error: $e);
@@ -694,29 +702,6 @@ class RetentionService implements RetentionServiceInterface {
 
 		return $settings['defaultExtensionPeriod'] ?? 'P1Y';
 	}//end defaultExtensionPeriod()
-
-	/**
-	 * Move the archiefactiedatum on by a period, remembering the original once.
-	 *
-	 * @param array $retention       The record's retention block, with an archiefactiedatum
-	 * @param mixed $extensionPeriod ISO 8601 duration
-	 *
-	 * @return array The retention block with the extended date
-	 *
-	 * @throws Exception When the date or the period cannot be parsed
-	 */
-	private function withExtendedActionDate(array $retention, mixed $extensionPeriod): array {
-		$date = new DateTime($retention['archiefactiedatum']);
-		$date->add(new DateInterval($extensionPeriod));
-		$retention['archiefactiedatum'] = $date->format('Y-m-d');
-
-		// Store original date if not already stored.
-		if (empty($retention['originalArchiefactiedatum']) === true) {
-			$retention['originalArchiefactiedatum'] = $retention['archiefactiedatum'];
-		}
-
-		return $retention;
-	}//end withExtendedActionDate()
 
 	/**
 	 * Visit every object carrying a retention decision, wherever it lives.
@@ -812,7 +797,7 @@ class RetentionService implements RetentionServiceInterface {
 			return self::REFUSAL_NOT_NOMINATED_FOR_ANONYMISING;
 		}
 
-		return ($this->dueAndLiveRefusal(retention: $retention, today: $sweep->today)
+		return ($this->blockRules->dueAndLiveRefusal(retention: $retention, today: $sweep->today)
 			?? $this->objectDestructionRefusal(object: $object, excludeUuids: $sweep->excludeUuids)
 			?? $this->heldBackByAncestor(object: $object));
 	}//end anonymisationRefusalIn()
@@ -850,7 +835,7 @@ class RetentionService implements RetentionServiceInterface {
 		// ancestors it inherits a permanent appraisal from, in that order: the
 		// walk reads other objects, so it runs only for an object that would
 		// otherwise go.
-		return ($this->retentionDestructionRefusal(retention: ($object->getRetention() ?? []), today: $sweep->today)
+		return ($this->blockRules->destructionRefusal(retention: ($object->getRetention() ?? []), today: $sweep->today)
 			?? $this->objectDestructionRefusal(object: $object, excludeUuids: $sweep->excludeUuids)
 			?? $this->heldBackByAncestor(object: $object));
 	}//end destructionRefusalIn()
@@ -868,45 +853,6 @@ class RetentionService implements RetentionServiceInterface {
 	public function heldBackByAncestor(ObjectEntity $object): ?string {
 		return $this->inherited?->holdBack(object: $object);
 	}//end heldBackByAncestor()
-
-	/**
-	 * The first rule on the retention decision itself that refuses destruction.
-	 *
-	 * @param array  $retention The object's retention block.
-	 * @param string $today     Today, as Y-m-d.
-	 *
-	 * @return string|null REFUSAL_NOT_NOMINATED, REFUSAL_NOT_LIVE, REFUSAL_NOT_DUE, or null.
-	 */
-	private function retentionDestructionRefusal(array $retention, string $today): ?string {
-		// Every spelling that means destroy. Matching only the English one
-		// would make every pre-existing record invisible to this sweep, which
-		// is the direction that keeps personal data past its lawful term.
-		if (in_array(($retention['archiefnominatie'] ?? ''), Appraisal::DESTROY_ALIASES, true) === false) {
-			return self::REFUSAL_NOT_NOMINATED;
-		}
-
-		return $this->dueAndLiveRefusal(retention: $retention, today: $today);
-	}//end retentionDestructionRefusal()
-
-	/**
-	 * Whether a nominated record is not live or not due yet, whatever it is nominated for.
-	 *
-	 * @param array  $retention The object's retention block.
-	 * @param string $today     Today, as Y-m-d.
-	 *
-	 * @return string|null REFUSAL_NOT_LIVE, REFUSAL_NOT_DUE, or null.
-	 */
-	private function dueAndLiveRefusal(array $retention, string $today): ?string {
-		if ($this->recordStateIsLive(retention: $retention) === false) {
-			return self::REFUSAL_NOT_LIVE;
-		}
-
-		if ($this->actionDateHasPassed(retention: $retention, today: $today) === false) {
-			return self::REFUSAL_NOT_DUE;
-		}
-
-		return null;
-	}//end dueAndLiveRefusal()
 
 	/**
 	 * The first rule on the object's state that refuses destruction.
@@ -940,46 +886,6 @@ class RetentionService implements RetentionServiceInterface {
 
 		return null;
 	}//end objectDestructionRefusal()
-
-	/**
-	 * Is this record still live, for the purposes of a disposal sweep?
-	 *
-	 * 🔴 AN ABSENT RECORD STATE MEANS LIVE, AND SAYING OTHERWISE FINDS NOTHING.
-	 * Nothing writes `archiefstatus` until something actually happens to a
-	 * record, so the common case carries no state at all. Measured on a live
-	 * instance: a dossiq case resolved through OpenRegister came back as
-	 * `{"appraisal":"retain_permanently","retentionPeriod":"P10Y",`
-	 * `"disposalDate":"2036-09-11T07:22:48+00:00","recordState":null,`
-	 * `"basis":"record"}`, and `recordState` was null for every case measured.
-	 *
-	 * The previous comparison was `in_array($retention['archiefstatus'] ?? '',
-	 * ACTIVE_ALIASES)`. `''` is in no alias list, so every record nothing had
-	 * happened to yet was skipped. Reading the magic tables would have fixed
-	 * where the sweep looks and still returned nothing for the ordinary case.
-	 *
-	 * Same reasoning as the Dutch aliases: being too strict here keeps personal
-	 * data past its lawful term, and it does it in silence. An explicit
-	 * `transferred` or `destroyed`, in any spelling, still excludes, and
-	 * {@see validateNotImmutable()} still runs after this.
-	 *
-	 * This is the SWEEP's reading of the field only. It does not change what
-	 * {@see \OCA\OpenRegister\Service\Archival\ArchivalDecisionResolver} emits:
-	 * null is the honest answer there and consumers render it as a blank.
-	 *
-	 * @param array $retention The object's retention block.
-	 *
-	 * @return bool True when the record is live or has no recorded state yet.
-	 */
-	private function recordStateIsLive(array $retention): bool {
-		$state = ($retention['archiefstatus'] ?? null);
-
-		if ($state === null || (is_string($state) === true && trim($state) === '')) {
-			return true;
-		}
-
-		// Every spelling that means live.
-		return in_array($state, RecordState::ACTIVE_ALIASES, true);
-	}//end recordStateIsLive()
 
 	/**
 	 * Find objects eligible for transfer to an e-Depot.
@@ -1031,46 +937,17 @@ class RetentionService implements RetentionServiceInterface {
 		// Only an EXPLICIT transferred or destroyed state excludes. An absent,
 		// null or empty state means nothing has happened to this record yet,
 		// which is exactly the record an archivist expects to see on a transfer
-		// list; see {@see recordStateIsLive()} for the measurement behind that.
+		// list; see {@see RetentionBlockRules::isLive()} for the measurement behind that.
 		if (in_array(($retention['archiefstatus'] ?? ''), self::IMMUTABLE_STATUSES, true) === true) {
 			return false;
 		}
 
-		if ($this->isDueAndNotHeld(retention: $retention, today: $sweep->today) === false) {
+		if ($this->blockRules->isDueAndNotHeld(retention: $retention, today: $sweep->today) === false) {
 			return false;
 		}
 
 		return (in_array($object->getUuid(), $sweep->excludeUuids, true) === false);
 	}//end isEligibleForTransfer()
-
-	/**
-	 * Whether the action date has passed and no legal hold is active.
-	 *
-	 * @param array  $retention The object's retention block.
-	 * @param string $today     Today, as Y-m-d.
-	 *
-	 * @return bool True when due and not held.
-	 */
-	private function isDueAndNotHeld(array $retention, string $today): bool {
-		if ($this->actionDateHasPassed(retention: $retention, today: $today) === false) {
-			return false;
-		}
-
-		return ((($retention['legalHold'] ?? [])['active'] ?? false) === true) === false;
-	}//end isDueAndNotHeld()
-
-	/**
-	 * Whether the archiefactiedatum is set and not after today.
-	 *
-	 * @param array  $retention The object's retention block.
-	 * @param string $today     Today, as Y-m-d.
-	 *
-	 * @return bool True when the action date has been reached.
-	 */
-	private function actionDateHasPassed(array $retention, string $today): bool {
-		$actiedatum = ($retention['archiefactiedatum'] ?? null);
-		return ($actiedatum === null || $actiedatum > $today) === false;
-	}//end actionDateHasPassed()
 
 	/**
 	 * Get UUIDs of objects already on pending destruction lists.
