@@ -24984,3 +24984,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T17:26Z or-unit-U08 HALTED: no WORKER= in routine prompt (HALT 13 Dec 2026); no unpushed work, no leases held [skip ci]
 - 2026-12-19T17:28:23Z integriq-n1 HALTED (Reine routine :27; 13 Dec halt in force, no WORKER=; no unpushed work, no leases held; routine trig_018HGakV4xx1UhC9bX1CUyRw paused by this run)
 - 2026-12-19T17:28:11Z or-mod-lander HALTED (13 Dec halt in wave5/LANDER.md, no WORKER= in routine trig_0128MFyaDSB8Wqoy5NS964Tv; no leases held, nothing unpushed, nothing landed) [skip ci]
+- 2026-12-19T17:29Z or-unit-U13 interfacing: HALTED (no WORKER= in routine prompt; no unpushed work, no leases) [skip ci]
