@@ -321,7 +321,21 @@ class MagicRbacHandlerIntegrationTest extends TestCase {
 	public function testBuildRbacConditionsSqlNoAuthorization(): void {
 		$schema = $this->createTestSchema();
 
-		$result = $this->rbacHandler->buildRbacConditionsSql((new RbacAccessCall(schema: $schema))->forAction('read'));
+		// A SIGNED-IN caller: since the unmarked-schema default flipped
+		// (rbac-default-authenticated, #13931) an anonymous caller gets nothing
+		// here, which testBuildRbacConditionsSqlNoAuthorizationAnonymous pins.
+		$users = \OC::$server->get(\OCP\IUserManager::class);
+		$session = \OC::$server->get(\OCP\IUserSession::class);
+		$uid = 'rbac-noauth-' . bin2hex(random_bytes(4));
+		$user = $users->createUser($uid, 'Rbac-NoAuth-Pass-123');
+		$session->setUser($user);
+		try {
+			$result = $this->rbacHandler->buildRbacConditionsSql((new RbacAccessCall(schema: $schema))->forAction('read'));
+		} finally {
+			$session->setUser(null);
+			$user->delete();
+		}
+
 		$this->assertIsArray($result);
 		$this->assertArrayHasKey('bypass', $result);
 		$this->assertArrayHasKey('conditions', $result);
@@ -331,6 +345,15 @@ class MagicRbacHandlerIntegrationTest extends TestCase {
 		// here would leak it. See the `private` object scope.
 		$this->assertFalse($result['bypass']);
 		$this->assertStringContainsString('_authorization', implode(' ', $result['conditions']));
+	}
+
+	public function testBuildRbacConditionsSqlNoAuthorizationAnonymous(): void {
+		$schema = $this->createTestSchema();
+
+		// An unmarked schema requires a signed-in caller: the anonymous one is
+		// admitted to no row (openspec/specs/rbac-default-authenticated).
+		$result = $this->rbacHandler->buildRbacConditionsSql((new RbacAccessCall(schema: $schema))->forAction('read'));
+		$this->assertSame(['bypass' => false, 'conditions' => []], $result);
 	}
 
 	public function testBuildRbacConditionsSqlPublicRule(): void {
