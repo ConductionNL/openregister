@@ -1,1 +1,1 @@
-2026-12-19T04:17:19Z cx-5 no change: leased late in the run, released untouched (next: NcTable/NcPagination copies, widget filters, Playwright, live check per insights/3422.md)
+2026-12-19T05:00:02Z cx-6 #3422 column filters sent to the rows listing (17b6329); partial: NcTable/NcPagination copies, Playwright, live check left
