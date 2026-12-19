@@ -1733,3 +1733,4 @@
 2026-12-19T23:16:20Z cx-5 end app-integriq green:yes scenarios:771->739 perf:0 sig:0
 - 2026-12-19T23:16:20Z cx-5 run-end 22m reason:context-full lanes:perf-filinq,app-integriq
 2026-12-19T23:20:00Z cx-3 end conduction-boards-gap-1217 portaliq#4753 READY (PtHome 12/4 -> 9/3)
+2026-12-19T23:24:09Z cx-6 end conduction-boards-gap-1217 portaliq#4754 READY (5 fixes, screenshots on demo)

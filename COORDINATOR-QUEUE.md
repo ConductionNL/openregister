@@ -25377,3 +25377,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T23:22:12Z perf-portaliq (pool rc-7) READY portaliq#4757 (into feature/performance, non-draft): markdown renderer on demand per the 22:50:36Z decision; entry 325,069 B, markdown chunk 89,899 B off the boot path; 158/158 related node specs, eslint/prettier clean
 - 2026-12-19T23:22:38Z conduction-boards-gap-1217 (pool cx-3) READY portaliq#4753 now f16e3036 (supersedes 7c707160; fixes red Hydra gate-122: GreetingBlock today() NLOC 19 > ratchet, now one lead line; + last-login spec regex). Stacked on #4751.
 - 2026-12-19T23:22:56Z cov-unit-n2 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01GakYL4xp8rjTEsode3ePxe; no leases, nothing unpushed, no new work; pause this routine)
+- 2026-12-19T23:24:09Z conduction-boards-gap-1217 (pool cx-6) READY portaliq#4754 now a7e3ae90 (supersedes aa7a94a4: @spec tags only)
