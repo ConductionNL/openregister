@@ -1,1 +1,1 @@
-2026-12-19T15:49:49Z rc-2 app-keepiq coverage 605->597 (3 PRs merged into feature/test-coverage); main green
+2026-12-19T16:54:39Z rc-8 coverage 597->523 on keepiq#2339; fix keepiq#2340 (application vault listing) to main
