@@ -1,1 +1,1 @@
-2026-12-18T16:54:24Z rc-1 portaliq: every open task is a render/live check (laptop/coordinator) or waits on client-plan-order/support-contract/environment-status/organisation-users design questions; nothing buildable in the sandbox
+2026-12-19T04:31:42Z rc-7 portaliq#4668 (draft) +nlPlanOrder block (REQ-CPO-003 page part, order ticket via own createRequest), quote request from the order page (CPO-006), Pakket wijzigen link (CPO-008 done); placing on /bestellen waits on shillinq plans kind; check:specs/build:site green

@@ -27,3 +27,5 @@
 2026-12-19T03:49:51Z rc-4 start
 2026-12-19T03:50:33Z rc-4 end main-green-stackiq nothing changeable (waits on .github#1116)
 2026-12-19T03:51:00Z rc-4 end main-green-openregister no push, CI of #16438 running
+2026-12-19T04:49:41Z rc-4 start
+2026-12-19T04:50:59Z rc-4 end main-green-openregister no push, CI of #16438 in progress; other lanes: cov lanes need a full stack build, not started (budget of this run)

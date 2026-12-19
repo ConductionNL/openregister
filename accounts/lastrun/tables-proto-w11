@@ -1,1 +1,1 @@
-2026-12-19T04:05:38Z cx-3 #3475 partial: step 4 delete drops cards (2baaa4e, tested); import repoint left (needs server checkout for ContextServiceTest); draft ConductionNL/tables#106
+2026-12-19T04:40:28Z rc-7 #3475 partial: import repoint, links-page reader view + editor (add page type, edit cards), live owner/no-access check + screenshots; other page types left; draft ConductionNL/tables#106

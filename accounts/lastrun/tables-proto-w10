@@ -1,1 +1,1 @@
-2026-12-19T04:12:41Z cx-3 #3468 surveyed: api/2 route plan written in the insight (node-scoped routes via findInNode, Link::jsonSerialize + TablesLink missing); no code
+2026-12-19T04:52:17Z rc-8 #3468 partial: Link::jsonSerialize + TablesLink type, delete checks the named row, api/2 list/add/remove routes (LinkOCSController, 4 tests) with openapi.json regenerated, head 7b7112b on proto/3468-object-links (draft tables#94). Next: count route, change note, TS types, removal in the row delete transaction
