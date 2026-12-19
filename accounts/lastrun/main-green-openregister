@@ -1,1 +1,1 @@
-2026-12-19T12:13:47Z rn-1 main-green-openregister webhook ECL done on #16444; EntityRelationMapper WIP branch blocked on component edges
+2026-12-19T12:55:16Z rn-7 #16444 +RegisterMapper ECL fixed (4 lib/Db classes), head 17c698a8; ECL left: EntityRelationMapper

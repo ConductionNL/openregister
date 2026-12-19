@@ -26,3 +26,7 @@
 2026-12-19T11:54:35Z rn-8 end red-pr-b red-pr-b fixed 0, closed 0, withdrawn 0 (portaliq#4711 conflict already resolved by a peer push 7f630c8, now mergeable; my identical resolution not pushed; check:specs green on it)
 2026-12-19T11:57:42Z rn-8 run-end after 2 lanes (thematiq#3607 merged; red-pr-b nothing left); conduction-boards-gap-1217 left free: Docker demo pull does not fit the remaining ~12 min
 2026-12-19T12:15:02Z rn-7 start
+2026-12-19T12:46:30Z rn-3 start
+2026-12-19T12:56:44Z rn-3 end app-planninq green:no (OR enable on NC32/33, newman budgets) scenarios:covered 4 perf:0 sig:0
+2026-12-19T12:55:16Z rn-7 end main-green-openregister RegisterMapper under ECL on #16444 (17c698a8)
+2026-12-19T12:57:59Z rn-7 end cov-map-openregister covered 3330 -> 3325 (#16463 merged into feature/test-coverage)

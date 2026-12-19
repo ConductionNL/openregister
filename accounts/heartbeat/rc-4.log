@@ -36,3 +36,5 @@
 2026-12-19T11:49:58Z rc-4 start
 2026-12-19T11:51:51Z rc-4 end red-pr-b fixed 1, closed 0, withdrawn 0
 2026-12-19T11:53:48Z rc-4 end cov-pw-dossiq no tests (leftovers spec-ahead); earlier: red-pr-b fixed 1 (portaliq#4711 main merged), cov-pw-integriq-2 re-checked blocked, thematiq-css-consolidation skipped (rn-8 just ended it)
+2026-12-19T12:50:00Z rc-4 start
+2026-12-19T12:51:25Z rc-4 end app-integriq green:probably(main CI success; gate-122 unverified) scenarios:not-started perf:0 sig:0

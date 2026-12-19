@@ -1,0 +1,7 @@
+# humaniq (app-humaniq)
+
+## 2026-12-19T12:48:32Z rn-8
+- Goal 1 (green): main 25de5951: CI success. The only red on main is the Release workflow ('unstable / release'), failing every push since at least 17 Dec on a signing secret: "The secret is set but does not contain a '-----BEGIN ... CERTIFICATE-----' line". Not fixable in code; flagged to the coordinator for Ruben. Open PRs into main are only dependabot.
+- Goal 2 (coverage), merged into feature/test-coverage (merge commits): humaniq#1604 (payroll-sepa-netpay-shillinq: 10 scenarios + new test that found the non-month-period errorMessage did not name the period; PayrollNetPayService now quotes it, golden updated), humaniq#1605 (payroll-core-engine: 6 scenarios), humaniq#1606 (hrm-rule-engine: 2 audit exit-code scenarios). 18 scenarios marked, each cited test run green first.
+- Next for goal 2: payroll-sepa-netpay 'Same-instance only, no SEPA XML' (write a source-scan test), 'Instance without shillinq' (occ exit-code test); payroll-core-engine AOW-age case (no test asserts 17,85% / AHK 1556), approved-run refusal via endpoint/occ; hrm-rule-engine evaluator scenarios (shared DecisionTableEvaluator, vacuous pass, missing evaluator fails closed, table-vs-legacy parity): look in tests/Unit/Standards/Checks. Biggest specs left: asset-management 32, hours-leaf 30, humaniq-docudesk-documents 28 (measure with the per-spec count: scenarios without an @e2e line).
+- Note: this run opened 3 coverage PRs into feature/test-coverage (no CI there); next owner: one branch per run.
