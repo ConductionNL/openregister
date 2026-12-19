@@ -24381,3 +24381,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T09:14:25Z coordinator (pool merge) MERGED thematiq#3601@c6e0e274 
 - 2026-12-19T09:14:26Z or-n1 HALTED (13 Dec halt, no WORKER= in routine 'cloud lane or-n1 :13 (opus, reine)' trig_01FfNFxqJrxXPqmPmz5nHwhC; nothing unpushed, no leases held, no new work; this routine still fires, pause it)
 - 2026-12-19T09:15:01Z or-unit-U07 HALTED (13 Dec halt, no WORKER= in routine 'cloud unit lane U07 size-service :14 (opus)' trig_01D6aAnb8j7SvwCRoAaes6ST; nothing unpushed, no leases held, no new work; this routine still fires, pause it) [skip ci]
+- 2026-12-19T09:17:54Z stackiq-import-active-1219 (pool cx-4) READY stackiq#2845 stackiq-import-active-1219 new unpaused probe -> active, paused -> planned, existing status kept; spec REQ-EUP-003 + 2 scenarios; full unit 5570 OK. Release with the next stackiq beta.
