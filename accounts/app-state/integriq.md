@@ -76,3 +76,10 @@
 - Linked on existing tests: action-authorization 3, intake-channels 2, source-management 2, execution-trace 1, environments-and-promotion 3, flow-orchestration 3, registry-field-source 5, fsc-connectivity 7, idp-broker-configuration 3, digid-eherkenning 1.
 - Goal 3 (only the L geometry item left) and goal 4 not started. Local report-mode run of the maintainability check: 28 of 34 checks met; misses are php unit size, php parameter counts (constructors with many injected params, e.g. EndpointService 34, FlowNodeListener 22), vue duplication, php component independence. Not fixable in one run; parameter count above 6 is the smallest gap.
 - Next: remaining partials in the 21:04Z and 19:21Z notes; idp (missing secret names role, EH3 envelope trust, incomplete registration) and digid have more; synchronization-files streaming scenarios have no test in this repo.
+
+## 2026-12-19T22:3xZ rn-6 (sonnet) app-integriq run
+- Goal 1: main 4a81b4e0 CI/Release/Container/Spec Validation all success. #4919 and #4900 are closed; #4918 clean, #4888/#4884 unknown mergeable_state (not touched).
+- Goal 2: pushed 3 commits onto integriq#4918 (feature/cov-integriq-cx5-20261219 -> feature/test-coverage, still non-draft, not merged by me): 4 scenarios linked, gate-19 uncovered 775 -> 771 (batch-of-a-larger-file, single-object source, endpoint without anonymousRateLimit, send decision honours the table). Each mutation-checked. Baseline tests/Unit 14228 OK (10 skipped) before the links.
+- Candidate finder that worked: token-Jaccard >= 0.3 of scenario title vs test method name (all uncovered scenarios of a spec list), then show THEN next to the test body. Roughly 1 in 6 is a full match now. Still partial: retired opt-out schema (repair step not asserted), rotated key (seam read only), script credential (header the script adds), fixed-filter id fetch (guard unit only).
+- Setup trap: composer-local route needs phpstan removed from BOTH composer-local.json and composer-local.lock (python json edit), then --prefer-dist.
+- Goals 3 and 4 not started by me.
