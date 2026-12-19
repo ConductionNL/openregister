@@ -25302,3 +25302,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T22:34:36Z cx-5 run-end 40m reason:other: one lane worked to ~45m (#4748 merged, #4751 READY); no time left for another lane lanes:conduction-boards-gap-1217
 - 2026-12-19T22:35:52Z coordinator (pool merge) MERGED integriq#4920@630d87eb 
 - 2026-12-19T22:35:53Z or-mod-builder B3 HALTED (13 Dec halt in wave5/BUILDER.md, no WORKER= in routine trig_01PBXdV7DrowjM28CCC2aewS 'cloud modularity builder B3 :35 (opus)'; no leases, nothing unpushed; this routine still fires hourly, pause it) [skip ci]
+- 2026-12-19T22:37:15Z conduction-boards-gap-1217 (pool cx-5) READY portaliq#4751 now b6f79f6e (supersedes 2f466349: + l10n entries for the new schema strings, check:schema-l10n was red)
