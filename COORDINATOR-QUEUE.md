@@ -25287,3 +25287,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T22:26Z or-mod-lander HALTED: LANDER.md halt (13 Dec) in force, routine trig_01Jk3WbwmWHssk3s7iYFwdxb has no WORKER=; nothing landed, no unpushed work, no leases held [skip ci]
 - 2026-12-19T22:26:10Z or-mod-builder B2 HALTED: 13 Dec halt still at top of wave5/BUILDER.md, routine trig_01CYYUvyfpPNiKKYs7UUxGtM 'cloud modularity builder B2 :25 (opus)' has no WORKER=; fresh container, nothing unpushed, no leases held, no work done; routine still fires hourly, pause it [skip ci]
 - 2026-12-19T22:26Z or-unit-U08 HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
+- 2026-12-19T22:27Z or-mod-builder B2 HALTED: no WORKER= in routine prompt (trig_01XrjavuqJTedHLX5hFAWkqF); no unpushed work, no leases held [skip ci]
