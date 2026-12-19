@@ -28,3 +28,8 @@
 - decidiq#3097 (MERGED into feature/refactoring 13:15Z, 94a3c022): StepDownScheduleDocument::html split into four steps (56 -> 14 lines, complexity 9 -> 3). Promote after #3095, which tags its controller for psalm.
 - Largest PHP units now (lizard): MigrateLegacyTemplatesToDecisionTemplate::migrateSchema 71, ApprovalRouteConclusionAnnouncer::announceRun 62, UrgencyDeclarationService::declare 60, MigrateQuestionsToAgendaItems::migrateAll 60. Highest complexity: UrgencyTriggerGuard::mayTrigger 11 (a split was built and reverted: psalm flags the new private methods until its entry point is tagged).
 - feature/refactoring is behind main and its psalm baseline is stale (174 errors locally), so check psalm in a worktree of main with your file copied in.
+
+## 2026-12-19T13:36:36Z cx-8
+
+### Goal 1, main green
+- decidiq#3095 was red only on Hydra Gates (gate-7 no-admin-idor 6 methods, gate-46 spec-anchor 9 tags / 2 targets; the push run on main skips Hydra Gates, so main shows only psalm). Pushed 9b4619c6 onto feature/fix-main-green-decidiq-20261219: gate-46 = tests/Stubs/Kernel/Contracts/{NotificationPreferencesInterface,PreferenceAddress,PreferenceWrite}.php cited OpenRegister's notificatie-engine spec, now '@spec exclude' naming REQ-NRG-002/003; gate-7 = reason-bearing @no-admin-idor-exempt on AnnotationController::counts/destroyOwn (AnnotationService filters by the session uid: canRead per row, deleteOwn) and ApiController::index/show/create/update (OpenRegister ObjectService find/findAll/saveObject default _rbac=true, _multitenancy=true; verified in openregister main lib/Service/ObjectService.php). Both checkers clean locally (hydra-gates main). CI re-running; if Hydra Gates goes green, #3095 is ready (already non-draft).

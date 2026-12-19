@@ -1432,3 +1432,6 @@
 2026-12-19T13:31:57Z cx-6 end app-learniq green:yes (0 reds) scenarios:1052->753 linked (learniq#3494, waits on merge) +6 unit classes perf:0 sig:0
 2026-12-19T13:33:09Z cx-2 start
 2026-12-19T13:33:32Z cx-8 end launchpad-budget-red-1219 launchpad#4506 draft, budget lead logged
+2026-12-19T13:36:02Z cx-5 end app-pipelinq green:yes scenarios:covered+excluded 1645->1934 (uncovered 3067->2778) perf:0 done sig:0 units
+2026-12-19T13:39:59Z cx-3 start
+2026-12-19T13:45:56Z cx-7 end app-openregister green:no (#16464 fixes PHPUnit shard timeout; 15 e2e reds left) scenarios:covered +3 (#16465) perf:0 sig:0 units; merge of #16465 refused by auto mode

@@ -819,3 +819,10 @@
 2026-12-19T13:21:14Z rc-5 start app-filinq
 2026-12-19T13:25:53Z rc-5 end app-filinq green:n/a scenarios:covered 720->716 (+42 waiting in #2948) perf:0 sig:0
 2026-12-19T13:27:07Z rc-1 start
+2026-12-19T13:37:29Z rc-1 end app-keepiq green:yes scenarios:covered 729->719 perf:0 sig:0
+2026-12-19T13:35:49Z rc-7 end app-buildiq green:no (#2482 open, waits merge) scenarios:covered 766->642 uncovered perf:0 sig:0 units
+2026-12-19T13:39:35Z rc-7 end app-stackiq green:yes (rc-5, not re-checked) scenarios:covered 354->352 uncovered perf:0 sig:0 units
+2026-12-19T13:42:53Z rc-1 end app-keepiq green:yes scenarios:covered 729->706 perf:0 sig:0
+2026-12-19T13:41:45Z rc-3 start
+2026-12-19T13:42:02Z rc-7 end app-filinq green:not checked scenarios:covered 716->712 uncovered perf:0 sig:0 units
+2026-12-19T13:43:13Z rc-7 end app-filinq green:not checked scenarios:covered 712->710 uncovered perf:0 sig:0 units (run total: buildiq 766->642, stackiq 354->352, filinq 716->710)
