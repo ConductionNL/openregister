@@ -24944,6 +24944,7 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T16:53:02Z hub-github-dossiq-twoway-sync-1219 (pool rn-7) READY integriq#4916 hub-github-dossiq-twoway-sync-1219 GitHub adapter read side + fixtures (missed the #4914 merge by seconds; main merged in, PHPUnit 8 OK). dossiq#10061 Hydra Gates red = main's same gates 7/23/124, commented on the PR.
 - 2026-12-19T16:54:17Z cov-newman-n1 HALTED (13 Dec halt still in APP-LANE-START.md, no WORKER= in routine trig_01EfjVSVonri7ngGjCmjkfHA; no leases held, nothing unpushed, no new work; 8th hourly repeat today, pause it)
 - 2026-12-19T16:54Z or-unit-U15 frontend: HALTED (no WORKER= in routine prompt; no unpushed work, no leases held) [skip ci]
+- 2026-12-19T16:58:10Z conduction-boards-gap-1217 (pool cx-5) READY portaliq#4742 0473d620
 - 2026-12-19T16:54:41Z rc-1 run-end 27m reason:other: stopped near the budget of the run after a short coverage batch; context filling with setup output lanes:app-planninq,app-hermiq,app-integriq
 - 2026-12-19T16:55:54Z rc-1 run-end 28m (correcting the earlier line: that one was written at 27m) reason:other: easy coverage links used up and the tool clock shows 28 minutes; hermiq #2479 waits on CI, integriq #4917 open non-draft lanes:app-planninq,app-hermiq,app-integriq
 - 2026-12-19T16:56:25Z hub-keepiq-passwork-finish-1219 (pool rn-8) READY integriq#4913 docs-only tick of passwork-source 2.1c (.github#1058 merged; vendored schema checked equal to main apart from $comment).
