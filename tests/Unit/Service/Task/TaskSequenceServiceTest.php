@@ -209,6 +209,9 @@ class TaskSequenceServiceTest extends TestCase {
 		self::assertSame(['order' => 1, 'role' => 'clerks'], $this->imported[0]['templateSnapshot']);
 	}//end testAPositionTaskWithoutADeclaredSetCarriesThePositionUnchanged()
 
+	/**
+	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-is-an-ordered-task-sequence-with-one-position-enabled-at-a-time
+	 */
 	public function testAnApprovingDecisionEnablesTheNextPositionInTheSameCall(): void {
 		$sequence = $this->runningSequence();
 		$this->taskReader->method('findBySequence')->willReturn(

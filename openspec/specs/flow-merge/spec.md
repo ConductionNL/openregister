@@ -42,6 +42,7 @@ A keyed mode with no `key`, or an unknown mode, SHALL be refused at save time.
 - **GIVEN** two items with the same key carrying different fields
 - **WHEN** merged by that key
 - **THEN** one item results, carrying both fields
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/MergeNodeTest.php::testMergeByKeyGroupsAndEnriches (phpunit)
 
 ### Requirement: Loop batches an item list (REQ-FM-003)
 

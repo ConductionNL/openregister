@@ -70,6 +70,7 @@ Processes and reaches the client through the Kernel contract
 - **WHEN** two items with names Ada and Bob arrive
 - **THEN** the tool is called twice, with `query` Ada and Bob
 - **AND** each item carries the tool's answer under `mcp`
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/McpClientNodeTest.php::testEachItemCallsTheToolWithItsOwnArgumentsAndCarriesTheAnswer (phpunit)
 
 #### Scenario: A tool error fails the item unless the step keeps going
 

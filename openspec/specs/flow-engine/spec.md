@@ -1950,6 +1950,7 @@ operands decided the verdict.
 - **GIVEN** a rule declaring that it requires a prior value, attached to a create trigger
 - **WHEN** the schema is saved
 - **THEN** the save fails naming the rule
+- @e2e exclude covered by tests/Unit/Service/Rules/NamedConditionTest.php::testARuleNeedingABeforeValueCannotBeAttachedToACreate (phpunit)
 
 ### Requirement: A condition compares a date to now, in calendar or business units (REQ-RCT-003)
 

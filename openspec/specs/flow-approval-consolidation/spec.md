@@ -54,6 +54,7 @@ re-opened. A further attempt at the same approval SHALL open a NEW sequence.
 - **WHEN** that task is completed with an approving outcome
 - **THEN** the second position MUST be enabled before the completing request returns
 - **AND** the third position MUST still not be enabled
+- @e2e exclude covered by tests/Unit/Service/Task/TaskSequenceServiceTest.php::testAnApprovingDecisionEnablesTheNextPositionInTheSameCall (phpunit)
 
 #### Scenario: The last approving decision completes the sequence
 
