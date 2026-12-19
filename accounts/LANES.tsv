@@ -441,23 +441,23 @@ remaining-work-cov	2	app-lanes/prompts/remaining-work.md	LANE=remaining-work-cov
 # replaced by app-* lanes (Ruben 19 Dec) cov-map-planninq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-planninq REPO=planninq	opus
 remaining-work-perf-claims	2	app-lanes/prompts/remaining-work.md	LANE=remaining-work-perf-claims PART=perf NOTE="Follow-up from accounts/remaining-work/perf.md: pair each open TAKEN claim line with its later closing line (same lane, later time, closes the TAKEN line) and tick it with (closed by <line time>, 19 Dec). Update perf.md and perf.json with the new open count."	opus
 or-notify-exclude-actor	5	app-lanes/prompts/or-notify-exclude-actor.md	LANE=or-notify-exclude-actor	any
-app-openregister	3	app-lanes/prompts/app-owner.md	LANE=app-openregister REPO=openregister	opus
-app-opencatalogi	3	app-lanes/prompts/app-owner.md	LANE=app-opencatalogi REPO=opencatalogi	opus
-app-integriq	3	app-lanes/prompts/app-owner.md	LANE=app-integriq REPO=integriq	opus
-app-filinq	3	app-lanes/prompts/app-owner.md	LANE=app-filinq REPO=filinq	opus
-app-thematiq	3	app-lanes/prompts/app-owner.md	LANE=app-thematiq REPO=thematiq	opus
-app-launchpad	3	app-lanes/prompts/app-owner.md	LANE=app-launchpad REPO=launchpad	opus
-app-stackiq	3	app-lanes/prompts/app-owner.md	LANE=app-stackiq REPO=stackiq	opus
-app-larpinq	3	app-lanes/prompts/app-owner.md	LANE=app-larpinq REPO=larpinq	opus
-app-dossiq	3	app-lanes/prompts/app-owner.md	LANE=app-dossiq REPO=dossiq	opus
-app-pipelinq	3	app-lanes/prompts/app-owner.md	LANE=app-pipelinq REPO=pipelinq	opus
-app-shillinq	3	app-lanes/prompts/app-owner.md	LANE=app-shillinq REPO=shillinq	opus
-app-learniq	3	app-lanes/prompts/app-owner.md	LANE=app-learniq REPO=learniq	opus
-app-portaliq	3	app-lanes/prompts/app-owner.md	LANE=app-portaliq REPO=portaliq	opus
-app-decidiq	3	app-lanes/prompts/app-owner.md	LANE=app-decidiq REPO=decidiq	opus
-app-buildiq	3	app-lanes/prompts/app-owner.md	LANE=app-buildiq REPO=buildiq	opus
-app-keepiq	3	app-lanes/prompts/app-owner.md	LANE=app-keepiq REPO=keepiq	opus
-app-hermiq	3	app-lanes/prompts/app-owner.md	LANE=app-hermiq REPO=hermiq	opus
-app-humaniq	3	app-lanes/prompts/app-owner.md	LANE=app-humaniq REPO=humaniq	opus
-app-versioniq	3	app-lanes/prompts/app-owner.md	LANE=app-versioniq REPO=versioniq	opus
-app-planninq	3	app-lanes/prompts/app-owner.md	LANE=app-planninq REPO=planninq	opus
+app-openregister	3	app-lanes/prompts/app-owner.md	LANE=app-openregister REPO=openregister	any
+app-opencatalogi	3	app-lanes/prompts/app-owner.md	LANE=app-opencatalogi REPO=opencatalogi	any
+app-integriq	3	app-lanes/prompts/app-owner.md	LANE=app-integriq REPO=integriq	any
+app-filinq	3	app-lanes/prompts/app-owner.md	LANE=app-filinq REPO=filinq	any
+app-thematiq	3	app-lanes/prompts/app-owner.md	LANE=app-thematiq REPO=thematiq	any
+app-launchpad	3	app-lanes/prompts/app-owner.md	LANE=app-launchpad REPO=launchpad	any
+app-stackiq	3	app-lanes/prompts/app-owner.md	LANE=app-stackiq REPO=stackiq	any
+app-larpinq	3	app-lanes/prompts/app-owner.md	LANE=app-larpinq REPO=larpinq	any
+app-dossiq	3	app-lanes/prompts/app-owner.md	LANE=app-dossiq REPO=dossiq	any
+app-pipelinq	3	app-lanes/prompts/app-owner.md	LANE=app-pipelinq REPO=pipelinq	any
+app-shillinq	3	app-lanes/prompts/app-owner.md	LANE=app-shillinq REPO=shillinq	any
+app-learniq	3	app-lanes/prompts/app-owner.md	LANE=app-learniq REPO=learniq	any
+app-portaliq	3	app-lanes/prompts/app-owner.md	LANE=app-portaliq REPO=portaliq	any
+app-decidiq	3	app-lanes/prompts/app-owner.md	LANE=app-decidiq REPO=decidiq	any
+app-buildiq	3	app-lanes/prompts/app-owner.md	LANE=app-buildiq REPO=buildiq	any
+app-keepiq	3	app-lanes/prompts/app-owner.md	LANE=app-keepiq REPO=keepiq	any
+app-hermiq	3	app-lanes/prompts/app-owner.md	LANE=app-hermiq REPO=hermiq	any
+app-humaniq	3	app-lanes/prompts/app-owner.md	LANE=app-humaniq REPO=humaniq	any
+app-versioniq	3	app-lanes/prompts/app-owner.md	LANE=app-versioniq REPO=versioniq	any
+app-planninq	3	app-lanes/prompts/app-owner.md	LANE=app-planninq REPO=planninq	any
