@@ -1,1 +1,1 @@
-2026-12-19T19:24:10Z cx-4 integriq#4915 3.3+4.1 ticked (e2e green on stack, pullState declared); shillinq#4059 reconciliation e2e written, red on empty period select
+2026-12-19T19:56:18Z cx-1 shillinq#4059 e2e green + archived (READY); integriq credential path settled; waits on Ruben for 1.2

@@ -743,3 +743,5 @@
 - 2026-12-19T19:22:22Z rc-3 run-end 42m reason:goal-done-next-app-taken (coverage is open-ended for keepiq: 411 left, mostly mobile and device scenarios; PR #2342 is waiting for the merge round and the next owner continues from app-state; stopping at the 45 minute mark with context still available) lanes:app-keepiq (openregister was taken by rn-2 in the lease race)
 - 2026-12-19T19:22:31Z rc-3 run-end-correction reason:other: stopped at 42m, 3 minutes short of the 45 minute mark, because the remaining keepiq scenarios each need a longer read than the time left; no other app lane was started
 2026-12-19T19:41:05Z rc-3 start
+- 2026-12-19T19:58:11Z rc-3 checkpoint app-hermiq coverage 826->670 (PR #2480 branch), continuing
+- 2026-12-19T20:16:01Z rc-3 app-hermiq coverage 826->554 (PR #2480 branch), notes saved
