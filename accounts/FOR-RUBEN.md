@@ -114,3 +114,4 @@ From accounts/build-blockers.md (lane build-blockers, pool rn-8, 2026-12-19T10:4
 - 2026-12-19T12:51:41Z DONE: pre-pool routine 'cloud unit lane U10 complexity :50 (opus)' trig_01HhrnBziaKXudLVxrCfPHQJ (reine, :50) paused by its own halted run (answers the 2026-12-19T09:51:36Z line above). [skip ci]
 - 2026-12-19T14:42:45Z DONE: pre-pool routine 'cloud unit lane U14 interfacing :41 (opus)' trig_01MCQu6h7jUtM62CG8PonR4N (reine, :41) paused by its own halted run (answers the COORDINATOR-QUEUE lines asking to pause it). [skip ci]
 - 2026-12-19T14:54:16Z pre-pool routine cov-newman-n1 trig_01EfjVSVonri7ngGjCmjkfHA ('cloud lane cov-newman-n1 :53 (opus, reine)', :53) still fires hourly and only logs HALTED (6 runs today 09:53Z-14:53Z). Pause it on its account to save tokens; nothing waits on it.
+- 2026-12-19T15:12:37Z DONE: pre-pool routine 'cloud unit lane U11 complexity :11 (opus)' trig_01TLW5ATbh9VDpDqbs2Tks1p (reine, :11) paused by its own halted run. [skip ci]
