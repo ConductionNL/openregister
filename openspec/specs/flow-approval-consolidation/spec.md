@@ -93,6 +93,7 @@ re-opened. A further attempt at the same approval SHALL open a NEW sequence.
 - **GIVEN** a running sequence whose template declares `approvingOutcomes: ["approved", "rejected"]`
 - **WHEN** the enabled task is completed with outcome `rejected` and a comment
 - **THEN** the sequence MUST become terminal as rejected
+- @e2e exclude covered by tests/Unit/Service/Task/TaskSequenceServiceTest.php::testARejectingOutcomeInADeclaredSetStillRejects (phpunit)
 
 ### Requirement: A rejection terminates the sequence and every task it still owns
 
@@ -445,6 +446,7 @@ declared approving set onto every position task it provisions.
 - **GIVEN** an approving decision that has already been consumed by the work it authorized
 - **WHEN** a later run attempts to rely on the same approval
 - **THEN** the attempt MUST be refused
+- @e2e exclude covered by tests/Unit/Service/Task/TaskSequenceLifecycleVerbsTest.php::testAConsumedApprovalCannotAuthorizeTwice (phpunit)
 
 #### Scenario: An undecided completion cannot be consumed
 
@@ -645,9 +647,11 @@ An `approvers` entry of `x-openregister-approval-chains` MAY carry `form` in the
 - **GIVEN** an open approval task created with a form of two fields
 - **WHEN** the chain's position form is changed to one field
 - **THEN** the open task still presents two fields, and the next approval request presents one
+- @e2e exclude covered by tests/Unit/Service/Task/ApprovalPositionFormTest.php::testAnOpenTaskKeepsItsForm (phpunit)
 
 #### Scenario: a position without a form is unchanged
 
 - **GIVEN** a chain whose positions carry no `form`
 - **WHEN** an approval is requested
 - **THEN** the created tasks carry no `metadata.form`, as before
+- @e2e exclude covered by tests/Unit/Service/Task/ApprovalPositionFormTest.php::testAPositionWithoutAFormIsUnchanged (phpunit)

@@ -469,6 +469,9 @@ class ObjectWriteNodeTest extends TestCase {
 		return (array)$payload;
 	}//end payloadFor()
 
+	/**
+	 * @spec openspec/specs/flow-object-write-node/spec.md#requirement-field-values-are-templated-from-the-item-req-own-006
+	 */
 	public function testADottedPathIsSubstituted(): void {
 		$payload = $this->payloadFor(['title' => '{{contact.name}}'], ['contact' => ['name' => 'Alpha']]);
 
@@ -476,6 +479,9 @@ class ObjectWriteNodeTest extends TestCase {
 
 	}//end testADottedPathIsSubstituted()
 
+	/**
+	 * @spec openspec/specs/flow-object-write-node/spec.md#requirement-field-values-are-templated-from-the-item-req-own-006
+	 */
 	public function testAWholeValueTemplateKeepsItsType(): void {
 		$payload = $this->payloadFor(
 			['tags' => '{{tags}}', 'count' => '{{count}}', 'flag' => '{{flag}}'],
@@ -488,6 +494,9 @@ class ObjectWriteNodeTest extends TestCase {
 
 	}//end testAWholeValueTemplateKeepsItsType()
 
+	/**
+	 * @spec openspec/specs/flow-object-write-node/spec.md#requirement-field-values-are-templated-from-the-item-req-own-006
+	 */
 	public function testALiteralValueIsPassedThrough(): void {
 		$payload = $this->payloadFor(
 			['source' => 'hydra-console', 'weight' => 3, 'nested' => ['a' => 1], 'cleared' => null],
@@ -689,6 +698,9 @@ class ObjectWriteNodeTest extends TestCase {
 
 	// ── Upsert and replace (REQ-OWN-002, REQ-OWN-005) ───────────────────
 
+	/**
+	 * @spec openspec/specs/flow-object-write-node/spec.md#requirement-the-node-writes-one-object-per-item-req-own-002
+	 */
 	public function testUpsertInsertsWhenNothingMatches(): void {
 		$this->tableOf([]);
 		$this->objects->expects($this->never())->method('patchObject');
@@ -1161,6 +1173,9 @@ class ObjectWriteNodeTest extends TestCase {
 
 	}//end testADeleteMatchingNothingErrorsByDefault()
 
+	/**
+	 * @spec openspec/specs/flow-object-write-node/spec.md#requirement-the-saved-object-is-merged-back-into-the-output-item-req-own-007
+	 */
 	public function testASkippedDeleteIsDistinguishableFromAPerformedOne(): void {
 		$this->tableOf([]);
 		$this->objects->expects($this->never())->method('deleteObject');
@@ -1336,6 +1351,9 @@ class ObjectWriteNodeTest extends TestCase {
 
 	}//end testASkippedDeleteAlsoCarriesTheOutputKey()
 
+	/**
+	 * @spec openspec/specs/flow-object-write-node/spec.md#requirement-deletion-is-offered-and-guarded-req-own-012
+	 */
 	public function testAnAmbiguousDeleteMatchFailsRatherThanChoosing(): void {
 		$this->tableOf(
 			[

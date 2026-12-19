@@ -97,6 +97,7 @@ writes one execution may perform.
 - **AND** no object in the target register/schema has that `sourceId`
 - **WHEN** the step executes
 - **THEN** a new object is created
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/ObjectWriteNodeTest.php::testUpsertInsertsWhenNothingMatches (phpunit)
 
 #### Scenario: Upsert updates when a match exists
 
@@ -269,6 +270,7 @@ so a match key can be built from the item exactly as a field can.
 - **AND** a mapping `{"title": "{{contact.name}}"}`
 - **WHEN** the step executes
 - **THEN** the payload's `title` is `"Alpha"`
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/ObjectWriteNodeTest.php::testADottedPathIsSubstituted (phpunit)
 
 #### Scenario: A whole-value template keeps its type
 
@@ -276,12 +278,14 @@ so a match key can be built from the item exactly as a field can.
 - **AND** a mapping `{"tags": "{{tags}}"}`
 - **WHEN** the step executes
 - **THEN** the payload's `tags` is the array `["a", "b"]`, not its string form
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/ObjectWriteNodeTest.php::testAWholeValueTemplateKeepsItsType (phpunit)
 
 #### Scenario: A literal value is passed through
 
 - **GIVEN** a mapping `{"source": "hydra-console"}`
 - **WHEN** the step executes
 - **THEN** the payload's `source` is `"hydra-console"`
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/ObjectWriteNodeTest.php::testALiteralValueIsPassedThrough (phpunit)
 
 ### Requirement: The saved object is merged back into the output item (REQ-OWN-007)
 
@@ -321,6 +325,7 @@ unchanged.
   resolves to nothing
 - **WHEN** the step executes
 - **THEN** the output item's `json` carries `deleted: false`
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/ObjectWriteNodeTest.php::testASkippedDeleteIsDistinguishableFromAPerformedOne (phpunit)
 
 #### Scenario: Provenance is preserved
 
@@ -559,6 +564,7 @@ saves do.
 - **WHEN** the step executes
 - **THEN** the item fails with an error naming the match count
 - **AND** none of the three objects is deleted
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/ObjectWriteNodeTest.php::testAnAmbiguousDeleteMatchFailsRatherThanChoosing (phpunit)
 
 #### Scenario: A delete matching nothing errors by default
 

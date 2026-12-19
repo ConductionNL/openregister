@@ -215,6 +215,9 @@ class TaskSequenceLifecycleVerbsTest extends TestCase {
 		self::assertNotSame('', (string)$consumed->getMetadata()['consumedAt']);
 	}//end testConsumeRecordsTheConsumptionOnce()
 
+	/**
+	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-a-human-in-the-loop-semantic-is-not-retired-until-it-has-a-named-home
+	 */
 	public function testAConsumedApprovalCannotAuthorizeTwice(): void {
 		$this->tasks->method('findByUuid')->willReturn(
 			$this->task(Task::STATE_COMPLETED, 'approved', metadata: ['consumedAt' => '2026-09-01T10:00:00+02:00', 'consumedBy' => 'sync-run:s-1'])

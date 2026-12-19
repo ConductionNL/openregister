@@ -502,6 +502,9 @@ class TaskSequenceServiceTest extends TestCase {
 		self::assertSame(TaskSequence::STATUS_RUNNING, $sequence->getStatus());
 	}//end testADeclaredSetWithoutUsableEntriesFallsBackToTheDefault()
 
+	/**
+	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-is-an-ordered-task-sequence-with-one-position-enabled-at-a-time
+	 */
 	public function testARejectingOutcomeInADeclaredSetStillRejects(): void {
 		$template = $this->template();
 		$template['approvingOutcomes'] = ['approved', 'rejected'];

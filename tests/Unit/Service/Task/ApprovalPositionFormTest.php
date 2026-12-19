@@ -312,6 +312,9 @@ final class ApprovalPositionFormTest extends TestCase {
 		$this->provision(service: $this->sequences(), schema: $this->schema(forms: [['kind' => 'fields', 'fields' => [['name' => 'besluitnummer']]]]));
 	}//end testATaskFormThatCannotBeRenderedIsRefusedOnImport()
 
+	/**
+	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
+	 */
 	public function testAnOpenTaskKeepsItsForm(): void {
 		$service = $this->sequences();
 		$this->provision(service: $service, schema: $this->schema(forms: [['kind' => 'fields', 'fields' => ['goedgekeurdBedrag*', 'voorwaarde']]]));
@@ -324,6 +327,9 @@ final class ApprovalPositionFormTest extends TestCase {
 		self::assertNotSame($this->inserted[0]->getTemplateVersion(), $this->inserted[1]->getTemplateVersion());
 	}//end testAnOpenTaskKeepsItsForm()
 
+	/**
+	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
+	 */
 	public function testAPositionWithoutAFormIsUnchanged(): void {
 		$this->provision(service: $this->sequences(), schema: $this->schema(forms: [null, null]));
 
