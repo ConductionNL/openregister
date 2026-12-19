@@ -24945,3 +24945,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T16:54:17Z cov-newman-n1 HALTED (13 Dec halt still in APP-LANE-START.md, no WORKER= in routine trig_01EfjVSVonri7ngGjCmjkfHA; no leases held, nothing unpushed, no new work; 8th hourly repeat today, pause it)
 - 2026-12-19T16:54Z or-unit-U15 frontend: HALTED (no WORKER= in routine prompt; no unpushed work, no leases held) [skip ci]
 - 2026-12-19T16:54:41Z rc-1 run-end 27m reason:other: stopped near the budget of the run after a short coverage batch; context filling with setup output lanes:app-planninq,app-hermiq,app-integriq
+- 2026-12-19T16:55:54Z rc-1 run-end 28m (correcting the earlier line: that one was written at 27m) reason:other: easy coverage links used up and the tool clock shows 28 minutes; hermiq #2479 waits on CI, integriq #4917 open non-draft lanes:app-planninq,app-hermiq,app-integriq
