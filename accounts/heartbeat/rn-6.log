@@ -17,3 +17,5 @@
 2026-12-19T21:26:15Z rn-6 end app-larpinq green:yes scenarios:unchanged perf:0 sig:30 units
 - 2026-12-19T21:26:15Z rn-6 run-end 20m reason:other: larpinq goal 4 batch finished and verified, next splits need new classes lanes:app-larpinq
 2026-12-19T22:07:54Z rn-6 start
+2026-12-19T22:21:55Z rn-6 end app-integriq green:yes scenarios:775->771 perf:0 sig:0
+- 2026-12-19T22:21:55Z rn-6 run-end 14m reason:other: easy scenario links used up (1 in 6 full matches), remaining need new tests or stack; context kept small lanes:app-integriq
