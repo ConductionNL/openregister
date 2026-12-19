@@ -59,3 +59,5 @@
 2026-12-19T17:57:02Z rc-2 end app-hermiq green:yes(#2479 green, waits on merge) scenarios:covered 1051->826 uncovered perf:0 sig:0 units
 - 2026-12-19T17:57:02Z rc-2 run-end 28m reason:context-full lanes:app-hermiq
 2026-12-19T20:34:05Z rc-2 start
+2026-12-19T20:46:54Z rc-2 end app-dossiq green:no(#10034 waits on merge) scenarios:covered 5 linked perf:0 sig:0 units
+- 2026-12-19T20:46:54Z rc-2 run-end 14m reason:other: dossiq matcher exhausted, remaining scenarios need a stack or test strengthening lanes:app-dossiq
