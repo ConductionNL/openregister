@@ -1501,3 +1501,11 @@
 2026-12-19T16:14:31Z cx-4 end app-stackiq green:yes scenarios:285->249 perf:0 sig:0
 - 2026-12-19T16:14:31Z cx-4 run-end 27m reason:other: context large after six merged batches, notes handed over in app-state/stackiq.md lanes:app-stackiq
 2026-12-19T16:14:55Z cx-8 start
+2026-12-19T16:24:37Z cx-5 end app-decidiq green:yes scenarios:covered 1296->1121 uncovered perf:0 sig:0
+- 2026-12-19T16:24:37Z cx-5 run-end 31m reason:context-full lanes:app-decidiq
+2026-12-19T16:25:48Z cx-1 start
+2026-12-19T16:30:33Z cx-7 end launchpad-environments-kpi-1219 launchpad#4509 ready
+2026-12-19T16:30:49Z cx-7 start app-launchpad
+2026-12-19T16:30:46Z cx-6 end conduction-boards-gap-1217 title cell merged; #4741/#3624 READY hex tile
+- 2026-12-19T16:30:46Z cx-6 run-end 37m reason:other: two lane items done and READY; the next item (commonground nav wrap) needs a demo image newer than TAG=latest, and the 8 min left were too short to set up another app lane lanes:conduction-boards-gap-1217
+2026-12-19T16:33:07Z cx-2 start

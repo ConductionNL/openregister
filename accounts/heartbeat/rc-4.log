@@ -41,3 +41,5 @@
 2026-12-19T13:49:44Z rc-4 start
 2026-12-19T13:58:16Z rc-4 end app-buildiq green:pending-#2482 scenarios:covered +1 (FEEL fix #2498) perf:0 sig:0
 2026-12-19T15:50:18Z rc-4 start
+2026-12-19T16:28:23Z rc-4 end app-filinq green:yes scenarios:covered 530->410 uncovered perf:0 sig:0 units
+- 2026-12-19T16:28:55Z rc-4 run-end 39m reason:other: filinq coverage kept yielding (530->409 uncovered, PR #2959 open and clean); the next scenarios need e2e anchors read one by one or a Nextcloud stack, which did not fit the rest of the hour; lanes:app-filinq

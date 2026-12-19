@@ -41,3 +41,6 @@
 2026-12-19T13:55:41Z rc-5 start
 2026-12-19T14:11:57Z rc-5 end app-portaliq green:#4730 pending scenarios:covered +82 perf:0 sig:0
 2026-12-19T15:55:04Z rc-5 start
+2026-12-19T16:28:58Z rc-5 end app-opencatalogi green:yes scenarios:covered 127->112 uncovered (#3802) perf:0 sig:css dedup #3801
+- 2026-12-19T16:28:58Z rc-5 run-end 36m reason:context-full lanes:app-opencatalogi
+- 2026-12-19T16:29:14Z rc-5 run-end-correction 37m reason:other: the planned batches were done and each remaining scenario needs UI debugging longer than the time left (not context-full) lanes:app-opencatalogi
