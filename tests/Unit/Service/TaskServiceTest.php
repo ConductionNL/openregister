@@ -164,6 +164,65 @@ class TaskServiceTest extends TestCase {
 		$service->changeUserTask(uid: 'abc', data: ['status' => 'needs-action']);
 	}
 
+	/**
+	 * A calendar row of the session user's home that another user shared with them.
+	 */
+	private function sharedCalendar(int $id, bool $readOnly): array {
+		return [
+			'id' => $id,
+			'uri' => 'shared-' . $id,
+			'{urn:ietf:params:xml:ns:caldav}supported-calendar-component-set' => 'VTODO',
+			'{http://owncloud.org/ns}owner-principal' => 'principals/users/colleague',
+			'{http://owncloud.org/ns}read-only' => $readOnly,
+		];
+	}
+
+	public function testChangeUserTaskWritesATaskInAReadWriteShare(): void {
+		[$service, $calDavBackend] = $this->createServiceWithBackend();
+		$this->mockUserWithCalendar('testuser');
+		$calDavBackend->method('getCalendarsForUser')->willReturn([$this->sharedCalendar(id: 7, readOnly: false)]);
+		$calendarData = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VTODO\r\nUID:abc\r\nSUMMARY:Shared\r\n"
+			. "STATUS:NEEDS-ACTION\r\nEND:VTODO\r\nEND:VCALENDAR\r\n";
+		$calDavBackend->method('getCalendarObjects')->willReturn([['uri' => 'task.ics']]);
+		$calDavBackend->method('getCalendarObject')->willReturn(['calendardata' => $calendarData]);
+		$calDavBackend->expects($this->once())->method('updateCalendarObject')
+			->with(7, 'task.ics', $this->callback(fn (string $ics): bool => str_contains($ics, 'STATUS:COMPLETED')));
+
+		$service->changeUserTask(uid: 'abc', data: ['status' => 'completed']);
+	}
+
+	public function testChangeUserTaskRefusesATaskOnlyInAReadOnlyShareAndWritesNothing(): void {
+		[$service, $calDavBackend] = $this->createServiceWithBackend();
+		$this->mockUserWithCalendar('testuser');
+		$calDavBackend->method('getCalendarsForUser')->willReturn([$this->sharedCalendar(id: 7, readOnly: true)]);
+		$calendarData = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VTODO\r\nUID:abc\r\nSUMMARY:Theirs\r\n"
+			. "STATUS:NEEDS-ACTION\r\nEND:VTODO\r\nEND:VCALENDAR\r\n";
+		$calDavBackend->method('getCalendarObjects')->willReturn([['uri' => 'task.ics']]);
+		$calDavBackend->method('getCalendarObject')->willReturn(['calendardata' => $calendarData]);
+		$calDavBackend->expects($this->never())->method('updateCalendarObject');
+
+		$this->expectException(\OCA\OpenRegister\Exception\TaskAccessDeniedException::class);
+		$service->changeUserTask(uid: 'abc', data: ['status' => 'completed']);
+	}
+
+	public function testChangeUserTaskPrefersTheWritableCopyOverAReadOnlyShare(): void {
+		[$service, $calDavBackend] = $this->createServiceWithBackend();
+		$this->mockUserWithCalendar('testuser');
+		$own = [
+			'id' => 1,
+			'uri' => 'personal',
+			'{urn:ietf:params:xml:ns:caldav}supported-calendar-component-set' => 'VTODO',
+		];
+		$calDavBackend->method('getCalendarsForUser')->willReturn([$this->sharedCalendar(id: 7, readOnly: true), $own]);
+		$calendarData = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VTODO\r\nUID:abc\r\nSUMMARY:Both\r\n"
+			. "STATUS:NEEDS-ACTION\r\nEND:VTODO\r\nEND:VCALENDAR\r\n";
+		$calDavBackend->method('getCalendarObjects')->willReturn([['uri' => 'task.ics']]);
+		$calDavBackend->method('getCalendarObject')->willReturn(['calendardata' => $calendarData]);
+		$calDavBackend->expects($this->once())->method('updateCalendarObject')->with(1, 'task.ics', $this->anything());
+
+		$service->changeUserTask(uid: 'abc', data: ['status' => 'completed']);
+	}
+
 	public function testChangeUserTaskRefusesAUidTheUserDoesNotHave(): void {
 		$service = $this->serviceWithOneLinkedTask();
 

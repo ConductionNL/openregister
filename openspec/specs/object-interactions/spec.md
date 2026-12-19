@@ -167,8 +167,9 @@ machine-readable identity resolvable to a Nextcloud account.
 
 The `nc-task` virtual schema is a read-only projection of the session user's CalDAV VTODOs (ADR-103), so a
 generic object PATCH on it is refused. A widget that lets the user tick a task off (or undo the tick) writes on
-`PATCH /api/tasks/{uid}` instead. The system MUST look the uid up only in the session user's own VTODO calendars,
-MUST accept only the task fields `summary`, `description`, `priority`, `due` and `status`, and MUST apply the change
+`PATCH /api/tasks/{uid}` instead. The system MUST look the uid up only in the VTODO calendars of the session user's
+calendar home, MUST write only to a calendar the user owns or holds a read-write share on (the CalDAV backend write
+passes no Sabre ACL, so a read-only share MUST be refused, not written), MUST accept only the task fields `summary`, `description`, `priority`, `due` and `status`, and MUST apply the change
 through the same task update as the object-linked endpoint, so a projected engine task is still handed to the
 write-back gate. Completing sets `COMPLETED`; reopening removes it.
 
@@ -190,6 +191,19 @@ write-back gate. Completing sets `COMPLETED`; reopening removes it.
 - **GIVEN** uid `xyz` belongs to a VTODO in another user's calendar
 - **WHEN** the session user sends `PATCH /api/tasks/xyz`
 - **THEN** the system MUST answer 404 and write nothing
+
+#### Scenario: A task in a read-write share is written
+@e2e exclude an HTTP contract with no screen of its own here
+- **GIVEN** a colleague shared a task list with the session user with write access, holding VTODO `abc`
+- **WHEN** the session user sends `PATCH /api/tasks/abc` with `{"status": "completed"}`
+- **THEN** the VTODO MUST be stored with STATUS COMPLETED
+
+#### Scenario: A task only in a read-only share answers 403
+@e2e exclude an HTTP contract with no screen of its own here
+- **GIVEN** a colleague shared a task list with the session user read-only, holding VTODO `abc`, and the user has no
+  writable copy of `abc`
+- **WHEN** the session user sends `PATCH /api/tasks/abc` with `{"status": "completed"}`
+- **THEN** the system MUST answer 403 and write nothing
 
 #### Scenario: A refused engine task answers 403
 @e2e exclude an HTTP contract with no screen of its own here
