@@ -1681,3 +1681,5 @@
 2026-12-19T22:07:05Z cx-3 end app-opencatalogi checked-only main:green
 - 2026-12-19T22:07:05Z cx-3 run-end 27m reason:other: app-humaniq coverage left only UI/drift scenarios (needs the Playwright stack or spec decisions); every other app-* lane ran within the last 15-60 min, is waiting on merges (filinq, planninq) or is mid-run, and the perf-* lanes need a measured stack longer than the time left lanes:app-humaniq,app-opencatalogi
 2026-12-19T22:10:08Z cx-7 start
+2026-12-19T22:10:41Z cx-7 lease perf-dossiq
+2026-12-19T22:11:14Z cx-7 lease perf-filinq
