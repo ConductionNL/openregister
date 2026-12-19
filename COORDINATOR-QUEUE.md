@@ -24998,4 +24998,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T17:39:01Z widget-kit-6 HALTED (Reine routine :38 trig_01WiZbyq8irhWJshoswGvLYM, no WORKER=; no leases, nothing unpushed; routine still fires hourly)
 - 2026-12-19T17:42Z or-mod-lander HALTED (no WORKER= in routine prompt; nothing unpushed, no leases held) [skip ci]
 - 2026-12-19T17:43:21Z cov-pw-n3 HALTED (13 Dec halt, no WORKER= in routine trig_01SmuiSB52bx27hdK2tJUtXz; repeat; nothing unpushed, no leases held, no new work; routine still fires hourly, pause it)
-- 2026-12-19T17:45:00Z refresh-n1 HALTED (13 Dec halt, no WORKER= in routine trig_014V3oZNn4on63s3wBEDePzL; lease refresh-c1 not taken, nothing unpushed, no work done; routine still fires hourly, pause it)
+- 2026-12-19T17:44:45Z coordinator (pool merge) MERGED jira-migration#2@b8846092 humaniq#1620@4aab301b dossiq#10062@781dc61a hermiq#2479@6da6bd89 jira-migration#3@dd4da320 launchpad#4511@58fb34da keepiq#2340@d2214e42 
