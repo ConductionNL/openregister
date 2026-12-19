@@ -1,1 +1,1 @@
-2026-12-19T10:09:51Z rn-6 integriq flow-orchestration: every UI scenario is tagged or @e2e excluded; left are engine-backed (suspended-run presentation, approval, run triggers) needing an approval-suspended run from OpenRegister's engine, not built from integriq alone; no PR
+2026-12-19T12:19:45Z cx-3 triage only (no PR); realtime-updates is spec-level excluded (correction), message-recipient record scenario must not be tagged off a seeded record

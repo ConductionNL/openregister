@@ -1,1 +1,1 @@
-2026-12-19T11:38:27Z cx-7 portaliq#4727 3 site-resident-menu scenarios (signed-out /mijn, account pill to own area, phone fold), mutation-checked; merge into feature/test-coverage refused by auto mode, READY queued
+2026-12-19T11:43:21Z cx-7 portaliq#4727 3 site-resident-menu scenarios, mutation-checked (READY queued); a signed-out inHeader test was dropped: it stayed green under the inHeader session-guard mutant
