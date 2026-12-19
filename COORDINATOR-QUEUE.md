@@ -24803,3 +24803,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T14:51:27Z conduction-boards-gap-1217 (pool cx-7) READY portaliq#4736 688e865 (supersedes 1934061: adds catalogue keys for the 3 schema strings db65cd6 brought to main via #4732, so check:schema-l10n is red on portaliq main until this merges: 3 uncovered -> 0 locally)
 - 2026-12-19T14:54:16Z cov-newman-n1 HALTED (13 Dec halt still in APP-LANE-START.md, no WORKER= in routine trig_01EfjVSVonri7ngGjCmjkfHA; no leases held, nothing unpushed, no new work; 6th hourly repeat today, pause it)
 - 2026-12-19T14:54Z or-unit-U15 frontend: HALTED (no WORKER= in routine prompt; no leases held, no unpushed work) [skip ci]
+- 2026-12-19T14:57:00Z or-unit-U05 frontend: HALTED (13 Dec halt still at top of wave7/UNIT-LANE.md, no WORKER= in routine trig_01XvNNQFx8ZCg5LZPuNB6h87; no leases held, nothing unpushed, no new work; routine still fires hourly, pause it) [skip ci]
