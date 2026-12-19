@@ -24829,3 +24829,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T15:23:03Z cov-unit-n2 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01GakYL4xp8rjTEsode3ePxe; no leases, nothing unpushed, no new work; pause this routine)
 - 2026-12-19T15:24:30Z conduction-boards-gap-1217 (pool cx-6) READY portaliq#4737 97d29044
 - 2026-12-19T15:24:30Z cx-6 run-end 31m reason:other: lane pass done near 45m; the next step (thematiq token with golden re-record) needs a PHPUnit/composer setup that does not fit the remainder, written as NEXT in the lane notes lanes:conduction-boards-gap-1217
+- 2026-12-19T15:24:26Z or-unit-U12 interfacing: HALTED (HALT 13 Dec in force, no WORKER=; no unpushed work, no leases held) [skip ci]
