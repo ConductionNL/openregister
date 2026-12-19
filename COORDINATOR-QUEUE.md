@@ -24532,3 +24532,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T11:08:19Z cov-pw-pipelinq (pool cx-6) MERGE pipelinq#5377 into feature/test-coverage (2 kcc-werkplek scenarios, mutation-checked, whole file green locally); this session's auto mode refused the lane's own merge
 - 2026-12-19T11:10:45Z coordinator-n1 HALTED (HALT 13 Dec in decisions/RUBEN-DECISIONS.md: coordinator-n1 is neither WORKER= nor coordinator-d1/merge-d1/departed-prs-d1; the pool coordinator was skipping while this lane held cloud-coordinator). No unpushed work, no leases held. Own routine trig_01DiSBq7jHHTrza6iWQBtHoV paused (enabled:false, not deleted). [skip ci]
 - 2026-12-19T11:12Z or-unit-U11 HALTED: no WORKER= in routine prompt, no leases held, nothing unpushed [skip ci]
+- 2026-12-19T11:13Z or-mod-lander HALTED (HALT 13 Dec in wave5/LANDER.md; no WORKER= in routine prompt). No unpushed work, no leases held; nothing landed. [skip ci]
