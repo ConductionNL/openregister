@@ -1,1 +1,1 @@
-2026-12-19T04:56:43Z cx-5 no conflicting PRs in openregister/nextcloud-vue/hermiq/integriq; hermiq#2469 +3f4c256e fixes its 2 risky PHPUnit tests (AgentShape @uses)
+2026-12-19T07:07:52Z cx-3 nextcloud-vue#3611 docs+e2e own reds fixed b39bc20c; no conflicts; openregister#16438 with cx-1
