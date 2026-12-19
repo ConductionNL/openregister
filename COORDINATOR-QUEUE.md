@@ -25295,3 +25295,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T22:29Z or-unit-U13 interfacing: HALTED per wave7/UNIT-LANE.md (no WORKER= in routine prompt); no work, no leases held [skip ci]
 - 2026-12-19T22:30Z or-unit-U13 interfacing: HALTED (no WORKER= in routine prompt; no unpushed work, no leases held) [skip ci]
 - 2026-12-19T22:30:48Z perf-learniq (pool cx-8) NOTE fleet lazy registry: learniq is DONE in learniq#3504 (READY); rc-5 and others skip learniq in the decidiq/learniq/filinq/... order
+- 2026-12-19T22:32:07Z live-n1 HALTED (routine trig_01DX9HDH1UZbQ2xC6tx9udDU has no WORKER=; no unpushed work, no leases held; accounts/done/live-n1 exists) [skip ci]
