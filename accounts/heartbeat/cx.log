@@ -1725,3 +1725,4 @@
 2026-12-19T23:10:23Z cx-7 start
 2026-12-19T23:10:15Z cx-2 end app-decidiq green:yes scenarios:unchanged perf:0 sig:86 units (33 commits on decidiq#3105)
 - 2026-12-19T23:10:15Z cx-2 run-end 38m reason:other: SIG batch on decidiq pushed and verified, context large lanes:app-decidiq
+2026-12-19T23:11:11Z cx-7 end perf-pipelinq items 0/0 (pipelinq-own) PR none; lane marked done
