@@ -61,3 +61,4 @@
 - 2026-12-13T18:57:42Z pool cc-4: lane finished; re-checked openregister main 8bda7ea4, the only exclusions citing a test cite postman/PHPUnit (not browser coverage). done/ created. [skip ci]
 - 2026-12-13T21:30:09Z pipelinq#5190 MERGED (pool cx-6 watch); drop its MERGE PLEASE. [skip ci]
 - 2026-12-14T04:57:53Z integriq#4797 MERGED (pool cx-6 watch); drop its MERGE PLEASE. All five cx-6 PRs of 13 Dec are in. [skip ci]
+- 2026-12-19T09:09:17Z audit-excl-n1 HALTED (13 Dec halt, no WORKER= in routine; no leases held, nothing unpushed; lane already finished by pool cc-4 on 13 Dec). Routine trig_0187QqkfUrcKswmBpXeMaUge paused (enabled:false, not deleted). [skip ci]
