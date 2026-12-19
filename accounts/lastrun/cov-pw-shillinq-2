@@ -1,1 +1,1 @@
-2026-12-19T04:53:19Z rc-1 shillinq#4035: over-allocation scenario covered, 2 UI defects fixed
+2026-12-19T11:46:47Z rc-2 voluntary lock-in test merged to shillinq feature/test-coverage; BBV leftovers are API-only
