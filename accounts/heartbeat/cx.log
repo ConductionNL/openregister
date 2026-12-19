@@ -1274,6 +1274,7 @@
 2026-12-19T08:54:06Z cx-2 run end: integriq-n1 done (all batches on main); red-pr-a/c nothing held; openregister#16438 40250905 ObjectOwnershipService ECL 1350->1152; thematiq-css-consolidation unblocked (#3572 merged), forms slice planned; no leases held
 2026-12-19T09:06:27Z cx-3 end conduction-boards-gap-1217 thematiq#3600 5d8313dd portal column + commonground heading navy READY
 2026-12-19T09:06:13Z cx-4 end merge-c VERIFIED decidiq#3069, no conflicts
+2026-12-19T09:13:57Z cx-4 end thematiq-css-consolidation thematiq#3603 reland opened, vitest green
 2026-12-19T09:10:13Z cx-7 start
 2026-12-19T09:10:03Z cx-6 end merge-a no conflicting PRs
 2026-12-19T09:10:35Z cx-6 end coordinator skipped (cloud-coordinator lease held by coordinator-n1)
@@ -1282,3 +1283,12 @@
 2026-12-19T09:13:32Z cx-6 end red-pr-a fixed 0, closed 0, withdrawn 0 (nothing held)
 2026-12-19T09:13:32Z cx-6 end red-pr-c fixed 0, closed 0, withdrawn 0 (nothing held)
 2026-12-19T09:21:29Z cx-6 end main-green-openregister RetentionService ECL 1325->996 on #16438 (4974bc80)
+2026-12-19T09:14:53Z cx-8 start
+2026-12-19T09:15:11Z cx-4 end red-pr-c fixed 0, closed 0, withdrawn 0 (merge-holds empty)
+2026-12-19T09:15:11Z cx-4 end red-pr-a fixed 0, closed 0, withdrawn 0 (merge-holds empty)
+2026-12-19T09:17:54Z cx-4 end stackiq-import-active-1219 stackiq#2845 READY
+2026-12-19T09:16:45Z cx-3 end vng-upstream-verify-trash archiefmeta#25 case 1t verified, finished
+2026-12-19T09:18:45Z cx-4 end build-portaliq nothing buildable (all open tasks external or render checks)
+2026-12-19T09:18:38Z cx-8 end merge-b portaliq#4716 gate-122 fixed 7360d49c; no conflicts
+2026-12-19T09:18:59Z cx-4 end run: portaliq#4711 eslint fix + PtSignIn logo/emblem; merge-c VERIFIED decidiq#3069; thematiq#3603 reland of #3572 (vitest green); stackiq#2845 READY; red-pr-a/c no holds; build-portaliq nothing buildable; <12 min left, too short for a tables-proto slice
+2026-12-19T09:20:50Z cx-5 end env-portal-boards-conduction pipelinq#5370 portaliq#4721 team card; pipelinq#5361 unconflicted
