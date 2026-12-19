@@ -8,3 +8,6 @@
 2026-12-19T14:49:32Z rc-4 start
 2026-12-19T15:01:34Z rc-4 end app-integriq green:yes scenarios:0 perf:0 sig:0 (5 classes covered, #4908)
 - 2026-12-19T15:01:34Z rc-4 run-end 20m reason:context-full lanes:app-integriq
+2026-12-19T14:55:24Z rc-5 start
+2026-12-19T14:57:31Z rc-5 end app-launchpad green:yes scenarios:427->426 perf:0 sig:0
+- 2026-12-19T14:57:31Z rc-5 run-end 20m reason:context-full lanes:app-launchpad
