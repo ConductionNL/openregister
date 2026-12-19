@@ -1,1 +1,1 @@
-2026-12-19T06:34:57Z rc-6 shillinq#4037 VatChecks phpmd split (non-draft); worklist in accounts/main-green/shillinq-phpmd-worklist.md
+2026-12-19T07:12:29Z cx-4 main CI green 3x (278db4f, efa10bb, 3374f7e); full-repo phpmd clean locally; full-repo hydra clean except gate-22/53 (ajv not installed locally, env); floor PASS but unit_interfacing 2.76 vs 2.77 (inside tolerance 0.01, no margin). #4037 risky-test red fixed by merge-c cff38a8
