@@ -741,3 +741,4 @@
 2026-12-19T03:41:09Z rc-8 end stackiq-uptime-probe-1218 bump PR stackiq#2839 (beta.4)
 2026-12-19T03:50:35Z rc-8 end env-portal-boards-conduction portaliq#4706 READY, stackiq#2841 draft
 2026-12-19T03:48:38Z rc-7 end tables-proto-w3 #3425 done (live check, divider fix, screenshots); next #3426
+2026-12-19T03:51:21Z rc-8 env-portal-boards-conduction: closed duplicate portaliq#4706/stackiq#2841 (cx-8 had it)
