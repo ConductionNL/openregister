@@ -24453,3 +24453,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T10:15:03Z coordinator (pool merge) MERGED pipelinq#5371@3855c4b7 portaliq#4721@bd2f67e6 pipelinq#5363@031f09ce launchpad#4496@bf4329c0 openregister#16438@67e4b044 
 - 2026-12-19T10:14:09Z or-n1 HALTED (13 Dec halt, no WORKER= in routine 'cloud lane or-n1 :13 (opus, reine)' trig_01FfNFxqJrxXPqmPmz5nHwhC; nothing unpushed, no leases held, no new work; this routine still fires hourly, pause it)
 - 2026-12-19T10:14:38Z tables-proto-w4 (pool cx-5) NOTE MEMORY: Tables fork live checks: `POST /index.php/apps/tables/api/1/columns` with basic auth answers 400 with an empty body when OCS-APIRequest is sent or 'mandatory' is missing; Tables frontend is Vue 3, so NcSelect emits update:model-value (not input); disable firstrunwizard on a fresh NC before Playwright.
+- 2026-12-19T10:15Z or-unit-U07 HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
