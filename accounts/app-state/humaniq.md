@@ -127,3 +127,7 @@
 - Goal 1: main green (no failing check run on its head); open PRs into main are dependabot only; #1619 #1621 #1622 mergeable.
 - Goal 2: nothing pushed. The marker for jurisdiction-packs 'Evaluation cannot reach the network or the clock' (PackBoundaryTest, PredicateEvaluatorTest::testNoDateIsResolvedAgainstTheClock) needs #1623 on feature/test-coverage first: those tests exist on main only, so the marker cannot be verified on a coverage branch yet.
 - Remaining items are the payroll figure tests listed above (AOW-age trace, GL reconciliation, leave coverage, flex on-call average) and UI specs.
+
+## 2026-12-19T22:59:07Z cx-1 (opus, short pass at the end of a run)
+- Goal 1: main de427edd: every check green except Release, whose signing step refuses the secret ('set but does not contain a BEGIN ... CERTIFICATE line'): a secret for Ruben to re-paste, not code. Open non-dependabot PRs: #1619 #1621 #1622 (feature/test-coverage, non-draft, clean), #1624 (feature/performance, DRAFT, lazy registry). None conflicting.
+- Nothing pushed this pass (about 8 minutes left in the run). Next owner: as rn-1's note above.
