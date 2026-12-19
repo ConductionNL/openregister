@@ -1,1 +1,1 @@
-2026-12-18T08:40:57Z rc-7 #3422 partial: draft ConductionNL/tables#93 (+74fbd49 pageSize plumbing); server-side pageSize enum + test updates need the stable35 server test tree (plan in insight); next also NcTable/NcPagination copies, widget filters, Playwright spec, live check
+2026-12-19T02:33:15Z rc-7 #3422 still partial: pageSize enum written but not pushed (composer install timed out via proxy, tests not runnable); test-tree recipe in insight
