@@ -821,12 +821,14 @@ they answered without the probe.
 - **GIVEN** a register with a lesson table that holds no row and a room table with three deleted rows
 - **WHEN** the deleted count is asked
 - **THEN** it answers 3 and only the room table is queried for deleted rows
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/MagicMapperDeletedRestoreTest.php::testTheDeletedCountPassesByATableWithoutRows (phpunit)
 
 #### Scenario: The probe fails
 
 - **GIVEN** the row probe cannot run
 - **WHEN** the deleted listing is asked
 - **THEN** every table is read as before
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/EmptyTablesTest.php::testAFailedProbeNamesNoTableWithoutRows (phpunit)
 
 ### Requirement: The trash list reads its page and its total in one walk
 
@@ -841,6 +843,7 @@ run a second, separate count walk.
 - **GIVEN** a bin of three deleted objects the caller may read
 - **WHEN** the caller asks for one object at offset one
 - **THEN** the answer holds the second-newest object and a total of 3, and every magic table was read once
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/MagicMapperDeletedRestoreTest.php::testThePageAndItsTotalComeFromOneWalk (phpunit)
 
 ### Requirement: Trash statistics count a window only when the wider one holds rows
 
@@ -853,6 +856,7 @@ otherwise that number SHALL be 0 without a cross-table walk.
 - **GIVEN** the caller's trash holds no row
 - **WHEN** the statistics are asked
 - **THEN** all three numbers are 0 and the tables are walked once
+- @e2e exclude covered by tests/Unit/Controller/DeletedControllerTest.php::testAnEmptyTrashIsCountedOnce (phpunit)
 
 ### Requirement: Trash statistics count every window in one walk
 
@@ -867,6 +871,7 @@ number equals what a separate count with that window would answer.
 - **GIVEN** a trash with an object deleted today, one deleted three days ago and one deleted a month ago
 - **WHEN** the statistics are asked
 - **THEN** they answer 3 in all, 2 this week and 1 today, and every magic table was read once
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/MagicMapperDeletedRestoreTest.php::testEveryWindowIsCountedFromOneWalk and tests/Unit/Controller/DeletedControllerTest.php::testStatisticsSuccess (phpunit)
 
 ### Requirement: Trash statistics name the top deleters and the oldest deletion from the same walk
 
@@ -885,12 +890,14 @@ since the earliest deletion the caller may read, and 0 for an empty trash.
 - **GIVEN** a trash where `pieter` deleted three objects, `anna` deleted one and one older row names no deleter
 - **WHEN** an admin asks for the top deleters
 - **THEN** they answer `pieter` with 3 first and `anna` with 1 second, and nobody else
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/DeletedMarkerTallyTest.php::testMarkersAreCountedPerDeleterAndTheOldestIsKept and tests/Unit/Controller/DeletedControllerTest.php::testTopDeleters (phpunit)
 
 #### Scenario: The oldest deletion is a month old
 
 - **GIVEN** a trash whose earliest deletion was 30 days ago
 - **WHEN** the statistics are asked
 - **THEN** `oldestDays` is 30
+- @e2e exclude covered by tests/Unit/Controller/DeletedControllerTest.php::testOldestDaysCountsWholeDaysSinceTheEarliestDeletion (phpunit)
 
 ## Current Implementation Status
 - **Fully implemented:**
