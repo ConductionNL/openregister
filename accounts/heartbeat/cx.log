@@ -1545,3 +1545,6 @@
 2026-12-19T17:25:59Z cx-1 start
 2026-12-19T17:31:46Z cx-5 follow-up: portaliq#4744 READY (orphan re-land + #4742 gate fixes)
 2026-12-19T17:32:46Z cx-2 start
+2026-12-19T17:33:32Z cx-6 end app-humaniq green:yes(release signing red not code) scenarios:+15 perf:0 sig:0
+- 2026-12-19T17:33:32Z cx-6 run-end 40m reason:other: reached the 45-minute mark lanes:widget-chrome-1218,app-humaniq
+- 2026-12-19T17:33:42Z cx-6 CORRECTION run-end: 40m, reason:other: about 5 minutes left, too little for another test batch; humaniq notes written
