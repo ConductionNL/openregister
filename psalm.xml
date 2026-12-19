@@ -34,6 +34,14 @@
     </stubs>
     <issueHandlers>
         <UndefinedDocblockClass errorLevel="suppress"/>
+        <MissingOverrideAttribute>
+            <errorLevel type="suppress">
+                <!-- OutboundHttpClient::sendRequest() implements IClient::sendRequest(), which
+                     IClient only has from Nextcloud 34. The attribute is a fatal error at class
+                     load on 32 and 33, which info.xml still supports. -->
+                <file name="lib/Service/Outbound/OutboundHttpClient.php"/>
+            </errorLevel>
+        </MissingOverrideAttribute>
         <UndefinedClass>
             <errorLevel type="suppress">
                 <!-- Nextcloud server legacy globals: not in nextcloud/ocp, no OCP
