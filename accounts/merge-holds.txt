@@ -1,3 +1,5 @@
-# PRs the pool merge held at 2026-12-19T07:15:10Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
+# PRs the pool merge held at 2026-12-19T07:45:36Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
+pipelinq#5356 new red: PHPUnit (PHP 8.4, NC stable35, pgsql);
+pipelinq#5361 new red: PHPUnit (PHP 8.4, NC stable35, pgsql);
 pipelinq#5362 new red: Hydra Gates;
-thematiq#3572 not mergeable (CONFLICTING)
+pipelinq#5363 new red: PHPUnit (PHP 8.4, NC stable35, pgsql);
