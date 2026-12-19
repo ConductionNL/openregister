@@ -1027,6 +1027,7 @@
 2026-12-14T10:40:02Z cx-3 budget-stop 0/99
 2026-12-19T03:10:11Z cx-7 start
 2026-12-19T03:11:19Z cx-7 end coordinator cx back, no new decisions due
+2026-12-19T03:41:27Z cx-7 end main-green-openregister phpmd UnusedPrivateMethod x8 + CountInLoop x3 pushed to #16438
 2026-12-19T03:14:58Z cx-8 start
 2026-12-19T03:25:58Z cx-1 start
 2026-12-19T03:26:09Z cx-8 end main-green-decidiq decidiq#3069 gate-7 fixed in code, awaits CI
@@ -1037,3 +1038,8 @@
 2026-12-19T03:35:47Z cx-2 end main-green-launchpad waits .github#1116 (verified it greens main locally)
 2026-12-19T03:36:29Z cx-8 end main-green-filinq re-measured, waits .github#1116
 2026-12-19T03:40:28Z cx-3 start
+2026-12-19T03:41:32Z cx-1 end main-green-dossiq #10038 READY gate46 0 + gate23 rule4; .github#1138
+2026-12-19T03:42:02Z cx-1 start env-portal-boards-commonground
+2026-12-19T03:46:03Z cx-8 end env-portal-boards-conduction portaliq#4705 READY, stackiq#2840 draft (after #4705)
+2026-12-19T03:47:03Z cx-4 start
+2026-12-19T03:46:55Z cx-8 end tables-proto-w5 #3435 frontend plan written, no code
