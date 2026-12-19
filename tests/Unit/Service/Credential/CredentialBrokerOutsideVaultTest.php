@@ -25,6 +25,7 @@ use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
 use OCA\OpenRegister\Service\Credential\CredentialMint;
 use OCA\OpenRegister\Service\Credential\CredentialMintOptions;
 use OCA\OpenRegister\Service\Credential\CredentialOutbound;
+use OCA\OpenRegister\Service\Credential\CredentialTokenSources;
 use OCA\OpenRegister\Service\Credential\CredentialPrincipals;
 use OCA\OpenRegister\Service\Credential\CredentialSources;
 use OCA\OpenRegister\Service\Credential\CredentialStore;
@@ -61,6 +62,7 @@ use OCA\OpenRegister\Service\WriteCause;
 #[UsesClass(VaultReference::class)]
 #[UsesClass(CredentialOutbound::class)]
 #[UsesClass(CredentialSources::class)]
+#[UsesClass(CredentialTokenSources::class)]
 #[UsesClass(CredentialPrincipals::class)]
 #[UsesClass(CredentialMint::class)]
 #[UsesClass(CredentialMintOptions::class)]
@@ -73,11 +75,13 @@ use OCA\OpenRegister\Service\WriteCause;
 #[UsesClass(CauseFrame::class)]
 #[UsesClass(InjectableSecretRequest::class)]
 #[UsesClass(WriteCause::class)]
+#[UsesClass(CredentialTokenSources::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialAdmissionRequest::class)]
 class CredentialBrokerOutsideVaultTest extends TestCase {
 
 	/**
@@ -259,7 +263,7 @@ class CredentialBrokerOutsideVaultTest extends TestCase {
 		return new CredentialBrokerService(
 			sources: $sources,
 			principals: new CredentialPrincipals(userSession: $session, organisationService: $this->createMock(OrganisationService::class)),
-			outbound: new CredentialOutbound(clientService: $clientService, logger: $logger, outsideCustody: $custody)
+			outbound: new CredentialOutbound(clientService: $clientService, logger: $logger, tokens: new CredentialTokenSources(outsideCustody: $custody))
 		);
 	}
 

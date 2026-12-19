@@ -128,6 +128,7 @@ final class ConfiguredSourceUpstream extends AbstractIntegrationProvider {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) IntegrationProviderInvoker calls list() by name with the RefIntegrationProvider shape.
+	 * @psalm-suppress UnusedParam Deliberate no-op: IntegrationProviderInvoker calls list() by name with the RefIntegrationProvider shape.
 	 */
 	public function list(ObjectRef $ref, array $filters = []): array {
 		return [];

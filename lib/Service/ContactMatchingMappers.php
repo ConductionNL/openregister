@@ -32,6 +32,13 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
  */
 final class ContactMatchingMappers {
 	/**
+	 * The contact-linked register/schema pairs, once read (per-request memo).
+	 *
+	 * @var list<array{register: int, schema: int}>|null
+	 */
+	private ?array $contactPairs = null;
+
+	/**
 	 * Bundle the collaborators.
 	 *
 	 * @param SchemaMapperInterface   $schemaMapper   Schema mapper.
@@ -44,4 +51,40 @@ final class ContactMatchingMappers {
 		public readonly RegisterMapperInterface $registerMapper,
 	) {
 	}//end __construct()
+
+	/**
+	 * The register/schema pairs whose schema declares `linkedTypes: ["contacts"]`, read once.
+	 *
+	 * `contacts` is the id a schema can store (the ContactsProvider id and the linked-entity-types
+	 * vocabulary). Objects live in one table per register and schema, so matching searches each pair.
+	 * Fails closed: when the schemas or registers cannot be read there is nothing to search.
+	 *
+	 * @return list<array{register: int, schema: int}> The pairs.
+	 *
+	 * @spec openspec/specs/integration-contacts/spec.md
+	 */
+	public function contactPairs(): array {
+		if ($this->contactPairs !== null) {
+			return $this->contactPairs;
+		}
+
+		$pairs = [];
+		try {
+			foreach ($this->schemaMapper->findAll(_multitenancy: false) as $schema) {
+				$schemaId = $schema->getId();
+				if ($schemaId === null || in_array('contacts', $schema->getLinkedTypes(), true) === false) {
+					continue;
+				}
+
+				foreach ($this->registerMapper->getAllRegisterIdsWithSchema(schemaId: (int) $schemaId) as $registerId) {
+					$pairs[] = ['register' => (int) $registerId, 'schema' => (int) $schemaId];
+				}
+			}
+		} catch (\Throwable $e) {
+			$pairs = [];
+		}
+
+		$this->contactPairs = $pairs;
+		return $pairs;
+	}//end contactPairs()
 }//end class

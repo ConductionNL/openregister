@@ -848,23 +848,29 @@ export default {
 		formatExecutionTime(milliseconds) {
 			if (!milliseconds) return t('openregister', 'Unknown')
 
+			const display = 'narrow'
 			if (milliseconds < 1000) {
-				return withUnit(milliseconds, {
-					unit: 'millisecond',
-					display: 'narrow',
-					digits: 0,
-				})
-			} else if (milliseconds < 60000) {
-				return withUnit(milliseconds / 1000, {
-					unit: 'second',
-					display: 'narrow',
-					digits: 2,
-				})
-			} else {
-				const minutes = Math.floor(milliseconds / 60000)
-				const seconds = (milliseconds % 60000) / 1000
-				return `${withUnit(minutes, { unit: 'minute', display: 'narrow' })} ${withUnit(seconds, { unit: 'second', display: 'narrow', digits: 1 })}`
+				const unit = 'millisecond'
+				return withUnit(milliseconds, { unit, display, digits: 0 })
 			}
+			if (milliseconds < 60000) {
+				const seconds = milliseconds / 1000
+				return withUnit(seconds, { unit: 'second', display, digits: 2 })
+			}
+			return this.minutesAndSeconds(milliseconds)
+		},
+
+		/**
+		 * Format a duration of a minute or more as minutes and seconds.
+		 *
+		 * @param {number} milliseconds Execution time in milliseconds
+		 * @return {string} Formatted execution time
+		 * @spec exclude Human-readable duration formatter; UI presentation helper.
+		 */
+		minutesAndSeconds(milliseconds) {
+			const minutes = Math.floor(milliseconds / 60000)
+			const seconds = (milliseconds % 60000) / 1000
+			return `${withUnit(minutes, { unit: 'minute', display: 'narrow' })} ${withUnit(seconds, { unit: 'second', display: 'narrow', digits: 1 })}`
 		},
 
 		/**

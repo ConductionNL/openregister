@@ -1138,6 +1138,10 @@ class SearchTrailController extends Controller {
 		$csv = stream_get_contents($output);
 		fclose($output);
 
+		if ($csv === false) {
+			return '';
+		}
+
 		return $csv;
 	}//end arrayToCsv()
 

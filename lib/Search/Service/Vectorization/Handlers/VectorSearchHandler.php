@@ -235,7 +235,7 @@ class VectorSearchHandler {
 	 * @return array<string, mixed> The log context.
 	 */
 	private function failureContext(Exception $error, float $startTime): array {
-		$searchTime = round((microtime(true) - $startTime) * 1000, 2);
+		$searchTime = round((microtime(true) - $startTime) * 1000.0, 2);
 
 		return [
 			'file' => __FILE__,
@@ -261,7 +261,7 @@ class VectorSearchHandler {
 				'line' => __LINE__,
 				'results_count' => count($run['results']),
 				'top_similarity' => $run['results'][0]['similarity'] ?? 0,
-				'search_time_ms' => round((microtime(true) - $run['startTime']) * 1000, 2),
+				'search_time_ms' => round((microtime(true) - $run['startTime']) * 1000.0, 2),
 			]
 		);
 	}//end logSemanticSearchCompleted()
@@ -577,7 +577,7 @@ class VectorSearchHandler {
 			'entity_type' => $row['entity_type'],
 			'entity_id' => $row['entity_id'],
 			// Cosine distance = 1 - cosine similarity.
-			'similarity' => 1 - (float)$row['distance'],
+			'similarity' => 1.0 - (float)$row['distance'],
 			'chunk_index' => $row['chunk_index'],
 			'total_chunks' => $row['total_chunks'],
 			'chunk_text' => $row['chunk_text'],
@@ -640,7 +640,7 @@ class VectorSearchHandler {
 			$finalResults = array_slice($this->fusedResults(query: $query, keyword: $keyword), 0, $query->limit);
 
 			$response = $this->hybridResponse(results: $finalResults, weights: $weight);
-			$response['search_time_ms'] = round((microtime(true) - $startTime) * 1000, 2);
+			$response['search_time_ms'] = round((microtime(true) - $startTime) * 1000.0, 2);
 
 			return $response;
 		} catch (Exception $e) {
@@ -859,7 +859,7 @@ class VectorSearchHandler {
 
 			$combinedScores[$key] ??= $this->vectorEntry(result: $result);
 
-			$combinedScores[$key]['combined_score'] += $vector->weight / (self::RRF_K + (int)$rank + 1);
+			$combinedScores[$key]['combined_score'] += $vector->weight / (float) (self::RRF_K + (int)$rank + 1);
 			$combinedScores[$key]['in_vector']       = true;
 			$combinedScores[$key]['vector_rank']     = (int)$rank + 1;
 		}//end foreach
@@ -881,7 +881,7 @@ class VectorSearchHandler {
 
 			$combinedScores[$key] ??= $this->keywordEntry(result: $result);
 
-			$combinedScores[$key]['combined_score'] += $keyword->weight / (self::RRF_K + (int)$rank + 1);
+			$combinedScores[$key]['combined_score'] += $keyword->weight / (float) (self::RRF_K + (int)$rank + 1);
 			$combinedScores[$key]['in_keyword']      = true;
 			$combinedScores[$key]['keyword_rank']    = (int)$rank + 1;
 			$combinedScores[$key]['keyword_score']   = $result['score'] ?? null;

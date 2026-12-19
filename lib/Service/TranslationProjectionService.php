@@ -428,7 +428,7 @@ class TranslationProjectionService implements TranslationProjectionServiceInterf
 	private function valueToString(mixed $value): ?string {
 		if (is_array($value) === true) {
 			// Translatable-array property (rare); flatten to JSON for searchability.
-			return json_encode($value, JSON_UNESCAPED_SLASHES);
+			return json_encode($value, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
 		}
 
 		if (is_scalar($value) === true) {

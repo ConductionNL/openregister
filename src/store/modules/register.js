@@ -71,6 +71,21 @@ function importRequest({ file, registerId, schemaId, options }) {
 }
 
 /**
+ * Start the import's five minute warning timer; it takes no action.
+ *
+ * @return {number} The timer id.
+ * @spec exclude Client-side import timing plumbing.
+ */
+function startImportTimer() {
+	return setTimeout(
+		() => {
+			// Import taking longer than expected (5 minutes); no action taken.
+		},
+		5 * 60 * 1000,
+	)
+}
+
+/**
  * Post an import and read its answer.
  *
  * @param {{endpoint: string, formData: FormData}} request The request.
@@ -78,14 +93,8 @@ function importRequest({ file, registerId, schemaId, options }) {
  * @throws {Error} The answer's own error, the HTTP status, or a note that the body is not an object.
  */
 async function postImport(request) {
-	// Create controller for potential timeout handling
 	const controller = new AbortController()
-	const timeoutId = setTimeout(
-		() => {
-			// Import taking longer than expected (5 minutes); no action taken.
-		},
-		5 * 60 * 1000,
-	) // 5 minutes warning
+	const timeoutId = startImportTimer()
 
 	const response = await fetch(
 		request.endpoint,

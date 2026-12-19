@@ -58,6 +58,7 @@ final class TimelineSeeds implements TimelineSeedInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-give-its-objects-timeline-entries-by-named-people
 	 */
+	#[\Override]
 	public function seed(array $data, ObjectEntity $object): string {
 		$earlier = $this->earlierUuid(data: $data);
 		if ($earlier !== null) {
@@ -76,6 +77,7 @@ final class TimelineSeeds implements TimelineSeedInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-give-its-objects-timeline-entries-by-named-people
 	 */
+	#[\Override]
 	public function isSeeded(string $uuid): bool {
 		return $this->entries->findByUuid($uuid) !== null;
 	}//end isSeeded()
@@ -89,6 +91,7 @@ final class TimelineSeeds implements TimelineSeedInterface {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-give-its-objects-timeline-entries-by-named-people
 	 */
+	#[\Override]
 	public function unseed(string $uuid): bool {
 		$found = $this->entries->findByUuid($uuid);
 		if ($found !== null) {

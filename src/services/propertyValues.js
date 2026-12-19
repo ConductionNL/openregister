@@ -115,12 +115,11 @@ const TYPE_CHECKS = {
  * unless the property is required; a type without a rule is always valid.
  *
  * @param {unknown} value The value to check.
- * @param {object} property The schema property.
- * @param {boolean} isRequired Whether the property is required.
+ * @param {{property: object, isRequired: boolean}} field The schema property and whether it is required.
  * @return {boolean}
  * @spec exclude client-side property-value validation helper
  */
-export function isValidPropertyValue(value, property, isRequired) {
+export function isValidPropertyValue(value, { property, isRequired }) {
 	if (value === null || value === undefined || value === '') {
 		return !isRequired
 	}

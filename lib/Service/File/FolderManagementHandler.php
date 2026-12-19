@@ -80,41 +80,94 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 	private const APP_GROUP = 'openregister';
 
 	/**
+	 * Root folder for file operations.
+	 *
+	 * @var IRootFolder
+	 */
+	private readonly IRootFolder $rootFolder;
+
+	/**
+	 * Mapper for object entities.
+	 *
+	 * @var MagicMapperInterface
+	 */
+	private readonly MagicMapperInterface $objectEntityMapper;
+
+	/**
+	 * Mapper for registers.
+	 *
+	 * @var RegisterMapperInterface
+	 */
+	private readonly RegisterMapperInterface $registerMapper;
+
+	/**
+	 * User session for user context.
+	 *
+	 * @var IUserSession
+	 */
+	private readonly IUserSession $userSession;
+
+	/**
+	 * Group manager for group operations.
+	 *
+	 * @var IGroupManager
+	 */
+	private readonly IGroupManager $groupManager;
+
+	/**
+	 * Logger for logging operations.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
+	 * Announces a refused folder bind (FolderAccessDeniedEvent); Compliance audits it.
+	 *
+	 * @var IEventDispatcher
+	 */
+	private readonly IEventDispatcher $eventDispatcher;
+
+	/**
+	 * Mount cache, used to recognise a folder OpenRegister manages.
+	 *
+	 * @var IUserMountCache
+	 */
+	private readonly IUserMountCache $mountCache;
+
+	/**
+	 * Records a register's folder id as bookkeeping.
+	 *
+	 * @var RegisterFolderRecordsInterface
+	 */
+	private readonly RegisterFolderRecordsInterface $folderRecorder;
+
+	/**
 	 * Constructor for FolderManagementHandler.
 	 *
-	 * @param IRootFolder $rootFolder Root folder for file operations.
-	 * @param MagicMapperInterface $objectEntityMapper Mapper for object entities.
-	 * @param RegisterMapperInterface $registerMapper Mapper for registers.
-	 * @param IUserSession $userSession User session for user context.
-	 * @param IGroupManager $groupManager Group manager for group operations.
-	 * @param LoggerInterface $logger Logger for logging operations.
-	 * @param IEventDispatcher $eventDispatcher Announces a refused folder bind (FolderAccessDeniedEvent); Compliance audits it.
-	 * @param IUserMountCache $mountCache Mount cache, used to recognise a folder OpenRegister manages
-	 *                                    without setting up the owning user's mounts.
-	 * @param RegisterFolderRecordsInterface $folderRecorder Records a register's folder id as bookkeeping, so a
-	 *                                                       first upload needs no register-update permission.
-	 * @param FileAccountInterface|null $fileService The openregister file account (FileService hands itself in;
-	 *                                               injected lazily to avoid a circular dependency).
-	 * @param ContainerInterface|null $container Resolves the file account on first use when nothing
-	 *                                           has injected it yet (see fileService()).
-	 * @param DocumentStore|null $documentStore The document store, when one is wired.
-	 *
-	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) Nextcloud DI requires constructor injection
+	 * @param FolderManagementHandlerServices $services      Root folder, mappers, session, groups, logger, event
+	 *                                                       dispatcher, mount cache and register folder recorder.
+	 * @param FileAccountInterface|null       $fileService   The openregister file account (FileService hands itself in;
+	 *                                                       injected lazily to avoid a circular dependency).
+	 * @param ContainerInterface|null         $container     Resolves the file account on first use when nothing
+	 *                                                       has injected it yet (see fileService()).
+	 * @param DocumentStore|null              $documentStore The document store, when one is wired.
 	 */
 	public function __construct(
-		private readonly IRootFolder $rootFolder,
-		private readonly MagicMapperInterface $objectEntityMapper,
-		private readonly RegisterMapperInterface $registerMapper,
-		private readonly IUserSession $userSession,
-		private readonly IGroupManager $groupManager,
-		private readonly LoggerInterface $logger,
-		private readonly IEventDispatcher $eventDispatcher,
-		private readonly IUserMountCache $mountCache,
-		private readonly RegisterFolderRecordsInterface $folderRecorder,
+		FolderManagementHandlerServices $services,
 		private ?FileAccountInterface $fileService = null,
 		private readonly ?ContainerInterface $container = null,
 		private readonly ?DocumentStore $documentStore = null,
 	) {
+		$this->rootFolder         = $services->rootFolder;
+		$this->objectEntityMapper = $services->objectEntityMapper;
+		$this->registerMapper     = $services->registerMapper;
+		$this->userSession        = $services->userSession;
+		$this->groupManager       = $services->groupManager;
+		$this->logger             = $services->logger;
+		$this->eventDispatcher    = $services->eventDispatcher;
+		$this->mountCache         = $services->mountCache;
+		$this->folderRecorder     = $services->folderRecorder;
 	}//end __construct()
 
 	/**

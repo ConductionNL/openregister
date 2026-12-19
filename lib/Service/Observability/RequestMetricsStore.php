@@ -138,8 +138,8 @@ class RequestMetricsStore {
 		$count  = $update->createNamedParameter($tally->count, IQueryBuilder::PARAM_INT);
 		$sumMs  = $update->createNamedParameter($tally->sumMs, IQueryBuilder::PARAM_INT);
 		$update->update(self::TABLE)
-			->set('sample_count', $update->createFunction('COALESCE(sample_count, 0) + '.$count))
-			->set('sample_sum_ms', $update->createFunction('COALESCE(sample_sum_ms, 0) + '.$sumMs))
+			->set('sample_count', $update->createFunction('COALESCE(sample_count, 0) + '.(string) $count))
+			->set('sample_sum_ms', $update->createFunction('COALESCE(sample_sum_ms, 0) + '.(string) $sumMs))
 			->set('created_at', $update->createNamedParameter($row['created_at'], IQueryBuilder::PARAM_INT))
 			->where($update->expr()->eq('metric_type', $update->createNamedParameter($row['metric_type'])))
 			->andWhere($update->expr()->eq('entity_type', $update->createNamedParameter($row['entity_type'])))

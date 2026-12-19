@@ -29,6 +29,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Service\Oas\OasReferenceRepair
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Oas\OasIssue::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Oas\OasValidationReport::class)]
 class OasReferenceRepairResponsesTest extends TestCase {
 
 	/**

@@ -253,6 +253,7 @@ class AnonymisationBackendService implements AnonymisationBackendServiceInterfac
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/contracts/compliance.md
 	 */
+	#[\Override]
 	public function effectiveMethod(): string {
 		return $this->getState()->effectiveMethod;
 	}//end effectiveMethod()
@@ -658,7 +659,7 @@ class AnonymisationBackendService implements AnonymisationBackendServiceInterfac
 		$start = microtime(true);
 		try {
 			$response = $this->requestPresidioHealth(endpoint: $endpoint);
-			$latency  = (int)round((microtime(true) - $start) * 1000);
+			$latency  = (int)round((microtime(true) - $start) * 1000.0);
 
 			return $this->presidioHealthResult(latency: $latency, statusCode: $response->getStatusCode());
 		} catch (Throwable $e) {

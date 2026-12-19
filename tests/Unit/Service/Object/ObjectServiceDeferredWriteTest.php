@@ -51,6 +51,7 @@ use ReflectionNamedType;
  * @uses \OCA\OpenRegister\Contract\ObjectSelection
  * @uses \OCA\OpenRegister\Contract\SearchOptions
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards::class)]
 class ObjectServiceDeferredWriteTest extends TestCase {
 
 	/**

@@ -94,6 +94,10 @@ final class RelativeTimeCalendarCheck {
 			return ($this->time)();
 		}
 
+		if ($this->time === null) {
+			throw new \LogicException('A relative-time check without an evaluation cannot evaluate');
+		}
+
 		return $this->time;
 	}//end evaluation()
 

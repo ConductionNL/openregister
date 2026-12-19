@@ -852,11 +852,13 @@ Db/MagicMapper/MagicNumberColumnSizes.php,34,Db,Service,Service/Db/MagicMapper/M
 Db/MagicMapper/MagicObjectLookup.php,19,Db,Service,Service/Db/MagicMapper/MagicObjectLookup.php,0,,Core
 Db/MagicMapper/MagicOrganizationHandler.php,203,Db,Service,Service/Db/MagicMapper/MagicOrganizationHandler.php,4,,Core
 Db/MagicMapper/MagicRbacHandler.php,1574,Db,Service,Service/Db/MagicMapper/MagicRbacHandler.php,5,,Core
+Db/MagicMapper/MagicRbacQueryInterface.php,20,Db,Service,Service/Db/MagicMapper/MagicRbacQueryInterface.php,0,,Core
 Db/MagicMapper/MagicRowWrite.php,18,Db,Service,Service/Db/MagicMapper/MagicRowWrite.php,0,,Core
 Db/MagicMapper/MagicSchemaColumns.php,218,Db,Service,Service/Db/MagicMapper/MagicSchemaColumns.php,0,,Core
 Db/MagicMapper/MagicSearchHandler.php,2298,Db,Service,Service/Db/MagicMapper/MagicSearchHandler.php,5,,Core
 Db/MagicMapper/MagicStatisticsHandler.php,378,Db,Service,Service/Db/MagicMapper/MagicStatisticsHandler.php,0,,Core
 Db/MagicMapper/MagicTableDdl.php,27,Db,Service,Service/Db/MagicMapper/MagicTableDdl.php,0,,Core
+Db/MagicMapper/MagicTableCache.php,43,Db,Service,Service/Db/MagicMapper/MagicTableCache.php,0,,Core
 Db/MagicMapper/MagicTableHandler.php,337,Db,Service,Service/Db/MagicMapper/MagicTableHandler.php,0,,Core
 Db/MagicMapper/MagicTableIndexRun.php,19,Db,Service,Service/Db/MagicMapper/MagicTableIndexRun.php,0,,Core
 Db/MagicMapper/MagicUnionArm.php,30,Db,Service,Service/Db/MagicMapper/MagicUnionArm.php,0,,Core
@@ -2330,6 +2332,7 @@ Service/Credential/CredentialLock.php,58,Service,Integrations,Integrations/Servi
 Service/Credential/CredentialRelinkNotifier.php,51,Service,Integrations,Integrations/Service/Credential/CredentialRelinkNotifier.php,0,,Integrations
 Service/Credential/CredentialRelinkRequiredException.php,5,Service,Integrations,Integrations/Service/Credential/CredentialRelinkRequiredException.php,5,,Integrations
 Service/Credential/CredentialStore.php,8,Service,Integrations,Integrations/Service/Credential/CredentialStore.php,0,,Integrations
+Service/Credential/CredentialTokenSources.php,,Service,,,,,Integrations
 Service/Credential/CredentialStoreResolver.php,105,Service,Integrations,Integrations/Service/Credential/CredentialStoreResolver.php,1,,Integrations
 Service/Credential/CredentialUpdateRequest.php,67,Service,Integrations,Integrations/Service/Credential/CredentialUpdateRequest.php,0,,Integrations
 Service/Credential/CredentialUpstreamException.php,6,Service,Integrations,Integrations/Service/Credential/CredentialUpstreamException.php,11,,Integrations
@@ -2563,6 +2566,7 @@ Service/File/FileUpload.php,,Service,,,,,Kernel
 Service/File/FileValidationHandler.php,183,Service,Service,Service/File/FileValidationHandler.php,0,138,Files
 Service/File/FileVersioningHandler.php,139,Service,Service,Service/File/FileVersioningHandler.php,0,201,Files
 Service/File/FolderManagementHandler.php,636,Service,Service,Service/File/FolderManagementHandler.php,0,31,Core
+Service/File/FolderManagementHandlerServices.php,,Service,,,,,Core
 Service/File/MalwareScanGate.php,226,Service,Service,Service/File/MalwareScanGate.php,0,,Files
 Service/File/MalwareScanState.php,121,Service,Service,Service/File/MalwareScanState.php,0,,Files
 Service/File/MalwareScanRefusal.php,47,Service,Service,Service/File/MalwareScanRefusal.php,0,,Files
@@ -4835,7 +4839,9 @@ Service/File/ExAppJsonRequester.php,,Service,,,,,Files
 Service/File/IImageRegionDetector.php,,Service,,,,,Files
 Service/File/ImageBurner.php,,Service,,,,,Files
 Service/File/ImageDetection.php,,Service,,,,,Files
+Service/File/ImageRedactionRecords.php,,Service,,,,,Files
 Service/File/ImageRedactionService.php,,Service,,,,,Files
+Service/File/ImageRedactionTools.php,,Service,,,,,Files
 Service/File/ImageRegion.php,,Service,,,,,Kernel
 Service/File/ImageRegionDetectorRegistry.php,,Service,,,,,Files
 Service/File/ImageRegionNotBurnableException.php,,Service,,,,,Kernel

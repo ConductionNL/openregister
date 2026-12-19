@@ -249,7 +249,7 @@ class TaskSubjectLocator implements TaskSubjectLocatorInterface {
 				continue;
 			}
 
-			$groups[$task->getRegisterId() . ':' . $task->getSchemaId()][] = $uuid;
+			$groups[(string) $task->getRegisterId() . ':' . (string) $task->getSchemaId()][] = $uuid;
 		}
 
 		return $groups;

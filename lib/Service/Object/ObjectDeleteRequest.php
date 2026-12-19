@@ -90,22 +90,11 @@ final class ObjectDeleteRequest {
 	) {
 		$this->rbac         = $access->rbac;
 		$this->multitenancy = $access->multitenancy;
-		$this->adoptDeletion(deletion: $deletion);
-	}//end __construct()
-
-	/**
-	 * Take the object, the acting user, the scope and the reach from the caller's deletion.
-	 *
-	 * @param ObjectDeletion $deletion The delete as the caller asked it.
-	 *
-	 * @return void
-	 */
-	private function adoptDeletion(ObjectDeletion $deletion): void {
 		$this->uuid        = $deletion->uuid;
 		$this->currentUser = $deletion->currentUser;
 		$this->scoped      = $deletion->isScoped();
 		$this->reach       = $deletion->reach;
-	}//end adoptDeletion()
+	}//end __construct()
 
 	/**
 	 * The explicit acting user's id, or null to let the permission check use the session user.

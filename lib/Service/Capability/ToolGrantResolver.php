@@ -217,6 +217,26 @@ class ToolGrantResolver {
 	/**
 	 * Resolve `Agent.tools` grants into a concrete tool id whitelist.
 	 *
+	 * AN AGENT WITH NO CONFIGURED TOOLS GETS NONE. This used to fall through to
+	 * "all discovered tools allowed", relying on `applyDefaultDeny()` to strip
+	 * the write verbs. Measured on the development instance 2026-08-16: the full
+	 * catalogue was 122 tools (~108,300 tokens), the legacy default yielded 81
+	 * tools (~101,000 tokens), an agent with 10 explicit grants got 10 tools
+	 * (~1,900 tokens). 89% of agents took that branch and received over half a
+	 * 200K context window of tool definitions on every turn; the write-verb strip
+	 * barely helped, because write tools are the cheap ones (no outputSchema).
+	 * Deny is also the safer direction: "unconfigured" meaning "may use
+	 * everything discovered" is a grant nobody made, widening as apps are installed.
+	 *
+	 * THERE IS NO OVERRIDE, deliberately. An earlier `HERMIQ_LEGACY_UNSCOPED_TOOLS=1`
+	 * escape hatch was the defect rather than the mitigation: invisible in the
+	 * product, and unscoped (unblocking one agent widened every unconfigured one).
+	 *
+	 * Text-only, NOT an error. `resolvesToNothing()` still returns false for this
+	 * case, because ToolLoop THROWS on it: an agent with no tools is a legitimate
+	 * conversational agent; only one whose CONFIGURED grants resolve to nothing is
+	 * broken.
+	 *
 	 * @param array<int, string> $grants Raw `Agent.tools` entries (exact ids,
 	 *                                   schema wildcards, verb subsets, `:write`
 	 *                                   modifiers — see class docblock).
@@ -230,79 +250,59 @@ class ToolGrantResolver {
 	 */
 	public function resolve(array $grants, array $catalog): array {
 		$descriptorsById = $this->descriptorsById(catalog: $catalog);
-		$catalogIds = array_keys($descriptorsById);
-		$cleanGrants = $this->sanitizeGrants(grants: $grants);
-
+		$cleanGrants     = $this->sanitizeGrants(grants: $grants);
 		if ($cleanGrants === []) {
-			// AN AGENT WITH NO CONFIGURED TOOLS GETS NONE.
-			//
-			// This used to fall through to "all discovered tools allowed", relying
-			// on `applyDefaultDeny()` to strip the write verbs. Measured on the
-			// development instance 2026-08-16, that default was neither small nor
-			// rare:
-			//
-			//   full catalog                       122 tools  433,198 B  ~108,300 tok
-			//   what the legacy default yielded      81 tools  403,904 B  ~101,000 tok
-			//   an agent with 10 explicit grants     10 tools    7,777 B  ~  1,900 tok
-			//   an agent with  3 explicit grants      3 tools    2,412 B  ~    600 tok
-			//
-			// 89 of 111 agents had `tools` NULL and 10 more had `[]` — 89% of them
-			// took this branch and received ~101,000 tokens of tool definitions on
-			// every turn, over half a 200K context window, before the user said
-			// anything. The write-verb strip barely helped: write tools are the
-			// CHEAP ones (no outputSchema), so denying them removed 7% of the bytes
-			// while leaving the expensive read verbs in place.
-			//
-			// Deny is also the safer direction on its own terms. "Unconfigured"
-			// meaning "may use everything discovered on the instance" is a grant
-			// nobody made, widening automatically as apps are installed.
-			//
-			// THERE IS NO OVERRIDE, deliberately. An earlier revision of this
-			// change shipped `HERMIQ_LEGACY_UNSCOPED_TOOLS=1` as an escape hatch.
-			// From a security-by-design position that hatch was the defect rather
-			// than the mitigation: it is invisible (nothing in the product shows
-			// it is set, so an agent's true capability cannot be read from the
-			// agent) and it is unscoped (setting it to unblock ONE agent widens
-			// every unconfigured agent on the instance).
-			//
-			// Text-only, NOT an error. `resolvesToNothing()` deliberately still
-			// returns false for this case, because ToolLoop THROWS on it: routing
-			// unconfigured agents through that would have turned a tool-scoping
-			// change into 99 broken agents. An agent with no tools is a legitimate
-			// conversational agent; an agent whose CONFIGURED grants resolve to
-			// nothing is broken, and only the second is an exception.
 			return [];
 		}
 
-		// A tool has two names; canonicalise to the one the catalogue leads with.
-		//
-		// `McpProviderBridge` emits a dotted `mcpId` (`pipelinq.lead.get`) and an
-		// underscored `name` alias (`pipelinq_lead_get`), and the agent editor's
-		// own endpoint shows an operator the UNDERSCORED one. `expandGrant()`
-		// returns an exact grant verbatim, so an underscored grant stayed
-		// underscored and every downstream comparison against a dotted catalogue
-		// id missed — the tool-catalogue annotation reported ZERO granted tools
-		// for an agent that had just been given three (measured 2026-08-17).
-		//
-		// Mapping both aliases onto the descriptor's primary id here means the
-		// rest of the system sees exactly one id space, whichever form the
-		// operator wrote.
-		$canonical = [];
-		foreach ($descriptorsById as $id => $descriptor) {
-			$canonical[$id] = ($descriptor['mcpId'] ?? ($descriptor['name'] ?? $id));
-		}
+		return $this->expandGrants(grants: $cleanGrants, descriptorsById: $descriptorsById);
+	}//end resolve()
 
-		$resolved = [];
-		foreach ($cleanGrants as $grant) {
+	/**
+	 * Expand sanitised grants against the catalogue into canonical tool ids.
+	 *
+	 * @param array<int, string>                  $grants          Sanitised, non-empty grants.
+	 * @param array<string, array<string, mixed>> $descriptorsById The catalogue keyed by tool id.
+	 *
+	 * @return array<int, string> The resolved ids, each once.
+	 */
+	private function expandGrants(array $grants, array $descriptorsById): array {
+		$catalogIds = array_keys($descriptorsById);
+		$canonical  = self::canonicalIds(descriptorsById: $descriptorsById);
+		$resolved   = [];
+		foreach ($grants as $grant) {
 			foreach ($this->expandGrant(grant: $grant, catalogIds: $catalogIds) as $id) {
 				$resolved[($canonical[$id] ?? $id)] = true;
 			}
 		}
 
-		// `array_keys()` already returns a list — the array_values() this
-		// replaces was a no-op.
 		return array_keys($resolved);
-	}//end resolve()
+	}//end expandGrants()
+
+	/**
+	 * Each catalogue id mapped onto the name the catalogue leads with.
+	 *
+	 * A tool has two names: `McpProviderBridge` emits a dotted `mcpId`
+	 * (`pipelinq.lead.get`) and an underscored `name` alias (`pipelinq_lead_get`),
+	 * and the agent editor shows an operator the underscored one. `expandGrant()`
+	 * returns an exact grant verbatim, so an underscored grant used to miss every
+	 * comparison against a dotted catalogue id (the tool-catalogue annotation
+	 * reported ZERO granted tools for an agent just given three, measured
+	 * 2026-08-17). Mapping both aliases onto the primary id gives the rest of the
+	 * system one id space, whichever form the operator wrote.
+	 *
+	 * @param array<string, array<string, mixed>> $descriptorsById The catalogue keyed by tool id.
+	 *
+	 * @return array<string, string> Catalogue id => canonical id.
+	 */
+	private static function canonicalIds(array $descriptorsById): array {
+		$canonical = [];
+		foreach ($descriptorsById as $id => $descriptor) {
+			$canonical[$id] = ($descriptor['mcpId'] ?? ($descriptor['name'] ?? $id));
+		}
+
+		return $canonical;
+	}//end canonicalIds()
 
 	/**
 	 * Whether these grants say "no tools" ON PURPOSE — i.e. every entry is the

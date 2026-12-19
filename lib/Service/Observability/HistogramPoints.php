@@ -48,7 +48,7 @@ final class HistogramPoints {
 		}
 
 		$points[] = ['labels' => [...$labels, 'le' => '+Inf'], 'value' => $count, 'suffix' => '_bucket'];
-		$points[] = ['labels' => $labels, 'value' => $sumMs / 1000, 'suffix' => '_sum'];
+		$points[] = ['labels' => $labels, 'value' => (float)$sumMs / 1000.0, 'suffix' => '_sum'];
 		$points[] = ['labels' => $labels, 'value' => $count, 'suffix' => '_count'];
 
 		return $points;

@@ -1020,6 +1020,8 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/MagicRbacPredicateInterface[.]php$'
         - type: directory
+          value: 'lib/Db/MagicMapper/MagicRbacQueryInterface[.]php$'
+        - type: directory
           value: 'lib/Db/MagicMapper/MagicRbacSettings[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/MagicRbacSupport[.]php$'
@@ -1071,6 +1073,8 @@ deptrac:
           value: 'lib/Db/MagicMapper/MagicTableBuildLock[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/MagicTableBusyException[.]php$'
+        - type: directory
+          value: 'lib/Db/MagicMapper/MagicTableCache[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/MagicTableCacheInterface[.]php$'
         - type: directory
@@ -1699,6 +1703,8 @@ deptrac:
           value: 'lib/Service/File/FolderBindRun[.]php$'
         - type: directory
           value: 'lib/Service/File/FolderManagementHandler[.]php$'
+        - type: directory
+          value: 'lib/Service/File/FolderManagementHandlerServices[.]php$'
         - type: directory
           value: 'lib/Service/File/ObjectFileCarrier[.]php$'
         - type: directory
@@ -5818,8 +5824,6 @@ deptrac:
         - type: directory
           value: 'lib/Db/AuditTrail/AuditTrailStatistics[.]php$'
         - type: directory
-          value: 'lib/Db/AuditTrail/PartyQueryRefusal[.]php$'
-        - type: directory
           value: 'lib/Db/ContentReport/[^/]*$'
         - type: directory
           value: 'lib/Db/ErasurePreview/[^/]*$'
@@ -6994,7 +6998,11 @@ deptrac:
         - type: directory
           value: 'lib/Service/File/ImageDetection[.]php$'
         - type: directory
+          value: 'lib/Service/File/ImageRedactionRecords[.]php$'
+        - type: directory
           value: 'lib/Service/File/ImageRedactionService[.]php$'
+        - type: directory
+          value: 'lib/Service/File/ImageRedactionTools[.]php$'
         - type: directory
           value: 'lib/Service/File/ImageRegionDetectorRegistry[.]php$'
         - type: directory

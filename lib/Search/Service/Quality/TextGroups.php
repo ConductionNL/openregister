@@ -106,7 +106,7 @@ final class TextGroups {
 	 */
 	public function checkedThreshold(float $threshold): float {
 		if (is_nan($threshold) === true || $threshold < self::MIN_THRESHOLD || $threshold > self::MAX_THRESHOLD) {
-			throw new InvalidArgumentException('The text similarity threshold must lie between 0.5 and 1, got '.$threshold);
+			throw new InvalidArgumentException('The text similarity threshold must lie between 0.5 and 1, got '.(string) $threshold);
 		}
 
 		return $threshold;

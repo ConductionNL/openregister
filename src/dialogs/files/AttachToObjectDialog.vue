@@ -183,19 +183,36 @@ export default {
 			this.loading = true
 			this.error = ''
 			try {
-				const data = await this.fetchMatches(search)
-				this.offered = data?.targets ?? []
-				this.results = data?.results ?? []
+				this.showMatches(await this.fetchMatches(search))
 			} catch {
 				this.results = []
-				this.error = t(
-					'openregister',
-					'The file could not be added to the object.',
-				)
+				this.error = this.failureText()
 			} finally {
 				this.loading = false
 				this.searched = true
 			}
+		},
+
+		/**
+		 * Show the server's answer to a search.
+		 *
+		 * @spec exclude UI plumbing
+		 * @param {{targets?: Array<object>, results?: Array<object>}|null} data The answer
+		 * @return {void}
+		 */
+		showMatches(data) {
+			this.offered = data?.targets ?? []
+			this.results = data?.results ?? []
+		},
+
+		/**
+		 * The text shown when the file could not be added.
+		 *
+		 * @spec exclude UI plumbing
+		 * @return {string} The text
+		 */
+		failureText() {
+			return t('openregister', 'The file could not be added to the object.')
 		},
 
 		/**
@@ -266,12 +283,7 @@ export default {
 					: await this.attachNode(result)
 				this.$emit('close', this.attached)
 			} catch (e) {
-				this.error =
-					e?.response?.data?.error
-					?? t(
-						'openregister',
-						'The file could not be added to the object.',
-					)
+				this.error = e?.response?.data?.error ?? this.failureText()
 			} finally {
 				this.saving = false
 			}

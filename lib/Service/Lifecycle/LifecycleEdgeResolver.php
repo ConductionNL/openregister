@@ -64,7 +64,7 @@ final class LifecycleEdgeResolver {
 	/**
 	 * Resolutions already made in this request, keyed by the definition read.
 	 *
-	 * @var array<string, array{transitions: array<string, array<string, mixed>>, refusal: string|null}>
+	 * @var array<array-key, array{transitions: array<string, array<string, mixed>>, refusal: string|null}>
 	 */
 	private array $memo = [];
 
@@ -110,7 +110,8 @@ final class LifecycleEdgeResolver {
 		$pin = $this->pinOf(edges: $edges, data: $object->getObject());
 		$register = (string)$object->getRegister();
 		$key = json_encode(
-			[(string)($edges['schema'] ?? ''), $register, $wanted, $pin, ($edges['list'] ?? ''), ($edges['keys'] ?? []), ($edges['defaults'] ?? [])]
+			[(string)($edges['schema'] ?? ''), $register, $wanted, $pin, ($edges['list'] ?? ''), ($edges['keys'] ?? []), ($edges['defaults'] ?? [])],
+			(JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR)
 		);
 		if (isset($this->memo[$key]) === true) {
 			return $this->memo[$key];

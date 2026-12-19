@@ -34,6 +34,17 @@ import Delete from 'vue-material-design-icons/Delete.vue'
 import ConfirmDialogFrame from '../shared/ConfirmDialogFrame.vue'
 import { configurationStore, navigationStore } from '../../store/store.js'
 
+/**
+ * The text that says why the delete failed.
+ *
+ * @spec exclude Error text picker of the delete modal.
+ * @param {Error} error The failure
+ * @return {string} The text
+ */
+function deleteErrorText(error) {
+	return error.message || t('openregister', 'Failed to delete configuration')
+}
+
 export default {
 	name: 'DeleteConfiguration',
 	components: { ConfirmDialogFrame, Delete },
@@ -76,9 +87,7 @@ export default {
 				)
 				this.closeModal()
 			} catch (error) {
-				this.error =
-					error.message
-					|| t('openregister', 'Failed to delete configuration')
+				this.error = deleteErrorText(error)
 			} finally {
 				this.loading = false
 			}

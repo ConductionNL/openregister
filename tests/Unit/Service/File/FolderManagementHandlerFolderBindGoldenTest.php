@@ -31,6 +31,7 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Exception\FolderAccessDeniedException;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
+use OCA\OpenRegister\Service\File\FolderManagementHandlerServices;
 use OCP\Files\Config\IUserMountCache;
 use OCP\Files\File;
 use OCP\Files\Folder;
@@ -101,15 +102,17 @@ class FolderManagementHandlerFolderBindGoldenTest extends TestCase {
 		);
 
 		$this->handler = new FolderManagementHandler(
-			rootFolder: $this->rootFolder,
-			objectEntityMapper: $this->objectEntityMapper,
-			registerMapper: $this->registerMapper,
-			userSession: $this->userSession,
-			groupManager: $this->createMock(IGroupManager::class),
-			logger: $this->createMock(LoggerInterface::class),
-			eventDispatcher: new FolderDenialAuditDispatcher($this->auditTrailMapper, $this->createMock(LoggerInterface::class)),
-			mountCache: $this->createMock(IUserMountCache::class),
-			folderRecorder: $this->createMock(RegisterFolderRecordsInterface::class)
+			services: new FolderManagementHandlerServices(
+				rootFolder: $this->rootFolder,
+				objectEntityMapper: $this->objectEntityMapper,
+				registerMapper: $this->registerMapper,
+				userSession: $this->userSession,
+				groupManager: $this->createMock(IGroupManager::class),
+				logger: $this->createMock(LoggerInterface::class),
+				eventDispatcher: new FolderDenialAuditDispatcher($this->auditTrailMapper, $this->createMock(LoggerInterface::class)),
+				mountCache: $this->createMock(IUserMountCache::class),
+				folderRecorder: $this->createMock(RegisterFolderRecordsInterface::class)
+			)
 		);
 
 	}//end setUp()

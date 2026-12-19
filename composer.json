@@ -46,7 +46,7 @@
 		"phpcs": "./vendor/bin/phpcs --standard=phpcs.xml --warning-severity=0",
 		"phpcs:fix": "./vendor/bin/phpcbf --standard=phpcs.xml",
 		"phpcs:output": "./vendor/bin/phpcs --standard=phpcs.xml --report=json lib/ 2>/dev/null | tail -1 > phpcs-output.json",
-		"psalm": "if [ -f vendor/bin/psalm ]; then ./vendor/bin/psalm --threads=1 --no-cache --memory-limit=2G; else echo 'Psalm not installed, skipping...'; fi",
+		"psalm": "if [ -f vendor/bin/psalm ]; then ./vendor/bin/psalm --threads=1 --no-cache --memory-limit=6G; else echo 'Psalm not installed, skipping...'; fi",
 		"psalm:fix": "./vendor/bin/psalm --threads=1 --no-cache --alter || echo 'Psalm not installed, skipping...'",
 		"psalm:output": "./vendor/bin/psalm --threads=1 --no-cache --output-format=json 2>/dev/null | tail -1 > psalm-output.json || echo 'Psalm not installed, skipping...'",
 		"phpstan": "if [ -f vendor/bin/phpstan ]; then ./vendor/bin/phpstan analyse --memory-limit=1G; else echo 'PHPStan not installed, skipping...'; fi",
@@ -168,6 +168,11 @@
 			"dealerdirect/phpcodesniffer-composer-installer": true,
 			"cyclonedx/cyclonedx-php-composer": true,
 			"cweagans/composer-patches": true
+		},
+		"audit": {
+			"ignore": {
+				"PKSA-vsw1-c3px-5pp8": "openai-php/client 0.19.2 (low): theodo-group/llphant 1.10.12, the latest, requires ^v0.19.2. Remove when llphant allows a version past 0.21.0."
+			}
 		},
 		"optimize-autoloader": true,
 		"sort-packages": true,

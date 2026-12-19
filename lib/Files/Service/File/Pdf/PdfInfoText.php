@@ -170,7 +170,7 @@ final class PdfInfoText {
 			$octal .= $literal[++$pos];
 		}
 
-		return [chr(octdec($octal) & 0xFF), $pos];
+		return [chr((int) octdec($octal) & 0xFF), $pos];
 	}//end octalAt()
 
 	/**

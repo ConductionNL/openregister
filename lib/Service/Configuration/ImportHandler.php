@@ -1077,54 +1077,8 @@ class ImportHandler {
 	 * @throws Exception When the update fails.
 	 */
 	private function updateImportedRegister(Register $existingRegister, array $data, SchemaImportOptions $options): Register {
-		// A SKIPPED REGISTER UPDATE MUST STILL ADOPT THE SCHEMAS THIS
-		// RUN CREATED.
-		//
-		// The version gate below is about the register's OWN fields
-		// (title, description, …): nothing to write when the incoming
-		// definition is not newer. It is NOT about the schema links.
-		// `$data['schemas']` arriving here is the id list the schema
-		// pass just resolved, and that pass creates rows whatever the
-		// register version says — a register.d fragment adds a schema
-		// without ever touching the register's version. Returning on
-		// the version gate without that list therefore leaves those
-		// brand-new schema rows attached to nothing.
-		//
-		// That orphaning is what makes the NEXT import fork a twin.
-		// `computeRegisterScopedSchemaIds()` builds each slug's
-		// candidate set from the register's stored `schemas` list, so
-		// the missing ids are missing from the set too;
-		// `findBySlugInIds()` cannot see the app's own row, and the
-		// register-scoped branch of resolveExistingSchemaForImport()
-		// concludes — correctly, from what it was given — that the
-		// target register does not own this slug yet and creates a new
-		// schema. Every re-import repeats it. That is how one
-		// opencatalogi install reached 92 schemas with 25 slugs
-		// duplicated and page/menu/glossary present three times over
-		// (28 Aug / 3 Sep / 4 Sep), each copy identical but for its
-		// uuid: the slugs that STAYED in the register's list
-		// (publication, document) upserted correctly, and only the
-		// unlinked ones forked. See WOO-563 and
-		// ImportHandlerRegisterSchemaLinkOnVersionSkipTest.
-		//
-		// Union, never replace, for the same reason the update path
-		// below unions (#2935): a link this run can prove gets added,
-		// a link it merely cannot see is left alone.
-		// Compare versions using version_compare for proper semver comparison.
 		if ($options->force === false && $this->registerVersionIsCurrent(register: $existingRegister, data: $data) === true) {
-			$this->logger->debug(
-				message: '[ImportHandler] Skipping register import as existing version is newer or equal.',
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-
-			// Skip the register's own fields, NOT its schema links.
-			// The full-update path below already unions them (#2935);
-			// this path is the one that used to drop them, so it needs
-			// the same union before it returns.
-			return $this->linkImportedSchemas(
-				register: $existingRegister,
-				importedSchemaIds: ($data['schemas'] ?? null)
-			);
+			return $this->adoptImportedSchemasOnly(register: $existingRegister, data: $data);
 		}
 
 		$data = $this->withUnionedSchemaIds(register: $existingRegister, data: $data);
@@ -1135,6 +1089,41 @@ class ImportHandler {
 
 		return $updated;
 	}//end updateImportedRegister()
+
+	/**
+	 * Skip a not-newer register's own fields, but still adopt the schemas this run created.
+	 *
+	 * A SKIPPED REGISTER UPDATE MUST STILL ADOPT THE SCHEMAS THIS RUN CREATED. The
+	 * version gate is about the register's OWN fields (title, description, …), not
+	 * its schema links: `$data['schemas']` is the id list the schema pass just
+	 * resolved, and that pass creates rows whatever the register version says (a
+	 * register.d fragment adds a schema without touching the version). Returning
+	 * without that list left brand-new schema rows attached to nothing, and that
+	 * orphaning made the NEXT import fork a twin: computeRegisterScopedSchemaIds()
+	 * builds each slug's candidate set from the stored `schemas` list, so
+	 * findBySlugInIds() cannot see the app's own row and
+	 * resolveExistingSchemaForImport() creates a new schema, on every re-import.
+	 * That is how one opencatalogi install reached 92 schemas with 25 slugs
+	 * duplicated (WOO-563, ImportHandlerRegisterSchemaLinkOnVersionSkipTest).
+	 * Union, never replace, as the full update path does (#2935): a link this run
+	 * can prove gets added, a link it merely cannot see is left alone.
+	 *
+	 * @param Register $register The register the import matched.
+	 * @param array    $data     The register definition, ids removed.
+	 *
+	 * @return Register The schema-linked register.
+	 */
+	private function adoptImportedSchemasOnly(Register $register, array $data): Register {
+		$this->logger->debug(
+			message: '[ImportHandler] Skipping register import as existing version is newer or equal.',
+			context: ['file' => __FILE__, 'line' => __LINE__]
+		);
+
+		return $this->linkImportedSchemas(
+			register: $register,
+			importedSchemaIds: ($data['schemas'] ?? null)
+		);
+	}//end adoptImportedSchemasOnly()
 
 	/**
 	 * Find the stored register an import updates, by slug.
@@ -3306,7 +3295,7 @@ class ImportHandler {
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	private function resolveSchemaComponentReferences(ImportRun $run, ImportComponent $component): void {
-		$schemaSlug = $component->data['slug'] ?? $component->key;
+		$schemaSlug = (string) ($component->data['slug'] ?? $component->key);
 		if ($this->isMissingFromSchemasMap(schemaSlug: $schemaSlug) === true) {
 			return;
 		}

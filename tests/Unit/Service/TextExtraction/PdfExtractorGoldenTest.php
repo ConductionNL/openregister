@@ -43,6 +43,7 @@ use Throwable;
 /**
  * @covers \OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class PdfExtractorGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/pdf-extractor-golden.json';

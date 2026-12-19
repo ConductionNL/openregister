@@ -70,7 +70,7 @@ final class SearchTrailActivityInsights {
 			'low_period' => $activity[array_search(min($counts), $counts)]['period'] ?? null,
 			'low_count' => min($counts),
 			'trend' => $this->trend(counts: $counts),
-			'average_searches_per_period' => round(array_sum($counts) / count($counts), 2),
+			'average_searches_per_period' => round((float)array_sum($counts) / (float)count($counts), 2),
 			'total_periods' => count($activity),
 		];
 	}//end insights()
@@ -120,6 +120,6 @@ final class SearchTrailActivityInsights {
 			$sumX2 += $i * $i;
 		}
 
-		return ($n * $sumXY - $sumX * $sumY) / ($n * $sumX2 - $sumX * $sumX);
+		return ((float) $n * (float) $sumXY - (float) $sumX * (float) $sumY) / ((float) $n * (float) $sumX2 - (float) $sumX * (float) $sumX);
 	}//end slope()
 }//end class

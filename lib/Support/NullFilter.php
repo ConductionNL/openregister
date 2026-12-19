@@ -283,7 +283,7 @@ final class NullFilter {
 	 * @return string The grouped predicate.
 	 */
 	private static function andGroup(array $conditions): string {
-		$group = implode(' AND ', array_map(static fn (string|\Stringable $condition): string => '(' . $condition . ')', $conditions));
+		$group = implode(' AND ', array_map(static fn (string|\Stringable $condition): string => '(' . (string) $condition . ')', $conditions));
 		if (count($conditions) > 1) {
 			$group = '(' . $group . ')';
 		}

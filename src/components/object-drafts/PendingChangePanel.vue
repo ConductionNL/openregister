@@ -74,6 +74,43 @@ import { compareRows, listDrafts, readDraft } from './draftsApi.js'
 export const PENDING_PREFIX = 'pending-'
 
 /**
+ * The open flow tasks anchored on a record that the caller may see.
+ *
+ * @spec openspec/changes/records-change-held-for-approval/tasks.md#4.1
+ * @param {string} objectUuid The record id
+ * @return {Promise<Array<object>>} The tasks, empty on a failure
+ */
+async function fetchOpenTasks(objectUuid) {
+	const url = generateUrl('/apps/openregister/api/v1/flow-tasks')
+	const params = { objectUuid, scope: 'all', isTerminal: 'false', limit: 5 }
+	try {
+		const { data } = await axios.get(url, { params })
+		return Array.isArray(data?.results)
+			? data.results.filter((task) => task?.uuid)
+			: []
+	} catch {
+		return []
+	}
+}
+
+/**
+ * Read each held draft with its compared rows.
+ *
+ * @spec openspec/changes/records-change-held-for-approval/tasks.md#4.1
+ * @param {object} args The target, the published record and the drafts
+ * @return {Promise<Array<object>>} The held changes
+ */
+async function readPending({ target, published, drafts }) {
+	const pending = []
+	for (const draft of drafts) {
+		const merged = await readDraft(target, draft.key)
+		const rows = compareRows(draft.changedFields, { published, merged })
+		pending.push({ ...draft, rows })
+	}
+	return pending
+}
+
+/**
  * PendingChangePanel — a change held for approval, shown on the record it changes.
  *
  * A write that touches a field an approval chain guards is stored as a
@@ -136,17 +173,8 @@ export default {
 				const drafts = (await listDrafts(this.target)).filter((draft) =>
 					String(draft.key || '').startsWith(PENDING_PREFIX),
 				)
-				const pending = []
-				for (const draft of drafts) {
-					const merged = await readDraft(this.target, draft.key)
-					pending.push({
-						...draft,
-						rows: compareRows(draft.changedFields, {
-							published: this.published,
-							merged,
-						}),
-					})
-				}
+				const { target, published } = this
+				const pending = await readPending({ target, published, drafts })
 				this.pending = pending
 				this.tasks = pending.length > 0 ? await this.openTasks() : []
 			} catch {
@@ -162,24 +190,7 @@ export default {
 		 * @return {Promise<Array<object>>} The tasks.
 		 */
 		async openTasks() {
-			try {
-				const { data } = await axios.get(
-					generateUrl('/apps/openregister/api/v1/flow-tasks'),
-					{
-						params: {
-							objectUuid: String(this.objectId),
-							scope: 'all',
-							isTerminal: 'false',
-							limit: 5,
-						},
-					},
-				)
-				return Array.isArray(data?.results)
-					? data.results.filter((task) => task?.uuid)
-					: []
-			} catch {
-				return []
-			}
+			return fetchOpenTasks(String(this.objectId))
 		},
 	},
 }

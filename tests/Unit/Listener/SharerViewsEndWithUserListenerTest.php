@@ -30,6 +30,7 @@ use RuntimeException;
 /**
  * @covers \OCA\OpenRegister\Listener\SharerViewsEndWithUserListener
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class SharerViewsEndWithUserListenerTest extends TestCase {
 
 	private function removal(string $uid): BeforeUserDeletedEvent {

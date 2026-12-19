@@ -223,22 +223,9 @@ final class BagAddressLookup {
 	 * @return array<string, mixed> The answer.
 	 */
 	private static function answer(array $address): array {
-		$object = ($address['adresseerbaarObject'] ?? ($address['verblijfsobject'] ?? null));
-		if (is_array($object) === true) {
-			$object = ($object['identificatie'] ?? ($object['id'] ?? null));
-		}
-
-		if ($object === '') {
-			$object = null;
-		}
-
-		if ($object !== null) {
-			$object = (string) $object;
-		}
-
 		return [
 			'nummeraanduiding' => (string) ($address['identificatie'] ?? ''),
-			'verblijfsobject'  => $object,
+			'verblijfsobject'  => self::verblijfsobject(address: $address),
 			'straat'           => (string) ($address['openbareRuimteNaam'] ?? ''),
 			'huisnummer'       => (int) ($address['huisnummer'] ?? 0),
 			'huisletter'       => self::stored(value: ($address['huisletter'] ?? null)),
@@ -247,6 +234,26 @@ final class BagAddressLookup {
 			'plaats'           => (string) ($address['woonplaatsNaam'] ?? ''),
 		];
 	}//end answer()
+
+	/**
+	 * The addressable object's identification: the embedded object's id or the plain value, null when absent or empty.
+	 *
+	 * @param array<string, mixed> $address One address from the lookup response.
+	 *
+	 * @return string|null The verblijfsobject identification.
+	 */
+	private static function verblijfsobject(array $address): ?string {
+		$object = ($address['adresseerbaarObject'] ?? ($address['verblijfsobject'] ?? null));
+		if (is_array($object) === true) {
+			$object = ($object['identificatie'] ?? ($object['id'] ?? null));
+		}
+
+		if ($object === null || $object === '') {
+			return null;
+		}
+
+		return (string) $object;
+	}//end verblijfsobject()
 
 	/**
 	 * Order answers by letter, then addition; the plain number first.

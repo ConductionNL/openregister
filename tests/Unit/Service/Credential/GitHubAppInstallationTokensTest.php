@@ -22,6 +22,7 @@ use OCA\OpenRegister\Service\CauseFrame;
 use OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
 use OCA\OpenRegister\Service\Credential\CredentialOutbound;
+use OCA\OpenRegister\Service\Credential\CredentialTokenSources;
 use OCA\OpenRegister\Service\Credential\CredentialPrincipals;
 use OCA\OpenRegister\Service\Credential\CredentialSources;
 use OCA\OpenRegister\Service\Credential\CredentialStore;
@@ -51,6 +52,7 @@ use RuntimeException;
 #[CoversClass(CredentialBrokerService::class)]
 #[UsesClass(CredentialOutbound::class)]
 #[UsesClass(CredentialSources::class)]
+#[UsesClass(CredentialTokenSources::class)]
 #[UsesClass(CredentialPrincipals::class)]
 #[UsesClass(InjectableSecretRequest::class)]
 #[UsesClass(ObjectEntity::class)]
@@ -58,6 +60,7 @@ use RuntimeException;
 #[UsesClass(ObjectFindTarget::class)]
 #[UsesClass(CauseFrame::class)]
 #[UsesClass(WriteCause::class)]
+#[UsesClass(CredentialTokenSources::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\OutsideCustody::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 class GitHubAppInstallationTokensTest extends TestCase {
@@ -441,7 +444,9 @@ class GitHubAppInstallationTokensTest extends TestCase {
 			outbound: new CredentialOutbound(
 				clientService: $this->clients(),
 				logger: $logger,
-				githubAppTokens: $withMinter === true ? $this->minter() : null
+				tokens: new CredentialTokenSources(
+					githubAppTokens: $withMinter === true ? $this->minter() : null
+				)
 			)
 		);
 	}//end broker()

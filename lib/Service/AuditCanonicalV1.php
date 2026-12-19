@@ -143,7 +143,7 @@ final class AuditCanonicalV1 {
 
 		ksort($data);
 
-		return json_encode($data, (JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+		return json_encode($data, (JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
 	}//end canonicalJson()
 
 	/**

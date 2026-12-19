@@ -193,6 +193,10 @@ class InstanceSetEncryption {
 	 */
 	private static function plainStream(string $json) {
 		$plain = fopen('php://temp', 'w+b');
+		if ($plain === false) {
+			throw new \RuntimeException('Could not open a temporary stream.');
+		}
+
 		fwrite($plain, $json);
 		rewind($plain);
 

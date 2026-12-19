@@ -2057,10 +2057,9 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		int $offset = 0,
 	): array {
 		if (is_int($query) === true) {
-			$offset = match (is_int($_rbac)) {
-				true => $_rbac,
-				false => $offset,
-			};
+			if (is_int($_rbac) === true) {
+				$offset = $_rbac;
+			}
 			return $this->slugMatches(slug: $slug, query: new ListQuery(limit: $query, offset: $offset), multitenancy: $positionalTenancy);
 		}
 

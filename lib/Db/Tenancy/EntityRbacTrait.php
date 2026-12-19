@@ -156,13 +156,14 @@ trait EntityRbacTrait {
 			$cause = 'rule-refused';
 		}
 
-		if (isset($this->logger) === false
+		$logger = $this->tenancyLogger();
+		if ($logger === null
 			|| $evaluator->firstRefusal(plane: 'entity', entityType: $entityType, action: $action, cause: $cause) === false
 		) {
 			return;
 		}
 
-		$this->logger->info(
+		$logger->info(
 			message: '[EntityRbac] Anonymous caller refused: to admit it, add the `public` group to the'
 				. ' organisation\'s authorization for this entity type and action',
 			context: [

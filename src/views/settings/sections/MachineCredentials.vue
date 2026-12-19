@@ -169,6 +169,16 @@ function grantOf(form) {
 }
 
 /**
+ * What a failed request shows: the server's error, else the failure's message.
+ *
+ * @param {unknown} e The failure
+ * @return {string} The text
+ */
+function failureText(e) {
+	return e?.response?.data?.error ?? String(e?.message ?? e)
+}
+
+/**
  * Machine credentials an administrator manages: provision a service account
  * with an owner group, contact, purpose and grant, see each one with its
  * expiry and last use, and revoke it.
@@ -312,18 +322,24 @@ export default {
 			this.error = ''
 			this.issuedToken = ''
 			try {
-				const response = await axios.post(
-					generateUrl(ENDPOINT),
-					this.payload(),
-				)
-				this.issuedToken = response?.data?.token ?? ''
+				this.issuedToken = await this.issue()
 				this.form = this.emptyForm()
 				await this.load()
 			} catch (e) {
-				this.error = e?.response?.data?.error ?? String(e?.message ?? e)
+				this.error = failureText(e)
 			} finally {
 				this.saving = false
 			}
+		},
+
+		/**
+		 * Post the form and answer the token the server issued once.
+		 *
+		 * @return {Promise<string>} The token, or '' when none came back.
+		 */
+		async issue() {
+			const response = await axios.post(generateUrl(ENDPOINT), this.payload())
+			return response?.data?.token ?? ''
 		},
 
 		/**
@@ -341,7 +357,7 @@ export default {
 				)
 				await this.load()
 			} catch (e) {
-				this.error = e?.response?.data?.error ?? String(e?.message ?? e)
+				this.error = failureText(e)
 			}
 		},
 

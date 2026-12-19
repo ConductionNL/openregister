@@ -289,11 +289,11 @@ class PdfTextLayerWords {
 		}
 
 		$length = max(1, strlen($run['text']));
-		$perChar = ($width / $length);
+		$perChar = ($width / (float) $length);
 		$out = [];
 		foreach ($tokens as [$token, $offset]) {
-			$start = ($run['x'] + ($offset * $perChar) - $perChar);
-			$out[] = [$token, (['x' => max($run['x'], $start)] + $run), ((strlen($token) + 2) * $perChar)];
+			$start = ($run['x'] + ((float) $offset * $perChar) - $perChar);
+			$out[] = [$token, (['x' => max($run['x'], $start)] + $run), ((float) (strlen($token) + 2) * $perChar)];
 		}
 
 		return $out;
@@ -314,7 +314,7 @@ class PdfTextLayerWords {
 			return ($next['x'] - $run['x']);
 		}
 
-		return (mb_strlen($run['text']) * $this->charWidthOf(runs: $runs, index: $index) * self::LAST_WORD_MARGIN);
+		return ((float) mb_strlen($run['text']) * $this->charWidthOf(runs: $runs, index: $index) * self::LAST_WORD_MARGIN);
 	}//end widthOf()
 
 	/**
@@ -337,7 +337,7 @@ class PdfTextLayerWords {
 			}
 
 			// The measured width covers the word and the space after it.
-			$perChar = max($perChar, (($following['x'] - $candidate['x']) / (mb_strlen($candidate['text']) + 1)));
+			$perChar = max($perChar, (($following['x'] - $candidate['x']) / (float) (mb_strlen($candidate['text']) + 1)));
 		}
 
 		return $perChar;

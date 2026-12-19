@@ -54,7 +54,7 @@ use Psr\Log\LoggerInterface;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Table lifecycle requires IDBConnection, IAppConfig,
  *   LoggerInterface, MagicMapper, Register, and Schema — each used for a distinct concern (DDL, feature
  *   flags, audit, column building, and schema metadata).
- * @SuppressWarnings(PHPMD.StaticAccess)           MagicMapper::isTableColumnsVerified / setTableColumnsVerified
+ * @SuppressWarnings(PHPMD.StaticAccess)           MagicTableCache is the shared per-process table memo
  *   are process-scoped static caches with no injectable alternative in the current design.
  */
 class MagicTableHandler implements MagicTableHandlerInterface {
@@ -167,12 +167,12 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 	 * @spec exclude performance cache over information_schema; the answer verifyColumns() gave
 	 */
 	private function isColumnsVerified(string $cacheKey): bool {
-		if (MagicMapper::isTableColumnsVerified(cacheKey: $cacheKey) === true) {
+		if (MagicTableCache::columnsVerified(key: $cacheKey) === true) {
 			return true;
 		}
 
 		if ($this->catalogue?->get(kind: 'verified', table: $cacheKey) === true) {
-			MagicMapper::setTableColumnsVerified(cacheKey: $cacheKey);
+			MagicTableCache::markColumnsVerified(key: $cacheKey);
 			return true;
 		}
 
@@ -189,7 +189,7 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 	 * @spec exclude performance cache over information_schema; the answer verifyColumns() gave
 	 */
 	private function markColumnsVerified(string $cacheKey): void {
-		MagicMapper::setTableColumnsVerified(cacheKey: $cacheKey);
+		MagicTableCache::markColumnsVerified(key: $cacheKey);
 		$this->catalogue?->set(kind: 'verified', table: $cacheKey, value: true);
 	}//end markColumnsVerified()
 
@@ -261,7 +261,7 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 			return false;
 		}
 
-		return MagicMapper::isTableColumnsVerified(cacheKey: $target->cacheKey) === true || $this->verifyColumns(target: $target) === true;
+		return MagicTableCache::columnsVerified(key: $target->cacheKey) === true || $this->verifyColumns(target: $target) === true;
 	}//end isUsable()
 
 	/**
@@ -477,7 +477,7 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 
 		// Cache the table name for this register+schema combination.
 		$cacheKey = $this->magicMapper->getCacheKey(registerId: $registerId, schemaId: $schemaId);
-		MagicMapper::setRegSchemaTableCache(key: $cacheKey, value: $tableName);
+		MagicTableCache::rememberTableName(key: $cacheKey, value: $tableName);
 
 		return $tableName;
 	}//end getTableNameForRegisterSchema()
@@ -512,7 +512,7 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 
 		if ($exists === true) {
 			// Cache positive result.
-			MagicMapper::setTableExistsCache(key: $cacheKey, value: time());
+			MagicTableCache::markExists(key: $cacheKey, value: time());
 			$this->ensureMetadataColumns(register: $register, schema: $schema);
 		}
 
@@ -527,7 +527,7 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 	 * @return bool True when the cached answer may be used.
 	 */
 	private function hasFreshExistsCache(string $cacheKey): bool {
-		$cachedTime = MagicMapper::getTableExistsCache(key: $cacheKey);
+		$cachedTime = MagicTableCache::existsAt(key: $cacheKey);
 		if ($cachedTime === null) {
 			return false;
 		}
@@ -537,7 +537,7 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 		}
 
 		// Cache expired, remove it.
-		MagicMapper::unsetTableExistsCache(key: $cacheKey);
+		MagicTableCache::forgetExists(key: $cacheKey);
 		return false;
 	}//end hasFreshExistsCache()
 
@@ -710,7 +710,7 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 	 */
 	private function markSynced(MagicTableTarget $target): void {
 		$this->magicMapper->storeRegisterSchemaVersion(register: $target->register, schema: $target->schema);
-		MagicMapper::setTableExistsCache(key: $target->cacheKey, value: time());
+		MagicTableCache::markExists(key: $target->cacheKey, value: time());
 
 		// The sync may have altered the table: drop every cross-request catalogue answer first.
 		$this->catalogue?->bump();
@@ -890,8 +890,8 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 
 			// Pre-populate cache while we're at it.
 			$cacheKey = $this->magicMapper->getCacheKey(registerId: $entry['registerId'], schemaId: $entry['schemaId']);
-			MagicMapper::setTableExistsCache(key: $cacheKey, value: time());
-			MagicMapper::setRegSchemaTableCache(key: $cacheKey, value: $entry['tableName']);
+			MagicTableCache::markExists(key: $cacheKey, value: time());
+			MagicTableCache::rememberTableName(key: $cacheKey, value: $entry['tableName']);
 		}
 
 		return $registerSchemaTables;

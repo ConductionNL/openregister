@@ -359,6 +359,10 @@ final class PdfImageDecoder {
 	private static function pixelRaster(string $samples, array $size): GdImage {
 		[$width, $height, $components] = $size;
 		$raster = imagecreatetruecolor($width, $height);
+		if ($raster === false) {
+			throw new \RuntimeException('Could not allocate the raster.');
+		}
+
 		$offset = 0;
 		for ($y = 0; $y < $height; $y++) {
 			for ($x = 0; $x < $width; $x++) {
