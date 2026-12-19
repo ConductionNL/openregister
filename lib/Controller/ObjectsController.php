@@ -117,6 +117,7 @@ use OCA\OpenRegister\Service\Object\ListFacetCache;
 use OCA\OpenRegister\Service\Object\MoveAddress;
 use OCA\OpenRegister\Service\Object\ObjectKeyResolver;
 use OCA\OpenRegister\Service\Object\ObjectCopyLinks;
+use OCA\OpenRegister\Service\Object\RenderObject;
 use OCA\OpenRegister\Service\Object\ObjectMove;
 use OCA\OpenRegister\Service\Object\QueryHandlerInterface;
 use OCA\OpenRegister\Kernel\Contracts\RenderSelection;
@@ -4256,9 +4257,15 @@ class ObjectsController extends Controller implements
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 */
 	private function renderedEntity(ObjectEntity $entity, ObjectReadOptions $read): array {
+		// The reader's own follow state rides every single-object read
+		// (`merge-follow-and-favourites`: reads carry `@self.watching` and its
+		// deprecated alias `@self.favourite`). Lists ask for it with `_extend`,
+		// because there it costs a lookup per row; here it is one.
+		$extend = array_values(array_unique(array_merge(($read->extend ?? []), [RenderObject::WATCHER_EXTENDS[0]])));
+
 		return $this->objectService->renderEntity(
 			entity: $entity,
-			selection: new RenderSelection(extend: $read->extend, filter: $read->filter, fields: $read->fields, unset: $read->unset),
+			selection: new RenderSelection(extend: $extend, filter: $read->filter, fields: $read->fields, unset: $read->unset),
 			_rbac: $read->scoped,
 			_multitenancy: $read->scoped
 		);

@@ -62,7 +62,8 @@
             {
                 "render": {
                     "1": [
-                        "@self.actions"
+                        "@self.actions",
+                        "@self.watching"
                     ],
                     "2": 0,
                     "3": null,
@@ -113,7 +114,8 @@
             {
                 "render": {
                     "1": [
-                        "@self.actions"
+                        "@self.actions",
+                        "@self.watching"
                     ],
                     "2": 0,
                     "3": null,
@@ -159,7 +161,9 @@
             },
             {
                 "render": {
-                    "1": null,
+                    "1": [
+                        "@self.watching"
+                    ],
                     "2": 0,
                     "3": null,
                     "4": null,
@@ -219,7 +223,9 @@
             },
             {
                 "render": {
-                    "1": null,
+                    "1": [
+                        "@self.watching"
+                    ],
                     "2": 0,
                     "3": null,
                     "4": null,
@@ -290,7 +296,8 @@
             {
                 "render": {
                     "1": [
-                        "owner"
+                        "owner",
+                        "@self.watching"
                     ],
                     "2": 0,
                     "3": null,
@@ -355,7 +362,8 @@
                 "render": {
                     "1": [
                         "owner",
-                        "_schema"
+                        "_schema",
+                        "@self.watching"
                     ],
                     "2": 0,
                     "3": null,
@@ -399,7 +407,9 @@
             },
             {
                 "render": {
-                    "1": null,
+                    "1": [
+                        "@self.watching"
+                    ],
                     "2": 0,
                     "3": null,
                     "4": null,
@@ -441,7 +451,9 @@
             },
             {
                 "render": {
-                    "1": null,
+                    "1": [
+                        "@self.watching"
+                    ],
                     "2": 0,
                     "3": [
                         "b"
@@ -509,7 +521,8 @@
             {
                 "render": {
                     "1": [
-                        "_registers"
+                        "_registers",
+                        "@self.watching"
                     ],
                     "2": 0,
                     "3": null,
@@ -572,7 +585,8 @@
             {
                 "render": {
                     "1": [
-                        "_schemas"
+                        "_schemas",
+                        "@self.watching"
                     ],
                     "2": 0,
                     "3": null,
@@ -626,7 +640,8 @@
             {
                 "render": {
                     "1": [
-                        "_names"
+                        "_names",
+                        "@self.watching"
                     ],
                     "2": 0,
                     "3": null,
@@ -684,7 +699,8 @@
                 "render": {
                     "1": [
                         "_registers",
-                        "_schemas"
+                        "_schemas",
+                        "@self.watching"
                     ],
                     "2": 0,
                     "3": null,
@@ -768,7 +784,8 @@
             {
                 "render": {
                     "1": [
-                        "_register"
+                        "_register",
+                        "@self.watching"
                     ],
                     "2": 0,
                     "3": null,
@@ -831,7 +848,8 @@
             {
                 "render": {
                     "1": [
-                        "_schema"
+                        "_schema",
+                        "@self.watching"
                     ],
                     "2": 0,
                     "3": null,
@@ -874,7 +892,9 @@
             },
             {
                 "render": {
-                    "1": null,
+                    "1": [
+                        "@self.watching"
+                    ],
                     "2": 0,
                     "3": [
                         "x"
@@ -922,7 +942,9 @@
             },
             {
                 "render": {
-                    "1": null,
+                    "1": [
+                        "@self.watching"
+                    ],
                     "2": 0,
                     "3": null,
                     "4": null,
@@ -970,7 +992,8 @@
             {
                 "render": {
                     "1": [
-                        "_registers"
+                        "_registers",
+                        "@self.watching"
                     ],
                     "2": 0,
                     "3": null,
@@ -1013,7 +1036,9 @@
             },
             {
                 "render": {
-                    "1": null,
+                    "1": [
+                        "@self.watching"
+                    ],
                     "2": 0,
                     "3": null,
                     "4": null,
@@ -1049,7 +1074,9 @@
             },
             {
                 "render": {
-                    "1": null,
+                    "1": [
+                        "@self.watching"
+                    ],
                     "2": 0,
                     "3": null,
                     "4": null,
@@ -1098,7 +1125,9 @@
             },
             {
                 "render": {
-                    "1": null,
+                    "1": [
+                        "@self.watching"
+                    ],
                     "2": 0,
                     "3": [
                         "c",
@@ -1160,7 +1189,8 @@
             {
                 "render": {
                     "1": [
-                        "@self.unreadCounts"
+                        "@self.unreadCounts",
+                        "@self.watching"
                     ],
                     "2": 0,
                     "3": null,
