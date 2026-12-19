@@ -1028,3 +1028,11 @@
 2026-12-19T03:10:11Z cx-7 start
 2026-12-19T03:11:19Z cx-7 end coordinator cx back, no new decisions due
 2026-12-19T03:14:58Z cx-8 start
+2026-12-19T03:25:58Z cx-1 start
+2026-12-19T03:26:09Z cx-8 end main-green-decidiq decidiq#3069 gate-7 fixed in code, awaits CI
+2026-12-19T03:27:02Z cx-1 end main-green-learniq nothing codeable (gate-122 full-repo + floor none only); waiting set
+2026-12-19T03:27:17Z cx-1 start
+2026-12-19T03:32:55Z cx-2 start
+2026-12-19T03:35:06Z cx-8 end main-green-shillinq shillinq#4034 floor fixed in code, awaits CI
+2026-12-19T03:35:47Z cx-2 end main-green-launchpad waits .github#1116 (verified it greens main locally)
+2026-12-19T03:36:29Z cx-8 end main-green-filinq re-measured, waits .github#1116

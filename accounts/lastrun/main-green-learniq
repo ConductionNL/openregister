@@ -1,1 +1,1 @@
-2026-12-19T00:43:28Z rc-7 main c9d1e95c unchanged since rc-5; composer phpmd green locally (CI's red is the 17 Dec run on bca12948); nothing codeable
+2026-12-19T03:27:02Z cx-1 main c9d1e95c Hydra only red: gate-122 full-repo + floor component_* none (both measurement); nothing codeable, waiting file set

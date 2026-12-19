@@ -1,1 +1,1 @@
-2026-12-19T02:51:46Z rc-2 hermiq#2469 c4417dc: gate-6 orphan fixed; risky/CI test not reproducible locally, awaits CI
+2026-12-19T03:29:21Z rc-1 hermiq#2469 c4417dc: only Hydra Gates gate-122 red (58 units, moved code counted as new), waits on .github#1135 (open); nothing else red
