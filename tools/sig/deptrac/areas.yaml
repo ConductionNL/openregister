@@ -3328,6 +3328,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rbac/OwnerAssignment[.]php$'
         - type: directory
+          value: 'lib/Service/Rbac/OwnerGroupWriter[.]php$'
+        - type: directory
           value: 'lib/Service/Rbac/OwnershipCascade[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/OwnershipChildReader[.]php$'
@@ -3335,6 +3337,8 @@ deptrac:
           value: 'lib/Service/Rbac/OwnershipGuards[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/OwnershipHandover[.]php$'
+        - type: directory
+          value: 'lib/Service/Rbac/OwnershipHandoverNotifier[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/OwnershipLog[.]php$'
         - type: directory
