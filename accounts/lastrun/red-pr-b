@@ -1,1 +1,1 @@
-2026-12-19T08:39:56Z cx-1 fixed 0, closed 0, withdrawn 0: pipelinq#5362 failed jobs re-run (floor red pre-.github#1116); pipelinq#5363 only red = OpenApiDocumentTest vcard route, fixed by #5362's f6b44a5 (merge main in after #5362 lands); portaliq#4711 left to its leased owner lane (cx-7); portaliq#4716 now passes no-new-red; pipelinq#5361 CI running
+2026-12-19T09:13:22Z cx-6 fixed 1 (pipelinq#5363 main merged in, 45d52775; diff now 4 e2e specs), closed 0, withdrawn 0; pipelinq#5361 portaliq#4711 #4716 no longer conflicting/red, CI pending; portaliq#4717 already closed
