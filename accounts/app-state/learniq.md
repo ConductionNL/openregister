@@ -17,3 +17,4 @@
 - Possible bug: tests/Unit/Service/golden/AuditPackBuilder.json 'broken' case says 'All HMAC signatures verified. Evidence log is intact.' with Status: broken (compliance-audit spec 'An auditor reads a pack with a broken chain').
 - Spec/test drifts: report-card two scenarios carry @e2e lines to tests/e2e/spec-coverage/report-card.spec.ts that the gate does not count; avg-verwerkingsregister dashboard counts exchange-partner-approval vs spec DataExchangeJob.
 - learniq#3494 now 2 commits (head 63611731): 299 scenarios linked in total, uncovered 1052 -> 753 (gate-19 report on the branch). Waits for a merge into feature/test-coverage (auto mode blocks workers merging it).
+- 2026-12-19T13:31:57Z cx-6: added 6 unit test classes (26 tests) to learniq#3494 as its 3rd commit (head 85343b03). Run ended.
