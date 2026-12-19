@@ -17,3 +17,4 @@
 2026-12-19T15:30:36Z rc-7 end app-hermiq green:n 2 reds left (gate-122 16 units, PHPUnit pending CI) scenarios:0 perf:0 sig:4 units
 - 2026-12-19T15:30:36Z rc-7 run-end 51m reason:other: run time used (~50m), hermiq gate-122 work continues next run lanes:app-hermiq
 2026-12-19T15:41:17Z rc-3 start
+2026-12-19T15:55:07Z rc-3 end app-dossiq green:waiting-on-#10034 scenarios:3388->3381 perf:0 sig:0
