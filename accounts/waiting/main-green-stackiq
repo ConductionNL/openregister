@@ -1,1 +1,1 @@
-2026-12-19T03:59:14Z .github#1116 merge (stackiq main 840cedd passes floor_check with it locally; rest of main green except full-repo gate-122)
+2026-12-19T04:16:12Z .github#1116 (floor comparison fix) still open; re-checked by cx-5, rc-4 03:50Z found nothing changeable
