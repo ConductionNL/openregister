@@ -1386,3 +1386,20 @@
 2026-12-19T11:52:54Z cx-6 start
 2026-12-19T11:54:03Z cx-5 start
 2026-12-19T11:57:00Z cx-8 end cov-pw-planninq merged #1675 #1676 #1677 #1678, uncovered 132->129
+2026-12-19T12:10:19Z cx-7 start
+2026-12-19T12:13:38Z cx-7 end remaining-work-perf-claims 176 of 210 TAKEN claims ticked in PERF-HANDOFF.md, open 292->116; perf.md/json updated
+2026-12-19T12:10:50Z cx-1 end cov-pw-opencatalogi opencatalogi#3793 open (5 scenarios), merge refused by auto mode
+2026-12-19T12:10:50Z cx-1 end-run: main-green-pipelinq DONE (main green), main-green-hermiq waits .github#1135, cov-pw-opencatalogi #3793 (5 scenarios); ~46 min
+2026-12-19T12:15:00Z cx-8 start
+2026-12-19T12:17:39Z cx-8 end coordinator 1 decision + lane or-notify-exclude-actor
+2026-12-19T12:18:27Z cx-3 end cov-pw-integriq-3 integriq#4899 +6 scenarios, #4900 app fix
+2026-12-19T12:18:20Z cx-6 end cov-pw-learniq-3 learniq#3493 merged, +5 navigation scenarios
+2026-12-19T12:18:42Z cx-3 start red-pr-a
+2026-12-19T12:18:56Z cx-3 end red-pr-a fixed 0, closed 0, withdrawn 0
+2026-12-19T12:19:09Z cx-6 end main-green-decidiq waits decidiq#3069 merge
+2026-12-19T12:19:08Z cx-3 start cov-pw-integriq-2
+2026-12-19T12:19:31Z cx-3 end cov-pw-integriq-2 triage only, realtime-updates next
+2026-12-19T12:19:45Z cx-3 end run: cov-pw-integriq-3 integriq#4899 +6 scenarios (READY) and #4900 app fix; red-pr-a no holds; cov-pw-integriq-2 triage
+2026-12-19T12:21:03Z cx-6 end widget-chrome-1218 pointer for FAIL 1 only; run ends (~35 min, next lanes need a fresh stack)
+2026-12-19T12:24:02Z cx-5 end cov-pw-shillinq shillinq#4044 merged (4 scenarios + materialise fix)
+2026-12-19T12:25:55Z cx-1 start

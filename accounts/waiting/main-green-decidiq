@@ -1,1 +1,1 @@
-2026-12-19T10:18:11Z decidiq#3069 (5e91dd7, all 50 checks green, VERIFIED merge-c 09:06Z) merge; it fixes main's only red (psalm UnusedMethod writeFor, CI 50469286351 on a098cd6)
+2026-12-19T12:19:09Z decidiq#3069 merge (head 5e91dd7: 36 success, 14 skipped, mergeable_state blocked); it fixes main's only red (psalm writeFor). No newer code-quality run on main since 17 Dec.

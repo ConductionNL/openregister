@@ -1,1 +1,1 @@
-2026-12-19T11:52:21Z rc-4 cov-pw-integriq-2 re-checked: still only engine-backed scenarios left, no new work
+2026-12-19T12:19:45Z cx-3 triage only (no PR); realtime-updates is spec-level excluded (correction), message-recipient record scenario must not be tagged off a seeded record
