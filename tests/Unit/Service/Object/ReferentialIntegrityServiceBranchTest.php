@@ -144,6 +144,44 @@ class ReferentialIntegrityServiceBranchTest extends TestCase {
 		$this->service->logRestrictBlock(new RefusedDeletion(objectUuid: 'target-uuid', schemaId: '5', userId: 'admin'), $analysis);
 	}
 
+	/**
+	 * A RESTRICT refusal records the blocked object, how many references block it, and where they are.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-restrict-blocks-must-create-audittrail-entries-and-return-structured-errors
+	 */
+	public function testARestrictBlockIsRecordedWithItsBlockers(): void {
+		$blockers = [];
+		foreach (['order-1', 'order-2', 'order-3'] as $uuid) {
+			$blockers[] = ['objectUuid' => $uuid, 'schema' => 'order', 'property' => 'assignee', 'action' => 'RESTRICT'];
+		}
+
+		$inserted = null;
+		$this->auditTrailMapper->expects($this->once())
+			->method('insert')
+			->willReturnCallback(
+				function ($row) use (&$inserted) {
+					$inserted = $row;
+					return $row;
+				}
+			);
+
+		$this->service->logRestrictBlock(
+			new RefusedDeletion(objectUuid: 'person-1', schemaId: '5', userId: 'admin'),
+			new DeletionAnalysis(deletable: false, blockers: $blockers)
+		);
+
+		$this->assertNotNull($inserted, 'The refusal wrote no audit row.');
+		$this->assertSame('referential_integrity.restrict_blocked', $inserted->getAction());
+		$this->assertSame('person-1', $inserted->getObjectUuid());
+		$changed = $inserted->getChanged();
+		$this->assertSame(3, $changed['blockerCount']);
+		$this->assertSame('order', $changed['blockerSchema']);
+		$this->assertSame('assignee', $changed['blockerProperty']);
+		$this->assertSame('RESTRICT constraint prevents deletion', $changed['reason']);
+	}//end testARestrictBlockIsRecordedWithItsBlockers()
+
 	public function testLogRestrictBlockEmptyBlockers(): void {
 		$analysis = new DeletionAnalysis(
 			deletable: false,
