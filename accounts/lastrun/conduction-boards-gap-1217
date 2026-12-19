@@ -1,1 +1,1 @@
-2026-12-19T18:17:13Z cx-8 checked: thematiq#3627 + portaliq#4744 merged, #4746 open (CI); waits on it and a fresh demo image
+2026-12-19T20:40:33Z rn-8 workspace-demo#355 READY (portaliq+thematiq refs to main 19 Dec); sandbox overlay table logged; portal object not refreshed by overlay, waits on image
