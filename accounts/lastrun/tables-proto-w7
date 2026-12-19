@@ -1,1 +1,1 @@
-2026-12-19T04:08:17Z cx-3 #3443 partial: api/2 settings routes + delete hook (024b5c1, 6 controller tests), draft tables#102; next: preferences, export/import
+2026-12-19T05:10:50Z cx-2 #3443 done (tables#102 14bcc77), #3444 done (tables#111 cf313a3), #3449 done (tables#113 c164c90); next: #3453
