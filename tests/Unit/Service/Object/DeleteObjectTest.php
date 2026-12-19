@@ -657,7 +657,9 @@ class DeleteObjectTest extends TestCase {
 	}
 
 	/**
-	 * delete() sets deletedBy to "system" when no user is logged in.
+	 * delete() sets deletedBy to "system" when no user is logged in, and no organisation.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-deletions-must-use-soft-delete-by-default-marking-objects-as-deleted-without-physical-removal
 	 */
 	public function testDeleteSetsDeletedBySystemWhenNoUser(): void {
 		$object = $this->createObjectEntity('uuid-5');
@@ -680,6 +682,9 @@ class DeleteObjectTest extends TestCase {
 
 		$deleted = $capturedEntity->getDeleted();
 		$this->assertSame('system', $deleted['deletedBy']);
+		// No session, so no active organisation can be resolved.
+		$this->assertArrayHasKey('organisation', $deleted);
+		$this->assertNull($deleted['organisation']);
 	}
 
 	/**
@@ -758,14 +763,19 @@ class DeleteObjectTest extends TestCase {
 	}
 
 	/**
-	 * delete() does not create an audit trail when audit trails are disabled.
+	 * delete() does not create an audit trail when audit trails are disabled, and still deletes.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-full-object-snapshot-must-be-preserved-in-the-audit-trail-before-deletion
 	 */
 	public function testDeleteSkipsAuditTrailWhenDisabled(): void {
 		$object = $this->createObjectEntity('uuid-7');
 		$context = $this->makeContext($object);
 
 		$this->objectMapper->method('findAcrossAllSources')->willReturn($context);
-		$this->objectMapper->method('update')->willReturn($object);
+		// The audit trail is no prerequisite: the soft delete is still written.
+		$this->objectMapper->expects($this->once())->method('update')
+			->with($this->callback(static fn ($entity): bool => is_array($entity->getDeleted()) === true))
+			->willReturn($object);
 
 		$this->withNoUser();
 		$this->withAuditTrailsEnabled(false);

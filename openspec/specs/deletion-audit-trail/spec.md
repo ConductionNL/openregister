@@ -48,6 +48,7 @@ All delete operations via the API MUST perform a soft delete by setting the `del
 - **WHEN** `DeleteObject::delete()` resolves the user context
 - **THEN** `deletedBy` MUST be set to `system`
 - **AND** `organisation` MUST be set to `null` (no active organisation can be resolved)
+- @e2e exclude covered by tests/Unit/Service/Object/DeleteObjectTest.php::testDeleteSetsDeletedBySystemWhenNoUser (phpunit)
 
 #### Scenario: Cache invalidation after soft delete
 @e2e exclude a PHP service call (CacheHandler::invalidateForObjectChange() on soft_delete, tolerant of a missing Solr) with no screen of its own; asserted by PHPUnit
@@ -218,6 +219,7 @@ When an object is deleted (soft or hard), the audit trail entry MUST capture the
 - **THEN** `isAuditTrailsEnabled()` MUST return `false`
 - **AND** `createAuditTrail()` MUST NOT be called
 - **AND** the deletion MUST still succeed (audit trail is not a prerequisite for deletion)
+- @e2e exclude covered by tests/Unit/Service/Object/DeleteObjectTest.php::testDeleteSkipsAuditTrailWhenDisabled (phpunit)
 
 ### Requirement: CASCADE deletions MUST create individual AuditTrail entries with trigger context
 
