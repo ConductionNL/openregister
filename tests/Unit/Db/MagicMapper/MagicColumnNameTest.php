@@ -19,10 +19,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper;
-use OCA\OpenRegister\Db\MagicMapper\MagicBulkHandler;
+use OCA\OpenRegister\Db\MagicMapper\MagicBulkRowPreparer;
 use OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler;
-use OCA\OpenRegister\Db\MagicMapper\MagicStatisticsHandler;
+use OCA\OpenRegister\Db\MagicMapper\MagicRowHydrator;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
 use OCA\OpenRegister\Service\Query\RelatedRowExistsClause;
@@ -39,10 +39,10 @@ use ReflectionClass;
  * @uses   \OCA\OpenRegister\Db\MagicMapper\SearchFolding
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableCreator
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicBulkHandler
+ * @covers \OCA\OpenRegister\Db\MagicMapper\MagicBulkRowPreparer
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicStatisticsHandler
+ * @covers \OCA\OpenRegister\Db\MagicMapper\MagicRowHydrator
  * @covers \OCA\OpenRegister\Service\Aggregation\AggregationRunner
  * @covers \OCA\OpenRegister\Service\Query\RelatedRowExistsClause
  * @uses   \OCA\OpenRegister\Db\Schema
@@ -76,8 +76,8 @@ class MagicColumnNameTest extends TestCase {
 	public static function readers(): array {
 		return [
 			'writer MagicMapper'     => [MagicMapper::class, 'sanitizeColumnName'],
-			'bulk'                   => [MagicBulkHandler::class, 'sanitizeColumnName'],
-			'statistics'             => [MagicStatisticsHandler::class, 'sanitizeColumnName'],
+			'bulk'                   => [MagicBulkRowPreparer::class, 'sanitizeColumnName'],
+			'statistics'             => [MagicRowHydrator::class, 'sanitizeColumnName'],
 			'search'                 => [MagicSearchHandler::class, 'sanitizeColumnName'],
 			'facet'                  => [MagicFacetHandler::class, 'sanitizeColumnName'],
 			'aggregation'            => [AggregationRunner::class, 'sanitizeColumnName'],

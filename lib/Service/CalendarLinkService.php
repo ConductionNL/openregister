@@ -35,8 +35,6 @@ use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectCalendarEventLinksInter
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IUser;
-use Sabre\VObject\Component;
-use Sabre\VObject\Document;
 use Sabre\VObject\Reader;
 use Throwable;
 
@@ -60,6 +58,13 @@ use Throwable;
 class CalendarLinkService implements CalendarLinkServiceInterface, ObjectCalendarEventLinksInterface {
 
 	/**
+	 * Reads VEVENT components and CalDAV calendar rows.
+	 *
+	 * @var CalendarVeventReader
+	 */
+	private readonly CalendarVeventReader $vevents;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param CalendarLinkMapperInterface $linkMapper           Link-table mapper.
@@ -75,6 +80,7 @@ class CalendarLinkService implements CalendarLinkServiceInterface, ObjectCalenda
 		private readonly CalDavBackend $calDavBackend,
 		private readonly LinkSessionRuntime $runtime,
 	) {
+		$this->vevents = new CalendarVeventReader();
 	}//end __construct()
 
 	/**
@@ -357,8 +363,8 @@ class CalendarLinkService implements CalendarLinkServiceInterface, ObjectCalenda
 		$link->setEventUid((string)($event['uid'] ?? ''));
 		$link->setEventUri((string)($event['id'] ?? ''));
 		$link->setSummary((string)($event['summary'] ?? ''));
-		$link->setDtstart($this->parseEventDateTime(value: $event['dtstart'] ?? null));
-		$link->setDtend($this->parseEventDateTime(value: $event['dtend'] ?? null));
+		$link->setDtstart($this->vevents->parseEventDateTime(value: $event['dtstart'] ?? null));
+		$link->setDtend($this->vevents->parseEventDateTime(value: $event['dtend'] ?? null));
 		$link->setLocation($this->locationOf(event: $event));
 		$link->setTaggedWithXor(true);
 	}//end applyCreatedEvent()
@@ -377,27 +383,6 @@ class CalendarLinkService implements CalendarLinkServiceInterface, ObjectCalenda
 
 		return null;
 	}//end locationOf()
-
-	/**
-	 * Parse a possibly-null event date/time value into a DateTime object.
-	 *
-	 * Returns null when the value is absent or cannot be parsed.
-	 *
-	 * @param mixed $value Raw date/time string or null from the event array.
-	 *
-	 * @return DateTime|null
-	 */
-	private function parseEventDateTime(mixed $value): ?DateTime {
-		if ($value === null) {
-			return null;
-		}
-
-		try {
-			return new DateTime((string)$value);
-		} catch (Exception $e) {
-			return null;
-		}
-	}//end parseEventDateTime()
 
 	/**
 	 * Unlink an event from an object.
@@ -684,31 +669,11 @@ class CalendarLinkService implements CalendarLinkServiceInterface, ObjectCalenda
 				return [];
 			}
 
-			return $this->attendeeRows(vevent: $vevent);
+			return $this->vevents->attendeeRows(vevent: $vevent);
 		} catch (Throwable $e) {
 			return [];
 		}
 	}//end attendeesOf()
-
-	/**
-	 * The ATTENDEE properties of a VEVENT as name/email/partstat rows.
-	 *
-	 * @param Component $vevent The VEVENT.
-	 *
-	 * @return list<array{name:string,email:string,partstat:string}>
-	 */
-	private function attendeeRows(Component $vevent): array {
-		$attendees = [];
-		foreach ($vevent->select('ATTENDEE') as $attendee) {
-			$attendees[] = [
-				'name' => (string)($attendee['CN'] ?? ''),
-				'email' => str_ireplace('mailto:', '', (string)$attendee),
-				'partstat' => strtolower((string)($attendee['PARTSTAT'] ?? 'needs-action')),
-			];
-		}
-
-		return $attendees;
-	}//end attendeeRows()
 
 	/**
 	 * List the current user's VEVENT-supporting calendars.
@@ -728,7 +693,7 @@ class CalendarLinkService implements CalendarLinkServiceInterface, ObjectCalenda
 
 		$results = [];
 		foreach ($calendars as $calendar) {
-			if ($this->calendarSupportsVevent(calendar: $calendar) === false) {
+			if ($this->vevents->calendarSupportsVevent(calendar: $calendar) === false) {
 				continue;
 			}
 
@@ -884,7 +849,7 @@ class CalendarLinkService implements CalendarLinkServiceInterface, ObjectCalenda
 	private function resolveCalendarIdForUri(array $calendars, string $calendarUri): ?int {
 		foreach ($calendars as $calendar) {
 			if (($calendar['uri'] ?? null) === $calendarUri
-				&& $this->calendarSupportsVevent(calendar: $calendar) === true
+				&& $this->vevents->calendarSupportsVevent(calendar: $calendar) === true
 			) {
 				return (int)$calendar['id'];
 			}
@@ -911,7 +876,7 @@ class CalendarLinkService implements CalendarLinkServiceInterface, ObjectCalenda
 		}
 
 		try {
-			return $scan->pickerRow(vevent: $this->firstVevent(document: Reader::read($calendarData)), objectUri: (string)$object['uri']);
+			return $scan->pickerRow(vevent: $this->vevents->firstVevent(document: Reader::read($calendarData)), objectUri: (string)$object['uri']);
 		} catch (Throwable $e) {
 			$this->runtime->logger->warning(
 				'Failed to parse calendar event for picker: ' . $e->getMessage(),
@@ -1012,12 +977,12 @@ class CalendarLinkService implements CalendarLinkServiceInterface, ObjectCalenda
 	 */
 	private function parseVeventObjectForLocate(string $calendarData, string $expectedUid): ?array {
 		try {
-			$vevent = $this->firstVevent(document: Reader::read($calendarData));
-			if ($this->hasUid(vevent: $vevent, expectedUid: $expectedUid) === false) {
+			$vevent = $this->vevents->firstVevent(document: Reader::read($calendarData));
+			if ($this->vevents->hasUid(vevent: $vevent, expectedUid: $expectedUid) === false) {
 				return null;
 			}
 
-			return $this->locatedFields(vevent: $vevent);
+			return $this->vevents->locatedFields(vevent: $vevent);
 		} catch (Throwable $e) {
 			$this->runtime->logger->warning('Failed to parse VEVENT while locating event ' . $expectedUid . ': ' . $e->getMessage());
 		}
@@ -1025,33 +990,6 @@ class CalendarLinkService implements CalendarLinkServiceInterface, ObjectCalenda
 		return null;
 	}//end parseVeventObjectForLocate()
 
-	/**
-	 * The cacheable fields of a VEVENT: summary, start, end and location.
-	 *
-	 * @param Component $vevent The VEVENT.
-	 *
-	 * @return array{summary:?string, dtstart:?DateTime, dtend:?DateTime, location:?string}
-	 */
-	private function locatedFields(Component $vevent): array {
-		return [
-			'summary' => $this->veventText(vevent: $vevent, name: 'SUMMARY'),
-			'dtstart' => $this->veventDateTime(vevent: $vevent, name: 'DTSTART'),
-			'dtend' => $this->veventDateTime(vevent: $vevent, name: 'DTEND'),
-			'location' => $this->veventText(vevent: $vevent, name: 'LOCATION'),
-		];
-	}//end locatedFields()
-
-	/**
-	 * Whether the parsed VEVENT exists and carries the expected UID.
-	 *
-	 * @param mixed  $vevent      The parsed VEVENT, or null.
-	 * @param string $expectedUid UID to match.
-	 *
-	 * @return bool
-	 */
-	private function hasUid(mixed $vevent, string $expectedUid): bool {
-		return $vevent !== null && isset($vevent->UID) === true && (string)$vevent->UID === $expectedUid;
-	}//end hasUid()
 	/**
 	 * The iCal data of a CalDAV object; null when the object is missing or empty.
 	 *
@@ -1068,36 +1006,6 @@ class CalendarLinkService implements CalendarLinkServiceInterface, ObjectCalenda
 
 		return $fullObject['calendardata'];
 	}//end objectCalendarData()
-	/**
-	 * A date-time property of a VEVENT; null when the event does not have it.
-	 *
-	 * @param Component $vevent The VEVENT.
-	 * @param string    $name   Property name, such as DTSTART.
-	 *
-	 * @return DateTime|null The value.
-	 */
-	private function veventDateTime(Component $vevent, string $name): ?DateTime {
-		if (isset($vevent->{$name}) === false) {
-			return null;
-		}
-
-		return DateTime::createFromInterface($vevent->{$name}->getDateTime());
-	}//end veventDateTime()
-	/**
-	 * A text property of a VEVENT; null when the event does not have it.
-	 *
-	 * @param Component $vevent The VEVENT.
-	 * @param string    $name   Property name, such as LOCATION.
-	 *
-	 * @return string|null The value.
-	 */
-	private function veventText(Component $vevent, string $name): ?string {
-		if (isset($vevent->{$name}) === false) {
-			return null;
-		}
-
-		return (string)$vevent->{$name};
-	}//end veventText()
 
 	/**
 	 * Build a {calendarId → calendarUri} map for the current user.
@@ -1136,59 +1044,4 @@ class CalendarLinkService implements CalendarLinkServiceInterface, ObjectCalenda
 		$map = $this->buildCalendarMapForUser(userId: $userId);
 		return $map[$calendarId] ?? null;
 	}//end resolveCalendarUriForId()
-
-	/**
-	 * Decide whether a CalDAV calendar row supports VEVENT.
-	 *
-	 * @param array<string,mixed> $calendar Row from CalDavBackend::getCalendarsForUser().
-	 *
-	 * @return bool
-	 */
-	private function calendarSupportsVevent(array $calendar): bool {
-		$components = $calendar['{urn:ietf:params:xml:ns:caldav}supported-calendar-component-set'] ?? null;
-		if ($components === null) {
-			return false;
-		}
-
-		return match (true) {
-			is_object($components) === true && method_exists($components, 'getValue') === true
-				=> $this->componentListContainsVevent(components: $components->getValue()),
-			is_string($components) === true => stripos($components, 'VEVENT') !== false,
-			is_iterable($components) === true => $this->componentListContainsVevent(components: $components),
-			default => false,
-		};
-	}//end calendarSupportsVevent()
-
-	/**
-	 * Check whether an iterable list of component names contains 'VEVENT'.
-	 *
-	 * @param iterable<mixed> $components List of component name strings.
-	 *
-	 * @return bool
-	 */
-	private function componentListContainsVevent(iterable $components): bool {
-		foreach ($components as $comp) {
-			if (strtoupper((string)$comp) === 'VEVENT') {
-				return true;
-			}
-		}
-
-		return false;
-	}//end componentListContainsVevent()
-
-	/**
-	 * The first VEVENT of a parsed iCalendar document, or null when it has none.
-	 *
-	 * @param Document $document The parsed document.
-	 *
-	 * @return mixed The VEVENT component.
-	 */
-	private function firstVevent(Document $document): mixed {
-		$events = $document->select('VEVENT');
-		if ($events === []) {
-			return null;
-		}
-
-		return current($events);
-	}//end firstVevent()
 }//end class

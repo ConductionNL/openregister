@@ -441,6 +441,8 @@ Controller/Support/AuditTrailMappers.php,10,Controller,Compliance,Compliance/Con
 Controller/Support/AuditTrailPlatform.php,12,Controller,Compliance,Compliance/Controller/Support/AuditTrailPlatform.php,0,,Kernel
 Controller/Support/AuditTrailReaders.php,12,Controller,Compliance,Compliance/Controller/Support/AuditTrailReaders.php,0,,Compliance
 Controller/Support/BulkControllerServices.php,10,Controller,Access,Access/Controller/Support/BulkControllerServices.php,0,,Core
+Controller/Support/BulkRefusals.php,,Controller,,,,,Core
+Controller/Support/BulkSaveResponses.php,,Controller,,,,,Core
 Controller/Support/BulkJobsControllerServices.php,10,Controller,Flows,Flows/Controller/Support/BulkJobsControllerServices.php,0,,Processes
 Controller/Support/BulkJobsDomain.php,16,Controller,Flows,Flows/Controller/Support/BulkJobsDomain.php,0,,Processes
 Controller/Support/BulkJobsPlatform.php,15,Controller,Flows,Flows/Controller/Support/BulkJobsPlatform.php,0,,Processes
@@ -540,6 +542,7 @@ Controller/Support/ImportPreviewControllerServices.php,11,Controller,Configurati
 Controller/Support/ImportPreviewDomain.php,12,Controller,Configuration,Configuration/Controller/Support/ImportPreviewDomain.php,0,,Configuration
 Controller/Support/ImportPreviewMappers.php,14,Controller,Configuration,Configuration/Controller/Support/ImportPreviewMappers.php,0,,Configuration
 Controller/Support/ImportPreviewPlatform.php,14,Controller,Configuration,Configuration/Controller/Support/ImportPreviewPlatform.php,0,,Configuration
+Controller/Support/ImportRegisterManageCheck.php,,Controller,,,,,Configuration
 Controller/Support/LinkedDataServices.php,16,Controller,Service,Service/Controller/Support/LinkedDataServices.php,0,,Core
 Controller/Support/LlmSettingsControllerServices.php,10,Controller,Configuration,Configuration/Controller/Support/LlmSettingsControllerServices.php,0,,Configuration
 Controller/Support/LlmSettingsDomain.php,16,Controller,Configuration,Configuration/Controller/Support/LlmSettingsDomain.php,0,,Configuration
@@ -3712,6 +3715,7 @@ Service/Survivorship/SurvivorshipAnnotationValidator.php,140,Service,Service,Ser
 Service/Survivorship/SurvivorshipResolver.php,271,Service,Service,Service/Survivorship/SurvivorshipResolver.php,0,,Core
 Service/Survivorship/TrustTierResolver.php,104,Service,Service,Service/Survivorship/TrustTierResolver.php,0,,Core
 Service/Sync/HarvestPipelineService.php,236,Service,Integrations,Integrations/Service/Sync/HarvestPipelineService.php,0,90,Integrations
+Service/Sync/QueueAudience.php,,Service,,,,,Integrations
 Service/Sync/RestApiSourceFetcher.php,135,Service,Access,Access/Service/Sync/RestApiSourceFetcher.php,0,,Integrations
 Service/Sync/SourceFetcherInterface.php,8,Service,Integrations,Integrations/Service/Sync/SourceFetcherInterface.php,0,,Integrations
 Service/Sync/SourceFetcherRegistry.php,21,Service,Integrations,Integrations/Service/Sync/SourceFetcherRegistry.php,0,468,Integrations
@@ -3848,6 +3852,7 @@ Controller/Support/RuleReplayRequest.php,12,Controller,Flows,Flows/Controller/Su
 Controller/Support/SchemaRule.php,11,Controller,Flows,Flows/Controller/Support/SchemaRule.php,0,,Processes
 Controller/Support/SyncWatermark.php,38,Controller,Service,Service/Controller/Support/SyncWatermark.php,0,,Core
 Controller/Support/TaskCompletionCommand.php,12,Controller,Work,Work/Controller/Support/TaskCompletionCommand.php,0,,Processes
+Controller/Support/TaskInboxQueryReader.php,,Controller,,,,,Processes
 Controller/Support/TaskInboxRequest.php,36,Controller,Work,Work/Controller/Support/TaskInboxRequest.php,0,,Processes
 Controller/Support/TaskLeafGuard.php,43,Controller,Work,Work/Controller/Support/TaskLeafGuard.php,0,,Processes
 Controller/Support/TaskNotesControllerServices.php,16,Controller,Work,Work/Controller/Support/TaskNotesControllerServices.php,0,,Processes
@@ -4423,6 +4428,7 @@ Service/CalendarLinkServiceInterface.php,,Service,,,,,Integrations
 Service/CalendarObjectRef.php,,Service,,,,,Integrations
 Service/CalendarPickerWindow.php,,Service,,,,,Integrations
 Service/CalendarScanRun.php,,Service,,,,,Integrations
+Service/CalendarVeventReader.php,,Service,,,,,Integrations
 Service/CaseTokenIssuance.php,,Service,,,,,Integrations
 Service/CaseTokenServiceInterface.php,,Service,,,,,Integrations
 Service/CaseTokenTarget.php,,Service,,,,,Integrations
@@ -5936,6 +5942,8 @@ Controller/Support/ProcessingActivityAuditCounts.php,,Controller,,,,,Compliance
 Controller/Support/RelationTypeLookup.php,,Controller,,,,,Integrations
 Controller/Support/RepositoryCallFailure.php,,Controller,,,,,Configuration
 Controller/Support/SearchTrailPageLinks.php,,Controller,,,,,Compliance
+Controller/Support/SearchTrailExportFile.php,,Controller,,,,,Compliance
+Controller/Support/SearchTrailQueryParams.php,,Controller,,,,,Compliance
 Controller/Support/SecuritySettingsControllerServices.php,,Controller,,,,,Configuration
 Controller/Support/TranslationFilter.php,,Controller,,,,,Configuration
 Controller/Support/TranslationSearchOptions.php,,Controller,,,,,Configuration
@@ -5948,6 +5956,7 @@ Service/Object/SaveObject/RevealRelations.php,,Service,,,,,Platform
 Service/Sharing/ObjectShareLookup.php,,Service,,,,,Integrations
 Service/TimeTracker/ClientSearch.php,,Service,,,,,Integrations
 Service/TimeTracker/EntryRowLookup.php,,Service,,,,,Integrations
+Service/TimeTracker/TimeTrackerEntryInfo.php,,Service,,,,,Integrations
 Service/TimeTracker/NewClient.php,,Service,,,,,Integrations
 Service/TimeTracker/TimeEntry.php,,Service,,,,,Integrations
 Controller/Support/ManifestControllerServices.php,,Controller,,,,,Configuration
@@ -5996,6 +6005,7 @@ Search/Controller/Support/DashboardPanelRequest.php,,Search,,,,,Search
 Search/Controller/Support/DashboardQuery.php,,Search,,,,,Search
 Service/Sync/ConflictCase.php,,Service,,,,,Integrations
 Service/Sync/ResolutionAsk.php,,Service,,,,,Integrations
+Service/Sync/ResolutionScope.php,,Service,,,,,Integrations
 Service/Sync/ResolutionStep.php,,Service,,,,,Integrations
 Service/Sync/SyncObjectRights.php,,Service,,,,,Integrations
 Service/Sync/SyncQueueFilter.php,,Service,,,,,Integrations
@@ -6170,3 +6180,15 @@ Service/Delegation/DelegationRequest.php,,Service,,,,,Kernel
 Service/Object/TransitionGate.php,,Service,,,,,Kernel
 Controller/Support/ExampleSetStepRuns.php,,Controller,,,,,Configuration
 Db/MagicMapper/TableQuery.php,,Db,,,,,Core
+Service/PropertyRevealRecorder.php,,Service,,,,,Core
+Db/MagicMapper/MagicRowHydrator.php,,Db,,,,,Core
+Db/MagicMapper/MagicTableNames.php,,Db,,,,,Core
+Controller/Support/FederatedShareReach.php,,Controller,,,,,Integrations
+Controller/Support/FederatedShareVisibility.php,,Controller,,,,,Integrations
+Db/MagicMapper/MagicBulkRowPreparer.php,,Db,,,,,Core
+Db/MagicMapper/MagicPacketSizing.php,,Db,,,,,Core
+Db/MagicMapper/MagicBulkTableColumns.php,,Db,,,,,Core
+Service/ContactCardReader.php,,Service,,,,,Integrations
+Service/Flow/FlowEditableFields.php,,Service,,,,,Processes
+Service/Flow/FlowHistorySweep.php,,Service,,,,,Processes
+Service/Flow/FlowGraphDocument.php,,Service,,,,,Processes

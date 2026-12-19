@@ -70,7 +70,7 @@ final class MetricCounter {
 	 *
 	 * @spec openspec/specs/production-observability/spec.md
 	 */
-	public function id(): string {
+	public function counterId(): string {
 		return $this->kind.'|'.implode('|', $this->parts);
-	}//end id()
+	}//end counterId()
 }//end class

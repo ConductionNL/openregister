@@ -22,7 +22,6 @@
 
 namespace OCA\OpenRegister\Service\Settings;
 
-use DateInterval;
 use Exception;
 use InvalidArgumentException;
 use LogicException;
@@ -318,7 +317,7 @@ class FileSettingsHandler implements
 		// The extraction ceiling always reads as bytes, and an install the repair
 		// step has not reached yet states the ceiling its legacy key held.
 		$fileSettings = self::withCeiling(fileSettings: $fileSettings, source: $fileSettings);
-		$fileSettings[self::UPLOAD_KEY] = self::readableUpload(stored: ($fileSettings[self::UPLOAD_KEY] ?? null));
+		$fileSettings[self::UPLOAD_KEY] = (new UploadSettingsValues())->readableUpload(stored: ($fileSettings[self::UPLOAD_KEY] ?? null));
 
 		unset($fileSettings[self::OPENANONYMISER_CREDENTIAL_FIELD]);
 		$fileSettings[self::ANONYMISATION_KEY] = $this->readableAnonymisation(stored: ($fileSettings[self::ANONYMISATION_KEY] ?? null));
@@ -372,112 +371,11 @@ class FileSettingsHandler implements
 	public function uploadSettings(): array {
 		$settings = json_decode($this->appConfig->getValueString(AppIdentity::APP_ID, 'fileManagement', ''), true);
 		if (is_array($settings) === false) {
-			return self::readableUpload(stored: null);
+			return (new UploadSettingsValues())->readableUpload(stored: null);
 		}
 
-		return self::readableUpload(stored: ($settings[self::UPLOAD_KEY] ?? null));
+		return (new UploadSettingsValues())->readableUpload(stored: ($settings[self::UPLOAD_KEY] ?? null));
 	}//end uploadSettings()
-
-	/**
-	 * The upload settings as a read returns them: a stored part size within the
-	 * bounds and a stored duration that parses, else the defaults.
-	 *
-	 * @param mixed $stored The stored upload settings.
-	 *
-	 * @return array{partSizeBytes: int, sessionTtl: string}
-	 */
-	private static function readableUpload(mixed $stored): array {
-		$settings = ['partSizeBytes' => self::DEFAULT_PART_SIZE, 'sessionTtl' => self::DEFAULT_SESSION_TTL];
-		if (is_array($stored) === false) {
-			return $settings;
-		}
-
-		$partSize = self::partSizeOrNull(value: ($stored['partSizeBytes'] ?? null));
-		if ($partSize !== null) {
-			$settings['partSizeBytes'] = $partSize;
-		}
-
-		if (self::isDuration(value: ($stored['sessionTtl'] ?? null)) === true) {
-			$settings['sessionTtl'] = (string) $stored['sessionTtl'];
-		}
-
-		return $settings;
-	}//end readableUpload()
-
-	/**
-	 * The upload settings to store; a part size outside 1 MiB to 100 MiB is refused.
-	 *
-	 * @param mixed $submitted The submitted upload settings.
-	 *
-	 * @return array{partSizeBytes: int, sessionTtl: string}
-	 *
-	 * @throws UploadPartSizeOutOfRangeException When the part size is outside the bounds.
-	 *
-	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-2-3
-	 */
-	private static function submittedUpload(mixed $submitted): array {
-		if (is_array($submitted) === true
-			&& array_key_exists('partSizeBytes', $submitted) === true
-			&& self::partSizeOrNull(value: $submitted['partSizeBytes']) === null
-		) {
-			throw new UploadPartSizeOutOfRangeException(
-				message: sprintf('upload.partSizeBytes must be a whole number of bytes between %d and %d.', self::MIN_PART_SIZE, self::MAX_PART_SIZE)
-			);
-		}
-
-		return self::readableUpload(stored: $submitted);
-	}//end submittedUpload()
-
-	/**
-	 * A part size within the bounds, or null.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return int|null
-	 */
-	private static function partSizeOrNull(mixed $value): ?int {
-		$value = self::wholeNumber(value: $value);
-		if (is_int($value) === false || $value < self::MIN_PART_SIZE || $value > self::MAX_PART_SIZE) {
-			return null;
-		}
-
-		return $value;
-	}//end partSizeOrNull()
-
-	/**
-	 * A string of digits as the integer it spells; any other value unchanged.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return mixed
-	 */
-	private static function wholeNumber(mixed $value): mixed {
-		if (is_string($value) === true && ctype_digit($value) === true) {
-			return (int) $value;
-		}
-
-		return $value;
-	}//end wholeNumber()
-
-	/**
-	 * Whether a value is an ISO 8601 duration DateInterval reads.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return bool
-	 */
-	private static function isDuration(mixed $value): bool {
-		if (is_string($value) === false || $value === '') {
-			return false;
-		}
-
-		try {
-			new DateInterval($value);
-			return true;
-		} catch (Exception) {
-			return false;
-		}
-	}//end isDuration()
 
 	/**
 	 * A batch size between 1 and 500.
@@ -597,7 +495,7 @@ class FileSettingsHandler implements
 		$fileConfig['batchSize'] = $this->boundedBatchSize(batchSize: $fileConfig['batchSize']);
 		$fileConfig[self::ARCHIVE_KEY] = $this->rules()->archiveBounds(fileSettings: $fileConfig);
 		$fileConfig = self::withCeiling(fileSettings: $fileConfig, source: $fileData);
-		$fileConfig[self::UPLOAD_KEY] = self::uploadToStore(fileData: $fileData, stored: $stored);
+		$fileConfig[self::UPLOAD_KEY] = (new UploadSettingsValues())->uploadToStore(fileData: $fileData, stored: $stored);
 		$fileConfig['openAnonymiserUsername'] = trim((string) $fileConfig['openAnonymiserUsername']);
 		$fileConfig[ProcessSettingKeysInterface::REVIEW_POLICY_SETTINGS_KEY] = $this->reviewDefault(fileData: $fileData);
 		$fileConfig[self::ANONYMISATION_KEY] = $this->submittedAnonymisation(fileData: $fileData);
@@ -634,24 +532,6 @@ class FileSettingsHandler implements
 
 		return $fileConfig;
 	}//end patchedOverDefaults()
-
-	/**
-	 * The upload settings to store: only a save that names them changes them (PATCH semantics).
-	 *
-	 * @param array<string, mixed> $fileData The submitted settings.
-	 * @param array<string, mixed> $stored   The stored settings.
-	 *
-	 * @return array{partSizeBytes: int, sessionTtl: string}
-	 *
-	 * @throws UploadPartSizeOutOfRangeException When a named part size is outside the bounds.
-	 */
-	private static function uploadToStore(array $fileData, array $stored): array {
-		if (array_key_exists(self::UPLOAD_KEY, $fileData) === true) {
-			return self::submittedUpload(submitted: $fileData[self::UPLOAD_KEY]);
-		}
-
-		return self::readableUpload(stored: ($stored[self::UPLOAD_KEY] ?? null));
-	}//end uploadToStore()
 
 	/**
 	 * The minimum confidence a detection needs, from the organisation's file settings.

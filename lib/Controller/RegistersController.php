@@ -509,13 +509,18 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 */
 	private function listStats(array $registers, mixed $extend): array {
 		$wantsStats = in_array('@self.stats', $extend, true);
+		$schemasById = null;
 		if ($wantsStats === true && in_array('schemas', $extend, true) === true) {
 			// One batched schema read for the counts and the expansion alike.
 			$schemasById = $this->statistics->schemasOf(registers: $registers);
-		} else if ($wantsStats === true && in_array('@self.schemaStats', $extend, true) === true) {
+		}
+
+		if ($schemasById === null && $wantsStats === true && in_array('@self.schemaStats', $extend, true) === true) {
 			// Totals without the expansion: the counts need only the ids of the schemas that exist.
 			$schemasById = $this->statistics->schemaIdsOf(registers: $registers);
-		} else {
+		}
+
+		if ($schemasById === null) {
 			return [null, []];
 		}
 

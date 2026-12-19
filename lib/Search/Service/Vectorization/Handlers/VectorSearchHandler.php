@@ -55,13 +55,6 @@ use Psr\Log\LoggerInterface;
 class VectorSearchHandler {
 
 	/**
-	 * The Reciprocal Rank Fusion constant k.
-	 *
-	 * @var integer
-	 */
-	private const RRF_K = 60;
-
-	/**
 	 * KNN filter columns and the SQL parameter name each one binds.
 	 */
 	private const KNN_PARAMETER_NAMES = [
@@ -69,18 +62,6 @@ class VectorSearchHandler {
 		'entity_id' => 'entityId',
 	];
 
-	/**
-	 * The scoring fields of a fused result before either side ranks it.
-	 *
-	 * @var array<string, mixed>
-	 */
-	private const UNRANKED = [
-		'combined_score' => 0,
-		'in_vector' => false,
-		'in_keyword' => false,
-		'vector_rank' => null,
-		'keyword_rank' => null,
-	];
 	/**
 	 * Constructor
 	 *
@@ -664,7 +645,7 @@ class VectorSearchHandler {
 			'results' => $results,
 			'total' => count($results),
 			'search_time_ms' => 0.0,
-			'source_breakdown' => $this->sourceBreakdown(results: $results),
+			'source_breakdown' => (new ReciprocalRankFusion())->sourceBreakdown(results: $results),
 			'weights' => $weights,
 		];
 	}//end hybridResponse()
@@ -683,7 +664,7 @@ class VectorSearchHandler {
 		$weight = $this->normalisedWeights(keyword: $keyword);
 
 		// Combine results using Reciprocal Rank Fusion (RRF).
-		return $this->reciprocalRankFusion(
+		return (new ReciprocalRankFusion())->fuse(
 			vector: $this->vectorSide(query: $query, weight: $weight['vector']),
 			keyword: new RankedResults(results: $keyword->results, weight: $weight['keyword'])
 		);
@@ -776,157 +757,6 @@ class VectorSearchHandler {
 			return [];
 		}
 	}//end hybridVectorResults()
-
-	/**
-	 * How many fused results came from the vector side, the keyword side, or both.
-	 *
-	 * @param array<int, array<string, mixed>> $results The fused results.
-	 *
-	 * @return array{vector_only: int, keyword_only: int, both: int}
-	 */
-	private function sourceBreakdown(array $results): array {
-		$breakdown = ['vector_only' => 0, 'keyword_only' => 0, 'both' => 0];
-		foreach ($results as $result) {
-			$source = self::fusedSource(result: $result);
-			if ($source !== null) {
-				$breakdown[$source]++;
-			}
-		}
-
-		return $breakdown;
-	}//end sourceBreakdown()
-
-	/**
-	 * Which side(s) one fused result came from.
-	 *
-	 * @param array<string, mixed> $result The fused result.
-	 *
-	 * @return string|null `both`, `vector_only`, `keyword_only`, or null for neither.
-	 */
-	private static function fusedSource(array $result): ?string {
-		if ($result['in_vector'] === true) {
-			if ($result['in_keyword'] === true) {
-				return 'both';
-			}
-
-			return 'vector_only';
-		}
-
-		if ($result['in_keyword'] === true) {
-			return 'keyword_only';
-		}
-
-		return null;
-	}//end fusedSource()
-
-	/**
-	 * Combine search results using Reciprocal Rank Fusion (RRF)
-	 *
-	 * @param RankedResults $vector  Results from vector search, with the vector weight (0-1)
-	 * @param RankedResults $keyword Results from keyword search, with the keyword weight (0-1)
-	 *
-	 * @return (array|bool|float|int|mixed|null)[][]
-	 *
-	 * @psalm-return list<array{chunk_index: 0|mixed, chunk_text: mixed|null,
-	 *     combined_score: 0|float, entity_id: mixed, entity_type: mixed,
-	 *     in_keyword: bool, in_vector: bool,
-	 *     metadata: array<never, never>|mixed, keyword_rank: int|null,
-	 *     keyword_score: mixed|null, vector_rank: int|null,
-	 *     vector_similarity: mixed|null}>
-	 */
-	private function reciprocalRankFusion(RankedResults $vector, RankedResults $keyword): array {
-		$combinedScores = $this->addVectorRanks(combinedScores: [], vector: $vector);
-		$combinedScores = $this->addKeywordRanks(combinedScores: $combinedScores, keyword: $keyword);
-
-		// Convert to array and sort by combined score.
-		$results = array_values($combinedScores);
-		usort($results, fn ($a, $b) => $b['combined_score'] <=> $a['combined_score']);
-
-		return $results;
-	}//end reciprocalRankFusion()
-
-	/**
-	 * Add the vector ranks to the fused scores.
-	 *
-	 * @param array<string, array<string, mixed>> $combinedScores The fused scores so far, keyed by entity.
-	 * @param RankedResults                       $vector         The vector results and weight.
-	 *
-	 * @return array<string, array<string, mixed>> The fused scores.
-	 */
-	private function addVectorRanks(array $combinedScores, RankedResults $vector): array {
-		foreach ($vector->results as $rank => $result) {
-			$key = $result['entity_type'] . '_' . $result['entity_id'];
-
-			$combinedScores[$key] ??= $this->vectorEntry(result: $result);
-
-			$combinedScores[$key]['combined_score'] += $vector->weight / (float) (self::RRF_K + (int)$rank + 1);
-			$combinedScores[$key]['in_vector']       = true;
-			$combinedScores[$key]['vector_rank']     = (int)$rank + 1;
-		}//end foreach
-
-		return $combinedScores;
-	}//end addVectorRanks()
-
-	/**
-	 * Add the keyword ranks to the fused scores.
-	 *
-	 * @param array<string, array<string, mixed>> $combinedScores The fused scores so far, keyed by entity.
-	 * @param RankedResults                       $keyword        The keyword results and weight.
-	 *
-	 * @return array<string, array<string, mixed>> The fused scores.
-	 */
-	private function addKeywordRanks(array $combinedScores, RankedResults $keyword): array {
-		foreach ($keyword->results as $rank => $result) {
-			$key = $result['entity_type'] . '_' . $result['entity_id'];
-
-			$combinedScores[$key] ??= $this->keywordEntry(result: $result);
-
-			$combinedScores[$key]['combined_score'] += $keyword->weight / (float) (self::RRF_K + (int)$rank + 1);
-			$combinedScores[$key]['in_keyword']      = true;
-			$combinedScores[$key]['keyword_rank']    = (int)$rank + 1;
-			$combinedScores[$key]['keyword_score']   = $result['score'] ?? null;
-		}//end foreach
-
-		return $combinedScores;
-	}//end addKeywordRanks()
-
-	/**
-	 * A fused-score entry first seen in the vector results, not yet ranked.
-	 *
-	 * @param array<string, mixed> $result The vector result.
-	 *
-	 * @return array<string, mixed> The entry.
-	 */
-	private function vectorEntry(array $result): array {
-		return [
-			'entity_type' => $result['entity_type'],
-			'entity_id' => $result['entity_id'],
-			'chunk_index' => $result['chunk_index'],
-			'chunk_text' => $result['chunk_text'],
-			'metadata' => $result['metadata'],
-			'vector_similarity' => $result['similarity'],
-			'keyword_score' => null,
-		] + self::UNRANKED;
-	}//end vectorEntry()
-
-	/**
-	 * A fused-score entry first seen in the keyword results, not yet ranked.
-	 *
-	 * @param array<string, mixed> $result The keyword result.
-	 *
-	 * @return array<string, mixed> The entry.
-	 */
-	private function keywordEntry(array $result): array {
-		return [
-			'entity_type' => $result['entity_type'],
-			'entity_id' => $result['entity_id'],
-			'chunk_index' => $result['chunk_index'] ?? 0,
-			'chunk_text' => $result['chunk_text'] ?? null,
-			'metadata' => $result['metadata'] ?? [],
-			'vector_similarity' => null,
-			'keyword_score' => $result['score'] ?? null,
-		] + self::UNRANKED;
-	}//end keywordEntry()
 
 	/**
 	 * Fetch vectors from database with optional filters

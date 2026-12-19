@@ -86,6 +86,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexCatalogue;
 use OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumns;
 use OCA\OpenRegister\Db\MagicMapper\MagicSchemaColumns;
+use InvalidArgumentException;
 use RuntimeException;
 use OCA\OpenRegister\Db\MagicMapper\MagicBulkHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicBulkSaveGroup;
@@ -9269,13 +9270,13 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$result = [];
 		$suppress = $this->suppressLifecycleEvents();
 		foreach ($completed as $item) {
-			if ($suppress === false) {
-				(new ObjectEventGate(events: $this->eventDispatcher))->updated(new: $item['entity'], old: $item['old']);
-			} else {
+			$result[] = $item['entity'];
+			if ($suppress === true) {
 				$this->freshenFacetsAfterCommit(object: $item['entity']);
+				continue;
 			}
 
-			$result[] = $item['entity'];
+			(new ObjectEventGate(events: $this->eventDispatcher))->updated(new: $item['entity'], old: $item['old']);
 		}
 
 		return $result;
@@ -12367,23 +12368,25 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 				'entityUuid' => $written->entity->getUuid(),
 			]
 		);
-		if ($this->suppressLifecycleEvents() === false) {
-			$gate   = new ObjectEventGate(events: $this->eventDispatcher);
-			$inline = static fn () => $gate->updated(new: $written->entity, old: $written->oldEntity);
-			if ($this->deferredChangeEvents()->updated(
-				new: $written->entity,
-				old: $written->oldEntity,
-				table: $table,
-				inline: $inline
-			) === false
-			) {
-				$inline();
-			} else {
-				$this->freshenFacetsAfterCommit(object: $written->entity);
-			}
-		} else {
+		if ($this->suppressLifecycleEvents() === true) {
 			$this->freshenFacetsAfterCommit(object: $written->entity);
+			return;
 		}
+
+		$gate   = new ObjectEventGate(events: $this->eventDispatcher);
+		$inline = static fn () => $gate->updated(new: $written->entity, old: $written->oldEntity);
+		$deferred = $this->deferredChangeEvents()->updated(
+			new: $written->entity,
+			old: $written->oldEntity,
+			table: $table,
+			inline: $inline
+		);
+		if ($deferred === false) {
+			$inline();
+			return;
+		}
+
+		$this->freshenFacetsAfterCommit(object: $written->entity);
 	}//end dispatchUpdated()
 
 	/**
@@ -12494,9 +12497,10 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$inline = static fn () => $gate->deleted(object: $deletedEntity);
 		if ($this->deferredChangeEvents()->deleted(object: $deletedEntity, table: $table, inline: $inline) === false) {
 			$inline();
-		} else {
-			$this->freshenFacetsAfterCommit(object: $deletedEntity);
+			return $deletedEntity;
 		}
+
+		$this->freshenFacetsAfterCommit(object: $deletedEntity);
 
 		return $deletedEntity;
 	}//end delete()
@@ -13269,7 +13273,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		$first = reset($registers);
 		if ($first === false) {
-			throw new \InvalidArgumentException('At least one register is required.');
+			throw new InvalidArgumentException('At least one register is required.');
 		}
 
 		return $first;

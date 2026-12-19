@@ -28,6 +28,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Controller\Support\FederatedShareReach;
 use OCA\OpenRegister\Controller\Support\FederationControllerServices;
 use OCA\OpenRegister\Db\FederatedShare;
 use OCA\OpenRegister\Db\FederatedShareMapperInterface;
@@ -37,11 +38,8 @@ use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Exception\ReferentialIntegrityException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Federation\RemoteRecipientGate;
-use OCA\OpenRegister\Service\Federation\ShareCrosses;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\FederationShareServiceInterface;
 use OCA\OpenRegister\Service\Federation\PlainQueryMatch;
-use OCA\OpenRegister\Service\WriteCause;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
@@ -59,7 +57,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
-use OCA\OpenRegister\Kernel\Contracts\Core\SharedObjectPropertiesInterface;
 
 /**
  * Token-scoped federation serving endpoints (read; write-through in a later phase).
@@ -106,45 +103,6 @@ class FederationController extends Controller {
 	public const THROTTLE_ACTION = 'openregister_federation_share_token';
 
 	/**
-	 * Confidentiality values treated as public (servable through a schema share).
-	 *
-	 * The empty string is present deliberately: an object that never had a
-	 * confidentiality set is public. That is also why reading the WRONG
-	 * property name fails OPEN rather than closed — see CONFIDENTIALITY_KEYS.
-	 *
-	 * @var string[]
-	 */
-	private const PUBLIC_CONFIDENTIALITY = ['', 'openbaar', 'public', 'open'];
-
-	/**
-	 * Every property name under which this one concept is stored.
-	 *
-	 * One concept, three spellings, written by three different producers:
-	 *
-	 *   - `confidentiality`              — what this controller has always read;
-	 *   - `confidentialityLevel`         — what the ZGW migration mapping pack
-	 *                                      writes (SeedZgwZakenMigrationPack maps
-	 *                                      `/vertrouwelijkheidaanduiding` to it);
-	 *   - `vertrouwelijkheidaanduiding`  — the ZGW/GGM schema property itself.
-	 *
-	 * Reading only the first is not a cosmetic miss. `?? ''` yields the empty
-	 * string for an object that stores its level under either of the other two,
-	 * and the empty string is in PUBLIC_CONFIDENTIALITY above — so an object
-	 * marked `zeer_geheim` under a name this guard did not read was served as
-	 * public. The guard failed OPEN on a vocabulary mismatch.
-	 *
-	 * Ordered most- to least-canonical; the first key actually present wins.
-	 * Adding a spelling here is safe, removing one is not.
-	 *
-	 * @var string[]
-	 */
-	private const CONFIDENTIALITY_KEYS = [
-		'confidentiality',
-		'confidentialityLevel',
-		'vertrouwelijkheidaanduiding',
-	];
-
-	/**
 	 * Federated-share persistence.
 	 *
 	 * @var FederatedShareMapperInterface
@@ -173,11 +131,11 @@ class FederationController extends Controller {
 	private readonly IThrottler $throttler;
 
 	/**
-	 * Keeps an object-scope share to the properties its creator may read.
+	 * What a share reaches, its scope config and serve context, and how it renders a record.
 	 *
-	 * @var SharedObjectPropertiesInterface
+	 * @var FederatedShareReach
 	 */
-	private readonly SharedObjectPropertiesInterface $creatorProperties;
+	private readonly FederatedShareReach $reach;
 
 	/**
 	 * Judges the share's recipient by the deny rules, as one more principal (REQ-PCF-001).
@@ -205,7 +163,7 @@ class FederationController extends Controller {
 		$this->objectService = $services->objectService;
 		$this->shareService = $services->shareService;
 		$this->throttler = $services->throttler;
-		$this->creatorProperties = $services->creatorProperties;
+		$this->reach = new FederatedShareReach(services: $services);
 		$this->remoteRecipients = $services->remoteRecipients;
 	}//end __construct()
 
@@ -443,7 +401,7 @@ class FederationController extends Controller {
 	 * @return array The objects findAll returned, before share visibility is applied.
 	 */
 	private function servedPage(FederatedShare $share): array {
-		$this->setServeContext(share: $share);
+		$this->reach->setServeContext(share: $share);
 		return $this->objectService->findAll(config: $this->pageConfig(share: $share), _rbac: false, _multitenancy: false);
 	}//end servedPage()
 
@@ -455,7 +413,7 @@ class FederationController extends Controller {
 	 * @return array<string, mixed> The config for ObjectService::findAll().
 	 */
 	private function pageConfig(FederatedShare $share): array {
-		$config = $this->buildScopeConfig(share: $share);
+		$config = $this->reach->scopeConfig(share: $share);
 		$config['limit'] = (int)$this->request->getParam('_limit', 50);
 		$config['offset'] = (int)$this->request->getParam('_offset', 0);
 
@@ -521,7 +479,7 @@ class FederationController extends Controller {
 		}
 
 		try {
-			$visible = $this->reachableObject(share: $share, id: $id);
+			$visible = $this->reach->reachableObject(share: $share, id: $id);
 		} catch (Throwable $e) {
 			return $this->serverError(log: '[Federation] serve object failed: ' . $e->getMessage(), error: 'Could not read shared object');
 		}
@@ -583,7 +541,7 @@ class FederationController extends Controller {
 			return new JSONResponse(data: ['error' => 'Could not create object'], statusCode: Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
-		return new JSONResponse(data: $this->rendered(share: $share, object: $saved), statusCode: Http::STATUS_CREATED);
+		return new JSONResponse(data: $this->reach->rendered(share: $share, object: $saved), statusCode: Http::STATUS_CREATED);
 	}//end createdObjectResponse()
 
 	/**
@@ -732,7 +690,7 @@ class FederationController extends Controller {
 			return $this->serverError(log: '[Federation] update object failed: ' . $e->getMessage(), error: 'Could not update object');
 		}
 
-		return new JSONResponse(data: $this->rendered(share: $target['share'], object: $saved));
+		return new JSONResponse(data: $this->reach->rendered(share: $target['share'], object: $saved));
 	}//end updateObject()
 
 	/**
@@ -817,7 +775,7 @@ class FederationController extends Controller {
 			deletion: new ObjectDeletion(
 				uuid: $uuid,
 				target: new ObjectFindTarget(register: $share->getRegister(), schema: $share->getSchema()),
-				reach: fn (string $id): bool => $id !== '' && $this->reachableEntity(share: $share, id: $id) !== null
+				reach: fn (string $id): bool => $id !== '' && $this->reach->reachableEntity(share: $share, id: $id) !== null
 			),
 			_rbac: false,
 			_multitenancy: false
@@ -853,7 +811,7 @@ class FederationController extends Controller {
 			return false;
 		}
 
-		return (new PlainQueryMatch())->admits(filters: $this->buildScopeConfig(share: $share)['filters'], data: $data);
+		return (new PlainQueryMatch())->admits(filters: $this->reach->scopeConfig(share: $share)['filters'], data: $data);
 	}//end scopeAdmitsNewObject()
 
 	/**
@@ -928,7 +886,7 @@ class FederationController extends Controller {
 	 */
 	private function lookedUpWriteTarget(FederatedShare $share, string $id): ObjectEntity|JSONResponse {
 		try {
-			$target = $this->reachableEntity(share: $share, id: $id);
+			$target = $this->reach->reachableEntity(share: $share, id: $id);
 		} catch (Throwable $e) {
 			$this->logger->error('[Federation] write target lookup failed: ' . $e->getMessage());
 			return new JSONResponse(data: ['error' => 'Could not read shared object'], statusCode: Http::STATUS_INTERNAL_SERVER_ERROR);
@@ -941,219 +899,6 @@ class FederationController extends Controller {
 
 		return $target;
 	}//end lookedUpWriteTarget()
-
-	/**
-	 * The object a single-object call addresses, rendered, when the share reaches it.
-	 *
-	 * Every single-object endpoint runs without access control, so this is its
-	 * guard: the id must be inside the share's scope, the object must exist,
-	 * and it must pass the same organisation and confidentiality filter the
-	 * collection path applies. Anything else is null, which the endpoints
-	 * answer with a 404 so a token cannot tell "outside the grant" from
-	 * "does not exist".
-	 *
-	 * @param FederatedShare $share The share being served.
-	 * @param string         $id    The object id/uuid taken from the URL.
-	 *
-	 * @return array<string, mixed>|null The rendered object, or null.
-	 *
-	 * @throws Throwable When the lookup itself fails.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
-	 */
-	private function reachableObject(FederatedShare $share, string $id): ?array {
-		$entity = $this->reachableEntity(share: $share, id: $id);
-		if ($entity === null) {
-			return null;
-		}
-
-		return ($this->applyShareVisibility(objects: [$entity], share: $share)[0] ?? null);
-	}//end reachableObject()
-
-	/**
-	 * The object a single-object call addresses, when the share reaches it.
-	 *
-	 * The same guard as {@see reachableObject()}, answering with the stored
-	 * object rather than its rendering, so a write can name it by its uuid.
-	 *
-	 * @param FederatedShare $share The share being served.
-	 * @param string         $id    The object id/uuid taken from the URL.
-	 *
-	 * @return ObjectEntity|null The object, or null.
-	 *
-	 * @throws Throwable When the lookup itself fails.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
-	 */
-	private function reachableEntity(FederatedShare $share, string $id): ?ObjectEntity {
-		if ($this->scopeCoversObject(share: $share, id: $id) === false) {
-			return null;
-		}
-
-		$entity = $this->findInShare(share: $share, id: $id);
-		if ($entity === null || $this->shareShows(share: $share, entity: $entity) === false) {
-			return null;
-		}
-
-		return $entity;
-	}//end reachableEntity()
-
-	/**
-	 * Whether a share's query covers a stored object and its visibility keeps it.
-	 *
-	 * @param FederatedShare $share  The share being served.
-	 * @param ObjectEntity   $entity The stored object.
-	 *
-	 * @return bool True when the share shows the object.
-	 */
-	private function shareShows(FederatedShare $share, ObjectEntity $entity): bool {
-		return $this->queryCoversObject(share: $share, entity: $entity) === true
-			&& $this->applyShareVisibility(objects: [$entity], share: $share) !== [];
-	}//end shareShows()
-
-	/**
-	 * The stored object with this id in the share's register and schema, without access control, or null.
-	 *
-	 * @param FederatedShare $share The share being served.
-	 * @param string         $id    The object id/uuid taken from the URL.
-	 *
-	 * @return ObjectEntity|null The object, or null when it does not exist.
-	 *
-	 * @throws Throwable When the lookup itself fails.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
-	 */
-	private function findInShare(FederatedShare $share, string $id): ?ObjectEntity {
-		try {
-			return WriteCause::asLookup(fn () => $this->objectService->find(
-				id: $id,
-				options: new ObjectFindOptions(register: $share->getRegister(), schema: $share->getSchema()),
-				_rbac: false,
-				_multitenancy: false
-			));
-		} catch (DoesNotExistException $e) {
-			return null;
-		}
-	}//end findInShare()
-
-	/**
-	 * Whether a query-scope share's filter selects the record being addressed.
-	 *
-	 * The collection path serves only what the share's query selects; the
-	 * single-object paths ask the same query, unchanged, narrowed to this
-	 * record's uuid through `ids`, and accept only a hit on that same uuid
-	 * (`ids` also matches slugs). Other scopes have no query and are covered.
-	 *
-	 * `ids` replaces a share's own `_ids` condition in the search, so that list
-	 * is asked first.
-	 *
-	 * @param FederatedShare $share  The share being served.
-	 * @param ObjectEntity   $entity The record the URL id resolved to.
-	 *
-	 * @return boolean Whether the share's query selects this record.
-	 *
-	 * @throws Throwable When the lookup itself fails.
-	 */
-	private function queryCoversObject(FederatedShare $share, ObjectEntity $entity): bool {
-		if ($share->getScope() !== 'query') {
-			return true;
-		}
-
-		$uuid = (string)$entity->getUuid();
-		$config = $this->buildScopeConfig(share: $share);
-		if ($this->ownIdsCoverObject(filters: $config['filters'], entity: $entity) === false) {
-			return false;
-		}
-
-		$config['ids'] = [$uuid];
-		$config['limit'] = 10;
-
-		$this->setServeContext(share: $share);
-
-		return $this->findsObject(config: $config, uuid: $uuid);
-	}//end queryCoversObject()
-
-	/**
-	 * Whether the share's narrowed search returns the object with this uuid.
-	 *
-	 * @param array<string, mixed> $config The search, narrowed to the uuid.
-	 * @param string               $uuid   The object's uuid.
-	 *
-	 * @return bool True when it is among the hits.
-	 */
-	private function findsObject(array $config, string $uuid): bool {
-		foreach ($this->objectService->findAll(config: $config, _rbac: false, _multitenancy: false) as $hit) {
-			if ($uuid !== '' && $hit instanceof ObjectEntity === true && $hit->getUuid() === $uuid) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end findsObject()
-
-	/**
-	 * Whether a query's own `_ids` condition lists the record, by uuid or slug as the search does.
-	 *
-	 * An empty condition selects by nothing, as on the collection path. A `_ids`
-	 * that is not a list makes the collection search fail, so it covers nothing here.
-	 *
-	 * @param array<string, mixed> $filters The share's filters.
-	 * @param ObjectEntity         $entity  The record being addressed.
-	 *
-	 * @return boolean Whether the condition admits the record.
-	 */
-	private function ownIdsCoverObject(array $filters, ObjectEntity $entity): bool {
-		$listed = ($filters['_ids'] ?? null);
-		if (empty($listed) === true) {
-			return true;
-		}
-
-		if (is_array($listed) === false) {
-			return false;
-		}
-
-		$identifiers = array_filter([(string)$entity->getUuid(), (string)$entity->getSlug()], static fn (string $id): bool => $id !== '');
-
-		return array_intersect($identifiers, array_filter($listed, 'is_scalar')) !== [];
-	}//end ownIdsCoverObject()
-
-	/**
-	 * Whether a share's scope actually covers the single object being addressed.
-	 *
-	 * An OBJECT-scope share grants exactly one object — the one the sharer
-	 * picked — and that is what the collection endpoint serves, because
-	 * `buildScopeConfig()` pins `filters['uuid']` to the share's `objectUri`.
-	 * The single-object endpoints took `{id}` straight from the URL and never
-	 * compared it to the grant, so the item path was strictly wider than the
-	 * list path that guards it: a token for one object read (and, on a
-	 * read-write share, overwrote or deleted) ANY object in the same
-	 * register/schema. `applyShareVisibility()` does not close that, because it
-	 * deliberately skips the confidentiality filter for object scope — so the
-	 * widened reach also reached objects the register/schema scopes may never
-	 * serve.
-	 *
-	 * Non-object scopes are unchanged: their breadth IS the grant, and
-	 * `applyShareVisibility()` remains the guard there.
-	 *
-	 * @param FederatedShare $share The share being served.
-	 * @param string $id The object id/uuid taken from the URL.
-	 *
-	 * @return boolean Whether the share covers this object.
-	 */
-	private function scopeCoversObject(FederatedShare $share, string $id): bool {
-		if ($share->getScope() !== 'object') {
-			return true;
-		}
-
-		$granted = (string)$share->getObjectUri();
-		if ($granted === '') {
-			// An object-scope share that names no object grants nothing. Failing
-			// closed here is the only safe reading of a malformed grant.
-			return false;
-		}
-
-		return ($this->uuidFromUri(uri: $granted) === $id);
-	}//end scopeCoversObject()
 
 	/**
 	 * Describe a share (scope, register/schema, permissions) so the receiving
@@ -1297,86 +1042,7 @@ class FederationController extends Controller {
 	}//end registerFailedTokenAttempt()
 
 	/**
-	 * Build the ObjectService findAll config for a share's scope.
-	 *
-	 * @param FederatedShare $share The share being served.
-	 *
-	 * @return array<string, mixed> The findAll config (filters + scope narrowing).
-	 */
-	private function buildScopeConfig(FederatedShare $share): array {
-		/*
-		 * Register/schema are set as ObjectService CONTEXT (setServeContext), not
-		 * as domain filters: a magic table's system columns are underscore-prefixed
-		 * (_register/_schema/_organisation), so they are not valid domain filters.
-		 * The organisation + confidentiality guards run in PHP (applyShareVisibility).
-		 */
-
-		$filters = $this->objectScopeFilters(share: $share);
-
-		if ($share->getScope() === 'query' && is_array($share->getQueryFilter()) === true) {
-			$filters = array_merge($filters, $share->getQueryFilter());
-			// ObjectService takes these two as its context, which would move the search off the share's own target.
-			unset($filters['register'], $filters['schema']);
-		}
-
-		return ['filters' => $filters];
-	}//end buildScopeConfig()
-
-	/**
-	 * The uuid filter of an object-scope share; none for any other scope or without an object URI.
-	 *
-	 * @param FederatedShare $share The share.
-	 *
-	 * @return array<string, string> The filters.
-	 */
-	private function objectScopeFilters(FederatedShare $share): array {
-		if ($share->getScope() === 'object' && $share->getObjectUri() !== null && $share->getObjectUri() !== '') {
-			// The objectUri stores the object uuid for an object-scope share.
-			return ['uuid' => $this->uuidFromUri(uri: $share->getObjectUri())];
-		}
-
-		return [];
-	}//end objectScopeFilters()
-
-	/**
-	 * Set the register/schema context on ObjectService for a share.
-	 *
-	 * `setRegister()` / `setSchema()` resolve a slug or uuid through the
-	 * mappers, so a share naming a register or schema that has since been
-	 * deleted throws rather than returning null. The only caller wraps this in
-	 * its own try/catch; declaring it here so that is a documented contract
-	 * rather than an accident of where the call happens to sit.
-	 *
-	 * @param FederatedShare $share The share being served.
-	 *
-	 * @return void
-	 *
-	 * @throws \OCP\AppFramework\Db\DoesNotExistException When the share names a register or schema that no longer exists.
-	 */
-	private function setServeContext(FederatedShare $share): void {
-		if ($share->getRegister() !== null && $share->getRegister() !== '') {
-			$this->objectService->setRegister(register: $share->getRegister());
-		}
-
-		if ($share->getSchema() !== null && $share->getSchema() !== '') {
-			$this->objectService->setSchema(schema: $share->getSchema());
-		}
-	}//end setServeContext()
-
-	/**
-	 * The records a share may serve, rendered.
-	 *
-	 * Organisation guard: a record is served only when its own organisation
-	 * field equals the share's (both empty counts as equal, so a share without
-	 * an organisation serves only records without one). The rendered
-	 * `@self.organisation` is not used: `jsonSerialize()` lets a data
-	 * `@self.organisation` override the record's, and a plain data
-	 * `organisation` property is not record metadata at all. Anything that is
-	 * not a record is not served.
-	 *
-	 * Confidentiality guard: register/schema/query shares never serve an object
-	 * marked confidential; object-scope shares serve exactly the one object the
-	 * sharer chose, with only the properties the sharer may read.
+	 * The records a share may serve, rendered for it (see FederatedShareReach::visible()).
 	 *
 	 * @param array<int, mixed> $objects The records found.
 	 * @param FederatedShare    $share   The share being served.
@@ -1384,131 +1050,6 @@ class FederationController extends Controller {
 	 * @return array<int, array<string, mixed>> The visible records, rendered.
 	 */
 	private function applyShareVisibility(array $objects, FederatedShare $share): array {
-		$visible = [];
-		foreach ($objects as $object) {
-			$rendered = $this->visibleRendering(object: $object, share: $share);
-			if ($rendered !== null) {
-				$visible[] = $rendered;
-			}
-		}
-
-		return $visible;
+		return $this->reach->visible(objects: $objects, share: $share);
 	}//end applyShareVisibility()
-
-	/**
-	 * One record rendered for the share, or null when the share may not serve it.
-	 *
-	 * @param mixed          $object A record found.
-	 * @param FederatedShare $share  The share being served.
-	 *
-	 * @return array<string, mixed>|null The rendered record, or null.
-	 */
-	private function visibleRendering(mixed $object, FederatedShare $share): ?array {
-		if ($this->sameOrganisation(object: $object, share: $share) === false) {
-			return null;
-		}
-
-		// The recipient is a principal: a deny that takes `read` from it
-		// keeps the object at home (REQ-PCF-001, design D-1).
-		if ($this->remoteRecipients->refuses(share: $share, object: $object, verb: 'read') === true) {
-			return null;
-		}
-
-		$rendered = $this->rendered(share: $share, object: $object);
-		if ($this->confidentialityServes(rendered: $rendered, share: $share) === false) {
-			return null;
-		}
-
-		return $rendered;
-	}//end visibleRendering()
-
-	/**
-	 * Whether the share may serve a record of this confidentiality: an object-scope share serves the one
-	 * object the sharer chose, every other scope only public records.
-	 *
-	 * @param array<string, mixed> $rendered The rendered record.
-	 * @param FederatedShare       $share    The share being served.
-	 *
-	 * @return bool True when the share may serve it.
-	 */
-	private function confidentialityServes(array $rendered, FederatedShare $share): bool {
-		return $share->getScope() === 'object'
-			|| in_array($this->readConfidentiality(object: $rendered), self::PUBLIC_CONFIDENTIALITY, true) === true;
-	}//end confidentialityServes()
-
-	/**
-	 * Whether this is a record whose own organisation field equals the share's (both empty counts as equal).
-	 *
-	 * @param mixed          $object A record found.
-	 * @param FederatedShare $share  The share being served.
-	 *
-	 * @return bool True for a record of the share's organisation.
-	 *
-	 * @psalm-assert-if-true ObjectEntity $object
-	 */
-	private function sameOrganisation(mixed $object, FederatedShare $share): bool {
-		return $object instanceof ObjectEntity
-			&& (string)$object->getOrganisation() === (string)$share->getOrganisation();
-	}//end sameOrganisation()
-
-	/**
-	 * An object as a share serves it: an object-scope share keeps to the properties its creator may read,
-	 * and every share sends only the parts it declares.
-	 *
-	 * @param FederatedShare $share  The share being served.
-	 * @param ObjectEntity   $object The object.
-	 *
-	 * @return array<string, mixed> The rendered object.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ShareCrosses is a stateless helper over its arguments; there is nothing to inject.
-	 */
-	private function rendered(FederatedShare $share, ObjectEntity $object): array {
-		$rendered = $object->jsonSerialize();
-		if ($share->getScope() === 'object') {
-			$rendered = $this->creatorProperties->readable(share: $share, object: $object, rendered: $rendered);
-		}
-
-		// Only what the share declares crosses (REQ-PCF-002).
-		return ShareCrosses::shape(rendered: $rendered, crosses: ShareCrosses::of(share: $share));
-	}//end rendered()
-
-	/**
-	 * Read an object's confidentiality under any of its known property names.
-	 *
-	 * Returns the lowercased value of the FIRST key in CONFIDENTIALITY_KEYS that
-	 * is present and non-empty, or '' when the object genuinely carries none.
-	 *
-	 * "Present and non-empty", not merely present: a schema sync can add an
-	 * empty column for a property before anything writes to it, and an empty
-	 * `confidentiality` sitting in front of a populated `confidentialityLevel`
-	 * would reinstate exactly the fail-open this method exists to close.
-	 *
-	 * @param array<string, mixed> $object The rendered object.
-	 *
-	 * @return string Lowercased confidentiality, or '' when none is set.
-	 *
-	 * @spec openspec/specs/federation/spec.md
-	 */
-	private function readConfidentiality(array $object): string {
-		foreach (self::CONFIDENTIALITY_KEYS as $key) {
-			$value = strtolower(trim((string)($object[$key] ?? '')));
-			if ($value !== '') {
-				return $value;
-			}
-		}
-
-		return '';
-	}//end readConfidentiality()
-
-	/**
-	 * Extract the trailing uuid from a canonical object uri (or return it as-is).
-	 *
-	 * @param string $uri The object uri or uuid.
-	 *
-	 * @return string The uuid.
-	 */
-	private function uuidFromUri(string $uri): string {
-		$parts = explode('/', rtrim($uri, '/'));
-		return (string)end($parts);
-	}//end uuidFromUri()
 }//end class

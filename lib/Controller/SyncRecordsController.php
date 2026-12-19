@@ -32,6 +32,7 @@ use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Sync\ConflictCase;
 use OCA\OpenRegister\Service\Sync\ResolutionAsk;
 use OCA\OpenRegister\Service\Sync\ResolutionRefused;
+use OCA\OpenRegister\Service\Sync\ResolutionScope;
 use OCA\OpenRegister\Service\Sync\SyncQueueFilter;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -92,9 +93,9 @@ class SyncRecordsController extends Controller {
 			$status = null;
 		}
 
-		return new JSONResponse(
-			data: ['results' => $this->services->resolver->queue(source: $source, filter: new SyncQueueFilter(status: $status, isAdmin: $this->isAdmin()))]
-		);
+		$filter = new SyncQueueFilter(status: $status, audience: $this->services->session->queueAudience());
+
+		return new JSONResponse(data: ['results' => $this->services->resolver->queue(source: $source, filter: $filter)]);
 	}//end index()
 
 	/**
@@ -117,7 +118,7 @@ class SyncRecordsController extends Controller {
 			return $source;
 		}
 
-		$outcome = $this->resolveOne(source: $source, recordId: $recordId, request: $this->request->getParams(), bulk: false);
+		$outcome = $this->resolveOne(source: $source, recordId: $recordId, request: $this->request->getParams(), scope: ResolutionScope::Single);
 		if (isset($outcome['error']) === true) {
 			return new JSONResponse(data: ['error' => $outcome['error']], statusCode: $outcome['status']);
 		}
@@ -154,7 +155,7 @@ class SyncRecordsController extends Controller {
 		foreach (array_values($items) as $item) {
 			$item     = (array)$item;
 			$recordId = (int)($item['recordId'] ?? 0);
-			$outcome  = $this->resolveOne(source: $source, recordId: $recordId, request: $item, bulk: true);
+			$outcome  = $this->resolveOne(source: $source, recordId: $recordId, request: $item, scope: ResolutionScope::BulkItem);
 			$results[] = ['recordId' => $recordId] + $outcome;
 		}
 
@@ -167,11 +168,11 @@ class SyncRecordsController extends Controller {
 	 * @param Source               $source   The source.
 	 * @param int                  $recordId The record id.
 	 * @param array<string, mixed> $request  The action and fields.
-	 * @param bool                 $bulk     Whether it is part of a bulk resolution.
+	 * @param ResolutionScope      $scope    On its own, or part of a bulk resolution.
 	 *
 	 * @return array{status: int, record?: array<string, mixed>, error?: string}
 	 */
-	private function resolveOne(Source $source, int $recordId, array $request, bool $bulk): array {
+	private function resolveOne(Source $source, int $recordId, array $request, ResolutionScope $scope): array {
 		$record = $this->services->records->findOfSource(sourceId: (int)$source->getId(), recordId: $recordId);
 		if ($record === null) {
 			return ['status' => 404, 'error' => 'This source has no such record'];
@@ -180,7 +181,7 @@ class SyncRecordsController extends Controller {
 		try {
 			$settled = $this->services->resolver->resolve(
 				conflict: new ConflictCase(source: $source, record: $record),
-				ask: new ResolutionAsk(request: $request, userId: (string)$this->services->session->userSession->getUser()?->getUID(), bulk: $bulk)
+				ask: new ResolutionAsk(request: $request, userId: (string)$this->services->session->userSession->getUser()?->getUID(), scope: $scope)
 			);
 		} catch (ResolutionRefused $refused) {
 			return ['status' => $refused->status, 'error' => $refused->getMessage()];
@@ -213,13 +214,4 @@ class SyncRecordsController extends Controller {
 			return new JSONResponse(data: ['error' => 'Not Found'], statusCode: 404);
 		}
 	}//end source()
-
-	/**
-	 * Whether the caller is an administrator.
-	 *
-	 * @return bool
-	 */
-	private function isAdmin(): bool {
-		return $this->services->session->isAdmin();
-	}//end isAdmin()
 }//end class

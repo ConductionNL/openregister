@@ -114,7 +114,7 @@ class ExampleSetPeople {
 	 * @return void
 	 */
 	private function installGroups(ExampleSetPeopleRun $run): void {
-		foreach ($this->declaredGroups(plan: $run->install->plan) as $gid => $displayName) {
+		foreach ((new ExampleSetPeoplePlan())->declaredGroups(plan: $run->install->plan) as $gid => $displayName) {
 			$run->report['groups'][$gid] = 'kept';
 			if ($this->accounts->groupExists(gid: $gid) === true) {
 				$run->report['groups'][$gid] = $this->nameUnnamedGroup(run: $run, gid: $gid);
@@ -167,7 +167,7 @@ class ExampleSetPeople {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-declared-group-without-a-name-gets-the-declared-one
 	 */
 	private function nameUnnamedGroup(ExampleSetPeopleRun $run, string $gid): string {
-		$displayName = $this->declaredGroups(plan: $run->install->plan)[$gid];
+		$displayName = (new ExampleSetPeoplePlan())->declaredGroups(plan: $run->install->plan)[$gid];
 		$current     = $this->accounts->groupName(gid: $gid);
 		$unnamed     = ($current === '' || $current === $gid);
 		if ($displayName === '' || $unnamed === false || $this->accounts->setGroupName(gid: $gid, displayName: $displayName) === false) {
@@ -188,7 +188,7 @@ class ExampleSetPeople {
 	 * @return void
 	 */
 	private function installMemberships(ExampleSetPeopleRun $run): void {
-		foreach ($this->declaredMemberships(plan: $run->install->plan) as [$gid, $uid]) {
+		foreach ((new ExampleSetPeoplePlan())->declaredMemberships(plan: $run->install->plan) as [$gid, $uid]) {
 			$name = $gid.' / '.$uid;
 			$run->report['memberships'][$name] = 'kept';
 			if ($this->accounts->inGroup(gid: $gid, uid: $uid) === true) {
@@ -680,7 +680,7 @@ class ExampleSetPeople {
 	 */
 	private function groupRefusals(array $plan): array {
 		$refusals = [];
-		foreach (array_keys($this->declaredGroups(plan: $plan)) as $gid) {
+		foreach (array_keys((new ExampleSetPeoplePlan())->declaredGroups(plan: $plan)) as $gid) {
 			if (strtolower($gid) === self::ADMIN_GROUP) {
 				$refusals[] = 'group "'.$gid.'": an example set never adds anyone to Nextcloud\'s administrators.'
 					.' Give the person an app admin group in a fragment instead.';
@@ -778,125 +778,6 @@ class ExampleSetPeople {
 	}//end memberRefusals()
 
 	/**
-	 * Every group the set declares: cast groups and fragment groups, gid to display name.
-	 *
-	 * @param array<string, mixed> $plan The plan.
-	 *
-	 * @return array<string, string>
-	 */
-	private function declaredGroups(array $plan): array {
-		$groups = [];
-		foreach ($plan['cast']['groups'] as $key => $group) {
-			$groups[(string) ($group['gid'] ?? $key)] = (string) ($group['displayName'] ?? '');
-		}
-
-		$groups = self::withFragmentGroups(plan: $plan, groups: $groups);
-		foreach ($this->serviceAccounts(plan: $plan) as $account) {
-			foreach ($account['groups'] as $gid) {
-				$groups[$gid] ??= '';
-			}
-		}
-
-		return $groups;
-	}//end declaredGroups()
-
-	/**
-	 * The groups with every fragment group not already among them added, gid to display name.
-	 *
-	 * @param array<string, mixed>  $plan   The plan.
-	 * @param array<string, string> $groups The groups so far.
-	 *
-	 * @return array<string, string>
-	 */
-	private static function withFragmentGroups(array $plan, array $groups): array {
-		foreach ($plan['fragments'] as $fragment) {
-			foreach ($fragment['groups'] as $group) {
-				$gid = (string) ($group['group'] ?? '');
-				if ($gid !== '' && isset($groups[$gid]) === false) {
-					$groups[$gid] = (string) ($group['displayName'] ?? '');
-				}
-			}
-		}
-
-		return $groups;
-	}//end withFragmentGroups()
-
-	/**
-	 * Every membership the set declares, as gid and uid pairs.
-	 *
-	 * @param array<string, mixed> $plan The plan.
-	 *
-	 * @return array<int, array{0: string, 1: string}>
-	 */
-	private function declaredMemberships(array $plan): array {
-		$pairs = array_merge(
-			$this->castMemberships(plan: $plan),
-			$this->fragmentMemberships(plan: $plan),
-			$this->serviceAccountMemberships(plan: $plan)
-		);
-
-		return array_values(array_unique($pairs, SORT_REGULAR));
-	}//end declaredMemberships()
-
-	/**
-	 * The memberships the cast's people declare, as [gid, uid] pairs.
-	 *
-	 * @param array<string, mixed> $plan The resolved plan.
-	 *
-	 * @return array<int, array{0: string, 1: string}> The pairs.
-	 */
-	private function castMemberships(array $plan): array {
-		$pairs = [];
-		foreach ($plan['cast']['people'] as $person) {
-			$uid = (string) ($person['uid'] ?? '');
-			foreach ((array) ($person['groups'] ?? []) as $groupKey) {
-				$group = $plan['cast']['groups'][$groupKey];
-				$pairs[] = [(string) ($group['gid'] ?? $groupKey), $uid];
-			}
-		}
-
-		return $pairs;
-	}//end castMemberships()
-
-	/**
-	 * The memberships the fragments' groups declare, as [gid, uid] pairs.
-	 *
-	 * @param array<string, mixed> $plan The resolved plan.
-	 *
-	 * @return array<int, array{0: string, 1: string}> The pairs.
-	 */
-	private function fragmentMemberships(array $plan): array {
-		$pairs = [];
-		foreach ($plan['fragments'] as $fragment) {
-			foreach ($fragment['groups'] as $group) {
-				foreach ((array) ($group['members'] ?? []) as $member) {
-					$pairs[] = [(string) $group['group'], (string) $plan['cast']['people'][$member]['uid']];
-				}
-			}
-		}
-
-		return $pairs;
-	}//end fragmentMemberships()
-
-	/**
-	 * The memberships the service accounts declare, as [gid, uid] pairs.
-	 *
-	 * @param array<string, mixed> $plan The resolved plan.
-	 *
-	 * @return array<int, array{0: string, 1: string}> The pairs.
-	 */
-	private function serviceAccountMemberships(array $plan): array {
-		$pairs = [];
-		foreach ($this->serviceAccounts(plan: $plan) as $account) {
-			foreach ($account['groups'] as $gid) {
-				$pairs[] = [$gid, $account['uid']];
-			}
-		}
-
-		return $pairs;
-	}//end serviceAccountMemberships()
-
-	/**
 	 * The recorded accounts, groups and memberships that are not on the instance.
 	 *
 	 * @param array<string, mixed> $record The record as written.
@@ -988,14 +869,7 @@ class ExampleSetPeople {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-service-accounts-req-exs-014
 	 */
 	public function serviceAccounts(array $plan): array {
-		$accounts = [];
-		foreach ($plan['fragments'] as $fragment) {
-			foreach (($fragment['serviceAccounts'] ?? []) as $account) {
-				$accounts[] = $account;
-			}
-		}
-
-		return $accounts;
+		return (new ExampleSetPeoplePlan())->serviceAccounts(plan: $plan);
 	}//end serviceAccounts()
 
 	/**
@@ -1011,7 +885,7 @@ class ExampleSetPeople {
 	 */
 	public function groupsOfSet(array $plan, array $record): array {
 		$gids = array_values(array_filter((array) ($record['groups'] ?? []), 'is_string'));
-		foreach (array_keys($this->declaredGroups(plan: $plan)) as $gid) {
+		foreach (array_keys((new ExampleSetPeoplePlan())->declaredGroups(plan: $plan)) as $gid) {
 			if (in_array((string) $gid, $gids, true) === false && $this->accounts->groupExists(gid: (string) $gid) === false) {
 				$gids[] = (string) $gid;
 			}

@@ -37,7 +37,7 @@ interface MagicColumnDriftInterface {
 	 *
 	 * @throws Exception If unable to get table columns
 	 *
-	 * @return array<string, mixed> Array of existing column definitions
+	 * @return array<array-key, array<array-key, mixed>> Existing column definitions, keyed by column name
 	 */
 	public function getExistingTableColumns(string $tableName): array;
 

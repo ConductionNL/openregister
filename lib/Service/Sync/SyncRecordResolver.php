@@ -104,7 +104,7 @@ class SyncRecordResolver {
 	public function queue(Source $source, SyncQueueFilter $filter): array {
 		$rows = [];
 		foreach ($this->records->findLatestBySource(sourceId: (int)$source->getId(), status: $filter->status) as $record) {
-			if ($filter->isAdmin === false && $this->mayUpdateLinked(source: $source, record: $record) === false) {
+			if ($filter->audience === QueueAudience::UpdatableOnly && $this->mayUpdateLinked(source: $source, record: $record) === false) {
 				continue;
 			}
 
@@ -174,7 +174,7 @@ class SyncRecordResolver {
 				'action' => $step->action,
 				'fields' => $step->fields,
 				'objectUuid' => $record->getObjectUuid(),
-				'bulk' => $ask->bulk,
+				'bulk' => $ask->scope === ResolutionScope::BulkItem,
 			],
 		]);
 

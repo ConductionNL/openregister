@@ -368,9 +368,10 @@ class FlowRecipientAddresses {
 			$address = $this->externalAddressOf(entry: $entry);
 			if ($address !== null) {
 				$addresses[] = $address;
-			} else {
-				$rest[] = $entry;
+				continue;
 			}
+
+			$rest[] = $entry;
 		}
 
 		return ['rest' => $rest, 'addresses' => $addresses];

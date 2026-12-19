@@ -53,9 +53,9 @@ final readonly class BaseStagedImport {
 	 *
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
 	 */
-	public function id(): int {
+	public function jobId(): int {
 		return (int) $this->job['id'];
-	}//end id()
+	}//end jobId()
 
 	/**
 	 * The job parameters: format, overrides, policy, trial and views.

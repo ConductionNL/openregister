@@ -38,12 +38,12 @@ final readonly class ResolutionAsk {
 	 *
 	 * @param array<string, mixed> $request `action`, and `fields` (property => local|harvested) for a merge.
 	 * @param string               $userId  The caller, recorded as the resolver.
-	 * @param bool                 $bulk    Whether this is one item of a bulk resolution.
+	 * @param ResolutionScope      $scope   On its own, or one item of a bulk resolution.
 	 */
 	public function __construct(
 		public array $request,
 		public string $userId,
-		public bool $bulk=false,
+		public ResolutionScope $scope=ResolutionScope::Single,
 	) {
 	}//end __construct()
 }//end class

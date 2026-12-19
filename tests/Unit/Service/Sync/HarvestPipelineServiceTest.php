@@ -730,8 +730,8 @@ class HarvestPipelineServiceTest extends TestCase {
 		$source = $this->makeSource();
 		$source->setIdentityProperty('kvk');
 		$this->objectService->method('searchObjects')->willReturn([['@self' => ['name' => 'no id']]]);
-		$method = new \ReflectionMethod(HarvestPipelineService::class, 'claimingObject');
+		$lookup = new \OCA\OpenRegister\Service\Sync\HarvestClaimLookup($this->objectService);
 
-		$this->assertNull($method->invoke($this->pipeline, $source, 'ext-1'));
+		$this->assertNull($lookup->claimingObject($source, 'ext-1'));
 	}
 }//end class

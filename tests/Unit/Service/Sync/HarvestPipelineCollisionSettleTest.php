@@ -16,6 +16,7 @@ use OCA\OpenRegister\Db\SyncRecord;
 use OCA\OpenRegister\Db\SyncRecordMapper;
 use OCA\OpenRegister\Service\MappingService;
 use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Service\Sync\HarvestClaimLookup;
 use OCA\OpenRegister\Service\Sync\HarvestedRecord;
 use OCA\OpenRegister\Service\Sync\HarvestImportServices;
 use OCA\OpenRegister\Service\Sync\HarvestPipelineService;
@@ -99,7 +100,7 @@ class HarvestPipelineCollisionSettleTest extends TestCase {
 	}//end testAnUnwrittenDecisionSettlesTheRecord()
 
 	public function testAClaimingEntityHitIsNamedByItsUuid(): void {
-		$pipeline = $this->pipeline();
+		$this->objectService = $this->createMock(ObjectService::class);
 		$entity   = new ObjectEntity();
 		$entity->setUuid('entity-uuid');
 		$this->objectService->method('searchObjects')->willReturn([$entity]);
@@ -108,20 +109,20 @@ class HarvestPipelineCollisionSettleTest extends TestCase {
 		$source->setTargetRegister('12');
 		$source->setTargetSchema('people');
 
-		$claim = new ReflectionMethod(HarvestPipelineService::class, 'claimingObject');
+		$claim = new HarvestClaimLookup($this->objectService);
 
-		self::assertSame('entity-uuid', $claim->invoke($pipeline, $source, 'K-1'));
+		self::assertSame('entity-uuid', $claim->claimingObject($source, 'K-1'));
 	}//end testAClaimingEntityHitIsNamedByItsUuid()
 
 	public function testAClaimingHitOfAnotherShapeNamesNothing(): void {
-		$pipeline = $this->pipeline();
+		$this->objectService = $this->createMock(ObjectService::class);
 		$this->objectService->method('searchObjects')->willReturn(['not-an-object']);
 		$source = new Source();
 		$source->setIdentityProperty('kvk');
 
-		$claim = new ReflectionMethod(HarvestPipelineService::class, 'claimingObject');
+		$claim = new HarvestClaimLookup($this->objectService);
 
-		self::assertNull($claim->invoke($pipeline, $source, 'K-1'));
+		self::assertNull($claim->claimingObject($source, 'K-1'));
 	}//end testAClaimingHitOfAnotherShapeNamesNothing()
 
 	public function testEverySettledCounterCountsAsProcessed(): void {

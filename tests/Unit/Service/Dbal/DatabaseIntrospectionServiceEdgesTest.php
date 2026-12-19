@@ -26,6 +26,7 @@ use Doctrine\DBAL\Schema\AbstractSchemaManager;
 use Doctrine\DBAL\Schema\View;
 use OCA\OpenRegister\Db\Source;
 use OCA\OpenRegister\Service\Dbal\DatabaseIntrospectionService;
+use OCA\OpenRegister\Service\Dbal\ForeignKeyRelations;
 use OCA\OpenRegister\Service\Dbal\TableRef;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -55,6 +56,20 @@ class DatabaseIntrospectionServiceEdgesTest extends TestCase {
 
 		return (new ReflectionMethod(DatabaseIntrospectionService::class, $method))->invokeArgs($service, $arguments);
 	}//end call()
+
+	/**
+	 * Call a private unit of the foreign-key mapping.
+	 *
+	 * @param string            $method    The unit.
+	 * @param array<int, mixed> $arguments Its arguments.
+	 *
+	 * @return mixed The result.
+	 */
+	private static function callRelations(string $method, array $arguments): mixed {
+		$relations = (new ReflectionClass(ForeignKeyRelations::class))->newInstanceWithoutConstructor();
+
+		return (new ReflectionMethod(ForeignKeyRelations::class, $method))->invokeArgs($relations, $arguments);
+	}//end callRelations()
 
 	/**
 	 * A table pick that is no list picks nothing.
@@ -101,7 +116,7 @@ class DatabaseIntrospectionServiceEdgesTest extends TestCase {
 		$manager->method('listTableForeignKeys')->willThrowException(new RuntimeException('permission denied'));
 
 		$this->assertSame([], self::call('primaryKeyColumns', [$manager, new TableRef(name: 'permits', isView: false)]));
-		$this->assertSame([], self::call('foreignKeysFor', [$manager, 'permits']));
+		$this->assertSame([], self::callRelations('foreignKeysFor', [$manager, 'permits']));
 	}//end testCatalogReadsThatThrowGiveNothing()
 
 	/**
@@ -112,7 +127,7 @@ class DatabaseIntrospectionServiceEdgesTest extends TestCase {
 	public function testARelationKeepsAnExistingFormat(): void {
 		$this->assertSame(
 			['type' => 'string', '$ref' => 'owners', 'objectConfiguration' => ['handling' => 'related-object'], 'format' => 'uuid'],
-			self::call('relationProperty', ['owners', 'uuid'])
+			self::callRelations('relationProperty', ['owners', 'uuid'])
 		);
 	}//end testARelationKeepsAnExistingFormat()
 }//end class

@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Exchange;
 
 use InvalidArgumentException;
+use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\ActiveOrganisationReaderInterface;
 
 /**
@@ -194,7 +195,7 @@ class InstanceSetEncryption {
 	private static function plainStream(string $json) {
 		$plain = fopen('php://temp', 'w+b');
 		if ($plain === false) {
-			throw new \RuntimeException('Could not open a temporary stream.');
+			throw new RuntimeException('Could not open a temporary stream.');
 		}
 
 		fwrite($plain, $json);

@@ -21,6 +21,7 @@ use OCA\OpenRegister\Service\Lifecycle\StateFieldRules;
 use OCA\OpenRegister\Service\PropertyRbacCaller;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
 use OCA\OpenRegister\Service\PropertyRbacRules;
+use OCA\OpenRegister\Service\PropertyRevealRecorder;
 use OCA\OpenRegister\Service\ProtectedPropertyRead;
 use OCA\OpenRegister\Service\Rbac\RevealCollector;
 use OCP\IGroupManager;
@@ -86,8 +87,8 @@ final class PropertyRbacHandlerRevealAndHiddenTest extends TestCase {
 				$this->callback(static fn (array $ctx): bool => $ctx['property'] === 'bsn' && $ctx['error'] === 'trail full')
 			);
 
-		$handler = $this->handler(rules: new StateFieldRules(), logger: $logger, reveals: $reveals);
-		$schema  = new Schema();
+		$recorder = new PropertyRevealRecorder(userSession: $this->createMock(IUserSession::class), logger: $logger, reveals: $reveals);
+		$schema   = new Schema();
 		$schema->setId(3);
 		$read = new ProtectedPropertyRead(
 			schema: $schema,
@@ -96,7 +97,7 @@ final class PropertyRbacHandlerRevealAndHiddenTest extends TestCase {
 			object: ['id' => 'obj-1', 'bsn' => '123']
 		);
 
-		(new \ReflectionMethod(PropertyRbacHandler::class, 'recordReveal'))->invoke($handler, $read);
+		$recorder->record(read: $read);
 	}//end testAFailedRevealRecordIsLoggedNotThrown()
 
 	/**

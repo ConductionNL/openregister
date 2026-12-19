@@ -98,7 +98,7 @@ final class SearchResultDeclaration {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
 	 */
-	private function declaresNothing(): bool {
+	public function declaresNothing(): bool {
 		return $this->titleProperty === null && $this->sublineProperty === null && $this->orderDateProperty === null;
 	}//end declaresNothing()
 
