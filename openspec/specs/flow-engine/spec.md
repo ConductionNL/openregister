@@ -1867,6 +1867,7 @@ the last try SHALL reach the step's `onError` policy.
 - **WHEN** the called service fails twice and answers the third time
 - **THEN** the run completes normally
 - **AND** the run trace for the step shows three attempts, two failed and one succeeded
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowEngineRetryTest::testAStepThatFailsTwiceThenAnswersCompletesTheRun
 
 #### Scenario: limits above the cap are refused
 
