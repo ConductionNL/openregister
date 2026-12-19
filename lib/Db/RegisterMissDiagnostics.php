@@ -44,6 +44,8 @@ final class RegisterMissDiagnostics {
 	 * @param LoggerInterface $logger     The logger the diagnostics write to.
 	 * @param \Closure        $findEntity RegisterMapper::findEntity(), which maps one row to a Register.
 	 *
+	 * @phpstan-param \Closure(IQueryBuilder $query): Register $findEntity
+	 *
 	 * @return void
 	 */
 	public function __construct(
