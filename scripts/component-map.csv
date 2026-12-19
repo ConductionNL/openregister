@@ -1919,7 +1919,10 @@ Search/Db/ViewMapperInterface.php,18,Search,Search,Search/Db/ViewMapperInterface
 Search/FlowTasksProvider.php,150,Search,Platform,Platform/Search/FlowTasksProvider.php,0,,Processes
 Search/Listener/AggregationThresholdListener.php,83,Search,Search,Search/Listener/AggregationThresholdListener.php,0,302,Search
 Search/Listener/ObjectMetricsListener.php,78,Search,Search,Search/Listener/ObjectMetricsListener.php,0,311,Search
+Search/ObjectsChunkSearch.php,320,Search,Platform,Platform/Search/ObjectsChunkSearch.php,0,,Search
+Search/ObjectsFileArm.php,232,Search,Platform,Platform/Search/ObjectsFileArm.php,0,,Search
 Search/ObjectsProvider.php,340,Search,Platform,Platform/Search/ObjectsProvider.php,0,,Search
+Search/ObjectsSearchWindow.php,106,Search,Platform,Platform/Search/ObjectsSearchWindow.php,0,,Search
 Search/SearchProviderRegistrar.php,10,Search,Platform,Platform/Search/SearchProviderRegistrar.php,0,,Search
 Search/SearchRegistrar.php,50,Search,Search,Search/SearchRegistrar.php,0,,Search
 Search/SearchScopes.php,94,Search,Platform,Platform/Search/SearchScopes.php,0,,Search

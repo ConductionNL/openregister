@@ -7154,11 +7154,17 @@ deptrac:
         - type: directory
           value: 'lib/Search/FileHitSearch[.]php$'
         - type: directory
+          value: 'lib/Search/ObjectsChunkSearch[.]php$'
+        - type: directory
+          value: 'lib/Search/ObjectsFileArm[.]php$'
+        - type: directory
           value: 'lib/Search/ObjectsProvider[.]php$'
         - type: directory
           value: 'lib/Search/ObjectsProviderArms[.]php$'
         - type: directory
           value: 'lib/Search/ObjectsProviderOutput[.]php$'
+        - type: directory
+          value: 'lib/Search/ObjectsSearchWindow[.]php$'
         - type: directory
           value: 'lib/Search/SearchProviderIdentities[.]php$'
         - type: directory

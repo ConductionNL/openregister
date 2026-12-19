@@ -165,10 +165,22 @@ class FileTextController extends Controller {
 			rootFolder: $services->platform->rootFolder,
 			fileChangeScope: $services->domain->fileChangeScope
 		);
-		$this->manualEntities = new ManualEntityEndpoint(request: $request, services: $services);
-		$this->pdfFailures    = new PdfAnonymisationFailure(logger: $services->session->logger);
-		$this->anonymizeOptions = new AnonymizeRequestOptions(request: $request);
+		$this->wireEndpoints(request: $request, services: $services);
 	}//end __construct()
+
+	/**
+	 * Build the endpoint helpers that answer parts of the controller's routes.
+	 *
+	 * @param IRequest                   $request  The request.
+	 * @param FileTextControllerServices $services The controller services.
+	 *
+	 * @return void
+	 */
+	private function wireEndpoints(IRequest $request, FileTextControllerServices $services): void {
+		$this->manualEntities   = new ManualEntityEndpoint(request: $request, services: $services);
+		$this->pdfFailures      = new PdfAnonymisationFailure(logger: $services->session->logger);
+		$this->anonymizeOptions = new AnonymizeRequestOptions(request: $request);
+	}//end wireEndpoints()
 
 	/**
 	 * Whether the current session user can access the given Nextcloud file.

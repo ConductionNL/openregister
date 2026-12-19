@@ -92,25 +92,29 @@ final class GitHubDiscovery {
 	}//end cards()
 
 	/**
-	 * Search a topic with a free-text term and say how the search went; an empty topic answers ok with no cards.
-	 *
-	 * @param string           $topic  The trimmed discovery topic.
-	 * @param string           $term   The trimmed free-text term, '' for none.
-	 * @param GitHubReadAccess $access How the search is read.
+	 * The ok answer with no cards, for an empty topic.
 	 *
 	 * @return array{outcome: string, cards: array<int, array<string, mixed>>, brokerUsed: bool, rateLimited: bool, status: int}
 	 *
 	 * @spec openspec/specs/federated-config-sharing/spec.md
 	 */
-	public function outcome(string $topic, string $term, GitHubReadAccess $access): array {
-		if ($topic === '') {
-			return $this->answer(read: self::readResult(status: 200, body: ''), cards: []);
-		}
+	public function emptyAnswer(): array {
+		return $this->answer(read: self::readResult(status: 200, body: ''), cards: []);
+	}//end emptyAnswer()
 
-		$read = $this->read(path: self::path(topic: $topic, term: $term), access: $access);
-
-		return $this->searchAnswer(topic: $topic, read: $read);
-	}//end outcome()
+	/**
+	 * The repository-search path for a topic, with the free-text term beside it.
+	 *
+	 * @param string $topic The discovery topic.
+	 * @param string $term  The trimmed term, '' for none.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/federated-config-sharing/spec.md
+	 */
+	public function searchPath(string $topic, string $term): string {
+		return self::path(topic: $topic, term: $term);
+	}//end searchPath()
 
 	/**
 	 * The answer of discoverOutcome() for a search read; a failed read is logged and answers no cards.
@@ -120,7 +124,7 @@ final class GitHubDiscovery {
 	 *
 	 * @return array{outcome: string, cards: array<int, array<string, mixed>>, brokerUsed: bool, rateLimited: bool, status: int}
 	 */
-	private function searchAnswer(string $topic, array $read): array {
+	public function searchAnswer(string $topic, array $read): array {
 		if ($read['ok'] === false) {
 			$this->logger->warning(
 				message: '[FederatedConfigService] discovery failed for topic ' . $topic . ' with HTTP ' . $read['status'],
@@ -183,7 +187,7 @@ final class GitHubDiscovery {
 	 *
 	 * @return array{ok: bool, status: int, body: string, rateLimited: bool, brokerUsed: bool}
 	 */
-	private function read(string $path, GitHubReadAccess $access): array {
+	public function read(string $path, GitHubReadAccess $access): array {
 		if ($access->isBrokered() === true) {
 			try {
 				return $this->brokeredRead(path: $path, access: $access);
