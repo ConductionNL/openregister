@@ -52,3 +52,5 @@
 2026-12-19T15:07:49Z rn-6 start
 2026-12-19T15:15:25Z rn-7 start
 2026-12-19T15:22:38Z rn-8 start
+2026-12-19T15:25:52Z rn-6 end app-shillinq green:yes scenarios:covered 2250->2221 perf:0 sig:0
+- 2026-12-19T15:25:52Z rn-6 run-end 25m reason:context-full lanes:app-shillinq
