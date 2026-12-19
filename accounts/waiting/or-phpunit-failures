@@ -1,1 +1,1 @@
-2026-12-19T02:23:40Z waits on CI run 50430638938 (openregister PR from feature/fix-main-green-openregister-1218-22, off main incl. #16419) PHPUnit legs; main's own push run 50412722815 (1692a6db) was cancelled and skipped every PHPUnit shard, so main has no PHPUnit result since #16419
+2026-12-19T04:24:43Z waits on openregister phpmd green (PHPUnit job skipped while php-quality fails, .github quality.yml if:) or a .github change; then read the first run with PHPUnit legs

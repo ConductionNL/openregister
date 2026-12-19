@@ -1,1 +1,1 @@
-2026-12-18T11:04:21Z rc-8 #3431 done (ConductionNL/tables#97), #3432 partial (#100, waits Q1 chart lib), #3433 partial (#101); next: #3433 shared columns/NcSelect, then #3445
+2026-12-19T04:16:19Z cx-2 #3433 partial: application delete now forgets the page filters (df2d9f7 on proto/3433-page-filter, PR tables#101; delete tests 24 OK; 30 other failures are the unscoped vendor Uuid in this env). Next: #3433 shared columns + NcSelect options, then #3445

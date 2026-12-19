@@ -1,1 +1,1 @@
-2026-12-18T11:43:45Z jc-7 #3443 partial: draft ConductionNL/tables#102 (settings table, entity, mapper, service; 13 unit tests standalone); next: api/2 controller, delete hook, preferences
+2026-12-19T04:08:17Z cx-3 #3443 partial: api/2 settings routes + delete hook (024b5c1, 6 controller tests), draft tables#102; next: preferences, export/import
