@@ -1,1 +1,1 @@
-2026-12-19T03:41:32Z cx-1 dossiq#10038 READY: gate 46 222->0, gate 23 rule 4 ->0 (ADR-004); .github#1138 rule-2 interface fix; QUESTION on 2 name-rule hits; full hydra on branch: only 7, 23(2), 124 left
+2026-12-19T07:55:08Z cx-1 dossiq#10041 open (gate 23 3->1); gate 7 triage list of 26 methods in accounts/main-green/dossiq.notes (trait-delegated guards not seen by Pattern 1 in CaseHandover; 15 files to review). NEXT: work that list

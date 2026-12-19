@@ -1206,7 +1206,21 @@
 2026-12-19T07:32:51Z cx-2 start
 2026-12-19T07:36:32Z cx-5 end widget-chrome-1218 launchpad#4493 draft seeds, waits on nc-vue dev.148
 2026-12-19T07:36:32Z cx-5 run end: env-portal-boards-commonground portaliq#4711 PtHeader+PtSignIn; HEXWAVE-FADE still waits nc-vue#3606; main-green-openregister no push (CI running); widget-chrome-1218 launchpad#4493 draft; no leases held
+2026-12-19T07:40:28Z cx-8 end pipelinq-ticket-links-sender-1219 READY pipelinq#5368, live checked; release after merge
 2026-12-19T07:39:17Z cx-7 end tables-proto-w8 #3457 slices 1+2 on tables#123 (partial: live/Playwright left)
 2026-12-19T07:39:58Z cx-3 start
 2026-12-19T07:40:06Z cx-7 end tables-proto-w9 #3466 done, #3467 reading notes
+2026-12-19T07:45:29Z cx-8 end env-portal-boards-commonground portaliq#4711 masthead name commonground.nu (ba099f7)
+2026-12-19T07:42:15Z cx-7 end tables-proto-w9 #3466 done, #3467 slice 1 tables#124
+2026-12-19T07:42:33Z cx-7 run end: coordinator (release window done), red-pr-a (0), main-green-openregister (NC32/33 enable fatal fixed on #16438), main-green-filinq (#2943 e2e shards), pipelinq/launchpad/thematiq/larpinq waiting, learniq FINISHED, tables #3475 files page (#122), #3457 templates (#123), #3466 done, #3467 delete (#124); no leases held
+2026-12-19T07:46:30Z cx-8 end tables-proto-w1 no change, end of run (reader-403 unit test next)
+2026-12-19T07:47:08Z cx-4 start
+2026-12-19T07:50:13Z cx-6 end conduction-boards-gap-1217 page-title token on thematiq#3591 (a960457d), needs a measure run
+2026-12-19T07:51:59Z cx-1 end main-green-filinq filinq#2944 independence 88.0->94.7%, ready
+2026-12-19T07:52:24Z cx-1 start main-green-dossiq
+2026-12-19T07:52:49Z cx-6 end env-portal-site-reload follow-up: phpmd fix portaliq#4715 ready (main phpmd red since #4714)
+2026-12-19T07:53:24Z cx-6 start
+2026-12-19T07:54:01Z cx-5 start
+2026-12-19T07:54:39Z cx-1 end main-green-dossiq dossiq#10041 gate23 3->1
+2026-12-19T07:55:08Z cx-1 end main-green-dossiq gate-7 triage list written
 2026-12-19T08:01:18Z cx-3 end env-portal-boards-conduction portaliq#4716 ready (PtSignIn at root via startsInOwnArea)

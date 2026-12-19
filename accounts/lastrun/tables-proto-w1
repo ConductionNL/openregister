@@ -1,1 +1,1 @@
-2026-12-19T05:13:33Z cx-2 #3420 partial: read-only reader live check done (read 200, writes 403); found 500 when baseNodeType is left out of POST /api/2/columns/json; left: UI, import/export
+2026-12-19T07:46:30Z cx-8 #3420 no change (took the lane at the end of a run; branch still bef1b9e..b1e632f); next: automated reader-gets-403 unit test for json column create (ColumnService permission path), needs the Tables vendor (composer-cloud.sh) first
