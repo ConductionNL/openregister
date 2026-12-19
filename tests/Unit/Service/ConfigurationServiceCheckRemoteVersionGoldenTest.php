@@ -120,6 +120,14 @@ class ConfigurationServiceCheckRemoteVersionGoldenTest extends TestCase {
 		];
 	}
 
+	/**
+	 * @spec openspec/specs/data-import-export/spec.md#version-check-is-a-no-op-for-non-remote-configurations
+	 * @spec openspec/specs/data-import-export/spec.md#remote-version-check-persists-the-discovered-version
+	 *
+	 * @param array<string, mixed> $s The scenario.
+	 *
+	 * @return void
+	 */
 	#[DataProvider('scenarios')]
 	public function testCheckRemoteVersionGolden(array $s): void {
 		$configuration = new Configuration();

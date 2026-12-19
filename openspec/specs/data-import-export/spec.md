@@ -529,12 +529,14 @@ Any failure MUST be logged and re-thrown wrapped as `Failed to create or update 
 - **WHEN** `createOrUpdateConfiguration` runs
 - **THEN** the configuration title MUST default to `"Configuration for acme"`
 - **AND** when `info.title` IS present it MUST take precedence over both `x-openregister.title` and the default
+- @e2e exclude covered by tests/Unit/Service/Configuration/AppConfigurationRecordCreateTest.php::testAnUndeclaredAppGetsALocalRecordNamedAfterIt and ::testInfoTextWinsOverTheExtensionAndTheDocument (phpunit)
 
 #### Scenario: GitHub coordinates accepted in nested or legacy-flat shape
 - **GIVEN** a new configuration import whose `x-openregister` carries `github: {repo, branch, path}` (nested)
 - **WHEN** the new-configuration branch runs
 - **THEN** `githubRepo`/`githubBranch`/`githubPath` MUST be populated from the nested keys
 - **AND** an import using the legacy flat `githubRepo`/`githubBranch`/`githubPath` keys MUST populate the same fields
+- @e2e exclude covered by tests/Unit/Service/Configuration/AppConfigurationRecordCreateTest.php::testANestedGithubSourceIsRecorded and ::testAFlatGithubSourceIsRecorded (phpunit)
 
 ### Requirement: Configuration Management and Git-Remote Sync HTTP Surface
 
@@ -811,23 +813,27 @@ last-imported version per app in appconfig.
 - **WHEN** `checkRemoteVersion()` runs
 - **THEN** the configuration's `remoteVersion` MUST be set to `1.4.0` and `lastChecked` MUST be updated
 - **AND** the method MUST return `1.4.0`
+- @e2e exclude covered by tests/Unit/Service/ConfigurationServiceCheckRemoteVersionGoldenTest.php::testCheckRemoteVersionGolden (data set "top-level version") (phpunit)
 
 #### Scenario: Version check is a no-op for non-remote configurations
 - **GIVEN** a `Configuration` whose `isRemoteSource()` is false
 - **WHEN** `checkRemoteVersion()` runs
 - **THEN** the method MUST return `null` without performing an HTTP fetch
+- @e2e exclude covered by tests/Unit/Service/ConfigurationServiceCheckRemoteVersionGoldenTest.php::testCheckRemoteVersionGolden (data set "local source") (phpunit)
 
 #### Scenario: Version comparison reports an available update
 - **GIVEN** a configuration with `localVersion = 1.2.0` and `remoteVersion = 1.3.0`
 - **WHEN** `compareVersions()` runs
 - **THEN** the result MUST report `hasUpdate: true`
 - **AND** the message MUST read `Update available: 1.2.0 → 1.3.0`
+- @e2e exclude covered by tests/Unit/Service/ConfigurationServiceVersionAndHostsDirectTest.php::testANewerRemoteIsAnUpdate (phpunit)
 
 #### Scenario: Missing version information is reported, not assumed
 - **GIVEN** a configuration with a `localVersion` but no `remoteVersion`
 - **WHEN** `compareVersions()` runs
 - **THEN** the result MUST report `hasUpdate: false`
 - **AND** the message MUST indicate the remote version is unknown and prompt checking it first
+- @e2e exclude covered by tests/Unit/Service/ConfigurationServiceVersionAndHostsDirectTest.php::testAMissingVersionSaysWhichOne (phpunit)
 
 ### Requirement: importFromApp auto-creates a Register for application-type configurations
 
