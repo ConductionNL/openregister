@@ -133,6 +133,112 @@ class ComputedFieldEvaluationGoldenTest extends TestCase {
 		));
 	}//end testAFailingExpressionIsLoggedAndNull()
 
+	/**
+	 * A logger that expects one evaluation warning naming the property and the expression.
+	 *
+	 * @param string $property   The computed property.
+	 * @param string $expression The expression that failed.
+	 *
+	 * @return LoggerInterface
+	 */
+	private function expectOneWarning(string $property, string $expression): LoggerInterface {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			$this->stringStartsWith('Computed field evaluation error: '),
+			$this->callback(
+				static fn (array $c): bool => $c['propertyName'] === $property && $c['expression'] === $expression
+					&& is_string($c['error']) === true && $c['error'] !== ''
+			)
+		);
+		return $logger;
+	}//end expectOneWarning()
+
+	/**
+	 * Dividing by zero gives null and a warning; the rest of the object is returned.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#scenario-division-by-zero
+	 * @e2e computed-fields::division-by-zero
+	 *
+	 * @return void
+	 */
+	public function testDivisionByZeroIsNullAndLogged(): void {
+		$schema = new Schema();
+		$schema->setProperties(['gemiddelde' => ['computed' => ['expression' => '{{ total / count }}']]]);
+
+		$this->assertSame(
+			['total' => 10, 'count' => 0, 'gemiddelde' => null],
+			$this->handler($this->expectOneWarning('gemiddelde', '{{ total / count }}'))->evaluateComputedFields(
+				['total' => 10, 'count' => 0],
+				new ComputedPass(schema: $schema)
+			)
+		);
+	}//end testDivisionByZeroIsNullAndLogged()
+
+	/**
+	 * A Twig syntax error is caught: the value is null and the error is logged.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#scenario-syntax-error-in-twig-expression
+	 * @e2e computed-fields::syntax-error-in-twig-expression
+	 *
+	 * @return void
+	 */
+	public function testASyntaxErrorIsNullAndLogged(): void {
+		$schema = new Schema();
+		$schema->setProperties(['dubbel' => ['computed' => ['expression' => '{{ bedrag * }}']]]);
+
+		$this->assertSame(
+			['bedrag' => 5, 'dubbel' => null],
+			$this->handler($this->expectOneWarning('dubbel', '{{ bedrag * }}'))->evaluateComputedFields(
+				['bedrag' => 5],
+				new ComputedPass(schema: $schema)
+			)
+		);
+	}//end testASyntaxErrorIsNullAndLogged()
+
+	/**
+	 * One failing computed field is null; a valid one beside it still computes.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#scenario-error-in-one-computed-field-does-not-affect-others
+	 * @e2e computed-fields::error-in-one-computed-field-does-not-affect-others
+	 *
+	 * @return void
+	 */
+	public function testAFailingFieldDoesNotAffectAValidOne(): void {
+		$schema = new Schema();
+		$schema->setProperties([
+			'a' => ['computed' => ['expression' => '{{ bedrag * 2 }}']],
+			'b' => ['computed' => ['expression' => '{{ bedrag * }}']],
+		]);
+
+		$this->assertSame(
+			['bedrag' => 4, 'a' => 8, 'b' => null],
+			$this->handler($this->expectOneWarning('b', '{{ bedrag * }}'))->evaluateComputedFields(
+				['bedrag' => 4],
+				new ComputedPass(schema: $schema)
+			)
+		);
+	}//end testAFailingFieldDoesNotAffectAValidOne()
+
+	/**
+	 * The default filter supplies a missing source property and the expression evaluates without error.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#scenario-missing-source-property-defaults-to-null
+	 * @e2e computed-fields::missing-source-property-defaults-to-null
+	 *
+	 * @return void
+	 */
+	public function testTheDefaultFilterFillsAMissingSourceProperty(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->never())->method('warning');
+		$schema = new Schema();
+		$schema->setProperties(['totaal' => ['computed' => ['expression' => '{{ optionele_toeslag|default(0) + bedrag }}']]]);
+
+		$this->assertSame(
+			['bedrag' => 7, 'totaal' => 7],
+			$this->handler($logger)->evaluateComputedFields(['bedrag' => 7], new ComputedPass(schema: $schema))
+		);
+	}//end testTheDefaultFilterFillsAMissingSourceProperty()
+
 	public function testModesSelectionAndOrder(): void {
 		$schema = new Schema();
 		$schema->setProperties([

@@ -147,6 +147,7 @@ Computed expressions MUST be able to reference any property of the same object b
 - **GIVEN** a computed expression `{{ optionele_toeslag|default(0) + bedrag }}`
 - **WHEN** the object has no `optionele_toeslag` property set
 - **THEN** the Twig `default` filter MUST provide `0` and the expression MUST evaluate without error
+- @e2e exclude covered by tests/Unit/Service/Object/SaveObject/ComputedFieldEvaluationGoldenTest.php::testTheDefaultFilterFillsAMissingSourceProperty (phpunit)
 
 ### Requirement: Cross-Object Reference Lookups
 Computed expressions MUST support referencing properties of related objects via the `_ref` namespace. When a schema property holds a UUID reference to another object, ComputedFieldHandler MUST resolve that reference and make the referenced object's data available under `_ref.propertyName` in the Twig context. Resolution MUST respect the MAX_REF_DEPTH constant (currently 3) to prevent unbounded lookups.
@@ -251,6 +252,7 @@ Expression evaluation errors MUST NOT prevent object save or read operations. Co
 - **THEN** the computed value MUST be null
 - **AND** a warning MUST be logged with context including `propertyName`, `expression`, and the error message
 - **AND** the object MUST still be saved/returned successfully
+- @e2e exclude covered by tests/Unit/Service/Object/SaveObject/ComputedFieldEvaluationGoldenTest.php::testDivisionByZeroIsNullAndLogged (phpunit)
 
 #### Scenario: Reference to non-existent property
 - **GIVEN** a computed expression `{{ nonExistentField * 2 }}`
@@ -264,6 +266,7 @@ Expression evaluation errors MUST NOT prevent object save or read operations. Co
 - **THEN** a Twig SyntaxError MUST be caught
 - **AND** the computed value MUST be null
 - **AND** a warning MUST be logged with the syntax error details
+- @e2e exclude covered by tests/Unit/Service/Object/SaveObject/ComputedFieldEvaluationGoldenTest.php::testASyntaxErrorIsNullAndLogged (phpunit)
 
 #### Scenario: Type mismatch in expression
 - **GIVEN** a computed expression `{{ naam * 2 }}` where `naam` is a string
@@ -277,6 +280,7 @@ Expression evaluation errors MUST NOT prevent object save or read operations. Co
 - **THEN** field `a` MUST compute successfully
 - **AND** field `b` MUST be null due to the error
 - **AND** the object MUST still be saved with `a`'s computed value and `b` as null
+- @e2e exclude covered by tests/Unit/Service/Object/SaveObject/ComputedFieldEvaluationGoldenTest.php::testAFailingFieldDoesNotAffectAValidOne (phpunit)
 
 ### Requirement: Circular Dependency Detection
 The system MUST detect circular dependencies between computed fields before evaluation and MUST refuse to evaluate fields involved in cycles. A computed field that depends on itself (directly or transitively) MUST produce a null value and a logged error.
