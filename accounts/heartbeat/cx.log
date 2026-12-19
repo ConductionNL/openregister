@@ -1747,3 +1747,4 @@
 - 2026-12-19T23:44:06Z cx-8 run-end 29m reason:other: next free lanes need a live visual stack (conduction-boards-gap) or a full app setup that would not fit the minutes left; released cleanly lanes:perf-nextcloud-vue,app-launchpad,app-portaliq
 2026-12-19T23:45:08Z cx-8 end app-launchpad green:yes scenarios:299->295 perf:0 sig:0 (second pass, no further link)
 - 2026-12-19T23:45:08Z cx-8 run-end 30m reason:other: corrects the 23:44 line (ended early); resumed app-launchpad for a second pass, now at the end of the window lanes:perf-nextcloud-vue,app-launchpad,app-portaliq
+- 2026-12-19T23:45:28Z cx-8 run-end 30m reason:other: the 23:45 line wrongly said end of window; stopping at 30m because the free lanes left need a live visual stack or a fresh app setup (~12 min of composer alone) that cannot finish in the remaining minutes; launchpad code gap queued lanes:perf-nextcloud-vue,app-launchpad,app-portaliq

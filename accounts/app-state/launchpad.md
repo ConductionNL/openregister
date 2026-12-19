@@ -99,3 +99,4 @@
 - Local: composer-local route with --prefer-source took ~12 min here; start it first.
 - Next: embedded-analytics 23 left (rate-limit 7.x has the capacity drift; 2.8/7.6 are MAY), platform-baseline 14, first-paint-shell 9.
 - 2026-12-19T23:45:08Z cx-8 (second pass): calculated-fields 'Type inference through coalesce' not linked: CalculatedFieldTypeCheckerTest::testCoalesceTakesTheTypeOfItsKnownArguments proves number WITH a field schema, but a PUT /api/widgets/{id} without content register/schema stores returnType 'any' for coalesce(null, revenue, 0) (tried in WidgetApiControllerCalculatedFieldsTest via saveOne; reverted, not pushed). A link needs a controller test that gives the placement a schema where revenue is a number (see testADowngradedFieldIsReportedInTheResponse for the content register/schema set-up).
+- 2026-12-19T23:45:28Z cx-8 (third note): the coalesce gap above is a code gap, not only a missing test: the save path passes no fieldSchema (queued NOTE).
