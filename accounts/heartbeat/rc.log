@@ -712,3 +712,4 @@
 2026-12-19T02:42:40Z rc-8 start
 2026-12-19T02:51:14Z rc-8 end build-officeeu-set READY thematiq#3592 0b0610e5: + empty folder per FilesEmpty (no dashed frame, blue glyph, 600 title)
 2026-12-19T02:51:33Z rc-8 start
+2026-12-19T02:51:58Z rc-8 end merge-c no conflicting PRs; #3069/#2482 red only on shared Hydra Gates
