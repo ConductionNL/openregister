@@ -1,1 +1,1 @@
-2026-12-19T14:02:58Z rn-1 app-opencatalogi green:yes(main, lock file fine with npm 11) scenarios:158->128 uncovered (3 PRs merged into feature/test-coverage, 30 linked, 14 new tests) perf:0 size:0
+2026-12-19T14:39:08Z rn-1 app-opencatalogi #3799: 10 stale vitest specs fixed (1505 pass), modal css dedupe
