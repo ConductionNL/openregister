@@ -39,3 +39,16 @@
 - decidiq#3098 MERGED into feature/test-coverage (merge commit f3379b46): tests/Unit/Service/MotionSubmissionServiceTest.php, 9 tests; MotionSubmissionService was the last lib class (outside Migration/Contracts) with no direct test. Full PHPUnit 6824 OK (8 skipped); two mutations caught. So every lib class now has a direct test.
 - Next: the uncovered backend scenarios without a named test (p4-integration 60, p3-citizen-participation 58, p4-collaboration 53, p2-meeting-management 48): write PHPUnit tests per scenario and mark @e2e exclude after running them.
 - Sandbox: the composer-local route (no phpstan) works for decidiq, ~8 min with --prefer-source.
+
+## 2026-12-19T14:26Z rc-7
+
+### Goal 1, main green
+- decidiq#3095 MERGED (all checks green incl. Hydra Gates on a7c7ad1). Main's psalm red is fixed by it; re-read the CI run on the new main head next run (Hydra Gates is skipped on push runs, so read a PR run for gates).
+
+### Goal 2, coverage (uncovered 1379 -> 1339)
+- decidiq#3099 MERGED into feature/test-coverage: MeetingPauseResumeAdjournTest, MeetingControllerLifecycleTest (stage endpoint had no controller test), PublicConsultationRegisterTest, ApprovalRouteProvenanceRegisterTest; 24 scenarios marked.
+- Second batch on feature/cov-decidiq-rc7-1219b (PR into feature/test-coverage): TheLastTwoDutchNamesRegisterTest, GovernanceBodyProvenanceRegisterTest; the-last-two-dutch-names, governance-body-events (all 7), audit-trail-integrity (all 3), participation vote.
+- Method: /tmp match script = Jaccard of scenario title vs test method names (+0.1 when the test file cites the spec), then read each THEN against the asserts. Exact-name matches whose THEN is a screen ("shows", "page says", "button") were left (embargo date passes, provider fails, termijnagenda note).
+- Spec gaps (scenario describes code that does not exist; needs a spec fix or a build, not a test): p3 panels / deliberations / QR / PDF forms / citizen calendar / notification preferences endpoints; p3 budget allocation has no per-proposal allocatedAmount; budget-proposal has no public read rule; p4-collaboration person has no officialTitle/partyAffiliation; p2-meeting-management quorum shapes (AttendanceService.calculateQuorum) and OverdueActionItemsJob do not exist; approval-routes REQ-AR-004..007 describe the retired stage engine (now flow runs).
+- Next: p2-minutes-and-decisions-core-t3 (43), p4-integration (58), p4-collaboration (53) need a per-scenario read; most THENs there are UI, so Playwright is the route for those.
+- phpcs.xml covers lib/ only, so new tests are not phpcs-linted; full PHPUnit 6835+ green locally.
