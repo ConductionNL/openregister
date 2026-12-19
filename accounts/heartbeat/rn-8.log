@@ -4,3 +4,5 @@
 2026-12-19T13:22:00Z rn-8 start
 2026-12-19T13:55:44Z rn-8 end app-launchpad green:1 PR pending (launchpad#4505, gate 122 green) scenarios:covered 523->431 perf:0 sig:1 unit
 2026-12-19T14:21:59Z rn-8 start
+2026-12-19T14:41:15Z rn-8 end app-shillinq green:yes scenarios:covered 2225->2225 (5 tests of orphaned services, unmarked) perf:0 sig:0
+- 2026-12-19T14:41:15Z rn-8 run-end 19m reason:other: spent the remaining time finding that shillinq's urencriterium and SDD services are orphaned, reverted my own markers and queued the NOTE; ending at 19m lanes:app-shillinq
