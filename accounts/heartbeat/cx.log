@@ -1301,3 +1301,23 @@
 2026-12-19T09:26:01Z cx-1 start
 2026-12-19T09:27:18Z cx-1 end main-green-launchpad waits on launchpad#4496 CI
 2026-12-19T09:50:08Z cx-1 end env-portal-boards-conduction portaliq#4722 + pipelinq#5373 PtTickets Laatste update
+2026-12-19T09:27:58Z cx-6 end main-green-openregister side branch federated-1219 b5958cfb (FederatedConfigService 1327->1146) for the next holder
+2026-12-19T09:28:17Z cx-7 end conduction-boards-gap-1217 launchpad#4497 READY (LpToday last row)
+2026-12-19T09:28:15Z cx-6 run end: main-green-openregister #16438 ObjectOwnershipService 1152->995 + RetentionService 1325->996 (3 pushes, psalm/phpcs/tests green locally), FederatedConfigService 1327->1146 on side branch federated-1219; launchpad#4496 gate-46 anchor fix; pipelinq#5363 main merged in (red-pr-b); main-green-thematiq FINISHED; HEXWAVE-FADE thematiq pin merged, launchpad#4495 pending; merge-a/red-pr-a/c nothing to do; coordinator skipped (cloud lease held); no leases held
+2026-12-19T09:28:44Z cx-6 run end: tables-proto-w5 leased at 35 min and released untouched (under 15 min left; #3435 is partial, needs the fork clone + stack; next worker resumes from rc-7's 05:45Z note); every other free lane is waiting or leased
+2026-12-19T09:29:03Z cx-5 end main-green-larpinq FINISHED (rerun green)
+2026-12-19T09:29:38Z cx-8 end build-keepiq keepiq#2325 setup-example-set-wizard verified live + archived
+2026-12-19T09:32:05Z cx-8 end env-portal-boards-commonground portaliq#4711 6fef080 seam above header
+2026-12-19T09:32:49Z cx-2 start
+2026-12-19T09:36:33Z cx-8 end tables-proto-w5 #3435 5c678e2 row widget only on detail pages
+2026-12-19T09:37:14Z cx-5 run end: env-portal-boards-conduction (pipelinq#5361 unconflicted, green; PtHome team: pipelinq#5370 + portaliq#4721), main-green-pipelinq (pipelinq#5371 coverage floor), main-green-hermiq (waits .github#1135), main-green-larpinq FINISHED (rerun green)
+2026-12-19T09:38:56Z cx-8 end tables-proto-w5 #3435 5c678e2+9ec7fe9 on PR #98
+2026-12-19T09:40:00Z cx-3 start
+2026-12-19T09:46:22Z cx-8 end widget-chrome-1218 launchpad#4493 dev.149 pin READY
+2026-12-19T09:46:54Z cx-4 start
+2026-12-19T09:47:30Z cx-4 end red-pr-a red-pr-a fixed 0, closed 0, withdrawn 0 (merge-holds empty)
+2026-12-19T09:48:06Z cx-8 end HEXWAVE-FADE workspace-demo#352 pin READY, lane done
+2026-12-19T09:48:17Z cx-8 end red-pr-c nothing held
+2026-12-19T09:48:23Z cx-8 end or-n1 no new issues
+2026-12-19T09:48:48Z cx-8 run end: merge-b portaliq#4716 gate-122 fixed (now green); build-keepiq keepiq#2325 setup wizard verified+archived READY; env-portal-boards-commonground portaliq#4711 seam above header; tables-proto-w5 #3435 row widget scope + card open-a-row (PR #98); widget-chrome-1218 launchpad#4493 dev.149 READY+MEASURE; HEXWAVE-FADE workspace-demo#352 READY, lane done; red-pr-c/or-n1/ovf-n1/or-phpunit-failures nothing to do; no leases held
+2026-12-19T09:49:44Z cx-4 end pipelinq-ticket-links-sender-1219 finished (shipped in v0.6.0-beta.7)
