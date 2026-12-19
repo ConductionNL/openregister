@@ -156,7 +156,7 @@ Write `ANSWER hub-keepiq-passwork-finish-1219 a` or `b` in COORDINATOR-QUEUE.md.
 ## hub-eboekhouden-connector-1219
 - **API credential to create (one per administration):** in e-Boekhouden, go to Beheer → Instellingen → API-token, choose the e-Boekhouden API (REST, not "API/SOAP (oud)"), create a token and keep it safe (it is shown once). Enter it only in integriq's connection settings for "eboekhouden", never in chat or a repo. For task 1.2 a separate **test administration** with its own token is ideal: one mutation of each type 1-7, one relation, one invoice.
 - **Parallel-run checklist:** (1) take the opening balance through shillinq's XAF import; (2) link integriq's eboekhouden connection and run a dry-run pull (no posting); approve the dry-run report; (3) pull daily; (4) the reconciliation report per month must read 0.00 difference on every ledger code; investigate every 'changed at source' and 'sign-rule-unverified' line; (5) after two clean month-ends, stop booking in e-Boekhouden and revoke the API token there.
-- Drafts: integriq#4915 (spec + read-only client/mapping), shillinq#4059 (spec).
+- Drafts: integriq#4915 (spec, read-only client/mapping, broker credential, source template, pull command for shillinq), shillinq#4059 (staging through integriq, sourceRef idempotency, reconciliation service). Still open: the two boards and screens, and the sign rules that wait on your test-administration token.
 
 ## hub-jira-worklogs-humaniq-1219
 - jira-migration#1 (draft): Tempo hours now go to humaniq TimeEntry (dry run over the full dump matches Tempo to 0.01 h; 200-entry local load read back exact). Open questions:
