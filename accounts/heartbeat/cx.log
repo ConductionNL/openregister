@@ -1687,3 +1687,7 @@
 2026-12-19T22:14:28Z cx-4 end app-dossiq green:no (Hydra gates, fixed by #10034 awaiting merge) scenarios:+9 (dossiq#10072) perf:0 sig:0
 - 2026-12-19T22:14:28Z cx-4 run-end 27m reason:context-full lanes:widget-chrome-1218,app-dossiq
 2026-12-19T22:14:53Z cx-8 start
+2026-12-19T22:18:22Z cx-6 end perf-hermiq items 1/2 PR 2481
+2026-12-19T22:18:37Z cx-7 end perf-filinq items 3/5 PR filinq#2967
+2026-12-19T22:18:52Z cx-7 lease perf-pipelinq
+2026-12-19T22:19:12Z cx-6 end perf-portaliq items 0/12 (636 annotated: batching already built)
