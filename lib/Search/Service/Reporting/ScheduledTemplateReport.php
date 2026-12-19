@@ -55,19 +55,6 @@ class ScheduledTemplateReport implements ScheduledTemplateReportInterface {
 	public const PERIODS = ['previous-day', 'previous-week', 'previous-month', 'previous-quarter', 'previous-year'];
 
 	/**
-	 * Each period to the method that computes it from today's midnight.
-	 *
-	 * @var array<string, string>
-	 */
-	private const PERIOD_BUILDERS = [
-		'previous-day'     => 'previousDay',
-		'previous-week'    => 'previousWeek',
-		'previous-month'   => 'previousMonth',
-		'previous-quarter' => 'previousQuarter',
-		'previous-year'    => 'previousYear',
-	];
-
-	/**
 	 * The period when none is given.
 	 */
 	public const DEFAULT_PERIOD = 'previous-month';
@@ -197,12 +184,16 @@ class ScheduledTemplateReport implements ScheduledTemplateReportInterface {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-scheduled-report-generation
 	 */
 	public static function periodFor(string $period, DateTimeImmutable $now): ReportPeriod {
-		$builder = self::PERIOD_BUILDERS[$period] ?? null;
-		if ($builder === null) {
-			throw new InvalidArgumentException(sprintf('options.period must be one of: %s', implode(', ', self::PERIODS)));
-		}
+		$today = $now->setTime(0, 0);
 
-		return self::$builder($now->setTime(0, 0));
+		return match ($period) {
+			'previous-day'     => self::previousDay($today),
+			'previous-week'    => self::previousWeek($today),
+			'previous-month'   => self::previousMonth($today),
+			'previous-quarter' => self::previousQuarter($today),
+			'previous-year'    => self::previousYear($today),
+			default            => throw new InvalidArgumentException(sprintf('options.period must be one of: %s', implode(', ', self::PERIODS))),
+		};
 	}//end periodFor()
 
 	/**
