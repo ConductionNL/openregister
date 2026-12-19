@@ -959,32 +959,67 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	private function initializeSearchHandler(): void {
 		$this->initializeTableHandler();
-		$relatedRowApplier = $this->createRelatedRowApplier();
 		$this->searchHandler = new MagicSearchHandler(
-			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
-				db: $this->db,
-				logger: $this->logger,
-				schemaTypeConverter: $this->container->get(SchemaTypeConverterInterface::class),
-				dateTimeNormalizer: $this->container->get(DateTimeNormalizerInterface::class)
-			),
-			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
-				rbacHandler: $this->rbacHandler,
-				organizationHandler: $this->organizationHandler,
-				relatedRows: $relatedRowApplier,
-				explicitReveal: $this->container->get(\OCA\OpenRegister\Service\Rbac\ExplicitRevealInterface::class)
-			),
-			columns: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchColumns(
-				languageService: $this->container->get(RequestLanguagesInterface::class),
-				metadataColumns: $this->metadataColumnHealer,
-				searchProfile: $this->container->get(PropertySearchProfileInterface::class)
-			),
-			settings: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchSettings(
-				appConfig: $this->appConfig,
-				textSearch: $this->textSearch,
-				probeCache: $this->createProbeCache()
-			)
+			core: $this->searchCore(),
+			access: $this->searchAccess(),
+			columns: $this->searchColumns(),
+			settings: $this->searchSettings()
 		);
 	}//end initializeSearchHandler()
+
+	/**
+	 * The connection, logger and value converters the search handler runs on.
+	 *
+	 * @return \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore The bundle.
+	 */
+	private function searchCore(): \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore {
+		return new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+			db: $this->db,
+			logger: $this->logger,
+			schemaTypeConverter: $this->container->get(SchemaTypeConverterInterface::class),
+			dateTimeNormalizer: $this->container->get(DateTimeNormalizerInterface::class)
+		);
+	}//end searchCore()
+
+	/**
+	 * What limits the search handler to the rows the caller may see.
+	 *
+	 * @return \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess The bundle.
+	 */
+	private function searchAccess(): \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess {
+		return new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+			rbacHandler: $this->rbacHandler,
+			organizationHandler: $this->organizationHandler,
+			relatedRows: $this->createRelatedRowApplier(),
+			explicitReveal: $this->container->get(\OCA\OpenRegister\Service\Rbac\ExplicitRevealInterface::class)
+		);
+	}//end searchAccess()
+
+	/**
+	 * The request languages, metadata columns and property search profile of the search handler.
+	 *
+	 * @return \OCA\OpenRegister\Db\MagicMapper\MagicSearchColumns The bundle.
+	 */
+	private function searchColumns(): \OCA\OpenRegister\Db\MagicMapper\MagicSearchColumns {
+		return new \OCA\OpenRegister\Db\MagicMapper\MagicSearchColumns(
+			languageService: $this->container->get(RequestLanguagesInterface::class),
+			metadataColumns: $this->metadataColumnHealer,
+			searchProfile: $this->container->get(PropertySearchProfileInterface::class)
+		);
+	}//end searchColumns()
+
+	/**
+	 * The accent folding setting, stemmed text search and probe cache of the search handler.
+	 *
+	 * @return \OCA\OpenRegister\Db\MagicMapper\MagicSearchSettings The bundle.
+	 */
+	private function searchSettings(): \OCA\OpenRegister\Db\MagicMapper\MagicSearchSettings {
+		return new \OCA\OpenRegister\Db\MagicMapper\MagicSearchSettings(
+			appConfig: $this->appConfig,
+			textSearch: $this->textSearch,
+			probeCache: $this->createProbeCache()
+		);
+	}//end searchSettings()
 
 	/**
 	 * The local cache the search's catalogue probes (accent folding, pg_trgm) keep a present answer in.
