@@ -679,3 +679,5 @@
 2026-12-19T01:16:08Z rc-8 start
 2026-12-19T01:27:03Z rc-1 start
 2026-12-19T01:46:11Z rc-1 end cov-pw-portaliq 2 scenarios on feature/test-coverage
+2026-12-19T01:40:34Z rc-3 start
+2026-12-19T01:41:44Z rc-8 end build-officeeu-set thematiq#3588 READY f31f9cc2, Header 7->6
