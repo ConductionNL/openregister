@@ -2877,6 +2877,12 @@ Service/Handoff/HandoffContractBindingValidator.php,160,Service,Integrations,Int
 Service/Handoff/HandoffKindContracts.php,40,Service,Integrations,Integrations/Service/Handoff/HandoffKindContracts.php,0,419,Integrations
 Service/Handoff/HandoffMappingEvaluator.php,79,Service,Integrations,Integrations/Service/Handoff/HandoffMappingEvaluator.php,0,,Integrations
 Service/Handoff/HandoffService.php,587,Service,Integrations,Integrations/Service/Handoff/HandoffService.php,12,33,Integrations
+Service/Handoff/HandoffAuditWriter.php,,Service,,,,,Integrations
+Service/Handoff/HandoffBindings.php,,Service,,,,,Integrations
+Service/Handoff/HandoffCompensator.php,,Service,,,,,Integrations
+Service/Handoff/HandoffDrainFailureNotifier.php,,Service,,,,,Integrations
+Service/Handoff/HandoffProvenanceWriter.php,,Service,,,,,Integrations
+Service/Handoff/HandoffSourceUpdate.php,,Service,,,,,Integrations
 Service/Hardening/AddressAllowlist.php,,Service,,,,,Compliance
 Service/Hardening/ElevationRequiredException.php,23,Service,Compliance,Compliance/Service/Hardening/ElevationRequiredException.php,0,,Compliance
 Service/Hardening/ElevationService.php,99,Service,Compliance,Compliance/Service/Hardening/ElevationService.php,0,,Compliance
