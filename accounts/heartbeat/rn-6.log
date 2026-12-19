@@ -12,3 +12,4 @@
 2026-12-19T20:31:41Z rn-6 end app-decidiq green:yes scenarios:1068->1063 perf:1 (decidiq#3104 draft) sig:0
 - 2026-12-19T20:31:41Z rn-6 run-end 23m reason:other: only spec-drift or screen-only coverage left for decidiq, sandbox composer install cost 15 min, no other free lane taken lanes:app-decidiq
 - 2026-12-19T20:34:56Z rn-6 run-end 26m reason:goal-done-next-app-taken lanes:app-decidiq,app-opencatalogi
+- 2026-12-19T20:36:18Z rn-6 run-end 28m reason:other: tool clock showed 28m; two app lanes worked, remaining work needs a live stack or is spec drift lanes:app-decidiq,app-opencatalogi
