@@ -6189,3 +6189,6 @@ Db/MagicMapper/MagicBulkRowPreparer.php,,Db,,,,,Core
 Db/MagicMapper/MagicPacketSizing.php,,Db,,,,,Core
 Db/MagicMapper/MagicBulkTableColumns.php,,Db,,,,,Core
 Service/ContactCardReader.php,,Service,,,,,Integrations
+Service/Flow/FlowEditableFields.php,,Service,,,,,Processes
+Service/Flow/FlowHistorySweep.php,,Service,,,,,Processes
+Service/Flow/FlowGraphDocument.php,,Service,,,,,Processes
