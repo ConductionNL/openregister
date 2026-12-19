@@ -24913,3 +24913,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T16:27Z or-unit-U08 HALTED: routine has no WORKER=, per wave7/UNIT-LANE.md halt notice; no work or leases held [skip ci]
 - 2026-12-19T16:27:54Z integriq-n1 HALTED (Reine routine :27 trig_018HGakV4xx1UhC9bX1CUyRw; 13 Dec halt in force, no WORKER=; no unpushed work, no leases held; routine still fires hourly, pause it)
 - 2026-12-19T16:28:57Z conduction-boards-gap-1217 (pool cx-6) READY portaliq#4741 c0588311 + thematiq#3624 34e87310 (pair: inverse note hex icon tile; second PR per repo because #4740/#3618 merged mid-run)
+- 2026-12-19T16:30Z or-unit-U13 interfacing: HALTED (no WORKER=, no unpushed work, no leases held) [skip ci]
