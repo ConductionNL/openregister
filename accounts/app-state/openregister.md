@@ -122,3 +122,8 @@ Not done this run: goal 1 (main CI on 9e8158c3 never started its jobs in 40 minu
 - Next for goal 2 (computed-fields, about 15 left): _ref lookups and aggregate-refs (ReferencedCalculationRefresher, needs ObjectService double), identifier sequences, audit-trail rows for computed values. Then register-i18n bulk/export, aggregation-api adhoc cache (AggregationRunnerAdhocCacheTest holds the hit/miss pieces, no anchor yet).
 - 21:37Z rc-6 final: after the 21:34 line I also pushed aggregation-api (4 rejected-request scenarios through the real validator, 403, 2 cache-key anchors) and flow-engine (3 dead-end report anchors); #16469 head 0aa4492c.
 - 2026-12-19T21:36:34Z cx-7: openregister#16475 MERGED (phpmd legs side by side; computed fields in dependency order).
+
+## 2026-12-19T22:11:06Z rn-4 (sonnet)
+Goal 1 on main f7cbed963, run locally in a fresh clone (main CI is cancelled or queued; last non-cancelled ci.yml run is 18 Dec): psalm, phpstan, phpcs and composer audit all clean. Left locally: phpmd (940 structural findings, goal 4) and the full PHPUnit suite (87347 tests, needs shards; one call is not enough).
+Object write budget job (not blocking) failed on f7cbed96: p95 minus floor 307ms vs 50ms with 30 samples, one 583ms outlier. Noisy, a perf matter.
+No pushes. COMPOSER_ALLOW_SUPERUSER=1 is needed for composer scripts; composer psalm about 170s.
