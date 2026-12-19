@@ -349,7 +349,17 @@ class AuditTrailControllerTest extends TestCase {
 
 	// ── Immutability enforcement tests ──
 
+	/**
+	 * A PUT on an audit entry is refused with 405 and its message, and the entry is not touched.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#reject-audit-trail-modification-via-put
+	 */
 	public function testUpdateReturns405(): void {
+		$this->auditTrailMapper->expects($this->never())->method('update');
+		$this->auditTrailMapper->expects($this->never())->method('insert');
+
 		$result = $this->controller->update(1);
 
 		$this->assertEquals(Http::STATUS_METHOD_NOT_ALLOWED, $result->getStatus());
@@ -357,7 +367,17 @@ class AuditTrailControllerTest extends TestCase {
 		$this->assertEquals('Audit trail entries cannot be modified', $data['error']);
 	}
 
+	/**
+	 * A DELETE on an audit entry is refused with 405 and its message, and the entry is not touched.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#reject-audit-trail-deletion-via-api
+	 */
 	public function testDestroyReturns405(): void {
+		$this->auditTrailMapper->expects($this->never())->method('delete');
+		$this->auditTrailMapper->expects($this->never())->method('update');
+
 		$result = $this->controller->destroy(1);
 
 		$this->assertEquals(Http::STATUS_METHOD_NOT_ALLOWED, $result->getStatus());

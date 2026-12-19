@@ -84,11 +84,13 @@ No user, including administrators, MUST be able to modify or delete audit trail 
 - THEN the system MUST return HTTP 405 Method Not Allowed
 - AND the response MUST include `{"error": "Audit trail entries cannot be deleted"}`
 - AND the audit entry MUST remain unchanged
+- @e2e exclude covered by tests/Unit/Controller/AuditTrailControllerTest.php::testDestroyReturns405 (phpunit)
 
 #### Scenario: Reject audit trail modification via PUT
 - GIVEN an admin attempts to PUT `/api/audit-trails/{id}` with modified data
 - THEN the system MUST return HTTP 405 Method Not Allowed
 - AND the response MUST include `{"error": "Audit trail entries cannot be modified"}`
+- @e2e exclude covered by tests/Unit/Controller/AuditTrailControllerTest.php::testUpdateReturns405 (phpunit)
 
 #### Scenario: Reject audit trail modification via PATCH
 - GIVEN an admin attempts to PATCH `/api/audit-trails/{id}` with modified data
