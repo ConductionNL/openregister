@@ -82,6 +82,11 @@ class MagicSearchHandlerOrderFormsTest extends TestCase {
 	/**
 	 * Each form orders the search, and none ends in a TypeError.
 	 *
+	 * The map form `_order[title]=desc` orders on that field descending (the first row of the provider).
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-sort-direction-is-expressed-with-order
+	 * @e2e zoeken-filteren::sort-direction-is-expressed-with-order
+	 *
 	 * @param mixed              $order    The `_order` value.
 	 * @param array<int, string> $expected The ORDER BY.
 	 *
