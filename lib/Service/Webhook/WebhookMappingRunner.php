@@ -129,18 +129,29 @@ class WebhookMappingRunner {
 		try {
 			return $this->stores->mappingMapper->find($mappingId);
 		} catch (\Exception $e) {
-			$missing = $e instanceof DoesNotExistException;
+			[$message, $error] = $this->loadFailure(failure: $e);
 			$this->logger->warning(
-				message: $missing === true
-					? '[WebhookService] Webhook references missing mapping, falling back to raw payload'
-					: '[WebhookService] Failed to load mapping entity',
-				context: ['file' => __FILE__, 'line' => __LINE__]
-					+ $this->mappingLogContext(delivery: $delivery, mappingId: $mappingId)
-					+ ($missing === true ? [] : ['error' => $e->getMessage()])
+				message: $message,
+				context: ['file' => __FILE__, 'line' => __LINE__] + $this->mappingLogContext(delivery: $delivery, mappingId: $mappingId) + $error
 			);
 			return null;
 		}
 	}//end loadMapping()
+
+	/**
+	 * The log message and extra context for a mapping that could not be loaded.
+	 *
+	 * @param \Exception $failure What the mapper threw.
+	 *
+	 * @return array{0: string, 1: array<string, string>} The message and the error context.
+	 */
+	private function loadFailure(\Exception $failure): array {
+		if ($failure instanceof DoesNotExistException) {
+			return ['[WebhookService] Webhook references missing mapping, falling back to raw payload', []];
+		}
+
+		return ['[WebhookService] Failed to load mapping entity', ['error' => $failure->getMessage()]];
+	}//end loadFailure()
 
 	/**
 	 * The webhook and mapping ids every mapping log line carries.
