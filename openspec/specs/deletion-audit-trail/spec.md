@@ -255,6 +255,7 @@ Each object deleted via CASCADE referential integrity MUST produce its own Audit
 - **THEN** `DeleteObject::executeIntegrityTransaction()` MUST wrap all operations in `IDBConnection::beginTransaction()` / `commit()`
 - **AND** if any cascade operation fails, `IDBConnection::rollBack()` MUST be called
 - **AND** ALL objects (including the root) MUST remain unchanged on failure
+- @e2e exclude covered by tests/Unit/Service/Object/DeleteObjectCascadeChildChecksTest.php::testAFailingCascadeRollsBackAndLeavesTheRootUnwritten (phpunit)
 
 #### Scenario: Skip already soft-deleted objects during cascade
 - **GIVEN** order `order-2` is already soft-deleted (has non-null `deleted` field)
@@ -275,6 +276,7 @@ Each property modification via SET_NULL or SET_DEFAULT referential integrity MUS
   - `action`: `referential_integrity.set_null`
   - `objectUuid`: UUID of `order-1`
   - `changed`: containing `property: "assignee"`, `previousValue: "person-1"`, `newValue: null`, `triggerObject: "person-1"`, `triggerSchema: "person"`
+- @e2e exclude covered by tests/Unit/Service/Object/ReferentialIntegrityServiceTest.php::testApplyDeletionActionsLogsSetNullAuditTrail (phpunit)
 
 #### Scenario: SET_DEFAULT on single property
 - **GIVEN** schema `order` with property `assignee` referencing schema `person` with `onDelete: SET_DEFAULT`
@@ -376,6 +378,7 @@ The API response for successful deletion operations MUST provide sufficient info
 - **WHEN** the delete operation completes
 - **THEN** `DeleteObject::getLastCascadeCount()` MUST return 5
 - **AND** the API response SHOULD include the cascade count for client-side display
+- @e2e exclude covered by tests/Unit/Service/Object/DeleteObjectTest.php::testFiveCascadedDependentsAreCountedAsFive (phpunit)
 
 ### Requirement: The trash/recycle bin API MUST support listing, filtering, and statistics for deleted objects
 

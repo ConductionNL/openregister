@@ -1095,6 +1095,31 @@ class DeleteObjectTest extends TestCase {
 	}
 
 	/**
+	 * A delete that cascades to five dependents reports five as its cascade count.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-cascade-delete-response-includes-affected-count
+	 * @e2e deletion-audit-trail::cascade-delete-response-includes-affected-count
+	 */
+	public function testFiveCascadedDependentsAreCountedAsFive(): void {
+		$object = $this->createObjectEntity('uuid-do-6', '1', '10');
+		$this->objectMapper->method('findAcrossAllSources')
+			->willReturn($this->makeContext($object, $this->createRegister(1), $this->createSchema(10, [], 'person')));
+		$this->objectMapper->method('update')->willReturn($object);
+		$this->integrityService->method('hasIncomingOnDeleteReferences')->willReturn(true);
+		$orders = array_map(static fn (int $n): array => ['objectUuid' => 'order-'.$n, 'schema' => 'order'], range(1, 5));
+		$this->integrityService->method('canDelete')->willReturn(
+			new DeletionAnalysis(deletable: true, effects: new DeletionEffects(cascadeTargets: $orders))
+		);
+		$this->integrityService->expects($this->once())->method('applyDeletionActions')->willReturn(['retained' => []]);
+		$this->withNoUser();
+		$this->withAuditTrailsEnabled(false);
+
+		$this->assertTrue($this->handler->deleteObject(new DeletionRequest(register: 1, schema: 10, uuid: 'uuid-do-6')));
+
+		$this->assertSame(5, $this->handler->getLastCascadeCount());
+	}
+
+	/**
 	 * deleteObject() with non-null originalObjectId skips all integrity checks (sub-delete).
 	 */
 	public function testDeleteObjectSkipsIntegrityOnSubDeletion(): void {
