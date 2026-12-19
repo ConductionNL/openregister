@@ -1437,3 +1437,4 @@
 2026-12-19T13:45:56Z cx-7 end app-openregister green:no (#16464 fixes PHPUnit shard timeout; 15 e2e reds left) scenarios:covered +3 (#16465) perf:0 sig:0 units; merge of #16465 refused by auto mode
 2026-12-19T13:47:12Z cx-4 start
 2026-12-19T13:47:20Z cx-7 end app-openregister (2nd pass) scenarios:+3 more on #16465 (6 total); run total ~40 min
+2026-12-19T13:49:54Z cx-1 end app-planninq green:yes scenarios:covered 125->75 uncovered (#1681-#1684) perf:0 sig:0
