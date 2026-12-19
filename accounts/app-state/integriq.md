@@ -12,3 +12,11 @@
 
 ## 2026-12-19T13:17:32Z rn-7 correction
 - CORRECTION: do NOT drop replayRequest. REQ-OCD-009 requires a failed call to keep it (hidden outside a window, replay permission only). The 13:2xZ decision above is withdrawn; the code is right.
+
+## 2026-12-19T13:52:27Z rn-7 (opus) app-integriq run
+- Goal 1: main 7907a67 CI fully green (code-quality jobs all success; PHPUnit skipped by changed-paths). #4900 is the only red PR (base-side 'merge-base coverage' only; coordinator decided it may merge past that one job). #4888 has NO failing checks, mergeable_state=blocked = the org ruleset's required approving review only.
+- Goal 2 (unit): 6 PRs into feature/test-coverage, all MERGED by me (merge commit): #4901 #4902 #4903 #4904 #4905 #4906. ~70 classes covered; lib classes with no test reference 191 -> ~121. Full tests/Unit green locally (14159 tests). Each logic class mutation-checked.
+- Untested list method: `for f in $(find lib -name '*.php'); do c=$(basename $f .php); grep -rqw "$c" tests/ || echo "$(wc -l <$f) $f"; done | sort -n`. Left (largest first): IntakeConnectionSettingsController (319), PassworkSourceCall, StufEnvelopeReceivedEvent, SynchronizationRunConfigForm, ExchangeJobRunEvent, FrameworkImportRun, RegistrationAdapterSupport (trait; needs IdpRegistration/TrustLevelMapper/IdpSecretSeam), OutboundBindings, FlowNodeContract, StufChildWriter, SynchronizationStepRun, ContractPageWriter, plus ~40 small value objects and the *Interface files.
+- Sandbox: PHP 8.4 + composer-local route (no phpstan) works; `vendor/bin/phpunit -c phpunit.xml tests/Unit` runs without a Nextcloud tree in ~1 min. phpcs.xml only covers lib/ (tests are not style-gated).
+- FINDING for goal 1 / a fix to main: lib/Controller/LogPageListing.php merges the request filters OVER ['register' => 'integriq', 'schema' => $schema] (array_merge order), so ?register=x&schema=y on the jobs/synchronizations log endpoints lists another register's objects (OR RBAC still applies). Fix: swap the merge order so the fixed register/schema win, add a unit test (LogPageListingTest exists on feature/test-coverage). Not done this run (one-PR-per-repo rule).
+- Goal 2 scenarios (1417 uncovered) not started; goals 3/4 not started.

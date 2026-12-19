@@ -44,3 +44,4 @@
 2026-12-19T13:31:02Z rn-6 end run: 3 app lanes, no free app lane left; note: overwrote rc-7's app-buildiq lease once, restored the same minute
 2026-12-19T13:47:00Z rn-3 start
 2026-12-19T13:49:59Z rn-3 end app-learniq green:yes scenarios:unchanged perf:0 sig:0 (#3495 opened)
+2026-12-19T13:52:27Z rn-7 end app-integriq green:yes(main 7907a67; #4900 base-side red only) scenarios:not-started units:+~70 classes perf:0 sig:0
