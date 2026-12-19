@@ -168,7 +168,9 @@
    "frontend_measured": "2026-11-11",
    "est_runs_left_scenarios": 46,
    "est_runs_left_classes": 4,
-   "est_runs_left": 50
+   "est_runs_left": 50,
+   "unit_line_pct_measured": 99.8,
+   "unit_line_pct_measured_note": "local pcov run of phpunit-unit.xml on main, 19 Dec 10:59Z: 1557 tests OK, 6360/6373 lines"
   },
   "launchpad": {
    "unit_line_pct": 99.2,
