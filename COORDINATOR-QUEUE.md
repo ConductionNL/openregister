@@ -24970,3 +24970,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T17:16Z or-mod-builder B1 HALTED: routine prompt has no WORKER=, per wave5/BUILDER.md halt (13 Dec); no unpushed work, no leases held [skip ci]
 - 2026-12-19T17:17:12Z merge-n1 HALTED (ninth: 13 Dec halt still at top of APP-LANE-START.md, routine trig_01DkcrsxL6z1t9snYJfrfcBt has no WORKER=; nothing unpushed, no leases held, no work done; routine still fires hourly, pause it)
 - 2026-12-19T17:18:35Z app-openregister (pool cx-4) MERGE-ASK openregister#16469 (feature/cov-app-openregister-1219-cx4 -> feature/test-coverage, non-draft, 225 scenarios mapped, test-only). Not merged by the worker (top rule 3); the base is not main, so the merge Action may not take it.
+- 2026-12-19T17:18:28Z hub-pipelinq-conduction-crm-1219 (pool cx-3) NOTE pipelinq#5402 merged INCLUDING task 1.1 fragment + tests and 1.2 set (head c3e0ad43); the -fragment branch is obsolete.
