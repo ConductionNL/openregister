@@ -93,3 +93,9 @@
 - Goal 2: dossiq#10070 (feature/cov-dossiq-1219-rn4 -> feature/test-coverage, non-draft): tenant-billing 'Export sets invoiceRef on success' linked to two PHPUnit tests (mutation-checked: inverting the unbilled filter fails 3 tests).
 - Read and rejected as spec drift (the code is gone or never existed): tenant-lifecycle and tenant-crud-lifecycle (no suspend/terminate/slug in lib/), tenant-billing refund() and retry-with-backoff, vth-workflow-templates SeedVthWorkflowTemplates repair step (class does not exist), bezwaar-decision 'deviates from advice' (the DecisionAdvice service asserts the refusal but not the audit trail or letter). These need a spec-cleanup PR, not tests.
 - NEXT: a spec-drift cleanup (retire or mark the scenarios above) or browser scenarios on a stack. Setup in this sandbox: HOME=/root, ~/dossiq, composer-local without phpstan in json and lock works.
+
+## 2026-12-19T21:31:47Z rc-8 (interim)
+- Goal 1: unchanged. dossiq#10034 non-draft, mergeable, blocked on the merge routine; main reds are the Hydra gates it fixes.
+- Goal 2: dossiq#10071 (feature/cov-dossiq-1219-rc8b -> feature/test-coverage, non-draft, not merged by me): 15 scenarios linked; new/strengthened tests (mutation-checked): DataSubjectRequestCaseTest expired export asked again, CaseRecordImportTest carries the extension reason, DeadlineExtensionLimitTest paused+extended term 409, BeschikkingServiceTest draft-correction 409 + sentence, DecisionLifecycleDeclarationTest no readOnly flag, ReportGroupingConsumerTest duplicate check untouched. Fixed a mis-anchored e2e test (task-management 'a chain ends').
+- Method: compute uncovered on a scratch worktree that merges every open coverage PR branch first (else you redo scenarios already linked in open PRs).
+- Spec drift found (needs a spec-cleanup PR, not tests): beschikking 'Invalid state transition' (error lists no allowed states), 'lifecycle resolves its four schemas' (bezwaarTrigger drained).
