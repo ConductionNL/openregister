@@ -17,6 +17,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Integration\Providers;
 
+use OCA\OpenRegister\Service\Integration\Providers\BrpPersonFacts;
 use OCA\OpenRegister\Service\Integration\Providers\BrpPersonProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
@@ -56,7 +57,7 @@ class BrpPersonProviderStaticHelpersTest extends TestCase {
 			[[], null],
 		];
 		foreach ($cases as [$person, $year]) {
-			self::assertSame($year, self::call('birthYearOf', ['person' => $person]));
+			self::assertSame($year, (new BrpPersonFacts())->birthYearOf(person: $person));
 		}
 	}//end testBirthYearOfEveryDateShape()
 
@@ -86,8 +87,8 @@ class BrpPersonProviderStaticHelpersTest extends TestCase {
 	public function testLivesAt(): void {
 		$person = ['verblijfplaats' => ['verblijfadres' => ['adresseerbaarObjectIdentificatie' => ' 0363 ']]];
 
-		self::assertTrue(self::call('livesAt', ['person' => $person, 'address' => '0363']));
-		self::assertFalse(self::call('livesAt', ['person' => $person, 'address' => '0599']));
-		self::assertFalse(self::call('livesAt', ['person' => [], 'address' => '']));
+		self::assertTrue((new BrpPersonFacts())->livesAt(person: $person, address: '0363'));
+		self::assertFalse((new BrpPersonFacts())->livesAt(person: $person, address: '0599'));
+		self::assertFalse((new BrpPersonFacts())->livesAt(person: [], address: ''));
 	}//end testLivesAt()
 }//end class
