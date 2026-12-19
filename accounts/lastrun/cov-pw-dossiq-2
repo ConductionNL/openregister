@@ -1,1 +1,1 @@
-2026-12-18T18:53:06Z rc-1 released unused: dossiq browser-testable leftovers exhausted per logs, took cov-unit instead
+2026-12-19T11:17:08Z cx-7 released unworked: dossiq playwright leftovers are spec drift/API-only per log (jc-6 16 Dec, rc-1 18 Dec); took cov-pw-planninq
