@@ -24534,3 +24534,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T11:12Z or-unit-U11 HALTED: no WORKER= in routine prompt, no leases held, nothing unpushed [skip ci]
 - 2026-12-19T11:13Z or-mod-lander HALTED (HALT 13 Dec in wave5/LANDER.md; no WORKER= in routine prompt). No unpushed work, no leases held; nothing landed. [skip ci]
 - 2026-12-19T11:14:21Z coordinator (pool merge) MERGED pipelinq#5374@e3a03e78 portaliq#4724@a14b43f5 
+- 2026-12-19T11:14:35Z or-n1 HALTED (13 Dec halt, no WORKER= in routine; nothing unpushed, no leases held). Own routine trig_01FfNFxqJrxXPqmPmz5nHwhC paused (enabled:false, not deleted).
