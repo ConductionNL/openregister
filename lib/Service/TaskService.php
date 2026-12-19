@@ -527,6 +527,34 @@ class TaskService implements ObjectCalendarTasksInterface, UserTaskListInterface
 	}//end changeTask()
 
 	/**
+	 * Update one of the session user's own tasks, found by its VTODO uid.
+	 *
+	 * Backs the user-wide task list's write (`PATCH /api/tasks/{uid}`): the
+	 * nc-task projection is read-only (ADR-103), so a widget that ticks a task
+	 * off writes here, on the user's own CalDAV store, instead.
+	 *
+	 * @param string $uid  The VTODO uid.
+	 * @param array  $data Fields to update: summary, description, priority, due, status
+	 *
+	 * @return array|null The updated task, or null if calendar data was not a VTODO
+	 *
+	 * @throws Exception With code 404 when the session user has no task with that uid
+	 * @throws TaskAccessDeniedException When a projected VTODO's change is refused
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-the-session-user-updates-one-of-their-own-tasks-by-uid
+	 */
+	#[\Override]
+	public function changeUserTask(string $uid, array $data): ?array {
+		foreach ($this->userTasksByDue(status: null) as $task) {
+			if (trim($uid) !== '' && (string)($task['uid'] ?? '') === $uid) {
+				return $this->changeTask(at: new TaskLocation(calendarId: $task['calendarId'], uri: (string)$task['id']), data: $data);
+			}
+		}
+
+		throw new Exception('Task not found', 404);
+	}//end changeUserTask()
+
+	/**
 	 * Update an existing CalDAV task.
 	 *
 	 * The released signature, kept for apps written against it.
