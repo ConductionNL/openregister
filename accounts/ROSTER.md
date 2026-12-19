@@ -10,7 +10,7 @@ Reset = weekly usage reset, Europe/Amsterdam. Which account is which short id is
 | dd | worker from Sat 19 Dec | Sat 19:00 | env_01HbHFeemLQ4fW6LujbcA5tj | OUT until Sat 19 Dec 19:00 (94% of its week); pool dd-1..8 exist DISABLED, enable after the reset in a ~/.claude-dd window |
 | ag | worker | Tue 06:00 | env_019SSJUysNgTxqYoFhLBzNSK | OUT since 2026-12-17T18:28:10Z (last heartbeat; week at 96% on the 15:37Z usage), back Tue 22 Dec 06:00 |
 | jc | worker | Tue 13:00 | env_01YLHY8C83yhz6Fypux5C1nU | OUT since 2026-12-18T18:39:56Z (last heartbeat; week was 66% on 17 Dec, so likely its 5h window or the week), back at the latest Tue 22 Dec 13:00; set BACK when heartbeats resume |
-| rc | worker | Thu 22:00 | env_018TBEg7Eda5WJKWsRiQLpfM | active (pool rc-1..8 created 17 Dec 21:02-21:04Z; first heartbeat 21:07Z); env runs its setup script |
+| rc | worker | Thu 22:00 | env_018TBEg7Eda5WJKWsRiQLpfM | OUT since 2026-12-19T06:36:44Z (last heartbeat rc-7; week 52% at 09:38Z usage, so likely its 5h window), back at the latest Thu 24 Dec 22:00; set BACK when heartbeats resume |
 | cx | worker | Sat 04:00 | env_01WK6ZPKD9iWuGcFBHgpKmeN | active (BACK 2026-12-19T03:10Z, weekly reset passed; heartbeat cx-7) |
 | rn | worker | Sat 10:00 | env_015GVpFusEhMrUFoCFYmFFV7 | active (pool rn-1..8 created 19 Dec 09:20-09:23Z; first heartbeat rn-1 09:25Z) |
 | cb | worker | Sun 20:00 | env_01UJ7URiLvaWidXMWnqqSWK9 | OUT since 2026-12-16T03:59:57Z (budget-stop, week at 96%), back Sun 20 Dec 20:00 |
