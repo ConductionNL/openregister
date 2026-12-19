@@ -1,1 +1,1 @@
-2026-12-19T05:42:26Z waits on .github#1118 (gate 7) and .github#1138 + QUESTION (gate 23), #10037 draft (gate 124, needs a packages run); dossiq#10038 merged (rc-8 checked)
+2026-12-19T07:54:39Z waits on dossiq#10041 merge, .github#1138 (gate 23 interface rule), #10037 (gate 124); gate 7 is NOT waiting: 26 local hits to triage
