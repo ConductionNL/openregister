@@ -1,1 +1,1 @@
-2026-12-19T08:16:46Z decidiq#3069 (5e91dd7) all checks green, non-draft; main+#3069 verified locally clean (phpmd, psalm, phpcs, composer audit, hydra --full incl. gate-7, phpunit 6767 OK): waits on the pool merge routine, then main's next full run (re-checked cx-5)
+2026-12-19T10:18:11Z decidiq#3069 (5e91dd7, all 50 checks green, VERIFIED merge-c 09:06Z) merge; it fixes main's only red (psalm UnusedMethod writeFor, CI 50469286351 on a098cd6)
