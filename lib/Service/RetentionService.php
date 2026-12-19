@@ -38,12 +38,11 @@ namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Service\Archival\DestructionListLinkConflicts;
 use OCA\OpenRegister\Service\Archival\InheritedAppraisal;
+use OCA\OpenRegister\Service\Archival\DestructionListDraft;
+use OCA\OpenRegister\Service\Archival\PendingDestructionLists;
 use DateInterval;
 use DateTime;
 use Exception;
-use OCA\OpenRegister\Kernel\Contracts\ListQuery;
-use OCA\OpenRegister\Db\MagicMapper\MagicListRequest;
-use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Service\Archival\HoldStamp;
 use OCA\OpenRegister\Service\Archival\LegalHoldLedger;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -96,6 +95,20 @@ class RetentionService implements RetentionServiceInterface {
 	private const IMMUTABLE_STATUSES = RecordState::IMMUTABLE_ALIASES;
 
 	/**
+	 * Reads the destruction lists still pending.
+	 *
+	 * @var PendingDestructionLists
+	 */
+	private readonly PendingDestructionLists $pendingLists;
+
+	/**
+	 * Builds a new destruction list and its entries.
+	 *
+	 * @var DestructionListDraft
+	 */
+	private readonly DestructionListDraft $draft;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param RetentionStores $stores The object, schema, register and audit trail mappers.
@@ -118,6 +131,8 @@ class RetentionService implements RetentionServiceInterface {
 		private readonly ?InheritedAppraisal $inherited=null,
 		private readonly ?DestructionListLinkConflicts $linkConflicts=null,
 	) {
+		$this->pendingLists = new PendingDestructionLists(stores: $stores, rules: $rules);
+		$this->draft        = new DestructionListDraft();
 	}//end __construct()
 
 	/**
@@ -1101,13 +1116,13 @@ class RetentionService implements RetentionServiceInterface {
 	 */
 	#[\Override]
 	public function getObjectsOnPendingDestructionLists(): array {
-		$listTable = $this->destructionListIds();
+		$listTable = $this->pendingLists->ids();
 		if ($listTable === null) {
 			return [];
 		}
 
 		try {
-			return array_unique($this->listedObjectUuids(lists: $this->pendingDestructionLists(ids: $listTable)));
+			return $this->pendingLists->listedUuids(ids: $listTable);
 		} catch (Exception $e) {
 			$this->logger->warning(
 				'[RetentionService] Failed to get pending destruction list objects: ' . $e->getMessage()
@@ -1115,73 +1130,6 @@ class RetentionService implements RetentionServiceInterface {
 			return [];
 		}//end try
 	}//end getObjectsOnPendingDestructionLists()
-
-	/**
-	 * The register and schema the archival settings keep destruction lists in.
-	 *
-	 * @return array{register: mixed, schema: mixed}|null Null when either is not configured.
-	 */
-	private function destructionListIds(): ?array {
-		$settings = $this->rules->settingsHandler->getArchivalSettingsOnly();
-
-		$registerId = $settings['destructionListRegister'] ?? null;
-		$schemaId = $settings['destructionListSchema'] ?? null;
-
-		if ($registerId === null || $schemaId === null) {
-			return null;
-		}
-
-		return ['register' => $registerId, 'schema' => $schemaId];
-	}//end destructionListIds()
-
-	/**
-	 * The destruction lists still under review or awaiting approval.
-	 *
-	 * @param array{register: mixed, schema: mixed} $ids The destruction-list register and schema.
-	 *
-	 * @return array The lists.
-	 */
-	private function pendingDestructionLists(array $ids): array {
-		$register = $this->stores->registerMapper->find((int)$ids['register']);
-		$schema = $this->stores->schemaMapper->find((int)$ids['schema']);
-
-		// `status`, NOT `object->status`. MagicSearchHandler compares the
-		// filter key against the schema's OWN property names, and anything
-		// it does not recognise becomes `1 = 0` rather than an error, so
-		// this query returned an empty list on every run. The exclusion it
-		// feeds is "objects already on a pending destruction list", which
-		// means every sweep re-listed objects that were already awaiting
-		// approval, and nothing said so.
-		return $this->stores->objectMapper->findAllListed(
-			request: new MagicListRequest(
-				table: new RegisterSchema(register: $register, schema: $schema),
-				query: ListQuery::unbounded(filters: ['status' => ['in_review', 'approved', 'awaiting_second_approval']])
-			)
-		);
-	}//end pendingDestructionLists()
-
-	/**
-	 * The UUIDs of every object entry on the given destruction lists, in list order.
-	 *
-	 * @param ObjectEntity[] $lists The destruction lists
-	 *
-	 * @return string[] The UUIDs, duplicates included
-	 */
-	private function listedObjectUuids(array $lists): array {
-		$uuids = [];
-		foreach ($lists as $list) {
-			$listData = $list->getObject();
-			$objects = $listData['objects'] ?? [];
-			foreach ($objects as $obj) {
-				$uuid = $obj['uuid'] ?? null;
-				if ($uuid !== null) {
-					$uuids[] = $uuid;
-				}
-			}
-		}
-
-		return $uuids;
-	}//end listedObjectUuids()
 
 	/**
 	 * Create a destruction list as a register object.
@@ -1195,7 +1143,7 @@ class RetentionService implements RetentionServiceInterface {
 	 */
 	#[\Override]
 	public function createDestructionList(array $objects): ?array {
-		if ($this->destructionListIds() === null) {
+		if ($this->pendingLists->ids() === null) {
 			$this->logger->warning(
 				'[RetentionService] Cannot create destruction list: register/schema not configured'
 			);
@@ -1211,7 +1159,7 @@ class RetentionService implements RetentionServiceInterface {
 		$objectEntries = [];
 		$conflictCount = 0;
 		foreach ($objects as $object) {
-			$entry = $this->destructionListEntry(object: $object);
+			$entry = $this->draft->entry(object: $object, action: self::listActionOf(retention: ($object->getRetention() ?? [])));
 			$found = ($conflicts[(string) $object->getUuid()] ?? ['conflicts' => [], 'truncated' => false]);
 			$entry['linkConflicts']          = $found['conflicts'];
 			$entry['linkConflictsTruncated'] = $found['truncated'];
@@ -1219,33 +1167,11 @@ class RetentionService implements RetentionServiceInterface {
 			$objectEntries[] = $entry;
 		}
 
-		$list = self::newDestructionList(createdBy: $userId, entries: $objectEntries);
+		$list = $this->draft->inReview(createdBy: $userId, entries: $objectEntries);
 		$list['linkConflictCount'] = $conflictCount;
 
 		return $list;
 	}//end createDestructionList()
-
-	/**
-	 * A destruction list in review, created now.
-	 *
-	 * @param string                           $createdBy The user (or system) creating it.
-	 * @param array<int, array<string, mixed>> $entries   One entry per object.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function newDestructionList(string $createdBy, array $entries): array {
-		return [
-			'status' => 'in_review',
-			'createdBy' => $createdBy,
-			'createdAt' => (new DateTime())->format('c'),
-			'objects' => $entries,
-			'excluded' => [],
-			'approvals' => [],
-			// The one decision history: destroy, retain and transfer all
-			// land here, so the record an auditor reads is one artefact.
-			'decisions' => [],
-		];
-	}//end newDestructionList()
 
 	/**
 	 * The current user's ID, or 'system' when no user is logged in.
@@ -1260,42 +1186,6 @@ class RetentionService implements RetentionServiceInterface {
 
 		return $user->getUID();
 	}//end currentUserIdOrSystem()
-
-	/**
-	 * One object's entry on a new destruction list.
-	 *
-	 * @param ObjectEntity $object The object to list
-	 *
-	 * @return array The entry
-	 */
-	private function destructionListEntry(ObjectEntity $object): array {
-		$retention = $object->getRetention() ?? [];
-
-		return [
-			'uuid' => $object->getUuid(),
-			// 🔴 NOT `getTitle()`. `ObjectEntity` HAS NO `title` PROPERTY,
-			// so Entity's magic accessor threw "title is not a valid
-			// attribute" here, uncaught, and took the whole
-			// DestructionCheckJob run down with it. Every sweep that got
-			// this far therefore failed at list creation, which is a second
-			// reason no destruction list was ever produced. `name` is the
-			// property that exists.
-			'title' => $object->getName() ?? $object->getUuid(),
-			'schema' => $object->getSchema(),
-			'register' => $object->getRegister(),
-			'archiefactiedatum' => $retention['archiefactiedatum'] ?? null,
-			'classification' => $retention['classification'] ?? null,
-			// What approving the list does to this entry. A list carries
-			// records nominated for anonymising beside the ones to destroy,
-			// and an approval never destroys an `anonymise` entry.
-			'action' => self::listActionOf(retention: $retention),
-			'softDeleted' => $object->isSoftDeleted(),
-			'wooGepubliceerd' => self::isWooPublished(object: $object, retention: $retention),
-			// Unassigned, said out loud, so a consumer reading a fresh
-			// list can see that nobody is accountable for this entry yet.
-			'reviewer' => null,
-		];
-	}//end destructionListEntry()
 
 	/**
 	 * The archival action a list entry carries: anonymise for an anonymise nomination, destroy otherwise.
@@ -1313,22 +1203,6 @@ class RetentionService implements RetentionServiceInterface {
 
 		return Appraisal::DESTROY;
 	}//end listActionOf()
-
-	/**
-	 * Whether a record is published under the WOO, from its data or its retention metadata.
-	 *
-	 * @param ObjectEntity         $object    The record.
-	 * @param array<string, mixed> $retention Its retention block.
-	 *
-	 * @return bool
-	 */
-	private static function isWooPublished(ObjectEntity $object, array $retention): bool {
-		$objectData = $object->getObject();
-
-		return ($objectData['woo_gepubliceerd'] ?? false) === true
-			|| ($objectData['publicatiestatus'] ?? null) === 'gepubliceerd'
-			|| ($retention['wooPublished'] ?? false) === true;
-	}//end isWooPublished()
 
 	/**
 	 * The destruction certificate for a destruction that was carried out.
