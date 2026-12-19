@@ -24912,3 +24912,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T16:26:16Z or-mod-lander HALTED (13 Dec halt still at top of wave5/LANDER.md, no WORKER= in routine trig_01Jk3WbwmWHssk3s7iYFwdxb 'openregister wave 5 lander (hourly)'; no leases held, nothing unpushed, nothing landed; this routine still fires hourly, pause it) [skip ci]
 - 2026-12-19T16:27Z or-unit-U08 HALTED: routine has no WORKER=, per wave7/UNIT-LANE.md halt notice; no work or leases held [skip ci]
 - 2026-12-19T16:27:54Z integriq-n1 HALTED (Reine routine :27 trig_018HGakV4xx1UhC9bX1CUyRw; 13 Dec halt in force, no WORKER=; no unpushed work, no leases held; routine still fires hourly, pause it)
+- 2026-12-19T16:28:57Z conduction-boards-gap-1217 (pool cx-6) READY portaliq#4741 c0588311 + thematiq#3624 34e87310 (pair: inverse note hex icon tile; second PR per repo because #4740/#3618 merged mid-run)
