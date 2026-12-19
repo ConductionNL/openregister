@@ -244,6 +244,7 @@ A calendar whose correctness ends on a known date SHALL be rejected.
 - **WHEN** a deadline is computed for a date more than five years in the future
 - **THEN** the non-working dates for that year MUST still be correct
 - **AND** no year MUST resolve to weekends-only through an exhausted table
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/WorkingCalendarTest.php::testNationalCalendarIsCorrectMoreThanFiveYearsOut (phpunit)
 
 #### Scenario: An unknown calendar is refused, not downgraded
 
@@ -430,6 +431,7 @@ line in the case type's words, carried on the fired event.
 - **GIVEN** a configuration carrying an escalation rule and no SLA
 - **WHEN** it is validated
 - **THEN** it MUST be refused
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/EscalationLadderServiceTest.php::testARuleWithoutAnSlaIsRefused (phpunit)
 
 ### Requirement: Overdue is derived from the clock and never stored
 

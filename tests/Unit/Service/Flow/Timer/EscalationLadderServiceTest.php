@@ -149,6 +149,10 @@ class EscalationLadderServiceTest extends TestCase {
 		$this->ladder->resolveLadder(timer: $this->timer(ladderSlug: 'nope'));
 	}//end testUnknownLadderIsRefused()
 
+	/**
+	 * @spec openspec/specs/flow-business-timers/spec.md#scenario-an-escalation-rule-without-an-sla-is-refused
+	 * @e2e flow-business-timers::an-escalation-rule-without-an-sla-is-refused
+	 */
 	public function testARuleWithoutAnSlaIsRefused(): void {
 		$this->expectException(FlowTimerValidationException::class);
 		$this->expectExceptionMessage('refused without an SLA');
