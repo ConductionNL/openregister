@@ -38,6 +38,7 @@ namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Service\Archival\DestructionListLinkConflicts;
 use OCA\OpenRegister\Service\Archival\InheritedAppraisal;
+use OCA\OpenRegister\Service\Archival\CategoryChange;
 use OCA\OpenRegister\Service\Archival\DestructionListDraft;
 use OCA\OpenRegister\Service\Archival\PendingDestructionLists;
 use DateInterval;
@@ -109,6 +110,13 @@ class RetentionService implements RetentionServiceInterface {
 	private readonly DestructionListDraft $draft;
 
 	/**
+	 * Decides whether an update changes a record's category, and whether it may.
+	 *
+	 * @var CategoryChange
+	 */
+	private readonly CategoryChange $categoryChange;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param RetentionStores $stores The object, schema, register and audit trail mappers.
@@ -133,6 +141,7 @@ class RetentionService implements RetentionServiceInterface {
 	) {
 		$this->pendingLists = new PendingDestructionLists(stores: $stores, rules: $rules);
 		$this->draft        = new DestructionListDraft();
+		$this->categoryChange = new CategoryChange();
 	}//end __construct()
 
 	/**
@@ -353,12 +362,12 @@ class RetentionService implements RetentionServiceInterface {
 	#[\Override]
 	public function applyClassification(RecordUpdate $update): ObjectEntity {
 		$object   = $update->object;
-		$property = self::categoryProperty(update: $update);
+		$property = $this->categoryChange->property(update: $update);
 		if ($property === null) {
 			return $object;
 		}
 
-		if (self::requestedCategoryUnchanged(update: $update, property: $property) === true) {
+		if ($this->categoryChange->unchanged(update: $update, property: $property) === true) {
 			return $object;
 		}
 
@@ -373,38 +382,6 @@ class RetentionService implements RetentionServiceInterface {
 		$declaration = new CategoryDeclaration(archive: $update->schema->getArchive(), configuration: ($update->schema->getConfiguration() ?? []));
 		return $this->rederiveCategory(update: $update, effective: (new ClassificationOverride())->effective(declaration: $declaration, data: $data));
 	}//end applyClassification()
-
-	/**
-	 * The property a record names its own category through, when its schema archives and declares one.
-	 *
-	 * @param RecordUpdate $update The record before and after.
-	 *
-	 * @return string|null Null when the schema does not archive or declares no such property.
-	 */
-	private static function categoryProperty(RecordUpdate $update): ?string {
-		$archive  = $update->schema->getArchive();
-		$property = (new ClassificationOverride())->propertyOf(archive: $archive, configuration: ($update->schema->getConfiguration() ?? []));
-		if (($archive['enabled'] ?? false) !== true) {
-			return null;
-		}
-
-		return $property;
-	}//end categoryProperty()
-
-	/**
-	 * Whether an update leaves the category the record requests through its override property as it was.
-	 *
-	 * @param RecordUpdate $update   The record before and after.
-	 * @param string       $property The override property.
-	 *
-	 * @return bool
-	 */
-	private static function requestedCategoryUnchanged(RecordUpdate $update, string $property): bool {
-		$override = new ClassificationOverride();
-		$requested = $override->requested(property: $property, data: $update->object->getObject());
-
-		return $requested === $override->requested(property: $property, data: $update->previousData);
-	}//end requestedCategoryUnchanged()
 
 	/**
 	 * Re-derive a record's archival metadata from its new effective category.
@@ -422,34 +399,13 @@ class RetentionService implements RetentionServiceInterface {
 			return $update->object;
 		}
 
-		$this->assertCategoryMayChange(retention: $retention, effective: $effective);
+		$this->categoryChange->assertMayChange(retention: $retention, effective: $effective);
 
 		unset($retention['archiefnominatie'], $retention['archiefactiedatum'], $retention['selectielijstBron']);
 		$update->object->setRetention($retention);
 
 		return $this->applyArchivalMetadata(object: $update->object, schema: $update->schema);
 	}//end rederiveCategory()
-
-	/**
-	 * Refuse a category change on a record already nominated at its terminal state.
-	 *
-	 * @param array       $retention The record's retention block
-	 * @param string|null $effective The record's new effective category
-	 *
-	 * @return void
-	 *
-	 * @throws ObjectStateWriteException When the record is not live or already carries a nomination
-	 */
-	private function assertCategoryMayChange(array $retention, ?string $effective): void {
-		$live = in_array(($retention['archiefstatus'] ?? RecordState::ACTIVE), RecordState::ACTIVE_ALIASES, true);
-		if ($live === false || isset($retention['nomination']) === true) {
-			throw new ObjectStateWriteException(
-				message: 'Cannot change the selectielijst category to "' . (string)$effective
-					. '": this record was already nominated under "' . (string)($retention['classification'] ?? '')
-					. '". Recompute its nomination instead.'
-			);
-		}
-	}//end assertCategoryMayChange()
 
 	/**
 	 * Calculate archiefactiedatum based on the schema's afleidingswijze.
