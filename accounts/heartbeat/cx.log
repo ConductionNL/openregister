@@ -1525,6 +1525,9 @@
 2026-12-19T17:08:45Z cx-1 end hub-github-dossiq-twoway-sync-1219 task 2.2 on integriq#4916
 - 2026-12-19T17:08:45Z cx-1 run-end 44m reason:goal-done-next-app-taken lanes:hub-jira-scrub-github-writer-1219,launchpad-announcement-form-1219,hub-github-dossiq-twoway-sync-1219
 2026-12-19T17:10:20Z cx-7 start
+2026-12-19T17:15:02Z cx-3 end hub-jira-worklogs-humaniq-1219 jira-migration#1 draft (dry run matches Tempo to 0.01 h, live trial + case link read back; full load pending)
+2026-12-19T17:15:02Z cx-3 end hub-pipelinq-conduction-crm-1219 pipelinq#5402 1.1+1.2, openregister#16470
+- 2026-12-19T17:15:02Z cx-3 run-end 37m reason:other: second lane at a natural stop (1.1/1.2 shipped, 1.3 needs a Playwright setup) with under 10 minutes left; the full hours load needs ~3 h and cannot finish in a run lanes:hub-jira-worklogs-humaniq-1219,hub-pipelinq-conduction-crm-1219
 2026-12-19T17:15:10Z cx-8 start
 2026-12-19T17:16:07Z cx-8 end coordinator 1 decision, accounts unchanged
 2026-12-19T17:16:09Z cx-6 end widget-chrome-1218 openregister#16471 READY (read-only share 403)
