@@ -1,1 +1,1 @@
-2026-12-19T17:49:48Z rc-3 app-dossiq dossiq#10065 +1 scenario linked, 2 spec drift items noted
+2026-12-19T18:44:22Z rc-8 app-dossiq: main red waits on #10034 (gate 7 0 on its head); dossiq#10066 links 60 scenarios (4 tests strengthened, mutation-checked)
