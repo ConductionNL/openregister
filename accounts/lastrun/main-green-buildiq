@@ -1,1 +1,1 @@
-2026-12-19T05:53:16Z cx-1 re-checked: .github#1127 still open, nothing else codeable
+2026-12-19T08:03:36Z cx-2 triage: #2482 carries guzzle fix (waits gate-14/.github#1127); NEW main red maintainability floor component_independence 5.50->5.48, codeable, not started
