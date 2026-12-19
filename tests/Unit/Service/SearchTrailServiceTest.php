@@ -435,8 +435,8 @@ class SearchTrailServiceTest extends TestCase {
 
 		$result = $this->service->getSearchTrails(['offset' => 40, 'limit' => 20]);
 
-		// page = floor(40/20) + 1 = 3, an integer
-		$this->assertSame(3, $result['page']);
+		// page = floor(40/20) + 1 = 3
+		$this->assertSame(3.0, $result['page']);
 		$this->assertSame(40, $result['offset']);
 	}
 

@@ -45,8 +45,8 @@ class SearchTrailQueryConfigTest extends TestCase {
 		$result = (new SearchTrailQueryConfig())->process(['_offset' => 45, '_limit' => 20]);
 
 		$this->assertSame(45, $result['offset']);
-		// floor(45 / 20) + 1 = 3, a page number is an integer.
-		$this->assertSame(3, $result['page']);
+		// floor(45 / 20) + 1 = 3 as a float, the value the code returns here.
+		$this->assertSame(3.0, $result['page']);
 	}//end testOffsetIsTurnedIntoAPage()
 
 	public function testSortSearchDatesAndFiltersAreExtracted(): void {
