@@ -5,3 +5,5 @@
 2026-12-19T21:11:06Z rc-7 end coordinator decided 1 QUESTION
 2026-12-19T21:48:28Z rc-7 end app-opencatalogi green:yes scenarios:116->91 perf:0 sig:27 units (#3802 cov, #3803 refactor)
 - 2026-12-19T21:48:28Z rc-7 run-end 39m reason:other: wall clock ~41m, stopping after the final batch verify (27 splits + 25 links pushed); no lease left open lanes:coordinator,app-opencatalogi
+2026-12-19T22:09:18Z rc-7 start
+2026-12-19T22:09:58Z rc-7 end coordinator decided 3 (buildiq QUESTION, humaniq seed, dossiq drift)

@@ -1,0 +1,58 @@
+diff --git a/tests/Unit/Service/ScheduleServiceTest.php b/tests/Unit/Service/ScheduleServiceTest.php
+index c4ed182e3..05098a9a7 100644
+--- a/tests/Unit/Service/ScheduleServiceTest.php
++++ b/tests/Unit/Service/ScheduleServiceTest.php
+@@ -1094,6 +1094,53 @@ class ScheduleServiceTest extends TestCase {
+ 
+ 	}//end testSuccessfulRunWritesRunAuditEntry()
+ 
++	/**
++	 * The audit entry pins the version that was current when the run started: a
++	 * version created while the run is in flight is not what the entry records.
++	 *
++	 * @return void
++	 *
++	 * @spec openspec/specs/agent-versioning/spec.md#a-scheduled-runs-audit-entry-records-the-agent-version-that-ran
++	 */
++	public function testTheRunEntryPinsTheVersionCurrentAtRunStart(): void {
++		$this->agentVersionService = $this->createMock(AgentVersionService::class);
++		$this->agentVersionService->method('currentVersionId')->with('agent-uuid')
++			->willReturnOnConsecutiveCalls('version-at-start', 'version-made-during-the-run', 'version-made-during-the-run');
++		$this->chatService = $this->createMock(ChatService::class);
++		$this->chatService->method('processMessage')->willReturnCallback(
++			function () {
++				// A new version is accepted while the turn runs; the run must not pick it up.
++				$this->agentVersionService->currentVersionId('agent-uuid');
++				return ['message' => 'done', 'usage' => []];
++			}
++		);
++		$this->service = $this->makeService();
++
++		$this->objectService->method('findAll')->willReturn(
++			[
++				$this->schedule(
++					[
++						'kind' => 'interval',
++						'intervalMinutes' => 60,
++						'agentId' => 'agent-uuid',
++						'prompt' => 'go',
++						'deliver' => 'none',
++						'enabled' => true,
++						'nextRun' => '2020-01-01T00:00:00+00:00',
++						'repeat' => ['times' => 0, 'completed' => 0],
++					]
++				),
++			]
++		);
++		$this->objectService->method('saveObject')->willReturn(new ObjectEntity());
++
++		$this->service->run();
++
++		$this->assertCount(1, $this->auditCalls);
++		$this->assertSame('version-at-start', $this->auditCalls[0]['context']['agentVersion']);
++
++	}//end testTheRunEntryPinsTheVersionCurrentAtRunStart()
++
+ 	/**
+ 	 * The run entry names the build the agent pinned, next to the version, and
+ 	 * null when the agent pins none.

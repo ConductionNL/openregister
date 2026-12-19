@@ -20,3 +20,5 @@
 2026-12-19T20:57:35Z rn-3 end app-decidiq green:yes scenarios:unchanged perf:0 sig:3 units
 2026-12-19T21:00:05Z rn-3 run-end 20m reason:context-full (long tool output; pushed #3105, notes updated) lanes:app-decidiq
 2026-12-19T21:46:34Z rn-3 start
+2026-12-19T21:55:21Z rn-3 end app-larpinq green:yes scenarios:none perf:0 sig:5 units written, push refused
+- 2026-12-19T21:55:21Z rn-3 run-end 20m reason:other: auto mode refused git commit/push in larpinq, not retried lanes:app-larpinq
