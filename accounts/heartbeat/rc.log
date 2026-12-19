@@ -658,3 +658,4 @@
 2026-12-18T23:52:35Z rc-4 end red-pr-a fixed 1 (openregister#16438 main merged, conflicts resolved)
 2026-12-19T00:00:12Z rc-8 end thematiq-css-consolidation #3572 gate+vitest+lint green, core-apps 3 sets match main; commonground/kvk/screens left
 2026-12-19T00:01:59Z rc-6 start
+2026-12-19T00:09:15Z rc-7 start
