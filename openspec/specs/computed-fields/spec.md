@@ -220,28 +220,33 @@ The Twig sandbox security policy MUST allow a curated set of filters and functio
 - **GIVEN** allowed Twig filters include `upper`, `lower`, `trim`, `split`, `join`, `slice`, `first`, `last`, `replace`, `format`, `length`
 - **WHEN** a computed expression uses `{{ voornaam|upper }}`
 - **THEN** the expression MUST evaluate successfully within the sandbox
+- @e2e exclude covered by tests/Unit/Service/Object/SaveObject/ComputedFieldEvaluationGoldenTest.php::testAnUpperFilterEvaluatesInTheSandbox (phpunit)
 
 #### Scenario: Date operations
 - **GIVEN** allowed Twig filters include `date`, `date_modify`
 - **WHEN** a computed expression uses `{{ ingangsdatum|date_modify('+6 months')|date('Y-m-d') }}`
 - **THEN** the date arithmetic MUST be performed correctly
+- @e2e exclude covered by tests/Unit/Service/Object/SaveObject/ComputedFieldEvaluationGoldenTest.php::testDateModifyAndDateComputeADate (phpunit)
 
 #### Scenario: Math operations
 - **GIVEN** allowed Twig functions include `max`, `min`, `range`
 - **AND** allowed filters include `abs`, `round`, `number_format`
 - **WHEN** a computed expression uses `{{ (bedrag * 1.21)|round(2) }}`
 - **THEN** the result MUST be rounded to 2 decimal places
+- @e2e exclude covered by tests/Unit/Service/Object/SaveObject/ComputedFieldEvaluationGoldenTest.php::testRoundRoundsToTwoDecimals (phpunit)
 
 #### Scenario: Conditional logic using Twig ternary
 - **GIVEN** a computed expression `{{ status == 'actief' ? 'Ja' : 'Nee' }}`
 - **WHEN** `status` is `actief`
 - **THEN** the result MUST be `Ja`
+- @e2e exclude covered by tests/Unit/Service/Object/SaveObject/ComputedFieldEvaluationGoldenTest.php::testATernaryAnswersJaForActief (phpunit)
 
 #### Scenario: Disallowed filter is blocked by sandbox
 - **GIVEN** a computed expression attempts to use a filter not in the security policy (e.g., `{{ data|raw }}`)
 - **WHEN** the expression is evaluated
 - **THEN** the Twig SandboxExtension MUST throw a SecurityError
 - **AND** ComputedFieldHandler MUST catch the error, log a warning, and return null
+- @e2e exclude covered by tests/Unit/Service/Object/SaveObject/ComputedFieldEvaluationGoldenTest.php::testTheRawFilterIsRefusedLoggedAndNull (phpunit)
 
 ### Requirement: Error Handling for Invalid Expressions
 Expression evaluation errors MUST NOT prevent object save or read operations. ComputedFieldHandler MUST catch all Throwable exceptions during evaluation, log a structured warning, and return null for the computed field. The object MUST still be saved or returned successfully with the computed field set to null.
@@ -273,6 +278,7 @@ Expression evaluation errors MUST NOT prevent object save or read operations. Co
 - **WHEN** the expression is evaluated
 - **THEN** Twig MUST handle the type mismatch
 - **AND** ComputedFieldHandler MUST return null and log the error
+- @e2e exclude covered by tests/Unit/Service/Object/SaveObject/ComputedFieldEvaluationGoldenTest.php::testATypeMismatchIsNullAndLogged (phpunit)
 
 #### Scenario: Error in one computed field does not affect others
 - **GIVEN** a schema with computed fields `a` (valid expression) and `b` (invalid expression)

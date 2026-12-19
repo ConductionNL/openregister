@@ -239,6 +239,98 @@ class ComputedFieldEvaluationGoldenTest extends TestCase {
 		);
 	}//end testTheDefaultFilterFillsAMissingSourceProperty()
 
+	/**
+	 * The upper string filter is allowed in the sandbox.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#scenario-string-operations
+	 * @e2e computed-fields::string-operations
+	 *
+	 * @return void
+	 */
+	public function testAnUpperFilterEvaluatesInTheSandbox(): void {
+		$this->assertSame('JAN', $this->evaluate('{{ voornaam|upper }}', ['voornaam' => 'jan']));
+	}//end testAnUpperFilterEvaluatesInTheSandbox()
+
+	/**
+	 * date_modify and date add six months to a date.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#scenario-date-operations
+	 * @e2e computed-fields::date-operations
+	 *
+	 * @return void
+	 */
+	public function testDateModifyAndDateComputeADate(): void {
+		$this->assertSame('2026-07-15', $this->evaluate("{{ ingangsdatum|date_modify('+6 months')|date('Y-m-d') }}", ['ingangsdatum' => '2026-01-15']));
+	}//end testDateModifyAndDateComputeADate()
+
+	/**
+	 * round(2) rounds a product to two decimals.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#scenario-math-operations
+	 * @e2e computed-fields::math-operations
+	 *
+	 * @return void
+	 */
+	public function testRoundRoundsToTwoDecimals(): void {
+		$this->assertSame(120.99, $this->evaluate('{{ (bedrag * 1.21)|round(2) }}', ['bedrag' => 99.99]));
+	}//end testRoundRoundsToTwoDecimals()
+
+	/**
+	 * A ternary on status answers Ja for actief.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#scenario-conditional-logic-using-twig-ternary
+	 * @e2e computed-fields::conditional-logic-using-twig-ternary
+	 *
+	 * @return void
+	 */
+	public function testATernaryAnswersJaForActief(): void {
+		$this->assertSame('Ja', $this->evaluate("{{ status == 'actief' ? 'Ja' : 'Nee' }}", ['status' => 'actief']));
+	}//end testATernaryAnswersJaForActief()
+
+	/**
+	 * The raw filter is outside the security policy: the sandbox refuses it, the handler logs and returns null.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#scenario-disallowed-filter-is-blocked-by-sandbox
+	 * @e2e computed-fields::disallowed-filter-is-blocked-by-sandbox
+	 *
+	 * @return void
+	 */
+	public function testTheRawFilterIsRefusedLoggedAndNull(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			$this->stringContains('Filter "raw" is not allowed'),
+			$this->callback(static fn (array $c): bool => $c['propertyName'] === 'out' && $c['expression'] === '{{ data|raw }}')
+		);
+		$schema = new Schema();
+		$schema->setProperties(['out' => ['computed' => ['expression' => '{{ data|raw }}']]]);
+
+		$this->assertSame(
+			['data' => '<b>', 'out' => null],
+			$this->handler($logger)->evaluateComputedFields(['data' => '<b>'], new ComputedPass(schema: $schema))
+		);
+	}//end testTheRawFilterIsRefusedLoggedAndNull()
+
+	/**
+	 * Multiplying a text by a number is a type mismatch: null and a logged error.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#scenario-type-mismatch-in-expression
+	 * @e2e computed-fields::type-mismatch-in-expression
+	 *
+	 * @return void
+	 */
+	public function testATypeMismatchIsNullAndLogged(): void {
+		$schema = new Schema();
+		$schema->setProperties(['dubbel' => ['computed' => ['expression' => '{{ naam * 2 }}']]]);
+
+		$this->assertSame(
+			['naam' => 'jan', 'dubbel' => null],
+			$this->handler($this->expectOneWarning('dubbel', '{{ naam * 2 }}'))->evaluateComputedFields(
+				['naam' => 'jan'],
+				new ComputedPass(schema: $schema)
+			)
+		);
+	}//end testATypeMismatchIsNullAndLogged()
+
 	public function testModesSelectionAndOrder(): void {
 		$schema = new Schema();
 		$schema->setProperties([
