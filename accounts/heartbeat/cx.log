@@ -1531,3 +1531,5 @@
 2026-12-19T17:15:10Z cx-8 start
 2026-12-19T17:16:07Z cx-8 end coordinator 1 decision, accounts unchanged
 2026-12-19T17:16:09Z cx-6 end widget-chrome-1218 openregister#16471 READY (read-only share 403)
+2026-12-19T17:18:35Z cx-4 end app-openregister green:9 E2E reds left (CI-only) scenarios:covered +225 (openregister) perf:0 sig:0
+- 2026-12-19T17:18:35Z cx-4 run-end 32m reason:context-full lanes:app-openregister
