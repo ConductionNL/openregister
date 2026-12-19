@@ -1,1 +1,1 @@
-2026-12-19T07:42:15Z cx-7 #3466 done; #3467 slice 1 delete route + column permission type + transactional delete (tables e59d410, draft #124); next: update routes
+2026-12-19T10:33:35Z cx-5 #3467 slice 1 checks: psalm fix (getType column), cs, live owner/reader/outsider (PR124 0164a1f); next: slice 2 update per column type
