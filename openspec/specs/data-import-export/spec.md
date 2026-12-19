@@ -612,6 +612,7 @@ configuration with the resulting GitHub source information.
 - **GIVEN** a discover request with `source` that is neither `github` nor `gitlab`
 - **WHEN** `discover()` validates the source
 - **THEN** the response MUST be HTTP 400 with `error: 'Invalid source. Must be "github" or "gitlab"'`
+- @e2e exclude covered by tests/Unit/Controller/ConfigurationControllerRepositoryAccessGoldenTest.php::testDiscoverInvalidSource (phpunit)
 
 #### Scenario: List repository branches
 - **GIVEN** a request supplying `owner` and `repo`
@@ -632,6 +633,7 @@ configuration with the resulting GitHub source information.
 - **GIVEN** a publish request missing required GitHub parameters
 - **WHEN** `extractGitHubPublishParams()` returns an error
 - **THEN** the response MUST be HTTP 400 with the error message
+- @e2e exclude covered by tests/Unit/Controller/ConfigurationControllerCrudAccessGoldenTest.php::testPublishRefusals (phpunit)
 
 ### Requirement: The system MUST support bulk delete of objects scoped by register and schema
 
@@ -654,6 +656,7 @@ unresolvable register/schema MUST return HTTP 404; failures MUST return HTTP 500
 - **GIVEN** a `deleteSchema()` request with a non-numeric `schema`
 - **WHEN** the controller validates the input
 - **THEN** the response MUST be HTTP 400 with `error: "Invalid schema ID. Must be numeric."`
+- @e2e exclude covered by tests/Unit/Controller/BulkControllerTest.php::testDeleteSchemaInvalidId (phpunit)
 
 #### Scenario: Bulk delete all objects for a register
 - **GIVEN** a numeric register id
@@ -664,6 +667,7 @@ unresolvable register/schema MUST return HTTP 404; failures MUST return HTTP 500
 - **GIVEN** a `deleteSchemaObjects()` request whose register or schema cannot be resolved
 - **WHEN** `resolveRegisterSchemaIds()` throws
 - **THEN** the response MUST be HTTP 404 with the error message
+- @e2e exclude covered by tests/Unit/Controller/BulkControllerCharacterisationTest.php::testDeleteSchemaObjectsAnswers404ForAnUnknownSchema (phpunit)
 
 ### Requirement: ConfigurationService MUST provide the public facade over the configuration import/export handlers
 

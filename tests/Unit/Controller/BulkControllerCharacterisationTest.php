@@ -186,6 +186,11 @@ class BulkControllerCharacterisationTest extends TestCase {
 		$this->assertSame(['error' => 'Schema not found'], $response->getData());
 	}
 
+	/**
+	 * @spec openspec/specs/data-import-export/spec.md#unresolvable-register-schema-returns-404
+	 *
+	 * @return void
+	 */
 	public function testDeleteSchemaObjectsAnswers404ForAnUnknownSchema(): void {
 		$this->asAdmin();
 		$this->schemaMapper->method('find')->willThrowException(new DoesNotExistException('nope'));
