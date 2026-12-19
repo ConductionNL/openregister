@@ -460,6 +460,7 @@ declared approving set onto every position task it provisions.
 - **GIVEN** a task completed with outcome `done` whose snapshot declares `approvingOutcomes: ["approved"]`
 - **WHEN** a run attempts to consume it
 - **THEN** the attempt MUST be refused as undecided
+- @e2e exclude covered by tests/Unit/Service/Task/TaskSequenceLifecycleVerbsTest.php::testADeclaredSetOnTheTaskReplacesTheDefault (phpunit)
 
 #### Scenario: A sequence task carries its chain's set
 

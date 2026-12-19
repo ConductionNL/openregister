@@ -88,6 +88,8 @@ class FlowGraphDiffTest extends TestCase {
 	 * Removing an edge is major even when every node survives.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-semantic-versions/spec.md#requirement-taking-something-away-is-major-everything-else-is-minor
 	 */
 	public function testARemovedEdgeIsMajorWithEveryNodeIntact(): void {
 		$after = $this->published();

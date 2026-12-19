@@ -115,6 +115,8 @@ class ManifestServiceTest extends TestCase {
 	 * An anonymous (unauthenticated) request must yield runtime.user = null.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/openregister-app-manifest/spec.md#requirement-req-or-man-013-manifest-enrichment-injects-an-allowlisted-runtimeuser-block
 	 */
 	public function testAnonymousRequestYieldsNullUserContext(): void {
 		$this->userSession->method('getUser')->willReturn(null);

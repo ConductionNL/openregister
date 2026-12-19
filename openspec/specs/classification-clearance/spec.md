@@ -99,6 +99,7 @@ the highest declared level.
 - **GIVEN** a block declaring `default: intern` and a user in no mapped group
 - **WHEN** their clearance is resolved
 - **THEN** it is `intern`
+- @e2e exclude covered by tests/Unit/Service/Rbac/ClearanceResolverTest.php::testAnUnmappedUserTakesTheDeclaredDefaultAndIsLogged (phpunit)
 
 ### Requirement: Read above a caller's clearance is refused on both layers
 

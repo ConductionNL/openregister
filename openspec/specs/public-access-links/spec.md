@@ -37,6 +37,7 @@ link MAY carry a password, checked at use.
 - **GIVEN** a link declaring read and comment
 - **WHEN** the holder tries to upload a file
 - **THEN** it is refused
+- @e2e exclude covered by tests/Unit/Controller/AccessLinkControllerTest.php::testAnAdviserWhoMayReadAndCommentMayNotUpload (phpunit)
 
 #### Scenario: a link without an end date is not minted
 

@@ -352,6 +352,7 @@ and skipped, and MUST NOT fail the request.
 - **GIVEN** no user in the session
 - **WHEN** a manifest declaring `currentUserSchema` is enriched
 - **THEN** `runtime.user` MUST be `null`
+- @e2e exclude covered by tests/Unit/Service/ManifestServiceTest.php::testAnonymousRequestYieldsNullUserContext (phpunit)
 
 #### Scenario: Authenticated user without a profile gets the minimal fallback
 

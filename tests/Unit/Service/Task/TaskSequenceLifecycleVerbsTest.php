@@ -284,6 +284,9 @@ class TaskSequenceLifecycleVerbsTest extends TestCase {
 		self::assertSame('sync-run:s-1', $consumed->getMetadata()['consumedBy']);
 	}//end testConsumeAcceptsDoneUnderTheDefaultSet()
 
+	/**
+	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-a-human-in-the-loop-semantic-is-not-retired-until-it-has-a-named-home
+	 */
 	public function testADeclaredSetOnTheTaskReplacesTheDefault(): void {
 		$task = $this->task(Task::STATE_COMPLETED, 'done');
 		$task->setTemplateSnapshot(['order' => 1, 'role' => 'signers', 'approvingOutcomes' => ['approved']]);

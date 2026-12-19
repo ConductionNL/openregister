@@ -2132,6 +2132,7 @@ broken guard before it is accepted.
 - **WHEN** the schema is saved
 - **THEN** the save MUST be refused with code `lifecycle-autowhen-malformed`
 - **AND** the message MUST point the author at the JSONLogic rule-object form
+- @e2e exclude covered by tests/Unit/Service/Lifecycle/LifecycleAutoWhenValidationTest.php::testAnActionDialectStringAutoWhenIsRefused (phpunit)
 
 #### Scenario: An unknown operator is refused
 @e2e exclude a server-side rule (schema save refuses an unknown autoWhen operator) with no screen of its own; asserted by PHPUnit

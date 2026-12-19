@@ -328,6 +328,7 @@ and SHALL NOT be treated as an error: nothing was refused and nothing threw.
 - **WHEN** a caller releases it
 - **THEN** the answer MUST be 404 naming that the object was not locked
 - **AND** the caller MUST NOT be refused and nothing MUST throw
+- @e2e exclude covered by tests/Unit/Controller/ObjectsControllerUnlockTest.php::testReleasingALockThatIsNotThereAnswers404 (phpunit)
 
 #### Scenario: DELETE on the lock reaches the same release
 - **GIVEN** a client that releases a lock by deleting it

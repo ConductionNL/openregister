@@ -142,6 +142,7 @@ Raising the database setting is not the fix.
 - GIVEN two chunks answer rows in their own order and one row carries a higher relevance
 - WHEN the first page of three is handled
 - THEN the entries are the most relevant row first, then the rest by uuid, cut at three, with cursor `3`
+- @e2e exclude covered by tests/Unit/Search/ObjectsProviderTest.php::testChunkPagesAreMergedInPipelineOrderAndSliced (phpunit)
 
 #### Scenario: A failed chunk does not blank the section
 - GIVEN one chunk's query fails with `out of shared memory`

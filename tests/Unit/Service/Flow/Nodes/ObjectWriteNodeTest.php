@@ -1855,6 +1855,8 @@ class ObjectWriteNodeTest extends TestCase {
 	 * has no honest midpoint to stop at.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-object-write-bulk/spec.md#requirement-a-bulk-result-with-rejected-rows-fails-the-step-loudly
 	 */
 	public function testABulkPageOverTheCapWritesNothing(): void {
 		$this->objects->expects($this->never())->method('saveObjects');

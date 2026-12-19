@@ -74,6 +74,7 @@ it would make an idempotent operation fail.
 - **GIVEN** a published flow whose graph connects `a → b`
 - **WHEN** a draft removing that edge, and no node, is published
 - **THEN** the change MUST be classified MAJOR
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowGraphDiffTest.php::testARemovedEdgeIsMajorWithEveryNodeIntact (phpunit)
 
 #### Scenario: A removed config key on a surviving node is major
 

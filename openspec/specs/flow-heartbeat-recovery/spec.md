@@ -110,3 +110,4 @@ be recorded as a recovery.
 - **GIVEN** a suspended run woken by its task's completion signal
 - **WHEN** the node applies the outcome
 - **THEN** no `heartbeat-recovered` entry is written
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/UserTaskNodeTest.php::testASignalDeliveredCompletionRecordsNoHeartbeatRecovery (phpunit)

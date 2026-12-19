@@ -912,6 +912,8 @@ class ObjectsProviderTest extends TestCase {
 	 * The pipeline orders a cross-schema page by `_search_score DESC,
 	 * _uuid ASC`. Chunks arrive in their own order; the merged page must
 	 * come out in that same order, then be cut to the page size.
+	 *
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-must-bound-the-number-of-schemas-one-pipeline-query-spans
 	 */
 	public function testChunkPagesAreMergedInPipelineOrderAndSliced(): void {
 		[$provider] = $this->buildManySchemaProvider(60, function (array $q) {
