@@ -1,1 +1,1 @@
-2026-12-19T22:11:06Z rn-4 no fresh CI verdict; psalm/phpstan/phpcs/audit green locally
+2026-12-19T22:56:27Z rc-3 sonnet app-openregister: #16469 +~28 flow-engine scenarios anchored (4 new test groups, 3 mutation checks), Flow+Rules unit dirs green; main CI had no verdict yet
