@@ -412,11 +412,15 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/BulkPlatform[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/BulkRefusals[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/BulkSaveBatch[.]php$'
         - type: directory
           value: 'lib/Controller/Support/BulkSaveCounts[.]php$'
         - type: directory
           value: 'lib/Controller/Support/BulkSaveReport[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/BulkSaveResponses[.]php$'
         - type: directory
           value: 'lib/Controller/Support/BulkSaveSummary[.]php$'
         - type: directory

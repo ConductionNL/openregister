@@ -214,13 +214,6 @@ class TaskController extends Controller {
 	private readonly ?IGroupManager $groupManager;
 
 	/**
-	 * Reads the inbox listing's query parameters into criteria parts.
-	 *
-	 * @var TaskInboxQueryReader
-	 */
-	private readonly TaskInboxQueryReader $inboxQuery;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request The request.
@@ -240,7 +233,6 @@ class TaskController extends Controller {
 		$this->completion = $services->completion->completion;
 		$this->logger = $services->platform->logger;
 		$this->groupManager = $services->platform->groupManager;
-		$this->inboxQuery   = new TaskInboxQueryReader();
 
 	}//end __construct()
 
@@ -281,7 +273,6 @@ class TaskController extends Controller {
 			templateName: 'index',
 			params: []
 		);
-
 
 		return $response;
 	}//end open()
@@ -351,7 +342,7 @@ class TaskController extends Controller {
 
 		$page = new TaskInboxPage(limit: $query->limit, offset: (int)$query->offset);
 
-		if ($this->inboxQuery->isAnchored(query: $query) === true) {
+		if (TaskInboxQueryReader::isAnchored(query: $query) === true) {
 			return new JSONResponse($this->inbox->inboxWithForms(criteria: $criteria, page: $page, forms: $this->forms));
 		}
 
@@ -376,7 +367,7 @@ class TaskController extends Controller {
 		// The derived-overdue filter takes its clock instant from the one
 		// derivation class, so filter and projection cannot disagree.
 		$overdueAt = $this->overdueAt(overdue: $query->filters['overdue']);
-		$window = $this->inboxQuery->dueWindow(dueAfter: $query->filters['dueAfter'], dueBefore: $query->filters['dueBefore']);
+		$window = TaskInboxQueryReader::dueWindow(dueAfter: $query->filters['dueAfter'], dueBefore: $query->filters['dueBefore']);
 		if ($window['error'] !== null) {
 			return (string)$window['error'];
 		}
@@ -384,7 +375,7 @@ class TaskController extends Controller {
 		$audience = new TaskInboxAudience(uid: $uid, groupIds: $this->groupIds(uid: $uid), isAdmin: $this->isAdmin(uid: $uid), scope: $scope);
 		$due = new TaskInboxDueWindow(overdueAt: $overdueAt, dueAfter: $window['after'], dueBefore: $window['before']);
 
-		return new TaskInboxCriteria(audience: $audience, selection: $this->inboxQuery->selection(query: $query, due: $due));
+		return new TaskInboxCriteria(audience: $audience, selection: TaskInboxQueryReader::selection(query: $query, due: $due));
 	}//end inboxCriteria()
 
 	/**
@@ -504,14 +495,6 @@ class TaskController extends Controller {
 		return ['count' => $this->inbox->count(criteria: $criteria)];
 	}//end inboxCount()
 
-
-
-
-
-
-
-
-
 	/**
 	 * The clock instant of the derived-overdue filter, when `overdue` is true.
 	 *
@@ -522,7 +505,7 @@ class TaskController extends Controller {
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
 	 */
 	private function overdueAt(?string $overdue): ?DateTime {
-		if ($this->inboxQuery->isTrue(value: $overdue) === false) {
+		if (TaskInboxQueryReader::isTrue(value: $overdue) === false) {
 			return null;
 		}
 
@@ -1032,10 +1015,6 @@ class TaskController extends Controller {
 			return false;
 		}
 	}//end mayReadUuid()
-
-
-
-
 
 	/**
 	 * The acting identity, or null without a session.

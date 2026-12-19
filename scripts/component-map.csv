@@ -441,6 +441,8 @@ Controller/Support/AuditTrailMappers.php,10,Controller,Compliance,Compliance/Con
 Controller/Support/AuditTrailPlatform.php,12,Controller,Compliance,Compliance/Controller/Support/AuditTrailPlatform.php,0,,Kernel
 Controller/Support/AuditTrailReaders.php,12,Controller,Compliance,Compliance/Controller/Support/AuditTrailReaders.php,0,,Compliance
 Controller/Support/BulkControllerServices.php,10,Controller,Access,Access/Controller/Support/BulkControllerServices.php,0,,Core
+Controller/Support/BulkRefusals.php,,Controller,,,,,Core
+Controller/Support/BulkSaveResponses.php,,Controller,,,,,Core
 Controller/Support/BulkJobsControllerServices.php,10,Controller,Flows,Flows/Controller/Support/BulkJobsControllerServices.php,0,,Processes
 Controller/Support/BulkJobsDomain.php,16,Controller,Flows,Flows/Controller/Support/BulkJobsDomain.php,0,,Processes
 Controller/Support/BulkJobsPlatform.php,15,Controller,Flows,Flows/Controller/Support/BulkJobsPlatform.php,0,,Processes

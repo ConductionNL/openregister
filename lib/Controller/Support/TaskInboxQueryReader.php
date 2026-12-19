@@ -60,9 +60,9 @@ final class TaskInboxQueryReader {
 	 *
 	 * @spec openspec/specs/flow-task-forms/spec.md#requirement-the-rendered-form-carries-the-declarations-required-flags-and-order
 	 */
-	public function isAnchored(ListQuery $query): bool {
-		return $this->trimmedOrNull(value: $query->filters['objectUuid']) !== null
-			|| $this->trimmedOrNull(value: $query->filters['runUuid']) !== null;
+	public static function isAnchored(ListQuery $query): bool {
+		return self::trimmedOrNull(value: $query->filters['objectUuid']) !== null
+			|| self::trimmedOrNull(value: $query->filters['runUuid']) !== null;
 	}//end isAnchored()
 
 	/**
@@ -79,12 +79,12 @@ final class TaskInboxQueryReader {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
 	 */
-	public function selection(ListQuery $query, TaskInboxDueWindow $due): TaskInboxSelection {
+	public static function selection(ListQuery $query, TaskInboxDueWindow $due): TaskInboxSelection {
 		return new TaskInboxSelection(
-			filter: $this->inboxFilter(filters: $query->filters),
+			filter: self::inboxFilter(filters: $query->filters),
 			window: $due,
-			anchor: $this->inboxAnchor(filters: $query->filters),
-			order: $this->inboxOrder(query: $query)
+			anchor: self::inboxAnchor(filters: $query->filters),
+			order: self::inboxOrder(query: $query)
 		);
 	}//end selection()
 
@@ -97,13 +97,13 @@ final class TaskInboxQueryReader {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
 	 */
-	private function inboxFilter(array $filters): TaskInboxFilter {
+	private static function inboxFilter(array $filters): TaskInboxFilter {
 		return new TaskInboxFilter(
-			states: $this->stateList(state: $filters['state']),
-			isTerminal: $this->flagOrNull(value: $filters['isTerminal']),
+			states: self::stateList(state: $filters['state']),
+			isTerminal: self::flagOrNull(value: $filters['isTerminal']),
 			priority: $filters['priority'],
-			kind: $this->trimmedOrNull(value: $filters['kind']),
-			term: $this->trimmedOrNull(value: $filters['_search'])
+			kind: self::trimmedOrNull(value: $filters['kind']),
+			term: self::trimmedOrNull(value: $filters['_search'])
 		);
 	}//end inboxFilter()
 
@@ -116,13 +116,13 @@ final class TaskInboxQueryReader {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
 	 */
-	private function inboxAnchor(array $filters): TaskInboxAnchor {
+	private static function inboxAnchor(array $filters): TaskInboxAnchor {
 		return new TaskInboxAnchor(
 			objectUuid: $filters['objectUuid'],
-			runUuid: $this->trimmedOrNull(value: $filters['runUuid']),
-			includeBlocked: $this->isTrue(value: $filters['includeBlocked']),
-			flowId: $this->trimmedOrNull(value: $filters['flow']),
-			nodeId: $this->trimmedOrNull(value: $filters['node'])
+			runUuid: self::trimmedOrNull(value: $filters['runUuid']),
+			includeBlocked: self::isTrue(value: $filters['includeBlocked']),
+			flowId: self::trimmedOrNull(value: $filters['flow']),
+			nodeId: self::trimmedOrNull(value: $filters['node'])
 		);
 	}//end inboxAnchor()
 
@@ -136,11 +136,11 @@ final class TaskInboxQueryReader {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-can-list-open-tasks-before-finished-ones
 	 */
-	private function inboxOrder(ListQuery $query): TaskInboxOrder {
+	private static function inboxOrder(ListQuery $query): TaskInboxOrder {
 		return new TaskInboxOrder(
 			sort: (string)array_key_first($query->sort),
 			sortDescending: in_array('desc', $query->sort, true),
-			openFirst: $this->isTrue(value: $query->filters['openFirst'])
+			openFirst: self::isTrue(value: $query->filters['openFirst'])
 		);
 	}//end inboxOrder()
 
@@ -153,7 +153,7 @@ final class TaskInboxQueryReader {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
 	 */
-	private function stateList(?string $state): array {
+	private static function stateList(?string $state): array {
 		if ($state === null || trim($state) === '') {
 			return [];
 		}
@@ -170,7 +170,7 @@ final class TaskInboxQueryReader {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
 	 */
-	private function flagOrNull(?string $value): ?bool {
+	private static function flagOrNull(?string $value): ?bool {
 		if ($value === null) {
 			return null;
 		}
@@ -187,7 +187,7 @@ final class TaskInboxQueryReader {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
 	 */
-	public function isTrue(?string $value): bool {
+	public static function isTrue(?string $value): bool {
 		return $value !== null && filter_var($value, FILTER_VALIDATE_BOOLEAN) === true;
 	}//end isTrue()
 
@@ -204,7 +204,7 @@ final class TaskInboxQueryReader {
 	 *
 	 * @return string|null The trimmed value, or null when it is blank.
 	 */
-	private function trimmedOrNull(?string $value): ?string {
+	private static function trimmedOrNull(?string $value): ?string {
 		if ($value === null) {
 			return null;
 		}
@@ -231,7 +231,7 @@ final class TaskInboxQueryReader {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
 	 */
-	private function parseInstant(?string $value): ?DateTime {
+	private static function parseInstant(?string $value): ?DateTime {
 		$raw = trim((string)($value ?? ''));
 		if ($raw === '') {
 			return null;
@@ -265,14 +265,14 @@ final class TaskInboxQueryReader {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
 	 */
-	public function dueWindow(?string $dueAfter, ?string $dueBefore): array {
-		$after = $this->parseInstant(value: $dueAfter);
-		if ($this->isUnparsed(raw: $dueAfter, parsed: $after) === true) {
+	public static function dueWindow(?string $dueAfter, ?string $dueBefore): array {
+		$after = self::parseInstant(value: $dueAfter);
+		if (self::isUnparsed(raw: $dueAfter, parsed: $after) === true) {
 			return ['after' => null, 'before' => null, 'error' => 'dueAfter is not a valid instant'];
 		}
 
-		$before = $this->parseInstant(value: $dueBefore);
-		if ($this->isUnparsed(raw: $dueBefore, parsed: $before) === true) {
+		$before = self::parseInstant(value: $dueBefore);
+		if (self::isUnparsed(raw: $dueBefore, parsed: $before) === true) {
 			return ['after' => null, 'before' => null, 'error' => 'dueBefore is not a valid instant'];
 		}
 
@@ -289,7 +289,7 @@ final class TaskInboxQueryReader {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
 	 */
-	private function isUnparsed(?string $raw, ?DateTime $parsed): bool {
+	private static function isUnparsed(?string $raw, ?DateTime $parsed): bool {
 		return $raw !== null && $parsed === null;
 	}//end isUnparsed()
 }//end class
