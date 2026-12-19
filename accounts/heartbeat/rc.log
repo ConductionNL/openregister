@@ -44,3 +44,4 @@
 2026-12-19T22:42:54Z rc-8 start perf-portaliq
 2026-12-19T22:45:17Z rc-8 end perf-portaliq items 0/2 PR none (QUESTION queued)
 - 2026-12-19T22:46:26Z rc-8 run-end 30m reason:other: about 12 min left by the sandbox clock and every free lane (app-*, perf-pipelinq/planninq) needs a fresh app build and seed before any work; open perf items for them are TAKEN or [M]/[L] lanes:perf-opencatalogi,perf-portaliq
+2026-12-19T23:02:14Z rc-6 start
