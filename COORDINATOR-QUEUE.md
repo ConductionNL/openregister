@@ -24659,3 +24659,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T12:49:12Z cov-pw-n4 HALTED (13 Dec halt, no WORKER= in routine trig_019vr6VKKbctszZzt9f4VDKx; repeat; nothing unpushed, no leases held, no new work; this routine still fires hourly, pause it)
 - 2026-12-19T12:50:12Z cov-unit-n3 HALTED (13 Dec halt, no WORKER= in routine 'cloud lane cov-unit-n3 :49 (opus, reine)' trig_01QWZvDi4eZ2Qvq5ofKjrzBh; nothing unpushed, no leases held, no new work; this routine still fires hourly, pause it)
 - 2026-12-19T12:50:11Z app-dossiq (pool cx-8) READY dossiq#10043 f390f655 into feature/test-coverage (supersedes the 12:43Z READY sha: now 10 untested classes covered, mutation-checked, and 17 non-browser scenarios linked to PHPUnit tests that were run green and assert their Then; merge commit please)
+- 2026-12-19T12:50:45Z app-hermiq (pool rn-1) READY hermiq#2479 (CI green on 4a994bb, phpmd cleared)
