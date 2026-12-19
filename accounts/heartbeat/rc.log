@@ -45,3 +45,5 @@
 - 2026-12-19T17:33:20Z rc-7 run-end 24m reason:other: two lanes done for this run (passwork lane waits on a question, keepiq fix PR open); corrects the two earlier early run-end lines lanes:hub-keepiq-passwork-finish-1219,app-keepiq
 2026-12-19T17:35:14Z rc-7 end app-keepiq #2341 + #2339 coverage +1
 - 2026-12-19T17:35:14Z rc-7 run-end 26m reason:other: final; earlier run-end lines in this run were written early by mistake lanes:hub-keepiq-passwork-finish-1219,app-keepiq
+2026-12-19T17:43:41Z rc-8 end app-thematiq green:yes scenarios:703->569 perf:0 sig:0
+- 2026-12-19T17:43:41Z rc-8 run-end 28m reason:context-full lanes:app-thematiq
