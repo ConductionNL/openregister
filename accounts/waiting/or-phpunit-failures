@@ -1,1 +1,1 @@
-2026-12-19T04:24:43Z waits on openregister phpmd green (PHPUnit job skipped while php-quality fails, .github quality.yml if:) or a .github change; then read the first run with PHPUnit legs
+2026-12-19T09:32:41Z waits on openregister main CI run 50468372135 (phpmd still in progress at 09:3xZ; PHPUnit legs need php-quality green); re-checked cx-8

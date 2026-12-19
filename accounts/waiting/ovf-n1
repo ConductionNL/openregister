@@ -1,1 +1,1 @@
-2026-12-19T06:25:34Z nothing buildable: prompt items done, issue batches leased or live-check (re-checked cx-8)
+2026-12-19T09:32:41Z nothing buildable: prompt items done, every build-<app> lane done except keepiq (external only) and portaliq/learniq (own lanes); re-checked cx-8
