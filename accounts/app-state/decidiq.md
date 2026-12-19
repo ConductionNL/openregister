@@ -121,3 +121,9 @@
 - Goal 3: decidiq#3104 (DRAFT, into feature/performance, branch feature/perf-lazy-registry-decidiq-rn6): registry.js 132 imports -> lazyComponent. Production build entry js/decidiq-main.js 6,059,795 -> 3,293,610 B. vitest 3463 green. Needs a browser smoke test on a build before it is made ready (meeting detail, live meeting, dashboard).
 - Goal 4 (SIG) not started.
 - Sandbox: composer-local route is 15+ min cold (git mirrors) but warm second run was 1 min; do not rm ~/.cache/composer. npm ci 16 s, webpack build 1 min, vitest 22 s.
+
+## 2026-12-19T21:xxZ rn-3
+- Goal 1: main green on 12d85fe9; no conflicting PRs. Goal 2/3 untouched this run (leftovers are screen THENs; perf draft #3104 still needs a browser smoke).
+- Goal 4 (SIG): decidiq#3105 (non-draft, into feature/refactoring): MotionAmendmentService getAmendmentsForMotion + setAmendmentVotingOrder, ApprovalRouteCommandService::recordOnRun (CCN 18 -> 3, helpers 8 and 9). Full unit suite 6756 green. StepDown html and Participation publishEvaluationResults were already split by someone else on feature/refactoring (#3097).
+- Later pushes on #3105: PortalCreateOpenParentGuardListener::evaluate (12->9), OpenRegisterApprovalFlowGateway::waitingWithoutTask (11->7), ApiController::dateRange (11->9), MotionAdviceGuard::refusal (11->9). Unit suite 6756 green.
+- Next SIG units (CCN 10-12): PortalCreateOpenParentGuardListener::evaluate, OpenRegisterApprovalFlowGateway::waitingWithoutTask, MotionAdviceGuard::refusal, ApiController::dateRange/show, StepDownSchedule::lines. Sandbox: composer-local install took ~12 min cold.

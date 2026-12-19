@@ -17,3 +17,5 @@
 2026-12-19T20:21:31Z rn-3 end app-shillinq green:yes scenarios:covered 2094->1995 perf:0 sig:0
 - 2026-12-19T20:21:31Z rn-3 run-end 35m reason:context-full (150+ tool calls); coverage batch pushed to shillinq#4060 lanes:app-shillinq
 2026-12-19T20:46:45Z rn-3 start
+2026-12-19T20:57:35Z rn-3 end app-decidiq green:yes scenarios:unchanged perf:0 sig:3 units
+2026-12-19T21:00:05Z rn-3 run-end 20m reason:context-full (long tool output; pushed #3105, notes updated) lanes:app-decidiq
