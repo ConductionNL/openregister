@@ -37,3 +37,7 @@
 - Main CI green on 777b5341; only open PR is dependabot #1297. feature/test-coverage at be7f14b: gate-19 uncovered 80 (list via check_e2e_coverage.py run on that branch, not main).
 - Remaining 80 are spec drift (adopt-or-abstractions 16, setting-management 6, dashboard-widget-icons 4, larping-skill-widget 3, app-manifest 3, admin-settings 3) or browser/DocuDesk/portal scenarios. 'Character approved' / 'Unlinked character' (notifications): rule recipients are only field:ownerUid while the spec says manage-ACL + gamemasters, so a test cannot assert the Then. Needs a spec-revision pass first.
 - No code pushed this run. Next owner: spec-revision PR for the drift specs, then Playwright for platform-baseline / pdf-export UI with the stack recipe above.
+
+## 2026-12-19 rc-1 (sonnet, 17:27-17:5xZ)
+- Main CI green on 777b5341; floor passes (overall 5.05, duplication 5.13 vs 5.14 within tolerance). Remaining coverage is drift/browser (see rc-3 note), no code.
+- Goal 4: larpinq#1401 (to main, non-draft) splits checkMembership/choose/whatMayChange (helpers membershipPair, isEmptyChoice, transferAnswers); unit 1563 green, overall 5.06. Next complexity-9 units: OpenRegisterAutoloader::register, RegistrationPaymentService::afterWrite (3 params), PaymentRequestListener::changed, PortalProfileListener::requestClaim, CastingPreferenceGuard::entryRefusal.

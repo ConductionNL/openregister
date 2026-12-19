@@ -64,3 +64,4 @@
 2026-12-19T16:54:41Z rc-1 end app-integriq #4917 3 scenarios linked, 964->961
 2026-12-19T16:55:54Z rc-1 end app-integriq #4917 now 4 scenarios linked (964->960)
 2026-12-19T17:27:05Z rc-1 start
+2026-12-19T17:38:31Z rc-1 end app-larpinq green:yes scenarios:none perf:0 sig:3 units
