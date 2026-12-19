@@ -25165,3 +25165,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T20:20Z or-unit-U02 HALTED: no WORKER= in routine prompt (HALT 13 Dec 2026), no unpushed work, no leases held [skip ci]
 - 2026-12-19T20:23:08Z cov-unit-n2 HALTED
 - 2026-12-19T20:24Z or-unit-U12 HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
+- 2026-12-19T20:26:02Z integriq-d1 HALTED
