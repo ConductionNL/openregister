@@ -1308,3 +1308,4 @@
 2026-12-19T09:29:38Z cx-8 end build-keepiq keepiq#2325 setup-example-set-wizard verified live + archived
 2026-12-19T09:32:05Z cx-8 end env-portal-boards-commonground portaliq#4711 6fef080 seam above header
 2026-12-19T09:32:49Z cx-2 start
+2026-12-19T09:36:33Z cx-8 end tables-proto-w5 #3435 5c678e2 row widget only on detail pages
