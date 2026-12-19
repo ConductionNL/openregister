@@ -5931,6 +5931,15 @@ Controller/Support/ConfigurationSettingsControllerServices.php,,Controller,,,,,C
 Controller/Support/ConversationChange.php,,Controller,,,,,Platform
 Controller/Support/CredentialCaller.php,,Controller,,,,,Integrations
 Controller/Support/CredentialUpdateTarget.php,,Controller,,,,,Integrations
+Controller/Support/CredentialBrokerCalls.php,,Controller,,,,,Integrations
+Controller/Support/CredentialDeletion.php,,Controller,,,,,Integrations
+Controller/Support/CredentialListing.php,,Controller,,,,,Integrations
+Controller/Support/CredentialOrganisationGate.php,,Controller,,,,,Integrations
+Controller/Support/CredentialProviderAdmission.php,,Controller,,,,,Integrations
+Controller/Support/CredentialProviderListings.php,,Controller,,,,,Integrations
+Controller/Support/CredentialRequestValues.php,,Controller,,,,,Integrations
+Controller/Support/CredentialShareRequest.php,,Controller,,,,,Integrations
+Controller/Support/CredentialsSharedWithCaller.php,,Controller,,,,,Integrations
 Controller/Support/DatabaseServerProfile.php,,Controller,,,,,Search
 Controller/Support/GdprRequestParams.php,,Controller,,,,,Compliance
 Controller/Support/GitHubIssueDraft.php,,Controller,,,,,Configuration

@@ -6272,9 +6272,15 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/CospendLinksControllerServices[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/CredentialBrokerCalls[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/CredentialCaller[.]php$'
         - type: directory
           value: 'lib/Controller/Support/CredentialControllerServices[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/CredentialDeletion[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/CredentialListing[.]php$'
         - type: directory
           value: 'lib/Controller/Support/CredentialOauth2ControllerServices[.]php$'
         - type: directory
@@ -6282,13 +6288,25 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/CredentialOauth2Mappers[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/CredentialOrganisationGate[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/CredentialPlatform[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/CredentialProviderAdmission[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/CredentialProviderListings[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/CredentialRequestValues[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/CredentialShareRequest[.]php$'
         - type: directory
           value: 'lib/Controller/Support/CredentialTokens[.]php$'
         - type: directory
           value: 'lib/Controller/Support/CredentialUpdateTarget[.]php$'
         - type: directory
           value: 'lib/Controller/Support/CredentialVault[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/CredentialsSharedWithCaller[.]php$'
         - type: directory
           value: 'lib/Controller/Support/DeckControllerServices[.]php$'
         - type: directory
