@@ -24941,3 +24941,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T16:50:01Z hub-eboekhouden-connector-1219 (pool cx-2) DRAFT shillinq#4059 accounting-source-import: spec only (batch from an accounting source, idempotent re-pull, reconciliation)
 - 2026-12-19T16:51:10Z hub-pipelinq-conduction-crm-1219 (pool rn-7) READY pipelinq#5402 hub-pipelinq-conduction-crm-1219 spec: externalKey/externalSystem on lead+ticket and a configuration-only crm-sales-and-service set (openspec valid)
 - 2026-12-19T16:53:02Z hub-github-dossiq-twoway-sync-1219 (pool rn-7) READY integriq#4916 hub-github-dossiq-twoway-sync-1219 GitHub adapter read side + fixtures (missed the #4914 merge by seconds; main merged in, PHPUnit 8 OK). dossiq#10061 Hydra Gates red = main's same gates 7/23/124, commented on the PR.
+- 2026-12-19T16:54Z or-unit-U15 frontend: HALTED (no WORKER= in routine prompt; no unpushed work, no leases held) [skip ci]
