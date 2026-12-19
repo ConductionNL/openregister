@@ -1,3 +1,2 @@
-# PRs the pool merge held at 2026-12-19T23:13:29Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
-jira-migration#1 not mergeable (CONFLICTING)
+# PRs the pool merge held at 2026-12-19T23:43:33Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
 shillinq#4059 new red: Hydra Gates PHPUnit (PHP 8.4, NC stable35, pgsql);
