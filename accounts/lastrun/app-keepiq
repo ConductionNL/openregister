@@ -1,1 +1,1 @@
-2026-12-19T21:24:04Z rc-5 sonnet keepiq#2342 head b8c22b65e: gate-19 uncovered 316->282 (34 scenarios), 13 new/strengthened tests, notes in app-state/keepiq.md
+2026-12-19T21:56:05Z rc-3 sonnet app-keepiq: #2342 gate-19 282->278 (4 scenarios, mutation-checked), main green
