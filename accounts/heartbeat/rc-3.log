@@ -732,3 +732,4 @@
 2026-12-19T13:30:18Z rc-3 end app-hermiq green:psalm,phpstan,phpmd clean locally on PR 2479 (CI pending) scenarios:n/a perf:0 sig:0
 2026-12-19T14:40:46Z rc-3 start
 2026-12-19T15:03:00Z rc-3 end app-learniq green:yes scenarios:covered n/a perf:0 sig:0 units; +11 unit tests learniq#3496
+- 2026-12-19T15:03:08Z rc-3 run-end 21m reason:other: stopped early by my own choice after one unit-test batch on app-learniq; no blocker lanes:app-learniq
