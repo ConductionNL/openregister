@@ -47,6 +47,7 @@ carried, not interpreted.
 - **THEN** the response MUST carry a non-empty display title derived from
   the task action and the subject
 - **AND** the stored `title` MUST still be null
+- @e2e exclude validation and audit logic with no screen of its own; asserted by phpunit:Service\Task\TaskInboxServiceTest::testATitlelessTaskGetsADisplayTitleAndStaysTitleless
 
 ### Requirement: One lifecycle, with every legacy value mapped onto it
 
@@ -217,6 +218,7 @@ lifecycle rights whatsoever.
 - **THEN** the audit MUST record the delegate as actor and the original
   performer as on-behalf-of
 - **AND** the mandate MUST be recorded on the audit entry
+- @e2e exclude validation and audit logic with no screen of its own; asserted by phpunit:Service\Task\TaskServiceTest::testADelegatedCompletionNamesBothIdentities
 
 #### Scenario: A routing strategy that finds nobody assigns nobody
 
@@ -284,6 +286,7 @@ in their own app code.
   role
 - **AND** the failure MUST NOT be reported as success or as "no check
   applicable"
+- @e2e exclude validation and audit logic with no screen of its own; asserted by phpunit:Service\Task\TaskAuthorizationServiceTest::testAnUnresolvableRoleDeniesNamingTheRole
 
 #### Scenario: A rejection without a comment is refused
 
@@ -459,6 +462,7 @@ state.
 - **WHEN** the transaction resolves
 - **THEN** the task MUST NOT be recorded as completed
   failure
+- @e2e exclude validation and audit logic with no screen of its own; asserted by phpunit:Service\Task\TaskServiceTest::testAnAuditFailureLeavesTheTaskNotCompleted
 
 #### Scenario: A denial is auditable
 
@@ -466,6 +470,7 @@ state.
 - **WHEN** it is denied
 - **THEN** an audit entry MUST record the attempt, the acting identity and
   the denial reason
+- @e2e exclude validation and audit logic with no screen of its own; asserted by phpunit:Service\Task\TaskServiceTest::testADenialIsAuditedAndStillDenies
 
 ### Requirement: Priority is normalised to one scale on the way in
 

@@ -212,6 +212,7 @@ class TaskInboxServiceTest extends TestCase {
 	 * is still null, because a stored synthesized title goes stale.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-a-titleless-task-still-displays
 	 */
 	public function testATitlelessTaskGetsADisplayTitleAndStaysTitleless(): void {
 		$task = new Task();

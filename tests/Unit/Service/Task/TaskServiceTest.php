@@ -330,6 +330,7 @@ class TaskServiceTest extends TestCase {
 	 * without its audit entry is not a reachable state.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-a-completion-and-its-audit-entry-are-inseparable
 	 */
 	public function testAnAuditFailureLeavesTheTaskNotCompleted(): void {
 		$this->tasks->method('findByUuid')->willReturn($this->openTask());
@@ -572,6 +573,7 @@ class TaskServiceTest extends TestCase {
 	 * and the denial still propagates.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-a-denial-is-auditable
 	 */
 	public function testADenialIsAuditedAndStillDenies(): void {
 		$this->tasks->method('findByUuid')->willReturn($this->openTask());
@@ -640,6 +642,7 @@ class TaskServiceTest extends TestCase {
 	 * A delegated completion names both identities on the audit entry.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-a-delegate-s-action-names-both-identities
 	 */
 	public function testADelegatedCompletionNamesBothIdentities(): void {
 		$task = $this->openTask();
