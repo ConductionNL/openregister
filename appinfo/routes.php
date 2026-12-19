@@ -16,33 +16,11 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
         'Consumers' => ['url' => 'api/consumers'],
     ],
     'routes' => [
-        // Federation (cross-instance OCM sharing) — token-scoped serving endpoints.
-        // #[PublicPage]: the caller is a remote instance authenticated by the
-        // bearer share token in the URL, not a local session.
-        // First-time setup wizard (ADR-042) - the standard CnSetupWizard contract.
-        ['name' => 'setup#status',    'url' => '/api/setup/status',            'verb' => 'GET'],
-        ['name' => 'setup#runAction', 'url' => '/api/setup/action/{actionId}', 'verb' => 'POST', 'requirements' => ['actionId' => '[a-z0-9\\-]+']],
-        ['name' => 'setup#saveConfig', 'url' => '/api/setup/config',           'verb' => 'POST'],
-        // Example sets over HTTP (example-set-admin-http): admin only; a run is a background job, polled at /run.
-        ['name' => 'exampleSet#index',   'url' => '/api/example-sets',             'verb' => 'GET'],
-        ['name' => 'exampleSet#run',     'url' => '/api/example-sets/{set}/run',     'verb' => 'GET',    'requirements' => ['set' => '[a-z0-9\\-]+']],
-        ['name' => 'exampleSet#check',   'url' => '/api/example-sets/{set}/check',   'verb' => 'POST',   'requirements' => ['set' => '[a-z0-9\\-]+']],
-        ['name' => 'exampleSet#install', 'url' => '/api/example-sets/{set}/install', 'verb' => 'POST',   'requirements' => ['set' => '[a-z0-9\\-]+']],
-        ['name' => 'exampleSet#remove',  'url' => '/api/example-sets/{set}',         'verb' => 'DELETE', 'requirements' => ['set' => '[a-z0-9\\-]+']],
-        ['name' => 'federation#objects', 'url' => '/api/federation/{shareToken}/objects',      'verb' => 'GET', 'requirements' => ['shareToken' => '[^/]+']],
-        ['name' => 'federation#object',  'url' => '/api/federation/{shareToken}/objects/{id}', 'verb' => 'GET', 'requirements' => ['shareToken' => '[^/]+', 'id' => '[^/]+']],
-        ['name' => 'federation#meta',    'url' => '/api/federation/{shareToken}/meta',         'verb' => 'GET', 'requirements' => ['shareToken' => '[^/]+']],
-        // Federation write-through (read-write shares only, token-scoped).
-        ['name' => 'federation#createObject', 'url' => '/api/federation/{shareToken}/objects',      'verb' => 'POST',   'requirements' => ['shareToken' => '[^/]+']],
-        ['name' => 'federation#updateObject', 'url' => '/api/federation/{shareToken}/objects/{id}', 'verb' => 'PUT',    'requirements' => ['shareToken' => '[^/]+', 'id' => '[^/]+']],
-        ['name' => 'federation#deleteObject', 'url' => '/api/federation/{shareToken}/objects/{id}', 'verb' => 'DELETE', 'requirements' => ['shareToken' => '[^/]+', 'id' => '[^/]+']],
-        // Federation share management (authenticated, organisation-scoped).
-        ['name' => 'federation#shares',      'url' => '/api/federation/shares',      'verb' => 'GET'],
-        ['name' => 'federation#createShare', 'url' => '/api/federation/shares',      'verb' => 'POST'],
-        ['name' => 'federation#revokeShare', 'url' => '/api/federation/shares/{id}', 'verb' => 'DELETE', 'requirements' => ['id' => '\d+']],
-        ['name' => 'federation#renewShare',  'url' => '/api/federation/shares/{id}/renew', 'verb' => 'POST', 'requirements' => ['id' => '\d+']],
-        ['name' => 'federation#acceptShare',  'url' => '/api/federation/shares/{id}/accept',  'verb' => 'POST', 'requirements' => ['id' => '\d+']],
-        ['name' => 'federation#declineShare', 'url' => '/api/federation/shares/{id}/decline', 'verb' => 'POST', 'requirements' => ['id' => '\d+']],
+        // Routes are moving to #[FrontpageRoute] attributes on the controller
+        // methods (Nextcloud registers those BEFORE this file). Already moved:
+        // setup, exampleSet, federation, federatedConfig. Readers of this file
+        // put them back in front with Service\Observability\AttributeRoutes::prepend();
+        // tests/Unit/Architecture/RouteTableSnapshotTest guards the whole table.
 
         // Credential broker (credential-broker-service) — owner-scoped credential
         // metadata CRUD + per-app signing-secret registration + the guarded broker
@@ -2673,16 +2651,6 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
 		['name' => 'delegation#request', 'url' => '/api/delegations', 'verb' => 'POST'],
 		['name' => 'delegation#answer', 'url' => '/api/delegations/{uuid}/answer', 'verb' => 'POST', 'requirements' => ['uuid' => '[^/]+']],
 		['name' => 'delegation#revoke', 'url' => '/api/delegations/{uuid}/revoke', 'verb' => 'POST', 'requirements' => ['uuid' => '[^/]+']],
-		// Federated configuration sharing (federated-config-sharing): declare types, bundle a selection, install/publish/discover a bundle.
-		['name' => 'federatedConfig#types', 'url' => '/api/federated-config/types', 'verb' => 'GET'],
-		['name' => 'federatedConfig#bundle', 'url' => '/api/federated-config/bundle', 'verb' => 'POST'],
-		['name' => 'federatedConfig#install', 'url' => '/api/federated-config/install', 'verb' => 'POST'],
-		['name' => 'federatedConfig#publish', 'url' => '/api/federated-config/publish', 'verb' => 'POST'],
-		['name' => 'federatedConfig#discover', 'url' => '/api/federated-config/discover', 'verb' => 'GET'],
-		['name' => 'federatedConfig#fetch', 'url' => '/api/federated-config/fetch', 'verb' => 'GET'],
-		['name' => 'federatedConfig#publicKey', 'url' => '/api/federated-config/public-key', 'verb' => 'GET'],
-		['name' => 'federatedConfig#trust', 'url' => '/api/federated-config/trust', 'verb' => 'GET'],
-		['name' => 'federatedConfig#setTrust', 'url' => '/api/federated-config/trust', 'verb' => 'PUT'],
 
 		// SPA catch-all — MUST stay last so every explicit route above keeps
 		// priority over the /{path} fallback. Without it only `/` served the
