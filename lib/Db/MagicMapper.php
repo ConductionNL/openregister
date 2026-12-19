@@ -86,6 +86,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexCatalogue;
 use OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumns;
 use OCA\OpenRegister\Db\MagicMapper\MagicSchemaColumns;
+use InvalidArgumentException;
 use RuntimeException;
 use OCA\OpenRegister\Db\MagicMapper\MagicBulkHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicBulkSaveGroup;
@@ -13269,7 +13270,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		$first = reset($registers);
 		if ($first === false) {
-			throw new \InvalidArgumentException('At least one register is required.');
+			throw new InvalidArgumentException('At least one register is required.');
 		}
 
 		return $first;
