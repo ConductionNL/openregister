@@ -238,3 +238,4 @@
 - 2026-12-19T09:41:20Z MOV pool rn-2: no FOR workspace-demo line newer than 2026-12-08, no open run, nothing new.
 - 2026-12-19T10:27:10Z MOV pool cx-1: no FOR workspace-demo line newer than 2026-12-08, no open run, nothing new.
 - 2026-12-19T10:34:10Z MOV pool cx-2: MOV run by cx-1 at 10:27Z (under 50 min); no FOR workspace-demo line newer than 2026-12-08, no open run. Nothing new.
+- 2026-12-19T10:38Z MOV cloud (acct c, trig_01LMuPec2MjhJAVfTS6iArhH): HALTED per LANE-MOV.md header (13 Dec, move to coordinator + worker pool; this routine has no WORKER=). Also a MOV run (pool cx-2) logged at 10:34Z, under 50 min ago. No unpushed work, no leases held; no watch, no dispatch. Open runs of this lane: none.
