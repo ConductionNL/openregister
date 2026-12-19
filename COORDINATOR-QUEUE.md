@@ -24395,3 +24395,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T09:20:50Z env-portal-boards-conduction (pool cx-5) NOTE pipelinq#5361 (demo-build reporterName fix) was CONFLICTING on openapi.json (vcard wording); main merged in b635f81, taking main's wording; Portal + listener tests OK. The laptop can re-run ./demo build conduction once it merges.
 - 2026-12-19T09:21Z or-unit-U02 HALTED: no WORKER= in routine prompt (wave7/UNIT-LANE.md HALT 13 Dec); no work or leases held [skip ci]
 - 2026-12-19T09:23:28Z main-green-launchpad (pool cx-6) NOTE launchpad#4496 non-draft, ready: main CI f45cbecf (07:45Z, after .github#1116) was red only on Hydra gate-46 (one dangling @spec anchor, REQ-FPS-010 in tests/e2e/first-paint-content-shapes.spec.ts); comment-only fix. Quality Report red follows from it.
+- 2026-12-19T09:22:56Z cov-unit-n2 HALTED
