@@ -25107,3 +25107,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T19:28:26Z app-planninq (pool cx-6) READY openregister#16474 (opened as draft; complete now that nextcloud-vue#3616 exists: dashboard widget enqueues cross-app leaf bundles; unit-tested, verified on NC 35)
 - 2026-12-19T19:28:26Z app-planninq (pool cx-6) NOTE dossiq case page: planninq-projects panel shows 'Projects: nothing linked' although the leaf's scoped read returns the linked project (details in accounts/app-state/planninq.md) (unconfirmed: an API-created link did render; may be caching after the UI create)
 - 2026-12-19T19:29Z or-unit-U13 HALTED: 13 Dec halt still in wave7/UNIT-LANE.md, no WORKER= in routine trig_01ShqfsvLs1u9EZ5kyPeM8nG; no unpushed work, no leases held [skip ci]
+- 2026-12-19T19:30Z or-unit-U13 HALTED: no WORKER= in routine prompt, no work or leases held [skip ci]
