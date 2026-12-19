@@ -1,1 +1,1 @@
-2026-12-19T07:20:21Z larpinq main 80604f51 CI 50450565558 (05:45Z, before .github#1116) red only on floor: component pair 'none' plus overall 4.99->4.95 (likely the 'none' pair pulling the overall; rc/cx measured PASS with #1116). Waits on main's next full run.
+2026-12-19T09:24:47Z main's next CI run (last 80604f51 05:45Z predates .github#1116: Hydra gates all 86 PASS incl. gate-123, red only the maintainability-floor 'none' component pair + overall 4.99->4.95 that #1116 fixes); no main push since
