@@ -24651,3 +24651,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T12:43:12Z or-mod-lander HALTED (13 Dec halt, no WORKER= in routine trig_011rLbY4XmedyQb9m8hsMVEJ; no unpushed work, no leases held, nothing landed) [skip ci]
 - 2026-12-19T12:43:32Z app-dossiq (pool cx-8) READY dossiq#10034 06549d80 (non-draft, all 37 checks green, no-new-red exit 0): it clears ALL of main's Hydra reds (gate 7, gate 23 and gate 124 checked on its head with current .github main), so merging it is what turns dossiq main green.
 - 2026-12-19T12:43:32Z app-dossiq (pool cx-8) READY dossiq#10043 into feature/test-coverage (unit tests for 5 untested traits, mutation-checked, 678 tests OK locally; merge commit please)
+- 2026-12-19T12:44:41Z coordinator (pool merge) MERGED launchpad#4500@bce13ef0 integriq#4899@3159b84d portaliq#4727@a3324031 openregister#16450@aff7ff1a 

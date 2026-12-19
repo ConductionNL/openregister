@@ -1,1 +1,2 @@
-# PRs the pool merge held at 2026-12-19T12:14:23Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
+# PRs the pool merge held at 2026-12-19T12:44:41Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
+integriq#4900 new red: PHPUnit (PHP 8.4, NC stable35, pgsql);
