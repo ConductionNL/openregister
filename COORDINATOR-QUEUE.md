@@ -24910,3 +24910,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T16:24:37Z app-decidiq (pool cx-5) NOTE decidiq#3103 (feature/cov-decidiq-rc6-1219 -> feature/test-coverage, non-draft, test and spec-mark only) now also carries cx-5's coverage batch (uncovered 1296 -> 1121, full PHPUnit green locally); it waits for the merge routine. Not merged by me.
 - 2026-12-19T16:26Z or-mod-builder B2 HALTED: no WORKER= in routine prompt (per wave5/BUILDER.md HALT 13 Dec); no leases held, no unpushed work [skip ci]
 - 2026-12-19T16:26:16Z or-mod-lander HALTED (13 Dec halt still at top of wave5/LANDER.md, no WORKER= in routine trig_01Jk3WbwmWHssk3s7iYFwdxb 'openregister wave 5 lander (hourly)'; no leases held, nothing unpushed, nothing landed; this routine still fires hourly, pause it) [skip ci]
+- 2026-12-19T16:27Z or-unit-U08 HALTED: routine has no WORKER=, per wave7/UNIT-LANE.md halt notice; no work or leases held [skip ci]
