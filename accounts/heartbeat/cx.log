@@ -1742,3 +1742,4 @@
 - 2026-12-19T23:33:27Z cx-7 run-end 23m reason:context-full lanes:perf-pipelinq(done),app-hermiq
 2026-12-19T23:39:59Z cx-3 start
 2026-12-19T23:42:52Z cx-8 end app-launchpad green:yes scenarios:299->295 perf:0 sig:0
+2026-12-19T23:43:08Z cx-1 end conduction-boards-gap-1217 portaliq#4758 + pipelinq#5417 READY
