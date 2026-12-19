@@ -54,3 +54,5 @@
 2026-12-19T20:15:12Z rc-5 end app-learniq green:yes scenarios:570->562 (#3501) perf:0 sig:0
 - 2026-12-19T20:15:23Z rc-5 run-end 21m reason:context-full (large tool outputs from register JSON and phpunit traces) lanes:app-learniq
 2026-12-19T20:55:17Z rc-5 start
+2026-12-19T21:24:04Z rc-5 end app-keepiq green:yes scenarios:316->282 perf:0 (no keepiq item) sig:0 (not started)
+- 2026-12-19T21:24:04Z rc-5 run-end 28m reason:context-full (composer and terraform binary blocked here, rest of keepiq needs PHPUnit) lanes:app-keepiq
