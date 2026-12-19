@@ -1012,6 +1012,7 @@ recognised by `CalculationAnnotationValidator`.
 - **WHEN** the calculation is evaluated
 - **THEN** the operand MUST be cast to its string form before hashing
 - **AND** the result MUST be the 64-character hex SHA-256 of that string
+- @e2e exclude covered by tests/Unit/Service/Calculation/CalculationEvaluatorTest.php::testSha256StringifiesNonStringOperand (phpunit)
 
 #### Scenario: A null operand yields null, not a hash
 - **GIVEN** a calculation `{ "sha256": [ { "prop": "missingField" } ] }` whose operand resolves to `null`
@@ -1630,6 +1631,7 @@ The `CalculationEvaluator` SHALL support the operator `length` with one operand,
 #### Scenario: a schema using length validates
 - **WHEN** a schema declares a calculation whose expression uses `length`
 - **THEN** the annotation validator reports no unknown-operator error
+- @e2e exclude covered by tests/Unit/Service/Calculation/CalculationAnnotationValidatorTest.php::testLengthOpAccepted (phpunit)
 
 ## Current Implementation Status
 - **Implemented:**
