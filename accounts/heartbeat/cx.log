@@ -1538,3 +1538,5 @@
 2026-12-19T17:19:44Z cx-6 end app-humaniq green:yes(release signing red not code) scenarios:+13 perf:0 sig:0
 - 2026-12-19T17:19:44Z cx-6 run-end 26m reason:other: 45-minute mark reached after two lanes lanes:widget-chrome-1218,app-humaniq
 - 2026-12-19T17:19:55Z cx-6 CORRECTION: the run-end line above was written early (clock misread); run continues on app-humaniq
+2026-12-19T17:22:30Z cx-5 end conduction-boards-gap-1217 READY portaliq#4742 thematiq#3627, PtTickets 12/7->12/5
+- 2026-12-19T17:22:30Z cx-5 run-end 28m reason:other: lane slice done at 28m; next slice (portal lede size token) needs a style-source probe that does not fit the minutes left, notes for it written lanes:conduction-boards-gap-1217
