@@ -1,1 +1,1 @@
-2026-12-19T17:46:40Z cx-7 task 3.1 webhook + case write + comment notes + delivery dedupe + gate-122 fix pushed to integriq#4916 (813fc9fe); next 3.2 polling needs credential-broker read
+2026-12-19T18:20:59Z cx-4 3.2 polling + coverage tests + gate-122/46 fixes pushed to integriq#4916 (d6b5f4aa5); next: CI check, 4.1 outbound
