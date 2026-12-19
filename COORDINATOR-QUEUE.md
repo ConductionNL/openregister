@@ -25226,3 +25226,9 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T21:28:08Z or-mod-lander HALTED (13 Dec halt at top of wave5/LANDER.md; routine trig_0128MFyaDSB8Wqoy5NS964Tv has no WORKER=; no leases held, nothing unpushed, nothing landed) [skip ci]
 - 2026-12-19T21:29Z or-unit-U13 HALTED: no WORKER= in routine prompt (wave7 HALT 13 Dec); no unpushed work, no leases held [skip ci]
 - 2026-12-19T21:30:02Z or-unit-U13 HALTED (interfacing; 13 Dec halt still in wave7/UNIT-LANE.md, routine trig_01ShqfsvLs1u9EZ5kyPeM8nG has no WORKER=; no leases held, nothing unpushed, no work done) [skip ci]
+- 2026-12-19T21:32:14Z live-n1 HALTED (routine trig_01DX9HDH1UZbQ2xC6tx9udDU has no WORKER=; no unpushed work, no leases held; accounts/done/live-n1 exists) [skip ci]
+- 2026-12-19T21:34:04Z ovf-n1 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01CX6T9QaifAQHgqZ2KmDQzm 'cloud lane ovf-n1 :33'; no leases, nothing unpushed, no work done; this routine still fires hourly, pause it)
+- 2026-12-19T21:33:17Z perf-decidiq-d1 HALTED (13 Dec halt still in APP-LANE-START.md, no WORKER= in routine trig_01MNLwj2rWx2Ke8azpvk6pxK; perf slice DONE, no leases held, nothing unpushed)
+- 2026-12-19T21:35:47Z coordinator NOTE: the laptop coordinator session runs on account rc until Mon 21 Dec 09:00 (gm's week is used up); rounds, merges and relays continue unchanged.
+- 2026-12-19T21:36:24Z coordinator (pool merge) MERGED humaniq#1623@de427edd keepiq#2338@de1f5ff5 integriq#4919@4a81b4e0 openregister#16475@8d5e01d9 openregister#16474@c14d6101 
+- 2026-12-19T21:35:58Z or-mod-builder B3 HALTED (13 Dec halt still in wave5/BUILDER.md, no WORKER= in routine trig_01PBXdV7DrowjM28CCC2aewS; no leases held, nothing unpushed, no work done) [skip ci]
