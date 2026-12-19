@@ -1,1 +1,1 @@
-2026-12-18T16:13:12Z rc-5 cov-pw-learniq: stack up, dashboard group-menu scenarios found spec-drift (not UI-coverable); 0 scenarios, no PR; notes in app-lanes/log
+2026-12-19T06:08:38Z rc-5 cov-pw-learniq: example-sets 'path in the answer refused' + 'unknown segment refused' covered (learniq 08dfa31 on feature/test-coverage, both red under mutation). Others in example-sets are backend/occ (excluded or not UI). Untried: portal-contribution, fast-finder.

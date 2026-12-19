@@ -1,1 +1,1 @@
-2026-12-19T05:14:25Z cx-4 #3432 server group labels (78ece11, proto/3432, PR tables#100); #3433 shared columns + titles + selection options in page filter (a4be0ed, ab8f65f, PR tables#101); suite 1899 OK. Next: #3433 date presets + Playwright run, then #3445
+2026-12-19T06:29:35Z cx-6 #3433 done (date periods, 8d5823a6, PR101); #3445 partial PR119 (object table+card grid, stand-ins for NcTable/NcCard/NcPagination); #3446 partial PR120 (map, number columns; geojson left); #3447 partial PR121 (related rows list, in direction). Next: #3447 slice 2 + spec, #3446 geojson
