@@ -1,1 +1,1 @@
-2026-12-19T03:20:02Z .github#1116 (open): pipelinq#5356 (phpmd/psalm fix) only red is floor component 'none' pair
+2026-12-19T05:27:53Z .github#1116 (open, Ruben): pipelinq#5356 (psalm + schema-l10n, main's only CI reds) red only on floor component pair 'none'; with #1116 floor_check PASS
