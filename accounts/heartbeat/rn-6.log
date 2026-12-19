@@ -14,3 +14,5 @@
 - 2026-12-19T20:34:56Z rn-6 run-end 26m reason:goal-done-next-app-taken lanes:app-decidiq,app-opencatalogi
 - 2026-12-19T20:36:18Z rn-6 run-end 28m reason:other: tool clock showed 28m; two app lanes worked, remaining work needs a live stack or is spec drift lanes:app-decidiq,app-opencatalogi
 2026-12-19T21:07:27Z rn-6 start
+2026-12-19T21:26:15Z rn-6 end app-larpinq green:yes scenarios:unchanged perf:0 sig:30 units
+- 2026-12-19T21:26:15Z rn-6 run-end 20m reason:other: larpinq goal 4 batch finished and verified, next splits need new classes lanes:app-larpinq
