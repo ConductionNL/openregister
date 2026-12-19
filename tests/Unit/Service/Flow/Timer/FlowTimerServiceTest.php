@@ -717,6 +717,36 @@ class FlowTimerServiceTest extends TestCase {
 	}//end testAnExtensionRecordsItsActorReasonAndBasisAndRefusesANonPositiveAmountFirst()
 
 	/**
+	 * A rolling timer due Tuesday 25 April 2028, extended by two calendar days onto Koningsdag (Thursday 27 April), rolls to Friday 28 April.
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#scenario-an-extension-that-lands-on-koningsdag-rolls
+	 * @e2e flow-business-timers::an-extension-that-lands-on-koningsdag-rolls
+	 *
+	 * @return void
+	 */
+	public function testAnExtensionThatLandsOnKoningsdagRolls(): void {
+		$this->task();
+		$start = $this->at('2028-02-29 09:00');
+		$timer = $this->service->arm(
+			config: $this->config(['sla' => ['value' => 56, 'unit' => 'calendarDays', 'rollToWorkingDay' => 'next'], 'anchorEventAt' => $start]),
+			act: FlowTimerAct::of(actor: 'alice', now: $start)
+		);
+		self::assertSame('2028-04-25 09:00 Tuesday', $timer->getFireAt()->setTimezone($this->tz)->format('Y-m-d H:i l'));
+		$uuid = (string)$timer->getUuid();
+
+		$extended = $this->service->extend(
+			request: new TimerExtensionRequest(uuid: $uuid, amount: 2, unit: 'calendarDays', rationale: 'Verdaging'),
+			act: new FlowTimerAct(actor: 'carol', now: $start->modify('+1 day'))
+		);
+
+		self::assertSame('2028-04-28 09:00 Friday', $extended->getFireAt()->setTimezone($this->tz)->format('Y-m-d H:i l'));
+		$event = $this->service->history(uuid: $uuid)[1];
+		self::assertSame(FlowTimerEvent::TYPE_EXTENDED, $event->getType());
+		self::assertSame('2028-04-27', $event->getUnrolledAt()->setTimezone($this->tz)->format('Y-m-d'));
+		$this->assertInvariants($extended);
+	}//end testAnExtensionThatLandsOnKoningsdagRolls()
+
+	/**
 	 * @spec openspec/specs/flow-business-timers/spec.md#extending-after-expiry-is-refused
 	 *
 	 * @return void

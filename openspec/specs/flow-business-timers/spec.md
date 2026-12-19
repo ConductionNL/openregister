@@ -122,6 +122,7 @@ constraint SHALL be evaluated against the rolled moment.
 - **GIVEN** an armed timer with `rollToWorkingDay: next` extended by two calendar days onto 27 April
 - **WHEN** the extension is granted
 - **THEN** the new `fire_at` is 28 April and the `extended` event carries `unrolledAt` 27 April
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/FlowTimerServiceTest.php::testAnExtensionThatLandsOnKoningsdagRolls (phpunit)
 
 ### Requirement: A business timer is durable, subject-bound and cancelled by completion
 

@@ -573,6 +573,34 @@
             "created": "2026-09-04T09:00:00+02:00"
         }
     ],
+    "testAnExtensionThatLandsOnKoningsdagRolls ": [
+        {
+            "timer": 0,
+            "type": "armed",
+            "actor": "alice",
+            "reason": "Armed from anchor 2028-02-29T09:00:00+01:00.",
+            "priorFireAt": null,
+            "newFireAt": "2028-04-25T09:00:00+02:00",
+            "daysImpact": "NULL",
+            "basis": null,
+            "unrolledAt": null,
+            "rolledBy": null,
+            "created": "2028-02-29T09:00:00+01:00"
+        },
+        {
+            "timer": 0,
+            "type": "extended",
+            "actor": "carol",
+            "reason": "Verdaging (+2 calendarDays)",
+            "priorFireAt": "2028-04-25T09:00:00+02:00",
+            "newFireAt": "2028-04-28T09:00:00+02:00",
+            "daysImpact": "2.0",
+            "basis": "Awb 4:14",
+            "unrolledAt": "2028-04-27T09:00:00+02:00",
+            "rolledBy": "Koningsdag",
+            "created": "2028-03-01T09:00:00+01:00"
+        }
+    ],
     "testAnUnknownCalendarIsRefusedNotDowngraded ": [],
     "testAnchorDatesArriveAsStringsOrDateTimesAndBadOnesAreNamed ": [
         {
