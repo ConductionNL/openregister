@@ -1376,3 +1376,4 @@
 2026-12-19T11:28:41Z cx-5 end main-green-openregister ECL 6->3 (+Aggregation step) on side branch, awaiting #16444 CI before push
 2026-12-19T11:29:04Z cx-5 end red-pr-c fixed 0, closed 0, withdrawn 0 (no held PRs in group)
 2026-12-19T11:32:57Z cx-2 start
+2026-12-19T11:33:22Z cx-5 end main-green-openregister ECL 6->2 on side branch 86f81b27 (#16444 CI still running, not pushed to PR)
