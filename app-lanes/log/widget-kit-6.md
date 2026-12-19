@@ -64,3 +64,4 @@
 - 2026-12-12T19:10:51Z coordinator merged nextcloud-vue#3542 (validateManifest warns on duplicate grid ids). Still queued: #3543
 - 2026-12-12T19:11:09Z coordinator merged nextcloud-vue#3543 (CnObjectListWidget editableWhen/lockedNote). All PRs of this run settled. NEXT: pipelinq quote-lines editableWhen + lockedNote once the next -dev is out (plan in queue)
 - 2026-12-19T09:38:56Z HALTED (13 Dec halt; no WORKER= in routine). Nothing unpushed, no leases held.
+- 2026-12-19T10:39:02Z HALTED again (13 Dec halt still on; no WORKER= in routine). Nothing unpushed, no leases held.
