@@ -1,0 +1,1 @@
+2026-12-19T08:38:38Z cx-1: archiefmeta#24 (draft, base development, 437fa1f1): both patches proven live on NC 35.0.4 + MinIO, stock vs patched as expected in all cases, unit tests green (run 50465998118); no patch defect
