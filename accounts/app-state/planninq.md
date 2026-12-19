@@ -65,3 +65,8 @@ Not started.
 ## 2026-12-19T21:33:18Z rn-8 (opus), short check
 - Main aad1429a: all checks success/skipped except 'unstable / release failure' (central branch-model config, known). #1692 mergeable=clean, non-draft, waits on a merge. #1693 (draft) still waits on openregister#16474 (open, ready) and nextcloud-vue#3616 (open).
 - No code: the 6 uncovered left all need a multi-app or Postgres stack (see cx-6 19:28Z). Next owner with a full run: rerun cx-6's case-bridge draft with a reload/longer poll (dossiq on the stack).
+
+## 2026-12-19T22:26:33Z rn-8 (opus, perf-planninq)
+- Goal 3: ticked the last open planninq PERF-HANDOFF item (planninq#1509 merged). New lever built: planninq#1694 (non-draft, feature/perf-planninq-lazy-registry-1219 -> feature/performance): lazy registry, planninq-main.js 4,161,396 -> 2,699,412 B (-35.1%), vitest 3821 green, registryEntry.spec.js runs each loader (mutation-checked). Not clicked through live.
+- Note: feature/performance is 123 commits behind main (8ee7334f vs aad1429a); the coordinator syncs it.
+- Left for perf: planninq-settings.js 2.3 MB (single admin root, no registry split possible there); planninq-cn-icons-mdi.js 2.9 MB is already a separate chunk.
