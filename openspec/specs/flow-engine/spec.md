@@ -1925,6 +1925,7 @@ rules use each named condition.
 - **GIVEN** two named conditions that reference each other
 - **WHEN** the schema is saved
 - **THEN** the save fails naming both conditions
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:Db\SchemaMapper\NamedConditionCheckTest::testACycleIsRefusedNamingBothConditions
 
 #### Scenario: an unresolvable reference refuses rather than passes
 
@@ -1939,6 +1940,7 @@ rules use each named condition.
 - **GIVEN** a named condition used by three rules
 - **WHEN** the inventory for the schema is read
 - **THEN** the three rules are listed against that condition
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:Rules\RuleInventoryNamedConditionsTest::testTheInventorySaysWhoUsesIt
 
 ### Requirement: A condition may read the value before the write and the value after it (REQ-RCT-002)
 
