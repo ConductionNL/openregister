@@ -112,6 +112,21 @@
             "created": "2026-09-26T09:00:00+02:00"
         }
     ],
+    "testALateEveningAnchorCountsFromTheLocalDate ": [
+        {
+            "timer": 0,
+            "type": "armed",
+            "actor": "alice",
+            "reason": "Armed from anchor 2027-03-12T23:30:00+01:00.",
+            "priorFireAt": null,
+            "newFireAt": "2027-03-15T23:30:00+01:00",
+            "daysImpact": "NULL",
+            "basis": null,
+            "unrolledAt": null,
+            "rolledBy": null,
+            "created": "2027-03-12T23:30:00+01:00"
+        }
+    ],
     "testAMapperHandingBackAClosedTimerIsSkippedDefensively ": [],
     "testAMovedAnchorSupersedesTheTimerAndInheritsOnlyTheRungsStillInThePast ": [
         {

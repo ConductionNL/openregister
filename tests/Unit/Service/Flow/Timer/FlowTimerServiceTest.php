@@ -457,6 +457,24 @@ class FlowTimerServiceTest extends TestCase {
 		self::assertNull($timer->getUnrolledAt());
 	}//end testTheSameTermWithoutTheRollKeepsEasterMonday()
 
+	/**
+	 * One business day from Friday 12 March 2027 at 23:30 in Amsterdam (22:30Z) ends Monday 23:30, not Sunday.
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#scenario-a-late-evening-anchor-counts-from-the-right-date
+	 * @e2e flow-business-timers::a-late-evening-anchor-counts-from-the-right-date
+	 *
+	 * @return void
+	 */
+	public function testALateEveningAnchorCountsFromTheLocalDate(): void {
+		$anchor = new DateTimeImmutable('2027-03-12T23:30:00+01:00');
+		$timer  = $this->service->arm(
+			config: $this->config(['sla' => ['value' => 1, 'unit' => 'businessDays'], 'anchorEventAt' => $anchor, 'ladder' => null]),
+			act: FlowTimerAct::of(actor: 'alice', now: $anchor)
+		);
+
+		self::assertSame('2027-03-15T23:30:00+01:00 Monday', $timer->getFireAt()->setTimezone($this->tz)->format('Y-m-d\TH:i:sP l'));
+	}//end testALateEveningAnchorCountsFromTheLocalDate()
+
 	public function testArmStoresTheAnchorAndProjectsOntoTheTask(): void {
 		$this->task();
 		$timer = $this->service->arm(config: $this->config(), act: FlowTimerAct::of(actor: 'alice', now: $this->at('2026-09-01 09:00')));

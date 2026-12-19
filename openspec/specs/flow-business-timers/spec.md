@@ -640,6 +640,7 @@ use `Europe/Amsterdam`.
 - **GIVEN** a `1 businessDays` budget anchored at 2027-03-12T23:30:00+01:00, a Friday in Amsterdam, on `nl-national`
 - **WHEN** the timer is armed
 - **THEN** `fire_at` is Monday 2027-03-15T23:30:00+01:00 and not Sunday, which is what the UTC date 2027-03-12T22:30Z plus one walked day would give
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/FlowTimerServiceTest.php::testALateEveningAnchorCountsFromTheLocalDate (phpunit)
 
 #### Scenario: an unknown zone is refused
 
