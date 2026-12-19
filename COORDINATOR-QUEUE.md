@@ -25186,3 +25186,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T20:39:03Z widget-kit-6 HALTED (routine trig_01WiZbyq8irhWJshoswGvLYM, no WORKER=; no leases held, nothing unpushed; still fires hourly, pause it)
 - 2026-12-19T20:38Z or-unit-U09 HALTED: no WORKER= in prompt, no unpushed work, no leases held [skip ci]
 - 2026-12-19T20:42Z or-unit-U14 interfacing: HALTED (no WORKER= in routine prompt; no unpushed work, no leases held) [skip ci]
+- 2026-12-19T20:43Z or-mod-lander HALTED (routine trig_011rLbY4XmedyQb9m8hsMVEJ, no WORKER=; no leases held, nothing unpushed) [skip ci]
