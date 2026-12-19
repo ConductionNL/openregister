@@ -1,1 +1,1 @@
-2026-12-19T01:57:38Z rc-8 thematiq#3588 READY e8ac02f8 (Header 7->6, FilesGrid tile text); FilesList/SignIn next
+2026-12-19T02:09:20Z rc-6 no code change; FilesList flags need live-DOM inspection (see lastrun-notes)
