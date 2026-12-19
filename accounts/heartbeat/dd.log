@@ -34,3 +34,5 @@
 2026-12-19T22:48:48Z dd-6 start
 2026-12-19T22:50:29Z dd-3 end app-buildiq green:yes scenarios:179->154 (with rn-7) perf:0 sig:9 units (#2522)
 - 2026-12-19T22:50:41Z dd-3 run-end 23m reason:context-full (one long buildiq pass: coverage links + new tests, SIG PR #2522; lease collision with rn-7 resolved) lanes:app-buildiq
+2026-12-19T22:51:19Z dd-4 end conduction-boards-gap-1217 portaliq#4752 READY (greeting eyebrow + figure tokens)
+- 2026-12-19T22:51:19Z dd-4 run-end 35m reason:other: one lane pass to a READY PR (portaliq#4752); ~10m left does not fit another app-lane setup (clone + composer + npm) lanes:conduction-boards-gap-1217
