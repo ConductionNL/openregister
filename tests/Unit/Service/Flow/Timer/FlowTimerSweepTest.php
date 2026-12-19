@@ -130,6 +130,10 @@ class FlowTimerSweepTest extends TestCase {
 		self::assertSame(0, $result['errors']);
 	}//end testCountsReportWorkNotReadsAndTruncationIsVisible()
 
+	/**
+	 * @spec openspec/specs/flow-business-timers/spec.md#scenario-a-suspended-term-is-not-overdue
+	 * @e2e flow-business-timers::a-suspended-term-is-not-overdue
+	 */
 	public function testASuspendedTimerIsNeverSelected(): void {
 		$this->seed('s-1', 'expiry', '2026-08-30 00:00:00', '2026-08-30 00:00:00', FlowTimer::STATE_SUSPENDED);
 		$this->service->expects(self::never())->method('fireExpiry');

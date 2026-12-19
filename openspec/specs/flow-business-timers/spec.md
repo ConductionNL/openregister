@@ -293,6 +293,7 @@ that has to be evidenced.
 - **WHEN** the sweep runs and the subject is listed
 - **THEN** the timer MUST NOT fire
 - **AND** the subject MUST NOT be reported as overdue
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/FlowTimerSweepTest.php::testASuspendedTimerIsNeverSelected and tests/Unit/Service/Flow/Timer/FlowTimerScopeDescribeTest.php::testASuspendedTimerIsNotOverdue (phpunit)
 
 #### Scenario: Suspension is evidenced
 
