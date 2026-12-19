@@ -83,3 +83,6 @@
 - Candidate finder that worked: token-Jaccard >= 0.3 of scenario title vs test method name (all uncovered scenarios of a spec list), then show THEN next to the test body. Roughly 1 in 6 is a full match now. Still partial: retired opt-out schema (repair step not asserted), rotated key (seam read only), script credential (header the script adds), fixed-filter id fetch (guard unit only).
 - Setup trap: composer-local route needs phpstan removed from BOTH composer-local.json and composer-local.lock (python json edit), then --prefer-dist.
 - Goals 3 and 4 not started by me.
+
+2026-12-19T22:28:08Z rn-7 (opus) perf-integriq
+- Goal 3 perf: integriq#4921 (feature/perf-setup-status-initial-state -> feature/performance, non-draft): SetupStatusInitialStateListener carries setup_status for admins; /api/setup/status leaves every admin page. Re-measured all main pages (numbers in PERF-HANDOFF); remaining boot-wave lever is nextcloud-vue (cn_saved_view_menu preference preload), added as a new PERF-HANDOFF item.
