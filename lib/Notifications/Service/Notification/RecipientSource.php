@@ -46,4 +46,29 @@ final class RecipientSource {
 		public readonly ?string $actorUid = null,
 	) {
 	}//end __construct()
+
+	/**
+	 * Drop the user who caused the event from one entry's uids when the entry asks for it.
+	 *
+	 * Opt-in per entry with `excludeActor: true`: "assigned to you" should not
+	 * reach the person who assigned the task to themselves. Only that entry
+	 * loses the actor; another entry of the same rule that also reaches them
+	 * still does. Without a known actor (a background sweep, an anonymous
+	 * write) nothing is dropped.
+	 *
+	 * @param array<string, mixed> $entry The recipients entry.
+	 * @param array<int, string>   $uids  The uids the entry resolved to.
+	 *
+	 * @return array<int, string>
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-recipient-entry-may-leave-out-the-user-who-caused-the-event
+	 */
+	public function withoutActor(array $entry, array $uids): array {
+		if (($entry['excludeActor'] ?? false) !== true || $this->actorUid === null || $this->actorUid === '') {
+			return $uids;
+		}
+
+		$actorUid = $this->actorUid;
+		return array_values(array_filter($uids, static fn (string $uid): bool => $uid !== $actorUid));
+	}//end withoutActor()
 }//end class
