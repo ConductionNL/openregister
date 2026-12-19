@@ -1240,3 +1240,4 @@
 2026-12-19T08:16:46Z cx-5 end main-green-decidiq verified main+#3069 green locally; waits on merge of decidiq#3069
 2026-12-19T08:16:56Z cx-3 end main-green-portaliq portaliq#4717 ready (phpmd red from #4714 fixed)
 2026-12-19T08:22:10Z cx-5 end main-green-buildiq floor fix pushed to buildiq#2482
+2026-12-19T08:17:31Z cx-3 run end: 3 lanes (portaliq#4716 ready, main-green-stackiq finished, portaliq#4717 ready); buildiq lease lost to cx-5
