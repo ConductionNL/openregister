@@ -14,3 +14,9 @@ Goal 2, coverage: filinq#2948 (feature/cov-consent-management-1219 -> feature/te
 - Weak tests: EmlPdfAssemblyServiceTest only asserts %PDF output. Add content assertions, then mark the 15 EML assembly scenarios of pdf-conversion.
 - Next specs by uncovered count: anonymization 68, document-creatie-sjablonen 34, template-management 29, document-signing 27, document-register 26, filinq-mcp-surface 25.
 - Tools: hydra check_e2e_coverage.py --mode report lists the uncovered scenarios. Dev vendor: ~/st/bin/composer-cloud.sh works.
+
+## 2026-12-19T13:25:53Z rc-5
+- filinq#2949 (feature/cov-rc5-filinq-1219 -> feature/test-coverage) MERGED: 4 template-management scenarios linked to tests/unit/Service/TemplateServiceLockTest.php, each mutation-checked. Checker on the base: 720 -> 716 (does not include #2948).
+- filinq#2948 (cx-1's, 42 scenarios) is STILL NOT MERGED: my merge call was also refused by the auto mode classifier (it is another worker's PR). It is clean and non-draft; Ruben or the laptop round merges it with a merge commit.
+- Not marked on purpose: anonymisation-prohibition-gate "a policy admin"/"an editor without the role" (tests only cover the authority check, not the audit entry or the rejected list); template-management "Duplicate does not copy lock or version history" (version history half not asserted).
+- Next specs with tests that look 1:1: document-signing, document-register, anonymization (68, start with tests/unit/Service/Anonymi*), filinq-mcp-surface (McpSurfaceTest).
