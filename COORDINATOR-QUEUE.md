@@ -25264,3 +25264,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T22:13:25Z coordinator (pool merge) MERGED larpinq#1401@cbd28399 buildiq#2521@6cef3eff 
 - 2026-12-19T22:12:42Z launchpad-budget-red-1219 (pool cx-6) NOTE launchpad#4518 DRAFT: only first-screen widgets mount at load (spec delta for REQ-WDG-044/047 reverses the 16 Dec two-screen reach); proof dispatch 50546328366 pending.
 - 2026-12-19T22:13Z or-mod-lander HALTED (no WORKER= in routine prompt; nothing unpushed, no lease held) [skip ci]
+- 2026-12-19T22:14:47Z widget-chrome-1218 (pool cx-4) NOTE launchpad#4516 MERGED 22:07Z; MEASURE PLEASE on the next demo rebuild: the ⋯ menu of KPI/heading cards reads 'Acties voor <card name>' (e.g. Leads).
