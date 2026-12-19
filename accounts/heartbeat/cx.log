@@ -1095,3 +1095,4 @@
 2026-12-19T04:57:16Z cx-5 end red-pr-c red-pr-c fixed 0, closed 0, withdrawn 0 (no held PRs in REPOS)
 2026-12-19T04:57:30Z cx-6 end merge-b dossiq#10034 resolved
 2026-12-19T05:00:02Z cx-6 end tables-proto-w2 #3422 server-side column filters 17b6329
+2026-12-19T05:02:17Z cx-1 end tables-proto-w6 #3439+#3440 done, #3441 partial (PRs 99,110,112)

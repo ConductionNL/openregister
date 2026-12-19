@@ -1,1 +1,1 @@
-2026-12-19T03:52:53Z rc-8 #3439 surveyed only (no code, end of run). Next slice: GET /api/2/{nodeCollection}/{nodeId}/rows/{rowId}/audit in RowOCSController beside getRow (line ~243, same RequirePermission READ + ApiRoute), service reads RowAuditEntryMapper by row id and drops changes for columns the view does not show; then repair step, transaction, OpenAPI, psalm, live check
+2026-12-19T05:02:17Z cx-1 #3439 done (both slices, PR 99), #3440 done (PR 110), #3441 partial: API, picker, renderer, object shape (PR 112); next: #3441 kinds setting + Playwright spec, then #3442
