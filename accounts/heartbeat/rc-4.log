@@ -32,3 +32,4 @@
 2026-12-19T05:50:10Z rc-4 start
 2026-12-19T06:04:36Z rc-4 end cov-pw-buildiq 1 scenario pushed (f9ef26b)
 2026-12-19T10:50:22Z rc-4 start
+2026-12-19T11:22:20Z rc-4 end cov-pw-hermiq +11 playwright scenarios, hermiq#2477 #2478 merged
