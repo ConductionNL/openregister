@@ -1,1 +1,1 @@
-2026-12-19T04:46:34Z rc-7 #3466 partial: live check of both route forms (owner 200, no-access 404, same record), no code; left: deprecation, frontend routes, capabilities, read-only reader; draft ConductionNL/tables#108
+2026-12-19T05:14:25Z cx-2 #3466 partial: read-only reader live check on both route forms (reads 200, writes 403), #3465 rename migration ran on a populated DB; left: deprecation, frontend routes, capabilities

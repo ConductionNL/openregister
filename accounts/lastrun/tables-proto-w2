@@ -1,1 +1,1 @@
-2026-12-19T05:00:02Z cx-6 #3422 column filters sent to the rows listing (17b6329); partial: NcTable/NcPagination copies, Playwright, live check left
+2026-12-19T05:19:01Z cx-4 #3422 fixtures for pageSize fixed (301571e, suite 1860 OK), live check 25/page + screenshots (449a0bb); found duplicate inner pager (1/1, 100) clipped at 360px. Next: NcTable/NcPagination copies

@@ -1,1 +1,1 @@
-2026-12-19T03:19:23Z rc-8 re-measured: passes floor under #1116 (5.20), only 'none' red; lint clean; waits .github#1116
+2026-12-19T05:25:26Z cx-6 main 5542fb00 red only on Hydra maintainability-floor (5.11->4.80, the one-component counting); waits .github#1116 (open, not merged)

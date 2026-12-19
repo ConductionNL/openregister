@@ -1,1 +1,1 @@
-2026-12-19T04:50:59Z rc-4 no push (CI on #16438 just restarted); released lane
+2026-12-19T05:26:40Z cx-5 #16438 a4ce9f71: component-map red fixed, BooleanArgumentFlag 60->56 (4 fixed); phpmd ~1026 structural left, 49 BooleanArgumentFlag on Kernel contracts

@@ -42,3 +42,6 @@ Stack recipe: cp -a /opt/nextcloud-35, composer-cloud.sh for openregister, integ
 
 ## 2026-12-18T12:49:54Z rc-1
 No test added. flow-orchestration "a branch target is picked from the flow's own steps" and "the step-list editor adds a step with a typed config picker" describe the retired step-row editor: nextcloud-vue's flow detail has no nextStepOrder/config-ref picker any more (branches are graph edges), so the spec text is stale and needs a spec fix, not a test. Open flow UI left: suspended run shown as awaiting action (needs an approval node seeded; sandbox stack in cov-pw-integriq-2.md 12:5xZ rc-1 note works on PG + cron loop).
+
+## 2026-12-19T05:18:43Z rc-6 (2nd lane run)
+integriq#4897 merged into feature/test-coverage: source-management::{sources-list-page-mounts-and-shows-content, add-source-button-opens-the-creation-modal, source-logs-sub-page-mounts}; green x2, list+logs red under a manifest mutation (rebuilt, restored). Found stale: flow-orchestration "a branch target is picked from the flow own steps" (no step-order picker exists any more: graph model with edges); needs a spec rewrite, not a test. Left in integriq: other source-management UI-free scenarios are API/seed ones (belong to Newman/phpunit), flow-orchestration typed picker + suspended run.

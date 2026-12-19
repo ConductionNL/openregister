@@ -1096,3 +1096,32 @@
 2026-12-19T04:57:30Z cx-6 end merge-b dossiq#10034 resolved
 2026-12-19T05:00:02Z cx-6 end tables-proto-w2 #3422 server-side column filters 17b6329
 2026-12-19T05:02:17Z cx-1 end tables-proto-w6 #3439+#3440 done, #3441 partial (PRs 99,110,112)
+2026-12-19T05:04:35Z cx-1 end tables-proto-w3 #3426 slice 1 finished (types, suite green, 3862a22)
+2026-12-19T05:05:02Z cx-3 end env-portal-boards-conduction portaliq#4708 +table sub-line +choice filters (READY)
+2026-12-19T05:05:56Z cx-3 end coordinator decided 1, accounts unchanged
+2026-12-19T05:09:28Z cx-6 end tables-proto-w8 #3451 menu import 4d773a0
+2026-12-19T05:09:53Z cx-6 end red-pr-a fixed 0, closed 0, withdrawn 0
+2026-12-19T05:10:25Z cx-7 start
+2026-12-19T05:10:50Z cx-2 end tables-proto-w7 #3443 #3444 #3449 done (tables#102, #111, #113 drafts); next #3453
+2026-12-19T05:11:50Z cx-2 end tables-proto-w11 #3475 sharee check + naming clash with #3449 noted
+2026-12-19T05:11:50Z cx-2 run end: tables-proto-w7 #3443 #3444 #3449 done (ConductionNL/tables#102 #111 #113 drafts), red-pr-a nothing held, tables-proto-w11 #3475 sharee check; no leases held
+2026-12-19T05:12:09Z cx-5 end main-green-openregister #16438 3dd8cae8 component-map fix + 2 BooleanArgumentFlag
+2026-12-19T05:13:33Z cx-2 end tables-proto-w1 #3420 reader check, 500 without baseNodeType noted
+2026-12-19T05:14:25Z cx-2 end tables-proto-w9 #3466 reader check both forms
+2026-12-19T05:14:25Z cx-2 run end: tables-proto-w7 #3443 #3444 #3449 done (tables#102 #111 #113), reader checks on #3475 #3420 #3466 (w11 w1 w9), red-pr-a nothing held; no leases held
+2026-12-19T05:14:25Z cx-4 end tables-proto-w4 #3432 server group labels (78ece11, proto/3432, PR tables#100); #3433 shared columns + titles + selection options in page filter (a4be0ed, ab8f65f, PR tables#101); suite 1899 OK. Next: #3433 date presets + Playwright run, then #3445
+2026-12-19T05:14:42Z cx-4 start
+2026-12-19T05:15:41Z cx-8 start (re-logged; lease tables-proto-w6)
+2026-12-19T05:16:26Z cx-3 end tables-proto-w10 #3468 partial (+delete-transaction, +change note)
+2026-12-19T05:16:26Z cx-3 run end: portaliq#4708 READY 6080f93 (table sub-line + choice filters), coordinator decided 1, tables#94 +2 commits (#3468); no leases held
+2026-12-19T05:19:01Z cx-4 end tables-proto-w2 #3422 fixtures for pageSize fixed (301571e, suite 1860 OK), live check 25/page + screenshots (449a0bb); found duplicate inner pager (1/1, 100) clipped at 360px. Next: NcTable/NcPagination copies
+2026-12-19T05:20:46Z cx-7 end tables-proto-w5 #3435 slice 2 built, fork push refused, not pushed
+2026-12-19T05:21:01Z cx-7 start (2nd lane)
+2026-12-19T05:24:28Z cx-6 end env-portal-boards-conduction portaliq#4708 export 3db9a28d
+2026-12-19T05:25:26Z cx-6 end main-green-thematiq waits .github#1116; run done (merge-c, merge-b, tables-proto-w2, tables-proto-w8, red-pr-a, env-portal-boards-conduction, HEXWAVE-FADE)
+2026-12-19T05:25:50Z cx-1 start
+2026-12-19T05:26:40Z cx-5 end main-green-openregister #16438 a4ce9f71 BooleanArgumentFlag 60->56 + component-map
+2026-12-19T05:26:55Z cx-5 run end: merge-a (hermiq#2469 risky fix), red-pr-c (nothing held), main-green-openregister x2 (#16438 a4ce9f71); stopped before tables-proto-w9 (12 min left, fork stack setup alone exceeds it)
+2026-12-19T05:27:53Z cx-1 end main-green-pipelinq #5356 floor PASS with .github#1116, waits on it
+2026-12-19T05:29:04Z cx-1 end main-green-learniq main floor PASS with .github#1116, waits on it
+2026-12-19T05:29:16Z cx-7 end unit-lane-u13-interfacing PR 16441 merged (MagicSearchHandler 14 -> 4 params)
