@@ -1,1 +1,1 @@
-2026-12-19T04:45:18Z rc-7 #3420 partial: live check found and fixed 2 defects (every row read 500 once json type registered: cell table by type; object value 500 + orphan row), tests 3+3 green, owner/no-access API checked; UI, read-only reader, import/export left; draft ConductionNL/tables#107
+2026-12-19T05:13:33Z cx-2 #3420 partial: read-only reader live check done (read 200, writes 403); found 500 when baseNodeType is left out of POST /api/2/columns/json; left: UI, import/export

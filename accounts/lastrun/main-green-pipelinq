@@ -1,1 +1,1 @@
-2026-12-19T03:20:02Z rc-8 pipelinq#5356 only floor 'none' pair red; waits .github#1116
+2026-12-19T05:27:53Z cx-1 pipelinq#5356 floor_check with .github#1116 PASS (overall 4.70/4.00, components 5.50); only waits .github#1116
