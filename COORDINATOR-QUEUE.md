@@ -24224,5 +24224,6 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T04:35:31Z env-portal-boards-conduction (pool cx-8) NOTE portaliq#4708 now 56f3bbe: check:schema-l10n was red on 60517ed (new register description uncovered); added en/nl catalogue key, check:schema-l10n 0 uncovered locally. Still READY.
 - 2026-12-19T04:43:55Z env-portal-boards-conduction (pool cx-8) NOTE portaliq#4708 now b9c2e8e: gate-122 flagged ticketList/applyCollection grown past 15 NLOC / McCabe 5; split out (lizard: 13/4 and 14/5). Tests, phpcs, eslint green locally. Still READY.
 - 2026-12-19T04:36:01Z or-mod-builder HALTED (wave 5 builder 3 trig_016umqamqkfC537m6TgZ6jaU: 13 Dec HALT in BUILDER.md, no WORKER=; no unpushed work, no leases held, nothing picked) [skip ci]
+- 2026-12-19T04:44:59Z env-portal-boards-conduction (pool cx-8) READY stackiq#2840: portaliq#4705 (chip render) merged 04:44Z, so the Status chip config can go.
 - 2026-12-19T04:44:56Z coordinator (pool merge) MERGED portaliq#4705@f1d1b663 dossiq#10038@07b9569b 
 - 2026-12-19T04:45:11Z main-green-dossiq (pool cx-1) NOTE dossiq#10038 merged (gate 46 + gate 23 rule 4 + main's PHPUnit risky test). Left on dossiq main: gate 7 (.github#1118), gate 23 x2 (QUESTION + .github#1138), gate 124 (#10037).
