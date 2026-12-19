@@ -1,1 +1,1 @@
-2026-12-19T13:36:02Z cx-5 coverage: 5 PRs into feature/test-coverage merged (#5379-#5383), gate uncovered 3067->2778, ~30 new PHPUnit tests; main green
+2026-12-19T14:23:13Z cx-6 coverage: #5384-#5388 merged into feature/test-coverage, 85 scenarios, gate uncovered 2778->2693; main green
