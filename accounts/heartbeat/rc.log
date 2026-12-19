@@ -748,3 +748,4 @@
 2026-12-19T04:16:00Z rc-8 start
 2026-12-19T04:41:37Z rc-3 start
 2026-12-19T04:42:28Z rc-3 end cov-newman-1 no change, waiting file written (larpinq depth needs stack)
+2026-12-19T04:42:28Z rc-7 end tables-proto-w11 #3475 partial: import repoint, links-page reader view + editor, live check + screenshots (ConductionNL/tables#106 draft); other page types left
