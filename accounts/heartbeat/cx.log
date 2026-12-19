@@ -1592,3 +1592,5 @@
 - 2026-12-19T18:58:49Z cx-7 run-end 51m reason:goal-done-time-used lanes:hub-pipelinq-conduction-crm-1219
 2026-12-19T19:03:40Z cx-2 end app-humaniq green:yes(Release signing-secret red is not code) scenarios:covered 623->472 uncovered perf:0 sig:0
 - 2026-12-19T19:03:40Z cx-2 run-end 31m reason:context-full lanes:app-humaniq
+2026-12-19T19:04:24Z cx-3 end app-buildiq green:yes scenarios:covered uncovered 459->334 perf:0 sig:0
+- 2026-12-19T19:04:24Z cx-3 run-end 24m reason:other: buildiq coverage batch pushed and state written; most of what is left needs Playwright/view tests or coordinator spec decisions, and this session's context is heavy after ~70 tool calls, so a fresh run is better placed than a 15-minute setup of a new app lane lanes:app-buildiq
