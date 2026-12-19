@@ -1040,7 +1040,9 @@
 2026-12-19T03:40:28Z cx-3 start
 2026-12-19T03:41:32Z cx-1 end main-green-dossiq #10038 READY gate46 0 + gate23 rule4; .github#1138
 2026-12-19T03:42:02Z cx-1 start env-portal-boards-commonground
+2026-12-19T03:52:15Z cx-7 end tables-proto-w11 #3475 import of links pages pushed 03e73a9; run ends
 2026-12-19T03:46:03Z cx-8 end env-portal-boards-conduction portaliq#4705 READY, stackiq#2840 draft (after #4705)
 2026-12-19T03:47:03Z cx-4 start
 2026-12-19T03:46:55Z cx-8 end tables-proto-w5 #3435 frontend plan written, no code
 2026-12-19T03:51:01Z cx-3 end main-green-decidiq #3069 gate-122 already fixed by cx-8 (verified), waits CI
+2026-12-19T03:52:08Z cx-3 end red-pr-b fixed 0, closed 0, withdrawn 0 (pipelinq holds wait .github#1116)
