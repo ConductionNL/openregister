@@ -62,3 +62,8 @@
 - Reverted (phpmd ExcessiveClassComplexity 50 / TooManyMethods 25 when a method is added): CitizenCollectionService, WooCategoryRegistry, ChangesService. Check phpmd on the whole class after each split.
 - Trap: the unit bootstrap loads a sibling ../openregister checkout. In a cloud session /home/user/openregister is the session repo, so SettingsServiceTest/SettingsReadGoldenTest fail with 'Unknown named parameter $_rbac' there and pass without the sibling. Environmental, not a red.
 - Next: more 18-26 NLOC methods (lizard lib -l php, filter NLOC 18-26, CCN<=3), avoid classes near the phpmd limits.
+
+## 2026-12-19T20:34:56Z rn-6 (app-opencatalogi, tenth run)
+- Goal 4: pushed 7206202 onto opencatalogi#3803 (feature/refactor-oc-php-unit-size-20261219): SubjectSearch::search 19 -> under 15 lines, subjectResult split (new helpers queryOf, listed, asArray, themePair, subjectEntry). Subject unit tests 11 green, phpcs/phpmd/lizard clean on the file.
+- Reverted a split of ErrorReportIntake::submit: any new method pushes that class over phpmd ExcessiveClassComplexity 50 (it sits at 49). Candidates with phpmd headroom: SubjectPublications (6 methods: envelope, publicSearch), BroadcastWebhook::template/status, RedactedTextLayer, PdfTitleUpdate::append (15 methods). Skip migrations (Version6*::changeSchema).
+- Sandbox: composer-local install in ~/oc took about 8 min with a warm cache; phpunit bootstrap works without the sibling openregister checkout here.
