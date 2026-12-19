@@ -1722,3 +1722,5 @@
 2026-12-19T22:58:20Z cx-1 end perf-planninq items 0/0 (none open)
 2026-12-19T22:59:07Z cx-1 end app-humaniq green:yes(release secret only) scenarios:- perf:0 sig:0
 2026-12-19T22:59:22Z cx-1 run-end 34m
+2026-12-19T23:10:15Z cx-2 end app-decidiq green:yes scenarios:unchanged perf:0 sig:86 units (33 commits on decidiq#3105)
+- 2026-12-19T23:10:15Z cx-2 run-end 38m reason:other: SIG batch on decidiq pushed and verified, context large lanes:app-decidiq
