@@ -39,3 +39,4 @@
 2026-12-19T13:22:42Z rn-6 start (second lane)
 2026-12-19T13:23:06Z rn-6 start app-larpinq
 2026-12-19T13:27:51Z rn-6 end app-larpinq green:no (floor gate waits .github#1116) scenarios:covered 147->135 perf:0 sig:0
+2026-12-19T13:28:02Z rn-6 start app-humaniq
