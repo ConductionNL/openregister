@@ -256,15 +256,16 @@ final class DecisionMetadataRules {
 	 * capacity applied, who confirmed it and when. Confirming the capacity that
 	 * is already applied changes nothing, so the first confirmation is kept.
 	 *
-	 * @param EntityRelation       $relation   The relation being edited.
-	 * @param array<string, mixed> $fields     The validated edit fields.
-	 * @param IUser|null           $actingUser The reviewer.
+	 * @param DecisionMetadataEdit $edit The relation, the validated edit fields and the reviewer.
 	 *
 	 * @return array<string, array{previous: mixed, new: mixed}> The audited change, empty when nothing changed.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-2.1
 	 */
-	public function applyCapacityConfirmation(EntityRelation $relation, array $fields, ?IUser $actingUser): array {
+	public function applyCapacityConfirmation(DecisionMetadataEdit $edit): array {
+		$relation = $edit->relation;
+		$fields = $edit->fields;
+		$actingUser = $edit->actingUser;
 		if (array_key_exists('capacity', $fields) === false || $relation->getCapacityApplied() === $fields['capacity']) {
 			return [];
 		}

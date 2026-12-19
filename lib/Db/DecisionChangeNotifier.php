@@ -65,30 +65,55 @@ final class DecisionChangeNotifier {
 				update: new RelationDecisionUpdate(relation: $relation, changedFields: $change->changedFields, actingUser: $change->actingUser)
 			);
 		} catch (\Throwable $dispatchError) {
-			$message = '[EntityRelationMapper] Failed to dispatch EntityRelationDecisionUpdatedEvent';
-			$this->logFailure(message: $message, change: $change, error: $dispatchError);
+			$this->logDispatchFailure(change: $change, error: $dispatchError);
 		}
 	}//end notify()
 
 	/**
-	 * Log a failed decision-metadata write or dispatch with the relation and the changed keys.
+	 * Log a decision-metadata write that failed and was rolled back.
 	 *
-	 * @param string                 $message The log message.
-	 * @param DecisionMetadataChange $change  The change being stored.
-	 * @param \Throwable             $error   The failure.
+	 * @param DecisionMetadataChange $change The change being stored.
+	 * @param \Throwable             $error  The failure.
 	 *
 	 * @return void
 	 */
-	public function logFailure(string $message, DecisionMetadataChange $change, \Throwable $error): void {
+	public function logWriteFailure(DecisionMetadataChange $change, \Throwable $error): void {
 		$this->logger->error(
-			message: $message,
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'relation_id' => (int)$change->relation->getId(),
-				'changedKeys' => array_keys($change->changedFields),
-				'error' => $error->getMessage(),
-			]
+			message: '[EntityRelationMapper] Transactional decision-metadata write failed, rolled back',
+			context: $this->failureContext(change: $change, error: $error)
 		);
-	}//end logFailure()
+	}//end logWriteFailure()
+
+	/**
+	 * Log a failed dispatch of the decision-updated event; the stored write stands.
+	 *
+	 * @param DecisionMetadataChange $change The change that was stored.
+	 * @param \Throwable             $error  The failure.
+	 *
+	 * @return void
+	 */
+	private function logDispatchFailure(DecisionMetadataChange $change, \Throwable $error): void {
+		$this->logger->error(
+			message: '[EntityRelationMapper] Failed to dispatch EntityRelationDecisionUpdatedEvent',
+			context: $this->failureContext(change: $change, error: $error)
+		);
+	}//end logDispatchFailure()
+
+	/**
+	 * The log context of a decision failure: the relation, the changed keys and the error.
+	 *
+	 * @param DecisionMetadataChange $change The change being stored.
+	 * @param \Throwable             $error  The failure.
+	 *
+	 * @return array<string, mixed> The log context.
+	 */
+	private function failureContext(DecisionMetadataChange $change, \Throwable $error): array {
+		return [
+			'file' => __FILE__,
+			'line' => __LINE__,
+			'relation_id' => (int)$change->relation->getId(),
+			'changedKeys' => array_keys($change->changedFields),
+			'error' => $error->getMessage(),
+		];
+	}//end failureContext()
 }//end class

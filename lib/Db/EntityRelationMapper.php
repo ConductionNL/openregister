@@ -883,8 +883,9 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 */
 	private function applyDecisionEdit(DecisionMetadataEdit $edit): EntityRelation {
 		$actingUser    = ($edit->actingUser ?? $this->userSession->getUser());
+		$resolved      = new DecisionMetadataEdit(relation: $edit->relation, fields: $edit->fields, actingUser: $actingUser);
 		$changedFields = $this->rules()->applyDecisionChanges(relation: $edit->relation, fields: $edit->fields);
-		$changedFields += $this->rules()->applyCapacityConfirmation(relation: $edit->relation, fields: $edit->fields, actingUser: $actingUser);
+		$changedFields += $this->rules()->applyCapacityConfirmation(edit: $resolved);
 		if (count($changedFields) === 0) {
 			return $edit->relation;
 		}
@@ -918,8 +919,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 			$this->db->commit();
 		} catch (\Throwable $writeError) {
 			$this->db->rollBack();
-			$message = '[EntityRelationMapper] Transactional decision-metadata write failed, rolled back';
-			$this->decisionNotifier()->logFailure(message: $message, change: $change, error: $writeError);
+			$this->decisionNotifier()->logWriteFailure(change: $change, error: $writeError);
 			throw $writeError;
 		}
 
