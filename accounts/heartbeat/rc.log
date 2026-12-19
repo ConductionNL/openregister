@@ -36,3 +36,4 @@
 2026-12-19T17:16:43Z rc-8 start
 2026-12-19T17:28:01Z rc-7 end hub-keepiq-passwork-finish-1219 dialog e2e 4/4 green + session-expired fix pushed to keepiq#2338
 - 2026-12-19T17:28:01Z rc-7 run-end 19m reason:goal-done-time-up lanes:hub-keepiq-passwork-finish-1219
+2026-12-19T17:28:15Z rc-7 resume hub-keepiq-passwork-finish-1219 (previous run-end line was early, wrong clock estimate)
