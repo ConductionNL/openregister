@@ -25382,3 +25382,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T23:24Z or-unit-U12 interfacing: HALTED (no WORKER= in routine prompt; no work, no leases) [skip ci]
 - 2026-12-19T23:24:40Z hub-jira-worklogs-humaniq-1219 (pool dd-8) READY jira-migration#1 main merged in (5458c3b), conflict gone, 379 tests + dry run unchanged
 - 2026-12-19T23:26:01Z integriq-d1 HALTED
+- 2026-12-19T23:26Z or-mod-builder B2 HALTED: no WORKER= in routine prompt; no unpushed work, no leases held [skip ci]
