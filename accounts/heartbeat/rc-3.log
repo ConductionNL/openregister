@@ -728,3 +728,4 @@
 2026-12-19T11:42:16Z rc-3 start
 2026-12-19T12:19:49Z rc-3 end cov-pw-buildiq 3 scenarios pushed to buildiq feature/test-coverage
 2026-12-19T12:41:20Z rc-3 start
+2026-12-19T13:09:30Z rc-3 end app-opencatalogi green:yes scenarios:covered 280->158 uncovered perf:0 sig:0
