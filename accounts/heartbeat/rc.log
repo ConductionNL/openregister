@@ -710,3 +710,4 @@
 2026-12-19T02:40:46Z rc-7 end tables-proto-w2 #3422 af1fbd2 pageSize server setting pushed; run ends
 2026-12-19T02:42:29Z rc-8 end build-officeeu-set READY thematiq#3592 d717ef00: FilesList share gap 4/12->4/7, whole favourite badge, folder rows without notch
 2026-12-19T02:42:40Z rc-8 start
+2026-12-19T02:51:14Z rc-8 end build-officeeu-set READY thematiq#3592 0b0610e5: + empty folder per FilesEmpty (no dashed frame, blue glyph, 600 title)
