@@ -50,3 +50,8 @@
 
 ## 2026-12-19T18:4xZ rc-2 (app-opencatalogi, seventh run): nothing built
 - Main green on 3e92d972; #3801/#3802 non-draft waiting on merge. Remaining goals (UI coverage, php unit size, perf lever needing a library call) are all large and need the Playwright stack or a refactor; moved on to app-hermiq.
+
+## 2026-12-19T19:2xZ rn-6 (app-opencatalogi, eighth run)
+- Goal 1: main CI green on 3e92d972; nothing to fix.
+- Goal 4: opencatalogi#3803 (non-draft, into feature/refactoring): 9 long PHP methods split (Inventarislijst render, WooService createBatch/publishApprovedBatch, DcatRdfFetcher::readSource, FeedConsumerService::generateKey, WOO536 run, PublicationVersionService::snapshot, CompletenessSweepService::refresh, BackfillPublicationLifecycleState, BatchStatusRepair::run). Touched unit tests, phpcs, psalm and phpmd (no new findings) green. Learned: phpmd flags a class that crosses 50 complexity (ErrorReportIntake) or a private method with a static call (SitemapService), so those two splits were reverted; check `vendor/bin/phpmd <files> text phpmd.xml` after each split. Vendor: `bash ~/st/bin/composer-cloud.sh .` (plain composer fails to auth on github).
+- Next: more 25-30 NLOC methods (lizard -L 15 lib), `lizard lib -l php -L 15 -w`. Coverage and perf unchanged.
