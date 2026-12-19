@@ -15,3 +15,9 @@ Full vitest + lint per repo with the base merged in. Screenshot of the Launchpad
 
 ## Hand back
 `READY launchpad#<pr> nextcloud-vue#<pr> wizard-card-buttons-centred-1219 <one line>` in COORDINATOR-QUEUE.md. Kill processes by PID only.
+
+## Also in this lane: step 4 "Beheerdersrollen" (Ruben, 19 Dec 2026, screenshot)
+"Admin groep should default to admin, and this should be multi-select."
+- The step's group field ("Geef een groep de rol 'Dashboard Admin'") becomes a multi-select (NcSelect `multiple`, with `inputLabel` per the gate) and is preselected with `admin` when no group holds the role yet; groups that already hold the role are preselected instead.
+- The role setting becomes a list of groups (read the old single value as a one-item list; a repair/migration converts the stored value; nothing that reads it breaks). Every reader of the setting (role checks, the admin settings page that shows it) takes the list.
+- PHPUnit for the list setting and the conversion; vitest for the preselection (no role yet -> admin; existing role groups -> those).
