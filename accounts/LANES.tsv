@@ -439,3 +439,4 @@ cov-map-hermiq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-hermiq REPO=hermiq	op
 cov-map-humaniq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-humaniq REPO=humaniq	opus
 cov-map-versioniq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-versioniq REPO=versioniq	opus
 cov-map-planninq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-planninq REPO=planninq	opus
+remaining-work-perf-claims	2	app-lanes/prompts/remaining-work.md	LANE=remaining-work-perf-claims PART=perf NOTE="Follow-up from accounts/remaining-work/perf.md: pair each open TAKEN claim line with its later closing line (same lane, later time, closes the TAKEN line) and tick it with (closed by <line time>, 19 Dec). Update perf.md and perf.json with the new open count."	opus
