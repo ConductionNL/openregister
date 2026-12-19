@@ -43,3 +43,7 @@
 ## 2026-12-19T17:2xZ rc-6 (app-opencatalogi, fifth run): nothing built
 - Re-read the 127 uncovered on feature/test-coverage (3d6a5bc3; #3802 still unmerged there). Candidates checked and left unlinked on purpose: publication-retention-lifecycle 'Disposal is a recorded human decision' (the decision is saved before the delete, tested, but it lives in the publication's retentionDecisionLog, the spec says OR audit-trail abstraction: spec drift), 'Manual override requires a note' (schema only describes it, no validation), first-time-onboarding 'Clean install auto-wires' (ApplicationTest covers the guard flag, not the /api/setup/status AND).
 - Remaining coverage needs the Playwright stack (see rc-5 recipe) or spec revisions. Goals 3 and 4 as in rc-5's notes (vue duplication needs a Playwright look).
+
+## 2026-12-19T18:0xZ rn-4 (app-opencatalogi, sixth run): nothing built
+- Main green on 3e92d972; #3802 and #3801 clean, waiting on merge; #3166 (SudoThijn, 428 behind, dirty) left alone.
+- Goal 4: after #3799 the jscpd-window count is 916 (from 947). Remaining Vue duplication is tiny pieces: PublicationList/PublicationDetail share only ~15 lines (the .active.publicationDetails-actionsDelete rules). Not worth a PR; the lever is php unit size, which is a large refactor.
