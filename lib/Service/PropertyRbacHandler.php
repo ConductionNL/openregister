@@ -53,9 +53,7 @@ use OCA\OpenRegister\Kernel\Contracts\AdministratorCheck;
 use OCA\OpenRegister\Service\Rbac\WriteOnlyValue;
 use OCA\OpenRegister\Service\Rbac\OmittedWriteOnly;
 use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
-use OCA\OpenRegister\Service\Rbac\ExplicitRevealRules;
 use OCA\OpenRegister\Service\Rbac\RbacRuleChecks;
-use OCA\OpenRegister\Service\Rbac\PropertyReveal;
 use OCA\OpenRegister\Service\Rbac\RevealCollector;
 use OCA\OpenRegister\Service\Rbac\WriteOnlyPathWalker;
 use OCA\OpenRegister\Service\Lifecycle\StateFieldRules;
@@ -82,6 +80,13 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 	private readonly WriteOnlyPathWalker $paths;
 
 	/**
+	 * Records the reveals of audited properties.
+	 *
+	 * @var PropertyRevealRecorder
+	 */
+	private readonly PropertyRevealRecorder $revealRecorder;
+
+	/**
 	 * Constructor for PropertyRbacHandler
 	 *
 	 * @param PropertyRbacCaller $caller The user session and the group manager.
@@ -98,6 +103,7 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 		private readonly ?RevealCollector $reveals = null,
 	) {
 		$this->paths = new WriteOnlyPathWalker(logger: $logger);
+		$this->revealRecorder = new PropertyRevealRecorder(userSession: $caller->userSession, logger: $logger, reveals: $reveals);
 	}//end __construct()
 
 	/**
@@ -320,7 +326,7 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 
 		$revealed = 0;
 		foreach ((new PropertyAuthorization())->all(properties: $schema->getProperties()) as $propertyName => $authorization) {
-			if (array_key_exists($propertyName, $object) === true && $this->revealIsAudited(authorization: $authorization) === true) {
+			if (array_key_exists($propertyName, $object) === true && $this->revealRecorder->isAudited(authorization: $authorization) === true) {
 				$revealed++;
 			}
 		}
@@ -352,7 +358,7 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 		// A stripped property reaches the `continue` above and writes
 		// nothing, which is the spec's third scenario and the one an
 		// implementation that recorded before the check would get backwards.
-		$this->recordReveal(read: $read);
+		$this->revealRecorder->record(read: $read);
 
 		return $read->object;
 	}//end keepIfReadable()
@@ -374,81 +380,6 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 
 		return $object;
 	}//end withoutUnreadable()
-
-	/**
-	 * Record a reveal, when the property asked for one.
-	 *
-	 * Never throws and never blocks the read. An audit that can refuse to show
-	 * somebody a field they are entitled to see is an availability bug wearing
-	 * a compliance badge, and this collector holds rows in memory: the failure
-	 * it could plausibly have is running out of them, which must not cost the
-	 * reader their page.
-	 *
-	 * @param ProtectedPropertyRead $read The property that survived the read filter, with its block.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
-	 */
-	private function recordReveal(ProtectedPropertyRead $read): void {
-		if ($this->revealIsAudited(authorization: $read->authorization) === false) {
-			return;
-		}
-
-		try {
-			$this->writeReveal(read: $read);
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				message: '[PropertyRbacHandler] Could not record a reveal; the read is unaffected',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'property' => $read->property, 'error' => $e->getMessage()]
-			);
-		}
-	}//end recordReveal()
-
-	/**
-	 * Write one reveal row for the signed-in user.
-	 *
-	 * @param ProtectedPropertyRead $read The property read that kept its value.
-	 *
-	 * @return void
-	 */
-	private function writeReveal(ProtectedPropertyRead $read): void {
-		$userId     = (string)$this->caller->userSession->getUser()?->getUID();
-		$objectUuid = $this->objectUuid(object: $read->object);
-		$this->reveals?->recordReveal(
-			reveal: new PropertyReveal(userId: $userId, objectUuid: $objectUuid, property: $read->property, schemaId: $read->schema->getId())
-		);
-	}//end writeReveal()
-
-	/**
-	 * Whether a surviving property's reveal is to be recorded.
-	 *
-	 * @param mixed $authorization The property's authorization block.
-	 *
-	 * @return bool True when a collector is wired and the block asks for an audit.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ExplicitReveal's rules are pure functions.
-	 */
-	private function revealIsAudited(mixed $authorization): bool {
-		// An explicit-reveal property is masked unless granted, and the
-		// ExplicitRevealMasker records the granted reveal itself.
-		if ($this->reveals === null || is_array($authorization) === false || ExplicitRevealRules::isExplicitRules(rules: $authorization) === true) {
-			return false;
-		}
-
-		return $this->reveals->isAudited(propertyRules: $authorization);
-	}//end revealIsAudited()
-
-	/**
-	 * The object's id as a reveal names it.
-	 *
-	 * @param array<string, mixed> $object The object being read.
-	 *
-	 * @return string The id, uuid or `@self.id`, else the empty string.
-	 */
-	private function objectUuid(array $object): string {
-		return (string)($object['id'] ?? ($object['uuid'] ?? ($object['@self']['id'] ?? '')));
-	}//end objectUuid()
 
 	/**
 	 * Strip write-only properties from outgoing object data.
@@ -490,41 +421,8 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface, PropertyAcces
 			$object = $this->paths->strip(path: $path, object: $object);
 		}
 
-		return self::withoutFlatPathsUnder(object: $object, roots: array_merge($schema->getWriteOnlyProperties(), $paths));
+		return $this->paths->withoutFlatPathsUnder(object: $object, roots: array_merge($schema->getWriteOnlyProperties(), $paths));
 	}//end stripWriteOnlyProperties()
-
-	/**
-	 * The data without any flat dot-path key at or beneath a write-only root.
-	 *
-	 * The `relations` mirror (`@self.relations`, and the audit trail's copy of
-	 * it) is keyed by dot-path, `authorizationConfiguration.publicKey`, not by
-	 * property name: removing the bare name left a nested secret in it. A root
-	 * covers itself and every path beneath it. Object bodies hold no dotted
-	 * keys, so they are unaffected.
-	 *
-	 * @param array              $object The data
-	 * @param array<int, string> $roots  Write-only property names and dot-paths
-	 *
-	 * @return array The data without those keys
-	 *
-	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-nested-writeonly-paths-must-never-be-returned-on-any-read
-	 */
-	private static function withoutFlatPathsUnder(array $object, array $roots): array {
-		foreach (array_keys($object) as $key) {
-			if (is_string($key) === false || str_contains($key, '.') === false) {
-				continue;
-			}
-
-			foreach ($roots as $root) {
-				if ($key === $root || str_starts_with($key, $root . '.') === true) {
-					unset($object[$key]);
-					break;
-				}
-			}
-		}
-
-		return $object;
-	}//end withoutFlatPathsUnder()
 
 	/**
 	 * Remove the top-level `writeOnly: true` properties from outgoing object data.
