@@ -3,3 +3,8 @@
 ## 2026-12-19T12:56:03Z cx-6
 - Goal 1 (main green): main 85fa633f all workflows green (CI, Spec Validation, Release, Container image). Open PRs into main: only dependabot + chore/fleet-shared-deps-20261214 (#3393, 'validate' red; not a feature/ PR) and Ruben's draft #1888. Nothing to fix.
 - Goal 2 (coverage): 1052 uncovered on feature/test-coverage (26ef1614). In progress: branch feature/cov-learniq-phpunit-links-1219 linking existing PHPUnit tests to scenarios ('@e2e exclude covered by X (phpunit)' after running green), specs portal-contribution, example-sets, bpv, assessment, attendance, assignments, certification, course-management, enrolment, data-exchange, school-structure, timetabling, exam-board.
+
+## 2026-12-19T13:09:48Z cx-6 (batch 1)
+- learniq#3494 (feature/cov-learniq-phpunit-links-1219 -> feature/test-coverage, non-draft): 209 scenarios linked '@e2e exclude covered by X (phpunit)', all 236 linked tests green in one run, 4 mutation checks. Uncovered 1052 -> 843. NOT merged: auto mode blocked my merge into feature/test-coverage; needs a merge.
+- Spec/test disagreements found: portal-contribution 'Van school' vs test 'School'; bpv praktijkopleiderId vs practicalTrainerId and minTrust substantial vs low; assignments open-anonymity reviewerId.
+- Batch 2 running on the same branch: dashboard, parent-conferences, learning-plan, nextcloud-app and the small specs.
