@@ -1254,12 +1254,14 @@ On resume the identity and the grant MUST both be re-resolved, per
   request can be raised
 - **THEN** the run enters `awaiting_consent`
 - **AND** it names the pending grant
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowRunServiceConsentParkingTest::testRunWithParkInstructionsIsParkedAwaitingConsent, FlowConsentParkingTest::testParkingRecordsWhoItWaitsOnAndSetsNoTimer
 
 #### Scenario: Granting consent resumes the parked run
 
 - **GIVEN** a run parked on a pending grant
 - **WHEN** the grant is granted
 - **THEN** the run becomes resumable
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowConsentParkingTest::testAGrantedDelegationReleasesTheRun
 - **AND** on resume it re-resolves both the identity and the grant
 - @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowConsentParkingTest::testAGrantedDelegationReleasesTheRun; gap: re-resolution of identity on resume not asserted
 
@@ -1447,6 +1449,7 @@ pass through unchanged.
 - **GIVEN** a flow running as a user who can read but not update leads
 - **WHEN** its tag step reaches a lead
 - **THEN** the step fails naming the lead's uuid and the lead's tags are unchanged
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:Nodes\TagObjectNodeTest::testAnIdentityThatMayReadButNotUpdateIsRefusedNamingTheObject
 
 ### Requirement: The tag step changes nothing that is already so
 
@@ -1460,6 +1463,7 @@ tag only when that tag has no colour.
 - **GIVEN** a flow triggered on `tag.assigned` for "Large deal" whose step adds "Large deal"
 - **WHEN** a user tags a lead "Large deal"
 - **THEN** the flow runs once and its step assigns nothing
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:Nodes\TagObjectNodeTest::testAddingATagTheObjectAlreadyHasAssignsNothing
 
 #### Scenario: an administrator's colour is kept
 

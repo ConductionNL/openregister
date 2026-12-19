@@ -67,6 +67,13 @@ class FlowRunServiceConsentParkingTest extends TestCase {
 		$this->assertSame(FlowRun::STATUS_QUEUED, $run->getStatus());
 	}//end testRunWithoutParkInstructionsIsReturnedUntouched()
 
+	/**
+	 * A run needing consent parks as awaiting_consent and names who it waits on.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-a-run-needing-consent-parks-rather-than-failing
+	 */
 	public function testRunWithParkInstructionsIsParkedAwaitingConsent(): void {
 		$stored = new FlowRun();
 		$mapper = $this->createMock(FlowRunMapperInterface::class);
