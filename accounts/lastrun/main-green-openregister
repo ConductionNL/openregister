@@ -1,1 +1,1 @@
-2026-12-19T03:41:27Z cx-7 openregister#16438 e20d69d7: phpmd UnusedPrivateMethod x8 + CountInLoop x3 fixed and pushed; ~1058 structural phpmd left
+2026-12-19T03:51:00Z rc-4 openregister#16438 head 93983576 (CI restarted 03:45Z, in progress; no push by rc-4 so it is not cancelled). Green so far except live-NC PHPUnit Service/Database (not yet blocking). phpmd ~1050 structural left (see cx-7 note).

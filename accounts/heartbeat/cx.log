@@ -1043,3 +1043,4 @@
 2026-12-19T03:46:03Z cx-8 end env-portal-boards-conduction portaliq#4705 READY, stackiq#2840 draft (after #4705)
 2026-12-19T03:47:03Z cx-4 start
 2026-12-19T03:46:55Z cx-8 end tables-proto-w5 #3435 frontend plan written, no code
+2026-12-19T03:51:01Z cx-3 end main-green-decidiq #3069 gate-122 already fixed by cx-8 (verified), waits CI
