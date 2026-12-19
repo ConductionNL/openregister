@@ -35,3 +35,8 @@
 ## 2026-12-19T15:57:11Z rn-2
 - learniq#3497 (feature/cov-learniq-unit-tests-1219c -> feature/test-coverage, non-draft): +19 unit tests over PortalFill, SchemaWriteReader, ProgrammeLookup, ReadsLearniqRows; mutation-checked; tests/Unit green. Needs a merge into feature/test-coverage (#3496 and #3487 also open). Main green, nothing to fix.
 - Left untested with logic: ReadsAsSystem (needs OR ObjectFindOptions stub), LearningRecordUpload, PortalTrainerReceiver (needs PortalForwardGate), EnrolmentForecastRun (a DTO), the *ContractBindings registrars. Playwright for portal/dashboard UI scenarios still needs the stack.
+
+## 2026-12-19T16:49:11Z cx-8
+- Open PRs into feature/test-coverage (#3497, #3496, #3487) all mergeable/clean; no conflicts to fix. Main untouched this run.
+- learniq#3498 (feature/cov-learniq-unit-tests-1219d -> feature/test-coverage, non-draft): +8 unit tests over PortalForwardGate, the PortalTrainerReceiver trait and the ReadsAsSystem trait; each mutation-checked; full tests/Unit green (9211). Needs a merge into feature/test-coverage.
+- Untested lib classes left (on feature/test-coverage, after #3496/#3497 merge): EnrolmentForecastRun (DTO), the *ContractBindings registrars, interfaces. ParticipantSitePages is covered through PortalContributionProvider in ParticipantSitePagesTest. Unit-test goal is about exhausted; NEXT: Playwright for portal/dashboard UI scenarios (needs the stack), then goal 3 perf (PERF-HANDOFF learniq [M], needs a stack).
