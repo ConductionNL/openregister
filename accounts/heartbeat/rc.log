@@ -662,3 +662,4 @@
 2026-12-19T00:12:29Z rc-6 end thematiq-css-consolidation #3572 commonground+kvk settings-personal identical to main; files/dark/390 still open
 2026-12-19T00:16:17Z rc-8 start
 2026-12-19T00:33:48Z rc-2 start
+2026-12-19T00:36:17Z rc-2 end thematiq-css-consolidation merged main into #3572 (3940 vitest, eslint, stylelint clean), pushed; no new slice (needs real-page probe)
