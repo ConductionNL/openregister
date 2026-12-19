@@ -9,3 +9,5 @@
 2026-12-19T18:22:30Z rn-6 end app-portaliq green:yes scenarios:19 linked on #4739 (+4 new tests) perf:0 sig:0
 - 2026-12-19T18:22:30Z rn-6 run-end 16m reason:context-full lanes:app-portaliq
 2026-12-19T20:08:21Z rn-6 start
+2026-12-19T20:31:41Z rn-6 end app-decidiq green:yes scenarios:1068->1063 perf:1 (decidiq#3104 draft) sig:0
+- 2026-12-19T20:31:41Z rn-6 run-end 23m reason:other: only spec-drift or screen-only coverage left for decidiq, sandbox composer install cost 15 min, no other free lane taken lanes:app-decidiq
