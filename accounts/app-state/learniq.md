@@ -8,3 +8,6 @@
 - learniq#3494 (feature/cov-learniq-phpunit-links-1219 -> feature/test-coverage, non-draft): 209 scenarios linked '@e2e exclude covered by X (phpunit)', all 236 linked tests green in one run, 4 mutation checks. Uncovered 1052 -> 843. NOT merged: auto mode blocked my merge into feature/test-coverage; needs a merge.
 - Spec/test disagreements found: portal-contribution 'Van school' vs test 'School'; bpv praktijkopleiderId vs practicalTrainerId and minTrust substantial vs low; assignments open-anonymity reviewerId.
 - Batch 2 running on the same branch: dashboard, parent-conferences, learning-plan, nextcloud-app and the small specs.
+
+## 2026-12-19T13:16:22Z coordinator decision (pool rn-7)
+- Add a lifecycle quickFilter to the AttendanceFlags index (manifest), fix to main, then cover attendance::filter-on-open-flags. See queue 2026-12-19T13:16:22Z.
