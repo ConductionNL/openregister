@@ -44,3 +44,4 @@
 2026-12-19T19:02:01Z rc-6 start
 2026-12-19T19:12:31Z rc-6 end app-dossiq green:no (main waits on #10034) scenarios:+1 perf:0 sig:0
 - 2026-12-19T19:12:31Z rc-6 run-end 22m reason:other: context budget; one fix PR #10067 pushed, rest of dossiq goals need a stack/long coverage run lanes:app-dossiq
+2026-12-19T21:02:41Z rc-6 start
