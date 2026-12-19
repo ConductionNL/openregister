@@ -584,6 +584,7 @@ actor.
 - **GIVEN** an object soft-deleted today under a 30-day retention
 - **WHEN** the trash is listed
 - **THEN** the entry names the destroyable-from date and 30 days remaining
+- @e2e exclude covered by tests/Unit/Controller/DeletedControllerWindowTest.php::testTheTrashListingNamesTheDateAndTheDaysRemaining (phpunit)
 
 #### Scenario: the refusal says where the object went
 
@@ -604,6 +605,7 @@ survive the object it describes.
 - **GIVEN** a soft-deleted document and a user without the destroy right
 - **WHEN** the user tries to destroy it
 - **THEN** the refusal names the missing right and the object is unchanged
+- @e2e exclude covered by tests/Unit/Controller/DeletedControllerDestroyRefusalsTest.php::testTheDestroyRightRefusesAnAdministrator (phpunit)
 
 #### Scenario: the record outlives the object
 
@@ -632,6 +634,7 @@ evidence that the destruction happened SHALL NOT be inside the scope.
 - **GIVEN** the same destruction
 - **WHEN** the audit trail is read
 - **THEN** the destruction entry is present and readable
+- @e2e exclude covered by tests/Unit/Controller/DeletedControllerWindowTest.php::testTheDestructionRecordIsReadableAfterTheObjectIsGone (phpunit)
 
 ### Requirement: The AVG clock and the Archiefwet clock stay apart (REQ-DWD-004)
 
