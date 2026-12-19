@@ -1,1 +1,1 @@
-2026-12-19T04:42:28Z rc-3 no stack built; lane waiting, larpinq depth is the only open item
+2026-12-19T11:58:35Z cx-2 larpinq newman depth: #1382-#1385 #1387 merged to feature/test-coverage (96 req/177 asserts, 15 mutants red); fix larpinq#1386 steward check-in by code (to main); next: portal characters signed assertion

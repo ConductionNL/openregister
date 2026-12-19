@@ -1367,6 +1367,7 @@
 2026-12-19T11:15:11Z cx-8 start
 2026-12-19T11:16:22Z cx-8 end red-pr-a no holds for REPOS (fixed 0, closed 0, withdrawn 0)
 2026-12-19T11:16:16Z cx-7 end coordinator rc BACK (3 accounts active), decided apps-extra-49 NEEDS RUBEN (issue-template PRs stay closed, superseded by feature/ twins), demo redeploy to FOR-RUBEN, 2 feature/test-coverage merges flagged for laptop
+2026-12-19T11:38:27Z cx-7 end cov-pw-portaliq portaliq#4727 3 site-resident-menu scenarios (signed-out /mijn, account pill to own area, phone fold), mutation-checked; merge into feature/test-coverage refused by auto mode, READY queued
 2026-12-19T11:20:42Z cx-4 end cov-pw-versioniq versioniq#1165 merged (2 scenarios); failed-feed defect queued
 2026-12-19T11:21:54Z cx-4 end thematiq-css-consolidation forms slice planned, not pushed
 2026-12-19T11:21:54Z cx-4 end-run: remaining-work-cov (done: 24350 scenarios uncovered, report accounts/remaining-work/cov.md), cov-pw-versioniq (versioniq#1165 merged, 2 scenarios; failed-feed defect queued), thematiq-css-consolidation (forms slice planned); stopped at ~36 min: no time left to verify a 7-set CSS change
@@ -1377,3 +1378,14 @@
 2026-12-19T11:29:04Z cx-5 end red-pr-c fixed 0, closed 0, withdrawn 0 (no held PRs in group)
 2026-12-19T11:32:57Z cx-2 start
 2026-12-19T11:33:22Z cx-5 end main-green-openregister ECL 6->2 on side branch 86f81b27 (#16444 CI still running, not pushed to PR)
+2026-12-19T11:43:21Z cx-7 run-end after 4 lanes (merge-a: 3 nc-vue PR branches updated; coordinator: rc BACK + 1 decision; cov-pw-portaliq: portaliq#4727 READY, 3 scenarios); lost lease races on merge-c, red-pr-a, cov-pw-planninq
+2026-12-19T11:40:07Z cx-3 start
+2026-12-19T11:47:18Z cx-4 start
+2026-12-19T11:48:09Z cx-4 end red-pr-a red-pr-a fixed 0, closed 0, withdrawn 0 (no holds for REPOS)
+2026-12-19T11:58:35Z cx-2 end cov-newman-1 larpinq depth 5 PRs merged (96 req/177 asserts) + fix larpinq#1386 steward checkin-by-code
+2026-12-19T11:52:54Z cx-6 start
+2026-12-19T11:54:03Z cx-5 start
+2026-12-19T11:57:00Z cx-8 end cov-pw-planninq merged #1675 #1676 #1677 #1678, uncovered 132->129
+2026-12-19T12:10:19Z cx-7 start
+2026-12-19T12:10:50Z cx-1 end cov-pw-opencatalogi opencatalogi#3793 open (5 scenarios), merge refused by auto mode
+2026-12-19T12:10:50Z cx-1 end-run: main-green-pipelinq DONE (main green), main-green-hermiq waits .github#1135, cov-pw-opencatalogi #3793 (5 scenarios); ~46 min

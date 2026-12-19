@@ -1,1 +1,1 @@
-2026-12-19T11:19:33Z rc-5 red-pr-b: portaliq#4723 main merged (package.json + CollectionTable.vue conflicts, both sides kept), checks green locally, pushed; earlier portaliq#4711 + thematiq#3603 fixed
+2026-12-19T11:54:35Z rn-8 red-pr-b fixed 0, closed 0, withdrawn 0 (portaliq#4711 conflict already resolved by a peer push 7f630c8, now mergeable; my identical resolution not pushed; check:specs green on it)

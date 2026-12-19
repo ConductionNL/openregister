@@ -1,1 +1,1 @@
-2026-12-19T04:53:19Z rc-1 shillinq#4035: over-allocation scenario covered, 2 UI defects fixed
+2026-12-19T12:01:03Z rc-2 shillinq#4042 OssReturn.submit guard registered (was 500), e2e refusal test; voluntary lock-in test on feature/test-coverage
