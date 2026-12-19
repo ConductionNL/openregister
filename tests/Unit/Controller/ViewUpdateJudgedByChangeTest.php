@@ -317,4 +317,27 @@ class ViewUpdateJudgedByChangeTest extends TestCase {
 
 		$this->assertSame(204, $response->getStatus());
 	}//end testTheOwnerDeletes()
+
+	/**
+	 * A user named in a write share may PATCH the query, and is refused on the audience.
+	 *
+	 * @spec openspec/specs/saved-search-views/spec.md#scenario-a-user-share-in-write-mode-may-update-the-query-not-the-audience
+	 * @e2e saved-search-views::a-user-share-in-write-mode-may-update-the-query-not-the-audience
+	 */
+	public function testAUserShareInWriteModeMayUpdateTheQueryNotTheAudience(): void {
+		$this->view->setSharedWith([['user' => 'fatma', 'mode' => 'write']]);
+
+		$this->request->method('getParams')->willReturn(['query' => ['registers' => [1], 'schemas' => [2], 'searchTerms' => ['y']]]);
+		$first = $this->controllerFor('fatma', [])->patch('7');
+		$this->assertSame(200, $first->getStatus(), json_encode($first->getData()));
+		$this->assertSame(['y'], $this->written?->getQuery()['searchTerms']);
+
+		$this->written = null;
+		$this->request = $this->createMock(IRequest::class);
+		$this->request->method('getParams')->willReturn(['sharedWith' => [['user' => 'fatma', 'mode' => 'write'], ['user' => 'bob', 'mode' => 'read']]]);
+		$second = $this->controllerFor('fatma', [])->patch('7');
+		$this->assertSame(403, $second->getStatus());
+		$this->assertContains('sharedWith', $second->getData()['fields']);
+		$this->assertNull($this->written);
+	}//end testAUserShareInWriteModeMayUpdateTheQueryNotTheAudience()
 }//end class
