@@ -151,7 +151,7 @@ trait EntityRbacTrait {
 	 * @spec openspec/specs/consolidate-permission-handling/spec.md#requirement-a-refusal-and-a-grant-must-both-be-observable
 	 */
 	private function recordAnonymousRefusal(AuthorizationRuleEvaluator $evaluator, string $action, string $entityType, bool $ruleExists): void {
-		$cause  = ($ruleExists === true) ? 'rule-refused' : 'no-rule';
+		$cause  = self::anonymousRefusalCause(ruleExists: $ruleExists);
 		$logger = $this->tenancyLogger();
 		if ($logger !== null
 			&& $evaluator->firstRefusal(plane: 'entity', entityType: $entityType, action: $action, cause: $cause) === true
@@ -163,6 +163,21 @@ trait EntityRbacTrait {
 			);
 		}
 	}//end recordAnonymousRefusal()
+
+	/**
+	 * The cause an anonymous refusal is recorded under.
+	 *
+	 * @param bool $ruleExists Whether the organisation declared any rule for the action.
+	 *
+	 * @return string `rule-refused` or `no-rule`.
+	 */
+	private static function anonymousRefusalCause(bool $ruleExists): string {
+		if ($ruleExists === true) {
+			return 'rule-refused';
+		}
+
+		return 'no-rule';
+	}//end anonymousRefusalCause()
 
 	/**
 	 * The log context of an anonymous refusal on the entity plane.

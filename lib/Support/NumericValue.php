@@ -41,7 +41,11 @@ final class NumericValue {
 			return $value;
 		}
 
-		return (self::isInRangeInteger($value) === true) ? (int) $value : (float) $value;
+		if (self::isInRangeInteger(value: $value) === true) {
+			return (int) $value;
+		}
+
+		return (float) $value;
 	}//end of()
 
 	/**
