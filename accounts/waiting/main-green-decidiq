@@ -1,1 +1,1 @@
-2026-12-19T05:53:07Z decidiq#3069 (5e91dd7) CI green (36 success, 14 skipped), non-draft, open: waits on the pool merge routine (re-checked cx-8)
+2026-12-19T08:16:46Z decidiq#3069 (5e91dd7) all checks green, non-draft; main+#3069 verified locally clean (phpmd, psalm, phpcs, composer audit, hydra --full incl. gate-7, phpunit 6767 OK): waits on the pool merge routine, then main's next full run (re-checked cx-5)

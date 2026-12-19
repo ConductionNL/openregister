@@ -1233,3 +1233,11 @@
 2026-12-19T08:10:25Z cx-7 start
 2026-12-19T08:11:49Z cx-7 end coordinator reopened main-green-portaliq, no queue items
 2026-12-19T08:22:15Z cx-7 end HEXWAVE-FADE #3606 CI green, waits on merge
+2026-12-19T08:12:43Z cx-3 end main-green-stackiq finished (main green, phpmd 0, hydra full rc 0, unit OK)
+2026-12-19T08:13:35Z cx-3 end main-green-portaliq triaged: main red since #4714, phpmd 3 findings, plan logged
+2026-12-19T08:14:20Z cx-4 end build-officeeu-set READY thematiq#3597 8e3b4988 sidebar product tile
+2026-12-19T08:14:58Z cx-8 start
+2026-12-19T08:15:09Z cx-4 end main-green-filinq waits on filinq#2944 merge (all green)
+2026-12-19T08:16:46Z cx-5 end main-green-decidiq verified main+#3069 green locally; waits on merge of decidiq#3069
+2026-12-19T08:16:56Z cx-3 end main-green-portaliq portaliq#4717 ready (phpmd red from #4714 fixed)
+2026-12-19T08:17:31Z cx-3 run end: 3 lanes (portaliq#4716 ready, main-green-stackiq finished, portaliq#4717 ready); buildiq lease lost to cx-5
