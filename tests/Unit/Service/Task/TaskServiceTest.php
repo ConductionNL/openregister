@@ -601,6 +601,8 @@ class TaskServiceTest extends TestCase {
 		$this->assertNotNull($denialEntry);
 		$this->assertFalse($denialEntry->getAuthorized());
 		$this->assertSame('mallory', $denialEntry->getActor());
+		$this->assertSame('complete', $denialEntry->getAction());
+		$this->assertStringContainsString('only the current assignee', (string)$denialEntry->getReason());
 	}//end testADenialIsAuditedAndStillDenies()
 
 	/**
