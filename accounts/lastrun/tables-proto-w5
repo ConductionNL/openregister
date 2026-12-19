@@ -1,1 +1,1 @@
-2026-12-19T09:36:33Z cx-8 #3435 row widget only on detail pages (server refusal + dialog filter), 5c678e2 on PR #98; PageServiceTest 60/60, build+eslint ok. Left: reference provider, card/gallery open-a-row, readable columns
+2026-12-19T09:38:56Z cx-8 #3435 on PR #98: 5c678e2 row widget only on detail pages (PageServiceTest 60/60), 9ec7fe9 card/gallery open-a-row (eslint+build; not live: no lib/Vendor in sandbox). Left: reference provider, readable columns
