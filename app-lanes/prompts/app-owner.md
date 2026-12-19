@@ -1,0 +1,18 @@
+# Lane app-<app> (Ruben, 19 Dec 2026): own one app for the whole run
+
+Read accounts/WORKER.md first. Args: LANE, REPO. You own REPO for the whole run (about 50 minutes). Do not hop to other lanes until the goals below are done for REPO. Ruben's expectation: one hour of agentic work turns an app green and covers most of its tests; small apps should finish in one run.
+
+Keep your notes in accounts/app-state/<REPO>.md (what is done, what is next, open PRs, branch names). Read it first, update it before you end. The next owner continues from it.
+
+## Goals, in this order (finish one before the next)
+1. **Main fully green.** Read the latest completed code-quality.yml run on main and every failing job. Fix the causes in code or tests (never skip, exclude, lower a floor or raise a threshold). Also: this app's open red PRs into main (bin/no-new-red.sh names their reds), and a held promotion PR (feature/* -> main) of this app. Fixes go on one branch `feature/fix-main-green-<app>-<UTC date>` with one PR to main.
+2. **Full test coverage.** accounts/remaining-work/cov.md has this app's numbers. Per spec, uncovered scenarios: BROWSER ones get a Playwright test; NON-BROWSER ones get a Newman or PHPUnit test that asserts the Then, linked with `@spec` and marked `@e2e exclude covered by <test> (<newman|phpunit>)` only after you ran it green. Unit: classes without any test get one. Work on a branch from feature/test-coverage, PR into feature/test-coverage. Take whole specs, many scenarios per run; write tests in batches.
+3. **Performance.** This app's open items in PERF-HANDOFF.md (sized S/M/L). Branch from feature/performance.
+4. **SIG rating.** Refactor the units gate-122 and the floor report name (never lower a floor). Branch from feature/refactoring.
+
+## Way of working
+- Set up once at the start (clone, composer, npm, the stack only when a Playwright test needs it). Reuse it for the whole run.
+- Verify once per goal batch, not per test: the diff check while working, then one `COMPOSER_PROCESS_TIMEOUT=0 composer check:strict` and `npm run lint` before you push, plus one mutation check per batch of new tests (break the code, see it fail, restore).
+- Format what you touch before you push. One push per PR per batch, non-draft when green locally, READY line in COORDINATOR-QUEUE.md if it started as a draft.
+- Do not stop before about 45 minutes. If all four goals are done for REPO, write `DONE <REPO>` in accounts/app-state/<REPO>.md and take the next free app-* lane.
+- End heartbeat: `end app-<REPO> green:<yes|n reds left> scenarios:<covered X->Y> perf:<n done> sig:<n units>`.

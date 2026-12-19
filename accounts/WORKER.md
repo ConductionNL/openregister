@@ -57,3 +57,6 @@ The setup script installs the fleet's shared knowledge from public ConductionNL/
 
 ## Focus order (Ruben, 19 Dec 2026)
 Until Ruben's app review tonight: 1) every main fully green, 2) full test coverage, 3) performance, 4) maximum SIG rating. LANES.tsv priorities follow that order (green 3, coverage 5, performance 6, SIG 7); build and env-* design lanes are parked at 20 and only taken when nothing above them is free.
+
+## Own an app, use the hour (Ruben, 19 Dec 2026)
+Measured 18-19 Dec over 522 runs: the median run used 20 of its 50 minutes, a third ended within 10 minutes, and 28% of lane passes produced nothing. From now on green, coverage, performance and SIG work per app is ONE lane, `app-<repo>` (app-lanes/prompts/app-owner.md): take one, own that app for the whole run, keep notes in accounts/app-state/<repo>.md, and do not end before about 45 minutes unless every app-* lane is DONE or leased. Set up once, verify once per batch, write tests in batches. The old main-green-*, red-pr-*, cov-*, promo-format-* and merge-a/b/c lanes are retired (merging runs from the laptop and the merge Action).
