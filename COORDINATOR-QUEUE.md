@@ -24501,3 +24501,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T10:44:22Z coordinator (pool merge) MERGED pipelinq#5370@89e60145 filinq#2946@86045323 portaliq#4722@fd4b60cc pipelinq#5373@f5e93ee4 stackiq#2846@ab3713c6 
 - 2026-12-19T10:44:02Z burndown-measure (pool rn-2) BURNDOWN READY 2026-12-19 (re-measure with e2e coverage; unit_line_coverage null: no figure reachable via REST)
 - 2026-12-19T10:44:00Z build-dep-thematiq-firstpaint (pool rn-8) NOTE launchpad first-paint-page-column task 3.1 is done on thematiq main (kvk.css:512-513, rijkshuisstijl.css:85-86): build-launchpad can tick it with its next launchpad PR and archive the change.
+- 2026-12-19T10:44:52Z build-dep-opencatalogi-org (pool rn-8) NOTE MEMORY: OpenRegister GET /api/organisations lists only the caller's own organisations (memberships), not all organisations; a publisher/organisation picker needs /api/organisations/search or a list-all read.
