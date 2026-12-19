@@ -187,11 +187,11 @@ class ScheduledTemplateReport implements ScheduledTemplateReportInterface {
 		$today = $now->setTime(0, 0);
 
 		return match ($period) {
-			'previous-day'     => self::previousDay($today),
-			'previous-week'    => self::previousWeek($today),
-			'previous-month'   => self::previousMonth($today),
-			'previous-quarter' => self::previousQuarter($today),
-			'previous-year'    => self::previousYear($today),
+			'previous-day'     => self::previousDay(today: $today),
+			'previous-week'    => self::previousWeek(today: $today),
+			'previous-month'   => self::previousMonth(today: $today),
+			'previous-quarter' => self::previousQuarter(today: $today),
+			'previous-year'    => self::previousYear(today: $today),
 			default            => throw new InvalidArgumentException(sprintf('options.period must be one of: %s', implode(', ', self::PERIODS))),
 		};
 	}//end periodFor()
