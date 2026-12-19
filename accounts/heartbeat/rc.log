@@ -14,3 +14,5 @@
 2026-12-19T15:09:28Z rc-7 start
 2026-12-19T15:16:17Z rc-8 start
 2026-12-19T15:17:06Z rc-8 end app-versioniq green:yes merged #1167
+2026-12-19T15:30:36Z rc-7 end app-hermiq green:n 2 reds left (gate-122 16 units, PHPUnit pending CI) scenarios:0 perf:0 sig:4 units
+- 2026-12-19T15:30:36Z rc-7 run-end 51m reason:other: run time used (~50m), hermiq gate-122 work continues next run lanes:app-hermiq
