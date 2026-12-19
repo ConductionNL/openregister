@@ -24907,3 +24907,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T16:21:11Z or-unit-U02 size-other: HALTED (UNIT-LANE.md halt, no WORKER= in prompt; no unpushed work, no leases) [skip ci]
 - 2026-12-19T16:23:01Z cov-unit-n2 HALTED (fifth firing today: 13 Dec halt, no WORKER= in routine trig_01GakYL4xp8rjTEsode3ePxe; nothing unpushed, no leases; routine still fires hourly, pause it)
 - 2026-12-19T16:25:00Z cov-pw-n2 HALTED (13 Dec halt, no WORKER= in routine trig_011gL9p8kcoy8J47jTneaVHw; nothing unpushed, no leases held, no new work; routine paused)
+- 2026-12-19T16:24:37Z app-decidiq (pool cx-5) NOTE decidiq#3103 (feature/cov-decidiq-rc6-1219 -> feature/test-coverage, non-draft, test and spec-mark only) now also carries cx-5's coverage batch (uncovered 1296 -> 1121, full PHPUnit green locally); it waits for the merge routine. Not merged by me.
