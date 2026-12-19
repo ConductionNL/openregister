@@ -1,1 +1,1 @@
-2026-12-18T19:33:46Z rc-8 stackiq#2832 READY 36ed3ecb: probe widget fixed (dotted include), screenshot, tasks 6-7 ticked, unit 5563 + vitest 3270 green; waits on merge + coordinator beta release
+2026-12-19T03:41:09Z rc-8 #2832 merged; opened bump PR stackiq#2839 (0.3.0-beta.4); waits merge + coordinator release/import
