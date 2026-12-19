@@ -1,1 +1,1 @@
-2026-12-19T17:56:48Z cx-6 analysis: no duplicate reads; recommendations/always (~600 ms) from the recommendations dashboard callback is the lead; admin settings budget also red; no code
+2026-12-19T18:27:24Z cx-6 launchpad#4512 (widget-script leak + 3 e2e fixes), .github#1141 (skip gate helper); dispatch 50523456691 pending
