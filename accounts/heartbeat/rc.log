@@ -701,3 +701,4 @@
 2026-12-19T02:23:40Z rc-7 end or-phpunit-failures waiting on run 50430638938
 2026-12-19T02:27:08Z rc-1 start
 2026-12-19T02:27:50Z rc-1 end thematiq-css-consolidation #3572 READY, no new slice; waiting file written
+2026-12-19T02:28:16Z rc-1 end main-green-integriq no change (#4888 awaiting merge)
