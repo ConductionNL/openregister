@@ -106,11 +106,13 @@ return an empty result set.
 - AND an `internal-note` object matches the term `reorganisatie`
 - WHEN a user with full RBAC grants searches for `reorganisatie`
 - THEN no `internal-note` object is in the results
+- @e2e exclude search provider output logic asserted in unit tests, no screen of its own; asserted by phpunit:Search\ObjectsProviderTest::testNonSearchableSchemasConstrainedToAllowList
 
 #### Scenario: Default schemas remain searchable
 - GIVEN a newly created schema with no explicit `searchable` value
 - WHEN its objects match a search term
 - THEN they appear in unified search (default is `true`)
+- @e2e exclude search provider output logic asserted in unit tests, no screen of its own; asserted by phpunit:Search\ObjectsProviderTest::testDefaultSchemasRemainSearchable
 
 #### Scenario: Explicit schema filter cannot bypass opt-out
 - GIVEN schema `internal-note` (id 17) has `searchable = false`
@@ -137,6 +139,7 @@ Raising the database setting is not the fix.
 - GIVEN 120 searchable schemas
 - WHEN a user searches for `Dakkapel`
 - THEN the provider issues three pipeline queries, none spanning more than 50 schemas, together covering every searchable schema exactly once
+- @e2e exclude search provider output logic asserted in unit tests, no screen of its own; asserted by phpunit:Search\ObjectsProviderTest::testManySchemasAreSearchedInBoundedChunks
 
 #### Scenario: Chunk pages are merged in pipeline order
 - GIVEN two chunks answer rows in their own order and one row carries a higher relevance
@@ -148,6 +151,7 @@ Raising the database setting is not the fix.
 - GIVEN one chunk's query fails with `out of shared memory`
 - WHEN a user searches
 - THEN an error naming the chunk and its schema ids is logged and the other chunk's rows are returned
+- @e2e exclude search provider output logic asserted in unit tests, no screen of its own; asserted by phpunit:Search\ObjectsProviderTest::testAFailedChunkIsLoggedAsAnErrorAndTheOthersStillAnswer
 
 ### Requirement: Results MUST be labeled per owning app and register
 
@@ -163,22 +167,26 @@ starts with `Open Register · {Register title} · {Schema title}`.
 - WHEN a search returns a client object
 - THEN the entry icon is pipelinq's registered icon (rounded)
 - AND the subline starts with `Pipelinq · `
+- @e2e exclude search provider output logic asserted in unit tests, no screen of its own; asserted by phpunit:Search\ObjectsProviderTest::testClaimedResultCarriesAppLabelAndRoundedIcon
 
 #### Scenario: Display name defaults to the app id
 - GIVEN procest registered `case-management::case` without a `displayName`
 - WHEN a search returns a case object
 - THEN the subline starts with `procest · `
+- @e2e exclude search provider output logic asserted in unit tests, no screen of its own; asserted by phpunit:Search\ObjectsProviderTest::testDisplayNameDefaultsAreOwnerLabel
 
 #### Scenario: Unclaimed result keeps the OpenRegister label
 - GIVEN no app has claimed `case-management::audit-log`
 - WHEN a search returns an `audit-log` object
 - THEN the entry icon is `icon-openregister`
 - AND the subline starts with `Open Register · `
+- @e2e exclude search provider output logic asserted in unit tests, no screen of its own; asserted by phpunit:Search\ObjectsProviderTest::testUnclaimedResultKeepsOpenRegisterLabel
 
 #### Scenario: Mixed result page labels every entry by its own owner
 - GIVEN one matching object each from `pipelinq::client` (claimed), `case-management::case` (claimed), and `case-management::audit-log` (unclaimed)
 - WHEN a single search returns all three
 - THEN each entry carries its own owner's label and icon independently
+- @e2e exclude search provider output logic asserted in unit tests, no screen of its own; asserted by phpunit:Search\ObjectsProviderTest::testMixedPageLabelsEachEntryByItsOwner
 
 ### Requirement: Result URLs MUST deep-link to the owning app's object detail route
 
@@ -200,6 +208,7 @@ second declaration mechanism.
 - GIVEN no registration exists for the matched object's (register, schema) pair
 - WHEN the entry is built
 - THEN its URL is the `openregister.ui.objectDetail` route for that register, schema, and UUID
+- @e2e exclude search provider output logic asserted in unit tests, no screen of its own; asserted by phpunit:Search\ObjectsProviderTest::testUnclaimedResultUrlFallsBackToTheObjectPage
 
 ### Requirement: A deep-link template may name an object property
 
@@ -239,11 +248,13 @@ security applies to excerpt content.
 - GIVEN an object whose `notes` field contains `…afspraak met mevrouw Jansen over de vergunning…`
 - WHEN a user searches for `Jansen`
 - THEN the entry subline ends with an ellipsised fragment containing the verbatim substring `Jansen`
+- @e2e exclude search provider output logic asserted in unit tests, no screen of its own; asserted by phpunit:Search\ObjectsProviderTest::testExcerptAroundMatchedTerm
 
 #### Scenario: Fallback when the match is not in a string field
 - GIVEN an object matched on a numeric field and having `summary = 'Kapvergunning eik Kerkstraat'`
 - WHEN the entry is built
 - THEN the subline excerpt is `Kapvergunning eik Kerkstraat`
+- @e2e exclude search provider output logic asserted in unit tests, no screen of its own; asserted by phpunit:Search\ObjectsProviderTest::testExcerptFallsBackToSummaryWhenMatchNotInString
 
 #### Scenario: Field-level security redacts excerpt sources
 - GIVEN a field hidden from the searching user by field-level security contains the matched term
@@ -333,11 +344,13 @@ the next-offset cursor when a full page was returned, or
 - GIVEN 60 objects match the term
 - WHEN the first search request (no cursor) is handled
 - THEN 25 entries are returned with a paginated result carrying cursor `25`
+- @e2e exclude search provider output logic asserted in unit tests, no screen of its own; asserted by phpunit:Search\ObjectsProviderTest::testFullFirstPageReturnsCursor
 
 #### Scenario: Requesting the next page continues without duplicates
 - GIVEN the previous page returned cursor `25`
 - WHEN the search is repeated with cursor `25`
 - THEN entries 26–50 are returned and no UUID from the first page reappears
+- @e2e exclude search provider output logic asserted in unit tests, no screen of its own; asserted by phpunit:Search\ObjectsProviderTest::testSecondPageUsesCursorOffset
 
 #### Scenario: Short page completes the result
 - GIVEN 10 objects match the term
