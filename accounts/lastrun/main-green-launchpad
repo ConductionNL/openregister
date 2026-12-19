@@ -1,1 +1,1 @@
-2026-12-19T05:41:08Z cx-3 main-green-launchpad: main 1e52e80 still red only on floor (component_* none) and excluded gate-122; waits .github#1116
+2026-12-19T07:19:26Z cx-7 only red on main = floor pair, fixed by .github#1116; waits on next main run

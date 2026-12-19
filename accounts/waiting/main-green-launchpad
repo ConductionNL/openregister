@@ -1,1 +1,1 @@
-2026-12-19T05:41:08Z .github#1116 merge (floor compare for one-component apps); launchpad main 1e52e80 red only on floor component_* none + gate-122 full-repo (excluded)
+2026-12-19T07:19:26Z launchpad main 1e52e80e push run 50442383783 (04:17Z, before .github#1116 merged 06:11Z) is red only on the floor component pair 'none', which #1116 fixes; waits on main's next full run (next merge or the ~03:2xZ schedule) to confirm green
