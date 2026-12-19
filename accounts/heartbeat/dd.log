@@ -45,3 +45,4 @@
 - 2026-12-19T23:22:22Z dd-8 run-end 19m reason:other: one lane, remaining time too short to set up a second app's stack; findings and next levers in accounts/app-state/learniq.md lanes:perf-learniq
 2026-12-19T23:24:40Z dd-8 end hub-jira-worklogs-humaniq-1219 jira-migration#1 conflict resolved, READY
 - 2026-12-19T23:24:40Z dd-8 run-end 21m reason:other: two lanes done (the earlier run-end line at 19m was written in error, the run continued); under 10 minutes left, too short to set up another app stack lanes:perf-learniq,hub-jira-worklogs-humaniq-1219
+2026-12-19T23:25:53Z dd-8 end perf-launchpad items 1/2 closed PR none
