@@ -24479,3 +24479,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T10:32:33Z live-n1 HALTED (routine trig_01DX9HDH1UZbQ2xC6tx9udDU has no WORKER=; no unpushed work, no leases held; accounts/done/live-n1 exists)
 - 2026-12-19T10:33Z or-unit-U03 complexity: HALTED (no WORKER= in routine prompt; per UNIT-LANE.md halt of 13 Dec), no work, no leases [skip ci]
 - 2026-12-19T10:33:59Z ovf-n1 HALTED (13 Dec halt, no WORKER= in routine 'cloud lane ovf-n1 :33 (opus, reine)' trig_01CX6T9QaifAQHgqZ2KmDQzm; nothing unpushed, no leases held, no new work; this routine still fires hourly, pause it)
+- 2026-12-19T10:36:00Z or-mod-builder HALTED (13 Dec halt, no WORKER= in routine 'openregister wave 5 builder 3 (hourly)' trig_016umqamqkfC537m6TgZ6jaU; nothing unpushed, no leases held, no new work; this routine still fires, pause it) [skip ci]
