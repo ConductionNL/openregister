@@ -1156,3 +1156,4 @@
 2026-12-19T06:26:11Z cx-1 start
 2026-12-19T06:25:57Z cx-5 end tables-proto-w10 #3468 count route, repair step, table/application/table-rows link removal
 2026-12-19T06:29:00Z cx-7 end main-green-hermiq hermiq#2469 gate-122 50->22 (7d2635e)
+2026-12-19T06:29:35Z cx-6 end tables-proto-w4 #3433 done PR101, #3445 PR119, #3446 PR120, #3447 PR121 partial
