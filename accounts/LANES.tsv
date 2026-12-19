@@ -467,3 +467,9 @@ launchpad-environments-kpi-1219	1	app-lanes/prompts/launchpad-environments-kpi-1
 conduction-close-plain-x-1219	1	app-lanes/prompts/conduction-close-plain-x-1219.md	LANE=conduction-close-plain-x-1219	any
 wizard-card-buttons-centred-1219	1	app-lanes/prompts/wizard-card-buttons-centred-1219.md	LANE=wizard-card-buttons-centred-1219	any
 launchpad-announcement-form-1219	1	app-lanes/prompts/launchpad-announcement-form-1219.md	LANE=launchpad-announcement-form-1219	any
+hub-keepiq-passwork-finish-1219	1	app-lanes/prompts/hub-keepiq-passwork-finish-1219.md	LANE=hub-keepiq-passwork-finish-1219 REPO=keepiq	opus
+hub-jira-scrub-github-writer-1219	1	app-lanes/prompts/hub-jira-scrub-github-writer-1219.md	LANE=hub-jira-scrub-github-writer-1219 REPO=jira-migration	opus
+hub-jira-worklogs-humaniq-1219	1	app-lanes/prompts/hub-jira-worklogs-humaniq-1219.md	LANE=hub-jira-worklogs-humaniq-1219 REPO=jira-migration	opus
+hub-pipelinq-conduction-crm-1219	1	app-lanes/prompts/hub-pipelinq-conduction-crm-1219.md	LANE=hub-pipelinq-conduction-crm-1219 REPO=pipelinq	opus
+hub-github-dossiq-twoway-sync-1219	1	app-lanes/prompts/hub-github-dossiq-twoway-sync-1219.md	LANE=hub-github-dossiq-twoway-sync-1219 REPO=integriq	opus
+hub-eboekhouden-connector-1219	1	app-lanes/prompts/hub-eboekhouden-connector-1219.md	LANE=hub-eboekhouden-connector-1219 REPO=integriq	opus
