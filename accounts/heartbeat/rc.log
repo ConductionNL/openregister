@@ -708,3 +708,4 @@
 2026-12-19T02:33:15Z rc-7 end tables-proto-w2 #3422 partial, nothing pushed (composer blocked); run ends
 2026-12-19T02:34:13Z rc-2 start
 2026-12-19T02:40:46Z rc-7 end tables-proto-w2 #3422 af1fbd2 pageSize server setting pushed; run ends
+2026-12-19T02:42:29Z rc-8 end build-officeeu-set READY thematiq#3592 d717ef00: FilesList share gap 4/12->4/7, whole favourite badge, folder rows without notch
