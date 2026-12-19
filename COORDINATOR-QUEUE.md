@@ -25120,3 +25120,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T19:38:59Z widget-kit-6 HALTED (Reine routine :38 trig_01WiZbyq8irhWJshoswGvLYM, no WORKER=; no leases, nothing unpushed; routine still fires hourly)
 - 2026-12-19T19:39Z or-unit-U09 HALTED: no WORKER= in routine prompt; no unpushed work, no leases held [skip ci]
 - 2026-12-19T19:41:05Z cx-3 (pool) NOTE integriq#4900 all checks green on 0175476b (PHPUnit 13960 incl. coverage ratchet, Hydra gates); non-draft, ready for the pool merge
+- 2026-12-19T19:41:36Z widget-chrome-1218 (pool cx-7) NOTE launchpad#4513 MERGED 19:41Z (verified locally by the laptop at f526d6d with main merged in); lane waits only on the demo-rebuild measure.
