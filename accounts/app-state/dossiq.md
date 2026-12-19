@@ -48,3 +48,10 @@
 
 ## 2026-12-19T16:32:31Z rc-6
 - Goal 1: checked only. dossiq#10034 is non-draft with 37 checks green (12 skipped), still waiting for the merge routine; main's reds (Quality Report, Hydra Gates) are what it fixes. No new work this slot (about 10 minutes left of the run, too short for a coverage setup).
+
+## 2026-12-19T17:10:53Z rn-4
+- Goal 1: dossiq#10034 and #10061 non-draft, mergeable, state blocked (waiting on the merge routine); no conflicts; main still bcb1cbac. Nothing new to fix.
+- Goal 2: three PRs into feature/test-coverage, all open (not merged by me, rule 3): #10062 (5 access scenarios linked, 2 assertions added, mutation-checked), #10063 (35 '// @e2e <spec>::<slug>' anchors on e2e tests whose title equals the scenario heading; gate-19 uncredited 3442 -> 3435 locally), #10064 (6 scenarios linked: heartbeat recovery x3, workflow-variants default route, vth plan progress, self-substitution with a never-saves assertion).
+- Setup that works in this sandbox: jq-strip phpstan from BOTH composer-local.json and composer-local.lock (removing it from the json only still tries its zipball), COMPOSER_ALLOW_SUPERUSER=1, no COMPOSER_AUTH. The same in /home/user/openregister (symlink /root/openregister -> it) makes the sibling-vendor tests run: CaseTypeRightsEnforcedAccessTest 13/13 and AskPersonHeartbeatRecoveryTest 4/4 green.
+- Remaining exact-title pairs are exhausted (/tmp matcher at >= 0.55: 152 candidates, the rest assert less than the Then: duty-not-met (status 'unmet', timeline), unpinned default route (two routes), read-only share token (status unchanged), werkvoorraad 'normal' vs 'inSight'). Strengthen those, then link.
+- NEXT: after #10062-#10064 merge, next matcher pass; browser scenarios need a stack.
