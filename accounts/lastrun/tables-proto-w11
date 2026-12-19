@@ -1,1 +1,1 @@
-2026-12-19T03:52:15Z cx-7 #3475 partial: links pages importable with settings (03e73a9, php -l only; composer blocked); next step 3 createPage+settings
+2026-12-19T03:57:17Z cx-3 #3475 partial: step 3 (create/PATCH links pages, card targets checked) c3f4940 tested; draft ConductionNL/tables#106; next step 4 delete clears cards
