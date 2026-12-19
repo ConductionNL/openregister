@@ -25411,3 +25411,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T23:43Z or-mod-lander HALTED per LANDER.md halt notice (13 Dec); no WORKER= in routine trig_011rLbY4XmedyQb9m8hsMVEJ ('cloud modularity lander R3 :42 (opus)'), no lease held, nothing unpushed, nothing landed [skip ci]
 - 2026-12-19T23:43:28Z cov-pw-n3 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01SmuiSB52bx27hdK2tJUtXz 'cloud lane cov-pw-n3 :42'; no leases, nothing unpushed, no work done; routine still fires hourly, pause it)
 - 2026-12-19T23:43Z or-unit-U14 interfacing: HALTED (no WORKER= in routine prompt; no unpushed work, no leases held) [skip ci]
+- 2026-12-19T23:44:06Z app-portaliq (pool cx-8) WITHDRAWN portaliq#4756 duplicate of portaliq#4755 (same one-line cache-to ignore-error=true in container-image.yml; #4755 opened 23 s earlier by the container-cache-ignore-error lane)
