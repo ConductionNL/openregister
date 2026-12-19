@@ -24,3 +24,4 @@
 - 2026-12-19T22:37:41Z dd-1 NOTE the run-end line above was premature (wall clock 23m); run continues with hub-github-dossiq-twoway-sync-1219
 2026-12-19T22:41:24Z dd-7 end perf-shillinq items 1/4 PR 4061 (measured live, no new PR)
 - 2026-12-19T22:41:24Z dd-7 run-end 45m reason:other: ~45 min used, two lanes measured; leaving rest for next worker lanes:perf-decidiq,perf-shillinq
+2026-12-19T22:41:54Z dd-5 start
