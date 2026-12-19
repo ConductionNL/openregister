@@ -1621,3 +1621,11 @@
 2026-12-19T19:55:39Z cx-3 start app-launchpad (same run)
 2026-12-19T19:56:18Z cx-1 end hub-eboekhouden-connector-1219 shillinq#4059 READY (archived), integriq#4915 waits on Ruben 1.2
 2026-12-19T19:56:58Z cx-3 end app-launchpad green:yes scenarios:353->352 perf:1 (launchpad#4515) sig:0
+2026-12-19T20:00:50Z cx-1 end app-keepiq green:yes scenarios:411->409 perf:0 sig:0
+- 2026-12-19T20:00:50Z cx-1 run-end 35m reason:context-full lanes:hub-eboekhouden-connector-1219(shillinq#4059 READY, archived),app-keepiq(cov 411->409)
+2026-12-19T20:01:36Z cx-8 end hub-jira-worklogs-humaniq-1219 full load + read-back pass, jira-migration#1 READY
+2026-12-19T20:03:15Z cx-6 end app-opencatalogi green:yes scenarios:unchanged perf:0 sig:20 units
+- 2026-12-19T20:03:15Z cx-6 run-end 11m reason:other: wall clock in this sandbox advanced only 11m over a long run (two full PHPUnit suites, ~60 tool calls); pushed twice to #3803 and stopped to respect the per-PR push budget lanes:app-opencatalogi
+2026-12-19T20:10:12+00:00 cx-7 start
+2026-12-19T20:11:11Z cx-3 end app-launchpad green:yes scenarios:352->328 perf:1 (launchpad#4515) sig:0
+2026-12-19T20:15:00Z cx-8 start

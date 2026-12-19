@@ -57,3 +57,9 @@
 ## 2026-12-19T19:22:29Z cx-5 (opus), short pass at the end of an integriq run
 - Goal 1: main 2bb3f941 CI/Release/Container success. Open PRs into feature/test-coverage #3487, #3496-#3500 all mergeable=clean (no conflicts); they wait on the laptop/merge Action (workers do not merge). #3393 (fleet deps -> main) mergeable unknown, not touched.
 - No code this pass (about 10 minutes left in the run; the remaining ~570 scenarios need the Playwright stack per rn-1).
+
+## 2026-12-19T20:15Z rc-5 (sonnet)
+- Goal 1: main green per rn-1/cx-5; #3487, #3496-#3500 clean.
+- Goal 2: learniq#3501 (feature/cov-learniq-1219g -> feature/test-coverage, stacked on #3500, non-draft): 3 new test classes (StoreActionDefaultsSeedTest, SchoolBrinPatternRegisterTest, ReportPeriodHolidaysRegisterTest, mutation-checked for the first two) and 10 scenarios linked (course-management 5, school-structure 1, report-card 2 ...). Uncovered 570 -> 562. tests/Unit green (9218).
+- Drift left alone: DeliberationRecord is not appendOnly although learning-plan spec says immutable; SupportRequest has an authorization block; 'delete admin-only' Then is OpenRegister runtime behaviour.
+- Next: RAG/expiryStatus scenarios (certification, enrolment) are computed in OpenRegister, need stack/Newman; attendance, portal-contribution, dashboard need Playwright.
