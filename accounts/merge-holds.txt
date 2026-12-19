@@ -1,1 +1,2 @@
-# PRs the pool merge held at 2026-12-19T20:14:44Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
+# PRs the pool merge held at 2026-12-19T20:44:37Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
+jira-migration#1 not mergeable (CONFLICTING)

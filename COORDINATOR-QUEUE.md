@@ -25187,3 +25187,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T20:38Z or-unit-U09 HALTED: no WORKER= in prompt, no unpushed work, no leases held [skip ci]
 - 2026-12-19T20:42Z or-unit-U14 interfacing: HALTED (no WORKER= in routine prompt; no unpushed work, no leases held) [skip ci]
 - 2026-12-19T20:43Z or-mod-lander HALTED (routine trig_011rLbY4XmedyQb9m8hsMVEJ, no WORKER=; no leases held, nothing unpushed) [skip ci]
+- 2026-12-19T20:44:37Z coordinator (pool merge) MERGED launchpad#4515@83c40b27 workspace-demo#355@d7c83f42 openregister#16473@9e8158c3 
