@@ -632,7 +632,8 @@ class HarvestPipelineService implements HarvestPipelineServiceInterface {
 	 * @return array{0: string|null, 1: string|null}
 	 */
 	private function claimCollision(Source $source, HarvestedRecord $item): array {
-		$claim = $this->claimingObject(source: $source, externalId: (string)$item->record->getExternalId());
+		$claim = (new HarvestClaimLookup(objectService: $this->importServices->objectService))
+			->claimingObject(source: $source, externalId: (string)$item->record->getExternalId());
 		if ($claim !== null) {
 			return [SyncConflictResolver::REASON_PRE_EXISTING_CLAIM, $claim];
 		}
@@ -669,81 +670,6 @@ class HarvestPipelineService implements HarvestPipelineServiceInterface {
 
 		return $this->contentHash(data: $local->getObject()) !== $previous->getContentHash();
 	}//end editedLocally()
-
-	/**
-	 * The uuid of a local object in the target schema that already holds this
-	 * external id in the source's identityProperty, or null.
-	 *
-	 * @param Source $source     The source.
-	 * @param string $externalId The item's external id.
-	 *
-	 * @return string|null
-	 */
-	private function claimingObject(Source $source, string $externalId): ?string {
-		$found = $this->claimSearch(source: $source, externalId: $externalId);
-		if (is_array($found) === false || $found === []) {
-			return null;
-		}
-
-		return self::uuidOf(found: reset($found));
-	}//end claimingObject()
-
-	/**
-	 * Search the target schema for one object holding the external id in the identityProperty.
-	 *
-	 * @param Source $source     The source.
-	 * @param string $externalId The item's external id.
-	 *
-	 * @return mixed The search result; null when the source names no identityProperty.
-	 */
-	private function claimSearch(Source $source, string $externalId): mixed {
-		$property = $source->getIdentityProperty();
-		if ($property === null || $property === '') {
-			return null;
-		}
-
-		return $this->importServices->objectService->searchObjects(
-			query: [
-				'@self' => ['register' => self::idOrSlug(value: $source->getTargetRegister()), 'schema' => self::idOrSlug(value: $source->getTargetSchema())],
-				$property => $externalId,
-				'_limit' => 1,
-			]
-		);
-	}//end claimSearch()
-
-	/**
-	 * The uuid of a search hit: an entity's uuid or a rendered object's `@self.id`, else null.
-	 *
-	 * @param mixed $found The first search hit.
-	 *
-	 * @return string|null
-	 */
-	private static function uuidOf(mixed $found): ?string {
-		if (is_object($found) === true && method_exists($found, 'getUuid') === true) {
-			return (string)$found->getUuid();
-		}
-
-		if (is_array($found) === true && isset($found['@self']['id']) === true) {
-			return (string)$found['@self']['id'];
-		}
-
-		return null;
-	}//end uuidOf()
-
-	/**
-	 * A register or schema reference as a search filter: an int for a numeric id.
-	 *
-	 * @param string|null $value The reference.
-	 *
-	 * @return int|string|null
-	 */
-	private static function idOrSlug(?string $value): int|string|null {
-		if ($value !== null && ctype_digit($value) === true) {
-			return (int)$value;
-		}
-
-		return $value;
-	}//end idOrSlug()
 
 	/**
 	 * Write the item and settle it imported.
