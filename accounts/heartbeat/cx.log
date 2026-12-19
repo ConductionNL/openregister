@@ -1171,6 +1171,7 @@
 2026-12-19T06:47:58Z cx-2 end thematiq-css-consolidation #3572 golden fix already on branch (7aa19189), waiting
 2026-12-19T06:51:16Z cx-8 end env-portal-site-reload portaliq#4712 READY (A); B and C left
 2026-12-19T06:53:06Z cx-6 start
+2026-12-19T07:19:03Z cx-6 end env-portal-site-reload B+C ready portaliq#4714; lane done
 2026-12-19T06:54:11Z cx-5 start
 2026-12-19T06:55:22Z cx-8 end env-portal-boards-conduction portaliq#4713 ticket head names the reporter
 2026-12-19T06:55:22Z cx-8 run end: red-pr-a fixed hermiq#2474 (PHPUnit) + integriq#4895 (format); tables-proto-w2 #3422 one pager; portaliq#4712 site reload READY; portaliq#4713; no leases held
@@ -1185,3 +1186,16 @@
 2026-12-19T07:15:03Z cx-8 start
 2026-12-19T07:14:47Z cx-4 end red-pr-b fixed 1 (pipelinq#5356 main merge for floor re-run), closed 0, withdrawn 0
 2026-12-19T07:28:46Z cx-3 end red-pr-b fixed 1, closed 0, withdrawn 0
+2026-12-19T07:15:33Z cx-8 end red-pr-c fixed 0, closed 0, withdrawn 0 (nothing held for group)
+2026-12-19T07:17:55Z cx-7 end main-green-openregister ef45f5af NC32/33 enable fatal fixed on #16438; main-green-filinq filinq#2943 e2e shards
+2026-12-19T07:18:30Z cx-2 end conduction-boards-gap-1217 drafts measured: no effect on portal titles, next step logged
+2026-12-19T07:18:49Z cx-7 end main-green-pipelinq waiting on #5356 CI+merge (floor now green)
+2026-12-19T07:19:26Z cx-7 end main-green-launchpad nothing left in code; next main run confirms
+2026-12-19T07:19:51Z cx-4 end main-green-hermiq hermiq#2469 71bd54e requestAnthropic split, 15 left wait on .github#1135
+2026-12-19T07:20:21Z cx-7 end main-green-learniq FINISHED (green); thematiq/larpinq wait on next main run
+2026-12-19T07:20:56Z cx-4 end env-portal-boards-conduction triage only (signed-out route + eyebrow lead), no code
+2026-12-19T07:25:01Z cx-5 end env-portal-boards-commonground portaliq#4711 PtHeader one row + PtSignIn split band, card eyebrow (not rendered)
+2026-12-19T07:25:35Z cx-5 end HEXWAVE-FADE still waits on nc-vue#3606
+2026-12-19T07:26:13Z cx-5 end main-green-openregister no push, #16438 CI running
+2026-12-19T07:25:53Z cx-1 start
+2026-12-19T07:28:47Z cx-7 end tables-proto-w11 #3475 files backend, draft tables#122
