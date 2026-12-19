@@ -363,6 +363,7 @@ class ReadableAuditTrailListerTest extends TestCase {
 	 * there, and so its entries are absent here.
 	 *
 	 * @return void
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#scenario-a-handler-sees-only-the-entries-of-objects-they-may-read
 	 */
 	public function testAnUnreadableObjectsEntryIsAbsent(): void {
 		$lister = $this->lister(
@@ -573,6 +574,7 @@ class ReadableAuditTrailListerTest extends TestCase {
 	 * A property the caller may not read is not in the change set of a row they get.
 	 *
 	 * @return void
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#scenario-a-property-the-caller-may-not-see-is-not-in-a-scoped-row
 	 */
 	public function testAPropertyHiddenFromTheCallerIsNotInTheChangeSet(): void {
 		$page = $this->lister(
@@ -631,6 +633,7 @@ class ReadableAuditTrailListerTest extends TestCase {
 	 * A search cannot find a value the caller may not see, and is not handed to the stored-payload query.
 	 *
 	 * @return void
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#scenario-a-search-cannot-find-a-withheld-value
 	 */
 	public function testASearchCannotFindAWithheldValue(): void {
 		$lister = $this->lister(
@@ -738,6 +741,7 @@ class ReadableAuditTrailListerTest extends TestCase {
 	 * An entry whose object no longer resolves is absent, not present.
 	 *
 	 * @return void
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#scenario-an-entry-whose-object-is-gone-is-not-shown
 	 */
 	public function testAnEntryWhoseObjectIsGoneIsAbsent(): void {
 		$page = $this->lister(
@@ -915,6 +919,7 @@ class ReadableAuditTrailListerTest extends TestCase {
 	 * page does not replay them.
 	 *
 	 * @return void
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#scenario-the-cursor-carries-no-offset
 	 */
 	public function testTheCursorAdvancesPastFilteredRows(): void {
 		$lister = $this->lister(
@@ -1037,6 +1042,7 @@ class ReadableAuditTrailListerTest extends TestCase {
 	 * The cursor of a filled page carries no offset into the raw trail.
 	 *
 	 * @return void
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#scenario-the-cursor-carries-no-offset
 	 */
 	public function testTheNextCursorIsSealed(): void {
 		$entries = $this->entriesOf(count: 150, objectUuid: self::HIDDEN);
@@ -1059,6 +1065,7 @@ class ReadableAuditTrailListerTest extends TestCase {
 	 * A cursor the list did not hand out starts at the top of the trail.
 	 *
 	 * @return void
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#scenario-the-cursor-carries-no-offset
 	 */
 	public function testAForgedCursorStartsAtTheTop(): void {
 		$lister = $this->lister(
@@ -1076,6 +1083,7 @@ class ReadableAuditTrailListerTest extends TestCase {
 	 * A plain offset is not a place to resume: every walk the client did not get a cursor for starts at the top.
 	 *
 	 * @return void
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#scenario-a-cursor-or-an-offset-cannot-be-steered
 	 */
 	public function testAPlainOffsetStartsAtTheTop(): void {
 		$lister = $this->lister(
@@ -1094,6 +1102,7 @@ class ReadableAuditTrailListerTest extends TestCase {
 	 * A cursor handed to one caller does not resume another caller's walk.
 	 *
 	 * @return void
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#scenario-a-cursor-or-an-offset-cannot-be-steered
 	 */
 	public function testACursorDoesNotResumeAnotherCallersWalk(): void {
 		$lister = $this->lister(
@@ -1117,6 +1126,7 @@ class ReadableAuditTrailListerTest extends TestCase {
 	 * A cursor walked without a search does not resume a walk with one.
 	 *
 	 * @return void
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#scenario-a-cursor-or-an-offset-cannot-be-steered
 	 */
 	public function testACursorDoesNotResumeAnotherSearch(): void {
 		$lister = $this->lister(
@@ -1140,6 +1150,7 @@ class ReadableAuditTrailListerTest extends TestCase {
 	 * A list over objects of a purpose-bound schema records one refusal, not one per object.
 	 *
 	 * @return void
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#scenario-a-purpose-bound-schema-is-refused-once-a-request
 	 */
 	public function testAPurposeBoundSchemaIsRefusedOnceAPage(): void {
 		$located = [];

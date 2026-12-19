@@ -267,24 +267,28 @@ object GET's read path, unchanged.
 - **GIVEN** a page that filled before the trail was exhausted
 - **WHEN** the caller reads `nextCursor`
 - **THEN** it is a sealed token that holds no number, it resumes after the rows already walked, and a token the list did not hand out starts at the top
+- @e2e exclude backend read-path behaviour of the scoped audit list, no screen of its own; asserted by phpunit:Service\Audit\ReadableAuditTrailListerTest::testTheNextCursorIsSealed and Service\Audit\ReadableAuditTrailListerTest::testAForgedCursorStartsAtTheTop and Service\Audit\ReadableAuditTrailListerTest::testTheCursorAdvancesPastFilteredRows
 
 #### Scenario: a cursor or an offset cannot be steered
 
 - **GIVEN** a cursor handed out under one filter, and a caller sending a plain offset
 - **WHEN** the cursor is sent back under another filter, search or caller, or the plain offset is sent as the cursor or as `offset`
 - **THEN** the walk starts at the top of the trail, so neither tells where in the raw trail the caller's rows lie
+- @e2e exclude backend read-path behaviour of the scoped audit list, no screen of its own; asserted by phpunit:Service\Audit\ReadableAuditTrailListerTest::testAPlainOffsetStartsAtTheTop and Service\Audit\ReadableAuditTrailListerTest::testACursorDoesNotResumeAnotherCallersWalk and Service\Audit\ReadableAuditTrailListerTest::testACursorDoesNotResumeAnotherSearch
 
 #### Scenario: a purpose-bound schema is refused once a request
 
 - **GIVEN** a list that walks several objects of a schema that asks for a purpose, and no purpose named
 - **WHEN** the caller lists the scoped audit trail
 - **THEN** one refusal entry is recorded and every object of that schema stays absent
+- @e2e exclude backend read-path behaviour of the scoped audit list, no screen of its own; asserted by phpunit:Service\Audit\ReadableAuditTrailListerTest::testAPurposeBoundSchemaIsRefusedOnceAPage
 
 #### Scenario: a handler sees only the entries of objects they may read
 
 - **GIVEN** a trail with entries on an object the caller may read and entries on an object they may not
 - **WHEN** the caller lists the scoped audit trail
 - **THEN** only the entries of the readable object are returned
+- @e2e exclude backend read-path behaviour of the scoped audit list, no screen of its own; asserted by phpunit:Service\Audit\ReadableAuditTrailListerTest::testAnUnreadableObjectsEntryIsAbsent
 
 #### Scenario: an entry on another organisation's object is not shown
 
@@ -297,6 +301,7 @@ object GET's read path, unchanged.
 - **GIVEN** an audit entry on a readable object whose change set holds a property behind a read rule the caller does not meet
 - **WHEN** the caller lists the scoped audit trail, with or without a search for that property's value
 - **THEN** the row carries no value of that property, and a search for it finds nothing
+- @e2e exclude backend read-path behaviour of the scoped audit list, no screen of its own; asserted by phpunit:Service\Audit\ReadableAuditTrailListerTest::testAPropertyHiddenFromTheCallerIsNotInTheChangeSet
 
 #### Scenario: an anonymous caller is told nothing
 
@@ -310,6 +315,7 @@ object GET's read path, unchanged.
 - **GIVEN** an audit entry whose object no longer resolves
 - **WHEN** a non-admin lists the scoped audit trail
 - **THEN** that entry is absent
+- @e2e exclude backend read-path behaviour of the scoped audit list, no screen of its own; asserted by phpunit:Service\Audit\ReadableAuditTrailListerTest::testAnEntryWhoseObjectIsGoneIsAbsent
 
 ### Requirement: The scoped audit list withholds the instance-recon fields
 
@@ -456,6 +462,7 @@ withheld property ever held a value.
 - **GIVEN** an entry whose only match for a search term is the old value of a property hidden from the reader
 - **WHEN** the reader searches the object's history for that term
 - **THEN** the entry is not returned and the total is 0
+- @e2e exclude backend read-path behaviour of the scoped audit list, no screen of its own; asserted by phpunit:Service\Audit\ReadableAuditTrailListerTest::testASearchCannotFindAWithheldValue
 
 ### Requirement: An app counts and lists the audit actions it writes under its own prefix
 

@@ -195,4 +195,56 @@ class TranslationScenarioTest extends TestCase {
 
 		$this->assertSame(['code' => ['nl' => 'ABC123']], $saved);
 	}//end testNonTranslatablePropertyIgnoresLanguageKeys()
+
+	/**
+	 * A value with both languages is stored as sent.
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-create-object-with-multiple-translations
+	 *
+	 * @return void
+	 */
+	public function testCreateObjectWithMultipleTranslations(): void {
+		$handler = new TranslationHandler(new LanguageService(), $this->createMock(LoggerInterface::class));
+		$sent    = ['omschrijving' => ['nl' => 'Aanvraag omgevingsvergunning', 'en' => 'Environmental permit application']];
+
+		$saved = $handler->normalizeTranslationsForSave($sent, new TranslationScope($this->schema(), $this->register(['nl', 'en'])));
+
+		$this->assertSame($sent, $saved);
+	}//end testCreateObjectWithMultipleTranslations()
+
+	/**
+	 * Sending both languages with a changed English text updates English and leaves Dutch as it was.
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-update-a-single-language-translation
+	 *
+	 * @return void
+	 */
+	public function testUpdateASingleLanguageTranslation(): void {
+		$handler = new TranslationHandler(new LanguageService(), $this->createMock(LoggerInterface::class));
+		$stored  = ['omschrijving' => ['nl' => 'Paspoort aanvragen', 'en' => 'Passport application']];
+		$sent    = ['omschrijving' => ['nl' => 'Paspoort aanvragen', 'en' => 'Apply for passport']];
+
+		$saved = $handler->normalizeTranslationsForSave($sent, new TranslationScope($this->schema(), $this->register(['nl', 'en'])), $stored);
+
+		$this->assertSame('Apply for passport', $saved['omschrijving']['en']);
+		$this->assertSame('Paspoort aanvragen', $saved['omschrijving']['nl']);
+	}//end testUpdateASingleLanguageTranslation()
+
+	/**
+	 * A value without the default language is warned about, and still saved as sent.
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-default-language-value-is-required
+	 *
+	 * @return void
+	 */
+	public function testDefaultLanguageValueIsRequired(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->atLeastOnce())->method('warning');
+		$handler = new TranslationHandler(new LanguageService(), $logger);
+		$sent    = ['omschrijving' => ['en' => 'Passport application']];
+
+		$saved = $handler->normalizeTranslationsForSave($sent, new TranslationScope($this->schema(), $this->register(['nl', 'en'])));
+
+		$this->assertSame($sent, $saved);
+	}//end testDefaultLanguageValueIsRequired()
 }//end class

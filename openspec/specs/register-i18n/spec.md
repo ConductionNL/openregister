@@ -62,6 +62,7 @@ Each translatable property MUST store its values as a JSON object keyed by BCP 4
 - **GIVEN** schema `producten` with translatable property `omschrijving` and register configured with languages `["nl", "en"]`
 - **WHEN** a user creates an object via `POST /api/objects/{register}/{schema}` with body `{"omschrijving": {"nl": "Aanvraag omgevingsvergunning", "en": "Environmental permit application"}}`
 - **THEN** the stored object JSON SHALL contain `{"omschrijving": {"nl": "Aanvraag omgevingsvergunning", "en": "Environmental permit application"}}`
+- @e2e exclude backend save normalisation with no screen of its own; asserted by phpunit:Service\Object\TranslationScenarioTest::testCreateObjectWithMultipleTranslations
 
 #### Scenario: Create object with only default language
 - **GIVEN** a translatable property `omschrijving` and register default language `nl`
@@ -74,12 +75,14 @@ Each translatable property MUST store its values as a JSON object keyed by BCP 4
 - **WHEN** a user sends `PUT /api/objects/{register}/{schema}/{id}` with `{"omschrijving": {"nl": "Paspoort aanvragen", "en": "Apply for passport"}}`
 - **THEN** the English translation SHALL be updated to `"Apply for passport"`
 - **AND** the Dutch translation SHALL remain `"Paspoort aanvragen"`
+- @e2e exclude backend save normalisation with no screen of its own; asserted by phpunit:Service\Object\TranslationScenarioTest::testUpdateASingleLanguageTranslation
 
 #### Scenario: Default language value is required
 - **GIVEN** a translatable property `omschrijving` and register default language `nl`
 - **WHEN** a user creates an object with `{"omschrijving": {"en": "Passport application"}}` (missing Dutch)
 - **THEN** `TranslationHandler::normalizeTranslationsForSave()` SHALL log a warning via `LoggerInterface`
 - **AND** the object SHALL still be saved (non-blocking) but the missing default language SHALL be flagged
+- @e2e exclude backend save normalisation with no screen of its own; asserted by phpunit:Service\Object\TranslationScenarioTest::testDefaultLanguageValueIsRequired
 
 #### Scenario: Non-translatable property ignores language keys
 - **GIVEN** property `code` with `translatable: false`
