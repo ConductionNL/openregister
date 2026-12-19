@@ -1,1 +1,1 @@
-2026-12-19T18:22:23Z cx-4 3.2 polling + tests + gate-122/46 fixes on integriq#4916 (d6b5f4aa5); 4.1 write verbs on side branch -outbound (no PR)
+2026-12-19T18:56:00Z rn-8 4.1 done on integriq#4916 @957ecc9 (fields + public notes write back); next 4.2 hashes/conflicts
