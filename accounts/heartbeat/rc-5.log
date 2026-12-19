@@ -48,3 +48,5 @@
 2026-12-19T17:10:40Z rc-5 end app-filinq green:yes scenarios:409->395 perf:0 sig:0
 - 2026-12-19T17:10:40Z rc-5 run-end 15m reason:context-full lanes:app-filinq
 2026-12-19T17:55:15Z rc-5 start
+2026-12-19T18:14:49Z rc-5 end app-stackiq green:yes scenarios:n/a perf:0 sig:11 units (#2861)
+- 2026-12-19T18:14:49Z rc-5 run-end 22m reason:other: this app's next free structure units need a larger design pass than the remaining time; one PR (#2861) pushed, notes saved, context filling after repeated refactor/mutation cycles lanes:app-stackiq
