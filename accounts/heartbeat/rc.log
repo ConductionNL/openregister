@@ -32,4 +32,4 @@
 - 2026-12-19T16:54:39Z rc-8 run-end 39m reason:other: stopped at 39m to leave the fix PR's CI rerun and bookkeeping inside the hour; keepiq coverage continues next run from app-state notes lanes:app-keepiq
 2026-12-19T17:09:44Z rc-7 start
 2026-12-19T17:11:12Z rc-2 end app-buildiq green:yes scenarios:629->461 uncovered perf:0 sig:0
-- 2026-12-19T17:11:12Z rc-2 run-end 39m reason:goal-done-next-app-taken lanes:app-buildiq (goal 2 coverage: vitest-linkable scenarios exhausted; remainder needs Playwright/PHPUnit/spec fixes; goals 3-4 need live stack)
+- 2026-12-19T17:11:12Z rc-2 run-end 37m reason:other: goal 2 vitest-linkable scenarios exhausted for buildiq (rest needs Playwright/PHPUnit or spec fixes), goals 3-4 need the live stack, stopped before the 45 minute mark lanes:app-buildiq
