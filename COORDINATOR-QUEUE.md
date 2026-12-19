@@ -25127,3 +25127,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T19:42:57Z or-mod-lander HALTED (routine :42 trig_011rLbY4XmedyQb9m8hsMVEJ, no WORKER=; no leases held, nothing unpushed) [skip ci]
 - 2026-12-19T19:45:05Z coordinator (pool merge) MERGED jira-migration#4@95ff70e7 buildiq#2518@7de74355 filinq#2966@49020682 integriq#4900@5ddb45a1 
 - 2026-12-19T19:44:57Z refresh-n1 HALTED (13 Dec halt, no WORKER= in routine trig_014V3oZNn4on63s3wBEDePzL; lease refresh-c1 not taken, nothing unpushed, no work done; routine still fires hourly, pause it)
+- 2026-12-19T19:45:50Z or-unit-U04 interfacing: HALTED (13 Dec halt, no WORKER= in routine trig_01WeJwD91bi6uwQeBCmUAU7x; no unpushed work, no leases held; routine still fires hourly) [skip ci]
