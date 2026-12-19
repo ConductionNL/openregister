@@ -1,1 +1,1 @@
-2026-12-19T21:59:14Z rc-2 sonnet app-pipelinq#5411: 38 scenarios closed (2605->2567), 5 new tests, main green
+2026-12-19T22:41:33Z cx-7 green: pipelinq#5416 (Container image cache-write fix, fleet-wide cause); cov: #5415 5 scenarios; perf: #5413
