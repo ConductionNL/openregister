@@ -49,3 +49,4 @@
 - 2026-12-19T17:43:41Z rc-8 run-end 28m reason:context-full lanes:app-thematiq
 2026-12-19T18:09:27Z rc-7 start
 2026-12-19T18:34:02Z rc-2 start
+2026-12-19T18:34:49Z rc-2 end app-opencatalogi green:yes scenarios:112 unchanged perf:0 sig:0
