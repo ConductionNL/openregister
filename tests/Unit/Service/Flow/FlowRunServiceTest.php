@@ -657,6 +657,53 @@ class FlowRunServiceTest extends TestCase {
 	}//end testAFreshRunsFirstAskSeesNoSignal()
 
 	/**
+	 * An answer makes the suspended run due at once, and the awaiting node receives the decision on the next pass.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-an-answer-wakes-the-run
+	 */
+	public function testAnAnswerWakesTheRunAndTheAwaitingNodeReceivesTheDecision(): void {
+		$flow = ['id' => 'f1', 'nodes' => [['id' => 'only', 'type' => 'test.ask']], 'edges' => []];
+		$run = $this->service->queueRun(flowId: 'f1', options: new FlowRunQueueOptions(user: 'alice'));
+		$run = $this->service->executePass(pass: new FlowRunPass(run: $run, flow: $flow, subject: new RunSubject()), origin: new FlowRunOrigin());
+		$this->assertSame(FlowRun::STATUS_SUSPENDED, $run->getStatus());
+
+		$before = new \DateTime();
+		$run = $this->service->signal($run, ['decision' => 'approved']);
+
+		$this->assertNotNull($run);
+		$this->assertNotNull($run->getResumeAt(), 'an answer schedules the wake-up');
+		$this->assertLessThanOrEqual(new \DateTime(), $run->getResumeAt(), 'the run is due now, not at the heartbeat');
+		$this->assertGreaterThanOrEqual($before->getTimestamp() - 1, $run->getResumeAt()->getTimestamp());
+
+		$run = $this->service->executePass(pass: new FlowRunPass(run: $run, flow: $flow, subject: new RunSubject()), origin: new FlowRunOrigin());
+
+		$this->assertSame(FlowRun::STATUS_COMPLETED, $run->getStatus());
+		$this->assertSame([null, ['decision' => 'approved']], $this->asker->sawSignal['only'] ?? []);
+	}//end testAnAnswerWakesTheRunAndTheAwaitingNodeReceivesTheDecision()
+
+	/**
+	 * A nudge (a signal with no decision) wakes the run but does not answer it: the run stays suspended.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-a-nudge-is-not-an-answer
+	 */
+	public function testANudgeIsNotAnAnswer(): void {
+		$flow = ['id' => 'f1', 'nodes' => [['id' => 'only', 'type' => 'test.ask']], 'edges' => []];
+		$run = $this->service->queueRun(flowId: 'f1', options: new FlowRunQueueOptions(user: 'alice'));
+		$run = $this->service->executePass(pass: new FlowRunPass(run: $run, flow: $flow, subject: new RunSubject()), origin: new FlowRunOrigin());
+
+		$run = $this->service->signal($run, []);
+		$this->assertNotNull($run);
+		$run = $this->service->executePass(pass: new FlowRunPass(run: $run, flow: $flow, subject: new RunSubject()), origin: new FlowRunOrigin());
+
+		$this->assertSame(FlowRun::STATUS_SUSPENDED, $run->getStatus(), 'no decision, no progress');
+		$this->assertArrayHasKey('only', ($run->getContext()[FlowResumeState::CONTEXT_KEY] ?? []), 'the node is still waiting');
+	}//end testANudgeIsNotAnAnswer()
+
+	/**
 	 * THE OPERATOR'S STOP LANDS ON THE NEXT OBSERVATION. The kill switch is
 	 * thrown while a run is suspended; the operator nudges it (`resume` with
 	 * an empty body is `signal([])`) and the next worker pass must end the run

@@ -770,6 +770,7 @@ though it had been answered, when what happened is that nobody answered.
 - **GIVEN** a run suspended awaiting an answer
 - **WHEN** the resume endpoint is posted a decision
 - **THEN** the run MUST become due, and the awaiting node MUST receive the decision
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowRunServiceTest::testAnAnswerWakesTheRunAndTheAwaitingNodeReceivesTheDecision
 
 #### Scenario: A nudge is not an answer
 - **GIVEN** a run suspended awaiting an answer
