@@ -1,1 +1,1 @@
-2026-12-19T20:45:22Z rc-8 keepiq#2342 +16 commits, gate-19 uncovered 409->316 (55 mobile links to green CI tests, 10 new mutation-checked tests); main green
+2026-12-19T21:24:04Z rc-5 sonnet keepiq#2342 head b8c22b65e: gate-19 uncovered 316->282 (34 scenarios), 13 new/strengthened tests, notes in app-state/keepiq.md
