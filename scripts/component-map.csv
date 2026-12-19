@@ -489,6 +489,12 @@ Controller/Support/DelegationPlatform.php,10,Controller,Access,Access/Controller
 Controller/Support/DeletedAccess.php,14,Controller,Service,Service/Controller/Support/DeletedAccess.php,0,,Core
 Controller/Support/DeletedControllerServices.php,10,Controller,Service,Service/Controller/Support/DeletedControllerServices.php,0,,Core
 Controller/Support/DeletedStore.php,16,Controller,Service,Service/Controller/Support/DeletedStore.php,0,,Core
+Controller/Support/DeletedDestructionSteps.php,,Controller,,,,,Core
+Controller/Support/DeletedListFilter.php,,Controller,,,,,Core
+Controller/Support/DeletedListParams.php,,Controller,,,,,Core
+Controller/Support/DeletedListing.php,,Controller,,,,,Core
+Controller/Support/DeletedRestoreSteps.php,,Controller,,,,,Core
+Controller/Support/DeletedStatistics.php,,Controller,,,,,Core
 Controller/Support/DestructionListApproval.php,38,Controller,Compliance,Compliance/Controller/Support/DestructionListApproval.php,0,,Compliance
 Controller/Support/DsarCaseCases.php,16,Controller,Compliance,Compliance/Controller/Support/DsarCaseCases.php,0,,Compliance
 Controller/Support/DsarCaseControllerServices.php,12,Controller,Compliance,Compliance/Controller/Support/DsarCaseControllerServices.php,0,,Compliance

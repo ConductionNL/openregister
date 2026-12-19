@@ -458,6 +458,18 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/DeletedControllerServices[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/DeletedDestructionSteps[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/DeletedListFilter[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/DeletedListParams[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/DeletedListing[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/DeletedRestoreSteps[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/DeletedStatistics[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/DeletedStore[.]php$'
         - type: directory
           value: 'lib/Controller/Support/DerivedLineage[.]php$'
