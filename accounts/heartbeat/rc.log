@@ -707,6 +707,13 @@
 2026-12-19T02:28:31Z rc-1 idle: thematiq-css-consolidation waits on #3572 merge, main-green-* wait on .github#1116/#1118 (open) or pending merges, build-keepiq/portaliq/or-n1/ovf-n1/integriq-n1 externally blocked, rest opus-only/done/leased/waiting
 2026-12-19T02:33:15Z rc-7 end tables-proto-w2 #3422 partial, nothing pushed (composer blocked); run ends
 2026-12-19T02:34:13Z rc-2 start
+2026-12-19T02:51:46Z rc-2 end main-green-hermiq hermiq#2469 gate-6 orphan fixed (c4417dc), awaits CI
 2026-12-19T02:40:46Z rc-7 end tables-proto-w2 #3422 af1fbd2 pageSize server setting pushed; run ends
 2026-12-19T02:42:29Z rc-8 end build-officeeu-set READY thematiq#3592 d717ef00: FilesList share gap 4/12->4/7, whole favourite badge, folder rows without notch
 2026-12-19T02:42:40Z rc-8 start
+2026-12-19T02:51:14Z rc-8 end build-officeeu-set READY thematiq#3592 0b0610e5: + empty folder per FilesEmpty (no dashed frame, blue glyph, 600 title)
+2026-12-19T02:51:33Z rc-8 start
+2026-12-19T02:51:58Z rc-8 end merge-c no conflicting PRs; #3069/#2482 red only on shared Hydra Gates
+2026-12-19T02:52:27Z rc-2 end red-pr-a fixed 0, closed 0, withdrawn 0 (no holds in its repos)
+2026-12-19T02:52:42Z rc-8 end merge-a no actionable conflicts
+2026-12-19T02:52:42Z rc-8 end merge-b no actionable conflicts
