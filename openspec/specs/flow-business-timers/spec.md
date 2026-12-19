@@ -752,6 +752,7 @@ and whoever reads the two cannot tell which is wrong.
 - **GIVEN** the same calendar and a 2-hour term armed on the Friday before a public holiday at 16:30
 - **WHEN** the fire moment is computed
 - **THEN** it falls on the next working day, not on the holiday
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/ServiceHoursTest.php::testAPublicHolidayAfterTheWeekendIsSkippedEntirely (phpunit)
 
 #### Scenario: a calendar without windows is unchanged
 
