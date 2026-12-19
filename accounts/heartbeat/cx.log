@@ -1414,3 +1414,4 @@
 2026-12-19T12:43:32Z cx-8 end app-dossiq green:waits on #10034 merge (0 own reds left) scenarios:no change, 5 untested traits covered (#10043) perf:0 sig:0
 2026-12-19T12:43:58Z cx-7 end conduction-boards-gap-1217 #4728 measure inconclusive (notes written)
 2026-12-19T12:43:58Z cx-7 run-end after 4 lanes (remaining-work-perf-claims done, cov-map-buildiq 811->767 buildiq#2493, boards-gap portaliq#4728 draft x2); ~45 min
+2026-12-19T12:47:03Z cx-4 start
