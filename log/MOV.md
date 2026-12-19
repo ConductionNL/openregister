@@ -227,3 +227,4 @@
 - 2026-12-19T00:38Z MOV cloud (acct c, trig_01LMuPec2MjhJAVfTS6iArhH): HALTED per LANE-MOV.md header (13 Dec, move to coordinator + worker pool; this routine has no WORKER=). No unpushed work, no leases held; no watch, no dispatch. Open runs of this lane: none.
 - 2026-12-19T01:38Z MOV cloud (acct c, trig_01LMuPec2MjhJAVfTS6iArhH): HALTED per LANE-MOV.md header (13 Dec, move to coordinator + worker pool; this routine has no WORKER=). No unpushed work, no leases held; no watch, no dispatch. Open runs of this lane: none.
 - 2026-12-19T02:37Z MOV cloud (acct c, trig_01LMuPec2MjhJAVfTS6iArhH): HALTED per LANE-MOV.md header (13 Dec, move to coordinator + worker pool; this routine has no WORKER=). No unpushed work, no leases held; no watch, no dispatch. Open runs of this lane: none.
+- 2026-12-19T03:31:44Z MOV pool rc-1: no FOR workspace-demo line newer than 2026-12-08, no open run; identity not reachable from the sandbox, watch not repeated. Nothing new.
