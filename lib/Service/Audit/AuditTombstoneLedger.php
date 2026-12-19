@@ -159,6 +159,7 @@ class AuditTombstoneLedger implements AuditTombstoneLedgerInterface {
 		$afterId = 0;
 		do {
 			$rows = $this->tombstonesAfter(afterId: $afterId);
+			$windowFull = count($rows) === self::WINDOW;
 			$hashes = [];
 			foreach ($rows as $row) {
 				$hashes[(int)$row['id']] = (string)$row['hash'];
@@ -166,7 +167,7 @@ class AuditTombstoneLedger implements AuditTombstoneLedgerInterface {
 
 			$afterId = max([$afterId, ...array_keys($hashes)]);
 			$adopted += $this->append(hashesById: $hashes, reason: self::REASON_PRE_LEDGER);
-		} while (count($rows) === self::WINDOW);
+		} while ($windowFull === true);
 
 		$this->appConfig->setValueString('openregister', self::ADOPTED_KEY, gmdate('Y-m-d\TH:i:s\Z'));
 		return $adopted;
@@ -270,6 +271,7 @@ class AuditTombstoneLedger implements AuditTombstoneLedgerInterface {
 		$afterId = 0;
 		do {
 			$rows = $this->ledgerAfter(afterId: $afterId);
+			$windowFull = count($rows) === self::WINDOW;
 			foreach ($rows as $row) {
 				$afterId = (int)$row['id'];
 				$walk = $this->verifyEntry(walk: $walk, row: $row);
@@ -277,7 +279,7 @@ class AuditTombstoneLedger implements AuditTombstoneLedgerInterface {
 					break 2;
 				}
 			}
-		} while (count($rows) === self::WINDOW);
+		} while ($windowFull === true);
 
 		return $walk;
 	}//end walkLedger()

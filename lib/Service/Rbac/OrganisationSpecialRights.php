@@ -447,6 +447,7 @@ class OrganisationSpecialRights implements OrganisationSpecialRightsInterface {
 		$offset = 0;
 		do {
 			$page = $this->organisations->findAll(limit: self::PAGE, offset: $offset);
+			$pageFull = count($page) === self::PAGE;
 			$offset += self::PAGE;
 			foreach ($page as $organisation) {
 				$answer['organisations']++;
@@ -454,7 +455,7 @@ class OrganisationSpecialRights implements OrganisationSpecialRightsInterface {
 					$answer['changed']++;
 				}
 			}
-		} while (count($page) === self::PAGE);
+		} while ($pageFull === true);
 
 		return $answer;
 	}//end inEveryOrganisation()
