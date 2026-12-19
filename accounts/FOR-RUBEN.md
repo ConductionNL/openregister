@@ -138,6 +138,11 @@ Two steps of the Passwork → keepiq move need your real Passwork; the lane cann
 2. Give the test account a throwaway master password. You write it in the fixture readme, so never reuse a real one.
 3. From a laptop session, ask for the recording lane: record master key options, user keys, vaults, folders, item search, items, batch, one attachment, plus one token-expired answer and one refresh answer. Fixtures go to `keepiq/tests/fixtures/passwork/` and `integriq/tests/fixtures/passwork/` with no real token. Then delete the test vault.
 
+**Decision needed (2026-12-19T17:30:17Z): does a synced secret's name go into Keepiq's audit trail?** REQ-PWS-003 says no item name may reach an audit entry, and its scenario reads the whole audit trail for the canary name. The new Playwright run shows Keepiq's ordinary audit trail records every created secret and attachment with its name (`secret.created` / `attachment.uploaded`, `objectName`), so the synced canary item shows up there. The Nextcloud log stays clean. Pick one:
+- (a) the sync's creates and updates record no name (a no-name flag on the audit call for sync writes), and the scenario stays as written; or
+- (b) the scenario reads only the sync run's own audit entries (counts), because a Keepiq secret's name in its own audit trail is Keepiq's data, not Passwork's.
+Write `ANSWER hub-keepiq-passwork-finish-1219 a` or `b` in COORDINATOR-QUEUE.md. keepiq#2338 stays a draft until then; the test is ready on the worker's side.
+
 **5.2 Pilot on cloud.conduction.nl** (after keepiq#2338 is merged and released):
 1. Keepiq → Administration → People and offboarding → Passwork sync → Manage connection in Integriq. Link the Passwork server and an API token of an account that sees the pilot vault.
 2. Add yourself under Sync owners.

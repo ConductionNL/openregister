@@ -1,1 +1,1 @@
-2026-12-19T17:28:01Z rc-7 Playwright for Sync Passwork dialog (4 green) + tokenExpired fix on keepiq#2338 (draft); canary log assertion left
+2026-12-19T17:30:17Z rc-7 dialog Playwright 4/4 + tokenExpired fix + 4.3 ticked on keepiq#2338; waits on REQ-PWS-003 audit-name question
