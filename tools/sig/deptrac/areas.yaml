@@ -3330,11 +3330,11 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rbac/OwnershipCascade[.]php$'
         - type: directory
+          value: 'lib/Service/Rbac/OwnershipChildReader[.]php$'
+        - type: directory
           value: 'lib/Service/Rbac/OwnershipGuards[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/OwnershipHandover[.]php$'
-        - type: directory
-          value: 'lib/Service/Rbac/OwnershipChildReader[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/OwnershipLog[.]php$'
         - type: directory
