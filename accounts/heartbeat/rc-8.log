@@ -1,3 +1,4 @@
 2026-12-19T18:15:51Z rc-8 start
 2026-12-19T18:44:22Z rc-8 end app-dossiq green:no (waits on #10034 merge) scenarios:+60 linked (#10066) perf:0 sig:0
 - 2026-12-19T18:44:22Z rc-8 run-end 30m reason:other: app-dossiq goal-2 batch pushed (60 links); context large, stopping cleanly lanes:app-dossiq
+2026-12-19T21:15:44Z rc-8 start
