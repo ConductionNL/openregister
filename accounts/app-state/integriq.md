@@ -95,3 +95,5 @@
 
 2026-12-19T23:10:43Z rn-5 (sonnet) perf-integriq
 - integriq#4921 (non-draft, to feature/performance): second commit carries user_preferences ({values:{...}}) from WalkthroughStateListener; unit tests 412 OK. Not measured on a live stack. Setup: composer-local route works with --prefer-dist.
+- 2026-12-19T23:05Z rn-4 (same run, final): #4923 now 31 units in 5 commits: + LtiIdentityLinkService::findLink, LtiLaunchService::resolvePresentedKey, JwksResolver::adHocSource, HtmlSanitizer::isScriptUrl, MappingRuntime::uuidFor. Mutations killed (HtmlSanitizer hex branch, JwksResolver port).
+- 2026-12-19T23:10Z rn-4 final: #4923 = 36 units in 6 commits (+ ZgwCaseSystem::createDocument, GraphMailboxTransport::toMessage, FormFieldMapper::interpolateTemplate, DSOStatusService::attempt, LtiAgsService::dispatchAgsCall). Skipped: RestPsd2AggregatorProvider::resolveAccountDetails (an extra method raised phpmd CouplingBetweenObjects to 14), EndpointService::failedRequest (class already huge). Heads-up: full tests/Unit not run on the final head, only the touched classes plus tests/Unit/Flow; run it before merging.
