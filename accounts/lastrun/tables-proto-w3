@@ -1,1 +1,1 @@
-2026-12-19T05:04:35Z cx-1 #3426 slice 1 finished: TS types regen, ContextServiceTest fix, suite OK, widget-types live (3862a22); next: per-viewer read check + Files preview + NcEmptyContent, frontend widget and file picker
+2026-12-19T05:41:58Z rc-8 #3426 image widget frontend (9a0cbdd, tables#109): ImageWidget via Files preview + NcEmptyContent, FileField picker, mimeTypes in schema, Playwright spec, suite 1865 OK, live owner/reader 200/403; next: import handling of file ids, video widget

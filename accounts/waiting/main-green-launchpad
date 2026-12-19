@@ -1,1 +1,1 @@
-2026-12-19T03:35:47Z .github#1116 merge (main 20ff65f: all 86 Hydra gates pass; floor red only on component_* none; with #1116 floor_check PASS locally, unit_complexity 4.03 vs 4.02 floor, module_coupling 4.75 vs 4.65)
+2026-12-19T05:41:08Z .github#1116 merge (floor compare for one-component apps); launchpad main 1e52e80 red only on floor component_* none + gate-122 full-repo (excluded)

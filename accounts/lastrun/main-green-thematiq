@@ -1,1 +1,1 @@
-2026-12-19T05:25:26Z cx-6 main 5542fb00 red only on Hydra maintainability-floor (5.11->4.80, the one-component counting); waits .github#1116 (open, not merged)
+2026-12-19T05:44:32Z cx-1 main 36d317bf only red floor 'none'; with .github#1116 floor_check PASS (overall 5.20/5.11); waits #1116
