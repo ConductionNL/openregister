@@ -137,6 +137,13 @@ class ComputedFieldHandler {
 	private array $cyclicBySchema = [];
 
 	/**
+	 * The computed fields in dependency order, memoised per schema definition.
+	 *
+	 * @var array<string, array<int, string>>
+	 */
+	private array $orderBySchema = [];
+
+	/**
 	 * Constructor for ComputedFieldHandler.
 	 *
 	 * @param MagicObjectFinderInterface $objectMapper Mapper for fetching referenced objects.
@@ -236,19 +243,97 @@ class ComputedFieldHandler {
 		$schema = $pass->schema;
 		$cyclic = $this->cyclicFields(schema: $schema);
 
-		foreach ($this->expressionsFor(schema: $schema, evaluateOn: $pass->evaluateOn) as $propertyName => $expression) {
+		$expressions = $this->expressionsFor(schema: $schema, evaluateOn: $pass->evaluateOn);
+
+		// Evaluate a field after the computed fields it reads, whatever the declaration order.
+		$work = $data;
+		$ordered = (array_flip($this->dependencyOrder(schema: $schema)) + $expressions);
+		foreach (array_keys($ordered) as $propertyName) {
+			if (isset($expressions[$propertyName]) === false) {
+				continue;
+			}
+
 			// A field in a cycle is not evaluated.
 			$value = null;
 			if (isset($cyclic[$propertyName]) === false) {
-				$computed = new ComputedExpression(schema: $schema, propertyName: $propertyName, expression: $expression);
-				$value = $this->evaluateExpression(computed: $computed, data: $data);
+				$computed = new ComputedExpression(schema: $schema, propertyName: $propertyName, expression: $expressions[$propertyName]);
+				$value = $this->evaluateExpression(computed: $computed, data: $work);
 			}
 
-			$data[$propertyName] = $value;
+			$work[$propertyName] = $value;
+		}
+
+		// Written back in declaration order, so the object's key order does not depend on the graph.
+		foreach (array_keys($expressions) as $propertyName) {
+			$data[$propertyName] = $work[$propertyName];
 		}
 
 		return $this->applyConceptScores(data: $data, schema: $schema);
 	}//end evaluateComputedFields()
+
+	/**
+	 * The computed fields of a schema, each after the computed fields it references.
+	 *
+	 * Depth-first post-order over the dependency graph in declaration order, so
+	 * independent fields keep their declared order. A field in a cycle is placed
+	 * once; it is not evaluated anyway.
+	 *
+	 * @param Schema $schema The schema.
+	 *
+	 * @return array<int, string> The computed property names.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#scenario-valid-dependency-chain-is-not-flagged
+	 */
+	private function dependencyOrder(Schema $schema): array {
+		$key = $this->schemaKey(schema: $schema);
+		if (isset($this->orderBySchema[$key]) === false) {
+			$properties = $schema->getProperties();
+			$graph      = $this->dependencyGraph(properties: $properties, computedNames: $this->computedNames(properties: $properties));
+			$seen       = [];
+			$order      = [];
+			foreach (array_keys($graph) as $node) {
+				self::placeAfterDependencies(node: (string)$node, graph: $graph, seen: $seen, order: $order);
+			}
+
+			$this->orderBySchema[$key] = $order;
+		}
+
+		return $this->orderBySchema[$key];
+	}//end dependencyOrder()
+
+	/**
+	 * Place a node after every node it depends on.
+	 *
+	 * @param string                       $node  The computed property.
+	 * @param array<string, array<string>> $graph Computed property => the computed properties it references.
+	 * @param array<string, true>          $seen  The nodes already placed or being placed.
+	 * @param array<int, string>           $order The order built so far.
+	 *
+	 * @return void
+	 */
+	private static function placeAfterDependencies(string $node, array $graph, array &$seen, array &$order): void {
+		if (isset($seen[$node]) === true) {
+			return;
+		}
+
+		$seen[$node] = true;
+		foreach ($graph[$node] ?? [] as $dependency) {
+			self::placeAfterDependencies(node: $dependency, graph: $graph, seen: $seen, order: $order);
+		}
+
+		$order[] = $node;
+	}//end placeAfterDependencies()
+
+	/**
+	 * The memo key of a schema definition within the request.
+	 *
+	 * @param Schema $schema The schema.
+	 *
+	 * @return string The key.
+	 */
+	private function schemaKey(Schema $schema): string {
+		return $schema->getId() . ':' . hash(algo: 'xxh128', data: (string)json_encode($schema->getProperties()));
+	}//end schemaKey()
 
 	/**
 	 * The computed expressions a schema declares for one evaluation mode, by property name.
@@ -282,7 +367,7 @@ class ComputedFieldHandler {
 	 * @spec openspec/specs/computed-fields/spec.md#requirement-circular-dependency-detection
 	 */
 	private function cyclicFields(Schema $schema): array {
-		$key = $schema->getId() . ':' . hash(algo: 'xxh128', data: (string)json_encode($schema->getProperties()));
+		$key = $this->schemaKey(schema: $schema);
 		if (isset($this->cyclicBySchema[$key]) === false) {
 			$this->cyclicBySchema[$key] = $this->findCyclicFields(schema: $schema);
 		}
