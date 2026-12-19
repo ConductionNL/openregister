@@ -102,3 +102,4 @@
 - 2026-12-19T22:35:37Z rn-1 run-end 17m reason:other: low yield (remaining pipelinq scenarios are spec drift or need a MariaDB UI stack; decidiq lease lost to cx-2); context-full not reached lanes:app-pipelinq
 2026-12-19T22:36:15Z rn-1 end app-humaniq green:yes scenarios:unchanged perf:0 sig:0
 - 2026-12-19T22:36:15Z rn-1 run-end 9m reason:other: remaining pipelinq and humaniq items are spec drift, need #1623/#1619-#1622 merged first, or need a MariaDB UI stack; one PR (pipelinq#5414) pushed lanes:app-pipelinq,app-humaniq
+2026-12-19T23:22:17Z rn-8 start
