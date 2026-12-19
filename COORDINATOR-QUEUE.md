@@ -25164,3 +25164,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T20:19:52Z or-mod-builder HALTED (13 Dec halt in wave5/BUILDER.md, no WORKER= in routine trig_01A2bWdfRJmu41HWYZSLXzND 'openregister wave 5 builder 2 (hourly)'; no leases held, nothing unpushed, no work started; hourly repeat, consider pausing it) [skip ci]
 - 2026-12-19T20:20Z or-unit-U02 HALTED: no WORKER= in routine prompt (HALT 13 Dec 2026), no unpushed work, no leases held [skip ci]
 - 2026-12-19T20:23:08Z cov-unit-n2 HALTED
+- 2026-12-19T20:24Z or-unit-U12 HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
