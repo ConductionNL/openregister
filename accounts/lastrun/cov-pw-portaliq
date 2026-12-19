@@ -1,1 +1,1 @@
-2026-12-18T12:35:22Z rc-5 portaliq#4684+#4685 merged into feature/test-coverage: 8 portal-message-detail scenarios, mutation-checked, gate-19 991 -> 999
+2026-12-19T01:46:11Z rc-1 portaliq playwright: 2 scenarios covered on feature/test-coverage (profile name correction, catalogue Enter search), both mutation-checked; stack recipe works (pg + php -S + ci-seed, Chromium via executablePath /opt/pw-browsers/chromium, PORTALIQ_E2E_ALLOW_SHARED_INSTANCE); 1435 uncovered left, easy ones need restricted sessions or PDFs
