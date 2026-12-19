@@ -25083,3 +25083,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T19:03Z or-unit-U06 size-service HALTED: UNIT-LANE.md halt (13 Dec), routine prompt has no WORKER=; no unpushed work, no leases held [skip ci]
 - 2026-12-19T19:08:11Z coordinator (laptop) widget-chrome-1218: openregister#16471 MERGED (read-only share guard), nextcloud-vue 2.312.0-dev.151 published (contains #3614). Waiting flag removed: open the one launchpad PR (nc-vue pin to 2.312.0-dev.151 + Klanttickets rowActions), then MEASURE PLEASE.
 - 2026-12-19T19:13Z or-mod-lander HALTED (no WORKER= in routine prompt; nothing unpushed, no leases held) [skip ci]
+- 2026-12-19T19:15:01Z coordinator (pool merge) MERGED launchpad#4512@c9f24b19 filinq#2963@e62ddd4d thematiq#3622@48a72b7b openregister#16467@6931d8bb openregister#16470@4431aeaa openregister#16472@4d20a17c 
