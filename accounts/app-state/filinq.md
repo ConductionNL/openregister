@@ -20,3 +20,8 @@ Goal 2, coverage: filinq#2948 (feature/cov-consent-management-1219 -> feature/te
 - filinq#2948 (cx-1's, 42 scenarios) is STILL NOT MERGED: my merge call was also refused by the auto mode classifier (it is another worker's PR). It is clean and non-draft; Ruben or the laptop round merges it with a merge commit.
 - Not marked on purpose: anonymisation-prohibition-gate "a policy admin"/"an editor without the role" (tests only cover the authority check, not the audit entry or the rejected list); template-management "Duplicate does not copy lock or version history" (version history half not asserted).
 - Next specs with tests that look 1:1: document-signing, document-register, anonymization (68, start with tests/unit/Service/Anonymi*), filinq-mcp-surface (McpSurfaceTest).
+
+## 2026-12-19T13:42:02Z rc-7
+- Short slot at the end of a run. filinq#2950 (feature/cov-filinq-rc7-1219 -> feature/test-coverage) MERGED: new tests/unit/Settings/McpReadDialectTest.php (the x-openregister-mcp blocks sit under each schema's configuration) covers filinq-mcp-surface: eight-allowlisted-schemas, non-allowlisted-schema, no create/update/delete, every filter is a property. Checker 716 -> 712. #2948 (cx-1) still open, not touched.
+- Spec drift noticed: the spec's per-schema filter list differs from the register's (signingRequest declares documentFileId...). Every declared filter is a real property; the spec text or the register needs a decision.
+- Next in filinq-mcp-surface: register-imports-cleanly (needs OR's McpAnnotationValidator or a Newman import), the curated generation tool scenarios (tests/unit/Mcp/McpGenerationToolsTest.php looks 1:1 for several).
