@@ -197,9 +197,9 @@ final class ApiCallRecordMapperCountGoldenTest extends TestCase {
 	 */
 	private function incrementCalls(int $calls=1): array {
 		return [
+			'param('.$calls.',1)',
 			'update(openregister_api_calls,)',
 			'getColumnName(call_count)',
-			'param('.$calls.',1)',
 			'createFunction(`call_count` + :param)',
 			'set(call_count,FN[`call_count` + :param])',
 			'param(2026-03-04T05:06:07,datetime)',
