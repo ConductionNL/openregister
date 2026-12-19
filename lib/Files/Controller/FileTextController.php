@@ -26,10 +26,8 @@ namespace OCA\OpenRegister\Files\Controller;
 
 use OCA\OpenRegister\Files\Service\File\CallerFileAccess;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
-use OCA\OpenRegister\Files\Controller\Support\AnonymizeRequestOptions;
 use OCA\OpenRegister\Files\Controller\Support\FileTextControllerServices;
-use OCA\OpenRegister\Files\Controller\Support\ManualEntityEndpoint;
-use OCA\OpenRegister\Files\Controller\Support\PdfAnonymisationFailure;
+use OCA\OpenRegister\Files\Controller\Support\FileTextEndpoints;
 use OCA\OpenRegister\Files\Controller\Support\PolicyContextParam;
 use OCA\OpenRegister\Files\Controller\Support\ProvidedTextBody;
 use OCA\OpenRegister\Controller\Trait\RequiresJsonBodyTrait;
@@ -122,25 +120,14 @@ class FileTextController extends Controller {
 	private readonly CallerFileAccess $fileAccess;
 
 	/**
-	 * Answers POST /api/files/{fileId}/manual-entities.
+	 * The helpers that answer parts of the routes: manual entities, PDF failures, anonymize options.
 	 *
-	 * @var ManualEntityEndpoint
+	 * @var FileTextEndpoints
 	 */
-	private readonly ManualEntityEndpoint $manualEntities;
+	private readonly FileTextEndpoints $endpoints;
 
-	/**
-	 * Answers a failed PDF anonymisation.
-	 *
-	 * @var PdfAnonymisationFailure
-	 */
-	private readonly PdfAnonymisationFailure $pdfFailures;
 
-	/**
-	 * Reads the anonymisation options from the request.
-	 *
-	 * @var AnonymizeRequestOptions
-	 */
-	private readonly AnonymizeRequestOptions $anonymizeOptions;
+
 
 	/**
 	 * Constructor
@@ -165,22 +152,9 @@ class FileTextController extends Controller {
 			rootFolder: $services->platform->rootFolder,
 			fileChangeScope: $services->domain->fileChangeScope
 		);
-		$this->wireEndpoints(request: $request, services: $services);
+		$this->endpoints = new FileTextEndpoints(request: $request, services: $services);
 	}//end __construct()
 
-	/**
-	 * Build the endpoint helpers that answer parts of the controller's routes.
-	 *
-	 * @param IRequest                   $request  The request.
-	 * @param FileTextControllerServices $services The controller services.
-	 *
-	 * @return void
-	 */
-	private function wireEndpoints(IRequest $request, FileTextControllerServices $services): void {
-		$this->manualEntities   = new ManualEntityEndpoint(request: $request, services: $services);
-		$this->pdfFailures      = new PdfAnonymisationFailure(logger: $services->session->logger);
-		$this->anonymizeOptions = new AnonymizeRequestOptions(request: $request);
-	}//end wireEndpoints()
 
 	/**
 	 * Whether the current session user can access the given Nextcloud file.
@@ -580,7 +554,7 @@ class FileTextController extends Controller {
 		} catch (ReviewRequiredException $e) {
 			return new JSONResponse(data: $e->toRefusal(), statusCode: Http::STATUS_CONFLICT);
 		} catch (PdfAnonymisationException $e) {
-			return $this->pdfFailures->respond(exception: $e, fileId: $fileId);
+			return $this->endpoints->pdfFailures->respond(exception: $e, fileId: $fileId);
 		} catch (\Exception $e) {
 			return $this->unexpectedAnonymizeFailure(exception: $e, fileId: $fileId);
 		}//end try
@@ -670,9 +644,9 @@ class FileTextController extends Controller {
 	private function documentAnonymization(array $plan): DocumentAnonymization {
 		return new DocumentAnonymization(
 			entities: $plan[0],
-			scope: $this->anonymizeOptions->scope(),
-			fileKey: $this->anonymizeOptions->dossierKey(),
-			preserveStructure: $this->anonymizeOptions->preserveStructure(),
+			scope: $this->endpoints->anonymizeOptions->scope(),
+			fileKey: $this->endpoints->anonymizeOptions->dossierKey(),
+			preserveStructure: $this->endpoints->anonymizeOptions->preserveStructure(),
 			profile: $plan[1]
 		);
 	}//end documentAnonymization()
@@ -1045,7 +1019,7 @@ class FileTextController extends Controller {
 			return $refusal;
 		}
 
-		return $this->manualEntities->add(fileId: $fileId);
+		return $this->endpoints->manualEntities->add(fileId: $fileId);
 	}//end addManualEntity()
 
 }//end class
