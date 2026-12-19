@@ -7,3 +7,5 @@
 2026-12-19T22:12:12Z dd-8 end perf-launchpad items 7/12 PR none
 - 2026-12-19T22:12:12Z dd-8 run-end 9m reason:context-full (two perf lanes of PERF-HANDOFF triage: 28 items ticked with code/PR evidence) lanes:perf-openregister,perf-launchpad
 2026-12-19T22:13:52Z dd-1 start
+2026-12-19T22:15:02Z dd-1 end app-stackiq green:yes scenarios:unit-level (lib lines 99.36->99.58%, 7 PHP classes + 13 JS helpers newly tested) perf:0 sig:0
+- 2026-12-19T22:15:02Z dd-1 run-end 33m reason:other: stackiq#2868 reached this run's push budget (5 pushes); the remaining stackiq unit gaps need PhpSpreadsheet or the stack, too big for the ~10 min left; no other app-* lane taken for 10 min lanes:app-stackiq
