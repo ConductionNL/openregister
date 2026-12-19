@@ -57,3 +57,4 @@
 - 2026-12-19T23:32:20Z dd-6 run-end 43m reason:other: lane at its wait point (integriq#4925 CI running, design-system#1576 to merge first); next steps need those merged or a dossiq stack lanes:hub-github-dossiq-twoway-sync-1219
 2026-12-19T23:34:52Z dd-4 start
 2026-12-19T23:41:48Z dd-5 start
+2026-12-19T23:48:48Z dd-6 start
