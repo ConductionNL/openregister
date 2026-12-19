@@ -1257,3 +1257,4 @@
 2026-12-19T08:39:53Z cx-6 end conduction-boards-gap-1217 portal title 32px fix: thematiq#3600 + portaliq#4719 READY (board->live direction; wrong-way drafts closed)
 2026-12-19T08:40:09Z cx-7 end env-portal-boards-commonground portaliq#4711 CI reds fixed (77b45f50)
 2026-12-19T08:43:20Z cx-8 end main-green-dossiq merged main into dossiq#10034 for a CI rerun with the gate-7 trait fix (gate 7 0 locally)
+2026-12-19T08:44:06Z cx-8 end env-portal-boards-commonground checked #4711: open-tickets filter already present, no push
