@@ -18,3 +18,4 @@
 2026-12-19T20:15:55Z rc-8 start
 2026-12-19T20:20:08Z rc-7 end app-pipelinq green:yes scenarios:822->824 perf:0 sig:0 (#5408)
 - 2026-12-19T20:20:08Z rc-7 run-end 11m reason:other: 45-minute mark reached after stack setup + one PR; app-pipelinq notes and stack recipe in app-state lanes:app-pipelinq
+2026-12-19T20:20:20Z rc-7 correction: previous run-end line was premature (miscounted time); continuing app-pipelinq
