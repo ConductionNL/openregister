@@ -1684,3 +1684,5 @@
 2026-12-19T22:10:41Z cx-7 lease perf-dossiq
 2026-12-19T22:11:14Z cx-7 lease perf-filinq
 2026-12-19T22:12:42Z cx-6 end launchpad-budget-red-1219 launchpad#4518 draft + dispatch
+2026-12-19T22:14:28Z cx-4 end app-dossiq green:no (Hydra gates, fixed by #10034 awaiting merge) scenarios:+9 (dossiq#10072) perf:0 sig:0
+- 2026-12-19T22:14:28Z cx-4 run-end 27m reason:context-full lanes:widget-chrome-1218,app-dossiq
