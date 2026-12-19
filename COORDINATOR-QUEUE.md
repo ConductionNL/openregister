@@ -24733,3 +24733,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T13:54:17Z cov-newman-n1 HALTED (13 Dec halt still in APP-LANE-START.md, no WORKER= in routine trig_01EfjVSVonri7ngGjCmjkfHA; no leases held, nothing unpushed, no new work; routine still fires hourly, pause it)
 - 2026-12-19T13:54Z or-unit-U15 frontend HALTED: no WORKER= in routine prompt, no unpushed work, no leases held
 - 2026-12-19T13:57Z or-unit-U05 frontend HALTED: 13 Dec halt still in wave7/UNIT-LANE.md, no WORKER= in routine trig_01XvNNQFx8ZCg5LZPuNB6h87; no leases held by this run (3 expired 13 Dec U05 leases remain), nothing unpushed, no new work [skip ci]
+- 2026-12-19T13:58Z or-mod-lander HALTED: 13 Dec halt still in wave5/LANDER.md, no WORKER= in routine trig_01Np5iPHrRbcbb9ai7CriQjz; no leases held, nothing unpushed, nothing landed [skip ci]
