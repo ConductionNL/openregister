@@ -1,1 +1,1 @@
-2026-12-19T23:42:52Z cx-8 app-launchpad: main green; feature/test-coverage 299 -> 295 (embedded-analytics 2.4, 2.7, 3.6, 3.7, 4 new PHPUnit tests, mutation-checked); 2 drifts queued
+2026-12-19T23:45:08Z cx-8 app-launchpad: main green; feature/test-coverage 299 -> 295 (embedded-analytics 2.4, 2.7, 3.6, 3.7); coalesce scenario tried, needs a schema-backed controller test (notes)
