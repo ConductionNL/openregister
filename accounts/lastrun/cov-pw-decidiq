@@ -1,1 +1,1 @@
-2026-12-18T19:02:31Z rc-6 released unworked: decidiq playwright leftovers are drift/API-only per the log (rc-1 11:55Z), no stack started; other free lanes (or-n1, ovf-n1, integriq-n1, build-keepiq, build-portaliq) report own lists landed
+2026-12-19T11:31:29Z rn-5 decidiq#3092 + decision-goal-link merged (3 scenarios)
