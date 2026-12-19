@@ -1,1 +1,1 @@
-2026-12-19T22:32:48Z cx-7 pipelinq#5413 settings sections lazy (-17 KB main.js); 5 stale items ticked (549 716 722 904 1398); left: fleet/OR/library items only (32, 417, 640, 901 waits nc-vue#2679, 1099, 1194)
+2026-12-19T23:11:11Z cx-7 no pipelinq-own perf items left (open: 32/472/641/902/910/1066/1100/1195 are fleet, OR, library or other-app items owned by perf-openregister/perf-nextcloud-vue/perf-launchpad)
