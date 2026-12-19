@@ -53,3 +53,5 @@
 - 2026-12-19T23:29:11Z rc-8 run-end 13m reason:context-full lanes:perf-shillinq,app-opencatalogi
 2026-12-19T23:26:47Z rc-1 start
 2026-12-19T23:41:10Z rc-3 start
+2026-12-19T23:47:58Z rc-1 end app-openregister green:unknown scenarios:covered ~100 more (#16469) perf:0 sig:0
+- 2026-12-19T23:47:58Z rc-1 run-end 29m reason:other: diminishing yield, remaining open scenarios need a live stack or new service doubles; the budget guard was not hit lanes:app-openregister

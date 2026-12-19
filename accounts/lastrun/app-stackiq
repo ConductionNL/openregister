@@ -1,1 +1,1 @@
-2026-12-19T23:14:30Z cx-4 stackiq#2869 (main Container image cache-to ignore-error) + #2871 cov PR (15 unit gaps, 5 scenarios, checker 249->244 on tc base)
+2026-12-19T23:59:38Z dd-5 stackiq#2872 cov PR (2 store-migration + 1 eol scenario linked, 4 unit gaps); unit coverage saturated (103 unreachable lines on combined open PRs)
