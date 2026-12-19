@@ -32,3 +32,7 @@
 2026-12-19T03:55:49Z rc-5 idle: pri 1-10 lanes done, waiting, leased or 'nothing codeable' (main-green all only on .github#1116/#1127/#1135 or leased); cov-newman-6 log says its apps are covered, no stack started
 2026-12-19T04:54:59Z rc-5 start
 2026-12-19T04:57:11Z rc-5 end red-pr-b fixed 1 (portaliq#4704 conflict), closed 0, withdrawn 0
+2026-12-19T10:55:51Z rc-5 start
+2026-12-19T10:56:34Z rc-5 end red-pr-c fixed 0, closed 0, withdrawn 0 (no holds for group)
+2026-12-19T11:14:31Z rc-5 end red-pr-b fixed 2, closed 0, withdrawn 0
+2026-12-19T11:19:33Z rc-5 end red-pr-b fixed 1 more (portaliq#4723), closed 0, withdrawn 0

@@ -1,1 +1,1 @@
-2026-12-19T09:01:51Z cx-3 portaliq main phpmd red fixed by #4715 (merged 08:53Z; phpmd 0 locally on cc63350); my #4717 closed as superseded. Next: confirm main's ci run on cc63350 is green, then finished.
+2026-12-19T11:02:46Z rc-6 main fd4b60c green on all code-quality jobs; lane finished

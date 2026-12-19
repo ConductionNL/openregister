@@ -1,0 +1,173 @@
+{
+ "generated": "2026-12-19",
+ "source": "PERF-HANDOFF.md",
+ "per_repo": {
+  "buildiq": {
+   "obsolete_now": 3,
+   "done_now": 3,
+   "open": 1,
+   "open_S": 1
+  },
+  "decidiq": {
+   "done_now": 1,
+   "open": 2,
+   "open_S": 2,
+   "obsolete_now": 1
+  },
+  "dossiq": {
+   "done_now": 23,
+   "open": 57,
+   "open_L": 6,
+   "open_M": 44,
+   "open_S": 7,
+   "obsolete_now": 15
+  },
+  "filinq": {
+   "open": 5,
+   "open_L": 1,
+   "open_S": 2,
+   "obsolete_now": 3,
+   "open_M": 2,
+   "done_now": 4
+  },
+  "fleet": {
+   "done_now": 1,
+   "open": 14,
+   "open_M": 12,
+   "obsolete_now": 9,
+   "open_S": 2
+  },
+  "hermiq": {
+   "open": 2,
+   "open_M": 1,
+   "obsolete_now": 1,
+   "open_S": 1,
+   "done_now": 2
+  },
+  "humaniq": {
+   "obsolete_now": 1,
+   "open": 1,
+   "open_S": 1
+  },
+  "integriq": {
+   "done_now": 5,
+   "open": 6,
+   "open_S": 3,
+   "open_M": 3,
+   "obsolete_now": 1
+  },
+  "larpinq": {
+   "open": 3,
+   "open_L": 1,
+   "obsolete_now": 2,
+   "open_S": 2,
+   "done_now": 1
+  },
+  "launchpad": {
+   "obsolete_now": 15,
+   "done_now": 20,
+   "open": 25,
+   "open_S": 5,
+   "open_M": 15,
+   "open_L": 5
+  },
+  "learniq": {
+   "open": 4,
+   "open_M": 3,
+   "done_now": 2,
+   "obsolete_now": 1,
+   "open_S": 1
+  },
+  "nextcloud-vue": {
+   "open": 26,
+   "open_M": 17,
+   "done_now": 73,
+   "open_L": 8,
+   "obsolete_now": 12,
+   "open_S": 1
+  },
+  "opencatalogi": {
+   "done_now": 19,
+   "open": 13,
+   "open_L": 4,
+   "open_S": 2,
+   "obsolete_now": 5,
+   "open_M": 7
+  },
+  "openregister": {
+   "open": 92,
+   "open_S": 15,
+   "open_L": 14,
+   "obsolete_now": 42,
+   "done_now": 107,
+   "open_M": 63
+  },
+  "pipelinq": {
+   "done_now": 6,
+   "open": 22,
+   "open_M": 18,
+   "obsolete_now": 4,
+   "open_S": 2,
+   "open_L": 2
+  },
+  "planninq": {
+   "obsolete_now": 4,
+   "open": 1,
+   "open_M": 1
+  },
+  "portaliq": {
+   "obsolete_now": 4,
+   "open": 7,
+   "open_M": 4,
+   "done_now": 3,
+   "open_S": 3
+  },
+  "shillinq": {
+   "obsolete_now": 2,
+   "open": 2,
+   "open_S": 2
+  },
+  "stackiq": {
+   "open": 2,
+   "open_S": 1,
+   "obsolete_now": 1,
+   "open_M": 1
+  },
+  "thematiq": {
+   "done_now": 3,
+   "open": 4,
+   "open_L": 1,
+   "open_M": 3,
+   "obsolete_now": 3
+  },
+  "versioniq": {
+   "done_now": 5,
+   "obsolete_now": 4,
+   "open": 3,
+   "open_M": 2,
+   "open_S": 1
+  }
+ },
+ "totals": {
+  "done_now": 278,
+  "open": 292,
+  "open_L": 42,
+  "open_S": 54,
+  "obsolete_now": 133,
+  "open_M": 196
+ },
+ "open_by_kind": {
+  "taken_claim_without_result_line_ticked": 210,
+  "built_pr_not_merged_or_unresolved": 32,
+  "measured_not_built": 24,
+  "plain_task": 26
+ },
+ "lines_saying_they_close_a_TAKEN_line": 219,
+ "estimated_real_open": {
+  "low": 80,
+  "high": 120,
+  "basis": "most of the 210 open TAKEN claims were answered by a later BUILT/READY/DROPPED line (219 lines say they close a TAKEN line); not matched one by one"
+ },
+ "laptop_only": 0,
+ "method": "every open item checked against the state of each PR it names (GitHub API, 515 PR refs, 19 Dec); DROPPED/NO-OP lines and raises to superseded nextcloud-vue versions ticked obsolete; size tags by heuristic on the item text"
+}

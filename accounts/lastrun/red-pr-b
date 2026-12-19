@@ -1,1 +1,1 @@
-2026-12-19T10:34:04Z rc-1 red-pr-b: portaliq#4711 gates fixed+pushed, portaliq#4722 main merged+pushed, thematiq#3603 merged+golden regenerated locally, push refused (not pushed)
+2026-12-19T11:19:33Z rc-5 red-pr-b: portaliq#4723 main merged (package.json + CollectionTable.vue conflicts, both sides kept), checks green locally, pushed; earlier portaliq#4711 + thematiq#3603 fixed
