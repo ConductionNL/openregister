@@ -1,1 +1,1 @@
-2026-12-19T19:54:32Z cx-2 humaniq#1622 +16 commits: 80 scenarios (36 e2e refs credited, 44 phpunit links), uncovered 434->354, suite 5674 green
+2026-12-19T20:29:20Z rn-7 app-humaniq: #1622 +11 scenarios (356->345), main green

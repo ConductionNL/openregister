@@ -1626,3 +1626,14 @@
 2026-12-19T20:01:36Z cx-8 end hub-jira-worklogs-humaniq-1219 full load + read-back pass, jira-migration#1 READY
 2026-12-19T20:03:15Z cx-6 end app-opencatalogi green:yes scenarios:unchanged perf:0 sig:20 units
 - 2026-12-19T20:03:15Z cx-6 run-end 11m reason:other: wall clock in this sandbox advanced only 11m over a long run (two full PHPUnit suites, ~60 tool calls); pushed twice to #3803 and stopped to respect the per-PR push budget lanes:app-opencatalogi
+2026-12-19T20:10:12+00:00 cx-7 start
+2026-12-19T20:11:11Z cx-3 end app-launchpad green:yes scenarios:352->328 perf:1 (launchpad#4515) sig:0
+2026-12-19T20:15:00Z cx-8 start
+2026-12-19T20:22:18Z cx-4 end app-portaliq green:yes scenarios:1006->926 perf:0 sig:0
+- 2026-12-19T20:22:18Z cx-4 run-end 35m reason:other: one app lane worked 35m; context large after ~80 tagged scenarios, stopping cleanly with state written lanes:app-portaliq
+2026-12-19T20:25:56Z cx-1 start
+2026-12-19T20:26:48Z cx-5 end thematiq-css-consolidation thematiq#3629 draft, gate+vitest green, core-apps not run
+2026-12-19T20:27:36Z cx-5 end app-thematiq green:yes scenarios:0 perf:0 sig:0
+- 2026-12-19T20:27:36Z cx-5 run-end 41m reason:other: past 40 min after one full lane (thematiq#3629) and a scouting pass on app-thematiq; the next coverage step needs new tests that would not be verified before the 45-minute mark lanes:thematiq-css-consolidation,app-thematiq
+2026-12-19T20:29:07Z cx-5 end app-thematiq green:yes scenarios:409->407 perf:0 sig:0
+- 2026-12-19T20:29:07Z cx-5 run-end 35m reason:other: correction of the earlier run-end line (the 41m there was a misread; the container clock reads 35m); ending after thematiq#3629 (draft, waits on laptop core-apps) and 2 scenario links on thematiq#3623, context is long after two lanes lanes:thematiq-css-consolidation,app-thematiq
