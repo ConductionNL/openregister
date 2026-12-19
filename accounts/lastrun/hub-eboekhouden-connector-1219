@@ -1,1 +1,1 @@
-2026-12-19T16:50:01Z cx-2 integriq#4915 + shillinq#4059 drafts: spec, read-only client+mapping on fixtures; next 2.4/3.1, 1.2 waits on Ruben's token
+2026-12-19T17:19:05Z cx-2 integriq#4915 +template/factory (2.4, 3.1); shillinq#4059 +batch fields (1.1); next 3.2 board, shillinq 1.2/2.1; 1.2 waits on Ruben's token
