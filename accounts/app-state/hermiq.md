@@ -11,3 +11,9 @@
 - On the branch at 8dd0724e, run locally: psalm exit 0 (one extra pair of baseline entries removed by me), phpstan 2.4.0 phar 0 errors, phpmd 0 findings, phpcs clean on touched files. PR #2479 is non-draft; CI on 8dd0724e not seen yet. Next: read its CI, then Goal 2.
 - Local setup that worked: composer-local route (phpstan removed, --prefer-dist), phpstan phar from github.com/phpstan/phpstan/releases/latest/download/phpstan.phar (curl works through the proxy).
 - Engine/Tool tests fail locally (missing ../openregister sibling): ToolGrantResolverTest, ToolLoopTest, DelegationServiceTest and others, same before and after.
+
+2026-12-19T13:52:30Z rc-3 (sonnet), second pass 13:41-13:55Z:
+- PR #2479 at 8dd0724e is non-draft; every check so far green, PHPUnit (pgsql) queued and Hydra Gates in progress. Nothing red to fix; goal 1 waits on that CI.
+- Goal 2 blocked locally: composer install of the lock cannot fetch openai-php/client (dist timeout, then 'Could not authenticate against github.com' on the source fallback), so no vendor/ and no phpunit. Same cause shillinq hit. Next owner: try dropping openai-php/client from composer-local.json AND composer-local.lock, or run the unit tests only in CI.
+- Coverage figures (cov.md): 130 of 1112 classes untested, 847 of 1819 scenarios uncovered. No tests written yet.
+- Tip: do not 'composer config -g github-oauth.github.com' with the gh token here: it is a 'proxy-injected' placeholder that composer rejects.
