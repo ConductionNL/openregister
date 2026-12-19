@@ -139,6 +139,7 @@ The service MUST expose audit-trail retrieval scoped to a single object with reg
 - **GIVEN** an export request for an unknown format
 - **WHEN** the export runs
 - **THEN** an `InvalidArgumentException` MUST be raised
+- @e2e exclude covered by tests/Unit/Service/LogServiceTest.php::testExportLogsUnsupportedFormat (phpunit)
 
 #### Scenario: Bulk deletion reports per-item outcome
 - **GIVEN** a filter selecting several audit entries
@@ -406,6 +407,7 @@ Decision (#2001, 8 Dec 2026): one admin-set auditor group.
 
 - **WHEN** an administrator sets the auditor group to a group that does not exist, or to `admin`
 - **THEN** the response is 400 and the stored group is unchanged
+- @e2e exclude covered by tests/Unit/Service/Audit/AuditorGroupTest.php::testTheEndpointStoresReadsAndRefusesWithoutChangingTheStoredGroup and ::testTheAdminGroupIsRefused (phpunit)
 
 ### Requirement: An object's history withholds from its reader what the object withholds
 
@@ -842,6 +844,7 @@ error *code* plus schema/operation context.
 - AND `error` MUST be the canonical code `"SCHEMA_APPEND_ONLY"`
 - AND `schema` MUST be `"xapi-statements"`
 - AND `operation` MUST be `"delete"`
+- @e2e exclude covered by tests/Unit/Exception/AppendOnlyExceptionTest.php::testTheResponseBodyHasExactlyItsFourKeys (phpunit)
 
 #### Scenario: HTTP code and default operation
 
@@ -851,6 +854,7 @@ error *code* plus schema/operation context.
 - AND `getOperation()` MUST default to `"update"`
 - AND `getMessage()` MUST be
   `"SCHEMA_APPEND_ONLY: Schema \"<schema>\" is append-only; <operation> operations are not permitted."`
+- @e2e exclude covered by tests/Unit/Exception/AppendOnlyExceptionTest.php::testTheCodeIs405AndTheOperationDefaultsToUpdate (phpunit)
 
 #### Scenario: Getters expose constructor args
 
@@ -858,6 +862,7 @@ error *code* plus schema/operation context.
   `schemaIdentifier = "attestations"` and `operation = "update"`
 - WHEN `getSchemaIdentifier()` and `getOperation()` are called
 - THEN they MUST return `"attestations"` and `"update"` unchanged
+- @e2e exclude covered by tests/Unit/Exception/AppendOnlyExceptionTest.php::testTheGettersReturnTheConstructorArguments (phpunit)
 
 ## Current Implementation Status
 - **Implemented:**
