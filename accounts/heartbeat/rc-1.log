@@ -47,3 +47,6 @@
 2026-12-19T10:17:42Z rc-1 start
 2026-12-19T10:34:04Z rc-1 end red-pr-b fixed 2, thematiq#3603 push blocked, closed 0, withdrawn 0
 2026-12-19T11:29:35Z rc-1 start
+2026-12-19T11:47:07Z rc-1 end cov-newman-4 hermiq collections 17,18 pushed to feature/test-coverage, mutants red
+2026-12-19T11:50:09Z rc-1 end cov-newman-4 hermiq collections 17,18,19 pushed, mutants red
+2026-12-19T11:54:10Z rc-1 end cov-newman-4 hermiq collections 17-20 pushed, mutants red
