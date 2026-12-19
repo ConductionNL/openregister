@@ -2,3 +2,33 @@
 rc-3, 2026-12-19: full-repo `hydra-gates --app-dir . --full` (from a ConductionNL/.github clone, hydra-gates/bin/hydra-gates) on dossiq main 8deb12ab: FAIL gate 7 (28 methods, waits .github#1118), 22 + 53 (only ajv missing locally: npm ci first), 23 (3: lib/Service/Zgw/ZgwAuditTrail.php, lib/Kernel/Contracts/TenantAuditTrailServiceInterface.php, lib/Service/Cases/CaseApprovalStep.php), 46 (222 unresolved @spec from 62 targets; fix the targets), 124 (fixed in dossiq#10037 draft). Next: gate 46 targets, then gate 23.
 
 cx-1, 2026-12-19T03:34:42Z: dossiq#10038 (READY) clears gate 46 (0 via check_spec_anchors.py) and gate 23 rule 4 (ADR-004 list). Gate 23 left: TenantAuditTrailServiceInterface (rule 2, .github#1138), ZgwAuditTrail (rule 2) + CaseApprovalStep (rule 3) -> QUESTION in queue. Gate 7 still waits .github#1118. Not run here: 22/53 (need npm ci for ajv).
+
+## gate 7 triage list (2026-12-19T07:55:08Z, cx-1, dossiq main f7f0c496, after .github#1118)
+Local: python3 hydra-gates/scripts/lib/check_no_admin_idor.py $(find lib/Controller -name '*.php') -> 26 methods:
+- lib/Controller/CaseDocumentsDownloadController.php:184 method=downloadFile rule=no-auth-guard-in-body
+- lib/Controller/CaseDocumentsDownloadController.php:228 method=downloadZgwDocumenten rule=no-auth-guard-in-body
+- lib/Controller/CaseHandoverController.php:103 method=hand rule=no-auth-guard-in-body
+- lib/Controller/CaseHandoverController.php:177 method=accept rule=no-auth-guard-in-body
+- lib/Controller/CaseHandoverController.php:205 method=refuse rule=no-auth-guard-in-body
+- lib/Controller/CaseObjectTypesController.php:73 method=index rule=no-auth-guard-in-body
+- lib/Controller/DsoController.php:110 method=dashboard rule=no-auth-guard-in-body
+- lib/Controller/GrantRecoveryController.php:74 method=impose rule=no-auth-guard-in-body
+- lib/Controller/CaseResidentThreadController.php:65 method=thread rule=no-auth-guard-in-body
+- lib/Controller/EmailController.php:227 method=templates rule=no-auth-guard-in-body
+- lib/Controller/CaseActsController.php:107 method=acts rule=no-auth-guard-in-body
+- lib/Controller/CaseActsController.php:134 method=archiveReadiness rule=no-auth-guard-in-body
+- lib/Controller/EmailTemplateController.php:91 method=listTemplates rule=no-auth-guard-in-body
+- lib/Controller/CaseTakeoverController.php:191 method=onCase rule=no-auth-guard-in-body
+- lib/Controller/ViolationFactsController.php:84 method=show rule=no-auth-guard-in-body
+- lib/Controller/CaseTypeRightsController.php:76 method=index rule=no-auth-guard-in-body
+- lib/Controller/CaseDocumentsController.php:94 method=listDossier rule=no-auth-guard-in-body
+- lib/Controller/CaseIncidentController.php:96 method=index rule=no-auth-guard-in-body
+- lib/Controller/CaseIncidentController.php:123 method=record rule=no-auth-guard-in-body
+- lib/Controller/CaseIncidentController.php:203 method=assign rule=no-auth-guard-in-body
+- lib/Controller/CaseIncidentController.php:231 method=settle rule=no-auth-guard-in-body
+- lib/Controller/AdvisoryBodyController.php:100 method=searchAdvisoryBodies rule=no-auth-guard-in-body
+- lib/Controller/SubsidieController.php:95 method=index rule=no-auth-guard-in-body
+- lib/Controller/SubsidieController.php:284 method=createTussenrapportage rule=no-auth-guard-in-body
+- lib/Controller/AdviceController.php:105 method=transitionStatus rule=no-auth-guard-in-body
+- lib/Controller/CaseVersionController.php:203 method=moveToVersion rule=no-auth-guard-in-body
+Cause seen so far: CaseHandoverController's guards (writerOf -> CaseCaller::writer, notYours -> 403) come from traits FindsCaseWriter/AnswersCaseNotYours; Pattern 1 only collects same-class helpers. Options: inline-call a same-class guard, or a .github PR teaching Pattern 1 to read helpers from traits the class uses. The other 15 files have no trait: review each for a real per-object check before changing anything.
