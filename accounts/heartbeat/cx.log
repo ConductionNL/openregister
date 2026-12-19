@@ -1123,3 +1123,4 @@
 2026-12-19T05:26:40Z cx-5 end main-green-openregister #16438 a4ce9f71 BooleanArgumentFlag 60->56 + component-map
 2026-12-19T05:26:55Z cx-5 run end: merge-a (hermiq#2469 risky fix), red-pr-c (nothing held), main-green-openregister x2 (#16438 a4ce9f71); stopped before tables-proto-w9 (12 min left, fork stack setup alone exceeds it)
 2026-12-19T05:27:53Z cx-1 end main-green-pipelinq #5356 floor PASS with .github#1116, waits on it
+2026-12-19T05:29:04Z cx-1 end main-green-learniq main floor PASS with .github#1116, waits on it
