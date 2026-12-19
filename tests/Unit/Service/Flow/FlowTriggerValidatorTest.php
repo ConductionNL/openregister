@@ -497,7 +497,7 @@ class FlowTriggerValidatorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/delegation-grants/spec.md#scenario-a-trigger-naming-an-ungranted-user-is-refused-at-save
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-a-trigger-naming-an-ungranted-user-is-refused-at-save
 	 */
 	public function testAnUngrantedTriggerRefusalNamesBothPartiesAndStampsNothing(): void {
 		$this->givenTriggerNode('openregister.trigger-schedule');
@@ -671,7 +671,7 @@ class FlowTriggerValidatorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/delegation-grants/spec.md#scenario-a-trigger-naming-the-author-is-unaffected
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-a-trigger-naming-the-author-is-unaffected
 	 */
 	public function testNamingYourselfSavesEvenWhenTheGrantStoreIsDown(): void {
 		$this->givenTriggerNode('openregister.trigger-schedule');

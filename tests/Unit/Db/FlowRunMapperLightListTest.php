@@ -158,3 +158,5 @@ final class FlowRunMapperLightListTest extends TestCase {
 		$this->assertSame('flow-a', $row['flowId']);
 	}
 }//end class
+tests/Unit/Service/Flow/FlowTriggerValidatorTest.php: @spec anchor not found in openspec/specs/delegation-grants/spec.md → #scenario-a-trigger-naming-an-ungranted-user-is-refused-at-save
+tests/Unit/Service/Flow/FlowTriggerValidatorTest.php: @spec anchor not found in openspec/specs/delegation-grants/spec.md → #scenario-a-trigger-naming-the-author-is-unaffected
