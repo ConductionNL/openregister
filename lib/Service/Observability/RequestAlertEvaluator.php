@@ -347,7 +347,7 @@ class RequestAlertEvaluator {
 				parameters: ['ratePercent' => round($rate, 1), 'thresholdPercent' => $threshold, 'windowMinutes' => $minutes]
 			),
 			logLine: '[Observability] error rate '.(string) round($rate, 1)
-				.'% over the last '.$minutes.' minutes is over the alert threshold of '.$threshold.'%'
+				.'% over the last '.$minutes.' minutes is over the alert threshold of '.(string) $threshold.'%'
 		);
 	}//end raiseErrorRate()
 
@@ -390,7 +390,7 @@ class RequestAlertEvaluator {
 				parameters: ['p95Ms' => (int) round($p95), 'thresholdMs' => $threshold, 'windowMinutes' => $minutes]
 			),
 			logLine: '[Observability] p95 response time '.(int) round($p95).' ms over the last '.$minutes
-				.' minutes is over the alert threshold of '.$threshold.' ms'
+				.' minutes is over the alert threshold of '.(string) $threshold.' ms'
 		);
 	}//end raiseResponseTime()
 

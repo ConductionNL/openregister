@@ -376,7 +376,7 @@ class DocumentStyleReader {
 
 		$folder = realpath($this->appManager->getAppPath(self::THEMATIQ_APP) . '/img');
 		$file   = realpath($folder . '/' . rawurldecode(substr($path, ($position + strlen($marker)))));
-		if ($file === false || $this->isLogoFileInside(folder: $folder, file: $file) === false) {
+		if ($this->isLogoFileInside(folder: $folder, file: $file) === false) {
 			return null;
 		}
 
