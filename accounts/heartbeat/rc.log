@@ -1,3 +1,5 @@
 2026-12-19T14:08:58Z rc-7 start
 2026-12-19T14:16:01Z rc-8 start
 2026-12-19T14:27:00Z rc-1 start
+2026-12-19T14:38:10Z rc-1 end app-launchpad green:main CI pending (PHPUnit running) scenarios:431->427 perf:0 sig:0
+- 2026-12-19T14:38:10Z rc-1 run-end 29m reason:context-full (spent most of the run on a phpunit setup without composer auth) lanes:app-launchpad
