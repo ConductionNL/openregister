@@ -50,3 +50,6 @@
 - FINDING (spec gap, lib fix to main, not done: one-PR rule): digid-eherkenning 'Envelope code is redeemed exactly once' says a second redemption is audit-logged; IdpBrokerController::exchange swallows every IdpAssertionException into a bare 401 with no log line. Fix: log the refusal (consumer only, never the code) and link the scenario.
 - Still partial (need a new test or a code change): outbound-sender-identity 'A marketing style update is not sent' (log row + reason), 'A reply to a bezwaarmaker quotes nothing' (log row records level), 'A failing identity still sends, with the risk shown'; dso 'The endpoint does not wait for the bijlagen' (202 at controller); salted-HMAC pseudonym (two tests, none covers both THENs).
 - Goals 3 (perf: only the L geometry-search item left, needs an OR geo filter) and 4 (SIG units) not started.
+
+2026-12-19T20:01:46Z rn-4 (sonnet) app-integriq short run
+- Goal 1: integriq#4919 (feature/fix-idp-exchange-audit-log-20261219 -> main, non-draft): IdpBrokerController::exchange now audit-logs a refused redemption (consumer + reason, never the code); test mutation-checked; digid-eherkenning scenario 'Envelope code is redeemed exactly once' linked. Open: #4917 #4918 (to feature/test-coverage), #4888 #4884 (main), #4915/#4916 hub PRs. Goals 3/4 not started.
