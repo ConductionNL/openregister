@@ -6,6 +6,8 @@
 2026-12-19T19:33:44Z rc-2 start
 2026-12-19T19:33:24Z rc-7 end launchpad-announcement-form-1219 READY launchpad#4514 (multi-select categories)
 2026-12-19T19:34:05Z rc-7 end widget-chrome-1218 waits on measure of launchpad#4513
+2026-12-19T19:59:56Z rc-2 end app-hermiq green:yes(main merged 17:45Z) scenarios:covered 826->655 perf:0 sig:0
+- 2026-12-19T19:59:56Z rc-2 run-end 27m reason:context-full lanes:app-hermiq
 - 2026-12-19T19:34:32Z rc-7 run-end 29m reason:other: two lanes closed (one done, one waiting on measure) and too little time left for a third unit of app work; lanes:launchpad-announcement-form-1219,widget-chrome-1218,app-launchpad
 2026-12-19T19:37:32Z rc-7 end app-launchpad 24 scenarios linked on feature/test-coverage
 - 2026-12-19T19:37:32Z rc-7 run-end 32m reason:other: correction of the 19:34Z line, which misread the clock; after it I continued on app-launchpad (24 scenarios linked). Ending now because the verifiable candidates are used up and the rest need new tests, which do not fit the minutes left; lanes:launchpad-announcement-form-1219,widget-chrome-1218,app-launchpad
