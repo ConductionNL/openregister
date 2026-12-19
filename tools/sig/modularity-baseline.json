@@ -693,6 +693,7 @@
   "lib/Kernel/Contracts/Integrations/CredentialBrokerInterface.php",
   "lib/Kernel/Contracts/Integrations/EmailLinkParentInterface.php",
   "lib/Kernel/Contracts/Integrations/HandoffDeclarationChecksListenerInterface.php",
+  "lib/Kernel/Contracts/Integrations/LeafClientBundlesInterface.php",
   "lib/Kernel/Contracts/Integrations/LifecycleHandoffsInterface.php",
   "lib/Kernel/Contracts/Integrations/MappingLookupInterface.php",
   "lib/Kernel/Contracts/Integrations/MappingRunnerInterface.php",
