@@ -7446,6 +7446,10 @@ deptrac:
         - type: directory
           value: 'lib/Notifications/Controller/Support/NoteUpdate[.]php$'
         - type: directory
+          value: 'lib/Notifications/Controller/Support/NoteAudienceCheck[.]php$'
+        - type: directory
+          value: 'lib/Notifications/Controller/Support/NoteJournalDownload[.]php$'
+        - type: directory
           value: 'lib/Notifications/Controller/Support/NotesControllerServices[.]php$'
         - type: directory
           value: 'lib/Notifications/Controller/Support/NotificationBroadcastControllerServices[.]php$'

@@ -3736,6 +3736,8 @@ components:
       - ".*/lib/Notifications/Controller/Support/NotePath[.]php"
       - ".*/lib/Notifications/Controller/Support/NoteStep[.]php"
       - ".*/lib/Notifications/Controller/Support/NoteUpdate[.]php"
+      - ".*/lib/Notifications/Controller/Support/NoteAudienceCheck[.]php"
+      - ".*/lib/Notifications/Controller/Support/NoteJournalDownload[.]php"
       - ".*/lib/Notifications/Controller/Support/NotesControllerServices[.]php"
       - ".*/lib/Notifications/Controller/Support/NotificationBroadcastControllerServices[.]php"
       - ".*/lib/Notifications/Controller/Support/NotificationDeliveryWindowControllerServices[.]php"

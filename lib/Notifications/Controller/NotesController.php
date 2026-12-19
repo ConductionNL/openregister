@@ -30,6 +30,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use Exception;
 use OCA\OpenRegister\Notifications\Controller\Support\AddressedObject;
+use OCA\OpenRegister\Notifications\Controller\Support\NoteAudienceCheck;
+use OCA\OpenRegister\Notifications\Controller\Support\NoteJournalDownload;
 use OCA\OpenRegister\Notifications\Controller\Support\NotePath;
 use OCA\OpenRegister\Notifications\Controller\Support\NoteStep;
 use OCA\OpenRegister\Notifications\Controller\Support\NotesControllerServices;
@@ -37,20 +39,13 @@ use OCA\OpenRegister\Notifications\Controller\Support\NoteUpdate;
 use OCA\OpenRegister\Notifications\Controller\Support\ObjectNote;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\InvalidNoteParentException;
-use OCA\OpenRegister\Files\Service\NoteJournalExporter;
 use OCA\OpenRegister\Exception\EntriesClosedException;
 use OCA\OpenRegister\Exception\NoteWriteRefusedException;
-use OCA\OpenRegister\Exception\ExportTooLargeException;
-use OCA\OpenRegister\Kernel\Contracts\TablePdfRendererInterface;
-use OCA\OpenRegister\Exception\OfficeServerRequiredException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\NoteServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Notifications\Service\Timeline\NoteProjection;
 use OCA\OpenRegister\Notifications\Service\Timeline\NoteRewrite;
-use OCA\OpenRegister\Notifications\Service\Timeline\TimelineAudience;
-use OCA\OpenRegister\Notifications\Service\Timeline\TimelineValidationException;
-use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\DataDownloadResponse;
@@ -82,20 +77,6 @@ class NotesController extends Controller {
 	 * @var ObjectOperationsInterface
 	 */
 	private readonly ObjectOperationsInterface $objectService;
-
-	/**
-	 * Notes read per page when a journal is exported.
-	 *
-	 * @var int
-	 */
-	private const JOURNAL_PAGE = 100;
-
-	/**
-	 * The most notes one journal export holds.
-	 *
-	 * @var int
-	 */
-	private const JOURNAL_MAX_NOTES = 5000;
 
 	/**
 	 * The controller's injected services.
@@ -194,171 +175,13 @@ class NotesController extends Controller {
 				return $this->notFound(what: 'Object');
 			}
 
-			return $this->journalOf(object: $object);
+			return (new NoteJournalDownload(services: $this->services))->of(object: $object, format: $this->request->getParam('format'));
 		} catch (DoesNotExistException $e) {
 			return $this->notFound(what: 'Object');
 		} catch (Exception $e) {
 			return ($this->failureWith(status: 500))($e);
 		}
 	}//end journalAt()
-
-	/**
-	 * The journal sheet of an object, in the format the request asks for.
-	 *
-	 * @param ObjectEntity $object The object.
-	 *
-	 * @return DataDownloadResponse|JSONResponse The Markdown or PDF file, or the PDF refusal.
-	 */
-	private function journalOf(ObjectEntity $object): DataDownloadResponse|JSONResponse {
-		if ($this->request->getParam('format') === 'pdf') {
-			return $this->pdfJournal(object: $object);
-		}
-
-		$markdown = (new NoteJournalExporter())->markdown(
-			title: $this->journalTitle(object: $object),
-			notes: $this->everyVisibleNote(object: $object)
-		);
-
-		return new DataDownloadResponse(
-			data: $markdown,
-			filename: 'journal-' . (string)$object->getUuid() . '.md',
-			contentType: 'text/markdown; charset=utf-8'
-		);
-	}//end journalOf()
-
-	/**
-	 * The journal sheet as a PDF, through the PDF export format.
-	 *
-	 * Refused with 501 when no office server converts to PDF (or none is
-	 * wired), and with the export's own refusal when there are too many notes.
-	 *
-	 * @param ObjectEntity $object The object.
-	 *
-	 * @return DataDownloadResponse|JSONResponse The PDF file, or the refusal.
-	 *
-	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-an-objects-notes-export-as-a-journal-sheet
-	 */
-	private function pdfJournal(ObjectEntity $object): DataDownloadResponse|JSONResponse {
-		$export = $this->services->export;
-		if ($export === null || $export->isPdfAvailable() === false) {
-			$refusal = new OfficeServerRequiredException();
-			return new JSONResponse(data: $refusal->toResponseData(), statusCode: OfficeServerRequiredException::HTTP_STATUS);
-		}
-
-		return $this->renderedJournal(export: $export, object: $object);
-	}//end pdfJournal()
-
-	/**
-	 * The journal sheet rendered through an available PDF renderer, or the renderer's refusal.
-	 *
-	 * @param TablePdfRendererInterface $export The PDF renderer.
-	 * @param ObjectEntity              $object The object.
-	 *
-	 * @return DataDownloadResponse|JSONResponse The PDF file, or the refusal.
-	 */
-	private function renderedJournal(TablePdfRendererInterface $export, ObjectEntity $object): DataDownloadResponse|JSONResponse {
-		try {
-			$pdf = $this->journalPdf(export: $export, object: $object);
-		} catch (OfficeServerRequiredException $e) {
-			return new JSONResponse(data: $e->toResponseData(), statusCode: OfficeServerRequiredException::HTTP_STATUS);
-		} catch (ExportTooLargeException $e) {
-			return self::tooLargeAnswer(e: $e);
-		}
-
-		return new DataDownloadResponse(
-			data: $pdf,
-			filename: 'journal-' . (string)$object->getUuid() . '.pdf',
-			contentType: 'application/pdf'
-		);
-	}//end renderedJournal()
-
-	/**
-	 * Render an object's journal sheet to PDF bytes.
-	 *
-	 * @param TablePdfRendererInterface $export The PDF renderer.
-	 * @param ObjectEntity              $object The object.
-	 *
-	 * @return string The PDF bytes.
-	 *
-	 * @throws OfficeServerRequiredException When no office server converts to PDF.
-	 * @throws ExportTooLargeException       When the journal holds too many notes.
-	 */
-	private function journalPdf(TablePdfRendererInterface $export, ObjectEntity $object): string {
-		$table = (new NoteJournalExporter())->table(
-			title: $this->journalTitle(object: $object),
-			notes: $this->everyVisibleNote(object: $object)
-		);
-
-		return $export->renderRowsToPdf(
-			title: $table['title'],
-			columns: $table['columns'],
-			rows: $table['rows'],
-			wholeCells: $table['wholeCells']
-		);
-	}//end journalPdf()
-
-	/**
-	 * The refusal for a journal too large to export.
-	 *
-	 * @param ExportTooLargeException $e The refusal the export raised.
-	 *
-	 * @return JSONResponse The export's own refusal.
-	 */
-	private static function tooLargeAnswer(ExportTooLargeException $e): JSONResponse {
-		return new JSONResponse(
-			data: [
-				'error' => 'export_too_large',
-				'message' => $e->getMessage(),
-				'rowCount' => $e->getRowCount(),
-				'maxRows' => $e->getMaxRows(),
-			],
-			statusCode: ExportTooLargeException::HTTP_STATUS
-		);
-	}//end tooLargeAnswer()
-
-	/**
-	 * Every note on the object the caller may list, page by page up to a cap.
-	 *
-	 * @param ObjectEntity $object The object.
-	 *
-	 * @return array<int, array<string, mixed>> The notes.
-	 */
-	private function everyVisibleNote(ObjectEntity $object): array {
-		$uuid = (string)$object->getUuid();
-		$filter = $this->services->visibility->effectiveFilter(object: $object, requested: null);
-		// The visibility filter runs after the page is read, so a short page
-		// is not the last one: the stored count bounds the walk instead.
-		$total = min($this->noteService->countNotesForObject(objectUuid: $uuid), self::JOURNAL_MAX_NOTES);
-		$notes = [];
-		for ($offset = 0; $offset < $total; $offset += self::JOURNAL_PAGE) {
-			$page = $this->noteService->listNotes(
-				query: new ObjectNotesQuery(
-					objectUuid: $uuid,
-					page: new ListQuery(limit: self::JOURNAL_PAGE, offset: $offset),
-					visibility: $filter
-				)
-			);
-			array_push($notes, ...$page);
-		}
-
-		return $notes;
-	}//end everyVisibleNote()
-
-	/**
-	 * The heading of an object's journal: its name, else its uuid.
-	 *
-	 * @param ObjectEntity $object The object.
-	 *
-	 * @return string
-	 */
-	private function journalTitle(ObjectEntity $object): string {
-		$name = trim((string)$object->getName());
-		if ($name !== '') {
-			return $name;
-		}
-
-		return (string)$object->getUuid();
-	}//end journalTitle()
 
 	/**
 	 * The notes on the object at a route path.
@@ -805,7 +628,7 @@ class NotesController extends Controller {
 	 * @return array{groups: array<int, string>, parentId: int|null, readable: string|null, refusal: JSONResponse|null}
 	 */
 	private function addressingOf(ObjectEntity $object, array $data): array {
-		$audience = $this->audienceOf(data: $data);
+		$audience = (new NoteAudienceCheck(services: $this->services, visibility: $this->visibilityOf(data: $data)))->of(data: $data);
 		if ($audience['refusal'] !== null) {
 			return ['groups' => [], 'parentId' => null, 'readable' => null, 'refusal' => $audience['refusal']];
 		}
@@ -862,69 +685,6 @@ class NotesController extends Controller {
 
 		return $this->projected(target: $target, note: $note);
 	}//end createDraft()
-
-	/**
-	 * The groups a new note is restricted to, checked, or the refusal.
-	 *
-	 * The same rules as an entry for named groups: a list of group ids, never
-	 * on a public note, and only on an instance that can resolve groups.
-	 *
-	 * @param array<string, mixed> $data The request parameters.
-	 *
-	 * @return array{groups: array<int, string>, refusal: JSONResponse|null}
-	 *
-	 * @spec openspec/specs/object-interactions/spec.md
-	 */
-	private function audienceOf(array $data): array {
-		$requested = ($data['audienceGroups'] ?? null);
-		if ($requested === null || $requested === [] || $requested === '') {
-			return ['groups' => [], 'refusal' => null];
-		}
-
-		$audience = $this->services->audience;
-		if ($audience === null || $audience->canRestrict() === false) {
-			return self::audienceRefusal(error: 'This instance cannot restrict a note to groups');
-		}
-
-		return $this->restrictedAudience(audience: $audience, data: $data);
-	}//end audienceOf()
-
-	/**
-	 * The groups a note restricted to named groups is for, checked against the payload's visibility.
-	 *
-	 * @param TimelineAudience     $audience The reader's groups.
-	 * @param array<string, mixed> $data     The request parameters, naming at least one group.
-	 *
-	 * @return array{groups: array<int, string>, refusal: JSONResponse|null}
-	 */
-	private function restrictedAudience(TimelineAudience $audience, array $data): array {
-		try {
-			$groups = $audience->fromPayload(value: $data['audienceGroups']);
-		} catch (TimelineValidationException $e) {
-			return self::audienceRefusal(error: 'audienceGroups must be a list of group ids');
-		}
-
-		if ($groups === []) {
-			return self::audienceRefusal(error: 'This instance cannot restrict a note to groups');
-		}
-
-		if ($this->services->visibility->normalise(value: $this->visibilityOf(data: $data)) === TimelineVisibilityService::PUBLIC_ENTRY) {
-			return self::audienceRefusal(error: 'A note for named groups is internal and cannot be public');
-		}
-
-		return ['groups' => $groups, 'refusal' => null];
-	}//end restrictedAudience()
-
-	/**
-	 * An audience that refuses the note.
-	 *
-	 * @param string $error The reason.
-	 *
-	 * @return array{groups: array<int, string>, refusal: JSONResponse}
-	 */
-	private static function audienceRefusal(string $error): array {
-		return ['groups' => [], 'refusal' => new JSONResponse(data: ['error' => $error], statusCode: 400)];
-	}//end audienceRefusal()
 
 	/**
 	 * The note a new note replies to, from the request; null for a top-level note.
