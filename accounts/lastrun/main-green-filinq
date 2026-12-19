@@ -1,1 +1,1 @@
-2026-12-18T19:57:04Z rc-5 main ab8bd0ab still red only on floor pair (hydra gates all pass); nothing codeable
+2026-12-19T00:44:04Z rc-7 main ab8bd0ab: composer phpmd green locally (CI's red is the run on c0abbb64); floor pair only per rc-5; nothing codeable

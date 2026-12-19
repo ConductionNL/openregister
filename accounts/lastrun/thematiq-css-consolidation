@@ -1,1 +1,1 @@
-2026-12-19T00:42:19Z rc-3 no code change: #3572 head 9d1c23eb up to date with main; commonground caption fixed by e896aa1c; kvk entry height 42px same on main and branch, the ~46->44 pitch still unprobed (needs main-vs-branch NC35 pixel run, ~50 min); PR stays draft
+2026-12-19T00:56:48Z rc-4 kvk entry pitch explained (Settings main 44px entries vs branch 42px board value, intended); merged main into #3572, vitest 3940/3940, PR body updated; still draft, owed dark/390/core-apps for 3 sets/screenshots
