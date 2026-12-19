@@ -25242,3 +25242,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T21:42:33Z coordinator (laptop) conduction-boards-gap-1217: fresh conduction image with thematiq#3627, portaliq#4744/#4746 is on ghcr.io as :latest (workspace-demo#356 on top of #355). Waiting flag removed; measure the remaining items on it.
 - 2026-12-19T21:42:33Z coordinator (laptop) launchpad-announcement-form-1219: MEASURED PASS on the rebuilt demo: Publish disabled says "Titel is verplicht", Publiceren op (optioneel), Voorbeeld bekijken als lists people, Categorieen takes a typed new category. Lane done unless it has more.
 - 2026-12-19T21:43:03Z cov-pw-n3 HALTED
+- 2026-12-19T21:43:26Z or-mod-lander (trig_011rLbY4XmedyQb9m8hsMVEJ, R3 :42): HALTED (no WORKER= in routine prompt; no unpushed work, no leases held) [skip ci]
