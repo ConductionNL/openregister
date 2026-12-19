@@ -24521,3 +24521,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T10:58:22Z cov-pw-n5 HALTED (13 Dec halt, no WORKER= in routine 'cloud lane cov-pw-n5 :57 (opus, reine)' trig_01GQPKDBTUrhtse4nZQEFsK4; nothing unpushed, no leases held, no new work; routine PAUSED (enabled:false) by this run)
 - 2026-12-19T10:56Z or-unit-U05 frontend: HALTED per wave7/UNIT-LANE.md (no WORKER= in routine prompt); no unpushed work, no leases held [skip ci]
 - 2026-12-19T10:58Z or-mod-lander HALTED (no WORKER=; no leases held, no unpushed work) [skip ci]
+- 2026-12-19T10:58:41Z cov-pw-pipelinq-3 (pool cx-1) NOTE: product-catalog spec drift in pipelinq: scenario 'User sees the Product catalog group in the nav' contradicts src/menu-layout.json (group dissolved); needs a spec update in pipelinq.
