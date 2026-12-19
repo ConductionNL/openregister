@@ -1232,7 +1232,7 @@ to be present and resolvable; this adds that the author must be entitled to it.
 
 - **WHEN** an author saves a schedule trigger naming themselves
 - **THEN** the save succeeds without consulting the grant store
-- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowTriggerValidatorTest::testNamingYourselfNeedsNoGrant
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowTriggerValidatorTest::testNamingYourselfNeedsNoGrant, testNamingYourselfSavesEvenWhenTheGrantStoreIsDown
 
 ### Requirement: A run MUST be able to park awaiting consent
 

@@ -667,6 +667,22 @@ class FlowTriggerValidatorTest extends TestCase {
 	}
 
 	/**
+	 * Naming yourself never reaches the grant store: a store that is down does not stop the save.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/delegation-grants/spec.md#scenario-a-trigger-naming-the-author-is-unaffected
+	 */
+	public function testNamingYourselfSavesEvenWhenTheGrantStoreIsDown(): void {
+		$this->givenTriggerNode('openregister.trigger-schedule');
+		$flow = $this->flowWith([['id' => 'start', 'type' => 'openregister.trigger-schedule', 'config' => ['cron' => '*/5 * * * *', 'runAs' => 'alice']]]);
+
+		$refusal = $this->refusalOf($this->validator(savedBy: 'alice', delegationBreaks: true), $flow);
+
+		$this->assertNull($refusal, 'a self-named trigger consulted the grant store');
+	}
+
+	/**
 	 * POSITIVE CONTROL: a granted delegation saves, and is STAMPED.
 	 *
 	 * The stamp is the half that makes the fire-time re-check possible. A
