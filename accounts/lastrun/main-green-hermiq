@@ -1,1 +1,1 @@
-2026-12-19T01:12:41Z rc-3 hermiq#2473 closed as duplicate of #2469; #2469 psalm/phpstan fixed in 0d2b540, awaits CI + pool merge
+2026-12-19T01:55:26Z rc-4 hermiq#2469: risky tests + floor fixed, awaits CI
