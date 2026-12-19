@@ -88,6 +88,8 @@ final class TranslationProjectionServicePurgeTest extends TestCase {
 	 * purge() drops every translation row of the object.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md#purge-drops-every-translation-row-for-an-object
 	 */
 	public function testPurgeDeletesTheObjectsRows(): void {
 		$this->translationMapper->expects($this->once())->method('deleteByObject')->with('uuid-1')->willReturn(3);
@@ -112,6 +114,8 @@ final class TranslationProjectionServicePurgeTest extends TestCase {
 	 * A failing delete is logged as a warning and not rethrown.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md#purge-drops-every-translation-row-for-an-object
 	 */
 	public function testPurgeFailureIsLoggedNotThrown(): void {
 		$this->translationMapper->method('deleteByObject')->willThrowException(new RuntimeException('db down'));
