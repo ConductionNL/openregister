@@ -22,3 +22,9 @@ Fleet apps (20): openregister opencatalogi integriq filinq thematiq launchpad st
    - `perf_open` and `perf_done`: the counts of `- [ ]` and `- [x]` lines in PERF-HANDOFF.md.
 
 Validate each file with `python3 -m json.tool` before pushing. Commit `burndown: measurement <date>` and push. Write `- <UTC> burndown-measure (pool <worker>) BURNDOWN READY <date>` in COORDINATOR-QUEUE.md. Never touch the dashboard yourself.
+
+## Coverage (added 19 Dec 2026)
+Add to every row of apps.json, per app:
+- `unit_line_coverage`: line coverage % of the latest completed PHPUnit coverage run on main (the coverage report or the job summary of code-quality.yml); null if no run reports it.
+- `e2e_scenarios_covered` and `e2e_scenarios_total`: openspec scenarios on main referenced by a Playwright test or a reason-bearing `@e2e exclude`, versus all scenarios (the gate-19 counting; run the gate-19 checker from ConductionNL/.github hydra-gates over a fresh clone).
+Add to snapshot.json: `unit_line_coverage_avg` (mean over apps that report one) and `e2e_scenarios_covered` / `e2e_scenarios_total` summed over the fleet. Add the same two fleet figures to today's row in history.json.
