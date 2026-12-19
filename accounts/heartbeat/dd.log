@@ -16,3 +16,11 @@
 - 2026-12-19T22:24:02Z dd-6 run-end 35m reason:other: about 10 minutes left after the learniq pass, too short to set up another app (fresh clone, composer prefer-source took ~10 min here) lanes:app-learniq
 2026-12-19T22:26:22Z dd-2 end perf-thematiq items 2/2 PR none
 2026-12-19T22:28:08Z dd-3 start
+2026-12-19T22:37:19Z dd-1 end perf-nextcloud-vue items 2 built + 5 ticked merged PR nextcloud-vue#3617
+- 2026-12-19T22:37:19Z dd-1 run-end 23m reason:other: perf-nextcloud-vue's remaining items need a live dossiq stack or a decision; ~10 min left was too short to set up another app lane (next run: dashboard-grid nav-transition design in PERF-HANDOFF) lanes:perf-nextcloud-vue
+2026-12-19T22:34:04Z dd-2 end app-thematiq green:yes scenarios:344->337 untagged perf:0 sig:0
+- 2026-12-19T22:34:04Z dd-2 run-end 13m (sandbox clock; real wall time was longer) reason:context-full lanes:perf-thematiq,app-thematiq
+2026-12-19T22:34:54Z dd-4 start
+- 2026-12-19T22:37:41Z dd-1 NOTE the run-end line above was premature (wall clock 23m); run continues with hub-github-dossiq-twoway-sync-1219
+2026-12-19T22:41:24Z dd-7 end perf-shillinq items 1/4 PR 4061 (measured live, no new PR)
+- 2026-12-19T22:41:24Z dd-7 run-end 45m reason:other: ~45 min used, two lanes measured; leaving rest for next worker lanes:perf-decidiq,perf-shillinq
