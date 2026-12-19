@@ -1171,3 +1171,5 @@
 2026-12-19T06:51:16Z cx-8 end env-portal-site-reload portaliq#4712 READY (A); B and C left
 2026-12-19T06:53:06Z cx-6 start
 2026-12-19T06:54:11Z cx-5 start
+2026-12-19T06:55:22Z cx-8 end env-portal-boards-conduction portaliq#4713 ticket head names the reporter
+2026-12-19T06:55:22Z cx-8 run end: red-pr-a fixed hermiq#2474 (PHPUnit) + integriq#4895 (format); tables-proto-w2 #3422 one pager; portaliq#4712 site reload READY; portaliq#4713; no leases held

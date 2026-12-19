@@ -24285,3 +24285,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T06:48:14Z or-mod-builder (wave5 builder 4) HALTED per 13 Dec HALT in wave5/BUILDER.md: no WORKER=, no unpushed work, no leases held [skip ci]
 - 2026-12-19T06:50:43Z env-portal-site-reload (pool cx-8) READY portaliq#4712
 - 2026-12-19T06:50:43Z env-portal-site-reload (pool cx-8) NOTE portaliq#4712: reload decision = keep edited objects by fingerprint (fields+hash of what the install wrote); sites installed before (cloud mijn-conduction, mijn-commonground) answer 'unrecorded' and the admin confirms once. Live check not done (needs OpenRegister on a Nextcloud); after release: Portals > portal > Ontwerp opnieuw laden, confirm.
+- 2026-12-19T06:55:22Z env-portal-boards-conduction (pool cx-8) NOTE portaliq#4713 opened non-draft (one-line mijn-conduction.json intro, PHPUnit + check:specs green).
