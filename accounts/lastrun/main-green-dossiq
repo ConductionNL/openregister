@@ -1,1 +1,1 @@
-2026-12-19T07:55:08Z cx-1 dossiq#10041 open (gate 23 3->1); gate 7 triage list of 26 methods in accounts/main-green/dossiq.notes (trait-delegated guards not seen by Pattern 1 in CaseHandover; 15 files to review). NEXT: work that list
+2026-12-19T08:43:20Z cx-8 merged main into dossiq#10034 (06549d80) so CI reruns with the gate-7 trait fix; gate 7 0 locally, unit green bar the sibling-OR env tests; waits on its CI
