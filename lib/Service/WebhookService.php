@@ -33,8 +33,6 @@ use GuzzleHttp\Client as GuzzleClient;
 use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Exception\RequestException;
 use OCA\OpenRegister\BackgroundJob\WebhookDeliveryJob;
-use OCA\OpenRegister\Db\Mapping;
-use OCA\OpenRegister\Db\MappingMapperInterface;
 use OCA\OpenRegister\Db\Webhook;
 use OCA\OpenRegister\Db\WebhookLog;
 use OCA\OpenRegister\Db\WebhookLogMapperInterface;
@@ -42,14 +40,14 @@ use OCA\OpenRegister\Db\WebhookMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\DependencyBreakerInterface;
 use OCA\OpenRegister\Kernel\Contracts\DependencyRefusalInterface;
 use OCA\OpenRegister\Service\Security\OutboundAddressGuard;
+use OCA\OpenRegister\Service\Webhook\WebhookMappingRunner;
+use OCA\OpenRegister\Service\Webhook\WebhookPayloadBuilder;
 use OCA\OpenRegister\Service\Http\OutboundUrlGuard;
 use OCA\OpenRegister\Notifications\Service\Webhook\CloudEventFormatterInterface;
 use OCA\OpenRegister\Notifications\Service\Webhook\WebhookInterceptionCacheInterface;
-use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\BackgroundJob\IJobList;
 use OCP\EventDispatcher\Event;
 use OCP\IRequest;
-use OCA\OpenRegister\Notifications\Service\Webhook\CloudEventAttributes;
 use Psr\Log\LoggerInterface;
 use DateTime;
 use RuntimeException;
@@ -88,6 +86,13 @@ class WebhookService {
 	 * @var WebhookDeliveryRecorder|null
 	 */
 	private ?WebhookDeliveryRecorder $deliveryRecorder = null;
+
+	/**
+	 * Builds delivery payloads; built on first use from this service's collaborators.
+	 *
+	 * @var WebhookPayloadBuilder|null
+	 */
+	private ?WebhookPayloadBuilder $payloadBuilder = null;
 
 	/**
 	 * Constructor
@@ -690,7 +695,7 @@ class WebhookService {
 			return false;
 		}
 
-		$webhookPayload = $this->buildPayload(delivery: $delivery);
+		$webhookPayload = $this->payloadBuilder()->build(delivery: $delivery);
 		$attempt = $this->startAttempt(delivery: $delivery, webhookPayload: $webhookPayload);
 		$recorder = $this->deliveryRecorder();
 
@@ -1039,11 +1044,6 @@ class WebhookService {
 	/**
 	 * The payload a delivery of this webhook would send for one event, without sending it
 	 *
-	 * The body comes from buildPayload(), the method a delivery uses, so the
-	 * preview cannot drift from what is sent. `mapped` says whether the mapping
-	 * shaped it: a delivery whose mapping is missing or fails falls back to the
-	 * standard payload, and the preview must not show that fallback as mapped.
-	 *
 	 * @param Webhook      $webhook The webhook, saved or as the dialog holds it.
 	 * @param WebhookEvent $event   The event name and payload.
 	 *
@@ -1052,254 +1052,23 @@ class WebhookService {
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md
 	 */
 	public function previewPayload(Webhook $webhook, WebhookEvent $event): array {
-		$delivery = new WebhookDelivery(webhook: $webhook, event: $event);
-		$mapped = false;
-		$mappingId = $webhook->getMapping();
-		if ($mappingId !== null) {
-			$mapped = $this->applyMappingTransformation(delivery: $delivery, mappingId: $mappingId) !== null;
-		}
-
-		return [
-			'payload' => $this->buildPayload(delivery: $delivery),
-			'mapped' => $mapped,
-		];
+		return $this->payloadBuilder()->preview(webhook: $webhook, event: $event);
 	}//end previewPayload()
 
 	/**
-	 * Build webhook payload
+	 * The builder of delivery payloads, built on first use.
 	 *
-	 * Builds the webhook payload using one of three strategies (in priority order):
-	 * 1. Mapping transformation — if webhook references a Mapping entity
-	 * 2. CloudEvents format — if configured via useCloudEvents
-	 * 3. Standard format — default
-	 *
-	 * @param WebhookDelivery $delivery The webhook, the event and the delivery attempt number
-	 *
-	 * @return array Webhook payload in mapped, CloudEvents, or standard format.
-	 *
-	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-webhook-entity-must-support-an-optional-mapping-reference-for-payload-transformation
-	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-a-webhook-may-send-the-event-payload-as-it-is-req-ptd-002
+	 * @return WebhookPayloadBuilder
 	 */
-	private function buildPayload(WebhookDelivery $delivery): array {
-		// Strategy 0: the receiver reads the event payload itself (configuration.payloadAsIs).
-		if ($delivery->webhook->sendsPayloadAsIs() === true) {
-			return $delivery->event->payload;
-		}
-
-		// Strategy 1: Apply mapping transformation if webhook references a Mapping entity;
-		// fall through to the other formats when there is none or it failed.
-		$mappedPayload = $this->mappedPayload(delivery: $delivery);
-		if ($mappedPayload !== null) {
-			return $mappedPayload;
-		}
-
-		// Strategy 2: Use CloudEvents format if configured and formatter is available.
-		$config = $delivery->webhook->getConfigurationArray();
-		if ($this->usesCloudEvents(config: $config) === true) {
-			return $this->cloudEventPayload(delivery: $delivery, config: $config);
-		}
-
-		// Strategy 3: Use standard format.
-		return self::standardPayload(delivery: $delivery);
-	}//end buildPayload()
-
-	/**
-	 * The payload the webhook's Mapping makes of the event, if it references one.
-	 *
-	 * @param WebhookDelivery $delivery The webhook, the event and the delivery attempt number
-	 *
-	 * @return array|null The mapped payload, or null when there is no mapping or it failed.
-	 */
-	private function mappedPayload(WebhookDelivery $delivery): ?array {
-		$mappingId = $delivery->webhook->getMapping();
-		if ($mappingId === null) {
-			return null;
-		}
-
-		return $this->applyMappingTransformation(delivery: $delivery, mappingId: $mappingId);
-	}//end mappedPayload()
-
-	/**
-	 * Whether the webhook asks for CloudEvents and a formatter is there to make them.
-	 *
-	 * @param array $config The webhook's configuration.
-	 *
-	 * @return bool True when the payload is sent in CloudEvents format.
-	 */
-	private function usesCloudEvents(array $config): bool {
-		return ($config['useCloudEvents'] ?? false) === true && $this->dispatch->cloudEventFormatter !== null;
-	}//end usesCloudEvents()
-
-	/**
-	 * The standard payload: the event, the webhook, the data, a timestamp and the attempt.
-	 *
-	 * @param WebhookDelivery $delivery The webhook, the event and the delivery attempt number
-	 *
-	 * @return array The standard payload.
-	 */
-	private static function standardPayload(WebhookDelivery $delivery): array {
-		return [
-			'event' => $delivery->event->name,
-			'webhook' => [
-				'id' => $delivery->webhook->getUuid(),
-				'name' => $delivery->webhook->getName(),
-			],
-			'data' => $delivery->event->payload,
-			'timestamp' => date('c'),
-			'attempt' => $delivery->attempt,
-		];
-	}//end standardPayload()
-
-	/**
-	 * The event payload, enriched with the webhook and attempt, as a CloudEvent.
-	 *
-	 * @param WebhookDelivery      $delivery The webhook, the event and the delivery attempt number.
-	 * @param array<string, mixed> $config   The webhook configuration (cloudEventSource, cloudEventSubject).
-	 *
-	 * @return array The CloudEvents payload.
-	 */
-	private function cloudEventPayload(WebhookDelivery $delivery, array $config): array {
-		return $this->dispatch->cloudEventFormatter->formatAsCloudEvent(
-			attributes: new CloudEventAttributes(
-				type: $delivery->event->name,
-				source: $config['cloudEventSource'] ?? null,
-				subject: $config['cloudEventSubject'] ?? null
-			),
-			payload: self::enrichedPayload(delivery: $delivery)
+	private function payloadBuilder(): WebhookPayloadBuilder {
+		$this->payloadBuilder ??= new WebhookPayloadBuilder(
+			mappings: new WebhookMappingRunner(stores: $this->stores, logger: $this->logger),
+			formatter: $this->dispatch->cloudEventFormatter
 		);
-	}//end cloudEventPayload()
 
-	/**
-	 * The event payload with the webhook and the delivery attempt added.
-	 *
-	 * @param WebhookDelivery $delivery The webhook, the event and the delivery attempt number.
-	 *
-	 * @return array<string, mixed> The enriched payload.
-	 */
-	private static function enrichedPayload(WebhookDelivery $delivery): array {
-		return array_merge(
-			$delivery->event->payload,
-			[
-				'webhook' => ['id' => $delivery->webhook->getUuid(), 'name' => $delivery->webhook->getName()],
-				'attempt' => $delivery->attempt,
-			]
-		);
-	}//end enrichedPayload()
+		return $this->payloadBuilder;
+	}//end payloadBuilder()
 
-	/**
-	 * Apply mapping transformation to event payload
-	 *
-	 * Loads the referenced Mapping entity and runs the event payload through
-	 * MappingService.executeMapping(). Returns null on failure so the caller
-	 * can fall back to other formats.
-	 *
-	 * @param WebhookDelivery $delivery  The webhook (for context) and the raw event
-	 * @param int             $mappingId Mapping entity ID
-	 *
-	 * @return array|null Transformed payload, or null on failure
-	 *
-	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-webhook-entity-must-support-an-optional-mapping-reference-for-payload-transformation
-	 */
-	private function applyMappingTransformation(WebhookDelivery $delivery, int $mappingId): ?array {
-		$mapping = $this->loadMapping(delivery: $delivery, mappingId: $mappingId);
-		if ($mapping === null) {
-			return null;
-		}
-
-		return $this->executeMapping(delivery: $delivery, mapping: $mapping);
-	}//end applyMappingTransformation()
-
-	/**
-	 * Run the event payload through a mapping; null (logged) when the mapping fails.
-	 *
-	 * @param WebhookDelivery $delivery The webhook (for context) and the raw event.
-	 * @param Mapping         $mapping  The mapping the webhook references.
-	 *
-	 * @return array|null Transformed payload, or null on failure.
-	 */
-	private function executeMapping(WebhookDelivery $delivery, Mapping $mapping): ?array {
-		try {
-			return $this->stores->mappingService->executeMapping(mapping: $mapping, input: $this->mappingInput(delivery: $delivery));
-		} catch (\Exception $e) {
-			$this->logger->warning(
-				message: '[WebhookService] Mapping transformation failed, falling back to raw payload',
-				context: ['file' => __FILE__, 'line' => __LINE__] + $this->mappingLogContext(delivery: $delivery, mappingId: (int) $mapping->getId()) + [
-					'mapping_name' => $mapping->getName(),
-					'error' => $e->getMessage(),
-				]
-			);
-			return null;
-		}
-	}//end executeMapping()
-
-	/**
-	 * The mapping input: the event payload with the full event context (short event name, timestamp).
-	 *
-	 * @param WebhookDelivery $delivery The delivery whose event is mapped.
-	 *
-	 * @return array<string, mixed> The mapping input.
-	 */
-	private function mappingInput(WebhookDelivery $delivery): array {
-		return array_merge(
-			$delivery->event->payload,
-			[
-				'event' => $this->getShortEventName(eventName: $delivery->event->name),
-				'timestamp' => date('c'),
-			]
-		);
-	}//end mappingInput()
-
-	/**
-	 * The mapping a webhook references, or null (logged) when it is missing or cannot be loaded.
-	 *
-	 * @param WebhookDelivery $delivery  The delivery (for the webhook in the log).
-	 * @param int             $mappingId Mapping entity ID.
-	 *
-	 * @return Mapping|null The mapping, or null.
-	 */
-	private function loadMapping(WebhookDelivery $delivery, int $mappingId): ?Mapping {
-		try {
-			return $this->stores->mappingMapper->find($mappingId);
-		} catch (DoesNotExistException $e) {
-			$message = '[WebhookService] Webhook references missing mapping, falling back to raw payload';
-			$error = [];
-		} catch (\Exception $e) {
-			$message = '[WebhookService] Failed to load mapping entity';
-			$error = ['error' => $e->getMessage()];
-		}
-
-		$this->logger->warning(
-			message: $message,
-			context: ['file' => __FILE__, 'line' => __LINE__] + $this->mappingLogContext(delivery: $delivery, mappingId: $mappingId) + $error
-		);
-		return null;
-	}//end loadMapping()
-
-	/**
-	 * The webhook and mapping ids every mapping log line carries.
-	 *
-	 * @param WebhookDelivery $delivery  The delivery.
-	 * @param int             $mappingId Mapping entity ID.
-	 *
-	 * @return array{webhook_id: int, mapping_id: int}
-	 */
-	private function mappingLogContext(WebhookDelivery $delivery, int $mappingId): array {
-		return ['webhook_id' => $delivery->webhook->getId(), 'mapping_id' => $mappingId];
-	}//end mappingLogContext()
-
-	/**
-	 * Get short event class name from fully qualified class name
-	 *
-	 * @param string $eventName Fully qualified event class name
-	 *
-	 * @return string Short class name (e.g., "ObjectCreatedEvent")
-	 *
-	 * @spec openspec/specs/webhook-payload-mapping/spec.md
-	 */
-	private function getShortEventName(string $eventName): string {
-		$parts = explode('\\', $eventName);
-		return end($parts);
-	}//end getShortEventName()
 
 	/**
 	 * Send HTTP request to webhook URL
