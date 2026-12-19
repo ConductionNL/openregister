@@ -1316,6 +1316,7 @@ last run and the last error after the detail rows are pruned.
 - **WHEN** the object is saved and the rule is evaluated
 - **THEN** the run log records verdict `no_match` for that rule and object
 - **AND** the entry names `bedrag` and the value 120
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:Rules\RuleRunRecorderTest::testARefusalIsRecordedWithItsDecidingOperand
 
 #### Scenario: a calculation over an absent operand says which one
 
