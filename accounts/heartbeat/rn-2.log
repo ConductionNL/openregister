@@ -31,3 +31,5 @@
 2026-12-19T22:45:28Z rn-2 end app-opencatalogi green:yes scenarios:0 perf:0 sig:12 units
 - 2026-12-19T22:45:28Z rn-2 run-end 10m reason:context-full lanes:app-opencatalogi
 2026-12-19T23:39:53Z rn-2 start
+2026-12-19T23:44:06Z rn-2 end app-filinq green:yes scenarios:278->277 perf:0 units:0
+- 2026-12-19T23:44:06Z rn-2 run-end 6m reason:other: filinq remaining scenarios need a Playwright stack, OR-side code or spec/code decisions; no further cheap batch lane lanes:app-filinq
