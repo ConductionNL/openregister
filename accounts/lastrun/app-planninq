@@ -1,1 +1,1 @@
-2026-12-19T16:28:17Z rc-1 sonnet app-planninq nothing buildable without multi-app Postgres stack; goals 3,4 clear
+2026-12-19T17:47:25Z rn-7 planninq#1692 uncovered 17->7, count-skips removed (hid 2 faults), 20 Playwright tests green on NC35
