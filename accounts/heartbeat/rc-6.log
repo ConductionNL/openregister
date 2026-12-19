@@ -21,3 +21,4 @@
 2026-12-19T01:02:08Z rc-6 start
 2026-12-19T01:03:39Z rc-6 end red-pr-a fixed 1 (nextcloud-vue#3609 merged development in, 7ae99c1e), closed 0, withdrawn 0; other holds belong to red-pr-b (ran 00:37Z); build-officeeu-set blocked on private snapshot
 2026-12-19T03:02:03Z rc-6 start
+2026-12-19T03:08:11Z rc-6 end build-officeeu-set no code change, remaining flags are harness
