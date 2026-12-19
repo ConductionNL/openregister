@@ -1,1 +1,1 @@
-2026-12-19T06:29:35Z cx-6 #3433 done (date periods, 8d5823a6, PR101); #3445 partial PR119 (object table+card grid, stand-ins for NcTable/NcCard/NcPagination); #3446 partial PR120 (map, number columns; geojson left); #3447 partial PR121 (related rows list, in direction). Next: #3447 slice 2 + spec, #3446 geojson
+2026-12-19T10:28:33Z cx-5 #3447 slice 2 add/remove (PR121) partial: out waits #3435; #3446 geojson done (PR120); #3445 NcTable/NcCard/NcPagination copies done (PR119); #3432 table of values on NcTable (PR100), chart waits Q1

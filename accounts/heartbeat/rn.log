@@ -3,7 +3,15 @@
 2026-12-19T09:41:40Z rn-2 idle: only build-lane pipelinq-ticket-links-sender-1219 (waits on pipelinq#5368 merge, waiting file written), movie-lane-mov (nothing new); remaining free lanes are 50-band coverage whose last 3+ runs each found no UI-reachable scenario left; not started
 2026-12-19T09:46:55Z rn-3 start
 2026-12-19T09:47:19Z rn-3 end red-pr-b fixed 0, closed 0, withdrawn 0 (no holds)
+2026-12-19T10:24:55Z rn-3 end cov-pw-learniq-3 1 scenario covered, mutation-checked
 2026-12-19T09:54:12Z rn-4 start
+2026-12-19T10:21:15Z rn-4 end cov-pw-shillinq 2 scenarios, shillinq#4040 merged
 2026-12-19T10:08:23Z rn-6 start
 2026-12-19T10:09:51Z rn-6 end cov-pw-integriq-2 no new tests: integriq flow-orchestration UI scenarios all covered or excluded; rest engine-backed
+2026-12-19T10:24:57Z rn-6 end cov-pw-stackiq stackiq#2846 +3 contract scenarios
 2026-12-19T10:17:16Z rn-7 start
+2026-12-19T10:18:11Z rn-7 end main-green-decidiq waits on #3069 merge (all green)
+2026-12-19T10:27:16Z rn-4 end cov-pw-shillinq 3 scenarios (#4040 merged, 1 on branch feature/cov-no-hours-source-rn4)
+2026-12-19T10:24:32Z rn-8 start
+2026-12-19T10:25:17Z rn-8 end main-green-buildiq only gate-14 left, waits .github#1127
+2026-12-19T10:25:35Z rn-8 end red-pr-a red-pr-a fixed 0, closed 0, withdrawn 0

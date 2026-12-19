@@ -776,3 +776,6 @@
 2026-12-19T06:15:53Z rc-8 start
 2026-12-19T06:28:42Z rc-1 start
 2026-12-19T06:36:44Z rc-7 end-run: coordinator (2 decisions), red-pr-c (fixed 3 format reds), ovf-n1 rechecked (nothing buildable), json cell UI pushed to tables proto/3420 (merged by lease holder rc-8)
+2026-12-19T10:27:13Z rc-1 start
+2026-12-19T10:27:39Z rc-1 end cov-pw-filinq no work done: only 50-band coverage lanes free, filinq had no drivable scenarios last run; stack not built
+2026-12-19T10:29:42Z rc-8 start
