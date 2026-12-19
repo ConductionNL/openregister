@@ -24475,3 +24475,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T10:27Z or-unit-U08 HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
 - 2026-12-19T10:28Z or-mod-lander HALTED (no WORKER= in routine prompt; no leases held, nothing unpushed) [skip ci]
 - 2026-12-19T10:28:10Z integriq-n1 HALTED (Reine routine :27; lane continues in accounts/LANES.tsv pool, accounts/done/integriq-n1 present; no unpushed work, no leases held)
+- 2026-12-19T10:29Z or-unit-U13 interfacing: HALTED (no WORKER= in routine prompt; no unpushed work, no leases held) [skip ci]
