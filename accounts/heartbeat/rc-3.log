@@ -733,3 +733,5 @@
 2026-12-19T14:40:46Z rc-3 start
 2026-12-19T15:03:00Z rc-3 end app-learniq green:yes scenarios:covered n/a perf:0 sig:0 units; +11 unit tests learniq#3496
 - 2026-12-19T15:03:08Z rc-3 run-end 21m reason:other: stopped early by my own choice after one unit-test batch on app-learniq; no blocker lanes:app-learniq
+- 2026-12-19T16:42:19Z rc-3 run-end 0m reason:other: larpinq remaining scenarios are spec drift or browser-only, nothing testable without a spec revision; other app lanes leased or done lanes:app-larpinq
+2026-12-19T16:42:19Z rc-3 end app-larpinq green:yes scenarios:80->80 perf:0 sig:0
