@@ -1,1 +1,1 @@
-2026-12-19T11:46:47Z rc-2 voluntary lock-in test merged to shillinq feature/test-coverage; BBV leftovers are API-only
+2026-12-19T12:01:03Z rc-2 shillinq#4042 OssReturn.submit guard registered (was 500), e2e refusal test; voluntary lock-in test on feature/test-coverage
