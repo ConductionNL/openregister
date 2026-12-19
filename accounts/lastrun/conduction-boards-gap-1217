@@ -1,1 +1,1 @@
-2026-12-19T18:14:21Z cx-3 portaliq#4746 READY 67f8f8b8: portal headers one row at board measures (languagesInMenu, PortalShell headerTools pass-through fix), titleY fixed on conduction+commonground PtTickets
+2026-12-19T18:17:13Z cx-8 checked: thematiq#3627 + portaliq#4744 merged, #4746 open (CI); waits on it and a fresh demo image
