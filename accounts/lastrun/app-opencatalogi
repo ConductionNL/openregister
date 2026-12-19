@@ -1,1 +1,1 @@
-2026-12-19T13:09:30Z rc-3 green, 122 scenarios linked or tested, PR 3795 merged into feature/test-coverage; UI scenarios left
+2026-12-19T14:02:58Z rn-1 app-opencatalogi green:yes(main, lock file fine with npm 11) scenarios:158->128 uncovered (3 PRs merged into feature/test-coverage, 30 linked, 14 new tests) perf:0 size:0

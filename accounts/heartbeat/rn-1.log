@@ -12,3 +12,6 @@
 2026-12-19T12:47:25Z rn-1 end app-hermiq green:psalm+phpstan reds left on #2479 (phpmd cleared) scenarios:- perf:0 sig:0
 2026-12-19T12:50:45Z rn-1 note hermiq#2479 CI green, READY queued
 2026-12-19T13:33:01Z rn-1 start
+2026-12-19T14:02:58Z rn-1 end app-opencatalogi green:yes scenarios:158->128 perf:0 sig:0
+2026-12-19T14:07:42Z rn-1 end app-dossiq green:not-checked scenarios:3524->3513 perf:0 sig:0
+2026-12-19T14:10:25Z rn-1 end app-planninq green:not-checked scenarios:75->74 perf:0 sig:0
