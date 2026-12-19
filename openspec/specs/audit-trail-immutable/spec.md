@@ -260,42 +260,49 @@ object GET's read path, unchanged.
 - **GIVEN** a caller filtering the scoped list on an object they may not read
 - **WHEN** that object has entries, and when it has none
 - **THEN** both pages are identical: no rows, no count of inspected rows, and the same cursor
+- @e2e exclude covered by tests/Unit/Service/Audit/ReadableAuditTrailListerTest.php::testAnUnreadableObjectsEntriesLeaveNoCountInThePage (phpunit)
 
 #### Scenario: the cursor carries no offset
 
 - **GIVEN** a page that filled before the trail was exhausted
 - **WHEN** the caller reads `nextCursor`
 - **THEN** it is a sealed token that holds no number, it resumes after the rows already walked, and a token the list did not hand out starts at the top
+- @e2e exclude covered by tests/Unit/Service/Audit/ReadableAuditTrailListerTest.php::testTheNextCursorIsSealed (phpunit)
 
 #### Scenario: a cursor or an offset cannot be steered
 
 - **GIVEN** a cursor handed out under one filter, and a caller sending a plain offset
 - **WHEN** the cursor is sent back under another filter, search or caller, or the plain offset is sent as the cursor or as `offset`
 - **THEN** the walk starts at the top of the trail, so neither tells where in the raw trail the caller's rows lie
+- @e2e exclude covered by tests/Unit/Service/Audit/ReadableAuditTrailListerTest.php::testACursorDoesNotResumeAnotherCallersWalk (phpunit)
 
 #### Scenario: a purpose-bound schema is refused once a request
 
 - **GIVEN** a list that walks several objects of a schema that asks for a purpose, and no purpose named
 - **WHEN** the caller lists the scoped audit trail
 - **THEN** one refusal entry is recorded and every object of that schema stays absent
+- @e2e exclude covered by tests/Unit/Service/Audit/ReadableAuditTrailListerTest.php::testAPurposeBoundSchemaIsRefusedOnceAPage (phpunit)
 
 #### Scenario: a handler sees only the entries of objects they may read
 
 - **GIVEN** a trail with entries on an object the caller may read and entries on an object they may not
 - **WHEN** the caller lists the scoped audit trail
 - **THEN** only the entries of the readable object are returned
+- @e2e exclude covered by tests/Unit/Service/Audit/ReadableAuditTrailListerTest.php::testAnUnreadableObjectsEntryIsAbsent (phpunit)
 
 #### Scenario: an entry on another organisation's object is not shown
 
 - **GIVEN** an audit entry on an object of an organisation the caller is not active in, in a schema whose read rule admits the caller
 - **WHEN** the caller lists the scoped audit trail
 - **THEN** that entry is absent, because the object GET refuses that object to the caller
+- @e2e exclude covered by tests/Unit/Service/Audit/ReadableAuditTrailListerTest.php::testARowIsHiddenWhenTheReadCheckAnswersAnotherObject (phpunit)
 
 #### Scenario: a property the caller may not see is not in a scoped row
 
 - **GIVEN** an audit entry on a readable object whose change set holds a property behind a read rule the caller does not meet
 - **WHEN** the caller lists the scoped audit trail, with or without a search for that property's value
 - **THEN** the row carries no value of that property, and a search for it finds nothing
+- @e2e exclude covered by tests/Unit/Service/Audit/ReadableAuditTrailListerTest.php::testAPropertyHiddenFromTheCallerIsNotInTheChangeSet (phpunit)
 
 #### Scenario: an anonymous caller is told nothing
 
@@ -309,6 +316,7 @@ object GET's read path, unchanged.
 - **GIVEN** an audit entry whose object no longer resolves
 - **WHEN** a non-admin lists the scoped audit trail
 - **THEN** that entry is absent
+- @e2e exclude covered by tests/Unit/Service/Audit/ReadableAuditTrailListerTest.php::testAnEntryWhoseObjectIsGoneIsAbsent (phpunit)
 
 ### Requirement: The scoped audit list withholds the instance-recon fields
 
@@ -321,6 +329,7 @@ object, and the admin-only index remains the only surface that carries them.
 - **GIVEN** an audit entry with a session, a request id and an IP address on a readable object
 - **WHEN** a non-admin lists the scoped audit trail
 - **THEN** the row carries its action, actor and changes, and carries no `session`, `request` or `ipAddress`
+- @e2e exclude covered by tests/Unit/Service/Audit/ReadableAuditTrailListerTest.php::testTheScopedRowWithholdsSessionRequestAndIp (phpunit)
 
 ### Requirement: The history of one object is readable by whoever may read that object
 
