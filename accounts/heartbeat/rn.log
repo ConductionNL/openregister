@@ -73,3 +73,7 @@
 2026-12-19T18:42:47Z rn-2 end app-openregister green:main still has e2e reds scenarios:- perf:0 sig:0
 - 2026-12-19T18:42:47Z rn-2 run-end 10m reason:other: context budget, one small PR only lanes:app-openregister
 2026-12-19T18:45:52Z rn-7 end app-thematiq green:yes scenarios:569->427 perf:0 sig:0 units (floor passes 5.20)
+2026-12-19T18:48:51Z rn-7 end app-launchpad green:yes scenarios:391->386 perf:0 sig:0
+- 2026-12-19T18:48:51Z rn-7 run-end 35m reason:other: thematiq goal 2 is down to browser-only and spec-disagreement scenarios (notes + list in #3623), and the next app lane (launchpad) needs a ~10 min composer install for its remaining PHPUnit-backed links that would not finish inside the hour; both app-states say where to continue lanes:app-thematiq,app-launchpad
+2026-12-19T18:56:00Z rn-8 end hub-github-dossiq-twoway-sync-1219 4.1 done integriq#4916 @957ecc9
+- 2026-12-19T18:55:42Z rn-8 run-end 36m reason:other: task 4.1 of hub-github-dossiq pushed (integriq#4916 @957ecc9); next step 4.2 (IssueSyncState object + conflict audit) does not fit the ~10 min left, and a further push now would cancel the PR's fresh CI lanes:hub-github-dossiq-twoway-sync-1219
