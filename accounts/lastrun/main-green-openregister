@@ -1,1 +1,1 @@
-2026-12-19T07:32:18Z cx-7 #16438 6ec4d6e9 psalm suppression moved to psalm.xml (after ef45f5af NC32/33 Override fatal fix)
+2026-12-19T08:01:22Z cx-2 #16438 fe42f679 phpmd ECL 20->15 (MagicStatisticsHandler, FederationController, MagicBulkHandler, ContactService, FlowService split)
