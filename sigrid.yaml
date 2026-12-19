@@ -3162,6 +3162,8 @@ components:
       - ".*/lib/Controller/Support/DeckLinksControllerServices[.]php"
       - ".*/lib/Controller/Support/EmailLinksControllerServices[.]php"
       - ".*/lib/Controller/Support/EndpointsControllerServices[.]php"
+      - ".*/lib/Controller/Support/FederatedShareReach[.]php"
+      - ".*/lib/Controller/Support/FederatedShareVisibility[.]php"
       - ".*/lib/Controller/Support/FederationControllerServices[.]php"
       - ".*/lib/Controller/Support/FlowLinksControllerServices[.]php"
       - ".*/lib/Controller/Support/FormLinksControllerServices[.]php"

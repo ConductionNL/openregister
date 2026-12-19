@@ -6284,6 +6284,10 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/EndpointsControllerServices[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/FederatedShareReach[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/FederatedShareVisibility[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/FederationControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/FlowLinksControllerServices[.]php$'

@@ -6183,3 +6183,5 @@ Db/MagicMapper/TableQuery.php,,Db,,,,,Core
 Service/PropertyRevealRecorder.php,,Service,,,,,Core
 Db/MagicMapper/MagicRowHydrator.php,,Db,,,,,Core
 Db/MagicMapper/MagicTableNames.php,,Db,,,,,Core
+Controller/Support/FederatedShareReach.php,,Controller,,,,,Integrations
+Controller/Support/FederatedShareVisibility.php,,Controller,,,,,Integrations
