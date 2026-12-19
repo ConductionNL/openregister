@@ -16,3 +16,12 @@ Goal 2 (coverage), branch per run from feature/test-coverage:
 - Next candidates (non-browser, tests likely exist): flow-business-timers (WorkingCalendarTest/ServiceHoursTest/TermDiagnosticRollTest for calendar refusals and rolls), generic-integrations (parity check, duplicate registration), audit-trail-immutable ("An unknown operator", "A register that is not an id is ignored"), computed-fields (CalculationEvaluator: string/date/math ops, division by zero).
 - Skipped on purpose: computed-fields "An empty reference injects null and never fails the save" (resolver null is tested, the save-completes part is not); data-import-export none.
 Goal 3/4: not started.
+
+## 2026-12-19T13:45Z cx-7
+Goal 1 (main green):
+- Root cause of main's `PHPUnit shards` red (run 50475103993): pgsql shard 1 was cancelled at 20532/20599 because tests/Unit/Middleware/ErrorMessageTranslationMiddlewareTest.php ran ~730 s (15 min locally). assertArrayHasKey on a 4,858-key catalogue costs ~34 ms (PHPUnit exports the haystack) and 96 loops re-decoded all 37 l10n/*.json. Fixed in PR #16464 (feature/fix-main-green-openregister-20261219, NON-draft): cached decode + assertTrue(array_key_exists(...)); 152 tests / 144,674 assertions unchanged, class now ~6 s, mutation-checked. Kept apart from #16444 so its running CI was not cancelled.
+- Lesson: never pass a whole catalogue array to an assert* in a loop. Other l10n-reading test classes (Notification/*SubjectRenderer, CredentialProvider*, ScheduledReportMailLanguage, MigrationPacksController) checked: all < 2 s.
+- E2E failures (list above, rc-8) still untouched: need the e2e stack.
+Goal 2 (coverage):
+- PR #16465 (feature/cov-app-openregister-1219-cx7 -> feature/test-coverage, non-draft): audit-trail-immutable 3 scenarios mapped (unknown operator, register not an id, tampering digest). NOT merged: the merge call was refused in this session; merge it (merge commit).
+- audit-trail-immutable still has ~65 scenarios without @e2e; many likely have PHPUnit tests (AuditHashReadRuleChainTest, AuditTrailReadRuleEntryTest, AuditTrailCreatedRangeFilterTest, ReadableAuditTrail*). Next: 'The digest does not depend on the reader', 'Different rules give different digests', 'A read no rule mediated records no digest'.
