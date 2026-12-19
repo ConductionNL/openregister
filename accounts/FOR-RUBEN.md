@@ -130,3 +130,25 @@ PR ConductionNL/jira-migration#3 (private repo, no CI): scrubber, GitHub writer 
 6. Rerun `python3 -m writer`, approve `reports/github-dryrun.md`, then:
    `GITHUB_TOKEN=<token> python3 -m writer --live --approved-report <sha256 printed by the dry run>`
    It refuses if anything changed since the approved report, and is safe to rerun (SQLite progress, 1,500 requests an hour).
+## hub-keepiq-passwork-finish-1219
+Two steps of the Passwork → keepiq move need your real Passwork; the lane cannot do them (no credentials, by design).
+
+**1.1 Recordings (keepiq `passwork-sync` 1.1, integriq `passwork-source` 1.2)**, about 20 minutes, on the laptop:
+1. In Passwork, make a throwaway test vault (not a Conduction one) with: one item with a `totp` custom field, one with a `password` custom field, tags, a nested folder, and one item with an attachment.
+2. Give the test account a throwaway master password. You write it in the fixture readme, so never reuse a real one.
+3. From a laptop session, ask for the recording lane: record master key options, user keys, vaults, folders, item search, items, batch, one attachment, plus one token-expired answer and one refresh answer. Fixtures go to `keepiq/tests/fixtures/passwork/` and `integriq/tests/fixtures/passwork/` with no real token. Then delete the test vault.
+
+**5.2 Pilot on cloud.conduction.nl** (after keepiq#2338 is merged and released):
+1. Keepiq → Administration → People and offboarding → Passwork sync → Manage connection in Integriq. Link the Passwork server and an API token of an account that sees the pilot vault.
+2. Add yourself under Sync owners.
+3. Save the Passwork master password as a secret in your own Keepiq vault.
+4. In the vault list toolbar: Sync Passwork → pick that secret → Open Passwork → map ONE Conduction vault to a team folder, Do not sync for the rest → Sync now.
+5. Compare the item and attachment counts in the report with Passwork, and open five items that have attachments. Paste the counts (numbers only, no names) in COORDINATOR-QUEUE.md and a worker ticks 5.2.
+
+## hub-pipelinq-conduction-crm-1219
+- 2026-12-19T16:48:44Z Four mapping questions in jira-migration `10b-crm-mapping.md` (PR jira-migration#2): (1) import all won/lost lead history or only open + won; (2) drop Weight when it equals Value x Chance, or keep it; (3) ISO operational items as pipelinq tickets or a decidesk incident schema; (4) attach the SLA project's tickets to that client's agreement. The lane proceeds with the plan's recommendations meanwhile (full history, Weight in a note, ISO parked, no agreement link).
+
+## hub-eboekhouden-connector-1219
+- **API credential to create (one per administration):** in e-Boekhouden, go to Beheer → Instellingen → API-token, choose the e-Boekhouden API (REST, not "API/SOAP (oud)"), create a token and keep it safe (it is shown once). Enter it only in integriq's connection settings for "eboekhouden", never in chat or a repo. For task 1.2 a separate **test administration** with its own token is ideal: one mutation of each type 1-7, one relation, one invoice.
+- **Parallel-run checklist:** (1) take the opening balance through shillinq's XAF import; (2) link integriq's eboekhouden connection and run a dry-run pull (no posting); approve the dry-run report; (3) pull daily; (4) the reconciliation report per month must read 0.00 difference on every ledger code; investigate every 'changed at source' and 'sign-rule-unverified' line; (5) after two clean month-ends, stop booking in e-Boekhouden and revoke the API token there.
+- Drafts: integriq#4915 (spec + read-only client/mapping), shillinq#4059 (spec).

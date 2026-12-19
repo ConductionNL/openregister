@@ -1,5 +1,5 @@
-# PRs the pool merge held at 2026-12-19T16:14:49Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
+# PRs the pool merge held at 2026-12-19T16:44:59Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
+hermiq#2479 new red: Hydra Gates;
 integriq#4900 not mergeable (CONFLICTING)
 launchpad#4506 new red: E2E Tests (Playwright, shard 1 of 8) E2E Tests (Playwright, shard 2 of 8) E2E Tests (Playwright, shard 3 of 8) E2E Tests (Playwright, shard 4 of 8) E2E Tests (Playwright, shard 5 of 8) E2E Tests (Playwright, shard 6 of 8) E2E Tests (Playwright, shard 7 of 8) E2E Tests (Playwright, shard 8 of 8);
-portaliq#4738 not mergeable (CONFLICTING)
 thematiq#3622 not mergeable (CONFLICTING)
