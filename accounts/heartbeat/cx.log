@@ -1471,3 +1471,4 @@
 2026-12-19T14:59:52Z cx-1 end app-keepiq green:yes (fix PR keepiq#2334: sdk/go audience test + CLI image tag) scenarios:covered 593->494 (549 merged, rest on feature/cov-keepiq-1219f) perf:0 sig:0 units
 - 2026-12-19T14:59:52Z cx-1 run-end 35m reason:context-full lanes:app-keepiq (99 scenarios linked, 2 latent main reds fixed; next owner opens the PR for feature/cov-keepiq-1219f)
 2026-12-19T15:08:53Z cx-2 end app-dossiq green:1 red left (gates fixed by #10034, waiting on merge) scenarios:covered 3513->3388 uncovered perf:0 sig:0
+2026-12-19T15:10:20Z cx-7 start
