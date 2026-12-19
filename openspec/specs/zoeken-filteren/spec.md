@@ -247,23 +247,27 @@ This vocabulary MUST be applied identically on both query paths: the single-tabl
 - **WHEN** the caller filters with `@self[created][lte]=2026-06-01T00:00:00Z`
 - **THEN** `MagicSearchHandler.applyMetadataFilters()` MUST emit `WHERE t._created <= '2026-06-01T00:00:00Z'`
 - **AND** only objects created at or before that moment MUST be returned
+- @e2e exclude query-builder output asserted in unit tests, no screen of its own; asserted by phpunit:Db\MagicSearchHandlerMetadataOperatorTest::testCreatedLteEmitsALessThanOrEqualComparison
 
 #### Scenario: A cutoff in the future selects every object
 - **GIVEN** the same schema
 - **WHEN** the caller filters with `@self[created][lte]=2030-01-01T00:00:00Z`
 - **THEN** every non-deleted object MUST be returned
 - **AND** the result MUST NOT be empty — an empty result here indicates the operator key was discarded and the value compared for equality
+- @e2e exclude query-builder output asserted in unit tests, no screen of its own; asserted by phpunit:Db\MagicSearchHandlerMetadataOperatorTest::testAFutureCutoffProducesTheSameComparisonShape
 
 #### Scenario: Two operators bound a range
 - **GIVEN** objects with varying `_updated` timestamps
 - **WHEN** the caller filters with `@self[updated][gte]=2026-01-01&@self[updated][lte]=2026-02-01`
 - **THEN** the system MUST emit both `t._updated >= '2026-01-01'` and `t._updated <= '2026-02-01'`
+- @e2e exclude query-builder output asserted in unit tests, no screen of its own; asserted by phpunit:Db\MagicSearchHandlerMetadataOperatorTest::testGteAndLteCombineIntoARange
 
 #### Scenario: A metadata filter is honoured on the multi-table UNION path
 - **GIVEN** a search spanning more than one register/schema table
 - **WHEN** the caller supplies a `@self` metadata filter
 - **THEN** `MagicSearchHandler.buildWhereConditionsSql()` MUST include a condition for that filter in every UNION arm
 - **AND** the filter MUST NOT be dropped — dropping it would return objects the caller explicitly excluded
+- @e2e exclude query-builder output asserted in unit tests, no screen of its own; asserted by phpunit:Db\MagicSearchHandlerMetadataOperatorTest::testTheUnionPathNoLongerDropsMetadataFilters
 
 #### Scenario: A null-check does not also compare against the sentinel
 - **GIVEN** objects that all have an `_owner` value
@@ -284,6 +288,7 @@ This vocabulary MUST be applied identically on both query paths: the single-tabl
 - **THEN** the system MUST raise `UnknownMetadataFieldException` and respond HTTP 400
 - **AND** the message MUST name the offending field and list the filterable metadata fields
 - **AND** the system MUST NOT interpolate the name into SQL, which previously surfaced as an opaque HTTP 500
+- @e2e exclude query-builder output asserted in unit tests, no screen of its own; asserted by phpunit:Db\MagicSearchHandlerMetadataOperatorTest::testAnUnknownMetadataFieldIsRefusedByName and Db\MagicSearchHandlerMetadataOperatorTest::testTheRejectionNamesTheFilterableFields
 
 ### Requirement: Fuzzy search with pg_trgm integration
 
