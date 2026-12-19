@@ -25212,15 +25212,14 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T21:19:03Z dossiq-n1 HALTED (13 Dec halt still at top of APP-LANE-START.md and LANES.md; routine trig_013MPTMo3rJXhBWBFGYVJN57 has no WORKER=; no leases held, nothing unpushed, no work done; routine still fires hourly, pause it)
 - 2026-12-19T21:19:47Z or-mod-builder-2 HALTED (13 Dec halt; routine trig_01A2bWdfRJmu41HWYZSLXzND has no WORKER=; no leases held, nothing unpushed, no work done) [skip ci]
 - 2026-12-19T21:21:17Z or-unit-U02 HALTED (13 Dec halt at top of wave7/UNIT-LANE.md; routine trig_015LoykU3PpzDWLu1sK6Uqvh has no WORKER=; no leases held, nothing unpushed, no work done) [skip ci]
-<<<<<<< HEAD
 - 2026-12-19T21:23:15Z rc-5 NOTE keepiq: auto mode refused downloading a terraform binary (releases.hashicorp.com) for the terraform-provider e2e test (KEEPIQ_TF_BIN); I did not retry or look for another route. If wanted, add the binary to the cloud env setup (ConductionNL/.github scripts/cloud-env/setup.sh) so the 4 terraform-provider scenarios can be run.
 - 2026-12-19T21:23:15Z rc-5 NOTE keepiq: composer install fails in this sandbox even with prefer-source ('Could not authenticate against github.com', gh auth token is a 14 char placeholder), so no PHPUnit in keepiq runs; server-side coverage lanes need COMPOSER_AUTH or the dist route to work.
 - 2026-12-19T21:23:15Z rc-5 NOTE MEMORY: gate-19 accepts an '@e2e exclude <reason naming the test>' either as a bullet after the last THEN or on the line under the scenario heading; the reason must name a test that exists. A vitest that advances time by an imported constant (CAPTURE_LIFESPAN_MS) does not pin the constant: assert the value itself too.
-=======
 - 2026-12-19T21:22:57Z cov-unit-n2 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01GakYL4xp8rjTEsode3ePxe; no leases, nothing unpushed, no new work; pause this routine)
->>>>>>> 50ef03abf8d4481cc970d07bb7dd731a17beec8b
 - 2026-12-19T21:24Z or-unit-U12 interfacing: HALTED (no WORKER=, per HALT 13 Dec; no unpushed work, no leases) [skip ci]
 - 2026-12-19T21:25:58Z integriq-d1 HALTED
+- 2026-12-19T21:26:06Z stackiq (pool cx-5) NOTE stackiq#2866 (into feature/test-coverage, non-draft) adds a Playwright test for the custom report dialog that needs main's CustomReportDialog @confirm fix; feature/test-coverage still has @create (dialog cannot save there). Merge main into feature/test-coverage before promoting it.
 - 2026-12-19T21:26:05Z or-mod-builder-B2 HALTED (13 Dec halt at top of wave5/BUILDER.md; routine trig_01XrjavuqJTedHLX5hFAWkqF has no WORKER=; no leases held, nothing unpushed, no work done; routine still fires hourly, pause it) [skip ci]
 - 2026-12-19T21:26:16Z or-mod-lander HALTED (13 Dec halt at top of wave5/LANDER.md; routine trig_01Jk3WbwmWHssk3s7iYFwdxb has no WORKER=; no leases held, nothing unpushed, nothing landed) [skip ci]
 - 2026-12-19T21:26:31Z or-mod-builder B2 HALTED: routine has no WORKER=, per wave5/BUILDER.md HALT (13 Dec); no work, no leases held [skip ci]
+- 2026-12-19T21:27Z or-unit-U08 HALTED: no WORKER= in routine prompt (wave7/UNIT-LANE.md halt); no unpushed work, no leases held [skip ci]

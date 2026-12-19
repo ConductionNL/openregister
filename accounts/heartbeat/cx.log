@@ -1658,4 +1658,6 @@
 - 2026-12-19T21:14:44Z cx-4 run-end 28m reason:context-full lanes:app-humaniq
 2026-12-19T21:17:24Z cx-6 end app-pipelinq green:yes scenarios:uncovered 2605->2501 (#5410, 104 linked) perf:1 done (bookkeeping tick) sig:0 units
 - 2026-12-19T21:17:24Z cx-6 run-end 24m reason:context-full (long review output from ~20 candidate batches; PR pushed and notes written) lanes:app-pipelinq
+2026-12-19T21:26:06Z cx-5 end app-stackiq green:yes scenarios:covered 249->245 (tc base) perf:0 sig:0 units
+- 2026-12-19T21:26:06Z cx-5 run-end 32m reason:other: stopped at 32m: the next stackiq scenarios (contract free-text, member org export) need seeding that would not finish in the ~13 min left; stack notes in app-state/stackiq.md lanes:app-stackiq
 2026-12-19T21:26:00Z cx-1 start
