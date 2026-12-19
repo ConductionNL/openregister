@@ -116,6 +116,7 @@ return an empty result set.
 - GIVEN schema `internal-note` (id 17) has `searchable = false`
 - WHEN a search is performed with the custom filter `schema=17`
 - THEN the provider returns an empty result set
+- @e2e exclude covered by tests/Unit/Search/ObjectsProviderTest.php::testExplicitSchemaFilterCannotBypassOptOut (phpunit)
 
 ### Requirement: The provider MUST bound the number of schemas one pipeline query spans
 
@@ -495,18 +496,21 @@ both the object and the entry.
 - **GIVEN** entries on three objects mentioning one subject
 - **WHEN** a user who may read all three searches for it
 - **THEN** three entry hits are returned, each naming its object
+- @e2e exclude covered by tests/Unit/Notifications/Service/Timeline/TimelineEntrySearchServiceTest.php::testAWooRequestFindsEveryMentionOfASubject (phpunit)
 
 #### Scenario: an internal entry stays out of a public reader's results
 
 - **GIVEN** an internal entry matching a term
 - **WHEN** a subject-scoped portal reader searches for it
 - **THEN** it is not returned
+- @e2e exclude covered by tests/Unit/Notifications/Service/Timeline/TimelineEntrySearchServiceTest.php::testAnInternalEntryStaysOutOfAPublicReadersResults (phpunit)
 
 #### Scenario: an entry on an unreadable object is absent
 
 - **GIVEN** an entry matching a term on an object the searcher may not read
 - **WHEN** they search
 - **THEN** it is not returned
+- @e2e exclude covered by tests/Unit/Notifications/Service/Timeline/TimelineEntrySearchServiceTest.php::testAnEntryOnAnUnreadableObjectIsAbsent (phpunit)
 
 ### Requirement: A claiming app has its own search provider identity (REQ-PSP-001)
 
@@ -539,6 +543,7 @@ a schema declares none, the provider SHALL keep its current derivation.
 - **GIVEN** a schema declaring a title property and a subline property
 - **WHEN** one of its objects matches a search
 - **THEN** the entry shows those values
+- @e2e exclude covered by tests/Unit/Service/Search/SearchResultDeclarationTest.php::testACaseReadsAsACaseInTheSearchBar (phpunit)
 
 #### Scenario: an undeclared schema behaves as today
 

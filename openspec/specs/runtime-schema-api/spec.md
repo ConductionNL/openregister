@@ -264,6 +264,7 @@ A schema SHALL accept a draft of its definition that does not affect validation 
 - **GIVEN** a published schema and a draft that makes `email` required
 - **WHEN** a client saves a record without `email`
 - **THEN** the record is saved
+- @e2e exclude covered by tests/Unit/Controller/SchemaDraftTest.php::testADraftDoesNotRefuseLiveRecords (phpunit)
 
 #### Scenario: publishing applies the draft
 
@@ -396,6 +397,7 @@ reason, never attempted.
 - **GIVEN** a string property with 4,000 stored values of which 12 are not numeric
 - **WHEN** a conversion to number is previewed
 - **THEN** the preview reports 3,988 convertible and names the 12 that are not
+- @e2e exclude covered by tests/Unit/Service/Schema/PropertyConversionServiceTest.php::testAnAdministratorSeesWhatAConversionWouldCost (phpunit)
 
 #### Scenario: an unsupported conversion is refused
 
@@ -462,12 +464,14 @@ app's list and the vocabulary can be counted.
   each named on the left of its map
 - **WHEN** its declaration is read
 - **THEN** the six are listed and the keys it does not forward can be derived
+- @e2e exclude covered by tests/Unit/Service/Schemas/ExtendingFormDeclarationTest.php::testANarrowerEditorIsAStatedNarrowing (phpunit)
 
 #### Scenario: forwarding a key nobody defines is refused
 
 - **GIVEN** an app declaring that its form forwards a key the vocabulary does not hold
 - **WHEN** the declaration is saved
 - **THEN** it is refused naming the key
+- @e2e exclude covered by tests/Unit/Service/Schemas/ExtendingFormDeclarationTest.php::testForwardingAKeyNobodyDefinesIsRefused (phpunit)
 
 #### Scenario: a key an app owns stays out of the vocabulary until it is defined
 
@@ -503,6 +507,7 @@ bounds SHALL be refused.
 - **GIVEN** the same group with a maximum of three
 - **WHEN** four items are saved
 - **THEN** the write is refused, naming the maximum
+- @e2e exclude covered by tests/Unit/Service/Object/RepeatingGroupValidatorTest.php::testTheMaximumIsEnforced (phpunit)
 
 ### Requirement: A property records that a value was not supplied, with a reason (REQ-RGC-002)
 

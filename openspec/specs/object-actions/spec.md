@@ -31,6 +31,7 @@ once, under the declared action's key. The caller SHALL need `read` on the objec
 - **GIVEN** a schema granting `publish` only to group `redactie`
 - **WHEN** a user outside `redactie` lists an object's actions
 - **THEN** `publish` is not in the list
+- @e2e exclude covered by tests/Unit/Service/ObjectAction/ObjectActionListTest.php::testAnActionTheUserMayNotRunIsAbsent (phpunit)
 
 #### Scenario: transitions from a provider lifecycle are listed
 
@@ -96,6 +97,7 @@ the saver of the schema.
 
 - **WHEN** a schema is saved with an action whose `steps` include `openregister.user-task`
 - **THEN** the save fails with HTTP 422 naming the step and saying to declare a flow and bind it with `flow`
+- @e2e exclude covered by tests/Unit/Service/ObjectAction/ObjectActionStepsFlowTest.php::testABranchingStepIsRefusedWithTheWayOut (phpunit)
 
 #### Scenario: a steps action leaves a run that can be opened
 
@@ -139,6 +141,7 @@ accepted. `GET /api/object-actions/{register}/{schema}` SHALL list them.
 
 - **WHEN** an action whose surfaces omit `bulk` is run on a selection
 - **THEN** the response is 400 naming the action
+- @e2e exclude covered by tests/Unit/Controller/ObjectActionsControllerTest.php::testAnActionNotOfferedOnBulkIsRefusedForASelection (phpunit)
 
 ### Requirement: Every run is audited once and the object's action history can be read
 

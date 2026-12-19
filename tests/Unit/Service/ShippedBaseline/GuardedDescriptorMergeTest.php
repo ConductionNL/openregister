@@ -119,6 +119,8 @@ class GuardedDescriptorMergeTest extends TestCase {
 	 * 🔴 The scenario the row opens with: the extra field survives the release.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/schema-import/spec.md#requirement-an-upgrade-never-silently-discards-a-local-change-req-lca-003
 	 */
 	public function testTheExtraFieldSurvivesTheRelease(): void {
 		$baseline = $this->shipped();
@@ -148,6 +150,8 @@ class GuardedDescriptorMergeTest extends TestCase {
 	 * 🔴 A part changed on both sides keeps its local value and is reported.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/schema-import/spec.md#requirement-an-upgrade-never-silently-discards-a-local-change-req-lca-003
 	 */
 	public function testAPartChangedOnBothSidesWaitsForAPerson(): void {
 		$baseline = $this->shipped();

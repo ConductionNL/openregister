@@ -243,6 +243,8 @@ class ShippedConfigurationGuardTest extends TestCase {
 	 * A reset shows its effect and writes nothing.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/schema-import/spec.md#requirement-a-diverged-part-can-be-reset-to-what-was-shipped-req-lca-004
 	 */
 	public function testAResetShowsItsEffectFirst(): void {
 		$baseline = ['properties' => ['toelichting' => ['maxLength' => 500]]];

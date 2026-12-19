@@ -150,6 +150,9 @@ class ObjectActionListTest extends TestCase {
 		$this->assertSame(['reason'], $entries['finish']['inputs']['required']);
 	}//end testAHandlerSeesWhatTheyCanDoAndWhyOneIsGreyedOut()
 
+	/**
+	 * @spec openspec/specs/object-actions/spec.md#requirement-the-actions-a-user-may-run-on-an-object-are-listed-in-one-place
+	 */
 	public function testAnActionTheUserMayNotRunIsAbsent(): void {
 		$this->transitions->method('availableActions')->willReturn([]);
 		$this->rights['publish'] = false;

@@ -178,6 +178,9 @@ class ObjectActionsControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $this->controller->invoke('r', 'ticket', 'obj-1', 'publish')->getStatus());
 	}//end testInputsThatAreNotAnObjectAre400()
 
+	/**
+	 * @spec openspec/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
+	 */
 	public function testAnActionNotOfferedOnBulkIsRefusedForASelection(): void {
 		$this->params(['ids' => ['a', 'b']]);
 		$this->macros->method('loadSchema')->willReturn($this->schema());

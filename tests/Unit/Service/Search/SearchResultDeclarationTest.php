@@ -180,6 +180,9 @@ class SearchResultDeclarationTest extends TestCase {
 		self::assertNull($declarations->forSchema(0));
 	}//end testDeclarationsAreLoadedOncePerSchemaAndAFailedLoadDeclaresNone()
 
+	/**
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
+	 */
 	public function testACaseReadsAsACaseInTheSearchBar(): void {
 		$schema = $this->schema(['titleProperty' => 'identifier', 'sublineProperty' => 'subject']);
 

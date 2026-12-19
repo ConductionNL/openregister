@@ -62,6 +62,9 @@ class SchemaOrgImporterTest extends TestCase {
 		$this->assertSame('https://schema.org/email', $result->jsonld['properties']['email']);
 	}
 
+	/**
+	 * @spec openspec/specs/schema-import/spec.md#requirement-schemaorg-types-must-be-importable-as-register-schemas
+	 */
 	public function testAncestorPropertiesAreOptIn(): void {
 		// Without ancestors: Thing-level name/description not present.
 		$direct = $this->importer->import('Person', new ImportOptions());

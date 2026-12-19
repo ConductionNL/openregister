@@ -181,6 +181,9 @@ class SchemaDraftTest extends TestCase {
 		];
 	}//end edit()
 
+	/**
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-req-sdraft-001-a-schema-edit-can-be-held-as-a-draft-until-it-is-published
+	 */
 	public function testADraftDoesNotRefuseLiveRecords(): void {
 		$this->params = array_merge($this->edit(), ['draft' => 'true']);
 		$this->changelogMapper->expects($this->never())->method('createFromArray');

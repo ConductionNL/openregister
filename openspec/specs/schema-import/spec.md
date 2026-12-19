@@ -53,6 +53,7 @@ producing a register schema where:
 - WHEN `Person` is imported without the include-ancestors option
 - THEN `Thing`-level properties such as `name` and `description` are not included
 - AND importing with include-ancestors adds them
+- @e2e exclude covered by tests/Unit/Service/SchemaImport/SchemaOrgImporterTest.php::testAncestorPropertiesAreOptIn (phpunit)
 
 #### Scenario: Unknown type fails clearly
 - WHEN a type `Persoon` (not in the Schema.org vocabulary) is imported
@@ -415,6 +416,7 @@ are and reporting them, rather than applying them or failing the upgrade.
 - **WHEN** the upgrade runs
 - **THEN** the added property is still present
 - **AND** the upstream change is applied
+- @e2e exclude covered by tests/Unit/Service/ShippedBaseline/GuardedDescriptorMergeTest.php::testTheExtraFieldSurvivesTheRelease (phpunit)
 
 #### Scenario: a part changed on both sides waits for a person
 
@@ -422,6 +424,7 @@ are and reporting them, rather than applying them or failing the upgrade.
 - **WHEN** the upgrade runs
 - **THEN** the property keeps its local definition
 - **AND** it is reported as a conflict naming both definitions
+- @e2e exclude covered by tests/Unit/Service/ShippedBaseline/GuardedDescriptorMergeTest.php::testAPartChangedOnBothSidesWaitsForAPerson (phpunit)
 
 #### Scenario: an unattended upgrade still finishes
 
@@ -456,3 +459,4 @@ be performed by a repair step or by any unattended path.
 - **GIVEN** the same property
 - **WHEN** a reset is requested without confirmation
 - **THEN** the change it would make is reported and nothing is written
+- @e2e exclude covered by tests/Unit/Service/ShippedBaseline/ShippedConfigurationGuardTest.php::testAResetShowsItsEffectFirst (phpunit)

@@ -388,6 +388,9 @@ class ObjectsProviderTest extends TestCase {
 		$provider->search($user, $query);
 	}
 
+	/**
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-schemas-must-control-their-unified-search-exposure-via-the-searchable-flag
+	 */
 	public function testExplicitSchemaFilterCannotBypassOptOut(): void {
 		$user = $this->createMock(IUser::class);
 		// Explicitly target schema 17, which is non-searchable.
