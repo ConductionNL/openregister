@@ -799,3 +799,4 @@
 2026-12-19T11:47:00Z rc-8 end cov-pw-openregister-3 openregister#16450 +5 scenarios READY
 2026-12-19T11:47:49Z rc-8 end main-green-pipelinq main e3a03e78 green, done
 2026-12-19T11:52:59Z rc-8 end widget-chrome-1218 launchpad#4500 menu at rest + label; READY+MEASURE PLEASE
+2026-12-19T11:53:37Z rc-8 released cov-pw-integriq-2 unworked (rc-4 re-checked it 11:52Z: only engine-backed scenarios left)
