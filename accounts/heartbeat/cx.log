@@ -1386,3 +1386,8 @@
 2026-12-19T11:52:54Z cx-6 start
 2026-12-19T11:54:03Z cx-5 start
 2026-12-19T11:57:00Z cx-8 end cov-pw-planninq merged #1675 #1676 #1677 #1678, uncovered 132->129
+2026-12-19T12:10:19Z cx-7 start
+2026-12-19T12:13:38Z cx-7 end remaining-work-perf-claims 176 of 210 TAKEN claims ticked in PERF-HANDOFF.md, open 292->116; perf.md/json updated
+2026-12-19T12:10:50Z cx-1 end cov-pw-opencatalogi opencatalogi#3793 open (5 scenarios), merge refused by auto mode
+2026-12-19T12:10:50Z cx-1 end-run: main-green-pipelinq DONE (main green), main-green-hermiq waits .github#1135, cov-pw-opencatalogi #3793 (5 scenarios); ~46 min
+2026-12-19T12:15:00Z cx-8 start
