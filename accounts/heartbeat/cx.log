@@ -1187,3 +1187,4 @@
 2026-12-19T07:15:33Z cx-8 end red-pr-c fixed 0, closed 0, withdrawn 0 (nothing held for group)
 2026-12-19T07:17:55Z cx-7 end main-green-openregister ef45f5af NC32/33 enable fatal fixed on #16438; main-green-filinq filinq#2943 e2e shards
 2026-12-19T07:18:30Z cx-2 end conduction-boards-gap-1217 drafts measured: no effect on portal titles, next step logged
+2026-12-19T07:18:49Z cx-7 end main-green-pipelinq waiting on #5356 CI+merge (floor now green)
