@@ -1,1 +1,1 @@
-2026-12-19T21:59:14Z rc-2 sonnet app-pipelinq#5411: 38 scenarios closed (2605->2567), 5 new tests, main green
+2026-12-19T22:35:37Z rn-1 pipelinq#5414 2 scenarios linked (2605->2603), main green except image job cache-write denied

@@ -64,3 +64,4 @@
 2026-12-19T21:33:50Z rc-2 start
 2026-12-19T21:59:14Z rc-2 end app-pipelinq green:yes scenarios:covered 2605->2567 uncovered perf:0 sig:0 units
 - 2026-12-19T21:59:14Z rc-2 run-end 27m reason:other: pipelinq name and docblock matcher exhausted (remaining scenarios are UI rows needing a stack with MariaDB or PostgreSQL, or spec drift); no free refactoring unit; context kept small lanes:app-pipelinq
+2026-12-19T22:33:45Z rc-2 start
