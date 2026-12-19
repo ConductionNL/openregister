@@ -139,3 +139,8 @@
   - Tooling recipe (scratch): psalm error list of a base worktree (vendor symlinked) sorted without line numbers, diff vs the branch; prune only files whose new lines are UnusedBaselineEntry.
   - Pre-existing phpcs error left: ProxyVoteService.php:358 line length is an l10n key (cannot split without changing the key).
   - Next SIG units (inherited findings, NLOC > 15): MotionLifecycleTransitioner::transition (5 params), StepDownSchedule::lines (6 params), the Migration/* migrateAll/migrateSchema units, ApprovalRouteController::instantiate, OpenApprovalGuard::stepsFromRunTasks, BudgetVotingService::submitProposal.
+
+## 2026-12-19T22:23:54Z dd-7 (perf-decidiq lane)
+- Goal 3: smoke-tested decidiq#3104 (lazy registry) on NC35 + OR 2.2.0-dev: 29 manifest routes, same text as main, no new errors; ref-stack A/B neutral in time, bytes -15..-33%. PR body updated; READY line in queue (still a draft until the laptop flips it).
+- Other decidiq perf items in PERF-HANDOFF: en.js identity drop (done #2448), CnObjectSidebar async (already in src/App.vue), integration-init already lean. No open decidiq perf item left after #3104 merges.
+- Sandbox recipe that worked fast: OR from its GitHub release tarball (no composer), decidiq has no composer runtime deps; refstack.sh with a tar of /opt/nextcloud-35 took ~1 min.
