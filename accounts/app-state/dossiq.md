@@ -1,0 +1,7 @@
+# dossiq (app-dossiq lane notes)
+
+## 2026-12-19T12:43:32Z cx-8
+- Goal 1 (main green): main bcb1cbac CI red = Hydra gates 7, 23, 124 + Quality Report (summary). ALL THREE gates pass on the head of dossiq#10034 (06549d80; checked locally with current .github main: gate-23 or-abstraction 0 findings, gate-124 check_perf_budget rc 0; gate 7 was 0 per the 08:43Z note). #10034: non-draft, all 37 checks green, bin/no-new-red.sh exit 0, behind main by 1 (issue-template commit, no conflict). Only the merge is missing.
+- 'Case definition packages' on main (run 50468434473, 'Install packages on a clean instance') failed on OR's OutboundHttpClient #[\Override] fatal, fixed on OR main since; failed jobs re-run at ~12:40Z. Check its result.
+- Goal 2 (coverage): dossiq#10043 into feature/test-coverage (branch feature/cov-unit-dossiq-traits-1219): unit tests for ReadsRequestDates, AnswersUnexpectedFailures, LoadsCaseOrRefuses, AnswersRefusedSteps, SavesIntoStore (mutation-checked). Untested lib classes outside Kernel/Contracts interfaces, smallest first, were listed with: grep the class short name in tests/; next ones: RunsAsTokenHolder, LedgerStamp, ReadsRequestDates done; many remaining are plain data bags (TransitionTally, CapacityStamp, MandateImportTally, CallRouting, MandateCheck) and ~200 Kernel/Contracts interfaces (no logic).
+- NEXT: after #10034 merges, read main's next CI run; then scenarios (3752 uncovered per accounts/remaining-work/cov.md): non-browser ones via PHPUnit/Newman + @e2e exclude.
