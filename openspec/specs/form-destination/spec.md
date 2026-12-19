@@ -340,6 +340,7 @@ A draft's owner SHALL be either a Nextcloud user or a scope value `<scope>:<refe
 - **GIVEN** a caller asserting owner `portal:subject-1`
 - **WHEN** it saves a draft, reads it back by id, finds it by destination, and sends it
 - **THEN** the draft is stored with owner `portal:subject-1` and status `draft`, each read answers its data, and the send moves it to `active`
+- @e2e exclude covered by tests/Unit/Service/Form/FormSubmitServiceTest.php::testAPortalSubjectSavesReadsFindsAndSendsItsOwnDraft (phpunit)
 
 #### Scenario: A malformed scope value is refused
 - **WHEN** an owner is built from an empty reference, a scope with upper case or a colon, or a value longer than 64 characters

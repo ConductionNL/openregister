@@ -890,6 +890,8 @@ class LeafRegistryTest extends TestCase {
 	 * A leaf whose required app is disabled reports unusable.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/leaf-discovery-parity/spec.md#requirement-registered-leaves-are-discoverable-without-loading-their-js
 	 */
 	public function testLeafWithDisabledRequiredAppReportsUnusable(): void {
 		$appManager = $this->createMock(IAppManager::class);

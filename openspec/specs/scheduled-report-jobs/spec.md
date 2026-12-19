@@ -210,6 +210,7 @@ Recipients resolve to the report's configured `recipients` list when non-empty, 
 - **WHEN** the report runs
 - **THEN** the export is written to Files exactly once (by the Files leg; the email leg's fallback is skipped since it was already delivered)
 - **AND** the delivery email is sent without the export attached
+- @e2e exclude covered by tests/Unit/Service/ScheduledReportServiceEmailDeliveryTest.php::testBothModeOversizeDoesNotDoubleWriteFiles (phpunit)
 
 #### Scenario: Email leg failure under both mode is isolated from a successful Files leg
 - **GIVEN** a scheduled report with `deliveryMode: "both"` and `IMailer::send()` throwing (e.g. SMTP unreachable)

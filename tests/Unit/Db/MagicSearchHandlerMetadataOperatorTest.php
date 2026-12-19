@@ -287,6 +287,8 @@ class MagicSearchHandlerMetadataOperatorTest extends TestCase {
 	 * died as an opaque HTTP 500; the real column is `_schema_version`.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-self-metadata-filters-support-comparison-operators
 	 */
 	public function testACamelCaseFieldResolvesToItsSnakeCaseColumn(): void {
 		$captured = $this->invokeApply(['schemaVersion' => '1.0']);

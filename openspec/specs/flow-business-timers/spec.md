@@ -404,6 +404,7 @@ line in the case type's words, carried on the fired event.
 - **WHEN** the rule is normalised and placed on the timeline
 - **THEN** its key MUST be `postBreach:2:calendarDays`, its instant two
   calendar days after the deadline, and its consequence kept
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/EscalationLadderServiceTest.php::testAPostBreachRungFallsAfterTheDeadlineAndCarriesItsConsequence (phpunit)
 
 #### Scenario: A short warning on a longer SLA is accepted across units
 

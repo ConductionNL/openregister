@@ -276,6 +276,7 @@ This vocabulary MUST be applied identically on both query paths: the single-tabl
 - **GIVEN** the metadata column `_schema_version`
 - **WHEN** the caller filters with `@self[schemaVersion]=1.0`
 - **THEN** the system MUST compare against `t._schema_version`
+- @e2e exclude covered by tests/Unit/Db/MagicSearchHandlerMetadataOperatorTest.php::testACamelCaseFieldResolvesToItsSnakeCaseColumn (phpunit)
 
 #### Scenario: An unknown metadata field is refused by name
 - **GIVEN** a caller filtering with `@self[creatd]=…` (a misspelling)

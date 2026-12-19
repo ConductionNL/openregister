@@ -242,6 +242,9 @@ class ScheduledReportServiceEmailDeliveryTest extends TestCase {
 		self::assertSame('success', $report->getLastStatus());
 	}//end testEmailModeOversizeFallsBackToFilesWithoutAttachment()
 
+	/**
+	 * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-scheduled-report-execution-must-support-email-delivery-of-the-export-isolated-from-files-delivery
+	 */
 	public function testBothModeOversizeDoesNotDoubleWriteFiles(): void {
 		$report = $this->makeReport('both');
 		// Files leg already delivers it once — the oversize fallback inside

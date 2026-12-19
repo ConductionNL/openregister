@@ -500,6 +500,7 @@ the match rather than narrow it (REQ-OWN-014).
   the default `omit`
 - **WHEN** the step executes
 - **THEN** the item fails rather than matching on the remaining pairs
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/ObjectWriteNodeTest.php::testAnUnresolvedPlaceholderInAMatchValueAlwaysFailsTheItem (phpunit)
 
 ### Requirement: Deletion is offered and guarded (REQ-OWN-012)
 

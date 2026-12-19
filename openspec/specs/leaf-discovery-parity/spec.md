@@ -27,6 +27,7 @@ required-app installed state.
 - **GIVEN** a registered leaf whose required app is installed but disabled
 - **WHEN** the capabilities surface is read
 - **THEN** the leaf is reported as present but not currently usable
+- @e2e exclude covered by tests/Unit/Service/Integration/LeafRegistryTest.php::testLeafWithDisabledRequiredAppReportsUnusable (phpunit)
 
 ### Requirement: A render-surface leaf keeps tab and widget parity across layers
 

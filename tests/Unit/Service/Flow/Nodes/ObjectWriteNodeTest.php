@@ -670,6 +670,9 @@ class ObjectWriteNodeTest extends TestCase {
 
 	}//end testAnUpdateThatMatchesNothingIsAnErrorNotASilentInsert()
 
+	/**
+	 * @spec openspec/specs/flow-object-write-node/spec.md#requirement-written-payloads-follow-the-normal-schema-validation-rules-req-own-011
+	 */
 	public function testAnUnresolvedPlaceholderInAMatchValueAlwaysFailsTheItem(): void {
 		$this->tableOf([['uuid' => 'u-1', 'data' => ['sourceId' => 's1']]]);
 

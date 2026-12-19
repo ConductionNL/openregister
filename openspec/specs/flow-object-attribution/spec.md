@@ -59,6 +59,7 @@ The response SHALL be scoped by the same visibility rule that governs reading th
 - **WHEN** a run is suspended awaiting a signal
 - **THEN** the objects touched by the steps already executed are reported
 - **AND** the result is not withheld until the run completes
+- @e2e exclude covered by tests/Unit/Controller/FlowRunObjectsEdgesTest.php::testASuspendedRunReportsWhatItTouchedSoFar (phpunit)
 
 ### Requirement: An object reports the flow runs that touched it
 

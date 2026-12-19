@@ -270,6 +270,8 @@ class EscalationLadderServiceTest extends TestCase {
 	}//end testSlaBreachedRungFallsAfterTheDeadline()
 	/**
 	 * A postBreach rung falls after the deadline and carries the consequence the case type words (#4166).
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-an-escalation-rule-is-validated-against-its-sla-in-commensurable-units
 	 */
 	public function testAPostBreachRungFallsAfterTheDeadlineAndCarriesItsConsequence(): void {
 		$rungs = $this->ladder->normaliseRules(
