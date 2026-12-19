@@ -260,6 +260,7 @@ object GET's read path, unchanged.
 - **GIVEN** a caller filtering the scoped list on an object they may not read
 - **WHEN** that object has entries, and when it has none
 - **THEN** both pages are identical: no rows, no count of inspected rows, and the same cursor
+- @e2e exclude covered by tests/Unit/Service/Audit/ReadableAuditTrailListerTest.php::testAnUnreadableObjectsEntriesLeaveNoCountInThePage (phpunit)
 
 #### Scenario: the cursor carries no offset
 
@@ -356,6 +357,7 @@ merged activity feed, SHALL read them through this reader path, for every caller
 - **WHEN** they request the object's audit trail
 - **THEN** the response is 200 with the object's entries
 - **AND** the entries are read by the uuid of the object the read check resolved
+- @e2e exclude covered by tests/Unit/Controller/AuditTrailObjectHistoryForReadersTest.php::testAReaderOfTheObjectGetsItsHistory (phpunit)
 
 #### Scenario: a caller who may not read the object gets 404
 
@@ -368,6 +370,7 @@ merged activity feed, SHALL read them through this reader path, for every caller
 - **GIVEN** an administrator
 - **WHEN** they request an object's audit trail
 - **THEN** the entries are returned unfiltered, with their session, request and IP address, and the reader path is not used
+- @e2e exclude covered by tests/Unit/Controller/AuditTrailObjectHistoryForReadersTest.php::testAnAdministratorReadsTheHistoryAsBefore (phpunit)
 
 #### Scenario: the instance-wide listings stay admin-only
 

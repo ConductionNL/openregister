@@ -363,6 +363,9 @@ class TaskCalendarProjectorTest extends TestCase {
 		$this->assertFalse($projector->isEcho('unknown-task', $ticked));
 	}
 
+	/**
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-the-projection-carries-a-real-assignee-not-prose
+	 */
 	public function testTwoUsersWithTheSameDisplayNameStayDistinct(): void {
 		// The projection carries the uid, so the display name never enters it.
 		$ics = $this->projector()->render(self::assignedTask());

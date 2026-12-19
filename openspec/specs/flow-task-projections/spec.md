@@ -230,11 +230,13 @@ A moved deadline SHALL move the warning moment, and a task warned for its old de
 - **GIVEN** a task completed on Wednesday whose deadline is Friday
 - **WHEN** its warning moment passes
 - **THEN** no `due-soon` is recorded and nobody is notified
+- @e2e exclude covered by tests/Unit/Service/Task/TaskDueSoonWarningTest.php::testAFinishedTaskIsNotWarned (phpunit)
 
 #### Scenario: A moved deadline is warned again
 - **GIVEN** a task already warned for a deadline of Friday 12 March 2027
 - **WHEN** its handler moves the deadline to Friday 19 March 2027
 - **THEN** a new `due-soon` is recorded when the new warning moment passes
+- @e2e exclude covered by tests/Unit/Service/Task/TaskDueSoonWarningTest.php::testAMovedDeadlineIsWarnedAgain (phpunit)
 
 ### Requirement: An assigned task appears in the assignee's own calendar
 
@@ -310,6 +312,7 @@ the task appears to belong to.
 - **WHEN** the projection is read back and its assignee resolved
 - **THEN** it MUST resolve to the assigned account
 - **AND** MUST NOT resolve to the other account
+- @e2e exclude covered by tests/Unit/Service/Task/TaskCalendarProjectorTest.php::testTwoUsersWithTheSameDisplayNameStayDistinct (phpunit)
 
 #### Scenario: Editing the description does not reassign anything
 
@@ -352,6 +355,7 @@ business.
 - **GIVEN** a VTODO in the user's calendar carrying no task identity
 - **WHEN** it is created, edited and completed
 - **THEN** no engine task MUST be created, changed or completed
+- @e2e exclude covered by tests/Unit/Service/Task/TaskVtodoWriteBackGateTest.php::testAHandMadeCalendarTaskIsNotTouched (phpunit)
 
 #### Scenario: An illegal transition through the calendar is refused
 

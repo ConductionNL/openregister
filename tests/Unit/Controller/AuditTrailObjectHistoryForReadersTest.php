@@ -191,6 +191,9 @@ class AuditTrailObjectHistoryForReadersTest extends TestCase {
 		return $entry;
 	}
 
+	/**
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-history-of-one-object-is-readable-by-whoever-may-read-that-object
+	 */
 	public function testAReaderOfTheObjectGetsItsHistory(): void {
 		$this->readableObject();
 		$this->auditTrailMapper->expects($this->once())
@@ -375,6 +378,9 @@ class AuditTrailObjectHistoryForReadersTest extends TestCase {
 		$this->assertTrue($data['readEventsVisible']);
 	}
 
+	/**
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-history-of-one-object-is-readable-by-whoever-may-read-that-object
+	 */
 	public function testAnAdministratorReadsTheHistoryAsBefore(): void {
 		$entry = $this->updateEntry();
 		$this->logService->expects($this->once())->method('getLogs')->willReturn([$entry]);

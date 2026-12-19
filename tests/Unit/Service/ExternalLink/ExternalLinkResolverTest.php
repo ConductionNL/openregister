@@ -42,6 +42,9 @@ class ExternalLinkResolverTest extends TestCase {
 		];
 	}//end bagDeclaration()
 
+	/**
+	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-a-schema-declares-links-out-of-its-objects-req-avs-001
+	 */
 	public function testACaseOpensTheSameAddressInTheBagViewer(): void {
 		$links = (new ExternalLinkResolver())->resolve(
 			declarations: self::bagDeclaration(),
@@ -56,6 +59,9 @@ class ExternalLinkResolverTest extends TestCase {
 		);
 	}//end testACaseOpensTheSameAddressInTheBagViewer()
 
+	/**
+	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-a-schema-declares-links-out-of-its-objects-req-avs-001
+	 */
 	public function testAMissingValueHidesTheLink(): void {
 		$links = (new ExternalLinkResolver())->resolve(
 			declarations: self::bagDeclaration(),

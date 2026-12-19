@@ -1017,6 +1017,8 @@ class ReadableAuditTrailListerTest extends TestCase {
 	 * entries and a trail that holds none must answer alike.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-is-readable-within-a-callers-own-scope
 	 */
 	public function testAnUnreadableObjectsEntriesLeaveNoCountInThePage(): void {
 		$withEntries = $this->lister(

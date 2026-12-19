@@ -130,6 +130,9 @@ class TaskVtodoWriteBackGateTest extends TestCase {
 			);
 	}
 
+	/**
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-ticking-off-the-vtodo-completes-the-engine-task-through-authorization
+	 */
 	public function testAHandMadeCalendarTaskIsNotTouched(): void {
 		$standalone = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VTODO\r\nUID:x\r\nSUMMARY:Buy milk\r\nSTATUS:COMPLETED\r\nEND:VTODO\r\nEND:VCALENDAR\r\n";
 		$this->mapper->expects($this->never())->method('findByUuid');

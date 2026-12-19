@@ -241,6 +241,9 @@ class CredentialBrokerOAuth2Test extends TestCase {
 		}
 	}
 
+	/**
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-injection-is-selected-by-kind
+	 */
 	public function testAnInjectOnlyProviderIsStillRefusedByTheProxy(): void {
 		$broker = $this->makeBroker(
 			credData: ['provider' => 'generic-oauth2', 'owner' => 'alice', 'allowedApps' => ['pipelinq'], 'kind' => 'oauth2-token-set'],

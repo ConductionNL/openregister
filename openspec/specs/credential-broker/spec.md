@@ -543,6 +543,7 @@ A provider catalogue entry MAY carry a `kind` field and, when that kind is `oaut
 
 - **WHEN** `request()` is called for an `inject_only` provider
 - **THEN** it is denied exactly as before, whatever kind the entry declares
+- @e2e exclude covered by tests/Unit/Service/Credential/CredentialBrokerOAuth2Test.php::testAnInjectOnlyProviderIsStillRefusedByTheProxy (phpunit)
 
 ### Requirement: A token set is never resolved app-side
 
@@ -1178,6 +1179,7 @@ rules as `resolveInjectable()` (#4009).
 - **GIVEN** a referenced credential
 - **WHEN** the owner deletes it with `force=true`
 - **THEN** the credential MUST be deleted
+- @e2e exclude covered by tests/Unit/Controller/CredentialControllerTest.php::testForceDeletesAReferencedCredential (phpunit)
 ### Requirement: A GitHub App credential resolves to a short-lived installation token
 
 A catalogue entry of kind `github-app-installation` (provider `github-app`,
@@ -1258,6 +1260,7 @@ cannot hold it. A declared provider cannot carry this kind (#2720).
 
 - **WHEN** an allowed app asks `resolveInjectable()` for a client-credentials credential
 - **THEN** it receives null and no token request is made
+- @e2e exclude covered by tests/Unit/Service/Credential/CredentialBrokerClientCredentialsTest.php::testTheClientSecretIsNeverResolvedAppSide (phpunit)
 
 ### Requirement: A browser broker call is bound to the app whose page was booted
 

@@ -18,12 +18,14 @@ can render it without a second call.
 - **GIVEN** a schema declaring a link with the template holding a placeholder for the object's `bagId`
 - **WHEN** an object carrying a `bagId` is read
 - **THEN** the link is returned with the placeholder filled
+- @e2e exclude covered by tests/Unit/Service/ExternalLink/ExternalLinkResolverTest.php::testACaseOpensTheSameAddressInTheBagViewer (phpunit)
 
 #### Scenario: a missing value hides the link
 
 - **GIVEN** the same schema and an object with no `bagId`
 - **WHEN** it is read
 - **THEN** no link is returned for that declaration
+- @e2e exclude covered by tests/Unit/Service/ExternalLink/ExternalLinkResolverTest.php::testAMissingValueHidesTheLink (phpunit)
 
 ### Requirement: The instance publishes its capabilities and its limits (REQ-AVS-002)
 
@@ -84,6 +86,7 @@ one is set.
 - **GIVEN** an administered security contact
 - **WHEN** the well-known security path is requested
 - **THEN** it is served with that contact
+- @e2e exclude covered by tests/Unit/Service/WellKnown/SecurityTxtBuilderTest.php::testAResponsibleDisclosureContactIsFindable (phpunit)
 
 #### Scenario: an outbound call goes through the proxy
 

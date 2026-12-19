@@ -832,6 +832,8 @@ class CredentialControllerTest extends TestCase {
 
 	/**
 	 * force=true deletes a referenced credential anyway.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-credential-that-is-still-referenced-is-not-deleted
 	 */
 	public function testForceDeletesAReferencedCredential(): void {
 		$controller = $this->makeUpdateController(

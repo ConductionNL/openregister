@@ -161,6 +161,9 @@ class CredentialBrokerClientCredentialsTest extends TestCase {
 		$this->assertCount(1, $this->exchanges);
 	}
 
+	/**
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-client-credentials-provider-exchanges-its-secret-for-a-token-before-the-call
+	 */
 	public function testTheClientSecretIsNeverResolvedAppSide(): void {
 		$broker = $this->makeBroker(credData: $this->credential());
 
