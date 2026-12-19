@@ -1155,3 +1155,4 @@
 2026-12-19T06:25:00Z cx-8 end red-pr-a fixed 2, closed 0, withdrawn 0
 2026-12-19T06:26:11Z cx-1 start
 2026-12-19T06:25:57Z cx-5 end tables-proto-w10 #3468 count route, repair step, table/application/table-rows link removal
+2026-12-19T07:05:42Z cx-1 end main-green-openregister #16438 ECL 22->20, AggregatePaths red fixed, head dfaddf11
