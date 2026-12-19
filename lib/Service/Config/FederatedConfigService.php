@@ -149,6 +149,13 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	private readonly ?GitHubTreeCommitter $treeCommitter;
 
 	/**
+	 * Makes sure a publish target's repository exists and carries the discovery topics.
+	 *
+	 * @var BrokeredRepoSetup
+	 */
+	private readonly BrokeredRepoSetup $repoSetup;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param FederatedConfigTransport      $transport The credential, signing and HTTP collaborators federated config sharing talks through.
@@ -167,6 +174,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 		$this->userSession   = $runtime->userSession;
 		$this->repoReader    = $repoTools?->repoReader;
 		$this->treeCommitter = $repoTools?->treeCommitter;
+		$this->repoSetup     = new BrokeredRepoSetup(transport: $transport, logger: $runtime->logger);
 	}//end __construct()
 
 	/**
@@ -417,8 +425,8 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 		// freshly published config is findable via discover() (both single-config
 		// and config-set repos rely on this). Best-effort: a failure here still
 		// lets the contents write surface a clear error.
-		$this->ensureRepo(destination: $request->destination);
-		$this->setTopics(destination: $request->destination, topics: [$type->getTopic()]);
+		$this->repoSetup->ensureRepo(destination: $request->destination);
+		$this->repoSetup->setTopics(destination: $request->destination, topics: [$type->getTopic()]);
 
 		$bundle = $this->transport->signer->sign(bundle: $type->serialise(selection: $request->selection));
 		$status = $this->writeBundle(request: $request, bundle: $bundle);
@@ -502,7 +510,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	public function publishFiles(RepoFilesPublish $request): array {
 		$destination = $request->destination();
 		$this->prepareRepository(request: $request, destination: $destination);
-		$this->setTopics(destination: $destination, topics: $request->topics);
+		$this->repoSetup->setTopics(destination: $destination, topics: $request->topics);
 
 		$written = $this->treeCommitter()->commit(destination: $destination, files: $request->files, message: $request->message);
 
@@ -527,16 +535,16 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 */
 	private function prepareRepository(RepoFilesPublish $request, BrokeredPublishTarget $destination): void {
 		if ($request->requiresNewRepository() === false) {
-			$this->ensureRepo(destination: $destination);
+			$this->repoSetup->ensureRepo(destination: $destination);
 			return;
 		}
 
 		$repo = $destination->target->repo;
-		if ($this->repoExists(destination: $destination) === true) {
+		if ($this->repoSetup->repoExists(destination: $destination) === true) {
 			throw new RuntimeException(sprintf('The repository %s already exists.', $repo));
 		}
 
-		if ($this->createRepo(destination: $destination) === false) {
+		if ($this->repoSetup->createRepo(destination: $destination) === false) {
 			throw new RuntimeException(sprintf('The repository %s could not be created.', $repo));
 		}
 	}//end prepareRepository()
@@ -569,195 +577,6 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	private function treeCommitter(): GitHubTreeCommitter {
 		return ($this->treeCommitter ?? new GitHubTreeCommitter(transport: $this->transport, logger: $this->logger));
 	}//end treeCommitter()
-
-	/**
-	 * Ensure a GitHub repository exists, creating it when absent.
-	 *
-	 * A config store is often published into a fresh, per-set repo. Creation is
-	 * best-effort: when the owner is an organisation the org-repo endpoint is
-	 * used, otherwise the authenticated user's; a failure is logged, not fatal
-	 * (the subsequent contents write reports a missing repo clearly).
-	 *
-	 * @param BrokeredPublishTarget $destination The target (its `owner/repo`, and whether a freshly created repo
-	 *                                           should be private) and the broker credential.
-	 *
-	 * @return void
-	 */
-	private function ensureRepo(BrokeredPublishTarget $destination): void {
-		[$owner, $name] = $destination->ownerAndName();
-		if ($owner === '' || $name === '') {
-			return;
-		}
-
-		if ($this->repoExists(destination: $destination) === true
-			|| $this->createRepo(destination: $destination) === true
-		) {
-			return;
-		}
-
-		$this->logger->warning(
-			message: '[FederatedConfigService] could not ensure repo ' . $destination->target->repo . ' exists; relying on the write to report it.',
-			context: ['file' => __FILE__, 'line' => __LINE__]
-		);
-
-	}//end ensureRepo()
-
-	/**
-	 * Whether the repo answers 200; a failed lookup counts as absent.
-	 *
-	 * @param BrokeredPublishTarget $destination The target (`owner/repo`) and the broker credential.
-	 *
-	 * @return bool
-	 */
-	private function repoExists(BrokeredPublishTarget $destination): bool {
-		[$owner, $name] = $destination->ownerAndName();
-		try {
-			$existing = $this->brokerCall(destination: $destination, call: GitHubApiCall::get(path: sprintf('/repos/%s/%s', $owner, $name)));
-			return (int)($existing['status'] ?? 0) === 200;
-		} catch (Throwable $e) {
-			// Fall through to creation.
-			return false;
-		}
-	}//end repoExists()
-
-	/**
-	 * Create the repo: as an org repo first, then in the authenticated user's namespace
-	 * unless the target switched that fallback off.
-	 *
-	 * @param BrokeredPublishTarget $destination The target (`owner/repo`, privacy) and the broker credential.
-	 *
-	 * @return bool Whether one of the create calls answered 2xx.
-	 */
-	private function createRepo(BrokeredPublishTarget $destination): bool {
-		$owner = $destination->ownerAndName()[0];
-		$createPaths = [sprintf('/orgs/%s/repos', $owner)];
-		if ($destination->target->allowsUserNamespaceFallback() === true) {
-			$createPaths[] = '/user/repos';
-		}
-
-		foreach ($createPaths as $createPath) {
-			if ($this->tryCreateRepo(createPath: $createPath, destination: $destination) === true) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end createRepo()
-
-	/**
-	 * Try one repo-create endpoint; true on a 2xx, false on any other answer or failure.
-	 *
-	 * @param string                $createPath  The create endpoint path.
-	 * @param BrokeredPublishTarget $destination The target (name, privacy) and the broker credential.
-	 *
-	 * @return bool
-	 */
-	private function tryCreateRepo(string $createPath, BrokeredPublishTarget $destination): bool {
-		try {
-			$created = $this->brokerCall(destination: $destination, call: GitHubApiCall::post(path: $createPath, body: $destination->createBody()));
-			$status = (int)($created['status'] ?? 0);
-			return $status >= 200 && $status < 300;
-		} catch (Throwable $e) {
-			return false;
-		}
-	}//end tryCreateRepo()
-
-	/**
-	 * Add discovery topics to a repository, keeping the topics it already has (best-effort).
-	 *
-	 * GitHub's PUT /topics replaces the whole list, so the existing topics are
-	 * read first and the union is written: publishing into an existing
-	 * repository must not drop that repository's own discovery topics. A list
-	 * that cannot be read counts as empty.
-	 *
-	 * @param BrokeredPublishTarget $destination The target (`owner/repo`) and the broker credential.
-	 * @param array<int, string>    $topics      The topics to add.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/federated-config-sharing/spec.md
-	 */
-	private function setTopics(BrokeredPublishTarget $destination, array $topics): void {
-		$repo = $destination->target->repo;
-		$names = array_values(array_filter(array_map('trim', $topics)));
-		if ($names === []) {
-			return;
-		}
-
-		try {
-			$this->putTopics(destination: $destination, names: $names);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[FederatedConfigService] could not set topics on ' . $repo . ': ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-		}
-
-	}//end setTopics()
-
-	/**
-	 * Write the union of the new and the existing topics to the repository.
-	 *
-	 * @param BrokeredPublishTarget $destination The target (`owner/repo`) and the broker credential.
-	 * @param array<int, string>    $names       The trimmed, non-empty new topics.
-	 *
-	 * @return void
-	 */
-	private function putTopics(BrokeredPublishTarget $destination, array $names): void {
-		$merged = self::mergedTopics(topics: $names, existing: $this->existingTopics(destination: $destination));
-		$this->brokerCall(
-			destination: $destination,
-			call: GitHubApiCall::put(
-				path: sprintf('/repos/%s/topics', $destination->target->repo),
-				body: (string)json_encode(['names' => $merged])
-			)
-		);
-	}//end putTopics()
-
-	/**
-	 * The repository's current topic names, [] when they cannot be read.
-	 *
-	 * @param BrokeredPublishTarget $destination The target (`owner/repo`) and the broker credential.
-	 *
-	 * @return array<int, mixed>
-	 */
-	private function existingTopics(BrokeredPublishTarget $destination): array {
-		try {
-			$answer = $this->brokerCall(destination: $destination, call: GitHubApiCall::get(path: sprintf('/repos/%s/topics', $destination->target->repo)));
-		} catch (Throwable $e) {
-			return [];
-		}
-
-		$decoded = json_decode((string)($answer['body'] ?? ''), true);
-		if ((int)($answer['status'] ?? 0) !== 200 || is_array($decoded['names'] ?? null) === false) {
-			return [];
-		}
-
-		return $decoded['names'];
-	}//end existingTopics()
-
-	/**
-	 * The new topics plus every other non-empty existing topic, once each, sorted.
-	 *
-	 * @param array<int, string> $topics   The topics to add.
-	 * @param array<int, mixed>  $existing The repository's existing topic names.
-	 *
-	 * @return array<int, string>
-	 *
-	 * @spec openspec/specs/federated-config-sharing/spec.md
-	 */
-	private static function mergedTopics(array $topics, array $existing): array {
-		$names = [];
-		foreach (array_merge($topics, $existing) as $name) {
-			$name = trim((string)$name);
-			if ($name !== '' && in_array($name, $names, true) === false) {
-				$names[] = $name;
-			}
-		}
-
-		sort($names);
-		return $names;
-	}//end mergedTopics()
 
 	/**
 	 * Discover published bundles across GitHub by their type's discovery topic.
