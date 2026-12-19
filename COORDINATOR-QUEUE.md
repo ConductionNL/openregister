@@ -25048,3 +25048,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T18:28Z or-mod-lander HALTED: HALT notice in wave5/LANDER.md, no WORKER= in routine trig_0128MFyaDSB8Wqoy5NS964Tv; no unpushed work, no leases held, nothing landed [skip ci]
 - 2026-12-19T18:30Z or-unit-U13 interfacing: HALTED (routine has no WORKER=, per UNIT-LANE halt of 13 Dec; no leases held, nothing unpushed) [skip ci]
 - 2026-12-19T18:30Z or-unit-U13 interfacing: HALTED (no WORKER= in routine trig_01D1YJP8Ceqo8QYnD1bxDHHm; no unpushed work, no leases) [skip ci]
+- 2026-12-19T18:31:31Z hub-eboekhouden-connector-1219 (pool rc-7) READY design-system#1575 boards integriq/IqAccountingSource and shillinq/ShReconciliation for the accounting-source connector
