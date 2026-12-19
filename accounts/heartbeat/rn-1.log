@@ -22,3 +22,5 @@
 2026-12-19T15:46:39Z rn-1 end app-launchpad green:yes scenarios:426->413 perf:0 sig:0
 - 2026-12-19T15:46:39Z rn-1 run-end ~25m reason:context-full lanes:app-launchpad
 2026-12-19T16:34:38Z rn-1 start
+2026-12-19T16:41:29Z rn-1 end app-portaliq green:yes scenarios:none perf:0 sig:0
+- 2026-12-19T16:41:29Z rn-1 run-end 6m reason:other: unblocked portaliq#4738 only, session cut short before a coverage batch lanes:app-portaliq
