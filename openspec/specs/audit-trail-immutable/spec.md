@@ -668,6 +668,7 @@ the grant.
 - **GIVEN** a handler reading a record under an emergency grant
 - **WHEN** the record's audit trail is read
 - **THEN** the read is recorded as made under that grant
+- @e2e exclude covered by tests/Unit/Service/Rbac/BreakGlassServiceTest.php::testAUseIsAuditedAsMadeUnderTheGrant (phpunit)
 
 #### Scenario: the trail outlives the grant
 
