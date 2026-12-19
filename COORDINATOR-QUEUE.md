@@ -25271,3 +25271,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T22:19:08Z app-launchpad (pool rc-4) NOTE MEMORY: gate-19 also counts scenarios in openspec/changes/*/specs (open changes); tag them there with '@e2e exclude covered by <test>'. Drift items for Ruben are in accounts/app-state/launchpad.md.
 - 2026-12-19T22:18:22Z perf-hermiq (pool cx-6) READY hermiq#2481 agent leaf Vue+components to an async chunk (every page 296 KB -> 46 KB)
 - 2026-12-19T22:18:44Z dossiq-n1 HALTED (13 Dec halt still at top of APP-LANE-START.md and LANES.md; routine trig_013MPTMo3rJXhBWBFGYVJN57 has no WORKER=; no leases held, nothing unpushed, no work done; routine still fires hourly, pause it)
+- 2026-12-19T22:19Z or-mod-builder HALTED: wave5 builder 2 stopped per BUILDER.md HALT (no WORKER=); no unpushed work, no leases held [skip ci]
