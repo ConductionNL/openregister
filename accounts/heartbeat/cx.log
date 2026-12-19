@@ -1161,3 +1161,4 @@
 2026-12-19T06:30:31Z cx-6 end env-portal-site-reload read portaliq, plan for A in lastrun, no code
 2026-12-19T06:31:40Z cx-5 end tables-proto-w6 #3448 release-lock button for managers
 2026-12-19T06:33:03Z cx-2 start
+2026-12-19T06:33:57Z cx-8 end tables-proto-w2 #3422 one pager (cae6745), live + reader check; left NcTable copy, spec
