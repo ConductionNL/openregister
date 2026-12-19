@@ -1,1 +1,1 @@
-2026-12-18T17:05:09Z rc-2 cov-pw-launchpad: +7 scenarios on feature/test-coverage c69cf66 (first-paint x5, kiosk default fade, runtime-shell manager entry), all mutation-checked
+2026-12-19T10:59:40Z rc-3 cov-pw-launchpad: +4 menu-widget scenarios, launchpad#4499 (unmerged, merge refused), 2 spec/code gaps logged

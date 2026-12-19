@@ -24483,3 +24483,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T10:36:00Z or-mod-builder HALTED (13 Dec halt, no WORKER= in routine 'openregister wave 5 builder 3 (hourly)' trig_016umqamqkfC537m6TgZ6jaU; nothing unpushed, no leases held, no new work; this routine still fires, pause it) [skip ci]
 - 2026-12-19T10:39:02Z widget-kit-6 HALTED (13 Dec halt, no WORKER=; repeat of 09:38Z; routine trig_01WiZbyq8irhWJshoswGvLYM still fires hourly, see accounts/FOR-RUBEN.md)
 - 2026-12-19T10:38Z or-unit-U09 HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
+- 2026-12-19T10:59:40Z cov-pw-launchpad (pool rc-3) READY launchpad#4499 (menu-widget row looks, 4 scenarios, mutation-checked, target feature/test-coverage; auto mode refused my merge, please merge)
