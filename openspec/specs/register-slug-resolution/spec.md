@@ -46,17 +46,23 @@ instance has ever carried.
 
 #### Scenario: A migrated instance resolves to the new slug
 
+@e2e exclude covered by tests/Unit/Service/RegisterSlugResolverTest.php::testAMigratedInstanceResolvesToTheNewSlug (phpunit)
+
 - **GIVEN** an instance whose register row carries slug `buildiq`
 - **WHEN** a caller resolves the canonical slug `buildiq`
 - **THEN** the resolver MUST return `buildiq`
 
 #### Scenario: An unmigrated instance resolves to the old slug
 
+@e2e exclude covered by tests/Unit/Service/RegisterSlugResolverTest.php::testAnUnmigratedInstanceResolvesToTheOldSlug (phpunit)
+
 - **GIVEN** an instance whose register row still carries slug `openbuild`
 - **WHEN** a caller resolves the canonical slug `buildiq`
 - **THEN** the resolver MUST return `openbuild`
 
 #### Scenario: A slug that is not the old app id still resolves
+
+@e2e exclude covered by tests/Unit/Service/RegisterSlugResolverTest.php::testTheCandidatesAreDeclaredNotDerivedFromAppIds (phpunit)
 
 - **GIVEN** an instance whose register row carries slug `voorzieningen`
 - **WHEN** a caller resolves the canonical slug `stackiq`
@@ -74,6 +80,8 @@ caller records "no data". The absence MUST be a value the caller has to branch
 on.
 
 #### Scenario: An absent register yields no slug
+
+@e2e exclude covered by tests/Unit/Service/RegisterSlugResolverTest.php::testAnAbsentRegisterYieldsNoSlug (phpunit)
 
 - **GIVEN** an instance carrying neither `buildiq` nor `openbuild`
 - **WHEN** a caller resolves the canonical slug `buildiq`
@@ -97,6 +105,8 @@ says nothing about which slug its register carries: an instance can run
 the register slug are migrated by different steps and either can run first.
 
 #### Scenario: An installed app with an unmigrated register
+
+@e2e exclude covered by tests/Unit/Service/RegisterSlugResolverTest.php::testAnUnmigratedInstanceResolvesToTheOldSlug (phpunit)
 
 - **GIVEN** an instance where the app id has moved to `buildiq` but the register
   row still carries `openbuild`
