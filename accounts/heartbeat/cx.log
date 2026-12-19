@@ -1225,3 +1225,4 @@
 2026-12-19T07:55:08Z cx-1 end main-green-dossiq gate-7 triage list written
 2026-12-19T08:01:22Z cx-2 end main-green-openregister #16438 fe42f679 ECL 20->15, 5 classes split
 2026-12-19T08:01:18Z cx-3 end env-portal-boards-conduction portaliq#4716 ready (PtSignIn at root via startsInOwnArea)
+2026-12-19T08:12:43Z cx-3 end main-green-stackiq finished (main green, phpmd 0, hydra full rc 0, unit OK)
