@@ -12,11 +12,12 @@
 
 ### Goal 2, coverage
 - decidiq#3096 (feature/cov-decidiq-value-objects-20261219 -> feature/test-coverage, NON-DRAFT):
-  - unit tests for 11 classes that had no test (incl. ProcessTemplateChecks, ReadsRoomSystemObjects, AfterSaveSubscriptions); full phpunit green (6807 tests)
-  - 87 backend scenarios marked `@e2e exclude ... proven by <test> (<method>) (phpunit)`, each THEN checked against the test, all named tests run green
-  - e2e report: 1467 -> 1380 uncovered
+  - unit tests for 17 classes that had no direct test (incl. ConsultationCloseRun, ProcessTemplateChecks, ReadsRoomSystemObjects, AfterSaveSubscriptions, AbstractRenderLeafListener, PortalFieldSets); full phpunit green (6813 tests)
+  - 88 backend scenarios marked `@e2e exclude ... proven by <test> (<method>) (phpunit)`, each THEN checked against the test, all named tests run green
+  - e2e report: 1467 -> 1379 uncovered
 - Method that works: match uncovered scenario titles to test method names, but only in test files that reference that spec (`/tmp` scripts, recipe below). Leave out any scenario whose THEN shows something on screen.
-- Still untested lib classes: AbstractRenderLeafListener (covered via its subclasses' golden test), PortalFieldSets (constants), MotionSubmissionService (covered through MotionService), ConsultationCloseRun, HttpStatuses/AppIdentity/CommitteeStepGuard (constants only).
+- Still without a direct test: MotionSubmissionService (covered through MotionService's tests). Interfaces under lib/Kernel/Contracts have no test by nature.
+- Next for scenarios: the remaining backend ones have no test named after them. Either write PHPUnit tests per scenario (largest gaps: p4-integration 60, p3-citizen-participation 58, p4-collaboration 53, p2-meeting-management 48) or write Playwright tests for the UI ones.
 - Recipe: `python3 /opt/conduction-knowledge/hydra-gates/scripts/lib/check_e2e_coverage.py . --mode report` gives the uncovered list. Then score word overlap (Jaccard >= 0.45) between each scenario title and the test methods in files containing `specs/<spec>/`. Read each THEN against the test's asserts.
 - Note: gate-19 in diff mode lists every uncovered scenario of a touched spec file. Main's Hydra Gates is already red, so this adds no new red check.
 
