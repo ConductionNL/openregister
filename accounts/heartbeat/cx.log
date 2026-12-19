@@ -1696,3 +1696,5 @@
 2026-12-19T22:26:00Z cx-1 start
 2026-12-19T22:30:05Z cx-8 end perf-learniq items 1/4 PR 3504
 2026-12-19T22:30:18Z cx-8 start perf-versioniq
+2026-12-19T22:30:31Z cx-8 end perf-versioniq items 0/1 (superseded) DONE
+2026-12-19T22:30:31Z cx-8 start perf-buildiq
