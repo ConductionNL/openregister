@@ -24418,3 +24418,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T09:36:13Z or-mod-builder HALTED (13 Dec halt, no WORKER= in routine 'cloud modularity builder B3 :35 (opus)' trig_01PBXdV7DrowjM28CCC2aewS; nothing unpushed, no leases held, no new work; this routine still fires, pause it) [skip ci]
 - 2026-12-19T09:37:14Z env-portal-boards-conduction (pool cx-5) NOTE pipelinq#5370 c7e7ce0d: its Frontend Tests red was its own (portalTeam missing from SHIPPED_CLIENT_PROPERTIES), fixed; vitest 6287 OK. pipelinq#5361 fully green at b635f81.
 - 2026-12-19T09:38:56Z widget-kit-6 HALTED (13 Dec halt, no WORKER= in routine 'cloud lane widget-kit-6 :38 (opus, reine)' trig_01WiZbyq8irhWJshoswGvLYM; nothing unpushed, no leases held, no new work; this routine still fires, pause it)
+- 2026-12-19T09:39Z or-unit-U09 HALTED: per wave7/UNIT-LANE.md halt (no WORKER= in prompt); no unpushed work, no leases held [skip ci]
