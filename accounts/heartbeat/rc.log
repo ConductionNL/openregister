@@ -49,3 +49,5 @@
 - 2026-12-19T23:07:32Z rc-6 run-end 11m reason:other: remaining thematiq scenarios are browser-only, spec disagreements or need new tests; the clock showed 11 minutes used and low-yield links were exhausted lanes:app-thematiq
 2026-12-19T23:16:22Z rc-8 start
 2026-12-19T23:18:01Z rc-8 end perf-shillinq items 2/3 PR none (4061 awaits merge)
+2026-12-19T23:29:11Z rc-8 end app-opencatalogi green:yes scenarios:unchanged perf:0 sig:25 units
+- 2026-12-19T23:29:11Z rc-8 run-end 13m reason:context-full lanes:perf-shillinq,app-opencatalogi
