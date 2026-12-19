@@ -1,1 +1,0 @@
-2026-12-18T16:35:59Z rc-8: portaliq main CI run 50335673910 on 2903dbca is fully green (Hydra Gates success, gate-102 0 missing locally with .github main). The lane is finished. rc-6's gate-7 note (DeskSessionController::start, ReportController::show) does not fail on CI.
