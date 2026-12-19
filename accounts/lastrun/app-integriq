@@ -1,1 +1,1 @@
-2026-12-19T21:04:28Z cx-1 integriq#4918 +90 scenarios linked (896->806), 30+ tests new/strengthened, mutation-checked; main green
+2026-12-19T21:48:54Z rc-1 sonnet app-integriq: integriq#4918 +14 commits, gate-19 uncovered 806->775, main green

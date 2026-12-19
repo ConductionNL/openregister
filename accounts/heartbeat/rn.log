@@ -90,3 +90,7 @@
 2026-12-19T20:56:26Z rn-8 end app-thematiq green:yes scenarios:covered 407->403 untagged perf:0 sig:0
 - 2026-12-19T20:56:26Z rn-8 run-end 34m reason:other: context getting heavy after two lanes and the remaining thematiq scenarios need spec fixes or a browser stack; lane 1 waits on workspace-demo#355 image lanes:conduction-boards-gap-1217,app-thematiq
 2026-12-19T21:21:47Z rn-8 start
+2026-12-19T21:32:28Z rn-8 end app-learniq green:yes scenarios:515->493 perf:0 sig:0
+2026-12-19T21:32:45Z rn-8 start
+2026-12-19T21:33:18Z rn-8 end app-planninq green:yes scenarios:unchanged perf:0 sig:0
+- 2026-12-19T21:33:18Z rn-8 run-end 11m reason:context-full (two app lanes; learniq #3502 +22 scenarios; planninq has nothing doable without upstream merges) lanes:app-learniq,app-planninq

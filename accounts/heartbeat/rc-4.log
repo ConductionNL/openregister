@@ -107,3 +107,4 @@
 2026-12-19T19:50:23Z rc-4 start
 2026-12-19T20:19:55Z rc-4 end app-dossiq green:main-reds-wait-on-#10034 scenarios:linked +71 perf:0 refactor:0
 - 2026-12-19T20:20:07Z rc-4 run-end 32m reason:context-full lanes:app-dossiq
+2026-12-19T21:49:44Z rc-4 start

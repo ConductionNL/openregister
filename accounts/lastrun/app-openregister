@@ -1,1 +1,1 @@
-2026-12-19T20:43:26Z cx-7 #16475 phpmd legs parallel + computed-field dependency-order bug fix (main); #16469 +36 mapped scenarios, all mutation-checked but 4
+2026-12-19T21:37:19Z rc-6 sonnet app-openregister: PR #16469 +about 130 scenarios anchored (computed-fields, register-i18n, saved-search-views, github-issue-proxy, aggregation-api, flow-engine), main CI run had no jobs, spec drift noted in app-state
