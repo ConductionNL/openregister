@@ -105,13 +105,17 @@ final class MagicSearchHandlerBranchTailsTest extends TestCase {
 		$db                = $this->createMock(IDBConnection::class);
 		$db->method('getDatabasePlatform')->willReturn($this->createMock(MySQL80Platform::class));
 		$this->handler     = new MagicSearchHandler(
-			db: $db,
-			logger: $logger,
-			rbacHandler: $this->createMock(MagicRbacHandler::class),
-			organizationHandler: $this->createMock(MagicOrganizationHandler::class),
-			schemaTypeConverter: new SchemaTypeConverter(),
-			dateTimeNormalizer: new DateTimeNormalizer($logger),
-			relatedRows: $this->relatedRows
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $db,
+				logger: $logger,
+				schemaTypeConverter: new SchemaTypeConverter(),
+				dateTimeNormalizer: new DateTimeNormalizer($logger)
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $this->createMock(MagicRbacHandler::class),
+				organizationHandler: $this->createMock(MagicOrganizationHandler::class),
+				relatedRows: $this->relatedRows
+			)
 		);
 	}//end setUp()
 

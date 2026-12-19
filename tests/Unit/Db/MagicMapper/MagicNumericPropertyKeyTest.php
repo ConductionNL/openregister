@@ -121,7 +121,7 @@ class MagicNumericPropertyKeyTest extends TestCase {
 
 	public function testTheFreeTextSearchMatchesTheColumn(): void {
 		$handler = (new ReflectionClass(MagicSearchHandler::class))->newInstanceWithoutConstructor();
-		(new ReflectionProperty(MagicSearchHandler::class, 'searchProfile'))->setValue($handler, new PropertySearchProfile());
+		(new ReflectionProperty(MagicSearchHandler::class, 'columns'))->setValue($handler, new \OCA\OpenRegister\Db\MagicMapper\MagicSearchColumns(searchProfile: new PropertySearchProfile()));
 		$scope = new SearchLeafScope(schema: $this->schema(), isPostgres: true);
 		$scope->connection = new class {
 			public function quote(string $value): string {

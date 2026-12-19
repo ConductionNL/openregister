@@ -114,7 +114,7 @@ final class MagicSearchHandlerPartyAddressListTest extends TestCase {
 	 */
 	private function listSearchable(array $property): bool {
 		$handler = (new ReflectionClass(MagicSearchHandler::class))->newInstanceWithoutConstructor();
-		(new ReflectionProperty(MagicSearchHandler::class, 'searchProfile'))->setValue($handler, new PropertySearchProfile());
+		(new ReflectionProperty(MagicSearchHandler::class, 'columns'))->setValue($handler, new \OCA\OpenRegister\Db\MagicMapper\MagicSearchColumns(searchProfile: new PropertySearchProfile()));
 
 		return (new ReflectionMethod(MagicSearchHandler::class, 'isListSearchable'))->invoke($handler, $property);
 	}//end listSearchable()
