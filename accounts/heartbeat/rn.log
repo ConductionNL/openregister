@@ -84,3 +84,5 @@
 2026-12-19T20:40:33Z rn-8 end conduction-boards-gap-1217 workspace-demo#355 READY; waits on image
 - 2026-12-19T20:40:33Z rn-8 run-end 19m reason:other: lane now waits on an image build (workspace-demo#355); stopping at ~46m per the 45-minute rule lanes:conduction-boards-gap-1217
 - 2026-12-19T20:43:07Z rn-8 correction: the run-end line above was premature (19m); run continues with app-thematiq
+2026-12-19T20:55:15Z rn-8 end app-thematiq green:yes scenarios:covered 407->404 untagged perf:0 sig:0
+- 2026-12-19T20:55:15Z rn-8 run-end 33m reason:other: ~45m reached after two lanes (lane 1 waits on image build workspace-demo#355; lane 2 three scenario proofs pushed) lanes:conduction-boards-gap-1217,app-thematiq
