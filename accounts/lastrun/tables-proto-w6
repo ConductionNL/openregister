@@ -1,1 +1,1 @@
-2026-12-19T05:02:17Z cx-1 #3439 done (both slices, PR 99), #3440 done (PR 110), #3441 partial: API, picker, renderer, object shape (PR 112); next: #3441 kinds setting + Playwright spec, then #3442
+2026-12-19T05:52:05Z cx-8 #3441 done (kinds setting, Playwright, edit-dialog fix; PR 112), #3442 done (contact column both slices; PR 114), #3448 partial: activity tab, lock header, 423 message, two-browser spec (PR 115); next: #3448 reader UI check, owner break lock, lock on first edit
