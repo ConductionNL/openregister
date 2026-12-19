@@ -942,6 +942,7 @@ entry. A task the stand-in has acted on SHALL stay with the stand-in.
 - **GIVEN** two tasks substituted from Anna to Chris for one absence, and Chris has added a checklist tick on the first
 - **WHEN** the absence ends and the substitution job runs
 - **THEN** the first task stays with Chris and the second is assigned to Anna again with a `substitute-return` audit entry
+- @e2e exclude substitution return logic asserted in unit tests, no screen of its own; asserted by phpunit:Service\Task\TaskServiceSubstitutionTest::testAnUntouchedTaskReturns and Service\Task\TaskServiceSubstitutionTest::testATouchedTaskStays
 
 ### Requirement: A record's page lists and creates the flow tasks anchored on it
 

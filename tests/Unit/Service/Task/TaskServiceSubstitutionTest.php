@@ -299,6 +299,7 @@ class TaskServiceSubstitutionTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-untouched-tasks-return-when-the-absence-ends
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-the-stand-in-keeps-work-they-started
 	 */
 	public function testAnUntouchedTaskReturns(): void {
 		$this->openTask(assignee: 'chris', onBehalfOf: 'anna');
@@ -322,6 +323,7 @@ class TaskServiceSubstitutionTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-untouched-tasks-return-when-the-absence-ends
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-the-stand-in-keeps-work-they-started
 	 */
 	public function testATouchedTaskStays(): void {
 		$this->openTask(assignee: 'chris', onBehalfOf: 'anna');
