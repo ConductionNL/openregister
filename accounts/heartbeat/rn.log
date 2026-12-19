@@ -17,3 +17,4 @@
 2026-12-19T10:25:35Z rn-8 end red-pr-a red-pr-a fixed 0, closed 0, withdrawn 0
 2026-12-19T10:39:30Z rn-8 end env-portal-boards-commonground portaliq#4724 PtStart apps/next update/contract/open tickets as generic widgets
 2026-12-19T10:43:30Z rn-8 end build-blockers finished: 146 changes/320 tasks mapped, 13 build-dep lanes, 33 decisions, 12 measure lines
+2026-12-19T10:44:00Z rn-8 end build-dep-thematiq-firstpaint already on thematiq main, done

@@ -128,10 +128,12 @@
   },
   {
    "date": "2026-12-19",
-   "changes_archived": 0,
+   "changes_archived": 1,
    "prs_merged": null,
    "lane_passes": null,
-   "green_apps": 3
+   "green_apps": 3,
+   "e2e_scenarios_covered": 33191,
+   "e2e_scenarios_total": 57539
   }
  ]
 }
