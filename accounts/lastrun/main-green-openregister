@@ -1,1 +1,1 @@
-2026-12-19T04:15:51Z cx-5 openregister#16438 619b67f0: phpmd StaticAccess 242->151 (stateless helpers to exceptions); 1066 phpmd total before, structural; see openregister.notes
+2026-12-19T04:47:29Z rc-8 openregister#16438 head e3aeb08a: phpmd ExcessiveClassLength 38->30 (8 classes split, no suppressions), sigrid/deptrac entries; psalm 0 locally
