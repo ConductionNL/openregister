@@ -1,1 +1,1 @@
-2026-12-19T07:35:10Z cx-7 #3457 slice 1 (template storage + routes, tables 2c9ac84, draft #123); next: slice 2 create-from-template dialog
+2026-12-19T07:39:17Z cx-7 #3457 both slices on tables#123 (2c9ac84, 639d5b4, 2f76d94); left: live check, Playwright, admin templates

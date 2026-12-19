@@ -1207,3 +1207,6 @@
 2026-12-19T07:36:32Z cx-5 end widget-chrome-1218 launchpad#4493 draft seeds, waits on nc-vue dev.148
 2026-12-19T07:36:32Z cx-5 run end: env-portal-boards-commonground portaliq#4711 PtHeader+PtSignIn; HEXWAVE-FADE still waits nc-vue#3606; main-green-openregister no push (CI running); widget-chrome-1218 launchpad#4493 draft; no leases held
 2026-12-19T07:40:28Z cx-8 end pipelinq-ticket-links-sender-1219 READY pipelinq#5368, live checked; release after merge
+2026-12-19T07:39:17Z cx-7 end tables-proto-w8 #3457 slices 1+2 on tables#123 (partial: live/Playwright left)
+2026-12-19T07:39:58Z cx-3 start
+2026-12-19T07:40:06Z cx-7 end tables-proto-w9 #3466 done, #3467 reading notes
