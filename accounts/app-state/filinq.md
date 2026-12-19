@@ -49,3 +49,4 @@ Goal 2, coverage: filinq#2948 (feature/cov-consent-management-1219 -> feature/te
 - Drift listed in the #2958 body (DOCX 503 message, setRefusal on the requested event, grondslag entity types now live from backend, batch result key content vs documentBinary).
 - Next: anonymization remaining (~45: appendBasisSummary cluster, batch, standing-consent auto-skip), document-creatie-sjablonen 29, document-signing 27, document-register 25, pdf-conversion 25, template-management 22, register-i18n 20, batch-anonymization 20.
 - 2026-12-19T15:15:46Z cx-5: run ended (context-full after 21m). Lease released. Branch feature/cov-filinq-cx5-1219 is pushed and complete; next owner starts a new branch from feature/test-coverage (or stacks on #2958 if it is still unmerged).
+- 2026-12-19T15:44:49Z cx-5: filinq#2958 MERGED into feature/test-coverage (laptop round).

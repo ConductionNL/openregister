@@ -4,3 +4,4 @@
 2026-12-19T14:47:45Z rn-3 start
 2026-12-19T15:05:59Z rn-3 end app-stackiq green:yes scenarios:306->285 perf:0 sig:0
 - 2026-12-19T15:05:59Z rn-3 run-end 20m reason:context-full lanes:app-stackiq
+2026-12-19T15:46:58Z rn-3 start

@@ -41,3 +41,4 @@
 - 2026-12-19T09:50:11Z HALTED cov-unit-n3 (13 Dec halt; no WORKER=, nothing unpushed, no leases)
 - 2026-12-19T10:50:10Z HALTED cov-unit-n3 (13 Dec halt; no WORKER=, nothing unpushed, no leases)
 - 2026-12-19T13:50:03Z HALTED cov-unit-n3 (13 Dec halt; no WORKER=, nothing unpushed, no leases)
+- 2026-12-19T15:50:32Z HALTED cov-unit-n3 (13 Dec halt; no WORKER=, nothing unpushed, no leases; routine paused)

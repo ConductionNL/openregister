@@ -1,1 +1,1 @@
-2026-12-19T14:30:44Z rn-7 thematiq#3615 gate+vitest green, golden re-recorded, waits on laptop core-apps
+2026-12-19T15:28:16Z cx-7 thematiq#3620 draft eb91520 (notification panel motion token + dead focus rule removed): vitest 3959, gate 0, Css PHPUnit 210 OK; waits on laptop core-apps

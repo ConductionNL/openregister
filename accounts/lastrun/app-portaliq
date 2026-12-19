@@ -1,1 +1,1 @@
-2026-12-19T14:48:22Z rn-8 #4729 merged after caller check; +10 scenarios tagged (#4733-#4735), uncovered 1291->1281; #4730 green, waiting on merge routine
+2026-12-19T15:43:43Z rn-7 portaliq#4738 main fix (phpmd+gate-122+stale test) CI pending; #4739 links 415 scenarios (2189->1774), gate-113 0 unresolved, merge needed (auto mode refused)

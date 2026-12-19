@@ -1,1 +1,1 @@
-2026-12-19T14:45:52Z rc-8 hermiq: PR2479 reds fixed locally (risky 176->0, gate16, floor), pushed 8d3be13e, CI pending
+2026-12-19T15:30:36Z rc-7 hermiq #2479: coverage-diff red fixed locally (124->40 uncovered), gate-122 20->16, pushed 7d2908de
