@@ -1112,3 +1112,5 @@
 2026-12-19T05:14:25Z cx-4 end tables-proto-w4 #3432 server group labels (78ece11, proto/3432, PR tables#100); #3433 shared columns + titles + selection options in page filter (a4be0ed, ab8f65f, PR tables#101); suite 1899 OK. Next: #3433 date presets + Playwright run, then #3445
 2026-12-19T05:14:42Z cx-4 start
 2026-12-19T05:15:41Z cx-8 start (re-logged; lease tables-proto-w6)
+2026-12-19T05:16:26Z cx-3 end tables-proto-w10 #3468 partial (+delete-transaction, +change note)
+2026-12-19T05:16:26Z cx-3 run end: portaliq#4708 READY 6080f93 (table sub-line + choice filters), coordinator decided 1, tables#94 +2 commits (#3468); no leases held
