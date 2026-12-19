@@ -46,7 +46,6 @@ use OCA\OpenRegister\Controller\Support\ProseReference;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\ObjectRelation;
 use OCA\OpenRegister\Kernel\Contracts\Core\ExportGuardInterface;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\Object\ObjectReadAccessInterface;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
@@ -107,13 +106,6 @@ class ObjectRelationsController extends Controller {
 	 * @var RelationGraphServiceInterface
 	 */
 	private readonly RelationGraphServiceInterface $graphs;
-
-	/**
-	 * Reads and writes objects, with RBAC.
-	 *
-	 * @var ObjectOperationsInterface
-	 */
-	private readonly ObjectOperationsInterface $objectService;
 
 	/**
 	 * The export verb, checked before the graph leaves.
@@ -177,14 +169,13 @@ class ObjectRelationsController extends Controller {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->relations = $services->graph->relations;
 		$this->graphs = $services->graph->graphs;
-		$this->objectService = $services->graph->objectService;
 		$this->exportGate = $services->graph->exportGate;
 		$this->access = $services->guards->access;
 		$this->permissions = $services->guards->permissions;
 		$this->trees = $services->guards->trees;
 		$this->purposeScope = self::purposeScopeOf(services: $services);
 		$this->params = new ObjectRelationsRequest(request: $request);
-		$this->deriver = new ObjectRelationsDeriver(relations: $this->relations, objectService: $this->objectService, params: $this->params);
+		$this->deriver = new ObjectRelationsDeriver(graph: $services->graph, params: $this->params);
 	}//end __construct()
 
 	/**
@@ -1000,7 +991,6 @@ class ObjectRelationsController extends Controller {
 
 		return $csv;
 	}//end csvOf()
-
 
 	/**
 	 * The object a route names, read under the caller's RBAC, or null when the caller may not read it.

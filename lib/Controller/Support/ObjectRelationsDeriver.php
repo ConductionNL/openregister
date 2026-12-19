@@ -38,17 +38,31 @@ use OCA\OpenRegister\Service\Relation\ParentInheritance;
  */
 final class ObjectRelationsDeriver {
 	/**
+	 * The relation rows and the declared inheritance.
+	 *
+	 * @var ObjectRelationServiceInterface
+	 */
+	private readonly ObjectRelationServiceInterface $relations;
+
+	/**
+	 * Saves the derived object.
+	 *
+	 * @var ObjectOperationsInterface
+	 */
+	private readonly ObjectOperationsInterface $objectService;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param ObjectRelationServiceInterface $relations     The relation rows and the declared inheritance.
-	 * @param ObjectOperationsInterface      $objectService Saves the derived object.
-	 * @param ObjectRelationsRequest         $params        The parameters the derive route takes.
+	 * @param ObjectRelationsGraph   $graph  The relation services; the relation rows and the write path are used here.
+	 * @param ObjectRelationsRequest $params The parameters the derive route takes.
 	 */
 	public function __construct(
-		private readonly ObjectRelationServiceInterface $relations,
-		private readonly ObjectOperationsInterface $objectService,
+		ObjectRelationsGraph $graph,
 		private readonly ObjectRelationsRequest $params,
 	) {
+		$this->relations     = $graph->relations;
+		$this->objectService = $graph->objectService;
 	}//end __construct()
 
 	/**
