@@ -827,3 +827,4 @@
 2026-12-19T13:42:02Z rc-7 end app-filinq green:not checked scenarios:covered 716->712 uncovered perf:0 sig:0 units
 2026-12-19T13:43:13Z rc-7 end app-filinq green:not checked scenarios:covered 712->710 uncovered perf:0 sig:0 units (run total: buildiq 766->642, stackiq 354->352, filinq 716->710)
 2026-12-19T13:48:04Z rc-8 end app-dossiq green:n (gates 7/23/124 fixed in #10034, awaiting merge) scenarios:+244 linked perf:0 sig:0
+2026-12-19T13:51:03Z rc-8 end app-thematiq green:yes (main CI running at 1f12d68f) scenarios:+15 linked (#3613 merged) perf:0 sig:0; also merged dossiq#10043 (+244)

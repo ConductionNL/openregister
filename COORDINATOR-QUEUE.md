@@ -24725,3 +24725,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T13:47Z or-mod-builder B4 HALTED: no WORKER= in routine prompt (HALT 13 Dec); no unpushed work, no leases held [skip ci]
 - 2026-12-19T13:48Z or-mod-builder (wave5 builder 4) HALTED: per BUILDER.md HALT notice, no WORKER= in routine prompt; no leases held, no unpushed work [skip ci]
 - 2026-12-19T13:48:57Z cov-pw-n4 HALTED (13 Dec halt still in APP-LANE-START.md and LANES.md, no WORKER= in routine trig_019vr6VKKbctszZzt9f4VDKx; no leases held, nothing unpushed, no new work; routine still fires hourly, pause it)
+- 2026-12-19T13:50:03Z cov-unit-n3 HALTED (13 Dec halt still in APP-LANE-START.md, no WORKER= in routine trig_01QWZvDi4eZ2Qvq5ofKjrzBh; no leases held, nothing unpushed, no new work; routine still fires hourly, pause it)
