@@ -1,0 +1,7 @@
+# hub-github-dossiq-twoway-sync-1219
+
+- 2026-12-19T16:45:48Z rn-7: spec + first build step.
+  - integriq#4914 (feature/hub-github-dossiq-twoway-sync-1219, f6fb1739, non-draft): openspec change `issue-tracker-sync` (REQ-ITS-001..009, valid --strict) + IssueTrackerAdapter / GitHubIssueAdapter read side (list since cursor, get, parseEvent), TrackerIssue/TrackerEvent, fixtures tests/fixtures/github-issues/ (example names only). PHPUnit 8 OK, phpcs/psalm/phpmd clean on lib/Service/IssueTrackerSync. Next-page Link off the API origin is refused (psalm TaintedSSRF; token leak).
+  - dossiq#10061 (feature/hub-github-dossiq-twoway-sync-1219, 2f71685a, non-draft): 7 tracker fields on conduction-issue (repository, issueNummer, issueUrl, trackerStatus, labels, toegewezen, mijlpaal), uuid5 ids in the seed-to-package namespace (existing ids' names not recoverable), openspec change issue-case-tracker-fields, ConductionIssuesPackageTest 3 OK.
+  - Next (tasks.md in integriq): 1.3 draw board IqIssueTrackerSync in design-system; 2.2 GitHub App installation token (JWT RS256 from the brokered private key, POST /app/installations/{id}/access_tokens, never stored) + PAT refusal + budget floor; 3.1 webhook endpoint with the github signature rule; then 3.2 polling, 4.x outbound/conflicts/loops (write verbs join the adapter there), 5.x screen/docs/FOR-RUBEN App setup steps.
+  - Decisions: write verbs deferred to 4.1 so the orphaned-write gate has a caller; dossiq fields in Dutch like the package's existing fields.
