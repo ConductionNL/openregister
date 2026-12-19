@@ -371,17 +371,20 @@ On PostgreSQL, MySQL and SQLite the categorical groupBy SHALL execute natively a
 - **THEN** the native path SHALL emit SQL containing `GROUP BY "vendor_id", "due_date_bucket"`
 - **AND** the result SHALL contain exactly the tuples `(V1,current)=150`, `(V1,30days)=200`, `(V2,current)=300`, `(V2,30days)=100`
 - **AND** each group row SHALL carry `keys: { vendorId: ..., dueDateBucket: ... }` and a numeric `value`
+- @e2e exclude aggregation runner behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Aggregation\AggregationRunnerMultiFieldGroupByTest::testNativeTwoFieldGroupBySum
 
 #### Scenario: Single-field groupBy stays backward compatible
 - **GIVEN** the same dataset
 - **WHEN** an aggregation runs with `groupBy: { field: "vendorId" }`
 - **THEN** each group row SHALL carry a scalar `key` and a `value`
 - **AND** no group row SHALL carry a composite `keys` map
+- @e2e exclude aggregation runner behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Aggregation\AggregationRunnerMultiFieldGroupByTest::testNativeSingleFieldGroupByIsBackwardCompatible
 
 #### Scenario: Native and PHP-fallback paths agree
 - **GIVEN** the same dataset and `groupBy: { fields: ["vendorId", "dueDateBucket"] }` with metric `sum(amount)`
 - **WHEN** the aggregation is computed once via the native-SQL path (`backend: "sqlite"`) and once via the PHP fallback (`backend: "php-fallback"`)
 - **THEN** the two grouped result sets SHALL contain the same tuples with the same values
+- @e2e exclude aggregation runner behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Aggregation\AggregationRunnerMultiFieldGroupByTest::testNativeAndPhpFallbackAgree
 
 #### Scenario: Malformed multi-field groupBy is rejected
 - **WHEN** an `AggregationQuery` is built with `groupBy: ["vendorId", ""]` or `groupBy: ["vendorId", "vendorId"]`
@@ -411,6 +414,7 @@ interpolated raw into SQL.
 
 - **WHEN** a client requests `groupBy=status`
 - **THEN** the response shape is identical to the pre-change single-field shape.
+- @e2e exclude aggregation runner behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Aggregation\AggregationRunnerMultiValueFilterTest::testGroupedSingleFieldSingleMetricResponseShapeIsByteIdentical
 
 ### Requirement: Multi-metric responses (REQ-AGG-102)
 
@@ -424,6 +428,7 @@ params MUST remain valid and map to a one-element metrics list.
 
 - **WHEN** a client requests `metrics=[{count},{sum,price}]` grouped by `status`
 - **THEN** each group carries both the count and the summed `price`.
+- @e2e exclude aggregation runner behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Aggregation\AggregationRunnerMultiMetricTest::testNativeGroupedMultiMetricCarriesValuesMap
 
 ### Requirement: Cumulative time-bucket aggregates (REQ-AGG-103)
 
@@ -438,6 +443,7 @@ whether computed by a SQL window function or a PHP post-pass.
 - **WHEN** a client requests it with `cumulative=true`
 - **THEN** each bucket carries its own value and the running total up to and
   including that bucket.
+- @e2e exclude aggregation runner behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Aggregation\AggregationRunnerCumulativeTest::testPhpFallbackComputesRunningTotal
 
 ### Requirement: Cross-dialect native time-bucket (REQ-AGG-104)
 
@@ -452,6 +458,7 @@ rather than emit incorrect SQL.
 - **GIVEN** the same objects loaded on Postgres, MySQL and SQLite
 - **WHEN** a monthly time-bucket aggregation runs on each
 - **THEN** the bucket boundaries and per-bucket counts are identical.
+- @e2e exclude aggregation runner behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Aggregation\AggregationDateBucketAgreementTest::testThePhpPolyfillNamesTheBucket and Service\Aggregation\AggregationDateBucketAgreementTest::testSqliteNamesTheSameBucket
 
 ### Requirement: Timeseries result caching (REQ-AGG-105)
 
@@ -483,6 +490,7 @@ semantics.
 - **THEN** objects whose tags include `a` or `b` are counted (not a raw
   array-equality that matches none), and the `in` operator over a scalar field
   returns the any-of count rather than `0`.
+- @e2e exclude aggregation runner behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Aggregation\AggregationRunnerMultiValueFilterTest::testNativeBareArrayFilterEmitsInPredicateAndCountsAnyOf and Service\Aggregation\AggregationRunnerMultiValueFilterTest::testPhpFallbackBareArrayFilterCountsAnyOfNotAllRows
 
 ### Requirement: Grouping on an array property counts each element
 
@@ -538,6 +546,7 @@ properties, other text and the null checks SHALL be left as they came.
 - **GIVEN** a MySQL install where 4 of 19 objects have `isFinalStatus` true
 - **WHEN** a client asks the count with `filter[isFinalStatus]=true`
 - **THEN** the value is 4
+- @e2e exclude aggregation runner behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Aggregation\AggregationRunnerMultiMetricTest::testABooleanFilterCountsWhatTheListCounts
 
 ### Requirement: An ungrouped figure runs as SQL on every supported database
 
