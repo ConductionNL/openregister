@@ -2038,6 +2038,7 @@ components:
       - ".*/lib/Controller/Support/TaskCompletionCommand[.]php"
       - ".*/lib/Controller/Support/TaskControllerServices[.]php"
       - ".*/lib/Controller/Support/TaskEventsControllerServices[.]php"
+      - ".*/lib/Controller/Support/TaskInboxQueryReader[.]php"
       - ".*/lib/Controller/Support/TaskInboxRequest[.]php"
       - ".*/lib/Controller/Support/TaskLeafGuard[.]php"
       - ".*/lib/Controller/Support/TaskNotesControllerServices[.]php"

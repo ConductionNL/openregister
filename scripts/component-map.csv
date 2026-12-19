@@ -3850,6 +3850,7 @@ Controller/Support/RuleReplayRequest.php,12,Controller,Flows,Flows/Controller/Su
 Controller/Support/SchemaRule.php,11,Controller,Flows,Flows/Controller/Support/SchemaRule.php,0,,Processes
 Controller/Support/SyncWatermark.php,38,Controller,Service,Service/Controller/Support/SyncWatermark.php,0,,Core
 Controller/Support/TaskCompletionCommand.php,12,Controller,Work,Work/Controller/Support/TaskCompletionCommand.php,0,,Processes
+Controller/Support/TaskInboxQueryReader.php,,Controller,,,,,Processes
 Controller/Support/TaskInboxRequest.php,36,Controller,Work,Work/Controller/Support/TaskInboxRequest.php,0,,Processes
 Controller/Support/TaskLeafGuard.php,43,Controller,Work,Work/Controller/Support/TaskLeafGuard.php,0,,Processes
 Controller/Support/TaskNotesControllerServices.php,16,Controller,Work,Work/Controller/Support/TaskNotesControllerServices.php,0,,Processes
