@@ -41,6 +41,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
+use ReflectionProperty;
 
 /**
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicBulkHandler
@@ -79,10 +80,22 @@ class MagicBulkHandlerSizingAndPrepareTest extends TestCase {
 	}
 
 	private function call(MagicBulkHandler $handler, string $method, mixed ...$args): mixed {
-		$reflection = new ReflectionMethod(MagicBulkHandler::class, $method);
+		// Packet sizing and the column catalogue live in collaborators the handler builds.
+		$moved = [
+			'packetSizeBuffer'        => ['packets', 'packetSizeBuffer'],
+			'getMaxAllowedPacketSize' => ['packets', 'getMaxAllowedPacketSize'],
+			'getTableColumns'         => ['columns', 'of'],
+		];
+		$target = $handler;
+		if (isset($moved[$method]) === true) {
+			$target = (new ReflectionProperty(MagicBulkHandler::class, $moved[$method][0]))->getValue($handler);
+			$method = $moved[$method][1];
+		}
+
+		$reflection = new ReflectionMethod($target, $method);
 		$reflection->setAccessible(true);
 
-		return $reflection->invoke($handler, ...$args);
+		return $reflection->invoke($target, ...$args);
 	}
 
 	private function mysqlWithPacket(string $value): void {

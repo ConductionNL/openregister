@@ -888,7 +888,11 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/MagicBulkHandler[.]php$'
         - type: directory
+          value: 'lib/Db/MagicMapper/MagicBulkRowPreparer[.]php$'
+        - type: directory
           value: 'lib/Db/MagicMapper/MagicBulkSaveGroup[.]php$'
+        - type: directory
+          value: 'lib/Db/MagicMapper/MagicBulkTableColumns[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/MagicBulkUpsertSql[.]php$'
         - type: directory
@@ -1013,6 +1017,8 @@ deptrac:
           value: 'lib/Db/MagicMapper/MagicOrganisationBoundaryInterface[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/MagicOrganizationHandler[.]php$'
+        - type: directory
+          value: 'lib/Db/MagicMapper/MagicPacketSizing[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/MagicPaginatedSearch[.]php$'
         - type: directory
