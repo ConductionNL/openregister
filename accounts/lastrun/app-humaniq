@@ -1,1 +1,1 @@
-2026-12-19T19:03:40Z cx-2 humaniq#1622: 151 scenarios linked (623->472), new tests mutation-checked, suite green
+2026-12-19T19:54:32Z cx-2 humaniq#1622 +16 commits: 80 scenarios (36 e2e refs credited, 44 phpunit links), uncovered 434->354, suite 5674 green

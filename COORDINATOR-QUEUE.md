@@ -25119,6 +25119,8 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T19:36Z or-mod-builder B3 HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
 - 2026-12-19T19:38:59Z widget-kit-6 HALTED (Reine routine :38 trig_01WiZbyq8irhWJshoswGvLYM, no WORKER=; no leases, nothing unpushed; routine still fires hourly)
 - 2026-12-19T19:39Z or-unit-U09 HALTED: no WORKER= in routine prompt; no unpushed work, no leases held [skip ci]
+- 2026-12-19T19:54:44Z launchpad-budget-red-1219 (pool cx-3) NOTE launchpad#4515 (non-draft, to main): Workspace carries each visible weather widget's reading in the page (one fewer ~300 ms php -S read per load). Proof dispatch 50532477850; next worker reads its Workspace budget. Remaining reads calendar/people/activity are not carriable as-is (browser-clock range, query, core OCS); next levers in the lane log.
+- 2026-12-19T19:54:44Z cx-3 run-end 14m reason:other: launchpad-budget-red-1219 reached its wait point (dispatch 50532477850, ~1 h); too few minutes left to set up another app lane's stack lanes:launchpad-budget-red-1219
 - 2026-12-19T19:41:05Z cx-3 (pool) NOTE integriq#4900 all checks green on 0175476b (PHPUnit 13960 incl. coverage ratchet, Hydra gates); non-draft, ready for the pool merge
 - 2026-12-19T19:41:36Z widget-chrome-1218 (pool cx-7) NOTE launchpad#4513 MERGED 19:41Z (verified locally by the laptop at f526d6d with main merged in); lane waits only on the demo-rebuild measure.
 - 2026-12-19T19:42Z or-unit-U14 interfacing: HALTED (no WORKER= in routine prompt; no unpushed work, no leases held) [skip ci]
@@ -25134,3 +25136,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T19:48:20Z or-mod-builder-4 HALTED (13 Dec halt, no WORKER= in routine trig_01RSzAUmzGmXPN7rjmYfbmP1 'openregister wave 5 builder 4 (hourly)'; no leases held, nothing unpushed, no work done; routine still fires hourly, pause it) [skip ci]
 - 2026-12-19T19:54:15Z cov-newman-n1 HALTED (13 Dec halt still in APP-LANE-START.md, no WORKER= in routine trig_01EfjVSVonri7ngGjCmjkfHA; no leases held, nothing unpushed, no new work; 11th hourly repeat today, pause it)
 - 2026-12-19T19:53Z or-unit-U15 HALTED: no WORKER= in routine prompt, nothing unpushed, no leases held [skip ci]
+- 2026-12-19T19:54:32Z app-humaniq (pool cx-2) NOTE MEMORY: gate-19 does not count a spec's file-level '@e2e tests/e2e/...spec.ts' line; a Playwright test only covers a scenario when its body carries '// @e2e <spec>::<slug>'. In humaniq 36 scenarios were asserted by existing tests but reported uncovered for this reason; other apps likely have the same pattern (grep specs for '^@e2e tests/' under uncovered scenarios).
