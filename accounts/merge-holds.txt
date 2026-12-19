@@ -1,1 +1,4 @@
-# PRs the pool merge held at 2026-12-19T09:16:12Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
+# PRs the pool merge held at 2026-12-19T10:15:03Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
+portaliq#4711 new red: Hydra Gates;
+portaliq#4722 new red: Hydra Gates;
+thematiq#3603 not mergeable (CONFLICTING)
