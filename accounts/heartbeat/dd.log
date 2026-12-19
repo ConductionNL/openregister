@@ -40,3 +40,15 @@
 2026-12-19T22:56:05Z dd-7 start
 2026-12-19T23:02:48Z dd-8 start
 2026-12-19T23:14:00Z dd-1 start
+2026-12-19T23:20:55Z dd-2 start
+2026-12-19T23:22:22Z dd-8 end perf-learniq items 0/3 met, 3 re-measured, #3504 timed (better on all pages) PR 3504
+- 2026-12-19T23:22:22Z dd-8 run-end 19m reason:other: one lane, remaining time too short to set up a second app's stack; findings and next levers in accounts/app-state/learniq.md lanes:perf-learniq
+2026-12-19T23:24:40Z dd-8 end hub-jira-worklogs-humaniq-1219 jira-migration#1 conflict resolved, READY
+- 2026-12-19T23:24:40Z dd-8 run-end 21m reason:other: two lanes done (the earlier run-end line at 19m was written in error, the run continued); under 10 minutes left, too short to set up another app stack lanes:perf-learniq,hub-jira-worklogs-humaniq-1219
+2026-12-19T23:25:53Z dd-8 end perf-launchpad items 1/2 closed PR none
+2026-12-19T23:27:46Z dd-3 start
+2026-12-19T23:28:03Z dd-8 end app-buildiq gate-19 154->152 on #2520 branch
+- 2026-12-19T23:28:03Z dd-8 run-end 25m reason:other: four lanes worked (perf-learniq, hub-jira-worklogs-humaniq-1219, perf-launchpad, app-buildiq); the two earlier run-end lines were written in error from a wrong elapsed-time count; stopping here with each lane at a clean handoff lanes:perf-learniq,hub-jira-worklogs-humaniq-1219,perf-launchpad,app-buildiq
+2026-12-19T23:28:35Z dd-7 end app-learniq green:yes scenarios:456->423 perf:0 sig:0 (#3505)
+- 2026-12-19T23:28:35Z dd-7 run-end 32m reason:other: app-learniq coverage pass done (33 scenarios, #3505); remaining learniq scenarios are portaliq/Playwright or spec drift, and ~10m does not fit another app-lane setup (clone + composer) lanes:app-learniq
+2026-12-19T23:28:44Z dd-6 end hub-github-dossiq-twoway-sync-1219 design-system#1576 + integriq#4925 READY (5.1 journal, admin settings section, docs)

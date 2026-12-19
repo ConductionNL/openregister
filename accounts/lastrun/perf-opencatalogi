@@ -1,1 +1,1 @@
-2026-12-19T22:42:37Z rc-8 items 1/3 done (797 ticked; 24 Catalogs budget met, FCP not), Dashboard + Catalogs fixes in opencatalogi#3804 (non-draft, into feature/performance); left: 806/149 library call, 77 [L] eager chunks, 147 #3154 owner call
+2026-12-19T23:18:03Z rc-7 nothing app-side left: 807/149/77 are nextcloud-vue code, 147 waits on #3154 owner call; #3804 awaits merge

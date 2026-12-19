@@ -1,1 +1,1 @@
-2026-12-19T22:37:19Z dd-1 items 4/7 handled: #3617 (admin shell lazy wizard+credentials, initial chunk 2269->1639 KiB; CnDataTable menu-only actions cells skip reads); ticked 5 already-merged items; notes on saved-views (app side), dashboard-grid nav transition (design, needs live stack), Cases 4th wave
+2026-12-19T23:26:57Z cx-8 items 2/5 handled: CnDashboardGrid nav-transition coalescing built onto nextcloud-vue#3617 (measure passes/toggle 13-15 -> 3, harness); Inbox double read met, Queue facets apart by design; rest need decisions or belong to OR/app lanes
