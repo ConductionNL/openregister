@@ -3688,6 +3688,7 @@ components:
       - ".*/lib/Search/Service/Vectorization/Handlers/KnnStatement[.]php"
       - ".*/lib/Search/Service/Vectorization/Handlers/PgVectorPlatform[.]php"
       - ".*/lib/Search/Service/Vectorization/Handlers/RankedResults[.]php"
+      - ".*/lib/Search/Service/Vectorization/Handlers/ReciprocalRankFusion[.]php"
       - ".*/lib/Search/Service/Vectorization/Handlers/StoredVector[.]php"
       - ".*/lib/Search/Service/Vectorization/Handlers/VectorChunkPosition[.]php"
       - ".*/lib/Search/Service/Vectorization/Handlers/VectorEmbeddingHandlers[.]php"
