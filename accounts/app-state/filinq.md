@@ -50,3 +50,11 @@ Goal 2, coverage: filinq#2948 (feature/cov-consent-management-1219 -> feature/te
 - Next: anonymization remaining (~45: appendBasisSummary cluster, batch, standing-consent auto-skip), document-creatie-sjablonen 29, document-signing 27, document-register 25, pdf-conversion 25, template-management 22, register-i18n 20, batch-anonymization 20.
 - 2026-12-19T15:15:46Z cx-5: run ended (context-full after 21m). Lease released. Branch feature/cov-filinq-cx5-1219 is pushed and complete; next owner starts a new branch from feature/test-coverage (or stacks on #2958 if it is still unmerged).
 - 2026-12-19T15:44:49Z cx-5: filinq#2958 MERGED into feature/test-coverage (laptop round).
+
+## 2026-12-19T16:06Z rc-4
+- filinq#2959 (feature/cov-filinq-rc4-1219 -> feature/test-coverage, non-draft, clean): 75 scenarios linked across 15 specs, checker uncovered 530 -> 455; full unit suite 9802 green; mutation-checked per batch. Not merged by me (rule 3); the laptop round or Ruben merges it with a merge commit.
+- Method that worked: the checker report (`python3 /opt/conduction-knowledge/hydra-gates/scripts/lib/check_e2e_coverage.py . --mode report`), then read the scenario, the candidate test and the code, link only when every THEN/AND is asserted, tighten the test first when one half is not (GuardedWriter putContent never, ODF list message, deadline now+28d, TemplateService code 400).
+- Vendor: `bash ~/st/bin/composer-cloud.sh` in the clone works; `vendor/bin/phpunit -c phpunit-unit.xml --no-coverage` runs the Unit suite (2 min).
+- Spec drift: pdfa3 XMP namespace filinq: vs code docudesk:; letter DOCX 503 text; register-i18n ?lang vs middleware _lang/language; mcp-surface 'no signing service carries McpTool' vs startSigningRequest.
+- Left (still uncovered 455): anonymization ~45 (blockingConsents unimplemented; bases/output-format ones are source-grep tests, weak), document-register 25 (numbering is OR's), document-signing ~23 (reminders, notifications, bulk, verify have no asserting tests), register-i18n 20 (UI + drift), pdf-conversion 14, inbound-auto-classification 8, dossier-register 8 (OR behaviour), batch-anonymization 12 (output-format tests are source greps), document-creatie-sjablonen ~24.
+- Goals 3 (perf) and 4 (SIG) not started on filinq.
