@@ -1,1 +1,1 @@
-2026-12-19T06:23:47Z cx-4 #3453 done (tables#116), #3454 partial: open page + set value + editor (tables#118 62572195); next: #3454 create row
+2026-12-19T10:16:13Z cx-3 #3454 slice 3 create row done (tables#118 9fc1740bb, 4 specs green); next: #3454 editor fields for set value/create row values, cleanup on column/node removal

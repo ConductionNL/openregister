@@ -1,1 +1,1 @@
-2026-12-18T15:15:52Z rc-5 stack recipe proven (see app-lanes/log/cov-pw-shillinq.md), 0 scenarios; main-green-integriq/portaliq/openregister/launchpad checked: all only wait on .github#1116/#16419, nothing to change
+2026-12-19T10:21:15Z rn-4 shillinq#4040 merged: receipt negative amount + missing photo (2 scenarios, mutation-checked); PerDiem has no page, upload scenarios not browser-drivable
