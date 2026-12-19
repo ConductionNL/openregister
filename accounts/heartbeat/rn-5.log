@@ -3,3 +3,5 @@
 2026-12-19T11:01:12Z rn-5 start
 2026-12-19T11:21:06Z rn-5 end cov-pw-larpinq 5 scenarios anchored in larpinq#1379-1381 area
 2026-12-19T11:31:29Z rn-5 end cov-pw-decidiq 3 scenarios in 2 PRs merged into feature/test-coverage
+2026-12-19T12:00:58Z rn-5 start
+2026-12-19T12:04:54Z rn-5 end conduction-boards-gap-1217 measured LpToday on rebuilt image (16/5, border colour fixed); notes for next run
