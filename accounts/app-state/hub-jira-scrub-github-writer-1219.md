@@ -15,3 +15,4 @@
 - Next: reviewer goes through reports/scrub-review.csv -> reports/scrub-approved.csv. The PR needs Ruben's review
   (private repo, no CI). After merge: create accounts/done/<lane> and the FOR-RUBEN commands.
 - PR: ConductionNL/jira-migration#3 (non-draft). Dry run: 1604 open issues, 1196 ready, 408 held.
+- 2026-12-19T17:44:54Z cx-1: jira-migration#3 merged 17:44Z. Lane DONE. The live run is Ruben's (FOR-RUBEN).
