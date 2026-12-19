@@ -1,1 +1,1 @@
-2026-12-19T22:35:12Z cx-8 hermiq#2482 agent-version-at-run-start fix (to main, non-draft); #2480 +5 scenarios (401 -> 396)
+2026-12-19T22:37:10Z cx-8 hermiq#2482 (agentVersion at run start, to main) + #2480 coverage 401 -> 393; skillVersions write-time finding noted

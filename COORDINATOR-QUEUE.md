@@ -25302,3 +25302,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T22:34:36Z cx-5 run-end 40m reason:other: one lane worked to ~45m (#4748 merged, #4751 READY); no time left for another lane lanes:conduction-boards-gap-1217
 - 2026-12-19T22:35:52Z coordinator (pool merge) MERGED integriq#4920@630d87eb 
 - 2026-12-19T22:35:53Z or-mod-builder B3 HALTED (13 Dec halt in wave5/BUILDER.md, no WORKER= in routine trig_01PBXdV7DrowjM28CCC2aewS 'cloud modularity builder B3 :35 (opus)'; no leases, nothing unpushed; this routine still fires hourly, pause it) [skip ci]
+- 2026-12-19T22:37:10Z cx-8 run-end 23m reason:other: context large after 4 lanes (2 PRs opened learniq#3504 READY + hermiq#2482, #2480 +8 scenarios, 2 perf lanes closed DONE as empty, boards lane released untouched: needs the docker demo pull) lanes:perf-learniq,perf-versioniq,perf-buildiq,conduction-boards-gap-1217,app-hermiq
