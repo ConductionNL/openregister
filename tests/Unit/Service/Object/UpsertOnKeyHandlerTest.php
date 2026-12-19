@@ -191,6 +191,9 @@ class UpsertOnKeyHandlerTest extends TestCase {
 		$this->assertSame(['u-1'], $calls);
 	}//end testTheLegacyUniqueKeyIsNamedByItsProperties()
 
+	/**
+	 * @spec openspec/specs/objects-crud/spec.md#scenario-a-missing-key-value-is-named
+	 */
 	public function testAMissingKeyValueIsRefusedNamingTheProperty(): void {
 		$this->storeFinds([]);
 		$calls = [];

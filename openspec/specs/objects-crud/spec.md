@@ -421,6 +421,7 @@ conflicted.
 - **THEN** the response is 201 with the new record
 - **AND WHEN** it posts the same key with `"omschrijving": "Kapvergunning Dorpsstraat"`
 - **THEN** the response is 200, the same uuid is returned, and the record carries the new `omschrijving`
+- @e2e exclude backend upsert contract (HTTP status and key handling) with no screen of its own; asserted by phpunit:Controller\ObjectsControllerUpsertOnKeyTest::testAKeyNobodyHoldsCreatesWith201 and Controller\ObjectsControllerUpsertOnKeyTest::testAHeldKeyUpdatesThatRecordWith200
 
 #### Scenario: a key that matches two records writes nothing
 
@@ -428,6 +429,7 @@ conflicted.
 - **WHEN** a signed-in integration posts that key to `POST /api/objects/zaken/zaak?_upsertOn=zaaksleutel`
 - **THEN** the response is 409 listing both uuids
 - **AND** neither record changes
+- @e2e exclude backend upsert contract (HTTP status and key handling) with no screen of its own; asserted by phpunit:Controller\ObjectsControllerUpsertOnKeyTest::testADuplicatedKeyIs409WithItsMatches
 
 ### Requirement: Only a declared refuse constraint can be the key
 
@@ -439,12 +441,14 @@ Open Register SHALL answer 400 when `_upsertOn` names no declared constraint, na
 - **WHEN** a signed-in integration calls `POST /api/objects/zaken/zaak?_upsertOn=status`
 - **THEN** the response is 400 with `refuseConstraints` `["zaaksleutel"]`
 - **AND** no record is created or changed
+- @e2e exclude backend upsert contract (HTTP status and key handling) with no screen of its own; asserted by phpunit:Controller\ObjectsControllerUpsertOnKeyTest::testAnUnknownKeyIs400ListingTheKeys
 
 #### Scenario: a missing key value is named
 
 - **GIVEN** the same schema
 - **WHEN** a signed-in integration posts a body without `zaaknummer` to `POST /api/objects/zaken/zaak?_upsertOn=zaaksleutel`
 - **THEN** the response is 400 naming `zaaknummer`
+- @e2e exclude backend upsert contract (HTTP status and key handling) with no screen of its own; asserted by phpunit:Service\Object\UpsertOnKeyHandlerTest::testAMissingKeyValueIsRefusedNamingTheProperty
 
 ### Requirement: An upsert never reveals or changes a record the caller cannot see
 
@@ -455,6 +459,7 @@ Open Register SHALL answer 401 to `_upsertOn` on an anonymous request. When the 
 - **GIVEN** a public form that posts anonymously to `POST /api/objects/zaken/zaak`
 - **WHEN** the request adds `?_upsertOn=zaaksleutel`
 - **THEN** the response is 401 and no record is created or changed
+- @e2e exclude backend upsert contract (HTTP status and key handling) with no screen of its own; asserted by phpunit:Controller\ObjectsControllerUpsertOnKeyTest::testAnAnonymousUpsertIs401
 
 #### Scenario: a key held in another organisation is not named
 
@@ -462,6 +467,7 @@ Open Register SHALL answer 401 to `_upsertOn` on an anonymous request. When the 
 - **WHEN** a signed-in integration of another organisation posts that key with `_upsertOn=zaaksleutel`
 - **THEN** the response is 409 naming the constraint `zaaksleutel`
 - **AND** the body carries no uuid
+- @e2e exclude backend upsert contract (HTTP status and key handling) with no screen of its own; asserted by phpunit:Controller\ObjectsControllerUpsertOnKeyTest::testAnUnseenHolderIs409WithoutItsUuid
 
 ### Requirement: Concurrent upserts on one key produce one record
 
@@ -480,6 +486,7 @@ Open Register SHALL serialise upserts that carry the same register, schema, cons
 - **WHEN** a signed-in worker posts that key with `_upsertOn=zaaksleutel`
 - **THEN** the response is 503 with a `Retry-After` header
 - **AND** nothing is written
+- @e2e exclude backend upsert contract (HTTP status and key handling) with no screen of its own; asserted by phpunit:Controller\ObjectsControllerUpsertOnKeyTest::testAKeyAnotherCallHoldsIs503WithRetryAfter
 
 ### Requirement: A multi-schema search orders the same on every path
 
