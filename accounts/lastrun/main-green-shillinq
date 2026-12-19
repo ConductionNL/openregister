@@ -1,1 +1,1 @@
-2026-12-19T01:58:00Z rc-5 nothing new: main (c10aecb4) unchanged since last run, only component_independence (waits .github#1116, still open) and the large interfacing refactor remain; draft #4001 dirty
+2026-12-19T03:35:06Z cx-8 shillinq#4034 (non-draft): component_independence fixed in code (widget source moved into widget/ package); floor PASS locally on .github main without #1116; awaits CI

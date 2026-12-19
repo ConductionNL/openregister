@@ -1,1 +1,1 @@
-2026-12-19T02:14:30Z rc-5 fixed 2 (pipelinq#5356 openapi vcard path, stackiq#2832 gate-122 + coverage tests), closed 0, withdrawn 0; pipelinq#5361 only the shared component_independence floor red (.github#1116), left
+2026-12-19T03:20:35Z rc-8 pipelinq#5356 #5361 held only by floor component 'none' pair (.github#1116); nothing codeable
