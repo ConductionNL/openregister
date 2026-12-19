@@ -50,24 +50,4 @@ interface LeafRegistryInterface {
 	 * @spec openspec/changes/app-leaf-provider-registration/specs/leaf-discovery-parity/spec.md
 	 */
 	public function describeForCapabilities(): array;
-
-	/**
-	 * The providing app of every render-surface leaf, null for a built-in leaf.
-	 *
-	 * @return array<int, string|null> One entry per render-surface leaf.
-	 *
-	 * @spec openspec/specs/integration-registry/spec.md#requirement-a-leafs-client-half-must-be-loaded-on-consuming-pages
-	 */
-	public function renderSurfaceApps(): array;
-
-	/**
-	 * Whether an app ships a built leaf bundle (`js/<app>-leaves.js`).
-	 *
-	 * @param string $appId The providing app.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/specs/integration-registry/spec.md#requirement-a-leafs-client-half-must-be-loaded-on-consuming-pages
-	 */
-	public function hasLeafBundle(string $appId): bool;
 }//end interface
