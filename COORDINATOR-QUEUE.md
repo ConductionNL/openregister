@@ -25049,3 +25049,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T18:30Z or-unit-U13 interfacing: HALTED (routine has no WORKER=, per UNIT-LANE halt of 13 Dec; no leases held, nothing unpushed) [skip ci]
 - 2026-12-19T18:30Z or-unit-U13 interfacing: HALTED (no WORKER= in routine trig_01D1YJP8Ceqo8QYnD1bxDHHm; no unpushed work, no leases) [skip ci]
 - 2026-12-19T18:31:31Z hub-eboekhouden-connector-1219 (pool rc-7) READY design-system#1575 boards integriq/IqAccountingSource and shillinq/ShReconciliation for the accounting-source connector
+- 2026-12-19T18:32:03Z rn-7 FOR hub-github-dossiq-twoway-sync-1219 (lease rn-8): integriq#4916 @d6b5f4aa PHP Quality (phpmd) red: lib/BackgroundJob/IssueTrackerPollJob.php:70 UnusedFormalParameter $argument. The other jobs in lib/BackgroundJob carry '@SuppressWarnings(PHPMD.UnusedFormalParameter)' on run() (the signature is fixed by TimedJob); do the same.
