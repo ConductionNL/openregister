@@ -657,18 +657,21 @@ legal hold SHALL be exempt from both clocks.
 - **GIVEN** an object whose processing activity gives an AVG date of 2027 and whose selectielijst gives an archive date of 2032
 - **WHEN** the object is read
 - **THEN** both dates are returned, each naming its rule
+- @e2e exclude covered by tests/Unit/Service/Deletion/RetentionClockServiceTest.php::testTheTwoDatesAreReadableAndSeparate (phpunit)
 
 #### Scenario: a disagreement is reported, not resolved silently
 
 - **GIVEN** the same object when the AVG date has passed and the archive date has not
 - **WHEN** the retention pass runs
 - **THEN** the object is not destroyed and the conflict is reported naming both rules
+- @e2e exclude covered by tests/Unit/Service/Deletion/RetentionClockServiceTest.php::testADisagreementIsReportedNotResolvedSilently (phpunit)
 
 #### Scenario: a hold outranks both clocks
 
 - **GIVEN** an object under a legal hold with both dates in the past
 - **WHEN** the retention pass runs
 - **THEN** the object is untouched and the hold is named as the reason
+- @e2e exclude covered by tests/Unit/Service/Deletion/RetentionClockServiceTest.php::testAHoldOutranksBothClocks (phpunit)
 
 ### Requirement: A restore brings back what the delete cascaded, as one act
 
