@@ -66,3 +66,4 @@
 2026-12-19T17:27:05Z rc-1 start
 2026-12-19T17:38:31Z rc-1 end app-larpinq green:yes scenarios:none perf:0 sig:3 units
 2026-12-19T18:27:07Z rc-1 start
+2026-12-19T19:02:47Z rc-1 end app-pipelinq green:no new reds (fix #5405 open, green) scenarios:covered 2605->2568 uncovered perf:0 done sig:0 units
