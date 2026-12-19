@@ -1709,3 +1709,4 @@
 2026-12-19T22:35:49Z cx-8 conduction-boards-gap-1217 released untouched: 'card: Contact' (my scoped pick) already fixed by thematiq#3605+portaliq#4725; the rest needs the docker demo pull+measure, not startable with ~20 min left
 2026-12-19T22:35:49Z cx-8 start app-hermiq (again)
 2026-12-19T22:37:10Z cx-8 end app-hermiq #2482 + coverage 401->393
+2026-12-19T22:40:05Z cx-3 start
