@@ -417,3 +417,5 @@ build-dep-hydra-console	10	app-lanes/prompts/build-lane.md	LANE=build-dep-hydra-
 build-dep-design-system-passwork	10	app-lanes/prompts/build-lane.md	LANE=build-dep-design-system-passwork REPO=design-system NOTE="for keepiq passwork-sync: KqPassworkSync and KqAdminPasswork boards on identity.conduction.nl/screens (accounts/build-blockers.md, 19 Dec)"	opus
 build-dep-buildiq-e2e	10	app-lanes/prompts/build-lane.md	LANE=build-dep-buildiq-e2e REPO=buildiq NOTE="for openregister fix-object-read-visibility-gate: ~68 failing openbuild e2e tests must go green on a live stack (accounts/build-blockers.md, 19 Dec)"	opus
 build-dep-keepiq-adminhandover	10	app-lanes/prompts/build-lane.md	LANE=build-dep-keepiq-adminhandover REPO=keepiq NOTE="for stackiq environment-provisioning: finish keepiq open change client-admin-handover (accounts/build-blockers.md, 19 Dec)"	opus
+remaining-work-perf	2	app-lanes/prompts/remaining-work.md	LANE=remaining-work-perf PART=perf	opus
+remaining-work-cov	2	app-lanes/prompts/remaining-work.md	LANE=remaining-work-cov PART=cov	opus
