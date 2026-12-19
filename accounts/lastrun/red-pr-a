@@ -1,1 +1,1 @@
-2026-12-19T01:03:39Z rc-6 fixed-by-merge nextcloud-vue#3609 (merged development into branch; npm-audit red was an old lockfile); lane red-pr-a
+2026-12-19T01:12:41Z rc-3 fixed 1 (hermiq#2469 psalm/phpstan consts), closed 1 (hermiq#2473 duplicate), withdrawn 0; nextcloud-vue#3609 already fixed by rc-6
