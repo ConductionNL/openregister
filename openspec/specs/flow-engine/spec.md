@@ -1139,12 +1139,14 @@ check names itself in the log entry's `checkId` and keeps `stopped`, as does a `
 - **GIVEN** a stored run with status `stopped` whose last log entry is an End step with status `stopped` and no `checkId`
 - **WHEN** it is read
 - **THEN** `outcome` is `completed` and `status` is `stopped`
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowRunMapperLightListTest::testAStopAtAnEndStepReadsAsCompleted
 
 #### Scenario: A run an oversight check stopped
 
 - **GIVEN** a stored run with status `stopped` whose log entry has status `stopped` and a `checkId`
 - **WHEN** it is read
 - **THEN** `outcome` is `stopped`
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowRunMapperLightListTest::testAStopByACheckStaysStopped
 
 ### Requirement: A flow can be tried against an object without effect
 
