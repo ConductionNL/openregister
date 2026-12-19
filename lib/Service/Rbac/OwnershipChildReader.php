@@ -132,4 +132,86 @@ final class OwnershipChildReader {
 
 		return new OwnedRecord(register: $childRegister, schema: $childSchema, object: $child, depth: $depth);
 	}//end recordOf()
+
+	/**
+	 * The family a cascade would carry, breadth first, each member once, up to the depth cap.
+	 *
+	 * Lazy, so a refused member stops the walk before the next one is read.
+	 *
+	 * @param OwnedRecord $record   The record being handed over; its uuid and owner are known to be set.
+	 * @param int         $maxDepth The depth at which the walk stops.
+	 *
+	 * @return \Generator<int, ObjectEntity> The members that share the record's owner.
+	 *
+	 * @spec openspec/specs/object-ownership/spec.md
+	 */
+	public function family(OwnedRecord $record, int $maxDepth): \Generator {
+		$rootUuid = (string)$record->object->getUuid();
+		$seen     = [$rootUuid => true];
+		$frontier = [[$rootUuid, $record->depth]];
+		while ($frontier !== []) {
+			$node = array_shift($frontier);
+			foreach ($this->sameOwnerChildren(node: $node, owner: $record->previousOwner, maxDepth: $maxDepth) as $child) {
+				$childUuid = (string)$child->getUuid();
+				if (self::firstVisit(seen: $seen, uuid: $childUuid) === true) {
+					yield $child;
+					$frontier[] = [$childUuid, ($node[1] + 1)];
+				}
+			}
+		}
+	}//end family()
+
+	/**
+	 * Mark a uuid as seen, and tell whether this was the first time.
+	 *
+	 * @param array<string, true> $seen The uuids seen so far; the uuid is added.
+	 * @param string              $uuid The uuid.
+	 *
+	 * @return bool True when the uuid had not been seen before.
+	 */
+	private static function firstVisit(array &$seen, string $uuid): bool {
+		if (isset($seen[$uuid]) === true) {
+			return false;
+		}
+
+		$seen[$uuid] = true;
+		return true;
+	}//end firstVisit()
+
+	/**
+	 * The whole children of one family member that carry a uuid and share the owner; none at the depth cap.
+	 *
+	 * @param array{0: string, 1: int} $node     The member's uuid and depth.
+	 * @param string|null              $owner    The owner the family shares.
+	 * @param int                      $maxDepth The depth at which the walk stops.
+	 *
+	 * @return \Generator<int, ObjectEntity> The children.
+	 */
+	private function sameOwnerChildren(array $node, ?string $owner, int $maxDepth): \Generator {
+		if ($node[1] >= $maxDepth) {
+			return;
+		}
+
+		foreach ($this->candidates(uuid: $node[0]) as $candidate) {
+			$child = $this->whole(child: $candidate);
+			if (self::isOwnedChild(child: $child, owner: $owner) === true) {
+				yield $child;
+			}
+		}
+	}//end sameOwnerChildren()
+
+	/**
+	 * Whether a child was read, carries a uuid and has the given owner.
+	 *
+	 * @param ObjectEntity|null $child The child, or null when it could not be read.
+	 * @param string|null       $owner The owner.
+	 *
+	 * @return bool
+	 *
+	 * @phpstan-assert-if-true ObjectEntity $child
+	 */
+	private static function isOwnedChild(?ObjectEntity $child, ?string $owner): bool {
+		return $child !== null && $child->getUuid() !== null && $child->getOwner() === $owner;
+	}//end isOwnedChild()
+
 }//end class
