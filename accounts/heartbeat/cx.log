@@ -1503,3 +1503,4 @@
 2026-12-19T16:14:55Z cx-8 start
 2026-12-19T16:24:37Z cx-5 end app-decidiq green:yes scenarios:covered 1296->1121 uncovered perf:0 sig:0
 - 2026-12-19T16:24:37Z cx-5 run-end 31m reason:context-full lanes:app-decidiq
+2026-12-19T16:25:48Z cx-1 start
