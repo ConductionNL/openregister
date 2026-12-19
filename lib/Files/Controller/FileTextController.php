@@ -27,16 +27,14 @@ namespace OCA\OpenRegister\Files\Controller;
 use OCA\OpenRegister\Files\Service\File\CallerFileAccess;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Files\Controller\Support\FileTextControllerServices;
+use OCA\OpenRegister\Files\Controller\Support\ManualEntityEndpoint;
+use OCA\OpenRegister\Files\Controller\Support\PdfAnonymisationFailure;
 use OCA\OpenRegister\Files\Controller\Support\PolicyContextParam;
 use OCA\OpenRegister\Files\Controller\Support\ProvidedTextBody;
 use OCA\OpenRegister\Controller\Trait\RequiresJsonBodyTrait;
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
-use OCA\OpenRegister\Exception\ManualEntityException;
 use OCA\OpenRegister\Exception\PdfAnonymisationException;
 use OCA\OpenRegister\Exception\ReviewRequiredException;
-use OCA\OpenRegister\Files\Service\File\ManualEntityRequest;
-use OCA\OpenRegister\Files\Service\File\ManualEntityResult;
-use OCA\OpenRegister\Files\Service\File\ManualEntityService;
 use OCA\OpenRegister\Service\File\DocumentAnonymization;
 use OCA\OpenRegister\Service\FileServiceInterface;
 use OCA\OpenRegister\Files\Service\ProvidedTextRequest;
@@ -52,9 +50,7 @@ use OCP\Files\IRootFolder;
 use OCP\Files\Node;
 use OCP\Files\NotFoundException;
 use OCP\IRequest;
-use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * FileTextController
@@ -72,19 +68,6 @@ use Throwable;
  * @SuppressWarnings(PHPMD.UnusedFormalParameter)
  */
 class FileTextController extends Controller {
-	/**
-	 * The HTTP status of each manual entity failure other than `forbidden`.
-	 *
-	 * An unknown reason answers 500.
-	 *
-	 * @var array<string,int>
-	 */
-	private const MANUAL_ENTITY_STATUS = [
-		ManualEntityException::REASON_FILE_NOT_EXTRACTED => Http::STATUS_UNPROCESSABLE_ENTITY,
-		ManualEntityException::REASON_REGEX_COMPILE_FAILURE => Http::STATUS_BAD_REQUEST,
-		ManualEntityException::REASON_UNSUPPORTED_ENTITY_TYPE => Http::STATUS_BAD_REQUEST,
-		ManualEntityException::REASON_INTERNAL_ERROR => Http::STATUS_INTERNAL_SERVER_ERROR,
-	];
 
 	use RequiresJsonBodyTrait;
 
@@ -117,13 +100,6 @@ class FileTextController extends Controller {
 	private readonly LoggerInterface $logger;
 
 	/**
-	 * Orchestrator for the manual-entity write path
-	 *
-	 * @var ManualEntityService
-	 */
-	private readonly ManualEntityService $manualEntityService;
-
-	/**
 	 * The redaction profile an anonymisation runs under; null when the policy is not wired.
 	 *
 	 * @var RedactionProfileApplierInterface|null
@@ -138,18 +114,25 @@ class FileTextController extends Controller {
 	private readonly ControllerSession $session;
 
 	/**
-	 * Session user accessor (for the manual-entity endpoint)
-	 *
-	 * @var IUserSession
-	 */
-	private readonly IUserSession $userSession;
-
-	/**
 	 * Whether the caller can open a file.
 	 *
 	 * @var CallerFileAccess
 	 */
 	private readonly CallerFileAccess $fileAccess;
+
+	/**
+	 * Answers POST /api/files/{fileId}/manual-entities.
+	 *
+	 * @var ManualEntityEndpoint
+	 */
+	private readonly ManualEntityEndpoint $manualEntities;
+
+	/**
+	 * Answers a failed PDF anonymisation.
+	 *
+	 * @var PdfAnonymisationFailure
+	 */
+	private readonly PdfAnonymisationFailure $pdfFailures;
 
 	/**
 	 * Constructor
@@ -166,9 +149,7 @@ class FileTextController extends Controller {
 		$this->fileService = $services->domain->fileService;
 		$this->entityRelationMapper = $services->mappers->entityRelationMapper;
 		$this->logger = $services->session->logger;
-		$this->manualEntityService = $services->domain->manualEntityService;
 		$this->profiles = $services->domain->profiles;
-		$this->userSession = $services->session->userSession;
 		$this->session = $services->session;
 		$this->fileAccess = new CallerFileAccess(
 			fileReadScope: $services->domain->fileReadScope,
@@ -176,6 +157,8 @@ class FileTextController extends Controller {
 			rootFolder: $services->platform->rootFolder,
 			fileChangeScope: $services->domain->fileChangeScope
 		);
+		$this->manualEntities = new ManualEntityEndpoint(request: $request, services: $services);
+		$this->pdfFailures    = new PdfAnonymisationFailure(logger: $services->session->logger);
 	}//end __construct()
 
 	/**
@@ -576,7 +559,7 @@ class FileTextController extends Controller {
 		} catch (ReviewRequiredException $e) {
 			return new JSONResponse(data: $e->toRefusal(), statusCode: Http::STATUS_CONFLICT);
 		} catch (PdfAnonymisationException $e) {
-			return $this->pdfAnonymisationFailure(exception: $e, fileId: $fileId);
+			return $this->pdfFailures->respond(exception: $e, fileId: $fileId);
 		} catch (\Exception $e) {
 			return $this->unexpectedAnonymizeFailure(exception: $e, fileId: $fileId);
 		}//end try
@@ -1047,66 +1030,6 @@ class FileTextController extends Controller {
 	}//end logAnonymized()
 
 	/**
-	 * Map a PDF anonymisation failure to its response (pdf-anonymisation spec).
-	 *
-	 * The reasons encrypted_pdf and text_layer_missing are caller-correctable (422); validation_failed,
-	 * internal_error and anything else are pipeline failures (500). The exception's diagnostic
-	 * surface is PII-free by construction and is the only detail forwarded (ADR-005).
-	 *
-	 * @param PdfAnonymisationException $exception The failure.
-	 * @param int                       $fileId    The file id.
-	 *
-	 * @return JSONResponse The response.
-	 */
-	private function pdfAnonymisationFailure(PdfAnonymisationException $exception, int $fileId): JSONResponse {
-		$reason = $exception->getReason();
-		$this->logPdfFailure(exception: $exception, fileId: $fileId);
-
-		return new JSONResponse(
-			data: ['success' => false, 'error' => 'pdf_anonymisation_failed', 'reason' => $reason, 'details' => $exception->getDiagnostic()],
-			statusCode: self::pdfFailureStatus(reason: $reason)
-		);
-	}//end pdfAnonymisationFailure()
-
-	/**
-	 * Log a PDF anonymisation failure with its reason and PII-free diagnostic.
-	 *
-	 * @param PdfAnonymisationException $exception The failure.
-	 * @param int                       $fileId    The file id.
-	 *
-	 * @return void
-	 */
-	private function logPdfFailure(PdfAnonymisationException $exception, int $fileId): void {
-		$this->logger->error(
-			message: '[FileTextController] PDF anonymisation failed',
-			context: [
-				'file'       => __FILE__,
-				'line'       => __LINE__,
-				'file_id'    => $fileId,
-				'reason'     => $exception->getReason(),
-				'diagnostic' => $exception->getDiagnostic(),
-			]
-		);
-	}//end logPdfFailure()
-
-	/**
-	 * The HTTP status of a PDF anonymisation failure: 422 when the caller can correct it, else 500.
-	 *
-	 * @param string $reason The failure reason.
-	 *
-	 * @return int The status.
-	 */
-	private static function pdfFailureStatus(string $reason): int {
-		if ($reason === PdfAnonymisationException::REASON_ENCRYPTED_PDF
-			|| $reason === PdfAnonymisationException::REASON_TEXT_LAYER_MISSING
-		) {
-			return Http::STATUS_UNPROCESSABLE_ENTITY;
-		}
-
-		return Http::STATUS_INTERNAL_SERVER_ERROR;
-	}//end pdfFailureStatus()
-
-	/**
 	 * Add an operator-supplied manual entity to a file.
 	 *
 	 * Implements `manual-entity-anonymisation`: takes an operator-typed
@@ -1142,237 +1065,7 @@ class FileTextController extends Controller {
 			return $refusal;
 		}
 
-		$manualEntity = $this->manualEntityRequest(fileId: $fileId);
-		if ($manualEntity instanceof JSONResponse) {
-			return $manualEntity;
-		}
-
-		$this->logManualEntityRequest(request: $manualEntity);
-
-		return $this->runManualEntity(request: $manualEntity);
+		return $this->manualEntities->add(fileId: $fileId);
 	}//end addManualEntity()
 
-	/**
-	 * The signed-in caller's manual entity request for a file, or the 401 / 400 that refuses it.
-	 *
-	 * @param int $fileId The file id.
-	 *
-	 * @return ManualEntityRequest|JSONResponse The request, or the refusal.
-	 */
-	private function manualEntityRequest(int $fileId): ManualEntityRequest|JSONResponse {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return new JSONResponse(data: ['error' => 'unauthenticated'], statusCode: Http::STATUS_UNAUTHORIZED);
-		}
-
-		$input   = $this->manualEntityInput();
-		$invalid = $this->invalidManualEntityField(input: $input);
-		if ($invalid !== null) {
-			return new JSONResponse(data: ['error' => 'invalid_request', 'field' => $invalid], statusCode: Http::STATUS_BAD_REQUEST);
-		}
-
-		return (new ManualEntityRequest(fileId: $fileId, value: $input['value'], type: $input['type'], actor: $user))
-			->withMatching(wholeWord: $input['wholeWord'], caseSensitive: $input['caseSensitive']);
-	}//end manualEntityRequest()
-
-	/**
-	 * The first required manual entity field that is empty.
-	 *
-	 * @param array{value: string, type: string} $input The manual entity fields.
-	 *
-	 * @return string|null `value` or `type`, or null when both are given.
-	 */
-	private function invalidManualEntityField(array $input): ?string {
-		foreach (['value', 'type'] as $field) {
-			if ($input[$field] === '') {
-				return $field;
-			}
-		}
-
-		return null;
-	}//end invalidManualEntityField()
-
-	/**
-	 * Log the shape of a manual entity request.
-	 *
-	 * ADR-005 PII rule: the request is logged WITHOUT the value, only its length.
-	 *
-	 * @param ManualEntityRequest $request The request.
-	 *
-	 * @return void
-	 */
-	private function logManualEntityRequest(ManualEntityRequest $request): void {
-		$this->logger->info(
-			message: '[FileTextController] addManualEntity request',
-			context: [
-				'file'          => __FILE__,
-				'line'          => __LINE__,
-				'fileId'        => $request->fileId,
-				'type'          => $request->type,
-				'wholeWord'     => $request->wholeWord(),
-				'caseSensitive' => $request->caseSensitive(),
-				'valueLength'   => strlen($request->value),
-				'actor'         => $request->actor->getUID(),
-			]
-		);
-	}//end logManualEntityRequest()
-
-	/**
-	 * Add a manual entity and answer with its matches, or with the failure.
-	 *
-	 * @param ManualEntityRequest $request The validated request.
-	 *
-	 * @return JSONResponse 201 / 200 with the entity and its matches, or 4xx / 5xx.
-	 */
-	private function runManualEntity(ManualEntityRequest $request): JSONResponse {
-		try {
-			$result = $this->manualEntityService->addManualEntity(request: $request);
-		} catch (ManualEntityException $e) {
-			return $this->mapManualEntityException(exception: $e, fileId: $request->fileId);
-		} catch (Throwable $e) {
-			$this->logger->error(
-				message: '[FileTextController] addManualEntity unexpected failure',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'fileId' => $request->fileId, 'error' => $e->getMessage()]
-			);
-			return new JSONResponse(data: ['error' => 'internal_error'], statusCode: Http::STATUS_INTERNAL_SERVER_ERROR);
-		}//end try
-
-		return $this->formatManualEntityResponse(result: $result);
-	}//end runManualEntity()
-
-
-	/**
-	 * The manual entity fields of the request body, with their defaults.
-	 *
-	 * @return array{value: string, type: string, wholeWord: bool, caseSensitive: bool} The fields.
-	 */
-	private function manualEntityInput(): array {
-		$body  = $this->request->getParams();
-		$input = ['value' => '', 'type' => '', 'wholeWord' => true, 'caseSensitive' => true];
-		foreach (['value', 'type'] as $key) {
-			if (isset($body[$key]) === true) {
-				$input[$key] = (string)$body[$key];
-			}
-		}
-
-		foreach (['wholeWord', 'caseSensitive'] as $key) {
-			if (isset($body[$key]) === true) {
-				$input[$key] = (bool)$body[$key];
-			}
-		}
-
-		return $input;
-	}//end manualEntityInput()
-
-	/**
-	 * Translate a `ManualEntityException` to the matching HTTP response.
-	 *
-	 * Per the spec:
-	 *   file_not_extracted      → 422 (operator must run extraction first)
-	 *   regex_compile_failure   → 400 (malformed needle)
-	 *   unsupported_entity_type → 400
-	 *   forbidden               → 403 (service-side write-access check failed)
-	 *   internal_error          → 500
-	 *
-	 * @param ManualEntityException $exception Source exception.
-	 * @param int $fileId Target file id (used for logging).
-	 *
-	 * @return JSONResponse Structured error body with no PII echo.
-	 */
-	private function mapManualEntityException(ManualEntityException $exception, int $fileId): JSONResponse {
-		$reason = $exception->getReason();
-
-		if ($reason === ManualEntityException::REASON_FORBIDDEN) {
-			return self::manualEntityForbidden();
-		}
-
-		$status = (self::MANUAL_ENTITY_STATUS[$reason] ?? Http::STATUS_INTERNAL_SERVER_ERROR);
-		$this->logger->info(
-			message: '[FileTextController] addManualEntity translated exception',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'fileId' => $fileId, 'reason' => $reason, 'status' => $status]
-		);
-
-		return new JSONResponse(data: ['error' => $reason], statusCode: $status);
-	}//end mapManualEntityException()
-
-	/**
-	 * The 403 of a manual entity the caller may not write to the file.
-	 *
-	 * @return JSONResponse The 403.
-	 */
-	private static function manualEntityForbidden(): JSONResponse {
-		return new JSONResponse(
-			data: [
-				'error' => 'forbidden',
-				'reason' => 'write access to file required',
-			],
-			statusCode: Http::STATUS_FORBIDDEN
-		);
-	}//end manualEntityForbidden()
-
-	/**
-	 * Format the success response body per the proposal.
-	 *
-	 * 201 when one or more matches were found; 200 with a `message`
-	 * field when zero matches were found (catalogue entry was still
-	 * created or reused).
-	 *
-	 * @param ManualEntityResult $result Service-layer result.
-	 *
-	 * @return JSONResponse
-	 */
-	private function formatManualEntityResponse(ManualEntityResult $result): JSONResponse {
-		$body = [
-			'entity' => self::manualEntityPayload(result: $result),
-			'relations' => self::manualRelationsPayload(result: $result),
-			'matchCount' => $result->matchCount,
-			'matchesSkipped' => $result->matchesSkipped,
-		];
-
-		if ($result->matchCount === 0) {
-			$body['message'] = 'Text not found in file. Catalogue entry created (or reused) and is available for use on other files.';
-			return new JSONResponse(data: $body, statusCode: Http::STATUS_OK);
-		}
-
-		return new JSONResponse(data: $body, statusCode: Http::STATUS_CREATED);
-	}//end formatManualEntityResponse()
-
-	/**
-	 * The `entity` of a manual-entity answer: the catalogue entry and whether it was reused.
-	 *
-	 * @param ManualEntityResult $result Service-layer result.
-	 *
-	 * @return array{id: int, uuid: mixed, value: mixed, type: mixed, reused: bool}
-	 */
-	private static function manualEntityPayload(ManualEntityResult $result): array {
-		return [
-			'id' => (int)$result->entity->getId(),
-			'uuid' => $result->entity->getUuid(),
-			'value' => $result->entity->getValue(),
-			'type' => $result->entity->getType(),
-			'reused' => ($result->entityWasNew === false),
-		];
-	}//end manualEntityPayload()
-
-	/**
-	 * The `relations` of a manual-entity answer: one row per match in the file's chunks.
-	 *
-	 * @param ManualEntityResult $result Service-layer result.
-	 *
-	 * @return list<array{id: int, chunkId: mixed, positionStart: mixed, positionEnd: mixed, context: mixed}>
-	 */
-	private static function manualRelationsPayload(ManualEntityResult $result): array {
-		$relations = [];
-		foreach ($result->relations as $relation) {
-			$relations[] = [
-				'id' => (int)$relation->getId(),
-				'chunkId' => $relation->getChunkId(),
-				'positionStart' => $relation->getPositionStart(),
-				'positionEnd' => $relation->getPositionEnd(),
-				'context' => $relation->getContext(),
-			];
-		}
-
-		return $relations;
-	}//end manualRelationsPayload()
 }//end class
