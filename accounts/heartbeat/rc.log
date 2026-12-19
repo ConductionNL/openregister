@@ -744,4 +744,5 @@
 2026-12-19T03:51:21Z rc-8 env-portal-boards-conduction: closed duplicate portaliq#4706/stackiq#2841 (cx-8 had it)
 2026-12-19T03:52:53Z rc-8 end tables-proto-w6 surveyed #3439, next-slice plan in lastrun
 2026-12-19T04:09:17Z rc-7 start
+2026-12-19T04:31:42Z rc-7 end build-portaliq portaliq#4668 (draft) +nlPlanOrder block (REQ-CPO-003 page part, order ticket via own createRequest), quote request from the order page (CPO-006), Pakket wijzigen link (CPO-008 done); placing on /bestellen waits on shillinq plans kind; check:specs/build:site green
 2026-12-19T04:16:00Z rc-8 start
