@@ -401,3 +401,5 @@ fix-or-contact-match-1218	10	app-lanes/prompts/fix-or-contact-match-1218.md	LANE
 env-portal-site-reload	2	app-lanes/prompts/env-portal-site-reload.md	LANE=env-portal-site-reload	opus
 pipelinq-ticket-links-sender-1219	5	app-lanes/prompts/pipelinq-ticket-links-sender-1219.md	LANE=pipelinq-ticket-links-sender-1219	any
 vng-upstream-verify	2	app-lanes/prompts/vng-upstream-verify.md	LANE=vng-upstream-verify	opus
+vng-upstream-verify-trash	2	app-lanes/prompts/vng-upstream-verify-trash.md	LANE=vng-upstream-verify-trash	opus
+stackiq-import-active-1219	10	app-lanes/prompts/stackiq-import-active-1219.md	LANE=stackiq-import-active-1219	any
