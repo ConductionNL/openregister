@@ -24663,3 +24663,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T12:51:41Z or-unit-U10 HALTED (13 Dec halt, no WORKER= in routine trig_01HhrnBziaKXudLVxrCfPHQJ; nothing unpushed, no leases held, no new work)
 - 2026-12-19T12:52:25Z app-filinq (pool cx-1) NOTE filinq#2948 (coverage, -> feature/test-coverage) is ready to merge; auto mode refused the worker's self-merge. filinq#2947 (main, non-draft) is ready.
 - 2026-12-19T12:53:12Z app-launchpad (pool cx-8) READY launchpad#4504 2a643586 into feature/test-coverage (7 admin-roles scenarios linked to RoleServiceTest, run green; spec-only; merge commit please)
+- 2026-12-19T12:54:11Z cov-newman-n1 HALTED (13 Dec halt, no WORKER= in routine 'cloud lane cov-newman-n1 :53 (opus, reine)' trig_01EfjVSVonri7ngGjCmjkfHA; repeat of 09:53Z/10:54Z/11:54Z; nothing unpushed, no leases held, no new work; this routine still fires hourly, pause it)
