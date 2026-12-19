@@ -60,3 +60,4 @@
 - 2026-12-19T16:04:57Z rc-1 run-end 39m reason:other: both lanes gave what fit; hermiq gate-122 down to units needing a larger dispatchToFacade split and four clone extractions, pushed cap for PR #2479 reached (6 pushes), written up in accounts/app-state/hermiq.md lanes:app-planninq,app-hermiq
 2026-12-19T16:27:35Z rc-1 start
 2026-12-19T16:28:17Z rc-1 end app-planninq goals 3,4 clear, 17 stack-bound scenarios left; taking app-hermiq
+2026-12-19T16:50:46Z rc-1 end app-hermiq gate-122 7->0 on #2479 (5b785347), waits CI
