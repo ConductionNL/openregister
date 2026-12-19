@@ -1087,3 +1087,12 @@
 2026-12-19T04:32:59Z cx-2 start
 2026-12-19T04:33:30Z cx-2 end red-pr-a fixed 0, closed 0, withdrawn 0 (nothing held)
 2026-12-19T04:40:06Z cx-3 start
+2026-12-19T04:47:19Z cx-4 start
+2026-12-19T04:52:55Z cx-6 start
+2026-12-19T04:53:58Z cx-5 start
+2026-12-19T04:55:27Z cx-6 end merge-c thematiq#3557 resolved, decidiq#3069 re-run
+2026-12-19T04:56:43Z cx-5 end merge-a no conflicting PRs in openregister/nextcloud-vue/hermiq/integriq; hermiq#2469 +3f4c256e fixes its 2 risky PHPUnit tests (AgentShape @uses)
+2026-12-19T04:57:16Z cx-5 end red-pr-c red-pr-c fixed 0, closed 0, withdrawn 0 (no held PRs in REPOS)
+2026-12-19T04:57:30Z cx-6 end merge-b dossiq#10034 resolved
+2026-12-19T05:00:02Z cx-6 end tables-proto-w2 #3422 server-side column filters 17b6329
+2026-12-19T05:02:17Z cx-1 end tables-proto-w6 #3439+#3440 done, #3441 partial (PRs 99,110,112)

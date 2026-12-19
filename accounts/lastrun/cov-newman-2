@@ -1,1 +1,1 @@
-2026-12-18T12:47:26Z jc-1 keepiq checked: 7 collections run on sqlite/php -S stack, 0 failures except 3 serviceworker.js 404 asserts (php -S serves the static file, sandbox artefact); dossiq, planninq not started
+2026-12-19T05:02:29Z rc-6 cov-newman-2: finished, remaining items blocked by infrastructure

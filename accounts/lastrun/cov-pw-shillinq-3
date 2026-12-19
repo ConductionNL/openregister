@@ -1,1 +1,1 @@
-2026-12-18T13:21:34Z jc-6 shillinq#4033 merged into feature/test-coverage: 4 presence-only e2e tests (group cash position, reserves overview, capped pivot, Corporate tax tab) now assert outcomes, mutation-checked; gate-19 presence-only 5 -> 2. Stack tips: NC35 stack ~10 min, serve :8095, Chromium wants 1259 symlinks (not 1255) in PLAYWRIGHT_BROWSERS_PATH; repo clone lives in /home/user/shillinq
+2026-12-19T04:57:24Z rc-1 shillinq#4035 +dashboard drill-down e2e, index blank-rows finding

@@ -1,1 +1,1 @@
-2026-12-19T04:11:51Z cx-3 #3466 partial: applications twins for all 20 context routes (9306f12, ApplicationRouteAliasesTest), draft ConductionNL/tables#108; next: deprecation, frontend routes, capabilities
+2026-12-19T04:46:34Z rc-7 #3466 partial: live check of both route forms (owner 200, no-access 404, same record), no code; left: deprecation, frontend routes, capabilities, read-only reader; draft ConductionNL/tables#108
