@@ -1519,21 +1519,25 @@ Because references are read without the session's scope, `ReferenceTenantGuard` 
 - **WHEN** the case is saved
 - **THEN** `@ref.caseType` MUST be `null`
 - **AND** none of the case type's data MUST reach the case
+- @e2e exclude covered by tests/Unit/Service/Calculation/ReferenceResolverTest.php::testACrossTenantReferenceIsRefused (phpunit)
 
 #### Scenario: A parent organisation's object is admitted
 - **GIVEN** a case in organisation A whose case type sits in A's parent organisation
 - **WHEN** the case is saved
 - **THEN** `@ref.caseType` MUST hold the case type
+- @e2e exclude covered by tests/Unit/Service/Calculation/ReferenceResolverTest.php::testAParentOrganisationsReferenceResolves (phpunit)
 
 #### Scenario: Shared master data is admitted
 - **GIVEN** a case type in organisation H, on a schema H shares with organisation A
 - **WHEN** a case in A that points at it is saved
 - **THEN** `@ref.caseType` MUST hold the case type
+- @e2e exclude covered by tests/Unit/Service/Calculation/ReferenceResolverTest.php::testASharedMasterDataReferenceResolves (phpunit)
 
 #### Scenario: An org-less object is admitted from any tenant
 - **GIVEN** a referenced object with no organisation
 - **WHEN** an object in any organisation that points at it is saved
 - **THEN** the reference MUST resolve
+- @e2e exclude covered by tests/Unit/Service/Calculation/ReferenceResolverTest.php::testAnOrglessReferenceResolves (phpunit)
 
 ### Requirement: A calculation never writes null over a stored value because a reference could not be resolved
 A reference is unresolved when it had something to resolve (a filled foreign key, or a lookup that matched rows) and still resolved empty: the target is missing, outside the tenant, or the read failed. A materialised calculation that reads an unresolved reference MUST NOT be evaluated on that save. The stored value MUST stay, and the rule run log MUST record an `error` verdict naming the reference. Calculations that do not read the unresolved reference MUST run as usual. The temporal sweep MUST NOT count such a calculation as changed.
