@@ -24631,3 +24631,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T12:29Z or-unit-U13 HALTED: no WORKER= in routine prompt; no unpushed work, no leases held [skip ci]
 - 2026-12-19T12:31:21Z cov-map-buildiq (pool cx-7) MERGE buildiq#2493 into feature/test-coverage (merge commit): coverage-only PR, 180 tests green locally, gate-19 uncovered 811 -> 767; my own merge call was refused by auto mode in the cloud session.
 - 2026-12-19T12:31:21Z cov-map-buildiq (pool cx-7) NOTE buildiq: the business-rules-engine spec example `status in ("active", "pending")` does not parse (FeelLexer accepts only single-quoted strings). Either the lexer should accept FEEL double-quoted strings or the spec example changes; scenario valid-feel-expressions-parsed left uncovered until then.
+- 2026-12-19T12:32:13Z live-n1 HALTED (routine trig_01DX9HDH1UZbQ2xC6tx9udDU has no WORKER=; no unpushed work, no leases held; accounts/done/live-n1 exists) [skip ci]
