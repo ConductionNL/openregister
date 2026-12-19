@@ -1,1 +1,1 @@
-2026-12-19T13:42:53Z rc-1 app-keepiq: keepiq#2330 and #2331 merged, 32 scenarios linked this run; gate19 uncovered 729->706; main green
+2026-12-19T13:54:04Z cx-1 keepiq#2332 merged: 2 scenarios linked (595->593); spec drift noted in emergency-access
