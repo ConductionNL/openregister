@@ -117,6 +117,19 @@ From accounts/build-blockers.md (lane build-blockers, pool rn-8, 2026-12-19T10:4
 - 2026-12-19T15:12:37Z DONE: pre-pool routine 'cloud unit lane U11 complexity :11 (opus)' trig_01TLW5ATbh9VDpDqbs2Tks1p (reine, :11) paused by its own halted run. [skip ci]
 - 2026-12-19T15:24:26Z DONE: pre-pool routine 'cloud unit lane U12 interfacing :23 (opus)' trig_01JAi2TRkn8nHSVjB36BCXHa (reine, :23) paused by its own halted run (answers the 2026-12-19T14:24:12Z COORDINATOR-QUEUE line). [skip ci]
 
+## hub-jira-scrub-github-writer-1219
+PR ConductionNL/jira-migration#3 (private repo, no CI): scrubber, GitHub writer (dry run only) and `importer dump --since`. Nothing has been posted. To finish:
+1. Review and merge #3.
+2. Incremental dump from the laptop (the dump stops on 24 Aug):
+   `cd ~/jira-migration && . ~/.jira-migration.env && python3 -m importer dump --since 2026-08-24`
+   It stops at once if `/myself` does not return your account (an expired token answers 404, not 401).
+3. Re-scrub and re-run the dry run (also after merging the incremental issues into raw/):
+   `python3 -m scrubber && python3 -m writer`. It prints the report's sha256.
+4. Go through `reports/scrub-review.csv` (408 held issues, 1552 hits, mostly client names in public repos). Copy the rows you accept into `reports/scrub-approved.csv` with columns `issue_key,fingerprint,approved` and `approved=yes`. Rotate whatever is on `reports/rotation-list.md` (9 gitleaks hits: screenshot/Google share keys, 1 password, 36 high-entropy tokens, mostly Google Docs share links).
+5. Create the private repo `ConductionNL/internal-issues` for the 673 `github_private` issues (or pass `--private-repo`).
+6. Rerun `python3 -m writer`, approve `reports/github-dryrun.md`, then:
+   `GITHUB_TOKEN=<token> python3 -m writer --live --approved-report <sha256 printed by the dry run>`
+   It refuses if anything changed since the approved report, and is safe to rerun (SQLite progress, 1,500 requests an hour).
 ## hub-keepiq-passwork-finish-1219
 Two steps of the Passwork → keepiq move need your real Passwork; the lane cannot do them (no credentials, by design).
 

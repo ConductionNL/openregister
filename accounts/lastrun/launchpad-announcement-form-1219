@@ -1,1 +1,1 @@
-2026-12-19T16:37:03Z cx-8 points 1-3 in launchpad#4511 (default Show until +30d, reason next to disabled Publish, Confirm before optional, Preview as via new /api/announcements/people). Point 4 (multi-category) NOT done: next run continues on a new branch after #4511 merges
+2026-12-19T16:56:15Z cx-1 waiting: #4511 CI in progress, green so far; point 4 after merge

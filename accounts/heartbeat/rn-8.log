@@ -9,3 +9,5 @@
 2026-12-19T14:48:22Z rn-8 end app-portaliq green:#4730 pending merge (green) scenarios:covered 1291->1281 perf:0 sig:0
 - 2026-12-19T14:48:22Z rn-8 run-end 26m reason:other: two app lanes worked (shillinq: main green, found orphaned services, reverted own tags; portaliq: 10 scenarios tagged, #4729 merged). Exact title matching for portaliq is exhausted and writing new tests from scratch needs a fresh run with room in context; the earlier run-end line at 19m was premature, this one replaces it lanes:app-shillinq,app-portaliq
 2026-12-19T16:22:39Z rn-8 start
+2026-12-19T16:56:25Z rn-8 end hub-keepiq-passwork-finish-1219 keepiq#2338 draft: admin section + sync dialog + origin marker + docs + 2 run bugs fixed; integriq#4913 ready; Playwright left
+- 2026-12-19T16:56:51Z rn-8 run-end 35m reason:other: hub lane pushed to a natural stop (keepiq#2338 draft with 1.2/4.2/4.3/5.1, integriq#4913 ready); its last step (4.2 Playwright) needs a full NC stack build that does not fit the ~10 min left, the other free priority-1 lanes are large hub builds, app-buildiq (checked) is leased by rc-2 lanes:hub-keepiq-passwork-finish-1219
