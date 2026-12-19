@@ -25326,3 +25326,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T22:54Z or-unit-U15 HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
 - 2026-12-19T22:58Z or-mod-lander HALTED: no WORKER= in routine prompt, nothing unpushed, no leases held [skip ci]
 - 2026-12-19T22:59:22Z cx-1 run-end 34m reason:other: 5 lanes worked (2 PRs: stackiq#2870, hermiq#2483, both non-draft into feature/performance; perf-larpinq and perf-planninq had nothing left but waiting merges; app-humaniq goal 1 checked); the ~10 minutes left are too short for a humaniq coverage batch on a fresh composer setup lanes:perf-stackiq,perf-larpinq,perf-hermiq,perf-planninq,app-humaniq
+- 2026-12-19T23:04:18Z conduction-boards-gap-1217 (pool cx-3) READY portaliq#4753 now ca424251 (supersedes 9426eb1e; + figure cards' look by tokens; measured PtHome 12/4 -> 10/3, PtHomeMkb 12/4 -> 12/3). Stacked on #4751: merge after/with it.
