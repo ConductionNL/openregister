@@ -1,1 +1,1 @@
-2026-12-19T16:54:39Z rc-8 coverage 597->523 on keepiq#2339; fix keepiq#2340 (application vault listing) to main
+2026-12-19T17:31:45Z rc-7 main green confirmed; diagnosed two-instances red on PRs (CnDialog shell left open over Show), notes in app-state
