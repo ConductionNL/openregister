@@ -28,3 +28,4 @@
 2026-12-19T12:15:02Z rn-7 start
 2026-12-19T12:46:30Z rn-3 start
 2026-12-19T12:56:44Z rn-3 end app-planninq green:no (OR enable on NC32/33, newman budgets) scenarios:covered 4 perf:0 sig:0
+2026-12-19T12:55:16Z rn-7 end main-green-openregister RegisterMapper under ECL on #16444 (17c698a8)
