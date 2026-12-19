@@ -1,1 +1,1 @@
-2026-12-19T15:16:28Z rn-5 (rn) merged opencatalogi#3800 (1 scenario, 128->127); remaining coverage is UI only; vue-duplication plan in app-state
+2026-12-19T16:28:58Z rc-5 app-opencatalogi: #3801 css dedup, #3802 coverage 127->112
