@@ -22,3 +22,5 @@
 - 2026-12-19T22:34:04Z dd-2 run-end 13m (sandbox clock; real wall time was longer) reason:context-full lanes:perf-thematiq,app-thematiq
 2026-12-19T22:34:54Z dd-4 start
 - 2026-12-19T22:37:41Z dd-1 NOTE the run-end line above was premature (wall clock 23m); run continues with hub-github-dossiq-twoway-sync-1219
+2026-12-19T22:47:10Z dd-1 end hub-github-dossiq-twoway-sync-1219 integriq#4922 4.4 ticked
+- 2026-12-19T22:47:10Z dd-1 run-end 33m reason:other: ~45 min used (composer install timeout ate 8 min); supersedes the premature 23m line lanes:perf-nextcloud-vue,hub-github-dossiq-twoway-sync-1219
