@@ -1232,6 +1232,7 @@
 2026-12-19T08:07:13Z cx-2 run end: openregister#16438 ECL 20->15 (5 classes, fe42f679); buildiq new floor red logged; pipelinq#5356 schema-l10n + risky fixed (daa14232); red-pr-a/c nothing held; no leases held
 2026-12-19T08:10:25Z cx-7 start
 2026-12-19T08:11:49Z cx-7 end coordinator reopened main-green-portaliq, no queue items
+2026-12-19T08:22:15Z cx-7 end HEXWAVE-FADE #3606 CI green, waits on merge
 2026-12-19T08:12:43Z cx-3 end main-green-stackiq finished (main green, phpmd 0, hydra full rc 0, unit OK)
 2026-12-19T08:13:35Z cx-3 end main-green-portaliq triaged: main red since #4714, phpmd 3 findings, plan logged
 2026-12-19T08:14:20Z cx-4 end build-officeeu-set READY thematiq#3597 8e3b4988 sidebar product tile
@@ -1239,4 +1240,33 @@
 2026-12-19T08:15:09Z cx-4 end main-green-filinq waits on filinq#2944 merge (all green)
 2026-12-19T08:16:46Z cx-5 end main-green-decidiq verified main+#3069 green locally; waits on merge of decidiq#3069
 2026-12-19T08:16:56Z cx-3 end main-green-portaliq portaliq#4717 ready (phpmd red from #4714 fixed)
+2026-12-19T08:22:10Z cx-5 end main-green-buildiq floor fix pushed to buildiq#2482
 2026-12-19T08:17:31Z cx-3 run end: 3 lanes (portaliq#4716 ready, main-green-stackiq finished, portaliq#4717 ready); buildiq lease lost to cx-5
+2026-12-19T08:25:51Z cx-1 start
+2026-12-19T08:27:42Z cx-1 end env-sweep-shared-r1 re-ran pipelinq#5362 failed jobs (pre-#1116 floor red)
+2026-12-19T08:38:38Z cx-1 end vng-upstream-verify finished archiefmeta#24 (draft), live proof green
+2026-12-19T08:32:51Z cx-2 start
+2026-12-19T08:34:31Z cx-2 end integriq-n1 done: all INTEGRIQ-FIXES batches on main
+2026-12-19T08:33:48Z cx-4 end main-green-openregister #16438 15744293b ObjectOwnershipService child reads split out
+2026-12-19T08:33:48Z cx-4 run end: build-officeeu-set READY thematiq#3597 (sidebar product tile); main-green-filinq waits #2944 merge (all green); main-green-dossiq lease lost to cx-8; main-green-openregister #16438 ECL step; no leases held
+2026-12-19T08:35:08Z cx-2 end red-pr-a fixed 0, closed 0, withdrawn 0 (nothing held)
+2026-12-19T08:35:08Z cx-2 end red-pr-c fixed 0, closed 0, withdrawn 0 (nothing held)
+2026-12-19T08:35:06Z cx-5 end env-portal-boards-conduction reporterName fix on pipelinq#5361
+2026-12-19T08:40:03Z cx-3 start
+2026-12-19T08:39:56Z cx-1 end red-pr-b fixed 0, closed 0, withdrawn 0
+2026-12-19T08:39:53Z cx-6 end conduction-boards-gap-1217 portal title 32px fix: thematiq#3600 + portaliq#4719 READY (board->live direction; wrong-way drafts closed)
+2026-12-19T08:40:09Z cx-7 end env-portal-boards-commonground portaliq#4711 CI reds fixed (77b45f50)
+2026-12-19T08:44:11Z cx-1 end env-portal-boards-conduction audit only; Je team needs data decision (QUESTION)
+2026-12-19T08:43:20Z cx-8 end main-green-dossiq merged main into dossiq#10034 for a CI rerun with the gate-7 trait fix (gate 7 0 locally)
+2026-12-19T08:44:06Z cx-8 end env-portal-boards-commonground checked #4711: open-tickets filter already present, no push
+2026-12-19T08:44:42Z cx-8 end run: prio-10 lanes still blocked on their waits (OR main phpmd/psalm red; keepiq/ovf nothing buildable); <15 min left, too short for a tables-proto slice
+2026-12-19T08:45:12Z cx-4 end build-officeeu-set thematiq#3597 merged, lane FINISHED
+2026-12-19T08:46:56Z cx-4 start
+2026-12-19T08:47:28Z cx-1 end tables-proto-w10 #3468 open rule 53bf71f (draft #94)
+2026-12-19T08:52:42Z cx-2 end main-green-openregister #16438 40250905 ObjectOwnershipService ECL 1350->1152
+2026-12-19T08:53:04Z cx-6 start
+2026-12-19T08:53:12Z cx-7 end HEXWAVE-FADE pins thematiq#3601 launchpad#4495
+2026-12-19T08:53:12Z cx-7 run end: coordinator (reopened main-green-portaliq), HEXWAVE-FADE (#3606 green, pins thematiq#3601 launchpad#4495), env-portal-boards-commonground (portaliq#4711 CI reds fixed)
+2026-12-19T08:53:53Z cx-5 start
+2026-12-19T08:54:06Z cx-2 end thematiq-css-consolidation #3572 merged; forms slice planned in queue, no code
+2026-12-19T08:54:06Z cx-2 run end: integriq-n1 done (all batches on main); red-pr-a/c nothing held; openregister#16438 40250905 ObjectOwnershipService ECL 1350->1152; thematiq-css-consolidation unblocked (#3572 merged), forms slice planned; no leases held
