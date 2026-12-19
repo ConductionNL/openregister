@@ -1540,3 +1540,5 @@
 - 2026-12-19T17:19:55Z cx-6 CORRECTION: the run-end line above was written early (clock misread); run continues on app-humaniq
 2026-12-19T17:22:30Z cx-5 end conduction-boards-gap-1217 READY portaliq#4742 thematiq#3627, PtTickets 12/7->12/5
 - 2026-12-19T17:22:30Z cx-5 run-end 28m reason:other: lane slice done at 28m; next slice (portal lede size token) needs a style-source probe that does not fit the minutes left, notes for it written lanes:conduction-boards-gap-1217
+2026-12-19T17:29:45Z cx-5 end conduction-boards-gap-1217 (2nd pass) lede tokens portaliq#4742 thematiq#3627 READY
+- 2026-12-19T17:29:45Z cx-5 run-end 36m reason:other: two passes of conduction-boards-gap-1217 done and pushed; the earlier 28m run-end line was premature (I re-took the lane after it); stopping at 36m because the next slice (titleY: own-area top spacing in portaliq + two set values, then overlay rebuild and measure) needs ~15 min lanes:conduction-boards-gap-1217
