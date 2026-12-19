@@ -10,3 +10,7 @@
 ## 2026-12-19 rn-6 (13:21-13:28Z)
 - PR larpinq#1389 (feature/cov-larpinq-rn6-1219 -> feature/test-coverage, non-draft): 12 scenarios linked to the PHPUnit tests that assert them (rpg-system 9: unique-holder guard, prerequisites, XP budget; skill-requirement-enforcement 3). Every cited test ran green (260 tests). Gate-19 uncovered on the base branch 147 -> 135; rn-2's #1388 (26 scenarios) is a separate open PR, so the two overlap on nothing but add up once both merge.
 - Next: rpg-system rest (lock an item, revert a skill, rpg-system modes, unique condition spec text is stale: says "not enforced by backend" while UniqueHolderListener enforces it), larpinq-adopt-or-abstractions, setting-management (6), user-settings (2), portal-contribution (2), player-care-details (2), platform-baseline (2), rulebook (2), skill-requirement-enforcement UI ones (modal, server rejection need Playwright).
+
+## 2026-12-19 rn-2 (13:41-14:1xZ)
+- PR larpinq#1390 (feature/cov-larpinq-rn2b-1219 -> feature/test-coverage, non-draft): 6 scenarios linked to PHPUnit tests (rpg-system 5, rulebook 1); gate-19 uncovered on base 146 -> 140. Mutation checked on UniqueHolderVeto.
+- Next: setting-management UI ones need Playwright; null-effect-in-array and effect-with-both-abilities-and-statId need a new unit test in EffectApplierGoldenTest (mixed `["id", null, "id"]`); platform-baseline, portal-contribution, player-care-details not looked at beyond reading the scenarios (licence one could be a unit test reading info.xml/publiccode.yml/LICENSE).
