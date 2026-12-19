@@ -1643,3 +1643,4 @@
 - 2026-12-19T20:43:26Z cx-7 run-end 35m reason:other: stopped after the quick exact-title matches in three specs ran out and notes were written; remaining scenarios need new integration-level tests or spec decisions lanes:app-openregister
 2026-12-19T20:46:54Z cx-4 start
 2026-12-19T20:52:22Z cx-8 end app-buildiq green:yes scenarios:covered 1203->1302 (uncovered 310->211, #2520) perf:0 done sig:0 units
+2026-12-19T20:53:03Z cx-6 start
