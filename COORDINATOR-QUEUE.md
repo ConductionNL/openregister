@@ -25108,3 +25108,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T19:28:26Z app-planninq (pool cx-6) NOTE dossiq case page: planninq-projects panel shows 'Projects: nothing linked' although the leaf's scoped read returns the linked project (details in accounts/app-state/planninq.md) (unconfirmed: an API-created link did render; may be caching after the UI create)
 - 2026-12-19T19:29Z or-unit-U13 HALTED: 13 Dec halt still in wave7/UNIT-LANE.md, no WORKER= in routine trig_01ShqfsvLs1u9EZ5kyPeM8nG; no unpushed work, no leases held [skip ci]
 - 2026-12-19T19:30Z or-unit-U13 HALTED: no WORKER= in routine prompt, no work or leases held [skip ci]
+- 2026-12-19T19:31:57Z live-n1 HALTED (routine trig_01DX9HDH1UZbQ2xC6tx9udDU has no WORKER=; no unpushed work, no leases held; accounts/done/live-n1 exists) [skip ci]
