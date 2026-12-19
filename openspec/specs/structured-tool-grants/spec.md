@@ -102,6 +102,7 @@ a constraint widens a grant from one flow to every flow.
 - **WHEN** the grants are stored and read back
 - **THEN** both entries are present under that action, each with its own constraint
 - **AND** neither constraint has been dropped or merged into the other
+- @e2e exclude covered by tests/Unit/Service/Capability/ToolGrantSetTest.php::testTwoConstrainedGrantsForOneToolBothSurvive (phpunit)
 
 ### Requirement: The legacy string shape is still accepted, and is not silently rewritten
 

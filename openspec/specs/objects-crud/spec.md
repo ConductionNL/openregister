@@ -356,6 +356,7 @@ since the caller read it.
 - **GIVEN** a caller whose write touches only `summary` and a concurrent write that changed `status`
 - **WHEN** the caller's write is refused for the version mismatch
 - **THEN** `status` is not listed as a conflicting property of that write
+- @e2e exclude covered by tests/Unit/Service/Object/ConflictReportTest.php::testAnUntouchedPropertyIsNotAConflict (phpunit)
 
 #### Scenario: the refusal names who changed it
 
@@ -376,6 +377,7 @@ conflicting with no values attached.
 - **WHEN** the caller's write is refused
 - **THEN** the property is named as conflicting
 - **AND** no sent, read or stored value is present for it
+- @e2e exclude covered by tests/Unit/Service/Object/ConflictReportTest.php::testARestrictedPropertyConflictsWithoutShowingItself (phpunit)
 
 ### Requirement: Every write path asserts the expected version (REQ-CSO-003)
 

@@ -182,6 +182,7 @@ to the audit trail of both organisations under one correlation.
 - **GIVEN** a body whose property names unit A and whose `@self.organisation` names unit B
 - **WHEN** it is saved
 - **THEN** the response is 422 naming both values
+- @e2e exclude covered by tests/Unit/Service/Organisation/OrganisationFromPropertyTest.php::testAContradictingSelfOrganisationIsRefused (phpunit)
 
 #### Scenario: an empty property is filled
 

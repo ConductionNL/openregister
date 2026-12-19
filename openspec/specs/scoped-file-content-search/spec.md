@@ -31,6 +31,7 @@ databases the match SHALL be an unranked substring match.
 - **GIVEN** file 13 does not resolve in the user's folder
 - **WHEN** an app lists file 13 in the search
 - **THEN** file 13 is neither searched nor named as unextracted
+- @e2e exclude covered by tests/Unit/Service/File/ScopedContentSearchServiceTest.php::testAFileTheUserCannotReadIsNeverSearched (phpunit)
 
 #### Scenario: files without extracted text are named
 

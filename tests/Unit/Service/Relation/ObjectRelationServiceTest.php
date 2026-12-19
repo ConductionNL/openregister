@@ -217,6 +217,8 @@ class ObjectRelationServiceTest extends TestCase {
 	 * would pass on a child that never inherited anything.
 	 *
 	 * @spec openspec/specs/referential-integrity/spec.md
+	 *
+	 * @spec openspec/specs/referential-integrity/spec.md#requirement-a-split-keeps-its-provenance-and-a-relation-may-declare-inheritance-req-rti-003
 	 */
 	public function testReclassifyingTheParentDoesNotReclassifyTheChild(): void {
 		$parent = $this->object('uuid-parent', ['classificatie' => 'intern']);

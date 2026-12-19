@@ -23,6 +23,7 @@ invalid language tag, with a 400 that names the property and the key.
 - **GIVEN** an administrator saving `x-error-messages` with the key `colour`
 - **WHEN** the schema is saved
 - **THEN** the response is 400 and names `postcode` and `colour`
+- @e2e exclude covered by tests/Unit/Service/Schemas/ErrorMessagesDeclarationTest.php::testAnUnsupportedKeywordIsRefused (phpunit)
 
 ### Requirement: A failed rule returns the declared message in the request language
 

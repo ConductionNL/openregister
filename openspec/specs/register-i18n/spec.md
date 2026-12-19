@@ -753,6 +753,7 @@ columns SHALL keep ordering on their stored column.
 - **AND** rows whose titles are stored as `{"nl": "Cultuursubsidie"}`, `"College-besluit"`, `{"nl": "Woo-verzoek"}` and `"Toezichtzaak Milieu"`
 - **WHEN** a client searches with `_order={"title":"asc"}`
 - **THEN** the rows come back as College-besluit, Cultuursubsidie, Toezichtzaak Milieu, Woo-verzoek
+- @e2e exclude covered by tests/Unit/Db/MagicSearchHandlerTranslatableSortTest.php::testMixedPlainAndLanguageMapTitlesSortAsOneList (phpunit)
 
 #### Scenario: the accepted language decides the order
 

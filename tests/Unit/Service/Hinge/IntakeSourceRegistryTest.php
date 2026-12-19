@@ -92,6 +92,9 @@ final class IntakeSourceRegistryTest extends TestCase {
 		$this->assertSame(['postbus-1', 'postbus-2'], array_column($polled, 'slug'));
 	}
 
+	/**
+	 * @spec openspec/specs/linked-entity-types/spec.md#requirement-an-intake-source-is-an-administered-object-req-ohc-005
+	 */
 	public function testASourceIsSwitchedOffWithoutBeingDeleted(): void {
 		$capture = [];
 		$registry = $this->registry(

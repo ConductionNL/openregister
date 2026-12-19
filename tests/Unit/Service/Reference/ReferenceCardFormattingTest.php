@@ -220,6 +220,8 @@ final class ReferenceCardFormattingTest extends TestCase {
 	 * rich object, and the first properties it fills.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
 	 */
 	public function testAnUndeclaredSchemaIsDullNotWrong(): void {
 		$this->serve(objectData: $this->pand(), card: null);

@@ -147,6 +147,9 @@ class ViewBackedTypeTest extends TestCase {
 		$this->assertTrue($source['readOnly']);
 	}//end testTheSchemaDeclaresAViewAsItsReadOnlySource()
 
+	/**
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-req-qtype-001-a-saved-view-can-back-a-read-only-record-type
+	 */
 	public function testTheTypeListsWhatTheQueryFinds(): void {
 		$magic = $this->createMock(MagicMapper::class);
 		$permit = new ObjectEntity();

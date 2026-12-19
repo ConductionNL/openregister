@@ -42,6 +42,7 @@ property. It SHALL NOT introduce a membership model of its own.
 - **GIVEN** an object whose owning-team property names a team
 - **WHEN** the provider is asked whether it belongs to that team
 - **THEN** it answers yes, and no for any other team
+- @e2e exclude covered by tests/Unit/Reference/ObjectTeamResourceProviderTest.php::testBelongingIsReadFromTheProperty (phpunit)
 
 #### Scenario: access is unchanged by belonging
 

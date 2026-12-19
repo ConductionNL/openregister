@@ -60,6 +60,7 @@ map, so a page renders its tab badges without a call per tab.
 - **GIVEN** an object with two unread files and one unread message for this user
 - **WHEN** the object is read
 - **THEN** the response carries counts of 2 for files and 1 for messages
+- @e2e exclude covered by tests/Unit/Service/Interaction/ReadStateServiceTest.php::testTheTabsBadgeFromOneRead (phpunit)
 
 ### Requirement: Opening a record's page marks it read and badges its tabs (REQ-ORS-005)
 

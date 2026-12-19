@@ -159,6 +159,8 @@ class ToolGrantSetTest extends TestCase {
 	 * also legal (it means "every target") and must not displace it either.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/structured-tool-grants/spec.md#requirement-tool-grants-are-a-structure-in-the-domain-and-a-list-in-storage
 	 */
 	public function testTwoConstrainedGrantsForOneToolBothSurvive(): void {
 		$set = ToolGrantSet::fromStored([

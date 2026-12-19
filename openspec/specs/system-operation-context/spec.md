@@ -58,15 +58,18 @@ an outer one opened.
 - **GIVEN** a declared write that returns normally
 - **WHEN** it has returned
 - **THEN** no system-operation scope SHALL be active
+- @e2e exclude covered by tests/Unit/Service/SystemOperationContextAssertTest.php::testTheScopeClosesWhenTheWriteIsDone (phpunit)
 
 #### Scenario: the scope closes when the write throws
 
 - **GIVEN** a declared write whose operation throws
 - **WHEN** the exception has left the call
 - **THEN** no system-operation scope SHALL be active
+- @e2e exclude covered by tests/Unit/Service/SystemOperationContextAssertTest.php::testTheScopeClosesWhenTheWriteThrows (phpunit)
 
 #### Scenario: declared writes nest
 
 - **GIVEN** a declared write that performs another declared write
 - **WHEN** the inner one has returned
 - **THEN** the outer scope SHALL still be active
+- @e2e exclude covered by tests/Unit/Service/SystemOperationContextAssertTest.php::testDeclaredWritesNest (phpunit)

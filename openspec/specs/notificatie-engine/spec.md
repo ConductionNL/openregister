@@ -1423,6 +1423,7 @@ SHALL be markable read as a whole.
 - **WHEN** the user archives it
 - **THEN** it leaves the list, its read state stays unread
 - **AND** the archive is visible on the notification
+- @e2e exclude covered by tests/Unit/Notifications/Service/Notification/NotificationClearingServiceTest.php::testArchivingIsNotReading (phpunit)
 
 #### Scenario: the bell is filtered by what a notice is about
 @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job

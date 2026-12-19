@@ -61,6 +61,9 @@ final class JurisdictionPatternSetsTest extends TestCase {
 		return array_map(static fn (array $e): string => $e['type'].':'.$e['value'], $entities);
 	}
 
+	/**
+	 * @spec openspec/specs/pii-entity-detection/spec.md#requirement-enabled-pattern-sets-run-under-every-detection-method
+	 */
 	public function testPresidioDoesNotHideAPlate(): void {
 		$presidio = [self::entity('PERSON', 'Jan de Vries')];
 

@@ -191,6 +191,7 @@ none SHALL render the object's title and its schema name.
 - **GIVEN** a schema declaring no card
 - **WHEN** one of its objects is referenced
 - **THEN** the card shows the object's title and its schema name
+- @e2e exclude covered by tests/Unit/Service/Reference/ReferenceCardFormattingTest.php::testAnUndeclaredSchemaIsDullNotWrong (phpunit)
 
 ## Cross-References
 - `mail-smart-picker` — the generic `ObjectReferenceProvider` this change's abstract base classes reuse and delegate to.

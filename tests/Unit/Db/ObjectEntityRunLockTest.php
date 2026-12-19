@@ -243,6 +243,8 @@ final class ObjectEntityRunLockTest extends TestCase {
 	 * A malformed run lock admits nobody.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#requirement-a-lock-records-whether-a-run-or-a-person-holds-it
 	 */
 	public function testAMalformedRunLockAdmitsNobody(): void {
 		$expiration = (new DateTime())->add(new DateInterval('PT3600S'));

@@ -591,6 +591,7 @@ not hold. Labels SHALL be i18n keys.
 - **GIVEN** a property with `x-openregister-relation: {label: "duplicate of", inverseLabel: "duplicated by", symmetric: true}`
 - **WHEN** the schema is saved
 - **THEN** the save fails with HTTP 422 naming the property
+- @e2e exclude covered by tests/Unit/Service/Relation/RelationAnnotationValidatorTest.php::testASymmetricRelationWithAnInverseLabelIsRefused (phpunit)
 
 #### Scenario: a vocabulary key is shared by two properties
 @e2e exclude a referential-integrity data rule (two properties with one x-openregister-relation-types key resolve to the same label pair) with no screen of its own; asserted by PHPUnit
@@ -646,6 +647,7 @@ relation, and a later change to the parent SHALL NOT change the child.
 - **GIVEN** that child
 - **WHEN** the parent's classification changes
 - **THEN** the child's classification is unchanged
+- @e2e exclude covered by tests/Unit/Service/Relation/ObjectRelationServiceTest.php::testReclassifyingTheParentDoesNotReclassifyTheChild (phpunit)
 
 ### Requirement: An external address and a reference in prose are relation rows (REQ-RTI-004)
 

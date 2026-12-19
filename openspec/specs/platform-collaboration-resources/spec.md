@@ -26,6 +26,7 @@ collections, and the default SHALL be that they may not.
 - **GIVEN** a collection holding an object a user may not read
 - **WHEN** that user opens the collection
 - **THEN** the object is not shown to them
+- @e2e exclude covered by tests/Unit/Collaboration/ObjectResourceProviderTest.php::testACollectionDoesNotWidenAccess (phpunit)
 
 #### Scenario: reference data stays out
 
@@ -51,3 +52,4 @@ members of those collections that the reader may access.
 - **GIVEN** a user who may read but not update an object
 - **WHEN** they remove it from a collection
 - **THEN** the removal is refused
+- @e2e exclude covered by tests/Unit/Collaboration/ObjectMembershipTest.php::testAReaderWithoutUpdateRightsCannotChangeMembership (phpunit)

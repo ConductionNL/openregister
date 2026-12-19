@@ -221,6 +221,8 @@ class OrganisationObjectSourceWriteTest extends TestCase {
 	 * then collides with.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/organisation-projection/spec.md#requirement-an-organisation-can-be-created-through-the-projection-req-orp-104
 	 */
 	public function testACreateWithoutANameIsRefused(): void {
 		$this->actingUser();
@@ -319,6 +321,8 @@ class OrganisationObjectSourceWriteTest extends TestCase {
 	 * record the caller never addressed, and nothing in the response would say so.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/organisation-projection/spec.md#requirement-only-an-organisations-administrator-may-write-it-req-orp-105
 	 */
 	public function testAWriteOnAMergedAwayOrganisationIsRefused(): void {
 		$this->actingUser();

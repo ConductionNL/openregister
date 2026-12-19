@@ -121,6 +121,7 @@ created with, and the capability would reach fresh installs only.
 
 - **WHEN** an object is created on `nc-organisation` with no name, or an empty one
 - **THEN** the create is refused.
+- @e2e exclude covered by tests/Unit/Service/ObjectSource/OrganisationObjectSourceWriteTest.php::testACreateWithoutANameIsRefused (phpunit)
 
 #### Scenario: An already-seeded schema is flipped, not skipped
 
@@ -157,6 +158,7 @@ refused.
 - **GIVEN** an organisation that was merged into another
 - **WHEN** it is updated by its own uuid
 - **THEN** the write is refused rather than applied to the survivor.
+- @e2e exclude covered by tests/Unit/Service/ObjectSource/OrganisationObjectSourceWriteTest.php::testAWriteOnAMergedAwayOrganisationIsRefused (phpunit)
 
 ### Requirement: An organisation cannot be deleted through the projection (REQ-ORP-106)
 

@@ -47,6 +47,7 @@ Each slide SHALL carry `title`: the text of its title or centred-title placehold
 - **GIVEN** a paragraph made of the runs "Water " and "kookt"
 - **WHEN** the deck is extracted
 - **THEN** the body holds the single entry "Water kookt"
+- @e2e exclude covered by tests/Unit/Files/Service/TextExtraction/DocumentExtractorTest.php::testAParagraphSplitIntoRunsIsOneString (phpunit)
 
 ### Requirement: Each slide carries its speaker notes (REQ-PPTX-003)
 
@@ -79,6 +80,7 @@ Each slide SHALL carry `images`: one entry per picture on the slide, in shape or
 - **GIVEN** a slide with a picture named "Blad" whose alt text is "Een blad in de zon", embedded as `../media/image1.png`
 - **WHEN** the deck is extracted
 - **THEN** the slide's `images` is `[{target: "ppt/media/image1.png", external: false, name: "Blad", description: "Een blad in de zon"}]`
+- @e2e exclude covered by tests/Unit/Files/Service/TextExtraction/DocumentExtractorTest.php::testAnEmbeddedPictureIsReferencedByItsPackagePathAndAltText (phpunit)
 
 ### Requirement: A deck that cannot be read degrades to no result (REQ-PPTX-005)
 

@@ -49,6 +49,8 @@ class ErrorMessagesDeclarationTest extends TestCase {
 	 * An unsupported keyword is refused, naming the property and the key.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/schema-validation-messages/spec.md#requirement-a-property-may-declare-its-own-validation-messages
 	 */
 	public function testAnUnsupportedKeywordIsRefused(): void {
 		$this->assertRefused(messages: ['colour' => 'Rood.'], fragments: ['/postcode', 'colour']);

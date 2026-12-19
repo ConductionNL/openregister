@@ -201,6 +201,9 @@ final class PlatformShareRoutingListenerTest extends TestCase {
 		$this->assertNull($this->errorFor(permissions: Constants::PERMISSION_READ | Constants::PERMISSION_UPDATE));
 	}
 
+	/**
+	 * @spec openspec/specs/platform-share-provider/spec.md#requirement-an-object-share-is-a-nextcloud-share-req-psh-001
+	 */
 	public function testAnOptedOutSchemaIsNotOffered(): void {
 		$this->configuration = [];
 

@@ -19,6 +19,7 @@ task-form description.
 - **GIVEN** a task creation payload with `onTimeout: 'explode'`
 - **WHEN** the task is built
 - **THEN** the build is refused with a message naming the value and the vocabulary
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/FlowTimerFactoryTest.php::testAnOutcomeOutsideTheVocabularyIsRefused (phpunit)
 
 #### Scenario: a timeout behaviour with no deadline is refused
 

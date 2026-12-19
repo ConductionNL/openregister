@@ -1272,12 +1272,14 @@ not read the object SHALL NOT be subscribed and SHALL NOT be notified.
 - **GIVEN** a handler naming a colleague in a note
 - **WHEN** the note is saved
 - **THEN** the colleague is notified and is a watcher of the object
+- @e2e exclude covered by tests/Unit/Notifications/Service/Timeline/EntryMentionServiceTest.php::testTheJuristIsPulledInAndStaysIn (phpunit)
 
 #### Scenario: a mention cannot grant access
 
 - **GIVEN** a principal who may not read the object
 - **WHEN** they are named in an entry
 - **THEN** they are neither notified nor subscribed
+- @e2e exclude covered by tests/Unit/Notifications/Service/Timeline/EntryMentionServiceTest.php::testAMentionCannotGrantAccess (phpunit)
 
 ### Requirement: Each claiming app has its own comments entity collection (REQ-PCE-001)
 

@@ -33,6 +33,7 @@ otherwise match. A malformed lock fails closed.
 - **GIVEN** a lock payload with `kind` of `run` and no `runUuid`
 - **WHEN** any caller, run or person, is evaluated against it
 - **THEN** the lock MUST be held against that caller
+- @e2e exclude covered by tests/Unit/Db/ObjectEntityRunLockTest.php::testAMalformedRunLockAdmitsNobody (phpunit)
 
 ### Requirement: Ownership is decided by one predicate
 

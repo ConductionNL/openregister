@@ -54,10 +54,12 @@ malformed record or override entry is skipped.
 - **WHEN** two non-withdrawn sources supply a value for the same attribute, one resolving to `gold` and one to `silver`
 - **THEN** the golden record for that attribute MUST hold the `gold` source's value
 - **AND** the provenance entry for that attribute MUST record `trustTier: gold` and that source's system + update timestamp
+- @e2e exclude covered by tests/Unit/Service/Survivorship/SurvivorshipResolverTest.php::testHigherTierWinsTheAttribute (phpunit)
 
 #### Scenario: Discard-tier value is never selected
 - **WHEN** the only source supplying an attribute resolves to the configured `discardTier`
 - **THEN** that attribute MUST be absent from the golden record
+- @e2e exclude covered by tests/Unit/Service/Survivorship/SurvivorshipResolverTest.php::testDiscardTierValueIsNeverSelected (phpunit)
 
 #### Scenario: Uncontested source populates with the default tier
 - **WHEN** a single source supplies an attribute and no trust row matches its tuple

@@ -163,6 +163,7 @@ terminate on a cyclic relation graph.
 
 - **WHEN** a handover is requested without the cascade
 - **THEN** no child is read and none is moved
+- @e2e exclude covered by tests/Unit/Service/Rbac/ObjectOwnershipServiceTest.php::testTheCascadeIsOffUnlessAskedFor (phpunit)
 
 ### Requirement: A group can hold the special right to manage a record's grants without owning the record (REQ-OWN-007)
 

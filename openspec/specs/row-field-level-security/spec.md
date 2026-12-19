@@ -810,6 +810,7 @@ lists for the current user and state.
 - **GIVEN** a lifecycle whose state `closed` requires `outcome` and an open object without one
 - **WHEN** a user transitions it to `closed`
 - **THEN** the response is 422 naming `outcome` and the object stays `open`
+- @e2e exclude covered by tests/Unit/Listener/StateFieldRuleListenerTest.php::testClosingWithoutAnOutcomeIsRefused (phpunit)
 
 #### Scenario: a closed object's decision is read only for handlers
 

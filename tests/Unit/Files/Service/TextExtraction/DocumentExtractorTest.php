@@ -716,6 +716,8 @@ class DocumentExtractorTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/text-extraction-document/spec.md#requirement-paragraph-text-is-read-once-with-runs-joined-req-docx-003
+	 *
+	 * @spec openspec/specs/text-extraction-presentation/spec.md#requirement-each-slide-carries-its-title-and-its-body-text-in-shape-order-req-pptx-002
 	 */
 	public function testAParagraphSplitIntoRunsIsOneString(): void {
 		$result = $this->extract(
@@ -937,6 +939,8 @@ class DocumentExtractorTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/text-extraction-document/spec.md#requirement-image-references-come-back-in-document-order-req-docx-006
+	 *
+	 * @spec openspec/specs/text-extraction-presentation/spec.md#requirement-each-slide-carries-its-image-references-in-shape-order-req-pptx-004
 	 */
 	public function testAnEmbeddedPictureIsReferencedByItsPackagePathAndAltText(): void {
 		$result = $this->extract(

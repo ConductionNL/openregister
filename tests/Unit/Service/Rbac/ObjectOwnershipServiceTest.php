@@ -757,6 +757,8 @@ class ObjectOwnershipServiceTest extends TestCase {
 	 * Children are left alone unless the cascade was asked for.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/object-ownership/spec.md#requirement-an-owner-change-carries-to-child-records-req-own-006
 	 */
 	public function testTheCascadeIsOffUnlessAskedFor(): void {
 		$this->signIn('root', ['admin']);

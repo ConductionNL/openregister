@@ -524,6 +524,7 @@ access rules and audit any object carries.
 - **GIVEN** two sources
 - **WHEN** one is disabled
 - **THEN** it stops being polled and stays listed
+- @e2e exclude covered by tests/Unit/Service/Hinge/IntakeSourceRegistryTest.php::testASourceIsSwitchedOffWithoutBeingDeleted (phpunit)
 
 ### Requirement: Geographic features are inherited with their provenance (REQ-OHC-006)
 

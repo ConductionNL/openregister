@@ -80,6 +80,7 @@ entity for the same span, the backend's entity SHALL be kept.
 - **GIVEN** an instance using Presidio that returns a `PERSON` entity and no plate for a text holding "Jan de Vries, kenteken 12-GBK-3"
 - **WHEN** entities are detected for that text
 - **THEN** the result holds the `PERSON` entity from Presidio and a `LICENSE_PLATE` entity from the `nl` set
+- @e2e exclude covered by tests/Unit/Files/Service/TextExtraction/PatternSet/JurisdictionPatternSetsTest.php::testPresidioDoesNotHideAPlate (phpunit)
 
 ### Requirement: An administrator chooses the enabled pattern sets
 

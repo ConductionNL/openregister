@@ -174,6 +174,9 @@ class MagicSearchHandlerTranslatableSortTest extends TestCase {
 		return $this->pdo->query($sql)->fetchAll(PDO::FETCH_COLUMN);
 	}//end sortRows()
 
+	/**
+	 * @spec openspec/specs/register-i18n/spec.md#requirement-ordering-by-a-translatable-property-must-follow-the-value-a-person-sees
+	 */
 	public function testMixedPlainAndLanguageMapTitlesSortAsOneList(): void {
 		$result = $this->sortRows(
 			stored: [

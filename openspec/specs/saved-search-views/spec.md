@@ -276,6 +276,7 @@ A schema that declares `x-openregister-view: {"view": "<view id or uuid>"}` SHAL
 - **GIVEN** a view "active permits" over schema `permit` filtering `status=active`, and a schema `active-permit` backed by it
 - **WHEN** a client lists objects of `active-permit`
 - **THEN** the result holds exactly the active permits
+- @e2e exclude covered by tests/Unit/Service/ViewBackedTypeTest.php::testTheTypeListsWhatTheQueryFinds (phpunit)
 
 #### Scenario: the type is read-only
 

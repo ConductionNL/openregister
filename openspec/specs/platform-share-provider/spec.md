@@ -36,6 +36,7 @@ whether its objects are shareable this way.
 - **GIVEN** a schema declaring nothing
 - **WHEN** a user opens the platform sharing surface for one of its objects
 - **THEN** sharing is not offered
+- @e2e exclude covered by tests/Unit/Listener/PlatformShareRoutingListenerTest.php::testAnOptedOutSchemaIsNotOffered (phpunit)
 
 ### Requirement: Permission bits map explicitly and an unmapped bit is refused (REQ-PSH-002)
 

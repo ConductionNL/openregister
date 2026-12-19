@@ -52,6 +52,9 @@ class SurvivorshipResolverTest extends TestCase {
 		];
 	}//end setUp()
 
+	/**
+	 * @spec openspec/specs/mdm-survivorship/spec.md#requirement-pure-entity-type-agnostic-survivorship-resolution
+	 */
 	public function testHigherTierWinsTheAttribute(): void {
 		$sources = [
 			['sourceSystem' => 'crm', 'lastUpdated' => '2026-05-01', 'values' => ['legalName' => 'Silver Co']],
@@ -75,6 +78,9 @@ class SurvivorshipResolverTest extends TestCase {
 		$this->assertSame('registry', $result['attributeProvenance']['legalName']['sourceSystem']);
 	}//end testHigherTierWinsTheAttribute()
 
+	/**
+	 * @spec openspec/specs/mdm-survivorship/spec.md#requirement-pure-entity-type-agnostic-survivorship-resolution
+	 */
 	public function testDiscardTierValueIsNeverSelected(): void {
 		$sources = [
 			['sourceSystem' => 'stale-import', 'lastUpdated' => '2026-05-01', 'values' => ['legalName' => 'Bad Co']],
