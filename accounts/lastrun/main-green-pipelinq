@@ -1,1 +1,1 @@
-2026-12-19T05:27:53Z cx-1 pipelinq#5356 floor_check with .github#1116 PASS (overall 4.70/4.00, components 5.50); only waits .github#1116
+2026-12-19T07:18:49Z cx-7 main reds = #5356's (psalm, schema-l10n); floor green after .github#1116; waiting on #5356 CI + merge

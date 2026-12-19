@@ -399,3 +399,4 @@ pipelinq-website-leads-1218	5	app-lanes/prompts/pipelinq-website-leads-1218.md	L
 build-pipelinq-spec-gaps-1218	10	app-lanes/prompts/build-pipelinq-spec-gaps-1218.md	LANE=build-pipelinq-spec-gaps-1218	any
 fix-or-contact-match-1218	10	app-lanes/prompts/fix-or-contact-match-1218.md	LANE=fix-or-contact-match-1218	any
 env-portal-site-reload	2	app-lanes/prompts/env-portal-site-reload.md	LANE=env-portal-site-reload	opus
+pipelinq-ticket-links-sender-1219	5	app-lanes/prompts/pipelinq-ticket-links-sender-1219.md	LANE=pipelinq-ticket-links-sender-1219	any

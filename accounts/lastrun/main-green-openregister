@@ -1,1 +1,1 @@
-2026-12-19T06:17:22Z cx-2 #16438 ECL 30->22 (8 classes split), head be70c15c
+2026-12-19T07:17:55Z cx-7 ef45f5af on #16438: drop #[\Override] on OutboundHttpClient::sendRequest (OR fatal on NC 32/33)

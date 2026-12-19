@@ -1,1 +1,1 @@
-2026-12-19T06:25:00Z cx-8 fixed 2: hermiq#2474 PHPUnit (9c9f35a), integriq#4895 format (c049ee0); buildiq#2490 not in this group
+2026-12-19T07:12:04Z cx-7 fixed 0: only hold in REPOS was nextcloud-vue#3611, already fixed by merge-a (b39bc20c 07:07Z), CI rerunning
