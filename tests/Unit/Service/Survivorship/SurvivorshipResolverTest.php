@@ -269,6 +269,9 @@ class SurvivorshipResolverTest extends TestCase {
 		$this->assertSame('Legacy Co', $result['goldenRecord']['legalName']);
 	}//end testMappedAttributesKeyIsAlsoSupported()
 
+	/**
+	 * @spec openspec/specs/mdm-survivorship/spec.md#requirement-pure-entity-type-agnostic-survivorship-resolution
+	 */
 	public function testOverrideWinsOverTheTierSelectedValue(): void {
 		$sources = [
 			['sourceSystem' => 'registry', 'lastUpdated' => '2026-05-01', 'values' => ['legalName' => 'Gold Co']],

@@ -287,6 +287,7 @@ reflect it and SHALL NOT remain as outstanding work.
 - **WHEN** it is reassigned to another user
 - **THEN** the first user's calendar MUST no longer contain the projection
 - **AND** the second user's calendar MUST contain it
+- @e2e exclude covered by tests/Unit/Service/Task/TaskCalendarProjectorTest.php::testReassignmentMovesTheEntry (phpunit)
 
 ### Requirement: The projection carries a real assignee, not prose
 

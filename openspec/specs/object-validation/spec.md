@@ -31,11 +31,13 @@ The schema object OpenRegister validates an object against SHALL carry the `allO
 - **WHEN** an object with `category: "vehicle"` and no `fuelType` is saved
 - **THEN** validation SHALL fail
 - **AND** an object with another category SHALL pass without those fields
+- @e2e exclude covered by tests/Unit/Db/SchemaInlineCompositionTest.php::testAConditionalRequiredInAllOfIsEnforced (phpunit)
 
 #### Scenario: A discriminated union in oneOf
 - **GIVEN** a schema whose `oneOf` holds two inline branches keyed on `category`
 - **WHEN** an object matches neither branch's required fields
 - **THEN** validation SHALL fail
+- @e2e exclude covered by tests/Unit/Db/SchemaInlineCompositionTest.php::testADiscriminatedUnionInOneOfIsEnforced (phpunit)
 
 #### Scenario: References stay with composition
 - **GIVEN** a schema whose `allOf` holds `"person"`, `{"$ref": "#/components/schemas/Party"}` and one inline subschema

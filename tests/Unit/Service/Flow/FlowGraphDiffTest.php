@@ -73,6 +73,8 @@ class FlowGraphDiffTest extends TestCase {
 	 * Removing a step is major, and the step is named.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-semantic-versions/spec.md#requirement-taking-something-away-is-major-everything-else-is-minor
 	 */
 	public function testARemovedStepIsMajorAndNamed(): void {
 		$after = $this->published();

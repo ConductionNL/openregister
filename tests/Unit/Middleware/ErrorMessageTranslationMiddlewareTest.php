@@ -1628,6 +1628,8 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	 * `%s` as its template and no other `%`.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/i18n-backend-messages/spec.md#requirement-a-refusal-with-a-value-in-it-answers-in-the-callers-language-too-req-i18n-be-002
 	 */
 	public function testEveryTemplateIsInEveryCatalogueWithItsPlaceholder(): void {
 		$files = glob(__DIR__ . '/../../../l10n/*.json');

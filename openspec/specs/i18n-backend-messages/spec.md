@@ -85,6 +85,7 @@ A refusal thrown as a fixed sentence with values concatenated in (a uuid, a slug
 #### Scenario: every template is in every catalogue
 - **WHEN** the backend catalogues are read
 - **THEN** each template is a key in each of them with as many `%s` in its translation as in the template
+- @e2e exclude covered by tests/Unit/Middleware/ErrorMessageTranslationMiddlewareTest.php::testEveryTemplateIsInEveryCatalogueWithItsPlaceholder (phpunit)
 
 ### Requirement: A finding inside errors answers in the caller's language too (REQ-I18N-BE-003)
 

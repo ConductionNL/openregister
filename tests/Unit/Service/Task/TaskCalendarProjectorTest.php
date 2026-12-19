@@ -278,6 +278,9 @@ class TaskCalendarProjectorTest extends TestCase {
 		$projector->project($completed, self::APPROVER);
 	}
 
+	/**
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-assigned-task-appears-in-the-assignees-own-calendar
+	 */
 	public function testReassignmentMovesTheEntry(): void {
 		$this->calendars->method('forUser')->willReturnCallback(
 			static fn (string $uid): array => $uid === self::APPROVER ? ['id' => 9, 'uri' => 'personal'] : ['id' => 21, 'uri' => 'personal']

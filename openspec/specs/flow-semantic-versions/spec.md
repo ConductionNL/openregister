@@ -68,6 +68,7 @@ it would make an idempotent operation fail.
 - **GIVEN** a published flow with steps `a`, `b` and `c`
 - **WHEN** a draft removing `b` is published
 - **THEN** the new semantic version MUST bump the MAJOR component
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowGraphDiffTest.php::testARemovedStepIsMajorAndNamed (phpunit)
 
 #### Scenario: A removed edge is major, even with every node intact
 
