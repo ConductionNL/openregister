@@ -47,3 +47,4 @@
 - 2026-12-19T17:35:14Z rc-7 run-end 26m reason:other: final; earlier run-end lines in this run were written early by mistake lanes:hub-keepiq-passwork-finish-1219,app-keepiq
 2026-12-19T17:43:41Z rc-8 end app-thematiq green:yes scenarios:703->569 perf:0 sig:0
 - 2026-12-19T17:43:41Z rc-8 run-end 28m reason:context-full lanes:app-thematiq
+2026-12-19T18:09:27Z rc-7 start

@@ -1,1 +1,1 @@
-2026-12-19T17:19:05Z cx-2 integriq#4915 +template/factory (2.4, 3.1); shillinq#4059 +batch fields (1.1); next 3.2 board, shillinq 1.2/2.1; 1.2 waits on Ruben's token
+2026-12-19T17:54:55Z cx-1 shillinq#4059 +1.2 reader, +2.1 sourceRef idempotency, +3.2 ReconciliationService (full suite 15677 OK); integriq#4915 +2.5 pull command (REQ-ACS-006); next: boards integriq 3.2 / shillinq 3.1 on design-system, then screens
