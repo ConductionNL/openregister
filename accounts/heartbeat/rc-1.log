@@ -38,3 +38,4 @@
 2026-12-19T00:27:17Z rc-1 start
 2026-12-19T00:30:25Z rc-1 end thematiq-css-consolidation verified head d7f1e3b8 green (vitest/eslint/stylelint), no new slice
 2026-12-19T04:27:30Z rc-1 start
+2026-12-19T04:28:02Z rc-1 end cov-newman-6 marked done (nothing left per log)
