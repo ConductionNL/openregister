@@ -102,9 +102,6 @@ final class ImportRegisterManageCheck {
 	 *
 	 * @return bool True when the caller may manage this register.
 	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
-	 * @SuppressWarnings(PHPMD.NPathComplexity)
-	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function mayManage(Register $register): bool {
