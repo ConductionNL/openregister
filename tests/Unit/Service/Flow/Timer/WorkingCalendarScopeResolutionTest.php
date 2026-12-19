@@ -210,6 +210,12 @@ class WorkingCalendarScopeResolutionTest extends TestCase {
 		)->format('Y-m-d');
 	}//end fiveDaysOn()
 
+	/**
+	 * @spec openspec/specs/flow-business-timers/spec.md#scenario-burgerzaken-counts-differently-from-vergunningen
+	 * @e2e flow-business-timers::burgerzaken-counts-differently-from-vergunningen
+	 *
+	 * @return void
+	 */
 	public function testTwoSchemasOnTwoCalendars(): void {
 		$service     = $this->service();
 		$burgerzaken = $this->timer(calendars: $service, extra: ['schema' => 'burgerzaken']);
@@ -237,6 +243,12 @@ class WorkingCalendarScopeResolutionTest extends TestCase {
 		$this->assertSame('timer', $this->service()->resolveForTimer(timer: $timer)->scope);
 	}
 
+	/**
+	 * @spec openspec/specs/flow-business-timers/spec.md#scenario-nothing-declared-behaves-as-today
+	 * @e2e flow-business-timers::nothing-declared-behaves-as-today
+	 *
+	 * @return void
+	 */
 	public function testNothingDeclaredResolvesAsBefore(): void {
 		$service = $this->service();
 		$timer   = $this->timer(calendars: $service);

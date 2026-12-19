@@ -882,12 +882,14 @@ term's diagnostic.
 - **GIVEN** one schema naming a counter-hours calendar and another naming none
 - **WHEN** a term is computed on each
 - **THEN** the first uses the counter-hours calendar and the second uses the instance calendar
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/WorkingCalendarScopeResolutionTest.php::testTwoSchemasOnTwoCalendars (phpunit)
 
 #### Scenario: nothing declared behaves as today
 
 - **GIVEN** an instance where no schema and no unit names a calendar
 - **WHEN** terms are computed
 - **THEN** the instance calendar is used throughout, unchanged from before this change
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/WorkingCalendarScopeResolutionTest.php::testNothingDeclaredResolvesAsBefore (phpunit)
 
 ### Requirement: A person's working pattern is read from the app that owns it (REQ-WCA-006)
 
