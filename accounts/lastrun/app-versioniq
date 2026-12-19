@@ -1,1 +1,1 @@
-2026-12-19T13:22:03Z rn-6 PR1167 + 48 scenarios linked; main green; ten classes tested
+2026-12-19T14:11:06Z cx-3 PR1167 +46 phpunit links, +3 tests, +2 Playwright specs (untagged 67->14); fix PR1168 to main; main green
