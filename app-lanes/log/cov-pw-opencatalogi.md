@@ -52,3 +52,4 @@
 - Not coverable in the UI: object-modals::merge-requires-a-target (list always hands MergeObject a target; step 1 unreachable). Depublished on the dashboard = depublicationDate in the past (archived counts as Published).
 - Sandbox red, not touched: merge-and-migrate 'A reader has no merge action' passes on a fresh stack, fails after other specs ran (the Set up Catalogi wizard opens for the non-admin reader).
 - Next: woo-transparency (24), ooapi-catalog-publication (17), citizen-collections (16); object-modals ::new-tag-is-added, ::oversized-file-is-rejected, ::publish-action-gated-by-state (Files tab).
+- 2026-12-19T12:14:37Z cx-1: #3793 MERGED into feature/test-coverage.
