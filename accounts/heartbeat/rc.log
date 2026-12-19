@@ -720,3 +720,4 @@
 2026-12-19T02:53:32Z rc-8 end build-officeeu-set FilesNew measured, small gaps logged (files.css at layout budget); no push
 2026-12-19T02:54:54Z rc-5 start
 2026-12-19T02:55:50Z rc-5 end main-green-stackiq no change, main CI in progress
+2026-12-19T02:58:04Z rc-8 end build-officeeu-set New menu fix on branch feature/officeeu-files-new-menu (PR after #3592 merges)
