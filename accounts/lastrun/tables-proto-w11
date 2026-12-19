@@ -1,1 +1,1 @@
-2026-12-19T05:11:50Z cx-2 #3475 partial: read-only sharee live check done (reads 200, writes 403), page settings column vs #3449 settings page type naming clash noted; next: other page types or the rename
+2026-12-19T05:52:51Z cx-1 #3475 partial: page column renamed settings -> config (tables ccf5fdf), clash with #3449's settings page type gone; tests 19/62/17 green, build green; next: files/map/wiki page types
