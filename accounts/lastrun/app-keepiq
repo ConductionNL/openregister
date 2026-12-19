@@ -1,1 +1,1 @@
-2026-12-19T21:56:05Z rc-3 sonnet app-keepiq: #2342 gate-19 282->278 (4 scenarios, mutation-checked), main green
+2026-12-19T22:49:10Z rn-8 app-keepiq: main green again (reran network-flake job); #2342 +12 commits, gate-19 uncovered 278->263 (15 scenarios, 9 new/strengthened tests, mutation-checked)
