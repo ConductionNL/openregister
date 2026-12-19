@@ -1,1 +1,1 @@
-2026-12-19T21:14:44Z cx-4 app-humaniq: #1622 +65 scenarios (uncovered 345->280, suite 5709 green); #1623 fix pack date predicates reading the clock (ready)
+2026-12-19T22:06:14Z cx-3 app-humaniq: #1622 +111 scenarios (uncovered 280->169, suite 5744 green), drift list in #1622 body; #1624 draft lazy registry (main bundle -14.9%)

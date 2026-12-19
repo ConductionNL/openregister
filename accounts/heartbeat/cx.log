@@ -1677,3 +1677,4 @@
 2026-12-19T21:57:28Z cx-8 end app-decidiq green:yes scenarios:unchanged perf:0 sig:~24 units split (decidiq#3105)
 - 2026-12-19T21:57:28Z cx-8 run-end 43m reason:other: SIG batch on decidiq#3105 pushed and verified at 43m; a new app lane would not reach a verified push in the remaining minutes lanes:app-decidiq
 2026-12-19T22:03:38Z cx-6 end hub-github-dossiq-twoway-sync-1219 integriq#4920 READY
+2026-12-19T22:06:14Z cx-3 end app-humaniq green:yes scenarios:280->169 uncovered perf:1 draft (#1624) sig:0
