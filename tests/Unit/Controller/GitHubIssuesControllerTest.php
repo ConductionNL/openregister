@@ -448,4 +448,27 @@ class GitHubIssuesControllerTest extends TestCase {
 
 		return (string)($data['error'] ?? '');
 	}//end errorCode()
+
+	/**
+	 * With neither a user nor a server token the submission is a 503 with github_pat_not_configured, and the handler is the one that refuses.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/github-issue-proxy/spec.md#scenario-both-pats-absent
+	 * @e2e github-issue-proxy::both-pats-absent
+	 */
+	public function testBothPatsAbsentIsA503(): void {
+		$handler = $this->createMock(GitHubHandler::class);
+		$handler->expects($this->once())->method('createIssue')->willThrowException(new \RuntimeException('github_pat_not_configured'));
+
+		$controller = $this->buildController(
+			requestParams: ['repo' => 'ConductionNL/openregister', 'title' => 'A real title', 'body' => 'A real body — at least ten chars long.'],
+			currentUser: 'alice',
+			handler: $handler
+		);
+
+		$response = $controller->create();
+		$this->assertSame(503, $response->getStatus());
+		$this->assertSame('github_pat_not_configured', $this->errorCode(response: $response));
+	}//end testBothPatsAbsentIsA503()
 }//end class
