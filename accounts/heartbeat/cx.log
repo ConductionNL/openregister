@@ -1559,3 +1559,6 @@
 - 2026-12-19T17:54:55Z cx-1 run-end 29m reason:other: lane worked to its board step; boards (design-system) and a fresh app lane need more setup than the ~14 min left (composer alone took 15 min) lanes:hub-eboekhouden-connector-1219
 2026-12-19T17:54:53Z cx-2 end thematiq-css-consolidation thematiq#3628 draft, waits on laptop core-apps
 2026-12-19T17:56:48Z cx-6 end launchpad-budget-red-1219 analysis only (recommendations callback lead, admin budget red)
+2026-12-19T18:10:05Z cx-7 start
+2026-12-19T18:12:51Z cx-2 end app-openregister green:#16472 fixes Newman+DB+Service reds (E2E reds left per cx-4 list) scenarios:- perf:0 sig:0
+- 2026-12-19T18:12:51Z cx-2 run-end 42m reason:other: two lanes worked (thematiq-css-consolidation #3628 draft, app-openregister #16472); 42 min used, nothing left that fits the remaining minutes lanes:thematiq-css-consolidation,app-openregister
