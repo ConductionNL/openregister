@@ -18,3 +18,6 @@
 2026-12-19T17:29:15Z rn-5 end app-stackiq green:yes scenarios:covered 249->211 perf:0 done sig:0 units
 2026-12-19T17:36:42Z rn-5 end app-launchpad green:yes scenarios:covered 404->401 perf:0 done sig:0 units
 - 2026-12-19T17:36:42Z rn-5 run-end 38m reason:other: two app lanes worked (stackiq #2860 249->211, launchpad 404->401); rest is stale specs or needs the stack lanes:app-stackiq,app-launchpad
+2026-12-19T18:01:18Z rn-5 start
+2026-12-19T18:13:28Z rn-5 end app-launchpad green:yes scenarios:covered 376->367 perf:0 sig:0 units
+- 2026-12-19T18:13:28Z rn-5 run-end 42m reason:other: context budget and elapsed time reached after one app lane (launchpad, goals 1-2) lanes:app-launchpad

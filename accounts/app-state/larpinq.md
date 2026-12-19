@@ -41,3 +41,7 @@
 ## 2026-12-19 rc-1 (sonnet, 17:27-17:5xZ)
 - Main CI green on 777b5341; floor passes (overall 5.05, duplication 5.13 vs 5.14 within tolerance). Remaining coverage is drift/browser (see rc-3 note), no code.
 - Goal 4: larpinq#1401 (to main, non-draft) splits checkMembership/choose/whatMayChange (helpers membershipPair, isEmptyChoice, transferAnswers); unit 1563 green, overall 5.06. Next complexity-9 units: OpenRegisterAutoloader::register, RegistrationPaymentService::afterWrite (3 params), PaymentRequestListener::changed, PortalProfileListener::requestClaim, CastingPreferenceGuard::entryRefusal.
+
+## 2026-12-19T18:2xZ rc-6 (sonnet)
+- Main green, no conflicts. Pushed onto larpinq#1401 (no new PR): entryRefusal in CastingPreferenceGuard split (ownsRegistration, isOpenForCasting) and PaymentRequestListener::changed split (isRegistration). Unit 1563 green, phpcs and psalm clean.
+- Next complexity-9 units: OpenRegisterAutoloader::register, RegistrationPaymentService::afterWrite (3 params), PortalProfileListener::requestClaim. Coverage left is drift/browser (see earlier notes).

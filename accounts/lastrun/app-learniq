@@ -1,1 +1,1 @@
-2026-12-19T16:49:11Z cx-8 learniq#3498 +8 unit tests (PortalForwardGate, PortalTrainerReceiver, ReadsAsSystem), mutation-checked, tests/Unit 9211 green
+2026-12-19T18:02:31Z rn-1 sonnet app-learniq learniq#3499 176 scenarios linked (753->577), +9 unit tests, main green

@@ -31,3 +31,8 @@
 - Method that paid (about 1 link per 2 candidates read, much better than dossiq): list uncovered with check_e2e_coverage.py, match scenario titles to test method names over tests/Unit (Jaccard >= 0.3, skip scenarios that already have @e2e), read Then vs asserts, grep callers (grep -rlw <Class> lib appinfo src, minus its own file) so no orphan service is linked, run the tests, link with a helper that inserts the exclude line under the heading.
 - Not linked on purpose: Iv3ReportGenerator, DirectDebitCollectionOutcomeActions, OpenBalanceGuard (no runtime caller found), and every pair where the test asserts less than the Then (message text, HTTP status, UI text, second AND clause).
 - NEXT: more of the same: remaining title matches at 0.3-0.45 are mostly wrong pairs; read the spec's own test names (some scenarios name their test in backticks, e.g. budget-known-costs); then strengthen near-misses (period-close message text, explain-requires-reason status stays open, 10 MB file message). Perf and SIG not started.
+
+##  rc-4 (sonnet)
+- gate-19 uncovered 2141 -> 2132 via shillinq#4060 (into feature/test-coverage, not merged by me): 9 scenarios linked (three-way REQ-TWM-003-01/02/04/05/06, ifrs15 relative-SSP and residual, cancellation after-notice and too-late); one mutation per file failed as expected.
+- Not linked: ifrs15 cost-to-cost (spec says margin 11%, code gives 0.1: drift), variable-constraint (disclosure-pack part untested), schatkistbankieren segregation (asserts false only), cancellation double-cancel (no 409 mapping).
+- Title-match candidates are exhausted; next yield needs new tests. Perf and SIG not started.

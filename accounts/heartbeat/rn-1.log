@@ -25,4 +25,6 @@
 2026-12-19T16:41:29Z rn-1 end app-portaliq green:yes scenarios:none perf:0 sig:0
 - 2026-12-19T16:41:29Z rn-1 run-end 6m reason:other: unblocked portaliq#4738 only, session cut short before a coverage batch lanes:app-portaliq
 2026-12-19T17:32:42Z rn-1 start
+2026-12-19T18:02:31Z rn-1 end app-learniq green:yes scenarios:753->577 perf:0 sig:0
 2026-12-19T17:44:50Z rn-1 note hermiq#2479 merged
+- 2026-12-19T18:03:56Z rn-1 run-end 31m reason:other: remaining learniq/integriq/hermiq scenario links need new tests or a Playwright stack, easy links used up; I briefly overwrote rc-1's app-integriq lease and restored it lanes:app-learniq

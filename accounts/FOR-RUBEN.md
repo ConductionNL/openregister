@@ -151,6 +151,9 @@ Write `ANSWER hub-keepiq-passwork-finish-1219 a` or `b` in COORDINATOR-QUEUE.md.
 5. Compare the item and attachment counts in the report with Passwork, and open five items that have attachments. Paste the counts (numbers only, no names) in COORDINATOR-QUEUE.md and a worker ticks 5.2.
 
 ## hub-pipelinq-conduction-crm-1219
+- 2026-12-19 rn-8: two calls for the CRM import (jira-migration#2, crm.py):
+  1. **BKISS SLA terms.** Jira holds none. The importer creates the SLA policy as an inactive draft with one placeholder term (resolution within 5 business days), because pipelinq requires at least one. Fill in the agreed terms in pipelinq before activating it.
+  2. **Customers without an address book entry.** A pipelinq client needs a Nextcloud address book contact, so the import puts the customer name on each lead and ticket (organisation field) and links no client. Once the organisations are in the address book, pipelinq's contact import can link them. 26 of the Tempo accounts used in AQ/BEHEER/BKISS have no customer (internal accounts) and stay empty.
 - 2026-12-19T16:48:44Z ANSWERED 2026-12-19T16:59:07Z on the PR (recorded in 10b). Four mapping questions in jira-migration `10b-crm-mapping.md` (PR jira-migration#2): (1) import all won/lost lead history or only open + won; (2) drop Weight when it equals Value x Chance, or keep it; (3) ISO operational items as pipelinq tickets or a decidesk incident schema; (4) attach the SLA project's tickets to that client's agreement. The lane proceeds with the plan's recommendations meanwhile (full history, Weight in a note, ISO parked, no agreement link).
 
 ## hub-eboekhouden-connector-1219
