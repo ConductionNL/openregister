@@ -44,3 +44,4 @@
 2026-12-19T06:36:23Z rc-2 end thematiq-css-consolidation golden re-recorded on thematiq#3572 (7aa191897), CI re-running
 2026-12-19T10:34:05Z rc-2 start
 2026-12-19T10:34:33Z rc-2 end red-pr-a fixed 0, closed 0, withdrawn 0 (no holds for its repos)
+2026-12-19T10:35:38Z rc-2 end cov-pw-integriq no drivable scenarios (all blocked on spec decisions); waiting file written; red-pr-a no holds

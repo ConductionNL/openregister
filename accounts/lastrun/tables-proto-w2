@@ -1,1 +1,1 @@
-2026-12-19T10:01:27Z cx-4 #3422 partial: Playwright spec for the widget pager (bda888c), passes live on NC35; left NcTable/NcPagination copies, reader check via application share
+2026-12-19T11:03:18Z rc-8 no change: started the #3422 reader check through an application share, stopped because the run's instance carried the #3436 schema (downgrade to dev.7 refused); needs a fresh instance. Left as before: NcTable/NcPagination copies, reader check via application share

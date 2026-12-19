@@ -1,1 +1,1 @@
-2026-12-18T16:42:22Z rc-3 time-boxed look at pipelinq playwright: tests/e2e already holds specs for most client/lead/product areas, the last 2 runs found only product gaps; no stack built (about 30 min of the run left, needs NC35 + OR + npm build); nothing pushed
+2026-12-19T11:05:56Z cx-3 pipelinq#5376 merged: 3 my-work/queue scenarios (gate-19 819->822) + a pre-existing red fixed; product gaps logged

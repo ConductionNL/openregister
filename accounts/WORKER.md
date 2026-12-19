@@ -54,3 +54,6 @@ The setup script installs the fleet's shared knowledge from public ConductionNL/
 2. **ADRs before you change an app:** read `~/adr/INDEX.md` (one line per company ADR) and the app repo's own `openspec/architecture/` ADRs; open the full ADR for anything your change touches. Name the ADRs you followed in the PR body (`ADRs: 001, 004, <app>-012`). A change that would break an ADR stops and writes a QUESTION line instead.
 3. **Memory before you act:** `python3 ~/memory/tools/memory_graph.py find <words>` on the topic of the lane (a trap, a gate, an app, a tool), then `show <slug>` for the hits; read `~/memory/MEMORY.md` once per run. Memory is read-only for workers: a new lesson goes as a `NOTE ... MEMORY:` line in COORDINATOR-QUEUE.md and the coordinator records it.
 4. **Skills:** use the installed skills (opsx-*, create-pr, the hydra gates, test-*, writing) where a lane prompt names them or the task fits.
+
+## Focus order (Ruben, 19 Dec 2026)
+Until Ruben's app review tonight: 1) every main fully green, 2) full test coverage, 3) performance, 4) maximum SIG rating. LANES.tsv priorities follow that order (green 3, coverage 5, performance 6, SIG 7); build and env-* design lanes are parked at 20 and only taken when nothing above them is free.

@@ -1,1 +1,1 @@
-2026-12-19T08:43:20Z waits on dossiq#10034 CI (06549d80, main merged in; gate 7 0 locally)
+2026-12-19T10:45:17Z waits on dossiq#10034 CI rerun (run 50466697030, failed job was openregister Override fatal already fixed on OR main; rn-2 triggered rerun); #10037 draft duplicate of the perf-budget fix
