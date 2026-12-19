@@ -22,3 +22,7 @@
 ## 2026-12-19T13:49:59Z rn-3
 - Goal 1: main (85fa633f) green. learniq#3495 (feature/fix-main-green-learniq-20261219 -> main, non-draft): lifecycle quickFilters on AttendanceFlags per coordinator decision; check:specs passes. attendance::filter-on-open-flags still needs a Playwright test (stack) once #3495 is merged.
 - learniq#3494 and #3487 still wait on a merge into feature/test-coverage. Run ended short: no stack set up.
+
+## 2026-12-19T14:11:10Z rn-5
+- learniq#3494 merged into feature/test-coverage (merge commit, 299 scenarios linked, 6 unit classes). #3487 clean, still open. #3495 (main) waits on PHPUnit/Hydra Gates CI.
+- Blocked: composer install fails 'Could not authenticate against github.com' (prefer-source and prefer-dist, gh token is a proxy stub), so no PHPUnit; unit tests for the ~200 untested lib classes not written. Next: retry composer (or COMPOSER_AUTH) before anything else.
