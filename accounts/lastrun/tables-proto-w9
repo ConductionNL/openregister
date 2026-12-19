@@ -1,1 +1,1 @@
-2026-12-19T05:14:25Z cx-2 #3466 partial: read-only reader live check on both route forms (reads 200, writes 403), #3465 rename migration ran on a populated DB; left: deprecation, frontend routes, capabilities
+2026-12-19T06:15:17Z cx-5 #3466 partial: capabilities list 'applications', frontend on api/2/applications only, live-checked; left: OpenAPI deprecation of context routes (way to keep operationIds noted)

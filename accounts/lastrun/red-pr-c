@@ -1,1 +1,1 @@
-2026-12-19T05:31:40Z cx-1 larpinq#1376: merged main (42 behind) into feature/test-coverage, 3c94589; format fix also by rc-1 (2fc978d); Hydra red = main's floor 'none' (.github#1116)
+2026-12-19T06:15:13Z rc-7 fixed 3 format reds: buildiq#2490 6da8035, learniq#3490 4b01a83, shillinq#4036 682218d (prettier on new e2e specs); buildiq Security (composer) red is main's
