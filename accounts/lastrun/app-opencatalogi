@@ -1,1 +1,1 @@
-2026-12-19T20:53:40Z rc-4 sonnet app-opencatalogi: +13 PHP method splits on #3803 (head 8fa51c1)
+2026-12-19T21:48:28Z rc-7 app-opencatalogi: #3802 gate-19 uncovered 116->91 (25 scenarios, jest+phpunit, mutation-checked); #3803 +27 PHP units split to <=15 NLOC (25 commits); main green
