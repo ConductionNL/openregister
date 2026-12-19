@@ -2346,6 +2346,7 @@ run anyway. Source: integriq#1969.
 - **THEN** the node runs on the 2 new items, the 2 others pass through
   unchanged, the step returns 4 items
 - **AND** the step's log entry reads "4 in, 4 out, 2 unactioned"
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:RegistryStepDispatcherStepConditionTest::testSkipRunsTheNodeOnMatchesAndPassesTheRestThroughUnchanged
 
 #### Scenario: Drop mode removes the other items inline
 
@@ -2353,12 +2354,14 @@ run anyway. Source: integriq#1969.
 - **WHEN** it receives the same 4 items
 - **THEN** the step returns the node's output for the 2 new items only
 - **AND** the step's log entry reads "4 in, 2 out, 2 dropped"
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:RegistryStepDispatcherStepConditionTest::testDropRemovesTheItemsTheConditionDoesNotHoldFor
 
 #### Scenario: A condition without a mode is refused at save
 
 - **GIVEN** a flow whose step has a `condition` and no `conditionMode`
 - **WHEN** the flow is saved
 - **THEN** the preflight refuses it with reason `step-condition-invalid`
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowNodePreflightStepConditionTest::testAConditionWithoutAModeIsRefused
 
 @e2e exclude engine behaviour with no screen of its own; asserted by phpunit:RegistryStepDispatcherStepConditionTest and FlowNodePreflightStepConditionTest
 

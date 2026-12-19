@@ -55,6 +55,13 @@ class FlowNodePreflightStepConditionTest extends TestCase {
 		];
 	}//end flowWith()
 
+	/**
+	 * A condition without a mode is refused by the preflight with step-condition-invalid.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-a-condition-without-a-mode-is-refused-at-save
+	 */
 	public function testAConditionWithoutAModeIsRefused(): void {
 		$report = $this->preflight()->inspect(flow: $this->flowWith(['condition' => ['==' => [['var' => 'json.a'], 1]]]));
 
