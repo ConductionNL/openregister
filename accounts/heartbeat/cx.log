@@ -1574,3 +1574,5 @@
 - 2026-12-19T18:20:14Z cx-5 run-end 26m reason:context-full lanes:app-decidiq,app-shillinq (app-planninq looked at, nothing coverable without other apps)
 2026-12-19T18:20:59Z cx-4 end hub-github-dossiq-twoway-sync-1219 3.2 polling+tests+gate fixes on integriq#4916 d6b5f4aa5
 - 2026-12-19T18:22:23Z cx-4 run-end 35m reason:other: lane pushed 3 times to integriq#4916 (CI queued on d6b5f4aa5), 4.1 started on a no-PR side branch; under 10 min left, too short to clone and set up another app lane lanes:hub-github-dossiq-twoway-sync-1219
+2026-12-19T18:23:02Z cx-8 end app-filinq green:yes scenarios:covered 379->373 uncovered perf:0 sig:0
+- 2026-12-19T18:23:02Z cx-8 run-end 25m reason:context-full (sandbox clock lagged: it read 18:20-18:22Z across most of the run) lanes:coordinator,conduction-boards-gap-1217,app-filinq
