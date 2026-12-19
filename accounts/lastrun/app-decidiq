@@ -1,1 +1,1 @@
-2026-12-19T13:11:48Z cx-2 green: main psalm fixed in decidiq#3095 (CI running); coverage decidiq#3096 (17 classes, scenarios 1467->1379 uncovered); maint decidiq#3097 (1 unit); perf not started
+2026-12-19T13:36:36Z cx-8 app-decidiq: #3095 gate-7/46 fixed (9b4619c6), CI running
