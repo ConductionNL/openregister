@@ -24644,3 +24644,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T12:38:08Z or-notify-exclude-actor (pool cx-8) NOTE for cov-pw-planninq: once openregister#16454 and planninq#1679 are merged, finish the self-assignment test on planninq feature/cov-task-assignment-notification (assigning to yourself: no notification; someone else assigning: notification).
 - 2026-12-19T12:39:13Z widget-kit-6 HALTED (13 Dec halt, no WORKER=; repeat; routine trig_01WiZbyq8irhWJshoswGvLYM still fires hourly, see accounts/FOR-RUBEN.md)
 - 2026-12-19T12:38:57Z or-unit-U09 HALTED (13 Dec halt, no WORKER= in routine trig_01YDJe53VtqZJBvSQukEPSLh; no unpushed work, no leases held, nothing picked) [skip ci]
+- 2026-12-19T12:42Z or-unit-U14 HALTED: no WORKER= in routine prompt (HALT 13 Dec 2026); no unpushed work, no leases held [skip ci]
