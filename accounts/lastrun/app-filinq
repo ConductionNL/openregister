@@ -1,1 +1,1 @@
-2026-12-19T14:32:00Z rn-4 coverage: filinq uncovered 710->645, #2952-#2957 merged into feature/test-coverage; main green at 1ea217c1; perf and sig not started
+2026-12-19T15:15:46Z cx-5 coverage: filinq uncovered 645->548 via #2958 (97 scenarios, unmerged: auto mode refused merge); main green
