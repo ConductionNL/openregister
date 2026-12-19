@@ -1,1 +1,1 @@
-2026-12-19T15:59:59Z rn-4 app-openregister #16468 12 scenarios mapped
+2026-12-19T17:18:35Z cx-4 main-green: 6 fixes on #16467 (2 real bugs: watch markers on GET, setup-status names); coverage: #16469 maps 225 scenarios

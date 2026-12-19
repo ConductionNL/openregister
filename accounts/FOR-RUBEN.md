@@ -146,9 +146,18 @@ Two steps of the Passwork → keepiq move need your real Passwork; the lane cann
 5. Compare the item and attachment counts in the report with Passwork, and open five items that have attachments. Paste the counts (numbers only, no names) in COORDINATOR-QUEUE.md and a worker ticks 5.2.
 
 ## hub-pipelinq-conduction-crm-1219
-- 2026-12-19T16:48:44Z Four mapping questions in jira-migration `10b-crm-mapping.md` (PR jira-migration#2): (1) import all won/lost lead history or only open + won; (2) drop Weight when it equals Value x Chance, or keep it; (3) ISO operational items as pipelinq tickets or a decidesk incident schema; (4) attach the SLA project's tickets to that client's agreement. The lane proceeds with the plan's recommendations meanwhile (full history, Weight in a note, ISO parked, no agreement link).
+- 2026-12-19T16:48:44Z ANSWERED 2026-12-19T16:59:07Z on the PR (recorded in 10b). Four mapping questions in jira-migration `10b-crm-mapping.md` (PR jira-migration#2): (1) import all won/lost lead history or only open + won; (2) drop Weight when it equals Value x Chance, or keep it; (3) ISO operational items as pipelinq tickets or a decidesk incident schema; (4) attach the SLA project's tickets to that client's agreement. The lane proceeds with the plan's recommendations meanwhile (full history, Weight in a note, ISO parked, no agreement link).
 
 ## hub-eboekhouden-connector-1219
 - **API credential to create (one per administration):** in e-Boekhouden, go to Beheer → Instellingen → API-token, choose the e-Boekhouden API (REST, not "API/SOAP (oud)"), create a token and keep it safe (it is shown once). Enter it only in integriq's connection settings for "eboekhouden", never in chat or a repo. For task 1.2 a separate **test administration** with its own token is ideal: one mutation of each type 1-7, one relation, one invoice.
 - **Parallel-run checklist:** (1) take the opening balance through shillinq's XAF import; (2) link integriq's eboekhouden connection and run a dry-run pull (no posting); approve the dry-run report; (3) pull daily; (4) the reconciliation report per month must read 0.00 difference on every ledger code; investigate every 'changed at source' and 'sign-rule-unverified' line; (5) after two clean month-ends, stop booking in e-Boekhouden and revoke the API token there.
 - Drafts: integriq#4915 (spec + read-only client/mapping), shillinq#4059 (spec).
+
+## hub-jira-worklogs-humaniq-1219
+- jira-migration#1 (draft): Tempo hours now go to humaniq TimeEntry (dry run over the full dump matches Tempo to 0.01 h; 200-entry local load read back exact). Open questions:
+  1. Historical entries land in DRAFT monthly timesheets (humaniq creates them). Approve the historical timesheets in bulk after the load, or leave them draft?
+  2. Authors by e-mail: Jira shows an e-mail for only 31 of 129 users. For the cutover put the instance's users as `work/nextcloud-users.json` (`[{"uid","email"}]`); authors without a match keep the old slug uid and are counted in the result.
+  3. Tempo customer has no field on a TimeEntry: it is kept in `work/worklogs-provenance.jsonl` with worklog id, Jira key and WBSO. If it should live on the planninq project instead, say so.
+- The load needs `occ config:app:set openregister fire_events_on_bulk_writes --value=true` on the target for its duration (otherwise humaniq's stamping is skipped and the hours are invisible to their owners); the importer refuses without it.
+- Cutover (after #1 merges): refresh dump (scrub lane, `--since`), `python3 -m importer worklogs --dry-run`, check `reports/humaniq-hours-load.md` totals, then the app-config switch and `JIRA_MIG_BULK_EVENTS_ON=1 python3 -m importer worklogs`, then `validate`.
+- 2026-12-19T17:15:27Z DONE: pre-pool routine 'cloud unit lane U07 size-service :14 (opus)' trig_01D6aAnb8j7SvwCRoAaes6ST (reine, :14) paused by its own halted run. [skip ci]

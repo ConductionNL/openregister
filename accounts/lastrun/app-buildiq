@@ -1,1 +1,1 @@
-2026-12-19T15:55:19Z rn-8 #2515 fixes main floor red (green, waits merge); #2516 ~98 scenarios into feature/test-coverage (merge blocked by auto mode)
+2026-12-19T17:11:12Z rc-2 buildiq coverage 629->461 uncovered (real gate) via #2517 (~250 scenarios linked to existing vitest); main green; #2516/#2517 await merge
