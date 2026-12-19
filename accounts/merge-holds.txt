@@ -1,12 +1,3 @@
-# PRs the pool merge held at 2026-12-19T06:45:27Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
-keepiq#2322 new red: Frontend Check (format);
-launchpad#4492 new red: Frontend Check (format);
-nextcloud-vue#3611 new red: E2E Tests (Playwright, shard 5 of 8) Frontend Check (check:docs) Frontend Check (check:docs-mdx) Quality Report;
-pipelinq#5356 new red: Hydra Gates;
-pipelinq#5361 not mergeable (CONFLICTING)
+# PRs the pool merge held at 2026-12-19T07:15:10Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
 pipelinq#5362 new red: Hydra Gates;
-pipelinq#5363 new red: Frontend Check (format) Hydra Gates PHPUnit (PHP 8.4, NC stable35, pgsql);
-portaliq#4709 new red: Frontend Check (format);
-portaliq#4711 new red: Frontend Check (format);
-stackiq#2842 new red: Frontend Check (format) Hydra Gates;
-thematiq#3596 new red: Frontend Check (format);
+thematiq#3572 not mergeable (CONFLICTING)
