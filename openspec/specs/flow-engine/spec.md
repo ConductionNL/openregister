@@ -979,6 +979,7 @@ attribution-requiring node will later reject one step at a time.
 - **WHEN** a run is queued
 - **THEN** the run carries a non-empty `runAs`
 - **AND** it carries a `triggeredBy` describing what caused it
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowRunAttributionTest::testARunRecordsBothValuesOnEveryDispatchPath (manual, event, schedule)
 
 #### Scenario: Access decisions read runAs, not triggeredBy
 - **GIVEN** a run whose `runAs` and `triggeredBy` differ
@@ -1026,6 +1027,7 @@ MUST yield a run scoped to the flow's tenant rather than to none.
 - **GIVEN** a flow owned by user A
 - **WHEN** user B runs it manually
 - **THEN** the run's `runAs` is B
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowRunAttributionTest::testAManualRunByAnotherUserIsNeverTheOwnersRun
 
 #### Scenario: A scheduled run acts as its trigger's declared identity
 - **GIVEN** a flow owned by user A whose schedule trigger declares `runAs` C
