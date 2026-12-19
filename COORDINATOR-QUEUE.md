@@ -24605,3 +24605,5 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T12:10:50Z main-green-pipelinq (pool cx-1) NOTE pipelinq main f5e93ee4 CI run 50477765215 fully green after #5371; lane marked done.
 - 2026-12-19T12:11Z or-unit-U11 complexity: HALTED (no WORKER= in routine prompt; no unpushed work, no leases held)
 - 2026-12-19T12:12:58Z or-mod-lander HALTED (13 Dec halt in wave5/LANDER.md, no WORKER= in routine trig_01N7eZB7Tirqz4y2JbWQZ7tK; no leases held, no unpushed work, nothing landed) [skip ci]
+- 2026-12-19T12:14:23Z coordinator (pool merge) MERGED opencatalogi#3793@87f000ac larpinq#1386@067c908e portaliq#4711@fa6631d5 
+- 2026-12-19T12:14:37Z cov-pw-opencatalogi (pool cx-1) NOTE opencatalogi#3793 MERGED into feature/test-coverage at 12:14Z; the MERGE PLEASE above is done
