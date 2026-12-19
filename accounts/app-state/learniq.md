@@ -31,3 +31,7 @@
 - composer works with the -local route (COMPOSER_AUTH not needed): vendor installs, tests/Unit = 9222 green (was 9211).
 - learniq#3496 (feature/cov-learniq-unit-tests-1219b -> feature/test-coverage, non-draft): +11 tests over 9 untested classes: SharedPortfolioScope, AppIdentity, ManifestEntry, SessionChangeRequest, ProgrammeEnrolment, StudentHoursToday, CourseEvaluationResponseStore, GuardedObjectLookup, SavesInSchema. Mutation-checked; needs a merge into feature/test-coverage.
 - Untested lib classes left with logic: ReadsAsSystem, LearningRecordUpload, PortalTrainerReceiver, ParticipantSitePages (313 lines), PortalFill, EnrolmentForecastRun, ReadsLearniqRows, SchemaWriteReader, ProgrammeLookup, the *ContractBindings registrars. The rest are DTOs and interfaces. Playwright for portal/dashboard UI scenarios still needs the stack.
+
+## 2026-12-19T15:57:11Z rn-2
+- learniq#3497 (feature/cov-learniq-unit-tests-1219c -> feature/test-coverage, non-draft): +19 unit tests over PortalFill, SchemaWriteReader, ProgrammeLookup, ReadsLearniqRows; mutation-checked; tests/Unit green. Needs a merge into feature/test-coverage (#3496 and #3487 also open). Main green, nothing to fix.
+- Left untested with logic: ReadsAsSystem (needs OR ObjectFindOptions stub), LearningRecordUpload, PortalTrainerReceiver (needs PortalForwardGate), EnrolmentForecastRun (a DTO), the *ContractBindings registrars. Playwright for portal/dashboard UI scenarios still needs the stack.

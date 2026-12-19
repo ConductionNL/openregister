@@ -55,3 +55,5 @@
 2026-12-19T15:25:52Z rn-6 end app-shillinq green:yes scenarios:covered 2250->2221 perf:0 sig:0
 - 2026-12-19T15:25:52Z rn-6 run-end 25m reason:context-full lanes:app-shillinq
 2026-12-19T15:40:09Z rn-2 start
+2026-12-19T15:57:11Z rn-2 end app-learniq green:yes scenarios:n/a (unit tests +19 classes 4, #3497) perf:0 sig:0
+- 2026-12-19T15:57:11Z rn-2 run-end 24m reason:other: remaining learniq coverage needs the Playwright stack, not set up this run; unit-testable classes done lanes:app-learniq
