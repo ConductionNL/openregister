@@ -8,3 +8,14 @@
 ## 2026-12-19T13:39:35Z rc-7
 - Short slot at the end of an app-buildiq run. Goal 2: PR #2848 (feature/cov-stackiq-rc7-1219 -> feature/test-coverage) MERGED. SetupControllerTest now checks "Pick a dataset first." and gives two methods a docblock with @spec; first-time-setup::loading-without-any-choice-is-refused and setup-example-set-contract::second-load-while-one-runs excluded as covered. Checker 354 -> 352.
 - Left open: skip-by-the-shared-id (the skip test posts skip-demo-data, not skip-example-set) and load-by-the-shared-id (the load-example-set test does not assert the recorded choice): one small test each closes them. Main green not re-checked this slot (rc-5 found it green at 10:46Z).
+## 2026-12-19T14:17Z cx-5
+- Goal 1 main green: yes at ab3713c6 (CI, Release, Container image success 10:44-10:46Z); no new main commits since. Open PRs unchanged (#2835 draft, #2777 draft, #2631 dependabot).
+- Goal 2 coverage: PR #2849 (feature/cov-stackiq-cx5-1219) and #2850 (feature/cov-stackiq-cx5-1219b) MERGED into feature/test-coverage with merge commits. Checker 352 -> 317.
+  - New tests: SetupControllerTest load/skip by the shared id (closes rc-7's two), ViewModuleExpanderTest, ViewEnricherUsageFlagsTest (deelnames flags + owned-wins dedupe), LicenceDeclarationTest, vitest manifestBootstrapContract.spec.js, product-toggle case in viewStoreToggles.spec.js; warning assertion in ViewControllerProductsEnrichmentTest.
+  - Real fix: 38 lib/ files lacked `SPDX-License-Identifier: EUPL-1.2` (licence-declaration spec); added (docblock only).
+  - Linked (mutation-checked) existing tests: portfolio-rationalization-time limit/truncation/denials, platform-properties licence/stylelint/history tab, frontend-bundle-hygiene x3, query-performance x3, adopt-or-abstractions tenant header x2.
+- Stale specs (do NOT claim; need a spec update instead): softwarecatalog-manifest-v1 version 1.0.0 / exactly two custom pages / sentinel-on-every-page (manifest is 1.1.0, 12 custom pages, also @resolve:amef_register); view-enrichment-api positioning (code puts module nodes right of parent), cache/_meta/X-Enrichment-Warning/uuid validation (not implemented); application-copy (no implementation).
+- Next: vendor-visibility-rbac (21), deelnames-gebruik test-data/perf scenarios, catalogue-exports browser tests (need the stack), email-delivery vitest. Goals 3 and 4 not started.
+- (14:20Z cx-5, addendum) PR #2851 (feature/cov-stackiq-cx5-1219c) MERGED too: collapsibleSectionToggle.spec.js; linked email-delivery x4, fe-shell-navigation change page / publication status, fe-object-modals save, fe-organizations x3. Checker now 306.
+- Deliberately not claimed: vendor-visibility-rbac (tests assert register rule shape, not the denied read; same call as rc-5), fe-settings-ui org sync (sync window never set in the test), fe-shell-navigation directory filter (no test).
+- Perf: remaining-work lists 1 open stackiq item; perf needs the stack to measure. Not started.

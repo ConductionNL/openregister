@@ -50,3 +50,4 @@
 - 2026-12-19T09:22:56Z HALTED cov-unit-n2 (HALT 13 Dec: no WORKER=, no leases held, no unpushed work; no new work started)
 - 2026-12-19T10:22:54Z HALTED cov-unit-n2 (second firing; 13 Dec halt still in force)
 - 2026-12-19T13:23:25Z HALTED cov-unit-n2 (third firing today; 13 Dec halt still in force, no WORKER= in routine trig_01GakYL4xp8rjTEsode3ePxe; no leases held, nothing unpushed, no new work)
+- 2026-12-19T14:23:08Z HALTED cov-unit-n2 (fourth firing today; 13 Dec halt still in force)

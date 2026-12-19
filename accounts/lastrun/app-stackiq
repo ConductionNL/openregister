@@ -1,1 +1,1 @@
-2026-12-19T13:39:35Z rc-7 coverage: #2848 merged into feature/test-coverage, gate-19 uncovered 354->352
+2026-12-19T14:20:13Z cx-5 coverage: #2849 #2850 #2851 merged into feature/test-coverage, gate-19 uncovered 352->306, 38 lib files got the EUPL SPDX line; main green
