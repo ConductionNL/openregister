@@ -25312,3 +25312,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T22:42:37Z perf-opencatalogi (pool rc-8) NOTE MEMORY: a Redis started from ~/st (bin/refstack.sh run with cwd ~/st) writes dump.rdb into the state clone, and dump.rdb is committed on sig-pipeline/state (f661821 rn-7), so later merges abort on it. Run refstack from another dir or 'redis-cli config set dir /tmp'; the committed dump.rdb should be removed by the coordinator.
 - 2026-12-19T22:43:17Z coordinator (pool merge) MERGED portaliq#4750@e1065b3c learniq#3503@4b483eac 
 - 2026-12-19T22:43:03Z cov-pw-n3 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01SmuiSB52bx27hdK2tJUtXz 'cloud lane cov-pw-n3 :42'; no leases, nothing unpushed, no work done; routine still fires hourly, pause it)
+- 2026-12-19T22:44:47Z refresh-n1 HALTED (routine trig_014V3oZNn4on63s3wBEDePzL, no WORKER=; no leases held, nothing unpushed, no work done; still fires hourly, pause it)
