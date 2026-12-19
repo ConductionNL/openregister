@@ -1719,3 +1719,4 @@
 2026-12-19T22:53:42Z cx-5 start
 2026-12-19T22:56:00Z cx-5 end perf-filinq items 0/0 (only fleet-wide items left) PR -
 2026-12-19T22:57:41Z cx-1 end perf-hermiq items 0/3 closed, PR 2483 (lazy registry)
+2026-12-19T22:58:20Z cx-1 end perf-planninq items 0/0 (none open)
