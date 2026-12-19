@@ -653,6 +653,7 @@ Every aggregation response MUST include a `backend` field with one of `"postgres
 - **WHEN** `find(id, owner: "bob")` is called and the view is not public
 - **THEN** the method MUST throw `DoesNotExistException("View not found or access denied")`
 - **AND** when `bob` is the owner OR the view is public, the view MUST be returned
+- @e2e exclude covered by tests/Unit/Service/ViewServiceAccessAndDefaultTest.php::testAnotherUsersPrivateViewReadsAsNotFound (phpunit)
 
 #### Scenario: Creating a default view clears the previous default
 - **GIVEN** user `alice` already has a default view
@@ -660,6 +661,7 @@ Every aggregation response MUST include a `backend` field with one of `"postgres
 - **THEN** `clearDefaultForUser("alice")` MUST run first so the prior default is unset
 - **AND** exactly one of `alice`'s views MUST have `isDefault = true` afterwards
 - **AND** the new view's `favoredBy` MUST be an empty list
+- @e2e exclude covered by tests/Unit/Service/ViewServiceAccessAndDefaultTest.php::testCreatingADefaultViewClearsThePreviousDefault (phpunit)
 
 #### Scenario: Update only clears the default when newly promoting
 - **GIVEN** a view that is currently not the default
@@ -667,6 +669,7 @@ Every aggregation response MUST include a `backend` field with one of `"postgres
 - **THEN** the owner's existing default MUST be cleared first
 - **AND** when the view was already default (`isDefault` unchanged) no extra clear MUST occur
 - **AND** `favoredBy` MUST be changed only when a non-null `favoredBy` argument is supplied
+- @e2e exclude covered by tests/Unit/Service/ViewServiceSaveGoldenTest.php::testUpdateGivenFieldsReplace (phpunit)
 
 #### Scenario: Delete is access-controlled
 - **GIVEN** a view the caller does not own and that is not public
@@ -688,6 +691,7 @@ The flag MUST be exposed at the `SearchBackendInterface` seam so alternate backe
 - WHEN the response is compared to the pre-change baseline for the same `$query`,
 - THEN the response envelope, row order, and `total` MUST be byte-identical to that baseline,
 - AND no query MUST be issued against `openregister_chunks`.
+- @e2e exclude covered by tests/Unit/Service/Object/QueryHandlerContentSearchTest.php::testContentSearchHandlerIsNeverCalledWhenFlagAbsent (phpunit)
 
 #### Scenario: opt-in triggers chunk fan-out
 
@@ -719,6 +723,7 @@ The mapped-object set MUST be unioned with the metadata-match set produced by th
 - GIVEN a chunk in `openregister_chunks` with `source_type='file'` and `source_id=42`, where file 42 is attached to object `obj-X`,
 - WHEN `searchObjectsPaginated(..., _content_search=true, _search=<phrase>)` matches that chunk,
 - THEN `obj-X` MUST appear in the response's result rows.
+- @e2e exclude covered by tests/Unit/Service/Object/ContentSearchHandlerTest.php::testFileSourceTypeResolvesViaFileMapperJoin (phpunit)
 
 #### Scenario: object matching both surfaces appears once
 
@@ -726,6 +731,7 @@ The mapped-object set MUST be unioned with the metadata-match set produced by th
 - WHEN `searchObjectsPaginated(..., _content_search=true, _search=<query>)` runs,
 - THEN the object MUST appear exactly once in the response's result rows,
 - AND the `total` field MUST count it once.
+- @e2e exclude covered by tests/Unit/Service/Object/ContentSearchHandlerTest.php::testObjectAlreadyMatchedByMetadataArmIsNotDuplicated (phpunit)
 
 #### Scenario: chunk with unresolvable owning object is silently skipped
 
@@ -733,6 +739,7 @@ The mapped-object set MUST be unioned with the metadata-match set produced by th
 - WHEN `searchObjectsPaginated(..., _content_search=true)` runs,
 - THEN the chunk MUST NOT surface any row in the response,
 - AND the call MUST NOT return an error.
+- @e2e exclude covered by tests/Unit/Service/Object/ContentSearchHandlerTest.php::testFileChunkWithUnresolvableOwningObjectIsSkippedSilently (phpunit)
 
 ### Requirement: Response envelope stays object-shaped — no raw chunk payloads (ZKN-CONTENT-003)
 
@@ -745,6 +752,7 @@ Chunk hits routed through `_content_search=true` MUST NOT leak chunk-shaped fiel
 - THEN no row MUST contain a `chunk_id`, `chunk` or `source_id` field (unless the object schema has one for other reasons),
 - AND no row MUST contain a `text_content` field, snippet or excerpt derived from the chunk, except the `@self.snippet` allowed by REQ-SDL-002 under its conditions,
 - AND no row MUST expose a `ts_rank` / `score` field or any ranking number as a row property.
+- @e2e exclude covered by tests/Unit/Service/Object/ContentSearchHandlerTest.php::testAChunkOnlyRowHasNoChunkFieldsAndTheShapeOfAMetadataRow (phpunit)
 
 #### Scenario: no chunk fields in response rows
 
@@ -752,6 +760,7 @@ Chunk hits routed through `_content_search=true` MUST NOT leak chunk-shaped fiel
 - WHEN the response rows are inspected,
 - THEN no row MUST contain a `chunk_id`, `text_content`, `snippet`, or `ts_rank` / `score` field,
 - AND every row MUST be shape-identical to the rows produced by a metadata-only match on the same schemas.
+- @e2e exclude covered by tests/Unit/Service/Object/ContentSearchHandlerTest.php::testAChunkOnlyRowHasNoChunkFieldsAndTheShapeOfAMetadataRow (phpunit)
 
 #### Scenario: `_extend` / `_fields` selection applies uniformly
 
@@ -950,6 +959,7 @@ properties.
 - **GIVEN** objects with and without `@self.expires`
 - **WHEN** a caller searches with `@self[expires][lt]=2026-01-01&@self[expires][orNull]=true`
 - **THEN** the objects that expire before 2026 and the objects without an expiry are returned
+- @e2e exclude covered by tests/Unit/Db/MagicSearchHandlerOrNullModifierTest.php::testOnARealDatabaseMetadataOrNullBringsBackTheRowsWithoutAnExpiry (phpunit)
 
 ### Requirement: An object records when a person last wrote it
 
@@ -1127,6 +1137,7 @@ When the runner executes a named aggregation it MUST use the Postgres-native fas
 - **WHEN** the runner executes it
 - **THEN** the PHP runner MUST compute the result
 - **AND** the response MUST carry `backend: "php-fallback"`
+- @e2e exclude covered by tests/Unit/Service/Aggregation/AggregationRunnerArrayGroupByTest.php::testOnPostgresAnUntranslatableShapeFallsBackToThePhpRunner (phpunit)
 
 ### Requirement: Objects can be filtered by a field of the row they reference
 
@@ -1690,6 +1701,7 @@ On PostgreSQL, `_search` SHALL match an object when the existing case-insensitiv
 - **GIVEN** an administrator saving `search.textSearchConfig`
 - **WHEN** the value is not listed in `pg_ts_config`
 - **THEN** the setting is refused
+- @e2e exclude covered by tests/Unit/Service/Settings/SearchConfigSettingTest.php::testAnUnknownConfigurationIsRefused (phpunit)
 
 #### Scenario: PostgreSQL reports its configuration
 @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job

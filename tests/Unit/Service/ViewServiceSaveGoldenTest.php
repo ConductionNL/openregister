@@ -180,6 +180,8 @@ final class ViewServiceSaveGoldenTest extends TestCase {
 	/**
 	 * Null optional fields leave the stored values; given ones replace them.
 	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#update-only-clears-the-default-when-newly-promoting
+	 *
 	 * @return void
 	 */
 	public function testUpdateNullLeavesFieldsUntouched(): void {
@@ -201,6 +203,8 @@ final class ViewServiceSaveGoldenTest extends TestCase {
 
 	/**
 	 * Given optional fields replace the stored ones; becoming default clears the old default first.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#update-only-clears-the-default-when-newly-promoting
 	 *
 	 * @return void
 	 */

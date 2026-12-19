@@ -87,6 +87,11 @@ class QueryHandlerContentSearchTest extends TestCase {
 		);
 	}//end setUp()
 
+	/**
+	 * @spec openspec/specs/zoeken-filteren/spec.md#default-omits-chunk-fan-out
+	 *
+	 * @return void
+	 */
 	public function testContentSearchHandlerIsNeverCalledWhenFlagAbsent(): void {
 		$this->contentSearchHandler->expects($this->never())->method('widen');
 
