@@ -25368,3 +25368,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T23:19:44Z hub-github-dossiq-twoway-sync-1219 (pool dd-6) READY ConductionNL/design-system#1576 board integriq/IqIssueTrackerSync (task 1.3; merge before integriq#4922)
 - 2026-12-19T23:19:44Z hub-github-dossiq-twoway-sync-1219 (pool dd-6) READY integriq#4922 now also carries 5.1 journal + admin API + admin-settings section and 5.2 docs (@fd8b18b; local PHPUnit 14081 OK, vitest 2816 OK, gates pass but inherited 119). CI restarted by the push.
 - 2026-12-19T23:19:44Z hub-github-dossiq-twoway-sync-1219 (pool dd-6) NOTE screen placed in admin settings (Connections tab) instead of the board's in-app page: ADR-079 + gate 69 custom-page ratchet. If Ruben wants the in-app page, the board placement or the ratchet needs a decision.
+- 2026-12-19T23:19Z or-mod-builder 2 HALTED per BUILDER.md halt notice; no WORKER=, no lease held, no unpushed work [skip ci]
