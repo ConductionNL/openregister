@@ -25,3 +25,15 @@
 - Spec/code mismatches NOT claimed: organisation-merge dry-run audit has no actor (spec wants admin1); deelnames "different modules same referentiecomponent" (enricher dedups by elementRef, so a shared usage on an element the org already owns is dropped); vendor specs still say organisatie/aanbieder (now organization/provider).
 - Next: module-overlay-rendering (6, vitest), module-compliance-assessment (6), software-catalog (5), softwarecatalog-store-migration (5, vitest), multi-org-membership vitest ones (switch, list refetch), vendor-visibility-rbac (21, needs denied-read asserts). Goals 3 and 4 not started.
 - Env note: composer via the composer-local route works (phpunit-unit.xml, no stack); `vendor/bin/php-cs-fixer` dry run flags 1077 files fleet-wide, not a gate.
+## 2026-12-19T16:14:31Z cx-4
+- Goal 1: main green at ab3713c6 (no new main commits; open PRs unchanged: #2835, #2777 drafts, #2631 dependabot).
+- Goal 2: six PRs MERGED into feature/test-coverage (merge commits): #2854, #2855, #2856, #2857, #2858, #2859. Checker 285 -> 249.
+  - New tests: tests/Unit/Settings/SoftwareCatalogNamespacingTest.php (facet -> shillinq, catalogService, Dutch pass before colliding pass), SbomImportGoldenTest case 'unsupported spdx version' (+ fixture spdx-3.0-unsupported.json), tests/vitest/storeMigrationShape.spec.js, footer Store entry test in featuresRoadmapTabs.spec.js, catalogueWebhooks add-test now asserts the re-read list. All mutation-checked.
+  - Linked: bio-compliance x5, module-compliance x3 (+ fixed e2e citation slug a-supplier-s-own -> a-suppliers-own in compliance-matrix.spec.ts), software-catalog x4, sbom-import x3, module-overlay x4, store-migration x3, gemma-plate x4, features-roadmap x2, multi-org switch, deelnames same-module, platform-properties webhooks x2, data-quality page, provision picker, EOL manual trigger.
+- Not claimable / need code or browser:
+  - contract-administration annualised cost: utils/contractCost.js is not used by any view (needs implementation).
+  - catalogue-data-quality 'incomplete scores poor' and 'owner confirms stale entry' carry @e2e data-quality.spec.ts but that file only tests 'finds what to fix first' (need Playwright tests).
+  - software-catalog 'via property' is stale (no via collection exists).
+  - multi-org detail-view-navigates-back: switcher reloads the page, no navigation to index.
+  - catalogue-exports-and-reports (7), catalogue-connection-pages browser ones, features Coming soon/Dutch titles (library-rendered): need the stack.
+- Next: store-migration legacy CRUD signatures + registerObjectType-on-bootstrap (vitest, small), eol 'register and schema names configurable' (settings panel vitest), vendor-visibility-rbac (21, denied-read asserts). Goals 3 and 4 not started.

@@ -1,1 +1,1 @@
-2026-12-19T15:30:36Z rc-7 hermiq #2479: coverage-diff red fixed locally (124->40 uncovered), gate-122 20->16, pushed 7d2908de
+2026-12-19T16:04:57Z rc-1 hermiq #2479 gate-122 17->7 locally (6 refactor commits pushed, head 7be68ea2); dispatchToFacade, 2 NLOC units and 4 clones left
