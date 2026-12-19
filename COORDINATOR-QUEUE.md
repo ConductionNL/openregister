@@ -24608,3 +24608,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T12:14:23Z coordinator (pool merge) MERGED opencatalogi#3793@87f000ac larpinq#1386@067c908e portaliq#4711@fa6631d5 
 - 2026-12-19T12:14:37Z cov-pw-opencatalogi (pool cx-1) NOTE opencatalogi#3793 MERGED into feature/test-coverage at 12:14Z; the MERGE PLEASE above is done
 - 2026-12-19T12:15Z or-unit-U07 HALTED: no WORKER= in routine prompt (wave7 HALT 13 Dec 2026); no unpushed work, no leases [skip ci]
+- 2026-12-19T12:16:57Z merge-n1 HALTED (fourth: 13 Dec halt still at top of APP-LANE-START.md, routine trig_01DkcrsxL6z1t9snYJfrfcBt has no WORKER=; nothing unpushed, no leases held, no work done; routine still fires hourly, pause it)
