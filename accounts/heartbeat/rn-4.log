@@ -24,3 +24,5 @@
 2026-12-19T21:01:52Z rn-4 end app-dossiq green:no (Hydra gates, waiting on merge of #10034) scenarios:covered 3388->~3387 perf:0 sig:0
 - 2026-12-19T21:01:52Z rn-4 run-end 24m reason:other: dossiq yield exhausted (remaining uncovered scenarios are spec drift, listed in app-state/dossiq.md); other app lanes were run by other workers in the last 15 minutes lanes:app-dossiq
 2026-12-19T21:53:49Z rn-4 start
+2026-12-19T22:11:06Z rn-4 end app-openregister green:phpmd+phpunit-unverified scenarios:0 perf:0 sig:0
+- 2026-12-19T22:11:06Z rn-4 run-end 38m reason:other: tool-limit, full PHPUnit does not fit one call and main CI has no completed verdict lanes:app-openregister
