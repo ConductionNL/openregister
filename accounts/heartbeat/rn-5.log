@@ -11,3 +11,6 @@
 2026-12-19T15:16:28Z rn-5 end app-opencatalogi green:yes(main) scenarios:128->127 perf:0 sig:0 units
 2026-12-19T15:16:28Z rn-5 run-end 25m reason:other: remaining coverage is UI-only and needs the Playwright stack; the vue-duplication refactor (345 lines) did not fit the time left and is planned in app-state lanes:app-opencatalogi
 2026-12-19T16:01:09Z rn-5 start
+2026-12-19T16:38:37Z rn-5 end app-humaniq green:yes(main, Release secret red not code) scenarios:824->647 perf:0 sig:0
+- 2026-12-19T16:38:37Z rn-5 run-end 37m reason:other: one app lane worked to a solid stopping point (177 scenarios in humaniq#1620); remaining specs need Playwright stack or #1619 merged first lanes:app-humaniq
+2026-12-19T16:40:27Z rn-5 run-end 39m reason:other: humaniq#1620 reached a clean stopping point after 186 scenarios; the specs left need the Playwright stack or #1619 merged first lanes:app-humaniq
