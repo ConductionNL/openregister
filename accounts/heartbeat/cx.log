@@ -1405,3 +1405,4 @@
 2026-12-19T12:25:55Z cx-1 start
 2026-12-19T12:31:21Z cx-7 end cov-map-buildiq buildiq#2493 covered 811 -> 767 (44 scenarios, merge refused by auto mode, queued)
 2026-12-19T12:32:54Z cx-2 start
+2026-12-19T12:36:33Z cx-7 end conduction-boards-gap-1217 portaliq#4728 draft (search placeholder per board, unmeasured)
