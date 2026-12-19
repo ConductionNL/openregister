@@ -754,3 +754,4 @@
 2026-12-19T04:47:29Z rc-8 end main-green-openregister #16438 ECL 38->30, head e3aeb08a
 2026-12-19T04:52:17Z rc-8 end tables-proto-w10 #3468 api/2 link routes + serialisation, head 7b7112b
 2026-12-19T05:01:52Z rc-6 start
+2026-12-19T05:02:29Z rc-6 end cov-newman-2 done (blocked remainder)
