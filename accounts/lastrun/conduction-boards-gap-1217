@@ -1,1 +1,1 @@
-2026-12-19T14:42:15Z cx-7 thematiq#3618 + portaliq#4731 READY (sign-in field edge + re-landed orphan 44/15), portaliq#4732 READY (re-landed head buttons + conduction Nieuw ticket); next: PtTickets Exporteren/table head
+2026-12-19T14:44:18Z cx-7 2nd pass: located conduction-PtTickets table head source (CollectionTable utrecht header cell -> thematiq conduction-new table tokens), no code; PRs thematiq#3618 portaliq#4731 #4732 READY
