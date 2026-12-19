@@ -166,7 +166,8 @@ class AuditTombstoneLedger implements AuditTombstoneLedgerInterface {
 
 			$afterId = max([$afterId, ...array_keys($hashes)]);
 			$adopted += $this->append(hashesById: $hashes, reason: self::REASON_PRE_LEDGER);
-		} while (count($rows) === self::WINDOW);
+			$fullPage = (count($rows) === self::WINDOW);
+		} while ($fullPage === true);
 
 		$this->appConfig->setValueString('openregister', self::ADOPTED_KEY, gmdate('Y-m-d\TH:i:s\Z'));
 		return $adopted;
@@ -277,7 +278,8 @@ class AuditTombstoneLedger implements AuditTombstoneLedgerInterface {
 					break 2;
 				}
 			}
-		} while (count($rows) === self::WINDOW);
+			$fullPage = (count($rows) === self::WINDOW);
+		} while ($fullPage === true);
 
 		return $walk;
 	}//end walkLedger()

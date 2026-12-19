@@ -1725,7 +1725,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 		$currentIndex = $at['index'];
 		$allowed      = $at['allowed'];
 		if ($allowed === 'any') {
-			return array_values(array_filter($siblings, static fn (int $i): bool => $i !== $currentIndex, ARRAY_FILTER_USE_KEY));
+			return array_values(array_filter($siblings, static fn (int $index): bool => $index !== $currentIndex, ARRAY_FILTER_USE_KEY));
 		}
 
 		$targets = [];
