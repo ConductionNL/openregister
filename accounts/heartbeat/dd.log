@@ -41,3 +41,5 @@
 2026-12-19T23:02:48Z dd-8 start
 2026-12-19T23:14:00Z dd-1 start
 2026-12-19T23:20:55Z dd-2 start
+2026-12-19T23:22:22Z dd-8 end perf-learniq items 0/3 met, 3 re-measured, #3504 timed (better on all pages) PR 3504
+- 2026-12-19T23:22:22Z dd-8 run-end 19m reason:other: one lane, remaining time too short to set up a second app's stack; findings and next levers in accounts/app-state/learniq.md lanes:perf-learniq
