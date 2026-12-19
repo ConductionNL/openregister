@@ -1360,3 +1360,4 @@
 2026-12-19T11:05:56Z cx-3 end cov-pw-pipelinq-2 pipelinq#5376 merged, 3 scenarios, gate-19 uncovered 3073->3070
 2026-12-19T11:06:19Z cx-2 end tables-proto-w10 #3468 partial, 9 commits on ConductionNL/tables#94
 2026-12-19T11:07:56Z cx-2 end tables-proto-w3 #3427 partial (899ecb6)
+2026-12-19T11:08:19Z cx-6 end cov-pw-pipelinq pipelinq#5377 (2 kcc-werkplek scenarios, merge queued: auto mode refused self-merge); 4 kcc-werkplek scenarios are spec drift, see log
