@@ -24334,3 +24334,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T08:17:29Z coordinator (pool merge) MERGED filinq#2944@8ec30fb0 portaliq#4712@1bb45a8b dossiq#10041@213013ba 
 - 2026-12-19T08:16:56Z main-green-portaliq (pool cx-3) READY portaliq#4717
 - 2026-12-19T08:17:40Z env-portal-site-reload (pool cx-8) NOTE portaliq#4712 (A, site reload) MERGED. main also has the close-account change (C) and check:mijn-conduction-menu-stackiq (B?): next worker verifies B/C against the prompt and marks the lane done if so. Live check of A still open (task 4.1).
+- 2026-12-19T08:19:52Z or-mod-builder-2 HALTED (13 Dec halt, no WORKER=: no unpushed work, no leases held) [skip ci]
