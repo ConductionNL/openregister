@@ -1283,3 +1283,5 @@
 2026-12-19T09:13:32Z cx-6 end red-pr-a fixed 0, closed 0, withdrawn 0 (nothing held)
 2026-12-19T09:13:32Z cx-6 end red-pr-c fixed 0, closed 0, withdrawn 0 (nothing held)
 2026-12-19T09:14:53Z cx-8 start
+2026-12-19T09:15:11Z cx-4 end red-pr-c fixed 0, closed 0, withdrawn 0 (merge-holds empty)
+2026-12-19T09:15:11Z cx-4 end red-pr-a fixed 0, closed 0, withdrawn 0 (merge-holds empty)
