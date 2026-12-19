@@ -767,3 +767,4 @@
 2026-12-19T05:42:37Z rc-8 start-lane env-portal-boards-conduction
 2026-12-19T05:43:26Z rc-8 end env-portal-boards-conduction surveyed, no code (PtTicket header needs pipelinq reporter projection)
 2026-12-19T05:55:44Z rc-5 start
+2026-12-19T06:08:38Z rc-5 end cov-pw-learniq 2 scenarios example-sets refused answers, merged
