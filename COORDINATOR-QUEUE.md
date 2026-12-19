@@ -25200,3 +25200,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T20:53Z or-unit-U15 HALTED: no WORKER= in routine prompt (HALT 13 Dec 2026); no unpushed work, no leases held [skip ci]
 - 2026-12-19T20:54:28Z cx-8 run-end 39m reason:other: app-buildiq batch pushed (#2520, 4 pushes, gate 310->211); then app-filinq had nothing to unblock and only waits on 5 clean PRs, and a sixth stacked coverage PR or a 5th push to #2520 in the last minutes would only add CI load lanes:app-buildiq,app-filinq
 - 2026-12-19T20:55:15Z app-thematiq (pool rn-8) NOTE thematiq css/tokens/example-gemeente.css is stale against scripts/generate-brand-set.mjs (one declaration placed differently); needs a regenerate PR to main
+- 2026-12-19T20:58Z or-mod-lander HALTED (no WORKER= in routine prompt; no unpushed work, no lease held) [skip ci]
