@@ -452,7 +452,8 @@ class FlowTriggerValidatorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-a-schedule-trigger-without-runas-is-refused-at-save
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-a-disabled-flows-schedule-trigger-may-wait-for-its-runas
 	 */
 	public function testADisabledFlowsScheduleTriggerSavesWithoutRunAsButCannotBeEnabled(): void {
 		$this->givenTheScheduleTrigger();
@@ -471,6 +472,43 @@ class FlowTriggerValidatorTest extends TestCase {
 		$named = $this->flowWith([['id' => 't', 'type' => 'openregister.trigger-schedule', 'config' => ['cron' => '0 3 * * *', 'runAs' => 'alice']]]);
 		$named->setEnabled(true);
 		$this->assertNull($this->refusalOf($this->validator(savedBy: 'alice'), $named));
+	}
+
+	/**
+	 * A schedule trigger whose runAs does not resolve is refused, and the refusal names that user.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-a-schedule-trigger-naming-a-non-existent-user-is-refused-at-save
+	 */
+	public function testAScheduleTriggerNamingAGhostIsRefusedNamingTheUser(): void {
+		$this->givenTheScheduleTrigger();
+		$flow = $this->flowWith([['id' => 't', 'type' => 'openregister.trigger-schedule', 'config' => ['cron' => '0 3 * * *', 'runAs' => 'ghost']]]);
+		$flow->setEnabled(true);
+
+		$refusal = $this->refusalOf($this->validator(savedBy: 'ghost'), $flow);
+
+		$this->assertNotNull($refusal, 'a runAs that resolves to nobody was accepted');
+		$this->assertStringContainsString('ghost', $refusal->getMessage(), 'the refusal names the unresolvable user');
+	}
+
+	/**
+	 * An ungranted third party is refused naming both the named user and the author, and nothing is stamped.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/delegation-grants/spec.md#scenario-a-trigger-naming-an-ungranted-user-is-refused-at-save
+	 */
+	public function testAnUngrantedTriggerRefusalNamesBothPartiesAndStampsNothing(): void {
+		$this->givenTriggerNode('openregister.trigger-schedule');
+		$flow = $this->flowWith([['id' => 'start', 'type' => 'openregister.trigger-schedule', 'config' => ['cron' => '*/5 * * * *', 'runAs' => 'mayor']]]);
+
+		$refusal = $this->refusalOf($this->validator(savedBy: 'alice'), $flow);
+
+		$this->assertNotNull($refusal);
+		$this->assertStringContainsString('"mayor"', $refusal->getMessage());
+		$this->assertStringContainsString('"alice"', $refusal->getMessage());
+		$this->assertNull($this->stampOn($flow), 'a refused save records no delegation');
 	}
 
 	/**

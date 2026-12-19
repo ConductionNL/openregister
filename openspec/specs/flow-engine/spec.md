@@ -1066,11 +1066,13 @@ writing anything.
 - **WHEN** its config is validated
 - **THEN** the save MUST be refused, naming the missing `runAs`
 - **AND** the flow MUST NOT be stored
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowTriggerValidatorTest::testADisabledFlowsScheduleTriggerSavesWithoutRunAsButCannotBeEnabled (the validator throws, so nothing is stored)
 
 #### Scenario: A schedule trigger naming a non-existent user is refused at save
 - **GIVEN** a schedule trigger whose `runAs` names a user that does not resolve
 - **WHEN** its config is validated
 - **THEN** the save MUST be refused, naming the unresolvable user
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowTriggerValidatorTest::testAScheduleTriggerNamingAGhostIsRefusedNamingTheUser
 
 #### Scenario: A disabled flow's schedule trigger may wait for its runAs
 - **GIVEN** a flow saved with `enabled` false whose schedule trigger has a valid
@@ -1080,6 +1082,7 @@ writing anything.
 - **THEN** the save MUST succeed, and the flow MUST NOT fire while disabled
 - **AND** a malformed cron or timezone, or a `runAs` naming a user that does not
   resolve, MUST still be refused
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowTriggerValidatorTest::testADisabledFlowsScheduleTriggerSavesWithoutRunAsButCannotBeEnabled, testADisabledFlowsScheduleTriggerIsOtherwiseStillChecked
 - **AND** saving the same flow with `enabled` true MUST be refused, naming the
   missing `runAs`, until an administrator names the account
 
@@ -1223,11 +1226,13 @@ to be present and resolvable; this adds that the author must be entitled to it.
 - **WHEN** they save a flow whose schedule trigger names that user
 - **THEN** the save is refused, naming both parties
 - **AND** the flow is not stored
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowTriggerValidatorTest::testAnUngrantedTriggerRefusalNamesBothPartiesAndStampsNothing
 
 #### Scenario: A trigger naming the author is unaffected
 
 - **WHEN** an author saves a schedule trigger naming themselves
 - **THEN** the save succeeds without consulting the grant store
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowTriggerValidatorTest::testNamingYourselfNeedsNoGrant
 
 ### Requirement: A run MUST be able to park awaiting consent
 
