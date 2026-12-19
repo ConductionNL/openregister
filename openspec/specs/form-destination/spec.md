@@ -16,6 +16,7 @@ A form submits into the object a person works on, a case, a ticket or whatever i
 - **AND** a mapping covering `title` only
 - **WHEN** the validator runs
 - **THEN** it returns one finding, property `caseType`, code `required-unmapped`
+- @e2e exclude covered by tests/Unit/Service/Form/FormDestinationValidatorTest.php::testARequiredPropertyWithNoSourceIsReported (phpunit)
 
 #### Scenario: A property a listener fills is not reported
 
@@ -92,6 +93,7 @@ A form for a `public` or `authenticated` audience into a schema whose authorizat
 - **GIVEN** a destination schema with hard validation off
 - **WHEN** a payload missing a required property is submitted
 - **THEN** the response is 422 with a `required` finding and nothing is created
+- @e2e exclude covered by tests/Unit/Service/Form/FormSubmitServiceTest.php::testASchemaWithoutHardValidationIsStillValidated (phpunit)
 
 ### Requirement: A submit MUST NOT choose the uuid of the object it writes
 
@@ -135,6 +137,7 @@ A submit repeated with the same idempotency key by the same subject with the sam
 - **GIVEN** a submit with key `k1` that created object 7
 - **WHEN** the same key is submitted again within 24 hours by the same subject with the same payload
 - **THEN** the response repeats object 7's reference and no object is created
+- @e2e exclude covered by tests/Unit/Service/Form/FormSubmitServiceTest.php::testARepeatedIdempotencyKeyRepeatsTheAnswer (phpunit)
 
 #### Scenario: A key is not reserved on an instance without a locking provider
 
@@ -172,6 +175,7 @@ A submit repeated with the same idempotency key by the same subject with the sam
 
 - **WHEN** a published public form is submitted with `_hp` filled
 - **THEN** the answer is 202 and no object is created
+- @e2e exclude covered by tests/Unit/Controller/FormsControllerTest.php::testAFilledHoneypotStoresNothing (phpunit)
 
 ### Requirement: A form stored in OpenRegister MUST be recognised by its body
 
@@ -193,6 +197,7 @@ The service SHALL validate every write before the first. When a write is refused
 - **GIVEN** writes `organisation` then `contact`, where `contact` breaks a uniqueness rule
 - **WHEN** submitted
 - **THEN** the response is 422 naming the `contact` finding, and the organisation no longer exists
+- @e2e exclude covered by tests/Unit/Service/Form/FormSubmitServiceTest.php::testARefusedSecondWriteDeletesTheFirst (phpunit)
 
 ### Requirement: Upload tokens MUST hold bytes only and expire
 
@@ -297,16 +302,19 @@ Object metadata SHALL carry a stored `@self.status` with at least the values `dr
 - **GIVEN** schema `case` requiring `description`
 - **WHEN** a form saves a draft with no `description`
 - **THEN** the object exists with `@self.status` `draft` and no `receivedAt`
+- @e2e exclude covered by tests/Unit/Service/Form/FormSubmitServiceTest.php::testADraftWithoutRequiredDataIsSaved (phpunit)
 
 #### Scenario: A type-invalid draft is refused
 - **GIVEN** a property `preferredDate` of format date-time
 - **WHEN** a draft is saved with `preferredDate` holding a phone number
 - **THEN** the save is refused with a `format-mismatch` finding and nothing is stored
+- @e2e exclude covered by tests/Unit/Service/Form/FormSubmitServiceTest.php::testATypeInvalidDraftIsRefused (phpunit)
 
 #### Scenario: An object without the field reads as today
 - **GIVEN** an object created before this change, with no stored status
 - **WHEN** it is read
 - **THEN** its status is deduced from its dates exactly as before
+- @e2e exclude covered by tests/Unit/Db/ObjectEntityStatusTest.php::testAnObjectWithoutTheFieldReadsAsToday (phpunit)
 
 #### Scenario: A plain save still cannot leave draft
 
@@ -322,6 +330,7 @@ Moving an object from `draft` to `active` SHALL go through `FormSubmitService` o
 - **GIVEN** a draft that now holds every required property
 - **WHEN** it is submitted
 - **THEN** `@self.status` becomes `active`, `receivedAt` is set, and the response carries the reference and confirmation fields
+- @e2e exclude covered by tests/Unit/Service/Form/FormSubmitServiceTest.php::testLeavingDraftRunsFullValidationAndStampsReceipt (phpunit)
 
 ### Requirement: A draft MUST be able to be owned by a scope value
 
@@ -355,6 +364,7 @@ The owner assertion SHALL be the authorisation for every write of that draft, it
 - **WHEN** an in-process caller asserting owner `portal:subject-1` saves a first draft, and later sends it
 - **THEN** the draft is stored with that owner and the send moves it to `active`
 - **AND** an anonymous submit without a draft into the same destination still answers 403
+- @e2e exclude covered by tests/Unit/Service/Form/FormSubmitServiceTest.php::testAScopeOwnedDraftStartsWhereThePublicMayNotCreate (phpunit)
 
 #### Scenario: A request cannot name the owner
 - **WHEN** a draft save or a submit arrives over HTTP with `_owner` or `@self.owner` in its body
@@ -433,6 +443,7 @@ A refusal SHALL change nothing and SHALL answer `{ message, reason, findings }` 
 - **WHEN** the user posts to its `activate` action
 - **THEN** the answer is 200 with the same id and `@self.status` `active`
 - **AND** `ObjectActivatedEvent` is dispatched once
+- @e2e exclude covered by tests/Unit/Service/Object/DraftActivationTest.php::testTheOwnerMakesACompleteDraftDefinitive (phpunit)
 
 #### Scenario: An incomplete draft is refused per field
 
@@ -440,6 +451,7 @@ A refusal SHALL change nothing and SHALL answer `{ message, reason, findings }` 
 - **WHEN** its owner activates it
 - **THEN** the answer is 422 with `reason` `invalid` and a `required` finding for `subject` and one for `channel`
 - **AND** the object is still a draft and no event is dispatched
+- @e2e exclude covered by tests/Unit/Service/Object/DraftActivationTest.php::testAnIncompleteDraftIsRefusedPerField (phpunit)
 
 #### Scenario: A stored empty value is a property nobody filled in
 
@@ -476,6 +488,7 @@ A refusal SHALL change nothing and SHALL answer `{ message, reason, findings }` 
 - **WHEN** in-process code activates it asserting `portal:subject-1`
 - **THEN** it becomes `active`
 - **AND** the same call asserting `portal:subject-2` is refused with `not-the-owner`
+- @e2e exclude covered by tests/Unit/Service/Object/DraftActivationTest.php::testAScopeValueOwnerActivatesItsOwnDraft (phpunit)
 
 ### Requirement: A draft MUST NOT be changed by somebody who cannot read it
 
@@ -542,6 +555,7 @@ Because the default applies to drafts that exist at the upgrade, the first run a
 - **GIVEN** 1,002 expired drafts over two schemas
 - **WHEN** the job runs
 - **THEN** 1,000 are removed and 2 are counted as deferred
+- @e2e exclude covered by tests/Unit/Service/Object/DraftExpiryTest.php::testOneRunIsBounded (phpunit)
 
 #### Scenario: The job is registered
 

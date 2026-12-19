@@ -17,18 +17,21 @@ The extractor SHALL return the document body as a list of sections in document o
 - **WHEN** the document is extracted
 - **THEN** the sections are "Fotosynthese" with level 1 and "Proef" with level 2
 - **AND** the paragraph "Planten maken voedsel" is the only block of the first section
+- @e2e exclude covered by tests/Unit/Files/Service/TextExtraction/DocumentExtractorTest.php::testTwoHeadingsOfDifferentLevelsEachOpenASection (phpunit)
 
 #### Scenario: A localised heading style is recognised by its name
 
 - **GIVEN** a document whose styles part defines the style id `Kop1` with the name `heading 1`, and a paragraph "Inleiding" in that style
 - **WHEN** the document is extracted
 - **THEN** "Inleiding" opens a section with level 1
+- @e2e exclude covered by tests/Unit/Files/Service/TextExtraction/DocumentExtractorTest.php::testALocalisedHeadingStyleIsRecognisedByItsName (phpunit)
 
 #### Scenario: Text before the first heading is kept
 
 - **GIVEN** a document that starts with the paragraph "Groep 6, week 12" before its first heading
 - **WHEN** the document is extracted
 - **THEN** the first section has an empty heading and level 0 and holds "Groep 6, week 12"
+- @e2e exclude covered by tests/Unit/Files/Service/TextExtraction/DocumentExtractorTest.php::testTextBeforeTheFirstHeadingIsKept (phpunit)
 
 ### Requirement: The document carries a title (REQ-DOCX-002)
 
@@ -40,12 +43,14 @@ The result SHALL carry `title`: the text of the first paragraph in the `Title` s
 - **WHEN** the document is extracted
 - **THEN** `title` is "Water in de klas"
 - **AND** no block holds "Water in de klas"
+- @e2e exclude covered by tests/Unit/Files/Service/TextExtraction/DocumentExtractorTest.php::testATitleParagraphNamesTheDocument (phpunit)
 
 #### Scenario: The core properties title is the fallback
 
 - **GIVEN** a document with no `Title` paragraph whose core properties title is "Les 4"
 - **WHEN** the document is extracted
 - **THEN** `title` is "Les 4"
+- @e2e exclude covered by tests/Unit/Files/Service/TextExtraction/DocumentExtractorTest.php::testTheCorePropertiesTitleIsTheFallback (phpunit)
 
 ### Requirement: Paragraph text is read once, with runs joined (REQ-DOCX-003)
 
@@ -56,18 +61,21 @@ Each non-empty paragraph that is not a heading, a title or a list item SHALL bec
 - **GIVEN** a paragraph made of the runs "Water " and "kookt"
 - **WHEN** the document is extracted
 - **THEN** the section holds the single paragraph block "Water kookt"
+- @e2e exclude covered by tests/Unit/Files/Service/TextExtraction/DocumentExtractorTest.php::testAParagraphSplitIntoRunsIsOneString (phpunit)
 
 #### Scenario: A text box stored twice is read once
 
 - **GIVEN** a paragraph holding a text box with the text "Let op" in both the modern shape and its compatibility fallback
 - **WHEN** the document is extracted
 - **THEN** exactly one paragraph block holds "Let op"
+- @e2e exclude covered by tests/Unit/Files/Service/TextExtraction/DocumentExtractorTest.php::testATextBoxStoredTwiceIsReadOnce (phpunit)
 
 #### Scenario: Deleted text is left out
 
 - **GIVEN** a paragraph with the text "Nu" and a tracked deletion "Straks"
 - **WHEN** the document is extracted
 - **THEN** the paragraph block is "Nu"
+- @e2e exclude covered by tests/Unit/Files/Service/TextExtraction/DocumentExtractorTest.php::testDeletedTextIsLeftOut (phpunit)
 
 ### Requirement: Lists keep their items, levels and kind (REQ-DOCX-004)
 
@@ -78,6 +86,7 @@ Consecutive numbered or bulleted paragraphs of the same list SHALL become one `l
 - **GIVEN** the bulleted items "Licht" and "Water" at the outer level and "Uit de grond" one level deeper
 - **WHEN** the document is extracted
 - **THEN** one list block holds the items "Licht" (level 1), "Water" (level 1) and "Uit de grond" (level 2), all with `ordered` false
+- @e2e exclude covered by tests/Unit/Files/Service/TextExtraction/DocumentExtractorTest.php::testABulletedListWithANestedItem (phpunit)
 
 #### Scenario: A numbered list is ordered
 
@@ -110,12 +119,14 @@ Each picture SHALL become an `image` block, in document order after the paragrap
 - **GIVEN** a paragraph with a picture named "Blad" whose alt text is "Een blad in de zon", embedded as `media/image1.png`
 - **WHEN** the document is extracted
 - **THEN** the section holds the image block `{target: "word/media/image1.png", external: false, name: "Blad", description: "Een blad in de zon"}`
+- @e2e exclude covered by tests/Unit/Files/Service/TextExtraction/DocumentExtractorTest.php::testAnEmbeddedPictureIsReferencedByItsPackagePathAndAltText (phpunit)
 
 #### Scenario: A linked picture is flagged external
 
 - **GIVEN** a picture linked to `https://example.org/blad.png`
 - **WHEN** the document is extracted
 - **THEN** its image block has `target` "https://example.org/blad.png" and `external` true
+- @e2e exclude covered by tests/Unit/Files/Service/TextExtraction/DocumentExtractorTest.php::testALinkedPictureIsFlaggedExternal (phpunit)
 
 ### Requirement: The flat text comes along unchanged (REQ-DOCX-007)
 
@@ -126,12 +137,14 @@ The result SHALL carry `text`: the same string the Word extractor returns for th
 - **GIVEN** a readable document
 - **WHEN** the document is extracted
 - **THEN** `text` equals the Word extractor's result for the same file
+- @e2e exclude covered by tests/Unit/Files/Service/TextExtraction/DocumentExtractorTest.php::testTheFlatTextEqualsWhatSearchIndexes (phpunit)
 
 #### Scenario: The structure fills in when the flat text is empty
 
 - **GIVEN** a readable document for which the Word extractor returns nothing
 - **WHEN** the document is extracted
 - **THEN** `text` holds the document's headings and paragraphs, one per line
+- @e2e exclude covered by tests/Unit/Files/Service/TextExtraction/DocumentExtractorTest.php::testTheStructureFillsInWhenTheFlatTextIsEmpty (phpunit)
 
 ### Requirement: A document that cannot be read degrades to no result (REQ-DOCX-008)
 
@@ -159,12 +172,14 @@ The extractor SHALL refuse any XML part that declares a DOCTYPE. It SHALL read e
 - **GIVEN** a document whose document part declares a DOCTYPE with an entity
 - **WHEN** the document is extracted
 - **THEN** the result is `null` and no entity is expanded
+- @e2e exclude covered by tests/Unit/Files/Service/TextExtraction/DocumentExtractorTest.php::testADoctypeInTheDocumentPartIsRefused (phpunit)
 
 #### Scenario: A document within the limits is not truncated
 
 - **GIVEN** a document with three paragraphs
 - **WHEN** the document is extracted
 - **THEN** `truncated` is false
+- @e2e exclude covered by tests/Unit/Files/Service/TextExtraction/DocumentExtractorTest.php::testADocumentWithinTheLimitsIsNotTruncated (phpunit)
 
 ### Requirement: The supported formats can be asked for (REQ-DOCX-010)
 

@@ -603,6 +603,8 @@ class FormSubmitServiceTest extends TestCase {
 
 	/**
 	 * Spec scenario: a schema without hard validation is still validated, and nothing is created.
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
 	 */
 	public function testASchemaWithoutHardValidationIsStillValidated(): void {
 		$this->assertFalse($this->schemaBySlug['case']->getHardValidation());
@@ -621,6 +623,8 @@ class FormSubmitServiceTest extends TestCase {
 
 	/**
 	 * Spec scenario: a repeated idempotency key repeats the answer and creates nothing.
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-repeated-idempotency-key-must-repeat-the-first-answer-or-be-refused
 	 */
 	public function testARepeatedIdempotencyKeyRepeatsTheAnswer(): void {
 		$first = $this->service->submit(submission: new FormSubmission(writes: [array_merge(['register' => 'dossiq', 'schema' => 'case'], ['mapping' => null])], payload: ['title' => 'a', 'caseType' => 'b'], submitter: new FormSubmitter(scope: 'form-1')), idempotencyKey: 'k1');
@@ -729,6 +733,8 @@ class FormSubmitServiceTest extends TestCase {
 
 	/**
 	 * Spec scenario: a refused second write deletes the first, and the answer names the contact finding.
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-writing-several-objects-must-commit-all-or-none
 	 */
 	public function testARefusedSecondWriteDeletesTheFirst(): void {
 		$this->refuseSave['contact'] = new CustomValidationException(
@@ -934,6 +940,8 @@ class FormSubmitServiceTest extends TestCase {
 
 	/**
 	 * Spec scenario: a type-invalid draft is refused and nothing is stored.
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
 	 */
 	public function testATypeInvalidDraftIsRefused(): void {
 		try {
@@ -962,6 +970,8 @@ class FormSubmitServiceTest extends TestCase {
 
 	/**
 	 * Spec scenario: leaving draft runs full validation and stamps receipt.
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#requirement-an-object-must-leave-draft-only-through-a-submit-or-its-owners-activation
 	 */
 	public function testLeavingDraftRunsFullValidationAndStampsReceipt(): void {
 		$user = $this->user(uid: 'alice');
@@ -1097,6 +1107,8 @@ class FormSubmitServiceTest extends TestCase {
 	 * its send; the destination schema does not have to allow public create.
 	 *
 	 * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#requirement-the-owner-assertion-must-authorise-a-drafts-writes-in-process-only
 	 */
 	public function testAScopeOwnedDraftStartsWhereThePublicMayNotCreate(): void {
 		$this->publicCreateRefused = true;

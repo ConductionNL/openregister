@@ -205,6 +205,8 @@ class ElapsedBusinessHoursTest extends TestCase {
 	 * every elapsed hour on the instance by nine and say nothing.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-the-calendar-knows-when-the-working-day-opens-and-the-calculator-can-measure-elapsed-working-time
 	 */
 	public function testAMalformedOpeningTimeIsRefused(): void {
 		$this->expectException(FlowTimerValidationException::class);

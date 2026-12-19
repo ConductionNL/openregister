@@ -303,6 +303,9 @@ class WorkingCalendarScopeResolutionTest extends TestCase {
 		$this->assertSame(['nl-national', 'instance', 'person', 'alice', 'humaniq'], [$explained['calendar'], $explained['calendarScope'], $explained['workingPattern'], $explained['person'], $explained['workingPatternSource']]);
 	}
 
+	/**
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-persons-working-pattern-is-read-from-the-app-that-owns-it-req-wca-006
+	 */
 	public function testNothingAnswersAndTheCalendarDecides(): void {
 		$this->providers = [self::provider(appId: 'humaniq', userId: 'bob', pattern: ['workingWeekdays' => [1]])];
 		$service  = $this->service();

@@ -40,6 +40,7 @@ calendar that declares none SHALL behave exactly as it does today.
 - **GIVEN** a calendar declaring `dayStartsAt` as `9am`
 - **WHEN** it is built
 - **THEN** the build SHALL be refused with a message naming `dayStartsAt`
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/ElapsedBusinessHoursTest.php::testAMalformedOpeningTimeIsRefused (phpunit)
 
 ### Requirement: A working calendar says which zone its days are counted in
 
@@ -72,6 +73,7 @@ display zone in its place.
 - **GIVEN** a calendar declaring `CET+1`
 - **WHEN** it is built
 - **THEN** the build SHALL be refused with a message naming `timezone`
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/WorkingCalendarZoneTest.php::testAZoneThatDoesNotResolveIsRefused (phpunit)
 
 ### Requirement: A budget may roll its end date to a working day
 
@@ -409,6 +411,7 @@ line in the case type's words, carried on the fired event.
   `{offset: 24, offsetUnit: hours}`
 - **WHEN** the configuration is validated
 - **THEN** it MUST be accepted, because 24 hours is inside 2 calendar days
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/EscalationLadderServiceTest.php::testAShortWarningOnALongerSlaIsAcceptedAcrossUnits (phpunit)
 
 #### Scenario: A long warning on a shorter SLA is refused across units
 
@@ -416,6 +419,7 @@ line in the case type's words, carried on the fired event.
   `{offset: 5, offsetUnit: businessDays}`
 - **WHEN** the configuration is validated
 - **THEN** it MUST be refused with an error stating the offset exceeds the SLA
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/EscalationLadderServiceTest.php::testALongWarningOnAShorterSlaIsRefusedAcrossUnits (phpunit)
 
 #### Scenario: An escalation rule without an SLA is refused
 
@@ -551,6 +555,7 @@ SHALL reflect work performed rather than rows examined.
   and one armed timer that is due
 - **WHEN** the sweep runs
 - **THEN** the due timer MUST be processed in that pass
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/FlowTimerSweepTest.php::testADueTimerBeyondTheBatchSizeIsStillReached (phpunit)
 
 #### Scenario: Overlapping passes do not double-fire
 
@@ -600,12 +605,14 @@ SLA in full and no clock would ever start.
 - **THEN** a timer MUST be armed with `subjectType: 'task'` and that task's uuid
 - **AND** the sla and ladder MUST reach the timer
 - **AND** the run and node MUST be recorded on it
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/UserTaskNodeTest.php::testADeclaredSlaArmsATimerBoundToTheTask (phpunit)
 
 #### Scenario: A node without an SLA arms nothing
 
 - **GIVEN** a user-task node declaring no `sla`
 - **WHEN** it creates its task
 - **THEN** no timer MUST be armed
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/UserTaskNodeTest.php::testANodeWithoutAnSlaArmsNothing (phpunit)
 
 #### Scenario: An unarmable SLA fails the node
 
@@ -632,6 +639,7 @@ use `Europe/Amsterdam`.
 - **GIVEN** a calendar body with `timeZone: "Europe/Nowhere"`
 - **WHEN** it is written
 - **THEN** the write is refused with 422 naming the identifier
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/CalendarTimeZoneTest.php::testAnUnknownZoneIsRefused (phpunit)
 
 ### Requirement: Existing calendars are given a zone on upgrade
 
@@ -670,6 +678,7 @@ endpoint SHALL create no timer, no ledger event and no audit entry.
 - **GIVEN** `nl-national`, an anchor on the Thursday before Easter and `2 businessDays`
 - **WHEN** the diagnostic is called
 - **THEN** the walk lists Goede Vrijdag, Saturday, Sunday and Tweede Paasdag as skipped with their names and the fire moment is the following Wednesday
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/TermDiagnosticTest.php::testTheWorkingOfATermAcrossEasterIsPrinted (phpunit)
 
 #### Scenario: the diagnostic leaves no trace
 
@@ -887,6 +896,7 @@ and the diagnostic SHALL say which of the two applied.
 - **GIVEN** no app answering for that person
 - **WHEN** the same term is computed
 - **THEN** the scope calendar is applied and the diagnostic says so
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/WorkingCalendarScopeResolutionTest.php::testNothingAnswersAndTheCalendarDecides (phpunit)
 
 ### Requirement: A calendar declares blackout periods and its first week of the year (REQ-WCA-007)
 
@@ -949,6 +959,7 @@ when a job for the same calendar slug and object version already ran.
 - **GIVEN** a completed recompute for calendar `nl-national` at object version 7
 - **WHEN** a second event for version 7 is processed
 - **THEN** no timer is examined and the job logs the skip
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/CalendarRecomputeTest.php::testTheSameVersionIsNotRecomputedTwice (phpunit)
 
 ### Requirement: Fired rungs survive a calendar recompute
 

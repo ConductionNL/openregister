@@ -94,6 +94,9 @@ class FlowTimerSweepTest extends TestCase {
 		return $this->mapper->insert($timer);
 	}//end seed()
 
+	/**
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-the-sweep-is-bounded-to-due-work-by-index-not-by-a-page-of-candidates
+	 */
 	public function testADueTimerBeyondTheBatchSizeIsStillReached(): void {
 		// 250 armed expiry timers that are NOT due, and one that is, with a batch of 200.
 		for ($i = 0; $i < 250; $i++) {

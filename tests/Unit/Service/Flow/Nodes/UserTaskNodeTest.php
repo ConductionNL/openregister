@@ -151,6 +151,8 @@ class UserTaskNodeTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/flow-business-timers/specs/flow-business-timers/spec.md#requirement-a-business-timer-is-durable-subject-bound-and-cancelled-by-completion
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-user-task-arms-its-own-deadline
 	 */
 	public function testADeclaredSlaArmsATimerBoundToTheTask(): void {
 		$state = new FlowResumeState();
@@ -244,6 +246,8 @@ class UserTaskNodeTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/flow-business-timers/specs/flow-business-timers/spec.md
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-user-task-arms-its-own-deadline
 	 */
 	public function testANodeWithoutAnSlaArmsNothing(): void {
 		$state = new FlowResumeState();

@@ -516,6 +516,8 @@ class DocumentExtractorTest extends TestCase {
 	 * Two headings of different levels each open a section holding what follows them.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/text-extraction-document/spec.md#requirement-content-comes-back-in-sections-under-their-heading-req-docx-001
 	 */
 	public function testTwoHeadingsOfDifferentLevelsEachOpenASection(): void {
 		$result = $this->extract(
@@ -535,6 +537,8 @@ class DocumentExtractorTest extends TestCase {
 	 * A localised style id is recognised by the style's name.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/text-extraction-document/spec.md#requirement-content-comes-back-in-sections-under-their-heading-req-docx-001
 	 */
 	public function testALocalisedHeadingStyleIsRecognisedByItsName(): void {
 		$result = $this->extract(
@@ -551,6 +555,8 @@ class DocumentExtractorTest extends TestCase {
 	 * Text before the first heading sits in a first section with no heading and level 0.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/text-extraction-document/spec.md#requirement-content-comes-back-in-sections-under-their-heading-req-docx-001
 	 */
 	public function testTextBeforeTheFirstHeadingIsKept(): void {
 		$result = $this->extract($this->docx(body: $this->p(text: 'Groep 6, week 12') . $this->p(text: 'Water', style: 'Heading1')));
@@ -659,6 +665,8 @@ class DocumentExtractorTest extends TestCase {
 	 * The first Title paragraph names the document and is not a block; a later one opens a section.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/text-extraction-document/spec.md#requirement-the-document-carries-a-title-req-docx-002
 	 */
 	public function testATitleParagraphNamesTheDocument(): void {
 		$result = $this->extract(
@@ -678,6 +686,8 @@ class DocumentExtractorTest extends TestCase {
 	 * Without a Title paragraph the core properties title is used.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/text-extraction-document/spec.md#requirement-the-document-carries-a-title-req-docx-002
 	 */
 	public function testTheCorePropertiesTitleIsTheFallback(): void {
 		$result = $this->extract($this->docx(body: $this->p(text: 'Tekst'), coreTitle: 'Les 4'));
@@ -704,6 +714,8 @@ class DocumentExtractorTest extends TestCase {
 	 * Runs are joined into one string; tabs and breaks become spaces; whitespace collapses; empty paragraphs vanish.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/text-extraction-document/spec.md#requirement-paragraph-text-is-read-once-with-runs-joined-req-docx-003
 	 */
 	public function testAParagraphSplitIntoRunsIsOneString(): void {
 		$result = $this->extract(
@@ -722,6 +734,8 @@ class DocumentExtractorTest extends TestCase {
 	 * A text box stored in a modern shape and its compatibility fallback is read once, after its paragraph.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/text-extraction-document/spec.md#requirement-paragraph-text-is-read-once-with-runs-joined-req-docx-003
 	 */
 	public function testATextBoxStoredTwiceIsReadOnce(): void {
 		$result = $this->extract(
@@ -735,6 +749,8 @@ class DocumentExtractorTest extends TestCase {
 	 * Deleted text of a tracked change is not read; inserted text is.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/text-extraction-document/spec.md#requirement-paragraph-text-is-read-once-with-runs-joined-req-docx-003
 	 */
 	public function testDeletedTextIsLeftOut(): void {
 		$result = $this->extract(
@@ -776,6 +792,8 @@ class DocumentExtractorTest extends TestCase {
 	 * A bulleted list with a nested item is one list block with levels.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/text-extraction-document/spec.md#requirement-lists-keep-their-items-levels-and-kind-req-docx-004
 	 */
 	public function testABulletedListWithANestedItem(): void {
 		$result = $this->extract(
@@ -917,6 +935,8 @@ class DocumentExtractorTest extends TestCase {
 	 * An embedded picture is referenced by its package path and alt text, after its paragraph.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/text-extraction-document/spec.md#requirement-image-references-come-back-in-document-order-req-docx-006
 	 */
 	public function testAnEmbeddedPictureIsReferencedByItsPackagePathAndAltText(): void {
 		$result = $this->extract(
@@ -939,6 +959,8 @@ class DocumentExtractorTest extends TestCase {
 	 * A linked picture keeps its URL and is flagged external.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/text-extraction-document/spec.md#requirement-image-references-come-back-in-document-order-req-docx-006
 	 */
 	public function testALinkedPictureIsFlaggedExternal(): void {
 		$result = $this->extract(
@@ -996,6 +1018,8 @@ class DocumentExtractorTest extends TestCase {
 	 * The flat text is exactly what WordExtractor returns for the same file.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/text-extraction-document/spec.md#requirement-the-flat-text-comes-along-unchanged-req-docx-007
 	 */
 	public function testTheFlatTextEqualsWhatSearchIndexes(): void {
 		$wordExtractor = new WordExtractor(logger: $this->logger);
@@ -1015,6 +1039,8 @@ class DocumentExtractorTest extends TestCase {
 	 * When WordExtractor gives nothing, the structure fills in the flat text, one line per entry.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/text-extraction-document/spec.md#requirement-the-flat-text-comes-along-unchanged-req-docx-007
 	 */
 	public function testTheStructureFillsInWhenTheFlatTextIsEmpty(): void {
 		$wordExtractor = $this->createMock(WordExtractor::class);
@@ -1206,6 +1232,8 @@ class DocumentExtractorTest extends TestCase {
 	 * A DOCTYPE in the document part is refused (no entity expanded) and the part name is logged.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/text-extraction-document/spec.md#requirement-hostile-input-is-bounded-req-docx-009
 	 */
 	public function testADoctypeInTheDocumentPartIsRefused(): void {
 		$hostile = '<?xml version="1.0"?><!DOCTYPE w:document [<!ENTITY boom "BOEM">]><w:document xmlns:w="' . self::W_NS . '">'
@@ -1280,6 +1308,8 @@ class DocumentExtractorTest extends TestCase {
 	 * A document within the limits is not truncated.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/text-extraction-document/spec.md#requirement-hostile-input-is-bounded-req-docx-009
 	 */
 	public function testADocumentWithinTheLimitsIsNotTruncated(): void {
 		$result = $this->extract($this->docx(body: $this->p(text: 'Een') . $this->p(text: 'Twee') . $this->p(text: 'Drie')));

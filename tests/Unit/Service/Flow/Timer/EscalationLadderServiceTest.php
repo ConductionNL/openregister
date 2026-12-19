@@ -170,6 +170,9 @@ class EscalationLadderServiceTest extends TestCase {
 		}
 	}//end testOffsetUnitAcceptsCalendarDaysAndRefusesTheRest()
 
+	/**
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-an-escalation-rule-is-validated-against-its-sla-in-commensurable-units
+	 */
 	public function testAShortWarningOnALongerSlaIsAcceptedAcrossUnits(): void {
 		// SLA 2 calendarDays, preBreach 24 hours: 24h is inside 2 days. The raw
 		// integer comparison (24 > 2) would have refused this.
@@ -180,6 +183,9 @@ class EscalationLadderServiceTest extends TestCase {
 		self::assertSame('2026-09-04 10:00', $this->ladder->rungInstant(rung: $rungs[0], timeline: new RungTimeline(rungs: [], fireAt: $fireAt, firedKeys: [], calendar: $this->calendar))->format('Y-m-d H:i'));
 	}//end testAShortWarningOnALongerSlaIsAcceptedAcrossUnits()
 
+	/**
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-an-escalation-rule-is-validated-against-its-sla-in-commensurable-units
+	 */
 	public function testALongWarningOnAShorterSlaIsRefusedAcrossUnits(): void {
 		// SLA 48 hours, preBreach 5 businessDays: the raw comparison (5 > 48 is
 		// false) would have ACCEPTED this.

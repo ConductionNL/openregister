@@ -25,6 +25,8 @@ class ObjectEntityStatusTest extends TestCase {
 
 	/**
 	 * Spec scenario: an object without the field reads as today. No status, not a draft.
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
 	 */
 	public function testAnObjectWithoutTheFieldReadsAsToday(): void {
 		$entity = new ObjectEntity();

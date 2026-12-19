@@ -316,6 +316,8 @@ class CalendarRecomputeTest extends TestCase {
 	 * 🔴 The same calendar version is not recomputed twice.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-the-recompute-is-bounded-and-idempotent
 	 */
 	public function testTheSameVersionIsNotRecomputedTwice(): void {
 		$service = $this->recompute(calendar: $this->withClosure);

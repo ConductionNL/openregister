@@ -75,6 +75,8 @@ class TermDiagnosticTest extends TestCase {
 	 * 6 April, and the Thursday before is 2 April.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-the-engine-explains-a-deadline-for-a-chosen-date-without-arming-anything
 	 */
 	public function testTheWorkingOfATermAcrossEasterIsPrinted(): void {
 		$result = $this->diagnostic->explain(

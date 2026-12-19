@@ -460,6 +460,8 @@ class DraftExpiryTest extends TestCase {
 
 	/**
 	 * One run removes at most MAX_REMOVALS drafts; the rest is counted as deferred and waits (decision 228).
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#requirement-one-background-job-must-remove-drafts-past-their-schemas-lifetime
 	 */
 	public function testOneRunIsBounded(): void {
 		$this->schema(id: 1, slug: 'ticket', configuration: ['draftLifetimeDays' => 7]);
