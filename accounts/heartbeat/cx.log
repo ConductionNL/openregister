@@ -1334,3 +1334,4 @@
 2026-12-19T10:14:54Z cx-8 start
 2026-12-19T10:16:38Z cx-8 end coordinator rc OUT, 2 accounts active, pipelinq#5370 decided, launchpad#4493 measure request
 2026-12-19T10:19:56Z cx-8 end main-green-filinq filinq#2946 opened; waits on 20 Dec schedule run
+2026-12-19T10:20:18Z cx-8 end-run: coordinator (rc OUT, pipelinq#5370 decided, launchpad#4493 measure request), main-green-filinq (filinq#2946); stopped at 38 min: the free lanes left (env-portal-boards-commonground render, tables-proto-w1/w11) each need a live stack that would not be up before the run ends
