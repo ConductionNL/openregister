@@ -1,1 +1,1 @@
-2026-12-19T17:58:35Z rn-3 draft #2518 pending CI; tests unrunnable here
+2026-12-19T19:04:24Z cx-3 app-buildiq: #2518 (into feature/test-coverage) +12 commits, gate uncovered 459->334 (133 Playwright anchors rewritten to the gate's form, ~50 links, 4 new tests); READY queued
