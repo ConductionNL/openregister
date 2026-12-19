@@ -37,3 +37,4 @@
 - Methods used, all mostly exhausted now: node/PHPUnit test titles that start with the scenario title; test comments citing a scenario by name; token match of titles vs test names (~40-60% kept after reading); every quoted string of the THEN present in one test (~50% kept); scenarios whose own `- test:` line names a test. Rejected candidates were left untagged on purpose.
 - Left: ~1770 untagged, mostly browser-only (need Playwright) or server scenarios with no test at all (write new PHPUnit tests: portal-contribution-contract still has the most). Goals 3 and 4 not started.
 - Helper scripts were in /tmp of this sandbox (gone); the gate-113 checker is vendor/conduction/hydra-gates/hydra-gates/scripts/lib/check_exclusion_evidence.py — run it on the branch before pushing tags.
+- 2026-12-19T15:46:51Z rn-7: portaliq#4738 CI fully green on head 3165788 (25 success, 19 skipped, PHPUnit 8557/8557, Hydra gates pass); ready for the merge routine.
