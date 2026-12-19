@@ -90,6 +90,8 @@ class FlowRunAuthorizationTest extends TestCase {
 	 * for every signed-in account.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-a-colleague-cannot-run-a-flow-that-is-not-theirs
 	 */
 	public function testAColleagueWhoNeitherOwnsItNorMayEditIsRefused(): void {
 		$authorization = new FlowRunAuthorization(access: $this->access(uid: 'bram'));

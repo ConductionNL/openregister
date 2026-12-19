@@ -2116,6 +2116,7 @@ when it cannot reach what it needs to decide.
 - **GIVEN** a signed-in user in the same organisation as a flow, who does not own it and is not invited to run it
 - **WHEN** they call any endpoint that runs it
 - **THEN** the run is refused and no run row is created
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowRunAuthorizationTest::testAColleagueWhoNeitherOwnsItNorMayEditIsRefused (the resolver refuses before any run is queued)
 
 #### Scenario: the owner may run their own flow
 
@@ -2158,16 +2159,19 @@ An owner or an administrator SHALL be able to invite a user or a group to run on
 - **GIVEN** a flow owned by one colleague and a second colleague without `flow.update`
 - **WHEN** the owner invites the second colleague and the second colleague runs the flow
 - **THEN** the run SHALL start
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowInvitationTest::testTheRunDecisionAndTheDispatchCheckAgree (data set 'invited user': the run decision admits the invitee)
 
 #### Scenario: An invitation to a group admits its members
 - **GIVEN** a flow owned by one colleague and a group the second colleague is in
 - **WHEN** the owner invites the group and the second colleague runs the flow
 - **THEN** the run SHALL start
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowInvitationTest::testTheRunDecisionAndTheDispatchCheckAgree (data set 'invited group')
 
 #### Scenario: A withdrawn invitation refuses again
 - **GIVEN** the second colleague's invitation is taken back
 - **WHEN** the second colleague runs the flow
 - **THEN** the run SHALL be refused and no run row SHALL be created
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:FlowInvitationTest::testWithdrawingAnInvitationRefusesTheNextRun (the run decision is refused, so nothing is queued)
 - **AND** a caller who can still see the flow (a `read` share) SHALL be told it is not shared with them to run; one who cannot see it SHALL get the same answer as for a flow that does not exist
 
 #### Scenario: Only the owner or an administrator invites
