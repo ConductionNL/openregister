@@ -52,3 +52,4 @@
 2026-12-19T18:34:49Z rc-2 end app-opencatalogi green:yes scenarios:112 unchanged perf:0 sig:0
 2026-12-19T18:40:51Z rc-7 end hub-eboekhouden-connector-1219 boards design-system#1575 (ready); shillinq#4059 reconciliation endpoint+screen (full unit 15687 OK, vitest 3484 OK); integriq#4915 2.6 pull state on the source; next: integriq 3.3 screen, Playwright, locales
 - 2026-12-19T18:40:51Z rc-7 run-end 32m reason:context-full lanes:hub-eboekhouden-connector-1219
+2026-12-19T18:49:01Z rc-4 start
