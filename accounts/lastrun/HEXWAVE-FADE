@@ -1,1 +1,1 @@
-2026-12-19T07:25:35Z cx-5 still waits on nc-vue#3606 (draft, unmerged)
+2026-12-19T08:22:15Z cx-7 nc-vue#3606 CI green, no red to fix; waits on coordinator merge + npm dev build
