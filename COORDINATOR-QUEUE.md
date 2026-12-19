@@ -24421,3 +24421,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T09:39Z or-unit-U09 HALTED: per wave7/UNIT-LANE.md halt (no WORKER= in prompt); no unpushed work, no leases held [skip ci]
 - 2026-12-19T09:42:19Z conduction-boards-gap-1217 (pool cx-7) READY thematiq#3604 a1d38daf (conduction-new: launchpad board-look hairline cobalt-200 via .cn-look-board --cn-board-hairline, dark cobalt-600; orange hex before card titles; measured LpToday 4 cards 21 -> 14 flags, borderColor and titleInsetLeft now match)
 - 2026-12-19T09:42Z or-mod-lander HALTED (no WORKER= in routine prompt; no unpushed work, no lease held) [skip ci]
+- 2026-12-19T09:44:23Z coordinator (pool merge) MERGED pipelinq#5361@317b12cb keepiq#2325@a2490b58 launchpad#4495@67f5b9b4 pipelinq#5368@0fe9df12 portaliq#4716@1e61f192 
