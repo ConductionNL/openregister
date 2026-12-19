@@ -82,3 +82,7 @@
 - Spec drift left open: grotendeels value NIET_GROTENDEELS_ONDERNEMING vs code NON_LARGELY_ENTERPRISE; budget-projection 'Two valid steps'/'Exactly three' want kind/amount on the result, growthRate returns reason/rate only; every 'reviewer confirms no ...' scan tried is violated (Depreciation*/Asset* services, cbs.nl and digipoort/belastingdienst URLs in lib/); UrenPrognose/UrenNorm/UrenAlert services have no runtime caller (orphans, not linked).
 - Not linked on purpose: cycle-count 'unflagged variance' (UI highlight clause), retainer drawdown/true-up (lifecycle writes not asserted), delivery cancel offset move (declarative cancel lifecycle), subject-cost humaniq absent (HTTP 200 is controller), ib bijtelling (winst add-back and grondslag log untested).
 - Perf and SIG not started.
+
+## 2026-12-19T22:06Z rc-5 (sonnet)
+- Goal 3 (perf), not coverage: shillinq#4061 (non-draft, into feature/performance, branch feature/perf-shillinq-registry-lazy-rc5): src/registry.js loads 76 of 77 custom SFCs through lazyComponent; entry js/shillinq-main.js 5,337,297 B -> 2,532,832 B. vitest 3474 pass, 1 fail (vatReturnChecks.spec.js 'is a sidebar tab', a manifest fragment read, unrelated). Coverage goal 2 still with shillinq#4060's branch (see entries above). SIG not started.
+- Left in perf: the deepLinks manifest cache item (perf-K2, PHP, its PR was closed unmerged).
