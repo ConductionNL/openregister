@@ -1027,3 +1027,4 @@
 2026-12-14T10:40:02Z cx-3 budget-stop 0/99
 2026-12-19T03:10:11Z cx-7 start
 2026-12-19T03:11:19Z cx-7 end coordinator cx back, no new decisions due
+2026-12-19T03:41:27Z cx-7 end main-green-openregister phpmd UnusedPrivateMethod x8 + CountInLoop x3 pushed to #16438

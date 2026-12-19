@@ -1,1 +1,1 @@
-2026-12-19T02:45:00Z rc-3 main-green-openregister: 8 phpmd fixes done locally, push to PR branch refused, not pushed
+2026-12-19T03:41:27Z cx-7 openregister#16438 e20d69d7: phpmd UnusedPrivateMethod x8 + CountInLoop x3 fixed and pushed; ~1058 structural phpmd left
