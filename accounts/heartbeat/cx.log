@@ -1631,3 +1631,4 @@
 2026-12-19T20:15:00Z cx-8 start
 2026-12-19T20:22:18Z cx-4 end app-portaliq green:yes scenarios:1006->926 perf:0 sig:0
 - 2026-12-19T20:22:18Z cx-4 run-end 35m reason:other: one app lane worked 35m; context large after ~80 tagged scenarios, stopping cleanly with state written lanes:app-portaliq
+2026-12-19T20:25:56Z cx-1 start
