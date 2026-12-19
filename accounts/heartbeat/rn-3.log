@@ -10,3 +10,4 @@
 2026-12-19T17:47:32Z rn-3 start
 - 2026-12-19T17:58:35Z rn-3 end app-buildiq green:yes (main green, #2482 withdrawn) scenarios:covered 461 unchanged, +2 pending CI in draft #2518 perf:0 sig:0
 - 2026-12-19T17:58:35Z rn-3 run-end 27m reason:other: no way to run PHPUnit (composer stalled, phar execution refused by auto mode) lanes:app-buildiq
+2026-12-19T18:46:47Z rn-3 start
