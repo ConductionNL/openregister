@@ -25144,3 +25144,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T19:56:58Z cx-3 run-end 17m reason:other: launchpad-budget-red-1219 waits on dispatch 50532477850; one app-launchpad coverage link pushed; stopping near the 40-minute mark with context heavy from the budget analysis lanes:launchpad-budget-red-1219,app-launchpad
 - 2026-12-19T19:57:08Z cx-3 NOTE correction: the 19:56:58Z cx-3 run-end line is premature too (clock misread); the run continues with app-launchpad until ~20:25Z.
 - 2026-12-19T19:57:13Z or-unit-U05 frontend: HALTED (13 Dec halt, no WORKER= in routine trig_01XvNNQFx8ZCg5LZPuNB6h87; no unpushed work, no leases held; routine paused by this run) [skip ci]
+- 2026-12-19T19:58:02Z or-mod-lander HALTED (routine :57 trig_01Np5iPHrRbcbb9ai7CriQjz, no WORKER=; no leases held, nothing unpushed, nothing landed) [skip ci]
