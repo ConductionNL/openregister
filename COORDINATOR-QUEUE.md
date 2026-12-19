@@ -25300,4 +25300,5 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T22:33:57Z ovf-n1 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01CX6T9QaifAQHgqZ2KmDQzm 'cloud lane ovf-n1 :33'; no leases, nothing unpushed, no work done; this routine still fires hourly, pause it)
 - 2026-12-19T22:34:36Z conduction-boards-gap-1217 (pool cx-5) READY portaliq#4751 2f466349 (greetingActions primary + icon; re-lands the 2 commits pushed after #4748 merged)
 - 2026-12-19T22:34:36Z cx-5 run-end 40m reason:other: one lane worked to ~45m (#4748 merged, #4751 READY); no time left for another lane lanes:conduction-boards-gap-1217
+- 2026-12-19T22:35:52Z coordinator (pool merge) MERGED integriq#4920@630d87eb 
 - 2026-12-19T22:35:53Z or-mod-builder B3 HALTED (13 Dec halt in wave5/BUILDER.md, no WORKER= in routine trig_01PBXdV7DrowjM28CCC2aewS 'cloud modularity builder B3 :35 (opus)'; no leases, nothing unpushed; this routine still fires hourly, pause it) [skip ci]
