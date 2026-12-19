@@ -25227,3 +25227,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T21:29Z or-unit-U13 HALTED: no WORKER= in routine prompt (wave7 HALT 13 Dec); no unpushed work, no leases held [skip ci]
 - 2026-12-19T21:30:02Z or-unit-U13 HALTED (interfacing; 13 Dec halt still in wave7/UNIT-LANE.md, routine trig_01ShqfsvLs1u9EZ5kyPeM8nG has no WORKER=; no leases held, nothing unpushed, no work done) [skip ci]
 - 2026-12-19T21:32:14Z live-n1 HALTED (routine trig_01DX9HDH1UZbQ2xC6tx9udDU has no WORKER=; no unpushed work, no leases held; accounts/done/live-n1 exists) [skip ci]
+- 2026-12-19T21:33:17Z perf-decidiq-d1 HALTED (13 Dec halt still in APP-LANE-START.md, no WORKER= in routine trig_01MNLwj2rWx2Ke8azpvk6pxK; perf slice DONE, no leases held, nothing unpushed)
