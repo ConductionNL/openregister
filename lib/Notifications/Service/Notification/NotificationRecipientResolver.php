@@ -137,7 +137,7 @@ class NotificationRecipientResolver implements NotificationRecipientResolverInte
 		$unresolved = [];
 		foreach (array_filter($recipientsSpec, 'is_array') as $entry) {
 			$resolved = $this->resolveEntry(entry: $entry, source: $source);
-			array_push($uids, ...$resolved['uids']);
+			array_push($uids, ...self::withoutActor(entry: $entry, uids: $resolved['uids'], actorUid: $source->actorUid));
 			array_push($unresolved, ...$resolved['unresolved']);
 		}
 
@@ -146,6 +146,31 @@ class NotificationRecipientResolver implements NotificationRecipientResolverInte
 			'unresolved' => $unresolved,
 		];
 	}//end resolveFrom()
+
+	/**
+	 * Drop the user who caused the event from one entry's uids when the entry asks for it.
+	 *
+	 * Opt-in per entry with `excludeActor: true`: "assigned to you" should not
+	 * reach the person who assigned the task to themselves. Only that entry
+	 * loses the actor; another entry of the same rule that also reaches them
+	 * still does. Without a known actor (a background sweep, an anonymous
+	 * write) nothing is dropped.
+	 *
+	 * @param array<string, mixed> $entry    The recipients entry.
+	 * @param array<int, string>   $uids     The uids the entry resolved to.
+	 * @param string|null          $actorUid The user who caused the event, or null.
+	 *
+	 * @return array<int, string>
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-recipient-entry-may-leave-out-the-user-who-caused-the-event
+	 */
+	private static function withoutActor(array $entry, array $uids, ?string $actorUid): array {
+		if (($entry['excludeActor'] ?? false) !== true || $actorUid === null || $actorUid === '') {
+			return $uids;
+		}
+
+		return array_values(array_filter($uids, static fn (string $uid): bool => $uid !== $actorUid));
+	}//end withoutActor()
 
 	/**
 	 * Resolve one recipients entry by its kind.

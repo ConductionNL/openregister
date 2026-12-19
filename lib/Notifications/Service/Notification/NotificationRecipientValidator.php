@@ -104,6 +104,10 @@ final class NotificationRecipientValidator {
 			return [$entry->error(code: 'notification-recipient-malformed', detail: 'must be an object.')];
 		}
 
+		if (array_key_exists('excludeActor', $entry->recipient) === true && is_bool($entry->recipient['excludeActor']) === false) {
+			return [$entry->error(code: 'notification-recipient-exclude-actor-not-boolean', detail: 'excludeActor must be boolean.')];
+		}
+
 		if (array_key_exists('watchers', $entry->recipient) === true) {
 			return $this->watchersErrors(entry: $entry);
 		}
