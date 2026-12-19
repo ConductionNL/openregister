@@ -736,3 +736,5 @@
 - 2026-12-19T16:42:19Z rc-3 run-end 0m reason:other: larpinq remaining scenarios are spec drift or browser-only, nothing testable without a spec revision; other app lanes leased or done lanes:app-larpinq
 2026-12-19T16:42:19Z rc-3 end app-larpinq green:yes scenarios:80->80 perf:0 sig:0
 2026-12-19T17:41:02Z rc-3 start
+2026-12-19T17:49:48Z rc-3 end app-dossiq green:main waits on #10034 scenarios:+1 perf:0 sig:0
+- 2026-12-19T17:49:48Z rc-3 run-end 19m reason:other: dossiq remaining scenarios need test strengthening or spec drift, little yield per read; one PR pushed lanes:app-dossiq
