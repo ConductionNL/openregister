@@ -9,3 +9,4 @@
 2026-12-19T10:09:51Z rn-6 end cov-pw-integriq-2 no new tests: integriq flow-orchestration UI scenarios all covered or excluded; rest engine-backed
 2026-12-19T10:17:16Z rn-7 start
 2026-12-19T10:18:11Z rn-7 end main-green-decidiq waits on #3069 merge (all green)
+2026-12-19T10:27:16Z rn-4 end cov-pw-shillinq 3 scenarios (#4040 merged, 1 on branch feature/cov-no-hours-source-rn4)
