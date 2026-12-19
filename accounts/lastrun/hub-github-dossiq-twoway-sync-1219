@@ -1,1 +1,1 @@
-2026-12-19T18:56:00Z rn-8 4.1 done on integriq#4916 @957ecc9 (fields + public notes write back); next 4.2 hashes/conflicts
+2026-12-19T19:52:33Z rn-7 integriq#4916 @496cef1c gate 122/123 + coverage fixed (local all gates pass), CI queued; 4.2 FieldReconciler on side branch -reconcile @2baac1fd
