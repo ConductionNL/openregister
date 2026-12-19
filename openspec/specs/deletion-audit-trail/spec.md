@@ -528,12 +528,14 @@ insert and legacy `changed` shape unchanged.
 - **AND** each row has action `referential_integrity.cascade_delete` and a
   `changed.cascadeContext` with `triggerObject`, `triggerSchema`,
   `action_type` and `property`
+- @e2e exclude covered by tests/Unit/Service/Object/ReferentialIntegrityBatchCascadeTest.php::testBatchedCascadeResolvesSoftDeletesAndAuditsOnce (phpunit)
 
 #### Scenario: Audit failure never aborts the cascade
 - **GIVEN** the multi-row audit INSERT throws
 - **WHEN** the batched integrity cascade continues
 - **THEN** a warning is logged and the soft-deleted targets stay deleted
 - **AND** no exception escapes `applyDeletionActions()`
+- @e2e exclude covered by tests/Unit/Service/Object/ReferentialIntegrityBatchCascadeTest.php::testAFailingAuditInsertNeverAbortsTheCascade (phpunit)
 
 ### Requirement: Cascade trigger context MUST be written in the initial audit INSERT
 
