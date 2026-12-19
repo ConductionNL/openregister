@@ -1653,5 +1653,6 @@
 2026-12-19T21:04:28Z cx-1 end app-integriq green:yes scenarios:896->806 perf:0 sig:0
 - 2026-12-19T21:04:28Z cx-1 run-end 38m reason:other: integriq goal-2 batch pushed (#4918, 90 scenarios); the title-match link list is used up and the rest need new tests or spec decisions, so I closed the batch cleanly at 38m rather than start a new app with a few minutes left lanes:app-integriq
 2026-12-19T21:10:20Z cx-7 start
+2026-12-19T21:15:00Z cx-8 start
 2026-12-19T21:14:44Z cx-4 end app-humaniq green:yes (main; #1623 fixes a REQ-JP-008 clock read) scenarios:345->280 on #1622 perf:0 sig:0
 - 2026-12-19T21:14:44Z cx-4 run-end 28m reason:context-full lanes:app-humaniq
