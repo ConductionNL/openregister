@@ -1,1 +1,1 @@
-2026-12-19T06:33:57Z cx-8 #3422 partial: one pager in the data widget (cae6745), live 1280/360 + reader API check (b5f18c1); left NcTable/NcPagination copies, Playwright spec
+2026-12-19T10:01:27Z cx-4 #3422 partial: Playwright spec for the widget pager (bda888c), passes live on NC35; left NcTable/NcPagination copies, reader check via application share
