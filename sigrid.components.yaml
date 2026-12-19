@@ -2560,6 +2560,7 @@ components:
       - ".*/lib/Controller/Support/ImportPreviewDomain[.]php"
       - ".*/lib/Controller/Support/ImportPreviewMappers[.]php"
       - ".*/lib/Controller/Support/ImportPreviewPlatform[.]php"
+      - ".*/lib/Controller/Support/ImportRegisterManageCheck[.]php"
       - ".*/lib/Controller/Support/LlmSettingsControllerServices[.]php"
       - ".*/lib/Controller/Support/LlmSettingsDomain[.]php"
       - ".*/lib/Controller/Support/LlmSettingsPlatform[.]php"

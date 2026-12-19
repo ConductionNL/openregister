@@ -5104,6 +5104,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/ImportPreviewPlatform[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/ImportRegisterManageCheck[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/LlmSettingsControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/LlmSettingsDomain[.]php$'
