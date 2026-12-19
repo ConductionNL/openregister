@@ -1,2 +1,3 @@
 2026-12-19T09:40:32Z rn-2 start
 2026-12-19T09:41:23Z rn-2 end movie-lane-mov nothing new
+2026-12-19T09:41:40Z rn-2 idle: only build-lane pipelinq-ticket-links-sender-1219 (waits on pipelinq#5368 merge, waiting file written), movie-lane-mov (nothing new); remaining free lanes are 50-band coverage whose last 3+ runs each found no UI-reachable scenario left; not started
