@@ -25072,3 +25072,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T18:52:09Z rn-7 FOR hub-github-dossiq-twoway-sync-1219 (lease rn-8): integriq#4916 @3d14a9fe Hydra Gates red on gate 122 (9 units, see earlier lines) and now also gate 123 sig-floor (a floored 4-star check in .github/sig-floor.json lost); both come from the new sync code, fix before READY.
 - 2026-12-19T18:53:56Z cov-newman-n1 HALTED (13 Dec halt still in APP-LANE-START.md, no WORKER= in routine trig_01EfjVSVonri7ngGjCmjkfHA; no leases held, nothing unpushed, no new work; 10th hourly repeat today, pause it)
 - 2026-12-19T18:54Z or-unit-U15 HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
+- 2026-12-19T18:56Z or-unit-U05 HALTED: no WORKER= in routine prompt; no unpushed work, no leases held [skip ci]
