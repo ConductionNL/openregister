@@ -673,6 +673,7 @@ SHALL format every reported date in that zone beside the UTC instant.
 - **GIVEN** a timer on `nl-national` with `fire_at` 2027-06-30T21:59:00Z
 - **WHEN** it is described
 - **THEN** the description shows `2027-06-30 23:59 Europe/Amsterdam` beside the instant
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/FlowTimerDescribeTimeZoneTest.php::testAHandlerSeesTheLocalDateBesideTheInstant (phpunit)
 
 ### Requirement: The engine explains a deadline for a chosen date without arming anything
 
