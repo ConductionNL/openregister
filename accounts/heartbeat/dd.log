@@ -30,3 +30,4 @@
 2026-12-19T22:44:55Z dd-5 end perf-openregister items 7/~20 PR none (code/PR evidence, audit)
 2026-12-19T22:46:52Z dd-5 end perf-dossiq items 7/~30 PR none (code evidence)
 2026-12-19T22:47:49Z dd-5 end perf-launchpad items 3/5 PR none (code evidence)
+- 2026-12-19T22:48:00Z dd-5 run-end ~45m (sandbox clock lags; estimated from work done) reason:other: three perf lanes worked by code/PR evidence, remaining items need the reference stack that a fresh run should bring up lanes:perf-openregister,perf-dossiq,perf-launchpad
