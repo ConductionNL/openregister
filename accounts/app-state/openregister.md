@@ -107,3 +107,14 @@ Goal 2 (coverage): pushed 4 commits onto #16469 (feature/cov-app-openregister-12
 - Old PRs #10464/#10280/#10281 are CONFLICTING by thousands of files (unrelated histories at depth): not mechanical, left. #10466 semantic (see rc-8).
 - Main CI run on 9e8158c3 sat 'pending' with 0 jobs for 20+ min (queue), so no fresh verdict on main; Newman warnings listed above were fixed by #16473.
 - Setup that worked: git clone ~/or, `bash ~/st/bin/composer-cloud.sh ~/or` (about 1 minute, cached), phpunit with `-c phpunit-unit-local.xml`. A test class must not define `run()` (final in PHPUnit).
+
+## 2026-12-19T21:32Z rc-6 update (sonnet)
+All pushed onto #16469 (feature/cov-app-openregister-1219-cx4 @ edd2a444, non-draft, mergeable state clean). About 100 more scenarios anchored, every new test mutation-checked, every @spec slug checked against its spec:
+- computed-fields: OperatorScenarioTest 13, CalculationValidationScenarioTest 9, ComputedFieldDependencyScenarioTest 16, ComputedFieldPassScenarioTest 11, ComputedFieldSafetyScenarioTest 8, EvaluatorScenarioTest 10, BandAndPickScenarioTest 9, plus 4 listener scenarios anchored on CalculationOnSaveGoldenTest.
+- register-i18n: RegisterLanguageScenarioTest (languages, Dutch default).
+- saved-search-views: ViewUpdateJudgedByChangeTest now anchors the update guard (8), delete rules (3), a user write share, and asserts the owner field; ViewsControllerRouteIdTest 2 anchors.
+- github-issue-proxy: GitHubIssueSubmissionScenarioTest 7, GitHubIssueReadScenarioTest 3, controller 503 and 429 tests, AttributionFormatterTest now asserts the exact prefix and the 80-char cut.
+- zoeken-filteren: 1 anchor (`_order` direction).
+SPEC DRIFT found (not fixed, spec or code owner decides): github-issue-proxy 'Successful fetch' demands `total` in the body, the proxy returns only `items`; 'No PAT configured for read' says 200 + hint + no outbound call, but listIssues now reads anonymously (the code comment names it superseded D23), the hint path is only the handler throwing.
+Open-scenario scan (scenario without an @e2e exclude line and without a tests/ anchor): computed-fields 49 before, about 15 now. Biggest remaining specs: zoeken-filteren 173, data-import-export 153, avg-verwerkingsregister 108, api-test-coverage 99, register-i18n 93, geo-metadata-kaart 81, flow-engine 77. Most need a live stack or a new service double.
+Not done this run: goal 1 (main CI on 9e8158c3 never started its jobs in 40 minutes, no verdict), goal 3, goal 4 (phpmd 940 structural findings).
