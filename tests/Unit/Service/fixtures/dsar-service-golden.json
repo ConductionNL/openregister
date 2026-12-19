@@ -1225,6 +1225,69 @@
             ]
         ]
     },
+    "erase wildcard subject": {
+        "result": {
+            "subject": "%@%",
+            "type": null,
+            "dryRun": false,
+            "matchedCount": 0,
+            "erased": [],
+            "failed": [],
+            "withheld": [],
+            "complete": true,
+            "failedCount": 0,
+            "withheldCount": 0
+        },
+        "log": [
+            [
+                "qb.selectDistinct",
+                [
+                    [
+                        "e.id",
+                        "e.type",
+                        "e.value",
+                        "e.category",
+                        "e.detected_at",
+                        "r.object_id",
+                        "r.object_uuid",
+                        "r.register_id",
+                        "r.schema_id"
+                    ]
+                ]
+            ],
+            [
+                "qb.from",
+                [
+                    "openregister_entities",
+                    "e"
+                ]
+            ],
+            [
+                "qb.innerJoin",
+                [
+                    "e",
+                    "openregister_entity_relations",
+                    "r",
+                    "eq(r.entity_id,e.id)"
+                ]
+            ],
+            [
+                "qb.where",
+                [
+                    "isNotNull(r.object_id)"
+                ]
+            ],
+            [
+                "qb.andWhere",
+                [
+                    "iLike(e.value,:\\%@\\%)"
+                ]
+            ],
+            [
+                "closeCursor"
+            ]
+        ]
+    },
     "erase withheld only": {
         "result": {
             "subject": "a@b.nl",
