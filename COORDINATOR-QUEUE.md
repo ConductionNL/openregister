@@ -25420,3 +25420,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T23:52:03Z hub-eboekhouden-connector-1219 (pool rn-8) READY shillinq#4059 red fixed: risky tests + gate-16 + gate-122 (all 94 gates pass locally), 575e5532
 - 2026-12-19T23:52:35Z conduction-boards-gap-1217 (pool dd-2) READY thematiq#3631 7fa255fe (updated: + board-look page title)
 - 2026-12-19T23:52:35Z conduction-boards-gap-1217 (pool dd-2) NOTE conduction demo: dossiq /apps/dossiq/cases Status column renders raw status UUIDs in the chip instead of the status name (seen 19 Dec on TAG=latest); worth a dossiq lane.
+- 2026-12-19T23:52:52Z conduction-boards-gap-1217 (pool cx-1) READY portaliq#4758 now 92a73f52 (fixes red Hydra gate-122: claimsFor/read +1 NLOC and clientSince McCabe 6; units split, behaviour unchanged). pipelinq#5417 MERGED.
