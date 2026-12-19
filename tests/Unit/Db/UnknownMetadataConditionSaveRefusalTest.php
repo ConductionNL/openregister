@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
+use OCA\OpenRegister\Db\RegisterWriteRules;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Exception\AuthorizationBlockException;
@@ -100,6 +101,16 @@ class UnknownMetadataConditionSaveRefusalTest extends TestCase {
 		$db = new ReflectionProperty(QBMapper::class, 'db');
 		$db->setAccessible(true);
 		$db->setValue($mapper, $connection);
+
+		if ($mapperClass === RegisterMapper::class) {
+			$rules = new RegisterWriteRules(
+				db: $connection,
+				eventDispatcher: $this->createMock(IEventDispatcher::class),
+				container: $this->createMock(\Psr\Container\ContainerInterface::class)
+			);
+			(new \ReflectionMethod(RegisterWriteRules::class, 'validateAuthorizationDeny'))->invoke($rules, $entity);
+			return;
+		}
 
 		$method = $reflection->getMethod('validateAuthorizationDeny');
 		$method->setAccessible(true);

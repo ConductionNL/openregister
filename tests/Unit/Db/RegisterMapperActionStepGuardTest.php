@@ -83,7 +83,8 @@ class RegisterMapperActionStepGuardTest extends TestCase {
 	 * @return void
 	 */
 	private static function guard(RegisterMapper $mapper, Register $register): void {
-		(new ReflectionMethod(RegisterMapper::class, 'assertActionStepAuthors'))->invoke($mapper, $register, null);
+		$rules = (new ReflectionMethod(RegisterMapper::class, 'writeRules'))->invoke($mapper);
+		$rules->assertActionStepAuthors(register: $register, stored: null);
 	}//end guard()
 
 	/**

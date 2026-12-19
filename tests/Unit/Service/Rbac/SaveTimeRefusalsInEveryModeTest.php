@@ -36,9 +36,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
+use OCA\OpenRegister\Db\RegisterWriteRules;
 use OCA\OpenRegister\Exception\AuthorizationBlockException;
 use OCA\OpenRegister\Service\Rbac\DenyEnforcementMode;
 use OCP\EventDispatcher\IEventDispatcher;
+use OCP\IDBConnection;
+use Psr\Container\ContainerInterface;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -122,9 +125,13 @@ class SaveTimeRefusalsInEveryModeTest extends TestCase {
 			$property->setValue($mapper, $this->createMock(IEventDispatcher::class));
 		}
 
-		$method = $reflection->getMethod('validateAuthorizationDeny');
-		$method->setAccessible(true);
-		$method->invoke($mapper, $register);
+		$rules = new RegisterWriteRules(
+			db: $this->createMock(IDBConnection::class),
+			eventDispatcher: $this->createMock(IEventDispatcher::class),
+			container: $this->createMock(ContainerInterface::class)
+		);
+		$method = new \ReflectionMethod(RegisterWriteRules::class, 'validateAuthorizationDeny');
+		$method->invoke($rules, $register);
 	}//end validateAsTheSaveDoes()
 
 	/**

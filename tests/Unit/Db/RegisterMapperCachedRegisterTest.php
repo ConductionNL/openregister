@@ -21,7 +21,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit and reflection helpers use positional args.
 
 use OCA\OpenRegister\Db\Register;
-use OCA\OpenRegister\Db\RegisterMapper;
+use OCA\OpenRegister\Db\RegisterIdentifierLookup;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
@@ -29,13 +29,13 @@ use ReflectionMethod;
  * A stale or corrupt cache entry must fall through to the database (null), never
  * reach the caller as something that is not a Register.
  *
- * @covers \OCA\OpenRegister\Db\RegisterMapper
+ * @covers \OCA\OpenRegister\Db\RegisterIdentifierLookup
  * @uses   \OCA\OpenRegister\Db\Register
  */
 class RegisterMapperCachedRegisterTest extends TestCase {
 
 	private function readBack(string $stored): ?Register {
-		return (new ReflectionMethod(RegisterMapper::class, 'unserializedRegister'))->invoke(null, $stored);
+		return (new ReflectionMethod(RegisterIdentifierLookup::class, 'unserializedRegister'))->invoke(null, $stored);
 	}
 
 	public function testAStoredRegisterComesBack(): void {
