@@ -19,3 +19,4 @@
 2026-12-19T10:43:30Z rn-8 end build-blockers finished: 146 changes/320 tasks mapped, 13 build-dep lanes, 33 decisions, 12 measure lines
 2026-12-19T10:44:00Z rn-8 end build-dep-thematiq-firstpaint already on thematiq main, done
 2026-12-19T10:44:52Z rn-8 end build-dep-opencatalogi-org analysis: needs search endpoint + adopt in upgrade, next run opens the change
+2026-12-19T10:53:19Z rn-7 end main-green-openregister #16444 ECL 9->6
