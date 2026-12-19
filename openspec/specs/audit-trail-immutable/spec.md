@@ -398,18 +398,21 @@ Decision (#2001, 8 Dec 2026): one admin-set auditor group.
 - **AND** a non-admin user in `auditors`
 - **WHEN** they request the instance-wide audit trail, the processing register or the search trail statistics
 - **THEN** the response is 200
+- @e2e exclude covered by tests/Unit/Controller/AuditorGroupAccessTest.php::testAnAuditorReadsTheInstanceWideAuditTrail and tests/Unit/Controller/AuditorGroupAccessTest.php::testAnAuditorReadsTheProcessingRegister and tests/Unit/Controller/AuditorGroupAccessTest.php::testAnAuditorReadsTheSearchTrailStatistics (phpunit)
 
 #### Scenario: an auditor cannot export or delete
 
 - **GIVEN** a member of the auditor group who is not an administrator
 - **WHEN** they request the audit-trail export or the search-trail clear-all
 - **THEN** the response is 403
+- @e2e exclude covered by tests/Unit/Controller/AuditorGroupAccessTest.php::testAnAuditorCannotExportTheAuditTrail and tests/Unit/Controller/AuditorGroupAccessTest.php::testAnAuditorCannotClearTheSearchTrail (phpunit)
 
 #### Scenario: without an auditor group only administrators read
 
 - **GIVEN** no auditor group is set
 - **WHEN** a non-admin user requests the instance-wide audit trail
 - **THEN** the response is 403
+- @e2e exclude covered by tests/Unit/Controller/AuditorGroupAccessTest.php::testWithoutAnAuditorGroupOnlyAdministratorsRead (phpunit)
 
 #### Scenario: an unknown group cannot be named
 
