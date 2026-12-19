@@ -32,3 +32,5 @@
 2026-12-19T18:45:04Z rn-1 end app-learniq green:yes scenarios:577->570 perf:0 sig:0
 - 2026-12-19T18:45:04Z rn-1 run-end 28m reason:other: remaining learniq coverage needs the Playwright stack (setup ~10 min) and no app-* lane or budget left to justify it this run; yield of tagged-test linking exhausted lanes:app-learniq
 2026-12-19T19:32:49Z rn-1 start
+2026-12-19T19:45:58Z rn-1 end app-pipelinq green:yes scenarios:covered-or-excluded +12 (uncovered 2605->2593) perf:0 sig:0
+- 2026-12-19T19:45:58Z rn-1 run-end 14m reason:other: sandbox clock moved only 14 minutes while the run did many steps, so the 45-minute mark could not be judged; coverage batch pushed and notes saved lanes:app-pipelinq
