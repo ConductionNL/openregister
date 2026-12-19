@@ -25057,3 +25057,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T18:33:54Z ovf-n1 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01CX6T9QaifAQHgqZ2KmDQzm 'cloud lane ovf-n1 :33'; no leases, nothing unpushed, no work done; this routine still fires hourly, pause it)
 - 2026-12-19T18:36:13Z or-mod-builder B3 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01PBXdV7DrowjM28CCC2aewS 'cloud modularity builder B3 :35 (opus)', reine; no leases, nothing unpushed, no work done; routine still fires hourly, pause it on its account) [skip ci]
 - 2026-12-19T18:39:07Z widget-kit-6 HALTED (Reine routine :38 trig_01WiZbyq8irhWJshoswGvLYM, no WORKER=; no leases, nothing unpushed; routine still fires hourly)
+- 2026-12-19T18:39Z or-unit-U09 HALTED: no WORKER= in routine prompt, no work or leases held [skip ci]
