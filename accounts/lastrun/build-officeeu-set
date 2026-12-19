@@ -1,1 +1,1 @@
-2026-12-19T02:09:20Z rc-6 no code change; FilesList flags need live-DOM inspection (see lastrun-notes)
+2026-12-19T02:51:14Z rc-8 READY thematiq#3592 0b0610e5: + empty folder per FilesEmpty (no dashed frame, blue glyph, 600 title)

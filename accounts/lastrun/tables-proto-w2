@@ -1,1 +1,1 @@
-2026-12-19T02:33:15Z rc-7 #3422 still partial: pageSize enum written but not pushed (composer install timed out via proxy, tests not runnable); test-tree recipe in insight
+2026-12-19T02:40:46Z rc-7 #3422 partial: af1fbd2 pageSize enum server setting + tests (GridWidgetTypes 68 OK); left: NcTable/NcPagination copies, widget filters, Playwright, live check, DB-backed tests need the app enabled
