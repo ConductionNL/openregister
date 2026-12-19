@@ -5524,6 +5524,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Import/ImportJobTracker[.]php$'
         - type: directory
+          value: 'lib/Service/Import/ImportPreviewLookup[.]php$'
+        - type: directory
           value: 'lib/Service/Import/ImportPreviewMatching[.]php$'
         - type: directory
           value: 'lib/Service/Import/ImportPreviewRefusedException[.]php$'

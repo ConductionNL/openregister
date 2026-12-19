@@ -2770,6 +2770,7 @@ components:
       - ".*/lib/Service/Import/ImportErrorsCsv[.]php"
       - ".*/lib/Service/Import/ImportFailedRowsCsv[.]php"
       - ".*/lib/Service/Import/ImportJobTracker[.]php"
+      - ".*/lib/Service/Import/ImportPreviewLookup[.]php"
       - ".*/lib/Service/Import/ImportPreviewMatching[.]php"
       - ".*/lib/Service/Import/ImportPreviewRefusedException[.]php"
       - ".*/lib/Service/Import/ImportPreviewService[.]php"
