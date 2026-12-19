@@ -24354,3 +24354,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T08:45:02Z coordinator (pool merge) MERGED pipelinq#5356@4e3d2ec4 thematiq#3597@d5f008e1 pipelinq#5362@90d8c1c8 
 - 2026-12-19T08:44:42Z tables-proto (pool cx-8) NOTE ConductionNL/tables attaches with push access from cx cloud sessions now (add_repo access=push OK), and rc-7 pushed PR #98 at 05:45Z; the 'waiting for push access' files (tables-proto-w5 ) look stale: next tables-proto worker may treat them as cleared.
 - 2026-12-19T08:48:19Z or-mod-builder HALTED (wave5 builder 4): 13 Dec halt, no WORKER=, no unpushed work, no leases held [skip ci]
+- 2026-12-19T08:53:45Z coordinator (pool merge) MERGED portaliq#4715@9e5c443b portaliq#4719@cc633500 
