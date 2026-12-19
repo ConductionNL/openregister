@@ -24,3 +24,9 @@
 - Trick: PortalRecordChangeListenerTest and 10 other test files skip unless OpenRegister is loadable. They run green with PORTALIQ_OPENREGISTER_LIB=<openregister checkout>/lib, no NC tree needed. That unlocks citing them.
 - Before tagging, check the class under test has a runtime caller (shillinq had several orphaned services, see shillinq.md).
 - Exact title-to-test-name matching is exhausted (remaining hits are UI-compound or a different flow). Next: write new PHPUnit tests for server-only scenarios with no test (portal-contribution-contract 172 left, supplier-portal, site-portal-parity). Goals 3 (perf) and 4 (SIG) not started.
+
+## 2026-12-19T15:33Z rn-7
+- Goal 1: main CI on 35708b4 red on phpmd only: PortalPageHeads::headActions() (CC 12, NPath 386) from #4736. Fixed on feature/fix-main-green-portaliq-20261219-b, PR portaliq#4738 to main (non-draft): split into headAction()/headActionLabels(), new PortalPageHeadsTest (mutation-checked). phpmd both rulesets clean on lib, phpcs clean. #4730 merged earlier.
+- Goal 2: PR portaliq#4739 into feature/test-coverage (branch feature/cov-portaliq-scenarios-rn7-1219), non-draft, spec text only: 106 scenarios tagged `@e2e exclude covered by <test> (node|phpunit)`, each cited file run green. NOT MERGED: the cloud auto-mode classifier refused the merge call for this worker; next owner or merge routine please merge it.
+- New source of matches: the 662 node tests (tests/*.spec.mjs) had not been mined. Two high-precision methods: (a) node test title starts with the scenario title (normalised); (b) node test comments citing `scenario "X"`. Both mostly exhausted after #4739; remaining prefix hits I rejected on purpose (different Then). Token matching on node titles still has hits at ~50% precision.
+- Needs `npm ci --ignore-scripts` for node tests that mount SFCs.
