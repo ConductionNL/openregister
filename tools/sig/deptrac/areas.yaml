@@ -3346,6 +3346,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rbac/OwnershipSources[.]php$'
         - type: directory
+          value: 'lib/Service/Rbac/OwnershipVerdicts[.]php$'
+        - type: directory
           value: 'lib/Service/Rbac/OwnershipWriters[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/PartyRelationship[.]php$'

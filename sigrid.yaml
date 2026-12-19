@@ -1689,6 +1689,7 @@ components:
       - ".*/lib/Service/Rbac/OwnershipLog[.]php"
       - ".*/lib/Service/Rbac/OwnershipReassignment[.]php"
       - ".*/lib/Service/Rbac/OwnershipSources[.]php"
+      - ".*/lib/Service/Rbac/OwnershipVerdicts[.]php"
       - ".*/lib/Service/Rbac/OwnershipWriters[.]php"
       - ".*/lib/Service/Rbac/PartyRelationship[.]php"
       - ".*/lib/Service/Rbac/PartyRelationshipGrantResolver[.]php"
