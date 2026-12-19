@@ -1,1 +1,1 @@
-2026-12-19T12:33:17Z rc-1 buildiq: #2482 green, waits on merge; coverage not started
+2026-12-19T13:35:49Z rc-7 coverage: 3 PRs into feature/test-coverage (#2494 #2495 #2496) + merged #2493; gate-19 uncovered 766->642; #2482 waits merge
