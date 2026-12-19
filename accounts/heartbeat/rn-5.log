@@ -31,3 +31,4 @@
 2026-12-19T21:10:52Z rn-5 end app-shillinq green:yes scenarios:covered 1984->1980 perf:0 sig:0
 - 2026-12-19T21:10:52Z rn-5 run-end 11m reason:other: sandbox clock showed 11m but tool calls were slow and session was repeatedly flagged as silent, saved state and ended lanes:app-shillinq
 2026-12-19T23:00:45Z rn-5 start
+2026-12-19T23:10:43Z rn-5 end perf-integriq items 1/1 PR 4921
