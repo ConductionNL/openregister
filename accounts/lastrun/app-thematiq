@@ -1,1 +1,1 @@
-2026-12-19T17:43:41Z rc-8 app-thematiq #3622 conflict fixed; #3623 +134 scenarios linked (703->569 untagged), 3 tests tightened
+2026-12-19T18:45:52Z rn-7 app-thematiq: #3623 +142 scenario links (569->427), 4 new tests, #3622 conflict fixed, floor passes
