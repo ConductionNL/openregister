@@ -589,6 +589,7 @@ Routes move accordingly: `/api/avg/inzage` → `/api/avg/access`, `/api/avg/port
 - **GIVEN** an admin calls `erasure` with `dryRun=true` for a subject with matches
 - **WHEN** the request is processed
 - **THEN** the matches MUST be returned without any object being erased
+- @e2e exclude covered by tests/Unit/Service/DsarServiceGoldenTest.php::testDsarMatchesGolden (data set "erase dry run") (phpunit)
 
 #### Scenario: Rectification validates input
 - **GIVEN** an admin calls `rectification` with `objectId=0` or empty `changes`
@@ -615,6 +616,7 @@ Routes move accordingly: `/api/avg/inzage` → `/api/avg/access`, `/api/avg/port
 - **WHEN** `destroy` is called for that id
 - **THEN** the entity MUST be deleted and the response MUST be `{success: true}`
 - **AND** a non-existent id MUST return HTTP 404
+- @e2e exclude covered by tests/Unit/Controller/GdprEntitiesControllerTest.php::testDestroySuccess and ::testDestroyNotFound (phpunit)
 
 ### Requirement: The system MUST locate and erase a data subject's objects across PII-indexed entities
 
@@ -634,12 +636,14 @@ in the erase path, delete) every PII row.
 - **WHEN** `findObjectsForSubject('jan@example.nl')` is called
 - **THEN** the result MUST contain two envelopes, each with the object's `jsonSerialize()` payload and the matching `gdprEntities`
 - **AND** entity hits for the same object MUST be grouped into a single envelope
+- @e2e exclude covered by tests/Unit/Service/DsarServiceGoldenTest.php::testDsarMatchesGolden (data set "find exact") (phpunit)
 
 #### Scenario: LIKE wildcards in the subject are escaped
 - **GIVEN** an admin calls the erase flow with subject `%@%`
 - **WHEN** `eraseObjectsForSubject('%@%')` matches entities
 - **THEN** the `%` characters MUST be escaped before the `LIKE` comparison so they match literally, not as wildcards
 - **AND** the call MUST NOT erase every PII-referencing object
+- @e2e exclude covered by tests/Unit/Service/DsarServiceGoldenTest.php::testDsarMatchesGolden (data set "erase wildcard subject") (phpunit)
 
 #### Scenario: Dry-run erase returns matches without writing
 - **GIVEN** three objects reference a subject
