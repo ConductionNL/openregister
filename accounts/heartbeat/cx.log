@@ -1276,3 +1276,4 @@
 2026-12-19T09:06:13Z cx-4 end merge-c VERIFIED decidiq#3069, no conflicts
 2026-12-19T09:10:13Z cx-7 start
 2026-12-19T09:10:03Z cx-6 end merge-a no conflicting PRs
+2026-12-19T09:10:35Z cx-6 end coordinator skipped (cloud-coordinator lease held by coordinator-n1)
