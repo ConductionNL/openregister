@@ -1,1 +1,1 @@
-2026-12-19T04:27:37Z cx-7 #3435 frontend: a447d0b detail route reads its row + not-found, f3b3071 data widgets on the bound table show only that row; next: page dialog type + table picker, open-a-row, header, Playwright, live check
+2026-12-19T05:20:46Z cx-7 #3435 slice 2 (dialog type+table picker, page list node_rel_id, open-a-row) built+tested but push to fork refused; described in insight
