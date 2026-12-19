@@ -514,6 +514,7 @@ The NO_ACTION `onDelete` behavior means no referential integrity action is taken
 - **THEN** CASCADE audit entries MUST be created for the orders
 - **AND** NO integrity audit entries MUST be created for the tasks
 - **AND** the tasks MUST retain their now-broken references (eventual consistency)
+- @e2e exclude covered by tests/Unit/Service/Object/ReferentialIntegrityOnDeleteActionsTest.php::testANoActionDependentIsNeitherTouchedNorAudited (phpunit)
 
 ### Requirement: Batched integrity-cascade deletions MUST be audited with one multi-row INSERT
 

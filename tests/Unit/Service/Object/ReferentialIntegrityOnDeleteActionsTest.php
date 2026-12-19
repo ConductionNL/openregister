@@ -32,6 +32,8 @@ use OCA\OpenRegister\Service\Object\CascadeDeleteOrigin;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\AuditTrail;
+use OCA\OpenRegister\Db\AuditTrail\AuditedChange;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
@@ -975,6 +977,78 @@ class ReferentialIntegrityOnDeleteActionsTest extends TestCase {
 		$this->assertNotEmpty($analysis->cascadeTargets);
 		$this->assertNotEmpty($analysis->nullifyTargets);
 	}//end testCanDeleteMixedActionTypes()
+
+	/**
+	 * CASCADE orders and NO_ACTION tasks: only the order is a target and only the order is written or audited.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-mixed-actions-include-no_action-properties
+	 * @e2e deletion-audit-trail::mixed-actions-include-no-action-properties
+	 *
+	 * @return void
+	 */
+	public function testANoActionDependentIsNeitherTouchedNorAudited(): void {
+		$personSchema = $this->createTestSchema(1, 'person');
+		$orderSchema  = $this->createTestSchema(id: 2, slug: 'order', properties: ['person' => ['type' => 'string', '$ref' => '1', 'onDelete' => 'CASCADE']]);
+		$taskSchema   = $this->createTestSchema(id: 3, slug: 'task', properties: ['person' => ['type' => 'string', '$ref' => '1', 'onDelete' => 'NO_ACTION']]);
+		$this->setupSchemas([$personSchema, $orderSchema, $taskSchema]);
+
+		$personObj = $this->createTestObject('person-uuid', '1');
+		$orderObj  = $this->createTestObject('order-uuid', '2', ['person' => 'person-uuid']);
+		$taskObj   = $this->createTestObject('task-uuid', '3', ['person' => 'person-uuid']);
+		$this->objectMapper->method('findByRelation')->willReturn([$orderObj, $taskObj]);
+
+		$analysis = $this->service->canDelete($personObj);
+
+		$this->assertTrue($analysis->deletable);
+		$this->assertSame(['order-uuid'], array_column($analysis->cascadeTargets, 'objectUuid'));
+		$this->assertSame([], $analysis->nullifyTargets);
+		$this->assertSame([], $analysis->defaultTargets);
+
+		$this->registerMapper->method('find')->willReturn(new Register());
+		$this->schemaMapper->method('find')->willReturn(new Schema());
+		$this->objectMapper->method('findStoredAcrossAllMagicTables')->willReturn([$orderObj]);
+		$touched = [];
+		$this->objectMapper->method('softDeleteMultipleObjectEntities')->willReturnCallback(
+			function (array $entities) use (&$touched): array {
+				foreach ($entities as $entity) {
+					$touched[] = $entity->getUuid();
+				}
+
+				return $entities;
+			}
+		);
+		$this->objectMapper->method('deleteObjects')->willReturnCallback(
+			function (array $uuids) use (&$touched): array {
+				$touched = array_merge($touched, $uuids);
+				return ['deleted' => $uuids];
+			}
+		);
+		$this->objectMapper->expects($this->never())->method('update');
+		$audited = [];
+		$this->auditTrailMapper->method('buildEntry')->willReturnCallback(
+			function (AuditedChange $change) use (&$audited): AuditTrail {
+				$audited[] = [$change->old?->getUuid(), $change->action];
+				$row = new AuditTrail();
+				$row->setUuid('row-' . count($audited));
+				return $row;
+			}
+		);
+		$this->auditTrailMapper->method('insertAuditTrails')->willReturnArgument(0);
+		$this->auditTrailMapper->method('insert')->willReturnCallback(
+			function (AuditTrail $row) use (&$audited): AuditTrail {
+				$audited[] = [$row->getObjectUuid(), $row->getAction()];
+				return $row;
+			}
+		);
+
+		$this->service->applyDeletionActions(
+			analysis: $analysis,
+			origin: new CascadeDeleteOrigin(userId: 'admin', cascadeSource: 'person-uuid', triggerSchemaSlug: 'person', organisationId: null)
+		);
+
+		$this->assertSame(['order-uuid'], $touched, 'the task keeps its now-broken reference');
+		$this->assertSame([['order-uuid', 'referential_integrity.cascade_delete']], $audited);
+	}//end testANoActionDependentIsNeitherTouchedNorAudited()
 
 	// ─── hasIncomingOnDeleteReferences tests ──────────────────────────
 
