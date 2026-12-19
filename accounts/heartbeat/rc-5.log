@@ -44,3 +44,4 @@
 2026-12-19T16:28:58Z rc-5 end app-opencatalogi green:yes scenarios:covered 127->112 uncovered (#3802) perf:0 sig:css dedup #3801
 - 2026-12-19T16:28:58Z rc-5 run-end 36m reason:context-full lanes:app-opencatalogi
 - 2026-12-19T16:29:14Z rc-5 run-end-correction 37m reason:other: the planned batches were done and each remaining scenario needs UI debugging longer than the time left (not context-full) lanes:app-opencatalogi
+2026-12-19T16:55:05Z rc-5 start
