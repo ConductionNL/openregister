@@ -119,3 +119,7 @@ NEXT unchanged: ticket title cell (15/600 ink vs link 16/500 blue, inset 35 vs 1
 ## cx-7 (fourth pass), 2026-12-19T15:43:57Z
 thematiq#3618 ca0aae83 READY: main merged (commonground.css conflict: kept main field sizes + this branch's edge colour), cx-6's 7c922daa merged in, generated docs/goldens re-recorded, designed dark conduction-new restored (hash line only). Gate 0, vitest 3961.
 NEXT (unchanged from cx-6): ticket title cell (live utrecht-link 16/500 blue, inset 35 vs 16; board 15/600 ink), hex tile on inverse notes, Exporteren head button, commonground PtTickets titleY, PqCustomer.
+
+## cx-7 (fifth pass), 2026-12-19T15:44:40Z
+No code. Ticket title cell source: portaliq src/site/components/collections/CollectionTable.vue: a selectable table renders the first cell as <button class="utrecht-button utrecht-button--subtle pq-collection-table__select"> (only style: text-align start, line ~212 of its <style>), so the live 16/500 blue and the 35px inset are the subtle button's padding and colours, not a link. Plan: in the component style give .pq-collection-table__select padding-inline 0, min-block-size auto, and font-size / font-weight / color from new set tokens (e.g. --nldesign-website-table-title-font-size / -font-weight / -color, fallback inherit), bridge them in thematiq public-bridge.css + readers fixture, conduction-new 15px / 600 / its ink. Keep the focus ring. Measure with the compdiff overlay (conduction-PtTickets) before READY.
+NEXT: that; then hex tile on inverse notes, Exporteren head button, commonground PtTickets titleY, PqCustomer.
