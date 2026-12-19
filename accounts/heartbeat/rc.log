@@ -13,3 +13,4 @@
 - 2026-12-19T14:57:31Z rc-5 run-end 20m reason:context-full lanes:app-launchpad
 2026-12-19T15:09:28Z rc-7 start
 2026-12-19T15:16:17Z rc-8 start
+2026-12-19T15:17:06Z rc-8 end app-versioniq green:yes merged #1167
