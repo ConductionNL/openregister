@@ -1,1 +1,1 @@
-2026-12-18T22:36:57Z rc-7 hermiq#2471 @a40a02e9 phpmd 11->8 (ScheduleFlowBridge, DelegationService, ServerSideWorkspaceProvider); next: ResponseGenerationHandler complexity/methods, CBO pair, TooManyMethods
+2026-12-19T00:57:33Z rc-3 hermiq#2473 693e71c phpmd 8->5 (cleared ResponseGenerationHandler x2, FacadeToolInvoker); next: ContextRetrievalHandler coupling, then SessionController/HermiqToolProvider/EvalRunService methods
