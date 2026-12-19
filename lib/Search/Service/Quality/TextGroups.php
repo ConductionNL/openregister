@@ -105,7 +105,11 @@ final class TextGroups {
 	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
 	 */
 	public function checkedThreshold(float $threshold): float {
-		if (is_nan($threshold) === true || $threshold < self::MIN_THRESHOLD || $threshold > self::MAX_THRESHOLD) {
+		if (is_nan($threshold) === true) {
+			throw new InvalidArgumentException('The text similarity threshold must lie between 0.5 and 1, got NAN');
+		}
+
+		if ($threshold < self::MIN_THRESHOLD || $threshold > self::MAX_THRESHOLD) {
 			throw new InvalidArgumentException('The text similarity threshold must lie between 0.5 and 1, got '.(string) $threshold);
 		}
 
