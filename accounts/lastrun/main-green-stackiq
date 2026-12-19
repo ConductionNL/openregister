@@ -1,1 +1,1 @@
-2026-12-19T02:55:50Z rc-5 stackiq#2830 and #2834 merged; main CI run 50433505976 on 840cedd1 still in progress, #2835 still draft; nothing changeable
+2026-12-19T03:34:22Z rc-2 main-green-stackiq: main run 50433505976 red only on Hydra Gates maintainability floor (component_* none, waits on .github#1116 open) plus the Quality Report aggregate; nothing changeable
