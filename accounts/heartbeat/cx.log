@@ -1075,3 +1075,4 @@
 2026-12-19T04:23:32Z cx-7 end widget-chrome-1218 still waits on nextcloud-vue#3611
 2026-12-19T04:23:42Z cx-7 end build-pipelinq-spec-gaps-1218 finished (#5360 merged)
 2026-12-19T04:24:43Z cx-7 end or-phpunit-failures waits (PHPUnit skipped behind red phpmd)
+2026-12-19T04:24:54Z cx-7 end red-pr-c fixed 0, closed 0, withdrawn 0 (no holds)
