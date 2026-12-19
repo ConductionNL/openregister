@@ -38,3 +38,4 @@
 2026-12-19T03:34:22Z rc-2 idle: other free lanes are main-green (waiting on .github#1116/#1135 or CI), build-portaliq (design questions), p10 n1 lanes (done lists); coverage lanes (50) not started this run, no stack built
 2026-12-19T04:34:04Z rc-2 start
 2026-12-19T04:34:39Z rc-2 released cov-pw-integriq-2 unworked (remaining scenarios stale/backend per rc-1/rc-2 logs), took cov-pw-thematiq
+2026-12-19T04:46:24Z rc-2 end cov-pw-thematiq thematiq#3593 merged (+3 scenarios)
