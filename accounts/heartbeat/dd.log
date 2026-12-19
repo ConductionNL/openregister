@@ -12,3 +12,5 @@
 2026-12-19T22:20:59Z dd-2 start
 2026-12-19T22:22:34Z dd-6 end app-learniq green:yes scenarios:493->457 perf:0 sig:0 (+fix learniq#3503)
 2026-12-19T22:23:54Z dd-7 end perf-decidiq items 1/1 PR 3104 (smoke+A/B, READY)
+2026-12-19T22:24:02Z dd-6 end app-learniq green:yes scenarios:493->456 perf:0 sig:0 (+fix learniq#3503)
+- 2026-12-19T22:24:02Z dd-6 run-end 35m reason:other: about 10 minutes left after the learniq pass, too short to set up another app (fresh clone, composer prefer-source took ~10 min here) lanes:app-learniq
