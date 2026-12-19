@@ -1,1 +1,1 @@
-2026-12-19T08:43:20Z cx-8 merged main into dossiq#10034 (06549d80) so CI reruns with the gate-7 trait fix; gate 7 0 locally, unit green bar the sibling-OR env tests; waits on its CI
+2026-12-19T10:45:17Z rn-2 rerun dossiq#10034 install job (OR Override fix already on OR main); waits on CI

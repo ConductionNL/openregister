@@ -1,1 +1,3 @@
 2026-12-19T10:40:29Z rn-2 start
+2026-12-19T10:43:40Z rn-2 end burndown-measure measured 3/20 green, e2e 33191/57539, unit coverage null
+2026-12-19T10:45:17Z rn-2 end main-green-dossiq reran dossiq#10034 failed job, waiting on CI
