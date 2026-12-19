@@ -1691,3 +1691,4 @@
 2026-12-19T22:18:37Z cx-7 end perf-filinq items 3/5 PR filinq#2967
 2026-12-19T22:18:52Z cx-7 lease perf-pipelinq
 2026-12-19T22:19:12Z cx-6 end perf-portaliq items 0/12 (636 annotated: batching already built)
+2026-12-19T22:23:58Z cx-6 end hub-github-dossiq-twoway-sync-1219 integriq#4920 gate-122 fix pushed
