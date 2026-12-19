@@ -1,0 +1,1 @@
+2026-12-19T07:36:32Z waits on the nextcloud-vue dev build carrying #3611 (c9b15d3) on npm (dev tag still 2.312.0-dev.147 at 07:36Z, Release run 50459564549 in progress); then bump it on launchpad#4493 and mark ready
