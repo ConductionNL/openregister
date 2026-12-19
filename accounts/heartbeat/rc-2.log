@@ -52,3 +52,4 @@
 2026-12-19T14:33:56Z rc-2 start
 2026-12-19T14:49:47Z rc-2 end app-humaniq green:yes scenarios:covered 917->824 uncovered perf:0 sig:0
 - 2026-12-19T14:49:47Z rc-2 run-end 19m reason:context-full lanes:app-humaniq
+2026-12-19T15:34:27Z rc-2 start
