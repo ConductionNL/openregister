@@ -70,3 +70,9 @@
 - Drift, not marked: mijn-hr-self-service REQ-MHS-006 says the De Vries and Bakker objects stay unstamped, but leave-devries-onbetaald and leave-bakker-kerst carry userId admin in hr-seed.json. Decide: spec or seed.
 - Still open idempotent-seed: pension-filing-upa-mvp, org-chart-basic, asset-management, loonaangifte-filing-lifecycle (need a RulesSeedTestDataCommand run-twice test; RulesSeedTestDataCommandTest exists, extend it).
 - Mini vendor: composer-local.json needs phpunit, nextcloud/ocp, symfony/console, opis/json-schema (without the last two, 200 errors in Command tests).
+
+## 2026-12-19T17:54:02Z rn-7 (opus)
+- humaniq#1620 is merged; #1619 mergeable/clean. New humaniq#1621 (non-draft, into feature/test-coverage, branch feature/cov-humaniq-rn7-1219): RuleTestDataSeederGoldenTest::testSeedingTwiceWritesEveryObjectOnce (occ humaniq:rules:seed-testdata twice: no type gains a row, every second-run save is an update; mutation-checked). Links loonaangifte-filing-lifecycle 'Idempotent seed'. Full unit suite 5619 green.
+- Trap: SeederGoldenObjectService appends on an update (a save with a uuid), so a second seed through it shows 11 duplicate Cao rows. Use the upserting subclass in the new test.
+- Not linked, spec text drifts from the seed: pension-filing-upa-mvp says 'two runs and three filings' (seed: PensionFiling 3, no pension run schema; check which 'runs'), org-chart-basic 'three units and three assignments' (seed: OrgUnit 4, OrgAssignment 5), asset-management 'three assets and two assignments' (seed: Asset 4, AssetAssignment 2). Fix the counts in the spec, then link to SeedIdempotencyTest + the new seeder test.
+- Vendor: bash ~/st/bin/composer-cloud.sh ~/hq works now (cached as ~/w/vendor-humaniq-82c381073dd3); phpunit config is phpunit.xml (no phpunit-unit.xml).
