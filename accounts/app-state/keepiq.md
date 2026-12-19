@@ -103,3 +103,11 @@
 
 ## 2026-12-19T22:28:06Z rc-7 (perf-keepiq)
 - keepiq#2343 (feature/perf-keepiq-registry-lazy -> feature/performance, non-draft): lazy registry, keepiq-main.js 4,280,906 -> 3,875,926 B. tests/vitest/code-quality-promotion.spec.js has 2 failures on feature/performance without this change (pre-existing).
+
+## 2026-12-19T22:47:42Z rn-8 (opus)
+- Goal 1: main was red only on a network flake (quality / Frontend Check (check:schema-l10n): checkout could not reach github.com); reran the failed jobs of run 50542743848, now success on de1f5ff5.
+- Goal 2: keepiq#2342 (cov-keepiq-1219h) +10 commits (head 8b9abad9c), gate-19 uncovered 278 -> 265 (13). PHPUnit + vitest run green for every cited test; full vitest 7867 green mid-run; npm run lint 0 errors.
+  - New/strengthened (each mutation-checked): ApplicationRequestAdminControllerTest::testTheListingCarriesNoSubmittedValue, SecretRequestServiceTest::testListByUserStillQueriesTheRawUid (returns the rows), SecretRequestList.spec status + every field, ApplicationServiceTest::testApproveWithoutCsrActivatesWithoutASuiteOrKey, FederatedNotificationDeliveryGapsTest::testTheRetrySweepSendsAPendingUpdate, shareSave.spec 'partner whose server is down' and '250 partner shares wait out the lookup limit', CompromiseContainmentServiceTest copy stamped too, SecretServiceTest get returns ciphertext.
+  - Linked: application-mgmt (asking-for, own listing, no leak, register without CSR), secrets search with/without session, federated-sharing (retry, server down, lookup limit, no-announcement renewal, re-added partner), user-sharing force-revoked compromised suite, secret-requests requester cannot read.
+  - Drift (not linked): user-sharing 'Shared copy flagged during migration' quotes notification text "A secret you shared may have been compromised, please replace its value"; the notifier renders secret_compromised as 'Your secret "X" may be compromised and requires migration.' (SuiteCompromiseListenerTest covers the rest). application-mgmt 'Write secret for application' write-without-read: no unit test asserts the writer cannot read it back (Newman collection has only the fill endpoint).
+  - Next: emergency-access (5: confirmation key wrap, granted view read, no-grant 403), organisation-account-recovery (4), login-one-time-codes (5), integration-boundary (3), use-only-shares (3).
