@@ -20,3 +20,10 @@
 
 ## 2026-12-19T12:21:03Z cx-6
 - Short slot (end of run), no stack: only a pointer for FAIL 1. OpenRegister main's VTODO write-back is lib/Service/Task/TaskVtodoWriteBackGate.php: handleWrite() maps a STATUS change to the verbs complete/cancel only (VERBS), resolves the task with the actor (WriteBackTaskResolver) and throws TaskAccessDeniedException / TaskConflictException through WriteBackRefusal. A staff user's tick that fails to save is likely refused there (actor not allowed on the engine task, or a status the gate does not map), so start FAIL 1 by capturing the failing request and the OR log line of WriteBackRefusal on a launchpad stack. No code changed.
+
+## 2026-12-19T12:33:18Z rn-8
+- FAIL 1 root cause: nextcloud-vue's rowCheck PATCHes /api/objects/tasks/nc-task/{id}; nc-task is a caldav-vtodo object-source projection, read-only by ADR-103 (SaveObject::writableObjectSourceProvider throws 'read-only projection'). Making the provider writable would break the ADR, so the write goes to OR's own CalDAV task leaf instead.
+- openregister#16452 (feature/fix-user-task-write, f270df5e, to main): PATCH /api/tasks/{uid} -> TasksController::updateUserTask -> TaskService::changeUserTask (uid looked up in the session user's VTODO calendars only, change via changeTask so projected engine tasks still hit the write-back gate; 403 refused, 404 foreign/unknown). TaskVtodoDocument::applyStatus now unsets COMPLETED on reopen. Spec requirement added to object-interactions.
+- nextcloud-vue#3614 (feature/row-check-endpoint, d0dccd3f, to development): content.rowCheck.endpoint (/apps/... with {id}) for the check and its undo; else the object PATCH.
+- launchpad#4500 branch +d392417: seed/template rowCheck gets endpoint + undoneValue needs-action, ConductionBoardsTest asserts it.
+- Next: after #3614 merges and a dev build publishes, bump launchpad's nc-vue pin (one PR), then MEASURE PLEASE. Still open: Leads KPI cell gap, Klanttickets Oppakken/Beantwoorden, Vandaag joinAction, repair step for stored boards' header links.
