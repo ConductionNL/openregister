@@ -67,3 +67,8 @@
 - New candidate source that works: test DOCBLOCK first lines that restate an uncovered scenario title (Jaccard >= 0.5, script /tmp/claude-0/s/doc3.py idea: regex '/** * <line> ... */ public function test...'). Yield ~50% after reading the Then. Exhausted down to 0.5; rejected pairs listed in the #10066 comment.
 - Gap found (not a coverage item): enforcement-lhs 'OpenRegister has no decision-tables register' is unimplemented: lib/Settings/packages/lhs-intervention/package.json has "requires": [], so the installer cannot refuse naming openregister:decision-table. Needs a fix PR to main.
 - NEXT: after #10063-#10066 merge, matcher on test method names vs remaining titles at 0.4-0.5; the lhs-intervention requires fix; browser scenarios need a stack.
+
+## 2026-12-19T19:12:31Z rc-6
+- Goal 1: main still red on Hydra gates 7 and 23, fixed by dossiq#10034 (non-draft, waiting on the merge routine). No change there.
+- Gap from rc-8 closed: dossiq#10067 (feature/fix-lhs-intervention-requires-1219 -> main, non-draft): lhs-intervention now requires openregister:decision-table, PackageCapabilities probes the register, new PackageCapabilitiesTest (mutation-checked), scenario linked.
+- NEXT: after #10063-#10066 merge, matcher at 0.4-0.5; browser scenarios need a stack.
