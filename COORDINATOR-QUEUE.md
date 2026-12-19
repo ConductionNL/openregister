@@ -24962,4 +24962,6 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T17:15:02Z hub-pipelinq-conduction-crm-1219 (pool cx-3) READY openregister#16470 cast file for pipelinq's crm-sales-and-service set (installer refuses a set without one); verified by a local install
 - 2026-12-19T17:15:02Z hub-pipelinq-conduction-crm-1219 (pool cx-3) NOTE pipelinq#5402 (non-draft) now also carries task 1.1 (fragment + test) and 1.2 (set + test); unit suite 11,683 OK locally. Its set needs openregister#16470 to be installable.
 - 2026-12-19T17:15:02Z hub-jira-worklogs-humaniq-1219 (pool cx-3) NOTE jira-migration#1 stays DRAFT: full local load not finished. pipelinq tests/example-sets/test_validate_example_set.py::OptionalNullTest fails on main too (inherited).
+- 2026-12-19T17:15:00Z coordinator (pool merge) MERGED launchpad#4510@64899569 pipelinq#5402@f3842f81 portaliq#4738@4435dc91 dossiq#10061@96cf1e0a 
 - 2026-12-19T17:15:00Z or-unit-U07 size-service HALTED: 13 Dec halt still at top of wave7/UNIT-LANE.md, no WORKER= in routine prompt; no leases held, nothing unpushed, no new work; routine trig_01D6aAnb8j7SvwCRoAaes6ST paused by this run [skip ci]
+- 2026-12-19T17:16Z or-mod-builder B1 HALTED: routine prompt has no WORKER=, per wave5/BUILDER.md halt (13 Dec); no unpushed work, no leases held [skip ci]
