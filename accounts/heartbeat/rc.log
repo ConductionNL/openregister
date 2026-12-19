@@ -38,3 +38,5 @@
 - 2026-12-19T17:28:01Z rc-7 run-end 19m reason:goal-done-time-up lanes:hub-keepiq-passwork-finish-1219
 2026-12-19T17:28:15Z rc-7 resume hub-keepiq-passwork-finish-1219 (previous run-end line was early, wrong clock estimate)
 2026-12-19T17:30:17Z rc-7 end hub-keepiq-passwork-finish-1219 waiting on audit-name question
+2026-12-19T17:31:45Z rc-7 end app-keepiq main green, federation red diagnosed (notes)
+- 2026-12-19T17:31:45Z rc-7 run-end 23m reason:time-up lanes:hub-keepiq-passwork-finish-1219,app-keepiq
