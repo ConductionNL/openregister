@@ -19,3 +19,4 @@
 - e505a07: canary check in the happy path (3 audit routes + NC log via NC_LOG_FILE), canary scenario exclude dropped, 4.2 ticked. Playwright 4/4 on NC 35.0.4 sqlite; the audit routes showed the synced entries nameless and the test's own secrets named.
 - Local stack: the suite refuses localhost:8080 (shared-instance guard), run php -S on :8090; symlink chromium_headless_shell-1234 and chromium-1234 to the -1243 dirs.
 - READY keepiq#2338 posted. Remaining for done: #2338 merged (laptop marks ready), integriq 1.2 + 4.2 and keepiq 1.1/5.2/5.3 wait on Ruben's real Passwork (FOR-RUBEN).
+- 2026-12-19T19:48:07Z: rn-8 fixed the Hydra Gates red on #2338 (gate-16 + gate-122) in 513a3370. Lesson: run check_spec_coverage.py and check_sig_maintainability.py ratchet (from /opt/conduction-knowledge/hydra-gates/scripts/lib) before READY; this repo blocks on gate-122.
