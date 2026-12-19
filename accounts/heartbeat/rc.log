@@ -33,3 +33,4 @@
 2026-12-19T17:09:44Z rc-7 start
 2026-12-19T17:11:12Z rc-2 end app-buildiq green:yes scenarios:629->461 uncovered perf:0 sig:0
 - 2026-12-19T17:11:12Z rc-2 run-end 37m reason:other: goal 2 vitest-linkable scenarios exhausted for buildiq (rest needs Playwright/PHPUnit or spec fixes), goals 3-4 need the live stack, stopped before the 45 minute mark lanes:app-buildiq
+2026-12-19T17:16:43Z rc-8 start
