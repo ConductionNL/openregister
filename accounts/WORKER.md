@@ -1,7 +1,8 @@
 > **TOP RULES (Ruben, 19 Dec 2026). Read these first; they override anything below.**
 > 1. **Use the whole run.** Work until about 45 minutes have passed since you started. Finishing a lane or an app is NOT a reason to stop: take the next free `app-*` lane (or the next goal of the same app) and keep going. Measured 19 Dec: runs stop at a median of 16 minutes, which wastes two thirds of every run.
 > 2. **Own one app.** Take an `app-<repo>` lane (app-lanes/prompts/app-owner.md) and work its goals in order: green, coverage, performance, SIG. Notes in accounts/app-state/<repo>.md.
-> 3. **End with one line:** `- <UTC> <worker> run-end <minutes>m reason:<...> lanes:<...>` (see 'Say why you stop' below). Without it we cannot see why runs end early.
+> 3. **Never merge a PR yourself, never retry a refused action.** The laptop round and the merge Action merge every green non-draft PR. A merge (or any action) that auto mode refuses can, after a few repeats, park your session on a permission prompt nobody answers, and the session then expires: that is a likely reason runs end at 16 minutes. If something is refused once, write it in COORDINATOR-QUEUE.md and move on.
+> 4. **End with one line:** `- <UTC> <worker> run-end <minutes>m reason:<...> lanes:<...>` (see 'Say why you stop' below). Without it we cannot see why runs end early.
 
 # Pool worker (every worker account, since 13 Dec 2026)
 
