@@ -1570,3 +1570,5 @@
 2026-12-19T18:14:33Z cx-5 start app-planninq (second lane)
 2026-12-19T18:16:26Z cx-8 end coordinator 2 decisions
 2026-12-19T18:17:13Z cx-8 end conduction-boards-gap-1217 waiting on portaliq#4746 + demo image
+2026-12-19T18:20:14Z cx-5 end app-shillinq green:not-checked scenarios:covered 2107->2085 perf:0 sig:0
+- 2026-12-19T18:20:14Z cx-5 run-end 26m reason:context-full lanes:app-decidiq,app-shillinq (app-planninq looked at, nothing coverable without other apps)
