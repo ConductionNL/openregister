@@ -112,3 +112,5 @@
 - 2026-12-19T22:19:08Z rc-4 run-end 27m reason:context-full lanes:app-launchpad
 2026-12-19T22:49:23Z rc-4 start
 2026-12-19T23:03:01Z rc-4 end app-launchpad green:yes scenarios:307->299 perf:0 sig:0
+2026-12-19T23:13:57Z rc-4 end app-pipelinq green:yes(container-image job fix pending #5416) scenarios:2605->2580 perf:0 sig:0
+- 2026-12-19T23:13:57Z rc-4 run-end 25m reason:context-full lanes:app-launchpad,app-planninq(checked),app-pipelinq
