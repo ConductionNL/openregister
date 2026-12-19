@@ -1,1 +1,1 @@
-2026-12-19T12:42:40Z rn-8 FAIL 1 root-caused + fixed: openregister#16452 (live-checked), nextcloud-vue#3614 (rowCheck.endpoint + pills), launchpad#4500 (seed, Leads gap, Deelnemen); waits on merges + dev build
+2026-12-19T17:16:09Z cx-6 openregister#16471 READY: read-only share gap of #16452 fixed; waits on #16471 + nc-vue#3614 merge
