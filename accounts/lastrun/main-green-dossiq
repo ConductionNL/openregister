@@ -1,1 +1,1 @@
-2026-12-18T22:30:33Z rc-7 main 8deb12ab PHPUnit stable35 red (InspectionAnswersPayloadTest risky: ChecklistPayloadReader not in @uses) is already fixed on #10034 7b2225e2; #10034 red only on Hydra Gates gate-7 (.github#1118 open)
+2026-12-19T02:04:38Z rc-3 dossiq#10037 draft (gate 124); gates 23, 46 remain

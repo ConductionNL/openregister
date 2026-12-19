@@ -4,7 +4,7 @@
    "app": "openregister",
    "open_changes": 20,
    "main": "red",
-   "red_jobs": "E2E Tests, Integration Tests, PHP Quality, PHPUnit, PHPUnit shards, Security",
+   "red_jobs": "Security, PHP Quality, Integration Tests, E2E Tests, PHPUnit, PHPUnit shards",
    "maintainability": 5.17
   },
   {
@@ -30,7 +30,7 @@
   },
   {
    "app": "thematiq",
-   "open_changes": 12,
+   "open_changes": 13,
    "main": "red",
    "red_jobs": "Hydra Gates",
    "maintainability": 5.11
@@ -59,13 +59,13 @@
   {
    "app": "dossiq",
    "open_changes": 17,
-   "main": "cancelled",
-   "red_jobs": "",
+   "main": "red",
+   "red_jobs": "Security, Hydra Gates, REUSE compliance, PHP Quality, Frontend Check, PHPUnit",
    "maintainability": 3.81
   },
   {
    "app": "pipelinq",
-   "open_changes": 4,
+   "open_changes": 6,
    "main": "red",
    "red_jobs": "PHP Quality",
    "maintainability": 4.0
@@ -86,7 +86,7 @@
   },
   {
    "app": "portaliq",
-   "open_changes": 18,
+   "open_changes": 19,
    "main": "red",
    "red_jobs": "PHP Quality",
    "maintainability": 4.59
@@ -95,7 +95,7 @@
    "app": "decidiq",
    "open_changes": 1,
    "main": "red",
-   "red_jobs": "Hydra Gates, PHP Quality, PHPUnit, Security",
+   "red_jobs": "Security, Hydra Gates, PHP Quality, PHPUnit",
    "maintainability": 4.05
   },
   {

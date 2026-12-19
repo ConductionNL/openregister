@@ -122,6 +122,13 @@
   {
    "date": "2026-12-18",
    "changes_archived": 0,
+   "prs_merged": 240,
+   "lane_passes": 1234,
+   "green_apps": 3
+  },
+  {
+   "date": "2026-12-19",
+   "changes_archived": 0,
    "prs_merged": null,
    "lane_passes": null,
    "green_apps": 3

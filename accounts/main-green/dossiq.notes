@@ -1,0 +1,2 @@
+
+rc-3, 2026-12-19: full-repo `hydra-gates --app-dir . --full` (from a ConductionNL/.github clone, hydra-gates/bin/hydra-gates) on dossiq main 8deb12ab: FAIL gate 7 (28 methods, waits .github#1118), 22 + 53 (only ajv missing locally: npm ci first), 23 (3: lib/Service/Zgw/ZgwAuditTrail.php, lib/Kernel/Contracts/TenantAuditTrailServiceInterface.php, lib/Service/Cases/CaseApprovalStep.php), 46 (222 unresolved @spec from 62 targets; fix the targets), 124 (fixed in dossiq#10037 draft). Next: gate 46 targets, then gate 23.
