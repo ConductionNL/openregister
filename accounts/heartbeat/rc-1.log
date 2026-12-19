@@ -46,3 +46,5 @@
 2026-12-19T05:30:54Z rc-1 end cov-newman-4 not started: stack build (nginx+pg+OR+hermiq newman) not begun this run; lane untouched
 2026-12-19T10:17:42Z rc-1 start
 2026-12-19T10:34:04Z rc-1 end red-pr-b fixed 2, thematiq#3603 push blocked, closed 0, withdrawn 0
+2026-12-19T11:29:35Z rc-1 start
+2026-12-19T11:47:07Z rc-1 end cov-newman-4 hermiq collections 17,18 pushed to feature/test-coverage, mutants red

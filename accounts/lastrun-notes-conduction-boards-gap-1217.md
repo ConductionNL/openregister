@@ -45,3 +45,8 @@ NEXT: footer grid (portaliq), LpToday news card / Mijn taken inset / hero (cx-7'
 
 ## rn-6, 2026-12-19T11:09:55Z
 Draft portaliq#4726: designed footer grid 2fr/48px -> 1.4fr/40px (board columns 1.4fr 1fr 1fr 1fr, gap 40). Not measured (no stack started this run, short run); mark ready after a compdiff rerun shows the footer title x moving 566 -> ~501 on commonground. stylelint/prettier need npm ci in portaliq (not installed in the sandbox clone).
+
+## rn-7, 2026-12-19T11:44:04Z
+portaliq#4726 (now READY) + thematiq#3606: footer grid via set tokens. Trap: portaliq css/site-theme.css has TWO designed-footer grid rules; the one in '@media (min-width: 1025px)' near the end of the file (board Voet: 420px brand column, 32px gaps) wins on desktop, the base rule near line 1232 only matters where no media rule applies. Find the winning rule with CDP CSS.getMatchedStylesForNode before editing (probe script pattern: sign in as Sanne via input[name=user]/[name=password], then DOM.querySelector + CSS.getMatchedStylesForNode).
+thematiq: the bridge role section is generated (npm run generate:denhaag-bridge rewrites hand-added roles to its format); dark file only needs its header sha updated for a non-colour token; goldens re-record with THEMATIQ_GOLDEN_RECORD=1 --filter GoldenTest. Sandbox demo up took ~1 min this time (TAG=latest, redis from mirror.gcr.io).
+NEXT: LpToday (news card cn-card-t style, Mijn taken inset 31 vs 21, hero Vandaag eerst), PqCustomer, commonground-PtTickets.

@@ -1,1 +1,1 @@
-2026-12-19T01:46:11Z rc-1 portaliq playwright: 2 scenarios covered on feature/test-coverage (profile name correction, catalogue Enter search), both mutation-checked; stack recipe works (pg + php -S + ci-seed, Chromium via executablePath /opt/pw-browsers/chromium, PORTALIQ_E2E_ALLOW_SHARED_INSTANCE); 1435 uncovered left, easy ones need restricted sessions or PDFs
+2026-12-19T11:43:21Z cx-7 portaliq#4727 3 site-resident-menu scenarios, mutation-checked (READY queued); a signed-out inHeader test was dropped: it stayed green under the inHeader session-guard mutant

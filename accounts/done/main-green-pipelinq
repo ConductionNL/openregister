@@ -1,0 +1,1 @@
+2026-12-19T11:47:49Z rc-8: pipelinq main e3a03e78 code-quality push run green (39 success incl. PHPUnit pgsql, Hydra Gates, phpmd; 15 skipped). Only red: 'sync / Sync OpenSpec to GitHub Issues' = HttpError 403 API rate limit exceeded for installation (infra, not code). pipelinq#5371 merged 10:14Z.
