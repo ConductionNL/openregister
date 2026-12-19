@@ -99,6 +99,7 @@ Computed fields configured with `evaluateOn: read` MUST be evaluated by Computed
 - **WHEN** a list endpoint returns 50 objects per page
 - **THEN** ComputedFieldHandler MUST evaluate expressions for all 50 objects in the response
 - **AND** total evaluation time for the page SHOULD remain under 200ms
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:SaveObject\ComputedFieldReferenceScenarioTest::testReadTimeComputedFieldInBulkListing
 
 #### Scenario: Read-time computed field is absent from search indexes
 @e2e exclude asserts Solr/facet index contents; no screen shows the index payload
@@ -158,12 +159,14 @@ Computed expressions MUST support referencing properties of related objects via 
 - **WHEN** the order references a klant object with `naam: "Gemeente Utrecht"`
 - **THEN** ComputedFieldHandler MUST resolve the klant UUID via MagicMapper.find()
 - **AND** `klant_naam` MUST be computed as `Gemeente Utrecht`
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:SaveObject\ComputedFieldReferenceScenarioTest::testLookupAPropertyFromAReferencedObject
 
 #### Scenario: Null reference returns empty data
 - **GIVEN** a computed field referencing `{{ _ref.klant.naam }}`
 - **WHEN** the `klant` property is null (no reference set)
 - **THEN** `_ref.klant` MUST resolve to an empty array
 - **AND** the expression MUST evaluate to an empty string (not throw an error)
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:SaveObject\ComputedFieldReferenceScenarioTest::testNullReferenceReturnsEmptyData
 
 #### Scenario: Nested cross-reference within depth limit
 - **GIVEN** an order references a klant, and the klant references an organisatie
@@ -195,6 +198,7 @@ Computed expressions MUST support aggregation over collections of related object
 - **AND** a computed field `aantal_taken` with expression `{{ taken|length }}`
 - **WHEN** `taken` contains 5 UUIDs
 - **THEN** `aantal_taken` MUST be computed as `5`
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:SaveObject\ComputedFieldReferenceScenarioTest::testCountOfRelatedObjects
 
 #### Scenario: SUM of a property across related objects
 - **GIVEN** a computed field `totaal_uren` with expression `{{ _ref_list.taken|map(t => t.uren)|reduce((carry, v) => carry + v, 0) }}`
@@ -419,6 +423,7 @@ Developers MUST be able to register custom Twig functions and filters for use in
 - **GIVEN** the existing `generateUuid` function is in the sandbox allowed list
 - **WHEN** a computed expression uses `{{ generateUuid() }}`
 - **THEN** the function MUST generate and return a valid UUID
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:SaveObject\ComputedFieldReferenceScenarioTest::testBuiltInMappingFunctionsAvailableInComputedContext
 
 ### Requirement: Migration When Formula Changes
 When a computed field's expression is modified on a schema, all existing objects with `evaluateOn: save` MUST be recalculated. The system MUST support batch recalculation via a Nextcloud background job (IJobList) to avoid blocking schema update requests. For `evaluateOn: read` fields, no migration is needed since values are computed fresh on every read.
@@ -443,6 +448,7 @@ When a computed field's expression is modified on a schema, all existing objects
 - **WHEN** the `computed` attribute is removed from the property definition
 - **THEN** existing stored values MUST remain in the object data (no destructive cleanup)
 - **AND** the field MUST become a regular editable field
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:SaveObject\ComputedFieldReferenceScenarioTest::testComputedFieldRemovedFromSchema
 
 ### Requirement: Audit Trail for Computed Values
 Changes to computed field values MUST be tracked in the audit trail just like manually-entered values. The audit trail MUST record the previous and new computed values, and MUST indicate that the change was system-generated (by the computed field engine) rather than user-initiated.
