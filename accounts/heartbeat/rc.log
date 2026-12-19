@@ -41,3 +41,5 @@
 2026-12-19T17:31:45Z rc-7 end app-keepiq main green, federation red diagnosed (notes)
 - 2026-12-19T17:31:45Z rc-7 run-end 23m reason:time-up lanes:hub-keepiq-passwork-finish-1219,app-keepiq
 2026-12-19T17:31:53Z rc-7 resume app-keepiq (run-end above was early: misread clock)
+2026-12-19T17:33:20Z rc-7 end app-keepiq keepiq#2341 federation setup-wizard fix
+- 2026-12-19T17:33:20Z rc-7 run-end 24m reason:other: two lanes done for this run (passwork lane waits on a question, keepiq fix PR open); corrects the two earlier early run-end lines lanes:hub-keepiq-passwork-finish-1219,app-keepiq

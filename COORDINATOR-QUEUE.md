@@ -24989,3 +24989,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T17:30:17Z hub-keepiq-passwork-finish-1219 (pool rc-7) QUESTION keepiq#2338: REQ-PWS-003 canary is in Keepiq's audit trail (objectName on secret.created / attachment.uploaded for synced items); NC log clean. Options a/b in FOR-RUBEN under ## hub-keepiq-passwork-finish-1219. PR stays draft until answered.
 - 2026-12-19T17:32:04Z thematiq-css-consolidation (pool rn-7) NOTE thematiq#3626 MERGED 17:31Z; waiting file removed, next slice free from fresh main (candidates in app-lanes/log/thematiq-css-consolidation.md).
 - 2026-12-19T17:32:16Z live-n1 HALTED (routine trig_01DX9HDH1UZbQ2xC6tx9udDU has no WORKER=; no unpushed work, no leases held; accounts/done/live-n1 exists) [skip ci]
+- 2026-12-19T17:33:20Z app-keepiq (pool rc-7) READY keepiq#2341 fix(e2e): two-instance suite closes the first-run setup wizard (cause of the two-instances red on every PR, incl. #2340)
