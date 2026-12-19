@@ -10,3 +10,4 @@
 2026-12-19T12:13:47Z rn-1 end main-green-openregister webhook ECL pushed to #16444, entity-relation WIP branch
 2026-12-19T12:32:57Z rn-1 start
 2026-12-19T12:47:25Z rn-1 end app-hermiq green:psalm+phpstan reds left on #2479 (phpmd cleared) scenarios:- perf:0 sig:0
+2026-12-19T12:50:45Z rn-1 note hermiq#2479 CI green, READY queued
