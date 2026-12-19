@@ -1,3 +1,4 @@
-# PRs the pool merge held at 2026-12-18T23:44:56Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
-openregister#16438 not mergeable (CONFLICTING)
+# PRs the pool merge held at 2026-12-19T00:32:22Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
 pipelinq#5356 new red: Hydra Gates PHPUnit (PHP 8.4, NC stable35, pgsql);
+pipelinq#5361 new red: Hydra Gates;
+stackiq#2832 new red: PHPUnit (PHP 8.4, NC stable35, pgsql);

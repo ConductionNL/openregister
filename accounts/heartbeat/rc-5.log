@@ -23,3 +23,8 @@
 2026-12-18T21:56:13Z rc-5 idle: free lanes main-green-* have nothing codeable (wait on .github#1116/#1118), hermiq needs phpmd (not in sandbox); build-keepiq/portaliq/or-n1/ovf-n1 externally blocked
 2026-12-18T22:55:07Z rc-5 start
 2026-12-18T22:55:35Z rc-5 end main-green-integriq/launchpad/stackiq checked, all waiting on external merges, no change
+2026-12-18T23:55:11Z rc-5 start
+2026-12-18T23:58:44Z rc-5 end main-green-openregister ratchet fixed on #16438
+2026-12-18T23:59:06Z rc-5 end red-pr-c nothing held in its repos
+2026-12-19T00:13:46Z rc-5 end cov-newman-4 hermiq collections 2-4 pushed, hermiq#2472 skill PUT fix
+2026-12-19T00:20:24Z rc-5 end cov-newman-4 hermiq collections 2-6 pushed, hermiq#2472
