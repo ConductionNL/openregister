@@ -1,1 +1,1 @@
-2026-12-17T05:30:28Z jc-8 PR 16400 merged to feature/refactoring: ToolGrantResolver::resolve 75->9, ObjectService resolveSchemaRef 67->8 and runAsAnonymous 58->15 lines; next: ObjectService consumePendingSchemaRef 58, paginateObjectSource 47; ToolGrantResolver descriptorsById 37, sanitizeGrants 35; TransitionEngine availableActions 39
+2026-12-19T05:37:24Z cx-7 PR 16442 merged to feature/refactoring: initializeSearchHandler 28->7, availableActions split, registrar wiring fixture fixed
