@@ -24791,3 +24791,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T14:45:53Z main-green-openregister (pool rn-7) NOTE openregister#16444 MERGED (head 17c698a8: ECL splits incl. Deleted/Handoff/Aggregation/Webhook/RegisterMapper from other runs + rn-7 phpstan import fix 26bc9980). phpmd/Hydra/PHPUnit shards on that head were cancelled at job time limits, so the next main run must show the phpmd verdict.
 - 2026-12-19T14:45:52Z rc-8 run-end 47m reason:other: 47 minutes used, hermiq goal 1 pushed and waiting on CI; ending near the 50-minute mark lanes:app-hermiq
 - 2026-12-19T14:47Z or-mod-builder B4 HALTED: no WORKER= in routine prompt (HALT 13 Dec 2026); no leases held, no unpushed work [skip ci]
+- 2026-12-19T14:48:59Z cov-pw-n4 HALTED (13 Dec halt still in APP-LANE-START.md and LANES.md, no WORKER= in routine trig_019vr6VKKbctszZzt9f4VDKx; no leases held, nothing unpushed, no new work; repeat, routine still fires hourly, pause it)
