@@ -749,3 +749,5 @@
 - 2026-12-19T20:19:55Z rc-3 run-end 39m reason:other: context kept growing and every remaining hermiq scenario needs a Playwright test or has no 1:1 unit test; coverage batches pushed, notes saved lanes:app-hermiq
 2026-12-19T20:40:42Z rc-3 start
 2026-12-19T21:41:09Z rc-3 start
+2026-12-19T21:56:05Z rc-3 end app-keepiq green:yes scenarios:282->278 perf:0 sig:0
+- 2026-12-19T21:56:05Z rc-3 run-end 17m reason:context-full lanes:app-keepiq
