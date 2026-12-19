@@ -9,7 +9,7 @@ import type { APIRequestContext } from '@playwright/test'
  * properties and placeholders.
  *
  * @e2e calendar-provider::calendar-provider-tab-appears-on-schema-detail
- * @e2e calendar-provider::toggle-to-enable-disable-calendar-provider
+ * @e2e calendar-provider::toggle-to-enabledisable-calendar-provider
  * @e2e calendar-provider::configuration-form-shows-available-properties
  *
  * HERMETIC BY CONSTRUCTION. It creates its own schema and removes it.
