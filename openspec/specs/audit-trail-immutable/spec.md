@@ -584,16 +584,19 @@ Every `read` audit entry written by `ReadHistoryService::registerAuditRead()` SH
 - **GIVEN** the rule above and users `alice` and `bob` in different departments
 - **WHEN** each opens a melding of their own department
 - **THEN** both `read` entries carry the same `ruleDigest`
+- @e2e exclude covered by tests/Unit/Service/Audit/ReadRuleResolverTest.php::testTheDigestDoesNotDependOnTheReader (phpunit)
 
 #### Scenario: Different rules give different digests
 - **GIVEN** schemas `melding` and `dossier` with different read rules
 - **WHEN** one user opens an object of each
 - **THEN** the two `read` entries carry different `ruleDigest` values
+- @e2e exclude covered by tests/Unit/Service/Audit/ReadRuleResolverTest.php::testDifferentRulesGiveDifferentDigests (phpunit)
 
 #### Scenario: A read no rule mediated records no digest
 - **GIVEN** an administrator opens a melding
 - **WHEN** the `read` entry is written
 - **THEN** its `ruleDigest` and `ruleVersion` are `null`
+- @e2e exclude covered by tests/Unit/Service/Audit/ReadRuleResolverTest.php::testAnAdministratorsReadNamesNoRule (phpunit)
 
 #### Scenario: An auditor proves which rule was in force
 - **GIVEN** a `read` entry with `ruleDigest` D and `ruleVersion` V
@@ -615,6 +618,7 @@ Every `read` audit entry written by `ReadHistoryService::registerAuditRead()` SH
 - **GIVEN** a sealed `read` entry with a `ruleDigest`
 - **WHEN** its `ruleDigest` is changed directly in the database
 - **THEN** chain verification fails at that entry
+- @e2e exclude covered by tests/Unit/Service/AuditHashReadRuleChainTest.php::testTamperingWithASealedRuleBreaksTheChainAtThatEntry (phpunit)
 
 ### Requirement: The readable audit list can be narrowed to one register
 
@@ -633,6 +637,7 @@ number SHALL be ignored. The filter SHALL NOT widen what the caller may read.
 - **GIVEN** the readable audit list
 - **WHEN** the caller passes `register=humaniq`
 - **THEN** the list is the same as without the parameter
+- @e2e exclude covered by tests/Unit/Controller/ReadableAuditTrailRegisterFilterTest.php::testARegisterThatIsNotAnIdIsIgnored (phpunit)
 
 ### Requirement: An emergency grant records its reason and every read made under it (REQ-GSR-006)
 
@@ -679,6 +684,7 @@ column is one of the values. Any other operator SHALL be refused, never read as 
 
 - **WHEN** a caller asks `action[like]=read`
 - **THEN** the list is refused rather than answered unfiltered
+- @e2e exclude covered by tests/Unit/Db/AuditTrailNotInFilterTest.php::testAnUnknownOperatorIsRefused (phpunit)
 
 ### Requirement: An instance-wide audit list with filters
 
