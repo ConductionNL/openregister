@@ -1,1 +1,1 @@
-2026-12-19T22:40:14Z rn-5 app-portaliq: #4739 gate-19 928->800 (128 scenarios), #4750 zuiddrecht placeholder fix to main; main green except the infra image job
+2026-12-19T23:16:00Z cx-4 portaliq#4756 container-image cache-to ignore-error; no conflicting PRs

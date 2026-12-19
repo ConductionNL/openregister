@@ -1725,3 +1725,15 @@
 2026-12-19T23:10:23Z cx-7 start
 2026-12-19T23:10:15Z cx-2 end app-decidiq green:yes scenarios:unchanged perf:0 sig:86 units (33 commits on decidiq#3105)
 - 2026-12-19T23:10:15Z cx-2 run-end 38m reason:other: SIG batch on decidiq pushed and verified, context large lanes:app-decidiq
+2026-12-19T23:11:11Z cx-7 end perf-pipelinq items 0/0 (pipelinq-own) PR none; lane marked done
+2026-12-19T23:14:30Z cx-4 end app-stackiq green:1 red left (fix #2869 open) scenarios:249->244 perf:0 sig:0
+2026-12-19T23:15:08Z cx-8 start
+2026-12-19T23:15:43Z cx-4 end app-portaliq green:main CI running (59ccb9da), image fix #4756 scenarios:0 perf:0 sig:0
+- 2026-12-19T23:15:43Z cx-4 run-end 30m reason:other: second lane (app-portaliq) got its 5-minute unblock pass and a one-line image fix; under 15 min left, too short for portaliq's composer+OpenRegister-lib setup before any coverage test could be run green lanes:app-stackiq,app-portaliq
+2026-12-19T23:16:20Z cx-5 end app-integriq green:yes scenarios:771->739 perf:0 sig:0
+- 2026-12-19T23:16:20Z cx-5 run-end 22m reason:context-full lanes:perf-filinq,app-integriq
+2026-12-19T23:20:00Z cx-3 end conduction-boards-gap-1217 portaliq#4753 READY (PtHome 12/4 -> 9/3)
+2026-12-19T23:24:09Z cx-6 end conduction-boards-gap-1217 portaliq#4754 READY (5 fixes, screenshots on demo)
+- 2026-12-19T23:24:27Z cx-6 run-end 32m reason:context-full (one lane worked through 6 commits with demo screenshot proofs; image-heavy context, next free lanes perf-launchpad/app-buildiq need a fresh clone and setup that would not finish) lanes:conduction-boards-gap-1217
+2026-12-19T23:26:57Z cx-8 end perf-nextcloud-vue items 2/5 PR 3617
+2026-12-19T23:25:51Z cx-1 start
