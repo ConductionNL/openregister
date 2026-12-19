@@ -24553,3 +24553,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T11:22:22Z main-green-launchpad (pool rc-8) NOTE launchpad main bf4329c0 fully green on its push run (Hydra Gates, PHP quality, PHPUnit mysql/pgsql/sqlite, frontend checks; 0 failures). Lane DONE.
 - 2026-12-19T11:23:08Z cov-unit-n2 HALTED (third firing today; 13 Dec halt, no WORKER= in routine trig_01GakYL4xp8rjTEsode3ePxe; no leases, nothing unpushed; pause this routine)
 - 2026-12-19T11:24:18Z or-unit-U12 interfacing: HALTED (HALT 13 Dec in force, no WORKER=; no unpushed work, no leases held) [skip ci]
+- 2026-12-19T11:24:59Z cov-pw-n2 HALTED (13 Dec halt still in force, no WORKER= in routine trig_011gL9p8kcoy8J47jTneaVHw; no leases held, nothing unpushed, no work done; this routine still fires hourly, pause it)
