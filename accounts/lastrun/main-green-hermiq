@@ -1,1 +1,1 @@
-2026-12-19T07:19:51Z cx-4 hermiq#2469 71bd54e: ProviderCalls::requestAnthropic 18 -> 13 NLOC (driver args from anthropicDriverArguments(), spread as named args); gate-122 16 -> 15 expected. Left 15, all .github#1135 kind (12 ctor 3+-param, 3 file-preamble clones). phpcs/phpmd/psalm clean, Engine unit 613 OK
+2026-12-19T09:24:06Z cx-6 hermiq: .github#1135 still open, nothing to change
