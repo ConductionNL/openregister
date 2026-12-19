@@ -1,0 +1,8 @@
+# pipelinq app state
+- 2026-12-19T13:12Z cx-5: goal 1 main green: latest CI run on main e3a03e7 all success; OpenSpec Sync red only from a GitHub API rate limit (infra, not code). Open PRs into main are dependabot only.
+- Goal 2 (coverage) in progress: PR #5379 (feature/test-coverage-pipelinq-backend-scenarios-1219 -> feature/test-coverage) marks backend scenarios covered by PHPUnit tests that assert their Then (run green + mutation-checked). Done specs: bsn-validatie-en-brp-lookup, notifications-activity, dossier-questions, contacts-sync, email-calendar-sync, loyalty-program, whatsapp-sms-channel-adapter, pos-payment-provider-adapter, pos-receipt-engine, pos-kassakoppeling-audit. Leftovers there are browser scenarios or Thens the code does not meet (listed in the PR body).
+- Method: `python3 /opt/conduction-knowledge/hydra-gates/scripts/lib/check_e2e_coverage.py --mode report .` lists uncovered per spec; marker line `@e2e exclude covered by <Test>::<method> (phpunit): <what it asserts>` on its own line under the heading.
+- Next: more backend specs (openregister-integration, crm-workflow-automation, portal-contribution, public-intake-forms, appointment-booking, lead-product-link in flight this run); then admin-settings, request-management, lead-management, pipeline, client-management. Display-only specs (contactmomenten-rapportage, entity-notes, skill-routing) need Playwright.
+
+## 2026-12-19T13:16:22Z coordinator decision (pool rn-7)
+- Fix on main: TierService::scheduleDowngrade never demotes (REQ-LOY-003-02); ReceiptLayout::row must wrap long descriptions; PosPaymentServiceTest::testHandleWebhookInvalidSignatureReturnsInvalid must configure the provider so it reaches the signature check. See queue 2026-12-19T13:16:22Z.
