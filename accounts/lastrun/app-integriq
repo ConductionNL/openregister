@@ -1,1 +1,1 @@
-2026-12-19T12:51:25Z rc-4 app-integriq read-only triage, no code change (notes in app-state/integriq.md)
+2026-12-19T13:52:27Z rn-7 6 unit PRs merged into feature/test-coverage (#4901-#4906), ~70 classes covered (191->~121 untested); main green; LogPageListing filter-override finding noted

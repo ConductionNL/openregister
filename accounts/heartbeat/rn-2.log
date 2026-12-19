@@ -9,3 +9,4 @@
 2026-12-19T12:40:05Z rn-2 start
 2026-12-19T12:55:39Z rn-2 end app-larpinq green:floor-only(waits .github#1116) scenarios:covered 155->129 uncovered perf:0 sig:0
 2026-12-19T13:40:21Z rn-2 start
+2026-12-19T13:52:31Z rn-2 end app-larpinq green:no(floor, .github#1116) scenarios:146->140 perf:0 sig:0
