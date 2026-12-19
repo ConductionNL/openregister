@@ -1,1 +1,1 @@
-2026-12-19T04:47:29Z rc-8 openregister#16438 head e3aeb08a: phpmd ExcessiveClassLength 38->30 (8 classes split, no suppressions), sigrid/deptrac entries; psalm 0 locally
+2026-12-19T04:50:59Z rc-4 no push (CI on #16438 just restarted); released lane
