@@ -97,6 +97,31 @@ class TaskListDirectory {
 	}//end writableLists()
 
 	/**
+	 * The ids of every VTODO calendar in the caller's home that the caller may write to, whoever owns it.
+	 *
+	 * The caller's own lists and the lists shared with them with write access;
+	 * a list shared read-only is left out, because a write through the CalDAV
+	 * backend passes no Sabre ACL and would change another person's task.
+	 *
+	 * @param string $caller The signed-in user.
+	 *
+	 * @return list<int> The calendar ids.
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-the-session-user-updates-one-of-their-own-tasks-by-uid
+	 */
+	public function writableCalendarIds(string $caller): array {
+		$ids = [];
+		foreach ($this->calDavBackend->getCalendarsForUser(self::USER_PRINCIPAL . $caller) as $calendar) {
+			$list = $this->writableListOf(calendar: $calendar, caller: $caller);
+			if ($list !== null) {
+				$ids[] = $list['id'];
+			}
+		}
+
+		return $ids;
+	}//end writableCalendarIds()
+
+	/**
 	 * One calendar of the caller's home as a list entry, or null when it holds no tasks or the caller may only read it.
 	 *
 	 * @param array  $calendar The calendar row the backend returned.

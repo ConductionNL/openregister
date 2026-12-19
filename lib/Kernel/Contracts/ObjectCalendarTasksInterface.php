@@ -106,8 +106,10 @@ interface ObjectCalendarTasksInterface {
 	 * Update one of the session user's own tasks, found by its VTODO uid.
 	 *
 	 * The task is looked up only in the session user's own VTODO calendars, so
-	 * another user's uid answers as not found. The change itself goes through
-	 * changeTask(), so a projected VTODO is still handed to the write-back gate.
+	 * another user's uid answers as not found. Only a calendar the user owns or
+	 * holds a read-write share on is written; a task found only in a read-only
+	 * share is refused. The change itself goes through changeTask(), so a
+	 * projected VTODO is still handed to the write-back gate.
 	 *
 	 * @param string $uid  The VTODO uid (the id the nc-task projection shows).
 	 * @param array  $data Fields to update: summary, description, priority, due, status
@@ -115,7 +117,7 @@ interface ObjectCalendarTasksInterface {
 	 * @return array|null The updated task, or null if calendar data was not a VTODO
 	 *
 	 * @throws \Exception With code 404 when the session user has no task with that uid
-	 * @throws \OCA\OpenRegister\Exception\TaskAccessDeniedException When a projected VTODO's change is refused
+	 * @throws \OCA\OpenRegister\Exception\TaskAccessDeniedException When the task is only in a read-only share, or a projected VTODO's change is refused
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-the-session-user-updates-one-of-their-own-tasks-by-uid
 	 */
