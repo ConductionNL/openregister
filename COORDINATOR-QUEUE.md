@@ -25366,3 +25366,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T23:17:26Z merge-n1 HALTED (fifteenth: 13 Dec halt still at top of APP-LANE-START.md, routine has no WORKER=; nothing unpushed, no leases held, no work done)
 - 2026-12-19T23:18:46Z dossiq-n1 HALTED (13 Dec halt still at top of APP-LANE-START.md and LANES.md; routine trig_013MPTMo3rJXhBWBFGYVJN57 has no WORKER=; no leases held, nothing unpushed, no work done; routine still fires hourly, pause it)
 - 2026-12-19T23:19Z or-mod-builder 2 HALTED per BUILDER.md halt notice; no WORKER=, no lease held, no unpushed work [skip ci]
+- 2026-12-19T23:20:00Z cx-3 run-end 41m reason:other: one lane worked to ~41m (portaliq#4753 READY with 6 commits, measured; a 4th change measured as a regression and reverted), not enough left for another measured pass before 45m lanes:conduction-boards-gap-1217
