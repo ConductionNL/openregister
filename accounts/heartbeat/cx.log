@@ -1730,3 +1730,5 @@
 2026-12-19T23:15:08Z cx-8 start
 2026-12-19T23:15:43Z cx-4 end app-portaliq green:main CI running (59ccb9da), image fix #4756 scenarios:0 perf:0 sig:0
 - 2026-12-19T23:15:43Z cx-4 run-end 30m reason:other: second lane (app-portaliq) got its 5-minute unblock pass and a one-line image fix; under 15 min left, too short for portaliq's composer+OpenRegister-lib setup before any coverage test could be run green lanes:app-stackiq,app-portaliq
+2026-12-19T23:16:20Z cx-5 end app-integriq green:yes scenarios:771->739 perf:0 sig:0
+- 2026-12-19T23:16:20Z cx-5 run-end 22m reason:context-full lanes:perf-filinq,app-integriq
