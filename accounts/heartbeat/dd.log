@@ -32,3 +32,4 @@
 2026-12-19T22:47:49Z dd-5 end perf-launchpad items 3/5 PR none (code evidence)
 - 2026-12-19T22:48:00Z dd-5 run-end ~45m (sandbox clock lags; estimated from work done) reason:other: three perf lanes worked by code/PR evidence, remaining items need the reference stack that a fresh run should bring up lanes:perf-openregister,perf-dossiq,perf-launchpad
 2026-12-19T22:48:48Z dd-6 start
+2026-12-19T22:50:29Z dd-3 end app-buildiq green:yes scenarios:179->154 (with rn-7) perf:0 sig:9 units (#2522)
