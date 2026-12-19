@@ -794,3 +794,5 @@
 2026-12-19T11:22:22Z rc-8 end main-green-launchpad main bf4329c0 green, done
 2026-12-19T11:34:08Z rc-2 start
 2026-12-19T11:46:47Z rc-2 end cov-pw-shillinq-2 1 test, 1 finding
+2026-12-19T11:36:30Z rc-7 end merge-c merged 0 (thematiq#3603 already merged by laptop)
+2026-12-19T11:38:42Z rc-7 end cov-pw-thematiq stack up, no tests yet (time); next run starts at token-sets uncovered refs
