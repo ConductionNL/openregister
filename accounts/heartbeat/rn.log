@@ -27,3 +27,18 @@
 2026-12-19T11:57:42Z rn-8 run-end after 2 lanes (thematiq#3607 merged; red-pr-b nothing left); conduction-boards-gap-1217 left free: Docker demo pull does not fit the remaining ~12 min
 2026-12-19T12:15:02Z rn-7 start
 2026-12-19T12:46:30Z rn-3 start
+2026-12-19T12:56:44Z rn-3 end app-planninq green:no (OR enable on NC32/33, newman budgets) scenarios:covered 4 perf:0 sig:0
+2026-12-19T12:55:16Z rn-7 end main-green-openregister RegisterMapper under ECL on #16444 (17c698a8)
+2026-12-19T12:57:59Z rn-7 end cov-map-openregister covered 3330 -> 3325 (#16463 merged into feature/test-coverage)
+2026-12-19T13:01:48Z rn-5 start
+2026-12-19T13:12:23Z rn-5 end app-shillinq green:yes scenarios:0 perf:0 sig:0 (composer auth fails in sandbox)
+2026-12-19T13:08:08Z rn-6 start
+2026-12-19T13:22:03Z rn-6 end app-versioniq green:yes scenarios:covered 135->87 perf:0 sig:0
+2026-12-19T13:15:04Z rn-7 start
+2026-12-19T13:16:42Z rn-7 end coordinator 7 decisions, accounts unchanged
+2026-12-19T13:22:42Z rn-6 start (second lane)
+2026-12-19T13:23:06Z rn-6 start app-larpinq
+2026-12-19T13:27:51Z rn-6 end app-larpinq green:no (floor gate waits .github#1116) scenarios:covered 147->135 perf:0 sig:0
+2026-12-19T13:28:02Z rn-6 start app-humaniq
+2026-12-19T13:31:02Z rn-6 end app-humaniq green:yes scenarios:covered 914->902 perf:0 sig:0
+2026-12-19T13:31:02Z rn-6 end run: 3 app lanes, no free app lane left; note: overwrote rc-7's app-buildiq lease once, restored the same minute

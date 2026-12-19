@@ -1,0 +1,20 @@
+# learniq (app-learniq lane notes)
+
+## 2026-12-19T12:56:03Z cx-6
+- Goal 1 (main green): main 85fa633f all workflows green (CI, Spec Validation, Release, Container image). Open PRs into main: only dependabot + chore/fleet-shared-deps-20261214 (#3393, 'validate' red; not a feature/ PR) and Ruben's draft #1888. Nothing to fix.
+- Goal 2 (coverage): 1052 uncovered on feature/test-coverage (26ef1614). In progress: branch feature/cov-learniq-phpunit-links-1219 linking existing PHPUnit tests to scenarios ('@e2e exclude covered by X (phpunit)' after running green), specs portal-contribution, example-sets, bpv, assessment, attendance, assignments, certification, course-management, enrolment, data-exchange, school-structure, timetabling, exam-board.
+
+## 2026-12-19T13:09:48Z cx-6 (batch 1)
+- learniq#3494 (feature/cov-learniq-phpunit-links-1219 -> feature/test-coverage, non-draft): 209 scenarios linked '@e2e exclude covered by X (phpunit)', all 236 linked tests green in one run, 4 mutation checks. Uncovered 1052 -> 843. NOT merged: auto mode blocked my merge into feature/test-coverage; needs a merge.
+- Spec/test disagreements found: portal-contribution 'Van school' vs test 'School'; bpv praktijkopleiderId vs practicalTrainerId and minTrust substantial vs low; assignments open-anonymity reviewerId.
+- Batch 2 running on the same branch: dashboard, parent-conferences, learning-plan, nextcloud-app and the small specs.
+
+## 2026-12-19T13:16:22Z coordinator decision (pool rn-7)
+- Add a lifecycle quickFilter to the AttendanceFlags index (manifest), fix to main, then cover attendance::filter-on-open-flags. See queue 2026-12-19T13:16:22Z.
+## 2026-12-19T13:28:27Z cx-6 (batch 2)
+- Dropped on purpose as only partly asserted: see the PR body; remaining uncovered are mostly portal/board UI scenarios (portal-contribution 94, dashboard 52, example-sets 23, nextcloud-app 40) that need Playwright, plus specs with no PHPUnit refs (app-metadata, beta-alignment, compliance-exemptions, component-registry, content-adaptive-path, tenancy, timetable-calendar-feed, scholiq-notifications, i18n-locale-parity).
+- NEXT: Playwright for the portal/dashboard UI scenarios (needs the stack), or unit tests for the ~200 untested lib classes (list: grep each lib class short name in tests/). Goal 3 perf: PERF-HANDOFF learniq [M] item needs a live stack.
+- Possible bug: tests/Unit/Service/golden/AuditPackBuilder.json 'broken' case says 'All HMAC signatures verified. Evidence log is intact.' with Status: broken (compliance-audit spec 'An auditor reads a pack with a broken chain').
+- Spec/test drifts: report-card two scenarios carry @e2e lines to tests/e2e/spec-coverage/report-card.spec.ts that the gate does not count; avg-verwerkingsregister dashboard counts exchange-partner-approval vs spec DataExchangeJob.
+- learniq#3494 now 2 commits (head 63611731): 299 scenarios linked in total, uncovered 1052 -> 753 (gate-19 report on the branch). Waits for a merge into feature/test-coverage (auto mode blocks workers merging it).
+- 2026-12-19T13:31:57Z cx-6: added 6 unit test classes (26 tests) to learniq#3494 as its 3rd commit (head 85343b03). Run ended.
