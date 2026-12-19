@@ -1,1 +1,1 @@
-2026-12-19T04:09:48Z cx-3 #3420 partial: tests green (3 + 97), openapi regen c26f0f3, draft ConductionNL/tables#107; next: editor/renderer, filter/sort menus, reader 403, live check
+2026-12-19T04:45:18Z rc-7 #3420 partial: live check found and fixed 2 defects (every row read 500 once json type registered: cell table by type; object value 500 + orphan row), tests 3+3 green, owner/no-access API checked; UI, read-only reader, import/export left; draft ConductionNL/tables#107
