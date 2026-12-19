@@ -5,3 +5,9 @@
 - Still red on that PR in CI at d1c7ec5: `quality / PHP Quality (psalm)` and `(phpstan)`. Not looked at yet: read both job logs first, fix, then mark READY.
 - Unit tests: ResponseGenerationHandlerTest::testUnsetAgentSettingsReachTheFactoryAsNull fails on the branch before and after (stale arg count; the fix is on feature/test-coverage). Engine dir: 100 failures from the missing sibling ../openregister checkout, identical before and after.
 - Goals 2-4 (coverage, performance, SIG) not started.
+
+2026-12-19 rc-3 (sonnet), 13:10-13:30Z:
+- Found the cause of the psalm/phpstan reds on PR #2479: 1231924 reused the name AgentRecords and overwrote the class AgentAvailabilityService calls (store, scheduleCount, agent). Another worker pushed the same fix (c29a463, API-side class named AgentCrudRecords) and 8b61dd3 (psalm) minutes before mine, so I dropped my duplicate commit.
+- On the branch at 8dd0724e, run locally: psalm exit 0 (one extra pair of baseline entries removed by me), phpstan 2.4.0 phar 0 errors, phpmd 0 findings, phpcs clean on touched files. PR #2479 is non-draft; CI on 8dd0724e not seen yet. Next: read its CI, then Goal 2.
+- Local setup that worked: composer-local route (phpstan removed, --prefer-dist), phpstan phar from github.com/phpstan/phpstan/releases/latest/download/phpstan.phar (curl works through the proxy).
+- Engine/Tool tests fail locally (missing ../openregister sibling): ToolGrantResolverTest, ToolLoopTest, DelegationServiceTest and others, same before and after.

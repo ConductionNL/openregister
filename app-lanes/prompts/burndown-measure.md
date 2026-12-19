@@ -6,7 +6,7 @@ Fleet apps (20): openregister opencatalogi integriq filinq thematiq launchpad st
 
 1. apps.json, per app:
    - `open_changes`: directories in openspec/changes on main, minus `archive`.
-   - `main`: conclusion of the latest completed code-quality.yml run on main (`green` for success, `red` for failure, else the conclusion word).
+   - `main`: conclusion of the latest completed ci.yml (code-quality.yml until 18 Dec; the ADR-141 workflow sync renamed it) run on main (`green` for success, `red` for failure, else the conclusion word).
    - `red_jobs`: the failed jobs of that run, with the "quality / " prefix and any " (...)" suffix removed, unique, without "Quality Report", joined with ", ".
    - `maintainability`: the overall value in the app's committed .maintainability-floor.json on main.
 2. history.json: keep every existing row; set today's row (UTC date) and correct yesterday's:
@@ -25,6 +25,6 @@ Validate each file with `python3 -m json.tool` before pushing. Commit `burndown:
 
 ## Coverage (added 19 Dec 2026)
 Add to every row of apps.json, per app:
-- `unit_line_coverage`: line coverage % of the latest completed PHPUnit coverage run on main (the coverage report or the job summary of code-quality.yml); null if no run reports it.
+- `unit_line_coverage`: line coverage % of the latest completed PHPUnit coverage run on main (the coverage report or the job summary of ci.yml (code-quality.yml until 18 Dec; the ADR-141 workflow sync renamed it)); null if no run reports it.
 - `e2e_scenarios_covered` and `e2e_scenarios_total`: openspec scenarios on main referenced by a Playwright test or a reason-bearing `@e2e exclude`, versus all scenarios (the gate-19 counting; run the gate-19 checker from ConductionNL/.github hydra-gates over a fresh clone).
 Add to snapshot.json: `unit_line_coverage_avg` (mean over apps that report one) and `e2e_scenarios_covered` / `e2e_scenarios_total` summed over the fleet. Add the same two fleet figures to today's row in history.json.
