@@ -1,1 +1,1 @@
-2026-12-19T17:54:55Z cx-1 shillinq#4059 +1.2 reader, +2.1 sourceRef idempotency, +3.2 ReconciliationService (full suite 15677 OK); integriq#4915 +2.5 pull command (REQ-ACS-006); next: boards integriq 3.2 / shillinq 3.1 on design-system, then screens
+2026-12-19T18:40:51Z rc-7 boards design-system#1575 (ready); shillinq#4059 reconciliation endpoint+screen (full unit 15687 OK, vitest 3484 OK); integriq#4915 2.6 pull state on the source; next: integriq 3.3 screen, Playwright, locales

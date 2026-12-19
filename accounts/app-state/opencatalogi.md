@@ -47,3 +47,6 @@
 ## 2026-12-19T18:0xZ rn-4 (app-opencatalogi, sixth run): nothing built
 - Main green on 3e92d972; #3802 and #3801 clean, waiting on merge; #3166 (SudoThijn, 428 behind, dirty) left alone.
 - Goal 4: after #3799 the jscpd-window count is 916 (from 947). Remaining Vue duplication is tiny pieces: PublicationList/PublicationDetail share only ~15 lines (the .active.publicationDetails-actionsDelete rules). Not worth a PR; the lever is php unit size, which is a large refactor.
+
+## 2026-12-19T18:4xZ rc-2 (app-opencatalogi, seventh run): nothing built
+- Main green on 3e92d972; #3801/#3802 non-draft waiting on merge. Remaining goals (UI coverage, php unit size, perf lever needing a library call) are all large and need the Playwright stack or a refactor; moved on to app-hermiq.

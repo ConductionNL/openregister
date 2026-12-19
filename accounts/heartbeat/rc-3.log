@@ -738,3 +738,4 @@
 2026-12-19T17:41:02Z rc-3 start
 2026-12-19T17:49:48Z rc-3 end app-dossiq green:main waits on #10034 scenarios:+1 perf:0 sig:0
 - 2026-12-19T17:49:48Z rc-3 run-end 19m reason:other: dossiq remaining scenarios need test strengthening or spec drift, little yield per read; one PR pushed lanes:app-dossiq
+2026-12-19T18:40:46Z rc-3 start
