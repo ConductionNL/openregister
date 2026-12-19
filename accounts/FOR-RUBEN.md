@@ -69,3 +69,41 @@
 - 2026-12-19T09:47:30Z pre-pool routine 'cloud modularity builder B4 :45 (opus)' trig_01PfxpunYiAemU1zyPw2kVYS (reine, :45) still fires hourly and only logs HALTED. Pause it on its account to save tokens; nothing waits on it. [skip ci]
 - 2026-12-19T09:51:31Z DONE: pre-pool routine 'cloud modularity builder B6 :50 (opus)' trig_01EfMQAQX8QCFgRsznWPy1Xc (reine, :50) paused by its own halted run. [skip ci]
 - 2026-12-19T09:51:36Z pre-pool routine 'cloud unit lane U10 complexity :50 (opus)' trig_01HhrnBziaKXudLVxrCfPHQJ (reine, :50) still fires hourly and only logs HALTED. Pause it on its account to save tokens; nothing waits on it. [skip ci]
+
+## Build decisions (19 Dec)
+
+From accounts/build-blockers.md (lane build-blockers, pool rn-8, 2026-12-19T10:43:21Z). Each line: app / change (tasks): the decision. Answer in DECIDED lines; the build lanes pick them up.
+
+- openregister / api-client-libraries (2.1, 2.2, 2.3, 3.1, 3.2): Ruben: create ConductionNL/openregister-client-ts and -python repos plus npm/PyPI trusted-publishing accounts (create now / defer libraries)
+- openregister / api-test-coverage (Implement): allow one CI run of api-test-coverage.yml on main to verify the PCOV step (lift [skip ci] once / wait for a release run)
+- openregister / federated-config-sharing (Two): a GitHub admin deletes fedtest-store-* and hermiq-skill-test-* repos (delete / keep)
+- openregister / store-over-federated-config (5.3): publish the default gemeente config set: which repo gets the openregister-configset topic and a brokered GitHub credential (create now / defer)
+- opencatalogi / officer-flow-accessibility (1.3): cite a CI job running the a11y specs: allow one Code Quality run on development / wait for a release run (no-CI rule)
+- learniq / publish-and-sign-as-object-actions (5.2): remove the two deprecated routes: now (only unstable pre-releases carried the deprecation) / after the next stable release
+- decidiq / platform-accessibility-audit-report (Task): promote development to main so the first main Code Quality run produces the wcag-audit-report artefact (promote now / wait)
+- decidiq / platform-accessibility-audit-report (Task): same: read the wcag-audit-report artefact after development is promoted to main
+- portaliq / client-organisation-users (0): Q1: how the portal reaches a client environment's users: platform API broker (Argo) / service account per environment / not at all (ticket only)
+- portaliq / client-organisation-users (5): Q2: client-org sign-in: pick per-org OIDC broker by e-mail domain in the operator's portal / not offered
+- portaliq / client-organisation-users (6): Q1 (environment access path) plus a consent/visibility field per environment
+- portaliq / client-plan-order (0): Q1 package catalogue owner: shillinq products/price lists / operator register; Q3 prospect request: pipelinq lead + portal and/or platform admin account
+- portaliq / client-plan-order (1): Q1 catalogue owner (shillinq / operator register); nothing with a price starts before it
+- portaliq / client-plan-order (2): Q3: prospect request as pipelinq lead or ticket; admin account = portal / platform / both
+- portaliq / client-plan-order (6): Q1 catalogue owner: quote request hangs off calculator/order pages
+- portaliq / client-plan-order (9): Q1: sum and proration tests need the catalogue/prices
+- portaliq / client-support-contract (6): Q3: sign processing agreement via portal-document-signing on a pipelinq contract document, yes/no (plus Q2 shillinq contract facts)
+- portaliq / client-support-contract (9): Q4: support hour budget owner: planninq time / shillinq bundle on subscription / drop
+- portaliq / client-support-contract (10): Q5: operator contact person = pipelinq owner of the client, or another source
+- keepiq / apps-terraform-provider-publish (1.1): org admin must create ConductionNL/terraform-provider-keepiq with deploy+GPG keys: do it now / defer publishing
+- keepiq / client-organisation-scope (0.1): agree the three event classes + answer shapes with pipelinq/portaliq lanes: accept keepiq's draft shapes / revise
+- keepiq / client-rotation-request (2.2): Q1 who owns the support agreement/maintenance windows: pipelinq / portaliq / new app
+- keepiq / portal-handover (0.2): agree portaliq-contract.md with portaliq lane: accept as written / revise
+- integriq / statutory-gateways-and-frameworks (Task): who builds the external Zaken API adapter the call sites wait on: integriq vs openregister vs drop the routing (no change exists for it)
+- thematiq / login-hex-wave (10): IBM Plex Mono for kickers: bundle the font (OFL, extra woff2) vs accept system monospace fallback and close
+- dossiq / advice-onto-task (5.1): advice_store default is still `schema`: flip it to `task` now (then one release, then remove) / keep schema until 4.5b portal path lands
+- dossiq / advice-onto-task (5.2): follows 5.1: same choice (flip advice_store default to task now / wait for 4.5b)
+- dossiq / advice-onto-task (5.3): follows 5.1 removal: same choice (flip advice_store default to task now / wait for 4.5b)
+- dossiq / starter-content-and-templates (7.2): approval template: give an approval a request message to approvers (dossiq + decidiq) / drop the approval surface from 7.2 and tick it
+- dossiq / ui-facing-names-are-generic (7b): alias routes wait for dossiq 1.0: set a 1.0 date / keep deferred (decided 10 Dec: no date)
+- stackiq / environment-provisioning (7.): Robert applies the Nextcloud-base proposal in design.md by hand, or rejects it; not agent work
+- stackiq / environment-uptime-probe (8.): live run done; coordinator merges bump PR stackiq#2839 (0.3.0-beta.4) and publishes the release, or holds it
+- stackiq / retire-old-portal-routes (3.): Ruben: keep K2 removed (tick) or keep participant-direction flow (revert K2 part of stackiq#2604)
