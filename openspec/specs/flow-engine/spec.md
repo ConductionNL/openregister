@@ -45,12 +45,14 @@ Where several edges converge on a node, the lowering MUST give that node ONE sha
 - **WHEN** exactly one branch is taken and its token reaches `done`
 - **THEN** `done` MUST fire on that single token
 - **AND** the run MUST NOT wait for the two branches that were never taken
+- @e2e exclude engine-internal graph and status logic with no screen of its own; asserted by phpunit:Service\Flow\FlowDefinitionBuilderTest::testConvergingEdgesAreAMergeSoTheNodeFiresAfterOnePredecessor
 
 #### Scenario: A declared join waits for all of its predecessors
 - **GIVEN** a node declaring `join: true` with two incoming edges
 - **WHEN** a token arrives on one edge only
 - **THEN** the node MUST NOT fire
 - **AND** it MUST fire once a token has arrived on both
+- @e2e exclude engine-internal graph and status logic with no screen of its own; asserted by phpunit:Service\Flow\FlowDefinitionBuilderTest::testADeclaredJoinWaitsForEveryIncomingEdge
 
 ### Requirement: A path MUST end deliberately, and a dead end MUST be reported @e2e exclude engine-internal connectivity check — covered by FlowDeadEndTest
 
@@ -204,6 +206,7 @@ A null `lastRunAt` MUST mean "has never run". The migration adding these columns
 - **WHEN** the flow is read
 - **THEN** `status` MUST be `error` with a message naming the nodes
 - **AND** `lastRunAt` MUST be null, and the two MUST be distinguishable without reading run history
+- @e2e exclude engine-internal graph and status logic with no screen of its own; asserted by phpunit:Service\Flow\FlowDeadEndVerdictTest::testDeadEndsMarkTheFlowInError
 
 ### Requirement: A node declares whether it triggers or ends a path
 
