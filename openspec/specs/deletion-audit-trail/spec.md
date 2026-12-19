@@ -374,6 +374,7 @@ The API response for successful deletion operations MUST provide sufficient info
 - **WHEN** an object is deleted
 - **THEN** the response MUST still confirm successful deletion
 - **AND** no audit reference MUST be included
+- @e2e exclude covered by tests/Unit/Service/Object/DeleteObjectTest.php::testDeleteSkipsAuditTrailWhenDisabled (phpunit)
 
 #### Scenario: Cascade delete response includes affected count
 - **GIVEN** deleting `person-1` triggers CASCADE on 5 orders

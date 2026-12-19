@@ -766,6 +766,8 @@ class DeleteObjectTest extends TestCase {
 	 * delete() does not create an audit trail when audit trails are disabled, and still deletes.
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-full-object-snapshot-must-be-preserved-in-the-audit-trail-before-deletion
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-delete-response-without-audit-disabled
+	 * @e2e deletion-audit-trail::delete-response-without-audit-disabled
 	 */
 	public function testDeleteSkipsAuditTrailWhenDisabled(): void {
 		$object = $this->createObjectEntity('uuid-7');
@@ -784,7 +786,8 @@ class DeleteObjectTest extends TestCase {
 			->expects($this->never())
 			->method('recordChange');
 
-		$this->handler->delete($object);
+		$this->assertTrue($this->handler->delete($object), 'the delete still confirms success');
+		$this->assertNull($object->getLastLog(), 'no audit reference is attached to the deleted object');
 	}
 
 	/**
