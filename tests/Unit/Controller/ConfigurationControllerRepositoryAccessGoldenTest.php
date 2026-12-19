@@ -144,6 +144,11 @@ class ConfigurationControllerRepositoryAccessGoldenTest extends TestCase {
 		$this->assertSame(['results' => []], $this->controller('admin', true)->discover()->getData());
 	}
 
+	/**
+	 * @spec openspec/specs/data-import-export/spec.md#reject-an-invalid-discovery-source
+	 *
+	 * @return void
+	 */
 	public function testDiscoverInvalidSource(): void {
 		$this->params(['source' => 'svn']);
 		$this->gitlab->expects($this->never())->method('searchPage');
