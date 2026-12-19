@@ -1,0 +1,5 @@
+2026-12-19T18:54:47Z rc-5 start
+2026-12-19T19:09:50Z rc-5 end app-portaliq #4739 +~40 scenarios linked (gate-19 missing 1034->1009), main green
+- 2026-12-19T19:09:50Z rc-5 run-end 16m reason:context-full lanes:app-portaliq
+2026-12-19T19:08:53Z rc-7 start
+2026-12-19T19:16:28Z rc-8 start
