@@ -18,7 +18,7 @@ namespace OCA\OpenRegister\Tests\Unit\Dashboard;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Dashboard\IntegrationDashboardWidget;
-use OCA\OpenRegister\Kernel\Contracts\Integrations\LeafClientBundlesInterface;
+use OCA\OpenRegister\Service\Integration\LeafRegistryInterface;
 use OCP\App\IAppManager;
 use OCA\OpenRegister\Service\ScriptManifestLoader;
 use OCP\Dashboard\IIconWidget;
@@ -31,7 +31,7 @@ use ReflectionProperty;
 
 class IntegrationDashboardWidgetTest extends TestCase
 {
-    private function widget(?IURLGenerator $urls = null, ?LeafClientBundlesInterface $leaves = null, ?IAppManager $apps = null): IntegrationDashboardWidget
+    private function widget(?IURLGenerator $urls = null, ?LeafRegistryInterface $leaves = null, ?IAppManager $apps = null): IntegrationDashboardWidget
     {
         $l10n = $this->createMock(IL10N::class);
         $l10n->method('t')->willReturnCallback(static fn (string $text): string => 'nl:'.$text);
@@ -116,9 +116,9 @@ class IntegrationDashboardWidgetTest extends TestCase
      * @param array<int, string|null> $renderApps One entry per render-surface leaf.
      * @param string[]                $bundled    Apps that ship js/<app>-leaves.js.
      */
-    private function leaves(array $renderApps, array $bundled): LeafClientBundlesInterface
+    private function leaves(array $renderApps, array $bundled): LeafRegistryInterface
     {
-        $leaves = $this->createMock(LeafClientBundlesInterface::class);
+        $leaves = $this->createMock(LeafRegistryInterface::class);
         $leaves->method('renderSurfaceApps')->willReturn($renderApps);
         $leaves->method('hasLeafBundle')->willReturnCallback(static fn (string $appId): bool => in_array($appId, $bundled, true));
         return $leaves;

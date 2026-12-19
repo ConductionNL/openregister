@@ -28,7 +28,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Dashboard;
 
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Kernel\Contracts\Integrations\LeafClientBundlesInterface;
+use OCA\OpenRegister\Service\Integration\LeafRegistryInterface;
 use OCA\OpenRegister\Service\EntryScripts;
 use OCP\App\IAppManager;
 use OCP\Dashboard\IIconWidget;
@@ -69,13 +69,13 @@ class IntegrationDashboardWidget implements IWidget, IIconWidget {
 	 *
 	 * @param IL10N                      $l10n         Translation service.
 	 * @param IURLGenerator              $urlGenerator URL generator.
-	 * @param LeafClientBundlesInterface $leaves       The leaf catalogue's client half.
+	 * @param LeafRegistryInterface $leaves       The leaf catalogue's client half.
 	 * @param IAppManager                $appManager   App enablement lookups.
 	 */
 	public function __construct(
 		IL10N $l10n,
 		IURLGenerator $urlGenerator,
-		private readonly LeafClientBundlesInterface $leaves,
+		private readonly LeafRegistryInterface $leaves,
 		private readonly IAppManager $appManager,
 	) {
 		$this->l10n = $l10n;
