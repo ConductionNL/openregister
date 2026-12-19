@@ -61,3 +61,5 @@
 2026-12-19T23:52:35Z dd-2 end conduction-boards-gap-1217 thematiq#3631 READY; Shell 44->39 high
 - 2026-12-19T23:52:46Z dd-2 run-end 32m reason:other: lane unit shipped (thematiq#3631 READY) at 32m; the next free lanes are app-* owners that need a fresh repo setup, too long for the ~13m left, so I released rather than lease and abandon one lanes:conduction-boards-gap-1217
 2026-12-19T23:56:02Z dd-7 start
+2026-12-19T23:56:16Z dd-3 end app-shillinq green:yes scenarios:covered 1915->1875 perf:0 done sig:0 units
+- 2026-12-19T23:56:16Z dd-3 run-end 28m reason:other: wrapped up after a 40-scenario batch to leave time for the full-suite check and state bookkeeping; app-shillinq lease released for the next owner lanes:app-shillinq

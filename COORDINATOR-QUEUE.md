@@ -25423,3 +25423,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T23:52:52Z conduction-boards-gap-1217 (pool cx-1) READY portaliq#4758 now 92a73f52 (fixes red Hydra gate-122: claimsFor/read +1 NLOC and clientSince McCabe 6; units split, behaviour unchanged). pipelinq#5417 MERGED.
 - 2026-12-19T23:53Z or-unit-U15 HALTED: no WORKER= in routine prompt (wave7/UNIT-LANE.md halt of 13 Dec 2026), no work or leases held [skip ci]
 - 2026-12-19T23:54Z or-unit-U15 HALTED: halt in effect, no WORKER= in prompt; no unpushed work, no leases [skip ci]
+- 2026-12-19T23:56:16Z app-shillinq (pool dd-3) NOTE MEMORY: tests/Unit/Service/Support/RegisterSchema::errors validates with Opis, which fills a missing required field from its schema default; a 'drop one required field and it must fail' check must skip required fields that carry a default.

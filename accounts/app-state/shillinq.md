@@ -96,3 +96,14 @@
 - Perf and SIG not started by me (perf: shillinq#4061 from rc-5 still open).
 ## 2026-12-19T22:41:24Z dd-7 (perf-shillinq lane)
 - Goal 3: smoke + ref-stack A/B of shillinq#4061 (rc-5 lazy registry, non-draft into feature/performance): 65 routes clean, time neutral, requests +0..+8. Numbers in the PR body. Nothing else built.
+
+## 2026-12-19T23:56:16Z dd-3
+- Goal 1: main CI green (CI on c5222fa success); no conflicting non-draft PRs of the app.
+- Goal 2: gate-19 uncovered 1915 -> 1875 (40 scenarios) on shillinq#4060's branch feature/cov-shillinq-1219-rc4b (head 41e3a78, open, non-draft, into feature/test-coverage, not merged by me). Full unit suite on the branch at the first push: 15763 tests OK; changed files re-run after. Every link mutation-checked.
+- New tests: tests/Unit/Scenario/MinimalSchemaPayloadScenariosTest.php (spec payload passes the merged schema and fails without each required field that has no default: RateCardTemplate, RateSchedule, WBSOActivityCode, WBSOTag x2, WBSOExportLog, AuditDocument, XBRLTaxonomy; plus wbsoCode not an enum), PortalPaymentInitiationControllerTest invalid-assertion data provider (alg/none/iss/use/signature) and no-secret case, PaymentRunExportStepsTest folder-path test, RuleCatalogueTest merged-total test.
+- Strengthened: exportedFileRef pinned to the XML path, aansluiting reopen reason + no second VatCorrection + spec's -25000, VAT suppletie filed declarations unchanged, NL rule query returns NL/EU/global only, markup with the spec's numbers.
+- Linked as-is after mutation: inbound payable raise + linkedObjects, school-contribution settle/edge/new guardian, KVK company, case app listAsApp, EU threshold, recurring-series conflict + daily/monthly, accountant no-period card, budget seam/group/one-month delta, AP duplicate number, subsidy repayment close, aansluiting resolve guard, EN 16931 rule engine, settings PUT, soft-close fxPostings, dispatch COGS.
+- Trap: RegisterSchema::errors (Opis) fills a required field that has a default, so 'remove one required field must fail' only holds for fields without a default.
+- Spec drift left open: CBS delete failure answers error 'internal', spec wants 'cbs-submission-delete-failed'; StockMove locked edit 409 + message is OR runtime (guard only returns bool); Requisition fields are programme/financialYear/kind, spec says programma/boekjaar/soort; dunning write-off posts via writeOff() not an ARInvoice written-off transition; Service payload still lacks serviceId.
+- Finders that paid this run: (1) uncovered scenarios with a 'validation MUST pass' payload run through RegisterSchema::errors in one PHP script; (2) scenarios that name Class::method( where a test of that class calls the method; (3) scenarios whose block already names its test in backticks.
+- Perf and SIG not started by me (perf: shillinq#4061 and #4062 open into feature/performance).
