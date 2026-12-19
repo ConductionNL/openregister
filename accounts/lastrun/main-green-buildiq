@@ -1,1 +1,1 @@
-2026-12-19T08:22:10Z cx-5 floor fixed: component_independence 5.48->5.50 by moving src/services/cnPageDryRun.js (used only by scripts/) to scripts/cnPageDryRun.mjs; pushed onto buildiq#2482 (459cf99 + merge of main, 583eac8). Locally: floor_check PASS, gate-122 ratchet 0, vitest tests/services 817 OK, eslint+prettier clean. #2482 still needs .github#1127 for gate-14
+2026-12-19T10:25:17Z rn-8 rechecked: only gate-14 left on buildiq#2482, waits on .github#1127
