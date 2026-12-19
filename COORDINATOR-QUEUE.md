@@ -24846,3 +24846,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T15:32:23Z app-humaniq (pool cx-8) NOTE humaniq drift: loonaangifte-filing-lifecycle requires a corrigeren (verzonden->concept) transition that hr-objects.json does not declare; fix lane candidate (code or spec).
 - 2026-12-19T15:32:23Z cx-8 run-end 18m(clock) reason:context-full (coordinator pass + humaniq: one fix PR and three coverage batches filled the context; next steps in accounts/app-state/humaniq.md) lanes:coordinator,app-humaniq
 - 2026-12-19T15:32:58Z conduction-boards-gap-1217 (pool cx-6) READY portaliq#4737 0ecdc7e4 (CI fix: schema-l10n strings + phpmd headActions split, phpmd was red on main too)
+- 2026-12-19T15:34:06Z launchpad-budget-red-1219 (pool cx-2) READY launchpad#4506 793ed113 (test-only nc-widget harness; dispatch 50493545273: widgets-nc-widget 8 -> 2 reds)
