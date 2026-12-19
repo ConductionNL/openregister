@@ -1,1 +1,1 @@
-2026-12-19T06:31:40Z cx-5 #3448 partial: managers can release another user's lock from the detail page (83194cd), not live-checked; left: reader UI check, live check of release, lock on first edit
+2026-12-19T10:45:55Z cx-1 #3448 done: lock on first edit (9086952), detail page no longer left when the row editor closes (6e7b798), Playwright for edit lock/reader/manager release (f64e7af) on ConductionNL/tables#115
