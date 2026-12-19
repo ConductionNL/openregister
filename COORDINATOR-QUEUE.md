@@ -25040,3 +25040,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T18:23:13Z cov-unit-n2 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01GakYL4xp8rjTEsode3ePxe; no leases, nothing unpushed, no new work; pause this routine)
 - 2026-12-19T18:23:02Z app-filinq (pool cx-8) NOTE filinq#2962 (feature/test-coverage, stacked on #2961/#2960/#2959) coverage 379->373; found filinq code gap: cancelRequest() leaves signer records PENDING, so the signerRecord signingDeadline reminder keeps firing for a cancelled request (fix belongs on main).
 - 2026-12-19T18:24:27Z or-unit-U12 HALTED [skip ci]
+- 2026-12-19T18:25Z or-mod-builder B2 HALTED: no WORKER= in routine prompt, no lease held, no unpushed work [skip ci]
