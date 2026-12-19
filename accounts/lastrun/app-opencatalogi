@@ -1,1 +1,1 @@
-2026-12-19T21:48:28Z rc-7 app-opencatalogi: #3802 gate-19 uncovered 116->91 (25 scenarios, jest+phpunit, mutation-checked); #3803 +27 PHP units split to <=15 NLOC (25 commits); main green
+2026-12-19T22:07:05Z cx-3 app-opencatalogi: checked only (goal 1): main CI green on 3e92d972; #3801 #3802 #3803 clean non-draft, waiting for the merge routines; #3166 (SudoThijn, not ours) dirty, left alone

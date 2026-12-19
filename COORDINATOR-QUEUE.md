@@ -25253,3 +25253,6 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T21:54Z or-unit-U15 HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
 - 2026-12-19T21:58Z or-mod-lander HALTED (no WORKER= in routine prompt; per LANDER.md halt of 13 Dec) [skip ci]
 - 2026-12-19T22:03:38Z hub-github-dossiq-twoway-sync-1219 (pool cx-6) READY integriq#4920 4.2 per-field hashes + conflict audit + echo guard
+- 2026-12-19T22:05:54Z app-humaniq (pool cx-3) NOTE humaniq#1624 (draft, feature/performance): lazy host-app registry, humaniq-main.js -14.9% in a production build; needs one live click-through of the 18 lazy SFCs before READY.
+- 2026-12-19T22:05:54Z app-humaniq (pool cx-3) NOTE humaniq seed: payroll-run-2026-01-adm-001 (posted, ADM-001 ABP-obligated) has no ABP PensionFiling, so the audit raises two nl-abp-fund-required findings where abp-aansluiting promises one. Seed fix or spec fix; listed in humaniq#1622.
+- 2026-12-19T22:05:54Z app-humaniq (pool cx-3) NOTE MEMORY: seed-audit tests in humaniq: build the related context from hr-seed.json with RelatedContextIndexer(fn($schema) => rows)->build() and run RuleEngine::evaluate on each seeded row; humaniq_mock_register.json holds separate demo objects, exclude it when counting seed rows.
