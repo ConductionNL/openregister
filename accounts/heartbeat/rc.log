@@ -717,3 +717,4 @@
 2026-12-19T02:52:27Z rc-2 end red-pr-a fixed 0, closed 0, withdrawn 0 (no holds in its repos)
 2026-12-19T02:52:42Z rc-8 end merge-a no actionable conflicts
 2026-12-19T02:52:42Z rc-8 end merge-b no actionable conflicts
+2026-12-19T02:53:32Z rc-8 end build-officeeu-set FilesNew measured, small gaps logged (files.css at layout budget); no push
