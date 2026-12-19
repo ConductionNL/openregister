@@ -25229,3 +25229,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T21:32:14Z live-n1 HALTED (routine trig_01DX9HDH1UZbQ2xC6tx9udDU has no WORKER=; no unpushed work, no leases held; accounts/done/live-n1 exists) [skip ci]
 - 2026-12-19T21:34:04Z ovf-n1 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01CX6T9QaifAQHgqZ2KmDQzm 'cloud lane ovf-n1 :33'; no leases, nothing unpushed, no work done; this routine still fires hourly, pause it)
 - 2026-12-19T21:33:17Z perf-decidiq-d1 HALTED (13 Dec halt still in APP-LANE-START.md, no WORKER= in routine trig_01MNLwj2rWx2Ke8azpvk6pxK; perf slice DONE, no leases held, nothing unpushed)
+- 2026-12-19T21:35:47Z coordinator NOTE: the laptop coordinator session runs on account rc until Mon 21 Dec 09:00 (gm's week is used up); rounds, merges and relays continue unchanged.
