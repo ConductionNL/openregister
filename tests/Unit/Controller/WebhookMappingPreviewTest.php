@@ -152,8 +152,8 @@ class WebhookMappingPreviewTest extends TestCase {
 		// The same webhook, delivered: the body buildPayload() produces.
 		$webhook = new Webhook();
 		$webhook->setMapping(5);
-		$build = new \ReflectionMethod(WebhookService::class, 'buildPayload');
-		$delivered = $build->invoke($this->service, new \OCA\OpenRegister\Service\WebhookDelivery(webhook: $webhook, event: new \OCA\OpenRegister\Service\WebhookEvent(name: 'OCA\OpenRegister\Event\ObjectCreatedEvent', payload: ['objectUuid' => 'abc', 'action' => 'create'])));
+		$builder = (new \ReflectionMethod(WebhookService::class, 'payloadBuilder'))->invoke($this->service);
+		$delivered = $builder->build(new \OCA\OpenRegister\Service\WebhookDelivery(webhook: $webhook, event: new \OCA\OpenRegister\Service\WebhookEvent(name: 'OCA\OpenRegister\Event\ObjectCreatedEvent', payload: ['objectUuid' => 'abc', 'action' => 'create'])));
 		$this->assertSame($delivered, $data['payload']);
 	}//end testThePreviewIsWhatTheDeliverySends()
 

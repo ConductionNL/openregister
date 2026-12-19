@@ -5104,6 +5104,8 @@ Files/Controller/Support/ChunkedUploadIoServices.php,,Files,,,,,Files
 Files/Controller/Support/RawRequestBody.php,,Files,,,,,Files
 Controller/Support/WebhookOwnership.php,,Controller,,,,,Integrations
 Service/Webhook/OwnedWebhookValidator.php,,Service,,,,,Integrations
+Service/Webhook/WebhookMappingRunner.php,,Service,,,,,Integrations
+Service/Webhook/WebhookPayloadBuilder.php,,Service,,,,,Integrations
 Listener/OwnedWebhooksEndWithOwnerListener.php,,Listener,,,,,Integrations
 Service/Anonymisation/DetectorEvaluation.php,233,Service,Compliance,Compliance/Service/Anonymisation/DetectorEvaluation.php,0,,Compliance
 Service/Anonymisation/DetectorEvaluationService.php,92,Service,Compliance,Compliance/Service/Anonymisation/DetectorEvaluationService.php,0,,Compliance
