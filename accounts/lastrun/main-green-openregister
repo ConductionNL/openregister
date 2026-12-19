@@ -1,1 +1,1 @@
-2026-12-19T10:53:56Z rn-7 openregister#16444 open (non-draft): phpmd ECL 9 -> 6; AggregationController cut planned in notes
+2026-12-19T11:33:22Z cx-5 side branch feature/fix-main-green-openregister-credential-1219 86f81b27: ECL Credential/Deleted/Handoff/Aggregation under 1000 (6 -> 2 left); fast-forward onto #16444 after its CI

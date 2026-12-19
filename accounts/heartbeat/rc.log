@@ -788,3 +788,10 @@
 2026-12-19T11:13:35Z rc-6 end cov-pw-humaniq +2 scenarios humaniq#1603 merged
 2026-12-19T11:03:18Z rc-8 end tables-proto-w2 no change (instance schema from another branch; #3422 reader check left for a fresh instance)
 2026-12-19T11:10:09Z rc-7 start
+2026-12-19T11:16:18Z rc-8 start
+2026-12-19T11:16:53Z rc-8 end red-pr-a red-pr-a fixed 0, closed 0, withdrawn 0 (no holds for REPOS)
+2026-12-19T11:21:37Z rc-8 end merge-b portaliq#4586 verified, #4573 closed
+2026-12-19T11:22:22Z rc-8 end main-green-launchpad main bf4329c0 green, done
+2026-12-19T11:34:08Z rc-2 start
+2026-12-19T11:36:30Z rc-7 end merge-c merged 0 (thematiq#3603 already merged by laptop)
+2026-12-19T11:38:42Z rc-7 end cov-pw-thematiq stack up, no tests yet (time); next run starts at token-sets uncovered refs
