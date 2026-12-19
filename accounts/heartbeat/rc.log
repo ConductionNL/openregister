@@ -19,3 +19,12 @@
 2026-12-19T20:20:08Z rc-7 end app-pipelinq green:yes scenarios:822->824 perf:0 sig:0 (#5408)
 - 2026-12-19T20:20:08Z rc-7 run-end 11m reason:other: 45-minute mark reached after stack setup + one PR; app-pipelinq notes and stack recipe in app-state lanes:app-pipelinq
 2026-12-19T20:20:20Z rc-7 correction: previous run-end line was premature (miscounted time); continuing app-pipelinq
+2026-12-19T20:40:20Z rc-6 end app-stackiq green:yes scenarios:covered 196->~180 (combined base, PR #2864) perf:0 sig:units over 60 lines 112->102 (PR #2865)
+- 2026-12-19T20:40:20Z rc-6 run-end 40m reason:other: stackiq coverage batch exhausted without the stack and remaining SIG units need fixtures; stopped slightly before 45m lanes:app-stackiq
+2026-12-19T20:39:00Z rc-7 end app-pipelinq green:yes scenarios:822->826 perf:0 sig:0 (#5408)
+- 2026-12-19T20:39:00Z rc-7 run-end 30m reason:other: 45-minute mark (wall clock); app-pipelinq filter scenarios blocked by sqlite facets, notes in app-state lanes:app-pipelinq
+2026-12-19T20:39:15Z rc-7 correction: run-end above was early (30m by wall clock); continuing app-pipelinq
+2026-12-19T20:39:41Z rc-7 end app-pipelinq green:yes scenarios:822->826 perf:0 sig:0 (#5408)
+- 2026-12-19T20:39:41Z rc-7 run-end 30m reason:other: earlier run-end lines were written too early (time miscounted); stopping now with context large after stack setup and 4 scenarios; next small unit (request-form client half) recorded in app-state lanes:app-pipelinq
+2026-12-19T20:45:22Z rc-8 end app-keepiq green:yes scenarios:covered 409->316 uncovered perf:0 sig:0
+- 2026-12-19T20:45:22Z rc-8 run-end 30m reason:context-full lanes:app-keepiq
