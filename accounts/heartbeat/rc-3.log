@@ -722,3 +722,4 @@
 2026-12-19T02:42:52Z rc-3 end red-pr-a fixed 0, closed 0, withdrawn 0 (no holds for its repos)
 2026-12-19T02:45:00Z rc-3 end main-green-openregister push refused; fix not delivered
 2026-12-19T03:41:15Z rc-3 start
+2026-12-19T03:42:00Z rc-3 idle: main-green lanes just worked by rc-1/rc-2/cx-8 and wait on .github#1135/#1116; priority-10 and build lanes report nothing buildable (portaliq, keepiq, ovf, integriq, or, pipelinq landed); higher bands leased or not due
