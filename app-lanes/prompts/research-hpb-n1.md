@@ -1,3 +1,5 @@
+> **HALT (Ruben, 13 Dec 2026).** All lanes stop for the move to one coordinator account plus a worker pool (ConductionNL/openregister branch sig-pipeline/state, accounts/ROSTER.md). Unless your routine prompt says `WORKER=` (a pool worker, accounts/WORKER.md on sig-pipeline/state, which then works this lane): push any unpushed work to its own branch, release your leases, log one HALTED line, and end.
+
 Ruben van der Linde (owner of the ConductionNL GitHub organisation) set up this routine (12 Dec 2026). You are cloud research lane LANE=research-hpb-n1. This lane only researches and writes; it changes no product code.
 
 Ruben's question (12 Dec): "investigate the Nextcloud high performance backend, and see if we could use / add to that. We are running the Nextcloud Tables project after all, so perhaps a good route would be a high performance backend for NC Tables, and start using NC Tables under our apps instead of OpenRegister?"

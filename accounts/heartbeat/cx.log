@@ -1268,9 +1268,17 @@
 2026-12-19T08:53:04Z cx-6 start
 2026-12-19T08:53:12Z cx-7 end HEXWAVE-FADE pins thematiq#3601 launchpad#4495
 2026-12-19T08:53:12Z cx-7 run end: coordinator (reopened main-green-portaliq), HEXWAVE-FADE (#3606 green, pins thematiq#3601 launchpad#4495), env-portal-boards-commonground (portaliq#4711 CI reds fixed)
+2026-12-19T09:08:10Z cx-6 end main-green-openregister ObjectOwnershipService ECL 1152->995 on #16438 (1013dbeb)
 2026-12-19T08:53:53Z cx-5 start
 2026-12-19T08:54:06Z cx-2 end thematiq-css-consolidation #3572 merged; forms slice planned in queue, no code
 2026-12-19T08:54:06Z cx-2 run end: integriq-n1 done (all batches on main); red-pr-a/c nothing held; openregister#16438 40250905 ObjectOwnershipService ECL 1350->1152; thematiq-css-consolidation unblocked (#3572 merged), forms slice planned; no leases held
 2026-12-19T09:06:27Z cx-3 end conduction-boards-gap-1217 thematiq#3600 5d8313dd portal column + commonground heading navy READY
 2026-12-19T09:06:13Z cx-4 end merge-c VERIFIED decidiq#3069, no conflicts
 2026-12-19T09:13:57Z cx-4 end thematiq-css-consolidation thematiq#3603 reland opened, vitest green
+2026-12-19T09:10:13Z cx-7 start
+2026-12-19T09:10:03Z cx-6 end merge-a no conflicting PRs
+2026-12-19T09:10:35Z cx-6 end coordinator skipped (cloud-coordinator lease held by coordinator-n1)
+2026-12-19T09:11:49Z cx-6 end HEXWAVE-FADE waiting on pool merge of thematiq#3601 + launchpad#4495
+2026-12-19T09:13:22Z cx-6 end red-pr-b fixed 1, closed 0, withdrawn 0
+2026-12-19T09:13:32Z cx-6 end red-pr-a fixed 0, closed 0, withdrawn 0 (nothing held)
+2026-12-19T09:13:32Z cx-6 end red-pr-c fixed 0, closed 0, withdrawn 0 (nothing held)
