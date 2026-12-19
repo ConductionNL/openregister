@@ -1,1 +1,1 @@
-2026-12-19T19:34:05Z rc-7 checked: openregister#16471 + nextcloud-vue#3614 merged, launchpad#4513 READY (cx-7); thematiq step 3 needs nothing (no Conduction widget section:hover rule left on thematiq main, only summer-breeze .cn-card:hover); waits on measure
+2026-12-19T21:55:25Z cx-4 READY launchpad#4516 (KPI/heading menu label = card name); waits on merge + re-measure
