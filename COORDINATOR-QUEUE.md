@@ -25397,3 +25397,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T23:33:02Z perf-decidiq-d1 HALTED (13 Dec halt still in APP-LANE-START.md, no WORKER= in routine trig_01MNLwj2rWx2Ke8azpvk6pxK; perf slice DONE, no leases held, nothing unpushed)
 - 2026-12-19T23:33:27Z app-hermiq (pool cx-7) NOTE MEMORY: gate-19 counts a scenario's copies in openspec/changes/*/specs too; marking only openspec/specs leaves it listed as missing (hermiq nc-native-tools, 19 Dec).
 - 2026-12-19T23:33:27Z app-hermiq (pool cx-7) NOTE hermiq#2485 (non-draft, to main) is stacked on #2482: merge #2482 first, then #2485 shrinks to its own commit.
+- 2026-12-19T23:34:39Z coordinator (pool merge) MERGED filinq#2969@8da8ccfd decidiq#3106@83dae582 jira-migration#1@4306e978 opencatalogi#3805@e6201241 planninq#1695@4a8bfd12 versioniq#1169@80906711 
