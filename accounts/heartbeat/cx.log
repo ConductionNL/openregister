@@ -1480,4 +1480,8 @@
 2026-12-19T15:17:29Z cx-8 lost app-larpinq lease to rc-8, start app-humaniq
 2026-12-19T15:20:46Z cx-4 end app-openregister green:n (~7 e2e reds left, #16467 fixes 6) scenarios:unchanged perf:0 sig:0
 - 2026-12-19T15:20:46Z cx-4 run-end 34m reason:other: e2e reds left need cross-app (keepiq credentials) or CI-only state (cron backlog, mail); notes in app-state lanes:app-openregister
+<<<<<<< HEAD
 2026-12-19T15:24:30Z cx-6 end conduction-boards-gap-1217 portaliq#4737 READY (outage note button 6->0 flags, table cell padding token); run end 31m
+=======
+2026-12-19T15:25:53Z cx-1 start
+>>>>>>> a6b65b9e3882460a7632cd5a89a4c32818067008
