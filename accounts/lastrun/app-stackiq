@@ -1,1 +1,1 @@
-2026-12-19T19:26:30Z rc-4 app-stackiq green:yes scenarios:covered 422->229 (PR #2862) perf:0 sig:~20 units split (PR #2863)
+2026-12-19T20:40:20Z rc-6 sonnet app-stackiq: main green; #2864 about 16 scenarios linked, 8 new tests; #2865 SIG 17 splits
