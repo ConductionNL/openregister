@@ -1638,3 +1638,4 @@
 2026-12-19T20:29:07Z cx-5 end app-thematiq green:yes scenarios:409->407 perf:0 sig:0
 - 2026-12-19T20:29:07Z cx-5 run-end 35m reason:other: correction of the earlier run-end line (the 41m there was a misread; the container clock reads 35m); ending after thematiq#3629 (draft, waits on laptop core-apps) and 2 scenario links on thematiq#3623, context is long after two lanes lanes:thematiq-css-consolidation,app-thematiq
 2026-12-19T20:32:51Z cx-2 start
+2026-12-19T20:39:57Z cx-3 start
