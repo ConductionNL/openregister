@@ -14,3 +14,5 @@
 - 2026-12-19T22:28:06Z rc-7 run-end 18m (sandbox clock; corrects the earlier run-end line, which was written mid-run) reason:context-full lanes:coordinator,perf-dossiq,perf-larpinq,perf-keepiq
 2026-12-19T23:09:15Z rc-7 start
 2026-12-19T23:10:44Z rc-7 end coordinator decisions 2, dump.rdb removed, health 1
+2026-12-19T23:16:38Z rc-7 end container-cache-ignore-error-1219 17 PRs READY + .github#1143
+2026-12-19T23:18:03Z rc-7 end perf-opencatalogi items 0/3 PR none (all library-side or owner call; waiting)
