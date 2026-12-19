@@ -1,0 +1,329 @@
+From 8cdda181e3c7632022073de1ac56a9f760d70d98 Mon Sep 17 00:00:00 2001
+From: Ruben van der Linde <ruben@conduction.nl>
+Date: Mon, 30 Nov 2026 09:27:09 +0100
+Subject: [PATCH] fix: answer 403 when the storage refuses to delete a version
+
+When Object Lock or a bucket policy refuses DeleteObject for a version,
+the S3Exception was not caught and WebDAV answered 500 with the raw S3
+error, which includes the internal endpoint URL.
+
+Treat AccessDenied (AWS, Ceph RGW) and MinIO's InvalidRequest for WORM
+protected objects as a refusal: look up the legal hold and retention of
+that version and throw a Forbidden with a translated message, such as
+"This version is protected by the storage until March 1, 2031". The
+original S3 error is logged as a warning for administrators. Other S3
+errors are rethrown unchanged.
+
+Assisted-by: ClaudeCode:claude-opus-5-5
+---
+ lib/Versions/S3VersionProvider.php            |  68 ++++++-
+ .../Versions/S3VersionProviderDeleteTest.php  | 166 ++++++++++++++++++
+ tests/Versions/S3VersionProviderTest.php      |   7 +-
+ 3 files changed, 238 insertions(+), 3 deletions(-)
+ create mode 100644 tests/Versions/S3VersionProviderDeleteTest.php
+
+diff --git a/lib/Versions/S3VersionProvider.php b/lib/Versions/S3VersionProvider.php
+index 20872ba..5d9c313 100644
+--- a/lib/Versions/S3VersionProvider.php
++++ b/lib/Versions/S3VersionProvider.php
+@@ -9,16 +9,26 @@ declare(strict_types=1);
+ namespace OCA\FilesVersionsS3\Versions;
+ 
+ use Aws\Api\DateTimeResult;
++use Aws\S3\Exception\S3Exception;
+ use Aws\S3\S3Client;
+ use OC\Files\ObjectStore\S3;
++use OCA\DAV\Connector\Sabre\Exception\Forbidden;
+ use OCA\Files_External\Lib\Storage\AmazonS3;
+ use OCA\Files_Versions\Versions\IVersion;
+ use OCA\Files_Versions\Versions\IVersionBackend;
+ use OCA\Files_Versions\Versions\Version;
+ use OCP\Files\FileInfo;
++use OCP\IL10N;
+ use OCP\IUser;
++use Psr\Log\LoggerInterface;
+ 
+ class S3VersionProvider {
++	public function __construct(
++		private readonly IL10N $l10n,
++		private readonly LoggerInterface $logger,
++	) {
++	}
++
+ 	/**
+ 	 * @param S3|AmazonS3 $objectStore
+ 	 * @param string $urn
+@@ -196,15 +206,69 @@ class S3VersionProvider {
+ 	 * @param string $urn
+ 	 * @param string $versionId
+ 	 * @throws \OCP\Files\NotFoundException
++	 * @throws Forbidden if the storage refuses to delete the version
+ 	 */
+ 	public function deleteVersion($objectStore, string $urn, string $versionId) {
+ 		$client = $objectStore->getConnection();
+ 		$bucket = $objectStore->getBucket();
+ 
+-		$client->deleteObject([
++		try {
++			$client->deleteObject([
++				'Bucket' => $bucket,
++				'Key' => $urn,
++				'VersionId' => $versionId,
++			]);
++		} catch (S3Exception $e) {
++			if (!$this->isDeleteRefusal($e)) {
++				throw $e;
++			}
++			$this->logger->warning('The storage refused to delete version ' . $versionId . ' of ' . $urn, ['exception' => $e]);
++			throw new Forbidden($this->getRefusalMessage($client, $bucket, $urn, $versionId));
++		}
++	}
++
++	/**
++	 * Object Lock and access policies refuse a delete with AccessDenied (AWS, Ceph RGW),
++	 * MinIO answers InvalidRequest for a version under retention or legal hold.
++	 */
++	private function isDeleteRefusal(S3Exception $e): bool {
++		$code = $e->getAwsErrorCode();
++		if ($code === 'AccessDenied') {
++			return true;
++		}
++		return $code === 'InvalidRequest' && str_contains((string)$e->getAwsErrorMessage(), 'WORM');
++	}
++
++	private function getRefusalMessage(S3Client $client, string $bucket, string $urn, string $versionId): string {
++		$target = [
+ 			'Bucket' => $bucket,
+ 			'Key' => $urn,
+ 			'VersionId' => $versionId,
+-		]);
++		];
++
++		try {
++			/** @var array{Status?: string}|null $legalHold */
++			$legalHold = $client->getObjectLegalHold($target)['LegalHold'];
++			if (($legalHold['Status'] ?? '') === 'ON') {
++				return $this->l10n->t('This version is under legal hold and cannot be deleted');
++			}
++		} catch (S3Exception $e) {
++			$this->logger->debug('Could not read the legal hold of version ' . $versionId . ' of ' . $urn, ['exception' => $e]);
++		}
++
++		try {
++			/** @var array{RetainUntilDate?: DateTimeResult}|null $retention */
++			$retention = $client->getObjectRetention($target)['Retention'];
++			$retainUntil = $retention['RetainUntilDate'] ?? null;
++			if ($retainUntil !== null && $retainUntil->getTimestamp() > time()) {
++				return $this->l10n->t('This version is protected by the storage until %s', [
++					(string)$this->l10n->l('date', \DateTime::createFromInterface($retainUntil), ['width' => 'long']),
++				]);
++			}
++		} catch (S3Exception $e) {
++			$this->logger->debug('Could not read the retention of version ' . $versionId . ' of ' . $urn, ['exception' => $e]);
++		}
++
++		return $this->l10n->t('The storage refused to delete this version');
+ 	}
+ }
+diff --git a/tests/Versions/S3VersionProviderDeleteTest.php b/tests/Versions/S3VersionProviderDeleteTest.php
+new file mode 100644
+index 0000000..b80aa86
+--- /dev/null
++++ b/tests/Versions/S3VersionProviderDeleteTest.php
+@@ -0,0 +1,166 @@
++<?php
++
++declare(strict_types=1);
++/**
++ * SPDX-FileCopyrightText: 2026 Nextcloud GmbH and Nextcloud contributors
++ * SPDX-License-Identifier: AGPL-3.0-or-later
++ */
++
++namespace OCA\FilesVersionsS3\Tests\Versions;
++
++use Aws\Api\DateTimeResult;
++use Aws\Command;
++use Aws\Result;
++use Aws\S3\Exception\S3Exception;
++use Aws\S3\S3Client;
++use OC\Files\ObjectStore\S3;
++use OCA\DAV\Connector\Sabre\Exception\Forbidden;
++use OCA\FilesVersionsS3\Tests\TestCase;
++use OCA\FilesVersionsS3\Versions\S3VersionProvider;
++use OCP\IL10N;
++use PHPUnit\Framework\MockObject\MockObject;
++use Psr\Log\LoggerInterface;
++
++class S3VersionProviderDeleteTest extends TestCase {
++	private const ENDPOINT = 'http://10.0.0.1:8080';
++
++	private S3Client&MockObject $client;
++	private S3&MockObject $objectStore;
++	private LoggerInterface&MockObject $logger;
++	private S3VersionProvider $versionProvider;
++
++	protected function setUp(): void {
++		parent::setUp();
++
++		$this->client = $this->getMockBuilder(S3Client::class)
++			->disableOriginalConstructor()
++			->addMethods(['deleteObject', 'getObjectLegalHold', 'getObjectRetention'])
++			->getMock();
++		$this->objectStore = $this->createMock(S3::class);
++		$this->objectStore->method('getConnection')->willReturn($this->client);
++		$this->objectStore->method('getBucket')->willReturn('bucket');
++
++		$l10n = $this->createMock(IL10N::class);
++		$l10n->method('t')->willReturnCallback(fn (string $text, array $parameters = []) => vsprintf($text, $parameters));
++		$l10n->method('l')->willReturnCallback(fn (string $type, \DateTimeInterface $date) => $date->format('j F Y'));
++		$this->logger = $this->createMock(LoggerInterface::class);
++
++		$this->versionProvider = new S3VersionProvider($l10n, $this->logger);
++	}
++
++	private function s3Exception(string $operation, string $code, string $message): S3Exception {
++		return new S3Exception(
++			'Error executing "' . $operation . '" on "' . self::ENDPOINT . '/bucket/urn%3Aoid%3A42?versionId=v1"; AWS HTTP error: ' . $message,
++			new Command($operation),
++			['code' => $code, 'message' => $message],
++		);
++	}
++
++	private function assertRefused(string $expectedMessage): void {
++		try {
++			$this->versionProvider->deleteVersion($this->objectStore, 'urn:oid:42', 'v1');
++			$this->fail('Expected the delete to be refused');
++		} catch (Forbidden $e) {
++			$this->assertSame($expectedMessage, $e->getMessage());
++			$this->assertStringNotContainsString(self::ENDPOINT, $e->getMessage());
++			$this->assertNull($e->getPrevious());
++		}
++	}
++
++	public function testDeleteVersion(): void {
++		$this->client->expects($this->once())
++			->method('deleteObject')
++			->with(['Bucket' => 'bucket', 'Key' => 'urn:oid:42', 'VersionId' => 'v1']);
++		$this->client->expects($this->never())->method('getObjectRetention');
++
++		$this->versionProvider->deleteVersion($this->objectStore, 'urn:oid:42', 'v1');
++	}
++
++	public function testRefusedUnderRetention(): void {
++		$this->client->method('deleteObject')
++			->willThrowException($this->s3Exception('DeleteObject', 'AccessDenied', 'forbidden by object lock'));
++		$this->client->method('getObjectLegalHold')
++			->willReturn(new Result(['LegalHold' => ['Status' => 'OFF']]));
++		$this->client->expects($this->once())
++			->method('getObjectRetention')
++			->with(['Bucket' => 'bucket', 'Key' => 'urn:oid:42', 'VersionId' => 'v1'])
++			->willReturn(new Result(['Retention' => [
++				'Mode' => 'GOVERNANCE',
++				'RetainUntilDate' => new DateTimeResult('2031-03-01T00:00:00Z'),
++			]]));
++		$this->logger->expects($this->once())->method('warning');
++
++		$this->assertRefused('This version is protected by the storage until 1 March 2031');
++	}
++
++	public function testRefusedWormProtectedOnMinio(): void {
++		$this->client->method('deleteObject')
++			->willThrowException($this->s3Exception('DeleteObject', 'InvalidRequest', 'Object is WORM protected and cannot be overwritten'));
++		$this->client->method('getObjectLegalHold')
++			->willThrowException($this->s3Exception('GetObjectLegalHold', 'NoSuchObjectLockConfiguration', 'no legal hold'));
++		$this->client->method('getObjectRetention')
++			->willReturn(new Result(['Retention' => [
++				'Mode' => 'COMPLIANCE',
++				'RetainUntilDate' => new DateTimeResult('2031-03-01T00:00:00Z'),
++			]]));
++
++		$this->assertRefused('This version is protected by the storage until 1 March 2031');
++	}
++
++	public function testRefusedUnderLegalHold(): void {
++		$this->client->method('deleteObject')
++			->willThrowException($this->s3Exception('DeleteObject', 'AccessDenied', 'forbidden by object lock'));
++		$this->client->method('getObjectLegalHold')
++			->willReturn(new Result(['LegalHold' => ['Status' => 'ON']]));
++		$this->client->expects($this->never())->method('getObjectRetention');
++
++		$this->assertRefused('This version is under legal hold and cannot be deleted');
++	}
++
++	public function testRefusedWithExpiredRetention(): void {
++		$this->client->method('deleteObject')
++			->willThrowException($this->s3Exception('DeleteObject', 'AccessDenied', ''));
++		$this->client->method('getObjectLegalHold')
++			->willReturn(new Result([]));
++		$this->client->method('getObjectRetention')
++			->willReturn(new Result(['Retention' => [
++				'Mode' => 'GOVERNANCE',
++				'RetainUntilDate' => new DateTimeResult('2020-01-01T00:00:00Z'),
++			]]));
++
++		$this->assertRefused('The storage refused to delete this version');
++	}
++
++	public function testRefusedWhenLockLookupsFail(): void {
++		$this->client->method('deleteObject')
++			->willThrowException($this->s3Exception('DeleteObject', 'AccessDenied', 'Access Denied'));
++		$this->client->method('getObjectLegalHold')
++			->willThrowException($this->s3Exception('GetObjectLegalHold', 'AccessDenied', 'Access Denied'));
++		$this->client->method('getObjectRetention')
++			->willThrowException($this->s3Exception('GetObjectRetention', 'AccessDenied', 'Access Denied'));
++
++		$this->assertRefused('The storage refused to delete this version');
++	}
++
++	public function testOtherErrorsAreRethrown(): void {
++		$exception = $this->s3Exception('DeleteObject', 'InternalError', 'We encountered an internal error');
++		$this->client->method('deleteObject')->willThrowException($exception);
++		$this->client->expects($this->never())->method('getObjectRetention');
++		$this->client->expects($this->never())->method('getObjectLegalHold');
++
++		try {
++			$this->versionProvider->deleteVersion($this->objectStore, 'urn:oid:42', 'v1');
++			$this->fail('Expected the S3 exception');
++		} catch (S3Exception $e) {
++			$this->assertSame($exception, $e);
++		}
++	}
++
++	public function testOtherInvalidRequestIsRethrown(): void {
++		$exception = $this->s3Exception('DeleteObject', 'InvalidRequest', 'Invalid version id specified');
++		$this->client->method('deleteObject')->willThrowException($exception);
++
++		$this->expectExceptionObject($exception);
++		$this->versionProvider->deleteVersion($this->objectStore, 'urn:oid:42', 'v1');
++	}
++}
+diff --git a/tests/Versions/S3VersionProviderTest.php b/tests/Versions/S3VersionProviderTest.php
+index 8285195..fbefd86 100644
+--- a/tests/Versions/S3VersionProviderTest.php
++++ b/tests/Versions/S3VersionProviderTest.php
+@@ -15,8 +15,10 @@ use OCA\FilesVersionsS3\Command\S3Config;
+ use OCA\FilesVersionsS3\Tests\TestCase;
+ use OCA\FilesVersionsS3\Versions\S3VersionProvider;
+ use OCP\Files\FileInfo;
++use OCP\IL10N;
+ use OCP\IUser;
+ use OCP\Server;
++use Psr\Log\LoggerInterface;
+ 
+ /**
+  * @group DB
+@@ -45,7 +47,10 @@ class S3VersionProviderTest extends TestCase {
+ 			$this->markTestSkipped('No S3 configured');
+ 		}
+ 		$this->config = current($configs);
+-		$this->versionProvider = new S3VersionProvider();
++		$this->versionProvider = new S3VersionProvider(
++			$this->createMock(IL10N::class),
++			$this->createMock(LoggerInterface::class),
++		);
+ 		$this->user = $this->createMock(IUser::class);
+ 		$this->backend = $this->createMock(IVersionBackend::class);
+ 
+-- 
+2.43.0
+
