@@ -454,8 +454,7 @@ class OrganisationSpecialRights implements OrganisationSpecialRightsInterface {
 					$answer['changed']++;
 				}
 			}
-			$fullPage = (count($page) === self::PAGE);
-		} while ($fullPage === true);
+		} while (count($page) === self::PAGE);
 
 		return $answer;
 	}//end inEveryOrganisation()
