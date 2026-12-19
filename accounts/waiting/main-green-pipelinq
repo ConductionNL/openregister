@@ -1,1 +1,1 @@
-2026-12-19T07:18:49Z pipelinq#5356 (cca67da4) CI queued, then the pool merge; main 264aaa66 push run 50455123500 is red only on psalm + check:schema-l10n, which #5356 fixes (Hydra Gates green there since .github#1116). Container image red = buildx cache write denied (infra, flaky: 06:21Z run green)
+2026-12-19T09:23:44Z pipelinq#5371 merge and main's next PHPUnit (coverage floor) run

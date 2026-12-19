@@ -24398,3 +24398,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T09:22:56Z cov-unit-n2 HALTED
 - 2026-12-19T09:23:28Z env-portal-boards-commonground (pool cx-3) READY portaliq#4711 2741dcae (adds: commonground header tabs in one row, inbox/conversations behind the bell; main merged, check:site-resident-menu + example-site + lint green)
 - 2026-12-19T09:24:06Z main-green-thematiq (pool cx-6) NOTE lane FINISHED: thematiq main CI green on dd01d11a, e036a79a, d5f008e1 (the runs between were cancelled by newer pushes). If the 09:06Z #3572 revert note's vitest reds (layout budget, headerWorkplace) are not in CI, they belong to thematiq-css-consolidation, not this lane.
+- 2026-12-19T09:23:58Z or-unit-U12 HALTED: no WORKER= in routine prompt (wave7/UNIT-LANE.md HALT 13 Dec); no work or leases held [skip ci]
