@@ -1232,6 +1232,7 @@
 2026-12-19T08:07:13Z cx-2 run end: openregister#16438 ECL 20->15 (5 classes, fe42f679); buildiq new floor red logged; pipelinq#5356 schema-l10n + risky fixed (daa14232); red-pr-a/c nothing held; no leases held
 2026-12-19T08:10:25Z cx-7 start
 2026-12-19T08:11:49Z cx-7 end coordinator reopened main-green-portaliq, no queue items
+2026-12-19T08:22:15Z cx-7 end HEXWAVE-FADE #3606 CI green, waits on merge
 2026-12-19T08:12:43Z cx-3 end main-green-stackiq finished (main green, phpmd 0, hydra full rc 0, unit OK)
 2026-12-19T08:13:35Z cx-3 end main-green-portaliq triaged: main red since #4714, phpmd 3 findings, plan logged
 2026-12-19T08:14:20Z cx-4 end build-officeeu-set READY thematiq#3597 8e3b4988 sidebar product tile
