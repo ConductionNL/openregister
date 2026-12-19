@@ -1,1 +1,1 @@
-2026-12-19T19:22:22Z rc-3 app-keepiq: keepiq#2342 85 links, gate-19 496->411, 11 new/strengthened tests, 8 drift items in app-state
+2026-12-19T20:00:50Z cx-1 keepiq#2342 +2 mutation-checked tests, uncovered 411->409; main green

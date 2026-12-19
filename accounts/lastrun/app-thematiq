@@ -1,1 +1,1 @@
-2026-12-19T18:45:52Z rn-7 app-thematiq: #3623 +142 scenario links (569->427), 4 new tests, #3622 conflict fixed, floor passes
+2026-12-19T20:07:37Z rn-8 app-thematiq: #3623 +18 scenarios via 13 new Playwright tests (427->409), main green
