@@ -156,6 +156,13 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	private readonly BrokeredRepoSetup $repoSetup;
 
 	/**
+	 * Searches GitHub for published bundles and reads single API paths.
+	 *
+	 * @var GitHubDiscovery
+	 */
+	private readonly GitHubDiscovery $discovery;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param FederatedConfigTransport      $transport The credential, signing and HTTP collaborators federated config sharing talks through.
@@ -175,6 +182,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 		$this->repoReader    = $repoTools?->repoReader;
 		$this->treeCommitter = $repoTools?->treeCommitter;
 		$this->repoSetup     = new BrokeredRepoSetup(transport: $transport, logger: $runtime->logger);
+		$this->discovery     = new GitHubDiscovery(transport: $transport, runtime: $runtime);
 	}//end __construct()
 
 	/**
@@ -605,32 +613,8 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 
 		$access = GitHubReadAccess::of(credentialId: $credentialId, identity: BrokerIdentity::of(appId: $appId, actingUserId: $actingUserId));
 
-		return $this->topicCards(topic: $topic, access: $access);
+		return $this->discovery->cards(topic: $topic, access: $access);
 	}//end discover()
-
-	/**
-	 * The discovery cards of a non-empty topic; [] when the search fails.
-	 *
-	 * @param string           $topic  The trimmed discovery topic.
-	 * @param GitHubReadAccess $access How the search is read.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 */
-	private function topicCards(string $topic, GitHubReadAccess $access): array {
-		$path = '/search/repositories?q=' . rawurlencode('topic:' . $topic) . '&sort=updated&per_page=50';
-
-		try {
-			$body = $this->githubGet(path: $path, access: $access);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[FederatedConfigService] discovery failed for topic ' . $topic . ': ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-			return [];
-		}
-
-		return $this->repoCards(body: $body);
-	}//end topicCards()
 
 	/**
 	 * Discover published bundles and say how the search went (see the interface).
@@ -648,253 +632,16 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	public function discoverOutcome(string $topic, string $term = '', ?string $credentialId = null, ?BrokerIdentity $identity = null): array {
 		$topic = trim($topic);
 		if ($topic === '') {
-			return $this->discoveryAnswer(read: self::readResult(status: 200, body: ''), cards: []);
+			return $this->discovery->answer(read: GitHubDiscovery::readResult(status: 200, body: ''), cards: []);
 		}
 
-		$read = $this->githubRead(
-			path: self::discoveryPath(topic: $topic, term: trim($term)),
+		$read = $this->discovery->read(
+			path: GitHubDiscovery::path(topic: $topic, term: trim($term)),
 			access: GitHubReadAccess::of(credentialId: $credentialId, identity: $identity)
 		);
 
-		return $this->searchAnswer(topic: $topic, read: $read);
+		return $this->discovery->searchAnswer(topic: $topic, read: $read);
 	}//end discoverOutcome()
-
-	/**
-	 * The answer of discoverOutcome() for a search read; a failed read is logged and answers no cards.
-	 *
-	 * @param string                                                                         $topic The trimmed discovery topic.
-	 * @param array{ok: bool, status: int, body: string, rateLimited: bool, brokerUsed: bool} $read  The search read.
-	 *
-	 * @return array{outcome: string, cards: array<int, array<string, mixed>>, brokerUsed: bool, rateLimited: bool, status: int}
-	 */
-	private function searchAnswer(string $topic, array $read): array {
-		if ($read['ok'] === false) {
-			$this->logger->warning(
-				message: '[FederatedConfigService] discovery failed for topic ' . $topic . ' with HTTP ' . $read['status'],
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-			return $this->discoveryAnswer(read: $read, cards: []);
-		}
-
-		return $this->discoveryAnswer(read: $read, cards: $this->repoCards(body: $read['body']));
-	}//end searchAnswer()
-
-	/**
-	 * The repository-search path for a topic, with the free-text term beside it.
-	 *
-	 * @param string $topic The discovery topic.
-	 * @param string $term  The trimmed term, '' for none.
-	 *
-	 * @return string
-	 */
-	private static function discoveryPath(string $topic, string $term): string {
-		$query = 'topic:' . $topic;
-		if ($term !== '') {
-			$query .= ' ' . $term;
-		}
-
-		return '/search/repositories?q=' . rawurlencode($query) . '&sort=updated&per_page=50';
-	}//end discoveryPath()
-
-	/**
-	 * The answer of discoverOutcome() for a read and the cards built from it.
-	 *
-	 * @param array{ok: bool, status: int, body: string, rateLimited: bool, brokerUsed: bool} $read  The read.
-	 * @param array<int, array<string, mixed>>                                               $cards The cards.
-	 *
-	 * @return array{outcome: string, cards: array<int, array<string, mixed>>, brokerUsed: bool, rateLimited: bool, status: int}
-	 */
-	private function discoveryAnswer(array $read, array $cards): array {
-		$outcome = self::DISCOVERY_OK;
-		if ($read['rateLimited'] === true) {
-			$outcome = self::DISCOVERY_RATE_LIMITED;
-		} else if ($read['ok'] === false) {
-			$outcome = self::DISCOVERY_UNREACHABLE;
-		}
-
-		return [
-			'outcome' => $outcome,
-			'cards' => $cards,
-			'brokerUsed' => $read['brokerUsed'],
-			'rateLimited' => $read['rateLimited'],
-			'status' => $read['status'],
-		];
-	}//end discoveryAnswer()
-
-	/**
-	 * GET a GitHub API path with its status: through the broker with a
-	 * credential, and anonymously without one or when the broker refuses.
-	 *
-	 * @param string           $path   The API path (with query string).
-	 * @param GitHubReadAccess $access Brokered with a credential, anonymous without one.
-	 *
-	 * @return array{ok: bool, status: int, body: string, rateLimited: bool, brokerUsed: bool}
-	 */
-	private function githubRead(string $path, GitHubReadAccess $access): array {
-		if ($access->isBrokered() === true) {
-			try {
-				return $this->brokeredRead(path: $path, access: $access);
-			} catch (Throwable $e) {
-				$this->logger->debug(
-					message: '[FederatedConfigService] broker refused a read, retrying anonymously: ' . $e->getMessage(),
-					context: ['file' => __FILE__, 'line' => __LINE__]
-				);
-			}
-		}
-
-		return $this->anonymousRead(path: $path);
-	}//end githubRead()
-
-	/**
-	 * GET a GitHub API path through the broker, with its status.
-	 *
-	 * @param string           $path   The API path (with query string).
-	 * @param GitHubReadAccess $access A brokered access.
-	 *
-	 * @return array{ok: bool, status: int, body: string, rateLimited: bool, brokerUsed: bool}
-	 */
-	private function brokeredRead(string $path, GitHubReadAccess $access): array {
-		$result = $this->brokeredGet(path: $path, access: $access);
-		$read   = self::readResult(status: (int)($result['status'] ?? 0), body: (string)($result['body'] ?? ''));
-		$read['brokerUsed'] = true;
-
-		return $read;
-	}//end brokeredRead()
-
-	/**
-	 * GET a GitHub API path anonymously, with its status; status 0 when the request failed.
-	 *
-	 * @param string $path The API path (with query string).
-	 *
-	 * @return array{ok: bool, status: int, body: string, rateLimited: bool, brokerUsed: bool}
-	 *
-	 * @spec openspec/changes/federated-store-api-base/specs/federated-config-sharing/spec.md
-	 */
-	private function anonymousRead(string $path): array {
-		try {
-			$response = $this->transport->clientService->newClient()->get(
-				(new GitHubApiBase(appConfig: $this->appConfig))->url() . $path,
-				['headers' => ['Accept' => 'application/vnd.github+json'], 'http_errors' => false]
-			);
-			return self::readResult(status: $response->getStatusCode(), body: (string)$response->getBody());
-		} catch (Throwable $e) {
-			return self::readResult(status: 0, body: '');
-		}
-	}//end anonymousRead()
-
-	/**
-	 * A read's result from its status and body; `brokerUsed` is false until the broker path sets it.
-	 *
-	 * @param int    $status The HTTP status, 0 when no answer came.
-	 * @param string $body   The response body.
-	 *
-	 * @return array{ok: bool, status: int, body: string, rateLimited: bool, brokerUsed: bool}
-	 */
-	private static function readResult(int $status, string $body): array {
-		return [
-			'ok' => ($status >= 200 && $status < 300),
-			'status' => $status,
-			'body' => $body,
-			'rateLimited' => ($status === 403 || $status === 429),
-			'brokerUsed' => false,
-		];
-	}//end readResult()
-
-	/**
-	 * The discovery cards of a repository-search response body; non-array items are skipped.
-	 *
-	 * @param string $body The response body.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 */
-	private function repoCards(string $body): array {
-		$cards = [];
-		foreach ($this->searchItems(body: $body) as $item) {
-			if (is_array($item) === false) {
-				continue;
-			}
-
-			$cards[] = $this->repoCard(item: $item);
-		}
-
-		return $cards;
-	}//end repoCards()
-
-	/**
-	 * GET a GitHub API path: through the broker with a credential, anonymously otherwise.
-	 *
-	 * @param string           $path   The API path (with query string).
-	 * @param GitHubReadAccess $access Brokered with a credential, anonymous without one.
-	 *
-	 * @return string The response body.
-	 *
-	 * @spec openspec/changes/federated-store-api-base/specs/federated-config-sharing/spec.md
-	 */
-	private function githubGet(string $path, GitHubReadAccess $access): string {
-		if ($access->isBrokered() === true) {
-			return (string)($this->brokeredGet(path: $path, access: $access)['body'] ?? '');
-		}
-
-		$response = $this->transport->clientService->newClient()->get(
-			(new GitHubApiBase(appConfig: $this->appConfig))->url() . $path,
-			['headers' => ['Accept' => 'application/vnd.github+json'], 'http_errors' => false]
-		);
-		return (string)$response->getBody();
-	}//end githubGet()
-
-	/**
-	 * GET a GitHub API path through the broker, as the access's identity.
-	 *
-	 * @param string           $path   The API path (with query string).
-	 * @param GitHubReadAccess $access A brokered access.
-	 *
-	 * @return array The broker's answer: status, headers and body.
-	 */
-	private function brokeredGet(string $path, GitHubReadAccess $access): array {
-		return $this->transport->broker->request(
-			credentialId: (string)$access->credentialId,
-			appId: $access->identity->appId,
-			method: 'GET',
-			path: $path,
-			headers: ['Accept' => 'application/vnd.github+json'],
-			actingUserId: $access->identity->actingUserId
-		);
-	}//end brokeredGet()
-
-	/**
-	 * The `items` list of a repository-search response body, or [].
-	 *
-	 * @param string $body The response body.
-	 *
-	 * @return array<mixed>
-	 */
-	private function searchItems(string $body): array {
-		$decoded = json_decode($body, true);
-		if (is_array($decoded) === true && isset($decoded['items']) === true && is_array($decoded['items']) === true) {
-			return $decoded['items'];
-		}
-
-		return [];
-	}//end searchItems()
-
-	/**
-	 * One discovery card from a repository-search item.
-	 *
-	 * @param array<string, mixed> $item The search item.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function repoCard(array $item): array {
-		return [
-			'repo' => (string)($item['full_name'] ?? ''),
-			'name' => (string)($item['name'] ?? ''),
-			'description' => (string)($item['description'] ?? ''),
-			'url' => (string)($item['html_url'] ?? ''),
-			'stars' => (int)($item['stargazers_count'] ?? 0),
-			'updated' => (string)($item['updated_at'] ?? ''),
-			'topics' => array_values(array_filter((array)($item['topics'] ?? []), 'is_string')),
-		];
-	}//end repoCard()
 
 	/**
 	 * Fetch a published bundle file from a GitHub repository.
@@ -1007,7 +754,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 
 		$access = GitHubReadAccess::of(credentialId: $request->credentialId, identity: $request->identity());
 		try {
-			$body = $this->githubGet(path: $request->contentsPath(), access: $access);
+			$body = $this->discovery->get(path: $request->contentsPath(), access: $access);
 		} catch (Throwable $e) {
 			throw new RuntimeException(sprintf('Could not fetch %s from %s: %s', $request->path, $request->repo, $e->getMessage()));
 		}
