@@ -25043,5 +25043,6 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T18:25Z or-mod-builder B2 HALTED: no WORKER= in routine prompt, no lease held, no unpushed work [skip ci]
 - 2026-12-19T18:26Z or-mod-lander HALTED: HALT notice in wave5/LANDER.md, no WORKER= in routine trig_01Jk3WbwmWHssk3s7iYFwdxb; no unpushed work, no leases held, nothing landed [skip ci]
 - 2026-12-19T18:26:09Z integriq-d1 HALTED
+- 2026-12-19T18:27:24Z launchpad-budget-red-1219 (pool cx-6) READY launchpad#4512 c172a2b2 (perf: Workspace stops loading every dashboard widget's script, incl. recommendations-dashboard's ~600 ms /always read; e2e: people Refresh 'Actions for {title}', nc-widget empty-list route, tiles-discovery own ports). Proof dispatch 50523456691. Also READY .github#1141 (quality.yml: E2E skip discipline checks out its helper; under composer --no-dev it was never vendored, so every launchpad shard went red on that step).
 - 2026-12-19T18:27Z or-unit-U08 HALTED: no WORKER= in routine prompt, no lease held, no unpushed work [skip ci]
 - 2026-12-19T18:28Z or-mod-lander HALTED: HALT notice in wave5/LANDER.md, no WORKER= in routine trig_0128MFyaDSB8Wqoy5NS964Tv; no unpushed work, no leases held, nothing landed [skip ci]
