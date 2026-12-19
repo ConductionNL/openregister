@@ -24,3 +24,10 @@
 - Added #4052: recurring-revenue-recognition, 11 scenarios linked to RevenueRecognitionServiceTest (+1 new test). Total this run: uncovered 2250 -> 2221 via #4047-#4052, all merged into feature/test-coverage.
 - Cashflow-13wk: the projection/horizon engine is not in lib/ (only export/PDF/report and the recurring guard), so its scenarios have no code to test; do not spend time there until the engine exists.
 - Fastest yield: specs whose tests already exist (e.g. tests/Unit/Recognition, tests/Unit/Service/*) but whose scenarios lack the @e2e exclude link; read the test, check it asserts the whole THEN, mutate once, link.
+
+## 2026-12-19T16:08:30Z rc-3
+- Goal 1: unchanged (main green per rn-6/rn-8; nothing new checked).
+- Goal 2: gate-19 uncovered 2221 -> 2141 via shillinq#4053-#4058 (all merged into feature/test-coverage, merge commits): 80 scenarios linked '@e2e exclude covered by <test> (phpunit)'; one test strengthened (LandedCostAllocationServiceTest now asserts 34/33/33).
+- Method that paid (about 1 link per 2 candidates read, much better than dossiq): list uncovered with check_e2e_coverage.py, match scenario titles to test method names over tests/Unit (Jaccard >= 0.3, skip scenarios that already have @e2e), read Then vs asserts, grep callers (grep -rlw <Class> lib appinfo src, minus its own file) so no orphan service is linked, run the tests, link with a helper that inserts the exclude line under the heading.
+- Not linked on purpose: Iv3ReportGenerator, DirectDebitCollectionOutcomeActions, OpenBalanceGuard (no runtime caller found), and every pair where the test asserts less than the Then (message text, HTTP status, UI text, second AND clause).
+- NEXT: more of the same: remaining title matches at 0.3-0.45 are mostly wrong pairs; read the spec's own test names (some scenarios name their test in backticks, e.g. budget-known-costs); then strengthen near-misses (period-close message text, explain-requires-reason status stays open, 10 MB file message). Perf and SIG not started.
