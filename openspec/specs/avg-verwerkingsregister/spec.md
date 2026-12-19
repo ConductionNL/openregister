@@ -516,29 +516,34 @@ The system MUST provide a compliance check that lists every `(register, schema)`
 - **AND** neither `inwoners.configuration['x-openregister-processing-activity']` nor `brp.configuration['x-openregister-processing-activity']` is set to a non-empty string
 - **WHEN** `findUnannotatedSchemasWithPii()` is called
 - **THEN** the result MUST contain one envelope for `(brp, inwoners)` with `piiCount: 12`, `registerHasAnnotation: false`, `schemaHasAnnotation: false`, and `schemaTitle` populated from `SchemaMapper::find()` (or empty string on lookup failure)
+- @e2e exclude covered by tests/Unit/Service/AvgComplianceServiceGoldenTest.php::testOnlyRowsWithoutAnyAttributionAreReported (phpunit)
 
 #### Scenario: Schema carries the annotation
 - **GIVEN** PII is detected for `(brp, inwoners)`
 - **AND** `inwoners.configuration['x-openregister-processing-activity']` equals `"verwerkings-act-uuid-abc"`
 - **WHEN** the check runs
 - **THEN** the `(brp, inwoners)` pair MUST be omitted from the result
+- @e2e exclude covered by tests/Unit/Service/AvgComplianceServiceGoldenTest.php::testASchemaCarryingTheAnnotationIsLeftOut (phpunit)
 
 #### Scenario: Register carries the annotation (schema inherits)
 - **GIVEN** PII is detected for `(brp, inwoners)`
 - **AND** `inwoners.configuration` has no annotation key but `brp.configuration['x-openregister-processing-activity']` equals `"verwerkings-act-uuid-xyz"`
 - **WHEN** the check runs
 - **THEN** the `(brp, inwoners)` pair MUST be omitted (register-level annotation satisfies the check for all schemas in that register)
+- @e2e exclude covered by tests/Unit/Service/AvgComplianceServiceGoldenTest.php::testOnlyRowsWithoutAnyAttributionAreReported (phpunit)
 
 #### Scenario: Legacy entity_relations row without register_id or schema_id
 - **GIVEN** an `entity_relations` row predates the disambiguation migration and has empty `register_id` or empty `schema_id`
 - **WHEN** the aggregation result is iterated
 - **THEN** the row MUST be skipped (it cannot be attributed to a `(register, schema)` pair) and MUST NOT contribute to the issues list
+- @e2e exclude covered by tests/Unit/Service/AvgComplianceServiceGoldenTest.php::testOnlyRowsWithoutAnyAttributionAreReported (phpunit)
 
 #### Scenario: Aggregation query failure degrades gracefully
 - **GIVEN** the underlying database join throws (e.g., schema migration mid-flight)
 - **WHEN** `findUnannotatedSchemasWithPii()` is called
 - **THEN** the method MUST log a warning with message `[AVG compliance] Failed to aggregate PII by schema` and the exception message in context
 - **AND** the method MUST return an empty array (the dashboard treats this as "no issues this run")
+- @e2e exclude covered by tests/Unit/Service/AvgComplianceServiceGoldenTest.php::testFailingOrEmptyAggregationReportsNothing (phpunit)
 
 #### Scenario: Register or schema lookup failure during annotation check
 - **GIVEN** a `(register_id, schema_id)` pair appears in the aggregation result
@@ -547,6 +552,7 @@ The system MUST provide a compliance check that lists every `(register, schema)`
 - **THEN** the method MUST treat the register as not annotated (return `false`) rather than propagating the exception
 - **AND** the same fallback MUST apply to `schemaHasAnnotation()` when `SchemaMapper::find()` throws
 - **AND** `resolveSchemaTitle()` MUST return an empty string on any lookup failure (best-effort title resolution)
+- @e2e exclude covered by tests/Unit/Service/AvgComplianceServiceGoldenTest.php::testOnlyRowsWithoutAnyAttributionAreReported (phpunit)
 
 #### Notes
 - Both annotation checks call the mapper with `_rbac: false, _multitenancy: false` — the compliance scan deliberately bypasses tenant filtering so an organisation-scoped privacy officer sees gaps across all registers visible to the scan. The caller is responsible for restricting visibility of the result to authorised users.
