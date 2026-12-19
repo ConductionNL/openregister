@@ -1,1 +1,1 @@
-2026-12-19T04:54:38Z rc-2 thematiq#3593 #3594 #3595 merged: 6 apps-menu-settings scenarios, mutation-checked
+2026-12-19T11:38:42Z rc-7 no PR: stack set up (cp /opt/nextcloud-35, sqlite, thematiq main built+enabled, php -S ok); token-sets has 30 uncovered refs (gate-19 report: python3 -I /opt/conduction-knowledge/hydra-gates/scripts/lib/check_e2e_coverage.py . --mode report), next: kvk/zuiddrecht/baarn board scenarios in tests/e2e/spec-coverage/token-sets.spec.ts
