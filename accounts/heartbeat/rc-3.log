@@ -730,3 +730,4 @@
 2026-12-19T12:41:20Z rc-3 start
 2026-12-19T13:09:30Z rc-3 end app-opencatalogi green:yes scenarios:covered 280->158 uncovered perf:0 sig:0
 2026-12-19T13:30:18Z rc-3 end app-hermiq green:psalm,phpstan,phpmd clean locally on PR 2479 (CI pending) scenarios:n/a perf:0 sig:0
+2026-12-19T14:40:46Z rc-3 start

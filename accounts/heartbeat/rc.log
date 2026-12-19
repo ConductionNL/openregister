@@ -1,4 +1,8 @@
 2026-12-19T14:08:58Z rc-7 start
 2026-12-19T14:16:01Z rc-8 start
 2026-12-19T14:27:00Z rc-1 start
+2026-12-19T14:38:10Z rc-1 end app-launchpad green:main CI pending (PHPUnit running) scenarios:431->427 perf:0 sig:0
+- 2026-12-19T14:38:10Z rc-1 run-end 29m reason:context-full (spent most of the run on a phpunit setup without composer auth) lanes:app-launchpad
 2026-12-19T14:33:47Z rc-7 end app-decidiq green:yes scenarios:1379->1328 perf:0 sig:0
+2026-12-19T14:45:52Z rc-8 end app-hermiq green:PR2479 3 reds fixed, CI pending scenarios:0 perf:0 sig:module_coupling+interfacing restored
+2026-12-19T14:49:32Z rc-4 start

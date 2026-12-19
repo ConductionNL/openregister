@@ -17,3 +17,10 @@
 - Goal 2: pushed 4 commits onto #4729 (feature/test-coverage-portaliq-scenarios-1219): supplier-portal 9, portal-notifications-and-preferences 3, portal-contribution-contract 12, and 58 more across 27 specs (matched by scenario title vs unit test name, each test class run green, class-level skips excluded). Dropped 5 dubious cross-topic matches. About 82 more scenarios tagged.
 - Method note: title-token matcher (>=4 shared words and all but one title word) finds true matches with ~90% precision; still read Then vs test for UI-compound scenarios.
 - Next: scenarios with no test need new PHPUnit tests (supplier-portal task/endpoint label, portal-notifications change-rule scenarios, cosign). Goals 3 (perf) and 4 (SIG) not started.
+
+## 2026-12-19T14:48:22Z rn-8
+- Goal 1: #4730 (gate-122 + schema-l10n fix to main) is green on all 51 checks, non-draft, mergeable_state blocked: waiting for the merge routine. Latest main CI (835afa8) was in progress at 14:41Z.
+- Goal 2: merged #4729 into feature/test-coverage (spot-checked first: every cited service class has a runtime caller, controllers are routed). Then #4733 (6 scenarios), #4734 (2), #4735 (2), all merged. Gate-19 report on feature/test-coverage: uncovered 1291 -> 1281.
+- Trick: PortalRecordChangeListenerTest and 10 other test files skip unless OpenRegister is loadable. They run green with PORTALIQ_OPENREGISTER_LIB=<openregister checkout>/lib, no NC tree needed. That unlocks citing them.
+- Before tagging, check the class under test has a runtime caller (shillinq had several orphaned services, see shillinq.md).
+- Exact title-to-test-name matching is exhausted (remaining hits are UI-compound or a different flow). Next: write new PHPUnit tests for server-only scenarios with no test (portal-contribution-contract 172 left, supplier-portal, site-portal-parity). Goals 3 (perf) and 4 (SIG) not started.

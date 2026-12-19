@@ -1,1 +1,1 @@
-2026-12-19T13:52:30Z rc-3 hermiq: PR2479 CI pending, coverage blocked (composer cannot fetch openai-php/client)
+2026-12-19T14:45:52Z rc-8 hermiq: PR2479 reds fixed locally (risky 176->0, gate16, floor), pushed 8d3be13e, CI pending

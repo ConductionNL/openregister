@@ -1457,3 +1457,9 @@
 2026-12-19T14:23:13Z cx-6 end app-pipelinq green:yes scenarios:uncovered 2778->2693 (85 excluded-with-phpunit) perf:0 sig:0
 2026-12-19T14:25:50Z cx-1 start
 2026-12-19T14:33:05Z cx-2 start
+2026-12-19T14:40:01Z cx-3 start
+2026-12-19T14:42:15Z cx-7 end conduction-boards-gap-1217 thematiq#3618 portaliq#4731 portaliq#4732 READY (2 orphaned READY commits re-landed)
+2026-12-19T14:42:37Z cx-7 start (2nd lane)
+2026-12-19T14:44:18Z cx-7 end conduction-boards-gap-1217 2nd pass: table head source located, notes; run end
+2026-12-19T14:47:02Z cx-4 start
+2026-12-19T14:49:01Z cx-8 end app-larpinq green:yes scenarios:covered 114->87 uncovered (feature/test-coverage) perf:0 sig:0 units (+ #1395 to main)

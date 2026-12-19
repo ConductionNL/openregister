@@ -1,1 +1,1 @@
-2026-12-19T13:53:31Z rn-2 larpinq#1390: 8 scenarios linked (2 new unit tests), gate-19 146->138
+2026-12-19T14:49:01Z cx-8 green:yes; 9 PRs merged into feature/test-coverage (uncovered 114->87); fix PR #1395 to main (run-sheet RUN-012/013) waits on CI

@@ -4,3 +4,7 @@
 2026-12-19T13:22:00Z rn-8 start
 2026-12-19T13:55:44Z rn-8 end app-launchpad green:1 PR pending (launchpad#4505, gate 122 green) scenarios:covered 523->431 perf:0 sig:1 unit
 2026-12-19T14:21:59Z rn-8 start
+2026-12-19T14:41:15Z rn-8 end app-shillinq green:yes scenarios:covered 2225->2225 (5 tests of orphaned services, unmarked) perf:0 sig:0
+- 2026-12-19T14:41:15Z rn-8 run-end 19m reason:other: spent the remaining time finding that shillinq's urencriterium and SDD services are orphaned, reverted my own markers and queued the NOTE; ending at 19m lanes:app-shillinq
+2026-12-19T14:48:22Z rn-8 end app-portaliq green:#4730 pending merge (green) scenarios:covered 1291->1281 perf:0 sig:0
+- 2026-12-19T14:48:22Z rn-8 run-end 26m reason:other: two app lanes worked (shillinq: main green, found orphaned services, reverted own tags; portaliq: 10 scenarios tagged, #4729 merged). Exact title matching for portaliq is exhausted and writing new tests from scratch needs a fresh run with room in context; the earlier run-end line at 19m was premature, this one replaces it lanes:app-shillinq,app-portaliq
