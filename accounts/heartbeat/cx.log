@@ -1072,3 +1072,4 @@
 2026-12-19T04:17:19Z cx-5 run end: main-green-openregister #16438 619b67f0 StaticAccess 242->151; refreshed stale waiting for main-green-stackiq, build-keepiq, or-n1, integriq-n1, movie-lane-mov; no leases held
 2026-12-19T04:22:31Z cx-7 end env-portal-boards-commonground portaliq#4704 +widget block Opslag en gebruikers (25942e0)
 2026-12-19T04:23:07Z cx-7 end red-pr-b fixed 0, closed 0, withdrawn 0 (#5362 CI rerunning on new head)
+2026-12-19T04:23:32Z cx-7 end widget-chrome-1218 still waits on nextcloud-vue#3611
