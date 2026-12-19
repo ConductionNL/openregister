@@ -160,11 +160,7 @@ class AuditTombstoneLedger implements AuditTombstoneLedgerInterface {
 		do {
 			$rows = $this->tombstonesAfter(afterId: $afterId);
 			$windowFull = count($rows) === self::WINDOW;
-			$hashes = [];
-			foreach ($rows as $row) {
-				$hashes[(int)$row['id']] = (string)$row['hash'];
-			}
-
+			$hashes = self::hashesById(rows: $rows);
 			$afterId = max([$afterId, ...array_keys($hashes)]);
 			$adopted += $this->append(hashesById: $hashes, reason: self::REASON_PRE_LEDGER);
 		} while ($windowFull === true);
@@ -172,6 +168,22 @@ class AuditTombstoneLedger implements AuditTombstoneLedgerInterface {
 		$this->appConfig->setValueString('openregister', self::ADOPTED_KEY, gmdate('Y-m-d\TH:i:s\Z'));
 		return $adopted;
 	}//end adoptAll()
+
+	/**
+	 * The hash of each tombstone row, keyed by its id.
+	 *
+	 * @param array<int, array<string, mixed>> $rows The tombstone rows.
+	 *
+	 * @return array<int, string> The hashes by id.
+	 */
+	private static function hashesById(array $rows): array {
+		$hashes = [];
+		foreach ($rows as $row) {
+			$hashes[(int)$row['id']] = (string)$row['hash'];
+		}
+
+		return $hashes;
+	}//end hashesById()
 
 	/**
 	 * Append an entry for each audit row a purge has just tombstoned.
@@ -272,17 +284,33 @@ class AuditTombstoneLedger implements AuditTombstoneLedgerInterface {
 		do {
 			$rows = $this->ledgerAfter(afterId: $afterId);
 			$windowFull = count($rows) === self::WINDOW;
-			foreach ($rows as $row) {
-				$afterId = (int)$row['id'];
-				$walk = $this->verifyEntry(walk: $walk, row: $row);
-				if ($walk['brokenAt'] !== null) {
-					break 2;
-				}
-			}
-		} while ($windowFull === true);
+			[$walk, $afterId] = $this->walkWindow(walk: $walk, rows: $rows, afterId: $afterId);
+		} while ($windowFull === true && $walk['brokenAt'] === null);
 
 		return $walk;
 	}//end walkLedger()
+
+	/**
+	 * Carry the ledger walk over one window, stopping at the first broken link.
+	 *
+	 * @param array{previousHash: string, seenKeyed: bool, verified: int, unkeyed: int, brokenAt: int|null} $walk    The walk so far.
+	 * @param array<int, array<string, mixed>>                                                           $rows    The window's ledger rows.
+	 * @param int                                                                                        $afterId The last id walked.
+	 *
+	 * @return array{0: array{previousHash: string, seenKeyed: bool, verified: int, unkeyed: int, brokenAt: int|null}, 1: int}
+	 *     The walk and the last id walked.
+	 */
+	private function walkWindow(array $walk, array $rows, int $afterId): array {
+		foreach ($rows as $row) {
+			$afterId = (int)$row['id'];
+			$walk = $this->verifyEntry(walk: $walk, row: $row);
+			if ($walk['brokenAt'] !== null) {
+				break;
+			}
+		}
+
+		return [$walk, $afterId];
+	}//end walkWindow()
 
 	/**
 	 * Carry the ledger walk over one entry.

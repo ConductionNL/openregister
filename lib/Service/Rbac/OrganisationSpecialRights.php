@@ -449,16 +449,31 @@ class OrganisationSpecialRights implements OrganisationSpecialRightsInterface {
 			$page = $this->organisations->findAll(limit: self::PAGE, offset: $offset);
 			$pageFull = count($page) === self::PAGE;
 			$offset += self::PAGE;
-			foreach ($page as $organisation) {
-				$answer['organisations']++;
-				if ($change($organisation) === true) {
-					$answer['changed']++;
-				}
-			}
+			$answer = self::appliedToPage(page: $page, change: $change, answer: $answer);
 		} while ($pageFull === true);
 
 		return $answer;
 	}//end inEveryOrganisation()
+
+	/**
+	 * Apply one change to each organisation of a page and add the counts.
+	 *
+	 * @param array<int, Organisation>                    $page   The organisations of one page.
+	 * @param callable(Organisation): bool               $change Changes one organisation; true when it wrote it.
+	 * @param array{organisations: int, changed: int}    $answer The counts so far.
+	 *
+	 * @return array{organisations: int, changed: int} The counts with this page added.
+	 */
+	private static function appliedToPage(array $page, callable $change, array $answer): array {
+		foreach ($page as $organisation) {
+			$answer['organisations']++;
+			if ($change($organisation) === true) {
+				$answer['changed']++;
+			}
+		}
+
+		return $answer;
+	}//end appliedToPage()
 
 	/**
 	 * Give a group a special right in one organisation, or narrow or widen what it has.
