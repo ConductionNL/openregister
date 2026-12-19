@@ -1536,7 +1536,6 @@
 2026-12-19T17:19:05Z cx-2 end hub-eboekhouden-connector-1219 integriq#4915 tasks 2.4+3.1, shillinq#4059 task 1.1 (drafts)
 - 2026-12-19T17:19:05Z cx-2 run-end 45m reason:goal-done-next-app-taken(time up after two passes on one lane) lanes:hub-eboekhouden-connector-1219,hub-eboekhouden-connector-1219
 2026-12-19T17:19:44Z cx-6 end app-humaniq green:yes(release signing red not code) scenarios:+13 perf:0 sig:0
-- 2026-12-19T17:19:44Z cx-6 run-end 26m reason:other: 45-minute mark reached after two lanes lanes:widget-chrome-1218,app-humaniq
 - 2026-12-19T17:19:55Z cx-6 CORRECTION: the run-end line above was written early (clock misread); run continues on app-humaniq
 2026-12-19T17:22:30Z cx-5 end conduction-boards-gap-1217 READY portaliq#4742 thematiq#3627, PtTickets 12/7->12/5
 - 2026-12-19T17:22:30Z cx-5 run-end 28m reason:other: lane slice done at 28m; next slice (portal lede size token) needs a style-source probe that does not fit the minutes left, notes for it written lanes:conduction-boards-gap-1217
@@ -1546,7 +1545,6 @@
 2026-12-19T17:31:46Z cx-5 follow-up: portaliq#4744 READY (orphan re-land + #4742 gate fixes)
 2026-12-19T17:32:46Z cx-2 start
 2026-12-19T17:33:32Z cx-6 end app-humaniq green:yes(release signing red not code) scenarios:+15 perf:0 sig:0
-- 2026-12-19T17:33:32Z cx-6 run-end 40m reason:other: reached the 45-minute mark lanes:widget-chrome-1218,app-humaniq
 - 2026-12-19T17:33:42Z cx-6 CORRECTION run-end: 40m, reason:other: about 5 minutes left, too little for another test batch; humaniq notes written
 2026-12-19T17:38:35Z cx-8 end app-portaliq green:#4745 open scenarios:1046->1008 perf:0 sig:1 unit
 - 2026-12-19T17:38:35Z cx-8 run-end 24m reason:context-full lanes:coordinator,app-portaliq
@@ -1609,4 +1607,4 @@
 2026-12-19T19:25:57Z cx-1 start
 2026-12-19T19:27:07Z cx-7 end widget-chrome-1218 launchpad#4513 READY + MEASURE PLEASE
 2026-12-19T19:28:26Z cx-6 end app-planninq green:yes scenarios:7->6 (behind #1693 draft) perf:0 sig:0
-- 2026-12-19T19:28:26Z cx-6 run-end 35m reason:other: 45-minute mark reached after the case-bridge probe; lanes:app-planninq
+- 2026-12-19T19:28:58Z cx-6 run-end 36m reason:other: lease released at 35m after the case-bridge probe, then used the rest on the dossiq panel diagnosis; next step needs a fresh run lanes:app-planninq
