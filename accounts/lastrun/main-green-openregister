@@ -1,1 +1,1 @@
-2026-12-19T07:26:13Z cx-5 no push: CI on #16438 (ef45f5af, cx-7 07:17Z) still running, a push would cancel it; next run reads its result
+2026-12-19T07:32:18Z cx-7 #16438 6ec4d6e9 psalm suppression moved to psalm.xml (after ef45f5af NC32/33 Override fatal fix)
