@@ -822,3 +822,4 @@
 2026-12-19T13:37:29Z rc-1 end app-keepiq green:yes scenarios:covered 729->719 perf:0 sig:0
 2026-12-19T13:35:49Z rc-7 end app-buildiq green:no (#2482 open, waits merge) scenarios:covered 766->642 uncovered perf:0 sig:0 units
 2026-12-19T13:39:35Z rc-7 end app-stackiq green:yes (rc-5, not re-checked) scenarios:covered 354->352 uncovered perf:0 sig:0 units
+2026-12-19T13:41:45Z rc-3 start
