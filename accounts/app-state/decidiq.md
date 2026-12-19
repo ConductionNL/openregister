@@ -144,3 +144,13 @@
 - Goal 3: smoke-tested decidiq#3104 (lazy registry) on NC35 + OR 2.2.0-dev: 29 manifest routes, same text as main, no new errors; ref-stack A/B neutral in time, bytes -15..-33%. PR body updated; READY line in queue (still a draft until the laptop flips it).
 - Other decidiq perf items in PERF-HANDOFF: en.js identity drop (done #2448), CnObjectSidebar async (already in src/App.vue), integration-init already lean. No open decidiq perf item left after #3104 merges.
 - Sandbox recipe that worked fast: OR from its GitHub release tarball (no composer), decidiq has no composer runtime deps; refstack.sh with a tar of /opt/nextcloud-35 took ~1 min.
+
+## 2026-12-19T22:5xZ cx-2
+- Goal 1: main green on 12d85fe9; no CONFLICTING PRs (#3105, #3103 clean; others blocked on checks only).
+- Goal 4 (SIG): 15 commits pushed onto decidiq#3105's branch feature/sig-units-decidiq-rn3-1219 (head 3a611dd, non-draft, into feature/refactoring; I did not merge). gate-122 ratchet vs 1c65506: 0 findings over 35 changed units. Full unit suite 6761 OK (+1 evaluation-summary defaults test, mutation caught).
+  - Duplication: new trait lib/Migration/CopiesRenamedRows (uses ReadsLegacyRows) now holds the copy loop MigrateCommitments, MigrateConfidentialityRecords and MigratePlanningCycles each carried (-458 lines); log words come from COPY_SUBJECT / COPY_ROW constants.
+  - Split: OpenApprovalGuard::stepsFromRunTasks (CCN 26), StepDownSchedule::lines, PublicMeetingRecords::meeting/decision/published, DecisionLifecycleService::emitConclusionIfDelegated (now DecisionConcludedEvent::fromEnvelope), ParticipationPublicationService::publishEvaluationResults, OriExportMapper::vote/readVote, DecidiqCommitteeStepNode::place, SubjectClearanceService::clearanceFor.
+  - psalm: @psalm-api (with reason) on OriExportMapper, ParticipationPublicationService, PublicMeetingRecords, StepDownSchedule; pruned only those files' stale baseline blocks (+BudgetVotingService, freed by the same tag). Error list vs base 158 -> 151, none new.
+  - phpmd: one @SuppressWarnings(PHPMD.StaticAccess) for the event's named constructor; no other new phpmd finding on touched files.
+  - Next units (CCN 15-16): ApprovalRouteCommandService::assertMayComplete, DecisionIntegrationService::getOutcomeEnvelope, GoverningDocumentConsolidationService::publicPayload, MotionLinkResolver::readMeetingLink, PublicationDigestSchedule::matching. Next dup clusters: Migration constructor/getName boilerplate (MigrateTheLastTwoDutchNames family), MinutesCorrectionController/VotingRecordController (43 lines), ProxyDelegationService/VotingRoundCloser (38).
+  - Sandbox: composer-local route took ~10 min cold here; sig report ~1 min.

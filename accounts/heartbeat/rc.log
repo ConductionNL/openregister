@@ -40,3 +40,7 @@
 2026-12-19T21:56:02Z rc-5 end perf-buildiq item already built, ticked
 2026-12-19T22:01:20Z rc-5 end app-shillinq green:yes scenarios:- perf:1 sig:0 PR 4061
 2026-12-19T22:15:46Z rc-8 start
+2026-12-19T22:42:37Z rc-8 end perf-opencatalogi items 1/3 PR 3804
+2026-12-19T22:42:54Z rc-8 start perf-portaliq
+2026-12-19T22:45:17Z rc-8 end perf-portaliq items 0/2 PR none (QUESTION queued)
+- 2026-12-19T22:46:26Z rc-8 run-end 30m reason:other: about 12 min left by the sandbox clock and every free lane (app-*, perf-pipelinq/planninq) needs a fresh app build and seed before any work; open perf items for them are TAKEN or [M]/[L] lanes:perf-opencatalogi,perf-portaliq

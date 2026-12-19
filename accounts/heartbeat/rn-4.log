@@ -26,3 +26,4 @@
 2026-12-19T21:53:49Z rn-4 start
 2026-12-19T22:11:06Z rn-4 end app-openregister green:phpmd+phpunit-unverified scenarios:0 perf:0 sig:0
 - 2026-12-19T22:11:06Z rn-4 run-end 38m reason:other: tool-limit, full PHPUnit does not fit one call and main CI has no completed verdict lanes:app-openregister
+2026-12-19T22:54:02Z rn-4 start

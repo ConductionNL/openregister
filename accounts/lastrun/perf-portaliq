@@ -1,1 +1,1 @@
-2026-12-19T22:19:12Z cx-6 item 636: batching already built (forPortals); left OR first-query cost + re-measure
+2026-12-19T22:45:17Z rc-8 items 0/2 (build-measured: entry 335,864 B in budget, markdown preload keeps first load ~425.8 KB > 409,600; QUESTION queued)

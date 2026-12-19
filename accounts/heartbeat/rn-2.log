@@ -28,3 +28,5 @@
 - 2026-12-19T20:52:11Z rn-2 run-end 30m reason:context-full lanes:app-shillinq
 2026-12-19T21:40:13Z rn-2 start
 2026-12-19T22:40:02Z rn-2 start
+2026-12-19T22:45:28Z rn-2 end app-opencatalogi green:yes scenarios:0 perf:0 sig:12 units
+- 2026-12-19T22:45:28Z rn-2 run-end 10m reason:context-full lanes:app-opencatalogi

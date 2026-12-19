@@ -86,3 +86,6 @@
 ## 2026-12-19T22:06Z rc-5 (sonnet)
 - Goal 3 (perf), not coverage: shillinq#4061 (non-draft, into feature/performance, branch feature/perf-shillinq-registry-lazy-rc5): src/registry.js loads 76 of 77 custom SFCs through lazyComponent; entry js/shillinq-main.js 5,337,297 B -> 2,532,832 B. vitest 3474 pass, 1 fail (vatReturnChecks.spec.js 'is a sidebar tab', a manifest fragment read, unrelated). Coverage goal 2 still with shillinq#4060's branch (see entries above). SIG not started.
 - Left in perf: the deepLinks manifest cache item (perf-K2, PHP, its PR was closed unmerged).
+
+## 2026-12-19T22:41:24Z dd-7 (perf-shillinq lane)
+- Goal 3: smoke + ref-stack A/B of shillinq#4061 (rc-5 lazy registry, non-draft into feature/performance): 65 routes clean, time neutral, requests +0..+8. Numbers in the PR body. Nothing else built.

@@ -492,3 +492,4 @@ perf-planninq	3	app-lanes/prompts/perf-items.md	LANE=perf-planninq REPO=planninq
 perf-shillinq	3	app-lanes/prompts/perf-items.md	LANE=perf-shillinq REPO=shillinq	any
 perf-stackiq	3	app-lanes/prompts/perf-items.md	LANE=perf-stackiq REPO=stackiq	any
 perf-versioniq	3	app-lanes/prompts/perf-items.md	LANE=perf-versioniq REPO=versioniq	any
+container-cache-ignore-error-1219	10	app-lanes/prompts/container-cache-ignore-error-1219.md	LANE=container-cache-ignore-error-1219	any
