@@ -15,3 +15,4 @@
 2026-12-19T14:41:56Z rn-2 end app-versioniq green:yes sig:floor passes
 2026-12-19T14:42:14Z rn-2 start app-thematiq
 2026-12-19T14:53:26Z rn-2 end app-thematiq green:yes scenarios:879->860 perf:0 sig:0
+- 2026-12-19T14:53:51Z rn-2 run-end 14m reason:other: versioniq goals met (floor passes on main); thematiq remaining scenarios need new tests, title matcher below useful precision, repeated tool-call refusals slowed the run lanes:app-versioniq,app-thematiq
