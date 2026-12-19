@@ -14,3 +14,5 @@
 2026-12-19T19:00:32Z rn-3 end app-larpinq green:yes scenarios:n/a perf:0 sig:~25 units
 - 2026-12-19T19:00:32Z rn-3 run-end 15m reason:other: stopped early, session budget spent on a long composer install; larpinq refactors pushed to #1401 lanes:app-larpinq
 2026-12-19T19:46:54Z rn-3 start
+2026-12-19T20:21:31Z rn-3 end app-shillinq green:yes scenarios:covered 2094->1995 perf:0 sig:0
+- 2026-12-19T20:21:31Z rn-3 run-end 40m reason:other: coverage batch pushed (shillinq#4060), context window large after 150+ tool calls; sonnet lane budget used lanes:app-shillinq
