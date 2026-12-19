@@ -46,3 +46,4 @@
 - Do not use git checkout -- <file> to undo a mutation: it also drops your uncommitted edits (cost me one redo). Reverse the sed instead.
 - Next owner: read CI on 5b785347 (Hydra Gates should pass now, Quality Report follows); if PHPUnit coverage-diff complains, add tests for FacadeToolInvoker/HermiqToolProvider paths. Goals 2-4 otherwise not started for hermiq.
 - 17:15Z rn-1 (PR watch): hermiq#2479 all green at 7557ec1 (phpmd/phpcs/psalm/phpstan, PHPUnit 7809/7809, Hydra gates incl. 122). Non-draft. Merge is the pool routine's. Goals 2-4 (coverage, perf, SIG) for hermiq not started.
+- 17:45Z rn-1: hermiq#2479 MERGED to main. Goal 1 (main green) is done once main's next CI run confirms it; check that run first. Goals 2-4 (coverage, performance, SIG) are next.
