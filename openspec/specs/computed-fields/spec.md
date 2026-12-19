@@ -314,6 +314,7 @@ One exception: a MATERIALISED calculation (`materialise: true`) that reads its o
 - **WHEN** dependency analysis runs
 - **THEN** no circular dependency MUST be detected
 - **AND** evaluation MUST proceed in topological order: `subtotaal` first, then `totaal`
+- @e2e exclude covered by tests/Unit/Service/Object/SaveObject/ComputedFieldCycleTest.php::testAChainIsEvaluatedInDependencyOrderNotDeclarationOrder (phpunit)
 
 ### Requirement: Performance and Caching
 Computed field evaluation MUST NOT significantly degrade API response times. For `evaluateOn: read` fields, the system SHOULD use Nextcloud's ICacheFactory to memoize computed values based on object data hash. For `evaluateOn: save` fields, no runtime evaluation cost exists since values are pre-computed. Template compilation MUST be cached within the request lifecycle to avoid redundant Twig parsing.
