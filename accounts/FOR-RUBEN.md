@@ -116,3 +116,18 @@ From accounts/build-blockers.md (lane build-blockers, pool rn-8, 2026-12-19T10:4
 - 2026-12-19T14:54:16Z pre-pool routine cov-newman-n1 trig_01EfjVSVonri7ngGjCmjkfHA ('cloud lane cov-newman-n1 :53 (opus, reine)', :53) still fires hourly and only logs HALTED (6 runs today 09:53Z-14:53Z). Pause it on its account to save tokens; nothing waits on it.
 - 2026-12-19T15:12:37Z DONE: pre-pool routine 'cloud unit lane U11 complexity :11 (opus)' trig_01TLW5ATbh9VDpDqbs2Tks1p (reine, :11) paused by its own halted run. [skip ci]
 - 2026-12-19T15:24:26Z DONE: pre-pool routine 'cloud unit lane U12 interfacing :23 (opus)' trig_01JAi2TRkn8nHSVjB36BCXHa (reine, :23) paused by its own halted run (answers the 2026-12-19T14:24:12Z COORDINATOR-QUEUE line). [skip ci]
+
+## hub-keepiq-passwork-finish-1219
+Two steps of the Passwork → keepiq move need your real Passwork; the lane cannot do them (no credentials, by design).
+
+**1.1 Recordings (keepiq `passwork-sync` 1.1, integriq `passwork-source` 1.2)**, about 20 minutes, on the laptop:
+1. In Passwork, make a throwaway test vault (not a Conduction one) with: one item with a `totp` custom field, one with a `password` custom field, tags, a nested folder, and one item with an attachment.
+2. Give the test account a throwaway master password. You write it in the fixture readme, so never reuse a real one.
+3. From a laptop session, ask for the recording lane: record master key options, user keys, vaults, folders, item search, items, batch, one attachment, plus one token-expired answer and one refresh answer. Fixtures go to `keepiq/tests/fixtures/passwork/` and `integriq/tests/fixtures/passwork/` with no real token. Then delete the test vault.
+
+**5.2 Pilot on cloud.conduction.nl** (after keepiq#2338 is merged and released):
+1. Keepiq → Administration → People and offboarding → Passwork sync → Manage connection in Integriq. Link the Passwork server and an API token of an account that sees the pilot vault.
+2. Add yourself under Sync owners.
+3. Save the Passwork master password as a secret in your own Keepiq vault.
+4. In the vault list toolbar: Sync Passwork → pick that secret → Open Passwork → map ONE Conduction vault to a team folder, Do not sync for the rest → Sync now.
+5. Compare the item and attachment counts in the report with Passwork, and open five items that have attachments. Paste the counts (numbers only, no names) in COORDINATOR-QUEUE.md and a worker ticks 5.2.
