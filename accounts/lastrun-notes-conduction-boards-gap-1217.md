@@ -42,3 +42,6 @@ Fresh full table (sandbox, TAG=latest, design-system#1573 branch, every signed-i
 commonground footer: thematiq#3605 + portaliq#4725 fix the 'card: Contact' header style on 7 boards. Remaining on it: the footer grid (board columns 1.4fr 1fr 1fr 1fr, gap 40 inside 1212; live title x 566 vs 501.5) in portaliq's designed footer; commonground pageHeader rows need an image with thematiq#3600 before they can be judged.
 Overlay recipe: docker cp the image's own css file out, patch it, cp back + chown www-data (the image's css differs from main; do not copy main's file over).
 NEXT: footer grid (portaliq), LpToday news card / Mijn taken inset / hero (cx-7's list), PqCustomer, commonground-PtTickets elements.
+
+## rn-6, 2026-12-19T11:09:55Z
+Draft portaliq#4726: designed footer grid 2fr/48px -> 1.4fr/40px (board columns 1.4fr 1fr 1fr 1fr, gap 40). Not measured (no stack started this run, short run); mark ready after a compdiff rerun shows the footer title x moving 566 -> ~501 on commonground. stylelint/prettier need npm ci in portaliq (not installed in the sandbox clone).

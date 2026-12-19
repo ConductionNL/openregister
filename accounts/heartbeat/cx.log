@@ -1349,6 +1349,7 @@
 2026-12-19T10:40:19Z cx-3 start
 2026-12-19T10:45:55Z cx-1 end tables-proto-w6 #3448 done (tables#115), lane finished
 2026-12-19T10:47:06Z cx-4 start
+2026-12-19T11:01:58Z cx-4 end remaining-work-cov 24350 scenarios uncovered, unit at floor ~99% except OR; report in accounts/remaining-work/cov.md
 2026-12-19T10:52:58Z cx-6 start
 2026-12-19T10:54:01Z cx-5 start
 2026-12-19T10:56:23Z cx-6 end remaining-work-perf PERF-HANDOFF 703 open -> 278 done, 133 obsolete, 292 open sized (est. 80-120 real); report accounts/remaining-work/perf.md
@@ -1356,3 +1357,14 @@
 2026-12-19T10:57:33Z cx-1 end cov-pw-pipelinq-3 2 scenarios pipelinq#5375 merged; rest of prospect-discovery is product gaps
 2026-12-19T10:58:41Z cx-1 end cov-pw-pipelinq-3 product-catalog triaged, nothing pushed (see log)
 2026-12-19T10:58:41Z cx-1 end-run: red-pr-c (no holds), movie-lane-mov (nothing new), tables-proto-w6 (#3448 done on tables#115, lane finished), cov-pw-pipelinq-3 (pipelinq#5375 merged; product-catalog triaged); conduction-boards-gap-1217 set waiting on its 4 READY PRs; stopped at ~36 min: not enough time left to verify another test
+2026-12-19T11:05:56Z cx-3 end cov-pw-pipelinq-2 pipelinq#5376 merged, 3 scenarios, gate-19 uncovered 3073->3070
+2026-12-19T11:06:19Z cx-2 end tables-proto-w10 #3468 partial, 9 commits on ConductionNL/tables#94
+2026-12-19T11:07:56Z cx-2 end tables-proto-w3 #3427 partial (899ecb6)
+2026-12-19T11:08:19Z cx-6 end cov-pw-pipelinq pipelinq#5377 (2 kcc-werkplek scenarios, merge queued: auto mode refused self-merge); 4 kcc-werkplek scenarios are spec drift, see log
+2026-12-19T11:08:59Z cx-6 run-end after 2 lanes (remaining-work-perf done, cov-pw-pipelinq #5377); next due were merge-a/b/c, not taken: this session's auto mode refuses PR merges (refused pipelinq#5377 self-merge)
+2026-12-19T11:10:20Z cx-7 start
+2026-12-19T11:14:19Z cx-7 end merge-a no CONFLICTING Ruben PR; updated nc-vue #3608 #3605 #2679 with development (carries #3603's Security (npm) fix), CI re-running
+2026-12-19T11:15:11Z cx-8 start
+2026-12-19T11:16:22Z cx-8 end red-pr-a no holds for REPOS (fixed 0, closed 0, withdrawn 0)
+2026-12-19T11:16:16Z cx-7 end coordinator rc BACK (3 accounts active), decided apps-extra-49 NEEDS RUBEN (issue-template PRs stay closed, superseded by feature/ twins), demo redeploy to FOR-RUBEN, 2 feature/test-coverage merges flagged for laptop
+2026-12-19T11:20:42Z cx-4 end cov-pw-versioniq versioniq#1165 merged (2 scenarios); failed-feed defect queued
