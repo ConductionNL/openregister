@@ -1,1 +1,1 @@
-2026-12-18T14:39:31Z rc-6 +4 buildiq schema-designer scenarios total (relations x2, a11y labels x2) on feature/test-coverage, mutation-checked; remaining: page-designer validator-debounce
+2026-12-19T06:04:36Z rc-4 1 scenario (validator-debounce) pushed f9ef26b; left duplicate-slug (spec drift)
