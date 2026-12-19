@@ -54,7 +54,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Rbac;
 
 use OCA\OpenRegister\Kernel\Contracts\AdministratorCheck;
-use DateTime;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\AuditTrail\AuditedChange;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -123,6 +122,20 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	private readonly OwnershipChildReader $children;
 
 	/**
+	 * Tells the previous owner that a record changed hands.
+	 *
+	 * @var OwnershipHandoverNotifier
+	 */
+	private readonly OwnershipHandoverNotifier $notifier;
+
+	/**
+	 * Writes and audits a record's owning group.
+	 *
+	 * @var OwnerGroupWriter
+	 */
+	private readonly OwnerGroupWriter $ownerGroups;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param OwnershipGuards  $guards  The acting user, who may name an owning group, and the permission rules.
@@ -137,6 +150,8 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 		private readonly OwnershipLog $log,
 	) {
 		$this->children = new OwnershipChildReader(sources: $sources, log: $log);
+		$this->ownerGroups = new OwnerGroupWriter(sources: $sources, writers: $writers, log: $log);
+		$this->notifier = new OwnershipHandoverNotifier(guards: $guards, sources: $sources, writers: $writers, log: $log);
 	}//end __construct()
 
 	/**
@@ -700,100 +715,8 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 		$object = $record->object;
 		$this->requireMayNameOwnerGroup(object: $object, group: $group);
 
-		$this->requireKnownGroup(group: $group);
-
-		// Read-modify-write ONE key, exactly as the scope is written: an action
-		// override or a scope in the same block must survive this.
-		$block = ($object->getAuthorization() ?? []);
-		$before = $this->groupNameOf(value: ($block[ObjectScopeResolver::OWNER_GROUP_KEY] ?? null));
-
-		$block = $this->withOwnerGroup(block: $block, group: $group);
-		$this->writeAuthorization(record: $record, block: $block);
-
-		$this->log->grantAuditor?->recordOwnerGroup(
-			object: $object,
-			before: $before,
-			after: $this->groupNameOf(value: ($block[ObjectScopeResolver::OWNER_GROUP_KEY] ?? null))
-		);
-
-		return $block;
+		return $this->ownerGroups->write(record: $record, group: $group);
 	}//end setOwnerGroupFor()
-
-	/**
-	 * Write a record's authorization block to its table and onto the loaded object.
-	 *
-	 * @param OwnedRecord          $record The record.
-	 * @param array<string, mixed> $block  The whole authorization block.
-	 *
-	 * @return void
-	 */
-	private function writeAuthorization(OwnedRecord $record, array $block): void {
-		$this->writers->authorizationWriter->writeAuthorizationBlock(
-			table: new RegisterSchema(register: $record->register, schema: $record->schema),
-			assignment: new AuthorizationAssignment(objectUuid: (string)$record->object->getUuid(), block: $block)
-		);
-
-		$record->object->setAuthorization($block);
-	}//end writeAuthorization()
-
-	/**
-	 * Refuse an owning group that does not exist; null or '' clears and passes.
-	 *
-	 * @param string|null $group The group, or null/'' to clear.
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidArgumentException When a named group does not exist.
-	 */
-	private function requireKnownGroup(?string $group): void {
-		if ($this->namesAGroup(group: $group) === true && $this->sources->directory->groupManager->groupExists($group) === false) {
-			throw new InvalidArgumentException('No such group: ' . $group);
-		}
-	}//end requireKnownGroup()
-
-	/**
-	 * Whether an owning-group argument names a group (rather than clearing it).
-	 *
-	 * @param string|null $group The argument.
-	 *
-	 * @return bool True for a non-empty string.
-	 */
-	private function namesAGroup(?string $group): bool {
-		return ($group !== null && $group !== '');
-	}//end namesAGroup()
-
-	/**
-	 * The authorization block with the owning group set, or removed for null/''.
-	 *
-	 * @param array<string, mixed> $block The block.
-	 * @param string|null $group The group, or null/'' to clear.
-	 *
-	 * @return array<string, mixed> The block.
-	 */
-	private function withOwnerGroup(array $block, ?string $group): array {
-		if ($this->namesAGroup(group: $group) === false) {
-			unset($block[ObjectScopeResolver::OWNER_GROUP_KEY]);
-			return $block;
-		}
-
-		$block[ObjectScopeResolver::OWNER_GROUP_KEY] = $group;
-		return $block;
-	}//end withOwnerGroup()
-
-	/**
-	 * The group name an authorization block holds, or null for none.
-	 *
-	 * @param mixed $value The stored `ownerGroup` value.
-	 *
-	 * @return string|null The group id.
-	 */
-	private function groupNameOf(mixed $value): ?string {
-		if (is_string($value) === true && trim($value) !== '') {
-			return trim($value);
-		}
-
-		return null;
-	}//end groupNameOf()
 
 	/**
 	 * Move one record to a new owner, record it, announce it, and carry it down.
@@ -878,7 +801,7 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	private function handOver(OwnedRecord $record, OwnershipHandover $handover): array {
 		$this->writeAndAuditOwner(record: $record, newOwner: $handover->newOwner);
 
-		$this->notifyPreviousOwner(record: $record, newOwner: $handover->newOwner);
+		$this->notifier->notifyPreviousOwner(record: $record, newOwner: $handover->newOwner);
 
 		if ($handover->cascade === true && $record->depth < self::MAX_CASCADE_DEPTH) {
 			return $this->cascadeToChildren(parent: $record, handover: $handover);
@@ -1031,107 +954,6 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 			context: array_merge(['file' => __FILE__, 'line' => __LINE__], $context)
 		);
 	}//end warn()
-
-	/**
-	 * Tell the previous owner that their record changed hands.
-	 *
-	 * Fail-soft. A notification that could not be delivered must not undo a
-	 * transfer that is already written and recorded; the audit entry is the
-	 * durable record, the notification is the courtesy.
-	 *
-	 * Nobody is told when there was no previous owner, when the record was held
-	 * by the system, or when the previous owner is the one who took it.
-	 *
-	 * @param OwnedRecord $record The record, with who held it.
-	 * @param string $newOwner Who holds it now.
-	 *
-	 * @return void
-	 */
-	private function notifyPreviousOwner(OwnedRecord $record, string $newOwner): void {
-		if ($this->shouldNotify(previousOwner: $record->previousOwner, newOwner: $newOwner) === false) {
-			return;
-		}
-
-		try {
-			$this->sendHandoverNotification(record: $record, newOwner: $newOwner);
-		} catch (Throwable $e) {
-			$this->logNotificationFailure(object: $record->object, error: $e);
-		}
-	}//end notifyPreviousOwner()
-
-	/**
-	 * Log a handover notification that could not be sent; the handover itself stands.
-	 *
-	 * @param ObjectEntity $object The record that changed hands.
-	 * @param Throwable    $error  Why the notification failed.
-	 *
-	 * @return void
-	 */
-	private function logNotificationFailure(ObjectEntity $object, Throwable $error): void {
-		$this->log->logger->warning(
-			message: '[ObjectOwnershipService] Could not tell the previous owner about a handover',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'uuid' => $object->getUuid(),
-				'error' => $error->getMessage(),
-			]
-		);
-	}//end logNotificationFailure()
-
-	/**
-	 * Send the previous owner the handover notification.
-	 *
-	 * @param OwnedRecord $record   The record, with who held it; the previous owner is known to be set.
-	 * @param string      $newOwner Who holds it now.
-	 *
-	 * @return void
-	 */
-	private function sendHandoverNotification(OwnedRecord $record, string $newOwner): void {
-		$object = $record->object;
-		$notification = $this->writers->notificationManager->createNotification();
-		$notification->setApp('openregister');
-		$notification->setUser((string)$record->previousOwner);
-		$notification->setDateTime(new DateTime());
-		$notification->setObject('object', (string)$object->getUuid());
-		$notification->setSubject(self::NOTIFICATION_SUBJECT, $this->handoverSubject(record: $record, newOwner: $newOwner));
-		$this->writers->notificationManager->notify($notification);
-	}//end sendHandoverNotification()
-
-	/**
-	 * The parameters of the handover notification's subject.
-	 *
-	 * @param OwnedRecord $record   The record, with who held it.
-	 * @param string      $newOwner Who holds it now.
-	 *
-	 * @return array<string, string|null>
-	 */
-	private function handoverSubject(OwnedRecord $record, string $newOwner): array {
-		$object = $record->object;
-		return [
-			'objectTitle' => ($object->getName() ?? (string)$object->getUuid()),
-			'objectUuid' => (string)$object->getUuid(),
-			'previousOwner' => $record->previousOwner,
-			'newOwner' => $newOwner,
-			'actor' => ($this->callerUid() ?? $newOwner),
-		];
-	}//end handoverSubject()
-
-	/**
-	 * Whether a previous owner exists, differs from the new one, and is still a user.
-	 *
-	 * @param string|null $previousOwner The previous owner.
-	 * @param string $newOwner The new owner.
-	 *
-	 * @return bool True when the previous owner should be told.
-	 */
-	private function shouldNotify(?string $previousOwner, string $newOwner): bool {
-		if ($previousOwner === null || $previousOwner === '' || $previousOwner === $newOwner) {
-			return false;
-		}
-
-		return $this->sources->directory->userManager->userExists($previousOwner);
-	}//end shouldNotify()
 
 	/**
 	 * Whether the rules admit this caller to edit this record.
