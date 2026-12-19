@@ -685,12 +685,14 @@ per restored dependant naming the root.
 - **GIVEN** the same delete, after which a colleague set the second quote's `lead` to another lead
 - **WHEN** the manager restores "Acme renewal"
 - **THEN** the second quote keeps the colleague's value and the response lists it under `skipped.changed`
+- @e2e exclude covered by tests/Unit/Service/Deletion/CascadeRestoreServiceTest.php::testAReferenceSetToAnotherValueSinceIsChangedAndLeftAlone and tests/Unit/Controller/DeletedControllerCascadeRestoreTest.php::testARestoreReportsTheCascadeCountsAndRecordsEveryDependant (phpunit)
 
 #### Scenario: one object the caller may not restore stops the act
 
 - **GIVEN** a cascade that took an activity in a schema where the manager has no `update`
 - **WHEN** the manager restores the lead
 - **THEN** the response is 403 naming one object in that schema, and nothing is restored
+- @e2e exclude covered by tests/Unit/Controller/DeletedControllerCascadeRestoreTest.php::testAForbiddenDependantAnswers403AndRecordsNothing and tests/Unit/Service/Deletion/CascadeRestoreServiceTest.php::testAnObjectTheCallerMayNotUpdateIsForbiddenAndNeverNamed (phpunit)
 
 ### Requirement: The restore can be previewed
 

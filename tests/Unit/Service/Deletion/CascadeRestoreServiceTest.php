@@ -321,6 +321,9 @@ final class CascadeRestoreServiceTest extends TestCase {
 		self::assertSame(self::ROOT, $item->relink->relinkTo);
 	}//end testAClearedSingleReferenceStillNullIsRelinkedToTheRoot()
 
+	/**
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-a-restore-brings-back-what-the-delete-cascaded-as-one-act
+	 */
 	public function testAReferenceSetToAnotherValueSinceIsChangedAndLeftAlone(): void {
 		$this->given(rows: [self::setNullRow(uuid: 'quote-2')], objects: [self::object(uuid: 'quote-2', schema: 3, data: ['lead' => 'other-lead'])]);
 
@@ -449,6 +452,9 @@ final class CascadeRestoreServiceTest extends TestCase {
 		self::assertSame('4', $item->subject->schema);
 	}//end testAnObjectWhoseSchemaNoLongerResolvesIsNamedByItsSchemaId()
 
+	/**
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-a-restore-brings-back-what-the-delete-cascaded-as-one-act
+	 */
 	public function testAnObjectTheCallerMayNotUpdateIsForbiddenAndNeverNamed(): void {
 		$this->noUpdate['act-secret'] = true;
 		$this->given(
