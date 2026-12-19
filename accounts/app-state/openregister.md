@@ -127,3 +127,12 @@ Not done this run: goal 1 (main CI on 9e8158c3 never started its jobs in 40 minu
 Goal 1 on main f7cbed963, run locally in a fresh clone (main CI is cancelled or queued; last non-cancelled ci.yml run is 18 Dec): psalm, phpstan, phpcs and composer audit all clean. Left locally: phpmd (940 structural findings, goal 4) and the full PHPUnit suite (87347 tests, needs shards; one call is not enough).
 Object write budget job (not blocking) failed on f7cbed96: p95 minus floor 307ms vs 50ms with 30 samples, one 583ms outlier. Noisy, a perf matter.
 No pushes. COMPOSER_ALLOW_SUPERUSER=1 is needed for composer scripts; composer psalm about 170s.
+
+## 2026-12-19T22:55Z rc-3 (sonnet)
+Goal 1: main CI run 50544010495 on f7cbed96 still in progress at 22:41Z (no red job yet); the Object write budget and Container image/Provenance jobs failed on infra/noise (see rn-4 note). No pushes to main.
+Goal 2: 8 commits onto #16469 (feature/cov-app-openregister-1219-cx4 @ 9df2a82c), all flow-engine scenarios, every @spec anchor passes check_spec_anchors.py, Flow (4121) and Rules (453) unit dirs green, three mutation checks:
+- New tests: FlowRunAttributionTest (manual run is never the owner's; runAs+triggeredBy on manual/event/schedule), FlowRunServiceTest (answer wakes the run; nudge is no answer), FlowTriggerValidatorTest (ghost runAs names the user; ungranted refusal names both parties; self-named trigger never touches the grant store).
+- Anchored existing strong tests + spec markers: run outcome (End step / oversight stop), tag step (no update, no loop), consent parking (parks, resumes), step condition skip/drop/no-mode, step retry on the third try, run authorization + invitations, rule inventory scope, rule ceiling.
+- ~25 flow-engine scenarios closed. Method that works: list open scenarios (no @e2e line) with a small script, grep tests for the topic, most already have a strong test that only lacks `@spec ...#scenario-<slug>` and the `- @e2e exclude ... asserted by phpunit:` line under the scenario.
+- All non-migration lib classes are referenced by a test (the 211 'untested' ones are Migration and FieldTypes constants, the latter covered by EntityFieldTypesTest).
+- Left in flow-engine open list: 543/549/556/581/613 (UI), 1284 audited switch-off, 1302 did-not-fire-says-why, 1350 trial before save, 1413/1418 step history, 1526/1563 admin restrictions, 1875, 1908 named-condition cycle, 1922, 1982 calendar, 2027/2034/2040 BPMN, 2069-2084 JSON pane, 2362-2375 code step (needs runner).
