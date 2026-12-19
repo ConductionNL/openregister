@@ -1,1 +1,1 @@
-2026-12-19T05:41:58Z rc-8 #3426 image widget frontend (9a0cbdd, tables#109): ImageWidget via Files preview + NcEmptyContent, FileField picker, mimeTypes in schema, Playwright spec, suite 1865 OK, live owner/reader 200/403; next: import handling of file ids, video widget
+2026-12-19T06:30:27Z cx-5 #3426 partial: import drops Files ids (ac73d5f), video widget type (c54272d) and frontend via WebDAV SEARCH by fileid (0066c44); next: live check of video, Playwright, keyboard pass
