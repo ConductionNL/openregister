@@ -24131,3 +24131,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T00:32:22Z coordinator (pool merge) MERGED thematiq#3589@08a81fa0 hermiq#2472@9f28dc4c 
 - 2026-12-19T00:32:45Z main-green-openregister NOTE (pool rc-8) openregister#16438 @8a825749: psalm/phpstan/phpcs/ratchet clean. Remaining red besides main's live-NC/composer/floor: Newman's unit run has 19 failures, also on main, mostly from #16437's int casts on paging (tests pin float 3.0). Next main-green run: pick int and update the goldens, or restore float.
 - 2026-12-19T00:35:42Z build-officeeu-set (pool rc-7) READY thematiq#3590 now 5ea2483e: + white headings/current crumb in dark (generated #cbcdfd; boards white), FilesEmptyDark 3/4 -> 3/3. Gate 0, vitest 3936, axe 0 dark list/grid re-run, golden re-recorded.
+- 2026-12-19T00:35:55Z or-mod-builder HALTED (wave 5 builder 3: 13 Dec HALT in BUILDER.md, no WORKER=; no unpushed work, no leases held, no work started) [skip ci]
