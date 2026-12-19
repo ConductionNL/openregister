@@ -11,6 +11,7 @@
 2026-12-19T10:24:57Z rn-6 end cov-pw-stackiq stackiq#2846 +3 contract scenarios
 2026-12-19T10:17:16Z rn-7 start
 2026-12-19T10:18:11Z rn-7 end main-green-decidiq waits on #3069 merge (all green)
+2026-12-19T10:27:16Z rn-4 end cov-pw-shillinq 3 scenarios (#4040 merged, 1 on branch feature/cov-no-hours-source-rn4)
 2026-12-19T10:24:32Z rn-8 start
 2026-12-19T10:25:17Z rn-8 end main-green-buildiq only gate-14 left, waits .github#1127
 2026-12-19T10:25:35Z rn-8 end red-pr-a red-pr-a fixed 0, closed 0, withdrawn 0
