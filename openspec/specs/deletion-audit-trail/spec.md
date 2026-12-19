@@ -599,6 +599,7 @@ actor.
 - **GIVEN** the same object
 - **WHEN** a user reads it through the normal object path
 - **THEN** the refusal states that it is deleted and names the destroyable-from date
+- @e2e exclude covered by tests/Unit/Service/Deletion/DeletionWindowServiceTest.php::testTheRefusalSaysWhereTheObjectWent and tests/Unit/Controller/ObjectsControllerDeletedRefusalScopeTest.php::testATrashedObjectInScopeGetsTheWindowRefusal (phpunit)
 
 ### Requirement: Destruction is a named right and a recorded act (REQ-DWD-002)
 

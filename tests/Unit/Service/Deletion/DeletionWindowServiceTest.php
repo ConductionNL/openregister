@@ -148,6 +148,9 @@ final class DeletionWindowServiceTest extends TestCase {
 		self::assertSame(DeletionWindow::SOURCE_INSTANCE, $window->source());
 	}//end testALegacyRowWithoutAWindowStillGetsOne()
 
+	/**
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-the-recovery-window-is-published-not-only-computed-req-dwd-001
+	 */
 	public function testTheRefusalSaysWhereTheObjectWent(): void {
 		$deletedAt = new DateTimeImmutable('2026-03-19T09:00:00+00:00');
 		$service = $this->service(2592000000);

@@ -161,6 +161,9 @@ class ObjectsControllerDeletedRefusalScopeTest extends TestCase {
 		$this->assertArrayNotHasKey('deleted', $response->getData());
 	}
 
+	/**
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-the-recovery-window-is-published-not-only-computed-req-dwd-001
+	 */
 	public function testATrashedObjectInScopeGetsTheWindowRefusal(): void {
 		// The caller may read it, it is in the trash: the 404 says so, with the window.
 		$deleted = new \OCA\OpenRegister\Db\ObjectEntity();
