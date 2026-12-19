@@ -584,16 +584,19 @@ Every `read` audit entry written by `ReadHistoryService::registerAuditRead()` SH
 - **GIVEN** the rule above and users `alice` and `bob` in different departments
 - **WHEN** each opens a melding of their own department
 - **THEN** both `read` entries carry the same `ruleDigest`
+- @e2e exclude covered by tests/Unit/Service/Audit/ReadRuleResolverTest.php::testTheDigestDoesNotDependOnTheReader (phpunit)
 
 #### Scenario: Different rules give different digests
 - **GIVEN** schemas `melding` and `dossier` with different read rules
 - **WHEN** one user opens an object of each
 - **THEN** the two `read` entries carry different `ruleDigest` values
+- @e2e exclude covered by tests/Unit/Service/Audit/ReadRuleResolverTest.php::testDifferentRulesGiveDifferentDigests (phpunit)
 
 #### Scenario: A read no rule mediated records no digest
 - **GIVEN** an administrator opens a melding
 - **WHEN** the `read` entry is written
 - **THEN** its `ruleDigest` and `ruleVersion` are `null`
+- @e2e exclude covered by tests/Unit/Service/Audit/ReadRuleResolverTest.php::testAnAdministratorsReadNamesNoRule (phpunit)
 
 #### Scenario: An auditor proves which rule was in force
 - **GIVEN** a `read` entry with `ruleDigest` D and `ruleVersion` V
