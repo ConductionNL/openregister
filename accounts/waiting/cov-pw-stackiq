@@ -1,1 +1,1 @@
-2026-12-17T16:39:44Z jc-3 re-read measure-2026-12-16: stackiq top uncovered specs (view-enrichment-api 36, deelnames-gebruik 32, vendor-visibility-rbac 21, shared-organisation 20) are API/RBAC-level, not Playwright; no stack built, no test added. Next worker: Newman/phpunit lane or a UI spec from the tail (architecture-views-editor 5, features-roadmap 5, fe-shell-navigation 4)
+2026-12-19T06:04:47Z after stackiq#2843: remaining stackiq UI scenarios thin (filter-row select in custom report dialog; rest API-level, Newman/phpunit)
