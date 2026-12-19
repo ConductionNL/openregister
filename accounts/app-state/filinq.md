@@ -1,0 +1,16 @@
+# filinq app state (app-filinq lane)
+
+## 2026-12-19T12:52:25Z cx-1
+Goal 1, main green (latest full run: the 19 Dec 03:22Z schedule run 50437175363):
+- PHPUnit stable32/33: openregister failed to enable because of #[\Override] on sendRequest. Fixed on openregister main (6ec4d6e97, 07:32Z).
+- Hydra gate-123 floor (independence/entanglement -> none): .github#1116, merged 06:11Z.
+- Playwright cancelled / axe absent: the tour fix filinq#2946 merged 10:44Z.
+- Newman: [budget] only. filinq#2947 (feature/fix-main-green-filinq-2026121912, non-draft, to main): consent-flow, document-tools, final-flow and batch-lifecycle now sign in with app passwords. Locally they were about 3x faster, with 0 failures.
+- Still red after #2947, needs work: made-up-id error paths in reach-write, about 140-180 ms in CI. PUT/DELETE have no exception and POST sits just over its 150 ms exception. The cause is OpenRegister scanning every magic table for an unknown id, so the fix belongs in OpenRegister, not here. Also over budget: core POST /ocs/v2.php/cloud/users (about 700 ms against a 600 ms exception), app POST api/anonymization/batch/folder (705 ms), filinq-api.postman_collection POST api/consents and api/policy/*, and api/health (291 ms).
+- Push CI on main (CI workflow): fully green at 86045323.
+
+Goal 2, coverage: filinq#2948 (feature/cov-consent-management-1219 -> feature/test-coverage). It marks 42 scenarios @e2e exclude, each citing a PHPUnit or Newman test I ran green and checked with a mutation. Uncovered went from 720 to 678. Specs done: consent-management, batch-anonymization, pdf-conversion (backend part). NOT merged: auto mode blocked my merge into feature/test-coverage, so it waits for a merge.
+- Spec/code gaps found: consent-management "Prohibition rejection reverses the PATCH" and "Generic exception preserves the PATCH". The listener has no reversal or notification.
+- Weak tests: EmlPdfAssemblyServiceTest only asserts %PDF output. Add content assertions, then mark the 15 EML assembly scenarios of pdf-conversion.
+- Next specs by uncovered count: anonymization 68, document-creatie-sjablonen 34, template-management 29, document-signing 27, document-register 26, filinq-mcp-surface 25.
+- Tools: hydra check_e2e_coverage.py --mode report lists the uncovered scenarios. Dev vendor: ~/st/bin/composer-cloud.sh works.
