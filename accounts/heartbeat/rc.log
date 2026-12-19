@@ -819,3 +819,4 @@
 2026-12-19T13:21:14Z rc-5 start app-filinq
 2026-12-19T13:25:53Z rc-5 end app-filinq green:n/a scenarios:covered 720->716 (+42 waiting in #2948) perf:0 sig:0
 2026-12-19T13:27:07Z rc-1 start
+2026-12-19T13:37:29Z rc-1 end app-keepiq green:yes scenarios:covered 729->719 perf:0 sig:0
