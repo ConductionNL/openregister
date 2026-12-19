@@ -174,6 +174,8 @@ class TaggingHandlerAnonymousCreateTest extends TestCase {
 	 * Any other label, and a bare prefix, are not created as the file account.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/file-actions/spec.md#requirement-an-anonymous-write-creates-only-allow-listed-tags-as-the-file-account-req-faat-001
 	 */
 	public function testAnAnonymousCallerCannotMintAnotherTag(): void {
 		$handler = $this->handler(user: null);
@@ -187,6 +189,8 @@ class TaggingHandlerAnonymousCreateTest extends TestCase {
 	 * A signed-in caller creates with their own rights.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/file-actions/spec.md#requirement-an-anonymous-write-creates-only-allow-listed-tags-as-the-file-account-req-faat-001
 	 */
 	public function testASignedInCallerIsUnchanged(): void {
 		$handler = $this->handler(user: $this->user(uid: 'sanne'));

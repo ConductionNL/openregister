@@ -57,6 +57,7 @@ user task and belongs to that node type and its consumers.
 - **GIVEN** any valid decision-table step and any item its table accepts
 - **WHEN** the step fires twice over an identical item
 - **THEN** both firings MUST produce identical records
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/DecisionTableNodeTest.php::testTheSameItemDecidesTheSameWayTwice (phpunit)
 
 ### Requirement: The table travels inline and is pinned with the flow
 

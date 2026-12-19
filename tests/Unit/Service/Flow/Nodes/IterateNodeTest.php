@@ -214,6 +214,8 @@ class IterateNodeTest extends TestCase {
 	 * Every body step runs, in the declared order.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-iteration/spec.md#requirement-a-loop-is-a-declared-region-not-a-drawn-cycle
 	 */
 	public function testTheWholeBodyChainRunsInOrder(): void {
 		$order = [];

@@ -144,6 +144,8 @@ class RuleInventoryServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-every-rule-that-can-act-on-a-schema-is-listed-in-evaluation-order-req-reo-001
 	 */
 	public function testARemovedAnnotationLeavesTheInventory(): void {
 		$service = $this->service();

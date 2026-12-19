@@ -1397,11 +1397,13 @@ When a write has no Nextcloud user (a token-authorised anonymous caller), openre
 - **GIVEN** a caller without a Nextcloud user
 - **WHEN** a write asks for the new tag `confidential`, or for the bare prefix `portaliq-form-field:`
 - **THEN** openregister does not create it as the file account
+- @e2e exclude covered by tests/Unit/Service/File/TaggingHandlerAnonymousCreateTest.php::testAnAnonymousCallerCannotMintAnotherTag (phpunit)
 
 #### Scenario: A signed-in caller is unchanged
 - **GIVEN** a signed-in user
 - **WHEN** a write asks for a new `portaliq-form-field:photo` tag
 - **THEN** Nextcloud decides with that user's own rights
+- @e2e exclude covered by tests/Unit/Service/File/TaggingHandlerAnonymousCreateTest.php::testASignedInCallerIsUnchanged (phpunit)
 
 ### Requirement: Adding a file to an object dispatches an event (REQ-OFAE-001)
 

@@ -56,6 +56,7 @@ not out-rank the recipient's own settings.
 - **WHEN** it executes with three items
 - **THEN** it MUST return the three items unchanged for downstream steps —
   sending is a side effect, not a transformation
+- @e2e exclude covered by tests/Unit/Service/Flow/SendMessagingNodesTest.php::testItemsFlowThroughUnchanged (phpunit)
 
 ### Requirement: Flow sends are attributed, logged and bounded
 

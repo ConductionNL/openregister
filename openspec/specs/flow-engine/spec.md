@@ -1276,6 +1276,7 @@ switch SHALL be recorded in the audit trail with the actor.
 - **GIVEN** the same schema with the lifecycle condition removed and saved
 - **WHEN** the inventory is read again
 - **THEN** three entries are returned and the condition is absent
+- @e2e exclude covered by tests/Unit/Service/Rules/RuleInventoryServiceTest.php::testARemovedAnnotationLeavesTheInventory (phpunit)
 
 #### Scenario: switching a rule off is an audited act
 
@@ -1455,6 +1456,7 @@ tag only when that tag has no colour.
 - **GIVEN** a tag "Large deal" an administrator coloured `2d7b3f`
 - **WHEN** a flow's step adds "Large deal" with colour `d94c3d`
 - **THEN** the tag keeps colour `2d7b3f`
+- @e2e exclude covered by tests/Unit/Files/Service/File/TaggingHandlerTest.php::testAnAdministratorsColourIsKept (phpunit)
 
 ### Requirement: An object trigger can start a flow on a state change
 
@@ -2104,6 +2106,7 @@ when it cannot reach what it needs to decide.
 - **GIVEN** the flow's owner, holding only the seeded `flow.run` right
 - **WHEN** they run it
 - **THEN** it runs
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowRunAuthorizationTest.php::testTheOwnerMayRunTheirOwnFlow (phpunit)
 
 #### Scenario: the editing right alone does not run somebody else's flow
 
@@ -2117,6 +2120,7 @@ when it cannot reach what it needs to decide.
 - **GIVEN** an imported flow that nobody has adopted
 - **WHEN** an administrator runs it
 - **THEN** the run is refused, naming the missing owner
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowRunAuthorizationTest.php::testAnUnownedFlowIsRefusedToEveryone (phpunit)
 
 ### Requirement: A declaration says which store it governs (REQ-FRH-002)
 

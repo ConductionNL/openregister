@@ -20,6 +20,7 @@ items land on the place that holds the token.
 - **GIVEN** a split to two branches from one seed item
 - **WHEN** each branch runs
 - **THEN** each receives the seed item, not the other branch's output
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowMergeTest.php::testParallelBranchesDoNotSeeEachOther (phpunit)
 
 #### Scenario: A join reads every branch
 

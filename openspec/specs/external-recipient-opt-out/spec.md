@@ -88,6 +88,7 @@ OpenRegister MUST ship a public `UnsubscribeHeaders` service that sets `List-Uns
 - **GIVEN** a message that exposes the underlying mail object
 - **WHEN** a caller applies integriq's material with one-click URL `https://nc.example/u/abc`
 - **THEN** the message has `List-Unsubscribe: <https://nc.example/u/abc>` and `List-Unsubscribe-Post: List-Unsubscribe=One-Click`
+- @e2e exclude covered by tests/Unit/Notifications/Service/Notification/UnsubscribeHeadersTest.php::testTheHelperSetsBothHeaders (phpunit)
 
 #### Scenario: A mailer without headers still sends
 

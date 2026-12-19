@@ -370,6 +370,8 @@ class FlowLogicTest extends TestCase {
 
 	/**
 	 * An error stop ends the run as `failed`, carrying the message as the error.
+	 *
+	 * @spec openspec/specs/flow-logic/spec.md#requirement-a-step-can-end-the-run-deliberately-req-fl-004
 	 */
 	public function testAnErrorStopFailsTheRun(): void {
 		$flow = [

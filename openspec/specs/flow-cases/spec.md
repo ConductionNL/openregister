@@ -450,6 +450,7 @@ states, declared once.
 - **GIVEN** the task lifecycle's states and terminal states
 - **WHEN** the plan item's states and terminal states are read
 - **THEN** they MUST be the same lists, by reference to one declaration
+- @e2e exclude covered by tests/Unit/Service/Case/CaseProcessTaskTest.php::testPlanItemsAndTasksShareOneListOfStates (phpunit)
 
 ### Requirement: A process task starts a flow
 
@@ -466,6 +467,7 @@ follow the work-item lifecycle and SHALL NOT have children.
 - **WHEN** `advies` becomes active
 - **THEN** a run of `advice-flow` MUST be queued on the plan's subject
 - **AND** the item MUST record the run as its realisation
+- @e2e exclude covered by tests/Unit/Service/Case/CaseProcessTaskTest.php::testAProcessTaskQueuesItsFlow (phpunit)
 
 #### Scenario: A process task without a flow is refused
 

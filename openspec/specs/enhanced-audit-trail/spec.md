@@ -103,6 +103,7 @@ content SHALL name the copy.
 - **GIVEN** the same copy
 - **WHEN** a user who is not a reviewer asks for it
 - **THEN** it is refused
+- @e2e exclude covered by tests/Unit/Service/Audit/ContentReportServiceTest.php::testTheCopyIsNotGenerallyReadable (phpunit)
 
 ### Requirement: A security-relevant setting change is announced (REQ-ATS-004)
 

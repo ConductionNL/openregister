@@ -28,6 +28,7 @@ edge that happens to point backwards.
 #### Scenario: The whole body chain runs, in order
 - **WHEN** a loop body declares three steps
 - **THEN** all three run per iteration, in the declared order.
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/IterateNodeTest.php::testTheWholeBodyChainRunsInOrder (phpunit)
 
 ### Requirement: Iteration terminates on an exhausted source
 

@@ -109,6 +109,8 @@ class FlowRunAuthorizationTest extends TestCase {
 	 * refuses everybody.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-running-a-flow-is-decided-per-flow-in-one-place-req-frh-001
 	 */
 	public function testTheOwnerMayRunTheirOwnFlow(): void {
 		$authorization = new FlowRunAuthorization(access: $this->access(uid: 'anja'));
@@ -195,6 +197,8 @@ class FlowRunAuthorizationTest extends TestCase {
 	 * for.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-running-a-flow-is-decided-per-flow-in-one-place-req-frh-001
 	 */
 	public function testAnUnownedFlowIsRefusedToEveryone(): void {
 		$unowned = $this->flow(owner: null);

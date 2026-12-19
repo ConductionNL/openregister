@@ -104,6 +104,9 @@ class SendMessagingNodesTest extends TestCase {
 		];
 	}//end nodes()
 
+	/**
+	 * @spec openspec/specs/flow-messaging-nodes/spec.md#requirement-flows-send-through-the-notification-subsystem-never-beside-it
+	 */
 	public function testItemsFlowThroughUnchanged(): void {
 		$items = [
 			FlowItems::item(json: ['name' => 'a']),

@@ -68,6 +68,7 @@ policy.
 - **GIVEN** a Stop step configured as an error
 - **WHEN** the run reaches it
 - **THEN** the run ends `failed` with the message as its error
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowLogicTest.php::testAnErrorStopFailsTheRun (phpunit)
 
 ### Requirement: One bad node does not blank the palette (REQ-FL-005)
 

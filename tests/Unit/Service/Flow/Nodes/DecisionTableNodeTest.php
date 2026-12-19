@@ -428,6 +428,8 @@ class DecisionTableNodeTest extends TestCase {
 	 * same way, and the second firing's records are identical to the first's.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-decision-tables/spec.md#requirement-the-step-is-deterministic-and-never-suspends
 	 */
 	public function testTheSameItemDecidesTheSameWayTwice(): void {
 		$config = ['table' => $this->lhsTable(), 'resultKey' => 'evaluatie'];
