@@ -49,3 +49,8 @@
 ## 2026-12-19T19:23:51Z cx-5 (opus), short pass at the end of a run
 - Goal 1: no open non-draft PR into main except dependabot; #4499 (cov-rc3/menu-widget-rows -> feature/test-coverage) mergeable=clean. Main c9f24b19 Release success, CI still running at the time.
 - Goal 2 probe: feature/test-coverage has 362 uncovered on the gate report; no test (tests/ or src/) carries a '#scenario-<slug>' anchor for any of them, so the anchor trick is used up here: the rest needs new tests or Playwright. No code this pass.
+
+## 2026-12-19T19:34:32Z rc-7 (short app pass after two lanes)
+- launchpad#4514 READY (multi-select announcement categories, new categories column + migration 002030, live-checked on a fresh NC35 with sqlite). launchpad#4513 (cx-7, widget chrome) READY, waits on measure.
+- Local trap: full phpunit -c phpunit.xml with the composer-local vendor fails AnalyticsCallerGuardGoldenTest (exportCsv: Symfony HeaderUtils missing, Nextcloud 3rdparty); environment only, not a main red.
+- Fresh NC35 for a live check in about 2 minutes: occ maintenance:install --database sqlite, symlink the checkout into apps/, app:enable launchpad, occ app:disable firstrunwizard, occ config:app:set launchpad setup_wizard_complete --value=1, php -S 127.0.0.1:8099.
