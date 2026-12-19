@@ -1281,3 +1281,4 @@
 2026-12-19T09:13:22Z cx-6 end red-pr-b fixed 1, closed 0, withdrawn 0
 2026-12-19T09:13:32Z cx-6 end red-pr-a fixed 0, closed 0, withdrawn 0 (nothing held)
 2026-12-19T09:13:32Z cx-6 end red-pr-c fixed 0, closed 0, withdrawn 0 (nothing held)
+2026-12-19T09:21:29Z cx-6 end main-green-openregister RetentionService ECL 1325->996 on #16438 (4974bc80)
