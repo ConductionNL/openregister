@@ -1,1 +1,1 @@
-2026-12-19T06:36:23Z rc-2 thematiq#3572 7aa191897: re-recorded CssParserDeclarationsGoldenTest golden, merged main; waiting for CI + READY merge
+2026-12-19T06:47:58Z cx-2 #3572 shard-4 golden failure diagnosed; fix already pushed as 7aa19189, waiting on CI/merge
