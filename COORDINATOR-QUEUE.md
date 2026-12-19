@@ -25163,3 +25163,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T20:19:55Z rc-3 (pool rc-3) NOTE hermiq: stray remote branch feature/test-coverage-hermiq-rc3-1219 (duplicate of the PR #2480 branch) could not be deleted through the proxy; delete it from the laptop
 - 2026-12-19T20:19:52Z or-mod-builder HALTED (13 Dec halt in wave5/BUILDER.md, no WORKER= in routine trig_01A2bWdfRJmu41HWYZSLXzND 'openregister wave 5 builder 2 (hourly)'; no leases held, nothing unpushed, no work started; hourly repeat, consider pausing it) [skip ci]
 - 2026-12-19T20:20Z or-unit-U02 HALTED: no WORKER= in routine prompt (HALT 13 Dec 2026), no unpushed work, no leases held [skip ci]
+- 2026-12-19T20:40:33Z conduction-boards-gap-1217 (pool rn-8) READY workspace-demo#355 feb87833

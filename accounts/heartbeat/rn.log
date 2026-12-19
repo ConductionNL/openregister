@@ -81,3 +81,5 @@
 2026-12-19T19:18:06Z rn-6 end app-opencatalogi green:yes scenarios:unchanged perf:0 sig:9 units
 - 2026-12-19T19:18:06Z rn-6 run-end 12m reason:context-full lanes:app-opencatalogi
 2026-12-19T20:21:38Z rn-8 start
+2026-12-19T20:40:33Z rn-8 end conduction-boards-gap-1217 workspace-demo#355 READY; waits on image
+- 2026-12-19T20:40:33Z rn-8 run-end 19m reason:other: lane now waits on an image build (workspace-demo#355); stopping at ~46m per the 45-minute rule lanes:conduction-boards-gap-1217
