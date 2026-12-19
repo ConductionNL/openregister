@@ -126,6 +126,7 @@ API responses MUST return translatable property values in the language requested
 - **WHEN** the API receives `GET /api/objects/{register}/{schema}` with `Accept-Language: en`
 - **THEN** every object in the response array SHALL have its translatable properties resolved to English (or fallback)
 - **AND** the `Content-Language` header SHALL reflect the primary language served
+- @e2e exclude backend rendering with no screen of its own; asserted by phpunit:Service\Object\TranslationScenarioTest::testListEndpointRespectsAcceptLanguage
 
 ### Requirement: Fallback language chain MUST be configurable per register
 

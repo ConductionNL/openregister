@@ -247,4 +247,33 @@ class TranslationScenarioTest extends TestCase {
 
 		$this->assertSame($sent, $saved);
 	}//end testDefaultLanguageValueIsRequired()
+
+	/**
+	 * Every row of a list is rendered in the requested language, with the fallback where English is missing.
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-list-endpoint-respects-accept-language
+	 *
+	 * @return void
+	 */
+	public function testListEndpointRespectsAcceptLanguage(): void {
+		$rows = [
+			['omschrijving' => ['nl' => 'Paspoort aanvragen', 'en' => 'Passport application']],
+			['omschrijving' => ['nl' => 'Rijbewijs verlengen', 'en' => 'Renew driving licence']],
+			['omschrijving' => ['nl' => 'Verhuizing doorgeven']],
+		];
+
+		$rendered = [];
+		foreach ($rows as $row) {
+			[$rendered[]] = $this->render('en', $this->register(['nl', 'en']), $row);
+		}
+
+		$this->assertSame(
+			[
+				['omschrijving' => 'Passport application'],
+				['omschrijving' => 'Renew driving licence'],
+				['omschrijving' => 'Verhuizing doorgeven'],
+			],
+			$rendered
+		);
+	}//end testListEndpointRespectsAcceptLanguage()
 }//end class
