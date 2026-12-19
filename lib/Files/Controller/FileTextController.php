@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Files\Controller;
 
 use OCA\OpenRegister\Files\Service\File\CallerFileAccess;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
+use OCA\OpenRegister\Files\Controller\Support\AnonymizeRequestOptions;
 use OCA\OpenRegister\Files\Controller\Support\FileTextControllerServices;
 use OCA\OpenRegister\Files\Controller\Support\ManualEntityEndpoint;
 use OCA\OpenRegister\Files\Controller\Support\PdfAnonymisationFailure;
@@ -135,6 +136,13 @@ class FileTextController extends Controller {
 	private readonly PdfAnonymisationFailure $pdfFailures;
 
 	/**
+	 * Reads the anonymisation options from the request.
+	 *
+	 * @var AnonymizeRequestOptions
+	 */
+	private readonly AnonymizeRequestOptions $anonymizeOptions;
+
+	/**
 	 * Constructor
 	 *
 	 * @param IRequest $request Request object
@@ -159,6 +167,7 @@ class FileTextController extends Controller {
 		);
 		$this->manualEntities = new ManualEntityEndpoint(request: $request, services: $services);
 		$this->pdfFailures    = new PdfAnonymisationFailure(logger: $services->session->logger);
+		$this->anonymizeOptions = new AnonymizeRequestOptions(request: $request);
 	}//end __construct()
 
 	/**
@@ -649,9 +658,9 @@ class FileTextController extends Controller {
 	private function documentAnonymization(array $plan): DocumentAnonymization {
 		return new DocumentAnonymization(
 			entities: $plan[0],
-			scope: $this->requestedPlaceholderScope(),
-			fileKey: $this->requestedDossierKey(),
-			preserveStructure: $this->requestedPreserveStructure(),
+			scope: $this->anonymizeOptions->scope(),
+			fileKey: $this->anonymizeOptions->dossierKey(),
+			preserveStructure: $this->anonymizeOptions->preserveStructure(),
 			profile: $plan[1]
 		);
 	}//end documentAnonymization()
@@ -903,47 +912,6 @@ class FileTextController extends Controller {
 			'key'        => substr(md5($value . $entity['entity_type']), 0, 8),
 		];
 	}//end anonymizationEntity()
-
-	/**
-	 * The placeholder-numbering scope from the request: 'dossier', or 'document' for anything else.
-	 *
-	 * @return string The scope.
-	 */
-	private function requestedPlaceholderScope(): string {
-		if ((string)$this->request->getParam('scope', 'document') === 'dossier') {
-			return 'dossier';
-		}
-
-		return 'document';
-	}//end requestedPlaceholderScope()
-
-	/**
-	 * The stable dossier folder key from the request, null when absent or empty.
-	 *
-	 * @return string|null The key.
-	 */
-	private function requestedDossierKey(): ?string {
-		$fileKeyParam = $this->request->getParam('dossierKey', null);
-		if ($fileKeyParam === null || $fileKeyParam === '') {
-			return null;
-		}
-
-		return (string)$fileKeyParam;
-	}//end requestedDossierKey()
-
-	/**
-	 * The PDF-only preserveStructure option (REQ-ORTPR-004): null (auto) when absent or empty.
-	 *
-	 * @return bool|null The option.
-	 */
-	private function requestedPreserveStructure(): ?bool {
-		$preserveOptionParam = $this->request->getParam('preserveStructure', null);
-		if ($preserveOptionParam === null || $preserveOptionParam === '') {
-			return null;
-		}
-
-		return filter_var($preserveOptionParam, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
-	}//end requestedPreserveStructure()
 
 	/**
 	 * The result message of an anonymisation.

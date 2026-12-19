@@ -56,6 +56,8 @@ final class PdfAnonymisationFailure {
 	 * @param int                       $fileId    The file id.
 	 *
 	 * @return JSONResponse The response.
+	 *
+	 * @spec openspec/specs/pdf-anonymisation/spec.md
 	 */
 	public function respond(PdfAnonymisationException $exception, int $fileId): JSONResponse {
 		$reason = $exception->getReason();

@@ -92,6 +92,27 @@ final class GitHubDiscovery {
 	}//end cards()
 
 	/**
+	 * Search a topic with a free-text term and say how the search went; an empty topic answers ok with no cards.
+	 *
+	 * @param string           $topic  The trimmed discovery topic.
+	 * @param string           $term   The trimmed free-text term, '' for none.
+	 * @param GitHubReadAccess $access How the search is read.
+	 *
+	 * @return array{outcome: string, cards: array<int, array<string, mixed>>, brokerUsed: bool, rateLimited: bool, status: int}
+	 *
+	 * @spec openspec/specs/federated-config-sharing/spec.md
+	 */
+	public function outcome(string $topic, string $term, GitHubReadAccess $access): array {
+		if ($topic === '') {
+			return $this->answer(read: self::readResult(status: 200, body: ''), cards: []);
+		}
+
+		$read = $this->read(path: self::path(topic: $topic, term: $term), access: $access);
+
+		return $this->searchAnswer(topic: $topic, read: $read);
+	}//end outcome()
+
+	/**
 	 * The answer of discoverOutcome() for a search read; a failed read is logged and answers no cards.
 	 *
 	 * @param string                                                                         $topic The trimmed discovery topic.
@@ -99,7 +120,7 @@ final class GitHubDiscovery {
 	 *
 	 * @return array{outcome: string, cards: array<int, array<string, mixed>>, brokerUsed: bool, rateLimited: bool, status: int}
 	 */
-	public function searchAnswer(string $topic, array $read): array {
+	private function searchAnswer(string $topic, array $read): array {
 		if ($read['ok'] === false) {
 			$this->logger->warning(
 				message: '[FederatedConfigService] discovery failed for topic ' . $topic . ' with HTTP ' . $read['status'],
@@ -119,7 +140,7 @@ final class GitHubDiscovery {
 	 *
 	 * @return string
 	 */
-	public static function path(string $topic, string $term): string {
+	private static function path(string $topic, string $term): string {
 		$query = 'topic:' . $topic;
 		if ($term !== '') {
 			$query .= ' ' . $term;
@@ -136,7 +157,7 @@ final class GitHubDiscovery {
 	 *
 	 * @return array{outcome: string, cards: array<int, array<string, mixed>>, brokerUsed: bool, rateLimited: bool, status: int}
 	 */
-	public function answer(array $read, array $cards): array {
+	private function answer(array $read, array $cards): array {
 		$outcome = FederatedConfigService::DISCOVERY_OK;
 		if ($read['rateLimited'] === true) {
 			$outcome = FederatedConfigService::DISCOVERY_RATE_LIMITED;
@@ -162,7 +183,7 @@ final class GitHubDiscovery {
 	 *
 	 * @return array{ok: bool, status: int, body: string, rateLimited: bool, brokerUsed: bool}
 	 */
-	public function read(string $path, GitHubReadAccess $access): array {
+	private function read(string $path, GitHubReadAccess $access): array {
 		if ($access->isBrokered() === true) {
 			try {
 				return $this->brokeredRead(path: $path, access: $access);
@@ -222,7 +243,7 @@ final class GitHubDiscovery {
 	 *
 	 * @return array{ok: bool, status: int, body: string, rateLimited: bool, brokerUsed: bool}
 	 */
-	public static function readResult(int $status, string $body): array {
+	private static function readResult(int $status, string $body): array {
 		return [
 			'ok' => ($status >= 200 && $status < 300),
 			'status' => $status,

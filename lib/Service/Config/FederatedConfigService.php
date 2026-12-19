@@ -630,17 +630,11 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 */
 	#[\Override]
 	public function discoverOutcome(string $topic, string $term = '', ?string $credentialId = null, ?BrokerIdentity $identity = null): array {
-		$topic = trim($topic);
-		if ($topic === '') {
-			return $this->discovery->answer(read: GitHubDiscovery::readResult(status: 200, body: ''), cards: []);
-		}
-
-		$read = $this->discovery->read(
-			path: GitHubDiscovery::path(topic: $topic, term: trim($term)),
+		return $this->discovery->outcome(
+			topic: trim($topic),
+			term: trim($term),
 			access: GitHubReadAccess::of(credentialId: $credentialId, identity: $identity)
 		);
-
-		return $this->discovery->searchAnswer(topic: $topic, read: $read);
 	}//end discoverOutcome()
 
 	/**
