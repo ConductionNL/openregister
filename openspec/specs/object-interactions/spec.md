@@ -163,6 +163,40 @@ machine-readable identity resolvable to a Nextcloud account.
 - **THEN** the engine task MUST remain in its current state
 - **AND** the projection MUST be restored on the next reconciliation
 
+### Requirement: The session user updates one of their own tasks by uid
+
+The `nc-task` virtual schema is a read-only projection of the session user's CalDAV VTODOs (ADR-103), so a
+generic object PATCH on it is refused. A widget that lets the user tick a task off (or undo the tick) writes on
+`PATCH /api/tasks/{uid}` instead. The system MUST look the uid up only in the session user's own VTODO calendars,
+MUST accept only the task fields `summary`, `description`, `priority`, `due` and `status`, and MUST apply the change
+through the same task update as the object-linked endpoint, so a projected engine task is still handed to the
+write-back gate. Completing sets `COMPLETED`; reopening removes it.
+
+#### Scenario: Tick a task off from the dashboard
+@e2e exclude an HTTP contract with no screen of its own here; the dashboard row that calls it is covered by Launchpad's widget tests
+- **GIVEN** the session user has a VTODO with uid `abc` and STATUS NEEDS-ACTION
+- **WHEN** they send `PATCH /api/tasks/abc` with `{"status": "completed"}`
+- **THEN** the VTODO MUST be stored with STATUS COMPLETED and a COMPLETED timestamp
+- **AND** the response MUST be the updated task
+
+#### Scenario: Undo the tick
+@e2e exclude an HTTP contract with no screen of its own here
+- **GIVEN** the session user's VTODO `abc` is COMPLETED
+- **WHEN** they send `PATCH /api/tasks/abc` with `{"status": "needs-action"}`
+- **THEN** the VTODO MUST be stored with STATUS NEEDS-ACTION and without COMPLETED
+
+#### Scenario: Another user's task is not found
+@e2e exclude an HTTP contract with no screen of its own here
+- **GIVEN** uid `xyz` belongs to a VTODO in another user's calendar
+- **WHEN** the session user sends `PATCH /api/tasks/xyz`
+- **THEN** the system MUST answer 404 and write nothing
+
+#### Scenario: A refused engine task answers 403
+@e2e exclude an HTTP contract with no screen of its own here
+- **GIVEN** the VTODO is a projection of an engine task the user may not complete
+- **WHEN** they send `PATCH /api/tasks/{uid}` with `{"status": "completed"}`
+- **THEN** the system MUST answer 403 with the write-back gate's reason
+
 ### Requirement: Task Status Mapping
 
 The system SHALL map CalDAV VTODO STATUS values to lowercase JSON strings for consistent API responses. The mapping MUST be bidirectional: incoming status values from the API MUST be converted to uppercase for CalDAV storage.

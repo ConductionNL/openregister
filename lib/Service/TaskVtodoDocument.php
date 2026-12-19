@@ -282,7 +282,11 @@ final class TaskVtodoDocument {
 		$vtodo->STATUS = strtoupper($data['status']);
 		if (strtoupper($data['status']) === 'COMPLETED') {
 			$vtodo->COMPLETED = gmdate(self::UTC);
+			return;
 		}
+
+		// A reopened task (an undo) is no longer completed, as the Tasks app writes it.
+		unset($vtodo->COMPLETED);
 	}//end applyStatus()
 
 	/**

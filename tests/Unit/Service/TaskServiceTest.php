@@ -134,6 +134,43 @@ class TaskServiceTest extends TestCase {
 		$service->requireTaskAt(objectUuid: 'uuid-mine', at: new TaskLocation(calendarId: '1', uri: 'task.ics'));
 	}
 
+	// ── changeUserTask ──
+
+	public function testChangeUserTaskCompletesTheSessionUsersTaskByUid(): void {
+		[$service, $calDavBackend] = $this->createServiceWithBackend();
+		$this->mockUserWithCalendar('testuser', $calDavBackend);
+		$calendarData = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VTODO\r\nUID:abc\r\nSUMMARY:Mine\r\n"
+			. "STATUS:NEEDS-ACTION\r\nEND:VTODO\r\nEND:VCALENDAR\r\n";
+		$calDavBackend->method('getCalendarObjects')->willReturn([['uri' => 'task.ics']]);
+		$calDavBackend->method('getCalendarObject')->willReturn(['calendardata' => $calendarData]);
+		$calDavBackend->expects($this->once())->method('updateCalendarObject')
+			->with(1, 'task.ics', $this->callback(fn (string $ics): bool => str_contains($ics, 'STATUS:COMPLETED') && str_contains($ics, 'COMPLETED:')));
+
+		$task = $service->changeUserTask(uid: 'abc', data: ['status' => 'completed']);
+
+		$this->assertSame('abc', $task['uid']);
+	}
+
+	public function testChangeUserTaskReopeningDropsTheCompletionTime(): void {
+		[$service, $calDavBackend] = $this->createServiceWithBackend();
+		$this->mockUserWithCalendar('testuser', $calDavBackend);
+		$calendarData = "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VTODO\r\nUID:abc\r\nSUMMARY:Mine\r\n"
+			. "STATUS:COMPLETED\r\nCOMPLETED:20261219T120000Z\r\nEND:VTODO\r\nEND:VCALENDAR\r\n";
+		$calDavBackend->method('getCalendarObjects')->willReturn([['uri' => 'task.ics']]);
+		$calDavBackend->method('getCalendarObject')->willReturn(['calendardata' => $calendarData]);
+		$calDavBackend->expects($this->once())->method('updateCalendarObject')
+			->with(1, 'task.ics', $this->callback(fn (string $ics): bool => str_contains($ics, 'STATUS:NEEDS-ACTION') && str_contains($ics, "\nCOMPLETED:") === false));
+
+		$service->changeUserTask(uid: 'abc', data: ['status' => 'needs-action']);
+	}
+
+	public function testChangeUserTaskRefusesAUidTheUserDoesNotHave(): void {
+		$service = $this->serviceWithOneLinkedTask();
+
+		$this->expectExceptionCode(404);
+		$service->changeUserTask(uid: 'someone-elses', data: ['status' => 'completed']);
+	}
+
 	// ── getTasksForObject (no calendar) ──
 
 	public function testGetTasksForObjectThrowsWhenNoCalendar(): void {
