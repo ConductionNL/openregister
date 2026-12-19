@@ -1,1 +1,1 @@
-2026-12-19T23:03:00Z rc-4 sonnet app-launchpad: feature/test-coverage 307 -> 299, 4 tests + 12 links
+2026-12-19T23:42:52Z cx-8 app-launchpad: main green; feature/test-coverage 299 -> 295 (embedded-analytics 2.4, 2.7, 3.6, 3.7, 4 new PHPUnit tests, mutation-checked); 2 drifts queued
