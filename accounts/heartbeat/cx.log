@@ -1382,6 +1382,7 @@
 2026-12-19T11:40:07Z cx-3 start
 2026-12-19T11:47:18Z cx-4 start
 2026-12-19T11:48:09Z cx-4 end red-pr-a red-pr-a fixed 0, closed 0, withdrawn 0 (no holds for REPOS)
+2026-12-19T11:58:35Z cx-2 end cov-newman-1 larpinq depth 5 PRs merged (96 req/177 asserts) + fix larpinq#1386 steward checkin-by-code
 2026-12-19T11:52:54Z cx-6 start
 2026-12-19T11:54:03Z cx-5 start
 2026-12-19T11:57:00Z cx-8 end cov-pw-planninq merged #1675 #1676 #1677 #1678, uncovered 132->129

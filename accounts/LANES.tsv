@@ -419,3 +419,24 @@ build-dep-buildiq-e2e	10	app-lanes/prompts/build-lane.md	LANE=build-dep-buildiq-
 build-dep-keepiq-adminhandover	10	app-lanes/prompts/build-lane.md	LANE=build-dep-keepiq-adminhandover REPO=keepiq NOTE="for stackiq environment-provisioning: finish keepiq open change client-admin-handover (accounts/build-blockers.md, 19 Dec)"	opus
 remaining-work-perf	2	app-lanes/prompts/remaining-work.md	LANE=remaining-work-perf PART=perf	opus
 remaining-work-cov	2	app-lanes/prompts/remaining-work.md	LANE=remaining-work-cov PART=cov	opus
+cov-map-openregister	5	app-lanes/prompts/cov-map.md	LANE=cov-map-openregister REPO=openregister	opus
+cov-map-opencatalogi	5	app-lanes/prompts/cov-map.md	LANE=cov-map-opencatalogi REPO=opencatalogi	opus
+cov-map-integriq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-integriq REPO=integriq	opus
+cov-map-filinq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-filinq REPO=filinq	opus
+cov-map-thematiq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-thematiq REPO=thematiq	opus
+cov-map-launchpad	5	app-lanes/prompts/cov-map.md	LANE=cov-map-launchpad REPO=launchpad	opus
+cov-map-stackiq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-stackiq REPO=stackiq	opus
+cov-map-larpinq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-larpinq REPO=larpinq	opus
+cov-map-dossiq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-dossiq REPO=dossiq	opus
+cov-map-pipelinq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-pipelinq REPO=pipelinq	opus
+cov-map-shillinq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-shillinq REPO=shillinq	opus
+cov-map-learniq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-learniq REPO=learniq	opus
+cov-map-portaliq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-portaliq REPO=portaliq	opus
+cov-map-decidiq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-decidiq REPO=decidiq	opus
+cov-map-buildiq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-buildiq REPO=buildiq	opus
+cov-map-keepiq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-keepiq REPO=keepiq	opus
+cov-map-hermiq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-hermiq REPO=hermiq	opus
+cov-map-humaniq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-humaniq REPO=humaniq	opus
+cov-map-versioniq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-versioniq REPO=versioniq	opus
+cov-map-planninq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-planninq REPO=planninq	opus
+remaining-work-perf-claims	2	app-lanes/prompts/remaining-work.md	LANE=remaining-work-perf-claims PART=perf NOTE="Follow-up from accounts/remaining-work/perf.md: pair each open TAKEN claim line with its later closing line (same lane, later time, closes the TAKEN line) and tick it with (closed by <line time>, 19 Dec). Update perf.md and perf.json with the new open count."	opus

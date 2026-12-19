@@ -162,18 +162,75 @@ su.append(req('an unknown setup action -> 404 naming it', 'POST', A + '/api/setu
         "pm.expect(b.message).to.eql('Unknown setup action: newman-nope');")))
 su.append(req('cleanup: delete the probe value (needs the password itself, not an app password)', 'DELETE', CFG, status(200), who=('{{admin_user}}', '{{admin_password}}')))
 
+S = A + '/api/settings'
+OBJECT_TYPES = ['ability', 'character', 'condition', 'effect', 'event', 'item', 'player', 'setting', 'skill']
+ADMIN_ONLY = status(403) + t('the refusal says admin', "pm.expect(pm.response.json().message).to.eql('Logged in account must be an admin');")
+st = []
+st.append(req('settings as a non-admin: no configuration, no registers', 'GET', S,
+    status(200) + t('the non-admin shape', "const b = pm.response.json();",
+        "pm.expect(Object.keys(b).sort()).to.eql(['availableRegisters', 'isAdmin', 'objectTypes', 'openRegisters']);",
+        "pm.expect(b.isAdmin).to.eql(false);", "pm.expect(b.openRegisters).to.eql(true);", "pm.expect(b.availableRegisters).to.eql([]);",
+        f"pm.expect(b.objectTypes).to.eql({json.dumps(OBJECT_TYPES)});"), who=USER))
+st.append(req('settings as the admin: configuration and registers', 'GET', S,
+    status(200) + t('the admin shape, current schema ids kept', "const b = pm.response.json();",
+        "pm.expect(b.isAdmin).to.eql(true);", "pm.expect(b.availableRegisters.map(r => r.slug)).to.include('larpinq');",
+        "pm.expect(b.configuration.event_schema).to.match(/^[0-9]+$/);", "pm.expect(b.configuration.skill_schema).to.match(/^[0-9]+$/);",
+        keep('st_event_schema', 'b.configuration.event_schema'), keep('st_skill_schema', 'b.configuration.skill_schema'))))
+st.append(req('PUT settings: a list value and an unknown key are ignored, an integer is stored as text', 'PUT', S,
+    status(200) + t('success with the stored configuration', "const b = pm.response.json();", "pm.expect(b.success).to.eql(true);",
+        "pm.expect(b.config.event_schema).to.eql(pm.collectionVariables.get('st_event_schema'));",
+        "pm.expect(b.config.skill_schema).to.eql(pm.collectionVariables.get('st_skill_schema'));",
+        "pm.expect(b.config).to.not.have.property('newman_unknown');"),
+    body='{"newman_unknown": "x", "event_schema": ["newman-not-a-schema"], "skill_schema": {{st_skill_schema}}}'))
+st.append(req('the unknown key was not written to the app config', 'GET', '/ocs/v2.php/apps/provisioning_api/api/v1/config/apps/larpinq/newman_unknown?format=json',
+    status(200) + t('empty', "pm.expect(pm.response.json().ocs.data.data).to.eql('');")))
+st.append(req('the legacy POST alias writes the same way', 'POST', S,
+    status(200) + t('success, event schema unchanged', "const b = pm.response.json();", "pm.expect(b.success).to.eql(true);",
+        "pm.expect(b.config.event_schema).to.eql(pm.collectionVariables.get('st_event_schema'));"),
+    body='{"event_schema": "{{st_event_schema}}"}'))
+st.append(req('PUT settings as a non-admin -> 403', 'PUT', S, ADMIN_ONLY, who=USER, body='{"event_schema": "1"}'))
+st.append(req('POST settings as a non-admin -> 403', 'POST', S, ADMIN_ONLY, who=USER, body='{"event_schema": "1"}'))
+st.append(req('PUT settings without a session -> 401', 'PUT', S, status(401), who=None, body='{"event_schema": "1"}'))
+st.append(req('the refused writes left the event schema', 'GET', S,
+    status(200) + t('unchanged', "pm.expect(pm.response.json().configuration.event_schema).to.eql(pm.collectionVariables.get('st_event_schema'));")))
+
+ACCESS = ['/api/xp-awards/access', '/api/payments/access', '/api/builds/apply-access', '/api/worlds/copy-access',
+          '/api/characters/game-master-access', '/api/events/runsheet-access']
+PW_ADMIN = ('{{admin_user}}', '{{admin_password}}')
+GROUPS = '/ocs/v2.php/cloud/users/{{reach_user}}/groups?format=json'
+OCS_OK = status(200) + t('OCS ok', "pm.expect(pm.response.json().ocs.meta.statuscode).to.eql(200);")
+ac = []
+for path in ACCESS:
+    ac.append(req(f'{path} for a plain user -> not allowed', 'GET', A + path,
+        status(200) + t('allowed false', "pm.expect(pm.response.json()).to.eql({allowed: false});"), who=USER))
+ac.append(req('a plain user cannot read a casting proposal', 'GET', A + '/api/events/{{missing_id}}/casting/proposal',
+    status(403) + t('Access denied', "pm.expect(pm.response.json().error).to.eql('Access denied');"), who=USER))
+ac.append(req('make the non-admin user a game master', 'POST', GROUPS, OCS_OK, who=PW_ADMIN, body={'groupid': 'gamemasters'}))
+for path in ACCESS:
+    ac.append(req(f'{path} for a game master who is no admin -> allowed', 'GET', A + path,
+        status(200) + t('allowed true', "pm.expect(pm.response.json()).to.eql({allowed: true});"), who=USER))
+ac.append(req('a game master reads the casting proposal of an event without casting', 'GET', A + '/api/events/{{missing_id}}/casting/proposal',
+    status(200) + t('empty proposal', "pm.expect(pm.response.json()).to.eql({pairs: [], unmatched: [], characters: []});"), who=USER))
+ac.append(req('a game master who is no admin still cannot list PDF templates (admin-only)', 'GET', A + '/api/pdf/templates',
+    status(403) + t('says admin', "pm.expect(pm.response.json().message).to.eql('Logged in account must be an admin');"), who=USER))
+ac.append(req('cleanup: the non-admin user is no game master again', 'DELETE', GROUPS, OCS_OK, who=PW_ADMIN, body={'groupid': 'gamemasters'}))
+ac.append(req('after leaving the group the game-master answer is false again', 'GET', A + '/api/characters/game-master-access',
+    status(200) + t('allowed false', "pm.expect(pm.response.json()).to.eql({allowed: false});"), who=USER))
+
 col = {
     'info': {'_postman_id': str(uuid.uuid5(uuid.NAMESPACE_URL, 'larpinq-api-checkin-prefs-depth')),
-             'name': 'Larpinq API: check-in by code, attendance history, preferences, OpenAPI and setup depth',
+             'name': 'Larpinq API: check-in by code, attendance history, preferences, OpenAPI, setup and settings depth',
              'description': "Seeded depth for POST /api/events/{id}/checkin-code: an event with two accepted registrations, one later cancelled; their codes are read with _reveal=checkinCode. Unknown, empty, malformed and other-event codes all answer 404 {status: unknown}; a non-game-master is refused 403 and no session 401; the accepted code checks in once (one attendance record stamped by the game master), the same code typed lower-case in groups answers already; the cancelled registration's code answers 409 not-accepted; GET /api/players/{id}/attendance lists that check-in for player A, nothing for player B, refuses a non-game-master 403 and no session 401. And GET/PUT /api/preferences/{key}: per-user values, key normalisation, 400 for a key with no allowed character, 401 without a session, an empty value clears. And GET /api/openapi.json: public, CORS *, an OpenAPI 3 document whose info.version is the installed app version. Each folder deletes what it made. 00 setup and 99 teardown are the same as larpinq-api-reach-read's. Generated by cov/tools/newman-flows/gen_lq_checkin_prefs.py on the state branch. Needs no demo data.",
              'schema': 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json'},
     'variable': read['variable'] + [{'key': k, 'value': ''} for k in (
         'ck_event', 'ck_player_a', 'ck_player_b', 'ck_char_a', 'ck_char_b', 'ck_reg_a', 'ck_reg_b',
-        'ck_code_a', 'ck_code_b', 'ck_code_grouped', 'ck_attendance', 'app_version')],
+        'ck_code_a', 'ck_code_b', 'ck_code_grouped', 'ck_attendance', 'app_version', 'st_event_schema', 'st_skill_schema')],
     'item': [setup, {'name': '10 seeded: check-in by code', 'item': ck},
              {'name': '20 preferences per user', 'item': pf},
              {'name': '30 OpenAPI document', 'item': oa},
-             {'name': '40 setup wizard config', 'item': su}, teardown],
+             {'name': '40 setup wizard config', 'item': su},
+             {'name': '50 settings', 'item': st},
+             {'name': '60 game-master access answers', 'item': ac}, teardown],
 }
 if read.get('event'):
     col['event'] = read['event']
