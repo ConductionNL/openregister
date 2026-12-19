@@ -197,6 +197,8 @@ class AuditHashReadRuleChainTest extends TestCase {
 	 *
 	 * @param string      $column The column changed in the database.
 	 * @param string|null $value  The value written over it.
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#tampering-with-a-digest-breaks-the-chain
 	 */
 	#[DataProvider('tampering')]
 	public function testTamperingWithASealedRuleBreaksTheChainAtThatEntry(string $column, ?string $value): void {

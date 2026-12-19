@@ -125,6 +125,8 @@ final class ReadableAuditTrailRegisterFilterTest extends TestCase {
 	 * A register that is not a whole number is ignored, as before.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#a-register-that-is-not-an-id-is-ignored
 	 */
 	public function testARegisterThatIsNotAnIdIsIgnored(): void {
 		$this->assertArrayNotHasKey('register', $this->filtersFor(params: ['register' => 'humaniq']));

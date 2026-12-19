@@ -615,6 +615,7 @@ Every `read` audit entry written by `ReadHistoryService::registerAuditRead()` SH
 - **GIVEN** a sealed `read` entry with a `ruleDigest`
 - **WHEN** its `ruleDigest` is changed directly in the database
 - **THEN** chain verification fails at that entry
+- @e2e exclude covered by tests/Unit/Service/AuditHashReadRuleChainTest.php::testTamperingWithASealedRuleBreaksTheChainAtThatEntry (phpunit)
 
 ### Requirement: The readable audit list can be narrowed to one register
 
@@ -633,6 +634,7 @@ number SHALL be ignored. The filter SHALL NOT widen what the caller may read.
 - **GIVEN** the readable audit list
 - **WHEN** the caller passes `register=humaniq`
 - **THEN** the list is the same as without the parameter
+- @e2e exclude covered by tests/Unit/Controller/ReadableAuditTrailRegisterFilterTest.php::testARegisterThatIsNotAnIdIsIgnored (phpunit)
 
 ### Requirement: An emergency grant records its reason and every read made under it (REQ-GSR-006)
 
@@ -679,6 +681,7 @@ column is one of the values. Any other operator SHALL be refused, never read as 
 
 - **WHEN** a caller asks `action[like]=read`
 - **THEN** the list is refused rather than answered unfiltered
+- @e2e exclude covered by tests/Unit/Db/AuditTrailNotInFilterTest.php::testAnUnknownOperatorIsRefused (phpunit)
 
 ### Requirement: An instance-wide audit list with filters
 
