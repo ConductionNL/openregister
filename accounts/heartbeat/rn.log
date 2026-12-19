@@ -55,7 +55,11 @@
 2026-12-19T15:25:52Z rn-6 end app-shillinq green:yes scenarios:covered 2250->2221 perf:0 sig:0
 - 2026-12-19T15:25:52Z rn-6 run-end 25m reason:context-full lanes:app-shillinq
 2026-12-19T15:40:09Z rn-2 start
+2026-12-19T15:57:11Z rn-2 end app-learniq green:yes scenarios:n/a (unit tests +19 classes 4, #3497) perf:0 sig:0
+- 2026-12-19T15:57:11Z rn-2 run-end 24m reason:other: remaining learniq coverage needs the Playwright stack, not set up this run; unit-testable classes done lanes:app-learniq
 2026-12-19T15:43:43Z rn-7 end app-portaliq green:#4738-pending scenarios:2189->1774 perf:0 sig:0
 2026-12-19T15:55:47Z rn-4 start
+2026-12-19T15:59:59Z rn-4 end app-openregister green:unchanged scenarios:12 mapped perf:0 sig:0
+- 2026-12-19T15:59:59Z rn-4 run-end 6m reason:other: stopped early, session clock and context budget; one PR (#16468) open, 12 scenarios mapped lanes:app-openregister
 2026-12-19T15:55:19Z rn-8 end app-buildiq green:#2515-pending scenarios:covered ~98 more (#2516, unmerged) perf:0 sig:0
 - 2026-12-19T15:55:19Z rn-8 run-end 33m reason:context-full lanes:app-buildiq (also: auto mode blocked the self-merge of buildiq#2516 into feature/test-coverage)
