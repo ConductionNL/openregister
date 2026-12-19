@@ -40,6 +40,7 @@ use OCA\OpenRegister\Service\Archival\DestructionListLinkConflicts;
 use OCA\OpenRegister\Service\Archival\InheritedAppraisal;
 use OCA\OpenRegister\Service\Archival\CategoryChange;
 use OCA\OpenRegister\Service\Archival\DestructionListDraft;
+use OCA\OpenRegister\Service\Archival\DestructionListTally;
 use OCA\OpenRegister\Service\Archival\PendingDestructionLists;
 use DateInterval;
 use DateTime;
@@ -117,6 +118,13 @@ class RetentionService implements RetentionServiceInterface {
 	private readonly CategoryChange $categoryChange;
 
 	/**
+	 * Counts what a carried-out destruction list destroyed, for its certificate.
+	 *
+	 * @var DestructionListTally
+	 */
+	private readonly DestructionListTally $tally;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param RetentionStores $stores The object, schema, register and audit trail mappers.
@@ -142,6 +150,7 @@ class RetentionService implements RetentionServiceInterface {
 		$this->pendingLists = new PendingDestructionLists(stores: $stores, rules: $rules);
 		$this->draft        = new DestructionListDraft();
 		$this->categoryChange = new CategoryChange();
+		$this->tally          = new DestructionListTally();
 	}//end __construct()
 
 	/**
@@ -1179,54 +1188,10 @@ class RetentionService implements RetentionServiceInterface {
 			'approvedBy' => array_column($destructionList['approvals'] ?? [], 'userId'),
 			'destructionListUuid' => $destructionList['uuid'] ?? null,
 			'totalDestroyed' => $execution->destroyedCount,
-			'groupedBySchema' => $this->groupDestroyedBySchema(destructionList: $destructionList),
-			'selectielijstBron' => $this->extractSelectionListSource(destructionList: $destructionList),
+			'groupedBySchema' => $this->tally->groupedBySchema(destructionList: $destructionList),
+			'selectielijstBron' => $this->tally->selectionListSources(destructionList: $destructionList),
 			'complianceStatement' => 'Vernietiging conform Archiefwet 1995 en Archiefbesluit 1995',
 			'immutable' => true,
 		];
 	}//end certify()
-
-	/**
-	 * The destroyed objects counted per schema and classificatie.
-	 *
-	 * @param array $destructionList The destruction list data
-	 *
-	 * @return array<int, array{schema: mixed, classification: mixed, count: int}> One group per schema and classificatie
-	 */
-	private function groupDestroyedBySchema(array $destructionList): array {
-		$grouped = [];
-		foreach ($destructionList['objects'] ?? [] as $obj) {
-			$key = ($obj['schema'] ?? 'unknown') . '/' . ($obj['classification'] ?? 'unknown');
-			if (isset($grouped[$key]) === false) {
-				$grouped[$key] = [
-					'schema' => $obj['schema'] ?? 'unknown',
-					'classification' => $obj['classification'] ?? 'unknown',
-					'count' => 0,
-				];
-			}
-
-			$grouped[$key]['count']++;
-		}
-
-		return array_values($grouped);
-	}//end groupDestroyedBySchema()
-
-	/**
-	 * Extract selectielijst bron references from a destruction list.
-	 *
-	 * @param array $destructionList The destruction list data
-	 *
-	 * @return string[] Unique selectielijst bron references
-	 */
-	private function extractSelectionListSource(array $destructionList): array {
-		$bronnen = [];
-		foreach ($destructionList['objects'] ?? [] as $obj) {
-			$source = $obj['selectielijstBron'] ?? null;
-			if ($source !== null) {
-				$bronnen[] = $source;
-			}
-		}
-
-		return array_values(array_unique($bronnen));
-	}//end extractSelectionListSource()
 }//end class
