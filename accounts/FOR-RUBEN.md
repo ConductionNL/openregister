@@ -112,3 +112,4 @@ From accounts/build-blockers.md (lane build-blockers, pool rn-8, 2026-12-19T10:4
 - 2026-12-19T12:36:24Z DONE: pre-pool routine 'openregister wave 5 builder 3 (hourly)' trig_016umqamqkfC537m6TgZ6jaU paused by its own halted run (answers the 2026-12-17T18:09:59Z line above). [skip ci]
 - 2026-12-19T12:49:12Z pre-pool routine 'cloud lane cov-pw-n4 :47 (opus, reine)' trig_019vr6VKKbctszZzt9f4VDKx (reine, :47) still fires hourly and only logs HALTED. Pause it on its account to save tokens; nothing waits on it.
 - 2026-12-19T12:51:41Z DONE: pre-pool routine 'cloud unit lane U10 complexity :50 (opus)' trig_01HhrnBziaKXudLVxrCfPHQJ (reine, :50) paused by its own halted run (answers the 2026-12-19T09:51:36Z line above). [skip ci]
+- 2026-12-19T14:42:45Z DONE: pre-pool routine 'cloud unit lane U14 interfacing :41 (opus)' trig_01MCQu6h7jUtM62CG8PonR4N (reine, :41) paused by its own halted run (answers the COORDINATOR-QUEUE lines asking to pause it). [skip ci]
