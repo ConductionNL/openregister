@@ -510,6 +510,7 @@ The audit trail table SHALL carry an index on `(object_uuid, created)`, so a rea
 - **GIVEN** audit trails are enabled
 - **WHEN** a user opens the same object twice within one minute
 - **THEN** the audit trail MUST hold two `read` entries
+- @e2e exclude covered by tests/Unit/Db/AuditTrailMapperDeferredReadTest.php::testOpeningTheSameObjectTwiceWritesTwoRows (phpunit)
 
 ### Requirement: Sortable headers on OpenRegister's own lists sort
 

@@ -114,6 +114,24 @@ class AuditTrailMapperDeferredReadTest extends TestCase {
 	}//end testTheRowsAreWrittenAtTheFlush()
 
 	/**
+	 * Opening the same object twice writes two read rows: reads are not collapsed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#opening-the-same-record-twice-writes-two-entries
+	 */
+	public function testOpeningTheSameObjectTwiceWritesTwoRows(): void {
+		$this->mapper->deferRead(object: self::object(5));
+		$this->mapper->deferRead(object: self::object(5));
+		$this->mapper->flushDeferredReads();
+
+		$this->assertSame(
+			['11111111-1111-4111-8111-000000000005', '11111111-1111-4111-8111-000000000005'],
+			$this->readRows()
+		);
+	}//end testOpeningTheSameObjectTwiceWritesTwoRows()
+
+	/**
 	 * A single read row is one INSERT of its own, with every column insert() writes.
 	 *
 	 * @return void
