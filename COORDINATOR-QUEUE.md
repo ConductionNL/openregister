@@ -24403,3 +24403,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T09:25Z or-mod-builder B2 HALTED: no WORKER= in routine prompt (HALT 13 Dec); no unpushed work, no leases held [skip ci]
 - 2026-12-19T09:26:19Z or-mod-lander HALTED (13 Dec halt, no WORKER= in routine 'openregister wave 5 lander (hourly)' trig_01Jk3WbwmWHssk3s7iYFwdxb; nothing unpushed, no leases held, no landing attempted; this routine still fires, pause it) [skip ci]
 - 2026-12-19T09:27:00Z or-unit-U08 HALTED (13 Dec halt, no WORKER= in routine 'cloud unit lane U08 size-other :26 (opus)' trig_015x3q2a4FxjzziDyM1ECjTC; nothing unpushed, no leases held, no new work; this routine still fires, pause it) [skip ci]
+- 2026-12-19T09:28:01Z integriq-n1 HALTED (Reine routine; lane continues in accounts/LANES.tsv pool, accounts/done/integriq-n1 present; no unpushed work, no leases held)
