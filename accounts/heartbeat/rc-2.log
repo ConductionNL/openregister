@@ -39,3 +39,4 @@
 2026-12-19T04:34:04Z rc-2 start
 2026-12-19T04:34:39Z rc-2 released cov-pw-integriq-2 unworked (remaining scenarios stale/backend per rc-1/rc-2 logs), took cov-pw-thematiq
 2026-12-19T04:46:24Z rc-2 end cov-pw-thematiq thematiq#3593 merged (+3 scenarios)
+2026-12-19T04:54:38Z rc-2 end cov-pw-thematiq +6 scenarios (thematiq#3593, #3594, #3595)
