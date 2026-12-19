@@ -117,7 +117,6 @@ use OCA\OpenRegister\Service\Object\ListFacetCache;
 use OCA\OpenRegister\Service\Object\MoveAddress;
 use OCA\OpenRegister\Service\Object\ObjectKeyResolver;
 use OCA\OpenRegister\Service\Object\ObjectCopyLinks;
-use OCA\OpenRegister\Service\Object\RenderObject;
 use OCA\OpenRegister\Service\Object\ObjectMove;
 use OCA\OpenRegister\Service\Object\QueryHandlerInterface;
 use OCA\OpenRegister\Kernel\Contracts\RenderSelection;
@@ -4261,7 +4260,7 @@ class ObjectsController extends Controller implements
 		// (`merge-follow-and-favourites`: reads carry `@self.watching` and its
 		// deprecated alias `@self.favourite`). Lists ask for it with `_extend`,
 		// because there it costs a lookup per row; here it is one.
-		$extend = array_values(array_unique(array_merge(($read->extend ?? []), [RenderObject::WATCHER_EXTENDS[0]])));
+		$extend = array_values(array_unique(array_merge(($read->extend ?? []), ['@self.watching'])));
 
 		return $this->objectService->renderEntity(
 			entity: $entity,
