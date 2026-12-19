@@ -784,3 +784,4 @@
 2026-12-19T10:50:05Z rc-8 end tables-proto-w8 #3457 done (instance-wide templates, Playwright, live check); next #3458
 2026-12-19T11:01:59Z rc-6 start
 2026-12-19T11:02:04Z rc-8 end tables-proto-w5 #3435 done, #3436 partial on tables#126 (relations tab; files tab waits on #3421)
+2026-12-19T11:02:46Z rc-6 end main-green-portaliq main fd4b60c green, lane finished
