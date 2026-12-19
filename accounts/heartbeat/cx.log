@@ -1277,3 +1277,4 @@
 2026-12-19T09:10:13Z cx-7 start
 2026-12-19T09:10:03Z cx-6 end merge-a no conflicting PRs
 2026-12-19T09:10:35Z cx-6 end coordinator skipped (cloud-coordinator lease held by coordinator-n1)
+2026-12-19T09:11:49Z cx-6 end HEXWAVE-FADE waiting on pool merge of thematiq#3601 + launchpad#4495
