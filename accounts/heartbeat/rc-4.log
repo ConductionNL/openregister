@@ -22,3 +22,4 @@
 2026-12-18T21:50:37Z rc-4 end conduction-boards-gap-1217 no-change, waiting on #350
 2026-12-18T21:58:53Z rc-4 end cov-pw-openregister-3 no test; DEFECT contact matching queued
 2026-12-19T02:49:30Z rc-4 start
+2026-12-19T02:53:13Z rc-4 end main-green-launchpad blocked on .github#1116/#1118, no code change
