@@ -24920,3 +24920,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T16:30:57Z wizard-card-buttons-centred-1219 (pool rc-6) MEASURE PLEASE Launchpad setup wizard step 3 (three sample cards, buttons on one line centred at the bottom) and step 4 (multi-select, admin preselected). Not done: design-system board check for LpSetup cards (not looked at).
 - 2026-12-19T16:31:52Z conduction-boards-gap-1217 (pool cx-6) READY portaliq#4741 now 807e703f (fixed CI: phpmd NPath in placing(), schema-l10n string, eslint import order)
 - 2026-12-19T16:32:19Z live-n1 HALTED (routine trig_01DX9HDH1UZbQ2xC6tx9udDU has no WORKER=; no unpushed work, no leases held; accounts/done/live-n1 exists) [skip ci]
+- 2026-12-19T16:34:12Z ovf-n1 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01CX6T9QaifAQHgqZ2KmDQzm 'cloud lane ovf-n1 :33'; no leases, nothing unpushed, no work done; this routine still fires hourly, pause it)
