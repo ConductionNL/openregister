@@ -75,12 +75,14 @@ Soft-deleted objects MUST have a configurable retention period after which they 
 - **WHEN** an object in `vertrouwelijk-dossier` is deleted
 - **THEN** the `purgeDate` MUST be calculated as deletion date + 365 days
 - **AND** the schema-level setting MUST override the global default
+- @e2e exclude covered by tests/Unit/Service/Deletion/DeletionWindowServiceTest.php::testASchemaRetentionOfAYearSetsThePurgeDateAYearOut (phpunit)
 
 #### Scenario: Retention period configurable via settings API
 - **GIVEN** an admin updates retention settings via `PUT /api/settings/retention`
 - **WHEN** `objectDeleteRetention` is set to `7776000000` (90 days in milliseconds)
 - **THEN** all subsequent deletions MUST use the new 90-day retention period for `purgeDate` calculation
 - **AND** existing soft-deleted objects MUST retain their original `purgeDate`
+- @e2e exclude covered by tests/Unit/Service/Deletion/DeletionWindowServiceTest.php::testANewRetentionAppliesToLaterDeletionsOnly (phpunit)
 
 #### Scenario: Government records enforce minimum retention
 - **GIVEN** a register marked as `archive.governmentRecord: true`

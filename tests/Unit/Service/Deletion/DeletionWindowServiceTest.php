@@ -88,6 +88,49 @@ final class DeletionWindowServiceTest extends TestCase {
 		);
 	}//end testTheWindowIsPerSchemaWithADefault()
 
+	/**
+	 * A schema keeping deletions a year overrides the 30-day instance default in the purge date.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-schema-level-retention-override
+	 * @e2e deletion-audit-trail::schema-level-retention-override
+	 *
+	 * @return void
+	 */
+	public function testASchemaRetentionOfAYearSetsThePurgeDateAYearOut(): void {
+		$deletedAt = new DateTimeImmutable('2026-03-19T09:00:00+00:00');
+
+		$metadata = $this->service(2592000000)->openWindow($this->schemaWithRetention(365), $deletedAt);
+
+		self::assertSame(365, $metadata['retentionPeriod']);
+		self::assertSame('2027-03-19T09:00:00+00:00', $metadata['purgeDate']);
+	}//end testASchemaRetentionOfAYearSetsThePurgeDateAYearOut()
+
+	/**
+	 * A new instance retention applies to the next deletion; an object deleted before keeps its purge date.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-retention-period-configurable-via-settings-api
+	 * @e2e deletion-audit-trail::retention-period-configurable-via-settings-api
+	 *
+	 * @return void
+	 */
+	public function testANewRetentionAppliesToLaterDeletionsOnly(): void {
+		$deletedAt = new DateTimeImmutable('2026-03-19T09:00:00+00:00');
+		$before    = $this->service(2592000000)->openWindow(null, $deletedAt);
+		$object    = $this->deletedObject(array_merge(['deletedAt' => $deletedAt->format(DATE_ATOM)], $before));
+
+		// 90 days in milliseconds, as PUT /api/settings/retention stores it.
+		$after = $this->service(7776000000);
+
+		$later = $after->openWindow(null, $deletedAt);
+		self::assertSame(90, $later['retentionPeriod']);
+		self::assertSame('2026-06-17T09:00:00+00:00', $later['purgeDate']);
+
+		$window = $after->windowOf(new DeletionWindowQuery($object, null, $deletedAt));
+		self::assertNotNull($window);
+		self::assertSame('2026-04-18T09:00:00+00:00', $window->destroyableFrom()->format(DATE_ATOM));
+		self::assertSame('2026-04-18T09:00:00+00:00', $object->getDeleted()['purgeDate']);
+	}//end testANewRetentionAppliesToLaterDeletionsOnly()
+
 	public function testANonPositiveRetentionFallsBackRatherThanDestroyingImmediately(): void {
 		self::assertSame(
 			DeletionWindowService::DEFAULT_RETENTION_DAYS,
