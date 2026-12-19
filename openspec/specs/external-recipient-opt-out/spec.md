@@ -17,6 +17,7 @@ Before the `openregister.send-email` step mails an address outside Nextcloud, Op
 - **THEN** only `piet@example.nl` is mailed
 - **AND** the outcome lists `jan@example.nl` under `optedOut`
 - **AND** no `FlowEmailSentEvent` is raised for `jan@example.nl`
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowMessagingServiceExternalRecipientsTest.php::testAnOptedOutAddressIsSkippedAndNotAnnounced (phpunit)
 
 #### Scenario: integriq is not installed
 
@@ -73,6 +74,7 @@ A non-exempt mail to an external address MUST carry integriq's unsubscribe link 
 - **GIVEN** integriq is installed and the address has no opt-out
 - **WHEN** a flow step mails it with `messageCategory: service`
 - **THEN** the body ends with integriq's unsubscribe line
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowMessagingServiceExternalRecipientsTest.php::testAServiceMailCarriesTheLinkAndTheHeaders (phpunit)
 
 #### Scenario: A besluit mail carries no link
 

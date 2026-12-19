@@ -348,6 +348,8 @@ class FlowLogicTest extends TestCase {
 
 	/**
 	 * A Stop step ends the run as `stopped`, with its message in the log.
+	 *
+	 * @spec openspec/specs/flow-logic/spec.md#requirement-a-step-can-end-the-run-deliberately-req-fl-004
 	 */
 	public function testAStopStepEndsTheRunCleanly(): void {
 		$flow = [

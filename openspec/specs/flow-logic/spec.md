@@ -62,6 +62,7 @@ policy.
 - **WHEN** the run reaches it
 - **THEN** the run ends `stopped` with the step's message
 - **AND** no node after the stop runs
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowLogicTest.php::testAStopStepEndsTheRunCleanly (phpunit)
 
 #### Scenario: An error stop fails the run
 

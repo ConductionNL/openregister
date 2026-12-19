@@ -97,6 +97,7 @@ The node's configuration validation SHALL refuse at save or import, naming the o
 - **WHEN** the flow is saved or imported
 - **THEN** the save MUST be refused with a message naming `OUTPUT ORDER`
   as not implemented
+- @e2e exclude covered by tests/Unit/Service/Dmn/DecisionTableValidatorTest.php::testUnimplementedHitPolicyIsRefusedByName (phpunit)
 
 #### Scenario: A mapping over an undeclared name is refused
 

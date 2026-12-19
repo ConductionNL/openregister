@@ -200,6 +200,7 @@ The audit cause vocabulary SHALL include `lookup`: a read the code made while se
 - **GIVEN** a scheduled job running with cause `scheduled` and run `job-7`
 - **WHEN** it reads object A inside a lookup
 - **THEN** the `read` row for A carries cause `scheduled` and run `job-7`
+- @e2e exclude covered by tests/Unit/Service/WriteCauseTest.php::testALookupInsideAScheduledJobKeepsTheJob (phpunit)
 
 #### Scenario: filtering out lookups
 

@@ -379,6 +379,7 @@ suspended run is waiting to be told, without reading a JSON column by hand.
 - **WHEN** a signal is delivered for that key
 - **THEN** the delivery MUST be refused as ambiguous
 - **AND** both runs MUST remain suspended
+- @e2e exclude covered by tests/Unit/Controller/FlowRunSignalByKeyTest.php::testAnAmbiguousKeyIs409AndWakesNothing (phpunit)
 
 #### Scenario: An unmatched key is refused, not held
 

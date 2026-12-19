@@ -725,6 +725,7 @@ MUST move `localVersion` to the remote version.
 - **THEN** the importer MUST receive only schema `Klant` and object `k1`, and no seed data
 - **AND** the response MUST be HTTP 200 with `schemasCount` 1 and `objectsCount` 1
 - **AND** the configuration MUST track schema `5` plus the imported schema, and keep `localVersion` `1.0.0`
+- @e2e exclude covered by tests/Unit/Service/Configuration/SelectiveImportTest.php::testPreviewImportImportsOnlyTheSelection (phpunit)
 
 #### Scenario: A remote that cannot be read is an error
 - **GIVEN** the remote source answers with a body that is not JSON or YAML

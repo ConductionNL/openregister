@@ -216,3 +216,4 @@ field encryption, key rotation only.
 #### Scenario: Running the rotation again changes nothing
 - **WHEN** the rotation runs again without `--new-key` after a complete run
 - **THEN** it reports zero re-wrapped values
+- @e2e exclude covered by tests/Unit/Command/RotateFieldEncryptionKeyCommandTest.php::testRunningAgainChangesNothing (phpunit)

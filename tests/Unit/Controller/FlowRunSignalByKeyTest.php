@@ -115,6 +115,9 @@ class FlowRunSignalByKeyTest extends TestCase {
 		self::assertSame('No suspended run is waiting for this key. The signal was not stored.', $response->getData()['error']);
 	}//end testAnUnmatchedKeyIs404AndNothingIsBuffered()
 
+	/**
+	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-the-signal-node-keeps-machine-to-machine-work-and-gains-a-correlation-key
+	 */
 	public function testAnAmbiguousKeyIs409AndWakesNothing(): void {
 		$this->mapper->method('findSuspendedByCorrelationKey')->willReturn(
 			[$this->suspendedRun('run-1'), $this->suspendedRun('run-2')]
