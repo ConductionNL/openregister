@@ -24870,3 +24870,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T15:50:32Z cov-unit-n3 HALTED (13 Dec halt, no WORKER=; no leases, nothing unpushed; paused own routine trig_01QWZvDi4eZ2Qvq5ofKjrzBh)
 - 2026-12-19T15:54:09Z cov-newman-n1 HALTED (13 Dec halt still in APP-LANE-START.md, no WORKER= in routine trig_01EfjVSVonri7ngGjCmjkfHA; no leases held, nothing unpushed, no new work; 7th hourly repeat today, pause it)
 - 2026-12-19T15:54Z or-unit-U15 frontend: HALTED (no WORKER= in routine prompt; no unpushed work, no leases held) [skip ci]
+- 2026-12-19T15:55:07Z rc-3 run-end 30m reason:other: coverage candidates for dossiq exhausted at the matcher level (yield 7 of ~35 read); remaining need test strengthening or a browser stack; context kept small lanes:app-dossiq
