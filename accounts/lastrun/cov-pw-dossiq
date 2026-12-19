@@ -1,1 +1,1 @@
-2026-12-19T10:24:15Z rn-5 cov-pw-dossiq: 2 scenarios merged into dossiq feature/test-coverage (dashboard::the-date-stays-visible-in-a-narrow-tile, dashboard::widgets-appear-in-the-dashboard-picker), both red under mutation; admin-settings extension-period and milestone-tracking scenarios have no UI to drive (spec ahead of code); stack: NC35 sqlite on :8097, PLAYWRIGHT_BROWSERS_PATH symlinks 1243->1259
+2026-12-19T11:53:48Z rc-4 re-read the log: browser-testable dossiq leftovers still exhausted (spec-ahead / API-shaped), stack built (NC35+PG) but no test written; no PR
