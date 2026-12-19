@@ -1703,3 +1703,5 @@
 2026-12-19T22:32:48Z cx-7 end perf-pipelinq items 6/14 PR pipelinq#5413
 2026-12-19T22:32:47Z cx-2 start
 2026-12-19T22:33:22Z cx-7 lease app-pipelinq
+2026-12-19T22:34:36Z cx-5 end conduction-boards-gap-1217 portaliq#4748 merged, #4751 READY
+2026-12-19T22:35:12Z cx-8 end app-hermiq fix #2482 + coverage 401->396

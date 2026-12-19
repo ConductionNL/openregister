@@ -16,3 +16,6 @@
 - 2026-12-19T22:24:02Z dd-6 run-end 35m reason:other: about 10 minutes left after the learniq pass, too short to set up another app (fresh clone, composer prefer-source took ~10 min here) lanes:app-learniq
 2026-12-19T22:26:22Z dd-2 end perf-thematiq items 2/2 PR none
 2026-12-19T22:28:08Z dd-3 start
+2026-12-19T22:34:04Z dd-2 end app-thematiq green:yes scenarios:344->337 untagged perf:0 sig:0
+- 2026-12-19T22:34:04Z dd-2 run-end 13m (sandbox clock; real wall time was longer) reason:context-full lanes:perf-thematiq,app-thematiq
+2026-12-19T22:34:54Z dd-4 start

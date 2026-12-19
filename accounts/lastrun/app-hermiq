@@ -1,1 +1,1 @@
-2026-12-19T21:59:37Z cx-1 app-hermiq: green yes (main 6da6bd8); #2480 coverage 458->401 unlinked (57 linked, mutation-checked); found agent-version-at-write-time bug (notes + failing test patch)
+2026-12-19T22:35:12Z cx-8 hermiq#2482 agent-version-at-run-start fix (to main, non-draft); #2480 +5 scenarios (401 -> 396)
