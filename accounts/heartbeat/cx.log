@@ -1633,3 +1633,5 @@
 - 2026-12-19T20:22:18Z cx-4 run-end 35m reason:other: one app lane worked 35m; context large after ~80 tagged scenarios, stopping cleanly with state written lanes:app-portaliq
 2026-12-19T20:25:56Z cx-1 start
 2026-12-19T20:26:48Z cx-5 end thematiq-css-consolidation thematiq#3629 draft, gate+vitest green, core-apps not run
+2026-12-19T20:27:36Z cx-5 end app-thematiq green:yes scenarios:0 perf:0 sig:0
+- 2026-12-19T20:27:36Z cx-5 run-end 41m reason:other: past 40 min after one full lane (thematiq#3629) and a scouting pass on app-thematiq; the next coverage step needs new tests that would not be verified before the 45-minute mark lanes:thematiq-css-consolidation,app-thematiq
