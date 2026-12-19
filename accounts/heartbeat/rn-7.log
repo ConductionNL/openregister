@@ -24,3 +24,4 @@
 2026-12-19T21:50:10Z rn-7 end app-thematiq green:yes scenarios:covered 403->344 untagged perf:0 sig:0
 - 2026-12-19T21:50:10Z rn-7 run-end 36m reason:context-full (long thematiq coverage pass; notes and branch pushed) lanes:app-thematiq
 2026-12-19T22:14:45Z rn-7 start
+2026-12-19T22:28:08Z rn-7 end perf-integriq items 1/1 PR 4921
