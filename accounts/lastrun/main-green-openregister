@@ -1,1 +1,1 @@
-2026-12-19T08:01:22Z cx-2 #16438 fe42f679 phpmd ECL 20->15 (MagicStatisticsHandler, FederationController, MagicBulkHandler, ContactService, FlowService split)
+2026-12-19T08:33:48Z cx-4 #16438 15744293b ObjectOwnershipService ECL step 1505->1431 (OwnershipChildReader)
