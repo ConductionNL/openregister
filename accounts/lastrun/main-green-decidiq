@@ -1,1 +1,1 @@
-2026-12-19T03:51:01Z cx-3 decidiq#3069: gate-122 respondAs already fixed by cx-8 5e91dd7 (verified locally: ratchet 0 findings vs main); my duplicate refactor not pushed; awaits CI
+2026-12-19T08:16:46Z cx-5 nothing codeable left: decidiq main ee64df3 merged with #3069 is locally green on every code-quality leg (phpmd 0, psalm 0 errors, phpcs 0 errors, audit clean, hydra full 0 fails, phpunit OK); main alone only red on psalm UnusedMethod writeFor, which #3069 fixes. Awaits merge of #3069 + a fresh main run
