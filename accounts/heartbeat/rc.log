@@ -747,3 +747,4 @@
 2026-12-19T04:31:42Z rc-7 end build-portaliq portaliq#4668 (draft) +nlPlanOrder block (REQ-CPO-003 page part, order ticket via own createRequest), quote request from the order page (CPO-006), Pakket wijzigen link (CPO-008 done); placing on /bestellen waits on shillinq plans kind; check:specs/build:site green
 2026-12-19T04:16:00Z rc-8 start
 2026-12-19T04:41:37Z rc-3 start
+2026-12-19T04:42:28Z rc-7 end tables-proto-w11 #3475 partial: import repoint, links-page reader view + editor, live check + screenshots (ConductionNL/tables#106 draft); other page types left
