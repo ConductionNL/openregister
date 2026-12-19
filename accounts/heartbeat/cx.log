@@ -1714,3 +1714,4 @@
 - 2026-12-19T22:41:33Z cx-7 run-end 31m reason:context-full lanes:perf-filinq,perf-pipelinq,app-pipelinq
 2026-12-19T22:46:55Z cx-4 start
 2026-12-19T22:51:48Z cx-1 end perf-stackiq items 1/3 PR 2870
+2026-12-19T22:52:35Z cx-1 end perf-larpinq items 1/4 PR none (waits #1402)
