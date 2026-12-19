@@ -751,3 +751,7 @@
 2026-12-19T21:41:09Z rc-3 start
 2026-12-19T21:56:05Z rc-3 end app-keepiq green:yes scenarios:282->278 perf:0 sig:0
 - 2026-12-19T21:56:05Z rc-3 run-end 17m reason:context-full lanes:app-keepiq
+2026-12-19T22:41:05Z rc-3 start
+2026-12-19T22:55:17Z rc-3 end app-openregister #16469 +25 flow-engine scenarios anchored, 4 new test groups
+2026-12-19T22:56:27Z rc-3 end app-openregister green:no verdict scenarios:flow-engine +28 perf:0 sig:0
+- 2026-12-19T22:56:27Z rc-3 run-end 16m reason:context-full lanes:app-openregister

@@ -122,3 +122,12 @@
 - Finding: the seed gives TWO nl-abp-fund-required findings (payroll-run-2026-01-adm-001, posted, ADM-001 obligated, no ABP filing) where abp-aansluiting says one. Fix the seed (add an ABP PensionFiling for 2026-01 ADM-001) or the scenario.
 - Goal 3 started: humaniq#1624 (feature/perf-lazy-registry-humaniq-1219 -> feature/performance, DRAFT): registry.js loads its 18 SFCs via defineAsyncComponent; production build humaniq-main.js 4,215,806 -> 3,588,087 B (-14.9%), test:js 288 pass, eslint clean. Needs a live click-through (the 13 widgets, 2 modals, FlowDetailSidebar, ProformaPayslip, AdministrationSwitcher) before it goes ready.
 - Next: merge #1619/#1621/#1622; the ~169 left are mostly UI (hours-leaf ~12, dashboards, detail pages) needing Playwright + stack, plus drift needing spec decisions. Once main (#1623) reaches feature/test-coverage, mark jurisdiction-packs "Evaluation cannot reach the network or the clock".
+
+## 2026-12-19T22:36:15Z rn-1 (sonnet)
+- Goal 1: main green (no failing check run on its head); open PRs into main are dependabot only; #1619 #1621 #1622 mergeable.
+- Goal 2: nothing pushed. The marker for jurisdiction-packs 'Evaluation cannot reach the network or the clock' (PackBoundaryTest, PredicateEvaluatorTest::testNoDateIsResolvedAgainstTheClock) needs #1623 on feature/test-coverage first: those tests exist on main only, so the marker cannot be verified on a coverage branch yet.
+- Remaining items are the payroll figure tests listed above (AOW-age trace, GL reconciliation, leave coverage, flex on-call average) and UI specs.
+
+## 2026-12-19T22:59:07Z cx-1 (opus, short pass at the end of a run)
+- Goal 1: main de427edd: every check green except Release, whose signing step refuses the secret ('set but does not contain a BEGIN ... CERTIFICATE line'): a secret for Ruben to re-paste, not code. Open non-dependabot PRs: #1619 #1621 #1622 (feature/test-coverage, non-draft, clean), #1624 (feature/performance, DRAFT, lazy registry). None conflicting.
+- Nothing pushed this pass (about 8 minutes left in the run). Next owner: as rn-1's note above.
