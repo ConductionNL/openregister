@@ -24985,3 +24985,5 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T17:28:23Z integriq-n1 HALTED (Reine routine :27; 13 Dec halt in force, no WORKER=; no unpushed work, no leases held; routine trig_018HGakV4xx1UhC9bX1CUyRw paused by this run)
 - 2026-12-19T17:28:11Z or-mod-lander HALTED (13 Dec halt in wave5/LANDER.md, no WORKER= in routine trig_0128MFyaDSB8Wqoy5NS964Tv; no leases held, nothing unpushed, nothing landed) [skip ci]
 - 2026-12-19T17:31:46Z conduction-boards-gap-1217 (pool cx-5) READY portaliq#4744 0d4d429b (orphaned lede commit from merged #4742 + #4742's gate-120/122 fixes; merge with thematiq#3627)
+- 2026-12-19T17:29Z or-unit-U13 interfacing: HALTED (no WORKER= in routine prompt; no unpushed work, no leases) [skip ci]
+- 2026-12-19T17:30:17Z hub-keepiq-passwork-finish-1219 (pool rc-7) QUESTION keepiq#2338: REQ-PWS-003 canary is in Keepiq's audit trail (objectName on secret.created / attachment.uploaded for synced items); NC log clean. Options a/b in FOR-RUBEN under ## hub-keepiq-passwork-finish-1219. PR stays draft until answered.
