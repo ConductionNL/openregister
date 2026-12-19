@@ -1243,3 +1243,4 @@
 2026-12-19T08:22:10Z cx-5 end main-green-buildiq floor fix pushed to buildiq#2482
 2026-12-19T08:17:31Z cx-3 run end: 3 lanes (portaliq#4716 ready, main-green-stackiq finished, portaliq#4717 ready); buildiq lease lost to cx-5
 2026-12-19T08:25:51Z cx-1 start
+2026-12-19T08:27:42Z cx-1 end env-sweep-shared-r1 re-ran pipelinq#5362 failed jobs (pre-#1116 floor red)

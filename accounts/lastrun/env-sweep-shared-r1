@@ -1,1 +1,1 @@
-2026-12-19T06:24:24Z cx-4 env-sweep-shared-r1: still waits on pipelinq#5362 merge + laptop sweep, nothing codeable
+2026-12-19T08:27:42Z cx-1 env-sweep-shared-r1: 4 of 5 pin PRs merged; pipelinq#5362 Hydra Gates red = pre-#1116 floor pair, failed jobs re-run
