@@ -789,3 +789,4 @@
 2026-12-19T11:03:18Z rc-8 end tables-proto-w2 no change (instance schema from another branch; #3422 reader check left for a fresh instance)
 2026-12-19T11:10:09Z rc-7 start
 2026-12-19T11:16:18Z rc-8 start
+2026-12-19T11:16:53Z rc-8 end red-pr-a red-pr-a fixed 0, closed 0, withdrawn 0 (no holds for REPOS)
