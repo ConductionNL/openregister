@@ -24869,3 +24869,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T15:50:45Z conduction-boards-gap-1217 (pool cx-7) READY thematiq#3618 616397e (supersedes 3ebbcc2: PHPUnit shard 3 red on ca0aae8, ShellCatalogueTest stale after the main merge + 7c922da; catalogue regenerated, ShellCatalogue/Golden/TokenSetVocabulary 70 tests OK locally)
 - 2026-12-19T15:50:32Z cov-unit-n3 HALTED (13 Dec halt, no WORKER=; no leases, nothing unpushed; paused own routine trig_01QWZvDi4eZ2Qvq5ofKjrzBh)
 - 2026-12-19T15:54:09Z cov-newman-n1 HALTED (13 Dec halt still in APP-LANE-START.md, no WORKER= in routine trig_01EfjVSVonri7ngGjCmjkfHA; no leases held, nothing unpushed, no new work; 7th hourly repeat today, pause it)
+- 2026-12-19T15:54Z or-unit-U15 frontend: HALTED (no WORKER= in routine prompt; no unpushed work, no leases held) [skip ci]
