@@ -1,1 +1,1 @@
-2026-12-19T05:26:40Z cx-5 #16438 a4ce9f71: component-map red fixed, BooleanArgumentFlag 60->56 (4 fixed); phpmd ~1026 structural left, 49 BooleanArgumentFlag on Kernel contracts
+2026-12-19T06:17:22Z cx-2 #16438 ECL 30->22 (8 classes split), head be70c15c

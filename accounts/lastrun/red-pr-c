@@ -1,1 +1,1 @@
-2026-12-19T04:57:16Z cx-5 no held PRs in REPOS (merge-holds 04:44Z)
+2026-12-19T06:15:13Z rc-7 fixed 3 format reds: buildiq#2490 6da8035, learniq#3490 4b01a83, shillinq#4036 682218d (prettier on new e2e specs); buildiq Security (composer) red is main's

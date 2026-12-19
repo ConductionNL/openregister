@@ -1,1 +1,1 @@
-2026-12-19T03:41:32Z waits on dossiq#10038 merge, .github#1118 (gate 7), .github#1138 + QUESTION (gate 23 ZgwAuditTrail/CaseApprovalStep), #10037 draft (gate 124)
+2026-12-19T05:42:26Z waits on .github#1118 (gate 7) and .github#1138 + QUESTION (gate 23), #10037 draft (gate 124, needs a packages run); dossiq#10038 merged (rc-8 checked)

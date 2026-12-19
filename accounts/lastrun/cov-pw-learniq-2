@@ -1,1 +1,1 @@
-2026-12-18T16:19:37Z rc-5 cov-pw-learniq-2: learniq#3488 merged (attendance closed flag offers nothing); 'fields stay read only' is a product gap (Edit form editable)
+2026-12-19T06:09:31Z rc-5 cov-pw-learniq-2: portal-contribution leftovers are manifest/PHP-contract scenarios or need portaliq plus a DigiD stub (not UI-coverable on a plain learniq stack); no PR. rc-5 own coverage this run: learniq 08dfa31 (cov-pw-learniq).

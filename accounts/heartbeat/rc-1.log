@@ -42,3 +42,5 @@
 2026-12-19T04:53:19Z rc-1 end cov-pw-shillinq-2 shillinq#4035 over-allocation e2e + 2 fixes
 2026-12-19T04:57:24Z rc-1 end cov-pw-shillinq-3 shillinq#4035 dashboard e2e + finding
 2026-12-19T05:27:40Z rc-1 start
+2026-12-19T05:30:02Z rc-1 end red-pr-c fixed 1, closed 0, withdrawn 0 (larpinq#1376 format; gates red on main)
+2026-12-19T05:30:54Z rc-1 end cov-newman-4 not started: stack build (nginx+pg+OR+hermiq newman) not begun this run; lane untouched
