@@ -60,3 +60,6 @@ Until Ruben's app review tonight: 1) every main fully green, 2) full test covera
 
 ## Own an app, use the hour (Ruben, 19 Dec 2026)
 Measured 18-19 Dec over 522 runs: the median run used 20 of its 50 minutes, a third ended within 10 minutes, and 28% of lane passes produced nothing. From now on green, coverage, performance and SIG work per app is ONE lane, `app-<repo>` (app-lanes/prompts/app-owner.md): take one, own that app for the whole run, keep notes in accounts/app-state/<repo>.md, and do not end before about 45 minutes unless every app-* lane is DONE or leased. Set up once, verify once per batch, write tests in batches. The old main-green-*, red-pr-*, cov-*, promo-format-* and merge-a/b/c lanes are retired (merging runs from the laptop and the merge Action).
+
+## Say why you stop (19 Dec 2026)
+After the app-lane switch, runs still end at a median of 21 minutes. Every run ends with exactly one line: `- <UTC> <worker> run-end <minutes used>m reason:<goal-done-next-app-taken|all-app-lanes-leased|context-full|tool-limit|error|other: ...> lanes:<list>`. If you notice your context filling up, push what you have, update accounts/app-state/<repo>.md and say `context-full`; that is a valid reason. Ending for any other reason before 45 minutes needs the reason spelled out.

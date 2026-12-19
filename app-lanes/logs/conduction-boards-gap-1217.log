@@ -7,3 +7,6 @@
 2026-12-19T12:27:14Z conduction-boards-gap-1217 rc-7: launchpad#4503 + thematiq#3609 READY, Vandaag eerst 14 -> 0 flags, LpToday 16/5 -> 15/5
 2026-12-19T12:28:59Z conduction-boards-gap-1217 rc-7: commonground-PtTickets 14/13 analysed (footer = image lag; header buttons, Storing melden style, detail pane missing in portaliq), no code
 2026-12-19T13:28:41Z conduction-boards-gap-1217 cx-4: portaliq#4728 READY ab7f2830 (placeholder verified + pageHeads.actions head buttons, PtTickets buttons 0->2), thematiq#3612 READY (danger red = board); NEXT bridge button height 44/14
+2026-12-19T14:03:40Z conduction-boards-gap-1217 cx-2: thematiq#3614 READY 04776df3 (button height/font bridge tokens, commonground 44/14; Storing melden h 50->44 font 16->14 measured)
+2026-12-19T14:09:31Z conduction-boards-gap-1217 cx-2: thematiq#3614 READY 9d6a13dc (+ commonground fields 44px/15px; PtSignIn fields h 48->44 measured)
+2026-12-19T14:14:25Z conduction-boards-gap-1217 cx-2: #3614 merged (buttons); fields moved to thematiq#3616 READY 3a51065e
