@@ -1310,3 +1310,4 @@
 2026-12-19T09:32:49Z cx-2 start
 2026-12-19T09:36:33Z cx-8 end tables-proto-w5 #3435 5c678e2 row widget only on detail pages
 2026-12-19T09:37:14Z cx-5 run end: env-portal-boards-conduction (pipelinq#5361 unconflicted, green; PtHome team: pipelinq#5370 + portaliq#4721), main-green-pipelinq (pipelinq#5371 coverage floor), main-green-hermiq (waits .github#1135), main-green-larpinq FINISHED (rerun green)
+2026-12-19T09:38:56Z cx-8 end tables-proto-w5 #3435 5c678e2+9ec7fe9 on PR #98
