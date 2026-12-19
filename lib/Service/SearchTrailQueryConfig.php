@@ -71,7 +71,7 @@ final class SearchTrailQueryConfig {
 	 *
 	 * @param array $config Raw configuration parameters
 	 *
-	 * @return array{limit: int, offset: int, page: int|float}
+	 * @return array{limit: int, offset: int, page: int}
 	 */
 	private function paging(array $config): array {
 		$limit = $this->intOrNull(value: $config['limit'] ?? $config['_limit'] ?? null, minimum: 1) ?? 20;
