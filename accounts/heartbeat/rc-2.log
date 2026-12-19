@@ -55,3 +55,4 @@
 2026-12-19T15:34:27Z rc-2 start
 2026-12-19T15:49:49Z rc-2 end app-keepiq green:yes scenarios:covered 605->597 perf:0 sig:0
 - 2026-12-19T15:49:49Z rc-2 run-end 20m reason:other: keepiq has no more cleanly assertable backend scenarios (rest are UI/mobile/extension needing Playwright or new fixtures) and the one-PR-per-repo cap was already used; other app lanes leased or just run lanes:app-keepiq
+2026-12-19T17:33:54Z rc-2 start

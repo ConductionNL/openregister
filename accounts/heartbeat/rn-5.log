@@ -15,3 +15,6 @@
 - 2026-12-19T16:38:37Z rn-5 run-end 37m reason:other: one app lane worked to a solid stopping point (177 scenarios in humaniq#1620); remaining specs need Playwright stack or #1619 merged first lanes:app-humaniq
 2026-12-19T16:40:27Z rn-5 run-end 39m reason:other: humaniq#1620 reached a clean stopping point after 186 scenarios; the specs left need the Playwright stack or #1619 merged first lanes:app-humaniq
 2026-12-19T17:01:22Z rn-5 start
+2026-12-19T17:29:15Z rn-5 end app-stackiq green:yes scenarios:covered 249->211 perf:0 done sig:0 units
+2026-12-19T17:36:42Z rn-5 end app-launchpad green:yes scenarios:covered 404->401 perf:0 done sig:0 units
+- 2026-12-19T17:36:42Z rn-5 run-end 38m reason:other: two app lanes worked (stackiq #2860 249->211, launchpad 404->401); rest is stale specs or needs the stack lanes:app-stackiq,app-launchpad

@@ -1540,4 +1540,11 @@
 - 2026-12-19T17:19:55Z cx-6 CORRECTION: the run-end line above was written early (clock misread); run continues on app-humaniq
 2026-12-19T17:22:30Z cx-5 end conduction-boards-gap-1217 READY portaliq#4742 thematiq#3627, PtTickets 12/7->12/5
 - 2026-12-19T17:22:30Z cx-5 run-end 28m reason:other: lane slice done at 28m; next slice (portal lede size token) needs a style-source probe that does not fit the minutes left, notes for it written lanes:conduction-boards-gap-1217
+2026-12-19T17:29:45Z cx-5 end conduction-boards-gap-1217 (2nd pass) lede tokens portaliq#4742 thematiq#3627 READY
+- 2026-12-19T17:29:45Z cx-5 run-end 36m reason:other: two passes of conduction-boards-gap-1217 done and pushed; the earlier 28m run-end line was premature (I re-took the lane after it); stopping at 36m because the next slice (titleY: own-area top spacing in portaliq + two set values, then overlay rebuild and measure) needs ~15 min lanes:conduction-boards-gap-1217
 2026-12-19T17:25:59Z cx-1 start
+2026-12-19T17:31:46Z cx-5 follow-up: portaliq#4744 READY (orphan re-land + #4742 gate fixes)
+2026-12-19T17:32:46Z cx-2 start
+2026-12-19T17:33:32Z cx-6 end app-humaniq green:yes(release signing red not code) scenarios:+15 perf:0 sig:0
+- 2026-12-19T17:33:32Z cx-6 run-end 40m reason:other: reached the 45-minute mark lanes:widget-chrome-1218,app-humaniq
+- 2026-12-19T17:33:42Z cx-6 CORRECTION run-end: 40m, reason:other: about 5 minutes left, too little for another test batch; humaniq notes written
