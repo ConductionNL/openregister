@@ -1,1 +1,1 @@
-2026-12-19T11:52:59Z rc-8 launchpad#4500 (draft) fixes FAIL 2 (menu at rest + 'Acties voor {title}'); FAIL 1 task-complete write still open
+2026-12-19T12:21:03Z cx-6 pointer only (no stack in the slot): FAIL 1 likely refused in OR TaskVtodoWriteBackGate; see lane log

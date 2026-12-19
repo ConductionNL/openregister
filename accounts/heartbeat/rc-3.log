@@ -726,3 +726,4 @@
 2026-12-19T05:41:22Z rc-3 start
 2026-12-19T05:54:55Z rc-3 end cov-pw-larpinq larpinq#1378 merged, 3 scenarios
 2026-12-19T11:42:16Z rc-3 start
+2026-12-19T12:19:49Z rc-3 end cov-pw-buildiq 3 scenarios pushed to buildiq feature/test-coverage

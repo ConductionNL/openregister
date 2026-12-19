@@ -11,52 +11,52 @@ env-stackiq-build	20	app-lanes/prompts/moved/env-stackiq-build.md	LANE=env-stack
 WSP	10	app-lanes/prompts/moved/WSP.md	LANE=WSP	any
 FRK	10	app-lanes/prompts/moved/FRK.md	LANE=FRK	any
 EN	10	app-lanes/prompts/moved/EN.md	LANE=EN	any
-cov-pw-openregister	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=openregister	sonnet
-cov-pw-dossiq	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=dossiq	sonnet
-cov-pw-pipelinq	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=pipelinq	sonnet
-cov-pw-shillinq	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=shillinq	sonnet
-cov-pw-integriq	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=integriq	sonnet
-cov-pw-learniq	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=learniq	sonnet
-cov-pw-portaliq	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=portaliq	sonnet
-cov-pw-humaniq	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=humaniq	sonnet
-cov-pw-thematiq	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=thematiq	sonnet
-cov-pw-filinq	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=filinq	sonnet
-cov-pw-decidiq	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=decidiq	sonnet
-cov-pw-keepiq	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=keepiq	sonnet
-cov-pw-opencatalogi	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=opencatalogi	sonnet
-cov-pw-buildiq	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=buildiq	sonnet
-cov-pw-hermiq	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=hermiq	sonnet
-cov-pw-stackiq	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=stackiq	sonnet
-cov-pw-launchpad	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=launchpad	sonnet
-cov-pw-larpinq	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=larpinq	sonnet
-cov-pw-planninq	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=planninq	sonnet
-cov-pw-versioniq	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=versioniq	sonnet
-cov-pw-openregister-2	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=openregister	sonnet
-cov-pw-openregister-3	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=openregister	sonnet
-cov-pw-dossiq-2	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=dossiq	sonnet
-cov-pw-dossiq-3	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=dossiq	sonnet
-cov-pw-pipelinq-2	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=pipelinq	sonnet
-cov-pw-pipelinq-3	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=pipelinq	sonnet
-cov-pw-shillinq-2	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=shillinq	sonnet
-cov-pw-shillinq-3	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=shillinq	sonnet
-cov-pw-integriq-2	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=integriq	sonnet
-cov-pw-integriq-3	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=integriq	sonnet
-cov-pw-learniq-2	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=learniq	sonnet
-cov-pw-learniq-3	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=learniq	sonnet
-cov-unit-shillinq	5	app-lanes/prompts/cov-lane.md	AXIS=phpunit APPS=shillinq	sonnet
-cov-unit-portaliq	5	app-lanes/prompts/cov-lane.md	AXIS=phpunit APPS=portaliq	sonnet
-cov-unit-openregister	5	app-lanes/prompts/cov-lane.md	AXIS=phpunit APPS=openregister	sonnet
-cov-unit-dossiq	5	app-lanes/prompts/cov-lane.md	AXIS=phpunit APPS=dossiq	sonnet
-cov-unit-pipelinq	5	app-lanes/prompts/cov-lane.md	AXIS=phpunit APPS=pipelinq	sonnet
-cov-unit-integriq	5	app-lanes/prompts/cov-lane.md	AXIS=phpunit APPS=integriq	sonnet
-cov-unit-learniq	5	app-lanes/prompts/cov-lane.md	AXIS=phpunit APPS=learniq	sonnet
-cov-unit-humaniq	5	app-lanes/prompts/cov-lane.md	AXIS=phpunit APPS=humaniq	sonnet
-cov-newman-1	5	app-lanes/prompts/cov-lane.md	AXIS=newman APPS=openregister,decidiq,larpinq	sonnet
-cov-newman-2	5	app-lanes/prompts/cov-lane.md	AXIS=newman APPS=dossiq,keepiq,planninq	sonnet
-cov-newman-3	5	app-lanes/prompts/cov-lane.md	AXIS=newman APPS=pipelinq,buildiq,versioniq	sonnet
-cov-newman-4	5	app-lanes/prompts/cov-lane.md	AXIS=newman APPS=shillinq,hermiq,thematiq	sonnet
-cov-newman-5	5	app-lanes/prompts/cov-lane.md	AXIS=newman APPS=integriq,learniq,stackiq	sonnet
-cov-newman-6	5	app-lanes/prompts/cov-lane.md	AXIS=newman APPS=portaliq,humaniq,filinq,opencatalogi,launchpad	sonnet
+# replaced by app-* lanes (Ruben 19 Dec) cov-pw-openregister	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=openregister	sonnet
+# replaced by app-* lanes (Ruben 19 Dec) cov-pw-dossiq	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=dossiq	sonnet
+# replaced by app-* lanes (Ruben 19 Dec) cov-pw-pipelinq	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=pipelinq	sonnet
+# replaced by app-* lanes (Ruben 19 Dec) cov-pw-shillinq	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=shillinq	sonnet
+# replaced by app-* lanes (Ruben 19 Dec) cov-pw-integriq	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=integriq	sonnet
+# replaced by app-* lanes (Ruben 19 Dec) cov-pw-learniq	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=learniq	sonnet
+# replaced by app-* lanes (Ruben 19 Dec) cov-pw-portaliq	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=portaliq	sonnet
+# replaced by app-* lanes (Ruben 19 Dec) cov-pw-humaniq	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=humaniq	sonnet
+# replaced by app-* lanes (Ruben 19 Dec) cov-pw-thematiq	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=thematiq	sonnet
+# replaced by app-* lanes (Ruben 19 Dec) cov-pw-filinq	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=filinq	sonnet
+# replaced by app-* lanes (Ruben 19 Dec) cov-pw-decidiq	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=decidiq	sonnet
+# replaced by app-* lanes (Ruben 19 Dec) cov-pw-keepiq	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=keepiq	sonnet
+# replaced by app-* lanes (Ruben 19 Dec) cov-pw-opencatalogi	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=opencatalogi	sonnet
+# replaced by app-* lanes (Ruben 19 Dec) cov-pw-buildiq	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=buildiq	sonnet
+# replaced by app-* lanes (Ruben 19 Dec) cov-pw-hermiq	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=hermiq	sonnet
+# replaced by app-* lanes (Ruben 19 Dec) cov-pw-stackiq	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=stackiq	sonnet
+# replaced by app-* lanes (Ruben 19 Dec) cov-pw-launchpad	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=launchpad	sonnet
+# replaced by app-* lanes (Ruben 19 Dec) cov-pw-larpinq	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=larpinq	sonnet
+# replaced by app-* lanes (Ruben 19 Dec) cov-pw-planninq	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=planninq	sonnet
+# replaced by app-* lanes (Ruben 19 Dec) cov-pw-versioniq	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=versioniq	sonnet
+# replaced by app-* lanes (Ruben 19 Dec) cov-pw-openregister-2	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=openregister	sonnet
+# replaced by app-* lanes (Ruben 19 Dec) cov-pw-openregister-3	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=openregister	sonnet
+# replaced by app-* lanes (Ruben 19 Dec) cov-pw-dossiq-2	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=dossiq	sonnet
+# replaced by app-* lanes (Ruben 19 Dec) cov-pw-dossiq-3	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=dossiq	sonnet
+# replaced by app-* lanes (Ruben 19 Dec) cov-pw-pipelinq-2	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=pipelinq	sonnet
+# replaced by app-* lanes (Ruben 19 Dec) cov-pw-pipelinq-3	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=pipelinq	sonnet
+# replaced by app-* lanes (Ruben 19 Dec) cov-pw-shillinq-2	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=shillinq	sonnet
+# replaced by app-* lanes (Ruben 19 Dec) cov-pw-shillinq-3	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=shillinq	sonnet
+# replaced by app-* lanes (Ruben 19 Dec) cov-pw-integriq-2	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=integriq	sonnet
+# replaced by app-* lanes (Ruben 19 Dec) cov-pw-integriq-3	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=integriq	sonnet
+# replaced by app-* lanes (Ruben 19 Dec) cov-pw-learniq-2	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=learniq	sonnet
+# replaced by app-* lanes (Ruben 19 Dec) cov-pw-learniq-3	5	app-lanes/prompts/cov-lane.md	AXIS=playwright APPS=learniq	sonnet
+# replaced by app-* lanes (Ruben 19 Dec) cov-unit-shillinq	5	app-lanes/prompts/cov-lane.md	AXIS=phpunit APPS=shillinq	sonnet
+# replaced by app-* lanes (Ruben 19 Dec) cov-unit-portaliq	5	app-lanes/prompts/cov-lane.md	AXIS=phpunit APPS=portaliq	sonnet
+# replaced by app-* lanes (Ruben 19 Dec) cov-unit-openregister	5	app-lanes/prompts/cov-lane.md	AXIS=phpunit APPS=openregister	sonnet
+# replaced by app-* lanes (Ruben 19 Dec) cov-unit-dossiq	5	app-lanes/prompts/cov-lane.md	AXIS=phpunit APPS=dossiq	sonnet
+# replaced by app-* lanes (Ruben 19 Dec) cov-unit-pipelinq	5	app-lanes/prompts/cov-lane.md	AXIS=phpunit APPS=pipelinq	sonnet
+# replaced by app-* lanes (Ruben 19 Dec) cov-unit-integriq	5	app-lanes/prompts/cov-lane.md	AXIS=phpunit APPS=integriq	sonnet
+# replaced by app-* lanes (Ruben 19 Dec) cov-unit-learniq	5	app-lanes/prompts/cov-lane.md	AXIS=phpunit APPS=learniq	sonnet
+# replaced by app-* lanes (Ruben 19 Dec) cov-unit-humaniq	5	app-lanes/prompts/cov-lane.md	AXIS=phpunit APPS=humaniq	sonnet
+# replaced by app-* lanes (Ruben 19 Dec) cov-newman-1	5	app-lanes/prompts/cov-lane.md	AXIS=newman APPS=openregister,decidiq,larpinq	sonnet
+# replaced by app-* lanes (Ruben 19 Dec) cov-newman-2	5	app-lanes/prompts/cov-lane.md	AXIS=newman APPS=dossiq,keepiq,planninq	sonnet
+# replaced by app-* lanes (Ruben 19 Dec) cov-newman-3	5	app-lanes/prompts/cov-lane.md	AXIS=newman APPS=pipelinq,buildiq,versioniq	sonnet
+# replaced by app-* lanes (Ruben 19 Dec) cov-newman-4	5	app-lanes/prompts/cov-lane.md	AXIS=newman APPS=shillinq,hermiq,thematiq	sonnet
+# replaced by app-* lanes (Ruben 19 Dec) cov-newman-5	5	app-lanes/prompts/cov-lane.md	AXIS=newman APPS=integriq,learniq,stackiq	sonnet
+# replaced by app-* lanes (Ruben 19 Dec) cov-newman-6	5	app-lanes/prompts/cov-lane.md	AXIS=newman APPS=portaliq,humaniq,filinq,opencatalogi,launchpad	sonnet
 kvk-coordinator-kco-27	20	app-lanes/prompts/moved/kvk-coordinator-kco-27.md	LANE=kvk-coordinator-kco-27	any
 kvk-lane-bhp-41	20	app-lanes/prompts/moved/kvk-lane-bhp-41.md	LANE=kvk-lane-bhp-41	any
 kvk-lane-kc-52	20	app-lanes/prompts/moved/kvk-lane-kc-52.md	LANE=kvk-lane-kc-52	any
@@ -130,9 +130,9 @@ env-demo-single-create-menu	20	app-lanes/prompts/env-demo-single-create-menu.md	
 env-conduction-shell-chrome-theme	20	app-lanes/prompts/env-conduction-shell-chrome-theme.md	LANE=env-conduction-shell-chrome-theme	any
 env-portaliq-nav-access	20	app-lanes/prompts/env-portaliq-nav-access.md	LANE=env-portaliq-nav-access	any
 env-thematiq-guest-pages	20	app-lanes/prompts/env-thematiq-guest-pages.md	LANE=env-thematiq-guest-pages	any
-merge-a	1	app-lanes/prompts/merge-d1.md	LANE=merge-a EVERY=120 REPOS=openregister,nextcloud-vue,hermiq,integriq	opus
-merge-b	1	app-lanes/prompts/merge-d1.md	LANE=merge-b EVERY=120 REPOS=dossiq,pipelinq,portaliq,launchpad,keepiq,stackiq	opus
-merge-c	1	app-lanes/prompts/merge-d1.md	LANE=merge-c EVERY=120 REPOS=decidiq,shillinq,learniq,planninq,humaniq,buildiq,filinq,thematiq,opencatalogi,larpinq,versioniq,workspace-demo,design-system	opus
+# replaced by app-* lanes (Ruben 19 Dec) merge-a	1	app-lanes/prompts/merge-d1.md	LANE=merge-a EVERY=120 REPOS=openregister,nextcloud-vue,hermiq,integriq	opus
+# replaced by app-* lanes (Ruben 19 Dec) merge-b	1	app-lanes/prompts/merge-d1.md	LANE=merge-b EVERY=120 REPOS=dossiq,pipelinq,portaliq,launchpad,keepiq,stackiq	opus
+# replaced by app-* lanes (Ruben 19 Dec) merge-c	1	app-lanes/prompts/merge-d1.md	LANE=merge-c EVERY=120 REPOS=decidiq,shillinq,learniq,planninq,humaniq,buildiq,filinq,thematiq,opencatalogi,larpinq,versioniq,workspace-demo,design-system	opus
 env-thematiq-notifications	20	app-lanes/prompts/env-thematiq-notifications.md	LANE=env-thematiq-notifications	any
 WSP3	10	app-lanes/prompts/WSP3.md	LANE=WSP3	opus
 build-openregister	20	app-lanes/prompts/build-lane.md	LANE=build-openregister REPO=openregister	any
@@ -185,27 +185,27 @@ estimator-fit	25	app-lanes/prompts/estimator-fit.md	LANE=estimator-fit	opus
 new-unit-bounds	25	app-lanes/prompts/new-unit-bounds.md	LANE=new-unit-bounds	opus
 routes-attribute-routing	25	app-lanes/prompts/routes-attribute-routing.md	LANE=routes-attribute-routing	opus
 thin-kernel-interfaces	25	app-lanes/prompts/thin-kernel-interfaces.md	LANE=thin-kernel-interfaces	opus
-main-green-integriq	3	app-lanes/prompts/main-green.md	LANE=main-green-integriq REPO=integriq	any
-main-green-thematiq	3	app-lanes/prompts/main-green.md	LANE=main-green-thematiq REPO=thematiq	any
-main-green-portaliq	3	app-lanes/prompts/main-green.md	LANE=main-green-portaliq REPO=portaliq	any
+# replaced by app-* lanes (Ruben 19 Dec) main-green-integriq	3	app-lanes/prompts/main-green.md	LANE=main-green-integriq REPO=integriq	any
+# replaced by app-* lanes (Ruben 19 Dec) main-green-thematiq	3	app-lanes/prompts/main-green.md	LANE=main-green-thematiq REPO=thematiq	any
+# replaced by app-* lanes (Ruben 19 Dec) main-green-portaliq	3	app-lanes/prompts/main-green.md	LANE=main-green-portaliq REPO=portaliq	any
 ci-consolidate	8	app-lanes/prompts/ci-consolidate.md	LANE=ci-consolidate	opus
-main-green-openregister	3	app-lanes/prompts/main-green.md	LANE=main-green-openregister REPO=openregister	any
-main-green-dossiq	3	app-lanes/prompts/main-green.md	LANE=main-green-dossiq REPO=dossiq	any
-main-green-pipelinq	3	app-lanes/prompts/main-green.md	LANE=main-green-pipelinq REPO=pipelinq	any
-main-green-shillinq	3	app-lanes/prompts/main-green.md	LANE=main-green-shillinq REPO=shillinq	any
-main-green-learniq	3	app-lanes/prompts/main-green.md	LANE=main-green-learniq REPO=learniq	any
-main-green-humaniq	3	app-lanes/prompts/main-green.md	LANE=main-green-humaniq REPO=humaniq	any
-main-green-filinq	3	app-lanes/prompts/main-green.md	LANE=main-green-filinq REPO=filinq	any
-main-green-decidiq	3	app-lanes/prompts/main-green.md	LANE=main-green-decidiq REPO=decidiq	any
-main-green-keepiq	3	app-lanes/prompts/main-green.md	LANE=main-green-keepiq REPO=keepiq	any
-main-green-opencatalogi	3	app-lanes/prompts/main-green.md	LANE=main-green-opencatalogi REPO=opencatalogi	any
-main-green-buildiq	3	app-lanes/prompts/main-green.md	LANE=main-green-buildiq REPO=buildiq	any
-main-green-hermiq	3	app-lanes/prompts/main-green.md	LANE=main-green-hermiq REPO=hermiq	any
-main-green-stackiq	3	app-lanes/prompts/main-green.md	LANE=main-green-stackiq REPO=stackiq	any
-main-green-launchpad	3	app-lanes/prompts/main-green.md	LANE=main-green-launchpad REPO=launchpad	any
-main-green-larpinq	3	app-lanes/prompts/main-green.md	LANE=main-green-larpinq REPO=larpinq	any
-main-green-planninq	3	app-lanes/prompts/main-green.md	LANE=main-green-planninq REPO=planninq	any
-main-green-versioniq	3	app-lanes/prompts/main-green.md	LANE=main-green-versioniq REPO=versioniq	any
+# replaced by app-* lanes (Ruben 19 Dec) main-green-openregister	3	app-lanes/prompts/main-green.md	LANE=main-green-openregister REPO=openregister	any
+# replaced by app-* lanes (Ruben 19 Dec) main-green-dossiq	3	app-lanes/prompts/main-green.md	LANE=main-green-dossiq REPO=dossiq	any
+# replaced by app-* lanes (Ruben 19 Dec) main-green-pipelinq	3	app-lanes/prompts/main-green.md	LANE=main-green-pipelinq REPO=pipelinq	any
+# replaced by app-* lanes (Ruben 19 Dec) main-green-shillinq	3	app-lanes/prompts/main-green.md	LANE=main-green-shillinq REPO=shillinq	any
+# replaced by app-* lanes (Ruben 19 Dec) main-green-learniq	3	app-lanes/prompts/main-green.md	LANE=main-green-learniq REPO=learniq	any
+# replaced by app-* lanes (Ruben 19 Dec) main-green-humaniq	3	app-lanes/prompts/main-green.md	LANE=main-green-humaniq REPO=humaniq	any
+# replaced by app-* lanes (Ruben 19 Dec) main-green-filinq	3	app-lanes/prompts/main-green.md	LANE=main-green-filinq REPO=filinq	any
+# replaced by app-* lanes (Ruben 19 Dec) main-green-decidiq	3	app-lanes/prompts/main-green.md	LANE=main-green-decidiq REPO=decidiq	any
+# replaced by app-* lanes (Ruben 19 Dec) main-green-keepiq	3	app-lanes/prompts/main-green.md	LANE=main-green-keepiq REPO=keepiq	any
+# replaced by app-* lanes (Ruben 19 Dec) main-green-opencatalogi	3	app-lanes/prompts/main-green.md	LANE=main-green-opencatalogi REPO=opencatalogi	any
+# replaced by app-* lanes (Ruben 19 Dec) main-green-buildiq	3	app-lanes/prompts/main-green.md	LANE=main-green-buildiq REPO=buildiq	any
+# replaced by app-* lanes (Ruben 19 Dec) main-green-hermiq	3	app-lanes/prompts/main-green.md	LANE=main-green-hermiq REPO=hermiq	any
+# replaced by app-* lanes (Ruben 19 Dec) main-green-stackiq	3	app-lanes/prompts/main-green.md	LANE=main-green-stackiq REPO=stackiq	any
+# replaced by app-* lanes (Ruben 19 Dec) main-green-launchpad	3	app-lanes/prompts/main-green.md	LANE=main-green-launchpad REPO=launchpad	any
+# replaced by app-* lanes (Ruben 19 Dec) main-green-larpinq	3	app-lanes/prompts/main-green.md	LANE=main-green-larpinq REPO=larpinq	any
+# replaced by app-* lanes (Ruben 19 Dec) main-green-planninq	3	app-lanes/prompts/main-green.md	LANE=main-green-planninq REPO=planninq	any
+# replaced by app-* lanes (Ruben 19 Dec) main-green-versioniq	3	app-lanes/prompts/main-green.md	LANE=main-green-versioniq REPO=versioniq	any
 ci-common-composer	4	app-lanes/prompts/ci-common-composer.md	LANE=ci-common-composer	opus
 ci-common-hydra-gates	4	app-lanes/prompts/ci-common-hydra-gates.md	LANE=ci-common-hydra-gates	opus
 ci-common-additional-apps	4	app-lanes/prompts/ci-common-additional-apps.md	LANE=ci-common-additional-apps	opus
@@ -300,9 +300,9 @@ php84-ci	8	app-lanes/prompts/php84-ci.md	LANE=php84-ci	opus
 lp-discussion-widget	5	app-lanes/prompts/lp-discussion-widget.md	LANE=lp-discussion-widget	opus
 fix-symfony-cache-1216	10	app-lanes/prompts/fix-symfony-cache-1216.md	LANE=fix-symfony-cache-1216	any
 LOGIN-CONDUCTION	5	app-lanes/prompts/LOGIN-CONDUCTION.md	LANE=LOGIN-CONDUCTION	opus
-red-pr-a	3	app-lanes/prompts/red-pr.md	LANE=red-pr-a EVERY=30 REPOS=openregister,nextcloud-vue,hermiq,integriq,dossiq	any
-red-pr-b	3	app-lanes/prompts/red-pr.md	LANE=red-pr-b EVERY=30 REPOS=pipelinq,portaliq,launchpad,keepiq,stackiq,thematiq	any
-red-pr-c	3	app-lanes/prompts/red-pr.md	LANE=red-pr-c EVERY=30 REPOS=decidiq,shillinq,learniq,planninq,humaniq,buildiq,filinq,opencatalogi,larpinq,versioniq,workspace-demo,design-system,hydra	any
+# replaced by app-* lanes (Ruben 19 Dec) red-pr-a	3	app-lanes/prompts/red-pr.md	LANE=red-pr-a EVERY=30 REPOS=openregister,nextcloud-vue,hermiq,integriq,dossiq	any
+# replaced by app-* lanes (Ruben 19 Dec) red-pr-b	3	app-lanes/prompts/red-pr.md	LANE=red-pr-b EVERY=30 REPOS=pipelinq,portaliq,launchpad,keepiq,stackiq,thematiq	any
+# replaced by app-* lanes (Ruben 19 Dec) red-pr-c	3	app-lanes/prompts/red-pr.md	LANE=red-pr-c EVERY=30 REPOS=decidiq,shillinq,learniq,planninq,humaniq,buildiq,filinq,opencatalogi,larpinq,versioniq,workspace-demo,design-system,hydra	any
 draft-no-ci-github	2	app-lanes/prompts/draft-no-ci.md	LANE=draft-no-ci-github PART=github	opus
 draft-no-ci-apps	3	app-lanes/prompts/draft-no-ci.md	LANE=draft-no-ci-apps PART=apps	opus
 demo-nc35	1	app-lanes/prompts/demo-nc35.md	LANE=demo-nc35	any
@@ -373,22 +373,22 @@ floor-none	3	app-lanes/prompts/floor-none.md	LANE=floor-none	opus
 compdiff-not-allowed-1217	5	app-lanes/prompts/compdiff-not-allowed-1217.md	LANE=compdiff-not-allowed-1217	any
 build-officeeu-set	20	app-lanes/prompts/build-officeeu-set.md	LANE=build-officeeu-set	any
 conduction-boards-gap-1217	1	app-lanes/prompts/conduction-boards-gap-1217.md	LANE=conduction-boards-gap-1217	any
-promo-format-thematiq	3	app-lanes/prompts/promo-format-thematiq.md	LANE=promo-format-thematiq REPO=thematiq PR=3480	any
+# replaced by app-* lanes (Ruben 19 Dec) promo-format-thematiq	3	app-lanes/prompts/promo-format-thematiq.md	LANE=promo-format-thematiq REPO=thematiq PR=3480	any
 compdiff-files-view-1218	5	app-lanes/prompts/compdiff-files-view-1218.md	LANE=compdiff-files-view-1218	any
 demos-launchpad-mail-usecases-1218	0	app-lanes/prompts/demos-launchpad-mail-usecases-1218.md	LANE=demos-launchpad-mail-usecases-1218	any
 burndown-measure	3	app-lanes/prompts/burndown-measure.md	LANE=burndown-measure EVERY=1440	any
 stale-pr-triage-a	3	app-lanes/prompts/stale-pr-triage.md	LANE=stale-pr-triage-a REPOS=openregister,nextcloud-vue,integriq,hermiq	opus
 stale-pr-triage-b	3	app-lanes/prompts/stale-pr-triage.md	LANE=stale-pr-triage-b REPOS=dossiq,pipelinq,portaliq,launchpad,keepiq,stackiq	opus
 stale-pr-triage-c	3	app-lanes/prompts/stale-pr-triage.md	LANE=stale-pr-triage-c REPOS=decidiq,shillinq,learniq,planninq,humaniq,buildiq,filinq,thematiq,opencatalogi,larpinq,versioniq	opus
-promo-format-launchpad	3	app-lanes/prompts/promo-format-thematiq.md	LANE=promo-format-launchpad REPO=launchpad PR=4483	any
-promo-format-buildiq	3	app-lanes/prompts/promo-format-thematiq.md	LANE=promo-format-buildiq REPO=buildiq PR=2489	any
+# replaced by app-* lanes (Ruben 19 Dec) promo-format-launchpad	3	app-lanes/prompts/promo-format-thematiq.md	LANE=promo-format-launchpad REPO=launchpad PR=4483	any
+# replaced by app-* lanes (Ruben 19 Dec) promo-format-buildiq	3	app-lanes/prompts/promo-format-thematiq.md	LANE=promo-format-buildiq REPO=buildiq PR=2489	any
 build-officeeu-signature-1218	20	app-lanes/prompts/build-officeeu-signature-1218.md	LANE=build-officeeu-signature-1218	any
 launchpad-widgets-without-dashboard-1218	0	app-lanes/prompts/launchpad-widgets-without-dashboard-1218.md	LANE=launchpad-widgets-without-dashboard-1218	any
 ncvue-widgets-without-dashboard-1218	10	app-lanes/prompts/ncvue-widgets-without-dashboard-1218.md	LANE=ncvue-widgets-without-dashboard-1218	any
 gate122-scope	3	app-lanes/prompts/gate122-scope.md	LANE=gate122-scope	opus
 officeeu-signature-fixes-1218	0	app-lanes/prompts/officeeu-signature-fixes-1218.md	LANE=officeeu-signature-fixes-1218	any
 launchpad-hexwave-setting-1218	5	app-lanes/prompts/launchpad-hexwave-setting-1218.md	LANE=launchpad-hexwave-setting-1218	any
-widget-chrome-1218	5	app-lanes/prompts/widget-chrome-1218.md	LANE=widget-chrome-1218	opus
+widget-chrome-1218	1	app-lanes/prompts/widget-chrome-1218.md	LANE=widget-chrome-1218	opus
 env-portal-boards-conduction	20	app-lanes/prompts/env-portal-boards-conduction.md	LANE=env-portal-boards-conduction	opus
 env-portal-boards-commonground	20	app-lanes/prompts/env-portal-boards-commonground.md	LANE=env-portal-boards-commonground	opus
 filinq-2924-migration	3	app-lanes/prompts/filinq-2924-migration.md	LANE=filinq-2924-migration	opus
@@ -419,24 +419,45 @@ build-dep-buildiq-e2e	10	app-lanes/prompts/build-lane.md	LANE=build-dep-buildiq-
 build-dep-keepiq-adminhandover	10	app-lanes/prompts/build-lane.md	LANE=build-dep-keepiq-adminhandover REPO=keepiq NOTE="for stackiq environment-provisioning: finish keepiq open change client-admin-handover (accounts/build-blockers.md, 19 Dec)"	opus
 remaining-work-perf	2	app-lanes/prompts/remaining-work.md	LANE=remaining-work-perf PART=perf	opus
 remaining-work-cov	2	app-lanes/prompts/remaining-work.md	LANE=remaining-work-cov PART=cov	opus
-cov-map-openregister	5	app-lanes/prompts/cov-map.md	LANE=cov-map-openregister REPO=openregister	opus
-cov-map-opencatalogi	5	app-lanes/prompts/cov-map.md	LANE=cov-map-opencatalogi REPO=opencatalogi	opus
-cov-map-integriq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-integriq REPO=integriq	opus
-cov-map-filinq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-filinq REPO=filinq	opus
-cov-map-thematiq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-thematiq REPO=thematiq	opus
-cov-map-launchpad	5	app-lanes/prompts/cov-map.md	LANE=cov-map-launchpad REPO=launchpad	opus
-cov-map-stackiq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-stackiq REPO=stackiq	opus
-cov-map-larpinq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-larpinq REPO=larpinq	opus
-cov-map-dossiq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-dossiq REPO=dossiq	opus
-cov-map-pipelinq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-pipelinq REPO=pipelinq	opus
-cov-map-shillinq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-shillinq REPO=shillinq	opus
-cov-map-learniq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-learniq REPO=learniq	opus
-cov-map-portaliq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-portaliq REPO=portaliq	opus
-cov-map-decidiq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-decidiq REPO=decidiq	opus
-cov-map-buildiq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-buildiq REPO=buildiq	opus
-cov-map-keepiq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-keepiq REPO=keepiq	opus
-cov-map-hermiq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-hermiq REPO=hermiq	opus
-cov-map-humaniq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-humaniq REPO=humaniq	opus
-cov-map-versioniq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-versioniq REPO=versioniq	opus
-cov-map-planninq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-planninq REPO=planninq	opus
+# replaced by app-* lanes (Ruben 19 Dec) cov-map-openregister	5	app-lanes/prompts/cov-map.md	LANE=cov-map-openregister REPO=openregister	opus
+# replaced by app-* lanes (Ruben 19 Dec) cov-map-opencatalogi	5	app-lanes/prompts/cov-map.md	LANE=cov-map-opencatalogi REPO=opencatalogi	opus
+# replaced by app-* lanes (Ruben 19 Dec) cov-map-integriq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-integriq REPO=integriq	opus
+# replaced by app-* lanes (Ruben 19 Dec) cov-map-filinq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-filinq REPO=filinq	opus
+# replaced by app-* lanes (Ruben 19 Dec) cov-map-thematiq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-thematiq REPO=thematiq	opus
+# replaced by app-* lanes (Ruben 19 Dec) cov-map-launchpad	5	app-lanes/prompts/cov-map.md	LANE=cov-map-launchpad REPO=launchpad	opus
+# replaced by app-* lanes (Ruben 19 Dec) cov-map-stackiq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-stackiq REPO=stackiq	opus
+# replaced by app-* lanes (Ruben 19 Dec) cov-map-larpinq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-larpinq REPO=larpinq	opus
+# replaced by app-* lanes (Ruben 19 Dec) cov-map-dossiq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-dossiq REPO=dossiq	opus
+# replaced by app-* lanes (Ruben 19 Dec) cov-map-pipelinq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-pipelinq REPO=pipelinq	opus
+# replaced by app-* lanes (Ruben 19 Dec) cov-map-shillinq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-shillinq REPO=shillinq	opus
+# replaced by app-* lanes (Ruben 19 Dec) cov-map-learniq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-learniq REPO=learniq	opus
+# replaced by app-* lanes (Ruben 19 Dec) cov-map-portaliq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-portaliq REPO=portaliq	opus
+# replaced by app-* lanes (Ruben 19 Dec) cov-map-decidiq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-decidiq REPO=decidiq	opus
+# replaced by app-* lanes (Ruben 19 Dec) cov-map-buildiq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-buildiq REPO=buildiq	opus
+# replaced by app-* lanes (Ruben 19 Dec) cov-map-keepiq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-keepiq REPO=keepiq	opus
+# replaced by app-* lanes (Ruben 19 Dec) cov-map-hermiq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-hermiq REPO=hermiq	opus
+# replaced by app-* lanes (Ruben 19 Dec) cov-map-humaniq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-humaniq REPO=humaniq	opus
+# replaced by app-* lanes (Ruben 19 Dec) cov-map-versioniq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-versioniq REPO=versioniq	opus
+# replaced by app-* lanes (Ruben 19 Dec) cov-map-planninq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-planninq REPO=planninq	opus
 remaining-work-perf-claims	2	app-lanes/prompts/remaining-work.md	LANE=remaining-work-perf-claims PART=perf NOTE="Follow-up from accounts/remaining-work/perf.md: pair each open TAKEN claim line with its later closing line (same lane, later time, closes the TAKEN line) and tick it with (closed by <line time>, 19 Dec). Update perf.md and perf.json with the new open count."	opus
+or-notify-exclude-actor	5	app-lanes/prompts/or-notify-exclude-actor.md	LANE=or-notify-exclude-actor	any
+app-openregister	3	app-lanes/prompts/app-owner.md	LANE=app-openregister REPO=openregister	any
+app-opencatalogi	3	app-lanes/prompts/app-owner.md	LANE=app-opencatalogi REPO=opencatalogi	any
+app-integriq	3	app-lanes/prompts/app-owner.md	LANE=app-integriq REPO=integriq	any
+app-filinq	3	app-lanes/prompts/app-owner.md	LANE=app-filinq REPO=filinq	any
+app-thematiq	3	app-lanes/prompts/app-owner.md	LANE=app-thematiq REPO=thematiq	any
+app-launchpad	3	app-lanes/prompts/app-owner.md	LANE=app-launchpad REPO=launchpad	any
+app-stackiq	3	app-lanes/prompts/app-owner.md	LANE=app-stackiq REPO=stackiq	any
+app-larpinq	3	app-lanes/prompts/app-owner.md	LANE=app-larpinq REPO=larpinq	any
+app-dossiq	3	app-lanes/prompts/app-owner.md	LANE=app-dossiq REPO=dossiq	any
+app-pipelinq	3	app-lanes/prompts/app-owner.md	LANE=app-pipelinq REPO=pipelinq	any
+app-shillinq	3	app-lanes/prompts/app-owner.md	LANE=app-shillinq REPO=shillinq	any
+app-learniq	3	app-lanes/prompts/app-owner.md	LANE=app-learniq REPO=learniq	any
+app-portaliq	3	app-lanes/prompts/app-owner.md	LANE=app-portaliq REPO=portaliq	any
+app-decidiq	3	app-lanes/prompts/app-owner.md	LANE=app-decidiq REPO=decidiq	any
+app-buildiq	3	app-lanes/prompts/app-owner.md	LANE=app-buildiq REPO=buildiq	any
+app-keepiq	3	app-lanes/prompts/app-owner.md	LANE=app-keepiq REPO=keepiq	any
+app-hermiq	3	app-lanes/prompts/app-owner.md	LANE=app-hermiq REPO=hermiq	any
+app-humaniq	3	app-lanes/prompts/app-owner.md	LANE=app-humaniq REPO=humaniq	any
+app-versioniq	3	app-lanes/prompts/app-owner.md	LANE=app-versioniq REPO=versioniq	any
+app-planninq	3	app-lanes/prompts/app-owner.md	LANE=app-planninq REPO=planninq	any
