@@ -38,3 +38,6 @@
 2026-12-19T17:14:54Z rc-6 end app-pipelinq green:yes scenarios:covered 2605->2599 perf:0 sig:0
 2026-12-19T17:16:09Z rc-6 end app-opencatalogi green:yes scenarios:none perf:0 sig:0
 - 2026-12-19T17:16:09Z rc-6 run-end 14m reason:other: pipelinq and opencatalogi backend scenarios exhausted (remaining are UI needing a stack, or spec drift written to app-state); no stack built lanes:app-pipelinq,app-opencatalogi
+2026-12-19T18:02:45Z rc-6 start
+2026-12-19T18:14:03Z rc-6 end app-larpinq green:yes scenarios:none perf:0 sig:2 units (on #1401)
+- 2026-12-19T18:14:03Z rc-6 run-end 27m reason:other: earlier tool-limit/idle prompt; larpinq coverage left is spec drift, two SIG units split and pushed to #1401 lanes:app-larpinq
