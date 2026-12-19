@@ -1,3 +1,3 @@
-# PRs the pool merge held at 2026-12-19T10:44:22Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
-portaliq#4711 new red: Frontend Check (check:schema-l10n);
+# PRs the pool merge held at 2026-12-19T11:14:21Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
+portaliq#4723 not mergeable (CONFLICTING)
 thematiq#3603 not mergeable (CONFLICTING)
