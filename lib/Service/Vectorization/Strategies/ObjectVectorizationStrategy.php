@@ -365,19 +365,36 @@ class ObjectVectorizationStrategy implements ObjectVectorizationStrategyInterfac
 	 * @return array The placement metadata.
 	 */
 	private function placementMetadata(array $objectData): array {
-		$selfData = $objectData['@self'] ?? [];
-		$registerId = $objectData['_register'] ?? $objectData['register'] ?? $selfData['register'] ?? null;
-		$schemaId = $objectData['_schema'] ?? $objectData['schema'] ?? $selfData['schema'] ?? null;
+		$selfData   = $objectData['@self'] ?? [];
+		$registerId = self::firstSet(candidates: [[$objectData, '_register'], [$objectData, 'register'], [$selfData, 'register']]);
+		$schemaId   = self::firstSet(candidates: [[$objectData, '_schema'], [$objectData, 'schema'], [$selfData, 'schema']]);
 
 		return [
 			'register' => $registerId,
 			'register_id' => $registerId,
 			'schema' => $schemaId,
 			'schema_id' => $schemaId,
-			'uuid' => $objectData['uuid'] ?? $objectData['_uuid'] ?? $selfData['id'] ?? null,
-			'uri' => $objectData['uri'] ?? $objectData['_uri'] ?? $selfData['uri'] ?? null,
+			'uuid' => self::firstSet(candidates: [[$objectData, 'uuid'], [$objectData, '_uuid'], [$selfData, 'id']]),
+			'uri' => self::firstSet(candidates: [[$objectData, 'uri'], [$objectData, '_uri'], [$selfData, 'uri']]),
 		];
 	}//end placementMetadata()
+
+	/**
+	 * The first candidate whose source holds a non-null value under its key; null when none does.
+	 *
+	 * @param array<int, array{0: mixed, 1: string}> $candidates Pairs of a source and a key, in order.
+	 *
+	 * @return mixed The value.
+	 */
+	private static function firstSet(array $candidates): mixed {
+		foreach ($candidates as [$source, $key]) {
+			if (is_array($source) === true && isset($source[$key]) === true) {
+				return $source[$key];
+			}
+		}
+
+		return null;
+	}//end firstSet()
 
 	/**
 	 * Extract @self keys from object data
