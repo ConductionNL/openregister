@@ -32,3 +32,14 @@ Gate-19: 815 covered / 820 excluded / 3075 uncovered / 20 thin. lead-management 
 Existing lead-detail-owner.spec.ts is red on this sqlite stack (assignee stays on the first user after picking another in the owner editor); not investigated further, may be sandbox.
 No PR, no code. NEXT: a build lane for lead timeline widget + lead CSV import, or move to a spec with a UI that exists (client-management 88, pipeline 65, request-management 60).
 - 2026-12-18T08:56:47Z jc-3 second pass, client-management (88 uncovered): sampled export-filtered (known product bug, documented in client-export-csv.spec.ts: file holds every client), parent organisation / hierarchy (no parent field on the client form, only contact->client link), import/export vCard and tags: the uncovered list is mostly unbuilt features. No test written, because a test that passes on a gap is not coverage. Lease released.
+
+## 2026-12-19T11:05:56Z cx-3 (NC35 + PostgreSQL 16, php -S :8095 workers=8, OR main + pipelinq feature/test-coverage, ci-seed with PLAYWRIGHT_BASE_URL, PLAYWRIGHT_BROWSERS_PATH dir with chromium(_headless_shell)-1255/-1259 -> 1243 symlinks)
+Gate-19 before: covered 819 / uncovered 3073. After: 822 / 3070.
+pipelinq#5376 merged into feature/test-coverage (own merge, merge commit). Each test was mutation-checked and went red:
+- queue-take-it-on.spec.ts: my-work::an-agent-picks-up-a-request-from-the-queue. Mutation: assignTicketToMe skipped its POST.
+- my-work-seeded.spec.ts: my-work::an-assigned-complaint-shows-up (Tickets lens, Complaint/Request badges). Mutation: worklist kind forced to request.
+- my-work-follow-ups-activity.spec.ts: my-work::changes-on-my-items-since-yesterday (status change in Recent activity). Mutation: ActivityTrail::changedFields returned ''.
+- Fixed a pre-existing red: the week-tile test expected an en dash; the manifest emptyText has been "-" since #5247.
+Gaps, no test written: default-sort-order-within-groups (sorted by due, not priority first); lead/request card fields (no status/stage/pipeline/value on the rows); toggle-to-show-completed-items (completed row not visually distinct); Queue action labelled "Take it on" instead of "Assign to me"; the Recent activity meta leaks "statusChanges". The dashboard spec is heavily drifted from PqDashboard (English KPI cards vs the widget ids), so it was not attempted.
+Note: the full my-work-seeded.spec.ts takes 6.6 min on this stack.
+NEXT: my-work notification badge scenarios (REQ-MW-140, "no board draws this badge yet", so probably a gap), the-tiles-show-the-users-own-week (needs answered tickets this week), then kcc-werkplek / prospect-discovery.

@@ -786,3 +786,5 @@
 2026-12-19T11:02:04Z rc-8 end tables-proto-w5 #3435 done, #3436 partial on tables#126 (relations tab; files tab waits on #3421)
 2026-12-19T11:02:46Z rc-6 end main-green-portaliq main fd4b60c green, lane finished
 2026-12-19T11:13:35Z rc-6 end cov-pw-humaniq +2 scenarios humaniq#1603 merged
+2026-12-19T11:03:18Z rc-8 end tables-proto-w2 no change (instance schema from another branch; #3422 reader check left for a fresh instance)
+2026-12-19T11:10:09Z rc-7 start
