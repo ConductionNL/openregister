@@ -1,1 +1,1 @@
-2026-12-19T21:03:42Z cx-2 app-learniq: learniq#3502 46 scenarios linked (35 unit-js, 11 phpunit) + hour-plan/timetable-visibility e2e revived, uncovered 562->515; main green
+2026-12-19T21:32:28Z rn-8 app-learniq: #3502 +22 scenarios linked (uncovered 515->493), main green

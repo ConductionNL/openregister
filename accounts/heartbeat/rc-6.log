@@ -45,3 +45,5 @@
 2026-12-19T19:12:31Z rc-6 end app-dossiq green:no (main waits on #10034) scenarios:+1 perf:0 sig:0
 - 2026-12-19T19:12:31Z rc-6 run-end 22m reason:other: context budget; one fix PR #10067 pushed, rest of dossiq goals need a stack/long coverage run lanes:app-dossiq
 2026-12-19T21:02:41Z rc-6 start
+2026-12-19T21:37:19Z rc-6 end app-openregister green:unknown(main CI never started jobs, no new red) scenarios:~130 anchored on #16469 perf:0 refactor:0
+- 2026-12-19T21:37:19Z rc-6 run-end 34m reason:other: coverage batches left need a live stack or new service doubles, and every push to #16469 restarts its CI (12+ pushes already) lanes:app-openregister

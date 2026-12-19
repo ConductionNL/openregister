@@ -39,3 +39,4 @@
 - 2026-12-15T14:32:58Z perf-decidiq-d1 (dany, routine trig_01MNLwj2rWx2Ke8azpvk6pxK) HALTED (halt notice still in APP-LANE-START.md; no WORKER=; perf slice DONE, no unpushed work, no lease held; routine left to its owner to pause)
 - 2026-12-19T19:33:03Z perf-decidiq-d1 HALTED (13 Dec halt still in APP-LANE-START.md, no WORKER= in routine trig_01MNLwj2rWx2Ke8azpvk6pxK; perf slice DONE, no leases held, nothing unpushed; routine still fires hourly, pause it)
 - 2026-12-19T20:33:09Z perf-decidiq-d1 HALTED (13 Dec halt still in APP-LANE-START.md, no WORKER= in routine trig_01MNLwj2rWx2Ke8azpvk6pxK; perf slice DONE, no leases held, nothing unpushed)
+- 2026-12-19T21:33:17Z perf-decidiq-d1 HALTED (13 Dec halt still in APP-LANE-START.md, no WORKER= in routine trig_01MNLwj2rWx2Ke8azpvk6pxK; perf slice DONE, no leases held, nothing unpushed)
