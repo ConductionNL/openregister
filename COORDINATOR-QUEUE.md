@@ -25363,3 +25363,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T23:16:38Z container-cache-ignore-error-1219 (pool rc-7) READY planninq#1695 container-cache-ignore-error-1219 (cache-to gets ignore-error=true; one YAML line + comment, non-draft)
 - 2026-12-19T23:16:38Z container-cache-ignore-error-1219 (pool rc-7) MERGE PLEASE Ruben .github#1143 (templates/app-deploy/workflows/container-image.yml: same ignore-error=true line, so re-rendered apps keep it)
 - 2026-12-19T23:16:38Z container-cache-ignore-error-1219 (pool rc-7) NOTE thematiq and stackiq main already had ignore-error=true; pipelinq#5416 (non-draft) carries pipelinq. hydra's hydra-image.yml has four plain type=gha cache-to lines too; not an app, left out (hydra PRs go to development).
+- 2026-12-19T23:17:26Z merge-n1 HALTED (fifteenth: 13 Dec halt still at top of APP-LANE-START.md, routine has no WORKER=; nothing unpushed, no leases held, no work done)
