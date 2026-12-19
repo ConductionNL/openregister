@@ -25221,3 +25221,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 >>>>>>> 50ef03abf8d4481cc970d07bb7dd731a17beec8b
 - 2026-12-19T21:24Z or-unit-U12 interfacing: HALTED (no WORKER=, per HALT 13 Dec; no unpushed work, no leases) [skip ci]
 - 2026-12-19T21:25:58Z integriq-d1 HALTED
+- 2026-12-19T21:26:05Z or-mod-builder-B2 HALTED (13 Dec halt at top of wave5/BUILDER.md; routine trig_01XrjavuqJTedHLX5hFAWkqF has no WORKER=; no leases held, nothing unpushed, no work done; routine still fires hourly, pause it) [skip ci]
