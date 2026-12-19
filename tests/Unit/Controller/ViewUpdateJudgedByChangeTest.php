@@ -143,6 +143,9 @@ class ViewUpdateJudgedByChangeTest extends TestCase {
 
 	/**
 	 * A write member saves the modal's full body with only the query changed.
+	 *
+	 * @spec openspec/specs/saved-search-views/spec.md#scenario-the-edit-modal-s-full-body-does-not-refuse-an-ordinary-edit
+	 * @e2e saved-search-views::the-edit-modal-s-full-body-does-not-refuse-an-ordinary-edit
 	 */
 	public function testAWriteMemberSavesAnOrdinaryEdit(): void {
 		$this->request->method('getParams')->willReturn($this->modalBody());
@@ -156,6 +159,11 @@ class ViewUpdateJudgedByChangeTest extends TestCase {
 
 	/**
 	 * A write member who also renames the view is refused on the name only.
+	 *
+	 * @spec openspec/specs/saved-search-views/spec.md#scenario-one-changed-forbidden-field-among-four-unchanged-ones-is-still-refused
+	 * @spec openspec/specs/saved-search-views/spec.md#scenario-a-write-member-cannot-rename-someone-else-s-view
+	 * @e2e saved-search-views::one-changed-forbidden-field-among-four-unchanged-ones-is-still-refused
+	 * @e2e saved-search-views::a-write-member-cannot-rename-someone-else-s-view
 	 */
 	public function testAWriteMemberIsRefusedOnTheChangedNameOnly(): void {
 		$this->request->method('getParams')->willReturn($this->modalBody(['name' => 'Mine now']));
@@ -168,22 +176,32 @@ class ViewUpdateJudgedByChangeTest extends TestCase {
 	}//end testAWriteMemberIsRefusedOnTheChangedNameOnly()
 
 	/**
-	 * A write member cannot widen who sees the view.
+	 * A write member cannot widen who sees the view, nor change its owner.
+	 *
+	 * @spec openspec/specs/saved-search-views/spec.md#scenario-a-writer-cannot-widen-the-share
+	 * @spec openspec/specs/saved-search-views/spec.md#scenario-a-write-member-cannot-change-who-sees-the-view
+	 * @e2e saved-search-views::a-writer-cannot-widen-the-share
+	 * @e2e saved-search-views::a-write-member-cannot-change-who-sees-the-view
 	 */
 	public function testAWriteMemberCannotChangeTheAudience(): void {
 		$this->request->method('getParams')->willReturn(
-			$this->modalBody(['isPublic' => true, 'sharedWith' => [['group' => 'everyone', 'mode' => 'write']]])
+			$this->modalBody(['isPublic' => true, 'owner' => 'member', 'sharedWith' => [['group' => 'everyone', 'mode' => 'write']]])
 		);
 
 		$response = $this->controllerFor('member', ['sales'])->update('7');
 
 		$this->assertSame(403, $response->getStatus());
-		$this->assertEqualsCanonicalizing(['isPublic', 'sharedWith'], $response->getData()['fields']);
+		$this->assertEqualsCanonicalizing(['isPublic', 'owner', 'sharedWith'], $response->getData()['fields']);
 		$this->assertNull($this->written);
 	}//end testAWriteMemberCannotChangeTheAudience()
 
 	/**
 	 * The same shares in another order, and a pagination key, are not a change.
+	 *
+	 * @spec openspec/specs/saved-search-views/spec.md#scenario-a-reordered-share-list-is-not-a-change
+	 * @spec openspec/specs/saved-search-views/spec.md#scenario-a-pagination-key-on-the-body-refuses-nothing
+	 * @e2e saved-search-views::a-reordered-share-list-is-not-a-change
+	 * @e2e saved-search-views::a-pagination-key-on-the-body-refuses-nothing
 	 */
 	public function testAReorderedShareListAndAPaginationKeyRefuseNothing(): void {
 		$this->request->method('getParams')->willReturn(
@@ -197,6 +215,9 @@ class ViewUpdateJudgedByChangeTest extends TestCase {
 
 	/**
 	 * A read member changes nothing.
+	 *
+	 * @spec openspec/specs/saved-search-views/spec.md#scenario-a-read-member-changes-nothing
+	 * @e2e saved-search-views::a-read-member-changes-nothing
 	 */
 	public function testAReadMemberIsRefused(): void {
 		$this->request->method('getParams')->willReturn($this->modalBody());
@@ -222,6 +243,9 @@ class ViewUpdateJudgedByChangeTest extends TestCase {
 
 	/**
 	 * The owner changes name, audience and shares in one save.
+	 *
+	 * @spec openspec/specs/saved-search-views/spec.md#scenario-the-owner-changes-everything
+	 * @e2e saved-search-views::the-owner-changes-everything
 	 */
 	public function testTheOwnerChangesEverything(): void {
 		$this->request->method('getParams')->willReturn(
