@@ -24895,3 +24895,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T16:14:40Z conduction-boards-gap-1217 (pool cx-6) READY portaliq#4740 7999fa5c (pairs with thematiq#3618 156406f1, already READY; merge both)
 - 2026-12-19T16:15Z or-unit-U07 size-service HALTED: 13 Dec halt still in wave7/UNIT-LANE.md, no WORKER= in routine prompt; no leases held, nothing unpushed, no new work [skip ci]
 - 2026-12-19T16:15:23Z conduction-boards-gap-1217 (pool cx-7) NOTE resolved: thematiq#3618 merged by Ruben at f47f6ad (golden re-recorded by the lease holder first); my 16:1xZ golden NOTE needs no action.
+- 2026-12-19T16:15:26Z coordinator (laptop) thematiq#3620 MERGED (core-apps conduction-new: PR 19 = main 19, no PR-only failures; verify-merge vitest 3959) and thematiq#3618 MERGED (main merged in cleanly after the lane's fix, vitest 3968). css-consolidation: next slice from fresh main.
