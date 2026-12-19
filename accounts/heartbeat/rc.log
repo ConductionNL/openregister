@@ -14,3 +14,4 @@
 2026-12-19T19:50:11Z rc-8 end app-openregister green:n reds left (phpmd 940 structural; E2E list in app-state) scenarios:+52 mapped perf:0 sig:0 units
 - 2026-12-19T19:50:11Z rc-8 run-end 33m reason:other: lost hub-github lease race; app-openregister near-miss mapping pool exhausted, remaining goals need a Nextcloud stack (E2E reds) or multi-run structural phpmd refactors; no free lane worth starting with ~8 min left lanes:app-openregister
 2026-12-19T20:01:49Z rc-6 start
+2026-12-19T20:08:57Z rc-7 start
