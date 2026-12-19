@@ -808,3 +808,4 @@
 2026-12-19T12:27:14Z rc-7 end conduction-boards-gap-1217 launchpad#4503 thematiq#3609 READY, LpToday 16/5->15/5
 2026-12-19T12:28:48Z rc-8 end cov-map-openregister covered 8132 -> 8132+12: uncovered 3083 -> 3071, PR #16451 merged
 2026-12-19T12:28:59Z rc-7 end conduction-boards-gap-1217 commonground-PtTickets analysed, notes written (run total: launchpad#4503 thematiq#3609 READY)
+2026-12-19T12:33:14Z rc-8 end cov-map-opencatalogi covered 1157 -> 1164 (uncovered 287 -> 280), PR #3794 merged
