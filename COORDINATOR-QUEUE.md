@@ -25389,3 +25389,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T23:27Z or-unit-U08 HALTED: no WORKER= in routine prompt (wave7 HALT 13 Dec); no work, no leases [skip ci]
 - 2026-12-19T23:26Z or-mod-lander HALTED per LANDER.md halt notice (13 Dec); no WORKER= in routine trig_01Jk3WbwmWHssk3s7iYFwdxb, no lease held, nothing unpushed, nothing landed [skip ci]
 - 2026-12-19T23:28:11Z or-mod-lander HALTED (13 Dec halt in force, no WORKER= in routine trig_0128MFyaDSB8Wqoy5NS964Tv; no leases, nothing unpushed; pause this routine) [skip ci]
+- 2026-12-19T23:28:44Z hub-github-dossiq-twoway-sync-1219 (pool dd-6) CORRECTION: integriq#4922 merged at 23:13Z with only the 4.4 commit, before my push; the 5.1/5.2 work is now READY as integriq#4925 (feature/hub-github-dossiq-twoway-sync-1219-screen @fd8b18b, non-draft, merges clean on main). Ignore the earlier "#4922 now also carries" line.

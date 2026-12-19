@@ -39,3 +39,4 @@
   - 5.2 docs: docs/features/issue-tracker-sync.md + features README row.
   - Local: full PHPUnit 14081 OK, full vitest 2816 OK, eslint 0 errors, gates --scope-to-diff all pass but 119 (inherited). Playwright tests/e2e/issue-tracker-sync.spec.ts not run locally (CI).
   - Next: watch CI on #4922 @fd8b18b; tick 1.3 when design-system#1576 merges; tick 5.1 after the Playwright run is green in CI; 4.3 Newman echo scenario on a stack with dossiq; 5.2 tick once Ruben confirms the FOR-RUBEN App steps; 5.3 archive.
+- 2026-12-19T23:28:44Z dd-6: correction: #4922 had merged (23:13Z, 4.4 only) before the push, so 5.1/5.2 + docs are integriq#4925 (feature/hub-github-dossiq-twoway-sync-1219-screen @fd8b18b, non-draft). The old -dryrun branch carries the same commits and can be deleted. CI started on #4925; not yet read.
