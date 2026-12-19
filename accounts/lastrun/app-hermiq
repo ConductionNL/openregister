@@ -1,1 +1,1 @@
-2026-12-19T21:03:43Z cx-3 app-hermiq: #2480 coverage 543->458 (85 scenarios linked, 4 new test files, mutation-checked), unit 7813 green bar 3 known local-only
+2026-12-19T21:59:37Z cx-1 app-hermiq: green yes (main 6da6bd8); #2480 coverage 458->401 unlinked (57 linked, mutation-checked); found agent-version-at-write-time bug (notes + failing test patch)
