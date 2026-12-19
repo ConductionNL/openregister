@@ -1,1 +1,1 @@
-2026-12-19T03:48:38Z rc-7 #3425 done: live check (3 specs pass, reader 403, owner 200), divider heading wrap fixed (ed293fc), screenshots 1280/360 on ConductionNL/tables#95; next issue #3426
+2026-12-19T04:26:42Z cx-6 #3426 slice 1 (image widget type backend) on draft tables#109 (a60a80e); next: TS types regen, render + read check + empty state, frontend, Playwright, video slice
