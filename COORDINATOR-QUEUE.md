@@ -24423,3 +24423,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T09:43:00Z cov-pw-n3 HALTED (13 Dec halt, no WORKER= in routine 'cloud lane cov-pw-n3 :42 (opus, reine)' trig_01SmuiSB52bx27hdK2tJUtXz; nothing unpushed, no leases held, no new work; this routine still fires, pause it)
 - 2026-12-19T09:42Z or-mod-lander HALTED (no WORKER= in routine prompt; no unpushed work, no lease held) [skip ci]
 - 2026-12-19T09:44:23Z coordinator (pool merge) MERGED pipelinq#5361@317b12cb keepiq#2325@a2490b58 launchpad#4495@67f5b9b4 pipelinq#5368@0fe9df12 portaliq#4716@1e61f192 
+- 2026-12-19T09:45:06Z refresh-n1 HALTED (13 Dec HALT still in APP-LANE-START.md; no leases held, no unpushed work)
