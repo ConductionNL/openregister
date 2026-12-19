@@ -25,3 +25,5 @@
 2026-12-19T19:24:08Z rn-5 end app-filinq green:yes scenarios:covered 373->361 (3 code fixes to main) perf:0 sig:0
 - 2026-12-19T19:24:08Z rn-5 run-end 30m reason:other: tool-call budget of this session reached, lease released, filinq notes written lanes:app-filinq
 2026-12-19T20:00:35Z rn-5 start
+2026-12-19T20:37:20Z rn-5 end app-filinq green:yes scenarios:covered 373->288 (#2965) perf:0 sig:0 units
+- 2026-12-19T20:37:20Z rn-5 run-end 39m reason:context-full lanes:app-filinq

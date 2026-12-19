@@ -1,1 +1,1 @@
-2026-12-19T19:24:08Z rn-5 app-filinq: 3 fixes to main (#2963 #2964 #2966), coverage #2965 373->361
+2026-12-19T20:37:20Z rn-5 app-filinq: #2965 coverage 373->288 (+85 scenarios linked, 2 broken tests repaired), unit 9884 green
