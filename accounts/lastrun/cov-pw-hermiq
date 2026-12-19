@@ -1,1 +1,1 @@
-2026-12-18T17:28:41Z rc-1 merged hermiq#2470 into feature/test-coverage; lane at ceiling (needs run-seeding fixture)
+2026-12-19T11:22:20Z rc-4 hermiq#2477 + #2478 merged into feature/test-coverage: +11 playwright scenarios (245 to 256 covered, gate-19), 4 specs, mutation-checked. Stack: PostgreSQL, not sqlite (sqlite lacks JSON_CONTAINS so the session list is empty, the earlier 'ceiling'). Next: human-approval-gate approve path, session-surface origin split (needs a seeded cron session), message-translation, talk-delivery
