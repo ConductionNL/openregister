@@ -4,3 +4,10 @@
 2026-12-19T09:46:55Z rn-3 start
 2026-12-19T09:47:19Z rn-3 end red-pr-b fixed 0, closed 0, withdrawn 0 (no holds)
 2026-12-19T10:24:55Z rn-3 end cov-pw-learniq-3 1 scenario covered, mutation-checked
+2026-12-19T09:54:12Z rn-4 start
+2026-12-19T10:21:15Z rn-4 end cov-pw-shillinq 2 scenarios, shillinq#4040 merged
+2026-12-19T10:08:23Z rn-6 start
+2026-12-19T10:09:51Z rn-6 end cov-pw-integriq-2 no new tests: integriq flow-orchestration UI scenarios all covered or excluded; rest engine-backed
+2026-12-19T10:17:16Z rn-7 start
+2026-12-19T10:18:11Z rn-7 end main-green-decidiq waits on #3069 merge (all green)
+2026-12-19T10:24:32Z rn-8 start

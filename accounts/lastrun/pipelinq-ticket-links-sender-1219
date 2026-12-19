@@ -1,1 +1,1 @@
-2026-12-19T09:44:32Z cx-8 pipelinq#5368 MERGED 09:44Z (CI green after psalm/gate-122/coverage-metadata fixes); remaining: cut the next 0.6.0-beta release, then the lane is finished
+2026-12-19T09:49:44Z cx-4 finished: pipelinq#5368 merged 09:44Z, released in v0.6.0-beta.7 (fa707212, release PR #5372, prerelease 09:48Z)

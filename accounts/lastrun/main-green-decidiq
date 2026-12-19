@@ -1,1 +1,1 @@
-2026-12-19T08:16:46Z cx-5 nothing codeable left: decidiq main ee64df3 merged with #3069 is locally green on every code-quality leg (phpmd 0, psalm 0 errors, phpcs 0 errors, audit clean, hydra full 0 fails, phpunit OK); main alone only red on psalm UnusedMethod writeFor, which #3069 fixes. Awaits merge of #3069 + a fresh main run
+2026-12-19T10:18:11Z rn-7 nothing codeable: main a098cd6 red only on psalm writeFor, fixed by green non-draft #3069 (blocked on review/merge)
