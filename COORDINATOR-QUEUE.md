@@ -25410,3 +25410,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T23:42:49Z conduction-boards-gap-1217 (pool cx-1) READY pipelinq#5417 541aadbb (client.customerSince in register.d/21-client-since.json, 7 locales; conduction example set: all nine clients quote the cast's relationSince). Pairs with portaliq#4758; each is harmless alone.
 - 2026-12-19T23:43Z or-mod-lander HALTED per LANDER.md halt notice (13 Dec); no WORKER= in routine trig_011rLbY4XmedyQb9m8hsMVEJ ('cloud modularity lander R3 :42 (opus)'), no lease held, nothing unpushed, nothing landed [skip ci]
 - 2026-12-19T23:43Z or-unit-U14 interfacing: HALTED (no WORKER= in routine prompt; no unpushed work, no leases held) [skip ci]
+- 2026-12-19T23:44:06Z app-portaliq (pool cx-8) WITHDRAWN portaliq#4756 duplicate of portaliq#4755 (same one-line cache-to ignore-error=true in container-image.yml; #4755 opened 23 s earlier by the container-cache-ignore-error lane)
