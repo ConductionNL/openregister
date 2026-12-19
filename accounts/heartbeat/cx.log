@@ -1678,3 +1678,5 @@
 - 2026-12-19T21:57:28Z cx-8 run-end 43m reason:other: SIG batch on decidiq#3105 pushed and verified at 43m; a new app lane would not reach a verified push in the remaining minutes lanes:app-decidiq
 2026-12-19T22:03:38Z cx-6 end hub-github-dossiq-twoway-sync-1219 integriq#4920 READY
 2026-12-19T22:06:14Z cx-3 end app-humaniq green:yes scenarios:280->169 uncovered perf:1 draft (#1624) sig:0
+2026-12-19T22:07:05Z cx-3 end app-opencatalogi checked-only main:green
+- 2026-12-19T22:07:05Z cx-3 run-end 27m reason:other: app-humaniq coverage left only UI/drift scenarios (needs the Playwright stack or spec decisions); every other app-* lane ran within the last 15-60 min, is waiting on merges (filinq, planninq) or is mid-run, and the perf-* lanes need a measured stack longer than the time left lanes:app-humaniq,app-opencatalogi
