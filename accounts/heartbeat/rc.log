@@ -11,3 +11,6 @@
 2026-12-19T14:55:24Z rc-5 start
 2026-12-19T14:57:31Z rc-5 end app-launchpad green:yes scenarios:427->426 perf:0 sig:0
 - 2026-12-19T14:57:31Z rc-5 run-end 20m reason:context-full lanes:app-launchpad
+2026-12-19T15:09:28Z rc-7 start
+2026-12-19T15:16:17Z rc-8 start
+2026-12-19T15:17:06Z rc-8 end app-versioniq green:yes merged #1167
