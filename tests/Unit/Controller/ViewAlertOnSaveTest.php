@@ -169,6 +169,8 @@ class ViewAlertOnSaveTest extends TestCase {
 
 	/**
 	 * The spec's scenario: a malformed alert is refused with 422 naming `operator`, and nothing is written.
+	 *
+	 * @spec openspec/specs/saved-search-views/spec.md#scenario-a-malformed-alert-is-refused
 	 */
 	public function testAMalformedAlertIsRefusedNamingTheField(): void {
 		$this->stored();

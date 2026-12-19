@@ -411,6 +411,7 @@ property of that schema. `coverField` SHALL default to the schema's
 - **GIVEN** the same schema
 - **WHEN** a client saves a gallery view with `coverField` `adres`
 - **THEN** the save is refused with a validation error naming `coverField`
+- @e2e exclude backend validation and state logic with no screen of its own; asserted by phpunit:Service\ViewServiceGalleryTest::testGallerySave
 
 ### Requirement: The search page renders a gallery view as cards
 
@@ -440,6 +441,7 @@ or a user with write on a shared view, SHALL set or clear it.
 - **GIVEN** a view update with `alert: {operator: "above", threshold: 10}`
 - **WHEN** it is saved
 - **THEN** the response is 422 naming `operator`
+- @e2e exclude backend validation and state logic with no screen of its own; asserted by phpunit:Controller\ViewAlertOnSaveTest::testAMalformedAlertIsRefusedNamingTheField
 
 ### Requirement: A view alert fires once per crossing and re-arms
 
@@ -454,6 +456,7 @@ crosses the threshold in the declared direction, SHALL then hold state
 - **GIVEN** a view with `gte 20` evaluated every 15 minutes and a count of 23 for two hours
 - **WHEN** eight sweeps run
 - **THEN** the recipients receive one notification and the view reads `fired` with last count 23
+- @e2e exclude backend validation and state logic with no screen of its own; asserted by phpunit:Service\View\ViewAlertTest::testAStandingBacklogPagesOnce
 
 #### Scenario: the crossing reaches each named person once
 
@@ -467,6 +470,7 @@ crosses the threshold in the declared direction, SHALL then hold state
 - **GIVEN** the same view in state `fired`
 - **WHEN** a sweep counts 12
 - **THEN** the view reads `armed` and the next count of 21 fires again
+- @e2e exclude backend validation and state logic with no screen of its own; asserted by phpunit:Service\View\ViewAlertTest::testItReArmsWhenTheCountComesBack
 
 #### Scenario: the count is the view's own rows
 
