@@ -80,3 +80,10 @@
 - Left open (not coverage items): publish-validation 'no status types' (spec says blocked, code allows: spec drift), reassignment-bulk 'already assigned counts as succeeded' (action reports skipped), dwangsom tiers/plafond and accruing bands (logic in OpenRegister), UI-only Thens.
 - Unit suite on feature/test-coverage + this branch: only the 22 sibling-OpenRegister failures (CaseTypeRightsEnforcedAccessTest etc.).
 - NEXT: specs not yet read: bezwaar-lifecycle/hearing/decision, case-type-version-chain, woo-review-triage, tenant-billing (refund, export retry), tenant-lifecycle, vth-*, beroep-escalation; browser scenarios need a stack.
+
+## 2026-12-19T20:47Z rc-2 (sonnet)
+- Goal 1: unchanged. dossiq#10034 (head 8fc603e4) non-draft, mergeable, blocked on the merge routine; #10067 merged; main still red on Hydra Gates only (plus the Codeberg mirror, not a code red).
+- Goal 2: dossiq#10069 (feature/cov-dossiq-1219-rc2 -> feature/test-coverage, non-draft, not merged by me): 5 scenarios linked (at-risk running term, case-lifecycle-end sweep, partner uuid, documents-copy-to-case, werkvoorraad critical tier boundary with a strengthened assertion). Uuid, provenance and tier tests mutation-checked.
+- The same-spec matcher (Jaccard >= 0.3 vs test names, run after merging #10063-#10068 into a scratch branch) is nearly exhausted: the rest assert less than the Then, or the spec says 'normal' where code says 'inSight' (werkvoorraad warning-tier scenarios: spec drift). Left open: bulk document write 'nothing is written', read-only share token 'status unchanged', ai-features 'no similarity scoring' and case-flow 'no flow file wraps runAs' (structural tests, read their Then before linking).
+- Note: HOME is /root, so the Edit tool needs /root/dossiq paths; an Edit under /home/user/dossiq silently writes a stray copy.
+- NEXT: browser scenarios need a stack; or strengthen the left-open tests above.

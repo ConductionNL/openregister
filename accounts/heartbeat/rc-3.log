@@ -747,3 +747,4 @@
 - 2026-12-19T20:16:01Z rc-3 app-hermiq coverage 826->554 (PR #2480 branch), notes saved
 2026-12-19T20:19:55Z rc-3 end app-hermiq green:yes scenarios:covered 826->543 perf:0 done sig:0 units
 - 2026-12-19T20:19:55Z rc-3 run-end 39m reason:other: context kept growing and every remaining hermiq scenario needs a Playwright test or has no 1:1 unit test; coverage batches pushed, notes saved lanes:app-hermiq
+2026-12-19T20:40:42Z rc-3 start
