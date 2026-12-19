@@ -1425,3 +1425,4 @@
 2026-12-19T13:10:20Z cx-7 start
 2026-12-19T13:11:48Z cx-2 end app-decidiq green:0 reds left after #3095 merges (psalm only) scenarios:covered 1467->1379 uncovered perf:0 maint:1 units
 2026-12-19T13:14:30Z cx-2 end app-humaniq green:yes (Release secret only, Ruben) scenarios:covered 968->911 uncovered perf:0 maint:0 units
+2026-12-19T13:15:00Z cx-8 start
