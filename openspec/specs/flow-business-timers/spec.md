@@ -498,6 +498,7 @@ exceeded does not stop being true when the work is eventually done.
 - **WHEN** it is armed
 - **THEN** arming MUST be refused with an error naming the legal-effect
   constraint
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/FlowTimerServiceTest.php::testOnlyAWettelijkExpiryTimerMayEnforce (phpunit)
 
 #### Scenario: A statutory breach outlives completion
 

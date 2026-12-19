@@ -551,6 +551,10 @@ class FlowTimerServiceTest extends TestCase {
 		self::assertSame([], $this->store->timers, 'no timer was created with a substituted calendar');
 	}//end testAnUnknownCalendarIsRefusedNotDowngraded()
 
+	/**
+	 * @spec openspec/specs/flow-business-timers/spec.md#scenario-a-service-standard-cannot-enforce
+	 * @e2e flow-business-timers::a-service-standard-cannot-enforce
+	 */
 	public function testOnlyAWettelijkExpiryTimerMayEnforce(): void {
 		$this->task();
 		try {
