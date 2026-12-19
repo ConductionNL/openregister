@@ -6181,3 +6181,5 @@ Service/Object/TransitionGate.php,,Service,,,,,Kernel
 Controller/Support/ExampleSetStepRuns.php,,Controller,,,,,Configuration
 Db/MagicMapper/TableQuery.php,,Db,,,,,Core
 Service/PropertyRevealRecorder.php,,Service,,,,,Core
+Db/MagicMapper/MagicRowHydrator.php,,Db,,,,,Core
+Db/MagicMapper/MagicTableNames.php,,Db,,,,,Core

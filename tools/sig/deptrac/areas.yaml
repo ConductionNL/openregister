@@ -1042,6 +1042,8 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/MagicRelationsTable[.]php$'
         - type: directory
+          value: 'lib/Db/MagicMapper/MagicRowHydrator[.]php$'
+        - type: directory
           value: 'lib/Db/MagicMapper/MagicRowMetadata[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/MagicRowWrite[.]php$'
@@ -1113,6 +1115,8 @@ deptrac:
           value: 'lib/Db/MagicMapper/MagicTableMaintenanceInterface[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/MagicTableMappingInterface[.]php$'
+        - type: directory
+          value: 'lib/Db/MagicMapper/MagicTableNames[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/MagicTablePresenceInterface[.]php$'
         - type: directory
