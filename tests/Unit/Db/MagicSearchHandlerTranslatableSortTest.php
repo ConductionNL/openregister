@@ -93,22 +93,22 @@ class MagicSearchHandlerTranslatableSortTest extends TestCase {
 		$db = $this->createMock(IDBConnection::class);
 		$db->method('getDatabasePlatform')->willReturn($platform);
 
-		$arguments = [
-			'db' => $db,
-			'logger' => $logger,
-			'rbacHandler' => $this->createMock(MagicRbacHandler::class),
-			'organizationHandler' => $this->createMock(MagicOrganizationHandler::class),
-			'schemaTypeConverter' => new SchemaTypeConverter(),
-			'dateTimeNormalizer' => new DateTimeNormalizer($logger),
-			'relatedRows' => $this->createMock(RelatedRowQueryApplier::class),
-		];
-		// Passed only when a test needs it, so the ordering tests also run
-		// against the handler as it was before the language service arrived.
-		if ($languageService !== null) {
-			$arguments['languageService'] = $languageService;
-		}
-
-		return new MagicSearchHandler(...$arguments);
+		return new MagicSearchHandler(
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $db,
+				logger: $logger,
+				schemaTypeConverter: new SchemaTypeConverter(),
+				dateTimeNormalizer: new DateTimeNormalizer($logger)
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $this->createMock(MagicRbacHandler::class),
+				organizationHandler: $this->createMock(MagicOrganizationHandler::class),
+				relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			),
+			// Without a language service the ordering tests run against the handler as it
+			// sorts when no request languages are known.
+			columns: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchColumns(languageService: $languageService)
+		);
 	}//end makeHandler()
 
 	/**

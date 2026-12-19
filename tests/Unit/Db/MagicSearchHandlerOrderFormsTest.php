@@ -114,13 +114,17 @@ class MagicSearchHandlerOrderFormsTest extends TestCase {
 		$handler = $this->getMockBuilder(MagicSearchHandler::class)
 			->setConstructorArgs(
 				[
-					$db,
-					$logger,
-					$this->createMock(MagicRbacHandler::class),
-					$this->createMock(MagicOrganizationHandler::class),
-					new SchemaTypeConverter(),
-					new DateTimeNormalizer($logger),
-					$this->createMock(RelatedRowQueryApplier::class),
+					new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+						db: $db,
+						logger: $logger,
+						schemaTypeConverter: new SchemaTypeConverter(),
+						dateTimeNormalizer: new DateTimeNormalizer($logger)
+					),
+					new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+						rbacHandler: $this->createMock(MagicRbacHandler::class),
+						organizationHandler: $this->createMock(MagicOrganizationHandler::class),
+						relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+					)
 				]
 			)
 			->onlyMethods(['buildFilteredQuery'])

@@ -961,20 +961,28 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$this->initializeTableHandler();
 		$relatedRowApplier = $this->createRelatedRowApplier();
 		$this->searchHandler = new MagicSearchHandler(
-			db: $this->db,
-			logger: $this->logger,
-			rbacHandler: $this->rbacHandler,
-			organizationHandler: $this->organizationHandler,
-			schemaTypeConverter: $this->container->get(SchemaTypeConverterInterface::class),
-			dateTimeNormalizer: $this->container->get(DateTimeNormalizerInterface::class),
-			relatedRows: $relatedRowApplier,
-			languageService: $this->container->get(RequestLanguagesInterface::class),
-			metadataColumns: $this->metadataColumnHealer,
-			explicitReveal: $this->container->get(\OCA\OpenRegister\Service\Rbac\ExplicitRevealInterface::class),
-			appConfig: $this->appConfig,
-			searchProfile: $this->container->get(PropertySearchProfileInterface::class),
-			textSearch: $this->textSearch,
-			probeCache: $this->createProbeCache()
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $this->db,
+				logger: $this->logger,
+				schemaTypeConverter: $this->container->get(SchemaTypeConverterInterface::class),
+				dateTimeNormalizer: $this->container->get(DateTimeNormalizerInterface::class)
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $this->rbacHandler,
+				organizationHandler: $this->organizationHandler,
+				relatedRows: $relatedRowApplier,
+				explicitReveal: $this->container->get(\OCA\OpenRegister\Service\Rbac\ExplicitRevealInterface::class)
+			),
+			columns: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchColumns(
+				languageService: $this->container->get(RequestLanguagesInterface::class),
+				metadataColumns: $this->metadataColumnHealer,
+				searchProfile: $this->container->get(PropertySearchProfileInterface::class)
+			),
+			settings: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchSettings(
+				appConfig: $this->appConfig,
+				textSearch: $this->textSearch,
+				probeCache: $this->createProbeCache()
+			)
 		);
 	}//end initializeSearchHandler()
 

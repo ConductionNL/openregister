@@ -95,15 +95,23 @@ final class MagicSearchDutchTest extends TestCase {
 		}
 
 		return new MagicSearchHandler(
-			db: $db,
-			logger: new NullLogger(),
-			rbacHandler: $this->createMock(MagicRbacHandler::class),
-			organizationHandler: $this->createMock(MagicOrganizationHandler::class),
-			schemaTypeConverter: new SchemaTypeConverter(),
-			dateTimeNormalizer: new DateTimeNormalizer(new NullLogger()),
-			relatedRows: $this->createMock(RelatedRowQueryApplier::class),
-			searchProfile: new PropertySearchProfile(),
-			textSearch: $textSearch
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $db,
+				logger: new NullLogger(),
+				schemaTypeConverter: new SchemaTypeConverter(),
+				dateTimeNormalizer: new DateTimeNormalizer(new NullLogger())
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $this->createMock(MagicRbacHandler::class),
+				organizationHandler: $this->createMock(MagicOrganizationHandler::class),
+				relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			),
+			columns: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchColumns(
+				searchProfile: new PropertySearchProfile()
+			),
+			settings: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchSettings(
+				textSearch: $textSearch
+			)
 		);
 	}
 
