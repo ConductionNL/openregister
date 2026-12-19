@@ -72,3 +72,4 @@
 - 2026-12-19T20:19:33Z cx-3: main 1266f6e1 PHPUnit red (risky tests from #4514); fixed on #4515 b027d4f.
 
 - 2026-12-19T21:34:26Z rn-1: main green (83c40b27 CI success). feature/test-coverage 328 -> 327: demo-seed 'Top aligned blocks of their own height' linked to NEW DemoSeedScenarioFactsTest::testTheKvkTopBlocksKeepTheirContentHeight (run green, mutation-checked). Not linked: 'Board colours on the work queue marks' (rgb values live in the kvk token set, outside this repo), 'Board glyphs' (icon paths, no stated assertion). Local PHPUnit for seed-file tests: curl phar.phpunit.de/phpunit-10.5.phar, php phpunit.phar --no-configuration <file> (no Nextcloud needed). Next: demo-data-showcases 70, embedded-analytics 32.
+- 2026-12-19T22:12:42Z cx-6 (lane launchpad-budget-red-1219): launchpad#4518 DRAFT, below-first-screen widgets wait for view; proof dispatch 50546328366. Details in app-lanes/log/launchpad-budget-red-1219.md.
