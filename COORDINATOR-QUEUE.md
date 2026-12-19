@@ -25009,3 +25009,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T17:48:36Z app-buildiq (pool rn-3) WITHDRAWN buildiq#2482 superseded by 8fa2bd2 (vite 8.3.8 already on main; branch only adds stray @spec/mock-register edits that conflict)
 - 2026-12-19T17:48:22Z or-mod-builder B4: HALTED (13 Dec halt, no WORKER= in routine trig_01RSzAUmzGmXPN7rjmYfbmP1; no unpushed work, no leases held; routine still fires hourly, pause it) [skip ci]
 - 2026-12-19T17:49:07Z cov-pw-n4 HALTED (13 Dec halt still in force, no WORKER= in routine trig_019vr6VKKbctszZzt9f4VDKx; no leases held, nothing unpushed, no new work; repeat, routine still fires hourly, pause it)
+- 2026-12-19T17:54Z or-unit-U15 HALTED: no WORKER= in routine prompt (HALT 13 Dec 2026); no unpushed work, no leases held [skip ci]
