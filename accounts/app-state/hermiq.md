@@ -12,5 +12,10 @@
 - Local setup that worked: composer-local route (phpstan removed, --prefer-dist), phpstan phar from github.com/phpstan/phpstan/releases/latest/download/phpstan.phar (curl works through the proxy).
 - Engine/Tool tests fail locally (missing ../openregister sibling): ToolGrantResolverTest, ToolLoopTest, DelegationServiceTest and others, same before and after.
 
+2026-12-19T13:52:30Z rc-3 (sonnet), second pass 13:41-13:55Z:
+- PR #2479 at 8dd0724e is non-draft; every check so far green, PHPUnit (pgsql) queued and Hydra Gates in progress. Nothing red to fix; goal 1 waits on that CI.
+- Goal 2 blocked locally: composer install of the lock cannot fetch openai-php/client (dist timeout, then 'Could not authenticate against github.com' on the source fallback), so no vendor/ and no phpunit. Same cause shillinq hit. Next owner: try dropping openai-php/client from composer-local.json AND composer-local.lock, or run the unit tests only in CI.
+- Coverage figures (cov.md): 130 of 1112 classes untested, 847 of 1819 scenarios uncovered. No tests written yet.
+- Tip: do not 'composer config -g github-oauth.github.com' with the gh token here: it is a 'proxy-injected' placeholder that composer rejects.
 2026-12-19 13:45Z rn-1 (PR watch): psalm/phpstan/phpmd/phpcs are green on #2479 (head 8dd0724). Red: Hydra Gates gate 16 (4 changed methods missing @spec) and gate 122 + maintainability floor (21 units over the ratchet, overall 4.20->4.16, module_coupling 5.20->4.87). SessionBulk::bulkOne got worse from my inlining of applyBulkAction (NLOC 26->33, McCabe 5->8): split it differently (e.g. a small value object or a match on the action) rather than a private helper psalm calls unused. Another session was pushing to this branch concurrently; fetch first.
 - 13:55Z rn-1: PHPUnit job on #2479 exits 1 only for 176 risky tests (failOnRisky; coverage metadata), reproduced on main ceb2e8f with pcov, so not this PR's; commented once. Needs its own fix to the tests' #[CoversClass] metadata.
