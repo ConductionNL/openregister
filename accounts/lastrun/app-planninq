@@ -1,1 +1,1 @@
-2026-12-19T15:52:40Z rc-1 app-planninq coverage 65->17 uncovered via #1688-#1691 (Newman+links+spec fixes), main green
+2026-12-19T16:28:17Z rc-1 sonnet app-planninq nothing buildable without multi-app Postgres stack; goals 3,4 clear

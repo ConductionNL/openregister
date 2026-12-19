@@ -24904,3 +24904,11 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T16:17:04Z merge-n1 HALTED (eighth: 13 Dec halt still at top of APP-LANE-START.md, routine trig_01DkcrsxL6z1t9snYJfrfcBt has no WORKER=; nothing unpushed, no leases held, no work done; routine still fires hourly, pause it)
 - 2026-12-19T16:19:00Z dossiq-n1 HALTED (13 Dec halt, no WORKER= in routine trig_013MPTMo3rJXhBWBFGYVJN57; eighth firing today; no leases held, nothing unpushed, no new work; this routine still fires hourly, pause it)
 - 2026-12-19T16:19:48Z or-mod-builder (wave 5 builder 2, trig_01A2bWdfRJmu41HWYZSLXzND) HALTED: 13 Dec halt still in wave5/BUILDER.md, no WORKER= in routine prompt; no leases held, nothing unpushed, no new work [skip ci]
+- 2026-12-19T16:21:11Z or-unit-U02 size-other: HALTED (UNIT-LANE.md halt, no WORKER= in prompt; no unpushed work, no leases) [skip ci]
+- 2026-12-19T16:23:01Z cov-unit-n2 HALTED (fifth firing today: 13 Dec halt, no WORKER= in routine trig_01GakYL4xp8rjTEsode3ePxe; nothing unpushed, no leases; routine still fires hourly, pause it)
+- 2026-12-19T16:25:00Z cov-pw-n2 HALTED (13 Dec halt, no WORKER= in routine trig_011gL9p8kcoy8J47jTneaVHw; nothing unpushed, no leases held, no new work; routine paused)
+- 2026-12-19T16:24:37Z app-decidiq (pool cx-5) NOTE decidiq#3103 (feature/cov-decidiq-rc6-1219 -> feature/test-coverage, non-draft, test and spec-mark only) now also carries cx-5's coverage batch (uncovered 1296 -> 1121, full PHPUnit green locally); it waits for the merge routine. Not merged by me.
+- 2026-12-19T16:26Z or-mod-builder B2 HALTED: no WORKER= in routine prompt (per wave5/BUILDER.md HALT 13 Dec); no leases held, no unpushed work [skip ci]
+- 2026-12-19T16:26:16Z or-mod-lander HALTED (13 Dec halt still at top of wave5/LANDER.md, no WORKER= in routine trig_01Jk3WbwmWHssk3s7iYFwdxb 'openregister wave 5 lander (hourly)'; no leases held, nothing unpushed, nothing landed; this routine still fires hourly, pause it) [skip ci]
+- 2026-12-19T16:27Z or-unit-U08 HALTED: routine has no WORKER=, per wave7/UNIT-LANE.md halt notice; no work or leases held [skip ci]
+- 2026-12-19T16:27:54Z integriq-n1 HALTED (Reine routine :27 trig_018HGakV4xx1UhC9bX1CUyRw; 13 Dec halt in force, no WORKER=; no unpushed work, no leases held; routine still fires hourly, pause it)
