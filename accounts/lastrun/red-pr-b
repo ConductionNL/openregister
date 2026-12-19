@@ -1,1 +1,1 @@
-2026-12-19T03:52:08Z cx-3 pipelinq#5356 #5361 held only by floor component 'none' pair (.github#1116, verified in logs); nothing codeable
+2026-12-19T04:23:07Z cx-7 red-pr-b fixed 0, closed 0, withdrawn 0: #5362 has a fresh push with CI running, #5356/#5361 wait on .github#1116
