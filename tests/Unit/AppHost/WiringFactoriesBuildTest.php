@@ -193,6 +193,13 @@ class WiringFactoriesBuildTest extends TestCase
     }
 
     /**
+     * Optional dependencies a factory leaves out on purpose, with why.
+     */
+    private const LEFT_OUT = [
+        'OCA\\OpenRegister\\Db\\MagicMapper\\MagicCatalogueCache::$local' => 'fromFactory() hands over no local cache when the instance lacks a real local and distributed cache; null switches the catalogue cache off.',
+    ];
+
+    /**
      * @param class-string $wiring The wiring class.
      *
      * @return void
@@ -211,7 +218,7 @@ class WiringFactoriesBuildTest extends TestCase
             }
 
             if (in_array($wiring, self::FULLY_WIRED, true) === true) {
-                $this->assertFactorySuppliedEveryOptionalDependency(service: $service);
+                $this->assertFactorySuppliedEveryOptionalDependency(service: $service, allowList: self::LEFT_OUT);
             }
         }
 
