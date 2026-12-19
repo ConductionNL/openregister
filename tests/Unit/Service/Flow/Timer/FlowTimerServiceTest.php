@@ -404,6 +404,23 @@ class FlowTimerServiceTest extends TestCase {
 	}//end testArmRollsTheDeadlineOffASundayAndSaysWhy()
 
 	/**
+	 * A term ending Saturday 3 October 2026 rolls to Monday; its description says the Saturday and why.
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#scenario-the-handler-reads-why-the-term-moved
+	 * @e2e flow-business-timers::the-handler-reads-why-the-term-moved
+	 *
+	 * @return void
+	 */
+	public function testTheHandlerReadsWhyASaturdayTermMoved(): void {
+		$timer = $this->service->arm(config: $this->config(['sla' => ['value' => 32, 'unit' => 'calendarDays', 'rollToWorkingDay' => 'next']]), act: FlowTimerAct::of(actor: 'alice', now: $this->at('2026-09-01 09:00')));
+
+		self::assertSame('2026-10-05 Monday', $timer->getFireAt()->setTimezone($this->tz)->format('Y-m-d l'));
+		$described = $this->service->describe(timer: $timer, now: $this->at('2026-09-02 09:00'));
+		self::assertStringStartsWith('2026-10-03', (string)$described['unrolledAt']);
+		self::assertSame('weekend', $described['rolledBy']);
+	}//end testTheHandlerReadsWhyASaturdayTermMoved()
+
+	/**
 	 * The control, and the one that keeps the default off: the same term with
 	 * no roll asked for still ends on the Sunday.
 	 *

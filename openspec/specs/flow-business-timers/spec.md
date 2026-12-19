@@ -110,6 +110,7 @@ timer event ledger SHALL carry the same two values on the `armed`,
 - **GIVEN** a timer whose end date rolled from a Saturday to a Monday
 - **WHEN** the timer is described
 - **THEN** `unrolledAt` is the Saturday and `rolledBy` is `weekend`
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/FlowTimerServiceTest.php::testTheHandlerReadsWhyASaturdayTermMoved (phpunit)
 
 ### Requirement: Extension and supersession re-apply the roll
 
