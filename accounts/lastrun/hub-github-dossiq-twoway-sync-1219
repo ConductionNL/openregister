@@ -1,1 +1,1 @@
-2026-12-19T19:52:33Z rn-7 integriq#4916 @496cef1c gate 122/123 + coverage fixed (local all gates pass), CI queued; 4.2 FieldReconciler on side branch -reconcile @2baac1fd
+2026-12-19T22:03:38Z cx-6 integriq#4920 4.2 hashes/conflicts/echo guard (READY)

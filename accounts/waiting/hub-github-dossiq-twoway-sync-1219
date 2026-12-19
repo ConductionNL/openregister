@@ -1,1 +1,1 @@
-2026-12-19T19:52:33Z integriq#4916 CI on 496cef1c (queued at 19:52Z; green -> post READY), then merge side branch -reconcile @2baac1fd
+2026-12-19T22:03:38Z waits on CI + merge of integriq#4920 (next: 4.3 Newman, 1.3 board, 5.x)
