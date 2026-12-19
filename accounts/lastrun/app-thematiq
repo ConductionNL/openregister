@@ -1,1 +1,1 @@
-2026-12-19T21:50:10Z rn-7 app-thematiq: main green; #3623 +59 links (403->344 untagged), 16 tests added/tightened, spec disagreements noted
+2026-12-19T22:34:04Z dd-2 #3623 +7 scenario links (344 -> 337), new admin-apply-dialog-writes.spec.js; main green

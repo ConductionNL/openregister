@@ -74,3 +74,9 @@
 - Spec drift: bi-export legacy credential scenario says register `openconnector`, test and code use `integriq`.
 - Goal 4 (refactoring): no single big unit exists (phpmd finds no method above complexity 10 in lib/), so the work is many small units; not started. Goal 3 (perf) not started: the 7 items need a live stack.
 - Left for coverage: scenarios whose THEN is UI text or a rendered row (appointment-booking figures, public-intake-forms overview, call-review lists) need Playwright on a stack with MariaDB or PostgreSQL (facets do not render on sqlite).
+
+## 2026-12-19T22:35:37Z rn-1 (sonnet)
+- Goal 1: main a69b4ec6 green except the Container image job: 'cache write denied: token has no writable scopes' on the release image build (infra/token scope, not code). Open PRs into main are dependabot only.
+- Goal 2: pipelinq#5414 (non-draft, feature/cov-pipelinq-rn1-1219b -> feature/test-coverage): pos-receipt-engine 'Email receipt successful' and 'Email fails with invalid recipient' linked, checker 2605 -> 2603; testAnInvalidCustomerEmailIsRefused strengthened (no mail, no log), mutation-checked.
+- Read and dropped as spec drift: pos-payment 'Webhook for unknown transaction ignored' (code reports unmatched, pipelinq#799), 'Refund not allowed for draft' (spec 422, code 400). pos-receipt print-offline/template-syntax/layout-width have no matching code path (printing is client-side ESC/POS emit).
+- Composer vendor cached by composer-cloud.sh (~/w/vendor-pipelinq-*), phpunit-unit.xml works.

@@ -25,3 +25,8 @@
 - 2026-12-19T21:50:10Z rn-7 run-end 36m reason:context-full (long thematiq coverage pass; notes and branch pushed) lanes:app-thematiq
 2026-12-19T22:14:45Z rn-7 start
 2026-12-19T22:28:08Z rn-7 end perf-integriq items 1/1 PR 4921
+2026-12-19T22:28:41Z rn-7 end thematiq-css-consolidation waiting on thematiq#3629 (laptop core-apps)
+2026-12-19T22:32:08Z rn-7 end app-buildiq green:yes scenarios:covered 179->173 uncovered perf:0 sig:0
+- 2026-12-19T22:32:08Z rn-7 run-end 17m reason:other: three lane passes done (perf-integriq PR #4921, css-consolidation waiting on #3629, app-buildiq +6 scenarios); sandbox clock looked slow, ending rather than overrun lanes:perf-integriq,thematiq-css-consolidation,app-buildiq
+2026-12-19T22:34:22Z rn-7 end app-buildiq green:yes scenarios:covered 179->170 uncovered perf:0 sig:0
+- 2026-12-19T22:34:22Z rn-7 run-end 19m reason:context-full (sandbox clock reads 19m but ran slow against the work done; four lane passes: perf-integriq integriq#4921, thematiq-css-consolidation waiting on #3629, app-buildiq x2 +9 scenarios on #2520) lanes:perf-integriq,thematiq-css-consolidation,app-buildiq

@@ -18,3 +18,6 @@
 2026-12-19T22:28:08Z dd-3 start
 2026-12-19T22:37:19Z dd-1 end perf-nextcloud-vue items 2 built + 5 ticked merged PR nextcloud-vue#3617
 - 2026-12-19T22:37:19Z dd-1 run-end 23m reason:other: perf-nextcloud-vue's remaining items need a live dossiq stack or a decision; ~10 min left was too short to set up another app lane (next run: dashboard-grid nav-transition design in PERF-HANDOFF) lanes:perf-nextcloud-vue
+2026-12-19T22:34:04Z dd-2 end app-thematiq green:yes scenarios:344->337 untagged perf:0 sig:0
+- 2026-12-19T22:34:04Z dd-2 run-end 13m (sandbox clock; real wall time was longer) reason:context-full lanes:perf-thematiq,app-thematiq
+2026-12-19T22:34:54Z dd-4 start

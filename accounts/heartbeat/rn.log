@@ -95,3 +95,8 @@
 2026-12-19T21:33:18Z rn-8 end app-planninq green:yes scenarios:unchanged perf:0 sig:0
 - 2026-12-19T21:33:18Z rn-8 run-end 11m reason:context-full (two app lanes; learniq #3502 +22 scenarios; planninq has nothing doable without upstream merges) lanes:app-learniq,app-planninq
 2026-12-19T22:00:49Z rn-5 start
+2026-12-19T22:32:57Z rn-1 start
+2026-12-19T22:35:37Z rn-1 end app-pipelinq green:yes(image job infra) scenarios:2605->2603 perf:0 sig:0
+- 2026-12-19T22:35:37Z rn-1 run-end 17m reason:other: low yield (remaining pipelinq scenarios are spec drift or need a MariaDB UI stack; decidiq lease lost to cx-2); context-full not reached lanes:app-pipelinq
+2026-12-19T22:36:15Z rn-1 end app-humaniq green:yes scenarios:unchanged perf:0 sig:0
+- 2026-12-19T22:36:15Z rn-1 run-end 9m reason:other: remaining pipelinq and humaniq items are spec drift, need #1623/#1619-#1622 merged first, or need a MariaDB UI stack; one PR (pipelinq#5414) pushed lanes:app-pipelinq,app-humaniq

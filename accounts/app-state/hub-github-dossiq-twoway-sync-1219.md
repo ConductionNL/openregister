@@ -30,3 +30,4 @@
   - Side branch feature/hub-github-dossiq-twoway-sync-1219-reconcile is fully in #4920 and can be deleted after merge.
   - Next: 4.3 Newman of the echo scenario + own-account guard check, 4.4 dry-run tick, 1.3 board IqIssueTrackerSync on identity.conduction.nl/screens, 5.1 admin screen, 5.2 docs, 5.3 archive.
 - 2026-12-19T22:23:58Z cx-6: integriq#4920 CI on adec203.. was red on gate 122 (CI applies the 5-star unit ratchet: NLOC>15, McCabe>5, 3+ params on new/changed units; local hydra-gates run passed, so check with lizard directly) and the coverage guard (-0.03%). Fixed in b173597 (units split; dry-run skip test; lizard: no unit over 15/5/2). Full unit 14074 OK. CI rerunning.
+- 2026-12-19T22:35:58Z cx-6: integriq#4920 MERGED (4.2 + 4.3 echo half). Side branch -reconcile can be deleted. Next: 4.3 Newman echo scenario, 4.4 dry-run tick, 1.3 board, 5.x.
