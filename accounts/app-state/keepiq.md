@@ -22,3 +22,26 @@
   - Spec/code drift found: emergency-access 'Grant dispatches a typed event with no key material' names an EmergencyAccessGrantedEvent class that does not exist (the audit trail dispatches an audit event of type EMERGENCY_ACCESS_GRANTED, on designation); fix the spec text before linking.
   - Partly asserted, so not linked: federated 'One unreachable partner does not fail the others' (PartnerCertificateBatchServiceTest::testOneUnreachablePartnerDoesNotFailTheOthers covers the server half; the 'save without Bob' offer is UI), secret-requests 'A request names top-level and additional fields together' (testFillStoresCiphertextPlaintextAndTheAdditionalBlob covers the storage half).
   - Next federated candidates: 'A delivery that fails is retried' (FederatedNotificationDeliveryGapsTest / ShareSaveServiceTest), 'Seventy partner shares take one lookup' (a vitest of the batch lookup in the share-save dialog?), 'A new share to a partner with outbound off' (FederatedShareControllerTest::testCreateAnswers403WhenOutboundSharingIsOff + the form message is UI).
+- 2026-12-19T14:59:52Z cx-1 (run 2):
+  - **Goal 1, main green:** ci.yml is green on main, but two latent reds turned up and are fixed in keepiq#2334 (non-draft, to main, CI green so far).
+    - sdk/go `TestDefaultAudienceIsTheCanonicalOne` read `lib/Service/AudiencePolicy.php`. The kernel refactor had moved `CANONICAL_AUDIENCE` to `lib/Kernel/Contracts/AudiencePolicyInterface.php`.
+    - CLI Release / image tagged the dry run `<n>/merge` on PRs (invalid tag). It now uses `pr`, as integrations-runner does.
+    - Both are path-filtered (cli/**, sdk/go/**), which is why ci.yml stayed green.
+  - **Goal 2, coverage:**
+    - keepiq#2333 MERGED into feature/test-coverage: 44 scenarios (honey 6, siem 3, compliance 3, rate-limits 5, secret-store-api 5, rotation-expiry 4, secret-rotation-runner 7, cli-ssh-agent 10, keepiq-cli 1).
+    - PUSHED, NO PR YET: branch feature/cov-keepiq-1219f, 13 commits, 55 more scenarios: kubernetes 5, terraform 4, client-libraries 4, offline-edit-queue 10, secret-version-history 2, use-only CLI 1, new-device-approval 1, vault-policies 2, card-identity 6, passkey seed 1, machine-secret-leases 2, vault-backups 2, certificate-lifecycle 3, flow triggers 3, secret-audit-trail 1, platform-properties 1, encrypted-attachments 2, team-folder-auto-confirm 3, admin-scoped-roles 1, org-password-policies 3.
+    - It also adds new tests: SeedSecretTypesTest::testEverySeededTypeIsAnOwnerlessSystemType, SecretTypeServiceTest::testSystemTypeCannotBeDeleted and DiscoveryControllerTest::testDocumentAdvertisesTheLeasePolicy, plus tighter asserts in SecretServiceTest and LinkShareAuditTrailRecordsTest.
+    - Full Unit suite green (7177 tests). One mutation per batch, all caught.
+    - **Next owner:** open ONE PR from feature/cov-keepiq-1219f into feature/test-coverage and merge it with a merge commit. cx-1 had already opened its one PR this run.
+    - Gate-19 uncovered: 593 -> 549 merged, 494 with branch f.
+  - **How to run the non-PHP tests here:**
+    - Go modules: `go test ./...` in cli, integrations/runner, integrations/kubernetes, integrations/terraform-provider-keepiq and sdk/go.
+    - kubernetes needs envtest: `go install sigs.k8s.io/controller-runtime/tools/setup-envtest@release-0.19; setup-envtest use 1.30.0 -p path` and KUBEBUILDER_ASSETS set to that path.
+    - runner TestPostgres: `pg_ctlcluster 16 main start`, set the postgres password, then `KEEPIQ_TEST_POSTGRES="127.0.0.1:5432 postgres <pw>"`.
+    - cli TestRealSSHThroughTheAgent: `apt-get install openssh-server openssh-client; mkdir -p /run/sshd`.
+    - Python sdk: `python3 -m pytest sdk/python/tests`. JS sdk: `npx vitest run` in sdk/js.
+  - **Spec/code drift (not linked):**
+    - encrypted-attachments 'Upload dispatches a content-free event' names an AttachmentUploadedEvent class that does not exist; the code dispatches an audit event.
+    - emergency-access 'Contact with granted view access...', '...cannot read another owner's secrets' and 'Confirmation wraps key material...' describe a pending-confirmation/secret-read flow, while the code and tests use designate + envelope fetch.
+  - **Partly asserted, left unlinked:** lease audit and revoke trigger, runner start (private-key absence), SIEM sink creation (UI), compliance export provenance, card 3-digit Amex code (Save stays enabled is UI), vault_admin canHandover flag, team-folder-auto-confirm admin switch.
+  - **Goals 3 and 4:** perf has no open keepiq items; SIG not started.
