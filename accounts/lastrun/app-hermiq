@@ -1,1 +1,1 @@
-2026-12-19T17:57:02Z rc-2 sonnet hermiq#2480 225 scenarios linked to PHPUnit tests (uncovered 1051->826), all mutation-checked
+2026-12-19T19:59:56Z rc-2 sonnet hermiq#2480 +14 commits, scenarios without e2e 826->655, 120+ scenarios linked to PHPUnit, mutation-checked per batch
