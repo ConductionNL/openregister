@@ -104,3 +104,4 @@
 2026-12-19T18:49:01Z rc-4 start
 2026-12-19T19:26:30Z rc-4 end app-stackiq green:yes scenarios:covered 422->229 perf:0 sig:20 units (PRs #2862 coverage, #2863 refactoring)
 - 2026-12-19T19:26:30Z rc-4 run-end 38m reason:context-full lanes:app-stackiq
+2026-12-19T19:50:23Z rc-4 start

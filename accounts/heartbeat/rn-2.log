@@ -21,3 +21,5 @@
 2026-12-19T17:52:05Z rn-2 end app-pipelinq green:pending-#5405 scenarios:- perf:0 sig:0
 - 2026-12-19T17:52:05Z rn-2 run-end 17m reason:context-full lanes:app-filinq(#2961 coverage 395->379),app-pipelinq(#5405 main-green)
 2026-12-19T19:39:44Z rn-2 start
+2026-12-19T19:53:32Z rn-2 end app-buildiq green:yes scenarios:334->310 perf:0 sig:0
+- 2026-12-19T19:53:32Z rn-2 run-end 16m reason:other: remaining buildiq scenarios are spec/code mismatches or need a live stack (listed in app-state/buildiq.md); lane left to the next owner lanes:app-buildiq(#2519)
