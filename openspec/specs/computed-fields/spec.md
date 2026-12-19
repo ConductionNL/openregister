@@ -657,6 +657,7 @@ MUST raise an `EvaluationException`, never return a silent default.
 - **GIVEN** the expressions `{ "add": [2, 3] }`, `{ "sub": [5, 2] }`, `{ "div": [10, 2] }`
 - **WHEN** each is evaluated
 - **THEN** the results MUST be `5`, `3`, `5` respectively, identical to `+`/`-`/`/`
+- @e2e exclude covered by tests/Unit/Service/Calculation/ArithmeticAliasesTest.php::testAddSubAndDivGiveFiveThreeAndFiveLikeTheirSymbols (phpunit)
 
 #### Scenario: Bare scalar resolves through the placeholder resolver
 @e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
