@@ -29,3 +29,4 @@
 2026-12-19T22:41:54Z dd-5 start
 2026-12-19T22:44:55Z dd-5 end perf-openregister items 7/~20 PR none (code/PR evidence, audit)
 2026-12-19T22:46:52Z dd-5 end perf-dossiq items 7/~30 PR none (code evidence)
+- 2026-12-19T22:51:35Z dd-1 run-end 37m reason:other: corrects the two earlier run-end lines (clock misread); after both lanes, checked CI: nextcloud-vue#3617 all green (blocked on review only), integriq#4922 lint/quality green, CI phpunit still running; ~5 min left was too short for a third lane lanes:perf-nextcloud-vue,hub-github-dossiq-twoway-sync-1219
