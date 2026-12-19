@@ -18,3 +18,5 @@
 2026-12-18T21:05:31Z rc-6 end thematiq-css-consolidation no change, vitest green on PR 3572, item 3 needs screenshot stack
 2026-12-18T22:02:09Z rc-6 start
 2026-12-18T22:02:43Z rc-6 idle: band-3 main-green lanes all blocked on open .github#1116/#1118 or pending merges (dossiq, integriq, launchpad, stackiq, decidiq, thematiq, pipelinq); or-n1 no new issues; build-keepiq nothing changeable; bands 0-2 done/leased/waiting
+2026-12-19T01:02:08Z rc-6 start
+2026-12-19T01:03:39Z rc-6 end red-pr-a fixed 1 (nextcloud-vue#3609 merged development in, 7ae99c1e), closed 0, withdrawn 0; other holds belong to red-pr-b (ran 00:37Z); build-officeeu-set blocked on private snapshot

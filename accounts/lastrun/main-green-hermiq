@@ -1,1 +1,1 @@
-2026-12-18T22:36:57Z rc-7 hermiq#2471 @a40a02e9 phpmd 11->8 (ScheduleFlowBridge, DelegationService, ServerSideWorkspaceProvider); next: ResponseGenerationHandler complexity/methods, CBO pair, TooManyMethods
+2026-12-19T01:12:41Z rc-3 hermiq#2473 closed as duplicate of #2469; #2469 psalm/phpstan fixed in 0d2b540, awaits CI + pool merge

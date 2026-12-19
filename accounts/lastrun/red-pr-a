@@ -1,1 +1,1 @@
-2026-12-18T23:52:35Z rc-4 red-pr-a fixed 1, closed 0, withdrawn 0; openregister#16438 conflicted in 17 files, took main's version where main already had the same psalm fix, merged 7d4439dc, php -l clean, CI to confirm
+2026-12-19T01:12:41Z rc-3 fixed 1 (hermiq#2469 psalm/phpstan consts), closed 1 (hermiq#2473 duplicate), withdrawn 0; nextcloud-vue#3609 already fixed by rc-6
