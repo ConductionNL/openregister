@@ -1662,3 +1662,4 @@
 - 2026-12-19T21:26:06Z cx-5 run-end 32m reason:other: stopped at 32m: the next stackiq scenarios (contract free-text, member org export) need seeding that would not finish in the ~13 min left; stack notes in app-state/stackiq.md lanes:app-stackiq
 2026-12-19T21:26:00Z cx-1 start
 2026-12-19T21:33:02Z cx-2 start
+2026-12-19T21:39:49Z cx-3 start
