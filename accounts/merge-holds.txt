@@ -1,5 +1,5 @@
-# PRs the pool merge held at 2026-12-19T04:44:56Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
+# PRs the pool merge held at 2026-12-19T05:15:08Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
+larpinq#1376 new red: Frontend Check (format);
 pipelinq#5356 new red: Hydra Gates;
 pipelinq#5361 new red: Hydra Gates;
 pipelinq#5362 new red: Hydra Gates;
-portaliq#4704 new red: Hydra Gates;
