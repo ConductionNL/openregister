@@ -1,0 +1,1 @@
+2026-12-19T23:18:03Z library-side only: items 807/149 and 77 (dialogs externalization, lazy edit-menu modal) are nextcloud-vue code (perf-nextcloud-vue lane); 147 waits on #3154 owner call + nextcloud-vue #2378 release; #3804 non-draft clean awaits merge

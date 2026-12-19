@@ -186,3 +186,5 @@ ANSWERED 2026-12-19T18:16:12Z by the coordinator: (a). Implemented on keepiq#233
 - 2026-12-19T20:54:03Z DONE: pre-pool routine 'cloud lane cov-newman-n1 :53 (opus, reine)' trig_01EfjVSVonri7ngGjCmjkfHA paused by its own halted run (12 HALTED lines today).
 - 2026-12-19T21:06:20Z DONE: or-mod-builder-1 routine trig_013kYdrwxGQ23Ce2AC7Jcuja paused by its own halted run (answers the 2026-12-17T18:09:59Z line 58 above). [skip ci]
 - 2026-12-19T21:16:25Z pre-pool routine 'cloud modularity builder B1 :15 (opus)' trig_014xD644ALzp3vHE6P2vhuwq (reine, :15) still fires hourly and only logs HALTED. Pause it on its account to save tokens; nothing waits on it. [skip ci]
+- 2026-12-19T23:16:38Z (rc-7) Merge ConductionNL/.github#1143: container-image template gets cache-to ignore-error=true (the 17 app PRs mirror it). Nothing waits on it.
+- 2026-12-19T23:17:26Z DONE: pre-pool routine 'cloud lane merge-n1 :16 (opus, reine)' trig_01DkcrsxL6z1t9snYJfrfcBt (reine, :16) paused by its own halted run (answers the merge-n1 HALTED lines asking to pause it).
