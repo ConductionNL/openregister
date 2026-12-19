@@ -93,9 +93,9 @@ class SyncRecordsController extends Controller {
 			$status = null;
 		}
 
-		return new JSONResponse(
-			data: ['results' => $this->services->resolver->queue(source: $source, filter: new SyncQueueFilter(status: $status, audience: $this->services->session->queueAudience()))]
-		);
+		$filter = new SyncQueueFilter(status: $status, audience: $this->services->session->queueAudience());
+
+		return new JSONResponse(data: ['results' => $this->services->resolver->queue(source: $source, filter: $filter)]);
 	}//end index()
 
 	/**
