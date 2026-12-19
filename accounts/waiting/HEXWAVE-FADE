@@ -1,1 +1,1 @@
-2026-12-19T09:11:49Z pool merge of thematiq#3601 (749ec2e5) + launchpad#4495 (both non-draft, mergeable, no failing checks); then the workspace-demo pin, DONE
+2026-12-19T09:14:38Z waits on merge of launchpad#4495 (gate-46 fix ba489584 in CI; thematiq#3601 merged 09:14Z), then the workspace-demo pin
