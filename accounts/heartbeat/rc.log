@@ -809,3 +809,4 @@
 2026-12-19T12:28:48Z rc-8 end cov-map-openregister covered 8132 -> 8132+12: uncovered 3083 -> 3071, PR #16451 merged
 2026-12-19T12:28:59Z rc-7 end conduction-boards-gap-1217 commonground-PtTickets analysed, notes written (run total: launchpad#4503 thematiq#3609 READY)
 2026-12-19T12:33:14Z rc-8 end cov-map-opencatalogi covered 1157 -> 1164 (uncovered 287 -> 280), PR #3794 merged
+2026-12-19T12:47:42Z rc-8 end app-openregister green:no (E2E 13 failed, untouched) scenarios:covered 8132 -> 8185 perf:0 done sig:0 units
