@@ -1548,3 +1548,5 @@
 2026-12-19T17:33:32Z cx-6 end app-humaniq green:yes(release signing red not code) scenarios:+15 perf:0 sig:0
 - 2026-12-19T17:33:32Z cx-6 run-end 40m reason:other: reached the 45-minute mark lanes:widget-chrome-1218,app-humaniq
 - 2026-12-19T17:33:42Z cx-6 CORRECTION run-end: 40m, reason:other: about 5 minutes left, too little for another test batch; humaniq notes written
+2026-12-19T17:38:35Z cx-8 end app-portaliq green:#4745 open scenarios:1046->1008 perf:0 sig:1 unit
+- 2026-12-19T17:38:35Z cx-8 run-end 24m reason:context-full lanes:coordinator,app-portaliq

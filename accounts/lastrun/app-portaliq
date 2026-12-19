@@ -1,1 +1,1 @@
-2026-12-19T16:41:29Z rn-1 sonnet app-portaliq: #4738 conflict resolved (now test-only), #4739 clean awaiting merge routine; no new coverage batch
+2026-12-19T17:38:35Z cx-8 app-portaliq: #4745 gate-122 fix to main; #4739 +38 scenarios (1046->1008)
