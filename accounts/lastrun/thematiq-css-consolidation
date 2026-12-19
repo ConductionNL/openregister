@@ -1,1 +1,1 @@
-2026-12-19T16:33:27Z rn-7 thematiq#3626 draft bd814d35 (nav list inset + row lock behind --thematiq-nav-locked): 0 cascade diffs 8 sets, gate 0, vitest 3973; waits on laptop core-apps
+2026-12-19T17:54:53Z cx-2 thematiq#3628 draft 258cc9c8 (header menus hand the bar ink back, shared nldesign rule; conduction-new+officeeu 0 diffs, 46 dark-bar sets lose white-on-white menu text), gate 0, vitest 3976; waits on laptop core-apps
