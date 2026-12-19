@@ -1,1 +1,1 @@
-2026-12-19T05:20:46Z cx-7 #3435 slice 2 (dialog type+table picker, page list node_rel_id, open-a-row) built+tested but push to fork refused; described in insight
+2026-12-19T05:45:33Z rc-7 #3435 dialog+table picker, page list node_rel_id, open-a-row, breadcrumb header, export/import, Playwright spec, row widget; 1868 unit OK, psalm 0; head 44e23ac on PR #98. Left: reference provider, card/gallery open-a-row, readable columns, row widget only on detail pages

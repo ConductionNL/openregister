@@ -763,3 +763,8 @@
 2026-12-19T05:16:25Z rc-8 start
 2026-12-19T05:34:13Z rc-2 start
 2026-12-19T06:04:47Z rc-2 end cov-pw-stackiq stackiq#2843 report-dialog fix + e2e
+2026-12-19T05:45:33Z rc-7 end tables-proto-w5 #3435 frontend+export/import+spec+row widget, head 44e23ac, draft ConductionNL/tables#98
+2026-12-19T05:41:58Z rc-8 end tables-proto-w3 #3426 image widget frontend (9a0cbdd, tables#109): ImageWidget via Files preview + NcEmptyContent, FileField picker, mimeTypes in schema, Playwright spec, suite 1865 OK, live owner/reader 200/403; next: import handling of file ids, video widget
+2026-12-19T05:42:37Z rc-8 start-lane env-portal-boards-conduction
+2026-12-19T05:43:26Z rc-8 end env-portal-boards-conduction surveyed, no code (PtTicket header needs pipelinq reporter projection)
+2026-12-19T05:55:44Z rc-5 start
