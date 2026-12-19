@@ -1,1 +1,1 @@
-2026-12-19T07:05:42Z cx-1 #16438 ECL 22->20 (TaskController, BulkController split), AggregatePaths red fixed, head dfaddf11
+2026-12-19T07:17:55Z cx-7 ef45f5af on #16438: drop #[\Override] on OutboundHttpClient::sendRequest (OR fatal on NC 32/33)
