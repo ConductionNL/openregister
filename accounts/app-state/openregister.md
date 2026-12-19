@@ -47,3 +47,9 @@ Goal 1 (main green): PR #16467 (feature/fix-main-green-openregister-1219-cx4 -> 
 - Object write budget (not blocking) failed on main 7359af0f7: p95 minus floor 83 ms > 50 ms. It is flaky on shared runners (green on 67e4b044a).
 Goal 2-4: not touched this run.
 - 2026-12-19T15:44:59Z cx-7: #16464 merged into main; #16465 merged into feature/test-coverage. Expect main's first PHPUnit run after it to time out shards 3/4 once more (stale durations map, see COORDINATOR-QUEUE QUESTION); later runs should rebalance.
+
+## 2026-12-19 rn-4
+Goal 2: PR #16468 (feature/cov-app-openregister-1219-rn4 -> feature/test-coverage, non-draft, unmerged): 12 audit-trail-immutable scenarios mapped (scoped list: no-count page, sealed cursor, steering, purpose refusal, readable-only, other org, hidden property, gone object, withheld session fields; leaf; write-only; admin history), mutation-checked; plus a test asserting what a RESTRICT refusal records.
+- Spec drift: deletion-audit-trail "RESTRICT block with multiple blocking schemas" says all blocking schemas are recorded; restrictBlockChange() records only the first blocker. Needs a decision (spec or code).
+- Next: deletion-audit-trail (69 unmapped; ReferentialIntegrity*Test and DeleteObjectTest hold candidates but several Thens, e.g. 409 body, are not asserted), then zoeken-filteren (178), data-import-export (157), avg-verwerkingsregister (108).
+- Setup: bash ~/st/bin/composer-cloud.sh ~/or (27 s), vendor/bin/phpunit -c phpunit.xml <file>.
