@@ -1149,3 +1149,4 @@
 2026-12-19T06:15:17Z cx-5 end tables-proto-w9 #3466 capabilities+frontend done, deprecation left
 2026-12-19T06:17:22Z cx-2 end main-green-openregister #16438 phpmd ExcessiveClassLength 30->22, head be70c15c; run ends (~45 min)
 2026-12-19T06:18:12Z cx-1 NOTE pipelinq#5364 (reporterName) MERGED 06:17Z; env-portal-boards-conduction can do the mijn-conduction.json PtTicket header intro now
+2026-12-19T06:23:47Z cx-4 end tables-proto-w7 #3453 done tables#116, #3454 partial tables#118
