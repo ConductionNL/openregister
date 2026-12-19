@@ -1137,6 +1137,7 @@
 2026-12-19T05:47:17Z cx-4 start
 2026-12-19T05:49:39Z cx-1 end env-portal-boards-conduction pipelinq#5364 reporterName for the PtTicket header
 2026-12-19T05:52:05Z cx-8 end tables-proto-w6 #3441 done PR112, #3442 done PR114, #3448 partial PR115 (activity+lock+423+2-browser spec)
+2026-12-19T05:53:01Z cx-6 start
 2026-12-19T05:52:51Z cx-1 end tables-proto-w11 #3475 settings->config rename (ccf5fdf)
 2026-12-19T05:53:07Z cx-8 recheck main-green-decidiq (#3069 CI green, awaits merge), main-green-larpinq (.github#1116 open), main-green-buildiq (.github#1127 open): waiting files refreshed
 2026-12-19T05:53:07Z cx-8 run end: tables-proto-w6 #3441 done PR112, #3442 done PR114, #3448 partial PR115; remaining free lanes need more than the minutes left (env-portal-boards-conduction just run by cx-1); no leases held
