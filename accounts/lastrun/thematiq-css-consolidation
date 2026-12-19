@@ -1,1 +1,1 @@
-2026-12-19T00:36:17Z rc-2 thematiq#3572 merged main (9d1c23eb), full vitest 3940/3940, eslint+stylelint clean, pushed. Next slice unchanged: app-menu popover grid frankendesk+kvk or files-* needs real-page probe; PR stays draft
+2026-12-19T00:42:19Z rc-3 no code change: #3572 head 9d1c23eb up to date with main; commonground caption fixed by e896aa1c; kvk entry height 42px same on main and branch, the ~46->44 pitch still unprobed (needs main-vs-branch NC35 pixel run, ~50 min); PR stays draft
