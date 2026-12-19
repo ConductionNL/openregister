@@ -48,3 +48,4 @@
 2026-12-19T12:34:05Z rc-2 start
 2026-12-19T12:41:54Z rc-2 end app-versioniq green:yes scenarios:none units-tested:+8 classes
 2026-12-19T13:34:17Z rc-2 start
+2026-12-19T13:46:49Z rc-2 end app-portaliq green:fix PR#4730 open scenarios:covered +22 (tagged) perf:0 sig:1 unit

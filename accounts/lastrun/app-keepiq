@@ -1,1 +1,1 @@
-2026-12-19T13:37:29Z rc-1 app-keepiq: keepiq#2330 merged, 19 scenarios linked (admin-api 6, cxf 2, otp 1, app-mgmt 2, +8); gate19 uncovered 729->719; main green
+2026-12-19T13:42:53Z rc-1 app-keepiq: keepiq#2330 and #2331 merged, 32 scenarios linked this run; gate19 uncovered 729->706; main green
