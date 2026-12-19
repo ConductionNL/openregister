@@ -1641,3 +1641,4 @@
 2026-12-19T20:39:57Z cx-3 start
 2026-12-19T20:43:26Z cx-7 end app-openregister green:phpmd-timeout fix + 1 bug fix in #16475, phpmd still ~940 structural findings scenarios:+37 (36 cov on #16469, 1 on #16475) perf:0 sig:0
 - 2026-12-19T20:43:26Z cx-7 run-end 35m reason:other: stopped after the quick exact-title matches in three specs ran out and notes were written; remaining scenarios need new integration-level tests or spec decisions lanes:app-openregister
+2026-12-19T20:46:54Z cx-4 start
