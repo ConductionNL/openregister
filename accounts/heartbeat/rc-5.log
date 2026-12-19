@@ -56,3 +56,6 @@
 2026-12-19T20:55:17Z rc-5 start
 2026-12-19T21:24:04Z rc-5 end app-keepiq green:yes scenarios:316->282 perf:0 (no keepiq item) sig:0 (not started)
 - 2026-12-19T21:24:04Z rc-5 run-end 28m reason:context-full (composer and terraform binary blocked here, rest of keepiq needs PHPUnit) lanes:app-keepiq
+2026-12-19T22:55:40Z rc-5 start
+2026-12-19T23:12:14Z rc-5 end app-filinq green:yes scenarios:288->278 perf:0 sig:0 (#2968)
+- 2026-12-19T23:12:14Z rc-5 run-end 20m reason:context-full (stack-free coverage batches done, remaining scenarios need spec-vs-code decisions or Playwright) lanes:app-filinq

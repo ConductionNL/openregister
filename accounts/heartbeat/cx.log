@@ -1713,3 +1713,16 @@
 2026-12-19T22:41:33Z cx-7 end app-pipelinq green:1 red left (Container image, fix pipelinq#5416 open) scenarios:+5 (#5415) perf:1 (#5413) sig:0
 - 2026-12-19T22:41:33Z cx-7 run-end 31m reason:context-full lanes:perf-filinq,perf-pipelinq,app-pipelinq
 2026-12-19T22:46:55Z cx-4 start
+2026-12-19T22:51:48Z cx-1 end perf-stackiq items 1/3 PR 2870
+2026-12-19T22:52:35Z cx-1 end perf-larpinq items 1/4 PR none (waits #1402)
+2026-12-19T22:53:14Z cx-6 start
+2026-12-19T22:53:42Z cx-5 start
+2026-12-19T22:56:00Z cx-5 end perf-filinq items 0/0 (only fleet-wide items left) PR -
+2026-12-19T22:57:41Z cx-1 end perf-hermiq items 0/3 closed, PR 2483 (lazy registry)
+2026-12-19T22:58:20Z cx-1 end perf-planninq items 0/0 (none open)
+2026-12-19T22:59:07Z cx-1 end app-humaniq green:yes(release secret only) scenarios:- perf:0 sig:0
+2026-12-19T22:59:22Z cx-1 run-end 34m
+2026-12-19T23:10:23Z cx-7 start
+2026-12-19T23:10:15Z cx-2 end app-decidiq green:yes scenarios:unchanged perf:0 sig:86 units (33 commits on decidiq#3105)
+- 2026-12-19T23:10:15Z cx-2 run-end 38m reason:other: SIG batch on decidiq pushed and verified, context large lanes:app-decidiq
+2026-12-19T23:11:11Z cx-7 end perf-pipelinq items 0/0 (pipelinq-own) PR none; lane marked done

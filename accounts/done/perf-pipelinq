@@ -1,0 +1,1 @@
+2026-12-19T23:11:11Z cx-7: two consecutive runs found no open PERF-HANDOFF item that pipelinq itself can fix; the remaining pipelinq-naming items belong to perf-openregister, perf-nextcloud-vue, perf-launchpad, perf-shillinq. Reopen by deleting this file if a new pipelinq item is added.
