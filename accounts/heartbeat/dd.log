@@ -18,3 +18,4 @@
 2026-12-19T22:28:08Z dd-3 start
 2026-12-19T22:34:04Z dd-2 end app-thematiq green:yes scenarios:344->337 untagged perf:0 sig:0
 - 2026-12-19T22:34:04Z dd-2 run-end 13m (sandbox clock; real wall time was longer) reason:context-full lanes:perf-thematiq,app-thematiq
+2026-12-19T22:34:54Z dd-4 start
