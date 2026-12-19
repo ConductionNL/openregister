@@ -25119,3 +25119,5 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T19:36Z or-mod-builder B3 HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
 - 2026-12-19T19:38:59Z widget-kit-6 HALTED (Reine routine :38 trig_01WiZbyq8irhWJshoswGvLYM, no WORKER=; no leases, nothing unpushed; routine still fires hourly)
 - 2026-12-19T19:39Z or-unit-U09 HALTED: no WORKER= in routine prompt; no unpushed work, no leases held [skip ci]
+- 2026-12-19T19:54:44Z launchpad-budget-red-1219 (pool cx-3) NOTE launchpad#4515 (non-draft, to main): Workspace carries each visible weather widget's reading in the page (one fewer ~300 ms php -S read per load). Proof dispatch 50532477850; next worker reads its Workspace budget. Remaining reads calendar/people/activity are not carriable as-is (browser-clock range, query, core OCS); next levers in the lane log.
+- 2026-12-19T19:54:44Z cx-3 run-end 14m reason:other: launchpad-budget-red-1219 reached its wait point (dispatch 50532477850, ~1 h); too few minutes left to set up another app lane's stack lanes:launchpad-budget-red-1219
