@@ -1,1 +1,1 @@
-2026-12-19T03:28:26Z rc-1 nothing codeable: filinq main red only on maintainability floor component_independence/entanglement 5.50 -> none (.github#1116 open, not mergeable by me); gates 106/122/123-code all PASS
+2026-12-19T03:36:29Z cx-8 re-measured filinq main ab8bd0a: floor FAIL only on component pair 'none' (.github main), PASS with .github#1116; nothing codeable
