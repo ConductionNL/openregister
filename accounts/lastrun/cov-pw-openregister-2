@@ -1,1 +1,1 @@
-2026-12-18T15:51:56Z rc-1 openregister#16435 (feature/test-coverage): 3 zoeken-filteren scenarios mutation-proven + trail 404; merge was blocked by auto mode, PR left open. Stack recipe: pg + nginx(:8095, index index.php index.html /index.php$request_uri) + php-fpm, ln -s chromium-1243 to -1259, occ upgrade after switching branch; next: more zoeken-filteren scenarios (expires/orNull needs _expires setter, melder object filter missing in lib)
+2026-12-19T11:07:03Z rn-1 5 specs merged (#16445-#16449), see log
