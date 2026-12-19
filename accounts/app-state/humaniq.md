@@ -7,5 +7,5 @@
 - Note: this run opened 3 coverage PRs into feature/test-coverage (no CI there); next owner: one branch per run.
 
 ## 2026-12-19T13:15Z cx-2 (short pass after app-decidiq)
-- Goal 2: humaniq#1607 (feature/cov-humaniq-scenarios-20261219 -> feature/test-coverage, NON-DRAFT) marks 57 backend scenarios in 30 specs as PHPUnit-covered. The tests are named after the scenarios (title match >= 0.85 within test files that reference the spec); THENs mentioning anything on screen are left out; all 61 named tests ran green. e2e report: 968 -> 911 uncovered.
+- Goal 2: humaniq#1607 (MERGED into feature/test-coverage 13:15Z, 3ac559f6) marks 57 backend scenarios in 30 specs as PHPUnit-covered. The tests are named after the scenarios (title match >= 0.85 within test files that reference the spec); THENs mentioning anything on screen are left out; all 61 named tests ran green. e2e report: 968 -> 911 uncovered.
 - Next: about 130 more candidates at match 0.5-0.85. They need THEN-vs-assert reading: some tests cover only half a THEN (e.g. time-attendance 'Open day passes vacuously' tests only nl-atw-pauze; avg-dsr failed rectification does not assert the exit code). Recipe in accounts/app-state/decidiq.md (goal 2).
