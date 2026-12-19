@@ -45,3 +45,4 @@
 - Pre-existing local-only failures (not this PR): ToolAccessRequestPropertyRulesTest (PropertyRevealRecorder missing in the sparse openregister clone) and ReasoningOllamaChatTest.
 - Do not use git checkout -- <file> to undo a mutation: it also drops your uncommitted edits (cost me one redo). Reverse the sed instead.
 - Next owner: read CI on 5b785347 (Hydra Gates should pass now, Quality Report follows); if PHPUnit coverage-diff complains, add tests for FacadeToolInvoker/HermiqToolProvider paths. Goals 2-4 otherwise not started for hermiq.
+- 17:15Z rn-1 (PR watch): hermiq#2479 all green at 7557ec1 (phpmd/phpcs/psalm/phpstan, PHPUnit 7809/7809, Hydra gates incl. 122). Non-draft. Merge is the pool routine's. Goals 2-4 (coverage, perf, SIG) for hermiq not started.
