@@ -1,1 +1,1 @@
-2026-12-19T09:38:56Z cx-8 #3435 on PR #98: 5c678e2 row widget only on detail pages (PageServiceTest 60/60), 9ec7fe9 card/gallery open-a-row (eslint+build; not live: no lib/Vendor in sandbox). Left: reference provider, readable columns
+2026-12-19T10:53:41Z rc-8 #3435 done (0fd7388 row reference provider; readable columns are table-level); next #3436
