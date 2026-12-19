@@ -1,1 +1,1 @@
-2026-12-19T07:17:55Z cx-7 ef45f5af on #16438: drop #[\Override] on OutboundHttpClient::sendRequest (OR fatal on NC 32/33)
+2026-12-19T07:26:13Z cx-5 no push: CI on #16438 (ef45f5af, cx-7 07:17Z) still running, a push would cancel it; next run reads its result
