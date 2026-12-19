@@ -336,6 +336,21 @@
             "created": "2026-09-01T09:00:00+02:00"
         }
     ],
+    "testASixWeekTermEndingOnEasterMondayEndsOnTuesday ": [
+        {
+            "timer": 0,
+            "type": "armed",
+            "actor": "alice",
+            "reason": "Armed from anchor 2027-02-15T09:00:00+01:00.",
+            "priorFireAt": null,
+            "newFireAt": "2027-03-30T09:00:00+02:00",
+            "daysImpact": "NULL",
+            "basis": null,
+            "unrolledAt": "2027-03-29T09:00:00+02:00",
+            "rolledBy": "Tweede Paasdag",
+            "created": "2027-02-15T09:00:00+01:00"
+        }
+    ],
     "testASixWeekTimerSurvivesARestartAndFiresExactlyOnce ": [
         {
             "timer": 0,
@@ -948,6 +963,21 @@
             "unrolledAt": null,
             "rolledBy": null,
             "created": "2026-09-02T09:00:00+02:00"
+        }
+    ],
+    "testTheSameTermWithoutTheRollKeepsEasterMonday ": [
+        {
+            "timer": 0,
+            "type": "armed",
+            "actor": "alice",
+            "reason": "Armed from anchor 2027-02-15T09:00:00+01:00.",
+            "priorFireAt": null,
+            "newFireAt": "2027-03-29T09:00:00+02:00",
+            "daysImpact": "NULL",
+            "basis": null,
+            "unrolledAt": null,
+            "rolledBy": null,
+            "created": "2027-02-15T09:00:00+01:00"
         }
     ],
     "testTheSecondExtensionIsRefusedNamingTheBoundAndTheOverrideIsRecordedAsOne ": [

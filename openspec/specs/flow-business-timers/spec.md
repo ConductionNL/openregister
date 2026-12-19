@@ -89,12 +89,14 @@ as working, `next` SHALL move it to the first following working day and
 - **GIVEN** a `42 calendarDays` budget with `rollToWorkingDay: next` anchored so that the 42nd day is Tweede Paasdag on the `nl-national` calendar
 - **WHEN** the timer is armed
 - **THEN** `fire_at` is the Tuesday after Easter at the anchor's time of day
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/FlowTimerServiceTest.php::testASixWeekTermEndingOnEasterMondayEndsOnTuesday (phpunit)
 
 #### Scenario: a term without the option keeps its Sunday
 
 - **GIVEN** the same budget with `rollToWorkingDay` absent
 - **WHEN** the timer is armed
 - **THEN** `fire_at` is Tweede Paasdag
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/FlowTimerServiceTest.php::testTheSameTermWithoutTheRollKeepsEasterMonday (phpunit)
 
 ### Requirement: A rolled deadline says where it came from
 

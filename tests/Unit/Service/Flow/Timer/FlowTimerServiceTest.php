@@ -418,6 +418,45 @@ class FlowTimerServiceTest extends TestCase {
 		self::assertSame('none', $timer->getRollToWorkingDay());
 	}//end testArmWithoutARollKeepsTheSunday()
 
+	/**
+	 * 42 calendar days from Monday 15 February 2027 is Tweede Paasdag (29 March); with the roll the term ends on Tuesday at the anchor's time.
+	 *
+	 * The term also crosses the switch to summer time (28 March), so 09:00 local stays 09:00.
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#scenario-a-six-week-term-ending-on-easter-monday-ends-on-tuesday
+	 * @e2e flow-business-timers::a-six-week-term-ending-on-easter-monday-ends-on-tuesday
+	 *
+	 * @return void
+	 */
+	public function testASixWeekTermEndingOnEasterMondayEndsOnTuesday(): void {
+		$timer = $this->service->arm(
+			config: $this->config(['sla' => ['value' => 42, 'unit' => 'calendarDays', 'rollToWorkingDay' => 'next'], 'anchorEventAt' => $this->at('2027-02-15 09:00')]),
+			act: FlowTimerAct::of(actor: 'alice', now: $this->at('2027-02-15 09:00'))
+		);
+
+		self::assertSame('2027-03-30 09:00 Tuesday', $timer->getFireAt()->setTimezone($this->tz)->format('Y-m-d H:i l'));
+		self::assertSame('2027-03-29', $timer->getUnrolledAt()->setTimezone($this->tz)->format('Y-m-d'));
+		$this->assertInvariants($timer);
+	}//end testASixWeekTermEndingOnEasterMondayEndsOnTuesday()
+
+	/**
+	 * The same six-week term without the roll keeps Tweede Paasdag.
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#scenario-a-term-without-the-option-keeps-its-sunday
+	 * @e2e flow-business-timers::a-term-without-the-option-keeps-its-sunday
+	 *
+	 * @return void
+	 */
+	public function testTheSameTermWithoutTheRollKeepsEasterMonday(): void {
+		$timer = $this->service->arm(
+			config: $this->config(['sla' => ['value' => 42, 'unit' => 'calendarDays'], 'anchorEventAt' => $this->at('2027-02-15 09:00')]),
+			act: FlowTimerAct::of(actor: 'alice', now: $this->at('2027-02-15 09:00'))
+		);
+
+		self::assertSame('2027-03-29 09:00 Monday', $timer->getFireAt()->setTimezone($this->tz)->format('Y-m-d H:i l'));
+		self::assertNull($timer->getUnrolledAt());
+	}//end testTheSameTermWithoutTheRollKeepsEasterMonday()
+
 	public function testArmStoresTheAnchorAndProjectsOntoTheTask(): void {
 		$this->task();
 		$timer = $this->service->arm(config: $this->config(), act: FlowTimerAct::of(actor: 'alice', now: $this->at('2026-09-01 09:00')));
