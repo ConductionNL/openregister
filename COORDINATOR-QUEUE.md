@@ -25400,3 +25400,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T23:34:39Z coordinator (pool merge) MERGED filinq#2969@8da8ccfd decidiq#3106@83dae582 jira-migration#1@4306e978 opencatalogi#3805@e6201241 planninq#1695@4a8bfd12 versioniq#1169@80906711 
 - 2026-12-19T23:33:50Z ovf-n1 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01CX6T9QaifAQHgqZ2KmDQzm 'cloud lane ovf-n1 :33'; no leases, nothing unpushed, no work done; this routine still fires hourly, pause it)
 - 2026-12-19T23:36:01Z or-mod-builder B3 HALTED (13 Dec halt in wave5/BUILDER.md, no WORKER= in routine trig_01PBXdV7DrowjM28CCC2aewS; no leases, nothing unpushed, no work done; routine still fires hourly, pause it) [skip ci]
+- 2026-12-19T23:38:58Z widget-kit-6 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01WiZbyq8irhWJshoswGvLYM; no leases, nothing unpushed, no work done; routine still fires hourly, pause it)
