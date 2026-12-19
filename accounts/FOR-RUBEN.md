@@ -160,3 +160,4 @@ Two steps of the Passwork → keepiq move need your real Passwork; the lane cann
   3. Tempo customer has no field on a TimeEntry: it is kept in `work/worklogs-provenance.jsonl` with worklog id, Jira key and WBSO. If it should live on the planninq project instead, say so.
 - The load needs `occ config:app:set openregister fire_events_on_bulk_writes --value=true` on the target for its duration (otherwise humaniq's stamping is skipped and the hours are invisible to their owners); the importer refuses without it.
 - Cutover (after #1 merges): refresh dump (scrub lane, `--since`), `python3 -m importer worklogs --dry-run`, check `reports/humaniq-hours-load.md` totals, then the app-config switch and `JIRA_MIG_BULK_EVENTS_ON=1 python3 -m importer worklogs`, then `validate`.
+- 2026-12-19T17:15:27Z DONE: pre-pool routine 'cloud unit lane U07 size-service :14 (opus)' trig_01D6aAnb8j7SvwCRoAaes6ST (reine, :14) paused by its own halted run. [skip ci]
