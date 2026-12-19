@@ -29,6 +29,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\AuditRecordInterface;
 use OCA\OpenRegister\Service\Deletion\DeletionWindowQuery;
 use OCA\OpenRegister\Service\Deletion\DestructionActionInterface;
+use OCA\OpenRegister\Service\Deletion\DestructionRefusedException;
 use OCA\OpenRegister\Service\Deletion\RecordDestructionCommand;
 use OCP\AppFramework\Http\JSONResponse;
 
