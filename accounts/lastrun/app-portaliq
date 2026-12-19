@@ -1,1 +1,1 @@
-2026-12-19T14:11:57Z rc-5 app-portaliq: +82 scenarios tagged on portaliq#4729 (4 commits, tests run green)
+2026-12-19T14:48:22Z rn-8 #4729 merged after caller check; +10 scenarios tagged (#4733-#4735), uncovered 1291->1281; #4730 green, waiting on merge routine

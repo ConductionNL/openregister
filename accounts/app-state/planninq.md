@@ -27,3 +27,12 @@ Not started.
 ## 2026-12-19T14:10:25Z rn-1
 - planninq#1685 merged into feature/test-coverage: app-metadata licence scenario linked to a new InfoXmlLicenceTest (licence in info.xml, composer.json, publiccode.yml and LICENSE agree on EUPL-1.2, no AGPL, NC range accepts the EUPL value); the spec text now says min-version 31 or higher (32 today) and max-version 35, matching info.xml. Uncovered 75 -> 74. Mutation-checked. Remove 'app-metadata' from the stale-specs list above.
 - phpcs scans lib/ only here, so test files are not held to the named-argument rule.
+
+## 2026-12-19T14:56:19Z cx-3
+- planninq#1686 merged into feature/test-coverage: task-notifications 'Admin changes the lead time' (LeadTimeChangeScenarioTest via updateSettings + fake SchemaMapper), i18n 'A new string is used in a component without a catalogue entry' (missingEntries() extracted in l10nSourceCoverage.spec.js), register-schemas spec rewritten to the real register (plannedTimeEntry not timeEntry, six-value project status, version comparison is OR importFromApp; RegisterImportService hands info.version unforced on load, forced on reload) with RegisterImportVersionTest + 2 new RegisterRequiredFieldsTest methods.
+- planninq#1687 merged: gantt-timeline-view 'A run that breaks a link' and 'A write run stops at the first failure' linked to the existing ProjectActionServiceTest / scheduling.spec.js tests.
+- Uncovered 74 -> 65. All mutation-checked. Main CI still green (aad1429a).
+- Remove from the 'Left' list above: task-notifications lead time, i18n new-string scenario, gantt-timeline-view (both), register-schemas stale text (5 left there are Newman: 2x task 400, label colour default, 2x re-import dedupe).
+- tasks 'Assignment notification sent': the self-assign part (excludeActor, #1679) is on main but NOT yet on feature/test-coverage; cover it after the next main -> feature/test-coverage sync (PlanninqRegisterSchemaTest on main already pins excludeActor), and fix the stale subject task_assigned / notify_assigned text then.
+- projects 'OpenRegister absent' text differs from App.vue's description ('This app needs OpenRegister to store and manage data...'); duplicate of 'OpenRegister not installed'. Needs a browser or App.vue mount test.
+- Next: Newman for register-schemas/platform-baseline (needs stack; /opt/nextcloud-35 exists in the cx env), then the Playwright browser specs.

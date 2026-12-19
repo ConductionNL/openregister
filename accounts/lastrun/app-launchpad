@@ -1,1 +1,1 @@
-2026-12-19T14:38:10Z rc-1 app-launchpad: calculated-fields 6 scenarios linked (phpunit green), test-coverage uncovered 431->427
+2026-12-19T14:57:31Z rc-5 coverage: launchpad 427->426 (1 scenario linked, merged into feature/test-coverage); main green

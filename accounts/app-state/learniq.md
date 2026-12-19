@@ -26,3 +26,8 @@
 ## 2026-12-19T14:11:10Z rn-5
 - learniq#3494 merged into feature/test-coverage (merge commit, 299 scenarios linked, 6 unit classes). #3487 clean, still open. #3495 (main) waits on PHPUnit/Hydra Gates CI.
 - Blocked: composer install fails 'Could not authenticate against github.com' (prefer-source and prefer-dist, gh token is a proxy stub), so no PHPUnit; unit tests for the ~200 untested lib classes not written. Next: retry composer (or COMPOSER_AUTH) before anything else.
+
+## 2026-12-19T15:03:00Z rc-3
+- composer works with the -local route (COMPOSER_AUTH not needed): vendor installs, tests/Unit = 9222 green (was 9211).
+- learniq#3496 (feature/cov-learniq-unit-tests-1219b -> feature/test-coverage, non-draft): +11 tests over 9 untested classes: SharedPortfolioScope, AppIdentity, ManifestEntry, SessionChangeRequest, ProgrammeEnrolment, StudentHoursToday, CourseEvaluationResponseStore, GuardedObjectLookup, SavesInSchema. Mutation-checked; needs a merge into feature/test-coverage.
+- Untested lib classes left with logic: ReadsAsSystem, LearningRecordUpload, PortalTrainerReceiver, ParticipantSitePages (313 lines), PortalFill, EnrolmentForecastRun, ReadsLearniqRows, SchemaWriteReader, ProgrammeLookup, the *ContractBindings registrars. The rest are DTOs and interfaces. Playwright for portal/dashboard UI scenarios still needs the stack.
