@@ -691,12 +691,14 @@ return to the inbox.
 - **WHEN** Anna opens her inbox
 - **THEN** the blocked task SHALL NOT be listed
 - **AND** the total SHALL NOT count it
+- @e2e exclude task read and write guards asserted in unit tests, no screen of its own; asserted by phpunit:Db\TaskBlockedByTest::testTheInboxLeavesBlockedTasksOut and Db\TaskBlockedByTest::testTheTotalLeavesBlockedTasksOut
 
 #### Scenario: The case shows what waits and on what
 
 - **GIVEN** the same pair, both anchored to one case
 - **WHEN** the case's tasks are read
 - **THEN** the blocked task SHALL be listed with `blocked` true and `blockedBy` naming the blocker
+- @e2e exclude task read and write guards asserted in unit tests, no screen of its own; asserted by phpunit:Db\TaskBlockedByTest::testAnObjectAnchoredReadKeepsBlockedTasks and Db\TaskBlockedByTest::testEveryRowCarriesTheDerivedFlagFromOneLookup
 
 #### Scenario: Closing the blocker releases the task
 @e2e exclude unit; TaskBlockerReleaseListenerTest covers the release, TaskBlockedByTest the flag
@@ -712,6 +714,7 @@ return to the inbox.
 - **GIVEN** a task with no blocker
 - **WHEN** a create sets `blocked` to true, or its state to `blocked`
 - **THEN** the create SHALL be refused
+- @e2e exclude task read and write guards asserted in unit tests, no screen of its own; asserted by phpunit:Service\Task\TaskBlockerGuardDirectTest::testTheBlockedStateCannotBeHandWritten and Service\Task\TaskBlockedByCreateTest::testTheStateBlockedIsRefusedOnCreate
 
 #### Scenario: A task cannot wait on itself or on a loop
 

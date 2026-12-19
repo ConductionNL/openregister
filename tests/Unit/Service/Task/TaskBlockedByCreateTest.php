@@ -186,6 +186,7 @@ class TaskBlockedByCreateTest extends TestCase {
 	 * The legacy state `blocked` is refused on the create path too.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-the-blocked-state-cannot-be-set-by-hand
 	 */
 	public function testTheStateBlockedIsRefusedOnCreate(): void {
 		$this->tasks->expects($this->never())->method('insert');
