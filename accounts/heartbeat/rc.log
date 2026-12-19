@@ -687,3 +687,4 @@
 2026-12-19T01:55:26Z rc-4 end main-green-hermiq hermiq#2469 risky tests and floor fixed, awaits CI
 2026-12-19T01:53:49Z rc-7 end thematiq-css-consolidation #3572 verified dark/390/axe, READY
 2026-12-19T01:55:04Z rc-5 start
+2026-12-19T02:29:30Z rc-4 end main-green-openregister goldens fixed on #16438
