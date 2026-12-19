@@ -364,6 +364,7 @@ class RuleInventoryServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-two-kinds-of-object-in-one-schema
 	 */
 	public function testAScopeFilterKeepsThatScopeAndTheSchemaWideRules(): void {
 		$rows = $this->scopedService()->inventory(schema: $this->scopedSchema(), options: new RuleInventoryOptions(scope: ['caseType' => 'a']));
@@ -400,6 +401,7 @@ class RuleInventoryServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-no-filter
 	 */
 	public function testWithoutAFilterEveryRuleIsListedWithItsScope(): void {
 		$service = $this->scopedService();

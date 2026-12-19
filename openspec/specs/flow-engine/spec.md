@@ -1207,12 +1207,14 @@ SHALL accept `scope[<property>]=<value>`, returning the rules with exactly that 
   object trigger node is scoped to `caseType` `b`
 - **WHEN** the inventory is asked with `scope[caseType]=a`
 - **THEN** it lists the calculation and the state field block, and not the flow
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:Rules\RuleInventoryServiceTest::testAScopeFilterKeepsThatScopeAndTheSchemaWideRules
 
 #### Scenario: No filter
 
 - **GIVEN** the same schema
 - **WHEN** the inventory is asked without a scope
 - **THEN** it lists all three rules, each with its scope or `null`
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:Rules\RuleInventoryServiceTest::testWithoutAFilterEveryRuleIsListedWithItsScope
 
 ### Requirement: A trigger naming another user MUST be refused without a grant
 
@@ -1355,6 +1357,7 @@ job with a preview and a per-object outcome, under the same ceiling.
 - **WHEN** the rule runs
 - **THEN** the run is refused, the refusal names the rule and 4,000
 - **AND** no object was modified
+- @e2e exclude engine behaviour with no screen of its own (run lifecycle, Petri-net core, document validation or API); asserted by phpunit:Rules\RuleCeilingServiceTest::testASelectionAboveTheCeilingIsRefusedNamingBothNumbers (the refusal throws before any write, and says nothing was written)
 
 #### Scenario: a rule is tried before it is saved
 
