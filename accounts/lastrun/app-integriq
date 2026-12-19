@@ -1,1 +1,1 @@
-2026-12-19T16:11:41Z cx-3 461 scenarios linked (1411->964) + OSO/ROD retry tests; #4909-#4912 merged into feature/test-coverage
+2026-12-19T16:54:41Z rc-1 sonnet integriq#4917 3 scenarios linked (964->961); hermiq #2479 gate-122 0 locally
