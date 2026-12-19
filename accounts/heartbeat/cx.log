@@ -1350,3 +1350,10 @@
 2026-12-19T10:45:55Z cx-1 end tables-proto-w6 #3448 done (tables#115), lane finished
 2026-12-19T10:47:06Z cx-4 start
 2026-12-19T11:01:58Z cx-4 end remaining-work-cov 24350 scenarios uncovered, unit at floor ~99% except OR; report in accounts/remaining-work/cov.md
+2026-12-19T10:52:58Z cx-6 start
+2026-12-19T10:54:01Z cx-5 start
+2026-12-19T10:56:23Z cx-6 end remaining-work-perf PERF-HANDOFF 703 open -> 278 done, 133 obsolete, 292 open sized (est. 80-120 real); report accounts/remaining-work/perf.md
+2026-12-19T10:56:56Z cx-6 end conduction-boards-gap-1217 READY design-system#1573 thematiq#3605 portaliq#4725
+2026-12-19T10:57:33Z cx-1 end cov-pw-pipelinq-3 2 scenarios pipelinq#5375 merged; rest of prospect-discovery is product gaps
+2026-12-19T10:58:41Z cx-1 end cov-pw-pipelinq-3 product-catalog triaged, nothing pushed (see log)
+2026-12-19T10:58:41Z cx-1 end-run: red-pr-c (no holds), movie-lane-mov (nothing new), tables-proto-w6 (#3448 done on tables#115, lane finished), cov-pw-pipelinq-3 (pipelinq#5375 merged; product-catalog triaged); conduction-boards-gap-1217 set waiting on its 4 READY PRs; stopped at ~36 min: not enough time left to verify another test
