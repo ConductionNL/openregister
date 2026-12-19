@@ -1,1 +1,1 @@
-2026-12-19T07:40:06Z cx-7 #3466 closed as done (deprecation = maintainer question); #3467 read, insight partial (middleware needs a column type, delete not transactional); next: #3467 slice 1
+2026-12-19T07:42:15Z cx-7 #3466 done; #3467 slice 1 delete route + column permission type + transactional delete (tables e59d410, draft #124); next: update routes
