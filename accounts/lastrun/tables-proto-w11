@@ -1,1 +1,1 @@
-2026-12-19T04:35:39Z rc-7 #3475 partial: import repoint (3b3d4b8) + links-page reader view (db232d4), tests + build green; editor UI, live check, other page types left; draft ConductionNL/tables#106
+2026-12-19T04:40:28Z rc-7 #3475 partial: import repoint, links-page reader view + editor (add page type, edit cards), live owner/no-access check + screenshots; other page types left; draft ConductionNL/tables#106
