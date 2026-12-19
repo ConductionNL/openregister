@@ -141,6 +141,7 @@ dismissal and its reversal SHALL be on the audit trail.
 - **GIVEN** the same dismissed pair
 - **WHEN** one of the two objects changes a compared property and the candidate list is read
 - **THEN** the pair is offered again
+- @e2e exclude covered by tests/Unit/Service/Quality/DuplicateDismissalExclusionTest.php::testAChangedRecordIsOfferedAgain (phpunit)
 
 #### Scenario: a dismissal names who made it
 

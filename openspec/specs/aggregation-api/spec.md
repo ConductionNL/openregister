@@ -563,6 +563,7 @@ otherwise the declaring schema. A field on a related schema MUST NOT be rejected
   a property of `meeting` nor of any schema `meeting` relates to (a typo)
 - **WHEN** the schema is saved
 - **THEN** the aggregation MUST be rejected with an `aggregation-filter-field-unknown` error
+- @e2e exclude covered by tests/Unit/Search/Service/Aggregation/CrossSchemaTargetTest.php::testAGenuinelyUnknownFieldIsStillRejected (phpunit)
 
 #### Scenario: An explicit cross-schema `from` spec continues to validate as before
 - **GIVEN** an aggregation spec carrying a top-level `from` key naming a foreign schema slug

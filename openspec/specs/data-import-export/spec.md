@@ -1320,6 +1320,7 @@ at the version the file then ships.
 - **GIVEN** a seed shipped at `1.4.7`, then saved once on the instance (its own version is now `1.4.8`)
 - **WHEN** the configuration ships it at `1.4.8`
 - **THEN** the stored object is updated to the shipped values, and `1.4.8` is remembered as the shipped version
+- @e2e exclude covered by tests/Unit/Service/Configuration/ImportHandlerSeedObjectUpgradeTest.php::testASeedEditedOnTheInstanceStillReceivesTheNextShippedVersion (phpunit)
 
 #### Scenario: A seed at the shipped version is left alone
 
@@ -2001,6 +2002,7 @@ The preview SHALL run as a background job with progress.
 - **GIVEN** a file of two hundred rows against a register holding fifty of them
 - **WHEN** it is previewed
 - **THEN** the counts of created, updated, skipped and refused are reported and nothing is written
+- @e2e exclude covered by tests/Unit/Service/Import/ImportPreviewServiceTest.php::testAMigrationIsInspectedBeforeItLands (phpunit)
 
 #### Scenario: a changed file is refused
 
@@ -2022,6 +2024,7 @@ upsert behaviour.
 - **GIVEN** policy `create-only` and a row matching an existing object
 - **WHEN** the import runs
 - **THEN** the row is refused with its reason, and the existing object is unchanged
+- @e2e exclude covered by tests/Unit/Service/Import/ImportPreviewServiceTest.php::testAFirstMigrationRefusesAnUnexpectedMatch (phpunit)
 
 #### Scenario: an ambiguous row is never resolved by guessing
 

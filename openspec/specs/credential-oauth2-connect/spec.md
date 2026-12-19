@@ -65,6 +65,7 @@ The `state` issued at start SHALL be signed with an instance-held key and SHALL 
 
 - **WHEN** any field of a `state` value is altered before the callback is reached
 - **THEN** the callback refuses it and mints nothing
+- @e2e exclude covered by tests/Unit/Service/Credential/OAuth2StateServiceTest.php::testATamperedStateIsRefused (phpunit)
 
 #### Scenario: An expired state is refused
 
@@ -76,6 +77,7 @@ The `state` issued at start SHALL be signed with an instance-held key and SHALL 
 
 - **WHEN** a valid `state` is presented a second time
 - **THEN** the first presentation is honoured and the second is refused
+- @e2e exclude covered by tests/Unit/Service/Credential/OAuth2StateServiceTest.php::testAReplayedStateIsRefused (phpunit)
 
 #### Scenario: The verifier never leaves the instance
 

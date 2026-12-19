@@ -49,6 +49,7 @@ narrowed rather than silently receiving less.
 - **GIVEN** a schema marking a field sensitive
 - **WHEN** a caller names it in `reveal`
 - **THEN** the field is absent from the answer and is listed as refused
+- @e2e exclude covered by tests/Unit/Service/CrossRegisterExistenceServiceTest.php::testASensitiveFieldIsRefusedByName (phpunit)
 
 #### Scenario: a field the schema does not declare is refused too
 

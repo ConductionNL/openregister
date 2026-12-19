@@ -124,6 +124,9 @@ class DmnImportTest extends TestCase {
 		$this->assertStringContainsString('r1', self::refusals($result));
 	}
 
+	/**
+	 * @spec openspec/specs/decision-table-dmn-interchange/spec.md#requirement-dmn-import-takes-the-subset-the-evaluator-runs-and-refuses-the-rest-by-name-req-dmnx-002
+	 */
 	public function testAnAggregationIsRefusedByName(): void {
 		$result = $this->importer()->import(xml: self::minimal(tableAttributes: 'hitPolicy="COLLECT" aggregation="SUM"'));
 

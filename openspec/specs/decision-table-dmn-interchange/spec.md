@@ -45,6 +45,7 @@ SHALL NOT fetch over the network or resolve external entities.
 - **GIVEN** a DMN file whose decision table declares `hitPolicy="COLLECT" aggregation="SUM"`
 - **WHEN** it is imported
 - **THEN** the import MUST be refused naming `aggregation` on that decision table, and nothing MUST be stored
+- @e2e exclude covered by tests/Unit/Service/Dmn/Interchange/DmnImportTest.php::testAnAggregationIsRefusedByName (phpunit)
 
 ### Requirement: A case type's plan exports to CMMN 1.1 XML (REQ-DMNX-003)
 

@@ -482,6 +482,7 @@ A schema SHALL declare its selectielijst category (`archive.classification`, or 
 - **GIVEN** the same schema
 - **WHEN** an object is saved with `selectielijstCategorie` `9.9`, which no selectielijst row has
 - **THEN** the save is refused with a validation error naming `9.9`
+- @e2e exclude covered by tests/Unit/Service/RetentionClassificationOverrideTest.php::testAnInvalidCategoryIsRefused (phpunit)
 
 #### Scenario: routing reads the effective category
 @e2e exclude a computation rule (retention re-derived on a category change, 409 once nominated) with no screen of its own; asserted by PHPUnit

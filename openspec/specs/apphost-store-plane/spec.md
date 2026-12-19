@@ -253,6 +253,7 @@ deny an administrator the half they may have.
 - **GIVEN** a manifest whose `store` block declares no `installable`
 - **WHEN** any component is installed
 - **THEN** every component MUST be refused
+- @e2e exclude covered by tests/Unit/AppHost/Store/GenericStoreInstallerTest.php::testAnEmptyAllowlistRefusesEverything (phpunit)
 
 ### Requirement: An install MUST create a new object, never replace one
 
@@ -742,6 +743,7 @@ the store still works, for fewer people, for no stated reason.
 - **WHEN** a `store` block declares `"installAuth": "authenticated"`
 - **AND** a signed-in non-administrator posts an install
 - **THEN** the install proceeds
+- @e2e exclude covered by tests/Unit/AppHost/Controller/GenericStoreControllerTest.php::testAnAuthenticatedStoreAdmitsANonAdministrator (phpunit)
 
 #### Scenario: Anonymous is refused whatever the posture
 

@@ -228,6 +228,8 @@ class GenericStoreInstallerTest extends TestCase {
 	 * forgets the allowlist must get refusals, not an open door.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/apphost-store-plane/spec.md#requirement-an-install-must-refuse-every-schema-the-manifest-does-not-allow
 	 */
 	public function testAnEmptyAllowlistRefusesEverything(): void {
 		$this->objectService->expects($this->never())->method('saveObject');

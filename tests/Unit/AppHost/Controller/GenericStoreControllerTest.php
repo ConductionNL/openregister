@@ -753,6 +753,8 @@ class GenericStoreControllerTest extends TestCase {
 	 * an admin-only install, so it is asserted rather than assumed.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/apphost-store-plane/spec.md#requirement-a-store-must-declare-who-may-install-defaulting-to-admin
 	 */
 	public function testAnAuthenticatedStoreAdmitsANonAdministrator(): void {
 		$this->signIn(isAdmin: false);

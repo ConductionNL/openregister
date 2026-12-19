@@ -156,6 +156,7 @@ it removed.
 - **GIVEN** that listing
 - **WHEN** the administrator revokes everything
 - **THEN** each grant is removed and one audit entry names all of them
+- @e2e exclude covered by tests/Unit/Service/Rbac/ReachRevocationServiceTest.php::testTheRevocationIsRecordedInFull (phpunit)
 
 ### Requirement: A grant to a principal outside the organisation carries an end date (REQ-DSR-005)
 
@@ -169,6 +170,7 @@ organisation and SHALL stay attributed.
 - **GIVEN** a grant to an external principal with no end date
 - **WHEN** it is created
 - **THEN** it is refused, naming the requirement
+- @e2e exclude covered by tests/Unit/Service/Rbac/ExternalGrantGuardTest.php::testATemporaryAdviserStaysTemporary (phpunit)
 
 #### Scenario: the work survives the access
 
@@ -196,6 +198,7 @@ granted, so that no existing instance loses a working export silently.
 - **GIVEN** the same principal and a token that carries their rights
 - **WHEN** the export endpoint is called
 - **THEN** it is refused the same way
+- @e2e exclude covered by tests/Unit/Controller/ExportProfilesControllerTest.php::testTheApiIsGatedToo (phpunit)
 
 #### Scenario: an upgraded instance keeps working
 

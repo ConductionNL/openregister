@@ -313,6 +313,8 @@ class ImportHandlerSeedObjectUpgradeTest extends TestCase {
 	 * compares against the version it last SHIPPED (1.4.7), so it does.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-stored-seed-object-follows-a-higher-shipped-version-e2e-exclude-backend-import-path-run-by-repair-steps-and-occ-no-ui-covered-by-phpunit
 	 */
 	public function testASeedEditedOnTheInstanceStillReceivesTheNextShippedVersion(): void {
 		$this->instanceHoldsCaseType(storedVersion: '1.4.8');

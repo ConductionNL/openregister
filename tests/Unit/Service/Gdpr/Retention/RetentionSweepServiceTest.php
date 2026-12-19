@@ -171,6 +171,8 @@ class RetentionSweepServiceTest extends TestCase {
 	 * Dry-run reports the expired case without destroying anything.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/dsar-retention-sweep/spec.md#requirement-scheduled-retention-sweep-enforcing-declared-windows
 	 */
 	public function testDryRunReportsWithoutDestroying(): void {
 		$expired = $this->caseEntity('case-expired', '2020-01-01T00:00:00+00:00');

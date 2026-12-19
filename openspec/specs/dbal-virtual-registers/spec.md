@@ -57,6 +57,7 @@ The system SHALL run a background job on a configurable interval that re-introsp
 #### Scenario: One failing source does not block the rest
 - **WHEN** the job runs while one of several database sources is unreachable
 - **THEN** the unreachable source is logged as failed and the remaining sources are still re-introspected
+- @e2e exclude covered by tests/Unit/BackgroundJob/DbalIntrospectionJobTest.php::testOneFailingSourceDoesNotBlockTheRest (phpunit)
 
 ### Requirement: Map foreign keys to canonical relations
 The system SHALL map each single-column foreign key to a relation property on the owning schema using the canonical relation dialect: `type: string`, a `$ref` to the related virtual schema, and `objectConfiguration.handling: 'related-object'`. A `format` SHALL be emitted only when the underlying column's type mapping yields one (external primary keys are commonly plain integers/strings with no JSON-Schema format; relation resolution keys on `$ref` + `handling`, not `format`). The inverse side SHALL be added on the target schema with `inversedBy`, named `<table>_via_<column>` and flagged `x-openregister-inverse: true`, so a detail page's Data card and the form leave it out while the Related widget and list columns still see it (openregister#2181; not `visible: false`, which hides it everywhere). Multi-column foreign keys SHALL NOT be mapped to `$ref` in v1.
@@ -155,6 +156,7 @@ The provider SHALL apply the same read authorization as native schemas for the a
 #### Scenario: Denied and absent are indistinguishable
 - **WHEN** a user without read access requests an existing `dbal-source` object and, separately, requests a non-existent id
 - **THEN** both requests return null with no difference that reveals the object's existence
+- @e2e exclude covered by tests/Unit/Service/Object/GetObjectSourcedReadParityTest.php::testDeniedAndAbsentAreIndistinguishable (phpunit)
 
 ### Requirement: Resilient failure semantics
 When the external database is unreachable or returns an error during a read, the system SHALL surface 503 (unreachable) or 502 (upstream error) semantics and SHALL NOT return a bare 500. When the required DBAL driver extension is absent, the provider's `isEnabled()` SHALL return false and a bound schema SHALL degrade to an empty result with a logged warning.

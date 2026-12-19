@@ -40,6 +40,7 @@ a second attempt with the same token MUST be refused.
 - **WHEN** a valid one-time token is presented to the download endpoint
 - **THEN** the signed bundle MUST be returned
 - **AND** a second request with the same token MUST be refused
+- @e2e exclude covered by tests/Unit/Service/Gdpr/Export/OneTimeDownloadTokenStoreTest.php::testTokenPermitsExactlyOneDownload (phpunit)
 
 #### Scenario: Download requires authentication and case scope
 - **WHEN** an unauthenticated caller, or a caller without access to the case, presents a token

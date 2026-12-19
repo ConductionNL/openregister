@@ -136,6 +136,7 @@ A refresh SHALL be performed while holding a lock keyed by the credential UUID. 
 - **WHEN** the custody leaf rejects the rotated token set
 - **THEN** the credential object's `expiresAt` and `lastRefreshedAt` are unchanged
 - **AND** the call fails rather than reporting success
+- @e2e exclude covered by tests/Unit/Service/Credential/OAuth2RefreshServiceTest.php::testAFailedCustodyWriteLeavesTheObjectUntouched (phpunit)
 
 ### Requirement: An invalid grant moves the credential to relink needed and fails closed
 

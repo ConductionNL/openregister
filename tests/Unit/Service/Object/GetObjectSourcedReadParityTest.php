@@ -183,6 +183,8 @@ class GetObjectSourcedReadParityTest extends TestCase {
 	 * Denied and absent answer the same: a refused existing row reads exactly like an id the source lacks.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md#requirement-read-access-parity-and-no-enumeration-oracle
 	 */
 	public function testDeniedAndAbsentAreIndistinguishable(): void {
 		$this->granted = false;

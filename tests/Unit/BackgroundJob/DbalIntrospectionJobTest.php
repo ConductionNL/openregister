@@ -103,6 +103,8 @@ class DbalIntrospectionJobTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
+	 *
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md#requirement-scheduled-re-introspection-detects-schema-drift
 	 */
 	public function testOneFailingSourceDoesNotBlockTheRest(): void {
 		$failing = $this->source('s-down');

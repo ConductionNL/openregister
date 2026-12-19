@@ -28,6 +28,7 @@ the immutable audit trail.
 #### Scenario: Dry-run reports without destroying
 - **WHEN** the sweep runs with the dry-run toggle enabled
 - **THEN** it MUST report the cases it would destroy without deleting or scrubbing any data
+- @e2e exclude covered by tests/Unit/Service/Gdpr/Retention/RetentionSweepServiceTest.php::testDryRunReportsWithoutDestroying (phpunit)
 
 ### Requirement: Retention sweep is legal-hold aware
 The retention sweep MUST consult `RetentionService::hasActiveLegalHold` (and

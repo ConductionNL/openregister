@@ -88,6 +88,8 @@ class OneTimeDownloadTokenStoreTest extends TestCase {
 	 * A valid token permits exactly one download; a replay is refused.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/dsar-export-bundle/spec.md#requirement-one-time-secure-download-token
 	 */
 	public function testTokenPermitsExactlyOneDownload(): void {
 		$sut = $this->buildStore();

@@ -1319,11 +1319,13 @@ of its own partition.
 - **GIVEN** schema `registration` whose `registrationNumber` declares sequence `post`, format `{year}-{seq:5}`, `resetOn: year`, `partitionBy: unit`
 - **WHEN** a registration of unit `Finance`, one of unit `Housing` and another of unit `Finance` are created in 2026
 - **THEN** they are numbered `2026-00001`, `2026-00001` and `2026-00002`
+- @e2e exclude covered by tests/Unit/Listener/GeneratedIdentifierPartitionTest.php::testTwoUnitsEachStartAtOne (phpunit)
 
 #### Scenario: an object without a unit keeps the shared counter
 - **GIVEN** the same schema
 - **WHEN** a registration without `unit` is created
 - **THEN** it is numbered from the counter `post` had before `partitionBy` was declared
+- @e2e exclude covered by tests/Unit/Listener/GeneratedIdentifierPartitionTest.php::testAnObjectWithoutAUnitKeepsTheSharedCounter (phpunit)
 
 #### Scenario: a path is refused
 @e2e exclude partitionBy is set only in schema JSON; the schema editor has no sequence settings

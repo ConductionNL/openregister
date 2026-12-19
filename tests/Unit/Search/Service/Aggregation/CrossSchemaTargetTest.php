@@ -98,6 +98,8 @@ class CrossSchemaTargetTest extends TestCase {
 	 * A typo on an intra-schema spec is still caught.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/aggregation-api/spec.md#requirement-the-named-annotation-aggregation-surface-must-validate-filtergroupby-fields-against-the-schema-that-owns-them
 	 */
 	public function testAGenuinelyUnknownFieldIsStillRejected(): void {
 		$schema = self::meeting();

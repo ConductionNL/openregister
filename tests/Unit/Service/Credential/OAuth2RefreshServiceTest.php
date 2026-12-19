@@ -229,6 +229,9 @@ class OAuth2RefreshServiceTest extends TestCase {
 		$this->assertSame(['custody', 'object'], $order);
 	}
 
+	/**
+	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-a-refresh-runs-under-a-per-credential-lock-and-rotates-atomically
+	 */
 	public function testAFailedCustodyWriteLeavesTheObjectUntouched(): void {
 		$this->vault['cred-1'] = $this->tokenSetJson(expiresIn: 10);
 
