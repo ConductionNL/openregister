@@ -31,3 +31,5 @@
 2026-12-18T23:34:18Z rc-2 end main-green-thematiq only floor none red (.github#1116 open); waiting renewed
 2026-12-18T23:34:36Z rc-2 end nothing actionable: main-green lanes only floor-none red (.github#1116 open), red-pr holds belong to rc-1 work, or-n1 has no new issues
 2026-12-19T01:34:34Z rc-2 start
+2026-12-19T01:35:16Z rc-2 end env-sweep-shared-r1 no-change, waits on #3609 review
+2026-12-19T01:35:16Z rc-2 idle: remaining free lanes are main-green (waiting on .github#1116 floor-none), red-pr holds, conduction-boards-gap (rc-8 ran 01:07Z, waits on image rebuild)
