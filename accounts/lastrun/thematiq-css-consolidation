@@ -1,1 +1,1 @@
-2026-12-19T06:47:58Z cx-2 #3572 shard-4 golden failure diagnosed; fix already pushed as 7aa19189, waiting on CI/merge
+2026-12-19T08:54:06Z cx-2 #3572 merged; item 6 merged so far: navigation (#3564, #3572), menus (#3566), dialogs (#3551). Next slice planned (forms), not started in code
