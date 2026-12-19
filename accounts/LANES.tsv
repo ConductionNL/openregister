@@ -463,3 +463,4 @@ app-versioniq	3	app-lanes/prompts/app-owner.md	LANE=app-versioniq REPO=versioniq
 app-planninq	3	app-lanes/prompts/app-owner.md	LANE=app-planninq REPO=planninq	any
 conduction-core-apps-findings-1219	5	app-lanes/prompts/conduction-core-apps-findings-1219.md	LANE=conduction-core-apps-findings-1219	any
 launchpad-budget-red-1219	2	app-lanes/prompts/launchpad-budget-red-1219.md	LANE=launchpad-budget-red-1219 REPO=launchpad	opus
+launchpad-environments-kpi-1219	1	app-lanes/prompts/launchpad-environments-kpi-1219.md	LANE=launchpad-environments-kpi-1219	any
