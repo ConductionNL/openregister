@@ -1,2 +1,1 @@
-# PRs the pool merge held at 2026-12-19T11:44:24Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
-portaliq#4711 merge refused (blocked): gh: Pull Request has merge conflicts (HTTP 405) 
+# PRs the pool merge held at 2026-12-19T12:14:23Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
