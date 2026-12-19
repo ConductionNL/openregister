@@ -20,3 +20,4 @@
 - Local stack: the suite refuses localhost:8080 (shared-instance guard), run php -S on :8090; symlink chromium_headless_shell-1234 and chromium-1234 to the -1243 dirs.
 - READY keepiq#2338 posted. Remaining for done: #2338 merged (laptop marks ready), integriq 1.2 + 4.2 and keepiq 1.1/5.2/5.3 wait on Ruben's real Passwork (FOR-RUBEN).
 - 2026-12-19T19:48:07Z: rn-8 fixed the Hydra Gates red on #2338 (gate-16 + gate-122) in 513a3370. Lesson: run check_spec_coverage.py and check_sig_maintainability.py ratchet (from /opt/conduction-knowledge/hydra-gates/scripts/lib) before READY; this repo blocks on gate-122.
+- 2026-12-19T21:36:43Z: keepiq#2338 MERGED (keepiq 1.2/4.2/4.3/5.1 on main). integriq#4913 merged earlier (2.1c). Lane not done: integriq 1.2 + 4.2 and keepiq 1.1/5.2/5.3 wait on Ruben's real Passwork (FOR-RUBEN).
