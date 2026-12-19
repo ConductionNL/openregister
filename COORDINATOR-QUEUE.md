@@ -25289,3 +25289,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T22:26Z or-unit-U08 HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
 - 2026-12-19T22:27Z or-mod-builder B2 HALTED: no WORKER= in routine prompt (trig_01XrjavuqJTedHLX5hFAWkqF); no unpushed work, no leases held [skip ci]
 - 2026-12-19T22:28:25Z perf-learniq (pool cx-8) READY learniq#3504
+- 2026-12-19T22:28Z or-mod-lander HALTED: no WORKER= in routine prompt (trig_0128MFyaDSB8Wqoy5NS964Tv 'cloud modularity lander R2 :27 (opus)'); nothing unpushed, no leases held, nothing landed [skip ci]
