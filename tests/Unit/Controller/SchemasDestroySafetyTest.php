@@ -581,6 +581,8 @@ class SchemasDestroySafetyTest extends TestCase {
 	 *
 	 * A caller who fails checkSchemaManagePermission() gets HTTP 403 and NOTHING is
 	 * deleted — not the schema, not one object.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-schema-teardown-is-exempt-from-the-prior-soft-delete-rule
 	 */
 	public function testCascadeWithoutManagePermissionIsRefusedWith403(): void {
 		$schema = $this->makeSchema(42, 'cow');

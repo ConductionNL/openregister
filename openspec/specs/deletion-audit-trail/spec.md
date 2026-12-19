@@ -754,6 +754,7 @@ remain reconstructible from the audit trail after the schema is gone.
 - **GIVEN** schema `Cow` was cascade-deleted and its magic table dropped
 - **WHEN** the audit trail is queried for the cascade
 - **THEN** the full pre-deletion snapshot of every deleted object is still retrievable
+- @e2e exclude covered by tests/Unit/Service/SchemaDeletionServiceTest.php::testEachCascadedObjectProducesItsOwnAuditEntryWithSnapshot (phpunit)
 
 ### Requirement: Schema teardown is exempt from the prior-soft-delete rule
 
@@ -777,16 +778,19 @@ for the target schema.
 - **THEN** the object is hard-deleted directly, without first being soft-deleted
 - **AND** the request is NOT rejected with "Object is not deleted"
 - **AND** exactly one audit entry is produced for that object
+- @e2e exclude covered by tests/Unit/Service/SchemaDeletionServiceTest.php::testCascadeDeletesObjectsDropsTableAndDeletesSchema and tests/Unit/Service/SchemaDeletionServiceTest.php::testEachCascadedObjectProducesItsOwnAuditEntryWithSnapshot (phpunit)
 
 #### Scenario: Already soft-deleted objects are also removed by the cascade
 - **GIVEN** schema `Cow` has 1 live object and 1 already-soft-deleted object
 - **WHEN** the schema is deleted with `?deleteObjects=true`
 - **THEN** both rows are hard-deleted and the magic table is dropped
 - **AND** no row survives the teardown in any state
+- @e2e exclude covered by tests/Unit/Service/SchemaDeletionServiceTest.php::testCascadeReadsEveryRowIncludingSoftDeletedOnes and tests/Unit/Service/SchemaDeletionServiceTest.php::testCascadeDeletesObjectsDropsTableAndDeletesSchema (phpunit)
 
 #### Scenario: Cascade without manage permission is refused
 - **WHEN** a caller who fails `checkSchemaManagePermission()` requests a cascade delete
 - **THEN** the response is HTTP 403 and no object is deleted and no audit entry is written
+- @e2e exclude covered by tests/Unit/Controller/SchemasDestroySafetyTest.php::testCascadeWithoutManagePermissionIsRefusedWith403 (phpunit)
 
 ### Requirement: Bulk schema-wide object deletion MUST produce per-object audit entries
 
@@ -802,11 +806,13 @@ resolved once for the whole operation rather than once per object, per ADR-009.
 - **WHEN** `/api/bulk/{register}/{schema}/delete-objects` is called
 - **THEN** 5 AuditTrail entries are created, each with the deleted object's full snapshot
 - **AND** the response's `deleted_uuids` lists all 5 UUIDs
+- @e2e exclude covered by tests/Unit/Service/SchemaDeletionServiceTest.php::testBulkDeleteObjectsBySchemaReturnsCountAndUuids (phpunit)
 
 #### Scenario: Snapshots are collected before deletion
 - **WHEN** a schema-wide object delete runs
 - **THEN** the objects are read via `findAllInRegisterSchemaTable()` before any row is removed
 - **AND** the resulting audit entries contain the objects' pre-deletion state, not empty snapshots
+- @e2e exclude covered by tests/Unit/Service/SchemaDeletionServiceTest.php::testEachCascadedObjectProducesItsOwnAuditEntryWithSnapshot (phpunit)
 
 ### Requirement: Trash scans pass by tables without rows
 

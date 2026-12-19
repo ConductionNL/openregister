@@ -207,6 +207,8 @@ class SchemaDeletionServiceTest extends TestCase {
 	 *
 	 * Every object is hard-deleted, the magic table is dropped, the schema is
 	 * removed, and the response reports the count, the UUIDs and tableDropped: true.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-schema-teardown-is-exempt-from-the-prior-soft-delete-rule
 	 */
 	public function testCascadeDeletesObjectsDropsTableAndDeletesSchema(): void {
 		$this->stubOneMagicTable();
@@ -323,6 +325,9 @@ class SchemaDeletionServiceTest extends TestCase {
 	 * chain. They are written BEFORE the rows are removed and BEFORE the table is
 	 * dropped, which is what makes the objects reconstructible afterwards; that
 	 * ordering is asserted here.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-schema-teardown-cascade-must-audit-every-object-before-hard-deleting-it
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-bulk-schema-wide-object-deletion-must-produce-per-object-audit-entries
 	 */
 	public function testEachCascadedObjectProducesItsOwnAuditEntryWithSnapshot(): void {
 		$this->stubOneMagicTable();
@@ -383,6 +388,8 @@ class SchemaDeletionServiceTest extends TestCase {
 	 * cascade" — so the read that feeds the audit MUST include soft-deleted rows, and
 	 * must not be narrowed by RBAC/multitenancy, or it would audit fewer objects than
 	 * the delete removes.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-schema-teardown-is-exempt-from-the-prior-soft-delete-rule
 	 */
 	public function testCascadeReadsEveryRowIncludingSoftDeletedOnes(): void {
 		$this->stubOneMagicTable();
@@ -411,6 +418,8 @@ class SchemaDeletionServiceTest extends TestCase {
 	 * POST /api/bulk/{register}/{schema}/delete-objects, which used to be a HTTP 500.
 	 *
 	 * The schema itself is NOT deleted and no table is dropped.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-bulk-schema-wide-object-deletion-must-produce-per-object-audit-entries
 	 */
 	public function testBulkDeleteObjectsBySchemaReturnsCountAndUuids(): void {
 		$this->stubOneTableWith([$this->makeObject('uuid-1'), $this->makeObject('uuid-2')]);
