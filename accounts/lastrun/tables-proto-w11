@@ -1,1 +1,1 @@
-2026-12-19T07:28:47Z cx-7 #3475 files page type backend (tables e73325c, draft #122 on #106), tests green; next: reader view + folder picker + live check
+2026-12-19T07:31:23Z cx-7 #3475 files page type: backend e73325c + reader view/picker 279beb3 on draft tables#122; next: live check + screenshots, then map (needs #3446)
