@@ -12,3 +12,4 @@
 2026-12-19T22:16:41Z rc-7 end perf-larpinq items 1/1 PR 1402
 2026-12-19T22:28:06Z rc-7 end perf-keepiq items 1/1 PR 2343
 - 2026-12-19T22:28:06Z rc-7 run-end 18m (sandbox clock; corrects the earlier run-end line, which was written mid-run) reason:context-full lanes:coordinator,perf-dossiq,perf-larpinq,perf-keepiq
+2026-12-19T23:09:15Z rc-7 start
