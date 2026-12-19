@@ -1672,3 +1672,5 @@
 2026-12-19T21:53:15Z cx-6 end hub-pipelinq-conduction-crm-1219 done (all PRs merged)
 2026-12-19T21:53:48Z cx-5 start
 - 2026-12-19T21:54:41Z cx-7 run-end 45m reason:other: 45-minute mark reached after app-buildiq (goals 1-2 worked, CI rerun of #2521 pending) lanes:app-buildiq
+2026-12-19T21:57:28Z cx-8 end app-decidiq green:yes scenarios:unchanged perf:0 sig:~24 units split (decidiq#3105)
+- 2026-12-19T21:57:28Z cx-8 run-end 43m reason:other: SIG batch on decidiq#3105 pushed and verified at 43m; a new app lane would not reach a verified push in the remaining minutes lanes:app-decidiq
