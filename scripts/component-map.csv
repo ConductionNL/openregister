@@ -4548,7 +4548,6 @@ Service/PropertyDiscoveryRun.php,,Service,,,,,Configuration
 Service/PropertyRbacCaller.php,,Service,,,,,Core
 Service/PropertyRbacHandlerInterface.php,,Service,,,,,Core
 Service/PropertyRbacRules.php,,Service,,,,,Core
-Service/PropertyRevealRecorder.php,,Service,,,,,Core
 Service/PropertyTranslation.php,,Service,,,,,Configuration
 Service/PropertyWriteCheck.php,,Service,,,,,Core
 Service/ProtectedCarryForward.php,,Service,,,,,Core
