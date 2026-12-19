@@ -24866,3 +24866,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T15:45:15Z or-unit-U04 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01WeJwD91bi6uwQeBCmUAU7x 'cloud unit lane U04 interfacing :44 (opus)'; no leases, nothing unpushed, no work done; this routine still fires hourly, pause it on its account) [skip ci]
 - 2026-12-19T15:47Z or-mod-builder B4 HALTED: no WORKER= in routine prompt; no unpushed work, no leases held [skip ci]
 - 2026-12-19T15:49:11Z cov-pw-n4 HALTED (13 Dec halt still in APP-LANE-START.md and LANES.md, no WORKER= in routine trig_019vr6VKKbctszZzt9f4VDKx; released stale lease cov-pw-pipelinq-request-management (run 10, expired 12 Dec 20:50Z); nothing unpushed, no new work; routine still fires hourly, pause it)
+- 2026-12-19T15:50:32Z cov-unit-n3 HALTED (13 Dec halt, no WORKER=; no leases, nothing unpushed; paused own routine trig_01QWZvDi4eZ2Qvq5ofKjrzBh)
