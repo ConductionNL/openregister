@@ -1,1 +1,1 @@
-2026-12-19T08:54:06Z cx-2 #3572 merged; item 6 merged so far: navigation (#3564, #3572), menus (#3566), dialogs (#3551). Next slice planned (forms), not started in code
+2026-12-19T09:13:57Z cx-4 thematiq#3603 reland of #3572 (vitest 3942/3942 green, budget fixed); next: forms slice after #3603 merges
