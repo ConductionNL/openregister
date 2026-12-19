@@ -54,3 +54,4 @@
 - 2026-12-19T23:28:35Z dd-7 run-end 32m reason:other: app-learniq coverage pass done (33 scenarios, #3505); remaining learniq scenarios are portaliq/Playwright or spec drift, and ~10m does not fit another app-lane setup (clone + composer) lanes:app-learniq
 2026-12-19T23:28:44Z dd-6 end hub-github-dossiq-twoway-sync-1219 design-system#1576 + integriq#4925 READY (5.1 journal, admin settings section, docs)
 - 2026-12-19T23:32:02Z dd-1 run-end 20m reason:context-full (one budget pass: launchpad#4518 +b43fa23 carries the first-screen calendar events, dispatch 50553834207 pending; remaining ~25m does not fit a fresh app-lane setup on this context) lanes:launchpad-budget-red-1219
+- 2026-12-19T23:32:20Z dd-6 run-end 43m reason:other: lane at its wait point (integriq#4925 CI running, design-system#1576 to merge first); next steps need those merged or a dossiq stack lanes:hub-github-dossiq-twoway-sync-1219
