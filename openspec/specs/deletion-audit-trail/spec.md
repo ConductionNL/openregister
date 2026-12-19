@@ -98,12 +98,14 @@ The `DeletedController` MUST provide endpoints for listing, restoring, and perma
 - **THEN** `DeletedController::restore()` MUST clear the `deleted` field by setting it to `null` via direct SQL update
 - **AND** the object MUST become visible in normal queries (the `_deleted IS NULL` filter MUST match)
 - **AND** the response MUST return `{"success": true, "message": "Object restored successfully"}`
+- @e2e exclude covered by tests/Unit/Controller/DeletedControllerTest.php::testRestoreSuccess (phpunit)
 
 #### Scenario: Restore multiple soft-deleted objects in bulk
 - **GIVEN** objects `melding-1`, `melding-2`, and `melding-3` are soft-deleted
 - **WHEN** `POST /api/deleted/restore` is called with body `{"ids": ["melding-1", "melding-2", "melding-3"]}`
 - **THEN** `DeletedController::restoreMultiple()` MUST restore all three objects
 - **AND** the response MUST include `{"restored": 3, "failed": 0, "notFound": 0}`
+- @e2e exclude covered by tests/Unit/Controller/DeletedControllerTest.php::testRestoreMultipleSuccess (phpunit)
 
 #### Scenario: Restore non-deleted object returns error
 @e2e exclude an HTTP contract (400 on POST /api/deleted/{id}/restore of a non-deleted object) with no screen of its own; asserted by PHPUnit
@@ -141,6 +143,7 @@ Objects MUST only be permanently deletable (hard delete) after they have been so
 - **THEN** `DeletedController::destroy()` MUST verify that `$object->getDeleted()` is non-null
 - **AND** `MagicMapper::delete()` MUST physically remove the object from the database
 - **AND** the response MUST return `{"success": true, "message": "Object permanently deleted"}`
+- @e2e exclude covered by tests/Unit/Controller/DeletedControllerTest.php::testDestroySuccess (phpunit)
 
 #### Scenario: Reject permanent deletion of non-deleted object
 @e2e exclude an HTTP contract (400 on DELETE /api/deleted/{id} of a non-deleted object) with no screen of its own; asserted by PHPUnit
@@ -153,6 +156,7 @@ Objects MUST only be permanently deletable (hard delete) after they have been so
 - **WHEN** `DELETE /api/deleted` is called with body `{"ids": ["melding-1", "melding-2", "melding-3"]}`
 - **THEN** `DeletedController::destroyMultiple()` MUST permanently delete all three
 - **AND** the response MUST include `{"deleted": 3, "failed": 0, "notFound": 0}`
+- @e2e exclude covered by tests/Unit/Controller/DeletedControllerTest.php::testDestroyMultipleSuccess (phpunit)
 
 #### Scenario: Automated purge of expired soft-deleted objects
 - **GIVEN** 10 soft-deleted objects have `purgeDate` before today's date
