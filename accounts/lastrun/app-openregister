@@ -1,1 +1,1 @@
-2026-12-19T22:56:27Z rc-3 sonnet app-openregister: #16469 +~28 flow-engine scenarios anchored (4 new test groups, 3 mutation checks), Flow+Rules unit dirs green; main CI had no verdict yet
+2026-12-19T23:47:58Z rc-1 app-openregister: ~100 scenarios anchored on #16469, 1 real bug fixed (generateUuid in computed-field sandbox)
