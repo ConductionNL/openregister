@@ -56,3 +56,12 @@
 - Main CI green on 12d85fe9 (after #3095). Goal 1 done unless a new red lands.
 - More spec gaps: p4-collaboration comments (no Comment schema or service; parentComment nowhere in lib), "Co-author cannot be added after submitted" (addCoauthor has no lifecycle check), ORI events organization_id filter absent. These want a spec-fix change, not tests.
 - Remaining p4-integration backend candidates: REQ-ICAL/FILES/TALK/N8N/OAUTH describe integrations that mostly do not exist here; check before writing tests. Next owner: p2-minutes-and-decisions-core-t3 (43) and decision-management (19).
+
+## 2026-12-19T15:16:28Z rc-6
+
+### Goal 1: main green on 12d85fe9 (CI, Release, Container image all success).
+### Goal 2, coverage (uncovered 1328 -> 1296)
+- decidiq#3103 (branch feature/cov-decidiq-rc6-1219, into feature/test-coverage) OPEN, NOT MERGED: auto mode refused the merge call. Needs a merge (merge commit) by the next owner/coordinator. Full PHPUnit 6868 green.
+- New register tests: DecisionRouteStageRegisterTest (11 decision-route scenarios), OrganisationGoalRegisterTest (10 goal scenarios), ConfigurableTypesRegisterTest (5), DecisionGoverningBodyRegisterTest (1). Marked urgency guard (2), derivation (1), gift threshold and quiet rappel (2) from existing tests.
+- Spec gaps (spec text differs from the register, needs a spec fix, not a test): p2-minutes lifecycle (no submitted state, no defaults), currentStage is not materialised (see x-decidesk-currentStage-note), embargo spec names the retired slug geheimhouding-grond (seeds use confidentiality-ground) and an English lifecycle (imposed/ratified/dissolved vs opgelegd).
+- Next: p3-citizen-participation (50), p4-collaboration (50), p4-integration (50), p2-meeting-management (44), approval-routes (21).
