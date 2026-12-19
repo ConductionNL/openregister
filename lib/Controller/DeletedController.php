@@ -809,7 +809,9 @@ class DeletedController extends Controller {
 		}
 
 		try {
-			return new JSONResponse(data: $this->destructionSteps()->destructionListing(id: $id, records: $this->destructionSteps()->destructionRecords(id: $id)));
+			$steps = $this->destructionSteps();
+
+			return new JSONResponse(data: $steps->destructionListing(id: $id, records: $steps->destructionRecords(id: $id)));
 		} catch (\Exception $e) {
 			return $this->handleApiException(e: $e, context: 'Failed to read the destruction record');
 		}
