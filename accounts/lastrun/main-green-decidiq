@@ -1,1 +1,1 @@
-2026-12-19T03:26:09Z cx-8 decidiq#3069 a8b5145: gate-7 fixed in code (6 findings: AnnotationController counts/destroyOwn read session identity; ApiController holds ApiObjects as typed collaborator); .github#1118 never cleared them; awaits CI
+2026-12-19T03:51:01Z cx-3 decidiq#3069: gate-122 respondAs already fixed by cx-8 5e91dd7 (verified locally: ratchet 0 findings vs main); my duplicate refactor not pushed; awaits CI
