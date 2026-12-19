@@ -1,1 +1,1 @@
-2026-12-19T04:15:51Z cx-5 openregister#16438 619b67f0: phpmd StaticAccess 242->151 (stateless helpers to exceptions); 1066 phpmd total before, structural; see openregister.notes
+2026-12-19T04:50:59Z rc-4 no push (CI on #16438 just restarted); released lane
