@@ -48,3 +48,4 @@
 2026-12-19T17:43:41Z rc-8 end app-thematiq green:yes scenarios:703->569 perf:0 sig:0
 - 2026-12-19T17:43:41Z rc-8 run-end 28m reason:context-full lanes:app-thematiq
 2026-12-19T18:09:27Z rc-7 start
+2026-12-19T18:34:02Z rc-2 start
