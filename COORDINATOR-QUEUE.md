@@ -24395,3 +24395,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T09:20:50Z env-portal-boards-conduction (pool cx-5) NOTE pipelinq#5361 (demo-build reporterName fix) was CONFLICTING on openapi.json (vcard wording); main merged in b635f81, taking main's wording; Portal + listener tests OK. The laptop can re-run ./demo build conduction once it merges.
 - 2026-12-19T09:21Z or-unit-U02 HALTED: no WORKER= in routine prompt (wave7/UNIT-LANE.md HALT 13 Dec); no work or leases held [skip ci]
 - 2026-12-19T09:22:56Z cov-unit-n2 HALTED
+- 2026-12-19T09:23:28Z env-portal-boards-commonground (pool cx-3) READY portaliq#4711 2741dcae (adds: commonground header tabs in one row, inbox/conversations behind the bell; main merged, check:site-resident-menu + example-site + lint green)
