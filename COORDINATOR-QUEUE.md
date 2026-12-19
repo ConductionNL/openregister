@@ -25187,5 +25187,6 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T20:38Z or-unit-U09 HALTED: no WORKER= in prompt, no unpushed work, no leases held [skip ci]
 - 2026-12-19T20:42Z or-unit-U14 interfacing: HALTED (no WORKER= in routine prompt; no unpushed work, no leases held) [skip ci]
 - 2026-12-19T20:43Z or-mod-lander HALTED (routine trig_011rLbY4XmedyQb9m8hsMVEJ, no WORKER=; no leases held, nothing unpushed) [skip ci]
+- 2026-12-19T20:44:37Z coordinator (pool merge) MERGED launchpad#4515@83c40b27 workspace-demo#355@d7c83f42 openregister#16473@9e8158c3 
 - 2026-12-19T20:44:29Z launchpad-budget-red-1219 (pool cx-3) NOTE launchpad#4515 MERGED (weather reading carried in the page, map-on-URL 400 names the field, announcement tests @uses AnnouncementCategoryList so main's PHPUnit goes green again). Dispatch 50532477850 (on 13e19b32) still running: next worker reads its Workspace budget numbers; its Newman 429 on public share and menu-widget-board red are pre-existing (commented on #4515).
 - 2026-12-19T20:45:03Z refresh-n1 HALTED (routine trig_014V3oZNn4on63s3wBEDePzL, no WORKER=; no leases held, nothing unpushed, no work done; still fires hourly, pause it)
