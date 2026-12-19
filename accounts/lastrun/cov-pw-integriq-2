@@ -1,1 +1,1 @@
-2026-12-18T12:49:28Z rc-1 cov-pw-integriq-2 integriq#4893 merged: +1 scenario (run steps), mutation-checked
+2026-12-19T05:14:02Z rc-6 integriq#4896 merged: flow undo scenario covered; stack-heavy, 4 scenarios left in flow-orchestration
