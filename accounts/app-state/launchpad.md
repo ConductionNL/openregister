@@ -37,3 +37,5 @@
 - Local PHPUnit: composer-local route (phpstan removed from json and lock), then vendor/bin/phpunit -c phpunit-stubs.xml <file>; the full stubs run has 82 errors and 21 failures in unrelated classes (StoreServiceTest, ConnectionCallersTest, Repair*), pre-existing.
 - Not claimed: dashboards 'A refused change stores nothing' (member stays in edit mode is a front-end half no vitest covers), embedded-analytics 7.5 (spec capacity 32 contradicts the burst cap RateLimitServiceTest pins).
 - Next: first-paint-shell 13, work-packages-widget 10, today-first-widget 9, dashboard-talk-leaf 9, object-list-host 7, grid-layout 5.
+
+- 2026-12-19T17:56:48Z cx-6 (lane launchpad-budget-red-1219): no duplicate reads within a Workspace load (the dispatch's slowest list pools 3 loads). Slowest read is the recommendations app's own /recommendations/always (~600 ms), from its dashboard callback, not in the floor. Next: find which placement mounts it and defer below-the-fold/legacy cards until visible. Admin settings budget is also red (+226, max 150). Details in app-lanes/log/launchpad-budget-red-1219.md.
