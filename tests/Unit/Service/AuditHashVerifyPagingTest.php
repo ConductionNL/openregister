@@ -243,6 +243,7 @@ class AuditHashVerifyPagingTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/audit-hash-chain/spec.md
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#detect-tampered-entry
 	 */
 	public function testTamperedRowAtWindowBoundaryIsDetected(): void {
 		$rows = $this->buildSealedChain((self::BATCH + 10));

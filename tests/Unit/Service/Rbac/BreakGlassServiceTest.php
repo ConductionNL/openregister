@@ -423,6 +423,8 @@ class BreakGlassServiceTest extends TestCase {
 	 * Every read made under the grant is audited as made under it, once per take per verb.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#what-was-looked-at-is-on-the-record
 	 */
 	public function testAUseIsAuditedAsMadeUnderTheGrant(): void {
 		$service = $this->serviceFor(userId: 'ana');

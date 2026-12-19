@@ -52,10 +52,12 @@ The `AuditTrail` entity MUST be extended with `hash` and `previousHash` string f
 - **WHEN** an audit trail entry with hash chaining is serialized to JSON
 - **THEN** the JSON output MUST include `hash` and `previousHash` string fields
 - **AND** both fields MUST be 64-character hexadecimal strings (SHA-256 output)
+- @e2e exclude covered by tests/Unit/Db/AuditTrailTest.php::testJsonSerializeExposesSha256HashFields (phpunit)
 
 #### Scenario: Legacy entry without hash fields
 - **WHEN** an audit trail entry created before hash chaining is serialized to JSON
 - **THEN** the JSON output MUST include `hash` and `previousHash` as null values
+- @e2e exclude covered by tests/Unit/Db/AuditTrailTest.php::testJsonSerializeHashFieldsNullWhenNotSet (phpunit)
 
 ### Requirement: The audit trail MUST use cryptographic hash chaining
 Each audit trail entry MUST include a hash that chains to the previous entry, making any tampering detectable.
@@ -65,12 +67,14 @@ Each audit trail entry MUST include a hash that chains to the previous entry, ma
 - WHEN an auditor verifies the hash chain
 - THEN each entry's hash MUST equal SHA-256(previous_entry_hash + current_entry_json)
 - AND the first entry's hash MUST use a known genesis hash
+- @e2e exclude covered by tests/Unit/Service/AuditHashChainConsistencyTest.php::testComputeHashMatchesExactFormula and tests/Unit/Service/AuditHashServiceTest.php::testGetGenesisHash (phpunit)
 
 #### Scenario: Detect tampered entry
 - GIVEN an audit trail where entry #50 has been modified after creation
 - WHEN the hash chain is verified
 - THEN verification MUST fail at entry #50
 - AND the verification report MUST identify the exact entry where the chain broke
+- @e2e exclude covered by tests/Unit/Service/AuditHashVerifyPagingTest.php::testTamperedRowAtWindowBoundaryIsDetected (phpunit)
 
 ### Requirement: Audit trail entries MUST NOT be deletable or modifiable
 No user, including administrators, MUST be able to modify or delete audit trail entries through the application.
@@ -80,11 +84,13 @@ No user, including administrators, MUST be able to modify or delete audit trail 
 - THEN the system MUST return HTTP 405 Method Not Allowed
 - AND the response MUST include `{"error": "Audit trail entries cannot be deleted"}`
 - AND the audit entry MUST remain unchanged
+- @e2e exclude covered by tests/Unit/Controller/AuditTrailControllerTest.php::testDestroyReturns405 (phpunit)
 
 #### Scenario: Reject audit trail modification via PUT
 - GIVEN an admin attempts to PUT `/api/audit-trails/{id}` with modified data
 - THEN the system MUST return HTTP 405 Method Not Allowed
 - AND the response MUST include `{"error": "Audit trail entries cannot be modified"}`
+- @e2e exclude covered by tests/Unit/Controller/AuditTrailControllerTest.php::testUpdateReturns405 (phpunit)
 
 #### Scenario: Reject audit trail modification via PATCH
 - GIVEN an admin attempts to PATCH `/api/audit-trails/{id}` with modified data
@@ -166,6 +172,7 @@ File-attachment lifecycle events (bulk downloads as ZIP archives, and namespaced
 - **WHEN** `FileAuditHandler::logBulkDownload` is called with no active user session
 - **THEN** the persisted row's `user` MUST equal `Anonymous`
 - **AND** the row's `userName` MUST contain the remote address (e.g. `Anonymous (203.0.113.7)`)
+- @e2e exclude covered by tests/Unit/Service/File/FileAuditHandlerBulkDownloadGoldenTest.php::testAnAnonymousDownloadIsAttributedToTheRemoteAddress (phpunit)
 
 #### Scenario: Namespaced file action produces an audit row
 @e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
@@ -182,6 +189,7 @@ File-attachment lifecycle events (bulk downloads as ZIP archives, and namespaced
 - **WHEN** `FileAuditHandler::logFileAction` or `logBulkDownload` is called
 - **THEN** the method MUST return `null` (not throw)
 - **AND** the failure MUST be logged via `LoggerInterface::warning`
+- @e2e exclude covered by tests/Unit/Service/File/FileAuditHandlerFileActionGoldenTest.php::testAFailingWriteAnswersNullAndWarnsWithTheAction and tests/Unit/Service/File/FileAuditHandlerBulkDownloadGoldenTest.php::testAFailingWriteAnswersNullInsteadOfThrowing (phpunit)
 
 #### Notes
 
@@ -390,18 +398,21 @@ Decision (#2001, 8 Dec 2026): one admin-set auditor group.
 - **AND** a non-admin user in `auditors`
 - **WHEN** they request the instance-wide audit trail, the processing register or the search trail statistics
 - **THEN** the response is 200
+- @e2e exclude covered by tests/Unit/Controller/AuditorGroupAccessTest.php::testAnAuditorReadsTheInstanceWideAuditTrail and tests/Unit/Controller/AuditorGroupAccessTest.php::testAnAuditorReadsTheProcessingRegister and tests/Unit/Controller/AuditorGroupAccessTest.php::testAnAuditorReadsTheSearchTrailStatistics (phpunit)
 
 #### Scenario: an auditor cannot export or delete
 
 - **GIVEN** a member of the auditor group who is not an administrator
 - **WHEN** they request the audit-trail export or the search-trail clear-all
 - **THEN** the response is 403
+- @e2e exclude covered by tests/Unit/Controller/AuditorGroupAccessTest.php::testAnAuditorCannotExportTheAuditTrail and tests/Unit/Controller/AuditorGroupAccessTest.php::testAnAuditorCannotClearTheSearchTrail (phpunit)
 
 #### Scenario: without an auditor group only administrators read
 
 - **GIVEN** no auditor group is set
 - **WHEN** a non-admin user requests the instance-wide audit trail
 - **THEN** the response is 403
+- @e2e exclude covered by tests/Unit/Controller/AuditorGroupAccessTest.php::testWithoutAnAuditorGroupOnlyAdministratorsRead (phpunit)
 
 #### Scenario: an unknown group cannot be named
 
@@ -502,6 +513,7 @@ The audit trail table SHALL carry an index on `(object_uuid, created)`, so a rea
 - **GIVEN** audit trails are enabled
 - **WHEN** a user opens the same object twice within one minute
 - **THEN** the audit trail MUST hold two `read` entries
+- @e2e exclude covered by tests/Unit/Db/AuditTrailMapperDeferredReadTest.php::testOpeningTheSameObjectTwiceWritesTwoRows (phpunit)
 
 ### Requirement: Sortable headers on OpenRegister's own lists sort
 
@@ -659,6 +671,7 @@ the grant.
 - **GIVEN** a handler reading a record under an emergency grant
 - **WHEN** the record's audit trail is read
 - **THEN** the read is recorded as made under that grant
+- @e2e exclude covered by tests/Unit/Service/Rbac/BreakGlassServiceTest.php::testAUseIsAuditedAsMadeUnderTheGrant (phpunit)
 
 #### Scenario: the trail outlives the grant
 
