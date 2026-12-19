@@ -954,6 +954,7 @@ whose moment did not change SHALL be left untouched.
 - **GIVEN** an armed timer naming no calendar, whose organisation has no calendar of its own
 - **WHEN** `nl-national` changes
 - **THEN** the timer is examined and, when its moment changed, superseded
+- @e2e exclude covered by tests/Unit/Service/Flow/Timer/CalendarRecomputeTest.php::testATimerInheritingTheDefaultCalendarIsIncluded (phpunit)
 
 ### Requirement: The recompute is bounded and idempotent
 

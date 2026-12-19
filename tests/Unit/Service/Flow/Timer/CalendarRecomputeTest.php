@@ -287,6 +287,9 @@ class CalendarRecomputeTest extends TestCase {
 	 * 🔴 The spec's second scenario: a timer that INHERITS the default calendar
 	 * is examined, and moved when its moment changed.
 	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#scenario-a-timer-that-inherits-the-default-calendar-is-included
+	 * @e2e flow-business-timers::a-timer-that-inherits-the-default-calendar-is-included
+	 *
 	 * @return void
 	 */
 	public function testATimerInheritingTheDefaultCalendarIsIncluded(): void {
