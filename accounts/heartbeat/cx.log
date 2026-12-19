@@ -1623,3 +1623,4 @@
 2026-12-19T19:56:58Z cx-3 end app-launchpad green:yes scenarios:353->352 perf:1 (launchpad#4515) sig:0
 2026-12-19T20:00:50Z cx-1 end app-keepiq green:yes scenarios:411->409 perf:0 sig:0
 - 2026-12-19T20:00:50Z cx-1 run-end 35m reason:context-full lanes:hub-eboekhouden-connector-1219(shillinq#4059 READY, archived),app-keepiq(cov 411->409)
+2026-12-19T20:01:36Z cx-8 end hub-jira-worklogs-humaniq-1219 full load + read-back pass, jira-migration#1 READY
