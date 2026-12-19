@@ -6,3 +6,5 @@
 2026-12-19T14:13:15Z rn-6 end thematiq-css-consolidation thematiq#3615 draft
 2026-12-19T16:08:03Z rn-6 start
 2026-12-19T18:07:39Z rn-6 start
+2026-12-19T18:22:30Z rn-6 end app-portaliq green:yes scenarios:19 linked on #4739 (+4 new tests) perf:0 sig:0
+- 2026-12-19T18:22:30Z rn-6 run-end 16m reason:context-full lanes:app-portaliq

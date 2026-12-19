@@ -55,3 +55,8 @@
 - Setup that works: `COMPOSER=composer-local.json composer install --prefer-source --no-scripts`, `npm ci --ignore-scripts`; node mount tests use tests/support/render-sfc.mjs (renderComponent). phpcs on tests/ is noisy by baseline, ignore.
 - Rejected on purpose (Then includes UI text or another service): 'low-trust joins nothing' and 'another address joins nothing' (Then also says the address is confirmed), 'wrong/expired/used read the same' (one sentence in the UI).
 - Next: more server scenarios in portal-contribution-contract (~290 untagged), portaliq-cms 188, portal-intake-form 36. Goals 3 (perf) and 4 (SIG) not started.
+
+## 2026-12-19T18:22:30Z rn-6 (end of run)
+- Goal 2: #4739 (feature/cov-portaliq-scenarios-rn7-1219, non-draft, clean, gate-113 0 unresolved) now has 19 more scenarios linked by rn-6 (last head dbe3048). New tests (mutation-checked): notification-settings-rows.spec.mjs, PortalObjectReaderTest::testAViaWhenWithoutInFailsClosed and ::testReadObjectReturnsNullForAnOwnRowOutsideTheDeclaredFilter, ActionDraftTest::testADraftThirtyOneDaysOldIsGoneWithOrWithoutItsOwnRetention. Linked existing tests in portal-contribution-contract, portal-identity-space, supplier-portal, portaliq-cms, portal-page-designer.
+- Not merged by me (rule 3): #4739 needs the merge routine / laptop round.
+- Untagged scenarios per spec now (my counter, markers only): portal-contribution-contract ~296, portaliq-cms ~183, portal-page-designer 57. Server-only ones are nearly used up; what is left is mostly browser (Playwright) or needs new PHPUnit tests.
