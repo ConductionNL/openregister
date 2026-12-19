@@ -1,1 +1,1 @@
-2026-12-19T18:14:49Z rc-5 sonnet app-stackiq stackiq#2861 refactor: 11 PHP units split (complexity 30->5, 28->6, 20 and 9 more), 1 test added, main green
+2026-12-19T19:26:30Z rc-4 app-stackiq green:yes scenarios:covered 422->229 (PR #2862) perf:0 sig:~20 units split (PR #2863)
