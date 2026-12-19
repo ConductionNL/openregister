@@ -42,8 +42,8 @@ class PdfStripPassTest extends TestCase {
 	public function testItAddsRemovalsPerKindAndListsKeptAttachmentsByNameAndRelationship(): void {
 		$pass = new PdfStripPass(doc: new PDFDoc(), associated: []);
 		$pass->count(kind: 'javascriptRemoved');
-		$pass->count(kind: 'javascriptRemoved', by: 3);
-		$pass->count(kind: 'embeddedFilesRemoved', by: 0);
+		$pass->count(kind: 'javascriptRemoved', amount: 3);
+		$pass->count(kind: 'embeddedFilesRemoved', amount: 0);
 		$pass->preserve(attachment: ['name' => 'factuur.xml', 'relationship' => 'Data', 'key' => 'k', 'reference' => '5 0 R']);
 
 		$counts = $pass->counts();

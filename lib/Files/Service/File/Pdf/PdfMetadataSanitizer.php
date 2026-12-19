@@ -552,8 +552,8 @@ class PdfMetadataSanitizer {
 	 */
 	private function stripXmpNamespaces(string $xmp): string {
 		$stripped = $xmp;
-		foreach (self::XMP_NAMESPACES_TO_STRIP as $ns) {
-			$stripped = self::stripXmpNamespace(xmp: $stripped, ns: $ns);
+		foreach (self::XMP_NAMESPACES_TO_STRIP as $prefix) {
+			$stripped = self::stripXmpNamespace(xmp: $stripped, namespacePrefix: $prefix);
 			if ($stripped === null) {
 				// PCRE failure — fall back to the original. The /Info
 				// strip above already removed the bulk of PII; XMP
@@ -568,18 +568,18 @@ class PdfMetadataSanitizer {
 	/**
 	 * Replace the element bodies of one XMP namespace with the sentinel.
 	 *
-	 * @param string $xmp The XMP packet.
-	 * @param string $ns  The namespace prefix.
+	 * @param string $xmp             The XMP packet.
+	 * @param string $namespacePrefix The namespace prefix.
 	 *
 	 * @return string|null The packet, or null on a PCRE failure.
 	 */
-	private static function stripXmpNamespace(string $xmp, string $ns): ?string {
+	private static function stripXmpNamespace(string $xmp, string $namespacePrefix): ?string {
 		// Self-closing tags: `<dc:foo/>` — leave as-is (no body to strip).
 		// Open-close pair: `<dc:foo>...</dc:foo>` — replace inner text.
-		$quoted  = preg_quote($ns, '#');
+		$quoted  = preg_quote($namespacePrefix, '#');
 		$pattern = sprintf('#<%s:([A-Za-z][A-Za-z0-9_-]*)([^/>]*)>.*?</%s:\1>#s', $quoted, $quoted);
 		$body    = htmlspecialchars(self::SENTINEL, ENT_XML1, 'UTF-8');
 
-		return preg_replace(pattern: $pattern, replacement: '<' . $ns . ':\1\2>' . $body . '</' . $ns . ':\1>', subject: $xmp);
+		return preg_replace(pattern: $pattern, replacement: '<' . $namespacePrefix . ':\1\2>' . $body . '</' . $namespacePrefix . ':\1>', subject: $xmp);
 	}//end stripXmpNamespace()
 }//end class

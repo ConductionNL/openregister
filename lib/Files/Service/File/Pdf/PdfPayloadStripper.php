@@ -223,7 +223,7 @@ class PdfPayloadStripper {
 		}
 
 		[$kept, $removed] = $this->partitionEmbeddedFiles(pass: $pass, node: $names['EmbeddedFiles']);
-		$pass->count(kind: 'embeddedFilesRemoved', by: $removed);
+		$pass->count(kind: 'embeddedFilesRemoved', amount: $removed);
 		$this->replaceEmbeddedFiles(names: $names, kept: $kept);
 		return $kept;
 	}//end stripEmbeddedFiles()
@@ -241,7 +241,7 @@ class PdfPayloadStripper {
 			return false;
 		}
 
-		$pass->count(kind: 'javascriptRemoved', by: max(1, count($this->namePairs(doc: $pass->doc, node: $names['JavaScript']))));
+		$pass->count(kind: 'javascriptRemoved', amount: max(1, count($this->namePairs(doc: $pass->doc, node: $names['JavaScript']))));
 		unset($names['JavaScript']);
 		return true;
 	}//end dropJavaScriptTree()
