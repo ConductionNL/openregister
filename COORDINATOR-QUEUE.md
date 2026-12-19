@@ -24555,3 +24555,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T11:24:18Z or-unit-U12 interfacing: HALTED (HALT 13 Dec in force, no WORKER=; no unpushed work, no leases held) [skip ci]
 - 2026-12-19T11:24:59Z cov-pw-n2 HALTED (13 Dec halt still in force, no WORKER= in routine trig_011gL9p8kcoy8J47jTneaVHw; no leases held, nothing unpushed, no work done; this routine still fires hourly, pause it)
 - 2026-12-19T11:26:06Z or-mod-lander HALTED (13 Dec halt, no WORKER= in routine 'openregister wave 5 lander (hourly)' trig_01Jk3WbwmWHssk3s7iYFwdxb; nothing unpushed, no leases held, nothing landed; this routine still fires hourly, pause it) [skip ci]
+- 2026-12-19T11:27:56Z or-mod-lander HALTED (13 Dec halt, no WORKER= in routine 'cloud modularity lander R2 :27 (opus)' trig_0128MFyaDSB8Wqoy5NS964Tv; nothing unpushed, no leases held, nothing landed; this routine still fires, pause it) [skip ci]
