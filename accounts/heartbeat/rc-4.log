@@ -102,3 +102,5 @@
 2026-12-19T18:40:51Z rc-7 end hub-eboekhouden-connector-1219 boards design-system#1575 (ready); shillinq#4059 reconciliation endpoint+screen (full unit 15687 OK, vitest 3484 OK); integriq#4915 2.6 pull state on the source; next: integriq 3.3 screen, Playwright, locales
 - 2026-12-19T18:40:51Z rc-7 run-end 32m reason:context-full lanes:hub-eboekhouden-connector-1219
 2026-12-19T18:49:01Z rc-4 start
+2026-12-19T19:26:30Z rc-4 end app-stackiq green:yes scenarios:covered 422->229 perf:0 sig:20 units (PRs #2862 coverage, #2863 refactoring)
+- 2026-12-19T19:26:30Z rc-4 run-end 38m reason:context-full lanes:app-stackiq
