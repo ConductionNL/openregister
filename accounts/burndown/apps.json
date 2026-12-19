@@ -4,141 +4,201 @@
    "app": "openregister",
    "open_changes": 20,
    "main": "red",
-   "red_jobs": "Security, PHP Quality, Integration Tests, E2E Tests, PHPUnit, PHPUnit shards",
-   "maintainability": 5.17
+   "red_jobs": "E2E Tests, Integration Tests, PHP Quality, PHPUnit, PHPUnit shards, Security",
+   "maintainability": 5.17,
+   "unit_line_coverage": null,
+   "e2e_scenarios_covered": 8107,
+   "e2e_scenarios_total": 11203
   },
   {
    "app": "opencatalogi",
    "open_changes": 3,
    "main": "red",
    "red_jobs": "Hydra Gates",
-   "maintainability": 4.89
+   "maintainability": 4.89,
+   "unit_line_coverage": null,
+   "e2e_scenarios_covered": 1155,
+   "e2e_scenarios_total": 1447
   },
   {
    "app": "integriq",
    "open_changes": 21,
    "main": "red",
    "red_jobs": "Hydra Gates",
-   "maintainability": 3.79
+   "maintainability": 3.79,
+   "unit_line_coverage": null,
+   "e2e_scenarios_covered": 1730,
+   "e2e_scenarios_total": 3147
   },
   {
    "app": "filinq",
    "open_changes": 0,
    "main": "red",
    "red_jobs": "PHP Quality",
-   "maintainability": 4.16
+   "maintainability": 4.16,
+   "unit_line_coverage": null,
+   "e2e_scenarios_covered": 1779,
+   "e2e_scenarios_total": 2499
   },
   {
    "app": "thematiq",
    "open_changes": 13,
    "main": "red",
    "red_jobs": "Hydra Gates",
-   "maintainability": 5.11
+   "maintainability": 5.11,
+   "unit_line_coverage": null,
+   "e2e_scenarios_covered": 1539,
+   "e2e_scenarios_total": 2391
   },
   {
    "app": "launchpad",
    "open_changes": 10,
    "main": "red",
    "red_jobs": "Hydra Gates",
-   "maintainability": 4.21
+   "maintainability": 4.21,
+   "unit_line_coverage": null,
+   "e2e_scenarios_covered": 3718,
+   "e2e_scenarios_total": 4241
   },
   {
    "app": "stackiq",
-   "open_changes": 5,
+   "open_changes": 6,
    "main": "red",
    "red_jobs": "PHP Quality",
-   "maintainability": 3.13
+   "maintainability": 3.13,
+   "unit_line_coverage": null,
+   "e2e_scenarios_covered": 935,
+   "e2e_scenarios_total": 1356
   },
   {
    "app": "larpinq",
    "open_changes": 0,
    "main": "red",
    "red_jobs": "Hydra Gates",
-   "maintainability": 4.99
+   "maintainability": 4.99,
+   "unit_line_coverage": null,
+   "e2e_scenarios_covered": 564,
+   "e2e_scenarios_total": 719
   },
   {
    "app": "dossiq",
    "open_changes": 17,
-   "main": "red",
-   "red_jobs": "Security, Hydra Gates, REUSE compliance, PHP Quality, Frontend Check, PHPUnit",
-   "maintainability": 3.81
+   "main": "cancelled",
+   "red_jobs": "",
+   "maintainability": 3.81,
+   "unit_line_coverage": null,
+   "e2e_scenarios_covered": 2844,
+   "e2e_scenarios_total": 6596
   },
   {
    "app": "pipelinq",
-   "open_changes": 6,
+   "open_changes": 7,
    "main": "red",
    "red_jobs": "PHP Quality",
-   "maintainability": 4.0
+   "maintainability": 4.0,
+   "unit_line_coverage": null,
+   "e2e_scenarios_covered": 1639,
+   "e2e_scenarios_total": 4713
   },
   {
    "app": "shillinq",
    "open_changes": 3,
    "main": "red",
    "red_jobs": "PHP Quality",
-   "maintainability": 4.05
+   "maintainability": 4.05,
+   "unit_line_coverage": null,
+   "e2e_scenarios_covered": 1086,
+   "e2e_scenarios_total": 3319
   },
   {
    "app": "learniq",
    "open_changes": 1,
    "main": "red",
    "red_jobs": "Hydra Gates, PHP Quality",
-   "maintainability": 3.77
+   "maintainability": 3.77,
+   "unit_line_coverage": null,
+   "e2e_scenarios_covered": 1162,
+   "e2e_scenarios_total": 2223
   },
   {
    "app": "portaliq",
-   "open_changes": 19,
+   "open_changes": 20,
    "main": "red",
    "red_jobs": "PHP Quality",
-   "maintainability": 4.59
+   "maintainability": 4.59,
+   "unit_line_coverage": null,
+   "e2e_scenarios_covered": 1603,
+   "e2e_scenarios_total": 3047
   },
   {
    "app": "decidiq",
    "open_changes": 1,
    "main": "red",
-   "red_jobs": "Security, Hydra Gates, PHP Quality, PHPUnit",
-   "maintainability": 4.05
+   "red_jobs": "Hydra Gates, PHP Quality, PHPUnit, Security",
+   "maintainability": 4.05,
+   "unit_line_coverage": null,
+   "e2e_scenarios_covered": 1282,
+   "e2e_scenarios_total": 2755
   },
   {
    "app": "buildiq",
    "open_changes": 0,
    "main": "red",
    "red_jobs": "Hydra Gates, Security",
-   "maintainability": 3.85
+   "maintainability": 3.85,
+   "unit_line_coverage": null,
+   "e2e_scenarios_covered": 901,
+   "e2e_scenarios_total": 1714
   },
   {
    "app": "keepiq",
-   "open_changes": 15,
+   "open_changes": 14,
    "main": "red",
    "red_jobs": "Hydra Gates",
-   "maintainability": 4.17
+   "maintainability": 4.17,
+   "unit_line_coverage": null,
+   "e2e_scenarios_covered": 644,
+   "e2e_scenarios_total": 1439
   },
   {
    "app": "hermiq",
    "open_changes": 8,
    "main": "red",
    "red_jobs": "PHP Quality",
-   "maintainability": 3.75
+   "maintainability": 3.75,
+   "unit_line_coverage": null,
+   "e2e_scenarios_covered": 847,
+   "e2e_scenarios_total": 1819
   },
   {
    "app": "humaniq",
    "open_changes": 2,
    "main": "green",
    "red_jobs": "",
-   "maintainability": 4.01
+   "maintainability": 4.01,
+   "unit_line_coverage": null,
+   "e2e_scenarios_covered": 693,
+   "e2e_scenarios_total": 1681
   },
   {
    "app": "versioniq",
    "open_changes": 0,
    "main": "green",
    "red_jobs": "",
-   "maintainability": 4.94
+   "maintainability": 4.94,
+   "unit_line_coverage": null,
+   "e2e_scenarios_covered": 387,
+   "e2e_scenarios_total": 522
   },
   {
    "app": "planninq",
    "open_changes": 0,
    "main": "green",
    "red_jobs": "",
-   "maintainability": 4.2
+   "maintainability": 4.2,
+   "unit_line_coverage": null,
+   "e2e_scenarios_covered": 576,
+   "e2e_scenarios_total": 708
   }
  ]
 }
