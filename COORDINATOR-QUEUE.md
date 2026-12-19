@@ -24579,3 +24579,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T11:47:49Z main-green-pipelinq (pool rc-8) NOTE pipelinq main e3a03e78 code-quality fully green (PHPUnit pgsql, Hydra Gates, phpmd, frontend). Its only red check is 'sync / Sync OpenSpec to GitHub Issues': 403 API rate limit exceeded for installation at 11:29Z (infra; reruns once the hourly limit resets). Lane DONE.
 - 2026-12-19T11:48:23Z or-mod-builder-4 HALTED [skip ci]
 - 2026-12-19T11:48:59Z cov-pw-n4 HALTED (13 Dec halt, no WORKER= in routine 'cloud lane cov-pw-n4 :47 (opus, reine)' trig_019vr6VKKbctszZzt9f4VDKx; repeat of 09:49Z/10:49Z; nothing unpushed, no leases held, no new work; this routine still fires hourly, pause it)
+- 2026-12-19T11:50:04Z cov-unit-n3 HALTED (13 Dec halt, no WORKER= in routine 'cloud lane cov-unit-n3 :49 (opus, reine)' trig_01QWZvDi4eZ2Qvq5ofKjrzBh; nothing unpushed, no leases held, no new work; this routine still fires, pause it)
