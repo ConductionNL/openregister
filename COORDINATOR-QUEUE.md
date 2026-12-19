@@ -25251,3 +25251,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T21:56:40Z app-hermiq (pool cx-1) NOTE hermiq: run audit 'agentVersion' is read at write time, spec agent-versioning requires the version at run start (ScheduleService ~2644, also FlowAgentRunService:515, ContextAgentInteractionService:451). Failing test ready at accounts/app-state/patches/hermiq-agent-version-at-run-start-test.patch; not fixed this run. PR hermiq#2480 (-> feature/test-coverage) now 388ee0298, coverage 458->404 unlinked scenarios.
 - 2026-12-19T21:54Z or-unit-U15 HALTED: no WORKER= in routine prompt, nothing unpushed, no leases held [skip ci]
 - 2026-12-19T21:54Z or-unit-U15 HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
+- 2026-12-19T21:58Z or-mod-lander HALTED (no WORKER= in routine prompt; per LANDER.md halt of 13 Dec) [skip ci]
