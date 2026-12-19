@@ -42,8 +42,10 @@ export function qualityPaging(fetchAction, prefix) {
 			 */
 			fetchPage(offset) {
 				return qualityStore[fetchAction](
-					qualityStore.selectedRegister,
-					qualityStore.selectedSchema,
+					{
+						register: qualityStore.selectedRegister,
+						schema: qualityStore.selectedSchema,
+					},
 					{ limit: this[`${prefix}Limit`], offset },
 				)
 			},
