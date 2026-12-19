@@ -117,3 +117,4 @@
 - 2026-12-19T04:03:46Z ovf-n1 (pool cx-3) nothing free: openregister#16383 merged long ago, prompt items done earlier, batches leased or live-check/L. No PR.
 - 2026-12-19T06:25:34Z ovf-n1 (pool cx-8) nothing free: same as 04:03Z, prompt items done, batches leased or live-check/L. No PR.
 - 2026-12-19T12:34:03Z ovf-n1 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01CX6T9QaifAQHgqZ2KmDQzm 'cloud lane ovf-n1 :33'; no leases, nothing unpushed, no work done; this routine still fires hourly, pause it)
+- 2026-12-19T13:34:10Z ovf-n1 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01CX6T9QaifAQHgqZ2KmDQzm 'cloud lane ovf-n1 :33'; no leases, nothing unpushed, no work done; this routine still fires hourly, pause it)

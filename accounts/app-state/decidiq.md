@@ -28,3 +28,14 @@
 - decidiq#3097 (MERGED into feature/refactoring 13:15Z, 94a3c022): StepDownScheduleDocument::html split into four steps (56 -> 14 lines, complexity 9 -> 3). Promote after #3095, which tags its controller for psalm.
 - Largest PHP units now (lizard): MigrateLegacyTemplatesToDecisionTemplate::migrateSchema 71, ApprovalRouteConclusionAnnouncer::announceRun 62, UrgencyDeclarationService::declare 60, MigrateQuestionsToAgendaItems::migrateAll 60. Highest complexity: UrgencyTriggerGuard::mayTrigger 11 (a split was built and reverted: psalm flags the new private methods until its entry point is tagged).
 - feature/refactoring is behind main and its psalm baseline is stale (174 errors locally), so check psalm in a worktree of main with your file copied in.
+
+## 2026-12-19T13:36:36Z cx-8
+
+### Goal 1, main green
+- decidiq#3095 was red only on Hydra Gates (gate-7 no-admin-idor 6 methods, gate-46 spec-anchor 9 tags / 2 targets; the push run on main skips Hydra Gates, so main shows only psalm). Pushed 9b4619c6 onto feature/fix-main-green-decidiq-20261219: gate-46 = tests/Stubs/Kernel/Contracts/{NotificationPreferencesInterface,PreferenceAddress,PreferenceWrite}.php cited OpenRegister's notificatie-engine spec, now '@spec exclude' naming REQ-NRG-002/003; gate-7 = reason-bearing @no-admin-idor-exempt on AnnotationController::counts/destroyOwn (AnnotationService filters by the session uid: canRead per row, deleteOwn) and ApiController::index/show/create/update (OpenRegister ObjectService find/findAll/saveObject default _rbac=true, _multitenancy=true; verified in openregister main lib/Service/ObjectService.php). Both checkers clean locally (hydra-gates main). CI re-running; if Hydra Gates goes green, #3095 is ready (already non-draft).
+- 2026-12-19T13:50:01Z cx-8: CI on 9b4619c6 turned phpcs red (exemption lines > 150 chars); a7c7ad1 (another worker, 13:43Z) wrapped them, identical to my local fix, so I dropped mine. Hydra Gates is SKIPPED on these pushes (it ran on the earlier head), so its result on a7c7ad1 still needs reading; gate-7 and gate-46 checkers are clean locally on hydra-gates main.
+
+### Goal 2, coverage
+- decidiq#3098 MERGED into feature/test-coverage (merge commit f3379b46): tests/Unit/Service/MotionSubmissionServiceTest.php, 9 tests; MotionSubmissionService was the last lib class (outside Migration/Contracts) with no direct test. Full PHPUnit 6824 OK (8 skipped); two mutations caught. So every lib class now has a direct test.
+- Next: the uncovered backend scenarios without a named test (p4-integration 60, p3-citizen-participation 58, p4-collaboration 53, p2-meeting-management 48): write PHPUnit tests per scenario and mark @e2e exclude after running them.
+- Sandbox: the composer-local route (no phpstan) works for decidiq, ~8 min with --prefer-source.

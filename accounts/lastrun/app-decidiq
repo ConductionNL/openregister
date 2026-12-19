@@ -1,1 +1,1 @@
-2026-12-19T13:11:48Z cx-2 green: main psalm fixed in decidiq#3095 (CI running); coverage decidiq#3096 (17 classes, scenarios 1467->1379 uncovered); maint decidiq#3097 (1 unit); perf not started
+2026-12-19T13:50:01Z cx-8 green: #3095 gate-7/46 fixed (+a7c7ad1 phpcs wrap by another worker), CI pending; coverage #3098 merged (MotionSubmissionService, last untested class); perf not started

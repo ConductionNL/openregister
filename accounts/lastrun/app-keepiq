@@ -1,1 +1,1 @@
-2026-12-19T13:05:38Z cx-3 coverage: 165 backend scenarios linked to PHPUnit (keepiq#2328, #2329 merged into feature/test-coverage), +8 on pushed branch feature/cov-keepiq-phpunit-1219c; uncovered 791->626; main green
+2026-12-19T13:54:04Z cx-1 keepiq#2332 merged: 2 scenarios linked (595->593); spec drift noted in emergency-access
