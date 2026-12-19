@@ -1,1 +1,1 @@
-2026-12-19T07:17:55Z cx-7 filinq#2943 e2e-shards 4 (E2E cancelled at 45m on main); next: per-shard spec failures
+2026-12-19T07:51:59Z cx-1 filinq#2944 (non-draft): gate-123 php component_independence 88.0->94.7% (MCP scannable list into lib/Service/Mcp + 40 Kernel contracts); local hydra diff run 50/50 green, unit/psalm/phpstan/phpcs/phpmd green; next: main's next full run after merge
