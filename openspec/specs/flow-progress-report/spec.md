@@ -81,3 +81,4 @@ flow, for at most 100 flows, with the remainder summed under one label.
 - **GIVEN** an instance with open tasks in 120 flows
 - **WHEN** an administrator reads `GET /api/metrics`
 - **THEN** `openregister_tasks_open_by_flow` has 101 series, the last labelled `flow="other"`
+- @e2e exclude covered by tests/Unit/Service/Task/TaskMetricsProviderTest.php::testLabelCardinalityStaysBounded (phpunit)

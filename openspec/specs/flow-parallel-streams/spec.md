@@ -250,6 +250,7 @@ worker took a branch and died" is worth seeing even when it is recovered from.
   was granted
 - **WHEN** the recovery pass runs
 - **THEN** the claim MUST NOT be released
+- @e2e exclude covered by tests/Unit/BackgroundJob/FlowRunWorkerClaimReaperTest.php::testALiveLongRunningFiringIsNotReaped (phpunit)
 
 ### Requirement: The transition ceiling MUST count a run, not a pass
 

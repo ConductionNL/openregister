@@ -92,6 +92,7 @@ The run context SHALL carry the run's flow id under `flowId`.
 - **GIVEN** a mailer that throws on send
 - **WHEN** a send-email step runs
 - **THEN** no `FlowEmailSentEvent` MUST be dispatched
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowMessagingServiceExternalRecipientsTest.php::testAFailedSendIsNotAnnounced (phpunit)
 
 ### Requirement: A send-notification step reads role fields on the item
 

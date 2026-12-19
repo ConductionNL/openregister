@@ -187,6 +187,9 @@ class FlowAdoptionTest extends TestCase {
 		$this->assertCount(0, $this->updated, 'nothing may be written on a refusal');
 	}
 
+	/**
+	 * @spec openspec/specs/flow-storage/spec.md#requirement-adopting-a-flow-is-a-deliberate-caller-bound-act
+	 */
 	public function testAdoptionIsNotATakeover(): void {
 		$flow = $this->importedFlow();
 		$flow->setOwner('bob');

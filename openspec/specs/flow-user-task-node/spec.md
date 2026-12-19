@@ -127,6 +127,7 @@ task and the run's suspension unchanged.
 - **GIVEN** a run suspended on a user-task node whose task is unclaimed
 - **WHEN** a pool member claims it
 - **THEN** the run MUST remain suspended
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/UserTaskNodeTest.php::testAClaimIsNotACompletion (phpunit)
 
 #### Scenario: The resume endpoint cannot answer for a performer
 
@@ -231,12 +232,14 @@ person's decision.
 - **WHEN** its task is completed with a rejecting outcome
 - **THEN** the run MUST continue past the node
 - **AND** the run MUST NOT be marked failed
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/UserTaskNodeTest.php::testARejectionCarriesOnByDefault (phpunit)
 
 #### Scenario: A flow that opts in stops on a rejection
 
 - **GIVEN** a user-task node with the fail-on-reject setting on
 - **WHEN** its task is completed with a rejecting outcome
 - **THEN** the run MUST end with a reason naming the rejection
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/UserTaskNodeTest.php::testAFlowThatOptsInStopsOnARejection (phpunit)
 
 #### Scenario: A terminated task is not a rejection
 

@@ -23,6 +23,7 @@ SHALL return one run in full — its status, log, items, context and error — o
 - **GIVEN** a uuid no run has
 - **WHEN** it is requested
 - **THEN** the response is 404
+- @e2e exclude covered by tests/Unit/Controller/FlowRunMigrationAccessGoldenTest.php::testAnUnknownRunIs404 (phpunit)
 
 ### Requirement: A finished run can be retried (REQ-FTOOL-002)
 

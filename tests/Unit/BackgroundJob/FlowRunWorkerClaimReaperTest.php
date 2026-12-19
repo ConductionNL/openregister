@@ -204,6 +204,9 @@ class FlowRunWorkerClaimReaperTest extends TestCase {
 		$this->assertSame(65, $minutes);
 	}//end testTheClaimReaperUsesTheRunReapersCutoff()
 
+	/**
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-branch-abandoned-by-a-crashed-worker-must-be-recovered-and-must-not-be-silently-re-run
+	 */
 	public function testALiveLongRunningFiringIsNotReaped(): void {
 		// The mapper is asked for claims older than the cutoff only; a claim
 		// inside its granted runtime is simply not in the answer, and nothing

@@ -18,6 +18,7 @@ refused (404), even when the flow and node id otherwise resolve.
   `IFlowDirectlyInvokable`
 - **WHEN** `POST /api/flows/{flowId}/nodes/{nodeId}/run` is called
 - **THEN** the response is 404
+- @e2e exclude covered by tests/Unit/Controller/FlowNodeRunControllerTest.php::testANodeThatHasNotOptedInIsRefused (phpunit)
 
 #### Scenario: An opted-in node runs directly
 
@@ -61,6 +62,7 @@ object-level RBAC, on the `subject` object named in the request.
 - **GIVEN** an opted-in node and a subject object the caller cannot write to
 - **WHEN** the caller calls the direct-invoke endpoint against that subject
 - **THEN** the response is 403, and the node does not run
+- @e2e exclude covered by tests/Unit/Controller/FlowNodeRunControllerTest.php::testACallerWithoutSubjectPermissionIsRefused (phpunit)
 
 #### Scenario: `flow.run` alone is not sufficient
 

@@ -132,6 +132,7 @@ resolvable against `@vocab`; invalid mappings rejected with 400).
 - GIVEN the same schema also has an unmapped property `dossiernummer`
 - WHEN the context is derived
 - THEN `name` uses the Schema.org IRI while `dossiernummer` keeps its zero-config register-context term
+- @e2e exclude covered by tests/Unit/Service/JsonLd/JsonLdContextServiceTest.php::testPartialMappingMixesVocabularies (phpunit)
 
 #### Scenario: Invalid mapping is rejected on save
 - GIVEN a schema update whose `jsonld.properties` maps `name` to the non-IRI value `'just a label'`

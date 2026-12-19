@@ -747,6 +747,8 @@ class LeafRegistryTest extends TestCase {
 	 * Namespaced ids do not collide.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/leaf-discovery-parity/spec.md#requirement-duplicate-leaf-ids-follow-first-wins
 	 */
 	public function testNamespacedIdsDoNotCollide(): void {
 		$registry = $this->makeRegistry([

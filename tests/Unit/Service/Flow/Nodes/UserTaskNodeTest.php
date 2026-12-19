@@ -373,6 +373,8 @@ class UserTaskNodeTest extends TestCase {
 
 	/**
 	 * A claim moves the task to active with an assignee. It is not an answer.
+	 *
+	 * @spec openspec/specs/flow-user-task-node/spec.md#requirement-the-run-continues-on-task-terminality-never-on-a-nudge
 	 */
 	public function testAClaimIsNotACompletion(): void {
 		$state = new FlowResumeState();
@@ -626,6 +628,8 @@ class UserTaskNodeTest extends TestCase {
 	/**
 	 * By default a rejection continues, marked as rejected, so the author
 	 * routes on it. The run is not failed.
+	 *
+	 * @spec openspec/specs/flow-user-task-node/spec.md#requirement-a-rejecting-outcome-is-a-branch-not-a-failure
 	 */
 	public function testARejectionCarriesOnByDefault(): void {
 		$state = new FlowResumeState();
@@ -643,6 +647,8 @@ class UserTaskNodeTest extends TestCase {
 
 	/**
 	 * Opting in turns a rejection into a deliberate stop naming the reason.
+	 *
+	 * @spec openspec/specs/flow-user-task-node/spec.md#requirement-a-rejecting-outcome-is-a-branch-not-a-failure
 	 */
 	public function testAFlowThatOptsInStopsOnARejection(): void {
 		$state = new FlowResumeState();

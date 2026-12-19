@@ -517,6 +517,7 @@ access rules and audit any object carries.
 - **GIVEN** one configured mailbox source
 - **WHEN** an administrator adds a second
 - **THEN** both are listed and both are polled
+- @e2e exclude covered by tests/Unit/Service/Hinge/IntakeSourceRegistryTest.php::testASecondMailboxIsConfigurationNotCode (phpunit)
 
 #### Scenario: a source is switched off without being deleted
 

@@ -72,6 +72,9 @@ final class IntakeSourceRegistryTest extends TestCase {
 		return new IntakeSourceRegistry(objectService: $objectService, logger: new NullLogger());
 	}
 
+	/**
+	 * @spec openspec/specs/linked-entity-types/spec.md#requirement-an-intake-source-is-an-administered-object-req-ohc-005
+	 */
 	public function testASecondMailboxIsConfigurationNotCode(): void {
 		$capture = [];
 		$registry = $this->registry(

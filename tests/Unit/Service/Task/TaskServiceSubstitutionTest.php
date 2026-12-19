@@ -190,6 +190,8 @@ class TaskServiceSubstitutionTest extends TestCase {
 	 * A task a flow creates for Anna reaches Chris, audited after the creation.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
 	 */
 	public function testANewTaskReachesTheStandIn(): void {
 		$task = $this->service()->import(data: ['title' => 'Decide', 'assignee' => 'anna', 'performerType' => 'user'], actor: 'flow');

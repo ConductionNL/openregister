@@ -137,6 +137,8 @@ class FlowGraphDiffTest extends TestCase {
 	 * Adding anything is minor.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-semantic-versions/spec.md#requirement-taking-something-away-is-major-everything-else-is-minor
 	 */
 	public function testAddingIsMinor(): void {
 		$after = $this->published();

@@ -47,6 +47,7 @@ of its own.
 - **WHEN** the worker wakes it on its heartbeat and the node fires again
 - **THEN** the task count for that run and node MUST still be one
 - **AND** the run MUST suspend again
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/PortalTaskNodeTest.php::testAHeartbeatWakeDoesNotAskTwice (phpunit)
 
 #### Scenario: An empty branch creates nothing
 
@@ -137,6 +138,7 @@ distinguishable downstream from a completed one.
 - **GIVEN** a portal task transitioned terminally by expiry enforcement
 - **WHEN** the run continues past the node
 - **THEN** the item payload MUST distinguish the expiry from a completion
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/PortalTaskNodeTest.php::testAnExpiredAskIsNotAnAnswer (phpunit)
 
 ### Requirement: Delivery rides the portal contribution surface and nothing else
 

@@ -468,6 +468,8 @@ class FlowNodeConfigVocabularyTest extends TestCase {
 	 * that is when it changes what the run does.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-preflight/spec.md#requirement-a-node-declares-the-config-keys-it-reads-and-stray-keys-are-refused-req-pf-004
 	 */
 	public function testABuriedNonDefaultOnErrorPolicyIsRefused(): void {
 		$flow = $this->flowWith(
@@ -509,6 +511,8 @@ class FlowNodeConfigVocabularyTest extends TestCase {
 	 * disagree about one document.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-preflight/spec.md#requirement-a-node-declares-the-config-keys-it-reads-and-stray-keys-are-refused-req-pf-004
 	 */
 	public function testABuriedDefaultOnErrorPolicyOnlyWarns(): void {
 		$flow = $this->flowWith(

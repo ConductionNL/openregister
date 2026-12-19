@@ -120,6 +120,7 @@ turns on the reads toggle, and SHALL remember the toggle per user.
 - **GIVEN** an object with fifteen read entries and one update entry
 - **WHEN** the feed opens with the toggle off
 - **THEN** the update entry is the only audit row shown
+- @e2e exclude covered by tests/Unit/Service/Integration/ActivityFeedMergeTest.php::testAPageOfReadsDoesNotBuryOneWrite (phpunit)
 
 ### Requirement: The feed filters by kind and period and exports
 

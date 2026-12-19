@@ -87,6 +87,7 @@ it would make an idempotent operation fail.
 - **GIVEN** a published flow
 - **WHEN** a draft adding a step, an edge and a config key is published
 - **THEN** the change MUST be classified MINOR
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowGraphDiffTest.php::testAddingIsMinor (phpunit)
 
 #### Scenario: An identical republish is minor, not a refusal
 
@@ -141,6 +142,7 @@ the author's knowledge exceeds the diff and can only be added to it.
 - **AND** the refusal MUST name the removed step
 
 ---
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowSemanticVersionTest.php::testAnAuthorCannotTalkARemovalDown (phpunit)
 
 ### Requirement: Existing published versions are stamped once, and honestly
 

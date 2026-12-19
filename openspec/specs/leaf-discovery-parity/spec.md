@@ -72,4 +72,5 @@ apps.
 - **GIVEN** two apps registering leaves under app-prefixed ids
 - **WHEN** the catalogue is built
 - **THEN** both leaves are present because their ids differ
+- @e2e exclude covered by tests/Unit/Service/Integration/LeafRegistryTest.php::testNamespacedIdsDoNotCollide (phpunit)
 

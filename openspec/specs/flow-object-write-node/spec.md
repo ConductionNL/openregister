@@ -614,6 +614,7 @@ saves do.
 - **WHEN** the step executes
 - **THEN** the step fails with the append-only rejection
 - **AND** the object is unchanged
+- @e2e exclude covered by tests/Unit/Service/File/ArchiveMembersAndDeleteRulesDirectTest.php::testAnAppendOnlySchemaRefusesTheDelete (phpunit)
 
 #### Scenario: No hard-delete or retention-sweep key is reachable
 

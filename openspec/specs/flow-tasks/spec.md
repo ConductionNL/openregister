@@ -904,6 +904,7 @@ member is available.
 - **WHEN** a flow creates a task assigned to Anna
 - **THEN** the task's assignee is `chris` and `onBehalfOf` is `anna`
 - **AND** the task's audit has a `substitute` entry with actor `absence:<id>` naming 2026-10-05 to 2026-10-16
+- @e2e exclude covered by tests/Unit/Service/Task/TaskServiceSubstitutionTest.php::testANewTaskReachesTheStandIn (phpunit)
 
 #### Scenario: a stand-in without the mandate is not used
 

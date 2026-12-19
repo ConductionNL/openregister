@@ -40,6 +40,7 @@ previous owner.
 - **WHEN** a caller posts to its adopt action
 - **THEN** the request MUST be refused with reason `already-owned` and the
   owner MUST be unchanged
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowAdoptionTest.php::testAdoptionIsNotATakeover (phpunit)
 
 #### Scenario: An adopted and enabled flow dispatches
 

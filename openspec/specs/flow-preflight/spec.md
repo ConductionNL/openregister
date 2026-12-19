@@ -47,6 +47,7 @@ legitimately half-connected, and refusing a draft would make the editor unusable
 - **GIVEN** a flow edge whose type is `explode`
 - **WHEN** the flow is saved
 - **THEN** the save is refused, because no app can own an unnamespaced type
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowNodePreflightTest.php::testAnUnnamespacedTypeIsRefused (phpunit)
 
 #### Scenario: An ordinary object is not treated as a flow
 
@@ -191,6 +192,7 @@ repository's flow lint, in place of a hand-maintained table per repository.
 - **GIVEN** an edge whose config declares `onError: "continue"`
 - **WHEN** the flow is saved
 - **THEN** the save is refused, saying the policy belongs on the edge beside `type`
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowNodeConfigVocabularyTest.php::testABuriedNonDefaultOnErrorPolicyIsRefused (phpunit)
 
 #### Scenario: A buried default onError policy only warns
 
@@ -203,6 +205,7 @@ directions: the four bogus configs measured in hydra#489 are refused, and every
 one of the ten live hydra flow documents still saves. It additionally ratchets
 that every in-tree node declares a vocabulary and that every declared key appears
 in that node's own source
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowNodeConfigVocabularyTest.php::testABuriedDefaultOnErrorPolicyOnlyWarns (phpunit)
 
 ### Requirement: A flow document can be preflighted without being saved (REQ-PF-002)
 

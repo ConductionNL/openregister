@@ -26,6 +26,7 @@ distribute exactly as it did before this change.
 - **GIVEN** a fork whose items carry no output tag
 - **WHEN** it fires
 - **THEN** every output receives every item
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowEngineTest.php::testAnUntaggedSplitStillBroadcastsToEveryBranch (phpunit)
 
 ### Requirement: The router tags items by rule (REQ-PIR-002)
 
@@ -39,6 +40,7 @@ be refused at save time.
 - **GIVEN** an item that satisfies two rules
 - **WHEN** it is routed
 - **THEN** it is tagged for the earlier rule's output
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/RouterNodeTest.php::testTheFirstMatchingRuleWins (phpunit)
 
 #### Scenario: An unmatched item with no default is dropped
 

@@ -562,6 +562,9 @@ class FlowMessagingServiceExternalRecipientsTest extends TestCase {
 		$this->assertNull($this->events[0]->getSchema());
 	}//end testWithoutARunFrameTheStepNameIsTheNodeTypeAndANonObjectHasNoUuid()
 
+	/**
+	 * @spec openspec/specs/flow-send-email-external-recipients/spec.md#requirement-every-sent-email-is-announced-to-listeners
+	 */
 	public function testAFailedSendIsNotAnnounced(): void {
 		$this->mailerThrows = true;
 

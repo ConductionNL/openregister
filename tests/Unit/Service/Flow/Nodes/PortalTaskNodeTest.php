@@ -415,6 +415,8 @@ class PortalTaskNodeTest extends TestCase {
 	 * without restamping askedAt.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-a-portal-task-step-creates-one-external-task-and-suspends-the-run
 	 */
 	public function testAHeartbeatWakeDoesNotAskTwice(): void {
 		$state = new FlowResumeState();
@@ -536,6 +538,8 @@ class PortalTaskNodeTest extends TestCase {
 	 * An expiry-terminated task continues the run distinguishably from an answer.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-the-suspension-is-heartbeat-safe-and-continues-on-task-terminality
 	 */
 	public function testAnExpiredAskIsNotAnAnswer(): void {
 		$state = new FlowResumeState();

@@ -535,6 +535,9 @@ class FlowEngineTest extends TestCase {
 		$this->assertArrayNotHasKey('output', $router->seenItems['high'][0]);
 	}//end testPerItemRoutingSendsEachItemDownItsTaggedBranch()
 
+	/**
+	 * @spec openspec/specs/flow-per-item-routing/spec.md#requirement-a-step-can-route-each-item-to-its-own-output-req-pir-001
+	 */
 	public function testAnUntaggedSplitStillBroadcastsToEveryBranch(): void {
 		// The no-regression guarantee: a fork whose items carry no output tag
 		// delivers every item to every branch, exactly as before per-item routing.
