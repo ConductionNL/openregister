@@ -18,6 +18,7 @@ use OCA\OpenRegister\Controller\SetupController;
 use OCA\OpenRegister\Controller\Support\SetupControllerServices;
 use OCA\OpenRegister\Controller\Support\SetupStatusReader;
 use OCA\OpenRegister\Service\DemoDataServiceInterface;
+use OCA\OpenRegister\Service\ExampleSet\ExampleSetAdminServiceInterface;
 use OCP\IAppConfig;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -68,11 +69,20 @@ class SetupStatusReaderTest extends TestCase {
 		]);
 		$demo = $this->createMock(DemoDataServiceInterface::class);
 		$demo->method('listChoices')->willReturn([['id' => 'gemeente', 'label' => 'Gemeente', 'description' => 'Voorbeeld']]);
+		// One set ships a name, one does not: both documents must name the second alike.
+		$sets = $this->createMock(ExampleSetAdminServiceInterface::class);
+		$sets->method('sets')->willReturn([
+			['id' => 'zuiddrecht', 'apps' => ['openregister'], 'loaded' => false, 'run' => null],
+			['id' => 'kvk', 'apps' => ['openregister'], 'loaded' => true, 'run' => null, 'name' => 'KvK'],
+		]);
 		$controller = new SetupController(
 			$this->createMock(IRequest::class),
-			new SetupControllerServices($appConfig, $this->createMock(LoggerInterface::class), $demo)
+			new SetupControllerServices($appConfig, $this->createMock(LoggerInterface::class), $demo),
+			$sets
 		);
 
-		$this->assertSame($controller->status()->getData(), (new SetupStatusReader($appConfig, $demo))->read());
+		$page = (new SetupStatusReader($appConfig, $demo, $sets))->read();
+		$this->assertSame($controller->status()->getData(), $page);
+		$this->assertSame(['Zuiddrecht', 'KvK'], array_column($page['exampleSets'], 'name'));
 	}
 }
