@@ -1514,3 +1514,4 @@
 2026-12-19T16:40:07Z cx-3 start
 2026-12-19T16:42:41Z cx-7 end app-launchpad green:yes scenarios:413->379 perf:0 sig:0
 - 2026-12-19T16:42:41Z cx-7 run-end 32m reason:context-full lanes:launchpad-environments-kpi-1219,app-launchpad
+2026-12-19T16:55:08Z cx-1 end hub-jira-scrub-github-writer-1219 PR jira-migration#3 READY (scrubber, dry-run writer, dump --since)
