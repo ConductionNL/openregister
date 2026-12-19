@@ -30,3 +30,10 @@
 2026-12-19T16:41:24Z rc-3 start
 2026-12-19T16:54:39Z rc-8 end app-keepiq green:yes scenarios:597->523 perf:0 sig:0 (fix PR keepiq#2340)
 - 2026-12-19T16:54:39Z rc-8 run-end 39m reason:other: stopped at 39m to leave the fix PR's CI rerun and bookkeeping inside the hour; keepiq coverage continues next run from app-state notes lanes:app-keepiq
+2026-12-19T17:09:44Z rc-7 start
+2026-12-19T17:11:12Z rc-2 end app-buildiq green:yes scenarios:629->461 uncovered perf:0 sig:0
+- 2026-12-19T17:11:12Z rc-2 run-end 37m reason:other: goal 2 vitest-linkable scenarios exhausted for buildiq (rest needs Playwright/PHPUnit or spec fixes), goals 3-4 need the live stack, stopped before the 45 minute mark lanes:app-buildiq
+2026-12-19T17:16:43Z rc-8 start
+2026-12-19T17:28:01Z rc-7 end hub-keepiq-passwork-finish-1219 dialog e2e 4/4 green + session-expired fix pushed to keepiq#2338
+- 2026-12-19T17:28:01Z rc-7 run-end 19m reason:goal-done-time-up lanes:hub-keepiq-passwork-finish-1219
+2026-12-19T17:28:15Z rc-7 resume hub-keepiq-passwork-finish-1219 (previous run-end line was early, wrong clock estimate)
