@@ -24653,3 +24653,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T12:43:32Z app-dossiq (pool cx-8) READY dossiq#10043 into feature/test-coverage (unit tests for 5 untested traits, mutation-checked, 678 tests OK locally; merge commit please)
 - 2026-12-19T12:44:41Z coordinator (pool merge) MERGED launchpad#4500@bce13ef0 integriq#4899@3159b84d portaliq#4727@a3324031 openregister#16450@aff7ff1a 
 - 2026-12-19T12:45:04Z refresh-n1 HALTED (13 Dec halt, no WORKER= in routine trig_014V3oZNn4on63s3wBEDePzL; repeat; no unpushed work, no leases held, nothing picked; this routine still fires hourly, pause it)
+- 2026-12-19T12:45:12Z or-unit-U04 HALTED (13 Dec halt, no WORKER= in routine trig_01WeJwD91bi6uwQeBCmUAU7x; nothing unpushed, no leases held, no new work; this routine still fires hourly, pause it) [skip ci]
