@@ -24822,3 +24822,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T15:16:00Z or-mod-builder B1 HALTED (13 Dec halt still in force, no WORKER= in routine trig_014xD644ALzp3vHE6P2vhuwq; no leases held, nothing unpushed, no build; routine still fires hourly) [skip ci]
 - 2026-12-19T15:16:53Z merge-n1 HALTED (seventh: 13 Dec halt still at top of APP-LANE-START.md, routine trig_01DkcrsxL6z1t9snYJfrfcBt has no WORKER=; nothing unpushed, no leases held, no work done; routine still fires hourly, pause it)
 - 2026-12-19T15:19:00Z dossiq-n1 HALTED (13 Dec halt, no WORKER= in routine trig_013MPTMo3rJXhBWBFGYVJN57; seventh firing today; no leases held, nothing unpushed, no new work; this routine still fires hourly, pause it)
+- 2026-12-19T15:19:52Z or-mod-builder B2 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01A2bWdfRJmu41HWYZSLXzND; no leases held, nothing unpushed, no build; routine still fires hourly, pause it) [skip ci]
