@@ -1563,5 +1563,6 @@
 2026-12-19T18:10:05Z cx-7 start
 2026-12-19T18:12:51Z cx-2 end app-openregister green:#16472 fixes Newman+DB+Service reds (E2E reds left per cx-4 list) scenarios:- perf:0 sig:0
 - 2026-12-19T18:12:51Z cx-2 run-end 42m reason:other: two lanes worked (thematiq-css-consolidation #3628 draft, app-openregister #16472); 42 min used, nothing left that fits the remaining minutes lanes:thematiq-css-consolidation,app-openregister
+2026-12-19T18:14:21Z cx-3 end conduction-boards-gap-1217 portaliq#4746 READY (header row + titleY)
 2026-12-19T18:14:20Z cx-5 end app-decidiq green:yes scenarios:covered 1117->1068 perf:0 sig:0
 2026-12-19T18:14:33Z cx-5 start app-planninq (second lane)
