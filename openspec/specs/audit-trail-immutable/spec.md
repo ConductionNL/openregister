@@ -172,6 +172,7 @@ File-attachment lifecycle events (bulk downloads as ZIP archives, and namespaced
 - **WHEN** `FileAuditHandler::logBulkDownload` is called with no active user session
 - **THEN** the persisted row's `user` MUST equal `Anonymous`
 - **AND** the row's `userName` MUST contain the remote address (e.g. `Anonymous (203.0.113.7)`)
+- @e2e exclude covered by tests/Unit/Service/File/FileAuditHandlerBulkDownloadGoldenTest.php::testAnAnonymousDownloadIsAttributedToTheRemoteAddress (phpunit)
 
 #### Scenario: Namespaced file action produces an audit row
 @e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
@@ -188,6 +189,7 @@ File-attachment lifecycle events (bulk downloads as ZIP archives, and namespaced
 - **WHEN** `FileAuditHandler::logFileAction` or `logBulkDownload` is called
 - **THEN** the method MUST return `null` (not throw)
 - **AND** the failure MUST be logged via `LoggerInterface::warning`
+- @e2e exclude covered by tests/Unit/Service/File/FileAuditHandlerFileActionGoldenTest.php::testAFailingWriteAnswersNullAndWarnsWithTheAction and tests/Unit/Service/File/FileAuditHandlerBulkDownloadGoldenTest.php::testAFailingWriteAnswersNullInsteadOfThrowing (phpunit)
 
 #### Notes
 
