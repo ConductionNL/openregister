@@ -1,1 +1,1 @@
-2026-12-19T03:58:32Z cx-2 env-sweep-shared-r1: #3609 merged; pinned dev.147 in 5 apps (stackiq#2838 pipelinq#5362 dossiq#10039 portaliq#4707 launchpad#4491), all green locally
+2026-12-19T06:24:24Z cx-4 env-sweep-shared-r1: still waits on pipelinq#5362 merge + laptop sweep, nothing codeable

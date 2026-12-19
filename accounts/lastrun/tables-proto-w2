@@ -1,1 +1,1 @@
-2026-12-19T05:19:01Z cx-4 #3422 fixtures for pageSize fixed (301571e, suite 1860 OK), live check 25/page + screenshots (449a0bb); found duplicate inner pager (1/1, 100) clipped at 360px. Next: NcTable/NcPagination copies
+2026-12-19T06:33:57Z cx-8 #3422 partial: one pager in the data widget (cae6745), live 1280/360 + reader API check (b5f18c1); left NcTable/NcPagination copies, Playwright spec

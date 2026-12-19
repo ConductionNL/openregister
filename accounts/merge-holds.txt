@@ -1,15 +1,11 @@
-# PRs the pool merge held at 2026-12-19T05:46:02Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
-buildiq#2490 new red: Frontend Check (format);
+# PRs the pool merge held at 2026-12-19T06:22:22Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
 hermiq#2474 new red: PHPUnit (PHP 8.4, NC stable35, pgsql);
-integriq#4895 new red: Frontend Check (format);
 keepiq#2322 new red: Frontend Check (format);
 launchpad#4492 new red: Frontend Check (format);
-learniq#3490 new red: Frontend Check (format);
 pipelinq#5356 new red: Hydra Gates;
-pipelinq#5361 new red: Hydra Gates;
+pipelinq#5361 not mergeable (CONFLICTING)
 pipelinq#5362 new red: Hydra Gates;
 pipelinq#5363 new red: Frontend Check (format) Hydra Gates PHPUnit (PHP 8.4, NC stable35, pgsql);
 portaliq#4709 new red: Frontend Check (format);
-shillinq#4036 new red: Frontend Check (format);
 stackiq#2842 new red: Frontend Check (format);
 thematiq#3596 new red: Frontend Check (format);
