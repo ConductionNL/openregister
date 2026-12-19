@@ -540,6 +540,7 @@ Controller/Support/ImportPreviewControllerServices.php,11,Controller,Configurati
 Controller/Support/ImportPreviewDomain.php,12,Controller,Configuration,Configuration/Controller/Support/ImportPreviewDomain.php,0,,Configuration
 Controller/Support/ImportPreviewMappers.php,14,Controller,Configuration,Configuration/Controller/Support/ImportPreviewMappers.php,0,,Configuration
 Controller/Support/ImportPreviewPlatform.php,14,Controller,Configuration,Configuration/Controller/Support/ImportPreviewPlatform.php,0,,Configuration
+Controller/Support/ImportRegisterManageCheck.php,,Controller,,,,,Configuration
 Controller/Support/LinkedDataServices.php,16,Controller,Service,Service/Controller/Support/LinkedDataServices.php,0,,Core
 Controller/Support/LlmSettingsControllerServices.php,10,Controller,Configuration,Configuration/Controller/Support/LlmSettingsControllerServices.php,0,,Configuration
 Controller/Support/LlmSettingsDomain.php,16,Controller,Configuration,Configuration/Controller/Support/LlmSettingsDomain.php,0,,Configuration
@@ -4424,6 +4425,7 @@ Service/CalendarLinkServiceInterface.php,,Service,,,,,Integrations
 Service/CalendarObjectRef.php,,Service,,,,,Integrations
 Service/CalendarPickerWindow.php,,Service,,,,,Integrations
 Service/CalendarScanRun.php,,Service,,,,,Integrations
+Service/CalendarVeventReader.php,,Service,,,,,Integrations
 Service/CaseTokenIssuance.php,,Service,,,,,Integrations
 Service/CaseTokenServiceInterface.php,,Service,,,,,Integrations
 Service/CaseTokenTarget.php,,Service,,,,,Integrations
@@ -5937,6 +5939,8 @@ Controller/Support/ProcessingActivityAuditCounts.php,,Controller,,,,,Compliance
 Controller/Support/RelationTypeLookup.php,,Controller,,,,,Integrations
 Controller/Support/RepositoryCallFailure.php,,Controller,,,,,Configuration
 Controller/Support/SearchTrailPageLinks.php,,Controller,,,,,Compliance
+Controller/Support/SearchTrailExportFile.php,,Controller,,,,,Compliance
+Controller/Support/SearchTrailQueryParams.php,,Controller,,,,,Compliance
 Controller/Support/SecuritySettingsControllerServices.php,,Controller,,,,,Configuration
 Controller/Support/TranslationFilter.php,,Controller,,,,,Configuration
 Controller/Support/TranslationSearchOptions.php,,Controller,,,,,Configuration
@@ -5949,6 +5953,7 @@ Service/Object/SaveObject/RevealRelations.php,,Service,,,,,Platform
 Service/Sharing/ObjectShareLookup.php,,Service,,,,,Integrations
 Service/TimeTracker/ClientSearch.php,,Service,,,,,Integrations
 Service/TimeTracker/EntryRowLookup.php,,Service,,,,,Integrations
+Service/TimeTracker/TimeTrackerEntryInfo.php,,Service,,,,,Integrations
 Service/TimeTracker/NewClient.php,,Service,,,,,Integrations
 Service/TimeTracker/TimeEntry.php,,Service,,,,,Integrations
 Controller/Support/ManifestControllerServices.php,,Controller,,,,,Configuration

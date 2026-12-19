@@ -948,6 +948,8 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/MagicIdentifierProbe[.]php$'
         - type: directory
+          value: 'lib/Db/MagicMapper/MagicIndexDeclarations[.]php$'
+        - type: directory
           value: 'lib/Db/MagicMapper/MagicJsonColumnNarrower[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/MagicLockClaim[.]php$'
@@ -1095,8 +1097,6 @@ deptrac:
           value: 'lib/Db/MagicMapper/MagicTableIndexCatalogue[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/MagicTableIndexRun[.]php$'
-        - type: directory
-          value: 'lib/Db/MagicMapper/MagicIndexDeclarations[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/MagicTableIndexer[.]php$'
         - type: directory
@@ -7440,15 +7440,15 @@ deptrac:
         - type: directory
           value: 'lib/Notifications/Controller/Support/GroupAdministration[.]php$'
         - type: directory
+          value: 'lib/Notifications/Controller/Support/NoteAudienceCheck[.]php$'
+        - type: directory
+          value: 'lib/Notifications/Controller/Support/NoteJournalDownload[.]php$'
+        - type: directory
           value: 'lib/Notifications/Controller/Support/NotePath[.]php$'
         - type: directory
           value: 'lib/Notifications/Controller/Support/NoteStep[.]php$'
         - type: directory
           value: 'lib/Notifications/Controller/Support/NoteUpdate[.]php$'
-        - type: directory
-          value: 'lib/Notifications/Controller/Support/NoteAudienceCheck[.]php$'
-        - type: directory
-          value: 'lib/Notifications/Controller/Support/NoteJournalDownload[.]php$'
         - type: directory
           value: 'lib/Notifications/Controller/Support/NotesControllerServices[.]php$'
         - type: directory
