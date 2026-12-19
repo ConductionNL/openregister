@@ -1030,3 +1030,4 @@
 2026-12-19T03:14:58Z cx-8 start
 2026-12-19T03:25:58Z cx-1 start
 2026-12-19T03:26:09Z cx-8 end main-green-decidiq decidiq#3069 gate-7 fixed in code, awaits CI
+2026-12-19T03:27:02Z cx-1 end main-green-learniq nothing codeable (gate-122 full-repo + floor none only); waiting set

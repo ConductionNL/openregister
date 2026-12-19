@@ -1,1 +1,1 @@
-2026-12-18T17:18:19Z .github#1116 (coordinator decision 12:35Z)
+2026-12-19T03:27:02Z waits on .github#1071 (gate-122 full-repo measurement) and the floor component_* 'none' gate defect; main c9d1e95c only red is those two, nothing codeable
