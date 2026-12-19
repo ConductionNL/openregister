@@ -1,1 +1,1 @@
-2026-12-19T13:25:38Z cx-8 thematiq#3611 draft (nav create button as tokens, 0 cascade diffs on 7 sets, vitest green); waits on core-apps + merge
+2026-12-19T14:13:15Z rn-6 thematiq#3615 draft (dialog title + action padding as tokens; vitest 3957 green; gate and core-apps not run here)

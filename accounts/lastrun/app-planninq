@@ -1,1 +1,1 @@
-2026-12-19T13:49:54Z cx-1 green:yes(main CI) scenarios:125->75 on feature/test-coverage (#1681-#1684 merged) perf:0 sig:0
+2026-12-19T14:10:25Z rn-1 coverage: app-metadata scenario linked (planninq#1685 merged), uncovered 75->74
