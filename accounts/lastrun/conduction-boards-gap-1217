@@ -1,1 +1,1 @@
-2026-12-19T15:31:36Z cx-6 portaliq#4737 + thematiq#3618 (7c922daa) READY: outage note button 6->0 flags, table cell padding 1->16 = board; next: ticket title cell, Exporteren, PqCustomer
+2026-12-19T15:44:40Z cx-7 analysis only: ticket title cell = subtle select button in CollectionTable.vue; plan in lane notes
