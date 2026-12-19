@@ -25401,3 +25401,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T23:33:50Z ovf-n1 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01CX6T9QaifAQHgqZ2KmDQzm 'cloud lane ovf-n1 :33'; no leases, nothing unpushed, no work done; this routine still fires hourly, pause it)
 - 2026-12-19T23:36:01Z or-mod-builder B3 HALTED (13 Dec halt in wave5/BUILDER.md, no WORKER= in routine trig_01PBXdV7DrowjM28CCC2aewS; no leases, nothing unpushed, no work done; routine still fires hourly, pause it) [skip ci]
 - 2026-12-19T23:38:58Z widget-kit-6 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01WiZbyq8irhWJshoswGvLYM; no leases, nothing unpushed, no work done; routine still fires hourly, pause it)
+- 2026-12-19T23:39Z or-unit-U09 size-other HALTED: no WORKER= in routine prompt (HALT 13 Dec 2026, trig_01YDJe53VtqZJBvSQukEPSLh); no unpushed work, no leases held [skip ci]
