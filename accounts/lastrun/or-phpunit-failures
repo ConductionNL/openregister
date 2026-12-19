@@ -1,1 +1,1 @@
-2026-12-19T02:23:40Z rc-7 #16419 merged 23:15Z but no PHPUnit leg ran on main since (push run 50412722815 cancelled, shards skipped, aggregator 'PHPUnit shards' red on 0 of 4 shards); not dispatching a duplicate, reading PR run 50430638938 next
+2026-12-19T04:24:43Z cx-7 no PHPUnit leg ran: quality.yml phpunit if: needs php-quality != failure, phpmd red; NOTE in queue
