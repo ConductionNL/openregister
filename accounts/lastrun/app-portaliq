@@ -1,1 +1,1 @@
-2026-12-19T13:18:03Z rc-6 app-portaliq: PR portaliq#4729 86 scenarios tagged covered by green tests (1597->1499 untagged); main green; perf/sig not started
+2026-12-19T13:46:49Z rc-2 app-portaliq: portaliq#4730 main-green fixes (gate-122 + schema-l10n); +22 scenarios tagged on #4729 branch

@@ -1,1 +1,1 @@
-2026-12-19T12:56:44Z rn-3 PR1680 4 classes + 4 scenarios; main reds are OR/NC32-33 and newman budgets
+2026-12-19T13:49:54Z cx-1 green:yes(main CI) scenarios:125->75 on feature/test-coverage (#1681-#1684 merged) perf:0 sig:0

@@ -12,3 +12,12 @@
 - Left open on purpose: inbound-mail-filters bezwaar/melding/blocked-sender (tests assert the verdict only), termijn-binding 'objection in time' (test does not assert 'not archived'), pipelinq-consumption UI scenarios (Playwright).
 - Remaining untested lib classes are almost all data bags or Kernel/Contracts interfaces (no logic): not worth a test each.
 - Main 'Case definition packages' re-run (run 50468434473 attempt 2) still in progress at 2026-12-19T12:50:11Z.
+
+## 2026-12-19T13:48:04Z rc-8
+- Goal 1: main bcb1cbac 'Case definition packages' re-run is now success; remaining main reds are the Hydra gates fixed by dossiq#10034 (non-draft, mergeable_state blocked = waiting on the merge routine). 'Mirror to Codeberg' fails on every main push (Codeberg is retired; not a code red).
+- Goal 2: dossiq#10043 (feature/cov-unit-dossiq-traits-1219, head 1c62f4f8): +244 scenarios linked '@e2e exclude covered by <test> (phpunit)' across 60+ specs, every linked test run green here (status-transition-engine 22, werkvoorraad 13, federated 9, Woo publication 8, email matching 7, case-management 7, setup 6, case-types 6, portal-contribution 15, and a long tail).
+- Method (fast): /tmp matcher = word-overlap (Jaccard >= 0.5) between open scenario titles and test method names; then read THEN lines vs the test's asserts, link only when the asserts cover the Then. CAREFUL: many test method names exist in several files (testADryRunWritesNothing x6, testASecondRunCreatesNothing x3): always link the file the match came from, never 'grep | head -1'.
+- The gate (check_e2e_coverage.py) accepts '@e2e exclude' anywhere in the scenario block, so ~170 '- @e2e ...' lines at the end of blocks already count; do not move them.
+- Left open on purpose: CaseTypeRightsEnforcedAccessTest scenarios (case-types 'an intaker...', 'an inspector...') and AskPersonHeartbeatRecoveryTest scenarios (case-flow-human-steps): those tests need a sibling ../openregister with vendor/ (or a Nextcloud server tree) and skip/fail without it, so they were not run green here.
+- (rc-8, 2026-12-19T13:51:03Z) dossiq#10043 MERGED into feature/test-coverage by rc-8 (merge commit). Next batch on a fresh branch from feature/test-coverage.
+- NEXT: lower the matcher threshold to 0.35-0.45 for the remaining candidates (about 120 more pairs), then Playwright for the BROWSER ones; after #10043 merges into feature/test-coverage, open the next batch on a fresh branch.
