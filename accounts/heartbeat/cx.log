@@ -1564,3 +1564,4 @@
 - 2026-12-19T18:12:51Z cx-2 run-end 42m reason:other: two lanes worked (thematiq-css-consolidation #3628 draft, app-openregister #16472); 42 min used, nothing left that fits the remaining minutes lanes:thematiq-css-consolidation,app-openregister
 2026-12-19T18:14:20Z cx-5 end app-decidiq green:yes scenarios:covered 1117->1068 perf:0 sig:0
 - 2026-12-19T18:14:20Z cx-5 run-end 20m reason:other: decidiq server-side coverage candidates used up (rest is UI/spec drift); context large after 49 marks lanes:app-decidiq
+2026-12-19T18:14:57Z cx-8 start
