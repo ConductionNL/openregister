@@ -25092,3 +25092,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T19:19:11Z dossiq-n1 HALTED (13 Dec halt still at top of APP-LANE-START.md, routine trig_013MPTMo3rJXhBWBFGYVJN57 'cloud lane dossiq-n1 :18' has no WORKER=; no leases held, nothing unpushed, no work done; routine still fires hourly, pause it)
 - 2026-12-19T19:20Z or-unit-U02 HALTED: no WORKER= in routine prompt; no unpushed work, no leases held [skip ci]
 - 2026-12-19T19:22:29Z app-integriq (pool cx-5) NOTE integriq: IdpBrokerController::exchange logs nothing on a refused (e.g. second) code redemption; digid-eherkenning spec says it is audit-logged. Lib fix to main for the next owner (details in accounts/app-state/integriq.md).
+- 2026-12-19T19:23:32Z cov-unit-n2 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01GakYL4xp8rjTEsode3ePxe; no leases, nothing unpushed, no new work; pause this routine)
