@@ -25269,3 +25269,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T22:16:14Z or-mod-builder B1 HALTED (no WORKER= in routine prompt; nothing unpushed, no lease held) [skip ci]
 - 2026-12-19T22:16:59Z merge-n1 HALTED (fourteenth: 13 Dec halt still at top of APP-LANE-START.md, routine trig_01DkcrsxL6z1t9snYJfrfcBt has no WORKER=; nothing unpushed, no leases held, no work done; routine still fires hourly, pause it)
 - 2026-12-19T22:18:22Z perf-hermiq (pool cx-6) READY hermiq#2481 agent leaf Vue+components to an async chunk (every page 296 KB -> 46 KB)
+- 2026-12-19T22:18:44Z dossiq-n1 HALTED (13 Dec halt still at top of APP-LANE-START.md and LANES.md; routine trig_013MPTMo3rJXhBWBFGYVJN57 has no WORKER=; no leases held, nothing unpushed, no work done; routine still fires hourly, pause it)
