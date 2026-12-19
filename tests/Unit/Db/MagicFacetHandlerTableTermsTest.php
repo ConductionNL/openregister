@@ -223,6 +223,9 @@ class MagicFacetHandlerTableTermsTest extends TestCase {
 	 * lens, @self filters, object filters and the search term, with UUID
 	 * buckets named in one lookup and the NULL group as the missing bucket.
 	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-facet-counts-exclude-deleted-objects
+	 * @e2e deletion-audit-trail::facet-counts-exclude-deleted-objects
+	 *
 	 * @return void
 	 */
 	public function testAnObjectFieldFacetBuildsItsOwnFilteredQuery(): void {

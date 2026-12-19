@@ -442,6 +442,7 @@ All normal object queries (list, search, faceted search) MUST exclude soft-delet
 - **GIVEN** 5 objects with status `afgehandeld`, 2 of which are soft-deleted
 - **WHEN** faceted search returns aggregation counts
 - **THEN** the count for `afgehandeld` MUST be 3 (not 5)
+- @e2e exclude covered by tests/Unit/Db/MagicFacetHandlerTableTermsTest.php::testAnObjectFieldFacetBuildsItsOwnFilteredQuery (phpunit)
 
 #### Scenario: Count queries exclude deleted objects
 @e2e exclude a PHP service call (MagicMapper::countAll() excluding soft-deleted objects) with no screen of its own; asserted by PHPUnit
