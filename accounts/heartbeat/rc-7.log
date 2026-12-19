@@ -9,3 +9,6 @@
 2026-12-19T22:09:58Z rc-7 end coordinator decided 3 (buildiq QUESTION, humaniq seed, dossiq drift)
 2026-12-19T22:12:10Z rc-7 end perf-dossiq items 10/48 PR none (closed as met in code/merged/superseded)
 - 2026-12-19T22:12:10Z rc-7 run-end 2m (sandbox clock; tool calls were slow, real time longer) reason:other: coordinator done, perf-dossiq left only nextcloud-vue/OpenRegister levers or stack re-measures; stopping before a stack build would overrun lanes:coordinator,perf-dossiq
+2026-12-19T22:16:41Z rc-7 end perf-larpinq items 1/1 PR 1402
+2026-12-19T22:28:06Z rc-7 end perf-keepiq items 1/1 PR 2343
+- 2026-12-19T22:28:06Z rc-7 run-end 18m (sandbox clock; corrects the earlier run-end line, which was written mid-run) reason:context-full lanes:coordinator,perf-dossiq,perf-larpinq,perf-keepiq

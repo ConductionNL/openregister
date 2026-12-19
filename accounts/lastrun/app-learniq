@@ -1,1 +1,1 @@
-2026-12-19T21:32:28Z rn-8 app-learniq: #3502 +22 scenarios linked (uncovered 515->493), main green
+2026-12-19T22:24:02Z dd-6 app-learniq: learniq#3503 lesson-note tenant fix (main, non-draft); #3502 +37 scenarios (493->456), head 4fac807a
