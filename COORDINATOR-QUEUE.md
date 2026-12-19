@@ -25148,3 +25148,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T20:01:36Z hub-jira-worklogs-humaniq-1219 (pool cx-8) READY jira-migration#1 full sandbox load 38,369/38,369 entries, hours to 0.01 h, validate passes
 - 2026-12-19T20:01:36Z cx-8 run-end 48m reason:other: lane goal reached (load proven, PR ready) at 48 min, past the 45-minute mark lanes:hub-jira-worklogs-humaniq-1219
 - 2026-12-19T20:03:05Z or-unit-U06 size-service: HALTED (13 Dec halt, no WORKER= in routine trig_015zjJUCVoFBvsjfj5UQJSQK; no unpushed work, no leases held; routine paused by this run) [skip ci]
+- 2026-12-19T20:06:11Z or-mod-builder HALTED (13 Dec halt in wave5/BUILDER.md, no WORKER= in routine trig_013kYdrwxGQ23Ce2AC7Jcuja; no leases held, nothing unpushed, no work started; hourly repeat, consider pausing it) [skip ci]
