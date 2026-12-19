@@ -28,3 +28,7 @@
 - 2026-12-19T20:39:41Z rc-7 run-end 30m reason:other: earlier run-end lines were written too early (time miscounted); stopping now with context large after stack setup and 4 scenarios; next small unit (request-form client half) recorded in app-state lanes:app-pipelinq
 2026-12-19T20:45:22Z rc-8 end app-keepiq green:yes scenarios:covered 409->316 uncovered perf:0 sig:0
 - 2026-12-19T20:45:22Z rc-8 run-end 30m reason:context-full lanes:app-keepiq
+2026-12-19T20:49:38Z rc-4 start
+2026-12-19T20:52:59Z rc-4 lane app-opencatalogi released
+- 2026-12-19T20:53:40Z rc-4 run-end 4m(sandbox clock; wall time unclear) reason:context-full lanes:app-opencatalogi
+2026-12-19T20:53:40Z rc-4 end app-opencatalogi green:yes scenarios:unchanged perf:0 sig:+13 method splits on #3803

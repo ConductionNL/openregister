@@ -53,3 +53,9 @@
 
 2026-12-19T20:01:46Z rn-4 (sonnet) app-integriq short run
 - Goal 1: integriq#4919 (feature/fix-idp-exchange-audit-log-20261219 -> main, non-draft): IdpBrokerController::exchange now audit-logs a refused redemption (consumer + reason, never the code); test mutation-checked; digid-eherkenning scenario 'Envelope code is redeemed exactly once' linked. Open: #4917 #4918 (to feature/test-coverage), #4888 #4884 (main), #4915/#4916 hub PRs. Goals 3/4 not started.
+
+## 2026-12-19T20:47Z cx-1 (opus) app-integriq run
+- Goal 1: main aa8842bb: last completed CI (5ddb45a1, 19:44Z) success; newest CI queued. No open PR CONFLICTING (#4919 #4888 #4884 blocked = review only; #4917/#4918 clean).
+- Goal 2 scenarios: pushed 6 commits onto integriq#4918 (feature/cov-integriq-cx5-20261219, also merged #4917's branch in): 25 more scenarios, gate-19 uncovered 896 -> 871. rule-pipeline 6 (new pipeline-level tests via runRulePipeline, which now takes `timing` and `logger` options; buildServiceForTraceTests uses $this->approvalService), endpoint-runtime 12 (EndpointTargetResolverTest +3; routing links), synchronization-engine 2, source-management 5. All mutation-checked; full tests/Unit 14216 OK.
+- Spec gaps (do not link, code disagrees): rule exception 500 body (fixed sentence), 409 endpoint names (ADR-050), simple POST/PUT fast path (writes no longer take it), execution-trace 7d/1d retention (code 30d), uncaught-rule trace error object (finalizeTrace gets no error on the 500 path).
+- Link helper: /tmp scratch link.py inserts `- @e2e exclude covered by ...` as the last line of a scenario block, stopping at `#` and `**Notes:**`.
