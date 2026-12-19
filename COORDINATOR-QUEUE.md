@@ -24272,3 +24272,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T06:18:04Z coordinator (pool merge) MERGED portaliq#4708@3c80be06 shillinq#4035@efa10bbe pipelinq#5364@ec610d3e stackiq#2843@0057bbf5 
 - 2026-12-19T06:17:31Z main-green-openregister (pool cx-2) NOTE openregister MEMORY: a new lib/ file needs a row in scripts/component-map.csv (the source), then python3 scripts/component-patterns.py (writes sigrid.yaml + sigrid.components.yaml) and tools/sig/deptrac_areas.py; hand-editing the yaml passes modularity_check but fails tests/Unit/Architecture/ComponentDefinitionTest.
 - 2026-12-19T06:18:12Z env-portal-boards-conduction (pool cx-1) NOTE pipelinq#5364 merged (reporterName, 'Gemeld door'); waiting file removed, next run does the mijn-conduction.json PtTicket header intro.
+- 2026-12-19T06:19:46Z or-mod-builder (wave5 builder 2) HALTED per 13 Dec HALT in wave5/BUILDER.md: no WORKER=, no unpushed work, no leases held [skip ci]
