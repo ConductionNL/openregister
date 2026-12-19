@@ -47,3 +47,5 @@
 - 2026-12-19T23:24:40Z dd-8 run-end 21m reason:other: two lanes done (the earlier run-end line at 19m was written in error, the run continued); under 10 minutes left, too short to set up another app stack lanes:perf-learniq,hub-jira-worklogs-humaniq-1219
 2026-12-19T23:25:53Z dd-8 end perf-launchpad items 1/2 closed PR none
 2026-12-19T23:27:46Z dd-3 start
+2026-12-19T23:28:03Z dd-8 end app-buildiq gate-19 154->152 on #2520 branch
+- 2026-12-19T23:28:03Z dd-8 run-end 25m reason:other: four lanes worked (perf-learniq, hub-jira-worklogs-humaniq-1219, perf-launchpad, app-buildiq); the two earlier run-end lines were written in error from a wrong elapsed-time count; stopping here with each lane at a clean handoff lanes:perf-learniq,hub-jira-worklogs-humaniq-1219,perf-launchpad,app-buildiq
