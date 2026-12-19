@@ -770,3 +770,4 @@
 2026-12-19T05:55:44Z rc-5 start
 2026-12-19T06:08:55Z rc-7 start
 2026-12-19T06:08:38Z rc-5 end cov-pw-learniq 2 scenarios example-sets refused answers, merged
+2026-12-19T06:09:31Z rc-5 end cov-pw-learniq-2 no UI-coverable scenario left on plain stack
