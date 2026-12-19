@@ -1,1 +1,1 @@
-2026-12-19T14:13:15Z rn-6 thematiq#3615 draft (dialog title + action padding as tokens; vitest 3957 green; gate and core-apps not run here)
+2026-12-19T14:30:44Z rn-7 thematiq#3615 gate+vitest green, golden re-recorded, waits on laptop core-apps

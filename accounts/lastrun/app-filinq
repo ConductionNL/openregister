@@ -1,1 +1,1 @@
-2026-12-19T13:43:13Z rc-7 coverage: #2950 #2951 merged into feature/test-coverage, gate-19 uncovered 716->710
+2026-12-19T14:32:00Z rn-4 coverage: filinq uncovered 710->645, #2952-#2957 merged into feature/test-coverage; main green at 1ea217c1; perf and sig not started

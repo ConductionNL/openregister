@@ -1,1 +1,1 @@
-2026-12-19T13:50:01Z cx-8 green: #3095 gate-7/46 fixed (+a7c7ad1 phpcs wrap by another worker), CI pending; coverage #3098 merged (MotionSubmissionService, last untested class); perf not started
+2026-12-19T14:33:47Z rc-7 coverage: 1379->1328 uncovered via #3099-#3102 (merged to feature/test-coverage); main green after #3095 merge
