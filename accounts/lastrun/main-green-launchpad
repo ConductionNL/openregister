@@ -1,1 +1,1 @@
-2026-12-19T03:35:47Z cx-2 main-green-launchpad: main 20ff65f red only on component_* none; verified locally that .github#1116 turns floor PASS (overall 4.45); nothing codeable
+2026-12-19T05:41:08Z cx-3 main-green-launchpad: main 1e52e80 still red only on floor (component_* none) and excluded gate-122; waits .github#1116
