@@ -1569,6 +1569,7 @@ A reference is unresolved when it had something to resolve (a filled foreign key
 - **GIVEN** a selection whose values would change
 - **WHEN** it is posted with `dryRun`
 - **THEN** the counts are returned and no object's `updated` moves
+- @e2e exclude covered by tests/Unit/Service/Calculation/CalculationRematerialiserRecomputeQueuedDirectTest.php::testADryRunCountsAndWritesNothing (phpunit)
 
 #### Scenario: the command and the endpoint agree
 @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job

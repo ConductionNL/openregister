@@ -399,6 +399,8 @@ class SettingsServiceTest extends TestCase {
 
 	/**
 	 * Test updating retention settings
+	 *
+	 * @spec openspec/specs/retention-management/spec.md#requirement-retention-configuration-and-rebase-administration-api
 	 */
 	public function testUpdateRetentionSettingsOnly(): void {
 		$retentionData = ['enabled' => true, 'days' => 730];
@@ -843,6 +845,8 @@ class SettingsServiceTest extends TestCase {
 
 	/**
 	 * Test updateOrganisationSettingsOnly delegates to configurationSettingsHandler
+	 *
+	 * @spec openspec/specs/tenant-lifecycle/spec.md#requirement-organisation-and-multitenancy-configuration-api
 	 */
 	public function testUpdateOrganisationSettingsOnly(): void {
 		$data = ['organisation' => ['default_organisation' => 'uuid-2']];

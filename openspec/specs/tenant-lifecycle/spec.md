@@ -199,6 +199,7 @@ provides `getOrganisationSettings`/`updateOrganisationSettings` (delegating to
 - **GIVEN** an admin posts updated organisation defaults
 - **WHEN** `updateOrganisationSettings` runs
 - **THEN** it MUST persist them via `SettingsService::updateOrganisationSettingsOnly()` and return the result
+- @e2e exclude covered by tests/Unit/Service/SettingsServiceTest.php::testUpdateOrganisationSettingsOnly (phpunit)
 
 ### Requirement: OrganisationService MUST resolve per-user organisation membership and active context
 

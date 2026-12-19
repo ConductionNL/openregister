@@ -155,6 +155,7 @@ When a refresh is rejected by the provider with the OAuth2 error `invalid_grant`
 - **WHEN** a refresh fails with a network timeout or an HTTP 503
 - **THEN** the credential keeps its `active` status
 - **AND** the failure is reported to the caller as an upstream failure
+- @e2e exclude covered by tests/Unit/Service/Credential/OAuth2RefreshServiceTest.php::testATransientFailureDoesNotRelink (phpunit)
 
 #### Scenario: No token value reaches the notification or the event
 

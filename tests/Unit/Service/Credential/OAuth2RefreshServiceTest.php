@@ -319,6 +319,9 @@ class OAuth2RefreshServiceTest extends TestCase {
 		}
 	}
 
+	/**
+	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-an-invalid-grant-moves-the-credential-to-relink-needed-and-fails-closed
+	 */
 	public function testATransientFailureDoesNotRelink(): void {
 		$this->vault['cred-1'] = $this->tokenSetJson(expiresIn: 10);
 		$service = $this->makeService(throwOnExchange: new RuntimeException('connection timed out'));

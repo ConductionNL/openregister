@@ -353,6 +353,7 @@ them.
 - **GIVEN** an admin posts updated retention values
 - **WHEN** `updateRetentionSettings` runs
 - **THEN** it MUST persist them via `SettingsService::updateRetentionSettingsOnly()` and return the result
+- @e2e exclude covered by tests/Unit/Service/SettingsServiceTest.php::testUpdateRetentionSettingsOnly (phpunit)
 
 #### Scenario: Rebase recalculates deletion times
 @e2e exclude a PHP controller call (SettingsController::rebase delegates to SettingsService::rebase and maps failure to HTTP 500) with no screen of its own; asserted by PHPUnit
