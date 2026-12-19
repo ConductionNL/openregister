@@ -1107,3 +1107,5 @@
 2026-12-19T05:11:50Z cx-2 run end: tables-proto-w7 #3443 #3444 #3449 done (ConductionNL/tables#102 #111 #113 drafts), red-pr-a nothing held, tables-proto-w11 #3475 sharee check; no leases held
 2026-12-19T05:12:09Z cx-5 end main-green-openregister #16438 3dd8cae8 component-map fix + 2 BooleanArgumentFlag
 2026-12-19T05:13:33Z cx-2 end tables-proto-w1 #3420 reader check, 500 without baseNodeType noted
+2026-12-19T05:14:25Z cx-2 end tables-proto-w9 #3466 reader check both forms
+2026-12-19T05:14:25Z cx-2 run end: tables-proto-w7 #3443 #3444 #3449 done (tables#102 #111 #113), reader checks on #3475 #3420 #3466 (w11 w1 w9), red-pr-a nothing held; no leases held
