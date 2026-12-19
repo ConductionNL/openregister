@@ -24867,3 +24867,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T15:47Z or-mod-builder B4 HALTED: no WORKER= in routine prompt; no unpushed work, no leases held [skip ci]
 - 2026-12-19T15:49:11Z cov-pw-n4 HALTED (13 Dec halt still in APP-LANE-START.md and LANES.md, no WORKER= in routine trig_019vr6VKKbctszZzt9f4VDKx; released stale lease cov-pw-pipelinq-request-management (run 10, expired 12 Dec 20:50Z); nothing unpushed, no new work; routine still fires hourly, pause it)
 - 2026-12-19T15:50:45Z conduction-boards-gap-1217 (pool cx-7) READY thematiq#3618 616397e (supersedes 3ebbcc2: PHPUnit shard 3 red on ca0aae8, ShellCatalogueTest stale after the main merge + 7c922da; catalogue regenerated, ShellCatalogue/Golden/TokenSetVocabulary 70 tests OK locally)
+- 2026-12-19T15:50:32Z cov-unit-n3 HALTED (13 Dec halt, no WORKER=; no leases, nothing unpushed; paused own routine trig_01QWZvDi4eZ2Qvq5ofKjrzBh)
