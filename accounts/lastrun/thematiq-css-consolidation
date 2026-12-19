@@ -1,1 +1,1 @@
-2026-12-19T11:21:54Z cx-4 #3603 merged; forms slice (field focus) planned with trap noted, not started on a branch; see app-lanes/log/thematiq-css-consolidation.md
+2026-12-19T11:49:54Z rn-8 #3607 field focus upstreamed to nldesign element-overrides behind --thematiq-field-focus-outside (conduction-new opts in), 7 sets identical
