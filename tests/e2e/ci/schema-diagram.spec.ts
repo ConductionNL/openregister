@@ -15,6 +15,11 @@ import type { APIRequestContext, Page } from '@playwright/test'
  *   2.3  the table of the same links passes an axe check
  *   2.4  the download is an SVG document
  *
+ * Clicking a schema's box opens that schema's page too.
+ *
+ * @e2e schema-diagram::an-administrator-opens-a-schema-from-the-diagram
+ * @e2e schema-diagram::the-diagram-downloads-as-svg
+ *
  * HERMETIC. It creates its own register and schemas and removes them; the
  * per-user layout it writes is keyed by that register and goes with it.
  */
@@ -168,6 +173,17 @@ test.describe('a register model as a diagram', () => {
 		// 2.1: following the linked schema opens it.
 		await row.getByRole('link', { name: PERSON }).click()
 		await expect(page).toHaveURL(new RegExp(`/schemas/${personId}$`))
+	})
+
+	test("clicking a schema's box opens that schema", async ({ page }) => {
+		await openDiagram(page, registerId)
+
+		const canvas = page.locator('[data-testid="register-model-diagram"]')
+		await canvas.locator('.vue-flow__node', { hasText: PERSON }).click()
+		await expect(
+			page,
+			'clicking the box did not open the schema page',
+		).toHaveURL(new RegExp(`/schemas/${personId}$`), { timeout: 15_000 })
 	})
 
 	test('a moved box stays where it was left after a reload', async ({ page }) => {
