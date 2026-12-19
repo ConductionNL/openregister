@@ -24996,3 +24996,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T17:38:35Z cx-8 NOTE MEMORY: portaliq coverage: many specs name their Playwright file in the scenario (`@e2e tests/e2e/X.spec.ts` or `e2e: \`tests/e2e/X\``), but the gate only counts a `// @e2e <spec>::<slug>` anchor inside the test file. Adding the anchor above a test whose expects assert the Then is cheap coverage. List them by parsing each uncovered scenario's block for tests/e2e paths. Other apps may have the same gap.
 - 2026-12-19T17:38:35Z cx-8 run-end 24m reason:context-full lanes:coordinator,app-portaliq
 - 2026-12-19T17:39:01Z widget-kit-6 HALTED (Reine routine :38 trig_01WiZbyq8irhWJshoswGvLYM, no WORKER=; no leases, nothing unpushed; routine still fires hourly)
+- 2026-12-19T17:42Z or-mod-lander HALTED (no WORKER= in routine prompt; nothing unpushed, no leases held) [skip ci]
