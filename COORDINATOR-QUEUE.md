@@ -24559,3 +24559,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T11:28:01Z integriq-n1 HALTED (Reine routine :27; lane continues in accounts/LANES.tsv pool, accounts/done/integriq-n1 present; no unpushed work, no leases held)
 - 2026-12-19T11:30:15Z or-unit-U13 interfacing: HALTED (HALT 13 Dec in force, no WORKER= in routine trig_01ShqfsvLs1u9EZ5kyPeM8nG; no unpushed work, no leases held; this routine still fires hourly, pause it) [skip ci]
 - 2026-12-19T11:32:01Z live-n1 HALTED (routine trig_01DX9HDH1UZbQ2xC6tx9udDU has no WORKER=; no unpushed work, no leases held; accounts/done/live-n1 exists) [skip ci]
+- 2026-12-19T11:33:21Z or-unit-U03 complexity: HALTED (HALT 13 Dec in force, no WORKER= in routine trig_01K6hysVAEMWn4UwuqRnjC6K; no unpushed work, no leases held; routine paused by its own halted run) [skip ci]
