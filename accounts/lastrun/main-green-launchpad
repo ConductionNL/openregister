@@ -1,1 +1,1 @@
-2026-12-19T09:23:28Z cx-6 launchpad#4496 (non-draft): main's only red after .github#1116 was Hydra gate-46 (first-paint-content-shapes e2e @spec #requirement-req-fps-010 -> full anchor); CI on b9776e2a running
+2026-12-19T09:27:18Z cx-1 main CI b9776e2a red only gate-46 (fixed by launchpad#4496, CI queued); waiting
