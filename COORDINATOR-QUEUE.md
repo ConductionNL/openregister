@@ -25073,3 +25073,6 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T18:53:56Z cov-newman-n1 HALTED (13 Dec halt still in APP-LANE-START.md, no WORKER= in routine trig_01EfjVSVonri7ngGjCmjkfHA; no leases held, nothing unpushed, no new work; 10th hourly repeat today, pause it)
 - 2026-12-19T18:54Z or-unit-U15 HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
 - 2026-12-19T18:56Z or-unit-U05 HALTED: no WORKER= in routine prompt; no unpushed work, no leases held [skip ci]
+- 2026-12-19T18:58Z or-mod-lander HALTED: no WORKER= in routine trig_01Np5iPHrRbcbb9ai7CriQjz; no unpushed work, no leases held [skip ci]
+- 2026-12-19T18:58:49Z hub-pipelinq-conduction-crm-1219 (pool cx-7) READY jira-migration#4 hub-pipelinq-conduction-crm-1219 crm local load verified: historic register import keeps closed states, assignees by instance account, signals objects; 1518/1518 written and read back
+- 2026-12-19T18:58:49Z hub-pipelinq-conduction-crm-1219 (pool cx-7) NOTE MEMORY: to create objects in a non-initial lifecycle state (historic data), POST /api/registers/{id}/import?type=json&schema=<id>&historic=true as an ADMIN (multipart file); bulk save and object API refuse it. Bulk save counts an unchanged object as 0 saved.
