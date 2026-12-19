@@ -1,1 +1,1 @@
-2026-12-18T15:11:39Z jc-5 no new tests: remaining filinq uncovered scenarios not browser-drivable from filinq alone (stack up fine)
+2026-12-19T10:27:39Z rc-1 cov-pw-filinq: measure file stale (16 Dec), previous run found no browser-drivable filinq scenarios; no stack built this run
