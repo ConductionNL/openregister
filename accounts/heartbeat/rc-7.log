@@ -20,3 +20,4 @@
 2026-12-19T23:23:36Z rc-7 end perf-dossiq items 1/9 PR none (875 met in code)
 2026-12-19T23:26:09Z rc-7 end perf-hermiq items 0/1 PR 2481 (base caught up, red inherited check cleared)
 2026-12-19T23:27:16Z rc-7 end perf-stackiq items 0/0 PR none (waits on #2870)
+2026-12-19T23:40:16Z rc-7 end app-humaniq green:not-rechecked scenarios:covered +1 (169->168) perf:0 sig:0
