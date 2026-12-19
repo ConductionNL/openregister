@@ -22,6 +22,7 @@ use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe;
+use OCA\OpenRegister\Db\MagicMapper\MagicIndexDeclarations;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun;
 use OCA\OpenRegister\Db\Schema;
@@ -162,9 +163,9 @@ class MagicTableCompositeIndexTest extends TestCase {
 	public function testEntriesWithoutTwoDefinedPropertiesAreSkipped(): void {
 		$declared = [['postcode', 'straat'], ['postcode'], 'postcode', [['postcode']], ['huisnummer', 'huisletter']];
 
-		$this->assertSame([['huisnummer', 'huisletter']], MagicTableIndexer::compositeIndexColumns($this->schema($declared)));
-		$this->assertSame([], MagicTableIndexer::compositeIndexColumns($this->schema('postcode')));
-		$this->assertSame([], MagicTableIndexer::compositeIndexColumns($this->schema(null)));
+		$this->assertSame([['huisnummer', 'huisletter']], (new MagicIndexDeclarations())->compositeIndexColumns($this->schema($declared)));
+		$this->assertSame([], (new MagicIndexDeclarations())->compositeIndexColumns($this->schema('postcode')));
+		$this->assertSame([], (new MagicIndexDeclarations())->compositeIndexColumns($this->schema(null)));
 	}//end testEntriesWithoutTwoDefinedPropertiesAreSkipped()
 
 	/**

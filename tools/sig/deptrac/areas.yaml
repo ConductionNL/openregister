@@ -1096,6 +1096,8 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/MagicTableIndexRun[.]php$'
         - type: directory
+          value: 'lib/Db/MagicMapper/MagicIndexDeclarations[.]php$'
+        - type: directory
           value: 'lib/Db/MagicMapper/MagicTableIndexer[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/MagicTableIndexesInterface[.]php$'

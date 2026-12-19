@@ -554,6 +554,7 @@ components:
       - ".*/lib/Db/MagicMapper/MagicTableIdentityIndex[.]php"
       - ".*/lib/Db/MagicMapper/MagicTableIndexCatalogue[.]php"
       - ".*/lib/Db/MagicMapper/MagicTableIndexRun[.]php"
+      - ".*/lib/Db/MagicMapper/MagicIndexDeclarations[.]php"
       - ".*/lib/Db/MagicMapper/MagicTableIndexer[.]php"
       - ".*/lib/Db/MagicMapper/MagicTableIndexesInterface[.]php"
       - ".*/lib/Db/MagicMapper/MagicTableLifecycleInterface[.]php"
