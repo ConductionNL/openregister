@@ -1125,6 +1125,20 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 			return [];
 		}
 
+		return $this->actionsFromAnnotation(annotation: $annotation, object: $object);
+	}//end availableActions()
+
+	/**
+	 * The actions a lifecycle annotation offers on an object the caller may read.
+	 *
+	 * @param array<string, mixed> $annotation The schema's lifecycle annotation.
+	 * @param ObjectEntity         $object     The object the actions are asked for.
+	 *
+	 * @return list<array<string, mixed>> The actions, in the shape availableActions() returns.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function actionsFromAnnotation(array $annotation, ObjectEntity $object): array {
 		$field = (string)($annotation['field'] ?? ($annotation['property'] ?? ''));
 		$transitions = (array)($annotation['transitions'] ?? []);
 
@@ -1145,7 +1159,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 		$available = $this->staticActions(transitions: $transitions, currentValue: (string)($data[$field] ?? ''));
 
 		return $this->withEdgeVerdicts(annotation: $annotation, available: $available, object: $data);
-	}//end availableActions()
+	}//end actionsFromAnnotation()
 
 	/**
 	 * Refuse a caller without `read` permission on the object.
