@@ -33,3 +33,5 @@
 - 2026-12-19T20:53:40Z rc-4 run-end 4m(sandbox clock; wall time unclear) reason:context-full lanes:app-opencatalogi
 2026-12-19T20:53:40Z rc-4 end app-opencatalogi green:yes scenarios:unchanged perf:0 sig:+13 method splits on #3803
 2026-12-19T21:26:48Z rc-1 start
+2026-12-19T21:48:54Z rc-1 end app-integriq green:yes scenarios:806->775 perf:0 sig:0
+- 2026-12-19T21:48:54Z rc-1 run-end 27m reason:context-full lanes:app-integriq
