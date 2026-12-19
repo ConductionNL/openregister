@@ -1,1 +1,1 @@
-2026-12-19T20:16:00Z rc-5 sonnet app-learniq: #3501 3 test classes + 10 scenarios linked (570->562)
+2026-12-19T21:03:42Z cx-2 app-learniq: learniq#3502 46 scenarios linked (35 unit-js, 11 phpunit) + hour-plan/timetable-visibility e2e revived, uncovered 562->515; main green

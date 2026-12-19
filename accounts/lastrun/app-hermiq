@@ -1,1 +1,1 @@
-2026-12-19T20:19:55Z rc-3 sonnet hermiq coverage 826->543 scenarios without a running e2e test (PR #2480 branch), main green, 0 reds
+2026-12-19T21:03:43Z cx-3 app-hermiq: #2480 coverage 543->458 (85 scenarios linked, 4 new test files, mutation-checked), unit 7813 green bar 3 known local-only

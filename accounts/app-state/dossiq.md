@@ -87,3 +87,9 @@
 - The same-spec matcher (Jaccard >= 0.3 vs test names, run after merging #10063-#10068 into a scratch branch) is nearly exhausted: the rest assert less than the Then, or the spec says 'normal' where code says 'inSight' (werkvoorraad warning-tier scenarios: spec drift). Left open: bulk document write 'nothing is written', read-only share token 'status unchanged', ai-features 'no similarity scoring' and case-flow 'no flow file wraps runAs' (structural tests, read their Then before linking).
 - Note: HOME is /root, so the Edit tool needs /root/dossiq paths; an Edit under /home/user/dossiq silently writes a stray copy.
 - NEXT: browser scenarios need a stack; or strengthen the left-open tests above.
+
+## 2026-12-19T21:01:52Z rn-4 (sonnet)
+- Goal 1: unchanged. dossiq#10034 and #10067 era state: main still red on Hydra gates only; #10034 non-draft, waiting on the merge routine. Open coverage PRs #10063-#10069 not merged by me.
+- Goal 2: dossiq#10070 (feature/cov-dossiq-1219-rn4 -> feature/test-coverage, non-draft): tenant-billing 'Export sets invoiceRef on success' linked to two PHPUnit tests (mutation-checked: inverting the unbilled filter fails 3 tests).
+- Read and rejected as spec drift (the code is gone or never existed): tenant-lifecycle and tenant-crud-lifecycle (no suspend/terminate/slug in lib/), tenant-billing refund() and retry-with-backoff, vth-workflow-templates SeedVthWorkflowTemplates repair step (class does not exist), bezwaar-decision 'deviates from advice' (the DecisionAdvice service asserts the refusal but not the audit trail or letter). These need a spec-cleanup PR, not tests.
+- NEXT: a spec-drift cleanup (retire or mark the scenarios above) or browser scenarios on a stack. Setup in this sandbox: HOME=/root, ~/dossiq, composer-local without phpstan in json and lock works.

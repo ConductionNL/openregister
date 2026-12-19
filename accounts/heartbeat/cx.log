@@ -1644,3 +1644,11 @@
 2026-12-19T20:46:54Z cx-4 start
 2026-12-19T20:52:22Z cx-8 end app-buildiq green:yes scenarios:covered 1203->1302 (uncovered 310->211, #2520) perf:0 done sig:0 units
 2026-12-19T20:53:03Z cx-6 start
+2026-12-19T20:53:54Z cx-5 start
+2026-12-19T20:54:28Z cx-8 end app-filinq green:yes scenarios:unchanged (5 clean PRs wait for merge) perf:0 sig:0
+2026-12-19T21:03:42Z cx-2 end app-learniq green:yes scenarios:562->515 perf:0 sig:0
+- 2026-12-19T21:03:42Z cx-2 run-end 31m reason:context-full lanes:app-learniq
+2026-12-19T21:03:43Z cx-3 end app-hermiq green:yes scenarios:543->458 perf:0 sig:0
+- 2026-12-19T21:03:43Z cx-3 run-end 24m reason:context-full lanes:app-hermiq
+2026-12-19T21:04:28Z cx-1 end app-integriq green:yes scenarios:896->806 perf:0 sig:0
+- 2026-12-19T21:04:28Z cx-1 run-end 38m reason:other: integriq goal-2 batch pushed (#4918, 90 scenarios); the title-match link list is used up and the rest need new tests or spec decisions, so I closed the batch cleanly at 38m rather than start a new app with a few minutes left lanes:app-integriq
