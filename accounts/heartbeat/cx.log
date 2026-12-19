@@ -1609,3 +1609,5 @@
 2026-12-19T19:28:26Z cx-6 end app-planninq green:yes scenarios:7->6 (behind #1693 draft) perf:0 sig:0
 - 2026-12-19T19:28:58Z cx-6 run-end 36m reason:other: lease released at 35m after the case-bridge probe, then used the rest on the dossiq panel diagnosis; next step needs a fresh run lanes:app-planninq
 2026-12-19T19:32:49+00:00 cx-2 start
+2026-12-19T19:37:39Z cx-7 end app-decidiq green:yes scenarios:covered +44 perf:0 sig:0
+- 2026-12-19T19:37:39Z cx-7 run-end 27m reason:context-full lanes:widget-chrome-1218,app-decidiq
