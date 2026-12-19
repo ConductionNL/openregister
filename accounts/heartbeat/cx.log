@@ -1650,3 +1650,5 @@
 - 2026-12-19T21:03:42Z cx-2 run-end 31m reason:context-full lanes:app-learniq
 2026-12-19T21:03:43Z cx-3 end app-hermiq green:yes scenarios:543->458 perf:0 sig:0
 - 2026-12-19T21:03:43Z cx-3 run-end 24m reason:context-full lanes:app-hermiq
+2026-12-19T21:04:28Z cx-1 end app-integriq green:yes scenarios:896->806 perf:0 sig:0
+- 2026-12-19T21:04:28Z cx-1 run-end 38m reason:other: integriq goal-2 batch pushed (#4918, 90 scenarios); the title-match link list is used up and the rest need new tests or spec decisions, so I closed the batch cleanly at 38m rather than start a new app with a few minutes left lanes:app-integriq
