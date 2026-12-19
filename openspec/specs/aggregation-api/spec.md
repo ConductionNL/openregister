@@ -105,6 +105,7 @@ When the database is none of the above (an engine OpenRegister does not natively
 - **GIVEN** the database is PostgreSQL
 - **WHEN** the client requests a DAY-bucketed series
 - **THEN** the response SHALL include `backend: "postgres"`
+- @e2e exclude SQL dialect output asserted in unit tests, no screen of its own; asserted by phpunit:Service\Aggregation\AggregationRunnerNativeBucketTest::testPostgresPlatformStillEmitsDateTrunc
 
 #### Scenario: MySQL path annotates `backend: "mysql"` and emits DATE_FORMAT
 - **GIVEN** the database is MySQL
@@ -112,6 +113,7 @@ When the database is none of the above (an engine OpenRegister does not natively
 - **THEN** the response SHALL include `backend: "mysql"`
 - **AND** the emitted SQL SHALL contain `DATE_FORMAT` against the bucketed field with the matching format string
 - **AND** the bucket keys SHALL be ISO-8601-UTC strings matching what Postgres would have returned
+- @e2e exclude SQL dialect output asserted in unit tests, no screen of its own; asserted by phpunit:Service\Aggregation\AggregationRunnerNativeBucketTest::testMysqlPlatformEmitsDateFormatWithBackticks
 
 #### Scenario: SQLite path annotates `backend: "sqlite"` and emits strftime
 - **GIVEN** the database is SQLite
@@ -119,12 +121,14 @@ When the database is none of the above (an engine OpenRegister does not natively
 - **THEN** the response SHALL include `backend: "sqlite"`
 - **AND** the emitted SQL SHALL contain `strftime` against the bucketed field with the matching format string
 - **AND** the bucket keys SHALL be ISO-8601-UTC strings matching what Postgres would have returned
+- @e2e exclude SQL dialect output asserted in unit tests, no screen of its own; asserted by phpunit:Service\Aggregation\AggregationRunnerNativeBucketTest::testSqlitePlatformEmitsStrftimeWithDoubleQuotes
 
 #### Scenario: Unrecognised engine falls back to PHP
 - **GIVEN** the database is neither PostgreSQL nor MySQL nor SQLite (i.e. a hypothetical custom backend)
 - **WHEN** the client requests a DAY-bucketed series
 - **THEN** the response SHALL include `backend: "php-fallback"`
 - **AND** the bucket keys SHALL be ISO-8601-UTC strings matching what the native paths would have returned
+- @e2e exclude SQL dialect output asserted in unit tests, no screen of its own; asserted by phpunit:Service\Aggregation\AggregationRunnerNativeBucketTest::testUnknownPlatformFallsBackToPhp
 
 ### Requirement: The aggregation primitive SHALL share a single execution helper across REST and GraphQL
 
