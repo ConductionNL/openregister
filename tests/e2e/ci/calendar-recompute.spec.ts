@@ -128,8 +128,9 @@ test.describe
 						},
 						position: { x: 0, y: 0 },
 					},
+					{ id: 'end', type: 'openregister.end', config: {} },
 				],
-				edges: [],
+				edges: [{ id: 'e1', from: 'ask', to: 'end' }],
 			},
 		})
 		expect(flow.status(), await flow.text()).toBe(201)
