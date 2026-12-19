@@ -235,6 +235,9 @@ class MagicSearchHandlerOrNullModifierTest extends TestCase {
 		$this->assertStringEndsWith(') OR t.title IS NULL)', $captured[0]);
 	}//end testQueryBuilderPathKeepsTheBagsOperatorsAndedInsideTheGroup()
 
+	/**
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-filter-can-also-admit-empty-values-with-ornull
+	 */
 	public function testNeWithoutOrNullKeepsItsMeaning(): void {
 		$this->assertSame(['neq(t.is_final_status,1)'], $this->qbObject(['isFinalStatus' => ['ne' => true]]));
 	}//end testNeWithoutOrNullKeepsItsMeaning()

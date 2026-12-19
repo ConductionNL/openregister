@@ -234,6 +234,9 @@ final class ErasurePreviewServiceTest extends TestCase {
 		self::assertFalse($object->isSoftDeleted());
 	}//end testThePreviewWritesNothing()
 
+	/**
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#requirement-an-erasure-is-previewed-with-counts-before-it-runs-req-dsr-001
+	 */
 	public function testAnUnresolvableHoldIsProtectedNotErased(): void {
 		$service = $this->service(
 			hits: [$this->hit($this->object('zaak-onbekend'))],

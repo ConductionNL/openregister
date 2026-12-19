@@ -40,6 +40,8 @@ final class SearchFieldTermsTest extends TestCase {
 	 * A Dutch field name finds the property.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-query-resolves-field-names-through-the-propertys-own-label-req-sqf-005
 	 */
 	public function testADutchFieldNameFindsTheProperty(): void {
 		$result = (new SearchFieldTerms())->split(search: 'behandelaar:me', properties: $this->properties(), language: 'nl');

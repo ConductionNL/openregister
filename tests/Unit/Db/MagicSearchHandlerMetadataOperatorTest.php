@@ -260,6 +260,8 @@ class MagicSearchHandlerMetadataOperatorTest extends TestCase {
 	 * and a cast error on a timestamp one.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-self-metadata-filters-support-comparison-operators
 	 */
 	public function testANullCheckDoesNotAlsoCompareAgainstTheSentinel(): void {
 		$captured = $this->invokeApply(['owner' => 'IS NOT NULL']);

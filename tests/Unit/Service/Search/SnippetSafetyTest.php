@@ -82,6 +82,9 @@ class SnippetSafetyTest extends TestCase {
 		$this->assertSame(['source' => 'property', 'property' => 'titel', 'text' => '<mark>Omgevingsvergunning</mark> bouwen'], $snippet);
 	}
 
+	/**
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
+	 */
 	public function testAWriteOnlyPropertyIsNeverQuoted(): void {
 		$builder = new SnippetBuilder();
 		$object = ['bsn' => '999990019', 'geheim' => '999990019', 'naam' => 'Jan', 'notitie' => 'bsn 999990019'];

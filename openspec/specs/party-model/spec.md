@@ -19,6 +19,7 @@ only.
 - **GIVEN** an organisation the caller may read but not update
 - **WHEN** the caller gives a person a role on it
 - **THEN** the answer is 403 and the organisation holds no new party
+- @e2e exclude covered by tests/Unit/Controller/PartyControllerTest.php::testAReaderCannotLinkAParty (phpunit)
 
 #### Scenario: a reader cannot unlink a party or replace the primary party
 
@@ -72,6 +73,7 @@ schema does not accept SHALL be refused, naming the kind.
 - **GIVEN** a schema that accepts the role `gemachtigde`
 - **WHEN** two parties are given that role on one object
 - **THEN** reading the object returns both, each with its own period
+- @e2e exclude covered by tests/Unit/Service/Party/PartyRoleServiceTest.php::testTwoGemachtigdenOnOneCase (phpunit)
 
 #### Scenario: an undeclared party kind is refused
 
@@ -104,6 +106,7 @@ that party rather than creating a second party.
 - **GIVEN** a party holding two e-mail addresses
 - **WHEN** mail arrives from the second address
 - **THEN** it is linked to that party and no second party is created
+- @e2e exclude covered by tests/Unit/Service/Party/PartyServiceTest.php::testASecondAddressResolvesToTheSameParty (phpunit)
 
 #### Scenario: an organisation names a parent without a cycle
 
@@ -124,6 +127,7 @@ and the party.
 - **GIVEN** a party carrying an indicator whose effect is refuse publication
 - **WHEN** an object that party holds a role on is published
 - **THEN** the publication is refused and the message names the indicator
+- @e2e exclude covered by tests/Unit/Service/Party/PartyIndicatorGuardTest.php::testAProtectedAddressRefusesPublication (phpunit)
 
 #### Scenario: an indicator reaches every case of that party
 

@@ -149,6 +149,7 @@ hold cannot be resolved SHALL be counted as protected and named.
 - **GIVEN** an object whose retention cannot be resolved
 - **WHEN** the preview runs
 - **THEN** it is counted as protected and named
+- @e2e exclude covered by tests/Unit/Service/Gdpr/Erasure/ErasurePreviewServiceTest.php::testAnUnresolvableHoldIsProtectedNotErased (phpunit)
 
 ### Requirement: An erasure runs from an approved preview through the recorded destruction (REQ-DSR-002)
 
@@ -162,6 +163,7 @@ The audit of the erasure SHALL survive the erasure.
 - **GIVEN** an approved erasure preview
 - **WHEN** it runs
 - **THEN** each destroyed item has a destruction record naming the request
+- @e2e exclude covered by tests/Unit/Service/Gdpr/Erasure/ErasureRunnerTest.php::testOneDestructionPathOneRecord (phpunit)
 
 #### Scenario: an unapproved erasure does not run
 
@@ -257,6 +259,7 @@ audit entry SHALL be altered.
 - **GIVEN** an enrolment whose `learnerId` is `5b1c-aaaa`
 - **WHEN** discovery runs for `5b1c` in `ilike` mode
 - **THEN** that enrolment is not returned through its declared field
+- @e2e exclude covered by tests/Unit/Service/Gdpr/DataSubjectRequestServiceDeclaredFieldsTest.php::testNoFuzzyMatchOnAnId (phpunit)
 
 ### Requirement: Each discovered object records what included it
 
@@ -279,12 +282,14 @@ RBAC, tenant scoping and legal holds SHALL apply to objects found through a decl
 - **WHEN** `erase()` runs for the subject in pseudonymise mode
 - **THEN** the two enrolments without a hold are pseudonymised through the audited write path
 - **AND** the held one is reported as held and left unchanged
+- @e2e exclude covered by tests/Unit/Service/Gdpr/DataSubjectRequestServiceDeclaredFieldsTest.php::testAnErasureReachesRecordsKeyedOnTheId (phpunit)
 
 #### Scenario: a record the handler may not read stays out
 
 - **GIVEN** an enrolment keyed on the subject in an organisation the handler does not belong to
 - **WHEN** the handler requests the subject's data
 - **THEN** that enrolment is not returned
+- @e2e exclude covered by tests/Unit/Service/Gdpr/DataSubjectRequestServiceDeclaredFieldsTest.php::testARecordTheHandlerMayNotReadStaysOut (phpunit)
 
 ### Requirement: Discovery also finds drafts that carry the subject id
 

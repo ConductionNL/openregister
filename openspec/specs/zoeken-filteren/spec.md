@@ -270,6 +270,7 @@ This vocabulary MUST be applied identically on both query paths: the single-tabl
 - **WHEN** the caller filters with `@self[owner]=IS NOT NULL`
 - **THEN** the system MUST emit only `t._owner IS NOT NULL`
 - **AND** it MUST NOT additionally emit `t._owner = 'IS NOT NULL'`, which would match nothing on a text column and raise a cast error on a timestamp column
+- @e2e exclude covered by tests/Unit/Db/MagicSearchHandlerMetadataOperatorTest.php::testANullCheckDoesNotAlsoCompareAgainstTheSentinel (phpunit)
 
 #### Scenario: A camelCase metadata field resolves to its snake_case column
 - **GIVEN** the metadata column `_schema_version`
@@ -953,6 +954,7 @@ properties.
 - **GIVEN** the same objects
 - **WHEN** a caller searches with `isFinalStatus[ne]=true`
 - **THEN** only the object holding `false` is returned
+- @e2e exclude covered by tests/Unit/Db/MagicSearchHandlerOrNullModifierTest.php::testNeWithoutOrNullKeepsItsMeaning (phpunit)
 
 #### Scenario: orNull on a metadata field
 
@@ -1629,6 +1631,7 @@ naming both.
 - **GIVEN** a property `assignee` labelled `behandelaar` in Dutch
 - **WHEN** a user with Dutch active searches `behandelaar:me`
 - **THEN** the filter is applied to `assignee`
+- @e2e exclude covered by tests/Unit/Service/Search/SearchFieldTermsTest.php::testADutchFieldNameFindsTheProperty (phpunit)
 
 #### Scenario: an ambiguous name is refused
 
@@ -1771,6 +1774,7 @@ With `_snippet=true`, each result row SHALL carry `@self.snippet` `{source: "pro
 - **GIVEN** a schema with a write-only property `bsn` that matches the search
 - **WHEN** `_snippet=true` is passed
 - **THEN** no snippet quotes `bsn`
+- @e2e exclude covered by tests/Unit/Service/Search/SnippetSafetyTest.php::testAWriteOnlyPropertyIsNeverQuoted (phpunit)
 
 ### Requirement: Ordering on a string property ignores letter case on every supported database (REQ-CIO-001)
 
