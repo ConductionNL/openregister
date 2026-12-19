@@ -1,1 +1,1 @@
-2026-12-19T03:39:22Z rc-8 portaliq#4704 READY (Volgende update block); next: overview widget block for meters/Apps/contract, aanspreekpunt, switcher
+2026-12-19T03:56:49Z cx-1 portaliq#4704 (still READY) +bdf2f12: Apps card (detail block 'only' option, generic). Next: Apps as grid + summary line (grid render for a lines field), meters (overview block hosting nlOwnUsage), Contract en facturen, aanspreekpunt, tab wrap, PtHeader switcher
