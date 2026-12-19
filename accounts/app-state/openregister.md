@@ -78,3 +78,4 @@ Goal 1 (main green): PR #16472 (feature/fix-image-redaction-jpeg-1219 -> main, N
 
 ## 2026-12-19T18:42:47Z rn-2
 Goal 1: PR #16473 (feature/fix-main-green-openregister-1219-rn2 -> main, non-draft): TextGroups NAN cast and SearchReferenceResolverGoldenTest var_export warnings removed. Remaining Newman warning: opis Helper NAN->bool (vendor, ExactMultipleOfKeywordEdgesTest), needs test-side guard. E2E reds list above untouched.
+- 2026-12-19T19:15:07Z cx-2: #16472 MERGED into main (JPEG burn margin, 2 stale tests/Db, CSV fopen warning). Main still red on phpmd baseline (gates PHPUnit/Newman legs) and 4 Newman PHPUnit warnings (see above).
