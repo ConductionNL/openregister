@@ -75,3 +75,6 @@ Goal 1 (main green): PR #16472 (feature/fix-image-redaction-jpeg-1219 -> main, N
 - Live-NC tests locally: cp -a /opt/nextcloud-35 ~/nc; chown -R root:root ~/nc; php occ maintenance:install --database sqlite; rsync the repo (no .git/node_modules) into ~/nc/apps/openregister (a symlink breaks the bootstrap's __DIR__); occ app:enable openregister; vendor/bin/phpunit -c phpunit-dark.xml <file>. Under sqlite, about 10 Db and 17 Import-integration tests fail on main as well (ON DUPLICATE syntax, facets). CI uses pgsql.
 - E2E reds from cx-4's list are untouched this run.
 - 2026-12-19T18:38:31Z cx-2: #16472 Newman on 2e68bc0da has 0 PHPUnit failures; the job is still red on 4 warnings that main has too: TextGroups.php:109 NAN->string, opis Helper NAN->bool (ExactMultipleOfKeywordEdgesTest), SearchReferenceResolverGoldenTest:183 var_export circular. Next main-green targets.
+
+## 2026-12-19T18:42:47Z rn-2
+Goal 1: PR #16473 (feature/fix-main-green-openregister-1219-rn2 -> main, non-draft): TextGroups NAN cast and SearchReferenceResolverGoldenTest var_export warnings removed. Remaining Newman warning: opis Helper NAN->bool (vendor, ExactMultipleOfKeywordEdgesTest), needs test-side guard. E2E reds list above untouched.
