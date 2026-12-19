@@ -1,3 +1,4 @@
+import { qualityStore } from '../../store/store.js'
 /**
  * The quality pagers ask the store for the next and previous page with the
  * same `({ register, schema }, { limit, offset })` call the first page uses,
@@ -10,7 +11,6 @@
  * @copyright 2026 Conduction B.V.
  */
 import { qualityPaging } from './qualityPaging.js'
-import { qualityStore } from '../../store/store.js'
 
 jest.mock('../../store/store.js', () => ({
 	__esModule: true,
