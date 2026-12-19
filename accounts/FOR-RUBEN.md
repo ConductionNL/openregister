@@ -134,3 +134,8 @@ Two steps of the Passwork → keepiq move need your real Passwork; the lane cann
 
 ## hub-pipelinq-conduction-crm-1219
 - 2026-12-19T16:48:44Z Four mapping questions in jira-migration `10b-crm-mapping.md` (PR jira-migration#2): (1) import all won/lost lead history or only open + won; (2) drop Weight when it equals Value x Chance, or keep it; (3) ISO operational items as pipelinq tickets or a decidesk incident schema; (4) attach the SLA project's tickets to that client's agreement. The lane proceeds with the plan's recommendations meanwhile (full history, Weight in a note, ISO parked, no agreement link).
+
+## hub-eboekhouden-connector-1219
+- **API credential to create (one per administration):** in e-Boekhouden, go to Beheer → Instellingen → API-token, choose the e-Boekhouden API (REST, not "API/SOAP (oud)"), create a token and keep it safe (it is shown once). Enter it only in integriq's connection settings for "eboekhouden", never in chat or a repo. For task 1.2 a separate **test administration** with its own token is ideal: one mutation of each type 1-7, one relation, one invoice.
+- **Parallel-run checklist:** (1) take the opening balance through shillinq's XAF import; (2) link integriq's eboekhouden connection and run a dry-run pull (no posting); approve the dry-run report; (3) pull daily; (4) the reconciliation report per month must read 0.00 difference on every ledger code; investigate every 'changed at source' and 'sign-rule-unverified' line; (5) after two clean month-ends, stop booking in e-Boekhouden and revoke the API token there.
+- Drafts: integriq#4915 (spec + read-only client/mapping), shillinq#4059 (spec).

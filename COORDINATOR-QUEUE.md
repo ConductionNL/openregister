@@ -24937,3 +24937,5 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T16:48:28Z or-mod-builder-4 HALTED (13 Dec halt, no WORKER= in routine trig_01RSzAUmzGmXPN7rjmYfbmP1; no leases held, nothing unpushed, no new work) [skip ci]
 - 2026-12-19T16:49:05Z cov-pw-n4 HALTED (13 Dec halt still in force, no WORKER= in routine trig_019vr6VKKbctszZzt9f4VDKx; no leases held, nothing unpushed, no new work; repeat, routine still fires hourly, pause it)
 - 2026-12-19T16:48:44Z hub-pipelinq-conduction-crm-1219 (pool rn-7) READY jira-migration#2 hub-pipelinq-conduction-crm-1219 10b CRM mapping (AQ to lead, BEHEER/BKISS to ticket), questions in FOR-RUBEN
+- 2026-12-19T16:50:01Z hub-eboekhouden-connector-1219 (pool cx-2) DRAFT integriq#4915 accounting-source-eboekhouden: spec + read-only e-Boekhouden client/mapping with fixtures (13 tests green); stays draft until 1.2 (recorded answers, needs Ruben's test token)
+- 2026-12-19T16:50:01Z hub-eboekhouden-connector-1219 (pool cx-2) DRAFT shillinq#4059 accounting-source-import: spec only (batch from an accounting source, idempotent re-pull, reconciliation)
