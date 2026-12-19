@@ -112,7 +112,7 @@ final class EntityRelationAnonymisedReadGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testBasesAreEqual(): void {
-		$equal = new ReflectionMethod(EntityRelationMapper::class, 'basesAreEqual');
+		$equal = new ReflectionMethod(\OCA\OpenRegister\Db\DecisionMetadataRules::class, 'basesAreEqual');
 		$cases = [
 			[null, null, true],
 			[null, [], false],
@@ -128,7 +128,7 @@ final class EntityRelationAnonymisedReadGoldenTest extends TestCase {
 			[['a', 'B'], ['b', 'A'], false],
 		];
 		foreach ($cases as $i => [$a, $b, $expected]) {
-			$this->assertSame($expected, $equal->invoke(null, $a, $b), 'case ' . $i);
+			$this->assertSame($expected, $equal->invoke(new \OCA\OpenRegister\Db\DecisionMetadataRules(), $a, $b), 'case ' . $i);
 		}
 	}//end testBasesAreEqual()
 

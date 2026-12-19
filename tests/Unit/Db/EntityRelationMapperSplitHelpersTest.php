@@ -36,8 +36,9 @@ class EntityRelationMapperSplitHelpersTest extends TestCase
 	 * @return mixed The result.
 	 */
 	private static function call(string $name, array $args): mixed {
-		$method = new ReflectionMethod(EntityRelationMapper::class, $name);
-		return $method->invoke(null, ...$args);
+		$owner = $name === 'applyExplicitDecision' ? \OCA\OpenRegister\Db\DecisionMetadataRules::class : EntityRelationMapper::class;
+		$method = new ReflectionMethod($owner, $name);
+		return $method->invoke($owner === EntityRelationMapper::class ? null : new \OCA\OpenRegister\Db\DecisionMetadataRules(), ...$args);
 	}//end call()
 
 	/**

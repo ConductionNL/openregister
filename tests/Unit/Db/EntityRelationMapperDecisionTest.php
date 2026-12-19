@@ -44,14 +44,14 @@ class EntityRelationMapperDecisionTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDecisionVocabularyRoundTrips(): void {
-		$skipOf     = new ReflectionMethod(EntityRelationMapper::class, 'skipOf');
-		$decisionOf = new ReflectionMethod(EntityRelationMapper::class, 'decisionOf');
+		$skipOf     = new ReflectionMethod(\OCA\OpenRegister\Db\DecisionMetadataRules::class, 'skipOf');
+		$decisionOf = new ReflectionMethod(\OCA\OpenRegister\Db\DecisionMetadataRules::class, 'decisionOf');
 
-		$this->assertTrue($skipOf->invoke(null, EntityRelation::DECISION_RELEASE));
-		$this->assertFalse($skipOf->invoke(null, EntityRelation::DECISION_REDACT));
-		$this->assertNull($skipOf->invoke(null, 'undecided'));
-		$this->assertSame(EntityRelation::DECISION_RELEASE, $decisionOf->invoke(null, true));
-		$this->assertSame(EntityRelation::DECISION_REDACT, $decisionOf->invoke(null, false));
+		$this->assertTrue($skipOf->invoke(new \OCA\OpenRegister\Db\DecisionMetadataRules(), EntityRelation::DECISION_RELEASE));
+		$this->assertFalse($skipOf->invoke(new \OCA\OpenRegister\Db\DecisionMetadataRules(), EntityRelation::DECISION_REDACT));
+		$this->assertNull($skipOf->invoke(new \OCA\OpenRegister\Db\DecisionMetadataRules(), 'undecided'));
+		$this->assertSame(EntityRelation::DECISION_RELEASE, $decisionOf->invoke(new \OCA\OpenRegister\Db\DecisionMetadataRules(), true));
+		$this->assertSame(EntityRelation::DECISION_REDACT, $decisionOf->invoke(new \OCA\OpenRegister\Db\DecisionMetadataRules(), false));
 	}//end testTheDecisionVocabularyRoundTrips()
 
 	/**

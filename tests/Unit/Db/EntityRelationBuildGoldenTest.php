@@ -70,7 +70,7 @@ class EntityRelationBuildGoldenTest extends TestCase {
 			logger: $this->createMock(LoggerInterface::class)
 		);
 		$before = new DateTime();
-		$relation = (new \ReflectionMethod($mapper, 'buildRelationFromRow'))->invoke($mapper, $row);
+		$relation = (new \OCA\OpenRegister\Db\EntityRelationRows())->relationFromRow($row);
 
 		$data = $relation->jsonSerialize();
 		$createdAt = $relation->getCreatedAt();
