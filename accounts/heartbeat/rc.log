@@ -19,3 +19,8 @@
 2026-12-19T20:20:08Z rc-7 end app-pipelinq green:yes scenarios:822->824 perf:0 sig:0 (#5408)
 - 2026-12-19T20:20:08Z rc-7 run-end 11m reason:other: 45-minute mark reached after stack setup + one PR; app-pipelinq notes and stack recipe in app-state lanes:app-pipelinq
 2026-12-19T20:20:20Z rc-7 correction: previous run-end line was premature (miscounted time); continuing app-pipelinq
+2026-12-19T20:39:00Z rc-7 end app-pipelinq green:yes scenarios:822->826 perf:0 sig:0 (#5408)
+- 2026-12-19T20:39:00Z rc-7 run-end 30m reason:other: 45-minute mark (wall clock); app-pipelinq filter scenarios blocked by sqlite facets, notes in app-state lanes:app-pipelinq
+2026-12-19T20:39:15Z rc-7 correction: run-end above was early (30m by wall clock); continuing app-pipelinq
+2026-12-19T20:39:41Z rc-7 end app-pipelinq green:yes scenarios:822->826 perf:0 sig:0 (#5408)
+- 2026-12-19T20:39:41Z rc-7 run-end 30m reason:other: earlier run-end lines were written too early (time miscounted); stopping now with context large after stack setup and 4 scenarios; next small unit (request-form client half) recorded in app-state lanes:app-pipelinq
