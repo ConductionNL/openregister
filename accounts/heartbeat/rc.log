@@ -707,3 +707,4 @@
 2026-12-19T02:28:31Z rc-1 idle: thematiq-css-consolidation waits on #3572 merge, main-green-* wait on .github#1116/#1118 (open) or pending merges, build-keepiq/portaliq/or-n1/ovf-n1/integriq-n1 externally blocked, rest opus-only/done/leased/waiting
 2026-12-19T02:33:15Z rc-7 end tables-proto-w2 #3422 partial, nothing pushed (composer blocked); run ends
 2026-12-19T02:34:13Z rc-2 start
+2026-12-19T02:51:46Z rc-2 end main-green-hermiq hermiq#2469 gate-6 orphan fixed (c4417dc), awaits CI
