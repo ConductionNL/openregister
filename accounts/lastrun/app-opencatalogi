@@ -1,1 +1,1 @@
-2026-12-19T22:07:05Z cx-3 app-opencatalogi: checked only (goal 1): main CI green on 3e92d972; #3801 #3802 #3803 clean non-draft, waiting for the merge routines; #3166 (SudoThijn, not ours) dirty, left alone
+2026-12-19T22:45:28Z rn-2 app-opencatalogi: #3803 +12 php units to <=15 NLOC (WooRequestStore, RedactionLogs, ScanReader, RedactionSetup, RedactionPublishGate, RedactedCopyCheck, TooiValueListGraph); main green
