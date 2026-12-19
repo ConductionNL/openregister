@@ -279,4 +279,64 @@ final class AggregationRequestParams {
 
 		return trim($value);
 	}//end periodBound()
+
+	/**
+	 * The primary metric and field: the first metrics entry when a list was
+	 * sent, else the `metric` (default count) and `field` params, an empty
+	 * field meaning none.
+	 *
+	 * @param array<int, array{metric: string, field: ?string}>|null $metrics The parsed metrics list.
+	 *
+	 * @return array{metric: string, field: mixed} The primary pair.
+	 */
+	public function primaryMetric(?array $metrics): array {
+		if ($metrics !== null) {
+			return ['metric' => $metrics[0]['metric'], 'field' => $metrics[0]['field']];
+		}
+
+		$field = $this->request->getParam('field');
+		if ($field === '') {
+			$field = null;
+		}
+
+		return ['metric' => (string)$this->request->getParam('metric', 'count'), 'field' => $field];
+	}//end primaryMetric()
+
+	/**
+	 * The report's metric entries: the parsed list, else the one
+	 * `metric`/`field` pair (count taking no field).
+	 *
+	 * @param array<int, array{metric: string, field: mixed}>|null $metrics The parsed list, or null.
+	 *
+	 * @return array<int, array{metric: string, field: mixed}>
+	 */
+	public function reportEntries(?array $metrics): array {
+		if ($metrics !== null) {
+			return $metrics;
+		}
+
+		$primary = $this->primaryMetric(metrics: null);
+		if ($primary['metric'] === AggregationQuery::METRIC_COUNT) {
+			$primary['field'] = null;
+		}
+
+		return [$primary];
+	}//end reportEntries()
+
+	/**
+	 * The field the report's metrics run over, null when only count runs.
+	 *
+	 * @param array<int, array{metric: string, field: mixed}> $entries The metric entries.
+	 *
+	 * @return string|null
+	 */
+	public function reportField(array $entries): ?string {
+		foreach ($entries as $entry) {
+			if (is_string($entry['field']) === true && $entry['field'] !== '') {
+				return $entry['field'];
+			}
+		}
+
+		return null;
+	}//end reportField()
 }//end class
