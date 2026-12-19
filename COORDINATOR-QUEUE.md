@@ -24361,3 +24361,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T09:01:51Z main-green-portaliq (pool cx-3) WITHDRAWN portaliq#4717 (superseded by #4715, merged 08:53Z; closed)
 - 2026-12-19T09:02:04Z perf-read-n1 HALTED (13 Dec halt, no WORKER= in routine 'cloud lane perf-read-n1 :01'; nothing unpushed, released own expired lease perf-or-read-middleware-lazy, no new work started; this routine still fires, pause it)
 - 2026-12-19T09:02:55Z or-unit-U06 HALTED (13 Dec halt, no WORKER= in routine 'cloud unit lane U06 size-service :02' trig_015zjJUCVoFBvsjfj5UQJSQK; nothing unpushed, no leases held, no new work started; this routine still fires, pause it) [skip ci]
+- 2026-12-19T09:04:24Z cov-pw-n1 HALTED (13 Dec halt, no WORKER= in routine 'cloud lane cov-pw-n1 :03'; released own expired lease cov-pw-humaniq-asset-management, nothing unpushed, no new work; routine paused)
