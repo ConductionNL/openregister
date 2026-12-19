@@ -5806,7 +5806,11 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/SearchTrailControllerServices[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/SearchTrailExportFile[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/SearchTrailPageLinks[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/SearchTrailQueryParams[.]php$'
         - type: directory
           value: 'lib/Controller/Support/SelectielijstControllerServices[.]php$'
         - type: directory
