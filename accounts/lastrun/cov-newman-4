@@ -1,1 +1,1 @@
-2026-12-19T00:20:24Z rc-5 hermiq newman: collections success-paths-2..6 on feature/test-coverage (templates, schedule webhook secret, skills, approvals, evals guards; 157 req / 283 asserts, mutation-checked); hermiq#2472 skill PUT fix
+2026-12-19T04:36:37Z rc-6 hermiq newman collections 7-14 on feature/test-coverage, mutants red
