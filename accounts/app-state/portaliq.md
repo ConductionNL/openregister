@@ -39,3 +39,4 @@
 - Helper scripts were in /tmp of this sandbox (gone); the gate-113 checker is vendor/conduction/hydra-gates/hydra-gates/scripts/lib/check_exclusion_evidence.py — run it on the branch before pushing tags.
 - 2026-12-19T15:46:51Z rn-7: portaliq#4738 CI fully green on head 3165788 (25 success, 19 skipped, PHPUnit 8557/8557, Hydra gates pass); ready for the merge routine.
 - 2026-12-19T16:41:22Z rn-1: portaliq#4738 conflicted with main (main fixed phpmd its own way); merged main in, kept main's code, PR is now only PortalPageHeadsTest (4 tests green). #4739 clean, unmerged (merge routine).
+- 2026-12-19T17:15:19Z rn-7: portaliq#4738 MERGED to main (phpmd + gate-122 + stale PortalBlockNotesTest). #4739 still open, needs merge into feature/test-coverage.
