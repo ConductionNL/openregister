@@ -24567,3 +24567,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T11:36:18Z or-mod-builder B3 HALTED (13 Dec halt, no WORKER= in routine 'cloud modularity builder B3 :35 (opus)' trig_01PBXdV7DrowjM28CCC2aewS; nothing unpushed, no leases held, no new work; this routine still fires hourly, pause it) [skip ci]
 - 2026-12-19T11:39:10Z widget-kit-6 HALTED (13 Dec halt, no WORKER=; repeat; routine trig_01WiZbyq8irhWJshoswGvLYM still fires hourly, see accounts/FOR-RUBEN.md)
 - 2026-12-19T11:39Z or-unit-U09 HALTED (13 Dec halt, no WORKER= in routine trig_01YDJe53VtqZJBvSQukEPSLh; no unpushed work, no leases held; this routine still fires hourly, pause it) [skip ci]
+- 2026-12-19T11:42:01Z or-unit-U14 HALTED (13 Dec halt, no WORKER= in routine 'cloud unit lane U14 interfacing :41 (opus)' trig_01MCQu6h7jUtM62CG8PonR4N; no unpushed work, no leases held; this routine still fires hourly, pause it) [skip ci]
