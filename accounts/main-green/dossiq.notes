@@ -32,3 +32,8 @@ Local: python3 hydra-gates/scripts/lib/check_no_admin_idor.py $(find lib/Control
 - lib/Controller/AdviceController.php:105 method=transitionStatus rule=no-auth-guard-in-body
 - lib/Controller/CaseVersionController.php:203 method=moveToVersion rule=no-auth-guard-in-body
 Cause seen so far: CaseHandoverController's guards (writerOf -> CaseCaller::writer, notYours -> 403) come from traits FindsCaseWriter/AnswersCaseNotYours; Pattern 1 only collects same-class helpers. Options: inline-call a same-class guard, or a .github PR teaching Pattern 1 to read helpers from traits the class uses. The other 15 files have no trait: review each for a real per-object check before changing anything.
+
+## 2026-12-19T08:43:20Z cx-8
+- Gate 7 list above is already handled by dossiq#10034 (open, non-draft, branch feature/fix-main-green-dossiq-2026121718): on its head check_no_admin_idor.py with current .github main reports 0. Its red 'Hydra Gates' CI (gate-7: 6) ran 04:57Z, before the trait fix (.github 4262e1e) was on main.
+- Merged main (213013ba, incl. #10038 and #10041) into #10034 cleanly and pushed 06549d80 so its CI reruns with the current gate. Local on 06549d80: hydra --full fails only gate 22/53 (ajv not installed locally); tests/Unit/Controller 3420 OK; full unit 23878 with 17 failures that main has too, all 'clone openregister beside this app' (SiblingOpenRegister), i.e. environment, not code.
+- NEXT: when #10034 CI is green, merge it; then dispatch main's full run. Main's own Hydra red is gate 7 (the 26 above), which #10034 clears.
