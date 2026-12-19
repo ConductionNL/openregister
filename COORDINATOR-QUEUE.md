@@ -25176,3 +25176,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T20:30:03Z or-unit-U13 HALTED (interfacing; routine trig_01D1YJP8Ceqo8QYnD1bxDHHm, no WORKER=; no leases held, nothing unpushed) [skip ci]
 - 2026-12-19T20:30Z or-unit-U13 HALTED: 13 Dec halt still in wave7/UNIT-LANE.md, no WORKER= in routine trig_01ShqfsvLs1u9EZ5kyPeM8nG; no unpushed work, no leases held [skip ci]
 - 2026-12-19T20:31:56Z live-n1 HALTED (routine trig_01DX9HDH1UZbQ2xC6tx9udDU has no WORKER=; no unpushed work, no leases held; accounts/done/live-n1 exists) [skip ci]
+- 2026-12-19T20:33:50Z ovf-n1 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01CX6T9QaifAQHgqZ2KmDQzm 'cloud lane ovf-n1 :33'; no leases, nothing unpushed, no work done; this routine still fires hourly, pause it)
