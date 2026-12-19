@@ -56,3 +56,5 @@
 2026-12-19T12:33:17Z rc-1 end app-buildiq green:yes(#2482 pending merge) scenarios:- perf:0 sig:0
 2026-12-19T15:27:11Z rc-1 start
 2026-12-19T15:52:40Z rc-1 end app-planninq green:yes scenarios:65->17 uncovered perf:0 sig:0
+2026-12-19T16:04:57Z rc-1 end app-hermiq green:no (gate-122 7 findings left on #2479, CI not yet re-read) scenarios:- perf:0 sig:10 units
+- 2026-12-19T16:04:57Z rc-1 run-end 39m reason:other: both lanes gave what fit; hermiq gate-122 down to units needing a larger dispatchToFacade split and four clone extractions, pushed cap for PR #2479 reached (6 pushes), written up in accounts/app-state/hermiq.md lanes:app-planninq,app-hermiq
