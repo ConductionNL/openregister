@@ -1,1 +1,1 @@
-2026-12-19T19:03:00Z cx-4 integriq#4915 3.3 screen built (4e49f48, 8438279); Playwright on a stack: gating + pulls table pass, pull-state card needs configuration.pullState declared in the source schema
+2026-12-19T19:24:10Z cx-4 integriq#4915 3.3+4.1 ticked (e2e green on stack, pullState declared); shillinq#4059 reconciliation e2e written, red on empty period select
