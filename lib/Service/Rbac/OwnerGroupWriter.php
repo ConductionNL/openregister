@@ -23,11 +23,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Rbac;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterSchema;
 
 /**
  * Writes the owning group into a record's authorization block, one key, and
- * audits the change. Who may name the group is decided by ObjectOwnershipService
+ * the service audits the change. Who may name the group is decided by ObjectOwnershipService
  * before this is called.
  *
  * @spec openspec/specs/object-ownership/spec.md
@@ -38,17 +39,15 @@ final class OwnerGroupWriter {
 	 *
 	 * @param OwnershipSources $sources The group directory.
 	 * @param OwnershipWriters $writers The authorization writer.
-	 * @param OwnershipLog     $log     The grant auditor.
 	 */
 	public function __construct(
 		private readonly OwnershipSources $sources,
 		private readonly OwnershipWriters $writers,
-		private readonly OwnershipLog $log,
 	) {
 	}//end __construct()
 
 	/**
-	 * Set or clear the owning group of a record, write it, and audit the change.
+	 * Set or clear the owning group of a record and write it.
 	 *
 	 * The caller is already checked; this refuses only a group that does not exist.
 	 *
@@ -67,17 +66,8 @@ final class OwnerGroupWriter {
 
 		// Read-modify-write ONE key, exactly as the scope is written: an action
 		// override or a scope in the same block must survive this.
-		$block = ($object->getAuthorization() ?? []);
-		$before = $this->groupNameOf(value: ($block[ObjectScopeResolver::OWNER_GROUP_KEY] ?? null));
-
-		$block = $this->withOwnerGroup(block: $block, group: $group);
+		$block = $this->withOwnerGroup(block: ($object->getAuthorization() ?? []), group: $group);
 		$this->writeAuthorization(record: $record, block: $block);
-
-		$this->log->grantAuditor?->recordOwnerGroup(
-			object: $object,
-			before: $before,
-			after: $this->groupNameOf(value: ($block[ObjectScopeResolver::OWNER_GROUP_KEY] ?? null))
-		);
 
 		return $block;
 	}//end write()
@@ -144,18 +134,21 @@ final class OwnerGroupWriter {
 	}//end withOwnerGroup()
 
 	/**
-	 * The group name an authorization block holds, or null for none.
+	 * The owning group a record's authorization block holds, or null for none.
 	 *
-	 * @param mixed $value The stored `ownerGroup` value.
+	 * @param ObjectEntity $object The record.
 	 *
 	 * @return string|null The group id.
+	 *
+	 * @spec openspec/specs/object-ownership/spec.md
 	 */
-	private function groupNameOf(mixed $value): ?string {
+	public function current(ObjectEntity $object): ?string {
+		$value = (($object->getAuthorization() ?? [])[ObjectScopeResolver::OWNER_GROUP_KEY] ?? null);
 		if (is_string($value) === true && trim($value) !== '') {
 			return trim($value);
 		}
 
 		return null;
-	}//end groupNameOf()
+	}//end current()
 
 }//end class

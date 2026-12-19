@@ -27,8 +27,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use Throwable;
 
 /**
- * Tells the previous owner of a record that it changed hands, and who took it.
- * Fail-soft: a notification that cannot be sent is logged, the handover stands.
+ * Sends the previous owner of a record the handover notification. Fail-soft: a notification that cannot be sent is logged, the handover stands.
  * The warnings keep the service's prefix, so the logs read as before.
  *
  * @spec openspec/specs/object-ownership/spec.md
@@ -37,14 +36,10 @@ final class OwnershipHandoverNotifier {
 	/**
 	 * Bundle the collaborators.
 	 *
-	 * @param OwnershipGuards  $guards  The acting user, named as the actor.
-	 * @param OwnershipSources $sources The user directory, to check the previous owner still exists.
 	 * @param OwnershipWriters $writers The notification manager.
 	 * @param OwnershipLog     $log     Where a failed notification is noted.
 	 */
 	public function __construct(
-		private readonly OwnershipGuards $guards,
-		private readonly OwnershipSources $sources,
 		private readonly OwnershipWriters $writers,
 		private readonly OwnershipLog $log,
 	) {
@@ -57,23 +52,16 @@ final class OwnershipHandoverNotifier {
 	 * transfer that is already written and recorded; the audit entry is the
 	 * durable record, the notification is the courtesy.
 	 *
-	 * Nobody is told when there was no previous owner, when the record was held
-	 * by the system, or when the previous owner is the one who took it.
-	 *
-	 * @param OwnedRecord $record   The record, with who held it.
-	 * @param string      $newOwner Who holds it now.
+	 * @param OwnedRecord                $record  The record, with who held it; the previous owner is known to be set.
+	 * @param array<string, string|null> $subject The subject parameters: title, uuid, previous and new owner, actor.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/object-ownership/spec.md
 	 */
-	public function notifyPreviousOwner(OwnedRecord $record, string $newOwner): void {
-		if ($this->shouldNotify(previousOwner: $record->previousOwner, newOwner: $newOwner) === false) {
-			return;
-		}
-
+	public function notifyPreviousOwner(OwnedRecord $record, array $subject): void {
 		try {
-			$this->sendHandoverNotification(record: $record, newOwner: $newOwner);
+			$this->sendHandoverNotification(record: $record, subject: $subject);
 		} catch (Throwable $e) {
 			$this->logNotificationFailure(object: $record->object, error: $e);
 		}
@@ -102,55 +90,20 @@ final class OwnershipHandoverNotifier {
 	/**
 	 * Send the previous owner the handover notification.
 	 *
-	 * @param OwnedRecord $record   The record, with who held it; the previous owner is known to be set.
-	 * @param string      $newOwner Who holds it now.
+	 * @param OwnedRecord                $record  The record, with who held it; the previous owner is known to be set.
+	 * @param array<string, string|null> $subject The subject parameters.
 	 *
 	 * @return void
 	 */
-	private function sendHandoverNotification(OwnedRecord $record, string $newOwner): void {
+	private function sendHandoverNotification(OwnedRecord $record, array $subject): void {
 		$object = $record->object;
 		$notification = $this->writers->notificationManager->createNotification();
 		$notification->setApp('openregister');
 		$notification->setUser((string)$record->previousOwner);
 		$notification->setDateTime(new DateTime());
 		$notification->setObject('object', (string)$object->getUuid());
-		$notification->setSubject(ObjectOwnershipService::NOTIFICATION_SUBJECT, $this->handoverSubject(record: $record, newOwner: $newOwner));
+		$notification->setSubject(ObjectOwnershipService::NOTIFICATION_SUBJECT, $subject);
 		$this->writers->notificationManager->notify($notification);
 	}//end sendHandoverNotification()
-
-	/**
-	 * The parameters of the handover notification's subject.
-	 *
-	 * @param OwnedRecord $record   The record, with who held it.
-	 * @param string      $newOwner Who holds it now.
-	 *
-	 * @return array<string, string|null>
-	 */
-	private function handoverSubject(OwnedRecord $record, string $newOwner): array {
-		$object = $record->object;
-		return [
-			'objectTitle' => ($object->getName() ?? (string)$object->getUuid()),
-			'objectUuid' => (string)$object->getUuid(),
-			'previousOwner' => $record->previousOwner,
-			'newOwner' => $newOwner,
-			'actor' => ($this->guards->userSession->getUser()?->getUID() ?? $newOwner),
-		];
-	}//end handoverSubject()
-
-	/**
-	 * Whether a previous owner exists, differs from the new one, and is still a user.
-	 *
-	 * @param string|null $previousOwner The previous owner.
-	 * @param string $newOwner The new owner.
-	 *
-	 * @return bool True when the previous owner should be told.
-	 */
-	private function shouldNotify(?string $previousOwner, string $newOwner): bool {
-		if ($previousOwner === null || $previousOwner === '' || $previousOwner === $newOwner) {
-			return false;
-		}
-
-		return $this->sources->directory->userManager->userExists($previousOwner);
-	}//end shouldNotify()
 
 }//end class

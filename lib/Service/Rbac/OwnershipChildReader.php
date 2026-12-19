@@ -148,14 +148,14 @@ final class OwnershipChildReader {
 	public function family(OwnedRecord $record, int $maxDepth): \Generator {
 		$rootUuid = (string)$record->object->getUuid();
 		$seen     = [$rootUuid => true];
-		$frontier = [[$rootUuid, $record->depth]];
+		$frontier = [[$rootUuid, $record->depth, $maxDepth]];
 		while ($frontier !== []) {
 			$node = array_shift($frontier);
-			foreach ($this->sameOwnerChildren(node: $node, owner: $record->previousOwner, maxDepth: $maxDepth) as $child) {
+			foreach ($this->sameOwnerChildren(node: $node, owner: $record->previousOwner) as $child) {
 				$childUuid = (string)$child->getUuid();
 				if (self::firstVisit(seen: $seen, uuid: $childUuid) === true) {
 					yield $child;
-					$frontier[] = [$childUuid, ($node[1] + 1)];
+					$frontier[] = [$childUuid, ($node[1] + 1), $maxDepth];
 				}
 			}
 		}
@@ -181,14 +181,13 @@ final class OwnershipChildReader {
 	/**
 	 * The whole children of one family member that carry a uuid and share the owner; none at the depth cap.
 	 *
-	 * @param array{0: string, 1: int} $node     The member's uuid and depth.
-	 * @param string|null              $owner    The owner the family shares.
-	 * @param int                      $maxDepth The depth at which the walk stops.
+	 * @param array{0: string, 1: int, 2: int} $node  The member's uuid, its depth and the depth cap.
+	 * @param string|null                      $owner The owner the family shares.
 	 *
 	 * @return \Generator<int, ObjectEntity> The children.
 	 */
-	private function sameOwnerChildren(array $node, ?string $owner, int $maxDepth): \Generator {
-		if ($node[1] >= $maxDepth) {
+	private function sameOwnerChildren(array $node, ?string $owner): \Generator {
+		if ($node[1] >= $node[2]) {
 			return;
 		}
 

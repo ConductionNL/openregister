@@ -150,8 +150,8 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 		private readonly OwnershipLog $log,
 	) {
 		$this->children = new OwnershipChildReader(sources: $sources, log: $log);
-		$this->ownerGroups = new OwnerGroupWriter(sources: $sources, writers: $writers, log: $log);
-		$this->notifier = new OwnershipHandoverNotifier(guards: $guards, sources: $sources, writers: $writers, log: $log);
+		$this->ownerGroups = new OwnerGroupWriter(sources: $sources, writers: $writers);
+		$this->notifier = new OwnershipHandoverNotifier(writers: $writers, log: $log);
 	}//end __construct()
 
 	/**
@@ -638,7 +638,11 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 		$object = $record->object;
 		$this->requireMayNameOwnerGroup(object: $object, group: $group);
 
-		return $this->ownerGroups->write(record: $record, group: $group);
+		$before = $this->ownerGroups->current(object: $object);
+		$block  = $this->ownerGroups->write(record: $record, group: $group);
+		$this->log->grantAuditor?->recordOwnerGroup(object: $object, before: $before, after: $this->ownerGroups->current(object: $object));
+
+		return $block;
 	}//end setOwnerGroupFor()
 
 	/**
@@ -724,7 +728,7 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	private function handOver(OwnedRecord $record, OwnershipHandover $handover): array {
 		$this->writeAndAuditOwner(record: $record, newOwner: $handover->newOwner);
 
-		$this->notifier->notifyPreviousOwner(record: $record, newOwner: $handover->newOwner);
+		$this->notifyPreviousOwner(record: $record, newOwner: $handover->newOwner);
 
 		if ($handover->cascade === true && $record->depth < self::MAX_CASCADE_DEPTH) {
 			return $this->cascadeToChildren(parent: $record, handover: $handover);
@@ -877,6 +881,58 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 			context: array_merge(['file' => __FILE__, 'line' => __LINE__], $context)
 		);
 	}//end warn()
+
+	/**
+	 * Tell the previous owner that their record changed hands, and who took it.
+	 *
+	 * Nobody is told when there was no previous owner, when the record was held
+	 * by the system, or when the previous owner is the one who took it.
+	 *
+	 * @param OwnedRecord $record   The record, with who held it.
+	 * @param string      $newOwner Who holds it now.
+	 *
+	 * @return void
+	 */
+	private function notifyPreviousOwner(OwnedRecord $record, string $newOwner): void {
+		if ($this->shouldNotify(previousOwner: $record->previousOwner, newOwner: $newOwner) === true) {
+			$this->notifier->notifyPreviousOwner(record: $record, subject: $this->handoverSubject(record: $record, newOwner: $newOwner));
+		}
+	}//end notifyPreviousOwner()
+
+	/**
+	 * The parameters of the handover notification's subject.
+	 *
+	 * @param OwnedRecord $record   The record, with who held it.
+	 * @param string      $newOwner Who holds it now.
+	 *
+	 * @return array<string, string|null>
+	 */
+	private function handoverSubject(OwnedRecord $record, string $newOwner): array {
+		$object = $record->object;
+		return [
+			'objectTitle' => ($object->getName() ?? (string)$object->getUuid()),
+			'objectUuid' => (string)$object->getUuid(),
+			'previousOwner' => $record->previousOwner,
+			'newOwner' => $newOwner,
+			'actor' => ($this->callerUid() ?? $newOwner),
+		];
+	}//end handoverSubject()
+
+	/**
+	 * Whether a previous owner exists, differs from the new one, and is still a user.
+	 *
+	 * @param string|null $previousOwner The previous owner.
+	 * @param string $newOwner The new owner.
+	 *
+	 * @return bool True when the previous owner should be told.
+	 */
+	private function shouldNotify(?string $previousOwner, string $newOwner): bool {
+		if ($previousOwner === null || $previousOwner === '' || $previousOwner === $newOwner) {
+			return false;
+		}
+
+		return $this->sources->directory->userManager->userExists($previousOwner);
+	}//end shouldNotify()
 
 	/**
 	 * Whether the rules admit this caller to edit this record.
