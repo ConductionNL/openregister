@@ -60,3 +60,4 @@
 - 2026-12-12T19:16:09Z MERGED shillinq#3835 (b4278ba6) PRODUCT FIX ExpenseAccountResolver looked Administration up by id only; claims carry the code (ADM-001), so every claim with mileage/per diem/payable refused to post ('administration ADM-001 does not exist') -> administrationCode fallback. + tests/e2e/expense-claim-posts-itself.spec.ts expense-capture-core::a-claim-posts-itself (scenario figures, five booked lines on the GL page). x3 green; mutant (main resolver) red. gate-19 shillinq covered 296 -> 297. Finding: seeded 2026 NL car MileageRate is 0.21, scenario says 0.23 [skip ci]
 - 2026-12-19T15:43:08Z HALTED cov-pw-n3 (13 Dec halt, no WORKER=); released stale lease cov-pw-launchpad-dashboards
 - 2026-12-19T19:42:50Z HALTED cov-pw-n3 (13 Dec halt, no WORKER=); no leases held
+- 2026-12-19T20:43:07Z HALTED cov-pw-n3 (13 Dec halt, no WORKER=); no leases held, nothing unpushed
