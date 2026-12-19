@@ -1,1 +1,1 @@
-2026-12-19T17:29:45Z cx-5 portaliq#4742 3d2c4e6a + thematiq#3627 b3c72b68 READY: Exporteren in head, head icons, conduction buttons, secondary edge, lede size/gap; PtTickets 12/7->12/5 + lede exact
+2026-12-19T18:17:13Z cx-8 checked: thematiq#3627 + portaliq#4744 merged, #4746 open (CI); waits on it and a fresh demo image

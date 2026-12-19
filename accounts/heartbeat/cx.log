@@ -1553,9 +1553,20 @@
 2026-12-19T17:39:50Z cx-3 start
 2026-12-19T17:46:40Z cx-7 end hub-github-dossiq-twoway-sync-1219 webhook+case write+notes+dedupe+gate122 fix on integriq#4916
 - 2026-12-19T17:46:48Z cx-7 run-end 36m reason:context-full lanes:hub-github-dossiq-twoway-sync-1219
+2026-12-19T18:14:56Z cx-5 follow-up: portaliq#4744 + thematiq#3627 MERGED 18:14Z (lede tokens, conduction buttons, #4742 gate fixes on main)
 2026-12-19T17:53:13Z cx-6 start
 2026-12-19T17:53:52Z cx-5 start
 2026-12-19T17:54:55Z cx-1 end hub-eboekhouden-connector-1219 shillinq#4059 1.2/2.1/3.2-service, integriq#4915 2.5; boards next
 - 2026-12-19T17:54:55Z cx-1 run-end 29m reason:other: lane worked to its board step; boards (design-system) and a fresh app lane need more setup than the ~14 min left (composer alone took 15 min) lanes:hub-eboekhouden-connector-1219
 2026-12-19T17:54:53Z cx-2 end thematiq-css-consolidation thematiq#3628 draft, waits on laptop core-apps
 2026-12-19T17:56:48Z cx-6 end launchpad-budget-red-1219 analysis only (recommendations callback lead, admin budget red)
+2026-12-19T18:10:05Z cx-7 start
+2026-12-19T18:12:51Z cx-2 end app-openregister green:#16472 fixes Newman+DB+Service reds (E2E reds left per cx-4 list) scenarios:- perf:0 sig:0
+- 2026-12-19T18:12:51Z cx-2 run-end 42m reason:other: two lanes worked (thematiq-css-consolidation #3628 draft, app-openregister #16472); 42 min used, nothing left that fits the remaining minutes lanes:thematiq-css-consolidation,app-openregister
+2026-12-19T18:14:21Z cx-3 end conduction-boards-gap-1217 portaliq#4746 READY (header row + titleY)
+2026-12-19T18:14:20Z cx-5 end app-decidiq green:yes scenarios:covered 1117->1068 perf:0 sig:0
+- 2026-12-19T18:14:20Z cx-5 run-end 20m reason:other: decidiq server-side coverage candidates used up (rest is UI/spec drift); context large after 49 marks lanes:app-decidiq
+2026-12-19T18:14:57Z cx-8 start
+2026-12-19T18:14:33Z cx-5 start app-planninq (second lane)
+2026-12-19T18:16:26Z cx-8 end coordinator 2 decisions
+2026-12-19T18:17:13Z cx-8 end conduction-boards-gap-1217 waiting on portaliq#4746 + demo image

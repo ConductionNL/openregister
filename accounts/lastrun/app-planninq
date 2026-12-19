@@ -1,1 +1,1 @@
-2026-12-19T17:47:25Z rn-7 planninq#1692 uncovered 17->7, count-skips removed (hid 2 faults), 20 Playwright tests green on NC35
+2026-12-19T18:14:51Z cx-5 app-planninq looked at: 7 left all need humaniq/dossiq/portaliq/Postgres stacks (see 17:47Z note); no change
