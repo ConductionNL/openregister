@@ -12,3 +12,4 @@
 2026-12-19T17:47:25Z rn-7 end app-planninq green:yes scenarios:covered 17->7 uncovered perf:0 done sig:0 units
 2026-12-19T17:54:02Z rn-7 end app-humaniq green:yes scenarios:+1 covered (humaniq#1621) perf:0 sig:0
 - 2026-12-19T17:54:02Z rn-7 run-end 38m reason:other: app-planninq left only 7 scenarios needing other apps/Postgres or a product call (QUESTION queued); app-humaniq took one scenario, the remaining idempotent-seed ones need spec count fixes first; under 5 min left for another lane lanes:app-planninq,app-humaniq (lost coordinator race to cx-8)
+2026-12-19T19:15:17Z rn-7 start
