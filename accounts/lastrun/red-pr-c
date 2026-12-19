@@ -1,1 +1,1 @@
-2026-12-19T05:30:02Z rc-1 larpinq#1376 formatted dashboard-theme spec; Hydra Gates + Quality Report red on main too, left
+2026-12-19T05:31:40Z cx-1 larpinq#1376: merged main (42 behind) into feature/test-coverage, 3c94589; format fix also by rc-1 (2fc978d); Hydra red = main's floor 'none' (.github#1116)
