@@ -1246,3 +1246,5 @@
 2026-12-19T08:27:42Z cx-1 end env-sweep-shared-r1 re-ran pipelinq#5362 failed jobs (pre-#1116 floor red)
 2026-12-19T08:32:51Z cx-2 start
 2026-12-19T08:34:31Z cx-2 end integriq-n1 done: all INTEGRIQ-FIXES batches on main
+2026-12-19T08:33:48Z cx-4 end main-green-openregister #16438 15744293b ObjectOwnershipService child reads split out
+2026-12-19T08:33:48Z cx-4 run end: build-officeeu-set READY thematiq#3597 (sidebar product tile); main-green-filinq waits #2944 merge (all green); main-green-dossiq lease lost to cx-8; main-green-openregister #16438 ECL step; no leases held
