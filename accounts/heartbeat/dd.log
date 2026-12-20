@@ -426,3 +426,10 @@
 - 2026-12-20T11:29:33Z dd-7 run-end 33m reason:other: case-publish-to-github-1220 reached its merge wait (integriq#4934 + dossiq#10101 READY, only the post-merge archive left); the free lanes left are app-* owner lanes that need a fresh composer/stack setup (~10-15 min) which would not reach a pushed unit in the remaining minutes lanes:case-publish-to-github-1220
 2026-12-20T11:34:31Z dd-8 run-end 31m context-full
 2026-12-20T11:35:05Z dd-4 start
+2026-12-20T11:41:54Z dd-5 start
+2026-12-20T11:42:51Z dd-5 end perf-decidiq items 0/1 PR none (built in #3104, awaiting merge)
+2026-12-20T11:44:01Z dd-3 end thematiq-tasks-new-input-1220 thematiq#3649 READY
+2026-12-20T11:44:27Z dd-3 end perf-nextcloud-vue items 0/6 waiting
+2026-12-20T11:47:38Z dd-1 end keepiq-passwork-import-fixes-1220 keepiq#2349 READY (1,2,3,5,6); 4,7,8,9 left
+- 2026-12-20T11:47:38Z dd-1 run-end 36m reason:other: lane worked to a ready PR at ~36m; remaining defect 7 needed more than the minutes left, no time for another lane lanes:keepiq-passwork-import-fixes-1220
+2026-12-20T11:48:46Z dd-6 start
