@@ -18,6 +18,7 @@ SHALL be named on the console as unobserved rather than silently omitted.
 - **GIVEN** a background job that failed on its last run
 - **WHEN** an administrator opens the operations console
 - **THEN** the run is listed with outcome failed and the failure message
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Operations\JobRunRecorderTest::testAFailedRunIsRecordedWithItsReasonAndStillThrows
 
 #### Scenario: an unobserved job is named as such
 

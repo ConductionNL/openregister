@@ -136,6 +136,7 @@ the author's knowledge exceeds the diff and can only be added to it.
 - **GIVEN** a draft whose only change is a configuration VALUE
 - **WHEN** the author publishes it as major
 - **THEN** the MAJOR component MUST bump
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\FlowSemanticVersionTest::testAnAuthorMayRaiseAMinorToAMajor
 
 #### Scenario: An author cannot talk a removal down
 

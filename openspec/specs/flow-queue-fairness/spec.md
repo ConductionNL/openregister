@@ -164,3 +164,4 @@ expire.
 - **WHEN** the worker makes a pass
 - **THEN** the error is logged
 - **AND** the pass still claims and advances queued runs
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:BackgroundJob\FlowRunWorkerExpiryTest::testAFailingExpiryIsLoggedAndTheQueueIsStillClaimed
