@@ -429,6 +429,7 @@ Controller/Support/AccessLinkControllerServices.php,10,Controller,Access,Access/
 Controller/Support/AccessLinkDomain.php,16,Controller,Access,Access/Controller/Support/AccessLinkDomain.php,0,,Core
 Controller/Support/AccessLinkPlatform.php,14,Controller,Access,Access/Controller/Support/AccessLinkPlatform.php,0,,Core
 Controller/Support/ActivityLinksControllerServices.php,,Controller,,,,,Integrations
+Controller/Support/ActivityEntriesQuery.php,,Controller,,,,,Integrations
 Controller/Support/AgentsControllerServices.php,16,Controller,Platform,Platform/Controller/Support/AgentsControllerServices.php,0,,Platform
 Controller/Support/ApiTokenSettingsControllerServices.php,16,Controller,Configuration,Configuration/Controller/Support/ApiTokenSettingsControllerServices.php,0,,Configuration
 Controller/Support/ArchivalControllerServices.php,12,Controller,Compliance,Compliance/Controller/Support/ArchivalControllerServices.php,0,,Compliance
@@ -5288,6 +5289,7 @@ Controller/Support/IntegrationsControllerServices.php,,Controller,,,,,Integratio
 Controller/Support/ObjectIntegrationsControllerServices.php,,Controller,,,,,Integrations
 Controller/Support/ObjectIntegrationsDomain.php,,Controller,,,,,Integrations
 Controller/Support/TalkLinksControllerServices.php,,Controller,,,,,Integrations
+Controller/Support/TalkRoomRequest.php,,Controller,,,,,Integrations
 Controller/Support/WellKnownControllerServices.php,,Controller,,,,,Integrations
 Controller/Support/AnonymisationBackendControllerServices.php,,Controller,,,,,Compliance
 Controller/Support/AuditQueryControllerServices.php,,Controller,,,,,Compliance

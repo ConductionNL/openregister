@@ -33,17 +33,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use Exception;
+use OCA\OpenRegister\Controller\Support\ActivityEntriesQuery;
 use OCA\OpenRegister\Controller\Support\ActivityLinksControllerServices;
 use OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
 use OCA\OpenRegister\Controller\Trait\ResolvesLinkedObjectTrait;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Kernel\Contracts\Notifications\ActivityEntriesOptions;
-use OCA\OpenRegister\Service\ActivityFilter;
-use OCA\OpenRegister\Service\ActivityFilterServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
-use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\JSONResponse;
@@ -68,11 +65,11 @@ class ActivityLinksController extends Controller {
 	protected readonly ?LoggerInterface $logger;
 
 	/**
-	 * Backing service.
+	 * The controller's collaborators: the activity filter service and the internal/public feed filter.
 	 *
-	 * @var ActivityFilterServiceInterface
+	 * @var ActivityLinksControllerServices
 	 */
-	private readonly ActivityFilterServiceInterface $filterService;
+	private readonly ActivityLinksControllerServices $services;
 
 	/**
 	 * OR object resolver.
@@ -80,13 +77,6 @@ class ActivityLinksController extends Controller {
 	 * @var ObjectOperationsInterface
 	 */
 	private readonly ObjectOperationsInterface $objectService;
-
-	/**
-	 * Internal/public filter for the feed.
-	 *
-	 * @var ObjectTimelineInterface
-	 */
-	private readonly ObjectTimelineInterface $visibility;
 
 	/**
 	 * Constructor.
@@ -99,9 +89,8 @@ class ActivityLinksController extends Controller {
 		ActivityLinksControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->filterService = $services->filterService;
+		$this->services = $services;
 		$this->objectService = $services->objectService;
-		$this->visibility = $services->visibility;
 		$this->logger = $services->logger;
 	}//end __construct()
 
@@ -138,7 +127,7 @@ class ActivityLinksController extends Controller {
 	 * @return JSONResponse
 	 */
 	private function indexFor(ObjectRef $ref): JSONResponse {
-		if ($this->filterService->isActivityAvailable() === false) {
+		if ($this->services->filterService->isActivityAvailable() === false) {
 			return $this->unavailable();
 		}
 
@@ -164,9 +153,10 @@ class ActivityLinksController extends Controller {
 	 * @return JSONResponse The entries, the cursor, and the visibility served.
 	 */
 	private function entriesOf(ObjectEntity $object): JSONResponse {
-		$mayManage = $this->visibility->mayManage(object: $object);
-		$filter = $this->requestedVisibility(object: $object);
-		$result = $this->requestedEntries(objectUuid: $object->getUuid(), visibility: $filter);
+		$query = new ActivityEntriesQuery(request: $this->request);
+		$mayManage = $this->services->visibility->mayManage(object: $object);
+		$filter = $this->services->visibility->effectiveFilter(object: $object, requested: $query->visibility());
+		$result = $query->entries(service: $this->services->filterService, object: ['uuid' => $object->getUuid(), 'visibility' => $filter]);
 
 		return new JSONResponse(
 			[
@@ -178,53 +168,6 @@ class ActivityLinksController extends Controller {
 			]
 		);
 	}//end entriesOf()
-
-	/**
-	 * The visibility filter the caller is served for the one the request asks for.
-	 *
-	 * @param ObjectEntity $object The resolved object.
-	 *
-	 * @return string|null The visibility filter, or null for every entry.
-	 */
-	private function requestedVisibility(ObjectEntity $object): ?string {
-		return $this->visibility->effectiveFilter(
-			object: $object,
-			requested: $this->nullableString(name: 'visibility')
-		);
-	}//end requestedVisibility()
-
-	/**
-	 * The page of one object's activity entries the request asks for, in one visibility.
-	 *
-	 * @param string      $objectUuid The object's uuid.
-	 * @param string|null $visibility The visibility served.
-	 *
-	 * @return array{results: array, total: int, nextCursor: int|null} The page.
-	 */
-	private function requestedEntries(string $objectUuid, ?string $visibility): array {
-		return $this->filterService->getActivityEntries(
-			filter: $this->requestedFilter(objectUuid: $objectUuid),
-			options: new ActivityEntriesOptions(limit: (int)$this->request->getParam('limit', 100), visibility: $visibility)
-		);
-	}//end requestedEntries()
-
-	/**
-	 * The type, actor, date and cursor filter the request asks for on one object.
-	 *
-	 * @param string $objectUuid The object's uuid.
-	 *
-	 * @return ActivityFilter The filter.
-	 */
-	private function requestedFilter(string $objectUuid): ActivityFilter {
-		$entries = new ActivityFilter(
-			objectUuid: $objectUuid,
-			type: $this->nullableString(name: 'type'),
-			actor: $this->nullableString(name: 'actor'),
-			after: $this->nullableInt(name: 'after')
-		);
-
-		return $entries->withCursor(cursor: $this->nullableInt(name: 'cursor'));
-	}//end requestedFilter()
 
 	/**
 	 * Distinct activity types for the filter dropdown.
@@ -239,7 +182,7 @@ class ActivityLinksController extends Controller {
 	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
 	 */
 	public function types(): JSONResponse {
-		return $this->dropdown(fetch: fn (string $uuid): array => $this->filterService->getActivityTypes(objectUuid: $uuid));
+		return $this->dropdown(fetch: fn (string $uuid): array => $this->services->filterService->getActivityTypes(objectUuid: $uuid));
 	}//end types()
 
 	/**
@@ -255,7 +198,7 @@ class ActivityLinksController extends Controller {
 	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
 	 */
 	public function actors(): JSONResponse {
-		return $this->dropdown(fetch: fn (string $uuid): array => $this->filterService->getActivityActors(objectUuid: $uuid));
+		return $this->dropdown(fetch: fn (string $uuid): array => $this->services->filterService->getActivityActors(objectUuid: $uuid));
 	}//end actors()
 
 	/**
@@ -267,11 +210,11 @@ class ActivityLinksController extends Controller {
 	 * @return JSONResponse
 	 */
 	private function dropdown(callable $fetch): JSONResponse {
-		if ($this->filterService->isActivityAvailable() === false) {
+		if ($this->services->filterService->isActivityAvailable() === false) {
 			return $this->unavailable();
 		}
 
-		$ref = $this->objectParam();
+		$ref = (new ActivityEntriesQuery(request: $this->request))->objectParam();
 		if ($ref === null) {
 			return new JSONResponse(
 				['error' => 'object query param must be in the form {register}/{schema}/{id}'],
@@ -307,20 +250,6 @@ class ActivityLinksController extends Controller {
 	}//end dropdownFor()
 
 	/**
-	 * The object the `object` query param names as `{register}/{schema}/{id}`, or null when it is malformed.
-	 *
-	 * @return ObjectRef|null The object reference.
-	 */
-	private function objectParam(): ?ObjectRef {
-		$parts = explode('/', (string)$this->request->getParam('object', ''));
-		if (count($parts) !== 3 || in_array('', $parts, true) === true) {
-			return null;
-		}
-
-		return new ObjectRef(register: $parts[0], schema: $parts[1], id: $parts[2]);
-	}//end objectParam()
-
-	/**
 	 * Standard "app not installed" 501 response.
 	 *
 	 * @return JSONResponse
@@ -331,41 +260,4 @@ class ActivityLinksController extends Controller {
 			501
 		);
 	}//end unavailable()
-
-	/**
-	 * Read a request param as a trimmed non-empty string, or null.
-	 *
-	 * @param string $name Param name.
-	 *
-	 * @return string|null
-	 */
-	private function nullableString(string $name): ?string {
-		$value = $this->request->getParam($name);
-		if ($value === null) {
-			return null;
-		}
-
-		$value = trim((string)$value);
-		if ($value === '') {
-			return null;
-		}
-
-		return $value;
-	}//end nullableString()
-
-	/**
-	 * Read a request param as an int, or null when absent/empty.
-	 *
-	 * @param string $name Param name.
-	 *
-	 * @return int|null
-	 */
-	private function nullableInt(string $name): ?int {
-		$value = $this->request->getParam($name);
-		if ($value === null || $value === '') {
-			return null;
-		}
-
-		return (int)$value;
-	}//end nullableInt()
 }//end class
