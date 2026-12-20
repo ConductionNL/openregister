@@ -2079,3 +2079,5 @@
 2026-12-20T10:19:06Z cx-4 end env-portal-match-1220 C on branch feature/fix-portal-empty-states (PR next run)
 - 2026-12-20T10:19:06Z cx-4 run-end 33m reason:other: the top lane (env-portal-match-1220) next needs a third portaliq PR, which one-PR-per-repo-per-run forbids; perf-filinq has nothing open; the free app-* lanes were checked by other workers in the last 15 min and need a ~10 min composer setup lanes:env-portal-match-1220,perf-filinq
 2026-12-20T10:25:56Z cx-1 start
+2026-12-20T10:27:04Z cx-6 end app-humaniq green:yes scenarios:covered +12 (union unmarked ~217->205) perf:0 sig:0
+- 2026-12-20T10:27:04Z cx-6 run-end 37m reason:other: app-humaniq's remaining scenarios are browser-only or blocked on spec drift (listed in app-state), and no other lane fits the 8 minutes left lanes:integriq-github-app-connection-1220,app-humaniq
