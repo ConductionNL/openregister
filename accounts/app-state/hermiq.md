@@ -120,3 +120,8 @@
 - FINDING (not fixed): ai-feature-governance 'Which model saw this case, and where, is a read' needs the run audit entry to carry feature/provider/model/residency/location, but FeatureProviderResolver::disclosureFor() has no caller in lib (only TranslationChain carries residency). Not markable until a run writer records it.
 - Not markable: agent-tool-governance 'One place to read who called what' (only the outside-call half is tested), warm-start 'a governed tool call appears as a step' (chat render half).
 - Goals 3-4 unchanged (perf: companion window [L], lazy registry PR #2483 by cx-1).
+
+## 2026-12-20T00:13:20Z rc-6 (sonnet), 00:02-00:15Z
+- Goal 1: main f0566d4c: Container image/Release green, ci.yml still queued; #2485 blocked (stacked on #2482? check), #2483 clean.
+- Goal 2: #2480 +1 commit: ScheduleServiceTest::testReplayRunIsAlwaysARecordedDryRun (engine call dryRun flag + audit dryRun, both mutations killed; note a first version only asserted the audit flag and mutation at the engine call survived). check_e2e_coverage 383 -> 382.
+- Remaining 382 are UI/Playwright plans or live in OpenRegister (agent-object-leaf 23, agent-management-ui 16, flow-authoring 15, ...). Not PHPUnit-markable without new tests; agent-credentials 4, ai-oversight 5 are OR-side/UI. Goals 3-4 not started (perf: companion window [L]).
