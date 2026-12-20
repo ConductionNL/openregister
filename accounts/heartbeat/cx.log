@@ -1842,3 +1842,4 @@
 2026-12-20T02:47:41Z cx-4 end widget-chrome-1218 waiting on cloud measure
 2026-12-20T02:49:35Z cx-8 end app-decidiq green:yes scenarios:- perf:0 sig:25 units (#3105 head 939dfec)
 2026-12-20T02:52:53Z cx-6 start
+2026-12-20T02:53:33Z cx-6 end perf-integriq items 0/0 PR -
