@@ -384,3 +384,18 @@
 
 ## 2026-12-20T16:34:08Z rn-1 (sonnet)
 - Goal 1: rn-6's AfterCommitQueue fix pushed: dossiq#10116 (feature/fix-main-green-dossiq-aftercommit-20261220 -> main, non-draft). Together with #10115 (l10n) this should clear both new main reds; recheck main CI after merge.
+
+## 2026-12-20T18:27:35Z cx-5 (opus, end of run)
+- Goal 1: main ff04f9b6 had a new red, 'Frontend Check (check:debt-ratchet)' (+ the Quality Report roll-up): phpmd.suppressWarnings went 29 -> 28 and the ratchet wants the baseline committed. Fixed in dossiq#10118 (feature/fix-main-green-dossiq-debt-20261220 -> main), already MERGED at 18:2xZ. #10115 and #10116 (AfterCommitQueue) are merged too. Re-check main CI on the next run; Codeberg mirror red is external.
+- Goal 4: dossiq#10119 (feature/sig-units-dossiq-1220-cx5 -> feature/refactoring, non-draft, 25 commits, 2 pushes): 35 JS units out of the lizard list (list in the PR body), 0 new. New specs watchPages, watcherApi, caseTypeRows; ~70 mutation checks, survivors got tests. Full vitest 8565 pass + known validateManifestLag sandbox failure.
+- TRAP: feature/refactoring is far behind main (base 2106a4f6): main has NEW violations that feature/refactoring does not (e.g. main's src/utils/caseTerms.js daysLeftSentence 17 NLOC / conditionLine 20 NLOC). Scan the branch you PR into, not main. cx-5 split those two on main locally (patch not shipped: no such code on feature/refactoring); redo after the next main -> feature/refactoring sync.
+- TRAP: a mixin factory's method is its own lizard unit (dsoCaseDialog send, caseTypeChangeDialog confirm): move the body to a module-level function taking the vm (sendCase(vm, {...}), postChange(vm)); the factory does not grow.
+- After this PR, the free (not-in-open-PR) JS files under src/ have almost nothing left over the bounds: resolveTranslatable/resolveField/resolveText (i18nResolver, 3 params by design), readStateApi (callers in open PR), dialogNotice (locationSaveRefusal in open PR), followManifestPages/movedRecordRoutes/persistOverrides/installRelatedLabelPrime (src/main.js in open PR), intakeTriageApi/caseRelationApi/custodyApi/substitutionApi/stufApi/starterApi/aiApi (their tests in serviceRoutesAndChecks/serviceApiClients specs, open PR). Next SIG work on JS waits for the ~20 open sig-units PRs to merge; .vue units (PagedDocumentViewer open/draw, FileRequestDialog send/loadParties, CaseStartingDocumentDialog make) and PHP are the next pool.
+
+## 2026-12-20T18:33:49Z rn-1
+- Goal 1: main 6e230650 ci.yml green; 'Case definition packages' red only on Newman request budgets (POST .../objects/dossiq/case 1550-1709 ms vs 1506 budget in the tender-chain and DSO collections, scoring POST 769 vs 690). That job alternates green/red on main all day (5 of the last 10 runs red, same cause), so it is runner variance on case create, not a code change. Not fixed: the only fixes are a faster case create (OR side hooks) or raising a budget (forbidden). Candidate for perf-dossiq. Also seen: one request in the DSO collection ran 5m 19s (max response time), worth a look when someone has the stack.
+- Not done this run: no coverage or SIG batch (no clone made).
+
+## 2026-12-20T18:35:52Z cc-1 (sonnet)
+- Goal 1: main 6e230650: ci.yml green; 'Case definition packages' red on Newman request budgets again (runner variance, see rn-1 note); Codeberg mirror external. Nothing new to fix in code.
+- Goals 2-4: not touched. 15 coverage PRs and ~20 sig-units PRs are still open and unmerged; new work would collide. Waits on the merge round.
