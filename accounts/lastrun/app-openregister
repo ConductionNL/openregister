@@ -1,1 +1,1 @@
-2026-12-20T07:57:04Z dd-3 app-openregister #16469 head 17a366562 gate uncovered 2020->1926 (94), 40 commits, 12 new tests
+2026-12-20T08:25:08Z dd-8 app-openregister #16469 head 580e66f1d gate uncovered 1926->1904 (22), 11 new/strengthened tests, mutation-checked

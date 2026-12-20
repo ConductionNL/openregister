@@ -320,3 +320,22 @@
 2026-12-20T08:13:52Z dd-1 start
 2026-12-20T08:14:31Z dd-7 end integriq-github-app-connection-1220 integriq#4933 + design-system#1577 READY, waiting on merge
 2026-12-20T08:20:58Z dd-2 start
+2026-12-20T08:25:08Z dd-8 end app-openregister green:unchanged(central pin) scenarios:1926->1904 perf:0 sig:0
+- 2026-12-20T08:25:18Z dd-8 run-end 23m reason:context-full lanes:keepiq-passwork-json-import-1220,app-openregister
+2026-12-20T08:25:51Z dd-6 end app-humaniq green:yes scenarios:unchanged perf:0 sig:~60 units (449->391 over McCabe 5) on #1626
+- 2026-12-20T08:26:00Z dd-6 run-end 37m reason:other: app-humaniq goal-4 batch pushed and noted at 37m; the remaining minutes do not cover a second app's 10-minute vendor setup lanes:app-humaniq
+2026-12-20T08:27:47Z dd-3 start
+2026-12-20T08:28:39Z dd-3 end perf-integriq items 0/0 PR none (list empty, done)
+2026-12-20T08:29:44Z dd-3 end perf-dossiq items 0/5 PR none (waits on cx-5 QUESTION)
+2026-12-20T08:32:03Z dd-7 end thematiq-css-consolidation thematiq#3643 draft, core-apps pending
+- 2026-12-20T08:32:03Z dd-7 run-end 37m reason:other: second lane slice pushed as a draft at 37m; its remaining check (core-apps on a fresh NC stack) needs more time than the run has left. lanes:integriq-github-app-connection-1220,thematiq-css-consolidation
+2026-12-20T08:34:56Z dd-1 end widget-chrome-1218 READY launchpad#4537
+2026-12-20T08:35:26Z dd-4 start
+2026-12-20T08:36:13Z dd-1 end perf-openregister items 0/3 PR none (3 QUESTIONs posted)
+2026-12-20T08:36:40Z dd-1 end perf-opencatalogi merge refused, queued for laptop
+2026-12-20T08:41:59Z dd-5 start
+2026-12-20T08:41:48Z dd-1 end app-launchpad green:yes scenarios:+2 (launchpad#4538) perf:0 sig:0
+- 2026-12-20T08:41:48Z dd-1 run-end 27m reason:context-full lanes:hub-keepiq-passwork-finish-1219(waiting refreshed),widget-chrome-1218(READY launchpad#4537),hub-eboekhouden-connector-1219(waiting refreshed),perf-openregister(3 QUESTIONs),perf-opencatalogi(merge refused, queued),app-launchpad(#4538)
+2026-12-20T08:42:35Z dd-5 end perf-hermiq items 0/1 PR none (waits on hermiq#2483 merge)
+2026-12-20T08:43:06Z dd-5 end app-planninq green:yes scenarios:unchanged perf:0 sig:0 (all in open PRs)
+2026-12-20T08:48:54Z dd-6 start
