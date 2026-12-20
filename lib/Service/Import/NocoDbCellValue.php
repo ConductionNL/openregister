@@ -51,6 +51,18 @@ final class NocoDbCellValue {
 			return $this->linkIds(raw: $raw);
 		}
 
+		return $this->typed(raw: $raw, type: $type);
+	}//end value()
+
+	/**
+	 * A filled, non-link cell by its column type.
+	 *
+	 * @param mixed  $raw  The cell.
+	 * @param string $type The column type.
+	 *
+	 * @return mixed
+	 */
+	private function typed(mixed $raw, string $type): mixed {
 		return match ($type) {
 			'MultiSelect' => $this->options(raw: $raw),
 			'Attachment' => BaseAttachments::fromCell(raw: $raw, keys: ['name' => 'title', 'size' => 'size', 'mime' => 'mimetype', 'url' => 'url']),
@@ -59,7 +71,7 @@ final class NocoDbCellValue {
 			'Decimal', 'Currency', 'Percent', 'Duration' => $this->decimal(raw: $raw),
 			default => $raw,
 		};
-	}//end value()
+	}//end typed()
 
 	/**
 	 * The linked row ids of a link cell: one record object or a list of them; a bare count is no link.
@@ -77,15 +89,8 @@ final class NocoDbCellValue {
 			$raw = [$raw];
 		}
 
-		$ids = [];
-		foreach ($raw as $link) {
-			$id = $this->linkId(link: $link);
-			if ($id !== null) {
-				$ids[] = $id;
-			}
-		}
-
-		return $ids;
+		$ids = array_map(fn (mixed $link): ?string => $this->linkId(link: $link), $raw);
+		return array_values(array_filter($ids, static fn (?string $id): bool => $id !== null));
 	}//end linkIds()
 
 	/**
