@@ -1,1 +1,1 @@
-2026-12-20T03:21:00Z cx-7 hermiq#2490 (llm-runner tests in check:specs, main) + hermiq#2491 (2 vue clone pairs shared, feature/refactoring); rest needs a live OR+hermiq stack
+2026-12-20T04:02:13Z dd-4 hermiq#2492: 4 wide DI constructors split (ScheduleService 26->21, SkillConsolidationService 20->17, HermiqToolProvider 17->14, McpRunController 16->14) + formDialogSlot vue dedupe; main green
