@@ -2244,6 +2244,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/ObjectSlugChangeSet[.]php$'
         - type: directory
+          value: 'lib/Service/Object/ObjectSlugFillPlan[.]php$'
+        - type: directory
           value: 'lib/Service/Object/ObjectSourceBinding[.]php$'
         - type: directory
           value: 'lib/Service/Object/ObjectSourcePageReader[.]php$'

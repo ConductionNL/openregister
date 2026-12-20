@@ -1128,6 +1128,7 @@ components:
       - ".*/lib/Service/Object/ObjectSlugBackfillServiceInterface[.]php"
       - ".*/lib/Service/Object/ObjectSlugBackfillWriter[.]php"
       - ".*/lib/Service/Object/ObjectSlugChangeSet[.]php"
+      - ".*/lib/Service/Object/ObjectSlugFillPlan[.]php"
       - ".*/lib/Service/Object/ObjectSourceBinding[.]php"
       - ".*/lib/Service/Object/ObjectSourcePageReader[.]php"
       - ".*/lib/Service/Object/ObjectSourceQuery[.]php"
