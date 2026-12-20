@@ -1,1 +1,1 @@
-2026-12-19T23:45:08Z cx-8 app-launchpad: main green; feature/test-coverage 299 -> 295 (embedded-analytics 2.4, 2.7, 3.6, 3.7); coalesce scenario tried, needs a schema-backed controller test (notes)
+2026-12-20T00:50:41Z dd-1 main green; feature/test-coverage 6a532a92b, gate-19 297 -> 231 (merged main in; 20+ new/strengthened tests, ~45 links; drift queued)
