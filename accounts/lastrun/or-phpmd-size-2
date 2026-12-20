@@ -1,1 +1,1 @@
-2026-12-20T22:30:14Z cc-1 or-phpmd-size-2: #16499 head 079eb138: 3 classes (PruneRetiredSchemasCommand, ExampleSetAppointments, Search DuplicateController TMM+EC; DuplicateController CBO 19 left for the coupling lane); tests/Unit/Architecture not run to the end (too slow here), baseline edge WriteCause moved by hand; #16499 ratchet red is inherited from main
+2026-12-20T23:15:03Z dd-4 #16499 head 2920ba7d: de-duplicated vs #16491 + 11 classes off the size rules (touched-file phpmd 17->2, none new)
