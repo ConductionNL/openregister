@@ -464,3 +464,9 @@ Perf (lane perf-openregister, same run): the boot schema list item is met (PERF-
 - Partial, left: objects-crud 'A required field is missing' (no test proves no object stored), upgrade-performance 'creating an object loads no routes' (RouteUrlTemplate tested, SaveObject's use not), audit-trail-immutable 'the reason cannot be edited later' (chain membership not asserted), avg 'retiring an activity' (history-resolvable half).
 - TIP: python3 /tmp/match.py-style word match of scenario titles vs test method names gives ~115 hits; most are weak, check each Then.
 - 2026-12-20T14:31:27Z cx-1 or-phpmd-static: claims ExampleSetBackgroundRun, SearchProviderRegistrar, ReadEventVisibility::groupsFrom (-> ReadEventGroups), DeferredEntryStore::isStub (-> DeferredEntryStub) [done locally], next NotifyPushBatch/NotifyPushListener, ClientWrite, AppWebhookEvents, Search Db View, ReadOnlyStamp, OrganisationContext, FlowToken, FlowPlaceClaims, NotifierRegistrar, TargetedSchemaChange. Onto #16494's branch. VirtualRegisterSeed::findOrCreate left: any extracted finder adds a Platform->Core edge (Db/SchemaCatalogInterface).
+
+## 2026-12-20T14:37:10Z rn-7 or-phpmd-coupling (run 3, pushed onto openregister#16493, head 1b89e14b)
+- Done: OAuth2ConnectionWriter (-> OAuth2ReauthorisationGuard), RecomputeTimersForCalendarJob (-> RecomputeTimerCandidates), ObjectSharingEndpoint (-> ObjectSharingTarget), DashboardSizes (-> SizeReport), BreakerRegistry (-> BreakerThresholdSettings). CouplingBetweenObjects 285 -> 280.
+- TRAP: a @throws tag in a docblock counts toward phpmd's coupling; a thin delegate that only forwards must not keep `@throws \RuntimeException`, or the count does not drop.
+- TRAP: keep a moved method's log prefix (tests assert '[BreakerRegistry] ...').
+- Pre-existing red seen locally: ResponseGenerationBreakerTest (2 errors, ResponseGenerationHandler::$lastUsage assigned null).
