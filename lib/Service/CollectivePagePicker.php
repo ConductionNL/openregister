@@ -85,15 +85,9 @@ final class CollectivePagePicker {
 			return [];
 		}
 
-		$rows = [];
-		foreach ($pages as $page) {
-			$row = $this->pickerRowFromPage(page: $page, search: $search);
-			if ($row !== null) {
-				$rows[] = ['pageId' => $row['pageId']] + $owner + $row;
-			}
-		}
+		$rows = array_filter(array_map(fn (object $page): ?array => $this->pickerRowFromPage(page: $page, search: $search), [...$pages]));
 
-		return $rows;
+		return array_values(array_map(static fn (array $row): array => ['pageId' => $row['pageId']] + $owner + $row, $rows));
 	}//end collectPages()
 
 	/**
