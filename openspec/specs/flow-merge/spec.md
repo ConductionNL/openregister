@@ -57,6 +57,7 @@ at save time.
 - **GIVEN** seven items and a batch size of three
 - **WHEN** the loop runs
 - **THEN** three batch-items result, sized 3, 3 and 1
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\Nodes\LoopNodeTest::testItSplitsIntoBatchesOfTheConfiguredSize
 
 
 ### Requirement: An OR-merge place keeps every firing's items
