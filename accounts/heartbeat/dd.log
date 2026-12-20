@@ -527,3 +527,4 @@
 2026-12-20T14:30:32Z dd-1 end coordinator cc back, health line, no open questions
 2026-12-20T14:33:59Z dd-7 end app-decidiq green:yes scenarios:unchanged perf:0 sig:7 units split + 3 duplication extractions (redundant 3591->3094) on decidiq#3105
 - 2026-12-20T14:33:59Z dd-7 run-end 41m reason:other: lane goal-4 batch pushed and bookkept at ~41m; remaining time too short for another verified batch lanes:app-decidiq
+2026-12-20T14:34:43Z dd-4 start
