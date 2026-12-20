@@ -2245,6 +2245,7 @@ Service/Chat/ChatProxyHandler.php,143,Service,Platform,Platform/Service/Chat/Cha
 Service/CollectiveLinkService.php,330,Service,Integrations,Integrations/Service/CollectiveLinkService.php,0,,Integrations
 Service/ComparableInstants.php,28,Service,Access,Access/Service/ComparableInstants.php,0,,Core
 Service/ConditionMatcher.php,222,Service,Access,Access/Service/ConditionMatcher.php,14,102,Core
+Service/ConditionUserTokens.php,183,Service,Access,Access/Service/ConditionUserTokens.php,0,,Core
 Service/Confidentiality/ConfidentialityAnnotationValidator.php,182,Service,Access,Access/Service/Confidentiality/ConfidentialityAnnotationValidator.php,0,,Core
 Service/Confidentiality/ConfidentialityReadGate.php,188,Service,Access,Access/Service/Confidentiality/ConfidentialityReadGate.php,0,,Core
 Service/Confidentiality/ConfidentialityRule.php,369,Service,Access,Access/Service/Confidentiality/ConfidentialityRule.php,0,,Core
