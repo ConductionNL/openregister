@@ -189,3 +189,7 @@
   - WebAuthnVerifierTest / PasskeyUnlockTest skip without the server's WebAuthn lib; run them with `php -d auto_prepend_file=/opt/nextcloud-35/3rdparty/autoload.php vendor/bin/phpunit ...` (no NC install needed): 31 + 19 green.
   - Trap: a scripted replace of a query-builder where() chain hits every identical chain in the mapper (clearRecord, deleteByOwnerUser); the unit tests caught it as 'Undefined variable'. Replace inside the method's own span only.
   - Next SIG: SecretRequestService::createForApplication (5), LinkShareAuditTrail::recordCreated (5), WebAuthnVerifier::verifyAssertion/verifyAttestation (private, 6/5), HandoverAudit::item (5, 16 lib call sites, keep each call's line count), TeamFolderService::addMember still 4, SecretMapper::findByOwner (11, big), AuditEvent/AuditEventFactory for* (6 each, 322 sites), then the PHP duplication lever.
+
+## 2026-12-20T05:03:11Z rn-5 (sonnet)
+- Goal 1: main 552f9e83 green (CI success); #2342/#2343/#2345/#2346 clean, #2347 (test-coverage -> main) blocked, dependabot #2285/#2133 blocked. Nothing conflicting. No code pushed this pass.
+- Goals 2-4 unchanged; next SIG candidates as listed by rc-8 above.
