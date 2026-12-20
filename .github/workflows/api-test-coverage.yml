@@ -301,6 +301,19 @@ jobs:
           docker exec nextcloud php -r 'exit(extension_loaded("pcov") ? 0 : 1);'
 
       - if: steps.scope.outputs.code != 'false'
+        name: Give OpenRegister a working malware scanner
+        # Every upload is refused with 503 unless files_antivirus runs over a
+        # working scanner (upload-malware-scan, REQ-UMS-001). Without this step
+        # the crud collection's six file operations failed on main from the
+        # first upload on ("files_antivirus is not installed and enabled").
+        # The or-clamav service comes up with the stack; the script waits for
+        # it, then installs and configures files_antivirus in the container.
+        env:
+          OCC: docker exec -u www-data nextcloud php /var/www/html/occ
+          AV_HOST: or-clamav
+        run: bash tests/integration/ci/files-antivirus.sh
+
+      - if: steps.scope.outputs.code != 'false'
         name: Wait for openregister API to respond
         run: |
           # app:enable returns before the magic-mapping repair step + PHP-FPM
