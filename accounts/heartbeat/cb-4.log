@@ -2,3 +2,4 @@
 2026-12-20T20:04:33Z cb-4 end app-stackiq green:yes scenarios:exclusions-verified 103->98 perf:0 sig:0
 - 2026-12-20T20:04:33Z cb-4 run-end 16m reason:other: ended early by my own choice after one PR, not budget or context; app-stackiq goal 2 partly done lanes:app-stackiq
 2026-12-20T20:53:04Z cb-4 start
+2026-12-20T20:53:40Z cb-4 end conduction-boards-gap-1217 released, laptop/image-bound
