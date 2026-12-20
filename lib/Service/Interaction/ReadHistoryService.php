@@ -50,10 +50,12 @@ namespace OCA\OpenRegister\Service\Interaction;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingReadLogInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ProcessingReadsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ReadHistoryInterface;
 use OCA\OpenRegister\Kernel\Contracts\ReadRuleResolverInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
+use OCA\OpenRegister\Service\ProcessingRead;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
@@ -103,13 +105,6 @@ class ReadHistoryService implements ReadHistoryInterface, ProcessingReadsInterfa
 	public const REASON_UNAVAILABLE = ReadHistoryInterface::REASON_UNAVAILABLE;
 
 	/**
-	 * Records reads in the AVG processing log.
-	 *
-	 * @var ProcessingReadRecorder
-	 */
-	private readonly ProcessingReadRecorder $processingReads;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param AuditTrailMapperInterface   $auditTrails The audit trail, which holds the read rows.
@@ -121,11 +116,10 @@ class ReadHistoryService implements ReadHistoryInterface, ProcessingReadsInterfa
 	public function __construct(
 		private readonly AuditTrailMapperInterface $auditTrails,
 		private readonly AppSettingsInterface $settings,
-		ContainerInterface $container,
+		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
 		private readonly ?ReadRuleResolverInterface $readRules = null,
 	) {
-		$this->processingReads = new ProcessingReadRecorder(container: $container, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -202,7 +196,17 @@ class ReadHistoryService implements ReadHistoryInterface, ProcessingReadsInterfa
 	 */
 	#[\Override]
 	public function registerProcessingRead(ObjectEntity $object, string $action = self::READ_ACTION): void {
-		$this->processingReads->record(object: $object, action: $action);
+		try {
+			$service = $this->container->get(ProcessingReadLogInterface::class);
+			$service->recordRead(object: $object, read: new ProcessingRead(action: $action));
+			$service->flush();
+		} catch (\Throwable $e) {
+			$this->logger->debug(
+				message: '[AVG] processing-log read hook skipped',
+				context: ['exception' => $e->getMessage()]
+			);
+		}
+
 	}//end registerProcessingRead()
 
 	/**
@@ -223,7 +227,25 @@ class ReadHistoryService implements ReadHistoryInterface, ProcessingReadsInterfa
 	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#requirement-reads-of-personal-data-are-registered-through-the-one-read-registration
 	 */
 	public function registerListRead(array $objects, ProcessingListRead $read): void {
-		$this->processingReads->recordList(objects: $objects, read: $read);
+		$groups = $this->groupedByTable(objects: $objects);
+		if ($groups === []) {
+			return;
+		}
+
+		try {
+			$service = $this->container->get(ProcessingReadLogInterface::class);
+			foreach ($groups as $group) {
+				$service->recordReadList(objects: $group, read: new ProcessingRead(action: $read->action, query: $read->query));
+			}
+
+			$service->flush();
+		} catch (\Throwable $e) {
+			$this->logger->debug(
+				message: '[AVG] processing-log list read hook skipped',
+				context: ['exception' => $e->getMessage()]
+			);
+		}
+
 	}//end registerListRead()
 
 	/**
@@ -243,6 +265,114 @@ class ReadHistoryService implements ReadHistoryInterface, ProcessingReadsInterfa
 	public function registerQueriedRead(array $objects, array $query): void {
 		$this->registerListRead(objects: $objects, read: new ProcessingListRead(query: $query));
 	}//end registerQueriedRead()
+
+	/**
+	 * The listed rows as ObjectEntities grouped per register and schema; rows
+	 * that cannot be attributed are counted and reported, not dropped silently.
+	 *
+	 * @param array<int|string, mixed> $objects The listed objects: ObjectEntity or rendered arrays.
+	 *
+	 * @return array<string, list<ObjectEntity>> The groups, keyed `register|schema`.
+	 */
+	private function groupedByTable(array $objects): array {
+		$groups = [];
+		$unattributed = 0;
+		foreach ($objects as $row) {
+			$object = $this->listedObject(row: $row);
+			if ($object === null) {
+				$unattributed++;
+				continue;
+			}
+
+			$groups[$object->getRegister() . '|' . $object->getSchema()][] = $object;
+		}
+
+		if ($unattributed > 0) {
+			$this->logger->warning(
+				message: '[AVG] list read rows without uuid, register and schema were not processing-logged',
+				context: ['rows' => $unattributed, 'of' => count($objects)]
+			);
+		}
+
+		return $groups;
+
+	}//end groupedByTable()
+
+	/**
+	 * A listed row as an ObjectEntity, or null when it cannot be attributed.
+	 *
+	 * @param mixed $row An ObjectEntity, or a rendered object array with an `@self` block.
+	 *
+	 * @return ObjectEntity|null The object.
+	 */
+	private function listedObject(mixed $row): ?ObjectEntity {
+		if ($row instanceof ObjectEntity) {
+			return $row;
+		}
+
+		$self = $this->selfBlockOf(row: $row);
+		if ($this->isAttributable(self: $self) === false) {
+			return null;
+		}
+
+		return $this->objectFromRendered(row: $row, self: $self);
+	}//end listedObject()
+
+	/**
+	 * The `@self` block of a rendered row, or an empty block.
+	 *
+	 * @param mixed $row A listed row.
+	 *
+	 * @return array<string, mixed> The block.
+	 */
+	private function selfBlockOf(mixed $row): array {
+		$self = [];
+		if (is_array($row) === true && is_array($row['@self'] ?? null) === true) {
+			$self = $row['@self'];
+		}
+
+		return $self;
+	}//end selfBlockOf()
+
+	/**
+	 * Whether a `@self` block names a uuid (or id), a register and a schema.
+	 *
+	 * @param array<string, mixed> $self The `@self` block.
+	 *
+	 * @return bool
+	 */
+	private function isAttributable(array $self): bool {
+		$uuid = ($self['uuid'] ?? $self['id'] ?? null);
+		if (is_scalar($uuid) === false || is_scalar($self['register'] ?? null) === false || is_scalar($self['schema'] ?? null) === false) {
+			return false;
+		}
+
+		return true;
+	}//end isAttributable()
+
+	/**
+	 * A rendered row as an ObjectEntity: its `@self` identity and organisation, and its data.
+	 *
+	 * @param array<string, mixed> $row  The rendered row.
+	 * @param array<string, mixed> $self Its attributable `@self` block.
+	 *
+	 * @return ObjectEntity The object.
+	 */
+	private function objectFromRendered(array $row, array $self): ObjectEntity {
+		$data = $row;
+		unset($data['@self']);
+
+		$object = new ObjectEntity();
+		$object->setUuid((string)($self['uuid'] ?? $self['id'] ?? null));
+		$object->setRegister((string)$self['register']);
+		$object->setSchema((string)$self['schema']);
+		if (is_scalar($self['organisation'] ?? null) === true) {
+			$object->setOrganisation((string)$self['organisation']);
+		}
+
+		$object->setObject($data);
+		return $object;
+	}//end objectFromRendered()
 
 	/**
 	 * Resolve the `_recent` lens for one caller.

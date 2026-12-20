@@ -2337,7 +2337,6 @@ components:
       - ".*/lib/Service/Form/PublicFormDefinition[.]php"
       - ".*/lib/Service/Form/PublishedForm[.]php"
       - ".*/lib/Service/Interaction/ProcessingListRead[.]php"
-      - ".*/lib/Service/Interaction/ProcessingReadRecorder[.]php"
       - ".*/lib/Service/Interaction/ReadHistoryService[.]php"
       - ".*/lib/Service/Interaction/SubResourceWindow[.]php"
       - ".*/lib/Service/Interaction/SubstantiveChangeEvaluator[.]php"
