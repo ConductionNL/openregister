@@ -31,8 +31,10 @@ use Throwable;
  * commit runs it, and any rollback drops it, so a rolled-back write never leaves
  * a queued job behind. Outside a frame the work runs at once, as before.
  *
- * Static on purpose: the frame is opened by the save handler and the work is
- * queued deep inside the mapper, and both run in the same request.
+ * The frames are static on purpose: the frame is opened by the save handler and
+ * the work is queued deep inside the mapper, and both run in the same request.
+ * Callers reach them through an instance (`new AfterCommitQueue()`), which holds
+ * no state of its own.
  *
  * @spec openspec/changes/object-write-sub-500ms/tasks.md
  */
@@ -57,7 +59,7 @@ final class AfterCommitQueue {
 	 *
 	 * @return bool True while work handed in waits for a commit.
 	 */
-	public static function isOpen(): bool {
+	public function isOpen(): bool {
 		return self::$frames !== [];
 	}//end isOpen()
 
@@ -66,7 +68,7 @@ final class AfterCommitQueue {
 	 *
 	 * @return void
 	 */
-	public static function open(): void {
+	public function open(): void {
 		self::$frames[]  = [];
 		self::$settled[] = [];
 	}//end open()
@@ -78,7 +80,7 @@ final class AfterCommitQueue {
 	 *
 	 * @return void
 	 */
-	public static function defer(callable $work): void {
+	public function defer(callable $work): void {
 		if (self::$frames === []) {
 			$work();
 			return;
@@ -100,7 +102,7 @@ final class AfterCommitQueue {
 	 *
 	 * @spec openspec/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
 	 */
-	public static function afterSettle(callable $work): void {
+	public function afterSettle(callable $work): void {
 		if (self::$frames === []) {
 			$work();
 			return;
@@ -119,7 +121,7 @@ final class AfterCommitQueue {
 	 *
 	 * @throws Throwable The first failure of the work that ran.
 	 */
-	public static function commit(): void {
+	public function commit(): void {
 		$work    = array_pop(self::$frames) ?? [];
 		$settled = array_pop(self::$settled) ?? [];
 		if (self::$frames !== []) {
@@ -165,7 +167,7 @@ final class AfterCommitQueue {
 	 *
 	 * @throws Throwable The first failure of the kept work that ran.
 	 */
-	public static function rollBack(): void {
+	public function rollBack(): void {
 		array_pop(self::$frames);
 		$settled = array_pop(self::$settled) ?? [];
 		if (self::$settled !== []) {
@@ -182,7 +184,7 @@ final class AfterCommitQueue {
 	 *
 	 * @return void
 	 */
-	public static function reset(): void {
+	public function reset(): void {
 		self::$frames  = [];
 		self::$settled = [];
 	}//end reset()

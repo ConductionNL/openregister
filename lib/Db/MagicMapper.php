@@ -12099,7 +12099,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		$register = $object->getRegister();
 		$schema   = $object->getSchema();
-		AfterCommitQueue::defer(
+		(new AfterCommitQueue())->defer(
 			static function () use ($versions, $register, $schema): void {
 				$versions->bump(register: $register, schema: $schema);
 			}
@@ -12179,7 +12179,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		];
 
 		// Queued only once the write transaction commits; a rolled-back write queues nothing.
-		AfterCommitQueue::defer(function () use ($jobList, $argument, $entity, $uuid): void {
+		(new AfterCommitQueue())->defer(function () use ($jobList, $argument, $entity, $uuid): void {
 			try {
 				$jobList->add(\OCA\OpenRegister\BackgroundJob\JobHandles::DEFERRED_OBJECT_EVENT, $argument);
 			} catch (\Throwable $e) {
