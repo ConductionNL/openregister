@@ -53,6 +53,7 @@ delivery-status reconciliation SHALL remain in the consuming app (pipelinq).
 - WHEN the leaf dispatches a message through it
 - THEN it returns `{ unavailable: true, cause }` (e.g. `upstream-service-down`)
   rather than throwing, so the consuming app never fatals (AD-23)
+- @e2e exclude integration provider behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Integration\Providers\MessageDispatchProviderTest::testDispatchDegradesOnSourceMissing and phpunit:Service\Integration\Providers\MessageDispatchProviderTest::testDispatchDegradesOnUpstreamDown
 
 ### Requirement: Outbound-messaging send endpoints
 
