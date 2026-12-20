@@ -307,6 +307,11 @@
 - TRAP: IframeService sits at phpmd ExcessiveClassComplexity 49: a new private method with a branch tips it to 50 (fails). `??` chains do not count.
 - Workspace: composer-local --prefer-source ~8 min; `lizard -l php lib --csv` then filter files no open PR touches (`git fetch origin pull/<n>/head:pr<n>` + `git diff --name-only origin/main pr<n>`).
 
+## 2026-12-20T21:47:19Z cb-2 (sonnet), app-launchpad goals 1, 2 probe, 4
+- Goal 1: main 2320533 green (39 success, 18 skipped); the PRs shown dirty (#4544/#4552/#4556) were stale, all mergeable clean on recheck. No conflicts.
+- Goal 2: 132 uncovered on feature/test-coverage; the remaining demo-data-showcases scenarios depend on case data from another app or on rendered visuals (Playwright stack), nothing PHPUnit-reachable found this pass.
+- Goal 4: refactor PR BroadenDefaultWidgetRule::run split (feature/refactor-launchpad-repair-cb2-20261220 -> feature/refactoring), tests 10/10, mutation caught. Next long units: MacroRenderer::renderCodeMacros 44, RoleFeaturePermissionService::resolveGroupOrderWidgets 40.
+- Setup: composer-local --prefer-source took ~8 min; vendor/bin/phpunit -c phpunit-stubs.xml works.
 ## 2026-12-20T21:42:52Z cb-8 (opus), lane launchpad-board-fill-1220
 - launchpad#4561 (feature/launchpad-board-fill-cb8-20261220 -> main, non-draft): conduction template v22 + conduction-boards seed v20 drop the "Mijn werkplek" section-heading, today-first hero gets content.fillHeight+fitRows, Mijn taken loses sizeToContent. No frontend code: CnDashboardGrid fillRowTracks/fillMinWidth (960) already do it. New ConductionBoardsTest::testVandaagFillsTheScreenWithOneRowHeight.
 - STACK TIP: local NC35 sqlite install + ln -s ~/launchpad apps/launchpad + occ launchpad:demo:load --seed=conduction-boards works in ~1 min; webpack prod build ~100 s. Without pipelinq/stackiq/dossiq/OR/Mail only the hero and agenda card render.
