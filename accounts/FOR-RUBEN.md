@@ -246,3 +246,4 @@ Proposed build lanes (coordinator queues them):
 8. At that moment paste client ID and secret into Gmail integration and Save (not `occ`: Mail encrypts the secret). Re-link your own account and check it syncs.
 9. Watch the log for "Could not refresh Google OAuth token" to see who has not re-linked; remind them.
 10. When quiet, ask the hosting party (dashkube) to remove cloud.conduction.nl's redirect URI from their client.
+- 2026-12-20T13:39:18Z pre-pool routine 'cloud unit lane U09 size-other :38 (opus)' trig_01YDJe53VtqZJBvSQukEPSLh (reine, :38) still fires hourly and only logs HALTED. Pause it on its account to save tokens; nothing waits on it. [skip ci]
