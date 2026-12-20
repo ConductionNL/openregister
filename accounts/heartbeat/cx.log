@@ -1875,3 +1875,9 @@
 2026-12-20T03:45:56Z cx-8 end app-portaliq green:yes scenarios:1396->1353 (own count, +43 on #4739) perf:0 done sig:0 units
 - 2026-12-20T03:45:56Z cx-8 run-end 32m reason:other: portaliq goal-2 lead lists worked through (remaining scenarios need new tests or a browser stack); too little of the hour left to set up another app lanes:app-portaliq
 2026-12-20T03:46:54Z cx-4 start
+2026-12-20T03:53:01Z cx-6 start
+2026-12-20T03:53:56Z cx-5 start
+2026-12-20T03:53:49Z cx-6 end perf-stackiq items 0/0 PR none (waits on #2870)
+2026-12-20T03:55:01Z cx-5 end perf-learniq items 0/4 PR none (waits on #3504/#3507/#3508/#3509)
+2026-12-20T03:57:44Z cx-4 end hub-github-dossiq-twoway-sync-1219 integriq#4929 READY (5.1 Playwright green, delivery-id local-cache fallback)
+2026-12-20T03:58:20Z cx-4 end perf-hermiq items 0/0 PR none (only hermiq#2483 open, awaits merge)
