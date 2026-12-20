@@ -184,3 +184,4 @@
 2026-12-20T03:46:52Z dd-1 end app-openregister green:no 2 reds left (central-workflow timeouts fixed in .github#1145 + pin bump; phpmd structural) scenarios:covered 2546->2474 uncovered (gate) perf:0 sig:0
 - 2026-12-20T03:46:52Z dd-1 run-end 34m reason:other: closed after the 8th push to #16469 with notes; remaining open scenarios need new service-level fixtures per scenario (listed in app-state), which a fresh owner starts faster than a context this full lanes:perf-filinq,app-openregister
 2026-12-20T03:48:58Z dd-6 start
+2026-12-20T03:49:45Z dd-6 end perf-opencatalogi items 0/3 PR none (all need decisions)
