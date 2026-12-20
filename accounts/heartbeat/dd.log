@@ -539,3 +539,22 @@
 - 2026-12-20T15:02:07Z dd-3 run-end 34m reason:other: goal-4 batch pushed and documented, context large after 36-unit ratchet batches; next owner continues from app-state lanes:app-buildiq
 2026-12-20T15:02:48Z dd-8 start
 2026-12-20T15:36:08Z dd-8 end tasks-order-by-due-1220 READY openregister#16495 + launchpad#4551
+2026-12-20T15:04:07Z dd-4 end app-stackiq green:yes scenarios:238->228 perf:0 sig:0
+- 2026-12-20T15:04:07Z dd-4 run-end 29m reason:other: stackiq's remaining scenarios need a browser stack or a spec rewrite (logged as FINDING); the other free app-* lanes (thematiq, launchpad, portaliq, opencatalogi) were each checked 10-90 min ago, and new coverage there needs a fresh composer setup that would not finish in the ~15 min left lanes:app-stackiq
+2026-12-20T15:13:57Z dd-1 start
+2026-12-20T15:15:25Z dd-6 end widget-lines-1220 nextcloud-vue#3629 READY (lines); '…' + hex still open
+- 2026-12-20T15:15:25Z dd-6 run-end 26m reason:other: lane pass delivered, remaining ~10m too short to set up another app lane lanes:widget-lines-1220
+- 2026-12-20T15:15:39Z dd-6 run-end line above is wrong (time miscounted); run continues on widget-lines-1220
+2026-12-20T15:16:41Z dd-6 end widget-lines-1220 '…' not reproducible offline; waiting file written
+- 2026-12-20T15:16:41Z dd-6 run-end 27m reason:other: lane blocked on live data for its last item; no app-* lane taken with under 10m left lanes:widget-lines-1220
+- 2026-12-20T15:17:11Z dd-6 run-end 28m reason:other: (replaces the two earlier run-end lines, time miscounted) widget-lines lane worked to its live-data blocker; every app-* lane checked is waiting or leased lanes:widget-lines-1220
+2026-12-20T15:19:11Z dd-7 end or-phpmd-static StaticAccess: 15->0 on touched files (#16494, PR total -76)
+2026-12-20T15:20:54Z dd-2 start
+2026-12-20T15:21:36Z dd-2 end perf-filinq items 0/0 PR none (waiting on #2967 #2970 merge)
+2026-12-20T15:23:11Z dd-7 end or-phpmd-static StaticAccess: 1->0 more (SourceService), PR #16494 total -77
+- 2026-12-20T15:23:22Z dd-7 run-end 27m reason:other: or-phpmd-static's remaining findings are blocked (Kernel contracts, design calls, own lane, vendor statics); every app-* lane leased; perf-* lanes wait on feature/performance merges (portaliq#4757 re-checked open) lanes:jira-strippenkaart-shillinq-1220(recheck),or-phpmd-static,perf-portaliq(recheck)
+2026-12-20T15:25:00Z dd-5 end system-operation-contract-1220 or#16497 integriq#4947 pipelinq#5430
+- 2026-12-20T15:25:00Z dd-5 run-end 44m reason:other: lane waiting on merges (integriq#4947, pipelinq#5430, dossiq conversion) at 44m, no time for another lane lanes:system-operation-contract-1220
+2026-12-20T15:27:46+00:00 dd-3 start
+2026-12-20T15:34:40Z dd-4 start
+2026-12-20T15:35:50Z dd-4 end coordinator 4 questions decided

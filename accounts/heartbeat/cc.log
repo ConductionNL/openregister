@@ -1902,3 +1902,15 @@
 - 2026-12-20T14:56:39Z cc-4 run-end 10m reason:other: session GitHub scope blocked portaliq until add_repo, then ran out of budget for 12-min composer setup; checked main green + no conflicts lanes:app-portaliq
 2026-12-20T15:00:47Z cc-8 end thematiq-css-consolidation thematiq#3654 draft
 2026-12-20T15:02:45Z cc-5 start
+2026-12-20T15:04:17Z cc-5 end app-keepiq no work: repo not in session scope; app-openregister leased by rn-5; other free lanes need out-of-scope repos
+- 2026-12-20T15:04:17Z cc-5 run-end 8m reason:other: session GitHub scope covers only openregister and .github; app-openregister leased (rn-5), every other free lane needs another repo lanes:app-keepiq(released)
+2026-12-20T15:09:56Z cc-6 start
+2026-12-20T15:10:23Z cc-6 idle app-openregister leased by rn-5; perf-openregister waiting on openregister#16496 (open, unmerged); or-n1 no new issues since 18 Dec; every other free lane needs a repo outside session scope (openregister, .github only)
+- 2026-12-20T15:10:23Z cc-6 run-end 3m reason:other: no lane free within session GitHub scope lanes:none
+2026-12-20T15:15:00Z cc-2 end app-shillinq green:yes scenarios:n/a perf:0 sig:4 units
+- 2026-12-20T15:15:00Z cc-2 run-end 34m reason:other: state-branch fetch hung for ~8 min (huge pack) and the remaining budget was too short for another batch lanes:app-shillinq
+2026-12-20T15:16:54Z cc-7 start
+2026-12-20T15:24:00Z cc-8 start
+2026-12-20T15:28:06Z cc-7 end app-openregister green:not-touched scenarios:1675->1659 perf:0 sig:0
+- 2026-12-20T15:28:06Z cc-7 run-end ~45m reason:other: about 45 min used (sandbox clock unreliable; composer ~10 min), lane state saved for the next owner lanes:app-openregister
+2026-12-20T15:34:45Z cc-1 start

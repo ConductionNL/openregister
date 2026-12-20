@@ -1,1 +1,1 @@
-2026-12-20T14:52:17Z cx-1 #16494 head 972841f2: StaticAccess -13 this run (ExampleSetBackgroundRun, SearchProviderRegistrar, NotifierRegistrar, ReadEventGroups, ActorForwardedJob, ClientWrite, FlowClaimOwner, MessageHistoryHandler)
+2026-12-20T15:23:11Z dd-7 #16494 head 20ca085c: +SourceService cron (StaticAccess -1, PR total -77). MagicBulkDeletionInterface default cannot go (fatal: MagicMapperInterface also extends Kernel ObjectTableLifecycleInterface with the default). Rest blocked/design (see app-state).
