@@ -176,6 +176,9 @@ class FlowEngineTest extends TestCase {
 		$this->assertArrayNotHasKey('produced', $result['log'][1]);
 	}//end testAFailedStepRecordsNoDelta()
 
+	/**
+	 * @spec openspec/specs/flow-step-log-lines/spec.md#scenario-a-failed-step-still-says-when-it-started
+	 */
 	public function testEveryStepEntryCarriesWhenItStarted(): void {
 		$before = microtime(true);
 		$result = $this->runFlow($this->linearFlow(), new RecordingDispatcher(failOn: 'second'));
