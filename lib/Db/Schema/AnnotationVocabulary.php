@@ -352,7 +352,7 @@ final class AnnotationVocabulary {
 		// Whether emergency self-granted access is offered, which verbs it
 		// grants, for how long and who is told (REQ-GSR-004). Read by
 		// BreakGlassDeclaration, refused at save by
-		// AccessDeclarationChecks::checkBreakGlass(). Absent from this list
+		// FailClosedDeclarationChecks::checkBreakGlass(). Absent from this list
 		// setConfiguration() would drop it and every take would be refused as
 		// undeclared while its author read a 200.
 		Schema::BREAK_GLASS_ANNOTATION,
@@ -360,7 +360,7 @@ final class AnnotationVocabulary {
 		// party at the other end, and where the relationship record keeps its
 		// ends, type and period (REQ-GSR-002). Read by
 		// RelationshipGrantDeclaration, refused at save by
-		// AccessDeclarationChecks::checkRelationshipGrants(). Absent from this
+		// FailClosedDeclarationChecks::checkRelationshipGrants(). Absent from this
 		// list setConfiguration() would drop it and no relationship would ever
 		// grant anything while its author read a 200.
 		Schema::RELATIONSHIP_GRANTS_ANNOTATION,
