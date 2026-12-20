@@ -361,6 +361,7 @@ merged activity feed, SHALL read them through this reader path, for every caller
 - **WHEN** they list the object's audit-trail integration leaf
 - **THEN** the entry carries no value of that property and no `session`, `request` or `ipAddress`
 - **AND** a caller who may not read the object, or whose read the doelbinding guard refuses, gets no entries
+- @e2e exclude covered by tests/Unit/Service/Integration/AuditTrailProviderReaderPathTest.php::testAReaderGetsTheEntryWithoutTheHiddenPropertyOrTheSession (phpunit)
 
 #### Scenario: a reader of the object gets its history
 
