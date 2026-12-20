@@ -586,6 +586,7 @@ otherwise the declaring schema. A field on a related schema MUST NOT be rejected
   schema `meeting` has a relation to (not a property of `meeting` itself)
 - **WHEN** the schema is saved
 - **THEN** the aggregation MUST be accepted with no `aggregation-filter-field-unknown` error
+- @e2e exclude schema validation with no screen of its own; asserted by phpunit:Search\Service\Aggregation\CrossSchemaTargetTest::testMeetingsOwnAggregationsValidate (the meeting schema's aggregations over Participant and ActionItem fields give no error)
 
 #### Scenario: A genuinely unknown field is still rejected
 - **GIVEN** schema `meeting` declares an aggregation whose filter references a field that is neither
@@ -599,6 +600,7 @@ otherwise the declaring schema. A field on a related schema MUST NOT be rejected
 - **WHEN** the schema is saved
 - **THEN** field-existence checks MUST continue to be skipped for that spec's filter/groupBy fields,
   unchanged from current behavior
+- @e2e exclude schema validation with no screen of its own; asserted by phpunit:Search\Service\Aggregation\CrossSchemaTargetTest::testAnExplicitFromIsUnaffected and Search\Service\Aggregation\AggregationAnnotationValidatorTest::testCrossSchemaSkipsFieldExistenceChecks
 
 #### Scenario: A previously-silently-discarded aggregation now runs
 - **GIVEN** schema `meeting` declares `quorumPercentage`/`actionItemCount` aggregations referencing
@@ -659,6 +661,7 @@ sheddable under database pressure, like the reads it carries.
 - **GIVEN** a caller who may not aggregate schema `secret`
 - **WHEN** the batch carries a read of `secret` and a read of `lead`
 - **THEN** the first result SHALL be 403 and the second SHALL answer its value
+- @e2e exclude an HTTP contract with no screen of its own; asserted by phpunit:Controller\AggregationControllerBatchTest::testAReadThatIsRefusedAnswersItsGetsRefusalAndTheOthersStillAnswer
 
 ### Requirement: A client can tell whether the batch is served
 
