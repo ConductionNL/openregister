@@ -2053,3 +2053,5 @@
 2026-12-20T09:39:43Z cx-7 end case-publish-to-github-1220 integriq#4934 draft (guard+publisher+endpoint), dossiq#10092, jira-migration#7
 - 2026-12-20T09:39:43Z cx-7 run-end 29m reason:context-full lanes:case-publish-to-github-1220
 2026-12-20T09:47:00Z cx-4 start
+2026-12-20T09:46:39Z cx-8 end jira-worklogs-bulk-approve-1220 sandbox read-back 735/735 approved, #5 READY
+- 2026-12-20T09:46:39Z cx-8 run-end 91m reason:other: lane needed the full ~40 min load + ~35 min approval in one run, past 45 min lanes:jira-worklogs-bulk-approve-1220
