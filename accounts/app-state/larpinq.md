@@ -216,3 +216,7 @@
 - 2026-12-20T09:05:23Z cx-3 later: goal 2 grew: #1412 head 38b57d11, 19 scenarios (+ admin-settings defaults / CONFIG_KEYS alignment / persistence, spec revised to the per-type source/register/schema key model; new SettingsServiceTest::testASavedConfigurationSurvivesANewServiceInstance, mutation-checked), gate-19 there 79 -> 60. Goal 4: 2 commits on larpinq#1403 (head ddec70ed): EventRosterService::recordAttendance 27 -> 14 (saveTransition, mutation: stamp uid -> 4 failures), CharactersController::usableTemplateId 24 -> 13 (ordering rationale moved to the docblock). Unit 1573 OK, phpstan (phar 2.4.0 from the GitHub release works in this sandbox) / psalm / phpcs / phpmd lib clean.
 - TRAP: RegistrationService is at phpmd class complexity 50: extracting playersAfterMove from syncParticipants tips it to 51 (reverted). Needs a collaborator class.
 - TOOL: unit list recipe (python, see cx-6 TOOL line): ScanUnitReader over production_files, filter x[4] != '<file>' and .php; it counts comment lines inside a method body.
+
+## 2026-12-20T09:41:18Z rn-2 (sonnet)
+- Goal 1: promotion larpinq#1408 (feature/refactoring -> main) was CONFLICTING in lib/Service/DocuDeskPdfRenderer.php (main's template-category listTemplates/inCategory vs the refactoring templateRows split). Merged main into feature/refactoring (4a55aa78), kept both sides; php -l clean, no vendor so unit tests not run: CI on #1408 decides. All other open PRs clean; main 02eb3eda green.
+- NEXT: goals 2-4 as in the cx-3 notes above (gate-19 list, RegistrationService collaborator).
