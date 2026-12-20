@@ -115,6 +115,7 @@ bootstrapped cannot fatal a scrape that walks every installed app.
 - **THEN** no samples MUST be returned and the scrape MUST continue
 
 ---
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:AppHost\MetricSourceTest::testAnAppWithoutItsOwnContainerFallsBack
 
 ### Requirement: Engine-Owned Auth Posture and Format
 

@@ -51,6 +51,7 @@ provider supports them and MUST ignore unknown filters rather than reject them.
 - **GIVEN** an app-local notes provider and an object with no notes
 - **WHEN** OpenRegister requests the list for that object
 - **THEN** an empty list is returned rather than an error
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Integration\LeafRegistryTest::testAppLocalListEmptyWhenNoItems
 
 ### Requirement: A data provider optionally supports adding a note
 

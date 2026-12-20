@@ -181,3 +181,4 @@ exceed 32768 bytes the key SHALL be left out. A guest page SHALL carry nothing.
 - **GIVEN** the reader's `pref_*` values exceed 32768 bytes together
 - **WHEN** an OpenRegister page renders
 - **THEN** the page carries no `user_preferences`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\Support\ShellBootReadsTest::testPreferencesPastTheSizeCapAreLeftOutSoTheAppAsksForEach

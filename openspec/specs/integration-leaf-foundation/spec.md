@@ -98,4 +98,5 @@ admin. A disallowed or unknown fetch MUST return HTTP 404 (no enumeration oracle
 - **GIVEN** a `private` series created by another user
 - **WHEN** a non-creator non-admin fetches it
 - **THEN** the system MUST return null / HTTP 404 (fail-closed, no oracle)
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\AnalyticsSeriesServiceTest::testFetchPrivateSeriesDeniedToOther
 

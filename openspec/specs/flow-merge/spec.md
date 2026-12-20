@@ -72,6 +72,7 @@ When the node fires it SHALL read every item on its input place and clear it.
   leads to one `hits` node without `join`
 - **WHEN** the run walks the flow
 - **THEN** the `hits` node receives the item of every shard exactly once
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowOrMergeTest::testEveryShardReachesTheConvergingNode
 
 #### Scenario: Two firings onto an occupied place
 

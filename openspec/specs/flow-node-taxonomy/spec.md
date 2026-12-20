@@ -44,6 +44,7 @@ them by registration, which depends on the apps installed.
   both `sendTask`
 - **WHEN** the palette is grouped
 - **THEN** both MUST appear under `messaging`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowNodeTaxonomyTest::testTheTwoAxesAreIndependent
 
 #### Scenario: Two nodes of one category have different kinds
 

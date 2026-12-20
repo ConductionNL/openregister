@@ -34,6 +34,7 @@ tried and why it failed.
 - **GIVEN** the same schema with a second entry matching `{ "assignees": { "$contains": "$userId" } }`
 - **WHEN** a user named in `assignees` but not in `assignee` lists cases and then finds one by uuid
 - **THEN** both answer the same set, and neither admits a case that names neither
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Rbac\ObjectAccessContractTest::testAMemberOfTheAssigneesIsAdmittedOnBothLayersAndOnlyThere
 
 #### Scenario: a stranger is refused, and the refusal is the least privileged probe
 

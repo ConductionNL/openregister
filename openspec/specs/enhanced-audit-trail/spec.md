@@ -259,6 +259,7 @@ on the named run.
 - **WHEN** the object is written
 - **THEN** the entry's cause is the one derived from the acting context
 - **AND** the attempt to supply a cause is recorded
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\AuditTrailClientSuppliedCauseTest::testAClientSuppliedCauseIsIgnoredAndRecorded
 
 #### Scenario: a create carrying a cause marks the created object only
 

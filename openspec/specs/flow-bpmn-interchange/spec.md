@@ -114,6 +114,7 @@ constructs.
   kind
 - **AND** with `strict=true` the same file MUST create no flow and return the
   same entries as errors
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\Bpmn\FlowBpmnRoundTripTest::testAnUnsupportedConstructIsNamedAndStrictCreatesNoFlow
 
 #### Scenario: A task with no engine type imports honestly
 
@@ -123,6 +124,7 @@ constructs.
 - **THEN** the created node MUST have no `type`
 - **AND** the report MUST list it as needing a type
 - **AND** running the flow MUST be refused exactly as for any typeless node
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\Bpmn\BpmnVocabularyAndReportTest::testATaskWithNoEngineTypeImportsTypelessAndIsListed
 
 #### Scenario: A file chosen in the browser imports as a multipart upload
 

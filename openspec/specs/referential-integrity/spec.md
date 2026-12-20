@@ -466,6 +466,7 @@ A schema property whose values cite rows of another schema by a key property (a 
 - **GIVEN** the same schemas, and the citing table exists but cannot be read
 - **WHEN** the `label` row is deleted
 - **THEN** the delete MUST be refused with a blocker whose `reason` is `unverifiable`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Object\ReferentialIntegrityKeyReferenceTest::testUnreadableCitationFailsClosed
 
 #### Scenario: A key reference does not cascade
 @e2e exclude a PHP service call (the relation index drops a key reference declared onDelete CASCADE and logs a warning) with no screen of its own; asserted by PHPUnit

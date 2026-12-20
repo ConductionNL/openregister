@@ -1814,6 +1814,7 @@ The export route SHALL be reachable without a session. An anonymous caller SHALL
 - **GIVEN** the public schema `besluit`
 - **WHEN** an anonymous visitor asks for `format=pdf`
 - **THEN** the response is 406 naming `csv`, `tsv`, `json` and `xml`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Export\PublicExportServiceTest::testAPdfIsNotAcceptable
 
 ### Requirement: A public export is paged and rate limited
 

@@ -650,6 +650,7 @@ A source SHALL carry `application`, `config`, `runAs`, `schedule`, `flowId` (rea
 - **WHEN** they save it with `schedule: "0 3 * * *"` and no `runAs`
 - **THEN** the save MUST fail with HTTP 422 naming `runAs`
 - **AND** no flow MUST be written
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\TriggerNodesTest::testAScheduleTriggerWithoutAnActingIdentityIsRefused
 
 ### Requirement: A harvest runs as a node in a flow (REQ-HAF-004)
 

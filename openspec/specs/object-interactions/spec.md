@@ -1446,6 +1446,7 @@ unlockable. Locking SHALL write an audit entry on the object.
 - **GIVEN** a user with read scope on the object who did not write the note
 - **WHEN** they try to lock it
 - **THEN** the request is refused with 403
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Object\LockHandlerUpdatePermissionTest::testAReaderWithoutUpdatePermissionCannotLock
 
 ### Requirement: An object's notes export as a journal sheet
 

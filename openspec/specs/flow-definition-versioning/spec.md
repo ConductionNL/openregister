@@ -195,6 +195,7 @@ never sit in the queue indefinitely being retried.
 - **WHEN** the run is advanced
 - **THEN** the run MUST fail
 - **AND** it MUST NOT be re-pinned to the newer version
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowVersionPinningTest::testANewerPublishedVersionIsNotSubstitutedForAMissingPin
 
 ### Requirement: A sub-flow call pins the child run at call time
 

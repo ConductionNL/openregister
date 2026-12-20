@@ -47,6 +47,7 @@ only, never task titles, assignees or subjects.
 - **GIVEN** a user in organisation A and a flow owned by organisation B
 - **WHEN** the user calls `GET /api/flows/{id}/progress` for that flow
 - **THEN** the response is 404
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\FlowProgressControllerTest::testAnotherOrganisationsFlowIs404
 
 ### Requirement: All flows can be compared on one list
 

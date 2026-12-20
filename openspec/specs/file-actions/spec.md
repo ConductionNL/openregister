@@ -1001,6 +1001,7 @@ and the order of that list SHALL NOT change any address.
 - **GIVEN** an instance whose `trusted_domains` are `localhost` and `nextcloud`
 - **WHEN** a visitor on `http://localhost:8080` asks for the share link of token `abc123`
 - **THEN** the link is `http://localhost:8080/index.php/s/abc123`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Files\Service\File\ShareUrlBuilderTest::testRequestOnLocalhostGivesALocalhostLink
 
 #### Scenario: a visitor on the public host gets that host
 @e2e exclude needs the instance reachable under two hostnames; the CI browser has one
@@ -1851,6 +1852,7 @@ Every OpenRegister upload path SHALL call `MalwareScanGate` on the bytes before 
 - **GIVEN** `files_antivirus` installed with a working scanner
 - **WHEN** an officer uploads the EICAR test file to a publication
 - **THEN** the upload is refused naming the file and the finding, and the publication has no new file
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Sharing\AccessLinkActsTest::testAnInfectedUploadIsRefusedAndNotStored
 
 #### Scenario: no scanner, no upload
 - **GIVEN** `files_antivirus` is not installed

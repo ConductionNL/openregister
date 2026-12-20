@@ -84,6 +84,7 @@ refused.
 
 - **WHEN** an owner names an owning group no instance group answers to
 - **THEN** the request is refused with HTTP 400
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Rbac\ObjectOwnershipServiceTest::testAnUnknownOwningGroupIsRefused
 
 ### Requirement: A second person takes ownership themselves, and the handover is recorded and announced (REQ-OWN-004)
 
@@ -134,6 +135,7 @@ stopping the rest.
 
 - **WHEN** one of the named records does not exist
 - **THEN** it is reported in `failed` and the others still change hands
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Rbac\ObjectOwnershipServiceTest::testOneFailureDoesNotLoseTheRestOfTheBatch
 
 #### Scenario: an ordinary caller cannot give a record away
 

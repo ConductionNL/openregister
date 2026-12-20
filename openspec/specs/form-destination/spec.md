@@ -423,6 +423,7 @@ Following `_archived`: absent or false SHALL be the work list, `_drafts=true` (o
 #### Scenario: The filter shows them
 - **WHEN** the list is asked with `_drafts=true`, with `_drafts=any`, or with `@self[status]=draft`
 - **THEN** it answers drafts alone, drafts beside the rest, and the drafts the status filter names, each within what the caller may read
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicMapper\MagicSearchHandlerDraftLensTest::testTheUnionPathShowsDraftsWhenAsked
 
 #### Scenario: A typo does not widen the list
 - **WHEN** the list is asked with `_drafts=al`
@@ -596,6 +597,7 @@ A draft is not yet a record (decisions 180 and 216): it holds unsent input, noth
 - **GIVEN** schema `ticket` with an `x-openregister-archival` block and a stored draft
 - **WHEN** its owner, or the draft cleanup, deletes it
 - **THEN** the delete is not refused and the object is removed permanently
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ObjectServiceDraftDeleteTest::testADraftOnAnArchivalSchemaIsDeletedForGood
 
 #### Scenario: A record on the same schema is still refused
 
@@ -603,6 +605,7 @@ A draft is not yet a record (decisions 180 and 216): it holds unsent input, noth
 - **WHEN** a user deletes it
 - **THEN** the delete is refused with `SCHEMA_ARCHIVAL_IMMUTABLE`, as before
 - **AND** the delete handler is not reached, so nothing is removed and nothing is recorded as removed
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ObjectServiceDraftDeleteTest::testARecordOnAnArchivalSchemaIsStillRefused
 
 #### Scenario: An ordinary delete stays a soft delete
 

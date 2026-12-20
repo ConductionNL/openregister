@@ -91,6 +91,7 @@ The node's configuration validation SHALL refuse at save or import, naming the o
 - **WHEN** the flow is saved or imported
 - **THEN** the save MUST be refused with a message naming the rule and the
   column
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\Nodes\DecisionTableNodeTest::testMalformedCellIsRefusedAtSave
 
 #### Scenario: An unimplemented hit policy is refused by name
 

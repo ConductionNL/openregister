@@ -267,6 +267,7 @@ applied by that single render pass on the response path — never zero times, ne
 - **THEN** the controller obtains the raw entity without a render pass (`find(_render: false)`)
 - **AND** renders it exactly once with the request's extend/filter/fields/unset parameters
 - **AND** writeOnly properties are absent from the response body
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\ObjectsControllerCoverageTest::testShowFindsWithoutRenderAndRendersExactlyOnce
 
 #### Scenario: Internal callers keep rendered reads
 

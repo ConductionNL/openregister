@@ -136,3 +136,4 @@ versions, and the licence.
 
 - **GIVEN** an administrator on the instance facts page
 - **THEN** the running version and build are named
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\OperationsConsoleControllerTest::testTheFactsEndpointAnswersTheVersionAndTheBuild

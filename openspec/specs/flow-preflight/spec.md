@@ -161,6 +161,7 @@ repository's flow lint, in place of a hand-maintained table per repository.
 - **GIVEN** an edge of type `openregister.stop` whose config declares `status` and `reason`
 - **WHEN** the flow is saved
 - **THEN** the save is refused, naming both keys and the keys the node does read
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowNodeConfigVocabularyTest::testAStopStepInTheWrongDialectIsRefused
 
 #### Scenario: The same step in the node's own dialect saves
 
@@ -187,6 +188,7 @@ repository's flow lint, in place of a hand-maintained table per repository.
 - **GIVEN** a registered node that does not implement `IFlowNodeConfigKeys`
 - **WHEN** a flow gives one of its edges arbitrary config keys
 - **THEN** nothing blocks, because OpenRegister cannot know that node's vocabulary
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowNodeConfigVocabularyTest::testANodeThatDeclaresNoVocabularyIsSkipped
 
 #### Scenario: A buried non-default onError policy is refused
 

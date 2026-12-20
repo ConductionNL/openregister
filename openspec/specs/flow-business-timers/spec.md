@@ -807,6 +807,7 @@ the windows that were applied.
 - **GIVEN** any computed hours term
 - **WHEN** its diagnostic is read
 - **THEN** it names the resolved calendar and the windows applied
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\Timer\ServiceHoursTest::testTheDiagnosticNamesTheCalendarAndTheWindows
 
 ### Requirement: Working calendars are administered under Nextcloud admin settings
 

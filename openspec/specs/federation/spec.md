@@ -167,3 +167,4 @@ not.
 - **GIVEN** a schema declaring nothing
 - **WHEN** a user tries to share one of its objects with a remote principal
 - **THEN** it is refused
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\FederationShareServiceTest::testAShareOfAnUndeclaredSchemaIsRefusedAndNotStored

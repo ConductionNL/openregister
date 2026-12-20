@@ -41,6 +41,7 @@ and nothing else. Declaring a form SHALL be opt-in per step.
 - **THEN** the step's field list MUST be exactly those two fields with that
   required flag
 - **AND** the step configuration MUST NOT have restated either field
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Task\TaskFormReaderTest::testAnActionInheritsTheTransitionsDeclaredInputs
 
 #### Scenario: A step with no form still completes
 
@@ -86,6 +87,7 @@ a reason nobody can see.
 - **WHEN** the step configuration is validated
 - **THEN** validation MUST fail naming the schema and the field
 - **AND** the step MUST NOT be saved
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Task\TaskFormReaderTest::testAFieldTheSchemaLacksIsRefusedNamingSchemaAndField
 
 #### Scenario: A read-only field is refused rather than rendered blank
 
@@ -93,6 +95,7 @@ a reason nobody can see.
   read-only
 - **WHEN** the step configuration is validated
 - **THEN** validation MUST fail with a reason naming read-only
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Task\TaskFormReaderTest::testAReadOnlyFieldIsRefusedNamingReadOnly
 
 #### Scenario: A field the schema dropped later is visible as broken
 
@@ -363,6 +366,7 @@ the work.
 - **GIVEN** a task whose bound form has expired
 - **WHEN** a performer opens the task
 - **THEN** the task MUST state that the form is unavailable
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Task\TaskFormResolverTest::testAnUnusableExternalFormSaysSo
 
 ### Requirement: An inline form field may be an answer kept on the task, not written to the subject
 
