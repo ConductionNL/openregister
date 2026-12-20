@@ -151,3 +151,4 @@
 - Goal 4: 1 commit on larpinq#1403: PaymentFollowUp reads its row text through ReadsRowText (13 inline (string)($x[k] ?? '') casts gone). Unit 1572 green, phpcs/phpmd lib clean, mutant (settledVia key) caught by PaymentBankTransferTest.
 - TRAP: sandbox composer install fails on phpunit dist (zipball); the WORKER.md composer-local recipe (drop phpstan, --prefer-source) gives phpunit/phpcs/phpmd. Plain install leaves vendor/bin missing.
 - Left: unchanged from cx-6's list (classes at phpmd 49-50 first; RegisterObjectFetcher::getObjects has 6 params but is a public interface method with a golden test and ~20 callers, a bigger reshape).
+- 2026-12-20T04:43:32Z cx-6: larpinq#1407 MERGED (world lens keeps shared rows). Next owner: setting-management picker scenarios can now be tested against main.
