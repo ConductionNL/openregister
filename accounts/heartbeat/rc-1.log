@@ -78,3 +78,4 @@
 2026-12-20T00:27:59Z rc-1 end app-planninq green:yes scenarios:no change perf:0 sig:0
 2026-12-20T00:39:02Z rc-1 end app-learniq green:yes scenarios:419->415 local only, push refused perf:0 sig:0
 - 2026-12-20T00:39:02Z rc-1 run-end 11m reason:other: auto mode refused push to learniq and further commands there; stopped per rule 3 lanes:app-planninq,app-learniq
+2026-12-20T01:26:52Z rc-1 start
