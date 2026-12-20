@@ -327,6 +327,7 @@ with the action, the person as `triggeredBy` and `runAs: system`.
 
 - **WHEN** an administrator saves an action with `elevate: [{"register": "*", "schema": "*", "verbs": ["create"]}]`
 - **THEN** the save fails with HTTP 422 naming the action
+- @e2e exclude covered by tests/Unit/Service/ObjectAction/ObjectActionDefinitionTest.php::testAWildcardElevationIsRefused (phpunit, the schema-save refusal)
 
 ### Requirement: A declared action may run a manual flow as a macro
 

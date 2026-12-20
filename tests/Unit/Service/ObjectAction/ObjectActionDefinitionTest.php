@@ -138,6 +138,9 @@ class ObjectActionDefinitionTest extends TestCase {
 		$this->assertCount(1, $this->refusals(['steps' => [['type' => 'openregister.set-fields', 'config' => 'x']]]));
 	}//end testStepsThatAreNotAListOfTypedNodesAreRefused()
 
+	/**
+	 * @spec openspec/specs/declared-actions/spec.md#scenario-a-wildcard-elevation-is-refused-at-save
+	 */
 	public function testAWildcardElevationIsRefused(): void {
 		$refusals = $this->refusals(
 			['steps' => [['type' => 'openregister.set-fields']], 'elevate' => [['register' => '*', 'schema' => '*', 'verbs' => ['create']]]]
@@ -145,6 +148,7 @@ class ObjectActionDefinitionTest extends TestCase {
 
 		$this->assertCount(1, $refusals);
 		$this->assertStringContainsString('wildcard', $refusals[0]);
+		$this->assertStringContainsString('Action "publish"', $refusals[0]);
 	}//end testAWildcardElevationIsRefused()
 
 	public function testAnElevationNoRuleGrantsIsRefused(): void {
