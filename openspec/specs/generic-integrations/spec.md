@@ -317,6 +317,7 @@ all authenticated users.
 - **WHEN** the link verb is called without the required reference id in the body
 - **THEN** the response MUST be HTTP 400 with an `{error}` body
 - **AND** a valid link request MUST return HTTP 201 with the link's JSON serialization
+- @e2e exclude a leaf controller contract with no screen of its own; asserted by phpunit:Controller\FormLinksLinkCharacterisationTest::testALinkWithoutAPositiveFormIdIs400 (400 with {error: 'formId is required'} for a missing, zero or negative id) and testALinkWithASubmissionLinksTheSubmission / testALinkWithoutASubmissionLinksTheFormWithoutASchemaForSchemaZero (201 with the link)
 
 #### Scenario: Graceful degradation when the backing app is absent
 - **GIVEN** the backing Nextcloud app (e.g. Bookmarks, Cospend, Deck) is not installed
@@ -376,6 +377,7 @@ Each service MUST expose a consistent orchestration surface:
 - **WHEN** the service's link operation runs
 - **THEN** a link row MUST be persisted with the peer entity's display metadata cached on it
 - **AND** a second link of the same object-to-entity pair MUST raise a 409
+- @e2e exclude a link service with no screen of its own; asserted by phpunit:Service\AnalyticsLinkServiceTest::testLinkReportStampsTheObjectAndCachesTheReport (the row handed to the mapper's insert carries the object, linker and the report's cached name, type and subheader) and testLinkReportThrowsOnDuplicate (a second link of the same pair raises 409)
 
 #### Scenario: Unlink removes the link only
 - **GIVEN** an object linked to a peer entity
@@ -383,6 +385,7 @@ Each service MUST expose a consistent orchestration surface:
 - **THEN** the link row MUST be deleted
 - **AND** the peer entity MUST remain in the peer app
 - **AND** unlinking a non-existent link MUST raise a 404
+- @e2e exclude a link service with no screen of its own; asserted by phpunit:Service\AnalyticsLinkServiceTest::testUnlinkReportSucceeds (only the link mapper's deleteByObjectAndReport runs; the service has no call into the peer app on unlink) and testUnlinkReportThrowsWhenLinkMissing (nothing deleted raises 404)
 
 #### Scenario: Graceful degradation when the peer app is uninstalled
 - **GIVEN** the peer app is not installed
