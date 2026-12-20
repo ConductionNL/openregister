@@ -18,6 +18,7 @@ Links external XWiki pages to OpenRegister objects, routing all CRUD through an 
 - **WHEN** `IntegrationRegistry::listIds()` is called after app boot
 - **THEN** the result MUST include `xwiki`
 - **AND** the provider MUST return `storage='external'` and `getOpenConnectorSource()='xwiki'`
+- @e2e exclude a registry listing with no screen of its own; asserted by phpunit:Service\Integration\Providers\XwikiProviderTest::testTheRegistryListsTheXwikiProviderAsExternalViaItsOpenConnectorSource
 
 ### Requirement: External Routing via OpenConnector
 
