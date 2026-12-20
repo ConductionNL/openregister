@@ -594,6 +594,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/ObjectSharingEndpoint[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/ObjectSharingTarget[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/ObjectShow[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ObjectStateControllerServices[.]php$'
@@ -3930,7 +3932,7 @@ deptrac:
         - type: directory
           value: 'lib/AppHost/Scheduling/ScheduleReleaseReader[.]php$'
         - type: directory
-          value: 'lib/BackgroundJob/(AbstractTextExtractionJob|AnnotationNotificationDispatchJob|AutoTransitionJob|AutomationRecordRetentionJob|BulkJobRunner|CalendarRecomputeJobInterface|CasePlanTimerRearmJob|FileExtractionQueue|FileTextExtractionJob|FlowCalendarWorker|FlowRunRecoveryServices|FlowRunRetentionJob|FlowRunWorker|FlowRunWorkerServices|FlowScheduleWorker|FlowTimerWorker|FormUploadPurgeJob|ObjectTextExtractionJob|ProcessesJobHandlesInterface|RecomputeTimersForCalendarJob|RecomputeTimersForCalendarJobServices|RuleRunRetentionJob|SourceRecordRecomputeJob|TaskSubstitutionJob|TemporalCalculationSweepJob|TranslationProjectionJob)[.]php$'
+          value: 'lib/BackgroundJob/(AbstractTextExtractionJob|AnnotationNotificationDispatchJob|AutoTransitionJob|AutomationRecordRetentionJob|BulkJobRunner|CalendarRecomputeJobInterface|CasePlanTimerRearmJob|FileExtractionQueue|FileTextExtractionJob|FlowCalendarWorker|FlowRunRecoveryServices|FlowRunRetentionJob|FlowRunWorker|FlowRunWorkerServices|FlowScheduleWorker|FlowTimerWorker|FormUploadPurgeJob|ObjectTextExtractionJob|ProcessesJobHandlesInterface|RecomputeTimerCandidates|RecomputeTimersForCalendarJob|RecomputeTimersForCalendarJobServices|RuleRunRetentionJob|SourceRecordRecomputeJob|TaskSubstitutionJob|TemporalCalculationSweepJob|TranslationProjectionJob)[.]php$'
         - type: directory
           value: 'lib/BackgroundJob/Support/AbandonedFlowClaim[.]php$'
         - type: directory
@@ -7284,6 +7286,8 @@ deptrac:
         - type: directory
           value: 'lib/Search/Service/SearchAnnotationValidators[.]php$'
         - type: directory
+          value: 'lib/Search/Service/SizeReport[.]php$'
+        - type: directory
           value: 'lib/Search/Service/SizeTally[.]php$'
         - type: directory
           value: 'lib/Search/Service/StoredViewQueries[.]php$'
@@ -8129,6 +8133,8 @@ deptrac:
           value: 'lib/Service/Resilience/BreakerKeys[.]php$'
         - type: directory
           value: 'lib/Service/Resilience/BreakerRegistry[.]php$'
+        - type: directory
+          value: 'lib/Service/Resilience/BreakerThresholdSettings[.]php$'
         - type: directory
           value: 'lib/Service/Resilience/BreakerThresholds[.]php$'
         - type: directory
