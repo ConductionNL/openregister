@@ -25,6 +25,7 @@ succeeds MUST NOT change: a failing advisory annotation still does not abort it.
 - **GIVEN** a schema is saved with valid (or absent) `x-openregister-*` annotations
 - **WHEN** the save completes
 - **THEN** the response's `warnings` list MUST be empty
+- @e2e exclude covered by tests/Unit/Controller/SchemasControllerTest.php::testAnUpdateWithoutFlowWarningsReturnsTheSchemaAsBefore (phpunit)
 
 #### Scenario: Multiple discarded annotation families are each reported
 - **GIVEN** a schema's save has both an invalid `x-openregister-calculations` block and an invalid
