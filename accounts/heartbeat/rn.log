@@ -197,3 +197,5 @@
 2026-12-20T11:46:33Z rn-3 start
 2026-12-20T11:47:42Z rn-3 end perf-openregister nothing buildable, waiting on en.json QUESTION
 2026-12-20T11:53:39Z rn-4 start
+2026-12-20T12:29:19Z rn-4 end app-pipelinq green:yes scenarios:untouched perf:0 sig:23 units on #5424
+- 2026-12-20T12:29:19Z rn-4 run-end 36m reason:other: lease race lost app-keepiq, pipelinq SIG slot used, kept under 45m by composer setup cost; next app-lane free would need another 10+ min setup lanes:app-pipelinq
