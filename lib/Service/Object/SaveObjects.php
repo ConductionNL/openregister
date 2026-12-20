@@ -234,7 +234,7 @@ class SaveObjects {
 		private readonly BulkSaveSession $session,
 		private readonly BulkSaveReporting $reporting,
 		private readonly BulkRowChecks $checks,
-	private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
+		private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
 	) {
 	}//end __construct()
 

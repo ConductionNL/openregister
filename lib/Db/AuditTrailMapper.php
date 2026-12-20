@@ -215,7 +215,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	public function __construct(
 		IDBConnection $db,
 		AuditTrailMapperServices $services,
-	private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
+		private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
 	) {
 		parent::__construct(db: $db, tableName: 'openregister_audit_trails', entityClass: AuditTrail::class);
 		$this->container = $services->container;

@@ -794,7 +794,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		MagicMapperLookups $lookups,
 		MagicMapperIdentity $identity,
 		MagicMapperRuntime $runtime,
-	private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
+		private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
 	) {
 		$this->db              = $db;
 		$this->schemaMapper    = $lookups->schemaMapper;

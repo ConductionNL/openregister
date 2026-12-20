@@ -76,7 +76,7 @@ class LifecycleInitialStateListener implements IEventListener {
 		private readonly LifecycleEditReader $edits,
 		private readonly ReferenceResolverInterface $references,
 		private readonly LoggerInterface $logger,
-	private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
+		private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
 	) {
 	}//end __construct()
 

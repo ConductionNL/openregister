@@ -97,7 +97,7 @@ class LifecycleValidationListener implements IEventListener {
 		private readonly LifecycleTransitionAccess $access,
 		private readonly LifecycleTransitionChecks $checks,
 		private readonly RuleRunRecorderInterface $ruleRuns,
-	private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
+		private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
 	) {
 	}//end __construct()
 

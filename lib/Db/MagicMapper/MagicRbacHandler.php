@@ -212,7 +212,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 		MagicRbacSettings $settings,
 		MagicRbacSupport $support,
 		private readonly ?RbacResolvers $resolvers = null,
-	private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
+		private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
 	) {
 		$this->userSession = $identity->userSession;
 		$this->groupManager = $identity->groupManager;

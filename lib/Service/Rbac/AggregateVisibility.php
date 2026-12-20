@@ -65,7 +65,7 @@ class AggregateVisibility implements AggregateVisibilityInterface {
 		private readonly ?PropertyRbacHandlerInterface $rbac = null,
 		private readonly ?LoggerInterface $logger = null,
 		private readonly ?ExplicitReveal $reveal = null,
-	private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
+		private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
 	) {
 	}//end __construct()
 

@@ -438,7 +438,7 @@ class SaveObject implements SaveObjectInterface {
 		private readonly PropertyRbacHandler $propertyRbacHandler,
 		private readonly PermissionHandlerInterface $permissionHandler,
 		private readonly FolderBindingCheckInterface $folderManagementHandler,
-	private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
+		private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
 	) {
 		$mappers = $services->persistence->mappers;
 		$this->records = $services->persistence->records;

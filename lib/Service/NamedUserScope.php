@@ -55,7 +55,7 @@ final class NamedUserScope implements NamedUserScopeInterface {
 	 */
 	public function __construct(
 		private readonly IUserSession $userSession,
-	private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
+		private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
 	) {
 	}//end __construct()
 

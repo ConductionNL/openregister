@@ -65,7 +65,7 @@ class UserActivityStamper {
 		private readonly IUserSession $userSession,
 		private readonly IRequest $request,
 		private readonly string $sapi = PHP_SAPI,
-	private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
+		private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
 	) {
 	}//end __construct()
 

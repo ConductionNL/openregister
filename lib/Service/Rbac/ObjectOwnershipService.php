@@ -156,7 +156,7 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 		private readonly OwnershipSources $sources,
 		private readonly OwnershipWriters $writers,
 		private readonly OwnershipLog $log,
-	private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
+		private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
 	) {
 		$this->children = new OwnershipChildReader(sources: $sources, log: $log);
 		$this->ownerGroups = new OwnerGroupWriter(sources: $sources, writers: $writers);

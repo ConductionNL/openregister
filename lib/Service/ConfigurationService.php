@@ -199,7 +199,7 @@ class ConfigurationService implements ConfigurationServiceInterface {
 		ConfigurationGitHosts $gitHosts,
 		// NOTE: ImportHandler is lazy-loaded via getImportHandler() to prevent circular dependency.
 		ConfigurationTransferHandlers $transfer,
-	private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
+		private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
 	) {
 		// Store dependencies for use in service methods.
 		$this->configurationMapper = $configurationMapper;

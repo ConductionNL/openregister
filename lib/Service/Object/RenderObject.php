@@ -199,7 +199,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 		private readonly RenderEnrichers $enrichers,
 		private readonly RenderRuntime $runtime,
 		private readonly PropertyRbacHandler $propertyRbacHandler,
-	private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
+		private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
 	) {
 	}//end __construct()
 

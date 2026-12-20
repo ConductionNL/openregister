@@ -407,7 +407,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 		private readonly PermissionDataServices $data,
 		private readonly PermissionRuleServices $rules,
 		private readonly PermissionGrantServices $grants,
-	private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
+		private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
 	) {
 	}//end __construct()
 

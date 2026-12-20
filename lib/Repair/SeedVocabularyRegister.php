@@ -125,7 +125,7 @@ class SeedVocabularyRegister implements IRepairStep {
 	public function __construct(
 		private readonly RegisterDescriptorImport $descriptors,
 		private readonly VocabularyImporterInterface $importService,
-	private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
+		private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
 	) {
 
 	}//end __construct()

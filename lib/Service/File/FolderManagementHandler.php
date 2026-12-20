@@ -160,7 +160,7 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 		private ?FileAccountInterface $fileService = null,
 		private readonly ?ContainerInterface $container = null,
 		private readonly ?DocumentStore $documentStore = null,
-	private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
+		private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
 	) {
 		$this->rootFolder         = $services->rootFolder;
 		$this->objectEntityMapper = $services->objectEntityMapper;
