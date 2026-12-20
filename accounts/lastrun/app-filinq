@@ -1,1 +1,1 @@
-2026-12-20T10:31:40Z dd-1 app-filinq: fix #2975 (expired requests expire their pending signers, main), #2968 checker 219->216, #2972 +8 SIG units
+2026-12-20T11:49:01Z cx-8 app-filinq: #2972 +31 SIG units (head 4048d791), 3 gap tests; coverage leftovers spec-ahead-of-code

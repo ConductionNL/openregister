@@ -2134,3 +2134,5 @@
 2026-12-20T11:47:10Z cx-4 start
 2026-12-20T11:46:56Z cx-2 end app-dossiq green:yes scenarios:n/a perf:0 sig:9 units on dossiq#10102
 - 2026-12-20T11:46:56Z cx-2 run-end 14m reason:context-full (sandbox clock reads 14m but ran slow, as rn-7/rc-5 noted; work done: coordinator 3 decisions, perf-openregister measured + QUESTION, dossiq#10102 9 units in two batches) lanes:coordinator,perf-openregister,app-dossiq
+2026-12-20T11:49:01Z cx-8 end app-filinq green:yes(ce93daae CI running) scenarios:216->216 perf:0 sig:31 units
+- 2026-12-20T11:49:01Z cx-8 run-end 34m reason:other: 4 pushes on filinq#2972 this run (push budget per PR) and too little time left to set up another app lane lanes:perf-stackiq(waiting #2870),app-filinq
