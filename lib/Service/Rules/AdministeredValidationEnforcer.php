@@ -98,7 +98,7 @@ class AdministeredValidationEnforcer implements AdministeredValidationEnforcerIn
 	 * @return array<string, mixed>|null The refusal to put on the event, or null when the write may proceed.
 	 */
 	private function refusalOfWrite(ValidatedWrite $write, array $document): ?array {
-		$outcome = $this->evaluate(write: $write, document: $document);
+		$outcome = $this->checks->evaluate(write: $write, declared: $this->declaredOn(schema: $write->schema), document: $document);
 		$this->recordOutcome(write: $write, outcome: $outcome, document: $document);
 		if ($outcome['refusals'] === []) {
 			// The write proceeds: its warnings travel to the response beside
@@ -150,26 +150,6 @@ class AdministeredValidationEnforcer implements AdministeredValidationEnforcerIn
 
 		return (new TransitionDocument())->build(after: $newObject->getObject(), before: $before);
 	}//end documentOf()
-
-	/**
-	 * Evaluate the declared validations over the document, in the caller's language.
-	 *
-	 * @param ValidatedWrite       $write    The write, whose schema declares the validations and the condition library they may use.
-	 * @param array<string, mixed> $document The document to evaluate.
-	 *
-	 * @return array{refusals: array<int, array<string, mixed>>, warnings: array<int, array<string, mixed>>} The outcome.
-	 */
-	private function evaluate(ValidatedWrite $write, array $document): array {
-		$library = $this->checks->conditions->libraryFrom(annotation: ($write->configuration()[NamedConditionLibrary::ANNOTATION] ?? null));
-		$input   = new ValidationInput(
-			document: $document,
-			library: $library,
-			language: $this->checks->l10n->getLanguageCode(),
-			organisation: $write->object->getOrganisation()
-		);
-
-		return $this->checks->validations->evaluate(annotation: $this->declaredOn(schema: $write->schema), input: $input);
-	}//end evaluate()
 
 	/**
 	 * Put every warning and the first refusal on the run log.

@@ -28,6 +28,8 @@ namespace OCA\OpenRegister\Service\Rules\Support;
 
 use OCA\OpenRegister\Service\Rules\AdministeredValidations;
 use OCA\OpenRegister\Service\Rules\NamedConditionLibrary;
+use OCA\OpenRegister\Service\Rules\ValidatedWrite;
+use OCA\OpenRegister\Service\Rules\ValidationInput;
 use OCP\IL10N;
 
 /**
@@ -54,4 +56,27 @@ final class AdministeredValidationChecks {
 		public readonly IL10N $l10n,
 	) {
 	}//end __construct()
+
+	/**
+	 * Evaluate the declared validations over the document, in the caller's language.
+	 *
+	 * @param ValidatedWrite            $write    The write, whose schema declares the condition library the validations may use.
+	 * @param array<string, mixed>|null $declared The validations the schema declares.
+	 * @param array<string, mixed>      $document The document to evaluate.
+	 *
+	 * @return array{refusals: array<int, array<string, mixed>>, warnings: array<int, array<string, mixed>>} The outcome.
+	 *
+	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
+	 */
+	public function evaluate(ValidatedWrite $write, ?array $declared, array $document): array {
+		$library = $this->conditions->libraryFrom(annotation: ($write->configuration()[NamedConditionLibrary::ANNOTATION] ?? null));
+		$input   = new ValidationInput(
+			document: $document,
+			library: $library,
+			language: $this->l10n->getLanguageCode(),
+			organisation: $write->object->getOrganisation()
+		);
+
+		return $this->validations->evaluate(annotation: $declared, input: $input);
+	}//end evaluate()
 }//end class
