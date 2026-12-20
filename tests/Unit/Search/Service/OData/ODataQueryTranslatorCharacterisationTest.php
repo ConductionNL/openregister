@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
  * Pins the translator's answers, so a restructuring cannot change one.
  *
  * @covers \OCA\OpenRegister\Search\Service\OData\ODataQueryTranslator
+ * @covers \OCA\OpenRegister\Search\Service\OData\ODataFilterLexer
  */
 class ODataQueryTranslatorCharacterisationTest extends TestCase {
 

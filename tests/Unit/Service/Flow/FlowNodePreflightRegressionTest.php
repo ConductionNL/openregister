@@ -50,6 +50,7 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\OpenRegister\Service\Flow\FlowNodePreflight
+ * @covers \OCA\OpenRegister\Service\Flow\FlowDocumentShape
  * @covers \OCA\OpenRegister\Listener\FlowNodePreflightListener
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Event\AbstractPreWriteObjectEvent

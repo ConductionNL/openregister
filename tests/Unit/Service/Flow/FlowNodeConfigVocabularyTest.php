@@ -87,6 +87,7 @@ use UnexpectedValueException;
 
 /**
  * @covers \OCA\OpenRegister\Service\Flow\FlowNodePreflight
+ * @covers \OCA\OpenRegister\Service\Flow\FlowDocumentShape
  * @covers \OCA\OpenRegister\Service\Flow\FlowNodeRegistry
  * @uses \OCA\OpenRegister\Service\Flow\FlowConnectivity
  * @uses \OCA\OpenRegister\Service\Flow\FlowExpression

@@ -81,18 +81,6 @@ final class ODataQueryTranslator {
 	];
 
 	/**
-	 * The token patterns by type, tried in order where no punctuation or quote starts a token.
-	 *
-	 * @var array<string, string>
-	 */
-	private const TOKEN_PATTERNS = [
-		'space' => '/\G\s+/',
-		'date' => '/\G\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})?)?/',
-		'number' => '/\G-?\d+(?:\.\d+)?/',
-		'name' => '/\G[A-Za-z_][A-Za-z0-9_]*/',
-	];
-
-	/**
 	 * The tokens of the filter being parsed.
 	 *
 	 * @var list<array{0: string, 1: string}>
@@ -212,7 +200,7 @@ final class ODataQueryTranslator {
 	 * @throws InvalidArgumentException When the filter is malformed or uses what is not supported.
 	 */
 	private function comparisons(string $filter): array {
-		$this->tokens = self::tokenize(filter: $filter);
+		$this->tokens = (new ODataFilterLexer())->tokens(filter: $filter);
 		$this->pos = 0;
 		$comparisons = $this->conjunction();
 		if ($this->pos < count($this->tokens)) {
@@ -596,106 +584,6 @@ final class ODataQueryTranslator {
 
 		return $token !== null && $token[0] === 'name' && strtolower($token[1]) === $word;
 	}//end peekWord()
-
-	/**
-	 * Split a filter into tokens.
-	 *
-	 * @param string $filter The filter.
-	 *
-	 * @return list<array{0: string, 1: string}> Each a type (`name`, `string`, `number`, `date`, `(`, `)` or `,`) and its text.
-	 *
-	 * @throws InvalidArgumentException On a character no token starts with, or an unclosed string.
-	 */
-	private static function tokenize(string $filter): array {
-		$tokens = [];
-		$pos = 0;
-		$length = strlen($filter);
-		while ($pos < $length) {
-			[$token, $pos] = self::tokenAt(filter: $filter, pos: $pos);
-			if ($token[0] !== 'space') {
-				$tokens[] = $token;
-			}
-		}
-
-		return $tokens;
-	}//end tokenize()
-
-	/**
-	 * The token at a position, and the position after it.
-	 *
-	 * @param string $filter The filter.
-	 * @param int    $pos    The position.
-	 *
-	 * @return array{0: array{0: string, 1: string}, 1: int} The token (type and text) and the next position.
-	 *
-	 * @throws InvalidArgumentException On a character no token starts with, or an unclosed string.
-	 */
-	private static function tokenAt(string $filter, int $pos): array {
-		$char = $filter[$pos];
-		if ($char === '(' || $char === ')' || $char === ',') {
-			return [[$char, $char], ($pos + 1)];
-		}
-
-		if ($char === "'") {
-			[$text, $next] = self::quoted(filter: $filter, start: $pos);
-			return [['string', $text], $next];
-		}
-
-		$token = self::patternToken(filter: $filter, pos: $pos);
-		if ($token === null) {
-			throw new InvalidArgumentException('$filter: unexpected "'.$char.'"');
-		}
-
-		return [$token, ($pos + strlen($token[1]))];
-	}//end tokenAt()
-
-	/**
-	 * The first token pattern's token at a position, as its type and text, or null when none matches.
-	 *
-	 * @param string $filter The filter.
-	 * @param int    $pos    The position.
-	 *
-	 * @return array{0: string, 1: string}|null
-	 */
-	private static function patternToken(string $filter, int $pos): ?array {
-		foreach (self::TOKEN_PATTERNS as $type => $pattern) {
-			if (preg_match($pattern, $filter, $match, 0, $pos) === 1) {
-				return [$type, $match[0]];
-			}
-		}
-
-		return null;
-	}//end patternToken()
-
-	/**
-	 * A quoted string, `''` standing for one quote.
-	 *
-	 * @param string $filter The filter.
-	 * @param int    $start  The position of the opening quote.
-	 *
-	 * @return array{0: string, 1: int} The text and the position after the closing quote.
-	 */
-	private static function quoted(string $filter, int $start): array {
-		$text = '';
-		$pos = ($start + 1);
-		$length = strlen($filter);
-		while ($pos < $length) {
-			if ($filter[$pos] === "'") {
-				if (($filter[($pos + 1)] ?? '') === "'") {
-					$text .= "'";
-					$pos += 2;
-					continue;
-				}
-
-				return [$text, ($pos + 1)];
-			}
-
-			$text .= $filter[$pos];
-			$pos++;
-		}
-
-		throw new InvalidArgumentException('$filter: a quoted value is not closed');
-	}//end quoted()
 
 	/**
 	 * Whether a name is a plain property name.

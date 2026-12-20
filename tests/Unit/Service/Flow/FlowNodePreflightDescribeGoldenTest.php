@@ -33,6 +33,7 @@ use Psr\Log\LoggerInterface;
  * without the optional fields.
  *
  * @covers \OCA\OpenRegister\Service\Flow\FlowNodePreflight
+ * @covers \OCA\OpenRegister\Service\Flow\FlowDocumentShape
  */
 class FlowNodePreflightDescribeGoldenTest extends TestCase {
 

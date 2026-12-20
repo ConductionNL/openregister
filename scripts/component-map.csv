@@ -6141,6 +6141,7 @@ Service/Rbac/BreakGlassAsk.php,,Service,,,,,Core
 Controller/Support/RegisterAccessAudit.php,,Controller,,,,,Kernel
 Service/Sharing/ShareGrantee.php,,Service,,,,,Kernel
 Search/Service/OData/ODataReadRules.php,,Search,,,,,Search
+Search/Service/OData/ODataFilterLexer.php,,Search,,,,,Search
 Service/AvgRetentionSources.php,,Service,,,,,Compliance
 Service/AvgRetentionObjects.php,,Service,,,,,Compliance
 Service/Flow/FlowDefinitionVersions.php,,Service,,,,,Processes
