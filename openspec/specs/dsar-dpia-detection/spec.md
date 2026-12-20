@@ -32,12 +32,14 @@ and a group that already triggered does not re-trigger for the same membership.
 
 - **WHEN** the detection job runs again over an already-flagged group with no new members
 - **THEN** no case is re-written, no audit entry is added, and no notification is re-sent
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\BackgroundJob\DsarDpiaDetectionJobTest::testARerunOverAFlaggedGroupWritesNothing
 
 #### Scenario: Below-threshold groups stay untouched
 
 
 - **WHEN** a group's size inside the window is below the threshold
 - **THEN** no case in it is flagged and `dpiaRequired` set manually by a handler is never cleared by the job
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\BackgroundJob\DsarDpiaDetectionJobTest::testABelowThresholdGroupKeepsEveryFlagAsItIs
 
 ### Requirement: Detection configuration lives in the DSAR policy pack
 OpenRegister SHALL read the detection threshold, rolling-window length, grouping characteristics,
