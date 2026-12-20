@@ -1866,3 +1866,5 @@
 2026-12-20T22:19:23Z cb-5 end app-openregister green:main only inherited ratchet (#16510 fixes) scenarios:covered 1618->1607 missing perf:0 sig:0
 - 2026-12-20T22:19:23Z cb-5 run-end 19m reason:other: coverage links on #16469 now need new engine/behaviour tests or are spec drift (11 linked, rest checked and logged in app-state); remaining app lanes just run by others lanes:thematiq-css-consolidation(nothing to do, #3656 READY),app-openregister
 2026-12-20T22:21:14Z cb-8 start
+2026-12-20T22:23:08Z cb-7 end env-portal-match-1220 portaliq#4809 READY; A5+A4-build verified live
+- 2026-12-20T22:23:08Z cb-7 run-end 40m reason:other: one lane pass to a READY PR plus live verification; remaining lanes need a long composer/stack setup that does not fit the time left lanes:env-portal-match-1220
