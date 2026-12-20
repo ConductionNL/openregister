@@ -2010,6 +2010,7 @@ Search/Service/Search/PlaceholderResolver.php,84,Search,Search,Search/Service/Se
 Search/Service/Search/PropertySearchProfile.php,111,Search,Search,Search/Service/Search/PropertySearchProfile.php,1,273,Core
 Search/Service/Search/SearchIndexMaintenance.php,344,Search,Search,Search/Service/Search/SearchIndexMaintenance.php,0,,Search
 Search/Service/Search/SearchIndexRowCounts.php,23,Search,Search,Search/Service/Search/SearchIndexRowCounts.php,0,,Search
+Search/Service/SizeReport.php,90,Search,Search,Search/Service/SizeReport.php,0,,Search
 Search/Service/SizeTally.php,16,Search,Search,Search/Service/SizeTally.php,0,,Search
 Search/Service/Vectorization/Handlers/BreakerGuardedEmbeddingGenerator.php,40,Search,Search,Search/Service/Vectorization/Handlers/BreakerGuardedEmbeddingGenerator.php,0,,Search
 Search/Service/Vectorization/Handlers/EmbeddingGeneratorHandler.php,170,Search,Search,Search/Service/Vectorization/Handlers/EmbeddingGeneratorHandler.php,0,,Search

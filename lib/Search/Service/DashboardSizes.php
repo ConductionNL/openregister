@@ -19,7 +19,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Service;
 
-use DateTime;
 use Exception;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditTrailResaveInterface;
@@ -29,6 +28,8 @@ use Psr\Log\LoggerInterface;
 
 /**
  * Re-saves objects and logs so their sizes are recalculated, and reports the outcome.
+ *
+ * @spec openspec/specs/built-in-dashboards/spec.md#requirement-dashboardservice-must-assemble-or-canned-statistics-and-chart-payloads-with-fail-soft-semantics
  */
 class DashboardSizes {
 	use DashboardErrorLog;
@@ -262,8 +263,9 @@ class DashboardSizes {
 			$schema = $this->lookup->fetchOptionalSchema(schemaId: $schemaId, register: $register);
 			$results = $this->recalculateAllSizes(registerId: $registerId, schemaId: $schemaId);
 
-			return $this->sizeResponse(
-				scope: ['register' => $this->scopeEntry(entity: $register), 'schema' => $this->scopeEntry(entity: $schema)],
+			$report = new SizeReport();
+			return $report->response(
+				scope: ['register' => $report->scopeEntry(entity: $register), 'schema' => $report->scopeEntry(entity: $schema)],
 				results: $results
 			);
 		} catch (Exception $e) {
@@ -271,61 +273,4 @@ class DashboardSizes {
 			throw new Exception('Size calculation failed: ' . $e->getMessage(), 0, $e);
 		}
 	}//end calculate()
-
-	/**
-	 * The response of a size calculation.
-	 *
-	 * @param array<string, array{id: int, title: string|null}|null> $scope   The register and schema it covered.
-	 * @param array<string, mixed>                                   $results The recalculation results.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function sizeResponse(array $scope, array $results): array {
-		return [
-			'status' => 'success',
-			'timestamp' => (new DateTime('now'))->format(format: 'c'),
-			'scope' => $scope,
-			'results' => $results,
-			'summary' => [
-				'total_processed' => $results['total']['processed'],
-				'total_failed' => $results['total']['failed'],
-				'success_rate' => $this->calculateSuccessRate(results: $results),
-			],
-		];
-	}//end sizeResponse()
-
-	/**
-	 * The id and title of a register or schema a calculation covered
-	 *
-	 * @param \OCA\OpenRegister\Db\Register|\OCA\OpenRegister\Db\Schema|null $entity The entity.
-	 *
-	 * @return array{id: int, title: string|null}|null The scope entry, or null when not narrowed.
-	 */
-	private function scopeEntry(\OCA\OpenRegister\Db\Register|\OCA\OpenRegister\Db\Schema|null $entity): ?array {
-		if ($entity === null) {
-			return null;
-		}
-
-		return [
-			'id' => $entity->getId(),
-			'title' => $entity->getTitle(),
-		];
-	}//end scopeEntry()
-
-	/**
-	 * Calculate success rate from results
-	 *
-	 * @param array<string, mixed> $results Results array with total processed and failed counts.
-	 *
-	 * @return float Success rate percentage.
-	 */
-	private function calculateSuccessRate(array $results): float {
-		if ($results['total']['processed'] > 0) {
-			$processed = $results['total']['processed'];
-			$failed = $results['total']['failed'];
-			return round(($processed - $failed) / $processed * 100, 2);
-		}
-
-		return 0.0;
-	}//end calculateSuccessRate()
 }//end class
