@@ -28,6 +28,7 @@ use OCA\OpenRegister\Service\Lifecycle\LifecycleGraphValidator;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleStateValidator;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleTransitionOptionsValidator;
 use OCA\OpenRegister\Service\Lifecycle\StateDeclarationScope;
+use OCA\OpenRegister\Service\Lifecycle\StateFieldBlockValidator;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -40,6 +41,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(LifecycleDeclarationForms::class)]
 #[UsesClass(LifecycleGraphValidator::class)]
 #[UsesClass(LifecycleStateValidator::class)]
+#[UsesClass(StateFieldBlockValidator::class)]
 #[UsesClass(LifecycleTransitionOptionsValidator::class)]
 #[UsesClass(StateDeclarationScope::class)]
 class LifecycleAnnotationValidatorTailTest extends TestCase {

@@ -82,6 +82,7 @@ use OCA\OpenRegister\Tests\Unit\Support\ProcessDeclarationChecksDispatcher;
  * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleFieldCheck
  * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleGraphValidator
  * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleStateValidator
+ * @uses \OCA\OpenRegister\Service\Lifecycle\StateFieldBlockValidator
  * @uses \OCA\OpenRegister\Mcp\Service\Mcp\McpAnnotationValidator
  * @uses \OCA\OpenRegister\Mcp\Service\Mcp\McpVerbAnnotation
  * @uses \OCA\OpenRegister\Service\Merge\MergeAnnotationValidator
