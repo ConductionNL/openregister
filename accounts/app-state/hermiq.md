@@ -312,3 +312,4 @@
 
 ## 2026-12-20T21:23:07Z cb-7 (opus) stream-dedup-1220
 - feature/test-coverage: 22 exact-duplicate @e2e lines, 8 prose-vs-named, 8 two-test pairs merged into one line; duplicate test AiOversightServiceTest::testUnknownUnusedBecauseIsRefused removed (testRefusalOfAnUnknownCauseLogsWhy is stronger). hermiq#2510 (draft until the touched test runs). feature/refactoring + performance: no duplicate helpers; open SIG PRs #2494-#2509 all clean, only ScheduleMirrorDefinition.php touched twice (#2496, #2501, different methods). 0 PRs withdrawn.
+- 2026-12-20T21:53:15Z dd-4: hermiq#2503 MERGED into feature/refactoring (21:38Z); its 32 files are free for new splits.
