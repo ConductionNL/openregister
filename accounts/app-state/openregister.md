@@ -228,3 +228,7 @@ Perf (lane perf-openregister, same run): the boot schema list item is met (PERF-
 - Spec drift seen, left unlinked: geo bbox west>east answers 200 with an error envelope (spec 422); geo.near has no distance sort / _geo_distance; intersects misses edge-touching polygons; deletion-audit-trail SET_DEFAULT audit writes defaultValue (spec newValue); RESTRICT audit records only the first blocker's schema (spec: all schemas + counts); content-versioning `_reason` not implemented.
 - TRAP: the gate excludes tests/e2e/api-direct/** (not run in CI), so a scenario whose only line is `@e2e tests/e2e/api-direct/...` stays uncovered; link a phpunit test with a `- @e2e exclude ...` line too.
 - Next: write NEW tests per spec (objects-crud required-field 400 + nothing stored, declared-actions wildcard elevation at save, flow-definition-versioning disabled-not-deprecated), or goal 4.
+
+## 2026-12-20T06:32:51Z rn-6 (sonnet)
+- Unblocked check: #16469 clean (head c5ac1b03c), no CONFLICTING PRs. No code written.
+- ENV TRAP: composer install (phpstan-less route, --prefer-source) took ~14 min here. phpunit-unit.xml needs the app at /opt/nextcloud-35/apps-extra/openregister (a bind mount works) but NC then dies with 'Cannot write into config directory' (no config.php, not installed; running as uid 65534 does not help). phpunit-standalone.xml printed only its header and hit a 250 s timeout on one test. Next owner: run the ENV-INSTALL setup script and install NC (occ maint:install) first, or find why standalone hangs.

@@ -1,1 +1,1 @@
-2026-12-20T05:50:03Z cx-1 #16469 head c5ac1b03c: merged feature/test-coverage (was dirty), gate uncovered 2129->2108 (21 scenarios), 10 new + 3 strengthened tests, all mutation-checked
+2026-12-20T06:32:51Z rn-6 app-openregister blocked: PHPUnit env not runnable (see app-state), no code
