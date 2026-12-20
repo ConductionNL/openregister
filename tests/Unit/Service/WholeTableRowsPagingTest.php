@@ -70,7 +70,7 @@ class WholeTableRowsPagingTest extends TestCase {
 	}
 
 	private function rows(): WholeTableRows {
-		return new WholeTableRows(reader: $this->mapper, tables: $this->mapper, access: new \OCA\OpenRegister\Tests\Unit\Service\Support\FileGuardOnlyAccess(), db: $this->db);
+		return new WholeTableRows(reader: $this->mapper, tables: $this->mapper, access: new \OCA\OpenRegister\Tests\Unit\Service\Support\FileGuardOnlyAccess(), lock: new \OCA\OpenRegister\Service\WholeTableRowLock(tables: $this->mapper, db: $this->db));
 	}
 
 	/**
