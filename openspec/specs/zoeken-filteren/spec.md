@@ -1747,6 +1747,7 @@ The consistency check SHALL include five index probes: `index-file-missing` (a f
 - **GIVEN** the five probes
 - **WHEN** they run
 - **THEN** no table they inspect is written
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Operations\IndexReconciliationTest::testEveryIndexProbeIsARead
 
 ### Requirement: An administrator reindexes a selection and watches it run (REQ-SQF-007)
 
@@ -1762,6 +1763,7 @@ The consistency check SHALL include five index probes: `index-file-missing` (a f
 - **GIVEN** a selection resolving to 60,000 objects
 - **WHEN** it is posted
 - **THEN** the response is 400 naming the whole-index rebuild
+- @e2e exclude the refusal is the reindex endpoint's 400 answer, staged with more than 50,000 objects only in a unit test; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Operations\ReindexSelectionTest::testMoreThanFiftyThousandIsRefused and OCA\OpenRegister\Tests\Unit\Controller\ReindexSelectionControllerTest::testARefusedSelectionAnswers400WithItsSentence
 
 ### Requirement: On PostgreSQL search matches Dutch inflected forms (REQ-SDL-001)
 
