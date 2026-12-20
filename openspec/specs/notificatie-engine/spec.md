@@ -963,6 +963,7 @@ or `any` MUST be filtered through a combinator clause
 - WHEN the scheduled job evaluates the filter
 - THEN no operator parsing is applied and the value is compared with the type-aware comparison
 - AND an object whose `status` is `"open"` matches, one whose `status` is `"done"` does not
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Notifications\Service\Notification\ScheduledFilterEvaluatorTest::testScalarEqualityMatches and Notifications\Service\Notification\ScheduledFilterEvaluatorTest::testScalarEqualityFailsOnMismatch
 
 #### Scenario: A scheduled equality reads the declared type
 - GIVEN a `scheduled` rule on a schema declaring `agendaItem` as a string, with filter `{"agendaItem": {"operator": "equals", "value": null}}`
