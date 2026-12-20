@@ -195,6 +195,7 @@ to the audit trail of both organisations under one correlation.
 - **GIVEN** a body with no value for the property
 - **WHEN** it is saved by a member of the active organisation
 - **THEN** the property and `@self.organisation` both hold the active organisation
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Organisation\OrganisationFromPropertyTest::testAnEmptyPropertyIsFilledWithTheStampedOrganisation
 
 ### Requirement: Existing disagreements are reported and reconciled (REQ-OOP-002)
 

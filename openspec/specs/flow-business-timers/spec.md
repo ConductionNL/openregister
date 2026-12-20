@@ -836,6 +836,7 @@ NOT keep a store of its own.
 - **GIVEN** the `nl-national` rules and the year 2031, in which 27 April is a Sunday
 - **WHEN** the administrator previews 2031
 - **THEN** the list holds 2031-04-26 named Koningsdag and not 2031-04-27
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Controller\WorkingCalendarControllerTest::testThePreviewShowsKoningsdagObservedOnThe26th
 
 ### Requirement: Every write of a working calendar is validated the same way
 

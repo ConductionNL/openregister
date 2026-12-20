@@ -254,6 +254,7 @@ reference whose field still holds the survivor.
 - **GIVEN** the merge above, still inside the reversal window
 - **WHEN** the steward reverses it through `POST /api/objects/merge/{id}/reverse`
 - **THEN** suite "Basis" lists both modules again, and each connection points where it pointed before
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Merge\MergeServiceReferenceRelinkTest::testReversingTheMergePutsEveryReferenceBack
 
 ### Requirement: The duplicates page opens on a register and schema from a link
 

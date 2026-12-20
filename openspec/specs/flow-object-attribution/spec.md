@@ -24,6 +24,7 @@ A row written outside any flow run SHALL carry no attribution: the three values 
 #### Scenario: A write outside any run is unattributed
 - **WHEN** an object is written by a user action, an import, or a background job with no flow run executing
 - **THEN** the resulting audit-trail row has no run, node or step value
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Db\AuditFlowAttributionTest::testARowWrittenOutsideAnyRunIsUnattributed
 
 #### Scenario: Attribution does not survive the step that established it
 - **WHEN** a flow run finishes, fails, or suspends

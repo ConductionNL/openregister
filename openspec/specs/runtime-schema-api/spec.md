@@ -544,6 +544,7 @@ satisfy a required-value rule, and SHALL be readable with the object.
 - **GIVEN** one object with an empty property and one marked not supplied
 - **WHEN** both are read
 - **THEN** the two states are distinguishable
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Object\NotSuppliedHandlerTest::testNotSuppliedIsDistinguishableFromEmpty
 
 ### Requirement: A schema can be downloaded as a standard JSON Schema document
 

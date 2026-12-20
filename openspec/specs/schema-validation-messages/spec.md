@@ -44,6 +44,7 @@ is declared. Each error entry MUST keep its `keyword` and `property`.
 - **GIVEN** the property `omschrijving` with `minLength` 10 and no declared message
 - **WHEN** a client saves a melding with a three-letter omschrijving
 - **THEN** the 422 carries the generated message for `minLength`, unchanged from before this change
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Object\ValidateObjectCustomMessageTest::testAPropertyWithoutAMessageKeepsTheGeneratedOne
 
 ### Requirement: Placeholders are substituted as plain text
 

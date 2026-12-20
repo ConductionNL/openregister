@@ -36,6 +36,7 @@ Each slide SHALL carry `title`: the text of its title or centred-title placehold
 - **THEN** the slide's `title` is "Fotosynthese"
 - **AND** its `body` is `["Planten maken voedsel", "Licht, water en CO2"]`
 - **AND** a slide-number placeholder on the same slide does not appear in `body`
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Files\Service\TextExtraction\PresentationExtractorTest::testTitleAndBodyAreSeparatedAndRunsJoined
 
 #### Scenario: Grouped shapes and table cells keep their place
 
@@ -72,6 +73,7 @@ Each slide SHALL carry `notes`: the text of every text shape on that slide's not
 - **GIVEN** a slide with no notes page
 - **WHEN** the deck is extracted
 - **THEN** the slide's `notes` is an empty string
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Files\Service\TextExtraction\PresentationExtractorTest::testASlideWithoutNotesHasEmptyNotes
 
 ### Requirement: Each slide carries its image references in shape order (REQ-PPTX-004)
 
@@ -117,6 +119,7 @@ The extractor SHALL refuse any XML part that declares a DOCTYPE. It SHALL read e
 - **GIVEN** a deck with three slides
 - **WHEN** the deck is extracted
 - **THEN** `truncated` is false
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Files\Service\TextExtraction\PresentationExtractorTest::testADeckWithinTheLimitsIsNotTruncated
 
 ### Requirement: The supported formats can be asked for (REQ-PPTX-007)
 

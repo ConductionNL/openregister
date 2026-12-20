@@ -90,6 +90,7 @@ schema does not accept SHALL be refused, naming the kind.
 - **GIVEN** an object whose primary party is party A
 - **WHEN** an authorised user replaces the primary party with party B
 - **THEN** the object names party B, and the audit trail holds one entry naming A, B and the actor
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Party\PartyRoleServiceTest::testReplacingThePrimaryPartyIsRecorded
 
 ### Requirement: A party without an account carries its own fields and is reachable (REQ-PRM-002)
 
@@ -154,6 +155,7 @@ the refused attempt to the audit trail with the actor and the query.
 - **GIVEN** an administered cap of ten and a query matching forty parties
 - **WHEN** a user runs the query
 - **THEN** the response is a refusal naming the cap and holds no party
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Party\PartySearchServiceTest::testABroadSearchIsRefusedNotTruncated
 
 #### Scenario: the refused attempt is on the trail
 

@@ -41,6 +41,7 @@ producing a register schema where:
 - THEN a schema is created with exactly those four properties
 - AND `birthDate` has type `string` with `format: date`, and `email` carries the Schema.org description
 - AND `configuration.jsonld` maps the schema to `https://schema.org/Person` and each property to its Schema.org term
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\SchemaImport\SchemaOrgImporterTest::testImportPersonSubset and phpunit:Service\SchemaImport\SchemaOrgImporterTest::testJsonLdBlockPreFilled
 
 #### Scenario: JSON-LD output of an imported type is Schema.org-conformant
 - GIVEN a schema imported from `schema:Person`
@@ -84,6 +85,7 @@ an uploaded GGM export file — producing a register schema where:
 - WHEN a GGM objecttype (e.g. a municipal domain objecttype) is imported
 - THEN the schema's title and description are the objecttype's Dutch name and definition
 - AND each attribute's type maps per the GGM mapping table
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\SchemaImport\GgmImporterTest::testImportPreservesDutchMetadata and phpunit:Service\SchemaImport\GgmImporterTest::testAttributeTypeMappingTable
 
 #### Scenario: Referentielijst becomes an enum
 - GIVEN an imported objecttype with an attribute bound to a referentielijst whose values are in the source
@@ -175,6 +177,7 @@ Provenance MUST be visible via the schemas API.
 - GIVEN a schema imported from `schema:Person` (snapshot vX)
 - WHEN the schema is read via the API
 - THEN its configuration exposes dialect `schema.org`, source `https://schema.org/Person`, snapshot version, and import timestamp
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\SchemaImport\SchemaOrgImporterTest::testBaselineRecordedInProvenance
 
 #### Scenario: Update-from-source previews the diff
 - GIVEN an imported schema and a newer source snapshot that adds a property

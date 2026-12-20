@@ -1273,6 +1273,7 @@ The object query SHALL accept `_order[<property>.<field>]`, where `<property>` i
 - **GIVEN** a schema whose property `titel` is a plain string
 - **WHEN** a client lists with `_order[titel.foo]=asc`
 - **THEN** the response is HTTP 400 naming `_order[titel.foo]`
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Query\ReferenceFilterRegisterAndFacetTest::testAnOrderItCannotFollowIsRefusedNamingTheKey and phpunit:Middleware\RelatedRowFilterMiddlewareTest::testTheRefusalAnswers400WithItsMessage
 
 ### Requirement: Facets of a content search count both arms
 
