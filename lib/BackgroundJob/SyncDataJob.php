@@ -30,8 +30,6 @@ namespace OCA\OpenRegister\BackgroundJob;
 use DateTime;
 use OCA\OpenRegister\Db\Source;
 use OCA\OpenRegister\Db\SourceMapperInterface;
-use OCA\OpenRegister\Service\Sync\HarvestPipelineServiceInterface;
-use OCA\OpenRegister\Service\Sync\HarvestRun;
 use OCA\OpenRegister\Service\Sync\SourceFetcherInterface;
 use OCA\OpenRegister\Service\Sync\SourceFetcherLookupInterface;
 use OCA\OpenRegister\Service\Sync\SyncScheduleInterface;
@@ -74,11 +72,11 @@ class SyncDataJob extends TimedJob {
 	private readonly SourceFetcherLookupInterface $fetcherRegistry;
 
 	/**
-	 * Pipeline orchestrator
+	 * Runs a harvest through the pipeline
 	 *
-	 * @var HarvestPipelineServiceInterface
+	 * @var SyncDataServices
 	 */
-	private readonly HarvestPipelineServiceInterface $pipeline;
+	private readonly SyncDataServices $services;
 
 	/**
 	 * Constructor.
@@ -95,7 +93,7 @@ class SyncDataJob extends TimedJob {
 		$this->sourceMapper = $services->sourceMapper;
 		$this->scheduleService = $services->scheduleService;
 		$this->fetcherRegistry = $services->fetcherRegistry;
-		$this->pipeline = $services->pipeline;
+		$this->services = $services;
 		parent::__construct(time: $time);
 
 		// Run every hour; each source is gated by its own interval.
@@ -228,28 +226,8 @@ class SyncDataJob extends TimedJob {
 	private function harvest(Source $source, SourceFetcherInterface $fetcher): array {
 		$executionId = (string)Uuid::v4();
 
-		return $this->pipeline->run(
-			new HarvestRun(source: $source, fetcher: $fetcher, executionId: $executionId, since: self::syncSince(source: $source))
-		);
+		return $this->services->harvest(source: $source, fetcher: $fetcher, executionId: $executionId);
 	}//end harvest()
-
-	/**
-	 * Where a harvest resumes: the source's sync token, else its last sync date.
-	 *
-	 * @param Source $source The source to sync.
-	 *
-	 * @return string|null Null for a source never synced.
-	 */
-	private static function syncSince(Source $source): ?string {
-		$since = null;
-		if ($source->getLastSyncToken() !== null) {
-			$since = $source->getLastSyncToken();
-		} elseif ($source->getLastSyncDate() !== null) {
-			$since = $source->getLastSyncDate()->format('c');
-		}
-
-		return $since;
-	}//end syncSince()
 
 	/**
 	 * Record a finished harvest on the source.
