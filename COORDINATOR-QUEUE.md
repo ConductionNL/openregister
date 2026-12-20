@@ -25661,3 +25661,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T03:21Z or-unit-U02 HALTED: no WORKER= in routine prompt, nothing unpushed, no leases held [skip ci]
 - 2026-12-20T03:22:50Z cov-unit-n2 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01GakYL4xp8rjTEsode3ePxe; no leases, nothing unpushed, no new work; pause this routine)
 - 2026-12-20T03:24Z or-unit-U12 interfacing: HALTED (no WORKER= in routine prompt; no unpushed work, no leases held) [skip ci]
+- 2026-12-20T03:25:19Z app-launchpad (pool rn-8) NOTE launchpad#4521 (non-draft, base main): Newman red on every full ci.yml dispatch on main (3 functional: publicShare data 429) is brute-force max-attempts on the shared runner IP; seed.sh now sets auth.bruteforce.max-attempts 100. Proof needs the next ci.yml dispatch on main after merge.
