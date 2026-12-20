@@ -292,4 +292,37 @@ class NoteServiceLockTest extends TestCase {
 
 		$this->assertTrue($this->service->auditLock($object, $note));
 	}
+
+	/**
+	 * Deleting an object's notes removes every comment at that object through
+	 * the comments manager, and forgets the earlier texts of those notes first.
+	 *
+	 * @spec openspec/specs/integration-registry/spec.md#scenario-object-delete-cascades-note-cleanup
+	 *
+	 * @return void
+	 */
+	public function testDeletingAnObjectsNotesRemovesEveryCommentAtIt(): void {
+		$one = $this->createMock(IComment::class);
+		$one->method('getId')->willReturn('11');
+		$two = $this->createMock(IComment::class);
+		$two->method('getId')->willReturn('12');
+		$this->comments->method('getForObject')->with('openregister', 'obj-1')->willReturn([$one, $two]);
+		$order = [];
+		$this->versions->expects($this->once())->method('forget')->willReturnCallback(
+			static function (array $noteIds) use (&$order): int {
+				$order[] = ['forget', $noteIds];
+				return count($noteIds);
+			}
+		);
+		$this->comments->expects($this->once())->method('deleteCommentsAtObject')->willReturnCallback(
+			static function (string $type, string $id) use (&$order): bool {
+				$order[] = ['delete', $type, $id];
+				return true;
+			}
+		);
+
+		$this->service->deleteNotesForObject(objectUuid: 'obj-1');
+
+		$this->assertSame([['forget', [11, 12]], ['delete', 'openregister', 'obj-1']], $order);
+	}
 }

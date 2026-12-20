@@ -46,6 +46,7 @@ note updates while allowing cleanup-time bulk deletion.
 - **GIVEN** an object with several notes (comments) under objectType `openregister`
 - **WHEN** `NoteService::deleteNotesForObject($uuid)` runs
 - **THEN** every comment for that object MUST be deleted via `ICommentsManager::deleteCommentsAtObject`
+- @e2e exclude a cleanup on object delete, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\NoteServiceLockTest::testDeletingAnObjectsNotesRemovesEveryCommentAtIt and phpunit:OCA\OpenRegister\Tests\Unit\Service\ObjectRelationCleanupServiceTest::testCleanupInvokesAllSixEntityCleanupsWithTheObjectUuid
 
 ### Requirement: The legacy CalDAV task link service MUST preserve VTODO linking semantics
 
