@@ -1,1 +1,1 @@
-2026-12-20T12:13:38Z cx-4 app-openregister: #16487 CI in progress (left alone); mapped main's phpmd job 156180287756 findings into app-state, no code change
+2026-12-20T12:15:12Z cx-4 app-openregister: phpmd on main measured (940 findings, baseline applied), QUESTION queued; #16487 CI left running

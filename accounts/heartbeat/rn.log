@@ -205,3 +205,4 @@
 2026-12-20T12:06:07Z rn-3 end app-integriq green:yes scenarios:not-touched perf:0 sig:6 units
 - 2026-12-20T12:06:35Z rn-3 run-end 21m reason:other: wall clock showed 21 minutes of the 45 but the apps checked (humaniq, keepiq, integriq) were refactor-saturated or stack-bound, main green on 14 of 16 app repos (opencatalogi capture/journeydoc and openregister phpmd/phpunit are owned by leased lanes), no further free lane worth a cold start lanes:perf-openregister,app-humaniq,app-keepiq,app-integriq (this line replaces the earlier 15m run-end)
 2026-12-20T12:07:56Z rn-6 start
+2026-12-20T12:15:06Z rn-7 start
