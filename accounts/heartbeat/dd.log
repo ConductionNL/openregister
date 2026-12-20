@@ -786,3 +786,16 @@
 2026-12-20T22:59:31Z dd-5 end app-openregister green:1 red left (ratchet, #16510 open) scenarios:1539->1505 missing perf:0 done sig:0 units
 - 2026-12-20T22:59:31Z dd-5 run-end 18m reason:context-full lanes:app-openregister
 2026-12-20T23:02:56Z dd-8 start
+2026-12-20T23:14:44Z dd-8 end launchpad-budget-red-1219 re-dispatched 50693349429 after merging main (canary fix)
+2026-12-20T23:12:24Z dd-4 end or-phpmd-size-2 size rules: 16->2 on touched files (10 classes), #16499 de-duplicated vs #16491
+2026-12-20T23:14:01Z dd-1 start
+2026-12-20T23:15:03Z dd-4 end or-phpmd-size-2 size rules: 17->2 on touched files (11 classes), #16499 head 2920ba7d
+- 2026-12-20T23:15:03Z dd-4 run-end 41m reason:other: lane pass done at 40m (11 classes, 4 pushes, PR at the few-pushes-per-run limit); too little run left to set up the next free lane lanes:or-phpmd-size-2
+2026-12-20T23:18:08Z dd-7 end or-phpmd-static StaticAccess: 16->13 (lib scan, branch)
+2026-12-20T23:19:23Z dd-6 end dossiq-docs-connect-jira-github-1220 dossiq#10103 READY
+2026-12-20T23:21:14Z dd-7 end portal-boards-commonground-1220 portaliq#4819 draft (overview headLink, server side)
+2026-12-20T23:21:30Z dd-2 start
+2026-12-20T23:23:48Z dd-1 end portal-demo-seed-fix-1221 portaliq#4820 ready (refusal surfaced; cause not reproduced, waiting on demo rebuild)
+2026-12-20T23:24:06Z dd-1 start cov-decidiq-a-m
+2026-12-20T23:25:49Z dd-6 end or-phpmd-static StaticAccess+BAF: 66->66 (scan only, plan in app-state)
+- 2026-12-20T23:25:49Z dd-6 run-end 39m reason:other: two lanes handed back (integriq#4959 MERGE ON LOCAL GREEN, dossiq#10103 READY); third lane or-phpmd-static had only ~8 min left and #16494 was mid-CI after dd-7's push, so I scanned and planned instead of pushing; every other free lane waits on Ruben or is leased lanes:integriq-github-app-connection-1220,dossiq-docs-connect-jira-github-1220,or-phpmd-static

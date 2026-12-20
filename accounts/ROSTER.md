@@ -10,7 +10,7 @@ Reset = weekly usage reset, Europe/Amsterdam. Which account is which short id is
 | dd | worker | Sat 19:00 | env_01HbHFeemLQ4fW6LujbcA5tj | active (BACK 2026-12-19T22:47Z: heartbeat dd-1 after the 19 Dec 19:00 reset) |
 | ag | worker | Tue 06:00 | env_019SSJUysNgTxqYoFhLBzNSK | OUT since 2026-12-17T18:28:10Z (last heartbeat; week at 96% on the 15:37Z usage), back Tue 22 Dec 06:00 |
 | jc | worker | Tue 13:00 | env_01YLHY8C83yhz6Fypux5C1nU | OUT since 2026-12-18T18:39:56Z (last heartbeat; week was 66% on 17 Dec, so likely its 5h window or the week), back at the latest Tue 22 Dec 13:00; set BACK when heartbeats resume |
-| rc | worker (coordinated 19 Dec 21:35Z to 2026-12-20T20:24:43Z) | Thu 22:00 | env_018TBEg7Eda5WJKWsRiQLpfM | active worker again since 2026-12-20T20:24:43Z (no longer coordinating, so the 85% reserve no longer applies; normal 98% week stop); the laptop round runs hourly |
+| rc | worker (coordinated 19 Dec 21:35Z to 2026-12-20T20:24:43Z) | Thu 22:00 | env_018TBEg7Eda5WJKWsRiQLpfM | OUT since 2026-12-20T20:41:04Z (last heartbeat rc-3; week at 100% on the 23:08Z usage), back Thu 24 Dec 22:00 |
 | cx | worker | Sat 04:00 | env_01WK6ZPKD9iWuGcFBHgpKmeN | OUT since 2026-12-20T18:31:12Z (last heartbeat cx-7; week at 97% on the 17:07Z usage), back Sat 26 Dec 04:00 |
 | rn | worker | Sat 10:00 | env_015GVpFusEhMrUFoCFYmFFV7 | active (pool rn-1..8 created 19 Dec 09:20-09:23Z; first heartbeat rn-1 09:25Z) |
 | cb | worker, and COORDINATING from the main laptop profile since 2026-12-20T20:24:43Z until Mon 21 Dec 09:00 (Ruben) | Sun 20:00 | env_01UJ7URiLvaWidXMWnqqSWK9 | coordinating (interim until Mon 21 Dec 09:00; BACK 2026-12-20T19:46Z); pool cb-1..8 keep the coordinating reserve (stop at 40% 5h or 85% week) |
