@@ -377,6 +377,7 @@ and skipped, and MUST NOT fail the request.
 - **WHEN** the manifest is enriched
 - **THEN** the failure MUST be logged and the remaining calculations MUST still
   be applied
+- @e2e exclude manifest enrichment, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\ManifestServiceTest::testFailingCalculationIsSkippedGracefully and phpunit:OCA\OpenRegister\Tests\Unit\Service\ManifestServiceAccessGoldenTest::testExposesOnlyAllowedFields
 
 ---
 
