@@ -5614,6 +5614,7 @@ Service/Dmn/RuleMatch.php,,Service,,,,,Kernel
 Service/Dmn/Interchange/DmnExport.php,,Service,,,,,Processes
 Service/Dmn/Interchange/DmnImport.php,,Service,,,,,Processes
 Service/Dmn/Interchange/DmnImportColumns.php,,Service,,,,,Processes
+Service/Dmn/Interchange/FeelListMembers.php,,Service,,,,,Processes
 Service/Dmn/Interchange/DmnMappingReport.php,,Service,,,,,Processes
 Service/Dmn/Interchange/DmnElements.php,,Service,,,,,Processes
 Service/Dmn/Interchange/DmnRoundTripCopy.php,,Service,,,,,Processes

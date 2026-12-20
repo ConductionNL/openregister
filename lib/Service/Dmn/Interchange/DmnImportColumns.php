@@ -254,7 +254,7 @@ final class DmnImportColumns {
 			return '';
 		}
 
-		$members = self::splitTopLevel(text: $text);
+		$members = (new FeelListMembers())->split(text: $text);
 		if (count($members) < 2) {
 			return $text;
 		}
@@ -366,50 +366,6 @@ final class DmnImportColumns {
 
 		return $values;
 	}//end literalList()
-
-	/**
-	 * Split on the commas outside quotes, brackets and parentheses.
-	 *
-	 * @param string $text The text.
-	 *
-	 * @return array<int, string> The trimmed members.
-	 */
-	private static function splitTopLevel(string $text): array {
-		$members = [''];
-		$state   = ['quoted' => false, 'escaped' => false, 'depth' => 0];
-		foreach (str_split($text) as $char) {
-			if ($state['quoted'] === false && $char === ',' && $state['depth'] === 0) {
-				$members[] = '';
-				continue;
-			}
-
-			$members[array_key_last($members)] .= $char;
-			$state = self::scanned(state: $state, char: $char);
-		}
-
-		return array_map('trim', $members);
-	}//end splitTopLevel()
-
-	/**
-	 * The scanner state after one character: inside quotes, after a backslash, and the bracket depth.
-	 *
-	 * @param array{quoted: bool, escaped: bool, depth: int} $state The state before the character.
-	 * @param string                                         $char  The character.
-	 *
-	 * @return array{quoted: bool, escaped: bool, depth: int} The state after it.
-	 */
-	private static function scanned(array $state, string $char): array {
-		if ($state['quoted'] === true) {
-			return [
-				'quoted'  => ($state['escaped'] === true || $char !== '"'),
-				'escaped' => ($state['escaped'] === false && $char === '\\'),
-				'depth'   => $state['depth'],
-			];
-		}
-
-		$depth = $state['depth'] + (int)in_array($char, ['(', '['], true) - (int)in_array($char, [')', ']'], true);
-		return ['quoted' => ($char === '"'), 'escaped' => false, 'depth' => $depth];
-	}//end scanned()
 
 	/**
 	 * Parse one FEEL literal.
