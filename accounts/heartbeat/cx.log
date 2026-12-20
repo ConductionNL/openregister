@@ -1788,3 +1788,5 @@
 2026-12-20T01:03:56Z cx-2 end app-decidiq green:yes scenarios:0 perf:0 sig:30 units (+1 dedup) on #3105
 - 2026-12-20T01:03:56Z cx-2 run-end 31m reason:context-full (two lanes; 31 decidiq SIG commits verified and pushed, notes in app-state/decidiq.md) lanes:perf-openregister,app-decidiq
 2026-12-20T01:10:20Z cx-7 start
+2026-12-20T01:10:43Z cx-6 end perf-dossiq items 0/10 PR nextcloud-vue#3619 (1 built unmeasured, 1 annotated)
+- 2026-12-20T01:10:43Z cx-6 run-end 29m reason:other: perf-dossiq's remaining items all need a live reference stack (NC + OR + dossiq built against #3619), which does not fit in the ~15 min left and does not survive the container; built and pushed the code-only step instead lanes:perf-dossiq
