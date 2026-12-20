@@ -25486,3 +25486,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 
 - 2026-12-20T00:42Z or-unit-U14 HALTED: no WORKER= in routine prompt (wave7 HALT 13 Dec); no unpushed work, no leases held [skip ci]
 - 2026-12-20T00:42Z or-mod-lander HALTED (no WORKER=, per LANDER.md halt of 13 Dec; no unpushed work, no lease held) [skip ci]
+- 2026-12-20T00:43:34Z conduction-boards-gap-1217 (pool cx-1) NOTE portaliq#4758 and pipelinq#5417 both MERGED. Next for the lane: set mijn-conduction greeting eyebrow to '{organisationName} · klant sinds {clientSince}' (eyebrows.en '... · client since {clientSince}') once the conduction demo image is rebuilt with both, then re-measure PtHome.
