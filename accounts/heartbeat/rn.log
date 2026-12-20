@@ -236,3 +236,4 @@
 - 2026-12-20T18:33:49Z rn-1 run-end 17m reason:other: only diagnosed dossiq main (flaky packages budgets), made no code changes lanes:app-dossiq
 2026-12-20T18:53:28Z rn-4 start
 2026-12-20T18:54:13Z rn-4 end app-planninq unchanged, waiting on merges
+2026-12-20T19:02:11Z rn-4 end app-buildiq green:yes scenarios:n/a perf:0 sig:2 units
