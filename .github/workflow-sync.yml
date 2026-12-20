@@ -49,11 +49,21 @@ quality:
   # The per-test leaks found so far were fixed in the tests themselves
   # (#15729 #15831 #15845); this removes the suite-size floor.
   phpunit-shards: 4
+  # Each shard leg installs a full Nextcloud before its suite runs; the slowest
+  # (mysql) shard needed close to the default 45 minutes and was cancelled at
+  # 99% on 17 Dec 2026. Raise the cap rather than add a fifth shard to every
+  # leg: more shards add runners to the queue that is the bottleneck
+  # (coordinator decision, 20 Dec 2026).
+  phpunit-timeout-minutes: 60
   enable-newman: true
   # An LLM stub plus integriq and hermiq, which chat-streaming and the flow
   # engine collection need on a fresh instance. A script for the same eval
   # reason as playwright-seed-command below; the path is relative to server/.
   newman-seed-command: bash apps/openregister/tests/integration/ci/seed.sh
+  # Sets both base URL spellings: 46 collections read {{baseUrl}}, and the
+  # workflow's ad-hoc fallback sets only base_url, so they went to port 80
+  # and every request errored (ECONNREFUSED, main run 50175989270).
+  newman-environment-path: tests/integration/ci/newman.postman_environment.json
   # Playwright starts from a deliberately SMALL spec set rather than the
   # whole of tests/e2e (58 files, several of which write fixtures or shell
   # out to occ). A gate that is red on arrival is a gate nobody turns on —
