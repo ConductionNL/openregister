@@ -583,6 +583,8 @@ class RegisterDescriptorServiceTest extends TestCase {
 
 		$this->assertSame('failed', $result['outcome']);
 		$this->assertStringContainsString('nothing-here', (string)$result['reason']);
+		$this->assertStringContainsString('it declares: flows', (string)$result['reason'], 'the message lists the registers the configuration declares');
+		$this->assertStringContainsString('--mock', (string)$result['reason'], 'and points to --mock');
 	}
 
 	/**

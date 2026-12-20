@@ -192,6 +192,7 @@ The condition this capability diagnoses is most often met on an instance being s
 - **WHEN** the administrator re-imports a slug no non-mock descriptor of the app declares
 - **THEN** the command exits 1
 - **AND** the message lists the registers the configuration declares and points to `--mock`
+- @e2e exclude {an occ command with no screen; asserted by phpunit:Command\DescriptorListCommandTest::testAFailedImportExitsNonZeroAndPrintsTheReason (exit 1, the reason printed) and Service\RegisterDescriptorServiceTest::testReimportingASlugTheAppDoesNotDeclareFails (outcome failed; the reason names the slug, lists it declares: flows and points to --mock)}
 
 ### Requirement: Sample data is imported only when asked for (REQ-RDA-011)
 
