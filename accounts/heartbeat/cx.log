@@ -1776,3 +1776,5 @@
 2026-12-20T00:41:15Z cx-3 end perf-hermiq items 0/0 buildable (3 PRs await merge) PR -
 2026-12-20T00:42:26Z cx-7 end app-portaliq green:yes scenarios:~35 linked on #4739 perf:#4757 base fixed sig:0
 - 2026-12-20T00:42:26Z cx-7 run-end 32m reason:context-full lanes:app-portaliq
+2026-12-20T00:46:29Z cx-8 end app-buildiq green:yes scenarios:152->132 uncovered perf:0 sig:19 units
+- 2026-12-20T00:46:29Z cx-8 run-end 31m reason:other: ended at ~31m to leave margin for bookkeeping; buildiq coverage left is drift/live-stack, SIG units pushed lanes:app-buildiq
