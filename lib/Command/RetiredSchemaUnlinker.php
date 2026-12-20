@@ -62,17 +62,16 @@ final class RetiredSchemaUnlinker {
 	 * @spec openspec/specs/schema-import/spec.md#requirement-a-schema-retired-from-a-descriptor-must-be-removable-from-the-instance
 	 */
 	public function unlink(int $schemaId, PruneRetiredSchemasPass $pass): void {
-		$output = $pass->output;
 		foreach ($this->registersReferencing(schemaId: $schemaId) as $register) {
 			$label = sprintf('register id=%d (%s)', (int)$register->getId(), (string)$register->getSlug());
 			$register->setSchemas(self::unlinkSchemaId(schemaRefs: $register->getSchemas(), schemaId: $schemaId));
 
 			try {
 				$this->catalog->registers()->update($register);
-				$output->writeln(sprintf('  <info>unlinked from %s</info>', $label));
+				$pass->output->writeln(sprintf('  <info>unlinked from %s</info>', $label));
 			} catch (\Throwable $e) {
 				$pass->run->notUnlinked++;
-				$output->writeln(
+				$pass->output->writeln(
 					sprintf('  <error>NOT UNLINKED: %s still lists removed schema %d: %s</error>', $label, $schemaId, $e->getMessage())
 				);
 			}
