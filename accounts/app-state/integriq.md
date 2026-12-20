@@ -276,3 +276,11 @@
 ## 2026-12-20T11:38:44Z cx-5 integriq-jira-tempo-sync-1220
 - Branch feature/jira-tempo-sync, PR #4937 (draft). Local setup: composer-local route (phpstan removed), `vendor/bin/phpunit -c phpunit-unit.xml tests/Unit/Service/JiraTempoSync`; phpmd needs `vendor/bin/phpmd analyze <paths> --format text --ruleset phpmd.xml` (the positional form printed nothing and hid StaticAccess).
 - Hydra gate-122 holds NEW units to 15 NLOC, McCabe 5 and under 3 parameters; check with lizard before pushing.
+
+## 2026-12-20T12:20Z rn-5 (sonnet) app-integriq run (12:03Z-)
+- Goal 1: main c05d8387 green (19 success / 11 skipped); #4917 #4918 #4921 #4923 not conflicting.
+- Goal 4 on #4923 (head e3aeb7c): +26 units split into helpers (HoldQueue releasedStep, PreCheckService requestOf/noAnswer, InlineSecretMigrationPlanner totals, StufZknRequestBody open, Retour requiredKenmerk, Psd2 accountRow, Egress residencyOf, Berichtenbox notPlaced, Peppol lookup, StUFXMLBuilder ADRES_FIELDS, Cardfeed cardRow, markedSent x3 (Rod/Verzuimloket/StufZknSync retryOne), JobService, DsoIngest stemAndExtension, RuleService missingPlugin, Version2Date keepNewer, Intake findMessage x2, IntakePayloadReader fileRow, SloMock bodyText, TrustLevelMapper knownProvider, PropertySourceResolver, OtelExportJob traceIdOf, OutboundSendGate addressOf, ExpressionValueSourceRegistry recordCollision). Full tests/Unit green (13930, 236 skipped), phpmd silent, phpcs only pre-existing @spec warnings.
+- Another worker pushed to the same branch mid-run (CatalogiBinding beginDateOf, conflicted): git fetch + merge FETCH_HEAD, took theirs for that file.
+- TOOL: `pip install lizard`; `lizard -l php lib --csv` then filter nloc 16-17, ccn<=3 (columns: nloc,ccn,token,param,length,loc,file,name,long,start,end); ~79 left outside Controller/Flow/Event/EventService/JobToFlowGenerator. Lizard counts differ a little from ScanUnitReader.
+- Skipped on purpose: FlowToken (25 methods), JobService (37 methods), PdokConnector (31), data-only array units (DirectorySource baseRecord, OptOutChangeRequestedEvent).
+- Do not use git stash (rule); to compare phpcs against base use `git show HEAD:<file>` into the scratchpad.
