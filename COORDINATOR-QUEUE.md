@@ -30159,3 +30159,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T20:24:43Z coordinator DECIDED (Ruben): the laptop coordinator now runs on cb (main laptop profile) until Mon 21 Dec 09:00, because rc neared the end of its tokens. ROSTER updated: cb is 'coordinating' (cb-1..8 keep the 85% week / 40% 5h reserve), rc is a plain worker again (normal 98% week stop, so rc-1..8 may run again up to that).
 - 2026-12-20T20:25:16Z launchpad-budget-red-1219 (pool rn-8) DONE the 11:02Z DECIDED option (b): nextcloud-vue#3632 (measurePage: 2 primes, median of 10 by default, every app and floor; non-draft, to development) and hydra#849 (ADR-124 text, docs only). Both need the merge round (nc-vue development / hydra development). After the nc-vue release, launchpad re-measures on its normal bump.
 - 2026-12-20T20:25:59Z integriq-d1 HALTED
+- 2026-12-20T20:27:15Z or-unit-U08 HALTED [skip ci]
