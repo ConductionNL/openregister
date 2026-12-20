@@ -18,23 +18,27 @@ This is the requirement the capability exists for. An inventory that lists only 
 - **AND** the row's state is `absent`
 - **AND** the row reports the version the app currently ships
 - **AND** the row reports no installed version
+- @e2e exclude {inventory computation asserted in unit tests; asserted by phpunit:Service\RegisterDescriptorServiceTest::testAnAppWhoseRegisterNeverLandedIsReportedAbsent (one row, state absent, shippedVersion 1.3.0, installedVersion null) and ::testARowIsAttributedToTheAppThatDeclaresIt}
 
 #### Scenario: An app whose register is present and current
 
 - **WHEN** an app declares a descriptor and a register with that slug exists at the same version the app ships
 - **THEN** the row's state is `current`
 - **AND** the row reports the same value for installed and shipped version
+- @e2e exclude {inventory computation asserted in unit tests; asserted by phpunit:Service\RegisterDescriptorServiceTest::testAMatchingVersionIsReportedCurrent (state current, installed equals shipped)}
 
 #### Scenario: An app whose register is behind the shipped descriptor
 
 - **WHEN** an app declares a descriptor at a version higher than the installed register's version
 - **THEN** the row's state is `behind`
 - **AND** the row reports both versions, so the reader can see the size of the gap
+- @e2e exclude {inventory computation asserted in unit tests; asserted by phpunit:Service\RegisterDescriptorServiceTest::testAnOlderInstalledVersionIsReportedBehindNotAbsent (state behind, installed 1.3.0, shipped 1.4.0)}
 
 #### Scenario: An app that declares no descriptor
 
 - **WHEN** an app declares no register descriptor
 - **THEN** the inventory omits it entirely rather than listing it as absent
+- @e2e exclude {inventory computation asserted in unit tests; asserted by phpunit:Service\RegisterDescriptorServiceTest::testAnAppShippingNoDescriptorIsOmittedNotListedAbsent (empty inventory)}
 
 ### Requirement: The inventory distinguishes absent from behind from current
 
@@ -59,6 +63,7 @@ Without forcing, the import short-circuits whenever the shipped version is not g
 - **WHEN** an administrator re-imports a descriptor whose shipped version equals the installed version
 - **THEN** the descriptor is written
 - **AND** the outcome reports that it was imported, not that it was skipped
+- @e2e exclude {re-import outcome asserted in unit tests; asserted by phpunit:Service\RegisterDescriptorServiceTest::testReimportForcesPastTheVersionGate (importFromApp called once with force at the equal version 1.3.0, outcome imported)}
 
 #### Scenario: Re-importing an absent register
 
@@ -109,6 +114,7 @@ The inventory names every app installed on the instance and the state of its dat
 
 - **WHEN** a signed-in non-administrator requests the inventory
 - **THEN** the request is refused
+- @e2e exclude {an admin API refusal asserted in unit tests; asserted by phpunit:Controller\RegisterDescriptorControllerTest::testANonAdministratorIsRefusedTheInventory (403, inventory never computed)}
 
 #### Scenario: A non-administrator attempts a re-import
 

@@ -281,6 +281,7 @@ class RegisterDescriptorServiceTest extends TestCase {
 
 		$this->assertSame(RegisterDescriptorService::STATE_CURRENT, $rows[0]['state']);
 		$this->assertSame('1.3.0', $rows[0]['installedVersion']);
+		$this->assertSame($rows[0]['installedVersion'], $rows[0]['shippedVersion'], 'installed and shipped report the same value');
 	}
 
 	/**
