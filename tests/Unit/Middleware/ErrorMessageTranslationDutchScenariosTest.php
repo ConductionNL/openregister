@@ -62,11 +62,23 @@ class ErrorMessageTranslationDutchScenariosTest extends TestCase {
 	public static function scenarios(): array {
 		return [
 			'a Dutch user opens a Deck card link that is gone' => ['Deck card not found', 404, 'Deck-kaart niet gevonden'],
-			'a Dutch user links a Talk room that is already linked' => ['Room already linked to this object', 409, 'Gesprek is al aan dit object gekoppeld'],
+			'a Dutch user links a Talk room that is already linked' => [
+				'Room already linked to this object',
+				409,
+				'Gesprek is al aan dit object gekoppeld',
+			],
 			'a Dutch user links a bookmark without a URL' => ['URL is required', 400, 'URL is verplicht'],
-			'a Dutch user links a Flow operation without being an administrator' => ['Only administrators can link Flow operations', 403, 'Alleen beheerders kunnen Flow-bewerkingen koppelen'],
+			'a Dutch user links a Flow operation without being an administrator' => [
+				'Only administrators can link Flow operations',
+				403,
+				'Alleen beheerders kunnen Flow-bewerkingen koppelen',
+			],
 			'a Dutch caller without a session asks for an admin list' => ['Authentication required', 401, 'Aanmelden is vereist'],
-			'a Dutch user answers a flow step assigned to someone else' => ['This step is assigned to someone else.', 403, 'Deze stap is aan iemand anders toegewezen.'],
+			'a Dutch user answers a flow step assigned to someone else' => [
+				'This step is assigned to someone else.',
+				403,
+				'Deze stap is aan iemand anders toegewezen.',
+			],
 			'a Dutch user dismisses a duplicate pair without the right group' => [
 				'You are not in a group this schema allows to dismiss duplicate pairs.',
 				403,
