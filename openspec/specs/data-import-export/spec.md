@@ -1215,6 +1215,7 @@ recorded (see the next requirement), and `null` otherwise.
 - **THEN** no import job id MUST be active afterwards
 
 ---
+- @e2e exclude import bookkeeping with no screen of its own; asserted by phpunit:Service\Configuration\ImportHandlerImportJobTest::testTheStampIsClearedWhenTheImportThrows and Service\Configuration\AppImportJobRecorderTest::testEndClearsTheStampWhenNoImportWasOuter
 
 ### Requirement: The job id of an app import that created objects MUST be recorded per app
 
@@ -1237,12 +1238,14 @@ by job. A silent empty list would read as "nothing to remove".
 - **WHEN** the import returns
 - **THEN** the `learniq.demo` list MUST hold one job with `created` 405
 - **AND** the result's `importJobId` MUST be that job's id
+- @e2e exclude import bookkeeping with no screen of its own; asserted by phpunit:Service\Configuration\AppImportJobRecorderTest::testRecordAppendsAJobThatCreatedObjects and Service\Configuration\ImportHandlerImportJobTest::testImportFromAppStampsTheImportAndClearsTheStamp
 
 #### Scenario: A re-import that only updates is not recorded
 
 - **GIVEN** a second import of the same data whose objects all exist already
 - **WHEN** it returns
 - **THEN** the list MUST still hold one job
+- @e2e exclude import bookkeeping with no screen of its own; asserted by phpunit:Service\Configuration\AppImportJobRecorderTest::testRecordSkipsAJobThatCreatedNothing
 
 #### Scenario: An untraceable import says so
 
@@ -1252,6 +1255,7 @@ by job. A silent empty list would read as "nothing to remove".
 - **AND** a warning MUST be logged naming the app
 
 ---
+- @e2e exclude import bookkeeping with no screen of its own; asserted by phpunit:Service\Configuration\AppImportJobRecorderTest::testRecordWarnsWhenObjectsWereWrittenButNothingWasTraced
 
 ### Requirement: An app MUST be able to remove the objects its recorded imports created
 
