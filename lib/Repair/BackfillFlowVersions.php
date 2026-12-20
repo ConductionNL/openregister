@@ -38,7 +38,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Repair;
 
-use DateTime;
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowMapperInterface;
 use OCA\OpenRegister\Db\FlowRunMapperInterface;
@@ -46,12 +45,10 @@ use OCA\OpenRegister\Db\FlowVersion;
 use OCA\OpenRegister\Db\FlowVersionMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Repair\Support\EveryFlow;
-use OCA\OpenRegister\Service\Flow\FlowDefinitionPinInterface;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use RuntimeException;
 use Throwable;
 
 /**
@@ -215,7 +212,7 @@ class BackfillFlowVersions implements IRepairStep {
 			return ['published' => false, 'pinned' => 0];
 		}
 
-		$versions->insert($this->publishedVersionOne(flow: $flow, hash: $this->pinnedDefinition(flow: $flow)));
+		$versions->insert((new FlowVersionOne(container: $this->container))->forFlow(flow: $flow));
 
 		$flow->setVersion(1);
 		$flow->setLifecycleStatus(FlowVersion::STATUS_PUBLISHED);
@@ -227,55 +224,4 @@ class BackfillFlowVersions implements IRepairStep {
 		return ['published' => true, 'pinned' => $pinned];
 
 	}//end backfillOne()
-
-	/**
-	 * Store the flow's graph as a pinned definition.
-	 *
-	 * @param Flow $flow The flow.
-	 *
-	 * @return string The definition hash.
-	 *
-	 * @throws RuntimeException When the definition could not be stored.
-	 */
-	private function pinnedDefinition(Flow $flow): string {
-		$graph = [
-			'nodes' => ($flow->getNodes() ?? []),
-			'edges' => ($flow->getEdges() ?? []),
-			'limits' => ($flow->getLimits() ?? []),
-			'executionMode' => (string)($flow->getExecutionMode() ?? Flow::MODE_ASYNC),
-		];
-
-		$hash = $this->container->get(FlowDefinitionPinInterface::class)->pin(flow: $graph, flowId: (string)$flow->getUuid());
-		if ($hash === null) {
-			throw new RuntimeException('the definition could not be stored');
-		}
-
-		return $hash;
-	}//end pinnedDefinition()
-
-	/**
-	 * Version 1 of the flow, published, with the flow's ownership.
-	 *
-	 * @param Flow   $flow The flow.
-	 * @param string $hash The pinned definition's hash.
-	 *
-	 * @return FlowVersion The unsaved version row.
-	 */
-	private function publishedVersionOne(Flow $flow, string $hash): FlowVersion {
-		$version = new FlowVersion();
-		$version->setFlowUuid((string)$flow->getUuid());
-		$version->setVersion(1);
-		// PUBLISHED, not draft. Every one of these flows was live before the
-		// upgrade; delivering them as drafts would silently switch off every
-		// automation on the instance, which is the outage this step exists to
-		// prevent.
-		$version->setStatus(FlowVersion::STATUS_PUBLISHED);
-		$version->setDefinitionHash($hash);
-		$version->setOwner($flow->getOwner());
-		$version->setOrganisation($flow->getOrganisation());
-		$version->setPublishedAt(new DateTime());
-		$version->setCreated(new DateTime());
-
-		return $version;
-	}//end publishedVersionOne()
 }//end class
