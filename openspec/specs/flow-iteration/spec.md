@@ -42,6 +42,7 @@ The source SHALL receive its iteration index, so it can request the correct page
 #### Scenario: An exhausted source ends the loop
 - **WHEN** a source returns items for pages 0..2 and nothing for page 3
 - **THEN** the loop ends after page 2 and the body ran exactly three times.
+- @e2e exclude loop behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\Nodes\IterateNodeTest::testItRunsTheBodyOncePerBatchAndAccumulates
 
 #### Scenario: An immediately-empty source runs the body not at all
 - **WHEN** a source returns nothing on its first call
@@ -51,6 +52,7 @@ The source SHALL receive its iteration index, so it can request the correct page
 #### Scenario: The source can page
 - **WHEN** a source is called across several iterations
 - **THEN** each call receives an iteration index, increasing from zero.
+- @e2e exclude loop behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\Nodes\IterateNodeTest::testTheSourceSeesItsIterationIndex
 
 ### Requirement: Items accumulate across iterations
 
@@ -64,6 +66,7 @@ that only ever had one page.
 #### Scenario: Every page survives
 - **WHEN** a loop runs over three pages of one item each
 - **THEN** the step returns three items.
+- @e2e exclude loop behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\Nodes\IterateNodeTest::testItRunsTheBodyOncePerBatchAndAccumulates
 
 ### Requirement: A loop that cannot converge fails
 
