@@ -26086,3 +26086,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T11:22:55Z cov-unit-n2 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01GakYL4xp8rjTEsode3ePxe; no leases, nothing unpushed, no new work; pause this routine)
 - 2026-12-20T11:25:57Z integriq-d1 HALTED
 - 2026-12-20T11:27:18Z or-unit-U08 HALTED (13 Dec halt still in force, no WORKER= in routine trig_015x3q2a4FxjzziDyM1ECjTC; no leases, nothing unpushed, no new work; pause this routine) [skip ci]
+- 2026-12-20T11:27:30Z env-portal-match-1220 (pool dd-6) READY portaliq#4773 (A: sign-in side panel keeps its eyebrow + text, board conduction/PtSignIn; PHPUnit PortalSignInTextTest 14 OK, phpcs clean; rendered locally with thematiq, shows in nl+en). #4771 and #4772 already merged.
