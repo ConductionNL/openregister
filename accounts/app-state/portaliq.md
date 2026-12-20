@@ -383,3 +383,4 @@
 - PtMessages row head built per cc-8's plan: portaliq#4800 (feature/inbox-split-search, still READY) head 067e857 adds inboxSplit.itemHead "sender" (sender left, moment right, subject under; grey line keeps only the record). OpenSpec inbox-split-item-head, PHPUnit Cms 448 OK, check:specs green, lint clean. Laptop: PUT portal.inboxSplit.itemHead="sender" on mijn-conduction after release.
 - TRAP (own mistake, caught): a stray `git checkout HEAD -- <file>` after a phpcs check silently drops your edits; re-check git diff --stat before committing.
 - Left on PtMessages: archive flag and compose (need new APIs). Other boards: PtEnvironment stackiq blocks, commonground/PtInvoices.
+- 2026-12-20T21:09:01Z rn-7: portaliq#4739 MERGED into feature/test-coverage (415 scenario links, gate-113 0 unresolved).
