@@ -70,3 +70,4 @@
 2026-12-20T00:33:50Z rc-2 start
 2026-12-20T00:57:21Z rc-2 end app-hermiq green:yes scenarios:382->360 perf:0 sig:0
 - 2026-12-20T00:57:21Z rc-2 run-end 23m reason:context-full lanes:app-hermiq
+2026-12-20T01:34:00Z rc-2 start
