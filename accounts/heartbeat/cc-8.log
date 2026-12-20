@@ -3,3 +3,5 @@
 2026-12-20T22:26:01Z cc-8 end perf-dossiq items 0/2 PR none (looked, waiting on decision)
 2026-12-20T22:56:09Z cc-8 end app-filinq green:yes scenarios:not touched perf:0 sig:38 units (filinq#2979 merged, #2981 open)
 2026-12-20T23:24:00Z cc-8 start
+2026-12-20T23:56:12Z cc-8 end cov-pipelinq-n-z scenarios:1012->964
+- 2026-12-20T23:56:12Z cc-8 run-end 31m reason:context-full lanes:cov-pipelinq-n-z

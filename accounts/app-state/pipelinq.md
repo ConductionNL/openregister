@@ -302,4 +302,11 @@ Requirement already satisfied: pathspec in /usr/local/lib/python3.13/site-packag
 - 2026-12-20T23:00:34Z rn-8 addendum: #5437 merged 22:50Z with batches 1-2 (30 units); batch 3 (8 units) pushed after the merge is now pipelinq#5439 (same branch -> feature/refactoring, non-draft).
 
 ## cov claims
-- 2026-12-20T23:25:47Z cov-pipelinq-n-z (cc-8): pos-cash-management, pos-transaction-core, pos-refund-return
+
+## 2026-12-20T23:56:12Z cc-8 (opus, cov-pipelinq-n-z)
+- pipelinq#5440 (non-draft, feature/cov-pipelinq-n-z-cc8-20261220 -> feature/test-coverage): 48 n-z scenarios linked, n-z uncovered 1012 -> 964 (app 2255 -> 2207) on feature/test-coverage e2c0acc4. Each link mutation-checked; full tests/Unit 11850 OK, vitest 6299 OK.
+- New tests: SmsAdapter hard-stop budget refusal, CashShift sales pushdown query (records the AggregationQuery), update-notification subjects, refund takes the sale's payment method/reference (vitest), refund without reason -> 422 (controller). Strengthened: recordCount (countedBy/countedAt), bookkeeping raise payload + failed keeps journal id empty, WhatsApp rejected template + provider never called, report mail failed run notifies owner.
+- Spec drift found (not linkable, needs a spec fix or a build change): pos-transaction-core discount example 59.82 (correct 59.87); pos-cash-management Dutch tolerance sentences not in the app; pos-barcode-scan composable results; prospect-discovery exact-vs-prefix / keyword / city scoring; pos-payment unknown-session webhook (app answers not-acknowledged); SMS all-providers-failed conversation note missing; website-enquiry-intake 'enquiry' no longer in SCHEMA_SLUGS; pos-refund-return scenarios 7/29 arithmetic.
+- METHOD that worked: list uncovered n-z scenarios with their bodies (non-UI first), grep test method names per spec's service, read Then against asserts, add the missing assert when a test covers most of it.
+- Next n-z candidates: pipelinq-store-surface glyph/manifest (vitest on effective manifest), party-kind-registry retired kind, ticket-call-screen note on case, record-documents quote PDF, request-management notifications.
+- 2026-12-20T23:57:02Z cc-8 addendum: #5440 merged 23:47Z with batch 1 (32 scenarios); batch 2 (16 scenarios) pushed after the merge is now pipelinq#5441 (same branch -> feature/test-coverage, non-draft, base merged in).
