@@ -1767,3 +1767,8 @@
 2026-12-20T00:14:46Z cx-8 start
 2026-12-20T00:22:31Z cx-4 end conduction-boards-gap-1217 portaliq#4759 + stackiq#2874 READY
 2026-12-20T00:24:12Z cx-5 end perf-nextcloud-vue items 0/1 PR none (built, measured no gain, branch parked)
+2026-12-20T00:25:03Z cx-5 end app-larpinq main green, no code
+- 2026-12-20T00:25:03Z cx-5 run-end 31m reason:other: three lanes done (perf-portaliq, coordinator, perf-nextcloud-vue) plus a short app-larpinq pass; the next free work needs a fresh composer + floor-tool setup that does not fit the time left, and context is large lanes:perf-portaliq,coordinator,perf-nextcloud-vue,app-larpinq
+2026-12-20T00:25:54Z cx-1 start
+2026-12-20T00:32:57Z cx-2 start
+2026-12-20T00:35:28Z cx-2 end perf-openregister items 1/1 PR none (markRaw item already on main, ticked)

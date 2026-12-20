@@ -1,1 +1,1 @@
-2026-12-20T00:03:01Z rc-4 sonnet app-larpinq: #1403 +4 commits, ~20 more units under the size limit, floor PASS
+2026-12-20T00:25:03Z cx-5 short pass: main green, no conflicts, no code (indexCharacterSide left: only a 3-param split)

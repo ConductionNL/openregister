@@ -81,3 +81,8 @@
 - 2026-12-20T00:23:31Z dd-6 run-end 34m reason:other: correction of the 00:19Z line (that said ~45m at 31m); continued the lane to 34m, stopping here with all work pushed and notes written lanes:app-integriq
 2026-12-20T00:37:09Z dd-8 end perf-dossiq items 0/9 PR nextcloud-vue#3619 (3 dup reads per case open removed, measured)
 - 2026-12-20T00:37:09Z dd-8 run-end 35m reason:other: one lane done and pushed with ~10 min left, too little for another lane's stack setup lanes:perf-dossiq
+2026-12-20T00:27:54Z dd-7 end app-openregister green:1 red left (Newman crud, QUESTION) scenarios:- perf:0 sig:3 units (#16479)
+- 2026-12-20T00:27:54Z dd-7 run-end 32m reason:other: about 10 minutes left after app-openregister's #16479, not enough to clone and set up another app lane; every app-* and perf-* lane with an older lastrun is leased lanes:perf-openregister,app-openregister
+2026-12-20T00:27:53Z dd-3 start
+2026-12-20T00:28:48Z dd-3 end perf-decidiq items 0/0 (only #3104/#3107 awaiting merge)
+2026-12-20T00:35:03Z dd-4 start
