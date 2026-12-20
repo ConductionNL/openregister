@@ -130,3 +130,5 @@
 2026-12-20T04:49:35Z rc-4 start
 2026-12-20T04:57:44Z rc-4 end app-dossiq green:no(main reds are #10034) scenarios:- perf:0 sig:3 units (#10083)
 - 2026-12-20T04:57:44Z rc-4 run-end 35m reason:context-full lanes:app-dossiq
+2026-12-20T05:49:36Z rc-4 start
+2026-12-20T05:49:36Z rc-4 budget-stop ?/89 (coordinating reserve: week >=85%)
