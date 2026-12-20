@@ -211,3 +211,8 @@
 - Goal 4: hermiq#2494 (feature/sig-units-hermiq-1220-cx7 -> feature/refactoring, non-draft, head c85b2b7b): 8 units: AnthropicCacheBreakpoints markSystem/lastToolResultIndex/markMessage/markConversation, ProviderCallFailedException statusOf/retryAfterSeconds, ProviderFactory fireworksStatusError/anthropicRefusedCredential. Ratchet 0 (16 units), phpcs/phpmd/psalm/phpstan clean, 17 mutation checks, 2 new tests. Full PHPUnit: only the 3 ToolAccessRequestPropertyRulesTest sandbox reds.
 - Setup this run: composer-cloud.sh took about 1 minute (vendor cache /root/w/vendor-hermiq-* was warm), not 12.
 - Next SIG: ProviderFactory::anthropicTurnComplete needs a tool-loop unit test first (3 of its conditions survive mutation); then InstanceModelDefaults::pairs, ChatDriverGates::resolveFeatureBinding, OpenAiResponsesLoop::answerText, TraceExportSettings::assertReadyToEnable (lizard CCN 6-7, NLOC <= 16).
+
+## 2026-12-20T06:03:46Z rn-3 (sonnet)
+- Goal 4: hermiq#2496 (feature/sig-units-hermiq-1220-rn3 -> feature/refactoring, non-draft, 4 commits): ScheduleMirrorDefinition::edges (edge helper), LessonAuthoringController::outline (outlineInput), EgressVerdict::policy (judge), TurnPerformanceLog::record (contextOf). Ratchet 0 findings, 2 new tests (edges list, TurnPerformanceLogTest), 2 mutation checks caught.
+- Sandbox reds, same on base: ToolGrantResolver analysis stub (3, needs ../openregister), McpRunController tests.
+- Next lizard 16-NLOC single-overage units: SeedHydraTriageFlow triageNode/gateNode, ApprovalTaskBridge::taskData, CourseCandidateScorer::signalsFor, DeliveryService alerts, ScheduleOnceTimer::config.
