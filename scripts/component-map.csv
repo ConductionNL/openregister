@@ -2498,6 +2498,7 @@ Service/ExampleSet/ExampleSetEngineRows.php,147,Service,Configuration,Configurat
 Service/ExampleSet/ExampleSetException.php,6,Service,Configuration,Configuration/Service/ExampleSet/ExampleSetException.php,0,494,Configuration
 Service/ExampleSet/ExampleSetExportRuns.php,149,Service,Configuration,Configuration/Service/ExampleSet/ExampleSetExportRuns.php,0,,Configuration
 Service/ExampleSet/ExampleSetExternalTask.php,40,Service,Configuration,Configuration/Service/ExampleSet/ExampleSetExternalTask.php,0,,Configuration
+Service/ExampleSet/ExampleSetFileDeclarations.php,,Service,,,,,Configuration
 Service/ExampleSet/ExampleSetFiles.php,97,Service,Configuration,Configuration/Service/ExampleSet/ExampleSetFiles.php,0,,Configuration
 Service/ExampleSet/ExampleSetFlowRuns.php,196,Service,Flows,Flows/Service/ExampleSet/ExampleSetFlowRuns.php,0,124,Configuration
 Service/ExampleSet/ExampleSetFlows.php,231,Service,Configuration,Configuration/Service/ExampleSet/ExampleSetFlows.php,0,,Configuration
