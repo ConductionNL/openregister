@@ -63,4 +63,5 @@ The provider SHALL declare `requiresPermission() === null`; Bookmarks' own ACLs 
 
 - **WHEN** a user accesses the bookmarks integration
 - **THEN** the system MUST defer access control to Bookmarks' own ACLs
+- @e2e exclude {a provider descriptor with no screen of its own; asserted by phpunit:Service\Integration\Providers\LeafProvidersMetadataTest::testGreenfieldProviderContract (data set bookmarks: requiresPermission() is null, so Bookmarks' own ACLs govern; mutation: a non-null default turns it red)}
 

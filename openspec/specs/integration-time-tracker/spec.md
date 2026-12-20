@@ -130,3 +130,4 @@ caller cannot read it MUST answer 404.
 - **GIVEN** a capture was posted with `Idempotency-Key: offline-7`
 - **WHEN** the same capture is posted again with the same key
 - **THEN** the answer is the first link with `Idempotent-Replayed: true` and no second entry exists
+- @e2e exclude {a REST replay with no screen of its own; asserted by phpunit:Controller\TimeTrackerLinksControllerCaptureTimeTest::testTheSameKeyAndBodyReplaysTheFirstAnswerAndCapturesOnce (the second post with Idempotency-Key offline-7 answers the first link with Idempotent-Replayed: true, and capture runs once)}
