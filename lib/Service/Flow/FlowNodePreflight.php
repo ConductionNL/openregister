@@ -603,10 +603,9 @@ class FlowNodePreflight implements FlowNodePreflightInterface {
 	 * @return array{blocking: array<int, array<string, string>>, warnings: array<int, array<string, string>>}
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-any-step-can-be-gated-per-item-by-a-condition
-	 * @SuppressWarnings(PHPMD.StaticAccess) FlowStepCondition is a stateless check over the step.
 	 */
 	private function conditionFindings(FlowPreflightStep $step): array {
-		$problem = FlowStepCondition::problemWith(step: $step->entry);
+		$problem = (new FlowStepConditionReader())->problemWith(step: $step->entry);
 		if ($problem === null) {
 			return self::EMPTY_REPORT;
 		}

@@ -4818,6 +4818,7 @@ Service/Flow/FlowProgressPeriod.php,,Service,,,,,Processes
 Service/Flow/FlowProgressService.php,,Service,,,,,Processes
 Service/Flow/FlowProgressTaskReads.php,,Service,,,,,Processes
 Service/Flow/FlowStepAttempts.php,,Service,,,,,Processes
+Service/Flow/FlowStepConditionReader.php,,Service,,,,,Processes
 Service/Flow/FlowStepFailure.php,,Service,,,,,Processes
 Service/Flow/FlowStepRetry.php,,Service,,,,,Processes
 Service/Lifecycle/GraphMoveCatalogue.php,402,Service,Flows,Flows/Service/Lifecycle/GraphMoveCatalogue.php,0,,Processes
