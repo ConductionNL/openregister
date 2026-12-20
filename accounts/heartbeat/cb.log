@@ -1863,3 +1863,5 @@
 - 2026-12-20T21:53:16Z cb-7 run-end 39m reason:other: lane stream-dedup-1220 half done (14/20 repos), context is long and the next repos (dossiq: 3 large dirty PRs) need more than the ~6 minutes left; remaining repos listed in app-state/stream-dedup-1220.md lanes:stream-dedup-1220
 2026-12-20T21:59:45Z cb-5 start
 2026-12-20T22:13:58Z cb-7 start
+2026-12-20T22:19:23Z cb-5 end app-openregister green:main only inherited ratchet (#16510 fixes) scenarios:covered 1618->1607 missing perf:0 sig:0
+- 2026-12-20T22:19:23Z cb-5 run-end 19m reason:other: coverage links on #16469 now need new engine/behaviour tests or are spec drift (11 linked, rest checked and logged in app-state); remaining app lanes just run by others lanes:thematiq-css-consolidation(nothing to do, #3656 READY),app-openregister
