@@ -234,3 +234,4 @@
 2026-12-20T18:32:58Z rn-1 start
 2026-12-20T18:33:49Z rn-1 end app-dossiq green:ci yes, packages job flaky budgets scenarios:none perf:0 sig:0
 - 2026-12-20T18:33:49Z rn-1 run-end 17m reason:other: only diagnosed dossiq main (flaky packages budgets), made no code changes lanes:app-dossiq
+2026-12-20T18:53:28Z rn-4 start
