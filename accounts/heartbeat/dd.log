@@ -747,3 +747,4 @@
 2026-12-20T21:48:42Z dd-6 start
 2026-12-20T21:49:10Z dd-5 end app-humaniq green:yes scenarios:covered-or-excluded 1242->1311 perf:0 sig:0 (PR #1636, #1622 unblocked)
 - 2026-12-20T21:49:10Z dd-5 run-end 7m reason:other: context large after three scenario-mapping batches; notes and next steps in app-state/humaniq.md lanes:app-humaniq (or-phpmd-coupling left to the still-running earlier dd-5 session that holds its lease)
+2026-12-20T21:49:09Z dd-4 end perf-learniq items 0/3 PR none (re-measured; open on first content + Enrolments)
