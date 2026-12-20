@@ -1854,3 +1854,4 @@
 2026-12-20T21:10:39Z cb-6 continue app-integriq (previous run-end line was premature, run only 4m old)
 - 2026-12-20T21:10:48Z cb-6 run-end 3m reason:other: sonnet; remaining integriq vitest gaps (TestSourceModal, SourceFormFields, RuleDetailPage) already have specs, rest of integriq needs a Playwright/PHP stack; no other lane was free for a sonnet worker without laptop or opus lanes:app-integriq
 2026-12-20T21:13:51Z cb-7 start
+2026-12-20T21:20:54Z cb-8 start
