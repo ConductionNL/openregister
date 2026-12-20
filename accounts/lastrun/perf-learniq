@@ -1,1 +1,1 @@
-2026-12-20T21:49:09Z dd-4 re-measured A main vs B feature/performance (4 PRs merged): -1..-2 requests per page, 5 of 6 pages within floor+150 in at least one round, Enrolments over, first content 349-560 ms; no PR
+2026-12-20T21:53:27Z cb-4 LOOKED: open learniq items are re-measures needing the full browser stack or the nextcloud-vue fkResolve change (dd-4 measured it 21:50Z, ci-seed cannot show a gain); nothing built

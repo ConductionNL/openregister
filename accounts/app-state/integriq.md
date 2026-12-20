@@ -368,3 +368,6 @@
 - Goal 2: integriq#4954 (feature/cov-integriq-cb6-20261220 -> feature/test-coverage, non-draft): new keyValueEditor.spec.js (5) and developerPortalPage.spec.js (8, page had none); mutation-checked, full vitest 2829 green.
 - NEXT vitest gaps: SourceFormFields, EndpointFormFields, RuleDetailPage, TestSourceModal, NotificatiesAbonnementForm (all have partial specs; DatabaseSourcePanel already covered).
 - TRAP: npm ci takes 30s; work in /home/user/integriq (add_repo push needed in a session scoped to openregister).
+
+## 2026-12-20T21:52:20Z cb-7 (opus) stream-dedup-1220
+- feature/test-coverage: #4950 was dirty because both lanes tagged the same scenarios. Merged the base into it and kept the base's tags; one new tag is left (connector-catalog 'new provider appears'), and it is clean now. #4954 duplicates vitest suites the base already has: WITHDRAWN. Most of the 39 scenarios with two tags are requirement-level; 3 are manual, left. refactoring: identical tiny per-controller helpers (refusal, submitted, suspensionContext) left alone.

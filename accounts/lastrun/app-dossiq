@@ -1,1 +1,1 @@
-2026-12-20T21:19:43Z dd-7 SIG goal 4: dossiq#10128 22 units split (lizard clean), phpmd/phpcs/psalm clean, mutation-checked
+2026-12-20T22:00:23Z cc-8 sig: dossiq#10129 merged (17 units); dossiq#10130 carries the other 16 units + allowlist fix for a red ServiceCatchReturnsNullTest on feature/refactoring
