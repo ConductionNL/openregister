@@ -18,6 +18,7 @@ use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Db\SchemaMapper\IdentityDeclarationCheck;
 use OCA\OpenRegister\Exception\DatabaseConstraintException;
 use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Service\OrganisationService;
@@ -495,6 +496,26 @@ class SchemasControllerTest extends TestCase {
 
 		$this->assertSame(201, $result->getStatus());
 	}//end testCreateReturnsCreatedSchema()
+
+	/**
+	 * A schema with no `x-openregister-*` block is created with 201, its cache
+	 * entry is dropped, and nothing raises.
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md#scenario-create-schema-without-declarative-metadata
+	 */
+	public function testCreatingASchemaWithoutDeclarativeBlocksAnswers201AndInvalidatesIt(): void {
+		$schema = $this->createRealSchema(1, 'Plain');
+		$this->request->method('getParams')->willReturn(['title' => 'Plain', 'properties' => ['name' => ['type' => 'string']]]);
+		$this->schemaMapper->expects($this->once())->method('createFromArray')
+			->with($this->callback(static fn (array $data): bool => preg_grep('/^x-openregister-/', array_keys($data)) === []))
+			->willReturn($schema);
+		$this->schemaCacheService->expects($this->once())->method('invalidate')->with(1);
+
+		$result = $this->controller->create();
+
+		$this->assertSame(201, $result->getStatus());
+		$this->assertSame('Plain', $result->getData()['title']);
+	}//end testCreatingASchemaWithoutDeclarativeBlocksAnswers201AndInvalidatesIt()
 
 	/**
 	 * A create answers with the schema and the advisory annotations its save ignored.
@@ -1343,6 +1364,7 @@ class SchemasControllerTest extends TestCase {
 		$result = $this->controller->download(1);
 
 		$this->assertSame(200, $result->getStatus());
+		$this->assertSame($schema, $result->getData(), 'the body is the schema document itself');
 	}//end testDownloadReturnsSchema()
 
 	public function testDownloadReturns404WhenNotFound(): void {
@@ -1939,6 +1961,32 @@ class SchemasControllerTest extends TestCase {
 
 		$this->assertSame(400, $result->getStatus());
 	}//end testUpdateReturns400OnValidationError()
+
+	/**
+	 * An administrator who sets `identity: true` on a `report` constraint is
+	 * answered 400 and the message names the constraint; the refusal is the
+	 * real identity check's, not a stand-in message.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md#scenario-a-report-constraint-cannot-be-the-identity
+	 */
+	public function testAReportConstraintSetAsIdentityIsAnswered400NamingIt(): void {
+		$this->request->method('getParams')->willReturn(['configuration' => ['uniqueConstraints' => [['name' => 'mail', 'properties' => ['email'], 'action' => 'report', 'identity' => true]]]]);
+		$this->schemaMapper->method('updateFromArray')->willReturnCallback(
+			static function (): never {
+				$schema = new Schema();
+				$schema->setConfiguration(['uniqueConstraints' => [['name' => 'mail', 'properties' => ['email'], 'action' => 'report', 'identity' => true]]]);
+				(new IdentityDeclarationCheck())->check(schema: $schema);
+				throw new Exception('the identity check let a report constraint through');
+			}
+		);
+
+		$result = $this->controller->update(1);
+
+		$this->assertSame(400, $result->getStatus());
+		$this->assertStringContainsString('The constraint "mail"', $result->getData()['error']);
+	}//end testAReportConstraintSetAsIdentityIsAnswered400NamingIt()
 
 	public function testUpdateReturns409OnConstraintError(): void {
 		$this->request->method('getParams')->willReturn(['title' => 'Updated']);

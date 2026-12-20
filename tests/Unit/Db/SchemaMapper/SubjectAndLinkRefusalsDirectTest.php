@@ -99,6 +99,23 @@ class SubjectAndLinkRefusalsDirectTest extends TestCase {
 		(new SubjectDeclarationRefusals())->checkRegistry($schema);
 	}//end testARegistryBlockWithoutARegistryIdIsRefusedWithItsCode()
 
+	/**
+	 * A person schema that names an owned property it does not declare is refused naming it.
+	 *
+	 * @spec openspec/specs/registry-subscriptions/spec.md#scenario-an-owned-property-missing-from-the-schema-is-refused
+	 */
+	public function testAnOwnedPropertyMissingFromTheSchemaIsRefusedNamingIt(): void {
+		$schema = self::schema(
+			['bsn' => ['type' => 'string'], 'address' => ['type' => 'object']],
+			['x-openregister-registry' => ['registry' => 'brp', 'identity' => 'bsn', 'owned' => ['address', 'birthDate']]]
+		);
+		$schema->setSlug('person');
+
+		$this->expectException(Exception::class);
+		$this->expectExceptionMessage('x-openregister-registry.owned property "birthDate" is not declared in this schema\'s properties.');
+		(new SubjectDeclarationRefusals())->checkRegistry($schema);
+	}//end testAnOwnedPropertyMissingFromTheSchemaIsRefusedNamingIt()
+
 	public function testASchemaWithoutExternalLinksSaves(): void {
 		(new RecordAnnotationRefusals())->checkExternalLinks(self::schema(['naam' => ['type' => 'string']]));
 

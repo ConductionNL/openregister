@@ -167,6 +167,8 @@ class DestructionServiceTest extends TestCase {
 
 	/**
 	 * Test rejection extends archiefactiedatum for all objects.
+	 *
+	 * @spec openspec/specs/archivering-vernietiging/spec.md#scenario-reject-entire-destruction-list
 	 */
 	public function testRejectList(): void {
 		$this->setupMockUser('archivaris-1');
@@ -175,6 +177,9 @@ class DestructionServiceTest extends TestCase {
 		$object->setRetention(['archiefactiedatum' => '2025-01-01']);
 		$this->objectMapper->method('findOne')->willReturn($object);
 		$this->objectWriter->expects($this->once())->method('update')->with($object)->willReturn($object);
+		// Nothing is destroyed: no object is deleted and no destruction job is queued.
+		$this->objectWriter->expects($this->never())->method('delete');
+		$this->jobList->expects($this->never())->method('add');
 
 		$list = [
 			'status' => DestructionService::STATUS_IN_REVIEW,

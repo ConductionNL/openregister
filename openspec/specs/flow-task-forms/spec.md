@@ -41,6 +41,7 @@ and nothing else. Declaring a form SHALL be opt-in per step.
 - **THEN** the step's field list MUST be exactly those two fields with that
   required flag
 - **AND** the step configuration MUST NOT have restated either field
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Task\TaskFormReaderTest::testAnActionInheritsTheTransitionsDeclaredInputs
 
 #### Scenario: A step with no form still completes
 
@@ -86,6 +87,7 @@ a reason nobody can see.
 - **WHEN** the step configuration is validated
 - **THEN** validation MUST fail naming the schema and the field
 - **AND** the step MUST NOT be saved
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Task\TaskFormReaderTest::testAFieldTheSchemaLacksIsRefusedNamingSchemaAndField
 
 #### Scenario: A read-only field is refused rather than rendered blank
 
@@ -93,6 +95,7 @@ a reason nobody can see.
   read-only
 - **WHEN** the step configuration is validated
 - **THEN** validation MUST fail with a reason naming read-only
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Task\TaskFormReaderTest::testAReadOnlyFieldIsRefusedNamingReadOnly
 
 #### Scenario: A field the schema dropped later is visible as broken
 
@@ -178,6 +181,7 @@ object; both checks SHALL apply and either SHALL be able to refuse.
 - **WHEN** a completion is submitted carrying that field and one more
 - **THEN** the completion MUST be refused naming the undeclared field
 - **AND** the subject object MUST be unchanged
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Task\TaskFormCompletionTest::testAnUndeclaredKeyIsNamedAsUndeclared
 
 #### Scenario: A value that violates the schema is refused by the schema
 
@@ -186,6 +190,7 @@ object; both checks SHALL apply and either SHALL be able to refuse.
 - **WHEN** the completion is submitted
 - **THEN** the write MUST be refused by the ordinary save-path validation
 - **AND** the task MUST NOT be completed
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Task\TaskFormCompletionTest::testASchemaRefusalLeavesTheTaskOpen
 
 #### Scenario: Values and the state change land together
 
@@ -236,6 +241,7 @@ The task SHALL NOT complete. Specifically, after a failed completion:
 - **GIVEN** a task whose completion was refused for a missing required field
 - **WHEN** its audit trail is read
 - **THEN** it MUST NOT contain a completion entry
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Task\TaskServiceTest::testARefusedCompletionIsAuditedDistinctlyFromACompletion
 
 ### Requirement: The form a task presents is the one its flow version declared
 
@@ -282,6 +288,7 @@ the form as specified above — never resolved by silently dropping a field.
 - **WHEN** a performer opens its form
 - **THEN** the failure MUST name the flow and the version
 - **AND** no empty form MUST be presented as completable
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Task\TaskFormResolverTest::testAnUnresolvableVersionFailsNamingFlowAndVersion
 
 ### Requirement: A checklist is presented beside the field form, never merged into it
 
@@ -347,6 +354,7 @@ the work.
 - **GIVEN** an instance without the Nextcloud Forms app
 - **WHEN** a user-task step declaring an external form is saved
 - **THEN** the configuration MUST be refused naming the missing app
+- @e2e exclude no screen of its own; asserted by phpunit:Service\Task\TaskFormReaderTest::testAnExternalFormIsRefusedWithoutTheFormsApp
 
 #### Scenario: An external submission writes no object fields
 
@@ -361,6 +369,7 @@ the work.
 - **GIVEN** a task whose bound form has expired
 - **WHEN** a performer opens the task
 - **THEN** the task MUST state that the form is unavailable
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Task\TaskFormResolverTest::testAnUnusableExternalFormSaysSo
 
 ### Requirement: An inline form field may be an answer kept on the task, not written to the subject
 

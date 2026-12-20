@@ -241,6 +241,8 @@ class SchemasDestroySafetyTest extends TestCase {
 	 * MUST return HTTP 409 with `{ error: 'schema-has-objects', objectCount: N }`
 	 * — and crucially MUST NOT call SchemaMapper::delete (the schema stays
 	 * persisted). Cache invalidation MUST NOT fire on the rejected path.
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md#scenario-delete-a-schema-with-objects-no-flag
 	 */
 	public function testDestroyWithoutForceReturns409WhenObjectsExist(): void {
 		$schema = $this->makeSchema(42, 'application');
@@ -581,6 +583,8 @@ class SchemasDestroySafetyTest extends TestCase {
 	 *
 	 * A caller who fails checkSchemaManagePermission() gets HTTP 403 and NOTHING is
 	 * deleted — not the schema, not one object.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-schema-teardown-is-exempt-from-the-prior-soft-delete-rule
 	 */
 	public function testCascadeWithoutManagePermissionIsRefusedWith403(): void {
 		$schema = $this->makeSchema(42, 'cow');

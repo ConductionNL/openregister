@@ -95,6 +95,8 @@ class ImportHandlerProcessingCatalogueTest extends TestCase {
 	/**
 	 * The import hands the whole configuration to the seeder and reports what it wrote.
 	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-an-apps-declared-activities-reach-the-record-as-drafts
+	 *
 	 * @return void
 	 */
 	public function testTheDeclaredActivitiesReachTheSeederAndItsCountsTheResult(): void {

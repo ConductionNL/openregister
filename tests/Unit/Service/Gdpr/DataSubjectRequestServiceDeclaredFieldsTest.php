@@ -353,6 +353,8 @@ class DataSubjectRequestServiceDeclaredFieldsTest extends TestCase {
 	 * An enrolment the handler may not read is not returned, even when the field search found it.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#requirement-declared-field-results-are-scoped-and-held-like-entity-index-results
 	 */
 	public function testARecordTheHandlerMayNotReadStaysOut(): void {
 		$this->entityRows([]);
@@ -369,6 +371,8 @@ class DataSubjectRequestServiceDeclaredFieldsTest extends TestCase {
 	 * A partial id in ilike mode does not find a record through its declared field.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#requirement-discovery-also-finds-records-through-schema-declared-subject-id-fields
 	 */
 	public function testNoFuzzyMatchOnAnId(): void {
 		$this->entityRows([]);
@@ -383,6 +387,8 @@ class DataSubjectRequestServiceDeclaredFieldsTest extends TestCase {
 	 * Pseudonymising reaches the enrolments keyed on the id; the held one is reported and left unchanged.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#requirement-declared-field-results-are-scoped-and-held-like-entity-index-results
 	 */
 	public function testAnErasureReachesRecordsKeyedOnTheId(): void {
 		$this->entityRows([]);

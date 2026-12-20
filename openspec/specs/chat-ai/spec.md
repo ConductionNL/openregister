@@ -239,6 +239,7 @@ When an agent has tools configured (via the agent's `tools` field listing tool I
 - **WHEN** `clearAllEmbeddings` is called and the service returns `{success: true, deleted: N}`
 - **THEN** the response MUST be HTTP 200 with the deletion result
 - **AND** when the service returns `{success: false}` the response MUST be HTTP 500
+- @e2e exclude an HTTP route with no screen of its own; asserted by phpunit:Controller\Settings\LlmSettingsControllerCoverageTest::testClearAllEmbeddingsSuccessContainsDeletedCount (200 with success and the deleted count) and Controller\Settings\LlmSettingsControllerTest::testClearAllEmbeddingsReturns500WhenSuccessFalse (500 when the service reports no success)
 
 ### Requirement: Semantic and hybrid vector search endpoints
 The system MUST expose endpoints for semantic (vector-embedding) search and hybrid
@@ -879,6 +880,7 @@ text leaves it.
 - **WHEN** an administrator picks Ollama, enters `http://ollama.intern:11434` and a model, and saves
 - **THEN** the LLM settings read back provider `ollama` with that address and model
 - **AND** the next embedding is requested from that address
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Settings\LlmProviderChoiceTest::testAnAdministratorSwitchesToALocalOllamaServerAndReadsItBack and phpunit:OCA\OpenRegister\Tests\Unit\Service\Settings\LlmProviderChoiceTest::testTheNextEmbeddingIsRequestedFromThatAddress
 
 #### Scenario: An unknown provider is refused
 @e2e exclude a server-side rule (Unsupported embedding provider: cohere) that the LLM modal cannot send, as its provider list holds only OpenAI, Fireworks and Ollama; asserted by PHPUnit

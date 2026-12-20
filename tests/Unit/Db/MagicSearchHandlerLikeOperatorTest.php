@@ -256,6 +256,8 @@ class MagicSearchHandlerLikeOperatorTest extends TestCase {
 	/**
 	 * A cleared filter (`title[like]=`) adds no condition.
 	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-a-cleared-filter-shows-everything
+	 *
 	 * @return void
 	 */
 	public function testEmptyTermAddsNoCondition(): void {
@@ -321,4 +323,62 @@ class MagicSearchHandlerLikeOperatorTest extends TestCase {
 		$this->assertCount(1, $conditions);
 		$this->assertStringContainsString("ILIKE '%demo%'", $conditions[0]);
 	}//end testMetadataFilterOnRawSqlPath()
+	/**
+	 * Whether a value matches a bound ILIKE pattern, read the way the database
+	 * reads it: `%` any run, `_` any one character, a backslash escapes.
+	 *
+	 * @param string $pattern The bound pattern.
+	 * @param string $value   The stored value.
+	 *
+	 * @return bool
+	 */
+	private static function ilikeMatches(string $pattern, string $value): bool {
+		$regex = '';
+		$length = strlen($pattern);
+		for ($i = 0; $i < $length; $i++) {
+			$char = $pattern[$i];
+			if ($char === '\\' && $i + 1 < $length) {
+				$regex .= preg_quote($pattern[++$i], '/');
+				continue;
+			}
+
+			$regex .= match ($char) {
+				'%' => '.*',
+				'_' => '.',
+				default => preg_quote($char, '/'),
+			};
+		}
+
+		return preg_match('/^'.$regex.'$/iu', $value) === 1;
+	}//end ilikeMatches()
+
+	/**
+	 * `name[like]=0%` finds "100% zeker" and not "1000 zeker": the `%` is literal.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-a-percent-sign-is-not-a-wildcard
+	 *
+	 * @return void
+	 */
+	public function testAPercentSignIsNotAWildcard(): void {
+		$this->applyObject(['title' => ['like' => '0%']]);
+
+		$this->assertCount(1, $this->bound);
+		$this->assertTrue(self::ilikeMatches($this->bound[0], '100% zeker'));
+		$this->assertFalse(self::ilikeMatches($this->bound[0], '1000 zeker'));
+	}//end testAPercentSignIsNotAWildcard()
+
+	/**
+	 * `name[like]=a_b` finds "a_b" and not "axb": the `_` is literal.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-an-underscore-is-not-a-wildcard
+	 *
+	 * @return void
+	 */
+	public function testAnUnderscoreIsNotAWildcard(): void {
+		$this->applyObject(['title' => ['like' => 'a_b']]);
+
+		$this->assertCount(1, $this->bound);
+		$this->assertTrue(self::ilikeMatches($this->bound[0], 'a_b'));
+		$this->assertFalse(self::ilikeMatches($this->bound[0], 'axb'));
+	}//end testAnUnderscoreIsNotAWildcard()
 }//end class

@@ -132,6 +132,27 @@ final class SearchQueryHandlerRecordingModeTest extends TestCase {
 	}//end testAFailedTrailIsWarnedAboutAndNotCounted()
 
 	/**
+	 * With trails switched off a search is not recorded, nothing is written and nothing is thrown.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-search-trails-disabled
+	 *
+	 * @return void
+	 */
+	public function testSwitchedOffTrailsRecordNothing(): void {
+		$service = $this->createMock(SettingsService::class);
+		$service->method('getRetentionSettingsOnly')->willReturn(['searchTrailsEnabled' => false, 'searchTrailRecordingMode' => 'all']);
+		$trails = $this->createMock(SearchTrailService::class);
+		$trails->expects($this->never())->method('createSearchTrail');
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->never())->method('warning');
+
+		$handler = $this->handler(settings: $service, logger: $logger, trails: $trails);
+		$handler->logSearchTrail(['_search' => 'overlast'], new SearchMeasurement(3, 3, 1.5));
+
+		$this->assertSame(0, $handler->flushSearchTrails());
+	}//end testSwitchedOffTrailsRecordNothing()
+
+	/**
 	 * The handler over these collaborators.
 	 *
 	 * @param SettingsService         $settings The settings.

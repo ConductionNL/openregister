@@ -104,6 +104,9 @@ final class ExportRightServiceTest extends TestCase {
 		$this->assertFalse($this->service(uid: 'alice', isAdmin: false, authorization: null, holds: [])->seesEveryExportRun(userId: 'alice'));
 	}//end testOnlyAnAdministratorSeesEveryExportRun()
 
+	/**
+	 * @spec openspec/specs/authorization-rbac/spec.md#requirement-export-is-its-own-permission-verb-req-exp-001
+	 */
 	public function testAReaderWhoMayNotTakeTheDataIsRefused(): void {
 		$refusal = $this->service(
 			'behandelaar-1',

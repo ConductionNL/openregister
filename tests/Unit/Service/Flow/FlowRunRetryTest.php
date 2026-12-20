@@ -136,6 +136,9 @@ class FlowRunRetryTest extends TestCase {
 		];
 	}
 
+	/**
+	 * @spec openspec/specs/flow-tooling/spec.md#scenario-a-non-terminal-run-cannot-be-retried
+	 */
 	#[DataProvider('nonTerminalStatuses')]
 	public function testANonTerminalRunCannotBeRetried(string $status): void {
 		$run = $this->terminalRun();

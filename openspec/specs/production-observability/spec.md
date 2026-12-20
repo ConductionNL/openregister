@@ -406,6 +406,7 @@ The system SHALL register an `OCP\Dashboard\IWidget` that displays key OpenRegis
 - **GIVEN** an admin user views the Nextcloud dashboard
 - **WHEN** the OpenRegister widget is enabled
 - **THEN** the widget MUST display: total objects, total registers, total schemas, recent error count, and average response time
+- @e2e exclude {a Nextcloud dashboard widget's items; asserted by phpunit:Dashboard\OperationsDashboardWidgetTest::testAnAdministratorSeesObjectsRegistersSchemasErrorsAndResponseTime (an administrator's widget lists objects, registers, schemas, recent server errors and average response time)}
 
 #### Scenario: Dashboard widget links to detailed metrics
 - **GIVEN** the admin sees a high error count on the dashboard widget
@@ -506,6 +507,7 @@ and `getStatistics` is an alias of `stats`. Service failures MUST surface as HTT
 - **WHEN** `SettingsController::stats` runs
 - **THEN** it MUST return the aggregated statistics from `SettingsService::getStats()`
 - **AND** a service exception MUST produce HTTP 422 with an `error` field
+- @e2e exclude an HTTP route with no screen of its own; asserted by phpunit:Controller\SettingsControllerTest::testStatisticsReturnsValidStructure (the answer is SettingsService::getStats()), Controller\SettingsControllerTest::testStatsReturns422StatusOnException (422 on a service exception) and Controller\SettingsControllerTest::testStatsHandlesServiceExceptions (with an `error` field)
 
 #### Scenario: getStatistics aliases stats
 @e2e exclude a PHP alias (SettingsController::getStatistics returns exactly stats) with no screen of its own; asserted by PHPUnit
@@ -545,6 +547,7 @@ and returns HTTP 500 with an `error` field on failure.
 #### Scenario: Retrieve version info
 - **WHEN** `getVersionInfo` is called
 - **THEN** it MUST return the version payload from `SettingsService::getVersionInfoOnly()`
+- @e2e exclude an HTTP route with no screen of its own; asserted by phpunit:Controller\SettingsControllerGapTest::testGetVersionInfo (200 with exactly the SettingsService::getVersionInfoOnly() payload)
 
 ### Requirement: Connection Keep-Alive Heartbeat Endpoint
 The system SHALL expose a lightweight heartbeat endpoint that keeps HTTP connections
@@ -571,6 +574,7 @@ IP or user lockouts: the app keeps no login lockout of its own, so there is noth
 - **GIVEN** an admin posts `{type: "facet"}` to the cache-clear endpoint
 - **WHEN** `CacheSettingsController::clearCache` runs
 - **THEN** it MUST delegate to `SettingsService::clearCache('facet')` and return the result
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\Settings\CacheSettingsControllerTest::testClearCacheWithSpecificType
 
 #### Scenario: Warmup interval validation
 @e2e exclude an HTTP contract (422 on a warmup interval of 120; the warmup dropdown offers only 0 and 900 seconds or more) with no screen of its own; asserted by Newman
@@ -582,6 +586,7 @@ IP or user lockouts: the app keeps no login lockout of its own, so there is noth
 - **WHEN** `ValidationSettingsController::massValidateObjects` runs with `mode`/`batchSize`/`maxObjects`
 - **THEN** it MUST delegate to `SettingsService::massValidateObjects()` and return per-batch save statistics
 - **AND** invalid parameters MUST produce HTTP 400
+- @e2e exclude an HTTP route with no screen of its own; asserted by phpunit:Controller\Settings\ValidationSettingsControllerTest::testMassValidateObjectsSuccess (the run is delegated once and its save statistics are the answer) and Controller\Settings\ValidationSettingsControllerTest::testMassValidateObjectsInvalidArgument (an invalid mode answers 400 with its error)
 
 #### Scenario: No lockout reset endpoint exists
 @e2e exclude an HTTP contract (no route answers POST /api/settings/security/unblock-ip, unblock-user or unblock) with no screen of its own; asserted by Newman

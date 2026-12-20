@@ -91,6 +91,11 @@ final class ObjectsControllerDraftKeysTest extends TestCase {
 		$this->mapper = $this->createMock(DraftVersionMapper::class);
 	}
 
+	/**
+	 * @spec openspec/specs/content-versioning/spec.md#scenario-a-list-is-the-same-with-and-without-drafts
+	 *
+	 * @return void
+	 */
 	public function testAListWithDraftsCarriesTheKeysAndKeepsItsRows(): void {
 		$draft = new DraftVersion();
 		$draft->setObjectUuid('uuid-2');
@@ -106,6 +111,11 @@ final class ObjectsControllerDraftKeysTest extends TestCase {
 		self::assertSame(['status-update'], $data['results'][1]['@self']['drafts']);
 	}
 
+	/**
+	 * @spec openspec/specs/content-versioning/spec.md#scenario-a-list-is-the-same-with-and-without-drafts
+	 *
+	 * @return void
+	 */
 	public function testAListWithoutTheParameterIsUntouched(): void {
 		$this->mapper->expects(self::never())->method('findForObjects');
 

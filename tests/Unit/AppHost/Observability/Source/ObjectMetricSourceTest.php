@@ -27,6 +27,7 @@ use OCA\OpenRegister\AppHost\SchemaScopeLookups;
 use OCA\OpenRegister\AppHost\Observability\MetricDescriptor;
 use OCA\OpenRegister\AppHost\Observability\Source\ObjectMetricSource;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\AppHost\Observability\PrometheusRenderer;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
@@ -336,5 +337,51 @@ class ObjectMetricSourceTest extends TestCase {
 		]));
 
 		$this->assertSame([['labels' => ['type' => 'api'], 'value' => 22]], $result[0]->samples);
+	}
+
+	/**
+	 * An objectCount grouped by statusCode with a labelMap publishes the series under the mapped label.
+	 *
+	 * @spec openspec/specs/apphost-observability/spec.md#scenario-an-objectcount-label-is-renamed
+	 */
+	public function testAnObjectCountLabelIsRenamedInTheRenderedSeries(): void {
+		$this->schemas->method('find')->willReturn($this->schemaWithId(5));
+		$this->objects->method('getFacetsForObjects')->willReturn([
+			'facets' => ['statusCode' => ['name' => 'statusCode', 'data' => ['type' => 'terms', 'total_count' => 1, 'buckets' => [
+				['value' => '200', 'count' => 3, 'label' => '200'],
+			]]]],
+		]);
+		$this->objects->method('countSearchObjects')->willReturn(3);
+
+		$result = $this->source->collect('openconnector', new MetricDescriptor('calls_total', 'counter', 'objectCount', [
+			'schema'   => 'call-log',
+			'groupBy'  => ['statusCode'],
+			'labelMap' => ['statusCode' => 'status'],
+		]));
+		$out = (new PrometheusRenderer())->render('openconnector', $result);
+
+		$this->assertStringContainsString('openconnector_calls_total{status="200"} 3', $out);
+		$this->assertStringNotContainsString('statusCode=', $out);
+	}
+
+	/**
+	 * A grouped descriptor with zeroLabels and no rows still emits the declared series at 0.
+	 *
+	 * @spec openspec/specs/apphost-observability/spec.md#scenario-an-empty-instance-still-shows-the-declared-series
+	 */
+	public function testAnEmptyInstanceStillShowsTheDeclaredSeries(): void {
+		$this->schemas->method('find')->willReturn($this->schemaWithId(5));
+		$this->objects->method('getFacetsForObjects')->willReturn(['facets' => []]);
+		$this->objects->method('countSearchObjects')->willReturn(0);
+
+		$result = $this->source->collect('openconnector', new MetricDescriptor('calls_total', 'counter', 'objectCount', [
+			'schema'     => 'call-log',
+			'groupBy'    => ['statusCode'],
+			'labelMap'   => ['statusCode' => 'status'],
+			'zeroLabels' => [['status' => '200']],
+		]));
+		$out = (new PrometheusRenderer())->render('openconnector', $result);
+
+		$this->assertStringContainsString('openconnector_calls_total{status="200"} 0', $out);
 	}
 }

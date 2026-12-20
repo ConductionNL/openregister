@@ -340,6 +340,9 @@ final class ImportPreviewProvenanceTest extends TestCase {
 		];
 	}
 
+	/**
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-a-first-run-creates-and-remembers
+	 */
 	public function testAMigrationRecordIsReadAsItsDataWithoutItsProvenance(): void {
 		$path = $this->records([self::record('7')]);
 		$seen = [];
@@ -359,6 +362,9 @@ final class ImportPreviewProvenanceTest extends TestCase {
 		$this->assertSame('redmine', $this->rows[0]->getSource()[Provenance::ROW_KEY]['provider']);
 	}
 
+	/**
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-a-second-run-updates-the-same-objects
+	 */
 	public function testARecordTheLedgerKnowsIsAnUpdateOfThatObject(): void {
 		$path = $this->records([self::record('7')]);
 		$this->transformAsIs();
@@ -374,6 +380,9 @@ final class ImportPreviewProvenanceTest extends TestCase {
 		$this->assertSame('aaaaaaaa-0000-4000-8000-000000000007', $this->rows[0]->getTargetUuid());
 	}
 
+	/**
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-a-record-without-a-stable-key
+	 */
 	public function testARecordWithoutAStableKeyIsOnlyEverCreated(): void {
 		$path = $this->records([self::record('7', false)]);
 		$this->transformAsIs();
@@ -386,6 +395,9 @@ final class ImportPreviewProvenanceTest extends TestCase {
 		$this->assertSame(ImportPreviewRow::DECISION_CREATE, $this->rows[0]->getDecision());
 	}
 
+	/**
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-a-plain-row-under-the-provenance-key
+	 */
 	public function testAProvenanceMatchOnAPlainRowIsRefused(): void {
 		$path = $this->file(json_encode([['naam' => 'Plain']]), '.json');
 		$this->transformAsIs();
@@ -418,6 +430,9 @@ final class ImportPreviewProvenanceTest extends TestCase {
 		$this->assertStringContainsString('The provenance ledger is not available.', (string)$this->rows[0]->getReason());
 	}
 
+	/**
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-a-first-run-creates-and-remembers
+	 */
 	public function testACommittedRecordIsRememberedInTheLedger(): void {
 		$path = $this->records([self::record('7'), self::record('8', false)]);
 		$this->transformAsIs();

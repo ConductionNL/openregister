@@ -40,6 +40,7 @@ class ConfigurationSettingsControllerTest extends TestCase {
 		$result = $this->controller->$method();
 
 		$this->assertEquals(200, $result->getStatus());
+		$this->assertSame($data, $result->getData(), 'the answer is what the service method returned');
 	}
 
 	#[DataProvider('settingsGetterProvider')]

@@ -18,6 +18,9 @@ class QualityScorerTest extends TestCase {
 		$this->now = new DateTimeImmutable('2026-06-23T00:00:00+00:00');
 	}
 
+	/**
+	 * @spec openspec/specs/data-quality-scoring/spec.md#scenario-object-with-no-usable-rules-is-trivially-compliant
+	 */
 	public function testNoRulesIsTriviallyCompliant(): void {
 		$this->assertSame(1.0, $this->scorer->score(['a' => 1], [], $this->now));
 	}

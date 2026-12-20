@@ -79,6 +79,10 @@ class WorkingCalendarTest extends TestCase {
 		self::assertSame($expected, WorkingCalendar::easterSunday(year: $year)->format('Y-m-d'));
 	}//end testEasterIsComputedForFutureYears()
 
+	/**
+	 * @spec openspec/specs/flow-business-timers/spec.md#scenario-the-calendar-does-not-expire
+	 * @e2e flow-business-timers::the-calendar-does-not-expire
+	 */
 	public function testNationalCalendarIsCorrectMoreThanFiveYearsOut(): void {
 		$calendar = WorkingCalendar::fromArray(definition: self::nlNational());
 		$dates = $calendar->nonWorkingDates(year: 2035);

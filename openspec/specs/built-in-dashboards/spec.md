@@ -83,6 +83,7 @@ same as before.
 - **GIVEN** the every-pair read fails
 - **WHEN** an administrator reads `GET /api/dashboard`
 - **THEN** each register's totals SHALL come from the grouped read per register, and the instance totals and orphans from their own counts
+- @e2e exclude the totals of GET /api/dashboard, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\DashboardServiceAuditPairTotalsTest::testRegisterAndPairTotalsComeFromOneGroupedRead
 
 ### Requirement: The object charts read their schemas in one query and count each table once per panels read
 
@@ -103,6 +104,7 @@ The chart answers SHALL be the same as before.
 - **GIVEN** a pair whose count fails
 - **WHEN** both object charts are read in one window
 - **THEN** that pair SHALL be in neither chart
+- @e2e exclude query building has no screen; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\MagicStatisticsHandlerPairWalkTest::testAPairWhoseCountFailsStaysOutOfBothChartsInsideAWindow
 
 ### Requirement: The dashboard walks count their tables in a few statements
 
@@ -123,6 +125,7 @@ with the failure handling of before. The answers SHALL be the same as before.
 - **GIVEN** a chunk whose combined statement fails
 - **WHEN** the walk counts it
 - **THEN** each table of that chunk SHALL be counted on its own
+- @e2e exclude query building has no screen; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\MagicStatisticsHandlerBatchedCountsTest::testAFailedBatchLeavesEveryPairToItsOwnCount
 
 ### Requirement: The dashboard reads its chart and statistics panels in one request
 
@@ -147,11 +150,13 @@ read its panels through this one request.
 - **WHEN** the dashboard reads its panels
 - **THEN** that panel SHALL answer 500 with its error
 - **AND** the other six panels SHALL answer 200 with their data
+- @e2e exclude an HTTP contract of the panels read; the dashboard page draws what it is given; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\Controller\DashboardControllerTest::testGetPanelsKeepsAFailingPanelToItself
 
 #### Scenario: a non-admin asks for the panels
 - **GIVEN** a signed-in user who is not an administrator
 - **WHEN** they request `GET /api/dashboard/panels`
 - **THEN** the answer SHALL be 403 and no panel SHALL be computed
+- @e2e exclude an HTTP contract (403) with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\Controller\DashboardControllerTest::testAnalyticsEndpointsRejectNonAdmin
 
 ### Requirement: The dashboard's search-trail reads go out together
 
@@ -248,6 +253,7 @@ The answers SHALL be the same as before.
 - **GIVEN** the unfiltered count statement fails
 - **WHEN** the walk counts its tables
 - **THEN** every table SHALL be counted with its filters, as before
+- @e2e exclude query building has no screen; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\MagicStatisticsHandlerEmptyTablesTest::testAFailedProbeCountsEveryTableAsBefore
 
 <!-- Added by change dashboard-read-schema-stats-only (archived 2026-12-06). -->
 
@@ -319,6 +325,7 @@ filtered by register or schema.
 - **THEN** the response MUST be `{registers: [...]}` where each register carries its `schemas[]` and a `stats` block (objects / logs / files / webhookLogs totals and sizes)
 - **AND** pagination and routing params (`id`, `_route`, `limit`, `offset`, `page`) MUST be stripped before the service call
 - **AND** on failure the response MUST be `{error: <message>}` with HTTP status 500
+- @e2e exclude an HTTP route with no screen of its own; asserted by phpunit:Search\Controller\DashboardControllerTest::testIndexSuccess (the answer is `{registers}`), Search\Service\DashboardServiceTest::testGetRegistersWithSchemasReturnsStructuredData (each register carries its schemas and a stats block), Search\Controller\DashboardControllerTest::testIndexPassesOnlyTheScopeAndNotThePagingParameters (id, _route, limit, offset and page never reach the service) and Search\Controller\DashboardControllerTest::testIndexException (500 with `{error}`)
 
 ### Requirement: The dashboard MUST expose an on-demand size-calculation trigger
 
@@ -331,6 +338,7 @@ schema.
 - **WHEN** `DashboardController::calculate` calls `DashboardService::calculate`
 - **THEN** the response MUST contain the calculation result (status, scope, results, summary) with HTTP status 200
 - **AND** on failure the response MUST be `{status: 'error', message: <message>, timestamp: <ISO-8601>}` with HTTP status 500
+- @e2e exclude an HTTP route with no screen of its own; asserted by phpunit:Search\Controller\DashboardControllerTest::testCalculateSuccess (200 with the calculation result as the body) and Search\Controller\DashboardControllerTest::testCalculateException (500 with exactly status error, the message and an ISO-8601 timestamp)
 
 ### Requirement: The dashboard MUST expose audit and object chart & statistics feeds
 
@@ -343,6 +351,7 @@ any exception to `{error: <message>}` with HTTP status 500.
 - **GIVEN** a request with optional `from` / `till` (`Y-m-d`) and scope filters
 - **WHEN** `getAuditTrailActionChart` calls `DashboardService::getAuditTrailActionChartData`
 - **THEN** the response MUST be a chart shape `{labels: [...], series: [{name, data: [...]}]}`
+- @e2e exclude an HTTP route with no screen of its own; asserted by phpunit:Search\Controller\DashboardControllerTest::testAuditReadsHandTheirFiltersToTheService (from/till and the scope reach the service as one period) and Search\Service\DashboardServiceTest::testGetAuditTrailActionChartDataWithDateFilters (the chart comes back as labels and series)
 
 #### Scenario: Object distribution charts
 - **GIVEN** a request with optional scope filters

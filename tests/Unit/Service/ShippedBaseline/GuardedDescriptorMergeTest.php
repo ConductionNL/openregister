@@ -119,6 +119,8 @@ class GuardedDescriptorMergeTest extends TestCase {
 	 * 🔴 The scenario the row opens with: the extra field survives the release.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/schema-import/spec.md#requirement-an-upgrade-never-silently-discards-a-local-change-req-lca-003
 	 */
 	public function testTheExtraFieldSurvivesTheRelease(): void {
 		$baseline = $this->shipped();
@@ -148,6 +150,8 @@ class GuardedDescriptorMergeTest extends TestCase {
 	 * 🔴 A part changed on both sides keeps its local value and is reported.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/schema-import/spec.md#requirement-an-upgrade-never-silently-discards-a-local-change-req-lca-003
 	 */
 	public function testAPartChangedOnBothSidesWaitsForAPerson(): void {
 		$baseline = $this->shipped();
@@ -582,6 +586,8 @@ class GuardedDescriptorMergeTest extends TestCase {
 	 * The destruction-list schema imported at 1.0.0 (no authorization) takes the
 	 * authorization 1.1.0 ships: the instance's empty block (`getAuthorization() ?? []`)
 	 * is no local change against a baseline that has none.
+	 *
+	 * @spec openspec/specs/schema-import/spec.md#scenario-an-empty-block-is-no-local-change
 	 *
 	 * @return void
 	 */

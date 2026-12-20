@@ -236,6 +236,28 @@ final class PdfImageBurnerTest extends TestCase {
 		$this->assertStringContainsString('page 1 holds 2 images', self::refusal($source, [self::region()]));
 	}//end testAPageWithTwoImagesIsRefusedRatherThanGuessed()
 
+	/**
+	 * A page holding two images is listed as skipped with the number it holds,
+	 * and no image of it reaches a detector.
+	 *
+	 * @spec openspec/specs/image-anonymisation/spec.md#scenario-a-page-with-several-images-is-skipped-with-its-reason
+	 */
+	public function testAPageWithTwoImagesIsSkippedWithItsCount(): void {
+		$source = PdfImageFixture::pdf([
+			'<< /Type /Catalog /Pages 2 0 R >>',
+			'<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+			'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 100 100] /Resources << /XObject << /Im1 5 0 R /Im2 6 0 R >> >> /Contents 4 0 R >>',
+			PdfImageFixture::stream('', 'q 50 0 0 50 0 0 cm /Im1 Do Q q 50 0 0 50 50 50 cm /Im2 Do Q'),
+			PdfImageFixture::jpegImage(),
+			PdfImageFixture::rawImage(),
+		]);
+
+		$pages = (new PdfImageBurner(new ImageBurner()))->pageImages($source, 'two.pdf');
+
+		$this->assertSame([], $pages['images']);
+		$this->assertSame([1 => 'page 1 holds 2 images, so the region\'s box addresses no single image.'], $pages['skipped']);
+	}//end testAPageWithTwoImagesIsSkippedWithItsCount()
+
 	public function testAPageWithoutAnImageIsRefused(): void {
 		$source = PdfImageFixture::pdf([
 			'<< /Type /Catalog /Pages 2 0 R >>',

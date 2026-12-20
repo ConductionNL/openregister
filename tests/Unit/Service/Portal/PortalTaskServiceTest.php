@@ -277,6 +277,8 @@ class PortalTaskServiceTest extends TestCase {
 	 * reference. The case's initiator has moved to party B; B is still denied
 	 * and A still completes, because nothing re-resolves.
 	 *
+	 * @spec openspec/specs/flow-portal-task/spec.md#scenario-editing-the-case-does-not-move-an-open-ask
+	 *
 	 * @return void
 	 */
 	public function testEditingTheCaseDoesNotMoveTheOpenAsk(): void {

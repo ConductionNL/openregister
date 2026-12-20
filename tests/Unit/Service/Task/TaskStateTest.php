@@ -97,6 +97,7 @@ class TaskStateTest extends TestCase {
 	 * Two legacy spellings converge on one state without losing what they said.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-two-legacy-spellings-converge-without-losing-the-distinction
 	 */
 	public function testDoneAndApprovedCollapseButOutcomesDiffer(): void {
 		$done = TaskState::normalise(value: 'done');
@@ -111,6 +112,7 @@ class TaskStateTest extends TestCase {
 	 * A value in no vocabulary is refused, naming itself.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-an-unmapped-status-is-refused-not-defaulted
 	 */
 	public function testUnknownValueIsRefusedByName(): void {
 		$this->expectException(TaskValidationException::class);
@@ -126,6 +128,7 @@ class TaskStateTest extends TestCase {
 	 * loudly at migration instead of laundering silently.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-an-unmapped-status-is-refused-not-defaulted
 	 */
 	public function testOpenAgainstAVocabularyWithoutItIsRefused(): void {
 		$procestEnum = ['pending', 'in_progress', 'done', 'cancelled'];

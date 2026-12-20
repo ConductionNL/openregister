@@ -248,9 +248,12 @@ final class LockObjectNodeTest extends TestCase {
 	/**
 	 * An exhausted budget FAILS, naming the holder, and does not break the lock.
 	 *
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#scenario-an-exhausted-budget-fails-and-names-the-holder
+	 *
 	 * @return void
 	 */
 	public function testAnExhaustedBudgetFailsAndNamesTheHolder(): void {
+		$this->objects->expects($this->never())->method('unlockObject');
 		$this->objects->method('lockObject')->willThrowException(
 			new LockedException('Object is locked by flow run ' . self::RUN)
 		);

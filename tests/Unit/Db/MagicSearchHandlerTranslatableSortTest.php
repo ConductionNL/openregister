@@ -174,6 +174,9 @@ class MagicSearchHandlerTranslatableSortTest extends TestCase {
 		return $this->pdo->query($sql)->fetchAll(PDO::FETCH_COLUMN);
 	}//end sortRows()
 
+	/**
+	 * @spec openspec/specs/register-i18n/spec.md#requirement-ordering-by-a-translatable-property-must-follow-the-value-a-person-sees
+	 */
 	public function testMixedPlainAndLanguageMapTitlesSortAsOneList(): void {
 		$result = $this->sortRows(
 			stored: [
@@ -214,6 +217,11 @@ class MagicSearchHandlerTranslatableSortTest extends TestCase {
 		);
 	}//end testMixedTitlesSortDescendingAsOneList()
 
+	/**
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-the-accepted-language-decides-the-order
+	 *
+	 * @return void
+	 */
 	public function testTheFirstLanguageOfTheChainDecides(): void {
 		$result = $this->sortRows(
 			stored: ['{"nl":"Aanvraag","en":"Zoning"}', '{"nl":"Zienswijze","en":"Appeal"}'],
@@ -323,6 +331,11 @@ class MagicSearchHandlerTranslatableSortTest extends TestCase {
 		$this->assertStringNotContainsString("x')", $sql);
 	}//end testPostgresExpressionNeverCastsToJson()
 
+	/**
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-the-accepted-language-decides-the-order
+	 *
+	 * @return void
+	 */
 	public function testTheChainFollowsTheAcceptedLanguageTheRegisterOffers(): void {
 		$languageService = new LanguageService();
 		$languageService->setAcceptedLanguages(['en-GB', 'de']);

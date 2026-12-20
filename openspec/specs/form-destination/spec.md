@@ -16,12 +16,14 @@ A form submits into the object a person works on, a case, a ticket or whatever i
 - **AND** a mapping covering `title` only
 - **WHEN** the validator runs
 - **THEN** it returns one finding, property `caseType`, code `required-unmapped`
+- @e2e exclude covered by tests/Unit/Service/Form/FormDestinationValidatorTest.php::testARequiredPropertyWithNoSourceIsReported (phpunit)
 
 #### Scenario: A property a listener fills is not reported
 
 - **GIVEN** schema `case` requiring `identifier`, marked `x-openregister.serverSet: true`
 - **WHEN** a mapping without `identifier` is validated
 - **THEN** no finding names `identifier`
+- @e2e exclude a save-time check with no screen of its own; asserted by phpunit:Service\Form\FormDestinationValidatorTest::testAServerSetDefaultedOrComputedPropertyIsNotReported
 
 ### Requirement: The validator MUST report a binding the destination property cannot take
 
@@ -75,6 +77,7 @@ A form for a `public` or `authenticated` audience into a schema whose authorizat
 - **GIVEN** a user-task step whose form names a read-only property
 - **WHEN** the step is saved
 - **THEN** the refusal comes from `FormDestinationValidator`, and `TaskFormReader` delegates to it
+- @e2e exclude a save-time check with no screen of its own; asserted by phpunit:Service\Task\TaskFormReaderTest::testTheStepSaveRefusalComesFromTheFormDestinationValidator
 
 #### Scenario: An author's check names the findings
 
@@ -92,6 +95,7 @@ A form for a `public` or `authenticated` audience into a schema whose authorizat
 - **GIVEN** a destination schema with hard validation off
 - **WHEN** a payload missing a required property is submitted
 - **THEN** the response is 422 with a `required` finding and nothing is created
+- @e2e exclude covered by tests/Unit/Service/Form/FormSubmitServiceTest.php::testASchemaWithoutHardValidationIsStillValidated (phpunit)
 
 ### Requirement: A submit MUST NOT choose the uuid of the object it writes
 
@@ -135,6 +139,7 @@ A submit repeated with the same idempotency key by the same subject with the sam
 - **GIVEN** a submit with key `k1` that created object 7
 - **WHEN** the same key is submitted again within 24 hours by the same subject with the same payload
 - **THEN** the response repeats object 7's reference and no object is created
+- @e2e exclude covered by tests/Unit/Service/Form/FormSubmitServiceTest.php::testARepeatedIdempotencyKeyRepeatsTheAnswer (phpunit)
 
 #### Scenario: A key is not reserved on an instance without a locking provider
 
@@ -172,6 +177,7 @@ A submit repeated with the same idempotency key by the same subject with the sam
 
 - **WHEN** a published public form is submitted with `_hp` filled
 - **THEN** the answer is 202 and no object is created
+- @e2e exclude covered by tests/Unit/Controller/FormsControllerTest.php::testAFilledHoneypotStoresNothing (phpunit)
 
 ### Requirement: A form stored in OpenRegister MUST be recognised by its body
 
@@ -193,6 +199,7 @@ The service SHALL validate every write before the first. When a write is refused
 - **GIVEN** writes `organisation` then `contact`, where `contact` breaks a uniqueness rule
 - **WHEN** submitted
 - **THEN** the response is 422 naming the `contact` finding, and the organisation no longer exists
+- @e2e exclude covered by tests/Unit/Service/Form/FormSubmitServiceTest.php::testARefusedSecondWriteDeletesTheFirst (phpunit)
 
 ### Requirement: Upload tokens MUST hold bytes only and expire
 
@@ -203,6 +210,7 @@ The service SHALL validate every write before the first. When a write is refused
 - **GIVEN** a destination file rule of 10 MB
 - **WHEN** a 12 MB file is uploaded
 - **THEN** the response is 422 and no token is issued
+- @e2e exclude an upload refusal asserted on the store; asserted by phpunit:Service\Form\FormUploadStoreTest::testAnOversizedFileIsRefused
 
 ### Requirement: An upload token MUST be claimed only once its write succeeded
 
@@ -257,6 +265,7 @@ With the owning app's default setting (`formDestinationBreak: unpublish`), after
 - **GIVEN** a published form into `ticket` without `priority`, and the default setting
 - **WHEN** `priority` becomes required
 - **THEN** the form is unpublished, the response names it, and its author is notified
+- @e2e exclude a save-time check with no screen of its own; asserted by phpunit:Service\Form\FormDependentsCheckTest::testANewRequiredPropertyUnpublishesTheFormThatLacksIt
 
 ### Requirement: An owning app MUST be able to refuse a schema save that breaks its forms
 
@@ -297,22 +306,26 @@ Object metadata SHALL carry a stored `@self.status` with at least the values `dr
 - **GIVEN** schema `case` requiring `description`
 - **WHEN** a form saves a draft with no `description`
 - **THEN** the object exists with `@self.status` `draft` and no `receivedAt`
+- @e2e exclude covered by tests/Unit/Service/Form/FormSubmitServiceTest.php::testADraftWithoutRequiredDataIsSaved (phpunit)
 
 #### Scenario: A type-invalid draft is refused
 - **GIVEN** a property `preferredDate` of format date-time
 - **WHEN** a draft is saved with `preferredDate` holding a phone number
 - **THEN** the save is refused with a `format-mismatch` finding and nothing is stored
+- @e2e exclude covered by tests/Unit/Service/Form/FormSubmitServiceTest.php::testATypeInvalidDraftIsRefused (phpunit)
 
 #### Scenario: An object without the field reads as today
 - **GIVEN** an object created before this change, with no stored status
 - **WHEN** it is read
 - **THEN** its status is deduced from its dates exactly as before
+- @e2e exclude covered by tests/Unit/Db/ObjectEntityStatusTest.php::testAnObjectWithoutTheFieldReadsAsToday (phpunit)
 
 #### Scenario: A plain save still cannot leave draft
 
 - **GIVEN** a draft and its owner
 - **WHEN** the owner saves it with PUT or PATCH and `@self.status` set to `active`
 - **THEN** the save is refused and the object is still a draft
+- @e2e exclude {a save rule with no screen of its own; asserted by phpunit:Service\Object\SaveObjectDraftStatusTest::testAnUpdateKeepsTheDraftAndCannotLeaveIt (on the save path PUT and PATCH share: @self.status active on a draft raises ValidationException and the object stays draft)}
 
 ### Requirement: An object MUST leave `draft` only through a submit or its owner's activation
 
@@ -322,6 +335,7 @@ Moving an object from `draft` to `active` SHALL go through `FormSubmitService` o
 - **GIVEN** a draft that now holds every required property
 - **WHEN** it is submitted
 - **THEN** `@self.status` becomes `active`, `receivedAt` is set, and the response carries the reference and confirmation fields
+- @e2e exclude covered by tests/Unit/Service/Form/FormSubmitServiceTest.php::testLeavingDraftRunsFullValidationAndStampsReceipt (phpunit)
 
 ### Requirement: A draft MUST be able to be owned by a scope value
 
@@ -331,6 +345,7 @@ A draft's owner SHALL be either a Nextcloud user or a scope value `<scope>:<refe
 - **GIVEN** a caller asserting owner `portal:subject-1`
 - **WHEN** it saves a draft, reads it back by id, finds it by destination, and sends it
 - **THEN** the draft is stored with owner `portal:subject-1` and status `draft`, each read answers its data, and the send moves it to `active`
+- @e2e exclude covered by tests/Unit/Service/Form/FormSubmitServiceTest.php::testAPortalSubjectSavesReadsFindsAndSendsItsOwnDraft (phpunit)
 
 #### Scenario: A malformed scope value is refused
 - **WHEN** an owner is built from an empty reference, a scope with upper case or a colon, or a value longer than 64 characters
@@ -345,6 +360,7 @@ A draft owned by a scope value SHALL be found, read, saved and sent only by a ca
 - **GIVEN** a draft owned by `portal:subject-1`
 - **WHEN** a caller asserting `portal:subject-2`, or a signed-in user, reads, saves or sends it by id
 - **THEN** each answers 404 and the draft is unchanged
+- @e2e exclude an API answer asserted on the service; asserted by phpunit:Service\Form\FormSubmitServiceTest::testAnyoneElseGets404OnAPortalDraft
 
 ### Requirement: The owner assertion MUST authorise a draft's writes, in process only
 
@@ -355,6 +371,7 @@ The owner assertion SHALL be the authorisation for every write of that draft, it
 - **WHEN** an in-process caller asserting owner `portal:subject-1` saves a first draft, and later sends it
 - **THEN** the draft is stored with that owner and the send moves it to `active`
 - **AND** an anonymous submit without a draft into the same destination still answers 403
+- @e2e exclude covered by tests/Unit/Service/Form/FormSubmitServiceTest.php::testAScopeOwnedDraftStartsWhereThePublicMayNotCreate (phpunit)
 
 #### Scenario: A request cannot name the owner
 - **WHEN** a draft save or a submit arrives over HTTP with `_owner` or `@self.owner` in its body
@@ -385,11 +402,13 @@ An object list or search SHALL leave out objects in status `draft` by default (d
 - **GIVEN** schema `case` with one active object and one draft owned by somebody else
 - **WHEN** an app's service lists `case` with RBAC off, or an administrator lists it
 - **THEN** the list, its total and its facets hold the active object only
+- @e2e exclude query building with no screen of its own; asserted by phpunit:Db\MagicMapper\MagicSearchHandlerDraftLensTest::testTheUnionPathHidesDraftsByDefault
 
 #### Scenario: The owner still sees their own drafts
 - **GIVEN** a draft owned by the signed-in caller
 - **WHEN** the caller lists the schema without `_drafts`
 - **THEN** their draft is in the list beside the objects that are not drafts
+- @e2e exclude query building with no screen of its own; asserted by phpunit:Db\MagicMapper\MagicSearchHandlerDraftLensTest::testTheUnionPathKeepsTheCallersOwnDrafts
 
 #### Scenario: A work list without the caller's own drafts
 
@@ -397,6 +416,7 @@ An object list or search SHALL leave out objects in status `draft` by default (d
 - **WHEN** the caller lists the schema with `_drafts=none`
 - **THEN** the list holds the active object and not the caller's draft
 - **AND** the same list without the parameter holds both
+- @e2e exclude covered by tests/Unit/Service/Object/DraftListLensTest.php::testNoneLeavesOutTheCallersOwnDraftsToo and tests/Unit/Service/Object/DraftListLensTest.php::testTheOwnerKeepsTheirOwnDrafts (phpunit)
 
 ### Requirement: The `_drafts` parameter MUST choose which drafts a list shows
 
@@ -405,10 +425,12 @@ Following `_archived`: absent or false SHALL be the work list, `_drafts=true` (o
 #### Scenario: The filter shows them
 - **WHEN** the list is asked with `_drafts=true`, with `_drafts=any`, or with `@self[status]=draft`
 - **THEN** it answers drafts alone, drafts beside the rest, and the drafts the status filter names, each within what the caller may read
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicMapper\MagicSearchHandlerDraftLensTest::testTheUnionPathShowsDraftsWhenAsked
 
 #### Scenario: A typo does not widen the list
 - **WHEN** the list is asked with `_drafts=al`
 - **THEN** it answers the work list without drafts
+- @e2e exclude covered by tests/Unit/Service/Object/DraftListLensTest.php::testTheParameterPicksTheLens (phpunit)
 
 ### Requirement: The form destination check MUST refuse from the first release
 
@@ -433,6 +455,7 @@ A refusal SHALL change nothing and SHALL answer `{ message, reason, findings }` 
 - **WHEN** the user posts to its `activate` action
 - **THEN** the answer is 200 with the same id and `@self.status` `active`
 - **AND** `ObjectActivatedEvent` is dispatched once
+- @e2e exclude covered by tests/Unit/Service/Object/DraftActivationTest.php::testTheOwnerMakesACompleteDraftDefinitive (phpunit)
 
 #### Scenario: An incomplete draft is refused per field
 
@@ -440,6 +463,7 @@ A refusal SHALL change nothing and SHALL answer `{ message, reason, findings }` 
 - **WHEN** its owner activates it
 - **THEN** the answer is 422 with `reason` `invalid` and a `required` finding for `subject` and one for `channel`
 - **AND** the object is still a draft and no event is dispatched
+- @e2e exclude covered by tests/Unit/Service/Object/DraftActivationTest.php::testAnIncompleteDraftIsRefusedPerField (phpunit)
 
 #### Scenario: A stored empty value is a property nobody filled in
 
@@ -447,6 +471,7 @@ A refusal SHALL change nothing and SHALL answer `{ message, reason, findings }` 
 - **WHEN** its owner activates it
 - **THEN** the finding for `channel` has code `required`, not a wrong-type finding about null
 - **AND** the property with a default and the server-set property get no finding
+- @e2e exclude covered by tests/Unit/Service/Object/DraftActivationTest.php::testAStoredNullIsAPropertyNobodyFilledIn (phpunit)
 
 #### Scenario: Somebody else is refused with a real error status
 
@@ -454,12 +479,14 @@ A refusal SHALL change nothing and SHALL answer `{ message, reason, findings }` 
 - **WHEN** the administrator activates it
 - **THEN** the caller receives HTTP 403, not 200, with `reason` `not-the-owner`
 - **AND** the object is still a draft
+- @e2e exclude an API status asserted on the controller; asserted by phpunit:Controller\ObjectDraftControllerTest::testARefusalKeepsItsStatus (case 'somebody else's draft')
 
 #### Scenario: What the caller may not read does not exist
 
 - **GIVEN** a draft the caller may not read, and an id that does not exist
 - **WHEN** the caller activates either
 - **THEN** both answer 404 with `reason` `not-found`
+- @e2e exclude an HTTP contract (404) with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\ObjectDraftControllerTest::testWhatTheCallerMayNotReadAnswers404
 
 #### Scenario: The register of another organisation does not hide the owner's draft
 @e2e exclude unit; ObjectDraftControllerTest covers the lookup with mappers that answer as the real ones do, the Newman collection openregister-draft-activation runs after openregister-crud has switched multitenancy on
@@ -476,6 +503,7 @@ A refusal SHALL change nothing and SHALL answer `{ message, reason, findings }` 
 - **WHEN** in-process code activates it asserting `portal:subject-1`
 - **THEN** it becomes `active`
 - **AND** the same call asserting `portal:subject-2` is refused with `not-the-owner`
+- @e2e exclude covered by tests/Unit/Service/Object/DraftActivationTest.php::testAScopeValueOwnerActivatesItsOwnDraft (phpunit)
 
 ### Requirement: A draft MUST NOT be changed by somebody who cannot read it
 
@@ -504,23 +532,27 @@ A draft SHALL have a lifetime of 30 days unless its schema says otherwise (decis
 - **GIVEN** schema `case` without `draftLifetimeDays`, a draft last changed 30 days and one second ago and a draft last changed exactly 30 days ago
 - **WHEN** the cleanup runs
 - **THEN** the first draft is removed and the second stays
+- @e2e exclude a background sweep with no screen of its own; asserted by phpunit:Service\Object\DraftExpiryTest::testASchemaWithoutTheSettingGetsThirtyDays
 
 #### Scenario: A schema opts out
 
 - **GIVEN** schema `memo` with `draftLifetimeDays: false` and a draft last changed years ago
 - **WHEN** the cleanup runs
 - **THEN** the draft stays and the schema's drafts are not listed
+- @e2e exclude a background sweep with no screen of its own; asserted by phpunit:Service\Object\DraftExpiryTest::testASchemaThatOptsOutKeepsItsDrafts
 
 #### Scenario: The lifetime and the opt-out survive an import and an export
 
 - **GIVEN** an app's register file with a schema that sets `configuration.draftLifetimeDays` to 7 and one that sets it to `false`
 - **WHEN** the file is imported, the register is exported and the export is imported again
 - **THEN** the first schema's draft lifetime is 7 and the second keeps its drafts, after each step
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Configuration\DraftLifetimeImportExportTest::testTheLifetimeSurvivesImportExportAndReimport
 
 #### Scenario: A value that is no lifetime keeps the drafts
 
 - **WHEN** a schema is saved with `draftLifetimeDays` 0, -7, 1.5, `true` or "a week"
 - **THEN** the key is stored as `false`, it is reported as dropped, and the rest of the configuration is kept
+- @e2e exclude a schema save rule with no screen of its own; asserted by phpunit:Db\SchemaFormConfigurationTest::testAnUnusableDraftLifetimeIsDroppedAndReported
 
 ### Requirement: One background job MUST remove drafts past their schema's lifetime
 
@@ -536,17 +568,20 @@ Because the default applies to drafts that exist at the upgrade, the first run a
 - **WHEN** the job runs
 - **THEN** the first draft is deleted through the ordinary delete and the second stays
 - **AND** the log holds a line for `ticket` with its counts
+- @e2e exclude a background sweep with no screen of its own; asserted by phpunit:Service\Object\DraftExpiryTest::testAnExpiredDraftIsRemovedAndAYoungOneStays
 
 #### Scenario: One run is bounded
 
 - **GIVEN** 1,002 expired drafts over two schemas
 - **WHEN** the job runs
 - **THEN** 1,000 are removed and 2 are counted as deferred
+- @e2e exclude covered by tests/Unit/Service/Object/DraftExpiryTest.php::testOneRunIsBounded (phpunit)
 
 #### Scenario: The job is registered
 
 - **WHEN** `appinfo/info.xml` is read
 - **THEN** it declares exactly one background job that runs the draft expiry
+- @e2e exclude {app metadata with no screen; asserted by phpunit:AppInfo\DraftExpiryJobRegisteredTest::testInfoXmlDeclaresExactlyOneDraftExpiryJob (the background-jobs list holds exactly one draft job, DraftExpiryJob, a TimedJob)}
 
 ### Requirement: An administrator MUST be able to see what the draft cleanup would remove
 
@@ -558,6 +593,7 @@ OpenRegister SHALL offer `occ openregister:drafts:expired` (decision 228). It SH
 - **WHEN** an administrator runs `occ openregister:drafts:expired`
 - **THEN** the output names `case` with 2 drafts and 30 days
 - **AND** no draft is removed
+- @e2e exclude an occ command with no screen of its own; asserted by phpunit:Command\DraftsExpiredCommandTest::testItListsTheCountPerSchemaAndRemovesNothing
 
 ### Requirement: A draft MUST be deletable on every schema, and its delete MUST be permanent
 
@@ -568,6 +604,7 @@ A draft is not yet a record (decisions 180 and 216): it holds unsent input, noth
 - **GIVEN** schema `ticket` with an `x-openregister-archival` block and a stored draft
 - **WHEN** its owner, or the draft cleanup, deletes it
 - **THEN** the delete is not refused and the object is removed permanently
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ObjectServiceDraftDeleteTest::testADraftOnAnArchivalSchemaIsDeletedForGood
 
 #### Scenario: A record on the same schema is still refused
 
@@ -575,12 +612,14 @@ A draft is not yet a record (decisions 180 and 216): it holds unsent input, noth
 - **WHEN** a user deletes it
 - **THEN** the delete is refused with `SCHEMA_ARCHIVAL_IMMUTABLE`, as before
 - **AND** the delete handler is not reached, so nothing is removed and nothing is recorded as removed
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ObjectServiceDraftDeleteTest::testARecordOnAnArchivalSchemaIsStillRefused
 
 #### Scenario: An ordinary delete stays a soft delete
 
 - **GIVEN** a schema without an archival block and an object that is not a draft
 - **WHEN** it is deleted
 - **THEN** it is soft-deleted as before
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\ObjectServiceDraftDeleteTest::testAnOrdinaryDeleteStaysSoft
 
 ### Requirement: Removing a draft MUST leave one audit-trail entry without its content
 
@@ -594,18 +633,21 @@ The entries the draft's own saves wrote before the removal lose their values bef
 - **WHEN** its owner deletes it
 - **THEN** the audit trail holds one entry `draft.removed` with the owner as actor, register `service`, schema `ticket` and the draft's id
 - **AND** no column of the entry holds the subject, the e-mail address or their property names
+- @e2e exclude an audit row with no screen of its own; asserted by phpunit:Service\Object\DraftRemovalRecordTest::testARemovedDraftLeavesOneEntryWithoutItsContent
 
 #### Scenario: The cleanup removes a draft
 
 - **GIVEN** a draft past its schema's lifetime
 - **WHEN** the cleanup removes it
 - **THEN** the entry's actor is `job:DraftExpiryJob`
+- @e2e exclude an audit row with no screen of its own; asserted by phpunit:Service\Object\DraftRemovalRecordTest::testARemovalByAJobNamesTheJob
 
 #### Scenario: A record leaves no draft entry
 
 - **GIVEN** an object in status `active`
 - **WHEN** it is permanently deleted
 - **THEN** no `draft.removed` entry is written
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Object\DraftRemovalRecordTest::testAPermanentDeleteOfARecordWritesNoDraftEntry
 
 ### Requirement: A draft MUST NOT notify anybody until it leaves draft
 

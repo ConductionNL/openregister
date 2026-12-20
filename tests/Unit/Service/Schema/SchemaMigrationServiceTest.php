@@ -235,6 +235,9 @@ class SchemaMigrationServiceTest extends TestCase {
 		$this->assertSame(1, $result->getReport()['rollback']['restored']);
 	}
 
+	/**
+	 * @spec openspec/specs/schema-migration/spec.md#scenario-double-rollback-refused
+	 */
 	public function testDoubleRollbackRefused(): void {
 		$run = $this->makeRun(SchemaRun::TYPE_MIGRATION, [], [], SchemaRun::STATE_ROLLED_BACK);
 		$this->runMapper->method('find')->willReturn($run);

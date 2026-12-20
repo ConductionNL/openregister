@@ -186,6 +186,9 @@ final class RotateFieldEncryptionKeyCommandTest extends TestCase {
 		}
 	}//end testANewKeyReWrapsEveryValue()
 
+	/**
+	 * @spec openspec/specs/field-level-encryption/spec.md#requirement-the-field-encryption-key-can-be-rotated
+	 */
 	public function testRunningAgainChangesNothing(): void {
 		(new CommandTester($this->command()))->execute(['--new-key' => true]);
 		$after = $this->rows;

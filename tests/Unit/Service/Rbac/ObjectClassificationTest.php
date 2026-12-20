@@ -31,6 +31,9 @@ final class ObjectClassificationTest extends TestCase {
 		$this->assertFalse($classification->readable($scale, 'intern', 'u1', ['vertrouwelijkheidaanduiding' => 'zaakvertrouwelijk']));
 	}
 
+	/**
+	 * @spec openspec/specs/classification-clearance/spec.md#scenario-an-unlabelled-object-is-hidden-from-everyone-below-the-top-level
+	 */
 	public function testAnUnlabelledObjectIsHiddenBelowTheTopAndNamed(): void {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->exactly(2))->method('warning')->with($this->logicalAnd(
