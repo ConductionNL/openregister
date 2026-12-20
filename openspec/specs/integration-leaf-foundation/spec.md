@@ -49,6 +49,7 @@ uniform body so the endpoint is not an enumeration oracle.
 - **GIVEN** a token that is unknown, revoked, or expired
 - **WHEN** the resolve endpoint is requested
 - **THEN** the system MUST return HTTP 404 with a uniform "Not Found" body (no oracle)
+- @e2e exclude an HTTP contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\CaseTokenControllerTest::testAnUnresolvedTokenIsRefusedAndThrottled and phpunit:OCA\OpenRegister\Tests\Unit\Service\CaseTokenServiceTest::testResolveRevokedTokenReturnsNull and phpunit:OCA\OpenRegister\Tests\Unit\Service\CaseTokenServiceTest::testResolveExpiredTokenReturnsNull and phpunit:OCA\OpenRegister\Tests\Unit\Service\CaseTokenServiceTest::testResolveUnknownTokenReturnsNull
 
 ### Requirement: Revoke a public case token
 
