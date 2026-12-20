@@ -1053,7 +1053,7 @@ class LifecycleListenersGoldenTest extends TestCase {
 
 		$asSystem = $this->update(['status' => 'draft'], ['status' => 'elsewhere']);
 		$this->actions->enterDeclaredState(uuid: 'obj-1');
-		SystemOperationContext::run(static fn () => $listener->handle($asSystem));
+		(new SystemOperationContext())->run(static fn () => $listener->handle($asSystem));
 		$this->assertFalse($asSystem->isPropagationStopped());
 
 		$asUser = $this->update(['status' => 'draft'], ['status' => 'elsewhere']);
@@ -1062,7 +1062,7 @@ class LifecycleListenersGoldenTest extends TestCase {
 
 		$this->actions->leaveDeclaredState(uuid: 'obj-1');
 		$undeclared = $this->update(['status' => 'draft'], ['status' => 'elsewhere']);
-		SystemOperationContext::run(static fn () => $listener->handle($undeclared));
+		(new SystemOperationContext())->run(static fn () => $listener->handle($undeclared));
 		$this->assertTrue($undeclared->isPropagationStopped());
 	}//end testADeclaredStateWriteSkipsTheCheckOnlyAsTheSystem()
 
