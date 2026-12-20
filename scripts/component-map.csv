@@ -5285,6 +5285,7 @@ Controller/Support/DeckLinksControllerServices.php,,Controller,,,,,Integrations
 Controller/Support/EmailLinksControllerServices.php,,Controller,,,,,Integrations
 Controller/Support/EndpointsControllerServices.php,,Controller,,,,,Integrations
 Controller/Support/HandoffControllerServices.php,,Controller,,,,,Integrations
+Controller/Support/HandoffFailures.php,,Controller,,,,,Integrations
 Controller/Support/IntegrationsControllerServices.php,,Controller,,,,,Integrations
 Controller/Support/ObjectIntegrationsControllerServices.php,,Controller,,,,,Integrations
 Controller/Support/ObjectIntegrationsDomain.php,,Controller,,,,,Integrations

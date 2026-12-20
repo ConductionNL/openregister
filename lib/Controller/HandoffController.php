@@ -36,21 +36,18 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Controller\Support\HandoffControllerServices;
+use OCA\OpenRegister\Controller\Support\HandoffFailures;
 use OCA\OpenRegister\Exception\HandoffException;
-use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\Handoff\HandoffServiceInterface;
 use OCA\OpenRegister\Service\Handoff\HandoffSourceRef;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use Psr\Log\LoggerInterface;
 
 /**
  * Handoff availability + execution endpoints.
@@ -61,16 +58,6 @@ use Psr\Log\LoggerInterface;
 class HandoffController extends Controller {
 
 	/**
-	 * The generic 500 message per endpoint.
-	 *
-	 * @var array<string, string>
-	 */
-	private const INTERNAL_ERROR_MESSAGES = [
-		'availability' => 'Handoff availability failed.',
-		'execute' => 'Handoff execution failed.',
-	];
-
-	/**
 	 * The handoff engine.
 	 *
 	 * @var HandoffServiceInterface
@@ -78,11 +65,11 @@ class HandoffController extends Controller {
 	private readonly HandoffServiceInterface $handoffService;
 
 	/**
-	 * Structured logging.
+	 * The answers for a refused or failed handoff.
 	 *
-	 * @var LoggerInterface
+	 * @var HandoffFailures
 	 */
-	private readonly LoggerInterface $logger;
+	private readonly HandoffFailures $failures;
 
 	/**
 	 * Constructor.
@@ -96,7 +83,7 @@ class HandoffController extends Controller {
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->handoffService = $services->handoffService;
-		$this->logger = $services->logger;
+		$this->failures = new HandoffFailures(logger: $services->logger);
 	}//end __construct()
 
 	/**
@@ -122,26 +109,26 @@ class HandoffController extends Controller {
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	public function availability(string $register, string $schema, string $id): JSONResponse {
-		return $this->availabilityForObject(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
+		return $this->availabilityForObject(ref: new HandoffSourceRef(register: $register, schema: $schema, id: $id));
 	}//end availability()
 
 	/**
 	 * availability() for the object the route names.
 	 *
-	 * @param ObjectRef $ref The object the route names.
+	 * @param HandoffSourceRef $ref The object the route names.
 	 *
 	 * @return JSONResponse `{handoffs: [...]}` or a typed error payload.
 	 */
-	private function availabilityForObject(ObjectRef $ref): JSONResponse {
+	private function availabilityForObject(HandoffSourceRef $ref): JSONResponse {
 		try {
 			$handoffs = $this->handoffService->listAvailability(
-				ref: new HandoffSourceRef(register: (string)$ref->register, schema: (string)$ref->schema, id: $ref->id)
+				ref: $ref
 			);
 			return new JSONResponse(data: ['handoffs' => $handoffs]);
 		} catch (HandoffException $e) {
-			return $this->objectNotFound();
+			return $this->failures->objectNotFound();
 		} catch (\Throwable $e) {
-			return $this->failure(e: $e, operation: 'availability');
+			return $this->failures->failure(e: $e, operation: 'availability');
 		}
 	}//end availabilityForObject()
 
@@ -169,27 +156,27 @@ class HandoffController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function execute(string $register, string $schema, string $id, string $handoffId): JSONResponse {
-		return $this->executeForObject(ref: new ObjectRef(register: $register, schema: $schema, id: $id), handoffId: $handoffId);
+		return $this->executeForObject(ref: new HandoffSourceRef(register: $register, schema: $schema, id: $id), handoffId: $handoffId);
 	}//end execute()
 
 	/**
 	 * execute() for the object the route names.
 	 *
-	 * @param ObjectRef $ref       The object the route names.
-	 * @param string    $handoffId The declared handoff entry id.
+	 * @param HandoffSourceRef $ref       The object the route names.
+	 * @param string           $handoffId The declared handoff entry id.
 	 *
 	 * @return JSONResponse The execution result or typed error payload.
 	 */
-	private function executeForObject(ObjectRef $ref, string $handoffId): JSONResponse {
+	private function executeForObject(HandoffSourceRef $ref, string $handoffId): JSONResponse {
 		try {
-			$result = $this->handoffService->execute(register: (string)$ref->register, schema: (string)$ref->schema, id: $ref->id, handoffId: $handoffId);
+			$result = $this->handoffService->execute(register: $ref->register, schema: $ref->schema, id: $ref->id, handoffId: $handoffId);
 			return new JSONResponse(data: $result, statusCode: $this->executedStatus(result: $result));
 		} catch (HandoffException $e) {
-			return $this->handoffRefusal(e: $e);
+			return $this->failures->refusal(e: $e);
 		} catch (ValidationException $e) {
 			return new JSONResponse(data: ['error' => 'validation', 'message' => $e->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
 		} catch (\Throwable $e) {
-			return $this->failure(e: $e, operation: 'execute');
+			return $this->failures->failure(e: $e, operation: 'execute');
 		}
 	}//end executeForObject()
 
@@ -207,74 +194,4 @@ class HandoffController extends Controller {
 
 		return Http::STATUS_OK;
 	}//end executedStatus()
-
-	/**
-	 * Map a handoff refusal: a missing provider is a machine-readable conflict
-	 * with current install state, never a 5xx; anything else is not declared.
-	 *
-	 * @param HandoffException $e The handoff refusal.
-	 *
-	 * @return JSONResponse The 409 or 404.
-	 */
-	private function handoffRefusal(HandoffException $e): JSONResponse {
-		if ($e->getErrorCode() === HandoffException::PROVIDER_UNAVAILABLE) {
-			return new JSONResponse(
-				data: ['error' => HandoffException::PROVIDER_UNAVAILABLE, 'message' => $e->getMessage()],
-				statusCode: Http::STATUS_CONFLICT
-			);
-		}
-
-		return new JSONResponse(
-			data: ['error' => HandoffException::NOT_DECLARED, 'message' => $e->getMessage()],
-			statusCode: Http::STATUS_NOT_FOUND
-		);
-	}//end handoffRefusal()
-
-	/**
-	 * Map a failure shared by both endpoints: 403, 404, or a logged 500.
-	 *
-	 * @param \Throwable $e The failure.
-	 * @param string $operation The endpoint, `availability` or `execute`.
-	 *
-	 * @return JSONResponse The error response.
-	 */
-	private function failure(\Throwable $e, string $operation): JSONResponse {
-		if ($e instanceof NotAuthorizedException) {
-			return new JSONResponse(data: ['error' => 'forbidden', 'message' => $e->getMessage()], statusCode: Http::STATUS_FORBIDDEN);
-		}
-
-		if ($e instanceof DoesNotExistException) {
-			return $this->objectNotFound();
-		}
-
-		return $this->internalError(e: $e, operation: $operation);
-	}//end failure()
-
-	/**
-	 * The 404 for a source object that does not exist or cannot be seen.
-	 *
-	 * @return JSONResponse The 404.
-	 */
-	private function objectNotFound(): JSONResponse {
-		return new JSONResponse(data: ['error' => 'not-found', 'message' => 'Object not found.'], statusCode: Http::STATUS_NOT_FOUND);
-	}//end objectNotFound()
-
-	/**
-	 * Log an unexpected failure and answer a generic 500.
-	 *
-	 * @param \Throwable $e The failure.
-	 * @param string $operation The endpoint, `availability` or `execute`.
-	 *
-	 * @return JSONResponse The 500.
-	 */
-	private function internalError(\Throwable $e, string $operation): JSONResponse {
-		$this->logger->error(
-			message: '[HandoffController] ' . $operation . ' failed: ' . $e->getMessage(),
-			context: ['file' => __FILE__, 'line' => __LINE__, 'exception' => $e]
-		);
-		return new JSONResponse(
-			data: ['error' => 'internal', 'message' => self::INTERNAL_ERROR_MESSAGES[$operation]],
-			statusCode: Http::STATUS_INTERNAL_SERVER_ERROR
-		);
-	}//end internalError()
 }//end class

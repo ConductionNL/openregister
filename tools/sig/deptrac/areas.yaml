@@ -6344,6 +6344,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/HandoffControllerServices[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/HandoffFailures[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/IntegrationsControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/LinkRemoval[.]php$'
