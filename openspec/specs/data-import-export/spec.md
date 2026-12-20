@@ -1505,6 +1505,7 @@ SHALL name its value mode in its own metadata.
 - **GIVEN** the same profile with value mode `stored`
 - **WHEN** it is exported
 - **THEN** the raw values are written, unresolved
+- @e2e exclude the bytes of a profile export, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Export\ExportProfileWriterTest::testAStoredExportKeepsTheCodesAndTheRawTimestamp
 
 ### Requirement: A profile runs on a schedule and a whole-set extract runs as a bulk job (REQ-EXP-003)
 
@@ -1895,6 +1896,7 @@ no rows.
 - **WHEN** the retention pass runs and the run is read afterwards
 - **THEN** the header and the counts are returned
 - **AND** the run reports that its row detail was pruned
+- @e2e exclude a background retention pass, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Import\ImportRunRetentionTest::testAnOldRunLosesItsRowsAndKeepsItsHeaderAndCounts
 
 ### Requirement: Schema slugs are unique per application, not per organisation
 The system SHALL scope schema and register slug-uniqueness by
@@ -2007,6 +2009,7 @@ value, false when unset.
 - **GIVEN** stackiq's register fragment that sets top-level `exportable: true` on schema `catalogContract`
 - **WHEN** the register is imported
 - **THEN** the stored schema has `configuration.exportable` true, and a read returns both places true
+- @e2e exclude register import, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Configuration\SchemaExportableImportTest::testTheImportKeepsTheFlagAndServesItInBothPlaces
 
 ### Requirement: A column mapping is authored, saved and reusable (REQ-IPC-001)
 
@@ -2027,6 +2030,7 @@ have SHALL be refused, naming the property.
 - **GIVEN** a mapping naming a property that no longer exists on the schema
 - **WHEN** it is applied
 - **THEN** it is refused, naming the property
+- @e2e exclude a refusal of the import API, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Import\ImportPreviewLookupPackTest::testAMappingOntoAPropertyTheSchemaLostIsRefusedNamingIt and phpunit:OCA\OpenRegister\Tests\Unit\Service\Import\SchemaMappingCheckTest::testAnUnknownPropertyIsNamed
 
 ### Requirement: An import is previewed, and the write applies the preview (REQ-IPC-002)
 
