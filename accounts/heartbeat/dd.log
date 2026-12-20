@@ -565,3 +565,4 @@
 2026-12-20T15:41:53Z dd-5 start
 2026-12-20T15:42:27Z dd-1 run-end 28m
 2026-12-20T15:42:38Z dd-1 start app-hermiq (same run)
+2026-12-20T15:45:53Z dd-5 end jira-data-completeness-1220 #8->#14 #11->#15 renamed, dossiq#10114; waiting
