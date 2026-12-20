@@ -1,1 +1,1 @@
-2026-12-20T17:40:43Z rn-1 app-opencatalogi: #3803 970a52c6 +16 units <=15 NLOC (lizard 254->240), 6 new tests, ratchet 0 findings
+2026-12-20T18:13:17Z dd-5 app-opencatalogi: #3803 +2 units (head c1e29684), 3 tries reverted for no headroom

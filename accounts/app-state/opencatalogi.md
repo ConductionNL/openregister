@@ -264,3 +264,9 @@
 - TRAP: phpcs here forbids inline ternary; use a small static helper (listOf) or guard return.
 - Equivalent mutant: XMLResponse path !== null guard (str_ends_with(null) is false anyway, only a deprecation).
 - Left (still >15): CmsMigrationService::placeBlock 22 (8-line array literal; needs a 3-4 param helper), IndexReadinessCommand::checkReport 22, MigrateCmsToPortaliqCommand::writeTarget/configure, AttachmentMigrationService::fileMetadataFor/readPublicationLink, Application::boot/registerAppHostObservability, ListenerRegistrar::register* (data lists), DcatJsonLdFetcher::readSource 19, PagedBatchFetcher/DcatJsonLdFetcher::getConfigSchema (data literals: move to a const), WordpressRestFetcher::readCollection (tests skipped here), CatalogAccessService::recomputeMany/recomputeWith/rulesFrom/contributionOf.
+
+## 2026-12-20T18:15Z dd-5 (opus, tail of a run)
+- Goal 4: #3803 +2 commits, head c1e29684: SettingsService::normaliseChannelSources (slugOf), SitemapService::unreachableReferences (unreachableRow). Ratchet vs 970a52c 0 findings; full psalm clean; full unit 8418 with only the known Settings*/schema 7E/12F (SettingsReadGoldenTest, SettingsServiceTest, CatalogLicenceSchemaTest, LeafIntegrationsDeclarationTest, PortalDetailSchemaTest).
+- Add to the no-headroom list: CitizenCollectionService (phpmd complexity 50 after any new method), DcatService (ExcessiveClassLength 1000: a helper with docblock goes to 1016).
+- TRAP: a static helper that wraps method_exists() checks loses psalm's narrowing at the call site (UndefinedMethod on Event::getData); keep such guards inline (MetadataSuggestionUploadListener::handle).
+- Setup: composer-cloud.sh from scratch ~2 min in a fresh session.
