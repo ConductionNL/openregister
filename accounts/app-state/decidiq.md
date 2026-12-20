@@ -227,3 +227,14 @@
 - Spec drift found, NOT marked: decidiq-push-notifications 'Existing decision rules are preserved' names outcomeEmitted, the register has outcomeDecided/outcomeEnacted/outcomeWithdrawn instead; decidesk-notifications 'Motion submitted approximated by created': the motion schema has no x-openregister-notifications at all now.
 - Not provable by a unit test (left): seed-profiles 'Loading twice adds nothing' (OpenRegister slug matching), shared-governance-bodies widget scenarios, planning-cycle 'Overdue' needs a component mount test (vitest isOverdue + manifest wiring exist), meeting-broadcast portal page.
 - Sandbox: composer-local route took ~9 min (composer-local.json/.lock untracked, never commit).
+
+## 2026-12-20T03:34:33Z cx-7 (opus), 03:22-03:37Z
+- Goal 4: +2 units on #3105 (feature/sig-units-decidiq-rn3-1219, head 27e979b, non-draft, into feature/refactoring; not merged by me): ConflictOfInterestController::declare (NLOC 34/CCN 7 -> 15/3; requestedOrOwnMembershipId, declarationTargetError, requestedDeclaration) and EngagementController::capture (34/8 -> 12/3; captureFields, captureRefusal, recordEngagement with an array-shape fields param to stay under 3 params). Ratchet vs dd201cc: 0 findings over 8 changed units; phpcs clean, psalm no errors on both files, phpmd no new finding; full tests/Unit 6716 OK; one mutation per split caught.
+- Next units: Notifier::prepare (34/9: the standard-subject tail needs a renderer with 4 params, so first bundle notification+l10n or pass params as a value object; fallbackName(l10n,page) and objectPath(notification,page) are 2-param helpers), TranscriptionService::process, RecordingController::play, RestrictedPaperViews::record (3 params, public), ObjectListenerRegistrar::register.
+- Sandbox: composer-local route (prefer-dist falls back to source) took ~11 min this run. phpunit: vendor/bin/phpunit -c phpunit.xml --no-coverage tests/Unit (the --testsuite Unit name does not exist; it is "Unit Tests").
+
+## 2026-12-20T04:00Z rn-3 (sonnet)
+- Goal 1: main green on 83dae582; no CONFLICTING PRs.
+- Goal 2 (coverage): 2 commits on decidiq#3103's branch feature/cov-decidiq-rc6-1219 (head pushed, non-draft, into feature/test-coverage; not merged by me). Uncovered 1040 -> 1035 (gate-19). Marked agenda-paper-watermark x3 (PaperWatermarkPolicyTest, PaperControllerTest 503) and termijnagenda-register x2 (PlannedAgendaReportServiceTest); each batch mutation-checked (message, off-setting, separator, note, date format all caught).
+- Still 'missing @e2e' with no backend test: governance-body-crud (3 UI widget scenarios), verordeningenregister timeline (2), termijnagenda others are already tagged; try manifest-level vitest for widget scenarios.
+- Gate: python3 /opt/conduction-knowledge/hydra-gates/scripts/lib/check_e2e_coverage.py . | grep 'missing @e2e'. Sandbox: composer-local route ~10 min, then vendor/bin/phpunit -c phpunit.xml --no-coverage <file>.

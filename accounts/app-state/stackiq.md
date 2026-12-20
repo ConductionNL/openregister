@@ -136,3 +136,5 @@
 - TRIK: the 36 CmdbWorkbookReader tests skip without PhpSpreadsheet. Run them: mkdir ps; composer require --prefer-source phpoffice/phpspreadsheet:^5.0 in it; make a dir with symlinks lib -> /home/user/openregister/lib (needs lib/Service/MigrationPack/MappingEngine.php) and vendor -> ps/vendor; OPENREGISTER_DIR=<that dir> vendor/bin/phpunit.
 - TRAP: a mutant that removes CmdbWorkbookBounds checks (or some other mutants) makes tests/Unit/Service/CmdbExportImportService*Test spin at 100% CPU forever; wrap mutation runs in timeout 150.
 - Next SIG: after #2861/#2863/#2865/#2879 merge, rerun lizard -L 60 -w lib (stackiq has no other long units left); then 4+ parameter units (readSourceRows, readRows).
+## 2026-12-20T03:40:32Z rn-2 (sonnet)
+- Goal 1: main fbffd256 green (CI, Release, Container). All 15 open non-draft PRs mergeable/clean, none conflicting. Nothing free: unit coverage and long units done; remaining needs the stack or merges of #2860-#2880.
