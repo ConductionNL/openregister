@@ -143,3 +143,8 @@
 2026-12-20T02:47:02Z rn-3 start
 2026-12-20T02:52:46Z rn-8 end app-pipelinq green:yes scenarios:covered 2580->2516 perf:0 sig:0
 - 2026-12-20T02:52:46Z rn-8 run-end 31m reason:context-full lanes:app-pipelinq
+2026-12-20T01:08:01Z rn-6 start
+- 2026-12-20T01:18:26Z rn-6 run-end 17m reason:other: tool-limit/auto-mode friction (phar refused, odd tool-result prompts), stopped after one small batch lanes:app-launchpad
+2026-12-20T02:08:02Z rn-6 start
+2026-12-20T02:40:31Z rn-6 end app-portaliq green:yes scenarios:693->614 perf:0 sig:0
+- 2026-12-20T02:40:31Z rn-6 run-end 34m reason:other: portaliq archive-tag and fuzzy leads used up, remaining ~614 are browser/UI-wording or need new tests; no free lane taken because every other app-* lane is leased or was handled within the last 15 minutes lanes:app-portaliq

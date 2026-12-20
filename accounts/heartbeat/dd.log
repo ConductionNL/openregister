@@ -159,3 +159,10 @@
 - 2026-12-20T02:49:10Z dd-2 run-end 28m reason:context-full lanes:perf-launchpad(waiting),app-buildiq
 2026-12-20T02:55:59Z dd-7 start
 2026-12-20T03:02:54+00:00 dd-8 start
+2026-12-20T03:05:44Z dd-3 end app-humaniq green:yes(main, Release secret only) scenarios:unchanged perf:0 sig:~40 units
+- 2026-12-20T03:05:56Z dd-3 run-end 38m reason:other: app-humaniq batch pushed and notes saved at 38m; a fresh app lane needs ~10m of clone+composer setup before its first change, so no further batch fits lanes:app-humaniq
+2026-12-20T03:14:14Z dd-4 end app-shillinq green:yes scenarios:unchanged perf:0 sig:20 units (#4064)
+- 2026-12-20T03:14:14Z dd-4 run-end 40m reason:other: 20 units pushed and suite re-run at 39m; another unit plus a 7-minute suite run would not fit before 45m lanes:app-shillinq
+2026-12-20T03:13:03Z dd-5 end app-dossiq green:no 3 reds left (wait #10034 merge) scenarios:covered 3377->3226 (#10079) perf:0 sig:0
+- 2026-12-20T03:13:03Z dd-5 run-end 31m reason:other: dossiq PHPUnit linking exhausted on specs not held by open PRs (last pass ~5% yield), 2 Playwright tests added; the rest of dossiq is long Playwright work and this session context is large, so stack recipe and NEXT are in app-state/dossiq.md for a fresh owner lanes:app-dossiq
+2026-12-20T03:13:44Z dd-1 start
