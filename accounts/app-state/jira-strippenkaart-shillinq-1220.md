@@ -1,0 +1,1 @@
+- 2026-12-20T20:15:17Z apps-extra-ce: jira-migration#6 now CONFLICTS with main (#7, #9, #10, #12, #13, #14 and #15 were merged at 2026-12-20T20:15:17Z). Merge main into the branch (no rebase), re-run the tests plus the local read-back, push, READY. The laptop merges it.
