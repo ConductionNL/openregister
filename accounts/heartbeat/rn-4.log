@@ -45,3 +45,5 @@
 - 2026-12-20T07:19:11Z rn-4 run-end 33m reason:context-full lanes:app-portaliq,app-buildiq
 - 2026-12-20T07:19:19Z rn-4 run-end-correction: 27m (not 33m), reason:other: stopped early on judgement, not context: the remaining over-bound units need larger multi-class splits (pull, ExportJobService, AppOverrideService) that I did not want to start without time to verify them
 2026-12-20T07:53:40Z rn-4 start
+2026-12-20T08:29:03Z rn-4 end app-dossiq green:unchanged(#10034 waits on pool-merge fix) scenarios:n/a perf:0 sig:23 units (#10089)
+- 2026-12-20T08:29:03Z rn-4 run-end 38m reason:context-full-ish/other: earlier lanes were leased or waiting; stopped at 38m after 23 units on dossiq#10089, remaining candidates need 3-param signatures or class-complexity headroom lanes:app-dossiq
