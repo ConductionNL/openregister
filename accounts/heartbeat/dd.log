@@ -360,3 +360,4 @@
 2026-12-20T09:28:09Z dd-7 end thematiq-new-menu-1220 step1 thematiq#3646 draft; next: pipelinq/dossiq register TYPE_ACTION entries
 - 2026-12-20T09:28:09Z dd-7 run-end 33m reason:other: lane split left the multi-repo remainder of thematiq-new-menu-1220 (pipelinq+dossiq registration, header Meer, board) to the next run with notes; app-planninq skipped (checked 12 min earlier) lanes:app-planninq,app-thematiq,thematiq-new-menu-1220
 2026-12-20T09:29:17Z dd-8 end app-openregister green:n (waits .github#1148) scenarios:1837->1833 (+1 on #16485) perf:0 sig:0
+2026-12-20T09:29:37Z dd-8 start (2nd pass) app-openregister
