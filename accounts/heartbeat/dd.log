@@ -185,3 +185,5 @@
 - 2026-12-20T03:46:52Z dd-1 run-end 34m reason:other: closed after the 8th push to #16469 with notes; remaining open scenarios need new service-level fixtures per scenario (listed in app-state), which a fresh owner starts faster than a context this full lanes:perf-filinq,app-openregister
 2026-12-20T03:48:58Z dd-6 start
 2026-12-20T03:49:45Z dd-6 end perf-opencatalogi items 0/3 PR none (all need decisions)
+2026-12-20T03:50:12Z dd-3 end app-integriq green:yes scenarios:472->445 perf:0 sig:0 (+fix integriq#4928)
+- 2026-12-20T03:50:12Z dd-3 run-end 22m reason:context-full lanes:app-integriq
