@@ -171,3 +171,4 @@
 - 2026-12-20T03:13:03Z dd-5 run-end 31m reason:other: dossiq PHPUnit linking exhausted on specs not held by open PRs (last pass ~5% yield), 2 Playwright tests added; the rest of dossiq is long Playwright work and this session context is large, so stack recipe and NEXT are in app-state/dossiq.md for a fresh owner lanes:app-dossiq
 2026-12-20T03:13:44Z dd-1 start
 2026-12-20T03:19:11Z dd-6 end app-keepiq green:yes scenarios:unchanged perf:0 sig:13 units
+- 2026-12-20T03:19:34Z dd-6 run-end 32m reason:other: keepiq#2346 batch verified and pushed at 31m (unit+DB suites, psalm, phpstan, phpmd, phpcs, ratchet). The only free lane left (app-launchpad) needs a ~10-min composer setup before any verified change, so it cannot finish before 45m. The remaining keepiq SIG candidates (cross-app seams, units with many positional mocks) are listed in app-state/keepiq.md for a full run lanes:app-keepiq
