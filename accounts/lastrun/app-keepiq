@@ -1,1 +1,1 @@
-2026-12-20T04:08:20Z rc-2 3 refactors + countByOwner on keepiq#2346 (head 36dcf5bc9): 4 units cut to <=4 params, ratchet 0, unit tests green
+2026-12-20T04:51:40Z rc-8 SIG on keepiq#2346: 13 units narrowed (create/addMember/setMemberGrade/revokeSuite/upsertPolicy/updateType/verifyUnlock/verifyEnrolment/add/record/assertNameUnique/existsInParent/folder create), head 5af26fb2c, all gates green

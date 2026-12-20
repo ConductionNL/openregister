@@ -84,3 +84,5 @@
 2026-12-20T04:16:07Z rc-8 start
 2026-12-20T04:41:56Z rc-7 end app-shillinq green:yes scenarios:none perf:0 sig:23 units
 - 2026-12-20T04:41:56Z rc-7 run-end 32m reason:other: shillinq's public 5+ param units are done (rest cross-app contracts or interface families that need a coordinated change); remaining run time too short to start the 30-call-site lease family safely lanes:app-shillinq
+2026-12-20T04:51:40Z rc-8 end app-keepiq green:yes scenarios:none perf:0 sig:13 units
+- 2026-12-20T04:51:40Z rc-8 run-end 36m reason:other: keepiq goal 4 pushed in two milestones and fully verified; next units need a fresh full verify cycle (~8 min) that would not fit before the 45-minute mark plus bookkeeping lanes:app-keepiq
