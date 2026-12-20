@@ -204,6 +204,7 @@ The system MUST treat `#noapproval` as suppressing the human-approval gate for t
 - **THEN** the system MUST refuse the invocation before dispatch with the existing
   `grant_constraint_violated` outcome
 - **AND** the waiver MUST NOT cause the constraint check to be skipped
+- @e2e exclude {a grant check with no screen of its own; asserted by phpunit:Service\Capability\ToolGrantResolverWaiverBoundsTest::testAWaiverDoesNotRelaxAnArgumentConstraint (a value outside the in: set is a violation and the #noapproval waiver does not waive it)}
 
 #### Scenario: A waiver does not bypass OpenRegister RBAC
 

@@ -175,6 +175,7 @@ exceed 32768 bytes the key SHALL be left out. A guest page SHALL carry nothing.
 - **GIVEN** the reader stored no `pref_*` value
 - **WHEN** an OpenRegister page renders
 - **THEN** `user_preferences` is `{ values: {} }`
+- @e2e exclude {page boot data with no screen of its own; asserted by phpunit:Controller\Support\ShellBootReadsTest::testAReaderWithoutPreferencesGetsAnEmptyObjectSoEveryKeyReadsAsUnset (user_preferences is {"values":{}})}
 
 #### Scenario: Preferences past the size cap
 

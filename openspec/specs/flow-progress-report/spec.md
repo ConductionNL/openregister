@@ -60,6 +60,7 @@ counts by status and the open and overdue task totals, paginated with
 - **GIVEN** a manager in an organisation with 60 flows
 - **WHEN** they call `GET /api/flows/progress?_limit=50`
 - **THEN** the response lists 50 flows with their totals and `total` 60
+- @e2e exclude {a report API contract; asserted by phpunit:Controller\FlowProgressControllerTest::testAManagerComparesFlowsFiftyAPage (50 flows with their totals, total 60)}
 
 ### Requirement: A person sees the report on the flow
 
