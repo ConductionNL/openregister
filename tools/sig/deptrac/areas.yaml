@@ -1586,8 +1586,6 @@ deptrac:
         - type: directory
           value: 'lib/Service/Deferral/DeferredEntryStore[.]php$'
         - type: directory
-          value: 'lib/Service/Deferral/DeferredEntryStub[.]php$'
-        - type: directory
           value: 'lib/Service/Deferral/DeferredListenerContext[.]php$'
         - type: directory
           value: 'lib/Service/Deferral/JobArgumentBudget[.]php$'

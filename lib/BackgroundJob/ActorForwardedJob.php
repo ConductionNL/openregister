@@ -45,7 +45,6 @@ use Generator;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolverInterface;
 use OCA\OpenRegister\Service\Deferral\DeferredEntryStore;
-use OCA\OpenRegister\Service\Deferral\DeferredEntryStub;
 use OCA\OpenRegister\Service\Deferral\DeferredListenerContext;
 use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use OCA\OpenRegister\Service\WriteCause;
@@ -107,6 +106,19 @@ abstract class ActorForwardedJob extends QueuedJob {
 	}//end liveEntries()
 
 	/**
+	 * Whether an entry is the stub DeferredEntryStore left for an entry stored aside.
+	 *
+	 * @param array<string, mixed> $entry The entry as the job received it.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-a-deferred-listener-chunk-fits-the-job-argument-limit
+	 */
+	private function isStoredAside(array $entry): bool {
+		return is_string($entry[DeferredEntryStore::ASIDE_KEY] ?? null) === true;
+	}//end isStoredAside()
+
+	/**
 	 * The context with every entry that was stored aside put back in its place.
 	 *
 	 * An entry too large for a job's arguments travels as a stub
@@ -121,8 +133,7 @@ abstract class ActorForwardedJob extends QueuedJob {
 	 */
 	private function withEntriesStoredAside(DeferredListenerContext $context): DeferredListenerContext {
 		$entries = $context->getEntries();
-		$stub    = new DeferredEntryStub();
-		$stubs   = array_filter($entries, static fn (array $entry): bool => $stub->isStub(entry: $entry));
+		$stubs   = array_filter($entries, fn (array $entry): bool => $this->isStoredAside(entry: $entry));
 		if (count($stubs) === 0) {
 			return $context;
 		}
@@ -130,7 +141,7 @@ abstract class ActorForwardedJob extends QueuedJob {
 		$store    = $this->deferredEntryStore();
 		$restored = [];
 		foreach ($entries as $entry) {
-			if ($stub->isStub(entry: $entry) === false) {
+			if ($this->isStoredAside(entry: $entry) === false) {
 				$restored[] = $entry;
 				continue;
 			}
