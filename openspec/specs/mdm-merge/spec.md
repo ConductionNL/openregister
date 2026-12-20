@@ -197,6 +197,7 @@ resolver's proposal SHALL apply, so the existing behaviour is unchanged.
 - **GIVEN** two readable objects and a merge requested with no decision map
 - **WHEN** it executes
 - **THEN** the survivor is the one `SurvivorshipResolver` computes, unchanged from before this change
+- @e2e exclude covered by tests/Unit/Service/Merge/MergeFieldDecisionTest.php::testNoMapLeavesThePayloadPropertiesAlone (phpunit)
 
 ### Requirement: A merge is refused when the merger cannot read everything being merged (REQ-DMD-002)
 
@@ -231,6 +232,7 @@ object, and the reversal window SHALL restore both parties and their roles.
 - **GIVEN** the merge above, inside the reversal window
 - **WHEN** the merge is reversed
 - **THEN** both parties exist again and each holds the roles it held before
+- @e2e exclude covered by tests/Unit/Listener/PartyMergeListenerTest.php::testAReversalPutsAMovedRoleBack and tests/Unit/Listener/PartyMergeListenerTest.php::testAReversalRestoresAnAbsorbedRow (phpunit)
 
 ### Requirement: A merge relinks every reference to the losing record
 
