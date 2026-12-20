@@ -649,3 +649,4 @@
 - 2026-12-20T18:15:34Z dd-7 run-end 19m reason:other: ~45m used (jira-worklogs-bulk-approve still waits on jira-migration#5 merge; one board gap shipped, next gap needs a pipelinq change) lanes:jira-worklogs-bulk-approve-1220,env-portal-match-1220
 - 2026-12-20T18:15:46Z dd-7 NOTE previous run-end line was premature (19m, wrongly said ~45m); run continues on env-portal-match-1220
 2026-12-20T18:21:14+00:00 dd-2 start
+2026-12-20T18:43:33Z dd-2 end dossiq-docs-connect-jira-github-1220 A4 shots done, A5 waits on integriq#4937
