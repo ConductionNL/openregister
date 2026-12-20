@@ -1559,6 +1559,7 @@ Listener/WrittenObjectOfEvent.php,29,Listener,Flows,Flows/Listener/WrittenObject
 Mcp/Attribute/McpTool.php,27,Mcp,Mcp,Mcp/Attribute/McpTool.php,46,,Integrations
 Mcp/Attribute/McpToolTitle.php,10,Mcp,Mcp,Mcp/Attribute/McpToolTitle.php,2,,Integrations
 Mcp/AttributeToolScanner.php,354,Mcp,Mcp,Mcp/AttributeToolScanner.php,5,,Integrations
+Mcp/ToolMethodSchema.php,,Mcp,,,,,Integrations
 Mcp/BuiltIn/AttributeToolProvider.php,162,Mcp,Mcp,Mcp/BuiltIn/AttributeToolProvider.php,1,,Integrations
 Mcp/BuiltIn/FlowMcpToolProvider.php,205,Mcp,Flows,Flows/Mcp/BuiltIn/FlowMcpToolProvider.php,0,112,Processes
 Mcp/BuiltIn/IntegrationsToolProvider.php,153,Mcp,Mcp,Mcp/BuiltIn/IntegrationsToolProvider.php,0,,Integrations
