@@ -169,6 +169,7 @@ first, each with its run link, to callers with `read` on the object.
 - **GIVEN** a case with an `action.macro` entry from before this change
 - **WHEN** its action history is read
 - **THEN** that entry is listed beside the `action.run` entries
+- @e2e exclude covered by tests/Unit/Service/ObjectAction/ObjectActionHistoryTest.php::testTheHistoryNamesWhatTheLastActionDidAndKeepsOldMacroEntries (phpunit)
 
 ### Requirement: Two built-in nodes cover transitions and linked objects
 
