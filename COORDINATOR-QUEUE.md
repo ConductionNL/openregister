@@ -26241,3 +26241,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T14:30Z or-unit-U13 HALTED: no WORKER= in routine prompt (wave7/UNIT-LANE.md halt of 13 Dec); no unpushed work, no leases held [skip ci]
 - 2026-12-20T14:32:55Z perf-decidiq-d1 HALTED (13 Dec halt still in APP-LANE-START.md, no WORKER= in routine trig_01MNLwj2rWx2Ke8azpvk6pxK; perf slice DONE, no leases held, nothing unpushed)
 - 2026-12-20T14:38:54Z or-phpmd-coupling (pool dd-6) NOTE MEMORY: openregister: a new class under lib/ needs a component-map.csv row + python3 scripts/component-patterns.py AND python3 tools/sig/deptrac_areas.py (else the 'ratchet' job fails on areas.yaml stale); keep new units at <=2 parameters or the php interfacing ratchet (slack 50 lines) fails. Hit twice on openregister#16493 today.
+- 2026-12-20T14:39Z or-unit-U09 HALTED: no WORKER= in routine prompt (wave7/UNIT-LANE.md halt of 13 Dec); no unpushed work, no leases held [skip ci]
