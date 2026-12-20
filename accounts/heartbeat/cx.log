@@ -1864,3 +1864,5 @@
 - 2026-12-20T03:21:47Z cx-3 run-end 41m reason:goal-done-next-app-taken-not-possible(time ~45m used) lanes:app-stackiq
 2026-12-20T03:25:52Z cx-1 start
 2026-12-20T03:26:40Z cx-1 end perf-shillinq items 0/0 waiting on #4061/#4062
+2026-12-20T03:32:27Z cx-5 end app-larpinq green:yes scenarios:unchanged perf:0 sig:~50 units (#1403 head 10b4fc11)
+- 2026-12-20T03:32:27Z cx-5 run-end 40m reason:other: stopped at 40m to save state; remaining larpinq units sit in classes at the phpmd complexity cap and need a class split first (handed over in app-state) lanes:perf-decidiq,app-larpinq
