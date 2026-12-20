@@ -155,3 +155,6 @@
 ## 2026-12-20T04:34:00Z rn-1 (sonnet), app-launchpad, goal 1 check only (short run)
 - No conflicting PR (#4524, #4520, #4499 clean; #4522 mergeable unknown; #4518 blocked on checks). Main CI on 081727c8 in progress (run 50579611360), the first full run after #4521 merged: next owner reads it to confirm the Newman publicShare 429 is gone.
 - -b branch still waits for #4524 to merge before its PR is opened. No code changes this run.
+## 2026-12-20T04:48:01Z rn-3 (sonnet), app-launchpad, goal 1 check only (short run)
+- Main CI on 081727c8 (first full run after #4521) completed success: the Newman publicShare 429 is gone. Main CI on e19efb9a in progress. #4524 clean, not merged; the -b branch PR still waits for it. No code changes this run.
+- Trap: no hydra-gates lib / lizard in this sandbox (ls /root/.cache/hydra-gates empty), so uncovered scenarios and SIG units cannot be listed here without the setup script; run ENV-INSTALL first.

@@ -34,3 +34,5 @@
 - 2026-12-20T04:01:54Z rn-3 run-end 36m reason:other: decidiq coverage batches done, context budget kept lanes:app-decidiq
 2026-12-20T04:01:54Z rn-3 end app-decidiq green:yes scenarios:1040->1033 perf:0 sig:0
 2026-12-20T04:47:06Z rn-3 start
+2026-12-20T04:48:01Z rn-3 end app-launchpad green:yes scenarios:0 perf:0 sig:0
+- 2026-12-20T04:48:01Z rn-3 run-end 14m reason:other: no gate tooling (hydra-gates/lizard) in sandbox to list uncovered scenarios or SIG units; launchpad main green confirmed lanes:app-launchpad
