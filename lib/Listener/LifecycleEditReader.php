@@ -264,7 +264,7 @@ class LifecycleEditReader {
 	 * @phpstan-assert-if-true string $from
 	 * @phpstan-assert-if-true string $target
 	 */
-	private function isTextChange(mixed $from, mixed $target): bool {
+	private function isTextChange($from, $target): bool {
 		return is_string($from) === true && is_string($target) === true && $target !== '' && $from !== $target;
 	}//end isTextChange()
 

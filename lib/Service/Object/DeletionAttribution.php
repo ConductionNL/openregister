@@ -99,7 +99,7 @@ final class DeletionAttribution {
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
-	private function activeOrganisationOrLog(?\OCP\IUser $user): mixed {
+	private function activeOrganisationOrLog(?\OCP\IUser $user) {
 		if ($user === null) {
 			return null;
 		}
