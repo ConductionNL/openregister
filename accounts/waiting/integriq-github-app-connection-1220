@@ -1,1 +1,1 @@
-2026-12-20T20:25:47Z waits on: or-sessionless-inject-resolve-1220 (OR PR + dev release) for items A/B; C/D/E are lane github-app-cloud-fixes-1220 (rn-8)
+2026-12-20T21:16:06Z taken over by the laptop session apps-extra-ce (Ruben, 20 Dec 21:15: finish locally with sub-agents, test on cloud tonight). Do NOT pick this lane up; the laptop writes done or removes this file.

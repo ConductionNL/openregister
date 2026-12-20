@@ -137,3 +137,6 @@ Not started.
 
 ## 2026-12-20T18:54:13Z rn-4 (sonnet), short check
 - Unchanged: main 4a8bfd12; #1692 #1694 #1696-#1700 #1702 clean non-draft into feature/*, #1701 and #1693 draft; nothing conflicting. DONE planninq until those merge.
+
+## 2026-12-20T21:25:36Z cb-7 (opus) stream-dedup-1220
+- No duplicates on test-coverage/performance/refactoring; open PR #1693 clean.

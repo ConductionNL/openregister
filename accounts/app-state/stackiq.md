@@ -269,3 +269,7 @@
 - FINDING (spec drift): lifecycle spec says rules ship enabled:false with group stackiq-admins; register ships enabled:true with software-catalog-admins. application-lifecycle-tracking line 89 (set/clear round-trip) not claimed.
 - TRAP: composer needs the local route (no phpstan) here; phpcs on tests shows ~22 baseline named-parameter errors, same as before my change.
 - Next: apphost-adoption 20/38/45/56 (Newman), then the no_claim ones.
+
+## 2026-12-20T21:23:07Z cb-7 (opus) stream-dedup-1220
+- feature/test-coverage: 2 @e2e excludes on catalog-ratings scenarios already covered by review-moderation.spec.ts removed: stackiq#2896 (non-draft). #2871 (dirty) still needed (15 new test files): merge of feature/test-coverage resolved locally, the duplicate afnemer/deelnemer/ownership-lookup tests kept once (base's), its unique testAFailingOrganisationResolutionFailsClosed kept; push pending a local PHPUnit run. refactoring/performance: nothing duplicated.
+- (2026-12-20T21:28:16Z rn-8 addendum 6) #2886 MERGED into feature/test-coverage (catalogue-data-quality x2).
