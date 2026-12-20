@@ -1773,6 +1773,7 @@ boolean flag `allowPrivateTargets` (default `false`).
 #### Scenario: Admin sets the flag via the webhook endpoint
 - **WHEN** an admin creates or updates a webhook with `allowPrivateTargets: true` via the admin-gated endpoint
 - **THEN** the value MUST persist on the `Webhook` entity and be returned in its serialized form
+- @e2e exclude {an admin API contract with no screen of its own; asserted by phpunit:Controller\WebhooksControllerTest::testAnAdministratorsAllowPrivateTargetsIsStoredAndSerialized (create and update hand configuration.allowPrivateTargets through to a real Webhook, whose serialized configuration carries it)}
 
 ### Requirement: An object notification MUST link to the object
 
@@ -2450,6 +2451,7 @@ SHALL render "Object "{title}" deleted".
 - **WHEN** an object of that schema is deleted through the API
 - **THEN** alice SHALL receive one notification about that object
 - **AND** the dispatch context SHALL carry `soft: true`
+- @e2e exclude {a delete notification with no screen of its own; asserted by phpunit:Service\Notification\AnnotationNotificationDispatcherNoteAddedTest::testADeletedRuleTellsAliceOnceOnANormalDelete (a deleted rule to alice sends one object_deleted notification) and phpunit:Listener\AnnotationNotificationListenerTest::testDeletedEventDispatchesInlineWithTheSoftFlag (a normal delete dispatches deleted with soft true)}
 
 #### Scenario: the trigger type is accepted
 @e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
