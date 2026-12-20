@@ -384,6 +384,7 @@ Destruction of objects MUST NOT occur automatically. A destruction list MUST be 
 - **WHEN** the first archivist approves the list
 - **THEN** the status MUST change to `awaiting_second_approval`
 - **AND** a second archivist (different from the first) MUST approve before destruction proceeds
+- @e2e exclude a service call with no screen of its own (the dual-approval gate: first approval awaits, the same archivist twice is refused, a second one queues destruction); asserted by phpunit:Service\Archival\DestructionGoldenTest::testDualApprovalNeedsTwoDistinctArchivists
 
 #### Scenario: Destruction certificate generation (verklaring van vernietiging)
 @e2e exclude a server-side rule (destruction certificate generation) with no screen of its own; asserted by PHPUnit
