@@ -34,6 +34,7 @@ Open Register SHALL offer administrators `POST /api/operations/query`, which run
 - **GIVEN** a signed-in caseworker who is not an administrator
 - **WHEN** they call `POST /api/operations/query`
 - **THEN** the response is 403
+- @e2e exclude covered by tests/Unit/Architecture/OperationsQueryIsAdminOnlyTest.php::testNeitherConsoleMethodOpensItselfToANonAdministrator and tests/Unit/Architecture/OperationsQueryIsAdminOnlyTest.php::testBothConsoleRoutesAreDeclared (phpunit; neither console method carries NoAdminRequired/PublicPage/SubAdminRequired, so Nextcloud's middleware answers a non-administrator 403 before the controller is built)
 
 ### Requirement: The result downloads as CSV or JSON
 
