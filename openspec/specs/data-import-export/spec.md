@@ -2067,6 +2067,7 @@ upsert behaviour.
 - **GIVEN** a row whose key matches two objects
 - **WHEN** the import runs under `upsert`
 - **THEN** the row is refused, naming both objects
+- @e2e exclude import decisions with no screen of their own; asserted by phpunit:Service\Import\ConflictPolicyTest::testARowMatchingTwoObjectsIsRefusedUnderEveryPolicy
 
 ### Requirement: A destruction writes a restorable copy first (REQ-IPC-004)
 
@@ -2381,10 +2382,12 @@ native match rules, and the import warns on `x-property-rbac`.
 - **GIVEN** a configuration whose schema `grade` declares `x-property-rbac` and no `authorization`
 - **WHEN** it is imported
 - **THEN** the schema is imported and the result's `warnings` hold a `property-rbac` entry for `grade` saying the rule is not enforced and every signed-in user can read its objects
+- @e2e exclude an import warning with no screen of its own; asserted by phpunit:Service\Configuration\UnenforcedRbacDeclarationsTest::testEachPlaceIsNamedAndOpenReadsAreSaid
 
 #### Scenario: A schema without the keyword
 - **WHEN** a schema without `x-property-rbac` is imported
 - **THEN** no `property-rbac` warning is added
+- @e2e exclude an import warning with no screen of its own; asserted by phpunit:Service\Configuration\UnenforcedRbacDeclarationsTest::testASchemaWithoutTheKeywordGetsNoWarning
 
 ### Requirement: A migration record is matched on its provenance
 
@@ -2394,15 +2397,19 @@ The import preview SHALL accept a JSON source of integriq `MigrationRecord`s (`k
 - **WHEN** a preview of MigrationRecords runs with match key `@provenance` and the ledger knows none of them
 - **THEN** every record is decided as a create of its `data`
 - **AND** on commit each written record is stored in the ledger with the object it became
+- @e2e exclude import decisions with no screen of their own; asserted by phpunit:Service\Import\ImportPreviewProvenanceTest::testAMigrationRecordIsReadAsItsDataWithoutItsProvenance and Service\Import\ImportPreviewProvenanceTest::testACommittedRecordIsRememberedInTheLedger
 
 #### Scenario: A second run updates the same objects
 - **WHEN** the same records are previewed again with match key `@provenance`
 - **THEN** each record is decided as an update of the object the ledger names
+- @e2e exclude import decisions with no screen of their own; asserted by phpunit:Service\Import\ImportPreviewProvenanceTest::testARecordTheLedgerKnowsIsAnUpdateOfThatObject
 
 #### Scenario: A record without a stable key
 - **WHEN** a record carries `match.matchable: false`
 - **THEN** it is decided as a create and is not written to the ledger
+- @e2e exclude import decisions with no screen of their own; asserted by phpunit:Service\Import\ImportPreviewProvenanceTest::testARecordWithoutAStableKeyIsOnlyEverCreated
 
 #### Scenario: A plain row under the provenance key
 - **WHEN** a row without provenance is previewed with match key `@provenance`
 - **THEN** the row is refused with a reason naming `@provenance`
+- @e2e exclude import decisions with no screen of their own; asserted by phpunit:Service\Import\ImportPreviewProvenanceTest::testAProvenanceMatchOnAPlainRowIsRefused
