@@ -10,3 +10,4 @@
 2026-12-20T01:16:07Z rc-8 start
 2026-12-20T01:49:48Z rc-8 end app-dossiq green:main reds fixed by #10034 (now mergeable) scenarios:+19 perf:0 sig:0
 - 2026-12-20T01:49:48Z rc-8 run-end 33m reason:other: ~45m budget nearly used after the second push; batch pushed and state written lanes:app-dossiq
+2026-12-20T01:50:04Z rc-8 resume app-dossiq (previous run-end line was early: 33m, not ~45m)
