@@ -329,12 +329,14 @@ gate file access on readability without forcing content reads.
 - **GIVEN** a file named `payload.exe`
 - **WHEN** `blockExecutableFile("payload.exe", content)` runs
 - **THEN** it MUST throw an `Exception` identifying the executable extension before any node is created
+- @e2e exclude covered by tests/Unit/Service/Object/SaveObject/FilePropertyHandlerTest.php::testBlockExecutableFilesBlocksExeExtension (phpunit; virus.exe is refused as an executable file)
 
 #### Scenario: Renamed executable is caught by magic bytes
 @e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a file named `notes.txt` whose content begins with `MZ`
 - **WHEN** `blockExecutableFile()` runs
 - **THEN** `detectExecutableMagicBytes()` MUST throw because the content signature is a Windows executable
+- @e2e exclude covered by tests/Unit/Service/Object/SaveObject/FilePropertyHandlerTest.php::testDetectExecutableMagicBytesWindowsExe (phpunit; content starting with MZ is refused as a Windows executable)
 
 #### Scenario: PHP content is rejected regardless of name
 @e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
