@@ -30291,3 +30291,5 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T23:25:17Z rn-7 run-end 15m reason:context-full (sandbox clock lags; one app-openregister pass to #16520, gate 1502->1476) lanes:app-openregister
 - 2026-12-20T23:26:00Z integriq-d1 HALTED
 - 2026-12-20T23:27Z or-unit-U08 HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
+- 2026-12-20T23:43:48Z or-phpmd-coupling (pool cb-7) NOTE openregister#16521 non-draft, CBO 4 -> 0 on touched classes, none new; local gates green. For the merge routines.
+- 2026-12-20T23:43:48Z cb-7 run-end 29m reason:context-full lanes:coordinator,or-phpmd-coupling,thematiq-new-menu-1220(waiting),hub-keepiq-passwork-finish-1219(waiting)
