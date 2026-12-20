@@ -1,1 +1,1 @@
-2026-12-20T10:27:01Z dd-5 app-shillinq: green (main 7fbbd23), 48 private 4-param units -> 2 params on #4064 (head e8f888b64), full suite 15655 OK
+2026-12-20T11:13:46Z cx-3 main red fixed in #4068 (schema l10n); +8 SIG units on #4064 (private 4-param 164->156)

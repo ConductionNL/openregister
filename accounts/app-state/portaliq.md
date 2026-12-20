@@ -246,3 +246,14 @@
 ## 2026-12-20T10:42:39Z dd-2 (env-portal-match-1220)
 - #4770 READY: closed portal (lib/Service/Cms/ClosedPortal.php; PublicContentGate::refuseUnlessPermitted answersClosedPart; ContentController menus/pages/page answer the public part; publicJson private for closed portals).
 - TRAP: composer-local.json/.lock are TRACKED in portaliq; the WORKER.md composer route overwrites them. git checkout them before committing.
+
+## 2026-12-20T11:21:53Z rc-6 (sonnet)
+- Goal 1: main 095bbbf6 no failed check-runs (a few still running at 11:05Z); #4764, #4757, #4739 clean.
+- Goal 4: 4 commits on #4764 (feature/refactor-portaliq-dup-20261220 -> feature/refactoring, non-draft, head d1664cde, not merged by me). check:specs, build:site (+chunk check), eslint (0 errors), prettier on touched files all clean; each new piece mutation-checked.
+  - shared/portalApi.js: createPortalApi takes the transport names in four groups instead of repeating portalTransport's return list.
+  - c/SchemaField.vue: dateGroupProps (day input + range) and textControlAttrs (textarea + input) computeds.
+  - App.vue: gridListeners (navigate/search/subject) via v-on on all six WidgetGrids. Spec grid-listeners (check:grid-listeners). tests/site-look/article-page.spec.mjs now pins 'subject: this.onSubject,'.
+  - ContributionPage: asideListProps (2 AsideNoteLists) and rowActionStepProps(item) (2 RowActionSteps); block-notes.spec pins updated.
+  - BrandHeader: organisationChipProps, headerToolsListeners, menuProps(menu). Spec brand-header-bindings (check:brand-header-bindings).
+- TRAP: source-scan specs also live in tests/*/ subfolders (tests/site-look/); grep -r tests, not tests/*.mjs, before changing a template binding.
+- Left: ContributionPage collection heading component x2 (utrecht-heading-3, 'case-messages' pins), SchemaField other windows, CalendarBlock (2), CitizenCase (2), FieldShell (2, scoped-CSS trap).

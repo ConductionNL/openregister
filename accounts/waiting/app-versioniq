@@ -1,1 +1,1 @@
-2026-12-20T11:02:58Z cx-2 waits on merge of versioniq#1171 (feature/test-coverage, unblocks promotion #1170) and #1172 (main)
+2026-12-20T11:15:19Z cx-2 versioniq#1172 MERGED 11:15Z; still waits on merge of #1171 (feature/test-coverage, green, clean) to unblock promotion #1170

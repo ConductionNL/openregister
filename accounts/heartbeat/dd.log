@@ -410,5 +410,19 @@
 2026-12-20T10:56:14Z dd-7 start
 2026-12-20T10:58:21Z dd-5 end perf-dossiq items 1/2 PR nextcloud-vue#3625 dossiq#10098
 2026-12-20T11:02:40Z dd-8 start
+2026-12-20T11:16:44Z dd-8 end integriq-github-app-connection-1220 backend pushed to feature/github-app-one-click; UI/e2e/docs next
 2026-12-20T11:06:36Z dd-4 end app-keepiq green:yes scenarios:unchanged perf:0 sig:4 units (+dup 5.5->5.3%, keepiq#2346 head 64c1c334)
 - 2026-12-20T11:06:36Z dd-4 run-end 34m reason:other: keepiq goal-4 batch pushed and verified; remaining keepiq SIG items are whole-run rewrites (NotificationService::notify 109 mock sites, AuditEvent for* ~151 sites) and other app lanes were just taken, too little time left to set up another app lanes:app-keepiq
+2026-12-20T11:13:47Z dd-5 end app-pipelinq green:not-rechecked scenarios:- perf:0 sig:6 units
+- 2026-12-20T11:13:47Z dd-5 run-end 33m reason:other: context and run budget; two lanes done, a third start would not reach a push lanes:hub-eboekhouden-connector-1219(waits Ruben),perf-dossiq,app-pipelinq
+2026-12-20T11:13:40Z dd-1 start
+2026-12-20T11:29:07Z dd-8 end integriq-github-app-connection-1220 READY integriq#4938
+2026-12-20T11:20:44Z dd-2 start
+2026-12-20T11:27:42Z dd-3 start
+2026-12-20T11:27:30Z dd-6 end env-portal-match-1220 portaliq#4771+#4772 merged, #4773 READY (sign-in panel eyebrow/text); signed-in boards still open
+- 2026-12-20T11:27:30Z dd-6 run-end 39m reason:other: env-portal-match-1220 advanced with 3 PRs (2 merged, 1 ready); remaining lane work needs a signed-in stack with pipelinq/stackiq + seed, not reachable in the ~6 min left lanes:env-portal-match-1220
+2026-12-20T11:29:11Z dd-7 end case-publish-to-github-1220 integriq#4934 READY (mock host+Newman, 3 publish bugs fixed), dossiq#10101 READY (Playwright)
+2026-12-20T11:33:06Z dd-8 end env-portal-match-1220 READY portaliq#4775
+- 2026-12-20T11:29:33Z dd-7 run-end 33m reason:other: case-publish-to-github-1220 reached its merge wait (integriq#4934 + dossiq#10101 READY, only the post-merge archive left); the free lanes left are app-* owner lanes that need a fresh composer/stack setup (~10-15 min) which would not reach a pushed unit in the remaining minutes lanes:case-publish-to-github-1220
+2026-12-20T11:34:31Z dd-8 run-end 31m context-full
+2026-12-20T11:35:05Z dd-4 start

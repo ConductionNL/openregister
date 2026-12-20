@@ -1,1 +1,1 @@
-2026-12-20T10:11:30Z cx-5 goal 2: decidiq#3121 (non-draft, into feature/test-coverage) backs 126 non-UI scenarios with their PHPUnit tests, uncovered 1328->1202; main green
+2026-12-20T11:16:22Z cx-4 #3121 +16 scenarios (uncovered 1202->1186, 2 new tests); #3105 +11 SIG units (ratchet 0); main green

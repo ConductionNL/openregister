@@ -233,3 +233,7 @@
 - TRAP: phpcs line limit 150 applies to @return docblocks too.
 - Setup: bin/composer-cloud.sh (vendor cached in ~/w), lizard 1.24.3 via pip --target /tmp/liz, ratchet from ~ with larpinq as dir.
 - Next: createCharacterAction done; remaining >15 NLOC units have 3 params (award, syncParticipants, beforeCreate, addParticipant, buy: interface-bound or need a collaborator, RegistrationService is at phpmd 50); goals 2-3 per earlier notes.
+
+## 2026-12-20T11:17:45Z cx-4 (opus, short tail of a run)
+- Goal 1: main 02eb3eda green (CI, Release, Container, Spec Validation success); #1412 #1406 #1405 #1403 #1402 clean, none conflicting.
+- Promotion #1408 (feature/refactoring -> main, head 4a55aa78) is red on quality: phpmd (CharacterConnectionGuard class complexity 51 > 50) and phpstan (PortalProfileListener:146 @param mixed $entity vs native object). Both files are already changed on #1403 (feature/refactor-larpinq-size-20261219 -> feature/refactoring, clean): its PortalProfileListener docblock reads 'object $entity'. So #1408 should go green once #1403 is merged into feature/refactoring; check CharacterConnectionGuard's phpmd on #1403 locally (needs vendor) if it does not. Queue NOTE written.

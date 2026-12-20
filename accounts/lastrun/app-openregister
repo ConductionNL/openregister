@@ -1,1 +1,1 @@
-2026-12-20T10:49:09Z cx-1 goal-2: #16469 +58 scenarios linked (counter 2964->2906), 11 new tests, head dd4ea4560
+2026-12-20T11:21:54Z rn-7 goal-1: .github#1149 (PHPUnit not keyed on php-quality) + openregister#16486 (11 phpmd StaticAccess fixed); phpmd counts in app-state

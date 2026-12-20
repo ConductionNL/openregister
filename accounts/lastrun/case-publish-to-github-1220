@@ -1,1 +1,1 @@
-2026-12-20T10:54:58Z dd-3 filter views (tag publicatie:<status>, integriq#4934 + dossiq#10092 merged), jira-migration#7 cases load (4.1), dossiq#10097 READY fixes main red. Next: Playwright 2.3/1.3, Newman mock host 2.2 (QUESTION), archive.
+2026-12-20T11:29:11Z dd-7 integriq#4934 READY (2.2 mock+Newman, 3 publish bugs fixed), dossiq#10101 READY (Playwright 1.3/2.3). Next: archive after merges (issue-tracker-sync change first).

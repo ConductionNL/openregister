@@ -1,0 +1,1 @@
+2026-12-20T11:15:22Z cx-5 PR integriq#4937 open (part 1: spec, sources, probe check, ids, worklog/leave/issue/comment mappers). Next: tasks.md 3.1 sync service+job, 2.4 CRM (+scrub), 3.2 reconcile, 3.3 backfill, Newman, docs dry-run step. New PR from a fresh feature/ branch once #4937 merged.
