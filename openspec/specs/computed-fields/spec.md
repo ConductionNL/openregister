@@ -912,6 +912,7 @@ A schema MAY declare an `x-openregister-references` annotation: a map of named r
 - **WHEN** the object is saved and a calculation reads `{ "prop": "@ref.asset.acquisitionCost" }`
 - **THEN** the listener MUST resolve the `FixedAsset` via `ObjectService::find()`
 - **AND** inject its data under `@ref.asset` so the calculation reads `10000`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit tests (resolution and injection; the dotted read by EvaluatorScenarioTest); asserted by phpunit:Service\Calculation\ReferenceResolverTest::testResolveRelatedObjectByFk and Service\Calculation\EvaluatorScenarioTest::testDottedPathAndSelfPropertyResolution
 
 #### Scenario: Resolve a reference by effective-dated criteria
 - **GIVEN** a schema `MileageEntry` declaring `x-openregister-references.rate` with `mode: lookup`, `schema: MileageRate`, and `filters` keyed by `@self`-derived values
@@ -919,6 +920,7 @@ A schema MAY declare an `x-openregister-references` annotation: a map of named r
 - **WHEN** a `MileageEntry` is saved and a calculation reads `{ "prop": "@ref.rate.ratePerKm" }`
 - **THEN** the listener MUST resolve the row via `ObjectService::findAll(['filters'=>…])` parameterised by the object's values
 - **AND** inject it under `@ref.rate` so the calculation reads `0.21`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit tests (resolution and injection; the dotted read by EvaluatorScenarioTest); asserted by phpunit:Service\Calculation\ReferenceResolverTest::testResolveLookupEffectiveDated and Service\Calculation\EvaluatorScenarioTest::testDottedPathAndSelfPropertyResolution
 
 #### Scenario: An empty reference injects null and never fails the save
 - **GIVEN** a `lookup` reference whose criteria match no master row, OR a `relatedObject` reference whose `field` is empty
@@ -926,6 +928,7 @@ A schema MAY declare an `x-openregister-references` annotation: a map of named r
 - **THEN** the listener MUST inject `@ref.<name>` as `null`
 - **AND** a calculation reading `{ "prop": "@ref.<name>.<field>" }` MUST yield `null`
 - **AND** the save MUST complete successfully
+- @e2e exclude behaviour with no screen of its own, asserted by the unit tests (resolution and injection; the dotted read by EvaluatorScenarioTest); asserted by phpunit:Service\Calculation\ReferenceResolverTest::testMissingFkInjectsNull and Service\Calculation\ReferenceResolverTest::testEmptyLookupInjectsNull and Service\Calculation\ReferenceResolverTest::testExceptionDuringResolutionInjectsNullAndLogs
 
 #### Scenario: An anonymous save resolves the same reference an administrator's save does
 @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
@@ -971,12 +974,14 @@ save when an aggregation is unresolvable.
 - **WHEN** a `UrenRegistratie` is saved and a calculation reads `{ "prop": "@aggregate.billableHoursThisPeriod" }`
 - **THEN** the listener MUST resolve the aggregation via `AggregationRunner::runAdhoc()` parameterised by the object's values
 - **AND** inject the scalar `120` under `@aggregate.billableHoursThisPeriod` so the calculation reads `120`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit tests (resolution and injection; the dotted read by EvaluatorScenarioTest); asserted by phpunit:Service\Calculation\AggregateReferenceResolverTest::testScalarAggregateResolvesAndInjectsValue
 
 #### Scenario: Resolve a grouped aggregate-reference
 - **GIVEN** a schema declaring an aggregate-reference with a `groupBy` (e.g. `{ "field": "status" }`)
 - **WHEN** the object is saved and a calculation reads `{ "prop": "@aggregate.<name>.<groupKey>" }`
 - **THEN** the listener MUST inject a `{<groupKey>: <value>}` map under `@aggregate.<name>`
 - **AND** the calculation MUST read the per-group value via the dotted path
+- @e2e exclude behaviour with no screen of its own, asserted by the unit tests (resolution and injection; the dotted read by EvaluatorScenarioTest); asserted by phpunit:Service\Calculation\AggregateReferenceResolverTest::testGroupedAggregateInjectsKeyValueMap and Service\Calculation\EvaluatorScenarioTest::testDottedPathAndSelfPropertyResolution
 
 #### Scenario: An unresolvable aggregate-reference injects null and never fails the save
 - **GIVEN** an aggregate-reference whose target schema is missing, whose query errors, or which the saving user may not list
@@ -984,6 +989,7 @@ save when an aggregation is unresolvable.
 - **THEN** the listener MUST inject `@aggregate.<name>` as `null`
 - **AND** a calculation reading `{ "prop": "@aggregate.<name>" }` MUST yield `null`
 - **AND** the save MUST complete successfully (a warning MAY be logged)
+- @e2e exclude behaviour with no screen of its own, asserted by the unit tests (resolution and injection; the dotted read by EvaluatorScenarioTest); asserted by phpunit:Service\Calculation\AggregateReferenceResolverTest::testRunnerThrowInjectsNullAndNeverRethrows and Service\Calculation\AggregateReferenceResolverTest::testMissingSchemaOrMetricResolvesNull
 
 #### Scenario: Aggregate-reference resolution respects RBAC and tenant scope
 @e2e exclude asserts which rows the aggregation query folds over; the page shows only the final number
