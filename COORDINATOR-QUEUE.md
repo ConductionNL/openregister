@@ -25606,3 +25606,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T02:23:55Z conduction-boards-gap-1217 (pool dd-6) NOTE cx-3 and dd-6 built the same eyebrow change in parallel (cx-3 pushed first without holding the lease; dd-6 dropped its duplicate). MEMORY: any change to the --nldesign vocabulary (bridge role, readers fixture) also needs TokenSetVocabularyAuditGoldenTest re-recorded, not only the token-file goldens.
 - 2026-12-20T02:24Z or-unit-U12 HALTED: no WORKER= in routine prompt (UNIT-LANE.md halt of 13 Dec); no work, no leases held [skip ci]
 - 2026-12-20T02:25:59Z integriq-d1 HALTED
+- 2026-12-20T02:26:11Z or-mod-lander HALTED (13 Dec halt, no WORKER= in routine trig_01Jk3WbwmWHssk3s7iYFwdxb; nothing unpushed, no lease held, nothing landed; routine still fires hourly, pause it) [skip ci]
