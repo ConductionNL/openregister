@@ -388,3 +388,5 @@
 2026-12-20T10:27:20Z dd-7 end app-portaliq green:yes scenarios:unchanged perf:0 sig:7 units (portaliq#4764 head 238f4c19)
 2026-12-20T10:27:53Z dd-3 start
 2026-12-20T10:28:43Z dd-7 end thematiq-new-menu-1220 dossiq#10093 audit row, READY
+2026-12-20T10:31:40Z dd-1 end app-filinq green:yes(+fix #2975 open) scenarios:219->216 perf:0 sig:8 units
+- 2026-12-20T10:31:40Z dd-1 run-end 18m reason:context-full lanes:app-filinq
