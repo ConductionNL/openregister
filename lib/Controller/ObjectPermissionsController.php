@@ -43,10 +43,7 @@ use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Controller\Support\HiddenObjectAnswer;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
-use OCA\OpenRegister\Service\Rbac\AccessReviewGateInterface;
-use OCA\OpenRegister\Service\Rbac\ObjectAccessReportInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -71,25 +68,11 @@ class ObjectPermissionsController extends Controller {
 	private readonly LoggerInterface $logger;
 
 	/**
-	 * Names the register and schema the request resolved.
+	 * The controller's collaborators: the object service, the access report and the access-review gate.
 	 *
-	 * @var ObjectOperationsInterface
+	 * @var ObjectPermissionsControllerServices
 	 */
-	private readonly ObjectOperationsInterface $objectService;
-
-	/**
-	 * Assembles the answer.
-	 *
-	 * @var ObjectAccessReportInterface
-	 */
-	private readonly ObjectAccessReportInterface $report;
-
-	/**
-	 * Resolves the object and decides who may ask.
-	 *
-	 * @var AccessReviewGateInterface
-	 */
-	private readonly AccessReviewGateInterface $gate;
+	private readonly ObjectPermissionsControllerServices $services;
 
 	/**
 	 * Constructor.
@@ -102,9 +85,7 @@ class ObjectPermissionsController extends Controller {
 		ObjectPermissionsControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->objectService = $services->objectService;
-		$this->report = $services->report;
-		$this->gate = $services->gate;
+		$this->services = $services;
 		$this->logger = $services->logger;
 	}//end __construct()
 
@@ -216,7 +197,7 @@ class ObjectPermissionsController extends Controller {
 		}
 
 		try {
-			return new JSONResponse($this->report->historyFor(object: $object, moment: $at));
+			return new JSONResponse($this->services->report->historyFor(object: $object, moment: $at));
 		} catch (\Throwable $e) {
 			// An unreadable trail is reported as unreadable. Answering "no
 			// changes" would be the same shape as "nothing ever changed", which
@@ -255,9 +236,9 @@ class ObjectPermissionsController extends Controller {
 	 * @return array The access set.
 	 */
 	private function accessSetOf(ObjectEntity $object): array {
-		return $this->report->setFor(
+		return $this->services->report->setFor(
 			object: $object,
-			table: new RegisterSchemaRef(register: $this->objectService->getRegister(), schema: $this->objectService->getSchema())
+			table: new RegisterSchemaRef(register: $this->services->objectService->getRegister(), schema: $this->services->objectService->getSchema())
 		);
 	}//end accessSetOf()
 
@@ -288,7 +269,7 @@ class ObjectPermissionsController extends Controller {
 	 * @return JSONResponse|null The refusal, or null when the caller may ask.
 	 */
 	private function requireAccessReview(ObjectEntity $object): ?JSONResponse {
-		if ($this->gate->mayReviewAccess(object: $object) === true) {
+		if ($this->services->gate->mayReviewAccess(object: $object) === true) {
 			return null;
 		}
 
@@ -310,6 +291,6 @@ class ObjectPermissionsController extends Controller {
 	 * @return ObjectEntity|JSONResponse The object, or the refusal.
 	 */
 	private function resolveObject(ObjectRef $ref): ObjectEntity|JSONResponse {
-		return ($this->gate->resolve(ref: $ref) ?? HiddenObjectAnswer::notFound());
+		return ($this->services->gate->resolve(ref: $ref) ?? HiddenObjectAnswer::notFound());
 	}//end resolveObject()
 }//end class
