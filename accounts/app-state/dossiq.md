@@ -410,6 +410,7 @@
 - Next PHP candidates (3+ params or complex, not in #10120): CaseDeadlineMirror::followInstance/followIncoming/write, CaseTypeListColumns::setShown (3 params), RepointFieldInspectionTemplates::repointAll (3 params), PortalStarts::action, DisclosureSources::ask, StatusTypeUniqueNameListener::inspect, ApplicantTermNoteListener::translations, ExternalInspectionRunController::assign, TermijnController::create, FileRestrictionAdmitListener::handle (needs a typed event first), DocumentJoinHomingListener::homeRecordWithNewFile. Check open PRs' files first (gh api pulls/<n>/files).
 
 ## cov claims
+- 2026-12-20T23:42Z dd-2 cov-dossiq-n-z: n-z uncovered siblings and @spec-anchored requirements (method of cov-dossiq-a-m 23:41Z note)
 - 2026-12-20T21:05Z cb-5 cov-dossiq-a-m: starting (specs to be listed)
 - 2026-12-20T19:35Z cc-8 cov-dossiq-a-m: case-search-via-or-unified-search, case-page, dossiq-app-scaffold, dossiq-sociaal-domein-wmo, besluitvorming-workflow
 
