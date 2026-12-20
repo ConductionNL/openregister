@@ -63,8 +63,6 @@ use ReflectionMethod;
  * and `notCompared[].fileId|reason`. Every consumer requires OpenRegister.
  *
  * @covers \OCA\OpenRegister\Search\Controller\DuplicateController
- * @covers \OCA\OpenRegister\Search\Controller\Support\DuplicateRequestParams
- * @covers \OCA\OpenRegister\Search\Controller\Support\DuplicatePairChecks
  * @uses   \OCA\OpenRegister\Search\Controller\Support\DuplicateControllerServices
  * @uses   \OCA\OpenRegister\Controller\Support\ControllerSession
  * @uses   \OCA\OpenRegister\Search\Service\Quality\NearDuplicateScope

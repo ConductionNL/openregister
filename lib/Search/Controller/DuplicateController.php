@@ -41,13 +41,13 @@ use OCA\OpenRegister\Search\Service\Quality\ReviewedPair;
 use OCA\OpenRegister\Search\Service\Quality\PairDismissal;
 use OCA\OpenRegister\Search\Service\Quality\DedupRun;
 use OCA\OpenRegister\Search\Service\Quality\NearDuplicateScope;
+use OCA\OpenRegister\Service\WriteCause;
 use OCA\OpenRegister\Search\Controller\Support\DuplicateControllerServices;
-use OCA\OpenRegister\Search\Controller\Support\DuplicatePairChecks;
-use OCA\OpenRegister\Search\Controller\Support\DuplicateRequestParams;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use OCP\IUser;
 use InvalidArgumentException;
 use RuntimeException;
 use Throwable;
@@ -82,20 +82,6 @@ class DuplicateController extends Controller {
 	private readonly ControllerSession $session;
 
 	/**
-	 * The group test and the pair fingerprint behind a dismissal.
-	 *
-	 * @var DuplicatePairChecks
-	 */
-	private readonly DuplicatePairChecks $pairChecks;
-
-	/**
-	 * Reads the candidate, the cut-off and the list parameters off the request.
-	 *
-	 * @var DuplicateRequestParams
-	 */
-	private readonly DuplicateRequestParams $params;
-
-	/**
 	 * The readable files of a near-duplicate scope; null when not wired.
 	 *
 	 * @var NearDuplicateScope|null
@@ -116,12 +102,6 @@ class DuplicateController extends Controller {
 		$this->objectService = $services->objectService;
 		$this->session       = $services->session;
 		$this->nearDuplicates = $services->nearDuplicates;
-		$this->pairChecks     = new DuplicatePairChecks(
-			objectService: $services->objectService,
-			duplicates: $services->duplicates,
-			groupManager: $services->session->groupManager
-		);
-		$this->params         = new DuplicateRequestParams(request: $request);
 	}//end __construct()
 
 	/**
@@ -142,7 +122,7 @@ class DuplicateController extends Controller {
 	 * @spec openspec/changes/mdm-surface-api/tasks.md#task-2
 	 */
 	public function index(string $register, string $schema): JSONResponse {
-		$threshold = $this->params->threshold(key: 'threshold');
+		$threshold = $this->thresholdFromRequest(key: 'threshold');
 
 		try {
 			$pairs = $this->duplicates->findDuplicates(
@@ -231,12 +211,12 @@ class DuplicateController extends Controller {
 	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-candidate-can-be-checked-against-the-stored-objects-before-it-is-saved
 	 */
 	public function check(string $register, string $schema): JSONResponse {
-		$threshold = $this->params->threshold(key: '_threshold');
+		$threshold = $this->thresholdFromRequest(key: '_threshold');
 
 		try {
 			$matches = $this->duplicates->checkCandidate(
 				request: new DedupRun(register: $register, schema: $schema, threshold: $threshold),
-				candidate: $this->params->candidate()
+				candidate: $this->candidateFromRequest()
 			);
 		} catch (NotAuthorizedException | RuntimeException $e) {
 			return $this->lookupRefusal(error: $e);
@@ -266,7 +246,67 @@ class DuplicateController extends Controller {
 		);
 	}//end matchesResponse()
 
+	/**
+	 * The posted body, with the routing keys and every control removed.
+	 *
+	 * The cut-off is `_threshold`, not `threshold`, on purpose. A schema is
+	 * free to declare a property called `threshold`, a permit register
+	 * plausibly does, and a control sharing that name would silently drop the
+	 * candidate's own value out of the comparison: the exact class of quiet
+	 * wrong answer this endpoint exists to avoid. The underscore prefix is
+	 * already the API's reserved namespace (`_extend`, `_ids`, `_watching`,
+	 * `_unread`, `_dedupOverride`), so nothing that starts with one can be a
+	 * property.
+	 *
+	 * @return array<string, mixed> The candidate body.
+	 *
+	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-candidate-can-be-checked-against-the-stored-objects-before-it-is-saved
+	 */
+	private function candidateFromRequest(): array {
+		$candidate = $this->request->getParams();
 
+		foreach (['register', 'schema', '_route', '@self', 'id'] as $reserved) {
+			unset($candidate[$reserved]);
+		}
+
+		foreach (array_keys($candidate) as $key) {
+			if (is_string($key) === true && str_starts_with($key, '_') === true) {
+				unset($candidate[$key]);
+			}
+		}
+
+		return $candidate;
+	}//end candidateFromRequest()
+
+	/**
+	 * A caller-supplied score cut-off, or null to use the schema's.
+	 *
+	 * One definition for both entry points. The listing spells the parameter
+	 * `threshold` and the check spells it `_threshold`, because the check's
+	 * body IS candidate data and a schema may legitimately declare a property
+	 * called `threshold`; what they must not differ on is how the value is
+	 * read, which is why the spelling is a parameter here and the parsing is
+	 * not duplicated.
+	 *
+	 * Anything that is not a number is ignored rather than refused: a stray
+	 * cut-off is not worth failing a read over, and falling back to the
+	 * schema's own threshold is the answer the caller would have got by not
+	 * sending one.
+	 *
+	 * @param string $key The request parameter to read.
+	 *
+	 * @return float|null The cut-off, or null when none was usably supplied.
+	 *
+	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-candidate-can-be-checked-against-the-stored-objects-before-it-is-saved
+	 */
+	private function thresholdFromRequest(string $key): ?float {
+		$value = $this->request->getParam($key);
+		if ($value === null || (string)$value === '' || is_numeric($value) === false) {
+			return null;
+		}
+
+		return (float)$value;
+	}//end thresholdFromRequest()
 
 	/**
 	 * Record that two objects were reviewed and are NOT the same, so the
@@ -354,7 +394,7 @@ class DuplicateController extends Controller {
 	 * @return JSONResponse The stored dismissal, or 404 when either object cannot be read.
 	 */
 	private function storeDismissal(ReviewedPair $pair, string $reason): JSONResponse {
-		$fingerprint = $this->pairChecks->fingerprintOf(pair: $pair);
+		$fingerprint = $this->fingerprintOf(pair: $pair);
 		if ($fingerprint === null) {
 			return new JSONResponse(
 				['error' => 'One of the objects could not be read.'],
@@ -480,7 +520,7 @@ class DuplicateController extends Controller {
 			return false;
 		}
 
-		return $this->pairChecks->isInAnyGroup(user: $user, groups: $groups);
+		return $this->isInAnyGroup(user: $user, groups: $groups);
 	}//end mayDismiss()
 
 	/**
@@ -501,7 +541,57 @@ class DuplicateController extends Controller {
 		return $groups;
 	}//end dismissGroups()
 
+	/**
+	 * Whether the user is in one of the named groups; names that are not a non-empty string are skipped.
+	 *
+	 * @param IUser        $user   The signed-in user.
+	 * @param array<mixed> $groups The declared group names.
+	 *
+	 * @return bool True at the first group the user is in.
+	 */
+	private function isInAnyGroup(IUser $user, array $groups): bool {
+		foreach ($groups as $group) {
+			if (is_string($group) === false || $group === '') {
+				continue;
+			}
 
+			if ($this->session->groupManager->isInGroup($user->getUID(), $group) === true) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end isInAnyGroup()
+
+	/**
+	 * The fingerprint of the pair being dismissed, computed by the SAME
+	 * function the scorer will later compare against.
+	 *
+	 * @param ReviewedPair $pair The two uuids and the register and schema references.
+	 *
+	 * @return string|null The fingerprint, or null when either object cannot be read.
+	 *
+	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-reviewed-pair-is-recorded-as-not-a-duplicate-and-stops-being-offered-req-dmd-003
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 */
+	private function fingerprintOf(ReviewedPair $pair): ?string {
+		try {
+			$a = WriteCause::asLookup(fn () => $this->objectService->find(id: $pair->first));
+			$b = WriteCause::asLookup(fn () => $this->objectService->find(id: $pair->second));
+		} catch (Throwable $e) {
+			return null;
+		}
+
+		if ($a === null || $b === null) {
+			return null;
+		}
+
+		return $this->duplicates->pairFingerprint(
+			payloads: [($a->getObject() ?? []), ($b->getObject() ?? [])],
+			rules: $this->duplicates->effectiveRules(register: $pair->registerSlug, schema: $pair->schemaSlug)
+		);
+	}//end fingerprintOf()
 
 	/**
 	 * Groups of near-identical files by their text, within one scope.
@@ -564,15 +654,99 @@ class DuplicateController extends Controller {
 	 */
 	private function textGroupsFromRequest(): array {
 		$fileIds = $this->nearDuplicates?->readableFileIds(
-			objectIds: $this->params->listParam(key: 'objectIds', ints: false),
-			folderId: $this->params->folderId(),
-			fileIds: $this->params->listParam(key: 'fileIds', ints: true)
+			objectIds: $this->listParam(key: 'objectIds', ints: false),
+			folderId: $this->folderIdParam(),
+			fileIds: $this->listParam(key: 'fileIds', ints: true)
 		) ?? [];
 
-		return $this->duplicates->findTextGroups(fileIds: $fileIds, threshold: $this->params->threshold(key: 'threshold'));
+		return $this->duplicates->findTextGroups(fileIds: $fileIds, threshold: $this->thresholdFromRequest(key: 'threshold'));
 	}//end textGroupsFromRequest()
 
+	/**
+	 * A list request parameter, given as `key[]=a&key[]=b` or as `key=a,b`.
+	 *
+	 * @param string $key  The parameter.
+	 * @param bool   $ints Whether the values are file ids: a value that is not a positive integer is refused.
+	 *
+	 * @return ($ints is true ? list<int> : list<string>) The values, without empties.
+	 *
+	 * @throws InvalidArgumentException When a file id is not a positive integer.
+	 */
+	private function listParam(string $key, bool $ints): array {
+		$values = [];
+		foreach ($this->rawListParam(key: $key) as $value) {
+			if (is_scalar($value) === false || trim((string)$value) === '') {
+				continue;
+			}
 
+			$value = trim((string)$value);
+			if ($ints === true) {
+				$value = $this->fileIdValue(key: $key, value: $value);
+			}
 
+			$values[] = $value;
+		}
 
+		return $values;
+	}//end listParam()
+
+	/**
+	 * A list request parameter as given: an array, or a comma-separated string split on its commas.
+	 *
+	 * @param string $key The parameter.
+	 *
+	 * @return array<mixed> The raw values.
+	 *
+	 * @throws InvalidArgumentException When the parameter is neither a list nor a string.
+	 */
+	private function rawListParam(string $key): array {
+		$raw = $this->request->getParam($key, []);
+		if (is_string($raw) === true) {
+			$raw = explode(',', $raw);
+		}
+
+		if (is_array($raw) === false) {
+			throw new InvalidArgumentException($key.' must be a list');
+		}
+
+		return $raw;
+	}//end rawListParam()
+
+	/**
+	 * One trimmed list value read as a file id.
+	 *
+	 * @param string $key   The parameter, for the error message.
+	 * @param string $value The trimmed, non-empty value.
+	 *
+	 * @return int The file id.
+	 *
+	 * @throws InvalidArgumentException When the value is not a positive integer.
+	 */
+	private function fileIdValue(string $key, string $value): int {
+		if (ctype_digit($value) === false || (int)$value <= 0) {
+			throw new InvalidArgumentException($key.' must hold file ids');
+		}
+
+		return (int)$value;
+	}//end fileIdValue()
+
+	/**
+	 * The `folderId` request parameter, or null when it is absent.
+	 *
+	 * @return int|null The folder id.
+	 *
+	 * @throws InvalidArgumentException When it is not a positive integer.
+	 */
+	private function folderIdParam(): ?int {
+		$raw = $this->request->getParam('folderId');
+		if ($raw === null || (is_string($raw) === true && trim($raw) === '')) {
+			return null;
+		}
+
+		if (is_scalar($raw) === false || ctype_digit(trim((string)$raw)) === false || (int)$raw <= 0) {
+			throw new InvalidArgumentException('folderId must be a folder id');
+		}
+
+		return (int)$raw;
+	}//end folderIdParam()
 }//end class

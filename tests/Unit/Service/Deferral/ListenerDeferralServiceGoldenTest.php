@@ -44,6 +44,7 @@ require_once __DIR__ . '/../../../Support/ShutdownFunctionSpy.php';
  * fixtures/listener-deferral-service-golden.json; set UPDATE_GOLDEN=1 to rewrite it.
  *
  * @covers \OCA\OpenRegister\Service\Deferral\ListenerDeferralService
+ * @uses \OCA\OpenRegister\Service\Deferral\DeferredEntryFitter
  * @uses \OCA\OpenRegister\Db\Organisation
  * @uses \OCA\OpenRegister\Service\Deferral\DeferralOptions
  * @uses \OCA\OpenRegister\Service\Deferral\DeferralQueueServices

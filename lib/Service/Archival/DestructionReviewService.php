@@ -314,7 +314,7 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 		$index = $this->indexOf(listData: $listData, entryUuid: $entryUuid);
 		$this->guardReviewer(entry: $listData['objects'][$index], reviewer: $reviewer);
 
-		$moment = ($this->clock?->now() ?? new DateTimeImmutable())->format('c');
+		$moment = $this->now()->format('c');
 		$decision = ['entry' => $entryUuid, 'answer' => $given->answer, 'reviewer' => $reviewer, 'decidedAt' => $moment, 'reason' => $given->reason];
 		$listData['objects'][$index] = $this->decidedEntry(entry: $listData['objects'][$index], decision: $decision);
 		$decision = $this->withAnswerFacts(decision: $decision, given: $answer);
@@ -338,6 +338,19 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 	public function reviewerAnswer(string $answer, string $reason, ?string $newDate, ?string $reviewer): ReviewerAnswer {
 		return new ReviewerAnswer(answer: $answer, reason: $reason, newDate: $newDate, reviewer: $reviewer);
 	}//end reviewerAnswer()
+
+	/**
+	 * The current moment, from the injected clock when there is one.
+	 *
+	 * @return DateTimeInterface Now.
+	 */
+	private function now(): DateTimeInterface {
+		if ($this->clock === null) {
+			return new DateTimeImmutable();
+		}
+
+		return $this->clock->now();
+	}//end now()
 
 	/**
 	 * An entry, stamped with the answer it was given.

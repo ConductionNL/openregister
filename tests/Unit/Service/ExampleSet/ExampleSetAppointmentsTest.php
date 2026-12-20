@@ -20,7 +20,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppointments
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetIcs
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineKinds
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstaller
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemover

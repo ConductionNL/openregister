@@ -491,15 +491,28 @@ class RetentionController extends Controller {
 			// A missing object throws DoesNotExistException from find(); handleApiException answers 404.
 			$object = $this->objectMapper->find($objectId, null, null, false, false, false);
 
-			$this->retentionService->placeHold($object, new HoldOrder(reason: $reason, ownerKey: $this->ownerKeyParam()));
-			$this->saveHoldChange(object: $object, event: ['action' => 'archival.legal_hold_placed', 'context' => ['reason' => $reason]]);
-			$legalHold = ($object->getRetention()['legalHold'] ?? null);
+			$legalHold = $this->placeHoldOn(object: $object, reason: $reason);
 
 			return new JSONResponse(['status' => 'legal_hold_placed', 'objectId' => $objectId, 'legalHold' => $legalHold]);
 		} catch (Exception $e) {
 			return $this->handleApiException(e: $e, context: 'Legal hold placement failed');
 		}//end try
 	}//end placeLegalHold()
+
+	/**
+	 * Place a legal hold on an object, persist it and record it in the audit trail.
+	 *
+	 * @param ObjectEntity $object The object to hold
+	 * @param mixed        $reason The reason for the hold
+	 *
+	 * @return mixed The legal hold as the object now records it
+	 */
+	private function placeHoldOn(ObjectEntity $object, mixed $reason): mixed {
+		$this->retentionService->placeHold($object, new HoldOrder(reason: $reason, ownerKey: $this->ownerKeyParam()));
+		$this->saveHoldChange(object: $object, event: ['action' => 'archival.legal_hold_placed', 'context' => ['reason' => $reason]]);
+
+		return $object->getRetention()['legalHold'] ?? null;
+	}//end placeHoldOn()
 
 	/**
 	 * Release a legal hold on an object.

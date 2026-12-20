@@ -42,6 +42,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Service\Task\ApprovalPositionForm;
 use OCA\OpenRegister\Service\Task\ApprovingOutcomeSet;
 use OCA\OpenRegister\Service\Task\ChangeGateDeclaration;
 use OCP\EventDispatcher\Event;
@@ -86,13 +87,6 @@ class ApprovalChainAnnotationInstaller implements IEventListener {
 	private const TEMPLATE_ID_NS = 'or-approval-template';
 
 	/**
-	 * Compiles a chain's `approvers` into ordered positions.
-	 *
-	 * @var ApprovalPositionsCompiler
-	 */
-	private readonly ApprovalPositionsCompiler $positions;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param LoggerInterface $logger Logger for compile diagnostics.
@@ -100,7 +94,6 @@ class ApprovalChainAnnotationInstaller implements IEventListener {
 	public function __construct(
 		private readonly LoggerInterface $logger,
 	) {
-		$this->positions = new ApprovalPositionsCompiler();
 	}//end __construct()
 
 	/**
@@ -146,6 +139,7 @@ class ApprovalChainAnnotationInstaller implements IEventListener {
 			}
 		}
 	}//end warnUnusableChains()
+
 
 	/**
 	 * The schema a create or update event saved.
@@ -235,6 +229,7 @@ class ApprovalChainAnnotationInstaller implements IEventListener {
 		return $this->withApprovingOutcomes(template: $template, spec: $spec);
 	}//end compile()
 
+
 	/**
 	 * One declared chain of a saved schema.
 	 *
@@ -266,7 +261,7 @@ class ApprovalChainAnnotationInstaller implements IEventListener {
 	 * @return array<string, mixed>|null The rules and positions, or null when the chain has no usable approver or an unknown tiers mode.
 	 */
 	private function templateBody(array $spec, string $chainKey, int $schemaId): ?array {
-		$positions = $this->positions->compile(approvers: (array)($spec['approvers'] ?? []), schemaId: $schemaId);
+		$positions = $this->compilePositions(approvers: (array)($spec['approvers'] ?? []), schemaId: $schemaId);
 		if ($positions === []) {
 			return null;
 		}
@@ -417,6 +412,62 @@ class ApprovalChainAnnotationInstaller implements IEventListener {
 	}//end withApprovingOutcomes()
 
 	/**
+	 * One ordered position per usable `approvers` entry.
+	 *
+	 * @param array<int, mixed> $approvers The declared approver tiers.
+	 * @param int               $schemaId  The owning schema id, the subject of a position's form.
+	 *
+	 * @return array<int, array<string, mixed>> The ordered positions.
+	 *
+	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
+	 */
+	private function compilePositions(array $approvers, int $schemaId): array {
+		$positions = [];
+		foreach ($approvers as $tier) {
+			$position = $this->position(tier: $tier, order: (count($positions) + 1), schemaId: $schemaId);
+			if ($position !== null) {
+				$positions[] = $position;
+			}
+		}
+
+		return $positions;
+	}//end compilePositions()
+
+
+	/**
+	 * One position from a declared approver tier.
+	 *
+	 * @param mixed $tier     The declared tier.
+	 * @param int   $order    The position's place in the chain.
+	 * @param int   $schemaId The owning schema id, the subject of a position's form.
+	 *
+	 * @return array<string, mixed>|null The position, or null when the tier is not an array or names no role.
+	 */
+	private function position(mixed $tier, int $order, int $schemaId): ?array {
+		if (is_array($tier) === false) {
+			return null;
+		}
+
+		$role = trim((string)($tier['role'] ?? ''));
+		if ($role === '') {
+			return null;
+		}
+
+		$position = [
+			'order' => $order,
+			'role' => $role,
+		];
+
+		$position = $this->withCarriedFields(position: $position, tier: $tier);
+		$form     = ApprovalPositionForm::record(declared: ($tier['form'] ?? null), schemaId: $schemaId);
+		if ($form !== null) {
+			$position['form'] = $form;
+		}
+
+		return $position;
+	}//end position()
+
+	/**
 	 * The template version: 1 for a chain without forms, else one per distinct set of forms.
 	 *
 	 * The template is a pure function of the declaration, and a position's
@@ -445,6 +496,25 @@ class ApprovalChainAnnotationInstaller implements IEventListener {
 		// above 1 so it never equals the form-less version.
 		return ((crc32((string)json_encode($forms)) & 0x3FFFFFFF) + (self::TEMPLATE_VERSION + 1));
 	}//end templateVersionOf()
+
+
+	/**
+	 * Carry the tier's threshold and status fields onto its position, when declared.
+	 *
+	 * @param array<string, mixed> $position The position.
+	 * @param array<string, mixed> $tier     The declared tier.
+	 *
+	 * @return array<string, mixed> The position.
+	 */
+	private function withCarriedFields(array $position, array $tier): array {
+		foreach (['min', 'minAmount', 'statusOnApprove', 'statusOnReject'] as $carry) {
+			if (array_key_exists($carry, $tier) === true) {
+				$position[$carry] = $tier[$carry];
+			}
+		}
+
+		return $position;
+	}//end withCarriedFields()
 
 	/**
 	 * The deterministic template id for a (schema, chain key) pair.

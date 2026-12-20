@@ -104,20 +104,12 @@ class DepartmentMatrixCompiler {
 	private readonly MatrixRowWhere $where;
 
 	/**
-	 * Reads the values a matrix row applies to.
-	 *
-	 * @var MatrixRowValues
-	 */
-	private readonly MatrixRowValues $rowValues;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param MatrixRowWhere|null $where           Reads a row's `where`; a fresh one when null.
 	 * @param array<int, string>  $declaredActions The actions the schema declares itself, which a row may grant too.
 	 */
 	public function __construct(?MatrixRowWhere $where = null, private readonly array $declaredActions = []) {
-		$this->rowValues = new MatrixRowValues();
 		$this->where = ($where ?? new MatrixRowWhere());
 	}//end __construct()
 
@@ -287,7 +279,7 @@ class DepartmentMatrixCompiler {
 			return null;
 		}
 
-		$values = $this->rowValues->of(row: $row, ownValues: $run->caller->ownValues);
+		$values = $this->valuesOf(row: $row, ownValues: $run->caller->ownValues);
 		if (empty($values) === true) {
 			// 🔴 DROPPED WHOLE. See the class docblock: an empty `$in` is
 			// dropped by the SQL builder and the rule becomes an
@@ -458,6 +450,53 @@ class DepartmentMatrixCompiler {
 
 		return self::HANDLE_FALLBACK;
 	}//end resolveAction()
+
+	/**
+	 * The values one row applies to.
+	 *
+	 * @param array<string, mixed> $row The row.
+	 * @param string[] $ownValues The caller's own values.
+	 *
+	 * @return string[] The values.
+	 */
+	private function valuesOf(array $row, array $ownValues): array {
+		$values = [];
+		foreach ($this->declaredValues(row: $row) as $value) {
+			$value = trim((string)$value);
+			if ($value === '') {
+				continue;
+			}
+
+			if ($value === self::SELF) {
+				$values = array_merge($values, $ownValues);
+				continue;
+			}
+
+			$values[] = $value;
+		}
+
+		return array_values(array_unique($values));
+	}//end valuesOf()
+
+	/**
+	 * The values a row declares under `value` (preferred) or `values`, as a list.
+	 *
+	 * @param array $row The row.
+	 *
+	 * @return array<int, mixed> The declared values, empty when none are readable.
+	 */
+	private function declaredValues(array $row): array {
+		$declared = ($row['value'] ?? ($row['values'] ?? null));
+		if (is_string($declared) === true) {
+			return [$declared];
+		}
+
+		if (is_array($declared) === false) {
+			return [];
+		}
+
+		return $declared;
+	}//end declaredValues()
 
 	/**
 	 * The actions one row grants, resolved.
