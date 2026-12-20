@@ -123,7 +123,7 @@ class RelationHandlerDraftTest extends TestCase {
 	 */
 	public function testSomebodyElsesDraftIsLeftOut(): void {
 		$this->assertSame(['done-1'], $this->uses(caller: 'bob', isAdmin: false));
-		$this->assertSame(['done-1'], AnonymousEvaluationContext::run(fn (): array => $this->uses(caller: null, isAdmin: false)));
+		$this->assertSame(['done-1'], (new AnonymousEvaluationContext())->run(fn (): array => $this->uses(caller: null, isAdmin: false)));
 	}//end testSomebodyElsesDraftIsLeftOut()
 
 	/**

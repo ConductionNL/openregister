@@ -271,6 +271,7 @@ final class ContractBindings {
 		RedactionPolicy\RedactionProfileSourceInterface::class => RedactionPolicy\ObjectTermRuleSource::class,
 		\OCA\OpenRegister\Kernel\Contracts\RedactionProfileApplierInterface::class => \OCA\OpenRegister\Service\RedactionPolicy\ProfileApplier::class,
 		\OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface::class => \OCA\OpenRegister\Service\SystemOperationContext::class,
+		\OCA\OpenRegister\Kernel\Contracts\AnonymousEvaluationContextInterface::class => \OCA\OpenRegister\Service\AnonymousEvaluationContext::class,
 	];
 
 	/**

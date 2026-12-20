@@ -95,14 +95,14 @@ class ObjectServiceRunForOrganisationTest extends TestCase {
 			'org-a',
 			fn (): array => [
 				OrganisationContext::current(),
-				AnonymousEvaluationContext::isActive(),
+				(new AnonymousEvaluationContext())->isActive(),
 				$this->current,
 			]
 		);
 
 		$this->assertSame(['org-a', true, null], $seen);
 		$this->assertFalse(OrganisationContext::isActive());
-		$this->assertFalse(AnonymousEvaluationContext::isActive());
+		$this->assertFalse((new AnonymousEvaluationContext())->isActive());
 		$this->assertSame('admin', $this->current?->getUID(), 'the session user is back afterwards');
 	}//end testTheCallableActsForTheOrganisationAsAnAnonymousCaller()
 

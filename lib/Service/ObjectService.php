@@ -821,8 +821,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec openspec/specs/rbac-scopes/spec.md
      *
-     * @SuppressWarnings(PHPMD.StaticAccess) AnonymousEvaluationContext is a request-wide nesting depth, shared by design. Nextcloud offers
-     * incognito mode only through OC_User; there is no public API for it.
+     * @SuppressWarnings(PHPMD.StaticAccess) Nextcloud offers incognito mode only through OC_User; there is no
+     * public API for it.
      */
     #[\Override]
     public function runAsAnonymous(callable $operation)
@@ -856,18 +856,16 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @param callable $operation The operation to execute.
      *
      * @return mixed Whatever the callable returns.
-     *
-     * @SuppressWarnings(PHPMD.StaticAccess) AnonymousEvaluationContext is a request-wide nesting depth, shared by design.
      */
     private function runWithoutTokenGrant(callable $operation): mixed
     {
         $grantSource = ($this->caller->tokenGrantSource ?? null);
         if ($grantSource === null) {
-            return AnonymousEvaluationContext::run($operation);
+            return (new AnonymousEvaluationContext())->run($operation);
         }
 
         return $grantSource->runWithoutGrant(
-            static fn () => AnonymousEvaluationContext::run($operation)
+            static fn () => (new AnonymousEvaluationContext())->run($operation)
         );
     }//end runWithoutTokenGrant()
 

@@ -557,9 +557,6 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 	 *
 	 * @return bool True when the org filter should be bypassed.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) AnonymousEvaluationContext is an ambient-context
-	 *   marker; a static read is the whole point of it (WOO-578).
-	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function isSystemContext(?\OCP\IUser $user): bool {
@@ -588,7 +585,7 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 
 		// A forced-anonymous evaluation (WOO-578) has no user on purpose; it is
 		// the one CLI case that is a caller, not the system.
-		return \OCA\OpenRegister\Service\AnonymousEvaluationContext::isActive() === false;
+		return (new \OCA\OpenRegister\Service\AnonymousEvaluationContext())->isActive() === false;
 	}//end isSystemCaller()
 
 	/**

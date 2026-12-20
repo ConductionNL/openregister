@@ -487,7 +487,7 @@ class OrganisationContextTenancyTest extends TestCase {
 	 * @return void
 	 */
 	public function testOutsideAContextAPublicRuleReadsEveryOrganisation(): void {
-		$rows = AnonymousEvaluationContext::run(fn (): array => $this->unionRows(schema: $this->schema(read: ['public']), query: []));
+		$rows = (new AnonymousEvaluationContext())->run(fn (): array => $this->unionRows(schema: $this->schema(read: ['public']), query: []));
 
 		$this->assertContains('other-plain', $rows);
 	}//end testOutsideAContextAPublicRuleReadsEveryOrganisation()
@@ -511,7 +511,7 @@ class OrganisationContextTenancyTest extends TestCase {
 		}
 
 		if ($anonymous === true) {
-			return OrganisationContext::run('org-home', static fn () => AnonymousEvaluationContext::run($read));
+			return OrganisationContext::run('org-home', static fn () => (new AnonymousEvaluationContext())->run($read));
 		}
 
 		return OrganisationContext::run('org-home', $read);

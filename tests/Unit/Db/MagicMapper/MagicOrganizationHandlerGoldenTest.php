@@ -228,7 +228,7 @@ class MagicOrganizationHandlerGoldenTest extends TestCase {
 	private function inContexts(array $call, callable $read): mixed {
 		if (($call['anonymous'] ?? false) === true) {
 			$inner = $read;
-			$read = static fn () => AnonymousEvaluationContext::run($inner);
+			$read = static fn () => (new AnonymousEvaluationContext())->run($inner);
 		}
 
 		if (isset($call['context']) === true) {

@@ -3113,12 +3113,10 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 	 *
 	 * @return bool True when the caller is the system.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) Both contexts are ambient static markers by design.
-	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function isTrustedSystemCaller(?IUser $user): bool {
-		if ($user !== null || AnonymousEvaluationContext::isActive() === true) {
+		if ($user !== null || (new AnonymousEvaluationContext())->isActive() === true) {
 			return false;
 		}
 

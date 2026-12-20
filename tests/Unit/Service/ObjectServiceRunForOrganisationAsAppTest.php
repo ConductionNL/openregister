@@ -101,7 +101,7 @@ class ObjectServiceRunForOrganisationAsAppTest extends TestCase {
 			fn (): array => [
 				AppPrincipalContext::principal(),
 				OrganisationContext::current(),
-				AnonymousEvaluationContext::isActive(),
+				(new AnonymousEvaluationContext())->isActive(),
 				(new SystemOperationContext())->isActive(),
 				$this->current,
 			]
@@ -110,7 +110,7 @@ class ObjectServiceRunForOrganisationAsAppTest extends TestCase {
 		$this->assertSame(['app:portaliq', 'org-a', true, false, null], $seen);
 		$this->assertNull(AppPrincipalContext::current());
 		$this->assertFalse(OrganisationContext::isActive());
-		$this->assertFalse(AnonymousEvaluationContext::isActive());
+		$this->assertFalse((new AnonymousEvaluationContext())->isActive());
 		$this->assertSame('admin', $this->current?->getUID(), 'the session user is back afterwards');
 	}//end testTheCallableActsForTheOrganisationAsTheAppWithoutAUser()
 

@@ -9,7 +9,7 @@
  * decision: the organisation filter, the `$organisation` token in read rules,
  * and the organisation stamped on new objects.
  *
- * Like SystemOperationContext and AnonymousEvaluationContext it is a static
+ * Like SystemOperationContext and AnonymousEvaluationContext it is a request-wide
  * scope with no request-side representation: only PHP code can open it, never
  * a query parameter or header. Apps open it through
  * {@see \OCA\OpenRegister\Service\ObjectService::runForOrganisation()}, which
