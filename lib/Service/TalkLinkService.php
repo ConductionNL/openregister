@@ -691,23 +691,12 @@ class TalkLinkService implements TalkLinkServiceInterface {
 			return null;
 		}
 
-		return $this->arrayOrNull(value: $rooms);
-	}//end roomsForUser()
-
-	/**
-	 * The value when it is an array, else null.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return array|null
-	 */
-	private function arrayOrNull(mixed $value): ?array {
-		if (is_array($value) === false) {
+		if (is_array($rooms) === false) {
 			return null;
 		}
 
-		return $value;
-	}//end arrayOrNull()
+		return $rooms;
+	}//end roomsForUser()
 
 	/**
 	 * Whether a link row's cache is older than {@see self::STALE_AFTER}.
