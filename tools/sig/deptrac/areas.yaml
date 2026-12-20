@@ -1966,6 +1966,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/DeferredFileAccessRegistrar[.]php$'
         - type: directory
+          value: 'lib/Service/Object/DeferredSearchTrails[.]php$'
+        - type: directory
           value: 'lib/Service/Object/DeleteCaller[.]php$'
         - type: directory
           value: 'lib/Service/Object/DeleteObject[.]php$'
@@ -6377,6 +6379,8 @@ deptrac:
           value: 'lib/Controller/Support/ContactsControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ContactsDomain[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/ContactsInput[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ContactsPlatform[.]php$'
         - type: directory
