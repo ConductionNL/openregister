@@ -220,6 +220,25 @@ class EscalationLadderServiceTest extends TestCase {
 		self::assertNull($this->ladder->nextRungAt(timeline: new RungTimeline(rungs: $rungs, fireAt: $fireAt, firedKeys: array_column($rungs, 'key'), calendar: $this->calendar)));
 	}//end testDueRungsFireEveryPassedRungInLadderOrderOnceEach()
 
+	/**
+	 * A deadline moved two days later after the 7-day rung fired: the 7-day rung
+	 * does not fire again, and the 2-day rung fires on its new date, not the old one.
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#scenario-a-7-day-warning-already-sent-is-not-repeated
+	 */
+	public function testAMovedDeadlineDoesNotRepeatAFiredRungAndMovesTheNextOne(): void {
+		$rungs = $this->ladder->resolveLadder(timer: $this->timer())['rungs'];
+		$fired = ['preBreach:14:calendarDays', 'preBreach:7:calendarDays'];
+		$moved = new RungTimeline(rungs: $rungs, fireAt: $this->at('2026-09-22 12:00'), firedKeys: $fired, calendar: $this->calendar);
+
+		// The old 2-day date (18 Sep) has passed, but under the new deadline nothing is due yet.
+		self::assertSame([], $this->ladder->dueRungs(timeline: $moved, now: $this->at('2026-09-18 12:00')));
+
+		$due = $this->ladder->dueRungs(timeline: $moved, now: $this->at('2026-09-20 12:00'));
+		self::assertSame(['preBreach:2:calendarDays'], array_map(static fn (array $entry): string => $entry['rung']['key'], $due));
+		self::assertSame('2026-09-20 12:00', $due[0]['at']->format('Y-m-d H:i'));
+	}//end testAMovedDeadlineDoesNotRepeatAFiredRungAndMovesTheNextOne()
+
 	public function testHandlerResolvesToTheAssigneeUserOrGroup(): void {
 		$rung = $this->ladder->resolveLadder(timer: $this->timer())['rungs'][1];
 

@@ -362,6 +362,7 @@ ladder SHALL be data that an administrator can edit, not a compiled-in constant.
 - **GIVEN** a timer whose 7-day rung fired yesterday
 - **WHEN** the sweep runs again today, still more than 2 days from the deadline
 - **THEN** no escalation MUST be raised
+- @e2e exclude a timer sweep with no screen of its own; asserted by phpunit:Service\Flow\Timer\EscalationLadderServiceTest::testDueRungsFireEveryPassedRungInLadderOrderOnceEach
 
 #### Scenario: Concurrent sweeps fire a rung once
 
@@ -991,3 +992,4 @@ the rung back in the future.
 - **GIVEN** a timer whose `preBreach:7:calendarDays` rung fired, superseded by a calendar change that moves the deadline two days later
 - **WHEN** the next sweep runs
 - **THEN** the 7-day rung does not fire again and the 2-day rung fires on its new date
+- @e2e exclude a timer sweep with no screen of its own; asserted by phpunit:Service\Flow\Timer\EscalationLadderServiceTest::testAMovedDeadlineDoesNotRepeatAFiredRungAndMovesTheNextOne
