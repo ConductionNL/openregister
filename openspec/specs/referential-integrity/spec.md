@@ -314,6 +314,7 @@ Each integrity action MUST produce an audit trail entry via `ReferentialIntegrit
 - **THEN** 3 audit entries MUST be created:
   - 2 with `action: referential_integrity.set_null` including `property`, `previousValue`, `newValue: null`
   - 1 with `action: referential_integrity.set_default` including `property`, `previousValue`, `defaultValue`
+- @e2e exclude covered by tests/Unit/Service/Object/ReferentialIntegrityOnDeleteActionsTest.php::testSetNullAndSetDefaultEachWriteTheirAuditEntry (phpunit)
 
 #### Scenario: Audit trail expiry
 - **GIVEN** an integrity action audit entry is created

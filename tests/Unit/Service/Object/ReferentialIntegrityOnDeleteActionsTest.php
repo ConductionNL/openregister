@@ -30,6 +30,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Service\Object\CascadeDeleteOrigin;
 use OCA\OpenRegister\Db\AuditTrailMapper;
+use OCA\OpenRegister\Service\Object\IntegrityAuditEntry;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\AuditTrail;
@@ -1283,6 +1284,56 @@ class ReferentialIntegrityOnDeleteActionsTest extends TestCase {
 		$this->assertSame('cascade-batch', $callOrder[2]);
 		$this->assertContains('cascade-uuid', $cascadeDeletedUuids);
 	}//end testApplyDeletionActionsExecutionOrder()
+
+	/**
+	 * Two SET_NULL tasks and one SET_DEFAULT contract give three audit entries:
+	 * set_null with the property, the previous value and a null new value, and
+	 * set_default with the property, the previous value and the default.
+	 *
+	 * @spec openspec/specs/referential-integrity/spec.md#scenario-audit-set_null-and-set_default-actions
+	 *
+	 * @return void
+	 */
+	public function testSetNullAndSetDefaultEachWriteTheirAuditEntry(): void {
+		$tasks    = [
+			['objectUuid' => 'task-1', 'schema' => '2', 'property' => 'assignee', 'isArray' => false, 'sourceUuid' => 'person-1'],
+			['objectUuid' => 'task-2', 'schema' => '2', 'property' => 'assignee', 'isArray' => false, 'sourceUuid' => 'person-1'],
+		];
+		$contract = ['objectUuid' => 'contract-1', 'schema' => '3', 'property' => 'owner', 'defaultValue' => 'unassigned'];
+		$objects  = [
+			'task-1'     => $this->createTestObject('task-1', '2', ['assignee' => 'person-1']),
+			'task-2'     => $this->createTestObject('task-2', '2', ['assignee' => 'person-1']),
+			'contract-1' => $this->createTestObject('contract-1', '3', ['owner' => 'person-1']),
+		];
+		$this->objectMapper->method('findAcrossAllSources')->willReturnCallback(
+			static fn (string $identifier): array => ['object' => $objects[$identifier], 'register' => new Register(), 'schema' => new Schema()]
+		);
+		$this->objectMapper->method('update')->willReturnArgument(0);
+
+		$entries = [];
+		$this->auditTrailMapper->method('recordIntegrityAction')->willReturnCallback(
+			function (IntegrityAuditEntry $entry) use (&$entries): AuditTrail {
+				$entries[] = $entry;
+				return new AuditTrail();
+			}
+		);
+
+		$this->service->applyDeletionActions(
+			analysis: new DeletionAnalysis(deletable: true, effects: new DeletionEffects(cascadeTargets: [], nullifyTargets: $tasks, defaultTargets: [$contract])),
+			origin: new CascadeDeleteOrigin(userId: 'admin', cascadeSource: 'person-1', triggerSchemaSlug: 'person', organisationId: null)
+		);
+
+		$this->assertCount(3, $entries);
+		$this->assertSame(
+			[
+				['referential_integrity.set_null', 'task-1', ['property' => 'assignee', 'previousValue' => 'person-1', 'newValue' => null, 'triggerObject' => 'person-1', 'triggerSchema' => 'person']],
+				['referential_integrity.set_null', 'task-2', ['property' => 'assignee', 'previousValue' => 'person-1', 'newValue' => null, 'triggerObject' => 'person-1', 'triggerSchema' => 'person']],
+				['referential_integrity.set_default', 'contract-1', ['property' => 'owner', 'previousValue' => 'person-1', 'defaultValue' => 'unassigned', 'triggerObject' => 'person-1', 'triggerSchema' => 'person']],
+			],
+			array_map(static fn (IntegrityAuditEntry $entry): array => [$entry->action, $entry->objectUuid, $entry->changed], $entries)
+		);
+		$this->assertSame(['admin', 'admin', 'admin'], array_map(static fn (IntegrityAuditEntry $entry): string => $entry->userId, $entries));
+	}//end testSetNullAndSetDefaultEachWriteTheirAuditEntry()
 
 	// ─── applyDeletionActions: SET_NULL on array property ────────────
 
