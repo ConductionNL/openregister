@@ -316,3 +316,4 @@
 2026-12-20T08:04:30Z dd-5 end app-opencatalogi green:yes scenarios:0 perf:0 sig:0 (goal-1 check only)
 - 2026-12-20T08:04:30Z dd-5 run-end 22m reason:other: correction of the 08:03Z line (that one ended early by mistake); after launchpad#4534 a goal-1 check of opencatalogi; the remaining free app lanes need ~16 min of composer setup, more than the run had left lanes:perf-shillinq,app-launchpad,app-opencatalogi
 2026-12-20T08:07:19Z dd-8 end keepiq-passwork-json-import-1220 keepiq#2348 READY
+2026-12-20T08:07:39Z dd-8 start app-openregister
