@@ -25,9 +25,7 @@ namespace OCA\OpenRegister\Service\Config;
 use Exception;
 use GuzzleHttp\Client;
 use OCA\OpenRegister\Db\Configuration;
-use OCA\OpenRegister\Kernel\Contracts\GitHub\GitHubFilesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\GitHubFileLocation;
-use OCA\OpenRegister\Service\Configuration\GitLabHandlerInterface;
 
 /**
  * Fetches the content of a configuration from its remote source.
@@ -41,15 +39,13 @@ final class ConfigurationSourceFetcher {
 	/**
 	 * Bundle the remote clients.
 	 *
-	 * @param GitHubFilesInterface   $githubService GitHub service
-	 * @param GitLabHandlerInterface $gitlabService GitLab service
-	 * @param Client                 $httpClient    HTTP client
+	 * @param ConfigurationGitSources $git        The GitHub and GitLab services
+	 * @param Client                  $httpClient HTTP client
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function __construct(
-		private readonly GitHubFilesInterface $githubService,
-		private readonly GitLabHandlerInterface $gitlabService,
+		private readonly ConfigurationGitSources $git,
 		private readonly Client $httpClient,
 	) {
 	}//end __construct()
@@ -95,7 +91,7 @@ final class ConfigurationSourceFetcher {
 
 		// The repository is stored as owner/repo.
 		[$owner, $repo] = explode('/', $githubRepo);
-		return $this->githubService->getFileContent(
+		return $this->git->github->getFileContent(
 			location: new GitHubFileLocation(owner: $owner, repo: $repo, path: $githubPath, branch: $configuration->getGithubBranch() ?? 'main')
 		);
 	}//end fromGitHub()
@@ -119,8 +115,8 @@ final class ConfigurationSourceFetcher {
 		}
 
 		[, $namespace, $project, $ref, $path] = $this->gitlabFileLocation(sourceUrl: $sourceUrl);
-		$projectData = $this->gitlabService->getProjectByPath(namespace: $namespace, project: $project);
-		return $this->gitlabService->getFileContent(projectId: $projectData['id'], path: $path, ref: $ref);
+		$projectData = $this->git->gitlab->getProjectByPath(namespace: $namespace, project: $project);
+		return $this->git->gitlab->getFileContent(projectId: $projectData['id'], path: $path, ref: $ref);
 	}//end fromGitLab()
 
 	/**

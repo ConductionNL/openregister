@@ -10,6 +10,7 @@ use GuzzleHttp\Client;
 use OCA\OpenRegister\BackgroundJob\SyncConfigurationsJob;
 use OCA\OpenRegister\Db\ConfigurationSyncResult;
 use OCA\OpenRegister\Service\Config\ConfigurationRecords;
+use OCA\OpenRegister\Service\Config\ConfigurationGitSources;
 use OCA\OpenRegister\Service\Config\ConfigurationSourceFetcher;
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Db\ConfigurationMapper;
@@ -47,7 +48,7 @@ class SyncConfigurationsJobTest extends TestCase {
 		$this->job = new SyncConfigurationsJob(
 			$timeFactory,
 			new ConfigurationRecords($this->configurationMapper, $this->configurationService),
-			new ConfigurationSourceFetcher($this->githubService, $this->gitlabService, $this->httpClient),
+			new ConfigurationSourceFetcher(new ConfigurationGitSources($this->githubService, $this->gitlabService), $this->httpClient),
 			$this->logger,
 		);
 	}
