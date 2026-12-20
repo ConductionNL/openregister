@@ -25636,3 +25636,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T02:43:03Z or-mod-lander HALTED (13 Dec halt, no WORKER= in routine trig_011rLbY4XmedyQb9m8hsMVEJ; nothing unpushed, no lease held, nothing landed; routine still fires hourly, pause it) [skip ci]
 - 2026-12-20T02:45:13Z refresh-n1 HALTED (13 Dec halt, no WORKER= in routine; no leases held, nothing unpushed, no work done). Routine trig_014V3oZNn4on63s3wBEDePzL paused (enabled:false, not deleted).
 - 2026-12-20T02:48Z or-mod-builder (wave5 builder 4) HALTED [skip ci]
+- 2026-12-20T02:53Z or-unit-U15 HALTED: no WORKER= in routine prompt; no unpushed work, no leases held [skip ci]
