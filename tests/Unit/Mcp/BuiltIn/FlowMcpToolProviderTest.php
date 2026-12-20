@@ -256,8 +256,12 @@ class FlowMcpToolProviderTest extends TestCase {
 		$this->provider->invokeTool('openregister.runFlow', ['flowId' => 'f1', 'parameters' => ['bad name' => 1]]);
 	}
 
+	/**
+	 * @spec openspec/specs/flow-mcp/spec.md#scenario-a-missing-flow-id-is-refused
+	 */
 	public function testRunFlowNeedsAFlowId(): void {
 		$this->expectException(UnexpectedValueException::class);
+		$this->expectExceptionMessage('runFlow needs a flowId.');
 		$this->provider->invokeTool('openregister.runFlow', []);
 	}
 

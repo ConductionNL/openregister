@@ -27,6 +27,7 @@ Every tool id SHALL be namespaced with the app id.
 
 - **WHEN** `openregister.runFlow` is invoked with no flowId
 - **THEN** it throws
+- @e2e exclude covered by tests/Unit/Mcp/BuiltIn/FlowMcpToolProviderTest.php::testRunFlowNeedsAFlowId (phpunit)
 
 #### Scenario: runFlow carries command parameters as the run's inputs
 

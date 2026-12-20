@@ -30,6 +30,7 @@ read the schema or its objects.
 - **WHEN** it sends `PUT /api/schemas/{id}` with `"classification": "secret"`
 - **THEN** the response is 400 and names `classification`
 - **AND** the schema keeps its previous classification
+- @e2e exclude covered by tests/Unit/Controller/SchemasControllerCatalogueTest.php::testUpdatingToAnUnknownClassificationIsA400NamingItAndKeepsTheStoredOne (phpunit)
 
 ### Requirement: Schemas can be listed by classification
 
