@@ -2454,6 +2454,7 @@ Service/Edepot/MdtoValueReader.php,45,Service,Compliance,Compliance/Service/Edep
 Service/Edepot/MdtoXmlGenerator.php,218,Service,Compliance,Compliance/Service/Edepot/MdtoXmlGenerator.php,0,,Compliance
 Service/Edepot/PackagedFileChecksum.php,23,Service,Compliance,Compliance/Service/Edepot/PackagedFileChecksum.php,0,,Compliance
 Service/Edepot/SipPackageBuilder.php,441,Service,Compliance,Compliance/Service/Edepot/SipPackageBuilder.php,0,,Compliance
+Service/Edepot/SipPackageFiller.php,,Service,,,,,Compliance
 Service/Edepot/TransferListService.php,200,Service,Compliance,Compliance/Service/Edepot/TransferListService.php,2,123,Compliance
 Service/Edepot/TransferRecordService.php,119,Service,Compliance,Compliance/Service/Edepot/TransferRecordService.php,2,242,Compliance
 Service/Edepot/Transport/HttpSipTransport.php,12,Service,Compliance,Compliance/Service/Edepot/Transport/HttpSipTransport.php,0,,Compliance
