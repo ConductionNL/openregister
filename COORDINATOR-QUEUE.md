@@ -25579,3 +25579,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T01:48:25Z or-mod-builder-4 (trig_01RSzAUmzGmXPN7rjmYfbmP1) HALTED: no WORKER=, no unpushed work, no leases held [skip ci]
 - 2026-12-20T01:54:11Z or-unit-U15 frontend: HALTED (13 Dec halt, no WORKER= in routine trig_019UXjbPt4vQZm8RDvc46qxz; no unpushed work, no leases, no work done; still fires hourly, pause it) [skip ci]
 - 2026-12-20T01:54Z or-unit-U15 frontend: HALTED (UNIT-LANE halt, no WORKER= in routine trig_01JgAoY9FJ1rLr7FWEGabM3A; nothing unpushed, no leases) [skip ci]
+- 2026-12-20T02:09:21Z learniq (pool rc-5) QUESTION auto mode refused 'git push' in the learniq clone and every later command there (second time after rc-1 at 00:39Z); 6 coverage commits for learniq#3505 are lost, listed in accounts/app-state/learniq.md. Needs Ruben to look at why pushes to feature/cov-learniq-1219i are refused.
