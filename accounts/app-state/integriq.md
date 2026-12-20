@@ -362,3 +362,9 @@
 - MEASURE TRAP: open PRs #4917/#4918/#4944 already link most n-z scenarios. Merged locally (scratch branch, not pushed) they leave only 144 n-z uncovered of 399. Measure on such a merge before picking specs, or you redo #4918's work.
 - Spec gaps (do not link; code disagrees): source-management seed scenarios (register integriq, mock sources enabled), stuf-zkn 'no source configured' (gate answers 503), zgw-version-translation seam (constructor change), rod retour ack (no log line, only the row error), training-company 'source off' (learniq half), ORI future-dated publication (no fixed filter), tables-bridge contract removal (the engine unlinks it).
 - Next n-z: nextcloud-forms 'run fails cleanly' (needs the run log entry asserted), objecten-api-facade throttle (per address, not per token: spec gap?), rule-pipeline script limits (runner), frontend specs (rule-editor-ui, sync-editor-ui, openconnector-*): Playwright on a stack.
+
+## 2026-12-20T21:10:27Z cb-6 (sonnet)
+- Goal 1: main 8a5a3156 CI green; open non-draft PRs clean, none conflicting (#4953/#4888 blocked on checks).
+- Goal 2: integriq#4954 (feature/cov-integriq-cb6-20261220 -> feature/test-coverage, non-draft): new keyValueEditor.spec.js (5) and developerPortalPage.spec.js (8, page had none); mutation-checked, full vitest 2829 green.
+- NEXT vitest gaps: SourceFormFields, EndpointFormFields, RuleDetailPage, TestSourceModal, NotificatiesAbonnementForm (all have partial specs; DatabaseSourcePanel already covered).
+- TRAP: npm ci takes 30s; work in /home/user/integriq (add_repo push needed in a session scoped to openregister).
