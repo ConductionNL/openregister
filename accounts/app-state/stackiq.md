@@ -237,3 +237,8 @@
 ## 2026-12-20T16:59:46Z cc-3 (sonnet)
 - Goal 1: main db3ada50 green (38 success, 15 skipped); 22 lane PRs open, none known conflicting.
 - Goal 2: stackiq#2890 (feature/cov-stackiq-cc3-1220 -> feature/test-coverage, non-draft): ParsesStoredDatesTest, 7 cases, both mutants killed. Session needed add_repo for stackiq; composer via the local route worked.
+
+## 2026-12-20T17:55Z rn-2 (sonnet)
+- Goal 1: main db3ada50 green; 21 lane PRs all mergeable_state clean.
+- Goal 2: stackiq#2891 (feature/cov-stackiq-rn2-1220 -> feature/test-coverage, non-draft, 2 commits): FederationSyncJobRunTest (announce then pull, skip when unavailable, failure swallowed) and FederationMergerTest local-entry-survives; both mutation-checked; two federated-catalog-sync exclusions now name their tests (unverifiable 103 -> 101).
+- Next: federated-catalog-sync 142/150 (staleness, unsubscribe cleanup via FederationService), contract-administration 71/79, mcp-tool-surface 27.
