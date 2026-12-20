@@ -86,3 +86,6 @@
 2026-12-20T05:33:48Z rc-2 budget-stop ?/89 (coordinating reserve, week>=85)
 2026-12-20T06:35:07Z rc-2 start
 2026-12-20T06:35:07Z rc-2 budget-stop ?/89 (coordinating reserve 85% week; roster says pool stops at reserve)
+2026-12-20T07:34:36Z rc-2 start
+2026-12-20T07:34:36Z rc-2 budget-stop ?/89 (coordinating reserve, week>=85; USAGE row stale but week% cannot drop before Dec 24)
+- 2026-12-20T07:34:36Z rc-2 run-end 1m reason:other: budget guard, rc coordinating reserve (week 89% >= 85%) lanes:none
