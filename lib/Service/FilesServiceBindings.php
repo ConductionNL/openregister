@@ -63,8 +63,6 @@ final class FilesServiceBindings {
 	 * @return void
 	 */
 	public static function register(IRegistrationContext $context): void {
-		foreach (self::BINDINGS as $contract => $service) {
-			DirectServiceAliases::alias(context: $context, alias: $contract, target: $service);
-		}
+		(new DirectServiceAliases())->aliasAll(context: $context, bindings: self::BINDINGS);
 	}//end register()
 }//end class

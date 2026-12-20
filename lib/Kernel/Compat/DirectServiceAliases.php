@@ -48,6 +48,10 @@ use Psr\Container\ContainerInterface;
  * added work on each of the ~1500 registrations every Nextcloud request makes,
  * and on every later lookup through the alias.
  *
+ * The bound container is process-wide boot state, so it stays one static slot;
+ * callers reach it through an instance (`new DirectServiceAliases()`), which
+ * holds nothing of its own.
+ *
  * Outside {@see \OCA\OpenRegister\AppInfo\Application::register()} (unit tests,
  * a registrar called on its own) no container is bound and the alias goes to the
  * context as before.
@@ -70,7 +74,7 @@ final class DirectServiceAliases {
 	 *
 	 * @return void
 	 */
-	public static function bind(?IContainer $container): void {
+	public function bind(?IContainer $container): void {
 		self::$container = $container;
 	}//end bind()
 
@@ -83,7 +87,7 @@ final class DirectServiceAliases {
 	 *
 	 * @return void
 	 */
-	public static function alias(IRegistrationContext $context, string $alias, string $target): void {
+	public function alias(IRegistrationContext $context, string $alias, string $target): void {
 		if (self::$container !== null) {
 			self::$container->registerService(
 				$alias,
@@ -95,4 +99,18 @@ final class DirectServiceAliases {
 
 		$context->registerServiceAlias($alias, $target);
 	}//end alias()
+
+	/**
+	 * Register every alias of a contract => service map, in map order.
+	 *
+	 * @param IRegistrationContext  $context  The registration context.
+	 * @param array<string, string> $bindings Alias => the service it resolves to.
+	 *
+	 * @return void
+	 */
+	public function aliasAll(IRegistrationContext $context, array $bindings): void {
+		foreach ($bindings as $alias => $target) {
+			$this->alias(context: $context, alias: $alias, target: $target);
+		}
+	}//end aliasAll()
 }//end class

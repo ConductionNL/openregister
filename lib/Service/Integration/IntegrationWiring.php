@@ -361,9 +361,7 @@ final class IntegrationWiring {
 		IntegrationControllersRegistrar::register(context: $context);
 		self::registerListeners(context: $context);
 
-		foreach (self::BINDINGS as $contract => $service) {
-			DirectServiceAliases::alias(context: $context, alias: $contract, target: $service);
-		}
+		(new DirectServiceAliases())->aliasAll(context: $context, bindings: self::BINDINGS);
 
 		$context->registerCalendarProvider(RegisterCalendarProvider::class);
 	}//end register()
