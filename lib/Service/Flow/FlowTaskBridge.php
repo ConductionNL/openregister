@@ -44,7 +44,6 @@ namespace OCA\OpenRegister\Service\Flow;
 
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunLookupInterface;
-use OCA\OpenRegister\Db\FlowStreamMapperInterface;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Service\Task\TaskServiceInterface;
 use OCA\OpenRegister\Service\Task\TaskState;
@@ -98,6 +97,13 @@ class FlowTaskBridge implements FlowTaskBridgeInterface {
 	public const ACTOR_PREFIX = 'flow-run:';
 
 	/**
+	 * Finds the stream parked on a task's node.
+	 *
+	 * @var FlowParkedStream
+	 */
+	private readonly FlowParkedStream $parkedStream;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param TaskServiceInterface $tasks The task lifecycle.
@@ -111,7 +117,7 @@ class FlowTaskBridge implements FlowTaskBridgeInterface {
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
 	) {
-
+		$this->parkedStream = new FlowParkedStream(container: $container, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -536,7 +542,7 @@ class FlowTaskBridge implements FlowTaskBridgeInterface {
 			return null;
 		}
 
-		$streamId = $this->streamParkedOnTaskNode(task: $task);
+		$streamId = $this->parkedStream->onNode(runUuid: trim((string)$task->getRunUuid()), nodeId: (string)$task->getNodeId());
 		if ($streamId === null) {
 			return null;
 		}
@@ -561,31 +567,6 @@ class FlowTaskBridge implements FlowTaskBridgeInterface {
 	}//end warnInRequestFailed()
 
 	/**
-	 * The live stream parked on the task's node, or null (logged) when none stands there: a run
-	 * whose stream rows predate the node is left due for the worker.
-	 *
-	 * @param Task $task The task as persisted in its terminal state.
-	 *
-	 * @return string|null The stream id, or null.
-	 *
-	 * @spec openspec/specs/flow-user-task-node/spec.md#requirement-the-advance-budget-says-how-far-a-completion-may-push-the-run
-	 */
-	private function streamParkedOnTaskNode(Task $task): ?string {
-		$runUuid = trim((string)$task->getRunUuid());
-		$nodeId = (string)$task->getNodeId();
-		$streamId = $this->streamParkedOn(runUuid: $runUuid, nodeId: $nodeId);
-		if ($streamId === null) {
-			$this->logger->info(
-				message: '[FlowTaskBridge] No stream of run ' . $runUuid . ' stands on node ' . $nodeId
-					. '; the run is due and the worker continues it.',
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-		}
-
-		return $streamId;
-	}//end streamParkedOnTaskNode()
-
-	/**
 	 * The firings a budget allows. The node's own re-entry is the first firing of the resumed
 	 * stream and is the completion LANDING, not the run being pushed: `N` transitions past the
 	 * node is therefore N + 1 firings; "all" is passed through.
@@ -603,79 +584,6 @@ class FlowTaskBridge implements FlowTaskBridgeInterface {
 
 		return ((int)$budget->transitions() + 1);
 	}//end firingsFor()
-
-	/**
-	 * The live stream whose token stands on a node's input place, if any.
-	 *
-	 * A node's shared input place IS its id ({@see FlowGraph::inPlace()}), and
-	 * a stream that parked on a user-task node was parked with that place. A
-	 * join's per-edge places start with the id and the join marker. Null when
-	 * no non-terminal stream stands there: a run whose streams predate the
-	 * node, or a marking the stream layer never saw.
-	 *
-	 * @param string $runUuid The run.
-	 * @param string $nodeId The node the task belongs to.
-	 *
-	 * @return string|null The stream id, or null.
-	 *
-	 * @spec openspec/specs/flow-user-task-node/spec.md#requirement-the-advance-budget-says-how-far-a-completion-may-push-the-run
-	 */
-	private function streamParkedOn(string $runUuid, string $nodeId): ?string {
-		if ($nodeId === '') {
-			return null;
-		}
-
-		$streams = $this->streamsOfRun(runUuid: $runUuid);
-		if ($streams === null) {
-			return null;
-		}
-
-		return self::liveStreamOn(streams: $streams, nodeId: $nodeId);
-	}//end streamParkedOn()
-
-	/**
-	 * The run's streams, or null (logged) when the stream layer is not available.
-	 *
-	 * @param string $runUuid The run.
-	 *
-	 * @return array|null The streams.
-	 */
-	private function streamsOfRun(string $runUuid): ?array {
-		try {
-			return $this->container->get(FlowStreamMapperInterface::class)->findByRun(runUuid: $runUuid);
-		} catch (Throwable $unavailable) {
-			$this->logger->debug(
-				message: '[FlowTaskBridge] The stream layer is not available: ' . $unavailable->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-
-			return null;
-		}
-	}//end streamsOfRun()
-
-	/**
-	 * The id of the first live stream standing on the node or on one of its joins.
-	 *
-	 * @param array  $streams The run's streams.
-	 * @param string $nodeId  The node.
-	 *
-	 * @return string|null The stream id, or null when none stands there.
-	 */
-	private static function liveStreamOn(array $streams, string $nodeId): ?string {
-		$joinPrefix = $nodeId . FlowGraph::PLACE_JOIN;
-		foreach ($streams as $stream) {
-			if ($stream->isTerminal() === true) {
-				continue;
-			}
-
-			$place = (string)$stream->getPlace();
-			if ($place === $nodeId || str_starts_with($place, $joinPrefix) === true) {
-				return (string)$stream->getStreamId();
-			}
-		}
-
-		return null;
-	}//end liveStreamOn()
 
 	/**
 	 * The budget the node stored when it created the task.
