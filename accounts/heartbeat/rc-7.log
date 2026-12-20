@@ -22,3 +22,4 @@
 2026-12-19T23:27:16Z rc-7 end perf-stackiq items 0/0 PR none (waits on #2870)
 2026-12-19T23:40:16Z rc-7 end app-humaniq green:not-rechecked scenarios:covered +1 (169->168) perf:0 sig:0
 - 2026-12-19T23:41:03Z rc-7 run-end 31m reason:context-full (large context after 7 lanes; free lanes left are full app-* lanes needing a fresh clone+composer setup, about 10 min left) lanes:coordinator,container-cache-ignore-error-1219,perf-opencatalogi,perf-openregister,perf-portaliq,perf-dossiq,perf-hermiq,perf-stackiq,app-humaniq
+2026-12-20T00:09:17Z rc-7 start
