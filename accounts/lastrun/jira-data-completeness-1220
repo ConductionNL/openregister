@@ -1,0 +1,1 @@
+2026-12-20T12:14:18Z dd-6 matrix pass 1+2 on jira-migration branch feature/fidelity-matrix (11-fidelity-matrix.md): importer vs dump measured, entities outside issues counted, live sync mapper read; next: fixes via integriq#4937 owner (labels/components tags, relations, attachments, changelog), then report
