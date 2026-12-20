@@ -154,3 +154,6 @@
 - 2026-12-20T02:34:47Z dd-8 run-end 32m reason:other: second lane started at 30m with ~12m left; pushed a first link to prove the learniq push path and handed the rest of rc-5's list to the next owner lanes:perf-planninq(waiting),app-hermiq,app-learniq
 2026-12-20T02:34:50Z dd-4 start
 2026-12-20T02:41:53Z dd-5 start
+2026-12-20T02:48:59Z dd-6 start
+2026-12-20T02:49:10Z dd-2 end app-buildiq green:yes scenarios:unchanged perf:0 sig:39 units (#2522)
+- 2026-12-20T02:49:10Z dd-2 run-end 28m reason:context-full lanes:perf-launchpad(waiting),app-buildiq

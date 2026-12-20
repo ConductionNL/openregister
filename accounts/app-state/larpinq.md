@@ -115,3 +115,6 @@
 - Left NLOC>15 (from cx-4's list, minus the four above): StaffInvitesController::redeem 23 (extracting the catch answers only gets it to ~20; the try needs the IUser, and importing IUser tips coupling to 13), CharacterPurchasesController::buy 21 (same IUser issue), CharacterService::awardsFor 20, RegistrationService::syncParticipants 17 / beforeCreate 16 (both classes at phpmd complexity 50: move pure helpers out first), UniqueHolderConflictFinder::indexCharacterSide 17 (by-ref), CustomFieldGuard::definitionsFor 16 (tight loop, little to gain).
 - TRAP: 'git checkout <file>' to undo a mutation also throws away an uncommitted refactor of that file; commit first or restore the mutation with cp from a copy.
 - Setup: bash ~/st/bin/composer-cloud.sh . ~2 min; plain 'composer test:unit' refuses as root, run vendor/bin/phpunit -c phpunit.xml (12 s).
+
+## 2026-12-20T02:50:40Z rc-4 (sonnet, short pass)
+- Goal 1: main 4e54cd8b green (35 success, 16 skipped); #1402, #1403, #1405 clean, non-draft, none conflicting. No code this pass; remaining refactor units as listed above.
