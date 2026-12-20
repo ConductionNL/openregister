@@ -640,6 +640,7 @@ Every `read` audit entry written by `ReadHistoryService::registerAuditRead()` SH
 - **AND** the schema's read rule has changed since
 - **WHEN** an auditor takes the schema at version V and computes the digest of the rule that matched
 - **THEN** the result equals D
+- @e2e exclude an audit property with no screen of its own; asserted by phpunit:Db\AuditTrailReadRuleEntryTest::testABuiltReadEntryCarriesTheRuleDigestAndVersion (a read entry stores ruleDigest and ruleVersion) and phpunit:Service\Audit\RuleDigestTest::testKeyOrderDoesNotChangeTheDigest with testAChangedRuleChangesTheDigest (recomputing the digest of the same rule gives the same value, a changed rule a different one)
 
 ### Requirement: The rule digest is part of the hash chain
 
