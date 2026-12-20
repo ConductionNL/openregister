@@ -1,1 +1,1 @@
-2026-12-20T07:47:36Z dd-2 perf-dossiq items 0/1 L open: dossiq#10088 nc-vue dev.154 bump (case open 31->29 requests); rebind/permission 2x cause traced to the pre-load memo pass
+2026-12-20T08:22:50Z cx-5 perf-dossiq: nextcloud-vue#3624 READY (record-free visibleWhen read once; case open 30->28 req measured on refstack); ticked 532/619/46 by measurement or code; traced Cases caseType double read (dossiq relatedLabelPrime vs CnIndexPage folder sidebar), lever written, not built
