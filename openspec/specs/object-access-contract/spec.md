@@ -43,6 +43,7 @@ tried and why it failed.
 - **WHEN** an ordinary authenticated user who is in no relevant group requests it
 - **THEN** the request is refused, and the refusal is recorded with the principal and the rule that did not match
 - @e2e tests/e2e/api-direct/object-access-contract.spec.ts — an ordinary authenticated stranger is refused on both layers (the recorded refusal is unit-tested)
+- @e2e exclude the api-direct spec above is not run in CI; the same contract is asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Rbac\ObjectAccessContractTest::testAStrangerIsRefusedAndTheRefusalNamesThePrincipalAndTheRule
 
 ### Requirement: A schema declares what an undecidable access question means
 

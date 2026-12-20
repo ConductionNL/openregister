@@ -121,6 +121,7 @@ lock is meant to outlive every write the run makes.
 - **WHEN** that same person updates it
 - **THEN** the write MUST succeed
 - @e2e tests/e2e/api-direct/flow-object-locking.spec.ts — a person's own lock survives a run passing over the object, and the run takes it once she releases
+- @e2e exclude the api-direct spec above is not run in CI; the save guard is asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Object\SaveObjectTest::testFindAndValidateExistingObjectAllowsLockOwner
 
 #### Scenario: The holding run writes to the object it locked
 - **GIVEN** an object locked by run A
