@@ -68,6 +68,7 @@ Properties that reference other schemas via `$ref` MUST define what happens when
 - **AND** `DeletionAnalysis.blockers` MUST contain 3 entries, each with `objectUuid`, `schema`, `property`, and `action: RESTRICT`
 - **AND** `DeleteObject::deleteObject()` MUST throw `ReferentialIntegrityException`
 - **AND** the API MUST return HTTP 409 Conflict with `ReferentialIntegrityException::toResponseBody()` containing the blocker list
+- @e2e exclude a delete refusal with no screen of its own; asserted by phpunit:Service\Object\ReferentialIntegrityOnDeleteActionsTest::testThreeRestrictingOrdersGiveThreeNamedBlockers and Service\Object\DeleteObjectTest::testDeleteObjectThrowsWhenDeletionIsBlocked and Controller\ObjectsControllerCanDeleteScopeTest::testABlockedDeleteAnswersAnAdministratorInFull
 
 #### Scenario: Configure NO_ACTION (default)
 @e2e exclude a referential-integrity data rule (NO_ACTION leaves a broken reference unmodified and out of the relation index) with no screen of its own; asserted by PHPUnit
@@ -464,6 +465,7 @@ A schema property whose values cite rows of another schema by a key property (a 
 - **WHEN** the `label` row with `code` `A1` is deleted
 - **THEN** the delete MUST be refused with `DELETION_BLOCKED`, naming the note as blocker
 - **AND** the citing table MUST be searched for `A1`, not for the label's uuid
+- @e2e exclude a delete refusal with no screen of its own; asserted by phpunit:Service\Object\ReferentialIntegrityKeyReferenceTest::testCitedByKeyIsRestricted and Service\Object\DeleteObjectTest::testDeleteObjectThrowsWhenDeletionIsBlocked
 
 #### Scenario: An unreadable citation refuses the delete
 - **GIVEN** the same schemas, and the citing table exists but cannot be read

@@ -39,6 +39,7 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Dto\DeletionAnalysis;
+use OCA\OpenRegister\Exception\ReferentialIntegrityException;
 use OCA\OpenRegister\Dto\DeletionEffects;
 use OCA\OpenRegister\Service\Object\IntegrityCascadeControls;
 use OCA\OpenRegister\Service\Object\IntegrityRelationIndex;
@@ -524,6 +525,49 @@ class ReferentialIntegrityOnDeleteActionsTest extends TestCase {
 		$this->assertSame('RESTRICT', $analysis->blockers[0]['action']);
 		$this->assertSame('service-uuid', $analysis->blockers[0]['objectUuid']);
 	}//end testCanDeleteDetectsRestrict()
+
+	/**
+	 * Three orders whose assignee is person-1 under RESTRICT give three blockers,
+	 * each naming the order, its schema, the property and the action.
+	 *
+	 * @spec openspec/specs/referential-integrity/spec.md#scenario-configure-restrict
+	 *
+	 * @return void
+	 */
+	public function testThreeRestrictingOrdersGiveThreeNamedBlockers(): void {
+		$personSchema = $this->createTestSchema(1, 'person');
+		$orderSchema = $this->createTestSchema(
+			id: 2,
+			slug: 'order',
+			properties: [
+				'assignee' => ['type' => 'string', '$ref' => '1', 'onDelete' => 'RESTRICT'],
+			]
+		);
+		$this->setupSchemas([$personSchema, $orderSchema]);
+
+		$orders = [
+			$this->createTestObject('order-1', '2', ['assignee' => 'person-1']),
+			$this->createTestObject('order-2', '2', ['assignee' => 'person-1']),
+			$this->createTestObject('order-3', '2', ['assignee' => 'person-1']),
+		];
+		$this->objectMapper->method('findByRelation')->willReturn($orders);
+
+		$analysis = $this->service->canDelete($this->createTestObject('person-1', '1'));
+
+		$this->assertFalse($analysis->deletable);
+		$this->assertCount(3, $analysis->blockers);
+		$this->assertSame(['order-1', 'order-2', 'order-3'], array_column($analysis->blockers, 'objectUuid'));
+		foreach ($analysis->blockers as $blocker) {
+			$this->assertSame('2', (string) $blocker['schema']);
+			$this->assertSame('assignee', $blocker['property']);
+			$this->assertSame('RESTRICT', $blocker['action']);
+		}
+
+		// The 409 body the controller answers carries that same list.
+		$body = (new ReferentialIntegrityException($analysis))->toResponseBody();
+		$this->assertSame('DELETION_BLOCKED', $body['error']);
+		$this->assertSame($analysis->blockers, $body['blockers']);
+	}//end testThreeRestrictingOrdersGiveThreeNamedBlockers()
 
 	/**
 	 * Test canDelete with SET_NULL on non-required property.
