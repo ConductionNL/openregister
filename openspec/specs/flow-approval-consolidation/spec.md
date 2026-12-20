@@ -456,6 +456,7 @@ declared approving set onto every position task it provisions.
 - **WHEN** the outcome is applied
 - **THEN** the subject MUST be skipped
 - **AND** it MUST NOT be recorded as an error
+- @e2e exclude covered by tests/Unit/Service/Task/TimerOutcomeSkipTest.php::testTheSkipOutcomeSkips (phpunit)
 
 #### Scenario: A consumed approval cannot authorize twice
 

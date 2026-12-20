@@ -25,6 +25,7 @@ system is a `serviceTask`, whatever it calls.
 - **THEN** the entry for `openregister.user-task` MUST report the kind
   `userTask`
 - **AND** the entry for `openregister.switch` MUST report `gateway`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowNodeTaxonomyRealNodesTest::testTheCatalogReportsAKindForANodeThatDeclaresOne
 
 ---
 
@@ -53,6 +54,7 @@ them by registration, which depends on the apps installed.
 - **WHEN** the palette is grouped
 - **THEN** both MUST appear under `human`
 - **AND** each MUST keep its own kind
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowNodeTaxonomyRealNodesTest::testTwoNodesOfOneCategoryHaveDifferentKinds
 
 ---
 
