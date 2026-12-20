@@ -423,11 +423,7 @@ final class MagicTableIndexer {
 		}
 
 		if ($this->folded->possible() === true) {
-			$this->folded->create(
-				run: $run,
-				name: "{$run->tableName}_name_" . self::FOLDED_TRIGRAM_SUFFIX,
-				quotedColumn: '_name'
-			);
+			$this->folded->create(run: $run->onColumn(column: 'name', quotedColumn: '_name'));
 		}
 	}//end createNameTrigramIndexes()
 
@@ -608,11 +604,7 @@ final class MagicTableIndexer {
 		}
 
 		if ($run->isPostgres === true && $this->folded->possible() === true) {
-			$this->folded->create(
-				run: $run,
-				name: $run->columnIndexName(suffix: self::FOLDED_TRIGRAM_SUFFIX),
-				quotedColumn: $run->quotedColumn
-			);
+			$this->folded->create(run: $run);
 		}
 	}//end createSearchIndexes()
 

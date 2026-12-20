@@ -83,6 +83,6 @@ final class MagicFoldedTrigramIndexTest extends TestCase {
 		);
 
 		(new MagicFoldedTrigramIndex($db, $logger, $this->trgmAvailable($db, $logger)))
-			->create(run: new MagicTableIndexRun('t', 'oc_t'), name: 't_name_foldgin_idx', quotedColumn: '_name');
+			->create(run: (new MagicTableIndexRun('t', 'oc_t'))->onColumn(column: 'name', quotedColumn: '_name'));
 	}//end testAFailedCreateIsLoggedAndSkipped()
 }//end class

@@ -87,17 +87,16 @@ final class MagicFoldedTrigramIndex {
 	 * ({@see SearchFolding::column()}), so the search keeps an index path. A
 	 * failure is logged and the pass goes on.
 	 *
-	 * @param MagicTableIndexRun $run          The index-creation pass.
-	 * @param string             $name         The index name.
-	 * @param string             $quotedColumn The quoted column.
+	 * @param MagicTableIndexRun $run The index-creation pass, positioned on the column to index.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-object-search-ignores-accents-where-the-database-supports-it
 	 */
-	public function create(MagicTableIndexRun $run, string $name, string $quotedColumn): void {
+	public function create(MagicTableIndexRun $run): void {
+		$name       = $run->columnIndexName(suffix: MagicTableIndexer::FOLDED_TRIGRAM_SUFFIX);
 		$expression = (new SearchFolding(platform: SearchFolding::PLATFORM_POSTGRES, folded: true))
-			->column(quotedColumn: $quotedColumn, nullSafe: false);
+			->column(quotedColumn: $run->quotedColumn, nullSafe: false);
 
 		try {
 			$this->db->executeStatement(
