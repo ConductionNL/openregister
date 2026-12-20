@@ -54,12 +54,14 @@ When an object is created, updated, or deleted, the app MUST publish a correspon
 - **THEN** TWO activity events SHALL be published:
   - One with `affectedUser` = `'editor'` (the actor sees their own action)
   - One with `affectedUser` = `'owner1'` (the owner is notified of the change)
+- @e2e exclude no screen: the activity is published to Nextcloud's Activity app; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Notifications\Service\ActivityServiceTest::testTheActorAndTheOwnerEachGetTheirOwnEvent
 
 #### Scenario: Activity publishing failure does not break object operations
 - **GIVEN** the Activity app is disabled or `IManager::publish()` throws an exception
 - **WHEN** an object is created, updated, or deleted
 - **THEN** the core operation SHALL succeed without error
 - **AND** the exception SHALL be logged at error level
+- @e2e exclude no screen: the activity is published to Nextcloud's Activity app; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Notifications\Service\ActivityServiceTest::testExceptionIsCaughtAndLogged
 
 ### Requirement: OpenRegister MUST publish activity events for Register CRUD operations
 

@@ -212,7 +212,48 @@ class ActivityServiceTest extends TestCase {
 	}
 
 	/**
+	 * The actor sees their own action and the owner is told of it: two events, one per recipient, authored by the actor.
+	 *
+	 * @spec openspec/specs/activity-provider/spec.md#scenario-object-owner-receives-notification-when-another-user-modifies-their-object
+	 */
+	public function testTheActorAndTheOwnerEachGetTheirOwnEvent(): void {
+		$this->userSession->method('getUser')->willReturn($this->mockUser('editor'));
+		$this->urlGenerator->method('linkToRouteAbsolute')->willReturn('https://example.com/apps/openregister/');
+
+		$affected = [];
+		$authors  = [];
+		$subjects = [];
+		$event    = $this->createMock(IEvent::class);
+		foreach (['setApp', 'setType', 'setTimestamp', 'setObject', 'setLink'] as $setter) {
+			$event->method($setter)->willReturnSelf();
+		}
+
+		$event->method('setAuthor')->willReturnCallback(function (string $a) use (&$authors, $event) {
+			$authors[] = $a;
+			return $event;
+		});
+		$event->method('setAffectedUser')->willReturnCallback(function (string $u) use (&$affected, $event) {
+			$affected[] = $u;
+			return $event;
+		});
+		$event->method('setSubject')->willReturnCallback(function (string $subject) use (&$subjects, $event) {
+			$subjects[] = $subject;
+			return $event;
+		});
+		$this->activityManager->method('generateEvent')->willReturn($event);
+		$this->activityManager->expects($this->exactly(2))->method('publish');
+
+		$this->service->publishObjectUpdated($this->createObjectEntity(owner: 'owner1'));
+
+		$this->assertSame(['editor', 'owner1'], $affected);
+		$this->assertSame(['editor', 'editor'], $authors);
+		$this->assertSame(['object_updated', 'object_updated'], $subjects);
+	}//end testTheActorAndTheOwnerEachGetTheirOwnEvent()
+
+	/**
 	 * Test: When IManager::publish() throws, the exception is caught and logged.
+	 *
+	 * @spec openspec/specs/activity-provider/spec.md#scenario-activity-publishing-failure-does-not-break-object-operations
 	 */
 	public function testExceptionIsCaughtAndLogged(): void {
 		$this->userSession->method('getUser')->willReturn($this->mockUser('admin'));
