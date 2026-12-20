@@ -522,3 +522,4 @@
 2026-12-20T14:13:53Z dd-1 start
 2026-12-20T14:17:16Z dd-6 end or-phpmd-size ExcessiveClassComplexity: 416->412 (#16491)
 - 2026-12-20T14:17:16Z dd-6 run-end 28m reason:other: time near 45m after one lane; pushing more to the ready PR would restart its CI lanes:or-phpmd-size,jira-worklogs-bulk-approve-1220(checked, still waiting)
+2026-12-20T14:17:24Z dd-6 CORRECTION: run-end line above was premature (28m used); continuing or-phpmd-size
