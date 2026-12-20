@@ -135,7 +135,7 @@ class OasReferenceRepair {
 	 * @spec openspec/specs/oas-validation/spec.md#scenario-pagination-structure-follows-api-42
 	 */
 	public function repair(array &$schema, string $context): void {
-		$this->repairAllOf(schema: $schema, context: $context);
+		(new OasAllOfRepair(report: $this->report))->repair(schema: $schema, context: $context);
 		$this->repairRef(schema: $schema, context: $context);
 		$this->repairProperties(schema: $schema, context: $context);
 		if (is_array($schema['items'] ?? null) === true) {
@@ -148,81 +148,6 @@ class OasReferenceRepair {
 			}
 		}
 	}//end repair()
-
-	/**
-	 * Keep only the allOf items that carry a $ref, a type or properties; drop an allOf left empty.
-	 *
-	 * @param array<string, mixed> $schema  The schema
-	 * @param string               $context The schema's path, for the report
-	 *
-	 * @return void
-	 */
-	private function repairAllOf(array &$schema, string $context): void {
-		if (isset($schema['allOf']) === false) {
-			return;
-		}
-
-		$usable = $this->usableAllOfItems(allOf: $schema['allOf']);
-		if ($usable !== []) {
-			$schema['allOf'] = $usable;
-			return;
-		}
-
-		if (is_array($schema['allOf']) === true && empty($schema['allOf']) === false) {
-			$this->reportRemovedAllOf(context: $context);
-		}
-
-		unset($schema['allOf']);
-	}//end repairAllOf()
-
-	/**
-	 * Report an allOf removed for having no usable item.
-	 *
-	 * @param string $context The schema's path
-	 *
-	 * @return void
-	 */
-	private function reportRemovedAllOf(string $context): void {
-		$this->report->addAutoCorrection(
-			issue: new OasIssue(
-				path: $context . '.allOf',
-				message: 'allOf with no valid items was removed.',
-				code: OasValidationReport::CODE_INVALID_ALLOF
-			)
-		);
-	}//end reportRemovedAllOf()
-
-	/**
-	 * The usable items of an allOf value.
-	 *
-	 * @param mixed $allOf The allOf value
-	 *
-	 * @return list<array<int|string, mixed>> The items
-	 */
-	private function usableAllOfItems(mixed $allOf): array {
-		if (is_array($allOf) === false) {
-			return [];
-		}
-
-		return array_values(
-			array_filter($allOf, fn ($item): bool => is_array($item) === true && $this->isUsableAllOfItem(item: $item))
-		);
-	}//end usableAllOfItems()
-
-	/**
-	 * Whether an allOf item carries a non-empty string $ref, a type or properties.
-	 *
-	 * @param array<int|string, mixed> $item The item
-	 *
-	 * @return bool
-	 */
-	private function isUsableAllOfItem(array $item): bool {
-		if (empty($item['$ref']) === false && is_string($item['$ref']) === true) {
-			return true;
-		}
-
-		return ($item['type'] ?? null) !== null || ($item['properties'] ?? null) !== null;
-	}//end isUsableAllOfItem()
 
 	/**
 	 * Repair a $ref: drop an empty or non-string one, then resolve one that names a component.

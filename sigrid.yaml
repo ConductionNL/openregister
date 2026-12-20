@@ -933,6 +933,7 @@ components:
       - ".*/lib/Service/Oas/NlGovNakedDateTimes[.]php"
       - ".*/lib/Service/Oas/NlGovResponseProbe[.]php"
       - ".*/lib/Service/Oas/NlGovRuleCatalogue[.]php"
+      - ".*/lib/Service/Oas/OasAllOfRepair[.]php"
       - ".*/lib/Service/Oas/OasByKeyPaths[.]php"
       - ".*/lib/Service/Oas/OasETagComputer[.]php"
       - ".*/lib/Service/Oas/OasETagComputerInterface[.]php"

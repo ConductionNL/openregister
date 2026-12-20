@@ -4062,6 +4062,7 @@ Service/MigrationPack/,,Service,,,,,Configuration
 Service/Notification/,,Service,,,,,Configuration
 Service/Oas/,,Service,,,,,Core
 Service/Oas/OasValidationReportInterface.php,,Service,,,,,Core
+Service/Oas/OasAllOfRepair.php,,Service,,,,,Core
 Service/Oas/NlGovConformance.php,69,Service,Service,Service/Oas/NlGovConformance.php,0,,Core
 Service/Oas/NlGovDateTimeRules.php,226,Service,Service,Service/Oas/NlGovDateTimeRules.php,0,,Core
 Service/Oas/NlGovDocumentInfoRules.php,208,Service,Service,Service/Oas/NlGovDocumentInfoRules.php,0,,Core

@@ -1834,6 +1834,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Oas/NlGovRuleCatalogue[.]php$'
         - type: directory
+          value: 'lib/Service/Oas/OasAllOfRepair[.]php$'
+        - type: directory
           value: 'lib/Service/Oas/OasByKeyPaths[.]php$'
         - type: directory
           value: 'lib/Service/Oas/OasETagComputer[.]php$'
