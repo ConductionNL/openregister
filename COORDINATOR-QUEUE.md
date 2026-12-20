@@ -25556,4 +25556,5 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T01:40:19Z dd-8 run-end 37m reason:other: one lane pass (thematiq#3634 READY) at ~38m; the eyebrow follow-up needs the public bridge + readers fixture + bridge goldens in thematiq (notes written), more than the ~6 min left lanes:conduction-boards-gap-1217
 - 2026-12-20T01:42Z or-unit-U14 interfacing: HALTED (no WORKER= in routine prompt; no unpushed work, no leases) [skip ci]
 - 2026-12-20T01:43:06Z or-mod-lander HALTED (wave5 LANDER halt, no WORKER= in routine trig_011rLbY4XmedyQb9m8hsMVEJ 'cloud modularity lander R3 :42'; nothing unpushed, no leases held, nothing landed; pre-pool routine still fires hourly, pause it on its account) [skip ci]
+- 2026-12-20T01:43:27Z coordinator (pool merge) MERGED stackiq#2876@62a2b456 portaliq#4759@b4a96ce8 integriq#4927@3201a5a3 hermiq#2488@87e0430c stackiq#2877@35471b79 
 - 2026-12-20T01:43:05Z cov-pw-n3 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01SmuiSB52bx27hdK2tJUtXz 'cloud lane cov-pw-n3 :42'; no leases, nothing unpushed, no work done; routine still fires hourly, pause it)

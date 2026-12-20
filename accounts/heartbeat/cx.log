@@ -1815,3 +1815,5 @@
 - 2026-12-20T01:37:36Z cx-7 run-end 27m reason:other: about 45 minutes after cutting losses on two premature run-end lines; context large after seven lanes lanes:perf-planninq,hub-jira-worklogs-humaniq-1219,perf-opencatalogi,perf-stackiq,app-planninq,launchpad-budget-red-1219,app-stackiq
 - 2026-12-20T01:37:45Z cx-7 correction: the run-end line above has the wrong reason; real: run-end 28m reason:context-full (seven lanes; work pushed, app-state notes updated) lanes:perf-planninq,hub-jira-worklogs-humaniq-1219,perf-opencatalogi,perf-stackiq,app-planninq,launchpad-budget-red-1219,app-stackiq
 2026-12-20T01:40:05Z cx-3 start
+2026-12-20T01:43:23Z cx-1 end app-learniq green:yes scenarios:405->370 perf:0 sig:0
+- 2026-12-20T01:43:23Z cx-1 run-end 18m reason:context-full lanes:hub-jira-worklogs-humaniq-1219(already done, released),app-learniq
