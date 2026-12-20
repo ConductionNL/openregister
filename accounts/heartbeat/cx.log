@@ -1848,3 +1848,4 @@
 2026-12-20T02:53:49Z cx-5 start
 2026-12-20T02:54:37Z cx-5 end perf-decidiq items 0/0 PR none (sidebar item verified met for 4 apps)
 2026-12-20T02:57:21Z cx-2 end app-hermiq green:yes scenarios:360->328 perf:0 sig:0
+- 2026-12-20T02:58:03Z cx-2 run-end 25m reason:context-full (app-hermiq goal 2 batch pushed to #2480; perf-larpinq/perf-filinq hold no repo-only open item; next app lane needs a fresh ~10 min composer setup that this context would not finish) lanes:app-hermiq
