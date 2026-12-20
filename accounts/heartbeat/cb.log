@@ -1845,3 +1845,4 @@
 2026-12-20T20:47:59Z cb-8 end or-sessionless-inject-resolve-1220 openregister#16509 draft, API in integriq app-state
 2026-12-20T20:49:07Z cb-7 end app-launchpad green:yes(main CI running, none failed) scenarios:0 perf:0 sig:12 units (launchpad#4560)
 2026-12-20T20:49:29Z cb-8 end coordinator cx OUT, no open QUESTIONs
+- 2026-12-20T20:49:20Z cb-7 run-end 35m reason:other: launchpad#4560 had its push budget (4 pushes) and the long units left need 3+ param helpers or env-blocked tests; ~8 min cannot set up another app (composer alone ~8 min) lanes:app-launchpad
