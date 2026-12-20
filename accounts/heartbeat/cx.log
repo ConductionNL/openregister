@@ -1803,3 +1803,5 @@
 2026-12-20T01:26:39Z cx-7 end hub-jira-worklogs-humaniq-1219 done (jira-migration#1 merged)
 2026-12-20T01:27:11Z cx-7 end perf-opencatalogi items 0/4 (all wait on #3804 merge, #3154 owner call, or library)
 2026-12-20T01:27:47Z cx-7 end perf-stackiq items 0/0 (waits on #2870 merge)
+2026-12-20T01:30:29Z cx-7 end app-planninq green:yes scenarios:unchanged perf:1 (#1694 live click-through) sig:1 unit (#1698)
+- 2026-12-20T01:30:29Z cx-7 run-end 20m reason:other: 45-minute mark reached after four lanes (two lease races lost) lanes:perf-planninq,hub-jira-worklogs-humaniq-1219,perf-opencatalogi,perf-stackiq,app-planninq
