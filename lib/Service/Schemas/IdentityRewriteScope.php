@@ -29,6 +29,9 @@ namespace OCA\OpenRegister\Service\Schemas;
 /**
  * A scope, entered only from PHP code, in which identity values may be rewritten.
  *
+ * The nesting depth is static on purpose (one scope per PHP process, whoever
+ * entered it); callers reach it through an instance, which holds no state.
+ *
  * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
  */
 final class IdentityRewriteScope {
@@ -49,7 +52,7 @@ final class IdentityRewriteScope {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
 	 */
-	public static function run(callable $operation): mixed {
+	public function run(callable $operation): mixed {
 		self::$depth++;
 
 		try {
@@ -66,7 +69,7 @@ final class IdentityRewriteScope {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
 	 */
-	public static function isActive(): bool {
+	public function isActive(): bool {
 		return self::$depth > 0;
 	}//end isActive()
 }//end class

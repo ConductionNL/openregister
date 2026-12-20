@@ -64,12 +64,12 @@ class PlaceholderIdTranslator {
 	private int $next = 1;
 
 	/**
-	 * Private constructor — use the named factory methods.
+	 * Constructor: without a seed, a fresh per-document translator (see `perDocument()`).
 	 *
 	 * @param array<int|string, int> $seed Pre-computed `e.id => local_number` map
 	 *                                     (empty for a fresh per-document translator).
 	 */
-	private function __construct(array $seed = []) {
+	public function __construct(array $seed = []) {
 		foreach ($seed as $entityId => $number) {
 			$this->map[(string)$entityId] = (int)$number;
 		}

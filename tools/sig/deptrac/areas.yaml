@@ -6138,6 +6138,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Audit/SinkAppendRun[.]php$'
         - type: directory
+          value: 'lib/Service/Audit/StoredGroupIds[.]php$'
+        - type: directory
           value: 'lib/Service/Audit/TokenAttribution[.]php$'
         - type: directory
           value: 'lib/Service/Audit/TokenAttributionInterface[.]php$'
@@ -7065,6 +7067,8 @@ deptrac:
           value: 'lib/Service/File/ArchiveMemberReader[.]php$'
         - type: directory
           value: 'lib/Service/File/ArchiveWalk[.]php$'
+        - type: directory
+          value: 'lib/Service/File/Ascii85Decoder[.]php$'
         - type: directory
           value: 'lib/Service/File/ChunkedUploadOutput[.]php$'
         - type: directory
