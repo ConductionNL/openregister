@@ -80,6 +80,13 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 	private readonly PayloadComparator $comparator;
 
 	/**
+	 * Which objects are compared: the blocking buckets, over the same comparator.
+	 *
+	 * @var DedupBlocking
+	 */
+	private readonly DedupBlocking $blocking;
+
+	/**
 	 * Wire collaborators.
 	 *
 	 * @param DedupRunSources     $inputs  The object query path, the schema lookup and the pairs already ruled out.
@@ -99,6 +106,7 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 	) {
 		$this->ruleResolver = new DedupRuleResolver(scopedSchemaResolver: $inputs->schemaLookup);
 		$this->comparator = new PayloadComparator(similarity: $sources->similarity);
+		$this->blocking = new DedupBlocking(comparator: $this->comparator);
 	}//end __construct()
 
 
@@ -186,7 +194,7 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 	 *
 	 * A candidate that cannot form a token (a blocking field it leaves empty)
 	 * has no bucket to sit in and therefore no match — the same treatment
-	 * {@see partition()} gives a stored object with an empty token. The token
+	 * {@see DedupBlocking::partition()} gives a stored object with an empty token. The token
 	 * of a candidate is empty also when no blocking keys are declared, and
 	 * then every stored object is compared.
 	 *
@@ -216,7 +224,7 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 			return [];
 		}
 
-		return $this->byScoreDescending(rows: $this->candidateMatches(candidate: $candidate, run: $run));
+		return $this->byScoreDescending(rows: $this->blocking->candidateMatches(candidate: $candidate, run: $run));
 	}//end checkCandidate()
 
 	/**
@@ -234,52 +242,8 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 		}
 
 		$run = $run->withObjects(objects: $this->loadCandidates(run: $run));
-		return $run->withObjects(objects: $this->inBucket(token: $token, run: $run));
+		return $run->withObjects(objects: $this->blocking->inBucket(token: $token, run: $run));
 	}//end candidateRun()
-
-	/**
-	 * The objects that share the candidate's blocking token; all of them when nothing blocks.
-	 *
-	 * @param string   $token The candidate's blocking token, empty when no keys are declared.
-	 * @param DedupRun $run   The run.
-	 *
-	 * @return array<int, ObjectEntity>
-	 */
-	private function inBucket(string $token, DedupRun $run): array {
-		if ($token === '') {
-			return $run->getObjects();
-		}
-
-		return array_values(
-			array_filter(
-				$run->getObjects(),
-				fn (ObjectEntity $object): bool => $this->comparator->blockingToken(
-					data: $object->getObject(),
-					keys: $run->getBlockingKeys()
-				) === $token
-			)
-		);
-	}//end inBucket()
-
-	/**
-	 * Score an unsaved candidate against each object of the run, keeping those at or above the cut-off.
-	 *
-	 * @param array<string, mixed> $candidate The unsaved body.
-	 * @param DedupRun             $run       The run.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 */
-	private function candidateMatches(array $candidate, DedupRun $run): array {
-		$matches = [];
-		foreach ($run->getObjects() as $object) {
-			$result = $this->comparator->score(payloads: [$candidate, ($object->getObject() ?? [])], rules: $run->getRules());
-			if ($result['score'] >= $run->getCutOff()) {
-				$matches[] = (['uuid' => (string) $object->getUuid()] + $result);
-			}
-		}
-
-		return $matches;
-	}//end candidateMatches()
 
 	/**
 	 * Sort scored rows highest score first.
@@ -528,50 +492,6 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 	}//end loadCandidates()
 
 	/**
-	 * Partition objects into comparison buckets by blocking key.
-	 *
-	 * Objects whose blocking-key token is empty are dropped from blocking
-	 * (they would otherwise dominate a single bucket). With no blocking keys
-	 * declared, every object lands in one bucket.
-	 *
-	 * @param array<int, ObjectEntity> $objects Candidate objects.
-	 * @param array<int, string> $blockingKeys Field names to block on.
-	 *
-	 * @return array<string, array<int, ObjectEntity>>
-	 */
-	private function partition(array $objects, array $blockingKeys): array {
-		if (count($blockingKeys) === 0) {
-			return ['*' => $objects];
-		}
-
-		// Drop singleton buckets — a bucket of one has no pair to compare.
-		return array_filter(
-			$this->bucketsOf(objects: $objects, blockingKeys: $blockingKeys),
-			static fn (array $bucket) => count($bucket) > 1
-		);
-	}//end partition()
-
-	/**
-	 * Group objects by their blocking-key token, leaving out those with an empty token.
-	 *
-	 * @param array<int, ObjectEntity> $objects      Candidate objects.
-	 * @param array<int, string>       $blockingKeys Field names to block on.
-	 *
-	 * @return array<string, array<int, ObjectEntity>>
-	 */
-	private function bucketsOf(array $objects, array $blockingKeys): array {
-		$buckets = [];
-		foreach ($objects as $object) {
-			$token = $this->comparator->blockingToken(data: ($object->getObject() ?? []), keys: $blockingKeys);
-			if ($token !== '') {
-				$buckets[$token][] = $object;
-			}
-		}
-
-		return $buckets;
-	}//end bucketsOf()
-
-	/**
 	 * Score every pair within each blocking bucket of the run.
 	 *
 	 * @param DedupRun $run The run.
@@ -581,7 +501,7 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 	private function scorePartitions(DedupRun $run): array {
 		$texts = $this->textSignaturesFor(run: $run);
 		$pairs = [];
-		foreach ($this->partition(objects: $run->getObjects(), blockingKeys: $run->getBlockingKeys()) as $bucket) {
+		foreach ($this->blocking->partition(objects: $run->getObjects(), blockingKeys: $run->getBlockingKeys()) as $bucket) {
 			array_push($pairs, ...$this->scoreBucket(bucket: $bucket, run: $run, texts: $texts));
 		}
 
