@@ -394,3 +394,4 @@
 
 ## 2026-12-20T21:25:36Z cb-7 (opus) stream-dedup-1220
 - feature/test-coverage: 5 subsumed @e2e excludes removed (supplier-portal x4, portal-account-administration x1): portaliq#4806 (non-draft). Conflicting PRs: #4791 still needed (2 PHPUnit tests), base merged in, clean; #4790 #4794 #4796 only re-tag already-tagged scenarios: WITHDRAWN in the queue. refactoring/performance: nothing duplicated (dupfn scan: no new helper with an identical body).
+- 2026-12-20T21:51:53Z rn-8 (env-portal-match-1220) correction to the line above: {count} = rows the table window shows, {all} and the total = rows held by tab/search/filters (as the board's '7 van 10'). #4808 now 1d6e264f, also picks the board's columns (no due date). Board columns Periode, Omschrijving, Bedrag (zonder btw) are not declared by shillinq's salesInvoices contribution: a shillinq change (columns), not portaliq.
