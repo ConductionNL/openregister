@@ -258,3 +258,7 @@
 
 ## 2026-12-20T12:31:07Z dd-7 (opus, short tail of a run)
 - Goal 1 only: main f2dbf2dc green so far (27 success, 9 skipped, 2 still running); lane PRs into feature/* all clean; #4546 #4531 #4522 (to main) blocked on checks, not conflicting.
+
+## 2026-12-20T12:53:48Z dd-6 (opus), lane launchpad-live-errors-1220 goal 3
+- Measured on a local NC 35 (sqlite, php -S) from the release tarballs (gh api releases/assets works; github release host not needed): before 1.2.0-dev.20261220075748, after 1.2.0-dev.20261220124535, admin template mijn-werkdag as default with personal dashboards off. Failing requests 3 -> 0 (calendar events 403, reactions 403, personal-layer 404), Agenda vandaag "Failed to load events" -> "No events today or tomorrow". Request counts and timings in the launchpad#4535 body. view-event 403 never fired locally; the 15x events dedup needs a template with more calendar placements (vitest covers it).
+- STACK TIP: release tarballs + occ maintenance:install sqlite + launchpad:template:install <id> --default gives the live start-page config in ~5 minutes, no composer/npm.
