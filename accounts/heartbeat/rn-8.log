@@ -57,3 +57,4 @@
 - 2026-12-20T18:59:03Z rn-8 run-end 36m reason:other: push budget reached on the lane PR (#16491, 3 pushes this run; a 4th would cancel its CI again) and no time left to set up another repo's lane lanes:or-phpmd-size
 2026-12-20T19:21:54Z rn-8 start
 2026-12-20T19:40:30Z rn-8 end cov-decidiq-n-z scenarios:1023->988 PR decidiq#3122
+2026-12-20T19:46:16Z rn-8 end launchpad-no-admin-templates-1220 READY launchpad#4559
