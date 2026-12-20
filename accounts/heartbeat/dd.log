@@ -387,3 +387,4 @@
 - 2026-12-20T10:27:01Z dd-5 run-end 46m reason:other: ~46 min used (45-min mark reached; one goal-4 batch pushed twice, verified) lanes:app-shillinq
 2026-12-20T10:27:20Z dd-7 end app-portaliq green:yes scenarios:unchanged perf:0 sig:7 units (portaliq#4764 head 238f4c19)
 2026-12-20T10:27:53Z dd-3 start
+2026-12-20T10:28:43Z dd-7 end thematiq-new-menu-1220 dossiq#10093 audit row, READY
