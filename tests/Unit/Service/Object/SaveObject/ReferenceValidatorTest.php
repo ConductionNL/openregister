@@ -42,6 +42,7 @@ use Psr\Log\NullLogger;
  * @covers \OCA\OpenRegister\Service\Object\SaveObject\ReferenceValidator
  * @covers \OCA\OpenRegister\Service\Object\SaveObject\ReferenceExistence
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ReferenceRefusals
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\ReferenceCheck
  * @covers \OCA\OpenRegister\Service\Object\SaveObject\ReferenceFilterGuard
  * @covers \OCA\OpenRegister\Service\Object\SaveObject\ReferenceEvents
  * @covers \OCA\OpenRegister\Service\Object\SaveObject\ReferencePropertyRun

@@ -22,7 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Object\SaveObject;
 
-use OCA\OpenRegister\Exception\BrokenReference;
 use OCA\OpenRegister\Exception\CircularReferenceException;
 use OCA\OpenRegister\Exception\ReferenceCycle;
 use OCA\OpenRegister\Exception\ReferenceValidationException;
@@ -67,12 +66,7 @@ final class ReferenceRefusals {
 	 */
 	public function broken(ReferenceCheck $check): ReferenceValidationException {
 		return new ReferenceValidationException(
-			reference: new BrokenReference(
-				propertyName: $check->propertyName,
-				referencedUuid: $check->uuid,
-				targetSchemaSlug: $check->schemaRef,
-				targetRegister: $check->register
-			),
+			reference: $check->brokenAt(targetSchemaSlug: $check->schemaRef),
 			code: 422
 		);
 	}//end broken()
@@ -89,12 +83,7 @@ final class ReferenceRefusals {
 	 */
 	public function missing(ReferenceCheck $check, DoesNotExistException $cause): ReferenceValidationException {
 		return new ReferenceValidationException(
-			reference: new BrokenReference(
-				propertyName: $check->propertyName,
-				referencedUuid: $check->uuid,
-				targetSchemaSlug: $check->targetSchemaSlug,
-				targetRegister: $check->register
-			),
+			reference: $check->brokenAt(targetSchemaSlug: $check->targetSchemaSlug),
 			code: 422,
 			previous: $cause
 		);
