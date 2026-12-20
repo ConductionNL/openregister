@@ -5440,6 +5440,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Export/ExportProfileWriterInterface[.]php$'
         - type: directory
+          value: 'lib/Service/Export/ExportPublicGrant[.]php$'
+        - type: directory
           value: 'lib/Service/Export/ExportRefusal[.]php$'
         - type: directory
           value: 'lib/Service/Export/ExportRefusedException[.]php$'

@@ -294,7 +294,7 @@ class ExportRightService implements ExportRightInterface {
 		$authorization = $this->readableAuthorization(schema: $schema, onFailure: 'refusing the anonymous export');
 		$action        = self::exportVerbOf(authorization: $authorization);
 
-		if (self::grantNamesPublic(grant: ($authorization[$action] ?? null)) === true) {
+		if ((new ExportPublicGrant())->namesPublic(grant: ($authorization[$action] ?? null)) === true) {
 			return null;
 		}
 
@@ -342,42 +342,6 @@ class ExportRightService implements ExportRightInterface {
 
 		return self::FALLBACK_ACTION;
 	}//end exportVerbOf()
-
-	/**
-	 * Whether a grant list names the `public` principal, as a name or a rule entry.
-	 *
-	 * @param mixed $grant The list of an authorization verb.
-	 *
-	 * @return bool True when `public` is in it.
-	 */
-	private static function grantNamesPublic(mixed $grant): bool {
-		if (is_array($grant) === false) {
-			return false;
-		}
-
-		foreach ($grant as $entry) {
-			if (self::isPublicEntry(entry: $entry) === true) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end grantNamesPublic()
-
-	/**
-	 * Whether one grant entry is the `public` principal, as a name or a rule entry.
-	 *
-	 * @param mixed $entry The grant entry.
-	 *
-	 * @return bool True when it names `public`.
-	 */
-	private static function isPublicEntry(mixed $entry): bool {
-		if ($entry === self::PUBLIC_PRINCIPAL) {
-			return true;
-		}
-
-		return is_array($entry) === true && ($entry['group'] ?? null) === self::PUBLIC_PRINCIPAL;
-	}//end isPublicEntry()
 
 	/**
 	 * Whether a principal sees every export run, or only their own.

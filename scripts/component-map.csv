@@ -2540,6 +2540,7 @@ Service/Export/ExportProfileValidator.php,67,Service,Configuration,Configuration
 Service/Export/ExportProfileWriter.php,184,Service,Configuration,Configuration/Service/Export/ExportProfileWriter.php,0,,Configuration
 Service/Export/ExportRefusedException.php,33,Service,Configuration,Configuration/Service/Export/ExportRefusedException.php,0,439,Configuration
 Service/Export/ExportRightService.php,98,Service,Configuration,Configuration/Service/Export/ExportRightService.php,0,282,Configuration
+Service/Export/ExportPublicGrant.php,,Service,,,,,Configuration
 Service/Export/ExportRunRecorder.php,147,Service,Configuration,Configuration/Service/Export/ExportRunRecorder.php,0,182,Configuration
 Service/Export/ExportValueRenderer.php,78,Service,Configuration,Configuration/Service/Export/ExportValueRenderer.php,0,,Configuration
 Service/Export/Odt/HtmlToOdt.php,103,Service,Configuration,Configuration/Service/Export/Odt/HtmlToOdt.php,0,,Configuration

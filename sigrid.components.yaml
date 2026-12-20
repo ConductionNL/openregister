@@ -2728,6 +2728,7 @@ components:
       - ".*/lib/Service/Export/ExportProfileValidator[.]php"
       - ".*/lib/Service/Export/ExportProfileWriter[.]php"
       - ".*/lib/Service/Export/ExportProfileWriterInterface[.]php"
+      - ".*/lib/Service/Export/ExportPublicGrant[.]php"
       - ".*/lib/Service/Export/ExportRefusal[.]php"
       - ".*/lib/Service/Export/ExportRefusedException[.]php"
       - ".*/lib/Service/Export/ExportRequest[.]php"
