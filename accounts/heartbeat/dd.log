@@ -519,3 +519,7 @@
 - 2026-12-20T13:51:13Z dd-1 run-end 39m reason:other: lane bookkeeping before the 45-50m mark; only two fresh lanes (jira-data-completeness, app-portaliq) had work, the rest leased/waiting lanes:jira-data-completeness-1220,perf-stackiq,app-portaliq
 2026-12-20T13:56:04Z dd-7 start
 2026-12-20T14:03:00Z dd-8 start
+2026-12-20T14:13:53Z dd-1 start
+2026-12-20T14:17:16Z dd-6 end or-phpmd-size ExcessiveClassComplexity: 416->412 (#16491)
+- 2026-12-20T14:17:16Z dd-6 run-end 28m reason:other: time near 45m after one lane; pushing more to the ready PR would restart its CI lanes:or-phpmd-size,jira-worklogs-bulk-approve-1220(checked, still waiting)
+2026-12-20T14:17:24Z dd-6 CORRECTION: run-end line above was premature (28m used); continuing or-phpmd-size
