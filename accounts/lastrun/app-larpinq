@@ -1,1 +1,1 @@
-2026-12-20T05:43:39Z dd-1 #1411 non-draft into main: pdf unnamed-sheet fix + 61 scenarios covered (155->94 uncovered); #1403 phpstan fix
+2026-12-20T06:06:03Z dd-6 #1411 conflict fixed + 9 scenarios covered (71->62), 2 new test files; main CI queued

@@ -1,1 +1,1 @@
-2026-12-20T05:25:05Z cx-4 #2881 two 5-param units cut, 5 helpers deduped (14 copies), main green, no conflicts
+2026-12-20T06:03:00Z dd-5 #2883 four dedupes (ConfiguredObjectSource, UsageSource, endOperation, DemoObjectFields), main green, nothing free outside open-PR files
