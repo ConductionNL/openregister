@@ -412,3 +412,5 @@
 2026-12-20T11:02:40Z dd-8 start
 2026-12-20T11:06:36Z dd-4 end app-keepiq green:yes scenarios:unchanged perf:0 sig:4 units (+dup 5.5->5.3%, keepiq#2346 head 64c1c334)
 - 2026-12-20T11:06:36Z dd-4 run-end 34m reason:other: keepiq goal-4 batch pushed and verified; remaining keepiq SIG items are whole-run rewrites (NotificationService::notify 109 mock sites, AuditEvent for* ~151 sites) and other app lanes were just taken, too little time left to set up another app lanes:app-keepiq
+2026-12-20T11:13:47Z dd-5 end app-pipelinq green:not-rechecked scenarios:- perf:0 sig:6 units
+- 2026-12-20T11:13:47Z dd-5 run-end 33m reason:other: context and run budget; two lanes done, a third start would not reach a push lanes:hub-eboekhouden-connector-1219(waits Ruben),perf-dossiq,app-pipelinq
