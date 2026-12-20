@@ -11,7 +11,7 @@
  * the same account would leave all of them pointing at the dead one. The provider
  * and, where one is pinned, the instance host are refused if they would change,
  * because that would be re-pointing a credential rather than repairing it. That
- * refusal ({@see reauthorisationTarget()}) runs before any exchange.
+ * refusal ({@see OAuth2ReauthorisationGuard}) runs before any exchange.
  *
  * A NEW CONNECTION IS MINTED WITH ITS NON-SECRET METADATA, and either way the
  * account it speaks for is recorded right after.
@@ -34,7 +34,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Credential;
 
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use RuntimeException;
 
 /**
  * Loads the credential a re-authorisation targets, and writes the connect result.
@@ -42,6 +41,13 @@ use RuntimeException;
  * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-a-re-authorised-credential-returns-to-active-in-place
  */
 class OAuth2ConnectionWriter {
+	/**
+	 * Finds the credential a re-authorisation repairs.
+	 *
+	 * @var OAuth2ReauthorisationGuard
+	 */
+	private readonly OAuth2ReauthorisationGuard $guard;
+
 	/**
 	 * Constructor.
 	 *
@@ -56,8 +62,9 @@ class OAuth2ConnectionWriter {
 		private readonly CredentialBrokerService $broker,
 		private readonly OAuth2RefreshService $refresh,
 		private readonly OAuth2AccountIdentity $identities,
-		private readonly ObjectOperationsInterface $objectService,
+		ObjectOperationsInterface $objectService,
 	) {
+		$this->guard = new OAuth2ReauthorisationGuard(objectService: $objectService);
 	}//end __construct()
 
 	/**
@@ -68,67 +75,13 @@ class OAuth2ConnectionWriter {
 	 *
 	 * @return array<string, mixed>|null The existing credential's data, or null for a new connection.
 	 *
-	 * @throws RuntimeException When the credential is gone, or the re-authorisation would re-point it.
+	 * Refusals are thrown by {@see OAuth2ReauthorisationGuard::target()}.
 	 *
 	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-a-re-authorised-credential-returns-to-active-in-place
 	 */
 	public function reauthorisationTarget(OAuth2FlowClaims $flow, ?string $instanceBaseUrl): ?array {
-		$credentialId = $flow->trimmed(key: 'cid');
-		if ($credentialId === '') {
-			return null;
-		}
-
-		$data = $this->storedData(credentialId: $credentialId);
-		if ((string)($data['provider'] ?? '') !== $flow->string(key: 'p')) {
-			throw new RuntimeException(message: 'a re-authorisation may not change a credential\'s provider');
-		}
-
-		$this->assertSameHost(data: $data, instanceBaseUrl: $instanceBaseUrl);
-
-		return $data;
+		return $this->guard->target(flow: $flow, instanceBaseUrl: $instanceBaseUrl);
 	}//end reauthorisationTarget()
-
-	/**
-	 * The stored data of the credential a re-authorisation names.
-	 *
-	 * @param string $credentialId The credential UUID.
-	 *
-	 * @return array<string, mixed> The property bag, without `@self`.
-	 *
-	 * @throws RuntimeException When the credential no longer exists.
-	 *
-	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-a-re-authorised-credential-returns-to-active-in-place
-	 */
-	private function storedData(string $credentialId): array {
-		$entity = (new OAuth2CredentialObjects(objectService: $this->objectService))->find(credentialId: $credentialId);
-		if ($entity === null) {
-			throw new RuntimeException(message: 'the credential being re-authorised no longer exists');
-		}
-
-		$data = $entity->jsonSerialize();
-		unset($data['@self']);
-
-		return $data;
-	}//end storedData()
-
-	/**
-	 * Refuse a re-authorisation that would move a credential's pinned host.
-	 *
-	 * @param array<string, mixed> $data The stored property bag.
-	 * @param string|null $instanceBaseUrl The host named in the claims.
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException When a pinned host would change.
-	 *
-	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-a-per-account-host-is-pinned-at-mint-and-immutable-afterwards
-	 */
-	private function assertSameHost(array $data, ?string $instanceBaseUrl): void {
-		$pinned = trim((string)($data['instanceBaseUrl'] ?? ''));
-		if ($pinned !== '' && $pinned !== $instanceBaseUrl) {
-			throw new RuntimeException(message: 'a re-authorisation may not change a credential\'s pinned host');
-		}
-	}//end assertSameHost()
 
 	/**
 	 * Store a redeemed token set: in place for a repair, as a new credential otherwise.

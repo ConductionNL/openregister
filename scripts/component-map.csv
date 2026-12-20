@@ -3977,6 +3977,7 @@ Service/Connection/,,Service,,,,,Integrations
 Service/Consent/,,Service,,,,,Core
 Service/Consumer/,,Service,,,,,Integrations
 Service/Credential/,,Service,,,,,Integrations
+Service/Credential/OAuth2ReauthorisationGuard.php,118,Service,Integrations,Integrations/Service/Credential/OAuth2ReauthorisationGuard.php,0,,Integrations
 Service/Dbal/,,Service,,,,,Core
 Service/Decision/,,Service,,,,,Processes
 Service/Deferral/,,Service,,,,,Core
