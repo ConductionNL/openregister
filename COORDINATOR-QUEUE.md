@@ -25926,3 +25926,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T08:14:56Z coordinator (pool merge) MERGED design-system#1577@db1e8f00 
 - 2026-12-20T08:14:31Z integriq-github-app-connection-1220 (pool dd-7) READY design-system#1577 integriq-github-app-connection-1220
 - 2026-12-20T08:20:44Z conduction-boards-gap-1217 (pool cx-7) READY pipelinq#5427 7bc6a305 (client page header line reads customerSince with its year, board PqCustomer 'Klant sinds maart 2024' vs the demo's 'Klant sinds 19 dec' from @self.created; a client without it keeps the creation date. headerMetaWhen notEmpty rule, nl line, vitest 5 new, full vitest 6292 green, check:manifest + test:l10n OK)
+- 2026-12-20T08:23:07Z cov-unit-n2 HALTED (13 Dec halt still in force; no WORKER= in routine; no leases held, nothing unpushed, no new work)
