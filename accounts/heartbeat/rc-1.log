@@ -80,3 +80,4 @@
 - 2026-12-20T00:39:02Z rc-1 run-end 11m reason:other: auto mode refused push to learniq and further commands there; stopped per rule 3 lanes:app-planninq,app-learniq
 2026-12-20T01:26:52Z rc-1 start
 2026-12-20T02:01:48Z rc-1 end perf-dossiq items 0/2 (measured, no PR); queue QUESTION on shared remoteReads memo
+- 2026-12-20T02:02:38Z rc-1 run-end 38m reason:other: perf-dossiq measured and written up; remaining dossiq work is the queued shared-memo decision, and the leftover 7 minutes cannot cover another lane's stack set-up lanes:perf-dossiq
