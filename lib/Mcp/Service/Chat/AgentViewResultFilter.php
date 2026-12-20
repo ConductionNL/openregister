@@ -162,12 +162,7 @@ final class AgentViewResultFilter {
 			return [];
 		}
 
-		$allowed = [];
-		foreach ($found as $object) {
-			$allowed[] = $object->getUuid();
-		}
-
-		return $allowed;
+		return array_values(array_map(static fn ($object) => $object->getUuid(), $found));
 	}//end foundUuids()
 
 	/**
