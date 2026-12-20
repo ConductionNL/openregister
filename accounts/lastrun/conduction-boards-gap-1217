@@ -1,1 +1,1 @@
-2026-12-20T02:43:42Z cx-7 portaliq#4762 READY 421d961b: commonground/PtSignIn form-card eyebrow (signInPage.eyebrow, set eyebrow tokens, seed); next: portal session binding (rc-7 18 Dec 12:35Z NOTE) still open
+2026-12-20T03:00:41Z cx-4 portaliq#4763 READY a74d3cea: shared-host portal session binding (server half + session read); rest: name the portal on every bearer call
