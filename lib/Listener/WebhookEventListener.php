@@ -286,7 +286,7 @@ class WebhookEventListener implements IEventListener, AppEventWebhookListenerInt
 		}
 
 		// An event another app declared hands over its own payload.
-		return ($this->objectPayload(event: $event) ?? AppWebhookEvents::payloadOf(event: $event));
+		return ($this->objectPayload(event: $event) ?? (new AppWebhookEvents())->payloadFor(event: $event));
 	}//end extractPayload()
 
 	/**
