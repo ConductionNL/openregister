@@ -272,3 +272,9 @@ Requirement already satisfied: pathspec in /usr/local/lib/python3.13/site-packag
 
 ## 2026-12-20T19:02:48Z rn-4 (sonnet), short check
 - Unchanged: all 15 coverage PRs, #5413 (perf), #5424 (refactoring) mergeable clean, none conflicting, #5426 promotion draft blocked. No code this run. Composer: use bash ~/st/bin/composer-cloud.sh <checkout> (vendor cache ~/w/vendor-<app>-<lockhash>) instead of the 12-minute --prefer-source route. Next units still the dd-3 list above.
+
+## 2026-12-20T20:00Z dd-3 (opus), cov-pipelinq-a-m
+- pipelinq#5435 (feature/cov-pipelinq-a-m-1220-dd3 -> feature/test-coverage, non-draft): 16 a-m scenarios linked to existing PHPUnit tests with `@e2e exclude covered by <test> (phpunit)`. a-m uncovered went 1436 -> 1420 (whole app 2586 -> 2570). Full PHPUnit 11844 OK.
+- METHOD: rank the uncovered scenarios against test method names by word overlap, prefer test files whose @spec names the spec, read the Then next to the test's assert lines, and skip every scenario that an open cov PR already annotates (check the PR patches for a '+' line under the heading). About 1 in 4 candidates holds; the rest test only part of the Then.
+- Composer: `bash ~/st/bin/composer-cloud.sh <checkout>` took ~2 min here (vs ~12 for --prefer-source).
+- Left: mostly UI scenarios (Playwright) and drifted ones; the meta scenarios in berichtenbox-integration ("stats()/retry() success and failure are both asserted") name two tests each.

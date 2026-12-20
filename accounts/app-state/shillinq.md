@@ -256,3 +256,17 @@
 - Trap: a test may call a private method by ReflectionMethod::invoke with positional args (UrenPrognosePerMonthTest); grep tests for the method name before refactoring.
 - Next (php ~/tools/params.php lib 4 | grep ' private$'): InterestAllocationService::line, PayrollService::stampCumulatieven, BbvSeedService::importRows, AccountantsdossierExportService::writeRecordSet, DepositReconciliationService::applyOutcome, Seed/SeedImporter::saveRow, Cbcr x3, Import x2, PeriodChecklistService::changeItem, then lib/Repair. params.php is a 20-line php-parser visitor (dir, minParams).
 - 2026-12-20T18:53:05Z rn-7 (same run, later): 4 more onto #4064 (head 1110a161): PeriodChecklistService::changeItem, DepositReconciliationService::applyOutcome, SeedImporter::saveRow, BbvSeedService::importRows; each mutation-checked on its related tests (no survivors). Private 4-param count now 73 (run total 91 -> 73, 18 units). The full suite ran green through the 12th unit only; the last 6 on related tests (a few hundred each).
+
+## 2026-12-20T19:43:51Z rn-7 (opus), second pass
+- Goal 1: #4064 clean at start (head 1110a161), main green per the 18:50Z pass.
+- Goal 4: 3 more units onto shillinq#4064 (head 810d32d): PayrollService::stampCumulatieven (run + accrual, 4 -> 2), AccountantsdossierExportService::writeRecordSet (root joins folder at the caller, 4 -> 3), Cbcr/GroupScopeService::firstYearMonths (first-year flag + months map, 4 -> 2). Every changed line mutation-checked; 1 survivor (employee filter on the YTD read) closed by a second employee's payslip in PaySlipCompositionTest. Full tests/Unit 15664 OK after the first two; the third on GroupScopeServiceTest. phpcs 0 on touched lib.
+- Next (grep 'private (static )?function \w+\((\s*[^,()]+,){3}'): InterestAllocationService::line, CbcrFileService::generateAndLink, CbcrFiguresService::ledgerEntry, ImportPostingPayloads::entry, AccrualBooking::reverse, ObligationTaskBridge::writeVtodo, SelfBilledInvoiceIntake::draftInvoice, BankfeedIntakeService::ingestBatch, FinancialDocumentFinder::linked.
+
+## cov claims
+
+## 2026-12-20T19:58Z rn-8 (cov-shillinq-n-z)
+- shillinq#4071 (non-draft, into feature/test-coverage; branch feature/cov-shillinq-n-z-rn8-1220): 11 n-z scenarios proven (gate-19 1809 -> 1798 on the branch). Branch = feature/test-coverage + #4060's branch merged, so it shows #4060's commits until #4060 merges. Full PHPUnit 15827 OK.
+- Method: /tmp match script (Jaccard of scenario title vs test method names, +0.1 when the file cites the spec), then read each THEN vs asserts; about half the strong name matches had a different THEN (schema-only test, other payload) and were left.
+- Left: recurring-invoicing 'Occurrence count ends the profile' (generator still computes nextRunDate on an ended profile: a small code or spec fix), sms 'Validate fallback phone number' (no E.164 validation test), payment 'A run with no blocked line exports as before' (only the checker is tested, not the export).
+- Not yet looked at in n-z: portal-contribution (24), reporting-report-library (13), retainer-billing (12), school-contributions (12), shillinq-product-vendor-to-pipelinq (12), wbso (12), nav-* (21, UI), notification-booking-* (rest), shillinq-delegate-signing (10), platform-properties (9).
+- Setup: bash ~/st/bin/composer-cloud.sh /home/user/shillinq finished in about 2 minutes here.

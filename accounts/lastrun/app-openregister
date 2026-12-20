@@ -1,1 +1,1 @@
-2026-12-20T19:38:01Z cb-7 app-openregister: #16469 head 768f22f4e, 43 scenarios this run (1890->1847), 4 new tests
+2026-12-20T19:53:19Z rn-2 app-openregister: #16469 +4 commits, gate uncovered 1472->1468 (admin bypass, org list, reject list, two-step approval), main red only phpmd (10 PRs in flight)

@@ -1,1 +1,1 @@
-2026-12-20T19:18:52Z dd-4 #16502 eabdeea4: CouplingBetweenObjects -8 (PortalPropertyMiddleware, ExampleSetExportRuns/Remover/Changes, SurvivorshipResolver, InstanceSetLoader, PlatformShareRoutingListener, CopyObject), non-draft
+2026-12-20T19:54:16Z cb-8 #16506 (non-draft, head 03349f5f): CouplingBetweenObjects -7 (OrphanDeletionGuard, SharesProvider, FlowBpmnImporter, MagicTableIndexer, OpenProjectLinksController, AwaitSignalNode, FlowLocator), none new
