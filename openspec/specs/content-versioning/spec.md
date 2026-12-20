@@ -614,6 +614,7 @@ changing which objects are returned.
 - **WHEN** a caseworker lists the schema with and without `_drafts=true`
 - **THEN** both lists contain the same 40 objects
 - **AND** with `_drafts=true` the three objects carry their draft keys in `@self.drafts`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\ObjectsControllerDraftKeysTest::testAListWithDraftsCarriesTheKeysAndKeepsItsRows and phpunit:Controller\ObjectsControllerDraftKeysTest::testAListWithoutTheParameterIsUntouched
 
 ## Current Implementation Status
 - **Implemented:**

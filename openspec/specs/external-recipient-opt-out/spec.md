@@ -101,6 +101,7 @@ OpenRegister MUST ship a public `UnsubscribeHeaders` service that sets `List-Uns
 - **WHEN** a caller applies the material
 - **THEN** the helper returns false and does not throw
 - **AND** the caller sends the mail with the body link
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Notifications\Service\Notification\UnsubscribeHeadersTest::testAMailerWithoutHeadersReturnsFalseAndDoesNotThrow and phpunit:Notifications\Service\Notification\EmailSenderTest::testAMailerWithoutHeadersStillSends
 
 ### Requirement: A party mail carries the rule's message as its body (REQ-ERO-006)
 

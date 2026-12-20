@@ -90,6 +90,11 @@ class EmailSenderTest extends TestCase {
 		$this->assertCount(1, $this->sent);
 	}
 
+	/**
+	 * @spec openspec/specs/external-recipient-opt-out/spec.md#scenario-a-mailer-without-headers-still-sends
+	 *
+	 * @return void
+	 */
 	public function testAMailerWithoutHeadersStillSends(): void {
 		$message = new RecordingMessage();
 

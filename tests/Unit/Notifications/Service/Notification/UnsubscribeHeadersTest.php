@@ -65,6 +65,11 @@ class UnsubscribeHeadersTest extends TestCase {
 		$this->assertCount(2, $message->headers);
 	}
 
+	/**
+	 * @spec openspec/specs/external-recipient-opt-out/spec.md#scenario-a-mailer-without-headers-still-sends
+	 *
+	 * @return void
+	 */
 	public function testAMailerWithoutHeadersReturnsFalseAndDoesNotThrow(): void {
 		$message = new RecordingMessage();
 
