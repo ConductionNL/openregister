@@ -269,6 +269,7 @@ All reporting operations MUST enforce the same RBAC rules as the standard object
 - **THEN** the `bsn` column MUST be excluded from the data table section
 - **AND** the companion `_bsn` column MUST also be excluded
 - **AND** any aggregation on the `bsn` field MUST be rejected with HTTP 403
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\ExportServiceGapTest::testAWithheldRelationPropertyLosesItsCompanionColumnToo (the withheld column and its _companion are left out of the table) and phpunit:Service\Aggregation\AggregationRunnerAdhocPropertyReadTest::testAnAdhocAggregationOverAWithheldPropertyIsRefused (a group-by, sum or max over the withheld property is refused with NotAuthorizedException, answered 403)
 
 #### Scenario: Admin-only metadata in reports
 - **GIVEN** user `admin` is in the `admin` group
