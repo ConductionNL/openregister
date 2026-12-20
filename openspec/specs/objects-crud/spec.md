@@ -571,6 +571,7 @@ errors. The move SHALL write one `moved` audit entry naming both addresses.
 - **GIVEN** an object that is locked (by anyone, the caller included, or by a run), frozen or archived
 - **WHEN** it is moved, or a migration takes it
 - **THEN** it is refused, names why, and the object stays where it is, unchanged
+- @e2e exclude covered by tests/Unit/Service/Object/MoveObjectTest.php::testAKeptObjectStaysWhereItIs and tests/Unit/Service/Object/MoveObjectTest.php::testAMigrationKeepsAKeptObject (phpunit)
 
 ### Requirement: The old address keeps answering
 
@@ -815,10 +816,12 @@ read's own values.
 #### Scenario: a translated list
 - **WHEN** a batch carries a read with `_translations=all`
 - **THEN** that result SHALL be 422 with `batchable: false` and the other reads SHALL still answer
+- @e2e exclude covered by tests/Unit/Controller/Support/ObjectReadBatchTest.php::testAReadWithARequestReadParameterIsSentAsItsGet (phpunit)
 
 #### Scenario: a list in the page's language
 - **WHEN** a batch is posted to `/api/objects/reads?_lang=nl` with one read carrying `_lang=nl`, one carrying `_lang=en` and one carrying no `_lang`
 - **THEN** the first SHALL be answered like its GET and the other two SHALL be 422 with `batchable: false`
+- @e2e exclude covered by tests/Unit/Controller/Support/ObjectReadBatchTest.php::testARequestReadParameterTheBatchCarriesWithTheSameValueIsBatched (phpunit)
 
 ### Requirement: A client can tell whether the batch is served
 
