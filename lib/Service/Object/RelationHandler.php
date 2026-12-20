@@ -342,12 +342,12 @@ class RelationHandler {
 		$object = $this->pinnedObject(lookup: $lookup, pinned: $pinned);
 		$uniqueIds = (new RelationMap(relations: ($object->getRelations() ?? [])))->uuidsBesides(ownUuid: $object->getUuid());
 		if (empty($uniqueIds) === true) {
-			return $this->emptyPage(query: $lookup->query);
+			return (new RelationPage(query: $lookup->query))->empty();
 		}
 
 		$related = $this->readableRelated(uuids: $uniqueIds, lookup: $lookup);
 		$source = $this->tables()->sourceOf(object: $object, pinned: $pinned);
-		$page = $this->paged(items: $related, query: $lookup->query);
+		$page = (new RelationPage(query: $lookup->query))->of(items: $related);
 		$page['results'] = array_map(fn ($row) => $this->outgoingRow(related: $row, source: $source), $page['results']);
 		return $page;
 	}//end usesPage()
@@ -399,63 +399,6 @@ class RelationHandler {
 		);
 		return $related;
 	}//end readableRelated()
-
-	/**
-	 * The empty page: the limit and offset as requested, whatever their type.
-	 *
-	 * @param array<string, mixed> $query The request's paging parameters.
-	 *
-	 * @return array{results: array<int, mixed>, total: int, limit: mixed, offset: mixed}
-	 *
-	 * @spec openspec/specs/linked-entity-types/spec.md
-	 */
-	private function emptyPage(array $query): array {
-		return [
-			'results' => [],
-			'total' => 0,
-			'limit' => $query['_limit'] ?? 30,
-			'offset' => $query['_offset'] ?? 0,
-		];
-	}//end emptyPage()
-
-	/**
-	 * One page of the items, with the total and the limit and offset as requested.
-	 *
-	 * A limit or offset that is not a number pages with its default.
-	 *
-	 * @param array<int, mixed>    $items The items.
-	 * @param array<string, mixed> $query The request's paging parameters.
-	 *
-	 * @return array{results: array<int, mixed>, total: int, limit: mixed, offset: mixed}
-	 *
-	 * @spec openspec/specs/linked-entity-types/spec.md
-	 */
-	private function paged(array $items, array $query): array {
-		$limit = $query['_limit'] ?? 30;
-		$offset = $query['_offset'] ?? 0;
-		return [
-			'results' => array_slice($items, self::pagingNumber(value: $offset, default: 0), self::pagingNumber(value: $limit, default: 30)),
-			'total' => count($items),
-			'limit' => $limit,
-			'offset' => $offset,
-		];
-	}//end paged()
-
-	/**
-	 * A paging parameter as a non-negative integer, or the default when it is not a number.
-	 *
-	 * @param mixed $value   The parameter as requested.
-	 * @param int   $default The value used when it is missing or not numeric.
-	 *
-	 * @return int The number.
-	 */
-	private static function pagingNumber(mixed $value, int $default): int {
-		if (is_int($value) === false && (is_string($value) === false || is_numeric($value) === false)) {
-			return $default;
-		}
-
-		return max(0, (int) $value);
-	}//end pagingNumber()
 
 	/**
 	 * Load the related objects: locate them in one UNION query, then read each table.
@@ -703,7 +646,7 @@ class RelationHandler {
 			message: '[RelationHandler] Failed to get ' . $lookup->lists(),
 			context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $error->getMessage(), 'objectId' => $lookup->objectId]
 		);
-		return $this->emptyPage(query: $lookup->query);
+		return (new RelationPage(query: $lookup->query))->empty();
 	}//end failedPage()
 
 	/**

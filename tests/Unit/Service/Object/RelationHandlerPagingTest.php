@@ -22,10 +22,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
-use OCA\OpenRegister\Service\Object\RelationHandler;
+use OCA\OpenRegister\Service\Object\RelationPage;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use ReflectionClass;
 
 /**
  * A limit or offset that is not a number pages with its default instead of failing.
@@ -57,10 +56,7 @@ class RelationHandlerPagingTest extends TestCase {
 	 */
 	#[DataProvider('paging')]
 	public function testPagingParametersAreNumbers(array $query, int $limit, int $offset): void {
-		$handler = (new ReflectionClass(RelationHandler::class))->newInstanceWithoutConstructor();
-		$paged = (new ReflectionClass(RelationHandler::class))->getMethod('paged');
-
-		$page = $paged->invoke($handler, ['a', 'b', 'c', 'd'], $query);
+		$page = (new RelationPage(query: $query))->of(items: ['a', 'b', 'c', 'd']);
 
 		self::assertSame(($query['_limit'] ?? 30), $page['limit']);
 		self::assertSame(($query['_offset'] ?? 0), $page['offset']);

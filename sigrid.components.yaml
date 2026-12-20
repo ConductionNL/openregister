@@ -1188,6 +1188,7 @@ components:
       - ".*/lib/Service/Object/RelationLoadRun[.]php"
       - ".*/lib/Service/Object/RelationLookup[.]php"
       - ".*/lib/Service/Object/RelationMap[.]php"
+      - ".*/lib/Service/Object/RelationPage[.]php"
       - ".*/lib/Service/Object/RelationSource[.]php"
       - ".*/lib/Service/Object/RelationTables[.]php"
       - ".*/lib/Service/Object/RemovalOptions[.]php"

@@ -2364,6 +2364,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/RelationMap[.]php$'
         - type: directory
+          value: 'lib/Service/Object/RelationPage[.]php$'
+        - type: directory
           value: 'lib/Service/Object/RelationSource[.]php$'
         - type: directory
           value: 'lib/Service/Object/RelationTables[.]php$'
