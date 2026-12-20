@@ -1852,3 +1852,4 @@
 2026-12-20T21:10:27Z cb-6 end app-integriq green:yes scenarios:n/a (vitest +13 tests) perf:0 sig:0
 - 2026-12-20T21:10:27Z cb-6 run-end 3m reason:other: sonnet worker, lane gave small returns after vitest batch; all other free lanes need laptop/Playwright stack or were released minutes ago lanes:app-integriq
 2026-12-20T21:10:39Z cb-6 continue app-integriq (previous run-end line was premature, run only 4m old)
+- 2026-12-20T21:10:48Z cb-6 run-end 3m reason:other: sonnet; remaining integriq vitest gaps (TestSourceModal, SourceFormFields, RuleDetailPage) already have specs, rest of integriq needs a Playwright/PHP stack; no other lane was free for a sonnet worker without laptop or opus lanes:app-integriq
