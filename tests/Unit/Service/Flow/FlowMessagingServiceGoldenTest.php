@@ -63,6 +63,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\OptOutQuestion;
  * @uses \OCA\OpenRegister\Service\Flow\FlowSend
  * @uses \OCA\OpenRegister\Service\Flow\FlowSendItem
  * @uses \OCA\OpenRegister\Service\Flow\FlowRecipientAddresses
+ * @uses \OCA\OpenRegister\Service\Flow\FlowAddressSplit
  * @uses \OCA\OpenRegister\Service\Flow\FlowEmailAnnouncer
  * @uses \OCA\OpenRegister\Service\Flow\FlowStepReport
  * @uses \OCA\OpenRegister\Service\Flow\FlowItems
