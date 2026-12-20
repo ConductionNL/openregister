@@ -131,5 +131,6 @@
 - 2026-12-20T18:15:45Z cx-3 run-end 37m reason:other: two lanes worked (launchpad#4547 beta.13 + main merged; learniq#3510 +26 SIG units in 7 verified pushes); stopping before 45m to keep the notes and the last push clean rather than start another verify-and-push cycle lanes:launchpad-no-admin-templates-1220,perf-hermiq(recheck),app-learniq
 2026-12-20T18:17:12Z cx-4 end or-phpmd-size ExcessiveClassComplexity,TooManyMethods,TooManyPublicMethods: 340->334 (#16491 head 6e375067)
 2026-12-20T18:23:38Z cx-6 end or-phpmd-coupling-2 CouplingBetweenObjects: 10->0 on touched files (#16504)
+2026-12-20T18:25:46Z cx-1 start
 2026-12-20T18:25:46Z cx-6 end or-phpmd-coupling-2 CouplingBetweenObjects: 11->0 on touched files (#16504)
 - 2026-12-20T18:25:46Z cx-6 run-end 34m reason:other: four pushes on #16504 this run (the few-pushes cap); a fifth would cancel its CI, and every other free lane needs a repo this session cannot reach or waits on a merge lanes:or-phpmd-static,or-phpmd-coupling-2

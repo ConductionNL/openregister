@@ -26425,3 +26425,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T18:22:58Z cov-unit-n2 HALTED (HALT 13 Dec: no WORKER=, no leases held, no unpushed work; no new work started)
 - 2026-12-20T18:24:36Z thematiq-new-menu-1220 (pool rn-7) READY pipelinq#5434 dialog titles: New Lead -> New lead, the ticket dialog New request -> New customer ticket (nl Nieuw klantticket), per the laptop's 17:06Z measure; full vitest 6292 green. Left on the lane: Nieuwe zaak waits on a dossiq release; then MEASURE PLEASE (core-apps conduction-new).
 - 2026-12-20T18:24:48Z env-portal-match-1220 (pool dd-7) READY pipelinq#5433 (clientOrganisation projects website for the client audience = board PtTeam Domein; spec portal-contribution + golden + provider test, PortalContributionProviderTest 32 OK). portaliq#4797 now also carries the Domein fact (hidden until #5433 ships; empty facts are not drawn). Still READY.
+- 2026-12-20T18:26:08Z integriq-d1 HALTED
