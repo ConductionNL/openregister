@@ -14,6 +14,6 @@ Main stays green: work lands on a feature branch first. Main accepts pull reques
 
 - **Merging into a workstream branch yourself:** feature branches carry no ruleset, so `gh pr merge <n> --merge` works from the sandbox. Use a merge commit, never squash (Ruben, 14 Dec). Verify first exactly as your lane says; a red you introduce on a feature branch reaches nobody but blocks the daily promotion.
 - **PRs to main** (build changes, fixes): do NOT put `[skip ci]` in the title or the head commit, so the required checks run; write `MERGE PLEASE` and the coordinator merges when CI is green.
-- **Promotion:** once a day the coordinator merges main into each workstream branch, opens or updates its PR to main, and merges it (merge commit) when the full CI is green.
+- **Promotion:** once a day the coordinator merges main into each workstream branch and opens or updates its PR to main; the PR stays ready (Ruben, 20 Dec 2026). Every round merges it (merge commit) when the full CI is green. A red promotion goes to the app lane as goal 1 (a DECIDED line names the red): fix it on the workstream branch, CI reruns on that push.
 - Branch from `origin/feature/<stream>` and merge its latest state into your branch just before you open the PR; the coordinator keeps the workstream branch current with main.
 - No `[skip ci]` anywhere (14 Dec): the workflows of every fleet app react only to main and stable*, so feature branches and the state branch start no runners on their own.
