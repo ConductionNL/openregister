@@ -241,7 +241,9 @@ class RelationDecisionServiceBehaviourTest extends TestCase
      */
     public function testACoordinatorChangingTheDecisionSupersedesItInTheirNameThroughTheAuditedWrite(): void
     {
-        $this->decisions->method('find')->with('cur-1')->willReturn($this->current('j.devries', 'redact: 5.1.2e'));
+        $first = $this->current('j.devries', 'redact: 5.1.2e');
+        $first->setVerdict('redact');
+        $this->decisions->method('find')->with('cur-1')->willReturn($first);
         $this->ownership->method('refusal')->willReturn(null);
         $this->linkSucceeds();
 
@@ -261,6 +263,11 @@ class RelationDecisionServiceBehaviourTest extends TestCase
         $this->assertSame([['new-1', 'cur-1', true]], $this->links);
         $this->assertSame(['beginTransaction', 'commit'], $this->tx);
         $this->assertSame('new-1', $result['relation']->getDecisionUuid());
+        // The first decision is left as it was: superseded, not overwritten.
+        $this->assertSame(
+            ['cur-1', 'redact', 'j.devries', 'redact: 5.1.2e'],
+            [$first->getUuid(), $first->getVerdict(), $first->getDecidedBy(), $first->getNote()]
+        );
     }//end testACoordinatorChangingTheDecisionSupersedesItInTheirNameThroughTheAuditedWrite()
 
     public function testAnUnchangedVerdictWithTheSameNoteRecordsNothing(): void
