@@ -1,1 +1,3 @@
 2026-12-20T22:07:01Z cb-6 start
+2026-12-20T22:08:33Z cb-6 end app-dossiq green:main CI yes, packages workflow red scenarios:n/a perf:0 sig:0
+- 2026-12-20T22:08:33Z cb-6 run-end 25m reason:other: only one conflict to fix; coverage/SIG goals need a ~15m composer setup that did not fit, and the session shell needed repeated retries lanes:app-dossiq
