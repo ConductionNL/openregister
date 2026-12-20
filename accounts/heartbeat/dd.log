@@ -243,3 +243,4 @@
 2026-12-20T05:57:21Z dd-2 end app-keepiq green:yes scenarios:unchanged perf:0 sig:14 units
 - 2026-12-20T05:57:21Z dd-2 run-end 37m reason:other: keepiq SIG batch pushed and verified; the remaining wide keepiq units each need a full run, too little time left to set up another app lanes:app-keepiq
 2026-12-20T06:03:00Z dd-5 end app-stackiq green:yes scenarios:unchanged perf:0 sig:4 dedupes (#2883)
+2026-12-20T06:05:00Z dd-5 start conduction-core-apps-findings-1219
