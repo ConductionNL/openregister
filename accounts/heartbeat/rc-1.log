@@ -74,3 +74,4 @@
 2026-12-19T22:37:30Z rc-1 end app-larpinq green:yes scenarios:no change perf:0 sig:5 units
 - 2026-12-19T22:37:30Z rc-1 run-end 12m reason:other: one stash slip restored at once; larpinq#1403 pushed, session context nearly spent lanes:app-larpinq
 - 2026-12-19T22:39:11Z rc-1 run-end 13m reason:other: corrected line, earlier run-end line at 22:37 was wrong; I stopped because remaining units need class splits that exceed phpmd limits and this session has little budget left lanes:app-larpinq
+2026-12-20T00:27:19Z rc-1 start
