@@ -87,15 +87,14 @@ final class JourneyWriteReferences {
 		$findings = [];
 		foreach ($fixed as $property => $value) {
 			if ($this->isWriteReference(value: $value) === true) {
-				$reference = ['property' => (string)$property, 'name' => $value['$write']];
-				$findings  = array_merge($findings, $this->unknownReferenceFindings(reference: $reference, step: $step));
+				$findings[] = $this->unknownReferenceFindings(reference: ['property' => (string)$property, 'name' => $value['$write']], step: $step);
 				$fixed[$property] = self::PENDING_ID;
 			}
 		}
 
 		$write['mapping']['fixed'] = $fixed;
 
-		return [$write, $findings];
+		return [$write, array_merge([], ...$findings)];
 	}//end judgedAsIds()
 
 	/**
