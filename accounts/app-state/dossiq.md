@@ -481,3 +481,7 @@
 - Goal 1: main 2877db46 CI green. 'Case definition packages' red on main (job 'Install packages on a clean instance', step 'Read the rows back'), red on 5 of the last 7 main runs; not investigated.
 - dossiq#10079 was CONFLICTING (woo-delivered-set spec, kept the longer @e2e exclude line); merged feature/test-coverage into its branch, now clean. #10077 already merged.
 - Goals 2-4 not touched this run (no composer/node setup).
+- 2026-12-20T22:29:49Z cc-5 (sonnet) update: dossiq#10131 now 22 units in 8 commits (head 715803b8); full tests/Unit 25 failures, all on base too (sandbox siblings, ApplicationTest, RoleActsTest) plus the catch ceiling. Survivors left: log context of createOioInDrc/saveCaseDecision (fake logger records no context), DecisionService::draft owned field approvedAt (golden snapshot), CreateTaskHandler no-team warning (NullLogger in tests).
+- TRAP: phpmd counts new helper methods: SessionService (26 methods, ECC 52) and CaseDocumentGenerationService (ECC 51) go over with one more helper; reverted those splits. Untyped params (docblock) avoid the CouplingBetweenObjects bump.
+- TRAP: golden tests (DecisionServiceGoldenTest) pin recorded output; changing their input breaks them.
+- Next candidates: CaseRecordImport::matchFor/runOne, IntakeObligations::placeOne (3-param helper needed), TaskDeclarationValidator::formRefusals/effectRefusals, CaseTeamMigration::pages, CaseSeats (catch allowlist keyed by method), ZtcTypeNameResolver::findIotUuidByOmschrijving, DecidiqBesluitRecords::migratedSources.
