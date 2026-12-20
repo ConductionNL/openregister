@@ -110,6 +110,7 @@ Per-tool annotations (`readOnlyHint`/`destructiveHint`/`scope`/`reach`) MUST be 
   resolution, or the id is invoked without being part of an agent's resolved set
 - **THEN** the system MUST classify it write/destructive: excluded from the default-deny resolution,
   and routed through the `human-approval-gate` approval gate rather than dispatched directly
+- @e2e exclude covered by tests/Unit/Service/Capability/ToolGrantResolverReachDefaultDenyTest.php::testAHintLessCuratedToolFailsClosed (phpunit)
 
 #### Scenario: An external-reach read tool is default-denied
 

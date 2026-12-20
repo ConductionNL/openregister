@@ -113,6 +113,7 @@ The system MUST treat a tool as requiring an explicit grant, and MUST route an u
 - **WHEN** the system decides whether it needs an explicit grant
 - **THEN** the tool MUST still require an explicit grant
 - **AND** an un-granted invocation of it MUST still route through the approval gate
+- @e2e exclude covered by tests/Unit/Service/Capability/ToolGrantResolverReachDefaultDenyTest.php::testALowReachDoesNotRelaxTheWriteRule (phpunit)
 
 #### Scenario: A declared destructive hint is honoured on the gating path
 

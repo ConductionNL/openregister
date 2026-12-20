@@ -87,6 +87,22 @@ class ToolGrantResolverReachDefaultDenyTest extends TestCase {
 	}//end testALowReachDoesNotRelaxTheWriteRule()
 
 	/**
+	 * A hint-less two-segment curated tool is gated and left out of the default set.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/agent-tool-governance/spec.md#scenario-a-hint-less-curated-tool-fails-closed
+	 */
+	public function testAHintLessCuratedToolFailsClosed(): void {
+		$descriptor = ['description' => 'a curated tool with no scope or hint'];
+
+		$this->assertTrue(ToolGrantResolver::isWriteOrDestructive('app.thingTool', $descriptor));
+		$this->assertTrue(ToolGrantResolver::requiresGrant(id: 'app.thingTool', descriptor: $descriptor));
+		$this->assertSame([], self::admittedByDefault(['app.thingTool' => $descriptor]));
+		$this->assertSame(['app.thing.get'], self::admittedByDefault(['app.thing.get' => $descriptor]), 'the control: a read-verb id stays in the default set');
+	}//end testAHintLessCuratedToolFailsClosed()
+
+	/**
 	 * A declared destructiveHint wins over a read verb suffix, and so keeps the tool out of the default set.
 	 *
 	 * @return void
