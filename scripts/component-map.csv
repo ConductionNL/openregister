@@ -1027,6 +1027,8 @@ Db/Webhook.php,189,Db,Integrations,Integrations/Db/Webhook.php,0,135,Integration
 Db/WebhookLog.php,68,Db,Integrations,Integrations/Db/WebhookLog.php,0,332,Integrations
 Db/WebhookLogMapper.php,71,Db,Integrations,Integrations/Db/WebhookLogMapper.php,0,303,Integrations
 Db/WebhookMapper.php,163,Db,Integrations,Integrations/Db/WebhookMapper.php,0,154,Integrations
+Db/WebhookSecretSeal.php,,Db,,,,,Integrations
+Db/WebhookTablePresence.php,,Db,,,,,Integrations
 Db/XwikiLink.php,45,Db,Integrations,Integrations/Db/XwikiLink.php,0,,Integrations
 Db/XwikiLinkMapper.php,23,Db,Integrations,Integrations/Db/XwikiLinkMapper.php,0,,Integrations
 Dto/BulkRowCount.php,13,Dto,Dto,Dto/BulkRowCount.php,0,,Core
@@ -5998,6 +6000,8 @@ Controller/Support/ChatHealthControllerServices.php,,Controller,,,,,Platform
 Controller/Support/ConfigurationAction.php,,Controller,,,,,Configuration
 Controller/Support/ConfigurationSettingsControllerServices.php,,Controller,,,,,Configuration
 Controller/Support/ConversationChange.php,,Controller,,,,,Platform
+Controller/Support/ConversationListPage.php,,Controller,,,,,Platform
+Controller/Support/NewConversationDraft.php,,Controller,,,,,Platform
 Controller/Support/CredentialCaller.php,,Controller,,,,,Integrations
 Controller/Support/CredentialUpdateTarget.php,,Controller,,,,,Integrations
 Controller/Support/CredentialBrokerCalls.php,,Controller,,,,,Integrations
