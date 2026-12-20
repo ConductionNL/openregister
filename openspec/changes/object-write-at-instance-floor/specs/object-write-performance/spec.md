@@ -116,12 +116,14 @@ removal.
 
 - **WHEN** an object is created into an existing register/schema pair
 - **THEN** no `information_schema` query MUST be issued
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/MagicMapperTableExistsMemoTest.php::testALaterRequestDoesNotProbeAnExistingTableAgain (phpunit; a request writing into an existing pair answers existence from the cache with no catalogue query) and ::testAnExistingTableIsProbedOnce (phpunit)
 
 #### Scenario: A newly created magic table is visible immediately
 
 - **GIVEN** a register/schema pair whose magic table is created during a request
 - **WHEN** an object is written to it in that same request
 - **THEN** the write MUST succeed without a stale "table does not exist" result
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/MagicMapperTableExistsMemoTest.php::testAMissingTableIsAskedAgain (phpunit; 'does not exist' is never remembered, so a table created in the request is seen by the next check)
 
 ### Requirement: Per-request work is bounded and independent of catalogue size
 
