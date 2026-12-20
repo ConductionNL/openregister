@@ -751,3 +751,6 @@
 2026-12-20T21:49:09Z dd-4 end perf-learniq items 0/3 PR none (re-measured; open on first content + Enrolments)
 2026-12-20T21:50:05Z dd-4 end perf-learniq: fkResolve per-id GET lever filed for perf-nextcloud-vue
 2026-12-20T21:50:54Z dd-4 end perf-nextcloud-vue LOOKED fkResolve batching, QUESTION queued
+2026-12-20T21:54:04Z dd-5 end or-phpmd-coupling CouplingBetweenObjects: 296->291 (5 classes on #16511)
+- 2026-12-20T21:54:04Z dd-5 run-end 72m reason:other: work time used (started 20:41Z; last ~20m lost to a hung state-branch fetch) lanes:or-phpmd-coupling
+2026-12-20T21:56:00Z dd-7 start
