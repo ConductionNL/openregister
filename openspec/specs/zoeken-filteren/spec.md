@@ -1584,6 +1584,7 @@ dictionary SHALL take effect on the next query, with no index rebuild.
 - **GIVEN** a group declared for Dutch only
 - **WHEN** the same term is searched with English as the active language
 - **THEN** the expansion does not apply
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Search\SearchDictionaryProviderTest::testALanguageWithNoLabelsAnswersAnEmptyDictionary
 
 ### Requirement: Expansion is bounded, reported, and never empties a query (REQ-SHD-004)
 
@@ -1610,6 +1611,7 @@ SHALL be used unchanged.
 - **GIVEN** a query consisting entirely of declared stopwords
 - **WHEN** it runs
 - **THEN** the original term is searched rather than an empty one
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Search\SearchDictionaryTest::testATermOfOnlyStopwordsFallsBackToWhatWasTyped and Service\Search\DictionaryExpansionTest::testAllStopwordTermKeepsTheOriginalAndSaysWhy
 
 ### Requirement: The search term accepts boolean operators and wildcards (REQ-SQF-002)
 
@@ -1801,6 +1803,7 @@ On PostgreSQL, `_search` SHALL match an object when the existing case-insensitiv
 - **GIVEN** an instance on MariaDB
 - **WHEN** a client reads the capabilities
 - **THEN** `stemming` is `false`, and `_search` behaves as before this change
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Capabilities\SearchCapabilityTest::testMariaDbReportsNoStemming and Db\MagicSearchDutchTest::testMysqlSqlIsUnchanged
 
 ### Requirement: A result shows the passage that matched, only from what the reader may see (REQ-SDL-002)
 

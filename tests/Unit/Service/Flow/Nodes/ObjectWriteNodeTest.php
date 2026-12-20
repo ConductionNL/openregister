@@ -329,7 +329,7 @@ class ObjectWriteNodeTest extends TestCase {
 		$this->objects->expects($this->never())->method('saveObject');
 
 		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessageMatches('/disabled/');
+		$this->expectExceptionMessageMatches('/"dormant".*disabled/');
 
 		$this->node->execute(new FlowNodeCall(items: $this->items([['id' => 'a']]), config: $this->config(), context: ['runAs' => 'dormant']));
 

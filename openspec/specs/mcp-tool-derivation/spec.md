@@ -79,6 +79,7 @@ attributed to the model.
 - **WHEN** its tool descriptors are derived and serialised
 - **THEN** the combined size MUST be under 8,000 bytes
 - **AND** the test failure message MUST state the measured size and the ceiling
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Mcp\BuiltIn\SchemaDerivedToolProviderTest::testDerivedToolPayloadStaysWithinBudget
 
 #### Scenario: Re-inlining the item properties fails the test
 

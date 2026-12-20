@@ -650,6 +650,7 @@ link with `copied` or `skipped` and a reason.
 - **WHEN** the copy runs
 - **THEN** the copy is created and its relation rows are copied
 - **AND** the `incoming` entry for "Basis" is `skipped` with the reason that the editor may not update it
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Object\CopyObjectTest::testRelationRowsAreRecreatedOnTheCopy and Service\Object\CopyObjectTest::testAReferrerTheCallerMayNotUpdateIsSkipped
 
 #### Scenario: a failed create leaves nothing behind
 

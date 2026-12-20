@@ -518,6 +518,7 @@ row of the key that is not terminal), never an earlier, finished one.
 - **GIVEN** an item of register 1 schema 2 and a `case-open` step whose `uuid` renders another object's uuid
 - **WHEN** the step runs
 - **THEN** the plan rows MUST carry no register and no schema
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Listener\FlowNodes\CaseFlowNodesTest::testAConfiguredUuidNamingAnotherObjectIsNotAnchoredToTheItemsRegisterAndSchema
 
 #### Scenario: A refused advance fails the step
 
