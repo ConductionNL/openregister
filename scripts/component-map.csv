@@ -1350,6 +1350,7 @@ Files/Service/Sharing/AccessLinkReader.php,200,Files,Files,Files/Service/Sharing
 Files/Service/TextExtraction/DocumentBodyParser.php,138,Files,Files,Files/Service/TextExtraction/DocumentBodyParser.php,0,,Files
 Files/Service/TextExtraction/DocumentContentReader.php,144,Files,Files,Files/Service/TextExtraction/DocumentContentReader.php,0,,Files
 Files/Service/TextExtraction/DocumentExtractor.php,201,Files,Files,Files/Service/TextExtraction/DocumentExtractor.php,1,,Files
+Files/Service/TextExtraction/DocumentStructureReader.php,68,Files,Files,Files/Service/TextExtraction/DocumentStructureReader.php,0,,Files
 Files/Service/TextExtraction/DocumentStyleMap.php,129,Files,Files,Files/Service/TextExtraction/DocumentStyleMap.php,0,,Files
 Files/Service/TextExtraction/EmlAttachment.php,25,Files,Files,Files/Service/TextExtraction/EmlAttachment.php,1,,Files
 Files/Service/TextExtraction/EmlBody.php,17,Files,Files,Files/Service/TextExtraction/EmlBody.php,1,,Files

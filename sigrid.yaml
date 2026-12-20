@@ -3440,6 +3440,7 @@ components:
       - ".*/lib/Files/Service/TextExtraction/DocumentExtractor[.]php"
       - ".*/lib/Files/Service/TextExtraction/DocumentPart[.]php"
       - ".*/lib/Files/Service/TextExtraction/DocumentRead[.]php"
+      - ".*/lib/Files/Service/TextExtraction/DocumentStructureReader[.]php"
       - ".*/lib/Files/Service/TextExtraction/DocumentStyleMap[.]php"
       - ".*/lib/Files/Service/TextExtraction/EmlAttachment[.]php"
       - ".*/lib/Files/Service/TextExtraction/EmlAttachmentFile[.]php"

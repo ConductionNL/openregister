@@ -6838,6 +6838,8 @@ deptrac:
         - type: directory
           value: 'lib/Files/Service/TextExtraction/DocumentRead[.]php$'
         - type: directory
+          value: 'lib/Files/Service/TextExtraction/DocumentStructureReader[.]php$'
+        - type: directory
           value: 'lib/Files/Service/TextExtraction/DocumentStyleMap[.]php$'
         - type: directory
           value: 'lib/Files/Service/TextExtraction/EmlAttachment[.]php$'
