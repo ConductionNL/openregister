@@ -1,1 +1,1 @@
-2026-12-20T19:09:28Z cc-5 app-opencatalogi: #3803 +6 units (242->234), ratchet 0 findings
+2026-12-20T20:20:25Z rn-4 app-opencatalogi: #3803 +13 units to <=15 NLOC (lizard 234 -> 221), 8 survivor tests
