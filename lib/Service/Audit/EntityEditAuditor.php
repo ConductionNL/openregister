@@ -20,18 +20,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Audit;
 
-use DateTime;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Kernel\Contracts\AuditCategory;
 use OCA\OpenRegister\Kernel\Contracts\OrganisationInterface;
 use OCA\OpenRegister\Service\Rbac\AuditRowWriter;
-use OCA\OpenRegister\Service\WriteCause;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
-use Symfony\Component\Uid\Uuid;
 
 /**
  * Builds and writes the audit row of a schema or register edit.
@@ -472,62 +468,12 @@ final class EntityEditAuditor {
 	 * @return AuditTrail
 	 */
 	private function row(Schema|Register|OrganisationInterface $entity, string $verb, array $changed): AuditTrail {
-		$cause = WriteCause::current();
-
-		$row = new AuditTrail();
-		$row->setUuid(Uuid::v4()->toRfc4122());
-		// REQ-HSA-011: configuration history, read apart from record history.
-		$row->setCategory(AuditCategory::ADMINISTRATIVE);
-		$this->setActor(row: $row);
-		$row->setOrganisationId($this->organisationOf(entity: $entity));
-		$row->setChanged($changed);
-		$row->setCause($cause['cause']);
-		$row->setCauseRun($cause['run']);
-		$row->setCreated(new DateTime());
-		self::nameEntity(row: $row, entity: $entity, verb: $verb);
-
-		return $row;
+		return (new EntityEditRow(userSession: $this->userSession))->of(
+			entity: $entity,
+			edit: ['verb' => $verb, 'changed' => $changed, 'organisation' => $this->organisationOf(entity: $entity)]
+		);
 	}//end row()
 
-	/**
-	 * Set who made the edit: the signed-in user, or the system.
-	 *
-	 * @param AuditTrail $row The row.
-	 *
-	 * @return void
-	 */
-	private function setActor(AuditTrail $row): void {
-		$user = $this->userSession->getUser();
-		$row->setUser($user?->getUID() ?? 'system');
-		$row->setUserName($user?->getDisplayName() ?? 'System');
-	}//end setActor()
-
-	/**
-	 * Set the row's action, and the schema or register it names, by the kind of entity edited.
-	 *
-	 * @param AuditTrail                             $row    The row.
-	 * @param Schema|Register|OrganisationInterface $entity The entity edited.
-	 * @param string                                 $verb   created, updated or deleted.
-	 *
-	 * @return void
-	 */
-	private static function nameEntity(AuditTrail $row, Schema|Register|OrganisationInterface $entity, string $verb): void {
-		if ($entity instanceof Schema) {
-			$row->setAction('schema.' . $verb);
-			$row->setSchema($entity->getId());
-			$row->setSchemaUuid($entity->getUuid());
-			return;
-		}
-
-		if ($entity instanceof OrganisationInterface) {
-			$row->setAction('organisation.' . $verb);
-			return;
-		}
-
-		$row->setAction('register.' . $verb);
-		$row->setRegister($entity->getId());
-		$row->setRegisterUuid($entity->getUuid());
-	}//end nameEntity()
 
 	/**
 	 * The organisation a row belongs to: the entity's own, or the organisation itself.

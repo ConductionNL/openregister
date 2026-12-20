@@ -6016,6 +6016,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Audit/EntityEditAuditor[.]php$'
         - type: directory
+          value: 'lib/Service/Audit/EntityEditRow[.]php$'
+        - type: directory
           value: 'lib/Service/Audit/HistoryEntryRedactor[.]php$'
         - type: directory
           value: 'lib/Service/Audit/HistoryRedactionRun[.]php$'
