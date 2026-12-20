@@ -627,3 +627,4 @@
 2026-12-20T17:41:22Z dd-8 end app-humaniq green:yes(main unchanged) scenarios:not-touched perf:0 sig:42 units (lizard 145->103, humaniq#1626)
 - 2026-12-20T17:41:22Z dd-8 run-end 38m reason:other: app-humaniq goal-4 batch finished, verified and pushed at 38m; too little time left to set up another app lane lanes:app-humaniq
 2026-12-20T17:41:51Z dd-5 start
+2026-12-20T17:42:45Z dd-5 end perf-learniq items 0/0 PR none (waiting on #3504 #3507 #3508 #3509)
