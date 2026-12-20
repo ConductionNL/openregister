@@ -2931,6 +2931,7 @@ Service/Hinge/IntakeSourceRegistry.php,54,Service,Platform,Platform/Service/Hing
 Service/Hinge/LensResolver.php,131,Service,Service,Service/Hinge/LensResolver.php,0,,Core
 Service/Hinge/ListPresentationResolver.php,58,Service,Work,Work/Service/Hinge/ListPresentationResolver.php,0,,Core
 Service/Hinge/ReferencedByService.php,190,Service,Service,Service/Hinge/ReferencedByService.php,0,,Core
+Service/Hinge/ReferencingRecordSummaries.php,,Service,,,,,Core
 Service/History/StateHistoryProjector.php,73,Service,Service,Service/History/StateHistoryProjector.php,0,,Core
 Service/History/StateHistoryRebuild.php,97,Service,Service,Service/History/StateHistoryRebuild.php,0,,Core
 Service/Import/ConflictPolicy.php,80,Service,Configuration,Configuration/Service/Import/ConflictPolicy.php,0,,Configuration
