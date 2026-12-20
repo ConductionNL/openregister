@@ -724,6 +724,7 @@ registry URL. It is configured by its topics.
 
 - **WHEN** a store declares `"source": "github"` and an empty `topics` list
 - **THEN** the manifest reports `enabled: false`
+- @e2e exclude covered by tests/Unit/AppHost/Store/StoreManifestIsConfigurableTest.php::testAGithubSourceWithNoTopicsIsDisabled (phpunit)
 
 ### Requirement: Search MUST distinguish rate limiting from unreachability
 
