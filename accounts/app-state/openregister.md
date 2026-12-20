@@ -190,3 +190,6 @@ Perf (lane perf-openregister, same run): the boot schema list item is met (PERF-
 - Yield fell to under 1 verified anchor per minute at the end: the rest of the title matches are weak (different subject). Next: write NEW tests for specs with existing classes but no test (zoeken-filteren facets/_related, data-import-export _columns, saved-search-views alerts: ViewAlert/ViewAlertLine have no scenario tests), or goal 4 (phpmd structural).
 - Not done: goals 1 (main verdict pending), 3, 4.
 2026-12-20T03:03:37Z rc-1 final: #16469 head dc9009b1, 44 scenarios anchored this run (3797 -> 3753), also saved-search-views alert recipient/count anchors.
+
+## 2026-12-20T03:20:16Z dd-1 (opus)
+- Goal 1 root cause of the cancelled main runs (65f26c5f, run 50569167983, and every main CI run since 19 Dec): two central-workflow timeouts, not app code. (a) checks / hygiene 'PHP syntax' loops php -l over 20,347 files serially, >15 min -> cancelled: fixed in ConductionNL/.github#1145 (parallel batches, 1.8 s). (b) quality / Changed paths full clone > 5 min at the pinned cf527c52 -> cancelled -> PHPUnit shards skipped ('Coverage from 0 of 4 shards'): already fixed on .github main by 000f18a (blob:none, 10 min). Both need app-workflow-sync to bump openregister's pin (queue line). Remaining main red after that: phpmd (940 structural, baseline has 63; goal 4).
