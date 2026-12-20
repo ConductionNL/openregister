@@ -1,1 +1,1 @@
-2026-12-20T20:22:36Z cb-6 cb-6 app-openregister: #16469 +10 commits, ~31 scenarios linked (migration-packs, apphost-store-plane, objects-crud, deletion-audit, import)
+2026-12-20T20:56:59Z rn-8 app-openregister: #16469 head 16b6ffd2, 42 scenarios linked this run (9 new/strengthened tests, mutation-checked where new), notes in app-state/openregister.md
