@@ -1410,11 +1410,13 @@ Nested dispatch SHALL restore the enclosing context rather than clearing it: a s
 #### Scenario: The context names the step being dispatched
 - **WHEN** the engine dispatches a node
 - **THEN** the ambient context names that run, that node id, and that step's sequence
+- @e2e exclude engine-internal execution context with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowEngineAttributionTest::testEachStepSeesItsOwnFrame
 
 #### Scenario: A throwing step still clears the context
 - **WHEN** a dispatched node throws
 - **THEN** the context is cleared before control leaves the dispatcher
 - **AND** a write performed afterwards outside any run is unattributed
+- @e2e exclude engine-internal execution context with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowEngineAttributionTest::testAThrowingStepStillClearsItsFrame
 
 #### Scenario: A suspended step clears the context
 - **WHEN** a node suspends the run to await a signal or a time
@@ -1425,6 +1427,7 @@ Nested dispatch SHALL restore the enclosing context rather than clearing it: a s
 - **WHEN** a node dispatches a sub-flow run and that sub-flow completes
 - **THEN** writes during the sub-flow are attributed to the sub-flow's run and nodes
 - **AND** the parent run's subsequent steps are attributed to the parent run
+- @e2e exclude engine-internal execution context with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowRunContextTest::testNestedPopRestoresTheParentFrame
 
 ### Requirement: A run's history names what each step touched
 
@@ -1724,6 +1727,7 @@ stream then.
 - **GIVEN** a run woken by the worker because `resumeAt` has passed
 - **WHEN** the wait node runs a second time with `resuming` set
 - **THEN** it MUST return its items unchanged rather than suspend again
+- @e2e exclude engine behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes\WaitNodeTest::testResumingPassesItemsThrough
 
 #### Scenario: A one-branch flow is unchanged
 - **GIVEN** a flow whose marking never holds more than one token
