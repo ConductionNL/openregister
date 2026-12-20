@@ -5595,6 +5595,7 @@ Kernel/Contracts/SourceHarvesterInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/SourceHarvestRefused.php,,Kernel,,,,,Kernel
 Kernel/Contracts/StoredFlowWriterInterface.php,,Kernel,,,,,Kernel
 Service/Sync/SourceHarvester.php,,Service,,,,,Integrations
+Service/Flow/ScheduleIdentityCheck.php,,Service,,,,,Processes
 Service/Flow/StoredFlowWriter.php,,Service,,,,,Processes
 Service/Dmn/UnaryTestValue.php,,Service,,,,,Kernel
 Service/Dmn/ResolvedInputs.php,,Service,,,,,Kernel
