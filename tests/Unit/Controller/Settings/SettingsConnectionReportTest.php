@@ -64,6 +64,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Controller\Support\EdepotSettingsDomain
  * @uses \OCA\OpenRegister\Controller\Support\EdepotSettingsControllerServices
  * @covers \OCA\OpenRegister\Controller\Settings\ApiTokenSettingsController
+ * @covers \OCA\OpenRegister\Controller\Support\ApiTokenUserRequests
  * @covers \OCA\OpenRegister\Controller\Settings\EdepotSettingsController
  * @uses \OCA\OpenRegister\Service\Connection\ConnectionReporter
  * @uses \OCA\OpenRegister\Controller\Support\ApiTokenSettingsControllerServices

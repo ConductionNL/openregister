@@ -44,6 +44,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Controller\HardeningController
+ * @covers \OCA\OpenRegister\Controller\Support\HardeningControllerServices
  * @uses \OCA\OpenRegister\Controller\HardeningStatementController
  * @uses \OCA\OpenRegister\Service\Hardening\ElevationRequiredException
  * @uses \OCA\OpenRegister\Service\Hardening\HardeningPolicy

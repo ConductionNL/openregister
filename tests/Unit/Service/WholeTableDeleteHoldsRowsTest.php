@@ -48,6 +48,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\SchemaDeletionService
+ * @covers \OCA\OpenRegister\Service\WholeTableRowLock
  * @covers \OCA\OpenRegister\Service\WholeTableRows
  * @covers \OCA\OpenRegister\Service\SchemaTeardownGuard
  * @uses \OCA\OpenRegister\Db\AuditTrail

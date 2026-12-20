@@ -31,6 +31,7 @@ use RuntimeException;
  * A scheduled run of a flow whose nodes declare no identity is attributed to nobody.
  */
 #[CoversClass(FlowRunAttribution::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\ScheduleIdentityCheck::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Flow\FlowSelection::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
