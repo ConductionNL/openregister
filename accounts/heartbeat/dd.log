@@ -796,3 +796,12 @@
 2026-12-20T23:21:14Z dd-7 end portal-boards-commonground-1220 portaliq#4819 draft (overview headLink, server side)
 2026-12-20T23:21:30Z dd-2 start
 2026-12-20T23:23:48Z dd-1 end portal-demo-seed-fix-1221 portaliq#4820 ready (refusal surfaced; cause not reproduced, waiting on demo rebuild)
+2026-12-20T23:24:06Z dd-1 start cov-decidiq-a-m
+2026-12-20T23:25:49Z dd-6 end or-phpmd-static StaticAccess+BAF: 66->66 (scan only, plan in app-state)
+- 2026-12-20T23:25:49Z dd-6 run-end 39m reason:other: two lanes handed back (integriq#4959 MERGE ON LOCAL GREEN, dossiq#10103 READY); third lane or-phpmd-static had only ~8 min left and #16494 was mid-CI after dd-7's push, so I scanned and planned instead of pushing; every other free lane waits on Ruben or is leased lanes:integriq-github-app-connection-1220,dossiq-docs-connect-jira-github-1220,or-phpmd-static
+2026-12-20T23:28:02Z dd-3 start
+2026-12-20T23:29:15Z dd-1 end cov-decidiq-a-m scenarios:919->914 (decidiq#3129)
+- 2026-12-20T23:29:15Z dd-1 run-end 15m reason:other: two lanes done (portal-demo-seed-fix-1221 waiting on demo rebuild; cov-decidiq-a-m non-browser scenarios exhausted, rest needs a Playwright stack or spec decisions) and context filling lanes:portal-demo-seed-fix-1221,cov-decidiq-a-m
+2026-12-20T23:31:17Z dd-7 end portal-boards-commonground-1220 portaliq#4819 draft: overview headLink server + site side
+- 2026-12-20T23:31:17Z dd-7 run-end 35m reason:other: next free unit is a signed-in portaliq render vs board (NC install + seed + Playwright) that does not fit before the ~45 min mark; both lanes handed back with exact next steps lanes:or-phpmd-static,portal-boards-commonground-1220
+2026-12-20T23:35:02Z dd-4 start

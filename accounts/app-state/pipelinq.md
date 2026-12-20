@@ -300,3 +300,6 @@ Requirement already satisfied: pathspec in /usr/local/lib/python3.13/site-packag
 - TRAP: FullExportService is at phpmd class complexity 50 too (extracting addAttachedFiles' inner loop took it to 55?! reverted); check `composer phpmd` after every helper in Export/.
 - Next units (CCN>=8, not yet split): CronExpressionHelper::shapeOf, PortalTokenService::verify, QuoteController::send (class at 50), LeadPipelineDefault done, AppointmentEmailService::lookupObject (a tuple split gains only 1, skipped), ZgwRegisterAccess::toArray, RelationshipEndsGuard::kindOf, TicketRelationsListener::appTitle, ContactVcardWriterService::findCardUri, TaskRecurrence::nextDeadline, QuoteSigningDocument::findPdf, RecordDocumentController::configFor, ContactPhotoReader::text, SlaPolicyStore::serialise, TimeBillingHandoffService::fetchClient. List: `python3 -m lizard lib -l php -C 5 -L 15 -w` sorted by CCN.
 - 2026-12-20T23:00:34Z rn-8 addendum: #5437 merged 22:50Z with batches 1-2 (30 units); batch 3 (8 units) pushed after the merge is now pipelinq#5439 (same branch -> feature/refactoring, non-draft).
+
+## cov claims
+- 2026-12-20T23:25:47Z cov-pipelinq-n-z (cc-8): pos-cash-management, pos-transaction-core, pos-refund-return

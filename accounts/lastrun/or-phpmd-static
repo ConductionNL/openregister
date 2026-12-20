@@ -1,1 +1,1 @@
-2026-12-20T23:18:08Z dd-7 #16494 batch 8: AnonymousEvaluationContext contract + OrganisationContext instance API, StaticAccess -3 (27 suppressions gone), gate-16 and deptrac reds fixed; rest design-bound
+2026-12-20T23:25:49Z dd-6 scan only (no push, #16494 CI running after dd-7's 23:18 push): StaticAccess 15 / BAF 51 outside baseline on the branch, fixable singles listed in app-state/openregister.md

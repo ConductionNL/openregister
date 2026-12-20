@@ -510,3 +510,14 @@
 - Goal 1: main unchanged; 'Case definition packages' perf-budget variance still open (speed pass on case POST + ScoringSheet::score).
 - Goal 4: dossiq#10139 (feature/refactor-units-dossiq-1220-rn5 -> feature/refactoring, non-draft): CitizenManifest permitCollection 32->23 and questionsCollection 35->19 NLOC via class constants; tests/Unit/Portal 330 green (golden pins output), phpcs/phpmd clean.
 - TIP: pip install lizard works in the sandbox; composer sandbox route took ~7 min. Next: CitizenManifest objectionAction 28, complaintAction 26, startWooVerzoekAlgemeenAction 26, requestsCollection 27.
+
+## 2026-12-20 cc-6 (sonnet), app-dossiq (2nd run)
+- Goal 1: main unchanged; 'Case definition packages' perf-budget variance still open.
+- Goal 4: dossiq#10140 (feature/refactor-units-dossiq-1220-cc6b -> feature/refactoring, non-draft): ZtcTypeNameResolver (findIot.../resolveInformatieobjecttype), CaseTeamMigration (sortOne, convert, hints, caseStore, pages), DecidiqBesluitRecords::migratedSources, ZtcPublishController::published. Zgw/Team/Architecture tests green, 3 mutants killed.
+- TIP: lizard -w -T nloc=16 shows exactly the NLOC>15 units. composer sandbox route took ~15 min this run.
+- Next: SupervisionPlanReader::read (33), CaseMeetingPanel::panel (42), TaskDeclarationValidator::formRefusals/effectRefusals (24), DecidiqBesluitRecords::page (18), CaseTeamMigration::pages (19, generator).
+- 2026-12-20 cc-6 update: dossiq#10140 now also SupervisionPlanReader::read/locationsOfCases (store helpers; keep the catch in locationsOfCases, a helper catch returning null adds an allowlist site) and TaskDeclarationValidator::formRefusals/effectRefusals. Tests Inspection/Task/Architecture/Controller green, 2 mutants killed. Next: CaseMeetingPanel::panel (42), DecidiqBesluitRecords::page (18).
+- 2026-12-20 cc-6 (end): dossiq#10140 head 12a5ee40, ~15 units: + DecidiqBesluitRecords::page (new test, mutant killed), CaseSplitFields::linkToSecondCase. TRAP: CaseMeetingPanel is at phpmd ECC 45; splitting panel() into 4 helpers gives 51 (>50), reverted. IntakeLog catches are allowlisted by method name and ECC 47: skip. Next: CaseSplitExecutor (ECC/CBO check first), CaseSplitStore::discardCase (catch allowlist), CaseTransferService (13 units), SearchesObjects (12).
+## 2026-12-20T23:33:13Z cb-1 (sonnet), app-dossiq
+- Unblock: dossiq#10138 was CONFLICTING (AdminTabState::provide split twice: b23c7353 on feature/refactoring vs the settingsStates/structureStates version on the PR). Merged feature/refactoring into the PR branch, kept the PR's version, dropped the provideStored/Choices/Normalised duplicate. php -l clean; unit tests NOT run (no composer set up this run).
+- Goals 1-4 not worked: dossiq is not in the default session scope, needed add_repo (push) first. Goal 1 'Case definition packages' perf-budget variance still open.

@@ -1,1 +1,1 @@
-2026-12-20T23:02:44Z cc-7 #16498 6ddab7ec: CBO 4 classes 13->=<12 (RetentionEvaluator, ReadableAuditTrailLister, ExampleSetFiles, ViewerReachResolver), branch ratchet/gate16/gate122 reds fixed, main merged
+2026-12-20T23:34:23Z rn-6 or-phpmd-coupling-2 ok #16519 CBO 23 classes native-mixed removed
