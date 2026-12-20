@@ -65,3 +65,5 @@
 2026-12-20T00:55:12Z rc-5 start
 2026-12-20T01:11:08Z rc-5 end app-humaniq green:yes(per earlier runs) scenarios:192->180 perf:0 sig:0
 2026-12-20T01:14:38Z rc-5 end app-stackiq green:yes scenarios:0 perf:0 sig:0 (fix #2877)
+2026-12-20T01:16:58Z rc-5 end app-hermiq green:yes scenarios:0 perf:0 sig:0 (fix #2488)
+- 2026-12-20T01:16:58Z rc-5 run-end ~30m reason:other: remaining humaniq/stackiq/hermiq coverage needs a Playwright stack or is drift; two fixes opened (stackiq#2877, hermiq#2488), 12 scenarios linked on humaniq#1622 lanes:app-humaniq,app-stackiq,app-hermiq
