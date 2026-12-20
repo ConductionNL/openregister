@@ -556,3 +556,5 @@
 - 2026-12-20T15:25:00Z dd-5 run-end 44m reason:other: lane waiting on merges (integriq#4947, pipelinq#5430, dossiq conversion) at 44m, no time for another lane lanes:system-operation-contract-1220
 2026-12-20T15:27:46+00:00 dd-3 start
 2026-12-20T15:34:40Z dd-4 start
+2026-12-20T15:58:02Z dd-2 end app-opencatalogi green:yes scenarios:untouched perf:0 sig:26 units
+- 2026-12-20T15:58:02Z dd-2 run-end 38m reason:other: about 38 of 45 minutes used; too little left to set up another app (composer + clone ~5-10 min) lanes:perf-filinq(waiting),app-opencatalogi
