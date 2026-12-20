@@ -559,3 +559,4 @@
 2026-12-20T15:34:40Z dd-4 start
 2026-12-20T15:35:50Z dd-4 end coordinator 4 questions decided
 2026-12-20T15:36:08Z dd-4 start or-phpmd-static
+- 2026-12-20T15:36:37Z dd-8 run-end 35m reason:context-full (two repos, NC35 install + live CalDAV check in context; next free lane jira-data-completeness-1220 left for a fresh worker) lanes:tasks-order-by-due-1220
