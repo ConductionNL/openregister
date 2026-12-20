@@ -22,10 +22,12 @@ already carry the operational history.
 #### Scenario: A flow opts in against the instance default
 - **WHEN** a flow sets its own audit flag to true on an instance whose default is off
 - **THEN** that flow's hops are audit-trailed and other flows' hops are not.
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowHopAuditTest.php::testAFlowThatOptsInIsAuditedAndAnotherFlowIsNot (phpunit)
 
 #### Scenario: A flow opts out against the instance default
 - **WHEN** a flow sets its own audit flag to false on an instance whose default is on
 - **THEN** that flow's hops are not audit-trailed.
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowHopAuditTest.php::testAFlowThatOptsOutBeatsAnInstanceDefaultThatIsOn (phpunit)
 
 #### Scenario: Both step-row paths audit a hop once
 - **WHEN** a hop's step row is written, after a walk or inside a firing's commit
@@ -72,7 +74,9 @@ veto SHALL stop the run rather than skipping the hop.
 #### Scenario: A veto stops rather than skips
 - **WHEN** a registered check vetoes a hop
 - **THEN** the run terminates at that point and the remaining nodes are not executed, so a vetoed hop can never be mistaken for a completed walk.
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowEngineOversightTest.php::testAVetoStopsTheRunRatherThanSkippingTheHop (phpunit; status stopped, one log entry, the check named)
 
 #### Scenario: A failing check does not silently open the gate
 - **WHEN** a registered oversight check itself throws
 - **THEN** the hop is refused and the run stops, rather than the failure being treated as an absence of objection.
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowOversightRegistryTest.php::testAThrowingCheckRefusesRatherThanFailingOpen (phpunit; a throwing check is a refusal naming the check) and tests/Unit/Service/Flow/FlowEngineOversightTest.php::testAVetoStopsTheRunRatherThanSkippingTheHop (phpunit; a refusal stops the run)
