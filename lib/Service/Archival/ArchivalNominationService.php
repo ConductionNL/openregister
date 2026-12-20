@@ -95,19 +95,6 @@ class ArchivalNominationService implements ArchivalNominationServiceInterface, A
 		. 'happens to its records when their business use ends';
 
 	/**
-	 * A derivation the selectielijst contributed nothing to.
-	 *
-	 * @var array{appraisal: null, period: null, rule: null, selectionListRow: null, source: null}
-	 */
-	private const NOTHING_FOUND = [
-		'appraisal' => null,
-		'period' => null,
-		'rule' => null,
-		'selectionListRow' => null,
-		'source' => null,
-	];
-
-	/**
 	 * Which derived value is written to which retention key, in write order.
 	 *
 	 * @var array<string, string>
@@ -394,49 +381,23 @@ class ArchivalNominationService implements ArchivalNominationServiceInterface, A
 		// row 48). The same resolver decides it at creation, so a record is
 		// created and nominated under one category.
 		$archive = $run->archive;
-		$declaration = new CategoryDeclaration(archive: $archive);
-		$classification = (new ClassificationOverride())->effectiveForRecord(
-			declaration: $declaration,
-			data: $run->object->getObject(),
-			retention: $run->object->getRetention()
-		);
+		$sources = new NominationFound();
+		$classification = $sources->category(run: $run);
 		$run->classification = $classification;
 
-		$found = $this->fromSelectionList(classification: $classification);
+		$found   = $sources->fromSelectionList(entry: $this->entryFor(classification: $classification), classification: $classification);
 		if ($found['appraisal'] === null) {
-			$found = $this->withSchemaDefault(found: $found, archive: $archive);
+			$found = $sources->withSchemaDefault(found: $found, archive: $archive);
 		}
 
 		if ($found['appraisal'] === null) {
-			return $this->unnominatable(reason: $this->missingSourceReason(classification: $classification));
+			return $this->unnominatable(reason: $sources->missingSourceReason(classification: $classification));
 		}
 
-		$found = $this->withLocalOverride(found: $found, archive: $archive);
+		$found = $sources->withLocalOverride(found: $found, archive: $archive);
 
 		return $this->dated(run: $run, found: $found);
 	}//end derive()
-
-	/**
-	 * What the selectielijst row for this category decides, if there is one.
-	 *
-	 * @param string|null $classification The effective category.
-	 *
-	 * @return array<string, string|null> The appraisal, period, rule, row and source; all null without a row.
-	 */
-	private function fromSelectionList(?string $classification): array {
-		$entry = $this->entryFor(classification: $classification);
-		if ($entry === null) {
-			return self::NOTHING_FOUND;
-		}
-
-		return [
-			'appraisal' => ArchivalText::fromStringOrInt(value: ($entry['archiefnominatie'] ?? null)),
-			'period' => ArchivalText::fromStringOrInt(value: ($entry['bewaartermijn'] ?? null)),
-			'rule' => self::RULE_SELECTION_LIST,
-			'selectionListRow' => (ArchivalText::fromStringOrInt(value: ($entry['categorie'] ?? null)) ?? $classification),
-			'source' => ArchivalText::fromStringOrInt(value: ($entry['bron'] ?? null)),
-		];
-	}//end fromSelectionList()
 
 	/**
 	 * The selectielijst row for a category, or null when there is no category or no row.
@@ -452,47 +413,6 @@ class ArchivalNominationService implements ArchivalNominationServiceInterface, A
 
 		return $this->retentionService->lookupSelectielijstEntry($classification);
 	}//end entryFor()
-
-	/**
-	 * Take the appraisal and period from the schema's default, when the selectielijst gave no appraisal.
-	 *
-	 * The row and source a selectielijst row contributed are kept.
-	 *
-	 * @param array<string, string|null> $found   The derivation so far.
-	 * @param array<string, mixed>       $archive The schema's archive block.
-	 *
-	 * @return array<string, string|null> The derivation.
-	 */
-	private function withSchemaDefault(array $found, array $archive): array {
-		$found['appraisal'] = ArchivalText::fromStringOrInt(value: ($archive['defaultNominatie'] ?? null));
-		$found['period'] = ArchivalText::fromStringOrInt(value: ($archive['defaultBewaartermijn'] ?? null));
-		if ($found['appraisal'] !== null) {
-			// A translated `x-openregister-archival` block says so itself,
-			// so the nomination names the declaration it actually came from
-			// rather than crediting an `archive` column nobody filled in.
-			$found['rule'] = ($archive['defaultRule'] ?? self::RULE_SCHEMA_DEFAULT);
-		}
-
-		return $found;
-	}//end withSchemaDefault()
-
-	/**
-	 * Let a local override take the period, and say so.
-	 *
-	 * @param array<string, string|null> $found   The derivation so far.
-	 * @param array<string, mixed>       $archive The schema's archive block.
-	 *
-	 * @return array<string, string|null> The derivation.
-	 */
-	private function withLocalOverride(array $found, array $archive): array {
-		$override = ArchivalText::fromStringOrInt(value: ($archive['bewaartermijnOverride'] ?? null));
-		if ($override !== null) {
-			$found['period'] = $override;
-			$found['rule'] = self::RULE_LOCAL_OVERRIDE;
-		}
-
-		return $found;
-	}//end withLocalOverride()
 
 	/**
 	 * Count the disposal date, and refuse a period that cannot be counted.
@@ -575,29 +495,6 @@ class ArchivalNominationService implements ArchivalNominationServiceInterface, A
 
 		return ['from' => $from, 'field' => $field];
 	}//end graphFinal()
-
-	/**
-	 * Say which source was missing, rather than that one was.
-	 *
-	 * Both places a default can live are named, because "the schema declares no
-	 * default nomination" reads as a finished sentence and sent a reader to the
-	 * `archive` block alone, which is exactly the half-look that made a schema
-	 * declaring retention the vocabulary way unnominatable in silence.
-	 *
-	 * @param string|null $classification The classification the schema declared, if any.
-	 *
-	 * @return string The reason.
-	 */
-	private function missingSourceReason(?string $classification): string {
-		$where = ', and neither the schema\'s `archive` block nor its '
-			. '`x-openregister-archival` retention block names a default nomination';
-
-		if ($classification !== null) {
-			return 'no selectielijst row matches category ' . $classification . $where;
-		}
-
-		return 'the schema names no selectielijst category' . $where;
-	}//end missingSourceReason()
 
 	/**
 	 * Write the derivation and the nomination block onto the record.
