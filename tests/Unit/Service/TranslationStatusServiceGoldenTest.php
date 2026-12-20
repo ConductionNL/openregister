@@ -106,6 +106,9 @@ class TranslationStatusServiceGoldenTest extends TestCase {
 		$this->service->setStatus(new TranslationSlot('u1', 'title', 'en'), Translation::STATUS_APPROVED);
 	}//end testSetStatusRejectsMissingSlot()
 
+	/**
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-promote-a-translation-slot-s-status
+	 */
 	public function testSetStatusUpsertsExistingValueWithSessionTranslator(): void {
 		$existing = $this->row('u1', 'title', 'en', 'Hello');
 		$saved = $this->row('u1', 'title', 'en', 'Hello');
@@ -131,12 +134,18 @@ class TranslationStatusServiceGoldenTest extends TestCase {
 		$this->service->setStatus(new TranslationSlot('u1', 'title', 'en'), Translation::STATUS_DRAFT);
 	}//end testSetStatusWithoutUserPassesNullTranslator()
 
+	/**
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-per-object-completeness-ratio-per-language
+	 */
 	public function testCompletenessEmptyWhenNoTranslatableProperties(): void {
 		$this->handler->method('getTranslatableProperties')->willReturn([]);
 		$this->mapper->expects($this->never())->method('getCompletenessByObject');
 		$this->assertSame([], $this->service->completenessForObject('u1', new Schema()));
 	}//end testCompletenessEmptyWhenNoTranslatableProperties()
 
+	/**
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-per-object-completeness-ratio-per-language
+	 */
 	public function testCompletenessRatiosCapAndRound(): void {
 		$this->handler->method('getTranslatableProperties')->willReturn(['a', 'b', 'c']);
 		$this->mapper->method('getCompletenessByObject')->with('u1')->willReturn(['nl' => 3, 'en' => 1, 'de' => 5]);
@@ -186,6 +195,9 @@ class TranslationStatusServiceGoldenTest extends TestCase {
 		$this->assertSame([], $this->service->completenessForObjects([], new Schema()));
 	}//end testCompletenessOfNoObjectsAsksNothing()
 
+	/**
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-search-and-missing-language-discovery
+	 */
 	public function testSearchForwardsEveryFilterAndSerialises(): void {
 		$rows = [$this->row('u1', 'title', 'en', 'Hi', 'nl')];
 		$this->mapper->expects($this->once())->method('search')
@@ -250,6 +262,9 @@ class TranslationStatusServiceGoldenTest extends TestCase {
 		$this->assertNull($result[1]['sourceValue']);
 	}//end testSearchWithSourceValuesRetriesNullLookups()
 
+	/**
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-search-and-missing-language-discovery
+	 */
 	public function testFindObjectsMissingLanguageUsesTranslatableProperties(): void {
 		$schema = new Schema();
 		$this->handler->method('getTranslatableProperties')->with($schema)->willReturn(['title']);

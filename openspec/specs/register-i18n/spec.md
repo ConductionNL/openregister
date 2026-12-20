@@ -674,6 +674,7 @@ The authoritative store for translatable property values MUST remain the languag
 - **GIVEN** an existing translation slot for `(object, property, language)`
 - **WHEN** `setStatus()` is called with a status in `Translation::ALL_STATUSES`
 - **THEN** the slot's status MUST be updated via `TranslationMapper::upsert()`, preserving the existing value and attributing the active session UID as translator
+- @e2e exclude a service operation with no screen of its own; asserted by phpunit:Service\TranslationStatusServiceGoldenTest::testSetStatusUpsertsExistingValueWithSessionTranslator
 
 #### Scenario: Invalid status or missing slot is rejected
 
@@ -688,6 +689,7 @@ The authoritative store for translatable property values MUST remain the languag
 - **WHEN** `completenessForObject()` is called
 - **THEN** it MUST return `[language => {translated, total, ratio}]` where `total` is N, `translated` is the count of filled slots for that language, and `ratio` is `translated / total` rounded to two decimals
 - **AND** when the schema has no translatable properties it MUST return an empty array
+- @e2e exclude a service calculation with no screen of its own; asserted by phpunit:Service\TranslationStatusServiceGoldenTest::testCompletenessRatiosCapAndRound and Service\TranslationStatusServiceGoldenTest::testCompletenessEmptyWhenNoTranslatableProperties
 
 #### Scenario: Search and missing-language discovery
 
@@ -695,6 +697,7 @@ The authoritative store for translatable property values MUST remain the languag
 - **WHEN** `search()` is called with optional query, language, status, and object filters and a limit
 - **THEN** it MUST return the matching rows as `jsonSerialize()` arrays
 - **AND** `findObjectsMissingLanguage()` MUST return the subset of candidate uuids missing at least one translatable-property value in the requested language
+- @e2e exclude a service query with no screen of its own; asserted by phpunit:Service\TranslationStatusServiceGoldenTest::testSearchForwardsEveryFilterAndSerialises and Service\TranslationStatusServiceGoldenTest::testFindObjectsMissingLanguageUsesTranslatableProperties
 
 ### Requirement: Machine translation MUST fill empty slots through a pluggable provider
 
