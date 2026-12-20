@@ -776,3 +776,5 @@
 - 2026-12-20T22:37:30Z dd-2 run-end 17m reason:other: context large after 66 links across ~35 capabilities; the remaining app-openregister scenarios are mostly browser-only or drift, and the free lanes outside openregister/.github are unreachable from this session lanes:app-openregister
 2026-12-20T22:41:55Z dd-5 start
 2026-12-20T22:43:57Z dd-1 end or-phpmd-size size rules: -5 on 5 classes + batch-15b component edge fixed (#16491 0d4534b4)
+2026-12-20T22:44:49Z dd-3 end app-opencatalogi green:yes scenarios:covered 86->83 uncovered perf:0 sig:0 units (PR opencatalogi#3809)
+- 2026-12-20T22:44:49Z dd-3 run-end 20m(sandbox clock; real time longer) reason:context-full lanes:app-opencatalogi
