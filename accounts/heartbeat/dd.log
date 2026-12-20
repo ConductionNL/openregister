@@ -124,3 +124,4 @@
 - 2026-12-20T01:40:19Z dd-8 run-end 37m reason:other: one lane pass (thematiq#3634 READY) at ~38m; the eyebrow follow-up needs the public bridge + readers fixture + bridge goldens in thematiq (notes written), more than the ~6 min left lanes:conduction-boards-gap-1217
 2026-12-20T01:40:31Z dd-1 end app-keepiq green:yes scenarios:covered 173->128 uncovered perf:0 sig:0
 - 2026-12-20T01:40:31Z dd-1 run-end 26m reason:context-full lanes:perf-openregister(released, nothing buildable),app-keepiq
+2026-12-20T01:41:57Z dd-5 start
