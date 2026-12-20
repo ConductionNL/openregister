@@ -337,3 +337,10 @@
 ## 2026-12-20T12:43:04Z dd-2 (short pass, end of run)
 - Goal 4: dossiq#10105 (feature/sig-units-dossiq-1220-dd2 -> feature/refactoring, non-draft, head 3ddc9e0d): src/utils/pageTitle.js nameFor 9->5 + menuEntryForCaseType 7->5 via opensCaseType/caseTypeName/textOf. 3 specs 34/34, 5 mutations killed, eslint clean.
 - Remaining from cx-2's list: caseOverviewSections choicesOf/lookupParamsOf/anonymous action mapper (~475), rowValue/tableOf/placeholderText (3+ params, last).
+
+## 2026-12-20T14:00Z rn-3 (sonnet, end of run)
+- Goal 1: main 930198fe CI green except the external Codeberg mirror; no non-draft PR conflicting.
+- Goal 4: dossiq#10109 (feature/sig-units-dossiq-1220-rn3 -> feature/refactoring, non-draft, 4 commits): withProfileOverlay, servedWidget, applyServedWidgets, mapLayerDefinition, caseTypeRuleRow, advisoryBodyRow, failureReason, consentFormProblem, askRefusal, resolvePartyByAddress, withConfiguredLenses. Full vitest 1151/8557 green, eslint clean, ~50 mutation checks, survivors got tests.
+- TRAP: `lizard` is not in the sandbox: `pip install lizard`; `npm ci --ignore-scripts` takes ~20s. A sed mutation `[] && [x]` is an equivalent mutant, use `? []` instead.
+- TRAP: lizard counts `??`, `||`, `&&` and a default param as +1 each, so a one-line `?.`-heavy mapper can still sit at 6; split the ternary into a helper.
+- Next JS candidates (CCN>=8, not in an open PR): importWorkflow/createMissingTypes (store/modules/workflow.js), translateLensLabels banner/translateBannerCopy, withServedForm/servedFormLayout (servedRegistrationForm.js), addSurfaces (filesSurfaces.js), inputsFor/withActionVerdict/archiveStateEntries (caseActsMenu.js, check open PRs), lookupRelatedName/conditionalPhrase (formatters.js), documentTitles (reviewDocuments.js), scrollToWhenDrawn, displayed (pagesSeenReporter), coveredForLabel, caseTarget (fileMailOnCase.js), checkForDuplicates, localMidnight, caseStatusTargets, deleteReusableStep, resolveTranslatable, lifecycleParameters, advisoryBodyPayload, envelopeOf, locateTaskList/fetchServedPageLayout (servedPageLayout.js).
