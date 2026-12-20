@@ -38,6 +38,7 @@ The system SHALL validate archival status transitions to ensure required fields 
 
 - **WHEN** an object's archiefstatus is changed directly from `actief` to `overgebracht`
 - **THEN** the system SHALL reject the update with a 422 error indicating the transition is not allowed
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\TmloServiceTest::testValidateTransitionActiefToOvergebrachtRejected
 
 ### Requirement: TMLO field value validation
 
