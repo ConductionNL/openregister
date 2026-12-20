@@ -23,7 +23,6 @@ namespace OCA\OpenRegister\Service\Archival;
 
 use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\ObjectStateWriteException;
 use OCA\OpenRegister\Exception\ValidationException;
@@ -83,7 +82,7 @@ class RecordCategoryWrite {
 
 		[$object, $schema] = $record;
 		$override = new ClassificationOverride();
-		$property = $this->categoryProperty(schema: $schema, override: $override);
+		$property = $override->propertyOfSchema(schema: $schema);
 		if ($property === null) {
 			return $this->refused(status: 409, error: 'This schema lets no record set its own category');
 		}
@@ -109,7 +108,7 @@ class RecordCategoryWrite {
 	 *
 	 * @param string $id The record uuid.
 	 *
-	 * @return array{0: ObjectEntity, 1: Schema}|null The record and its schema.
+	 * @return array{0: ObjectEntity, 1: \OCA\OpenRegister\Db\Schema}|null The record and its schema.
 	 */
 	private function loadRecord(string $id): ?array {
 		try {
@@ -119,23 +118,6 @@ class RecordCategoryWrite {
 			return null;
 		}
 	}//end loadRecord()
-
-	/**
-	 * The data property that holds a record's own category, or null when the schema allows none.
-	 *
-	 * @param Schema                 $schema   The record's schema.
-	 * @param ClassificationOverride $override Reads the override property from the archive settings.
-	 *
-	 * @return string|null The property name.
-	 */
-	private function categoryProperty(Schema $schema, ClassificationOverride $override): ?string {
-		$archive = $schema->getArchive();
-		if (($archive['enabled'] ?? false) !== true) {
-			return null;
-		}
-
-		return $override->propertyOf(archive: $archive, configuration: ($schema->getConfiguration() ?? []));
-	}//end categoryProperty()
 
 	/**
 	 * Re-derive the record's retention, or the refusal when the category is invalid or the state forbids it.

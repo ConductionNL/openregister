@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Archival;
 
+use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\ValidationException;
 
 /**
@@ -46,6 +47,26 @@ class ClassificationOverride {
 	 * it wins over the record's own override property and the schema's category.
 	 */
 	public const ASSIGNMENT_KEY = 'classificationAssignment';
+
+	/**
+	 * The data property that holds a record's own category, or null when the schema allows none.
+	 *
+	 * Only a schema whose archive block is enabled lets a record carry its own category.
+	 *
+	 * @param Schema $schema The record's schema.
+	 *
+	 * @return string|null The property name.
+	 *
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md
+	 */
+	public function propertyOfSchema(Schema $schema): ?string {
+		$archive = $schema->getArchive();
+		if (($archive['enabled'] ?? false) !== true) {
+			return null;
+		}
+
+		return $this->propertyOf(archive: $archive, configuration: ($schema->getConfiguration() ?? []));
+	}//end propertyOfSchema()
 
 	/**
 	 * The object property a schema lets a record override its category with.
