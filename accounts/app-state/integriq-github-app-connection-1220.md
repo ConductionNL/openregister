@@ -1,0 +1,1 @@
+- 2026-12-20T11:00:52Z apps-extra-ce: SCOPE ADDED after the 10:01Z run: the prompt now has a section 'One-click Create GitHub App' plus constraints (independent of the default app, editable name, local test, Ruben's acceptance on cloud). The lane is NOT done when #4935/#10094 merge. Build the one-click manifest flow next, as a new PR on top of #4935's connection.
