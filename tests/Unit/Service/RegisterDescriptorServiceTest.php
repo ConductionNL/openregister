@@ -301,6 +301,38 @@ class RegisterDescriptorServiceTest extends TestCase {
 		$this->assertSame('1.4.0', $rows[0]['shippedVersion']);
 	}
 
+	/**
+	 * ONE REGISTER IN EACH STATE: every row carries its own state value, so a
+	 * consumer selects rows by state alone, without comparing versions.
+	 *
+	 * @return void
+	 * @spec openspec/specs/register-descriptor-admin/spec.md#scenario-the-three-states-are-separately-addressable
+	 */
+	public function testEachOfThreeRegistersCarriesItsOwnState(): void {
+		$this->writeDescriptor(file: 'a_register.json', slug: 'flows', version: '1.3.0');
+		$this->writeDescriptor(file: 'b_register.json', slug: 'cases', version: '2.0.0');
+		$this->writeDescriptor(file: 'c_register.json', slug: 'notes', version: '1.1.0');
+		$this->expectApp();
+		$this->registerMapper->method('findAll')->willReturn([$this->register('cases', '2.0.0'), $this->register('notes', '1.0.0')]);
+
+		$rows    = $this->service->inventory();
+		$bySlug  = array_column($rows, 'state', 'slug');
+		$byState = [];
+		foreach ($rows as $row) {
+			$byState[$row['state']][] = $row['slug'];
+		}
+
+		ksort($bySlug);
+		$this->assertSame(
+			['cases' => RegisterDescriptorService::STATE_CURRENT, 'flows' => RegisterDescriptorService::STATE_ABSENT, 'notes' => RegisterDescriptorService::STATE_BEHIND],
+			$bySlug
+		);
+		$this->assertCount(3, $rows);
+		$this->assertSame(['flows'], $byState[RegisterDescriptorService::STATE_ABSENT]);
+		$this->assertSame(['cases'], $byState[RegisterDescriptorService::STATE_CURRENT]);
+		$this->assertSame(['notes'], $byState[RegisterDescriptorService::STATE_BEHIND]);
+	}//end testEachOfThreeRegistersCarriesItsOwnState()
+
 	public function testAnAppShippingNoDescriptorIsOmittedNotListedAbsent(): void {
 		$this->expectApp();
 		$this->registerMapper->method('findAll')->willReturn([]);

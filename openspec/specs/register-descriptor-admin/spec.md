@@ -51,6 +51,7 @@ An `absent` register and a `behind` register need different actions from an admi
 - **WHEN** the inventory contains one register in each state
 - **THEN** each row carries its own state value
 - **AND** a consumer can select rows by state without inspecting version strings
+- @e2e exclude {inventory computation asserted in unit tests; asserted by phpunit:Service\RegisterDescriptorServiceTest::testEachOfThreeRegistersCarriesItsOwnState (three registers, one absent, one current, one behind; each selected by its state field alone)}
 
 ### Requirement: Re-import bypasses the version gate
 
