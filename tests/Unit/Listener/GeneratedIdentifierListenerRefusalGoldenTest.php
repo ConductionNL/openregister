@@ -24,6 +24,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use OCA\OpenRegister\Listener\GeneratedIdentifierDeclarations;
 use OCA\OpenRegister\Listener\GeneratedIdentifierListener;
 use OCA\OpenRegister\Service\Object\ObjectEventGate;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration;
@@ -237,6 +238,8 @@ class GeneratedIdentifierListenerRefusalGoldenTest extends TestCase {
 	/**
 	 * An unusable declaration is logged with schema and property, and skipped; the usable one is filled.
 	 *
+	 * The schema's declarations are read by GeneratedIdentifierDeclarations, so the log names that file.
+	 *
 	 * @return void
 	 */
 	public function testAnUnusableDeclarationIsLoggedAndSkipped(): void {
@@ -253,7 +256,7 @@ class GeneratedIdentifierListenerRefusalGoldenTest extends TestCase {
 				$this->stringStartsWith('[GeneratedIdentifierListener] schema 777 property broken has an unusable declaration: '),
 				$this->callback(
 					static fn (array $context): bool => array_keys($context) === ['file', 'line']
-						&& $context['file'] === (new \ReflectionClass(GeneratedIdentifierListener::class))->getFileName()
+						&& $context['file'] === (new \ReflectionClass(GeneratedIdentifierDeclarations::class))->getFileName()
 				)
 			);
 

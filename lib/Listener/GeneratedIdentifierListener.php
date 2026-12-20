@@ -36,14 +36,12 @@ namespace OCA\OpenRegister\Listener;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Kernel\Contracts\Core\RunningNumbersInterface;
 use OCA\OpenRegister\Service\Object\ObjectEventGateInterface;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclarationInterface;
-use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclarationReader;
 use OCA\OpenRegister\Service\Schemas\IdentityRewriteScope;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -76,6 +74,13 @@ class GeneratedIdentifierListener implements IEventListener {
 	private const SCOPE_KEY_LENGTH = 64;
 
 	/**
+	 * Reads the generated-identifier declarations off an object's schema.
+	 *
+	 * @var GeneratedIdentifierDeclarations
+	 */
+	private readonly GeneratedIdentifierDeclarations $declarations;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SchemaMapperInterface $schemaMapper Resolves the object's schema.
@@ -85,12 +90,13 @@ class GeneratedIdentifierListener implements IEventListener {
 	 * @param IConfig|null $config The instance secret that keys a random sequence.
 	 */
 	public function __construct(
-		private readonly SchemaMapperInterface $schemaMapper,
+		SchemaMapperInterface $schemaMapper,
 		private readonly RunningNumbersInterface $sequences,
 		private readonly LoggerInterface $logger,
 		private readonly ObjectEventGateInterface $gate,
 		private readonly ?IConfig $config=null,
 	) {
+		$this->declarations = new GeneratedIdentifierDeclarations(schemaMapper: $schemaMapper, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -150,7 +156,7 @@ class GeneratedIdentifierListener implements IEventListener {
 	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
 	 */
 	private function fill(ObjectEntity $object, ObjectCreatingEvent|ObjectUpdatingEvent $event): void {
-		$declarations = $this->declarationsFor(object: $object);
+		$declarations = $this->declarations->forObject(object: $object);
 		if ($declarations === []) {
 			return;
 		}
@@ -327,7 +333,7 @@ class GeneratedIdentifierListener implements IEventListener {
 		$run = new GeneratedIdentifierFreezeRun();
 		$run->event = $event;
 		$run->before = $old->getObject();
-		$fields = array_keys($this->declarationsFor(object: $new));
+		$fields = array_keys($this->declarations->forObject(object: $new));
 		$run->after = $new->getObject();
 		$field = $this->changedIdentifier(run: $run, fields: $fields);
 		if ($field !== null) {
@@ -502,90 +508,4 @@ class GeneratedIdentifierListener implements IEventListener {
 
 	}//end partitionOf()
 
-	/**
-	 * Every property of the object's schema that declares a generated identifier.
-	 *
-	 * @param ObjectEntity $object The object being written.
-	 *
-	 * @return array<string, GeneratedIdentifierDeclarationInterface> Property name to its declaration; empty without a schema.
-	 */
-	private function declarationsFor(ObjectEntity $object): array {
-		$schema = $this->loadSchema(object: $object);
-		if ($schema === null) {
-			return [];
-		}
-
-		return $this->declarationsOf(schema: $schema, schemaId: (int)$object->getSchema());
-
-	}//end declarationsFor()
-
-	/**
-	 * Every property of a schema that declares a generated identifier.
-	 *
-	 * The schema id is passed IN rather than read off the entity: `getId()` on a
-	 * Nextcloud Entity is answered by `__call`, so a test double cannot be told
-	 * what to return for it, and a log line is not worth an untestable branch.
-	 *
-	 * A malformed declaration is skipped here rather than thrown: the schema
-	 * save already refused it, so one that reaches this path came from a
-	 * schema written before the validation existed, and refusing every create
-	 * on that schema would be a worse answer than issuing no number.
-	 *
-	 * @param Schema $schema The object's schema.
-	 * @param int $schemaId The schema's id, as the object carries it.
-	 *
-	 * @return array<string, GeneratedIdentifierDeclarationInterface> Property name to its declaration.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) `fromProperty()` is a named constructor.
-	 *                                       Injecting a factory to build a value object
-	 *                                       from an array it already has would add a
-	 *                                       collaborator that answers one question and
-	 *                                       holds no state.
-	 */
-	private function declarationsOf(Schema $schema, int $schemaId): array {
-		$properties = $schema->getProperties();
-
-		$declarations = [];
-		foreach (array_filter($properties, 'is_array') as $name => $property) {
-			try {
-				$declarations[(string)$name] = GeneratedIdentifierDeclarationReader::fromProperty(property: $property, path: (string)$name);
-			} catch (Throwable $failure) {
-				$message = '[GeneratedIdentifierListener] schema '.(string)$schemaId.' property '.$name.' has an unusable declaration: ';
-				$this->logger->warning(message: $message.$failure->getMessage(), context: ['file' => __FILE__, 'line' => __LINE__]);
-			}
-		}
-
-		return array_filter($declarations, static fn ($declaration): bool => $declaration !== null);
-
-	}//end declarationsOf()
-
-	/**
-	 * Resolve the object's schema, or null when it cannot be read.
-	 *
-	 * Read WITHOUT the writer's RBAC and multitenancy. The write itself was
-	 * already authorised; the schema is only consulted for its declarations.
-	 * Read as the writer, a user whose organisation does not own the schema
-	 * (a case made from a mail by a municipal adviser) got no declarations,
-	 * so the object was stored without the number it declares.
-	 *
-	 * @param ObjectEntity $object The object being written.
-	 *
-	 * @return Schema|null The schema, or null.
-	 */
-	private function loadSchema(ObjectEntity $object): ?Schema {
-		$schemaId = (int)$object->getSchema();
-		if ($schemaId === 0) {
-			return null;
-		}
-
-		try {
-			return $this->schemaMapper->find(id: $schemaId, _rbac: false, _multitenancy: false);
-		} catch (Throwable $failure) {
-			$this->logger->debug(
-				sprintf('[GeneratedIdentifierListener] schema %d not readable: %s', $schemaId, $failure->getMessage())
-			);
-			return null;
-		}
-
-	}//end loadSchema()
 }//end class
