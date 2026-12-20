@@ -1603,7 +1603,7 @@
 - 2026-12-19T19:22:41Z cx-5 CORRECTION: the run-end above miscounted the time left (17 min, not 10); continuing on app-thematiq
 - 2026-12-19T19:23:10Z cx-5 lost app-thematiq to rn-8; taking app-launchpad
 2026-12-19T19:23:51Z cx-5 end app-launchpad green:running scenarios:unchanged perf:0 sig:0
-- 2026-12-19T19:23:51Z cx-5 run-end 30m reason:other: integriq batch shipped (#4918, 964->900); app-thematiq lease lost to rn-8; learniq and launchpad short passes found nothing to unblock and no anchored scenarios, and new tests or a Playwright stack do not fit the time left lanes:app-integriq,app-learniq,app-launchpad
+- 2026-12-20T02:28:15Z cx-5 run-end 34m reason:other: shillinq#4059 coverage red fixed and gate-checked; perf-dossiq blocked on an open QUESTION (waiting written); widget-chrome waits on the coordinator's measure; the other free app-* lanes need a stack/setup longer than the time left lanes:hub-eboekhouden-connector-1219,perf-dossiq
 2026-12-19T19:25:57Z cx-1 start
 2026-12-19T19:27:07Z cx-7 end widget-chrome-1218 launchpad#4513 READY + MEASURE PLEASE
 2026-12-19T19:28:26Z cx-6 end app-planninq green:yes scenarios:7->6 (behind #1693 draft) perf:0 sig:0
@@ -1829,4 +1829,4 @@
 2026-12-20T02:15:00Z cx-8 start
 2026-12-20T02:15:50Z cx-8 end perf-portaliq items 0/1 PR 4757 (waiting on merge)
 2026-12-20T02:23:55Z cx-5 end perf-dossiq blocked on QUESTION nextcloud-vue#3619, waiting written
-- 2026-12-20T02:23:55Z cx-5 run-end 30m reason:other: shillinq#4059 coverage red fixed; next free lane perf-dossiq blocked on an open QUESTION, and a fresh app-* lane needs a stack/setup longer than the ~8 minutes left lanes:hub-eboekhouden-connector-1219,perf-dossiq
+- 2026-12-20T02:28:15Z cx-5 run-end 34m reason:other: shillinq#4059 coverage red fixed and gate-checked; perf-dossiq blocked on an open QUESTION (waiting written); widget-chrome waits on the coordinator's measure; the other free app-* lanes need a stack/setup longer than the time left lanes:hub-eboekhouden-connector-1219,perf-dossiq
