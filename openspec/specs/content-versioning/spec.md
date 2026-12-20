@@ -98,18 +98,21 @@ A draft version MUST be mergeable into the published version, replacing the curr
 - **THEN** the system MUST detect the conflict on the `status` field (draft base was `1.0.3` but published is now `1.0.4`)
 - **AND** the API MUST return HTTP 409 Conflict with a body listing conflicting fields, their draft values, and their current published values
 - **AND** the user MUST resolve conflicts before the promotion can proceed
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test (VersionsController answers the conflict as 409 with the conflicts list); asserted by phpunit:Service\Object\DraftPromoterTest::testAFieldChangedOnBothSidesIsAConflictAndNothingIsWritten
 
 #### Scenario: Promote draft with no conflicts
 - **GIVEN** draft `locatie-update` changes only the `locatie` field
 - **AND** the published version has been updated since draft creation but only the `status` field changed
 - **WHEN** the user promotes the draft
 - **THEN** the promotion MUST succeed without conflict because the changed fields do not overlap
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test (VersionsController answers the conflict as 409 with the conflicts list); asserted by phpunit:Service\Object\DraftPromoterTest::testChangesToOtherFieldsSinceTheBaseAreNoConflict
 
 #### Scenario: Force-promote draft ignoring conflicts
 - **GIVEN** a draft has conflicts with the published version
 - **WHEN** an administrator promotes the draft with `?force=true`
 - **THEN** the draft values MUST overwrite the conflicting published values
 - **AND** the audit trail MUST record that the promotion was forced with details of overwritten fields
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test (VersionsController answers the conflict as 409 with the conflicts list); asserted by phpunit:Service\Object\DraftPromoterTest::testAnAdministratorForcesAndTheAuditEntryNamesTheOverwrittenFields
 
 ### Requirement: The system MUST support version comparison with visual diffs
 
