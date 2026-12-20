@@ -91,6 +91,7 @@ render.
 - **GIVEN** a view saved before this change (no `presentation`)
 - **WHEN** it is read
 - **THEN** its `viewType` is `table` and it renders exactly as before.
+- @e2e exclude the stored shape a view is read back in, no screen of its own; asserted by phpunit:Search\Db\ViewLegacyPresentationTest::testAViewWithoutAPresentationReadsAsATable
 
 ### Requirement: Kanban columns and cards (REQ-VIEW-KANBAN-02)
 
