@@ -704,3 +704,5 @@
 - 2026-12-20T20:17:36Z dd-4 run-end 43m reason:other: lane pass done (two board gaps onto READY portaliq#4800, CI 18 green/0 red so far); remaining PtMessages/PtDocuments gaps need new APIs (archive flag, compose) and ~2 min left is not enough to set up another lane lanes:env-portal-match-1220
 2026-12-20T20:20:47Z dd-2 start
 2026-12-20T20:21:31Z dd-2 end hub-eboekhouden-connector-1219 still waiting on Ruben 1.2
+2026-12-20T20:25:32Z dd-6 end or-phpmd-size TooManyMethods: 307->305 (#16491, ScheduledFireFingerprint + DeckCardFacts)
+- 2026-12-20T20:25:32Z dd-6 run-end 40m reason:other: two pushes to #16491 this run (push cap per PR), and the remaining free lanes need a fresh stack setup that will not fit in the time left lanes:coordinator,or-phpmd-size
