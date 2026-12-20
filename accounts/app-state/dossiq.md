@@ -412,3 +412,8 @@
 ## cov claims
 - 2026-12-20T19:33Z dd-3 cov-dossiq-n-z: unit-test-coverage, security-hardening, termijn-pause-extension, termijn-binding, termijn-reporting, related-case-linking, result-type-management, tenant-organisation-boundary
 - 2026-12-20T19:35Z cc-8 cov-dossiq-a-m: case-search-via-or-unified-search, case-page, dossiq-app-scaffold, dossiq-sociaal-domein-wmo, besluitvorming-workflow
+
+## 2026-12-20T19:42:47Z rn-1 (sonnet)
+- Goal 1: main 6e230650 ci.yml green, no CONFLICTING PRs (checked 25). Only Newman budget variance remains.
+- Goal 4: dossiq#10123 (feature/refactor-units-dossiq-1220-rn1 -> feature/refactoring, non-draft): CaseTypeListColumns::setShown split (39 NLOC to 15). Tests+phpcs green; no mutation check run. Still over bounds: 3-param signatures. Next: PortalStarts::action (40 NLOC), withOwnForm, then cc-2's candidate list.
+- TRAP: lizard needs 'pip install lizard'; composer sandbox route takes ~15 min here.
