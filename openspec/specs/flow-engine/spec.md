@@ -1743,6 +1743,7 @@ stream then.
 - **WHEN** any node suspends
 - **THEN** the run MUST park exactly as it does today, with the same stored
   marking and the same `resumeAt`
+- @e2e exclude engine-internal suspension with no screen of its own; asserted by phpunit:Service\Flow\FlowEngineStreamWalkTest::testAOneBranchFlowThatSuspendsParksAsTheLegacyWalk (the stream walk and the single-stream walk park the same run with the same marking and resumeAt)
 
 ### Requirement: The execution core is a Petri net (REQ-FE-002)
 

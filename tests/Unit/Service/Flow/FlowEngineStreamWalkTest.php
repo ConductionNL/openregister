@@ -586,6 +586,63 @@ class FlowEngineStreamWalkTest extends TestCase {
 		$this->assertArrayNotHasKey('resumeAt', $streamed);
 	}//end testASingleStreamFlowWalksExactlyAsTheLegacyWalk()
 
+	/**
+	 * A one-branch flow whose step suspends parks as the single-stream walk
+	 * parks it: same stored marking, same resumeAt.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 */
+	public function testAOneBranchFlowThatSuspendsParksAsTheLegacyWalk(): void {
+		$flow = [
+			'id' => 'linear',
+			'nodes' => [
+				['id' => 'one', 'type' => 'passthrough'],
+				['id' => 'two', 'type' => 'wait'],
+				['id' => 'three', 'type' => 'passthrough'],
+			],
+			'edges' => [
+				['id' => 'e1', 'from' => 'one', 'to' => 'two'],
+				['id' => 'e2', 'from' => 'two', 'to' => 'three'],
+			],
+		];
+		$resumeAt   = new DateTime('2026-12-21T09:00:00+00:00');
+		$dispatcher = static fn (): FlowStepDispatcher => new class ($resumeAt) implements FlowStepDispatcher {
+			/** @var array<int, string> */
+			public array $dispatched = [];
+
+			public function __construct(private readonly DateTime $resumeAt) {
+			}
+
+			public function dispatch(array $step, array $items, array $context): array {
+				$this->dispatched[] = (string)($step['id'] ?? '');
+				if (($step['id'] ?? '') === 'two') {
+					throw new FlowSuspension(resumeAt: clone $this->resumeAt, reason: 'waiting');
+				}
+
+				return $items;
+			}
+		};
+
+		$legacyRun        = new FlowRun();
+		$legacyDispatcher = $dispatcher();
+		$legacy           = $this->engine->run(
+			start: (new FlowRunStart(flow: $flow, store: new FlowRunMarkingStore(run: $legacyRun), subject: new stdClass(), dispatcher: $legacyDispatcher)),
+			origin: new FlowRunOrigin(items: [FlowItems::item(json: ['n' => 1])])
+		);
+
+		$streamDispatcher = $dispatcher();
+		$streamed         = $this->walk($flow, $streamDispatcher, $this->fakeWalk());
+
+		$this->assertSame(FlowEngine::STATUS_SUSPENDED, $legacy['status']);
+		$this->assertSame($legacy['status'], $streamed['status']);
+		$this->assertSame($legacyDispatcher->dispatched, $streamDispatcher->dispatched);
+		$this->assertSame($legacyRun->getMarking(), $this->run->getMarking());
+		$this->assertEquals($resumeAt, $legacy['resumeAt'] ?? null);
+		$this->assertEquals($legacy['resumeAt'] ?? null, $this->seen['resumeAt'][0] ?? null);
+	}//end testAOneBranchFlowThatSuspendsParksAsTheLegacyWalk()
+
 	public function testPerPlaceItemsSeedFromTheStoredColumnWhenPresent(): void {
 		// A resumed run whose branches produced different items: each branch
 		// resumes with ITS items, not the flat list.
