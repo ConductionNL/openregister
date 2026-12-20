@@ -1798,4 +1798,6 @@
 - 2026-12-20T01:22:10Z cx-4 run-end 35m reason:context-full lanes:hub-github-dossiq-twoway-sync-1219,app-planninq,app-decidiq
 2026-12-20T01:24:39Z cx-5 end app-larpinq green:yes scenarios:none-new perf:0 (#1402 waits on merge) sig:~40 units on #1403
 - 2026-12-20T01:24:39Z cx-5 run-end 32m reason:other: pushed 5 times to larpinq#1403 (push budget per PR for this run spent; every other app-* lane was leased or just run at start) lanes:perf-larpinq,app-larpinq
+2026-12-20T01:26:01Z cx-1 start
 2026-12-20T01:26:05Z cx-7 end perf-planninq items 1/1 PR 1694 (live click-through)
+2026-12-20T01:26:39Z cx-7 end hub-jira-worklogs-humaniq-1219 done (jira-migration#1 merged)
