@@ -6056,6 +6056,7 @@ Db/MagicMapper/MagicTableBuildLock.php,,Db,,,,,Core
 Db/MagicMapper/MagicTableBusyException.php,,Db,,,,,Core
 Kernel/Contracts/McpEndpoint.php,,Kernel,,,,,Kernel
 Kernel/Contracts/McpToolCall.php,,Kernel,,,,,Kernel
+Service/Integration/McpMessages.php,,Service,,,,,Integrations
 Service/Integration/McpPost.php,,Service,,,,,Integrations
 Service/Object/ObjectCopyLinks.php,,Service,,,,,Core
 Service/Rbac/BreakGlassPeople.php,,Service,,,,,Core

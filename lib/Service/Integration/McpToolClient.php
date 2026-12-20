@@ -366,7 +366,7 @@ final class McpToolClient implements McpToolCallerInterface {
 	 * @throws McpToolCallRefused When no answer with this id came back, or it carries an error.
 	 */
 	private function resultOf(array $answer, int $id): array {
-		foreach ($this->messagesIn(body: $answer['body']) as $message) {
+		foreach ((new McpMessages())->in(body: $answer['body']) as $message) {
 			if (($message['id'] ?? null) !== $id) {
 				continue;
 			}
@@ -401,63 +401,6 @@ final class McpToolClient implements McpToolCallerInterface {
 
 		throw new McpToolCallRefused(message: 'The MCP server refused the call: '.$reason.'.');
 	}//end refuseOnError()
-
-	/**
-	 * The JSON-RPC messages in a body: one JSON document (or a batch), or the data of each server-sent event.
-	 *
-	 * @param string $body The body.
-	 *
-	 * @return list<array<string, mixed>>
-	 */
-	private function messagesIn(string $body): array {
-		$decoded = json_decode($body, true);
-		if (is_array($decoded) === true && array_is_list($decoded) === true) {
-			return array_values(array_filter($decoded, 'is_array'));
-		}
-
-		if (is_array($decoded) === true) {
-			return [$decoded];
-		}
-
-		return $this->eventStreamMessages(body: $body);
-	}//end messagesIn()
-
-	/**
-	 * The JSON-RPC messages in a server-sent event stream: the data of each event, decoded.
-	 *
-	 * @param string $body The body.
-	 *
-	 * @return list<array<string, mixed>>
-	 */
-	private function eventStreamMessages(string $body): array {
-		$messages = [];
-		foreach ((array)preg_split('/\r?\n\r?\n/', $body) as $event) {
-			$message = json_decode($this->eventData(event: (string)$event), true);
-			if (is_array($message) === true) {
-				$messages[] = $message;
-			}
-		}
-
-		return $messages;
-	}//end eventStreamMessages()
-
-	/**
-	 * The data of one server-sent event: its `data:` lines joined by newlines.
-	 *
-	 * @param string $event The event.
-	 *
-	 * @return string The data.
-	 */
-	private function eventData(string $event): string {
-		$data = [];
-		foreach ((array)preg_split('/\r?\n/', $event) as $line) {
-			if (str_starts_with($line, 'data:') === true) {
-				$data[] = ltrim(substr($line, 5));
-			}
-		}
-
-		return implode("\n", $data);
-	}//end eventData()
 
 	/**
 	 * The tool result in the contract's shape.
