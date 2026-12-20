@@ -1828,3 +1828,4 @@
 2026-12-20T19:38:49Z cb-2 budget-stop 0/100
 2026-12-20T19:41:53Z cb-7 end cov-integriq-a-m scenarios:1497->1488
 - 2026-12-20T19:41:53Z cb-7 run-end 28m reason:other: every priority 1-2 lane waits on merges or Ruben (waiting files refreshed); app-openregister links mined down to scenarios that need new tests with heavier setup, so took cov-integriq-a-m for a short batch rather than start a fresh perf stack lanes:app-openregister,cov-integriq-a-m
+2026-12-20T19:45:57Z cb-3 start
