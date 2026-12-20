@@ -505,11 +505,12 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 			return;
 		}
 
+		$text = new ContextChatItemText();
 		$item = new ContentItem(
 			itemId: $uuid,
 			providerId: ContentProviderInterface::PROVIDER_ID,
-			title: $this->resolveTitle(object: $object),
-			content: $this->renderContent(candidate: $candidate),
+			title: $text->title(object: $object),
+			content: $text->content(candidate: $candidate),
 			documentType: 'text/plain',
 			lastModified: $lastModified,
 			users: $audience
@@ -549,61 +550,4 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 			[$uuid]
 		);
 	}//end removeContentItem()
-
-	/**
-	 * Resolve a human-readable title for the content item.
-	 *
-	 * @param ObjectEntity $object The object.
-	 *
-	 * @return string The title.
-	 */
-	private function resolveTitle(ObjectEntity $object): string {
-		$data = $object->getObject();
-
-		$name = ($data['name'] ?? $object->getName() ?? null);
-		if (is_string($name) === true && $name !== '') {
-			return $name;
-		}
-
-		$summary = ($data['summary'] ?? $object->getSummary() ?? null);
-		if (is_string($summary) === true && $summary !== '') {
-			return $summary;
-		}
-
-		return (string)($object->getUuid() ?? 'Untitled object');
-	}//end resolveTitle()
-
-	/**
-	 * Render a flat text representation of an object's non-writeOnly,
-	 * non-relation scalar properties, for the content item's plain-text
-	 * `content`. Richer per-field control is deferred (see design.md Open
-	 * Questions).
-	 *
-	 * @param ContextChatCandidate $candidate The object and its schema (for the writeOnly property allow-list).
-	 *
-	 * @return string The rendered content.
-	 *
-	 * @spec openspec/specs/context-chat-provider/spec.md
-	 */
-	private function renderContent(ContextChatCandidate $candidate): string {
-		$data = $candidate->object->getObject();
-		$writeOnly = $candidate->schema->getWriteOnlyProperties();
-		$lines = [];
-
-		foreach ($data as $key => $value) {
-			if ($key === '@self' || in_array($key, $writeOnly, true) === true) {
-				continue;
-			}
-
-			if (is_scalar($value) === false) {
-				// Skip relations/nested objects/arrays — text rendering
-				// covers scalar properties only.
-				continue;
-			}
-
-			$lines[] = $key . ': ' . (string) $value;
-		}
-
-		return implode(PHP_EOL, $lines);
-	}//end renderContent()
 }//end class
