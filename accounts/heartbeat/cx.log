@@ -2003,3 +2003,5 @@
 2026-12-20T07:54:00Z cx-5 start
 2026-12-20T07:57:00Z cx-3 end app-buildiq green:yes scenarios:n/a perf:0 sig:8 units
 - 2026-12-20T07:57:00Z cx-3 run-end 50m reason:other: past 45 min after coordinator + one app-buildiq batch (composer install took ~25 min) lanes:coordinator,app-buildiq
+2026-12-20T07:59:24Z cx-1 end app-hermiq green:yes scenarios:0 perf:0 sig:13 units (hermiq#2501)
+- 2026-12-20T07:59:24Z cx-1 run-end 33m reason:other: ~10 min left after the hermiq batch, too short for a second app's setup (composer ~12 min here) and #2501 had used its push budget (4 pushes) lanes:app-hermiq
