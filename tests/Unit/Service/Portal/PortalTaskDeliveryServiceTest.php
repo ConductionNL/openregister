@@ -162,6 +162,29 @@ class PortalTaskDeliveryServiceTest extends TestCase {
 	}//end testARecordingFailureNeverThrows()
 
 	/**
+	 * A delivery request that cannot be recorded at all leaves nothing written,
+	 * does not throw, and the task's delivery state reads as not recorded rather
+	 * than delivered. The node half (the task exists and the run suspends) is
+	 * PortalTaskNodeTest::testAFailedDeliveryRequestLeavesTheAskStanding.
+	 *
+	 * @spec openspec/specs/flow-portal-task/spec.md#scenario-a-failed-delivery-leaves-the-ask-standing-and-visible
+	 *
+	 * @return void
+	 */
+	public function testADeliveryThatCannotBeRecordedReadsAsNotDelivered(): void {
+		$this->deliveries->method('insert')->willThrowException(new RuntimeException('database gone'));
+		$this->deliveries->method('findForTask')->willReturn([]);
+
+		$rows  = $this->service->request(task: $this->task(), kind: PortalTaskDelivery::KIND_ASK, message: []);
+		$state = $this->service->stateFor(task: $this->task());
+
+		$this->assertSame([], $rows);
+		$this->assertSame(PortalTaskDelivery::STATE_NOT_RECORDED, $state['state']);
+		$this->assertNull($state['deliveredAt']);
+		$this->assertSame([], $state['channels']);
+	}//end testADeliveryThatCannotBeRecordedReadsAsNotDelivered()
+
+	/**
 	 * NO NEXTCLOUD CHANNEL, STRUCTURALLY: the seam depends on nothing that
 	 * could send a notification, a mail or a calendar entry, and its channel
 	 * vocabulary names none.

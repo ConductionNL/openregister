@@ -187,6 +187,7 @@ delivery state is what makes the outage visible.
 - **WHEN** the firing finishes
 - **THEN** the task MUST exist and the run MUST be suspended
 - **AND** the delivery state MUST read as not delivered
+- @e2e exclude {a failure path with no screen of its own; asserted by phpunit:Service\Flow\Nodes\PortalTaskNodeTest::testAFailedDeliveryRequestLeavesTheAskStanding (the task is in the slot and the run suspends) and phpunit:Service\Portal\PortalTaskDeliveryServiceTest::testADeliveryThatCannotBeRecordedReadsAsNotDelivered (nothing written, no throw, state not-recorded with no deliveredAt)}
 
 ### Requirement: An upload completion lands as a file attachment on the case object
 
