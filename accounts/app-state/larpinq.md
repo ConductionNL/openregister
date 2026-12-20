@@ -118,3 +118,10 @@
 
 ## 2026-12-20T02:50:40Z rc-4 (sonnet, short pass)
 - Goal 1: main 4e54cd8b green (35 success, 16 skipped); #1402, #1403, #1405 clean, non-draft, none conflicting. No code this pass; remaining refactor units as listed above.
+
+## 2026-12-20T03:27Z cx-5 (opus, 02:58Z-)
+- Goal 1: main 4e54cd8b green (35 success, 16 skipped); #1402, #1403, #1405 clean, none conflicting. Goals 2/3 unchanged.
+- Goal 4: 10 commits on larpinq#1403 (head 692cd085, no new PR, body updated), aimed at unit complexity as the external scan counts it (each `??` is a decision; the gate's ScanUnitReader). New trait lib/Support/ReadsRowText (textOf, textsOf) replaces `(string)($row[k] ?? '')` in ~10 classes; ~45 units split (list in the PR body). Also fixed three 3+-param units earlier commits on this branch had added (requestFields, storeValue, sheetForCaller) and two phpstan phpdoc errors. Unit 1570 green, psalm clean, phpcs lib clean, phpmd both sets clean, ratchet vs cbd28399 0 findings on 334 units. 10 new asserts where mutations survived.
+- TOOL: per-unit list with the scan counting: /tmp/units.py = load check_sig_maintainability, ScanUnitReader(load_lizard()[0]) over production_files; print nloc/ccn/params for ccn>5 or nloc>15. The plain lizard list misses the `??` count.
+- TRAPS: CallerAccessGoldenTest records the session call order (getUser, getUID) of downloadPdf; changing where getUID is called fails the golden. PaymentFollowUp is at phpmd class complexity 49: any new method tips it to 50 (inline instead). A new helper that repeats TicketCatalog::moment's try/catch is a jscpd duplicate.
+- Left (scan McCabe >5): OpenRegisterAutoloader::register (??= x2), PaymentRequestListener::changed, PaymentFollowUp markPaid/overdueOutcome (class at limit), TicketChoiceService::offeredTicketTypes/choose (class at limit), RegistrationService beforeCreate/placeOutcome/syncParticipants (class at limit), EventMessageService::queuedMessage, ApiPathAliases, CharacterRequirementListener vetoFor/characterEntities, HelpMessageListener askerOf, XpAwardBatchService::award, StaffInvitesController::redeem.
