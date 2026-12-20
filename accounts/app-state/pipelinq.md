@@ -302,4 +302,4 @@ Requirement already satisfied: pathspec in /usr/local/lib/python3.13/site-packag
 - 2026-12-20T23:00:34Z rn-8 addendum: #5437 merged 22:50Z with batches 1-2 (30 units); batch 3 (8 units) pushed after the merge is now pipelinq#5439 (same branch -> feature/refactoring, non-draft).
 
 ## cov claims
-- 2026-12-20T23:25:47Z cov-pipelinq-n-z (cc-8): pos-cash-management, pos-transaction-core, pos-refund-return
+- 2026-12-20T23:25:47Z cov-pipelinq-n-z (cc-8): pos-cash-management, pos-transaction-core, pos-refund-return, pos-kassakoppeling-audit, pos-product-catalogue, pipelinq-bookkeeping-to-shillinq, outbound-messaging, notifications, whatsapp-sms-channel-adapter, openregister-integration
