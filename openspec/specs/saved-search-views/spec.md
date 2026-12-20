@@ -85,6 +85,7 @@ render.
 - **WHEN** a client saves a kanban view whose `groupByField` is not a property
   of the view's schema
 - **THEN** the save is rejected with a validation error.
+- @e2e exclude a save refusal with no screen of its own; asserted by phpunit:Service\ViewServiceSaveGoldenTest::testPresentationValidation (data set 'kanban unknown field': refused naming the field, nothing written)
 
 #### Scenario: Legacy view still renders as table
 
