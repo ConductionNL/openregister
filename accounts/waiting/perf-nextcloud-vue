@@ -1,1 +1,1 @@
-2026-12-20T00:43:45Z #3617 merge+release (then live dossiq re-profile), the dialogs-alias and l10n-loading contract decisions; every other nextcloud-vue item is library-done or app-side
+2026-12-20T01:46:15Z merge + release of nextcloud-vue#3617 (MERGE PLEASE'd by coordinator dd-5 01:46Z with #3608 #3616 #3619 #3620 #3621; pool-merge now covers development), then the dossiq re-profile; dialogs-alias and l10n-loading contract decisions

@@ -119,3 +119,11 @@
 2026-12-20T01:22:02Z dd-7 end app-thematiq green:yes scenarios:268->264 perf:0 sig:0
 - 2026-12-20T01:22:02Z dd-7 run-end 25m reason:context-full lanes:perf-filinq,app-learniq,perf-learniq,perf-openregister,app-thematiq
 2026-12-20T01:27:41Z dd-3 start
+2026-12-20T01:35:03Z dd-4 start
+2026-12-20T01:40:03Z dd-8 end conduction-boards-gap-1217 thematiq#3634 READY (Nunito 800 footer titles)
+- 2026-12-20T01:40:19Z dd-8 run-end 37m reason:other: one lane pass (thematiq#3634 READY) at ~38m; the eyebrow follow-up needs the public bridge + readers fixture + bridge goldens in thematiq (notes written), more than the ~6 min left lanes:conduction-boards-gap-1217
+2026-12-20T01:40:31Z dd-1 end app-keepiq green:yes scenarios:covered 173->128 uncovered perf:0 sig:0
+- 2026-12-20T01:40:31Z dd-1 run-end 26m reason:context-full lanes:perf-openregister(released, nothing buildable),app-keepiq
+2026-12-20T01:41:57Z dd-5 start
+2026-12-20T01:45:12Z dd-5 end coordinator nc-vue dev merge gap fixed, 5 decisions
+2026-12-20T01:46:15Z dd-5 end perf-nextcloud-vue #3618 withdrawn redundant
