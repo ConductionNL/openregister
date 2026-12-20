@@ -302,4 +302,5 @@
 
 ## 2026-12-20T21:25:36Z cb-7 (opus) stream-dedup-1220
 - feature/refactoring: DepublicationService::momentInUtc was a copy of the ResolvesMoment trait's momentOf (two lanes); routed to the trait locally (branch feature/dedup-opencatalogi-refactoring-cb7-1220, push pending a PHPUnit run of HandedOnHelpersTest). Also new on refactoring and identical: CommunityController/InspectionController::withCors, DatasetViewEditController/PublishedTableEditController::unknownTable (left: 3-5 line helpers, a shared trait would cost more than it saves). test-coverage: no duplicates. #3770 is a clean draft.
+- 2026-12-20T21:42:52Z cb-7: pushed as opencatalogi#3808 -> feature/refactoring (HandedOnHelpersTest + Depublication filter 12 tests green, phpcs clean).
 - 2026-12-20T21:18:17Z dd-1: opencatalogi#3807 MERGED into feature/test-coverage (promotion #3806 PHPUnit fix).

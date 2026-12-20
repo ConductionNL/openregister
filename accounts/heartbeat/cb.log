@@ -1857,3 +1857,7 @@
 2026-12-20T21:20:54Z cb-8 start
 2026-12-20T21:33:25Z cb-3 end app-filinq green:yes scenarios:n/a perf:0 done units:22 split on PR #2976
 - 2026-12-20T21:33:25Z cb-3 run-end 48m reason:other: filinq work wrapped up at the 45-minute mark (state fetches stalled for 8 minutes on a deep pack, killed and redone shallow) lanes:app-filinq
+2026-12-20T21:42:52Z cb-8 end launchpad-board-fill-1220 READY launchpad#4561
+2026-12-20T21:48:19Z cb-8 end launchpad-board-fill-1220 READY #4561 #4565; addition 1 open
+2026-12-20T21:53:16Z cb-7 end stream-dedup-1220 14 repos: ~190 duplicate @e2e lines, 1 duplicate test, 2 duplicate helpers removed; 4 PRs withdrawn (portaliq#4790 #4794 #4796, integriq#4954); 12 dirty PRs fixed
+- 2026-12-20T21:53:16Z cb-7 run-end 39m reason:other: lane stream-dedup-1220 half done (14/20 repos), context is long and the next repos (dossiq: 3 large dirty PRs) need more than the ~6 minutes left; remaining repos listed in app-state/stream-dedup-1220.md lanes:stream-dedup-1220
