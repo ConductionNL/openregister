@@ -313,7 +313,7 @@ final class RegisterResolverService implements RegisterResolverServiceInterface 
 	 */
 	private function findProperty(Schema $schema, ConfigLookup $lookup): array {
 		$propertyId = $this->lookupId(lookup: $lookup);
-		$match      = $this->matchProperty(properties: $schema->getProperties(), propertyId: $propertyId);
+		$match      = (new SchemaPropertyMatch())->match(properties: $schema->getProperties(), propertyId: $propertyId);
 		if ($match !== null) {
 			return $match;
 		}
@@ -324,59 +324,6 @@ final class RegisterResolverService implements RegisterResolverServiceInterface 
 			schemaIdentifier: $this->schemaIdentifier(schema: $schema),
 		);
 	}//end findProperty()
-
-	/**
-	 * Match a property by array key first (canonical name in property maps), then by slug / name / id.
-	 *
-	 * @param array<mixed> $properties The schema's property map.
-	 * @param string       $propertyId The configured property identifier.
-	 *
-	 * @return array{0: string, 1: array<string, mixed>}|null The match, or null.
-	 */
-	private function matchProperty(array $properties, string $propertyId): ?array {
-		if (isset($properties[$propertyId]) === true && is_array($properties[$propertyId]) === true) {
-			return [$propertyId, $properties[$propertyId]];
-		}
-
-		return $this->scanProperties(properties: $properties, propertyId: $propertyId);
-	}//end matchProperty()
-
-	/**
-	 * Fall back to scanning the property definitions by slug / name / id.
-	 *
-	 * @param array<mixed> $properties The schema's property map.
-	 * @param string       $propertyId The configured property identifier.
-	 *
-	 * @return array{0: string, 1: array<string, mixed>}|null The match, or null.
-	 */
-	private function scanProperties(array $properties, string $propertyId): ?array {
-		foreach ($properties as $key => $definition) {
-			if (is_array($definition) === false) {
-				continue;
-			}
-
-			if (in_array($propertyId, $this->propertyIdentifiers(definition: $definition), true) === true) {
-				return [(string)$key, $definition];
-			}
-		}
-
-		return null;
-	}//end scanProperties()
-
-	/**
-	 * The slug, name and id of a property definition, as strings.
-	 *
-	 * @param array<string, mixed> $definition The property definition.
-	 *
-	 * @return array<int, string> The candidate identifiers.
-	 */
-	private function propertyIdentifiers(array $definition): array {
-		return [
-			(string)($definition['slug'] ?? ''),
-			(string)($definition['name'] ?? ''),
-			(string)($definition['id'] ?? ''),
-		];
-	}//end propertyIdentifiers()
 
 	/**
 	 * How a schema is named in a property-not-found diagnostic.
