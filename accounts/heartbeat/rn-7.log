@@ -60,3 +60,5 @@
 - 2026-12-20T09:48:13Z rn-7 run-end 34m reason:other: correction of the line above, about 11 min were left, not 4. Ended because the only free lanes were app-openregister (all main reds already owned by open PRs) and waiting lanes; a new OR coverage unit needs a ~9 min composer setup first lanes:jira-strippenkaart-shillinq-1220,app-openregister
 2026-12-20T10:14:28Z rn-7 start
 2026-12-20T10:47:07Z rn-7 end app-opencatalogi green:yes scenarios:86->86 perf:0 sig:25 units
+2026-12-20T10:47:40Z rn-7 end perf-opencatalogi items 0/3 PR #3804 (waits on merge)
+- 2026-12-20T10:47:40Z rn-7 run-end 33m reason:other: app-opencatalogi goal 4 pushed (#3803 +25 units); perf-opencatalogi only waits on #3804; ~10 min left is less than an app lane's composer setup (~11 min) lanes:app-opencatalogi,perf-opencatalogi
