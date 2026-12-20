@@ -127,6 +127,7 @@ Register objects MUST be exportable in CSV (already implemented via `ExportServi
 - **THEN** the XLSX MUST include both the UUID column (`toegewezen_aan`) and the companion name column (`_toegewezen_aan`) as implemented in `ExportService::identifyNameCompanionColumns()`
 - **AND** names MUST be resolved via the two-pass bulk approach in `ExportService::resolveUuidNameMap()`
 - **AND** admin users MUST see `@self.*` metadata columns (per `ExportService::getHeaders()` admin check)
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\ExportServiceGapTest::testExportToExcelAddsRelationCompanionColumns (uuid column plus its _companion), phpunit:Service\ExportServiceTest::testExportToExcelResolvesUuidNames and ::testExportPreSeedsNameMapFromLoadedObjects (names resolved in bulk, pre-seeded from the loaded objects), phpunit:Service\ExportServiceGapTest::testExportToExcelWithAdminUserAddsMetadata (@self.* columns for an admin)
 
 #### Scenario: Export to PDF as a formatted report
 - **GIVEN** 25 `vergunningen` objects filtered by date range Q1 2026
