@@ -62,6 +62,7 @@ span already claimed by a BSN or IBAN SHALL NOT also be a plate.
 - **GIVEN** a text holding "zaak ZK-12-AB-34", "datum 2024-12-AB", "postcode 1234 AB" and "artikel 12GBK3"
 - **WHEN** the `nl` pattern set runs over it
 - **THEN** no `LICENSE_PLATE` entity is returned
+- @e2e exclude covered by tests/Unit/Files/Service/TextExtraction/PatternSet/NlPatternSetTest.php::testPlateShapedNonPlatesYieldNothing (phpunit)
 
 #### Scenario: an unhyphenated plate counts with a context word
 
@@ -96,6 +97,7 @@ unknown code SHALL be refused.
 - **GIVEN** an instance with `default_phone_region` `BE` and no saved `entityPatternSets`
 - **WHEN** a file holding "12-GBK-3" is extracted with the regex method
 - **THEN** no `LICENSE_PLATE` entity is stored
+- @e2e exclude covered by tests/Unit/Files/Service/TextExtraction/PatternSet/PatternSetsUnderTheHandlerTest.php::testAnInstanceOutsideTheNetherlandsFindsNoDutchPlates (phpunit)
 
 #### Scenario: an unknown pattern set is refused
 

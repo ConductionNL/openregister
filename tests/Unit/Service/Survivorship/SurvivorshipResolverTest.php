@@ -138,6 +138,9 @@ class SurvivorshipResolverTest extends TestCase {
 		$this->assertSame([], $result['goldenRecord']);
 	}//end testWithdrawnAndEmptySourcesAreExcluded()
 
+	/**
+	 * @spec openspec/specs/mdm-survivorship/spec.md#scenario-tie-broken-by-the-more-recent-source-compared-as-dates
+	 */
 	public function testTieBrokenByMostRecentDateNotLexical(): void {
 		// Same tier (both default bronze); dates in different (but both
 		// parseable) formats where a lexical string compare disagrees with

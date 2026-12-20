@@ -106,6 +106,7 @@ NOT throw.
 #### Scenario: Tie broken by the more recent source, compared as dates
 - **WHEN** two candidates resolve to the same tier, one with anchor `2026-01-09` and one with anchor `2026-01-10`
 - **THEN** the `2026-01-10` candidate MUST win — and this MUST hold even where a naive lexical comparison of differently-formatted timestamps would disagree
+- @e2e exclude covered by tests/Unit/Service/Survivorship/SurvivorshipResolverTest.php::testTieBrokenByMostRecentDateNotLexical (phpunit)
 
 ### Requirement: Generic queryable trust configuration
 OpenRegister SHALL own a generic `trustConfiguration` register/schema whose rows

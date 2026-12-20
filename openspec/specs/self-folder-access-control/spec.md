@@ -99,6 +99,7 @@ The HTTP status code SHALL be exposed as a class constant `FolderAccessDeniedExc
 - **WHEN** the codebase is analysed
 - **THEN** `OCA\OpenRegister\Exception\FolderAccessDeniedException` exists, extends `\Exception`, and is the parent class (no deeper hierarchy)
 - **AND** `FolderAccessDeniedException::HTTP_STATUS` is defined as the integer `403`
+- @e2e exclude covered by tests/Unit/Exception/FolderAccessDeniedExceptionTest.php::testExtendsExceptionDirectly and ::testCarriesAttemptedFolderId (phpunit)
 
 #### Scenario: Controller returns HTTP 403 with minimal structured body
 - **GIVEN** any save path (`create`, `update`, or `postPatch`) throws `FolderAccessDeniedException`
