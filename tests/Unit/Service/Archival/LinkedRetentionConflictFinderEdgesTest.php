@@ -40,6 +40,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\Archival\LinkedRetentionConflictFinder
+ * @covers \OCA\OpenRegister\Service\Archival\LinkedRecordUuids
  * @uses   \OCA\OpenRegister\Service\Archival\ReferencingSchema
  * @uses   \OCA\OpenRegister\Service\Archival\ArchiveActionDateCalculator
  * @uses   \OCA\OpenRegister\Service\Archival\LegalHoldService

@@ -70,6 +70,13 @@ class LinkedRetentionConflictFinder {
 	private array $archives = [];
 
 	/**
+	 * Reads the uuids a record's relations and referencing fields name.
+	 *
+	 * @var LinkedRecordUuids
+	 */
+	private readonly LinkedRecordUuids $uuids;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ObjectReaderInterface       $objects    Reads linked records, outgoing in one batch, incoming per schema.
@@ -83,6 +90,7 @@ class LinkedRetentionConflictFinder {
 		private readonly LegalHoldService $holds,
 		private readonly ArchiveActionDateCalculator $dates,
 	) {
+		$this->uuids = new LinkedRecordUuids();
 	}//end __construct()
 
 	/**
@@ -108,7 +116,9 @@ class LinkedRetentionConflictFinder {
 		foreach ($entries as $entry) {
 			$uuid = (string) $entry->getUuid();
 			$incomingOff = $this->offList(links: ($incoming[$uuid] ?? []), onList: $onList);
-			$out = array_values(array_filter($this->relationUuids(object: $entry), static fn (string $target): bool => isset($onList[$target]) === false));
+			$out = array_values(
+				array_filter($this->uuids->relationUuids(object: $entry), static fn (string $target): bool => isset($onList[$target]) === false)
+			);
 
 			$conflicts = array_merge(
 				$this->conflictsOf(entry: $entry, links: array_slice($incomingOff, 0, self::MAX_LINKS), direction: 'incoming'),
@@ -145,7 +155,7 @@ class LinkedRetentionConflictFinder {
 			);
 			foreach ($found as $linked) {
 				$this->archives[(string) $source->schema->getId()] = $source->schema->getArchive();
-				foreach (array_intersect($uuids, $this->pointedAt(linked: $linked, source: $source)) as $target) {
+				foreach (array_intersect($uuids, $this->uuids->pointedAt(linked: $linked, source: $source)) as $target) {
 					$byEntry[$target][(string) $linked->getUuid()] = $linked;
 				}
 			}
@@ -393,75 +403,4 @@ class LinkedRetentionConflictFinder {
 
 		return $this->archives[$schemaId];
 	}//end archiveOf()
-
-	/**
-	 * The uuids a record found for a referencing schema points at.
-	 *
-	 * The batched query selects the record BY the referencing fields, and the
-	 * record it hands back does not always carry its relations column (a
-	 * magic-table row hydrated by that query comes back with it empty), so the
-	 * values of those same fields are read as well as the relations. Without
-	 * them a decision found because its `zaak` names the case was then matched
-	 * to no entry, and the list showed no conflict.
-	 *
-	 * @param ObjectEntity      $linked The record the query returned.
-	 * @param ReferencingSchema $source The schema and the fields it was found through.
-	 *
-	 * @return array<int, string>
-	 *
-	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
-	 */
-	private function pointedAt(ObjectEntity $linked, ReferencingSchema $source): array {
-		$uuids = array_fill_keys($this->relationUuids(object: $linked), true);
-		$data  = $linked->getObject();
-		foreach ([$source->fieldName, ...$source->additionalFieldNames] as $field) {
-			foreach ((array) ($data[$field] ?? []) as $value) {
-				$uuid = $this->referencedUuid(value: $value);
-				if ($uuid !== null) {
-					$uuids[$uuid] = true;
-				}
-			}
-		}
-
-		return array_keys($uuids);
-	}//end pointedAt()
-
-	/**
-	 * The uuid one field value references: the value itself, or the `uuid` or `id` of an object.
-	 *
-	 * @param mixed $value The field value.
-	 *
-	 * @return string|null The uuid, or null when the value names none.
-	 */
-	private function referencedUuid(mixed $value): ?string {
-		if (is_array($value) === true) {
-			$value = ($value['uuid'] ?? $value['id'] ?? null);
-		}
-
-		if (is_string($value) === true && $value !== '') {
-			return $value;
-		}
-
-		return null;
-	}//end referencedUuid()
-
-	/**
-	 * The uuids an object's relations column holds.
-	 *
-	 * @param ObjectEntity $object The object.
-	 *
-	 * @return array<int, string>
-	 */
-	private function relationUuids(ObjectEntity $object): array {
-		$uuids = [];
-		foreach (($object->getRelations() ?? []) as $value) {
-			foreach ((array) $value as $uuid) {
-				if (is_string($uuid) === true && $uuid !== '') {
-					$uuids[$uuid] = true;
-				}
-			}
-		}
-
-		return array_keys($uuids);
-	}//end relationUuids()
 }//end class
