@@ -100,6 +100,7 @@ The `ObjectsProvider` search provider SHALL use the deep link registry to genera
 - **GIVEN** no consuming app has registered a deep link for schema `audit-log` in register `case-management`
 - **WHEN** a user searches and a result matches an object in `case-management::audit-log`
 - **THEN** the `SearchResultEntry` URL falls back to `IURLGenerator::linkToRoute('openregister.ui.objectDetail', ['register' => $registerId, 'schema' => $schemaId, 'id' => $uuid])`
+- @e2e exclude {a unified search result URL with no screen of its own; asserted by phpunit:Service\Search\ObjectSearchResultFormatterTest::testWithoutARegisteredDeepLinkTheHitLinksToTheObjectPage (with no registration the hit's resourceUrl comes from linkToRoute openregister.ui.objectDetail with register, schema and uuid)}
 
 #### Scenario: Search result icon reflects the owning app
 @e2e exclude a search result icon (icon-{appId}) for a Pipelinq-claimed pair; needs a leaf app absent from the CI instance, asserted by PHPUnit
