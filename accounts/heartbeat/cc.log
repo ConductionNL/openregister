@@ -1962,3 +1962,7 @@
 2026-12-20T17:37:34Z cc-5 end app-hermiq green:yes scenarios:0 perf:0 units:~100 (hermiq#2509)
 2026-12-20T17:32:32Z cc-7 end app-integriq green:yes scenarios:vitest 6 files 55-78%->75-97% perf:0 sig:0
 - 2026-12-20T17:32:32Z cc-7 run-end 16m reason:context-full lanes:widget-lines-1220,perf-portaliq,app-integriq
+2026-12-20T17:41:59Z cc-8 end app-larpinq green:yes scenarios:covered 80->78 uncovered perf:0 sig:0 units (all unit checks 5-star) PR #1414
+2026-12-20T17:42:50Z cc-8 end perf-opencatalogi items 0/4 PR none (waiting)
+2026-12-20T17:47:43Z cc-8 end app-portaliq green:yes (2 conflicting PRs belong to the leased env-portal-match lane) scenarios:covered 1345->1328 uncovered perf:0 sig:0 PR #4796
+- 2026-12-20T17:48:14Z cc-8 run-end 24m reason:other: context large after 3 lanes; next free lane or-phpmd-static is design-bound per dd-4 15:47Z and needs a fresh OR composer setup, released untouched lanes:perf-filinq,app-larpinq,perf-opencatalogi,app-portaliq

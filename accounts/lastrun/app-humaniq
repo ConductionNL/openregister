@@ -1,1 +1,1 @@
-2026-12-20T16:22:08Z cx-4 humaniq#1626 +30 commits: ~60 helper extractions + 77 nullable signatures, lizard warnings 251->145, unit 5492 green, no new phpmd rule/file pairs
+2026-12-20T17:41:22Z dd-8 humaniq#1626 +15 commits: lizard warnings 145->103, phpmd red (CompCollectiveService 52) fixed, 2 new test classes + 6 test cases, unit 5500 green
