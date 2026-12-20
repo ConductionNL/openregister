@@ -25,13 +25,9 @@ namespace OCA\OpenRegister\Service\Import;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Db\ConfigurationMapperInterface;
-use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Service\ConfigurationTransferInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectFileCarrierInterface;
 use OCP\IAppConfig;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Throwable;
 
 /**
@@ -58,20 +54,18 @@ class InstanceSetLoader {
 	/**
 	 * Constructor.
 	 *
-	 * @param ConfigurationTransferInterface $transfer       Imports one register export.
-	 * @param ConfigurationMapperInterface   $configurations Tracks each loaded register.
-	 * @param ObjectFileCarrierInterface     $files          Writes the objects' files.
-	 * @param IAppConfig                     $appConfig      The app configuration.
-	 * @param ObjectOperationsInterface|null $objects        Saves the objects the import leaves alone (no slug).
-	 * @param RegisterMapperInterface|null   $registers      Finds a loaded register the import result does not list.
+	 * @param ConfigurationTransferInterface  $transfer       Imports one register export.
+	 * @param ConfigurationMapperInterface    $configurations Tracks each loaded register.
+	 * @param ObjectFileCarrierInterface      $files          Writes the objects' files.
+	 * @param IAppConfig                      $appConfig      The app configuration.
+	 * @param InstanceSetUnlistedObjects|null $unlisted       Saves the objects the import leaves alone (no slug).
 	 */
 	public function __construct(
 		private readonly ConfigurationTransferInterface $transfer,
 		private readonly ConfigurationMapperInterface $configurations,
 		private readonly ObjectFileCarrierInterface $files,
 		private readonly IAppConfig $appConfig,
-		private readonly ?ObjectOperationsInterface $objects=null,
-		private readonly ?RegisterMapperInterface $registers=null,
+		private readonly ?InstanceSetUnlistedObjects $unlisted=null,
 	) {
 	}//end __construct()
 
@@ -212,18 +206,14 @@ class InstanceSetLoader {
 	 * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/tasks.md
 	 */
 	private function saveUnlistedObjects(array $export, array $result, string $name): array {
-		$registerId = self::firstRegisterId(result: $result) ?? $this->registerIdOf(slug: $name);
-		if ($this->objects === null || $registerId === null) {
+		$registerId = self::firstRegisterId(result: $result) ?? $this->unlisted?->registerIdOf(slug: $name);
+		if ($this->unlisted === null || $registerId === null) {
 			return [];
 		}
 
-		$saved = [];
-		foreach (self::unlistedObjects(export: $export, schemaIds: self::schemaIdsBySlug(result: $result)) as [$uuid, $object, $schemaId]) {
-			$target       = new ObjectFindTarget(register: $registerId, schema: $schemaId);
-			$saved[$uuid] = $this->saveUnlistedObject(object: $object, options: new ObjectSaveOptions(target: $target, uuid: $uuid));
-		}
+		$objects = self::unlistedObjects(export: $export, schemaIds: self::schemaIdsBySlug(result: $result));
 
-		return $saved;
+		return $this->unlisted->saved(objects: $objects, registerId: $registerId);
 	}//end saveUnlistedObjects()
 
 	/**
@@ -262,46 +252,6 @@ class InstanceSetLoader {
 
 		return $unlisted;
 	}//end unlistedObjects()
-
-	/**
-	 * Save one exported object through the normal save, without its export metadata.
-	 *
-	 * @param array<string, mixed> $object  The exported object.
-	 * @param ObjectSaveOptions    $options Its register, schema and uuid.
-	 *
-	 * @return true|string True when saved, else the error.
-	 */
-	private function saveUnlistedObject(array $object, ObjectSaveOptions $options): true|string {
-		$payload = $object;
-		unset($payload['@self'], $payload['id']);
-		try {
-			$this->objects?->saveObject(object: $payload, options: $options, _rbac: false, _multitenancy: false);
-			return true;
-		} catch (Throwable $error) {
-			return $error->getMessage();
-		}
-	}//end saveUnlistedObject()
-
-	/**
-	 * The id of a register by slug, read without RBAC or tenancy; null when there is none.
-	 *
-	 * An import that restores a register it already knew may not list it in its result.
-	 *
-	 * @param string $slug The register's slug.
-	 *
-	 * @return int|null The id.
-	 */
-	private function registerIdOf(string $slug): ?int {
-		if ($this->registers === null) {
-			return null;
-		}
-
-		try {
-			return (int)$this->registers->find(id: $slug, _rbac: false, _multitenancy: false)->getId();
-		} catch (Throwable $error) {
-			return null;
-		}
-	}//end registerIdOf()
 
 	/**
 	 * One row per schema the import wrote or refused.
