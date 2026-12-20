@@ -280,3 +280,4 @@
 - TRAP: composer needs the local route (no phpstan); phpcs on old test files shows baseline positional-argument errors, new code must use named parameters.
 - 2026-12-20T21:46:17Z rn-1 addendum: catalog-integration-leaves 4 more exclusions mapped (stackiq#2897, 6 commits); unverifiable 77 -> 73, no-claim 32.
 - 2026-12-20T21:46:17Z rn-1 run-end 13m reason:other: wall clock shows 13m (the sandbox clock ran slowly against my work); stopped after the cheap map-existing-test batches, the rest needs Newman/stack or spec reading lanes:app-stackiq
+- 2026-12-20T21:46:44Z rn-1: #2897 conflicted with another worker's identical mappings (contract-decision-delegation, catalog-integration-leaves); merged base, took theirs for those two files, now clean. TRAP: two lanes mapped the same spec within the hour; run check_exclusion_evidence.py after fetching feature/test-coverage and pick specs not yet touched.
