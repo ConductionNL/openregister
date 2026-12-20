@@ -1,1 +1,1 @@
-2026-12-20T18:10:46Z dd-3 app-pipelinq: 22 commits on pipelinq#5424 (head a2c66215; 4 shared prologues/traits + 17 units split, PHP dup 5504->5459), ratchet 0, full PHPUnit+psalm+phpstan+phpmd green
+2026-12-20T19:02:48Z rn-4 app-pipelinq short check, unchanged

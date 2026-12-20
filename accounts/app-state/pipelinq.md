@@ -266,3 +266,9 @@ Requirement already satisfied: pathspec in /usr/local/lib/python3.13/site-packag
 - TRAP (shell): an unquoted heredoc that holds backticks runs them as commands; write PR-body text with <<'E'.
 - Setup: composer-local --prefer-source took ~12 min (no vendor cache in a fresh container); start it first and edit while it runs. Tools: ~/tools/dups.py, dupranges.py, topkeys.py, dupcount.py (redundant-line total, matches the gate) rewritten this run.
 - Next: remaining PHP duplication is mostly constructor/use-list boilerplate (topkeys); next units (lizard CCN>5, NLOC desc): WalkInQueueService::createTicket 35/7 (watch phpmd class complexity), CampaignEventCreator::payload 33/7, QuoteRequestConversion::convert 32/7 (_rbac:false findAll, keep in place), SubmittedLeadEventSignup::registerFor 31/6, CallMirror::mirror 31/8 (runAs closure), MigrateAvgVerzoekenToOrDsar::alreadyMigrated, DemoSearchSeeder::seed, InboundTicketService::openTicketFor/openTicket, TicketFollowerNamesListener::nameOf, OwnCalendar::busy, ClientIdentifierService::check.
+## 2026-12-20T18:57:04Z cc-4 (sonnet, app-pipelinq)
+- Goal 1: main f6d338c5 Release and Container image success, CI pending (previous main CI in progress); no reds seen. All 16 open non-dependabot PRs (#5377..#5424) mergeable_state clean, none conflicting. Nothing to unblock.
+- Goals 2-4: no new work this run; the 15 coverage PRs, #5413 (perf) and #5424 (refactoring) await merge. Re-check main CI next run.
+
+## 2026-12-20T19:02:48Z rn-4 (sonnet), short check
+- Unchanged: all 15 coverage PRs, #5413 (perf), #5424 (refactoring) mergeable clean, none conflicting, #5426 promotion draft blocked. No code this run. Composer: use bash ~/st/bin/composer-cloud.sh <checkout> (vendor cache ~/w/vendor-<app>-<lockhash>) instead of the 12-minute --prefer-source route. Next units still the dd-3 list above.
