@@ -47,6 +47,7 @@ use OCA\OpenRegister\Service\Rules\RuleVocabulary;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
 
 /**
  * Rejects invalid lifecycle transitions before they are written.
@@ -81,11 +82,19 @@ use OCP\EventDispatcher\IEventListener;
  */
 class LifecycleValidationListener implements IEventListener {
 	/**
+	 * The system-operation scope; null on an instance built without its constructor.
+	 *
+	 * @var SystemOperationContextInterface|null
+	 */
+	private ?SystemOperationContextInterface $systemScope = null;
+
+	/**
 	 * Wire collaborators used to validate transitions and run guards.
 	 *
 	 * @param LifecycleTransitionAccess $access   The edit reader, the current user session and the RBAC handler.
 	 * @param LifecycleTransitionChecks $checks   The guard registry and the condition evaluator and tracer.
 	 * @param RuleRunRecorderInterface  $ruleRuns Records each condition's verdict for the rule inventory.
+	 * @param SystemOperationContextInterface|null $systemScope The system-operation scope.
 	 *
 	 * @return void
 	 *
@@ -95,7 +104,10 @@ class LifecycleValidationListener implements IEventListener {
 		private readonly LifecycleTransitionAccess $access,
 		private readonly LifecycleTransitionChecks $checks,
 		private readonly RuleRunRecorderInterface $ruleRuns,
+		?SystemOperationContextInterface $systemScope = null,
 	) {
+		$this->systemScope = $systemScope;
+
 	}//end __construct()
 
 	/**
@@ -205,12 +217,12 @@ class LifecycleValidationListener implements IEventListener {
 	 * @param LifecycleEdit $edit The edit.
 	 *
 	 * @return bool
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext::isActive is the static scope check every system guard reads.
 	 */
 	private function writesDeclaredState(LifecycleEdit $edit): bool {
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-		return SystemOperationContext::isActive() === true && $this->access->edits->writesDeclaredState(edit: $edit) === true;
+		$scope = ($this->systemScope ?? new SystemOperationContext());
+
+		return $scope->isActive() === true && $this->access->edits->writesDeclaredState(edit: $edit) === true;
 	}//end writesDeclaredState()
 
 	/**
