@@ -25720,3 +25720,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T04:16:19Z or-mod-builder B1 HALTED (13 Dec halt, no WORKER= in routine trig_014xD644ALzp3vHE6P2vhuwq; nothing unpushed, no lease held, nothing built; routine still fires hourly, pause it) [skip ci]
 - 2026-12-20T04:17:49Z app-hermiq (pool cx-7) WITHDRAWN hermiq#2490 (READY line above was early: golden case 4 still red on the runner after the NO_PROXY fix; loopback proxy bypass, needs a decision on what case 4 asserts; scratch-leak failure fixed in 550f23e)
 - 2026-12-20T04:19:48Z or-mod-builder B2 HALTED (13 Dec halt, no WORKER= in routine trig_01A2bWdfRJmu41HWYZSLXzND; nothing unpushed, no lease held, nothing built; routine still fires hourly, pause it) [skip ci]
+- 2026-12-20T04:21Z or-unit-U02 size-other HALTED: no WORKER= in routine prompt, nothing unpushed, no leases held [skip ci]
