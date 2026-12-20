@@ -70,6 +70,7 @@ grow the set.
 - **GIVEN** a step that recorded object A under `case`
 - **WHEN** the same step fires again with the same object
 - **THEN** the set MUST still hold one entry for `case`
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowRunSubjectRecorderTest::testARefiredStepLeavesOneEntry
 
 ---
 

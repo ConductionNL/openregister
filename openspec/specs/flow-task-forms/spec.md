@@ -189,6 +189,7 @@ object; both checks SHALL apply and either SHALL be able to refuse.
 - **WHEN** the completion is submitted
 - **THEN** the write MUST be refused by the ordinary save-path validation
 - **AND** the task MUST NOT be completed
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Task\TaskFormCompletionTest::testASchemaRefusalLeavesTheTaskOpen
 
 #### Scenario: Values and the state change land together
 

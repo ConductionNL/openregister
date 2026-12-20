@@ -37,6 +37,7 @@ already cleared every node that returned.
 
 - **GIVEN** a run whose walk ends in a terminal status
 - **THEN** no resume slots are persisted on the run
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowResumeStateTest::testATerminalRunDropsItsSlots
 
 ### Requirement: A heartbeat wake re-reads the awaited task and applies a terminal outcome
 

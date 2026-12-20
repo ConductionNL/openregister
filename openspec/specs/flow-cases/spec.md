@@ -516,6 +516,7 @@ row of the key that is not terminal), never an earlier, finished one.
 - **GIVEN** a milestone already `completed`
 - **WHEN** `case-advance` asks to complete it again
 - **THEN** the step MUST fail with the message naming item, type, from-state and to-state
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Listener\FlowNodes\CaseFlowNodesTest::testAdvanceMovesTheItemAndRefusalsFailTheStep
 
 ### Requirement: Plan-item deadlines run on the shared clock
 

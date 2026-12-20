@@ -39,6 +39,7 @@ exactly as an inline step's failure.
 - **GIVEN** a waited sub-flow that ends failed
 - **WHEN** its result is read
 - **THEN** the sub-flow step raises
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes\SubFlowNodeTest::testAWaitedSubRunThatDidNotCompleteRaises
 
 ### Requirement: A flow cannot recurse without bound (REQ-SF-003)
 
