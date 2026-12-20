@@ -846,6 +846,7 @@ Schemas without the opt-in MUST produce no read entries.
 - **WHEN** objects in it are read and updated
 - **THEN** no processing-log entry MUST be created for the read
 - **AND** the update MUST still produce its attributed audit-trail entry
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\ProcessingLogServiceTest::testNoLoggingWithoutOptIn (logReads false with an attribution: no entry is buffered or flushed) and Db\AuditTrailMapperAttributionTailTest::testAResolvedProcessingActivityIsStampedOnTheRow (the write's audit row carries the resolved processing activity)
 
 #### Scenario: Bulk list collapses to one entry
 - **GIVEN** an opted-in schema and a list query returning 50 objects
