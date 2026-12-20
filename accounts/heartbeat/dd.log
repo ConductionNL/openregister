@@ -623,3 +623,12 @@
 2026-12-20T17:27:57Z dd-3 start
 2026-12-20T17:29:17Z dd-7 end or-phpmd-coupling CouplingBetweenObjects: 12->0 on touched classes (#16501)
 - 2026-12-20T17:29:17Z dd-7 run-end 35m reason:other: PR push budget (7 pushes on openregister#16501 this run; more would keep cancelling its CI) and the remaining unclaimed CBO classes need deeper extractions than fit the rest of the run lanes:or-phpmd-coupling
+2026-12-20T17:34:55+00:00 dd-4 start
+2026-12-20T17:41:22Z dd-8 end app-humaniq green:yes(main unchanged) scenarios:not-touched perf:0 sig:42 units (lizard 145->103, humaniq#1626)
+- 2026-12-20T17:41:22Z dd-8 run-end 38m reason:other: app-humaniq goal-4 batch finished, verified and pushed at 38m; too little time left to set up another app lane lanes:app-humaniq
+2026-12-20T17:41:51Z dd-5 start
+2026-12-20T17:42:45Z dd-5 end perf-learniq items 0/0 PR none (waiting on #3504 #3507 #3508 #3509)
+2026-12-20T17:43:26Z dd-2 end app-openregister green:n (phpmd only, owned by phpmd lanes) scenarios:covered 1565->1500 uncovered perf:0 sig:0
+- 2026-12-20T17:43:26Z dd-2 run-end 22m reason:context-full (65 scenario links + 1 new test pushed to #16469, notes in app-state/openregister.md) lanes:app-openregister
+2026-12-20T17:48:49Z dd-6 start
+2026-12-20T17:50:02Z dd-1 end env-portal-match-1220 portaliq#4795 + shillinq#4069 READY, workspace-demo#358 draft (Facturen figure + seed D invoices)
