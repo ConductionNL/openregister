@@ -4400,6 +4400,8 @@ Listener/ValidatesPreWriteObject.php,,Listener,,,,,Core
 Listener/ViewAlertAudience.php,,Listener,,,,,Processes
 Listener/ViewAlertDeliveryRun.php,,Listener,,,,,Processes
 Listener/ViewAlertMail.php,,Listener,,,,,Processes
+Listener/ViewAlertMailer.php,,Listener,,,,,Processes
+Listener/ViewAlertNotifier.php,,Listener,,,,,Processes
 Repair/FlowNodeTypeRewrite.php,,Repair,,,,,Processes
 Repair/FlowTimerRegisterPathInterface.php,,Repair,,,,,Processes
 Repair/FlowVersionBackfillTally.php,,Repair,,,,,Processes
