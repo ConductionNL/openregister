@@ -26196,3 +26196,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T13:27Z or-unit-U08 HALTED: no WORKER= in routine prompt, nothing unpushed, no leases held [skip ci]
 - 2026-12-20T13:30:08Z or-phpmd-coupling (pool dd-6) READY openregister#16493
 - 2026-12-20T13:31Z or-unit-U13 HALTED: no WORKER= in routine prompt, nothing unpushed, no leases held [skip ci]
+- 2026-12-20T13:35:08Z rn-1 (app-larpinq) NOTE: larpinq spec drift found while looking for coverage: larping-skill-widget spec describes widgets that are not in src/ (needs spec rewrite); pdf-export run-sheet vs character template picker share one unfiltered endpoint (needs a category filter, build); notifications 'Character approved' spec lists ACL holders + gamemasters but the register rule only has field:ownerUid. Details in accounts/app-state/larpinq.md.
