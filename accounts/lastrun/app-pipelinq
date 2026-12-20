@@ -1,1 +1,1 @@
-2026-12-20T05:13:11Z rc-3 app-pipelinq: #5424 +10 commits, 11 JS units split (92c3514), vitest 6328 OK, 13 tests added
+2026-12-20T06:15:33Z dd-4 app-pipelinq: #5424 +10 commits, 7 clone families shared (php+vue), 72 mutations caught, PHPUnit 11709 + vitest 6349 OK
