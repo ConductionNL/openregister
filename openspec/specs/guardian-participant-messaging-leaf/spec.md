@@ -17,6 +17,7 @@ A schema's configuration MUST be allowed to carry `x-openregister-talk-participa
 - **AND** one of its objects has a linked Talk room
 - **WHEN** an external-participant invite is attempted against that room
 - **THEN** the system MUST refuse with HTTP 403
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\TalkLinkServiceTest::testInviteExternalParticipantThrowsWhenSchemaDoesNotOptIn
 
 ### Requirement: An external participant is invited by email to a room already linked to an object
 Given a Talk room already linked to an object (via the existing `integration-talk` link mechanism) whose schema opts in, the system MUST be able to add a participant identified only by an email address — no Nextcloud account MUST be required to exist for that email.

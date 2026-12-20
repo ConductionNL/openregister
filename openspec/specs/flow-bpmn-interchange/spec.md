@@ -132,6 +132,7 @@ constructs.
 - **WHEN** it is imported
 - **THEN** a flow MUST be created and the report returned, exactly as for a raw body
 - **AND** an upload that failed in transit MUST answer 400 with `malformed: false`
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Controller\FlowControllerTest::testImportBpmnReadsAMultipartUpload and Controller\FlowControllerTest::testImportBpmnRefusesAFailedUploadWith400
 
 #### Scenario: Diagram positions survive, and absence is laid out
 

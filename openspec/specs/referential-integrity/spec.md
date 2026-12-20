@@ -285,6 +285,7 @@ Bulk delete operations via `ObjectService::deleteObjects()` MUST process integri
 - **THEN** the 3 unrestricted persons MUST be deleted with their cascades
 - **AND** the 2 restricted persons MUST be skipped
 - **AND** the response MUST include `skipped_uuids: ["uuid-4", "uuid-5"]` with the reason
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\ObjectServiceTest::testDeleteObjectsSkipsRestrictBlockedObjects
 
 #### Scenario: Bulk delete transaction isolation
 - **GIVEN** 100 objects are selected for bulk deletion

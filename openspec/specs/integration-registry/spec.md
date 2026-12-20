@@ -350,6 +350,7 @@ register descriptor of their own, which have no objects for a leaf to attach to.
 - WHEN a pipelinq page is rendered
 - THEN nothing MUST be enqueued for planninq
 - AND the page MUST render normally
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Listener\LeafScriptListenerTest::testSkipsAProvidingAppWithNoBuiltLeafBundle
 
 #### Scenario: An app's own leaf is not loaded twice
 - GIVEN planninq declares a leaf and ships its bundle
