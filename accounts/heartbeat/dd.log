@@ -723,3 +723,4 @@
 2026-12-20T20:58:05Z dd-6 end env-portal-match-1220 portaliq#4800 +itemHead (PtMessages row head), READY
 2026-12-20T21:01:03Z dd-6 end app-openregister green:not-checked scenarios:1449->1444 perf:0 sig:0
 - 2026-12-20T21:01:03Z dd-6 run-end 45m reason:context-full lanes:jira-worklogs-bulk-approve-1220,env-portal-match-1220,app-openregister
+2026-12-20T21:03:02Z dd-8 start
