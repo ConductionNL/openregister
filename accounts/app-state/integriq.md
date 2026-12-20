@@ -217,3 +217,9 @@
 
 ## 2026-12-20T05:47:24Z rn-7 (opus) short pass
 - Goal 1: main CI success on 2c89d16f (05:13Z); main moved to 92b15e01 (CI queued at 2026-12-20T05:47:24Z). Open PRs #4917 #4918 #4921 #4923 clean, #4888 blocked (review), #4915 draft: none CONFLICTING. No code this pass (about 10 minutes left in the run, less than the ~12-minute composer setup); next owner continues goals 2 and 4 from cx-5's notes.
+
+## 2026-12-20T06:13Z dd-7 (opus) app-integriq run (05:58Z-)
+- Goal 1: main green per rn-7 05:47Z; no PR conflicting.
+- Goal 2: integriq#4918 head ca3d4a4 (6 commits), gate-19 uncovered 421 -> 411. New McpToolSurfaceDeclarationTest (mcp tool surface x4), TablesBridgeDeletionPassTest (incomplete fetch, table target), EndpointUpstreamPathPassOnTest (repository path passed on), SourceOwnedRecordsGuardTest (truncated page / ratio guard stops flagging), SynchronizationRunLockTest failed run closes progress+trace; linked IdpRegistrationFragmentTest admin read and the uuid-less test-run contracts. Mutation-checked. Details in the PR body ('Batch pool dd-7').
+- Drift (do not link): tables-bridge 'absent-from-source rows deleted' (contract is unlinked, not removed); endpoint-runtime 'an authentication rule closes it' (missing key = 403, spec 401); consumer-management 'authorizationType none' (auth in OpenRegister); source-management *-materialise-on-install (spec says register openconnector).
+- TRAP: don't mutate lib/ while the full suite runs in the background (I did; harmless only because the classes were already loaded). The full tests/Unit has one live-network error in this sandbox: tests/Integration/EndoflifeDateLiveSyncTest.
