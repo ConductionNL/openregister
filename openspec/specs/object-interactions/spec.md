@@ -1020,6 +1020,7 @@ The system SHALL answer `_recent=true` from the audit trail's `read` rows of the
 - **WHEN** each queries `_recent=true`
 - **THEN** each sees only the cases they opened themselves
 - **AND** a request carrying `_recentViews`, `_recentFor` or `_recentLens` cannot change that
+- @e2e exclude the lens contract of the list API; the recent chip is its own scenario; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Object\SearchQueryHandlerPersonalLensesTest::testRecentLensReadsTheCallersHistory and phpunit:OCA\OpenRegister\Tests\Unit\Service\Object\SearchQueryHandlerPersonalLensesTest::testAForgedHistoryIsStripped
 
 ### Requirement: The recent lens says why it is empty
 
@@ -1031,6 +1032,7 @@ Whenever `_recent=true` is asked, the list response SHALL carry `@self.lenses.re
 - **WHEN** a user queries `_recent=true`
 - **THEN** the page is empty
 - **AND** `@self.lenses.recent` is `{"available": false, "reason": "audit-trail-disabled"}`
+- @e2e exclude the lens contract of the list API; the recent chip is its own scenario; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Object\SearchQueryHandlerPersonalLensesTest::testRecentLensWithAuditOffIsEmptyAndSaysWhy and phpunit:OCA\OpenRegister\Tests\Unit\Service\Interaction\ReadHistoryServiceTest::testAuditOffIsAnEmptyLensWithAReason
 
 #### Scenario: an anonymous caller
 
@@ -1038,6 +1040,7 @@ Whenever `_recent=true` is asked, the list response SHALL carry `@self.lenses.re
 - **WHEN** the caller queries `_recent=true`
 - **THEN** the page is empty, never the whole register
 - **AND** `@self.lenses.recent.reason` is `anonymous`
+- @e2e exclude the lens contract of the list API; the recent chip is its own scenario; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Object\SearchQueryHandlerPersonalLensesTest::testAnonymousRecentGetsAnEmptyPage and phpunit:OCA\OpenRegister\Tests\Unit\Service\Interaction\ReadHistoryServiceTest::testAnonymousIsAnEmptyLens
 
 ### Requirement: Only a person opening an object counts as recently opened
 
