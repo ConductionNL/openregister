@@ -1,1 +1,1 @@
-2026-12-20T14:19:04Z dd-5 6b done (design-system#1581), resolver dead code, distribution+gallery e2e green on NC35; head 6d53ffc; next 4c resync/permissions/role-feature suites, 8 live
+2026-12-20T14:57:56Z rn-8 4c done (4 suites green NC35), portal list fix, 8a/8b live; head 4e64b73; next 8c portal-only page then READY

@@ -222,3 +222,5 @@
 2026-12-20T14:32:27Z rn-1 start
 2026-12-20T14:52:39Z rn-1 end app-openregister green:no (phpmd, left to or-phpmd lanes) scenarios:covered 1678->1676 perf:0 sig:0
 - 2026-12-20T14:52:39Z rn-1 run-end 20m reason:other: openregister coverage linking saturated for cheap wins (remaining matches assert half a Then), no other free lane worth taking in budget lanes:app-openregister
+2026-12-20T14:57:56Z rn-8 end launchpad-no-admin-templates-1220 4c done + portal visible-list fix on #4547, 8c left
+- 2026-12-20T14:57:56Z rn-8 run-end 37m reason:other: lane milestone pushed and recorded; 8c needs a frontend change with strings in 36 locales that does not fit the remaining minutes, context large lanes:launchpad-no-admin-templates-1220
