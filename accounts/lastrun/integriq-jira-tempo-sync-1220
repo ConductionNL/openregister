@@ -1,1 +1,1 @@
-2026-12-20T11:54:13Z dd-2 #4937 now carries 3.1 sync job+run, 3.1b leave, 3.2 reconcile (+adapter tests); 2.4 scrub stage ported on feature/jira-tempo-sync-crm; next: CRM payload builders
+2026-12-20T12:26:13Z dd-7 #4937 (draft, d9fdc0ecc) now carries task 2.4 CRM->pipelinq (scrub-first payloads, CrmSync/CrmRead, PipelineIndex, docs); TimeEntry reconcile blocked on humaniq field (QUESTION queued); next: Newman on a live stack

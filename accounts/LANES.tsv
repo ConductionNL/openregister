@@ -509,3 +509,9 @@ integriq-jira-tempo-sync-1220	1	app-lanes/prompts/integriq-jira-tempo-sync-1220.
 keepiq-passwork-import-fixes-1220	1	app-lanes/prompts/keepiq-passwork-import-fixes-1220.md	LANE=keepiq-passwork-import-fixes-1220 REPO=keepiq	opus
 widget-polish-1220	1	app-lanes/prompts/widget-polish-1220.md	LANE=widget-polish-1220 REPO=nextcloud-vue	opus
 thematiq-tasks-new-input-1220	1	app-lanes/prompts/thematiq-tasks-new-input-1220.md	LANE=thematiq-tasks-new-input-1220 REPO=thematiq	opus
+jira-data-completeness-1220	1	app-lanes/prompts/jira-data-completeness-1220.md	LANE=jira-data-completeness-1220 REPO=jira-migration	opus
+dossiq-docs-connect-jira-github-1220	1	app-lanes/prompts/dossiq-docs-connect-jira-github-1220.md	LANE=dossiq-docs-connect-jira-github-1220 REPO=dossiq	opus
+launchpad-no-admin-templates-1220	1	app-lanes/prompts/launchpad-no-admin-templates-1220.md	LANE=launchpad-no-admin-templates-1220 REPO=launchpad	opus
+or-phpmd-static	1	app-lanes/prompts/or-phpmd.md	LANE=or-phpmd-static RULES=StaticAccess,BooleanArgumentFlag	opus
+or-phpmd-coupling	1	app-lanes/prompts/or-phpmd.md	LANE=or-phpmd-coupling RULES=CouplingBetweenObjects	opus
+or-phpmd-size	1	app-lanes/prompts/or-phpmd.md	LANE=or-phpmd-size RULES=ExcessiveClassComplexity,TooManyMethods,TooManyPublicMethods	opus

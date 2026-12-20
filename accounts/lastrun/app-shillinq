@@ -1,1 +1,1 @@
-2026-12-20T11:13:46Z cx-3 main red fixed in #4068 (schema l10n); +8 SIG units on #4064 (private 4-param 164->156)
+2026-12-20T12:21:19Z dd-5 app-shillinq: #4064 +38 SIG units (private 4-param 156->118, 17 survivors closed); main fix #4068 green awaiting merge

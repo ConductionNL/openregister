@@ -1,1 +1,1 @@
-2026-12-20T11:47:38Z dd-1 keepiq#2349 READY (defects 1,2,3,5,6: masked password fields, tags, slash names, folderName, empty folders; vitest+e2e green); left: 4 shared-vault option (spec delta first), 7 list limit/offset, 8 dropdown CSS, 9 non-admin calls, release
+2026-12-20T12:27:16Z dd-1 keepiq#2350 draft (2b.6b/c team folders per vault); waits on #2349 merge then READY + release; 2b.6d left (optional)

@@ -1,1 +1,1 @@
-2026-12-20T11:21:54Z rn-7 goal-1: .github#1149 (PHPUnit not keyed on php-quality) + openregister#16486 (11 phpmd StaticAccess fixed); phpmd counts in app-state
+2026-12-20T12:15:12Z cx-4 app-openregister: phpmd on main measured (940 findings, baseline applied), QUESTION queued; #16487 CI left running
