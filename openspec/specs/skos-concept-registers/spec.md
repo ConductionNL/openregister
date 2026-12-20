@@ -212,6 +212,7 @@ does not define, SHALL stay deletable.
 - **GIVEN** a concept no object holds and the product does not define
 - **WHEN** it is deleted
 - **THEN** the delete succeeds
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Listener\ConceptDeleteGuardListenerDeletingTest::testAnUnheldValueIsDeletable
 
 ### Requirement: A coded property takes its allowed values from a concept scheme (REQ-MSR-003)
 

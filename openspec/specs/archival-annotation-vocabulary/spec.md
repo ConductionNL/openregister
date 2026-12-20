@@ -163,6 +163,7 @@ The audit trail SHALL NOT be treated as a substitute for the record. `SchemaDele
 - **THEN** the response SHALL be HTTP 403 with `error: "SCHEMA_ARCHIVAL_IMMUTABLE"` and `operation: "delete"`
 - **AND** all 3 rows SHALL still exist in the magic table
 - **AND** no `schema.cascade_delete` audit entry SHALL be written
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\SchemaDeletionArchivalGateTest::testBulkSchemaDeleteRefusesAnArchivalSchema
 
 #### Scenario: A soft schema-wide delete is refused too
 - **WHEN** the same call is made with `{"hardDelete": false}`

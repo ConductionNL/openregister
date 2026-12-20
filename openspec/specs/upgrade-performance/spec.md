@@ -367,3 +367,4 @@ batch's first statement cannot tell its total.
 - **GIVEN** a row on the picked page that is deleted before the page is read
 - **WHEN** the page is read in full
 - **THEN** that row SHALL be left out of the page
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicMapper\MagicMapperUnionBatchGoldenTest::testARowGoneBeforeItIsReadIsLeftOut

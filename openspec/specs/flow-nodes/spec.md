@@ -199,6 +199,7 @@ the flow is saved (REQ-FN-007).
 - **WHEN** the step runs
 - **THEN** the item fails with an error naming the segment and the dot
 - **AND** nothing is written
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\SetFieldsNodeTemplatedPathTest::testARenderedSegmentMayNotIntroduceNesting
 
 #### Scenario: A segment resolving to nothing is refused
 

@@ -44,6 +44,7 @@ reference), or `provenance` (engine-filled source pointer), an optional
 
 - **WHEN** a handoff entry declares a `targetSemanticType` that is not an absolute URI
 - **THEN** schema-save validation SHALL reject the schema with a `handoff-bad-target-type` error
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Handoff\HandoffAnnotationValidatorTest::testMalformedTargetTypeIsRejected
 
 #### Scenario: `onSuccess.set` names a property missing from the source schema
 

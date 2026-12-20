@@ -30,6 +30,7 @@ moment a step fans out or filters.
 
 - **WHEN** a run's stored context holds a token that is not a well-formed token
 - **THEN** the run is given a usable token rather than throwing
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowTokenTest::testMalformedStoredTokenYieldsAUsableToken
 
 ### Requirement: The token survives suspension and resumption
 

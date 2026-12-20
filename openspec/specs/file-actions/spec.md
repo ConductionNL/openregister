@@ -1394,6 +1394,7 @@ When a write has no Nextcloud user (a token-authorised anonymous caller), openre
 - **WHEN** openregister attaches the tags
 - **THEN** both tags are created as openregister's file account and assigned to the file
 - **AND** afterwards the caller still has no user and incognito mode is as it was
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\File\TaggingHandlerAnonymousCreateTest::testAnAnonymousWriteCreatesTheObjectAndFieldTagsAsTheFileAccount
 
 #### Scenario: An anonymous caller cannot mint another tag
 - **GIVEN** a caller without a Nextcloud user

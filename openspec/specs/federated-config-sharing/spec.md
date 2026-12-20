@@ -34,6 +34,7 @@ a remote source.
 - **GIVEN** a configuration-set bundle with no `info` block
 - **WHEN** it is installed
 - **THEN** it is tracked on a Configuration titled `Installed configuration set` at version `1.0.0`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Config\Types\ConfigSetShareableConfigTypeTest::testDeserialiseWithoutInfoUsesDefaults
 
 ### Requirement: An administrator can name the API base the store reads from
 

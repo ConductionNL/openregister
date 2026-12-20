@@ -318,12 +318,14 @@ under) and `placeholder` (the empty input's example text).
 - **GIVEN** a declaration mapping `hideOnCreate`
 - **WHEN** its forwarded keys are read and a form submission is turned into a property
 - **THEN** `hideOnCreate` is not among the forwarded keys and not on the property
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Schemas\ExtendingFormDeclarationTest::testTheHideOnCreateFormRoleIsAcceptedAndNotForwarded
 
 #### Scenario: a role nobody defines is still refused
 
 - **GIVEN** a declaration mapping a role that is neither a vocabulary key, a source alias nor a form role
 - **WHEN** the declaration is validated
 - **THEN** it is refused naming the role
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Schemas\ExtendingFormDeclarationTest::testARoleNobodyDefinesIsStillRefusedBesideAFormRole
 
 ### Requirement: A closed-list modifier publishes its accepted values (REQ-PVP-005)
 

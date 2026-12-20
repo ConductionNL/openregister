@@ -328,6 +328,7 @@ object, and the admin-only index remains the only surface that carries them.
 - **GIVEN** an audit entry with a session, a request id and an IP address on a readable object
 - **WHEN** a non-admin lists the scoped audit trail
 - **THEN** the row carries its action, actor and changes, and carries no `session`, `request` or `ipAddress`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Audit\ReadableAuditTrailListerTest::testTheScopedRowWithholdsSessionRequestAndIp
 
 ### Requirement: The history of one object is readable by whoever may read that object
 

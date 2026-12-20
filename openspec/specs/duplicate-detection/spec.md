@@ -228,6 +228,7 @@ When `TextExtractionService` stores a file's text chunks it SHALL store a 128-va
 - **GIVEN** a scanned PDF with no extracted text
 - **WHEN** it is in the scope
 - **THEN** it is listed under `notCompared` with reason `noText`, not silently absent
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\NearDuplicateEndpointTest::testAFileWithoutTextIsNamedNotCompared
 
 ### Requirement: A schema can declare text similarity as a match rule (REQ-NDT-003)
 

@@ -118,6 +118,7 @@ work and therefore has nothing to be active during.
 - **GIVEN** a human plan item in state `completed`
 - **WHEN** any transition is requested on it
 - **THEN** it MUST be refused naming the current state
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Case\CasePlanTransitionsTest::testATerminalStateAcceptsNothingFurther
 
 ### Requirement: Sentries are entry and exit criteria over existing engine primitives
 
@@ -502,6 +503,7 @@ row of the key that is not terminal), never an earlier, finished one.
 - **GIVEN** a repeating item `assessment` whose first realisation is `completed` and whose second is `active`
 - **WHEN** a run executes `case-advance` with item `assessment` and `to: completed`
 - **THEN** the second realisation MUST be completed and the first left as it is
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Listener\FlowNodes\CaseFlowNodesTest::testAdvanceMovesTheLiveRealisationOfARepeatingItem
 
 #### Scenario: A case about another object is not anchored to the item's register
 

@@ -68,6 +68,7 @@ A `detectionPattern` of `kind` `regex` or `term` with an `entityType` SHALL run 
 - **GIVEN** a local pattern `\bZK-\d{4}-\d{5}\b` with entity type `CASE_NUMBER`
 - **WHEN** a document containing `ZK-2026-00412` is detected with the LLM backend
 - **THEN** a `CASE_NUMBER` detection exists with method `pattern:` and the pattern's slug
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\RedactionPolicy\DetectionPatternRunnerTest::testACaseNumberIsFoundByThePattern
 
 #### Scenario: a dangerous pattern is refused
 

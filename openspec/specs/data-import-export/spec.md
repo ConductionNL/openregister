@@ -814,6 +814,7 @@ the import discards them; the row MUST list them under `discarded`.
 - **GIVEN** the local register holds two `consent` objects with slug `standing-consent-verbal-bakker`
 - **WHEN** the preview is built
 - **THEN** that row MUST be `skip` with a reason naming the slug, and every other object MUST be previewed as usual
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Configuration\PreviewHandlerComesToRestTest::testADuplicateSeedSlugIsAFindingNotAFailure
 
 #### Scenario: An undeclared property does not keep the preview busy
 - **GIVEN** an imported object whose remote data carries `notInSchema`, which the schema does not declare, and otherwise matches the stored object

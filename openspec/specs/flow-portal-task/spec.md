@@ -385,3 +385,4 @@ its generic form.
 - **GIVEN** a task whose `metadata.completeVia` names an app but no action
 - **WHEN** its party completes it through the portal seam
 - **THEN** the completion proceeds as for any portal task
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Portal\PortalTaskServiceTest::testOnlyAWholeCompleteViaCounts
