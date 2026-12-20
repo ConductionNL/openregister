@@ -48,6 +48,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\Deletion\CascadeRestoreService
+ * @covers \OCA\OpenRegister\Service\Deletion\CascadeSurvivorVerdict
  * @covers \OCA\OpenRegister\Service\Deletion\CascadeRestorePlan
  * @covers \OCA\OpenRegister\Service\Deletion\CascadeRestoreItem
  * @covers \OCA\OpenRegister\Service\Deletion\CascadeRestoreResult

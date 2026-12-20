@@ -1642,6 +1642,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Deletion/CascadeRestoreSubject[.]php$'
         - type: directory
+          value: 'lib/Service/Deletion/CascadeSurvivorVerdict[.]php$'
+        - type: directory
           value: 'lib/Service/Deletion/CascadeVerdict[.]php$'
         - type: directory
           value: 'lib/Service/Deletion/DeletedObjectAuthorizer[.]php$'

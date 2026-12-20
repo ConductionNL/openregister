@@ -827,6 +827,7 @@ components:
       - ".*/lib/Service/Deletion/CascadeRestoreService[.]php"
       - ".*/lib/Service/Deletion/CascadeRestoreStore[.]php"
       - ".*/lib/Service/Deletion/CascadeRestoreSubject[.]php"
+      - ".*/lib/Service/Deletion/CascadeSurvivorVerdict[.]php"
       - ".*/lib/Service/Deletion/CascadeVerdict[.]php"
       - ".*/lib/Service/Deletion/DeletedObjectAuthorizer[.]php"
       - ".*/lib/Service/Deletion/DeletedObjectAuthorizerInterface[.]php"
