@@ -166,8 +166,7 @@ class ArchivalClassificationControllerTest extends TestCase {
 		return new ArchivalClassificationController(
 			request: $request,
 			categories: new RecordCategoryWrite(
-				objects: new RecordCategoryStores(reader: $this->reader, store: $this->objects),
-				schemaMapper: $schemas,
+				objects: new RecordCategoryStores(reader: $this->reader, store: $this->objects, schemaMapper: $schemas),
 				retention: $this->retention,
 				auditMapper: $this->audit,
 			),
