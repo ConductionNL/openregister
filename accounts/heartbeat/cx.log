@@ -2153,3 +2153,5 @@
 2026-12-20T12:15:14Z cx-7 start (lane 2)
 2026-12-20T12:15:12Z cx-4 end app-openregister green:no (phpmd 940 findings, QUESTION queued) scenarios:n/a perf:0 sig:0
 - 2026-12-20T12:15:12Z cx-4 run-end 28m reason:context-full (long integriq refactor plus phpmd diagnosis; work pushed and app-state updated) lanes:integriq-github-app-connection-1220(integriq#4938 gates fixed, READY),app-openregister(phpmd diagnosed, QUESTION)
+2026-12-20T12:16:35Z cx-5 app-keepiq second pass: ShareScanPending catch cleanup ruled out (exception extends ConflictException; catches document the 409)
+- 2026-12-20T12:16:35Z cx-5 run-end 23m reason:other: keepiq goal-4 batch pushed (#2346 +4 commits, gates green); every app-* lane free in the 3-band was run within the last hour and the next keepiq levers (AuditEventFactory 151 sites, NotificationService::notify 109 test mocks) do not fit the remaining run; too little time left to set up a new app clone and stack lanes:app-keepiq
