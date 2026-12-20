@@ -34,9 +34,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Archival;
 
-use DateInterval;
-use Exception;
-
 /**
  * Pure validation logic for the `x-openregister-archival` annotation.
  *
@@ -289,7 +286,7 @@ final class ArchivalAnnotationValidator implements ArchivalAnnotationValidatorIn
 			return [$this->annotationFinding(code: 'archival-retention-default-missing')];
 		}
 
-		if ($this->isIsoDuration(value: $retention['default']) === false) {
+		if ((new IsoDurationValue())->accepts(value: $retention['default']) === false) {
 			return [$this->malformedDefault(value: $retention['default'])];
 		}
 
@@ -521,7 +518,7 @@ final class ArchivalAnnotationValidator implements ArchivalAnnotationValidatorIn
 			return [$this->ruleFinding(index: $index, code: 'archival-rule-retention-missing')];
 		}
 
-		if ($this->isIsoDuration(value: $rule['retention']) === false) {
+		if ((new IsoDurationValue())->accepts(value: $rule['retention']) === false) {
 			return [$this->malformedRuleRetention(index: $index, value: $rule['retention'])];
 		}
 
@@ -577,32 +574,4 @@ final class ArchivalAnnotationValidator implements ArchivalAnnotationValidatorIn
 			'message' => sprintf(self::RULE_MESSAGES[$code], $index),
 		];
 	}//end ruleFinding()
-
-	/**
-	 * Return true when $value is a string parseable as ISO-8601 duration.
-	 *
-	 * Delegates to PHP's `\DateInterval` constructor which accepts the
-	 * full ISO-8601 grammar (P[n]Y[n]M[n]DT[n]H[n]M[n]S). Rejects empty
-	 * strings and non-string types up-front so the constructor only sees
-	 * shape-positive input.
-	 *
-	 * @param mixed $value Candidate value.
-	 *
-	 * @return bool True when the value parses as a duration.
-	 *
-	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md#scenario-non-iso-8601-retention-default-is-rejected
-	 */
-	private function isIsoDuration(mixed $value): bool {
-		if (is_string($value) === false || $value === '') {
-			return false;
-		}
-
-		try {
-			new DateInterval($value);
-			return true;
-		} catch (Exception $unused) {
-			return false;
-		}
-
-	}//end isIsoDuration()
 }//end class
