@@ -25791,3 +25791,7 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T05:29Z or-unit-U13 interfacing: HALTED per UNIT-LANE.md halt notice (no WORKER= in routine prompt); no unpushed work, no leases held [skip ci]
 - 2026-12-20T05:30:14Z or-unit-U13 HALTED (13 Dec halt, no WORKER= in routine; no leases held, no unpushed work) [skip ci]
 - 2026-12-20T05:32:07Z live-n1 HALTED (routine trig_01DX9HDH1UZbQ2xC6tx9udDU has no WORKER=; no unpushed work, no leases held; accounts/done/live-n1 exists) [skip ci]
+- 2026-12-20T05:32:53Z perf-decidiq-d1 HALTED (13 Dec halt still in APP-LANE-START.md, no WORKER= in routine trig_01MNLwj2rWx2Ke8azpvk6pxK; perf slice DONE, no leases held, nothing unpushed)
+- 2026-12-20T05:34:22Z ovf-n1 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01CX6T9QaifAQHgqZ2KmDQzm 'cloud lane ovf-n1 :33'; no leases, nothing unpushed, no work done; routine paused by this run per coordinator 03:41Z note, lane ovf-n1 continues in accounts/LANES.tsv)
+- 2026-12-20T05:36:26Z or-mod-builder B3 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01PBXdV7DrowjM28CCC2aewS; no leases, nothing unpushed, no work done; routine paused (enabled:false) by this run per accounts/HALT-2026-12-13.md and coordinator 03:41Z HEALTH note) [skip ci]
+- 2026-12-20T05:39:01Z widget-kit-6 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01WiZbyq8irhWJshoswGvLYM; no leases, nothing unpushed, no work done; routine still fires hourly, pause it)
