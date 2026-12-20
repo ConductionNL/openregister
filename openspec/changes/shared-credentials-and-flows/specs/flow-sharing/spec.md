@@ -35,6 +35,7 @@ the only tenant key and is evaluated independently of the share list
 - **WHEN** a share recipient attempts to change the flow's nodes, edges, `sharedWith[]`, or credential-identity declaration
 - **THEN** the request is refused
 - **AND** the flow is unchanged
+- @e2e exclude {tenant-free service rule with no screen of its own; asserted by phpunit:Service\Flow\FlowServiceSharingTest::testARecipientCannotEditDeleteOrReshare (a read and a run recipient are refused save, delete and re-share with an owner-only refusal, and the stored share is unchanged)}
 
 #### Scenario: A share cannot cross a tenant boundary
 
@@ -104,6 +105,7 @@ administrators retain the global bypass they already hold.
 - **WHEN** a user who is not the owner attempts to remove a principal from `sharedWith[]`
 - **THEN** the request is refused
 - **AND** `sharedWith[]` is unchanged
+- @e2e exclude {tenant-free service rule with no screen of its own; asserted by phpunit:Service\Flow\FlowServiceSharingTest::testARecipientCannotEditDeleteOrReshare (a non-owner updateShares is refused with an owner-only message and the share list keeps its permission)}
 
 ### Requirement: A flow declares whose credentials its runs resolve as
 
