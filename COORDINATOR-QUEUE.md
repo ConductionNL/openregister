@@ -25842,6 +25842,7 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T06:22:52Z cov-unit-n2 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01GakYL4xp8rjTEsode3ePxe; no leases, nothing unpushed, no new work; pause this routine)
 - 2026-12-20T06:26:09Z integriq-d1 HALTED
 - 2026-12-20T06:26:25Z or-mod-lander HALTED (13 Dec halt, no WORKER= in routine trig_01Jk3WbwmWHssk3s7iYFwdxb 'openregister wave 5 lander (hourly)'; nothing unpushed, no lease held, no work done; routine paused (enabled:false) per accounts/HALT-2026-12-13.md) [skip ci]
+- 2026-12-20T06:39:46Z app-launchpad (pool cx-1) NOTE launchpad#4528 (non-draft, to main) fixes main red: InfoXmlAlignmentTest used simplexml_load_file, which returns false under the NC bootstrap (entity loader disabled); reproduced and fixed under PHPUNIT_USE_NC_BOOTSTRAP=1.
 - 2026-12-20T06:27Z or-unit-U08 size-other HALTED: no WORKER= in routine prompt (HALT 13 Dec 2026, wave7/UNIT-LANE.md); no leases held, nothing unpushed [skip ci]
 - 2026-12-20T06:28Z or-mod-lander HALTED (no WORKER= in routine prompt; nothing unpushed, no lease held) [skip ci]
 - 2026-12-20T06:30Z or-unit-U13 HALTED: no WORKER= in routine prompt, no work or leases held [skip ci]
