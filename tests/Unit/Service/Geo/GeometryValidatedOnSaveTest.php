@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Geo;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Service\Geo\GeoJsonGeometryValidator;
+use OCA\OpenRegister\Service\Object\ValidateObject;
 use OCA\OpenRegister\Service\ObjectService;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -90,6 +91,24 @@ class GeometryValidatedOnSaveTest extends TestCase {
 			$this->assertStringContainsString("'area'", $e->getMessage());
 		}
 	}//end testAnUnclosedRingIsRefusedNamingTheProperty()
+
+	/**
+	 * The refusal reaches the client as a 400 whose message names the property.
+	 *
+	 * @spec openspec/specs/geo-metadata-kaart/spec.md#scenario-an-invalid-polygon-is-refused
+	 */
+	public function testTheUnclosedRingRefusalAnswers400NamingTheProperty(): void {
+		$open = ['type' => 'Polygon', 'coordinates' => [[[5.1, 52.0], [5.2, 52.0], [5.2, 52.1], [5.1, 52.1]]]];
+		$refusal = $this->refusalOf(['naam' => 'Centrum', 'area' => $open]);
+		$this->assertInstanceOf(ValidationException::class, $refusal, 'an unclosed ring must be refused');
+
+		// The controller hands every ValidationException to this handler (ObjectsController::writeRefusal).
+		$handler = (new ReflectionClass(ValidateObject::class))->newInstanceWithoutConstructor();
+		$response = $handler->handleValidationException($refusal);
+
+		$this->assertSame(400, $response->getStatus());
+		$this->assertStringContainsString("'area'", $response->getData()['errors'][0]['message']);
+	}//end testTheUnclosedRingRefusalAnswers400NamingTheProperty()
 
 	public function testAValidGeometrySaves(): void {
 		$refusal = $this->refusalOf(['naam' => 'Centrum', 'area' => $this->square(), 'locatie' => ['type' => 'Point', 'coordinates' => [5.12, 52.09]]]);

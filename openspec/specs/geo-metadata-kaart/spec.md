@@ -676,6 +676,7 @@ Saving a record SHALL validate every property declared as a geometry against Geo
 - **GIVEN** a schema with a geometry property `area`
 - **WHEN** a client saves a record whose `area` is a polygon with an unclosed ring
 - **THEN** the API answers 400 and the message names `area`
+- @e2e exclude a save refusal with no screen of its own; asserted by phpunit:Service\Geo\GeometryValidatedOnSaveTest::testTheUnclosedRingRefusalAnswers400NamingTheProperty
 
 ### Requirement: REQ-GEOMAP-002 Records with a geometry can be seen and searched on a map
 
