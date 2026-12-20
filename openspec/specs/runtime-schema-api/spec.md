@@ -151,6 +151,7 @@ deliberate `?force=true` request can orphan data.
 - **WHEN** a client DELETEs `/api/schemas/{id}` where 0 objects
   reference the schema
 - **THEN** the response is HTTP 204 and the schema is removed
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Controller\SchemasDestroySafetyTest::testDestroyOnUnusedSchemaSucceeds
 
 #### Scenario: Mapper guard protects non-controller callers
 - **GIVEN** a schema with N > 0 objects in its magic table

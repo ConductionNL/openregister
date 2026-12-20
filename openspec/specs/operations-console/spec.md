@@ -131,6 +131,7 @@ versions, and the licence.
 - **GIVEN** an instance with configured credentials
 - **WHEN** the support bundle is produced
 - **THEN** it holds the configuration keys and no credential value
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Operations\SupportBundleServiceTest::testTheBundleCarriesTheKeysAndNoneOfTheCredentialValues
 
 #### Scenario: a support call opens with the version
 

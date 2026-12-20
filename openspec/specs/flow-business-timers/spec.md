@@ -635,6 +635,7 @@ SLA in full and no clock would ever start.
 - **GIVEN** a node whose declared SLA cannot be armed
 - **WHEN** it creates its task
 - **THEN** the node MUST fail rather than continue without a deadline
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\UserTaskNodeTest::testAnUnarmableSlaFailsRatherThanSilentlyLosingTheDeadline
 
 ### Requirement: A working calendar counts its days in a named time zone
 

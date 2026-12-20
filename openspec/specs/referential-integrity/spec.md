@@ -622,6 +622,7 @@ not hold. Labels SHALL be i18n keys.
 - **GIVEN** case A whose `blocks` property references case B, with `inverseLabel` "blocked by"
 - **WHEN** `GET .../B/used` is called
 - **THEN** the row for A carries property `blocks` and label "blocked by"
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Object\RelationHandlerLabelsTest::testAnIncomingRowReadsTheInverseLabel
 
 #### Scenario: an unannotated reference still reads
 

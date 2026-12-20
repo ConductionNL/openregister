@@ -43,6 +43,7 @@ Each slide SHALL carry `title`: the text of its title or centred-title placehold
 - **GIVEN** a slide with a text box "Eerst", then a group holding a text box "In de groep", then a table with cells "Cel A" and "Cel B"
 - **WHEN** the deck is extracted
 - **THEN** the slide's `body` is `["Eerst", "In de groep", "Cel A", "Cel B"]`
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Files\Service\TextExtraction\PresentationExtractorTest::testGroupsTablesAndCompatibilityBlocksKeepTheirPlace
 
 #### Scenario: A paragraph split into runs is one string
 
@@ -103,6 +104,7 @@ The extractor SHALL return `null`, not throw, when the input is not a readable d
 - **GIVEN** a file with MIME type `application/vnd.ms-powerpoint`
 - **WHEN** it is extracted
 - **THEN** the result is `null`
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Files\Service\TextExtraction\PresentationExtractorTest::testALegacyPptIsNotRead
 
 ### Requirement: Hostile input is bounded (REQ-PPTX-006)
 
@@ -113,6 +115,7 @@ The extractor SHALL refuse any XML part that declares a DOCTYPE. It SHALL read e
 - **GIVEN** a deck whose slide part declares a DOCTYPE with an entity
 - **WHEN** the deck is extracted
 - **THEN** that slide's text is not read and no entity is expanded
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Files\Service\TextExtraction\PresentationExtractorTest::testADoctypeInASlidePartIsRefused
 
 #### Scenario: A deck within the limits is not truncated
 

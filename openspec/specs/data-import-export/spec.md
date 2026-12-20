@@ -756,6 +756,7 @@ MUST move `localVersion` to the remote version.
 - **WHEN** `ConfigurationCheckJob` runs
 - **THEN** the importer MUST receive the whole remote document
 - **AND** `localVersion` MUST become the remote version, so the next run finds no update and sends no notification
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Configuration\SelectiveImportTest::testAutoUpdateImportsEverythingAndMovesLocalVersion
 
 ### Requirement: The configuration preview names what an import would change
 

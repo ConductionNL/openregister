@@ -45,6 +45,7 @@ refer to.
 - **GIVEN** a schema declares `query` and two objects carry `{"query": ["brp-beheer"]}` and `{"query": ["other"]}` in their own authorization blocks
 - **WHEN** a member of `brp-beheer` asks for `query` about each object in process (`PermissionHandler::hasPermission()` with the object, read by the calling service in system context)
 - **THEN** the first object admits the caller and the second refuses it, and the caller never receives the object's stored values to get that answer
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Object\PermissionHandlerCustomScopeTest::testSchemaDeclaredVerbOnAnObjectBlockIsAnsweredPerObject
 
 ### Requirement: Actions raise events
 

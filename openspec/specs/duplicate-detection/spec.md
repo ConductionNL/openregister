@@ -138,6 +138,7 @@ dismissal and its reversal SHALL be on the audit trail.
 - **GIVEN** two objects the scorer pairs, dismissed as not a duplicate
 - **WHEN** the candidate list is read again with neither object changed
 - **THEN** the pair is absent from the list
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Quality\DuplicateDismissalExclusionTest::testADismissedPairIsNotOffered
 
 #### Scenario: a changed record is offered again
 

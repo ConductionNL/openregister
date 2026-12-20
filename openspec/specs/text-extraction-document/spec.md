@@ -93,6 +93,7 @@ Consecutive numbered or bulleted paragraphs of the same list SHALL become one `l
 - **GIVEN** the numbered items "Eerst kijken" and "Dan meten"
 - **WHEN** the document is extracted
 - **THEN** one list block holds both items with `ordered` true
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Files\Service\TextExtraction\DocumentExtractorTest::testANumberedListIsOrderedAndANewNumberingStartsANewList
 
 #### Scenario: A numbered heading stays a heading
 
@@ -163,6 +164,7 @@ The extractor SHALL return `null`, not throw, when the input is not a readable d
 - **GIVEN** a file with MIME type `application/msword`
 - **WHEN** it is extracted
 - **THEN** the result is `null`
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Files\Service\TextExtraction\DocumentExtractorTest::testALegacyDocIsNotRead
 
 ### Requirement: Hostile input is bounded (REQ-DOCX-009)
 

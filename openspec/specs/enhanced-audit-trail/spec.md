@@ -223,6 +223,7 @@ The audit trail SHALL hold an entry for every administrator action that changes 
 - **GIVEN** a schema `meldingen` whose read rule lists the group `behandelaars`
 - **WHEN** an administrator adds the group `stagiairs` to that rule
 - **THEN** the audit trail holds an entry naming the administrator, `meldingen`, and the rule before and after
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Listener\SchemaAuthorizationAuditListenerTest::testAWidenedReadRuleIsTraceable
 
 #### Scenario: A revoked token is traceable without its value
 - **GIVEN** an API token `koppeling-gis` owned by user `jan`
