@@ -223,7 +223,11 @@ class TaskService implements ObjectCalendarTasksInterface, UserTaskListInterface
 	}//end vtodoCalendarTasks()
 
 	/**
-	 * Tasks sorted by due date, soonest first and undated last.
+	 * Tasks sorted by due moment, soonest (and so past due) first, undated last.
+	 *
+	 * Due values carry the offset of their own calendar (2026-12-21T13:00:00+01:00 next to
+	 * 2026-12-21T12:30:00+00:00), so they are compared as instants, not as strings. Ties, and
+	 * the undated tail, go by priority (1 highest, 0 = none last), then the order they were read.
 	 *
 	 * @param list<array> $tasks The tasks.
 	 *
@@ -232,11 +236,49 @@ class TaskService implements ObjectCalendarTasksInterface, UserTaskListInterface
 	private function sortedByDue(array $tasks): array {
 		usort(
 			array: $tasks,
-			callback: fn ($a, $b) => strcmp(($a['due'] ?? '9999-12-31'), ($b['due'] ?? '9999-12-31'))
+			callback: fn ($a, $b) => [self::dueInstant(task: $a), self::priorityRank(task: $a)]
+				<=> [self::dueInstant(task: $b), self::priorityRank(task: $b)]
 		);
 
 		return $tasks;
 	}//end sortedByDue()
+
+	/**
+	 * The due moment of a task as a Unix timestamp, or PHP_INT_MAX when it has none (or an unreadable one).
+	 *
+	 * @param array $task The task.
+	 *
+	 * @return int The timestamp.
+	 */
+	private static function dueInstant(array $task): int {
+		$due = ($task['due'] ?? null);
+		if (is_string($due) === false || $due === '') {
+			return PHP_INT_MAX;
+		}
+
+		$instant = strtotime($due);
+		if ($instant === false) {
+			return PHP_INT_MAX;
+		}
+
+		return $instant;
+	}//end dueInstant()
+
+	/**
+	 * The sort rank of a VTODO priority: 1 (highest) to 9, with 0 or none after 9.
+	 *
+	 * @param array $task The task.
+	 *
+	 * @return int The rank.
+	 */
+	private static function priorityRank(array $task): int {
+		$priority = (int) ($task['priority'] ?? 0);
+		if ($priority < 1) {
+			return 10;
+		}
+
+		return $priority;
+	}//end priorityRank()
 
 	/**
 	 * The tasks of one calendar, optionally only those with a status.

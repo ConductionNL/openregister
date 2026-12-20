@@ -1420,16 +1420,10 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 	 * @param IUser|null $currentUser Explicit acting user.
 	 *
 	 * @return IUser|null The acting user, or null when there is none (denied).
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext::isActive is a
-	 * process-scoped flag with no instance to inject; it is deliberately static so
-	 * the scope cannot be entered from request data. Annotated here with its reason
-	 * rather than added to phpmd.baseline.xml, where the same call in
-	 * MultiTenancyTrait and PermissionHandlerInterface is invisible.
 	 */
 	private function resolveActingUser(?IUser $currentUser): ?IUser {
 		$actingUser = $currentUser ?? $this->getCurrentUser();
-		if ($actingUser === null && SystemOperationContext::isActive() === true) {
+		if ($actingUser === null && (new SystemOperationContext())->isActive() === true) {
 			$actingUser = $this->resolveSystemPrincipal();
 		}
 

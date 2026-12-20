@@ -300,7 +300,7 @@ class RenderObjectFieldEncryptionTest extends TestCase {
 		// (ciphertext stays ciphertext for internal code that reads the raw row).
 		// `_rbac: false` alone is an admin's list and decrypts like the single-object
 		// read (see testRedactWriteOnlyFromRowsDecryptsAnAdminsRbacFalseList).
-		\OCA\OpenRegister\Service\SystemOperationContext::run(
+		(new \OCA\OpenRegister\Service\SystemOperationContext())->run(
 			function () use (&$rows) {
 				$this->handler->redactWriteOnlyFromRows($rows, false);
 			}
