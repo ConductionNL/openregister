@@ -3286,6 +3286,7 @@ components:
       - ".*/lib/Mcp/Service/Chat/ChatServiceStores[.]php"
       - ".*/lib/Mcp/Service/Chat/ContextRetrievalHandler[.]php"
       - ".*/lib/Mcp/Service/Chat/ConversationManagementHandler[.]php"
+      - ".*/lib/Mcp/Service/Chat/ChatProviderConfigs[.]php"
       - ".*/lib/Mcp/Service/Chat/ConversationStores[.]php"
       - ".*/lib/Mcp/Service/Chat/FireworksBaseUrl[.]php"
       - ".*/lib/Mcp/Service/Chat/MessageHistoryHandler[.]php"

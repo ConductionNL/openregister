@@ -6552,6 +6552,8 @@ deptrac:
         - type: directory
           value: 'lib/Mcp/Service/Chat/ConversationManagementHandler[.]php$'
         - type: directory
+          value: 'lib/Mcp/Service/Chat/ChatProviderConfigs[.]php$'
+        - type: directory
           value: 'lib/Mcp/Service/Chat/ConversationStores[.]php$'
         - type: directory
           value: 'lib/Mcp/Service/Chat/FireworksBaseUrl[.]php$'
