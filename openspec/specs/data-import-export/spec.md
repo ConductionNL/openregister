@@ -1864,6 +1864,7 @@ SHALL be paged.
 - **GIVEN** a run holding a row that created an object
 - **WHEN** the row is read
 - **THEN** it names the object it created
+- @e2e exclude {an import run record with no screen of its own; asserted by phpunit:Service\Import\ImportRunRecordTest::testAWrittenRowNamesTheObjectItCreatedAndUpdated (the created and the updated row each carry the uuid of their object)}
 
 ### Requirement: The failed rows of an import are exportable and retryable (REQ-RCN-006)
 

@@ -33,6 +33,7 @@ as duration unknown, not averaged as zero.
 - **GIVEN** the same lead
 - **WHEN** they call `GET /api/flows/{id}/progress?from=2025-01-01&to=2026-09-01`
 - **THEN** the response is 400 and its message names `from`
+- @e2e exclude {a report API contract; asserted by phpunit:Controller\FlowProgressControllerTest::testAWindowThatIsTooLongIs400NamingFrom (400 whose error names "from", for one flow and for the comparison)}
 
 ### Requirement: The report respects organisations and shows no content
 
