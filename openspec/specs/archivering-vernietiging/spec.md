@@ -376,6 +376,7 @@ Destruction of objects MUST NOT occur automatically. A destruction list MUST be 
 - **AND** the destruction list status MUST change to `rejected`
 - **AND** the archivist MUST provide a reason for rejection
 - **AND** all objects on the list MUST have their `archiefactiedatum` extended by a configurable period
+- @e2e exclude a service call with no screen of its own (rejecting a list: nothing deleted or queued, status rejected, reason kept, every date extended); asserted by phpunit:Service\Archival\DestructionServiceTest::testRejectList
 
 #### Scenario: Two-step approval for sensitive schemas
 - **GIVEN** schema `bezwaarschriften` is configured to require two-step destruction approval
