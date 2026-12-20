@@ -6231,3 +6231,4 @@ Service/Object/OrphanSharedDataCheck.php,,Service,,,,,Core
 Service/Integration/Providers/ShareLeafRow.php,,Service,,,,,Integrations
 Service/Flow/Bpmn/BpmnImportDocument.php,,Service,,,,,Processes
 Db/MagicMapper/MagicFoldedTrigramIndex.php,,Db,,,,,Core
+Service/Flow/Nodes/AwaitSignalRequest.php,,Service,,,,,Processes
