@@ -40,8 +40,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Command;
 
-use OCA\OpenRegister\Db\Register;
-use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaTeardownInterface;
 use OCA\OpenRegister\Service\SchemaTeardownOverride;
@@ -98,6 +96,20 @@ class PruneRetiredSchemasCommand extends Command {
 	];
 
 	/**
+	 * Why a retired schema is skipped, and the note on a forced removal.
+	 *
+	 * @var RetiredSchemaRefusals
+	 */
+	private readonly RetiredSchemaRefusals $refusals;
+
+	/**
+	 * Unlinks a removed schema's id from the registers that list it.
+	 *
+	 * @var RetiredSchemaUnlinker
+	 */
+	private readonly RetiredSchemaUnlinker $unlinker;
+
+	/**
 	 * Wire the mappers and the cascade service.
 	 *
 	 * @param SchemaCatalogInterface  $catalog         Schema lookups (app-scoped resolution) and the register mapper, to unlink the retired id.
@@ -112,6 +124,8 @@ class PruneRetiredSchemasCommand extends Command {
 		private readonly SchemaTeardownInterface $deletionService,
 	) {
 		parent::__construct();
+		$this->refusals = new RetiredSchemaRefusals(deletionService: $deletionService);
+		$this->unlinker = new RetiredSchemaUnlinker(catalog: $catalog);
 	}//end __construct()
 
 	/**
@@ -431,7 +445,7 @@ class PruneRetiredSchemasCommand extends Command {
 	 */
 	private function reportWouldDelete(RetiredSchemaRow $row, PruneRetiredSchemasPass $pass): void {
 		$pass->output->writeln(
-			sprintf('  <comment>WOULD DELETE (objects=%d)</comment>%s', $row->objectCount, $this->forcedNote(schema: $row->schema))
+			sprintf('  <comment>WOULD DELETE (objects=%d)</comment>%s', $row->objectCount, $this->refusals->forcedNote(schema: $row->schema))
 		);
 	}//end reportWouldDelete()
 
@@ -447,7 +461,7 @@ class PruneRetiredSchemasCommand extends Command {
 	 */
 	private function reportSchema(RetiredSchemaRow $row, PruneRetiredSchemasPass $pass): void {
 		$schemaId = (int)$row->schema->getId();
-		$linkedRegisters = $this->registersReferencing(schemaId: $schemaId);
+		$linkedRegisters = $this->unlinker->registersReferencing(schemaId: $schemaId);
 
 		$pass->output->writeln(
 			sprintf(
@@ -477,7 +491,7 @@ class PruneRetiredSchemasCommand extends Command {
 				. 'or migrate them first.</comment>';
 		}
 
-		return $this->refusalOf(schema: $row->schema, override: $run->override);
+		return $this->refusals->refusalOf(schema: $row->schema, override: $run->override);
 	}//end skipReason()
 
 	/**
@@ -493,13 +507,13 @@ class PruneRetiredSchemasCommand extends Command {
 	 * @spec openspec/specs/schema-import/spec.md#requirement-a-schema-retired-from-a-descriptor-must-be-removable-from-the-instance
 	 */
 	private function tearDown(RetiredSchemaRow $row, PruneRetiredSchemasPass $pass): void {
-		$forcedNote = $this->forcedNote(schema: $row->schema);
+		$forcedNote = $this->refusals->forcedNote(schema: $row->schema);
 		$result = $this->cascadeDelete(row: $row, pass: $pass);
 		if ($result === null) {
 			return;
 		}
 
-		$this->unlinkFromRegisters(schemaId: (int)$row->schema->getId(), pass: $pass);
+		$this->unlinker->unlink(schemaId: (int)$row->schema->getId(), pass: $pass);
 
 		$pass->run->pruned++;
 		$pass->output->writeln($this->deletedLine(result: $result, forcedNote: $forcedNote));
@@ -584,185 +598,4 @@ class PruneRetiredSchemasCommand extends Command {
 		);
 	}//end countMismatchLine()
 
-	/**
-	 * Why this schema is skipped, told here as well as in the service.
-	 *
-	 * The operator reads which flag lifts the refusal instead of a raw exception.
-	 * The archival condition comes from the production predicate the other delete
-	 * doors read, not from a second reading of the annotation.
-	 *
-	 * @param Schema                 $schema   The schema to prune.
-	 * @param SchemaTeardownOverride $override What the operator lifted.
-	 *
-	 * @return string|null The line to print, or null when the schema may go.
-	 *
-	 * @spec openspec/specs/retention-management/spec.md#requirement-a-schema-teardown-refuses-kept-rows-unless-forced-on-the-command-line
-	 */
-	private function refusalOf(Schema $schema, SchemaTeardownOverride $override): ?string {
-		if ($schema->hasArchivalAnnotation() === true && $override->archivalSchema === false) {
-			return '  <comment>SKIP: declares x-openregister-archival, so its objects are '
-				. 'legally retained records. Re-run with --force-archival to destroy them.</comment>';
-		}
-
-		return $this->keptRowsRefusal(schema: $schema, override: $override);
-	}//end refusalOf()
-
-	/**
-	 * The kept-rows refusal, unless the operator lifted it.
-	 *
-	 * @param Schema                 $schema   The schema to prune.
-	 * @param SchemaTeardownOverride $override What the operator lifted.
-	 *
-	 * @return string|null The line to print, or null when the schema may go.
-	 *
-	 * @spec openspec/specs/retention-management/spec.md#requirement-a-schema-teardown-refuses-kept-rows-unless-forced-on-the-command-line
-	 */
-	private function keptRowsRefusal(Schema $schema, SchemaTeardownOverride $override): ?string {
-		if ($override->keptRows === true) {
-			return null;
-		}
-
-		$keptRows = $this->deletionService->countKeptRows(schema: $schema);
-		if ($keptRows === 0) {
-			return null;
-		}
-
-		return sprintf(
-			'  <comment>SKIP: holds %d frozen, archived, locked or unreadable row(s). '
-			. 'Re-run with --force-kept-rows to destroy them.</comment>',
-			$keptRows
-		);
-	}//end keptRowsRefusal()
-
-	/**
-	 * The note that marks protected records in the command's output.
-	 *
-	 * @param Schema $schema The schema being pruned.
-	 *
-	 * @return string The note, empty when nothing protected goes.
-	 *
-	 * @spec openspec/specs/retention-management/spec.md#requirement-a-schema-teardown-refuses-kept-rows-unless-forced-on-the-command-line
-	 */
-	private function forcedNote(Schema $schema): string {
-		$note = '';
-		if ($schema->hasArchivalAnnotation() === true) {
-			$note = ' <comment>(ARCHIVAL RECORDS)</comment>';
-		}
-
-		$keptRows = $this->deletionService->countKeptRows(schema: $schema);
-		if ($keptRows > 0) {
-			$note .= sprintf(' <comment>(%d KEPT ROWS)</comment>', $keptRows);
-		}
-
-		return $note;
-	}//end forcedNote()
-
-	/**
-	 * Drop one schema id from a register's stored schema list.
-	 *
-	 * The stored list holds ids as ints or as strings depending on which import
-	 * era wrote it, so `"74"` and `74` are the same reference and both have to
-	 * go. A strict comparison here would leave the string form behind and the
-	 * register would keep pointing at a row that no longer exists.
-	 *
-	 * Entries that are not numeric at all are preserved untouched: they are not
-	 * this id, and silently dropping them would corrupt the register.
-	 *
-	 * @param array<int, mixed> $schemaRefs The register's stored schema list.
-	 * @param int $schemaId The schema id to remove.
-	 *
-	 * @return array<int, mixed> The list with every form of that id removed.
-	 *
-	 * @spec openspec/specs/schema-import/spec.md#requirement-a-schema-retired-from-a-descriptor-must-be-removable-from-the-instance
-	 */
-	public static function unlinkSchemaId(array $schemaRefs, int $schemaId): array {
-		return array_values(
-			array_filter(
-				$schemaRefs,
-				static fn ($ref): bool => self::refersToSchemaId(ref: $ref, schemaId: $schemaId) === false
-			)
-		);
-	}//end unlinkSchemaId()
-
-	/**
-	 * Whether one entry of a register's schema list is the given id, as an
-	 * integer or a numeric string. Anything else never matches.
-	 *
-	 * @param mixed $ref      One entry of the register's schema list.
-	 * @param int   $schemaId The id to match.
-	 *
-	 * @return bool True when the entry names the id.
-	 *
-	 * @spec openspec/specs/schema-import/spec.md#requirement-a-schema-retired-from-a-descriptor-must-be-removable-from-the-instance
-	 */
-	private static function refersToSchemaId(mixed $ref, int $schemaId): bool {
-		if (is_int($ref) === false && is_string($ref) === false) {
-			return false;
-		}
-
-		if (is_string($ref) === true && is_numeric($ref) === false) {
-			return false;
-		}
-
-		return ((int)$ref === $schemaId);
-	}//end refersToSchemaId()
-
-
-	/**
-	 * Take a removed schema out of every register that lists it.
-	 *
-	 * Runs after the teardown, so a refused teardown leaves the registers as they were.
-	 * The registers are read here, not before the teardown, so a slow teardown cannot
-	 * write back a stale list. A failed update is reported per register: the schema is
-	 * gone by then, and a rerun would no longer find it. A failed update is
-	 * counted, so the command exits non-zero.
-	 *
-	 * @param int                     $schemaId The removed schema's id.
-	 * @param PruneRetiredSchemasPass $pass     The run's tally and the console output stream.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/schema-import/spec.md#requirement-a-schema-retired-from-a-descriptor-must-be-removable-from-the-instance
-	 */
-	private function unlinkFromRegisters(int $schemaId, PruneRetiredSchemasPass $pass): void {
-		$output = $pass->output;
-		foreach ($this->registersReferencing(schemaId: $schemaId) as $register) {
-			$label = sprintf('register id=%d (%s)', (int)$register->getId(), (string)$register->getSlug());
-			$register->setSchemas(self::unlinkSchemaId(schemaRefs: $register->getSchemas(), schemaId: $schemaId));
-
-			try {
-				$this->catalog->registers()->update($register);
-				$output->writeln(sprintf('  <info>unlinked from %s</info>', $label));
-			} catch (\Throwable $e) {
-				$pass->run->notUnlinked++;
-				$output->writeln(
-					sprintf('  <error>NOT UNLINKED: %s still lists removed schema %d: %s</error>', $label, $schemaId, $e->getMessage())
-				);
-			}
-		}
-	}//end unlinkFromRegisters()
-
-	/**
-	 * Every register whose schema list references this schema id.
-	 *
-	 * @param int $schemaId The schema id to look for.
-	 *
-	 * @return Register[] The referencing registers.
-	 *
-	 * @spec openspec/specs/schema-import/spec.md#requirement-a-schema-retired-from-a-descriptor-must-be-removable-from-the-instance
-	 */
-	private function registersReferencing(int $schemaId): array {
-		$matches = [];
-
-		foreach ($this->catalog->registers()->findAll(_multitenancy: false) as $register) {
-			foreach ($register->getSchemas() as $ref) {
-				if ((int)$ref === $schemaId) {
-					$matches[] = $register;
-					break;
-				}
-			}
-		}
-
-		return $matches;
-	}//end registersReferencing()
 }//end class

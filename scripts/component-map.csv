@@ -4176,6 +4176,8 @@ Command/RegisterRepairOptions.php,,Command,,,,,Core
 Command/ResetToShippedRun.php,,Command,,,,,Configuration
 Command/RetiredSchemaRow.php,,Command,,,,,Core
 Command/RetiredSlugRows.php,,Command,,,,,Core
+Command/RetiredSchemaRefusals.php,,Command,,,,,Core
+Command/RetiredSchemaUnlinker.php,,Command,,,,,Core
 Command/SchemaDedupRun.php,,Command,,,,,Core
 Command/SharedSchemaSplitRun.php,,Command,,,,,Configuration
 Controller/IntegrationControllersRegistrar.php,,Controller,,,,,Integrations
