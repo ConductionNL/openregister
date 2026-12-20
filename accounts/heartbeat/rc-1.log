@@ -88,3 +88,4 @@
 2026-12-20T04:11:16Z rc-1 end app-learniq green:main-green-per-notes scenarios:0 perf:0 sig:12 units
 - 2026-12-20T04:11:16Z rc-1 run-end 49m reason:other: no lane left within the 50 minute budget after splitting 12 units; learniq#3510 holds the work lanes:app-learniq
 2026-12-20T04:26:59Z rc-1 start
+2026-12-20T04:29:58Z rc-1 end perf-dossiq items 0/1 PR nextcloud-vue#3622
