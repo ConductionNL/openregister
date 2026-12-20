@@ -10,3 +10,4 @@
 2026-12-20T22:30:14Z cc-1 end or-phpmd-size-2 3 classes under size rules on #16499 (079eb138)
 - 2026-12-20T22:30:14Z cc-1 run-end 48m reason:context-full-of-long-test-runs (phpunit Architecture too slow, one lane only) lanes:or-phpmd-size-2
 2026-12-20T22:34:56Z cc-1 start
+2026-12-20T22:36:04Z cc-1 perf-learniq released: open items need multi-id seed/nc-vue or full browser stack (same finding as rn-8 22:22Z); took burndown-measure
