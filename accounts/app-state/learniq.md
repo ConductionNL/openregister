@@ -308,3 +308,8 @@
 - Every remaining NLOC>33 unit sits in a class at the complexity ceiling: further units need a class split (e.g. move FirstTodayReader's droppedGroupsToday/subjectTeachersOf out, or LearniqAgentTools read-tools into their own class) first.
 - Branch feature/sig-units-learniq-rc3-1220 head is still 2858905 (my base-version change conflicted: the branch has a different groupsToday).
 - SETUP: /tmp/mini composer with --prefer-source ~5 min, hydra-gates require 1 min; pip install lizard needed.
+
+## 2026-12-20T22:03:08Z cc-3 (sonnet)
+- Goal 1: main 5645880 green, no conflicting PRs. Goal 4: PR learniq#3513 (feature/sig-units-learniq-cc3-1220b -> feature/refactoring, non-draft): PupilNames class split out of FirstTodayReader (delegates kept), marksOf() helper in groupsToday. Today tests 240 green, 2 mutations caught, phpcs clean, no new phpmd finding. Reader class complexity now has room again: retry the blocked units (LearniqAgentTools::gradeSubmission, FirstTodayReader other long units).
+- Setup: mini composer in /tmp/mini needs opis/json-schema too (83 Settings/Listener tests error without it, unrelated); add autoload psr-4 OCA\\Learniq to it and symlink vendor.
+- 2026-12-20T22:03:08Z cc-3 NOTE: an accidental 'git stash' in the learniq clone was popped at once, nothing lost.
