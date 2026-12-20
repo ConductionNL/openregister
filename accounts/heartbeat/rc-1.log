@@ -119,3 +119,5 @@
 - 2026-12-20T15:27:15Z rc-1 run-end 1m reason:other: budget-stop (rc coordinating reserve) lanes:none
 2026-12-20T16:27:28Z rc-1 start
 2026-12-20T17:04:35Z rc-1 end app-filinq green:yes scenarios:n/a perf:0 units:6
+2026-12-20T17:21:16Z rc-1 end app-filinq-final head 1386a4d5
+- 2026-12-20T17:21:16Z rc-1 run-end 53m reason:other: next-app setup would not fit the remaining minutes, filinq goal 4 pushed lanes:app-filinq
