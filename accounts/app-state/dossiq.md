@@ -485,3 +485,4 @@
 - TRAP: phpmd counts new helper methods: SessionService (26 methods, ECC 52) and CaseDocumentGenerationService (ECC 51) go over with one more helper; reverted those splits. Untyped params (docblock) avoid the CouplingBetweenObjects bump.
 - TRAP: golden tests (DecisionServiceGoldenTest) pin recorded output; changing their input breaks them.
 - Next candidates: CaseRecordImport::matchFor/runOne, IntakeObligations::placeOne (3-param helper needed), TaskDeclarationValidator::formRefusals/effectRefusals, CaseTeamMigration::pages, CaseSeats (catch allowlist keyed by method), ZtcTypeNameResolver::findIotUuidByOmschrijving, DecidiqBesluitRecords::migratedSources.
+- 2026-12-20T22:30:08Z cc-5: dossiq#10131 merged at 4fb973e8 (21 of 22 units); the last 3 units (ChecklistGuard, TermTimerConfigs::remedy, DecisionService::draft) are in the follow-up PR from feature/refactor-units-dossiq-1220-cc5b
