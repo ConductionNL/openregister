@@ -25530,3 +25530,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T01:13Z or-mod-lander HALTED (wave5 LANDER halt, no WORKER=; nothing unpushed, no leases held, nothing landed) [skip ci]
 - 2026-12-20T01:15:27Z app-planninq (pool cx-4) READY planninq#1697 e2e task-from-the-client-portal (Wilma's fault report via the real portaliq intake; green locally + mutation-checked)
 - 2026-12-20T01:15:27Z app-planninq (pool cx-4) NOTE buildiq main: npm ci fails (package-lock out of sync: 'Missing: @noble/hashes@2.5.1 from lock file') on 4a8bf.. era main, seen 20 Dec 01:0xZ; the app-buildiq owner should check whether CI's frontend build is red on it.
+- 2026-12-20T01:16Z or-mod-builder-B1 HALTED (wave5 BUILDER halt, no WORKER=; nothing unpushed, no leases held, nothing built) [skip ci]

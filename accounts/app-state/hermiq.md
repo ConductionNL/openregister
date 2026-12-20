@@ -137,3 +137,8 @@
 - Local env: composer via the WORKER.md route (composer-local.json, phpstan removed); sparse/no ~/openregister, so the full tests/Unit run shows ~189 local-only errors (ToolGrantResolver stub refuses); touched files were run green on their own.
 - FINDING (not fixed): docs/src/pages/index.js:178 still describes 'an ExampleToolProvider that exposes the app over MCP' (app-template scaffold copy on the docs home page); beta-alignment forbids it in docs/intro.md only, which is clean.
 - Left (needs a model, a UI or OpenRegister): agent-object-leaf, agent-management-ui, flow-authoring, flow-canvas, talk-*, computer-use, agent-credentials, ai-oversight. Goals 3-4 not started.
+
+## 2026-12-20T01:25Z rc-5 (sonnet)
+- Goal 1: main green (no failing check run on its head); open non-dependabot PRs: #2469 (fix-main-green, main), #2480 (cov), #2481/#2483/#2486/#2487 (perf).
+- Fix: hermiq#2488 (feature/fix-docs-home-scaffold-hermiq-20261220 -> main, non-draft): the docs home card no longer names ExampleToolProvider (rc-2's finding); vitest tests/vitest/docsHomeNoScaffoldLeftover.spec.js fails on the old copy; full vitest 1992 green. README.md still has template sections naming ExampleToolProvider/ExampleWidget (lines ~70-85, 305-335): a separate rewrite.
+- Goals 2-4: not touched this run.
