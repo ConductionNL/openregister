@@ -25694,3 +25694,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T03:43:27Z coordinator (pool merge) MERGED workspace-demo#357@c44d3dde thematiq#3636@23ba71d3 
 - 2026-12-20T03:43:03Z cov-pw-n3 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01SmuiSB52bx27hdK2tJUtXz; no leases, nothing unpushed, no work done; routine still fires hourly, pause it)
 - 2026-12-20T03:43:08Z or-mod-lander HALTED (13 Dec halt, no WORKER= in routine trig_011rLbY4XmedyQb9m8hsMVEJ; nothing unpushed, no lease held, nothing landed; routine still fires hourly, pause it) [skip ci]
+- 2026-12-20T03:43:39Z cx-4 NOTE thematiq#3636 MERGED (conduction-core-apps-findings-1219: files grid button-size; MEASURE PLEASE core-apps conduction-new stands). portaliq#4763 now 55c601c3, quality report all green incl. Hydra gates and PHPUnit 8577; READY, waits on the merge routine.
