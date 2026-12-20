@@ -37,6 +37,7 @@ use OCP\IRequest;
 use OCP\IUserSession;
 use OCA\OpenRegister\Db\SearchTrail\SearchTrailFilterRun;
 use OCA\OpenRegister\Db\SearchTrail\SearchTrailPage;
+use OCA\OpenRegister\Db\SearchTrail\SearchTrailScope;
 use OCA\OpenRegister\Db\SearchTrail\CreatedRange;
 use OCA\OpenRegister\Db\SearchTrail\SearchTrailStatistics;
 use Psr\Log\LoggerInterface;
@@ -666,68 +667,13 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 		$searchTrail->setOffset($query['_offset'] ?? null);
 		$searchTrail->setFacetsRequested(isset($query['_facets']));
 		$searchTrail->setFacetableRequested(isset($query['_facetable']) && $query['_facetable'] === true);
-		$this->recordRegisterAndSchema(searchTrail: $searchTrail, metadataFilters: ($query['@self'] ?? []));
+		(new SearchTrailScope())->record(searchTrail: $searchTrail, metadataFilters: ($query['@self'] ?? []));
 		$searchTrail->setSortParameters($this->sortParameters(order: ($query['_order'] ?? null)));
 
 		// Non-system parameters are the filters; the original query keeps @self.
 		$searchTrail->setFilters(array_filter($query, fn ($key) => strpos($key, '_') !== 0 && $key !== '@self', ARRAY_FILTER_USE_KEY));
 		$searchTrail->setQueryParameters(array_filter($query, fn ($key) => strpos($key, '_') !== 0, ARRAY_FILTER_USE_KEY));
 	}//end extractSearchParameters()
-
-	/**
-	 * Record the register and schema an `@self` filter names, as an id when numeric and as a uuid when a string.
-	 *
-	 * A numeric string is recorded both ways. The trail is fresh, so a
-	 * reference that is neither leaves its fields untouched.
-	 *
-	 * @param SearchTrail $searchTrail     The trail being built.
-	 * @param mixed       $metadataFilters The `@self` filter.
-	 *
-	 * @return void
-	 */
-	private function recordRegisterAndSchema(SearchTrail $searchTrail, mixed $metadataFilters): void {
-		$register = ($metadataFilters['register'] ?? null);
-		if ($register !== null) {
-			$searchTrail->setRegister($this->numericReference(reference: $register));
-			$searchTrail->setRegisterUuid($this->stringReference(reference: $register));
-		}
-
-		$schema = ($metadataFilters['schema'] ?? null);
-		if ($schema !== null) {
-			$searchTrail->setSchema($this->numericReference(reference: $schema));
-			$searchTrail->setSchemaUuid($this->stringReference(reference: $schema));
-		}
-	}//end recordRegisterAndSchema()
-
-	/**
-	 * A reference as an integer id, or null when it is not numeric.
-	 *
-	 * @param mixed $reference The reference.
-	 *
-	 * @return int|null
-	 */
-	private function numericReference(mixed $reference): ?int {
-		if (is_numeric($reference) === true) {
-			return (int)$reference;
-		}
-
-		return null;
-	}//end numericReference()
-
-	/**
-	 * A reference as a uuid string, or null when it is not a string.
-	 *
-	 * @param mixed $reference The reference.
-	 *
-	 * @return string|null
-	 */
-	private function stringReference(mixed $reference): ?string {
-		if (is_string($reference) === true) {
-			return $reference;
-		}
-
-		return null;
-	}//end stringReference()
 
 	/**
 	 * The sort parameters an `_order` value stands for: none, the array itself, or one value wrapped.
