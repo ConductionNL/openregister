@@ -84,6 +84,13 @@ class GraphQLResolver implements GraphQLObjectResolverInterface {
 	private array $partialErrors = [];
 
 	/**
+	 * Turns a record into its GraphQL output row.
+	 *
+	 * @var GraphQLRecordRow
+	 */
+	private readonly GraphQLRecordRow $rows;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param GraphQLResolverObjects $objects The object and register collaborators the GraphQL resolver reads and writes through.
@@ -97,6 +104,7 @@ class GraphQLResolver implements GraphQLObjectResolverInterface {
 		private readonly GraphQLResolverShaping $shaping,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->rows = new GraphQLRecordRow();
 	}//end __construct()
 
 	/**
@@ -247,7 +255,7 @@ class GraphQLResolver implements GraphQLObjectResolverInterface {
 		$register = $this->findRegisterForSchema(schema: $schema);
 
 		try {
-			return $this->objectToArray(object: $this->objects->objectService->saveObject(
+			return $this->rows->toArray(object: $this->objects->objectService->saveObject(
 				object: $input,
 				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema))
 			));
@@ -290,7 +298,7 @@ class GraphQLResolver implements GraphQLObjectResolverInterface {
 				)
 			);
 
-			return $this->objectToArray(object: $this->objects->objectService->saveObject(
+			return $this->rows->toArray(object: $this->objects->objectService->saveObject(
 				object: $input,
 				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema), uuid: (string) $id)
 			));
@@ -412,7 +420,7 @@ class GraphQLResolver implements GraphQLObjectResolverInterface {
 			$loaded = $this->objects->relationHandler->bulkLoadRelationshipsBatched($uuids);
 
 			foreach ($loaded as $key => $object) {
-				$this->relationCache[$key] = $this->objectToArray(object: $object);
+				$this->relationCache[$key] = $this->rows->toArray(object: $object);
 			}
 		} catch (\Exception $e) {
 			$this->logger->warning('GraphQL relation batch load failed: ' . $e->getMessage());
@@ -535,7 +543,7 @@ class GraphQLResolver implements GraphQLObjectResolverInterface {
 		$readable = fn (array $probe): array => $this->rights->propertyRbac->filterReadableProperties($schema, $probe);
 		$data = $item;
 		if ($item instanceof ObjectEntity === true) {
-			$data = $item->filterAsRecord(data: $this->objectToArray(object: $item), filter: $readable);
+			$data = $item->filterAsRecord(data: $this->rows->toArray(object: $item), filter: $readable);
 		}
 
 		if (is_array($item) === true) {
@@ -564,47 +572,6 @@ class GraphQLResolver implements GraphQLObjectResolverInterface {
 			scope: new TranslationScope(schema: $schema, register: $register)
 		);
 	}//end filterProperties()
-
-	/**
-	 * Convert an ObjectEntity to an array for GraphQL output.
-	 *
-	 * @param ObjectEntity $object The object entity
-	 *
-	 * @return array<string, mixed> The array representation
-	 */
-	private function objectToArray(ObjectEntity $object): array {
-		$data = $object->getObject();
-
-		// Add metadata fields.
-		$data['_uuid'] = $object->getUuid();
-		$data['_register'] = $object->getRegister();
-		$data['_schema'] = $object->getSchema();
-
-		$created = $object->getCreated();
-		$data['_created'] = $this->formatDateOrPassthrough(value: $created);
-
-		$updated = $object->getUpdated();
-		$data['_updated'] = $this->formatDateOrPassthrough(value: $updated);
-
-		$data['_owner'] = $object->getOwner();
-
-		return $data;
-	}//end objectToArray()
-
-	/**
-	 * Format a DateTimeInterface as ATOM, or pass through unchanged.
-	 *
-	 * @param mixed $value The value to format.
-	 *
-	 * @return mixed The ATOM-formatted string or the original value.
-	 */
-	private function formatDateOrPassthrough(mixed $value): mixed {
-		if ($value instanceof \DateTimeInterface === true) {
-			return $value->format(\DateTimeInterface::ATOM);
-		}
-
-		return $value;
-	}//end formatDateOrPassthrough()
 
 	/**
 	 * Find the register for a schema.
