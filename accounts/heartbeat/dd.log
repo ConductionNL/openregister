@@ -239,3 +239,4 @@
 - 2026-12-20T05:46:08Z dd-1 run-end 34m reason:other: two app lanes done, remaining work needed more verification than the minutes left lanes:perf-larpinq,app-larpinq,app-opencatalogi
 2026-12-20T05:48:38Z dd-6 start
 2026-12-20T05:56:06Z dd-7 start
+2026-12-20T05:56:37Z dd-7 end app-planninq no work (DONE until PRs merge)
