@@ -174,7 +174,7 @@ class InstanceSetLoader {
 		$rows = [['kind' => 'register', 'item' => $name, 'status' => 'loaded']];
 		$rows = array_merge($rows, $this->rows->schemaRows(result: $result));
 		$saved = $this->saveUnlistedObjects(export: $export, result: $result, name: $name);
-		$rows  = array_merge($rows, $this->rows->objectRows(export: $export, result: $result, saved: $saved));
+		$rows  = array_merge($rows, $this->rows->objectRows(export: $export, written: $this->rows->written(result: $result, saved: $saved)));
 
 		return array_merge($rows, $this->loadFiles(files: $files, registerId: $this->rows->firstRegisterId(result: $result)));
 	}//end loadRegister()

@@ -94,20 +94,34 @@ final class InstanceSetRows {
 	}//end schemaRows()
 
 	/**
-	 * One row per object in the export: loaded when the import or the loader wrote it, failed with its error, else skipped.
+	 * What reached the store, by uuid: the import's own objects (true), and
+	 * the loader's own saves (true, or the error).
 	 *
-	 * @param array<string, mixed>       $export The register's configuration export.
 	 * @param array<string, mixed>       $result The configuration import's result.
 	 * @param array<string, true|string> $saved  The loader's own saves by uuid: true, or the error.
 	 *
-	 * @return list<array<string, mixed>>
+	 * @return array<string, true|string>
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
-	public function objectRows(array $export, array $result, array $saved=[]): array {
+	public function written(array $result, array $saved): array {
 		$written = $saved;
 		foreach ((array)($result['objects'] ?? []) as $object) {
 			$written[(string)$object->getUuid()] = true;
 		}
 
+		return $written;
+	}//end written()
+
+	/**
+	 * One row per object in the export: loaded when the import or the loader wrote it, failed with its error, else skipped.
+	 *
+	 * @param array<string, mixed>       $export The register's configuration export.
+	 * @param array<string, true|string> $written What reached the store, from written().
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	public function objectRows(array $export, array $written): array {
 		$rows = [];
 		foreach ((array)($export['components']['objects'] ?? []) as $object) {
 			$rows[] = $this->objectRow(object: $object, written: $written);
