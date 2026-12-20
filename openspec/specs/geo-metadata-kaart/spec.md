@@ -247,6 +247,7 @@ API endpoints MUST support filtering objects by geographic criteria. Spatial que
   ```
 - **THEN** only objects whose geo property point lies within the specified polygon MUST be returned
 - **AND** this MUST be compatible with the VNG Objects API `geometry.within` search pattern
+- @e2e exclude a search-body behaviour with no screen of its own; asserted by phpunit:Search\Service\Geo\GeoSearchBodyScenarioTest::testTheVngWithinBodyKeepsOnlyPointsInsideThePolygon
 
 #### Scenario: Filter objects that intersect a geometry
 - **GIVEN** schema `wijken` with polygon boundaries and a query polygon that partially overlaps several wijken
