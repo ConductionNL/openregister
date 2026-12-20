@@ -436,7 +436,7 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 		$list    = ['list' => $query->listUuid, 'listStatus' => ($listData['status'] ?? null)];
 		$pending = [];
 		foreach ($this->openEntries(listData: $listData, reviewer: $query->reviewer) as $entry) {
-			if ($this->waitedLongEnough(entry: $entry, waitingSince: $query->waitingSince) === true) {
+			if ((new ReviewEntryWait())->waitedLongEnough(entry: $entry, waitingSince: $query->waitingSince) === true) {
 				$pending[] = $this->pendingRow(list: $list, entry: $entry);
 			}
 		}
@@ -542,53 +542,6 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 
 		return $reviewer;
 	}//end reviewerOf()
-
-	/**
-	 * Has this entry been waiting since before the cutoff?
-	 *
-	 * AN ENTRY WITH NO ASSIGNMENT TIME COUNTS AS WAITING. Lists written before
-	 * assignment existed carry entries with a reviewer and no `assignedAt`, and
-	 * treating those as freshly assigned would mean the reminder for the oldest
-	 * work on the instance never fires.
-	 *
-	 * @param array<string, mixed>   $entry        The entry.
-	 * @param DateTimeInterface|null $waitingSince The cutoff, or null for no cutoff.
-	 *
-	 * @return bool True when the entry counts as waiting.
-	 */
-	private function waitedLongEnough(array $entry, ?DateTimeInterface $waitingSince): bool {
-		if ($waitingSince === null) {
-			return true;
-		}
-
-		$moment = $this->assignedMoment(entry: $entry);
-		if ($moment === null) {
-			return true;
-		}
-
-		return ($moment->getTimestamp() <= $waitingSince->getTimestamp());
-	}//end waitedLongEnough()
-
-	/**
-	 * When this entry was assigned, or null when that is not recorded readably.
-	 *
-	 * @param array<string, mixed> $entry The entry.
-	 *
-	 * @return DateTimeImmutable|null The moment of assignment.
-	 */
-	private function assignedMoment(array $entry): ?DateTimeImmutable {
-		$assignedAt = ($entry['assignedAt'] ?? null);
-		if (is_string($assignedAt) === false || $assignedAt === '') {
-			return null;
-		}
-
-		$moment = date_create_immutable($assignedAt);
-		if ($moment === false) {
-			return null;
-		}
-
-		return $moment;
-	}//end assignedMoment()
 
 	/**
 	 * Where this entry sits in the list's own array.
