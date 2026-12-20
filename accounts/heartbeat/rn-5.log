@@ -40,3 +40,4 @@
 2026-12-20T03:00:41Z rn-5 start
 2026-12-20T03:09:56Z rn-5 end app-decidiq green:yes scenarios:covered 1042->1038 perf:0 sig:0
 - 2026-12-20T03:09:56Z rn-5 run-end 9m reason:other: coverage yield low after 4 provable scenarios, spec drift logged lanes:app-decidiq
+2026-12-20T06:00:43Z rn-5 start
