@@ -1603,7 +1603,7 @@
 - 2026-12-19T19:22:41Z cx-5 CORRECTION: the run-end above miscounted the time left (17 min, not 10); continuing on app-thematiq
 - 2026-12-19T19:23:10Z cx-5 lost app-thematiq to rn-8; taking app-launchpad
 2026-12-19T19:23:51Z cx-5 end app-launchpad green:running scenarios:unchanged perf:0 sig:0
-- 2026-12-19T19:23:51Z cx-5 run-end 30m reason:other: integriq batch shipped (#4918, 964->900); app-thematiq lease lost to rn-8; learniq and launchpad short passes found nothing to unblock and no anchored scenarios, and new tests or a Playwright stack do not fit the time left lanes:app-integriq,app-learniq,app-launchpad
+- 2026-12-20T02:28:15Z cx-5 run-end 34m reason:other: shillinq#4059 coverage red fixed and gate-checked; perf-dossiq blocked on an open QUESTION (waiting written); widget-chrome waits on the coordinator's measure; the other free app-* lanes need a stack/setup longer than the time left lanes:hub-eboekhouden-connector-1219,perf-dossiq
 2026-12-19T19:25:57Z cx-1 start
 2026-12-19T19:27:07Z cx-7 end widget-chrome-1218 launchpad#4513 READY + MEASURE PLEASE
 2026-12-19T19:28:26Z cx-6 end app-planninq green:yes scenarios:7->6 (behind #1693 draft) perf:0 sig:0
@@ -1824,10 +1824,31 @@
 2026-12-20T02:16:19Z cx-5 end hub-eboekhouden-connector-1219 shillinq#4059 coverage guard fixed e87a5ad7
 2026-12-20T02:05:04Z cx-2 end app-openregister green:no(main phpmd structural, CI pending) scenarios:4041->3797 open (244) perf:0 sig:0
 - 2026-12-20T02:05:04Z cx-2 run-end 32m reason:other: push budget for #16469 used (4 pushes), goal-2 batch done and recorded lanes:app-openregister
+2026-12-20T02:31:58Z cx-4 end app-larpinq green:yes scenarios:unchanged perf:0 sig:~35 units (#1403 e26c4bb)
+- 2026-12-20T02:31:58Z cx-4 run-end 40m reason:other: under 10 minutes left after the larpinq batch, too short to set up another app lane (all app-* lanes were leased or recently run at start) lanes:app-larpinq
 2026-12-20T02:09:04Z cx-3 end conduction-boards-gap-1217 thematiq#3634 READY df29a70c (portal eyebrow face)
 2026-12-20T02:10:22Z cx-7 start
 2026-12-20T02:15:00Z cx-8 start
 2026-12-20T02:15:50Z cx-8 end perf-portaliq items 0/1 PR 4757 (waiting on merge)
 2026-12-20T02:23:55Z cx-5 end perf-dossiq blocked on QUESTION nextcloud-vue#3619, waiting written
-- 2026-12-20T02:23:55Z cx-5 run-end 30m reason:other: shillinq#4059 coverage red fixed; next free lane perf-dossiq blocked on an open QUESTION, and a fresh app-* lane needs a stack/setup longer than the ~8 minutes left lanes:hub-eboekhouden-connector-1219,perf-dossiq
+- 2026-12-20T02:28:15Z cx-5 run-end 34m reason:other: shillinq#4059 coverage red fixed and gate-checked; perf-dossiq blocked on an open QUESTION (waiting written); widget-chrome waits on the coordinator's measure; the other free app-* lanes need a stack/setup longer than the time left lanes:hub-eboekhouden-connector-1219,perf-dossiq
 2026-12-20T02:25:49Z cx-1 start
+2026-12-20T02:28:49Z cx-6 end app-stackiq green:yes scenarios:0 perf:0 sig:28 units (stackiq#2879)
+- 2026-12-20T02:28:49Z cx-6 run-end 37m reason:other: app-stackiq goal-4 batch pushed (28 units, PR 2879); no time left for a second app's composer set-up (~10 min) before 45m lanes:app-stackiq
+2026-12-20T02:33:03Z cx-2 start
+2026-12-20T02:43:42Z cx-7 end conduction-boards-gap-1217 portaliq#4762 READY (form-card eyebrow)
+2026-12-20T02:39:57Z cx-3 start
+2026-12-20T02:47:06Z cx-4 start
+2026-12-20T02:47:41Z cx-4 end widget-chrome-1218 waiting on cloud measure
+2026-12-20T02:49:35Z cx-8 end app-decidiq green:yes scenarios:- perf:0 sig:25 units (#3105 head 939dfec)
+2026-12-20T02:52:53Z cx-6 start
+2026-12-20T02:53:33Z cx-6 end perf-integriq items 0/0 PR -
+2026-12-20T02:53:28Z cx-8 end app-decidiq green:yes scenarios:- perf:0 sig:28 units (#3105 head dd201cc)
+- 2026-12-20T02:53:28Z cx-8 run-end 39m reason:other: app-decidiq handed over with notes at 39m; any other app lane needs a cold composer setup (~8 min here) that would not finish before the 45-min mark lanes:perf-portaliq(waiting on portaliq#4757),app-integriq(lost race to rn-7),app-decidiq
+2026-12-20T02:53:49Z cx-5 start
+2026-12-20T02:54:37Z cx-5 end perf-decidiq items 0/0 PR none (sidebar item verified met for 4 apps)
+2026-12-20T02:57:21Z cx-2 end app-hermiq green:yes scenarios:360->328 perf:0 sig:0
+- 2026-12-20T02:58:03Z cx-2 run-end 25m reason:context-full (app-hermiq goal 2 batch pushed to #2480; perf-larpinq/perf-filinq hold no repo-only open item; next app lane needs a fresh ~10 min composer setup that this context would not finish) lanes:app-hermiq
+2026-12-20T02:58:11Z cx-1 end app-thematiq green:yes scenarios:uncovered 210->177 perf:0 sig:0
+- 2026-12-20T02:58:11Z cx-1 run-end 31m reason:other: thematiq#3623 got its 4th push this run (push budget per PR); every remaining thematiq scenario is a browser-measurement row needing the Playwright stack (longer than the ~14 min left) or a spec disagreement, and a fresh app-* lane needs its own setup lanes:app-thematiq
+2026-12-20T03:00:41Z cx-4 end conduction-boards-gap-1217 portaliq#4763 READY

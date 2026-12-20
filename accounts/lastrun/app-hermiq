@@ -1,1 +1,1 @@
-2026-12-20T01:48:02Z rn-3 sonnet hermiq#2489 README scaffold copy; goals 2-4 untouched
+2026-12-20T02:57:21Z cx-2 #2480 +9 commits: check_e2e_coverage 360->328, value objects tested, 4 new mutation-checked tests; findings in app-state

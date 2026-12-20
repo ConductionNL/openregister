@@ -1,1 +1,1 @@
-2026-12-20T02:09:21Z rc-5 app-learniq: 6 coverage commits (370->360), full Unit green, push refused by auto mode, work lost
+2026-12-20T02:59:13Z rn-2 app-learniq #3505 gate-19 368->360 (6 phpunit links, mutation-checked)
