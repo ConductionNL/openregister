@@ -68,6 +68,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Controller\Support\AuditTrailPlatform
  * @uses \OCA\OpenRegister\Controller\Support\AuditTrailControllerServices
  * @covers \OCA\OpenRegister\Service\Audit\ReadableAuditTrailLister
+ * @covers \OCA\OpenRegister\Service\Audit\ReadableTrailBatchReader
  * @covers \OCA\OpenRegister\Service\Rbac\ExplicitRevealTrailMasker
  * @uses \OCA\OpenRegister\Db\AuditTrail
  * @uses \OCA\OpenRegister\Db\Schema
