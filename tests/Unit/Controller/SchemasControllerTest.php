@@ -18,6 +18,7 @@ use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Db\SchemaMapper\IdentityDeclarationCheck;
 use OCA\OpenRegister\Exception\DatabaseConstraintException;
 use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Service\OrganisationService;
@@ -1959,6 +1960,32 @@ class SchemasControllerTest extends TestCase {
 
 		$this->assertSame(400, $result->getStatus());
 	}//end testUpdateReturns400OnValidationError()
+
+	/**
+	 * An administrator who sets `identity: true` on a `report` constraint is
+	 * answered 400 and the message names the constraint; the refusal is the
+	 * real identity check's, not a stand-in message.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md#scenario-a-report-constraint-cannot-be-the-identity
+	 */
+	public function testAReportConstraintSetAsIdentityIsAnswered400NamingIt(): void {
+		$this->request->method('getParams')->willReturn(['configuration' => ['uniqueConstraints' => [['name' => 'mail', 'properties' => ['email'], 'action' => 'report', 'identity' => true]]]]);
+		$this->schemaMapper->method('updateFromArray')->willReturnCallback(
+			static function (): never {
+				$schema = new Schema();
+				$schema->setConfiguration(['uniqueConstraints' => [['name' => 'mail', 'properties' => ['email'], 'action' => 'report', 'identity' => true]]]);
+				(new IdentityDeclarationCheck())->check(schema: $schema);
+				throw new Exception('the identity check let a report constraint through');
+			}
+		);
+
+		$result = $this->controller->update(1);
+
+		$this->assertSame(400, $result->getStatus());
+		$this->assertStringContainsString('The constraint "mail"', $result->getData()['error']);
+	}//end testAReportConstraintSetAsIdentityIsAnswered400NamingIt()
 
 	public function testUpdateReturns409OnConstraintError(): void {
 		$this->request->method('getParams')->willReturn(['title' => 'Updated']);

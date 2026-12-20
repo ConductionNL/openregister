@@ -852,6 +852,7 @@ schema save an identity on a `report` constraint or a second identity.
 - **GIVEN** a schema with a constraint whose action is `report`
 - **WHEN** an administrator sets `identity: true` on it and saves
 - **THEN** the response is 400 and names the constraint
+- @e2e exclude covered by tests/Unit/Controller/SchemasControllerTest.php::testAReportConstraintSetAsIdentityIsAnswered400NamingIt and tests/Unit/Db/SchemaMapper/IdentityDeclarationCheckTest.php::testAnIdentityOnAReportConstraintIsRefused (phpunit)
 
 ### Requirement: An object can be addressed by its key
 
