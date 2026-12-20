@@ -44,6 +44,7 @@ deprecated one.
   `deprecated` in the same transaction
 - **AND** the flow MUST still have exactly one `published` version
   tests
+- @e2e exclude a publish transaction with no screen of its own; asserted by phpunit:Service\Flow\FlowVersionPublishGoldenTest::testAPublishDeprecatesThePreviousAndMirrorsTheNewVersionOntoTheHead
 
 #### Scenario: A published flow can be disabled without being deprecated
 
