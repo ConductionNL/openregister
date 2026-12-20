@@ -355,12 +355,14 @@ right.
 - **GIVEN** Pieter, who is neither an administrator nor the owner of "Gemeente Waterland"
 - **WHEN** he sends `POST /api/organisations/{uuid}/join` for "Gemeente Waterland"
 - **THEN** the answer is 403 and he is not a member
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\OrganisationControllerTest::testAUserWithoutTheRightCannotJoinThemselves
 
 #### Scenario: The owner adds a member
 
 - **GIVEN** Marieke, the owner of "Gemeente Waterland"
 - **WHEN** she sends `POST /api/organisations/{uuid}/join` with `userId: "pieter"`
 - **THEN** the answer is 200 and Pieter is a member
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\OrganisationControllerTest::testTheOwnerAddsAMember
 
 #### Scenario: An owner attaches a parent they hold no right on
 @e2e exclude no screen exists yet for setting an organisation's parent (PATCH /api/organisations/{uuid} with parent); asserted by PHPUnit

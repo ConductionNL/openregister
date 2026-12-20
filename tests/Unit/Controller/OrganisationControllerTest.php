@@ -315,6 +315,46 @@ class OrganisationControllerTest extends TestCase {
 		$this->assertSame('Successfully joined organisation', $data['message']);
 	}
 
+	/**
+	 * Pieter, neither administrator nor owner, joins Gemeente Waterland himself: 403 and no membership.
+	 *
+	 * @spec openspec/specs/tenant-lifecycle/spec.md#scenario-a-user-joins-an-organisation-they-hold-no-right-on
+	 *
+	 * @return void
+	 */
+	public function testAUserWithoutTheRightCannotJoinThemselves(): void {
+		$this->stubAuthedUser('pieter');
+		$waterland = new Organisation();
+		$waterland->setOwner('marieke');
+		$this->organisationMapper->method('findByUuid')->willReturn($waterland);
+		$this->request->method('getParams')->willReturn([]);
+		$this->organisationService->expects($this->never())->method('joinOrganisation');
+
+		$result = $this->controller->join('uuid-waterland');
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $result->getStatus());
+	}//end testAUserWithoutTheRightCannotJoinThemselves()
+
+	/**
+	 * Marieke, the owner, adds Pieter: 200 and the service is asked to make Pieter a member.
+	 *
+	 * @spec openspec/specs/tenant-lifecycle/spec.md#scenario-the-owner-adds-a-member
+	 *
+	 * @return void
+	 */
+	public function testTheOwnerAddsAMember(): void {
+		$this->stubOrganisationOwner('marieke');
+		$this->request->method('getParams')->willReturn(['userId' => 'pieter']);
+		$this->organisationService->expects($this->once())
+			->method('joinOrganisation')
+			->with('uuid-waterland', 'pieter')
+			->willReturn(true);
+
+		$result = $this->controller->join('uuid-waterland');
+
+		$this->assertSame(Http::STATUS_OK, $result->getStatus());
+	}//end testTheOwnerAddsAMember()
+
 	public function testJoinWithUserIdPassesUserIdToService(): void {
 		// Cross-user join: caller must be admin OR org-owner. Use admin here.
 		$user = $this->createMock(IUser::class);
