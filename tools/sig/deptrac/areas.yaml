@@ -1820,6 +1820,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Oas/NlGovMarker[.]php$'
         - type: directory
+          value: 'lib/Service/Oas/NlGovNakedDateTimes[.]php$'
+        - type: directory
           value: 'lib/Service/Oas/NlGovResponseProbe[.]php$'
         - type: directory
           value: 'lib/Service/Oas/NlGovRuleCatalogue[.]php$'

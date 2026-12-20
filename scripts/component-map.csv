@@ -5644,6 +5644,7 @@ Command/ApiConformanceCommand.php,130,Command,Service,Service/Command/ApiConform
 Service/Oas/NlGovConformanceReport.php,200,Service,Service,Service/Oas/NlGovConformanceReport.php,0,,Core
 Service/Oas/NlGovConformanceService.php,110,Service,Service,Service/Oas/NlGovConformanceService.php,0,,Core
 Service/Oas/NlGovResponseProbe.php,380,Service,Service,Service/Oas/NlGovResponseProbe.php,0,,Core
+Service/Oas/NlGovNakedDateTimes.php,,Service,,,,,Core
 Service/Resolver/Exception/ResolverConfigException.php,,Service,,,,,Kernel
 Service/Resolver/Exception/ResolverConfigKey.php,,Service,,,,,Kernel
 Service/Resolver/Exception/UnresolvedValueException.php,,Service,,,,,Kernel

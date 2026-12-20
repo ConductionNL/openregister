@@ -916,6 +916,7 @@ components:
       - ".*/lib/Service/Oas/NlGovErrorRules[.]php"
       - ".*/lib/Service/Oas/NlGovFindings[.]php"
       - ".*/lib/Service/Oas/NlGovMarker[.]php"
+      - ".*/lib/Service/Oas/NlGovNakedDateTimes[.]php"
       - ".*/lib/Service/Oas/NlGovResponseProbe[.]php"
       - ".*/lib/Service/Oas/NlGovRuleCatalogue[.]php"
       - ".*/lib/Service/Oas/OasByKeyPaths[.]php"

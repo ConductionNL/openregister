@@ -270,7 +270,7 @@ class NlGovResponseProbe {
 		return [
 			'/core/version-header' => self::verdict(findings: self::versionFindings(response: $response, path: $path)),
 			'/core/transport/security-headers' => self::verdict(findings: self::securityFindings(response: $response, path: $path)),
-			'/core/date-time/timezone' => self::verdict(findings: self::timezoneFindings(body: (string) $response->getBody(), path: $path)),
+			'/core/date-time/timezone' => self::verdict(findings: (new NlGovNakedDateTimes())->findings(body: (string) $response->getBody(), path: $path)),
 		];
 	}//end checkCollection()
 
@@ -403,50 +403,6 @@ class NlGovResponseProbe {
 
 		return null;
 	}//end securityMessage()
-
-	/**
-	 * Which date-time values in a JSON body carry no time zone offset.
-	 *
-	 * @param string $body The response body.
-	 * @param string $path The path read.
-	 *
-	 * @return list<array{path: string, message: string}>
-	 */
-	private static function timezoneFindings(string $body, string $path): array {
-		$decoded = json_decode($body, true);
-		if (is_array($decoded) === false) {
-			return [];
-		}
-
-		$naked = self::nakedDateTimes(decoded: $decoded);
-		if ($naked === []) {
-			return [];
-		}
-
-		$message = sprintf('%d date-time values carry no time zone offset, for example "%s".', count($naked), $naked[0]);
-		return [['path' => $path, 'message' => $message]];
-	}//end timezoneFindings()
-
-	/**
-	 * The date-time strings anywhere in a decoded body that carry no time zone offset, in document order.
-	 *
-	 * @param array<array-key, mixed> $decoded The decoded body.
-	 *
-	 * @return list<string>
-	 */
-	private static function nakedDateTimes(array $decoded): array {
-		$naked = [];
-		array_walk_recursive(
-			$decoded,
-			static function (mixed $value) use (&$naked): void {
-				if (is_string($value) === true && preg_match('/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?$/', $value) === 1) {
-					$naked[] = $value;
-				}
-			}
-		);
-
-		return $naked;
-	}//end nakedDateTimes()
 
 	/**
 	 * A rule's verdict from its findings.
