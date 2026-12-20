@@ -65,12 +65,8 @@ final class ProcessingReadRecorder {
 			$service->recordRead(object: $object, read: new ProcessingRead(action: $action));
 			$service->flush();
 		} catch (\Throwable $e) {
-			$this->logger->debug(
-				message: '[AVG] processing-log read hook skipped',
-				context: ['exception' => $e->getMessage()]
-			);
+			$this->skipped(what: 'read', error: $e);
 		}
-
 	}//end record()
 
 	/**
@@ -97,12 +93,8 @@ final class ProcessingReadRecorder {
 
 			$service->flush();
 		} catch (\Throwable $e) {
-			$this->logger->debug(
-				message: '[AVG] processing-log list read hook skipped',
-				context: ['exception' => $e->getMessage()]
-			);
+			$this->skipped(what: 'list read', error: $e);
 		}
-
 	}//end recordList()
 
 	/**
@@ -126,16 +118,42 @@ final class ProcessingReadRecorder {
 			$groups[$object->getRegister() . '|' . $object->getSchema()][] = $object;
 		}
 
-		if ($unattributed > 0) {
-			$this->logger->warning(
-				message: '[AVG] list read rows without uuid, register and schema were not processing-logged',
-				context: ['rows' => $unattributed, 'of' => count($objects)]
-			);
-		}
+		$this->reportUnattributed(rows: $unattributed, listed: count($objects));
 
 		return $groups;
-
 	}//end groupedByTable()
+
+	/**
+	 * Log that a registration was skipped because the processing log failed.
+	 *
+	 * @param string     $what  Which read: `read` or `list read`.
+	 * @param \Throwable $error What the log threw.
+	 *
+	 * @return void
+	 */
+	private function skipped(string $what, \Throwable $error): void {
+		$this->logger->debug(
+			message: '[AVG] processing-log '.$what.' hook skipped',
+			context: ['exception' => $error->getMessage()]
+		);
+	}//end skipped()
+
+	/**
+	 * Warn about listed rows that carry no uuid, register and schema, and so were not logged.
+	 *
+	 * @param int $rows   The rows left out.
+	 * @param int $listed The rows listed.
+	 *
+	 * @return void
+	 */
+	private function reportUnattributed(int $rows, int $listed): void {
+		if ($rows > 0) {
+			$this->logger->warning(
+				message: '[AVG] list read rows without uuid, register and schema were not processing-logged',
+				context: ['rows' => $rows, 'of' => $listed]
+			);
+		}
+	}//end reportUnattributed()
 
 	/**
 	 * A listed row as an ObjectEntity, or null when it cannot be attributed.

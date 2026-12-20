@@ -3791,6 +3791,7 @@ components:
       - ".*/lib/Notifications/Controller/Support/NotificationDeliveryWindowControllerServices[.]php"
       - ".*/lib/Notifications/Controller/Support/NotificationGroupPreferencesControllerServices[.]php"
       - ".*/lib/Notifications/Controller/Support/NotificationHistoryControllerServices[.]php"
+      - ".*/lib/Notifications/Controller/Support/NotificationHistoryRequest[.]php"
       - ".*/lib/Notifications/Controller/Support/NotificationPreferencesControllerServices[.]php"
       - ".*/lib/Notifications/Controller/Support/NotificationRequestTrait[.]php"
       - ".*/lib/Notifications/Controller/Support/NotificationSubscriptionsControllerServices[.]php"

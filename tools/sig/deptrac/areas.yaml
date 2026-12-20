@@ -7536,6 +7536,8 @@ deptrac:
         - type: directory
           value: 'lib/Notifications/Controller/Support/NotificationHistoryControllerServices[.]php$'
         - type: directory
+          value: 'lib/Notifications/Controller/Support/NotificationHistoryRequest[.]php$'
+        - type: directory
           value: 'lib/Notifications/Controller/Support/NotificationPreferencesControllerServices[.]php$'
         - type: directory
           value: 'lib/Notifications/Controller/Support/NotificationRequestTrait[.]php$'
