@@ -118,6 +118,7 @@ writes one execution may perform.
 - **GIVEN** the node's declared configuration contract
 - **WHEN** the available operations are listed
 - **THEN** they are exactly `create`, `update`, `upsert` and `delete`
+- @e2e exclude flow node behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeScenarioTest::testTheOperationEnumIsExactlyFourValues
 
 ### Requirement: The write executes as the flow run's owner (REQ-OWN-003)
 
@@ -165,6 +166,7 @@ exists to centralise.
 - **WHEN** the step executes
 - **THEN** the step fails with the same permission error the API would return
 - **AND** no object is created
+- @e2e exclude flow node behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeScenarioTest::testACreateTheOwnerMayNotPerformFailsWithTheServicesPermissionError
 
 #### Scenario: Multitenancy is not bypassed
 
@@ -174,6 +176,7 @@ exists to centralise.
 - **WHEN** the step executes
 - **THEN** the match does not resolve and the step fails
 - **AND** organisation B's object is unchanged
+- @e2e exclude flow node behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeScenarioTest::testAnObjectOfAnotherOrganisationIsNotMatchedAndStaysUnchanged
 
 ### Requirement: A run without a resolvable owner fails closed (REQ-OWN-004)
 
@@ -255,6 +258,7 @@ next caller inherits it rather than re-deriving it.
 - **GIVEN** a step configuration with no `replace` key
 - **WHEN** the step executes an update
 - **THEN** the write goes through `patchObject()`
+- @e2e exclude flow node behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeTest::testAnUpdateGoesThroughPatchObjectSoUnmappedFieldsSurvive
 
 ### Requirement: Field values are templated from the item (REQ-OWN-006)
 
@@ -324,6 +328,7 @@ unchanged.
 - **WHEN** the step executes
 - **THEN** the output item's `json` contains the saved object's `uuid` and its
   saved data
+- @e2e exclude flow node behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeTest::testEachItemProducesOneAttributedCreate
 
 #### Scenario: A delete reports what it removed
 
@@ -347,6 +352,7 @@ unchanged.
 - **WHEN** the step executes
 - **THEN** each output item's `pairedItem` names the index of the input item it
   came from
+- @e2e exclude flow node behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeTest::testEachItemProducesOneAttributedCreate
 
 ### Requirement: A failed write is an explicit error, never a silent empty item (REQ-OWN-008)
 
@@ -453,6 +459,7 @@ ConductionNL/openregister#1638 already cost this codebase once.
 - **WHEN** the step executes
 - **THEN** the step fails with an error naming the unresolvable register
 - **AND** no item is silently dropped
+- @e2e exclude flow node behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeResolutionBehaviourTest::testAnUnresolvableRegisterIsNamedAndChainsTheCause
 
 #### Scenario: A schema outside the owner's organisation fails the step
 
@@ -467,6 +474,7 @@ ConductionNL/openregister#1638 already cost this codebase once.
 - **WHEN** the step executes
 - **THEN** the match does not resolve within the configured scope
 - **AND** the object in the other scope is untouched
+- @e2e exclude flow node behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeScenarioTest::testADeleteLooksOnlyInsideTheConfiguredRegisterAndSchema
 
 ### Requirement: Written payloads follow the normal schema validation rules (REQ-OWN-011)
 
@@ -578,6 +586,7 @@ saves do.
 - **WHEN** the flow is saved
 - **THEN** saving is refused with an error naming the missing match
 - **AND** there is no configuration shape that deletes without a match
+- @e2e exclude flow node behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeScenarioTest::testADeleteWithNoMatchBlockIsRefusedNamingTheMatch and phpunit:Service\Flow\Nodes\ObjectWriteNodeTest::testAnUnusableConfigurationIsRefused
 
 #### Scenario: An ambiguous delete match fails rather than choosing
 
@@ -601,6 +610,7 @@ saves do.
 - **GIVEN** the same step with `onNoMatch: skip`
 - **WHEN** the step executes
 - **THEN** the step succeeds, removes nothing, and emits `deleted: false`
+- @e2e exclude flow node behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeTest::testASkippedDeleteIsDistinguishableFromAPerformedOne
 
 #### Scenario: Delete without the acknowledgement is refused at save time
 
@@ -608,6 +618,7 @@ saves do.
   `confirmDelete` key
 - **WHEN** the flow is saved
 - **THEN** saving is refused with an error naming `confirmDelete`
+- @e2e exclude flow node behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeScenarioTest::testADeleteWithoutConfirmDeleteIsRefusedNamingIt
 
 #### Scenario: A non-boolean acknowledgement does not count
 
@@ -615,6 +626,7 @@ saves do.
 - **WHEN** the flow is saved
 - **THEN** saving is refused, because the acknowledgement must be boolean
   `true`
+- @e2e exclude flow node behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeTest::testAnUnusableConfigurationIsRefused
 
 #### Scenario: Delete honours RBAC against the run owner
 
@@ -623,6 +635,7 @@ saves do.
 - **WHEN** the step executes
 - **THEN** the step fails with the same permission error the API would return
 - **AND** the object still exists
+- @e2e exclude flow node behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeScenarioTest::testADeleteTheOwnerMayNotPerformFailsAndRemovesNothing
 
 #### Scenario: Delete is soft-delete and is audited
 
@@ -630,6 +643,7 @@ saves do.
 - **WHEN** the object is inspected after the run
 - **THEN** it is soft-deleted rather than physically removed
 - **AND** an audit trail entry records the run owner as the actor
+- @e2e exclude flow node behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeTest::testADeleteIsSoftUnlessTheAuthorSaysOtherwise and phpunit:Service\Flow\Nodes\ObjectWriteNodeTest::testADeleteRemovesExactlyTheMatchedObjectThroughTheOrdinaryPath
 
 #### Scenario: An append-only schema refuses the delete
 
@@ -645,6 +659,7 @@ saves do.
   `_retentionSweep: true`
 - **WHEN** the step executes
 - **THEN** neither key has any effect and the delete remains a soft-delete
+- @e2e exclude flow node behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeScenarioTest::testHardDeleteAndRetentionSweepKeysLeaveTheDeleteSoft
 
 ### Requirement: ObjectService gains a real PATCH-semantic write method (REQ-OWN-013)
 
@@ -827,6 +842,7 @@ emits expressly so a following write or delete can name the row.
 - **THEN** the lookup SHALL filter on `@self.uuid`
 - **AND** the delete SHALL remove exactly that object
 - **AND** it SHALL NOT silently match nothing while the run reports completed
+- @e2e exclude flow node behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\ObjectWriteNodeMetadataMatchTest::testTheUuidEmittedByAReadIsUsableByTheFollowingWrite
 
 #### Scenario: A schema property shadows a metadata field of the same name
 
@@ -858,6 +874,7 @@ emits expressly so a following write or delete can name the row.
 - **GIVEN** a match with one pair on `sourceId`
 - **WHEN** the step executes
 - **THEN** the match resolves on that property alone
+- @e2e exclude flow node behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeTest::testAnUpdateGoesThroughPatchObjectSoUnmappedFieldsSurvive
 
 #### Scenario: Pairs are ANDed, not ORed
 
@@ -879,6 +896,7 @@ emits expressly so a following write or delete can name the row.
 - **GIVEN** an object satisfying every pair but owned by another organisation
 - **WHEN** the step executes as the run owner
 - **THEN** it is not treated as a match
+- @e2e exclude flow node behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeScenarioTest::testAnObjectOfAnotherOrganisationIsNotMatchedAndStaysUnchanged
 
 ### Requirement: A step execution may not exceed its write cap (REQ-OWN-015)
 
@@ -939,6 +957,7 @@ write amplifier bounded only by the size of someone else's API.
 - **WHEN** the step executes
 - **THEN** it does not return a successful item list covering only the first
   ten items
+- @e2e exclude flow node behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeTest::testTheCapIsNeverSilentlyTruncatedIntoASuccessfulItemList
 
 #### Scenario: Exceeding the cap honours onError
 
@@ -983,9 +1002,11 @@ wrap any part of its work in it (REQ-OWN-004).
 - **GIVEN** a configuration containing `_rbac: false`
 - **WHEN** the step executes
 - **THEN** RBAC is still enforced against the run owner
+- @e2e exclude flow node behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeTest::testBypassKeysInTheConfigurationAreNeverForwarded
 
 #### Scenario: A silent key does not suppress the audit trail
 
 - **GIVEN** a configuration containing `silent: true`
 - **WHEN** the step executes
 - **THEN** the audit trail entry is still written
+- @e2e exclude flow node behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeTest::testBypassKeysInTheConfigurationAreNeverForwarded
