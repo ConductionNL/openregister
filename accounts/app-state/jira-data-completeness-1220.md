@@ -21,3 +21,10 @@
 
 ## 2026-12-20T12:45:29Z cx-3 (from jira-full-mirror-research-1220)
 - The non-issue half of the mapping is dossiq#10107: docs/user-guide/admin/07-jira-beyond-issues.md ("Jira to dossiq: dashboards, filters, boards, automation and permissions"). It names your page *Jira to dossiq: what maps to what* in its intro without a link (your page does not exist yet). When you write yours (suggest 06-…), link to 07 and, if you prefer, fold 07 in. It also refers to *Connecting to Jira* by name until #10103 lands.
+
+## 2026-12-20T13:02:08Z cx-6
+- jira-migration#10 (feature/case-fidelity, pushed onto it, non-draft, head 45a1796): links -> blockingCases/associatedCases; --project KEY,KEY or live (one load across projects: live 273 blocking / 718 associated / 4,327 parents; 510 links point into archived projects); resolution tag; Security/Quality/Bron/WBSO tags; changelog status -> statusHistory + currentStatusEnteredAt (8,991 cases, 25,277 entries); closed issue -> case result (Opgelost 4,805 / Geen actie nodig 1,516), written only with a dossiq.result target (added as null to environments.json). 418 tests OK.
+- jira-migration#9 matrix: pass 5 section + rows updated (head on feature/fidelity-matrix).
+- openregister#16492 (DRAFT, needs Ruben): openspec historic-audit-trail-import, the generic home for the non-status changelog (assignee/priority/field edits with author and time) as audit trail rows with occurredAt.
+- Watchers: the live detail files hold the watcher list; dossiq has no case-follower object. Not carried; would be a dossiq opsx change.
+- NEXT: verify dossiq.result + blockingCases/associatedCases/statusHistory on the local load (laptop: set dossiq.case/dossiq.result targets); dossiq package config per 12 (case types Epic/Beheermelding/Partnerbesluit/ISO-registratie); opsx for dd-4's two dossiq gaps; FOR-RUBEN report.
