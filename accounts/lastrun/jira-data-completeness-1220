@@ -1,1 +1,1 @@
-2026-12-20T13:34:10Z dd-1 dossiq#10108 +4 case types (Epic/Beheermelding/Partnerbesluit/ISO) +palette +docs fix; jira-migration#10 routing by issue type, watchers as follows (12,067), light sub-tasks as case tasks (362); #9 matrix pass 6
+2026-12-20T15:45:53Z dd-5 #8->#14, #11->#15 (feature/* heads), dossiq#10114 docs cross-links; waits on merges + #16492 + local load
