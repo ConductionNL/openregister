@@ -282,3 +282,7 @@
 - Left (3+ params, private units): CopilotService (plan, planWithinContext 5, runPlanAttempt 4, runTextToTextTask is a pure passthrough to CopilotTextTask::run but two tests reflect on it, discard 5, execute 5), AutomationCompilerService (applyFlow, assertMatrix, applyLifecycleActions, applySchedules, mergeScheduleEntries, applyApprovalChain, withInbound 4), ApplicationsController (20 units), GitHubCatalogService::fetchTopic 4 / fetchFileContents (public).
 ## 2026-12-20T21:53:16Z cb-7 (opus) stream-dedup-1220
 - #2527 was dirty: both lanes had linked the same scenarios and written FormJourneyAuthorTest's 'form changed' test twice. Merged the base in and kept the base's side in every conflict. It still adds ConditionActionRuleScenariosTest, a WalkthroughDesigner case and nlParityRefusal; clean now (tests not run locally, no composer). Not checked yet: refactoring isApplicationVersion x3 / uuidOf x3; 17 combinable @e2e pairs on test-coverage.
+
+## 2026-12-20T22:46:58Z cb-3 (sonnet) app-buildiq run, short
+- Goal 1: main a6cd0365 green (CI, Release, Exporter E2E, Container image). #2519 #2520 #2524 #2526 #2527 #2528 are closed/merged into their feature/* branches; no CONFLICTING lane PR. Open: #2525 draft promotion feature/test-coverage -> main, #2482 fix-main-green (Dec 16), dependabot PRs untouched. No code change this run.
+- Setup note: add_repo(push) then plain clone of ConductionNL/buildiq works (~seconds, depth 1).
