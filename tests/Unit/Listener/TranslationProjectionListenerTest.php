@@ -90,6 +90,9 @@ class TranslationProjectionListenerTest extends TestCase {
 		$this->makeListener()->handle(new ObjectUpdatedEvent($object, $object));
 	}
 
+	/**
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-purge-on-deletion
+	 */
 	public function testDeleteEventPurgesInline(): void {
 		$object = $this->fixtureObject();
 

@@ -566,23 +566,27 @@ Properties that use `$ref` to reference other objects SHALL NOT be translatable 
 - **WHEN** the controller builds the query
 - **THEN** the effective limit MUST be clamped to 1000 before calling `TranslationStatusService::search()`
 - **AND** the response MUST be `{results, count}`
+- @e2e exclude an API with no screen of its own; asserted by phpunit:Controller\TranslationControllerA24GoldenTest::testSearchPassesFiltersAndClampsTheLimit
 
 #### Scenario: Per-object slots with completeness
 - **GIVEN** an object with translation slots and a resolvable `schema` ref
 - **WHEN** `showByObject` is called with that `schema`
 - **THEN** the response MUST include `translations` (serialized slots) and a non-empty `completeness` block
 - **AND** when `schema` is omitted or unresolvable, `completeness` MUST be empty and the call MUST still succeed
+- @e2e exclude an API with no screen of its own; asserted by phpunit:Controller\TranslationControllerA24GoldenTest::testShowByObject
 
 #### Scenario: Status promotion validates input
 - **GIVEN** a `setStatus` request with no `status`
 - **THEN** the response MUST be HTTP 400 with `{error: "status is required"}`
 - **AND** an `InvalidArgumentException` from the service MUST also map to HTTP 400 with the exception message
+- @e2e exclude an API with no screen of its own; asserted by phpunit:Controller\TranslationControllerA24GoldenTest::testSetStatus
 
 #### Scenario: Bulk translate requires from and to and an existing object
 - **GIVEN** a `bulkTranslate` request missing `from` or `to`
 - **THEN** the response MUST be HTTP 400 with `{error: "from and to are required"}`
 - **AND** a request for a non-existent object uuid MUST return HTTP 404 with `{error: "object not found", uuid}`
 - **AND** a valid request MUST return `{uuid, from, to, translated, skipped}`
+- @e2e exclude an API with no screen of its own; asserted by phpunit:Controller\TranslationControllerA24GoldenTest::testBulkTranslate
 
 ### Requirement: The system MUST project translatable content into the sidecar on object lifecycle events @e2e exclude backend lifecycle projection (create/update/transition/delete listeners) — covered by PHPUnit
 
@@ -608,6 +612,7 @@ The system MUST keep the `openregister_translations` sidecar in sync with transl
 - **GIVEN** an `ObjectDeletedEvent` carrying an `ObjectEntity`
 - **WHEN** `handle()` processes it
 - **THEN** it MUST call `TranslationProjectionService::purge($object)` to remove the object's sidecar translation rows
+- @e2e exclude a lifecycle listener with no screen of its own; asserted by phpunit:Listener\TranslationProjectionListenerTest::testDeleteEventPurgesInline
 
 #### Scenario: Non-ObjectEntity payload is ignored
 - **GIVEN** a lifecycle event whose payload is not an `ObjectEntity`
@@ -701,6 +706,7 @@ The authoritative store for translatable property values MUST remain the languag
 - **WHEN** `translateObject()` runs
 - **THEN** it MUST call `provider->translate()`, record the result in the returned `translated` map, and immediately upsert the sidecar slot with status `Translation::STATUS_MACHINE_TRANSLATED` and translator `provider:{identifier}`
 - **AND** a property whose target slot is already non-empty MUST be skipped with reason `target-slot-already-filled`
+- @e2e exclude a service result with no screen of its own; asserted by phpunit:Service\BulkTranslationServiceTranslateObjectGoldenTest::testTranslateObjectGolden (case 'all properties nl to en')
 
 #### Scenario: No-op and skip conditions
 
@@ -709,6 +715,7 @@ The authoritative store for translatable property values MUST remain the languag
 - **THEN** it MUST return an empty `translated` map with a `_global` skip reason
 - **AND** a property with no usable source value MUST be skipped with reason `no-source-value`
 - **AND** a provider that throws or returns an empty string MUST be skipped (`provider-error: ...` / `provider-returned-empty`) without aborting the remaining properties
+- @e2e exclude a service result with no screen of its own; asserted by phpunit:Service\BulkTranslationServiceTranslateObjectGoldenTest::testTranslateObjectGolden (cases 'same language', 'no translatable properties' and 'schema not resolvable')
 
 #### Scenario: Provider strategy contract
 
