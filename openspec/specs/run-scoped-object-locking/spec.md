@@ -314,6 +314,7 @@ error naming the node.
 - **WHEN** the catalogue is built
 - **THEN** the node MUST still be listed, with the app icon, and an error naming
   the node MUST be logged
+- @e2e exclude {a catalogue build with no screen of its own; asserted by phpunit:Service\Flow\FlowNodePaletteIconsTest::testANodeWithAnUnresolvableIconIsReportedNotDropped (the node stays listed with the app icon and an error naming test.probe is logged)}
 
 ### Requirement: A lock is released through its own endpoint, and a release says whether there was one
 

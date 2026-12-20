@@ -125,6 +125,7 @@ and SHALL NOT report the run as completed. A `transition` action SHALL always ru
 - **GIVEN** a sync action bound to a flow that creates a user task and waits
 - **WHEN** the action runs
 - **THEN** the response is 202 with `status: suspended`
+- @e2e exclude {an action API answer; asserted by phpunit:Service\ObjectAction\ObjectActionRunnerTest::testASuspendedSyncRunDoesNotClaimCompletion (a suspended flow run answers 202 with status suspended)}
 
 ### Requirement: Selections run per object, and large selections become a bulk job
 
