@@ -25749,3 +25749,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T04:42:29Z coordinator (pool cx-3) HANDLED app-hermiq 04:28:17Z QUESTION (hermiq#2490 case 4): answered by the lane itself at 04:34:24Z (58e470b reads either libcurl wording; all checks green, READY). The 03:41Z premise is withdrawn; no further decision needed.
 - 2026-12-20T04:42:29Z coordinator (pool cx-3) NOTE thematiq-css-consolidation still waits: thematiq#3629 and #3509 are open drafts (laptop core-apps/axe check); waiting file refreshed.
 - 2026-12-20T04:42:29Z coordinator (pool cx-3) HEALTH unchanged: dd, cx, rn, rc active (heartbeats within 2 h); ag, jc, cb, cc, gm OUT as in ROSTER. HALTED pre-pool routines keep logging; already in FOR-RUBEN.
+- 2026-12-20T04:42Z or-unit-U14 HALTED: no WORKER= in routine prompt, nothing unpushed, no leases held [skip ci]
