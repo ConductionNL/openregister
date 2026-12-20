@@ -2159,6 +2159,7 @@ Loading an encrypted set SHALL ask for the same passphrase or export key, SHALL 
 - **GIVEN** an encrypted set whose last 64 KiB were cut off in transfer
 - **WHEN** an administrator loads it with the right passphrase
 - **THEN** the load is refused and nothing is written
+- @e2e exclude a property of the encrypted-set reader every load goes through; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Exchange\EncryptedSetRoundTripTest::testAMissingFinalChunkIsRefused and phpunit:OCA\OpenRegister\Tests\Unit\Service\Exchange\EncryptedSetRoundTripTest::testVerifyingWritesNothingAndRefusesBeforeAnyWrite
 
 ### Requirement: Export keys are kept in the credential broker
 
@@ -2187,6 +2188,7 @@ In an encrypted set, a property flagged for field-level encryption SHALL be writ
 - **GIVEN** the same schema
 - **WHEN** an administrator exports without encryption
 - **THEN** the set holds no `bsn` value and its manifest lists `persoon.bsn` as omitted because it is encrypted at rest
+- @e2e exclude the content of an export set, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Exchange\EncryptedSerialisationTest::testAPlainSetLeavesFieldEncryptedValuesOutAndListsThem
 
 ### Requirement: The copy before a destruction can be required to be encrypted
 
@@ -2197,6 +2199,7 @@ The archival setting `destructionCopyEncryption` SHALL accept `off`, `when-key` 
 - **GIVEN** `destructionCopyEncryption` set to `required` and no export key for the organisation
 - **WHEN** an approved destruction list is carried out
 - **THEN** no record is destroyed and the report says the copy could not be encrypted because no export key exists
+- @e2e exclude a background destruction run with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\BackgroundJob\DestructionListRunBehaviourTest::testRequiredEncryptionWithoutAKeyDestroysNothingAndTheReportNamesTheKey
 
 ### Requirement: The whole-base import screen follows its board (REQ-WBB-001)
 
@@ -2278,12 +2281,14 @@ When `config.php` holds `openregister.seed_directory`, OpenRegister SHALL import
 - **GIVEN** the seeded instance above
 - **WHEN** the job runs again with the directory unchanged, and again after one object's title changed
 - **THEN** the first run imports nothing and the second updates exactly one object
+- @e2e exclude a background seed job with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Configuration\SeedDirectoryImporterTest::testASecondRunUpdatesOrSkips
 
 #### Scenario: a symlink out of the directory is refused
 
 - **GIVEN** `/seed/99-secrets.json` linking to `/etc/passwd`
 - **WHEN** the seed runs
 - **THEN** that file is refused and named, and the others import
+- @e2e exclude a background seed job with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Configuration\SeedDirectoryImporterTest::testASymlinkOutsideTheDirectoryIsRefused
 
 ### Requirement: Every seed run reports what it did, and a partial run says it is partial (REQ-SMD-002)
 
