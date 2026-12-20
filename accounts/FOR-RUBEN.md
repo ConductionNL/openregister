@@ -247,3 +247,4 @@ Proposed build lanes (coordinator queues them):
 9. Watch the log for "Could not refresh Google OAuth token" to see who has not re-linked; remind them.
 10. When quiet, ask the hosting party (dashkube) to remove cloud.conduction.nl's redirect URI from their client.
 - 2026-12-20T13:39:18Z pre-pool routine 'cloud unit lane U09 size-other :38 (opus)' trig_01YDJe53VtqZJBvSQukEPSLh (reine, :38) still fires hourly and only logs HALTED. Pause it on its account to save tokens; nothing waits on it. [skip ci]
+- 2026-12-20T14:30:14Z pre-pool routines for lanes integriq-d1 and or-unit-U08 still fire hourly and only log HALTED (integriq-d1 77 times in the queue). Pause them on their accounts to save tokens; nothing waits on them. cov-unit-n2 (line above, 19 Dec) still fires too.
