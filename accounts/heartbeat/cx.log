@@ -1960,3 +1960,4 @@
 2026-12-20T06:26:02Z cx-1 start
 2026-12-20T06:33:06Z cx-2 start
 2026-12-20T06:33:45Z cx-2 end perf-opencatalogi items 0/4 PR none (waits #3804)
+2026-12-20T06:33:55Z cx-7 end app-portaliq green:yes scenarios:no change perf:0 sig:7 units (dup windows 815->733)
