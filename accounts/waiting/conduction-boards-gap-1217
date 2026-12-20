@@ -1,1 +1,1 @@
-2026-12-20T17:05:06Z still waits on pipelinq#5427/portaliq#4586 merges and a demo image rebuild; dd-4 (pool session scoped to openregister + .github) cannot read pipelinq/portaliq to re-check
+2026-12-20T19:37:52Z waits on nextcloud-vue#3631 + thematiq#3660 merge and a nextcloud-vue release, then dossiq cases config.eyebrow; portaliq#4586 (env-portal-match owns portal boards)
