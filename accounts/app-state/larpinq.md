@@ -220,3 +220,8 @@
 ## 2026-12-20T09:41:18Z rn-2 (sonnet)
 - Goal 1: promotion larpinq#1408 (feature/refactoring -> main) was CONFLICTING in lib/Service/DocuDeskPdfRenderer.php (main's template-category listTemplates/inCategory vs the refactoring templateRows split). Merged main into feature/refactoring (4a55aa78), kept both sides; php -l clean, no vendor so unit tests not run: CI on #1408 decides. All other open PRs clean; main 02eb3eda green.
 - NEXT: goals 2-4 as in the cx-3 notes above (gate-19 list, RegistrationService collaborator).
+
+## 2026-12-20T10:10:04Z rc-6 (sonnet, short run)
+- Goal 1: main 02eb3eda green (37 success); #1412 #1406 #1405 #1402 clean, #1408 blocked on checks, none conflicting.
+- Goal 4: 1 commit on larpinq#1403 (head after push): RegistrationService player move (acceptedCharacter) moved into RegistrationPlaces::playerMove, + direct test (mutation killed). Unit 1574 OK, phpcs/phpmd clean. RegistrationService is one method and one private helper lighter, so the class-complexity limit has room for the next extraction.
+- Setup: composer-local route took ~9 min. Next: goals 2-4 per earlier notes.

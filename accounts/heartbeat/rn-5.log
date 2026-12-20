@@ -48,3 +48,7 @@
 2026-12-20T07:14:30Z rn-5 end app-thematiq green:yes scenarios:875->832 perf:0 sig:0
 - 2026-12-20T07:14:30Z rn-5 run-end 15m reason:context-full lanes:app-thematiq
 2026-12-20T08:00:34Z rn-5 start
+2026-12-20T10:00:26Z rn-5 start
+2026-12-20T10:00:59Z rn-5 end perf-filinq no open item
+2026-12-20T10:22:38Z rn-5 end app-buildiq green:yes scenarios:none perf:0 sig:35 units
+- 2026-12-20T10:22:38Z rn-5 run-end 22m reason:context-full lanes:perf-filinq,app-buildiq

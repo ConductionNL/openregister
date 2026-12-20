@@ -224,3 +224,8 @@
 - TRAP: prettier --write on tests/block-notes.spec.mjs or tests/mijn-home.spec.mjs reformats hundreds of lines (they are not prettier-formatted; the format script only checks js/ts/vue/css). Do not run it on existing .mjs specs.
 - Left on purpose: admin dialogs' Cancel/confirm footer (reason-dialogs pins components keys exactly), FieldShell help+error twice (a multi-root child would lose '.pq-field-shell .utrecht-form-field-description' scoped CSS), ContributionPage messages SlotHost x2 (case-messages pins).
 - Next for goal 4: BrandHeader OrganisationChip/HeaderTools blocks (two layouts), HeaderTools who/name spans x2, IntakeFormBlock svg icons x3 and address lookup x2, PortalCaseTypes/PortalHomePage load (pinned), traffic widgets' table heads.
+
+## 2026-12-20T10:12:30Z cx-4 (env-portal-match-1220)
+- #4766 MERGED: links to the in-page account way lead to the portal's own sign-in page (src/site/lib/wayLink.js, route.inPage set in authApi modeRoute).
+- #4767 READY: portal-own password reset (POST /portal/api/identity/password-reset, PasswordResetRequestJob, ObjectAccountService::reset). The sign-in card keys reaching the site are whitelisted in PortalSignInText::modeLabels.
+- Branch feature/fix-portal-empty-states (no PR yet, ready to open non-draft): calm empty sentence in CollectionTable + overview block empty/empties.

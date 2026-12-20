@@ -1,1 +1,1 @@
-2026-12-20T07:28:24Z cx-7 filinq#2968 +5 scenarios (239->234), unit 9910 green
+2026-12-20T09:53:18Z dd-2 app-filinq: #2968 checker 234->219 (5 unit/vitest + 10 Playwright scenarios, all run live), fix PR #2974 print-preview empty iframe
