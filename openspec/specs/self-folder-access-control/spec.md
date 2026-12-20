@@ -39,6 +39,7 @@ The implementation MUST resolve "self" — the actor whose access governs the bi
 - **WHEN** `createObjectFolderById()` runs
 - **THEN** `FolderAccessDeniedException` is thrown
 - **AND** no folder is auto-created
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\File\FolderManagementHandlerAccessControlTest::testNoActingUserDenies
 
 ### Requirement: `@self.folder` writes require read access to the target folder
 

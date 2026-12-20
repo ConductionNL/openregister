@@ -75,6 +75,7 @@ is owned by the leaf; OpenRegister owns persistence + the render contract.
 - **WHEN** `AnalyticsSeriesService::register('sla-breaches', labels, datasets, ...)` is called
 - **THEN** the series MUST be persisted under `sla-breaches`
 - **AND** a page widget `analytics-series:sla-breaches` of type `chart` MUST be registered
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\AnalyticsSeriesServiceTest::testRegisterPersistsAndDeclaresWidget
 
 #### Scenario: Invalid visibility or chart type is rejected
 - **GIVEN** an authenticated user

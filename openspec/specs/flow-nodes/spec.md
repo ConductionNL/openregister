@@ -207,6 +207,7 @@ the flow is saved (REQ-FN-007).
 - **AND** a step setting `stages.{{stage}}.status`
 - **WHEN** the step runs
 - **THEN** the item fails rather than writing to an empty field name
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\SetFieldsNodeTemplatedPathTest::testASegmentThatResolvesToNothingIsRefused
 
 #### Scenario: An empty field path is refused when the flow is saved
 

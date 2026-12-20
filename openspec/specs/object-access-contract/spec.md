@@ -122,3 +122,4 @@ cannot drift from what the read path does.
 - **GIVEN** an object an ordinary user may not read
 - **WHEN** the app asks whether that user may read it, and then reads it as that user
 - **THEN** the answer is no and the read is refused
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Rbac\ObjectAccessContractTest::testTheAnswerAnAppAsksForAgreesWithTheEnforcement

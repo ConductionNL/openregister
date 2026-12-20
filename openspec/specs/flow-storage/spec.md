@@ -144,6 +144,7 @@ correctly has no last run.
 
 - **WHEN** a run is created but has not reached a terminal state
 - **THEN** the flow's last-run fields still describe the previous run, if any
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowRunServiceLastRunTest::testANonTerminalRunDoesNotOverwriteTheLastRun
 
 #### Scenario: A flow that has never run reports no last run
 

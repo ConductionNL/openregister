@@ -90,6 +90,7 @@ task. An unperformable ask parked in a suspended run buries the mistake.
 - **WHEN** the node fires with items
 - **THEN** the firing MUST fail with an error naming the role
 - **AND** no task MUST be created
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\Nodes\PortalTaskNodeTest::testACaseWithNoPartyForTheRoleFailsTheFiringAndCreatesNothing
 
 #### Scenario: Editing the case does not move an open ask
 

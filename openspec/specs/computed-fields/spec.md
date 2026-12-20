@@ -1498,6 +1498,7 @@ refused while another migration of the same sequence is running.
 - **GIVEN** a reserved value
 - **WHEN** the sequence would reach it
 - **THEN** it is skipped and the next value is issued
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Listener\GeneratedIdentifierReservedTest::testReservedValuesAreSkipped
 
 #### Scenario: an old zaaknummer in a brief still finds the case
 @e2e exclude a lookup by foreign identifier after a background renumbering job; no screen offers either

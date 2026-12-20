@@ -107,3 +107,4 @@ has this run written* — and an object may appear in either, both, or neither.
 - **WHEN** both reads are made
 - **THEN** the declared subjects MUST include the case
 - **AND** the audit-derived objects MUST NOT
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\FlowRunSubjectsReadTest::testAnObjectReadButNeverWrittenAppearsInOneListAndNotTheOther

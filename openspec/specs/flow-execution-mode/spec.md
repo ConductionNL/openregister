@@ -19,6 +19,7 @@ carries it without a second mechanism.
 - **WHEN** a flow with no `executionMode` property is triggered
 - **THEN** the run is queued
 - **AND** the triggering call returns without executing it
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowTriggerExecutionModeTest::testAFlowWithoutAModeIsOnlyQueued
 
 #### Scenario: An invalid execution mode falls back to async
 

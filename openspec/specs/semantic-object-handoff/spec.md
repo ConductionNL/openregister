@@ -51,6 +51,7 @@ reference), or `provenance` (engine-filled source pointer), an optional
 
 - **WHEN** a handoff entry declares `onSuccess.set` for a property the source schema does not define
 - **THEN** schema-save validation SHALL reject the schema with a `handoff-bad-success-update` error
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Handoff\HandoffAnnotationValidatorTest::testOnSuccessUnknownPropertyIsRejected
 
 ### Requirement: Kind contract binding on the implementing schema
 

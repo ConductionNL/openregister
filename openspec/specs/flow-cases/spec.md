@@ -560,6 +560,7 @@ because an ensure dispatches no transition event.
 - **GIVEN** an active item with an armed timer
 - **WHEN** the item is completed
 - **THEN** its timer MUST be cancelled
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\Timer\FlowTimerServiceTest::testCompletingTheWorkCancelsBothTimersAndRaisesNothing
 
 
 ### Requirement: In-process callers act as a named app
@@ -608,6 +609,7 @@ refused as unattributed.
 - **GIVEN** the controllers of the app
 - **WHEN** they are searched for the system verbs
 - **THEN** none MUST reference them
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Case\CaseSystemVerbsUnroutedTest::testNoControllerReachesASystemVerb
 
 
 ### Requirement: Plan items can be ensured convergently with their recorded states

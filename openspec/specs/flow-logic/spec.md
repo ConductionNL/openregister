@@ -35,6 +35,7 @@ default regardless of declaration order.
 - **WHEN** the condition does not hold
 - **THEN** the unconditioned edge is taken
 - **AND** when it does hold, the conditioned edge is taken instead
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowLogicTest::testAnUnconditionedEdgeIsTheDefault
 
 ### Requirement: A dead-end choice ends the run (REQ-FL-003)
 

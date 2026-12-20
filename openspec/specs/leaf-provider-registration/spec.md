@@ -165,6 +165,7 @@ whose providing app is disabled or unresolvable SHALL NOT be reported for this r
 - **GIVEN** a render-surface leaf whose providing app is disabled
 - **WHEN** it is contributed
 - **THEN** it registers and is reported unusable
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Integration\LeafRegistryTest::testLeafWithDisabledRequiredAppReportsUnusable
 
 ### Requirement: A leaf descriptor takes the flat named arguments the apps are written against (REQ-LPR-022)
 

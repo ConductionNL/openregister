@@ -679,6 +679,7 @@ no alias (standard protocol paths and already versioned paths).
 - **GIVEN** any page or capabilities request
 - **WHEN** the client reads `openregister.platform`
 - **THEN** it SHALL find `apiPath: "/api/v1"`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Capabilities\PlatformCapabilityTest::testTheVersionedApiPrefixIsPublished
 
 #### Scenario: an OpenRegister page calls no deprecated path
 

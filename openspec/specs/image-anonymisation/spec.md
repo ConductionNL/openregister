@@ -100,6 +100,7 @@ Detection SHALL hand every installed detector the image of each PDF page that ho
 - **GIVEN** a PDF page image written as `/ColorSpace 7 0 R`, object 7 holding `[/ICCBased 6 0 R]` (as PyMuPDF and many other producers write it)
 - **WHEN** its page images are read and a region on it is burned
 - **THEN** the colour space is read through object 7, the page image reaches the detectors and the region is burned; a reference to a missing object is still refused
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\File\PdfImageBurnerTest::testAnIndirectIccColourSpaceIsReadThroughItsObject
 
 #### Scenario: a JPEG wrapped in ASCII85 is read
 

@@ -29,6 +29,7 @@ The system SHALL automatically populate TMLO metadata when an object is created 
 
 - **WHEN** an object is created with `tmlo.bewaarTermijn = "P7Y"` and no archiefactiedatum
 - **THEN** the `archiefactiedatum` SHALL be calculated as creation date + 7 years
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\TmloServiceTest::testPopulateDefaultsCalculatesArchiefactiedatum
 
 #### Scenario: Explicit TMLO values override defaults
 @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
