@@ -164,9 +164,9 @@ final class ScheduledFilterOperands {
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	private function validateScalarOperand(array $spec, ScheduledFilterPosition $position): array {
-		$operator   = (string) $spec['operator'];
-		$operandKey = ScheduledFilterGrammar::operandKey($operator);
-		$operand    = $spec[$operandKey];
+		// Membership operators are checked first, so a scalar operator's operand is always under `value`.
+		$operator = (string) $spec['operator'];
+		$operand  = $spec['value'];
 		if (is_array($operand) === false) {
 			return [];
 		}
@@ -174,7 +174,7 @@ final class ScheduledFilterOperands {
 		$diagnosis = sprintf(' uses operator "%s" and therefore requires a scalar "value"; got an array.', $operator);
 		return $this->failed(
 			position: $position,
-			finding: ['code' => 'notification-scheduled-bad-filter-value', 'suffix' => '.'.$operandKey, 'value' => $operand, 'diagnosis' => $diagnosis]
+			finding: ['code' => 'notification-scheduled-bad-filter-value', 'suffix' => '.value', 'value' => $operand, 'diagnosis' => $diagnosis]
 		);
 
 	}//end validateScalarOperand()
