@@ -67,3 +67,4 @@
 2026-12-20T14:54:14Z rn-4 start
 2026-12-20T14:56:13Z rn-4 end app-openregister green:n/a scenarios:covered +1 perf:0 sig:0
 - 2026-12-20T14:56:13Z rn-4 run-end 3m reason:other: sandbox clock stalled (14:54->14:56Z), openregister fuzzy-match coverage pool exhausted (1 usable of 5), 1 scenario linked on #16469; next owner writes new tests per app-state lanes:app-openregister
+2026-12-20T15:53:50Z rn-4 start

@@ -52,3 +52,12 @@
 2026-12-20T15:28:44Z cx-5 end or-phpmd-coupling CouplingBetweenObjects: -15 on #16493 (15 classes 13->12)
 - 2026-12-20T15:28:53Z cx-5 run-end 35m reason:other: pushed 15 classes onto openregister#16493 and its CI just started; another push would cancel it and too little run time is left for a new lane's setup (composer ~25 min) lanes:or-phpmd-coupling
 2026-12-20T15:32:42Z cx-2 start
+2026-12-20T15:39:03Z cx-1 end thematiq-new-menu-1220 READY pipelinq#5431 (nc-vue dev.158 bump, live check pass)
+2026-12-20T15:40:01Z cx-3 start
+2026-12-20T15:41:04Z cx-8 end env-portal-match-1220 READY portaliq#4788 (SLA bar + overview empty card)
+2026-12-20T15:42:02Z cx-8 end env-portal-match-1220 note: e-mail notice = ContactPrompt, needs placement decision
+2026-12-20T15:47:00Z cx-4 start
+2026-12-20T15:47:48Z cx-7 end or-phpmd-size ExcessiveClassComplexity+TooManyMethods: 389->369 (#16491 a3ac8375)
+- 2026-12-20T15:47:48Z cx-7 run-end 40m reason:other: lane batch pushed and verified near the 45m mark, not enough left for another verified batch lanes:or-phpmd-size
+2026-12-20T15:53:01Z cx-6 start
+2026-12-20T15:53:54Z cx-5 start

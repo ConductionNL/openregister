@@ -310,3 +310,10 @@
 - Goal 2: #4942 (feature/cov-outbound-guard-unit-tests -> main, non-draft): first direct tests for RegexHits, DenylistDetector, KeyMaterialDetector, PublishedLinks, UnsubscribeMaterial (22 tests, mutation-checked). Based on main because the OutboundContentGuard classes (#4934) are not on feature/test-coverage yet.
 - TRAP: classes from a recent main merge may be missing on feature/test-coverage; check before basing a cov branch there. Stray branch feature/cov-integriq-dd4-20261220 (from feature/test-coverage, no PR) has the first commit and fails there; ignore or delete.
 - Next untested classes with logic: RegistrationAdapterSupport (134 l), MessageGateway (108), CommandConsole (100), AdminFileOperationDefaults (96), GitHubAppApi (125), GeneratedFlowOutput (91), SignedWebhookReceipt (89).
+
+## 2026-12-20T15:51:03Z rn-1 (sonnet) app-integriq
+- Goal 1: main dcef824 has no failing check run. Open PRs unchanged (#4947 #4944 #4942 #4938 #4923 #4921 #4918 #4917 #4888 #4884 clean or draft).
+- Goal 2: pcov run over tests/Unit on feature/test-coverage (needs -d pcov.directory=$PWD/lib, else it reports 0 covered): 14334 tests OK. Files with most uncovered lines there: MappingService 81, BrokerPassworkCredentialStore 39/46, MappingOwnership 34/50, ApplyMappingNode 15, AuthenticationService 10, PassworkSession 8, MappingExecutionRequestedEvent 8.
+- Wrote 6 test files locally (mutation-checked, php-cs-fixer clean) but the push and PR were refused by auto mode, so they are NOT on GitHub: CommandConsoleTest, StufMutationEventAnswerTest, OwnSendRequestTest, AcknowledgedRecordTest, MappingOwnershipRulesTest, BrokerPassworkCredentialStoreTest, MappingExecutionRequestedListenerRulesTest. Redo them (about 40 min).
+- TRAPS: before writing tests/Unit/<X>Test.php check the file does not exist (two existing tests were overwritten by accident and restored from git); phpcs only scans lib/, tests are not phpcs-gated; composer-local install with --prefer-dist took ~10 min and needs run_in_background.
+- Next: MappingService (81 lines, 0 covered), ApplyMappingNode, AuthenticationService; goals 3 and 4 untouched.

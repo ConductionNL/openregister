@@ -1,1 +1,1 @@
-2026-12-20T14:55:18Z cx-1 openregister#16495 draft: undated rows sorted first (null <=> value) in TablesObjectQuery, fixed + test; launchpad side and live check next (notes in accounts/app-state/tasks-order-by-due-1220.md)
+2026-12-20T15:36:08Z dd-8 READY openregister#16495 + launchpad#4551 (live NC35 order verified)

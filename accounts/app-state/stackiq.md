@@ -224,3 +224,6 @@
 - FINDING (spec rewrite, not tests): softwarecatalog-manifest-v1 is stale vs src/manifest.json (version 1.1.0 not 1.0.0, 12 custom pages not 2, ContractDetail uses sidebar not sidebarTabs, Standaarden on amef_register). softwarecatalog-contacts-to-nc REQ-SCNC-001/002/004 contradict the register and manifest (contactsUid not required, organization keeps name/website, contactPerson keeps username via register.d, Organisaties still in menu[]). view-enrichment-api: module positioning (spec: inside parent, stacked) and specialization relationships are unbuilt (ViewModuleExpander puts nodes right of the parent and adds no relationships).
 - Not claimable: vendor-visibility-rbac contract/generic-object-API reads (OpenRegister enforces the schema rule; SchemaRbacTest/ContractRbacTest only assert the config) - need Newman on a stack.
 - Next: Playwright on a stack (architecture-views-editor status/tag/Mine, free-text responsible user), or a spec-rewrite lane for the three stale specs above.
+
+## 2026-12-20T15:43:17Z cc-2 (sonnet)
+- Goal 1 check only: main db3ada50 green (38 success, 15 skipped); all 20 lane PRs into feature/* mergeable_state clean. No code work this run (session scope needed add_repo; composer setup not started). Next: new tests for scenarios per list above.
