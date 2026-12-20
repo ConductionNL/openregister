@@ -120,3 +120,26 @@
 - 2026-12-20T01:22:02Z dd-7 run-end 25m reason:context-full lanes:perf-filinq,app-learniq,perf-learniq,perf-openregister,app-thematiq
 2026-12-20T01:27:41Z dd-3 start
 2026-12-20T01:35:03Z dd-4 start
+2026-12-20T01:40:03Z dd-8 end conduction-boards-gap-1217 thematiq#3634 READY (Nunito 800 footer titles)
+- 2026-12-20T01:40:19Z dd-8 run-end 37m reason:other: one lane pass (thematiq#3634 READY) at ~38m; the eyebrow follow-up needs the public bridge + readers fixture + bridge goldens in thematiq (notes written), more than the ~6 min left lanes:conduction-boards-gap-1217
+2026-12-20T01:40:31Z dd-1 end app-keepiq green:yes scenarios:covered 173->128 uncovered perf:0 sig:0
+- 2026-12-20T01:40:31Z dd-1 run-end 26m reason:context-full lanes:perf-openregister(released, nothing buildable),app-keepiq
+2026-12-20T01:41:57Z dd-5 start
+2026-12-20T01:45:12Z dd-5 end coordinator nc-vue dev merge gap fixed, 5 decisions
+2026-12-20T01:46:15Z dd-5 end perf-nextcloud-vue #3618 withdrawn redundant
+2026-12-20T01:49:03Z dd-6 start
+2026-12-20T01:54:03Z dd-2 end app-opencatalogi green:yes scenarios:unchanged perf:0 sig:87 units (#3803 head 8701b94)
+- 2026-12-20T01:54:03Z dd-2 run-end 35m reason:context-full lanes:perf-shillinq(waiting),app-opencatalogi
+2026-12-20T01:56:06Z dd-7 start
+2026-12-20T02:00:22Z dd-5 end app-pipelinq green:yes scenarios:2580->2559 (#5422) perf:0 sig:0
+- 2026-12-20T02:01:25Z dd-5 run-end 20m reason:context-full lanes:coordinator,perf-nextcloud-vue,app-pipelinq
+2026-12-20T02:03:03Z dd-8 start
+2026-12-20T02:03:16Z dd-4 end app-thematiq green:yes scenarios:covered untagged 275->221 perf:0 sig:0 units
+2026-12-20T02:03:25Z dd-4 run-end 30m reason:context-full lanes:app-thematiq
+2026-12-20T02:08:12Z dd-3 end app-humaniq green:yes(Release secret only) scenarios:unchanged perf:0 sig:11 units (#1626)
+- 2026-12-20T02:08:12Z dd-3 run-end 42m reason:other: goal-4 batch pushed as humaniq#1626 at ~42m, too little left for a third batch lanes:app-humaniq
+2026-12-20T02:13:57Z dd-1 start
+2026-12-20T02:21:02Z dd-2 start
+2026-12-20T02:21:43Z dd-2 end perf-launchpad items 0/2 blocked (waiting refreshed)
+2026-12-20T02:23:55Z dd-6 end conduction-boards-gap-1217 thematiq#3634 vocabulary-audit golden re-recorded (322f845b), was red on df29a70
+- 2026-12-20T02:23:55Z dd-6 run-end 36m reason:other: one lane pass (thematiq#3634 golden fix); my eyebrow change duplicated cx-3's, cx-7 now holds the lane lease, ~9 min left is too little for a new lane's setup (composer install alone took 10 min) lanes:conduction-boards-gap-1217

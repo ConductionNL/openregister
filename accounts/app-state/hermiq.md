@@ -142,3 +142,7 @@
 - Goal 1: main green (no failing check run on its head); open non-dependabot PRs: #2469 (fix-main-green, main), #2480 (cov), #2481/#2483/#2486/#2487 (perf).
 - Fix: hermiq#2488 (feature/fix-docs-home-scaffold-hermiq-20261220 -> main, non-draft): the docs home card no longer names ExampleToolProvider (rc-2's finding); vitest tests/vitest/docsHomeNoScaffoldLeftover.spec.js fails on the old copy; full vitest 1992 green. README.md still has template sections naming ExampleToolProvider/ExampleWidget (lines ~70-85, 305-335): a separate rewrite.
 - Goals 2-4: not touched this run.
+
+## 2026-12-20T01:48:02Z rn-3 (sonnet)
+- Goal 1: main 87e0430 no failing check (3 still running). Fix: hermiq#2489 (feature/fix-readme-scaffold-hermiq-20261220 -> main, non-draft, docs only): README tree/widget/MCP sections no longer name ExampleToolProvider/ExampleWidget/CustomExample.vue (none exist). Prettier not runnable locally (config package missing).
+- Goals 2-4 untouched this run; remaining coverage is UI/Playwright or OpenRegister-side per rc-2's list.

@@ -161,3 +161,18 @@
 - Drift, not marked: loonaangifte 'Sent filing reopened only via corrigeren' (no corrigeren edge); interview 'Interview pages appear under Onboarding & ATS' (group gone, Interviews sits under EmployeesGroup); hr-signals/dashboard-steering widget counts (six-widget Dashboard no longer true); beta-alignment (info.xml and product page text old); audit-trail-payroll 'Absent docudesk degrades' (no payroll-audit-report code path found); comp-cycles 'A band may reference a CAO scale' (cao-generiek has no payScales A leaf, minSalary claim unasserted).
 - Left: UI specs (hours-leaf ~20, manifest-pipeline 12, dashboards, detail pages) need Playwright + seeded stack; org-chart 'past date' people view; employee-history teacher scenario ('leave balance once' unasserted).
 - Goals 3 (#1624 live click-through done by rn-7) and 4 (SIG) untouched by this run.
+
+## 2026-12-20T02:05Z dd-3 (opus)
+- Goal 1: main 8e867d52 CI green; Release fails only on the signing secret (not code). Open PRs #1619 #1621 #1622 (feature/test-coverage), #1624 (feature/performance): none conflicting.
+- Goal 4 started: humaniq#1626 (feature/refactor-humaniq-dd3-1220 -> feature/refactoring, non-draft). Branch = feature/refactoring fast-forwarded to main + 3 commits (feature/refactoring was 152 behind main).
+  - Application.php split into lib/AppInfo/ObjectListenerRegistrations.php (boot-time subscriptions) and LifecycleGuardRegistrations.php (guard factories).
+  - Complex units split into helpers: HrDocumentService::generateBacklog, CompAdjustmentService::effectuate, LeaveBuySellSettlementService::settle, CalculationInput::fromDecoded, BillableShareService::hoursByEmployee, LoonaangifteCorrectionService::baseline, AttendanceTodayService::isAway, PayrollRunService::activeLoonbeslagFor.
+  - Local: unit 5486 OK, phpcs/phpmd/psalm/phpstan clean, gate-122 ratchet 0 findings, gate-123 PASS (one more check met), floor PASS.
+- Traps:
+  - gate-122 holds NEW helpers to the strict bounds (NLOC<=15 incl. signature and closing brace, McCabe<=5, <=2 params). Write helpers that small from the start.
+  - Run `python3 hydra-gates/scripts/lib/check_sig_maintainability.py ratchet . --base-ref origin/main` before pushing.
+  - phpmd keeps a stale pdepend cache in /root/.cache/pdepend: delete it before each phpmd run.
+  - phpmd ExcessiveClassComplexity counts every new helper (+1 each).
+  - The phpstan 2.4.0 phar downloads fine from github.com/phpstan/phpstan/releases.
+- Next for goal 4: the remaining php unit-complexity levers, from report `most_complex_units` / `largest_units`, after #1626 merges. Also the php module-coupling lever: HoursRegisterGateway and SettingsService fan-in. Goal 2 leftovers are browser work (see rc-5).
+- 2026-12-20T02:08:12Z dd-3 (cont.; the 02:05Z heading above was written at 01:59Z): second batch on #1626 (head 91d02ef): TrainingCompetenceWriter::apply, BrpPersonMapper::map, PayrollOpeningBalanceUniqueGuard::duplicateOf split; shared save() moved to lib/Support/SavesWithoutRbac.php (gate-122 flagged the two copies as a duplicated fragment). All local checks green again. Next report targets: HrDocumentService::upsertJaaropgaaf, RetroAdjustmentService::computeDelta, EmployeeDocumentExtractionService::makeContract, ExpenseVatService::overview (mind: lizard counts ??, so a row-building helper with many ?? breaks McCabe 5).

@@ -1,4 +1,2 @@
-# PRs the pool merge held at 2026-12-20T01:13:45Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
-portaliq#4759 merge refused (blocked): gh: Pull Request has merge conflicts (HTTP 405) 
-portaliq#4760 merge refused (blocked): gh: Pull Request has merge conflicts (HTTP 405) 
+# PRs the pool merge held at 2026-12-20T02:13:43Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
 shillinq#4059 new red: PHPUnit (PHP 8.4, NC stable35, pgsql);

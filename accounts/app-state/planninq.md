@@ -97,3 +97,8 @@ Not started.
 - Goal 1: main green per the 00:47Z note; open PRs #1692 #1694 #1696 non-draft clean, #1693 draft (waits on openregister#16474 / nextcloud-vue#3616). Goal 2: only the CnVersionInfoCard product question left (cx-4 01:15Z). Goal 3: #1694 clicked through live this run (see the perf-planninq note above).
 - Goal 4: planninq#1698 (feature/refactor-planninq-reference-view-1220 -> feature/refactoring, non-draft): ProjectReferenceLookup::view 5 -> 4 params; phpunit (11) green, mutation-checked, phpcs/phpmd/psalm clean. Note feature/refactoring sits at 8ee7334 (behind main).
 - lizard -w -L 60 -C 10 -a 4 on lib/ (feature/refactoring): 34 findings left, almost all DI constructors (5-10 params). Real candidates left: TimetableController::sessions (8 params = route query params, CCN 10; would need request->getParam reads, an API-shape decision), ImapClient::open (5 params). Floor check passes on main (audit note (a)). planninq is close to DONE: only the product question and those two units.
+
+## 2026-12-20T02:08:43Z rn-5 (sonnet), app-planninq
+- Goal 1: main green except the central unstable release workflow (known). Open PRs #1692 #1694 #1696 #1697 #1698 non-draft, #1693 draft; none conflicting.
+- Goal 4: planninq#1699 (feature/refactor-planninq-imap-rn5-1220 -> feature/refactoring, non-draft): ImapClient::open 5 -> 3 params via new MailIntake/ImapLogin value object. 110 mail/imap unit tests green, mutation-checked, phpcs/phpmd clean.
+- Left: TimetableController::sessions (8 route query params, needs an API-shape decision) and the CnVersionInfoCard product question. Otherwise planninq is close to DONE.
