@@ -140,7 +140,7 @@ final class FlowWebhookGate {
 	 */
 	private function signatureRefusal(string $secret, string $raw): ?JSONResponse {
 		if ($secret !== ''
-			&& self::signed(raw: $raw, secret: $secret, header: (string)$this->request->getHeader(self::SIGNATURE_HEADER)) === true
+			&& $this->signed(raw: $raw, secret: $secret) === true
 		) {
 			return null;
 		}
@@ -165,16 +165,15 @@ final class FlowWebhookGate {
 	}//end secretRefusal()
 
 	/**
-	 * Whether the header holds the HMAC-SHA256 of the raw body under the secret.
+	 * Whether the signature header (hex, optionally prefixed `sha256=`) holds the HMAC-SHA256 of the raw body under the secret.
 	 *
 	 * @param string $raw    The raw body.
 	 * @param string $secret The trigger's secret.
-	 * @param string $header The signature header, hex, optionally prefixed `sha256=`.
 	 *
 	 * @return bool
 	 */
-	private static function signed(string $raw, string $secret, string $header): bool {
-		$given = strtolower(trim($header));
+	private function signed(string $raw, string $secret): bool {
+		$given = strtolower(trim((string)$this->request->getHeader(self::SIGNATURE_HEADER)));
 		if (str_starts_with($given, 'sha256=') === true) {
 			$given = substr($given, 7);
 		}
