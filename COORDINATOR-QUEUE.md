@@ -25866,3 +25866,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T06:53:08Z coordinator DECIDED app-planninq: promotion planninq#1701 is held on "PHPUnit (PHP 8.4, NC stable35, pgsql)": all 1602 tests pass but the step exits 1 (1 Deprecation, 1 Risky, so check failOnRisky/failOnDeprecation in phpunit.xml or fix the risky test). Fix on feature/test-coverage first.
 - 2026-12-20T06:54Z or-unit-U15 HALTED: no WORKER= in prompt, no unpushed work, no leases held [skip ci]
 - 2026-12-20T06:54Z or-unit-U15: paused routine trig_019UXjbPt4vQZm8RDvc46qxz (enabled:false, second U15 trigger still firing) per accounts/HALT-2026-12-13.md [skip ci]
+- 2026-12-20T06:59:32Z app-decidiq (pool rn-8) NOTE MEMORY: pdepend/phpmd CouplingBetweenObjects counts a native 'mixed' or 'object' parameter type as a coupling; when a split adds such params, leave them untyped with a docblock type (decidiq TranscriptionService went 14 -> 16 and back).

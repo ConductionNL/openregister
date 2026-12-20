@@ -29,3 +29,5 @@
 2026-12-20T04:45:54Z rn-8 end app-hermiq green:yes(#2490 awaits decision) scenarios:328->315 perf:0 sig:6 vue clone pairs
 - 2026-12-20T04:45:54Z rn-8 run-end 25m reason:context-full (hermiq notes saved; goals 1/2/4 advanced, perf items await merges) lanes:perf-portaliq,app-hermiq
 2026-12-20T06:21:51Z rn-8 start
+2026-12-20T06:59:32Z rn-8 end app-decidiq green:#3120 open (1 red on main) scenarios:n/a perf:0 sig:18 units
+- 2026-12-20T06:59:32Z rn-8 run-end 38m reason:other: app-decidiq batch pushed (3 pushes on #3105, push budget for the PR used), too little time for another app lane setup (composer ~5-10m) lanes:app-decidiq
