@@ -368,6 +368,69 @@ class SchemaMapperCompositionGoldenTest extends TestCase {
 		$this->assertContains('#1 executeQuery()', $this->queryLog);
 	}//end testListAnswerKeyReadsEveryStampOnce()
 
+	/**
+	 * A WRITE THROUGH THE MAPPER IS NEVER ANSWERED FROM AN OLDER LIST: with the
+	 * same rows and stamps before and after, an update, a delete and
+	 * the mapper a create each move the parameterless list key, so the next read builds
+	 * the list again.
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md#scenario-a-schema-is-written
+	 */
+	public function testAWriteThroughTheMapperMovesTheListAnswerKey(): void {
+		// One store per cache prefix, as Nextcloud keeps them, so another cache's
+		// own 'generation' entry cannot move the list key in this test.
+		$stores  = [];
+		$factory = $this->createMock(\OCP\ICacheFactory::class);
+		$factory->method('isLocalCacheAvailable')->willReturn(true);
+		$factory->method('createLocal')->willReturnCallback(function (string $prefix = '') use (&$stores) {
+			$local = $this->createMock(\OCP\ICache::class);
+			$local->method('get')->willReturnCallback(function (string $key) use (&$stores, $prefix) {
+				return $stores[$prefix][$key] ?? null;
+			});
+			$local->method('set')->willReturnCallback(function (string $key, $value) use (&$stores, $prefix) {
+				$stores[$prefix][$key] = $value;
+				return true;
+			});
+			return $local;
+		});
+		$sameRows = [['id' => '1', 'updated' => '2026-12-04 08:00:00']];
+
+		$keyNow = function () use ($factory, $sameRows): ?string {
+			$this->queuedRows = [$sameRows];
+			return $this->makeMapper(cacheFactory: $factory)->listAnswerKey(caller: 'signed-in');
+		};
+
+		$beforeUpdate = $keyNow();
+		$this->assertNotNull($beforeUpdate);
+		$this->assertSame($beforeUpdate, $keyNow(), 'unchanged rows and no write keep the key');
+
+		$this->queuedRows = [[self::row(1, 'child')]];
+		$schema = new Schema();
+		$schema->setId(1);
+		$schema->setUuid('uuid-1');
+		$schema->setSlug('child');
+		$schema->setTitle('Child');
+		$schema->setProperties(['name' => ['type' => 'string']]);
+		$this->makeMapper(cacheFactory: $factory)->update($schema);
+		$afterUpdate = $keyNow();
+		$this->assertNotSame($beforeUpdate, $afterUpdate, 'an update through the mapper moves the key');
+
+		$this->queuedRows = [[self::row(1, 'child')], [], [], [], []];
+		$this->makeMapper(cacheFactory: $factory)->delete($schema);
+
+		$afterDelete = $keyNow();
+		$this->assertNotSame($afterUpdate, $afterDelete, 'a delete through the mapper moves the key');
+
+		$this->queuedRows = [[], [], [], []];
+		$created = new Schema();
+		$created->setUuid('uuid-2');
+		$created->setSlug('fresh');
+		$created->setTitle('Fresh');
+		$created->setProperties(['name' => ['type' => 'string']]);
+		$this->makeMapper(cacheFactory: $factory)->insert($created);
+		$this->assertNotSame($afterDelete, $keyNow(), 'a create through the mapper moves the key');
+	}//end testAWriteThroughTheMapperMovesTheListAnswerKey()
+
 	public function testFlagReadsMatchGolden(): void {
 		$actual = [];
 		foreach (['findNonSearchableIds', 'findSearchableIds', 'findSmartPickerEnabledIds'] as $read) {

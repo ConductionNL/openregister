@@ -720,6 +720,7 @@ be compressed again by Nextcloud or the web server.
 - **GIVEN** a cached schema list
 - **WHEN** a schema is created, updated or deleted through the mapper
 - **THEN** the next parameterless read SHALL build the list again
+- @e2e exclude {a server cache key with no screen of its own; asserted by phpunit:Db\SchemaMapperCompositionGoldenTest::testAWriteThroughTheMapperMovesTheListAnswerKey (same rows and stamps, yet insert, update and delete through SchemaMapper each give a new list key, so the next read misses and builds again) and Db\SchemaMapper\SchemaListAnswerCacheTest::testAWriteMakesEveryKeptAnswerUnreachable}
 
 ### Requirement: Schema-wide object deletion is available as a bulk operation
 
