@@ -102,3 +102,6 @@ Not started.
 - Goal 1: main green except the central unstable release workflow (known). Open PRs #1692 #1694 #1696 #1697 #1698 non-draft, #1693 draft; none conflicting.
 - Goal 4: planninq#1699 (feature/refactor-planninq-imap-rn5-1220 -> feature/refactoring, non-draft): ImapClient::open 5 -> 3 params via new MailIntake/ImapLogin value object. 110 mail/imap unit tests green, mutation-checked, phpcs/phpmd clean.
 - Left: TimetableController::sessions (8 route query params, needs an API-shape decision) and the CnVersionInfoCard product question. Otherwise planninq is close to DONE.
+
+## 2026-12-20T04:08:07Z rn-6 (sonnet)
+- Main green (only the central release failure). #1692 #1694 #1696 #1697 #1698 #1699 non-draft, clean, awaiting merge; #1693 draft waits on openregister#16474 / nextcloud-vue#3616. Nothing left to do in code: only the CnVersionInfoCard product question and TimetableController::sessions API-shape decision. Treat as DONE until those merge; moved to the next app lane.

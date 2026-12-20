@@ -1,1 +1,1 @@
-2026-12-20T03:34:33Z cx-7 #3105 +2 units (ConflictOfInterestController::declare, EngagementController::capture), ratchet 0
+2026-12-20T04:01:54Z rn-3 app-decidiq cov 1040->1033 on #3103 branch, 6 scenarios marked/1 new test
