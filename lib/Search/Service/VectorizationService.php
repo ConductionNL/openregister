@@ -29,6 +29,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\VectorizationStrategyInterface;
 use OCA\OpenRegister\Search\Service\Vectorization\VectorizationRun;
 use OCA\OpenRegister\Search\Service\Vectorization\VectorizedEntity;
 use OCA\OpenRegister\Search\Service\Vectorization\VectorEmbeddingsInterface;
+use OCA\OpenRegister\Search\Service\Vectorization\VectorizationLog;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\StoredVector;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorChunkPosition;
@@ -85,6 +86,13 @@ class VectorizationService implements VectorizationServiceInterface {
 	private LoggerInterface $logger;
 
 	/**
+	 * Logs the batch and entity events of a run.
+	 *
+	 * @var VectorizationLog
+	 */
+	private readonly VectorizationLog $log;
+
+	/**
 	 * Registered strategies by entity type
 	 *
 	 * @var array<string, VectorizationStrategyInterface>
@@ -103,6 +111,7 @@ class VectorizationService implements VectorizationServiceInterface {
 	) {
 		$this->vectorService = $vectorService;
 		$this->logger = $logger;
+		$this->log = new VectorizationLog(logger: $logger);
 	}//end __construct()
 
 	/**
@@ -157,25 +166,10 @@ class VectorizationService implements VectorizationServiceInterface {
 		try {
 			return $this->runBatch(run: new VectorizationRun(strategy: $strategy, options: $options, entityType: $entityType));
 		} catch (\Exception $e) {
-			$this->logBatchFailure(entityType: $entityType, error: $e);
+			$this->log->batchFailure(entityType: $entityType, error: $e);
 			throw $e;
 		}
 	}//end vectorizeBatch()
-
-	/**
-	 * Log a batch that failed after its strategy was found.
-	 *
-	 * @param string     $entityType Entity type.
-	 * @param \Exception $error      The failure, rethrown by the caller.
-	 *
-	 * @return void
-	 */
-	private function logBatchFailure(string $entityType, \Exception $error): void {
-		$this->logger->error(
-			message: '[VectorizationService] Batch vectorization failed',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'entityType' => $entityType, 'error' => $error->getMessage()]
-		);
-	}//end logBatchFailure()
 
 	/**
 	 * Fetch the run's entities and vectorize them.
@@ -224,7 +218,7 @@ class VectorizationService implements VectorizationServiceInterface {
 	 * @return array{total_items: int, vectorized: int, failed: int, errors: array<int, array<string, mixed>>, total_entities: int}
 	 */
 	private function vectorizeEntities(array $entities, VectorizationRun $run): array {
-		$this->logProcessing(entityType: $run->entityType, entityCount: count($entities));
+		$this->log->processing(entityType: $run->entityType, entityCount: count($entities));
 
 		$tally = self::NO_ITEMS;
 		foreach ($entities as $entity) {
@@ -239,26 +233,6 @@ class VectorizationService implements VectorizationServiceInterface {
 	}//end vectorizeEntities()
 
 	/**
-	 * Log the start of processing a run's entities.
-	 *
-	 * @param string $entityType  Entity type
-	 * @param int    $entityCount How many entities the run holds
-	 *
-	 * @return void
-	 */
-	private function logProcessing(string $entityType, int $entityCount): void {
-		$this->logger->info(
-			message: '[VectorizationService] Processing entities',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'entityType' => $entityType,
-				'entityCount' => $entityCount,
-			]
-		);
-	}//end logProcessing()
-
-	/**
 	 * Log a completed batch and build its result.
 	 *
 	 * @param string $entityType Entity type
@@ -267,7 +241,7 @@ class VectorizationService implements VectorizationServiceInterface {
 	 * @return array The vectorization result.
 	 */
 	private function completedBatch(string $entityType, array $tally): array {
-		$this->logBatchCompleted(entityType: $entityType, tally: $tally);
+		$this->log->batchCompleted(entityType: $entityType, tally: $tally);
 
 		return [
 			'success' => true,
@@ -280,29 +254,6 @@ class VectorizationService implements VectorizationServiceInterface {
 			'errors' => $tally['errors'],
 		];
 	}//end completedBatch()
-
-	/**
-	 * Log a completed batch with its counts.
-	 *
-	 * @param string $entityType Entity type
-	 * @param array  $tally      The batch's tally, with how many entities it held
-	 *
-	 * @return void
-	 */
-	private function logBatchCompleted(string $entityType, array $tally): void {
-		$this->logger->info(
-			message: '[VectorizationService] Batch vectorization completed',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'entityType' => $entityType,
-				'totalEntities' => $tally['total_entities'],
-				'totalItems' => $tally['total_items'],
-				'vectorized' => $tally['vectorized'],
-				'failed' => $tally['failed'],
-			]
-		);
-	}//end logBatchCompleted()
 
 	/**
 	 * Vectorize a single entity
@@ -412,7 +363,7 @@ class VectorizationService implements VectorizationServiceInterface {
 			return $this->vectorizeEntity(entity: $entity, run: $run);
 		} catch (\Exception $e) {
 			$entityId = $run->strategy->getEntityIdentifier($entity);
-			$this->logEntityFailure(entityType: $run->entityType, failure: ['entityId' => $entityId, 'error' => $e->getMessage()]);
+			$this->log->entityFailure(entityType: $run->entityType, failure: ['entityId' => $entityId, 'error' => $e->getMessage()]);
 			$failure = self::NO_ITEMS;
 			$failure['errors'][] = [
 				'entity_id' => $entityId,
@@ -421,27 +372,6 @@ class VectorizationService implements VectorizationServiceInterface {
 			return $failure;
 		}//end try
 	}//end vectorizeEntitySafely()
-
-	/**
-	 * Log an entity that could not be vectorized.
-	 *
-	 * @param string                                  $entityType Entity type
-	 * @param array{entityId: mixed, error: string} $failure    The entity's id and the error
-	 *
-	 * @return void
-	 */
-	private function logEntityFailure(string $entityType, array $failure): void {
-		$this->logger->error(
-			message: '[VectorizationService] Failed to vectorize entity',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'entityType' => $entityType,
-				'entityId' => $failure['entityId'],
-				'error' => $failure['error'],
-			]
-		);
-	}//end logEntityFailure()
 
 	/**
 	 * Add one part's counts and errors to a running tally.
