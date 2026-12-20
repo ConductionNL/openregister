@@ -178,3 +178,4 @@
 
 ## 2026-12-20T04:09:14Z rn-6 (sonnet)
 - hermiq#2490 (still draft): the CI-only red in exapp/llm-runner/test/stage.golden.test.js case 4 was git/curl honouring a runner NO_PROXY for 127.0.0.1 (clone went to the fixture port, not the ambient proxy port 9). Fix pushed (33afd82): the harness now clears NO_PROXY/no_proxy next to the other proxy variables, so the recorded result no longer depends on the runner. Golden unchanged, passes locally with and without NO_PROXY set. If CI on 33afd82 is green, write READY hermiq#2490 in COORDINATOR-QUEUE.md. Not verified on a runner yet.
+- 2026-12-20T04:13:01Z cx-7: hermiq#2490 follow-up 33afd829 clears NO_PROXY/no_proxy in stage.golden runCase (runners exempt 127.0.0.1); CI green; READY line written. Golden case 4 question closed.
