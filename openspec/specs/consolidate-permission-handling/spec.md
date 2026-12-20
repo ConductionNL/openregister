@@ -44,6 +44,7 @@ working access control until someone visits the site.
   `create`, `update` or `delete`
 - **WHEN** a caller with no Nextcloud session attempts a write
 - **THEN** it is refused
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Rbac\AuthorizationRuleEvaluatorTest::testAnAnonymousWriteIsRefusedUnlessPublicIsGrantedThatVerb
 
 ### Requirement: an entity may declare anonymous access, and it must be honoured
 

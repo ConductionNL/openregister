@@ -299,9 +299,11 @@ rule `export-right-missing`.
 - **GIVEN** a schema whose `export` grant is only `{"group": "authenticated", "match": {"userId": "$userId"}}`
 - **WHEN** the caller exports the schema's list without naming an object
 - **THEN** the export is refused with rule `export-right-missing`
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Export\ExportRightServiceFilteredListTest::testADeclaredExportKeyWithOnlyARowGrantStillRefuses
 
 #### Scenario: a caller outside every grant is refused
 
 - **GIVEN** a schema with no `export` grant whose `read` grants do not name any group the caller is in
 - **WHEN** the caller exports the schema's list
 - **THEN** the export is refused with rule `export-right-missing`
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Export\ExportRightServiceFilteredListTest::testACallerOutsideEveryGrantsGroupIsRefused

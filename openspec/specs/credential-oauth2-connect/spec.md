@@ -36,6 +36,7 @@ A refused start SHALL answer with the status of its cause: 400 for a request tha
 - **WHEN** a start names a provider for which neither the request nor the instance configures an OAuth2 client
 - **THEN** the request is refused with 409, because the fault is the instance's configuration and not the caller's request
 - **AND** no pending state is left behind
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Controller\CredentialOauth2ControllerTest::testStartAnswers409WhenTheProviderHasNoClientConfigured
 
 #### Scenario: A refusing instance server answers 502
 

@@ -750,6 +750,7 @@ MUST move `localVersion` to the remote version.
 - **GIVEN** the remote source answers with a body that is not JSON or YAML
 - **WHEN** the import endpoint is called
 - **THEN** it MUST NOT answer 200, and nothing MUST be imported
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Configuration\SelectiveImportTest::testUnreachableRemoteIsAnError
 
 #### Scenario: Auto-update imports the whole document
 - **GIVEN** a configuration with `autoUpdate` on whose remote version is newer than its `localVersion`
@@ -1812,6 +1813,7 @@ The export route SHALL be reachable without a session. An anonymous caller SHALL
 - **GIVEN** schema `besluit` grants `read` to `public` and declares `export` as `["redactie"]`
 - **WHEN** an anonymous visitor calls `GET /api/objects/publicaties/besluit/export?format=csv`
 - **THEN** the response is 401 with rule `not-public` and no file
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Export\ExportRightServiceAnonymousTest::testAReadableButNotExportableSchemaIsRefused
 
 #### Scenario: a rendered document is not an open format
 

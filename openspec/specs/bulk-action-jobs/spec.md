@@ -38,6 +38,7 @@ naming the ceiling.
 - **GIVEN** a reversible job moving forty objects from `in behandeling` to `afgehandeld`
 - **WHEN** the job completes
 - **THEN** each member outcome records `status` with the value `in behandeling`
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\BulkJob\BulkJobPriorValueCaptureTest::testThePriorStatusIsOnEveryMemberOutcomeAfterTheRehearsal
 
 #### Scenario: a job above the storage ceiling is refused at creation
 

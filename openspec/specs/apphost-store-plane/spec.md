@@ -775,6 +775,7 @@ the store still works, for fewer people, for no stated reason.
 - **WHEN** a `store` block declares no `installAuth`
 - **AND** a signed-in non-administrator posts an install
 - **THEN** the response is 403
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:AppHost\StoreManifestSourceTest::testAbsentInstallAuthDefaultsToAdmin
 
 #### Scenario: An authenticated store admits a non-administrator
 

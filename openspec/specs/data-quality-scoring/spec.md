@@ -42,6 +42,7 @@ the object save.
 #### Scenario: Freshness decays with age
 - **WHEN** a `freshness` rule with a 180-day half-life applies to a date field that is 180 days old
 - **THEN** that rule's sub-score MUST be approximately `0.5`
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Quality\QualityScorerTest::testFreshnessHalfLifeDecaysToHalf
 
 #### Scenario: Status label derives from thresholds
 - **WHEN** an annotation declares a `statusField` and `thresholds` `{ good: 0.8, fair: 0.5 }` and an object scores `0.9`

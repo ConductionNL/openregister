@@ -43,6 +43,7 @@ least restrictive tier, when absent, requires none.
 - **THEN** the effective clearance requirement for `internal` MUST be the same as `public`'s (no
   clearance required), because `internal` has no explicit entry and inherits from the
   next-less-restrictive tier
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Confidentiality\ConfidentialityReadGateTest::testATierWithoutClearanceInheritsTheLessRestrictiveRequirement
 
 ### Requirement: Schemas MUST be able to declare an optional legal-ground reference and timed release
 `x-openregister-confidentiality` MAY declare `groundProperty` and `releaseAtProperty`, each naming a
@@ -90,6 +91,7 @@ the schema's authored `authorization.read` rules.
 - **AND** user `jan` IS in group `raadsleden`
 - **WHEN** `jan` reads or lists `besluit-1`
 - **THEN** `besluit-1` MUST be visible to `jan`
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Confidentiality\ConfidentialityReadGateTest::testReadIsAdmittedWithClearance
 
 #### Scenario: Read allowed once the release condition is met, regardless of clearance
 - **GIVEN** schema `besluit` additionally declares `releaseAtProperty: "confidentialityReleaseUntil"`
