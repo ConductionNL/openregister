@@ -718,7 +718,7 @@ class ChatController extends Controller implements ChatFamilyControllerInterface
 	 *
 	 * @param string $conversationUuid Conversation UUID
 	 *
-	 * @return Entity&ConversationInterface|JSONResponse The conversation, or 404 or 403
+	 * @return (Entity&ConversationInterface)|JSONResponse The conversation, or 404 or 403
 	 *
 	 * @throws Exception When the lookup fails
 	 */
