@@ -7340,8 +7340,6 @@ deptrac:
         - type: directory
           value: 'lib/Search/Service/Aggregation/MetricsDeclaration[.]php$'
         - type: directory
-          value: 'lib/Search/Service/Aggregation/ThresholdAggregationValue[.]php$'
-        - type: directory
           value: 'lib/Search/Service/Aggregation/ThresholdEvaluationService[.]php$'
         - type: directory
           value: 'lib/Search/Service/Aggregation/ThresholdRun[.]php$'
