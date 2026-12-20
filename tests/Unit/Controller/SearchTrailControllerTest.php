@@ -233,6 +233,9 @@ class SearchTrailControllerTest extends TestCase {
 		$this->assertSame(200, $result->getStatus());
 	}
 
+	/**
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-fetch-a-missing-trail-entry-yields-404
+	 */
 	public function testShowReturns404WhenNotFound(): void {
 		$this->searchTrailService->method('getSearchTrail')
 			->willThrowException(new DoesNotExistException('Not found'));
@@ -272,6 +275,9 @@ class SearchTrailControllerTest extends TestCase {
 		$this->assertSame(100, $data['total_searches']);
 	}
 
+	/**
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-aggregate-statistics-honour-the-date-window
+	 */
 	public function testStatisticsWithDateFilters(): void {
 		$stats = ['total_searches' => 50];
 
@@ -875,6 +881,9 @@ class SearchTrailControllerTest extends TestCase {
 		return $trail;
 	}
 
+	/**
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-export-the-search-trail
+	 */
 	public function testExportJsonFormat(): void {
 		$trail = $this->createExportableTrailMock();
 
@@ -936,6 +945,9 @@ class SearchTrailControllerTest extends TestCase {
 		$this->assertSame('sess-abc123', $exportContent[0]['session_id']);
 	}
 
+	/**
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-export-the-search-trail
+	 */
 	public function testExportCsvFormat(): void {
 		$trail = $this->createExportableTrailMock();
 
@@ -1922,4 +1934,63 @@ class SearchTrailControllerTest extends TestCase {
 
 		$controller->show(42);
 	}
+
+	/**
+	 * The list answers the shared pagination envelope, and `_route` and `id` never reach the service.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-list-search-trail-entries-with-pagination-envelope
+	 *
+	 * @return void
+	 */
+	public function testTheListAnswersTheSharedEnvelopeWithoutRouteOrId(): void {
+		$this->request->method('getParams')->willReturn(['_route' => 'openregister.search_trail.index', 'id' => 7, '_limit' => '10', '_page' => '2']);
+		$this->request->method('getRequestUri')->willReturn('/api/search-trails?_limit=10&_page=2');
+		$this->searchTrailService->expects($this->once())
+			->method('getSearchTrails')
+			->with($this->callback(static fn (array $params): bool => array_key_exists('_route', $params) === false && array_key_exists('id', $params) === false))
+			->willReturn(['results' => array_fill(0, 10, ['id' => 1]), 'total' => 35, 'limit' => 10, 'offset' => 10, 'page' => 2]);
+
+		$data = $this->controller->index()->getData();
+
+		foreach (['results', 'total', 'page', 'pages', 'limit', 'offset'] as $key) {
+			$this->assertArrayHasKey($key, $data);
+		}
+
+		$this->assertSame(35, $data['total']);
+		$this->assertEquals(2, $data['page']);
+		$this->assertEquals(4, $data['pages']);
+		$this->assertSame(10, $data['limit']);
+		$this->assertSame(10, $data['offset']);
+	}//end testTheListAnswersTheSharedEnvelopeWithoutRouteOrId()
+
+	/**
+	 * Cleanup, single delete and clear-all each remove their entries and report the outcome.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-retention-operations-prune-the-trail
+	 *
+	 * @return void
+	 */
+	public function testEachRetentionOperationRemovesAndReports(): void {
+		$this->request->method('getParam')->willReturnMap([['before', null, '2024-01-01']]);
+		$this->searchTrailService->expects($this->once())
+			->method('cleanupSearchTrails')
+			->with($this->callback(static fn ($date): bool => $date instanceof \DateTime && $date->format('Y-m-d') === '2024-01-01'))
+			->willReturn(['success' => true, 'deleted' => 5]);
+		$cleanup = $this->controller->cleanup();
+		$this->assertSame(200, $cleanup->getStatus());
+		$this->assertSame(5, $cleanup->getData()['deleted']);
+
+		$trail = new \OCA\OpenRegister\Db\SearchTrail();
+		$trail->setId(3);
+		$this->searchTrailMapper->method('find')->with(3)->willReturn($trail);
+		$this->searchTrailMapper->expects($this->once())->method('delete')->with($trail);
+		$destroyed = $this->controller->destroy(3);
+		$this->assertSame(200, $destroyed->getStatus());
+		$this->assertSame('Search trail deleted', $destroyed->getData()['message']);
+
+		$this->searchTrailMapper->expects($this->once())->method('clearAllLogs')->willReturn(true);
+		$cleared = $this->controller->clearAll();
+		$this->assertSame(200, $cleared->getStatus());
+		$this->assertTrue($cleared->getData()['success']);
+	}//end testEachRetentionOperationRemovesAndReports()
 }

@@ -543,26 +543,31 @@ shared parameter-extraction helper, and system/query parameters (`_route`,
 - **WHEN** a GET request is sent to the search-trail list endpoint
 - **THEN** the response MUST be the shared pagination envelope (`results`, `total`, `page`, `pages`, `limit`, `offset`)
 - **AND** `_route` and `id` MUST be stripped from the parameters passed to the service
+- @e2e exclude an admin API envelope; the sidebar is covered separately; asserted by phpunit:Controller\SearchTrailControllerTest::testTheListAnswersTheSharedEnvelopeWithoutRouteOrId
 
 #### Scenario: Fetch a missing trail entry yields 404
 - **GIVEN** no search-trail entry exists for the requested id
 - **WHEN** the show endpoint is invoked with that id
 - **THEN** the response MUST be HTTP `404` with `{error: "Search trail not found"}`
+- @e2e exclude an HTTP status with no screen of its own; asserted by phpunit:Controller\SearchTrailControllerTest::testShowReturns404WhenNotFound
 
 #### Scenario: Aggregate statistics honour the date window
 - **GIVEN** a statistics request carrying optional `from` and `to` parameters
 - **WHEN** the statistics endpoint is invoked
 - **THEN** the service MUST receive the parsed `from`/`to` window and return aggregate search statistics
+- @e2e exclude request parsing with no screen of its own; asserted by phpunit:Controller\SearchTrailControllerTest::testStatisticsWithDateFilters
 
 #### Scenario: Export the search trail
 - **GIVEN** search-trail entries exist
 - **WHEN** the export endpoint is invoked
 - **THEN** the trail MUST be returned in the requested export format (CSV or JSON)
+- @e2e exclude a download payload with no screen of its own; asserted by phpunit:Controller\SearchTrailControllerTest::testExportCsvFormat and Controller\SearchTrailControllerTest::testExportJsonFormat
 
 #### Scenario: Retention operations prune the trail
 - **GIVEN** stale search-trail entries
 - **WHEN** the cleanup, single-delete, or clear-all endpoint is invoked
 - **THEN** the matching entries MUST be removed and the operation result MUST be reported
+- @e2e exclude admin retention endpoints with no screen of their own; asserted by phpunit:Controller\SearchTrailControllerTest::testEachRetentionOperationRemovesAndReports
 
 ### Requirement: Search-Trail Analytics Statistics Surface
 
