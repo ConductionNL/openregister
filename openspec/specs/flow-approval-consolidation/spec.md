@@ -76,6 +76,7 @@ re-opened. A further attempt at the same approval SHALL open a NEW sequence.
 - **GIVEN** a running sequence whose template declares no `approvingOutcomes`
 - **WHEN** the enabled task is completed with outcome `done`
 - **THEN** the next position MUST be enabled
+- @e2e exclude sequence logic with no screen of its own; asserted by phpunit:Service\Task\TaskSequenceServiceTest::testTheDefaultSetApprovesDoneAndApproved (data set 'done': position 2 enabled)
 
 #### Scenario: An empty outcome does not advance
 
@@ -83,6 +84,7 @@ re-opened. A further attempt at the same approval SHALL open a NEW sequence.
 - **WHEN** that task is completed with an empty outcome
 - **THEN** the second position MUST NOT be enabled
 - **AND** the sequence MUST NOT complete
+- @e2e exclude sequence logic with no screen of its own; asserted by phpunit:Service\Task\TaskSequenceServiceTest::testAnOutcomeThatNeitherApprovesNorRejectsDoesNotEnableTheNextPosition (data sets null/empty/blank: nothing enabled, sequence undecided, not completed)
 
 #### Scenario: A declared set replaces the default
 
@@ -338,6 +340,7 @@ receive events it can no longer answer.
 - **GIVEN** a running sequence on its final position
 - **WHEN** that task is completed with an approving outcome
 - **THEN** `TaskSequenceCompletedEvent` MUST be dispatched with the sequence, the final task, the decider and the approving status
+- @e2e exclude event dispatch with no screen of its own; asserted by phpunit:Service\Task\TaskSequenceServiceTest::testTheLastApprovingDecisionCompletesTheSequenceAndDispatches (sequence, final task, decider, status on approve)
 
 #### Scenario: An unmigrated consumer fails visibly, not silently
 
@@ -460,6 +463,7 @@ declared approving set onto every position task it provisions.
 - **WHEN** a run attempts to consume it
 - **THEN** the attempt MUST be refused as undecided, naming the outcome
 - **AND** no consumption MUST be recorded
+- @e2e exclude verb refusal with no screen of its own; asserted by phpunit:Service\Task\TaskSequenceLifecycleVerbsTest::testConsumeRefusesAnUndecidedCompletion (null, empty, resolved, unknown: refused naming the outcome, nothing updated)
 
 #### Scenario: A task's declared set replaces the default
 
@@ -473,6 +477,7 @@ declared approving set onto every position task it provisions.
 - **GIVEN** a chain declaring `approvingOutcomes: ["approved"]`
 - **WHEN** a sequence is provisioned from it
 - **THEN** every position task's snapshot MUST carry `approvingOutcomes: ["approved"]`
+- @e2e exclude provisioning with no screen of its own; asserted by phpunit:Service\Task\TaskSequenceServiceTest::testADeclaredApprovingSetIsCopiedOntoEveryPositionTask
 
 ### Requirement: A leaf app consumes the task service and ships no approval engine of its own
 
@@ -579,6 +584,7 @@ declares no usable entry.
 - **WHEN** the first task is completed with an empty outcome
 - **THEN** the second and third tasks MUST be terminated with a reason naming the first position
 - **AND** none of them MUST be enabled
+- @e2e exclude sequence logic with no screen of its own; asserted by phpunit:Service\Task\TaskSequenceServiceTest::testAnOutcomeThatNeitherApprovesNorRejectsDoesNotEnableTheNextPosition (task-2 and task-3 terminated, reason names position 1, none enabled)
 
 #### Scenario: A new attempt after an undecided sequence opens a new one
 
@@ -614,24 +620,28 @@ still be accepted.
 - **WHEN** the user creates a task on that object with `sequenceUuid` set to the sequence, `sequencePosition` 2 and state `enabled`
 - **THEN** the creation MUST be refused naming `sequenceUuid`
 - **AND** no task MUST be written
+- @e2e exclude API create refusal with no screen of its own; asserted by phpunit:Service\Task\TaskServiceTest::testCreateRefusesASequenceField (data set 'sequence uuid, user': refused naming sequenceUuid, nothing inserted)
 
 #### Scenario: An administrator cannot forge a position either
 
 - **GIVEN** an administrator
 - **WHEN** they create a task with `sequencePosition` 0
 - **THEN** the creation MUST be refused naming `sequencePosition`
+- @e2e exclude API create refusal with no screen of its own; asserted by phpunit:Service\Task\TaskServiceTest::testCreateRefusesASequenceField (data set 'sequence position, administrator')
 
 #### Scenario: A caller cannot choose what approves their task
 
 - **GIVEN** a user creating a task
 - **WHEN** the payload's `templateSnapshot` carries `approvingOutcomes`
 - **THEN** the creation MUST be refused naming `templateSnapshot.approvingOutcomes`
+- @e2e exclude API create refusal with no screen of its own; asserted by phpunit:Service\Task\TaskServiceTest::testCreateRefusesASequenceField (data sets 'approving set in the snapshot, user/administrator')
 
 #### Scenario: The sequence still provisions its positions
 
 - **GIVEN** a chain declaring two positions
 - **WHEN** the task sequence provisions them
 - **THEN** each task MUST carry its `sequenceUuid`, `sequencePosition` and position snapshot
+- @e2e exclude provisioning with no screen of its own; asserted by phpunit:Service\Task\TaskSequenceServiceTest::testProvisioningCreatesEveryPositionAndEnablesOnlyTheFirst (sequenceUuid, sequencePosition and each position's snapshot)
 
 ### Requirement: An approval position may declare the form its task presents
 

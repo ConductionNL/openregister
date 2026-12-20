@@ -182,6 +182,12 @@ class TaskSequenceServiceTest extends TestCase {
 		self::assertSame('alice', $this->imported[0]['requester']);
 		self::assertSame(1, $this->imported[0]['sequencePosition']);
 		self::assertSame(3, $this->imported[2]['sequencePosition']);
+		foreach ($this->imported as $payload) {
+			self::assertSame($sequence->getUuid(), $payload['sequenceUuid']);
+			self::assertIsArray($payload['templateSnapshot']);
+		}
+
+		self::assertSame('managers', $this->imported[1]['templateSnapshot']['role'], 'each task carries its own position snapshot');
 	}//end testProvisioningCreatesEveryPositionAndEnablesOnlyTheFirst()
 
 	public function testAResolvedTierIsFrozenOntoTheSequence(): void {
@@ -252,6 +258,7 @@ class TaskSequenceServiceTest extends TestCase {
 		$this->dispatcher->expects(self::once())->method('dispatchTyped')->with(
 			self::callback(
 				static fn (TaskSequenceCompletedEvent $event): bool => $event->getDecider() === 'decider-3'
+					&& $event->getFinalTask()->getUuid() === 'task-3'
 					&& $event->getStatusOnApprove() === 'approved'
 					&& $event->getSequence()->getStatus() === TaskSequence::STATUS_COMPLETED
 			)

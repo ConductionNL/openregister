@@ -279,6 +279,16 @@ class TaskSequenceLifecycleVerbsTest extends TestCase {
 		];
 	}//end undecidedOutcomes()
 
+	/**
+	 * Consuming an empty, unknown or `resolved` completion is refused as
+	 * undecided, naming the outcome, and records no consumption.
+	 *
+	 * @param string|null $outcome The completed outcome.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-approval-consolidation/spec.md#scenario-an-undecided-completion-cannot-be-consumed
+	 */
 	#[DataProvider('undecidedOutcomes')]
 	public function testConsumeRefusesAnUndecidedCompletion(?string $outcome): void {
 		$task = $this->task(Task::STATE_COMPLETED, $outcome);
@@ -286,7 +296,7 @@ class TaskSequenceLifecycleVerbsTest extends TestCase {
 		$this->tasks->expects(self::never())->method('update');
 
 		$this->expectException(TaskConflictException::class);
-		$this->expectExceptionMessage('is undecided');
+		$this->expectExceptionMessageMatches('/is undecided: outcome \'' . preg_quote((string)$outcome, '/') . '\'/');
 		$this->service()->consume(uuid: 't-7', trigger: new TaskTrigger(source: 'sync-run:s-1', reason: 'r'));
 	}//end testConsumeRefusesAnUndecidedCompletion()
 
