@@ -324,7 +324,7 @@ final class PdfImageDecoder {
 		}
 
 		// Undo the text encoding, then read the JPEG.
-		return (PdfImageBurner::ascii85(data: (string)$image->get_stream(true))
+		return ((new Ascii85Decoder())->decode(data: (string)$image->get_stream(true))
 			?? throw new PdfImageUnreadableException(reason: 'the image\'s ASCII85 encoding does not decode.'));
 	}//end jpegBytes()
 
