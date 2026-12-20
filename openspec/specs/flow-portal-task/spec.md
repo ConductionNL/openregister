@@ -247,6 +247,7 @@ the flow; there SHALL be no completion-on-behalf path for external tasks.
 - **THEN** the completion MUST be denied
 - **AND** the task state MUST be unchanged
 - @e2e another portal subject cannot complete a task that is not theirs
+- @e2e exclude the refusal is decided server-side before anything is stored; asserted by phpunit:Service\Portal\PortalTaskServiceTest::testAnotherSubjectIsDeniedBeforeAnythingIsStored
 
 #### Scenario: The resume endpoint cannot answer for the resident
 

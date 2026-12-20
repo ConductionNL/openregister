@@ -44,6 +44,7 @@ uniform body so the endpoint is not an enumeration oracle.
 - **WHEN** `GET /api/public/case-tokens/{token}` is requested anonymously
 - **THEN** the response MUST be HTTP 200 with the RBAC-rendered object view
 - **AND** the read MUST have run with `_rbac: true`
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\CaseTokenServiceTest::testResolveReturnsPublicSafeViewWithRbac
 
 #### Scenario: Revoked / expired / unknown token returns 404
 - **GIVEN** a token that is unknown, revoked, or expired

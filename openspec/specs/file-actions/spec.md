@@ -1243,7 +1243,7 @@ A file property MAY declare the file types it accepts and a largest size. The sy
 - **GIVEN** a file property that declares no types and no size
 - **WHEN** a user saves an object with a spreadsheet in it
 - **THEN** the file is stored
-- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Object\SaveObject\FilePropertyHandlerTest::testAPropertyWithoutAListStoresASpreadsheet
+- @e2e exclude the save path decides it, the same for every client; asserted by phpunit:Service\Object\SaveObject\FilePropertyHandlerTest::testAPropertyWithoutAListStoresASpreadsheet
 
 ### Requirement: A Files action attaches a file to a register object
 

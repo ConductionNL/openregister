@@ -1681,6 +1681,7 @@ current index in place and SHALL name the failure.
 - **GIVEN** a rebuild running over a register with objects
 - **WHEN** a user searches while it runs
 - **THEN** results are returned from the index in use before the rebuild started
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Search\Service\Search\SearchIndexMaintenanceTest::testARebuildBuildsBesideTheIndexInUse (REINDEX CONCURRENTLY, nothing dropped)
 
 #### Scenario: a failed rebuild changes nothing
 
