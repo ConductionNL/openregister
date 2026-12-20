@@ -54,8 +54,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Repair;
 
 use OCA\OpenRegister\Repair\Support\ColumnMove;
+use OCA\OpenRegister\Repair\Support\DutchColumnCatalogue;
 use OCP\DB\Exception;
-use OCP\DB\IPreparedStatement;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
@@ -113,6 +113,13 @@ class RenameDutchColumns implements IRepairStep {
 	];
 
 	/**
+	 * Reads the shard tables and their columns from information_schema.
+	 *
+	 * @var DutchColumnCatalogue
+	 */
+	private readonly DutchColumnCatalogue $catalogue;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IDBConnection $db Database connection.
@@ -122,6 +129,7 @@ class RenameDutchColumns implements IRepairStep {
 		private readonly IDBConnection $db,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->catalogue = new DutchColumnCatalogue(db: $db, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -196,7 +204,7 @@ class RenameDutchColumns implements IRepairStep {
 	 * @spec exclude No canonical spec covers the Dutch-to-English vocabulary
 	 */
 	private function migrateTable(string $table): array {
-		$columns = $this->columnsOf(table: $table);
+		$columns = $this->catalogue->columnsOf(table: $table);
 		$outcomes = [];
 
 		foreach (self::COLUMN_MAP as $old => $new) {
@@ -330,7 +338,7 @@ class RenameDutchColumns implements IRepairStep {
 			return [];
 		}
 
-		$names = $this->openRegisterTableNames();
+		$names = $this->catalogue->openRegisterTableNames();
 		if ($names === []) {
 			return [];
 		}
@@ -411,93 +419,6 @@ class RenameDutchColumns implements IRepairStep {
 	}//end registerIdsWithPrefix()
 
 	/**
-	 * Every table name containing the openregister shard marker.
-	 *
-	 * @return array<int, string>
-	 */
-	private function openRegisterTableNames(): array {
-		try {
-			$stmt = $this->executed(
-				sql: 'SELECT table_name FROM information_schema.tables WHERE table_name LIKE :pattern AND table_schema = ' . $this->currentSchemaFunction(),
-				bindings: ['pattern' => '%openregister\_table\_%']
-			);
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'RenameDutchColumns: could not list tables; skipping.',
-				['exception' => $e->getMessage()]
-			);
-			return [];
-		}
-
-		return self::namesIn(stmt: $stmt, column: 'table_name');
-	}//end shardTables()
-
-	/**
-	 * List the column names of a table.
-	 *
-	 * @param string $table Table name.
-	 *
-	 * @return array<int, string>
-	 */
-	private function columnsOf(string $table): array {
-		try {
-			$stmt = $this->executed(
-				sql: 'SELECT column_name FROM information_schema.columns WHERE table_name = :table AND table_schema = ' . $this->currentSchemaFunction(),
-				bindings: ['table' => $table]
-			);
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'RenameDutchColumns: could not read columns; skipping table.',
-				['table' => $table, 'exception' => $e->getMessage()]
-			);
-			return [];
-		}
-
-		return self::namesIn(stmt: $stmt, column: 'column_name');
-	}//end columnsOf()
-
-	/**
-	 * Prepare a statement, bind its named values in order and execute it.
-	 *
-	 * @param string                $sql      The query.
-	 * @param array<string, string> $bindings The named values.
-	 *
-	 * @return IPreparedStatement The executed statement.
-	 *
-	 * @throws \Throwable When the statement cannot be prepared or executed.
-	 */
-	private function executed(string $sql, array $bindings): IPreparedStatement {
-		$stmt = $this->db->prepare($sql);
-		foreach ($bindings as $name => $value) {
-			$stmt->bindValue($name, $value);
-		}
-
-		$stmt->execute();
-
-		return $stmt;
-	}//end executed()
-
-	/**
-	 * The non-empty values of one column of an executed statement, in row order.
-	 *
-	 * @param IPreparedStatement $stmt   The executed statement.
-	 * @param string             $column The column holding the name.
-	 *
-	 * @return array<int, string> The names.
-	 */
-	private static function namesIn(IPreparedStatement $stmt, string $column): array {
-		$names = [];
-		while (($row = $stmt->fetch(\PDO::FETCH_ASSOC)) !== false) {
-			$name = (string)($row[$column] ?? '');
-			if ($name !== '') {
-				$names[] = $name;
-			}
-		}
-
-		return $names;
-	}//end namesIn()
-
-	/**
 	 * Execute one statement, logging and swallowing failure.
 	 *
 	 * @param string $sql The statement.
@@ -528,17 +449,4 @@ class RenameDutchColumns implements IRepairStep {
 	private function quote(string $identifier): string {
 		return $this->db->getDatabasePlatform()->quoteSingleIdentifier($identifier);
 	}//end quote()
-
-	/**
-	 * The SQL function that names the instance's own database, to keep a catalogue query inside it.
-	 *
-	 * @return string
-	 */
-	private function currentSchemaFunction(): string {
-		if (stripos(get_debug_type($this->db->getDatabasePlatform()), 'PostgreSQL') !== false) {
-			return 'current_schema()';
-		}
-
-		return 'DATABASE()';
-	}//end currentSchemaFunction()
 }//end class
