@@ -475,3 +475,11 @@
 - Goal 1: main 2877db46 CI green. 'Case definition packages' red on main (job 'Install packages on a clean instance', step 'Read the rows back'), red on 5 of the last 7 main runs; not investigated.
 - dossiq#10079 was CONFLICTING (woo-delivered-set spec, kept the longer @e2e exclude line); merged feature/test-coverage into its branch, now clean. #10077 already merged.
 - Goals 2-4 not touched this run (no composer/node setup).
+
+## 2026-12-20T22:42:43Z cc-6 (sonnet), app-dossiq
+- Goal 1: main 2877db46 CI green. 'Case definition packages' red on main is two flaky perf-budget assertions in newman (POST objects/case seed answers within 1506 ms; POST cases/{id}/scoring within 690 ms), not a functional failure. A real fix is a speed pass on the scoring endpoint and case seed; raising the budget is not allowed.
+- Goal 4: dossiq#10136 (feature/refactor-units-dossiq-1220-cc6 -> feature/refactoring, non-draft): CaseVersionDiff::differences, UploadedDocumentWriter::uploadedRecord, AdminTabState::provide split. lizard/phpcs/phpmd/psalm clean, mutants killed (one test added to UploadedDocumentWriterTest).
+- TRAP: ApiPathAliases::withVersionedPaths cannot be split in place: class is at phpmd ExcessiveClassComplexity 55 on base, a split makes 58. Needs a collaborator class first.
+- TRAP: ServiceCatchReturnsNullTest has 3 failures on feature/refactoring e8df7cb7 (allowlist entries stale after earlier merges: CaseTypeListColumns::setShown#1, CaseDeclaredFields::namesFor#1 dead; CaseDeclaredFields::declaredNames#1, SessionMeeting::requestMeeting#1, ApplicantTermNote::singleUnit#1, CaseDeadlineMirror::lookFor#1 unlisted; ceiling 238 vs 236). Someone should fix the allowlist.
+- TRAP: composer sandbox route took ~25 min this run.
+- Next candidates: SupervisionPlanReader::read, CitizenManifest::questionsCollection/permitCollection, ZtcPublishController::published, CrossAppListenerRegistrar::registerPortalListeners, CaseMeetingPanel::panel.

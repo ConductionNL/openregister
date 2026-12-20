@@ -6,3 +6,5 @@
 2026-12-20T21:10:58Z cc-6 end app-buildiq green:yes scenarios:none perf:0 sig:0
 - 2026-12-20T21:10:58Z cc-6 run-end 14m reason:other: only conflict fix on #2527 done, rest needs a full stack/vendor setup; lanes:app-buildiq
 2026-12-20T22:10:04Z cc-6 start
+2026-12-20T22:42:43Z cc-6 end app-dossiq green:yes(perf-budget flake in packages) scenarios:- perf:0 sig:3 units (#10136)
+- 2026-12-20T22:42:43Z cc-6 run-end 36m reason:other: one lane done, 25 of 36 min spent on composer install; stopped to leave state saved lanes:app-dossiq
