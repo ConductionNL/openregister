@@ -65,11 +65,13 @@ ordering, and MUST support updating and deleting a task by calendar id + URI.
 - **WHEN** `TaskService::createTask($registerId, $schemaId, 'obj-1', 'Aanvraag X', $data)` is called
 - **THEN** a VTODO MUST be stored carrying `X-OPENREGISTER-OBJECT:obj-1` plus register/schema properties
 - **AND** an RFC 9253 `LINK;LINKREL="related"` property MUST reference the object's API path
+- @e2e exclude the stored VTODO, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\TaskServiceTest::testACreatedTaskLinksBackToTheObject
 
 #### Scenario: Listing tasks for an object filters by the linking property
 - **GIVEN** several VTODOs in the calendar, only some carrying `X-OPENREGISTER-OBJECT:obj-1`
 - **WHEN** `TaskService::getTasksForObject('obj-1')` is called
 - **THEN** only VTODOs whose `objectUuid` equals `obj-1` MUST be returned
+- @e2e exclude a service read, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\TaskServiceTest::testGetTasksForObjectReturnsMatchingTasks and phpunit:OCA\OpenRegister\Tests\Unit\Service\TaskServiceTest::testGetTasksForObjectSkipsNonMatchingUuid
 
 #### Scenario: Cross-calendar task listing is filtered and ordered
 - **GIVEN** a user with tasks across two VTODO-supporting calendars
