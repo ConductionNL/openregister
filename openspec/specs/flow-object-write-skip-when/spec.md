@@ -36,3 +36,4 @@ Dropping a skipped item would remove it from what
 `openconnector.contract-sweep` counts as reached, and the sweep would then
 delete the object that was unchanged. That is why this is a pass-through and
 not a filter.
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeTest::testASkippedItemIsEmittedButNotWritten

@@ -665,6 +665,7 @@ scope's cached facet responses reachable, and SHALL NOT clear the facet cache.
 - **THEN** the next facet read for that register and schema reports a bucket for
   that value
 - **AND** no administrator action and no TTL expiry is required first
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Object\FacetFreshnessTest::testAnObjectWriteIsVisibleInTheNextFacetRead
 
 #### Scenario: An emptied value loses its bucket
 

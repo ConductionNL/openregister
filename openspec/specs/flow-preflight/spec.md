@@ -99,6 +99,7 @@ which replays or#2247 (the `hydra-file-findings` graph verbatim against a regist
 holding every node an or#2244 instance had) through the real FlowNodeRegistry,
 the real preflight and the real ObjectCreatingEvent, with a positive control
 proving the same document saves once the node exists
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowNodeConfigDialectTest::testTheCorrectDialectPasses
 
 ### Requirement: A node declares the config keys it reads, and stray keys are refused (REQ-PF-004)
 

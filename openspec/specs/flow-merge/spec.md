@@ -80,3 +80,4 @@ When the node fires it SHALL read every item on its input place and clear it.
 - **WHEN** step `s2` fires one item onto the same place
 - **THEN** the place holds both items, `s1`'s first
 - **AND** the input places of `s1` and `s2` are cleared
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowOrMergeTest::testASecondFiringOntoAnOccupiedPlaceAppends

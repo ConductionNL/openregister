@@ -66,6 +66,7 @@ either run.
 - **GIVEN** a source that reports a flow with `enabled` false
 - **WHEN** the schedule worker ticks
 - **THEN** no run is queued for it
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowScheduleServiceTest::testADisabledScheduleDoesNotFire
 
 #### Scenario: A flow claimed by two sources fires once
 

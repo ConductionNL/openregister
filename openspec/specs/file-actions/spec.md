@@ -1963,6 +1963,7 @@ A public download SHALL send `Repr-Digest` with the recorded digest. When the fi
 - **GIVEN** a published file whose bytes were replaced in Nextcloud Files
 - **WHEN** a visitor downloads it through the public share
 - **THEN** the download is refused, a `file.digest-mismatch` audit row is written and the operations console shows the alert
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\File\PublishedDigestReadTest::testAChangedFileIsRefusedAndAlerted
 
 #### Scenario: the public listing shows the digest
 @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job

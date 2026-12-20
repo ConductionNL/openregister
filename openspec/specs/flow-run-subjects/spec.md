@@ -41,6 +41,7 @@ it is working on.
 - **AND** the run's log MUST record the replacement
 
 ---
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowRunSubjectsTest::testAReplacementIsAllowedAndLoggedWithBothObjects
 
 ### Requirement: A node adds a subject only by declaring it
 
