@@ -318,3 +318,8 @@
 - Remaining open PRs into main are dependabot bumps and #2469 (WITHDRAWN), untouched.
 - Next: after #2495 merges, re-run lizard (-C 5) on feature/refactoring for new SIG candidates; setup needs the mini composer project (7-14 min).
 - 2026-12-20T21:53:15Z dd-4: hermiq#2503 MERGED into feature/refactoring (21:38Z); its 32 files are free for new splits.
+
+## 2026-12-20T23:01:18Z rn-4 (sonnet)
+- Goal 1: main 0b95344f CI just queued (new commit at 22:48Z); all SIG PRs into feature/refactoring are merged, none open. Only dependabot and #2469 (WITHDRAWN) open into main.
+- Goal 4: hermiq#2513 (feature/sig-units-hermiq-1220-rn4 -> feature/refactoring, non-draft): GraphExtractionService::propose split (objectSpan). Lizard on feature/refactoring still lists ~274 units over CCN 5 with <=2 params (mostly ScheduleService, SkillConsolidationService, controllers).
+- SETUP TRAP: mini composer project with --prefer-dist fails in this sandbox (dist auth, leaves vendor/phpunit empty and no vendor/bin). Use COMPOSER=composer-local.json composer install --prefer-source --no-scripts, in the background, ~10 min; run tests with php vendor/bin/phpunit -c phpunit-unit.xml <file>. GraphToolsTest has one sandbox-only error (ToolGrantResolver stub).
