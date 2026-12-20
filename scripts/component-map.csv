@@ -6293,3 +6293,4 @@ Service/ContactMatchFormatter.php,,Service,,,,,Processes
 Mcp/Service/Chat/AgentViewResultFilter.php,,Mcp,,,,,Integrations
 Service/Configuration/ConfigurationExportHeader.php,,Service,,,,,Configuration
 Service/JsonLd/JsonLdMappingValidator.php,,Service,,,,,Core
+Service/Rbac/MagicTableColumns.php,,Service,,,,,Core

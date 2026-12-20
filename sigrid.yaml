@@ -1632,6 +1632,7 @@ components:
       - ".*/lib/Service/Rbac/LapseWindow[.]php"
       - ".*/lib/Service/Rbac/LinkInvitation[.]php"
       - ".*/lib/Service/Rbac/LinkProtection[.]php"
+      - ".*/lib/Service/Rbac/MagicTableColumns[.]php"
       - ".*/lib/Service/Rbac/MandateEvidence[.]php"
       - ".*/lib/Service/Rbac/MaskedWrite[.]php"
       - ".*/lib/Service/Rbac/MatrixCaller[.]php"

@@ -3232,6 +3232,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rbac/LinkProtection[.]php$'
         - type: directory
+          value: 'lib/Service/Rbac/MagicTableColumns[.]php$'
+        - type: directory
           value: 'lib/Service/Rbac/MandateEvidence[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/MaskedWrite[.]php$'
