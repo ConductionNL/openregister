@@ -96,10 +96,11 @@ final class FieldChangeCondition {
 	 * @return string
 	 */
 	private function scalarText(mixed $value): string {
+		$text = '';
 		if (is_scalar($value) === true) {
-			return (string) $value;
+			$text = (string) $value;
 		}
 
-		return '';
+		return $text;
 	}//end scalarText()
 }//end class

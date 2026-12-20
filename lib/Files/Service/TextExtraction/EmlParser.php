@@ -391,7 +391,6 @@ class EmlParser {
 		return null;
 	}//end nestedEmlAt()
 
-
 	/**
 	 * A header-derived value when it is a non-empty string, else null.
 	 *

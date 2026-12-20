@@ -89,12 +89,7 @@ final class ResultObjectIdentity {
 	 * @return string|null
 	 */
 	private function entityIdentity(Entity $entity): ?string {
-		$uuid = null;
-		if (property_exists($entity, 'uuid') === true) {
-			// A plain Entity declares getUuid() only through __call(); the callable dispatches as a direct call would.
-			$uuid = call_user_func([$entity, 'getUuid']);
-		}
-
+		$uuid = $this->uuidOf(entity: $entity);
 		if ($uuid !== null && $uuid !== '') {
 			return (string) $uuid;
 		}
@@ -105,4 +100,20 @@ final class ResultObjectIdentity {
 
 		return null;
 	}//end entityIdentity()
+
+	/**
+	 * The entity's uuid when it declares one, else null.
+	 *
+	 * @param Entity $entity The entity.
+	 *
+	 * @return mixed
+	 */
+	private function uuidOf(Entity $entity): mixed {
+		if (property_exists($entity, 'uuid') === false) {
+			return null;
+		}
+
+		// A plain Entity declares getUuid() only through __call(); the callable dispatches as a direct call would.
+		return call_user_func([$entity, 'getUuid']);
+	}//end uuidOf()
 }//end class

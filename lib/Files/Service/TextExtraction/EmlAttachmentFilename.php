@@ -94,11 +94,11 @@ final class EmlAttachmentFilename {
 	 * @return string|null
 	 */
 	private function nonEmptyString(?string $value): ?string {
-		if ($value !== null && $value !== '') {
-			return $value;
+		if ((string) $value === '') {
+			return null;
 		}
 
-		return null;
+		return $value;
 	}//end nonEmptyString()
 
 	/**
