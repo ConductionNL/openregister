@@ -1,1 +1,1 @@
-2026-12-19T23:44:06Z rn-2 sonnet app-filinq: #2968 +1 scenario (278->277), main green
+2026-12-20T00:43:36Z rc-7 #2971 fix to main (2 spec drifts, ratchet fix pushed), #2968 +3 commits uncovered 277->262
