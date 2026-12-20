@@ -25,6 +25,7 @@ note updates while allowing cleanup-time bulk deletion.
 - **WHEN** `DeckCardService::getCardsForObject()` runs
 - **THEN** the stale link MUST still be returned in `results`
 - **AND** its `dueDate` MUST be `null` and `labels`/`assignees` MUST be empty arrays (no exception)
+- @e2e exclude covered by tests/Unit/Service/DeckCardServiceAppPresentTest.php::testGetCardsForObjectUsesDefaultsForStaleOrNonObjectCards (phpunit)
 
 #### Scenario: Reverse lookup of objects linked to a board
 - **GIVEN** several objects with Deck links on board id `42`
