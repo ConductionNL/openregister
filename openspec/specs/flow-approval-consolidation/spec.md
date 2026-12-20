@@ -70,6 +70,7 @@ re-opened. A further attempt at the same approval SHALL open a NEW sequence.
 - **GIVEN** a sequence provisioned by a schema-declared gate, with no run uuid and no node id
 - **WHEN** it is provisioned, advanced and completed
 - **THEN** every step MUST behave identically to a sequence created from a flow
+- @e2e exclude sequence logic with no screen of its own; asserted by phpunit:Service\Task\TaskSequenceServiceTest::testProvisioningCreatesEveryPositionAndEnablesOnlyTheFirst (provisioned with no run) and the sequenceOrigins data sets of ::testAnApprovingDecisionEnablesTheNextPositionInTheSameCall and ::testTheLastApprovingDecisionCompletesTheSequenceAndDispatches (advance and completion identical with and without a run)
 
 #### Scenario: Done from the task inbox approves a chain that declares no set
 
@@ -213,6 +214,7 @@ component.
 - **WHEN** any surface attempts to decide it again
 - **THEN** the attempt MUST be refused with a reason naming the terminal state
 - **AND** the recorded decision, actor and time MUST be unchanged
+- @e2e exclude verb refusal with no screen of its own; asserted by phpunit:Service\Task\TaskSequenceLifecycleVerbsTest::testDecidingAnAlreadyTerminalTaskIsRefusedNamingTheState (refusal names the terminal state; outcome, completedBy and completedAt unchanged, nothing written)
 
 #### Scenario: No shim survives the removal
 

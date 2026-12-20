@@ -163,13 +163,35 @@ class TaskSequenceLifecycleVerbsTest extends TestCase {
 		$this->service()->enable(uuid: 't-7', trigger: new TaskTrigger(source: 's', reason: 'r'));
 	}//end testEnableRefusesATerminalTaskNamingItsState()
 
+	/**
+	 * A task already completed with an approving outcome (as a migrated
+	 * approval is) cannot be decided again: the refusal names the terminal
+	 * state, and the recorded decision, actor and time stay as they were.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-approval-consolidation/spec.md#scenario-a-migrated-approval-decided-once-cannot-be-decided-again
+	 */
 	public function testDecidingAnAlreadyTerminalTaskIsRefusedNamingTheState(): void {
 		$this->sequenceRequestedBy(requester: null);
-		$this->tasks->method('findByUuid')->willReturn($this->task(Task::STATE_COMPLETED, 'approved'));
+		$task = $this->task(Task::STATE_COMPLETED, 'approved');
+		$decidedAt = new \DateTime('2026-11-03T10:00:00+00:00');
+		$task->setCompletedBy('carol');
+		$task->setCompletedAt($decidedAt);
+		$this->tasks->method('findByUuid')->willReturn($task);
+		$this->tasks->expects(self::never())->method('updateIfOpen');
+		$this->tasks->expects(self::never())->method('update');
 
-		$this->expectException(TaskConflictException::class);
-		$this->expectExceptionMessage("terminal state 'completed'");
-		$this->service()->completeWithAnswer(uuid: 't-7', answer: new TaskAnswer(outcome: 'approved'), actor: 'bob');
+		try {
+			$this->service()->completeWithAnswer(uuid: 't-7', answer: new TaskAnswer(outcome: 'rejected', comment: 'again'), actor: 'bob');
+			self::fail('a terminal task must not be decided again');
+		} catch (TaskConflictException $refusal) {
+			self::assertStringContainsString("terminal state 'completed'", $refusal->getMessage());
+		}
+
+		self::assertSame('approved', $task->getOutcome());
+		self::assertSame('carol', $task->getCompletedBy());
+		self::assertEquals($decidedAt, $task->getCompletedAt());
 	}//end testDecidingAnAlreadyTerminalTaskIsRefusedNamingTheState()
 
 	public function testTheRequesterIsRefusedBeforeThePerformerCheck(): void {

@@ -148,9 +148,11 @@ class TaskSequenceServiceTest extends TestCase {
 	 *
 	 * @return TaskSequence The sequence.
 	 */
-	private function runningSequence(?array $template = null): TaskSequence {
+	private function runningSequence(?array $template = null, ?string $runUuid = null, ?string $nodeId = null): TaskSequence {
 		$sequence = new TaskSequence();
 		$sequence->setUuid('seq-1');
+		$sequence->setRunUuid($runUuid);
+		$sequence->setNodeId($nodeId);
 		$sequence->setTemplateId('aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee');
 		$sequence->setTemplateSnapshot($template ?? $this->template());
 		$sequence->setStatus(TaskSequence::STATUS_RUNNING);
@@ -219,10 +221,24 @@ class TaskSequenceServiceTest extends TestCase {
 	}//end testAPositionTaskWithoutADeclaredSetCarriesThePositionUnchanged()
 
 	/**
+	 * Where a sequence comes from: a flow's user-task step, or a schema-declared
+	 * gate with no run and no node. Both must advance and complete the same way.
+	 *
+	 * @return array<string, array{0: string|null, 1: string|null}>
+	 */
+	public static function sequenceOrigins(): array {
+		return [
+			'opened by a flow run' => ['run-1', 'node-approve'],
+			'opened by a gate, no run' => [null, null],
+		];
+	}//end sequenceOrigins()
+
+	/**
 	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-is-an-ordered-task-sequence-with-one-position-enabled-at-a-time
 	 */
-	public function testAnApprovingDecisionEnablesTheNextPositionInTheSameCall(): void {
-		$sequence = $this->runningSequence();
+	#[DataProvider('sequenceOrigins')]
+	public function testAnApprovingDecisionEnablesTheNextPositionInTheSameCall(?string $runUuid, ?string $nodeId): void {
+		$sequence = $this->runningSequence(runUuid: $runUuid, nodeId: $nodeId);
 		$this->taskReader->method('findBySequence')->willReturn(
 			[
 				$this->positionTask(1, Task::STATE_COMPLETED, 'approved'),
@@ -244,8 +260,9 @@ class TaskSequenceServiceTest extends TestCase {
 	/**
 	 * @spec openspec/specs/flow-approval-consolidation/spec.md#scenario-the-last-approving-decision-completes-the-sequence
 	 */
-	public function testTheLastApprovingDecisionCompletesTheSequenceAndDispatches(): void {
-		$sequence = $this->runningSequence();
+	#[DataProvider('sequenceOrigins')]
+	public function testTheLastApprovingDecisionCompletesTheSequenceAndDispatches(?string $runUuid, ?string $nodeId): void {
+		$sequence = $this->runningSequence(runUuid: $runUuid, nodeId: $nodeId);
 		$this->taskReader->method('findBySequence')->willReturn(
 			[
 				$this->positionTask(1, Task::STATE_COMPLETED, 'approved'),
