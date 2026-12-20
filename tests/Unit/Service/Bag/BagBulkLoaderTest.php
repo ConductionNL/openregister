@@ -161,7 +161,7 @@ final class BagBulkLoaderTest extends TestCase {
 		$this->assertSame('1000AA', $first['objects'][0]['postcode']);
 		$this->assertSame('A', $first['objects'][0]['huisletter']);
 		$this->assertSame(1, $first['objects'][0]['huisnummer']);
-		$this->assertSame(['id' => BagBulkLoader::uuidFor('0599200000000000'), 'slug' => '0599200000000000'], $first['objects'][0]['@self']);
+		$this->assertSame(['id' => \OCA\OpenRegister\Service\Bag\BagAddressRecord::uuidFor(identificatie: '0599200000000000'), 'slug' => '0599200000000000'], $first['objects'][0]['@self']);
 
 		$this->assertCount(1, $this->audited);
 		$this->assertSame('bag.load', $this->audited[0]->getAction());
@@ -266,12 +266,6 @@ final class BagBulkLoaderTest extends TestCase {
 			],
 			BagBulkLoader::normalise(['identificatie' => ' 0599200000000001 ', 'huisnummer' => ' 7', 'huisletter' => 'b', 'huisnummertoevoeging' => 'bis', 'postcode' => '2611 ab', 'openbareRuimteNaam' => ' Lindelaan ', 'woonplaatsNaam' => ''])
 		);
-	}
-
-	public function testTheUuidOfAnAddressIsTheSameOnEveryLoad(): void {
-		$this->assertSame(BagBulkLoader::uuidFor('0599200000000001'), BagBulkLoader::uuidFor('0599200000000001'));
-		$this->assertNotSame(BagBulkLoader::uuidFor('0599200000000001'), BagBulkLoader::uuidFor('0599200000000002'));
-		$this->assertMatchesRegularExpression('/^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/', BagBulkLoader::uuidFor('0599200000000001'));
 	}
 
 	public function testLoadFromReadsTheLocalFileAndReleasesItEvenWhenTheReadFails(): void {

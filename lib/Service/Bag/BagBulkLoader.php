@@ -27,7 +27,6 @@ use OCA\OpenRegister\Kernel\Contracts\SystemAuditLineInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults;
 use OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions;
 use Psr\Log\LoggerInterface;
-use Symfony\Component\Uid\Uuid;
 
 /**
  * Loads a BAG address extract into the bag register as an upsert keyed on `identificatie`.
@@ -65,11 +64,6 @@ class BagBulkLoader {
 	 * The status of an address in use.
 	 */
 	public const ISSUED = 'Naamgeving uitgegeven';
-
-	/**
-	 * The namespace the uuid of a new address is derived in, so a repeated load finds the same object.
-	 */
-	private const UUID_NAMESPACE = '6ba7b811-9dad-11d1-80b4-00c04fd430c8';
 
 	/**
 	 * The properties a load writes and compares.
@@ -273,21 +267,6 @@ class BagBulkLoader {
 	}//end numberParts()
 
 	/**
-	 * The uuid a new address gets, the same on every load.
-	 *
-	 * @param string $identificatie The nummeraanduiding id.
-	 *
-	 * @return string The uuid.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) Uuid::v5/fromString are the standard symfony/uid factories.
-	 *
-	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
-	 */
-	public static function uuidFor(string $identificatie): string {
-		return Uuid::v5(Uuid::fromString(self::UUID_NAMESPACE), 'openregister:bag:nummeraanduiding:' . $identificatie)->toRfc4122();
-	}//end uuidFor()
-
-	/**
 	 * Compare one chunk with the register and save what is new or changed.
 	 *
 	 * @param array<string, array<string, mixed>> $chunk  The addresses, by identificatie.
@@ -328,7 +307,7 @@ class BagBulkLoader {
 			$bucket        = self::bucketFor(stored: $stored, address: $address);
 			$counts[$bucket]++;
 			if ($bucket !== 'unchanged') {
-				$uuid   = ($stored['uuid'] ?? self::uuidFor(identificatie: $identificatie));
+				$uuid   = ($stored['uuid'] ?? BagAddressRecord::uuidFor(identificatie: $identificatie));
 				$save[] = $address + ['@self' => ['id' => $uuid, 'slug' => $identificatie]];
 			}
 		}
