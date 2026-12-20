@@ -473,6 +473,9 @@ class FlowEngineTest extends TestCase {
 		$this->assertSame(FlowEngine::STATUS_COMPLETED, $result['status']);
 	}//end testAPinnedStepThatWouldHaveFailedStillSucceeds()
 
+	/**
+	 * @spec openspec/specs/flow-per-item-routing/spec.md#scenario-a-router-splits-its-items-across-branches
+	 */
 	public function testPerItemRoutingSendsEachItemDownItsTaggedBranch(): void {
 		// A router edge start -> [high, low], then a step off each. The router
 		// tags n>5 for 'high', the rest for 'low'. Each branch must see only its
@@ -536,6 +539,7 @@ class FlowEngineTest extends TestCase {
 		$this->assertSame([1, 3], array_map(static fn (array $i): int => $i['json']['n'], $router->seenItems['low']));
 		// The routing tag does not linger on the items the branch step sees.
 		$this->assertArrayNotHasKey('output', $router->seenItems['high'][0]);
+		$this->assertArrayNotHasKey('output', $router->seenItems['low'][0]);
 	}//end testPerItemRoutingSendsEachItemDownItsTaggedBranch()
 
 	/**

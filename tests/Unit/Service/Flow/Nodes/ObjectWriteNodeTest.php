@@ -2001,6 +2001,8 @@ class ObjectWriteNodeTest extends TestCase {
 	/**
 	 * An item the flow marked `skip` passes through and is never written.
 	 *
+	 * @spec openspec/specs/flow-object-write-skip-when/spec.md#scenario-an-unchanged-item-is-not-rewritten
+	 *
 	 * @return void
 	 */
 	public function testASkippedItemIsEmittedButNotWritten(): void {

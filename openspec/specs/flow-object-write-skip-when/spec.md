@@ -25,6 +25,7 @@ With `skipWhen` absent, behaviour SHALL be unchanged.
 - **AND** an item whose `contract.outcome` is `"skip"`
 - **WHEN** the step executes
 - **THEN** no write is performed for that item and it is emitted unchanged
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/ObjectWriteNodeTest.php::testASkippedItemIsEmittedButNotWritten (phpunit)
 
 #### Scenario: A skipped item is emitted, never dropped
 

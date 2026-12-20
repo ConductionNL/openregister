@@ -20,6 +20,7 @@ distribute exactly as it did before this change.
 - **THEN** the "high" branch receives only the "high" items
 - **AND** the "low" branch receives only the "low" items
 - **AND** neither branch's items still carry the routing tag
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowEngineTest.php::testPerItemRoutingSendsEachItemDownItsTaggedBranch (phpunit)
 
 #### Scenario: An untagged split still broadcasts to every branch
 
