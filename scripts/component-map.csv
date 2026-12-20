@@ -3740,6 +3740,7 @@ Service/Survey/SurveyInvitations.php,,Service,,,,,Processes
 Service/Survivorship/SourceRecordResolver.php,170,Service,Service,Service/Survivorship/SourceRecordResolver.php,0,,Core
 Service/Survivorship/SurvivorshipAnnotationValidator.php,140,Service,Service,Service/Survivorship/SurvivorshipAnnotationValidator.php,0,,Core
 Service/Survivorship/SurvivorshipResolver.php,271,Service,Service,Service/Survivorship/SurvivorshipResolver.php,0,,Core
+Service/Survivorship/SurvivorshipEffectiveTier.php,,Service,,,,,Core
 Service/Survivorship/TrustTierResolver.php,104,Service,Service,Service/Survivorship/TrustTierResolver.php,0,,Core
 Service/Sync/HarvestPipelineService.php,236,Service,Integrations,Integrations/Service/Sync/HarvestPipelineService.php,0,90,Integrations
 Service/Sync/QueueAudience.php,,Service,,,,,Integrations
