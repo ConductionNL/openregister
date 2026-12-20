@@ -15,7 +15,8 @@ Repository: ConductionNL/integriq, base `main`. Read `openspec/changes/issue-tra
 3. **Docs** (`docs/`, written with the writing skill, Dutch-friendly plain English):
    - "Connect GitHub with a GitHub App": every click in GitHub (org settings → Developer settings → GitHub Apps → New), the permissions per consumer (issue sync: Issues read & write, Metadata read; webhook events: issues, issue_comment, label), webhook URL and secret, installing the App on chosen repos, where each value goes in integriq, the connection test, and rotating the key.
    - Screenshots are captured by the journeydoc capture spec if the app has it.
-4. Then tick the sync's 5.2 against these docs. Write in FOR-RUBEN a short pointer to the doc page, replacing the long draft steps.
+4. **dossiq docs too** (ConductionNL/dossiq `docs/`, same style): "Sync issues with GitHub": what the sync does in both directions, how a case links to an issue, the conflict rule (later write wins, the loser is kept in the case history), publishing a case to a repository (once lane case-publish-to-github-1220 lands), and a link to the integriq GitHub App page for the setup. Ruben asked explicitly that this process is documented for dossiq.
+5. Then tick the sync's 5.2 against these docs. Write in FOR-RUBEN a short pointer to the doc page, replacing the long draft steps.
 
 Finished when the spec is archived, the shared connection and docs are merged into main, and issue-tracker-sync 5.2 is ticked. Then create accounts/done/integriq-github-app-connection-1220.
 

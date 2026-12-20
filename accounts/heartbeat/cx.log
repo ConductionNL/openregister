@@ -2022,3 +2022,16 @@
 2026-12-20T08:23:22Z cx-5 end perf-dossiq items 3/9 PR nextcloud-vue#3624 (2nd pass: QUESTION on Cases caseType read)
 - 2026-12-20T08:23:22Z cx-5 run-end 29m reason:other: perf-dossiq remaining items need a decision (QUESTION queued) or a nextcloud-vue release (#3624); not enough run left to set up an app lane's stack lanes:perf-dossiq
 2026-12-20T08:25:44Z cx-1 start
+2026-12-20T08:32:54Z cx-2 start
+2026-12-20T08:40:11Z cx-3 start
+2026-12-20T08:40:54Z cx-3 end coordinator 4 questions decided
+2026-12-20T08:41:24Z cx-3 start app-larpinq
+2026-12-20T08:46:55Z cx-4 start
+2026-12-20T08:48:35Z cx-7 end app-thematiq green:yes (#3641 red fixed) scenarios:878->873 perf:0 sig:0 units
+- 2026-12-20T08:48:35Z cx-7 run-end 45m reason:other: ~45 min used (boards-gap pipelinq#5427 merged, thematiq#3641 red fixed, thematiq#3644 cov) lanes:conduction-boards-gap-1217,app-thematiq
+2026-12-20T08:49:55Z cx-1 end app-openregister green:2 reds left on #16484 (phpmd inherited; baseline-protection -> .github#1148) scenarios:1904->1860 perf:0 sig:0
+- 2026-12-20T08:49:55Z cx-1 run-end 24m reason:context-full lanes:app-openregister
+2026-12-20T08:52:54Z cx-6 start
+2026-12-20T08:53:45Z cx-5 start
+2026-12-20T09:05:23Z cx-3 end app-larpinq green:yes scenarios:covered +19 (79->60 on test-coverage) perf:0 sig:2 units
+- 2026-12-20T09:05:32Z cx-3 run-end 27m reason:other: coordinator done, then app-larpinq goals 2+4 batches pushed (#1410, #1412, #1403); larpinq's remaining scenarios need a multi-app stack or spec decisions, and a new app lane's composer setup (~15 min) does not fit the ~18 min left lanes:coordinator,app-larpinq
