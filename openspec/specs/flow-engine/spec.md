@@ -1291,6 +1291,7 @@ switch SHALL be recorded in the audit trail with the actor.
 - **WHEN** the rule inventory for that schema is read
 - **THEN** four entries are returned in evaluation order
 - **AND** each names its source annotation and whether it is enabled
+- @e2e exclude rule inventory asserted in unit tests, no screen of its own; asserted by phpunit:Service\Rules\RuleInventoryServiceTest::testAnAdministratorReadsWhatWillRunInEvaluationOrder
 
 #### Scenario: a removed annotation leaves the inventory
 

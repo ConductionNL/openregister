@@ -134,6 +134,13 @@ class RuleInventoryServiceTest extends TestCase {
 		$this->assertSame('calculation:bezwaar:uiterlijkeDatum', $rules[0]->getId());
 		$this->assertSame('x-openregister-lifecycle.transitions.sluiten.condition', $rules[2]->jsonSerialize()['source']);
 
+		// Every entry names the annotation it comes from and whether it is enabled.
+		foreach ($rules as $rule) {
+			$json = $rule->jsonSerialize();
+			$this->assertNotSame('', (string)($json['source'] ?? ''), $rule->getId() . ' names its source annotation');
+			$this->assertIsBool($json['enabled'] ?? null, $rule->getId() . ' says whether it is enabled');
+		}
+
 	}//end testAnAdministratorReadsWhatWillRunInEvaluationOrder()
 
 	/**
