@@ -92,7 +92,7 @@ class RegisterDescriptorService implements RegisterDescriptorServiceInterface {
 		private readonly RegisterImporters $importers,
 		private readonly LoggerInterface $logger,
 	) {
-		$this->imports = new DescriptorImports(configurationService: $importers->configurationService, logger: $logger);
+		$this->imports = new DescriptorImports(importers: $importers, logger: $logger);
 	}//end __construct()
 
 	/**

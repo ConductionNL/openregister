@@ -40,11 +40,11 @@ final class DescriptorImports {
 	/**
 	 * Constructor.
 	 *
-	 * @param AppConfigurationImporterInterface $configurationService Performs the configuration import.
-	 * @param LoggerInterface                   $logger               Records a failed import.
+	 * @param RegisterImporters $importers Holds the configuration importer that performs the import.
+	 * @param LoggerInterface   $logger    Records a failed import.
 	 */
 	public function __construct(
-		private readonly AppConfigurationImporterInterface $configurationService,
+		private readonly RegisterImporters $importers,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -97,7 +97,7 @@ final class DescriptorImports {
 	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public function forced(string $configId, array $descriptor): array {
-		return $this->configurationService->importFromApp(
+		return $this->importers->configurationService->importFromApp(
 			appId: $configId,
 			data: $descriptor['data'],
 			version: (string)($descriptor['data']['info']['version'] ?? '0.0.1'),
