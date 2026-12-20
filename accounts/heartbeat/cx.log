@@ -1972,3 +1972,9 @@
 2026-12-20T06:48:02Z cx-4 end perf-stackiq items 0/1 PR 2870 (waiting merge)
 2026-12-20T06:49:06Z cx-8 end app-larpinq green:yes scenarios:covered +1 (notifications::character-approved on #1410) perf:0 sig:0
 - 2026-12-20T06:49:06Z cx-8 run-end 36m reason:other: perf-* lanes all waiting on merges, planninq waits on merges, larpinq item done with ~9 min left (too short for the next spec-gaps item, a DocuDesk modal change) lanes:perf-hermiq,app-planninq,app-larpinq
+2026-12-20T06:51:24Z cx-1 end app-launchpad green:1 PR (#4528, 2 reds) scenarios:169->166 (#4529) perf:0 sig:0
+- 2026-12-20T06:51:24Z cx-1 run-end 25m reason:context-full (sandbox clock reads 25m but ran slow against the work done; launchpad goal 1 fixed in #4528, goal 2 #4529 with 2 product fixes; remaining launchpad scenarios are browser/demo, drift or need product decisions, logged in app-state) lanes:app-launchpad
+2026-12-20T06:53:11Z cx-2 end app-stackiq green:yes (promotion fix #2884) scenarios:156->144 perf:0 sig:0
+- 2026-12-20T06:53:11Z cx-2 run-end 20m reason:other: context heavy after two lanes; perf-opencatalogi waits on #3804, stackiq's remaining scenarios need the stack or spec rewrites/builds lanes:perf-opencatalogi,app-stackiq
+2026-12-20T06:53:12Z cx-6 start
+2026-12-20T06:53:53Z cx-5 start
