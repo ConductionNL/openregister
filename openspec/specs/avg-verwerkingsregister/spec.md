@@ -797,6 +797,7 @@ fallback for dynamic attribution.
 - **WHEN** an object is read and then exported
 - **THEN** the read's processing-log entry MUST reference `act-a`
 - **AND** the export's entry MUST reference `act-b`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ProcessingLogServiceTest::testReadOnOptedInSchemaIsBuffered and Service\ProcessingLogServiceTest::testPerOperationExportAttribution
 
 #### Scenario: Malformed annotation rejected at save time
 - **GIVEN** a schema annotation whose catalogue entry has `rechtsgrond: "marketing"` or whose `logReads` is the string `"yes"`
@@ -854,6 +855,7 @@ Schemas without the opt-in MUST produce no read entries.
 #### Scenario: Export is a distinct logged action
 - **WHEN** a user exports objects from an opted-in schema
 - **THEN** a processing-log entry with `action: export` MUST be recorded under the schema's export attribution
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ProcessingLogServiceTest::testPerOperationExportAttribution
 
 ### Requirement: Unattributed processing on logged schemas MUST fall back to a flagged fallback activity (OR-PA-4)
 
@@ -872,6 +874,7 @@ opted-in schema is ever silently unlogged.
 - **WHEN** a user reads an object in it
 - **THEN** the processing-log entry MUST reference the seeded fallback activity
 - **AND** the entry MUST NOT be dropped
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ProcessingLogServiceTest::testUnresolvedAttributionFallsBackAndIsNotDropped
 
 #### Scenario: The compliance surface shows the unclassified gap
 - **GIVEN** 17 fallback-attributed entries exist for register `procest`
@@ -893,6 +896,7 @@ list rendering.
 - **WHEN** a handler opens an opted-in object
 - **THEN** the object MUST load normally
 - **AND** the pending entries MUST be spooled and flushed when the backend recovers
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ProcessingLogServiceTest::testFlushIsFailSoft
 
 #### Scenario: Persistent flush failure is surfaced, not swallowed
 - **GIVEN** the spool retry has failed beyond the configured threshold
