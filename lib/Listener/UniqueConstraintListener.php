@@ -37,7 +37,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener;
 
-use DateTimeImmutable;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectSearchInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
@@ -259,7 +258,7 @@ class UniqueConstraintListener implements IEventListener, UniqueConstraintListen
 			'properties' => $breach['constraint']['properties'],
 			'conflictingObject' => $breach['conflict'],
 			'message' => $breach['message'],
-			'reportedAt' => (new DateTimeImmutable())->format(DATE_ATOM),
+			'reportedAt' => date(DATE_ATOM),
 		];
 	}//end report()
 
