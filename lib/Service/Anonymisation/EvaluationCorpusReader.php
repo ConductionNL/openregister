@@ -103,15 +103,29 @@ final class EvaluationCorpusReader {
 
 		$gold = [];
 		foreach ((array) ($document['gold'] ?? []) as $span) {
-			if (is_array($span) === false || in_array($span['type'] ?? null, $types, true) === false
-				|| is_int($span['start'] ?? null) === false || is_int($span['end'] ?? null) === false
-			) {
-				throw new InvalidArgumentException('A gold annotation needs a corpus type and integer offsets.');
-			}
-
-			$gold[] = ['type' => $span['type'], 'value' => (string) ($span['value'] ?? ''), 'start' => $span['start'], 'end' => $span['end']];
+			$gold[] = $this->goldSpan(span: $span, types: $types);
 		}
 
 		return ['id' => (string) ($document['id'] ?? ''), 'text' => $document['text'], 'gold' => $gold];
 	}//end document()
+
+	/**
+	 * One gold annotation, checked against the corpus types.
+	 *
+	 * @param mixed              $span  The decoded annotation.
+	 * @param array<int, string> $types The corpus types.
+	 *
+	 * @return array{type: string, value: string, start: int, end: int}
+	 *
+	 * @throws InvalidArgumentException When the annotation is malformed.
+	 */
+	private function goldSpan(mixed $span, array $types): array {
+		if (is_array($span) === false || in_array($span['type'] ?? null, $types, true) === false
+			|| is_int($span['start'] ?? null) === false || is_int($span['end'] ?? null) === false
+		) {
+			throw new InvalidArgumentException('A gold annotation needs a corpus type and integer offsets.');
+		}
+
+		return ['type' => $span['type'], 'value' => (string) ($span['value'] ?? ''), 'start' => $span['start'], 'end' => $span['end']];
+	}//end goldSpan()
 }//end class
