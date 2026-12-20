@@ -34,6 +34,7 @@ SHALL count toward the recipient bound and the rate limiter like users.
 - **THEN** no email MUST be sent to that address
 - **AND** the run report MUST list it under `refusedRecipients` with reason
   `external-recipients-off`
+- @e2e exclude a flow step's delivery report, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowMessagingServiceExternalRecipientsTest::testTheDefaultModeRefusesAnAddressAndStillMailsTheUser
 
 #### Scenario: The object mode sends only to addresses on the item
 
