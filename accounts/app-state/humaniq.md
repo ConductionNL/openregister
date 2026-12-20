@@ -345,3 +345,4 @@
 - Method: new tests copy the @uses block of RuleEngineTest so coverage runs are not risky.
 - Not mapped (checked): manifest menu-group scenarios are stale (group id moved, spec drift); verzuim-wvp seeded audit needs the 2026-07-12 anchor plus decision tables; check:manifest could not run (no node_modules).
 - Next: remaining 103; candidates: humaniq-mcp-surface register imports cleanly (McpAnnotationValidator), wkr new tax year data-only, payslip-pdf-docudesk seed consistency (import twice), humaniq-i18n-form-surface enum label, hours-leaf* (need stack).
+2026-12-20T22:38:42Z rn-1 (corrects the earlier run-end line) humaniq#1639 +1 commit McpSurfaceKeysTest, uncovered 111->102
