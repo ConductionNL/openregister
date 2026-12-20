@@ -62,6 +62,7 @@ their body-only contract.
 - **WHEN** the `meta` object is serialised
 - **THEN** it contains only `correlationId`, `durationMs`, and `status` — and
   never the BSN or any response body field
+- @e2e exclude the shape of the audit meta, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Integration\Providers\BrpPersonProviderTest::testLookupSurfacesAuditMetadataFromUpstreamResponse
 
 #### Scenario: correlation header is matched case-insensitively
 
@@ -119,6 +120,7 @@ that both transports are configured on the OpenConnector source.
 - WHEN a client calls `GET /api/integrations/brp/person?bsn=999993653`
 - THEN the response is `200 { results, total }` carrying the raw HaalCentraal
   person object for that BSN
+- @e2e exclude an HTTP contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\PersonLookupControllerTest::testBrpPersonRelaysTheProviderEnvelopeIncludingAuditMeta and phpunit:OCA\OpenRegister\Tests\Unit\Service\Integration\Providers\BrpPersonProviderTest::testLookupByBsnPostsRaadpleegBodyAndUnwrapsPersonen
 
 #### Scenario: BRP lookup forwards a RaadpleegMetBurgerservicenummer body
 
@@ -127,6 +129,7 @@ that both transports are configured on the OpenConnector source.
 - THEN it routes a POST to `personen` whose body has
   `type='RaadpleegMetBurgerservicenummer'`, the BSN in
   `burgerservicenummer[0]`, and a non-empty `fields` list
+- @e2e exclude the upstream request, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Integration\Providers\BrpPersonProviderTest::testLookupByBsnPostsRaadpleegBodyAndUnwrapsPersonen
 
 #### Scenario: BRP lookup degrades when the source is missing
 
@@ -134,6 +137,7 @@ that both transports are configured on the OpenConnector source.
 - WHEN a client calls `GET /api/integrations/brp/person?bsn=999993653`
 - THEN the response is `503 { error, details: { cause } }` with cause
   `openconnector-source-missing` (or `openconnector-down`), and no fatal is raised
+- @e2e exclude an HTTP contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Integration\Providers\BrpPersonProviderTest::testLookupDegradesOnSourceMissing and phpunit:OCA\OpenRegister\Tests\Unit\Controller\PersonLookupControllerTest::testBrpPersonRelaysADegradedProviderAs503WithCause
 
 #### Scenario: BRP lookup degrades when HaalCentraal is unreachable
 
@@ -142,6 +146,7 @@ that both transports are configured on the OpenConnector source.
 - WHEN a client calls `GET /api/integrations/brp/person?bsn=999993653`
 - THEN the response is `503 { error, details: { cause } }` with cause
   `upstream-service-down` (or `provider-auth`), and no fatal is raised
+- @e2e exclude an HTTP contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Integration\Providers\BrpPersonProviderTest::testLookupDegradesOnUpstreamDown and phpunit:OCA\OpenRegister\Tests\Unit\Controller\PersonLookupControllerTest::testBrpPersonRelaysADegradedProviderAs503WithCause
 
 #### Scenario: BRP lookup never logs the BSN
 

@@ -193,8 +193,9 @@ class BrpPersonProviderTest extends TestCase {
 		$this->assertSame('abcd-1234-correlation', $result['meta']['correlationId']);
 		$this->assertSame(137, $result['meta']['durationMs']);
 		$this->assertSame(200, $result['meta']['status']);
-		// The BSN must NEVER appear in the audit metadata.
+		// The BSN must NEVER appear in the audit metadata, and nothing else rides along.
 		$this->assertStringNotContainsString('999993653', json_encode($result['meta']));
+		$this->assertSame(['correlationId', 'durationMs', 'status'], array_keys($result['meta']));
 	}//end testLookupSurfacesAuditMetadataFromUpstreamResponse()
 
 	public function testLookupMetaDefaultsWhenRouterOmitsMeta(): void {
