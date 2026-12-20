@@ -459,6 +459,7 @@ entries across tenants.
 - **GIVEN** a schema with a known id
 - **WHEN** `GET /api/schemas/{id}/stats` is called
 - **THEN** the response MUST include object counts and audit-log statistics scoped to the schema
+- @e2e exclude covered by tests/Unit/Controller/SchemasControllerTest.php::testStatsReturnsSchemaStatistics (phpunit; object counts plus log totals read with an AuditStatisticsScope on the schema id)
 
 #### Scenario: Endpoint delivery logs
 @e2e exclude no screen exists yet for endpoint delivery logs (GET /api/endpoints/{id}/logs, /logs/stats and /api/endpoints/logs); asserted by Newman
@@ -608,6 +609,7 @@ testing.
 #### Scenario: Validate a stored GitHub token
 - **WHEN** `ApiTokenSettingsController::testGitHubToken` runs
 - **THEN** it MUST validate the configured GitHub token and report whether it is accepted
+- @e2e exclude covered by tests/Unit/Controller/Settings/ApiTokenSettingsControllerSavedTokenReportTest.php::testAWorkingSavedTokenIsReportedConfigured and tests/Unit/Controller/Settings/ApiTokenSettingsControllerSavedTokenReportTest.php::testARefusedSavedTokenIsReportedAsError (phpunit; an accepted token answers 200 naming the account, a refused one 400, each reported to the connection registry)
 
 ### Requirement: Metrics aggregation helpers MUST summarize operational metrics from the metrics table
 
