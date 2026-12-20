@@ -225,3 +225,11 @@
 - Goal 1: main 02eb3eda green (37 success); #1412 #1406 #1405 #1402 clean, #1408 blocked on checks, none conflicting.
 - Goal 4: 1 commit on larpinq#1403 (head after push): RegistrationService player move (acceptedCharacter) moved into RegistrationPlaces::playerMove, + direct test (mutation killed). Unit 1574 OK, phpcs/phpmd clean. RegistrationService is one method and one private helper lighter, so the class-complexity limit has room for the next extraction.
 - Setup: composer-local route took ~9 min. Next: goals 2-4 per earlier notes.
+
+## 2026-12-20T10:34:13Z rc-1 (sonnet)
+- Goal 1: main 02eb3eda green (37 success, 16 skipped); no conflicting PRs.
+- Goal 4: 9 units on larpinq#1403 (head 8b3ceed), ratchet 0 findings each step, unit 1575 OK (20 skipped), phpcs/phpmd/psalm clean on touched files, mutation per change: XpAwardBatchService::award (awardRow), UniqueHolderConflictFinder::indexCharacterSide (addHoldings), CustomFieldGuard::definitionsFor (scopeOf; new test testAWorldDefinitionWinsOverALaterGlobalOne, the first mutation survived), RegisterObjectFetcher::getObjectsWithAppAuthority (filtersInRegister), PortalContributionProvider rulebookCollection/skillListCollection/rulebookSkillCollection/registrationCollection/myLarpPage/rulebookPage/createCharacterAction now class constants.
+- TRAP: isset() on an array value that is false is true: a flag map must use ($m[$k] ?? false).
+- TRAP: phpcs line limit 150 applies to @return docblocks too.
+- Setup: bin/composer-cloud.sh (vendor cached in ~/w), lizard 1.24.3 via pip --target /tmp/liz, ratchet from ~ with larpinq as dir.
+- Next: createCharacterAction done; remaining >15 NLOC units have 3 params (award, syncParticipants, beforeCreate, addParticipant, buy: interface-bound or need a collaborator, RegistrationService is at phpmd 50); goals 2-3 per earlier notes.
