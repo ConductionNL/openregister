@@ -69,6 +69,7 @@ their body-only contract.
 - **GIVEN** an upstream that returns the header as `x-correlation-id` (lower case)
 - **WHEN** the lookup completes
 - **THEN** `meta.correlationId` is populated from that header
+- @e2e exclude the audit meta of an upstream call, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Integration\ConnectorResponseReaderBehaviourTest::testMetaReadsDurationCorrelationAndHeadersFromTheLog and phpunit:OCA\OpenRegister\Tests\Unit\Service\Integration\Providers\BrpPersonProviderTest::testLookupSurfacesAuditMetadataFromUpstreamResponse
 
 #### Scenario: degraded path is unchanged and carries no meta
 
@@ -78,6 +79,7 @@ their body-only contract.
 - **THEN** the response is `503 { error, details: { cause } }` with a cause of
   `openconnector-down` or `openconnector-source-missing`, no fatal/500, and the
   provider returns `{ unavailable, cause, results: [], total: 0 }`
+- @e2e exclude an HTTP contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Integration\Providers\BrpPersonProviderTest::testLookupDegradesOnSourceMissing and phpunit:OCA\OpenRegister\Tests\Unit\Controller\PersonLookupControllerTest::testBrpPersonRelaysADegradedProviderAs503WithCause
 
 ### Requirement: BRP HaalCentraal Person Lookup
 

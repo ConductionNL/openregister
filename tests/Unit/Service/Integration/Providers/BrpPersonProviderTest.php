@@ -253,6 +253,7 @@ class BrpPersonProviderTest extends TestCase {
 		$this->assertSame('openconnector-source-missing', $result['cause']);
 		$this->assertSame([], $result['results']);
 		$this->assertSame(0, $result['total']);
+		$this->assertArrayNotHasKey('meta', $result, 'a degraded lookup carries no audit meta');
 	}//end testLookupDegradesOnSourceMissing()
 
 	public function testLookupDegradesOnUpstreamDown(): void {
