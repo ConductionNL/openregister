@@ -306,3 +306,6 @@
 
 ## 2026-12-20T18:03:38Z cc-5 (sonnet)
 - Goal 1: main fe9774a green (no failing check run, re-read). No open PR of hermiq is conflicting or red that I could see; 13 SIG PRs (#2491-#2509) still unmerged, so no new SIG PR: more would only queue CI. Next owner: only after those merge, re-measure with lizard and continue from the candidate lists above.
+
+## 2026-12-20T19:50Z rc-3 (sonnet)
+- Goal 1: main fe9774af green (CI success). 15 SIG PRs (#2491-#2509) and perf #2481-#2487 clean and unmerged; only #2469 (WITHDRAWN) and #2343 report dirty (#2343 not examined). No new PR: more would only queue CI. Waits on merges.
