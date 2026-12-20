@@ -27,7 +27,6 @@ namespace OCA\OpenRegister\Search\Service\Vectorization;
 
 use OCA\OpenRegister\Kernel\Contracts\Search\EmbeddingProbe;
 use Exception;
-use LLPhant\Embeddings\EmbeddingGenerator\EmbeddingGeneratorInterface as LlphantEmbeddingGenerator;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\StoredVector;
 use OCA\OpenRegister\Kernel\Contracts\EmbeddingGeneratorInterface;
 use OCA\OpenRegister\Kernel\Contracts\Search\EmbeddingAdministrationInterface;
@@ -453,8 +452,8 @@ class VectorEmbeddings implements VectorEmbeddingsInterface, EmbeddingGeneratorI
 		$config = $this->getEmbeddingConfig(provider: $provider);
 		$this->logBatchStart(count: count($texts), config: $config);
 
-		$generator = $this->batchGenerator(config: $config, count: count($texts));
-		$results   = $this->embedAll(generator: $generator, texts: $texts, model: $config['model']);
+		$embed   = $this->batchEmbedder(config: $config, count: count($texts));
+		$results = $this->embedAll(embed: $embed, texts: $texts, model: $config['model']);
 
 		$this->logBatchCompleted(total: count($texts), results: $results);
 
@@ -483,18 +482,18 @@ class VectorEmbeddings implements VectorEmbeddingsInterface, EmbeddingGeneratorI
 	}//end logBatchStart()
 
 	/**
-	 * The generator for a batch; a generator that cannot be built fails the whole batch.
+	 * The embed function of the batch's generator; a generator that cannot be built fails the whole batch.
 	 *
 	 * @param array<string, mixed> $config The embedding config.
 	 * @param int                  $count  How many texts the batch holds, for the log.
 	 *
-	 * @return LlphantEmbeddingGenerator The generator.
+	 * @return callable(string):array<float> Embeds one text with the batch's generator.
 	 *
 	 * @throws Exception When no generator can be built for the config.
 	 */
-	private function batchGenerator(array $config, int $count): LlphantEmbeddingGenerator {
+	private function batchEmbedder(array $config, int $count): callable {
 		try {
-			return $this->handlers->generator->getGenerator($config);
+			return $this->handlers->generator->getGenerator($config)->embedText(...);
 		} catch (Exception $e) {
 			$this->logger->error(
 				message: '[VectorEmbeddings] Failed to generate batch embeddings',
@@ -502,22 +501,22 @@ class VectorEmbeddings implements VectorEmbeddingsInterface, EmbeddingGeneratorI
 			);
 			throw new Exception('Batch embedding generation failed: ' . $e->getMessage());
 		}
-	}//end batchGenerator()
+	}//end batchEmbedder()
 
 	/**
 	 * Embed every text of a batch; a text that fails gets a null embedding and its error instead.
 	 *
-	 * @param LlphantEmbeddingGenerator $generator The generator.
-	 * @param array<string>             $texts     The texts.
-	 * @param string                    $model     The model the generator uses.
+	 * @param callable(string):array<float> $embed The batch generator's embed function.
+	 * @param array<string>                 $texts The texts.
+	 * @param string                        $model The model the generator uses.
 	 *
 	 * @return array<int, array{embedding: array<float>|null, model: string, dimensions: int, error?: string}>
 	 */
-	private function embedAll(LlphantEmbeddingGenerator $generator, array $texts, string $model): array {
+	private function embedAll(callable $embed, array $texts, string $model): array {
 		$results = [];
 		foreach ($texts as $index => $text) {
 			try {
-				$embedding = $generator->embedText($text);
+				$embedding = $embed($text);
 				$results[] = ['embedding' => $embedding, 'model' => $model, 'dimensions' => count($embedding)];
 			} catch (Exception $e) {
 				$results[] = ['embedding' => null, 'model' => $model, 'dimensions' => 0, 'error' => $this->loggedBatchError(index: $index, error: $e)];
