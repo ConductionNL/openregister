@@ -40,6 +40,7 @@ stay append-only.
 - **GIVEN** a deployment that changed nine values
 - **WHEN** an administrator rolls it back
 - **THEN** the nine earlier values are live and a new deployment records what it restored
+- @e2e exclude covered by tests/Unit/Service/ConfigurationDeployment/DeploymentServiceTest.php::testABrokenWeekendIsUndoneInOneActAndTheHistoryKeepsBothRows (phpunit)
 
 #### Scenario: a partial deployment does not happen
 

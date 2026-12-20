@@ -157,14 +157,17 @@ every controller method returning a Response MUST be routed (ADR-029 reachabilit
 #### Scenario: Preview is reachable and read-only
 - **WHEN** a client calls the merge preview route for two readable objects
 - **THEN** the controller MUST return the preview payload from `MergeService::previewMerge` with no writes
+- @e2e exclude an HTTP route with no screen of its own; asserted by phpunit:Controller\MergeControllerTest::testPreviewDelegatesToPreviewMerge (200 with MergeService::previewMerge's payload) and Controller\MergeControllerTest::testPreviewNeverWrites (neither merge nor reverseMerge is called)
 
 #### Scenario: Execute enforces RBAC
 - **WHEN** a client without write access to the target objects calls the execute route
 - **THEN** the controller MUST return a forbidden/not-found response and MUST NOT perform the merge
+- @e2e exclude an HTTP route with no screen of its own; asserted by phpunit:Controller\MergeControllerTest::testExecuteEnforcesRbacViaNotAuthorized (the service's refusal answers 403, no merge result) and Controller\MergeControllerTest::testExecuteMapsRuntimeExceptionToNotFound (an unreadable object answers 404)
 
 #### Scenario: Reverse route reverses a merge
 - **WHEN** a client calls the reverse route with a reversible `mergeOperation` id
 - **THEN** the controller MUST return the updated operation from `MergeService::reverseMerge`
+- @e2e exclude an HTTP route with no screen of its own; asserted by phpunit:Controller\MergeControllerTest::testReverseDelegatesToReverseMergeWithActingUser
 
 ### Requirement: A merge preview offers the choice per property, and execution applies the choice (REQ-DMD-001)
 
