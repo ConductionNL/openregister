@@ -141,3 +141,6 @@
 2026-12-20T02:13:57Z dd-1 start
 2026-12-20T02:21:02Z dd-2 start
 2026-12-20T02:21:43Z dd-2 end perf-launchpad items 0/2 blocked (waiting refreshed)
+2026-12-20T02:23:55Z dd-6 end conduction-boards-gap-1217 thematiq#3634 vocabulary-audit golden re-recorded (322f845b), was red on df29a70
+- 2026-12-20T02:23:55Z dd-6 run-end 36m reason:other: one lane pass (thematiq#3634 golden fix); my eyebrow change duplicated cx-3's, cx-7 now holds the lane lease, ~9 min left is too little for a new lane's setup (composer install alone took 10 min) lanes:conduction-boards-gap-1217
+2026-12-20T02:27:51Z dd-3 start
