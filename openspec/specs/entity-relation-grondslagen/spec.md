@@ -848,6 +848,7 @@ When `hideOthers` is on, every endpoint that returns entity relations (`gdprEnti
 - **GIVEN** `hideOthers` on
 - **WHEN** a reviewer reads relations through any endpoint that returns them
 - **THEN** no response carries another reviewer's `decidedBy`, `decisionNote` or `bases`
+- @e2e exclude an HTTP contract with no screen of its own; every endpoint that returns relations presents them through DecisionVisibility (GdprEntitiesController show, FileEntityRelationsController index, EntityRelationsController update); asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\FileEntityRelationsControllerTest::testTheFileListingCarriesNoneOfAnotherReviewersDecision and OCA\OpenRegister\Tests\Unit\Service\Decision\DecisionVisibilityTest::testABlindSecondReviewListsAllTenAndHidesTheFourDecidedByAnother
 
 #### Scenario: a refused change under hideOthers names no one
 
