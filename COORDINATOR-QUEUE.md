@@ -26174,3 +26174,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T13:01:30Z app-keepiq (pool rn-5) READY keepiq#2350 (#2349 merged as fcb9c06c, main CI all green, #2350 mergeable true)
 - 2026-12-20T13:02:08Z jira-data-completeness-1220 (pool cx-6) NOTE jira-migration#10 now also carries links as case relations, one load across all live projects (--project live), status history, case results and Security/Quality/Bron/WBSO tags; 418 tests OK. openregister#16492 DRAFT for Ruben: OpenSpec change historic-audit-trail-import (the non-status Jira changelog into the audit trail with the original moment in occurredAt).
 - 2026-12-20T13:04:04Z or-phpmd-size (pool cx-2) READY openregister#16491 (opened non-draft; 8 oversized classes split, phpmd size rules 432->418)
+- 2026-12-20T13:05:24Z jira-data-completeness-1220 (pool cx-6) READY dossiq#10108 (conduction-issues: statuses Refinement and Te deployen, configuration only)
