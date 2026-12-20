@@ -307,6 +307,7 @@ instead of reporting zero.
 - **GIVEN** a schema "Melding" whose objects two supplier accounts called last month
 - **WHEN** a functional administrator sends a `PUT /api/schemas/{id}` that removes a required property, without `acknowledgeBreaking`
 - **THEN** the response is 409 and `affectedCallers.count` is 2, with both accounts in `affectedCallers.top`
+- @e2e exclude covered by tests/Unit/Controller/SchemasControllerWriteGoldenTest.php::testWriteMatchesGolden (phpunit; case 'update breaking refused': 409 with affectedCallers.count 2 and both leveranciers in top) and tests/Unit/Service/Schema/SchemaChangeNoticeServiceTest.php::testTheGateShowsTwoSuppliersAndTheFollowers (phpunit; the reach counts callers of the schema's object routes over 90 days)
 
 ### Requirement: An acknowledged breaking change tells the people who build on the schema
 
@@ -336,6 +337,7 @@ schema SHALL receive 404.
 - **GIVEN** a signed-in data user who can read the "Melding" schema
 - **WHEN** they call `POST /api/schemas/{id}/change-followers`
 - **THEN** the response is 201, and the next acknowledged breaking change to "Melding" notifies them
+- @e2e exclude covered by tests/Unit/Controller/SchemaChangeFollowersControllerTest.php::testAReaderFollowsAndIsAnswered201 (phpunit; 201) and tests/Unit/Service/Schema/SchemaChangeNoticeServiceTest.php::testRecipientsAreToldOnceAndOnlyWhenTheyExistAndMayRead (phpunit; a follower who may read is a recipient of the next notice)
 
 ### Requirement: Clients see a breaking change on the schema's responses
 
@@ -348,3 +350,4 @@ change, and a `Link` to the schema changelog.
 - **GIVEN** a breaking change to "Melding" applied yesterday
 - **WHEN** any client calls `GET /api/objects/{register}/melding`
 - **THEN** the response carries `OpenRegister-Schema-Changed` with the new version and a `Link` to `/api/schemas/{id}/changelog`
+- @e2e exclude covered by tests/Unit/Middleware/SchemaChangeHeaderMiddlewareTest.php::testAListOfManyObjectsDoesOneLookupAndCarriesTheHeaders (phpunit; OpenRegister-Schema-Changed names version 2.0.0 and the moment, Link points at /api/schemas/12/changelog)
