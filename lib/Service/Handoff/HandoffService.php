@@ -107,11 +107,7 @@ class HandoffService implements HandoffServiceInterface {
 	 */
 	public const AUDIT_DEQUEUED = 'handoff.dequeued';
 
-	/**
-	 * The system-operation scope; null on an instance built without its constructor.
-	 *
-	 * @var SystemOperationContextInterface|null
-	 */
+	/** @var SystemOperationContextInterface|null The system-operation scope; null without a constructor. */
 	private ?SystemOperationContextInterface $systemScope = null;
 
 	/**
@@ -131,7 +127,6 @@ class HandoffService implements HandoffServiceInterface {
 		?SystemOperationContextInterface $systemScope = null,
 	) {
 		$this->systemScope = $systemScope;
-
 	}//end __construct()
 
 	/**

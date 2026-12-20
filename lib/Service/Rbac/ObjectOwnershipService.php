@@ -142,11 +142,7 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	 */
 	private readonly OwnershipVerdicts $verdicts;
 
-	/**
-	 * The system-operation scope; null on an instance built without its constructor.
-	 *
-	 * @var SystemOperationContextInterface|null
-	 */
+	/** @var SystemOperationContextInterface|null The system-operation scope; null without a constructor. */
 	private ?SystemOperationContextInterface $systemScope = null;
 
 	/**
@@ -166,7 +162,6 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 		?SystemOperationContextInterface $systemScope = null,
 	) {
 		$this->systemScope = $systemScope;
-
 		$this->children = new OwnershipChildReader(sources: $sources, log: $log);
 		$this->ownerGroups = new OwnerGroupWriter(sources: $sources, writers: $writers);
 		$this->notifier = new OwnershipHandoverNotifier(writers: $writers, log: $log);
