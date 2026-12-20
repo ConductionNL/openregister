@@ -179,10 +179,12 @@ CRUD and share bits, so a share holder, the owner and a member of the granted gr
 - **GIVEN** a schema that declares `claim` with `"selfAssign": {"field": "assignee"}` and grants `read` and `claim` to `team`
 - **WHEN** a member of `team` runs `claim` on an object whose `assignee` is empty
 - **THEN** `assignee` is the member's uid and no other property changed
+- @e2e exclude no screen: OpenRegister renders no page that runs a declared action, so this run is reached only through the object actions API; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\ObjectAction\ObjectActionSelfAssignTest::testAReadOnlyMemberTakesAnUnassignedCase
 
 #### Scenario: An assigned object is not taken
 - **WHEN** the same member runs `claim` on an object whose `assignee` is set
 - **THEN** the run is refused with 409 and the object is unchanged
+- @e2e exclude no screen: OpenRegister renders no page that runs a declared action, so this run is reached only through the object actions API; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\ObjectAction\ObjectActionSelfAssignTest::testAnAssignedCaseIsRefused
 
 #### Scenario: A uid in the request is refused
 - **WHEN** the member runs `claim` with `{"inputs": {"assignee": "someone-else"}}`
@@ -288,6 +290,7 @@ under that schema's own authorization rules.
 - **GIVEN** a register declaring `publish` with one step and a schema declaring `publish` with two
 - **WHEN** `publish` runs on that schema's object
 - **THEN** the schema's two steps run and the register's step does not
+- @e2e exclude no screen: OpenRegister renders no page that runs a declared action; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\ObjectAction\ObjectActionDefinitionsTest::testASchemaEntryReplacesTheInheritedOneWhole
 
 ### Requirement: Elevation is declared, scoped and attributed
 
