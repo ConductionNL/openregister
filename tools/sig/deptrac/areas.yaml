@@ -2564,6 +2564,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/ValidationChunk[.]php$'
         - type: directory
+          value: 'lib/Service/Object/ValidationChunkRunner[.]php$'
+        - type: directory
           value: 'lib/Service/Object/ValidationErrorMessages[.]php$'
         - type: directory
           value: 'lib/Service/Object/ValidationErrorResponseInterface[.]php$'
