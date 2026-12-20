@@ -311,3 +311,5 @@
 2026-12-20T08:02:59Z dd-8 start
 2026-12-20T08:03:42Z dd-5 end app-launchpad green:yes scenarios:covered 169->152 perf:0 sig:0
 - 2026-12-20T08:03:42Z dd-5 run-end 22m reason:other: launchpad's remaining scenarios are pixel/library/unbuilt; the only free app lanes (opencatalogi, stackiq) need a ~16 min composer setup that would not fit before the hour lapses lanes:perf-shillinq,app-launchpad
+2026-12-20T08:03:48Z dd-4 end jira-worklogs-bulk-approve-1220 jira-migration#5 draft (step + tests; sandbox read-back left)
+- 2026-12-20T08:03:48Z dd-4 run-end 38m reason:other: two lanes worked (app-integriq goals 2+4, then jira-worklogs-bulk-approve-1220 built to a draft PR); context large, the next lane would need a fresh sandbox/composer setup lanes:app-integriq,jira-worklogs-bulk-approve-1220
