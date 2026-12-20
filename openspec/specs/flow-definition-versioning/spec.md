@@ -151,6 +151,7 @@ the document being walked, for as long as the pinned version exists.
 - **THEN** the run MUST resume against version 1
 - **AND** its marking MUST resolve without a dangling place
   tests with a clock double
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowVersionPinningTest::testARunSuspendedAcrossAPublishResumesOnItsOwnVersion
 
 #### Scenario: Two versions of one flow advance in the same batch
 

@@ -47,6 +47,7 @@ own; every one of those belongs to `flow-tasks`.
 - **WHEN** the worker wakes it on its heartbeat and the node fires again
 - **THEN** the task count for that run and node MUST still be one
 - **AND** the run MUST suspend again
+- @e2e exclude engine-internal wake, no screen of its own; asserted by phpunit:Service\Flow\Nodes\UserTaskNodeTest::testAHeartbeatWakeCreatesNoSecondTaskAndKeepsAskedAt
 
 #### Scenario: An empty branch creates nothing
 
@@ -86,6 +87,7 @@ never as the cast of an array.
 - **GIVEN** the same step
 - **WHEN** the run reaches it with a case whose `assignee` is `sanne`
 - **THEN** the task MUST be assigned to `sanne`
+- @e2e exclude performer resolution, no screen of its own; asserted by phpunit:Service\Flow\Nodes\UserTaskItemPerformersTest::testTheFallbackIsOnlyForAnEmptyItemAssignee
 
 ### Requirement: The run continues on task TERMINALITY, never on a nudge
 
@@ -142,6 +144,7 @@ task and the run's suspension unchanged.
 - **GIVEN** a run suspended on a user-task node
 - **WHEN** its persisted resume time is read
 - **THEN** it MUST NOT be null
+- @e2e exclude engine-internal resume time, no screen of its own; asserted by phpunit:Service\Flow\Nodes\UserTaskNodeTest::testTheFirstFiringCreatesOneTaskAndSuspendsWithAHeartbeat
 
 #### Scenario: The wake carries the outcome bag
 - **GIVEN** a run suspended on a user-task node
@@ -196,6 +199,7 @@ was collected and then discarded.
 - **THEN** the item payload MUST name the delegate as the completing
   identity and the assignee as the on-behalf-of identity
   completion
+- @e2e exclude item payload shape, no screen of its own; asserted by phpunit:Service\Flow\Nodes\UserTaskNodeTest::testADelegatedCompletionNamesBothIdentities
 
 #### Scenario: A form answer reaches the following step
 
@@ -210,6 +214,7 @@ was collected and then discarded.
 - **GIVEN** a user-task step declaring no form
 - **WHEN** it is completed
 - **THEN** the bag MUST carry `answers` as an empty set, not omit it
+- @e2e exclude item payload shape, no screen of its own; asserted by phpunit:Service\Flow\Nodes\UserTaskNodeTest::testAStepWithNoFormStillCarriesAnEmptyAnswersSet
 
 ### Requirement: A rejecting outcome is a branch, not a failure
 
@@ -247,6 +252,7 @@ person's decision.
 - **GIVEN** a task terminated by expiry rather than completed
 - **WHEN** the run continues past the node
 - **THEN** the item payload MUST distinguish it from a rejecting completion
+- @e2e exclude item payload shape, no screen of its own; asserted by phpunit:Service\Flow\Nodes\UserTaskNodeTest::testATerminatedTaskIsDistinguishableFromARejection
 
 ### Requirement: A withdrawn task fails the step when the step opts in
 
@@ -264,12 +270,14 @@ a completed task does, and SHALL be off by default.
 - **GIVEN** a run suspended on a user-task node with `failOnWithdraw: true`
 - **WHEN** its task is cancelled and the run re-enters the step
 - **THEN** the step MUST fail with an error naming the task as withdrawn
+- @e2e exclude engine-internal step failure, no screen of its own; asserted by phpunit:Service\Flow\Nodes\UserTaskNodeTest::testAFlowThatOptsInStopsOnAWithdrawnTask
 
 #### Scenario: A cancelled task continues a step that did not opt in
 
 - **GIVEN** a run suspended on a user-task node without `failOnWithdraw`
 - **WHEN** its task is cancelled and the run re-enters the step
 - **THEN** the run MUST continue with `decided: false` in the outcome bag
+- @e2e exclude engine-internal continuation (terminated task without failOnWithdraw continues with decided false); asserted by phpunit:Service\Flow\Nodes\UserTaskNodeTest::testATerminatedTaskIsDistinguishableFromARejection
 
 ### Requirement: Several user-task nodes in one flow keep independent state
 
@@ -412,6 +420,7 @@ Propagation SHALL NEVER reach a task that carries no run uuid.
 - **GIVEN** a stopped run whose task was already terminated by propagation
 - **WHEN** the worker observes the run's terminality again
 - **THEN** no second termination MUST be recorded
+- @e2e exclude worker-internal, no screen of its own; asserted by phpunit:Service\Flow\UserTaskCancellationPropagationTest::testStoppingARunTerminatesItsTasksOnceAcrossTwoObservations
 
 ### Requirement: The node describes its own form, served from the node catalog
 
@@ -456,6 +465,7 @@ the editor SHALL continue to need no change to draw a field the node adds.
 - **GIVEN** a step saved before this change with `candidateGroups: "juristen"`
 - **WHEN** the step is loaded
 - **THEN** its candidates MUST include `{type: 'group', id: 'juristen'}`
+- @e2e exclude config reading, no screen of its own; asserted by phpunit:Service\Flow\UserTaskTypedPerformersTest::testTheLegacyCandidateFieldsAreReadAsTheirOwnTypes
 
 #### Scenario: The catalog serves the node's form
 
@@ -472,6 +482,7 @@ the editor SHALL continue to need no change to draw a field the node adds.
 - **WHEN** its configuration is validated
 - **THEN** validation MUST fail with an error saying no performer can be
   resolved
+- @e2e exclude save-time validation message, asserted at the node; asserted by phpunit:Service\Flow\Nodes\UserTaskNodeTest::testAConfigWithNoPossiblePerformerIsRefused
 
 ### Requirement: The signal node keeps machine-to-machine work
 
@@ -599,3 +610,4 @@ would make a flow unauthorable for a reason that has nothing to do with it.
 - **THEN** the save MUST be refused
 - **AND** a step naming an existing but empty group MUST save without
   complaint
+- @e2e exclude save-time validation, asserted at the performer reader; asserted by phpunit:Service\Flow\UserTaskTypedPerformersTest::testAnUnknownTypeIsRefusedAtSaveNamingTypeAndId and Service\Flow\UserTaskTypedPerformersTest::testAKnownTypeThatResolvesToNobodyStillSaves

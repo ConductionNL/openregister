@@ -40,6 +40,7 @@ not out-rank the recipient's own settings.
   recipients
 - **AND** both MUST have passed through the same channel sender
   recorded sender double
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowMessagingEquivalenceTest::testSchemaAnnotationAndFlowNodeProduceTheSameSendThroughTheSameSender
 
 #### Scenario: A recipient's channel preference is respected
 

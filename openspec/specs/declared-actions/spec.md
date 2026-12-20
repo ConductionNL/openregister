@@ -38,6 +38,7 @@ refer to.
 - **AND** its authorization block is `{"read": ["admin"], "query": ["brp-beheer"]}`
 - **WHEN** a member of `brp-beheer` who is not an admin asks for `query`, and then for `read`
 - **THEN** `query` is granted and `read` is refused, so "may query this connector" no longer has to widen "may read the row that holds its keys"
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Object\PermissionHandlerCustomScopeTest::testSchemaDeclaredVerbIsAnsweredByItsOwnGroupList
 
 #### Scenario: A declared verb on one object's block is answered per object (#4034)
 - **GIVEN** a schema declares `query` and two objects carry `{"query": ["brp-beheer"]}` and `{"query": ["other"]}` in their own authorization blocks

@@ -50,6 +50,7 @@ delegate to `addFile()`. Both methods MUST wrap failures and rethrow as
 - **GIVEN** content of the form `data:application/pdf;base64,<b64>`
 - **WHEN** `addFile()` processes the content
 - **THEN** the handler MUST strip the data-URI prefix and write the decoded bytes when the base64 round-trip is exact
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\File\CreateFileHandlerAccessGoldenTest::testContentIsDecodedFromADataUriAndBase64
 
 #### Scenario: Empty filename is rejected
 @e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit

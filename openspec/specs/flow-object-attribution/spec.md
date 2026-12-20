@@ -72,6 +72,7 @@ The audit-trail query SHALL accept a run uuid as a filter, and audit-trail recor
 #### Scenario: Filtering by run returns only that run's writes
 - **WHEN** the audit trail is queried filtered by a run uuid
 - **THEN** only rows attributed to that run are returned
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\AuditTrailFlowRunFilterTest::testFilteringByRunReturnsOnlyThatRunsRows
 
 #### Scenario: Attribution is visible only to readers of the row
 - **WHEN** a caller reads an audit-trail record they are permitted to read

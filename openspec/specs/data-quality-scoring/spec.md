@@ -79,6 +79,7 @@ or whose rule set is empty, SHALL be refused at save naming the fault.
 - **GIVEN** an audit declaring a population and no rules
 - **WHEN** it is saved
 - **THEN** the save fails naming the missing rules
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Quality\QualityAuditServiceTest::testAnEmptyRuleSetIsRefusedNamingTheMissingRules
 
 ### Requirement: A quality audit run is kept, with its failures and the tolerance it was judged against (REQ-RCN-004)
 

@@ -109,6 +109,7 @@ report SHALL be sent on every request (ADR-076).
 - **WHEN** the admin saves the LLM settings
 - **THEN** no event SHALL be sent and no warning SHALL be logged
 - **AND** the save response SHALL be unchanged
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Connection\ConnectionReporterTest::testWithoutIntegriqNothingIsSentOrLogged
 
 #### Scenario: a failing listener never reaches the request
 @e2e exclude A throwing listener cannot be installed from a browser; tests/Unit/Service/Connection/ConnectionReporterTest.php asserts the exception is caught and logged.

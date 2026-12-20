@@ -682,6 +682,7 @@ MUST raise an `EvaluationException`, never return a silent default.
 - **WHEN** the expression `{ "prop": "@self.created" }` is evaluated
 - **THEN** the value at the dotted path MUST be returned
 - **AND** a path that does not exist MUST resolve to null rather than raising
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Calculation\EvaluatorScenarioTest::testDottedPathAndSelfPropertyResolution
 
 #### Scenario: Expression with more than one top-level key is rejected
 @e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit

@@ -25,6 +25,7 @@ drawing a loop.
 - **GIVEN** item 2 of 5
 - **WHEN** `itemIndex` and `itemCount` are read
 - **THEN** they are 2 and 5
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowExpressionTest::testItemPositionIsInScope
 
 ### Requirement: An expression that cannot be evaluated is false (REQ-FX-002)
 

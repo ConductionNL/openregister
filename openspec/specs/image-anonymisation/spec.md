@@ -66,6 +66,7 @@ A detector SHALL implement `IImageRegionDetector::detect(string $imageBytes, ?in
 - **GIVEN** a scanned PDF with a decided region on page 1
 - **WHEN** it is anonymised
 - **THEN** the page's image XObject is replaced by a burned raster, the original image stream is absent from the output, and no annotation is added
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\File\ImageRedactionServiceTest::testAnImageOnlyPdfPageIsBurnedNotOverlaid
 
 ### Requirement: Every redaction path reaches the seam (REQ-AIS-004)
 

@@ -31,6 +31,7 @@ already cleared every node that returned.
 - **THEN** the sibling node's resume slot MUST still hold its task's uuid
 - **AND** the sibling's next wake MUST re-park on that same task, never
   create a second one
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowHeartbeatRecoveryTest::testAnInRequestAdvanceKeepsTheSiblingNodesParkedSlot
 
 #### Scenario: A terminal run stores no slots
 
