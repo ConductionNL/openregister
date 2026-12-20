@@ -1880,4 +1880,6 @@
 2026-12-16T15:03:50Z cc-5 start
 2026-12-16T15:03:50Z cc-5 budget-stop ?/99
 2026-12-20T14:02:52Z cc-5 start
+2026-12-20T14:14:39Z cc-5 end app-opencatalogi green:yes scenarios:n/a perf:0 sig:6 units
+- 2026-12-20T14:14:39Z cc-5 run-end 12m reason:other: sandbox clock shows only 12 minutes used but context/tool budget for this session spent; pushed all work lanes:app-opencatalogi
 2026-12-20T14:10:00Z cc-6 start
