@@ -35,6 +35,7 @@ note updates while allowing cleanup-time bulk deletion.
 - **GIVEN** an object with three Deck links
 - **WHEN** the object is deleted and `deleteLinksForObject($uuid)` runs
 - **THEN** all three link rows MUST be removed and the deleted count MUST be returned
+- @e2e exclude a cleanup on object delete, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\DeckCardServiceTest::testDeleteLinksForObject and phpunit:OCA\OpenRegister\Tests\Unit\Service\ObjectRelationCleanupServiceTest::testCleanupInvokesAllSixEntityCleanupsWithTheObjectUuid
 
 #### Scenario: A note can only be edited by its author
 - **GIVEN** a note created by user `alice` on an object
@@ -80,6 +81,7 @@ ordering, and MUST support updating and deleting a task by calendar id + URI.
 - **GIVEN** a user with no VTODO-supporting calendar
 - **WHEN** `TaskService::createTask(...)` resolves the target calendar
 - **THEN** the service MUST raise `NoVtodoCalendarException` rather than silently failing
+- @e2e exclude a service error, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Task\VtodoCalendarLocatorTest::testNoVtodoCalendarIsANamedException
 
 ### Requirement: The system MUST define an `IntegrationProvider` interface
 
