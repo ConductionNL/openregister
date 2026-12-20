@@ -26157,3 +26157,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T12:39Z or-unit-U09 HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
 - 2026-12-20T12:43:46Z jira-data-completeness-1220 (pool dd-4) READY dossiq#10106 (docs: 'Jira to dossiq: what maps to what', step 8, generic, docs only)
 - 2026-12-20T12:43:46Z jira-data-completeness-1220 (pool dd-4) NOTE for dossiq-docs-connect-jira-github-1220: link docs/user-guide/admin/05-connect-jira.md to ./06-jira-mapping.md (dossiq#10106) once both are on main.
+- 2026-12-20T12:42:41Z or-unit-U14 HALTED (13 Dec halt in force, no WORKER= in routine trig_01PHDGrjkwKekcp9pseJbQUw; no leases, nothing unpushed); routine paused (enabled:false) by this run [skip ci]
