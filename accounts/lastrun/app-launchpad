@@ -1,1 +1,1 @@
-2026-12-20T03:34:24Z rn-8 app-launchpad #4521 newman 429 fix + map geoProperty + per-instance allowlist; cov 206->201
+2026-12-20T04:21:59Z dd-6 #4523 spec drifts+nl i18n test (green); #4524 13 SIG units to main (ratchet 0); branch ...-dd6-b +6 units awaiting PR; feature/refactoring found stale

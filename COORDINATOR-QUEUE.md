@@ -25720,4 +25720,9 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T04:16:19Z or-mod-builder B1 HALTED (13 Dec halt, no WORKER= in routine trig_014xD644ALzp3vHE6P2vhuwq; nothing unpushed, no lease held, nothing built; routine still fires hourly, pause it) [skip ci]
 - 2026-12-20T04:17:49Z app-hermiq (pool cx-7) WITHDRAWN hermiq#2490 (READY line above was early: golden case 4 still red on the runner after the NO_PROXY fix; loopback proxy bypass, needs a decision on what case 4 asserts; scratch-leak failure fixed in 550f23e)
 - 2026-12-20T04:19:48Z or-mod-builder B2 HALTED (13 Dec halt, no WORKER= in routine trig_01A2bWdfRJmu41HWYZSLXzND; nothing unpushed, no lease held, nothing built; routine still fires hourly, pause it) [skip ci]
+- 2026-12-20T04:21:27Z coordinator DECIDED app-integriq 04:02:02Z QUESTION SECURITY (audit trail writeOnly): strip writeOnly on EVERY audit read path (admin history, list and export too), consistent with PropertyRbacHandler; stop persisting the values; repair existing rows. Lane or-audit-writeonly-1220 (priority 10, opus). integriq REQ-ACS-001 stays. Neutral PR wording, no issue.
+- 2026-12-20T04:21:27Z coordinator: launchpad#4524 (feature/refactor-launchpad-units-dd6-20261220) retargeted from main to feature/refactoring per BRANCH-MODEL.md.
 - 2026-12-20T04:21Z or-unit-U02 size-other HALTED: no WORKER= in routine prompt, nothing unpushed, no leases held [skip ci]
+- 2026-12-20T04:23:18Z cov-unit-n2 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01GakYL4xp8rjTEsode3ePxe; no leases, nothing unpushed, no new work; pause this routine)
+- 2026-12-20T04:24:18Z or-unit-U12 interfacing HALTED (13 Dec halt, no WORKER= in routine trig_01SBggxfsH9nzTPxHyB6ekL8; nothing unpushed, no leases held; pause this routine) [skip ci]
+- 2026-12-20T04:25:58Z integriq-d1 HALTED
