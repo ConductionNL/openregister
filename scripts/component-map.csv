@@ -1575,6 +1575,7 @@ Mcp/BuiltIn/SchemasToolProvider.php,152,Mcp,Mcp,Mcp/BuiltIn/SchemasToolProvider.
 Mcp/BuiltIn/ToolInvocationRecorder.php,30,Mcp,Mcp,Mcp/BuiltIn/ToolInvocationRecorder.php,0,,Integrations
 Mcp/Command/ContextChatReindexCommand.php,69,Mcp,Mcp,Mcp/Command/ContextChatReindexCommand.php,0,,Integrations
 Mcp/Controller/McpServerController.php,264,Mcp,Mcp,Mcp/Controller/McpServerController.php,0,,Integrations
+Mcp/Controller/Support/JsonRpcEnvelope.php,,Mcp,,,,,Integrations
 Mcp/Controller/Support/McpServerControllerServices.php,10,Mcp,Mcp,Mcp/Controller/Support/McpServerControllerServices.php,0,,Integrations
 Mcp/Controller/Support/McpServerDomain.php,16,Mcp,Mcp,Mcp/Controller/Support/McpServerDomain.php,0,,Integrations
 Mcp/Controller/Support/McpServerPlatform.php,12,Mcp,Mcp,Mcp/Controller/Support/McpServerPlatform.php,0,,Integrations

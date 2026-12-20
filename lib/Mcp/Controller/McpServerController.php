@@ -31,6 +31,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Mcp\Controller\Support\JsonRpcCall;
 use OCA\OpenRegister\Mcp\Controller\Support\JsonRpcError;
+use OCA\OpenRegister\Mcp\Controller\Support\JsonRpcEnvelope;
 use OCA\OpenRegister\Mcp\Controller\Support\McpServerControllerServices;
 use OCA\OpenRegister\Service\Mcp\McpAgentScope;
 use OCA\OpenRegister\Service\Mcp\McpSessionCaller;
@@ -58,20 +59,6 @@ use Psr\Log\LoggerInterface;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  */
 class McpServerController extends Controller {
-
-	/**
-	 * JSON-RPC error: Parse error
-	 *
-	 * @var int
-	 */
-	private const ERR_PARSE = -32700;
-
-	/**
-	 * JSON-RPC error: Invalid request
-	 *
-	 * @var int
-	 */
-	private const ERR_INVALID_REQUEST = -32600;
 
 	/**
 	 * JSON-RPC error: Method not found
@@ -204,32 +191,13 @@ class McpServerController extends Controller {
 			return $this->unauthorized(request: $request);
 		}
 
-		$envelopeError = $this->envelopeError(request: $request);
+		$envelopeError = (new JsonRpcEnvelope())->error(request: $request);
 		if ($envelopeError !== null) {
 			return $envelopeError;
 		}
 
 		return $this->route(request: $request, userId: $userId);
 	}//end handle()
-
-	/**
-	 * The JSON-RPC error for a body that did not parse or is not a JSON-RPC 2.0 request, if any
-	 *
-	 * @param mixed $request The decoded request body, or null when it did not parse
-	 *
-	 * @return JSONResponse|null The error to answer with, or null when the envelope is valid
-	 */
-	private function envelopeError(mixed $request): ?JSONResponse {
-		if ($request === null) {
-			return (new JsonRpcError(code: self::ERR_PARSE, message: 'Parse error: invalid JSON'))->responseFor(id: null);
-		}
-
-		if (($request['jsonrpc'] ?? null) !== '2.0' || isset($request['method']) === false) {
-			return (new JsonRpcError(code: self::ERR_INVALID_REQUEST, message: 'Invalid JSON-RPC 2.0 request'))->responseFor(id: $request['id'] ?? null);
-		}
-
-		return null;
-	}//end envelopeError()
 
 	/**
 	 * Route a valid envelope: a notification, an initialize, or a call inside a session
