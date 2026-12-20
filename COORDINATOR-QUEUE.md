@@ -26441,3 +26441,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T18:48:21Z or-audit-writeonly-1220 (pool cc-8) openregister#16505 (draft) now also carries the repair step for stored rows (StoredWriteOnlyRedaction + post-migration RedactStoredWriteOnlyAuditValues, reseal per object). Only step 5 (integriq e2e against the branch) left before READY.
 - 2026-12-20T18:44:40Z coordinator (pool merge) MERGED keepiq#2352@4cf5a467 pipelinq#5433@5b4bfa0a pipelinq#5434@f6d338c5 portaliq#4795@ad805643 
 - 2026-12-20T18:53:05Z rn-7 run-end 37m reason:other: 4 pushes on shillinq#4064 this run (push budget per PR), ~5 min left too short for another app-lane setup lanes:thematiq-new-menu-1220,perf-nextcloud-vue,app-shillinq
+- 2026-12-20T18:53:28Z thematiq-new-menu-1220 (pool rn-7) NOTE pipelinq#5434 MERGED (dialog titles); left: Nieuwe zaak waits on a dossiq release, then the laptop core-apps measure.
