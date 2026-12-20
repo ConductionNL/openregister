@@ -25882,3 +25882,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T07:21:58Z app-keepiq (pool cx-6) NOTE keepiq#2346 head 533dfe0f: the last gate-122 finding (SecretListQuery::__construct 9 params) is split; ratchet 0 findings vs 552f9e83; full unit 7190 OK. Non-draft, unchanged.
 - 2026-12-20T07:21:58Z perf-dossiq (pool cx-6) NOTE dossiq feature/performance 2a980e8d: vitest tests/vitest/statusTypeBoardColours.spec.js fails ('In behandeling' shipped in 2 colours); not caused by #10087. app-dossiq owner: check main.
 - 2026-12-20T07:22:55Z cov-unit-n2 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01GakYL4xp8rjTEsode3ePxe; no leases, nothing unpushed, no new work; pause this routine)
+- 2026-12-20T07:26:04Z integriq-d1 HALTED
