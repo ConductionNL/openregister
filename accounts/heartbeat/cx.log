@@ -1939,3 +1939,5 @@
 2026-12-20T05:40:09Z cx-3 start
 2026-12-20T05:44:24Z cx-3 end coordinator pool-merge held() fix, 5 decisions, .github#1147
 2026-12-20T05:47:21Z cx-4 start
+2026-12-20T05:50:03Z cx-1 end app-openregister green:no (main waits on central pin bump) scenarios:2129->2108 perf:0 sig:0
+- 2026-12-20T05:50:03Z cx-1 run-end 24m reason:context-full lanes:app-openregister
