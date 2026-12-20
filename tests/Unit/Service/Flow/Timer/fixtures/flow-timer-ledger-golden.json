@@ -394,6 +394,34 @@
             "created": "2026-10-14T09:00:00+02:00"
         }
     ],
+    "testAStatutoryBreachOutlivesCompletion ": [
+        {
+            "timer": 0,
+            "type": "armed",
+            "actor": null,
+            "reason": "Armed from anchor 2026-09-01T09:00:00+02:00.",
+            "priorFireAt": null,
+            "newFireAt": "2026-10-27T09:00:00+01:00",
+            "daysImpact": "NULL",
+            "basis": null,
+            "unrolledAt": null,
+            "rolledBy": null,
+            "created": "2026-09-01T09:00:00+02:00"
+        },
+        {
+            "timer": 0,
+            "type": "breached",
+            "actor": "flow-timer-sweep",
+            "reason": "Expiry reached; outcome 'skip'.",
+            "priorFireAt": "2026-10-27T09:00:00+01:00",
+            "newFireAt": null,
+            "daysImpact": "NULL",
+            "basis": null,
+            "unrolledAt": null,
+            "rolledBy": null,
+            "created": "2026-10-28T09:00:00+01:00"
+        }
+    ],
     "testASubjectMayCarryThreeDeadlinesWithDifferentMomentsIndependently ": [
         {
             "timer": 0,

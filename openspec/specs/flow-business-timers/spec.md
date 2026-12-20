@@ -455,12 +455,14 @@ previously written a marker.
 - **GIVEN** a subject whose deadline passed while the sweep job was disabled
 - **WHEN** the overdue query runs
 - **THEN** the subject MUST be returned as overdue
+- @e2e exclude no screen: overdue is derived on read from the armed state and the fire moment, with no sweep in between; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\Timer\FlowTimerServiceTest::testADueTimerPastItsMomentStaysArmedAndIsOverdueOnRead
 
 #### Scenario: No writable overdue field is exposed
 
 - **GIVEN** the timer and subject write surfaces
 - **WHEN** a caller attempts to set overdue-ness directly
 - **THEN** there MUST be no field accepting it
+- @e2e exclude no screen: the absence of a stored overdue field is a property of the timer and task entities; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\FlowTimerEntitiesTest::testNoWriteSurfaceAcceptsOverdueness and OCA\OpenRegister\Tests\Unit\Db\FlowTimerEntitiesTest::testSerialisationCarriesNoOverdueField
 
 ### Requirement: A deadline declares its legal effect, and only a legal one enforces
 
@@ -506,6 +508,7 @@ exceeded does not stop being true when the work is eventually done.
 - **GIVEN** a `wettelijk` timer that fired as breached
 - **WHEN** the subject is later completed
 - **THEN** the breach record MUST remain readable
+- @e2e exclude no screen: completing a task cancels only its open timers inside the timer service; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\Timer\FlowTimerServiceTest::testAStatutoryBreachOutlivesCompletion
 
 ### Requirement: A deadline's anchor is stored, so a moved anchor re-arms the timer
 

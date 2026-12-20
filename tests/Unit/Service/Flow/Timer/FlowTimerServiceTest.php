@@ -895,6 +895,36 @@ class FlowTimerServiceTest extends TestCase {
 		self::assertCount(4, array_filter($this->store->events, static fn (FlowTimerEvent $e): bool => $e->getType() === FlowTimerEvent::TYPE_CANCELLED || $e->getType() === FlowTimerEvent::TYPE_ARMED));
 	}//end testCompletingTheWorkCancelsBothTimersAndRaisesNothing()
 
+	/**
+	 * A `wettelijk` expiry that fired as breached keeps its breach when the
+	 * task is completed afterwards: completion cancels only what is still armed.
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#scenario-a-statutory-breach-outlives-completion
+	 *
+	 * @return void
+	 */
+	public function testAStatutoryBreachOutlivesCompletion(): void {
+		$this->task();
+		$start = $this->at('2026-09-01 09:00');
+		$timer = $this->service->arm(config: $this->config(['purpose' => 'expiry', 'legalEffect' => 'wettelijk', 'onExpiry' => 'skip', 'ladder' => null]), act: FlowTimerAct::of(actor: null, now: $start));
+		$uuid = (string)$timer->getUuid();
+		$this->taskService->method('applyTimerOutcome')->willReturnCallback(fn (string $taskUuid): Task => $this->store->tasks[$taskUuid]);
+
+		self::assertTrue($this->service->fireExpiry(timer: $this->store->timers[$uuid], now: $start->modify('+57 days')));
+		self::assertTrue($this->store->timers[$uuid]->getBreached());
+
+		$cancelled = $this->service->cancelForSubject(subject: new TimerSubjectRef(type: 'task', uuid: 'task-1'), change: new TimerChange(reason: "Task 'task-1' reached terminal state 'completed'.", actor: 'task:task-1', now: $start->modify('+60 days')));
+
+		self::assertSame(0, $cancelled, 'a fired timer is not cancelled by completion');
+		$row = $this->store->timers[$uuid];
+		self::assertSame(FlowTimer::STATE_FIRED, $row->getState());
+		self::assertTrue($row->getBreached(), 'the breach record remains');
+		self::assertNull($row->getCancelledAt());
+		$types = array_map(static fn (FlowTimerEvent $e): string => (string)$e->getType(), $this->service->history(uuid: $uuid));
+		self::assertContains(FlowTimerEvent::TYPE_BREACHED, $types);
+		self::assertNotContains(FlowTimerEvent::TYPE_CANCELLED, $types);
+	}//end testAStatutoryBreachOutlivesCompletion()
+
 	public function testARunTerminalityCancelsSubjectAndProvenanceTimers(): void {
 		$this->task();
 		$start = $this->at('2026-09-01 09:00');
