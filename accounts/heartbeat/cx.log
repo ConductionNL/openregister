@@ -1863,3 +1863,4 @@
 2026-12-20T03:21:47Z cx-3 end app-stackiq green:yes scenarios:unchanged perf:0 sig:2 units (#2880)
 - 2026-12-20T03:21:47Z cx-3 run-end 41m reason:goal-done-next-app-taken-not-possible(time ~45m used) lanes:app-stackiq
 2026-12-20T03:25:52Z cx-1 start
+2026-12-20T03:26:40Z cx-1 end perf-shillinq items 0/0 waiting on #4061/#4062
