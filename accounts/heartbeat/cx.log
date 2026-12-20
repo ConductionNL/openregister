@@ -2096,3 +2096,4 @@
 2026-12-20T10:49:09Z cx-1 end app-openregister green:owned-by-#16484/#16485 scenarios:2964->2906 perf:0 sig:0
 - 2026-12-20T10:49:30Z cx-1 run-end 24m reason:context-full (58-scenario pass on #16469; next free lane env-portal-match-1220 needs a fresh portaliq+NC render setup, left for a fresh run) lanes:app-openregister
 2026-12-20T10:53:02Z cx-6 start
+2026-12-20T10:53:53Z cx-5 start
