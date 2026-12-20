@@ -33,7 +33,6 @@ use OCA\OpenRegister\Db\BulkJob;
 use OCA\OpenRegister\Exception\BulkJobRefusedException;
 use OCA\OpenRegister\Service\BulkJob\BulkJobActionCall;
 use OCA\OpenRegister\Service\BulkJob\BulkJobService;
-use InvalidArgumentException;
 
 /**
  * Starts the bulk job for a large selection.
@@ -46,13 +45,11 @@ class ObjectActionBulk implements ObjectActionBulkInterface {
 	 * Constructor.
 	 *
 	 * @param BulkJobService          $jobs     Creates and previews the job.
-	 * @param ObjectActionBulkRequest $requests Builds the job's request from the selection.
-	 * @param ObjectActionGate        $gate     The person starting it.
+	 * @param ObjectActionBulkRequest $requests Builds the job's request from the selection, as the signed-in user.
 	 */
 	public function __construct(
 		private readonly BulkJobService $jobs,
 		private readonly ObjectActionBulkRequest $requests,
-		private readonly ObjectActionGate $gate,
 	) {
 	}//end __construct()
 
@@ -65,7 +62,7 @@ class ObjectActionBulk implements ObjectActionBulkInterface {
 	 * @return BulkJob The previewed job.
 	 *
 	 * @throws BulkJobRefusedException When the ceiling or a guard refuses the selection.
-	 * @throws InvalidArgumentException When nobody is signed in to run it as.
+	 * @throws \InvalidArgumentException When nobody is signed in to run it as.
 	 *
 	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
 	 */
@@ -85,14 +82,9 @@ class ObjectActionBulk implements ObjectActionBulkInterface {
 	 * @return BulkJob The previewed job.
 	 *
 	 * @throws BulkJobRefusedException When the ceiling or a guard refuses the selection.
-	 * @throws InvalidArgumentException When nobody is signed in to run it as.
+	 * @throws \InvalidArgumentException When nobody is signed in to run it as.
 	 */
 	private function create(ObjectActionSelection $selection, BulkJobActionCall $call): BulkJob {
-		$actorUid = $this->gate->userId();
-		if ($actorUid === null) {
-			throw new InvalidArgumentException('A bulk job runs as the person who starts it, so it needs a signed-in user.');
-		}
-
-		return $this->jobs->createFromRequest(request: $this->requests->build(selection: $selection, call: $call, actorUid: $actorUid));
+		return $this->jobs->createFromRequest(request: $this->requests->build(selection: $selection, call: $call));
 	}//end create()
 }//end class

@@ -152,4 +152,17 @@ final class ConflictTrail {
 			context: ['file' => __FILE__, 'line' => __LINE__]
 		);
 	}//end warn()
+
+	/**
+	 * Log that a conflict report could not be built; the refusal goes out without it.
+	 *
+	 * @param string $error Why it could not be built.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-refused-write-names-the-values-that-conflict-req-cso-001
+	 */
+	public function reportUnbuilt(string $error): void {
+		$this->logger->warning(message: '[ObjectsController] a conflict body could not be built: ' . $error, context: []);
+	}//end reportUnbuilt()
 }//end class

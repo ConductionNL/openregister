@@ -97,8 +97,7 @@ class ObjectVersionGuardRefusalTest extends TestCase {
 		return new ObjectVersionGuard(
 			new VersionClaim($request),
 			$this->container,
-			new ConflictTrail($this->auditTrail, $this->logger),
-			$this->logger
+			new ConflictTrail($this->auditTrail, $this->logger)
 		);
 	}//end guard()
 

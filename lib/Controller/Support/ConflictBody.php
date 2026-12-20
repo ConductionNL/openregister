@@ -26,7 +26,6 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\ConflictReportInterface;
 use OCA\OpenRegister\Service\Object\RefusedWrite;
 use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -41,13 +40,11 @@ final class ConflictBody {
 	 * Constructor.
 	 *
 	 * @param ContainerInterface $container Resolves the conflict report.
-	 * @param ConflictTrail      $trail     The object's trail.
-	 * @param LoggerInterface    $logger    The logger.
+	 * @param ConflictTrail      $trail     The object's trail, and where a degraded refusal is logged.
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
 		private readonly ConflictTrail $trail,
-		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
@@ -97,7 +94,7 @@ final class ConflictBody {
 				intervening: $this->trail->interveningChanges(mismatch: $mismatch)
 			);
 		} catch (Throwable $e) {
-			$this->logger->warning(message: '[ObjectsController] a conflict body could not be built: ' . $e->getMessage(), context: []);
+			$this->trail->reportUnbuilt(error: $e->getMessage());
 			return null;
 		}
 	}//end report()

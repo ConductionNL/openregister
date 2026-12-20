@@ -26,6 +26,7 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Service\BulkJob\BulkJobActionCall;
 use OCA\OpenRegister\Service\BulkJob\BulkJobRequest;
 use OCA\OpenRegister\Service\BulkJob\BulkJobSelection;
+use InvalidArgumentException;
 use Throwable;
 
 /**
@@ -40,24 +41,32 @@ class ObjectActionBulkRequest {
 	 * Constructor.
 	 *
 	 * @param RegisterMapperInterface $registers Resolves the register the caller named.
+	 * @param ObjectActionGate        $gate      The person starting it.
 	 */
 	public function __construct(
 		private readonly RegisterMapperInterface $registers,
+		private readonly ObjectActionGate $gate,
 	) {
 	}//end __construct()
 
 	/**
-	 * The request that makes this call on every selected object, as this actor.
+	 * The request that makes this call on every selected object, as the signed-in user.
 	 *
 	 * @param ObjectActionSelection $selection The selection, its schema, and the register as named.
 	 * @param BulkJobActionCall     $call      The run-action call each member gets.
-	 * @param string                $actorUid  The person starting it.
 	 *
 	 * @return BulkJobRequest The request.
 	 *
+	 * @throws InvalidArgumentException When nobody is signed in to run it as.
+	 *
 	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
 	 */
-	public function build(ObjectActionSelection $selection, BulkJobActionCall $call, string $actorUid): BulkJobRequest {
+	public function build(ObjectActionSelection $selection, BulkJobActionCall $call): BulkJobRequest {
+		$actorUid = $this->gate->userId();
+		if ($actorUid === null) {
+			throw new InvalidArgumentException('A bulk job runs as the person who starts it, so it needs a signed-in user.');
+		}
+
 		return new BulkJobRequest(
 			call: $call,
 			selection: new BulkJobSelection(

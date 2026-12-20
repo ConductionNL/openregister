@@ -358,8 +358,7 @@ class ObjectsController extends Controller implements
 		return new ObjectVersionGuard(
 			claim: new VersionClaim(request: $this->request),
 			container: $this->container,
-			trail: new ConflictTrail(auditTrail: $this->services->store->auditTrailMapper, logger: $this->logger),
-			logger: $this->logger
+			trail: new ConflictTrail(auditTrail: $this->services->store->auditTrailMapper, logger: $this->logger)
 		);
 	}//end versionGuard()
 

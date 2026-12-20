@@ -27,7 +27,6 @@ use DateTimeInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\AppFramework\Http\JSONResponse;
 use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
 
 /**
  * Refuses a write made from a stale read, and says what the other value is.
@@ -44,7 +43,6 @@ final class ObjectVersionGuard {
 	 * @param VersionClaim       $claim     The version this request claims.
 	 * @param ContainerInterface $container Resolves the conflict report.
 	 * @param ConflictTrail      $trail     The object's trail.
-	 * @param LoggerInterface    $logger    The logger.
 	 *
 	 * @return void
 	 *
@@ -54,7 +52,6 @@ final class ObjectVersionGuard {
 		private readonly VersionClaim $claim,
 		private readonly ContainerInterface $container,
 		private readonly ConflictTrail $trail,
-		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
@@ -79,7 +76,7 @@ final class ObjectVersionGuard {
 
 		// The two timestamps stay on the body beside the report: every existing
 		// client branches on them.
-		$body = (new ConflictBody(container: $this->container, trail: $this->trail, logger: $this->logger))->of(mismatch: $mismatch, write: $write);
+		$body = (new ConflictBody(container: $this->container, trail: $this->trail))->of(mismatch: $mismatch, write: $write);
 		$body['expectedUpdated'] = $expected;
 		$body['currentUpdated'] = $current;
 
