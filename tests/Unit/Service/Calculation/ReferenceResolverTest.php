@@ -239,6 +239,8 @@ class ReferenceResolverTest extends TestCase {
 	 * A reference to another tenant's object resolves empty and is reported unresolved.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#a-reference-to-another-tenant-s-object-is-refused
 	 */
 	public function testACrossTenantReferenceIsRefused(): void {
 		$this->objectService->method('find')->willReturn($this->entity(['processingDeadline' => 'P8W'], 'org-b'));
@@ -282,6 +284,8 @@ class ReferenceResolverTest extends TestCase {
 	 * A referenced object with no organisation belongs to no tenant and resolves.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#an-org-less-object-is-admitted-from-any-tenant
 	 */
 	public function testAnOrglessReferenceResolves(): void {
 		$this->objectService->method('find')->willReturn($this->entity(['processingDeadline' => 'P8W'], null));
@@ -302,6 +306,8 @@ class ReferenceResolverTest extends TestCase {
 	 * A row held by a parent organisation resolves, as it would for a member.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#a-parent-organisation-s-object-is-admitted
 	 */
 	public function testAParentOrganisationsReferenceResolves(): void {
 		$organisations = $this->getMockBuilder(OrganisationMapper::class)
@@ -332,6 +338,8 @@ class ReferenceResolverTest extends TestCase {
 	 * A row in shared master data resolves for the consuming organisation.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#shared-master-data-is-admitted
 	 */
 	public function testASharedMasterDataReferenceResolves(): void {
 		$this->sharedMasterData->expects($this->once())

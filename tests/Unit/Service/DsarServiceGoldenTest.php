@@ -87,6 +87,7 @@ class DsarServiceGoldenTest extends TestCase {
 			'erase config throws' => [['call' => 'erase', 'subject' => 'a@b.nl', 'activity' => 'throw', 'rows' => [$rows[0]]]],
 			'erase dry run' => [['call' => 'erase', 'subject' => 'a@b.nl', 'dryRun' => true, 'rows' => $rows]],
 			'erase nothing' => [['call' => 'erase', 'subject' => 'a@b.nl', 'rows' => []]],
+			'erase wildcard subject' => [['call' => 'erase', 'subject' => '%@%', 'rows' => []]],
 			'erase only clean' => [['call' => 'erase', 'subject' => 'a@b.nl', 'rows' => [$rows[0], $rows[2]]]],
 			'erase withheld only' => [['call' => 'erase', 'subject' => 'a@b.nl', 'rows' => [$rows[0], $rows[4]]]],
 			'rectify' => [['call' => 'rectify', 'id' => 10, 'changes' => ['name' => 'Bea', 'new' => 1]]],
@@ -95,6 +96,17 @@ class DsarServiceGoldenTest extends TestCase {
 		];
 	}//end cases()
 
+	/**
+	 * Every find, erase and rectify case matches its recording.
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#erasure-supports-dry-run
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#find-returns-one-envelope-per-matched-object
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#like-wildcards-in-the-subject-are-escaped
+	 *
+	 * @param array<string, mixed> $case The call and its inputs.
+	 *
+	 * @return void
+	 */
 	#[DataProvider('cases')]
 	public function testDsarMatchesGolden(array $case): void {
 		$this->log = [];

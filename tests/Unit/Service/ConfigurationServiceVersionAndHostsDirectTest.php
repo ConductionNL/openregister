@@ -182,6 +182,11 @@ class ConfigurationServiceVersionAndHostsDirectTest extends TestCase {
 		return $configuration;
 	}//end versions()
 
+	/**
+	 * @spec openspec/specs/data-import-export/spec.md#version-comparison-reports-an-available-update
+	 *
+	 * @return void
+	 */
 	public function testANewerRemoteIsAnUpdate(): void {
 		$result = $this->service()->compareVersions($this->versions('1.2.0', '1.10.0', new \DateTime('2026-12-06T10:00:00+00:00')));
 
@@ -206,6 +211,11 @@ class ConfigurationServiceVersionAndHostsDirectTest extends TestCase {
 		$this->assertSame('Local version is newer than remote version', $result['message']);
 	}//end testANewerLocalIsNoUpdate()
 
+	/**
+	 * @spec openspec/specs/data-import-export/spec.md#missing-version-information-is-reported-not-assumed
+	 *
+	 * @return void
+	 */
 	public function testAMissingVersionSaysWhichOne(): void {
 		$noLocal  = $this->service()->compareVersions($this->versions(null, '1.0.0'));
 		$noRemote = $this->service()->compareVersions($this->versions('1.0.0', null));

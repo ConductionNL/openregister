@@ -177,6 +177,7 @@ Provider `list()` methods MAY return either a flat row array or a partial envelo
 - **THEN** `items` MUST equal `[row]`
 - **AND** `total` MUST equal `42`
 - **AND** `nextCursor` MUST equal `'50'`
+- @e2e exclude covered by tests/Unit/Service/Integration/PaginatedResultTest.php::testAResultsAliasKeepsItsExplicitTotalAndCursor (phpunit)
 
 #### Scenario: Absent total falls back to the item count
 
@@ -184,12 +185,14 @@ Provider `list()` methods MAY return either a flat row array or a partial envelo
 - **WHEN** the value is normalised
 - **THEN** `total` MUST equal `2`
 - **AND** `nextCursor` MUST be `null`
+- @e2e exclude covered by tests/Unit/Service/Integration/PaginatedResultTest.php::testEnvelopeWithoutTotalFallsBackToItemCount (phpunit)
 
 #### Scenario: Non-array value yields an empty envelope
 
 - **GIVEN** a provider returns `null` (or a scalar)
 - **WHEN** the value is normalised
 - **THEN** the result MUST be `{items: [], total: 0, nextCursor: null}`
+- @e2e exclude covered by tests/Unit/Service/Integration/PaginatedResultTest.php::testNonArrayYieldsEmptyEnvelope (phpunit)
 
 #### Scenario: Serialised envelope mirrors items under results
 @e2e exclude a pure data rule (PaginatedResult::toArray() mirrors items under results with total and nextCursor) with no screen of its own; asserted by PHPUnit
@@ -1016,6 +1019,7 @@ A raised `ProviderUnavailableException` MUST classify the failure with one of a 
   - `CAUSE_UPSTREAM_SERVICE_DOWN` = `"upstream-service-down"`
   - `CAUSE_PROVIDER_AUTH` = `"provider-auth"`
   - `CAUSE_CONNECTOR_CANNOT_WITHHOLD_BODIES` = `"connector-cannot-withhold-bodies"`
+- @e2e exclude covered by tests/Unit/Exception/ProviderUnavailableExceptionTest.php::testTheCauseVocabularyIsExactlyTheFivePermittedCauses (phpunit)
 
 #### Scenario: getCause returns the constructor cause
 
@@ -1023,6 +1027,7 @@ A raised `ProviderUnavailableException` MUST classify the failure with one of a 
   `cause = ProviderUnavailableException::CAUSE_OPENCONNECTOR_DOWN`
 - WHEN `getCause()` is called
 - THEN it MUST return `"openconnector-down"` unchanged
+- @e2e exclude covered by tests/Unit/Exception/ProviderUnavailableExceptionTest.php::testGetCauseReturnsTheConstructorCause (phpunit)
 
 #### Scenario: getDetails returns the cause payload
 
@@ -1032,3 +1037,4 @@ A raised `ProviderUnavailableException` MUST classify the failure with one of a 
 - THEN it MUST return `{"cause": "upstream-service-down"}`
 - AND this payload MUST be the `details.cause` shape the UI renders for the
   actionable error
+- @e2e exclude covered by tests/Unit/Exception/ProviderUnavailableExceptionTest.php::testGetDetailsReturnsTheCausePayload (phpunit)

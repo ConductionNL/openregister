@@ -77,6 +77,11 @@ class TranslationStatusServiceGoldenTest extends TestCase {
 		return $row;
 	}//end row()
 
+	/**
+	 * @spec openspec/specs/register-i18n/spec.md#invalid-status-or-missing-slot-is-rejected
+	 *
+	 * @return void
+	 */
 	public function testSetStatusRejectsUnknownStatusBeforeLookup(): void {
 		$this->mapper->expects($this->never())->method('findOne');
 		$this->expectException(InvalidArgumentException::class);
@@ -86,6 +91,11 @@ class TranslationStatusServiceGoldenTest extends TestCase {
 		$this->service->setStatus(new TranslationSlot('u1', 'title', 'en'), 'bogus');
 	}//end testSetStatusRejectsUnknownStatusBeforeLookup()
 
+	/**
+	 * @spec openspec/specs/register-i18n/spec.md#invalid-status-or-missing-slot-is-rejected
+	 *
+	 * @return void
+	 */
 	public function testSetStatusRejectsMissingSlot(): void {
 		$this->mapper->method('findOne')->willReturn(null);
 		$this->mapper->expects($this->never())->method('upsert');

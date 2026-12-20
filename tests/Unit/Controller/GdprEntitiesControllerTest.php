@@ -813,9 +813,15 @@ class GdprEntitiesControllerTest extends TestCase {
 	// destroy() tests
 	// =========================================================================
 
+	/**
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#delete-a-detected-entity
+	 *
+	 * @return void
+	 */
 	public function testDestroySuccess(): void {
 		$entity = new GdprEntity();
 		$this->entityMapper->method('find')->willReturn($entity);
+		$this->entityMapper->expects($this->once())->method('delete')->with($entity);
 
 		$result = $this->controller->destroy(1);
 
@@ -825,6 +831,11 @@ class GdprEntitiesControllerTest extends TestCase {
 		$this->assertEquals('Entity deleted successfully', $data['message']);
 	}
 
+	/**
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#delete-a-detected-entity
+	 *
+	 * @return void
+	 */
 	public function testDestroyNotFound(): void {
 		$this->entityMapper->method('find')
 			->willThrowException(new DoesNotExistException('Not found'));

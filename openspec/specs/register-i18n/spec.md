@@ -624,12 +624,14 @@ The authoritative store for translatable property values MUST remain the languag
 - **THEN** it MUST upsert one sidecar row per non-empty language value via `TranslationMapper::upsert()`
 - **AND** the upsert MUST pass `status: null` so the mapper preserves an existing status or defaults a new slot to `draft`
 - **AND** the translator MUST be set from the active session UID when available
+- @e2e exclude covered by tests/Unit/Service/TranslationProjectionGoldenTest.php::testProjectionMatchesGolden (data set "language keyed") (phpunit)
 
 #### Scenario: Legacy single-language value is credited to the default language
 
 - **GIVEN** a translatable property whose value is a plain string (legacy, not language-keyed)
 - **WHEN** the projection runs
 - **THEN** the value MUST be projected under the register default language `nl`
+- @e2e exclude covered by tests/Unit/Service/TranslationProjectionGoldenTest.php::testProjectionMatchesGolden (data sets "legacy string uses register default", "register lookup fails falls back to nl") (phpunit)
 
 #### Scenario: Stale rows are removed when a value disappears
 
@@ -637,12 +639,14 @@ The authoritative store for translatable property values MUST remain the languag
 - **WHEN** the projection runs
 - **THEN** any sidecar row whose `(property, language)` no longer has a desired value MUST be deleted (best-effort)
 - **AND** when the schema declares no translatable properties, any pre-existing rows for properties no longer translatable MUST be deleted
+- @e2e exclude covered by tests/Unit/Service/TranslationProjectionGoldenTest.php::testProjectionMatchesGolden (data sets "stale rows deleted, kept rows kept", "no translatable properties purges stale rows") (phpunit)
 
 #### Scenario: Object with no uuid or unresolvable schema is skipped
 
 - **GIVEN** an object with a null/empty uuid, or whose schema reference cannot be resolved
 - **WHEN** the projection runs
 - **THEN** it MUST return without writing, and any thrown error MUST be caught and logged as a warning rather than propagated
+- @e2e exclude covered by tests/Unit/Service/TranslationProjectionGoldenTest.php::testProjectionMatchesGolden (data sets "no uuid", "no schema ref", "schema not found") (phpunit)
 
 #### Scenario: Purge drops every translation row for an object
 
@@ -650,6 +654,7 @@ The authoritative store for translatable property values MUST remain the languag
 - **WHEN** `TranslationProjectionService::purge()` is called
 - **THEN** it MUST delete all sidecar rows for the object uuid via `TranslationMapper::deleteByObject()`
 - **AND** a failure MUST be caught and logged as a warning, never blocking the deletion
+- @e2e exclude covered by tests/Unit/Service/TranslationProjectionServicePurgeTest.php::testPurgeDeletesTheObjectsRows and ::testPurgeFailureIsLoggedNotThrown (phpunit)
 
 ### Requirement: Translation workflow status and completeness MUST be queryable through the sidecar
 
@@ -666,6 +671,7 @@ The authoritative store for translatable property values MUST remain the languag
 - **GIVEN** a `setStatus()` call with a status not in `Translation::ALL_STATUSES`, or for a `(object, property, language)` slot that does not yet exist
 - **WHEN** the method executes
 - **THEN** it MUST throw `InvalidArgumentException` with a message naming the invalid status or the missing slot — a value MUST be set before its status can be promoted
+- @e2e exclude covered by tests/Unit/Service/TranslationStatusServiceGoldenTest.php::testSetStatusRejectsUnknownStatusBeforeLookup and ::testSetStatusRejectsMissingSlot (phpunit)
 
 #### Scenario: Per-object completeness ratio per language
 
@@ -719,6 +725,7 @@ The authoritative store for translatable property values MUST remain the languag
 - **THEN** it MUST emit one `title_nl` / `title_en` column per language present
 - **AND** a translatable property holding a plain legacy string MUST be emitted under `field_und` (BCP 47 undetermined) to avoid guessing the language
 - **AND** untranslatable properties MUST pass through unchanged, with non-scalar values JSON-encoded to keep one cell per column
+- @e2e exclude covered by tests/Unit/Service/Translation/TranslationCsvCodecGoldenTest.php::testFlattenForCsv (phpunit)
 
 #### Scenario: Unflatten field-language columns back to nested shape
 
@@ -727,6 +734,7 @@ The authoritative store for translatable property values MUST remain the languag
 - **THEN** columns matching `<translatable-property>_<lang>` (where `<lang>` matches the language-code pattern) MUST be reassembled into `{property: {lang: value}}`
 - **AND** an empty cell MUST NOT create a slot (the projection treats it as untranslated)
 - **AND** unrecognized or untranslatable columns MUST pass through as-is
+- @e2e exclude covered by tests/Unit/Service/Translation/TranslationCsvCodecGoldenTest.php::testUnflattenFromCsv (phpunit)
 
 ### Requirement: Ordering by a translatable property MUST follow the value a person sees
 

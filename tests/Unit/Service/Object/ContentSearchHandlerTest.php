@@ -170,6 +170,11 @@ class ContentSearchHandlerTest extends TestCase {
 		$this->assertSame(1, $result['total']);
 	}//end testObjectSourceTypeResolvesDirectlyByEntityId()
 
+	/**
+	 * @spec openspec/specs/zoeken-filteren/spec.md#chunk-hit-maps-to-owning-object
+	 *
+	 * @return void
+	 */
 	public function testFileSourceTypeResolvesViaFileMapperJoin(): void {
 		$this->chunkMapper->method('searchByKeyword')->willReturn(
 			[
@@ -196,6 +201,11 @@ class ContentSearchHandlerTest extends TestCase {
 		$this->assertSame($matchedObject, $result['results'][0]);
 	}//end testFileSourceTypeResolvesViaFileMapperJoin()
 
+	/**
+	 * @spec openspec/specs/zoeken-filteren/spec.md#chunk-with-unresolvable-owning-object-is-silently-skipped
+	 *
+	 * @return void
+	 */
 	public function testFileChunkWithUnresolvableOwningObjectIsSkippedSilently(): void {
 		$this->chunkMapper->method('searchByKeyword')->willReturn(
 			[
@@ -217,6 +227,11 @@ class ContentSearchHandlerTest extends TestCase {
 		$this->assertSame(3, $result['total']);
 	}//end testFileChunkWithUnresolvableOwningObjectIsSkippedSilently()
 
+	/**
+	 * @spec openspec/specs/zoeken-filteren/spec.md#chunk-with-unresolvable-owning-object-is-silently-skipped
+	 *
+	 * @return void
+	 */
 	public function testResolveExceptionIsCaughtLoggedAndSkipped(): void {
 		$this->chunkMapper->method('searchByKeyword')->willReturn(
 			[
@@ -303,6 +318,44 @@ class ContentSearchHandlerTest extends TestCase {
 		$this->assertStringNotContainsString('bijlage.pdf', (string)$serialised);
 	}//end testAnAppendedRowCarriesNoneOfTheChunksText()
 
+	/**
+	 * A chunk-only row carries no chunk-shaped field and has exactly the keys of a metadata-only row.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#no-chunk-fields-in-response-rows
+	 * @spec openspec/specs/zoeken-filteren/spec.md#the-fields-a-row-never-carries
+	 *
+	 * @return void
+	 */
+	public function testAChunkOnlyRowHasNoChunkFieldsAndTheShapeOfAMetadataRow(): void {
+		$this->chunkMapper->method('searchByKeyword')->willReturn(
+			[
+				['entity_type' => 'object', 'entity_id' => '42', 'chunk_id' => 9, 'score' => 0.8, 'ts_rank' => 0.8, 'chunk_text' => 'x', 'text_content' => 'x', 'chunk_index' => 0, 'metadata' => []],
+			]
+		);
+		$this->objectMapper->method('find')->with(42)->willReturn($this->makeObject(42));
+
+		$result = $this->handler->widen(
+			widening: new ContentSearchWidening(query: ['_search' => 'x'], page: new MetadataArmPage(results: [], total: 0, limit: 20))
+		);
+
+		$this->assertCount(1, $result['results']);
+		$row = $result['results'][0]->jsonSerialize();
+		$self = ($row['@self'] ?? []);
+		foreach (['chunk_id', 'chunk', 'source_id', 'text_content', 'snippet', 'ts_rank', 'score'] as $field) {
+			$this->assertArrayNotHasKey($field, $row, $field . ' must not be a row property');
+			$this->assertArrayNotHasKey($field, $self, $field . ' must not ride along in @self');
+		}
+
+		$metadataRow = $this->makeObject(43)->jsonSerialize();
+		$this->assertSame(array_keys($metadataRow), array_keys($row));
+		$this->assertSame(array_keys($metadataRow['@self'] ?? []), array_keys($self));
+	}//end testAChunkOnlyRowHasNoChunkFieldsAndTheShapeOfAMetadataRow()
+
+	/**
+	 * @spec openspec/specs/zoeken-filteren/spec.md#object-matching-both-surfaces-appears-once
+	 *
+	 * @return void
+	 */
 	public function testObjectAlreadyMatchedByMetadataArmIsNotDuplicated(): void {
 		$existing = $this->makeObject(42);
 

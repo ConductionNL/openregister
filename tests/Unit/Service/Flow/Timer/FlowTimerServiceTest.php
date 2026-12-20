@@ -434,6 +434,11 @@ class FlowTimerServiceTest extends TestCase {
 		$this->assertInvariants($timer);
 	}//end testArmStoresTheAnchorAndProjectsOntoTheTask()
 
+	/**
+	 * @spec openspec/specs/flow-business-timers/spec.md#the-clock-starts-after-the-window-closes
+	 *
+	 * @return void
+	 */
 	public function testTheClockStartsTheDayAfterTheWindowCloses(): void {
 		// Objection received on the 3rd, window closes on the 20th, term anchored to window_closed + 1 calendar day.
 		$timer = $this->service->arm(config: $this->config([
@@ -455,6 +460,11 @@ class FlowTimerServiceTest extends TestCase {
 		$this->assertInvariants($timer);
 	}//end testTheClockStartsTheDayAfterTheWindowCloses()
 
+	/**
+	 * @spec openspec/specs/flow-business-timers/spec.md#an-unknown-calendar-is-refused-not-downgraded
+	 *
+	 * @return void
+	 */
 	public function testAnUnknownCalendarIsRefusedNotDowngraded(): void {
 		$this->task();
 		try {
@@ -506,6 +516,11 @@ class FlowTimerServiceTest extends TestCase {
 			]), act: FlowTimerAct::of(actor: null, now: $this->at('2026-09-01 09:00')));
 	}//end testAPreBreachRuleBeyondTheSlaIsRefusedAtArmTimeNamingTheAnchor()
 
+	/**
+	 * @spec openspec/specs/flow-business-timers/spec.md#a-hersteltermijn-pause-returns-the-remainder-intact
+	 *
+	 * @return void
+	 */
 	public function testAHersteltermijnPauseReturnsTheRemainderIntact(): void {
 		$this->task();
 		$start = $this->at('2026-09-01 09:00');
@@ -589,6 +604,11 @@ class FlowTimerServiceTest extends TestCase {
 		}
 	}//end testSuspendAndResumeRefuseTheWrongState()
 
+	/**
+	 * @spec openspec/specs/flow-business-timers/spec.md#the-second-extension-is-refused
+	 *
+	 * @return void
+	 */
 	public function testTheSecondExtensionIsRefusedNamingTheBoundAndTheOverrideIsRecordedAsOne(): void {
 		$this->task();
 		$start = $this->at('2026-09-01 09:00');
@@ -657,6 +677,11 @@ class FlowTimerServiceTest extends TestCase {
 		self::assertSame(2, $this->store->timers[$uuid]->getExtensionCount());
 	}//end testAnExtensionRecordsItsActorReasonAndBasisAndRefusesANonPositiveAmountFirst()
 
+	/**
+	 * @spec openspec/specs/flow-business-timers/spec.md#extending-after-expiry-is-refused
+	 *
+	 * @return void
+	 */
 	public function testExtendingAfterExpiryIsRefusedAndTheBreachStays(): void {
 		$this->task();
 		$start = $this->at('2026-09-01 09:00');
@@ -684,6 +709,11 @@ class FlowTimerServiceTest extends TestCase {
 		self::assertSame(FlowTimerEvent::TYPE_BREACHED, $this->service->history(uuid: $uuid)[1]->getType());
 	}//end testExtendingAfterExpiryIsRefusedAndTheBreachStays()
 
+	/**
+	 * @spec openspec/specs/flow-business-timers/spec.md#a-moved-window-supersedes-the-timer
+	 *
+	 * @return void
+	 */
 	public function testAMovedAnchorSupersedesTheTimerAndInheritsOnlyTheRungsStillInThePast(): void {
 		$this->task();
 		$start = $this->at('2026-09-01 09:00');
@@ -721,6 +751,11 @@ class FlowTimerServiceTest extends TestCase {
 		self::assertSame(FlowTimerEvent::TYPE_SUPERSEDED, $this->service->history(uuid: $uuid)[1]->getType());
 	}//end testAMovedAnchorSupersedesTheTimerAndInheritsOnlyTheRungsStillInThePast()
 
+	/**
+	 * @spec openspec/specs/flow-business-timers/spec.md#completing-the-work-cancels-the-deadline
+	 *
+	 * @return void
+	 */
 	public function testCompletingTheWorkCancelsBothTimersAndRaisesNothing(): void {
 		$this->task();
 		$start = $this->at('2026-09-01 09:00');
@@ -801,6 +836,11 @@ class FlowTimerServiceTest extends TestCase {
 		}
 	}//end testTheFourExpiryOutcomesAreAppliedAsDistinctNamedTaskActions()
 
+	/**
+	 * @spec openspec/specs/flow-business-timers/spec.md#passing-the-due-date-does-not-close-the-work
+	 *
+	 * @return void
+	 */
 	public function testADueTimerPastItsMomentStaysArmedAndIsOverdueOnRead(): void {
 		$this->task();
 		$start = $this->at('2026-09-01 09:00');
@@ -1136,6 +1176,11 @@ class FlowTimerServiceTest extends TestCase {
 		self::assertSame('role', $this->dispatched[0]->getRecipients()[0]['type'], 'no task to resolve the handler against');
 	}//end testARungFireOnAnAbsentTaskFallsBackToRoleDescriptors()
 
+	/**
+	 * @spec openspec/specs/flow-business-timers/spec.md#three-deadlines-on-one-subject
+	 *
+	 * @return void
+	 */
 	public function testASubjectMayCarryThreeDeadlinesWithDifferentMomentsIndependently(): void {
 		$this->task();
 		$start = $this->at('2026-09-01 09:00');

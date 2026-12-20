@@ -115,6 +115,8 @@ class TranslationCsvCodecGoldenTest extends TestCase {
 	 * @param array<string, mixed> $expected     Expected flat row.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md#flatten-language-keyed-values-to-columns
 	 */
 	#[DataProvider('flattenCases')]
 	public function testFlattenForCsv(array $translatable, array $data, array $expected): void {
@@ -186,6 +188,8 @@ class TranslationCsvCodecGoldenTest extends TestCase {
 	 * @param array<string, mixed> $expected     Expected nested data.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md#unflatten-field-language-columns-back-to-nested-shape
 	 */
 	#[DataProvider('unflattenCases')]
 	public function testUnflattenFromCsv(array $translatable, array $row, array $expected): void {

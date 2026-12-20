@@ -432,6 +432,11 @@ class LogServiceTest extends TestCase {
 		$this->assertStringContainsString('Audit Trail Export', $result['content']);
 	}
 
+	/**
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#export-rejects-an-unsupported-format
+	 *
+	 * @return void
+	 */
 	public function testExportLogsUnsupportedFormat(): void {
 		$this->auditTrailMapper->method('findTrail')->willReturn([]);
 

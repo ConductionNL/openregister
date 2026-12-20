@@ -162,6 +162,13 @@ class ReadRuleResolverTest extends TestCase {
 		$this->assertSame('1.4.0', $match->version);
 	}
 
+	/**
+	 * Two readers of the same rule get the same digest.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#the-digest-does-not-depend-on-the-reader
+	 */
 	public function testTheDigestDoesNotDependOnTheReader(): void {
 		$this->schemaWith(['read' => [self::HANDLER_RULE]]);
 		$alice = $this->resolver()->resolve($this->melding(handler: 'alice'));
@@ -183,6 +190,13 @@ class ReadRuleResolverTest extends TestCase {
 		$this->assertSame(self::HANDLER_RULE, $match?->rule);
 	}
 
+	/**
+	 * Two different rules give two different digests.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#different-rules-give-different-digests
+	 */
 	public function testDifferentRulesGiveDifferentDigests(): void {
 		$this->schemaWith(['read' => ['behandelaars']]);
 		$byGroup = $this->resolver()->resolve($this->melding(handler: 'nobody'));
@@ -201,6 +215,13 @@ class ReadRuleResolverTest extends TestCase {
 		$this->assertSame(RuleDigest::ofEntry(self::HANDLER_RULE), $this->resolver()->resolve($this->melding(handler: 'alice'))?->digest);
 	}
 
+	/**
+	 * An administrator's read is mediated by no rule, so it records no digest or version.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#a-read-no-rule-mediated-records-no-digest
+	 */
 	public function testAnAdministratorsReadNamesNoRule(): void {
 		$this->groups = ['admin', 'behandelaars'];
 		$this->schemaWith(['read' => [self::HANDLER_RULE]]);

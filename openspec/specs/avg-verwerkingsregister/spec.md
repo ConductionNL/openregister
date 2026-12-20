@@ -516,29 +516,34 @@ The system MUST provide a compliance check that lists every `(register, schema)`
 - **AND** neither `inwoners.configuration['x-openregister-processing-activity']` nor `brp.configuration['x-openregister-processing-activity']` is set to a non-empty string
 - **WHEN** `findUnannotatedSchemasWithPii()` is called
 - **THEN** the result MUST contain one envelope for `(brp, inwoners)` with `piiCount: 12`, `registerHasAnnotation: false`, `schemaHasAnnotation: false`, and `schemaTitle` populated from `SchemaMapper::find()` (or empty string on lookup failure)
+- @e2e exclude covered by tests/Unit/Service/AvgComplianceServiceGoldenTest.php::testOnlyRowsWithoutAnyAttributionAreReported (phpunit)
 
 #### Scenario: Schema carries the annotation
 - **GIVEN** PII is detected for `(brp, inwoners)`
 - **AND** `inwoners.configuration['x-openregister-processing-activity']` equals `"verwerkings-act-uuid-abc"`
 - **WHEN** the check runs
 - **THEN** the `(brp, inwoners)` pair MUST be omitted from the result
+- @e2e exclude covered by tests/Unit/Service/AvgComplianceServiceGoldenTest.php::testASchemaCarryingTheAnnotationIsLeftOut (phpunit)
 
 #### Scenario: Register carries the annotation (schema inherits)
 - **GIVEN** PII is detected for `(brp, inwoners)`
 - **AND** `inwoners.configuration` has no annotation key but `brp.configuration['x-openregister-processing-activity']` equals `"verwerkings-act-uuid-xyz"`
 - **WHEN** the check runs
 - **THEN** the `(brp, inwoners)` pair MUST be omitted (register-level annotation satisfies the check for all schemas in that register)
+- @e2e exclude covered by tests/Unit/Service/AvgComplianceServiceGoldenTest.php::testOnlyRowsWithoutAnyAttributionAreReported (phpunit)
 
 #### Scenario: Legacy entity_relations row without register_id or schema_id
 - **GIVEN** an `entity_relations` row predates the disambiguation migration and has empty `register_id` or empty `schema_id`
 - **WHEN** the aggregation result is iterated
 - **THEN** the row MUST be skipped (it cannot be attributed to a `(register, schema)` pair) and MUST NOT contribute to the issues list
+- @e2e exclude covered by tests/Unit/Service/AvgComplianceServiceGoldenTest.php::testOnlyRowsWithoutAnyAttributionAreReported (phpunit)
 
 #### Scenario: Aggregation query failure degrades gracefully
 - **GIVEN** the underlying database join throws (e.g., schema migration mid-flight)
 - **WHEN** `findUnannotatedSchemasWithPii()` is called
 - **THEN** the method MUST log a warning with message `[AVG compliance] Failed to aggregate PII by schema` and the exception message in context
 - **AND** the method MUST return an empty array (the dashboard treats this as "no issues this run")
+- @e2e exclude covered by tests/Unit/Service/AvgComplianceServiceGoldenTest.php::testFailingOrEmptyAggregationReportsNothing (phpunit)
 
 #### Scenario: Register or schema lookup failure during annotation check
 - **GIVEN** a `(register_id, schema_id)` pair appears in the aggregation result
@@ -547,6 +552,7 @@ The system MUST provide a compliance check that lists every `(register, schema)`
 - **THEN** the method MUST treat the register as not annotated (return `false`) rather than propagating the exception
 - **AND** the same fallback MUST apply to `schemaHasAnnotation()` when `SchemaMapper::find()` throws
 - **AND** `resolveSchemaTitle()` MUST return an empty string on any lookup failure (best-effort title resolution)
+- @e2e exclude covered by tests/Unit/Service/AvgComplianceServiceGoldenTest.php::testOnlyRowsWithoutAnyAttributionAreReported (phpunit)
 
 #### Notes
 - Both annotation checks call the mapper with `_rbac: false, _multitenancy: false` — the compliance scan deliberately bypasses tenant filtering so an organisation-scoped privacy officer sees gaps across all registers visible to the scan. The caller is responsible for restricting visibility of the result to authorised users.
@@ -583,6 +589,7 @@ Routes move accordingly: `/api/avg/inzage` → `/api/avg/access`, `/api/avg/port
 - **GIVEN** an admin calls `erasure` with `dryRun=true` for a subject with matches
 - **WHEN** the request is processed
 - **THEN** the matches MUST be returned without any object being erased
+- @e2e exclude covered by tests/Unit/Service/DsarServiceGoldenTest.php::testDsarMatchesGolden (data set "erase dry run") (phpunit)
 
 #### Scenario: Rectification validates input
 - **GIVEN** an admin calls `rectification` with `objectId=0` or empty `changes`
@@ -609,6 +616,7 @@ Routes move accordingly: `/api/avg/inzage` → `/api/avg/access`, `/api/avg/port
 - **WHEN** `destroy` is called for that id
 - **THEN** the entity MUST be deleted and the response MUST be `{success: true}`
 - **AND** a non-existent id MUST return HTTP 404
+- @e2e exclude covered by tests/Unit/Controller/GdprEntitiesControllerTest.php::testDestroySuccess and ::testDestroyNotFound (phpunit)
 
 ### Requirement: The system MUST locate and erase a data subject's objects across PII-indexed entities
 
@@ -628,12 +636,14 @@ in the erase path, delete) every PII row.
 - **WHEN** `findObjectsForSubject('jan@example.nl')` is called
 - **THEN** the result MUST contain two envelopes, each with the object's `jsonSerialize()` payload and the matching `gdprEntities`
 - **AND** entity hits for the same object MUST be grouped into a single envelope
+- @e2e exclude covered by tests/Unit/Service/DsarServiceGoldenTest.php::testDsarMatchesGolden (data set "find exact") (phpunit)
 
 #### Scenario: LIKE wildcards in the subject are escaped
 - **GIVEN** an admin calls the erase flow with subject `%@%`
 - **WHEN** `eraseObjectsForSubject('%@%')` matches entities
 - **THEN** the `%` characters MUST be escaped before the `LIKE` comparison so they match literally, not as wildcards
 - **AND** the call MUST NOT erase every PII-referencing object
+- @e2e exclude covered by tests/Unit/Service/DsarServiceGoldenTest.php::testDsarMatchesGolden (data set "erase wildcard subject") (phpunit)
 
 #### Scenario: Dry-run erase returns matches without writing
 - **GIVEN** three objects reference a subject

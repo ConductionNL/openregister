@@ -214,6 +214,25 @@ class AuditTrailTest extends TestCase {
 		$this->assertNull($this->auditTrail->getPreviousHash());
 	}
 
+	/**
+	 * A chained entry serialises hash and previousHash as 64-character hex (SHA-256) strings.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#new-audit-trail-entry-includes-hash-fields-in-json
+	 */
+	public function testJsonSerializeExposesSha256HashFields(): void {
+		$this->auditTrail->setHash(hash('sha256', 'entry'));
+		$this->auditTrail->setPreviousHash(hash('sha256', 'previous'));
+
+		$json = $this->auditTrail->jsonSerialize();
+
+		$this->assertIsString($json['hash']);
+		$this->assertIsString($json['previousHash']);
+		$this->assertMatchesRegularExpression('/^[0-9a-f]{64}$/', $json['hash']);
+		$this->assertMatchesRegularExpression('/^[0-9a-f]{64}$/', $json['previousHash']);
+	}
+
 	public function testJsonSerializeIncludesHashFields(): void {
 		$this->auditTrail->setHash('abc123');
 		$this->auditTrail->setPreviousHash('def456');
@@ -226,6 +245,13 @@ class AuditTrailTest extends TestCase {
 		$this->assertSame('def456', $json['previousHash']);
 	}
 
+	/**
+	 * An entry created before hash chaining serialises hash and previousHash as null.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#legacy-entry-without-hash-fields
+	 */
 	public function testJsonSerializeHashFieldsNullWhenNotSet(): void {
 		$json = $this->auditTrail->jsonSerialize();
 

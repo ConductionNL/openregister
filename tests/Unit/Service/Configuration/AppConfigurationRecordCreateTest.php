@@ -64,6 +64,11 @@ class AppConfigurationRecordCreateTest extends TestCase {
 		$this->record = new AppConfigurationRecord($this->mapper, $this->logger);
 	}//end setUp()
 
+	/**
+	 * @spec openspec/specs/data-import-export/spec.md#metadata-falls-back-through-oas-x-openregister-default
+	 *
+	 * @return void
+	 */
 	public function testAnUndeclaredAppGetsALocalRecordNamedAfterIt(): void {
 		$this->logger->expects($this->once())->method('debug')->with(
 			'[ImportHandler] Created new configuration for app dossiq',
@@ -85,6 +90,11 @@ class AppConfigurationRecordCreateTest extends TestCase {
 		$this->assertNull($configuration->getGithubRepo());
 	}//end testAnUndeclaredAppGetsALocalRecordNamedAfterIt()
 
+	/**
+	 * @spec openspec/specs/data-import-export/spec.md#metadata-falls-back-through-oas-x-openregister-default
+	 *
+	 * @return void
+	 */
 	public function testInfoTextWinsOverTheExtensionAndTheDocument(): void {
 		$configuration = $this->record->create(
 			new AppImport(
@@ -94,7 +104,7 @@ class AppConfigurationRecordCreateTest extends TestCase {
 					'description' => 'Doc description',
 					'type' => 'doc-type',
 					'info' => ['title' => 'Info title'],
-					'x-openregister' => ['description' => 'Extension description', 'type' => 'extension-type', 'openregister' => '^1.0'],
+					'x-openregister' => ['title' => 'Extension title', 'description' => 'Extension description', 'type' => 'extension-type', 'openregister' => '^1.0'],
 				],
 				version: '1.0.0',
 				force: false
@@ -115,6 +125,11 @@ class AppConfigurationRecordCreateTest extends TestCase {
 		$this->assertSame(['Doc title', 'Doc description', 'doc-type'], [$configuration->getTitle(), $configuration->getDescription(), $configuration->getType()]);
 	}//end testTheDocumentTextIsTheLastFallback()
 
+	/**
+	 * @spec openspec/specs/data-import-export/spec.md#github-coordinates-accepted-in-nested-or-legacy-flat-shape
+	 *
+	 * @return void
+	 */
 	public function testANestedGithubSourceIsRecorded(): void {
 		$configuration = $this->record->create(
 			new AppImport(
@@ -135,6 +150,11 @@ class AppConfigurationRecordCreateTest extends TestCase {
 		$this->assertSame(['acme/regs', 'main', 'lib/Settings/x.json'], [$configuration->getGithubRepo(), $configuration->getGithubBranch(), $configuration->getGithubPath()]);
 	}//end testANestedGithubSourceIsRecorded()
 
+	/**
+	 * @spec openspec/specs/data-import-export/spec.md#github-coordinates-accepted-in-nested-or-legacy-flat-shape
+	 *
+	 * @return void
+	 */
 	public function testAFlatGithubSourceIsRecorded(): void {
 		$configuration = $this->record->create(
 			new AppImport(appId: 'x', data: ['x-openregister' => ['githubRepo' => 'acme/flat', 'githubPath' => 'cfg.json']], version: '1', force: false)

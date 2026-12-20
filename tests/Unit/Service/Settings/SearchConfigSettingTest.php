@@ -56,6 +56,11 @@ final class SearchConfigSettingTest extends TestCase {
 		return new TextSearchConfiguration(db: $this->db, appConfig: $this->appConfig);
 	}
 
+	/**
+	 * @spec openspec/specs/zoeken-filteren/spec.md#an-unknown-text-search-configuration-is-refused
+	 *
+	 * @return void
+	 */
 	public function testAnUnknownConfigurationIsRefused(): void {
 		$setting = $this->onPostgres();
 		$this->appConfig->expects($this->never())->method('setValueString');
