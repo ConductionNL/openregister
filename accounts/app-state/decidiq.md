@@ -367,3 +367,6 @@
 ## 2026-12-20T19:13:55Z cb-6 (sonnet), short run
 - Goal 1: main green (no failing check-runs); #3105/#3107/#3121/#3104/#3103 clean, none conflicting.
 - Blocked: composer install fails in this sandbox ("Could not authenticate against github.com", with and without --prefer-source / use-github-api false; COMPOSER_AUTH unset), so no vendor/ and no tests could run. No code changed. Needs COMPOSER_AUTH in the cb environment.
+
+## cov claims
+- 2026-12-20T19:22Z dd-2 cov-decidiq-a-m: app-navigation, app-dashboard, dashboard, global-search, first-time-setup, admin-settings
