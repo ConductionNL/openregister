@@ -93,3 +93,4 @@
 2026-12-20T21:19:11Z rn-7 done jira-strippenkaart-shillinq-1220 (jira-migration#6 + shillinq#4067 merged)
 2026-12-20T22:15:16Z rn-7 start
 2026-12-20T22:30:03Z rn-7 end launchpad-board-fill-1220 verified live; launchpad#4566 READY
+2026-12-20T22:30:27Z rn-7 start app-launchpad (skipped perf-learniq: open items need a full OR perf browser stack, as rn-8 22:22Z)
