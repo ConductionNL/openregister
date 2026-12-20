@@ -211,6 +211,7 @@ add another app to that credential's `allowedApps`.
 - **WHEN** the credential owner submits an update adding `beta` to the
   `allowedApps` of a credential minted against `alpha:codeberg`
 - **THEN** the update is refused and `allowedApps` remains `["alpha"]`
+- @e2e exclude covered by tests/Unit/Controller/CredentialControllerDeclaredProviderTest.php::testAnUpdateCannotAddAnotherAppToADeclaredProvidersCredential (phpunit)
 
 ### Requirement: A declaration MUST be a host-locked proxy entry
 

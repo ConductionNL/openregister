@@ -223,6 +223,7 @@ The deep link registry URL templates MUST be extended to support contact-specifi
   - `{contactEmail}` -- the contact's primary email address (URL-encoded)
   - `{contactName}` -- the contact's display name (URL-encoded)
   - `{entityId}` -- the matched OpenRegister entity's UUID
+- @e2e exclude covered by tests/Unit/Dto/DeepLinkRegistrationTest.php::testContactIdPlaceholderIsUrlEncoded, tests/Unit/Dto/DeepLinkRegistrationTest.php::testContactEmailPlaceholderIsUrlEncoded, tests/Unit/Dto/DeepLinkRegistrationTest.php::testContactNamePlaceholderIsUrlEncoded and tests/Unit/Dto/DeepLinkRegistrationTest.php::testEntityIdPlaceholderIsReplacedWithUuid (phpunit)
 
 ### Requirement: i18n MUST be applied to all user-visible strings
 
