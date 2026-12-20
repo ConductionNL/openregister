@@ -99,6 +99,7 @@ it would make an idempotent operation fail.
 - **AND** the change MUST be classified MINOR
 
 ---
+- @e2e exclude no screen of its own; asserted by phpunit:Service\Flow\FlowGraphDiffTest::testAnIdenticalRepublishIsMinor
 
 ### Requirement: The author is told what it will be, before publishing
 

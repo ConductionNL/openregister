@@ -42,6 +42,7 @@ SHALL count toward the recipient bound and the rate limiter like users.
 - **WHEN** the recipients are `{{ contacts }}` and the literal `b@example.org`
 - **THEN** an email MUST be sent to `a@example.org`
 - **AND** `b@example.org` MUST be refused with reason `not-on-item`
+- @e2e exclude no screen of its own; asserted by phpunit:Service\Flow\FlowMessagingServiceExternalRecipientsTest::testTheObjectModeMailsOnlyAddressesOnTheItem
 
 #### Scenario: The any mode sends to a valid address and refuses a malformed one
 

@@ -347,6 +347,7 @@ the work.
 - **GIVEN** an instance without the Nextcloud Forms app
 - **WHEN** a user-task step declaring an external form is saved
 - **THEN** the configuration MUST be refused naming the missing app
+- @e2e exclude no screen of its own; asserted by phpunit:Service\Task\TaskFormReaderTest::testAnExternalFormIsRefusedWithoutTheFormsApp
 
 #### Scenario: An external submission writes no object fields
 

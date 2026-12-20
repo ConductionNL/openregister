@@ -386,6 +386,7 @@ class TaskFormReaderTest extends TestCase {
 
 	/**
 	 * An external step is refused without the Forms app, at save time, naming the app.
+	 * @spec openspec/specs/flow-task-forms/spec.md#scenario-an-external-step-is-refused-without-the-forms-app
 	 */
 	public function testAnExternalFormIsRefusedWithoutTheFormsApp(): void {
 		$this->apps->method('isInstalled')->with('forms')->willReturn(false);

@@ -174,6 +174,7 @@ class FlowGraphDiffTest extends TestCase {
 	 * An identical republish is minor, and never a refusal.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-semantic-versions/spec.md#scenario-an-identical-republish-is-minor-not-a-refusal
 	 */
 	public function testAnIdenticalRepublishIsMinor(): void {
 		$result = $this->diff->compare(published: $this->published(), candidate: $this->published());

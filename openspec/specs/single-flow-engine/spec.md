@@ -47,3 +47,4 @@ prevent silent loss, and silently does not run, is worse than no report.
 - **GIVEN** an instance where the tables are already gone
 - **WHEN** the migration runs again
 - **THEN** it drops nothing and reports nothing.
+- @e2e exclude no screen of its own; asserted by phpunit:Repair\MigrateApprovalChainsToTasksTest::testRunningTheMigrationTwiceChangesNothing
