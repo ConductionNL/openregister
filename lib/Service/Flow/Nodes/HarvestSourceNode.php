@@ -39,7 +39,7 @@ use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\WorkflowEngine\IManager;
-use Symfony\Component\Uid\Uuid;
+use Symfony\Component\Uid\UuidV4;
 use UnexpectedValueException;
 
 /**
@@ -233,7 +233,7 @@ class HarvestSourceNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowNode
 		$context     = $call->context;
 		$executionId = trim((string)($context[FlowRunContext::CONTEXT_RUN] ?? ($context['runUuid'] ?? '')));
 		if ($executionId === '') {
-			$executionId = (string)Uuid::v4();
+			$executionId = (string) new UuidV4();
 		}
 
 		$sourceId = trim((string)$call->config['sourceId']);
