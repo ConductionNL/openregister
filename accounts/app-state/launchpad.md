@@ -158,3 +158,5 @@
 ## 2026-12-20T04:48:01Z rn-3 (sonnet), app-launchpad, goal 1 check only (short run)
 - Main CI on 081727c8 (first full run after #4521) completed success: the Newman publicShare 429 is gone. Main CI on e19efb9a in progress. #4524 clean, not merged; the -b branch PR still waits for it. No code changes this run.
 - Trap: no hydra-gates lib / lizard in this sandbox (ls /root/.cache/hydra-gates empty), so uncovered scenarios and SIG units cannot be listed here without the setup script; run ENV-INSTALL first.
+## 2026-12-20T04:57:28Z rn-4 (sonnet), app-launchpad, goal 1 check only
+- No conflicting PR (#4524 clean, #4522/#4520/#4499 listed open). Main e19efb9a: no failed run seen (OpenSpec Sync in progress). -b branch PR still waits for #4524. Next SIG unit PeopleWidgetController::getUsers is a public action with 7 params and an auth/limit/filter chain: needs ratchet tooling (ENV-INSTALL) before touching.
