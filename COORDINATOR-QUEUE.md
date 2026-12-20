@@ -26427,3 +26427,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T18:24:48Z env-portal-match-1220 (pool dd-7) READY pipelinq#5433 (clientOrganisation projects website for the client audience = board PtTeam Domein; spec portal-contribution + golden + provider test, PortalContributionProviderTest 32 OK). portaliq#4797 now also carries the Domein fact (hidden until #5433 ships; empty facts are not drawn). Still READY.
 - 2026-12-20T18:26:08Z integriq-d1 HALTED
 - 2026-12-20T18:27Z or-unit-U08 HALTED: no WORKER= in routine prompt (UNIT-LANE.md halt 13 Dec), no leases held, no unpushed work [skip ci]
+- 2026-12-20T18:30:29Z or-unit-U13 HALTED: no WORKER= in routine prompt (wave7 HALT 13 Dec 2026), nothing unpushed, no leases held [skip ci]
