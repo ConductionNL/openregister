@@ -28,3 +28,4 @@
 2026-12-20T04:22:21Z rn-8 end perf-portaliq items 0/2 PR none (waiting #4757)
 2026-12-20T04:45:54Z rn-8 end app-hermiq green:yes(#2490 awaits decision) scenarios:328->315 perf:0 sig:6 vue clone pairs
 - 2026-12-20T04:45:54Z rn-8 run-end 25m reason:context-full (hermiq notes saved; goals 1/2/4 advanced, perf items await merges) lanes:perf-portaliq,app-hermiq
+2026-12-20T06:21:51Z rn-8 start

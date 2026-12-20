@@ -34,3 +34,6 @@
 2026-12-20T05:09:18Z rc-7 start
 2026-12-20T05:09:18Z rc-7 budget-stop ?/89 (coordinating reserve: week >= 85%)
 - 2026-12-20T05:09:18Z rc-7 run-end 1m reason:other: budget-stop, rc coordinating reserve (week 89% >= 85%) lanes:none
+2026-12-20T06:09:22Z rc-7 start
+2026-12-20T06:09:22Z rc-7 budget-stop ?/89 (coordinating reserve: week >= 85%)
+- 2026-12-20T06:09:22Z rc-7 run-end 1m reason:other: budget-stop, rc coordinating reserve (week 89% >= 85%) lanes:none
