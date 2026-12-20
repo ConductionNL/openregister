@@ -210,3 +210,17 @@
   - tests/support/page-instance.mjs instance()/inState() now fold mixins (recursive), so a component can move props/computed/methods into a mixin without breaking the instance-based specs.
 - Left on purpose: NlOwnRecordList (own-record-list.spec calls component.computed.signedIn); PortalCaseTypes/PortalHomePage load skeleton (case-types-load-save-steps calls widget.methods.load on a hand-built vm); admin dialogs' look/submit props (submit-dialogs pins Object.keys(component.props)); the 12 nl* widgets' open(event, link) (5 lines each, below the window); ownRowsMixin could reuse ownSignedIn but 18 widgets' specs would need checking.
 - Next for goal 4: CasesBlock/InboxBlock openAll + tr/label/headingId (6 windows), ContributionPage self-clones (33, case-messages pins), portalApi.js transport list (20). Goal 3: #4757 still waits on CI/merge.
+
+## 2026-12-20T09:15:58Z dd-4
+- Goal 1: main 349a6ad0 all check-runs success/skipped; #4764, #4757, #4739 clean, #4586 blocked on checks only; none CONFLICTING.
+- Goals 2-3: untouched (cheap scenario leads used up per earlier notes; #4757 still waits on CI/merge).
+- Goal 4: 6 commits on #4764 (feature/refactor-portaliq-dup-20261220 -> feature/refactoring, non-draft, head c03ac75d, not merged by me). My 6-line-window count over tracked src .vue/.js (template+script, style skipped; same method as dd-1) 850 -> 790. Full node suite 4659 tests, 0 fail; build:site + check-site-chunks OK; eslint/prettier on touched files clean. Each new piece mutation-checked.
+  - takePlainClick now used by 9 mijn blocks + ThemePage (11 guards; ActionRow/CaseCard/links.js/LinkedText still differ on purpose, see rc-6). Spec mijn-plain-click.
+  - src/site/components/mijn/mijnContext.js: mijnContextOf (MijnHome + ContributionPage; App.vue left, mijn-widgets.spec pins its source) and pageContextOf (MijnHome + RegisteredDetailsPage). Spec mijn-context. block-notes.spec regex updated.
+  - MijnHome taskList computed: both HomeTaskList uses are one v-bind (props + onRetry/onOpen). Test in mijn-home.spec.
+  - ContributionPage tableBinding(item): grouped + ungrouped CollectionTable share 12 props + 2 listeners. Spec contribution-table-binding.
+  - mijn/StrokeChevron.vue (ActionRow, QuickTiles x2, ThemePage): inheritAttrs false with v-bind=$attrs first, so the class stays first in the SSR tag (mijn-components pins '<svg class="denhaag-action__link-icon').
+  - e/DownloadGlyph.vue (RegisteredDetailsPage export button + action link). Spec download-glyph.
+- TRAP: prettier --write on tests/block-notes.spec.mjs or tests/mijn-home.spec.mjs reformats hundreds of lines (they are not prettier-formatted; the format script only checks js/ts/vue/css). Do not run it on existing .mjs specs.
+- Left on purpose: admin dialogs' Cancel/confirm footer (reason-dialogs pins components keys exactly), FieldShell help+error twice (a multi-root child would lose '.pq-field-shell .utrecht-form-field-description' scoped CSS), ContributionPage messages SlotHost x2 (case-messages pins).
+- Next for goal 4: BrandHeader OrganisationChip/HeaderTools blocks (two layouts), HeaderTools who/name spans x2, IntakeFormBlock svg icons x3 and address lookup x2, PortalCaseTypes/PortalHomePage load (pinned), traffic widgets' table heads.
