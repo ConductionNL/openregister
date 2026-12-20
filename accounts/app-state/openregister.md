@@ -690,3 +690,8 @@ Perf (lane perf-openregister, same run): the boot schema list item is met (PERF-
 - Drift (left unlinked): geo REQ-GEO-004 bbox 'invalid bbox MUST return 422' (ObjectsController::applyGeoQueryFilters puts the error inside a 200 listing body); REQ-GEO-004 radius 'sorted by distance + _geo_distance' not built; GeoJSON export scenario names ?_format=geojson but the export is GeoController's own route.
 - Next candidates (scan uncovered scenarios naming a status/route): objects-crud 'A caller without rights is refused' (schema delete group -> 403, needs RBAC + controller composite), tenant-lifecycle suspend/reactivate (403 PUT), data-import-export, register-i18n bulk endpoints.
 - Setup: bash ~/st/bin/composer-cloud.sh /home/user/openregister took a few minutes; vendor/bin/phpunit -c phpunit.xml <file> works.
+
+## 2026-12-20T21:06:53Z cc-5 (sonnet, app-openregister, short stint)
+- Goal 2 on #16469 (feature/cov-app-openregister-1219-cx4), head 3fda8d8d: 4 register-i18n scenarios linked (define a translatable property, non-translatable unaffected, mark multiple, nested object) via NEW TranslatableFlagTest (5 tests; mutation of the translatable check goes red; phpcs clean).
+- Mined, nothing linkable: deletion-audit-trail cascade/SET_DEFAULT/RESTRICT (SET_DEFAULT audit records defaultValue not newValue = drift; cascade tests do not assert the acting user), mariadb-ci-matrix (CI config), objects-crud required-field 400 (only the message half is asserted), by-key unreadable=404 (resolver tested with mocked findAll only).
+- Bash tool bounces many calls (auto-mode classifier); repeating once usually works, long heredoc calls bounced repeatedly.
