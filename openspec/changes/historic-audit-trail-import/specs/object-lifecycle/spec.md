@@ -1,0 +1,30 @@
+## ADDED Requirements
+
+### Requirement: A historic import carries each row's own past changes into its audit trail
+
+The system SHALL accept, on a row of a historic register import (`historic=true`, administrator), an `@self.history` list of past changes, each `{action, at, user, userName?, changed?}`. For each entry the import SHALL write one audit trail row for the imported object with that action, user and field changes, `occurredAt` set to `at`, `cause` set to `import` and the import's `importJobId`. Entries SHALL be written oldest first, after the object itself. An entry without `action` or a parseable `at` SHALL make that row fail with a reason naming the entry, and the rest of the import SHALL go on as for any other row error.
+
+#### Scenario: an administrator imports cases with their changelog
+- **GIVEN** an administrator and a JSON import whose row carries `@self.history` with three status changes by two users between 2024 and 2025
+- **WHEN** the administrator imports it with `historic=true`
+- **THEN** the object's audit trail holds three rows with those users and changes, `occurredAt` equal to the original moments, `cause` `import` and the import's `importJobId`
+- **AND** each row's `created` is the moment of the import and the hash chain verifies
+
+#### Scenario: an entry without a moment
+- **GIVEN** a historic import whose row has a history entry without `at`
+- **WHEN** it is imported
+- **THEN** that row is reported as an error naming the entry, and the other rows are imported
+
+#### Scenario: rolling back the import removes the imported history
+- **GIVEN** a historic import that wrote objects and their history
+- **WHEN** the import is rolled back by its `importJobId`
+- **THEN** the objects and their imported history rows are removed together
+
+### Requirement: Only a historic import may carry a history
+
+The system SHALL refuse `@self.history` with 400 on an import without `historic=true`, before any row is written, so an ordinary import or an ordinary object write can never place backdated entries in the audit trail. A caller who is not an administrator SHALL keep getting 403 for `historic=true`, as before.
+
+#### Scenario: an ordinary import sends a history
+- **GIVEN** a register manager and an import file whose rows carry `@self.history`
+- **WHEN** the file is imported without `historic=true`
+- **THEN** the answer is 400 naming `@self.history`, and nothing is imported
