@@ -36,13 +36,11 @@ use OCA\OpenRegister\BackgroundJob\ComplianceJobHandlesInterface;
 use OCA\OpenRegister\Controller\Support\TransferControllerServices;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Edepot\TransferListServiceInterface;
-use OCA\OpenRegister\Service\Edepot\TransferRecordServiceInterface;
 use OCA\OpenRegister\Service\Edepot\TransferRejection;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http;
-use OCP\BackgroundJob\IJobList;
 use OCP\IRequest;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
@@ -59,32 +57,11 @@ use Psr\Log\LoggerInterface;
  */
 class TransferController extends Controller {
 	/**
-	 * Durable transfer-record persistence.
-	 *
-	 * @var TransferRecordServiceInterface
-	 */
-	private readonly TransferRecordServiceInterface $transferRecords;
-
-	/**
-	 * Background-job scheduler (dispatch execution).
-	 *
-	 * @var IJobList
-	 */
-	private readonly IJobList $jobList;
-
-	/**
 	 * Logger.
 	 *
 	 * @var LoggerInterface
 	 */
 	private readonly LoggerInterface $logger;
-
-	/**
-	 * Approves and rejects transfer lists.
-	 *
-	 * @var TransferListServiceInterface
-	 */
-	private readonly TransferListServiceInterface $transferListService;
 
 	/**
 	 * The services bundle, for the reads only some actions need.
@@ -106,12 +83,8 @@ class TransferController extends Controller {
 		private readonly IUserSession $userSession,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->transferRecords = $services->transferRecords;
-		$this->jobList = $services->jobList;
 		$this->logger = $services->logger;
-		$this->transferListService = $services->transferListService;
 		$this->services = $services;
-
 	}//end __construct()
 
 	/**
@@ -124,7 +97,7 @@ class TransferController extends Controller {
 	 */
 	#[NoCSRFRequired]
 	public function index(): JSONResponse {
-		$lists = $this->transferRecords->listTransferLists();
+		$lists = $this->services->transferRecords->listTransferLists();
 
 		return new JSONResponse(data: ['results' => $lists, 'total' => count($lists)]);
 	}//end index()
@@ -152,7 +125,7 @@ class TransferController extends Controller {
 		}
 
 		$onActiveLists = $transferRun->getObjectsOnActiveTransferLists(
-			activeTransferLists: $this->transferRecords->listTransferLists()
+			activeTransferLists: $this->services->transferRecords->listTransferLists()
 		);
 
 		$results = [];
@@ -181,7 +154,7 @@ class TransferController extends Controller {
 	 */
 	#[NoCSRFRequired]
 	public function show(string $id): JSONResponse {
-		$list = $this->transferRecords->loadTransferList($id);
+		$list = $this->services->transferRecords->loadTransferList($id);
 		if ($list === null) {
 			return $this->notFound(id: $id);
 		}
@@ -259,7 +232,7 @@ class TransferController extends Controller {
 	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-system-must-support-transfer-list-management
 	 */
 	private function decide(string $id, array $decision): JSONResponse {
-		$list = $this->transferRecords->loadTransferList($id);
+		$list = $this->services->transferRecords->loadTransferList($id);
 		if ($list === null) {
 			return $this->notFound(id: $id);
 		}
@@ -288,13 +261,13 @@ class TransferController extends Controller {
 	 */
 	private function applyDecision(array $list, array $decision): array {
 		if ($decision['approve'] === true) {
-			return $this->transferListService->approveTransferList(
+			return $this->services->transferListService->approveTransferList(
 				transferList: $list,
 				archivistId: $decision['archivist']
 			);
 		}
 
-		return $this->transferListService->reject(
+		return $this->services->transferListService->reject(
 			transferList: $list,
 			rejection: new TransferRejection(archivistId: $decision['archivist'], reason: $decision['reason'])
 		);
@@ -365,7 +338,7 @@ class TransferController extends Controller {
 			);
 		}
 
-		$list = $this->transferRecords->loadTransferList($transferListUuid);
+		$list = $this->services->transferRecords->loadTransferList($transferListUuid);
 		if ($list === null) {
 			return $this->notFound(id: $transferListUuid);
 		}
@@ -403,7 +376,7 @@ class TransferController extends Controller {
 	 * @return JSONResponse The 202 response.
 	 */
 	private function queueExecution(string $transferListUuid): JSONResponse {
-		$this->jobList->add(ComplianceJobHandlesInterface::TRANSFER_EXECUTION, ['transferListId' => $transferListUuid, 'attempt' => 1]);
+		$this->services->jobList->add(ComplianceJobHandlesInterface::TRANSFER_EXECUTION, ['transferListId' => $transferListUuid, 'attempt' => 1]);
 
 		$this->logger->info(
 			message: '[TransferController] Dispatched transfer execution',
