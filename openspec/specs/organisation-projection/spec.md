@@ -185,6 +185,7 @@ lookup learns about virtual objects.
 - **WHEN** the provider is asked to remove an organisation
 - **THEN** the delete is refused, and the refusal names merging as the operation
   that retires an organisation.
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ObjectSource\OrganisationObjectSourceWriteTest::testDeleteIsRefusedAndPointsAtMerging
 
 #### Scenario: A delete over HTTP does not remove the organisation
 

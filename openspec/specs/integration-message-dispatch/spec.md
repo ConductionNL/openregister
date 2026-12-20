@@ -116,6 +116,7 @@ be capped per pass.
 - **GIVEN** one due message and two sweep passes started together
 - **WHEN** both run
 - **THEN** exactly one dispatch reaches the provider
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Notifications\Service\Notification\ScheduledMessageSweepTest::testTwoPassesReadingTheSameRowSendOnce
 
 ### Requirement: E-mail is a channel of the dispatch leaf
 

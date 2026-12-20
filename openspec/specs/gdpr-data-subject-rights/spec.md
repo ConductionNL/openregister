@@ -243,6 +243,7 @@ audit entry SHALL be altered.
 - **GIVEN** the same record with audit entries about other properties
 - **WHEN** it is anonymised
 - **THEN** those entries are unchanged
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Archival\AuditTrailAnonymisationTargetTest::testUnrelatedEntriesAreUnchanged
 
 ### Requirement: Discovery also finds records through schema-declared subject id fields
 

@@ -124,6 +124,7 @@ When a verified-shape `state` names a callback URL that is not this instance's o
 
 - **WHEN** the state names a callback on an origin that is not on the allow-list
 - **THEN** the relay refuses the request and forwards nothing
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\CredentialOauth2ControllerTest::testARelayRefusesAnUnknownTargetAndRegistersTheAttempt
 
 #### Scenario: A forged state cannot mint anywhere
 

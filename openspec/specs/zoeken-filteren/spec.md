@@ -1700,6 +1700,7 @@ naming both.
 - **GIVEN** two properties sharing one label in the active language
 - **WHEN** that label is used as a field name
 - **THEN** the query is refused, naming both properties
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Search\SearchFieldTermsTest::testAnAmbiguousNameIsRefusedNamingBothProperties
 
 #### Scenario: a field term is a filter and combines by AND only
 

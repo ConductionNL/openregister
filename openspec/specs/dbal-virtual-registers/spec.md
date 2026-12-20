@@ -28,6 +28,7 @@ The system SHALL allow an administrator to configure a `Source` of type `databas
 #### Scenario: Missing or undecryptable credential fails closed
 - **WHEN** the password cannot be resolved from the vault for a database source
 - **THEN** the connection factory throws a typed connection exception and never opens an unauthenticated connection
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Dbal\DbalConnectionFactoryTest::testUnresolvableCredentialFailsClosed
 
 ### Requirement: Introspect SQL structure into JSON Schema
 The system SHALL introspect a connected database via the DBAL schema manager and produce a `Register` (whose `source` is the source id) plus one `Schema` per table and per view. Each produced schema SHALL carry an `x-openregister-object-source` annotation of the form `{provider: 'dbal-source', config: {sourceId, table, idColumn}}`. Column types SHALL map to JSON-Schema `type`/`format` per the change's type-mapping table; `NOT NULL` columns that are neither the primary key nor database-defaulted SHALL become `required`; column length SHALL map to `maxLength`. Re-introspection SHALL update existing schemas matched by table name rather than duplicating them.
@@ -110,6 +111,7 @@ On a writable `dbal-source` schema, `POST /api/objects/{register}/{schema}` SHAL
 #### Scenario: Unknown property is rejected
 - **WHEN** a client POSTs a payload containing a property that is not an introspected column of the table
 - **THEN** the request fails with a 400 naming the offending property and no statement reaches the external database
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ObjectSource\DbalObjectSourceProviderTest::testUnknownPropertyRejected
 
 ### Requirement: Update and delete external rows through the standard objects API
 On a writable `dbal-source` schema, `PUT/PATCH` and `DELETE` on `/api/objects/{register}/{schema}/{id}` SHALL execute a parameterized UPDATE/DELETE whose predicate is the single-column primary key, or the composite primary key reconstructed from the joined object id (part-count mismatch → 400). Zero affected rows SHALL surface as the same 404 an absent native object produces. Tables without a primary key SHALL reject update and delete. Deletes of external rows are hard deletes (the external system has no OpenRegister soft-delete).

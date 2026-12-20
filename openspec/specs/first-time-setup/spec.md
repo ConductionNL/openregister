@@ -53,6 +53,7 @@ The `demo-data` setup step MUST be a cards choice step with `loadAction: load-de
 - WHEN it is posted to `/api/setup/action/load-demo-data`
 - THEN the server answers 400 with `success: false`
 - AND nothing is loaded or stored
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\SetupControllerTest::testAnUnknownPostedDatasetIsRefusedAndNothingLoads
 
 #### Scenario: A call without a body keeps working
 
@@ -66,6 +67,7 @@ The `demo-data` setup step MUST be a cards choice step with `loadAction: load-de
 - WHEN the server answers
 - THEN the answer carries `success: false`
 - AND no pick or decision is stored
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\SetupControllerTest::testAFailedLoadIsReportedAndLeavesTheStepUNDECIDED
 
 ### Requirement: Setup status reports every manifest step
 

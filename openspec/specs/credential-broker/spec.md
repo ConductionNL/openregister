@@ -559,6 +559,7 @@ A provider catalogue entry MAY carry a `kind` field and, when that kind is `oaut
 
 - **WHEN** `resolveInjectable()` is called for an entry with no `kind`
 - **THEN** it behaves exactly as before, so an OpenConnector source still receives its client secret
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Credential\CredentialBrokerOAuth2Test::testAnOrdinaryInjectOnlySecretStillResolvesAppSide
 
 ### Requirement: Doffin provider entry
 
@@ -1244,6 +1245,7 @@ cannot hold it. A declared provider cannot carry this kind (#2720).
 
 - **WHEN** the calling app is not allowed, or the method and path match no allow-rule
 - **THEN** the call is denied and no token request is made
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Credential\CredentialBrokerClientCredentialsTest::testAGuardRefusalHappensBeforeTheTokenEndpointIsContacted
 
 #### Scenario: a burst of calls costs one exchange
 

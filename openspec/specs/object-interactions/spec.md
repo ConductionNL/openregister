@@ -1238,6 +1238,7 @@ reference.
 - **GIVEN** an instance declaring no pattern
 - **WHEN** a note holds a code-shaped string
 - **THEN** it renders as plain text
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Notifications\Service\Timeline\ReferenceServiceTest::testAnInstanceThatDeclaresNoPatternChangesNothing
 
 ### Requirement: A note reaches related objects, and canned text is administered (REQ-TER-004)
 
