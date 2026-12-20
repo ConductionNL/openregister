@@ -52,6 +52,8 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Controller\ArchivalClassificationController
  * @covers \OCA\OpenRegister\Service\Archival\RecordCategoryWrite
  * @covers \OCA\OpenRegister\Service\Archival\RecordCategoryAnswer
+ * @covers \OCA\OpenRegister\Service\Archival\RecordCategoryStores
+ * @covers \OCA\OpenRegister\Service\Archival\RecordWithSchemaReader
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
  * @uses \OCA\OpenRegister\Db\AuditTrail
