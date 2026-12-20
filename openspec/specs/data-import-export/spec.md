@@ -162,6 +162,7 @@ The system MUST detect existing objects based on configurable matching fields (U
 - **WHEN** the import completes
 - **THEN** the summary MUST include `deduplication_efficiency` (e.g., "30.0%") as already supported by `ImportService`
 - **AND** the summary MUST include separate `created`, `updated`, and `unchanged` counts
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\ImportServiceSaveOutcomeGoldenTest::testSaveOutcomeMatchesGolden (the summary carries created, updated and unchanged apart and a deduplication_efficiency percentage, e.g. 'one third unchanged' -> '33.3% operations avoided')
 
 #### Scenario: Skip unchanged duplicates
 - **GIVEN** a CSV row matches an existing object by UUID

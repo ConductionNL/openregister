@@ -1082,6 +1082,7 @@ The search index status SHALL read the index names of all tables in scope in one
 #### Scenario: Three tables
 - WHEN the status is read for three tables
 - THEN one pg_indexes query runs and each table lists its index names
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Search\Service\Search\SearchIndexMaintenanceTest::testIndexNamesOfManyTablesAreReadInOneQuery
 
 ### Requirement: The search index status names how many rows it covers
 
@@ -1179,6 +1180,7 @@ The system MUST provide configurable performance optimizations including: facet 
 - **GIVEN** a search query is executed
 - **WHEN** `MagicMapper.searchObjectsPaginated()` completes
 - **THEN** the response MUST include `metrics: { search_ms: X, count_ms: Y }` with actual execution times
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Db\MagicMapper\MagicMapperSearchObjectsPaginatedTest::testSearchTakesTheRecordedRoute (every paginated answer carries metrics.search_ms and metrics.count_ms as measured numbers)
 
 #### Scenario: Separate count and search queries
 - **GIVEN** a paginated search request

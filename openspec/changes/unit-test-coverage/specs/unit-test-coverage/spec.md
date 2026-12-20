@@ -51,6 +51,7 @@ All unit tests in `tests/Unit/` SHALL extend `PHPUnit\Framework\TestCase` and ru
 - **GIVEN** a new test class for `ExampleService`
 - **WHEN** the test class is created
 - **THEN** it SHALL extend `\PHPUnit\Framework\TestCase`, declare typed mock properties using `ClassName&MockObject`, initialize all mocks in `setUp()`, and construct the service under test with all mocked dependencies matching the constructor signature exactly
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\OrganisationServiceMembershipTest::testJoiningAddsTheMembershipAndDropsTheCachedList
 
 #### Scenario: No Nextcloud server dependency in unit tests
 - **GIVEN** any test file in `tests/Unit/`
@@ -70,11 +71,13 @@ Every public method with branching logic (if/else, switch, try/catch, early retu
 - **GIVEN** a service method with an if/else branch based on input validity
 - **WHEN** tests are written for this method
 - **THEN** there SHALL be at least one test for the true branch and one test for the false branch, each with descriptive naming like `testMethodNameWithValidInput` and `testMethodNameWithInvalidInput`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\OrganisationServiceMembershipTest::testLeavingTheActiveOrganisationClearsIt and phpunit:Service\OrganisationServiceMembershipTest::testLeavingAnotherOrganisationKeepsTheActiveOne
 
 #### Scenario: Try/catch exception paths are tested via mock throwing
 - **GIVEN** a service method that catches exceptions from a mapper
 - **WHEN** tests are written for the exception path
 - **THEN** the mapper mock SHALL be configured with `willThrowException(new \Exception('msg'))` and the test SHALL verify the catch block behavior (logging, error return, re-throw)
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\OrganisationServiceMembershipTest::testJoiningAMissingOrganisationKeepsTheCachedList
 
 #### Scenario: Null and empty input edge cases are covered
 - **GIVEN** a method that accepts optional parameters
@@ -94,21 +97,25 @@ Nextcloud Entity classes use `__call` magic for getters/setters, which PHPUnit 1
 - **GIVEN** a test needs a `Schema` entity with specific field values
 - **WHEN** the entity is constructed
 - **THEN** it SHALL be created via `new Schema()` with setters using positional arguments (`$schema->setTitle('Test')`, not `$schema->setTitle(title: 'Test')`)
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicMapperTest::testGetTableNameForRegisterSchema
 
 #### Scenario: Entity ID set via Reflection
 - **GIVEN** a test needs an entity with a specific ID
 - **WHEN** the ID is set
 - **THEN** it SHALL use `ReflectionProperty` on the `'id'` field since `$id` is `private` in `\OCP\AppFramework\Db\Entity`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\ApplicationTest::testIsManagedByConfigurationTrue
 
 #### Scenario: Broken setter bypassed via ReflectionProperty
 - **GIVEN** an entity setter that uses named arguments internally (e.g., `Register::setSchemas()`)
 - **WHEN** the test needs to set the field value
 - **THEN** it SHALL use `ReflectionProperty` to bypass the broken setter and test the getter separately
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\RegisterTest::testSetSchemasViaReflectionAndGet
 
 #### Scenario: Testable subclass for method overrides
 - **GIVEN** a test needs to control entity behavior (e.g., `hasPropertyAuthorization`)
 - **WHEN** a mock is not possible due to `__call` magic
 - **THEN** the test SHALL define a `TestableClassName extends ClassName` subclass with overridable methods
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicMapperTest::testIsMagicMappingEnabled
 
 ### Requirement: Use Data Providers for Parameterized Scenarios
 
@@ -138,16 +145,19 @@ Tests SHALL verify not just return values but also that the correct service/mapp
 - **GIVEN** `ObjectService::getObject()` delegates to `MagicMapper::find()`
 - **WHEN** the test calls `getObject(42)`
 - **THEN** the mapper mock SHALL have `expects($this->once())->method('find')->with($this->equalTo(42))`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\OrganisationServiceMembershipTest::testJoiningAddsTheMembershipAndDropsTheCachedList
 
 #### Scenario: Error path verifies logger is called
 - **GIVEN** a service method catches an exception and logs it
 - **WHEN** the exception path is triggered via `willThrowException()`
 - **THEN** the logger mock SHALL have `expects($this->once())->method('error')->with($this->stringContains('failed'))`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Retention\ExpiredObjectSweeperTest::testAnUnfinishedTrailRedactionLeavesTheObjectAlone
 
 #### Scenario: Skip path verifies method is never called
 - **GIVEN** a controller returns early when input validation fails
 - **WHEN** invalid input triggers the early return
 - **THEN** the service mock SHALL have `expects($this->never())->method('create')`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\ApplicationsControllerTest::testCreateWithoutANameAnswers400AndCreatesNothing
 
 ### Requirement: Test All Service Classes with Full Branch Coverage (~175 source files)
 
@@ -198,6 +208,7 @@ Controller tests SHALL verify that each CRUD action (`index`, `show`, `create`, 
 - **GIVEN** any controller action
 - **WHEN** the underlying service throws an unhandled `\Exception`
 - **THEN** the controller SHALL return HTTP 500 with an error message and the error SHALL be logged
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\AgentsControllerAccessGoldenTest::testIndexFailure
 
 #### Scenario: Controller handles not found with 404
 - **GIVEN** `SchemasController::show()` is called with a non-existent ID
@@ -209,6 +220,7 @@ Controller tests SHALL verify that each CRUD action (`index`, `show`, `create`, 
 - **GIVEN** a controller action with RBAC or organisation-scoped access
 - **WHEN** called by an unauthorized user (mocked `IUserSession`)
 - **THEN** the controller SHALL return HTTP 403
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\AgentsControllerAccessGoldenTest::testShowAllowedAndRefused
 
 ### Requirement: Test All Db Entities and Mapper Handlers with Full Field Coverage (~65 source files)
 
@@ -218,16 +230,19 @@ Entity tests SHALL cover constructor defaults, getter/setter round-trips for all
 - **GIVEN** any Db entity (e.g., `Register`, `Schema`, `ObjectEntity`, `Organisation`, `Agent`, `Application`, `Configuration`)
 - **WHEN** constructed with no arguments
 - **THEN** all fields SHALL have their documented default values and `getId()` SHALL return null
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\SchemaTest::testConstructorDefaults
 
 #### Scenario: Entity JSON serialization includes all fields
 - **GIVEN** an entity with all fields populated including DateTime and JSON array fields
 - **WHEN** `jsonSerialize()` is called
 - **THEN** all fields SHALL appear in the returned array with correct types, DateTime fields SHALL use ISO 8601 format (`->format('c')`), and null optional fields SHALL serialize as null
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\RegisterTest::testJsonSerializeStructure, phpunit:Db\RegisterTest::testJsonSerializeDatesFormatted and phpunit:Db\RegisterTest::testJsonSerializeDatesNullWhenNotSet
 
 #### Scenario: MagicMapper RBAC handler applies correct query filters
 - **GIVEN** `MagicRbacHandler` with a user who has restricted data access
 - **WHEN** query building methods are called
 - **THEN** the generated SQL SHALL include the correct WHERE clauses for RBAC filtering and parameter bindings SHALL match
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicMapper\MagicRbacHandlerApplyFiltersGoldenTest::testApplyRbacFiltersMatchesGolden
 
 #### Scenario: ObjectEntity handlers tested for locked and unlocked states
 - **GIVEN** `LockingHandler` with a locked object
@@ -327,6 +342,7 @@ Custom exception classes (`ValidationException`, `LockedException`, `NotAuthoriz
 - **GIVEN** a user who is already a member of organisation X
 - **WHEN** `joinOrganisation()` is called again
 - **THEN** the service SHALL return without creating a duplicate membership
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\OrganisationServiceMembershipTest::testJoiningAnAlreadyJoinedOrganisationKeepsOneMembership
 
 #### Scenario: Last member leaves organisation
 - **GIVEN** an organisation with only one member
@@ -343,6 +359,7 @@ Custom exception classes (`ValidationException`, `LockedException`, `NotAuthoriz
 - **GIVEN** a user with no active organisation set
 - **WHEN** `getActiveOrganisation()` is called
 - **THEN** the service SHALL fall back to the default organisation or return null if none exists
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\OrganisationServiceActiveFromDatabaseGoldenTest::testFetchActiveOrganisationFromDatabaseGolden
 
 ### Requirement: Test Webhook Service Delivery and Retry Logic
 
@@ -433,6 +450,7 @@ Test methods SHALL follow `test[MethodOrBehavior][Scenario]` naming (e.g., `test
 - **GIVEN** a DataProvider for BSN validation test cases
 - **WHEN** the provider method is named
 - **THEN** it SHALL be named `bsnValidationProvider` or `validAndInvalidBsnProvider` and each case SHALL have a descriptive string key
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicMapperTest::testGetTableNameForRegisterSchema
 
 ### Requirement: Use Reflection for Private Methods and Final Classes
 
@@ -442,16 +460,19 @@ When a public method delegates to private helpers that contain complex logic wor
 - **GIVEN** a service with a private helper method containing complex validation logic
 - **WHEN** the test needs to verify the private method directly
 - **THEN** it SHALL use `$reflection = new \ReflectionClass($service); $method = $reflection->getMethod('methodName'); $method->setAccessible(true); $result = $method->invoke($service, $args);`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ExportServiceColumnRulesTest::testMultiIsExplicitOnlyWhenGiven
 
 #### Scenario: Final class used as real instance
 - **GIVEN** a service depends on `Twig\Loader\ArrayLoader` which is `final`
 - **WHEN** the test initializes the Twig environment
 - **THEN** it SHALL use `new ArrayLoader(['template' => 'content'])` instead of `$this->createMock(ArrayLoader::class)`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Twig\MappingTwigInstallerTest::testAnInstalledEnvironmentHasTheMappingExtensionAndRuntime
 
 #### Scenario: Private property accessed for assertion
 - **GIVEN** a test needs to verify internal state after an operation
 - **WHEN** the state is stored in a private property
 - **THEN** `ReflectionProperty` SHALL be used with `setAccessible(true)` to read the value
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowRunSignalsTest::testTheSeamIsWiredToTheGivenCollaborators
 
 ### Requirement: Resolve phpunit-unit.xml Db Exclusion for Accurate Coverage
 

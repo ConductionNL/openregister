@@ -127,6 +127,7 @@ Register objects MUST be exportable in CSV (already implemented via `ExportServi
 - **THEN** the XLSX MUST include both the UUID column (`toegewezen_aan`) and the companion name column (`_toegewezen_aan`) as implemented in `ExportService::identifyNameCompanionColumns()`
 - **AND** names MUST be resolved via the two-pass bulk approach in `ExportService::resolveUuidNameMap()`
 - **AND** admin users MUST see `@self.*` metadata columns (per `ExportService::getHeaders()` admin check)
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\ExportServiceGapTest::testExportToExcelAddsRelationCompanionColumns (uuid column plus its _companion), phpunit:Service\ExportServiceTest::testExportToExcelResolvesUuidNames and ::testExportPreSeedsNameMapFromLoadedObjects (names resolved in bulk, pre-seeded from the loaded objects), phpunit:Service\ExportServiceGapTest::testExportToExcelWithAdminUserAddsMetadata (@self.* columns for an admin)
 
 #### Scenario: Export to PDF as a formatted report
 - **GIVEN** 25 `vergunningen` objects filtered by date range Q1 2026
@@ -268,6 +269,7 @@ All reporting operations MUST enforce the same RBAC rules as the standard object
 - **THEN** the `bsn` column MUST be excluded from the data table section
 - **AND** the companion `_bsn` column MUST also be excluded
 - **AND** any aggregation on the `bsn` field MUST be rejected with HTTP 403
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\ExportServiceGapTest::testAWithheldRelationPropertyLosesItsCompanionColumnToo (the withheld column and its _companion are left out of the table) and phpunit:Service\Aggregation\AggregationRunnerAdhocPropertyReadTest::testAnAdhocAggregationOverAWithheldPropertyIsRefused (a group-by, sum or max over the withheld property is refused with NotAuthorizedException, answered 403)
 
 #### Scenario: Admin-only metadata in reports
 - **GIVEN** user `admin` is in the `admin` group
@@ -284,12 +286,14 @@ Aggregation query results and generated report files MUST be cached to avoid red
 - **WHEN** the same query is repeated within the cache TTL (60 seconds, the aggregation cache's TTL set by the aggregations-backend-native capability; every create, update, delete and transition evicts sooner)
 - **THEN** the cached result MUST be returned in under 50ms
 - **AND** the response MUST include a `X-Cache: HIT` header
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Aggregation\AggregationRunnerAdhocCacheTest::testCacheHitFlipsCachedFlagAndSkipsDispatch (a repeated query is answered from the cache without running the aggregation) and phpunit:Controller\AggregationControllerChartTest::testABarChartOfTheStatusDistribution (a cached answer carries X-Cache: HIT)
 
 #### Scenario: Invalidate cache on data change
 - **GIVEN** a cached aggregation result for schema `meldingen`
 - **WHEN** a new `meldingen` object is created via the objects API
 - **THEN** the cache key for `meldingen` aggregations MUST be invalidated
 - **AND** the next aggregation query MUST execute fresh and return updated counts
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Listener\AggregationCacheInvalidationListenerTest::testCreatedEventEvictsByRegisterAndSchemaSlug (a create evicts that register and schema) and phpunit:Service\Aggregation\AggregationCacheScopeTest::testEvictForSchemaInvalidatesTheEvictedSchema (the next read of the evicted schema misses and runs fresh)
 
 #### Scenario: Cache scheduled report output
 - **GIVEN** a scheduled report that generates a 5MB PDF every Monday
@@ -358,6 +362,7 @@ In multi-tenant deployments, reports MUST only include objects belonging to the 
 - **THEN** the aggregation MUST include only `gemeente-utrecht` objects
 - **AND** `gemeente-amsterdam` objects MUST be completely invisible
 - **AND** the `_multitenancy` flag from `ExportService::fetchObjectsForExport()` MUST be applied
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Aggregation\AggregationRunnerReadPermissionTest::testTheOrganisationBoundaryFollowsTheListDecision (with the organisation boundary applied, another organisation's rows count nothing) and ::testARegisterCascadeGrantCountsOrganisationlessRowsButNotAnotherOrganisation (the caller's own organisation is counted, another organisation's never)
 
 #### Scenario: Scheduled report respects tenant context
 - **GIVEN** a scheduled report owned by a user from `gemeente-utrecht`

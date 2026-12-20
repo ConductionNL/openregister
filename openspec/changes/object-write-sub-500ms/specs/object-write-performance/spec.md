@@ -139,6 +139,7 @@ on mutation.
 - **WHEN** S is updated
 - **THEN** the next resolution of S MUST return the updated definition
 - **AND** MUST NOT be served from either cache layer
+- @e2e exclude covered by tests/Unit/Db/SchemaMapperIdentityMapTest.php::testClearingASchemaDropsItFromTheMap (phpunit; the request map re-reads after the write), tests/Unit/Db/SchemaMapperProbeAcrossRequestsTest.php::testAWriteMakesTheNextRequestProbeAgain (phpunit; the cross-request cache is skipped after the write) and tests/Unit/Db/SchemaMapper/SchemaRowCacheTest.php::testANewerStampMisses (phpunit; a row with a newer updated stamp is never answered from the cache)
 
 ### Requirement: Object references resolve without scanning every magic table
 
@@ -170,6 +171,7 @@ rows, no index on the underlying tables can reduce it.
 - **THEN** resolution MUST use the identifier index
 - **AND** MUST issue no statement whose branch count depends on the number of
   magic tables
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/MagicMapperFindAcrossAllMagicTablesTest.php::testACompleteIndexProbesOnlyTheTableItNames (phpunit; with three magic tables the lookup reads the identifier index and every statement names only the indexed table) and ::testACompleteIndexMissIsNotFoundWithoutAScan (phpunit)
 
 #### Scenario: The index stays consistent with the objects it points at
 
@@ -213,6 +215,7 @@ that needs the stronger guarantee to wait for it.
 - **WHEN** a client creates an object
 - **THEN** the response MUST be returned without waiting for the fan-out
 - **AND** the CloudEvent MUST subsequently be produced by the background job
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/MagicMapperWriteTransactionTest.php::testOutsideAWriteTransactionTheDeferredJobIsQueuedAtOnce (phpunit; the insert queues the job and dispatches no ObjectCreatedEvent in the request) and tests/Unit/BackgroundJob/DeferredObjectEventJobGoldenTest.php::testCreatedEventIsDispatchedAsTheActingUser (phpunit; the job dispatches the ObjectCreatedEvent the CloudEvent listener fans out)
 
 #### Scenario: A rolled-back write dispatches nothing
 
