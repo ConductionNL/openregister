@@ -1815,3 +1815,5 @@
 2026-12-16T13:20:55Z cb-8 start
 2026-12-16T13:20:55Z cb-8 budget-stop 0/99
 2026-12-20T19:06:42Z cb-6 start
+2026-12-20T19:13:55Z cb-6 end app-decidiq composer auth blocked, nothing changed
+- 2026-12-20T19:13:55Z cb-6 run-end 15m reason:error composer cannot authenticate to github.com on account cb, no PHP verification possible lanes:app-decidiq
