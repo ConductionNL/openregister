@@ -24,3 +24,4 @@
 - 2026-12-19T21:55:21Z rn-3 run-end 20m reason:other: auto mode refused git commit/push in larpinq, not retried lanes:app-larpinq
 2026-12-19T22:46:38Z rn-3 start
 2026-12-19T23:46:42Z rn-3 start
+2026-12-20T00:17:30Z rn-3 end app-dossiq green:main-awaiting-#10034 scenarios:covered +64 (via #10074) perf:0 sig:0
