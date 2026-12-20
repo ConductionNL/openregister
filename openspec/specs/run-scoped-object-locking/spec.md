@@ -324,6 +324,7 @@ and SHALL NOT be treated as an error: nothing was refused and nothing threw.
 - **GIVEN** an object locked by the caller
 - **WHEN** they release it
 - **THEN** the answer MUST be 200 and MUST report that a lock was released
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\ObjectsControllerUnlockTest::testAReleasedLockAnswersOkAndSaysSo
 
 #### Scenario: Releasing a lock that is not there answers 404, not success
 - **GIVEN** an object carrying no live lock
@@ -336,6 +337,7 @@ and SHALL NOT be treated as an error: nothing was refused and nothing threw.
 - **GIVEN** a client that releases a lock by deleting it
 - **WHEN** `DELETE` is sent to the object's `/lock` path
 - **THEN** the route MUST resolve to the same controller method as `POST /unlock`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\LockRoutesTest::testDeleteOnTheLockIsDeclared
 
 ### Requirement: A lock records what it was taken for
 

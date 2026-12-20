@@ -26,12 +26,14 @@ non-computed property SHALL count.
 - **GIVEN** an object whose computed field is re-evaluated on a schedule
 - **WHEN** the recalculation writes a new computed value
 - **THEN** the object stays read for every user who had seen it
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Interaction\SubstantiveChangeEvaluatorTest::testARecalculatedComputedFieldIsNotSubstantive
 
 #### Scenario: a re-save that only changes how values are stored changes nothing
 
 - **GIVEN** an object a user has seen
 - **WHEN** a background save writes it again with an empty value as '' instead of null, a list as its JSON text, 11 instead of 11.0, or a map's keys in another order
 - **THEN** the object stays read for that user
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Interaction\SubstantiveChangeEvaluatorTest::testARepresentationOnlySaveIsNotSubstantive
 
 #### Scenario: marking back to unread works
 

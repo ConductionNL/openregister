@@ -562,6 +562,7 @@ errors. The move SHALL write one `moved` audit entry naming both addresses.
 - **GIVEN** a target schema requiring a property the object lacks
 - **WHEN** the move is requested
 - **THEN** the response is 422 with the missing property and the object is unchanged
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Object\MoveObjectTest::testATargetThatDoesNotFitRefusesAndWritesNothing
 
 #### Scenario: a locked, frozen or archived object is not moved
 

@@ -638,6 +638,7 @@ the referenced schema declares.
 - **GIVEN** a filter naming a property neither schema declares
 - **WHEN** the schema is saved
 - **THEN** the save fails with HTTP 422 naming the property
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Schemas\ReferenceFilterDeclarationTest::testAnOperandNeitherSchemaDeclaresIsRefused
 
 ### Requirement: An unresolved filter offers nothing and names what it needs (REQ-FUC-004)
 

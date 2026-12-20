@@ -31,6 +31,7 @@ Before the `openregister.send-email` step mails an address outside Nextcloud, Op
 - **GIVEN** an instance without integriq
 - **WHEN** a flow step mails an external address with `messageCategory: besluit`
 - **THEN** the mail is sent without an unsubscribe link
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowMessagingServiceExternalRecipientsTest::testWithoutIntegriqABesluitIsSentWithoutALinkOrHeader
 
 ### Requirement: The send-email step declares a message category (REQ-ERO-002)
 
@@ -47,6 +48,7 @@ The `openregister.send-email` step MUST accept an optional `messageCategory` fro
 - **GIVEN** a send-email step saved before this change, with no `messageCategory`
 - **WHEN** it runs
 - **THEN** it asks integriq with category `service`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowMessagingServiceExternalRecipientsTest::testAnOldStepAsksAsServiceAndAUserOnlyStepAsksNothing
 
 ### Requirement: A parties notification asks integriq before it mails a party (REQ-ERO-003)
 

@@ -96,6 +96,7 @@ offered outcomes.
 - **GIVEN** an open task whose metadata offers `endorsed`, `rejected` and `returned`
 - **WHEN** its assignee completes it with outcome `approved`
 - **THEN** the completion is refused naming the offered outcomes, and the task stays open
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Task\TaskServiceTest::testAnOutcomeTheTaskDoesNotOfferMovesNothing
 
 #### Scenario: an offered outcome completes the task
 

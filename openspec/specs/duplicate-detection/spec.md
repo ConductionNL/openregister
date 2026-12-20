@@ -182,6 +182,7 @@ different declaration and keeps its meaning.
 - **GIVEN** a schema nominating a property it does not declare
 - **WHEN** the schema is saved
 - **THEN** the save fails with HTTP 422 naming the property
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Search\Service\Quality\UniqueHintAnnotationValidatorTest::testUndeclaredPropertyIsRefusedByName
 
 #### Scenario: the warning respects what the caller may see
 

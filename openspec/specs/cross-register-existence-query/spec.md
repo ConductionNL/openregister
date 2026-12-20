@@ -24,6 +24,7 @@ naming more than the bound SHALL be refused rather than truncated.
 - **GIVEN** a register holding no row for a person
 - **WHEN** a caller probes for them
 - **THEN** the answer says no row exists, and is not an error
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\CrossRegisterExistenceServiceTest::testNoMatchSaysSo
 
 #### Scenario: more probes than the bound are refused
 
@@ -57,6 +58,7 @@ narrowed rather than silently receiving less.
 - **GIVEN** a caller naming a property no schema declares
 - **WHEN** the probe runs
 - **THEN** the field is absent from the answer and is listed as refused
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\CrossRegisterExistenceServiceTest::testAnUndeclaredFieldIsRefused
 
 ### Requirement: A probe is authorised as the read it replaces
 
@@ -77,3 +79,4 @@ probe was refused rather than told that nothing exists.
 - **GIVEN** no session
 - **WHEN** the endpoint is called
 - **THEN** the response is 401 and no register is queried
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\ObjectsControllerExistsTest::testAnAnonymousCallerIsRefusedBeforeAnythingIsAsked

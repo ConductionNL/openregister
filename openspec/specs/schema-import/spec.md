@@ -207,6 +207,7 @@ When an app's upgrade imports a schema, a property the app ships that the instan
 - **GIVEN** a stored property `toelichting` whose `maxLength` was removed locally
 - **WHEN** an upgrade that still ships `maxLength` runs
 - **THEN** `toelichting` keeps no `maxLength` and the part is reported as preserved
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ShippedBaseline\ShippedConfigurationGuardTest::testALeafRemovedLocallyStaysRemoved
 
 ### Requirement: A schema retired from a descriptor MUST be removable from the instance
 

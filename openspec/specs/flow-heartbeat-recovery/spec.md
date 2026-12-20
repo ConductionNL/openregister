@@ -66,6 +66,7 @@ terminal, which the re-read observes within one heartbeat period.
 - **THEN** the run MUST advance with the task's outcome on its items,
   attributed to the task's completer
 - **AND** no new task is created
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowHeartbeatRecoveryTest::testTheHeartbeatRecoversACompletionWhoseSignalWasRefused
 
 #### Scenario: A still-open task re-suspends unchanged
 
@@ -73,6 +74,7 @@ terminal, which the re-read observes within one heartbeat period.
 - **WHEN** the heartbeat fires
 - **THEN** the run suspends again on the same task, with the node's slot
   (task uuid, askedAt) unchanged
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowHeartbeatRecoveryTest::testAHeartbeatWakeWithTheTasksStillOpenParksAgainOnTheSameTasks
 
 #### Scenario: Only the addressed node's slot recovers
 
@@ -82,6 +84,7 @@ terminal, which the re-read observes within one heartbeat period.
 - **THEN** the node whose task ended applies its outcome and advances its
   branch
 - **AND** the sibling re-suspends with its own slot intact
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowHeartbeatRecoveryTest::testOnlyTheNodeWhoseTaskEndedRecovers
 
 ### Requirement: A heartbeat-recovered delivery is recorded on the task's audit
 

@@ -59,6 +59,7 @@ instance.
 #### Scenario: An id outside the party tables
 - **WHEN** an id the party tables do not hold is looked up
 - **THEN** the instance-wide lookup still answers it
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Party\PartyServiceTest::testAnIdOutsideThePartyTablesFallsBackToTheInstance
 
 ### Requirement: A party holds a typed role on an object for a period (REQ-PRM-001)
 
@@ -102,6 +103,7 @@ that party rather than creating a second party.
 - **GIVEN** a party with no account and one correspondence address
 - **WHEN** an outbound message is addressed to that party
 - **THEN** the message is delivered to the correspondence address
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Notifications\Service\Party\PartyNotificationServiceTest::testAMelderWithNoAccountIsNotifiedAtTheCorrespondenceAddress
 
 #### Scenario: a second address resolves to the same party
 
