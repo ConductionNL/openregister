@@ -1,1 +1,1 @@
-2026-12-20T20:32:16Z dd-8 or-phpmd-coupling-2: #16504 head 8dc4bc75 (3 pushes): FlowHopRouting, OrganisationHaltService, ExportSelectionAction CBO 16 -> <=12; fixed branch's unit_ratchet --new-units (ConfigurationSourceFetcher ctor) and gate-122 duplicate (ReferenceRefusals)
+2026-12-20T21:54:24Z rn-8 openregister#16504 unblocked: merged origin/main (SubjectRenderer* conflict, took main's injectable-list version), regenerated deptrac areas (ratchet's stale-config failure); unit_ratchet --new-units passes locally; no new refactor this pass
