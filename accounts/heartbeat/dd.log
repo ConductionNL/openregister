@@ -268,3 +268,4 @@
 - 2026-12-20T06:28:58Z dd-7 run-end 32m reason:other: wrapped up at 32m after two pushed batches (goal 2 and goal 4 on integriq); a third batch would not finish its full-suite check before 45m lanes:app-planninq,app-integriq
 2026-12-20T06:28:00Z dd-3 start
 2026-12-20T06:28:39Z dd-3 end perf-openregister items 0/0 PR none (released, waiting refreshed)
+2026-12-20T06:35:07Z dd-4 start

@@ -1962,3 +1962,5 @@
 2026-12-20T06:33:45Z cx-2 end perf-opencatalogi items 0/4 PR none (waits #3804)
 2026-12-20T06:33:55Z cx-7 end app-portaliq green:yes scenarios:no change perf:0 sig:7 units (dup windows 815->733)
 - 2026-12-20T06:34:03Z cx-7 run-end 21m reason:context-full (long portaliq refactor batch, PR #4764 had its two pushes this run; state written for the next owner) lanes:app-portaliq
+2026-12-20T06:35:16Z cx-8 end perf-hermiq items 0/1 PR 2483 (measured live, awaits merge)
+2026-12-20T06:36:04Z cx-8 end app-planninq green:yes scenarios:- perf:0 sig:0 (short check, waits on merges)
