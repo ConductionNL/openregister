@@ -1,1 +1,1 @@
-2026-12-20T08:22:36Z cx-4 keepiq#2346 head 88b432ef: findByOwner 11->2 (+findAllByOwner), HandoverAudit::item 5->4, RecipientSecretCopyFactory::create (7) and CredentialFields::stamp (5) removed, 3 grown units back in bounds; gate-122 latest 0 findings, tests/Unit 7191 OK
+2026-12-20T09:59:54Z rn-4 app-keepiq: #2342 +1 (five stale @e2e exclusions dropped, gate-19 WARN 5->0); main green
