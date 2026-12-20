@@ -122,6 +122,7 @@ The system SHALL buffer recorded search-trail entries in-request and persist the
 - **WHEN** a recordable search executes
 - **THEN** no trail insert is issued while producing the search response
 - **AND** the buffered entry is persisted by the deferred flush with the values captured at search time
+- @e2e exclude request timing, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Object\SearchTrailDeferralTest::testLogSearchTrailDoesNotWriteSynchronously and phpunit:OCA\OpenRegister\Tests\Unit\Service\Object\SearchTrailDeferralTest::testFlushPersistsBufferedEntries
 
 #### Scenario: A failing deferred insert never surfaces
 - @e2e exclude needs the trail storage to reject an insert, which a browser cannot cause; PHPUnit SearchTrailDeferralTest::testFlushIsFailSoftPerEntry
