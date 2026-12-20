@@ -331,12 +331,12 @@ other surface.
 The system SHALL provide file attachment operations as sub-resource endpoints under objects. Files MUST be stored in Nextcloud's filesystem via `OCP\Files\IRootFolder` and linked to OpenRegister objects. The system MUST support upload, download, listing, deletion, and publish/depublish operations. The listing operation MUST honour any positive user-supplied `_limit` parameter without imposing an upper cap (default 30, floor 1), MUST NOT fail when individual files are held under a Nextcloud file lock, and MUST include `locked` and optional `lock` metadata on every entry when the caller is authenticated. For unauthenticated callers the listing MUST NOT include `locked` or `lock` in any file entry.
 
 #### Scenario: Upload a file to an object
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** an OpenRegister object with UUID `abc-123`
 - **WHEN** a POST request is sent to `/api/objects/{register}/{schema}/abc-123/files` with a file payload
 - **THEN** the file MUST be stored in the Nextcloud filesystem
 - **AND** the file MUST be linked to the object
 - **AND** the response MUST return HTTP 201 with the file metadata
+- @e2e exclude {an HTTP contract with no screen of its own; asserted by newman:openregister-file-transfer (a default run-all.sh domain; Newman API Test Suite green on main 51701139), requests 'upload: a text file on the object' (stored; title, type and size answered) and 'list: the object's files hold it' (linked to the object)}
 
 #### Scenario: List files for an object (authenticated caller)
 @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
@@ -435,10 +435,10 @@ The system SHALL provide file attachment operations as sub-resource endpoints un
 - **AND** no file bytes MUST be read as part of the repair
 
 #### Scenario: Download all files as archive
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** object `abc-123` has multiple attached files
 - **WHEN** a GET request is sent to `/api/objects/{register}/{schema}/abc-123/files/download`
 - **THEN** all files MUST be returned as a downloadable archive
+- @e2e exclude {an HTTP contract with no screen of its own; asserted by newman:openregister-file-transfer (a default run-all.sh domain; Newman API Test Suite green on main 51701139), request 'download: the object's files as one archive' (200, application/zip, PK signature)}
 
 #### Scenario: Publish a file for public access
 @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
@@ -447,10 +447,10 @@ The system SHALL provide file attachment operations as sub-resource endpoints un
 - **THEN** the file MUST be made publicly accessible via a share link
 
 #### Scenario: Delete a file from an object
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 - **GIVEN** a file with ID 42 is attached to object `abc-123`
 - **WHEN** a DELETE request is sent to `/api/objects/{register}/{schema}/abc-123/files/42`
 - **THEN** the file MUST be removed from the object and the filesystem
+- @e2e exclude {an HTTP contract with no screen of its own; asserted by newman:openregister-file-transfer (a default run-all.sh domain; Newman API Test Suite green on main 51701139), requests 'delete: the file', 'list: the object holds no files any more' (gone from the object) and 'download: a deleted file is 404' (gone from storage)}
 
 ### Requirement: Tags for Object Categorization
 

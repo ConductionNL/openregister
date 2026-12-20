@@ -24,6 +24,7 @@ file's whole storage; that repair and the method are gone, and the listing only 
 - **THEN** the file MUST be stored in the Nextcloud filesystem
 - **AND** the file MUST be linked to the object
 - **AND** the response MUST return HTTP 201 with the file metadata
+- @e2e exclude {an HTTP contract with no screen of its own; asserted by newman:openregister-file-transfer (a default run-all.sh domain; Newman API Test Suite green on main 51701139), requests 'upload: a text file on the object' (stored; title, type and size answered) and 'list: the object's files hold it' (linked to the object)}
 
 #### Scenario: List files for an object (authenticated caller)
 - **GIVEN** an authenticated user and object `abc-123` with 3 attached files
@@ -121,6 +122,7 @@ file's whole storage; that repair and the method are gone, and the listing only 
 - **GIVEN** object `abc-123` has multiple attached files
 - **WHEN** a GET request is sent to `/api/objects/{register}/{schema}/abc-123/files/download`
 - **THEN** all files MUST be returned as a downloadable archive
+- @e2e exclude {an HTTP contract with no screen of its own; asserted by newman:openregister-file-transfer (a default run-all.sh domain; Newman API Test Suite green on main 51701139), request 'download: the object's files as one archive' (200, application/zip, PK signature)}
 
 #### Scenario: Publish a file for public access
 - **GIVEN** a file with ID 42 is attached to object `abc-123`
@@ -131,3 +133,4 @@ file's whole storage; that repair and the method are gone, and the listing only 
 - **GIVEN** a file with ID 42 is attached to object `abc-123`
 - **WHEN** a DELETE request is sent to `/api/objects/{register}/{schema}/abc-123/files/42`
 - **THEN** the file MUST be removed from the object and the filesystem
+- @e2e exclude {an HTTP contract with no screen of its own; asserted by newman:openregister-file-transfer (a default run-all.sh domain; Newman API Test Suite green on main 51701139), requests 'delete: the file', 'list: the object holds no files any more' (gone from the object) and 'download: a deleted file is 404' (gone from storage)}
