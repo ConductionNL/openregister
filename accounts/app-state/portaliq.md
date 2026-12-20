@@ -383,4 +383,9 @@
 - PtMessages row head built per cc-8's plan: portaliq#4800 (feature/inbox-split-search, still READY) head 067e857 adds inboxSplit.itemHead "sender" (sender left, moment right, subject under; grey line keeps only the record). OpenSpec inbox-split-item-head, PHPUnit Cms 448 OK, check:specs green, lint clean. Laptop: PUT portal.inboxSplit.itemHead="sender" on mijn-conduction after release.
 - TRAP (own mistake, caught): a stray `git checkout HEAD -- <file>` after a phpcs check silently drops your edits; re-check git diff --stat before committing.
 - Left on PtMessages: archive flag and compose (need new APIs). Other boards: PtEnvironment stackiq blocks, commonground/PtInvoices.
+
+## 2026-12-20T21:10:48Z dd-8 (opus), env-portal-match-1220
+- commonground/PtInvoices: portaliq#4804 (feature/page-head-route-button, non-draft, READY): pageHeads buttons may carry `route` (a site path) instead of `action`; mijn-commonground's invoices head gets "Pakket wijzigen" -> /bestellen. OpenSpec page-head-route-button. PHPUnit Cms 447 OK, check:specs green, eslint/prettier/phpcs/psalm clean. Laptop after release: PUT portal.pageHeads["shillinq:salesInvoices"].actions (portal-level; exact JSON in the PR body).
+- Left on PtInvoices: "Factuurgegevens wijzigen" (no page/CTA for billing details yet), tabs Facturen / Contract en afspraken / Verbruik per maand, usage-per-month chart, contract documents list, yearly total + "alles downloaden (zip)" under the table.
+- Board source readable via a sparse anonymous clone: `git clone --depth 1 --filter=blob:none --sparse https://github.com/ConductionNL/design-system` + `git sparse-checkout set screens-src/commonground` (seconds).
 - 2026-12-20T21:09:01Z rn-7: portaliq#4739 MERGED into feature/test-coverage (415 scenario links, gate-113 0 unresolved).
