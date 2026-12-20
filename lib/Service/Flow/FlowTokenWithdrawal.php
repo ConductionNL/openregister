@@ -43,4 +43,22 @@ final class FlowTokenWithdrawal {
 		public readonly array $places,
 	) {
 	}//end __construct()
+
+	/**
+	 * Unmark the output places of the exits not taken, where the transition marked them.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 */
+	public function apply(): void {
+		$marking = $this->workflow->getMarking(subject: $this->subject);
+		foreach ($this->places as $place) {
+			if ($marking->has($place) === true) {
+				$marking->unmark($place);
+			}
+		}
+
+		$this->workflow->getMarkingStore()->setMarking(subject: $this->subject, marking: $marking);
+	}//end apply()
 }//end class

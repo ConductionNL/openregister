@@ -40,18 +40,11 @@ namespace OCA\OpenRegister\Service\Flow;
  */
 class FlowTokenRouter {
 	/**
-	 * Reads edge endpoints the one way the document defines them.
+	 * Finds a node by id, the exits it declares and the condition guarding the path into it.
 	 *
-	 * ⚠️ THIS CLASS READ `to` AS A LIST AND `from` AS A SCALAR, IN THE SAME
-	 * METHOD. `placesForExit()` unwrapped `to` by hand and then matched `from`
-	 * with `(string)($edge['from'] ?? '')` — and `(string)["a"]` is `"Array"`,
-	 * so no edge ever matched its source node and a token that fired had
-	 * nowhere to go. Every endpoint now goes through the one normaliser, so
-	 * the two ends of an edge cannot drift apart again.
-	 *
-	 * @var FlowGraph
+	 * @var FlowNodeLookup
 	 */
-	private FlowGraph $graph;
+	private FlowNodeLookup $nodes;
 
 	/**
 	 * Constructor.
@@ -59,7 +52,7 @@ class FlowTokenRouter {
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function __construct() {
-		$this->graph = new FlowGraph();
+		$this->nodes = new FlowNodeLookup(graph: new FlowGraph());
 
 	}//end __construct()
 
@@ -79,17 +72,7 @@ class FlowTokenRouter {
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function stepFor(array $flow, string $transitionName): array {
-		foreach (($flow['nodes'] ?? []) as $node) {
-			if (is_array($node) === false) {
-				continue;
-			}
-
-			if (trim((string)($node['id'] ?? '')) === $transitionName) {
-				return $node;
-			}
-		}
-
-		return [];
+		return $this->nodes->stepFor(flow: $flow, transitionName: $transitionName);
 	}//end stepFor()
 
 	/**
@@ -345,7 +328,7 @@ class FlowTokenRouter {
 				continue;
 			}
 
-			$condition = $this->guardOf(exit: $exit);
+			$condition = $this->nodes->guardOf(exit: $exit);
 			if ($condition === null) {
 				$unconditioned[] = ['keys' => array_merge([(string)($exit['id'] ?? '')], $targets), 'targets' => $targets];
 				continue;
@@ -375,7 +358,7 @@ class FlowTokenRouter {
 	 */
 	private function elseExit(array $unconditioned, array $tags): array {
 		foreach ($unconditioned as $exit) {
-			if ($this->exitIsTagged(keys: $exit['keys'], tags: $tags) === true) {
+			if (array_intersect($exit['keys'], array_keys($tags)) !== []) {
 				return $exit['targets'];
 			}
 		}
@@ -402,24 +385,6 @@ class FlowTokenRouter {
 	}//end targetsOfExit()
 
 	/**
-	 * The condition an exit declares, or null when it is an unconditioned default.
-	 *
-	 * @param array<string, mixed> $exit The declared exit.
-	 *
-	 * @return array|null The guard, or null for a default exit.
-	 *
-	 * @spec openspec/specs/flow-engine/spec.md
-	 */
-	private function guardOf(array $exit): ?array {
-		$condition = ($exit['condition'] ?? null);
-		if (is_array($condition) === false || $condition === []) {
-			return null;
-		}
-
-		return $condition;
-	}//end guardOf()
-
-	/**
 	 * The set of output tags the produced items carry, keyed for lookup.
 	 *
 	 * @param array<int, mixed> $items What the step produced.
@@ -441,20 +406,6 @@ class FlowTokenRouter {
 
 		return $tags;
 	}//end routedTags()
-
-	/**
-	 * Whether any produced item is routed to this exit, by id or by place.
-	 *
-	 * @param array<int, string>  $keys The exit id and its target places.
-	 * @param array<string, bool> $tags The outputs the items are routed to, as keys.
-	 *
-	 * @return bool True when an item names the exit or one of its places.
-	 *
-	 * @spec openspec/specs/flow-per-item-routing/spec.md
-	 */
-	private function exitIsTagged(array $keys, array $tags): bool {
-		return array_intersect($keys, array_keys($tags)) !== [];
-	}//end exitIsTagged()
 
 	/**
 	 * Resolve item output tags that name an EXIT into the exit's place.
@@ -544,57 +495,8 @@ class FlowTokenRouter {
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function placesForExit(FlowNodeExits $exits, string $exitId): array {
-		$places = [];
-		foreach (($exits->flow['edges'] ?? []) as $edge) {
-			if ($this->edgeLeavesNode(edge: $edge, nodeId: $exits->nodeId) === false || trim((string)($edge['fromExit'] ?? '')) !== $exitId) {
-				continue;
-			}
-
-			$places = array_merge($places, $this->targetsAmong(edge: $edge, candidates: $exits->candidates));
-		}
-
-		return array_values(array_unique($places));
+		return $this->nodes->placesForExit(exits: $exits, exitId: $exitId);
 	}//end placesForExit()
-
-	/**
-	 * Whether an edge leaves the given node; the caller matches the exit.
-	 *
-	 * @param mixed  $edge   One edge of the document.
-	 * @param string $nodeId The node.
-	 *
-	 * @return bool True for a well-formed edge leaving that node.
-	 *
-	 * @spec openspec/specs/flow-engine/spec.md
-	 */
-	private function edgeLeavesNode(mixed $edge, string $nodeId): bool {
-		if (is_array($edge) === false) {
-			return false;
-		}
-
-		$from = $this->graph->normaliseEndpoints(value: ($edge['from'] ?? null));
-		return in_array($nodeId, $from, true);
-	}//end edgeLeavesNode()
-
-	/**
-	 * The edge's targets that are among the candidate places, in edge order.
-	 *
-	 * @param array<string, mixed> $edge       The edge.
-	 * @param array<string>        $candidates The transition's output places.
-	 *
-	 * @return array<int, string> The targets.
-	 *
-	 * @spec openspec/specs/flow-engine/spec.md
-	 */
-	private function targetsAmong(array $edge, array $candidates): array {
-		$places = [];
-		foreach ($this->graph->normaliseEndpoints(value: ($edge['to'] ?? null)) as $target) {
-			if (in_array($target, $candidates, true) === true) {
-				$places[] = $target;
-			}
-		}
-
-		return $places;
-	}//end targetsAmong()
 
 	/**
 	 * The condition guarding the path into a node, or null when it is a default.
@@ -612,94 +514,8 @@ class FlowTokenRouter {
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function conditionReaching(array $flow, string $nodeId): ?array {
-		foreach (($flow['edges'] ?? []) as $edge) {
-			if ($this->edgeReaches(edge: $edge, nodeId: $nodeId) === false) {
-				continue;
-			}
-
-			// An unbranched edge is unconditional: the node it leaves has one
-			// way out, so there is nothing to choose between.
-			return $this->exitCondition(flow: $flow, edge: $edge);
-		}//end foreach
-
-		return null;
+		return $this->nodes->conditionReaching(flow: $flow, nodeId: $nodeId);
 	}//end conditionReaching()
-
-	/**
-	 * Whether a well-formed edge leads into the given node.
-	 *
-	 * @param mixed  $edge   The edge.
-	 * @param string $nodeId The node.
-	 *
-	 * @return bool True when the node is among the edge's targets.
-	 *
-	 * @spec openspec/specs/flow-engine/spec.md
-	 */
-	private function edgeReaches(mixed $edge, string $nodeId): bool {
-		if (is_array($edge) === false) {
-			return false;
-		}
-
-		$targets = $this->graph->normaliseEndpoints(value: ($edge['to'] ?? null));
-		return in_array($nodeId, $targets, true);
-	}//end edgeReaches()
-
-	/**
-	 * The condition an edge's named exit declares, or null when it is a default.
-	 *
-	 * @param array<string, mixed> $flow The flow document.
-	 * @param array<string, mixed> $edge The edge that reaches the node; its `fromExit` names the exit.
-	 *
-	 * @return array|null The guard, or null when the exit is the default.
-	 *
-	 * @spec openspec/specs/flow-engine/spec.md
-	 */
-	private function exitCondition(array $flow, array $edge): ?array {
-		$exitId = trim((string)($edge['fromExit'] ?? ''));
-		if ($exitId === '') {
-			return null;
-		}
-
-		// The edge may leave several nodes at once, so the one that owns this
-		// exit is the one that declares it — not simply "the source". Reading
-		// `from` as a scalar named no node at all, which resolved to an empty
-		// step, which made every guarded branch look unconditional: the token
-		// took a path whose condition was false and the run looked fine.
-		foreach ($this->graph->normaliseEndpoints(value: ($edge['from'] ?? null)) as $sourceId) {
-			$exit = $this->declaredExit(source: $this->stepFor(flow: $flow, transitionName: $sourceId), exitId: $exitId);
-			if ($exit !== null) {
-				// An exit that exists but declares no condition is the default
-				// branch — reported as unconditional so it becomes the fallback
-				// rather than being treated as a failed match.
-				return $this->guardOf(exit: $exit);
-			}
-		}
-
-		// The edge names an exit the node does not declare. Treated as
-		// unconditional rather than silently unreachable: a branch that can
-		// never be taken is a flow that stops for no visible reason.
-		return null;
-	}//end exitCondition()
-
-	/**
-	 * The exit a node declares under the given id, or null when it has none.
-	 *
-	 * @param array<string, mixed> $source The node.
-	 * @param string               $exitId The exit id.
-	 *
-	 * @return array<string, mixed>|null The exit.
-	 *
-	 * @spec openspec/specs/flow-engine/spec.md
-	 */
-	private function declaredExit(array $source, string $exitId): ?array {
-		foreach (($source['exits'] ?? []) as $exit) {
-			if (is_array($exit) === true && (string)($exit['id'] ?? '') === $exitId) {
-				return $exit;
-			}
-		}
-
-		return null;
-	}//end declaredExit()
 
 	/**
 	 * Withdraw the tokens the taken exit did not claim.
@@ -724,25 +540,7 @@ class FlowTokenRouter {
 		if (count($taken) !== count($tos)) {
 			$pass = $hop->pass;
 			$places = array_values(array_diff($tos, $taken));
-			$this->withdraw(withdrawal: new FlowTokenWithdrawal(workflow: $pass->workflow, subject: $pass->subject, places: $places));
+			(new FlowTokenWithdrawal(workflow: $pass->workflow, subject: $pass->subject, places: $places))->apply();
 		}
 	}//end keepOnlyTakenExits()
-
-	/**
-	 * Unmark the output places of the exits not taken, where the transition marked them.
-	 *
-	 * @param FlowTokenWithdrawal $withdrawal The workflow, the subject and the places to unmark.
-	 *
-	 * @return void
-	 */
-	private function withdraw(FlowTokenWithdrawal $withdrawal): void {
-		$marking = $withdrawal->workflow->getMarking(subject: $withdrawal->subject);
-		foreach ($withdrawal->places as $place) {
-			if ($marking->has($place) === true) {
-				$marking->unmark($place);
-			}
-		}
-
-		$withdrawal->workflow->getMarkingStore()->setMarking(subject: $withdrawal->subject, marking: $marking);
-	}//end withdraw()
 }//end class
