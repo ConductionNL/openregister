@@ -207,6 +207,7 @@ component.
 - **WHEN** any of the nine retired approval routes is requested
 - **THEN** the request MUST NOT reach a controller
 - **AND** no route entry MUST name a removed controller method
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Contract\ApprovalRetirementSurfaceTest::testTheRetiredRoutesAreGoneAndTheSignalRouteExists
 
 #### Scenario: A migrated approval decided once cannot be decided again
 

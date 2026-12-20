@@ -544,6 +544,7 @@ A task that names no object SHALL be created exactly as before.
 - **GIVEN** an account that may read the case object
 - **WHEN** it posts a task naming that case as `objectUuid`
 - **THEN** the task SHALL be created as before, anchored to that object
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Task\TaskSubjectAccessGuardTest::testAnAccountThatCanReadTheObjectStillCreatesItsTask
 
 #### Scenario: A relation is checked like the anchor
 

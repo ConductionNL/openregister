@@ -83,6 +83,7 @@ optional app stays a warning.
 - **GIVEN** an edge of type `openregister.route` whose config declares `routes[]`
 - **WHEN** the flow is saved
 - **THEN** the save is refused, naming the edge and the node's own message
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowNodeConfigDialectTest::testTheWrongDialectIsRefusedEvenThoughTheTypeResolves
 
 #### Scenario: The same edge in the correct dialect saves
 

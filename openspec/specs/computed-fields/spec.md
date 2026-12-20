@@ -1426,6 +1426,7 @@ sequence to at least the `{seq}` parsed from that value.
 - **GIVEN** an import creating a case with identifier `Z-2026-00120`
 - **WHEN** the next case is created without an identifier
 - **THEN** it receives `Z-2026-00121`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Listener\GeneratedIdentifierListenerTest::testASuppliedValueIsKeptAndAdvancesTheCounter
 
 ### Requirement: Two schemas may share one sequence
 

@@ -863,6 +863,7 @@ An object schema whose authorization block holds `update: ["@creator", "<group>"
 - **GIVEN** a fixture schema shaped like `wooAssessment` with `update: ["@creator", "woo-coordinator"]` and an assessment created by `j.devries`
 - **WHEN** `p.bakker` updates it
 - **THEN** the update is refused
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Authorization\AssessmentOwnershipTest::testASecondReviewerCannotEditTheFirstsAssessment
 
 ### Requirement: The placeholder TYPE label MUST be localized to the acting user's language
 

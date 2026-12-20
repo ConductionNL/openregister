@@ -434,6 +434,7 @@ reachable only via a BPMN document.
 - **GIVEN** a request to import a case plan as CMMN XML, or to export one
 - **WHEN** it is made against any endpoint in this capability
 - **THEN** no import endpoint MUST exist, and the only CMMN endpoint MUST be `GET /api/cases/{objectUuid}/cmmn`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\CaseControllerTest::testCmmnIsExportOnly
 
 ### Requirement: One engine carries both model types on a shared core
 

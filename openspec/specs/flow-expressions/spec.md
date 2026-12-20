@@ -19,6 +19,7 @@ drawing a loop.
 - **GIVEN** an item whose record has `status: open`
 - **WHEN** `{"var": "json.status"}` is evaluated
 - **THEN** it returns `open`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowExpressionTest::testAnExpressionReadsTheCurrentItemsRecord
 
 #### Scenario: Position is in scope
 

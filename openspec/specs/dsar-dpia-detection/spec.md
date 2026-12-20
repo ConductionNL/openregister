@@ -51,6 +51,7 @@ group by type + scope — pipelinq `DpiaDetectionService` parity).
 
 - **WHEN** an administrator lowers the active pack's `dpiaDetection.threshold`
 - **THEN** the next detection run applies the new threshold without any code change
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Gdpr\DpiaPatternDetectionServiceTest::testPackDrivenThreshold
 
 #### Scenario: No pack, no detection
 

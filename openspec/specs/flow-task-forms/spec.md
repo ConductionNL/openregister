@@ -282,6 +282,7 @@ the form as specified above — never resolved by silently dropping a field.
 - **WHEN** a performer opens its form
 - **THEN** the failure MUST name the flow and the version
 - **AND** no empty form MUST be presented as completable
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Task\TaskFormResolverTest::testAnUnresolvableVersionFailsNamingFlowAndVersion
 
 ### Requirement: A checklist is presented beside the field form, never merged into it
 

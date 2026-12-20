@@ -131,6 +131,7 @@ declaration order breaking ties, and COLLECT returning one list per output.
 - **GIVEN** a UNIQUE table where two rules match an item
 - **WHEN** the step fires
 - **THEN** the step MUST fail with the evaluator's `hit_policy_violation`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\Nodes\DecisionTableNodeTest::testUniqueViolationFailsTheStep
 
 ### Requirement: No-match takes the author's explicit default or fails loudly
 
@@ -157,6 +158,7 @@ a value for every declared output. It SHALL also be refused on a COLLECT table.
 - **THEN** the item MUST carry the default values
 - **AND** the evaluation record under `resultKey`, when configured, MUST
   say `defaulted: true` with no matched rule ids
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\Nodes\DecisionTableNodeTest::testNoMatchWithDefaultsDecidesTheDefault
 
 ### Requirement: The node describes its own form and writes an optional evaluation record
 

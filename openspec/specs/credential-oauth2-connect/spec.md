@@ -118,6 +118,7 @@ When a verified-shape `state` names a callback URL that is not this instance's o
 - **WHEN** the relay receives a code whose state names an allow-listed instance callback
 - **THEN** the browser is redirected to that callback with the code and state intact
 - **AND** the relay makes no token request
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\CredentialOauth2ControllerTest::testARelayForwardsToAnAllowListedTenantAndExchangesNothing
 
 #### Scenario: A relay refuses an unknown target
 

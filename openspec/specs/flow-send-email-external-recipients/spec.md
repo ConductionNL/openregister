@@ -51,6 +51,7 @@ SHALL count toward the recipient bound and the rate limiter like users.
   field holds `not an @ address`
 - **THEN** an email MUST be sent to `x@example.org`
 - **AND** the malformed value MUST be refused with reason `invalid-address`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowMessagingServiceExternalRecipientsTest::testTheAnyModeMailsAValidAddressAndRefusesAMalformedOne
 
 #### Scenario: An unknown config value is refused at save time
 

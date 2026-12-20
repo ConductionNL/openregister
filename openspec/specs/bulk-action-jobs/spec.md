@@ -127,6 +127,7 @@ ceiling.
 - **GIVEN** an instance ceiling of 1,000 and a selection of 4,000
 - **WHEN** the job is created
 - **THEN** the creation fails naming the ceiling and the count
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\BulkJob\BulkJobPriorValueCaptureTest::testAJobAboveTheUndoCeilingIsRefusedAtCreationNamingTheCeiling
 
 ### Requirement: A bulk action is previewed before it commits (REQ-BAJ-002)
 

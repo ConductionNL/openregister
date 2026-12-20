@@ -25,6 +25,7 @@ and that difference is invisible until it matters.
 #### Scenario: A body is available decoded
 - **WHEN** a webhook receives a JSON body
 - **THEN** the flow sees the decoded structure, not a raw string requiring a parse step.
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowWebhookRequestTest::testTheBodyIsBoundDecoded
 
 ### Requirement: A webhook trigger authenticates its caller
 
@@ -45,6 +46,7 @@ never as the default for a misconfigured trigger.
 #### Scenario: A misconfigured trigger rejects rather than opens
 - **WHEN** a webhook declares a shared secret but no secret is configured
 - **THEN** the call is rejected, and the trigger does NOT behave as if authentication were `none`.
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\FlowWebhookControllerTest::testASharedSecretTriggerWithoutAStoredSecretRejectsRatherThanOpens
 
 #### Scenario: Open access is explicit
 - **WHEN** a webhook trigger is created without choosing an authentication method

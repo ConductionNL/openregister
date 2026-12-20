@@ -128,6 +128,7 @@ engine's specs consistently refuse.
 - **THEN** no message MUST be sent
 - **AND** the failure MUST name the resolved count and the bound, and follow
   the step's `onError` policy
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowMessagingServiceTest::testExplodingRecipientListIsRefusedBeforeAnythingSends
 
 #### Scenario: A send is attributed to the acting user
 

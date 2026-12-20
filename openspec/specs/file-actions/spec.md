@@ -2007,3 +2007,4 @@ at the next reconcile, with the reason logged (#4473).
 - **GIVEN** a register shared with `team` and a user share an admin made by hand on the same folder
 - **WHEN** the setting is removed
 - **THEN** the group share is gone and the hand-made share remains
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\File\RegisterFilesShareTest::testSwitchingOffRemovesOurShare

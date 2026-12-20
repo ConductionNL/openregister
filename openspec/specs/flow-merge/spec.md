@@ -27,6 +27,7 @@ items land on the place that holds the token.
 - **GIVEN** two branches that each stamp a distinct marker, converging on a join
 - **WHEN** the join fires
 - **THEN** it receives one item from each branch
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowMergeTest::testAJoinReadsTheItemsFromEveryBranch
 
 ### Requirement: Merge combines branch items (REQ-FM-002)
 
