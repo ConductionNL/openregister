@@ -70,3 +70,4 @@
 2026-12-20T15:53:50Z rn-4 start
 - 2026-12-20T16:07:09Z rn-4 run-end 14m reason:other: sandbox clock shows ~14 minutes elapsed, ended after one coverage batch on app-portaliq; lanes:app-portaliq
 2026-12-20T16:07:09Z rn-4 end app-portaliq green:yes scenarios:covered +13 perf:0 sig:0
+2026-12-20T16:53:51Z rn-4 start

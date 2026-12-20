@@ -4,5 +4,11 @@
 2026-12-20T13:16:00Z rc-8 budget-stop ?/93 (rc coordinating, reserve 85% week)
 - 2026-12-20T13:16:00Z rc-8 run-end 1m reason:other: budget-stop (rc week 93% >= 85% coordinator reserve) lanes:none
 2026-12-20T16:49:10Z rc-4 start
+<<<<<<< HEAD
 2026-12-20T17:01:04Z rc-4 end app-portaliq green:yes scenarios:28 tagged perf:0 sig:0
 - 2026-12-20T17:01:04Z rc-4 run-end 42m reason:other: composer could not install PHPUnit in the sandbox (github auth), so only node-tested scenarios were tagged; stopped at ~42m, context fine lanes:app-portaliq
+=======
+2026-12-20T16:55:01Z rc-5 start
+2026-12-20T16:55:01Z rc-5 budget-stop ?/93 (rc coordinating reserve: week>=85%; USAGE row stale)
+- 2026-12-20T16:55:01Z rc-5 run-end 1m reason:other: budget-stop, rc coordinating reserve (week 89-93% >= 85%) lanes:none
+>>>>>>> 7acae6e027c291d2e1013d5930b4ed240e1143f5

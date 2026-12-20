@@ -244,3 +244,14 @@
 - TRAP: a test using expects($this->never()) on a container whose get() sits inside a catch(Throwable) proves nothing: the mock failure is caught. Count calls instead (PortalEdgesTest fixed).
 - Known gap left: UnpublishedOverviewReader::recentQuery with exactly one of registers/schemas empty has no test.
 - Next: MapStoredRefusalGrounds::saveMapped (20), FileService::addFileInfoToData (21), MirrorCaseReferenceIntoSourceIdentifiers::mirrorAll (needs 3-param helper; find another cut), DcatJsonLdFetcher::readSource (19), EmbeddedTitleWriter::verifyAgain (20), FeedConsumerService::authenticate, ErrorReportIntake::isPublicIn, RedactedValues::__construct; then the 21-24 NLOC tier (lizard -T nloc=15, exclude Controllers and the no-headroom classes).
+
+## 2026-12-20T16:52Z dd-3 (opus)
+- Goal 1: main e6201241 green (CI, Release, Container; Docs capture red is not CI). Non-draft PRs #3801-#3804, #3807 mergeable clean; #3166 dirty, not ours; #3806/#3791/#3770/#3154 drafts.
+- Goal 4: #3803 head 431a818, +37 units to <=15 NLOC in 11 batches (last: RetentionService::recordHumanDecision) (list in the PR body, dd-3 sections); lizard -T nloc=15 over lib 288 -> 255. gate-122 ratchet vs 74fd344: 75 changed units, 0 findings. Full unit on da4fb9e: 8406 tests, known 7E/12F (all Settings*) only.
+- New shared traits: lib/Service/RunsAsAnonymous.php (asAnonymous: runAsAnonymous or plain read) and lib/Service/ResolvesMoment.php (momentOf: given moment or now UTC). Use them instead of writing those helpers again: gate-122's 6-line clone check flags a copy.
+- 11 new tests closing mutation gaps (PdfSyntaxTest new; others appended to existing files). Equivalent mutants: WooCategoryRegistry::localMember origin guard (value list answers every waardelijst name), OutboundUrlGuard::maskOf length (PHP string & truncates to the shorter operand).
+- Add to the no-headroom list: ChangesService (TooManyMethods 25), FeedConsumerService (complexity), CatalogiService (TooManyMethods), CompletenessSweepService (coupling 12), BatchReview (complexity 49).
+- TRAP: `grep -rl Class tests | head -5` can miss the one test that covers the unit (PublicationFileAttacherTest); list all test files that name the class before you call a mutant a survivor. Also check a mutant really applied (tab-indented sed patterns silently do nothing).
+- TRAP: chain the push behind the ratchet result (`grep -q " 0 finding" && git push`), not behind `| tail`, which always exits 0.
+- Setup: composer-cloud.sh reused ~/w/vendor-opencatalogi-* (seconds); OPENREGISTER_PATH=/home/user/openregister; pip install lizard==1.24.3.
+- Next: IndexReadinessCommand::checkReport (22), CmsMigrationService::menuFor/placeBlock (22), HandRecordsToSystem::openRegister (22), SitemapService (check headroom), PdfSyntax::dictionaryAt (23), then the 23-24 tier (lizard -T nloc=15 -w lib, skip Controllers and the no-headroom classes). Goal 2 still needs the Playwright stack; goal 3 untouched here.
