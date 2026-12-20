@@ -55,20 +55,24 @@ The endpoint `GET /api/objects/aggregations/{register}/{schema}/timeseries` SHAL
 - **WHEN** the client requests `?field=__totally_made_up`
 - **THEN** the response status SHALL be `400`
 - **AND** the response body SHALL include `{ error: "<message containing the field name>" }`
+- @e2e exclude a REST contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\AggregationTimeseriesRefusalScenarioTest::testAnUnknownFieldIsRefusedNamingIt
 
 #### Scenario: Sub-day interval against date-only field is rejected
 - **GIVEN** schema `meetings` with property `meetingDate: { type: string, format: date }`
 - **WHEN** the client requests `?field=meetingDate&interval=HOUR&from=...&to=...`
 - **THEN** the response status SHALL be `400`
 - **AND** the response body SHALL state that sub-day intervals require a `date-time` field
+- @e2e exclude a REST contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\AggregationTimeseriesRefusalScenarioTest::testASubDayIntervalOnADateOnlyFieldIsRefused
 
 #### Scenario: Missing `from`/`to` when `interval` is set
 - **WHEN** the client requests `?field=created&interval=DAY` with no `from` or `to`
 - **THEN** the response status SHALL be `400`
+- @e2e exclude a REST contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\AggregationTimeseriesRefusalScenarioTest::testAnIntervalWithoutItsBoundsIsRefused
 
 #### Scenario: Non-count metric without metricField
 - **WHEN** the client requests `?field=status&metric=sum`
 - **THEN** the response status SHALL be `400`
+- @e2e exclude a REST contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\AggregationTimeseriesRefusalScenarioTest::testANonCountMetricWithoutAMetricFieldIsRefused
 
 ### Requirement: The system SHALL apply row-level RBAC and multi-tenant filtering before bucketing
 
@@ -85,11 +89,13 @@ Every ad-hoc aggregation request SHALL execute against a row set that has alread
 - **WHEN** the client requests `?field=created&interval=DAY&from=...&to=...`
 - **THEN** the sum of `groups[*].value` SHALL be `10` (only tenant-a rows)
 - **AND** no tenant-b row SHALL be counted
+- @e2e exclude a REST contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Aggregation\AggregationRunnerReadPermissionTest::testARegisterCascadeGrantCountsOrganisationlessRowsButNotAnotherOrganisation (strict: only the own organisation's row counts)
 
 #### Scenario: Forbidden schema returns 403
 - **GIVEN** the authenticated user lacks read permission on schema `applications`
 - **WHEN** the client requests `?field=status`
 - **THEN** the response status SHALL be `403`
+- @e2e exclude a REST contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Aggregation\AggregationRunnerReadPermissionTest::testACallerWithoutReadIsRefused and OCA\OpenRegister\Tests\Unit\Controller\AggregationControllerTimeseriesTest::testReturns403WhenRunnerDeniesAccess
 
 ### Requirement: The system SHALL use a native time-bucket expression on every supported database and fall back to PHP only on unrecognised engines
 
@@ -185,11 +191,13 @@ The TTL SHALL be the existing 60-second class constant `AggregationCache::TTL`. 
 - **GIVEN** the cache contains a result for `{field: 'created', interval: 'DAY', from: '2026-05-01', to: '2026-05-22'}`
 - **WHEN** the client issues a different request `{field: 'created', interval: 'HOUR', from: '2026-05-21', to: '2026-05-22'}`
 - **THEN** the response SHALL include `cached: false` and the underlying SQL SHALL be executed
+- @e2e exclude backend cache behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\Service\Aggregation\AggregationCacheTest::testDifferentAdhocQueriesProduceDifferentKeys
 
 #### Scenario: Filter-key reordering hits the same cache entry
 - **GIVEN** the cache contains a result for filter `{status: 'open', priority: 'high'}`
 - **WHEN** the client issues an otherwise-identical request with filter `{priority: 'high', status: 'open'}`
 - **THEN** the response SHALL include `cached: true`
+- @e2e exclude backend cache behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\Service\Aggregation\AggregationCacheTest::testAdhocKeyIsStableUnderQueryFilterReordering
 
 ### Requirement: The ad-hoc aggregation cache SHALL be invalidated on every object lifecycle event for the affected schema
 
@@ -409,6 +417,7 @@ interpolated raw into SQL.
 - **WHEN** a client requests `groupBy=status,type` with `metric=count`
 - **THEN** each returned group is keyed by both `status` and `type` and carries
   the count of objects in that combination.
+- @e2e exclude data-layer aggregation with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Aggregation\AggregationRunnerMultiFieldGroupByTest::testNativeTwoFieldGroupByCount
 
 #### Scenario: Single-field shape is unchanged
 
@@ -473,6 +482,7 @@ register+schema is written.
 - **WHEN** the same timeseries request is issued twice with no intervening write
 - **THEN** the first responds `X-OR-Cache: miss` and the second
   `X-OR-Cache: hit` with an identical body.
+- @e2e exclude a REST header with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\AggregationControllerTimeseriesTest::testASecondIdenticalRequestAnswersAHitWithTheSameBody and OCA\OpenRegister\Tests\Unit\Service\Aggregation\AggregationRunnerAdhocCacheTest::testCacheHitFlipsCachedFlagAndSkipsDispatch
 
 ### Requirement: Multi-value and in-operator filters on the value path (REQ-AGG-106)
 
