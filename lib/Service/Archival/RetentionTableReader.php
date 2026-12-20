@@ -1,10 +1,10 @@
 <?php
 
 /**
- * Which magic tables hold at least one retention row.
+ * Which magic tables hold at least one retention row, and one page of a table's rows.
  *
- * Split out of RetentionRowScanner: the scan walks every source, this probe
- * only answers which of them are worth paging. One `LIMIT 1` probe per table,
+ * Split out of RetentionRowScanner: the scan walks every source, this reader
+ * answers which of them are worth paging and reads one page. One `LIMIT 1` probe per table,
  * as a UNION ALL per chunk of tables.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -26,13 +26,24 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Archival;
 
+use Exception;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
 
 /**
- * Narrows a list of magic-table sources to the ones holding a retention row.
+ * Narrows the magic-table sources to the ones holding a retention row, and pages through one.
+ *
+ * @spec openspec/specs/upgrade-performance/spec.md#requirement-the-retention-scan-reads-only-the-tables-that-hold-a-retention-row
  */
-final class RetentionHoldingProbe {
+final class RetentionTableReader {
+	/**
+	 * Rows read per page while scanning one retention source.
+	 *
+	 * Bounds peak memory: a register with a million rows is read a page at a
+	 * time rather than fetched whole.
+	 */
+	public const SCAN_BATCH_SIZE = 500;
+
 	/**
 	 * The magic tables' own retention column.
 	 */
@@ -150,4 +161,31 @@ final class RetentionHoldingProbe {
 
 		return implode(' UNION ALL ', $arms);
 	}//end probeSql()
+
+	/**
+	 * One page of retention rows from a source.
+	 *
+	 * @param array<string, mixed> $source The source descriptor.
+	 * @param int                  $offset The first row of the page.
+	 *
+	 * @return array<int, array<string, mixed>> The rows.
+	 *
+	 * @throws Exception When the source cannot be read.
+	 *
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md
+	 */
+	public function page(array $source, int $offset): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select($source['select'])
+			->from($source['table'])
+			->where($qb->expr()->isNotNull($source['retentionColumn']))
+			->setFirstResult($offset)
+			->setMaxResults(RetentionTableReader::SCAN_BATCH_SIZE);
+
+		$result = $qb->executeQuery();
+		$rows = $result->fetchAll();
+		$result->closeCursor();
+
+		return $rows;
+	}//end page()
 }//end class

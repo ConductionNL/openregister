@@ -44,7 +44,6 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTablesInterface;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
-use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -66,14 +65,6 @@ class RetentionRowScanner {
 	 * reports success while having looked at part of the data.
 	 */
 	public const MAX_MATCHES_PER_RUN = 500;
-
-	/**
-	 * Rows read per page while scanning one retention source.
-	 *
-	 * Bounds peak memory: a register with a million rows is read a page at a
-	 * time rather than fetched whole.
-	 */
-	private const SCAN_BATCH_SIZE = 500;
 
 	/**
 	 * The legacy blob table objects were stored in before magic tables.
@@ -109,13 +100,6 @@ class RetentionRowScanner {
 	private const MAGIC_RETENTION_COLUMN = '_retention';
 
 	/**
-	 * Database connection for the row scans.
-	 *
-	 * @var IDBConnection
-	 */
-	private readonly IDBConnection $db;
-
-	/**
 	 * Register repository, used to enumerate pairs.
 	 *
 	 * @var RegisterMapperInterface
@@ -144,11 +128,11 @@ class RetentionRowScanner {
 	private readonly ObjectReaderInterface $objectReader;
 
 	/**
-	 * Which magic tables hold a retention row at all.
+	 * Which magic tables hold a retention row at all, and one page of a table's rows.
 	 *
-	 * @var RetentionHoldingProbe
+	 * @var RetentionTableReader
 	 */
-	private readonly RetentionHoldingProbe $holdingProbe;
+	private readonly RetentionTableReader $tables;
 
 	/**
 	 * Constructor.
@@ -160,12 +144,11 @@ class RetentionRowScanner {
 		RetentionScanStores $stores,
 		private readonly LoggerInterface $logger,
 	) {
-		$this->db = $stores->db;
 		$this->registerMapper = $stores->catalog->registers();
 		$this->schemaMapper = $stores->catalog->schemas();
 		$this->objectTables = $stores->catalog->tables();
 		$this->objectReader = $stores->objects;
-		$this->holdingProbe = new RetentionHoldingProbe(db: $stores->db, logger: $logger);
+		$this->tables = new RetentionTableReader(db: $stores->db, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -277,7 +260,7 @@ class RetentionRowScanner {
 	 * @return array<int, array<string, mixed>> Source descriptors.
 	 */
 	private function retentionSources(): array {
-		return array_merge([self::LEGACY_SOURCE], $this->holdingProbe->sourcesHoldingRetention(sources: $this->magicTableSources()));
+		return array_merge([self::LEGACY_SOURCE], $this->tables->sourcesHoldingRetention(sources: $this->magicTableSources()));
 	}//end retentionSources()
 
 	/**
@@ -494,41 +477,16 @@ class RetentionRowScanner {
 	private function pageThrough(SourceScan $scan): bool {
 		$offset = 0;
 		do {
-			$rows = $this->page(source: $scan->source, offset: $offset);
+			$rows = $this->tables->page(source: $scan->source, offset: $offset);
 			if ($this->collect(scan: $scan, rows: $rows) === true) {
 				return true;
 			}
 
-			$offset += self::SCAN_BATCH_SIZE;
-		} while (count($rows) === self::SCAN_BATCH_SIZE);
+			$offset += RetentionTableReader::SCAN_BATCH_SIZE;
+		} while (count($rows) === RetentionTableReader::SCAN_BATCH_SIZE);
 
 		return false;
 	}//end pageThrough()
-
-	/**
-	 * One page of retention rows from a source.
-	 *
-	 * @param array<string, mixed> $source The source descriptor.
-	 * @param int                  $offset The first row of the page.
-	 *
-	 * @return array<int, array<string, mixed>> The rows.
-	 *
-	 * @throws Exception When the source cannot be read.
-	 */
-	private function page(array $source, int $offset): array {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select($source['select'])
-			->from($source['table'])
-			->where($qb->expr()->isNotNull($source['retentionColumn']))
-			->setFirstResult($offset)
-			->setMaxResults(self::SCAN_BATCH_SIZE);
-
-		$result = $qb->executeQuery();
-		$rows = $result->fetchAll();
-		$result->closeCursor();
-
-		return $rows;
-	}//end page()
 
 	/**
 	 * Count every row of a page as inspected and keep its matches, stopping at the cap.

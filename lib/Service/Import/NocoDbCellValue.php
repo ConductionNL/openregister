@@ -18,7 +18,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+ * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
  */
 
 declare(strict_types=1);
@@ -27,6 +27,8 @@ namespace OCA\OpenRegister\Service\Import;
 
 /**
  * Converts one NocoDB cell by its column type.
+ *
+ * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
  */
 final class NocoDbCellValue {
 	/**
@@ -41,6 +43,8 @@ final class NocoDbCellValue {
 	 * @param string $type The column type.
 	 *
 	 * @return mixed
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
 	 */
 	public function value(mixed $raw, string $type): mixed {
 		if ($raw === null || $raw === '') {

@@ -31,6 +31,8 @@ use Psr\Log\LoggerInterface;
 
 /**
  * Evaluates a manifest profile's calculations.
+ *
+ * @spec openspec/specs/openregister-app-manifest/spec.md#req-or-man-013
  */
 final class ManifestCalculations {
 	/**
@@ -53,6 +55,8 @@ final class ManifestCalculations {
 	 * @param array<string, mixed> $context Base context (already contains filtered profile fields).
 	 *
 	 * @return array<string, mixed> Enriched context.
+	 *
+	 * @spec openspec/specs/openregister-app-manifest/spec.md#req-or-man-013
 	 */
 	public function apply(CalculationRun $run, array $context): array {
 		foreach ($run->calcs as $name => $spec) {

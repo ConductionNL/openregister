@@ -42,7 +42,6 @@ use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\WorkflowEngine\IManager;
-use UnexpectedValueException;
 
 /**
  * Calls one tool on an external MCP server for every item, so any MCP server
@@ -228,11 +227,11 @@ class McpClientNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowNodeConf
 	/**
 	 * Refuse a config without a usable server address or tool, or with malformed optional keys.
 	 *
+	 * McpToolStepConfig throws the refusal (an UnexpectedValueException naming the fault).
+	 *
 	 * @param array<string, mixed> $config The config.
 	 *
 	 * @return void
-	 *
-	 * @throws UnexpectedValueException When the config cannot run.
 	 *
 	 * @spec openspec/specs/flow-mcp/spec.md#requirement-a-flow-step-calls-a-tool-on-an-external-mcp-server-req-fmcp-002
 	 */

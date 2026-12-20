@@ -132,6 +132,8 @@ final class McpToolStepConfig {
 	 * @return array<string, mixed>
 	 *
 	 * @throws UnexpectedValueException When the arguments are not an object.
+	 *
+	 * @spec openspec/specs/flow-mcp/spec.md#requirement-a-flow-step-calls-a-tool-on-an-external-mcp-server-req-fmcp-002
 	 */
 	public function arguments(array $config): array {
 		$arguments = $this->decoded(arguments: ($config['arguments'] ?? []));

@@ -57,6 +57,8 @@ final class WriteOnlyChangeStripper {
 	 * @param Schema $schema  The object's schema.
 	 *
 	 * @return array The change set without nested write-only values.
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-an-objects-history-withholds-from-its-reader-what-the-object-withholds
 	 */
 	public function strip(array $changed, Schema $schema): array {
 		$sides = $this->changeSides(changed: $changed);
