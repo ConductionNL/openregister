@@ -25891,3 +25891,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T07:28:55Z launchpad-budget-red-1219 (pool rn-8) NOTE launchpad section-heading-widget:61: in CI the description line box starts 1.6 px above the h2 box bottom (779.02 vs 780.62); not reproduced, cause not found from CSS (SectionHeadingWidget: row flex baseline, safe flex-end column, edit-mode padding 42px). menu-widget-board:102 still waits on the #3498-vs-board header decision.
 - 2026-12-20T07:30Z or-unit-U13 HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
 - 2026-12-20T07:30Z or-unit-U13 HALTED: no WORKER= in routine trig_01ShqfsvLs1u9EZ5kyPeM8nG, no unpushed work, no leases held [skip ci]
+- 2026-12-20T07:32:18Z live-n1 HALTED (routine trig_01DX9HDH1UZbQ2xC6tx9udDU has no WORKER=; no unpushed work, no leases held; accounts/done/live-n1 exists)
