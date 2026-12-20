@@ -1,1 +1,1 @@
-2026-12-20T20:57:15Z dd-6 portaliq#4800 +itemHead (PtMessages sender/moment row head) head 067e857, READY; remaining PtMessages gaps archive+compose need APIs; PtEnvironment, commonground/PtInvoices open
+2026-12-20T21:11:28Z dd-8 portaliq#4804 READY (commonground/PtInvoices 'Pakket wijzigen' head route button); PtInvoices left: Factuurgegevens wijzigen, tabs, usage chart, documents list, table foot total (plan in app-state/portaliq.md); PtEnvironment, PtMessages archive/compose open
