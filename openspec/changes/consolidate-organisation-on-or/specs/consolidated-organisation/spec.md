@@ -61,6 +61,7 @@ prevent.
 - **GIVEN** organisation A merged into B, and B merged into C
 - **WHEN** a caller resolves A
 - **THEN** C is returned.
+- @e2e exclude covered by tests/Unit/Db/OrganisationMapperBehaviourTest.php::testMergeTargetFollowsTheChainToItsEnd and tests/Unit/Db/OrganisationMapperTenancyGoldenTest.php::testResolveMergeTarget (phpunit; a -> b -> c resolves to c)
 
 #### Scenario: A cycle does not hang and does not fail open
 
@@ -68,6 +69,7 @@ prevent.
 - **WHEN** a caller resolves A
 - **THEN** resolution stops on a real, loadable organisation
 - **AND** the cycle is logged as a data defect.
+- @e2e exclude covered by tests/Unit/Db/OrganisationMapperBehaviourTest.php::testMergeTargetStopsAtACycleAndWarns (phpunit; a -> b -> a stops on the loaded organisation b and logs the cycle) and tests/Unit/Db/OrganisationMapperTenancyGoldenTest.php::testResolveMergeTargetStopsOnACycle (phpunit)
 
 #### Scenario: An unresolvable link keeps the last verified UUID
 
