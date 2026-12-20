@@ -158,3 +158,9 @@
 - Goal 4: 1 commit on larpinq#1403: CharacterService::awardsFor 20->12 (readOwnAwards helper; nullsafe guard keeps class complexity at 49, a plain || tipped it to 50). Unit 1572 green, phpmd lib/phpcs/psalm clean, mutant (guard flipped) caught by 11 tests.
 - Left: unchanged from cx-6's list.
 - 2026-12-20T05:08:47Z cx-3 (fix-larpinq-spec-gaps-1220): larpinq#1410 DRAFT (feature/fix-larpinq-spec-gaps-cx3-20261220 -> main). Item 5 done (admin-settings CONFIG_KEYS spec text). Items 1-4 next, on the same branch (see app-lanes/prompts/fix-larpinq-spec-gaps-1220.md). Note: 'Default configuration on fresh install' says source "internal", but getSettings() defaults every key to "" (check what the controller adds before revising that one).
+
+## 2026-12-20T05:26:19Z dd-1 (opus)
+- Goal 1: main 50bafcce green (CI, Release, Container, Spec Validation). Promotion #1408 (feature/refactoring) red on phpmd (CharacterConnectionGuard complexity 51) + phpstan (PortalProfileListener phpdoc): both already fixed on #1403's head, but #1403 had added a NEW phpstan error (ObjectListenerRegistrar: class_exists over a concatenated literal union = always false). Fixed on #1403 (503cadc, literals again); check:strict all green on #1403. #1408 goes green once #1403 merges into feature/refactoring.
+- Goal 2: larpinq#1411 (feature/fix-pdf-export-larpinq-20261220 -> main, NON-draft): BUG fix (empty character name gave _character_sheet.pdf; golden re-recorded) + 19 pdf-export scenarios marked covered by PHPUnit (new CharacterSheetContentTest, 3 run-sheet cast tests in EventRosterScopedQueryTest). gate-19 uncovered 155 -> 136.
+- TOOL: gate-19 list: python3 /opt/conduction-knowledge/hydra-gates/scripts/lib/check_e2e_coverage.py <repo>; anchors: check_spec_anchors.py <log> <files...>.
+- TRAP: DataDownloadResponse::getHeaders() needs \OC (fails in unit); read the protected 'headers' property by reflection. A filename with a space is quoted in Content-Disposition.
