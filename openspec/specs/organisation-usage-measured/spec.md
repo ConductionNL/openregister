@@ -31,6 +31,7 @@ measured it, and SHALL report null, never 0, for a figure it cannot measure.
 
 - **WHEN** an organisation is serialised outside the single read
 - **THEN** `usage.storage`, `usage.bandwidth` and `usage.requests` are null
+- @e2e exclude covered by tests/Unit/Db/OrganisationTest.php::testJsonSerializeUsageStructure (phpunit)
 
 #### Scenario: A refused organisation is not measured
 
