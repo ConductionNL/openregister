@@ -273,4 +273,59 @@ class DecisionVisibilityTest extends TestCase
         $this->assertNull($presented[1]['bases']);
         $this->assertSame([], $this->visibility()->presentAll([], 'bob'));
     }//end testPresentAllSerialisesEachRelationAndMasksOnlyTheHiddenOnes()
+    /**
+     * A blind second review: ten occurrences, four decided by j.devries. p.bakker sees all ten
+     * with their type and position; the four show as decided without the decision, who took it,
+     * when, its ground or the verdict, and the other six are open.
+     *
+     * @spec openspec/specs/entity-relation-grondslagen/spec.md#requirement-a-schema-can-hide-one-reviewers-decisions-from-another-req-rod-002
+     */
+    public function testABlindSecondReviewListsAllTenAndHidesTheFourDecidedByAnother(): void
+    {
+        $this->hiding(['woo-coordinator']);
+        $decision = $this->decidedBy('j.devries');
+        $this->decisions->method('find')->willReturn($decision);
+        $this->groups->method('isAdmin')->willReturn(false);
+        $this->groups->method('isInGroup')->willReturn(false);
+        $this->listenerAnswers(allow: false);
+
+        $relations = [];
+        for ($i = 1; $i <= 10; $i++) {
+            $relation = $this->relation($i <= 4 ? 'dec-1' : null);
+            $relation->setId($i);
+            $relation->setRole('name');
+            $relation->setPositionStart($i * 100);
+            if ($i <= 4) {
+                // The row as an earlier decision left it: verdict, ground and who/when stamped.
+                $relation->setBases(['5.1.2e']);
+                $relation->setAnonymized(true);
+                $relation->setAnonymizedValue('[PERSON: 1]');
+                $relation->setRedactionDecision(EntityRelation::DECISION_REDACT);
+                $relation->setDecidedBy('j.devries');
+                $relation->setDecidedAt(new \DateTime('2026-12-08 10:00:00'));
+            }
+
+            $relations[] = $relation;
+        }
+
+        $presented = $this->visibility()->presentAll($relations, 'p.bakker');
+
+        $this->assertCount(10, $presented);
+        foreach ($presented as $index => $row) {
+            $this->assertSame('name', $row['role']);
+            $this->assertSame(($index + 1) * 100, $row['positionStart']);
+            if ($index < 4) {
+                $this->assertSame(DecisionVisibility::HIDDEN, $row['decision']);
+                foreach (['decidedBy', 'decidedAt', 'bases', 'skipAnonymization', 'anonymized', 'anonymizedValue', 'redactionDecision'] as $field) {
+                    $this->assertNull($row[$field] ?? null, $field.' of a hidden decision');
+                }
+
+                $this->assertStringNotContainsString('j.devries', (string)json_encode($row));
+                $this->assertStringNotContainsString('5.1.2e', (string)json_encode($row));
+                continue;
+            }
+
+            $this->assertNull($row['decision']);
+        }
+    }//end testABlindSecondReviewListsAllTenAndHidesTheFourDecidedByAnother()
 }//end class
