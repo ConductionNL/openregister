@@ -88,6 +88,17 @@ final class ExampleSetChangeTargets {
 			return [$this->current(change: $change, earlier: $earlier)];
 		}
 
+		return $this->matching(change: $change);
+	}//end target()
+
+	/**
+	 * Every object a change's `where` finds; none for an empty `where`.
+	 *
+	 * @param array<string, mixed> $change The declared change, its `where` filled.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function matching(array $change): array {
 		$where = (array) $change['where'];
 		if ($where === []) {
 			return [];
@@ -97,7 +108,7 @@ final class ExampleSetChangeTargets {
 			table: new RegisterSchemaRef(register: (string) $change['register'], schema: (string) $change['schema']),
 			where: $where
 		);
-	}//end target()
+	}//end matching()
 
 	/**
 	 * The object a change names, as the instance holds it now; the row the set wrote when the instance has none.

@@ -37,6 +37,17 @@ use Closure;
 final class ExampleSetAccountsTeardown {
 
 	/**
+	 * The delete outcomes that keep an organisation: the report list it is named in, and why.
+	 *
+	 * @var array<string, array{0: string, 1: string}>
+	 */
+	private const KEPT = [
+		ExampleSetInstance::FAILED => ['failed', ''],
+		ExampleSetInstance::LEFT   => ['left', ', which has members the set did not add'],
+		ExampleSetInstance::IN_USE => ['left', ', which objects the set did not remove still belong to'],
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ExampleSetAccounts $accounts The accounts and groups.
@@ -130,24 +141,15 @@ final class ExampleSetAccountsTeardown {
 	 */
 	private function keepsOrganisation(ExampleSetRemovalRun $run, string $uuid): bool {
 		$outcome = $this->instance->delete(uuid: $uuid, ignorable: $this->ignorable(accounts: $run->accounts));
-		if ($outcome === ExampleSetInstance::FAILED) {
-			$run->report['failed'][] = 'OpenRegister organisation '.$uuid;
-			return true;
+		$kept    = (self::KEPT[$outcome] ?? null);
+		if ($kept === null) {
+			$run->report['removed']['organisations']++;
+			return false;
 		}
 
-		if ($outcome === ExampleSetInstance::LEFT) {
-			$run->report['left'][] = 'OpenRegister organisation '.$uuid.', which has members the set did not add';
-			return true;
-		}
+		$run->report[$kept[0]][] = 'OpenRegister organisation '.$uuid.$kept[1];
 
-		if ($outcome === ExampleSetInstance::IN_USE) {
-			$run->report['left'][] = 'OpenRegister organisation '.$uuid.', which objects the set did not remove still belong to';
-			return true;
-		}
-
-		$run->report['removed']['organisations']++;
-
-		return false;
+		return true;
 	}//end keepsOrganisation()
 
 	/**
