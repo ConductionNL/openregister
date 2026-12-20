@@ -82,3 +82,5 @@
 2026-12-20T17:40:43Z rn-1 end app-opencatalogi green:yes scenarios:n/a perf:0 sig:16 units
 - 2026-12-20T17:40:43Z rn-1 run-end 9m reason:context-full (clock showed 17:32 to 17:41) lanes:app-opencatalogi
 2026-12-20T19:33:05Z rn-1 start
+2026-12-20T19:42:47Z rn-1 end app-dossiq green:yes(budget variance) scenarios:- perf:0 sig:1 unit
+- 2026-12-20T19:42:47Z rn-1 run-end 9m reason:other: low budget of progress, composer install took 15m; lanes:app-dossiq

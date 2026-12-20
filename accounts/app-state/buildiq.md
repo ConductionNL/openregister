@@ -263,3 +263,11 @@
 ## 2026-12-20T19:02:11Z rn-4 (sonnet) app-buildiq run, short
 - Goal 1: main a6cd0365 green per earlier notes; no conflicting PRs. Goal 4: 2 more units split onto #2522 (head bbeabff): KnowledgePassages::rank (rowsFor helper at class end), ManifestWidgetReferencePruner::pruneTabsInWidgets (pruneWidgetTabs). Unit tests, phpcs, phpmd, psalm clean on touched files; pruner mutation killed; one new test (testNoFilesNeverReachesTheSearch) kills the surviving empty-files mutant.
 - Setup: bash ~/st/bin/composer-cloud.sh ~/bq works (plain composer install is refused). AppVisibilityResolver::normaliseRoles is only ccn 5, not a candidate.
+
+## 2026-12-20T19:51:36Z cc-3 (sonnet) app-buildiq run
+- Goal 1: main a6cd0365 green per earlier notes; #2527 #2526 #2524 #2522 #2520 #2519 all mergeable/clean. Goal 4: 3 more units onto #2522: AppChannelApplier::coordinatesFor (originRepoSlug), ::credentialNames (credentialNameOf), AgentChannelProvisioner::apply guard via in_array. 350 channel tests green, phpcs/phpmd clean, two mutations killed.
+- Setup: add_repo(push) needed first in this sandbox (gh API 403 otherwise); clone ~/bq works; composer-cloud.sh ok.
+- Left (phpmd ccn>=6 in lib/, not template): AppChannelApplier::applyConnectors, FiredAutomationTrigger::fires, PageLayoutLeafProvider::foldCached, BuiltAppDeepLinkListener::registerOf, ExportsController (many), ApplicationVersionsController (many).
+- 2026-12-20T19:54:33Z cc-3 batch 2 on #2522 (head 798e471): FiredAutomationTrigger::fires (triggerMatches), BuiltAppDeepLinkListener::registerOf (isSlug); new test PageLayoutFoldCacheTest::testAMalformedCacheHitIsFoldedAfresh (mutation-checked). 5176 unit tests green (AppPackageImport excluded, known crash).
+- TRAP: an extra private method raises the CLASS ExcessiveClassComplexity: AppChannelApplier is at 49 of 50 and PageLayoutLeafProvider at the limit, so no new methods in those two classes (applyKind and isFold attempts were reverted). Run phpmd on the file after every split.
+- Left: ApplicationVersionsController/ExportsController units (large classes), PageLayoutLeafProvider::foldCached (class at limit).

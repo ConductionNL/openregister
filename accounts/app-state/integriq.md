@@ -348,3 +348,12 @@
 - Goal 2 (vitest), 6 commits on #4948 (feature/cov-integriq-cc7-20261220, head 2efeb69), each mutation-checked, full vitest 3065 green: PaymentProviderFields 93->99 (live key, log provider, failed check, failed provider list), new eventDeliveriesPageControls.spec.js (filters, NC-event switch, row select, Inspect), new syncDetailPageGuards.spec.js, new informationCategoryStarterSetSettingsMounted.spec.js (75->100), new approvalDetailNavigation.spec.js, traceDetailPage Save as test case open/close. Total vitest lines 96.83 -> ~97.1.
 - NEXT vitest gaps: registry.js (lazy loaders), SourceFormFields 9, EndpointFormFields 7, RuleDetailPage 6, TestSourceModal 5, KeyValueEditor 5, PromotePreviewModal 5, NotificatiesAbonnementForm 5, DatabaseSourcePanel 5, DeveloperPortalPage 5.
 - TRAP: Nc* stubs with inheritAttrs:false keep data-testid in vm.$attrs, not in the DOM; an async component (defineAsyncComponent) mock needs __esModule: true and a render function.
+
+## 2026-12-20T19:41:53Z cb-7 (cov-integriq-a-m)
+- integriq#4950 (feature/cov-integriq-a-m-cb7 -> feature/test-coverage, non-draft, spec links only): 9 scenarios, own uncovered count 1497 -> 1488: mail-intake x4 (access lockdown), connection-run-monitoring 31-day window, connector-catalog x2, dead-letter-replay repeat failure, idp-broker-yivi disallowed attribute. Each linked test run green, mutation-checked.
+- Method: specs a-m with the most test files carrying their '@spec openspec/specs/<spec>' first; read uncovered titles against those files' method names.
+- Rejected: configuration-export-import 'imported entity has no credentials' (test covers Sources only, scenario says all six types); dead-letter-replay non-admin (no attribute test found).
+- No claims held (released at run end).
+
+## cov claims
+- 2026-12-20T19:52:00Z dd-5 cov-integriq-n-z: outbound-opt-out-authority, outbound-message-log, outbound-call-log, zgw-version-translation, tables-bridge

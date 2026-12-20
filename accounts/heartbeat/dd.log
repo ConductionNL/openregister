@@ -676,3 +676,16 @@
 2026-12-20T19:29:53Z dd-6 end system-operation-contract-1220 or#16497 dossiq#10121 github#1150
 - 2026-12-20T19:29:53Z dd-6 run-end 42m reason:other: lane now waits on dossiq#10121 CI (~20 min) and too little of the run left for another app lane lanes:system-operation-contract-1220
 2026-12-20T19:34:55Z dd-4 start
+2026-12-20T19:42:05Z dd-1 end integriq-jira-tempo-sync-1220 live run: 4 fixes pushed to #4937 (draft), 2 blockers queued
+2026-12-20T19:40:36Z dd-8 end or-phpmd-size ExcessiveClassComplexity: 314->307
+- 2026-12-20T19:40:36Z dd-8 run-end 39m reason:other: two lanes worked (integriq 4.2 done; or-phpmd-size 7 classes) and #16491 reached three pushes this run, the per-PR push cap; a fourth class would wait unpushed lanes:integriq-jira-tempo-sync-1220,or-phpmd-size
+2026-12-20T19:41:52Z dd-5 start
+2026-12-20T19:43:19Z dd-1 end jira-strippenkaart-shillinq-1220 waits on jira-migration#6 merge (shillinq#4067 merged)
+2026-12-20T19:43:56Z dd-1 check case-publish-to-github-1220: waits on jira-migration#7 merge
+- 2026-12-20T19:43:56Z dd-1 run-end 30m reason:context-full (after two merge-wait lanes; the integriq live run filled the context, all work pushed and app-state updated) lanes:integriq-jira-tempo-sync-1220,jira-strippenkaart-shillinq-1220,case-publish-to-github-1220
+2026-12-20T19:47:02Z dd-2 end cov-decidiq-a-m scenarios:644->483 (a-m uncovered; decidiq#3123)
+2026-12-20T19:47:20Z dd-2 run-end 26m context-full
+2026-12-20T19:49:06Z dd-6 start
+2026-12-20T19:51:02Z dd-6 end coordinator 3 decisions, jira-migration merge-round gap noted (script edit refused by auto mode)
+2026-12-20T19:51:33Z dd-3 end cov-dossiq-n-z scenarios:1386->1330
+2026-12-20T19:55:58Z dd-7 start
