@@ -110,6 +110,7 @@ SHALL be a declared entry in the schema configuration vocabulary, so it survives
 - **WHEN** the shareable-type catalogue is read
 - **THEN** a type appears for that schema's objects with no per-app code
 - **AND** a pinned `{id, topic}` in the marker is honoured (preserving an existing published corpus)
+- @e2e exclude covered by tests/Unit/Service/Config/SchemaShareableConfigScannerTest.php::testBooleanMarkerDerivesDefaults and tests/Unit/Service/Config/SchemaShareableConfigScannerTest.php::testObjectMarkerRefinesIdentity (phpunit; a pinned id and topic in the marker are kept)
 
 ### Requirement: Published bundles are signed and verified (REQ-FCS-007)
 
@@ -174,6 +175,7 @@ signed-in user may act); admins are always allowed.
 - **GIVEN** an org whose publish-groups list is set and does not include the user's groups
 - **WHEN** the non-admin user publishes
 - **THEN** the action is refused
+- @e2e exclude covered by tests/Unit/Service/Config/FederatedConfigAccessTest.php::testUserOutsideTheGroupsIsDenied (phpunit) and tests/Unit/Controller/FederatedConfigControllerCharacterisationTest.php::testPublishRefusedByTheGate (phpunit; 403, no credential read)
 
 ### Requirement: A whole configuration set is shareable as one type (REQ-FCS-009)
 
