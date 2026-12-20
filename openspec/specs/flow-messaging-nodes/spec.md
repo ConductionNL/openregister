@@ -50,6 +50,7 @@ not out-rank the recipient's own settings.
 - **THEN** no email MUST be sent to them
 - **AND** the run log MUST record the recipient as skipped by preference,
   not as failed
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowMessagingServiceTest::testRecipientPreferenceSkipsTheChannelAndIsRecordedAsSkipNotFailure
 
 #### Scenario: Items flow through unchanged
 
@@ -103,6 +104,7 @@ engine's specs consistently refuse.
 - **WHEN** a run reaches a send node
 - **THEN** no message MUST leave on the silenced channel
 - **AND** the run log MUST record the step as skipped by kill switch
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowMessagingServiceTest::testChannelKillSwitchSilencesFlowSendsAndRecordsTheSkip
 
 #### Scenario: Killing a flow does not silence declarative notifications
 

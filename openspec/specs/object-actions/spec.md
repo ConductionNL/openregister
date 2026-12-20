@@ -38,6 +38,7 @@ once, under the declared action's key. The caller SHALL need `read` on the objec
 - **GIVEN** a schema whose lifecycle is in `provider` mode
 - **WHEN** an object's actions are listed
 - **THEN** the provider's transitions appear with `kind: transition` and their inputs as JSON Schema
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ObjectAction\ObjectActionListTest::testProviderTransitionsAreListedWithTheirInputsAsJsonSchema
 
 ### Requirement: Running an action validates inputs, checks the right and the precondition, then executes its body
 

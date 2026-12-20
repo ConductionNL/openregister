@@ -1679,6 +1679,7 @@ current index in place and SHALL name the failure.
 - **GIVEN** a rebuild that fails halfway
 - **WHEN** the administrator reads the operations console
 - **THEN** the failure is named and search still answers from the previous index
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Search\Service\Search\SearchIndexMaintenanceTest::testAFailedRebuildNamesTheFailureAndChangesNothingElse
 
 ### Requirement: A query resolves field names through the property's own label (REQ-SQF-005)
 

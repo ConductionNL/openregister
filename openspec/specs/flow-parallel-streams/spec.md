@@ -184,6 +184,7 @@ and MUST NOT be what any comparison between runs is built on.
 - **WHEN** each run's log is read in canonical order
 - **THEN** the two sequences of records MUST be identical in branch, node and
   position
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\FlowStreamTest::testTwoRunsWithOppositeTimingProduceIdenticalCanonicalOrder
 
 #### Scenario: The real interleaving is still recoverable
 - **GIVEN** a run whose branches ran concurrently
@@ -244,6 +245,7 @@ worker took a branch and died" is worth seeing even when it is recovered from.
 - **THEN** the claim MUST be released
 - **AND** the branch MUST be recorded as failed, naming the branch
 - **AND** the branch MUST NOT be re-dispatched automatically
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:BackgroundJob\FlowRunWorkerClaimReaperTest::testAStaleClaimIsReleasedItsBranchFailedAndNamedAndNeverReDispatched
 
 #### Scenario: A live long-running firing is not reaped
 - **GIVEN** a branch inside one long step that is still within the runtime it

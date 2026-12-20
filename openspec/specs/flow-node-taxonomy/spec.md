@@ -71,6 +71,7 @@ apps in other repositories, on their own release cycles.
 - **WHEN** the catalog is read
 - **THEN** the node MUST appear
 - **AND** it MUST report `serviceTask` and `other`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowNodeTaxonomyTest::testAnUndeclaredNodeIsStillOfferedAsServiceTaskAndOther
 
 ---
 

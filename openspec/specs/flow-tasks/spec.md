@@ -39,6 +39,7 @@ carried, not interpreted.
 - **THEN** both MUST succeed with the same lifecycle states and the same
   audit entries
 - **AND** neither MUST require a flow definition to exist
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Task\TaskServiceTest::testARunlessTaskCompletesIdenticallyToARunfulOne
 
 #### Scenario: A titleless task still displays
 

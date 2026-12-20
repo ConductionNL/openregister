@@ -46,6 +46,7 @@ with an `error` frame of code `forbidden` naming the right.
 - **WHEN** a user in group `staff` only sends a message through `POST /api/chat/send`
 - **THEN** the response status is 403 and names `llm_use`
 - **AND** the message is not stored and no model is called
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ChatSpecialRightsTest::testANonHolderOfLlmUseIsRefusedWith403AndNoModelIsCalled
 
 ### Requirement: How a right a caller uses is read (REQ-OSR-003)
 

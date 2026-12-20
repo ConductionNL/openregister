@@ -69,6 +69,7 @@ rather than returning an empty body at call time.
 #### Scenario: A response-declaring flow cannot be asynchronous
 - **WHEN** a flow declaring a response is saved with an asynchronous execution mode
 - **THEN** the save is refused with a message naming the conflict, rather than accepted and silently answering empty.
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowWebhookResponseTest::testAnAsynchronousFlowDeclaringAResponseIsRefusedNamingTheConflict
 
 #### Scenario: A failing flow answers honestly
 - **WHEN** a webhook flow fails mid-walk

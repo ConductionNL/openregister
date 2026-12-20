@@ -41,6 +41,7 @@ run SHALL be refused (409).
 - **WHEN** it is retried
 - **THEN** a new queued run against the same flow is returned
 - **AND** the original is still failed
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowRunRetryTest::testRetryQueuesAFreshRunAgainstTheSameFlow
 
 #### Scenario: A non-terminal run cannot be retried
 

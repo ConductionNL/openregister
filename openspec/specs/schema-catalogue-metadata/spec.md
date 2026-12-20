@@ -63,6 +63,7 @@ anonymous caller.
 - **WHEN** an anonymous client requests `GET /api/schemas/{id}`
 - **THEN** the response carries `classification` and `catalogue.sourceSystem`
 - **AND** the response carries no `catalogue.contact`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\SchemasControllerCatalogueTest::testAnAnonymousReaderSeesNoContactInTheListOrTheDetail
 
 ### Requirement: Catalogue metadata travels with the register
 

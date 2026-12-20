@@ -637,6 +637,7 @@ second time.
 - **GIVEN** an ensure call that has already run
 - **WHEN** it runs again with the same items and history
 - **THEN** no row and no audit entry MUST be added
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Case\CasePlanEnsurerTest::testHalfWrittenPlanResumesAndSecondRunChangesNothing
 
 #### Scenario: An illegal recorded state is refused before writing
 

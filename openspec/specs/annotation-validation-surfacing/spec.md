@@ -38,6 +38,7 @@ succeeds MUST NOT change: a failing advisory annotation still does not abort it.
 - **WHEN** the save completes
 - **THEN** a `nextcloud.log` warning MUST still be recorded naming the schema and annotation family,
   in addition to (not instead of) the response `warnings` entry
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\SchemaMapperDiscardedAnnotationsTest::testEachDiscardedFamilyIsListedAndStillLogged
 
 ### Requirement: A dropped configuration key is named in the warnings of a save and an import
 When a schema save drops a configuration key (an undeclared `x-openregister-*` key) or drops or only

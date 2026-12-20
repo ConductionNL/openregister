@@ -61,6 +61,7 @@ original write and the reversal as two acts with their own actors.
 - **WHEN** it is reversed inside its window
 - **THEN** a new job runs restoring the recorded prior value on each member
 - **AND** the new job names the original as its cause
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\BulkJob\BulkJobReversalTest::testAHundredCasesGoBackAsOneJobNamingTheOriginal
 
 #### Scenario: the reversal is authorised for the person doing it
 

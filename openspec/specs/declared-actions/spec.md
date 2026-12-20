@@ -261,6 +261,7 @@ listed as runnable.
 - **GIVEN** a schema declaring `close-and-notify` with `macro: true` and `flow`
 - **WHEN** the schema is saved and the action is invoked
 - **THEN** the save succeeds and the action runs the flow exactly as before
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ObjectAction\ObjectActionDefinitionTest::testAnExistingMacroDeclarationReadsAsAFlowAction
 
 #### Scenario: a bodiless action is grantable but not runnable
 

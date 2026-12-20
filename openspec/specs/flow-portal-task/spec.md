@@ -297,6 +297,7 @@ not a reconstruction.
 - **WHEN** the node fires
 - **THEN** the firing MUST fail naming the missing reason
 - **AND** no new task MUST be created
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\Nodes\PortalTaskNodeTest::testReEntryWithoutAReasonIsRefusedAndCreatesNothing
 
 ### Requirement: The overdue path is consumed from flow-business-timers, never rebuilt
 
