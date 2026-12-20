@@ -1,1 +1,1 @@
-2026-12-20T02:57:21Z cx-2 #2480 +9 commits: check_e2e_coverage 360->328, value objects tested, 4 new mutation-checked tests; findings in app-state
+2026-12-20T03:21:00Z cx-7 hermiq#2490 (llm-runner tests in check:specs, main) + hermiq#2491 (2 vue clone pairs shared, feature/refactoring); rest needs a live OR+hermiq stack
