@@ -45,6 +45,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Service\Audit\ReadEventVisibility
  * @uses   \OCA\OpenRegister\Service\Settings\ConfigurationSettingsSupport
  * @uses   \OCA\OpenRegister\Service\Settings\SettingsDirectory
+ * @uses   \OCA\OpenRegister\Service\Audit\StoredGroupIds
  * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministrativeRetentionPeriod
  * @uses \OCA\OpenRegister\Kernel\Contracts\AdministrativeRetentionInterval
  */
