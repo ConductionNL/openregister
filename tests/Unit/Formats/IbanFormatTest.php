@@ -24,7 +24,9 @@ namespace OCA\OpenRegister\Tests\Unit\Formats;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use OCA\OpenRegister\Formats\ContactStringFormats;
 use OCA\OpenRegister\Formats\FormatFactory;
+use OCA\OpenRegister\Formats\IdentifierStringFormats;
 use OCA\OpenRegister\Formats\IbanFormat;
 use OCA\OpenRegister\Formats\UserFormat;
 use OCP\IUserManager;
@@ -35,6 +37,8 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(IbanFormat::class)]
 #[CoversClass(FormatFactory::class)]
+#[CoversClass(IdentifierStringFormats::class)]
+#[CoversClass(ContactStringFormats::class)]
 #[UsesClass(UserFormat::class)]
 final class IbanFormatTest extends TestCase {
 
