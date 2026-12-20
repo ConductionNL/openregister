@@ -504,6 +504,7 @@ mapper/service.
 - **WHEN** `GET /api/schemas/{id}/explore` is called
 - **THEN** the response MUST list the discovered properties
 - **AND** `POST /api/schemas/{id}/update-from-exploration` MUST be able to apply selected discovered properties onto the schema
+- @e2e exclude {an HTTP contract with no screen of its own; asserted by phpunit:Service\SchemaServiceTest::testExploreSchemaPropertiesDiscoversProperties (properties carried by objects but not declared are listed under discovered_properties) and testUpdateSchemaFromExplorationMergesAndSaves, plus newman:openregister-resource-routes 'Explore schema' and 'Update from exploration adds a property' (the selected property lands on the schema; Newman API Test Suite green on main 51701139)}
 
 #### Scenario: Related returns incoming and outgoing references
 @e2e exclude an HTTP contract (incoming, outgoing and total from GET /api/schemas/{id}/related) with no screen of its own; no screen exists yet for a schema's related schemas
