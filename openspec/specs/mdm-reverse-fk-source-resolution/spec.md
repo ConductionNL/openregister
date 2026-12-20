@@ -27,6 +27,7 @@ unaffected.
 #### Scenario: Absent `sourceLink` defaults to embedded mode
 - **WHEN** a schema's survivorship/merge annotation has no `sourceLink` block
 - **THEN** sources MUST be resolved from the master payload's `sourceLinkField` (embedded records + uuid references), identical to pre-change behaviour
+- @e2e exclude covered by tests/Unit/Service/Survivorship/SourceRecordResolverTest.php::testEmbeddedReturnsInlineRecords and tests/Unit/Service/Survivorship/SourceRecordResolverTest.php::testEmbeddedResolvesUuidReferences (phpunit; without a sourceLink block the sources come from sourceLinkField, inline records and uuid references, with no reverse-FK query)
 
 #### Scenario: reverseFk mode is shape-validated
 - **WHEN** a schema declares `sourceLink.mode = "reverseFk"` without `sourceSchema` or without `referenceField`
