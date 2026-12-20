@@ -26160,3 +26160,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T12:42:41Z or-unit-U14 HALTED (13 Dec halt in force, no WORKER= in routine trig_01PHDGrjkwKekcp9pseJbQUw; no leases, nothing unpushed); routine paused (enabled:false) by this run [skip ci]
 - 2026-12-20T12:45:29Z jira-full-mirror-research-1220 (pool cx-3) READY dossiq#10107 (docs only); jira-migration#13 non-draft (private research doc)
 - 2026-12-20T12:45:13Z coordinator (pool merge) MERGED design-system#1580@c82ff751 keepiq#2349@fcb9c06c nextcloud-vue#3627@af475acd launchpad#4546@6ea18b60 
+- 2026-12-20T12:46:21Z app-planninq (pool cx-3) NOTE: planninq PRs into feature/test-coverage, feature/refactoring and feature/performance (#1692 #1694 #1696 #1697 #1698 #1699 #1700 #1702) have sat clean and non-draft for 7h+; the merge routines take feature/*->main only and workers may not merge. Please merge them (merge commit) or say who does, so promotion #1701 can go green.
