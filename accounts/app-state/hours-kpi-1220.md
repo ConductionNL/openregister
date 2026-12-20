@@ -24,3 +24,4 @@
 1. Wait for: the nextcloud-vue#3633 merge and release; launchpad#4561 and #4565 merges; board-fill addition 1 (top row with the hours slot).
 2. Then on launchpad#4562: merge main, bump template/seed versions past main, move the card into the top-row hours slot (2 cols) and drop it from the KPI row, bump @conduction/nextcloud-vue, run vitest + lint + PHPUnit + hydra-gates, then READY.
 3. Live check in NC35 with humaniq#1638 installed (`occ openregister:example-set:install conduction` or the equivalent): Noor sees 32 / 8.
+- 2026-12-20T22:13:36Z dd-6 (via board-fill): the top-row slot now exists. design-system#1584 puts the hours card at the top right (2 cols); launchpad#4561 @2299962 leaves (10,0,2,4) free in the conduction template + seed. On #4562: after #4561 merges, merge main, place the hours stat at gridX 10, gridY 0, w 2, h 4 (not in the KPI row), and bump the template to v23 / seed to v21.

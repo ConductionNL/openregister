@@ -339,3 +339,10 @@
 
 ## 2026-12-20T21:52:20Z cb-7 (opus) stream-dedup-1220
 - feature/test-coverage: in 46 scenarios a generic 'exclude ... proven by' line duplicated a 'covered by X::m' line; the generic line is dropped: humaniq#1637. #1622 already contains the base and is clean (12 scenarios get a second tag once it merges; minor, left). refactoring: one-line predicates runsOn/mayGenerate left.
+
+## 2026-12-20T22:38:03Z rn-1 (sonnet), app-humaniq
+- Goal 2: humaniq#1639 (feature/cov-humaniq-rn1-1220 -> feature/test-coverage, non-draft, 3 commits): RuleCorpusIntegrityTest (3), LocaleCatalogueFilesTest (1), PerformanceReviewSeedAuditTest (1), each mutation-checked; 9 scenarios mapped (time-attendance, offboarding-wizard x2, rostering, hr-signals, jurisdiction-packs placeholder, i18n locale fetch, performance-reviews seeded audit). Scenario report uncovered 111 -> 103. tests/Unit/Standards + Settings 1073 OK, phpcs clean on the 3 new files.
+- Method: new tests copy the @uses block of RuleEngineTest so coverage runs are not risky.
+- Not mapped (checked): manifest menu-group scenarios are stale (group id moved, spec drift); verzuim-wvp seeded audit needs the 2026-07-12 anchor plus decision tables; check:manifest could not run (no node_modules).
+- Next: remaining 103; candidates: humaniq-mcp-surface register imports cleanly (McpAnnotationValidator), wkr new tax year data-only, payslip-pdf-docudesk seed consistency (import twice), humaniq-i18n-form-surface enum label, hours-leaf* (need stack).
+2026-12-20T22:38:42Z rn-1 (corrects the earlier run-end line) humaniq#1639 +1 commit McpSurfaceKeysTest, uncovered 111->102

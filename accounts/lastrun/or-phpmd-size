@@ -1,1 +1,1 @@
-2026-12-20T21:05:30Z dd-3 or-phpmd-size: #16491 head caa85f06, size rules 305->~290 (9 classes: DuplicateDetectionService, FileExtractionController, DuplicateController, FilePublishingHandler, FlowTokenRouter, ScheduledFilterParser, ObjectDateEventBuilder, PartyMergeListener, CascadeRestoreService); batch-13 ratchet red fixed
+2026-12-20T22:11:30Z dd-1 #16491 b6448ec8 batch 16: GenericStoreService, ContactsController, MetadataHydrationHandler, SearchQueryHandler (size -7); batch-15b ContactLinkSnapshot edge red noted

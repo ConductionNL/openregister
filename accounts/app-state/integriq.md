@@ -371,3 +371,11 @@
 
 ## 2026-12-20T21:52:20Z cb-7 (opus) stream-dedup-1220
 - feature/test-coverage: #4950 was dirty because both lanes tagged the same scenarios. Merged the base into it and kept the base's tags; one new tag is left (connector-catalog 'new provider appears'), and it is clean now. #4954 duplicates vitest suites the base already has: WITHDRAWN. Most of the 39 scenarios with two tags are requirement-level; 3 are manual, left. refactoring: identical tiny per-controller helpers (refusal, submitted, suspensionContext) left alone.
+
+## 2026-12-20T22:28:20Z dd-7 (opus) app-integriq
+- Goal 1: main 4491afd5 green (42 success, 16 skipped).
+- Goal 2: integriq#4956 (feature/cov-integriq-dd7-20261220 -> feature/test-coverage, non-draft, 2 pushes): 5 tests over SourceFormFields, NotificatiesAbonnementForm, TestSourceModal, DatabaseSourcePanel, each mutation-checked; full vitest 3088 green. Measured coverage before: lines 97.15% (3083 tests).
+- MEASURE: `npm run test:coverage` writes coverage-vitest/coverage-summary.json (~2 min). For one file's missed lines run vitest with --coverage.reporter=json --coverage.include=<file> on the specs that import it and read coverage-final.json statementMap. The remaining gaps are mostly template handlers (v-model, @update:*, @closing): drive them by $emit on the stubbed child, not by calling the method.
+- NOT A GAP: src/registry.js 50% = the lazy () => import() loaders, never run in unit tests by design (registryLazy.spec.js).
+- cb-6's 'NEXT vitest gaps' list is stale: TestSourceModal and EndpointFormFields are covered apart from handlers.
+- NEXT: PromotePreviewModal (lines 123 rebind v-model, 164 override checkbox, 188/203 loading icons, 642 onClose; see promotePreviewModalGolden.spec.js for the mount), DeveloperPortalPage (5 lines), SynchronizationDetailPage (5), outlook/pane.js (5), RuleDetailPage (6), EndpointFormFields (7), SourceFormFields lines 104/249/299/328 (per-user switch, SMS/post field @update).

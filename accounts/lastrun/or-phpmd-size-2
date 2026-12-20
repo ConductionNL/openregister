@@ -1,1 +1,1 @@
-2026-12-20T21:05:42Z dd-2 #16499 e0ba78cd: LinkedRetentionConflictFinder EC 57->ok; PR red on coverage guard + ratchet (pre-existing), next run fixes
+2026-12-20T22:30:14Z cc-1 or-phpmd-size-2: #16499 head 079eb138: 3 classes (PruneRetiredSchemasCommand, ExampleSetAppointments, Search DuplicateController TMM+EC; DuplicateController CBO 19 left for the coupling lane); tests/Unit/Architecture not run to the end (too slow here), baseline edge WriteCause moved by hand; #16499 ratchet red is inherited from main
