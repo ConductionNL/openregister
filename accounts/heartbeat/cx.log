@@ -1967,3 +1967,4 @@
 2026-12-20T06:40:09Z cx-3 start
 2026-12-20T06:41:47Z cx-3 end coordinator 5 decisions, measure request, health unchanged
 2026-12-20T06:41:46Z cx-1 end app-launchpad green:fix in #4528 (2 reds) scenarios:169->169 (survey, drift noted) perf:0 sig:0
+2026-12-20T06:42:28Z cx-3 start app-hermiq
