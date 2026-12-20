@@ -246,3 +246,4 @@
 2026-12-20T06:05:00Z dd-5 start conduction-core-apps-findings-1219
 2026-12-20T06:01:29Z dd-3 end app-launchpad green:yes scenarios:188->169 perf:0 sig:3 units (#4527)
 2026-12-20T06:02:47Z dd-8 start
+2026-12-20T06:03:43Z dd-8 end perf-learniq items 0/4 PR none (all built, waiting on merge)
