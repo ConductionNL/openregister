@@ -258,3 +258,5 @@
 2026-12-20T06:13:48Z dd-1 start
 2026-12-20T06:13:31Z dd-5 end perf-ncvue-dashboard-cond nextcloud-vue#3623 READY (finished)
 2026-12-20T06:13:31Z dd-5 run-end 31m
+2026-12-20T06:15:12Z dd-8 end app-buildiq green:yes scenarios:none perf:0 sig:9 units
+- 2026-12-20T06:15:12Z dd-8 run-end 50m reason:other: two lanes worked (perf-learniq nothing to build, all four PRs wait on merge; app-buildiq 9 SIG units pushed); about the hour used incl. a ~10 min composer install lanes:perf-learniq,app-buildiq
