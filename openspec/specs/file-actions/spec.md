@@ -1656,6 +1656,7 @@ Every file read of an object SHALL require read on that object, decided by the s
 - **WHEN** `behandelaar` lists the files of the submission
 - **THEN** the response lists both attachments
 - **AND** `behandelaar` can download each of them with its original bytes
+- @e2e exclude {a files API read with no screen of its own; asserted by phpunit:Controller\FilesControllerObjectAccessTest::testAHandlerGroupMemberListsTheIntakesAttachments (a member of the granted group lists both attachments, total 2)}
 
 #### Scenario: A user outside the authorized groups is refused
 
@@ -1664,6 +1665,7 @@ Every file read of an object SHALL require read on that object, decided by the s
 - **WHEN** `gewoon` lists the files of the submission
 - **THEN** the response is HTTP 404, as reading the object is
 - **AND** the response carries no file name, no file id and no file count
+- @e2e exclude {a files API refusal with no screen of its own; asserted by phpunit:Controller\FilesControllerObjectAccessTest::testANonMemberGets404AndNoFileList (a user in no read group gets 404 with no results and no total, and the files are never listed)}
 
 #### Scenario: A user outside the authorized groups cannot fetch a file by id
 @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
