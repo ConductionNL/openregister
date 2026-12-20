@@ -159,6 +159,8 @@ class ConfigurationServiceDelegationTest extends TestCase {
 	/**
 	 * Without the connector app there is no connector, and export passes none.
 	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-export-configuration-through-the-facade
+	 *
 	 * @return void
 	 */
 	public function testExportWithoutTheConnectorPassesNone(): void {
@@ -190,6 +192,8 @@ class ConfigurationServiceDelegationTest extends TestCase {
 	 *
 	 * @runInSeparateProcess
 	 * @preserveGlobalState disabled
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-export-configuration-through-the-facade
 	 *
 	 * @return void
 	 */
@@ -242,6 +246,8 @@ class ConfigurationServiceDelegationTest extends TestCase {
 	/**
 	 * Upload, file-path import, preview and the cache handler are straight delegations.
 	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-upload-resolution-accepts-file-url-or-inline-json
+	 *
 	 * @return void
 	 */
 	public function testStraightDelegations(): void {
@@ -263,6 +269,8 @@ class ConfigurationServiceDelegationTest extends TestCase {
 
 	/**
 	 * An app import runs inside a system-operation scope.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-app-imports-its-bundled-configuration-through-the-facade
 	 *
 	 * @return void
 	 */

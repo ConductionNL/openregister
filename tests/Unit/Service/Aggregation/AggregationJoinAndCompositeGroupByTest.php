@@ -64,6 +64,7 @@ use Doctrine\DBAL\Platforms\SqlitePlatform;
 use OCA\OpenRegister\Tests\Unit\Service\Object\PermissionAskArgs;
 use OCP\DB\IPreparedStatement;
 use OCP\DB\IResult;
+use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\IUserSession;
 use PDO;
@@ -104,6 +105,13 @@ class AggregationJoinAndCompositeGroupByTest extends TestCase {
 	private SchemaMapper&MockObject $schemaMapper;
 
 	private IDBConnection&MockObject $db;
+
+	/**
+	 * The administered fallback row cap, when a test sets one.
+	 *
+	 * @var IAppConfig|null
+	 */
+	private ?IAppConfig $rowCapConfig = null;
 
 	private AggregationCache&MockObject $cache;
 
@@ -1205,6 +1213,32 @@ class AggregationJoinAndCompositeGroupByTest extends TestCase {
 		$this->assertFalse($result['join']['truncated']);
 	}//end testJoinTruncatedIsFalseBelowTheRowCap()
 
+	/**
+	 * An administrator who raises the cap gets every row of a read past the default, untruncated.
+	 *
+	 * 30 000 joined rows mark the read truncated under the default 10 000; under
+	 * an administered 50 000 the same read sums all of them and is not truncated.
+	 *
+	 * @spec openspec/specs/aggregation-api/spec.md#scenario-an-administrator-raises-the-cap
+	 */
+	public function testARaisedCapReadsPastTheDefaultWithoutTruncating(): void {
+		$rows = array_fill(0, 30000, ['programmeCode' => 'P1', 'authorisedAmount' => 1]);
+		$ref = new NamedAggregationRef(register: 'finance', schema: 'commitment-line', name: 'committed');
+
+		$default = $this->makeJoinRunner(joinedRowsOverride: $rows)->run(ref: $ref);
+		$this->assertTrue($default['join']['truncated'], 'the default cap of 10 000 truncates a 30 000-row read');
+
+		$this->setUp();
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueInt')->with('openregister', 'aggregationFallbackRowCap', 10000)->willReturn(50000);
+		$this->rowCapConfig = $appConfig;
+
+		$raised = $this->makeJoinRunner(joinedRowsOverride: $rows)->run(ref: $ref);
+
+		$this->assertFalse($raised['join']['truncated']);
+		$this->assertSame(30000.0, $raised['groups'][0]['joined']['commitment-budget.authorisedAmount']);
+	}//end testARaisedCapReadsPastTheDefaultWithoutTruncating()
+
 	// ------------------------------------------------------------------
 	// Fixtures + helpers.
 	// ------------------------------------------------------------------
@@ -1710,7 +1744,8 @@ class AggregationJoinAndCompositeGroupByTest extends TestCase {
 		return new AggregationRunner(
 			sources: new AggregationSources(
 				catalog: new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->magicMapper),
-				db: $this->db
+				db: $this->db,
+				appConfig: $this->rowCapConfig
 			),
 			cache: $this->cache,
 			access: new AggregationAccess(

@@ -370,7 +370,27 @@ class FlowRunServiceExecuteNodeTest extends TestCase {
 	}//end testACallerKeyOutsideTheNodesVocabularyDoesNotReachIt()
 
 	/**
+	 * The spec's own call: an undeclared webhookUrl is dropped and the published folder stays.
+	 *
+	 * @spec openspec/specs/flow-run-node/spec.md#scenario-a-caller-key-the-node-does-not-declare-is-dropped
+	 *
+	 * @return void
+	 */
+	public function testAnUndeclaredCallerKeyIsDroppedAndThePublishedFolderStays(): void {
+		$run = $this->service->queueRun(flowId: 'f1', options: new FlowRunQueueOptions(trigger: FlowRunService::TRIGGER_DIRECT_NODE, context: [FlowRunService::NODE_ID_CONTEXT_KEY => 'target'], user: 'alice'));
+
+		$this->service->runNode(
+			pass: new FlowRunPass(run: $run, flow: $this->flowDoc(), subject: new ExecuteNodeSubject()),
+			config: ['templateId' => 'picked', 'webhookUrl' => 'https://example.invalid/']
+		);
+
+		$this->assertSame(['templateId' => 'picked', 'folder' => 'Besluiten'], $this->target->lastConfig);
+	}//end testAnUndeclaredCallerKeyIsDroppedAndThePublishedFolderStays()
+
+	/**
 	 * A node that declares no config vocabulary takes nothing from the caller.
+	 *
+	 * @spec openspec/specs/flow-run-node/spec.md#scenario-a-caller-key-the-node-does-not-declare-is-dropped
 	 *
 	 * @return void
 	 */

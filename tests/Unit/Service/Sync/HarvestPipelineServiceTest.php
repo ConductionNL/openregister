@@ -570,6 +570,9 @@ class HarvestPipelineServiceTest extends TestCase {
 		$this->assertNull($failed->getObjectUuid());
 	}
 
+	/**
+	 * @spec openspec/specs/data-sync-harvesting/spec.md#scenario-an-incomplete-fetch-tombstones-nothing
+	 */
 	public function testAnIncompleteBatchTombstonesNothing(): void {
 		$fetcher = $this->batchFetcher(new HarvestBatch(
 			items: ['ds-1' => ['id' => 'ds-1']],

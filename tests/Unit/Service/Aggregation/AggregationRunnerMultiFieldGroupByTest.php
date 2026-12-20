@@ -98,6 +98,8 @@ class AggregationRunnerMultiFieldGroupByTest extends TestCase {
 	/**
 	 * Two-field native groupBy returns one row per distinct (vendor, bucket)
 	 * tuple with the correct SUM, and the emitted SQL is a real GROUP BY a, b.
+	 *
+	 * @spec openspec/specs/aggregation-api/spec.md#scenario-two-field-native-groupby-returns-one-row-per-distinct-tuple
 	 */
 	public function testNativeTwoFieldGroupBySum(): void {
 		$runner = $this->makeNativeRunner(capturedSql: $captured);
@@ -155,6 +157,8 @@ class AggregationRunnerMultiFieldGroupByTest extends TestCase {
 	/**
 	 * Single-field groupBy keeps the backward-compatible `{key, value}`
 	 * shape on the native path (no `keys` map).
+	 *
+	 * @spec openspec/specs/aggregation-api/spec.md#scenario-single-field-groupby-stays-backward-compatible
 	 */
 	public function testNativeSingleFieldGroupByIsBackwardCompatible(): void {
 		$runner = $this->makeNativeRunner(capturedSql: $captured);
@@ -185,6 +189,8 @@ class AggregationRunnerMultiFieldGroupByTest extends TestCase {
 	/**
 	 * The native-SQL and PHP-fallback paths agree on the exact same grouped
 	 * tuples and values for the two-field sum aggregation.
+	 *
+	 * @spec openspec/specs/aggregation-api/spec.md#scenario-native-and-php-fallback-paths-agree
 	 */
 	public function testNativeAndPhpFallbackAgree(): void {
 		$native = $this->makeNativeRunner(capturedSql: $ignored)->runAdhoc(

@@ -41,6 +41,8 @@ class PropertyConversionServiceTest extends TestCase {
 	 * own figures, 4,000 stored values of which 12 are not numeric.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-a-property-type-change-on-populated-objects-is-a-declared-conversion-req-clh-005
 	 */
 	public function testAnAdministratorSeesWhatAConversionWouldCost(): void {
 		$values = array_fill(0, 3988, '42');

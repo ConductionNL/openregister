@@ -30,24 +30,28 @@ reference), or `provenance` (engine-filled source pointer), an optional
 
 - **WHEN** a schema is saved with a handoff entry declaring `targetSemanticType: "https://openregister.app/ns#Case"`, a mapping using only the five expression kinds, and `onSuccess.set: { "status": "handed-off" }`
 - **THEN** schema-save validation SHALL accept the schema and the handoff becomes available on that schema's objects
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Handoff\HandoffAnnotationValidatorTest::testValidDeclarationIsAccepted
 
 #### Scenario: Unknown mapping expression kind is rejected
 
 
 - **WHEN** a schema is saved with a mapping value using an expression kind outside `[from, const, template, semanticRef, provenance]`
 - **THEN** schema-save validation SHALL reject the schema with a `handoff-bad-mapping-expression` error naming the offending field
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Handoff\HandoffAnnotationValidatorTest::testUnknownExpressionKindIsRejected
 
 #### Scenario: Target kind URI is malformed
 
 
 - **WHEN** a handoff entry declares a `targetSemanticType` that is not an absolute URI
 - **THEN** schema-save validation SHALL reject the schema with a `handoff-bad-target-type` error
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Handoff\HandoffAnnotationValidatorTest::testMalformedTargetTypeIsRejected
 
 #### Scenario: `onSuccess.set` names a property missing from the source schema
 
 
 - **WHEN** a handoff entry declares `onSuccess.set` for a property the source schema does not define
 - **THEN** schema-save validation SHALL reject the schema with a `handoff-bad-success-update` error
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Handoff\HandoffAnnotationValidatorTest::testOnSuccessUnknownPropertyIsRejected
 
 ### Requirement: Kind contract binding on the implementing schema
 
@@ -63,12 +67,14 @@ emitting schema never names a concrete target property.
 
 - **WHEN** a schema declaring `implements: ["https://openregister.app/ns#Case"]` is saved with a `handoffContract` binding covering every mandatory `ns#Case` contract field
 - **THEN** schema-save validation SHALL accept it and the schema becomes a resolvable handoff provider for `ns#Case`
+- @e2e exclude schema-save validation, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\SchemaMapper\HandoffDeclarationRefusalsTest::testACompleteContractBindingIsAccepted and phpunit:OCA\OpenRegister\Tests\Unit\Service\Handoff\HandoffServiceTest::testListAvailabilityReportsAvailableProvider
 
 #### Scenario: Implementer omits a mandatory contract field
 
 
 - **WHEN** a schema declares `implements` for a kind but its `handoffContract` binding omits a mandatory field of that kind's contract
 - **THEN** schema-save validation SHALL reject the schema with a `handoff-contract-incomplete` error listing the missing fields
+- @e2e exclude schema-save refusal, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\SchemaMapper\HandoffDeclarationRefusalsTest::testTheIncompleteRefusalListsTheMissingFields
 
 #### Scenario: A case handoff can name the case type
 
@@ -107,6 +113,7 @@ atomic: a handoff either fully happens or leaves no partial state.
 
 - **WHEN** a user triggers a handoff but OR RBAC denies create on the resolved implementing schema
 - **THEN** the engine SHALL refuse with a permission error and SHALL NOT escalate privileges to complete the conversion
+- @e2e exclude engine refusal before any write; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Handoff\HandoffServiceTest::testCreateRefusalHappensBeforeAnyWrite and phpunit:OCA\OpenRegister\Tests\Unit\Service\Handoff\HandoffServiceTest::testPermissionChecksRunInOrderBeforeTheFirstWrite
 
 #### Scenario: Semantic references are carried, not copied
 

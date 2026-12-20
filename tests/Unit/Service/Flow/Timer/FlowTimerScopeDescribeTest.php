@@ -149,6 +149,9 @@ class FlowTimerScopeDescribeTest extends TestCase {
 	/**
 	 * A suspended timer is never overdue and its clock is not running.
 	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#scenario-a-suspended-term-is-not-overdue
+	 * @e2e flow-business-timers::a-suspended-term-is-not-overdue
+	 *
 	 * @return void
 	 */
 	public function testASuspendedTimerIsNotOverdue(): void {

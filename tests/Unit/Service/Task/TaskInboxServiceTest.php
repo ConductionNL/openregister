@@ -32,6 +32,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskInboxAudience;
 use OCA\OpenRegister\Db\TaskInboxCriteria;
+use OCA\OpenRegister\Db\TaskInboxFilter;
+use OCA\OpenRegister\Db\TaskInboxSelection;
 use OCA\OpenRegister\Db\TaskMapper;
 use OCA\OpenRegister\Service\Task\InboxListing;
 use OCA\OpenRegister\Service\Task\TaskInboxPage;
@@ -156,6 +158,47 @@ class TaskInboxServiceTest extends TestCase {
 	}//end testPaginationReportsTheDatastoreTotalOverTheSameCriteria()
 
 	/**
+	 * A FILTER NARROWS THE QUERY, NOT THE PAGE: a state filter on page two
+	 * reaches both the page read and the count, so the reported total is the
+	 * number of tasks matching the filter across every page, not the rows
+	 * that happen to sit on this page.
+	 *
+	 * @return void
+	 * @spec openspec/specs/flow-task-projections/spec.md#scenario-a-filter-narrows-the-query-not-the-page
+	 */
+	public function testAStateFilterNarrowsTheQueryAndTheTotalNotThePage(): void {
+		$criteria = new TaskInboxCriteria(
+			audience: new TaskInboxAudience(uid: 'alice'),
+			selection: new TaskInboxSelection(filter: new TaskInboxFilter(states: [Task::STATE_ACTIVE]))
+		);
+		$statesSeenByFind = null;
+		$statesSeenByCount = null;
+
+		$this->tasks->expects($this->once())->method('findInbox')->willReturnCallback(
+			function (TaskInboxCriteria $c, ListQuery $page) use (&$statesSeenByFind): array {
+				$statesSeenByFind = $c->states;
+				$this->assertSame(10, $page->offset);
+
+				return $this->tasksPage(count: 3);
+			}
+		);
+		$this->tasks->expects($this->once())->method('countInbox')->willReturnCallback(
+			static function (TaskInboxCriteria $c) use (&$statesSeenByCount): int {
+				$statesSeenByCount = $c->states;
+
+				return 13;
+			}
+		);
+
+		$result = $this->inbox->inbox(criteria: $criteria, page: new TaskInboxPage(limit: 10, offset: 10));
+
+		$this->assertSame([Task::STATE_ACTIVE], $statesSeenByFind, 'The filter must reach the page query.');
+		$this->assertSame([Task::STATE_ACTIVE], $statesSeenByCount, 'The filter must reach the count query.');
+		$this->assertCount(3, $result['results']);
+		$this->assertSame(13, $result['total'], 'The total counts every matching task, not this page.');
+	}//end testAStateFilterNarrowsTheQueryAndTheTotalNotThePage()
+
+	/**
 	 * No identity, no inbox: an empty uid returns nothing and asks the
 	 * datastore nothing.
 	 *
@@ -212,6 +255,7 @@ class TaskInboxServiceTest extends TestCase {
 	 * is still null, because a stored synthesized title goes stale.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-a-titleless-task-still-displays
 	 */
 	public function testATitlelessTaskGetsADisplayTitleAndStaysTitleless(): void {
 		$task = new Task();

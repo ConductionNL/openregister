@@ -75,6 +75,8 @@ class SaveObjectDraftStatusTest extends TestCase {
 
 	/**
 	 * An ordinary update of a draft keeps it a draft; leaving it without the submit is refused.
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#scenario-a-plain-save-still-cannot-leave-draft
 	 */
 	public function testAnUpdateKeepsTheDraftAndCannotLeaveIt(): void {
 		$entity = new ObjectEntity();
@@ -85,7 +87,13 @@ class SaveObjectDraftStatusTest extends TestCase {
 		$this->apply(entity: $entity, selfData: []);
 		$this->assertSame('draft', $entity->getStatus());
 
-		$this->expectException(ValidationException::class);
-		$this->apply(entity: $entity, selfData: ['status' => 'active']);
+		try {
+			$this->apply(entity: $entity, selfData: ['status' => 'active']);
+			$this->fail('A plain save left draft.');
+		} catch (ValidationException) {
+			// Refused, as it must be.
+		}
+
+		$this->assertSame('draft', $entity->getStatus(), 'the refused save leaves the object a draft');
 	}//end testAnUpdateKeepsTheDraftAndCannotLeaveIt()
 }//end class

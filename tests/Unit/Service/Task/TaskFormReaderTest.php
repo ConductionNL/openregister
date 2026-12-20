@@ -386,6 +386,7 @@ class TaskFormReaderTest extends TestCase {
 
 	/**
 	 * An external step is refused without the Forms app, at save time, naming the app.
+	 * @spec openspec/specs/flow-task-forms/spec.md#scenario-an-external-step-is-refused-without-the-forms-app
 	 */
 	public function testAnExternalFormIsRefusedWithoutTheFormsApp(): void {
 		$this->apps->method('isInstalled')->with('forms')->willReturn(false);
@@ -430,6 +431,7 @@ class TaskFormReaderTest extends TestCase {
 	 * Spec scenario: a flow task form uses the same service; the refusal comes from FormDestinationValidator.
 	 *
 	 * @spec openspec/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
+	 * @spec openspec/specs/form-destination/spec.md#scenario-a-flow-task-form-uses-the-same-service
 	 */
 	public function testTheStepSaveRefusalComesFromTheFormDestinationValidator(): void {
 		$validator = $this->createMock(FormDestinationValidator::class);

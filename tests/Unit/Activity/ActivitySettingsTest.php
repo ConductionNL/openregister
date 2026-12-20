@@ -63,6 +63,9 @@ class ActivitySettingsTest extends TestCase {
 	 * @param array<int, mixed> $expected Identifier, name, group id, group name, priority and the four flags.
 	 *
 	 * @return void
+	 * @spec openspec/specs/activity-provider/spec.md#scenario-object-activity-setting
+	 * @spec openspec/specs/activity-provider/spec.md#scenario-register-activity-setting
+	 * @spec openspec/specs/activity-provider/spec.md#scenario-schema-activity-setting
 	 */
 	#[DataProvider('settings')]
 	public function testTheSettingAnswersAsRecorded(string $class, array $expected): void {

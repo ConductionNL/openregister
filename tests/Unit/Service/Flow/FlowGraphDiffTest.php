@@ -73,6 +73,8 @@ class FlowGraphDiffTest extends TestCase {
 	 * Removing a step is major, and the step is named.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-semantic-versions/spec.md#requirement-taking-something-away-is-major-everything-else-is-minor
 	 */
 	public function testARemovedStepIsMajorAndNamed(): void {
 		$after = $this->published();
@@ -88,6 +90,8 @@ class FlowGraphDiffTest extends TestCase {
 	 * Removing an edge is major even when every node survives.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-semantic-versions/spec.md#requirement-taking-something-away-is-major-everything-else-is-minor
 	 */
 	public function testARemovedEdgeIsMajorWithEveryNodeIntact(): void {
 		$after = $this->published();
@@ -137,6 +141,8 @@ class FlowGraphDiffTest extends TestCase {
 	 * Adding anything is minor.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-semantic-versions/spec.md#requirement-taking-something-away-is-major-everything-else-is-minor
 	 */
 	public function testAddingIsMinor(): void {
 		$after = $this->published();
@@ -168,6 +174,7 @@ class FlowGraphDiffTest extends TestCase {
 	 * An identical republish is minor, and never a refusal.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-semantic-versions/spec.md#scenario-an-identical-republish-is-minor-not-a-refusal
 	 */
 	public function testAnIdenticalRepublishIsMinor(): void {
 		$result = $this->diff->compare(published: $this->published(), candidate: $this->published());

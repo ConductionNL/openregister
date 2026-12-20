@@ -70,6 +70,7 @@ or a `property` the schema does not declare.
 - **GIVEN** a schema declaring `property: vertrouwelijkheidaanduiding` and the eight ZGW levels in order
 - **WHEN** an object carries `zaakvertrouwelijk`
 - **THEN** it ranks above `intern` and below `geheim`
+- @e2e exclude covered by tests/Unit/Service/Rbac/ClassificationScaleZgwTest.php::testEightZgwLevelsOrderAsDeclared (phpunit)
 
 #### Scenario: a duplicate level is refused at schema save
 
@@ -99,6 +100,7 @@ the highest declared level.
 - **GIVEN** a block declaring `default: intern` and a user in no mapped group
 - **WHEN** their clearance is resolved
 - **THEN** it is `intern`
+- @e2e exclude covered by tests/Unit/Service/Rbac/ClearanceResolverTest.php::testAnUnmappedUserTakesTheDeclaredDefaultAndIsLogged (phpunit)
 
 ### Requirement: Read above a caller's clearance is refused on both layers
 
@@ -113,6 +115,7 @@ page size, the total and any count reflect only what the caller may see.
 - **GIVEN** a register of forty objects of which twelve rank above the caller's clearance
 - **WHEN** the caller lists with a page size of twenty
 - **THEN** the page holds twenty objects and the total is twenty-eight
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/MagicRbacClassificationTest.php::testAPageIsFullAndTheTotalCountsOnlyAdmittedRows (phpunit)
 
 #### Scenario: find and list agree on one object
 
@@ -135,6 +138,7 @@ value that could not be placed.
 - **GIVEN** an object whose classification property is empty
 - **WHEN** a caller cleared to the second-highest level lists
 - **THEN** the object is absent and a warning names it
+- @e2e exclude no screen of its own; asserted by phpunit:Service\Rbac\ObjectClassificationTest::testAnUnlabelledObjectIsHiddenBelowTheTopAndNamed
 
 ### Requirement: A ceiling refuses a scope outright
 
@@ -173,9 +177,11 @@ requested level and the floor. A save that raises the label SHALL be allowed.
 - **GIVEN** an object whose type declares a floor of `zaakvertrouwelijk`
 - **WHEN** a caller saves it with `openbaar`
 - **THEN** the save is refused naming both levels
+- @e2e exclude no screen of its own; asserted by phpunit:Service\Object\SaveObject\ClassificationFloorGuardTest::testLoweringBelowTheTypeDefaultIsRefusedNamingBothLevels
 
 #### Scenario: raising above the floor is allowed
 
 - **GIVEN** the same object
 - **WHEN** a caller saves it with `geheim`
 - **THEN** the save succeeds
+- @e2e exclude no screen of its own; asserted by phpunit:Service\Object\SaveObject\ClassificationFloorGuardTest::testRaisingAboveOrMatchingTheFloorIsAllowed

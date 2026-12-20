@@ -117,6 +117,11 @@ class CmmnExportTest extends TestCase {
 		$this->assertTrue($valid, implode("\n", $errors));
 	}
 
+	/**
+	 * One casePlanModel with one stage holding two task plan items and a milestone (the schema check is testTheExportValidatesAgainstTheCmmnSchema).
+	 *
+	 * @spec openspec/specs/decision-table-dmn-interchange/spec.md#scenario-a-plan-with-one-stage-exports
+	 */
 	public function testOneStageWithTwoTaskPlanItemsAndAMilestone(): void {
 		$xpath = $this->xpath((new CmmnExport())->export(plan: self::plan(), name: 'Omgevingsvergunning'));
 

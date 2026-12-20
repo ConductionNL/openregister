@@ -87,6 +87,9 @@ class DsarControllerBehaviourTest extends TestCase {
 		];
 	}
 
+	/**
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-dsar-endpoints-are-admin-gated
+	 */
 	#[DataProvider('endpoints')]
 	public function testAGuestIsRefused(string $endpoint): void {
 		$this->dsar->expects($this->never())->method($this->anything());
@@ -96,6 +99,9 @@ class DsarControllerBehaviourTest extends TestCase {
 		$this->assertSame('Admin privileges required to drive DSAR operations', $response->getData()['error']);
 	}
 
+	/**
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-dsar-endpoints-are-admin-gated
+	 */
 	#[DataProvider('endpoints')]
 	public function testANonAdminIsRefused(string $endpoint): void {
 		$this->dsar->expects($this->never())->method($this->anything());
@@ -111,6 +117,9 @@ class DsarControllerBehaviourTest extends TestCase {
 		];
 	}
 
+	/**
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-inzage-requires-a-subject
+	 */
 	#[DataProvider('subjectEndpoints')]
 	public function testASubjectIsRequired(string $endpoint): void {
 		$this->dsar->expects($this->never())->method($this->anything());
@@ -119,6 +128,9 @@ class DsarControllerBehaviourTest extends TestCase {
 		$this->assertSame('`subject` query parameter is required', $response->getData()['error']);
 	}
 
+	/**
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-inzage-requires-a-subject
+	 */
 	public function testAccessDefaultsToExactModeWithoutAType(): void {
 		$rows = [['object' => ['id' => 1]], ['object' => ['id' => 2]]];
 		$this->dsar->expects($this->once())->method('findObjectsFor')->with(new DsarSubjectQuery(subject: 'alice', type: null, mode: 'exact'))->willReturn($rows);
@@ -159,6 +171,9 @@ class DsarControllerBehaviourTest extends TestCase {
 		$this->assertSame(['type' => null, 'dryRun' => false], $this->controller(['subject' => 'alice'])->erasure()->getData());
 	}
 
+	/**
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-rectification-validates-input
+	 */
 	public function testRectificationNeedsAnObjectId(): void {
 		$this->dsar->expects($this->never())->method('rectifyObjectForSubject');
 		$response = $this->controller(['changes' => ['a' => 1]])->rectification();
@@ -166,6 +181,9 @@ class DsarControllerBehaviourTest extends TestCase {
 		$this->assertSame('`objectId` is required', $response->getData()['error']);
 	}
 
+	/**
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-rectification-validates-input
+	 */
 	public function testRectificationNeedsNonEmptyChanges(): void {
 		$this->dsar->expects($this->never())->method('rectifyObjectForSubject');
 		foreach ([[], 'name=x'] as $changes) {
@@ -175,6 +193,9 @@ class DsarControllerBehaviourTest extends TestCase {
 		}
 	}
 
+	/**
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-rectification-validates-input
+	 */
 	public function testRectificationReportsAMissingObject(): void {
 		$this->dsar->method('rectifyObjectForSubject')->with(4, ['a' => 1])->willReturn(null);
 		$response = $this->controller(['objectId' => '4', 'changes' => ['a' => 1]])->rectification();

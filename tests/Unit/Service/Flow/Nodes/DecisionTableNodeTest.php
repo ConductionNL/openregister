@@ -359,6 +359,7 @@ class DecisionTableNodeTest extends TestCase {
 	 * policy, never a silent empty result.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-decision-tables/spec.md#scenario-no-match-without-defaults-fails-the-step
 	 */
 	public function testNoMatchWithoutDefaultsFailsLoudly(): void {
 		$table = $this->table(
@@ -408,6 +409,8 @@ class DecisionTableNodeTest extends TestCase {
 	 * default row does NOT catch this — it answers "no rule matched", not
 	 * "the question could not be asked".
 	 *
+	 * @spec openspec/specs/flow-decision-tables/spec.md#scenario-a-missing-input-fails-loudly
+	 *
 	 * @return void
 	 */
 	public function testMissingInputFailsLoudlyEvenWithDefaults(): void {
@@ -429,6 +432,8 @@ class DecisionTableNodeTest extends TestCase {
 	 * same way, and the second firing's records are identical to the first's.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-decision-tables/spec.md#requirement-the-step-is-deterministic-and-never-suspends
 	 */
 	public function testTheSameItemDecidesTheSameWayTwice(): void {
 		$config = ['table' => $this->lhsTable(), 'resultKey' => 'evaluatie'];
@@ -527,6 +532,8 @@ class DecisionTableNodeTest extends TestCase {
 	/**
 	 * A mapping naming something the table does not declare is refused: the
 	 * step would silently ignore it, which looks like behaviour and is not.
+	 *
+	 * @spec openspec/specs/flow-decision-tables/spec.md#scenario-a-mapping-over-an-undeclared-name-is-refused
 	 *
 	 * @return void
 	 */

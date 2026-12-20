@@ -208,4 +208,36 @@ class CredentialProviderLabelsTest extends TestCase {
 			$this->assertDoesNotMatchRegularExpression(self::DASH_PATTERN, $title, $id . ': "' . $title . '"');
 		}
 	}//end testTheProvidersEndpointTranslatesTitlesForADutchReader()
+
+	/**
+	 * A DUTCH READER WITH ONE TITLE NOT YET TRANSLATED: the translated entry is
+	 * Dutch and the entry the Dutch catalogue lacks keeps its English title
+	 * from the provider catalogue, never an empty or missing one.
+	 *
+	 * @return void
+	 * @spec openspec/specs/credential-broker/spec.md#scenario-a-dutch-reader-gets-dutch-titles
+	 */
+	public function testAnEntryWithoutADutchTranslationKeepsItsEnglishTitle(): void {
+		$english = [];
+		foreach ($this->catalogue()->all() as $id => $entry) {
+			$english[$id] = (string)($entry['title'] ?? '');
+		}
+
+		$bundle = json_decode((string)file_get_contents($this->appRoot() . '/l10n/nl.json'), true);
+		$translations = $bundle['translations'];
+		unset($translations[$english['bluesky']]);
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static function (string $text) use ($translations): string {
+				$value = $translations[$text] ?? $text;
+				return is_string($value) === true ? $value : $text;
+			}
+		);
+
+		$titles = $this->endpointTitles($l10n);
+
+		$this->assertSame('Anthropic Claude API-sleutel', $titles['anthropic']);
+		$this->assertNotSame('', $english['bluesky']);
+		$this->assertSame($english['bluesky'], $titles['bluesky'], 'an untranslated entry keeps its English title');
+	}//end testAnEntryWithoutADutchTranslationKeepsItsEnglishTitle()
 }//end class

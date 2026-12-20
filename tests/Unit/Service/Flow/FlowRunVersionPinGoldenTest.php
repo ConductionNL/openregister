@@ -136,6 +136,36 @@ class FlowRunVersionPinGoldenTest extends TestCase {
 	}
 
 	/**
+	 * Published version 2 is fully wired while the editable head (draft 3) has
+	 * a node with no outgoing edge: a trigger's run is accepted and pinned to
+	 * version 2, because the refusal judges the graph the run will execute.
+	 *
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#scenario-the-dead-end-refusal-judges-the-pinned-version
+	 */
+	public function testTheDeadEndRefusalJudgesThePinnedVersion(): void {
+		$published = ['nodes' => [['id' => 'start'], ['id' => 'done', 'end' => true]], 'edges' => [['from' => 'start', 'to' => 'done']]];
+		$draft = ['nodes' => [['id' => 'start'], ['id' => 'review'], ['id' => 'done', 'end' => true]], 'edges' => [['from' => 'start', 'to' => 'review']]];
+		$case = ['trigger' => 'object.created', 'version' => true, 'versionNumber' => 2, 'flow' => 'ok', 'findings' => 'by-graph', 'graph' => $published, 'draft' => $draft];
+
+		$version = (new FlowRunVersionPin($this->container(case: $case), $this->logger()))
+			->requirePublishedAndSound(flowId: 'flow-1', trigger: 'object.created');
+
+		$this->assertNotNull($version);
+		$this->assertSame(2, $version->getVersion());
+		$inspected = array_values(array_filter($this->calls, static fn (array $c): bool => isset($c['preflight.inspect'])));
+		$this->assertCount(1, $inspected);
+		$this->assertSame($published, $inspected[0]['preflight.inspect'], 'the pinned version is judged, not the draft head');
+		$updates = array_values(array_filter($this->calls, static fn (array $c): bool => isset($c['flows.update'])));
+		$this->assertSame([], array_filter($updates, static fn (array $u): bool => $u['flows.update']['status'] === 'error'), 'the flow is not put in error');
+
+		// The same draft head behind a test run (unpinned) is refused: the check is real.
+		$this->calls = [];
+		$this->expectException(\OCA\OpenRegister\Service\Flow\FlowDeadEnd::class);
+		(new FlowRunVersionPin($this->container(case: ['version' => false, 'graph' => $draft] + $case), $this->logger()))
+			->requirePublishedAndSound(flowId: 'flow-1', trigger: 'test');
+	}
+
+	/**
 	 * The graph of a version, and of none.
 	 */
 	public function testGraphOfMatchesTheRecording(): void {
@@ -164,10 +194,10 @@ class FlowRunVersionPinGoldenTest extends TestCase {
 		$this->assertSame(self::$golden[$name], $actual);
 	}
 
-	private function version(): FlowVersion {
+	private function version(int $number = 3): FlowVersion {
 		$version = new FlowVersion();
 		$version->setFlowUuid('flow-1');
-		$version->setVersion(3);
+		$version->setVersion($number);
 		$version->setDefinitionHash('hash-3');
 		return $version;
 	}
@@ -222,7 +252,7 @@ class FlowRunVersionPinGoldenTest extends TestCase {
 				throw new RuntimeException('database gone');
 			}
 
-			return ($case['version'] ?? false) === true ? $this->version() : null;
+			return ($case['version'] ?? false) === true ? $this->version(number: ($case['versionNumber'] ?? 3)) : null;
 		});
 		return $mapper;
 	}
@@ -257,9 +287,10 @@ class FlowRunVersionPinGoldenTest extends TestCase {
 			$flow = new Flow();
 			$flow->setStatus($case['flow']);
 			$flow->setStatusMessage('earlier message');
-			if (is_array($case['graph'])) {
-				$flow->setNodes($case['graph']['nodes'] ?? null);
-				$flow->setEdges($case['graph']['edges'] ?? null);
+			$head = ($case['draft'] ?? $case['graph']);
+			if (is_array($head)) {
+				$flow->setNodes($head['nodes'] ?? null);
+				$flow->setEdges($head['edges'] ?? null);
 			}
 
 			return $flow;
@@ -278,7 +309,20 @@ class FlowRunVersionPinGoldenTest extends TestCase {
 		$preflight = $this->createMock(FlowNodePreflight::class);
 		$preflight->method('inspect')->willReturnCallback(function (array $flow) use ($case): array {
 			$this->calls[] = ['preflight.inspect' => $flow];
-			return $case['findings'];
+			if ($case['findings'] !== 'by-graph') {
+				return $case['findings'];
+			}
+
+			// Judge the graph it is handed: a node with no outgoing edge that does not end the flow is a dead end.
+			$from = array_column((array)($flow['edges'] ?? []), 'from');
+			$warnings = [];
+			foreach ((array)($flow['nodes'] ?? []) as $node) {
+				if (in_array($node['id'], $from, true) === false && ($node['end'] ?? false) !== true) {
+					$warnings[] = ['reason' => 'node-dead-end', 'step' => $node['id']];
+				}
+			}
+
+			return ['warnings' => $warnings];
 		});
 		return $preflight;
 	}

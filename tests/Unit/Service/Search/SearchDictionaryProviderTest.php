@@ -133,6 +133,13 @@ class SearchDictionaryProviderTest extends TestCase {
 
 		$this->assertTrue($this->provider->forLanguage('fr')->isEmpty());
 		$this->assertFalse($this->provider->forLanguage('nl')->isEmpty());
+
+		// The Dutch group does not expand the same term searched in another language.
+		$caps = new SynonymCaps(5, 20);
+		$this->assertSame('(omgevingsvergunning OR bouwvergunning)', $this->provider->forLanguage('nl')->expand('omgevingsvergunning', $caps)->term());
+		$elsewhere = $this->provider->forLanguage('en')->expand('omgevingsvergunning', $caps);
+		$this->assertSame('omgevingsvergunning', $elsewhere->term());
+		$this->assertFalse($elsewhere->changed());
 	}//end testALanguageWithNoLabelsAnswersAnEmptyDictionary()
 
 	/**

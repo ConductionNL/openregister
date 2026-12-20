@@ -29,6 +29,7 @@ method is missing, not public, static or requires an argument.
 - GIVEN `OCA\OpenRegister\Event\ObjectCreatedEvent`
 - WHEN an app declares it
 - THEN the declaration is refused and nothing is subscribed
+- @e2e exclude covered by tests/Unit/Event/AppWebhookEventsTest.php::testARefusedDeclarationSubscribesNothing (phpunit, cases "openregister namespace" and "leading backslash openregister")
 
 
 ### Requirement: A declared event is delivered with its own payload

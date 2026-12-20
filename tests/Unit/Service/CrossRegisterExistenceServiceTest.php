@@ -206,6 +206,7 @@ final class CrossRegisterExistenceServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/cross-register-existence-query/spec.md#requirement-revealed-fields-are-bounded-by-the-schema-not-by-the-caller
+	 * @spec openspec/specs/cross-register-existence-query/spec.md#scenario-a-contact-field-is-revealed-on-request
 	 */
 	public function testADeclaredFieldIsRevealedOnRequest(): void {
 		$this->answers([self::ROW]);

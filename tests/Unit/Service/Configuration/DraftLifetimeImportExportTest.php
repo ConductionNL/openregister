@@ -212,6 +212,8 @@ class DraftLifetimeImportExportTest extends TestCase {
 
 	/**
 	 * Import keeps the lifetime, export writes it, and importing the export keeps it again.
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#scenario-the-lifetime-and-the-opt-out-survive-an-import-and-an-export
 	 */
 	public function testTheLifetimeSurvivesImportExportAndReimport(): void {
 		$policy = new DraftStatusPolicy();

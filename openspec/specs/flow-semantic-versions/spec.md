@@ -68,12 +68,14 @@ it would make an idempotent operation fail.
 - **GIVEN** a published flow with steps `a`, `b` and `c`
 - **WHEN** a draft removing `b` is published
 - **THEN** the new semantic version MUST bump the MAJOR component
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowGraphDiffTest.php::testARemovedStepIsMajorAndNamed (phpunit)
 
 #### Scenario: A removed edge is major, even with every node intact
 
 - **GIVEN** a published flow whose graph connects `a → b`
 - **WHEN** a draft removing that edge, and no node, is published
 - **THEN** the change MUST be classified MAJOR
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowGraphDiffTest.php::testARemovedEdgeIsMajorWithEveryNodeIntact (phpunit)
 
 #### Scenario: A removed config key on a surviving node is major
 
@@ -87,6 +89,7 @@ it would make an idempotent operation fail.
 - **GIVEN** a published flow
 - **WHEN** a draft adding a step, an edge and a config key is published
 - **THEN** the change MUST be classified MINOR
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowGraphDiffTest.php::testAddingIsMinor (phpunit)
 
 #### Scenario: An identical republish is minor, not a refusal
 
@@ -96,6 +99,7 @@ it would make an idempotent operation fail.
 - **AND** the change MUST be classified MINOR
 
 ---
+- @e2e exclude no screen of its own; asserted by phpunit:Service\Flow\FlowGraphDiffTest::testAnIdenticalRepublishIsMinor
 
 ### Requirement: The author is told what it will be, before publishing
 
@@ -132,6 +136,7 @@ the author's knowledge exceeds the diff and can only be added to it.
 - **GIVEN** a draft whose only change is a configuration VALUE
 - **WHEN** the author publishes it as major
 - **THEN** the MAJOR component MUST bump
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Flow\FlowSemanticVersionTest::testAnAuthorMayRaiseAMinorToAMajor
 
 #### Scenario: An author cannot talk a removal down
 
@@ -141,6 +146,7 @@ the author's knowledge exceeds the diff and can only be added to it.
 - **AND** the refusal MUST name the removed step
 
 ---
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowSemanticVersionTest.php::testAnAuthorCannotTalkARemovalDown (phpunit)
 
 ### Requirement: Existing published versions are stamped once, and honestly
 
@@ -161,3 +167,4 @@ The repair SHALL NOT fail an upgrade over a version it cannot stamp.
 - **WHEN** the repair runs
 - **THEN** they MUST read `1.0.0`, `1.1.0`, `1.2.0`, `1.3.0`
 - **AND** each MUST be marked as back-filled rather than derived
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Repair\BackfillFlowSemanticVersionsTest::testPublishedVersionsAreNumberedInOrdinalOrder

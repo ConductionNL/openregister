@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Db\SchemaMapper\SchemaRowCache;
 use OCA\OpenRegister\Service\Schemas\PropertyValidatorHandler;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
@@ -367,6 +368,115 @@ class SchemaMapperCompositionGoldenTest extends TestCase {
 		$this->assertContains('#1 select(id, updated)', $this->queryLog);
 		$this->assertContains('#1 executeQuery()', $this->queryLog);
 	}//end testListAnswerKeyReadsEveryStampOnce()
+
+	/**
+	 * A WRITE THROUGH THE MAPPER IS NEVER ANSWERED FROM AN OLDER LIST: with the
+	 * same rows and stamps before and after, an update, a delete and
+	 * the mapper a create each move the parameterless list key, so the next read builds
+	 * the list again.
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md#scenario-a-schema-is-written
+	 */
+	public function testAWriteThroughTheMapperMovesTheListAnswerKey(): void {
+		$factory  = $this->perPrefixCacheFactory();
+		$sameRows = [['id' => '1', 'updated' => '2026-12-04 08:00:00']];
+
+		$keyNow = function () use ($factory, $sameRows): ?string {
+			$this->queuedRows = [$sameRows];
+			return $this->makeMapper(cacheFactory: $factory)->listAnswerKey(caller: 'signed-in');
+		};
+
+		$beforeUpdate = $keyNow();
+		$this->assertNotNull($beforeUpdate);
+		$this->assertSame($beforeUpdate, $keyNow(), 'unchanged rows and no write keep the key');
+
+		$this->queuedRows = [[self::row(1, 'child')]];
+		$schema = new Schema();
+		$schema->setId(1);
+		$schema->setUuid('uuid-1');
+		$schema->setSlug('child');
+		$schema->setTitle('Child');
+		$schema->setProperties(['name' => ['type' => 'string']]);
+		$this->makeMapper(cacheFactory: $factory)->update($schema);
+		$afterUpdate = $keyNow();
+		$this->assertNotSame($beforeUpdate, $afterUpdate, 'an update through the mapper moves the key');
+
+		$this->queuedRows = [[self::row(1, 'child')], [], [], [], []];
+		$this->makeMapper(cacheFactory: $factory)->delete($schema);
+
+		$afterDelete = $keyNow();
+		$this->assertNotSame($afterUpdate, $afterDelete, 'a delete through the mapper moves the key');
+
+		$this->queuedRows = [[], [], [], []];
+		$created = new Schema();
+		$created->setUuid('uuid-2');
+		$created->setSlug('fresh');
+		$created->setTitle('Fresh');
+		$created->setProperties(['name' => ['type' => 'string']]);
+		$this->makeMapper(cacheFactory: $factory)->insert($created);
+		$this->assertNotSame($afterDelete, $keyNow(), 'a create through the mapper moves the key');
+	}//end testAWriteThroughTheMapperMovesTheListAnswerKey()
+
+	/**
+	 * A CHANGED SCHEMA IS HYDRATED AGAIN: an entity the bulk read kept for this
+	 * id and stamp is dropped by an update through the mapper, so the next bulk
+	 * read cannot answer from it even when the stamp did not move.
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md#scenario-a-schema-is-changed
+	 */
+	public function testAnUpdateThroughTheMapperDropsTheKeptEntity(): void {
+		$factory = $this->perPrefixCacheFactory();
+		$row     = ['id' => 1, 'uuid' => 'uuid-1', 'slug' => 'child', 'title' => 'Child', 'updated' => '2026-12-04 08:00:00'];
+		$kept    = new SchemaRowCache($factory);
+		$kept->keepEntity($row, Schema::fromRow($row));
+		$this->assertNotNull((new SchemaRowCache($factory))->entity($row), 'the bulk read would answer from the kept entity');
+
+		$this->queuedRows = [[self::row(1, 'child')]];
+		$schema = new Schema();
+		$schema->setId(1);
+		$schema->setUuid('uuid-1');
+		$schema->setSlug('child');
+		$schema->setTitle('Child renamed');
+		$schema->setProperties(['name' => ['type' => 'string']]);
+		$this->makeMapper(cacheFactory: $factory)->update($schema);
+
+		$this->assertNull((new SchemaRowCache($factory))->entity($row), 'after the update the next bulk read hydrates the row');
+	}//end testAnUpdateThroughTheMapperDropsTheKeptEntity()
+
+	/**
+	 * A cache factory with one in-memory store per prefix, as Nextcloud keeps
+	 * them, so one cache's entries cannot stand in for another's.
+	 */
+	private function perPrefixCacheFactory(): \OCP\ICacheFactory {
+		$stores  = [];
+		$factory = $this->createMock(\OCP\ICacheFactory::class);
+		$factory->method('isLocalCacheAvailable')->willReturn(true);
+		$factory->method('createLocal')->willReturnCallback(function (string $prefix = '') use (&$stores) {
+			$local = $this->createMock(\OCP\ICache::class);
+			$local->method('get')->willReturnCallback(function (string $key) use (&$stores, $prefix) {
+				return $stores[$prefix][$key] ?? null;
+			});
+			$local->method('set')->willReturnCallback(function (string $key, $value) use (&$stores, $prefix) {
+				$stores[$prefix][$key] = $value;
+				return true;
+			});
+			$local->method('remove')->willReturnCallback(function (string $key) use (&$stores, $prefix) {
+				unset($stores[$prefix][$key]);
+				return true;
+			});
+			$local->method('clear')->willReturnCallback(function (string $start = '') use (&$stores, $prefix) {
+				foreach (array_keys($stores[$prefix] ?? []) as $key) {
+					if (str_starts_with((string)$key, $start) === true) {
+						unset($stores[$prefix][$key]);
+					}
+				}
+				return true;
+			});
+			return $local;
+		});
+
+		return $factory;
+	}//end perPrefixCacheFactory()
 
 	public function testFlagReadsMatchGolden(): void {
 		$actual = [];

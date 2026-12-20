@@ -46,6 +46,7 @@ freely — a step may offer a task to one named person and two groups.
 - **WHEN** the step creates its task
 - **THEN** the reference MUST be read as `{type: 'user', id: 'alice'}`
 - **AND** the behaviour MUST be indistinguishable from before
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\Principal\PrincipalReferenceTest::testABareStringIsAUser
 
 #### Scenario: One field carries several references of different types
 
@@ -180,6 +181,7 @@ all is a `flow-tasks` question and not this capability's to redefine.
 - **AND** a group also named `juristen` containing alice
 - **WHEN** alice attempts to answer
 - **THEN** the attempt MUST be refused, because the reference names a user
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowRunAssigneeTypedTest::testATypedUserIsNotSatisfiedByAGroupOfTheSameName
 
 #### Scenario: A group as the direct assignee lets its members read and complete the task
 

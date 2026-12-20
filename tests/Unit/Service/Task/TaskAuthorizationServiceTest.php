@@ -157,6 +157,7 @@ class TaskAuthorizationServiceTest extends TestCase {
 	 * applicable", never success.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-an-unresolvable-role-denies-rather-than-passes
 	 */
 	public function testAnUnresolvableRoleDeniesNamingTheRole(): void {
 		$service = new TaskAuthorizationService(groupManager: $this->emptyGroupBackend());

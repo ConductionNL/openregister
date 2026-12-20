@@ -17,6 +17,7 @@ field read defensively. The catalog SHALL list these triggers.
 - **GIVEN** a flow wired to `share.created`
 - **WHEN** a share is created
 - **THEN** a run is queued carrying the share's node, type, recipient and path
+- @e2e exclude {a background trigger with no screen of its own; asserted by phpunit:Listener\NativeFlowTriggerListenerTest::testAShareCreationFiresWithItsPayload (share.created fires once with nodeId, shareType, sharedWith and path)}
 
 #### Scenario: A tag assignment fires with the object and tags
 

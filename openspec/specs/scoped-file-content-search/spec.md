@@ -25,15 +25,18 @@ databases the match SHALL be an unranked substring match.
 - **GIVEN** a user who can read files 11 and 12, and file 11's extracted text contains "waterschapsheffing"
 - **WHEN** an app searches "waterschapsheffing" over files 11 and 12 for that user
 - **THEN** the answer holds one hit for file 11 whose snippet marks the word, and no hit for file 12
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\File\ScopedContentSearchServiceTest::testAWordInAReadableFileIsFoundOncePerFile
 
 #### Scenario: a file the user cannot read is never searched
 
 - **GIVEN** file 13 does not resolve in the user's folder
 - **WHEN** an app lists file 13 in the search
 - **THEN** file 13 is neither searched nor named as unextracted
+- @e2e exclude covered by tests/Unit/Service/File/ScopedContentSearchServiceTest.php::testAFileTheUserCannotReadIsNeverSearched (phpunit)
 
 #### Scenario: files without extracted text are named
 
 - **GIVEN** a readable listed file with no chunks
 - **WHEN** an app searches over it
 - **THEN** its id is in `unextracted`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\File\ScopedContentSearchServiceTest::testFilesWithoutTextAreNamedAsUnextracted

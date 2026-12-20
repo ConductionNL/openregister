@@ -40,6 +40,7 @@ the worst tool (`shillinq.ARInvoice.search`: 36,293 B of outputSchema against
 - **THEN** `outputSchema.properties.results.items` MUST be `{"type": "object"}`
 - **AND** `outputSchema.properties` MUST contain `results`, `total` and `hasMore`
 - **AND** no property name from the underlying schema MUST appear anywhere in `outputSchema`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Mcp\BuiltIn\SchemaDerivedToolProviderTest::testSearchOutputSchemaCarriesTheEnvelopeOnly
 
 #### Scenario: A get tool's outputSchema is a bare object
 
@@ -47,12 +48,14 @@ the worst tool (`shillinq.ARInvoice.search`: 36,293 B of outputSchema against
 - **WHEN** its tool descriptor is derived
 - **THEN** `outputSchema` MUST be `{"type": "object"}`
 - **AND** no property name from the underlying schema MUST appear in it
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Mcp\BuiltIn\SchemaDerivedToolProviderTest::testGetOutputSchemaIsABareObject
 
 #### Scenario: Write verbs still carry no outputSchema
 
 - **GIVEN** a `create`, `update` or `delete` verb
 - **WHEN** its tool descriptor is derived
 - **THEN** no `outputSchema` key MUST be present
+- @e2e exclude covered by tests/Unit/Mcp/BuiltIn/SchemaDerivedToolProviderTest.php::testWriteVerbsCarryNoOutputSchema (phpunit)
 
 #### Scenario: inputSchema is untouched
 
@@ -60,6 +63,7 @@ the worst tool (`shillinq.ARInvoice.search`: 36,293 B of outputSchema against
 - **WHEN** its tool descriptor is derived
 - **THEN** `inputSchema` MUST still narrow to the declared filters exactly as before
 - **AND** its content MUST be unchanged by this requirement
+- @e2e exclude covered by tests/Unit/Mcp/BuiltIn/SchemaDerivedToolProviderTest.php::testSearchInputSchemaOnlyExposesDeclaredFilters (phpunit)
 
 ### Requirement: The derived tool payload MUST be measured, not assumed
 
@@ -77,9 +81,11 @@ attributed to the model.
 - **WHEN** its tool descriptors are derived and serialised
 - **THEN** the combined size MUST be under 8,000 bytes
 - **AND** the test failure message MUST state the measured size and the ceiling
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Mcp\BuiltIn\SchemaDerivedToolProviderTest::testDerivedToolPayloadStaysWithinBudget
 
 #### Scenario: Re-inlining the item properties fails the test
 
 - **GIVEN** an implementation that inlines the schema's properties into `outputSchema`
 - **WHEN** the budget test runs
 - **THEN** it MUST fail, because that is the regression this requirement exists to catch
+- @e2e exclude covered by tests/Unit/Mcp/BuiltIn/SchemaDerivedToolProviderTest.php::testDerivedToolPayloadStaysWithinBudget (phpunit)

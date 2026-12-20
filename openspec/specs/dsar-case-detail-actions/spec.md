@@ -42,6 +42,7 @@ Drafting a denial (`draftDenial`) MUST NOT be gated. The finalise control MUST b
 #### Scenario: Finalise is blocked without a regulator reference
 - **WHEN** a case has no `regulatorReference` recorded
 - **THEN** the finalise-denial control MUST be blocked/disabled and MUST NOT finalise the denial
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Gdpr\Lifecycle\DenialFinaliseGuardTest::testFinaliseBlockedWithoutRegulatorReference
 
 #### Scenario: Finalise proceeds once the reference is recorded
 - **WHEN** a handler records a `regulatorReference` and then finalises the denial
