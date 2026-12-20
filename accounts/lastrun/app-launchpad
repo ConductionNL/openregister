@@ -1,1 +1,1 @@
-2026-12-20T08:41:48Z dd-1 app-launchpad: main green, #4538 +2 scenarios (work packages row layout, kvk lead-time chart)
+2026-12-20T09:27:20Z cx-5 app-launchpad: #4539 cov (redirect to private address, real fix) + #4541 refactor 6 units; rest of cov is browser/unbuilt
