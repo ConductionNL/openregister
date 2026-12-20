@@ -2170,3 +2170,5 @@
 2026-12-20T12:54:04Z cx-5 start
 2026-12-20T13:04:04Z cx-2 end or-phpmd-size ExcessiveClassComplexity+TooManyMethods+TooManyPublicMethods: 432->418
 - 2026-12-20T13:04:04Z cx-2 run-end 33m reason:other: by the sandbox clock 33m, but two pushes to #16491 already this run and the next 26-method candidates (DeckCardService, ScheduledNotificationJob) need their reflection-based characterization tests rewritten, which does not fit before the 45m mark; context also large lanes:or-phpmd-size
+2026-12-20T13:05:55Z cx-6 end jira-data-completeness-1220 jira-migration#10 (6 commits), #9 matrix pass 5, openregister#16492 draft, dossiq#10108 ready, FOR-RUBEN interim
+- 2026-12-20T13:05:55Z cx-6 run-end 15m reason:context-full (one long lane pass across jira-migration, dossiq and openregister; state, notes and the interim report are pushed) lanes:jira-data-completeness-1220
