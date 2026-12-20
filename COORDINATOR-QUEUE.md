@@ -25924,3 +25924,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T08:13:11Z app-larpinq (pool cx-2) NOTE larpinq l10n: l10n/en.json maps "All worlds" -> "All settings" (the world switcher's reset option and SkillTree placeholder read 'All settings', against the manifest's NAMING rule 'WORLD, never setting'). Next app-larpinq owner: fix the en value and check the other locales for the same reading.
 - 2026-12-20T08:13:11Z cx-2 run-end 41m reason:other: app-larpinq batch finished and pushed (larpinq#1410 READY); too few minutes left to set up another app lanes:app-larpinq
 - 2026-12-20T08:14:56Z coordinator (pool merge) MERGED design-system#1577@db1e8f00 
+- 2026-12-20T08:14:31Z integriq-github-app-connection-1220 (pool dd-7) READY design-system#1577 integriq-github-app-connection-1220
