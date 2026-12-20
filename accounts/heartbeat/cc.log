@@ -1905,3 +1905,5 @@
 2026-12-20T15:04:17Z cc-5 end app-keepiq no work: repo not in session scope; app-openregister leased by rn-5; other free lanes need out-of-scope repos
 - 2026-12-20T15:04:17Z cc-5 run-end 8m reason:other: session GitHub scope covers only openregister and .github; app-openregister leased (rn-5), every other free lane needs another repo lanes:app-keepiq(released)
 2026-12-20T15:09:56Z cc-6 start
+2026-12-20T15:10:23Z cc-6 idle app-openregister leased by rn-5; perf-openregister waiting on openregister#16496 (open, unmerged); or-n1 no new issues since 18 Dec; every other free lane needs a repo outside session scope (openregister, .github only)
+- 2026-12-20T15:10:23Z cc-6 run-end 3m reason:other: no lane free within session GitHub scope lanes:none
