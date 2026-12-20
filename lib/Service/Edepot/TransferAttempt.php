@@ -77,6 +77,22 @@ final class TransferAttempt {
 	}//end transportName()
 
 	/**
+	 * The request that packages this attempt's objects in the list's chosen format (zip default | bagit).
+	 *
+	 * @return TransferPackageRequest The request: one package of any size.
+	 *
+	 * @spec openspec/specs/edepot-transfer/spec.md
+	 */
+	public function packageRequest(): TransferPackageRequest {
+		return new TransferPackageRequest(
+			transferId: (string)$this->transferList['uuid'],
+			objectsWithFiles: $this->objectsWithFiles,
+			maxPackageSize: 0,
+			format: TransferContext::formatOf(transferList: $this->transferList)
+		);
+	}//end packageRequest()
+
+	/**
 	 * Append this attempt to the list's append-only `attempts[]`.
 	 *
 	 * @param string      $outcome The resulting status.
