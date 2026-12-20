@@ -70,6 +70,7 @@ or a `property` the schema does not declare.
 - **GIVEN** a schema declaring `property: vertrouwelijkheidaanduiding` and the eight ZGW levels in order
 - **WHEN** an object carries `zaakvertrouwelijk`
 - **THEN** it ranks above `intern` and below `geheim`
+- @e2e exclude covered by tests/Unit/Service/Rbac/ClassificationScaleZgwTest.php::testEightZgwLevelsOrderAsDeclared (phpunit)
 
 #### Scenario: a duplicate level is refused at schema save
 

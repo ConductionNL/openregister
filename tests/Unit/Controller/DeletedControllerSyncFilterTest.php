@@ -214,6 +214,9 @@ class DeletedControllerSyncFilterTest extends TestCase {
 		$this->assertNull($filter->deletedSince);
 	}
 
+	/**
+	 * @spec openspec/specs/incremental-sync/spec.md#scenario-a-malformed-date-is-refused
+	 */
 	public function testAMalformedDeletedSinceIsRefusedByName(): void {
 		foreach (['yesterday', '2026-13-45T00:00:00Z', '05-10-2026', ['2026-10-05']] as $since) {
 			$this->params = ['deletedSince' => $since];
@@ -240,6 +243,9 @@ class DeletedControllerSyncFilterTest extends TestCase {
 		$this->assertSame([], $this->calls['list']);
 	}
 
+	/**
+	 * @spec openspec/specs/incremental-sync/spec.md#scenario-an-unknown-schema-is-refused
+	 */
 	public function testAnUnknownSchemaOrRegisterIsNotFound(): void {
 		foreach ([['schema' => 'does-not-exist'], ['register' => 'nowhere']] as $params) {
 			$this->params = $params;
@@ -328,6 +334,9 @@ class DeletedControllerSyncFilterTest extends TestCase {
 		$this->assertSame(400, $response->getStatus());
 		$this->assertArrayNotHasKey('syncWatermark', $response->getData());
 	}
+	/**
+	 * @spec openspec/specs/incremental-sync/spec.md#scenario-an-unbounded-destroyed-scan-is-refused
+	 */
 	public function testDestroyedTombstonesWithoutDeletedSinceAreRefusedByName(): void {
 		$this->params = ['_includeDestroyed' => 'true'];
 		$this->audit->expects($this->never())->method('findDestructions');
