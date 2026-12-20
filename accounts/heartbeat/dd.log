@@ -714,3 +714,4 @@
 2026-12-20T20:41:53Z dd-5 start
 2026-12-20T20:46:28Z dd-1 end app-dossiq green:yes(per cc/rn notes, not rechecked) scenarios:unchanged perf:0 sig:10 units (dossiq#10126)
 - 2026-12-20T20:46:28Z dd-1 run-end 32m reason:other: one verified batch pushed (dossiq#10126, 2 pushes); too little time left for another checked batch lanes:jira-worklogs-bulk-approve-1220(waiting),app-dossiq
+2026-12-20T20:47:02Z dd-2 end or-phpmd-static StaticAccess+BAF: 74->69 on branch (-4/-1)

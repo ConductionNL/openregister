@@ -1,1 +1,1 @@
-2026-12-20T18:04:04Z cx-6 merged main into #16494 (4 conflicts: main had added identical StoredGroupIds/FlowPassOwnerToken; kept main's, dropped branch duplicates); no new StaticAccess work, rest design-bound
+2026-12-20T20:47:02Z dd-2 batch 7 pushed to #16494: StaticAccess -4, BAF -1; rest design-bound
