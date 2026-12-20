@@ -4218,12 +4218,10 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             schema: $this->currentSchema
         );
 
-        $stamp = new ReadOnlyStamp();
-
         return array_values(
             array_filter(
                 $violations,
-                static fn (array $violation): bool => $stamp->permits(uuid: $uuid, property: (string)($violation['property'] ?? '')) === false
+                static fn (array $violation): bool => (new ReadOnlyStamp())->permits(uuid: $uuid, property: (string)($violation['property'] ?? '')) === false
             )
         );
     }//end readOnlyViolations()

@@ -203,9 +203,7 @@ class ObjectServiceReadOnlyStampTest extends TestCase {
 	 * @return void
 	 */
 	public function testInstancesAndTheClassNameEntryShareTheStamps(): void {
-		$seen = (new ReadOnlyStamp())->stamp(
-			uuid: 'case-1',
-			properties: ['mergeState'],
+		$seen = (new ReadOnlyStamp(uuid: 'case-1', properties: ['mergeState']))->around(
 			operation: fn (): array => [
 				(new ReadOnlyStamp())->permits(uuid: 'case-1', property: 'mergeState'),
 				ReadOnlyStamp::allows(uuid: 'case-1', property: 'mergeState'),

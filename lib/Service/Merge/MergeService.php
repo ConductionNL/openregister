@@ -572,9 +572,10 @@ class MergeService implements ObjectMergerInterface {
 		$statusField = $run->setting(key: 'statusField', default: self::DEFAULT_STATUS_FIELD);
 		$run->fromData[$statusField] = $run->setting(key: 'mergedStatus', default: self::DEFAULT_MERGED_STATUS);
 		$fromObject->setObject($run->fromData);
-		(new ReadOnlyStamp())->stamp(
+		(new ReadOnlyStamp(
 			uuid: (string)$fromObject->getUuid(),
-			properties: [$statusField],
+			properties: [$statusField]
+		))->around(
 			operation: fn () => $this->saveInPlace(object: $fromObject)
 		);
 	}//end markMerged()
@@ -591,9 +592,10 @@ class MergeService implements ObjectMergerInterface {
 	private function saveSurvivor(MergeRun $run): void {
 		$intoObject = $run->pair->intoObject;
 		$intoObject->setObject($this->survivorPayload(run: $run));
-		$run->survivor = (new ReadOnlyStamp())->stamp(
+		$run->survivor = (new ReadOnlyStamp(
 			uuid: (string)$intoObject->getUuid(),
-			properties: $this->engineFields(schema: $run->pair->schema),
+			properties: $this->engineFields(schema: $run->pair->schema)
+		))->around(
 			operation: fn (): ObjectEntity => $this->objectService->saveObject(
 				object: $intoObject,
 				options: new ObjectSaveOptions(
@@ -1614,9 +1616,10 @@ class MergeService implements ObjectMergerInterface {
 		}
 
 		$entity->setObject($state);
-		(new ReadOnlyStamp())->stamp(
+		(new ReadOnlyStamp(
 			uuid: (string)$entity->getUuid(),
-			properties: $this->engineFields(schema: $this->loadSchema(object: $entity)),
+			properties: $this->engineFields(schema: $this->loadSchema(object: $entity))
+		))->around(
 			operation: fn (): ObjectEntity => $this->saveInPlace(object: $entity)
 		);
 	}//end writeObjectState()
