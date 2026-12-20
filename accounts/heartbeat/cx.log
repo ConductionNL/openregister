@@ -2120,3 +2120,4 @@
 - 2026-12-20T11:17:45Z cx-4 run-end 30m reason:context-full lanes:perf-learniq(waiting),app-decidiq,app-larpinq
 2026-12-20T11:26:00Z cx-1 start
 2026-12-20T11:29:30Z cx-7 end perf-openregister items 1/2 PR none
+2026-12-20T11:32:51Z cx-2 start
