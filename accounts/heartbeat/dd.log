@@ -799,3 +799,4 @@
 2026-12-20T23:24:06Z dd-1 start cov-decidiq-a-m
 2026-12-20T23:25:49Z dd-6 end or-phpmd-static StaticAccess+BAF: 66->66 (scan only, plan in app-state)
 - 2026-12-20T23:25:49Z dd-6 run-end 39m reason:other: two lanes handed back (integriq#4959 MERGE ON LOCAL GREEN, dossiq#10103 READY); third lane or-phpmd-static had only ~8 min left and #16494 was mid-CI after dd-7's push, so I scanned and planned instead of pushing; every other free lane waits on Ruben or is leased lanes:integriq-github-app-connection-1220,dossiq-docs-connect-jira-github-1220,or-phpmd-static
+2026-12-20T23:28:02Z dd-3 start
