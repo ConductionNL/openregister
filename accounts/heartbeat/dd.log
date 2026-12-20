@@ -609,3 +609,6 @@
 2026-12-20T16:53:07Z dd-3 end app-opencatalogi green:yes scenarios:127->127 perf:0 sig:37 units
 - 2026-12-20T16:53:07Z dd-3 run-end 26m reason:context-full lanes:app-opencatalogi
 2026-12-20T16:56:08Z dd-7 start
+2026-12-20T17:02:55Z dd-8 start
+2026-12-20T17:04:37Z dd-4 end or-phpmd-size ExcessiveClassComplexity/TooManyMethods/TooManyPublicMethods: 359->348
+- 2026-12-20T17:05:06Z dd-4 run-end 31m reason:other: or-phpmd-size done for this run (11 classes, 3 pushes to #16491, push budget for the PR); the other free band-1 lanes (conduction-boards-gap-1217, jira-strippenkaart-shillinq-1220) need pipelinq/portaliq/jira-migration, outside this session's GitHub scope; too little time left for a perf/app lane setup lanes:or-phpmd-size

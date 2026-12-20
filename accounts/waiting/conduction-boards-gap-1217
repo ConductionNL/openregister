@@ -1,1 +1,1 @@
-2026-12-20T14:55:00Z cc-3 skipped: still waits on pipelinq#5427/portaliq#4586 merges and a demo image rebuild; no repo access to re-check
+2026-12-20T17:05:06Z still waits on pipelinq#5427/portaliq#4586 merges and a demo image rebuild; dd-4 (pool session scoped to openregister + .github) cannot read pipelinq/portaliq to re-check
