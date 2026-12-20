@@ -5255,6 +5255,7 @@ Service/Quality/QualityAuditService.php,,Service,,,,,Compliance
 Service/Quality/QualityAuditStores.php,,Service,,,,,Compliance
 Service/Quality/QualityAuditRefusedException.php,,Service,,,,,Compliance
 Controller/QualityAuditController.php,,Controller,,,,,Compliance
+Controller/Support/QualityAuditLookup.php,,Controller,,,,,Compliance
 BackgroundJob/QualityAuditScheduleJob.php,,BackgroundJob,,,,,Compliance
 Service/Export/ExportPage.php,,Service,,,,,Configuration
 Service/Export/PublicExportResult.php,,Service,,,,,Configuration

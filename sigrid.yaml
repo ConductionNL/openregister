@@ -2937,6 +2937,7 @@ components:
       - ".*/lib/Controller/Support/ProcessingActivityVisibility[.]php"
       - ".*/lib/Controller/Support/ProcessingLogControllerServices[.]php"
       - ".*/lib/Controller/Support/ProcessingPurposeControllerServices[.]php"
+      - ".*/lib/Controller/Support/QualityAuditLookup[.]php"
       - ".*/lib/Controller/Support/RetentionControllerServices[.]php"
       - ".*/lib/Controller/Support/RetentionDomain[.]php"
       - ".*/lib/Controller/Support/RetentionMappers[.]php"

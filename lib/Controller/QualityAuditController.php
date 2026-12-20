@@ -29,16 +29,14 @@ namespace OCA\OpenRegister\Controller;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Controller\Support\AdministratorOnlyGate;
+use OCA\OpenRegister\Controller\Support\QualityAuditLookup;
 use OCA\OpenRegister\Db\QualityAudit;
-use OCA\OpenRegister\Db\QualityAuditRun;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\Quality\QualityAuditRefusedException;
 use OCA\OpenRegister\Service\Quality\QualityAuditService;
 use OCA\OpenRegister\Service\Quality\QualityAuditStores;
 use OCA\OpenRegister\Kernel\Contracts\AdminSettingDelegation;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
@@ -51,20 +49,6 @@ use OCP\IUserSession;
  * @spec openspec/specs/data-quality-scoring/spec.md
  */
 class QualityAuditController extends Controller {
-
-	/**
-	 * The refusal a non-administrator reads.
-	 *
-	 * @var string
-	 */
-	private const ADMIN_ONLY = 'Only administrators may declare, run or read quality audits.';
-
-	/**
-	 * The largest page a list answers.
-	 *
-	 * @var int
-	 */
-	private const MAX_PAGE = 500;
 
 	/**
 	 * Constructor.
@@ -94,12 +78,12 @@ class QualityAuditController extends Controller {
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function index(): JSONResponse {
-		$refusal = $this->gate->refusal(forbidden: self::ADMIN_ONLY);
+		$refusal = $this->gate->refusal(forbidden: QualityAuditLookup::ADMIN_ONLY);
 		if ($refusal !== null) {
 			return $refusal;
 		}
 
-		return new JSONResponse(data: ['results' => $this->stores->audits->findPage(query: $this->page())]);
+		return new JSONResponse(data: ['results' => $this->stores->audits->findPage(query: $this->lookup()->page())]);
 	}//end index()
 
 	/**
@@ -111,7 +95,7 @@ class QualityAuditController extends Controller {
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function create(): JSONResponse {
-		$refusal = $this->gate->refusal(forbidden: self::ADMIN_ONLY);
+		$refusal = $this->gate->refusal(forbidden: QualityAuditLookup::ADMIN_ONLY);
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -130,13 +114,13 @@ class QualityAuditController extends Controller {
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function show(int $id): JSONResponse {
-		$audit = $this->audit(id: $id);
+		$audit = $this->lookup()->audit(id: $id);
 		if ($audit instanceof JSONResponse) {
 			return $audit;
 		}
 
 		return new JSONResponse(
-			data: $audit->jsonSerialize() + ['runs' => $this->service->trend(audit: $audit, query: $this->page())]
+			data: $audit->jsonSerialize() + ['runs' => $this->service->trend(audit: $audit, query: $this->lookup()->page())]
 		);
 	}//end show()
 
@@ -151,7 +135,7 @@ class QualityAuditController extends Controller {
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function update(int $id): JSONResponse {
-		$audit = $this->audit(id: $id);
+		$audit = $this->lookup()->audit(id: $id);
 		if ($audit instanceof JSONResponse) {
 			return $audit;
 		}
@@ -170,7 +154,7 @@ class QualityAuditController extends Controller {
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function destroy(int $id): JSONResponse {
-		$audit = $this->audit(id: $id);
+		$audit = $this->lookup()->audit(id: $id);
 		if ($audit instanceof JSONResponse) {
 			return $audit;
 		}
@@ -191,7 +175,7 @@ class QualityAuditController extends Controller {
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function run(int $id): JSONResponse {
-		$audit = $this->audit(id: $id);
+		$audit = $this->lookup()->audit(id: $id);
 		if ($audit instanceof JSONResponse) {
 			return $audit;
 		}
@@ -216,12 +200,12 @@ class QualityAuditController extends Controller {
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function runs(int $id): JSONResponse {
-		$audit = $this->audit(id: $id);
+		$audit = $this->lookup()->audit(id: $id);
 		if ($audit instanceof JSONResponse) {
 			return $audit;
 		}
 
-		return new JSONResponse(data: ['results' => $this->service->trend(audit: $audit, query: $this->page())]);
+		return new JSONResponse(data: ['results' => $this->service->trend(audit: $audit, query: $this->lookup()->page())]);
 	}//end runs()
 
 	/**
@@ -235,14 +219,14 @@ class QualityAuditController extends Controller {
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function failures(int $id): JSONResponse {
-		$run = $this->auditRun(id: $id);
+		$run = $this->lookup()->run(id: $id);
 		if ($run instanceof JSONResponse) {
 			return $run;
 		}
 
 		return new JSONResponse(
 			data: [
-				'results' => $this->stores->runs->findFailures(runId: (int)$run->getId(), query: $this->page()),
+				'results' => $this->stores->runs->findFailures(runId: (int)$run->getId(), query: $this->lookup()->page()),
 				'total' => $run->getFailed(),
 			]
 		);
@@ -259,7 +243,7 @@ class QualityAuditController extends Controller {
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function failuresCsv(int $id): DataDownloadResponse|JSONResponse {
-		$run = $this->auditRun(id: $id);
+		$run = $this->lookup()->run(id: $id);
 		if ($run instanceof JSONResponse) {
 			return $run;
 		}
@@ -302,54 +286,15 @@ class QualityAuditController extends Controller {
 	}//end saved()
 
 	/**
-	 * The audit an id names, for an administrator.
+	 * The audit, run and page lookups of this request.
 	 *
-	 * @param int $id The audit id.
-	 *
-	 * @return QualityAudit|JSONResponse The audit, or the refusal.
+	 * @return QualityAuditLookup The lookups.
 	 */
-	private function audit(int $id): QualityAudit|JSONResponse {
-		$refusal = $this->gate->refusal(forbidden: self::ADMIN_ONLY);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
-		try {
-			return $this->stores->audits->find(id: $id);
-		} catch (DoesNotExistException) {
-			return new JSONResponse(data: ['error' => 'Quality audit not found'], statusCode: 404);
-		}
-	}//end audit()
-
-	/**
-	 * The run an id names, for an administrator.
-	 *
-	 * @param int $id The run id.
-	 *
-	 * @return QualityAuditRun|JSONResponse The run, or the refusal.
-	 */
-	private function auditRun(int $id): QualityAuditRun|JSONResponse {
-		$refusal = $this->gate->refusal(forbidden: self::ADMIN_ONLY);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
-		try {
-			return $this->stores->runs->find(id: $id);
-		} catch (DoesNotExistException) {
-			return new JSONResponse(data: ['error' => 'Quality audit run not found'], statusCode: 404);
-		}
-	}//end auditRun()
-
-	/**
-	 * The page the request asks for, capped.
-	 *
-	 * @return ListQuery The page.
-	 */
-	private function page(): ListQuery {
-		return new ListQuery(
-			limit: max(1, min((int)$this->request->getParam('limit', 100), self::MAX_PAGE)),
-			offset: max(0, (int)$this->request->getParam('offset', 0))
+	private function lookup(): QualityAuditLookup {
+		return new QualityAuditLookup(
+			refusal: fn (string $forbidden): ?JSONResponse => $this->gate->refusal(forbidden: $forbidden),
+			stores: $this->stores,
+			request: $this->request
 		);
-	}//end page()
+	}//end lookup()
 }//end class
