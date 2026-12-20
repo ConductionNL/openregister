@@ -539,6 +539,7 @@ with a message that names the property.
 - **GIVEN** a schema property `email` of type string with format `email`
 - **WHEN** a record editor saves `email` as `jan-at-example`
 - **THEN** the save is refused and the message names `email`
+- @e2e exclude the save path's refusal, asserted on the validator the form and the API share; asserted by phpunit:Service\Object\ValidateObjectFormatRefusalTest::testAValueNotMatchingItsFormatIsRefusedByName
 
 ### Requirement: An object can move between registers and schemas without changing identity
 
@@ -693,6 +694,7 @@ When an object create or update fails validation against its schema, the system 
 - **GIVEN** a schema with an object property `adres` whose `postcode` has `pattern: ^[1-9][0-9]{3}[A-Z]{2}$`
 - **WHEN** a client saves `adres.postcode` as `12AB`
 - **THEN** the message names `adres.postcode` and the pattern rule
+- @e2e exclude a validation message with no screen of its own; asserted by phpunit:Service\Object\ValidateObjectStatedRequirementsTest::testARefusedSaveNamesTheFieldAndTheRule (case 'nested pattern')
 
 ### Requirement: An object-typed property is validated against its own JSON Schema (REQ-MSR-002)
 
@@ -702,11 +704,13 @@ A property of type `object` or an array of objects MAY carry its own JSON Schema
 - **GIVEN** a schema with a property `contactgegevens` of type `object` that requires `email`
 - **WHEN** a client saves `contactgegevens` as `{"telefoon": "0612345678"}`
 - **THEN** the save is refused and the message names `contactgegevens.email`
+- @e2e exclude a validation message with no screen of its own; asserted by phpunit:Service\Object\ValidateObjectStatedRequirementsTest::testANestedRequiredKeyIsNamedByItsPath
 
 #### Scenario: A free JSON field
 - **GIVEN** a property of type `object` with no nested schema
 - **WHEN** a client saves any JSON object in it
 - **THEN** the save succeeds
+- @e2e exclude a validation result with no screen of its own; asserted by phpunit:Service\Object\ValidateObjectStatedRequirementsTest::testAFreeObjectPropertyAcceptsAnyObject
 
 ### Requirement: A write a hook stops answers the client-error status the hook names
 
