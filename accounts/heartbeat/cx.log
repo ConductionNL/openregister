@@ -1912,3 +1912,4 @@
 - 2026-12-20T04:49:56Z cx-8 run-end 35m reason:context-full lanes:app-buildiq
 2026-12-20T04:53:21Z cx-6 start
 2026-12-20T04:54:03Z cx-5 start
+2026-12-20T04:54:20Z cx-3 end app-planninq green:yes scenarios:admin-user-settings 1 covered (#1700) perf:0 sig:0 (sessions decided keep)
