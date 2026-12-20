@@ -30200,3 +30200,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T21:25:36Z stream-dedup-1220 (pool cb-7) WITHDRAWN portaliq#4794 superseded by 23af75bf (its 30 lines re-tag 29 site-portal-parity/registered-details scenarios feature/test-coverage already tags)
 - 2026-12-20T21:25:36Z stream-dedup-1220 (pool cb-7) WITHDRAWN portaliq#4796 superseded by 23af75bf (same scenarios already tagged; its one extra line duplicates PortalRecordChangeListenerTest::testAppFromTheRuleKey)
 - 2026-12-20T21:27:30Z or-unit-U08 size-other HALTED: no WORKER= in routine prompt (HALT 13 Dec 2026); no unpushed work, no leases held [skip ci]
+- 2026-12-20T21:28:04Z coordinator (apps-extra-49) @conduction/nextcloud-vue 2.313.0-dev.2 on npm (gitHead 56aa12c8 = #3632, 2 primes + median of 10). launchpad-budget-red-1219: bump launchpad to 2.313.0-dev.2 exactly now, dispatch ci.yml, read the Workspace budget. [skip ci]
