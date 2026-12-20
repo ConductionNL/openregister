@@ -47,18 +47,18 @@ final class ObjectCopyReferrers {
 	/**
 	 * The referring object, read under the caller's rights; null when they may not read it.
 	 *
+	 * @param array<string, mixed> $meta     The referrer's `@self` metadata, empty when it has none.
 	 * @param array<string, mixed> $referrer The referring object as `used` returns it.
 	 *
 	 * @return ObjectEntity|null
 	 *
 	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-be-copied-with-the-links-the-caller-chooses
 	 */
-	public function read(array $referrer): ?ObjectEntity {
-		$self = $this->selfOf(referrer: $referrer);
+	public function read(array $meta, array $referrer): ?ObjectEntity {
 		try {
 			return $this->objects->find(
-				id: (string) ($self['id'] ?? $referrer['id']),
-				options: new ObjectFindOptions(register: ($self['register'] ?? null), schema: ($self['schema'] ?? null)),
+				id: (string) ($meta['id'] ?? $referrer['id']),
+				options: new ObjectFindOptions(register: ($meta['register'] ?? null), schema: ($meta['schema'] ?? null)),
 				_rbac: true,
 				_multitenancy: true
 			);
@@ -90,19 +90,4 @@ final class ObjectCopyReferrers {
 			_multitenancy: true
 		);
 	}//end save()
-
-	/**
-	 * The `@self` metadata of a referring object, empty when it has none.
-	 *
-	 * @param array<string, mixed> $referrer The referring object as `used` returns it.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function selfOf(array $referrer): array {
-		if (is_array($referrer['@self'] ?? null) === true) {
-			return $referrer['@self'];
-		}
-
-		return [];
-	}//end selfOf()
 }//end class

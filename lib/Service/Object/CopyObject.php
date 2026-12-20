@@ -229,7 +229,7 @@ class CopyObject {
 			return 'Only a single-valued reference points at the source; a copy does not take it over.';
 		}
 
-		$entity = (new ObjectCopyReferrers(objects: $pair->objects))->read(referrer: $referrer);
+		$entity = (new ObjectCopyReferrers(objects: $pair->objects))->read(meta: $this->selfOf(referrer: $referrer), referrer: $referrer);
 		if ($entity === null) {
 			return 'You may not read this object.';
 		}
