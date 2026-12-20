@@ -7,3 +7,6 @@
 2026-12-20T22:32:05Z cb-1 start
 2026-12-20T22:33:01Z cb-1 end app-decidiq green:yes scenarios:none perf:0 sig:0
 - 2026-12-20T22:33:01Z cb-1 run-end 3m reason:other: decidiq main green and PRs clean, coverage/sig need a full stack build; ended early with low effort, not continued lanes:app-decidiq
+2026-12-20T23:31:56Z cb-1 start
+2026-12-20T23:33:13Z cb-1 end app-dossiq unblocked #10138 conflict, no goals worked
+2026-12-20T23:33:13Z cb-1 run-end 12m reason:other: dossiq repo needed add_repo, session short on setup; only #10138 conflict fixed lanes:app-dossiq

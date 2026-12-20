@@ -1870,3 +1870,5 @@
 - 2026-12-20T22:23:08Z cb-7 run-end 40m reason:other: one lane pass to a READY PR plus live verification; remaining lanes need a long composer/stack setup that does not fit the time left lanes:env-portal-match-1220
 2026-12-20T22:58:32Z cb-8 end app-dossiq green:main packages job still red (budget variance) scenarios:n/a perf:0 sig:9 units (ceiling fix, CaseMeetingPanel, AdminTabState x3, CrossApp registrar, CitizenManifest) #10134 merged #10138 open
 - 2026-12-20T22:58:32Z cb-8 run-end 37m reason:other: wrapping at ~40m to leave state consistent; #10138 open, remaining dossiq SIG candidates at phpmd edge need collaborator classes lanes:app-dossiq
+2026-12-20T23:21:03Z cb-8 start
+2026-12-20T23:23:14Z cb-8 end perf-learniq items 0/3 PR nextcloud-vue#3634 (draft proposal)

@@ -1,1 +1,1 @@
-2026-12-20T19:47:02Z dd-2 decidiq#3123 a-m: uncovered 1186->949 (a-m 644->483), 3 Playwright + 2 vitest specs, carries #3121+#3103
+2026-12-20T23:29:15Z dd-1 decidiq#3129 (non-draft -> feature/test-coverage): 5 register-level scenarios in PHPUnit, uncovered 919->914

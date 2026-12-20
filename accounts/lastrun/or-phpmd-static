@@ -1,1 +1,1 @@
-2026-12-20T20:57:09Z dd-7 looked only: rest design-bound; waiting on #16497 for AnonymousEvaluationContext
+2026-12-20T23:25:49Z dd-6 scan only (no push, #16494 CI running after dd-7's 23:18 push): StaticAccess 15 / BAF 51 outside baseline on the branch, fixable singles listed in app-state/openregister.md

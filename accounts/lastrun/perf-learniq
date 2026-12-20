@@ -1,1 +1,1 @@
-2026-12-20T22:46:27Z cb-3 LOOKED perf-learniq: open items (first content 350-560 ms vs 300 target, Enrolments +317/+193) need nc-vue first-content work + multi-id seed; no cheap fix, released
+2026-12-20T23:23:14Z cb-8 nextcloud-vue#3634 draft proposal for fkResolve per-tick batching (Enrolments lever); build waits on Ruben's answers
