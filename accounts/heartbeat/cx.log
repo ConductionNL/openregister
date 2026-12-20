@@ -1974,3 +1974,4 @@
 - 2026-12-20T06:49:06Z cx-8 run-end 36m reason:other: perf-* lanes all waiting on merges, planninq waits on merges, larpinq item done with ~9 min left (too short for the next spec-gaps item, a DocuDesk modal change) lanes:perf-hermiq,app-planninq,app-larpinq
 2026-12-20T06:51:24Z cx-1 end app-launchpad green:1 PR (#4528, 2 reds) scenarios:169->166 (#4529) perf:0 sig:0
 - 2026-12-20T06:51:24Z cx-1 run-end 25m reason:context-full (sandbox clock reads 25m but ran slow against the work done; launchpad goal 1 fixed in #4528, goal 2 #4529 with 2 product fixes; remaining launchpad scenarios are browser/demo, drift or need product decisions, logged in app-state) lanes:app-launchpad
+2026-12-20T06:53:12Z cx-6 start
