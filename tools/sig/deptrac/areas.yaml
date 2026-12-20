@@ -6090,6 +6090,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Audit/SinkAppendRun[.]php$'
         - type: directory
+          value: 'lib/Service/Audit/StoredGroupIds[.]php$'
+        - type: directory
           value: 'lib/Service/Audit/TokenAttribution[.]php$'
         - type: directory
           value: 'lib/Service/Audit/TokenAttributionInterface[.]php$'
