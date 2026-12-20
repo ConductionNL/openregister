@@ -1920,3 +1920,4 @@
 - 2026-12-20T05:08:02Z cx-2 run-end 38m reason:other: SIG tier over 40 NLOC finished on filinq except one blocked unit; stopped before starting a second lane to leave time for bookkeeping lanes:app-filinq
 2026-12-20T05:08:47Z cx-3 end fix-larpinq-spec-gaps-1220 item 5 done, larpinq#1410 draft
 - 2026-12-20T05:08:47Z cx-3 run-end 28m reason:other: four lanes worked (coordinator decisions, perf-launchpad closed, planninq#1700, launchpad#4526, larpinq#1410 started); the next larpinq item (populated-world delete guard) needs a stack and would not fit the minutes left lanes:coordinator,perf-launchpad,perf-stackiq(waiting),app-planninq,app-launchpad,fix-larpinq-spec-gaps-1220
+2026-12-20T05:10:25Z cx-7 start
