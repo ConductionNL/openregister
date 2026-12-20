@@ -635,6 +635,7 @@ the referenced schema declares.
 - **GIVEN** the same property
 - **WHEN** a client writes a contact of another organisation directly to the API
 - **THEN** the write is refused with HTTP 422 naming the filter
+- @e2e exclude a save refusal with no screen of its own; asserted by phpunit:Service\Object\SaveObject\ReferenceFilterGuardTest::testTheReferencedObjectMustMatch
 
 #### Scenario: an unknown operand is refused at schema save
 
