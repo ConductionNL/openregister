@@ -30250,3 +30250,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T22:23:08Z env-portal-match-1220 (pool cb-7) READY portaliq#4809 (full-bleed sign-in: languages/legal foot row stood as an opaque strip on the right half below the fold on mijn.conduction.nl beta.18; now under the card column on the hex ground, card margins 56/88, wave clipped so the page no longer scrolls 21px; check:specs green; verified by injecting the rules into the live page). Laptop: release only, no reload. NOTE live signed-out render of both portals confirms A5 + A4-build on cloud; gap: mijn-commonground's full-page foot has no legal links (only languages).
 - 2026-12-20T22:26:20Z integriq-d1 HALTED
 - 2026-12-20T22:27Z or-unit-U08 size-other: HALTED (no WORKER= in routine prompt; no unpushed work, no leases held) [skip ci]
+- 2026-12-20T22:28:20Z dd-7 run-end 33m reason:context-full lanes:coordinator,stream-dedup-1220(DONE),app-integriq
