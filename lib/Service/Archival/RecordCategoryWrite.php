@@ -73,7 +73,7 @@ class RecordCategoryWrite {
 	 * @spec openspec/changes/per-record-category-write/specs/archival-destruction-workflow/spec.md
 	 */
 	public function set(string $id, string $category, string $reason): RecordCategoryAnswer {
-		$record = $this->objects->recordWithSchema(id: $id);
+		$record = $this->objects->records->find(id: $id);
 		if ($record === null) {
 			return $this->refused(status: 404, error: 'Record not found');
 		}

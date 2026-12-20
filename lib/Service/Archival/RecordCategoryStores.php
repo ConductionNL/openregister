@@ -21,12 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Archival;
 
-use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\MagicTableResaveInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
-use Throwable;
 
 /**
  * The two Core ports a record category write goes through: one loads the record, one stores it.
@@ -37,34 +32,14 @@ final class RecordCategoryStores {
 	/**
 	 * Bundle the ports.
 	 *
-	 * @param ObjectReaderInterface     $reader       Loads the record.
-	 * @param MagicTableResaveInterface $store        Stores the record.
-	 * @param SchemaMapperInterface     $schemaMapper Loads the record's schema.
+	 * @param RecordWithSchemaReader    $records Loads the record and its schema.
+	 * @param MagicTableResaveInterface $store   Stores the record.
 	 *
 	 * @spec openspec/changes/per-record-category-write/specs/archival-destruction-workflow/spec.md
 	 */
 	public function __construct(
-		public readonly ObjectReaderInterface $reader,
+		public readonly RecordWithSchemaReader $records,
 		public readonly MagicTableResaveInterface $store,
-		public readonly SchemaMapperInterface $schemaMapper,
 	) {
 	}//end __construct()
-
-	/**
-	 * The record and its schema, or null when either cannot be loaded.
-	 *
-	 * @param string $id The record uuid.
-	 *
-	 * @return array{0: ObjectEntity, 1: Schema}|null The record and its schema.
-	 *
-	 * @spec openspec/changes/per-record-category-write/specs/archival-destruction-workflow/spec.md
-	 */
-	public function recordWithSchema(string $id): ?array {
-		try {
-			$object = $this->reader->find($id, null, null, false, false, false);
-			return [$object, $this->schemaMapper->find(id: (string)$object->getSchema())];
-		} catch (Throwable) {
-			return null;
-		}
-	}//end recordWithSchema()
 }//end class
