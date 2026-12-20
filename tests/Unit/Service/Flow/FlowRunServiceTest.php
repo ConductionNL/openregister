@@ -787,7 +787,7 @@ class FlowRunServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAWriteOnlyInputIsNotStoredInTheRunLogOrItems(): void {
-		$ref = ObjectActionSecrets::hold(values: ['pin' => '4321-9876']);
+		$ref = (new ObjectActionSecrets())->hold(values: ['pin' => '4321-9876']);
 		try {
 			$run = $this->service->queueRun(
 				flowId: 'f1',
@@ -799,7 +799,7 @@ class FlowRunServiceTest extends TestCase {
 			$flow = ['id' => 'f1', 'nodes' => [['id' => 'inputs', 'type' => 'openregister.action-inputs']], 'edges' => []];
 			$run = $this->service->executePass(pass: new FlowRunPass(run: $run, flow: $flow, subject: new RunSubject()), origin: new FlowRunOrigin());
 		} finally {
-			ObjectActionSecrets::release(ref: $ref);
+			(new ObjectActionSecrets())->release(ref: $ref);
 		}
 
 		$this->assertSame(FlowRun::STATUS_COMPLETED, $run->getStatus());
@@ -819,7 +819,7 @@ class FlowRunServiceTest extends TestCase {
 	 */
 	public function testAShortSecretRedactsOnlyTheInputAndTheResumeKeepsTheSubject(): void {
 		$uuid = '2026aaaa-1111-4111-8111-000000002026';
-		$ref  = ObjectActionSecrets::hold(values: ['pin' => '2026', 'digit' => '1']);
+		$ref  = (new ObjectActionSecrets())->hold(values: ['pin' => '2026', 'digit' => '1']);
 		$flow = [
 			'id' => 'f1',
 			'nodes' => [['id' => 'inputs', 'type' => 'openregister.action-inputs'], ['id' => 'hop', 'type' => 'test.wait']],
@@ -836,7 +836,7 @@ class FlowRunServiceTest extends TestCase {
 			);
 			$run = $this->service->executePass(pass: new FlowRunPass(run: $run, flow: $flow, subject: new IdentifiedSubject(fields: ['uuid' => $uuid, 'count' => 1])), origin: new FlowRunOrigin());
 		} finally {
-			ObjectActionSecrets::release(ref: $ref);
+			(new ObjectActionSecrets())->release(ref: $ref);
 		}
 
 		$this->assertSame(FlowRun::STATUS_SUSPENDED, $run->getStatus());
@@ -859,7 +859,7 @@ class FlowRunServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testACopiedWriteOnlyInputIsNotStored(): void {
-		$ref = ObjectActionSecrets::hold(values: ['pin' => '4321']);
+		$ref = (new ObjectActionSecrets())->hold(values: ['pin' => '4321']);
 		$flow = [
 			'id' => 'f1',
 			'nodes' => [['id' => 'inputs', 'type' => 'openregister.action-inputs'], ['id' => 'copy', 'type' => 'test.copy-pin']],
@@ -875,7 +875,7 @@ class FlowRunServiceTest extends TestCase {
 			);
 			$run = $this->service->executePass(pass: new FlowRunPass(run: $run, flow: $flow, subject: new RunSubject()), origin: new FlowRunOrigin());
 		} finally {
-			ObjectActionSecrets::release(ref: $ref);
+			(new ObjectActionSecrets())->release(ref: $ref);
 		}
 
 		$this->assertSame(FlowRun::STATUS_COMPLETED, $run->getStatus());

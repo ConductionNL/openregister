@@ -397,7 +397,7 @@ class FlowRunServiceUncoveredBranchesTest extends TestCase {
 	}//end testAWalkWhoseClaimsCannotBeReleasedIsStillFailedAndTheReleaseIsLogged()
 
 	public function testAStateValueThisRunWroteThatCopiesAHeldSecretIsRedacted(): void {
-		$ref    = ObjectActionSecrets::hold(values: ['apiKey' => 'sk-very-secret']);
+		$ref    = (new ObjectActionSecrets())->hold(values: ['apiKey' => 'sk-very-secret']);
 		$handle = new FlowStateHandle(['cursor' => 'sk-very-secret']);
 		$handle->set(key: 'token', value: 'sk-very-secret');
 		$handle->set(key: 'note', value: 'harmless');
@@ -416,7 +416,7 @@ class FlowRunServiceUncoveredBranchesTest extends TestCase {
 			$after = $this->streamService(engine: $engine, commit: null)
 				->executePass(pass: new FlowRunPass(run: $this->queuedRun(), flow: ['id' => 'f1'], subject: new stdClass()), origin: new FlowRunOrigin(items: [], startAt: null));
 		} finally {
-			ObjectActionSecrets::release(ref: $ref);
+			(new ObjectActionSecrets())->release(ref: $ref);
 		}
 
 		$this->assertSame(FlowRun::STATUS_COMPLETED, $after->getStatus());
