@@ -1,1 +1,1 @@
-2026-12-20T10:57:49Z cx-3 perf-openregister: Q2 needs no OR build (_limit=0 = every row; fix in nc-vue #3626 + grouped branch 73478318), Q3 _ids[] proven incl. RBAC
+2026-12-20T11:29:30Z cx-7 perf-openregister: closed OR floor item (DECIDED 1/3); K2 backend catalogue prune looked, not built (traps + method in PERF-HANDOFF)
