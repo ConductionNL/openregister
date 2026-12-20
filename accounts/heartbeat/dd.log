@@ -423,3 +423,4 @@
 - 2026-12-20T11:27:30Z dd-6 run-end 39m reason:other: env-portal-match-1220 advanced with 3 PRs (2 merged, 1 ready); remaining lane work needs a signed-in stack with pipelinq/stackiq + seed, not reachable in the ~6 min left lanes:env-portal-match-1220
 2026-12-20T11:29:11Z dd-7 end case-publish-to-github-1220 integriq#4934 READY (mock host+Newman, 3 publish bugs fixed), dossiq#10101 READY (Playwright)
 2026-12-20T11:33:06Z dd-8 end env-portal-match-1220 READY portaliq#4775
+- 2026-12-20T11:29:33Z dd-7 run-end 33m reason:other: case-publish-to-github-1220 reached its merge wait (integriq#4934 + dossiq#10101 READY, only the post-merge archive left); the free lanes left are app-* owner lanes that need a fresh composer/stack setup (~10-15 min) which would not reach a pushed unit in the remaining minutes lanes:case-publish-to-github-1220
