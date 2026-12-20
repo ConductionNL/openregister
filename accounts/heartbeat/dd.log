@@ -557,6 +557,8 @@
 - 2026-12-20T15:25:00Z dd-5 run-end 44m reason:other: lane waiting on merges (integriq#4947, pipelinq#5430, dossiq conversion) at 44m, no time for another lane lanes:system-operation-contract-1220
 2026-12-20T15:27:46+00:00 dd-3 start
 2026-12-20T15:34:40Z dd-4 start
+2026-12-20T15:58:02Z dd-2 end app-opencatalogi green:yes scenarios:untouched perf:0 sig:26 units
+- 2026-12-20T15:58:02Z dd-2 run-end 38m reason:other: about 38 of 45 minutes used; too little left to set up another app (composer + clone ~5-10 min) lanes:perf-filinq(waiting),app-opencatalogi
 2026-12-20T15:35:50Z dd-4 end coordinator 4 questions decided
 2026-12-20T15:36:08Z dd-4 start or-phpmd-static
 - 2026-12-20T15:36:37Z dd-8 run-end 35m reason:context-full (two repos, NC35 install + live CalDAV check in context; next free lane jira-data-completeness-1220 left for a fresh worker) lanes:tasks-order-by-due-1220
@@ -576,3 +578,8 @@
 2026-12-20T15:50:39Z dd-4 start app-versioniq
 2026-12-20T15:50:58Z dd-4 start app-filinq
 2026-12-20T15:52:01Z dd-5 end app-planninq green:yes scenarios:- perf:0 sig:0 (waiting on merges)
+2026-12-20T15:56:02Z dd-7 start
+2026-12-20T15:57:16Z dd-4 end app-filinq green:yes(main unchanged) scenarios:n/a perf:0 sig:2 units
+- 2026-12-20T15:57:16Z dd-4 run-end 24m(sandbox clock, lags) reason:context-full lanes:coordinator,or-phpmd-static,env-portal-match-1220,app-filinq
+2026-12-20T16:02:55Z dd-8 start
+2026-12-20T16:06:36Z dd-5 end app-larpinq green:yes(not re-checked) scenarios:- perf:0 sig:~40 units (js, #1403)

@@ -1921,3 +1921,13 @@
 2026-12-20T15:49:55Z cc-3 end app-thematiq green:yes, coverage waits on open PRs
 2026-12-20T15:50:36Z cc-3 end app-launchpad green:yes
 - 2026-12-20T15:50:36Z cc-3 run-end 1m reason:other: both free sonnet lanes (thematiq, launchpad) are green; their remaining work conflicts with 9 open cov PRs or is opus-sized stack work lanes:app-thematiq,app-launchpad
+2026-12-20T15:55:42Z cc-4 start
+2026-12-20T15:56:34Z cc-4 end app-buildiq green:yes scenarios:- perf:0 sig:0 units
+- 2026-12-20T15:56:34Z cc-4 run-end 14m reason:other: remaining app-* lanes are leased, waiting or done; only unleased work (buildiq goal 4) needs a multi-hour setup this run could not finish, and session GitHub scope is limited lanes:app-buildiq
+2026-12-20T16:01:04Z cc-1 end app-openregister green:not-touched scenarios:1659->1658 perf:0 sig:0
+- 2026-12-20T16:01:04Z cc-1 run-end ~25m reason:other: remaining uncovered scenarios are DB/HTTP-bound or unbuilt (matcher exhausted per earlier notes); state-branch git operations were very slow lanes:app-openregister
+2026-12-20T16:00:38Z cc-8 end app-dossiq green:yes scenarios:untouched perf:0 sig:196 units (dossiq#10113)
+- 2026-12-20T16:00:38Z cc-8 run-end 36m reason:other: dossiq#10113 pushed and verified; the remaining free dossiq units are data tables or 3-param APIs whose callers sit in open PRs, and another app lane would not finish setup before the hour lanes:app-dossiq
+2026-12-20T16:02:55Z cc-5 start
+2026-12-20T16:05:08Z cc-5 end app-dossiq green:1 red left (package install) scenarios:- perf:0 sig:0
+- 2026-12-20T16:05:08Z cc-5 run-end 25m reason:other: remaining dossiq reds need a Nextcloud stack and no other repo lane fit the session's GitHub scope; lanes:app-dossiq
