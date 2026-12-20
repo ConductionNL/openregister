@@ -126,7 +126,8 @@ class SystemCredentialAccess {
 	 * outbound call, exactly as {@see CredentialBrokerService::resolveInjectable()}. A proxy
 	 * credential answers null (call the broker's request path instead).
 	 *
-	 * @param SystemCredentialUse $use The credential id from the app's own configuration, and the app.
+	 * @param SystemCredentialUse $use     The credential id from the app's own configuration, and the app.
+	 * @param string              $purpose A short label for the audit line, such as `issue-tracker-poll`.
 	 *
 	 * @return string|null The secret, or null for a proxy credential.
 	 *
@@ -134,13 +135,13 @@ class SystemCredentialAccess {
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-system-operation-resolves-an-inject-only-credential-as-its-owner
 	 */
-	public function resolveForBackgroundJob(SystemCredentialUse $use): ?string {
-		$secret = $this->admittedSecret(use: $use, purpose: self::PURPOSE_BACKGROUND);
+	public function resolveForBackgroundJob(SystemCredentialUse $use, string $purpose = self::PURPOSE_BACKGROUND): ?string {
+		$secret = $this->admittedSecret(use: $use, purpose: $purpose);
 		$result = match ($secret) {
 			null => 'proxy credential',
 			default => 'resolved',
 		};
-		$this->checks->records->audit(use: $use, outcome: ['purpose' => self::PURPOSE_BACKGROUND, 'result' => $result]);
+		$this->checks->records->audit(use: $use, outcome: ['purpose' => $purpose, 'result' => $result]);
 
 		return $secret;
 	}//end resolveForBackgroundJob()

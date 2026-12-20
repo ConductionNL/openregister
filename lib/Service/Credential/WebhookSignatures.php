@@ -100,7 +100,8 @@ final class WebhookSignatures {
 	}//end givenSignature()
 
 	/**
-	 * The secrets to try: the one stored, or for Tempo every value of a JSON object of shared secrets.
+	 * The secrets to try: the one stored; the `webhookSecret` member of a JSON document (a GitHub App
+	 * connection); or for Tempo every value of a JSON object of shared secrets.
 	 *
 	 * @param WebhookDelivery $delivery The delivery (its scheme decides).
 	 * @param string          $secret   The stored secret.
@@ -108,9 +109,12 @@ final class WebhookSignatures {
 	 * @return list<string>
 	 */
 	private function secretsOf(WebhookDelivery $delivery, #[SensitiveParameter] string $secret): array {
-		$decoded = [$secret];
-		if ($delivery->scheme === WebhookDelivery::SCHEME_TEMPO && is_array(json_decode($secret, true)) === true) {
-			$decoded = json_decode($secret, true);
+		$document = json_decode($secret, true);
+		$decoded  = [$secret];
+		if (is_array($document) === true && is_string($document['webhookSecret'] ?? null) === true) {
+			$decoded = [$document['webhookSecret']];
+		} elseif ($delivery->scheme === WebhookDelivery::SCHEME_TEMPO && is_array($document) === true) {
+			$decoded = $document;
 		}
 
 		return array_values(array_filter($decoded, static fn (mixed $value): bool => is_string($value) === true && $value !== ''));

@@ -36,6 +36,7 @@ use OCA\OpenRegister\Service\Credential\SystemCredentialAccess;
 use OCA\OpenRegister\Service\Credential\SystemCredentialChecks;
 use OCA\OpenRegister\Service\Credential\SystemCredentialRecords;
 use OCA\OpenRegister\Service\Credential\SystemCredentialUse;
+use OCA\OpenRegister\Service\Credential\SystemOperationCredentials;
 use OCA\OpenRegister\Service\Credential\WebhookDelivery;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\OrganisationService;
@@ -53,6 +54,7 @@ class SystemCredentialAccessTest extends TestCase {
 	private const OTHER   = '22222222-2222-2222-2222-222222222222';
 	private const PROXY   = '33333333-3333-3333-3333-333333333333';
 	private const TEMPO   = '44444444-4444-4444-4444-444444444444';
+	private const APP_DOC = '55555555-5555-5555-5555-555555555555';
 	private const SECRET  = 'whsec-not-a-real-secret-4711';
 	private const BODY    = '{"action":"opened","id":42}';
 
@@ -167,6 +169,33 @@ class SystemCredentialAccessTest extends TestCase {
 		$this->access(active: true, sessionUid: 'alice', lookups: false)->resolveForBackgroundJob(new SystemCredentialUse(self::WEBHOOK, 'integriq'));
 	}//end testBackgroundResolveIsRefusedWithASession()
 
+	/** (a) A GitHub App connection document is checked against its `webhookSecret` member, not the whole document. */
+	public function testGithubAppDocumentIsCheckedAgainstItsWebhookSecret(): void {
+		$headers = ['X-Hub-Signature-256' => 'sha256=' . hash_hmac('sha256', self::BODY, self::SECRET)];
+
+		$this->assertTrue($this->verify($this->access(active: true), self::APP_DOC, 'integriq', WebhookDelivery::SCHEME_GITHUB, self::BODY, $headers));
+		$this->assertStringNotContainsString('PEM-KEY-MATERIAL', implode("\n", $this->logged));
+		$this->assertStringNotContainsString(self::SECRET, implode("\n", $this->logged));
+	}//end testGithubAppDocumentIsCheckedAgainstItsWebhookSecret()
+
+	/** The scalar entry point takes the short scheme names and records the caller's purpose. */
+	public function testScalarEntryPointVerifiesAndResolves(): void {
+		$facade = new SystemOperationCredentials(access: $this->access(active: true));
+		$github = ['x-hub-signature-256' => 'sha256=' . hash_hmac('sha256', self::BODY, self::SECRET)];
+		$jira   = ['X-Hub-Signature' => 'sha256=' . hash_hmac('sha256', self::BODY, self::SECRET)];
+		$tempo  = ['Tempo-Timestamp' => '1766260000', 'Tempo-Signature' => hash_hmac('sha256', self::BODY . '1766260000', 'tempo-first')];
+
+		$this->assertTrue($facade->verifyWebhookSignature(self::WEBHOOK, 'integriq', 'github', self::BODY, $github));
+		$this->assertTrue($facade->verifyWebhookSignature(self::WEBHOOK, 'integriq', 'jira', self::BODY, $jira));
+		$this->assertTrue($facade->verifyWebhookSignature(self::TEMPO, 'integriq', 'tempo', self::BODY, $tempo));
+		$this->assertFalse($facade->verifyWebhookSignature(self::WEBHOOK, 'spectr', 'github', self::BODY, $github));
+		$this->assertSame(self::SECRET, $facade->resolveForSystemOperation(self::WEBHOOK, 'integriq', 'issue-tracker-poll'));
+		$this->assertStringContainsString('issue-tracker-poll', implode("\n", $this->logged));
+
+		$this->expectException(CredentialAccessDeniedException::class);
+		$facade->resolveForSystemOperation(self::OTHER, 'integriq', 'issue-tracker-poll');
+	}//end testScalarEntryPointVerifiesAndResolves()
+
 	/**
 	 * Verify a delivery through the new value objects.
 	 *
@@ -220,6 +249,7 @@ class SystemCredentialAccessTest extends TestCase {
 		$credentials = [
 			self::WEBHOOK => ['provider' => 'generic-apikey', 'owner' => 'alice', 'allowedApps' => ['integriq']],
 			self::TEMPO   => ['provider' => 'generic-apikey', 'owner' => 'alice', 'allowedApps' => ['integriq']],
+			self::APP_DOC => ['provider' => 'generic-apikey', 'owner' => 'alice', 'allowedApps' => ['integriq']],
 			self::OTHER   => ['provider' => 'generic-apikey', 'owner' => 'bob', 'allowedApps' => ['spectr']],
 			self::PROXY   => ['provider' => 'doffin', 'owner' => 'alice', 'allowedApps' => ['integriq']],
 		];
@@ -246,7 +276,11 @@ class SystemCredentialAccessTest extends TestCase {
 
 		$store = $this->createMock(CredentialStore::class);
 		$store->method('get')->willReturnCallback(
-			static fn (string $id): string => ($id === self::TEMPO ? json_encode(['a' => 'tempo-first', 'b' => 'tempo-second']) : self::SECRET)
+			static fn (string $id): string => match ($id) {
+				self::TEMPO => json_encode(['a' => 'tempo-first', 'b' => 'tempo-second']),
+				self::APP_DOC => json_encode(['appId' => '1', 'privateKeyPem' => 'PEM-KEY-MATERIAL', 'webhookSecret' => self::SECRET]),
+				default => self::SECRET,
+			}
 		);
 
 		$user = null;

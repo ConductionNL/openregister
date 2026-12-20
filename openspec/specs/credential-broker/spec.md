@@ -1366,3 +1366,10 @@ HTTP-routed, and no other sessionless read exists.
 - **WHEN** another app resolves it, or the call runs outside a system operation, or a user session is present
 - **THEN** the resolve is refused with an access-denied error and nothing is looked up outside a system operation
 - @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by SystemCredentialAccessTest
+
+#### Scenario: A GitHub App connection document is checked against its webhook secret
+
+- **GIVEN** an inject-only credential whose stored value is a JSON document with a `webhookSecret` member (a GitHub App connection)
+- **WHEN** a delivery signed with that member is verified, through `SystemCredentialAccess` or the scalar entry point `SystemOperationCredentials` (`github`, `jira` or `tempo`)
+- **THEN** the answer is true, and neither the member nor the rest of the document appears in a log line
+- @e2e exclude broker behaviour with no screen of its own (service, API or catalogue file only); asserted by SystemCredentialAccessTest
