@@ -55,3 +55,4 @@
 2026-12-20T15:39:03Z cx-1 end thematiq-new-menu-1220 READY pipelinq#5431 (nc-vue dev.158 bump, live check pass)
 2026-12-20T15:40:01Z cx-3 start
 2026-12-20T15:41:04Z cx-8 end env-portal-match-1220 READY portaliq#4788 (SLA bar + overview empty card)
+2026-12-20T15:42:02Z cx-8 end env-portal-match-1220 note: e-mail notice = ContactPrompt, needs placement decision
