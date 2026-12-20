@@ -97,3 +97,5 @@
 2026-12-20T22:51:08Z rn-7 end app-launchpad green:yes scenarios:132->130 perf:0 (1 found) sig:0
 - 2026-12-20T22:51:08Z rn-7 run-end 36m reason:other: sandbox clock reads 36m but real time is longer (three full vitest runs, two webpack builds, an NC35 install and ~10 Playwright runs); context is large after two lanes, so stopping at a clean milestone with everything pushed and noted lanes:launchpad-board-fill-1220(done, launchpad#4566),app-launchpad(#4566 +2 commits, 2 scenarios)
 2026-12-20T23:14:51Z rn-7 start
+2026-12-20T23:25:17Z rn-7 end app-openregister green:no 1 red left (ratchet, #16510 open) scenarios:1502->1476 perf:0 sig:0
+- 2026-12-20T23:25:17Z rn-7 run-end 15m(sandbox clock; real work longer) reason:context-full lanes:coordinator(lost race cb-7),or-phpmd-coupling(lost race cb-7),app-openregister(#16520)
