@@ -2690,12 +2690,12 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         $this->discardPendingSchemaRef();
         $this->storage->fileService->resetFolderAccessRevalidationCache();
 
-        \OCA\OpenRegister\Service\WritePhaseProbe::mark('start');
+        (new WritePhaseProbe())->mark('start');
 
         $this->setContextFromParameters(register: $options['register'], schema: $options['schema']);
         [$object, $uuid] = $this->extractUuidAndNormalizeObject(object: $object, uuid: $options['uuid']);
 
-        \OCA\OpenRegister\Service\WritePhaseProbe::mark('pc:context+uuid');
+        (new WritePhaseProbe())->mark('pc:context+uuid');
 
         return new ObjectSaveRun(object: $object, uuid: $uuid, options: $options);
     }//end openSaveRun()
@@ -2719,7 +2719,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     {
         $this->bindSaveToCheckedRow(run: $run);
 
-        \OCA\OpenRegister\Service\WritePhaseProbe::mark('pc:permissions.check');
+        (new WritePhaseProbe())->mark('pc:permissions.check');
 
         $run->options['failIfExists'] = $this->guardWriteTarget(
             uuid: $run->uuid,
@@ -2729,7 +2729,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         // A null identifier here is what tells a create from a user-provided UUID.
         $run->isCreate = ($run->uuid === null);
 
-        \OCA\OpenRegister\Service\WritePhaseProbe::mark('pc:permissions');
+        (new WritePhaseProbe())->mark('pc:permissions');
     }//end authoriseSaveTarget()
 
     /**
@@ -2789,15 +2789,15 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function settleSaveFolder(ObjectSaveRun $run): void
     {
-        \OCA\OpenRegister\Service\WritePhaseProbe::mark('folder.readonly');
+        (new WritePhaseProbe())->mark('folder.readonly');
         $this->ensureObjectFolder(
             uuid: $run->uuid,
             currentUser: $run->options['currentUser']
         );
-        \OCA\OpenRegister\Service\WritePhaseProbe::mark('folder.ensure');
+        (new WritePhaseProbe())->mark('folder.ensure');
 
         $this->saveHandler->clearAllCaches();
-        \OCA\OpenRegister\Service\WritePhaseProbe::mark('folder');
+        (new WritePhaseProbe())->mark('folder');
     }//end settleSaveFolder()
 
     /**
@@ -2851,7 +2851,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             )
         );
 
-        \OCA\OpenRegister\Service\WritePhaseProbe::mark('persist+events');
+        (new WritePhaseProbe())->mark('persist+events');
 
         return $savedObject;
     }//end persistSave()
@@ -2878,8 +2878,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             _rbac: $run->options['_rbac'],
             _multitenancy: $run->options['_multitenancy']
         );
-        \OCA\OpenRegister\Service\WritePhaseProbe::mark('render');
-        \OCA\OpenRegister\Service\WritePhaseProbe::flush();
+        (new WritePhaseProbe())->mark('render');
+        (new WritePhaseProbe())->flush();
 
         return $renderedObject;
     }//end renderSave()
@@ -2979,7 +2979,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         $this->enforceSystemOwned(object: $object, write: $write);
         $object = $this->applySaveDefaults(object: $object, isCreate: $write['isCreate']);
 
-        \OCA\OpenRegister\Service\WritePhaseProbe::mark('prepare+cascade');
+        (new WritePhaseProbe())->mark('prepare+cascade');
         if ($write['isCreate'] === false) {
             $object = $this->restoreMaskedReveals(object: $object, uuid: $write['uuid']);
         }
@@ -3096,7 +3096,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         }
 
         $this->validateObjectIfRequired(object: $object, uuid: $updateUuid);
-        \OCA\OpenRegister\Service\WritePhaseProbe::mark('validate');
+        (new WritePhaseProbe())->mark('validate');
 
         $this->enforceReadOnlyOnUpdate(object: $object, uuid: $write['uuid']);
         $this->enforceLensesAreReadOnly(object: $object);
@@ -4835,7 +4835,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             $this->setSchema(schema: $schema);
         }
 
-        \OCA\OpenRegister\Service\WritePhaseProbe::stamp('del.scope');
+        (new WritePhaseProbe())->stamp('del.scope');
     }//end applyDeleteScope()
 
     /**
@@ -4891,7 +4891,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             $this->rejectIfTransferred(uuid: $request->uuid, access: new AccessFlags(rbac: $request->rbac, multitenancy: $request->multitenancy));
         }
 
-        \OCA\OpenRegister\Service\WritePhaseProbe::stamp('del.transferred');
+        (new WritePhaseProbe())->stamp('del.transferred');
     }//end rejectDeleteOfLeftObject()
 
     /**
@@ -5131,7 +5131,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             _rbac: $request->rbac
         );
 
-        \OCA\OpenRegister\Service\WritePhaseProbe::stamp('del.permitted');
+        (new WritePhaseProbe())->stamp('del.permitted');
     }//end assertMayDeleteRow()
 
     /**
@@ -5177,7 +5177,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
         $this->scopeUnscopedDeleteToRow(request: $request, row: $row);
 
-        \OCA\OpenRegister\Service\WritePhaseProbe::stamp('del.found');
+        (new WritePhaseProbe())->stamp('del.found');
     }//end adoptDeleteRowScope()
 
     /**
