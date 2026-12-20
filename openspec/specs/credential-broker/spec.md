@@ -1156,12 +1156,14 @@ rules as `resolveInjectable()` (#4009).
 - **GIVEN** a keepiq secret with url `https://zaken.example.nl`, login `client-42`, key `hmac` and additionalFields `{"mtls-key": "PEM"}`
 - **WHEN** an allowed app resolves it through `resolveInjectableFields()`
 - **THEN** it receives `url` and `login` with `secret: false`, and `key` and `mtls-key` with `secret: true`
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Credential\DoriathCredentialStoreFieldsTest::testReadsEveryFieldWithItsSensitivity
 
 #### Scenario: a single-value store answers only the key
 
 - **GIVEN** a credential held in the Nextcloud vault
 - **WHEN** an allowed app resolves its fields
 - **THEN** it receives one field, `key`, with `secret: true`
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Credential\NextcloudVaultCredentialStoreFieldsTest::testAStoredSecretIsOneSecretField
 
 ### Requirement: A credential that is still referenced is not deleted
 
@@ -1171,11 +1173,13 @@ rules as `resolveInjectable()` (#4009).
 - **GIVEN** an app config value that holds the credential's id
 - **WHEN** the owner deletes the credential
 - **THEN** the response MUST be HTTP 409 listing that app and config key, and the credential and its secret MUST still exist
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\CredentialControllerTest::testAReferencedCredentialIsNotDeleted and phpunit:OCA\OpenRegister\Tests\Unit\Service\Credential\CredentialReferencesTest::testAConfigValueHoldingTheIdIsAReference
 
 #### Scenario: Another app reports a reference
 - **GIVEN** a listener that adds a reference for the credential
 - **WHEN** the owner deletes the credential
 - **THEN** the response MUST be HTTP 409 and list that reference
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Credential\CredentialReferencesTest::testAListenerAddsItsOwnReference and phpunit:OCA\OpenRegister\Tests\Unit\Controller\CredentialControllerTest::testAReferencedCredentialIsNotDeleted
 
 #### Scenario: Force deletes a referenced credential
 - **GIVEN** a referenced credential
@@ -1206,12 +1210,14 @@ a failed mint SHALL raise an upstream error and return nothing (#2281).
 - **WHEN** an allowed app resolves it through `resolveInjectable()`
 - **THEN** the broker posts a signed App JWT to the installation's access_tokens endpoint with exactly those repositories and permissions
 - **AND** the app receives the installation token, never the private key
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Credential\GitHubAppInstallationTokensTest::testMintSendsASignedJwtAndTheNarrowingAndAnswersTheToken and phpunit:OCA\OpenRegister\Tests\Unit\Service\Credential\GitHubAppInstallationTokensTest::testTheBrokerHandsOutTheTokenNeverTheKey
 
 #### Scenario: a document that would mint the full installation grant is refused
 
 - **GIVEN** a `github-app` credential whose document has no `repositories`, no `permissions`, or a `workflows` permission
 - **WHEN** an allowed app resolves it
 - **THEN** the broker refuses without calling GitHub
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Credential\GitHubAppInstallationTokensTest::testAnUnsafeDocumentIsRefusedWithoutCallingGitHub
 
 ### Requirement: A client-credentials provider exchanges its secret for a token before the call
 
@@ -1240,6 +1246,7 @@ cannot hold it. A declared provider cannot carry this kind (#2720).
 - **WHEN** an allowed app calls a path the allow-rules permit
 - **THEN** the broker posts `grant_type=client_credentials` with the client id and secret to the catalogue's token endpoint
 - **AND** the call carries `Authorization: Bearer <access_token>` and not the client secret
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Credential\CredentialBrokerClientCredentialsTest::testTheExchangedTokenIsInjectedThroughTheAuthScheme and phpunit:OCA\OpenRegister\Tests\Unit\Service\Credential\ClientCredentialsExchangeTest::testItPostsTheGrantWithBasicClientAuthByDefault
 
 #### Scenario: guards run before the token endpoint is contacted
 
@@ -1252,6 +1259,7 @@ cannot hold it. A declared provider cannot carry this kind (#2720).
 - **GIVEN** the token endpoint answered with `expires_in: 3600`
 - **WHEN** the same credential makes a second call within the hour
 - **THEN** the cached token is injected and no second exchange is made
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Credential\ClientCredentialsExchangeTest::testASecondCallUsesTheCachedTokenUntilJustBeforeItExpires
 
 #### Scenario: a cached token the provider refuses is replaced once
 
@@ -1275,6 +1283,7 @@ The session broker endpoint (`POST /api/credentials/{id}/session-request`) SHALL
 - **GIVEN** a user on dossiq's page, which received the nonce for `dossiq`
 - **WHEN** a session broker call names `appId: hermiq` and carries that nonce
 - **THEN** the call is refused with 403 and no upstream request is made
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\CredentialControllerTest::testSessionBrokerNonceBindsTheBootedApp
 
 #### Scenario: a call without a nonce while it is required
 

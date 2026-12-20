@@ -1014,6 +1014,8 @@ class CredentialControllerTest extends TestCase {
 
 	/**
 	 * #2718: a nonce minted for the named app admits the call; one minted for another app refuses it.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md#scenario-a-nonce-minted-for-another-app-is-refused
 	 */
 	public function testSessionBrokerNonceBindsTheBootedApp(): void {
 		$nonces = $this->hermiqNonce(required: true);
@@ -1025,8 +1027,10 @@ class CredentialControllerTest extends TestCase {
 		$admitted = $this->makeController('alice', 'alice', $cred, $this->githubProvider(), 'SECRET123', false, $base + ['appNonce' => $good], $nonces);
 		$this->assertSame(Http::STATUS_OK, $admitted->sessionBrokerRequest('cred-1')->getStatus());
 
+		$this->clientOptions = null;
 		$refused = $this->makeController('alice', 'alice', $cred, $this->githubProvider(), 'SECRET123', false, $base + ['appNonce' => $other], $nonces);
 		$this->assertSame(Http::STATUS_FORBIDDEN, $refused->sessionBrokerRequest('cred-1')->getStatus());
+		$this->assertNull($this->clientOptions, 'a nonce minted for another app makes no upstream request');
 
 		$missing = $this->makeController('alice', 'alice', $cred, $this->githubProvider(), 'SECRET123', false, $base, $nonces);
 		$this->assertSame(Http::STATUS_FORBIDDEN, $missing->sessionBrokerRequest('cred-1')->getStatus());
