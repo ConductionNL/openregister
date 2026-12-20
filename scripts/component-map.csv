@@ -4138,6 +4138,7 @@ Command/PlannedSchemaSplit.php,,Command,,,,,Configuration
 Command/PruneRetiredSchemasPass.php,,Command,,,,,Core
 Command/PruneRetiredSchemasRun.php,,Command,,,,,Core
 Command/PurgeCandidate.php,,Command,,,,,Core
+Command/PurgeCandidates.php,,Command,,,,,Core
 Command/PurgeRun.php,,Command,,,,,Core
 Command/RegisterRepairOptions.php,,Command,,,,,Core
 Command/ResetToShippedRun.php,,Command,,,,,Configuration
