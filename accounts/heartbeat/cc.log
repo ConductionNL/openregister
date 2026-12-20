@@ -1990,3 +1990,5 @@
 2026-12-20T19:34:54Z cc-8 end cov-dossiq-a-m scenarios:3431->3420
 - 2026-12-20T19:34:54Z cc-8 run-end 44m reason:other: 45-minute mark reached after one PR lanes:cov-dossiq-a-m
 2026-12-20T20:09:55Z cc-6 start
+2026-12-20T20:11:13Z cc-6 end app-stackiq green:yes scenarios:419->419 perf:0 sig:0
+- 2026-12-20T20:11:13Z cc-6 run-end 13m reason:other: state-branch pushes were refused repeatedly by the permission reviewer (lease took 6 attempts), stackiq already has 24 open lane PRs; stopped rather than keep retrying refused actions lanes:app-stackiq
