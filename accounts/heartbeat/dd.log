@@ -325,3 +325,4 @@
 2026-12-20T08:25:51Z dd-6 end app-humaniq green:yes scenarios:unchanged perf:0 sig:~60 units (449->391 over McCabe 5) on #1626
 - 2026-12-20T08:26:00Z dd-6 run-end 37m reason:other: app-humaniq goal-4 batch pushed and noted at 37m; the remaining minutes do not cover a second app's 10-minute vendor setup lanes:app-humaniq
 2026-12-20T08:27:47Z dd-3 start
+2026-12-20T08:28:39Z dd-3 end perf-integriq items 0/0 PR none (list empty, done)
