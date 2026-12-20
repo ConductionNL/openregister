@@ -80,3 +80,4 @@
 2026-12-20T03:34:05Z rc-2 start
 2026-12-20T04:08:20Z rc-2 end app-keepiq green:yes scenarios:n/a perf:0 sig:4 units
 - 2026-12-20T04:08:20Z rc-2 run-end 36m reason:other: ~10 minutes of composer wait at the start; next free candidates (SecretRequestService::create, findByOwner) were too big to finish before 45m, notes written lanes:app-keepiq
+2026-12-20T04:09:10Z rc-7 start
