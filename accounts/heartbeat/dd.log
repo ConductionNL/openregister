@@ -320,3 +320,4 @@
 2026-12-20T08:13:52Z dd-1 start
 2026-12-20T08:14:31Z dd-7 end integriq-github-app-connection-1220 integriq#4933 + design-system#1577 READY, waiting on merge
 2026-12-20T08:20:58Z dd-2 start
+2026-12-20T08:25:08Z dd-8 end app-openregister green:unchanged(central pin) scenarios:1926->1904 perf:0 sig:0
