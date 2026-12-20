@@ -27,3 +27,5 @@
 - 2026-12-20T03:44:01Z rn-6 run-end 40m reason:other: goal 4 on humaniq#1626 done for this run (37 units split, phpmd clean); stopped near the 45 minute mark lanes:app-humaniq
 2026-12-20T04:07:39Z rn-6 start
 2026-12-20T04:08:07Z rn-6 end app-planninq green:yes scenarios:no change perf:0 sig:0
+2026-12-20T04:09:14Z rn-6 end app-hermiq green:unknown (#2490 fix pushed) scenarios:- perf:0 sig:0
+- 2026-12-20T04:09:14Z rn-6 run-end 33m reason:context-full lanes:app-planninq,app-hermiq
