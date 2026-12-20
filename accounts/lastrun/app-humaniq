@@ -1,1 +1,1 @@
-2026-12-20T14:31:59Z cc-6 sonnet humaniq#1626 +8 commits: 15 units split, 148 nullable signatures, lizard warnings 365->251, unit 5491 green
+2026-12-20T16:22:08Z cx-4 humaniq#1626 +30 commits: ~60 helper extractions + 77 nullable signatures, lizard warnings 251->145, unit 5492 green, no new phpmd rule/file pairs
