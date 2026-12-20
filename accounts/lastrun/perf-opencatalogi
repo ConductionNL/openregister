@@ -1,1 +1,1 @@
-2026-12-20T03:49:45Z dd-6 checked: open opencatalogi items (147 owner call, 809 library call, 24 library-side) need decisions; nothing buildable
+2026-12-20T04:15:45Z rn-7 re-checked: 4 open items all wait on owner/library decisions (#3154 gate-123 call, nextcloud-vue#3158 self-fetch, dialogs aliases fleet call); nothing buildable
