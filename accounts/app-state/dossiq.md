@@ -477,3 +477,7 @@
 - ServiceCatchReturnsNullTest was red on feature/refactoring: #10131 renames the allowlist to the 4 moved sites (CaseDeclaredFields::declaredNames, SessionMeeting::requestMeeting, ApplicantTermNote::singleUnit, CaseDeadlineMirror::lookFor) and drops CaseTypeListColumns::setShown. The ceiling test (238 live vs 236, only goes down) stays red: needs a decision or converting two sites to refusals.
 - TRAP: phpcs forbids inline IF (ternary) in lib; lizard NLOC counts closing braces, so an 'if guard + return' costs 3 lines.
 - Next candidates: CaseRecordImport::matchFor (by-ref state), CaseDocumentGenerationService::generate (21), CaseRecordImport::runOnUpgrade/runOne, BrcCrossRegisterSync::saveCaseDecision/deleteOiosMatching, CitizenManifest::questionsCollection, AdminTabState::provide.
+## 2026-12-20T22:08:33Z cb-6 (sonnet), app-dossiq
+- Goal 1: main 2877db46 CI green. 'Case definition packages' red on main (job 'Install packages on a clean instance', step 'Read the rows back'), red on 5 of the last 7 main runs; not investigated.
+- dossiq#10079 was CONFLICTING (woo-delivered-set spec, kept the longer @e2e exclude line); merged feature/test-coverage into its branch, now clean. #10077 already merged.
+- Goals 2-4 not touched this run (no composer/node setup).
