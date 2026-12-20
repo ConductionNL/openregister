@@ -109,6 +109,7 @@ and revoking MUST stay limited to the caller's own links.
 - GIVEN a caller who may not publish the view
 - WHEN they list the links on it, or revoke one naming it
 - THEN both answer 404
+- @e2e exclude covered by tests/Unit/Controller/AccessLinkControllerTest.php::testACallerWhoMayNotPublishTheSubjectGets404ForItsListing and tests/Unit/Controller/AccessLinkControllerTest.php::testARevokeTheSubjectRefusesAnswers404 and tests/Unit/Service/Sharing/AccessLinkSubjectLinksTest.php::testACallerWhoMayNotPublishTheSubjectRevokesNothing (phpunit)
 
 #### Scenario: a link on another subject stays out of reach
 

@@ -28,6 +28,7 @@ otherwise match. A malformed lock fails closed.
 - **GIVEN** a stored lock payload carrying `user` and `expiration` and no `kind`
 - **WHEN** ownership is evaluated for that same user
 - **THEN** the lock MUST be held by that user, and no migration MUST be required
+- @e2e exclude covered by tests/Unit/Db/ObjectEntityRunLockTest.php::testALegacyPayloadWithNoKindIsAUserLock (phpunit)
 
 #### Scenario: A malformed run lock admits nobody
 - **GIVEN** a lock payload with `kind` of `run` and no `runUuid`

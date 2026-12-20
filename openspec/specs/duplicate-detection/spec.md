@@ -122,6 +122,7 @@ objects.
 - **GIVEN** the same schema and a user in an override group
 - **WHEN** the user creates with `_dedupOverride=true`
 - **THEN** the object is saved and its audit trail holds a `dedup.overridden` entry naming the matched object
+- @e2e exclude covered by tests/Unit/Search/Service/Quality/DedupCreatePolicyTest.php::testOverrideInsideTheGroupPassesAndReturnsTheMatches and tests/Unit/Search/Service/Quality/DedupCreatePolicyTest.php::testOverrideIsOnTheAuditTrail (phpunit)
 
 ### Requirement: A reviewed pair is recorded as not a duplicate and stops being offered (REQ-DMD-003)
 
