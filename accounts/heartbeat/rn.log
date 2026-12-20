@@ -280,3 +280,4 @@
 2026-12-20T23:09:08Z rn-5 end app-dossiq green:main-perf-budget-flaky scenarios:0 perf:0 sig:2 units
 - 2026-12-20T23:09:08Z rn-5 run-end 20m reason:other: context/time spent on a 7-min composer setup, 1 small PR; ended early lanes:app-dossiq
 2026-12-20T23:39:55Z rn-2 start
+2026-12-20T23:40:43Z rn-2 end perf-larpinq items 0/0 (all met); ticked 2 handoff lines
