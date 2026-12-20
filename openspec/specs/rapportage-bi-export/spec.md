@@ -499,6 +499,7 @@ data (logged at warning level) and MUST NOT abort the whole render.
 - **WHEN** the widget is resolved during `render()`
 - **THEN** `AggregationRunner::run()` MUST be called with `bypassRbac: true` (the dashboard's own RBAC gate already filtered the viewer at load time)
 - **AND** the resolved data MUST be paired with its widget descriptor for the writer
+- @e2e exclude {a render-time resolution with no screen of its own; asserted by phpunit:Search\Service\Reporting\ReportRenderServiceCharacterisationTest::testPdfCarriesTheResolvedWidgetData (the stub runner answers 7 only when bypassRbac is true, and the writer receives that data paired with its widget)}
 
 #### Scenario: A widget that fails to resolve does not abort the report
 - **GIVEN** a dashboard with three widgets where the second widget's data source throws
@@ -566,6 +567,7 @@ which the reports endpoint answers with HTTP 501 `office_server_required`.
 - **WHEN** the PDF is rendered
 - **THEN** the ODT is A4 portrait with the dashboard title as document title
 - **AND** the returned bytes are the office server's PDF
+- @e2e exclude {a PDF render with no screen of its own; asserted by phpunit:Search\Service\Reporting\PdfReportWriterTest::testConvertsTheReportAsOdt (the ODT handed to the office server is A4 portrait, 21 x 29.7 cm, its dc:title is the dashboard title, and the office server's PDF bytes are returned; mutation: landscape turns it red)}
 
 ### Requirement: The report render endpoint MUST stream a download with a defined error contract
 
