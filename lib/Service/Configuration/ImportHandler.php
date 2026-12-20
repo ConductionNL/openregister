@@ -77,7 +77,6 @@ use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
-use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
 
 /**
  * Class ImportHandler
@@ -485,26 +484,12 @@ class ImportHandler {
 	private readonly FirstPassWrites $firstPass;
 
 	/**
-	 * The system-operation scope; null on an instance built without its constructor.
-	 *
-	 * @var SystemOperationContextInterface|null
-	 */
-	private ?SystemOperationContextInterface $systemScope = null;
-
-	/**
 	 * Constructor for ImportHandler.
 	 *
 	 * @param SchemaCatalogInterface $catalog  The register, schema and magic-table mappers.
 	 * @param ImportHandlerServices  $services The records, schema steps, object service, data path and logger.
-	 * @param SystemOperationContextInterface|null $systemScope The system-operation scope.
 	 */
-	public function __construct(
-		SchemaCatalogInterface $catalog,
-		ImportHandlerServices $services,
-		?SystemOperationContextInterface $systemScope = null,
-	) {
-		$this->systemScope = $systemScope;
-
+	public function __construct(SchemaCatalogInterface $catalog, ImportHandlerServices $services) {
 		$logger      = $services->logger;
 		$records     = $services->records;
 		$schemaSteps = $services->schemaSteps;
@@ -6159,7 +6144,7 @@ class ImportHandler {
 		// Scoped to seeding alone. Schemas, registers and mappings are imported
 		// outside this call and are unaffected, as is every ordinary save.
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-		($this->systemScope ?? new SystemOperationContext())->run(
+		(new SystemOperationContext())->run(
 			function () use ($seed, $configuration): void {
 				$this->importSeedDataObjects(seed: $seed, configuration: $configuration);
 			}

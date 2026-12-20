@@ -59,7 +59,6 @@ use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\RepositorySearchPage;
-use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
 
 /**
  * Class ConfigurationService
@@ -181,13 +180,6 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	private ?object $openConnectorConfigurationService = null;
 
 	/**
-	 * The system-operation scope; null on an instance built without its constructor.
-	 *
-	 * @var SystemOperationContextInterface|null
-	 */
-	private ?SystemOperationContextInterface $systemScope = null;
-
-	/**
 	 * Constructor
 	 *
 	 * Initializes service with required dependencies for configuration operations.
@@ -196,7 +188,6 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 * @param ConfigurationServicePlatform  $platform            App manager, container, app config and logger
 	 * @param ConfigurationGitHosts         $gitHosts            The GitHub and GitLab handlers
 	 * @param ConfigurationTransferHandlers $transfer            The cache, preview, export and upload handlers
-	 * @param SystemOperationContextInterface|null $systemScope The system-operation scope.
 	 *
 	 * @return void
 	 */
@@ -206,10 +197,7 @@ class ConfigurationService implements ConfigurationServiceInterface {
 		ConfigurationGitHosts $gitHosts,
 		// NOTE: ImportHandler is lazy-loaded via getImportHandler() to prevent circular dependency.
 		ConfigurationTransferHandlers $transfer,
-		?SystemOperationContextInterface $systemScope = null,
 	) {
-		$this->systemScope = $systemScope;
-
 		// Store dependencies for use in service methods.
 		$this->configurationMapper = $configurationMapper;
 		$this->appManager = $platform->appManager;
@@ -542,7 +530,7 @@ class ConfigurationService implements ConfigurationServiceInterface {
 		// one. Run them as a scoped system operation so RBAC treats them like
 		// the CLI cron path instead of denying them as anonymous every boot.
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-		return ($this->systemScope ?? new SystemOperationContext())->run(
+		return (new SystemOperationContext())->run(
 			fn (): array => $this->getImportHandler()->importApp(
 				import: new AppImport(appId: $appId, data: $data, version: $version, force: $force)
 			)
@@ -590,7 +578,7 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	#[\Override]
 	public function softDeleteAppImports(string $appId): array {
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-		return ($this->systemScope ?? new SystemOperationContext())->run(
+		return (new SystemOperationContext())->run(
 			fn (): array => $this->removeRecordedImports(appId: $appId)
 		);
 	}//end softDeleteAppImports()

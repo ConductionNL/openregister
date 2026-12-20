@@ -63,7 +63,6 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use Throwable;
-use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
 
 /**
  * Checked writes of an object's owner, recorded and announced.
@@ -142,9 +141,6 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	 */
 	private readonly OwnershipVerdicts $verdicts;
 
-	/** @var SystemOperationContextInterface|null The system-operation scope; null without a constructor. */
-	private ?SystemOperationContextInterface $systemScope = null;
-
 	/**
 	 * Constructor.
 	 *
@@ -152,16 +148,13 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	 * @param OwnershipSources $sources The principal directory and the object lookup.
 	 * @param OwnershipWriters $writers The owner and authorization writes, the sealed trail and the notification.
 	 * @param OwnershipLog     $log     Where a transfer is noted and a change of the owning group audited.
-	 * @param SystemOperationContextInterface|null $systemScope The system-operation scope.
 	 */
 	public function __construct(
 		private readonly OwnershipGuards $guards,
 		private readonly OwnershipSources $sources,
 		private readonly OwnershipWriters $writers,
 		private readonly OwnershipLog $log,
-		?SystemOperationContextInterface $systemScope = null,
 	) {
-		$this->systemScope = $systemScope;
 		$this->children = new OwnershipChildReader(sources: $sources, log: $log);
 		$this->ownerGroups = new OwnerGroupWriter(sources: $sources, writers: $writers);
 		$this->notifier = new OwnershipHandoverNotifier(writers: $writers, log: $log);
@@ -360,7 +353,7 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	 */
 	#[\Override]
 	public function releaseToSystem(OwnedRecord $record): array {
-		if (($this->systemScope ?? new SystemOperationContext())->isActive() === false) {
+		if ((new SystemOperationContext())->isActive() === false) {
 			throw new NotAuthorizedException(message: 'Only a system operation can hand a record to the system');
 		}
 
@@ -977,7 +970,7 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	private function requireAdmin(): void {
 		// A trusted system operation (an install, a repair, an example set's
 		// seeding) has no session user and acts for the application itself.
-		if (($this->systemScope ?? new SystemOperationContext())->isActive() === true) {
+		if ((new SystemOperationContext())->isActive() === true) {
 			return;
 		}
 
@@ -1006,7 +999,7 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
 	 */
 	private function requireAssignRight(OwnedRecord $record, bool $cascade): void {
-		if (($this->systemScope ?? new SystemOperationContext())->isActive() === true
+		if ((new SystemOperationContext())->isActive() === true
 			|| $this->callerIsAdministrator() === true
 		) {
 			return;

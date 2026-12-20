@@ -159,7 +159,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Support\RouteUrlTemplate;
 use LogicException;
-use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
 
 /**
  * Individual Object Save/Create/Update Handler
@@ -419,13 +418,6 @@ class SaveObject implements SaveObjectInterface {
 	private readonly ?IEventDispatcher $eventDispatcher;
 
 	/**
-	 * The system-operation scope; null on an instance built without its constructor.
-	 *
-	 * @var SystemOperationContextInterface|null
-	 */
-	private ?SystemOperationContextInterface $systemScope = null;
-
-	/**
 	 * Constructor for SaveObject handler.
 	 *
 	 * The access guards are taken directly; every other collaborator comes in
@@ -435,7 +427,6 @@ class SaveObject implements SaveObjectInterface {
 	 * @param PropertyRbacHandler        $propertyRbacHandler     Property-level RBAC handler.
 	 * @param PermissionHandlerInterface $permissionHandler       Checks the caller's create rights for each nested object a cascade creates.
 	 * @param FolderBindingCheckInterface $folderManagementHandler Checks a folder the caller supplies before the object is bound to it.
-	 * @param SystemOperationContextInterface|null $systemScope The system-operation scope.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 * @spec openspec/specs/field-level-encryption/spec.md#requirement-flagged-properties-are-encrypted-on-save
@@ -445,10 +436,7 @@ class SaveObject implements SaveObjectInterface {
 		private readonly PropertyRbacHandler $propertyRbacHandler,
 		private readonly PermissionHandlerInterface $permissionHandler,
 		private readonly FolderBindingCheckInterface $folderManagementHandler,
-		?SystemOperationContextInterface $systemScope = null,
 	) {
-		$this->systemScope = $systemScope;
-
 		$mappers = $services->persistence->mappers;
 		$this->records = $services->persistence->records;
 		$this->runtime = $services->persistence->runtime;
@@ -2293,7 +2281,7 @@ class SaveObject implements SaveObjectInterface {
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
 	private function isSystemWrite(ObjectSaveCall $call): bool {
-		return $call->flags->persist === true && ($this->systemScope ?? new SystemOperationContext())->isActive() === true;
+		return $call->flags->persist === true && (new SystemOperationContext())->isActive() === true;
 	}//end isSystemWrite()
 
 	/**
@@ -2315,7 +2303,7 @@ class SaveObject implements SaveObjectInterface {
 			return false;
 		}
 
-		return $silent === false || ($this->systemScope ?? new SystemOperationContext())->isActive() === true;
+		return $silent === false || (new SystemOperationContext())->isActive() === true;
 	}//end writesAuditRow()
 
 	/**

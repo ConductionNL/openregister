@@ -63,7 +63,6 @@ use OCP\IUser;
 use Symfony\Component\Uid\Uuid;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
 
 /**
  * Execute declared semantic-object handoffs on top of SemanticTypeResolver.
@@ -107,9 +106,6 @@ class HandoffService implements HandoffServiceInterface {
 	 */
 	public const AUDIT_DEQUEUED = 'handoff.dequeued';
 
-	/** @var SystemOperationContextInterface|null The system-operation scope; null without a constructor. */
-	private ?SystemOperationContextInterface $systemScope = null;
-
 	/**
 	 * Wire the engine against the shipped OR capabilities it composes.
 	 *
@@ -117,16 +113,13 @@ class HandoffService implements HandoffServiceInterface {
 	 * @param HandoffProviders $providers The provider schema of a kind and the data mapping onto it.
 	 * @param HandoffLedger $ledger The audit rows, the queue, the transaction and the log.
 	 * @param HandoffRequesters $requesters The acting user, the requester lookup, notifications and events.
-	 * @param SystemOperationContextInterface|null $systemScope The system-operation scope.
 	 */
 	public function __construct(
 		private readonly HandoffObjectAccess $objects,
 		private readonly HandoffProviders $providers,
 		private readonly HandoffLedger $ledger,
 		private readonly HandoffRequesters $requesters,
-		?SystemOperationContextInterface $systemScope = null,
 	) {
-		$this->systemScope = $systemScope;
 	}//end __construct()
 
 	/**
@@ -767,7 +760,7 @@ class HandoffService implements HandoffServiceInterface {
 	private function drainOutcome(HandoffQueueEntry $entry): string {
 		// Inside a system-operation scope every permission check passes, so the
 		// requester's own rights could not be re-evaluated: leave it parked.
-		if (($this->systemScope ?? new SystemOperationContext())->isActive() === true) {
+		if ((new SystemOperationContext())->isActive() === true) {
 			return 'skipped';
 		}
 

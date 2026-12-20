@@ -43,7 +43,6 @@ use OCP\IUser;
 use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
-use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
 
 /**
  * Handles folder management operations for files.
@@ -144,13 +143,6 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 	private readonly RegisterFolderRecordsInterface $folderRecorder;
 
 	/**
-	 * The system-operation scope; null on an instance built without its constructor.
-	 *
-	 * @var SystemOperationContextInterface|null
-	 */
-	private ?SystemOperationContextInterface $systemScope = null;
-
-	/**
 	 * Constructor for FolderManagementHandler.
 	 *
 	 * @param FolderManagementHandlerServices $services      Root folder, mappers, session, groups, logger, event
@@ -160,17 +152,13 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 	 * @param ContainerInterface|null         $container     Resolves the file account on first use when nothing
 	 *                                                       has injected it yet (see fileService()).
 	 * @param DocumentStore|null              $documentStore The document store, when one is wired.
-	 * @param SystemOperationContextInterface|null $systemScope The system-operation scope.
 	 */
 	public function __construct(
 		FolderManagementHandlerServices $services,
 		private ?FileAccountInterface $fileService = null,
 		private readonly ?ContainerInterface $container = null,
 		private readonly ?DocumentStore $documentStore = null,
-		?SystemOperationContextInterface $systemScope = null,
 	) {
-		$this->systemScope = $systemScope;
-
 		$this->rootFolder         = $services->rootFolder;
 		$this->objectEntityMapper = $services->objectEntityMapper;
 		$this->registerMapper     = $services->registerMapper;
@@ -1435,7 +1423,7 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 	 */
 	private function resolveActingUser(?IUser $currentUser): ?IUser {
 		$actingUser = $currentUser ?? $this->getCurrentUser();
-		if ($actingUser === null && ($this->systemScope ?? new SystemOperationContext())->isActive() === true) {
+		if ($actingUser === null && (new SystemOperationContext())->isActive() === true) {
 			$actingUser = $this->resolveSystemPrincipal();
 		}
 
