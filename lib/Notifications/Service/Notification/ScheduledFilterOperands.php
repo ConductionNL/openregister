@@ -89,10 +89,10 @@ final class ScheduledFilterOperands {
 			return [];
 		}
 
-		$diagnosis = ' uses operator "%s" and therefore requires "values" to be a non-empty list.';
+		$diagnosis = sprintf(' uses operator "%s" and therefore requires "values" to be a non-empty list.', (string) $spec['operator']);
 		return $this->failed(
 			position: $position,
-			finding: ['code' => 'notification-scheduled-bad-filter-values', 'suffix' => '.values', 'value' => $operand, 'diagnosis' => sprintf($diagnosis, (string) $spec['operator'])]
+			finding: ['code' => 'notification-scheduled-bad-filter-values', 'suffix' => '.values', 'value' => $operand, 'diagnosis' => $diagnosis]
 		);
 
 	}//end validateMembershipOperand()
