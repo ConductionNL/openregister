@@ -124,6 +124,7 @@ contain the effects of BOTH.
 - **GIVEN** a firing that produces items onto its output place
 - **WHEN** its marking delta is committed
 - **THEN** that place's items MUST be readable in the same committed state
+- @e2e exclude no screen: the commit runs inside the flow engine; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowRunCommitTest::testAFiringsItemsAreReadableInTheSameCommittedStateAsItsMarking
 
 ### Requirement: A synchronising join MUST fire exactly once, however its branches arrive
 
