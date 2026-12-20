@@ -1,1 +1,1 @@
-2026-12-20T09:29:17Z dd-8 #16469 +4 scenarios (1837->1833); openregister#16485 fix hidden-decision leak + restrict audit schemas
+2026-12-20T09:30:31Z dd-8 2nd pass: #16485 +endpoint leak test (3 scenarios linked there), #16469 +4 scenarios
