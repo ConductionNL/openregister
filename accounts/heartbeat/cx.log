@@ -52,3 +52,4 @@
 2026-12-20T15:28:44Z cx-5 end or-phpmd-coupling CouplingBetweenObjects: -15 on #16493 (15 classes 13->12)
 - 2026-12-20T15:28:53Z cx-5 run-end 35m reason:other: pushed 15 classes onto openregister#16493 and its CI just started; another push would cancel it and too little run time is left for a new lane's setup (composer ~25 min) lanes:or-phpmd-coupling
 2026-12-20T15:32:42Z cx-2 start
+2026-12-20T15:39:03Z cx-1 end thematiq-new-menu-1220 READY pipelinq#5431 (nc-vue dev.158 bump, live check pass)
