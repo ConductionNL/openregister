@@ -1830,5 +1830,4 @@
 2026-12-20T02:15:50Z cx-8 end perf-portaliq items 0/1 PR 4757 (waiting on merge)
 2026-12-20T02:23:55Z cx-5 end perf-dossiq blocked on QUESTION nextcloud-vue#3619, waiting written
 - 2026-12-20T02:28:15Z cx-5 run-end 34m reason:other: shillinq#4059 coverage red fixed and gate-checked; perf-dossiq blocked on an open QUESTION (waiting written); widget-chrome waits on the coordinator's measure; the other free app-* lanes need a stack/setup longer than the time left lanes:hub-eboekhouden-connector-1219,perf-dossiq
-- 2026-12-20T02:23:55Z cx-5 run-end 30m reason:other: shillinq#4059 coverage red fixed; next free lane perf-dossiq blocked on an open QUESTION, and a fresh app-* lane needs a stack/setup longer than the ~8 minutes left lanes:hub-eboekhouden-connector-1219,perf-dossiq
 2026-12-20T02:25:49Z cx-1 start
