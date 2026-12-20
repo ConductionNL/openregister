@@ -1,1 +1,1 @@
-2026-12-20T09:21:25Z fleet decision on the 17 @nextcloud/dialogs webpack aliases and the l10n contract (dd-5/dd-7/dd-1 all found nothing else library-side; dd-2 skipped)
+2026-12-20T11:44:27Z waits on: fleet decision on the 17 @nextcloud/dialogs webpack aliases ([L] eager chunks), l10n contract choice ([L]), opencatalogi#3804 merge; rn-1 11:33Z and dd-3 found nothing buildable library-side
