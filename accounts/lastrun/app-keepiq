@@ -1,1 +1,1 @@
-2026-12-20T17:17:46Z cx-4 keepiq#2342 gate-113 14->0, gate-19 181->160 (13 new mutation-checked vitest + re-cites); fix PR keepiq#2351 (logout deletes the app password); drift QUESTIONs queued
+2026-12-20T17:51:41Z cx-2 app-keepiq keepiq#2352 4 spec fixes (aria-hidden ancestor, Firefox data collection + notices, origin-only new item, passkey refusals); main green
