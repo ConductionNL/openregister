@@ -1229,4 +1229,55 @@ class MigrationPacksControllerTest extends TestCase {
 		$response = $this->previewController(['definition' => $this->validDefinition(), 'rows' => []])->preview();
 		$this->assertSame(401, $response->getStatus());
 	}
+
+	/**
+	 * Every write route, called by a signed-in non-administrator: 403, and the service writes nothing.
+	 *
+	 * @spec openspec/specs/migration-mapping-packs/spec.md#scenario-non-admin-cannot-mutate-packs
+	 *
+	 * @return void
+	 */
+	public function testANonAdministratorChangesNoPackOnAnyWriteRoute(): void {
+		$this->setupUser('alice', false);
+		foreach (['create', 'revise', 'update', 'delete', 'importDefinition', 'previewRows'] as $write) {
+			$this->service->expects($this->never())->method($write);
+		}
+
+		$statuses = [
+			'create' => $this->controller->create()->getStatus(),
+			'update' => $this->controller->update(1)->getStatus(),
+			'destroy' => $this->controller->destroy(1)->getStatus(),
+			'import' => $this->importController($this->validDefinition())->import()->getStatus(),
+			'preview' => $this->controller->preview()->getStatus(),
+		];
+
+		$this->assertSame(['create' => 403, 'update' => 403, 'destroy' => 403, 'import' => 403, 'preview' => 403], $statuses);
+	}
+
+	/**
+	 * Every route, called without a session: 401, and the service is never asked.
+	 *
+	 * @spec openspec/specs/migration-mapping-packs/spec.md#scenario-anonymous-callers-are-rejected-everywhere
+	 *
+	 * @return void
+	 */
+	public function testAnAnonymousCallerIsRefusedOnEveryRoute(): void {
+		$this->setupUser(null);
+		foreach (['findAll', 'find', 'create', 'revise', 'update', 'delete', 'importDefinition', 'previewRows'] as $call) {
+			$this->service->expects($this->never())->method($call);
+		}
+
+		$statuses = [
+			'index' => $this->controller->index()->getStatus(),
+			'show' => $this->controller->show(1)->getStatus(),
+			'export' => $this->controller->export(1)->getStatus(),
+			'create' => $this->controller->create()->getStatus(),
+			'update' => $this->controller->update(1)->getStatus(),
+			'destroy' => $this->controller->destroy(1)->getStatus(),
+			'import' => $this->importController($this->validDefinition())->import()->getStatus(),
+			'preview' => $this->controller->preview()->getStatus(),
+		];
+
+		$this->assertSame(array_fill_keys(array_keys($statuses), 401), $statuses);
+	}
 }

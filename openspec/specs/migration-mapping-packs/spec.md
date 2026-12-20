@@ -10,6 +10,7 @@ A migration pack definition SHALL be a JSON document with a slug `id` (lowercase
 - **GIVEN** an admin submits a pack with a slug id, name, `sourceFormat: "csv"`, `version: "1.0.0"`, one field mapping with source and target, and `idStrategy: {type: "generate"}`
 - **WHEN** they call `POST /api/migration-packs`
 - **THEN** the pack is stored and returned with HTTP 201
+- @e2e exclude a pack API answer with no screen of its own; asserted by phpunit:Service\MigrationPackServiceTest::testCreatePersistsAValidDefinition and Controller\MigrationPacksControllerTest::testCreateSucceedsForAdmin (201)
 
 #### Scenario: Unknown transform type is rejected
 - **WHEN** an admin submits a pack whose field mapping declares `transform: {type: "reverse"}`
@@ -24,11 +25,13 @@ A migration pack definition SHALL be a JSON document with a slug `id` (lowercase
 #### Scenario: Non-semver version is rejected
 - **WHEN** an admin submits a pack with `version: "v1"` (or any non-`MAJOR.MINOR.PATCH` value)
 - **THEN** the system returns HTTP 422
+- @e2e exclude a pack API answer with no screen of its own; asserted by phpunit:Service\MigrationPack\PackDefinitionValidatorTest::testBadVersionIsRejected and Controller\MigrationPacksControllerTest::testEveryWriteAnswersAnInvalidPackInTheSharedShape (422)
 
 #### Scenario: Duplicate pack slug is rejected
 - **GIVEN** a pack with id `zgw-zaken-json` already exists
 - **WHEN** an admin creates another pack with the same id
 - **THEN** the system returns HTTP 422 stating the id already exists
+- @e2e exclude a pack API answer with no screen of its own; asserted by phpunit:Service\MigrationPackServiceTest::testCreateRejectsDuplicateSlug and Controller\MigrationPacksControllerTest::testATakenSlugAnswersItsOwnCodeWithoutEnglishDetails (422, 'already exists')
 
 ### Requirement: The mapping engine MUST apply pack transforms per row and never leak unresolved references
 `MappingEngine::mapRow()` SHALL map one parsed source row (flat column names for CSV/Excel; JSON-Pointer `/a/b` paths for JSON, with `~0`/`~1` unescaping) onto target schema properties, applying the mapping's transform: `trim` (whitespace), `date` (strict `sourceFormat` parse re-emitted as `targetFormat`, default `Y-m-d`), `bool-map`/`lookup` (map resolution with optional `default`), `concat` (primary + extra fields joined by `separator`), `const` (fixed value, applied even for empty sources). Pack `defaults` SHALL seed the mapped row and survive when an optional mapping resolves to nothing. A `required` mapping whose source is missing/empty SHALL error the row. A `lookup` or `bool-map` whose source value has no map entry and no configured `default` SHALL ERROR the row — the unresolved source value SHALL never pass through as the target property's literal value. An unparseable `date` SHALL error the row. Every mapping error SHALL carry the row number, source column/pointer, target property, and transform type.
@@ -37,6 +40,7 @@ A migration pack definition SHALL be a JSON document with a slug `id` (lowercase
 - **GIVEN** a pack mapping `Naam→title (trim)`, `Actief→active (bool-map {"J": true, "N": false})`, and `Start→startDate (date d-m-Y → Y-m-d)`
 - **WHEN** the engine maps the row `{Naam: "  Acme  ", Actief: "J", Start: "05-01-2024"}`
 - **THEN** the mapped data is `{title: "Acme", active: true, startDate: "2024-01-05"}` with no errors
+- @e2e exclude a mapping engine result with no screen of its own; asserted by phpunit:Service\MigrationPack\MappingEngineTest::testALegacyRowIsMappedThroughThreeTransformsAtOnce
 
 #### Scenario: Unresolved lookup value errors the row instead of leaking the literal
 - **GIVEN** a pack mapping `ZaakType→zaakTypeCode` with `lookup` map `{"https://cat/known": "KNOWN"}` and no default
@@ -76,6 +80,7 @@ The system SHALL expose `/api/migration-packs` REST routes: `index`/`show`/`expo
 - **GIVEN** an authenticated non-admin user
 - **WHEN** they call `POST /api/migration-packs`, `PUT /api/migration-packs/{id}`, `DELETE /api/migration-packs/{id}`, `POST /api/migration-packs/import` or `POST /api/migration-packs/preview`
 - **THEN** each call returns HTTP 403 and no pack is created, changed or deleted
+- @e2e exclude a pack API answer with no screen of its own; asserted by phpunit:Controller\MigrationPacksControllerTest::testANonAdministratorChangesNoPackOnAnyWriteRoute
 
 #### Scenario: Any authenticated user can browse and export packs
 - **GIVEN** an authenticated non-admin user
@@ -86,11 +91,13 @@ The system SHALL expose `/api/migration-packs` REST routes: `index`/`show`/`expo
 - **GIVEN** a pack exported as `<packSlug>.json`
 - **WHEN** an admin uploads that file, with a changed description, to `POST /api/migration-packs/import`
 - **THEN** the existing row with that slug is updated instead of erroring or creating a second pack
+- @e2e exclude a pack import with no screen of its own; asserted by phpunit:Service\MigrationPackServiceTest::testImportDefinitionUpdatesWhenSlugAlreadyExists (updated in place, no insert)
 
 #### Scenario: Anonymous callers are rejected everywhere
 - **GIVEN** a caller without a session, app password or basic auth
 - **WHEN** they call any `/api/migration-packs` route
 - **THEN** the system returns HTTP 401
+- @e2e exclude a pack API answer with no screen of its own; asserted by phpunit:Controller\MigrationPacksControllerTest::testAnAnonymousCallerIsRefusedOnEveryRoute
 
 ### Requirement: The import endpoint MUST execute migration packs inside the existing row pipeline
 `POST /api/registers/{id}/import` SHALL accept an optional `packId` parameter naming a stored pack by its slug. When present on a CSV or JSON import, every source row SHALL be mapped through the pack's field mappings before the existing schema-driven validate/save pipeline; the single write path (`ObjectService::saveObjects()` for CSV, `ObjectService::saveObject()` for JSON) SHALL be preserved unchanged. Rows listed in the pack's `skipRows` SHALL be skipped. A row with mapping errors SHALL be excluded from the save batch (never partially mapped) and reported in the existing per-row error format with `type: MigrationPackMappingError` and a message labeled with the source column and transform. An unknown `packId` SHALL return HTTP 400 before any file processing. `packId` on an Excel or configuration-bundle import SHALL return HTTP 400 with guidance rather than being silently ignored. That guidance SHALL come before the pack is looked up, so an unknown `packId` on such an import is answered with the import-type guidance, not with pack-not-found.

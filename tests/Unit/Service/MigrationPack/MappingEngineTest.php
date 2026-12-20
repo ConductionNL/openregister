@@ -50,6 +50,28 @@ class MappingEngineTest extends TestCase {
 		);
 	}
 
+	/**
+	 * One legacy row through trim, bool-map and date at once gives exactly the scenario's mapped data.
+	 *
+	 * @spec openspec/specs/migration-mapping-packs/spec.md#scenario-transforms-map-a-legacy-row-onto-schema-properties
+	 *
+	 * @return void
+	 */
+	public function testALegacyRowIsMappedThroughThreeTransformsAtOnce(): void {
+		$pack = $this->pack(
+			[
+				['source' => 'Naam', 'target' => 'title', 'transform' => ['type' => 'trim']],
+				['source' => 'Actief', 'target' => 'active', 'transform' => ['type' => 'bool-map', 'map' => ['J' => true, 'N' => false]]],
+				['source' => 'Start', 'target' => 'startDate', 'transform' => ['type' => 'date', 'sourceFormat' => 'd-m-Y', 'targetFormat' => 'Y-m-d']],
+			]
+		);
+
+		$result = $this->engine->mapRow($pack, ['Naam' => '  Acme  ', 'Actief' => 'J', 'Start' => '05-01-2024'], 1);
+
+		$this->assertSame([], $result['errors']);
+		$this->assertSame(['title' => 'Acme', 'active' => true, 'startDate' => '2024-01-05'], $result['data']);
+	}//end testALegacyRowIsMappedThroughThreeTransformsAtOnce()
+
 	public function testIdentityMappingWithoutTransform(): void {
 		$pack = $this->pack([['source' => 'Name', 'target' => 'title']]);
 		$result = $this->engine->mapRow($pack, ['Name' => 'Acme'], 1);
