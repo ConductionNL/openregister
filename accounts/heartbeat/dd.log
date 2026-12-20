@@ -477,6 +477,7 @@
 - 2026-12-20T12:43:04Z dd-2 run-end 45m reason:goal-done-next-app-taken (time used) lanes:env-portal-match-1220(READY portaliq#4779),app-dossiq(dossiq#10105)
 2026-12-20T12:41:55Z dd-5 start
 2026-12-20T12:43:04Z dd-2 end app-dossiq dossiq#10105 (pageTitle 2 units)
+2026-12-20T13:03:27Z dd-5 end thematiq-new-menu-1220 nextcloud-vue#3628 READY (live check found create-modal bug)
 2026-12-20T12:53:50Z dd-4 end env-portal-match-1220 READY portaliq#4780
 - 2026-12-20T12:51:35Z dd-8 run-end 49m reason:goal-done-next-app-taken lanes:widget-polish-1220(done: launchpad#4546 design-system#1580 nextcloud-vue#3627 commit),or-phpmd-coupling(set-up only, released at the 50m mark)
 2026-12-20T12:48:48Z dd-6 start
@@ -485,3 +486,5 @@
 2026-12-20T12:51:35Z dd-8 end or-phpmd-coupling setup only, no change (run ended at 50m); per-directory phpmd hint in lastrun
 2026-12-20T12:52:40Z dd-8 followup launchpad#4548 (hydra gate-16/122 from #4546)
 2026-12-20T12:55:58Z dd-7 start
+2026-12-20T13:03:04Z dd-8 start
+2026-12-20T13:06:04Z dd-8 end integriq-google-oauth-app-help-1220 integriq#4941 opened (READY), waiting on merge

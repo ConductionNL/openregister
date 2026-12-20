@@ -516,3 +516,4 @@ or-phpmd-static	1	app-lanes/prompts/or-phpmd.md	LANE=or-phpmd-static RULES=Stati
 or-phpmd-coupling	1	app-lanes/prompts/or-phpmd.md	LANE=or-phpmd-coupling RULES=CouplingBetweenObjects	opus
 or-phpmd-size	1	app-lanes/prompts/or-phpmd.md	LANE=or-phpmd-size RULES=ExcessiveClassComplexity,TooManyMethods,TooManyPublicMethods	opus
 jira-full-mirror-research-1220	1	app-lanes/prompts/jira-full-mirror-research-1220.md	LANE=jira-full-mirror-research-1220 REPO=jira-migration	opus
+integriq-google-oauth-app-help-1220	1	app-lanes/prompts/integriq-google-oauth-app-help-1220.md	LANE=integriq-google-oauth-app-help-1220 REPO=integriq	any
