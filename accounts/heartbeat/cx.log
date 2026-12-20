@@ -1871,3 +1871,4 @@
 2026-12-20T03:35:33Z cx-7 end perf-larpinq(waits #1402) app-hermiq(#2490 draft, #2491) app-decidiq(#3105 +2 units)
 - 2026-12-20T03:35:33Z cx-7 run-end 25m reason:other: decidiq's next unit (Notifier::prepare) needs a 4-param renderer redesign that would not fit before the 45-min mark; the hermiq PR follow-ups need a decision (golden case 4) or a base-branch merge, both queued; every other app-* lane was leased or had just run lanes:perf-larpinq,app-hermiq,app-decidiq
 2026-12-20T03:40:01Z cx-3 start
+2026-12-20T03:41:47Z cx-3 end coordinator 7 decisions, health unchanged
