@@ -29,12 +29,14 @@ OpenRegister SHALL ship a `redaction-policy` register with a `termRule` schema (
 - **GIVEN** an always rule and a never rule matching the same text
 - **WHEN** it is detected
 - **THEN** it is pre-set to redact, `policyMatch` names the always rule, and the audit row names both
+- @e2e exclude {a matcher decision with no screen of its own; asserted by phpunit:Service\RedactionPolicy\TermRuleMatcherTest::testAlwaysWinsAndBothAreAudited (the always rule wins and pre-sets redact, the match names it, and matchedUuids() - the list the audit row records - names both rules)}
 
 #### Scenario: an expired rule does not match
 
 - **GIVEN** an always rule whose `validUntil` passed yesterday
 - **WHEN** a matching document is detected
 - **THEN** the rule does not match
+- @e2e exclude {a matcher decision with no screen of its own; asserted by phpunit:Service\RedactionPolicy\TermRuleMatcherTest::testExpiredAndInactiveRulesAreSkipped (a rule whose validUntil has passed does not match; one inside its window does)}
 
 #### Scenario: overriding an always match needs a supervisor and a reason
 
@@ -50,6 +52,7 @@ A `termRule` with `scope: request` and a `requestRef` SHALL apply only to detect
 - **GIVEN** a request-scoped always rule for "P. de Boer" with `requestRef` `woo-2026-118`
 - **WHEN** a document is detected for request `woo-2026-118` and the same document is detected for request `woo-2026-119`
 - **THEN** the name is pre-set to redact in the first and not matched by that rule in the second
+- @e2e exclude {a matcher decision with no screen of its own; asserted by phpunit:Service\RedactionPolicy\TermRuleMatcherTest::testARequestScopedRuleAppliesToItsRequestOnly (the rule with requestRef woo-2026-118 matches for that request and not for woo-2026-119)}
 
 ### Requirement: Detection rules come in a shipped base layer and an organisation layer (REQ-RPD-003)
 
