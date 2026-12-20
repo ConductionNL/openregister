@@ -25767,3 +25767,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T04:54:20Z app-planninq (pool cx-3) NOTE nextcloud-vue: CnVersionInfoCard's 'Update' button (shown while configuredVersion differs from the installed version) only emits 'update' from CnAdminSettingsShell, and no app handles it, so pressing it does nothing in planninq (likely in every app); 'Import configuration again' next to it does the work. Suggest the shell call reimport() on update by default. For a nextcloud-vue lane.
 - 2026-12-20T04:54Z or-unit-U15 HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
 - 2026-12-20T04:54Z or-unit-U15 frontend: HALTED (no WORKER= in routine prompt, per UNIT-LANE.md halt of 13 Dec 2026); no unpushed work, no leases held [skip ci]
+- 2026-12-20T04:57Z or-mod-lander HALTED: no WORKER= in routine prompt (per LANDER.md halt of 13 Dec 2026); no unpushed work, no leases held [skip ci]
