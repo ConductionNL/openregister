@@ -1,1 +1,1 @@
-2026-12-20T07:49:12Z rn-2 (sonnet) pipelinq#5424 +2 refactors (task listeners ObjectSave, ListPickerDialog)
+2026-12-20T08:49:10Z rn-8 pipelinq#5424 +7 PHP de-dup commits (clones 3056->2906 lines), ratchet 0, PHPUnit/psalm green
