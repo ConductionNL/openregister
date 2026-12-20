@@ -1083,6 +1083,7 @@ components:
       - ".*/lib/Service/Object/MigrationSide[.]php"
       - ".*/lib/Service/Object/MigrationStorage[.]php"
       - ".*/lib/Service/Object/MoveAddress[.]php"
+      - ".*/lib/Service/Object/MoveFitErrors[.]php"
       - ".*/lib/Service/Object/MoveObject[.]php"
       - ".*/lib/Service/Object/MoveObjectInterface[.]php"
       - ".*/lib/Service/Object/MoveReporting[.]php"

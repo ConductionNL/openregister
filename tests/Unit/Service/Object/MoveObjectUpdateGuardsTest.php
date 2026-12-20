@@ -57,6 +57,7 @@ use Psr\Log\NullLogger;
 
 /**
  * @covers \OCA\OpenRegister\Service\Object\MoveObject
+ * @uses \OCA\OpenRegister\Service\Object\MoveFitErrors
  * @covers \OCA\OpenRegister\Service\Object\ObjectMove
  * @uses   \OCA\OpenRegister\Db\MagicMapper
  * @uses   \OCA\OpenRegister\Db\ObjectEntity

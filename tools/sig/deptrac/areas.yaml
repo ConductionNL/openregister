@@ -2154,6 +2154,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/MoveAddress[.]php$'
         - type: directory
+          value: 'lib/Service/Object/MoveFitErrors[.]php$'
+        - type: directory
           value: 'lib/Service/Object/MoveObject[.]php$'
         - type: directory
           value: 'lib/Service/Object/MoveObjectInterface[.]php$'

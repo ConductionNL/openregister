@@ -61,6 +61,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\Object\MoveObject
+ * @uses \OCA\OpenRegister\Service\Object\MoveFitErrors
  * @uses \OCA\OpenRegister\Db\AuditTrail
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\Register
