@@ -1964,3 +1964,4 @@
 - 2026-12-20T17:32:32Z cc-7 run-end 16m reason:context-full lanes:widget-lines-1220,perf-portaliq,app-integriq
 2026-12-20T17:41:59Z cc-8 end app-larpinq green:yes scenarios:covered 80->78 uncovered perf:0 sig:0 units (all unit checks 5-star) PR #1414
 2026-12-20T17:42:50Z cc-8 end perf-opencatalogi items 0/4 PR none (waiting)
+2026-12-20T17:47:43Z cc-8 end app-portaliq green:yes (2 conflicting PRs belong to the leased env-portal-match lane) scenarios:covered 1345->1328 uncovered perf:0 sig:0 PR #4796
