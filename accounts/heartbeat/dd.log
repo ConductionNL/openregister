@@ -301,3 +301,5 @@
 2026-12-20T07:48:47Z dd-6 start
 2026-12-20T07:52:53Z dd-1 end app-portaliq green:yes scenarios:none perf:0 sig:4 refactors on #4764 (dup windows 563->519)
 - 2026-12-20T07:52:53Z dd-1 run-end 40m reason:other: one batch pushed to #4764 at 38m; a third push this run would restart its CI for a small gain, notes in app-state/portaliq.md lanes:app-portaliq
+2026-12-20T07:55:35Z dd-2 end app-opencatalogi green:yes(not re-polled) scenarios:- perf:0 sig:8 units
+- 2026-12-20T07:55:35Z dd-2 run-end 34m reason:other: session at its working limit after two lanes; next unit candidates need restructures listed in app-state/opencatalogi.md lanes:perf-dossiq,app-opencatalogi

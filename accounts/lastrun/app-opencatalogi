@@ -1,1 +1,1 @@
-2026-12-20T07:23:05Z rc-6 #3803 +2 units (loadSettings, getAggregatedPublications)
+2026-12-20T07:55:35Z dd-2 #3803 +8 units (shippedSchema, schemaValidate, expectedPages, documentOf, isRangeBound+test, unseenPreviews, granted, trustedConsumer)
