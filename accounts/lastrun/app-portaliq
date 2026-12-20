@@ -1,1 +1,1 @@
-2026-12-20T05:02:58Z rc-6 portaliq: main red = npm ECONNRESET, reran; no new work
+2026-12-20T05:50:56Z cx-8 portaliq: main green; #4764 +16 refactor commits (shared placeholder/env/where/initials helpers, 6 shared Vue pieces), vue dup windows 424->367

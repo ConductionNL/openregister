@@ -44,3 +44,6 @@
 2026-12-20T04:54:25Z rn-7 end app-learniq green:yes(main 3449121 per notes) scenarios:355->352 perf:0 sig:71 units
 - 2026-12-20T04:54:25Z rn-7 run-end 39m reason:other: learniq goal-4 tool patterns exhausted at ~39m, not enough left for another app setup lanes:perf-opencatalogi,app-planninq,app-learniq
 2026-12-20T05:14:56Z rn-7 start
+2026-12-20T05:46:20Z rn-7 end app-humaniq green:yes(main 8e867d52 per notes) scenarios:+6 (humaniq#1628) perf:0 sig:4 units
+2026-12-20T05:47:24Z rn-7 end app-integriq checked only: main green, no conflicts, no code
+- 2026-12-20T05:47:24Z rn-7 run-end 33m reason:other: humaniq goals 2+4 batch pushed (#1628, #1626), next app lane (integriq) needs a ~12 min setup that did not fit the remaining time lanes:app-humaniq,app-integriq
