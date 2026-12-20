@@ -1872,3 +1872,5 @@
 - 2026-12-20T03:35:33Z cx-7 run-end 25m reason:other: decidiq's next unit (Notifier::prepare) needs a 4-param renderer redesign that would not fit before the 45-min mark; the hermiq PR follow-ups need a decision (golden case 4) or a base-branch merge, both queued; every other app-* lane was leased or had just run lanes:perf-larpinq,app-hermiq,app-decidiq
 2026-12-20T03:40:01Z cx-3 start
 2026-12-20T03:41:47Z cx-3 end coordinator 7 decisions, health unchanged
+2026-12-20T03:45:56Z cx-8 end app-portaliq green:yes scenarios:1396->1353 (own count, +43 on #4739) perf:0 done sig:0 units
+- 2026-12-20T03:45:56Z cx-8 run-end 32m reason:other: portaliq goal-2 lead lists worked through (remaining scenarios need new tests or a browser stack); too little of the hour left to set up another app lanes:app-portaliq
