@@ -30,6 +30,7 @@ use OCA\OpenRegister\Search\Service\Vectorization\VectorizationRun;
 use OCA\OpenRegister\Search\Service\Vectorization\VectorizedEntity;
 use OCA\OpenRegister\Search\Service\Vectorization\VectorEmbeddingsInterface;
 use OCA\OpenRegister\Search\Service\Vectorization\VectorizationLog;
+use OCA\OpenRegister\Search\Service\Vectorization\VectorizationTally;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\StoredVector;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorChunkPosition;
@@ -93,6 +94,13 @@ class VectorizationService implements VectorizationServiceInterface {
 	private readonly VectorizationLog $log;
 
 	/**
+	 * Builds and adds up the counts of a run.
+	 *
+	 * @var VectorizationTally
+	 */
+	private readonly VectorizationTally $tally;
+
+	/**
 	 * Registered strategies by entity type
 	 *
 	 * @var array<string, VectorizationStrategyInterface>
@@ -112,6 +120,7 @@ class VectorizationService implements VectorizationServiceInterface {
 		$this->vectorService = $vectorService;
 		$this->logger = $logger;
 		$this->log = new VectorizationLog(logger: $logger);
+		$this->tally = new VectorizationTally();
 	}//end __construct()
 
 	/**
@@ -182,32 +191,13 @@ class VectorizationService implements VectorizationServiceInterface {
 		// Strategy fetches entities to process.
 		$entities = $run->strategy->fetchEntities($run->options);
 		if ($entities === []) {
-			return $this->emptyBatch(entityType: $run->entityType);
+			return $this->tally->emptyBatch(entityType: $run->entityType);
 		}
 
 		$tally = $this->vectorizeEntities(entities: $entities, run: $run);
 
 		return $this->completedBatch(entityType: $run->entityType, tally: $tally);
 	}//end runBatch()
-
-	/**
-	 * The result of a batch that found nothing to vectorize.
-	 *
-	 * @param string $entityType Entity type.
-	 *
-	 * @return array Vectorization result with zero counts.
-	 */
-	private function emptyBatch(string $entityType): array {
-		return [
-			'success' => true,
-			'message' => 'No entities found to vectorize',
-			'entity_type' => $entityType,
-			'total_entities' => 0,
-			'total_items' => 0,
-			'vectorized' => 0,
-			'failed' => 0,
-		];
-	}//end emptyBatch()
 
 	/**
 	 * Vectorize every entity of a batch and tally the outcome.
@@ -222,7 +212,7 @@ class VectorizationService implements VectorizationServiceInterface {
 
 		$tally = self::NO_ITEMS;
 		foreach ($entities as $entity) {
-			$tally = $this->addTally(
+			$tally = $this->tally->add(
 				tally: $tally,
 				part: $this->vectorizeEntitySafely(entity: $entity, run: $run)
 			);
@@ -327,7 +317,7 @@ class VectorizationService implements VectorizationServiceInterface {
 	private function vectorizeInBatches(VectorizedEntity $target, array $batches): array {
 		$tally = self::NO_ITEMS;
 		foreach ($batches as $batch) {
-			$tally = $this->addTally(tally: $tally, part: $this->vectorizeItemBatch(target: $target, batch: $batch));
+			$tally = $this->tally->add(tally: $tally, part: $this->vectorizeItemBatch(target: $target, batch: $batch));
 		}
 
 		return $tally;
@@ -344,7 +334,7 @@ class VectorizationService implements VectorizationServiceInterface {
 	private function vectorizeEachItem(VectorizedEntity $target, array $items): array {
 		$tally = self::NO_ITEMS;
 		foreach ($items as $position => $item) {
-			$tally = $this->addTally(tally: $tally, part: $this->vectorizeSerially(target: $target, item: [$position, $item]));
+			$tally = $this->tally->add(tally: $tally, part: $this->vectorizeSerially(target: $target, item: [$position, $item]));
 		}
 
 		return $tally;
@@ -372,22 +362,6 @@ class VectorizationService implements VectorizationServiceInterface {
 			return $failure;
 		}//end try
 	}//end vectorizeEntitySafely()
-
-	/**
-	 * Add one part's counts and errors to a running tally.
-	 *
-	 * @param array $tally The running tally.
-	 * @param array $part  The part to add.
-	 *
-	 * @return array{total_items: int, vectorized: int, failed: int, errors: array<int, array<string, mixed>>}
-	 */
-	private function addTally(array $tally, array $part): array {
-		$tally['total_items'] += $part['total_items'];
-		$tally['vectorized']  += $part['vectorized'];
-		$tally['failed']      += $part['failed'];
-		$tally['errors']       = array_merge($tally['errors'], $part['errors']);
-		return $tally;
-	}//end addTally()
 
 	/**
 	 * Embed and store one item; a failure is one listed error.
@@ -444,7 +418,7 @@ class VectorizationService implements VectorizationServiceInterface {
 			$embeddings = $this->vectorService->generateBatchEmbeddings($texts);
 
 			foreach ($batch as $index => $item) {
-				$part = $this->addTally(
+				$part = $this->tally->add(
 					tally: $part,
 					part: $this->storeBatchItem(
 						target: $target,
