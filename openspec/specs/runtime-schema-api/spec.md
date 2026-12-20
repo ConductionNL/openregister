@@ -736,12 +736,14 @@ object of a register/schema pair **without** deleting the schema itself, exposed
 - **THEN** every object of that register/schema is deleted
 - **AND** the response reports `deleted_count` and `deleted_uuids`
 - **AND** the schema itself remains persisted
+- @e2e exclude a bulk delete API with no screen of its own; asserted by phpunit:Service\SchemaDeletionServiceTest::testBulkDeleteObjectsBySchemaReturnsCountAndUuids (every object deleted and audited, count and uuids reported, schema and table kept) and Controller\BulkControllerTest::testDeleteSchemaObjectsSuccess
 
 #### Scenario: Schema-wide object delete no longer returns HTTP 500
 - **GIVEN** `ObjectService::deleteObjectsBySchema()` previously threw a
   `RuntimeException` stub ("needs reimplementation using MagicMapper")
 - **WHEN** either `/delete-objects` or the legacy `/delete-schema` bulk route is called
 - **THEN** the request succeeds instead of returning HTTP 500
+- @e2e exclude a bulk delete API with no screen of its own; asserted by phpunit:Controller\BulkControllerTest::testDeleteSchemaObjectsSuccess and Controller\BulkControllerTest::testDeleteSchemaSuccess (both routes answer 200 through the real service path tested in Service\SchemaDeletionServiceTest)
 
 #### Scenario: Bulk delete on a schema with no objects
 - **WHEN** a client POSTs to `/api/bulk/{register}/{schema}/delete-objects` for a
