@@ -270,3 +270,5 @@
 2026-12-20T06:28:39Z dd-3 end perf-openregister items 0/0 PR none (released, waiting refreshed)
 2026-12-20T06:35:07Z dd-4 start
 2026-12-20T06:41:48Z dd-5 start
+2026-12-20T06:48:24Z dd-1 end perf-nextcloud-vue items 3/5 met (live re-measure), PR none; new dossiq [S] item RequesterProjection double case read
+- 2026-12-20T06:48:24Z dd-1 run-end 57m reason:goal-done (perf-nextcloud-vue items measured; remaining items need a fleet decision or are app-side) lanes:perf-nextcloud-vue
