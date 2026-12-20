@@ -2144,3 +2144,7 @@
 - 2026-12-20T12:09:32Z cx-1 run-end 50m reason:other: 45-minute mark reached after one goal-1 batch lanes:app-openregister
 2026-12-20T12:10:19Z cx-7 start
 2026-12-20T12:14:27Z cx-7 end dossiq-docs-connect-jira-github-1220 dossiq#10103 draft (text + capture spec; screenshots wait on integriq merges)
+2026-12-20T12:12:25Z cx-4 end integriq-github-app-connection-1220 integriq#4938 gates fixed, READY
+2026-12-20T12:12:42Z cx-4 start (lane 2)
+2026-12-20T12:13:38Z cx-4 end app-openregister green:no (phpmd on main) scenarios:n/a perf:0 sig:0
+- 2026-12-20T12:13:38Z cx-4 run-end 26m reason:other: second lane reached 45 minutes before a verified batch fit; findings handed over in app-state lanes:integriq-github-app-connection-1220(integriq#4938 gates fixed, READY),app-openregister(phpmd mapped)
