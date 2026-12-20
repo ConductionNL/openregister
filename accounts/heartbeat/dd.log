@@ -148,3 +148,5 @@
 2026-12-20T02:31:02Z dd-7 end conduction-core-apps-findings-1219 analysis only, notes in app-state/thematiq.md
 - 2026-12-20T02:31:02Z dd-7 run-end 45m reason:other: time budget reached after second lane (state-branch fetch took ~12m of 2.5M objects) lanes:perf-integriq,conduction-core-apps-findings-1219
 2026-12-20T02:32:23Z dd-8 end app-hermiq green:yes scenarios:unchanged (19 untested classes tested, #2480) perf:0 sig:0
+2026-12-20T02:34:47Z dd-8 end app-learniq green:unchecked scenarios:370->368 (#3505) perf:0 sig:0
+- 2026-12-20T02:34:47Z dd-8 run-end 32m reason:other: second lane started at 30m with ~12m left; pushed a first link to prove the learniq push path and handed the rest of rc-5's list to the next owner lanes:perf-planninq(waiting),app-hermiq,app-learniq
