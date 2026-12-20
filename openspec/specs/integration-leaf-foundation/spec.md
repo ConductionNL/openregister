@@ -22,11 +22,13 @@ the existing NC file-share `list()` / `delete()` behaviour MUST be unchanged.
 - **THEN** a token row MUST be persisted bound to `obj-1` with the minter's uid
 - **AND** the result MUST contain the token and an absolute public URL
 - **AND** an `expiresAt` 7200 seconds in the future MUST be set
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\CaseTokenServiceTest::testMintPersistsTokenAndReturnsUrl
 
 #### Scenario: Anonymous user cannot mint
 - **GIVEN** no logged-in user
 - **WHEN** `CaseTokenService::mint('obj-1')` is called
 - **THEN** the system MUST throw an `InvalidArgumentException` (fail-closed write)
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\CaseTokenServiceTest::testMintRejectsAnonymousMinter
 
 ### Requirement: Resolve a public case token RBAC-respecting
 

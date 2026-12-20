@@ -163,7 +163,9 @@ class CaseTokenServiceTest extends TestCase {
 	}//end buildObjectService()
 
 	/**
-	 * mint() persists the token and returns its public URL.
+	 * mint() persists the token bound to the object and the minter, with an absolute public URL and an expiry ttlSeconds out.
+	 *
+	 * @spec openspec/specs/integration-leaf-foundation/spec.md#scenario-mint-a-token-for-an-object
 	 *
 	 * @return void
 	 */
@@ -187,13 +189,17 @@ class CaseTokenServiceTest extends TestCase {
 			container: $this->buildContainer([]),
 		);
 
-		$result = $service->mintFor(target: new CaseTokenTarget(objectUuid: 'obj-1', registerId: 3, schemaId: 9, label: 'Track your case'), ttlSeconds: 3600);
+		$before = time();
+		$result = $service->mintFor(target: new CaseTokenTarget(objectUuid: 'obj-1', registerId: 3, schemaId: 9, label: 'Track your case'), ttlSeconds: 7200);
+		$after = time();
 
 		$this->assertSame('TOKEN-ABC', $result['token']);
 		$this->assertSame('obj-1', $result['objectUuid']);
 		$this->assertSame('alice', $result['createdBy']);
-		$this->assertNotNull($result['expiresAt']);
-		$this->assertStringContainsString('TOKEN-ABC', $result['url']);
+		$expiresAt = strtotime((string)$result['expiresAt']);
+		$this->assertGreaterThanOrEqual($before + 7200, $expiresAt, 'expiresAt is ttlSeconds after the mint');
+		$this->assertLessThanOrEqual($after + 7200, $expiresAt);
+		$this->assertSame('https://nc.example/index.php/apps/openregister/api/public/case-tokens/TOKEN-ABC', $result['url'], 'an absolute public URL');
 	}//end testMintPersistsTokenAndReturnsUrl()
 
 	/**
