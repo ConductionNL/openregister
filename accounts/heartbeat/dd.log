@@ -753,3 +753,4 @@
 2026-12-20T21:50:54Z dd-4 end perf-nextcloud-vue LOOKED fkResolve batching, QUESTION queued
 2026-12-20T21:54:04Z dd-5 end or-phpmd-coupling CouplingBetweenObjects: 296->291 (5 classes on #16511)
 - 2026-12-20T21:54:04Z dd-5 run-end 72m reason:other: work time used (started 20:41Z; last ~20m lost to a hung state-branch fetch) lanes:or-phpmd-coupling
+2026-12-20T21:56:00Z dd-7 start
