@@ -278,10 +278,43 @@ class WebhookServiceTest extends TestCase {
 	 * @return mixed
 	 */
 	private function invokePrivateMethod(string $methodName, array $args): mixed {
-		$method = $this->reflection->getMethod($methodName);
-		$method->setAccessible(true);
-		return $method->invokeArgs($this->service, $args);
+		return $this->invokeOn(object: $this->service, methodName: $methodName, args: $args);
 	}//end invokePrivateMethod()
+
+	/**
+	 * Invoke a method on the service, or on the collaborator that took it over.
+	 *
+	 * The payload methods moved to WebhookPayloadBuilder (build) and WebhookMappingRunner (apply,
+	 * getShortEventName); the old names still reach them.
+	 *
+	 * @param object $object     The service
+	 * @param string $methodName The method name as the service used to have it
+	 * @param array  $args       Named arguments
+	 *
+	 * @return mixed
+	 */
+	private function invokeOn(object $object, string $methodName, array $args): mixed {
+		$moved = [
+			'buildPayload' => ['builder', 'build'],
+			'applyMappingTransformation' => ['runner', 'apply'],
+			'getShortEventName' => ['runner', 'getShortEventName'],
+		];
+		$target = $object;
+		if (isset($moved[$methodName]) === true) {
+			$builder = (new \ReflectionMethod(objectOrMethod: $object, method: 'payloadBuilder'))->invoke($object);
+			$target = $builder;
+			if ($moved[$methodName][0] === 'runner') {
+				$property = new \ReflectionProperty(class: $builder, property: 'mappings');
+				$target = $property->getValue($builder);
+			}
+
+			$methodName = $moved[$methodName][1];
+		}
+
+		$method = new \ReflectionMethod(objectOrMethod: $target, method: $methodName);
+		$method->setAccessible(true);
+		return $method->invokeArgs($target, $args);
+	}//end invokeOn()
 
 	/**
 	 * Invoke a private method of the service's delivery recorder.
@@ -483,10 +516,9 @@ class WebhookServiceTest extends TestCase {
 		// CloudEventFormatter should NOT be called.
 		$cloudEventFormatter->expects($this->never())->method('formatAsCloudEvent');
 
-		$method = $reflection->getMethod('buildPayload');
-		$method->setAccessible(true);
-		$result = $method->invokeArgs(
+		$result = $this->invokeOn(
 			$service,
+			'buildPayload',
 			[
 				'delivery' => new \OCA\OpenRegister\Service\WebhookDelivery(webhook: $webhook, event: new \OCA\OpenRegister\Service\WebhookEvent(name: 'OCA\\OpenRegister\\Event\\ObjectCreatedEvent', payload: $payload), attempt: 1),
 			]
@@ -667,10 +699,9 @@ class WebhookServiceTest extends TestCase {
 		// MappingMapper should NOT be called.
 		$this->mappingMapper->expects($this->never())->method('find');
 
-		$method = $reflection->getMethod('buildPayload');
-		$method->setAccessible(true);
-		$result = $method->invokeArgs(
+		$result = $this->invokeOn(
 			$service,
+			'buildPayload',
 			[
 				'delivery' => new \OCA\OpenRegister\Service\WebhookDelivery(webhook: $webhook, event: new \OCA\OpenRegister\Service\WebhookEvent(name: 'OCA\\OpenRegister\\Event\\ObjectCreatedEvent', payload: $payload), attempt: 1),
 			]

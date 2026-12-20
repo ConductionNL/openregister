@@ -215,6 +215,9 @@ final class LeanBoot {
 	 * The server container on the config `initPaths()` read: database, caches, every core service.
 	 *
 	 * @return void
+	 *
+	 * @psalm-suppress UndefinedPropertyFetch The closure runs bound to the OC class (see inOc()), so static:: is OC
+	 *                                         and its private $config exists there, not on this class.
 	 */
 	private static function startServer(): void {
 		$config = self::inOc(

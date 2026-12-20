@@ -488,7 +488,7 @@ class BaseImportRun {
 		$tables = [];
 		foreach ($order as $table) {
 			$tables[] = $this->importTable(step: new BaseTableStep(pass: $pass, table: $table, withDeferred: false, path: $staged->path));
-			$this->progress(jobId: $staged->id(), tables: $tables);
+			$this->progress(jobId: $staged->jobId(), tables: $tables);
 		}
 
 		foreach ($pass->pendingLinks() as $table) {

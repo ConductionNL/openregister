@@ -25,7 +25,6 @@
 
 namespace OCA\OpenRegister\Controller;
 
-use OCA\OpenRegister\Service\Export\SpreadsheetCell;
 use DateTime;
 use DateTimeInterface;
 use OCA\OpenRegister\Controller\Support\AdministratorOnlyGate;
@@ -44,6 +43,8 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserSession;
 use OCA\OpenRegister\Controller\Support\SearchTrailControllerServices;
+use OCA\OpenRegister\Controller\Support\SearchTrailExportFile;
+use OCA\OpenRegister\Controller\Support\SearchTrailQueryParams;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 
 /**
@@ -56,16 +57,6 @@ use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
  */
 class SearchTrailController extends Controller {
-	/**
-	 * Request keys that are pagination, search or sort, each in a plain and an underscore-prefixed form.
-	 */
-	private const PREFIXABLE_KEYS = ['limit', 'offset', 'page', 'search', 'sort', 'order'];
-
-	/**
-	 * Request keys that are dates or system fields.
-	 */
-	private const SYSTEM_KEYS = ['from', 'to', '_route', 'id'];
-
 	/**
 	 * Export columns and the getter of the search trail that fills each one.
 	 */
@@ -132,6 +123,13 @@ class SearchTrailController extends Controller {
 	private readonly ?AuditorGroupInterface $auditorGroup;
 
 	/**
+	 * Reads the pagination, filter, sort, search and date parameters of the request.
+	 *
+	 * @var SearchTrailQueryParams
+	 */
+	private readonly SearchTrailQueryParams $queryParams;
+
+	/**
 	 * Constructor for SearchTrailController
 	 *
 	 * @param IRequest $request The request object
@@ -147,6 +145,7 @@ class SearchTrailController extends Controller {
 		$this->userSession = $services->userSession;
 		$this->groupManager = $services->groupManager;
 		$this->auditorGroup = $services->auditorGroup;
+		$this->queryParams = new SearchTrailQueryParams(request: $request);
 	}//end __construct()
 
 	/**
@@ -258,134 +257,8 @@ class SearchTrailController extends Controller {
 	 *              retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-3.
 	 */
 	private function extractRequestParameters(): array {
-		$params = $this->request->getParams();
-
-		return $this->positionParams(params: $params) + [
-			'filters' => $this->filterParams(params: $params),
-			'sort' => $this->sortParams(params: $params),
-			// Prioritize the underscore-prefixed search parameter.
-			'search' => $params['_search'] ?? $params['search'] ?? null,
-			// An invalid date is ignored.
-			'from' => $this->dateParam(params: $params, name: 'from'),
-			'to' => $this->dateParam(params: $params, name: 'to'),
-		];
+		return $this->queryParams->all();
 	}//end extractRequestParameters()
-
-	/**
-	 * The limit, offset and page of the request; a page without an offset sets the offset.
-	 *
-	 * @param array<string, mixed> $params The request parameters.
-	 *
-	 * @return array{limit: int, offset: int|null, page: int|null} The position parameters.
-	 */
-	private function positionParams(array $params): array {
-		// The plain name wins over the underscore-prefixed one.
-		$limit = $this->intParam(params: $params, name: 'limit') ?? 20;
-		$offset = $this->intParam(params: $params, name: 'offset');
-		$page = $this->intParam(params: $params, name: 'page');
-		if ($page !== null && $offset === null) {
-			$offset = ($page - 1) * $limit;
-		}
-
-		return ['limit' => $limit, 'offset' => $offset, 'page' => $page];
-	}//end positionParams()
-
-	/**
-	 * The sort of the request: newest first, plus the requested field (underscore-prefixed forms win).
-	 *
-	 * @param array<string, mixed> $params The request parameters.
-	 *
-	 * @return array<string, mixed> The sort, by field.
-	 */
-	private function sortParams(array $params): array {
-		$sort = ['created' => 'DESC'];
-		if (($params['_sort'] ?? null) !== null || (($params['sort'] ?? null) !== null) === true) {
-			$sortField = $params['_sort'] ?? $params['sort'] ?? 'created';
-			$sortOrder = $params['_order'] ?? $params['order'] ?? 'DESC';
-			$sort[$sortField] = $sortOrder;
-		}
-
-		return $sort;
-	}//end sortParams()
-
-	/**
-	 * The request parameters that are filters, without pagination, search, sort, date and system fields.
-	 *
-	 * @param array<string, mixed> $params The request parameters.
-	 *
-	 * @return array<string, mixed> The filter parameters.
-	 */
-	private function filterParams(array $params): array {
-		$reserved = self::SYSTEM_KEYS;
-		foreach (self::PREFIXABLE_KEYS as $key) {
-			$reserved[] = $key;
-			$reserved[] = '_' . $key;
-		}
-
-		return array_filter(
-			$params,
-			static fn ($key): bool => !in_array($key, $reserved),
-			ARRAY_FILTER_USE_KEY
-		);
-	}//end filterParams()
-
-	/**
-	 * Read an integer request parameter, preferring the plain name over its underscore-prefixed form.
-	 *
-	 * @param array<string, mixed> $params The request parameters.
-	 * @param string               $name   The parameter name without underscore.
-	 *
-	 * @return int|null The value, or null when neither form is set.
-	 */
-	private function intParam(array $params, string $name): ?int {
-		if (($params[$name] ?? null) !== null) {
-			return (int)$params[$name];
-		}
-
-		if (($params['_' . $name] ?? null) !== null) {
-			return (int)$params['_' . $name];
-		}
-
-		return null;
-	}//end intParam()
-
-	/**
-	 * Read a date request parameter.
-	 *
-	 * @param array<string, mixed> $params The request parameters.
-	 * @param string               $name   The parameter name.
-	 *
-	 * @return DateTime|null The date, or null when it is not set or not a valid date.
-	 */
-	private function dateParam(array $params, string $name): ?DateTime {
-		try {
-			return $this->optionalDate(value: $params[$name] ?? null);
-		} catch (\Exception $e) {
-			return null;
-		}
-	}//end dateParam()
-
-	/**
-	 * A date from a request value.
-	 *
-	 * An empty or whitespace-only value is no date: PHP would read it as "now",
-	 * and a cleanup with `before=` would then remove every trail.
-	 *
-	 * @param mixed $value The request value.
-	 *
-	 * @return DateTime|null The date, or null when the value is null or blank.
-	 *
-	 * @throws \Exception When the value is not a valid date.
-	 *
-	 * @spec openspec/specs/datetime-input-handling/spec.md
-	 */
-	private function optionalDate(mixed $value): ?DateTime {
-		if ($value === null || (is_string($value) === true && trim($value) === '')) {
-			return null;
-		}
-
-		return new DateTime($value);
-	}//end optionalDate()
 
 	/**
 	 * The period of the request, as the from/to arguments of the search-trail service.
@@ -869,7 +742,7 @@ class SearchTrailController extends Controller {
 		}
 
 		try {
-			$beforeDate = $this->optionalDate(value: $this->request->getParam(key: 'before'));
+			$beforeDate = $this->queryParams->optionalDate(value: $this->request->getParam(key: 'before'));
 		} catch (\Exception $e) {
 			return $this->failure(message: 'Invalid date format for before parameter', status: 400);
 		}
@@ -914,7 +787,7 @@ class SearchTrailController extends Controller {
 		$searchTrails = $this->searchTrailService->getSearchTrails(config: $this->exportQuery(params: $params));
 		$exportData = $this->exportRows(trails: $searchTrails['results'], includeMetadata: $includeMetadata);
 
-		return ['success' => true, 'data' => $this->exportFile(exportData: $exportData, format: $format)];
+		return ['success' => true, 'data' => (new SearchTrailExportFile())->of(exportData: $exportData, format: $format)];
 	}//end exportPayload()
 
 	/**
@@ -976,44 +849,6 @@ class SearchTrailController extends Controller {
 
 		return $value;
 	}//end exportCell()
-
-	/**
-	 * The export file of the rows: content, filename, content type and size.
-	 *
-	 * @param array<int, array<string, mixed>> $exportData The export rows.
-	 * @param mixed                            $format     The requested format; `json`, otherwise CSV.
-	 *
-	 * @return array<string, mixed> The export file.
-	 */
-	private function exportFile(array $exportData, mixed $format): array {
-		$export = $this->exportContent(exportData: $exportData, format: $format);
-
-		return [
-			'content' => $export['content'],
-			'filename' => 'search-trails-' . date('Y-m-d-H-i-s') . '.' . $export['extension'],
-			'contentType' => $export['contentType'],
-			'size' => strlen($export['content']),
-		];
-	}//end exportFile()
-
-	/**
-	 * The export content in the requested format, with its content type and filename extension.
-	 *
-	 * The CSV is built for either format, as it always was.
-	 *
-	 * @param array<int, array<string, mixed>> $exportData The export rows.
-	 * @param mixed                            $format     The requested format; `json`, otherwise CSV.
-	 *
-	 * @return array{content: string|false, contentType: string, extension: string} The export content.
-	 */
-	private function exportContent(array $exportData, mixed $format): array {
-		$csv = $this->arrayToCsv(data: $exportData);
-		if ($format === 'json') {
-			return ['content' => json_encode($exportData, JSON_PRETTY_PRINT), 'contentType' => 'application/json', 'extension' => 'json'];
-		}
-
-		return ['content' => $csv, 'contentType' => 'text/csv', 'extension' => 'csv'];
-	}//end exportContent()
 
 	/**
 	 * Delete a single search trail log
@@ -1112,56 +947,6 @@ class SearchTrailController extends Controller {
 		$message = sprintf('%d search trail(s) deleted, %d failed', $deleted, $failed);
 		return ['success' => true, 'results' => ['deleted' => $deleted, 'failed' => $failed, 'message' => $message], 'message' => $message];
 	}//end multipleDeletionOutcome()
-
-	/**
-	 * Convert array to CSV format
-	 *
-	 * @param array $data The data to convert
-	 *
-	 * @return string The CSV formatted string
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) SpreadsheetCell is a stateless helper over its arguments; there is nothing to inject.
-	 */
-	private function arrayToCsv(array $data): string {
-		if (empty($data) === true) {
-			return '';
-		}
-
-		$output = fopen('php://temp', 'r+');
-		// Add headers, then the data rows.
-		fputcsv($output, SpreadsheetCell::csvRow(row: array_keys($data[0])));
-		foreach ($data as $row) {
-			fputcsv($output, SpreadsheetCell::csvRow(row: array_map(static fn ($cell) => self::csvCell(cell: $cell), $row)));
-		}
-
-		rewind($output);
-		$csv = stream_get_contents($output);
-		fclose($output);
-
-		if ($csv === false) {
-			return '';
-		}
-
-		return $csv;
-	}//end arrayToCsv()
-
-	/**
-	 * A CSV cell, with an array or object flattened to a JSON string.
-	 *
-	 * Keeps fputcsv from emitting an "Array to string conversion" warning
-	 * (and writing the literal "Array") for nested values.
-	 *
-	 * @param mixed $cell The cell value.
-	 *
-	 * @return mixed The cell value to write.
-	 */
-	private static function csvCell(mixed $cell): mixed {
-		if (is_array($cell) === true || is_object($cell) === true) {
-			return json_encode($cell);
-		}
-
-		return $cell;
-	}//end csvCell()
 
 	/**
 	 * Clear all search trail logs

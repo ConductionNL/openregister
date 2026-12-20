@@ -1306,9 +1306,12 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 */
 	private function failRun(ScheduledReport $report, \Throwable $error): void {
 		$context = ['file' => __FILE__, 'line' => __LINE__, 'reportId' => $report->getId(), 'error' => $error->getMessage()];
-		if ($error instanceof ExportTooLargeException) {
+		$tooLarge = ($error instanceof ExportTooLargeException);
+		if ($tooLarge === true) {
 			$this->logger->warning(message: '[ScheduledReportService] Export too large', context: $context);
-		} else {
+		}
+
+		if ($tooLarge === false) {
 			$this->logger->error(message: '[ScheduledReportService] Scheduled report run failed', context: $context);
 		}
 

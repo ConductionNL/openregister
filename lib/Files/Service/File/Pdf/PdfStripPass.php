@@ -68,14 +68,14 @@ final class PdfStripPass {
 	 * Count removals of one kind.
 	 *
 	 * @param string $kind The kind: annotations-, embeddedFiles-, javascript-, openActions- or additionalActionsRemoved.
-	 * @param int    $by   How many were removed.
+	 * @param int    $amount How many were removed.
 	 *
 	 * @phpstan-param 'annotationsRemoved'|'embeddedFilesRemoved'|'javascriptRemoved'|'openActionsRemoved'|'additionalActionsRemoved' $kind
 	 *
 	 * @return void
 	 */
-	public function count(string $kind, int $by = 1): void {
-		$this->removed[$kind] += $by;
+	public function count(string $kind, int $amount = 1): void {
+		$this->removed[$kind] += $amount;
 	}//end count()
 
 	/**

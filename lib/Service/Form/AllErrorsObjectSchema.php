@@ -57,6 +57,9 @@ final class AllErrorsObjectSchema extends ObjectSchema {
 	 *
 	 * @return ValidationError|null The error, or null when the data is valid.
 	 *
+	 * @psalm-suppress InternalMethod Opis marks doValidate() internal; this subclass overrides it and keeps
+	 *                                 Opis' own first-error path by deferring to it.
+	 *
 	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
 	 */
 	#[\Override]

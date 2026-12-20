@@ -317,7 +317,6 @@ class RequestAlertEvaluator {
 	 * @return bool Whether it exceeds.
 	 */
 	private function judgeErrorRate(array $window, bool $wasExceeded): bool {
-		$minutes   = $window['minutes'];
 		$threshold = $this->threshold(key: self::ERROR_RATE_KEY);
 		if ($threshold === null) {
 			return false;
@@ -326,18 +325,31 @@ class RequestAlertEvaluator {
 		$rate     = (100 * $window['errors'] / $window['requests']);
 		$exceeded = ($rate > $threshold);
 		if ($exceeded === true && $wasExceeded === false) {
-			$this->alerter->raise(
-				alert: new RequestAlert(
-					subject: self::SUBJECT_ERROR_RATE,
-					parameters: ['ratePercent' => round($rate, 1), 'thresholdPercent' => $threshold, 'windowMinutes' => $minutes]
-				),
-				logLine: '[Observability] error rate '.(string) round($rate, 1)
-					.'% over the last '.$minutes.' minutes is over the alert threshold of '.$threshold.'%'
-			);
+			$this->raiseErrorRate(rate: $rate, threshold: $threshold, minutes: $window['minutes']);
 		}
 
 		return $exceeded;
 	}//end judgeErrorRate()
+
+	/**
+	 * Raise the error rate alert.
+	 *
+	 * @param float     $rate      The error rate in percent.
+	 * @param float|int $threshold The alert threshold in percent.
+	 * @param int       $minutes   The window length in minutes.
+	 *
+	 * @return void
+	 */
+	private function raiseErrorRate(float $rate, float|int $threshold, int $minutes): void {
+		$this->alerter->raise(
+			alert: new RequestAlert(
+				subject: self::SUBJECT_ERROR_RATE,
+				parameters: ['ratePercent' => round($rate, 1), 'thresholdPercent' => $threshold, 'windowMinutes' => $minutes]
+			),
+			logLine: '[Observability] error rate '.(string) round($rate, 1)
+				.'% over the last '.$minutes.' minutes is over the alert threshold of '.(string) $threshold.'%'
+		);
+	}//end raiseErrorRate()
 
 	/**
 	 * Judge the p95 response time of a window, alerting when it starts exceeding.
@@ -348,7 +360,6 @@ class RequestAlertEvaluator {
 	 * @return bool Whether it exceeds.
 	 */
 	private function judgeResponseTime(array $window, bool $wasExceeded): bool {
-		$minutes   = $window['minutes'];
 		$threshold = $this->threshold(key: self::RESPONSE_TIME_KEY);
 		$p95       = self::percentileMs(buckets: $window['buckets']);
 		if ($threshold === null || $p95 === null) {
@@ -357,18 +368,31 @@ class RequestAlertEvaluator {
 
 		$exceeded = ($p95 > $threshold);
 		if ($exceeded === true && $wasExceeded === false) {
-			$this->alerter->raise(
-				alert: new RequestAlert(
-					subject: self::SUBJECT_RESPONSE_TIME,
-					parameters: ['p95Ms' => (int) round($p95), 'thresholdMs' => $threshold, 'windowMinutes' => $minutes]
-				),
-				logLine: '[Observability] p95 response time '.(int) round($p95).' ms over the last '.$minutes
-					.' minutes is over the alert threshold of '.$threshold.' ms'
-			);
+			$this->raiseResponseTime(p95: $p95, threshold: $threshold, minutes: $window['minutes']);
 		}
 
 		return $exceeded;
 	}//end judgeResponseTime()
+
+	/**
+	 * Raise the response time alert.
+	 *
+	 * @param float     $p95       The p95 response time in ms.
+	 * @param float|int $threshold The alert threshold in ms.
+	 * @param int       $minutes   The window length in minutes.
+	 *
+	 * @return void
+	 */
+	private function raiseResponseTime(float $p95, float|int $threshold, int $minutes): void {
+		$this->alerter->raise(
+			alert: new RequestAlert(
+				subject: self::SUBJECT_RESPONSE_TIME,
+				parameters: ['p95Ms' => (int) round($p95), 'thresholdMs' => $threshold, 'windowMinutes' => $minutes]
+			),
+			logLine: '[Observability] p95 response time '.(int) round($p95).' ms over the last '.$minutes
+				.' minutes is over the alert threshold of '.(string) $threshold.' ms'
+		);
+	}//end raiseResponseTime()
 
 	/**
 	 * The totals now: requests, 5xx answers and the duration buckets summed over every route.

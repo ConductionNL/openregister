@@ -34,6 +34,14 @@
     </stubs>
     <issueHandlers>
         <UndefinedDocblockClass errorLevel="suppress"/>
+        <MissingOverrideAttribute>
+            <errorLevel type="suppress">
+                <!-- OutboundHttpClient::sendRequest() implements IClient::sendRequest(), which
+                     IClient only has from Nextcloud 34. The attribute is a fatal error at class
+                     load on 32 and 33, which info.xml still supports. -->
+                <file name="lib/Service/Outbound/OutboundHttpClient.php"/>
+            </errorLevel>
+        </MissingOverrideAttribute>
         <UndefinedClass>
             <errorLevel type="suppress">
                 <!-- Nextcloud server legacy globals: not in nextcloud/ocp, no OCP
@@ -48,6 +56,19 @@
                 <referencedClass name="OC\DB\Connection"/>
                 <referencedClass name="OC\DB\MigrationService"/>
                 <referencedClass name="OC\DB\SchemaWrapper"/>
+                <!-- Nextcloud server classes the lean request boot (LeanBoot) and the
+                     object-store migration use: not in nextcloud/ocp, present in every
+                     supported Nextcloud; LeanBoot replays OC::init() with them. -->
+                <referencedClass name="OC\Config"/>
+                <referencedClass name="OC_Util"/>
+                <referencedClass name="OC\SystemConfig"/>
+                <referencedClass name="OC\AppFramework\App"/>
+                <referencedClass name="OC\AppFramework\Bootstrap\Coordinator"/>
+                <referencedClass name="OC\AppFramework\Utility\SimpleContainer"/>
+                <referencedClass name="OC\User\Database"/>
+                <referencedClass name="OC\Group\Database"/>
+                <referencedClass name="OC\Log\ErrorHandler"/>
+                <referencedClass name="OC\Files\ObjectStore\ObjectStoreStorage"/>
                 <!-- Nextcloud OCP Classes -->
                 <referencedClass name="OCP\AppFramework\App"/>
                 <referencedClass name="OCP\AppFramework\Bootstrap\IBootstrap"/>

@@ -71,6 +71,13 @@ use Throwable;
 class ObjectExistsException extends Exception {
 
 	/**
+	 * Whether the identifier is held by a soft-deleted object; set only by heldByDeletedObject().
+	 *
+	 * @var bool
+	 */
+	private bool $deleted = false;
+
+	/**
 	 * Constructor for ObjectExistsException
 	 *
 	 * HTTP 409 Conflict by default: the caller asked to create, and creating
@@ -80,7 +87,6 @@ class ObjectExistsException extends Exception {
 	 * @param string|null    $uuid     The identifier that already existed
 	 * @param int            $code     The error code (default: 409 Conflict)
 	 * @param Throwable|null $previous The previous exception that caused this one
-	 * @param bool           $deleted  Whether the identifier is held by a soft-deleted object
 	 *
 	 * @return void
 	 */
@@ -89,7 +95,6 @@ class ObjectExistsException extends Exception {
 		private readonly ?string $uuid=null,
 		int $code=409,
 		?Throwable $previous=null,
-		private readonly bool $deleted=false,
 	) {
 		parent::__construct(message: $message, code: $code, previous: $previous);
 	}//end __construct()
@@ -122,15 +127,17 @@ class ObjectExistsException extends Exception {
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-create-that-finds-its-identifier-taken-runs-the-update-guard
 	 */
 	public static function heldByDeletedObject(string $uuid): self {
-		return new self(
+		$refusal = new self(
 			message: sprintf(
 				'The identifier "%s" is held by a deleted object. Restore it, or destroy it from the trash to free the identifier; '
 				.'a claim that must be taken again is deleted with permanent: true.',
 				$uuid
 			),
-			uuid: $uuid,
-			deleted: true
+			uuid: $uuid
 		);
+		$refusal->deleted = true;
+
+		return $refusal;
 	}//end heldByDeletedObject()
 
 	/**
