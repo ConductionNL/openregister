@@ -5,3 +5,5 @@
 2026-12-19T21:42:08Z rc-8 end app-dossiq green:no (main reds fixed by #10034, waiting on merge) scenarios:covered +72 (dossiq#10071) perf:0 sig:0
 - 2026-12-19T21:42:08Z rc-8 run-end 27m reason:context-full lanes:app-dossiq
 2026-12-20T00:16:06Z rc-8 start
+2026-12-20T00:55:51Z rc-8 end app-shillinq green:yes scenarios:1875->1836 perf:0 sig:0
+- 2026-12-20T00:55:51Z rc-8 run-end 40m reason:other: about 45 minutes reached after the second push; batch pushed and state written lanes:app-shillinq
