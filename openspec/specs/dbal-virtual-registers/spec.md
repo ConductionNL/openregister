@@ -99,6 +99,7 @@ The system SHALL serve objects of a `dbal-source` schema live through the existi
 #### Scenario: Disabling the writable flag re-locks writes immediately
 - **WHEN** an administrator turns `writable` off on a database source and a client immediately attempts an update on one of its schemas
 - **THEN** the write is rejected without contacting the external database, even though the schema annotations still carry `readOnly: false` until the next introspection
+- @e2e exclude no external database exists in the Playwright e2e stack; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\ObjectSource\DbalWritableRelockTest::testAnUpdateAfterTheFlagIsTurnedOffIsRefusedWithoutConnecting and OCA\OpenRegister\Tests\Unit\Service\ObjectSource\DbalWritableRelockTest::testTheSameUpdateOnAWritableSourceAsksForAConnection
 
 ### Requirement: Create external rows through the standard objects API
 On a writable `dbal-source` schema, `POST /api/objects/{register}/{schema}` SHALL validate the payload against the introspected JSON Schema, reject properties that are not introspected scalar columns with a 400, and execute a parameterized INSERT containing only the supplied allowlisted columns (absent columns take external defaults). A generated single-column primary key SHALL be returned (PostgreSQL `RETURNING`, `lastInsertId` elsewhere) and the response SHALL reflect the row as re-read from the external database. Tables without a primary key SHALL accept inserts (append-only).
