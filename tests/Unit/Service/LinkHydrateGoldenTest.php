@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use DateTimeInterface;
 use OCA\OpenRegister\Service\AnalyticsLinkService;
 use OCA\OpenRegister\Service\CollectiveLinkService;
+use OCA\OpenRegister\Service\CollectivePickerRows;
 use OCA\OpenRegister\Service\LinkTarget;
 use OCA\OpenRegister\Service\OpenProjectLinkService;
 use OCA\OpenRegister\Service\TimeTracker\TimeEntry;
@@ -41,6 +42,7 @@ use ReflectionClass;
  *
  * @covers \OCA\OpenRegister\Service\AnalyticsLinkService
  * @covers \OCA\OpenRegister\Service\CollectiveLinkService
+ * @covers \OCA\OpenRegister\Service\CollectivePickerRows
  * @covers \OCA\OpenRegister\Service\OpenProjectLinkService
  * @covers \OCA\OpenRegister\Service\TimeTrackerLinkService
  * @covers \OCA\OpenRegister\Service\XwikiLinkService
@@ -97,7 +99,7 @@ class LinkHydrateGoldenTest extends TestCase {
 		if ($kind === 'collective') {
 			$urls = $this->createMock(IURLGenerator::class);
 			$urls->method('linkToRoute')->willReturn('/apps/collectives/');
-			(fn () => $this->urlGenerator = $urls)->call($service);
+			(fn () => $this->pickerRows = new CollectivePickerRows(urlGenerator: $urls))->call($service);
 		}
 
 		$link = $this->build(service: $service, kind: $kind, id: $id, info: $info);

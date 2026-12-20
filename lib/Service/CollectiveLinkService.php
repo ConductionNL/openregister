@@ -87,6 +87,13 @@ class CollectiveLinkService implements CollectiveLinkServiceInterface {
 	// 24 hours in seconds.
 
 	/**
+	 * Builds the page picker's rows and a page's deep link.
+	 *
+	 * @var CollectivePickerRows
+	 */
+	private readonly CollectivePickerRows $pickerRows;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param CollectiveLinkMapperInterface $collectiveLinkMapper Persistence for link rows.
@@ -98,8 +105,9 @@ class CollectiveLinkService implements CollectiveLinkServiceInterface {
 		private readonly CollectiveLinkMapperInterface $collectiveLinkMapper,
 		private readonly ContainerInterface $container,
 		private readonly LinkServiceRuntime $runtime,
-		private readonly IURLGenerator $urlGenerator,
+		IURLGenerator $urlGenerator,
 	) {
+		$this->pickerRows = new CollectivePickerRows(urlGenerator: $urlGenerator);
 	}//end __construct()
 
 	/**
@@ -347,7 +355,7 @@ class CollectiveLinkService implements CollectiveLinkServiceInterface {
 		$link->setSlug($info['slug'] ?? null);
 		$link->setEmoji($info['emoji'] ?? null);
 		$link->setLastModified($info['lastModified'] ?? null);
-		$link->setUrl($info['url'] ?? $this->pageDeepLink(pageId: $pageId));
+		$link->setUrl($info['url'] ?? $this->pickerRows->deepLink(pageId: $pageId));
 
 		return $link;
 	}//end hydrateLink()
@@ -487,7 +495,7 @@ class CollectiveLinkService implements CollectiveLinkServiceInterface {
 		}
 
 		$pageSearch = (new PageSearch(pageService: $pageService, uid: $uid))->matching(search: $search);
-		return $this->pagesOf(collectives: $collectives, search: $pageSearch);
+		return $this->pickerRows->rows(collectives: $collectives, search: $pageSearch);
 	}//end getAvailablePages()
 
 	/**
@@ -505,143 +513,6 @@ class CollectiveLinkService implements CollectiveLinkServiceInterface {
 
 		return [$collectiveService, $pageService, $uid];
 	}//end pageContext()
-
-	/**
-	 * The picker rows of the matching pages of every Collective, in Collective order.
-	 *
-	 * @param iterable<object> $collectives Collective entities.
-	 * @param PageSearch       $search      The page service, user and title filter.
-	 *
-	 * @return array<int,array<string,mixed>>
-	 */
-	private function pagesOf(iterable $collectives, PageSearch $search): array {
-		$out = [];
-		foreach ($collectives as $collective) {
-			array_push($out, ...$this->collectPages(search: $search, collective: $collective));
-		}
-
-		return $out;
-	}//end pagesOf()
-
-	/**
-	 * The picker rows of a collective's pages.
-	 *
-	 * @param PageSearch $search     The page service, user and title filter.
-	 * @param object     $collective A Collective entity.
-	 *
-	 * @return array<int,array<string,mixed>> The rows; empty when the pages cannot be read.
-	 */
-	private function collectPages(PageSearch $search, object $collective): array {
-		try {
-			$owner = ['collectiveId' => (int)$collective->getId(), 'collectiveName' => (string)$collective->getName()];
-			$pages = $search->pageService->findAll($owner['collectiveId'], $search->uid);
-		} catch (Throwable $e) {
-			return [];
-		}
-
-		$rows = [];
-		foreach ($pages as $page) {
-			$row = $this->pickerRowFromPage(page: $page, search: $search);
-			if ($row !== null) {
-				$rows[] = ['pageId' => $row['pageId']] + $owner + $row;
-			}
-		}
-
-		return $rows;
-	}//end collectPages()
-
-	/**
-	 * Map a single NC Collectives page into a picker row without its
-	 * collective, applying the title filter.
-	 *
-	 * @param object     $page   A Collectives PageInfo instance.
-	 * @param PageSearch $search The title filter.
-	 *
-	 * @return array<string,mixed>|null The row, or null when the page is
-	 *                                  unreadable or filtered out.
-	 */
-	private function pickerRowFromPage(object $page, PageSearch $search): ?array {
-		$identity = self::pageIdentity(page: $page);
-		if ($identity === null) {
-			return null;
-		}
-
-		if ($search->matches(title: $identity['title']) === false) {
-			return null;
-		}
-
-		return $this->pickerRow(page: $page, identity: $identity);
-	}//end pickerRowFromPage()
-
-	/**
-	 * A page's title and id.
-	 *
-	 * @param object $page A Collectives PageInfo instance.
-	 *
-	 * @return array{title: string, pageId: int}|null Null when either cannot be read.
-	 */
-	private static function pageIdentity(object $page): ?array {
-		try {
-			return ['title' => (string)$page->getTitle(), 'pageId' => (int)$page->getId()];
-		} catch (Throwable $e) {
-			return null;
-		}
-	}//end pageIdentity()
-
-	/**
-	 * The picker row of a matching page.
-	 *
-	 * @param object                               $page     A Collectives PageInfo instance.
-	 * @param array{title: string, pageId: int}    $identity Its title and id.
-	 *
-	 * @return array{pageId: int, title: string, emoji: mixed, lastModified: string|null, url: string}
-	 */
-	private function pickerRow(object $page, array $identity): array {
-		$lastModified = $this->pageLastModified(page: $page);
-		return [
-			'pageId' => $identity['pageId'],
-			'title' => $identity['title'],
-			'emoji' => $this->pageEmoji(page: $page),
-			'lastModified' => $lastModified,
-			'url' => $this->pageDeepLink(pageId: $identity['pageId']),
-		];
-	}//end pickerRow()
-
-	/**
-	 * The modification time of a page as ATOM; null when unknown or unreadable.
-	 *
-	 * @param object $page A Collectives PageInfo instance.
-	 *
-	 * @return string|null The time.
-	 */
-	private function pageLastModified(object $page): ?string {
-		try {
-			$timestamp = (int)$page->getTimestamp();
-		} catch (Throwable $e) {
-			return null;
-		}
-
-		if ($timestamp <= 0) {
-			return null;
-		}
-
-		return (new DateTime())->setTimestamp($timestamp)->format(DateTime::ATOM);
-	}//end pageLastModified()
-
-	/**
-	 * The emoji of a page; null when unset or unreadable.
-	 *
-	 * @param object $page A Collectives PageInfo instance.
-	 *
-	 * @return mixed The emoji.
-	 */
-	private function pageEmoji(object $page): mixed {
-		try {
-			return $page->getEmoji();
-		} catch (Throwable $e) {
-			return null;
-		}
-	}//end pageEmoji()
 
 	/**
 	 * Whether a link row's cache is older than the stale window.
@@ -798,7 +669,7 @@ class CollectiveLinkService implements CollectiveLinkServiceInterface {
 	 */
 	private function normalisePage(object $page, object $collective): array {
 		$lastModified = $this->pageModifiedTime(page: $page);
-		$emoji = $this->pageEmoji(page: $page);
+		$emoji = $this->pickerRows->emoji(page: $page);
 		$slug = $this->pageSlug(page: $page);
 
 		return [
@@ -808,7 +679,7 @@ class CollectiveLinkService implements CollectiveLinkServiceInterface {
 			'slug' => $slug,
 			'emoji' => $emoji,
 			'lastModified' => $lastModified,
-			'url' => $this->pageDeepLink(pageId: (int)$page->getId()),
+			'url' => $this->pickerRows->deepLink(pageId: (int)$page->getId()),
 		];
 	}//end normalisePage()
 
@@ -848,18 +719,4 @@ class CollectiveLinkService implements CollectiveLinkServiceInterface {
 		}
 	}//end pageSlug()
 
-	/**
-	 * Build the NC Collectives deep link for a page.
-	 *
-	 * Uses the stable `?fileId=` query form which Collectives resolves to
-	 * the correct page regardless of slug/path, so the link survives
-	 * renames + moves.
-	 *
-	 * @param int $pageId The page id.
-	 *
-	 * @return string
-	 */
-	private function pageDeepLink(int $pageId): string {
-		return $this->urlGenerator->linkToRoute('collectives.start.index') . '?fileId=' . $pageId;
-	}//end pageDeepLink()
 }//end class

@@ -30,6 +30,7 @@ use RuntimeException;
  * Pins the rows, page lookups and log lines of getAvailablePages().
  *
  * @covers \OCA\OpenRegister\Service\CollectiveLinkService
+ * @covers \OCA\OpenRegister\Service\CollectivePickerRows
  * @uses   \OCA\OpenRegister\Service\PageSearch
  * @uses \OCA\OpenRegister\Service\LinkServiceRuntime
  */

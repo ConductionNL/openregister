@@ -45,6 +45,7 @@ use Throwable;
  * Run with UPDATE_GOLDEN=1 to re-record.
  *
  * @covers \OCA\OpenRegister\Service\CollectiveLinkService
+ * @covers \OCA\OpenRegister\Service\CollectivePickerRows
  * @covers \OCA\OpenRegister\Service\EmailLinkService
  * @covers \OCA\OpenRegister\Service\AnalyticsLinkService
  * @uses   \OCA\OpenRegister\Db\CollectiveLink

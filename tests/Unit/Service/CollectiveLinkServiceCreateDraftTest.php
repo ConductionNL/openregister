@@ -106,6 +106,7 @@ class DraftLandingPageServiceDouble extends DraftCreatingPageServiceDouble {
 
 /**
  * @covers \OCA\OpenRegister\Service\CollectiveLinkService
+ * @covers \OCA\OpenRegister\Service\CollectivePickerRows
  * @uses \OCA\OpenRegister\Db\CollectiveLink
  * @uses \OCA\OpenRegister\Service\CollectivePageDraft
  * @uses \OCA\OpenRegister\Service\LinkServiceRuntime
