@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Query;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Query\RelatedRowBoundCondition;
 use OCA\OpenRegister\Service\Query\RelatedRowExistsClause;
+use OCA\OpenRegister\Service\Query\RelatedRowSqlSpelling;
 use OCA\OpenRegister\Service\Query\RelatedRowField;
 use OCA\OpenRegister\Service\Query\RelatedRowSqlTarget;
 use PHPUnit\Framework\TestCase;
@@ -32,6 +33,7 @@ use ReflectionMethod;
 
 /**
  * @covers \OCA\OpenRegister\Service\Query\RelatedRowExistsClause
+ * @covers \OCA\OpenRegister\Service\Query\RelatedRowSqlSpelling
  * @uses \OCA\OpenRegister\Service\Query\RelatedRowSqlTarget
  * @uses \OCA\OpenRegister\Service\Query\RelatedRowField
  * @uses \OCA\OpenRegister\Service\Query\RelatedRowBoundCondition
@@ -96,6 +98,11 @@ final class RelatedRowExistsClauseUnknownShapeTest extends TestCase {
 			['target' => $target, 'outerField' => $field, 'innerUuid' => 'i.uuid'],
 			"No related-row SQL for engine 'sqlite'."
 		);
-		$this->assertRefused('jsonField', ['engine' => 'sqlite', 'field' => $field], "No related-row SQL for engine 'sqlite'.");
+		try {
+			(new RelatedRowSqlSpelling())->jsonField(engine: 'sqlite', field: $field);
+			$this->fail('jsonField accepted an unknown shape.');
+		} catch (InvalidArgumentException $e) {
+			$this->assertSame("No related-row SQL for engine 'sqlite'.", $e->getMessage());
+		}
 	}//end testAnUnknownEngineIsRefusedForListsAndJsonFields()
 }//end class

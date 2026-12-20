@@ -40,6 +40,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Query;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Query\RelatedRowClauseBatch;
 use OCA\OpenRegister\Service\Query\RelatedRowExistsClause;
+use OCA\OpenRegister\Service\Query\RelatedRowSqlSpelling;
 use OCA\OpenRegister\Service\Query\RelatedRowFilter;
 use OCA\OpenRegister\Service\Query\RelatedRowInnerRow;
 use OCA\OpenRegister\Service\Query\RelatedRowSqlTarget;
@@ -50,6 +51,7 @@ use PHPUnit\Framework\TestCase;
  * One clause per filter, on each engine.
  *
  * @covers \OCA\OpenRegister\Service\Query\RelatedRowExistsClause
+ * @covers \OCA\OpenRegister\Service\Query\RelatedRowSqlSpelling
  * @uses \OCA\OpenRegister\Service\Query\RelatedRowFilter
  * @uses \OCA\OpenRegister\Service\Query\RelatedRowInnerRow
  * @uses \OCA\OpenRegister\Service\Query\RelatedRowSqlTarget
@@ -488,12 +490,12 @@ class RelatedRowExistsClauseTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnIdentifierWithATrailingNewlineIsRefused(): void {
-		$method = new \ReflectionMethod(RelatedRowExistsClause::class, 'quoteIdentifier');
+		$spelling = new RelatedRowSqlSpelling();
 
-		$this->assertSame('"case_id"', $method->invoke($this->clause, 'case_id', RelatedRowExistsClause::ENGINE_POSTGRES));
-		$this->assertSame('`case_id`', $method->invoke($this->clause, 'case_id', RelatedRowExistsClause::ENGINE_MARIADB));
+		$this->assertSame('"case_id"', $spelling->quoteIdentifier(name: 'case_id', engine: RelatedRowExistsClause::ENGINE_POSTGRES));
+		$this->assertSame('`case_id`', $spelling->quoteIdentifier(name: 'case_id', engine: RelatedRowExistsClause::ENGINE_MARIADB));
 		$this->expectException(InvalidArgumentException::class);
-		$method->invoke($this->clause, "case_id\n", RelatedRowExistsClause::ENGINE_MARIADB);
+		$spelling->quoteIdentifier(name: "case_id\n", engine: RelatedRowExistsClause::ENGINE_MARIADB);
 	}//end testAnIdentifierWithATrailingNewlineIsRefused()
 
 	/**
