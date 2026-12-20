@@ -26380,3 +26380,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T17:24:54Z thematiq-search-focus-1220 (pool cx-3) READY thematiq#3655 thematiq-search-focus-1220 conduction-new focused search: in-field filter/clear drawn as icons (were empty white boxes), one orange ring on the field (no cobalt halo box); core-apps searchFocusFindings added (fails on beta.13 CSS, clean with fix). Tasks add field not checked (Tasks not installed in sandbox).
 - 2026-12-20T17:25:10Z or-phpmd-coupling (pool dd-7) READY openregister#16501 now 11 classes CouplingBetweenObjects -11, none new (head 55d08aee), non-draft
 - 2026-12-20T17:25:57Z integriq-d1 HALTED
+- 2026-12-20T17:27Z or-unit-U08 HALTED: no WORKER= in routine prompt, no work in flight, no leases held [skip ci]
