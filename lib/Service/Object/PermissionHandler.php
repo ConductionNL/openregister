@@ -388,6 +388,13 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	public const CONFIG_ENFORCE_DEFAULT_CLOSED_READS = 'enforce_default_closed_reads';
 
 	/**
+	 * The system-operation scope; null on an instance built without its constructor.
+	 *
+	 * @var SystemOperationContextInterface|null
+	 */
+	private ?SystemOperationContextInterface $systemScope = null;
+
+	/**
 	 * PermissionHandler constructor.
 	 *
 	 * The collaborators arrive in four bundles, autowired by the DI container.
@@ -398,7 +405,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 * @param PermissionDataServices   $data   Mappers, container and logger.
 	 * @param PermissionRuleServices   $rules  Match evaluator, dispatcher and scope resolvers.
 	 * @param PermissionGrantServices  $grants Deny and derived-grant collaborators.
-	 * @param SystemOperationContextInterface $systemScope The system-operation scope.
+	 * @param SystemOperationContextInterface|null $systemScope The system-operation scope.
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
@@ -407,8 +414,10 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 		private readonly PermissionDataServices $data,
 		private readonly PermissionRuleServices $rules,
 		private readonly PermissionGrantServices $grants,
-		private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
+		?SystemOperationContextInterface $systemScope = null,
 	) {
+		$this->systemScope = $systemScope;
+
 	}//end __construct()
 
 	/**

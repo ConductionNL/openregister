@@ -143,21 +143,30 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	private readonly OwnershipVerdicts $verdicts;
 
 	/**
+	 * The system-operation scope; null on an instance built without its constructor.
+	 *
+	 * @var SystemOperationContextInterface|null
+	 */
+	private ?SystemOperationContextInterface $systemScope = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param OwnershipGuards  $guards  The acting user, who may name an owning group, and the permission rules.
 	 * @param OwnershipSources $sources The principal directory and the object lookup.
 	 * @param OwnershipWriters $writers The owner and authorization writes, the sealed trail and the notification.
 	 * @param OwnershipLog     $log     Where a transfer is noted and a change of the owning group audited.
-	 * @param SystemOperationContextInterface $systemScope The system-operation scope.
+	 * @param SystemOperationContextInterface|null $systemScope The system-operation scope.
 	 */
 	public function __construct(
 		private readonly OwnershipGuards $guards,
 		private readonly OwnershipSources $sources,
 		private readonly OwnershipWriters $writers,
 		private readonly OwnershipLog $log,
-		private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
+		?SystemOperationContextInterface $systemScope = null,
 	) {
+		$this->systemScope = $systemScope;
+
 		$this->children = new OwnershipChildReader(sources: $sources, log: $log);
 		$this->ownerGroups = new OwnerGroupWriter(sources: $sources, writers: $writers);
 		$this->notifier = new OwnershipHandoverNotifier(writers: $writers, log: $log);

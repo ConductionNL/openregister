@@ -219,13 +219,20 @@ class SaveObjects {
 	private ?BulkObjectSlugs $bulkSlugs = null;
 
 	/**
+	 * The system-operation scope; null on an instance built without its constructor.
+	 *
+	 * @var SystemOperationContextInterface|null
+	 */
+	private ?SystemOperationContextInterface $systemScope = null;
+
+	/**
 	 * Constructor for SaveObjects handler
 	 *
 	 * @param BulkSaveStores    $stores    Reads the registers and schemas and writes the rows.
 	 * @param BulkSaveSession   $session   The user, organisation and groups the save runs for.
 	 * @param BulkSaveReporting $reporting Logs, dispatches the lifecycle events and records the audit trail.
 	 * @param BulkRowChecks     $checks    The per-row access, validation and rule checks.
-	 * @param SystemOperationContextInterface $systemScope The system-operation scope.
+	 * @param SystemOperationContextInterface|null $systemScope The system-operation scope.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
@@ -234,8 +241,10 @@ class SaveObjects {
 		private readonly BulkSaveSession $session,
 		private readonly BulkSaveReporting $reporting,
 		private readonly BulkRowChecks $checks,
-		private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
+		?SystemOperationContextInterface $systemScope = null,
 	) {
+		$this->systemScope = $systemScope;
+
 	}//end __construct()
 
 	/**

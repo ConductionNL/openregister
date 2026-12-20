@@ -78,21 +78,30 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 	private ?string $defaultOrgUuid = null;
 
 	/**
+	 * The system-operation scope; null on an instance built without its constructor.
+	 *
+	 * @var SystemOperationContextInterface|null
+	 */
+	private ?SystemOperationContextInterface $systemScope = null;
+
+	/**
 	 * Constructor for MagicOrganizationHandler.
 	 *
 	 * @param MagicMapperIdentity $identity  User session and group manager of the caller
 	 * @param IAppConfig          $appConfig Application configuration
 	 * @param ContainerInterface  $container Container for lazy loading services
 	 * @param LoggerInterface     $logger    Logger for logging operations
-	 * @param SystemOperationContextInterface $systemScope The system-operation scope.
+	 * @param SystemOperationContextInterface|null $systemScope The system-operation scope.
 	 */
 	public function __construct(
 		private readonly MagicMapperIdentity $identity,
 		private readonly IAppConfig $appConfig,
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
-		private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
+		?SystemOperationContextInterface $systemScope = null,
 	) {
+		$this->systemScope = $systemScope;
+
 	}//end __construct()
 
 	/**

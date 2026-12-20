@@ -82,12 +82,19 @@ use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
  */
 class LifecycleValidationListener implements IEventListener {
 	/**
+	 * The system-operation scope; null on an instance built without its constructor.
+	 *
+	 * @var SystemOperationContextInterface|null
+	 */
+	private ?SystemOperationContextInterface $systemScope = null;
+
+	/**
 	 * Wire collaborators used to validate transitions and run guards.
 	 *
 	 * @param LifecycleTransitionAccess $access   The edit reader, the current user session and the RBAC handler.
 	 * @param LifecycleTransitionChecks $checks   The guard registry and the condition evaluator and tracer.
 	 * @param RuleRunRecorderInterface  $ruleRuns Records each condition's verdict for the rule inventory.
-	 * @param SystemOperationContextInterface $systemScope The system-operation scope.
+	 * @param SystemOperationContextInterface|null $systemScope The system-operation scope.
 	 *
 	 * @return void
 	 *
@@ -97,8 +104,10 @@ class LifecycleValidationListener implements IEventListener {
 		private readonly LifecycleTransitionAccess $access,
 		private readonly LifecycleTransitionChecks $checks,
 		private readonly RuleRunRecorderInterface $ruleRuns,
-		private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
+		?SystemOperationContextInterface $systemScope = null,
 	) {
+		$this->systemScope = $systemScope;
+
 	}//end __construct()
 
 	/**

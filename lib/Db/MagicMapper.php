@@ -778,6 +778,13 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	private readonly LoggerInterface $logger;
 
 	/**
+	 * The system-operation scope; null on an instance built without its constructor.
+	 *
+	 * @var SystemOperationContextInterface|null
+	 */
+	private ?SystemOperationContextInterface $systemScope = null;
+
+	/**
 	 * Constructor for MagicMapper service.
 	 *
 	 * Initializes the service with required dependencies for database operations,
@@ -787,15 +794,17 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @param MagicMapperLookups  $lookups  Schema and register mappers and the container for lazy loading
 	 * @param MagicMapperIdentity $identity User session, group manager and user manager for RBAC
 	 * @param MagicMapperRuntime  $runtime  System and app config, event dispatcher and logger
-	 * @param SystemOperationContextInterface $systemScope The system-operation scope.
+	 * @param SystemOperationContextInterface|null $systemScope The system-operation scope.
 	 */
 	public function __construct(
 		IDBConnection $db,
 		MagicMapperLookups $lookups,
 		MagicMapperIdentity $identity,
 		MagicMapperRuntime $runtime,
-		private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
+		?SystemOperationContextInterface $systemScope = null,
 	) {
+		$this->systemScope = $systemScope;
+
 		$this->db              = $db;
 		$this->schemaMapper    = $lookups->schemaMapper;
 		$this->registerMapper  = $lookups->registerMapper;

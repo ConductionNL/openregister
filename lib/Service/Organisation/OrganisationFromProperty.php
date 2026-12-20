@@ -52,19 +52,28 @@ use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
 class OrganisationFromProperty {
 
 	/**
+	 * The system-operation scope; null on an instance built without its constructor.
+	 *
+	 * @var SystemOperationContextInterface|null
+	 */
+	private ?SystemOperationContextInterface $systemScope = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param OrganisationServiceInterface $organisations Resolves an organisation and answers membership.
 	 * @param IUserSession                 $userSession   The caller.
 	 * @param IGroupManager|null           $groupManager  Answers whether the caller is an administrator.
-	 * @param SystemOperationContextInterface $systemScope The system-operation scope.
+	 * @param SystemOperationContextInterface|null $systemScope The system-operation scope.
 	 */
 	public function __construct(
 		private readonly OrganisationServiceInterface $organisations,
 		private readonly IUserSession $userSession,
 		private readonly ?IGroupManager $groupManager = null,
-		private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
+		?SystemOperationContextInterface $systemScope = null,
 	) {
+		$this->systemScope = $systemScope;
+
 	}//end __construct()
 
 	/**

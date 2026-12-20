@@ -519,6 +519,13 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     private ?Closure $deferredWrite = null;
 
     /**
+     * The system-operation scope; null on an instance built without its constructor.
+     *
+     * @var SystemOperationContextInterface|null
+     */
+    private ?SystemOperationContextInterface $systemScope = null;
+
+    /**
      * Constructor for ObjectService.
      *
      * The collaborators arrive in four bundles; each is unpacked into its own
@@ -531,15 +538,17 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @param ObjectQueryServices         $query    Read, search and shaping handlers.
      * @param ObjectAccessServices        $access   Caller identity and authorisation.
      * @param ObjectPlatformServices      $platform Mappers, storage and runtime services.
-     * @param SystemOperationContextInterface $systemScope The system-operation scope.
+     * @param SystemOperationContextInterface|null $systemScope The system-operation scope.
      */
     public function __construct(
         ObjectWriteServices|Closure $write,
         ObjectQueryServices $query,
         ObjectAccessServices $access,
         ObjectPlatformServices $platform,
-        private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext()
+        ?SystemOperationContextInterface $systemScope = null
     ) {
+        $this->systemScope = $systemScope;
+
         $this->takeWrite(write: $write);
         $this->storage = $platform->storage;
         $this->read = $query->read;

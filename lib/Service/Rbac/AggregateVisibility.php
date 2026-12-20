@@ -54,19 +54,28 @@ use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
 class AggregateVisibility implements AggregateVisibilityInterface {
 
 	/**
+	 * The system-operation scope; null on an instance built without its constructor.
+	 *
+	 * @var SystemOperationContextInterface|null
+	 */
+	private ?SystemOperationContextInterface $systemScope = null;
+
+	/**
 	 * The collaborators.
 	 *
 	 * @param PropertyRbacHandlerInterface|null $rbac   The one thing that decides property reads.
 	 * @param LoggerInterface|null     $logger The logger.
 	 * @param ExplicitReveal|null      $reveal The request's trusted-code state; without it only a system operation is trusted.
-	 * @param SystemOperationContextInterface $systemScope The system-operation scope.
+	 * @param SystemOperationContextInterface|null $systemScope The system-operation scope.
 	 */
 	public function __construct(
 		private readonly ?PropertyRbacHandlerInterface $rbac = null,
 		private readonly ?LoggerInterface $logger = null,
 		private readonly ?ExplicitReveal $reveal = null,
-		private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
+		?SystemOperationContextInterface $systemScope = null,
 	) {
+		$this->systemScope = $systemScope;
+
 	}//end __construct()
 
 	/**

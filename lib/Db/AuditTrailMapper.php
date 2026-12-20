@@ -206,17 +206,26 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	public const DEFERRED_READS_MAX = 100;
 
 	/**
+	 * The system-operation scope; null on an instance built without its constructor.
+	 *
+	 * @var SystemOperationContextInterface|null
+	 */
+	private ?SystemOperationContextInterface $systemScope = null;
+
+	/**
 	 * Constructor for the AuditTrailMapper
 	 *
 	 * @param IDBConnection $db The database connection
 	 * @param AuditTrailMapperServices $services DI container for lazy collaborator resolution, the logger, the user session and the request
-	 * @param SystemOperationContextInterface $systemScope The system-operation scope.
+	 * @param SystemOperationContextInterface|null $systemScope The system-operation scope.
 	 */
 	public function __construct(
 		IDBConnection $db,
 		AuditTrailMapperServices $services,
-		private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
+		?SystemOperationContextInterface $systemScope = null,
 	) {
+		$this->systemScope = $systemScope;
+
 		parent::__construct(db: $db, tableName: 'openregister_audit_trails', entityClass: AuditTrail::class);
 		$this->container = $services->container;
 		$this->logger = $services->logger;

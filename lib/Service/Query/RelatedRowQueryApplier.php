@@ -61,6 +61,13 @@ class RelatedRowQueryApplier {
 	public const OUTER_ALIAS = 't';
 
 	/**
+	 * The system-operation scope; null on an instance built without its constructor.
+	 *
+	 * @var SystemOperationContextInterface|null
+	 */
+	private ?SystemOperationContextInterface $systemScope = null;
+
+	/**
 	 * The parser, clause and lookups.
 	 *
 	 * @param RelatedRowLookups $lookups The schema lookup and the register/schema-to-table resolver.
@@ -68,15 +75,17 @@ class RelatedRowQueryApplier {
 	 * @param LoggerInterface   $logger  The logger.
 	 * @param RelatedRowAccess  $access  The access rules for the related rows (row predicate, property read
 	 *                                   rule, organisation boundary).
-	 * @param SystemOperationContextInterface $systemScope The system-operation scope.
+	 * @param SystemOperationContextInterface|null $systemScope The system-operation scope.
 	 */
 	public function __construct(
 		private readonly RelatedRowLookups $lookups,
 		private readonly IDBConnection $db,
 		private readonly LoggerInterface $logger,
 		private readonly RelatedRowAccess $access,
-		private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
+		?SystemOperationContextInterface $systemScope = null,
 	) {
+		$this->systemScope = $systemScope;
+
 	}//end __construct()
 
 	/**

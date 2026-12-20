@@ -114,19 +114,28 @@ class SeedVocabularyRegister implements IRepairStep {
 	];
 
 	/**
+	 * The system-operation scope; null on an instance built without its constructor.
+	 *
+	 * @var SystemOperationContextInterface|null
+	 */
+	private ?SystemOperationContextInterface $systemScope = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param RegisterDescriptorImport $descriptors Importer, app path and log for the descriptor.
 	 * @param VocabularyImporterInterface $importService The SKOS/JSON-LD import service (concept data).
-	 * @param SystemOperationContextInterface $systemScope The system-operation scope.
+	 * @param SystemOperationContextInterface|null $systemScope The system-operation scope.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly RegisterDescriptorImport $descriptors,
 		private readonly VocabularyImporterInterface $importService,
-		private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
+		?SystemOperationContextInterface $systemScope = null,
 	) {
+		$this->systemScope = $systemScope;
+
 
 	}//end __construct()
 

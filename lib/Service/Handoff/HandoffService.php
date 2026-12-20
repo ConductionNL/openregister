@@ -108,21 +108,30 @@ class HandoffService implements HandoffServiceInterface {
 	public const AUDIT_DEQUEUED = 'handoff.dequeued';
 
 	/**
+	 * The system-operation scope; null on an instance built without its constructor.
+	 *
+	 * @var SystemOperationContextInterface|null
+	 */
+	private ?SystemOperationContextInterface $systemScope = null;
+
+	/**
 	 * Wire the engine against the shipped OR capabilities it composes.
 	 *
 	 * @param HandoffObjectAccess $objects The source and target objects, under the caller's RBAC.
 	 * @param HandoffProviders $providers The provider schema of a kind and the data mapping onto it.
 	 * @param HandoffLedger $ledger The audit rows, the queue, the transaction and the log.
 	 * @param HandoffRequesters $requesters The acting user, the requester lookup, notifications and events.
-	 * @param SystemOperationContextInterface $systemScope The system-operation scope.
+	 * @param SystemOperationContextInterface|null $systemScope The system-operation scope.
 	 */
 	public function __construct(
 		private readonly HandoffObjectAccess $objects,
 		private readonly HandoffProviders $providers,
 		private readonly HandoffLedger $ledger,
 		private readonly HandoffRequesters $requesters,
-		private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
+		?SystemOperationContextInterface $systemScope = null,
 	) {
+		$this->systemScope = $systemScope;
+
 	}//end __construct()
 
 	/**

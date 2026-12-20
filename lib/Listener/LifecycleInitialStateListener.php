@@ -63,12 +63,19 @@ use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
  */
 class LifecycleInitialStateListener implements IEventListener {
 	/**
+	 * The system-operation scope; null on an instance built without its constructor.
+	 *
+	 * @var SystemOperationContextInterface|null
+	 */
+	private ?SystemOperationContextInterface $systemScope = null;
+
+	/**
 	 * Wire collaborators used to look up schema lifecycle metadata.
 	 *
 	 * @param LifecycleEditReader        $edits      Reads the object's lifecycle declaration.
 	 * @param ReferenceResolverInterface $references Cross-object reference resolver (dynamic initial).
 	 * @param LoggerInterface            $logger     PSR logger for warnings.
-	 * @param SystemOperationContextInterface $systemScope The system-operation scope.
+	 * @param SystemOperationContextInterface|null $systemScope The system-operation scope.
 	 *
 	 * @return void
 	 */
@@ -76,8 +83,10 @@ class LifecycleInitialStateListener implements IEventListener {
 		private readonly LifecycleEditReader $edits,
 		private readonly ReferenceResolverInterface $references,
 		private readonly LoggerInterface $logger,
-		private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
+		?SystemOperationContextInterface $systemScope = null,
 	) {
+		$this->systemScope = $systemScope;
+
 	}//end __construct()
 
 	/**

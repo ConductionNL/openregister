@@ -199,21 +199,30 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 	private readonly LoggerInterface $logger;
 
 	/**
+	 * The system-operation scope; null on an instance built without its constructor.
+	 *
+	 * @var SystemOperationContextInterface|null
+	 */
+	private ?SystemOperationContextInterface $systemScope = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param MagicMapperIdentity $identity  The user session, group manager and user manager.
 	 * @param MagicRbacSettings   $settings  The app config, the deny staging switch and the metadata column healer.
 	 * @param MagicRbacSupport    $support   The condition matcher, the container and the logger.
 	 * @param RbacResolvers|null  $resolvers The shared object-scope, per-object grant and deny-grammar resolvers.
-	 * @param SystemOperationContextInterface $systemScope The system-operation scope.
+	 * @param SystemOperationContextInterface|null $systemScope The system-operation scope.
 	 */
 	public function __construct(
 		MagicMapperIdentity $identity,
 		MagicRbacSettings $settings,
 		MagicRbacSupport $support,
 		private readonly ?RbacResolvers $resolvers = null,
-		private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
+		?SystemOperationContextInterface $systemScope = null,
 	) {
+		$this->systemScope = $systemScope;
+
 		$this->userSession = $identity->userSession;
 		$this->groupManager = $identity->groupManager;
 		$this->appConfig = $settings->appConfig;

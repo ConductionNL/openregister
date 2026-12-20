@@ -294,12 +294,19 @@ class ValidateObject implements ValidateObjectInterface {
 	private ?NotSuppliedHandler $notSuppliedHandler = null;
 
 	/**
+	 * The system-operation scope; null on an instance built without its constructor.
+	 *
+	 * @var SystemOperationContextInterface|null
+	 */
+	private ?SystemOperationContextInterface $systemScope = null;
+
+	/**
 	 * Constructor for ValidateObject
 	 *
 	 * @param ValidationSchemaSource $schemas Loads the schemas and resolves their references.
 	 * @param ValidationLookups      $lookups Looks existing objects and users up.
 	 * @param LoggerInterface        $logger  Logger for logging operations.
-	 * @param SystemOperationContextInterface $systemScope The system-operation scope.
+	 * @param SystemOperationContextInterface|null $systemScope The system-operation scope.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
@@ -307,8 +314,10 @@ class ValidateObject implements ValidateObjectInterface {
 		private readonly ValidationSchemaSource $schemas,
 		private readonly ValidationLookups $lookups,
 		private readonly LoggerInterface $logger,
-		private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
+		?SystemOperationContextInterface $systemScope = null,
 	) {
+		$this->systemScope = $systemScope;
+
 	}//end __construct()
 
 	/**

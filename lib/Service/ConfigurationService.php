@@ -181,6 +181,13 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	private ?object $openConnectorConfigurationService = null;
 
 	/**
+	 * The system-operation scope; null on an instance built without its constructor.
+	 *
+	 * @var SystemOperationContextInterface|null
+	 */
+	private ?SystemOperationContextInterface $systemScope = null;
+
+	/**
 	 * Constructor
 	 *
 	 * Initializes service with required dependencies for configuration operations.
@@ -189,7 +196,7 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 * @param ConfigurationServicePlatform  $platform            App manager, container, app config and logger
 	 * @param ConfigurationGitHosts         $gitHosts            The GitHub and GitLab handlers
 	 * @param ConfigurationTransferHandlers $transfer            The cache, preview, export and upload handlers
-	 * @param SystemOperationContextInterface $systemScope The system-operation scope.
+	 * @param SystemOperationContextInterface|null $systemScope The system-operation scope.
 	 *
 	 * @return void
 	 */
@@ -199,8 +206,10 @@ class ConfigurationService implements ConfigurationServiceInterface {
 		ConfigurationGitHosts $gitHosts,
 		// NOTE: ImportHandler is lazy-loaded via getImportHandler() to prevent circular dependency.
 		ConfigurationTransferHandlers $transfer,
-		private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
+		?SystemOperationContextInterface $systemScope = null,
 	) {
+		$this->systemScope = $systemScope;
+
 		// Store dependencies for use in service methods.
 		$this->configurationMapper = $configurationMapper;
 		$this->appManager = $platform->appManager;

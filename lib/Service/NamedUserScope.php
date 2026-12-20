@@ -46,17 +46,26 @@ use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
 final class NamedUserScope implements NamedUserScopeInterface {
 
 	/**
+	 * The system-operation scope; null on an instance built without its constructor.
+	 *
+	 * @var SystemOperationContextInterface|null
+	 */
+	private ?SystemOperationContextInterface $systemScope = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IUserSession $userSession The session whose active user is set for the callable.
-	 * @param SystemOperationContextInterface $systemScope The system-operation scope.
+	 * @param SystemOperationContextInterface|null $systemScope The system-operation scope.
 	 *
 	 * @spec openspec/specs/delegated-identity/spec.md
 	 */
 	public function __construct(
 		private readonly IUserSession $userSession,
-		private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
+		?SystemOperationContextInterface $systemScope = null,
 	) {
+		$this->systemScope = $systemScope;
+
 	}//end __construct()
 
 	/**
