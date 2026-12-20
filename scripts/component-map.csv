@@ -36,6 +36,7 @@ AppHost/Observability/PrometheusRenderer.php,64,AppHost,Platform,Platform/AppHos
 AppHost/Observability/Source/AppConfigMetricSource.php,29,AppHost,Platform,Platform/AppHost/Observability/Source/AppConfigMetricSource.php,1,,Integrations
 AppHost/Observability/Source/ObjectMetricSource.php,165,AppHost,Platform,Platform/AppHost/Observability/Source/ObjectMetricSource.php,1,,Integrations
 AppHost/Observability/Source/ProviderMetricSource.php,48,AppHost,Platform,Platform/AppHost/Observability/Source/ProviderMetricSource.php,1,,Integrations
+AppHost/Observability/Source/TableCountQuery.php,110,AppHost,Platform,Platform/AppHost/Observability/Source/TableCountQuery.php,0,,Integrations
 AppHost/Observability/Source/TableMetricSource.php,134,AppHost,Platform,Platform/AppHost/Observability/Source/TableMetricSource.php,1,,Integrations
 AppHost/ObservabilityRegistrar.php,136,AppHost,Platform,Platform/AppHost/ObservabilityRegistrar.php,0,,Integrations
 AppHost/Reference/AbstractSchemaReferenceProvider.php,131,AppHost,Platform,Platform/AppHost/Reference/AbstractSchemaReferenceProvider.php,0,,Integrations
