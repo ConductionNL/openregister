@@ -192,3 +192,4 @@
 2026-12-20T04:02:13Z dd-4 end app-hermiq green:yes scenarios:unchanged perf:0 sig:4 constructors split + 1 vue clone pair (#2492)
 - 2026-12-20T04:02:13Z dd-4 run-end 27m reason:context-full lanes:app-hermiq
 2026-12-20T04:02:52Z dd-8 start
+2026-12-20T04:03:18Z dd-8 end perf-openregister unchanged, waiting refreshed
