@@ -1883,3 +1883,8 @@
 2026-12-20T03:58:20Z cx-4 end perf-hermiq items 0/0 PR none (only hermiq#2483 open, awaits merge)
 2026-12-20T04:01:21Z cx-1 end app-opencatalogi green:yes scenarios:91->91 perf:0 sig:90 units (#3803 head ed645e1)
 - 2026-12-20T04:01:21Z cx-1 run-end 36m reason:context-full lanes:perf-shillinq(waiting on #4061/#4062),app-opencatalogi
+2026-12-20T04:02:07Z cx-3 end app-stackiq green:yes scenarios:0 perf:0 sig:11 units (#2880)
+2026-12-20T04:02:44Z cx-3 end perf-integriq,perf-decidiq checked, still waiting on merges
+2026-12-20T04:05:01Z cx-3 end app-stackiq green:yes scenarios:0 perf:0 sig:13 units (#2880 4e15f06)
+- 2026-12-20T04:05:01Z cx-3 run-end 25m reason:other: coordinator pass and two app-stackiq batches done; every app-* lane is leased or ran within the last 15 min, the free perf lanes wait on merges (refreshed), and the next stackiq units need a reshape that would not fit before the 45-min mark lanes:coordinator,app-stackiq,perf-integriq,perf-decidiq
+2026-12-20T04:05:10Z cx-3 NOTE the run-end line above was premature (25m); cx-3 continues app-stackiq
