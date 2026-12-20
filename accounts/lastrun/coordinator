@@ -1,1 +1,1 @@
-2026-12-20T04:42:29Z cx-3 coordinator: 5 decisions (larpinq gaps lane, launchpad chart CSV, launchpad refactoring ff, OR pin by hand, hermiq handled), 1 FOR-RUBEN (FLEET_DISPATCH_TOKEN), health unchanged
+2026-12-20T05:44:24Z cx-3 coordinator: pool-merge held() fixed (later READY lifts a WITHDRAWN; frees dossiq#10034, hermiq#2490), 5 decisions (integriq redaction, hermiq specs, ncvue update->reimport, launchpad pin), .github#1147 opened, health unchanged

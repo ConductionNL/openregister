@@ -1934,3 +1934,4 @@
 2026-12-20T05:33:00Z cx-2 start
 2026-12-20T05:33:30Z cx-2 end perf-filinq items 0/0 PR none (waiting on #2967 merge)
 2026-12-20T05:40:09Z cx-3 start
+2026-12-20T05:44:24Z cx-3 end coordinator pool-merge held() fix, 5 decisions, .github#1147
