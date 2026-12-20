@@ -83,3 +83,8 @@ Not started.
 
 ## 2026-12-20T00:47:47Z rn-3 (sonnet)
 - Main green (only central release failure). #1692 #1694 #1696 clean non-draft awaiting merge; #1693 draft waits on openregister#16474 / nextcloud-vue#3616. Remaining 6 uncovered need product call or portaliq stack. No code.
+
+## 2026-12-20T01:15:27Z cx-4 (opus)
+- planninq#1697 (non-draft, feature/cov-planninq-cx4-1220 -> feature/test-coverage): task-from-the-client-portal 'Wilma reports a fault on her solar panels' COVERED (tests/e2e/task-from-the-client-portal.spec.ts, request-level, real portaliq intake). Green locally, mutation-checked (member stamp removed -> fails). Skips with a reason on a stack without the form.
+- Stack recipe: NC 35 sqlite + openregister, planninq, portaliq, buildiq, pipelinq, shillinq (composer via bin/composer-cloud.sh; buildiq/pipelinq/shillinq need no npm build for this); occ portaliq:example-site:install mijn-zuidwaard, then occ openregister:example-set:install zuidwaard (refuses without pipelinq AND shillinq); occ config:app:set portaliq dev_login_enabled --value=yes; dev-login {subjectRef:'wilma.brands', audience:'customer', organisation:'zuidwaard'}; file answers go inline in the submit as {name,type,size,data:'data:...;base64,'}. Uploads need files_antivirus: git clone nextcloud/files_antivirus into apps, composer install --no-dev, daemon mode on 127.0.0.1:3310 with a tiny Python clamd stand-in (PING->PONG, INSTREAM->'stream: OK'). playwright needs CI=1 to accept localhost:8080, and ~/pwb symlinks chromium-1259 -> /opt/pw-browsers/*-1243.
+- Left uncovered: admin-user-settings CnVersionInfoCard (product QUESTION from rn-7). Everything else is in open PRs (#1692, #1693 draft, #1696, #1697).
