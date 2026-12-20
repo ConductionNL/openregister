@@ -254,6 +254,7 @@ API endpoints MUST support filtering objects by geographic criteria. Spatial que
 - **WHEN** the API receives a geo-search with `"geometry": {"intersects": { ... polygon ... }}`
 - **THEN** all wijken whose boundaries intersect (overlap, touch, or are within) the query polygon MUST be returned
 - **AND** wijken completely outside the query polygon MUST NOT be returned
+- @e2e exclude {a geo-search API filter with no screen of its own; asserted by phpunit:Search\Service\Geo\GeoSearchBodyScenarioTest::testIntersectsKeepsOverlappingAndContainedWijkenOnly (overlapping and contained wijken kept, the far-away one dropped) and ::testAWijkContainingTheQueryPolygonIntersects}
 
 #### Scenario: Combine spatial and property filters
 - **GIVEN** 200 `meldingen` objects with `locatie` and `status` properties
