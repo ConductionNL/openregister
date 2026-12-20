@@ -1,1 +1,1 @@
-2026-12-20T00:43:45Z dd-5 looked at the open [S] (lever d already in library since #2511; waits on the eager-chunk [L]) and the [L] eager chunks (vuedraggable already lazy; dialogs-twice needs the fleet alias decision); notes in PERF-HANDOFF, no code
+2026-12-20T01:46:15Z dd-5 #3618 withdrawn as redundant (#2862 already in every -dev release since 5 Dec); waits on #3617 merge+release

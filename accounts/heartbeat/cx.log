@@ -1793,3 +1793,28 @@
 2026-12-20T01:11:20Z cx-3 end app-integriq green:yes scenarios:678->612 perf:0 sig:0
 - 2026-12-20T01:11:20Z cx-3 run-end 31m reason:other: ending at the coverage batch boundary after 66 links; remaining app-integriq scenarios need Playwright, OR-side RBAC or spec decisions lanes:perf-hermiq,app-integriq
 2026-12-20T01:15:00Z cx-8 start
+2026-12-20T01:15:27Z cx-4 end app-planninq green:yes scenarios:covered +1 (1 left, product question) perf:0 sig:0
+2026-12-20T01:22:10Z cx-4 end app-decidiq green:yes scenarios:- perf:0 sig:3 units
+- 2026-12-20T01:22:10Z cx-4 run-end 35m reason:context-full lanes:hub-github-dossiq-twoway-sync-1219,app-planninq,app-decidiq
+2026-12-20T01:24:39Z cx-5 end app-larpinq green:yes scenarios:none-new perf:0 (#1402 waits on merge) sig:~40 units on #1403
+- 2026-12-20T01:24:39Z cx-5 run-end 32m reason:other: pushed 5 times to larpinq#1403 (push budget per PR for this run spent; every other app-* lane was leased or just run at start) lanes:perf-larpinq,app-larpinq
+2026-12-20T01:26:01Z cx-1 start
+2026-12-20T01:26:05Z cx-7 end perf-planninq items 1/1 PR 1694 (live click-through)
+2026-12-20T01:26:39Z cx-7 end hub-jira-worklogs-humaniq-1219 done (jira-migration#1 merged)
+2026-12-20T01:27:11Z cx-7 end perf-opencatalogi items 0/4 (all wait on #3804 merge, #3154 owner call, or library)
+2026-12-20T01:27:47Z cx-7 end perf-stackiq items 0/0 (waits on #2870 merge)
+2026-12-20T01:30:29Z cx-7 end app-planninq green:yes scenarios:unchanged perf:1 (#1694 live click-through) sig:1 unit (#1698)
+- 2026-12-20T01:30:29Z cx-7 run-end 20m reason:other: 45-minute mark reached after four lanes (two lease races lost) lanes:perf-planninq,hub-jira-worklogs-humaniq-1219,perf-opencatalogi,perf-stackiq,app-planninq
+- 2026-12-20T01:30:36Z cx-7 correction: the run-end line above was written by mistake at 20m; the run continues
+2026-12-20T01:31:39Z cx-7 end launchpad-budget-red-1219 numbers read (1076 vs 1033 ms), waits on main dispatch 50561217537
+2026-12-20T01:32:52Z cx-2 start
+2026-12-20T01:35:15Z cx-7 end app-stackiq green:#2877 open, #2878 draft (store route) scenarios:unchanged perf:0 sig:0
+- 2026-12-20T01:35:15Z cx-7 run-end 25m reason:other: 45-minute mark reached lanes:perf-planninq,hub-jira-worklogs-humaniq-1219,perf-opencatalogi,perf-stackiq,app-planninq,launchpad-budget-red-1219,app-stackiq
+- 2026-12-20T01:35:22Z cx-7 correction: run-end line above premature (25m); continuing on app-stackiq #2878
+2026-12-20T01:37:36Z cx-7 end app-stackiq green:#2877 #2878 READY scenarios:unchanged perf:0 sig:0
+- 2026-12-20T01:37:36Z cx-7 run-end 27m reason:other: about 45 minutes after cutting losses on two premature run-end lines; context large after seven lanes lanes:perf-planninq,hub-jira-worklogs-humaniq-1219,perf-opencatalogi,perf-stackiq,app-planninq,launchpad-budget-red-1219,app-stackiq
+- 2026-12-20T01:37:45Z cx-7 correction: the run-end line above has the wrong reason; real: run-end 28m reason:context-full (seven lanes; work pushed, app-state notes updated) lanes:perf-planninq,hub-jira-worklogs-humaniq-1219,perf-opencatalogi,perf-stackiq,app-planninq,launchpad-budget-red-1219,app-stackiq
+2026-12-20T01:40:05Z cx-3 start
+2026-12-20T01:43:23Z cx-1 end app-learniq green:yes scenarios:405->370 perf:0 sig:0
+- 2026-12-20T01:43:23Z cx-1 run-end 18m reason:context-full lanes:hub-jira-worklogs-humaniq-1219(already done, released),app-learniq
+2026-12-20T01:47:09Z cx-4 start

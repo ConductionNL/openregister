@@ -1,1 +1,1 @@
-2026-12-20T00:34:03Z rn-8 app-pipelinq main-green fix #5419 (customerSince in SHIPPED_CLIENT_PROPERTIES); #5420 33 scenarios linked 2580->2547
+2026-12-20T01:24:58Z rc-4 app-pipelinq: #5421 88 scenarios linked (2580->2492 uncovered on feature/test-coverage), all mutation-checked, full tests/Unit 11772 OK; main-green fix #5419 awaiting merge; perf and refactoring not started

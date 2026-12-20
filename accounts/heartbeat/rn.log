@@ -122,3 +122,7 @@
 2026-12-20T00:47:47Z rn-3 end app-planninq no change
 2026-12-20T00:54:17Z rn-4 start
 2026-12-20T01:08:01Z rn-6 start
+2026-12-20T01:18:26Z rn-6 end app-launchpad green:main-ci-running scenarios:+2 perf:0 sig:0
+- 2026-12-20T01:18:26Z rn-6 run-end 17m reason:other: tool-limit/auto-mode friction (phar refused, odd tool-result prompts), stopped after one small batch lanes:app-launchpad
+2026-12-20T01:28:25Z rn-3 end app-openregister #16480 php units split
+- 2026-12-20T01:28:25Z rn-3 run-end 47m reason:other: one app lane (planninq) had nothing left, then openregister goal 4 unit splits pushed as #16480; remaining over-bound units need MagicMapper work lanes:app-planninq,app-openregister

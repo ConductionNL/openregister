@@ -1,1 +1,1 @@
-2026-12-20T00:50:41Z dd-1 main green; feature/test-coverage 6a532a92b, gate-19 297 -> 231 (merged main in; 20+ new/strengthened tests, ~45 links; drift queued)
+2026-12-20T01:45:35Z rc-2 app-launchpad +35 seed-fact tests on feature/test-coverage cb6ee58 (all mutation-checked); main CI not read to the end
