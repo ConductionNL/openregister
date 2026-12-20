@@ -28,6 +28,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTablesInterface;
+use OCP\IDBConnection;
 
 /**
  * The object, register, schema and audit trail mappers a schema-wide delete goes through.
@@ -59,4 +60,23 @@ final class SchemaDeletionStores {
 		public readonly AuditTrailMapper $auditTrailMapper,
 	) {
 	}//end __construct()
+
+	/**
+	 * The guard of a schema teardown, reading and holding the rows through these stores.
+	 *
+	 * @param IDBConnection $db The connection the teardown runs its transaction on.
+	 *
+	 * @return SchemaTeardownGuard
+	 *
+	 * @spec openspec/specs/retention-management/spec.md#requirement-a-frozen-record-cannot-be-deleted
+	 */
+	public function teardownGuard(IDBConnection $db): SchemaTeardownGuard {
+		$rows = new WholeTableRows(
+			reader: $this->reader,
+			tables: $this->tables,
+			access: $this->access,
+			lock: new WholeTableRowLock(tables: $this->tables, db: $db)
+		);
+		return new SchemaTeardownGuard(rows: $rows, db: $db, audit: $this->auditTrailMapper);
+	}//end teardownGuard()
 }//end class
