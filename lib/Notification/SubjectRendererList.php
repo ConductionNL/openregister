@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Builds the renderer of each family of this app's notification subjects.
+ * The renderer of each family of this app's notification subjects.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -22,11 +22,11 @@ use OCP\IURLGenerator;
 use OCP\IUserManager;
 
 /**
- * The renderers SubjectRenderers asks in turn, in the order it asks them.
+ * Builds every renderer of this app's subjects.
  *
  * @spec openspec/specs/notificatie-engine/spec.md
  */
-final class SubjectRendererList {
+class SubjectRendererList {
 
 	/**
 	 * Constructor.

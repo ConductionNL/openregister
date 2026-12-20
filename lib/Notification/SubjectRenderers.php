@@ -36,10 +36,12 @@ class SubjectRenderers {
 	 *
 	 * @param IURLGenerator $urlGenerator URL generator for notification icons and actions
 	 * @param IUserManager|null $userManager Resolves a uid to a display name
+	 * @param SubjectRendererList|null $list The renderers (built from the two above when null)
 	 */
 	public function __construct(
 		private readonly IURLGenerator $urlGenerator,
 		private readonly ?IUserManager $userManager,
+		private readonly ?SubjectRendererList $list = null,
 	) {
 	}//end __construct()
 
@@ -58,8 +60,8 @@ class SubjectRenderers {
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function render(INotification $notification, IL10N $l): INotification {
-		$renderers = new SubjectRendererList(urlGenerator: $this->urlGenerator, userManager: $this->userManager);
-		foreach ($renderers->all() as $renderer) {
+		$list = ($this->list ?? new SubjectRendererList(urlGenerator: $this->urlGenerator, userManager: $this->userManager));
+		foreach ($list->all() as $renderer) {
 			$rendered = $renderer->render(notification: $notification, l: $l);
 			if ($rendered !== null) {
 				return $rendered;

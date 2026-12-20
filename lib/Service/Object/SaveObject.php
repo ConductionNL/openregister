@@ -2279,12 +2279,9 @@ class SaveObject implements SaveObjectInterface {
 	 * @return bool True for a persisting save while a system operation runs.
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext is a request-wide elevation depth, enterable only from code, shared by
-	 * design.
 	 */
 	private function isSystemWrite(ObjectSaveCall $call): bool {
-		return $call->flags->persist === true && SystemOperationContext::isActive() === true;
+		return $call->flags->persist === true && (new SystemOperationContext())->isActive() === true;
 	}//end isSystemWrite()
 
 	/**
@@ -2300,16 +2297,13 @@ class SaveObject implements SaveObjectInterface {
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The silent flag follows the save API
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext is a request-wide elevation depth, enterable only from code, shared by
-	 * design.
 	 */
 	private function writesAuditRow(bool $silent): bool {
 		if ($this->isAuditTrailsEnabled() === false) {
 			return false;
 		}
 
-		return $silent === false || SystemOperationContext::isActive() === true;
+		return $silent === false || (new SystemOperationContext())->isActive() === true;
 	}//end writesAuditRow()
 
 	/**
