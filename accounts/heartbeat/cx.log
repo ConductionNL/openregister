@@ -136,3 +136,4 @@
 - 2026-12-20T18:25:46Z cx-6 run-end 34m reason:other: four pushes on #16504 this run (the few-pushes cap); a fifth would cancel its CI, and every other free lane needs a repo this session cannot reach or waits on a merge lanes:or-phpmd-static,or-phpmd-coupling-2
 2026-12-20T18:27:35Z cx-5 end app-dossiq green:yes(1 red fixed, #10118 merged) scenarios:- perf:0 sig:35 units (dossiq#10119)
 - 2026-12-20T18:27:35Z cx-5 run-end 35m reason:other: free dossiq JS units exhausted (rest blocked by files in open PRs) and account week at 97% (stop line 98%), so no new app lane started lanes:app-dossiq
+2026-12-20T18:31:12Z cx-7 end or-phpmd-coupling CouplingBetweenObjects: -7 on #16502 (f121a6d1)
