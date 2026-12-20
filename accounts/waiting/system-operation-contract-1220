@@ -1,1 +1,1 @@
-2026-12-20T19:09:03Z waiting on dossiq#10121 CI green; then write READY openregister#16497 (gate PR .github#1150 open)
+2026-12-20T19:29:53Z waiting on dossiq#10121 CI (re-run after gate-122 fix da482057); when green write READY openregister#16497 (draft; main merged in 19:0xZ). .github#1150 open for Ruben.
