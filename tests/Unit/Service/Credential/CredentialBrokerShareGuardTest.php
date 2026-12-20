@@ -113,6 +113,36 @@ class CredentialBrokerShareGuardTest extends TestCase {
 		);
 	}
 
+	/**
+	 * The refusal is the standard static one, and its real reason is logged
+	 * server-side keyed by the credential UUID only (no secret, no share list).
+	 */
+	public function testUnsharedUserGetsTheStaticRefusalAndALogKeyedByTheUuidOnly(): void {
+		$logged = [];
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->method('warning')->willReturnCallback(
+			static function (string $message, array $context = []) use (&$logged): void {
+				$logged[] = ['message' => $message, 'context' => $context];
+			}
+		);
+
+		try {
+			$this->brokerCall(
+				sessionUid: 'stranger',
+				sharedWith: [['type' => 'user', 'id' => self::RECIPIENT, 'permission' => 'use']],
+				logger: $logger
+			);
+			$this->fail('an unshared user must be refused');
+		} catch (CredentialAccessDeniedException $denied) {
+			$this->assertSame('Request not permitted', $denied->getMessage());
+		}
+
+		$this->assertCount(1, $logged);
+		$this->assertSame(['credential' => self::UUID], $logged[0]['context']);
+		$this->assertStringNotContainsString(self::SECRET, json_encode($logged));
+		$this->assertStringNotContainsString(self::RECIPIENT, json_encode($logged));
+	}
+
 	public function testNonMemberOfNamedGroupIsDenied(): void {
 		$this->expectException(CredentialAccessDeniedException::class);
 
@@ -199,6 +229,34 @@ class CredentialBrokerShareGuardTest extends TestCase {
 		$this->brokerCall(sessionUid: 'stranger', sharedWith: null);
 	}
 
+	/**
+	 * The organisation-member branch decides as before when no share list exists:
+	 * a member is admitted, a non-member is refused.
+	 */
+	public function testOrganisationMemberIsStillAdmittedWithNoShareList(): void {
+		$response = $this->brokerCall(
+			sessionUid: 'stranger',
+			sharedWith: null,
+			organisation: self::ORG,
+			hasOrgAccess: true,
+			scope: 'organisation'
+		);
+
+		$this->assertSame(200, $response['status']);
+	}
+
+	public function testOrganisationNonMemberIsStillDeniedWithNoShareList(): void {
+		$this->expectException(CredentialAccessDeniedException::class);
+
+		$this->brokerCall(
+			sessionUid: 'stranger',
+			sharedWith: null,
+			organisation: self::ORG,
+			hasOrgAccess: false,
+			scope: 'organisation'
+		);
+	}
+
 	public function testEmptyShareListChangesNothing(): void {
 		$this->expectException(CredentialAccessDeniedException::class);
 
@@ -279,6 +337,9 @@ class CredentialBrokerShareGuardTest extends TestCase {
 	 * @param bool $hasOrgAccess What OrganisationService reports.
 	 * @param string[] $allowedApps The credential's allowedApps.
 	 * @param bool $wireGroupManager Whether a group manager is injected.
+	 * @param CredentialStore|null $ownerVaultStore A store replacing the default one.
+	 * @param string $scope The credential's scope (empty = none).
+	 * @param LoggerInterface|null $logger The outbound logger (a mock when null).
 	 *
 	 * @return array<string, mixed> The broker result.
 	 */
@@ -291,6 +352,8 @@ class CredentialBrokerShareGuardTest extends TestCase {
 		array $allowedApps = ['openregister'],
 		bool $wireGroupManager = true,
 		?CredentialStore $ownerVaultStore = null,
+		string $scope = '',
+		?LoggerInterface $logger = null,
 	): array {
 		$data = [
 			'name' => 'shared credential',
@@ -304,6 +367,10 @@ class CredentialBrokerShareGuardTest extends TestCase {
 
 		if ($organisation !== '') {
 			$data['organisation'] = $organisation;
+		}
+
+		if ($scope !== '') {
+			$data['scope'] = $scope;
 		}
 
 		$credential = new ObjectEntity();
@@ -370,7 +437,7 @@ class CredentialBrokerShareGuardTest extends TestCase {
 			),
 			outbound: new CredentialOutbound(
 				clientService: $clientService,
-				logger: $this->createMock(LoggerInterface::class)
+				logger: ($logger ?? $this->createMock(LoggerInterface::class))
 			)
 		);
 
