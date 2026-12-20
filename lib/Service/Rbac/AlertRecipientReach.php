@@ -72,6 +72,8 @@ final class AlertRecipientReach {
 	 * @param array<string, mixed> $data    The request body.
 	 *
 	 * @return array<int, string> The refused recipients.
+	 *
+	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
 	public function refusedOnSave(ReachedView $reached, array $data): array {
 		$view     = $reached->view;

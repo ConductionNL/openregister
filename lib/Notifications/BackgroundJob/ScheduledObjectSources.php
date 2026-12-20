@@ -52,6 +52,8 @@ final readonly class ScheduledObjectSources {
 	 * @return BusinessTimeInterface The calculator and its working calendars.
 	 *
 	 * @throws RuntimeException When no business time is wired.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function requireBusinessTime(): BusinessTimeInterface {
 		if ($this->businessTime === null) {
@@ -69,6 +71,8 @@ final readonly class ScheduledObjectSources {
 	 * @return BusinessCalendarInterface The calendar.
 	 *
 	 * @throws RuntimeException When no business time is wired.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function calendarFor(?string $organisation): BusinessCalendarInterface {
 		return $this->requireBusinessTime()->calendarFor(organisation: $organisation);
@@ -83,6 +87,8 @@ final readonly class ScheduledObjectSources {
 	 * @return BusinessCalendarInterface|null The calendar.
 	 *
 	 * @throws RuntimeException When the plan needs one and no business time is wired.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function calendarForPlan(ReminderPlan $plan, ?string $organisation): ?BusinessCalendarInterface {
 		if ($plan->needsCalendar() === false) {

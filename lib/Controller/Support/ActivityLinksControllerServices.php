@@ -96,20 +96,17 @@ final class ActivityLinksControllerServices {
 	 * @param string $name Param name.
 	 *
 	 * @return string|null
+	 *
+	 * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
 	 */
 	public function stringParam(IRequest $request, string $name): ?string {
-		$value = $request->getParam($name);
-		if ($value === null) {
-			return null;
-		}
-
-		$value = trim((string)$value);
+		$value = trim((string)($request->getParam($name) ?? ''));
 		if ($value === '') {
 			return null;
 		}
 
 		return $value;
-	}//end nullableString()
+	}//end stringParam()
 
 	/**
 	 * Read a request param as an int, or null when absent/empty.
