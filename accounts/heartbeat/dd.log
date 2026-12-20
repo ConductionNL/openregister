@@ -270,3 +270,15 @@
 2026-12-20T06:28:39Z dd-3 end perf-openregister items 0/0 PR none (released, waiting refreshed)
 2026-12-20T06:35:07Z dd-4 start
 2026-12-20T06:41:48Z dd-5 start
+2026-12-20T06:48:24Z dd-1 end perf-nextcloud-vue items 3/5 met (live re-measure), PR none; new dossiq [S] item RequesterProjection double case read
+2026-12-20T06:48:44Z dd-6 start
+2026-12-20T06:54:57Z dd-2 end app-filinq green:yes scenarios:untouched perf:0 sig:30 units
+- 2026-12-20T06:54:57Z dd-2 run-end 35m reason:other: three pushes to filinq#2972 used this run's push budget for that PR and ~10 min left is too short to set up another app (composer alone took ~10 min) lanes:hub-github-dossiq-twoway-sync-1219(waiting on Ruben, re-dated),perf-decidiq(nothing open),app-filinq
+- 2026-12-20T06:55:24Z dd-1 run-end 42m reason:other: perf-nextcloud-vue items all measured live (3 met, 1 new dossiq item with two non-working variants recorded); remaining nc-vue items need a fleet decision; too little time left to set up another app lane (corrects the 57m line, which misread the clock) lanes:perf-nextcloud-vue
+2026-12-20T06:56:05Z dd-7 start
+2026-12-20T06:56:26Z dd-7 end widget-chrome-1218 waiting on cloud measure
+2026-12-20T07:00:47Z dd-3 end app-opencatalogi green:yes(main, per rn-4 06:03Z) scenarios:87->86 perf:0 sig:19 units
+- 2026-12-20T07:00:47Z dd-3 run-end 34m reason:context-full lanes:hub-eboekhouden-connector-1219(waiting refreshed),perf-openregister(released, nothing buildable),app-opencatalogi
+2026-12-20T07:03:01Z dd-8 start
+2026-12-20T07:03:36Z dd-8 end perf-decidiq items 0/0 PR none (3104/3107 await merge)
+2026-12-20T07:13:48+00:00 dd-1 start

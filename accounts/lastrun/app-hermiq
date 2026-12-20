@@ -1,2 +1,1 @@
-2026-12-20T06:31:57Z cx-6 hermiq#2495 (feature/refactoring, non-draft): 14 oversized units split, ratchet 0, full PHPUnit green bar 3 sandbox reds
-2026-12-20T06:03:46Z rn-3 hermiq#2496 +4 units split, ratchet 0, 2 tests
+2026-12-20T07:12:52Z cx-3 app-hermiq: 18 units split (#2497 #2498 #2499 merged into feature/refactoring; #2500 open, merge refused by auto mode)

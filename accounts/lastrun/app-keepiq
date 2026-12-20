@@ -1,1 +1,1 @@
-2026-12-20T06:30:31Z rn-7 #2342 unblocked; #2346 +1 SIG commit (WebAuthnVerifier 2 units narrowed); gate-122 5 inherited findings flagged
+2026-12-20T06:52:34Z rn-7 #2342 unblocked; #2346 +7 SIG commits (head fc32bca4): 6 units narrowed, gate-122 new findings 5 -> 1 (SecretListQuery left)
