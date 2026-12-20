@@ -1,1 +1,1 @@
-2026-12-19T23:53:50Z waits on CI of integriq#4925 @2ec5d3b
+2026-12-20T00:19:03Z waits on the merge of integriq#4925 (CI green @2ec5d3b); then 4.3 Newman echo, tick 5.1 after Playwright on the release path, 5.3 archive
