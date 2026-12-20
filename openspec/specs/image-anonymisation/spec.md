@@ -78,6 +78,7 @@ A detector SHALL implement `IImageRegionDetector::detect(string $imageBytes, ?in
 - **GIVEN** a PDF with a decided text entity and a decided image region
 - **WHEN** `FileService::anonymizeDocument()` is called the way `DocumentRedactor` calls it
 - **THEN** the text is replaced and the region is burned in one output file
+- @e2e exclude covered by tests/Unit/Service/FileServiceImageRouteTest.php::testADirectServiceCallBurnsImageRegions and tests/Unit/Service/FileServiceImageRouteTest.php::testTheReleasesPositionalEntityListBurnsTheRegionsToo (phpunit)
 
 ### Requirement: A born-digital PDF's embedded images reach the detectors (REQ-AIS-005)
 
