@@ -361,6 +361,7 @@ Perf (lane perf-openregister, same run): the boot schema list item is met (PERF-
 
 ## or-phpmd claims
 - 2026-12-20T12:29:18Z dd-3 or-phpmd-static: StaticAccess to GitHubReadAccess (FederatedConfigService), FlowExpression (FlowWebhookResponse), ExampleSetBackgroundRun/ExampleSetTaskChecklist (ExampleSetActingAs/Tasks), VirtualRegisterSeed (Seed*VirtualSchemas), ObjectActionSecrets (FlowRunService), FilterValueComparison (ScheduledFire, AnnotationNotificationDispatcher), ReadEventVisibility (AuditSettings), ScriptManifestLoader (EntryScripts), SearchProviderRegistrar (SearchRegistrar), FlowStepCondition (RegistryStepDispatcher). Branch feature/fix-main-green-openregister-phpmd-static-20261220.
+- 2026-12-20T12:53Z cx-2 or-phpmd-size: TooManyMethods/ExcessiveClassComplexity in NotificationAnnotationValidator (done), SlaCalculator, EntityEditAuditor, ExportRunRecorder, UrnService, FlowTaskBridge. Branch feature/fix-main-green-openregister-phpmd-size-20261220.
 
 ## 2026-12-20T12:47:15Z rn-7 (opus)
 - Unblock check: no CONFLICTING non-draft PR (16487/16486/16485/16482/16432 blocked on checks, the rest clean).
