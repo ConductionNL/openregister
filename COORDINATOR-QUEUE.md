@@ -26336,3 +26336,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T16:23:12Z cov-unit-n2 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01GakYL4xp8rjTEsode3ePxe; no leases, nothing unpushed, no new work; pause this routine)
 - 2026-12-20T16:26:11Z integriq-d1 HALTED
 - 2026-12-20T16:27Z or-unit-U08 HALTED: no WORKER= in routine prompt (wave7 HALT 13 Dec); no unpushed work, no leases held [skip ci]
+- 2026-12-20T16:30:17Z or-unit-U13 HALTED: no WORKER= in routine prompt (wave7 HALT 13 Dec); no unpushed work, no leases held; routine trig_01ShqfsvLs1u9EZ5kyPeM8nG ('cloud unit lane U13 interfacing :29 (opus)', reine, :29) still fires hourly, pause it on its account [skip ci]
