@@ -60,6 +60,7 @@ use ReflectionNamedType;
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteConfigForm
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\PortalTaskNode
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\PortalTaskConfigForm
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\RouterNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\SendEmailNode
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\SendNotificationNode

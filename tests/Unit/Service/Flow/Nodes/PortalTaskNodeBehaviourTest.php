@@ -49,6 +49,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\TaskAuditEntry;
 
 /**
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\PortalTaskNode
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\PortalTaskConfigForm
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\PortalTaskConfig
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\PortalTaskRound
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\PortalTaskServices

@@ -117,6 +117,7 @@ use ReflectionNamedType;
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteStores
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\PortalTaskConfig
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\PortalTaskNode
+ * @uses   \OCA\OpenRegister\Service\Flow\Nodes\PortalTaskConfigForm
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\PortalTaskServices
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\RouterNode
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\SendEmailNode

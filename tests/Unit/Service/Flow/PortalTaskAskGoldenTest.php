@@ -44,6 +44,7 @@ use PHPUnit\Framework\TestCase;
  * for a re-ask, with every configurable field set.
  *
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\PortalTaskNode
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\PortalTaskConfigForm
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\PortalTaskConfig
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\PortalTaskRound
  * @uses \OCA\OpenRegister\Db\Task
