@@ -133,9 +133,11 @@ A caller SHALL be able to ask, before extracting, whether a file is a format the
 - **GIVEN** MIME type `application/octet-stream` and file name `les-3.pptx`
 - **WHEN** support is asked for
 - **THEN** the answer is yes
+- @e2e exclude covered by tests/Unit/Files/Service/TextExtraction/PresentationExtractorTest.php::testSupportedFormats (phpunit)
 
 #### Scenario: A legacy ppt is not supported
 
 - **GIVEN** MIME type `application/vnd.ms-powerpoint` and file name `les-3.ppt`
 - **WHEN** support is asked for
 - **THEN** the answer is no
+- @e2e exclude covered by tests/Unit/Files/Service/TextExtraction/PresentationExtractorTest.php::testSupportedFormats (phpunit)

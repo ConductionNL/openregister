@@ -193,9 +193,11 @@ A caller SHALL be able to ask, before extracting, whether a file is a format the
 - **GIVEN** MIME type `application/octet-stream` and file name `les-3.docx`
 - **WHEN** support is asked for
 - **THEN** the answer is yes
+- @e2e exclude covered by tests/Unit/Files/Service/TextExtraction/DocumentExtractorTest.php::testSupportedFormats (phpunit)
 
 #### Scenario: An OpenDocument text is not supported
 
 - **GIVEN** MIME type `application/vnd.oasis.opendocument.text` and file name `les-3.odt`
 - **WHEN** support is asked for
 - **THEN** the answer is no
+- @e2e exclude covered by tests/Unit/Files/Service/TextExtraction/DocumentExtractorTest.php::testSupportedFormats (phpunit)

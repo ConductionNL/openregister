@@ -622,11 +622,13 @@ SHALL run on the PHP path.
 - **WHEN** an aggregation asks `max` of `deliveredAt`
 - **THEN** the value MUST be `2026-11-27T10:00:00+01:00`
 - **AND** `min` MUST be `2026-02-14`
+- @e2e exclude covered by tests/Unit/Service/Aggregation/AggregationRunnerDateExtremumTest.php::testMaxOfADateColumnIsTheLatestDateAsStored and tests/Unit/Service/Aggregation/AggregationRunnerDateExtremumTest.php::testMinOfADateColumnIsTheEarliestDateAsStored (phpunit)
 
 #### Scenario: Offsets count, text order does not
 - **GIVEN** values `2026-11-27T23:30:00-02:00` and `2026-11-28T00:30:00Z`
 - **WHEN** `max` is asked
 - **THEN** the value MUST be `2026-11-27T23:30:00-02:00` (01:30Z on the 28th)
+- @e2e exclude covered by tests/Unit/Service/Aggregation/AggregationRunnerDateExtremumTest.php::testDatesCompareAsPointsInTimeNotAsText (phpunit)
 
 ### Requirement: Aggregation reads can be asked in one request
 
