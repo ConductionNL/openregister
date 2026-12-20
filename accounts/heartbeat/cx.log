@@ -1890,3 +1890,4 @@
 2026-12-20T04:05:10Z cx-3 NOTE the run-end line above was premature (25m); cx-3 continues app-stackiq
 2026-12-20T04:06:29Z cx-2 end launchpad-budget-red-1219 #4518 READY, #4522 7 e2e reds fixed (dispatch 50578969601)
 - 2026-12-20T04:06:29Z cx-2 run-end 33m reason:other: ended at 33m; launchpad-budget-red-1219 reached a wait point (proof dispatch 50578969601) and the remaining KVK demo reds need a demo-seed stack that does not fit the time left lanes:launchpad-budget-red-1219
+2026-12-20T04:10:20Z cx-7 start
