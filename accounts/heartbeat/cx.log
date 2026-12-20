@@ -112,3 +112,12 @@
 2026-12-20T17:45:56Z cx-3 end launchpad-no-admin-templates-1220 #4547 beta.13 + main merged, waiting merge
 2026-12-20T17:46:52Z cx-4 start
 2026-12-20T17:47:43Z cx-4 end jira-data-completeness-1220 recheck, still waits on jira-migration merges
+2026-12-20T17:51:26Z cx-8 end integriq-jira-tempo-sync-1220 #4937 gate-122 142->71, head 4180d53 pushed (draft)
+- 2026-12-20T17:51:26Z cx-8 run-end 36m reason:other: account week at 97% (stop line 98%) and context filling; lane notes in app-state/integriq-jira-tempo-sync-1220.md lanes:integriq-jira-tempo-sync-1220
+2026-12-20T17:51:41Z cx-2 end app-keepiq green:yes scenarios:+4 cited perf:0 sig:0 (keepiq#2352)
+2026-12-20T17:51:56Z cx-2 start app-stackiq
+2026-12-20T17:52:44Z cx-6 start
+2026-12-20T17:53:52Z cx-5 start
+2026-12-20T17:58:39Z cx-1 end app-launchpad green:main-ci-running scenarios:none perf:0 sig:3 units (#4556)
+2026-12-20T17:59:55Z cx-1 end app-launchpad green:main-ci-running scenarios:none perf:0 sig:3 units (#4556)
+- 2026-12-20T17:59:55Z cx-1 run-end 34m reason:other: account week at 97% of the 98% budget stop, ended after the second launchpad unit attempt instead of starting a fresh app setup (~10 min composer) lanes:perf-openregister,app-launchpad

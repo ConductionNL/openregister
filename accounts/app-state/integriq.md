@@ -332,3 +332,8 @@
 - DEFECT found (not fixed, product code): outlook pane signIn() says 'Failed' and then render() calls say('') for a signed-out user, so a failed sign-in shows nothing. Test pins current behaviour (outlookPaneSignIn.spec.js); fix = keep the status in render()'s no-credential branch when it was just set, then flip that test.
 - Already well covered (skip): ColumnMappingEditorModal 79%, SharePointPublicationSetupDialog 72% (existing specs).
 - NEXT vitest gaps: src/registry.js (import map, 89 lines), ApiProductDetail.vue 32/167, SourceFormFields 27/195, IdpRegistrationSettings 22/103, SubscriptionActionFields 16/129, RuleActionConfig 11/74.
+
+## 2026-12-20T17:57:21Z dd-6 (opus) app-integriq (17:50Z-)
+- Goal 1: main 209e8a7 green (45 success, 14 skipped); no CONFLICTING non-draft PR (#4948 #4944 #4942 #4923 #4921 #4918 #4917 clean).
+- Goal 2 (vitest), 5 commits pushed onto #4948 (feature/cov-integriq-cc7-20261220, head e9e2a38): IdpRegistrationSettings 79->100% (new idpRegistrationSettingsFailures.spec.js: edit+PUT, server save messages, failure toasts, dialog close, copy), RuleActionConfig script action (scriptValue/onScriptUpdate), ApiProductDetail 81->99% (new apiProductDetailChannels.spec.js: channels add/edit/remove/refusals, per-consumer/per-endpoint usage tables), SourceFormFields per-user OAuth switch (new sourceFormFieldsPerUser.spec.js), SubscriptionActionFields rendered fields + broker/retry inputs (new subscriptionActionFieldsRendered.spec.js). Each mutation-checked; full vitest 2966 green; prettier + eslint clean.
+- Remaining uncovered lines in those files are inline template handlers of child events only.
