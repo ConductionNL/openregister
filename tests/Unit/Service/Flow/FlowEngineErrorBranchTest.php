@@ -95,6 +95,7 @@ class ErrorBranchDispatcher implements FlowStepDispatcher {
  * @covers \OCA\OpenRegister\Service\Flow\FlowErrorBranch
  * @covers \OCA\OpenRegister\Service\Flow\FlowItemsFailed
  * @covers \OCA\OpenRegister\Service\Flow\FlowTokenRouter
+ * @covers \OCA\OpenRegister\Service\Flow\FlowNodeLookup
  * @covers \OCA\OpenRegister\Service\Flow\FlowNodeDeclarations
  * @uses \OCA\OpenRegister\Service\Flow\EdgeArrival
  * @uses \OCA\OpenRegister\Service\Flow\FlowDefinitionBuilder
