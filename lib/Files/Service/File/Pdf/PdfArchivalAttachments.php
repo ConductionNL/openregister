@@ -25,6 +25,11 @@ namespace OCA\OpenRegister\Files\Service\File\Pdf;
  */
 final class PdfArchivalAttachments {
 	/**
+	 * The /AFRelationship values that mark a PDF/A-3 archival attachment.
+	 */
+	private const PRESERVED = PdfPayloadStripper::PRESERVED_RELATIONSHIPS;
+
+	/**
 	 * Build the sorter.
 	 *
 	 * @param PdfObjectReader $reader Reads the name tree and the file specifications.
@@ -75,8 +80,7 @@ final class PdfArchivalAttachments {
 		$specOid      = $this->reader->references(value: $spec)[0] ?? null;
 		[$fileSpec]   = $this->reader->dictionary(doc: $pass->doc, value: $spec);
 		$relationship = (string) $this->reader->name(value: $fileSpec['AFRelationship'] ?? null);
-		$preserved    = in_array($relationship, PdfPayloadStripper::PRESERVED_RELATIONSHIPS, true);
-		if ($preserved === false || $this->isAssociated(pass: $pass, specOid: $specOid) === false) {
+		if (in_array($relationship, self::PRESERVED, true) === false || $this->isAssociated(pass: $pass, specOid: $specOid) === false) {
 			return null;
 		}
 

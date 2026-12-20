@@ -260,7 +260,7 @@ class ApprovalChainAnnotationInstaller implements IEventListener {
 	 * @return array<string, mixed>|null The rules and positions, or null when the chain has no usable approver or an unknown tiers mode.
 	 */
 	private function templateBody(array $spec, string $chainKey, int $schemaId): ?array {
-		$positions = (new ApprovalChainPositions())->compile(approvers: (array)($spec['approvers'] ?? []), schemaId: $schemaId);
+		$positions = (new ApprovalChainPositions(schemaId: $schemaId))->compile(approvers: (array)($spec['approvers'] ?? []));
 		if ($positions === []) {
 			return null;
 		}

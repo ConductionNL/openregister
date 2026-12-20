@@ -153,11 +153,7 @@ class DsarCaseController extends Controller {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->objectService = $services->cases->objectService;
 		$this->accessor = $services->cases->accessor;
-		$this->gate = new DsarCaseGate(
-			accessor: $services->cases->accessor,
-			accessControl: $services->cases->accessControl,
-			userSession: $services->platform->userSession
-		);
+		$this->gate = new DsarCaseGate(cases: $services->cases, userSession: $services->platform->userSession);
 		$this->transitionEngine = $services->cases->transitionEngine;
 		$this->identityRegistry = $services->registries->identityRegistry;
 		$this->regulatorRegistry = $services->registries->regulatorRegistry;

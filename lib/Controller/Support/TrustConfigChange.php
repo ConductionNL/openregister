@@ -23,7 +23,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Service\Settings\SettingsAuditTrail;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -41,15 +40,14 @@ final class TrustConfigChange {
 	/**
 	 * Build the recorder.
 	 *
+	 * @param ControllerSession       $session    The caller's session and the log a change and a failed audit go to.
 	 * @param SettingsAuditTrail|null $auditTrail Puts a trust-configuration change on the audit trail, when wired.
-	 * @param LoggerInterface         $logger     The log a change and a failed audit go to.
 	 */
 	public function __construct(
+		private readonly ControllerSession $session,
 		private readonly ?SettingsAuditTrail $auditTrail,
-		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
-
 	/**
 	 * Put a trust-configuration change in the log and on the audit trail.
 	 *
@@ -60,21 +58,20 @@ final class TrustConfigChange {
 	 *
 	 * @param array<string, string> $before The trust configuration before the write.
 	 * @param array<string, string> $after  The trust configuration after it.
-	 * @param string                $actor  Who changed it, for the log line.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/federated-config-sharing/specs/federated-config-sharing/spec.md
 	 */
-	public function record(array $before, array $after, string $actor): void {
+	public function record(array $before, array $after): void {
 		$changes = $this->changes(before: $before, after: $after);
 		if ($changes === []) {
 			return;
 		}
 
-		$this->logger->info(
+		$this->session->logger->info(
 			'[FederatedConfig] Trust configuration changed',
-			['actor' => $actor, 'changes' => $changes]
+			['actor' => ($this->session->userSession->getUser()?->getUID() ?? '(no user)'), 'changes' => $changes]
 		);
 		$this->audit(before: $before, after: $after);
 	}//end record()
@@ -133,7 +130,7 @@ final class TrustConfigChange {
 		try {
 			$this->auditTrail?->auditor->recordUpdate(app: self::AUDIT_APP, before: $before, after: $after);
 		} catch (Throwable $e) {
-			$this->logger->error('[FederatedConfig] Could not record a trust change on the audit trail: ' . $e->getMessage());
+			$this->session->logger->error('[FederatedConfig] Could not record a trust change on the audit trail: ' . $e->getMessage());
 		}
 	}//end audit()
 }//end class

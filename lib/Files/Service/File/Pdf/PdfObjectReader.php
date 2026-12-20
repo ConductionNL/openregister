@@ -31,27 +31,29 @@ use ReflectionClass;
  */
 final class PdfObjectReader {
 	/**
-	 * The flat [key, value] pairs of a name tree, following /Kids.
+	 * The flat [key, value] pairs of a name tree, following /Kids in order, at most 16 levels deep.
 	 *
-	 * @param PDFDoc $doc   The document.
-	 * @param mixed  $node  The tree node (inline or referenced).
-	 * @param int    $depth The recursion depth.
+	 * @param PDFDoc $doc  The document.
+	 * @param mixed  $node The tree node (inline or referenced).
 	 *
 	 * @return list<array{0: string, 1: mixed}> The pairs.
 	 */
-	public function namePairs(PDFDoc $doc, mixed $node, int $depth = 0): array {
-		[$dict] = $this->dictionary(doc: $doc, value: $node);
-		if ($dict === null || $depth > 16) {
-			return [];
-		}
+	public function namePairs(PDFDoc $doc, mixed $node): array {
+		$pairs   = [];
+		$pending = [[$node, 0]];
+		while ($pending !== []) {
+			[$current, $depth] = array_shift($pending);
+			[$dict] = $this->dictionary(doc: $doc, value: $current);
+			if ($dict === null || $depth > 16) {
+				continue;
+			}
 
-		$pairs = $this->leafPairs(dict: $dict);
-		foreach ($this->references(value: ($dict['Kids'] ?? null)) as $kid) {
-			$pairs = array_merge($pairs, $this->namePairs(doc: $doc, node: $kid . ' 0 R', depth: $depth + 1));
+			$pairs = array_merge($pairs, $this->leafPairs(dict: $dict));
+			$kids  = array_map(static fn (int $kid): array => [$kid . ' 0 R', $depth + 1], $this->references(value: ($dict['Kids'] ?? null)));
+			array_unshift($pending, ...$kids);
 		}
 
 		return $pairs;
-
 	}//end namePairs()
 
 	/**

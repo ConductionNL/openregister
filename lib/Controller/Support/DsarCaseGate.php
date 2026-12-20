@@ -22,8 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
-use OCA\OpenRegister\Service\Gdpr\Case\CaseAccessControlInterface;
-use OCA\OpenRegister\Service\Gdpr\Case\CaseObjectAccessorInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IUserSession;
@@ -37,17 +35,14 @@ final class DsarCaseGate {
 	/**
 	 * Build the gate.
 	 *
-	 * @param CaseObjectAccessorInterface $accessor      Loads a case under the caller's object RBAC.
-	 * @param CaseAccessControlInterface  $accessControl The case-level access check.
-	 * @param IUserSession                $userSession   The caller's session.
+	 * @param DsarCaseCases $cases       The case accessor (object RBAC) and the case-level access check.
+	 * @param IUserSession  $userSession The caller's session.
 	 */
 	public function __construct(
-		private readonly CaseObjectAccessorInterface $accessor,
-		private readonly CaseAccessControlInterface $accessControl,
+		private readonly DsarCaseCases $cases,
 		private readonly IUserSession $userSession,
 	) {
 	}//end __construct()
-
 	/**
 	 * The 404 for a case that is absent or that the caller may not see — indistinguishable (no oracle).
 	 *
@@ -121,8 +116,8 @@ final class DsarCaseGate {
 	 * @return JSONResponse|null The 404, or null when the caller may download.
 	 */
 	private function downloadScopeRefusal(string $caseUuid): ?JSONResponse {
-		$case = $this->accessor->load(caseUuid: $caseUuid);
-		if ($case === null || $this->accessControl->mayAct(case: $case->getObject()) === false) {
+		$case = $this->cases->accessor->load(caseUuid: $caseUuid);
+		if ($case === null || $this->cases->accessControl->mayAct(case: $case->getObject()) === false) {
 			return $this->notFoundOrDenied();
 		}
 
@@ -137,13 +132,13 @@ final class DsarCaseGate {
 	 * @return JSONResponse|null The 404 for an absent or unseen case, the 403 for one the caller may see but not act on, or null.
 	 */
 	private function caseAccessRefusal(string $caseUuid): ?JSONResponse {
-		$case = $this->accessor->load(caseUuid: $caseUuid);
+		$case = $this->cases->accessor->load(caseUuid: $caseUuid);
 		if ($case === null) {
 			// Absent OR object-RBAC-denied — indistinguishable (no oracle).
 			return $this->notFoundOrDenied();
 		}
 
-		if ($this->accessControl->mayAct(case: $case->getObject()) === false) {
+		if ($this->cases->accessControl->mayAct(case: $case->getObject()) === false) {
 			return new JSONResponse(
 				data: ['error' => 'You are not authorised to act on this case.'],
 				statusCode: Http::STATUS_FORBIDDEN

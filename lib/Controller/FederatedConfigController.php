@@ -120,7 +120,7 @@ class FederatedConfigController extends Controller {
 		$this->service = $services->service;
 		$this->access = $services->access;
 		$this->config = $services->config;
-		$this->trust = new TrustConfigChange(auditTrail: $services->auditTrail, logger: $services->session->logger);
+		$this->trust = new TrustConfigChange(session: $services->session, auditTrail: $services->auditTrail);
 
 		$this->session = $services->session;
 		$this->userSession = $services->session->userSession;
@@ -208,15 +208,13 @@ class FederatedConfigController extends Controller {
 			return $this->refusedInstall();
 		}
 
-		$type = trim((string)$this->request->getParam('type', ''));
-		$repo = trim((string)$this->request->getParam('repo', ''));
-		$path = trim((string)$this->request->getParam('path', ''));
-		$invalid = (new FederatedInstallInput())->error(type: $type, repo: $repo, path: $path);
+		$input   = new FederatedInstallInput(request: $this->request);
+		$invalid = $input->error();
 		if ($invalid !== null) {
 			return $invalid;
 		}
 
-		return $this->installFrom(type: $type, repo: $repo, path: $path);
+		return $this->installFrom(type: $input->type, repo: $input->repo, path: $input->path);
 	}//end install()
 
 	/**
@@ -264,7 +262,7 @@ class FederatedConfigController extends Controller {
 		try {
 			$result = $this->service->install(typeId: $type, bundle: $bundle, source: $source);
 		} catch (Throwable $e) {
-			return (new FederatedInstallInput())->failure(error: $e);
+			return (new FederatedEngineFailure())->installAnswer(error: $e);
 		}
 
 		return new JSONResponse($result);
@@ -447,7 +445,7 @@ class FederatedConfigController extends Controller {
 	 */
 	private function recordTrustChange(array $before): array {
 		$after = $this->service->getTrustConfig();
-		$this->trust->record(before: $before, after: $after, actor: $this->actor());
+		$this->trust->record(before: $before, after: $after);
 
 		return $after;
 	}//end recordTrustChange()

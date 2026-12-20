@@ -50,15 +50,27 @@ final class IsoDurationValue {
 	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md#scenario-non-iso-8601-retention-default-is-rejected
 	 */
 	public function accepts(mixed $value): bool {
-		if (is_string($value) === false || $value === '') {
-			return false;
+		if (is_string($value) === true && $value !== '') {
+			return $this->parses(duration: $value);
 		}
 
+		return false;
+	}//end accepts()
+
+	/**
+	 * Whether DateInterval reads a non-empty string as a duration.
+	 *
+	 * @param string $duration The candidate duration.
+	 *
+	 * @return bool True when it parses.
+	 */
+	private function parses(string $duration): bool {
 		try {
-			new DateInterval($value);
-			return true;
+			new DateInterval($duration);
 		} catch (Exception $unused) {
 			return false;
 		}
-	}//end accepts()
+
+		return true;
+	}//end parses()
 }//end class

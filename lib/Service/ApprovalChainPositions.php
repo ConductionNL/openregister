@@ -36,19 +36,28 @@ use OCA\OpenRegister\Service\Task\ApprovalPositionForm;
  */
 final class ApprovalChainPositions {
 	/**
+	 * Build the compiler for one schema's chain.
+	 *
+	 * @param int $schemaId The owning schema id, the subject of a position's form.
+	 */
+	public function __construct(
+		private readonly int $schemaId,
+	) {
+	}//end __construct()
+
+	/**
 	 * One ordered position per usable `approvers` entry.
 	 *
 	 * @param array<int, mixed> $approvers The declared approver tiers.
-	 * @param int               $schemaId  The owning schema id, the subject of a position's form.
 	 *
 	 * @return array<int, array<string, mixed>> The ordered positions.
 	 *
 	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
 	 */
-	public function compile(array $approvers, int $schemaId): array {
+	public function compile(array $approvers): array {
 		$positions = [];
 		foreach ($approvers as $tier) {
-			$position = $this->position(tier: $tier, order: (count($positions) + 1), schemaId: $schemaId);
+			$position = $this->position(tier: $tier, order: (count($positions) + 1));
 			if ($position !== null) {
 				$positions[] = $position;
 			}
@@ -60,13 +69,12 @@ final class ApprovalChainPositions {
 	/**
 	 * One position from a declared approver tier.
 	 *
-	 * @param mixed $tier     The declared tier.
-	 * @param int   $order    The position's place in the chain.
-	 * @param int   $schemaId The owning schema id, the subject of a position's form.
+	 * @param mixed $tier  The declared tier.
+	 * @param int   $order The position's place in the chain.
 	 *
 	 * @return array<string, mixed>|null The position, or null when the tier is not an array or names no role.
 	 */
-	private function position(mixed $tier, int $order, int $schemaId): ?array {
+	private function position(mixed $tier, int $order): ?array {
 		if (is_array($tier) === false) {
 			return null;
 		}
@@ -76,19 +84,26 @@ final class ApprovalChainPositions {
 			return null;
 		}
 
-		$position = [
-			'order' => $order,
-			'role' => $role,
-		];
+		$position = $this->withCarriedFields(position: ['order' => $order, 'role' => $role], tier: $tier);
+		return $this->withForm(position: $position, tier: $tier);
+	}//end position()
 
-		$position = $this->withCarriedFields(position: $position, tier: $tier);
-		$form     = ApprovalPositionForm::record(declared: ($tier['form'] ?? null), schemaId: $schemaId);
+	/**
+	 * Add the form the tier declares for its task, when it declares one.
+	 *
+	 * @param array<string, mixed> $position The position.
+	 * @param array<string, mixed> $tier     The declared tier.
+	 *
+	 * @return array<string, mixed> The position.
+	 */
+	private function withForm(array $position, array $tier): array {
+		$form = ApprovalPositionForm::record(declared: ($tier['form'] ?? null), schemaId: $this->schemaId);
 		if ($form !== null) {
 			$position['form'] = $form;
 		}
 
 		return $position;
-	}//end position()
+	}//end withForm()
 
 	/**
 	 * Carry the tier's threshold and status fields onto its position, when declared.
