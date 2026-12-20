@@ -28,6 +28,7 @@ tried and why it failed.
 - **WHEN** a user who is the assignee of one case lists cases
 - **THEN** the list holds that case only, and a find on any other case is refused
 - @e2e tests/e2e/api-direct/object-access-contract.spec.ts — the assignee reads on the single read and in the list
+- @e2e exclude the api-direct spec above is not run in CI; the same contract is asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Rbac\ObjectAccessContractTest::testAnAssigneeListsAndFindsTheirCaseAndNoOther
 
 #### Scenario: a member of the assignees array is admitted on both layers
 

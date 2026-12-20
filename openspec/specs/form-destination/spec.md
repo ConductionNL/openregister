@@ -482,6 +482,7 @@ A refusal SHALL change nothing and SHALL answer `{ message, reason, findings }` 
 - **GIVEN** a draft the caller may not read, and an id that does not exist
 - **WHEN** the caller activates either
 - **THEN** both answer 404 with `reason` `not-found`
+- @e2e exclude an HTTP contract (404) with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\ObjectDraftControllerTest::testWhatTheCallerMayNotReadAnswers404
 
 #### Scenario: The register of another organisation does not hide the owner's draft
 @e2e exclude unit; ObjectDraftControllerTest covers the lookup with mappers that answer as the real ones do, the Newman collection openregister-draft-activation runs after openregister-crud has switched multitenancy on
