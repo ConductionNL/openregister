@@ -39,3 +39,4 @@
 2026-12-20T02:39:58Z rn-2 start
 2026-12-20T02:59:13Z rn-2 end app-learniq green:yes(per rn-1/dd-8) scenarios:covered 368->360 perf:0 sig:0
 - 2026-12-20T02:59:13Z rn-2 run-end 22m reason:other: remaining learniq scenarios need a Playwright stack or are spec drift, I did not build the stack in the time left lanes:app-learniq
+2026-12-20T03:39:58Z rn-2 start
