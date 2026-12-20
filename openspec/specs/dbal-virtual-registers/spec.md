@@ -205,6 +205,7 @@ timeout and the provider's row cap.
 - **GIVEN** the same administrator
 - **WHEN** a schema is saved with `query: "WITH x AS (UPDATE permit SET status = 'x' RETURNING *) SELECT * FROM x"`
 - **THEN** the save is refused with a message naming `UPDATE`
+- @e2e exclude no external database exists in the Playwright e2e stack, and the refusal is the schema save's configuration check; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\Schema\ObjectSourceQueryGuardOnSaveTest::testAnUpdateInsideACteRefusesTheSaveNamingUpdate
 
 ### Requirement: An administrator can preview a query before saving it
 
