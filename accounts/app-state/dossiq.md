@@ -410,7 +410,6 @@
 - Next PHP candidates (3+ params or complex, not in #10120): CaseDeadlineMirror::followInstance/followIncoming/write, CaseTypeListColumns::setShown (3 params), RepointFieldInspectionTemplates::repointAll (3 params), PortalStarts::action, DisclosureSources::ask, StatusTypeUniqueNameListener::inspect, ApplicantTermNoteListener::translations, ExternalInspectionRunController::assign, TermijnController::create, FileRestrictionAdmitListener::handle (needs a typed event first), DocumentJoinHomingListener::homeRecordWithNewFile. Check open PRs' files first (gh api pulls/<n>/files).
 
 ## cov claims
-- 2026-12-20T23:42Z dd-2 cov-dossiq-n-z: n-z uncovered siblings and @spec-anchored requirements (method of cov-dossiq-a-m 23:41Z note)
 - 2026-12-20T21:05Z cb-5 cov-dossiq-a-m: starting (specs to be listed)
 - 2026-12-20T19:35Z cc-8 cov-dossiq-a-m: case-search-via-or-unified-search, case-page, dossiq-app-scaffold, dossiq-sociaal-domein-wmo, besluitvorming-workflow
 
@@ -528,3 +527,8 @@
 - TRAP: scenarios of case-type-seed-data reported by gate-19 (retired case type, adoption undone, ...) are not in openspec/specs/case-type-seed-data/spec.md (they come from an open change); do not link them there.
 - Left (checked, test proves only part): case-access-control 'OpenRegister unavailable denies', ConflictOfInterest 'BSN never logged', berichtenbox mock/no-adapter scenarios (code falls back to the mock: spec and code disagree), case-type-publish-validation 'Publish blocked - no status types' (test says publish ALLOWS no status types: spec and code disagree), my-work paused term (asserts deadline, not days).
 - Next: the remaining ~2770 need Playwright/Newman or new PHPUnit tests; cheap linking in a-m is about exhausted.
+
+## 2026-12-20T23:42:50Z dd-2 (opus), cov-dossiq-n-z
+- 11 n-z scenarios linked on the SAME PR dossiq#10141 (one PR per repo per run; head 9c1072a4, now 149 links, retitled). n-z uncovered 1157 -> 1146; all cited tests green.
+- Done: people-on-the-case (seats kept, leaver preview, Awb second seat), nav-dedup full menu, pipelinq indicator refusal, portal-contribution (outcome, inbox case reference, public appointment, joint filing set), process-mining refusal sentence, related-case 'Subject already taken'.
+- Next owner: run the n-z candidate script (siblings of `covered by` requirements + `@spec ...#requirement-` anchored tests): 161 requirement groups were listed, roughly a third reviewed (nav..roles-decisions). Not yet looked at: s..z specs.
