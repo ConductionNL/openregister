@@ -5108,6 +5108,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/ConfigDeploymentControllerServices[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/ConfigPublishParams[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/ConfigPublishRequest[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ConfigurationAction[.]php$'
@@ -5141,6 +5143,10 @@ deptrac:
           value: 'lib/Controller/Support/ExportProfilesControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/FederatedConfigControllerServices[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/FederatedEngineFailure[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/FederatedInstallInput[.]php$'
         - type: directory
           value: 'lib/Controller/Support/GitHubIssueDraft[.]php$'
         - type: directory
@@ -5201,6 +5207,8 @@ deptrac:
           value: 'lib/Controller/Support/TranslationSearchRequest[.]php$'
         - type: directory
           value: 'lib/Controller/Support/TranslationSlot[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/TrustConfigChange[.]php$'
         - type: directory
           value: 'lib/Controller/Support/UserSettingsControllerServices[.]php$'
         - type: directory

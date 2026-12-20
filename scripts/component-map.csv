@@ -5331,6 +5331,10 @@ Controller/Support/SelectielijstControllerServices.php,,Controller,,,,,Complianc
 Db/Support/ConfigServices.php,,Db,,,,,Core
 Notifications/Service/ObjectPresenceTracker.php,,Notifications,,,,,Notifications
 Controller/Support/ConfigPublishRequest.php,,Controller,,,,,Configuration
+Controller/Support/TrustConfigChange.php,,Controller,,,,,Configuration
+Controller/Support/FederatedInstallInput.php,,Controller,,,,,Configuration
+Controller/Support/FederatedEngineFailure.php,,Controller,,,,,Configuration
+Controller/Support/ConfigPublishParams.php,,Controller,,,,,Configuration
 Controller/Support/ConfigurationImport.php,,Controller,,,,,Configuration
 Controller/Support/ExportProfilesControllerServices.php,,Controller,,,,,Configuration
 Controller/Support/FederatedConfigControllerServices.php,,Controller,,,,,Configuration
