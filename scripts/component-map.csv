@@ -4144,6 +4144,8 @@ Command/MigrateStorageRun.php,,Command,,,,,Configuration
 Command/PlannedSchemaSplit.php,,Command,,,,,Configuration
 Command/PruneRetiredSchemasPass.php,,Command,,,,,Core
 Command/PruneRetiredSchemasRun.php,,Command,,,,,Core
+Command/RetiredSchemaTeardownLines.php,,Command,,,,,Core
+Command/RetiredSchemaRegisterLinks.php,,Command,,,,,Core
 Command/PurgeCandidate.php,,Command,,,,,Core
 Command/PurgeRun.php,,Command,,,,,Core
 Command/RegisterRepairOptions.php,,Command,,,,,Core

@@ -19,13 +19,24 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Command;
 
-use OCA\OpenRegister\Command\PruneRetiredSchemasCommand;
+use OCA\OpenRegister\Command\RetiredSchemaRegisterLinks;
+use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Locks unlinkSchemaId(): every stored form of an id goes, everything else stays.
  */
+#[\PHPUnit\Framework\Attributes\CoversClass(RetiredSchemaRegisterLinks::class)]
 class PruneRetiredSchemasCommandTest extends TestCase {
+
+	/**
+	 * The links object under test; unlinking reads no register, so the catalog is a bare mock.
+	 *
+	 * @return RetiredSchemaRegisterLinks
+	 */
+	private function links(): RetiredSchemaRegisterLinks {
+		return new RetiredSchemaRegisterLinks(catalog: $this->createMock(SchemaCatalogInterface::class));
+	}//end links()
 
 	/**
 	 * The plain integer form is removed.
@@ -35,7 +46,7 @@ class PruneRetiredSchemasCommandTest extends TestCase {
 	public function testRemovesTheIntegerForm(): void {
 		$this->assertSame(
 			[159, 161],
-			PruneRetiredSchemasCommand::unlinkSchemaId(schemaRefs: [74, 159, 161], schemaId: 74)
+			$this->links()->unlinkSchemaId(schemaRefs: [74, 159, 161], schemaId: 74)
 		);
 
 	}//end testRemovesTheIntegerForm()
@@ -51,7 +62,7 @@ class PruneRetiredSchemasCommandTest extends TestCase {
 	public function testRemovesTheStringForm(): void {
 		$this->assertSame(
 			['159', 161],
-			PruneRetiredSchemasCommand::unlinkSchemaId(schemaRefs: ['74', '159', 161], schemaId: 74)
+			$this->links()->unlinkSchemaId(schemaRefs: ['74', '159', 161], schemaId: 74)
 		);
 
 	}//end testRemovesTheStringForm()
@@ -64,7 +75,7 @@ class PruneRetiredSchemasCommandTest extends TestCase {
 	public function testRemovesBothFormsAtOnce(): void {
 		$this->assertSame(
 			[159],
-			PruneRetiredSchemasCommand::unlinkSchemaId(schemaRefs: [74, '74', 159], schemaId: 74)
+			$this->links()->unlinkSchemaId(schemaRefs: [74, '74', 159], schemaId: 74)
 		);
 
 	}//end testRemovesBothFormsAtOnce()
@@ -77,7 +88,7 @@ class PruneRetiredSchemasCommandTest extends TestCase {
 	public function testKeepsIdsThatOnlyLookSimilar(): void {
 		$this->assertSame(
 			[7, 740, '7400'],
-			PruneRetiredSchemasCommand::unlinkSchemaId(schemaRefs: [7, 740, '7400', 74], schemaId: 74)
+			$this->links()->unlinkSchemaId(schemaRefs: [7, 740, '7400', 74], schemaId: 74)
 		);
 
 	}//end testKeepsIdsThatOnlyLookSimilar()
@@ -91,7 +102,7 @@ class PruneRetiredSchemasCommandTest extends TestCase {
 	public function testKeepsNonNumericEntries(): void {
 		$this->assertSame(
 			['some-slug', 159],
-			PruneRetiredSchemasCommand::unlinkSchemaId(schemaRefs: ['some-slug', 74, 159], schemaId: 74)
+			$this->links()->unlinkSchemaId(schemaRefs: ['some-slug', 74, 159], schemaId: 74)
 		);
 
 	}//end testKeepsNonNumericEntries()
@@ -104,7 +115,7 @@ class PruneRetiredSchemasCommandTest extends TestCase {
 	public function testUnreferencedListIsUnchanged(): void {
 		$this->assertSame(
 			[159, 161],
-			PruneRetiredSchemasCommand::unlinkSchemaId(schemaRefs: [159, 161], schemaId: 74)
+			$this->links()->unlinkSchemaId(schemaRefs: [159, 161], schemaId: 74)
 		);
 
 	}//end testUnreferencedListIsUnchanged()
@@ -117,7 +128,7 @@ class PruneRetiredSchemasCommandTest extends TestCase {
 	public function testEmptyListStaysEmpty(): void {
 		$this->assertSame(
 			[],
-			PruneRetiredSchemasCommand::unlinkSchemaId(schemaRefs: [], schemaId: 74)
+			$this->links()->unlinkSchemaId(schemaRefs: [], schemaId: 74)
 		);
 
 	}//end testEmptyListStaysEmpty()
@@ -132,7 +143,7 @@ class PruneRetiredSchemasCommandTest extends TestCase {
 	public function testKeepsEntriesThatAreNeitherIntNorString(): void {
 		$this->assertSame(
 			[null, ['id' => 74], 74.0],
-			PruneRetiredSchemasCommand::unlinkSchemaId(schemaRefs: [null, ['id' => 74], 74.0, 74], schemaId: 74)
+			$this->links()->unlinkSchemaId(schemaRefs: [null, ['id' => 74], 74.0, 74], schemaId: 74)
 		);
 
 	}//end testKeepsEntriesThatAreNeitherIntNorString()

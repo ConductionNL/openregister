@@ -30,6 +30,8 @@ use Symfony\Component\Console\Input\InputOption;
  * The command's name, description, help, arguments and options.
  *
  * @covers \OCA\OpenRegister\Command\PruneRetiredSchemasCommand
+ * @covers \OCA\OpenRegister\Command\RetiredSchemaRegisterLinks
+ * @covers \OCA\OpenRegister\Command\RetiredSchemaTeardownLines
  * @uses \OCA\OpenRegister\Service\SchemaTeardownOverride
  * @uses \OCA\OpenRegister\Service\TableDeletionOptions
  */
