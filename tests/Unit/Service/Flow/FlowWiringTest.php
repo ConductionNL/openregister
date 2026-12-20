@@ -524,6 +524,7 @@ final class FlowWiringTest extends TestCase {
 				ObjectQuotaInterface::class                => ObjectQuotaService::class,
 				PartyParentInterface::class                => PartyParent::class,
 				LifecycleStatesKeeperInterface::class      => LifecycleStatesKeeper::class,
+				\OCA\OpenRegister\Kernel\Contracts\Core\LifecycleStatesQueryInterface::class => LifecycleStatesKeeper::class,
 				UnreadCountsInterface::class               => UnreadCountCalculator::class,
 				SaveBoundaryInterface::class               => AutoTransitionPass::class,
 				ElevationAttributionInterface::class       => ObjectActionElevationAttribution::class,
