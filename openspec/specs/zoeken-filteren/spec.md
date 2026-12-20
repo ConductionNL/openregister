@@ -342,17 +342,20 @@ The system MUST support sorting by one or more fields via the `_order` parameter
 - **GIVEN** schema `meldingen` with property `aanmaakdatum`
 - **WHEN** the user requests `?_order={"aanmaakdatum":"DESC"}`
 - **THEN** `MagicSearchHandler.applySorting()` MUST add `ORDER BY t.aanmaakdatum DESC`
+- @e2e exclude query building with no screen of its own; asserted by phpunit:Db\MagicSearchHandlerOrderFormsTest::testASingleFieldSortsOnItsColumn
 
 #### Scenario: Multi-field sort
 - **GIVEN** schema `meldingen` with properties `status` and `aanmaakdatum`
 - **WHEN** the user requests `?_order={"status":"ASC","aanmaakdatum":"DESC"}`
 - **THEN** the system MUST add `ORDER BY t.status ASC, t.aanmaakdatum DESC`
 - **AND** sorting MUST be applied BEFORE pagination so the query optimizer can use indexes
+- @e2e exclude query building with no screen of its own; asserted by phpunit:Db\MagicSearchHandlerOrderFormsTest::testSeveralFieldsSortInTheGivenSequence
 
 #### Scenario: Sort by metadata field using @self prefix
 - **GIVEN** objects with `_created` and `_updated` metadata timestamps
 - **WHEN** the user requests `?_order={"@self.created":"DESC"}`
 - **THEN** `applySorting()` MUST translate `@self.created` to `t._created` and add `ORDER BY t._created DESC`
+- @e2e exclude query building with no screen of its own; asserted by phpunit:Db\MagicSearchHandlerOrderFormsTest::testASelfPrefixedFieldSortsOnTheMetadataColumn
 
 #### Scenario: Sort by relevance in fuzzy search
 - **GIVEN** a search with `?_search=overlast&_fuzzy=true&_order={"_relevance":"DESC"}`
@@ -373,6 +376,7 @@ The `?ordering=-aanmaakdatum` form this scenario used to describe is NOT support
 - **THEN** the search MUST order on those fields, ascending unless the direction is `desc` in any case
 - **AND** an entry that names no field MUST be left out, not end in an error
 - **AND** a field that may not be sorted on MUST be refused in every form
+- @e2e exclude query-parameter forms with no screen of their own; asserted by phpunit:Db\MagicSearchHandlerOrderFormsTest::testEveryFormAgreesSkipsBlanksAndRefusesTheSameField
 It was only ever implemented in `SearchQueryHandler::cleanQuery()`, which no
 production code called; over HTTP `ordering` is read as a filter on a property no
 schema declares, which adds `1 = 0` and returns **zero rows**. Measured on a live
@@ -415,6 +419,7 @@ The system MUST support persisting search queries as `SearchTrail` entities for 
 - **AND** a user searches for `overlast` with filters `status=in_behandeling&wijk=centrum`
 - **WHEN** `SearchQueryHandler.logSearchTrail()` is called after search execution
 - **THEN** a `SearchTrail` entity MUST be created with `searchTerm: 'overlast'`, `queryParameters: { status: 'in_behandeling', wijk: 'centrum' }`, `resultCount`, `totalResults`, `responseTime`, and user/session metadata
+- @e2e exclude a stored analytics row with no screen of its own; asserted by phpunit:Db\SearchTrailMapperMigratedTest::testCreateSearchTrailRecordsQueryRequestAndUser
 
 #### Scenario: Search trail includes context metadata
 - **GIVEN** a search is performed against register ID 1, schema ID 2
@@ -430,6 +435,7 @@ The system MUST support persisting search queries as `SearchTrail` entities for 
 - **GIVEN** `searchTrailsEnabled = false` in retention settings
 - **WHEN** a search is performed
 - **THEN** `logSearchTrail()` MUST skip trail creation entirely without error
+- @e2e exclude a settings switch with no screen of its own; asserted by phpunit:Service\Object\SearchQueryHandlerRecordingModeTest::testSwitchedOffTrailsRecordNothing
 
 ### Requirement: Nextcloud Unified Search integration
 The system MUST integrate with Nextcloud's global search bar via `IFilteringProvider`. The `ObjectsProvider` MUST appear as a search provider in NC's unified search, returning register objects as `SearchResultEntry` items with proper titles, descriptions, and deep-linked URLs.
