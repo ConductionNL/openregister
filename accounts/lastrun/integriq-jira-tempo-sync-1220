@@ -1,1 +1,1 @@
-2026-12-20T17:51:26Z cx-8 #4937 gate-122 ratchet 142->71 (15 refactor commits, head 4180d53, draft), tests green, fuzz-checked
+2026-12-20T18:43:59Z dd-8 #4937 gate-122 ratchet 71->0 (13 refactor commits, head 3c1a4ea, draft), full tests/Unit green
