@@ -1,1 +1,1 @@
-2026-12-20T11:01:36Z rc-5 check only: main green, no conflicts, remaining work needs Playwright stack or spec decisions
+2026-12-20T12:04:33Z dd-3 app-thematiq: main green; thematiq#3650 (6 browser scenarios, live stack, mutation-checked)
