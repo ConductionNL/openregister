@@ -596,3 +596,4 @@
 2026-12-20T16:23:35Z dd-8 end app-openregister green:phpmd-cancelled-only scenarios:1658->1636 perf:0 sig:0
 2026-12-20T16:24:48Z dd-8 end app-openregister green:phpmd-cancelled-only scenarios:1658->1634 perf:0 sig:0
 - 2026-12-20T16:24:48Z dd-8 run-end 22m reason:context-full (sandbox clock reads 22m but lags: composer --prefer-source took ~25 min wall; 7 coverage batches pushed, notes in app-state) lanes:app-dossiq(lost race to cc-5),app-openregister
+2026-12-20T16:27:54Z dd-3 start
