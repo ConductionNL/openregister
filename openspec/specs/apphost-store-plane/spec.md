@@ -46,6 +46,7 @@ the generic service.
 - **AND** both segments MUST be `rawurlencode`d
 
 ---
+- @e2e exclude the outbound store URL with no screen of its own; asserted by phpunit:AppHost\Service\GenericStoreServiceTest::testDescriptorDrivesTheRemoteUrl (openconnector/catalog_item reaches its own objects route), phpunit:AppHost\Service\GenericStoreServiceTest::testTheRemoteUrlIsTheObjectsRouteWithBothSegmentsEncoded (base + /index.php/apps/openregister/api/objects/<register>/<schema>, both rawurlencoded) and phpunit:AppHost\Service\GenericStoreServiceResolveEdgesTest::testABlankRegisterSettingFallsBackToTheDefaultRegister
 
 ### Requirement: An unconfigured store MUST make no network call
 

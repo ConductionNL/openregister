@@ -140,6 +140,7 @@ class SettingsChangeAuditorTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-settings-change-audit/specs/audit-trail-immutable/spec.md
+	 * @spec openspec/specs/apphost-settings-plane/spec.md#scenario-a-rotated-secret-is-recorded-but-not-readable
 	 */
 	public function testASecretIsMaskedAndStillRecorded(): void {
 		$this->auditor()->recordUpdate(
@@ -152,6 +153,7 @@ class SettingsChangeAuditorTest extends TestCase {
 		$this->assertCount(1, $this->written, 'the change is recorded');
 
 		$changed = $this->written[0]->getChanged();
+		$this->assertSame('apiToken', $changed['key'], 'the entry names the rotated key');
 		$this->assertSame(SettingsChangeAuditor::MASK, $changed['old']);
 		$this->assertSame(SettingsChangeAuditor::MASK, $changed['new']);
 		$this->assertTrue($changed['secret']);

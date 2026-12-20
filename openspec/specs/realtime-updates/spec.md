@@ -186,6 +186,7 @@ The SSE endpoint MUST send periodic heartbeat comments to detect stale connectio
 - **WHEN** the server attempts to write the next heartbeat or event
 - **THEN** the server MUST detect the broken connection via `connection_aborted()`
 - **AND** the server MUST terminate the SSE loop and release resources (PHP process, memory)
+- @e2e exclude a server-side loop property with no screen of its own; the one built SSE loop (GraphQLSubscriptionController::pollForEvents) checks connection_aborted() after each heartbeat and leaves the loop; asserted by phpunit:Notifications\Controller\GraphQLSubscriptionControllerTest::testSubscribeEmitsKeepAliveHeartbeats (with the client gone the stream ends after one poll: exactly two heartbeats)
 
 #### Scenario: Connection duration limit for PHP process management
 @e2e exclude a timing property (SSE loop closed after sse_max_duration, EventSource resumes via Last-Event-ID) not observable in a page; the /api/sse endpoint is not built yet (see Current Implementation Status)

@@ -23,6 +23,7 @@ Each register schema MUST automatically produce corresponding GraphQL types, que
 - **THEN** a GraphQL `ObjectType` named `Meldingen` (or its singularized PascalCase form) MUST be created via `getObjectType()`
 - **AND** property types MUST be mapped by `TypeMapperHandler.mapPropertyToGraphQLType()`: string -> `Type::string()`, integer -> `Type::int()`, number -> `Type::float()`, boolean -> `Type::boolean()`, datetime -> `DateTimeType` scalar
 - **AND** each type MUST include metadata fields: `_uuid` (UUID scalar), `_register` (Int), `_schema` (Int), `_created` (DateTime), `_updated` (DateTime), `_owner` (String)
+- @e2e exclude a generated GraphQL schema with no screen of its own; asserted by phpunit:Service\GraphQL\SchemaGeneratorGoldenTest::testGeneratedSchemaMatchesGolden (each schema becomes an object type carrying _uuid UUID, _register Int, _schema Int, _created DateTime, _updated DateTime and _owner String) and phpunit:Search\Service\GraphQL\TypeMappingGoldenTest::testMapping (string String, integer Int, number Float, boolean Boolean, date-time DateTime)
 
 #### Scenario: Generate queries for a schema
 @e2e exclude a PHP service call (SchemaGenerator::buildQueryFields single and list root query fields) with no screen of its own; asserted by PHPUnit

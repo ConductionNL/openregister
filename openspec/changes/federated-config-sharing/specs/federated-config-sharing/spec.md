@@ -15,6 +15,7 @@ objects and for app-specific storage alike.
 - **GIVEN** an app registers an `IShareableConfigType` on the event
 - **WHEN** the shareable-type catalogue is read
 - **THEN** the type appears with its topic and display metadata
+- @e2e exclude a type catalogue with no screen of its own; asserted by phpunit:Service\Config\ShareableConfigTypeRegistryLoadTest::testTypesAListenerRegistersThroughTheEventAreServed (a type registered on RegisterShareableConfigTypesEvent is served) and phpunit:Service\Config\FederatedConfigServiceTest::testTypesListsTheRegisteredTypes (the catalogue lists it with name and topic)
 
 #### Scenario: A non-OpenRegister-object type works
 

@@ -93,12 +93,13 @@ final class FlowServiceSharingTest extends TestCase {
 	/**
 	 * The service for one signed-in caller.
 	 *
-	 * @param string $uid     The caller.
-	 * @param bool   $isAdmin Whether they administer the instance.
+	 * @param string $uid          The caller.
+	 * @param bool   $isAdmin      Whether they administer the instance.
+	 * @param string $organisation The caller's active organisation.
 	 *
 	 * @return FlowService
 	 */
-	private function service(string $uid, bool $isAdmin = false): FlowService {
+	private function service(string $uid, bool $isAdmin = false, string $organisation = 'org-a'): FlowService {
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$session = $this->createMock(IUserSession::class);
@@ -114,17 +115,27 @@ final class FlowServiceSharingTest extends TestCase {
 			new FlowDefinitionStore($this->mapper, $this->createMock(FlowTriggerIndex::class)),
 			new FlowRunDispatch($this->createMock(FlowRunService::class), $this->createMock(FlowRunAdvancer::class), new FlowRunAuthorization(access: $access)),
 			new FlowDeletionSweep($this->createMock(FlowRunMapper::class), $this->createMock(FlowRunStepMapper::class), $this->createMock(FlowStateMapper::class)),
-			new FlowServicePlatform($session, $this->createMock(LoggerInterface::class), $this->organisation())
+			new FlowServicePlatform($session, $this->createMock(LoggerInterface::class), $this->organisation($organisation))
 		);
 	}//end service()
 
 	/**
-	 * A container whose organisation service names org-a as active.
+	 * A container whose organisation service names the given organisation as active.
+	 *
+	 * @param string $uuid The active organisation.
 	 *
 	 * @return ContainerInterface
 	 */
-	private function organisation(): ContainerInterface {
-		$organisations = new class {
+	private function organisation(string $uuid = 'org-a'): ContainerInterface {
+		$organisations = new class ($uuid) {
+
+			/**
+			 * Remember the active organisation.
+			 *
+			 * @param string $uuid The active organisation.
+			 */
+			public function __construct(private readonly string $uuid) {
+			}
 
 			/**
 			 * The active organisation.
@@ -132,7 +143,15 @@ final class FlowServiceSharingTest extends TestCase {
 			 * @return object
 			 */
 			public function getActiveOrganisation(): object {
-				return new class {
+				return new class ($this->uuid) {
+
+					/**
+					 * Remember the uuid.
+					 *
+					 * @param string $uuid The uuid.
+					 */
+					public function __construct(private readonly string $uuid) {
+					}
 
 					/**
 					 * The uuid.
@@ -140,7 +159,7 @@ final class FlowServiceSharingTest extends TestCase {
 					 * @return string
 					 */
 					public function getUuid(): string {
-						return 'org-a';
+						return $this->uuid;
 					}
 				};
 			}
@@ -167,6 +186,29 @@ final class FlowServiceSharingTest extends TestCase {
 		$this->expectException(DoesNotExistException::class);
 		$this->service(uid: 'dirk')->find('flow-1');
 	}//end testWhoFindsTheFlow()
+
+	/**
+	 * A share does not cross a tenant boundary: a recipient named in the share
+	 * list whose active organisation is another one neither finds nor runs it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md#scenario-a-share-cannot-cross-a-tenant-boundary
+	 */
+	public function testAShareCannotCrossATenantBoundary(): void {
+		// Control: the same recipient inside the flow's organisation finds it.
+		$this->assertSame('flow-1', $this->service(uid: 'carla')->find('flow-1')->getUuid());
+
+		try {
+			$this->service(uid: 'carla', organisation: 'org-b')->find('flow-1');
+			$this->fail('A recipient in another organisation found the flow.');
+		} catch (DoesNotExistException) {
+			// Not visible.
+		}
+
+		$this->expectException(DoesNotExistException::class);
+		$this->service(uid: 'carla', organisation: 'org-b')->run('flow-1');
+	}//end testAShareCannotCrossATenantBoundary()
 
 	/**
 	 * The list query carries the caller's viewer, and none for an administrator.

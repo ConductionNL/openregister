@@ -617,6 +617,30 @@ class GenericStoreServiceTest extends TestCase {
 	}//end testDescriptorDrivesTheRemoteUrl()
 
 	/**
+	 * The outbound URL is the configured base plus the objects route, with the
+	 * configured register and the descriptor's schema each rawurlencoded.
+	 *
+	 * @spec openspec/specs/apphost-store-plane/spec.md#scenario-two-apps-reach-two-different-remote-schemas
+	 *
+	 * @return void
+	 */
+	public function testTheRemoteUrlIsTheObjectsRouteWithBothSegmentsEncoded(): void {
+		$this->configure(url: 'https://93.184.216.34/', register: 'zaak register');
+		$url = null;
+		$this->stubResponse(body: json_encode(['results' => []]), url: $url);
+
+		$this->service()->search(
+			descriptor: $this->descriptor(appId: 'openconnector', schema: 'catalog item/x')
+		);
+
+		self::assertStringStartsWith(
+			'https://93.184.216.34/index.php/apps/openregister/api/objects/zaak%20register/catalog%20item%2Fx',
+			(string)$url
+		);
+
+	}//end testTheRemoteUrlIsTheObjectsRouteWithBothSegmentsEncoded()
+
+	/**
 	 * resolve() trusts the returned slug, not the filter — a registry that
 	 * ignores an unknown query param must not yield an arbitrary first row.
 	 *

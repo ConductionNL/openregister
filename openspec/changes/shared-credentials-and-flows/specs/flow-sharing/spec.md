@@ -40,6 +40,7 @@ the only tenant key and is evaluated independently of the share list
 
 - **WHEN** a user outside the flow's organisation is named in `sharedWith[]`
 - **THEN** the flow is neither visible nor runnable for that user
+- @e2e exclude tenant scoping with no screen of its own; asserted by phpunit:Service\Flow\FlowServiceSharingTest::testAShareCannotCrossATenantBoundary (a run-share recipient whose active organisation is another one gets no such flow on find and on run; the same recipient inside the organisation finds it)
 
 ### Requirement: The single-object and list access decisions agree
 
