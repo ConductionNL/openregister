@@ -634,3 +634,4 @@
 2026-12-20T17:50:02Z dd-1 end env-portal-match-1220 portaliq#4795 + shillinq#4069 READY, workspace-demo#358 draft (Facturen figure + seed D invoices)
 2026-12-20T17:56:10Z dd-7 start
 - 2026-12-20T17:56:45Z dd-1 run-end 44m reason:other: lane pass done (portaliq#4795 + shillinq#4069 READY, workspace-demo#358 draft; CI on #4795 head e371fc6 not started yet, shillinq 16 green/5 queued, no red); too little time left for another lane's setup lanes:env-portal-match-1220
+2026-12-20T18:00:53Z dd-4 end or-phpmd-coupling CouplingBetweenObjects: 296->288 (#16502)
