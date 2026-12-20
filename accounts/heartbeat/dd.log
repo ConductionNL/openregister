@@ -543,3 +543,4 @@
 2026-12-20T15:13:57Z dd-1 start
 2026-12-20T15:15:25Z dd-6 end widget-lines-1220 nextcloud-vue#3629 READY (lines); '…' + hex still open
 - 2026-12-20T15:15:25Z dd-6 run-end 26m reason:other: lane pass delivered, remaining ~10m too short to set up another app lane lanes:widget-lines-1220
+- 2026-12-20T15:15:39Z dd-6 run-end line above is wrong (time miscounted); run continues on widget-lines-1220
