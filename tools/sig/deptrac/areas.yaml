@@ -4660,6 +4660,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Interaction/ProcessingListRead[.]php$'
         - type: directory
+          value: 'lib/Service/Interaction/ProcessingReadRecorder[.]php$'
+        - type: directory
           value: 'lib/Service/Interaction/ReadHistoryService[.]php$'
         - type: directory
           value: 'lib/Service/Interaction/SubResourceWindow[.]php$'
