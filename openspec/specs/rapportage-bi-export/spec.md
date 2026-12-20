@@ -274,6 +274,7 @@ All reporting operations MUST enforce the same RBAC rules as the standard object
 - **WHEN** admin generates a detailed report
 - **THEN** `@self.*` metadata columns (created, updated, owner, organisation, locked, deleted) MUST be available
 - **AND** non-admin users MUST NOT see these columns in reports (per `ExportService::getHeaders()` admin check)
+- @e2e exclude covered by tests/Unit/Service/ExportServiceTest.php::testExportToExcelAddsMetadataColumnsForAdmin (phpunit; an admin's export carries @self.created, updated, owner, organisation, locked and deleted) and tests/Unit/Service/ExportServiceTest.php::testExportToExcelNoMetadataForNonAdmin (phpunit)
 
 ### Requirement: The system MUST support report caching for performance
 Aggregation query results and generated report files MUST be cached to avoid redundant computation. Cache invalidation MUST occur when objects in the aggregated register-schema pair are created, updated, or deleted. The caching layer SHALL use the same APCu/Redis infrastructure already used by `FacetCacheHandler` and `SchemaCacheHandler`.
