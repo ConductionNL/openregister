@@ -50,6 +50,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Rbac\ViewShareResolver
  * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach
  * @uses \OCA\OpenRegister\Service\Rbac\ViewerReachResolver
+ * @uses \OCA\OpenRegister\Service\Rbac\AlertRecipientReach
  * @uses \OCA\OpenRegister\Service\View\ViewAlert
  * @uses \OCA\OpenRegister\Search\Controller\Support\ViewsControllerServices
  * @uses \OCA\OpenRegister\Search\Db\ViewFormatting
