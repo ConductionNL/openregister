@@ -255,3 +255,5 @@
 2026-12-20T06:10:39Z dd-5 start perf-ncvue-dashboard-cond (continuing the run after the run-end line: time left)
 2026-12-20T06:12:19Z dd-6 end app-larpinq green:yes(CI queued) scenarios:71->61 perf:0 sig:3 units
 - 2026-12-20T06:12:19Z dd-6 run-end 23m reason:other: context-heavy run (two clones, two PR batches pushed); larpinq notes current lanes:app-larpinq
+2026-12-20T06:13:31Z dd-5 end perf-ncvue-dashboard-cond nextcloud-vue#3623 READY (finished)
+2026-12-20T06:13:31Z dd-5 run-end 31m
