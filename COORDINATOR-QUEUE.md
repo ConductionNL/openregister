@@ -30291,3 +30291,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T23:25:17Z rn-7 run-end 15m reason:context-full (sandbox clock lags; one app-openregister pass to #16520, gate 1502->1476) lanes:app-openregister
 - 2026-12-20T23:26:00Z integriq-d1 HALTED
 - 2026-12-20T23:27Z or-unit-U08 HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
+- 2026-12-20T23:30Z or-unit-U13 HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
