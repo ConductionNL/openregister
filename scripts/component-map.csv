@@ -2405,6 +2405,7 @@ Service/DeckRowMapper.php,47,Service,Integrations,Integrations/Service/DeckRowMa
 Service/DeepLinkRegistryService.php,186,Service,Integrations,Integrations/Service/DeepLinkRegistryService.php,0,134,Integrations
 Service/Deferral/DeferredEntryObjectResolver.php,55,Service,Flows,Flows/Service/Deferral/DeferredEntryObjectResolver.php,0,363,Core
 Service/Deferral/DeferredListenerContext.php,50,Service,Flows,Flows/Service/Deferral/DeferredListenerContext.php,73,391,Core
+Service/Deferral/DeferredEntryFitter.php,227,Service,Flows,Flows/Service/Deferral/DeferredEntryFitter.php,0,,Core
 Service/Deferral/ListenerDeferralService.php,206,Service,Flows,Flows/Service/Deferral/ListenerDeferralService.php,98,111,Core
 Service/Delegation/DelegationConsentService.php,120,Service,Access,Access/Service/Delegation/DelegationConsentService.php,0,,Core
 Service/Delegation/DelegationNotifier.php,69,Service,Access,Access/Service/Delegation/DelegationNotifier.php,0,,Core
@@ -2539,6 +2540,7 @@ Service/Export/ExportProfileValidator.php,67,Service,Configuration,Configuration
 Service/Export/ExportProfileWriter.php,184,Service,Configuration,Configuration/Service/Export/ExportProfileWriter.php,0,,Configuration
 Service/Export/ExportRefusedException.php,33,Service,Configuration,Configuration/Service/Export/ExportRefusedException.php,0,439,Configuration
 Service/Export/ExportRightService.php,98,Service,Configuration,Configuration/Service/Export/ExportRightService.php,0,282,Configuration
+Service/Export/ReadRowGrantHolder.php,168,Service,Configuration,Configuration/Service/Export/ReadRowGrantHolder.php,0,,Configuration
 Service/Export/ExportRunRecorder.php,147,Service,Configuration,Configuration/Service/Export/ExportRunRecorder.php,0,182,Configuration
 Service/Export/ExportValueRenderer.php,78,Service,Configuration,Configuration/Service/Export/ExportValueRenderer.php,0,,Configuration
 Service/Export/Odt/HtmlToOdt.php,103,Service,Configuration,Configuration/Service/Export/Odt/HtmlToOdt.php,0,,Configuration
@@ -3753,6 +3755,7 @@ Service/Task/TaskForm.php,36,Service,Work,Work/Service/Task/TaskForm.php,9,,Proc
 Service/Task/TaskFormCompletion.php,174,Service,Work,Work/Service/Task/TaskFormCompletion.php,3,,Processes
 Service/Task/TaskFormReader.php,228,Service,Work,Work/Service/Task/TaskFormReader.php,9,97,Processes
 Service/Task/TaskFormResolver.php,195,Service,Work,Work/Service/Task/TaskFormResolver.php,2,,Processes
+Service/Task/TaskStepDeclarationResolver.php,228,Service,Work,Work/Service/Task/TaskStepDeclarationResolver.php,0,,Processes
 Service/Task/TaskInboxService.php,203,Service,Work,Work/Service/Task/TaskInboxService.php,3,118,Processes
 Service/Task/TaskMetricsProvider.php,25,Service,Platform,Platform/Service/Task/TaskMetricsProvider.php,0,,Processes
 Service/Task/TaskPerformerResolver.php,121,Service,Work,Work/Service/Task/TaskPerformerResolver.php,0,,Processes

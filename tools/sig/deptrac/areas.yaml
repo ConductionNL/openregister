@@ -1582,6 +1582,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Deferral/DeferredChunkPacking[.]php$'
         - type: directory
+          value: 'lib/Service/Deferral/DeferredEntryFitter[.]php$'
+        - type: directory
           value: 'lib/Service/Deferral/DeferredEntryObjectResolver[.]php$'
         - type: directory
           value: 'lib/Service/Deferral/DeferredEntryStore[.]php$'
@@ -5471,6 +5473,8 @@ deptrac:
           value: 'lib/Service/Export/PublicExportResult[.]php$'
         - type: directory
           value: 'lib/Service/Export/PublicExportService[.]php$'
+        - type: directory
+          value: 'lib/Service/Export/ReadRowGrantHolder[.]php$'
         - type: directory
           value: 'lib/Service/Export/RecordPdfRows[.]php$'
         - type: directory
