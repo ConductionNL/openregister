@@ -136,6 +136,7 @@ Lets a consuming Nextcloud app expose a single OpenRegister (register, schema) p
 - **THEN** the schema's entry SHALL still appear in the list, because its class remains registered from app boot
 - **BUT WHEN** the admin selects that entry and searches, or pastes a matching object URL
 - **THEN** `search()` SHALL return zero results, and `matchReference()`/`resolveReference()` SHALL fail to match or resolve the URL, so the provider is functionally inert while still listed
+- @e2e exclude covered by tests/Unit/AppHost/Reference/AbstractSchemaReferenceProviderTest.php::testProviderRemainsDiscoverableWhileDisabled, tests/Unit/AppHost/Search/AbstractSchemaSearchProviderTest.php::testDisabledFlagReturnsEmptyCompletedResult and tests/Unit/AppHost/Reference/AbstractSchemaReferenceProviderTest.php::testDisabledFlagMakesProviderInert (phpunit)
 
 #### Scenario: Toggling the flag back on restores functionality without any redeployment
 - **GIVEN** a schema-scoped provider pair for a schema with `smartPickerEnabled = false`
