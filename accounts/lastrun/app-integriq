@@ -1,1 +1,1 @@
-2026-12-20T00:23:31Z dd-6 #4918 +61 scenarios (739->678) and 5 strengthened tests, #4926 breaker-metric warning fix to main; main green
+2026-12-20T01:11:20Z cx-3 integriq#4918 +31 commits, uncovered 678->612
