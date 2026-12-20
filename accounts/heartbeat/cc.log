@@ -1928,3 +1928,4 @@
 - 2026-12-20T16:01:04Z cc-1 run-end ~25m reason:other: remaining uncovered scenarios are DB/HTTP-bound or unbuilt (matcher exhausted per earlier notes); state-branch git operations were very slow lanes:app-openregister
 2026-12-20T16:00:38Z cc-8 end app-dossiq green:yes scenarios:untouched perf:0 sig:196 units (dossiq#10113)
 - 2026-12-20T16:00:38Z cc-8 run-end 36m reason:other: dossiq#10113 pushed and verified; the remaining free dossiq units are data tables or 3-param APIs whose callers sit in open PRs, and another app lane would not finish setup before the hour lanes:app-dossiq
+2026-12-20T16:02:55Z cc-5 start
