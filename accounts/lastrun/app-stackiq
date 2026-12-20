@@ -1,1 +1,1 @@
-2026-12-20T10:38:29Z cx-8 #2888 deelnames per-application dedup + merge dry-run actor (main, phpmd fixed); #2889 +5 scenarios (cov)
+2026-12-20T11:33:55Z cx-7 app-stackiq: main green, 22 PRs clean (local merge-tree, pulls API 503); #2889 +1 vitest (free-text responsible user); FINDING compliancy has no bewijs/bewijsReferentie
