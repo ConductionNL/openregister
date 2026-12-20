@@ -25622,3 +25622,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T02:34:47Z app-learniq (pool dd-8) NOTE MEMORY: a push refused by auto mode in cloud sessions (learniq, rc-1 00:39Z and rc-5 02:09Z) came from clones under /root; the same push from a clone in the session working directory /home/user/learniq (add_repo access=push) went through (learniq#3505 f2e67dd9).
 - 2026-12-20T02:35Z or-mod-builder B3 HALTED: no WORKER= in routine prompt; no lease held, no unpushed work [skip ci]
 - 2026-12-20T02:38:50Z widget-kit-6 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01WiZbyq8irhWJshoswGvLYM; no leases, nothing unpushed, no work done; routine still fires hourly, pause it)
+- 2026-12-20T02:39Z or-unit-U09 HALTED: no WORKER= in routine prompt (UNIT-LANE.md halt 13 Dec); no unpushed work, no leases held [skip ci]
