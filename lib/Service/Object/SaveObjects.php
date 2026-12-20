@@ -91,7 +91,6 @@ use OCP\IUser;
 use Symfony\Component\Uid\Uuid;
 use OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults;
-use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
 
 /**
  * Bulk object save orchestrator.
@@ -219,20 +218,12 @@ class SaveObjects {
 	private ?BulkObjectSlugs $bulkSlugs = null;
 
 	/**
-	 * The system-operation scope; null on an instance built without its constructor.
-	 *
-	 * @var SystemOperationContextInterface|null
-	 */
-	private ?SystemOperationContextInterface $systemScope = null;
-
-	/**
 	 * Constructor for SaveObjects handler
 	 *
 	 * @param BulkSaveStores    $stores    Reads the registers and schemas and writes the rows.
 	 * @param BulkSaveSession   $session   The user, organisation and groups the save runs for.
 	 * @param BulkSaveReporting $reporting Logs, dispatches the lifecycle events and records the audit trail.
 	 * @param BulkRowChecks     $checks    The per-row access, validation and rule checks.
-	 * @param SystemOperationContextInterface|null $systemScope The system-operation scope.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
@@ -241,10 +232,7 @@ class SaveObjects {
 		private readonly BulkSaveSession $session,
 		private readonly BulkSaveReporting $reporting,
 		private readonly BulkRowChecks $checks,
-		?SystemOperationContextInterface $systemScope = null,
 	) {
-		$this->systemScope = $systemScope;
-
 	}//end __construct()
 
 	/**
@@ -1623,7 +1611,7 @@ class SaveObjects {
 		$schema = $run->rowSchema;
 		// A system operation (cron, runAsSystem, the example-set installer) is trusted here as
 		// PermissionHandlerInterface::hasPermission trusts it for the object rule.
-		if (($this->systemScope ?? new SystemOperationContext())->isActive() === true) {
+		if ((new SystemOperationContext())->isActive() === true) {
 			return [$object, null];
 		}
 
@@ -2792,7 +2780,7 @@ class SaveObjects {
 	 */
 	private function persistChunkRows(BulkChunkRun $chunk, array $rows): void {
 		$db = $this->reporting->db;
-		if ($db === null || ($this->systemScope ?? new SystemOperationContext())->isActive() === false) {
+		if ($db === null || (new SystemOperationContext())->isActive() === false) {
 			$this->persistChunkRowsNow(chunk: $chunk, rows: $rows);
 			return;
 		}
@@ -3384,7 +3372,7 @@ class SaveObjects {
 	 * @return bool
 	 */
 	private function writesChunkAudit(bool $audit): bool {
-		$scope = ($this->systemScope ?? new SystemOperationContext());
+		$scope = (new SystemOperationContext());
 
 		return $this->reporting->auditTrailMapper !== null && ($audit === true || $scope->isActive() === true);
 	}//end writesChunkAudit()
@@ -3401,7 +3389,7 @@ class SaveObjects {
 	 */
 	private function dispatchesChunkEvents(bool $events): bool {
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-		$scope = ($this->systemScope ?? new SystemOperationContext());
+		$scope = (new SystemOperationContext());
 
 		return $events === true && $this->reporting->eventDispatcher !== null && $scope->isActive() === false;
 	}//end dispatchesChunkEvents()
@@ -3454,7 +3442,7 @@ class SaveObjects {
 					context: ['error' => $e->getMessage(), 'entries' => count($slice)]
 				);
 				// Inside a system operation the rows roll back with their audit rows.
-				if (($this->systemScope ?? new SystemOperationContext())->isActive() === true) {
+				if ((new SystemOperationContext())->isActive() === true) {
 					throw $e;
 				}
 			}

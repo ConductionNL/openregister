@@ -35,7 +35,6 @@ use OCA\OpenRegister\Support\OrderParameter;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
-use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
 
 /**
  * The one place a `_related` filter becomes SQL on a real query.
@@ -61,13 +60,6 @@ class RelatedRowQueryApplier {
 	public const OUTER_ALIAS = 't';
 
 	/**
-	 * The system-operation scope; null on an instance built without its constructor.
-	 *
-	 * @var SystemOperationContextInterface|null
-	 */
-	private ?SystemOperationContextInterface $systemScope = null;
-
-	/**
 	 * The parser, clause and lookups.
 	 *
 	 * @param RelatedRowLookups $lookups The schema lookup and the register/schema-to-table resolver.
@@ -75,17 +67,13 @@ class RelatedRowQueryApplier {
 	 * @param LoggerInterface   $logger  The logger.
 	 * @param RelatedRowAccess  $access  The access rules for the related rows (row predicate, property read
 	 *                                   rule, organisation boundary).
-	 * @param SystemOperationContextInterface|null $systemScope The system-operation scope.
 	 */
 	public function __construct(
 		private readonly RelatedRowLookups $lookups,
 		private readonly IDBConnection $db,
 		private readonly LoggerInterface $logger,
 		private readonly RelatedRowAccess $access,
-		?SystemOperationContextInterface $systemScope = null,
 	) {
-		$this->systemScope = $systemScope;
-
 	}//end __construct()
 
 	/**
@@ -165,7 +153,7 @@ class RelatedRowQueryApplier {
 	 */
 	private function readRulesApply(array $query, Schema $schema): bool {
 		return self::rbacOff(value: ($query['_rbac'] ?? true)) === false
-			&& ($this->systemScope ?? new SystemOperationContext())->isActive() === false
+			&& (new SystemOperationContext())->isActive() === false
 			&& (new PropertyAuthorization())->hasAny(properties: $schema->getProperties()) === true;
 	}//end readRulesApply()
 

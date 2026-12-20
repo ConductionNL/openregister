@@ -79,7 +79,6 @@ use Psr\Log\LoggerInterface;
 use Symfony\Component\Uid\Uuid;
 use Symfony\Component\Uid\UuidV4;
 use Throwable;
-use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
 
 /**
  * The AuditTrailMapper class handles audit trail operations and object reversions
@@ -206,26 +205,15 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	public const DEFERRED_READS_MAX = 100;
 
 	/**
-	 * The system-operation scope; null on an instance built without its constructor.
-	 *
-	 * @var SystemOperationContextInterface|null
-	 */
-	private ?SystemOperationContextInterface $systemScope = null;
-
-	/**
 	 * Constructor for the AuditTrailMapper
 	 *
 	 * @param IDBConnection $db The database connection
 	 * @param AuditTrailMapperServices $services DI container for lazy collaborator resolution, the logger, the user session and the request
-	 * @param SystemOperationContextInterface|null $systemScope The system-operation scope.
 	 */
 	public function __construct(
 		IDBConnection $db,
 		AuditTrailMapperServices $services,
-		?SystemOperationContextInterface $systemScope = null,
 	) {
-		$this->systemScope = $systemScope;
-
 		parent::__construct(db: $db, tableName: 'openregister_audit_trails', entityClass: AuditTrail::class);
 		$this->container = $services->container;
 		$this->logger = $services->logger;
@@ -1885,7 +1873,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 		$auditTrail->setUser('System');
 		$auditTrail->setUserName('System');
 		// A write inside a system operation is the system's, whoever's request started it.
-		if ($user !== null && ($this->systemScope ?? new SystemOperationContext())->isActive() === false) {
+		if ($user !== null && (new SystemOperationContext())->isActive() === false) {
 			$auditTrail->setUser($user->getUID());
 			$auditTrail->setUserName($user->getDisplayName());
 		}

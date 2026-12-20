@@ -41,7 +41,6 @@ use OCA\OpenRegister\Kernel\Contracts\VocabularyImporterInterface;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Throwable;
-use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
 
 /**
  * Import the vocabulary register and seed the bundled TOOI fixtures.
@@ -114,28 +113,17 @@ class SeedVocabularyRegister implements IRepairStep {
 	];
 
 	/**
-	 * The system-operation scope; null on an instance built without its constructor.
-	 *
-	 * @var SystemOperationContextInterface|null
-	 */
-	private ?SystemOperationContextInterface $systemScope = null;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param RegisterDescriptorImport $descriptors Importer, app path and log for the descriptor.
 	 * @param VocabularyImporterInterface $importService The SKOS/JSON-LD import service (concept data).
-	 * @param SystemOperationContextInterface|null $systemScope The system-operation scope.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly RegisterDescriptorImport $descriptors,
 		private readonly VocabularyImporterInterface $importService,
-		?SystemOperationContextInterface $systemScope = null,
 	) {
-		$this->systemScope = $systemScope;
-
 
 	}//end __construct()
 
@@ -189,7 +177,7 @@ class SeedVocabularyRegister implements IRepairStep {
 				// Same trusted scope as seedFixture(): repair steps run without a user
 				// session and the vocabulary schemas' writes are admin-gated.
 				// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-				$result = ($this->systemScope ?? new SystemOperationContext())->run(
+				$result = (new SystemOperationContext())->run(
 					fn (): array => $this->importService->ensureScheme(schemeMeta: $scheme)
 				);
 			} catch (Throwable $e) {
@@ -296,7 +284,7 @@ class SeedVocabularyRegister implements IRepairStep {
 		}
 
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-		$report = ($this->systemScope ?? new SystemOperationContext())->run(
+		$report = (new SystemOperationContext())->run(
 			fn (): array => $this->importService->importJsonLd(jsonLd: $jsonLd)
 		);
 
