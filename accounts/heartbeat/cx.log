@@ -1958,3 +1958,4 @@
 2026-12-20T06:25:09Z cx-5 end app-humaniq green:yes (promotion #1627 gate-46 fix in #1629) scenarios:covered 576->570 uncovered on feature/test-coverage (+17 untested classes tested) perf:0 done sig:1 unit (ReservationPayoutRunService::withIkbInputs)
 - 2026-12-20T06:25:09Z cx-5 run-end 32m reason:context-full lanes:app-humaniq (opencatalogi lease lost to rn-4; hub-keepiq-passwork waits on Ruben)
 2026-12-20T06:26:02Z cx-1 start
+2026-12-20T06:33:06Z cx-2 start
