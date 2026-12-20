@@ -305,7 +305,7 @@ class MigrationPacksController extends Controller {
 
 		$this->logImport(result: $result, userId: $userId);
 
-		return new JSONResponse(data: $result->pack->jsonSerialize(), statusCode: self::importStatus(result: $result));
+		return new JSONResponse(data: $result->pack->jsonSerialize(), statusCode: $result->status());
 	}//end import()
 
 	/**
@@ -326,35 +326,6 @@ class MigrationPacksController extends Controller {
 		}
 	}//end importedDefinition()
 
-	/**
-	 * The status of an import: 201 for a pack created, 200 for one replaced.
-	 *
-	 * @param MigrationPackImportResult $result The import result
-	 *
-	 * @return int The status
-	 */
-	private static function importStatus(MigrationPackImportResult $result): int {
-		if ($result->created === true) {
-			return 201;
-		}
-
-		return 200;
-	}//end importStatus()
-
-	/**
-	 * Whether an import created or replaced its pack, for the log.
-	 *
-	 * @param MigrationPackImportResult $result The import result
-	 *
-	 * @return string `created` or `replaced`
-	 */
-	private static function importOutcome(MigrationPackImportResult $result): string {
-		if ($result->created === true) {
-			return 'created';
-		}
-
-		return 'replaced';
-	}//end importOutcome()
 
 	/**
 	 * Record who imported which pack, and whether it was created or replaced.
@@ -365,7 +336,7 @@ class MigrationPacksController extends Controller {
 	 * @return void
 	 */
 	private function logImport(MigrationPackImportResult $result, string $userId): void {
-		$outcome = self::importOutcome(result: $result);
+		$outcome = $result->outcome();
 		$pack    = $result->pack;
 		$this->session->logger->info(
 			message: '[MigrationPacksController] Migration pack "{packSlug}" (id {packId}) imported by {userId}: {outcome}',

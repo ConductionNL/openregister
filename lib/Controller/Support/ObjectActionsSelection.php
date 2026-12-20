@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
+use OCP\AppFramework\Http;
 use OCA\OpenRegister\Db\BulkJob;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionBulkInterface;
@@ -73,4 +74,27 @@ final class ObjectActionsSelection {
 			request: new ObjectActionRequest(key: $this->action, given: $this->inputs)
 		);
 	}//end startOn()
+
+	/**
+	 * The summary row of one run on a selected object.
+	 *
+	 * @param string               $id  The object's id.
+	 * @param array<string, mixed> $one The run's status and body.
+	 *
+	 * @return array<string, mixed> The summary row.
+	 *
+	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-the-actions-a-user-may-run-on-an-object-are-listed-in-one-place
+	 */
+	public function selectedRow(string $id, array $one): array {
+		if ($one['status'] === Http::STATUS_OK || $one['status'] === Http::STATUS_ACCEPTED) {
+			return [
+				'id' => $id,
+				'status' => 'succeeded',
+				'run' => ($one['body']['run'] ?? null),
+				'outcome' => ($one['body']['outcome'] ?? ($one['body']['status'] ?? null)),
+			];
+		}
+
+		return ['id' => $id, 'status' => 'failed', 'reason' => (string)($one['body']['message'] ?? ($one['body']['error'] ?? 'refused'))];
+	}//end selectedRow()
 }//end class

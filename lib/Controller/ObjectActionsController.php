@@ -520,29 +520,9 @@ class ObjectActionsController extends Controller {
 
 		$one = $this->runOn(subject: $subject, run: $selection);
 
-		return self::selectedRow(id: $id, one: $one);
+		return $selection->selectedRow(id: $id, one: $one);
 	}//end runOnSelected()
 
-	/**
-	 * The summary row of one run on a selected object.
-	 *
-	 * @param string               $id  The object's id.
-	 * @param array<string, mixed> $one The run's status and body.
-	 *
-	 * @return array<string, mixed> The summary row.
-	 */
-	private static function selectedRow(string $id, array $one): array {
-		if ($one['status'] === Http::STATUS_OK || $one['status'] === Http::STATUS_ACCEPTED) {
-			return [
-				'id' => $id,
-				'status' => 'succeeded',
-				'run' => ($one['body']['run'] ?? null),
-				'outcome' => ($one['body']['outcome'] ?? ($one['body']['status'] ?? null)),
-			];
-		}
-
-		return ['id' => $id, 'status' => 'failed', 'reason' => (string)($one['body']['message'] ?? ($one['body']['error'] ?? 'refused'))];
-	}//end selectedRow()
 
 	/**
 	 * Run an action on one resolved object, with the subject as the caller named it.

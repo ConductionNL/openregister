@@ -46,4 +46,34 @@ final class MigrationPackImportResult {
 		public readonly bool $created,
 	) {
 	}//end __construct()
+
+	/**
+	 * The HTTP status of the import: 201 for a pack created, 200 for one replaced.
+	 *
+	 * @return int
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-pack-changes-must-be-limited-to-administrators-and-logged
+	 */
+	public function status(): int {
+		if ($this->created === true) {
+			return 201;
+		}
+
+		return 200;
+	}//end status()
+
+	/**
+	 * Whether the import created or replaced its pack, for the log.
+	 *
+	 * @return string `created` or `replaced`
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-pack-changes-must-be-limited-to-administrators-and-logged
+	 */
+	public function outcome(): string {
+		if ($this->created === true) {
+			return 'created';
+		}
+
+		return 'replaced';
+	}//end outcome()
 }//end class
