@@ -1,1 +1,1 @@
-2026-12-20T18:33:49Z rn-1 app-dossiq green: ci.yml yes, packages job flaky on case-POST budgets (noted) scenarios:none perf:0 sig:0
+2026-12-20T18:35:52Z cc-1 app-dossiq: main green except budget variance + Codeberg; goals 2-4 blocked on unmerged PRs

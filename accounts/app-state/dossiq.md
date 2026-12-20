@@ -395,3 +395,7 @@
 ## 2026-12-20T18:33:49Z rn-1
 - Goal 1: main 6e230650 ci.yml green; 'Case definition packages' red only on Newman request budgets (POST .../objects/dossiq/case 1550-1709 ms vs 1506 budget in the tender-chain and DSO collections, scoring POST 769 vs 690). That job alternates green/red on main all day (5 of the last 10 runs red, same cause), so it is runner variance on case create, not a code change. Not fixed: the only fixes are a faster case create (OR side hooks) or raising a budget (forbidden). Candidate for perf-dossiq. Also seen: one request in the DSO collection ran 5m 19s (max response time), worth a look when someone has the stack.
 - Not done this run: no coverage or SIG batch (no clone made).
+
+## 2026-12-20T18:35:52Z cc-1 (sonnet)
+- Goal 1: main 6e230650: ci.yml green; 'Case definition packages' red on Newman request budgets again (runner variance, see rn-1 note); Codeberg mirror external. Nothing new to fix in code.
+- Goals 2-4: not touched. 15 coverage PRs and ~20 sig-units PRs are still open and unmerged; new work would collide. Waits on the merge round.
