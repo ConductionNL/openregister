@@ -18,9 +18,15 @@ jest.mock('vue-material-design-icons/DatabaseArrowRightOutline.vue', () => ({
 	__esModule: true,
 	default: {},
 }))
-jest.mock('../../components/shared/ActionMenu.vue', () => ({ __esModule: true, default: {} }))
+jest.mock('../../components/shared/ActionMenu.vue', () => ({
+	__esModule: true,
+	default: {},
+}))
 jest.mock('../IndexRowDescription.vue', () => ({ __esModule: true, default: {} }))
-jest.mock('../../services/listDateTime.js', () => ({ __esModule: true, listDateTime: () => '' }))
+jest.mock('../../services/listDateTime.js', () => ({
+	__esModule: true,
+	listDateTime: () => '',
+}))
 jest.mock('../../services/menuActions.js', () => ({
 	__esModule: true,
 	deleteAction: () => ({}),
