@@ -29,6 +29,7 @@ use OCA\OpenRegister\Exception\ActingHumanRefusedException;
 use OCA\OpenRegister\Service\Delegation\DelegationRequest;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use OCP\IAppConfig;
+use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
 
 /**
  * The one check the object write path asks before a create, update or delete.
@@ -85,6 +86,7 @@ class ActingHumanGuard implements ActingHumanGuardInterface {
 		private readonly IAppConfig $appConfig,
 		private readonly ActingHumanCallerServices $caller,
 		private readonly ActingHumanDelegationServices $delegation,
+	private readonly SystemOperationContextInterface $systemOperationContext = new SystemOperationContext(),
 	) {
 	}//end __construct()
 
@@ -202,7 +204,7 @@ class ActingHumanGuard implements ActingHumanGuardInterface {
 	 * @spec openspec/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
 	 */
 	private function machineCaller(): ?array {
-		if (SystemOperationContext::isActive() === true) {
+		if ($this->systemOperationContext->isActive() === true) {
 			return null;
 		}
 

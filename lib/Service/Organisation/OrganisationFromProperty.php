@@ -30,6 +30,7 @@ use OCA\OpenRegister\Service\SystemOperationContext;
 use OCP\IGroupManager;
 use OCP\IUserSession;
 use Throwable;
+use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
 
 /**
  * Sets `@self.organisation` from the property the schema names.
@@ -61,6 +62,7 @@ class OrganisationFromProperty {
 		private readonly OrganisationServiceInterface $organisations,
 		private readonly IUserSession $userSession,
 		private readonly ?IGroupManager $groupManager = null,
+	private readonly SystemOperationContextInterface $systemOperationContext = new SystemOperationContext(),
 	) {
 	}//end __construct()
 
@@ -259,7 +261,7 @@ class OrganisationFromProperty {
 	 * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext is an ambient scope flag.
 	 */
 	private function isTrustedSystemCaller(): bool {
-		if (SystemOperationContext::isActive() === true) {
+		if ($this->systemOperationContext->isActive() === true) {
 			return true;
 		}
 

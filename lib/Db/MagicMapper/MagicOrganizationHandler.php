@@ -49,6 +49,8 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
+use OCA\OpenRegister\Service\SystemOperationContext;
 
 /**
  * Organization filtering handler for MagicMapper dynamic tables
@@ -88,6 +90,7 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 		private readonly IAppConfig $appConfig,
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
+	private readonly SystemOperationContextInterface $systemOperationContext = new SystemOperationContext(),
 	) {
 	}//end __construct()
 
@@ -597,7 +600,7 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 	 */
 	private function runsAsSystem(): bool {
 		return $this->isCommandLine() === true
-			|| \OCA\OpenRegister\Service\SystemOperationContext::isActive() === true;
+			|| $this->systemOperationContext->isActive() === true;
 	}//end runsAsSystem()
 
 	/**

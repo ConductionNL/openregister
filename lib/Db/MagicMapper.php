@@ -199,6 +199,8 @@ use OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperLookups;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperRuntime;
 use OCA\OpenRegister\Db\MagicMapper\TableFilterRun;
+use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
+use OCA\OpenRegister\Service\SystemOperationContext;
 
 /**
  * Dynamic Schema-Based Table Management Service
@@ -791,6 +793,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		MagicMapperLookups $lookups,
 		MagicMapperIdentity $identity,
 		MagicMapperRuntime $runtime,
+	private readonly SystemOperationContextInterface $systemOperationContext = new SystemOperationContext(),
 	) {
 		$this->db              = $db;
 		$this->schemaMapper    = $lookups->schemaMapper;
@@ -12447,7 +12450,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function suppressLifecycleEvents(): bool {
-		if (\OCA\OpenRegister\Service\SystemOperationContext::isActive() === false) {
+		if ($this->systemOperationContext->isActive() === false) {
 			return false;
 		}
 

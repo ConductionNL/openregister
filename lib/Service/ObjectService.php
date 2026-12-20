@@ -180,6 +180,7 @@ use OCA\OpenRegister\Service\Object\Collaborators\ObjectSearchServices;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectStorageServices;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectWriteServices;
 use TypeError;
+use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
 
 /**
  * Primary Object Management Service for OpenRegister
@@ -535,7 +536,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         ObjectWriteServices|Closure $write,
         ObjectQueryServices $query,
         ObjectAccessServices $access,
-        ObjectPlatformServices $platform
+        ObjectPlatformServices $platform,
+        private readonly SystemOperationContextInterface $systemOperationContext = new SystemOperationContext()
     ) {
         $this->takeWrite(write: $write);
         $this->storage = $platform->storage;
@@ -694,7 +696,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     public function runAsSystem(callable $operation)
     {
         // NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-        return SystemOperationContext::run($operation);
+        return $this->systemOperationContext->run($operation);
     }//end runAsSystem()
 
     /**
@@ -759,7 +761,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
         try {
             // A system scope would otherwise answer every check for the named user.
-            return SystemOperationContext::suspend($operation);
+            return $this->systemOperationContext->suspend($operation);
         } finally {
             // ALWAYS restore, including on a throw, so a long-lived process
             // (cron worker, queue runner) never leaks this identity forward.
@@ -4222,7 +4224,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         // `readOnly` means a client may not write the field; a trusted system
         // operation is what stamps it, so it is not refused there. `immutable`
         // below still holds for everyone.
-        if (SystemOperationContext::isActive() === true) {
+        if ($this->systemOperationContext->isActive() === true) {
             return [];
         }
 

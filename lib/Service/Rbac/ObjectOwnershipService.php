@@ -63,6 +63,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use Throwable;
+use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
 
 /**
  * Checked writes of an object's owner, recorded and announced.
@@ -154,6 +155,7 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 		private readonly OwnershipSources $sources,
 		private readonly OwnershipWriters $writers,
 		private readonly OwnershipLog $log,
+	private readonly SystemOperationContextInterface $systemOperationContext = new SystemOperationContext(),
 	) {
 		$this->children = new OwnershipChildReader(sources: $sources, log: $log);
 		$this->ownerGroups = new OwnerGroupWriter(sources: $sources, writers: $writers);
@@ -353,7 +355,7 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	 */
 	#[\Override]
 	public function releaseToSystem(OwnedRecord $record): array {
-		if (SystemOperationContext::isActive() === false) {
+		if ($this->systemOperationContext->isActive() === false) {
 			throw new NotAuthorizedException(message: 'Only a system operation can hand a record to the system');
 		}
 
@@ -972,7 +974,7 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	private function requireAdmin(): void {
 		// A trusted system operation (an install, a repair, an example set's
 		// seeding) has no session user and acts for the application itself.
-		if (SystemOperationContext::isActive() === true) {
+		if ($this->systemOperationContext->isActive() === true) {
 			return;
 		}
 
@@ -1001,7 +1003,7 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
 	 */
 	private function requireAssignRight(OwnedRecord $record, bool $cascade): void {
-		if (SystemOperationContext::isActive() === true
+		if ($this->systemOperationContext->isActive() === true
 			|| $this->callerIsAdministrator() === true
 		) {
 			return;

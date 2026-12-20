@@ -35,6 +35,7 @@ use OCA\OpenRegister\Support\OrderParameter;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
 
 /**
  * The one place a `_related` filter becomes SQL on a real query.
@@ -73,6 +74,7 @@ class RelatedRowQueryApplier {
 		private readonly IDBConnection $db,
 		private readonly LoggerInterface $logger,
 		private readonly RelatedRowAccess $access,
+	private readonly SystemOperationContextInterface $systemOperationContext = new SystemOperationContext(),
 	) {
 	}//end __construct()
 
@@ -108,7 +110,7 @@ class RelatedRowQueryApplier {
 	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-a-property-read-rule-holds-on-every-route-that-returns-its-value
 	 */
 	public function refuseUnreadableFilterOrSort(array $query, Schema $schema): void {
-		if (self::readRulesApply(query: $query, schema: $schema) === false) {
+		if ($this->readRulesApply(query: $query, schema: $schema) === false) {
 			return;
 		}
 
@@ -151,9 +153,9 @@ class RelatedRowQueryApplier {
 	 *
 	 * @return bool
 	 */
-	private static function readRulesApply(array $query, Schema $schema): bool {
+	private function readRulesApply(array $query, Schema $schema): bool {
 		return self::rbacOff(value: ($query['_rbac'] ?? true)) === false
-			&& SystemOperationContext::isActive() === false
+			&& $this->systemOperationContext->isActive() === false
 			&& (new PropertyAuthorization())->hasAny(properties: $schema->getProperties()) === true;
 	}//end readRulesApply()
 

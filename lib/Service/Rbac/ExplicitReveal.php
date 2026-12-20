@@ -41,6 +41,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Rbac;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\RevealInterface;
+use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnNameTrait;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\ExplicitRevealQueryException;
@@ -70,6 +71,16 @@ class ExplicitReveal implements ExplicitRevealInterface, RevealInterface {
 	 * @var int
 	 */
 	private int $trusted = 0;
+
+	/**
+	 * Constructor.
+	 *
+	 * @param SystemOperationContextInterface $systemOperationContext The system-operation scope.
+	 */
+	public function __construct(
+		private readonly SystemOperationContextInterface $systemOperationContext = new SystemOperationContext(),
+	) {
+	}//end __construct()
 
 	/**
 	 * Let the read of one object see the named properties.
@@ -145,7 +156,7 @@ class ExplicitReveal implements ExplicitRevealInterface, RevealInterface {
 	 */
 	public function isTrusted(): bool {
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-		return $this->trusted > 0 || SystemOperationContext::isActive() === true;
+		return $this->trusted > 0 || $this->systemOperationContext->isActive() === true;
 	}//end isTrusted()
 
 	/**

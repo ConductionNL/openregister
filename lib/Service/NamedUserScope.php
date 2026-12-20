@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Service;
 use OCA\OpenRegister\Kernel\Contracts\NamedUserScopeInterface;
 use OCP\IUser;
 use OCP\IUserSession;
+use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
 
 /**
  * The same named-user scope as ObjectOperationsInterface::runAs(), for callers
@@ -53,6 +54,7 @@ final class NamedUserScope implements NamedUserScopeInterface {
 	 */
 	public function __construct(
 		private readonly IUserSession $userSession,
+	private readonly SystemOperationContextInterface $systemOperationContext = new SystemOperationContext(),
 	) {
 	}//end __construct()
 
@@ -79,7 +81,7 @@ final class NamedUserScope implements NamedUserScopeInterface {
 
 		try {
 			// A system scope would otherwise answer every check for the named user.
-			return SystemOperationContext::suspend($operation);
+			return $this->systemOperationContext->suspend($operation);
 		} finally {
 			// ALWAYS restore the PREVIOUS user, also on a throw, so nesting composes.
 			$this->userSession->setVolatileActiveUser($previousUser);

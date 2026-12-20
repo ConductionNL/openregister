@@ -47,6 +47,7 @@ use OCA\OpenRegister\Service\Rules\RuleVocabulary;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
 
 /**
  * Rejects invalid lifecycle transitions before they are written.
@@ -95,6 +96,7 @@ class LifecycleValidationListener implements IEventListener {
 		private readonly LifecycleTransitionAccess $access,
 		private readonly LifecycleTransitionChecks $checks,
 		private readonly RuleRunRecorderInterface $ruleRuns,
+	private readonly SystemOperationContextInterface $systemOperationContext = new SystemOperationContext(),
 	) {
 	}//end __construct()
 
@@ -210,7 +212,7 @@ class LifecycleValidationListener implements IEventListener {
 	 */
 	private function writesDeclaredState(LifecycleEdit $edit): bool {
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-		return SystemOperationContext::isActive() === true && $this->access->edits->writesDeclaredState(edit: $edit) === true;
+		return $this->systemOperationContext->isActive() === true && $this->access->edits->writesDeclaredState(edit: $edit) === true;
 	}//end writesDeclaredState()
 
 	/**

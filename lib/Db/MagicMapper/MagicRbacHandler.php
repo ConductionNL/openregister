@@ -82,6 +82,7 @@ use OCA\OpenRegister\Service\Rbac\TokenGrantNarrower;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
 
 /**
  * RBAC (Role-Based Access Control) handler for MagicMapper dynamic tables
@@ -210,6 +211,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 		MagicRbacSettings $settings,
 		MagicRbacSupport $support,
 		private readonly ?RbacResolvers $resolvers = null,
+	private readonly SystemOperationContextInterface $systemOperationContext = new SystemOperationContext(),
 	) {
 		$this->userSession = $identity->userSession;
 		$this->groupManager = $identity->groupManager;
@@ -1228,7 +1230,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 	private function secondFactorClampsSql(RbacAccessCall $call): bool {
 		$user = $this->identifyCaller(call: $call);
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-		if ($this->isTrustedSystemCaller(user: $user) === true && SystemOperationContext::isActive() === true) {
+		if ($this->isTrustedSystemCaller(user: $user) === true && $this->systemOperationContext->isActive() === true) {
 			return false;
 		}
 
@@ -2843,7 +2845,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 	 */
 	private function classificationBindsAdministrator(RbacAccessCall $call, ?IUser $user): bool {
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-		if ($user === null || $call->callerIsAdmin() === false || SystemOperationContext::isActive() === true) {
+		if ($user === null || $call->callerIsAdmin() === false || $this->systemOperationContext->isActive() === true) {
 			return false;
 		}
 
@@ -2865,7 +2867,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 		$user = $this->identifyCaller(call: $call);
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
 		return $call->callerIsAdmin() === true
-			|| ($this->isTrustedSystemCaller(user: $user) === true && SystemOperationContext::isActive() === true);
+			|| ($this->isTrustedSystemCaller(user: $user) === true && $this->systemOperationContext->isActive() === true);
 	}//end sqlFilterBypassed()
 
 	/**
@@ -3123,7 +3125,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 		}
 
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-		return $this->isCommandLine() === true || SystemOperationContext::isActive() === true;
+		return $this->isCommandLine() === true || $this->systemOperationContext->isActive() === true;
 	}//end isTrustedSystemCaller()
 
 	/**

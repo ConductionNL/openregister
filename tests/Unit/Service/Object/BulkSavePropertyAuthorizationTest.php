@@ -189,7 +189,7 @@ class BulkSavePropertyAuthorizationTest extends TestCase {
 
 	public function testASystemOperationWritesAProtectedPropertyAsTheObjectRuleLetsIt(): void {
 		$result = [];
-		$passed = SystemOperationContext::run(
+		$passed = (new SystemOperationContext())->run(
 			function () use (&$result): array {
 				return $this->safeguard(
 					rows: [['@self' => ['uuid' => self::UUID], 'title' => 'Offerte', 'restricted' => false]],

@@ -79,6 +79,7 @@ use Psr\Log\LoggerInterface;
 use Symfony\Component\Uid\Uuid;
 use Symfony\Component\Uid\UuidV4;
 use Throwable;
+use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
 
 /**
  * The AuditTrailMapper class handles audit trail operations and object reversions
@@ -213,6 +214,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	public function __construct(
 		IDBConnection $db,
 		AuditTrailMapperServices $services,
+	private readonly SystemOperationContextInterface $systemOperationContext = new SystemOperationContext(),
 	) {
 		parent::__construct(db: $db, tableName: 'openregister_audit_trails', entityClass: AuditTrail::class);
 		$this->container = $services->container;
@@ -1875,7 +1877,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 		$auditTrail->setUser('System');
 		$auditTrail->setUserName('System');
 		// A write inside a system operation is the system's, whoever's request started it.
-		if ($user !== null && SystemOperationContext::isActive() === false) {
+		if ($user !== null && $this->systemOperationContext->isActive() === false) {
 			$auditTrail->setUser($user->getUID());
 			$auditTrail->setUserName($user->getDisplayName());
 		}

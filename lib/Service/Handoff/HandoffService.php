@@ -63,6 +63,7 @@ use OCP\IUser;
 use Symfony\Component\Uid\Uuid;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
 
 /**
  * Execute declared semantic-object handoffs on top of SemanticTypeResolver.
@@ -119,6 +120,7 @@ class HandoffService implements HandoffServiceInterface {
 		private readonly HandoffProviders $providers,
 		private readonly HandoffLedger $ledger,
 		private readonly HandoffRequesters $requesters,
+	private readonly SystemOperationContextInterface $systemOperationContext = new SystemOperationContext(),
 	) {
 	}//end __construct()
 
@@ -762,7 +764,7 @@ class HandoffService implements HandoffServiceInterface {
 	private function drainOutcome(HandoffQueueEntry $entry): string {
 		// Inside a system-operation scope every permission check passes, so the
 		// requester's own rights could not be re-evaluated: leave it parked.
-		if (SystemOperationContext::isActive() === true) {
+		if ($this->systemOperationContext->isActive() === true) {
 			return 'skipped';
 		}
 

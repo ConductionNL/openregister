@@ -59,6 +59,7 @@ use Psr\Container\ContainerInterface;
 use Psr\Container\NotFoundExceptionInterface;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\RepositorySearchPage;
+use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
 
 /**
  * Class ConfigurationService
@@ -197,6 +198,7 @@ class ConfigurationService implements ConfigurationServiceInterface {
 		ConfigurationGitHosts $gitHosts,
 		// NOTE: ImportHandler is lazy-loaded via getImportHandler() to prevent circular dependency.
 		ConfigurationTransferHandlers $transfer,
+	private readonly SystemOperationContextInterface $systemOperationContext = new SystemOperationContext(),
 	) {
 		// Store dependencies for use in service methods.
 		$this->configurationMapper = $configurationMapper;
@@ -533,7 +535,7 @@ class ConfigurationService implements ConfigurationServiceInterface {
 		// one. Run them as a scoped system operation so RBAC treats them like
 		// the CLI cron path instead of denying them as anonymous every boot.
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-		return SystemOperationContext::run(
+		return $this->systemOperationContext->run(
 			fn (): array => $this->getImportHandler()->importApp(
 				import: new AppImport(appId: $appId, data: $data, version: $version, force: $force)
 			)
@@ -583,7 +585,7 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	#[\Override]
 	public function softDeleteAppImports(string $appId): array {
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-		return SystemOperationContext::run(
+		return $this->systemOperationContext->run(
 			fn (): array => $this->removeRecordedImports(appId: $appId)
 		);
 	}//end softDeleteAppImports()

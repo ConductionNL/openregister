@@ -107,6 +107,7 @@ use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
 
 /**
  * PermissionHandler class
@@ -405,6 +406,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 		private readonly PermissionDataServices $data,
 		private readonly PermissionRuleServices $rules,
 		private readonly PermissionGrantServices $grants,
+	private readonly SystemOperationContextInterface $systemOperationContext = new SystemOperationContext(),
 	) {
 	}//end __construct()
 
@@ -607,7 +609,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 * design.
 	 */
 	private function permits(PermissionAsk $ask, bool $_rbac): bool {
-		if ($_rbac === false || SystemOperationContext::isActive() === true) {
+		if ($_rbac === false || $this->systemOperationContext->isActive() === true) {
 			return true;
 		}
 

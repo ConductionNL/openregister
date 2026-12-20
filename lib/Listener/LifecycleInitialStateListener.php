@@ -34,6 +34,7 @@ use OCA\OpenRegister\Service\SystemOperationContext;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
 
 /**
  * Force the lifecycle field to its declared initial state on create.
@@ -74,6 +75,7 @@ class LifecycleInitialStateListener implements IEventListener {
 		private readonly LifecycleEditReader $edits,
 		private readonly ReferenceResolverInterface $references,
 		private readonly LoggerInterface $logger,
+	private readonly SystemOperationContextInterface $systemOperationContext = new SystemOperationContext(),
 	) {
 	}//end __construct()
 
@@ -174,7 +176,7 @@ class LifecycleInitialStateListener implements IEventListener {
 	private function mayStartIn(mixed $chosen, array $states): bool {
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
 		return in_array($chosen, $states, true) === true
-			|| SystemOperationContext::isActive() === true
+			|| $this->systemOperationContext->isActive() === true
 			|| KeepLifecycleStatesScope::isActive() === true;
 	}//end mayStartIn()
 

@@ -52,6 +52,7 @@ use Opis\JsonSchema\Validator;
 use Opis\Uri\Uri;
 use Psr\Log\LoggerInterface;
 use stdClass;
+use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
 
 /**
  * Handler class for validating objects in the OpenRegister application.
@@ -305,6 +306,7 @@ class ValidateObject implements ValidateObjectInterface {
 		private readonly ValidationSchemaSource $schemas,
 		private readonly ValidationLookups $lookups,
 		private readonly LoggerInterface $logger,
+	private readonly SystemOperationContextInterface $systemOperationContext = new SystemOperationContext(),
 	) {
 	}//end __construct()
 
@@ -2287,7 +2289,7 @@ class ValidateObject implements ValidateObjectInterface {
 		$unique  = self::uniqueFilters(object: $object, uniqueFields: $uniqueFields);
 		$filters = $scope->countFilters(object: $object, uniqueFilters: $unique);
 		// Counted as a system operation, so a property read or reveal rule cannot refuse the filter and count 0.
-		$existing = SystemOperationContext::run(
+		$existing = $this->systemOperationContext->run(
 			function () use ($scope, $unique, $filters, $schema): int {
 				$count = $this->lookups->objectMapper->countAll(_filters: $filters, schema: $schema);
 				if ($count === 0 && $scope->countsOrganisationlessSeparately() === true) {

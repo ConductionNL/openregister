@@ -63,6 +63,7 @@ use OCA\OpenRegister\Service\Rbac\ExplicitRevealMasker;
 use OCA\OpenRegister\Service\Rbac\ObjectScopeResolver;
 use Symfony\Component\Uid\Uuid;
 use WeakMap;
+use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
 
 /**
  * Handler class for rendering objects in the OpenRegister application.
@@ -197,6 +198,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 		private readonly RenderEnrichers $enrichers,
 		private readonly RenderRuntime $runtime,
 		private readonly PropertyRbacHandler $propertyRbacHandler,
+	private readonly SystemOperationContextInterface $systemOperationContext = new SystemOperationContext(),
 	) {
 	}//end __construct()
 
@@ -884,12 +886,12 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 		// The writeOnly strip deliberately does not consult it.
 		$pass = new RowRedaction();
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-		$pass->applyGatedStrips = ($_rbac !== false) && (SystemOperationContext::isActive() === false);
+		$pass->applyGatedStrips = ($_rbac !== false) && ($this->systemOperationContext->isActive() === false);
 		// Decryption follows the single-object read (decryptRenderedProperties): every
 		// rendered read outside a system operation. `_rbac: false` here is an admin's
 		// list (ObjectsController), which reads the same object decrypted on its own.
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-		$pass->decrypt = (SystemOperationContext::isActive() === false);
+		$pass->decrypt = ($this->systemOperationContext->isActive() === false);
 
 		foreach ($rows as &$row) {
 			$row = $this->redactedRow(pass: $pass, row: $row);
@@ -2871,7 +2873,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 * design.
 	 */
 	private function readableExtendTargets(array $objects): array {
-		if ($this->runtime->container === null || $this->extendReads()->checked() === false || SystemOperationContext::isActive() === true) {
+		if ($this->runtime->container === null || $this->extendReads()->checked() === false || $this->systemOperationContext->isActive() === true) {
 			return $objects;
 		}
 
@@ -3191,7 +3193,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 */
 	private function stripUnreadableProperties(RenderRun $run): array {
 		$doWriteOnly = $this->schemaHasWriteOnlyRule(schema: $run->schema);
-		$doAuthz     = self::stripsAuthorizedProperties(schema: $run->schema, rbac: $run->context->rbac);
+		$doAuthz     = $this->stripsAuthorizedProperties(schema: $run->schema, rbac: $run->context->rbac);
 		if ($doWriteOnly === false && $doAuthz === false) {
 			return $run->data;
 		}
@@ -3221,10 +3223,10 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
-	private static function stripsAuthorizedProperties(?Schema $schema, bool $rbac): bool {
+	private function stripsAuthorizedProperties(?Schema $schema, bool $rbac): bool {
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
 		return $rbac !== false
-			&& SystemOperationContext::isActive() === false
+			&& $this->systemOperationContext->isActive() === false
 			&& $schema !== null
 			&& (new PropertyAuthorization())->hasAny(properties: $schema->getProperties()) === true;
 	}//end stripsAuthorizedProperties()

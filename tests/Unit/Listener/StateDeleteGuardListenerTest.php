@@ -145,7 +145,7 @@ final class StateDeleteGuardListenerTest extends TestCase {
 		$this->schemaMapper->method('find')->willReturn($this->schemaWithStates(['signed' => ['refusesDelete' => true]]));
 
 		$event = $this->deleting('signed');
-		SystemOperationContext::run(fn () => $this->listener->handle($event));
+		(new SystemOperationContext())->run(fn () => $this->listener->handle($event));
 
 		$this->assertTrue($event->isPropagationStopped());
 		$this->assertSame('An object in state "signed" cannot be deleted.', $event->getErrors()['message']);

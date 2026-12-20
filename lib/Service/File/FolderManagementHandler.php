@@ -43,6 +43,7 @@ use OCP\IUser;
 use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
 
 /**
  * Handles folder management operations for files.
@@ -158,6 +159,7 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 		private ?FileAccountInterface $fileService = null,
 		private readonly ?ContainerInterface $container = null,
 		private readonly ?DocumentStore $documentStore = null,
+	private readonly SystemOperationContextInterface $systemOperationContext = new SystemOperationContext(),
 	) {
 		$this->rootFolder         = $services->rootFolder;
 		$this->objectEntityMapper = $services->objectEntityMapper;
@@ -1429,7 +1431,7 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 	 */
 	private function resolveActingUser(?IUser $currentUser): ?IUser {
 		$actingUser = $currentUser ?? $this->getCurrentUser();
-		if ($actingUser === null && SystemOperationContext::isActive() === true) {
+		if ($actingUser === null && $this->systemOperationContext->isActive() === true) {
 			$actingUser = $this->resolveSystemPrincipal();
 		}
 

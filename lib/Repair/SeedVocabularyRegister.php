@@ -41,6 +41,7 @@ use OCA\OpenRegister\Kernel\Contracts\VocabularyImporterInterface;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Throwable;
+use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
 
 /**
  * Import the vocabulary register and seed the bundled TOOI fixtures.
@@ -125,6 +126,7 @@ class SeedVocabularyRegister implements IRepairStep {
 	public function __construct(
 		private readonly RegisterDescriptorImport $descriptors,
 		private readonly VocabularyImporterInterface $importService,
+	private readonly SystemOperationContextInterface $systemOperationContext = new SystemOperationContext(),
 	) {
 
 	}//end __construct()
@@ -179,7 +181,7 @@ class SeedVocabularyRegister implements IRepairStep {
 				// Same trusted scope as seedFixture(): repair steps run without a user
 				// session and the vocabulary schemas' writes are admin-gated.
 				// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-				$result = SystemOperationContext::run(
+				$result = $this->systemOperationContext->run(
 					fn (): array => $this->importService->ensureScheme(schemeMeta: $scheme)
 				);
 			} catch (Throwable $e) {
@@ -286,7 +288,7 @@ class SeedVocabularyRegister implements IRepairStep {
 		}
 
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-		$report = SystemOperationContext::run(
+		$report = $this->systemOperationContext->run(
 			fn (): array => $this->importService->importJsonLd(jsonLd: $jsonLd)
 		);
 

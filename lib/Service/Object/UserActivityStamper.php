@@ -28,6 +28,7 @@ use OCA\OpenRegister\Service\SystemOperationContext;
 use OCA\OpenRegister\Service\WriteCause;
 use OCP\IRequest;
 use OCP\IUserSession;
+use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
 
 /**
  * Decides whether the write in progress was made by a person, and stamps it.
@@ -63,6 +64,7 @@ class UserActivityStamper {
 		private readonly IUserSession $userSession,
 		private readonly IRequest $request,
 		private readonly string $sapi = PHP_SAPI,
+	private readonly SystemOperationContextInterface $systemOperationContext = new SystemOperationContext(),
 	) {
 	}//end __construct()
 
@@ -80,7 +82,7 @@ class UserActivityStamper {
 			return false;
 		}
 
-		if ($this->userSession->getUser() === null || SystemOperationContext::isActive() === true) {
+		if ($this->userSession->getUser() === null || $this->systemOperationContext->isActive() === true) {
 			return false;
 		}
 

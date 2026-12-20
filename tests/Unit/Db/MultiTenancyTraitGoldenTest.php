@@ -494,7 +494,7 @@ final class MultiTenancyTraitGoldenTest extends TestCase {
 
 		if (($scenario['system'] ?? false) === true) {
 			$inner2 = $run;
-			$run = fn (): array => SystemOperationContext::run($inner2);
+			$run = fn (): array => (new SystemOperationContext())->run($inner2);
 		}
 
 		return $run();

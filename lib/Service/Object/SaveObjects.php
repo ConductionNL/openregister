@@ -91,6 +91,7 @@ use OCP\IUser;
 use Symfony\Component\Uid\Uuid;
 use OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults;
+use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
 
 /**
  * Bulk object save orchestrator.
@@ -232,6 +233,7 @@ class SaveObjects {
 		private readonly BulkSaveSession $session,
 		private readonly BulkSaveReporting $reporting,
 		private readonly BulkRowChecks $checks,
+	private readonly SystemOperationContextInterface $systemOperationContext = new SystemOperationContext(),
 	) {
 	}//end __construct()
 
@@ -1611,7 +1613,7 @@ class SaveObjects {
 		$schema = $run->rowSchema;
 		// A system operation (cron, runAsSystem, the example-set installer) is trusted here as
 		// PermissionHandlerInterface::hasPermission trusts it for the object rule.
-		if (SystemOperationContext::isActive() === true) {
+		if ($this->systemOperationContext->isActive() === true) {
 			return [$object, null];
 		}
 
@@ -2780,7 +2782,7 @@ class SaveObjects {
 	 */
 	private function persistChunkRows(BulkChunkRun $chunk, array $rows): void {
 		$db = $this->reporting->db;
-		if ($db === null || SystemOperationContext::isActive() === false) {
+		if ($db === null || $this->systemOperationContext->isActive() === false) {
 			$this->persistChunkRowsNow(chunk: $chunk, rows: $rows);
 			return;
 		}
@@ -3372,7 +3374,7 @@ class SaveObjects {
 	 * @return bool
 	 */
 	private function writesChunkAudit(bool $audit): bool {
-		return $this->reporting->auditTrailMapper !== null && ($audit === true || SystemOperationContext::isActive() === true);
+		return $this->reporting->auditTrailMapper !== null && ($audit === true || $this->systemOperationContext->isActive() === true);
 	}//end writesChunkAudit()
 
 	/**
@@ -3387,7 +3389,7 @@ class SaveObjects {
 	 */
 	private function dispatchesChunkEvents(bool $events): bool {
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-		return $events === true && $this->reporting->eventDispatcher !== null && SystemOperationContext::isActive() === false;
+		return $events === true && $this->reporting->eventDispatcher !== null && $this->systemOperationContext->isActive() === false;
 	}//end dispatchesChunkEvents()
 
 	/**
@@ -3438,7 +3440,7 @@ class SaveObjects {
 					context: ['error' => $e->getMessage(), 'entries' => count($slice)]
 				);
 				// Inside a system operation the rows roll back with their audit rows.
-				if (SystemOperationContext::isActive() === true) {
+				if ($this->systemOperationContext->isActive() === true) {
 					throw $e;
 				}
 			}

@@ -159,6 +159,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Support\RouteUrlTemplate;
 use LogicException;
+use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
 
 /**
  * Individual Object Save/Create/Update Handler
@@ -436,6 +437,7 @@ class SaveObject implements SaveObjectInterface {
 		private readonly PropertyRbacHandler $propertyRbacHandler,
 		private readonly PermissionHandlerInterface $permissionHandler,
 		private readonly FolderBindingCheckInterface $folderManagementHandler,
+	private readonly SystemOperationContextInterface $systemOperationContext = new SystemOperationContext(),
 	) {
 		$mappers = $services->persistence->mappers;
 		$this->records = $services->persistence->records;
@@ -2284,7 +2286,7 @@ class SaveObject implements SaveObjectInterface {
 	 * design.
 	 */
 	private function isSystemWrite(ObjectSaveCall $call): bool {
-		return $call->flags->persist === true && SystemOperationContext::isActive() === true;
+		return $call->flags->persist === true && $this->systemOperationContext->isActive() === true;
 	}//end isSystemWrite()
 
 	/**
@@ -2309,7 +2311,7 @@ class SaveObject implements SaveObjectInterface {
 			return false;
 		}
 
-		return $silent === false || SystemOperationContext::isActive() === true;
+		return $silent === false || $this->systemOperationContext->isActive() === true;
 	}//end writesAuditRow()
 
 	/**

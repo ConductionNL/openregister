@@ -97,11 +97,11 @@ class ObjectServiceRunAsAnonymousTest extends TestCase {
 
 	public function testSystemTrustIsWithheldInsideTheScope(): void {
 		$inside = null;
-		SystemOperationContext::run(
+		(new SystemOperationContext())->run(
 			function () use (&$inside): void {
 				$this->service->runAsAnonymous(
 					function () use (&$inside): void {
-						$inside = SystemOperationContext::isActive();
+						$inside = (new SystemOperationContext())->isActive();
 					}
 				);
 			}

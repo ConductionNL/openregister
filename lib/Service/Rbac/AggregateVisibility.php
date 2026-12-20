@@ -30,6 +30,7 @@ use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
 
 /**
  * One answer, asked in more places.
@@ -63,6 +64,7 @@ class AggregateVisibility implements AggregateVisibilityInterface {
 		private readonly ?PropertyRbacHandlerInterface $rbac = null,
 		private readonly ?LoggerInterface $logger = null,
 		private readonly ?ExplicitReveal $reveal = null,
+	private readonly SystemOperationContextInterface $systemOperationContext = new SystemOperationContext(),
 	) {
 	}//end __construct()
 
@@ -206,7 +208,7 @@ class AggregateVisibility implements AggregateVisibilityInterface {
 		}
 
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-		$trusted = ($this->reveal?->isTrusted() ?? SystemOperationContext::isActive());
+		$trusted = ($this->reveal?->isTrusted() ?? $this->systemOperationContext->isActive());
 
 		return $trusted === false;
 	}//end isMaskedExplicit()
