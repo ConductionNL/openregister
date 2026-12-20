@@ -4091,6 +4091,7 @@ components:
       - ".*/lib/Service/Resilience/BreakerBackoff[.]php"
       - ".*/lib/Service/Resilience/BreakerKeys[.]php"
       - ".*/lib/Service/Resilience/BreakerRegistry[.]php"
+      - ".*/lib/Service/Resilience/BreakerThresholdSettings[.]php"
       - ".*/lib/Service/Resilience/BreakerThresholds[.]php"
       - ".*/lib/Service/Resilience/BreakerTrip[.]php"
       - ".*/lib/Service/Resilience/BreakerWindow[.]php"
