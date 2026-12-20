@@ -95,10 +95,7 @@ class CredentialSharesToGrantsCommand extends Command {
 	 */
 	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
-		$run = new CredentialSharesRun(
-			apply: ((bool)$input->getOption('apply') === true),
-			rollback: ((bool)$input->getOption('rollback') === true)
-		);
+		$run = $this->runFrom(input: $input);
 		$credentials = $this->readCredentials(run: $run, output: $output);
 		if ($credentials === null) {
 			return Command::FAILURE;
@@ -114,6 +111,20 @@ class CredentialSharesToGrantsCommand extends Command {
 
 		return $run->exitCode();
 	}//end execute()
+
+	/**
+	 * The run the command line asks for: dry run or --apply, forward or --rollback.
+	 *
+	 * @param InputInterface $input Console input.
+	 *
+	 * @return CredentialSharesRun The run.
+	 */
+	private function runFrom(InputInterface $input): CredentialSharesRun {
+		return new CredentialSharesRun(
+			apply: ((bool)$input->getOption('apply') === true),
+			rollback: ((bool)$input->getOption('rollback') === true)
+		);
+	}//end runFrom()
 
 	/**
 	 * The credentials to run over, or null when the run stops before it starts.

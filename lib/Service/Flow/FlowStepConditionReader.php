@@ -105,12 +105,23 @@ final class FlowStepConditionReader {
 			return 'conditionMode is set but the step has no condition.';
 		}
 
-		if (is_string($mode) === false || in_array($mode, FlowStepCondition::MODES, true) === false) {
+		if ($this->isKnownMode(mode: $mode) === false) {
 			return 'A step condition needs conditionMode "skip" (the item passes through) or "drop" (the item is removed).';
 		}
 
 		return null;
 	}//end declarationProblem()
+
+	/**
+	 * Whether a conditionMode is one of the modes a condition can have.
+	 *
+	 * @param mixed $mode The step's conditionMode.
+	 *
+	 * @return boolean True for "skip" or "drop".
+	 */
+	private function isKnownMode(mixed $mode): bool {
+		return (is_string($mode) === true && in_array($mode, FlowStepCondition::MODES, true) === true);
+	}//end isKnownMode()
 
 	/**
 	 * What is wrong with a present condition as an expression, or null when nothing is.
