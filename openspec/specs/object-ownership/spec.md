@@ -292,6 +292,7 @@ kept per group: giving it again replaces the group's entry.
 - **WHEN** an administrator or the owner changes the list under `grant_manage`
 - **THEN** a `settings.updated` entry names the organisation, the list before and the list after, and the acting user
 - **AND** a save that leaves the list as it was writes none
+- @e2e exclude covered by tests/Unit/Controller/OrganisationGrantManageGuardTest.php::testAChangeOfWhoHoldsTheRightIsRecordedOnTheTrail, tests/Unit/Service/Rbac/GrantChangeAuditorTest.php::testAChangeOfTheSpecialRightListIsASettingsChangeOnTheSameChain and tests/Unit/Controller/OrganisationGrantManageGuardTest.php::testASaveThatLeavesTheListAloneRecordsNothing (phpunit)
 
 #### Scenario: An app narrows what its service group holds
 - **GIVEN** an organisation where group `records-service` holds the right on schema `old`
