@@ -33,6 +33,7 @@ empty or missing configuration as an explicit error.
 #### Scenario: Empty configuration fails closed
 - **WHEN** an app requests resolution and the stored configuration value is empty
 - **THEN** the resolver reports an explicit configuration error rather than returning null or matching zero objects silently
+- @e2e exclude covered by tests/Unit/AppHost/Service/RegisterConfigResolverTest.php::testEmptyConfigurationFailsClosedWithTypedException (phpunit; an empty stored value raises ConfigurationMissingException naming the app and key)
 
 ### Requirement: Exception-to-HTTP translation consumable
 The AppHost SHALL publish an exception-translation trait mapping typed

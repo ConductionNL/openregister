@@ -347,6 +347,7 @@ gate file access on readability without forcing content reads.
 - **GIVEN** a node where `isReadable()` returns false
 - **WHEN** `checkOwnership()` runs
 - **THEN** it MUST throw `NotPermittedException` and MUST NOT attempt ownership repair
+- @e2e exclude covered by tests/Unit/Service/File/FileValidationHandlerTest.php::testCheckOwnershipUnreadableFileThrowsNotPermitted (phpunit; NotPermittedException 'is not readable') and tests/Unit/Service/File/CreateFileHandlerAccessGoldenTest.php::testAnUnreadableNodeIsRefusedBeforeContentIsWritten (phpunit; no content written and no ownership transfer attempted)
 
 #### Scenario: Readable node owned by another user is allowed
 @e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
