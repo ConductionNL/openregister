@@ -356,7 +356,6 @@
 - No claims held (released at run end).
 
 ## cov claims
-- 2026-12-20T23:24:12Z cb-8 cov-integriq-a-m: ibabs-notubiz-connector
 
 ## 2026-12-20T20:00:08Z dd-5 (opus) cov-integriq-n-z
 - integriq#4951 (feature/cov-integriq-n-z-dd5-20261220 -> feature/test-coverage, non-draft): 6 scenarios linked, gate-19 uncovered 961 -> 955 on feature/test-coverage. New tests: VerzuimloketServiceTest unresolved-kenmerk retour, ServiceFetchLockdownTest, EndpointsControllerHandlePathTest unknown ORI slug 404; FormsSyncAdapterTest pins the Forms message. Each mutation-checked; full tests/Unit 14314 OK (10 skipped).
@@ -386,3 +385,9 @@
 - Goal 2 (vitest): fixed the one red test on feature/test-coverage (outlookPaneSignIn, stale since a4c969af). New: promotePreviewModalTemplate.spec.js (6 tests), githubAppCreate.spec.js (9 tests; the component had no spec; mutants killed). Full vitest 3110 OK.
 - BLOCKED: git push refused by auto mode. Work is in accounts/parked/integriq-cov-rn1-20261220.patch. Apply: git checkout -b feature/cov-integriq-rn1-20261220 origin/feature/test-coverage && git am <patch>; push; PR into feature/test-coverage.
 - NEXT vitest gaps (missed statements): EndpointFormFields 9, RuleDetailPage 7, RuleEditorModal 7, AddEndpointRuleModal 7, outlook/pane.js 6, SourceFormFields 6, JobFormFields 6, SaveObjectForm 5, office/pane.js 5.
+## 2026-12-20T23:38Z cb-8 (opus) cov-integriq-a-m
+- integriq#4960 (feature/cov-integriq-a-m-cb8-20261220 -> feature/test-coverage, non-draft): 16 scenarios, a-m gate-19 uncovered 247 -> 231 (check_e2e_coverage.py --mode report on feature/test-coverage 02ad873). New tests: IBabsConnectorServiceTest x2 (poll 404 / 503), IntakeWebhooksConsumerTest form-submission 503 (pins account_lacks_rights: without the code a 503 from the later write refusal kills nothing), DSOControllerTest env-tag now asserts ingest gets environment pre-productie. Each mutation-checked; full tests/Unit 14675, 1 error = tests/Integration/EndoflifeDateLiveSyncTest (live network).
+- CHEAP WINS: Playwright tests that carry a pre-archive '@e2e <change>/<spec>::slug' tag or none while the spec line says 'e2e: tests/e2e/x.spec.ts' (data-residency, course-marketplace, mail-intake fixed). Remaining such lines: database-source (skips without E2E_DB_HOST), lti-platform-launch (test.fixme), consumer-oidc / catalog-bookkeeping-templates (files missing).
+- Spec gaps (code disagrees, not linked): ibabs poll decisions never update the Procest zaak or notify (RISPollJob only logs), besluitenlijst not linked to zaken, no auto retry; NotuBiz no auto refresh / no 'degraded'; dso hoofdzaak/deelzaken/triage handoff absent by design; endpoint-runtime 409 hides endpoint names (ADR-050); flow-orchestration describes the retired FlowRunnerService.
+- SETUP: composer-local route took ~9 min (--prefer-source).
+- 2026-12-20T23:38:55Z cb-8: NEXT for a-m: action-rights-coverage.spec.ts has untagged tests for action-authorization 'an adapter action can be delegated' (grant-to-group not asserted) and 'a team edits mappings but not sources' (non-member READ not asserted): add those asserts + tags and run on a stack. execution-trace endpoint scenarios have no endpoint-pipeline trace test yet.

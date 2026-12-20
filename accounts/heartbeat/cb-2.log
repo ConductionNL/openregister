@@ -7,3 +7,6 @@
 2026-12-20T22:38:46Z cb-2 start
 2026-12-20T22:41:53Z cb-2 end app-openregister green:yes(main ratchet red fixed by #16510) scenarios:1541->1539 perf:0 sig:0
 - 2026-12-20T22:41:53Z cb-2 run-end 6m reason:other: linkable scenarios exhausted for a sonnet stint, remaining need new tests or a stack; two linked, pushed to #16513 lanes:app-openregister
+2026-12-20T23:39:05Z cb-2 start
+2026-12-20T23:40:01Z cb-2 end app-decidiq green:yes scenarios:no change perf:0 sig:0
+- 2026-12-20T23:40:01Z cb-2 run-end 1m reason:other: cb is the coordinating account, 5h window at 39% against its 40% reserve stop, so the run stayed short; main green and no conflicts on decidiq lanes:app-decidiq
