@@ -56,6 +56,7 @@ All notification delivery to Nextcloud users MUST go through Nextcloud's native 
 - WHEN `prepare()` is called
 - THEN the parsed subject MUST read the English object-updated string with the title and register name substituted
 - AND it MUST add a primary action labelled `View` linking to the object detail view
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Notification\AnnotationNotifierTest::testRendersObjectUpdatedInEnglishWithAViewToTheObject
 
 #### Scenario: AnnotationNotifier declines subjects it does not own
 @e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
@@ -1677,6 +1678,7 @@ For each declared action, `AnnotationNotificationDispatcher` SHALL resolve the `
 
 - **WHEN** a rule declares one primary action
 - **THEN** the notifier renders that action button (localised, primary) and does not add the implicit "View" action
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Notification\AnnotationNotifierWebPushTest::testRendersDeclaredActionsViaAddAction
 
 #### Scenario: No actions keeps the implicit View
 

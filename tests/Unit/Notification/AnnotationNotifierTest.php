@@ -199,6 +199,52 @@ class AnnotationNotifierTest extends TestCase {
 		$this->notifier->prepare($notification, 'en');
 	}
 	/**
+	 * An English object_updated notification reads the updated sentence and carries a primary View to the object.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md#scenario-annotationnotifier-renders-object-updated-with-en-i18n
+	 *
+	 * @return void
+	 */
+	public function testRendersObjectUpdatedInEnglishWithAViewToTheObject(): void {
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, array $args = []): string => vsprintf($text, $args)
+		);
+		$this->factory->method('get')->with('openregister', 'en')->willReturn($l10n);
+		$this->urlGenerator->method('imagePath')->willReturn('/apps/openregister/img/app.svg');
+		$this->urlGenerator->method('linkToRouteAbsolute')->with('openregister.dashboard.page')->willReturn('https://example.com/apps/openregister/');
+
+		$action = $this->createMock(IAction::class);
+		$action->method('setLabel')->willReturnSelf();
+		$action->expects($this->once())->method('setParsedLabel')->with('View')->willReturnSelf();
+		$action->expects($this->once())->method('setPrimary')->with(true)->willReturnSelf();
+		$action->expects($this->once())->method('setLink')
+			->with('https://example.com/apps/openregister/objects/r/s/uuid-1', IAction::TYPE_WEB)
+			->willReturnSelf();
+
+		$notification = $this->createMock(INotification::class);
+		$notification->method('getApp')->willReturn('openregister');
+		$notification->method('getSubject')->willReturn('object_updated');
+		$notification->method('getSubjectParameters')->willReturn([
+			'objectTitle' => 'Acme',
+			'registerName' => 'Leads',
+			'registerId' => 'r',
+			'schemaId' => 's',
+			'objectUuid' => 'uuid-1',
+		]);
+		$notification->method('createAction')->willReturn($action);
+		$notification->method('setIcon')->willReturnSelf();
+		$notification->method('setLink')->willReturnSelf();
+		$notification->expects($this->once())->method('addParsedAction')->with($action)->willReturnSelf();
+		$notification->expects($this->once())
+			->method('setParsedSubject')
+			->with('Object "Acme" updated in register "Leads"')
+			->willReturnSelf();
+
+		$this->notifier->prepare($notification, 'en');
+	}//end testRendersObjectUpdatedInEnglishWithAViewToTheObject()
+
+	/**
 	 * Without a register name the canonical subject names the object only,
 	 * never the register id.
 	 *
