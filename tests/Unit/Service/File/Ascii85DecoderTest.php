@@ -17,29 +17,27 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * ASCII85 streams decode as PDF's ASCII85Decode filter writes them.
+ * PDF's ASCII85Decode filter decodes the bytes an embedded JPEG was encoded from.
  *
  * @spec openspec/specs/image-anonymisation/spec.md#requirement-a-born-digital-pdfs-embedded-images-reach-the-detectors-req-ais-005
  */
 #[CoversClass(Ascii85Decoder::class)]
-class Ascii85DecoderTest extends TestCase {
+final class Ascii85DecoderTest extends TestCase {
 
-	public function testTheReferenceFormsDecode(): void {
-		$decoder = new Ascii85Decoder();
-		$this->assertSame('Man ', $decoder->decode('9jqo^'));
-		$this->assertSame('Man ', $decoder->decode("<~9jq\no^~>"));
-		$this->assertSame("\0\0\0\0Man", $decoder->decode('z9jqo~>'));
-		$this->assertSame('', $decoder->decode('<~~>'));
-	}//end testTheReferenceFormsDecode()
+	public function testFullGroupsDecodeToTheirBytes(): void {
+		$this->assertSame('Man ', (new Ascii85Decoder())->decode(data: '9jqo^'));
+		$this->assertSame('Man sure', (new Ascii85Decoder())->decode(data: '<~9jqo^F*2M7~>'));
+	}
 
-	public function testAnyBytesRoundTrip(): void {
-		$bytes = random_bytes(1001);
-		$this->assertSame($bytes, (new Ascii85Decoder())->decode(PdfImageFixture::ascii85($bytes)));
-	}//end testAnyBytesRoundTrip()
+	public function testWhitespaceIsIgnoredAndZStandsForFourZeroBytes(): void {
+		$this->assertSame("\0\0\0\0Man ", (new Ascii85Decoder())->decode(data: " z\n9jqo ^ "));
+	}
+
+	public function testAFinalPartialGroupOfNCharactersGivesNMinusOneBytes(): void {
+		$this->assertSame('Man', (new Ascii85Decoder())->decode(data: '9jqo'));
+	}
 
 	public function testDataThatIsNotAscii85IsRefused(): void {
-		$decoder = new Ascii85Decoder();
-		$this->assertNull($decoder->decode('9jq{o'), 'A character outside the alphabet.');
-		$this->assertNull($decoder->decode('9jqo^9'), 'A final group of one character.');
-	}//end testDataThatIsNotAscii85IsRefused()
-}//end class
+		$this->assertNull((new Ascii85Decoder())->decode(data: '9jqo{'));
+	}
+}

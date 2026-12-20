@@ -24,7 +24,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Operations;
 
-use Closure;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCP\DB\QueryBuilder\ICompositeExpression;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -167,7 +166,7 @@ class IndexReconciliationProbes {
 	public function probes(): array {
 		$probes = [];
 		foreach (self::PROBES as $slug => $probe) {
-			$probe['query'] = Closure::fromCallable([self::class, (string) $probe['query']]);
+			$probe['query'] = [self::class, (string) $probe['query']](...);
 			$probes[$slug]  = $probe;
 		}
 

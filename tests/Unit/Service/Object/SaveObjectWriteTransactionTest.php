@@ -208,7 +208,7 @@ final class SaveObjectWriteTransactionTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		AfterCommitQueue::reset();
+		(new AfterCommitQueue())->reset();
 		$this->objectEntityMapper = $this->createMock(MagicMapper::class);
 		$this->unifiedObjectMapper = $this->createMock(MagicMapper::class);
 		$this->auditTrailMapper = $this->createMock(AuditTrailMapper::class);
@@ -223,7 +223,7 @@ final class SaveObjectWriteTransactionTest extends TestCase {
 		$this->unifiedObjectMapper->method('insert')->willReturnCallback(function (ObjectEntity $entity): ObjectEntity {
 			$this->rows[] = 'object';
 			$this->log[] = 'insert';
-			AfterCommitQueue::defer(function (): void {
+			(new AfterCommitQueue())->defer(function (): void {
 				$this->log[] = 'job';
 			});
 			$entity->setId(11);
@@ -233,7 +233,7 @@ final class SaveObjectWriteTransactionTest extends TestCase {
 	}
 
 	protected function tearDown(): void {
-		AfterCommitQueue::reset();
+		(new AfterCommitQueue())->reset();
 		parent::tearDown();
 	}
 
@@ -329,7 +329,7 @@ final class SaveObjectWriteTransactionTest extends TestCase {
 
 		$this->assertSame(['begin', 'insert', 'commit', 'job'], $this->log);
 		$this->assertSame(['object'], $this->rows);
-		$this->assertFalse(AfterCommitQueue::isOpen());
+		$this->assertFalse((new AfterCommitQueue())->isOpen());
 	}
 
 	public function testAFailingLaterStepRollsBackTheInsertAndQueuesNoJob(): void {
@@ -344,7 +344,7 @@ final class SaveObjectWriteTransactionTest extends TestCase {
 
 		$this->assertSame(['begin', 'insert', 'rollback'], $this->log);
 		$this->assertSame([], $this->rows);
-		$this->assertFalse(AfterCommitQueue::isOpen());
+		$this->assertFalse((new AfterCommitQueue())->isOpen());
 	}
 
 	public function testANonPersistingSaveOpensNoTransaction(): void {

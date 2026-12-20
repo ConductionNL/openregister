@@ -20,7 +20,6 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
-use OCP\DB\QueryBuilder\IQueryBuilder;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -195,10 +194,8 @@ final class MagicSearchHandlerSearchStepsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDirectionOfAnOrderField(): void {
-		$qb        = $this->createMock(IQueryBuilder::class);
-		$direction = static fn (string $requested): string => (new FieldOrder(qb: $qb, field: 'x', direction: $requested))->direction;
-		$this->assertSame('DESC', $direction('desc'));
-		$this->assertSame('ASC', $direction('Asc'));
-		$this->assertSame('ASC', $direction('sideways'));
+		$this->assertSame('DESC', FieldOrder::direction(requested: 'desc'));
+		$this->assertSame('ASC', FieldOrder::direction(requested: 'Asc'));
+		$this->assertSame('ASC', FieldOrder::direction(requested: 'sideways'));
 	}//end testTheDirectionOfAnOrderField()
 }//end class

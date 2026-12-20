@@ -23,9 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\File;
 
 /**
- * ASCII85 decoding, as PDF's ASCII85Decode filter writes it (an image stream before DCTDecode).
- *
- * Pure: holds no state and has no collaborators.
+ * ASCII85 decoding for the embedded JPEGs of a born-digital PDF, split out of {@see PdfImageBurner}.
  *
  * @spec openspec/specs/image-anonymisation/spec.md#requirement-a-born-digital-pdfs-embedded-images-reach-the-detectors-req-ais-005
  */

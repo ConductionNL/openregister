@@ -57,7 +57,7 @@ final class UnionPageLayout {
 	 *
 	 * @spec openspec/changes/archive/2026-12-10-a-search-reads-only-its-page-in-full/tasks.md#task-1.3
 	 */
-	public function key(mixed $registerId, mixed $schemaId): string {
+	public static function key(mixed $registerId, mixed $schemaId): string {
 		return (string) $registerId.':'.(string) $schemaId;
 	}//end key()
 
@@ -77,7 +77,7 @@ final class UnionPageLayout {
 				continue;
 			}
 
-			$this->pairs[$this->key(registerId: $pair['register']->getId(), schemaId: $pair['schema']->getId())] = [$pair, $index];
+			$this->pairs[self::key(registerId: $pair['register']->getId(), schemaId: $pair['schema']->getId())] = [$pair, $index];
 		}
 	}//end addPairs()
 
@@ -95,7 +95,7 @@ final class UnionPageLayout {
 		foreach ($rows as $row) {
 			$index = $this->wideBatchOf(row: $row);
 			if ($index !== null) {
-				$wanted[$index][$this->rowKey(row: $row)][] = (int) ($row['_id'] ?? 0);
+				$wanted[$index][self::rowKey(row: $row)][] = (int) ($row['_id'] ?? 0);
 			}
 		}
 
@@ -120,7 +120,7 @@ final class UnionPageLayout {
 				continue;
 			}
 
-			$read = ($full[$this->rowKey(row: $row)][(string) ($row['_id'] ?? '')] ?? null);
+			$read = ($full[self::rowKey(row: $row)][(string) ($row['_id'] ?? '')] ?? null);
 			if ($read !== null) {
 				$page[] = $this->rowInFull(read: $read, picked: $row);
 			}
@@ -137,7 +137,7 @@ final class UnionPageLayout {
 	 * @return int|null The batch index.
 	 */
 	private function wideBatchOf(array $row): ?int {
-		$key = $this->rowKey(row: $row);
+		$key = self::rowKey(row: $row);
 		if (isset($this->pairs[$key]) === false) {
 			return null;
 		}
@@ -151,14 +151,27 @@ final class UnionPageLayout {
 	}//end wideBatchOf()
 
 	/**
+	 * The pair key of one row read from a union arm.
+	 *
+	 * @param array $row The row, carrying `_union_register_id` and `_union_schema_id`.
+	 *
+	 * @return string The key.
+	 *
+	 * @spec openspec/changes/archive/2026-12-10-a-search-reads-only-its-page-in-full/tasks.md#task-1.3
+	 */
+	public function keyOfRow(array $row): string {
+		return self::rowKey(row: $row);
+	}//end keyOfRow()
+
+	/**
 	 * The pair key of a row the union returned.
 	 *
 	 * @param array $row The row, carrying the arm's register and schema.
 	 *
 	 * @return string The key.
 	 */
-	private function rowKey(array $row): string {
-		return $this->key(registerId: ($row['_union_register_id'] ?? null), schemaId: ($row['_union_schema_id'] ?? null));
+	private static function rowKey(array $row): string {
+		return self::key(registerId: ($row['_union_register_id'] ?? null), schemaId: ($row['_union_schema_id'] ?? null));
 	}//end rowKey()
 
 	/**

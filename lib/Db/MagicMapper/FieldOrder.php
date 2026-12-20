@@ -40,14 +40,14 @@ final class FieldOrder {
 	 *
 	 * @param IQueryBuilder $qb        The query the field orders.
 	 * @param string        $field     The field as requested.
-	 * @param mixed         $direction The direction as requested: ASC or DESC in any case, ASC for anything else.
+	 * @param mixed         $direction The direction as requested; anything but ASC or DESC (any case) orders ASC.
 	 */
 	public function __construct(
 		public readonly IQueryBuilder $qb,
 		public readonly string $field,
 		mixed $direction
 	) {
-		$this->direction = $this->sqlDirection(requested: $direction);
+		$this->direction = self::direction(requested: $direction);
 	}//end __construct()
 
 	/**
@@ -57,12 +57,12 @@ final class FieldOrder {
 	 *
 	 * @return string ASC or DESC
 	 */
-	private function sqlDirection(mixed $requested): string {
+	public static function direction(mixed $requested): string {
 		$direction = strtoupper($requested);
 		if (in_array($direction, ['ASC', 'DESC'], true) === false) {
 			return 'ASC';
 		}
 
 		return $direction;
-	}//end sqlDirection()
+	}//end direction()
 }//end class

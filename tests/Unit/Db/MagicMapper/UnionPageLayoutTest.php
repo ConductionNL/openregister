@@ -75,7 +75,7 @@ class UnionPageLayoutTest extends TestCase {
 
 	public function testAPairWithoutASchemaIsLeftOut(): void {
 		$this->assertSame(['1:10', '1:20'], array_keys($this->layout()->pairs));
-		$this->assertSame('7:', (new UnionPageLayout())->key(registerId: 7, schemaId: null));
+		$this->assertSame('7:', UnionPageLayout::key(registerId: 7, schemaId: null));
 	}//end testAPairWithoutASchemaIsLeftOut()
 
 	public function testOnlyRowsOfAWideBatchAreReadAgain(): void {

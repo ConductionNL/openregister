@@ -319,7 +319,7 @@ class GeneratedIdentifierListener implements IEventListener {
 		$old = $event->getOldObject();
 		// The audited identifier scheme migration is the one writer that may
 		// change an issued value; it keeps the old one as a foreign identifier.
-		if ($old === null || IdentityRewriteScope::isActive() === true) {
+		if ($old === null || (new IdentityRewriteScope())->isActive() === true) {
 			return;
 		}
 

@@ -27,12 +27,12 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
  */
 #[CoversClass(PdfImageBurner::class)]
-#[CoversClass(\OCA\OpenRegister\Service\File\Ascii85Decoder::class)]
 #[UsesClass(ImageBurner::class)]
 #[UsesClass(ImageRegion::class)]
 #[UsesClass(ImageRegionNotBurnableException::class)]
 #[CoversClass(\OCA\OpenRegister\Service\File\PdfImageDecoder::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\PdfImageUnreadableException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\Ascii85Decoder::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\PdfPageBlanker::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard::class)]
 final class PdfImageBurnerTest extends TestCase {
@@ -113,6 +113,16 @@ final class PdfImageBurnerTest extends TestCase {
 		$samples = (string)$image->get_stream(false);
 		$this->assertSame(["\0\0\0"], PdfImageFixture::pixels($samples, 3, [32, 32, 47, 47]), 'The region is one opaque fill.');
 	}//end testAnAscii85WrappedJpegIsReadAndBurned()
+
+	public function testAscii85DecodesTheReferenceForms(): void {
+		$this->assertSame('Man ', (new \OCA\OpenRegister\Service\File\Ascii85Decoder())->decode('9jqo^'));
+		$this->assertSame('Man ', (new \OCA\OpenRegister\Service\File\Ascii85Decoder())->decode("<~9jq\no^~>"));
+		$this->assertSame("\0\0\0\0Man", (new \OCA\OpenRegister\Service\File\Ascii85Decoder())->decode('z9jqo~>'));
+		$bytes = random_bytes(1001);
+		$this->assertSame($bytes, (new \OCA\OpenRegister\Service\File\Ascii85Decoder())->decode(PdfImageFixture::ascii85($bytes)));
+		$this->assertNull((new \OCA\OpenRegister\Service\File\Ascii85Decoder())->decode('9jq{o'));
+		$this->assertNull((new \OCA\OpenRegister\Service\File\Ascii85Decoder())->decode('9jqo^9'));
+	}//end testAscii85DecodesTheReferenceForms()
 
 	public function testAGrayFlateImageStaysGrayAndKeepsItsOtherPixels(): void {
 		$source = PdfImageFixture::onePage(PdfImageFixture::rawImage('/DeviceGray', 1));

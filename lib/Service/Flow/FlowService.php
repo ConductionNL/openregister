@@ -86,12 +86,14 @@ class FlowService implements FlowServiceInterface {
 	 * @param FlowRunDispatch $dispatch The run queue and executor, the inline advancer and the run authorization.
 	 * @param FlowDeletionSweep $sweep The runs, step rows and carried state a deleted flow takes with it.
 	 * @param FlowServicePlatform $platform The acting user, the log and the lazy service lookup.
+	 * @param FlowDraftPins $pins The shape check of the pinned step output a draft keeps.
 	 */
 	public function __construct(
 		private readonly FlowDefinitionStore $definitions,
 		private readonly FlowRunDispatch $dispatch,
 		private readonly FlowDeletionSweep $sweep,
 		private readonly FlowServicePlatform $platform,
+		private readonly FlowDraftPins $pins=new FlowDraftPins(),
 	) {
 	}//end __construct()
 
@@ -283,7 +285,7 @@ class FlowService implements FlowServiceInterface {
 		$flow = $this->find(uuid: $uuid);
 		$this->assertEditable(flow: $flow);
 
-		$flow->setPins(FlowDraftPins::normalise(pins: $pins, nodes: ($flow->getNodes() ?? [])));
+		$flow->setPins($this->pins->normalise(pins: $pins, nodes: ($flow->getNodes() ?? [])));
 		$flow->setUpdated(new DateTime());
 
 		return $this->definitions->mapper->update($flow);

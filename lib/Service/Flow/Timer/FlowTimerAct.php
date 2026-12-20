@@ -31,25 +31,17 @@ use DateTimeInterface;
 final class FlowTimerAct {
 
 	/**
-	 * The clock.
-	 *
-	 * @var DateTimeImmutable
-	 */
-	public readonly DateTimeImmutable $now;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param string|null            $actor The acting identity.
-	 * @param DateTimeImmutable|null $now   The clock; null is the real clock.
+	 * @param DateTimeImmutable      $now   The clock.
 	 * @param DateTimeInterface|null $when  The moment the act names: the new anchor of a supersession.
 	 */
 	public function __construct(
 		public readonly ?string $actor,
-		?DateTimeImmutable $now = null,
+		public readonly DateTimeImmutable $now,
 		public readonly ?DateTimeInterface $when = null,
 	) {
-		$this->now = ($now ?? new DateTimeImmutable());
 	}//end __construct()
 
 	/**
