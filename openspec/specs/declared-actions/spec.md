@@ -310,6 +310,7 @@ with the action, the person as `triggeredBy` and `runAs: system`.
 - **WHEN** the handler runs `publish` on their case
 - **THEN** the publication is created
 - **AND** its audit entry names `publish`, the handler as `triggeredBy` and `runAs: system`
+- @e2e exclude no screen: OpenRegister renders no page that runs a declared action; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\ObjectAction\ObjectActionElevationTest::testAHandlerPublishesIntoARegisterTheyCannotWrite and phpunit:OCA\OpenRegister\Tests\Unit\Service\ObjectAction\ObjectActionElevationTest::testAnElevatedWriteIsAttributedAndAnOrdinaryOneIsNot
 
 #### Scenario: an unlisted write is not elevated
 

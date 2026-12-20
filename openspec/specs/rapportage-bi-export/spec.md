@@ -408,6 +408,7 @@ An OData v4 compatible endpoint MUST be available for integration with Power BI,
 - **THEN** the endpoint MUST enforce the same RBAC rules as the REST API
 - **AND** schemas the user cannot access MUST NOT appear in the service document
 - **AND** property-level RBAC MUST filter the `$select` results
+- @e2e exclude an OData API contract for BI clients, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\Service\OData\ODataServiceTest::testTheServiceDocumentListsOnlyTheSchemasTheCallerMayRead and phpunit:OCA\OpenRegister\Tests\Unit\Search\Service\OData\ODataServiceTest::testAPageTranslatesTheFilterRunsTheRbacSearchAndDropsUnreadableProperties and phpunit:OCA\OpenRegister\Tests\Unit\Search\Service\OData\ODataServiceTest::testSelectPicksTheColumnsAndAnUnreadableOneStaysAbsent
 
 #### Scenario: OData pagination for large datasets
 - **GIVEN** schema `meldingen` contains 50,000 objects
@@ -415,12 +416,14 @@ An OData v4 compatible endpoint MUST be available for integration with Power BI,
 - **THEN** the endpoint MUST return a default page size of 100 objects
 - **AND** include `@odata.nextLink` for the next page
 - **AND** Power BI MUST be able to follow `@odata.nextLink` to retrieve all pages
+- @e2e exclude an OData API contract for BI clients, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\Service\OData\ODataQueryTranslatorTest::testDefaultPageSizeIsOneHundredAndALargerTopIsServedInPagesOfAThousand and phpunit:OCA\OpenRegister\Tests\Unit\Search\Service\OData\ODataServiceTest::testAPageTranslatesTheFilterRunsTheRbacSearchAndDropsUnreadableProperties and phpunit:OCA\OpenRegister\Tests\Unit\Search\Service\OData\ODataServiceTest::testNextLinkPagesThroughEverythingWithoutTopAndStopsAtTheRequestedTop
 
 #### Scenario: OData filter translation
 - **GIVEN** Power BI sends `$filter=status eq 'nieuw' and created gt 2026-01-01`
 - **WHEN** the OData controller parses the filter
 - **THEN** it MUST translate to the equivalent OpenRegister query: `{"status": "nieuw", "@self.created>": "2026-01-01"}`
 - **AND** execute the query via `ObjectService::searchObjects()` with RBAC enforcement
+- @e2e exclude an OData API contract for BI clients, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\Service\OData\ODataQueryTranslatorTest::testTheSpecFilterTranslatesToAPropertyAndAMetadataComparison and phpunit:OCA\OpenRegister\Tests\Unit\Search\Service\OData\ODataServiceTest::testAPageTranslatesTheFilterRunsTheRbacSearchAndDropsUnreadableProperties
 
 ### Requirement: The OData service and metadata documents read the schemas in one query
 
