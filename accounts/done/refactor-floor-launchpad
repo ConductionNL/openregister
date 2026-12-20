@@ -1,0 +1,1 @@
+2026-12-20T18:27:43Z cc-8: on launchpad main b0867974 both pass locally (hydra-gates main): floor_check against-floor PASS (component_* measure again), check_sig_floor gate-123 PASS (28 floored checks held). CI run on b0867974 still in progress at check time.

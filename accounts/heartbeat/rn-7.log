@@ -80,3 +80,5 @@
 2026-12-20T17:15:06Z rn-7 start
 2026-12-20T17:36:15Z rn-7 end app-buildiq green:yes scenarios:covered 328->285 uncovered perf:0 sig:0
 2026-12-20T18:15:59Z rn-7 start
+2026-12-20T18:24:36Z rn-7 end thematiq-new-menu-1220 READY pipelinq#5434
+2026-12-20T18:25:20Z rn-7 end perf-nextcloud-vue items 0/4 PR none (lever b already done, noted)
