@@ -4906,6 +4906,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rules/ConditionJudgement[.]php$'
         - type: directory
+          value: 'lib/Service/Rules/ConditionReferenceValue[.]php$'
+        - type: directory
           value: 'lib/Service/Rules/ConditionRefusedException[.]php$'
         - type: directory
           value: 'lib/Service/Rules/ConditionTracer[.]php$'

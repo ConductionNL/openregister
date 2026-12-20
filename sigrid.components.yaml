@@ -2460,6 +2460,7 @@ components:
       - ".*/lib/Service/Rules/ConditionDialect[.]php"
       - ".*/lib/Service/Rules/ConditionEvaluation[.]php"
       - ".*/lib/Service/Rules/ConditionJudgement[.]php"
+      - ".*/lib/Service/Rules/ConditionReferenceValue[.]php"
       - ".*/lib/Service/Rules/ConditionRefusedException[.]php"
       - ".*/lib/Service/Rules/ConditionTracer[.]php"
       - ".*/lib/Service/Rules/ConditionTracerInterface[.]php"
