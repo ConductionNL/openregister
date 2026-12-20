@@ -129,6 +129,7 @@ Every AppHost generic class SHALL be subclassable (no `final`, protected hook me
 
 - **WHEN** `Bootstrap::register($context, new LeafAdoption($appId, $options))` is called with all standard options enabled and every aliased factory is resolved through a container
 - **THEN** each factory produces a real generic instance — including `Controller\PreferencesController` → `GenericPreferencesController` — with no dangling reference to a non-existent class
+- @e2e exclude covered by tests/Unit/AppHost/BootstrapFactoryChainTest.php::testAllFactoriesResolveToRealClassesWithFullOptions (phpunit)
 
 ### Requirement: The app shell's boot reads ride along with the page
 
