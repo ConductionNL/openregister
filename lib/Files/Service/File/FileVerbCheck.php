@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Files\Service\File;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
 
 /**
  * The object, the schema that carries its rule, and the file verb asked about.
@@ -45,4 +46,17 @@ final class FileVerbCheck {
 		public readonly string $verb,
 	) {
 	}//end __construct()
+
+	/**
+	 * The permission ask for this check: the verb as the action on the object, asked by the session user.
+	 *
+	 * @return PermissionAsk The ask the permission handler decides.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
+	 */
+	public function ask(): PermissionAsk {
+		return (new PermissionAsk(schema: $this->schema, action: $this->verb))
+			->askedBy(userId: null, objectOwner: $this->object->getOwner())
+			->about(object: $this->object, register: null);
+	}//end ask()
 }//end class

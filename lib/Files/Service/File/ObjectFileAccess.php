@@ -31,7 +31,6 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFileRightsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
-use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\WriteCause;
 use Throwable;
 
@@ -194,22 +193,12 @@ class ObjectFileAccess implements ObjectFileRightsInterface {
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function mayUpdate(ObjectEntity $object): bool {
-		$schemaId = $object->getSchema();
-		if ($schemaId === null || $schemaId === '') {
+		$schema = $this->schemaOf(object: $object);
+		if ($schema === null) {
 			return false;
 		}
 
-		try {
-			$schema = $this->schemaMapper->find(id: $schemaId, _rbac: false, _multitenancy: false);
-
-			return $this->permissionHandler->hasPermission(
-				ask: (new PermissionAsk(schema: $schema, action: 'update'))
-					->askedBy(userId: null, objectOwner: $object->getOwner())
-					->about(object: $object, register: null)
-			);
-		} catch (Throwable $e) {
-			return false;
-		}
+		return $this->allows(check: new FileVerbCheck(schema: $schema, object: $object, verb: 'update'));
 	}//end mayUpdate()
 
 	/**
@@ -425,11 +414,7 @@ class ObjectFileAccess implements ObjectFileRightsInterface {
 	 */
 	private function allows(FileVerbCheck $check): bool {
 		try {
-			return $this->permissionHandler->hasPermission(
-				ask: (new PermissionAsk(schema: $check->schema, action: $check->verb))
-					->askedBy(userId: null, objectOwner: $check->object->getOwner())
-					->about(object: $check->object, register: null)
-			);
+			return $this->permissionHandler->hasPermission(ask: $check->ask());
 		} catch (Throwable $e) {
 			return false;
 		}
