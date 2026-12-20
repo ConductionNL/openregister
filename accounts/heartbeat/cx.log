@@ -2076,3 +2076,5 @@
 2026-12-20T10:15:01Z cx-8 start
 2026-12-20T10:17:05Z cx-3 end case-publish-to-github-1220 dossiq#10092 publish action; integriq#4934 race fix + notes + docs
 - 2026-12-20T10:17:25Z cx-3 run-end 38m reason:other: lane case-publish-to-github-1220 advanced on two PRs; the next unit (filter view) waits on a QUESTION and the remaining ones (Playwright, Newman mock host) do not fit the minutes left; context large lanes:case-publish-to-github-1220
+2026-12-20T10:19:06Z cx-4 end env-portal-match-1220 C on branch feature/fix-portal-empty-states (PR next run)
+- 2026-12-20T10:19:06Z cx-4 run-end 33m reason:other: the top lane (env-portal-match-1220) next needs a third portaliq PR, which one-PR-per-repo-per-run forbids; perf-filinq has nothing open; the free app-* lanes were checked by other workers in the last 15 min and need a ~10 min composer setup lanes:env-portal-match-1220,perf-filinq
