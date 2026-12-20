@@ -139,6 +139,7 @@ on mutation.
 - **WHEN** S is updated
 - **THEN** the next resolution of S MUST return the updated definition
 - **AND** MUST NOT be served from either cache layer
+- @e2e exclude covered by tests/Unit/Db/SchemaMapperIdentityMapTest.php::testClearingASchemaDropsItFromTheMap (phpunit; the request map re-reads after the write), tests/Unit/Db/SchemaMapperProbeAcrossRequestsTest.php::testAWriteMakesTheNextRequestProbeAgain (phpunit; the cross-request cache is skipped after the write) and tests/Unit/Db/SchemaMapper/SchemaRowCacheTest.php::testANewerStampMisses (phpunit; a row with a newer updated stamp is never answered from the cache)
 
 ### Requirement: Object references resolve without scanning every magic table
 
