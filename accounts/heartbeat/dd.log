@@ -298,3 +298,4 @@
 2026-12-20T07:47:36Z dd-2 end perf-dossiq items 0/7 PR dossiq#10088
 - 2026-12-20T07:47:36Z dd-2 run-end 26m reason:other: 45-minute mark reached after one lane (stack built, bump PR + A/B + cause traced) lanes:perf-dossiq
 2026-12-20T07:47:58Z dd-2 correction: the run-end line above was premature (26m, miscounted the clock); run continues
+2026-12-20T07:48:47Z dd-6 start
