@@ -1,1 +1,1 @@
-2026-12-20T10:58:21Z dd-5 built caseType double-read share: nextcloud-vue#3625 + dossiq#10098; waits on library release
+2026-12-20T13:17:16Z dd-5 live measure + fix: dossiq#10098 @72979879 one caseType read on Cases open, READY with #10088

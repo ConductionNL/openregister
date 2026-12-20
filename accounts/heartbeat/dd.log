@@ -484,3 +484,14 @@
 2026-12-20T12:53:48Z dd-6 end launchpad-live-errors-1220 3 errors fixed, failing requests 3->0 (numbers in #4535)
 2026-12-20T12:51:35Z dd-8 end or-phpmd-coupling setup only, no change (run ended at 50m); per-directory phpmd hint in lastrun
 2026-12-20T12:52:40Z dd-8 followup launchpad#4548 (hydra gate-16/122 from #4546)
+2026-12-20T13:08:05Z dd-4 end app-integriq green:3 reds left (covered by #4939/#4940) scenarios:unchanged unit:+5 classes perf:0 sig:0
+2026-12-20T13:08:05Z dd-4 run-end 33m reason:context-full
+2026-12-20T12:55:58Z dd-7 start
+2026-12-20T13:03:04Z dd-8 start
+2026-12-20T13:17:16Z dd-5 end perf-dossiq dossiq#10098 fixed (trackWholeRowRead), READY with #10088
+2026-12-20T13:03:27Z dd-5 end thematiq-new-menu-1220 nextcloud-vue#3628 READY (live check found create-modal bug)
+2026-12-20T13:06:04Z dd-8 end integriq-google-oauth-app-help-1220 integriq#4941 opened (READY), waiting on merge
+2026-12-20T13:13:39Z dd-1 start
+2026-12-20T13:14:59Z dd-3 end or-phpmd-static StaticAccess: 151->120, BooleanArgumentFlag: 56->52 (#16490)
+- 2026-12-20T13:14:59Z dd-3 run-end 47m reason:other: 45 min used; lane batch pushed and PR updated, next item (WriteCause, 150 call sites) left for the next run lanes:or-phpmd-static
+- 2026-12-20T13:18:49Z dd-5 run-end 38m reason:other: two lanes worked to READY PRs (nextcloud-vue#3628, dossiq#10098 fix), both now wait on merges; the remaining free lanes are app-* owner lanes needing a fresh setup that does not fit in the ~7 min left lanes:thematiq-new-menu-1220,perf-dossiq (re-checked waiting: hub-github-dossiq-twoway-sync-1219, conduction-boards-gap-1217, widget-chrome-1218, perf-portaliq)

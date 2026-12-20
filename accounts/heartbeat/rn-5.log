@@ -58,3 +58,6 @@
 2026-12-20T12:01:07Z rn-5 end perf-shillinq nothing to do, waiting on #4061/#4062
 2026-12-20T12:31:05Z rn-5 end app-integriq green:yes scenarios:covered 0 perf:0 sig:51 units
 - 2026-12-20T12:31:05Z rn-5 run-end 30m reason:context-full (large pasted instructions plus long unit listings; pushed and noted) lanes:perf-shillinq(nothing to do, waiting),app-integriq
+2026-12-20T13:00:30Z rn-5 start
+2026-12-20T13:06:58Z rn-5 end app-keepiq green:yes
+- 2026-12-20T13:07:34Z rn-5 run-end 7m reason:other: keepiq had nothing small left, auto mode refused several state-branch pushes (repeated once each), stopped rather than risk a parked session lanes:app-keepiq
