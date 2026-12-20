@@ -25599,3 +25599,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T02:16:10Z or-mod-builder B1 HALTED (13 Dec halt, no WORKER= in routine trig_014xD644ALzp3vHE6P2vhuwq; no unpushed work, no lease held, nothing built) [skip ci]
 - 2026-12-20T02:18:52Z dossiq-n1 HALTED (13 Dec halt still at top of APP-LANE-START.md and LANES.md; routine trig_013MPTMo3rJXhBWBFGYVJN57 has no WORKER=; no leases held, nothing unpushed, no work done; routine still fires hourly, pause it)
 - 2026-12-20T02:20:04Z or-mod-builder B2 HALTED (13 Dec halt, no WORKER= in routine trig_01A2bWdfRJmu41HWYZSLXzND; no unpushed work, no lease held, nothing built; still fires hourly, pause it) [skip ci]
+- 2026-12-20T02:20Z or-unit-U02 HALTED: no WORKER= in routine prompt (UNIT-LANE.md halt), no work or leases held [skip ci]
