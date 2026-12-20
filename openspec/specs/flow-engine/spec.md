@@ -2196,6 +2196,7 @@ An owner or an administrator SHALL be able to invite a user or a group to run on
 - **GIVEN** a flow and a colleague who does not own it
 - **WHEN** that colleague tries to invite somebody to run it
 - **THEN** the invitation SHALL be refused and the share list SHALL be unchanged
+- @e2e exclude a share-list rule with no screen of its own; asserted by phpunit:Service\Flow\FlowServiceSharingTest::testARecipientCannotEditDeleteOrReshare (a non-owner's share update is refused and the list stays as it was)
 
 ### Requirement: A manual trigger declares where the person goes next
 
