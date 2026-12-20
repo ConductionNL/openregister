@@ -3671,6 +3671,7 @@ Service/Schemas/ReferenceOptionsReader.php,69,Service,Service,Service/Schemas/Re
 Service/Schemas/RegisterModelService.php,344,Service,Service,Service/Schemas/RegisterModelService.php,0,,Core
 Service/Schemas/RepeatingGroupDeclarationValidator.php,65,Service,Service,Service/Schemas/RepeatingGroupDeclarationValidator.php,0,,Core
 Service/Schemas/SchemaCacheHandler.php,334,Service,Service,Service/Schemas/SchemaCacheHandler.php,0,63,Core
+Service/Schemas/SchemaCacheCodec.php,,Service,,,,,Core
 Service/Schemas/ScopedPropertyDeclaration.php,60,Service,Service,Service/Schemas/ScopedPropertyDeclaration.php,0,351,Kernel
 Service/Schemas/ScopedPropertyException.php,5,Service,Service,Service/Schemas/ScopedPropertyException.php,0,,Kernel
 Service/Schemas/ScopedPropertyGovernance.php,158,Service,Service,Service/Schemas/ScopedPropertyGovernance.php,0,,Core

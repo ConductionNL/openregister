@@ -1900,6 +1900,7 @@ components:
       - ".*/lib/Service/Schemas/RetentionAnnotationValidator[.]php"
       - ".*/lib/Service/Schemas/RowSchemaRefsInRegister[.]php"
       - ".*/lib/Service/Schemas/SchemaAnnotationValidators[.]php"
+      - ".*/lib/Service/Schemas/SchemaCacheCodec[.]php"
       - ".*/lib/Service/Schemas/SchemaCacheHandler[.]php"
       - ".*/lib/Service/Schemas/SchemaCacheHandlerInterface[.]php"
       - ".*/lib/Service/Schemas/SchemaCacheSlot[.]php"

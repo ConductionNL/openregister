@@ -15,6 +15,7 @@ use DateTime;
 use Exception;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Service\Schemas\SchemaCacheCodec;
 use OCA\OpenRegister\Service\Schemas\SchemaCacheHandler;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\DB\IResult;
@@ -738,7 +739,7 @@ class SchemaCacheHandlerTest extends TestCase {
 	}
 
 	// -----------------------------------------------------------------------
-	// serializeSchemaForCache() (private, tested via reflection with mock)
+	// SchemaCacheCodec::encode() (split out of the handler's serializeSchemaForCache())
 	// -----------------------------------------------------------------------
 
 	public function testSerializeSchemaForCacheViaReflection(): void {
@@ -746,11 +747,7 @@ class SchemaCacheHandlerTest extends TestCase {
 		$schema->setCreated(new DateTime('2025-06-01 12:00:00'));
 		$schema->setUpdated(new DateTime('2025-06-15 14:30:00'));
 
-		$ref = new ReflectionClass(SchemaCacheHandler::class);
-		$method = $ref->getMethod('serializeSchemaForCache');
-		$method->setAccessible(true);
-
-		$result = $method->invoke($this->handler, $schema);
+		$result = (new SchemaCacheCodec($this->logger))->encode($schema);
 
 		$this->assertSame(100, $result['id']);
 		$this->assertSame('test-uuid-100', $result['uuid']);
@@ -772,17 +769,13 @@ class SchemaCacheHandlerTest extends TestCase {
 		$schema = $this->createMockSchemaWithId(101);
 		// Don't set created/updated - they'll be null.
 
-		$ref = new ReflectionClass(SchemaCacheHandler::class);
-		$method = $ref->getMethod('serializeSchemaForCache');
-		$method->setAccessible(true);
-
-		$result = $method->invoke($this->handler, $schema);
+		$result = (new SchemaCacheCodec($this->logger))->encode($schema);
 		$this->assertNull($result['created']);
 		$this->assertNull($result['updated']);
 	}
 
 	// -----------------------------------------------------------------------
-	// reconstructSchemaFromCache() (private, tested via reflection)
+	// SchemaCacheCodec::decode() (split out of the handler's reconstructSchemaFromCache())
 	// These two used to assert that reconstruction ALWAYS failed, because the
 	// method called setTags()/setRegister() and Schema declares neither
 	// property. That is the bug, pinned as if it were the behaviour. The
@@ -810,11 +803,7 @@ class SchemaCacheHandlerTest extends TestCase {
 			'updated' => '2025-02-01 11:00:00',
 		];
 
-		$ref = new ReflectionClass(SchemaCacheHandler::class);
-		$method = $ref->getMethod('reconstructSchemaFromCache');
-		$method->setAccessible(true);
-
-		$result = $method->invoke($this->handler, $cachedData);
+		$result = (new SchemaCacheCodec($this->logger))->decode($cachedData);
 
 		$this->assertInstanceOf(Schema::class, $result);
 		$this->assertSame(200, $result->getId());
@@ -848,11 +837,7 @@ class SchemaCacheHandlerTest extends TestCase {
 			->method('error')
 			->with($this->stringContains('Failed to reconstruct schema from cache'));
 
-		$ref = new ReflectionClass(SchemaCacheHandler::class);
-		$method = $ref->getMethod('reconstructSchemaFromCache');
-		$method->setAccessible(true);
-
-		$this->assertNull($method->invoke($this->handler, $cachedData));
+		$this->assertNull((new SchemaCacheCodec($this->logger))->decode($cachedData));
 	}
 
 	// -----------------------------------------------------------------------

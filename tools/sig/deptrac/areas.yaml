@@ -3768,6 +3768,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Schemas/SchemaAnnotationValidators[.]php$'
         - type: directory
+          value: 'lib/Service/Schemas/SchemaCacheCodec[.]php$'
+        - type: directory
           value: 'lib/Service/Schemas/SchemaCacheHandler[.]php$'
         - type: directory
           value: 'lib/Service/Schemas/SchemaCacheHandlerInterface[.]php$'
