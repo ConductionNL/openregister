@@ -68,18 +68,21 @@ A filter value MAY also be the literal string `IS NULL` or `IS NOT NULL` (`?assi
 - **WHEN** the user filters with `?status=in_behandeling`
 - **THEN** `MagicSearchHandler.applyObjectFilters()` MUST add `WHERE t.status = 'in_behandeling'` to the query
 - **AND** only objects with exactly `status = 'in_behandeling'` MUST be returned
+- @e2e exclude query semantics with no screen of their own; run against a real sqlite table; asserted by phpunit:Db\MagicMapper\PropertyFiltersOnARealTableTest::testAnExactValueReturnsOnlyItsRows
 
 #### Scenario: IN-list filter for multiple values
 - **GIVEN** schema `meldingen` with property `status` (string)
 - **WHEN** the user filters with `?status[]=nieuw&status[]=in_behandeling` (PHP array syntax)
 - **THEN** the system MUST generate `WHERE t.status IN ('nieuw', 'in_behandeling')`
 - **AND** objects with either status value MUST be returned
+- @e2e exclude query semantics with no screen of their own; run against a real sqlite table; asserted by phpunit:Db\MagicMapper\PropertyFiltersOnARealTableTest::testAListReturnsTheRowsHoldingAnyOfIt
 
 #### Scenario: Greater-than and less-than range filters
 - **GIVEN** schema `subsidies` with property `bedrag` (number)
 - **WHEN** the user filters with `?bedrag_gte=5000&bedrag_lte=10000`
 - **THEN** the suffixes MUST reconstruct into `bedrag: { gte: 5000, lte: 10000 }`
 - **AND** only objects with `bedrag >= 5000 AND bedrag <= 10000` MUST be returned
+- @e2e exclude query semantics with no screen of their own; run against a real sqlite table; asserted by phpunit:Db\MagicMapper\PropertyFiltersOnARealTableTest::testSuffixedBoundsRebuildAndBoundTheRows
 
 #### Scenario: Null-check filter
 - **GIVEN** schema `meldingen` with property `afgehandeld_op` (string, format: date)
@@ -87,6 +90,7 @@ A filter value MAY also be the literal string `IS NULL` or `IS NOT NULL` (`?assi
 - **THEN** the query MUST carry `afgehandeld_op IS NULL`
 - **AND** only objects without an `afgehandeld_op` value MUST be returned
 - **AND** `?afgehandeld_op_isnull=false` MUST return exactly the complement
+- @e2e exclude query semantics with no screen of their own; run against a real sqlite table; asserted by phpunit:Db\MagicMapper\PropertyFiltersOnARealTableTest::testIsnullAndItsComplement
 
 #### Scenario: An operator bag carrying only isnull is not a bare IN list
 @e2e exclude query-layer operator with no browser surface — pinned by the same unit test
@@ -108,6 +112,7 @@ A filter value MAY also be the literal string `IS NULL` or `IS NOT NULL` (`?assi
 - **WHEN** the user filters with `?nonexistent=somevalue`
 - **THEN** `MagicSearchHandler.applyObjectFilters()` MUST add `WHERE 1 = 0` to ensure zero results
 - **AND** the property name MUST be tracked in `ignoredFilters` for client feedback in the response
+- @e2e exclude query semantics with no screen of their own; asserted by phpunit:Db\MagicMapper\PropertyFiltersOnARealTableTest::testAnUndeclaredPropertyReturnsNothing and Db\MagicSearchHandlerNestedPathFilterTest::testAnUndeclaredPropertyMatchesNothingAndIsReportedIgnored
 
 ### Requirement: Both filter spellings mean the same filter on object search and the aggregations
 
@@ -209,12 +214,14 @@ The system MUST support filtering on `type: array` (JSONB array columns) using P
 - **WHEN** the user filters with `?tags=overlast`
 - **THEN** `MagicSearchHandler.applyJsonArrayFilter()` MUST use `COALESCE(t.tags, '[]')::jsonb @> '["overlast"]'::jsonb`
 - **AND** only object A MUST be returned
+- @e2e exclude query semantics with no screen of their own; run against a real sqlite table; asserted by phpunit:Db\MagicMapper\PropertyFiltersOnARealTableTest::testOneValueOnAListPropertyReturnsTheRowsHoldingIt
 
 #### Scenario: Filter on array property with multiple values (OR logic)
 - **GIVEN** the same schema with objects having various tags
 - **WHEN** the user filters with `?tags[]=overlast&tags[]=parkeren`
 - **THEN** the system MUST generate OR conditions: `(tags @> '["overlast"]' OR tags @> '["parkeren"]')`
 - **AND** both object A and object B MUST be returned
+- @e2e exclude query semantics with no screen of their own; run against a real sqlite table; asserted by phpunit:Db\MagicMapper\PropertyFiltersOnARealTableTest::testSeveralValuesOnAListPropertyAreOred
 
 #### Scenario: Filter on object property with UUID value
 - **GIVEN** schema `meldingen` with property `melder` of `type: object` containing `{ "value": "uuid-123", "label": "Jan" }`
@@ -229,17 +236,20 @@ The system MUST support filtering on object metadata fields (register, schema, u
 - **WHEN** the API receives `?register=1&schema=2`
 - **THEN** `SearchQueryHandler.buildSearchQuery()` MUST place these into `query['@self']['register'] = 1` and `query['@self']['schema'] = 2`
 - **AND** `MagicSearchHandler.applyMetadataFilters()` MUST add `WHERE t._register = 1 AND t._schema = 2`
+- @e2e exclude query semantics with no screen of their own; run against a real sqlite table; asserted by phpunit:Db\MagicMapper\PropertyFiltersOnARealTableTest::testRegisterAndSchemaNarrowTogether
 
 #### Scenario: Filter by owner
 - **GIVEN** objects owned by different users
 - **WHEN** the API receives `?owner=admin`
 - **THEN** the system MUST filter on `t._owner = 'admin'` via the `@self` metadata filter mechanism
+- @e2e exclude query semantics with no screen of their own; run against a real sqlite table; asserted by phpunit:Db\MagicMapper\PropertyFiltersOnARealTableTest::testTheOwnerIsAMetadataFilter
 
 #### Scenario: Filter by multiple registers (array)
 - **GIVEN** a view combining objects from registers 1, 2, and 3
 - **WHEN** `SearchQueryHandler.applyViewsToQuery()` merges view registers into the query
 - **THEN** `query['@self']['register']` MUST be `[1, 2, 3]`
 - **AND** `MagicSearchHandler.applyMetadataFilters()` MUST use `WHERE t._register IN (1, 2, 3)`
+- @e2e exclude query semantics with no screen of their own; run against a real sqlite table; asserted by phpunit:Db\MagicMapper\PropertyFiltersOnARealTableTest::testSeveralRegistersAreAnInList
 
 ### Requirement: @self metadata filters support comparison operators
 A `@self` metadata filter MUST accept the same comparison-operator vocabulary as a schema-property filter — the bare keys `gte`, `lte`, `gt`, `lt`, `in`, `notIn`, `ne` — so that the same comparison does not need different syntax depending on whether the field is metadata or a property. An array value carrying none of those keys MUST retain its IN-list meaning. Multiple operators on one field MUST combine with AND.
