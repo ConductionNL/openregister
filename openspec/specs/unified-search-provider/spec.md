@@ -203,6 +203,7 @@ second declaration mechanism.
 - GIVEN pipelinq registered `urlTemplate: '/apps/pipelinq/#/clients/{uuid}'` for `pipelinq::client`
 - WHEN a search returns the client object with UUID `abc-123`
 - THEN the entry URL is `/apps/pipelinq/#/clients/abc-123`
+- @e2e exclude the search bar is Nextcloud's own; the provider's answer is asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\ObjectsProviderTest::testAClaimedHitLinksToTheConsumingAppsPage
 
 #### Scenario: Unclaimed result links to OpenRegister's object view
 - GIVEN no registration exists for the matched object's (register, schema) pair
@@ -550,12 +551,14 @@ An unclaimed pair SHALL keep the OpenRegister identity.
 - **GIVEN** two apps each claiming their own register and schema
 - **WHEN** a user searches within the first app's provider
 - **THEN** only objects of that app's claimed pairs are returned
+- @e2e exclude the search bar is Nextcloud's own; the provider's answer is asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\ObjectsProviderTest::testSearchingWithinOneIdentityReturnsOnlyThatAppsPairs
 
 #### Scenario: an unclaimed pair is unchanged
 
 - **GIVEN** a register and schema no app claims
 - **WHEN** a user searches everything
 - **THEN** its objects appear under the OpenRegister identity, as before
+- @e2e exclude the search bar is Nextcloud's own; the provider's answer is asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\ObjectsProviderTest::testAnUnclaimedPairKeepsTheOpenRegisterIdentity
 
 ### Requirement: A schema declares its result title, subline and ordering date (REQ-PSP-002)
 
@@ -599,6 +602,7 @@ returns less during rollout or backfill.
 - **WHEN** a user searches a term that only objects of one schema match
 - **THEN** the provider asks the index once and opens only that schema's table
 - **AND** the search of that table still runs with RBAC and tenant isolation on
+- @e2e exclude the search bar is Nextcloud's own; the provider's answer is asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\ObjectsProviderTest::testTheIndexNarrowsTheSchemasSearchedAndKeepsRbac
 
 #### Scenario: Provider falls back when the index is off or incomplete
 - **GIVEN** the search index is disabled, or a schema is not yet backfilled
