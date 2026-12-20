@@ -241,3 +241,8 @@
 - TRAP: AnthropicMessageFormat::inputSchema must not look like McpInputSchema::normalise or NextcloudChatMapper::buildTools (jscpd 6-line clone). NextcloudChatMapper::buildTools (in #2500's file) has the same schema block: after #2500 merges, let it call a shared helper.
 - Setup: composer-local route with --prefer-source took ~12 min (prefer-dist timed out at 580 s); openregister full clone at /home/user/openregister serves the OR classes.
 - Next candidates (untouched by open PRs): Engine::processMessage (93 NLOC, 16 params), ScheduleService runAgentViaEngine/replayRun/runCommitted/dispatch/dryRunNow/pauseForUser/writeRunAudit (big class: check phpmd limits first), ContextRetrievalHandler::searchContext, FlowAgentRunService::runAgentAndWriteBack, DelegationService::runDelegatedTurn, AiOversightService::listForSubject (45, 5 params public), CodeSandboxToolDescriptors::forReach, ResponseGenerationHandler::runTurn, NextcloudTaskClient::chatWithTools, Seed* repair data arrays.
+
+## 2026-12-20T08:59:47Z dd-5 (opus)
+- Goal 1: main fe9774af green (CI, Release, Spec Validation). No open PR CONFLICTING except #2469 (already WITHDRAWN).
+- Goal 4: hermiq#2502 (feature/sig-units-hermiq-1220-dd5 -> feature/refactoring, non-draft): AiOversightService::listForSubject, HandoffDelivery::deliver, RecordSummaryService::summarise, RunNowController::run, AiFeatureBindingService::bind, TalkSessionRoom::createForSession, TalkApprovalBinding::bind split. Ratchet 0 findings (20 units); 2 new tests for surviving mutants; full psalm clean (baseline: same StartFields/Compliance lines as #2501 + mine).
+- Skipped: PublicRetrievalService::retrieve (split pushes phpmd ExcessiveClassComplexity 50 -> 52); RestorePlanner::planBackupSchema (by-reference counts through tally()).
