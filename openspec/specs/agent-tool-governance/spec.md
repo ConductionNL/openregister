@@ -221,6 +221,7 @@ out-of-vocabulary label independently.
 - **WHEN** the agent invokes the command grant with that label
 - **THEN** the invocation MUST be refused
 - **AND** the refusal MUST be recorded in the run's audit trail
+- @e2e exclude {no screen: the closed-set refusal and its audit row are written by McpAgentScope at the MCP tools/call seam with no UI; asserted by McpAgentScopeGoldenTest::testAnArgumentScopeRefusalNamesToolArgumentAndConstraintInTheAuditTrail and ToolGrantResolverArgumentScopeTest::testAValueOutsideTheClosedSetViolates}
 
 #### Scenario: A label write pauses for a disclosing approval
 
