@@ -1,1 +1,1 @@
-2026-12-20T04:27:18Z cx-5 #16469 +285 scenarios (gate uncovered 2474->2189, head e81e50787), 3 new + 6 strengthened tests, all mutation-checked
+2026-12-20T05:05:11Z dd-4 #16469 head 18a4e9ddc: gate uncovered 2189->2133 (56 scenarios), 1 new + 6 strengthened tests, all mutation-checked
