@@ -228,4 +228,4 @@
 ## 2026-12-20T10:12:30Z cx-4 (env-portal-match-1220)
 - #4766 MERGED: links to the in-page account way lead to the portal's own sign-in page (src/site/lib/wayLink.js, route.inPage set in authApi modeRoute).
 - #4767 READY: portal-own password reset (POST /portal/api/identity/password-reset, PasswordResetRequestJob, ObjectAccountService::reset). The sign-in card keys reaching the site are whitelisted in PortalSignInText::modeLabels.
-- Branch feature/fix-portal-empty-states (no PR yet): calm empty sentence in CollectionTable.
+- Branch feature/fix-portal-empty-states (no PR yet, ready to open non-draft): calm empty sentence in CollectionTable + overview block empty/empties.
