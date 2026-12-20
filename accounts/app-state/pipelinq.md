@@ -286,3 +286,6 @@ Requirement already satisfied: pathspec in /usr/local/lib/python3.13/site-packag
 
 ## 2026-12-20T21:42:52Z cb-7 (opus) stream-dedup-1220
 - feature/refactoring: TouchpointService::referenceId was a copy of the new StoredReference trait's reference(); routed to the trait: pipelinq#5436 (Touchpoint|StoredRowReads 29 tests green, phpcs clean). test-coverage: one entity-notes scenario has a prose and a named exclude (left). Sms/WhatsApp adapter tests with identical bodies test different adapters (not duplicates).
+
+## 2026-12-20T22:08:42Z rn-6 (sonnet, app-pipelinq), short check
+- Goal 1: main f6d338c5 green (40 success, 16 skipped). Open PRs: only dependabot bumps and the #5426 promotion draft; none conflicting. The coverage, perf and refactoring PRs have merged. No code this run; next: dd-3's remaining lizard units list above, after fetching feature/refactoring (9f034031) to see which are already split.
