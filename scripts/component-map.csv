@@ -2482,6 +2482,7 @@ Service/ExampleSet/ExampleSetAccounts.php,146,Service,Configuration,Configuratio
 Service/ExampleSet/ExampleSetActingAs.php,51,Service,Configuration,Configuration/Service/ExampleSet/ExampleSetActingAs.php,0,380,Configuration
 Service/ExampleSet/ExampleSetAppConfig.php,161,Service,Configuration,Configuration/Service/ExampleSet/ExampleSetAppConfig.php,0,,Configuration
 Service/ExampleSet/ExampleSetAppointments.php,200,Service,Configuration,Configuration/Service/ExampleSet/ExampleSetAppointments.php,0,,Configuration
+Service/ExampleSet/ExampleSetIcs.php,163,Service,Configuration,Configuration/Service/ExampleSet/ExampleSetIcs.php,0,,Configuration
 Service/ExampleSet/ExampleSetArchival.php,115,Service,Configuration,Configuration/Service/ExampleSet/ExampleSetArchival.php,0,,Configuration
 Service/ExampleSet/ExampleSetAuditEntries.php,96,Service,Configuration,Configuration/Service/ExampleSet/ExampleSetAuditEntries.php,0,,Configuration
 Service/ExampleSet/ExampleSetCasePlans.php,102,Service,Work,Work/Service/ExampleSet/ExampleSetCasePlans.php,0,280,Configuration

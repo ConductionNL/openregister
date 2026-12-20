@@ -37,6 +37,7 @@ use Psr\Container\ContainerInterface;
 
 /**
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppointments
+ * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetIcs
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetDeckCards
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetCollectivesPages
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetTalkConversations
