@@ -454,6 +454,7 @@ class MagicMapperSearchObjectsPaginatedTest extends TestCase {
 		foreach ($value as $key => $item) {
 			$value[$key] = $this->withoutTimings(value: $item);
 			if (is_string($key) === true && str_ends_with($key, '_ms') === true) {
+				$this->assertTrue(is_int($item) === true || is_float($item) === true, $key . ' is a measured time');
 				$value[$key] = '<ms>';
 			}
 		}
