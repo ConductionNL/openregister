@@ -666,6 +666,7 @@ number SHALL be ignored. The filter SHALL NOT widen what the caller may read.
 - **GIVEN** entries in registers 5 and 6 the caller may read
 - **WHEN** the caller asks for `/api/audit-trails/readable?register=5`
 - **THEN** the trail is queried with register 5 only
+- @e2e exclude covered by tests/Unit/Controller/ReadableAuditTrailRegisterFilterTest.php::testARegisterIdNarrowsTheQuery (phpunit)
 
 #### Scenario: A register that is not an id is ignored
 
