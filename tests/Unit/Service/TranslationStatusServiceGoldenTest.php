@@ -18,6 +18,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Core\RequestLanguagesInterface;
 use OCA\OpenRegister\Db\Translation\LanguageCoverageCheck;
 use OCA\OpenRegister\Db\TranslationEdit;
 use OCA\OpenRegister\Db\TranslationFilter;
@@ -32,6 +33,7 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 
 /**
  * Pins the current observable behaviour of TranslationStatusService.
@@ -159,6 +161,41 @@ class TranslationStatusServiceGoldenTest extends TestCase {
 			$this->service->completenessForObject('u1', new Schema())
 		);
 	}//end testCompletenessRatiosCapAndRound()
+
+	/**
+	 * Only the translatable properties count: five properties, three translatable, so the total is three.
+	 *
+	 * Uses the real TranslationHandler, so a non-translatable property counted into
+	 * the total would lower every ratio.
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-completeness-excludes-non-translatable-properties
+	 *
+	 * @return void
+	 */
+	public function testCompletenessCountsOnlyTheTranslatableProperties(): void {
+		$schema = new Schema();
+		$schema->setProperties([
+			'titel' => ['type' => 'string', 'translatable' => true],
+			'omschrijving' => ['type' => 'string', 'translatable' => true],
+			'toelichting' => ['type' => 'string', 'translatable' => true],
+			'zaaknummer' => ['type' => 'string'],
+			'bedrag' => ['type' => 'number', 'translatable' => false],
+		]);
+		$service = new TranslationStatusService(
+			$this->mapper,
+			new TranslationHandler($this->createMock(RequestLanguagesInterface::class), $this->createMock(LoggerInterface::class)),
+			$this->session
+		);
+		$this->mapper->method('getCompletenessByObject')->with('u1')->willReturn(['nl' => 3, 'en' => 2]);
+
+		$this->assertSame(
+			[
+				'nl' => ['translated' => 3, 'total' => 3, 'ratio' => 1.0],
+				'en' => ['translated' => 2, 'total' => 3, 'ratio' => 0.67],
+			],
+			$service->completenessForObject('u1', $schema)
+		);
+	}//end testCompletenessCountsOnlyTheTranslatableProperties()
 
 	/**
 	 * @spec openspec/specs/register-i18n/spec.md

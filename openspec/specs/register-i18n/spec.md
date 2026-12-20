@@ -462,6 +462,7 @@ The system MUST track and expose translation completeness metrics at both the ob
 - **WHEN** completeness is calculated
 - **THEN** only the 3 translatable properties SHALL be counted in the metric
 - **AND** non-translatable properties SHALL be ignored
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\TranslationStatusServiceGoldenTest::testCompletenessCountsOnlyTheTranslatableProperties
 
 ### Requirement: Content-Language vs UI language MUST be clearly distinguished
 
