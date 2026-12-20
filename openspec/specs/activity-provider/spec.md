@@ -190,6 +190,7 @@ The provider, settings, and filter MUST be declared in `appinfo/info.xml` under 
   - `<setting>OCA\OpenRegister\Activity\Setting\RegisterSetting</setting>`
   - `<setting>OCA\OpenRegister\Activity\Setting\SchemaSetting</setting>`
   - `<filter>OCA\OpenRegister\Activity\Filter</filter>`
+- @e2e exclude no screen: Nextcloud reads info.xml at app load; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Activity\ActivityInfoXmlDeclarationTest::testTheActivitySectionNamesTheProviderTheThreeSettingsAndTheFilter
 
 ### Requirement: The ActivityEventListener MUST be registered for all entity events
 
@@ -208,12 +209,14 @@ A single event listener class MUST handle all nine OpenRegister entity events an
   - `SchemaCreatedEvent::class` -> `ActivityEventListener::class`
   - `SchemaUpdatedEvent::class` -> `ActivityEventListener::class`
   - `SchemaDeletedEvent::class` -> `ActivityEventListener::class`
+- @e2e exclude no screen: the registrations run at app boot; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Notifications\Listener\Registrar\NotificationsListenerRegistrarTest::testTheActivityStream
 
 #### Scenario: Listener dispatches to correct service methods
 - **GIVEN** an `ObjectCreatedEvent` is received by the listener
 - **WHEN** `handle()` is called
 - **THEN** it SHALL call `ActivityService::publishObjectCreated()` with the object from the event
 - **AND** the same dispatch pattern SHALL apply for all nine event types
+- @e2e exclude no screen: the listener runs inside the event dispatcher; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Notifications\Listener\ActivityEventListenerRoutingTest::testAnEventPublishesExactlyItsOwnActivity and OCA\OpenRegister\Tests\Unit\Notifications\Listener\ActivityEventListenerRoutingTest::testAnObjectUpdatePublishesTheNewAndOldObject
 
 ### Requirement: i18n MUST be applied to all user-visible strings
 
