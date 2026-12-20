@@ -510,6 +510,7 @@
   "lib/Kernel/Contracts/Core/ImageBurnerInterface.php",
   "lib/Kernel/Contracts/Core/JobRunRecordingInterface.php",
   "lib/Kernel/Contracts/Core/LifecycleStatesKeeperInterface.php",
+  "lib/Kernel/Contracts/Core/LifecycleStatesQueryInterface.php",
   "lib/Kernel/Contracts/Core/ListenerDeferralInterface.php",
   "lib/Kernel/Contracts/Core/MagicTableResaveInterface.php",
   "lib/Kernel/Contracts/Core/ManagedFoldersInterface.php",
@@ -1301,11 +1302,11 @@
  "exposed_loc": {
   "Compliance": 638,
   "Configuration": 121,
-  "Core": 18099,
+  "Core": 17893,
   "Files": 266,
-  "Integrations": 1959,
-  "Kernel": 14026,
-  "Notifications": 880,
+  "Integrations": 1964,
+  "Kernel": 14024,
+  "Notifications": 888,
   "Platform": 0,
   "Processes": 678,
   "Search": 343
@@ -2101,7 +2102,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 16770,
- "total_loc": 576117,
+ "kernel_loc": 16768,
+ "total_loc": 577500,
  "violation_degree": 0.0019
 }
