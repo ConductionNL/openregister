@@ -118,4 +118,56 @@ final class ReportSectionQueryDirectTest extends TestCase {
 		$this->expectExceptionMessage('DATEDIFF is not available here');
 		$this->query([])->data(self::source(), ['type' => 'metric', 'expression' => "DATEDIFF(@self.updated, @self.created, 'days')"], self::period());
 	}//end testADateDifferenceWithoutTheDateReaderIsRefused()
+
+	/**
+	 * DATEDIFF over completed meldingen: the average days between creation and
+	 * last update, asked with the section's filter, is the section's one value.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#scenario-average-handling-time-calculation
+	 */
+	public function testTheAverageHandlingTimeIsTheSectionsSingleMetric(): void {
+		$asked = [];
+		$dates = $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportDateDifference::class);
+		$dates->method('average')->willReturnCallback(
+			static function (ReportSectionSource $source, array $filter, array $dates) use (&$asked): float {
+				$asked[] = [$filter, $dates];
+				return 3.25;
+			}
+		);
+		$runner = $this->createMock(AggregationRunnerInterface::class);
+		$runner->expects($this->never())->method('runAdhocByRef');
+		$query = new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class)), $dates);
+
+		$section = ['type' => 'metric', 'key' => 'doorlooptijd_dagen', 'expression' => "DATEDIFF(@self.updated, @self.created, 'days')", 'filters' => ['status' => 'afgehandeld']];
+		$data = $query->data(self::source($section), $section, self::period());
+
+		$this->assertSame([['key' => 'doorlooptijd_dagen', 'value' => 3.3]], $data['groups']);
+		$this->assertSame(3.3, $data['metric']['value']);
+		$this->assertCount(1, $asked);
+		$this->assertSame('afgehandeld', $asked[0][0]['status']);
+		$this->assertSame(['later' => '@self.updated', 'earlier' => '@self.created', 'unit' => 'days'], $asked[0][1]);
+	}//end testTheAverageHandlingTimeIsTheSectionsSingleMetric()
+
+	/**
+	 * An SLA compliance of 85% against green >= 90 and yellow >= 75 shows 85.0 in
+	 * yellow, and the thresholds travel with the answer for the frontend.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#scenario-conditional-kpi-with-threshold
+	 */
+	public function testAnEightyFivePercentSlaIsYellowAndCarriesItsThresholds(): void {
+		$section = [
+			'type' => 'metric',
+			'key' => 'sla',
+			'expression' => 'COUNT(*) / 20 * 100',
+			'unit' => '%',
+			'thresholds' => [['min' => 90, 'level' => 'green'], ['min' => 75, 'level' => 'yellow'], ['level' => 'red']],
+		];
+		$data = $this->query(['count' => 17])->data(self::source(), $section, self::period());
+
+		$this->assertEquals(85.0, $data['metric']['value']);
+		$this->assertSame(1, $data['metric']['decimals']);
+		$this->assertSame('%', $data['metric']['unit']);
+		$this->assertSame('yellow', $data['metric']['level']);
+		$this->assertSame(['green', 'yellow', 'red'], array_column($data['metric']['thresholds'], 'level'));
+	}//end testAnEightyFivePercentSlaIsYellowAndCarriesItsThresholds()
 }//end class

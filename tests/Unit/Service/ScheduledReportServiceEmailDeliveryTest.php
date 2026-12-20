@@ -200,6 +200,13 @@ class ScheduledReportServiceEmailDeliveryTest extends TestCase {
 		self::assertSame('success', $report->getLastStatus());
 	}//end testFilesModeNeverTouchesMailer()
 
+	/**
+	 * Email-only delivery mails the export as an attachment and never opens Files.
+	 *
+	 * @spec openspec/specs/scheduled-report-jobs/spec.md#scenario-email-only-mode-never-touches-files
+	 *
+	 * @return void
+	 */
 	public function testEmailModeSendsEmailAndSkipsFiles(): void {
 		$report = $this->makeReport('email');
 		$this->exportService->method('exportToCsv')->willReturn("id,name\n1,a\n2,b");
@@ -213,11 +220,19 @@ class ScheduledReportServiceEmailDeliveryTest extends TestCase {
 		self::assertSame('success', $report->getLastStatus());
 	}//end testEmailModeSendsEmailAndSkipsFiles()
 
+	/**
+	 * Both-mode delivery writes Files once and mails the export as an attachment.
+	 *
+	 * @spec openspec/specs/scheduled-report-jobs/spec.md#scenario-both-mode-delivery-succeeds-via-files-and-email
+	 *
+	 * @return void
+	 */
 	public function testBothModeDeliversFilesAndEmail(): void {
 		$report = $this->makeReport('both');
 		$this->stubPermissiveFilesFolder(expectedCalls: 1);
 		$this->exportService->method('exportToCsv')->willReturn("id,name\n1,a\n2,b");
 
+		$this->mailer->expects(self::once())->method('createAttachment');
 		$this->mailer->expects(self::once())->method('send');
 
 		$this->service->runOne(report: $report);
@@ -242,6 +257,9 @@ class ScheduledReportServiceEmailDeliveryTest extends TestCase {
 		self::assertSame('success', $report->getLastStatus());
 	}//end testEmailModeOversizeFallsBackToFilesWithoutAttachment()
 
+	/**
+	 * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-scheduled-report-execution-must-support-email-delivery-of-the-export-isolated-from-files-delivery
+	 */
 	public function testBothModeOversizeDoesNotDoubleWriteFiles(): void {
 		$report = $this->makeReport('both');
 		// Files leg already delivers it once — the oversize fallback inside
@@ -259,9 +277,16 @@ class ScheduledReportServiceEmailDeliveryTest extends TestCase {
 		self::assertSame('success', $report->getLastStatus());
 	}//end testBothModeOversizeDoesNotDoubleWriteFiles()
 
+	/**
+	 * A failed mail under both mode still writes Files and records email_failed with the reason.
+	 *
+	 * @spec openspec/specs/scheduled-report-jobs/spec.md#scenario-email-leg-failure-under-both-mode-is-isolated-from-a-successful-files-leg
+	 *
+	 * @return void
+	 */
 	public function testEmailFailureIsIsolatedWhenFilesSucceeds(): void {
 		$report = $this->makeReport('both');
-		$this->stubPermissiveFilesFolder();
+		$this->stubPermissiveFilesFolder(expectedCalls: 1);
 		$this->exportService->method('exportToCsv')->willReturn("id,name\n1,a");
 
 		$this->mailer->method('send')->willThrowException(new \RuntimeException('SMTP unreachable'));
@@ -272,6 +297,13 @@ class ScheduledReportServiceEmailDeliveryTest extends TestCase {
 		self::assertStringContainsString('SMTP unreachable', (string)$report->getLastError());
 	}//end testEmailFailureIsIsolatedWhenFilesSucceeds()
 
+	/**
+	 * A failed mail under email-only mode delivers nothing and fails the report with the reason.
+	 *
+	 * @spec openspec/specs/scheduled-report-jobs/spec.md#scenario-email-only-leg-failure-marks-the-report-failed
+	 *
+	 * @return void
+	 */
 	public function testEmailOnlyFailureMarksReportFailedWithoutTouchingFiles(): void {
 		$report = $this->makeReport('email');
 		$this->exportService->method('exportToCsv')->willReturn("id,name\n1,a");
@@ -312,6 +344,13 @@ class ScheduledReportServiceEmailDeliveryTest extends TestCase {
 		self::assertStringContainsString('Email delivery failed', (string)$report->getLastError());
 	}//end testEmailOnlyRunWhoseRecipientsAllFailIsFailed()
 
+	/**
+	 * Without configured recipients the owner's own address receives the mail.
+	 *
+	 * @spec openspec/specs/scheduled-report-jobs/spec.md#scenario-recipients-default-to-the-owners-own-email-address
+	 *
+	 * @return void
+	 */
 	public function testDefaultRecipientIsOwnerEmailWhenNoneConfigured(): void {
 		$report = $this->makeReport('email', []);
 		$this->exportService->method('exportToCsv')->willReturn("id,name\n1,a");
@@ -334,6 +373,13 @@ class ScheduledReportServiceEmailDeliveryTest extends TestCase {
 		self::assertSame('success', $report->getLastStatus());
 	}//end testExplicitRecipientsOverrideOwnerEmail()
 
+	/**
+	 * No owner address and no recipients fails the email leg without building a message.
+	 *
+	 * @spec openspec/specs/scheduled-report-jobs/spec.md#scenario-owner-without-an-email-address-and-no-configured-recipients-fails-the-email-leg
+	 *
+	 * @return void
+	 */
 	public function testOwnerWithoutEmailAndNoRecipientsFailsEmailOnlyMode(): void {
 		$report = $this->makeReport('email', []);
 		$this->owner = $this->createMock(IUser::class);
@@ -363,6 +409,13 @@ class ScheduledReportServiceEmailDeliveryTest extends TestCase {
 		self::assertStringContainsString('No valid recipient', (string)$report->getLastError());
 	}//end testOwnerWithoutEmailAndNoRecipientsFailsEmailOnlyMode()
 
+	/**
+	 * Under both mode the Files leg still succeeds and the run records email_failed.
+	 *
+	 * @spec openspec/specs/scheduled-report-jobs/spec.md#scenario-owner-without-an-email-address-and-no-configured-recipients-fails-the-email-leg
+	 *
+	 * @return void
+	 */
 	public function testOwnerWithoutEmailStillDeliversFilesUnderBothMode(): void {
 		$report = $this->makeReport('both', []);
 		$this->stubPermissiveFilesFolder(expectedCalls: 1);

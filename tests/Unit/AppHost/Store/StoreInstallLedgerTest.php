@@ -65,6 +65,8 @@ class StoreInstallLedgerTest extends TestCase {
 	/**
 	 * A skill tree installed into two worlds is reported in both, once each.
 	 *
+	 * @spec openspec/specs/apphost-store-plane/spec.md#scenario-an-item-installed-into-two-worlds-is-reported-in-both
+	 *
 	 * @return void
 	 */
 	public function testAnItemInstalledIntoTwoTargetsIsReportedInBoth(): void {

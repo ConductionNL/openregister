@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Rbac;
 
 use OCA\OpenRegister\Kernel\Contracts\ReadRuleResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
 use OCA\OpenRegister\Service\Audit\ReadRuleResolver;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
@@ -197,8 +198,8 @@ final class RbacWiring {
 		// must be the one the render path reads (property-explicit-reveal).
 		$context->registerService(
 			ExplicitReveal::class,
-			static function () {
-				return new ExplicitReveal();
+			static function ($c) {
+				return new ExplicitReveal(systemScope: $c->get(SystemOperationContextInterface::class));
 			}
 		);
 	}//end registerReveals()

@@ -65,6 +65,7 @@ class ObjectsControllerSearchRefusalTest extends TestCase {
 	 * and holds no results.
 	 *
 	 * @return void
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-an-unbalanced-bracket-is-refused
 	 */
 	public function testAnUnbalancedBracketIsRefusedWithThePosition(): void {
 		$response = $this->refuse(['_search' => 'dakkapel AND (geweigerd']);

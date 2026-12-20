@@ -70,6 +70,7 @@ the declaration.
 - **GIVEN** the same app
 - **WHEN** `update` is sent with `features.unknown: true`
 - **THEN** the response is 422 naming `unknown`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:AppHost\Service\FeatureToggleServiceTest::testAnUndeclaredKeyIsRefusedAndNamed
 
 ### Requirement: PHP and the manifest runtime read the same toggle
 

@@ -137,6 +137,9 @@ final class ContentReportServiceTest extends TestCase {
 		self::assertSame('bewijs', $service->readCopy($report, $this->user('reviewer'))['object']['bericht']);
 	}//end testAReviewerCanReadTheCopy()
 
+	/**
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-reported-content-keeps-a-copy-that-removal-does-not-destroy-req-ats-003
+	 */
 	public function testTheCopyIsNotGenerallyReadable(): void {
 		// Includes the reporter and an administrator: neither is a reviewer by
 		// virtue of that alone.

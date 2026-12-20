@@ -76,6 +76,13 @@ class FlowEdgeConditionsTest extends TestCase {
 		$this->assertSame('0', $findings[0]['step']);
 	}//end testAnEdgeWithoutAnIdIsNamedByItsPosition()
 
+	/**
+	 * The preflight report warns about the edge condition for step e2, naming node check, and blocks nothing.
+	 *
+	 * @spec openspec/specs/flow-preflight/spec.md#scenario-an-edge-level-condition-is-warned-about
+	 *
+	 * @return void
+	 */
 	public function testThePreflightWarnsAndLogsButDoesNotBlock(): void {
 		$logged = [];
 		$logger = $this->createMock(LoggerInterface::class);
@@ -92,6 +99,9 @@ class FlowEdgeConditionsTest extends TestCase {
 		$this->assertSame([], $report['blocking']);
 		$reasons = array_column($report['warnings'], 'reason');
 		$this->assertContains(FlowNodePreflight::REASON_EDGE_CONDITION_UNREAD, $reasons);
+		$edgeWarning = $report['warnings'][array_search(FlowNodePreflight::REASON_EDGE_CONDITION_UNREAD, $reasons, true)];
+		$this->assertSame('e2', $edgeWarning['step']);
+		$this->assertStringContainsString('node "check"', $edgeWarning['detail']);
 
 		$preflight->assertRunnable(flow: $flow);
 		$edgeLines = array_values(array_filter($logged, static fn (string $line): bool => str_contains($line, 'carries a condition')));

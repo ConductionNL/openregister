@@ -100,6 +100,7 @@ The call to `RenderObject::renderFiles()` at `lib/Service/Object/RenderObject.ph
 - **WHEN** `renderEntity` is invoked with an empty or absent `_extend`
 - **THEN** `renderFiles()` SHALL NOT be invoked
 - **AND** the rendered object's `@self.files` SHALL be the lightweight ID-only form
+- @e2e exclude covered by tests/Unit/Service/Object/RenderObjectTest.php::testWithoutExtendTheFilesAreTheirIdsOnly (phpunit)
 
 #### Scenario: renderFiles runs only with extend
 @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job

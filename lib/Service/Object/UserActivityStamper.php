@@ -71,7 +71,7 @@ class UserActivityStamper {
 	 *
 	 * @return bool True for a signed-in user's own write in a web request.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause and SystemOperationContext are ambient frames; there is no instance to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause is an ambient frame; there is no instance to inject.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
@@ -80,7 +80,7 @@ class UserActivityStamper {
 			return false;
 		}
 
-		if ($this->userSession->getUser() === null || SystemOperationContext::isActive() === true) {
+		if ($this->userSession->getUser() === null || (new SystemOperationContext())->isActive() === true) {
 			return false;
 		}
 

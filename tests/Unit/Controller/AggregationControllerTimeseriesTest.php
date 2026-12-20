@@ -165,6 +165,31 @@ class AggregationControllerTimeseriesTest extends TestCase {
 	}//end testHappyPathReturnsGroups()
 
 	/**
+	 * The same timeseries request twice: the first answers X-OR-Cache miss, the second hit, with the same groups.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/aggregation-api/spec.md#requirement-timeseries-result-caching-req-agg-105
+	 */
+	public function testASecondIdenticalRequestAnswersAHitWithTheSameBody(): void {
+		$query = AggregationQuery::create(metric: 'count', layout: new AggregationLayout(groupBy: ['field' => 'status']));
+		$this->runner->method('findSchema')->willReturn(new Schema());
+		$this->validator->method('validate')->willReturn($query);
+		$groups = [['key' => 'active', 'value' => 20]];
+		$this->runner->expects($this->exactly(2))->method('runAdhocByRef')->willReturnOnConsecutiveCalls(
+			['groups' => $groups, 'backend' => 'postgres', 'cached' => false],
+			['groups' => $groups, 'backend' => 'postgres', 'cached' => true]
+		);
+
+		$first = $this->controller->timeseries('reg', 'sch');
+		$second = $this->controller->timeseries('reg', 'sch');
+
+		$this->assertSame('miss', $first->getHeaders()['X-OR-Cache'] ?? null);
+		$this->assertSame('hit', $second->getHeaders()['X-OR-Cache'] ?? null);
+		$this->assertSame($first->getData()['groups'], $second->getData()['groups']);
+	}//end testASecondIdenticalRequestAnswersAHitWithTheSameBody()
+
+	/**
 	 * The report contract's period reaches the validator: `dateField`,
 	 * `from` and `to` are read from the request.
 	 *

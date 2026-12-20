@@ -43,6 +43,7 @@ class NotificationAnnotationValidatorTest extends TestCase {
 	 * A parties rule with an unknown messageCategory is refused; a known one passes.
 	 *
 	 * @spec openspec/specs/external-recipient-opt-out/spec.md#requirement-a-parties-notification-asks-integriq-before-it-mails-a-party-req-ero-003
+	 * @spec openspec/specs/external-recipient-opt-out/spec.md#scenario-a-bad-category-is-refused-at-schema-save
 	 */
 	public function testAnUnknownMessageCategoryIsRejected(): void {
 		$rule = [
@@ -105,6 +106,7 @@ class NotificationAnnotationValidatorTest extends TestCase {
 	 * through references, on a rule that sends e-mail.
 	 *
 	 * @spec openspec/specs/external-recipient-opt-out/spec.md#requirement-an-email-recipient-reads-its-address-through-a-reference-req-ero-007
+	 * @spec openspec/specs/external-recipient-opt-out/spec.md#scenario-an-email-entry-on-a-rule-without-the-email-channel-is-refused-at-save
 	 */
 	public function testAnEmailRecipientNeedsADeclaredFieldAndTheEmailChannel(): void {
 		$properties = ['supplierRef' => ['type' => 'string', 'format' => 'uuid', '$ref' => '#/components/schemas/supplier'], 'looseRef' => ['type' => 'string', 'format' => 'uuid'], 'blankRef' => ['type' => 'string', '$ref' => ' '], 'subject' => ['type' => 'string']];

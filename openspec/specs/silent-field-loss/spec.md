@@ -66,6 +66,7 @@ the post-migration ones (`schemas_org_app_slug_unique`,
 - **GIVEN** a duplicate-key error naming some other unique index
 - **WHEN** it is translated
 - **THEN** the generic message is returned
+- @e2e exclude covered by tests/Unit/Exception/DatabaseConstraintExceptionSlugTest.php::testAnUnrelatedUniqueIndexKeepsTheGenericMessage (phpunit)
 
 
 ### Requirement: A property the schema does not declare is never dropped silently (REQ-SL-003)

@@ -34,6 +34,7 @@ use OCA\OpenRegister\Service\SystemOperationContext;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
 
 /**
  * Force the lifecycle field to its declared initial state on create.
@@ -62,11 +63,19 @@ use Psr\Log\LoggerInterface;
  */
 class LifecycleInitialStateListener implements IEventListener {
 	/**
+	 * The system-operation scope; null on an instance built without its constructor.
+	 *
+	 * @var SystemOperationContextInterface|null
+	 */
+	private ?SystemOperationContextInterface $systemScope = null;
+
+	/**
 	 * Wire collaborators used to look up schema lifecycle metadata.
 	 *
 	 * @param LifecycleEditReader        $edits      Reads the object's lifecycle declaration.
 	 * @param ReferenceResolverInterface $references Cross-object reference resolver (dynamic initial).
 	 * @param LoggerInterface            $logger     PSR logger for warnings.
+	 * @param SystemOperationContextInterface|null $systemScope The system-operation scope.
 	 *
 	 * @return void
 	 */
@@ -74,7 +83,10 @@ class LifecycleInitialStateListener implements IEventListener {
 		private readonly LifecycleEditReader $edits,
 		private readonly ReferenceResolverInterface $references,
 		private readonly LoggerInterface $logger,
+		?SystemOperationContextInterface $systemScope = null,
 	) {
+		$this->systemScope = $systemScope;
+
 	}//end __construct()
 
 	/**
@@ -166,15 +178,14 @@ class LifecycleInitialStateListener implements IEventListener {
 	 *
 	 * @return bool
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext and KeepLifecycleStatesScope are ambient markers; a static read is
-	 *   the whole point of them.
+	 * @SuppressWarnings(PHPMD.StaticAccess) KeepLifecycleStatesScope is an ambient marker; a static read is the whole point of it.
 	 *
 	 * @spec openspec/changes/lifecycle-guards-see-the-stored-object/specs/object-lifecycle/spec.md#requirement-a-create-starts-in-the-declared-initial-state
 	 */
 	private function mayStartIn(mixed $chosen, array $states): bool {
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
 		return in_array($chosen, $states, true) === true
-			|| SystemOperationContext::isActive() === true
+			|| ($this->systemScope ?? new SystemOperationContext())->isActive() === true
 			|| KeepLifecycleStatesScope::isActive() === true;
 	}//end mayStartIn()
 

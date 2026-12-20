@@ -268,13 +268,13 @@ class LifecycleValidationListenerTest extends TestCase {
 
 		$inside = $this->event('lifecycle', 'geparafeerd', 'concept');
 		$inside->getNewObject()->setUuid('voorstel-1');
-		\OCA\OpenRegister\Service\SystemOperationContext::run(static fn () => $listener->handle($inside));
+		(new \OCA\OpenRegister\Service\SystemOperationContext())->run(static fn () => $listener->handle($inside));
 		$this->assertFalse($inside->isPropagationStopped());
 
 		$actions->leaveDeclaredState(uuid: 'voorstel-1');
 		$after = $this->event('lifecycle', 'geparafeerd', 'concept');
 		$after->getNewObject()->setUuid('voorstel-1');
-		\OCA\OpenRegister\Service\SystemOperationContext::run(static fn () => $listener->handle($after));
+		(new \OCA\OpenRegister\Service\SystemOperationContext())->run(static fn () => $listener->handle($after));
 		$this->assertTrue($after->isPropagationStopped(), 'released, the system is judged like anybody');
 	}//end testADeclaredStateWriteAsTheSystemSkipsTheTransitionCheck()
 

@@ -19,6 +19,7 @@ A credential in any status MAY be returned to `active` by a successful re-author
 
 - **WHEN** a re-authorisation would change the credential's provider or its pinned instance host
 - **THEN** it is refused and the stored token set is unchanged
+- @e2e exclude broker-internal, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Credential\OAuth2ReauthorisationTest::testARefusedRepointStoresNoTokenSet
 
 ### Requirement: A credential kind is declared by the provider catalogue, never by the credential object
 
@@ -31,12 +32,14 @@ The provider catalogue entry SHALL declare its credential kind in a `kind` field
 - **WHEN** a brokered call runs against a catalogue entry that declares no `kind`
 - **THEN** the broker injects the stored secret into the entry's `authScheme` template exactly as before
 - **AND** no refresh, lock, or token-set decoding is attempted
+- @e2e exclude covered by tests/Unit/Service/Credential/CredentialBrokerOAuth2Test.php::testAnEntryWithNoKindTakesTheUnchangedSecretPath (phpunit)
 
 #### Scenario: The catalogue wins over a stale object property
 
 - **WHEN** a credential object records `kind: "secret"` but its provider entry declares `kind: "oauth2-token-set"`
 - **THEN** the broker treats the credential as an OAuth2 token set
 - **AND** the object's stale value is never used to select an injection path
+- @e2e exclude covered by tests/Unit/Service/Credential/CredentialBrokerOAuth2Test.php::testTheCatalogueWinsOverAStaleKindOnTheObject (phpunit)
 
 ### Requirement: An OAuth2 token set is stored as one opaque secret in the custody leaf
 
@@ -49,6 +52,7 @@ The secret for an `oauth2-token-set` credential SHALL be a single serialised doc
 - **WHEN** an `oauth2-token-set` credential is minted
 - **THEN** the credential object carries only `kind`, `status`, `scopes`, `account`, `expiresAt` and the other declared non-secret metadata
 - **AND** neither the access token nor the refresh token appears anywhere in the object's serialised form
+- @e2e exclude broker-internal, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Credential\CredentialOAuth2MintTest::testAnOAuth2MintWritesConnectionMetadataAndNoToken
 
 #### Scenario: A malformed stored payload fails closed
 
@@ -65,6 +69,7 @@ The `brokeredcredential` schema SHALL carry `kind`, `status`, `scopes`, `account
 
 - **WHEN** a credential is written with a `status` outside the declared enumeration
 - **THEN** the schema rejects the value
+- @e2e exclude covered by tests/Unit/Settings/BrokeredCredentialStatusVocabularyTest.php::testAStatusOutsideTheEnumerationIsRejected (phpunit)
 
 #### Scenario: A client secret is referenced, never stored
 
@@ -89,6 +94,7 @@ A catalogue entry MAY declare `baseUrlFrom: "instanceBaseUrl"` instead of a fixe
 - **WHEN** a mint supplies `instanceBaseUrl` of `http://127.0.0.1:8080` or `https://192.168.1.10`
 - **THEN** the mint is refused
 - **AND** no credential object is created
+- @e2e exclude broker-internal, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Credential\CredentialOAuth2MintTest::testAMintWithAnUnsafeInstanceHostIsRefusedAndCreatesNothing
 
 #### Scenario: The pinned host cannot be edited later
 
@@ -106,12 +112,14 @@ For an `oauth2-token-set` credential the broker SHALL compare the stored `expire
 - **WHEN** a brokered call runs against a token set whose expiry is further away than the margin
 - **THEN** no token request is made
 - **AND** the stored access token is injected as a bearer token
+- @e2e exclude covered by tests/Unit/Service/Credential/OAuth2RefreshServiceTest.php::testATokenInsideItsMarginCausesNoTokenRequest and tests/Unit/Service/Credential/CredentialBrokerOAuth2Test.php::testAnOAuth2EntryInjectsTheRefreshedAccessToken (phpunit)
 
 #### Scenario: A token past its margin is refreshed first
 
 - **WHEN** a brokered call runs against a token set whose expiry is inside the margin
 - **THEN** the broker exchanges the refresh token at the provider's token endpoint before the outbound call
 - **AND** the outbound call carries the newly issued access token
+- @e2e exclude broker-internal, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Credential\OAuth2RefreshServiceTest::testATokenPastItsMarginIsRefreshedAndRotated
 
 ### Requirement: A refresh runs under a per-credential lock and rotates atomically
 
@@ -124,18 +132,21 @@ A refresh SHALL be performed while holding a lock keyed by the credential UUID. 
 - **WHEN** two brokered calls on the same credential both find the token past its margin
 - **THEN** exactly one token request is made to the provider
 - **AND** the second call uses the token set the first one stored
+- @e2e exclude broker-internal, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Credential\OAuth2RefreshServiceTest::testAContendedRefreshPerformsOneExchange
 
 #### Scenario: A rotation that omits a new refresh token keeps the old one
 
 - **WHEN** a provider's refresh response carries an access token but no `refresh_token`
 - **THEN** the stored token set keeps the refresh token it already held
 - **AND** the credential stays refreshable on the next cycle
+- @e2e exclude broker-internal, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Credential\OAuth2TokenSetTest::testARefreshResponseWithoutARefreshTokenKeepsThePreviousOne and OCA\OpenRegister\Tests\Unit\Service\Credential\OAuth2RefreshServiceTest::testATokenPastItsMarginIsRefreshedAndRotated
 
 #### Scenario: A failed custody write leaves the object untouched
 
 - **WHEN** the custody leaf rejects the rotated token set
 - **THEN** the credential object's `expiresAt` and `lastRefreshedAt` are unchanged
 - **AND** the call fails rather than reporting success
+- @e2e exclude covered by tests/Unit/Service/Credential/OAuth2RefreshServiceTest.php::testAFailedCustodyWriteLeavesTheObjectUntouched (phpunit)
 
 ### Requirement: An invalid grant moves the credential to relink needed and fails closed
 
@@ -148,17 +159,20 @@ When a refresh is rejected by the provider with the OAuth2 error `invalid_grant`
 - **WHEN** a refresh returns `invalid_grant`
 - **THEN** the credential's status becomes `relink_needed` and its owner is notified
 - **AND** a later brokered call on the same credential is refused without contacting the provider
+- @e2e exclude broker-internal, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Credential\OAuth2RefreshServiceTest::testAnInvalidGrantRelinksNotifiesAndFailsClosed and OCA\OpenRegister\Tests\Unit\Service\Credential\OAuth2RefreshServiceTest::testARelinkedCredentialIsRefusedBeforeAnythingIsContacted
 
 #### Scenario: A transient refresh failure does not relink
 
 - **WHEN** a refresh fails with a network timeout or an HTTP 503
 - **THEN** the credential keeps its `active` status
 - **AND** the failure is reported to the caller as an upstream failure
+- @e2e exclude covered by tests/Unit/Service/Credential/OAuth2RefreshServiceTest.php::testATransientFailureDoesNotRelink (phpunit)
 
 #### Scenario: No token value reaches the notification or the event
 
 - **WHEN** the relink notification and event are produced
 - **THEN** neither carries an access token, a refresh token, or a client secret
+- @e2e exclude broker-internal, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Credential\OAuth2RefreshServiceTest::testNeitherTheEventNorTheNotificationCarriesATokenValue and OCA\OpenRegister\Tests\Unit\Service\Credential\OAuth2NoTokenLeakTest::testTheRelinkEventCarriesNoTokenAndNoClientSecret
 
 ### Requirement: A daily job refreshes active token sets before they expire
 
@@ -170,16 +184,19 @@ A `TimedJob` SHALL run once per day and refresh every credential whose kind is `
 
 - **WHEN** the daily job runs and a credential expires inside the window
 - **THEN** the credential's token set is refreshed and its `lastRefreshedAt` moves forward
+- @e2e exclude broker-internal, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Credential\OAuth2RefreshServiceTest::testTheSweepRefreshesACredentialInsideItsWindow
 
 #### Scenario: One bad credential does not stop the sweep
 
 - **WHEN** one credential's refresh throws
 - **THEN** the job records the failure and continues with the remaining credentials
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:BackgroundJob\OAuth2TokenRefreshJobTest::testOneFailingCredentialDoesNotStopTheSweep
 
 #### Scenario: Credentials outside the window are left alone
 
 - **WHEN** the job runs and a credential expires beyond the window
 - **THEN** no token request is made for it
+- @e2e exclude broker-internal, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Credential\OAuth2RefreshServiceTest::testTheSweepSkipsACredentialOutsideItsWindow
 
 ### Requirement: Token-set credentials are scoped by who the account belongs to
 

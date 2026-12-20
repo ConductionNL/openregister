@@ -96,6 +96,7 @@ No user, including administrators, MUST be able to modify or delete audit trail 
 - GIVEN an admin attempts to PATCH `/api/audit-trails/{id}` with modified data
 - THEN the system MUST return HTTP 405 Method Not Allowed
 - AND the response MUST include `{"error": "Audit trail entries cannot be modified"}`
+- @e2e exclude covered by tests/Unit/Controller/AuditTrailControllerTest.php::testUpdateReturns405 (phpunit; the only modify route is PUT /api/audit-trails/{id}, a PATCH has no route)
 
 ### Requirement: The audit trail MUST support minimum 10-year retention
 Audit trail entries MUST be retained for at least 10 years, with configurable retention periods per register.
@@ -140,6 +141,7 @@ The service MUST expose audit-trail retrieval scoped to a single object with reg
 - **GIVEN** an object whose register has been soft-deleted
 - **WHEN** the object-scoped log retrieval runs
 - **THEN** the object's audit entries MUST still be returned, scoped by the object UUID
+- @e2e exclude a service read path with no screen of its own; asserted by phpunit:Service\LogServiceTest::testGetLogsAllowsAccessWhenRegisterSchemaDeleted
 
 #### Scenario: Export rejects an unsupported format
 - **GIVEN** an export request for an unknown format
@@ -254,48 +256,56 @@ object GET's read path, unchanged.
 - **GIVEN** a caller who may read the objects behind a page of scoped audit entries
 - **WHEN** the caller lists the scoped audit trail
 - **THEN** each object is checked through the object GET's read path with RBAC and multitenancy on, with its `read` audit entry switched off, so the trail holds as many rows after the call as before it
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Audit\ReadableAuditTrailListerTest::testEachObjectIsReadOnceByWhereItWasLocated and Service\Object\ObjectReadAccessReadableAtTest::testOnlyTheUnloggedReaderSwitchesTheReadEntryOff (audit off, RBAC and multitenancy on)
 
 #### Scenario: an unreadable object's entries leave no count in the page
 
 - **GIVEN** a caller filtering the scoped list on an object they may not read
 - **WHEN** that object has entries, and when it has none
 - **THEN** both pages are identical: no rows, no count of inspected rows, and the same cursor
+- @e2e exclude covered by tests/Unit/Service/Audit/ReadableAuditTrailListerTest.php::testAnUnreadableObjectsEntriesLeaveNoCountInThePage (phpunit)
 
 #### Scenario: the cursor carries no offset
 
 - **GIVEN** a page that filled before the trail was exhausted
 - **WHEN** the caller reads `nextCursor`
 - **THEN** it is a sealed token that holds no number, it resumes after the rows already walked, and a token the list did not hand out starts at the top
+- @e2e exclude backend read-path behaviour of the scoped audit list, no screen of its own; asserted by phpunit:Service\Audit\ReadableAuditTrailListerTest::testTheNextCursorIsSealed and Service\Audit\ReadableAuditTrailListerTest::testAForgedCursorStartsAtTheTop and Service\Audit\ReadableAuditTrailListerTest::testTheCursorAdvancesPastFilteredRows
 
 #### Scenario: a cursor or an offset cannot be steered
 
 - **GIVEN** a cursor handed out under one filter, and a caller sending a plain offset
 - **WHEN** the cursor is sent back under another filter, search or caller, or the plain offset is sent as the cursor or as `offset`
 - **THEN** the walk starts at the top of the trail, so neither tells where in the raw trail the caller's rows lie
+- @e2e exclude backend read-path behaviour of the scoped audit list, no screen of its own; asserted by phpunit:Service\Audit\ReadableAuditTrailListerTest::testAPlainOffsetStartsAtTheTop and Service\Audit\ReadableAuditTrailListerTest::testACursorDoesNotResumeAnotherCallersWalk and Service\Audit\ReadableAuditTrailListerTest::testACursorDoesNotResumeAnotherSearch
 
 #### Scenario: a purpose-bound schema is refused once a request
 
 - **GIVEN** a list that walks several objects of a schema that asks for a purpose, and no purpose named
 - **WHEN** the caller lists the scoped audit trail
 - **THEN** one refusal entry is recorded and every object of that schema stays absent
+- @e2e exclude backend read-path behaviour of the scoped audit list, no screen of its own; asserted by phpunit:Service\Audit\ReadableAuditTrailListerTest::testAPurposeBoundSchemaIsRefusedOnceAPage
 
 #### Scenario: a handler sees only the entries of objects they may read
 
 - **GIVEN** a trail with entries on an object the caller may read and entries on an object they may not
 - **WHEN** the caller lists the scoped audit trail
 - **THEN** only the entries of the readable object are returned
+- @e2e exclude backend read-path behaviour of the scoped audit list, no screen of its own; asserted by phpunit:Service\Audit\ReadableAuditTrailListerTest::testAnUnreadableObjectsEntryIsAbsent
 
 #### Scenario: an entry on another organisation's object is not shown
 
 - **GIVEN** an audit entry on an object of an organisation the caller is not active in, in a schema whose read rule admits the caller
 - **WHEN** the caller lists the scoped audit trail
 - **THEN** that entry is absent, because the object GET refuses that object to the caller
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Audit\ReadableAuditTrailListerTest::testAnUnreadableObjectsEntryIsAbsent and Service\Object\ObjectReadAccessReadableAtTest::testOnlyTheUnloggedReaderSwitchesTheReadEntryOff (the check runs with multitenancy on)
 
 #### Scenario: a property the caller may not see is not in a scoped row
 
 - **GIVEN** an audit entry on a readable object whose change set holds a property behind a read rule the caller does not meet
 - **WHEN** the caller lists the scoped audit trail, with or without a search for that property's value
 - **THEN** the row carries no value of that property, and a search for it finds nothing
+- @e2e exclude backend read-path behaviour of the scoped audit list, no screen of its own; asserted by phpunit:Service\Audit\ReadableAuditTrailListerTest::testAPropertyHiddenFromTheCallerIsNotInTheChangeSet
 
 #### Scenario: an anonymous caller is told nothing
 
@@ -309,6 +319,7 @@ object GET's read path, unchanged.
 - **GIVEN** an audit entry whose object no longer resolves
 - **WHEN** a non-admin lists the scoped audit trail
 - **THEN** that entry is absent
+- @e2e exclude backend read-path behaviour of the scoped audit list, no screen of its own; asserted by phpunit:Service\Audit\ReadableAuditTrailListerTest::testAnEntryWhoseObjectIsGoneIsAbsent
 
 ### Requirement: The scoped audit list withholds the instance-recon fields
 
@@ -321,6 +332,7 @@ object, and the admin-only index remains the only surface that carries them.
 - **GIVEN** an audit entry with a session, a request id and an IP address on a readable object
 - **WHEN** a non-admin lists the scoped audit trail
 - **THEN** the row carries its action, actor and changes, and carries no `session`, `request` or `ipAddress`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Audit\ReadableAuditTrailListerTest::testTheScopedRowWithholdsSessionRequestAndIp
 
 ### Requirement: The history of one object is readable by whoever may read that object
 
@@ -349,6 +361,7 @@ merged activity feed, SHALL read them through this reader path, for every caller
 - **WHEN** they list the object's audit-trail integration leaf
 - **THEN** the entry carries no value of that property and no `session`, `request` or `ipAddress`
 - **AND** a caller who may not read the object, or whose read the doelbinding guard refuses, gets no entries
+- @e2e exclude covered by tests/Unit/Service/Integration/AuditTrailProviderReaderPathTest.php::testAReaderGetsTheEntryWithoutTheHiddenPropertyOrTheSession (phpunit)
 
 #### Scenario: a reader of the object gets its history
 
@@ -356,24 +369,28 @@ merged activity feed, SHALL read them through this reader path, for every caller
 - **WHEN** they request the object's audit trail
 - **THEN** the response is 200 with the object's entries
 - **AND** the entries are read by the uuid of the object the read check resolved
+- @e2e exclude covered by tests/Unit/Controller/AuditTrailObjectHistoryForReadersTest.php::testAReaderOfTheObjectGetsItsHistory (phpunit)
 
 #### Scenario: a caller who may not read the object gets 404
 
 - **GIVEN** a non-admin user for whom the object read is refused
 - **WHEN** they request the object's audit trail
 - **THEN** the response is 404 and no audit entry is read
+- @e2e exclude an API answer asserted on the controller; asserted by phpunit:Controller\AuditTrailObjectHistoryForReadersTest::testAUserWhoMayNotReadTheObjectGets404AndNoEntryIsRead
 
 #### Scenario: an administrator reads the history as before
 
 - **GIVEN** an administrator
 - **WHEN** they request an object's audit trail
 - **THEN** the entries are returned unfiltered, with their session, request and IP address, and the reader path is not used
+- @e2e exclude covered by tests/Unit/Controller/AuditTrailObjectHistoryForReadersTest.php::testAnAdministratorReadsTheHistoryAsBefore (phpunit)
 
 #### Scenario: the instance-wide listings stay admin-only
 
 - **GIVEN** a non-admin user who is not in the auditor group
 - **WHEN** they request the instance-wide audit trail, one entry by id, the statistics or the export
 - **THEN** the response is 403
+- @e2e exclude admin API gates with no screen of their own; asserted by phpunit:Controller\AuditTrailControllerTest::testIndexReturns403WhenNonAdmin, Controller\AuditTrailControllerTest::testShowReturns403WhenNonAdmin, Controller\AuditTrailControllerTest::testStatisticsReturns403WhenNonAdmin and Controller\AuditTrailAccessGoldenTest::testANonAdministratorMayNotExportNorReadASubjectTrail
 
 ### Requirement: An administrator can name one auditor group that reads the instance-wide trails
 
@@ -441,18 +458,21 @@ withheld property ever held a value.
 - **WHEN** a reader of the object outside `redactie` requests its history
 - **THEN** the entry's `changed` carries `titel` and does not carry `interneAantekening`
 - **AND** the relations mirror under `@self` carries no key of `interneAantekening`
+- @e2e exclude an API answer asserted on the controller; asserted by phpunit:Controller\AuditTrailObjectHistoryForReadersTest::testPropertiesHiddenFromTheReaderAreFilteredFromEveryEntry
 
 #### Scenario: a write-only value never reaches the reader
 
 - **GIVEN** a schema with a `writeOnly` property `apiToken`, and an entry that changed it
 - **WHEN** a reader of the object requests its history
 - **THEN** the entry's `changed` does not carry `apiToken`
+- @e2e exclude an API answer asserted on the controller; asserted by phpunit:Controller\AuditTrailObjectHistoryForReadersTest::testPropertiesHiddenFromTheReaderAreFilteredFromEveryEntry
 
 #### Scenario: a search cannot find a withheld value
 
 - **GIVEN** an entry whose only match for a search term is the old value of a property hidden from the reader
 - **WHEN** the reader searches the object's history for that term
 - **THEN** the entry is not returned and the total is 0
+- @e2e exclude backend read-path behaviour of the scoped audit list, no screen of its own; asserted by phpunit:Service\Audit\ReadableAuditTrailListerTest::testASearchCannotFindAWithheldValue
 
 ### Requirement: An app counts and lists the audit actions it writes under its own prefix
 
@@ -470,6 +490,7 @@ An app that writes its own audit rows, such as portaliq's proof records (`portal
 - **GIVEN** the same rows
 - **WHEN** the audit trail is listed with `action=portaliq.*`
 - **THEN** it answers the four `portaliq.` rows only
+- @e2e exclude query building with no screen of its own; asserted by phpunit:Db\AuditTrailActionPrefixTest::testFindAllFiltersOnAnActionPrefix and Controller\AuditTrailActionPrefixTest::testWildcardActionBecomesPrefix
 
 ### Requirement: The audit history of one object is read through an index
 
@@ -552,16 +573,19 @@ fails, read entries SHALL NOT be given. An object's history SHALL answer
 - GIVEN `audit.readEventsVisibleTo` is `["dossiq-sensitive"]` and a case whose history holds a read and an update
 - WHEN a handler who may read the case but is not in `dossiq-sensitive` reads its history
 - THEN the history holds only the update, `total` is 1 and `readEventsVisible` is false
+- @e2e exclude an API answer asserted on the controller; asserted by phpunit:Controller\AuditTrailObjectHistoryForReadersTest::testAReaderOutsideTheNamedGroupsDoesNotSeeWhoReadTheObject
 
 #### Scenario: a member of a named group
 - GIVEN the same setting and case
 - WHEN Pieter, in `dossiq-sensitive`, reads the history
 - THEN it holds the read and the update and `readEventsVisible` is true
+- @e2e exclude an API answer asserted on the controller; asserted by phpunit:Controller\AuditTrailObjectHistoryForReadersTest::testAMemberOfANamedGroupSeesWhoReadTheObject
 
 #### Scenario: an administrator
 - GIVEN no group is named
 - WHEN an administrator reads the history
 - THEN read entries are given and `readEventsVisible` is true
+- @e2e exclude an API answer asserted on the controller; asserted by phpunit:Controller\AuditTrailObjectHistoryForReadersTest::testAnAdministratorReadsTheHistoryAsBefore
 
 ### Requirement: The audit totals per register and schema are read through an index
 
@@ -579,6 +603,7 @@ the index alone, without visiting the rows.
 - **GIVEN** the index exists
 - **WHEN** the migration runs again
 - **THEN** nothing SHALL change
+- @e2e exclude {a migration has no screen; asserted by phpunit:Migration\Version1Date20261129070000Test::testASecondRunChangesNothing}
 
 ### Requirement: A read entry names the access rule that let the reader see the object
 
@@ -643,6 +668,7 @@ number SHALL be ignored. The filter SHALL NOT widen what the caller may read.
 - **GIVEN** entries in registers 5 and 6 the caller may read
 - **WHEN** the caller asks for `/api/audit-trails/readable?register=5`
 - **THEN** the trail is queried with register 5 only
+- @e2e exclude covered by tests/Unit/Controller/ReadableAuditTrailRegisterFilterTest.php::testARegisterIdNarrowsTheQuery (phpunit)
 
 #### Scenario: A register that is not an id is ignored
 
@@ -763,12 +789,14 @@ Every create, update and delete of a schema or a register SHALL write one audit 
 - **GIVEN** an app update that imports a new version of schema `zaak` through a configuration import
 - **WHEN** the import changes the schema's `required` list
 - **THEN** the row has action `schema.updated`, cause `import` and the import's run id
+- @e2e exclude covered by tests/Unit/Listener/EntityEditAuditListenerTest.php::testAnImportThatChangesRequiredNamesItselfAsTheCause (phpunit)
 
 #### Scenario: deleting a register leaves a row
 
 - **GIVEN** register `archief-oud` with three schemas
 - **WHEN** a functional administrator deletes it
 - **THEN** a row with action `register.deleted` names its slug, title and version and carries the sha256 of its definition
+- @e2e exclude an audit row written on a delete, no screen of its own; asserted by phpunit:Service\Audit\EntityEditAuditorTest::testARegisterDeleteKeepsOnlyTheHashOfItsDefinition
 
 ### Requirement: An edit audit row never carries a credential or a bulk copy
 
@@ -845,6 +873,7 @@ Every audit row SHALL carry `category` `domain` or `administrative`. Rows for sc
 - **GIVEN** `audit.administrativeRetention` set to `P20Y` and the domain retention at `P7Y`
 - **WHEN** a schema edit and an object update are written
 - **THEN** the schema row expires twenty years on and the object row seven
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Audit\AuditCategoryRetentionTest::testAdministrativeRowsTakeTheirOwnRetention
 
 ### Requirement: Append-only schema-write refusals MUST return a structured 405 envelope
 The system MUST raise `AppendOnlyException` carrying HTTP code 405 and a machine-readable response body when an UPDATE or DELETE is attempted on an object whose schema is declared `appendOnly: true` (used for audit logs, xAPI statements, compliance attestations where past-record immutability is required). The body MUST let audit-log clients distinguish an "append-only refusal" from a lock (423) or a not-found (404) without parsing the human-readable message.

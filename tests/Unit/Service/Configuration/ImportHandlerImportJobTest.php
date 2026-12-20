@@ -154,6 +154,8 @@ class ImportHandlerImportJobTest extends TestCase {
 	/**
 	 * The import runs between begin() and end(), then is recorded and returns its id.
 	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-a-first-demo-import-is-recorded
+	 *
 	 * @return void
 	 */
 	public function testImportFromAppStampsTheImportAndClearsTheStamp(): void {
@@ -205,6 +207,8 @@ class ImportHandlerImportJobTest extends TestCase {
 
 	/**
 	 * A throwing import still ends the stamp, and is not recorded.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-a-failing-import-does-not-leak-its-stamp
 	 *
 	 * @return void
 	 */

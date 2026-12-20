@@ -103,6 +103,9 @@ class ObjectActionStepsFlowTest extends TestCase {
 		$builder->build($document);
 	}//end testStepsLowerToAStraightLineThatBuilds()
 
+	/**
+	 * @spec openspec/specs/object-actions/spec.md#requirement-inline-steps-are-a-straight-line-lowered-to-the-one-flow-engine
+	 */
 	public function testABranchingStepIsRefusedWithTheWayOut(): void {
 		$refusals = $this->steps->refusals($this->configuration([['type' => 'openregister.set-fields'], ['type' => 'openregister.user-task']]));
 

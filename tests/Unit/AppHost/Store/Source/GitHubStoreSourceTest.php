@@ -230,6 +230,37 @@ class GitHubStoreSourceTest extends TestCase {
 	}
 
 	/**
+	 * The same query searched twice inside the cache lifetime makes exactly one
+	 * upstream request, and both answers carry the same cards.
+	 *
+	 * @spec openspec/specs/apphost-store-plane/spec.md#scenario-a-repeated-query-inside-the-cache-window-issues-no-request
+	 *
+	 * @return void
+	 */
+	public function testTheSameQuerySearchedTwiceMakesOneRequestAndAnswersTheSameCards(): void {
+		$stored = [];
+		$cache  = $this->createMock(ICache::class);
+		$cache->method('get')->willReturnCallback(static function (string $key) use (&$stored): mixed {
+			return ($stored[$key] ?? null);
+		});
+		$cache->method('set')->willReturnCallback(
+			static function (string $key, mixed $value) use (&$stored): bool {
+				$stored[$key] = $value;
+				return true;
+			}
+		);
+
+		$body   = json_encode(['items' => [['full_name' => 'conduction/demo-app', 'name' => 'demo-app', 'description' => 'A demo', 'default_branch' => 'main', 'owner' => ['login' => 'conduction'], 'stargazers_count' => 7, 'html_url' => 'https://github.com/conduction/demo-app']]]);
+		$source = $this->sourceReturning($this->response(200, $body), $cache, 1);
+
+		$first  = $source->search($this->manifest(), '', null);
+		$second = $source->search($this->manifest(), '', null);
+
+		$this->assertSame('conduction/demo-app', $first['cards'][0]['slug']);
+		$this->assertSame($first['cards'], $second['cards']);
+	}//end testTheSameQuerySearchedTwiceMakesOneRequestAndAnswersTheSameCards()
+
+	/**
 	 * A kind that maps to no topic finds nothing, rather than everything.
 	 *
 	 * @return void

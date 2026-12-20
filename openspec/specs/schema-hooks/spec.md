@@ -528,6 +528,7 @@ The `HookStoppedException` class MUST extend `Exception` and carry an `errors` a
 - **WHEN** the `ObjectsController` catches the exception
 - **THEN** it MUST return an HTTP 422 response with the errors array from `$exception->getErrors()`
 - **AND** the response body MUST be structured so the frontend can display field-level validation messages
+- @e2e exclude covered by tests/Unit/Controller/ObjectsControllerTest.php::testCreateReturns422OnHookStoppedException (phpunit)
 
 #### Scenario: HookStoppedException with default message
 @e2e exclude a PHP exception default (HookStoppedException message Operation blocked by schema hook) with no screen of its own; asserted by PHPUnit

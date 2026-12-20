@@ -233,6 +233,7 @@ Objects under legal hold MUST be exempt from all destruction processes regardles
 - **AND** the hold MUST be moved to `retention.legalHold.history[]` with release metadata
 - **AND** the object MUST become eligible for destruction again if archiefactiedatum has passed
 - **AND** an audit trail entry MUST be created with action `archival.legal_hold_released`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\RetentionServiceTest::testReleaseLegalHold
 
 #### Scenario: Bulk legal hold on schema
 @e2e exclude an HTTP contract (POST /api/retention/legal-holds/bulk queued per schema); no screen exists yet for a bulk legal hold on a schema
@@ -348,11 +349,13 @@ them.
 #### Scenario: Read retention settings
 - **WHEN** `getRetentionSettings` is called
 - **THEN** it MUST return the retention settings from `SettingsService::getRetentionSettingsOnly()`
+- @e2e exclude an HTTP route with no screen of its own; asserted by phpunit:Controller\Settings\ConfigurationSettingsControllerTest::testGetSettingsSuccess with data set "retention" (200 with exactly what SettingsService::getRetentionSettingsOnly() returned)
 
 #### Scenario: Update retention settings
 - **GIVEN** an admin posts updated retention values
 - **WHEN** `updateRetentionSettings` runs
 - **THEN** it MUST persist them via `SettingsService::updateRetentionSettingsOnly()` and return the result
+- @e2e exclude covered by tests/Unit/Service/SettingsServiceTest.php::testUpdateRetentionSettingsOnly (phpunit)
 
 #### Scenario: Rebase recalculates deletion times
 @e2e exclude a PHP controller call (SettingsController::rebase delegates to SettingsService::rebase and maps failure to HTTP 500) with no screen of its own; asserted by PHPUnit
@@ -413,6 +416,7 @@ A `TimedJob` (`AvgRetentionJob`, 24-hour interval) MUST invoke `AvgRetentionServ
 - **WHEN** `computeCutoff()` runs
 - **THEN** the returned cut-off `DateTime` MUST equal `2016-05-24T00:00:00Z`
 - **AND** it MUST be returned in ISO-8601 form (`format('c')`) within the per-activity summary's `cutoff` field
+- @e2e exclude covered by tests/Unit/Service/AvgRetentionCutoffTest.php::testTenYearsBackFromTheReferenceTime and tests/Unit/Service/AvgRetentionCutoffTest.php::testTheSummaryCarriesTheCutoffInIsoForm (phpunit)
 
 #### Scenario: Overdue candidates are those whose newest audit row predates the cut-off
 @e2e exclude a PHP service call (findOverdueObjectsForActivity HAVING MAX(created) < cutoff) with no screen of its own; asserted by PHPUnit

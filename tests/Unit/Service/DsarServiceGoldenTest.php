@@ -103,6 +103,16 @@ class DsarServiceGoldenTest extends TestCase {
 	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#find-returns-one-envelope-per-matched-object
 	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#like-wildcards-in-the-subject-are-escaped
 	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-dry-run-erase-returns-matches-without-writing
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-erase-soft-deletes-with-vergetelheid-metadata
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-rectification-merges-changes-and-attributes-the-activity
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-unresolved-activity-does-not-block-the-write
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-a-missing-object-yields-a-null-result-not-an-error
+	 *
 	 * @param array<string, mixed> $case The call and its inputs.
 	 *
 	 * @return void

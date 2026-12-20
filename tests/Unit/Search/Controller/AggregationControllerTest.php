@@ -118,6 +118,9 @@ class AggregationControllerTest extends TestCase {
 	 * verdict guards against an accidental try/catch reorder silently
 	 * flipping 403 → 404 (or 500) on a future refactor.
 	 *
+	 * @spec openspec/specs/aggregation-api/spec.md#scenario-forbidden-schema-returns-403
+	 * @e2e aggregation-api::forbidden-schema-returns-403
+	 *
 	 * @return void
 	 */
 	public function testReturnsForbiddenWhenRunnerDeniesAccess(): void {

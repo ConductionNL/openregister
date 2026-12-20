@@ -184,6 +184,7 @@ class FlowConsentParkingTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/delegation-grants/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-granting-consent-resumes-the-parked-run
 	 */
 	public function testAGrantedDelegationReleasesTheRun(): void {
 		$run = $this->parkedRun();

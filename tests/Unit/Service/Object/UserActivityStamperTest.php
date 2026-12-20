@@ -73,7 +73,7 @@ class UserActivityStamperTest extends TestCase {
 
 	public function testASystemElevatedWriteIsNotAUserWrite(): void {
 		$stamper = $this->stamper();
-		$this->assertFalse(SystemOperationContext::run(operation: static fn (): bool => $stamper->isUserWrite()));
+		$this->assertFalse((new SystemOperationContext())->run(operation: static fn (): bool => $stamper->isUserWrite()));
 	}
 
 	public function testAWriteLabelledWithANonPersonCauseIsNotAUserWrite(): void {

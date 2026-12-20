@@ -133,6 +133,9 @@ class ExportServiceXmlTest extends TestCase {
 		$this->service->exportToXml(request: new ObjectExportRequest(register: new Register()));
 	}//end testXmlRefusesAnExportWithoutASchema()
 
+	/**
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-export-to-xml
+	 */
 	public function testTheExportScenarioOneObjectElementPerRecord(): void {
 		$objects = [];
 		for ($i = 1; $i <= 45; $i++) {
@@ -151,6 +154,9 @@ class ExportServiceXmlTest extends TestCase {
 		$this->assertSame('Melding 7', $xpath->query("/objects/object[@id='uuid-7']/title")->item(0)->textContent);
 	}//end testTheExportScenarioOneObjectElementPerRecord()
 
+	/**
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-export-to-xml
+	 */
 	public function testArraysNestedObjectsSelfAndAnInvalidNameAreKept(): void {
 		$object = new ObjectEntity();
 		$object->setUuid('uuid-1');

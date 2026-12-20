@@ -114,6 +114,7 @@ constructs.
   kind
 - **AND** with `strict=true` the same file MUST create no flow and return the
   same entries as errors
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\Bpmn\FlowBpmnRoundTripTest::testAnUnsupportedConstructIsNamedAndStrictCreatesNoFlow
 
 #### Scenario: A task with no engine type imports honestly
 
@@ -123,6 +124,7 @@ constructs.
 - **THEN** the created node MUST have no `type`
 - **AND** the report MUST list it as needing a type
 - **AND** running the flow MUST be refused exactly as for any typeless node
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\Bpmn\BpmnVocabularyAndReportTest::testATaskWithNoEngineTypeImportsTypelessAndIsListed
 
 #### Scenario: A file chosen in the browser imports as a multipart upload
 
@@ -130,6 +132,7 @@ constructs.
 - **WHEN** it is imported
 - **THEN** a flow MUST be created and the report returned, exactly as for a raw body
 - **AND** an upload that failed in transit MUST answer 400 with `malformed: false`
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Controller\FlowControllerTest::testImportBpmnReadsAMultipartUpload and Controller\FlowControllerTest::testImportBpmnRefusesAFailedUploadWith400
 
 #### Scenario: Diagram positions survive, and absence is laid out
 
@@ -146,6 +149,7 @@ constructs.
 - **THEN** no flow MUST be created
 - **AND** the response MUST name the first schema violation, with its element
   and its line
+- @e2e exclude covered by tests/Unit/Service/Flow/Bpmn/BpmnSchemaValidationTest.php::testAMalformedFileIsRefusedNamingTheElementAndTheLine (phpunit)
 
 #### Scenario: Malformed and unsupported are two different answers
 
@@ -159,6 +163,7 @@ constructs.
   naming the construct by element id
 - **AND** a caller MUST be able to tell the two apart without reading the
   sentence
+- @e2e exclude covered by tests/Unit/Service/Flow/Bpmn/BpmnSchemaValidationTest.php::testAMalformedFileIsNotReportedAsAnUnsupportedConstruct and ::testAValidFileWithAConstructWeCannotExpressGetsTheOtherAnswer (phpunit)
 
 ### Requirement: The OMG schema set is vendored, pinned and unmodified
 
@@ -193,6 +198,7 @@ a vendored schema reddens by file name.
 - **GIVEN** the vendored schema set and its recorded checksums
 - **WHEN** any of the five files is changed
 - **THEN** the checksum test MUST fail naming that file
+- @e2e exclude covered by tests/Unit/Service/Flow/Bpmn/BpmnSchemaProvenanceTest.php::testEveryVendoredSchemaMatchesItsRecordedChecksum (phpunit)
 
 #### Scenario: Validation reads the vendored set where the host blocks entity loading
 
@@ -203,6 +209,7 @@ a vendored schema reddens by file name.
   reached from it
 - **AND** it MUST NOT read any other file and MUST NOT reach the network
 - **AND** the resolver in force before the call MUST be in force after it
+- @e2e exclude covered by tests/Unit/Service/Flow/Bpmn/BpmnSchemaResolutionTest.php::testAnExportValidatesUnderNextcloudsNullEntityResolver, ::testAReferenceOutsideTheVendoredSetDoesNotResolve and ::testValidationPutsNextcloudsResolverBack (phpunit)
 
 #### Scenario: The attribution the files cannot carry is recorded beside them
 
@@ -211,6 +218,7 @@ a vendored schema reddens by file name.
 - **THEN** it MUST carry the source URL, the fetch date, the version, a
   SHA-256 per file, the specification's copyright line and its licence
   reference
+- @e2e exclude covered by tests/Unit/Service/Flow/Bpmn/BpmnSchemaProvenanceTest.php::testTheProvenanceFileRecordsTheSameSumsAndTheAttribution (phpunit)
 
 ### Requirement: BPMN is an interchange boundary, never an execution semantic
 
