@@ -18,16 +18,19 @@ The project SHALL enforce a minimum 75% line and method coverage threshold via `
 - **GIVEN** the current coverage baseline is stored in `.coverage-baseline`
 - **WHEN** a pull request introduces code that reduces line coverage below the baseline
 - **THEN** `composer coverage:check` SHALL exit with code 1 and print a "FAIL: Coverage dropped" message
+- @e2e exclude covered by tests/Unit/Scripts/CoverageGuardScriptTest.php::testADropBelowTheBaselineFails (phpunit; exit 1, message 'FAIL: coverage dropped by 5% below the committed floor.')
 
 #### Scenario: Coverage gate allows improvement
 - **GIVEN** the current coverage baseline is 50%
 - **WHEN** a pull request increases line coverage to 55%
 - **THEN** `composer coverage:check` SHALL exit with code 0 and print "Coverage improved by 5%"
+- @e2e exclude covered by tests/Unit/Scripts/CoverageGuardScriptTest.php::testARiseAboveTheBaselinePasses (phpunit; exit 0, message 'OK: coverage is 5% above the committed floor.')
 
 #### Scenario: Coverage baseline update after improvement
 - **GIVEN** coverage has improved from 50% to 60%
 - **WHEN** `composer coverage:update` is run with the current Clover report
 - **THEN** `.coverage-baseline` SHALL be updated to 60.00
+- @e2e exclude covered by tests/Unit/Scripts/CoverageGuardScriptTest.php::testUpdateBaselineRecordsTheImprovedFigure (phpunit; .coverage-baseline goes from 50.00 to 60.00)
 
 #### Scenario: Coverage reports are generated in multiple formats
 - **GIVEN** the `phpunit-unit.xml` configuration
@@ -38,6 +41,7 @@ The project SHALL enforce a minimum 75% line and method coverage threshold via `
 - **GIVEN** the PHPUnit source configuration excludes `lib/Migration/` and `lib/AppInfo/Application.php`
 - **WHEN** coverage is calculated
 - **THEN** files in those directories SHALL NOT appear in the coverage report as uncovered
+- @e2e exclude covered by tests/Unit/Scripts/CoverageGuardScriptTest.php::testMigrationsAndTheApplicationAreOutsideTheMeasuredSource (phpunit; phpunit.xml and phpunit-unit.xml both exclude lib/Migration/ and lib/AppInfo/Application.php from the measured source)
 
 ### Requirement: All Unit Tests SHALL Use PHPUnit\Framework\TestCase with Comprehensive Mocking
 
@@ -181,11 +185,13 @@ Controller tests SHALL verify that each CRUD action (`index`, `show`, `create`, 
 - **GIVEN** `ObjectsController::index()` is called with valid pagination parameters
 - **WHEN** the underlying service returns a list of objects
 - **THEN** the controller SHALL return a `JSONResponse` with HTTP 200 and the list data
+- @e2e exclude covered by tests/Unit/Controller/ObjectsControllerTest.php::testIndexReturnsPaginatedResults (phpunit)
 
 #### Scenario: Controller create action returns 201 on success
 - **GIVEN** `RegistersController::create()` is called with valid register data
 - **WHEN** the service successfully creates the register
 - **THEN** the controller SHALL return HTTP 201 with the created entity data
+- @e2e exclude covered by tests/Unit/Controller/RegistersControllerTest.php::testCreateReturnsCreatedRegister (phpunit; 201 carrying the created register)
 
 #### Scenario: Controller handles service exception with 500
 - **GIVEN** any controller action
@@ -196,6 +202,7 @@ Controller tests SHALL verify that each CRUD action (`index`, `show`, `create`, 
 - **GIVEN** `SchemasController::show()` is called with a non-existent ID
 - **WHEN** the service throws `DoesNotExistException`
 - **THEN** the controller SHALL return HTTP 404
+- @e2e exclude covered by tests/Unit/Controller/SchemasControllerTest.php::testShowReturns404OnDoesNotExistException (phpunit)
 
 #### Scenario: Controller handles unauthorized access with 403
 - **GIVEN** a controller action with RBAC or organisation-scoped access

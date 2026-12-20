@@ -327,6 +327,23 @@ class RegistersControllerTest extends TestCase {
 		$result = $this->controller->create();
 
 		$this->assertSame(201, $result->getStatus());
+		$this->assertSame('New Register', $this->dataOf($result)['title']);
+	}
+
+	/**
+	 * The answer's data as an array, whether it is the entity or its serialisation.
+	 *
+	 * @param \OCP\AppFramework\Http\JSONResponse $result The answer.
+	 *
+	 * @return array<string, mixed> The data.
+	 */
+	private function dataOf(\OCP\AppFramework\Http\JSONResponse $result): array {
+		$data = $result->getData();
+		if ($data instanceof \JsonSerializable) {
+			$data = $data->jsonSerialize();
+		}
+
+		return (array)$data;
 	}
 
 	public function testCreateRemovesInternalParamsAndId(): void {
