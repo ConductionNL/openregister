@@ -70,6 +70,8 @@ class ScriptManifestLoader {
 	 * @SuppressWarnings(PHPMD.StaticAccess) \OCP\Util::addScript is the
 	 *     canonical Nextcloud API for enqueuing scripts and has no injectable
 	 *     DI equivalent in the AppFramework.
+	 *
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
 	 */
 	public function addEntryScripts(string $appId, string $entry, string $fallbackScript): void {
 		$chunks = $this->resolveEntryScripts(appId: $appId, entry: $entry);
@@ -99,6 +101,8 @@ class ScriptManifestLoader {
 	 *
 	 * @return string[]|null Ordered chunk names, or null when the entry cannot
 	 *                       be resolved from a manifest.
+	 *
+	 * @spec openspec/specs/apphost-boilerplate/spec.md
 	 */
 	public function resolveEntryScripts(string $appId, string $entry, ?string $jsDirectory = null): ?array {
 		$manifest = $this->loadManifest(appId: $appId, jsDirectory: $jsDirectory);

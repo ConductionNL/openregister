@@ -88,6 +88,7 @@ final class AnonymousEvaluationContext implements AnonymousEvaluationContextInte
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function run(callable $operation) {
 		self::$depth++;
 		try {
@@ -105,6 +106,7 @@ final class AnonymousEvaluationContext implements AnonymousEvaluationContextInte
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
+	#[\Override]
 	public function isActive(): bool {
 		return self::$depth > 0;
 	}//end isActive()

@@ -92,6 +92,8 @@ class CredentialSharesToGrantsCommand extends Command {
 	 * @param OutputInterface $output Console output.
 	 *
 	 * @return int The exit code.
+	 *
+	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md#requirement-a-credentials-share-list-moves-onto-object-grants
 	 */
 	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
