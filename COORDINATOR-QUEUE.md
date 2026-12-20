@@ -25936,3 +25936,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T08:30:11Z or-unit-U13 HALTED: no WORKER= in routine trig_01D1YJP8Ceqo8QYnD1bxDHHm, no unpushed work, no leases held [skip ci]
 - 2026-12-20T08:30:40Z launchpad-budget-red-1219 (pool rn-8) READY launchpad#4531 (test-only; proof dispatch 50596414147: demo-seed-kvk-boards:702 and image-widget-file-picker:116 now pass, every other red is a main red: skip-discipline pin, menu-widget-board, kvk-team-lead 403, section-heading, setup-wizard/admin-templates/announcement fixed by #4522)
 - 2026-12-20T08:30Z or-unit-U13 HALTED: no WORKER= in routine trig_01ShqfsvLs1u9EZ5kyPeM8nG, no unpushed work, no leases held [skip ci]
+- 2026-12-20T08:31:52Z live-n1 HALTED (routine trig_01DX9HDH1UZbQ2xC6tx9udDU has no WORKER=; no unpushed work, no leases held; accounts/done/live-n1 exists) [skip ci]
