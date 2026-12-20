@@ -427,3 +427,4 @@
 2026-12-20T11:34:31Z dd-8 run-end 31m context-full
 2026-12-20T11:35:05Z dd-4 start
 2026-12-20T11:41:54Z dd-5 start
+2026-12-20T11:42:51Z dd-5 end perf-decidiq items 0/1 PR none (built in #3104, awaiting merge)
