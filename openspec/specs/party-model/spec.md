@@ -33,6 +33,7 @@ only.
 - **GIVEN** an organisation the caller may update
 - **WHEN** the caller gives a person the role `chair` on it
 - **THEN** the answer is 201 with the link
+- @e2e exclude covered by tests/Unit/Controller/PartyControllerTest.php::testTheUpdateRightIsAskedOnTheObject (phpunit)
 
 ### Requirement: A party kind names its identity shapes
 
@@ -44,6 +45,7 @@ with the kind.
 
 - **GIVEN** a case schema whose `partyKinds` names `{ key: "colleague", identityShapes: ["naturalPerson"] }`
 - **THEN** the party listing's kinds carry `identityShapes: ["naturalPerson"]` for `colleague`
+- @e2e exclude covered by tests/Unit/Service/Party/PartyDeclarationTest.php::testAPartyKindKeepsItsIdentityShapes (phpunit)
 
 ### Requirement: A party is looked up in the party tables first
 

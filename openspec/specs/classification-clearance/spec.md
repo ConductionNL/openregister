@@ -115,6 +115,7 @@ page size, the total and any count reflect only what the caller may see.
 - **GIVEN** a register of forty objects of which twelve rank above the caller's clearance
 - **WHEN** the caller lists with a page size of twenty
 - **THEN** the page holds twenty objects and the total is twenty-eight
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/MagicRbacClassificationTest.php::testAPageIsFullAndTheTotalCountsOnlyAdmittedRows (phpunit)
 
 #### Scenario: find and list agree on one object
 
