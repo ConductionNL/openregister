@@ -1357,6 +1357,7 @@ relation) asks for it any more. A hand-made index MUST NOT be dropped.
 - **GIVEN** the indexed property `registratiedatum` that is not facetable and not a relation
 - **WHEN** the administrator switches the index off and runs the table sync
 - **THEN** the index list no longer shows that index
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/MagicMapperIndexedPropertyTest.php::testSwitchingTheIndexOffDropsItAndLeavesTheRest (phpunit)
 
 ### Requirement: The property editor offers both index kinds
 
