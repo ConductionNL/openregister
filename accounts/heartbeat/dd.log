@@ -235,3 +235,5 @@
 2026-12-20T05:42:00Z dd-5 start
 2026-12-20T05:43:39Z dd-1 end app-larpinq green:yes(main) scenarios:covered 155->94 uncovered perf:0 sig:0 (+1 phpstan fix on #1403)
 2026-12-20T05:44:05Z dd-1 start (app-opencatalogi)
+2026-12-20T05:46:08Z dd-1 end app-opencatalogi green:yes(main; #3806 fix in #3807) scenarios:0 perf:0 sig:0
+- 2026-12-20T05:46:08Z dd-1 run-end 34m reason:other: two app lanes done, remaining work needed more verification than the minutes left lanes:perf-larpinq,app-larpinq,app-opencatalogi
