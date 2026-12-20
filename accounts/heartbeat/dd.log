@@ -390,3 +390,5 @@
 2026-12-20T10:28:43Z dd-7 end thematiq-new-menu-1220 dossiq#10093 audit row, READY
 2026-12-20T10:31:40Z dd-1 end app-filinq green:yes(+fix #2975 open) scenarios:219->216 perf:0 sig:8 units
 - 2026-12-20T10:31:40Z dd-1 run-end 18m reason:context-full lanes:app-filinq
+2026-12-20T10:31:41Z dd-8 end app-thematiq green:yes scenarios:137->104 (thematiq#3647, 27 linked) perf:0 sig:0
+- 2026-12-20T10:31Z dd-8 run-end 28m reason:other: thematiq's remaining 104 rows need a Playwright stack or a product/spec decision (written up in app-state), and the ~12 minutes left were too short to set up another app lane; lanes:app-thematiq
