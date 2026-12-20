@@ -514,6 +514,7 @@ Search results MUST respect role-based access control (RBAC) and multi-tenancy f
 - **WHEN** the user searches with `?_search=overlast`
 - **THEN** `MagicSearchHandler.applyAccessControlFilters()` MUST include RBAC conditions from `MagicRbacHandler`
 - **AND** only objects the user is authorized to read MUST appear in results
+- @e2e exclude row visibility asserted against real SQL rows; asserted by phpunit:Db\MagicMapper\MagicSearchHandlerPublicReadBranchTest::testListReturnsTheExpectedRows
 
 #### Scenario: Public schema bypasses multi-tenancy
 - **GIVEN** schema `publicaties` has authorization `read: ["public"]`
@@ -521,12 +522,14 @@ Search results MUST respect role-based access control (RBAC) and multi-tenancy f
 - **WHEN** a search is performed
 - **THEN** `resolveMultitenancyFlag()` MUST detect public read access and set `_multitenancy = false`
 - **AND** objects from ALL organisations MUST be visible
+- @e2e exclude row visibility asserted against real SQL rows; asserted by phpunit:Db\MagicMapper\OrganisationContextTenancyTest::testOutsideAContextAPublicRuleReadsEveryOrganisation
 
 #### Scenario: Explicit multi-tenancy with RBAC
 - **GIVEN** a user with RBAC access explicitly sets `?_multitenancy_explicit=true`
 - **WHEN** search results are returned
 - **THEN** both RBAC and organisation-level filtering MUST be applied simultaneously
 - **AND** results MUST be restricted to the user's organisation even though they have RBAC access
+- @e2e exclude row visibility asserted against real SQL rows; asserted by phpunit:Db\MagicMapper\MagicSearchHandlerPublicReadBranchTest::testExplicitMultitenancyKeepsTheStrictFilter
 
 ### Requirement: Search Trail Analytics and Audit API
 

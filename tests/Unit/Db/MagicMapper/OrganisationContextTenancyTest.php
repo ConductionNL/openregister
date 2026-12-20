@@ -480,6 +480,8 @@ class OrganisationContextTenancyTest extends TestCase {
 	/**
 	 * Without a context the same plain public rule reads every organisation, so the probe can see a leak.
 	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-public-schema-bypasses-multi-tenancy
+	 *
 	 * @return void
 	 */
 	public function testOutsideAContextAPublicRuleReadsEveryOrganisation(): void {
