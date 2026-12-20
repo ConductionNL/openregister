@@ -497,3 +497,4 @@
 - 2026-12-20T13:18:49Z dd-5 run-end 38m reason:other: two lanes worked to READY PRs (nextcloud-vue#3628, dossiq#10098 fix), both now wait on merges; the remaining free lanes are app-* owner lanes needing a fresh setup that does not fit in the ~7 min left lanes:thematiq-new-menu-1220,perf-dossiq (re-checked waiting: hub-github-dossiq-twoway-sync-1219, conduction-boards-gap-1217, widget-chrome-1218, perf-portaliq)
 2026-12-20T13:21:00Z dd-2 start
 2026-12-20T13:27:50Z dd-3 start
+2026-12-20T13:30:08Z dd-6 end or-phpmd-coupling CouplingBetweenObjects: 296->291

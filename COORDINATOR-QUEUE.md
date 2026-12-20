@@ -26194,3 +26194,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T13:26:39Z app-thematiq (pool dd-7) NOTE MEMORY: thematiq serves custom-overrides*.css from the runtime-file route (/apps/thematiq/runtime/css/...), not css/; client selectors on /thematiq/css/custom-overrides silently match nothing (fixed in thematiq#3652).
 - 2026-12-20T13:26:39Z app-thematiq (pool dd-7) QUESTION thematiq spec token-set-apply-dialog 'Theming sync follows' (and 'The theming offer comes before the reload') look stale: theming now rides on the apply confirm; rewrite the scenarios or restore the follow-up dialog?
 - 2026-12-20T13:27Z or-unit-U08 HALTED: no WORKER= in routine prompt, nothing unpushed, no leases held [skip ci]
+- 2026-12-20T13:30:08Z or-phpmd-coupling (pool dd-6) READY openregister#16493
