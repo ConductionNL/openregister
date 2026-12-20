@@ -65,16 +65,19 @@ A node with no outgoing edge is a dead end unless it ends the path deliberately.
 - **WHEN** the document is inspected
 - **THEN** the report MUST contain a `node-dead-end` warning naming `forgotten`
 - **AND** `blocking` MUST remain empty, because a dead end never blocks a save
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowDeadEndTest::testSinkNodeIsReported
 
 #### Scenario: A wired graph reports nothing
 - **GIVEN** the same document with `forgotten` connected onward to an end node
 - **WHEN** the document is inspected
 - **THEN** it MUST produce no `node-dead-end` warning
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowDeadEndTest::testWiredGraphIsSilent
 
 #### Scenario: `exit: true` ends a path whose type is not terminal
 - **GIVEN** a single node carrying `type: openregister.set-fields` and `exit: true`, with no edges
 - **WHEN** the document is inspected
 - **THEN** it MUST produce no `node-dead-end` warning
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowDeadEndTest::testExitFlagIsHonouredForAnOrdinaryType
 
 ### Requirement: Creating, editing and running a flow are named rights
 

@@ -379,6 +379,7 @@ The system MUST support sorting by one or more fields via the `_order` parameter
 - **THEN** results MUST be ordered by `aanmaakdatum` descending
 
 The `?ordering=-aanmaakdatum` form this scenario used to describe is NOT supported.
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\MagicSearchHandlerOrderFormsTest::testEveryFormOrdersTheSearch
 
 #### Scenario: Every form of `_order` orders the same
 - **GIVEN** a search on one schema or across several

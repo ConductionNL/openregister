@@ -126,6 +126,7 @@ Every read, write, update, or delete operation on objects in schemas marked as c
 - **THEN** a single processing log entry MUST be created recording the bulk access
 - **AND** the entry MUST include `objectCount: 50` and the query parameters used
 - **AND** individual object UUIDs MUST be recorded if the result set is 100 or fewer objects
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\ProcessingLogServiceTest::testALargeListReadNamesNoIndividualObjects and OCA\OpenRegister\Tests\Unit\Service\ProcessingLogServiceTest::testListReadCollapsesToOneEntry
 
 #### Scenario: Reject access without valid processing purpose (purpose-bound access control)
 - **GIVEN** schema `inwoners` has `requirePurposeBinding: true` enabled

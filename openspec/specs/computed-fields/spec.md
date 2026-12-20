@@ -1557,16 +1557,19 @@ The calculation engine MUST provide a `pick` operator taking `{from, where, equa
 - **GIVEN** a case with `properties` `[{name: procedureSoort, value: "Europees openbaar, diensten"}, {name: geraamdeWaarde, value: "€ 1.840.000 over 4 jaar"}]`
 - **WHEN** `{pick: {from: {prop: properties}, where: name, equals: geraamdeWaarde, take: value}}` is evaluated
 - **THEN** the result MUST be "€ 1.840.000 over 4 jaar"
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Calculation\BandAndPickScenarioTest::testACasesAnsweredPropertyIsReadByName
 
 #### Scenario: A live value compares with the published one
 - **GIVEN** the same case with `published` `[{name: geraamdeWaarde, value: "€ 1.500.000 over 4 jaar"}]`
 - **WHEN** `ne` is evaluated over the `pick` of geraamdeWaarde from `properties` and from `published`
 - **THEN** the result MUST be true
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Calculation\BandAndPickScenarioTest::testALiveValueComparesWithThePublishedOne
 
 #### Scenario: Nothing matches
 - **GIVEN** the same case
 - **WHEN** the `pick` of drempel from `properties` is evaluated
 - **THEN** the result MUST be null
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Calculation\BandAndPickScenarioTest::testNothingMatches
 
 ### Requirement: A malformed pick is refused (REQ-PICK-02)
 
@@ -1575,6 +1578,7 @@ A `pick` operand that is not an object, lacks `from`, `where` or `equals`, carri
 #### Scenario: A list operand is refused
 - **WHEN** `{pick: [{prop: properties}, name, cpv]}` is evaluated
 - **THEN** an evaluation error MUST be raised
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Calculation\BandAndPickScenarioTest::testAListOperandIsRefused
 
 ### Requirement: A calculation reference stays inside the saving object's tenant
 Because references are read without the session's scope, `ReferenceTenantGuard` SHALL decide which referenced objects may feed a calculation. A referenced object MUST be admitted when it has no organisation, when it is in the saving object's organisation or a parent of it, or when its register or schema is shared master data held by its organisation and shared with the saving organisation. Every other referenced object MUST resolve empty. A saving object with no organisation MUST reach only org-less objects.
