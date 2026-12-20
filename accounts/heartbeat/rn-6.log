@@ -44,3 +44,5 @@
 2026-12-20T10:08:33Z rn-6 end app-launchpad green:yes scenarios:none perf:0 sig:0
 - 2026-12-20T10:08:33Z rn-6 run-end 10m reason:other: every app-* lane is leased or was worked within the last 70 min with main green, no conflicts and only merges/stack-heavy browser work left; lanes:app-launchpad
 2026-12-20T11:09:14Z rn-6 start
+2026-12-20T11:35:25Z rn-6 end app-dossiq green:yes scenarios:n/a perf:0 sig:17 units
+- 2026-12-20T11:35:25Z rn-6 run-end 28m reason:other: sandbox clock and a long mutation loop used the time; goal 4 batch 3 pushed, stopped before next batch lanes:app-dossiq

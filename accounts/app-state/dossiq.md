@@ -307,3 +307,10 @@
 - No open non-draft PR conflicting at 10:57Z (all clean/unstable/blocked-by-CI).
 - Goal 4: dossiq#10099 (feature/sig-units-dossiq-1220-dd3 -> feature/refactoring, non-draft): parseDuration McCabe 6->2, refusalMessage 6->2 (+ refusalSentenceOf 5). Mutation-checked. Local vitest: validateManifestLag.spec.js fails only when node_modules come from main's lock (sandbox artefact).
 - More JS units at McCabe 6 with <=2 params (lizard src/utils): fieldTitle/fieldFill (fieldDescription.js), idOf/labelsOf (fieldRightsMatrix.js), endpointFor (caseActsMenu.js), toNumber (kpiGauge.js), referenceId (caseValidation.js), noticeRowOf (noticePayout.js), checkQueueValue, collectUnresolved, findHeaderAction, publishRefusalMessage, nextStepOf.
+
+## 2026-12-20T11:37Z rn-6 (sonnet, end of run)
+- Goal 1: main 56e90684 CI green except the external Codeberg mirror; no non-draft PR conflicting at 11:15Z.
+- Goal 4: dossiq#10100 (feature/sig-units-dossiq-1220-rn6 -> feature/refactoring, non-draft): 17 JS units in src/utils (fieldFill/fieldTitle/fieldOrigin/fieldShownInCaseList, toNumber, referenceId, idOf, labelsOf, periodWords, serverSentence, normaliseCondition, stateFieldRefusal, locationSaveRefusal, priorityLabel, moveStepWithin, toggleCaseFollow, nextStepOf). lizard clean on each, eslint clean, full vitest 1151 files / 8548 tests green, ~12 mutation checks; one survivor (priorityLabel prototype key) got a test.
+- TRAP: do NOT run prettier --write on src/utils files: they are not prettier-formatted and it rewraps untouched code (huge diff). Use eslint only.
+- TRAP: a mutation loop in one Bash call can exceed the 600s timeout with the full vitest suite; run only the touched specs.
+- Next JS candidates (McCabe >= 6, not in an open PR): caseOverviewSections (rowValue, placeholderText, tableOf, pillTone, labelIn, choicesOf), caseFileEditor openCaseFileInEditor/clickedNode, caseRelationHelpers relationItem, caseDeadlineRule, packageAdminTab packageItemUrl, taskStateLabel (switch), caseTypeBlueprint badgeFor, pageTitle nameFor. Avoid caseQuickStatus.js, durationHelpers.js, subCaseHelpers.js (open PRs).
