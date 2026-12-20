@@ -823,6 +823,7 @@ When ownership is `decider` for the relation's schema (from `x-openregister-revi
 - **GIVEN** a schema with ownership `decider` and supervisors `woo-coordinator`, and a name `j.devries` decided to redact under `5.1.2e`
 - **WHEN** reviewer `p.bakker`, who may write the document, changes it to release
 - **THEN** the change is refused, naming `j.devries` and the moment of the decision, and the relation is unchanged
+- @e2e exclude an HTTP contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Decision\DecisionOwnershipTest::testASecondReviewerIsRefused and OCA\OpenRegister\Tests\Unit\Service\Decision\RelationDecisionServiceBehaviourTest::testAnOwnershipRefusalStopsBeforeAnyWrite
 
 #### Scenario: the coordinator may change it
 
@@ -835,6 +836,7 @@ When ownership is `decider` for the relation's schema (from `x-openregister-revi
 - **GIVEN** a relation with no decision
 - **WHEN** `p.bakker` decides it
 - **THEN** a decision object is stored with `p.bakker` as `decidedBy` and linked from the relation
+- @e2e exclude an HTTP contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Decision\RelationDecisionServiceBehaviourTest::testAFirstDecisionRecordsARedactVerdictWithTrimmedNoteAndLinksItGuarded
 
 ### Requirement: A schema can hide one reviewer's decisions from another (REQ-ROD-002)
 
