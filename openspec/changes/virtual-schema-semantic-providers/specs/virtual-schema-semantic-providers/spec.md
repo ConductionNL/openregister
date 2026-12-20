@@ -35,6 +35,7 @@ unaffected.
 - **GIVEN** a child that `allOf`-extends an `Organization` schema and itself declares `configuration.implements = ["https://openregister.app/ns#Vendor"]`
 - **WHEN** its implemented types are computed
 - **THEN** they include BOTH `https://openregister.app/ns#Vendor` and the inherited `https://schema.org/Organization`
+- @e2e exclude covered by tests/Unit/Service/SemanticTypeResolverTest.php::testOwnAndAncestorMarkersUnion (phpunit; the allOf child resolves both for its own Vendor IRI and for the inherited schema.org Organization)
 
 #### Scenario: No allOf is unchanged
 
