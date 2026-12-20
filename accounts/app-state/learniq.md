@@ -302,3 +302,9 @@
 - Goal 1: main 5645880 green (35 success, 16 skipped); all 14 open lane PRs (#3487, #3496-#3510) mergeable clean, none conflicting. Older dependabot/chore PRs into main untouched.
 - No code change. Goal 2 and goal 4 need either the Playwright stack or a class split (see rn-6 TRAP: class complexity 50), which did not fit; PRs still wait on merges into feature/*.
 - Note: learniq was not in the cb-1 session's GitHub scope; add_repo (push) attached it.
+
+## 2026-12-20T20:56:40Z cc-3 (sonnet, short run)
+- Goal 4: no code change. Tried FirstTodayReader::groupsToday (marksOf helper) and LearniqAgentTools::gradeSubmission (conceptGrade helper): both trip a new phpmd ExcessiveClassComplexity (class at 49 -> 50), gradeSubmission's helper also fails gate-122 (5 params); both reverted before any push. FirstTodayService (51, CBO) and PortalHourWeekApproval are already over.
+- Every remaining NLOC>33 unit sits in a class at the complexity ceiling: further units need a class split (e.g. move FirstTodayReader's droppedGroupsToday/subjectTeachersOf out, or LearniqAgentTools read-tools into their own class) first.
+- Branch feature/sig-units-learniq-rc3-1220 head is still 2858905 (my base-version change conflicted: the branch has a different groupsToday).
+- SETUP: /tmp/mini composer with --prefer-source ~5 min, hydra-gates require 1 min; pip install lizard needed.
