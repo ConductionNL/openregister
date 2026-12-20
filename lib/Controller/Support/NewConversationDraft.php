@@ -61,14 +61,6 @@ final class NewConversationDraft {
 	public function draft(array $data, ?string $organisationUuid): NewConversation {
 		$agentId = $this->requestedAgentId(data: $data);
 		$title   = $this->titleFor(data: $data, agentId: $agentId);
-		if ($agentId !== null) {
-			$agentId = (int) $agentId;
-		}
-
-		if ($title !== null) {
-			$title = (string) $title;
-		}
-
 		return new NewConversation(
 			userId: $this->userId,
 			agentId: $agentId,
@@ -84,11 +76,11 @@ final class NewConversationDraft {
 	 *
 	 * @param array<string, mixed> $data The request parameters
 	 *
-	 * @return mixed The agent id, or null
+	 * @return int|null The agent id, or null
 	 */
-	private function requestedAgentId(array $data): mixed {
+	private function requestedAgentId(array $data): ?int {
 		if (($data['agentId'] ?? null) !== null) {
-			return $data['agentId'];
+			return (int) $data['agentId'];
 		}
 
 		if (($data['agentUuid'] ?? null) === null) {
@@ -107,7 +99,7 @@ final class NewConversationDraft {
 	 */
 	private function agentIdByUuid(mixed $agentUuid): ?int {
 		try {
-			return $this->services->mappers->agentMapper->findByUuid($agentUuid)->getId();
+			return $this->services->mappers->agentMapper->findByUuid((string) $agentUuid)->getId();
 		} catch (\Exception $e) {
 			$this->services->platform->logger->warning(
 				message: '[ConversationController] Agent UUID not found',
@@ -122,14 +114,17 @@ final class NewConversationDraft {
 	 * default when there is an agent, else none.
 	 *
 	 * @param array<string, mixed> $data    The request parameters
-	 * @param mixed                $agentId The agent id, or null
+	 * @param int|null             $agentId The agent id, or null
 	 *
-	 * @return mixed The title, or null
+	 * @return string|null The title, or null
 	 */
-	private function titleFor(array $data, mixed $agentId): mixed {
-		$title = $data['title'] ?? null;
-		if ($title !== null || $agentId === null) {
-			return $title;
+	private function titleFor(array $data, ?int $agentId): ?string {
+		if (($data['title'] ?? null) !== null) {
+			return (string) $data['title'];
+		}
+
+		if ($agentId === null) {
+			return null;
 		}
 
 		return $this->services->domain->chatService->ensureUniqueTitle(
