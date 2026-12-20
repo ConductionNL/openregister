@@ -33,7 +33,7 @@ use OCP\IRequest;
 /**
  * The collaborators of ActivityLinksController, wired by DI autowiring.
  *
- * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
+ * @spec openspec/specs/integration-activity/spec.md
  */
 final class ActivityLinksControllerServices {
 	/**
@@ -44,7 +44,7 @@ final class ActivityLinksControllerServices {
 	 * @param ObjectTimelineInterface            $visibility Internal/public filter for the feed.
 	 * @param LoggerInterface|null $logger Logs the detail of a failed request (optional for older wiring).
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
+	 * @spec openspec/specs/integration-activity/spec.md
 	 */
 	public function __construct(
 		public readonly ActivityFilterServiceInterface $filterService,
@@ -62,7 +62,7 @@ final class ActivityLinksControllerServices {
 	 *
 	 * @return ActivityFilter The filter.
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
+	 * @spec openspec/specs/integration-activity/spec.md
 	 */
 	public function filterFrom(IRequest $request, string $objectUuid): ActivityFilter {
 		$entries = new ActivityFilter(
@@ -83,7 +83,7 @@ final class ActivityLinksControllerServices {
 	 *
 	 * @return ActivityEntriesOptions The options.
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
+	 * @spec openspec/specs/integration-activity/spec.md
 	 */
 	public function optionsFrom(IRequest $request, ?string $visibility): ActivityEntriesOptions {
 		return new ActivityEntriesOptions(limit: (int)$request->getParam('limit', 100), visibility: $visibility);
@@ -97,7 +97,7 @@ final class ActivityLinksControllerServices {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
+	 * @spec openspec/specs/integration-activity/spec.md
 	 */
 	public function stringParam(IRequest $request, string $name): ?string {
 		$value = trim((string)($request->getParam($name) ?? ''));
