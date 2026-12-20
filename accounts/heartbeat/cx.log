@@ -126,3 +126,4 @@
 - 2026-12-20T18:07:20Z cx-2 run-end 36m reason:context-full lanes:coordinator,app-keepiq,app-stackiq
 2026-12-20T18:10:11Z cx-7 start
 2026-12-20T18:10:54Z cx-7 end integriq-github-app-connection-1220 #4938 merged+released, waits on Ruben's press (FOR-RUBEN)
+2026-12-20T18:14:48Z cx-8 start
