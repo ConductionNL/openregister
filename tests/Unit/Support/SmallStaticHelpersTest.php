@@ -43,6 +43,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Schemas\SchemaCatalogue
  * @covers \OCA\OpenRegister\Service\Audit\ReadEventVisibility
  * @covers \OCA\OpenRegister\Middleware\Support\StandardProtocolPaths
+ * @uses \OCA\OpenRegister\Service\Audit\StoredGroupIds
  */
 final class SmallStaticHelpersTest extends TestCase {
 

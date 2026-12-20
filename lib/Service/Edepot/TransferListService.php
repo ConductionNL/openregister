@@ -32,7 +32,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\Notification\IManager as INotificationManager;
 use OCP\Notification\INotification;
-use Symfony\Component\Uid\Uuid;
+use Symfony\Component\Uid\UuidV4;
 
 /**
  * Service for managing e-Depot transfer lists.
@@ -363,7 +363,7 @@ class TransferListService implements TransferListServiceInterface, TransferListR
 	 */
 	private static function newList(array $objectReferences, string $packageFormat): array {
 		return [
-			'uuid' => (string)Uuid::v4(),
+			'uuid' => (string) new UuidV4(),
 			'status' => self::STATUS_IN_REVIEW,
 			'objectReferences' => $objectReferences,
 			'exclusions' => [],

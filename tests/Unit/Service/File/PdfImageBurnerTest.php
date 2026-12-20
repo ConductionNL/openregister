@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(ImageRegionNotBurnableException::class)]
 #[CoversClass(\OCA\OpenRegister\Service\File\PdfImageDecoder::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\PdfImageUnreadableException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\Ascii85Decoder::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\PdfPageBlanker::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard::class)]
 final class PdfImageBurnerTest extends TestCase {
@@ -114,13 +115,13 @@ final class PdfImageBurnerTest extends TestCase {
 	}//end testAnAscii85WrappedJpegIsReadAndBurned()
 
 	public function testAscii85DecodesTheReferenceForms(): void {
-		$this->assertSame('Man ', PdfImageBurner::ascii85('9jqo^'));
-		$this->assertSame('Man ', PdfImageBurner::ascii85("<~9jq\no^~>"));
-		$this->assertSame("\0\0\0\0Man", PdfImageBurner::ascii85('z9jqo~>'));
+		$this->assertSame('Man ', (new \OCA\OpenRegister\Service\File\Ascii85Decoder())->decode('9jqo^'));
+		$this->assertSame('Man ', (new \OCA\OpenRegister\Service\File\Ascii85Decoder())->decode("<~9jq\no^~>"));
+		$this->assertSame("\0\0\0\0Man", (new \OCA\OpenRegister\Service\File\Ascii85Decoder())->decode('z9jqo~>'));
 		$bytes = random_bytes(1001);
-		$this->assertSame($bytes, PdfImageBurner::ascii85(PdfImageFixture::ascii85($bytes)));
-		$this->assertNull(PdfImageBurner::ascii85('9jq{o'));
-		$this->assertNull(PdfImageBurner::ascii85('9jqo^9'));
+		$this->assertSame($bytes, (new \OCA\OpenRegister\Service\File\Ascii85Decoder())->decode(PdfImageFixture::ascii85($bytes)));
+		$this->assertNull((new \OCA\OpenRegister\Service\File\Ascii85Decoder())->decode('9jq{o'));
+		$this->assertNull((new \OCA\OpenRegister\Service\File\Ascii85Decoder())->decode('9jqo^9'));
 	}//end testAscii85DecodesTheReferenceForms()
 
 	public function testAGrayFlateImageStaysGrayAndKeepsItsOtherPixels(): void {

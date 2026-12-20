@@ -1866,8 +1866,6 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 *
 	 * @return void
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext is the request-scoped frame a system operation opens.
-	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function stampActorAndObject(AuditTrail $auditTrail, ObjectEntity $objectEntity): void {
@@ -1875,7 +1873,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 		$auditTrail->setUser('System');
 		$auditTrail->setUserName('System');
 		// A write inside a system operation is the system's, whoever's request started it.
-		if ($user !== null && SystemOperationContext::isActive() === false) {
+		if ($user !== null && (new SystemOperationContext())->isActive() === false) {
 			$auditTrail->setUser($user->getUID());
 			$auditTrail->setUserName($user->getDisplayName());
 		}
@@ -2096,7 +2094,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 */
 	public static function integrityRow(IntegrityAuditEntry $entry): AuditTrail {
 		$auditTrail = new AuditTrail();
-		$auditTrail->setUuid((string)Uuid::v4());
+		$auditTrail->setUuid((string) new UuidV4());
 		$auditTrail->setObjectUuid($entry->objectUuid);
 		$auditTrail->setAction($entry->action);
 		$auditTrail->setChanged($entry->changed);

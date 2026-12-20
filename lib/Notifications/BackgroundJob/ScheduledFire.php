@@ -131,7 +131,7 @@ final class ScheduledFire {
 	) {
 		$this->schemaId = (int)$schema->getId();
 		$this->filter   = (array)($trigger['filter'] ?? []);
-		$this->types    = FilterValueComparison::declaredTypes(properties: (array)$schema->getProperties());
+		$this->types    = (new FilterValueComparison())->declaredTypes(properties: (array)$schema->getProperties());
 		$this->seenAt   = new DateTime($nowDt->format('Y-m-d H:i:s.u'), $nowDt->getTimezone());
 	}//end __construct()
 

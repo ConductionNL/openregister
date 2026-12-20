@@ -490,7 +490,7 @@ class GeneratedIdentifierListenerTest extends TestCase {
 			$this->objectWith(body: ['identifier' => '2026-0009'])
 		);
 
-		IdentityRewriteScope::run(fn () => $this->listener->handle($event));
+		(new IdentityRewriteScope())->run(fn () => $this->listener->handle($event));
 
 		$this->assertFalse($event->isPropagationStopped());
 		$this->assertSame([], $event->getErrors());

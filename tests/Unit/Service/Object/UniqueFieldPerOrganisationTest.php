@@ -272,7 +272,7 @@ class UniqueFieldPerOrganisationTest extends TestCase {
 			return false;
 		}
 
-		$system = SystemOperationContext::isActive();
+		$system = (new SystemOperationContext())->isActive();
 		if ($system === false && ($filters['_rbac'] ?? true) !== false && $row['readable'] === false) {
 			return false;
 		}

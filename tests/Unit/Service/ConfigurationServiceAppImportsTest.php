@@ -142,7 +142,7 @@ class ConfigurationServiceAppImportsTest extends TestCase {
 		$elevated = [];
 		$this->importService->method('softDeleteByImportJobId')->willReturnCallback(
 			function (string $importJobId) use (&$elevated): array {
-				$elevated[] = SystemOperationContext::isActive();
+				$elevated[] = (new SystemOperationContext())->isActive();
 				$deleted = ['job-a' => ['u1', 'u2'], 'job-b' => ['u3']][$importJobId];
 				return ['importJobId' => $importJobId, 'candidates' => count($deleted), 'softDeleted' => $deleted, 'errors' => []];
 			}
@@ -162,7 +162,7 @@ class ConfigurationServiceAppImportsTest extends TestCase {
 		$this->assertSame([], $summary['errors']);
 		$this->assertSame(['learniq.demo:job-a', 'learniq.demo:job-b'], $forgotten);
 		$this->assertSame([true, true], $elevated, 'The removal runs as a system operation, as the import did.');
-		$this->assertFalse(SystemOperationContext::isActive(), 'The elevation ends with the call.');
+		$this->assertFalse((new SystemOperationContext())->isActive(), 'The elevation ends with the call.');
 	}
 
 	/**

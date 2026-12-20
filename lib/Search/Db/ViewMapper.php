@@ -179,7 +179,12 @@ class ViewMapper extends QBMapper implements ViewMapperInterface {
 		$qb->select('*')
 			->from($this->getTableName())
 			->where($qb->expr()->isNotNull('alert'))
-			->orderBy('alert_evaluated_at', 'ASC')
+			// Never-evaluated first on every database: PostgreSQL sorts NULL
+			// LAST in an ascending order, so without this a new alert waits
+			// behind every evaluated one and, with more than $limit of those,
+			// is never evaluated at all.
+			->orderBy($qb->createFunction('CASE WHEN alert_evaluated_at IS NULL THEN 0 ELSE 1 END'), 'ASC')
+			->addOrderBy('alert_evaluated_at', 'ASC')
 			->setMaxResults($limit);
 
 		return $this->findEntities(query: $qb);

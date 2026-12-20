@@ -170,7 +170,7 @@ class RenderObjectReadMarkersGoldenTest extends TestCase {
 		$this->call($this->handlerExpectingRuleCalls(1), 'stripUnreadableProperties', [$this->renderRun($entity, $schema, ['name' => 'n'])]);
 
 		$handler = $this->handlerExpectingRuleCalls(0);
-		SystemOperationContext::run(
+		(new SystemOperationContext())->run(
 			fn () => $this->call($handler, 'stripUnreadableProperties', [$this->renderRun($entity, $schema, ['name' => 'n'])])
 		);
 	}

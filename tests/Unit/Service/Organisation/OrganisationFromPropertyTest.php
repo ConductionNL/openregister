@@ -189,7 +189,7 @@ class OrganisationFromPropertyTest extends TestCase {
 		$object = $this->object(data: ['organization' => self::NAMED], organisation: self::ACTIVE);
 		$resolver = $this->resolver(memberOf: [self::ACTIVE]);
 
-		SystemOperationContext::run(
+		(new SystemOperationContext())->run(
 			fn () => $resolver->apply(object: $object, schema: $this->schema(), selfData: [])
 		);
 

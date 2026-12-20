@@ -6704,7 +6704,7 @@ class MagicSearchHandler {
 
 		$orderApplied = false;
 		foreach ($sort->order as $field => $direction) {
-			$term = new FieldOrder(qb: $qb, field: (string) $field, direction: FieldOrder::direction(requested: $direction));
+			$term = new FieldOrder(qb: $qb, field: (string) $field, direction: $direction);
 			if ($this->applyFieldOrder(sort: $sort, term: $term) === true) {
 				$orderApplied = true;
 			}
