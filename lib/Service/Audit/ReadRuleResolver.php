@@ -23,13 +23,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Audit;
 
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
-use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ReadRuleMatch;
 use OCA\OpenRegister\Kernel\Contracts\ReadRuleResolverInterface;
 use OCA\OpenRegister\Service\ConditionMatcher;
-use OCA\OpenRegister\Service\Object\GroupRuleEntries;
-use OCA\OpenRegister\Service\Object\GroupRuleRequest;
 use OCA\OpenRegister\Service\Rbac\McpScope;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -38,7 +35,7 @@ use Throwable;
  * Names the first entry of the schema's `read` list the caller matched.
  *
  * Runs after the read was allowed, for the read audit entry only: it never grants or
- * refuses anything. Each entry is judged by {@see GroupRuleEntries}, the same per-entry
+ * refuses anything. Each entry is judged by {@see ReadRuleRequests}, through the same per-entry
  * matcher the permission check uses, so the named rule is one the check could have
  * granted on. No rule mediated the read, and none is named, for an administrator, the
  * object's owner, or a schema without read rules (or one opting in with `public: true`).
@@ -128,10 +125,10 @@ final class ReadRuleResolver implements ReadRuleResolverInterface {
 			return null;
 		}
 
-		$matcher  = new GroupRuleEntries(conditionMatcher: $this->conditionMatcher);
-		$requests = self::callerRequests(authorization: (array)$authorization, object: $object, caller: $caller);
+		$requests = (new ReadRuleRequests(caller: $caller, object: $object))
+			->forBlock(authorization: (array)$authorization, conditionMatcher: $this->conditionMatcher);
 		foreach ($entries as $entry) {
-			if (self::entryAdmits(matcher: $matcher, entry: $entry, requests: $requests) === true) {
+			if ($requests->admits(entry: $entry) === true) {
 				return new ReadRuleMatch(rule: $entry, digest: RuleDigest::ofEntry(entry: $entry), version: $version);
 			}
 		}
@@ -187,59 +184,4 @@ final class ReadRuleResolver implements ReadRuleResolverInterface {
 
 		return $caller->isAdministrator() === true || $object->getOwner() === $caller->userId;
 	}//end bypassesRules()
-
-	/**
-	 * One `read` request per principal the caller holds, against the object read.
-	 *
-	 * @param array<string, mixed>  $authorization The block the entries belong to.
-	 * @param ObjectEntityInterface $object        The object read.
-	 * @param ReadRuleCaller        $caller        The reader.
-	 *
-	 * @return list<GroupRuleRequest> The requests, in principal order.
-	 */
-	private static function callerRequests(array $authorization, ObjectEntityInterface $object, ReadRuleCaller $caller): array {
-		$requests = [];
-		foreach ($caller->principals() as $principal) {
-			$requests[] = (new GroupRuleRequest(authorization: $authorization, action: self::ACTION))
-				->forGroup(groupId: $principal, userGroup: null)
-				->forUser(userId: $caller->userId, objectOwner: $object->getOwner())
-				->onObject(data: self::matchEnvelope(object: $object), organisation: $object->getOrganisation());
-		}
-
-		return $requests;
-	}//end callerRequests()
-
-	/**
-	 * Whether one entry admits the caller through any principal the caller holds.
-	 *
-	 * @param GroupRuleEntries       $matcher  The per-entry matcher.
-	 * @param array<mixed>|string    $entry    The rule entry.
-	 * @param list<GroupRuleRequest> $requests One request per principal of the caller.
-	 *
-	 * @return bool True when the entry admits the caller.
-	 */
-	private static function entryAdmits(GroupRuleEntries $matcher, array|string $entry, array $requests): bool {
-		foreach ($requests as $request) {
-			if ($matcher->grants(entry: $entry, request: $request) === true) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end entryAdmits()
-
-	/**
-	 * The data a `match` clause reads: the entity's own envelope, as the permission check builds it.
-	 *
-	 * @param ObjectEntityInterface $object The object read.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function matchEnvelope(ObjectEntityInterface $object): array {
-		if ($object instanceof ObjectEntity) {
-			return $object->getMatchEnvelope();
-		}
-
-		return $object->getObject();
-	}//end matchEnvelope()
 }//end class

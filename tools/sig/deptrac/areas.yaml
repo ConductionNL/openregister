@@ -1494,6 +1494,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Audit/ReadRuleCallers[.]php$'
         - type: directory
+          value: 'lib/Service/Audit/ReadRuleRequests[.]php$'
+        - type: directory
           value: 'lib/Service/Audit/ReadRuleResolver[.]php$'
         - type: directory
           value: 'lib/Service/Audit/RuleDigest[.]php$'
