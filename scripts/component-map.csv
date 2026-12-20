@@ -6164,6 +6164,7 @@ Dashboard/OperationsViewer.php,,Dashboard,,,,,Integrations
 Service/Schema/SchemaChangeNoticeMessage.php,,Service,,,,,Core
 Service/File/UploadCaller.php,,Service,,,,,Files
 Service/File/UploadPart.php,,Service,,,,,Files
+Service/File/UploadDeclaration.php,,Service,,,,,Files
 Service/Resilience/BreakerTrip.php,,Service,,,,,Platform
 Service/Resilience/BreakerBackoff.php,,Service,,,,,Platform
 Service/Resilience/BreakerWindow.php,,Service,,,,,Platform
