@@ -50,6 +50,7 @@ link MAY carry a password, checked at use.
 - **GIVEN** a link carrying a password
 - **WHEN** it is opened without the password
 - **THEN** the content is not served
+- @e2e exclude covered by tests/Unit/Controller/AccessLinkControllerTest.php::testAForwardedLinkStillAsksForItsPassword (phpunit)
 
 ### Requirement: A revoked or expired link answers 404, and every use is recorded (REQ-ABL-003)
 

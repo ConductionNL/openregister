@@ -166,6 +166,7 @@ to the audit trail of both organisations under one correlation.
 - **GIVEN** a preview that has not been approved
 - **WHEN** the move endpoint is called
 - **THEN** it is refused and nothing is written
+- @e2e exclude covered by tests/Unit/Service/Organisation/ObjectGraphTransferTest.php::testAnUnapprovedTransferDoesNotRun (phpunit)
 
 ### Requirement: A schema can derive an object's organisation from a property (REQ-OOP-001)
 

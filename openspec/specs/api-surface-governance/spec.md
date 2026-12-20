@@ -45,6 +45,7 @@ operational feature flag SHALL require one.
 
 - **GIVEN** the same read
 - **THEN** the response holds no register name and no schema name
+- @e2e exclude covered by tests/Unit/Service/ApiVersion/ApiCapabilitiesServiceTest.php::testTheUnauthenticatedAnswerNamesNoRegisterNoSchemaAndNoSwitch (phpunit)
 
 ### Requirement: Every API call records its caller, and a caller carries a limit and an address binding (REQ-AVS-003)
 
