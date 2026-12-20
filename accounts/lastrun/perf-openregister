@@ -1,1 +1,1 @@
-2026-12-20T00:11:35Z dd-7 items 1/1 OR-actionable: lean boot schema list re-measured on refstack with 410 schemas, met (inside noise, already dropped by perf-K2 6 Dec); Registers first-wave side reads looked, dropped (-20 ms); #12461 schema batch draft still waits on a decision; no PR
+2026-12-20T00:35:28Z cx-2 items 1/1 actionable: markRaw register rows already on main (ticked); the other open OR items are [L] or wait on a decision/security review (#12461, ObjectGrantResolver); no PR

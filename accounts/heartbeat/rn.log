@@ -114,3 +114,5 @@
 - 2026-12-20T00:11:09Z rn-6 run-end 3m reason:other: session wall clock shows only 3 minutes elapsed; stopped after one coverage batch because of repeated no-progress nudges lanes:app-thematiq
 2026-12-20T00:15:11Z rn-7 start
 2026-12-20T00:21:57Z rn-8 start
+2026-12-20T00:34:03Z rn-8 end app-pipelinq green:fix-open(#5419, 1 red) scenarios:2580->2547 perf:0 sig:0
+- 2026-12-20T00:34:03Z rn-8 run-end 12m reason:context-full (pipelinq#5419 main-green fix, #5420 33 scenarios; notes saved) lanes:app-pipelinq
