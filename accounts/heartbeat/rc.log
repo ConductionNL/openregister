@@ -82,3 +82,5 @@
 - 2026-12-20T04:08:20Z rc-2 run-end 36m reason:other: ~10 minutes of composer wait at the start; next free candidates (SecretRequestService::create, findByOwner) were too big to finish before 45m, notes written lanes:app-keepiq
 2026-12-20T04:09:10Z rc-7 start
 2026-12-20T04:16:07Z rc-8 start
+2026-12-20T04:41:56Z rc-7 end app-shillinq green:yes scenarios:none perf:0 sig:23 units
+- 2026-12-20T04:41:56Z rc-7 run-end 32m reason:other: shillinq's public 5+ param units are done (rest cross-app contracts or interface families that need a coordinated change); remaining run time too short to start the 30-call-site lease family safely lanes:app-shillinq
