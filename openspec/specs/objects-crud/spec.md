@@ -659,6 +659,7 @@ link with `copied` or `skipped` and a reason.
 - **GIVEN** a copy whose `overrides` violate the schema
 - **WHEN** the copy runs
 - **THEN** the copy is refused exactly as the create path refuses the same body (400 with the validation errors, as every object create answers a schema validation), and no object, relation row or reference was written
+- @e2e exclude an HTTP contract with no screen of its own; asserted by phpunit:Controller\ObjectsControllerCopyTest::testOverridesTheSchemaRefusesAnswer400AndWriteNothing (the create path's validation answer, 400 with the errors, is returned, the transaction rolls back, and no link or file is copied)
 
 ### Requirement: A record can be validated without saving it
 
