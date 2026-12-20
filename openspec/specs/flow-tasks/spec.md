@@ -883,6 +883,7 @@ the verb named.
 - **GIVEN** a caseworker who may create tasks on a case
 - **WHEN** they call `POST /api/flow-tasks` with `requiredMandate: "decidee"`
 - **THEN** the response is 400 and its message names `decidee`
+- @e2e exclude an API refusal with no screen of its own; asserted by phpunit:Service\Task\TaskBuilderTest::testAnUnknownVerbIsRefusedNamingIt (the builder refuses naming the verb) and Controller\TaskControllerTest::testValidationIs400 (the refusal is a 400 carrying its message)
 
 ### Requirement: A delegate must hold the task's mandate
 
@@ -1046,6 +1047,7 @@ change narrows nothing and widens nothing about unassigned tasks.
 - **AND** alice is a member of that group
 - **WHEN** alice completes the task
 - **THEN** the completion MUST be accepted
+- @e2e exclude an answer guard with no screen of its own; asserted by phpunit:Service\Flow\UserTaskResolutionEvidenceTest::testAMemberMayAnswerAndAnOutsiderMayNot
 
 #### Scenario: A caller outside every resolution may not answer
 
@@ -1053,6 +1055,7 @@ change narrows nothing and widens nothing about unassigned tasks.
 - **AND** bob is in no group and is not the requester or a watcher
 - **WHEN** bob attempts to complete it
 - **THEN** the attempt MUST be refused
+- @e2e exclude an answer guard with no screen of its own; asserted by phpunit:Service\Flow\UserTaskResolutionEvidenceTest::testAMemberMayAnswerAndAnOutsiderMayNot
 
 ### Requirement: A task records both the reference and the resolution that created it
 
@@ -1076,3 +1079,4 @@ SHALL NOT be consulted by the answer guard.
 - **THEN** the attempt MUST be refused
 - **AND** the recorded resolution MUST still show alice, as evidence of who
   was asked
+- @e2e exclude an answer guard with no screen of its own; asserted by phpunit:Service\Flow\UserTaskResolutionEvidenceTest::testAFormerMemberIsRefusedWhileStillInTheRecord
