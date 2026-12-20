@@ -7284,6 +7284,8 @@ deptrac:
         - type: directory
           value: 'lib/Search/Service/KanbanBoardRun[.]php$'
         - type: directory
+          value: 'lib/Search/Service/MapGeometryPoint[.]php$'
+        - type: directory
           value: 'lib/Search/Service/MapMarkerSource[.]php$'
         - type: directory
           value: 'lib/Search/Service/MapOverview[.]php$'

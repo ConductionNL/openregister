@@ -1989,6 +1989,7 @@ Search/Service/GraphQL/SchemaGenerator/CompositionHandler.php,150,Search,Search,
 Search/Service/GraphQL/SchemaGenerator/RegisterQualifiedNames.php,131,Search,Search,Search/Service/GraphQL/SchemaGenerator/RegisterQualifiedNames.php,0,,Search
 Search/Service/GraphQL/SchemaGenerator/TypeMapperHandler.php,396,Search,Search,Search/Service/GraphQL/SchemaGenerator/TypeMapperHandler.php,0,,Search
 Search/Service/Integration/ContactSearch.php,54,Search,Search,Search/Service/Integration/ContactSearch.php,0,,Search
+Search/Service/MapGeometryPoint.php,,Search,,,,,Search
 Search/Service/MapsOverviewService.php,218,Search,Search,Search/Service/MapsOverviewService.php,0,,Search
 Search/Service/MetricsService.php,199,Search,Search,Search/Service/MetricsService.php,0,,Search
 Search/Service/Quality/DedupCreatePolicy.php,91,Search,Search,Search/Service/Quality/DedupCreatePolicy.php,0,292,Search

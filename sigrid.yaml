@@ -3664,6 +3664,7 @@ components:
       - ".*/lib/Search/Service/DashboardSizes[.]php"
       - ".*/lib/Search/Service/EmbeddingMaintenanceInterface[.]php"
       - ".*/lib/Search/Service/KanbanBoardRun[.]php"
+      - ".*/lib/Search/Service/MapGeometryPoint[.]php"
       - ".*/lib/Search/Service/MapMarkerSource[.]php"
       - ".*/lib/Search/Service/MapOverview[.]php"
       - ".*/lib/Search/Service/MapsOverviewService[.]php"

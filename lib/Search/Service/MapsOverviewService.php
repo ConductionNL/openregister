@@ -362,7 +362,7 @@ class MapsOverviewService {
 			return null;
 		}
 
-		$latLng = $this->representativeLatLng(geometry: ($feature['geometry'] ?? []));
+		$latLng = (new MapGeometryPoint())->latLng(geometry: ($feature['geometry'] ?? []));
 		if ($latLng === null) {
 			return null;
 		}
@@ -399,65 +399,6 @@ class MapsOverviewService {
 			'label' => $label,
 		];
 	}//end markerIdentity()
-
-	/**
-	 * Reduce a GeoJSON geometry to a single representative [lat,lng].
-	 *
-	 * Point → its coordinate; Polygon/MultiPolygon/LineString → the first
-	 * vertex. GeoJSON positions are [lon, lat]; we return them split out so
-	 * the render layer never has to remember the ordering.
-	 *
-	 * @param array<string,mixed> $geometry The GeoJSON geometry.
-	 *
-	 * @return array{lat: float, lng: float}|null The representative point, or null.
-	 */
-	private function representativeLatLng(array $geometry): ?array {
-		$coordinates = ($geometry['coordinates'] ?? null);
-		if (is_array($coordinates) === false) {
-			return null;
-		}
-
-		$position = $this->firstPosition(coordinates: $coordinates);
-		if ($this->isNumericPair(position: $position) === false) {
-			return null;
-		}
-
-		return [
-			'lat' => (float)$position[1],
-			'lng' => (float)$position[0],
-		];
-	}//end representativeLatLng()
-
-	/**
-	 * Drill down to the first [lon, lat] position regardless of nesting
-	 * depth (Point=0, LineString=1, Polygon=2, MultiPolygon=3), at most four levels.
-	 *
-	 * @param array<int|string,mixed> $coordinates GeoJSON coordinates.
-	 *
-	 * @return array<int|string,mixed> The innermost position reached.
-	 */
-	private function firstPosition(array $coordinates): array {
-		$position = $coordinates;
-		$guard = 0;
-		while (isset($position[0]) === true && is_array($position[0]) === true && $guard < 4) {
-			$position = $position[0];
-			$guard++;
-		}
-
-		return $position;
-	}//end firstPosition()
-
-	/**
-	 * Whether a position starts with two numeric values.
-	 *
-	 * @param array<int|string,mixed> $position A GeoJSON position.
-	 *
-	 * @return bool
-	 */
-	private function isNumericPair(array $position): bool {
-		return isset($position[0]) === true && isset($position[1]) === true
-			&& is_numeric($position[0]) === true && is_numeric($position[1]) === true;
-	}//end isNumericPair()
 
 	/**
 	 * Derive a human-readable marker label from a rendered object row.
