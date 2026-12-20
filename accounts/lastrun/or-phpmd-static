@@ -1,1 +1,1 @@
-2026-12-20T20:57:09Z dd-7 looked only: rest design-bound; waiting on #16497 for AnonymousEvaluationContext
+2026-12-20T23:18:08Z dd-7 #16494 batch 8: AnonymousEvaluationContext contract + OrganisationContext instance API, StaticAccess -3 (27 suppressions gone), gate-16 and deptrac reds fixed; rest design-bound
