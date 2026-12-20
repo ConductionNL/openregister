@@ -1270,6 +1270,7 @@ second mode and SHALL NOT be refused.
 - **GIVEN** a schema whose `x-openregister-lifecycle` declares a `provider` tag, a `field` present in `properties` with no enum, and an object-form `initial`
 - **WHEN** the schema is validated
 - **THEN** `LifecycleAnnotationValidator` MUST return no errors
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Lifecycle\LifecycleAnnotationValidatorTest::testProviderModeValidatesWithoutAnEnum
 
 #### Scenario: Empty provider is rejected
 @e2e exclude a server-side rule (schema validation refuses an empty provider with lifecycle-provider-invalid) with no screen of its own; asserted by PHPUnit
@@ -4018,6 +4019,7 @@ requirement ends.
 - **WHEN** the schema is saved
 - **THEN** the save is refused with `lifecycle-final-malformed`
 - **AND** the message names the two keys the reference form needs
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Lifecycle\LifecycleAnnotationValidatorTest::testHalfAFinalReferenceIsRefusedNamingTheShape
 
 #### Scenario: a graph block already names the end and is read there
 @e2e exclude a server-side rule (a graph block's end property decides terminal states) with no screen of its own; asserted by PHPUnit
@@ -4252,6 +4254,7 @@ An update refused because it changes a `readOnly` or an `immutable` property SHA
 - **GIVEN** a schema whose state `signed` declares `refusesDelete: true` with a message
 - **WHEN** an administrator deletes an object in state `signed`, soft or permanently
 - **THEN** the delete SHALL be refused with 409 and the declared message, and the object SHALL remain
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Listener\StateDeleteGuardListenerTest::testAStateThatRefusesDeleteStopsItWithA409AndTheAuthorsWords
 
 #### Scenario: Another state deletes as before
 
