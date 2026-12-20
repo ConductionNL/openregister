@@ -1,1 +1,1 @@
-2026-12-20T17:44:41Z cx-7 or-phpmd-size 348->340 on openregister#16491 (head c24670ac; red ratchet fixed: modularity + new-units), still ready
+2026-12-20T18:17:12Z cx-4 or-phpmd-size 340->334 on openregister#16491 (head 6e375067; 6 classes split, MergeHandler CBO also fixed), still ready

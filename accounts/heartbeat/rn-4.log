@@ -74,3 +74,5 @@
 2026-12-20T17:16:34Z rn-4 end app-openregister green:no-change(phpmd lanes own it) scenarios:1582->1565 perf:0 sig:0
 - 2026-12-20T17:16:34Z rn-4 run-end 22m reason:context-full lanes:app-openregister
 2026-12-20T17:54:00Z rn-4 start
+2026-12-20T18:06:10Z rn-4 end or-phpmd-coupling-2 CouplingBetweenObjects: 1 class fixed (#16503)
+- 2026-12-20T18:06:10Z rn-4 run-end 25m reason:other: contended lane (8 open phpmd PRs), env setup took 12m; one class fixed, context kept small lanes:or-phpmd-coupling-2

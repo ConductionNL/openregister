@@ -638,3 +638,14 @@
 2026-12-20T18:01:20+00:00 dd-4 start or-phpmd-coupling-2
 2026-12-20T18:01:54Z dd-4 end or-phpmd-coupling-2 released unworked: every unclaimed CBO class left needs a ctor/DI change or a multi-parameter moved unit (see app-state/openregister.md dd-4 run end)
 2026-12-20T18:02:44Z dd-8 start
+2026-12-20T18:06:44Z dd-5 end app-filinq green:yes scenarios:216->216 perf:0 sig:30 units (#2972 head 2b96c74)
+2026-12-20T18:10:46Z dd-3 end app-pipelinq green:yes scenarios:n/a (goal 2 waits on 15 cov PRs) perf:0 sig:21 units (#5424 head a2c66215)
+2026-12-20T18:13:17Z dd-5 end app-opencatalogi green:yes scenarios:- perf:0 sig:2 units (#3803 head c1e29684)
+2026-12-20T18:13:42Z dd-1 start
+- 2026-12-20T18:13:39Z dd-5 run-end 31m reason:other: filinq #2972 at its 3-push cap for this run; opencatalogi's remaining <=2-param units are auth/search paths or in classes without phpmd headroom; every perf-* lane waits on feature/performance merges lanes:perf-learniq,app-filinq,app-opencatalogi
+2026-12-20T18:15:02Z dd-6 end app-integriq green:yes scenarios:vitest 94.56->96.83% lines perf:0 sig:0
+- 2026-12-20T18:15:02Z dd-6 run-end 26m reason:context-full lanes:app-integriq
+2026-12-20T18:15:34Z dd-7 end env-portal-match-1220 portaliq#4797 READY (PtTeam organisation card)
+- 2026-12-20T18:15:34Z dd-7 run-end 19m reason:other: ~45m used (jira-worklogs-bulk-approve still waits on jira-migration#5 merge; one board gap shipped, next gap needs a pipelinq change) lanes:jira-worklogs-bulk-approve-1220,env-portal-match-1220
+- 2026-12-20T18:15:46Z dd-7 NOTE previous run-end line was premature (19m, wrongly said ~45m); run continues on env-portal-match-1220
+2026-12-20T18:21:14+00:00 dd-2 start
