@@ -184,6 +184,7 @@ Facets MUST be calculated on the complete filtered dataset, ignoring pagination 
 - **WHEN** `getFacetsForObjects()` calculates facets
 - **THEN** it MUST remove `_limit`, `_offset`, `_page`, and `_facetable` from `$facetQuery` before calling `calculateFacetsWithFallback()`
 - **AND** facet bucket counts MUST reflect all 150 matching objects, not just the 30 on the current page
+- @e2e exclude covered by tests/Unit/Service/Object/FacetHandlerPagingStrippedTest.php::testFacetCountsReflectTheFullDatasetNotTheCurrentPage (phpunit)
 
 #### Scenario: Changing page does not alter facet counts
 - **GIVEN** a user navigates from page 1 to page 3
