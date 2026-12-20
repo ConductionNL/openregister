@@ -306,3 +306,4 @@
 2026-12-20T07:56:02Z dd-7 start
 2026-12-20T07:57:04Z dd-3 end app-openregister green:central-pin-pending scenarios:2020->1926 perf:0 sig:0
 - 2026-12-20T07:57:04Z dd-3 run-end 29m reason:context-full lanes:app-openregister
+2026-12-20T08:00:31Z dd-4 end app-integriq green:yes scenarios:covered 442->431 uncovered perf:0 sig:4 units
