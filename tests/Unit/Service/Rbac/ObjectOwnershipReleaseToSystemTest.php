@@ -122,7 +122,7 @@ final class ObjectOwnershipReleaseToSystemTest extends TestCase {
 		);
 		$this->notificationManager->expects($this->never())->method('notify');
 
-		$outcome = SystemOperationContext::run(static fn (): array => $service->releaseToSystem(record: self::record(owner: 'editor')));
+		$outcome = (new SystemOperationContext())->run(static fn (): array => $service->releaseToSystem(record: self::record(owner: 'editor')));
 
 		$this->assertTrue($outcome['changed']);
 		$this->assertSame('editor', $outcome['previousOwner']);
@@ -133,7 +133,7 @@ final class ObjectOwnershipReleaseToSystemTest extends TestCase {
 		$this->ownerWriter->expects($this->never())->method('writeOwner');
 		$this->auditTrailMapper->expects($this->never())->method('createAuditTrail');
 
-		$outcome = SystemOperationContext::run(static fn (): array => $service->releaseToSystem(record: self::record(owner: 'svc-system')));
+		$outcome = (new SystemOperationContext())->run(static fn (): array => $service->releaseToSystem(record: self::record(owner: 'svc-system')));
 
 		$this->assertFalse($outcome['changed']);
 		$this->assertSame('svc-system', $outcome['newOwner']);

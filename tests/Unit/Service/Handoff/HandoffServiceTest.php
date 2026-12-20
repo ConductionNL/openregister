@@ -688,7 +688,7 @@ class HandoffServiceTest extends TestCase {
 		$this->permissionHandler->expects($this->never())->method('checkPermission');
 		$this->queueMapper->expects($this->never())->method('update');
 
-		$summary = SystemOperationContext::run(fn () => $this->service->drainParked());
+		$summary = (new SystemOperationContext())->run(fn () => $this->service->drainParked());
 
 		$this->assertSame(['drained' => 0, 'failed' => 0, 'skipped' => 1], $summary);
 		$this->assertSame(HandoffQueueEntry::STATUS_PARKED, $entry->getStatus());
