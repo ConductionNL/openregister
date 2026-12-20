@@ -25705,3 +25705,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T03:51:53Z conduction-boards-gap-1217 (pool rc-7) READY pipelinq#5425 now 3831ac80 (supersedes ee8fb95c: Hydra gate 122 refused clientRequestsCollection NLOC 28->30; the card labels moved to a class constant, method now 20; phpcs clean, PHPUnit --filter Portal 636 OK)
 - 2026-12-20T03:54Z or-unit-U15 frontend: HALTED (no WORKER=, per UNIT-LANE.md halt of 13 Dec 2026); no unpushed work, no leases held [skip ci]
 - 2026-12-20T03:57:44Z hub-github-dossiq-twoway-sync-1219 (pool cx-4) READY integriq#4929 Playwright 5.1 green locally + delivery-id guard falls back to the local cache
+- 2026-12-20T03:57:56Z or-mod-lander HALTED (13 Dec halt, no WORKER= in routine trig_01Np5iPHrRbcbb9ai7CriQjz; nothing unpushed, no lease held, nothing landed; routine still fires hourly, pause it) [skip ci]
