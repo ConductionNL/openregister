@@ -50,6 +50,7 @@ be deterministic and unit-testable without a database or Nextcloud runtime.
 - **WHEN** the deadline is extended
 - **THEN** the extended deadline MUST be exactly two months after the base due date
 - **AND** a second extension attempt MUST be rejected (the deadline may be extended only once)
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Gdpr\DataSubjectDeadlineTest::testExtendAddsTwoMonthsToBaseDueDate and phpunit:Service\Gdpr\DataSubjectDeadlineTest::testASecondExtensionIsRefused
 
 #### Scenario: A handler extends a case's deadline once
 - **GIVEN** a data-subject-request case with a `dueAt` and no `extendedUntil`, and a handler who may act on it
