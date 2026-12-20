@@ -39,3 +39,5 @@
 2026-12-20T05:54:02Z rn-4 start
 2026-12-20T06:03:42Z rn-4 end app-opencatalogi green:yes scenarios:none perf:0 sig:5 units (#3803)
 - 2026-12-20T06:03:42Z rn-4 run-end 25m reason:other: tool/permission friction on Bash calls ate time; stopping after one small SIG batch lanes:app-opencatalogi
+2026-12-20T06:54:07Z rn-4 start
+2026-12-20T06:56:16Z rn-4 end app-portaliq no new work; taking app-buildiq

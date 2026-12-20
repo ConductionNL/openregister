@@ -1,1 +1,1 @@
-2026-12-20T06:00:21Z rn-3 resolved #3105 conflict with feature/refactoring (0 ratchet findings, 6731 tests)
+2026-12-20T06:59:32Z rn-8 app-decidiq main-red fixed in #3120 (libxml loader trap); #3105 +18 units split, 0 gate-122 findings, 6738 tests OK

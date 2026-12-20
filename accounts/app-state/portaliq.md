@@ -195,3 +195,7 @@
   - TRAP: FieldShell group/default merge via <component :is> changes the SSR class order of slotted inputs; form-field-kinds pins it. Reverted, left alone.
   - Left: portalApi transport destructure list (17 windows, names only), BrandHeader signin-failed/OrganisationChip blocks (order differs per layout), ContributionPage SlotHost blocks (case-messages pins), collections/e strings.js (catalogues; collections promises to import nothing), editor panel note-card pair (2 files only).
 - Goal 3: #4757 still waits on CI/merge.
+
+## 2026-12-20T06:56:16Z rn-4 (sonnet)
+- Goal 1: main 349a6ad0 no failed check-runs; #4764, #4757, #4739 clean, none CONFLICTING. No code written.
+- Goal 4 idea checked, not done: the 'screen-reader-only' CSS rule exists in ~21 scoped blocks under distinct class names (nl-catalogue__hidden, nl-table__caption--hidden, pq-chips__hidden, pq-resident-menu__sr, pq-way-in__trap have tests pinning them; the rest none). A shared utility class would remove them, but it is CSS-only and likely not counted by the unit gate, so low yield.

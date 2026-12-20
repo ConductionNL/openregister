@@ -119,3 +119,6 @@ Not started.
 - Goal 1: promotion PR #1701 (feature/test-coverage -> main) was red on 'PHPUnit (PHP 8.4, NC stable35, pgsql)' + the Quality Report: one risky test (LeadTimeChangeScenarioTest ran SettingValueValidator without @uses; failOnRisky). Fixed in planninq#1702 (feature/fix-planninq-risky-uses-cx2-1220 -> feature/test-coverage, non-draft): full unit suite with coverage 1602 OK, mutation-checked (risky without the line). Once #1702 merges, #1701 should go green.
 - Tip: risky detection only fires with a coverage driver: XDEBUG_MODE=coverage phpunit -c phpunit-unit.xml --coverage-clover <file>; --no-coverage hides it.
 - Other open PRs unchanged (#1692 #1694 #1696-#1700 clean non-draft, #1693 draft). DONE planninq until those merge.
+
+## 2026-12-20T06:36:04Z cx-8 (opus), short check
+- Main 4a8bfd12 CI green (only the central Release failure). #1692 #1694 #1696-#1700 #1702 clean non-draft, #1693 draft clean, #1701 (test-coverage -> main) blocked until #1702 merges. Nothing conflicting, no code: DONE planninq until those merge.
