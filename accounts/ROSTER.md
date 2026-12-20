@@ -6,14 +6,14 @@ Reset = weekly usage reset, Europe/Amsterdam. Which account is which short id is
 
 | short | role | weekly reset | environment | status |
 |---|---|---|---|---|
-| gm | COORDINATOR (since Mon 14 Dec, main laptop profile); OUT until Mon 21 Dec 09:00 | Mon 05:00 |  | OUT since 2026-12-19 (98% of its week); coordination moved to rc until Mon 21 Dec 09:00 (Ruben, 19 Dec 22:35 CET) |
+| gm | COORDINATOR (since Mon 14 Dec, main laptop profile); OUT until Mon 21 Dec 09:00 | Mon 05:00 |  | OUT since 2026-12-19 (98% of its week); coordination moved to rc (19 Dec 22:35 CET), then to cb (2026-12-20T20:24:43Z, Ruben) until Mon 21 Dec 09:00 |
 | dd | worker | Sat 19:00 | env_01HbHFeemLQ4fW6LujbcA5tj | active (BACK 2026-12-19T22:47Z: heartbeat dd-1 after the 19 Dec 19:00 reset) |
 | ag | worker | Tue 06:00 | env_019SSJUysNgTxqYoFhLBzNSK | OUT since 2026-12-17T18:28:10Z (last heartbeat; week at 96% on the 15:37Z usage), back Tue 22 Dec 06:00 |
 | jc | worker | Tue 13:00 | env_01YLHY8C83yhz6Fypux5C1nU | OUT since 2026-12-18T18:39:56Z (last heartbeat; week was 66% on 17 Dec, so likely its 5h window or the week), back at the latest Tue 22 Dec 13:00; set BACK when heartbeats resume |
-| rc | worker, and COORDINATING from the main laptop profile until Mon 21 Dec 09:00 while gm is out | Thu 22:00 | env_018TBEg7Eda5WJKWsRiQLpfM | coordinating (interim until Mon 21 Dec 09:00); week at 89% on 20 Dec 05:09Z so pool rc-1..8 stop at the reserve; the laptop round runs hourly |
+| rc | worker (coordinated 19 Dec 21:35Z to 2026-12-20T20:24:43Z) | Thu 22:00 | env_018TBEg7Eda5WJKWsRiQLpfM | active worker again since 2026-12-20T20:24:43Z (no longer coordinating, so the 85% reserve no longer applies; normal 98% week stop); the laptop round runs hourly |
 | cx | worker | Sat 04:00 | env_01WK6ZPKD9iWuGcFBHgpKmeN | active (BACK 2026-12-19T03:10Z, weekly reset passed; heartbeat cx-7) |
 | rn | worker | Sat 10:00 | env_015GVpFusEhMrUFoCFYmFFV7 | active (pool rn-1..8 created 19 Dec 09:20-09:23Z; first heartbeat rn-1 09:25Z) |
-| cb | worker | Sun 20:00 | env_01UJ7URiLvaWidXMWnqqSWK9 | active (BACK 2026-12-20T19:46Z: heartbeat cb-3) |
+| cb | worker, and COORDINATING from the main laptop profile since 2026-12-20T20:24:43Z until Mon 21 Dec 09:00 (Ruben) | Sun 20:00 | env_01UJ7URiLvaWidXMWnqqSWK9 | coordinating (interim until Mon 21 Dec 09:00; BACK 2026-12-20T19:46Z); pool cb-1..8 keep the coordinating reserve (stop at 40% 5h or 85% week) |
 | cc | worker | Sun 15:00 | env_019faZooBidcDpxZqvg8eYGn | active (BACK 2026-12-20T14:02:52Z: heartbeat cc-5 after the Sun 20 Dec 15:00 reset) |
 
 The laptop runs the setup of each worker headless after its reset (systemd user timers `worker-setup-<short>.timer`, script ~/.local/bin/worker-setup.sh, logs ~/.local/state/worker-setup/).
