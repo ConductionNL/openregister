@@ -780,7 +780,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 			return $this->recomputeFileTranslator(node: $request->node, fileKey: $request->options->fileKey);
 		}
 
-		return PlaceholderIdTranslator::perDocument();
+		return new PlaceholderIdTranslator();
 	}//end translatorFor()
 
 	/**
@@ -1424,12 +1424,12 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	private function recomputeFileTranslator(Node $node, ?string $fileKey): PlaceholderIdTranslator {
 		$folder = $this->resolveFileFolder(node: $node, fileKey: $fileKey);
 		if ($folder === null) {
-			return PlaceholderIdTranslator::perDocument();
+			return new PlaceholderIdTranslator();
 		}
 
 		$fileIds = $this->collectDescendantFileIds(folder: $folder);
 		if ($fileIds === []) {
-			return PlaceholderIdTranslator::perDocument();
+			return new PlaceholderIdTranslator();
 		}
 
 		return $this->dossierTranslator(

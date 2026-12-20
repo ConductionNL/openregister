@@ -41,7 +41,7 @@ final readonly class BaseTableStep {
 	public function __construct(
 		public BaseImportPass $pass,
 		public string $table,
-		public bool $withDeferred=false,
+		public bool $withDeferred,
 		public string $path='',
 	) {
 	}//end __construct()
