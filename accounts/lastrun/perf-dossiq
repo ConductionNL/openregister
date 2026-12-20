@@ -1,1 +1,1 @@
-2026-12-20T08:29:44Z dd-3 perf-dossiq: checked the Cases double caseType read; both dossiq-only fixes need the queued staleness decision (sidebar uses raw axios with slug URL + _limit 200, prime uses store numeric URL + _limit 500, so the in-flight GET share cannot join them). Waiting.
+2026-12-20T10:58:21Z dd-5 built caseType double-read share: nextcloud-vue#3625 + dossiq#10098; waits on library release

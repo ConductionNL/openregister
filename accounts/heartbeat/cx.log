@@ -2069,6 +2069,8 @@
 - 2026-12-20T10:03:37Z cx-1 run-end 37m reason:other: learniq batch pushed and verified at 37m; a next app lane needs a fresh composer setup (~12 min here), more than the remaining run, and the context is large lanes:perf-larpinq,app-learniq
 2026-12-20T10:06:46Z cx-4 end env-portal-match-1220 A done in #4766 (merged) + #4767 (ready); B/C/D open
 2026-12-20T10:10:30Z cx-7 start
+2026-12-20T10:52:07Z cx-7 end app-dossiq green:yes scenarios:unchanged perf:0 sig:21 units (dossiq#10096)
+- 2026-12-20T10:52:07Z cx-7 run-end 41m reason:other: lane batch done at ~41m, near the 45m mark lanes:app-dossiq
 2026-12-20T10:11:30Z cx-5 end app-decidiq green:yes scenarios:uncovered 1328->1202 (126 excluded with PHPUnit proof, 2 tests added/tightened) perf:0 sig:0 PR decidiq#3121
 - 2026-12-20T10:11:30Z cx-5 run-end 20m reason:context-full lanes:app-decidiq (lost launchpad-conduction-dashboards-split-1220 lease race to cx-2; perf-shillinq still waits on #4061/#4062 merge)
 2026-12-20T10:12:30Z cx-4 end env-portal-match-1220 C default empty state on branch feature/fix-portal-empty-states (PR next run); A in #4766 merged + #4767 ready
@@ -2091,3 +2093,16 @@
 2026-12-20T10:43:39Z cx-3 end launchpad-budget-red-1219 NEEDS RUBEN (budget = measurement spread; 3-load vs 10-load same run)
 2026-12-20T10:44:02Z cx-3 start perf-openregister
 2026-12-20T10:46:33Z cx-2 end app-versioniq green:2 PRs open (#1171 promotion hold, #1172) scenarios:+0 linked (2 product fixes) perf:0 sig:0
+2026-12-20T10:47:17Z cx-4 start
+2026-12-20T10:48:31Z cx-4 end perf-learniq waiting on merge of 4 PRs
+2026-12-20T10:49:09Z cx-1 end app-openregister green:owned-by-#16484/#16485 scenarios:2964->2906 perf:0 sig:0
+- 2026-12-20T10:49:30Z cx-1 run-end 24m reason:context-full (58-scenario pass on #16469; next free lane env-portal-match-1220 needs a fresh portaliq+NC render setup, left for a fresh run) lanes:app-openregister
+2026-12-20T10:53:02Z cx-6 start
+2026-12-20T10:53:53Z cx-5 start
+2026-12-20T10:55:45Z cx-2 end app-launchpad green:yes scenarios:+0 perf:0 sig:3 units (#4544)
+2026-12-20T10:57:49Z cx-3 end perf-openregister items 2/2 (Q2 answered no-OR-build, Q3 proven) PR nextcloud-vue#3626
+2026-12-20T10:58:03Z cx-3 start app-shillinq
+2026-12-20T11:02:58Z cx-2 end app-versioniq green:2 PRs (#1171 #1172) scenarios:+2 e2e perf:0 sig:0
+- 2026-12-20T11:02:58Z cx-2 run-end 30m reason:other: remaining minutes too few for another app's setup after three lanes (coordinator 3 decisions; versioniq #1171 #1172 with 2 Playwright tests; launchpad #4544 3 units) lanes:coordinator,app-versioniq,app-launchpad,app-versioniq
+2026-12-20T11:04:40Z cx-2 end app-versioniq (continued) +1 e2e scenario on #1171
+- 2026-12-20T11:04:40Z cx-2 run-end 31m reason:other: corrects the 11:02Z line (which ended too early): continued on app-versioniq with the stack already up and added a third e2e scenario to #1171; ending now with ~13 minutes left because a new app's clone + composer + stack does not fit lanes:coordinator,app-versioniq,app-launchpad
