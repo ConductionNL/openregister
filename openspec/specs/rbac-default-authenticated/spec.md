@@ -67,6 +67,7 @@ schema, naming the schema.
 
 - **GIVEN** a schema whose rule denies this caller
 - **THEN** nothing is logged as a default refusal — conflating the two would
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Object\PermissionHandlerDefaultAuthenticatedTest::testARuleRefusalIsNotMarkedAsTheDefault
   make the audit useless in exactly the situation it exists for
 
 ### Requirement: The fleet's unmarked schemas MUST be audited before the default flips

@@ -207,6 +207,7 @@ When `TextExtractionService` stores a file's text chunks it SHALL store a 128-va
 - **GIVEN** a file whose text has 20 words
 - **WHEN** it is extracted
 - **THEN** no signature is stored and the file is reported as `tooShort` in any grouping
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Quality\TextSignatureTest::testAShortTextIsNotSigned and Search\Service\Quality\TextGroupsTest::testThreeCopiesFormOneGroup
 
 ### Requirement: Near-identical documents are grouped by their text (REQ-NDT-002)
 

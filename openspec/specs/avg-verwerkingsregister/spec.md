@@ -834,6 +834,7 @@ Schemas without the opt-in MUST produce no read entries.
 - **WHEN** handler `jan` opens an object's detail via the UI
 - **THEN** a processing-log entry MUST be recorded with `action: read`, `actor: jan`, `channel: ui`, the object reference, and subject identifier `{idType: BSN, idValue: <bsn>}`
 - **AND** the entry MUST resolve to the activity's doelbinding and rechtsgrond
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\ProcessingLogBsnReadScenarioTest::testReadingABsnBearingObjectIsLoggedAgainstTheAttributedActivity
 
 #### Scenario: No read logging without the opt-in
 - **GIVEN** a schema without `logReads`

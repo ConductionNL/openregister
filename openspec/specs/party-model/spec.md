@@ -118,6 +118,7 @@ that party rather than creating a second party.
 - **GIVEN** an organisation party A whose parent is organisation B
 - **WHEN** B is given A as its parent
 - **THEN** the write is refused naming the cycle
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Party\PartyServiceTest::testAParentThatWouldCloseACycleIsRefused and Listener\PartyTreeGuardListenerBehaviourTest::testARefusedParentVetoesTheUpdateUsingTheNewObject
 
 ### Requirement: An indicator on a party declares its effect and is honoured (REQ-PRM-003)
 

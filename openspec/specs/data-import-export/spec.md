@@ -1545,6 +1545,7 @@ recorded, with the reason.
 - **GIVEN** a principal refused the export verb
 - **WHEN** the trail is read
 - **THEN** one entry names the refusal and its reason
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Export\ExportGateTest::testARefusalIsRecordedWithItsProfileRegisterAndSchema
 
 ### Requirement: A bundle uploaded by a register manager stays inside that register
 

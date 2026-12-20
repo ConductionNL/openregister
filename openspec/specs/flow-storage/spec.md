@@ -33,6 +33,7 @@ previous owner.
 - **THEN** the stored flow's `owner` MUST be that user's uid, and the
   adoption MUST be audited
   and `FlowAdoptionTest` (service)
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Controller\FlowControllerTest::testAdoptSetsTheCallerAsOwner, Service\Flow\FlowAdoptionTest::testAdoptSetsTheCallerAsOwner and Service\Flow\FlowAdoptionTest::testTheAdoptionIsAudited
 
 #### Scenario: Adoption is not a takeover
 

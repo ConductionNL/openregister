@@ -56,3 +56,4 @@ interpret anything else in the message.
 - **GIVEN** a `maxLength` message "{value} is te lang"
 - **WHEN** a client submits `<b>` followed by 300 characters
 - **THEN** the message carries the first 100 characters of the value as text, including the literal `<b>`
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Object\ValidateObjectCustomMessageTest::testPlaceholdersAreSubstitutedAsPlainText

@@ -181,6 +181,7 @@ object; both checks SHALL apply and either SHALL be able to refuse.
 - **WHEN** a completion is submitted carrying that field and one more
 - **THEN** the completion MUST be refused naming the undeclared field
 - **AND** the subject object MUST be unchanged
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Task\TaskFormCompletionTest::testAnUndeclaredKeyIsNamedAsUndeclared
 
 #### Scenario: A value that violates the schema is refused by the schema
 

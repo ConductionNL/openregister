@@ -247,6 +247,10 @@ class TaskFormCompletionTest extends TestCase {
 		$this->forms->method('describe')->willReturn($this->nativeForm());
 		$this->engine->method('resolveTransitionInputs')
 			->willThrowException(new InvalidTransitionInputException('Transition "complete" does not accept input field(s): "extra".', ['extra']));
+		// The subject object stays as it was: no transition, no save, and the task is not completed.
+		$this->engine->expects($this->never())->method('transition');
+		$this->objects->expects($this->never())->method('saveObject');
+		$this->tasks->expects($this->never())->method('completeWithAnswer');
 
 		try {
 			$this->completion->complete(request: new FormCompletionRequest(uuid: 't-7', answer: new TaskAnswer(outcome: 'approved', comment: null), data: ['reason' => 'r', 'extra' => 1]), actor: 'alice');

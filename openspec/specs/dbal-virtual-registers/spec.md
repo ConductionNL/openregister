@@ -151,6 +151,7 @@ The object-source pagination dispatch SHALL pass the query's limit and offset th
 #### Scenario: Provider without count support falls back
 - **WHEN** a schema is served by a provider whose `count()` cannot report a real total
 - **THEN** pagination metadata falls back to the pre-existing in-memory behaviour without an error
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\ObjectSource\PaginateObjectSourceTest::testInconsistentCountFallsBack
 
 ### Requirement: Read access parity and no enumeration oracle
 The provider SHALL apply the same read authorization as native schemas for the acting user. When an object is absent or access is denied, `find` SHALL return null indistinguishably, and `findAll` SHALL omit denied objects, so no enumeration oracle is exposed.

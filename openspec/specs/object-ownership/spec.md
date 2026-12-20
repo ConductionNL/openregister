@@ -72,6 +72,7 @@ refused.
 - **GIVEN** a private record owned by `alice` whose owning group is `redactie`
 - **WHEN** `bob`, a member of `redactie`, updates it
 - **THEN** the update succeeds
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Rbac\ObjectScopeResolverOwnerGroupTest::testAMemberOfTheOwningGroupIsAdmitted
 
 #### Scenario: the record stays in the colleague's list
 
