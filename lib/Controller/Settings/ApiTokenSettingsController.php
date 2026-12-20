@@ -23,14 +23,11 @@ use Exception;
 use OCA\OpenRegister\Controller\Support\ApiTokenProbe;
 use OCA\OpenRegister\Controller\Support\ApiTokenSettingsControllerServices;
 use OCA\OpenRegister\Controller\Support\ApiTokenUserRequests;
-use OCA\OpenRegister\Controller\Support\ConnectionReporting;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\Http\Client\IResponse;
 use OCP\IRequest;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -74,33 +71,11 @@ class ApiTokenSettingsController extends Controller {
 	private const GITLAB_DEFAULT_API_URL = 'https://gitlab.com/api/v4';
 
 	/**
-	 * Settings service.
-	 *
-	 * @var AppSettingsInterface
-	 */
-	private readonly AppSettingsInterface $settingsService;
-
-	/**
 	 * Asks GitHub and GitLab who a token belongs to.
 	 *
 	 * @var ApiTokenUserRequests
 	 */
 	private readonly ApiTokenUserRequests $userRequests;
-
-	/**
-	 * The app configuration the tokens are saved in, and the reporter that
-	 * tells integriq's connection registry about saves and token tests.
-	 *
-	 * @var ConnectionReporting
-	 */
-	private readonly ConnectionReporting $reporting;
-
-	/**
-	 * Logger.
-	 *
-	 * @var LoggerInterface
-	 */
-	private readonly LoggerInterface $logger;
 
 	/**
 	 * Constructor.
@@ -110,13 +85,10 @@ class ApiTokenSettingsController extends Controller {
 	 */
 	public function __construct(
 		IRequest $request,
-		ApiTokenSettingsControllerServices $services,
+		private readonly ApiTokenSettingsControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->settingsService = $services->settingsService;
 		$this->userRequests = new ApiTokenUserRequests(clientService: $services->clientService);
-		$this->reporting = $services->reporting;
-		$this->logger = $services->logger;
 	}//end __construct()
 
 	/**
@@ -134,9 +106,9 @@ class ApiTokenSettingsController extends Controller {
 	 */
 	public function getApiTokens(): JSONResponse {
 		try {
-			$githubToken = $this->reporting->appConfig->getValueString('openregister', 'github_api_token', '');
-			$gitlabToken = $this->reporting->appConfig->getValueString('openregister', 'gitlab_api_token', '');
-			$gitlabUrl = $this->reporting->appConfig->getValueString('openregister', 'gitlab_api_url', '');
+			$githubToken = $this->services->reporting->appConfig->getValueString('openregister', 'github_api_token', '');
+			$gitlabToken = $this->services->reporting->appConfig->getValueString('openregister', 'gitlab_api_token', '');
+			$gitlabUrl = $this->services->reporting->appConfig->getValueString('openregister', 'gitlab_api_url', '');
 			$masked = ['github_token' => $this->masked(token: $githubToken), 'gitlab_token' => $this->masked(token: $gitlabToken)];
 
 			return new JSONResponse(data: array_merge($masked, ['gitlab_url' => $gitlabUrl]));
@@ -157,7 +129,7 @@ class ApiTokenSettingsController extends Controller {
 			return '';
 		}
 
-		return $this->settingsService->maskToken($token);
+		return $this->services->settingsService->maskToken($token);
 	}//end masked()
 
 	/**
@@ -174,7 +146,7 @@ class ApiTokenSettingsController extends Controller {
 		try {
 			$written = $this->saveTokenSettings(data: $this->request->getParams());
 			// The GitHub and GitLab rows read these keys; integriq decides again.
-			$this->reporting->connectionReporter->refreshFromSave(savedKeys: $written);
+			$this->services->reporting->connectionReporter->refreshFromSave(savedKeys: $written);
 
 			return new JSONResponse(data: ['success' => true, 'message' => 'API tokens saved successfully']);
 		} catch (Exception $e) {
@@ -193,7 +165,7 @@ class ApiTokenSettingsController extends Controller {
 		$written = [];
 		foreach (self::TOKEN_CONFIG_KEYS as $field => $configKey) {
 			if ($this->isNewToken(value: ($data[$field] ?? null)) === true) {
-				$this->reporting->appConfig->setValueString('openregister', $configKey, $data[$field]);
+				$this->services->reporting->appConfig->setValueString('openregister', $configKey, $data[$field]);
 				$written[] = $configKey;
 			}
 		}
@@ -213,7 +185,7 @@ class ApiTokenSettingsController extends Controller {
 			return [];
 		}
 
-		$this->reporting->appConfig->setValueString('openregister', 'gitlab_api_url', $data['gitlab_url']);
+		$this->services->reporting->appConfig->setValueString('openregister', 'gitlab_api_url', $data['gitlab_url']);
 		return ['gitlab_api_url'];
 	}//end saveGitLabUrl()
 
@@ -237,7 +209,7 @@ class ApiTokenSettingsController extends Controller {
 	 * @return JSONResponse The failure.
 	 */
 	private function storeFailure(string $action, Exception $e): JSONResponse {
-		$this->logger->error(
+		$this->services->logger->error(
 			'[ApiTokenSettingsController] Failed to {action} API tokens',
 			['action' => $action, 'exception' => $e]
 		);
@@ -280,7 +252,7 @@ class ApiTokenSettingsController extends Controller {
 	 * @return ApiTokenProbe The probe; only a test of the saved token says anything about the saved connection.
 	 */
 	private function gitHubProbe(array $data): ApiTokenProbe {
-		$savedToken = $this->reporting->appConfig->getValueString('openregister', 'github_api_token', '');
+		$savedToken = $this->services->reporting->appConfig->getValueString('openregister', 'github_api_token', '');
 		$token = $data['token'] ?? $savedToken;
 
 		return new ApiTokenProbe(
@@ -345,9 +317,9 @@ class ApiTokenSettingsController extends Controller {
 	 * @return ApiTokenProbe The probe; only a test of the saved token against the saved URL says anything about the saved connection.
 	 */
 	private function gitLabProbe(array $data): ApiTokenProbe {
-		$savedToken = $this->reporting->appConfig->getValueString('openregister', 'gitlab_api_token', '');
+		$savedToken = $this->services->reporting->appConfig->getValueString('openregister', 'gitlab_api_token', '');
 		$token = $data['token'] ?? $savedToken;
-		$savedApiUrl = $this->reporting->appConfig->getValueString('openregister', 'gitlab_api_url', self::GITLAB_DEFAULT_API_URL);
+		$savedApiUrl = $this->services->reporting->appConfig->getValueString('openregister', 'gitlab_api_url', self::GITLAB_DEFAULT_API_URL);
 		$apiUrl = $data['url'] ?? $savedApiUrl;
 
 		return new ApiTokenProbe(
@@ -426,7 +398,7 @@ class ApiTokenSettingsController extends Controller {
 	 */
 	private function reportSavedTokenValid(ApiTokenProbe $probe, string $detail): void {
 		if ($probe->testsSavedToken === true) {
-			$this->reporting->connectionReporter->report(
+			$this->services->reporting->connectionReporter->report(
 				key: $probe->service,
 				status: 'configured',
 				message: 'The saved token is valid for ' . $detail
@@ -445,7 +417,7 @@ class ApiTokenSettingsController extends Controller {
 	private function tokenTestFailed(ApiTokenProbe $probe, Throwable $e): JSONResponse {
 		$label = self::SERVICE_LABELS[$probe->service];
 		if ($probe->testsSavedToken === true) {
-			$this->reporting->connectionReporter->report(
+			$this->services->reporting->connectionReporter->report(
 				key: $probe->service,
 				status: 'error',
 				message: $label . ' refused the saved token: ' . $e->getMessage()

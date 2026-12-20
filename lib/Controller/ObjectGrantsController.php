@@ -33,17 +33,14 @@ use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Service\Rbac\GrantRowsQuery;
 use OCA\OpenRegister\Controller\Support\HiddenObjectAnswer;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\Rbac\AccessReviewGateInterface;
-use OCA\OpenRegister\Service\Rbac\ObjectGrantsReportInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Controller\Support\ObjectGrantsControllerServices;
 
 /**
@@ -54,34 +51,6 @@ use OCA\OpenRegister\Controller\Support\ObjectGrantsControllerServices;
 class ObjectGrantsController extends Controller {
 
 	/**
-	 * Names the register and schema the request resolved.
-	 *
-	 * @var ObjectOperationsInterface
-	 */
-	private readonly ObjectOperationsInterface $objectService;
-
-	/**
-	 * Resolves the object and decides who may ask.
-	 *
-	 * @var AccessReviewGateInterface
-	 */
-	private readonly AccessReviewGateInterface $gate;
-
-	/**
-	 * Assembles the rows.
-	 *
-	 * @var ObjectGrantsReportInterface
-	 */
-	private readonly ObjectGrantsReportInterface $report;
-
-	/**
-	 * Records why the rows could not be assembled.
-	 *
-	 * @var LoggerInterface
-	 */
-	private readonly LoggerInterface $logger;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param IRequest                       $request  Active HTTP request.
@@ -89,13 +58,9 @@ class ObjectGrantsController extends Controller {
 	 */
 	public function __construct(
 		IRequest $request,
-		ObjectGrantsControllerServices $services,
+		private readonly ObjectGrantsControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->objectService = $services->objectService;
-		$this->gate = $services->gate;
-		$this->report = $services->report;
-		$this->logger = $services->logger;
 	}//end __construct()
 
 	/**
@@ -127,12 +92,12 @@ class ObjectGrantsController extends Controller {
 	 * @return JSONResponse The rows, 404, 403 or 500.
 	 */
 	private function indexForObject(ObjectRef $ref, ?string $principalTypes = null): JSONResponse {
-		$object = $this->gate->resolve(ref: $ref);
+		$object = $this->services->gate->resolve(ref: $ref);
 		if ($object === null) {
 			return HiddenObjectAnswer::notFound();
 		}
 
-		if ($this->gate->mayReadGrants(object: $object) === false) {
+		if ($this->services->gate->mayReadGrants(object: $object) === false) {
 			return new JSONResponse(
 				['message' => 'Reading who has access to this object needs the right to read its grants'],
 				Http::STATUS_FORBIDDEN
@@ -161,10 +126,10 @@ class ObjectGrantsController extends Controller {
 	 * @throws \Throwable When a source could not be read.
 	 */
 	private function rows(ObjectEntity $object, array $types): array {
-		return $this->report->rowsFor(
+		return $this->services->report->rowsFor(
 			object: $object,
 			query: new GrantRowsQuery(
-				table: new RegisterSchemaRef(register: $this->objectService->getRegister(), schema: $this->objectService->getSchema()),
+				table: new RegisterSchemaRef(register: $this->services->objectService->getRegister(), schema: $this->services->objectService->getSchema()),
 				principalTypes: $types
 			)
 		);
@@ -179,7 +144,7 @@ class ObjectGrantsController extends Controller {
 	 * @return JSONResponse The 500.
 	 */
 	private function unlisted(\Throwable $exception, string $id): JSONResponse {
-		$this->logger->error(
+		$this->services->logger->error(
 			message: '[ObjectGrantsController] The grants of {uuid} could not be listed: {error}',
 			context: ['uuid' => $id, 'error' => $exception->getMessage(), 'exception' => $exception]
 		);

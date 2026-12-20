@@ -53,35 +53,11 @@ final class FlowTimerFactory {
 	private readonly FlowTimerAnchors $anchors;
 
 	/**
-	 * Calendar resolution.
-	 *
-	 * @var WorkingCalendarService
-	 */
-	private readonly WorkingCalendarService $calendars;
-
-	/**
-	 * Business-time arithmetic.
-	 *
-	 * @var SlaCalculatorInterface
-	 */
-	private readonly SlaCalculatorInterface $calculator;
-
-	/**
-	 * Normalises the escalation rules.
-	 *
-	 * @var EscalationLadderService
-	 */
-	private readonly EscalationLadderService $ladder;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param FlowTimerArithmetic $arithmetic The calendar resolution, the business-time arithmetic and the ladder.
 	 */
-	public function __construct(FlowTimerArithmetic $arithmetic) {
-		$this->calendars = $arithmetic->calendars;
-		$this->calculator = $arithmetic->calculator;
-		$this->ladder = $arithmetic->ladder;
+	public function __construct(private readonly FlowTimerArithmetic $arithmetic) {
 		$this->values = new FlowTimerValues();
 		$this->anchors = new FlowTimerAnchors(calculator: $arithmetic->calculator, calendars: $arithmetic->calendars);
 	}//end __construct()
@@ -103,10 +79,10 @@ final class FlowTimerFactory {
 		$this->applySubject(timer: $timer, config: $config);
 		$this->applyKind(timer: $timer, config: $config);
 
-		$sla = $this->calculator->validateSla(sla: ($config['sla'] ?? null));
+		$sla = $this->arithmetic->calculator->validateSla(sla: ($config['sla'] ?? null));
 		$this->applyBudget(timer: $timer, sla: $sla);
 		$this->applyProvenance(timer: $timer, config: $config);
-		$timer->setEscalationRules($this->ladder->normaliseRules(rules: ($config['escalationRules'] ?? []), sla: $sla));
+		$timer->setEscalationRules($this->arithmetic->ladder->normaliseRules(rules: ($config['escalationRules'] ?? []), sla: $sla));
 		$this->applyStart(timer: $timer, actor: $act->actor);
 
 		$eventAt = ($this->values->dateOrNull(value: ($config['anchorEventAt'] ?? null), field: 'anchorEventAt') ?? $act->now);
@@ -329,7 +305,7 @@ final class FlowTimerFactory {
 
 		$schema = $this->values->stringOrNull(value: ($config['schema'] ?? null));
 		if ($timer->getCalendarSlug() === null && $schema !== null) {
-			$slug = $this->calendars->recordTypeCalendar(schema: $schema);
+			$slug = $this->arithmetic->calendars->recordTypeCalendar(schema: $schema);
 			if ($slug !== null) {
 				$timer->setCalendarSlug($slug);
 				$scope['scope'] = WorkingCalendarScope::SCOPE_RECORD_TYPE;
@@ -386,7 +362,8 @@ final class FlowTimerFactory {
 			throw new FlowTimerValidationException(message: sprintf("anchorOffset '%s' must be an integer.", var_export($offset, true)));
 		}
 
-		$timer->setAnchorOffsetUnit($this->calculator->validateUnit(unit: ($config['anchorOffsetUnit'] ?? SlaCalculatorInterface::UNIT_CALENDAR_DAYS)));
+		$unit = ($config['anchorOffsetUnit'] ?? SlaCalculatorInterface::UNIT_CALENDAR_DAYS);
+		$timer->setAnchorOffsetUnit($this->arithmetic->calculator->validateUnit(unit: $unit));
 		$this->shiftAnchor(timer: $timer);
 	}//end applyAnchor()
 

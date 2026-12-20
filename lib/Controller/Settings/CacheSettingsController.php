@@ -23,13 +23,10 @@ use Exception;
 use OCA\OpenRegister\Controller\Support\AppStoreCacheFiles;
 use OCA\OpenRegister\Controller\Support\CacheSettingsControllerServices;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\Files\NotFoundException;
-use OCP\IAppConfig;
 use OCP\IRequest;
-use Psr\Log\LoggerInterface;
 
 /**
  * Controller for cache management.
@@ -46,27 +43,6 @@ use Psr\Log\LoggerInterface;
 class CacheSettingsController extends Controller {
 
 	/**
-	 * Settings service.
-	 *
-	 * @var AppSettingsInterface
-	 */
-	private readonly AppSettingsInterface $settingsService;
-
-	/**
-	 * Logger.
-	 *
-	 * @var LoggerInterface
-	 */
-	private readonly LoggerInterface $logger;
-
-	/**
-	 * App configuration.
-	 *
-	 * @var IAppConfig
-	 */
-	private readonly IAppConfig $appConfig;
-
-	/**
 	 * Expires the app store's cached catalogue files.
 	 *
 	 * @var AppStoreCacheFiles
@@ -81,12 +57,9 @@ class CacheSettingsController extends Controller {
 	 */
 	public function __construct(
 		IRequest $request,
-		CacheSettingsControllerServices $services,
+		private readonly CacheSettingsControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->settingsService = $services->settingsService;
-		$this->logger = $services->logger;
-		$this->appConfig = $services->appConfig;
 		$this->appStoreCache = new AppStoreCacheFiles(appDataFactory: $services->appDataFactory);
 	}//end __construct()
 
@@ -104,7 +77,7 @@ class CacheSettingsController extends Controller {
 	 */
 	public function getCacheStats(): JSONResponse {
 		try {
-			$result = $this->settingsService->getCacheStats();
+			$result = $this->services->settingsService->getCacheStats();
 			return new JSONResponse(data: $result);
 		} catch (Exception $e) {
 			return $this->failure(e: $e, statusCode: 500);
@@ -129,7 +102,7 @@ class CacheSettingsController extends Controller {
 			$data = $this->request->getParams();
 			$type = $data['type'] ?? 'all';
 
-			$result = $this->settingsService->clearCache($type);
+			$result = $this->services->settingsService->clearCache($type);
 			return new JSONResponse(data: $result);
 		} catch (Exception $e) {
 			return $this->failure(e: $e, statusCode: 500);
@@ -151,7 +124,7 @@ class CacheSettingsController extends Controller {
 	 */
 	public function warmupNamesCache(): JSONResponse {
 		try {
-			$result = $this->settingsService->warmupNamesCache();
+			$result = $this->services->settingsService->warmupNamesCache();
 			return new JSONResponse(data: $result);
 		} catch (Exception $e) {
 			return $this->failure(e: $e, statusCode: 422);
@@ -171,8 +144,8 @@ class CacheSettingsController extends Controller {
 	 */
 	public function getWarmupInterval(): JSONResponse {
 		try {
-			$interval = (int)$this->appConfig->getValueString(app: 'openregister', key: 'cache_warmup_interval', default: '3600');
-			$lastRun = $this->appConfig->getValueString(app: 'openregister', key: 'cache_warmup_last_run', default: '');
+			$interval = (int)$this->services->appConfig->getValueString(app: 'openregister', key: 'cache_warmup_interval', default: '3600');
+			$lastRun = $this->services->appConfig->getValueString(app: 'openregister', key: 'cache_warmup_last_run', default: '');
 
 			$lastRun = $this->lastRunOrNull(lastRun: $lastRun);
 
@@ -236,8 +209,8 @@ class CacheSettingsController extends Controller {
 	 * @return JSONResponse The saved interval.
 	 */
 	private function saveWarmupInterval(int $interval): JSONResponse {
-		$this->appConfig->setValueString(app: 'openregister', key: 'cache_warmup_interval', value: (string)$interval);
-		$this->logger->info(
+		$this->services->appConfig->setValueString(app: 'openregister', key: 'cache_warmup_interval', value: (string)$interval);
+		$this->services->logger->info(
 			message: '[CacheSettingsController] Cache warmup interval updated to ' . $interval . ' seconds',
 			context: ['file' => __FILE__, 'line' => __LINE__]
 		);
@@ -354,7 +327,7 @@ class CacheSettingsController extends Controller {
 	 * @return JSONResponse The 500 answer.
 	 */
 	private function appStoreCacheFailure(Exception $e): JSONResponse {
-		$this->logger->error(
+		$this->services->logger->error(
 			message: '[CacheSettingsController] Failed to invalidate app store cache: ' . $e->getMessage(),
 			context: ['file' => __FILE__, 'line' => __LINE__, 'exception' => $e]
 		);
