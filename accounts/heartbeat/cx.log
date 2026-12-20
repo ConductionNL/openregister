@@ -2049,3 +2049,5 @@
 2026-12-20T09:28:09Z cx-5 end app-planninq short check, all left in open clean PRs (waiting file)
 - 2026-12-20T09:28:09Z cx-5 run-end 34m reason:other: launchpad goals 2+4 shipped (#4539, #4541) and its remaining cov is browser/unbuilt; the next free app lanes each need a ~10-15 min fresh setup (clone+composer), which would not fit before the 45 min mark lanes:widget-chrome-1218(waiting),perf-portaliq(waiting),perf-stackiq(waiting),app-launchpad,app-planninq
 2026-12-20T09:32:52Z cx-2 start
+2026-12-20T09:39:43Z cx-7 end case-publish-to-github-1220 integriq#4934 draft (guard+publisher+endpoint), dossiq#10092, jira-migration#7
+- 2026-12-20T09:39:43Z cx-7 run-end 29m reason:context-full lanes:case-publish-to-github-1220
