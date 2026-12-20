@@ -78,6 +78,11 @@ class DmnImportTest extends TestCase {
 		return $cases;
 	}
 
+	/**
+	 * An exported table imports back equal in key, name, hit policy, inputs, outputs and rules.
+	 *
+	 * @spec openspec/specs/decision-table-dmn-interchange/spec.md#scenario-a-round-trip-reproduces-the-table
+	 */
 	#[DataProvider('tables')]
 	public function testAnExportImportsBackExactly(array $table): void {
 		$result = $this->importer()->import(xml: (new DmnExport())->export(table: $table));

@@ -67,6 +67,7 @@ The `brokeredcredential` schema SHALL carry `kind`, `status`, `scopes`, `account
 
 - **WHEN** a credential is written with a `status` outside the declared enumeration
 - **THEN** the schema rejects the value
+- @e2e exclude covered by tests/Unit/Settings/BrokeredCredentialStatusVocabularyTest.php::testAStatusOutsideTheEnumerationIsRejected (phpunit)
 
 #### Scenario: A client secret is referenced, never stored
 

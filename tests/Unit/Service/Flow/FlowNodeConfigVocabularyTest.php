@@ -434,6 +434,8 @@ class FlowNodeConfigVocabularyTest extends TestCase {
 	 * engine has never read them. Refusing them would refuse nearly every real
 	 * flow, which is a worse outcome than no check at all.
 	 *
+	 * @spec openspec/specs/flow-preflight/spec.md#scenario-authoring-annotations-are-tolerated
+	 *
 	 * @return void
 	 */
 	public function testAnnotationKeysAreTolerated(): void {
@@ -453,6 +455,9 @@ class FlowNodeConfigVocabularyTest extends TestCase {
 
 		$this->assertSame([], $report['blocking']);
 		$this->assertSame([], $this->nodeWarnings($report));
+		// The one-node fixture still draws whole-flow warnings (no trigger, no end);
+		// none of them may concern the annotated step.
+		$this->assertSame([], array_values(array_filter($report['warnings'], static fn (array $w): bool => $w['step'] === 'derive')));
 
 	}//end testAnnotationKeysAreTolerated()
 

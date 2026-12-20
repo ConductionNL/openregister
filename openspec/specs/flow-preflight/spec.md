@@ -183,6 +183,7 @@ repository's flow lint, in place of a hand-maintained table per repository.
 - **GIVEN** an edge whose config carries `$why` and `$comment` beside valid keys
 - **WHEN** the flow is saved
 - **THEN** nothing blocks and nothing warns
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowNodeConfigVocabularyTest.php::testAnnotationKeysAreTolerated (phpunit)
 
 #### Scenario: A node that declares no vocabulary is not checked
 
@@ -232,6 +233,7 @@ when the body does not describe a flow graph at all. It SHALL use the same
 - **GIVEN** a body with no nodes or edges
 - **WHEN** it is posted to the validate endpoint
 - **THEN** the response is 400
+- @e2e exclude covered by tests/Unit/Controller/FlowControllerTest.php::testValidateRejectsABodyWithNoNodesOrEdges (phpunit)
 
 
 ### Requirement: A condition written on an edge is reported, because no router reads it (REQ-PF-005)
@@ -249,4 +251,5 @@ sequence-flow conditions on its edges.
 - **WHEN** the flow is preflighted
 - **THEN** the report has no blocking finding for it
 - **AND** its warnings include `edge-condition-unread` for step `e2`, naming node `check`
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowEdgeConditionsTest.php::testThePreflightWarnsAndLogsButDoesNotBlock (phpunit)
 
