@@ -42,10 +42,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow;
 
-use Cron\CronExpression;
-use DateTimeImmutable;
 use DateTimeInterface;
-use DateTimeZone;
 use OCA\OpenRegister\Service\Delegation\DelegationRefused;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
@@ -69,6 +66,13 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 	private const LAST_FIRE_KEY = 'flow_sched_last_';
 
 	/**
+	 * Reads a candidate's cron and finds its next occurrence.
+	 *
+	 * @var FlowScheduleClock
+	 */
+	private readonly FlowScheduleClock $clock;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param FlowLocator $resolvers Lists the scheduled flows every app owns.
@@ -82,7 +86,7 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
 	) {
-
+		$this->clock = new FlowScheduleClock();
 	}//end __construct()
 
 	/**
@@ -156,7 +160,7 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 				$baseline = $now->format(DATE_ATOM);
 			}
 
-			$run = $this->nextRunAfter(cron: $cron, baseline: $baseline, timezone: $this->timezoneOf(candidate: $candidate));
+			$run = $this->clock->nextRunAfter(candidate: $candidate, cron: $cron, baseline: $baseline);
 			if ($run !== null) {
 				$next[$uuid] = $run;
 			}
@@ -240,7 +244,7 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 			return false;
 		}
 
-		$next = $this->nextRunAfter(cron: $cron, baseline: $baseline, timezone: $this->timezoneOf(candidate: $candidate));
+		$next = $this->clock->nextRunAfter(candidate: $candidate, cron: $cron, baseline: $baseline);
 		if ($next === null || $next > $now) {
 			return false;
 		}
@@ -389,20 +393,13 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 	 *
 	 * @return string|null The cron expression, or null when the candidate is not
 	 *                     a valid enabled schedule.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) cron-expression only offers parsing as a static factory.
 	 */
 	private function scheduleOf(array $candidate): ?string {
 		if ($this->isScheduleCandidate(candidate: $candidate) === false) {
 			return null;
 		}
 
-		$cron = trim((string)($candidate['cron'] ?? ''));
-		if ($cron === '' || CronExpression::isValidExpression($cron) === false) {
-			return null;
-		}
-
-		return $cron;
+		return $this->clock->cronOf(candidate: $candidate);
 	}//end scheduleOf()
 
 	/**
@@ -417,55 +414,6 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 	private function isScheduleCandidate(array $candidate): bool {
 		return ($candidate['enabled'] ?? false) === true && (string)($candidate['trigger'] ?? '') === 'schedule';
 	}//end isScheduleCandidate()
-
-	/**
-	 * The first cron occurrence after a flow's baseline, or null when the cron or the baseline cannot be read.
-	 *
-	 * With a timezone the cron's fields are read in it ("0 7 * * *" is 07:00 in
-	 * Europe/Amsterdam, summer and winter); without one, in the server's.
-	 *
-	 * @param string            $cron     The cron expression.
-	 * @param string            $baseline The last fire, or the moment the flow was scheduled from.
-	 * @param DateTimeZone|null $timezone The timezone the cron is read in, or null for the server's.
-	 *
-	 * @return DateTimeInterface|null The next run date.
-	 *
-	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-trigger-is-a-node-and-a-flow-may-carry-several
-	 */
-	private function nextRunAfter(string $cron, string $baseline, ?DateTimeZone $timezone = null): ?DateTimeInterface {
-		try {
-			$from = new DateTimeImmutable($baseline);
-			if ($timezone === null) {
-				return (new CronExpression($cron))->getNextRunDate($from);
-			}
-
-			return (new CronExpression($cron))->getNextRunDate($from->setTimezone($timezone), 0, false, $timezone->getName());
-		} catch (Throwable $e) {
-			return null;
-		}
-	}//end nextRunAfter()
-
-	/**
-	 * The timezone a candidate's cron is read in, or null for the server's.
-	 *
-	 * An identifier PHP does not know reads as the server's timezone: the
-	 * trigger node refuses one on save, so only a candidate a source wrote by
-	 * hand can carry it, and refusing to schedule it would stop the flow.
-	 *
-	 * @param array<string, mixed> $candidate The candidate flow.
-	 *
-	 * @return DateTimeZone|null The timezone, or null.
-	 *
-	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-trigger-is-a-node-and-a-flow-may-carry-several
-	 */
-	private function timezoneOf(array $candidate): ?DateTimeZone {
-		$name = trim((string)($candidate['timezone'] ?? ''));
-		if ($name === '' || in_array(needle: $name, haystack: DateTimeZone::listIdentifiers(), strict: true) === false) {
-			return null;
-		}
-
-		return new DateTimeZone($name);
-	}//end timezoneOf()
 
 	/**
 	 * The moment a flow's next occurrence is measured from.

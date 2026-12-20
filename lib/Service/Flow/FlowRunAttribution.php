@@ -444,7 +444,7 @@ class FlowRunAttribution {
 	 * @param object|null $flow    The flow entity, or null when unreadable.
 	 * @param string      $trigger What started the run.
 	 *
-	 * @return array The nodes to look for a declaration in.
+	 * @return array<array-key, array> The nodes to look for a declaration in.
 	 */
 	private function nodesDeclaringFor(?object $flow, string $trigger): array {
 		if ($flow === null || array_key_exists($trigger, self::DECLARING_NODE) === false) {
@@ -456,21 +456,20 @@ class FlowRunAttribution {
 			return [];
 		}
 
-		return $nodes;
+		// A node that is not an array declares nothing.
+		return array_filter($nodes, 'is_array');
 	}//end nodesDeclaringFor()
 
 	/**
 	 * The identity one flow node declares, or null when it is no schedule trigger or declares none.
 	 *
-	 * @param mixed  $node One entry of the flow's nodes.
+	 * @param array  $node One entry of the flow's nodes.
 	 * @param string $type The trigger node type that declares the identity for this run's trigger.
 	 *
 	 * @return array{user: string, declaredBy: string|null}|null The declaration, or null.
 	 */
-	private function declaredByNode(mixed $node, string $type): ?array {
-		if (is_array($node) === false
-			|| ($node['type'] ?? null) !== $type
-		) {
+	private function declaredByNode(array $node, string $type): ?array {
+		if (($node['type'] ?? null) !== $type) {
 			return null;
 		}
 
