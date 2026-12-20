@@ -40,4 +40,15 @@ final class MergeControllerServices {
 		public readonly IUserSession $userSession,
 	) {
 	}//end __construct()
+
+	/**
+	 * The uid of the signed-in user, or '' without one: the actor a merge or reversal is attributed to.
+	 *
+	 * @return string The uid.
+	 *
+	 * @spec openspec/specs/mdm-merge/spec.md
+	 */
+	public function actingUserId(): string {
+		return (string)($this->userSession->getUser()?->getUID() ?? '');
+	}//end actingUserId()
 }//end class

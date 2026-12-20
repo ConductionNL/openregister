@@ -44,7 +44,6 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use OCP\IUserSession;
 use RuntimeException;
 
 class MergeController extends Controller {
@@ -56,11 +55,11 @@ class MergeController extends Controller {
 	private readonly ObjectMergerInterface $mergeService;
 
 	/**
-	 * Current user session, for actor attribution.
+	 * The controller's collaborators; names the acting user.
 	 *
-	 * @var IUserSession
+	 * @var MergeControllerServices
 	 */
-	private readonly IUserSession $userSession;
+	private readonly MergeControllerServices $services;
 
 	/**
 	 * Constructor.
@@ -74,7 +73,7 @@ class MergeController extends Controller {
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->mergeService = $services->mergeService;
-		$this->userSession = $services->userSession;
+		$this->services = $services;
 	}//end __construct()
 
 	/**
@@ -117,7 +116,7 @@ class MergeController extends Controller {
 		$into = (string)$this->request->getParam('into', '');
 		$reason = (string)$this->request->getParam('reason', '');
 
-		$mergedBy = ((string)($this->userSession->getUser()?->getUID() ?? ''));
+		$mergedBy = $this->services->actingUserId();
 
 		// Absent, the merge behaves exactly as it did before this change: the
 		// resolver's proposal applies and no payload property is rewritten.
@@ -161,7 +160,7 @@ class MergeController extends Controller {
 	 * @spec openspec/changes/mdm-merge-engine/tasks.md#5.1
 	 */
 	public function reverse(string $id): JSONResponse {
-		$reversedBy = ((string)($this->userSession->getUser()?->getUID() ?? ''));
+		$reversedBy = $this->services->actingUserId();
 
 		try {
 			$result = $this->mergeService->reverseMerge(mergeOperationId: $id, reversedBy: $reversedBy);
