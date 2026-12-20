@@ -1482,6 +1482,7 @@ The engine MUST render the notification TITLE from a rule's `subject` and the no
 - AND a recipient whose locale is `nl` and an object with `title` = `demo`
 - WHEN the engine dispatches the `nc-notification`
 - THEN the notification title MUST be `Titel demo` and the notification body (`_message`, set via `setParsedMessage`) MUST be `Body voor demo`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Notifications\Service\Notification\AnnotationNotificationDispatcherTest::testExplicitMessageRendersAsLocalisedBody
 
 #### Scenario: Malformed message is rejected at schema-save
 @e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own

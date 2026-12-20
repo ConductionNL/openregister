@@ -68,6 +68,7 @@ when create is not implemented.
 - **GIVEN** an app-local notes provider that implements create
 - **WHEN** OpenRegister adds a note against an object
 - **THEN** the note is persisted in the app's own store and appears in a subsequent list
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Integration\LeafRegistryTest::testAppLocalCreatePersistsNoteInSiblingStore
 
 #### Scenario: A read-only data leaf refuses writes cleanly
 

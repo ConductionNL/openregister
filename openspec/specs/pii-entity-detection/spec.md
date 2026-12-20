@@ -68,6 +68,7 @@ span already claimed by a BSN or IBAN SHALL NOT also be a plate.
 - **GIVEN** a text holding "kenteken 12GBK3"
 - **WHEN** the `nl` pattern set runs over it
 - **THEN** one `LICENSE_PLATE` entity is returned with confidence 0.6
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Files\Service\TextExtraction\PatternSet\NlPatternSetTest::testAnUnhyphenatedPlateCountsOnlyWithAContextWordBeforeIt
 
 ### Requirement: Enabled pattern sets run under every detection method
 

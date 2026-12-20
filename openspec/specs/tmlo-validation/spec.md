@@ -27,6 +27,7 @@ The system SHALL validate archival status transitions to ensure required fields 
 
 - **WHEN** an object's archiefstatus is changed from `semi_statisch` to `overgebracht` but `classificatie` is null
 - **THEN** the system SHALL reject the update with a 422 error listing the missing required fields
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\TmloServiceTest::testValidateTransitionToOvergebrachtRequiresFields
 
 #### Scenario: Transition to vernietigd with wrong archiefnominatie
 

@@ -64,6 +64,7 @@ malformed record or override entry is skipped.
 #### Scenario: Uncontested source populates with the default tier
 - **WHEN** a single source supplies an attribute and no trust row matches its tuple
 - **THEN** the resolver MUST treat it as `defaultTier` and populate the golden record with its value (a lone source still yields a golden record)
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Survivorship\SurvivorshipResolverTest::testUncontestedSourceWithNoTrustRowUsesDefaultTier
 
 #### Scenario: Empty and withdrawn sources are excluded
 - **WHEN** a source is marked withdrawn, or its value for an attribute is null or an empty string

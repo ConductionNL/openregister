@@ -205,6 +205,7 @@ would fail a request over a field the caller cannot see in the first place.
 
 - **WHEN** an organisation is updated with a `quota` property
 - **THEN** the update succeeds and the organisation's quota is unchanged.
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ObjectSource\OrganisationObjectSourceWriteTest::testAnUnprojectedPropertyIsIgnoredRatherThanWritten
 
 ### Requirement: An organisation an app has published is readable by anyone (REQ-ORP-108)
 

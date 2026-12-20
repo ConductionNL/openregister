@@ -134,6 +134,7 @@ own and is out of scope here.
 - **GIVEN** a feed with two file rows and three note rows
 - **WHEN** the user filters on kind note and exports as CSV
 - **THEN** the file holds three rows, all of kind note
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Integration\ActivityFeedExportTest::testTheFileHoldsTheFilteredRowsAndNoOthers
 
 ### Requirement: The merged feed is a tab and a widget surface
 

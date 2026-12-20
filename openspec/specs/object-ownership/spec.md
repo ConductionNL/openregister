@@ -51,6 +51,7 @@ restore rather than a claim.
 - **GIVEN** a read that emitted `@self.owner`
 - **WHEN** the caller sends the same body back unchanged
 - **THEN** the write proceeds and the owner is unchanged
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Object\SaveObjectOwnerClaimRefusalTest::testEchoingTheStoredOwnerIsNotRefused
 
 #### Scenario: a background write still restores an owner
 
@@ -160,6 +161,7 @@ terminate on a cyclic relation graph.
 - **GIVEN** a record owned by `alice` with a child record owned by `dave`
 - **WHEN** the record is reassigned with the cascade asked for
 - **THEN** the child is untouched
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Rbac\ObjectOwnershipServiceTest::testAChildOwnedBySomebodyElseIsLeftAlone
 
 #### Scenario: the cascade is off unless asked for
 

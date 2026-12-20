@@ -1278,6 +1278,7 @@ With `_content_search`, the facets SHALL describe every object the search return
 - **GIVEN** a publication whose metadata does not contain `Klimaatakkoord` but whose attachment text does
 - **WHEN** a client searches `_search=Klimaatakkoord&_content_search=true&_facets[@self][schema][type]=terms`
 - **THEN** the publication is in the results and its schema's bucket counts it
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Object\FacetBucketSumTest::testAChunkOnlyHitIsCountedInTheSchemaFacet
 
 ### Requirement: A list query takes a condition group
 

@@ -119,6 +119,7 @@ existing file-access authorization gate.
 - **GIVEN** a tagged PDF and an `anonymizeFile` call with no `preserveStructure` param
 - **WHEN** the redaction runs
 - **THEN** `structurePreservation.requested` MUST be true (auto resolved to preserve because the input is tagged)
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Files\Service\File\Pdf\PdfTextReplacerTest::testAutoPreservesTaggedByDefault
 
 #### Scenario: Explicit false skips preservation but still reports counts
 

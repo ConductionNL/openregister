@@ -45,6 +45,7 @@ nothing logged.
 - **GIVEN** a declared write whose operation throws
 - **WHEN** it runs
 - **THEN** the operation's own exception SHALL travel to the caller untouched
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\SystemOperationContextAssertTest::testTheOperationsOwnFailureIsNotReportedAsAnElevationFailure
 
 ### Requirement: The declared scope is bounded and nests (REQ-SWD-002)
 

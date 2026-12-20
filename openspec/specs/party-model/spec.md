@@ -54,6 +54,7 @@ instance.
 - **GIVEN** schema 7 declares `x-openregister-party` and register 3 carries it
 - **WHEN** party `org-a`, stored in register 3 schema 7, is looked up
 - **THEN** only the register 3 / schema 7 table is read
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Party\PartyServiceTest::testAPartyIsReadFromThePartyTable
 
 #### Scenario: An id outside the party tables
 - **WHEN** an id the party tables do not hold is looked up

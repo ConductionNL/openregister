@@ -149,11 +149,13 @@ locks only.
 - **GIVEN** an object locked by a flow run
 - **WHEN** an administrator breaks the lock
 - **THEN** the lock MUST be released and an audit entry MUST record the break and the displaced run
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Object\LockHandlerRunLockTest::testAnAdministratorBreaksARunLockAndItIsAudited
 
 #### Scenario: The object owner cannot break a run's lock
 - **GIVEN** an object locked by a flow run
 - **WHEN** its owner, who is not an administrator, tries to unlock it
 - **THEN** the unlock MUST be refused
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Object\LockHandlerRunLockTest::testTheObjectOwnerCannotUnlockARunsLock
 
 #### Scenario: The break has its own administrator-only route, and the record page uses it
 - **GIVEN** an object locked by another user or by a flow run
