@@ -3694,7 +3694,6 @@ components:
       - ".*/lib/Search/Service/Aggregation/JoinClause[.]php"
       - ".*/lib/Search/Service/Aggregation/MetricEntrySite[.]php"
       - ".*/lib/Search/Service/Aggregation/MetricsDeclaration[.]php"
-      - ".*/lib/Search/Service/Aggregation/ThresholdAggregationValue[.]php"
       - ".*/lib/Search/Service/Aggregation/ThresholdEvaluationService[.]php"
       - ".*/lib/Search/Service/Aggregation/ThresholdRun[.]php"
       - ".*/lib/Search/Service/Aggregation/ThresholdTrigger[.]php"

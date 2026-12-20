@@ -43,6 +43,8 @@ use OCP\ICache;
 use OCP\ICacheFactory;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
+use OCA\OpenRegister\Service\Aggregation\NamedAggregationRef;
+use OCA\OpenRegister\Service\Aggregation\NamedAggregationOptions;
 
 /**
  * Evaluates threshold-typed notifications declared on a schema.
@@ -216,7 +218,7 @@ class ThresholdEvaluationService {
 			return;
 		}
 
-		$value = (new ThresholdAggregationValue(aggregationRunner: $this->aggregationRunner))->of(run: $run, aggregationName: $parsed->aggregation);
+		$value = $this->aggregationValue(run: $run, aggregationName: $parsed->aggregation);
 		if ($value === null) {
 			return;
 		}
@@ -278,6 +280,31 @@ class ThresholdEvaluationService {
 			array_merge(['notificationName' => $run->notificationName], $payload)
 		);
 	}//end notify()
+
+	/**
+	 * Run the aggregation a trigger names and return its numeric value.
+	 *
+	 * @param ThresholdRun $run             The schema and the object that just changed.
+	 * @param string       $aggregationName Aggregation to run.
+	 *
+	 * @return int|float|null The numeric value, or null when it is not numeric.
+	 */
+	private function aggregationValue(ThresholdRun $run, string $aggregationName): int|float|null {
+		$result = $this->aggregationRunner->run(
+			ref: new NamedAggregationRef(
+				register: (string)$run->object->getRegister(),
+				schema: (string)$run->schema->getSlug(),
+				name: $aggregationName
+			),
+			options: new NamedAggregationOptions(bypassRbac: true)
+		);
+		$value = ($result['value'] ?? null);
+		if (is_int($value) === false && is_float($value) === false) {
+			return null;
+		}
+
+		return $value;
+	}//end aggregationValue()
 
 	/**
 	 * Whether this evaluation crosses from not-above to above.
