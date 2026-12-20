@@ -248,3 +248,10 @@
 - Goal 2: stackiq#2892 (feature/cov-stackiq-cx2-1220 -> feature/test-coverage, non-draft, clean, head 9e6a8a2c): contract-administration 71/79 and mcp-tool-surface 27/56 exclusions now name their PHPUnit methods (run green); McpToolCatalogueTest now asserts every id starts with 'stackiq.' (mutation-checked). It also carries c2a0ae88 (manifestShape.spec.js, an earlier cx-2 06:49Z commit never PR'd; 9 vitest green).
 - TRAP: branch names like feature/cov-stackiq-<worker>-1220 repeat across runs of the same worker on one day; check git ls-remote before pushing (mine collided with an unmerged 06:49Z commit, merged in, no force).
 - Next of the same kind: mcp-tool-surface 47 (curated table is covered by testTheCatalogueIsTheGrantMatrix, the derived-tool fragment part is not), 74/103/113/121/153; module-compliance-assessment 70/77; contract-administration 95; then the 55 no_claim ones (check_exclusion_evidence.py . --mode report).
+
+## 2026-12-20T19:15Z cc-3 (sonnet)
+- Goal 1: main db3ada50 green (38 success, 15 skipped); no open lane PR conflicts seen.
+- Goal 2: stackiq#2893 (feature/cov-stackiq-cc3b-1220 -> feature/test-coverage, non-draft, 3 commits): 8 exclusions now name tests that I ran green and mutation-checked (federated-catalog-sync staleness; module-compliance 70/77; mcp-tool-surface 47/56/74/103/121/153). Unverifiable 103 -> 94, unresolved 0.
+- FINDING (product gap, fix lane): federated-catalog-sync 'Unsubscribing removes the peer's entries': FederationService::removePeer only drops config and counters, it deletes no mirror objects.
+- Not mapped: mcp-tool-surface 113 (ReviewService forcing pending is only mocked in handler test), org-archimate-export x13 (one golden recording test; scenario-level mapping needs a read of the recording), open-data-publishing 42/84/114/123/130.
+- Next: those, then the 55 no_claim ones (check_exclusion_evidence.py . --mode report).
