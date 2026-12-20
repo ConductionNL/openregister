@@ -327,6 +327,7 @@ since when — from the streams themselves, not by overloading the run's status.
 - **THEN** it MUST be running
 - **AND** the suspended branch MUST be visible as suspended in the run's own
   per-branch detail
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Flow\FlowRunCommitTest::testOneWaitingAndOneWorkingReadsAsRunningViaItsClaim
 
 #### Scenario: All branches parked reads as parked, and is woken normally
 - **GIVEN** the same run once its advancing stream also parks

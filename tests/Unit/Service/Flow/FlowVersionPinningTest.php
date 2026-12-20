@@ -223,6 +223,8 @@ class FlowVersionPinningTest extends TestCase {
 	 * pass, must each receive their own graph. A resolver cached by flow alone
 	 * would serve one run's graph to the other.
 	 *
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#scenario-two-versions-of-one-flow-advance-in-the-same-batch
+	 *
 	 * @return void
 	 */
 	public function testTwoVersionsOfOneFlowAdvanceInOneBatchWithoutCrossTalk(): void {

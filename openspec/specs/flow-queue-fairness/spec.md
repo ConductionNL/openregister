@@ -47,6 +47,7 @@ waited about thirty-two hours to start.
 - **WHEN** the worker makes a pass
 - **THEN** no more than `limit` runs are claimed
 - **AND** the pass claims at least one run
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Db\FlowRunMapperFairnessTest::testTheBatchLimitIsNeverExceeded
 
 ### Requirement: Flows are served longest-waiting first, and the order rotates
 

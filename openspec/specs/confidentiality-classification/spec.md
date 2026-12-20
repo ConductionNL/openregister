@@ -75,6 +75,7 @@ the schema's authored `authorization.read` rules.
 - **GIVEN** a `besluit` object whose `tierProperty` value is unset, or is not one of `tiers`
 - **WHEN** a caller reads it
 - **THEN** its tier MUST be the least restrictive tier in `tiers`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Confidentiality\ConfidentialityReadGateTest::testTheLeastRestrictiveTierAnUnsetTierAndAnUnknownTierAreOpen
 
 #### Scenario: Read denied below clearance and before release
 - **GIVEN** schema `besluit` as in the valid-annotation scenario, and object `besluit-1` with
@@ -82,6 +83,7 @@ the schema's authored `authorization.read` rules.
 - **AND** user `pieter` is NOT in group `raadsleden`
 - **WHEN** `pieter` reads or lists `besluit-1`
 - **THEN** `besluit-1` MUST NOT be visible to `pieter`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Confidentiality\ConfidentialityReadGateTest::testReadIsRefusedBelowClearanceAndBeforeRelease
 
 #### Scenario: Read allowed with sufficient clearance
 - **GIVEN** the same object as above

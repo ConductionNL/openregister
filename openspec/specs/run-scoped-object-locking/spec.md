@@ -345,6 +345,7 @@ place. The caller's `process` SHALL reach the stored payload.
 - **GIVEN** a caller locking an object with a process tag
 - **WHEN** the lock payload is read back
 - **THEN** it MUST carry that tag
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Db\ObjectEntityRunLockTest::testTheProcessTagSurvives
 
 #### Scenario: A lock without a process names none
 - **GIVEN** a caller locking an object without a process tag

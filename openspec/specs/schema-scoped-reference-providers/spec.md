@@ -112,6 +112,7 @@ Lets a consuming Nextcloud app expose a single OpenRegister (register, schema) p
 - **WHEN** a user searches via the Smart Picker
 - **THEN** every returned result SHALL belong to schema 12, regardless of the search term
 - **AND** objects from other schemas SHALL never appear in the results
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:AppHost\Search\AbstractSchemaSearchProviderTest::testSearchResultsAreScopedToConfiguredSchema
 
 #### Scenario: RBAC and multitenancy are enforced identically to the generic provider
 - **GIVEN** a schema-scoped search provider configured for schema 12, and a caller who lacks read access to some objects in schema 12

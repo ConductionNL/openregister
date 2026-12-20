@@ -406,6 +406,7 @@ returning the registration's `displayName`, falling back to its
 - GIVEN procest registers `case-management::case` without a display name
 - WHEN `resolveDisplayName()` is called for that pair
 - THEN it returns `'procest'`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\DeepLinkRegistryServiceTest::testResolveDisplayNameFallsBackToAppId
 
 #### Scenario: Unclaimed pair resolves to null
 @e2e exclude a PHP service call (resolveDisplayName() returning null for an unclaimed pair) with no screen of its own; asserted by PHPUnit

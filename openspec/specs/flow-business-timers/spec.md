@@ -580,6 +580,7 @@ SHALL reflect work performed rather than rows examined.
   due ones
 - **WHEN** the pass logs its result
 - **THEN** the reported fired count MUST be three
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Flow\Timer\FlowTimerSweepTest::testCountsReportWorkNotReadsAndTruncationIsVisible
 
 ### Requirement: A user task arms its own deadline
 
@@ -956,6 +957,7 @@ whose moment did not change SHALL be left untouched.
 - **GIVEN** three armed `businessDays` timers on `nl-national`, two of which span 2027-05-05 and one which ends before it
 - **WHEN** an administrator adds 2027-05-05 as an exception
 - **THEN** the two spanning timers are superseded by successors one working day later with reason `calendar-changed`, and the third is unchanged
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Flow\Timer\CalendarRecomputeTest::testANewClosureDayMovesOnlyTheDeadlinesThatCrossIt
 
 #### Scenario: a timer that inherits the default calendar is included
 

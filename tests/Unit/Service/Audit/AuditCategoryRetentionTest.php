@@ -61,6 +61,8 @@ final class AuditCategoryRetentionTest extends TestCase {
 	 * Scenario "administrative rows keep their own retention": with P20Y set,
 	 * a schema edit expires twenty years on, and an object row keeps its seven.
 	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#scenario-administrative-rows-keep-their-own-retention
+	 *
 	 * @return void
 	 */
 	public function testAdministrativeRowsTakeTheirOwnRetention(): void {

@@ -407,6 +407,8 @@ class DecisionTableNodeTest extends TestCase {
 	 * default row does NOT catch this — it answers "no rule matched", not
 	 * "the question could not be asked".
 	 *
+	 * @spec openspec/specs/flow-decision-tables/spec.md#scenario-a-missing-input-fails-loudly
+	 *
 	 * @return void
 	 */
 	public function testMissingInputFailsLoudlyEvenWithDefaults(): void {

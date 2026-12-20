@@ -152,6 +152,8 @@ class OrganisationObjectSourceWriteTest extends TestCase {
 	 * straight through the mapper would be a tenant nobody administers, which is
 	 * not visibly different until someone tries to manage it.
 	 *
+	 * @spec openspec/specs/organisation-projection/spec.md#scenario-a-create-goes-through-the-lifecycle
+	 *
 	 * @return void
 	 */
 	public function testACreateGoesThroughTheLifecycle(): void {

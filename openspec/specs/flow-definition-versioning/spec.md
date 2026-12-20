@@ -158,6 +158,7 @@ the document being walked, for as long as the pinned version exists.
 - **WHEN** a single worker pass advances both
 - **THEN** each MUST execute the graph of its own version
 - **AND** neither MUST observe the other's nodes or edges
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Flow\FlowVersionPinningTest::testTwoVersionsOfOneFlowAdvanceInOneBatchWithoutCrossTalk
 
 ### Requirement: A run whose pinned version is gone fails loudly and is never re-pointed
 
@@ -329,6 +330,7 @@ timers whose node changed with reason `migrated`.
 - **GIVEN** a run parked on user task `review` under version 2 and a version 3 that renamed it `assess`
 - **WHEN** the run is migrated to version 3 with mapping `{review: assess}` and a reason
 - **THEN** the run reads version 3 with its token on `assess`, the task keeps its assignee, and the log holds a `migrated` entry
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Flow\FlowRunMigrationServiceTest::testARenamedNodeIsMappedAndTheRunContinues
 
 #### Scenario: a removed node without a mapping refuses the migration
 

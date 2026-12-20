@@ -23,6 +23,7 @@ unchanged; only the default changes.
 - **AND** an AUTHENTICATED caller reading the same schema DOES get rows — both
   in one test, because a change that returned nothing to everybody would
   satisfy the first half and quietly break the fleet
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Db\MagicMapper\MagicRbacConfidentialityTest::testAnAnonymousCallerSeesNothingOnAnUnmarkedSchema
 
 #### Scenario: The default applies through a PublicPage controller
 

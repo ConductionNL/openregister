@@ -147,6 +147,7 @@ task and the run's suspension unchanged.
 - **GIVEN** a run suspended on a user-task node
 - **WHEN** its task is completed with outcome `approved` by `alice`
 - **THEN** the run's signal slot SHALL hold the task's outcome bag, with `outcome: approved` and `completedBy: alice`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Flow\FlowTaskBridgeTest::testTheWakeCarriesTheOutcomeBagNotAnEmptyPayload
 
 ### Requirement: The outcome is written onto every item, not only onto the run
 

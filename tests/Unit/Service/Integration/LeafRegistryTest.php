@@ -810,6 +810,8 @@ class LeafRegistryTest extends TestCase {
 	/**
 	 * A read-only app-local leaf lets create() throw while list() still works.
 	 *
+	 * @spec openspec/specs/leaf-data-providers/spec.md#scenario-a-read-only-data-leaf-refuses-writes-cleanly
+	 *
 	 * @return void
 	 */
 	public function testReadOnlyAppLocalLeafRefusesWritesCleanly(): void {

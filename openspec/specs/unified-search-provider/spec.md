@@ -487,6 +487,7 @@ advertise the scopes available to the current user in its OCS capability.
 - **GIVEN** two searchable schemas `case` and `contact` each holding an object titled "Vergunning"
 - **WHEN** the user searches "Vergunning" with scope `schema:case`
 - **THEN** only the `case` hit is returned
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Search\SearchScopesTest::testASchemaScopeHidesTheOtherSchemas
 
 ### Requirement: The same contract holds with and without a search backend
 

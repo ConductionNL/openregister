@@ -79,6 +79,8 @@ final class ArchivalAnnotationValidatorTest extends TestCase {
 	 * ArchivalDeclarationReader and ClassificationOverride. Every dossiq case
 	 * schema import logged them as ignored while they were being used.
 	 *
+	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md#scenario-a-key-the-archive-reader-reads-is-not-unknown
+	 *
 	 * @return void
 	 */
 	public function testKeysTheArchiveReaderReadsAreNotUnknown(): void {
@@ -98,6 +100,9 @@ final class ArchivalAnnotationValidatorTest extends TestCase {
 		self::assertSame([], $findings);
 	}//end testKeysTheArchiveReaderReadsAreNotUnknown()
 
+	/**
+	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md#scenario-unknown-key-at-the-top-level-is-reported-not-rejected
+	 */
 	public function testUnknownTopLevelKeyIsReportedAsAWarningNotAnError(): void {
 		$findings = $this->validator->validate(
 			[

@@ -122,6 +122,7 @@ On successful execution, the generated export SHALL be written into the report o
 - **GIVEN** a scheduled report whose stored `deliveryFolder` contains `../../etc`
 - **WHEN** the report runs
 - **THEN** the system rejects the delivery folder, does not write any file outside the owner's home, logs the rejection, and marks the run as failed
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\ScheduledReportServiceFilenameTest::testAPathTraversalInTheDeliveryFolderIsRejected
 
 ### Requirement: Row-cap failures and unexpected errors mark the report failed without retry-looping, isolated per report
 When `ExportService` throws `ExportTooLargeException` (or any other exception) during a scheduled run, `ScheduledReportService::runOne()` SHALL catch it, set `lastStatus = failed` with a human-readable `lastError`, and send the owner a failure notification — without re-throwing and without immediately re-attempting the run. `ScheduledReportJob` SHALL isolate each report's execution so that one report's failure does not prevent any other enabled, due report in the same pass from running.

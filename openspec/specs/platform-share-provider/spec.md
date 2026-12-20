@@ -49,6 +49,7 @@ than being accepted and ignored.
 - **GIVEN** a share created with the read bit
 - **WHEN** the recipient attempts an update
 - **THEN** it is refused
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Sharing\PlatformSharePermissionsTest::testTheReadBitGrantsReadingAndNothingElse
 
 #### Scenario: a meaningless bit is refused loudly
 

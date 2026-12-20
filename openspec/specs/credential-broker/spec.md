@@ -1132,6 +1132,7 @@ the outside vault for a caller the guards refuse.
 - **GIVEN** an outside credential whose `allowedApps` lists only integriq
 - **WHEN** another app asks the broker to resolve it through `resolveInjectable()`
 - **THEN** the broker refuses the app and makes no request to the vault
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Credential\CredentialBrokerOutsideVaultTest::testAnAppThatIsNotAllowedGetsNothingAndTheVaultIsNotContacted
 
 ### Requirement: A multi-field credential is read field by field
 
@@ -1255,6 +1256,7 @@ cannot hold it. A declared provider cannot carry this kind (#2720).
 - **GIVEN** a cached token the provider now answers 401 to
 - **WHEN** a call is made
 - **THEN** the broker exchanges a fresh token and repeats the call once, and a 401 to the fresh token goes back to the caller as it is
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Credential\CredentialBrokerClientCredentialsTest::testACachedTokenTheProviderRefusesIsReplacedOnce
 
 #### Scenario: the client secret is never resolved app-side
 

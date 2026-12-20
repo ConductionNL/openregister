@@ -36,6 +36,7 @@ empty result).
 - **WHEN** `findDuplicates` runs over a schema with match rules on `email` (`exact`) and `name` (`normalized`) and two objects share the same email and case-insensitively-equal names
 - **THEN** the result MUST contain exactly one pair for those two objects
 - **AND** the pair's `score` MUST meet the threshold and `matchedOn` MUST include `email` and `name`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Search\Service\Quality\DuplicateDetectionServiceTest::testFindsNearDuplicatePair
 
 #### Scenario: Below-threshold pairs are excluded
 - **WHEN** two objects differ on every match field so their weighted score is below the threshold
@@ -56,6 +57,7 @@ empty result).
 #### Scenario: No usable rules returns empty
 - **WHEN** neither the caller nor the schema annotation provides any well-formed match rule
 - **THEN** the result MUST be empty
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Search\Service\Quality\DuplicateDetectionServiceTest::testNoRulesAnywhereReturnsEmpty
 
 #### Scenario: Candidate loading is access-scoped
 - **WHEN** the candidate set is loaded for detection

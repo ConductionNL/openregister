@@ -26,6 +26,7 @@ as duration unknown, not averaged as zero.
 - **WHEN** the lead calls `GET /api/flows/{id}/progress`
 - **THEN** the response is 200 and the "Legal review" step reads open 2, overdue 1
 - **AND** the step carries a `tasksHref` that lists exactly that overdue task for an administrator
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Flow\FlowProgressServiceTest::testATeamLeadSeesWhereWorkIsStuck
 
 #### Scenario: a window that is too long is refused
 

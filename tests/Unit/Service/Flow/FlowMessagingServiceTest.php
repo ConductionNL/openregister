@@ -654,6 +654,9 @@ class FlowMessagingServiceTest extends TestCase {
 		$this->assertSame(['carol'], $report['delivered']['sample']);
 	}//end testTemplateRecipientResolvesAFieldOnTheItem()
 
+	/**
+	 * @spec openspec/specs/flow-messaging-nodes/spec.md#scenario-web-push-rides-along-with-a-notification-send
+	 */
 	public function testWebPushRidesAlongWithADeliveredNotification(): void {
 		$this->notificationManager->method('createNotification')->willReturn($this->fluentNotification());
 		// One notification, one ride-along job — with no flow-side

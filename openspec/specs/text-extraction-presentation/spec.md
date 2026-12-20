@@ -23,6 +23,7 @@ The extractor SHALL return the slides in the order the deck presents them, which
 - **GIVEN** a deck whose third slide is hidden
 - **WHEN** the deck is extracted
 - **THEN** the third returned slide has `hidden` true and its content is still returned
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Files\Service\TextExtraction\PresentationExtractorTest::testAHiddenSlideIsReturnedAndFlagged
 
 ### Requirement: Each slide carries its title and its body text in shape order (REQ-PPTX-002)
 
@@ -64,6 +65,7 @@ Each slide SHALL carry `notes`: the text of every text shape on that slide's not
 - **GIVEN** a slide whose notes page holds its notes in a text box that is not a placeholder
 - **WHEN** the deck is extracted
 - **THEN** the slide's `notes` holds that text
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Files\Service\TextExtraction\PresentationExtractorTest::testNotesWrittenAsAPlainTextBoxAreRead
 
 #### Scenario: A slide without a notes page has empty notes
 

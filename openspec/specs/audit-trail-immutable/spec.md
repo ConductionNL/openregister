@@ -863,6 +863,7 @@ Every audit row SHALL carry `category` `domain` or `administrative`. Rows for sc
 - **GIVEN** `audit.administrativeRetention` set to `P20Y` and the domain retention at `P7Y`
 - **WHEN** a schema edit and an object update are written
 - **THEN** the schema row expires twenty years on and the object row seven
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Audit\AuditCategoryRetentionTest::testAdministrativeRowsTakeTheirOwnRetention
 
 ### Requirement: Append-only schema-write refusals MUST return a structured 405 envelope
 The system MUST raise `AppendOnlyException` carrying HTTP code 405 and a machine-readable response body when an UPDATE or DELETE is attempted on an object whose schema is declared `appendOnly: true` (used for audit logs, xAPI statements, compliance attestations where past-record immutability is required). The body MUST let audit-log clients distinguish an "append-only refusal" from a lock (423) or a not-found (404) without parsing the human-readable message.

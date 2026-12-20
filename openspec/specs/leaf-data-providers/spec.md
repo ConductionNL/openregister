@@ -73,6 +73,7 @@ when create is not implemented.
 - **GIVEN** an app-local provider that does not implement create
 - **WHEN** OpenRegister attempts to add a note
 - **THEN** a not-implemented error is surfaced and the list path still works
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Integration\LeafRegistryTest::testReadOnlyAppLocalLeafRefusesWritesCleanly
 
 ### Requirement: A data provider never invokes a business action
 

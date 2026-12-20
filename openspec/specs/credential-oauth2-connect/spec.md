@@ -205,6 +205,7 @@ A failure of this call SHALL NOT undo or alter the connection: the credential st
 
 - **WHEN** a connection is minted for a provider with no identity declaration
 - **THEN** no additional call is made, and the connection carries the name the person gave it
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Credential\OAuth2AccountIdentityTest::testAProviderThatDeclaresNoIdentityCallIsNotAsked
 
 #### Scenario: A failed identity call leaves a working connection alone
 

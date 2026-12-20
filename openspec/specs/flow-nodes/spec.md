@@ -127,6 +127,7 @@ from.
 - **WHEN** the step runs
 - **THEN** all three items carry `status`
 - **AND** each output item's `pairedItem` names its own input
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Flow\Nodes\SetFieldsNodeTest::testOneConfigurationIsAppliedToEveryItem
 
 ### Requirement: A configuration that would do nothing is refused (REQ-FN-007)
 

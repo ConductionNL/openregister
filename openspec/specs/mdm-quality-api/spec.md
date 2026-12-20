@@ -36,6 +36,7 @@ failing.
 #### Scenario: Empty schema returns zeroed statistics
 - **WHEN** statistics are requested for a register/schema with no readable objects
 - **THEN** the response MUST return zero bucket counts and a total of `0` without erroring
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Quality\QualityStatisticsServiceTest::testEmptySetReturnsZeroedStatistics
 
 #### Scenario: RBAC and tenant scoping are respected
 - **WHEN** two tenants hold objects under the same schema

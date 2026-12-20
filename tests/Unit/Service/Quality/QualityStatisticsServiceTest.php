@@ -197,6 +197,9 @@ class QualityStatisticsServiceTest extends TestCase {
 		$this->assertSame(1, $stats['histogram'][9]['count']);
 	}//end testHistogramSumsToTotal()
 
+	/**
+	 * @spec openspec/specs/mdm-quality-api/spec.md#scenario-empty-schema-returns-zeroed-statistics
+	 */
 	public function testEmptySetReturnsZeroedStatistics(): void {
 		$this->stubQualityAnnotation([]);
 		$this->objectService->method('findAll')->willReturn([]);

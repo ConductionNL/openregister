@@ -457,6 +457,10 @@ class GenericStoreServiceTest extends TestCase {
 	 * SSRF negative control: a private-address registry is rejected before any
 	 * request is issued.
 	 *
+	 * @spec openspec/specs/apphost-store-plane/spec.md#scenario-private-address-registry-is-rejected-before-the-request
+	 *
+	 * @spec openspec/specs/apphost-store-plane/spec.md#scenario-a-private-address-registry-is-rejected-before-the-request
+	 *
 	 * @return void
 	 */
 	public function testPrivateAddressRegistryIsRejected(): void {

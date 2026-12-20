@@ -207,6 +207,8 @@ class CalendarRecomputeTest extends TestCase {
 	 * 🔴 The spec's first scenario: a new closure day moves the deadlines that
 	 * cross it, and leaves the one that ends before it alone.
 	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#scenario-a-new-closure-day-moves-the-deadlines-that-cross-it
+	 *
 	 * @return void
 	 */
 	public function testANewClosureDayMovesOnlyTheDeadlinesThatCrossIt(): void {

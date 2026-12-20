@@ -232,6 +232,8 @@ final class ObjectEntityRunLockTest extends TestCase {
 	/**
 	 * The caller's process tag reaches the payload.
 	 *
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md#scenario-a-caller-s-process-tag-survives
+	 *
 	 * @return void
 	 */
 	public function testTheProcessTagSurvives(): void {

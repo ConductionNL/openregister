@@ -109,6 +109,7 @@ engine's specs consistently refuse.
 - **WHEN** an object event fires a declarative `x-openregister-notifications` rule
 - **THEN** the declarative notification MUST still be delivered
 - **AND** no flow send MUST occur, because the run never reaches its hop
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Flow\FlowMessagingEquivalenceTest::testTheFlowKillSwitchDoesNotSilenceDeclarativeNotifications
 
 #### Scenario: The budget is shared, not parallel
 
@@ -167,6 +168,7 @@ people". The engine SHALL NOT blur that line:
 - **WHEN** the step executes
 - **THEN** the web-push delivery MUST follow the nc-notification send under
   the dispatcher's existing rules, with no flow-side configuration
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Flow\FlowMessagingServiceTest::testWebPushRidesAlongWithADeliveredNotification
 
 ### Requirement: A flow notification about a stored object links to it
 

@@ -392,6 +392,9 @@ class FlowRunCommitTest extends TestCase {
 		$this->assertNull($this->row->getResumeAt());
 	}//end testOnlySignalWaitersLeavesResumeAtNull()
 
+	/**
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#scenario-one-branch-waiting-and-one-working-reads-as-running
+	 */
 	public function testOneWaitingAndOneWorkingReadsAsRunningViaItsClaim(): void {
 		$this->stream('s1', '0001.0001', 'w', FlowRun::STATUS_SUSPENDED, null);
 		$this->stream('s2', '0001.0002', 'x', FlowRun::STATUS_RUNNING);

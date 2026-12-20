@@ -318,6 +318,9 @@ class FlowMessagingEquivalenceTest extends TestCase {
 		$this->assertSame($declarative, $flow);
 	}//end testSchemaAnnotationAndFlowNodeProduceTheSameSendThroughTheSameSender()
 
+	/**
+	 * @spec openspec/specs/flow-messaging-nodes/spec.md#scenario-killing-a-flow-does-not-silence-declarative-notifications
+	 */
 	public function testTheFlowKillSwitchDoesNotSilenceDeclarativeNotifications(): void {
 		// The instance FLOW kill switch is set: the flow side's own oversight
 		// check refuses every hop under this config…

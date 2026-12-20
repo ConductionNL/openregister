@@ -180,6 +180,7 @@ NOT succeed silently. Both nodes SHALL declare their kind and category as `flow-
 - **WHEN** the action runs
 - **THEN** the run fails at that step with `not-available`
 - **AND** the action answers 422 naming it
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Flow\Nodes\TransitionAndLinkObjectNodeTest::testAHandOverWithoutItsTargetAppFailsVisibly
 
 ### Requirement: A step's refusal can carry details to the action's answer
 

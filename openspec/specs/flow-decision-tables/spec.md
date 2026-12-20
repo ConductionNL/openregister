@@ -40,6 +40,7 @@ The system SHALL provide a step node type `openregister.decision-table`. For eac
 - **THEN** the step MUST fail with the evaluator's typed error
 - **AND** the step MUST NOT evaluate the table as if the input were a
   wildcard
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Flow\Nodes\DecisionTableNodeTest::testMissingInputFailsLoudlyEvenWithDefaults
 
 ### Requirement: The step is deterministic and never suspends
 

@@ -83,6 +83,7 @@ connect). Connect and request timeouts MUST both be 10 seconds.
 - **WHEN** `search()` is called
 - **THEN** the outcome MUST be `store_unreachable`
 - **AND** no HTTP client MUST be constructed
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:AppHost\Service\GenericStoreServiceTest::testPrivateAddressRegistryIsRejected
 
 #### Scenario: Non-http scheme is rejected fail-closed
 
@@ -390,6 +391,7 @@ A body larger than 20 MiB MUST return `too_large` and MUST NOT be sent.
 - **WHEN** `publish()` is called with a publishing descriptor and a valid payload
 - **THEN** the outcome MUST be `store_unreachable`
 - **AND** no HTTP client MUST be constructed
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:AppHost\Service\GenericStoreServiceTest::testPrivateAddressRegistryIsRejected
 
 #### Scenario: Redirects are refused and the token stays in the header
 

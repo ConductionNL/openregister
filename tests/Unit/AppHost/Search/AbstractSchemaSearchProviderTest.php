@@ -257,6 +257,8 @@ class AbstractSchemaSearchProviderTest extends TestCase {
 	 * formatter is fed rows the pipeline already scoped, and the provider
 	 * applies no second access filter.
 	 *
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md#scenario-search-results-are-confined-to-the-configured-schema
+	 *
 	 * @return void
 	 */
 	public function testSearchResultsAreScopedToConfiguredSchema(): void {
@@ -348,3 +350,4 @@ class AbstractSchemaSearchProviderTest extends TestCase {
 		$this->assertInstanceOf(\OCP\Search\SearchResult::class, $enabledResult);
 	}//end testFlagBackOnRestoresSearchBehavior()
 }//end class
+tests/Unit/Service/Audit/AuditCategoryRetentionTest.php: @spec target file not found → openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/specs/history-schema-and-settings-edits-audited/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011

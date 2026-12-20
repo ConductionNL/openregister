@@ -116,6 +116,7 @@ created with, and the capability would reach fresh installs only.
 - **WHEN** an object is created on `nc-organisation` with a name
 - **THEN** an organisation exists carrying that name, a generated slug, the
   acting user as owner, and the admin-group RBAC grant.
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\ObjectSource\OrganisationObjectSourceWriteTest::testACreateGoesThroughTheLifecycle
 
 #### Scenario: A create without a name is refused
 

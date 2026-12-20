@@ -257,6 +257,8 @@ class FlowTaskBridgeTest extends TestCase {
 	 * payload outright, so an empty one sent here erased that, and the node read
 	 * the empty signal as a missed wake. The bag is what `outcomeBagFor()`
 	 * already assembles for the items, `completedBy` included.
+	 *
+	 * @spec openspec/specs/flow-user-task-node/spec.md#scenario-the-wake-carries-the-outcome-bag
 	 */
 	public function testTheWakeCarriesTheOutcomeBagNotAnEmptyPayload(): void {
 		$run = $this->suspendedRun(advance: null);

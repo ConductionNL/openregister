@@ -41,6 +41,7 @@ hash-chained audit trail (`AuditTrailMapper`).
 - **WHEN** a harvest produces an item whose `contentHash` already exists on the case
 - **THEN** the item MUST NOT be appended again
 - **AND** the case's evidence sub-collection MUST contain exactly one item for that `contentHash`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Gdpr\Evidence\EvidenceHarvestServiceTest::testReHarvestDoesNotDuplicate
 
 #### Scenario: A slow or failing source is visible and re-runnable
 - **WHEN** a provider fails or has not yet returned during an async harvest

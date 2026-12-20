@@ -43,6 +43,7 @@ be declared.
 - **WHEN** the admin saves the LLM settings
 - **THEN** OpenRegister SHALL report `llm` as `unconfigured`
 - **AND** the declaration SHALL NOT mark the LLM row as simulated
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Settings\ConnectionsDeclarationTest::testAnUnsetLlmCannotReadSimulated
 
 ### Requirement: The Connections page lists OpenRegister's rows from integriq (REQ-OR-CONN-002)
 

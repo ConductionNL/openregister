@@ -177,6 +177,7 @@ A `TimedJob` SHALL run once per day and refresh every credential whose kind is `
 
 - **WHEN** one credential's refresh throws
 - **THEN** the job records the failure and continues with the remaining credentials
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:BackgroundJob\OAuth2TokenRefreshJobTest::testOneFailingCredentialDoesNotStopTheSweep
 
 #### Scenario: Credentials outside the window are left alone
 

@@ -49,3 +49,4 @@ run SHALL be refused (409).
 - **THEN** the response is 409
 
 live list/show/retry check; the history UI is a separate change
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Flow\FlowRunRetryTest::testANonTerminalRunCannotBeRetried

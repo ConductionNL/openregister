@@ -111,6 +111,9 @@ class FlowTimerSweepTest extends TestCase {
 		self::assertSame(['expiriesFired' => 1, 'rungsFired' => 0, 'taskTimeouts' => 0, 'truncated' => false, 'errors' => 0], $result);
 	}//end testADueTimerBeyondTheBatchSizeIsStillReached()
 
+	/**
+	 * @spec openspec/specs/flow-business-timers/spec.md#scenario-counts-report-work-not-reads
+	 */
 	public function testCountsReportWorkNotReadsAndTruncationIsVisible(): void {
 		foreach (['a', 'b', 'c'] as $name) {
 			$this->seed('exp-' . $name, 'expiry', '2026-08-30 00:00:00');
