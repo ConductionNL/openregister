@@ -206,3 +206,4 @@
 2026-12-20T04:27:49Z dd-3 start
 2026-12-20T04:33:09Z dd-2 end app-thematiq green:yes scenarios:uncovered 170->162 perf:0 sig:0
 - 2026-12-20T04:33:09Z dd-2 run-end 12m reason:context-full (8 verified test batches on thematiq; push done, notes in app-state/thematiq.md) lanes:hub-eboekhouden-connector-1219(waiting refreshed: shillinq#4059 merged, only Ruben's token left),app-thematiq
+2026-12-20T04:34:55Z dd-4 start
