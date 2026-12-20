@@ -2074,3 +2074,4 @@
 2026-12-20T10:12:30Z cx-4 end env-portal-match-1220 C default empty state on branch feature/fix-portal-empty-states (PR next run); A in #4766 merged + #4767 ready
 2026-12-20T10:12:55Z cx-4 end perf-filinq items 0/0 (all in open PRs), waiting file written
 2026-12-20T10:15:01Z cx-8 start
+2026-12-20T10:17:05Z cx-3 end case-publish-to-github-1220 dossiq#10092 publish action; integriq#4934 race fix + notes + docs
