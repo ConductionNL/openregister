@@ -228,6 +228,7 @@ A moved deadline SHALL move the warning moment, and a task warned for its old de
 - **THEN** the engine records `due-soon` on the task
 - **AND** Fatima gets one notification "Due soon" naming the task
 - **AND** a second evaluation an hour later records nothing new
+- @e2e exclude covered by tests/Unit/Service/Task/TaskDueSoonWarningTest.php::testAPreBreachRungRecordsDueSoonAndAnnouncesItAsThatAction and tests/Unit/Service/Task/TaskDueSoonWarningTest.php::testASecondEvaluationForTheSameDeadlineRecordsNothingNew (phpunit)
 
 #### Scenario: A finished task is not warned
 - **GIVEN** a task completed on Wednesday whose deadline is Friday

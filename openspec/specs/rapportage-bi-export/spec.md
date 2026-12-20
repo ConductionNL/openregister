@@ -200,6 +200,7 @@ Reports and aggregation queries MUST be able to span multiple registers and sche
 - **WHEN** they request a cross-register aggregate
 - **THEN** the response MUST only include data from `zaken`
 - **AND** `vertrouwelijk` MUST be silently excluded (no error, no data leakage)
+- @e2e exclude covered by tests/Unit/Search/Service/Aggregation/CrossRegisterReportTest.php::testARegisterTheCallerMayNotReadIsLeftOutSilently (phpunit)
 
 ### Requirement: The system MUST support date range filtering and period-over-period comparison
 All reporting endpoints MUST accept `from` and `to` date parameters for date range filtering. Period comparison reports MUST allow comparing two date ranges side-by-side (e.g., this month vs. last month, Q1 2026 vs. Q1 2025).

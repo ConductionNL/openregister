@@ -287,12 +287,14 @@ render caches SHALL forget unresolved references as well as resolved ones.
 - GIVEN a schema whose extended property carries `$ref: "#/components/schemas/casetype"`, which resolves to no schema
 - WHEN a page of 20 objects is read with that property extended
 - THEN the reference is looked up once for the page, not once per object
+- @e2e exclude covered by tests/Unit/Service/Object/RenderObjectTest.php::testGetSchemaRemembersAMiss (phpunit)
 
 #### Scenario: clearing the caches asks again
 
 - GIVEN a reference remembered as unresolved
 - WHEN the render caches are cleared and the reference is asked for again
 - THEN it is looked up again
+- @e2e exclude covered by tests/Unit/Service/Object/RenderObjectTest.php::testClearCacheForgetsARememberedMiss (phpunit)
 
 ### Requirement: A save builds the object's URI without loading the route table
 
