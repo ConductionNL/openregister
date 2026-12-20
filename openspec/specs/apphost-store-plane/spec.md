@@ -522,6 +522,7 @@ without having made the decision.
 - **AND** a user in `instructors`
 - **WHEN** `canPublish()` is asked
 - **THEN** it MUST answer true
+- @e2e exclude store plane behaviour asserted in unit tests, no screen of its own; asserted by phpunit:AppHost\Store\StoreActionAuthorizerTest::testCanPublishPermitsAMemberOfANamedGroup
 
 #### Scenario: A user outside every named group is refused
 
