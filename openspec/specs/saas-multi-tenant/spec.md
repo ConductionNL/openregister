@@ -28,6 +28,7 @@ single read path used by both the get-current and rotate flows.
   "active" ORDER BY id DESC LIMIT 1`
 - **AND** the service SHALL pass the resulting `encrypted_key` through
   `ICrypto::decrypt()` and return the plaintext
+- @e2e exclude a key-store read with no screen of its own; asserted by phpunit:Service\TenantKeyActiveRowQueryTest::testTheActiveRowIsReadNewestFirstAndDecrypted
 
 #### Scenario: No active key exists for tenant
 
@@ -36,6 +37,7 @@ single read path used by both the get-current and rotate flows.
 - **WHEN** `TenantKeyService::getCurrentTenantKey("org-B")` runs
 - **THEN** the active-row lookup SHALL return `null` and the service
   SHALL bootstrap a fresh key (see Requirement 2)
+- @e2e exclude a key-store read with no screen of its own; asserted by phpunit:Service\TenantKeyServiceTest::testBootstrapCreatesKeyOnFirstCall and Service\TenantKeyServiceTest::testBootstrapInsertsExactlyOneActiveRow
 
 #### Scenario: Multiple active rows exist (defensive)
 
@@ -46,6 +48,7 @@ single read path used by both the get-current and rotate flows.
 - **THEN** the row with the highest `id` SHALL be returned
 - **AND** lower-`id` rows SHALL be ignored for this read (cleanup is
   out of scope for this REQ)
+- @e2e exclude a key-store read with no screen of its own; asserted by phpunit:Service\TenantKeyActiveRowQueryTest::testOfSeveralActiveRowsTheHighestIdIsUsed
 
 ### Requirement: New active keys MUST be stored encrypted with status='active'
 

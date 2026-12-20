@@ -792,6 +792,7 @@ Every create, update and delete of a schema or a register SHALL write one audit 
 - **GIVEN** register `archief-oud` with three schemas
 - **WHEN** a functional administrator deletes it
 - **THEN** a row with action `register.deleted` names its slug, title and version and carries the sha256 of its definition
+- @e2e exclude an audit row written on a delete, no screen of its own; asserted by phpunit:Service\Audit\EntityEditAuditorTest::testARegisterDeleteKeepsOnlyTheHashOfItsDefinition
 
 ### Requirement: An edit audit row never carries a credential or a bulk copy
 
