@@ -7334,6 +7334,8 @@ deptrac:
         - type: directory
           value: 'lib/Search/Service/Aggregation/AggregateChartData[.]php$'
         - type: directory
+          value: 'lib/Search/Service/Aggregation/AggregateHavingFilter[.]php$'
+        - type: directory
           value: 'lib/Search/Service/Aggregation/AggregateReportEnvelope[.]php$'
         - type: directory
           value: 'lib/Search/Service/Aggregation/AggregateReportPeriods[.]php$'
@@ -7415,6 +7417,8 @@ deptrac:
           value: 'lib/Search/Service/Vectorization/VectorEmbeddingsInterface[.]php$'
         - type: directory
           value: 'lib/Search/Service/Vectorization/VectorStoreSearchInterface[.]php$'
+        - type: directory
+          value: 'lib/Search/Service/Vectorization/VectorizationLog[.]php$'
         - type: directory
           value: 'lib/Search/Service/Vectorization/VectorizationRun[.]php$'
         - type: directory

@@ -1941,6 +1941,7 @@ Search/SearchProviderIdentity.php,,Search,,,,,Search
 Search/SearchScopeCatalog.php,,Search,,,,,Search
 Search/Service/ActivityWindow.php,11,Search,Search,Search/Service/ActivityWindow.php,0,,Search
 Search/Service/Aggregation/AggregateChartData.php,167,Search,Search,Search/Service/Aggregation/AggregateChartData.php,0,,Search
+Search/Service/Aggregation/AggregateHavingFilter.php,,Search,,,,,Search
 Search/Service/Aggregation/AggregateReportEnvelope.php,143,Search,Search,Search/Service/Aggregation/AggregateReportEnvelope.php,0,,Search
 Search/Service/Aggregation/AggregateReportPeriods.php,180,Search,Search,Search/Service/Aggregation/AggregateReportPeriods.php,0,,Search
 Search/Service/Aggregation/CrossRegisterReport.php,111,Search,Search,Search/Service/Aggregation/CrossRegisterReport.php,0,,Search
@@ -2019,6 +2020,7 @@ Search/Service/Vectorization/Handlers/VectorStorageHandlerInterface.php,10,Searc
 Search/Service/Vectorization/Strategies/VectorizationStrategyInterface.php,8,Search,Search,Search/Service/Vectorization/Strategies/VectorizationStrategyInterface.php,0,,Search
 Search/Service/Vectorization/VectorEmbeddings.php,454,Search,Search,Search/Service/Vectorization/VectorEmbeddings.php,1,49,Search
 Search/Service/Vectorization/VectorEmbeddingsInterface.php,21,Search,Search,Search/Service/Vectorization/VectorEmbeddingsInterface.php,0,,Search
+Search/Service/Vectorization/VectorizationLog.php,,Search,,,,,Search
 Search/Service/VectorizationService.php,274,Search,Search,Search/Service/VectorizationService.php,0,78,Search
 Search/Service/EmbeddingMaintenanceInterface.php,,Search,,,,,Search
 Search/Service/VectorSearchInterface.php,,Search,,,,,Search
