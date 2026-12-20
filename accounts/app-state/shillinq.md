@@ -270,3 +270,8 @@
 - Left: recurring-invoicing 'Occurrence count ends the profile' (generator still computes nextRunDate on an ended profile: a small code or spec fix), sms 'Validate fallback phone number' (no E.164 validation test), payment 'A run with no blocked line exports as before' (only the checker is tested, not the export).
 - Not yet looked at in n-z: portal-contribution (24), reporting-report-library (13), retainer-billing (12), school-contributions (12), shillinq-product-vendor-to-pipelinq (12), wbso (12), nav-* (21, UI), notification-booking-* (rest), shillinq-delegate-signing (10), platform-properties (9).
 - Setup: bash ~/st/bin/composer-cloud.sh /home/user/shillinq finished in about 2 minutes here.
+
+## 2026-12-20T20:12Z dd-3 (opus), cov-shillinq-a-m
+- shillinq#4072 (feature/cov-shillinq-a-m-1220-dd3 -> feature/test-coverage, non-draft): 19 a-m scenarios linked to existing PHPUnit tests (a-m uncovered 1706 -> 1687). Full PHPUnit (phpunit-unit.xml) 15719 OK.
+- Method: rank the uncovered scenarios against test method names (word overlap, prefer test files whose @spec names the spec), read the Then next to the asserts, and skip scenarios that open cov PRs already annotate. Shillinq gave a high hit rate: many bookkeeping-* tests are named after their scenario. More remain at scores 0.4-0.6 in the bookkeeping-* specs.
+- Composer: `bash ~/st/bin/composer-cloud.sh <checkout>` took ~1 min.
