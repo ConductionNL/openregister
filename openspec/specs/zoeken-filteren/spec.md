@@ -1310,6 +1310,7 @@ condition. PHP callers SHALL pass the same tree through
 - **GIVEN** a user whose organisation scope admits only organisation A
 - **WHEN** the user lists with `_where` = OR(place eq Zuiddrecht, place isnull true)
 - **THEN** only objects of organisation A are returned
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/MagicSearchHandlerConditionGroupScopeTest.php::testTheTreeIsANarrowingConditionBesideTheScope (phpunit)
 
 #### Scenario: the count and a facet agree with the list
 
@@ -1496,6 +1497,7 @@ The system MUST recognise a `searchable: true` boolean on schema string properti
 - **THEN** the `CREATE INDEX ... USING GIN (amount gin_trgm_ops)` attempt MUST be wrapped in a try/catch
 - **AND** a failure MUST be logged as a warning, not thrown
 - **AND** the rest of the table creation/sync MUST complete successfully
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/MagicMapperSearchableIndexTest.php::testSearchableNonStringLogsWarningAndDoesNotAbort (phpunit)
 
 #### Scenario: searchable flag is a portable no-op on MariaDB/SQLite
 - **GIVEN** a schema property has `"searchable": true` and the active platform is MariaDB
@@ -1538,6 +1540,7 @@ naming the property, rather than returning an empty result.
 - **GIVEN** a property whose history is not projected
 - **WHEN** a history predicate names it
 - **THEN** the query is refused naming the property
+- @e2e exclude covered by tests/Unit/Service/Search/HistoryPredicateTest.php::testAnUnprojectedPropertyIsRefusedByName and tests/Unit/Controller/ObjectsControllerSmallUnitsGoldenTest.php::testHistoryRefusalMatchesTheRecording (phpunit)
 
 ### Requirement: The history predicate reads an indexed projection, not the trail (REQ-SHD-002)
 
@@ -1910,6 +1913,7 @@ The Tables page's search SHALL offer a switch to also search inside attached fil
 - **GIVEN** the same record
 - **WHEN** it is listed through a content hit
 - **THEN** the row carries the file name in `@self.matchedFile` and no excerpt of the file
+- @e2e exclude covered by tests/Unit/Service/Object/ContentSearchMatchedFileTest.php::testARowFoundThroughAFileCarriesTheFileNameAndNoText (phpunit)
 
 ## Current Implementation Status
 
