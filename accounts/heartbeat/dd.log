@@ -392,3 +392,5 @@
 - 2026-12-20T10:31:40Z dd-1 run-end 18m reason:context-full lanes:app-filinq
 2026-12-20T10:31:41Z dd-8 end app-thematiq green:yes scenarios:137->104 (thematiq#3647, 27 linked) perf:0 sig:0
 - 2026-12-20T10:31Z dd-8 run-end 28m reason:other: thematiq's remaining 104 rows need a Playwright stack or a product/spec decision (written up in app-state), and the ~17 minutes left were too short to set up another app lane (composer alone took 15 min this run); lanes:app-thematiq
+2026-12-20T10:33:17Z dd-7 end app-portaliq green:yes scenarios:unchanged perf:0 sig:8 units (portaliq#4764 head 0b43cd10)
+- 2026-12-20T10:33:17Z dd-7 run-end 37m reason:other: remaining minutes too few to start the next free lanes (coordinator not yet due, case-publish-to-github-1220 a multi-repo build) lanes:app-portaliq,thematiq-new-menu-1220,app-portaliq
