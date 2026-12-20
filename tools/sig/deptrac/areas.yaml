@@ -3450,8 +3450,6 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rbac/RelationshipGrantDeclaration[.]php$'
         - type: directory
-          value: 'lib/Service/Rbac/RelationshipGrantDeclarationErrors[.]php$'
-        - type: directory
           value: 'lib/Service/Rbac/RemoteGrantObjectReader[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/RemoteSharedObjects[.]php$'
@@ -5138,8 +5136,6 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/GitHubPublishRun[.]php$'
         - type: directory
-          value: 'lib/Controller/Support/GitHubRateLimitAnswer[.]php$'
-        - type: directory
           value: 'lib/Controller/Support/GitHubTokenFailure[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ImportPreviewControllerServices[.]php$'
@@ -6395,8 +6391,6 @@ deptrac:
           value: 'lib/Controller/Support/RelationsPlatform[.]php$'
         - type: directory
           value: 'lib/Controller/Support/RelationsRecords[.]php$'
-        - type: directory
-          value: 'lib/Controller/Support/RelationsTimeline[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ShareLinksControllerServices[.]php$'
         - type: directory
@@ -7847,8 +7841,6 @@ deptrac:
           value: 'lib/Notifications/Service/Notification/NotificationCoalescer[.]php$'
         - type: directory
           value: 'lib/Notifications/Service/Notification/NotificationContentValidator[.]php$'
-        - type: directory
-          value: 'lib/Notifications/Service/Notification/NotificationCreatedFilter[.]php$'
         - type: directory
           value: 'lib/Notifications/Service/Notification/NotificationDeclarationException[.]php$'
         - type: directory

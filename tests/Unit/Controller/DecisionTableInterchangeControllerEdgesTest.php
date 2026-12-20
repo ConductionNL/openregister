@@ -52,7 +52,6 @@ use UnexpectedValueException;
  * @uses   \OCA\OpenRegister\Service\Dmn\Interchange\DmnExport
  * @uses   \OCA\OpenRegister\Service\Dmn\Interchange\DmnImport
  * @uses   \OCA\OpenRegister\Service\Dmn\Interchange\DmnImportColumns
- * @uses   \OCA\OpenRegister\Service\Dmn\Interchange\DmnFeelLiterals
  * @uses   \OCA\OpenRegister\Service\Dmn\Interchange\DmnMappingReport
  * @uses   \OCA\OpenRegister\Service\Dmn\Interchange\DmnRoundTripCopy
  * @uses   \OCA\OpenRegister\Service\Dmn\TableValidationRun

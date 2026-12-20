@@ -30,7 +30,6 @@ use PHPUnit\Framework\TestCase;
  * Set `OR_GOLDEN_WRITE=1` to regenerate the fixture.
  *
  * @covers \OCA\OpenRegister\Notifications\Service\Notification\NotificationTriggerMatcher
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\NotificationCreatedFilter
  * @covers \OCA\OpenRegister\Notifications\Service\Notification\ThresholdOperators
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\FilterValueComparison
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterClause

@@ -193,8 +193,36 @@ final class RelationshipGrantDeclaration {
 	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
 	 */
 	public static function errorsOf(mixed $block): array {
-		return (new RelationshipGrantDeclarationErrors())->of(block: $block);
+		if (is_array($block) === false || array_is_list($block) === true) {
+			return ['the declaration must be an object'];
+		}
+
+		return array_merge(
+			self::typeErrors(value: ($block['types'] ?? null)),
+			self::roleErrors(block: $block),
+			self::fieldErrors(value: ($block['fields'] ?? []))
+		);
 	}//end errorsOf()
+
+	/**
+	 * The faults of the party roles: `actsAs` and, when given, `recordRoles`.
+	 *
+	 * @param array<string, mixed> $block The configured block.
+	 *
+	 * @return array<int, string> The faults.
+	 */
+	private static function roleErrors(array $block): array {
+		$errors = [];
+		if (self::isNonEmptyNameList(value: ($block['actsAs'] ?? null)) === false) {
+			$errors[] = '`actsAs` must be a non-empty list of the party roles through which a user acts for a party';
+		}
+
+		if (array_key_exists('recordRoles', $block) === true && self::isNameList(value: $block['recordRoles']) === false) {
+			$errors[] = '`recordRoles` must be a list of party roles';
+		}
+
+		return $errors;
+	}//end roleErrors()
 
 	/**
 	 * The verbs one relationship type grants; none for an undeclared type.
@@ -228,6 +256,130 @@ final class RelationshipGrantDeclaration {
 
 		return $types;
 	}//end typesGranting()
+
+	/**
+	 * The faults of the type map.
+	 *
+	 * @param mixed $value The `types` value.
+	 *
+	 * @return array<int, string> The faults.
+	 */
+	private static function typeErrors(mixed $value): array {
+		if (self::isNonEmptyMap(value: $value) === false) {
+			return ['`types` must map each relationship type to the verbs it grants'];
+		}
+
+		$errors = [];
+		foreach ($value as $type => $verbs) {
+			$errors = array_merge($errors, self::typeEntryErrors(type: (string)$type, verbs: $verbs));
+		}
+
+		return $errors;
+	}//end typeErrors()
+
+	/**
+	 * The faults of one relationship type and its verbs.
+	 *
+	 * @param string $type  The relationship type.
+	 * @param mixed  $verbs The verbs it grants.
+	 *
+	 * @return array<int, string> The faults.
+	 */
+	private static function typeEntryErrors(string $type, mixed $verbs): array {
+		if (trim($type) === '' || self::isNonEmptyNameList(value: $verbs) === false) {
+			return ['`types.' . $type . '` must be a non-empty list of verbs'];
+		}
+
+		$refused = array_values(array_intersect(self::names(value: $verbs), self::REFUSED_VERBS));
+		if ($refused === []) {
+			return [];
+		}
+
+		return ['`types.' . $type . '` may not include ' . implode(', ', $refused) . ': a relationship is not a route to administration'];
+	}//end typeEntryErrors()
+
+	/**
+	 * The faults of the field map.
+	 *
+	 * @param mixed $value The `fields` value.
+	 *
+	 * @return array<int, string> The faults.
+	 */
+	private static function fieldErrors(mixed $value): array {
+		if ($value !== [] && self::isNonEmptyMap(value: $value) === false) {
+			return ['`fields` must map from, to, type, start and end to property names'];
+		}
+
+		$errors = [];
+		foreach ($value as $end => $property) {
+			$errors = array_merge($errors, self::fieldEntryErrors(end: (string)$end, property: $property));
+		}
+
+		return $errors;
+	}//end fieldErrors()
+
+	/**
+	 * The faults of one field: it must be a known end naming a property.
+	 *
+	 * @param string $end      The end: from, to, type, start or end.
+	 * @param mixed  $property The property it is kept in.
+	 *
+	 * @return array<int, string> The faults.
+	 */
+	private static function fieldEntryErrors(string $end, mixed $property): array {
+		if (array_key_exists($end, self::DEFAULT_FIELDS) === false) {
+			return ['`fields.' . $end . '` is not one of from, to, type, start, end'];
+		}
+
+		if (self::isName(value: $property) === false) {
+			return ['`fields.' . $end . '` must name a property'];
+		}
+
+		return [];
+	}//end fieldEntryErrors()
+
+	/**
+	 * Whether the value is a non-empty map (an array that is not a list).
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool True for a non-empty map.
+	 */
+	private static function isNonEmptyMap(mixed $value): bool {
+		return is_array($value) === true && $value !== [] && array_is_list($value) === false;
+	}//end isNonEmptyMap()
+
+	/**
+	 * Whether the value is a non-empty list of non-blank strings.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool True for a non-empty name list.
+	 */
+	private static function isNonEmptyNameList(mixed $value): bool {
+		return $value !== [] && self::isNameList(value: $value) === true;
+	}//end isNonEmptyNameList()
+
+	/**
+	 * Whether the value is a list of non-blank strings.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool True for a list whose every item is a non-blank string.
+	 */
+	private static function isNameList(mixed $value): bool {
+		if (is_array($value) === false || array_is_list($value) === false) {
+			return false;
+		}
+
+		foreach ($value as $item) {
+			if (self::isName(value: $item) === false) {
+				return false;
+			}
+		}
+
+		return true;
+	}//end isNameList()
 
 	/**
 	 * Whether the value is a non-blank string.

@@ -34,7 +34,6 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Confidentiality\ConfidentialityAnnotationValidator
  * @uses \OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration
  * @uses \OCA\OpenRegister\Service\Rbac\RelationshipGrantDeclaration
- * @uses   \OCA\OpenRegister\Service\Rbac\RelationshipGrantDeclarationErrors
  * @uses \OCA\OpenRegister\Db\SchemaMapper\AnnotationFaults
  * @uses \OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators
  * @uses \OCA\OpenRegister\Service\Rbac\HierarchyAnnotationValidator

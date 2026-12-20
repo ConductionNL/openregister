@@ -30,7 +30,6 @@ use PHPUnit\Framework\TestCase;
  *   it with the scheduled evaluator (before #12241 task 2.3 they matched nothing).
  *
  * @covers \OCA\OpenRegister\Notifications\Service\Notification\NotificationTriggerMatcher
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\NotificationCreatedFilter
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\FilterValueComparison
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterClause
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterDates

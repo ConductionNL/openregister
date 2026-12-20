@@ -26,7 +26,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Notifications\Service\Notification\NotificationTriggerMatcher
- * @uses   \OCA\OpenRegister\Notifications\Service\Notification\NotificationCreatedFilter
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\FilterValueComparison
  */
 final class NotificationTriggerMatcherTypeAwareTest extends TestCase {

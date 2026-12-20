@@ -74,7 +74,6 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Rbac\PartyRelationshipSources
  * @uses \OCA\OpenRegister\Service\Rbac\RelationshipGrantAsk
  * @covers \OCA\OpenRegister\Service\Rbac\RelationshipGrantDeclaration
- * @uses   \OCA\OpenRegister\Service\Rbac\RelationshipGrantDeclarationErrors
  * @covers \OCA\OpenRegister\Service\Rbac\ProvenanceResolver
  * @covers \OCA\OpenRegister\Service\SearchedPartyRelationshipRecords
  * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext

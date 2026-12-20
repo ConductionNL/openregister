@@ -49,7 +49,6 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Controller\RelationsController
- * @uses   \OCA\OpenRegister\Controller\Support\RelationsTimeline
  * @uses \OCA\OpenRegister\Controller\Support\RelationTypeLookup
  * @uses \OCA\OpenRegister\Controller\Support\RelationsCollaboration
  * @uses \OCA\OpenRegister\Controller\Support\RelationsControllerServices

@@ -68,7 +68,6 @@ use Psr\Log\NullLogger;
 #[UsesClass(NoteTriggerContext::class)]
 #[UsesClass(ReadableRecipients::class)]
 #[UsesClass(NotificationTriggerMatcher::class)]
-#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationCreatedFilter::class)]
 #[UsesClass(NotificationRecipientResolver::class)]
 #[UsesClass(NotificationTemplating::class)]
 #[UsesClass(NcNotificationSender::class)]
