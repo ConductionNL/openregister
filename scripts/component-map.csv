@@ -366,6 +366,7 @@ Controller/ObjectReadStateController.php,124,Controller,Service,Service/Controll
 Controller/ObjectRelationsController.php,542,Controller,Service,Service/Controller/ObjectRelationsController.php,0,,Core
 Controller/ObjectShareLinkController.php,137,Controller,Integrations,Integrations/Controller/ObjectShareLinkController.php,0,,Integrations
 Controller/ObjectSharingController.php,205,Controller,Access,Access/Controller/ObjectSharingController.php,0,,Core
+Controller/Support/ShareGrantCeiling.php,,Controller,,,,,Core
 Controller/ObjectStateController.php,121,Controller,Service,Service/Controller/ObjectStateController.php,0,,Core
 Controller/ObjectExportController.php,,Controller,,,,,Configuration
 Controller/Support/FormerSlugSignal.php,,Controller,,,,,Core

@@ -750,6 +750,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/SetupStatusReader[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/ShareGrantCeiling[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/ShellAppReads[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ShellBootReads[.]php$'

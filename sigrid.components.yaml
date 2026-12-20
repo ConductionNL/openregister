@@ -381,6 +381,7 @@ components:
       - ".*/lib/Controller/Support/SettingsStore[.]php"
       - ".*/lib/Controller/Support/SetupControllerServices[.]php"
       - ".*/lib/Controller/Support/SetupStatusReader[.]php"
+      - ".*/lib/Controller/Support/ShareGrantCeiling[.]php"
       - ".*/lib/Controller/Support/ShellAppReads[.]php"
       - ".*/lib/Controller/Support/ShellBootReads[.]php"
       - ".*/lib/Controller/Support/ShellUserReads[.]php"
