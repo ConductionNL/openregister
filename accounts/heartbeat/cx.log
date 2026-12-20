@@ -2116,3 +2116,5 @@
 2026-12-20T11:16:22Z cx-4 end app-decidiq green:yes scenarios:uncovered 1202->1186 perf:0 sig:11 units
 2026-12-20T11:16:18Z cx-8 end perf-stackiq items 0/1 (waits on #2870)
 2026-12-20T11:16:42Z cx-4 start app-larpinq
+2026-12-20T11:17:45Z cx-4 end app-larpinq green:yes (promotion #1408 waits on #1403) scenarios:- perf:0 sig:0
+- 2026-12-20T11:17:45Z cx-4 run-end 30m reason:context-full lanes:perf-learniq(waiting),app-decidiq,app-larpinq
