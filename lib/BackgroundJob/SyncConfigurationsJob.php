@@ -81,10 +81,10 @@ class SyncConfigurationsJob extends TimedJob {
 	/**
 	 * Constructor
 	 *
-	 * @param ITimeFactory           $time          Time factory for job scheduling
-	 * @param ConfigurationRecords   $records       Configuration mapper and the service that imports them
+	 * @param ITimeFactory               $time          Time factory for job scheduling
+	 * @param ConfigurationRecords       $records       Configuration mapper and the service that imports them
 	 * @param ConfigurationSourceFetcher $sourceFetcher Fetches a configuration from its remote source
-	 * @param LoggerInterface        $logger        Logger
+	 * @param LoggerInterface            $logger        Logger
 	 *
 	 * @spec openspec/specs/faceting-configuration/spec.md
 	 */
