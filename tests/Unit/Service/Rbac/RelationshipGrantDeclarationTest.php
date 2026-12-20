@@ -35,6 +35,7 @@ use Psr\Log\NullLogger;
  * The declaration, the relationship record's period and the save-time refusal.
  *
  * @covers \OCA\OpenRegister\Service\Rbac\RelationshipGrantDeclaration
+ * @covers \OCA\OpenRegister\Service\Rbac\RelationshipGrantFieldErrors
  * @covers \OCA\OpenRegister\Service\Rbac\PartyRelationship
  * @covers \OCA\OpenRegister\Db\SchemaMapper\AccessDeclarationChecks
  * @uses   \OCA\OpenRegister\Db\Schema

@@ -200,7 +200,7 @@ final class RelationshipGrantDeclaration {
 		return array_merge(
 			self::typeErrors(value: ($block['types'] ?? null)),
 			self::roleErrors(block: $block),
-			self::fieldErrors(value: ($block['fields'] ?? []))
+			(new RelationshipGrantFieldErrors())->of(value: ($block['fields'] ?? []))
 		);
 	}//end errorsOf()
 
@@ -297,46 +297,6 @@ final class RelationshipGrantDeclaration {
 
 		return ['`types.' . $type . '` may not include ' . implode(', ', $refused) . ': a relationship is not a route to administration'];
 	}//end typeEntryErrors()
-
-	/**
-	 * The faults of the field map.
-	 *
-	 * @param mixed $value The `fields` value.
-	 *
-	 * @return array<int, string> The faults.
-	 */
-	private static function fieldErrors(mixed $value): array {
-		if ($value !== [] && self::isNonEmptyMap(value: $value) === false) {
-			return ['`fields` must map from, to, type, start and end to property names'];
-		}
-
-		$errors = [];
-		foreach ($value as $end => $property) {
-			$errors = array_merge($errors, self::fieldEntryErrors(end: (string)$end, property: $property));
-		}
-
-		return $errors;
-	}//end fieldErrors()
-
-	/**
-	 * The faults of one field: it must be a known end naming a property.
-	 *
-	 * @param string $end      The end: from, to, type, start or end.
-	 * @param mixed  $property The property it is kept in.
-	 *
-	 * @return array<int, string> The faults.
-	 */
-	private static function fieldEntryErrors(string $end, mixed $property): array {
-		if (array_key_exists($end, self::DEFAULT_FIELDS) === false) {
-			return ['`fields.' . $end . '` is not one of from, to, type, start, end'];
-		}
-
-		if (self::isName(value: $property) === false) {
-			return ['`fields.' . $end . '` must name a property'];
-		}
-
-		return [];
-	}//end fieldEntryErrors()
 
 	/**
 	 * Whether the value is a non-empty map (an array that is not a list).

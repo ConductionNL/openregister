@@ -1755,6 +1755,7 @@ components:
       - ".*/lib/Service/Rbac/RecordVerbsInterface[.]php"
       - ".*/lib/Service/Rbac/RelationshipGrantAsk[.]php"
       - ".*/lib/Service/Rbac/RelationshipGrantDeclaration[.]php"
+      - ".*/lib/Service/Rbac/RelationshipGrantFieldErrors[.]php"
       - ".*/lib/Service/Rbac/RemoteGrantObjectReader[.]php"
       - ".*/lib/Service/Rbac/RemoteSharedObjects[.]php"
       - ".*/lib/Service/Rbac/ReportedPlace[.]php"
