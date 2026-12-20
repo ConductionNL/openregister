@@ -43,6 +43,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Service\Credential\DeclaredProviderLoader
  * @covers \OCA\OpenRegister\Service\Credential\DeclaredProviderApprovals
  * @uses   \OCA\OpenRegister\Service\Credential\DeclarationValidator
+ * @uses   \OCA\OpenRegister\Service\Credential\CredentialAccessChecks
  * @uses   \OCA\OpenRegister\Service\Credential\ProviderCatalogue
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults

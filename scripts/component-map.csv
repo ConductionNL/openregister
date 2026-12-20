@@ -2379,6 +2379,7 @@ Service/Credential/OutsideCustody.php,139,Service,Integrations,Integrations/Serv
 Service/Credential/OutsideVaultConnection.php,35,Service,Integrations,Integrations/Service/Credential/OutsideVaultConnection.php,0,,Integrations
 Service/Credential/OutsideVaultReader.php,87,Service,Integrations,Integrations/Service/Credential/OutsideVaultReader.php,0,,Integrations
 Service/Credential/DeclarationValidator.php,212,Service,Integrations,Integrations/Service/Credential/DeclarationValidator.php,0,,Integrations
+Service/Credential/CredentialAccessChecks.php,,Service,Integrations,Integrations/Service/Credential/CredentialAccessChecks.php,0,,Integrations
 Service/Credential/DeclaredProviderApprovals.php,47,Service,Integrations,Integrations/Service/Credential/DeclaredProviderApprovals.php,0,,Integrations
 Service/Credential/DeclaredProviderDecisionRefused.php,12,Service,Integrations,Integrations/Service/Credential/DeclaredProviderDecisionRefused.php,0,,Integrations
 Service/Credential/DeclaredProviderDecisions.php,102,Service,Integrations,Integrations/Service/Credential/DeclaredProviderDecisions.php,0,,Integrations
