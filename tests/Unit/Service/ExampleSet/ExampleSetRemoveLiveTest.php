@@ -28,6 +28,7 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogue;
 /**
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemover
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetFiles
+ * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetFileDeclarations
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppConfig
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogue
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetChanges

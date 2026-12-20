@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(RelationshipGrantDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RelationshipGrantDeclarationErrors::class)]
 final class RelationshipGrantDeclarationFaultsTest extends TestCase {
 
 	/**

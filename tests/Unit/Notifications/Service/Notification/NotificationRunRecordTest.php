@@ -80,6 +80,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Notifications\Service\Notification\NotificationEvent
  * @uses   \OCA\OpenRegister\Notifications\Service\Notification\NotificationTemplating
  * @uses   \OCA\OpenRegister\Notifications\Service\Notification\NotificationTriggerMatcher
+ * @uses   \OCA\OpenRegister\Notifications\Service\Notification\NotificationCreatedFilter
  * @uses   \OCA\OpenRegister\Notifications\Service\Notification\ObjectDetailLinks
  * @uses   \OCA\OpenRegister\Notifications\Service\Notification\PlaceholderValues
  * @uses   \OCA\OpenRegister\Notifications\Service\Notification\RecipientDelivery
