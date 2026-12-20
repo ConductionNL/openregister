@@ -499,3 +499,7 @@ launchpad-live-errors-1220	1	app-lanes/prompts/launchpad-live-errors-1220.md	LAN
 integriq-github-app-connection-1220	1	app-lanes/prompts/integriq-github-app-connection-1220.md	LANE=integriq-github-app-connection-1220 REPO=integriq	opus
 keepiq-passwork-json-import-1220	1	app-lanes/prompts/keepiq-passwork-json-import-1220.md	LANE=keepiq-passwork-json-import-1220 REPO=keepiq	opus
 jira-worklogs-bulk-approve-1220	1	app-lanes/prompts/jira-worklogs-bulk-approve-1220.md	LANE=jira-worklogs-bulk-approve-1220 REPO=jira-migration	opus
+launchpad-admin-template-view-1220	1	app-lanes/prompts/launchpad-admin-template-view-1220.md	LANE=launchpad-admin-template-view-1220 REPO=launchpad	opus
+launchpad-conduction-dashboards-split-1220	1	app-lanes/prompts/launchpad-conduction-dashboards-split-1220.md	LANE=launchpad-conduction-dashboards-split-1220 REPO=launchpad	opus
+case-publish-to-github-1220	1	app-lanes/prompts/case-publish-to-github-1220.md	LANE=case-publish-to-github-1220 REPO=integriq	opus
+jira-strippenkaart-shillinq-1220	1	app-lanes/prompts/jira-strippenkaart-shillinq-1220.md	LANE=jira-strippenkaart-shillinq-1220 REPO=jira-migration	opus
