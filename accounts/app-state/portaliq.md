@@ -273,3 +273,8 @@
 - READY #4779 (feature/fix-portal-team-card): nlOwnPeople keeps heading/note and shows prop `empty` when the record names nobody; label/note/empty go through mijnTranslator, English in mijn-conduction portal.texts.en.
 - TRAP: PortalNoteWidget::LENGTH keeps a plain widget prop to 80 chars; a longer prop is cut and then no longer matches its portal.texts key.
 - TRAP: composer install --prefer-source for portaliq takes >8 min in the sandbox; budget for it or skip PHPUnit when only site JSON/Vue changed.
+
+## 2026-12-20T12:53:50Z dd-4 (env-portal-match-1220)
+- READY #4780 (feature/fix-site-schema-required): (1) tests/site-schema-valid.spec.mjs (check:site-schema-valid, in check:specs) validates every shipped site object with ajv, required included, built as ExampleSiteInstaller::owned() writes it; all 6 sites pass, so the cloud refusal on blockLayout 'collection' came from a KEPT (edited/unrecorded) portal object, not the site files. (3) replaceRoute keeps the bare address for own-area moves on a closed/startsInOwnArea portal (namesNoRoute + keepsStartAddress); closed-portal spec scenario now expects '/'.
+- TRAP: prettier --write on an existing tests/*.mjs reformats the whole file (the repo's format script covers only js/ts/vue/css/scss); format only new files, or revert churn.
+- Left: item (2) reload applying portal-level settings to an edited portal object (design call); not rendered in a browser.

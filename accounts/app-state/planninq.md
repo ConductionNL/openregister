@@ -128,3 +128,6 @@ Not started.
 
 ## 2026-12-20T09:28:09Z cx-5 (opus), short check
 - Same state: #1692 #1694 #1696-#1700 #1702 clean non-draft, #1693 draft, #1701 blocked until #1702 merges. Nothing conflicting. Wrote accounts/waiting/app-planninq so the next workers skip it for 2h unless something merges.
+
+## 2026-12-20T12:46:21Z cx-3 (opus), short check
+- Unchanged: #1692 #1694 #1696-#1700 #1702 open non-draft into feature/* branches, #1701 promotion open, #1693 draft. Nothing merged in 7h: PRs into feature/* are not merged by the main-only merge routines and workers may not merge (TOP RULE 3). Queued for the coordinator.
