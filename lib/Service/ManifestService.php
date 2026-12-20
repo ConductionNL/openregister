@@ -38,7 +38,6 @@ namespace OCA\OpenRegister\Service;
 use DateTimeInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ExpressionEvaluatorInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Kernel\Contracts\Processes\ExpressionEvaluationFailureInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
@@ -110,6 +109,13 @@ class ManifestService implements ManifestServiceInterface {
 	private readonly SchemaMapperInterface $schemaMapper;
 
 	/**
+	 * Evaluates the profile schema's calculations.
+	 *
+	 * @var ManifestCalculations
+	 */
+	private readonly ManifestCalculations $calculations;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ManifestSources $sources OR object retrieval service and schema lookup by slug.
@@ -121,12 +127,13 @@ class ManifestService implements ManifestServiceInterface {
 	 */
 	public function __construct(
 		ManifestSources $sources,
-		private readonly ExpressionEvaluatorInterface $evaluator,
+		ExpressionEvaluatorInterface $evaluator,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
 	) {
 		$this->objectService = $sources->objectService;
 		$this->schemaMapper = $sources->schemaMapper;
+		$this->calculations = new ManifestCalculations(evaluator: $evaluator, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -331,7 +338,7 @@ class ManifestService implements ManifestServiceInterface {
 		}
 
 		$data['@self'] = $this->buildSelfMeta(profile: $found->profile);
-		return $this->applyCalculations(run: new CalculationRun(userId: $found->userId, data: $data, calcs: $calcs), context: $context);
+		return $this->calculations->apply(run: new CalculationRun(userId: $found->userId, data: $data, calcs: $calcs), context: $context);
 	}//end buildUserContext()
 
 	/**
@@ -387,52 +394,6 @@ class ManifestService implements ManifestServiceInterface {
 
 		return $moment->format(DateTimeInterface::ATOM);
 	}//end atom()
-
-	/**
-	 * Evaluate the calculations from the schema and merge the non-materialised
-	 * results into $context.
-	 *
-	 * @param CalculationRun       $run     The user, evaluation data including `@self`, and calculation spec map.
-	 * @param array<string, mixed> $context Base context (already contains filtered profile fields).
-	 *
-	 * @return array<string, mixed> Enriched context.
-	 */
-	private function applyCalculations(CalculationRun $run, array $context): array {
-		foreach ($run->calcs as $name => $spec) {
-			if (is_array($spec) === false) {
-				continue;
-			}
-
-			$outcome = $this->evaluateCalculation(run: $run, name: (string) $name);
-			// Only inject non-materialised computations here; materialised ones
-			// are already stored in the profile payload and surfaced via $context.
-			if ($outcome['ok'] === true && ($spec['materialise'] ?? false) !== true) {
-				$context[(string) $name] = $this->serialise(value: $outcome['value']);
-			}
-		}
-
-		return $context;
-	}//end applyCalculations()
-
-	/**
-	 * Evaluate one calculation; a failing expression is logged and reported as not ok.
-	 *
-	 * @param CalculationRun $run  The user, evaluation data and calculation spec map.
-	 * @param string         $name The calculation name.
-	 *
-	 * @return array{ok: bool, value: mixed} Whether it evaluated, and its raw value.
-	 */
-	private function evaluateCalculation(CalculationRun $run, string $name): array {
-		try {
-			return ['ok' => true, 'value' => $this->evaluator->evaluate($run->data, ($run->calcs[$name]['expression'] ?? null))];
-		} catch (ExpressionEvaluationFailureInterface $e) {
-			$this->logger->warning(
-				message: sprintf('[ManifestService] Calculation "%s" failed for user "%s": %s', $name, $run->userId, $e->getMessage()),
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-			return ['ok' => false, 'value' => null];
-		}
-	}//end evaluateCalculation()
 
 	/**
 	 * Read `x-openregister-calculations` from the schema identified by slug.
@@ -540,19 +501,4 @@ class ManifestService implements ManifestServiceInterface {
 
 		return ($schemas[0]->getConfiguration() ?? []);
 	}//end schemaConfiguration()
-
-	/**
-	 * Serialise a calculation result into a JSON-friendly value.
-	 *
-	 * @param mixed $value Raw evaluator output.
-	 *
-	 * @return mixed JSON-safe representation.
-	 */
-	private function serialise(mixed $value): mixed {
-		if ($value instanceof DateTimeInterface) {
-			return $this->atom(moment: $value);
-		}
-
-		return $value;
-	}//end serialise()
 }//end class

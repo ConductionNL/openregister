@@ -6288,3 +6288,4 @@ Service/Audit/WriteOnlyChangeStripper.php,,Service,,,,,Compliance
 Service/Flow/Nodes/McpToolStepConfig.php,,Service,,,,,Processes
 Service/Import/NocoDbCellValue.php,,Service,,,,,Configuration
 Service/Quality/QualityAuditDefinition.php,,Service,,,,,Compliance
+Service/ManifestCalculations.php,,Service,,,,,Configuration
