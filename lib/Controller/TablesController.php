@@ -23,12 +23,8 @@ namespace OCA\OpenRegister\Controller;
 use Exception;
 use OCA\OpenRegister\Controller\Support\TablesControllerServices;
 use OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\Register;
-use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\RegisterScopedSchemaResolverInterface;
-use OCA\OpenRegister\Service\RegisterScopedSchemaResolvers;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\JSONResponse;
@@ -60,32 +56,11 @@ class TablesController extends Controller {
 	];
 
 	/**
-	 * The shared register-scoped schema resolver.
+	 * The tables API's mappers, read through the bundle.
 	 *
-	 * Built here rather than injected: it is a stateless collaborator over the
-	 * `RegisterMapper` + `SchemaMapper` this class already holds, so constructing
-	 * it directly keeps every existing unit test — all of which mock those two
-	 * mappers — exercising the REAL resolution path instead of a mock of the very
-	 * thing under test.
-	 *
-	 * @var RegisterScopedSchemaResolverInterface
+	 * @var TablesControllerServices
 	 */
-	private readonly RegisterScopedSchemaResolverInterface $scopedSchemaResolver;
-
-
-	/**
-	 * Magic mapper for table operations
-	 *
-	 * @var MagicMapperInterface
-	 */
-	private readonly MagicMapperInterface $magicMapper;
-
-	/**
-	 * Register mapper
-	 *
-	 * @var RegisterMapperInterface
-	 */
-	private readonly RegisterMapperInterface $registerMapper;
+	private readonly TablesControllerServices $services;
 
 	/**
 	 * Constructor
@@ -106,12 +81,7 @@ class TablesController extends Controller {
 		private readonly IGroupManager $groupManager,
 	) {
 		parent::__construct(appName: $appName, request: $request);
-		$this->magicMapper = $services->magicMapper;
-		$this->registerMapper = $services->registerMapper;
-		$this->scopedSchemaResolver = RegisterScopedSchemaResolvers::over(
-			registerMapper: $services->registerMapper,
-			schemaMapper: $services->schemaMapper
-		);
+		$this->services = $services;
 	}//end __construct()
 
 	/**
@@ -177,10 +147,10 @@ class TablesController extends Controller {
 	 */
 	private function registerOf(int|string $registerId): Register {
 		if (is_numeric($registerId) === true) {
-			return $this->registerMapper->find((int)$registerId);
+			return $this->services->registerMapper->find((int)$registerId);
 		}
 
-		return $this->registerMapper->find($registerId);
+		return $this->services->registerMapper->find($registerId);
 	}//end registerOf()
 
 	/**
@@ -196,7 +166,7 @@ class TablesController extends Controller {
 	 */
 	private function syncWithin(Register $register, int|string $schemaId): JSONResponse {
 		try {
-			$schema = $this->scopedSchemaResolver->resolveSchemaWithin(register: $register, schemaRef: $schemaId);
+			$schema = $this->services->scopedSchemaResolver()->resolveSchemaWithin(register: $register, schemaRef: $schemaId);
 		} catch (\Throwable $e) {
 			return new JSONResponse(['error' => $e->getMessage()], 404);
 		}
@@ -217,7 +187,7 @@ class TablesController extends Controller {
 	 * @return array The sync result
 	 */
 	private function syncTable(Register $register, Schema $tableSchema): array {
-		$result = $this->magicMapper->syncTableForRegisterSchema(register: $register, schema: $tableSchema);
+		$result = $this->services->magicMapper->syncTableForRegisterSchema(register: $register, schema: $tableSchema);
 		$this->logger->info(
 			message: '[TablesController] Magic table sync completed',
 			context: ['file' => __FILE__, 'line' => __LINE__, 'registerId' => $register->getId(), 'schemaId' => $tableSchema->getId(), 'result' => $result]
@@ -296,7 +266,7 @@ class TablesController extends Controller {
 
 		try {
 			$outcomes = [];
-			foreach ($this->registerMapper->findAll() as $register) {
+			foreach ($this->services->registerMapper->findAll() as $register) {
 				$outcomes = array_merge($outcomes, $this->syncRegister(register: $register));
 			}
 
@@ -342,8 +312,8 @@ class TablesController extends Controller {
 		}
 
 		try {
-			$schema = $this->scopedSchemaResolver->resolveSchemaWithin(register: $register, schemaRef: $schemaId);
-			$this->magicMapper->syncTableForRegisterSchema(register: $register, schema: $schema);
+			$schema = $this->services->scopedSchemaResolver()->resolveSchemaWithin(register: $register, schemaRef: $schemaId);
+			$this->services->magicMapper->syncTableForRegisterSchema(register: $register, schema: $schema);
 			return ['register' => $register->getId(), 'schema' => $schema->getId(), 'status' => 'success'];
 		} catch (Exception $e) {
 			return ['register' => $register->getId(), 'schema' => $schemaId, 'error' => $e->getMessage()];

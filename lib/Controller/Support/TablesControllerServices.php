@@ -25,6 +25,8 @@ namespace OCA\OpenRegister\Controller\Support;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Service\RegisterScopedSchemaResolverInterface;
+use OCA\OpenRegister\Service\RegisterScopedSchemaResolvers;
 
 /**
  * The services of the tables API.
@@ -47,4 +49,15 @@ final class TablesControllerServices {
 		public readonly SchemaMapperInterface $schemaMapper,
 	) {
 	}//end __construct()
+
+	/**
+	 * The resolver of a schema reference within one register, over the bundled mappers.
+	 *
+	 * @return RegisterScopedSchemaResolverInterface The resolver.
+	 *
+	 * @spec openspec/specs/register-scoped-slug-resolution/spec.md
+	 */
+	public function scopedSchemaResolver(): RegisterScopedSchemaResolverInterface {
+		return RegisterScopedSchemaResolvers::over(registerMapper: $this->registerMapper, schemaMapper: $this->schemaMapper);
+	}//end scopedSchemaResolver()
 }//end class
