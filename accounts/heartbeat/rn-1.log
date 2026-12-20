@@ -39,3 +39,5 @@
 2026-12-19T21:34:26Z rn-1 end app-launchpad green:yes scenarios:328->327 perf:0 sig:0
 - 2026-12-19T21:34:26Z rn-1 run-end 20m reason:other: short low-effort pass, one scenario linked, stopped early lanes:app-launchpad
 2026-12-20T00:32:55Z rn-1 start
+2026-12-20T01:08:24Z rn-1 end app-thematiq green:yes scenarios:325->279 perf:0 sig:0
+- 2026-12-20T01:08:24Z rn-1 run-end 35m reason:other: one app lane worked through, 35m of the 45 used because the remaining thematiq scenarios are spec disagreements or browser-only (listed in accounts/app-state/thematiq.md); the next app lane was not started lanes:app-thematiq (thematiq-css-consolidation set to waiting)
