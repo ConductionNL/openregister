@@ -1997,3 +1997,5 @@
 2026-12-20T20:40:56Z cc-8 end github-app-cloud-fixes-1220 integriq#4953 C/D/E, MERGE ON LOCAL GREEN queued
 2026-12-20T20:42:15Z cc-8 end env-portal-match-1220 handoff only (context)
 2026-12-20T20:42:15Z cc-8 run-end 20m reason:context-full
+2026-12-20T20:52:18Z cc-7 end app-thematiq green:yes scenarios:unchanged perf:0 sig:75
+- 2026-12-20T20:52:18Z cc-7 run-end 36m reason:other: app-thematiq goal 4 batches done (75 units); remaining thematiq units need a design step (3-param value objects or a class split for phpmd headroom), and every other lane I checked was leased, waiting on merges/Ruben, or recently run lanes:app-thematiq
