@@ -1,1 +1,1 @@
-2026-12-20T04:15:45Z rn-7 re-checked: 4 open items all wait on owner/library decisions (#3154 gate-123 call, nextcloud-vue#3158 self-fetch, dialogs aliases fleet call); nothing buildable
+2026-12-20T06:33:45Z cx-2 waiting: 4 open items, all on #3804 merge or owner/fleet decisions; READY #3804 queued

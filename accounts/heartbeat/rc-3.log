@@ -770,3 +770,5 @@
 - 2026-12-20T05:13:11Z rc-3 run-end 37m reason:other: pipelinq goal 4 batch pushed and verified; remaining units are PHP (needs composer-local route) or lower value, stopped short of 45m lanes:app-pipelinq
 2026-12-20T05:41:02Z rc-3 start
 2026-12-20T05:41:02Z rc-3 budget-stop ?/89 (coordinating reserve, week>=85)
+2026-12-20T06:41:21Z rc-3 start
+2026-12-20T06:41:21Z rc-3 budget-stop ?/89 (coordinating reserve, week>=85; week can only rise before Dec 24 reset)

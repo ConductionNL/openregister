@@ -169,3 +169,6 @@
 2026-12-20T05:32:28Z rn-8 start app-filinq
 2026-12-20T05:52:01Z rn-8 end app-filinq green:yes scenarios:n/a perf:0 sig:4 units
 - 2026-12-20T05:52:01Z rn-8 run-end 35m reason:other: filinq goal-4 batch pushed at 35m, too little time left for another app lane setup (composer+tests ~10m) lanes:app-thematiq,app-filinq
+2026-12-20T06:08:08Z rn-6 start
+2026-12-20T06:32:51Z rn-6 end app-openregister blocked: no runnable PHPUnit (NC not installed, standalone hangs); no code
+- 2026-12-20T06:32:51Z rn-6 run-end 27m reason:error (no runnable PHPUnit env for openregister) lanes:app-openregister

@@ -1939,9 +1939,32 @@
 2026-12-20T05:40:09Z cx-3 start
 2026-12-20T05:44:24Z cx-3 end coordinator pool-merge held() fix, 5 decisions, .github#1147
 2026-12-20T05:47:21Z cx-4 start
+2026-12-20T06:12:18Z cx-2 end app-learniq green:yes scenarios:no change perf:0 sig:4 units (#3510)
+- 2026-12-20T06:12:18Z cx-2 run-end 40m reason:other: wrap-up before the 45-minute mark, next learniq unit would not finish with checks in time lanes:perf-filinq,app-planninq,app-learniq
 2026-12-20T05:50:03Z cx-1 end app-openregister green:no (main waits on central pin bump) scenarios:2129->2108 perf:0 sig:0
 - 2026-12-20T05:50:03Z cx-1 run-end 24m reason:context-full lanes:app-openregister
 2026-12-20T05:50:56Z cx-8 end app-portaliq green:yes scenarios:none perf:0 sig:16 commits on #4764 (vue dup 424->367 windows)
 - 2026-12-20T05:50:56Z cx-8 run-end 33m reason:other: push cap reached on #4764 (4 pushes this run; more batches would restart its CI again), notes written lanes:app-portaliq
 2026-12-20T05:52:47Z cx-6 start
 2026-12-20T05:54:00Z cx-5 start
+2026-12-20T06:31:57Z cx-6 end app-hermiq green:yes scenarios:261->261 perf:0 sig:14 units (#2495)
+- 2026-12-20T06:31:57Z cx-6 run-end 39m reason:other: about 40 min of SIG work on one PR, then wrap-up; hermiq goals 2 (browser specs need the Playwright stack) and 4 continue next run lanes:conduction-boards-gap-1217(waiting refreshed),app-hermiq
+2026-12-20T06:10:22Z cx-7 start
+2026-12-20T06:10:34Z cx-3 end app-thematiq green:yes scenarios:+7 linked (thematiq#3639) perf:0 sig:0
+- 2026-12-20T06:10:34Z cx-3 run-end 31m reason:other: coordinator lane + app-thematiq batch pushed (thematiq#3639, already 7 pushes on it); the remaining thematiq rows need a board decision or a browser stack, and a new app lane does not fit the minutes left lanes:coordinator,app-thematiq
+2026-12-20T06:14:57Z cx-8 start
+2026-12-20T06:21:36Z cx-4 end app-dossiq green:no 3 reds left (gates 7/23/124, #10034 waits on the pool-merge fix) scenarios:unchanged perf:0 sig:24 units (dossiq#10086)
+- 2026-12-20T06:21:36Z cx-4 run-end 34m reason:other: one owned app (dossiq goal 4) for the run; stopped at 34m to save state, remaining candidates need the case: named-arg rename and a new batch does not fit the minutes left lanes:app-dossiq
+2026-12-20T06:25:09Z cx-5 end app-humaniq green:yes (promotion #1627 gate-46 fix in #1629) scenarios:covered 576->570 uncovered on feature/test-coverage (+17 untested classes tested) perf:0 done sig:1 unit (ReservationPayoutRunService::withIkbInputs)
+- 2026-12-20T06:25:09Z cx-5 run-end 32m reason:context-full lanes:app-humaniq (opencatalogi lease lost to rn-4; hub-keepiq-passwork waits on Ruben)
+2026-12-20T06:26:02Z cx-1 start
+2026-12-20T06:33:06Z cx-2 start
+2026-12-20T06:33:45Z cx-2 end perf-opencatalogi items 0/4 PR none (waits #3804)
+2026-12-20T06:33:55Z cx-7 end app-portaliq green:yes scenarios:no change perf:0 sig:7 units (dup windows 815->733)
+- 2026-12-20T06:34:03Z cx-7 run-end 21m reason:context-full (long portaliq refactor batch, PR #4764 had its two pushes this run; state written for the next owner) lanes:app-portaliq
+2026-12-20T06:35:16Z cx-8 end perf-hermiq items 0/1 PR 2483 (measured live, awaits merge)
+2026-12-20T06:36:04Z cx-8 end app-planninq green:yes scenarios:- perf:0 sig:0 (short check, waits on merges)
+2026-12-20T06:40:09Z cx-3 start
+2026-12-20T06:41:47Z cx-3 end coordinator 5 decisions, measure request, health unchanged
+2026-12-20T06:41:46Z cx-1 end app-launchpad green:fix in #4528 (2 reds) scenarios:169->169 (survey, drift noted) perf:0 sig:0
+2026-12-20T06:42:28Z cx-3 start app-hermiq
