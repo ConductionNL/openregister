@@ -481,3 +481,10 @@
 - Goal 1: main 2877db46 CI green. 'Case definition packages' red on main (job 'Install packages on a clean instance', step 'Read the rows back'), red on 5 of the last 7 main runs; not investigated.
 - dossiq#10079 was CONFLICTING (woo-delivered-set spec, kept the longer @e2e exclude line); merged feature/test-coverage into its branch, now clean. #10077 already merged.
 - Goals 2-4 not touched this run (no composer/node setup).
+
+## 2026-12-20T22:35Z cb-8 (opus), app-dossiq
+- Goal 1: no CONFLICTING non-draft PR. Main 2877db46: CI green; 'Case definition packages' red = request-budget variance in aanbesteding/DSO read-back (POST case 1691/1536 ms vs 1506 exception, POST scoring 748 vs 690). Real fix is a speed pass on case create (OR objects API) and ScoringSheet::score (reads case twice: caseAccess + formulaCase; new evaluation = save + patch to submitted). Not fixed.
+- Goal 4: dossiq#10134 (feature/fix-catch-ceiling-dossiq-1220-cb8 -> feature/refactoring, non-draft): ServiceCatchReturnsNullTest ceiling red on feature/refactoring (238 vs 236) fixed: SessionMeeting::requestMeeting, ApplicantTermNote::singleUnit, CaseDeadlineMirror::lookFor catches moved back to answer ''/false like before the split; ceiling 235. Plus CaseMeetingPanel phpmd ECC 53 (caused by d865fbfc) fixed via new ConsentRecipients class.
+- FINDING: phpmd on feature/refactoring lib = 21 findings, main = 0. 19 are drift (files no refactor commit touched; main fixed them after merge-base 2106a4f6). CaseDeadlineMirror (ECC 68) will CONFLICT on the next main sync: main split it in #10011, refactor e2140687 split the old version.
+- TOOL: catch-site count without phpunit: php script requiring tests/Unit/Architecture/CatchReturnNullScanner.php, CatchReturnNullScanner::scanDirectory(lib/Service, root) + key().
+- TRAP: the scanner counts a catch answering null/[] only; a split helper typed ?array/?object whose catch returns null adds a site even when the original method answered ''/false.
