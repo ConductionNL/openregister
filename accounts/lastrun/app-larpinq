@@ -1,1 +1,1 @@
-2026-12-20T04:26:07Z cx-6 app-larpinq: #1407 world-lens shared-rows fix to main (green), #1406 9 class tests, #1403 +4 units; 8 findings in app-state
+2026-12-20T04:57:05Z rn-4 larpinq#1403 +1 commit: CharacterService::awardsFor split (20->12), unit 1572 green, remaining units are data literals or classes at phpmd limit

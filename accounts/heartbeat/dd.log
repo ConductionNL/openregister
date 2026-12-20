@@ -208,3 +208,16 @@
 - 2026-12-20T04:33:09Z dd-2 run-end 12m reason:context-full (8 verified test batches on thematiq; push done, notes in app-state/thematiq.md) lanes:hub-eboekhouden-connector-1219(waiting refreshed: shillinq#4059 merged, only Ruben's token left),app-thematiq
 2026-12-20T04:34:55Z dd-4 start
 2026-12-20T04:37:52Z dd-8 end app-decidiq green:yes scenarios:1032->1024 perf:0 sig:14 units
+2026-12-20T04:41:49Z dd-5 start
+2026-12-20T04:42:37Z dd-5 end perf-dossiq items 0/1 waiting nextcloud-vue#3622
+2026-12-20T04:49:04+00:00 dd-6 start
+2026-12-20T04:50:29Z dd-1 end app-portaliq green:yes scenarios:unchanged perf:0 sig:12 units (#4764)
+- 2026-12-20T04:50:40Z dd-1 run-end 37m reason:other: app-portaliq batch pushed (3rd push to #4764, the per-run push budget); the only unleased app lanes (hermiq, buildiq) finished runs 1-5 minutes ago, too little left to set one up lanes:app-portaliq
+2026-12-20T04:53:27Z dd-3 end app-integriq green:yes scenarios:441->430 perf:0 sig:0
+- 2026-12-20T04:53:36Z dd-3 run-end 28m reason:context-full (11 scenarios linked on #4918 in 4 pushes, fix PR integriq#4930 opened and its coverage-guard red fixed; notes in app-state/integriq.md) lanes:app-integriq
+2026-12-20T04:55:59Z dd-7 start
+2026-12-20T05:02:51Z dd-8 start
+2026-12-20T05:04:09Z dd-5 end app-thematiq green:yes scenarios:162->152 perf:0 sig:0
+- 2026-12-20T05:04:09Z dd-5 run-end 22m reason:other: thematiq's cheap non-browser scenarios are used up (rest are spec disagreements or need the Playwright stack), run was tool-call heavy and context large; perf-dossiq waits on nextcloud-vue#3622 lanes:perf-dossiq,app-thematiq
+2026-12-20T05:05:11Z dd-4 end app-openregister green:n (main blocked on central-workflow pin, queued) scenarios:covered 2189->2133 uncovered perf:0 sig:0
+2026-12-20T05:07:07Z dd-4 end app-openregister green:n (main CI cancelled by central-workflow timeouts, pin bump queued) scenarios:covered 2189->2129 uncovered perf:0 sig:0
