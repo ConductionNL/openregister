@@ -73,3 +73,4 @@
 2026-12-20T18:57:44Z rn-3 end app-openregister green:main-red-phpmd-others scenarios:5 linked perf:0 sig:0 units
 - 2026-12-20T18:57:44Z rn-3 run-end 25m reason:other: openregister coverage batch pushed; candidate scenarios left mostly need stronger tests, context kept small lanes:app-openregister
 2026-12-20T19:47:25Z rn-3 start
+2026-12-20T21:46:50Z rn-3 start
