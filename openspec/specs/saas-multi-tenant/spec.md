@@ -67,6 +67,7 @@ to the row, the audit log, or any HTTP response.
   <ciphertext>, "active", <iso8601>)`
 - **AND** the service SHALL return the plaintext (caller-side use)
   while the row stores only the ciphertext
+- @e2e exclude a server-side key service with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\TenantKeyServiceTest::testBootstrapCreatesKeyOnFirstCall, OCA\OpenRegister\Tests\Unit\Service\TenantKeyServiceTest::testBootstrapInsertsExactlyOneActiveRow, OCA\OpenRegister\Tests\Unit\Service\TenantKeyServiceTest::testEncryptedKeyIsStoredEncrypted and OCA\OpenRegister\Tests\Unit\Service\TenantKeyServiceTest::testReturnedKeyIsPlaintext
 
 #### Scenario: Rotation insert after retiring previous active row
 
@@ -77,6 +78,7 @@ to the row, the audit log, or any HTTP response.
   path with `status = 'active'` and a fresh `created_at` timestamp
 - **AND** the rotation SHALL return metadata only (`tenant_id`,
   `rotated_at`, `retired_key_id`) — never the plaintext key material
+- @e2e exclude a server-side key service with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\TenantKeyServiceTest::testStoreStateAfterRotation and OCA\OpenRegister\Tests\Unit\Service\TenantKeyServiceTest::testRotationReturnsMetadataOnlyAndNewKeyDiffers
 
 #### Scenario: Encryption failure aborts the write
 
@@ -85,6 +87,7 @@ to the row, the audit log, or any HTTP response.
 - **WHEN** an insert is attempted
 - **THEN** no row SHALL be written to `openregister_tenant_keys`
 - **AND** the exception SHALL propagate to the caller
+- @e2e exclude a server-side key service with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\TenantKeyServiceTest::testAnEncryptionFailureWritesNoRowAndPropagates
 
 ### Requirement: TenantKeyService MUST be DI-registered as a server-side internal API
 
