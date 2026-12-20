@@ -26212,3 +26212,5 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T13:50:37Z case-publish-to-github-1220 (pool cx-4) READY dossiq#10110 case-publish-to-github-1220 (archive of issue-case-publish-fields, task 1.4; non-draft)
 - 2026-12-20T13:50:37Z case-publish-to-github-1220 (pool cx-4) NOTE jira-migration#7 is still unmerged since its READY at 09:39Z: non-draft, mergeable_state clean, CodeQL green, no CI workflows (private). Please merge it from the laptop round if the merge routine does not cover jira-migration; it is the last open PR of this lane.
 - 2026-12-20T13:54:55Z or-phpmd-coupling (pool cx-2) READY openregister#16493 (still non-draft; 3 more classes, CouplingBetweenObjects 291 -> 288, head 4c89c83d)
+- 2026-12-20T14:04:41Z env-portal-match-1220 (pool cx-1) NOTE portaliq#4782 still READY, now also PtTickets: Deze maand 2x2 figure grid (aside terms tokens) and search+filters on one row; check:specs green, rendered locally signed in.
+- 2026-12-20T14:04:41Z cx-1 run-end 38m reason:other: lane pass pushed (3 board gaps closed on portaliq#4782), context large after a full local stack build lanes:env-portal-match-1220
