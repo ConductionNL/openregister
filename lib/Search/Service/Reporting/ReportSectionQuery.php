@@ -30,6 +30,7 @@ use OCA\OpenRegister\Search\Controller\Support\AggregationControllerServices;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregateReportPeriods;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
+use InvalidArgumentException;
 
 /**
  * Runs one template section with the caller's rights and shapes its groups.
@@ -113,15 +114,81 @@ class ReportSectionQuery {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
 	private function metricData(ReportSectionSource $source, array $section, array $filter): array {
-		return (new ReportSectionMetric(dates: $this->dates))->data(
-			source: $source,
-			section: $section,
-			filter: $filter,
-			aggregate: fn (string $metric, ?string $field, array $narrowed): int|float => $this->scalar(
-				result: $this->run(source: $source, query: $this->query(metric: $metric, field: $field, filter: $narrowed, layout: null))
-			)
-		);
+		$value = $this->metricValue(source: $source, section: $section, filter: $filter);
+		$decimals = max(0, min(6, (int)($section['decimals'] ?? 1)));
+		if ($value !== null) {
+			$value = round($value, $decimals);
+		}
+
+		$metric = self::metricBlock(section: $section, value: $value, decimals: $decimals);
+
+		return ['groups' => [['key' => (string)($section['title'] ?? $section['key'] ?? 'Metric'), 'value' => $value]], 'metric' => $metric];
 	}//end metricData()
+
+	/**
+	 * The unrounded value of a calculated metric's expression.
+	 *
+	 * @param ReportSectionSource  $source  Where the section counts.
+	 * @param array<string, mixed> $section The section, for its expression.
+	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
+	 *
+	 * @return float|null The value, or null when the expression has none.
+	 */
+	private function metricValue(ReportSectionSource $source, array $section, array $filter): ?float {
+		$expression = new ReportMetricExpression(expression: (string)($section['expression'] ?? ''));
+		return $expression->evaluate(
+			aggregate: function (string $metric, ?string $field, array $extra, array $dates) use ($source, $filter): int|float|null {
+				if ($metric === ReportMetricExpression::DATEDIFF) {
+					return $this->dateDifference(source: $source, filter: $filter, dates: $dates);
+				}
+
+				return $this->scalar(
+					result: $this->run(source: $source, query: $this->query(metric: $metric, field: $field, filter: array_merge($filter, $extra), layout: null))
+				);
+			}
+		);
+	}//end metricValue()
+
+	/**
+	 * The metric block of a calculated metric: value, decimals, unit, level and thresholds.
+	 *
+	 * @param array<string, mixed> $section  The section, for its unit and thresholds.
+	 * @param int|float|null       $value    The rounded value.
+	 * @param int                  $decimals The decimals it was rounded to.
+	 *
+	 * @return array<string, mixed> The block.
+	 */
+	private static function metricBlock(array $section, int|float|null $value, int $decimals): array {
+		$thresholds = ReportMetricLevel::thresholds(thresholds: ($section['thresholds'] ?? []));
+		return [
+			'value' => $value,
+			'decimals' => $decimals,
+			'unit' => (string)($section['unit'] ?? ''),
+			'level' => ReportMetricLevel::levelOf(value: $value, thresholds: $thresholds),
+			'thresholds' => $thresholds,
+		];
+	}//end metricBlock()
+
+	/**
+	 * The DATEDIFF of a calculated metric, with the caller's rights.
+	 *
+	 * @param ReportSectionSource                                 $source Where the section counts.
+	 * @param array<string, mixed>                                $filter The source filter, narrowed to the period.
+	 * @param array{later: string, earlier: string, unit: string} $dates  The two fields and the unit.
+	 *
+	 * @return float|null
+	 *
+	 * @throws \InvalidArgumentException When no date reader is wired.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 */
+	private function dateDifference(ReportSectionSource $source, array $filter, array $dates): ?float {
+		if ($this->dates === null) {
+			throw new InvalidArgumentException('DATEDIFF is not available here');
+		}
+
+		return $this->dates->average(source: $source, filter: $filter, dates: $dates);
+	}//end dateDifference()
 
 	/**
 	 * A series section: one labelled bucket per interval of the period, none missing.
