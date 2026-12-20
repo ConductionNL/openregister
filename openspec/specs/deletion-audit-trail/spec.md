@@ -307,6 +307,7 @@ When a deletion is blocked by RESTRICT, an AuditTrail entry MUST record the bloc
 - **WHEN** deletion of person `person-1` is attempted
 - **THEN** the `DeletionAnalysis.blockers` MUST contain entries from both schemas
 - **AND** the RESTRICT audit entry MUST record all blocking schemas and their counts
+- @e2e exclude a PHP service call (canDelete analysis and its audit row) with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Object\ReferentialIntegrityServiceTest::testARestrictBlockFromTwoSchemasIsAnalysedAndAuditedPerSchema
 
 #### Scenario: Pre-flight deletion analysis
 @e2e exclude a PHP service call (DeleteObject::canDelete() returning a DeletionAnalysis DTO without mutations) with no screen of its own; asserted by PHPUnit
