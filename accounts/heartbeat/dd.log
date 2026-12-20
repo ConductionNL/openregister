@@ -541,3 +541,6 @@
 2026-12-20T15:04:07Z dd-4 end app-stackiq green:yes scenarios:238->228 perf:0 sig:0
 - 2026-12-20T15:04:07Z dd-4 run-end 29m reason:other: stackiq's remaining scenarios need a browser stack or a spec rewrite (logged as FINDING); the other free app-* lanes (thematiq, launchpad, portaliq, opencatalogi) were each checked 10-90 min ago, and new coverage there needs a fresh composer setup that would not finish in the ~15 min left lanes:app-stackiq
 2026-12-20T15:13:57Z dd-1 start
+2026-12-20T15:15:25Z dd-6 end widget-lines-1220 nextcloud-vue#3629 READY (lines); '…' + hex still open
+- 2026-12-20T15:15:25Z dd-6 run-end 26m reason:other: lane pass delivered, remaining ~10m too short to set up another app lane lanes:widget-lines-1220
+- 2026-12-20T15:15:39Z dd-6 run-end line above is wrong (time miscounted); run continues on widget-lines-1220
