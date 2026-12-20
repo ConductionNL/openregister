@@ -129,6 +129,20 @@ final class FailClosedDeclarationChecks {
 			return;
 		}
 
+		$this->logInvalidConfidentiality(schema: $schema, errors: $errors);
+	}//end checkConfidentiality()
+
+	/**
+	 * Log the faults of a confidentiality block at error level, naming the schema.
+	 *
+	 * @param Schema   $schema The schema being saved.
+	 * @param string[] $errors The faults.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/confidentiality-classification/spec.md#requirement-a-malformed-confidentiality-annotation-must-fail-closed-not-silently-permit-access
+	 */
+	private function logInvalidConfidentiality(Schema $schema, array $errors): void {
 		$this->logger->error(
 			sprintf(
 				'[OpenRegister.SchemaMapper] %s on schema "%s" is invalid and fails closed (objects with a tier are hidden until fixed): %s.',
@@ -137,5 +151,5 @@ final class FailClosedDeclarationChecks {
 				implode('; ', $errors)
 			)
 		);
-	}//end checkConfidentiality()
+	}//end logInvalidConfidentiality()
 }//end class

@@ -210,6 +210,21 @@ final class ManualJobStart {
 			);
 		}
 
+		return self::asJob(job: $job, class: $class);
+
+	}//end resolve()
+
+	/**
+	 * The built service as a background job.
+	 *
+	 * @param mixed  $job   What the container built.
+	 * @param string $class The job class, for the refusal.
+	 *
+	 * @return \OCP\BackgroundJob\IJob The job.
+	 *
+	 * @throws JobRunRefusedException When it is no background job.
+	 */
+	private static function asJob(mixed $job, string $class): \OCP\BackgroundJob\IJob {
 		if (($job instanceof \OCP\BackgroundJob\IJob) === false) {
 			throw new JobRunRefusedException(
 				message: 'The class "'.$class.'" is not a background job.',
@@ -218,6 +233,5 @@ final class ManualJobStart {
 		}
 
 		return $job;
-
-	}//end resolve()
+	}//end asJob()
 }//end class
