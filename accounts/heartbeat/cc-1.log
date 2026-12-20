@@ -6,3 +6,4 @@
 2026-12-20T20:35:30Z cc-1 end perf-decidiq no open item
 2026-12-20T20:37:16Z cc-1 end or-n1 nothing buildable
 - 2026-12-20T20:37:16Z cc-1 run-end 19m reason:other: session GitHub scope is openregister+.github only, so app-* lanes of other repos could not be cloned; perf-decidiq/or-n1 had no buildable item; app-openregister and all other openregister lanes leased lanes:perf-decidiq,app-versioniq,or-n1
+2026-12-20T21:35:01Z cc-1 start

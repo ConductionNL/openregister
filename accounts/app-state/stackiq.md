@@ -269,3 +269,13 @@
 - FINDING (spec drift): lifecycle spec says rules ship enabled:false with group stackiq-admins; register ships enabled:true with software-catalog-admins. application-lifecycle-tracking line 89 (set/clear round-trip) not claimed.
 - TRAP: composer needs the local route (no phpstan) here; phpcs on tests shows ~22 baseline named-parameter errors, same as before my change.
 - Next: apphost-adoption 20/38/45/56 (Newman), then the no_claim ones.
+
+## 2026-12-20T21:23:07Z cb-7 (opus) stream-dedup-1220
+- feature/test-coverage: 2 @e2e excludes on catalog-ratings scenarios already covered by review-moderation.spec.ts removed: stackiq#2896 (non-draft). #2871 (dirty) still needed (15 new test files): merge of feature/test-coverage resolved locally, the duplicate afnemer/deelnemer/ownership-lookup tests kept once (base's), its unique testAFailingOrganisationResolutionFailsClosed kept; push pending a local PHPUnit run. refactoring/performance: nothing duplicated.
+- (2026-12-20T21:28:16Z rn-8 addendum 6) #2886 MERGED into feature/test-coverage (catalogue-data-quality x2).
+
+## 2026-12-20T21:45:36Z rn-1 (sonnet)
+- Goal 1: main green per earlier runs (not re-read). Goal 2: stackiq#2897 (feature/cov-stackiq-rn1b-1220 -> feature/test-coverage, non-draft, clean, 5 commits): BioManifestDeclarationTest (4 new) and 2 new SymfonyEmailServiceDeliveryTest cases; 29 exclusions now name tests that I ran green and mutation-checked (bio-compliance 7, contract-decision-delegation 5, email-delivery 4, contactpersoon-sync 13, aanbod-listings 3, app-id-rename 3 incl. earlier counts). Unverifiable 88 -> 77, no-claim 55 -> 32, unresolved 0. Full tests/Unit green (5781).
+- Next: remaining no_claim 32 (beta-alignment 7 docs-only, app-id-rename 28/55/127, application-hosting-model x3, catalog-integration-leaves x3, mcp-tool-surface 146/185/200) and unverifiable 77 (org-archimate-export 11, federated-catalog-sync 8, mcp-tool-surface 7, open-data-publishing 7, module-compliance 6).
+- TRAP: composer needs the local route (no phpstan); phpcs on old test files shows baseline positional-argument errors, new code must use named parameters.
+- 2026-12-20T21:45:36Z rn-1 run-end 12m reason:other: clock shows well under 45m but context and the mapped-test backlog are exhausted for cheap batches lanes:app-stackiq

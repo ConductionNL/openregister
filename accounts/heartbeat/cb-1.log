@@ -1,3 +1,6 @@
 2026-12-20T20:31:52Z cb-1 start
 2026-12-20T20:32:54Z cb-1 end app-learniq green:yes scenarios:covered 0 perf:0 sig:0
 - 2026-12-20T20:32:54Z cb-1 run-end 15m reason:other: learniq at saturation (all PRs clean awaiting merge; remaining splits trip phpmd class complexity 50, coverage needs a stack); not started on another lane lanes:app-learniq
+2026-12-20T21:31:55Z cb-1 start
+2026-12-20T21:32:51Z cb-1 end perf-dossiq items 0/1 no PR
+- 2026-12-20T21:32:51Z cb-1 run-end 12m reason:other: dossiq perf item L left needs nextcloud-vue fix plus reference stack; dossiq repo not attached at start (needed add_repo); stopped early, not continued to second lane lanes:perf-dossiq
