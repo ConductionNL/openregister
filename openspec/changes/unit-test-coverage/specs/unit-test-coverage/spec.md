@@ -99,11 +99,13 @@ Nextcloud Entity classes use `__call` magic for getters/setters, which PHPUnit 1
 - **GIVEN** a test needs an entity with a specific ID
 - **WHEN** the ID is set
 - **THEN** it SHALL use `ReflectionProperty` on the `'id'` field since `$id` is `private` in `\OCP\AppFramework\Db\Entity`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\ApplicationTest::testIsManagedByConfigurationTrue
 
 #### Scenario: Broken setter bypassed via ReflectionProperty
 - **GIVEN** an entity setter that uses named arguments internally (e.g., `Register::setSchemas()`)
 - **WHEN** the test needs to set the field value
 - **THEN** it SHALL use `ReflectionProperty` to bypass the broken setter and test the getter separately
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\RegisterTest::testSetSchemasViaReflectionAndGet
 
 #### Scenario: Testable subclass for method overrides
 - **GIVEN** a test needs to control entity behavior (e.g., `hasPropertyAuthorization`)
@@ -143,11 +145,13 @@ Tests SHALL verify not just return values but also that the correct service/mapp
 - **GIVEN** a service method catches an exception and logs it
 - **WHEN** the exception path is triggered via `willThrowException()`
 - **THEN** the logger mock SHALL have `expects($this->once())->method('error')->with($this->stringContains('failed'))`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Retention\ExpiredObjectSweeperTest::testAnUnfinishedTrailRedactionLeavesTheObjectAlone
 
 #### Scenario: Skip path verifies method is never called
 - **GIVEN** a controller returns early when input validation fails
 - **WHEN** invalid input triggers the early return
 - **THEN** the service mock SHALL have `expects($this->never())->method('create')`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\ApplicationsControllerTest::testCreateWithoutANameAnswers400AndCreatesNothing
 
 ### Requirement: Test All Service Classes with Full Branch Coverage (~175 source files)
 
@@ -198,6 +202,7 @@ Controller tests SHALL verify that each CRUD action (`index`, `show`, `create`, 
 - **GIVEN** any controller action
 - **WHEN** the underlying service throws an unhandled `\Exception`
 - **THEN** the controller SHALL return HTTP 500 with an error message and the error SHALL be logged
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\AgentsControllerAccessGoldenTest::testIndexFailure
 
 #### Scenario: Controller handles not found with 404
 - **GIVEN** `SchemasController::show()` is called with a non-existent ID
@@ -209,6 +214,7 @@ Controller tests SHALL verify that each CRUD action (`index`, `show`, `create`, 
 - **GIVEN** a controller action with RBAC or organisation-scoped access
 - **WHEN** called by an unauthorized user (mocked `IUserSession`)
 - **THEN** the controller SHALL return HTTP 403
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\AgentsControllerAccessGoldenTest::testShowAllowedAndRefused
 
 ### Requirement: Test All Db Entities and Mapper Handlers with Full Field Coverage (~65 source files)
 
@@ -218,11 +224,13 @@ Entity tests SHALL cover constructor defaults, getter/setter round-trips for all
 - **GIVEN** any Db entity (e.g., `Register`, `Schema`, `ObjectEntity`, `Organisation`, `Agent`, `Application`, `Configuration`)
 - **WHEN** constructed with no arguments
 - **THEN** all fields SHALL have their documented default values and `getId()` SHALL return null
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\SchemaTest::testConstructorDefaults
 
 #### Scenario: Entity JSON serialization includes all fields
 - **GIVEN** an entity with all fields populated including DateTime and JSON array fields
 - **WHEN** `jsonSerialize()` is called
 - **THEN** all fields SHALL appear in the returned array with correct types, DateTime fields SHALL use ISO 8601 format (`->format('c')`), and null optional fields SHALL serialize as null
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\RegisterTest::testJsonSerializeStructure, phpunit:Db\RegisterTest::testJsonSerializeDatesFormatted and phpunit:Db\RegisterTest::testJsonSerializeDatesNullWhenNotSet
 
 #### Scenario: MagicMapper RBAC handler applies correct query filters
 - **GIVEN** `MagicRbacHandler` with a user who has restricted data access
@@ -327,6 +335,7 @@ Custom exception classes (`ValidationException`, `LockedException`, `NotAuthoriz
 - **GIVEN** a user who is already a member of organisation X
 - **WHEN** `joinOrganisation()` is called again
 - **THEN** the service SHALL return without creating a duplicate membership
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\OrganisationServiceMembershipTest::testJoiningAnAlreadyJoinedOrganisationKeepsOneMembership
 
 #### Scenario: Last member leaves organisation
 - **GIVEN** an organisation with only one member

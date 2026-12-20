@@ -1082,6 +1082,7 @@ The search index status SHALL read the index names of all tables in scope in one
 #### Scenario: Three tables
 - WHEN the status is read for three tables
 - THEN one pg_indexes query runs and each table lists its index names
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Search\Service\Search\SearchIndexMaintenanceTest::testIndexNamesOfManyTablesAreReadInOneQuery
 
 ### Requirement: The search index status names how many rows it covers
 
