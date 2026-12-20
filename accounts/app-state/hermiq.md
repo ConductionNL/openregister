@@ -317,3 +317,4 @@
 - Goal 1: main fe9774af green (40 success, 15 skipped). Only open lane PR left is #2495 (feature/sig-units-hermiq-1220-cx6 -> feature/refactoring): it was CONFLICTING on lib/Service/SkillConsolidationService.php; merged feature/refactoring into it keeping the base's version of that one file (its own change there dropped; the base already split the same method), syntax-checked, pushed dc108f2, now mergeable=clean. Rest of its diff untouched and not re-tested (no vendor here).
 - Remaining open PRs into main are dependabot bumps and #2469 (WITHDRAWN), untouched.
 - Next: after #2495 merges, re-run lizard (-C 5) on feature/refactoring for new SIG candidates; setup needs the mini composer project (7-14 min).
+- 2026-12-20T21:53:15Z dd-4: hermiq#2503 MERGED into feature/refactoring (21:38Z); its 32 files are free for new splits.
