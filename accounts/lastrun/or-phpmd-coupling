@@ -1,1 +1,1 @@
-2026-12-20T19:54:16Z cb-8 #16506 (non-draft, head 03349f5f): CouplingBetweenObjects -7 (OrphanDeletionGuard, SharesProvider, FlowBpmnImporter, MagicTableIndexer, OpenProjectLinksController, AwaitSignalNode, FlowLocator), none new
+2026-12-20T20:25:20Z dd-7 #16507 CBO -5 (ExportSelectionAction, PollLinksController, FormatFactory, TaskFormSubjectWriter, OrganisationHaltService), none new
