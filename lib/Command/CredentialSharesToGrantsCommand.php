@@ -95,7 +95,10 @@ class CredentialSharesToGrantsCommand extends Command {
 	 */
 	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
-		$run = CredentialSharesRun::fromInput(input: $input);
+		$run = new CredentialSharesRun(
+			apply: ((bool)$input->getOption('apply') === true),
+			rollback: ((bool)$input->getOption('rollback') === true)
+		);
 		$credentials = $this->readCredentials(run: $run, output: $output);
 		if ($credentials === null) {
 			return Command::FAILURE;
