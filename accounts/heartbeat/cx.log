@@ -2164,3 +2164,4 @@
 2026-12-20T12:39:56Z cx-3 start
 2026-12-20T12:45:29Z cx-3 end jira-full-mirror-research-1220 done: jira-migration#13, dossiq#10107, FOR-RUBEN
 2026-12-20T12:47:21Z cx-4 start
+2026-12-20T12:49:11Z cx-8 end app-hermiq green:yes scenarios:unchanged perf:0 sig:24 units (#2505)
