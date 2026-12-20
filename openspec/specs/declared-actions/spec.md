@@ -26,6 +26,7 @@ refer to.
 - **WHEN** a schema's authorization block names an action that is neither canonical nor declared
 - **THEN** the import fails, naming the offending action and the allowed set
 - **AND** the schema is not written
+- @e2e exclude {no screen: a schema's authorization block is checked when the schema is imported or saved through the API or occ, and no page drives that check or shows its verdict; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\SchemaAuthorizationRolesTest::testAnUndeclaredActionFailsTheImportNamingItAndTheAllowedSet and OCA\OpenRegister\Tests\Unit\Db\SchemaMapperConfigurationCheckTest::testAnUndeclaredAuthorizationActionRefusesTheInsertBeforeAnyQuery}
 
 #### Scenario: A typo is rejected rather than silently ineffective
 - **WHEN** an authorization block names `raed`
@@ -271,6 +272,7 @@ listed as runnable.
 - **WHEN** a user granted `sendMail` lists the actions on an object
 - **THEN** `sendMail` is not in the list
 - **AND** its authorization grant still imports
+- @e2e exclude no screen: OpenRegister renders no page that lists or runs a declared action; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\ObjectAction\ObjectActionListTest::testABodilessActionIsNeverListed and OCA\OpenRegister\Tests\Unit\Db\SchemaAuthorizationRolesTest::testAGrantForABodilessDeclaredActionStillImports
 
 ### Requirement: A register may declare actions its schemas inherit
 
@@ -284,6 +286,7 @@ under that schema's own authorization rules.
 - **GIVEN** a register declaring `publish` and two schemas that declare no actions
 - **WHEN** the actions of an object in either schema are listed by a user that schema authorises for `publish`
 - **THEN** `publish` is listed on both
+- @e2e exclude no screen: OpenRegister renders no page that lists or runs a declared action; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\ObjectAction\ObjectActionListInheritedTest::testARegisterWidePublishIsListedOnBothSchemas and OCA\OpenRegister\Tests\Unit\Service\ObjectAction\ObjectActionListInheritedTest::testTheInheritedPublishFollowsEachSchemasOwnRule
 
 #### Scenario: a schema overrides an inherited action
 

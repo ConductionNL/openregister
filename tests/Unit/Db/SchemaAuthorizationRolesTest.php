@@ -194,4 +194,30 @@ class SchemaAuthorizationRolesTest extends TestCase {
 			message: 'A schema that assigns no roles yet says what a schema without the key says.'
 		);
 	}//end testAnEmptyAssignmentIsAccepted()
+
+	/**
+	 * A declared action with no steps, transition or flow is still a declared
+	 * name: a grant for it imports and is kept, though no one can run it.
+	 *
+	 * @spec openspec/specs/declared-actions/spec.md#scenario-a-bodiless-action-is-grantable-but-not-runnable
+	 *
+	 * @return void
+	 */
+	public function testAGrantForABodilessDeclaredActionStillImports(): void {
+		$schema = new Schema();
+		CheckedSchema::settled($schema->hydrate(
+			object: [
+				'slug'          => 'case',
+				'configuration' => [
+					'x-openregister-action' => [
+						'sendMail' => ['name' => 'Send mail', 'description' => 'Grant only.'],
+					],
+				],
+				'authorization' => ['read' => ['dossiq-users'], 'sendMail' => ['mailers']],
+			]
+		));
+
+		$this->assertSame(['mailers'], ($schema->getAuthorization()['sendMail'] ?? null));
+		$this->assertTrue(CheckedSchema::authorizationIsValid($schema));
+	}//end testAGrantForABodilessDeclaredActionStillImports()
 }//end class

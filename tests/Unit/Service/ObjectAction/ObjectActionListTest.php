@@ -160,6 +160,11 @@ class ObjectActionListTest extends TestCase {
 		$this->assertArrayNotHasKey('publish', $this->keyed($this->list()->forObject($this->object(), $this->schema())));
 	}//end testAnActionTheUserMayNotRunIsAbsent()
 
+	/**
+	 * A user granted `sendMail` does not see it: an action with no body is never listed.
+	 *
+	 * @spec openspec/specs/declared-actions/spec.md#scenario-a-bodiless-action-is-grantable-but-not-runnable
+	 */
 	public function testABodilessActionIsNeverListed(): void {
 		$this->transitions->method('availableActions')->willReturn([]);
 
