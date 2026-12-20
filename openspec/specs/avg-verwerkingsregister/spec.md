@@ -579,11 +579,13 @@ Routes move accordingly: `/api/avg/inzage` → `/api/avg/access`, `/api/avg/port
 - **GIVEN** a non-admin authenticated user
 - **WHEN** they call any of `access`, `portability`, `erasure`, `rectification`, or `compliance`
 - **THEN** the response MUST be HTTP 403 with `{error}` and no DSAR work MUST be performed
+- @e2e exclude an admin API with no screen of its own; asserted by phpunit:Controller\DsarControllerBehaviourTest::testANonAdminIsRefused and Controller\DsarControllerBehaviourTest::testAGuestIsRefused
 
 #### Scenario: Inzage requires a subject
 - **GIVEN** an admin calls `access` (renamed from `inzage`) with no `subject`
 - **THEN** the response MUST be HTTP 422 with `{error: "`subject` query parameter is required"}`
 - **AND** a valid call MUST return `{subject, type, count, results}` from `DsarService::findObjectsForSubject()`
+- @e2e exclude an admin API with no screen of its own; asserted by phpunit:Controller\DsarControllerBehaviourTest::testASubjectIsRequired and Controller\DsarControllerBehaviourTest::testAccessDefaultsToExactModeWithoutAType
 
 #### Scenario: Erasure supports dry-run
 - **GIVEN** an admin calls `erasure` with `dryRun=true` for a subject with matches
@@ -595,6 +597,7 @@ Routes move accordingly: `/api/avg/inzage` → `/api/avg/access`, `/api/avg/port
 - **GIVEN** an admin calls `rectification` with `objectId=0` or empty `changes`
 - **THEN** the response MUST be HTTP 422
 - **AND** a valid call against a non-existent object MUST return HTTP 404 with `{error, objectId}`
+- @e2e exclude an admin API with no screen of its own; asserted by phpunit:Controller\DsarControllerBehaviourTest::testRectificationNeedsAnObjectId, Controller\DsarControllerBehaviourTest::testRectificationNeedsNonEmptyChanges and Controller\DsarControllerBehaviourTest::testRectificationReportsAMissingObject
 
 ### Requirement: The system MUST provide a detected-PII entity registry API
 
@@ -650,12 +653,14 @@ in the erase path, delete) every PII row.
 - **WHEN** `eraseObjectsForSubject($subject, dryRun: true)` is called
 - **THEN** the summary MUST report `matchedCount: 3` and an empty `erased` list
 - **AND** no object MUST be soft-deleted
+- @e2e exclude a service result with no screen of its own; asserted by phpunit:Service\DsarServiceGoldenTest::testDsarMatchesGolden (case 'erase dry run')
 
 #### Scenario: Erase soft-deletes with vergetelheid metadata
 - **GIVEN** an object referencing the subject and a non-dry-run erase
 - **WHEN** `eraseObjectsForSubject($subject)` runs
 - **THEN** each erased object MUST have its `deleted` metadata set with `reason: avg-vergetelheid` and the subject recorded
 - **AND** the erased entry MUST report the object's uuid, register, and schema
+- @e2e exclude a service result with no screen of its own; asserted by phpunit:Service\DsarServiceGoldenTest::testDsarMatchesGolden (case 'erase all')
 
 ### Requirement: DSAR write operations MUST attribute the audit trail to the configured processing activity
 
@@ -675,17 +680,20 @@ object payload and persist them under this attribution (Art 16 rectificatie).
 - **WHEN** `rectifyObjectForSubject($objectId, ['adres' => 'Nieuwstraat 1'])` is called
 - **THEN** the object payload MUST be merged with the new `adres` value (other fields preserved)
 - **AND** `setProcessingActivityId()` MUST be called with the resolved DSAR activity uuid before `update()`
+- @e2e exclude a service result with no screen of its own; asserted by phpunit:Service\DsarServiceGoldenTest::testDsarMatchesGolden (case 'rectify')
 
 #### Scenario: Unresolved activity does not block the write
 - **GIVEN** no `dsar_processing_activity` is configured and no `dsar`-coded activity exists
 - **WHEN** a DSAR erase or rectification runs
 - **THEN** `getDsarProcessingActivityUuid()` MUST return `null`
 - **AND** the write MUST still proceed (audit falls back to the schema/register annotation)
+- @e2e exclude a service result with no screen of its own; asserted by phpunit:Service\DsarServiceGoldenTest::testDsarMatchesGolden (cases 'erase no activity' and 'erase activity unresolved')
 
 #### Scenario: A missing object yields a null result, not an error
 - **GIVEN** an object id that does not exist
 - **WHEN** `rectifyObjectForSubject($missingId, $changes)` is called
 - **THEN** the method MUST return `null` rather than throwing
+- @e2e exclude a service result with no screen of its own; asserted by phpunit:Service\DsarServiceGoldenTest::testDsarMatchesGolden (case 'rectify missing')
 
 ### Requirement: Processing activities MUST be Art. 30(1)-complete, lifecycle-governed, and versioned via the audit trail (OR-PA-1)
 
