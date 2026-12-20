@@ -304,3 +304,5 @@
 2026-12-20T07:55:35Z dd-2 end app-opencatalogi green:yes(not re-polled) scenarios:- perf:0 sig:8 units
 - 2026-12-20T07:55:35Z dd-2 run-end 34m reason:other: session at its working limit after two lanes; next unit candidates need restructures listed in app-state/opencatalogi.md lanes:perf-dossiq,app-opencatalogi
 2026-12-20T07:56:02Z dd-7 start
+2026-12-20T07:57:04Z dd-3 end app-openregister green:central-pin-pending scenarios:2020->1926 perf:0 sig:0
+- 2026-12-20T07:57:04Z dd-3 run-end 29m reason:context-full lanes:app-openregister
