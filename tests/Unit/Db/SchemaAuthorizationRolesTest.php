@@ -93,6 +93,31 @@ class SchemaAuthorizationRolesTest extends TestCase {
 	}//end testAnUnknownActionIsStillRefused()
 
 	/**
+	 * An action neither canonical nor declared refuses the import, naming the
+	 * action and the allowed set; nothing settles, so nothing can be written.
+	 *
+	 * @spec openspec/specs/declared-actions/spec.md#scenario-an-undeclared-action-fails-the-import
+	 *
+	 * @return void
+	 */
+	public function testAnUndeclaredActionFailsTheImportNamingItAndTheAllowedSet(): void {
+		$schema = new Schema();
+
+		try {
+			CheckedSchema::settled($schema->hydrate(
+				object: [
+					'slug' => 'case',
+					'authorization' => ['publishToPortal' => ['dossiq-users']],
+				]
+			));
+			$this->fail('an undeclared action must refuse the import');
+		} catch (InvalidArgumentException $refusal) {
+			$this->assertStringContainsString("Invalid authorization action 'publishToPortal'", $refusal->getMessage());
+			$this->assertMatchesRegularExpression('/Must be one of: .*\bread\b.*\bupdate\b/', $refusal->getMessage());
+		}
+	}//end testAnUndeclaredActionFailsTheImportNamingItAndTheAllowedSet()
+
+	/**
 	 * A role assigned no group is refused, naming the role.
 	 *
 	 * @return void

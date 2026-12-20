@@ -901,6 +901,7 @@ missing object.
 - **GIVEN** an object of schema `kvkCompany` in register `dossiq`
 - **WHEN** `GET /api/objects/dossiq/brpPerson/{its uuid}` is requested
 - **THEN** the answer is 404 `{"error": "Not Found"}`
+- @e2e exclude {API address, no screen; asserted by phpunit:Controller\ObjectsControllerTest::testShowAnswers404ForAnObjectOfAnotherSchema}
 
 #### Scenario: the object's own address still answers
 

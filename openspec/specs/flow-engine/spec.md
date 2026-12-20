@@ -2006,6 +2006,7 @@ objects rather than evaluated per object.
 - **GIVEN** a rule in business units whose calendar cannot be resolved
 - **WHEN** the schema is saved
 - **THEN** the save fails naming the calendar
+- @e2e exclude engine behaviour with no screen of its own (a schema-save refusal); asserted by phpunit:Service\Rules\RelativeTimeConditionTest::testABusinessUnitWithNoCalendarIsRefusedAtSave
 
 #### Scenario: the sweep is a query, not a loop
 

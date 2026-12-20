@@ -289,6 +289,7 @@ The reset of REQ-LCA-004 SHALL be reachable through an occ command and an admin-
 - **WHEN** a reset is applied with an empty part, or the command is run with `--apply` but without an `--actor` that is an administrator
 - **THEN** it is refused with a reason
 - **AND** nothing is written
+- @e2e exclude {occ command; asserted by phpunit:Command\ResetSchemaToShippedCommandTest::testNoPartNamedOrNoAdministratorNamedMeansNoReset}
 
 ### Requirement: An import adopts its app's own unlinked schema
 
