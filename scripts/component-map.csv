@@ -2622,6 +2622,7 @@ Service/File/FolderManagementHandlerServices.php,,Service,,,,,Core
 Service/File/MalwareScanGate.php,226,Service,Service,Service/File/MalwareScanGate.php,0,,Files
 Service/File/MalwareScanState.php,121,Service,Service,Service/File/MalwareScanState.php,0,,Files
 Service/File/MalwareScanRefusal.php,47,Service,Service,Service/File/MalwareScanRefusal.php,0,,Files
+Service/File/ObjectFilesZip.php,118,Service,Work,Work/Service/File/ObjectFilesZip.php,0,,Files
 Service/File/PostedFileContent.php,78,Service,Service,Service/File/PostedFileContent.php,0,,Files
 Service/File/ManagedFileOwnerLookup.php,33,Service,Service,Service/File/ManagedFileOwnerLookup.php,0,434,Kernel
 Service/File/ObjectFileFinder.php,135,Service,Service,Service/File/ObjectFileFinder.php,0,,Files
