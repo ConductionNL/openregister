@@ -60,3 +60,5 @@
 2026-12-20T01:40:35Z rc-3 start
 2026-12-20T01:53:51Z rc-3 end app-decidiq 1061->1042 uncovered on #3103 (8e3eaf3); main green; 1 new unit test; spec drift noted
 - 2026-12-20T01:53:51Z rc-3 run-end 19m reason:other: honest title matches exhausted (remaining decidiq scenarios need new UI/PHPUnit tests or hit spec drift, noted in app-state); no further lane taken because context use is high lanes:app-decidiq
+2026-12-20T01:49:30Z rc-4 start
+2026-12-20T01:49:47Z rc-4 end app-planninq green:yes scenarios:no change perf:0 sig:0 (only product question left; PRs awaiting merge)

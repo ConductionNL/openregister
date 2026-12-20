@@ -26,3 +26,5 @@
 2026-12-19T23:46:42Z rn-3 start
 2026-12-20T00:17:30Z rn-3 end app-dossiq green:main-awaiting-#10034 scenarios:covered +64 (via #10074) perf:0 sig:0
 - 2026-12-20T00:17:40Z rn-3 run-end 31m reason:context-full (long tool outputs from the matcher scripts); app-dossiq lease released, notes in accounts/app-state/dossiq.md lanes:app-dossiq
+2026-12-20T01:47:00Z rn-3 start
+2026-12-20T01:48:02Z rn-3 end app-hermiq green:yes scenarios:n/a perf:0 sig:0
