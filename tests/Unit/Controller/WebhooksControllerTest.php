@@ -386,10 +386,10 @@ class WebhooksControllerTest extends TestCase {
 		$created = $this->controller->create();
 		$updated = $this->controller->update(1);
 
-		$this->assertSame(201, $created->getStatus());
+		$this->assertSame(expected: 201, actual: $created->getStatus());
 		foreach ([$created, $updated] as $response) {
 			$serialized = $response->getData()->jsonSerialize();
-			$this->assertTrue($serialized['configuration']['allowPrivateTargets']);
+			$this->assertTrue(condition: $serialized['configuration']['allowPrivateTargets']);
 		}
 	}
 
