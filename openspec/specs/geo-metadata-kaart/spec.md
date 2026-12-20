@@ -598,6 +598,7 @@ A value is "GeoJSON-shaped" when it is an array containing a `type` field whose 
 - **WHEN** `extractGeometry(row, property: 'locatie')` is called
 - **THEN** the helper MUST return the GeoJSON Point at `locatie`
 - **AND** the `name` field MUST NOT be inspected
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Search\Service\Geo\GeoFilterApplierExtractGeometryTest::testExtractGeometry
 
 #### Scenario: Property hint points at a non-geometry value
 
@@ -605,6 +606,7 @@ A value is "GeoJSON-shaped" when it is an array containing a `type` field whose 
 - **WHEN** `extractGeometry(row, property: 'locatie')` is called
 - **THEN** the helper MUST return null
 - **AND** the helper MUST NOT fall back to scanning other row values
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Search\Service\Geo\GeoFilterApplierExtractGeometryTest::testExtractGeometry
 
 #### Scenario: First-found fallback when no property is hinted
 
@@ -612,12 +614,14 @@ A value is "GeoJSON-shaped" when it is an array containing a `type` field whose 
 - **WHEN** `extractGeometry(row, property: null)` is called
 - **THEN** the helper MUST return the Polygon at `geo` (the first GeoJSON-shaped value in insertion order)
 - **AND** the helper MUST NOT continue scanning past the first match
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Search\Service\Geo\GeoFilterApplierExtractGeometryTest::testExtractGeometry
 
 #### Scenario: Row contains no geometry
 
 - **GIVEN** a row `['name' => 'foo', 'count' => 3]`
 - **WHEN** `extractGeometry(row, property: null)` is called
 - **THEN** the helper MUST return null
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Search\Service\Geo\GeoFilterApplierExtractGeometryTest::testExtractGeometry
 
 ### Requirement: REQ-GEO-017 -- Polygon normalisation for spatial intersection
 
@@ -635,6 +639,7 @@ The shape of each polygon entry in the result MUST follow the GeoJSON Polygon `c
 - **WHEN** the polygon normaliser is invoked
 - **THEN** the result MUST be a list of length 1
 - **AND** the single entry MUST equal the input `coordinates`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Search\Service\Geo\GeoSpatialPolygonNormalisationTest::testAPolygonIsReadAsOnePolygon
 
 #### Scenario: MultiPolygon input is passed through
 
@@ -642,6 +647,7 @@ The shape of each polygon entry in the result MUST follow the GeoJSON Polygon `c
 - **WHEN** the polygon normaliser is invoked
 - **THEN** the result MUST be a list of length 2
 - **AND** each entry MUST be a polygon `coordinates` array drawn from the input
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Search\Service\Geo\GeoSpatialPolygonNormalisationTest::testAMultiPolygonIsReadPartByPart
 
 #### Scenario: Unsupported geometry types yield an empty list
 
@@ -649,12 +655,14 @@ The shape of each polygon entry in the result MUST follow the GeoJSON Polygon `c
 - **WHEN** the polygon normaliser is invoked
 - **THEN** the result MUST be an empty list
 - **AND** the calling intersection test MUST therefore return `false`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Search\Service\Geo\GeoSpatialPolygonNormalisationTest::testAnythingElseYieldsNoPolygonAndNoMatch
 
 #### Scenario: Geometry without a type field yields an empty list
 
 - **GIVEN** a geometry `['coordinates' => [[[0,0],[1,0],[1,1],[0,0]]]]` (no `type`)
 - **WHEN** the polygon normaliser is invoked
 - **THEN** the result MUST be an empty list
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Search\Service\Geo\GeoSpatialPolygonNormalisationTest::testAnythingElseYieldsNoPolygonAndNoMatch
 
 ### Requirement: REQ-GEOMAP-001 A geometry is validated on save
 
