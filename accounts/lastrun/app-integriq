@@ -1,1 +1,1 @@
-2026-12-20T16:41:54Z cc-7 integriq#4948: ~30 PHPUnit + ~70 vitest tests, SenderIdentityController 65->100%; unit coverage saturated (~190 lib lines left)
+2026-12-20T17:32:32Z cc-7 app-integriq: +3 vitest commits on #4948 (6 files to 75-97% lines, mutation-checked, 2924 green); outlook pane failed-sign-in message defect reported

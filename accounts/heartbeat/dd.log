@@ -620,3 +620,7 @@
 2026-12-20T17:20:53Z dd-2 start
 2026-12-20T17:25:10Z dd-7 end or-phpmd-coupling CouplingBetweenObjects: 11->0 on touched classes (#16501)
 2026-12-20T17:25:33Z dd-7 start or-phpmd-coupling (2nd pass)
+2026-12-20T17:27:57Z dd-3 start
+2026-12-20T17:29:17Z dd-7 end or-phpmd-coupling CouplingBetweenObjects: 12->0 on touched classes (#16501)
+- 2026-12-20T17:29:17Z dd-7 run-end 35m reason:other: PR push budget (7 pushes on openregister#16501 this run; more would keep cancelling its CI) and the remaining unclaimed CBO classes need deeper extractions than fit the rest of the run lanes:or-phpmd-coupling
+2026-12-20T17:34:55+00:00 dd-4 start
