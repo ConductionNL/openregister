@@ -580,6 +580,22 @@ class NotificationTemplateRegistry implements NotificationTemplatesInterface {
 			return;
 		}
 
+		$clean = $this->cleanTemplate(template: $template);
+		if ($clean === []) {
+			throw new InvalidArgumentException('A template needs at least one locale with a subject and a body.');
+		}
+
+		$this->config->setAppValue(self::APP_NAME, $key, json_encode($clean));
+	}//end edit()
+
+	/**
+	 * The locales of a template that carry a text, each reduced to a subject and a body.
+	 *
+	 * @param array $template The template by locale.
+	 *
+	 * @return array<string, array{subject: string, body: string}> The clean template.
+	 */
+	private function cleanTemplate(array $template): array {
 		$clean = [];
 		foreach ($template as $locale => $text) {
 			if (is_string($locale) === false || $locale === '' || is_array($text) === false) {
@@ -588,16 +604,12 @@ class NotificationTemplateRegistry implements NotificationTemplatesInterface {
 
 			$clean[$locale] = [
 				'subject' => (string)($text['subject'] ?? ''),
-				'body' => (string)($text['body'] ?? ''),
+				'body'    => (string)($text['body'] ?? ''),
 			];
 		}
 
-		if ($clean === []) {
-			throw new InvalidArgumentException('A template needs at least one locale with a subject and a body.');
-		}
-
-		$this->config->setAppValue(self::APP_NAME, $key, json_encode($clean));
-	}//end edit()
+		return $clean;
+	}//end cleanTemplate()
 
 	/**
 	 * Read an administrator's edit, or null when there is none.
