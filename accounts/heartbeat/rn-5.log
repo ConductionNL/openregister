@@ -64,3 +64,4 @@
 2026-12-20T14:00:41Z rn-5 start
 2026-12-20T14:34:57Z rn-5 end app-dossiq green:main-green-per-rn-3 scenarios:n/a perf:0 sig:~45 units (dossiq#10111)
 - 2026-12-20T14:34:57Z rn-5 run-end 38m reason:other: one app lane worked to a clean stopping point, remaining candidates listed in app-state/dossiq.md lanes:app-dossiq
+2026-12-20T15:00:40Z rn-5 start
