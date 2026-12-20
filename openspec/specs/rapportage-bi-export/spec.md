@@ -285,12 +285,14 @@ Aggregation query results and generated report files MUST be cached to avoid red
 - **WHEN** the same query is repeated within the cache TTL (60 seconds, the aggregation cache's TTL set by the aggregations-backend-native capability; every create, update, delete and transition evicts sooner)
 - **THEN** the cached result MUST be returned in under 50ms
 - **AND** the response MUST include a `X-Cache: HIT` header
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Aggregation\AggregationRunnerAdhocCacheTest::testCacheHitFlipsCachedFlagAndSkipsDispatch (a repeated query is answered from the cache without running the aggregation) and phpunit:Controller\AggregationControllerChartTest::testABarChartOfTheStatusDistribution (a cached answer carries X-Cache: HIT)
 
 #### Scenario: Invalidate cache on data change
 - **GIVEN** a cached aggregation result for schema `meldingen`
 - **WHEN** a new `meldingen` object is created via the objects API
 - **THEN** the cache key for `meldingen` aggregations MUST be invalidated
 - **AND** the next aggregation query MUST execute fresh and return updated counts
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Listener\AggregationCacheInvalidationListenerTest::testCreatedEventEvictsByRegisterAndSchemaSlug (a create evicts that register and schema) and phpunit:Service\Aggregation\AggregationCacheScopeTest::testEvictForSchemaInvalidatesTheEvictedSchema (the next read of the evicted schema misses and runs fresh)
 
 #### Scenario: Cache scheduled report output
 - **GIVEN** a scheduled report that generates a 5MB PDF every Monday
