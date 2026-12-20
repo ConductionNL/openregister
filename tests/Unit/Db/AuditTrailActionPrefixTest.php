@@ -112,6 +112,7 @@ class AuditTrailActionPrefixTest extends TestCase {
 
 	/**
 	 * The list filter `action=portaliq.*` answers every row of the prefix.
+	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#scenario-the-admin-list-filters-on-an-action-prefix
 	 */
 	public function testFindAllFiltersOnAnActionPrefix(): void {

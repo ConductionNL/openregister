@@ -122,11 +122,13 @@ A class implementing `OCP\Activity\IProvider` MUST be registered to parse OpenRe
 - **WHEN** any of these subjects are passed to `parse()`
 - **THEN** the provider SHALL return a valid parsed event with rich subject and icon
 - **AND** unknown subjects SHALL cause `UnknownActivityException` to be thrown
+- @e2e exclude an activity provider contract with no screen of its own; asserted by phpunit:Activity\ProviderTest::testParseHandlesAllNineSubjects and Activity\ProviderTest::testParseThrowsForUnknownSubject
 
 #### Scenario: Provider throws UnknownActivityException for foreign events
 - **GIVEN** an activity event with app `'files'` or an unrecognized subject
 - **WHEN** `Provider::parse()` is called
 - **THEN** it SHALL throw `OCP\Activity\Exceptions\UnknownActivityException`
+- @e2e exclude an activity provider contract with no screen of its own; asserted by phpunit:Activity\ProviderTest::testParseThrowsForForeignApp and Activity\ProviderTest::testParseThrowsForUnknownSubject
 
 ### Requirement: An IFilter MUST allow users to filter the activity stream for OpenRegister events
 
@@ -144,6 +146,7 @@ A class implementing `OCP\Activity\IFilter` MUST be registered so users can view
 - **WHEN** `filterTypes()` is called
 - **THEN** it SHALL return `['openregister_objects', 'openregister_registers', 'openregister_schemas']`
 - **AND** `allowedApps()` SHALL return `['openregister']`
+- @e2e exclude an activity filter contract with no screen of its own; asserted by phpunit:Activity\FilterTest::testFilterTypes and Activity\FilterTest::testAllowedApps
 
 ### Requirement: ActivitySettings subclasses MUST allow per-type notification configuration
 
