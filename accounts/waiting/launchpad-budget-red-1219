@@ -1,1 +1,1 @@
-2026-12-20T20:50:20Z nextcloud-vue#3632 + hydra#849 merge and the nc-vue release, then launchpad re-measures on its normal bump (rn-8 20:25Z); recheck cb-8
+2026-12-20T21:12:57Z waits on: nextcloud-vue release containing #3632 (merged 21:12Z) and launchpad's nc-vue bump, then a launchpad main ci.yml dispatch to re-measure the Workspace (rn-8)
