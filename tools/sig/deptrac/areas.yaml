@@ -6418,6 +6418,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/RelationsRecords[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/RelationsTimeline[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/ShareLinksControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/SourcePayload[.]php$'

@@ -20,6 +20,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\RelationsController;
 use OCA\OpenRegister\Controller\Support\RelationTypeLookup;
+use OCA\OpenRegister\Controller\Support\RelationsTimeline;
 use OCA\OpenRegister\Exception\NoVtodoCalendarException;
 use OCA\OpenRegister\Files\Service\NoteService;
 use OCA\OpenRegister\Kernel\Contracts\ObjectCalendarEventsInterface;
@@ -118,11 +119,8 @@ class RelationsControllerPrivatePathsTest extends TestCase {
 	 * @return void
 	 */
 	public function testATypeWithoutResultsAddsNothingToTheTimeline(): void {
-		$controller = $this->controller(container: $this->createMock(ContainerInterface::class), logger: $this->createMock(LoggerInterface::class));
-
-		$timeline = (new ReflectionMethod(RelationsController::class, 'buildTimeline'))->invoke(
-			$controller,
-			['notes' => ['error' => 'down'], 'emails' => ['results' => [['id' => 1, 'date' => '2026-01-02']]]]
+		$timeline = (new RelationsTimeline())->build(
+			relations: ['notes' => ['error' => 'down'], 'emails' => ['results' => [['id' => 1, 'date' => '2026-01-02']]]]
 		);
 
 		$this->assertCount(1, $timeline);
