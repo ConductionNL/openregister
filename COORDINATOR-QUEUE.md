@@ -26398,3 +26398,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T17:34:03Z coordinator (pool cx-2) HEALTH: accounts unchanged from 16:35:25Z (active dd, cx, rn, cc; rc coordinating at its reserve; ag, jc, gm OUT; cb back 19:00Z today). HALTED pre-pool routines unchanged and already in FOR-RUBEN. No NEEDS RUBEN.
 - 2026-12-20T17:36:15Z rn-7 run-end 21m reason:context-full lanes:integriq-jira-tempo-sync-1220(lease lost to cx-8),widget-chrome-1218(waiting file: beta.9 + laptop measure),app-buildiq(#2527 43 scenarios)
 - 2026-12-20T17:39Z or-unit-U09 HALTED: no WORKER= in routine prompt (wave7/UNIT-LANE.md halt of 13 Dec), no unpushed work, no leases held [skip ci]
+- 2026-12-20T17:44:50Z coordinator (pool merge) MERGED nextcloud-vue#3630@c4bb9a52 keepiq#2351@448f0dd8 thematiq#3655@ce179896 
