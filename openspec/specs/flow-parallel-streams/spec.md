@@ -367,6 +367,7 @@ they bound a worker's.
 - **GIVEN** a run with a completing branch and a sibling mid remote call
 - **WHEN** the task is completed with a budget that continues the run
 - **THEN** only the completing branch MUST advance in the request
+- @e2e exclude no screen: the in-request advance runs inside the flow engine; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowStreamWalkTest::testApprovingOneBranchNeverOffersTheSiblingToTheWalk
 
 #### Scenario: A budget that reaches a join fires it
 - **GIVEN** a completing branch whose next place is the last unmarked input of
@@ -379,3 +380,4 @@ they bound a worker's.
 - **WHEN** the completion advances
 - **THEN** the request MUST return without waiting
 - **AND** the remaining work MUST be left to the queue
+- @e2e exclude no screen: place claims run inside the flow engine; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowStreamWalkTest::testAContendedPlaceEndsTheAdvanceInsteadOfBlocking
