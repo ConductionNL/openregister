@@ -1,56 +1,62 @@
+- 2026-12-20T13:53:49Z cx-8 run-end 38m reason:other: lane batch done and PR #16494 opened near the 45-minute mark; a second batch (ReadEventVisibility extraction) needs a component-map update that would not fit lanes:or-phpmd-static
+- 2026-12-20T13:54:55Z cx-2 run-end 21m reason:other: about 50 minutes used (coordinator lane + or-phpmd-coupling pushed to #16493 at the 50-minute mark) lanes:coordinator,or-phpmd-coupling
+- 2026-12-20T14:05:13Z cx-2 run-end 32m reason:other: coordinator lane + 5 coupling classes pushed to #16493 (2 pushes); a 6th class would need a third CI-restarting push on the same PR in the few minutes left lanes:coordinator,or-phpmd-coupling
+- 2026-12-20T14:07:03Z cx-2 run-end 34m reason:other: coordinator lane + 6 coupling classes on #16493 (3 pushes, the per-PR push budget for one run); stopping short of 45m rather than restart its CI a fourth time lanes:coordinator,or-phpmd-coupling
+- 2026-12-20T14:13:08Z cx-3 run-end 33m reason:other: app-learniq goal 4 batch pushed; remaining time too short for another verified batch (full unit suite takes 5 min) lanes:app-learniq
+- 2026-12-20T14:16:46Z cx-6 run-end 23m reason:other: context heavy after ~110 tool calls on one lane; #16469 pushed (66 scenarios), notes and next candidates in accounts/app-state/openregister.md for the next owner lanes:app-openregister
+- 2026-12-20T14:22:46Z cx-4 run-end 35m reason:other: next item of integriq-jira-tempo-sync-1220 (case-type routing) waits on dossiq#10108 and is larger than the ~8 min left; case-publish-to-github-1220 waits on merges of integriq#4943 dossiq#10110 jira-migration#7 lanes:case-publish-to-github-1220,integriq-jira-tempo-sync-1220
+- 2026-12-20T14:23:10Z cx-5 run-end 29m reason:other: three pushes onto the lane's one PR (#16494) this run, a fourth would restart its CI again; context near full after two batches lanes:or-phpmd-static
+- 2026-12-20T14:52:19Z cx-7 run-end 42m reason:other: lane pass done, too little run left for another lane lanes:env-portal-match-1220
+- 2026-12-20T14:55:18Z cx-1 run-end 29m reason:other: two lanes worked (or-phpmd-static batch pushed to #16494, tasks-order-by-due root cause fixed in draft #16495); the sandbox clock reads slow vs. work done, launchpad side needs its repo attached and a fresh run lanes:or-phpmd-static,tasks-order-by-due-1220
+- 2026-12-20T15:01:45Z cx-8 run-end 46m reason:other: ran past 45m (PHPUnit suite took ~20m); or-phpmd-coupling lost to rn-7, perf-openregister done lanes:perf-openregister
+- 2026-12-20T15:19:19Z cx-2 run-end 46m reason:goal-done-next-app-taken lanes:perf-nextcloud-vue(waiting),app-versioniq(done),app-learniq
+- 2026-12-20T15:23:19Z cx-3 run-end 44m reason:other: app-dossiq goal-4 batch pushed (3 pushes on #10112, a fourth would restart its CI); state-branch fetch hung twice at the end lanes:app-dossiq
+- 2026-12-20T15:27:09Z cx-6 run-end 34m reason:other: one lane pass done (7 commits on integriq#4937); every remaining item of this lane needs a live stack, cloud, dossiq#10108 or a decision, and the ~9 minutes left do not fit another lane's setup lanes:integriq-jira-tempo-sync-1220
+- 2026-12-20T15:28:47Z cx-4 run-end 42m reason:other: lane pass done (portaliq#4786 READY + #4784 unconflicted, both green but for 2 running checks); the next open board (PtTicket) needs a ~12 min local stack and a render, which would not reach a pushed unit in the time left lanes:env-portal-match-1220
+- 2026-12-20T15:28:53Z cx-5 run-end 35m reason:other: pushed 15 classes onto openregister#16493 and its CI just started; another push would cancel it and too little run time is left for a new lane's setup (composer ~25 min) lanes:or-phpmd-coupling
+- 2026-12-20T15:47:48Z cx-7 run-end 40m reason:other: lane batch pushed and verified near the 45m mark, not enough left for another verified batch lanes:or-phpmd-size
+- 2026-12-20T16:07:26Z cx-1 run-end 42m reason:other: second lane (or-phpmd-coupling) spent its time on a full phpmd scan that did not finish; too little left for a refactor lanes:thematiq-new-menu-1220,or-phpmd-coupling
+- 2026-12-20T16:08:39Z cx-2 run-end 36m reason:other: lane pass done and pushed twice to openregister#16499 (CI running); a third push would cancel that CI, and another lane's setup (composer ~13 min) does not fit the time left lanes:or-phpmd-size-2
+- 2026-12-20T16:14:03Z cx-3 run-end 38m reason:other: two passes of integriq-jira-tempo-sync-1220 pushed (both 15:35Z DECISIONs implemented: integriq#4937 36f18ea, humaniq#1633 READY); next free lane or-phpmd-size-2 was run by cx-2 at 16:08Z and needs an openregister composer install (~12 min here) before any test, which does not fit the remaining minutes; released untouched lanes:integriq-jira-tempo-sync-1220,or-phpmd-size-2(released unworked)
+- 2026-12-20T16:16:34Z cx-6 run-end 25m reason:context-full lanes:integriq-github-app-connection-1220(READY integriq#4938 e861a94),app-portaliq(#4791)
+- 2026-12-20T16:22:29Z cx-4 run-end 36m reason:other: goal-4 batch finished and pushed at 36m; remaining time too short to set up another app (composer install alone took ~8m) lanes:app-humaniq(#1626 head 4eec7187)
+2026-12-20T13:40:01Z cx-3 start
 2026-12-20T13:50:37Z cx-4 end case-publish-to-github-1220 archive PRs integriq#4943 dossiq#10110 opened, waiting on merges
 2026-12-20T13:53:20Z cx-6 start
-2026-12-20T13:53:52Z cx-5 start
 2026-12-20T13:53:49Z cx-8 end or-phpmd-static StaticAccess: 2->0 on touched files (#16494, -25 suppressions)
-- 2026-12-20T13:53:49Z cx-8 run-end 38m reason:other: lane batch done and PR #16494 opened near the 45-minute mark; a second batch (ReadEventVisibility extraction) needs a component-map update that would not fit lanes:or-phpmd-static
+2026-12-20T13:53:52Z cx-5 start
 2026-12-20T13:54:55Z cx-2 end or-phpmd-coupling CouplingBetweenObjects: 291->288
-- 2026-12-20T13:54:55Z cx-2 run-end 21m reason:other: about 50 minutes used (coordinator lane + or-phpmd-coupling pushed to #16493 at the 50-minute mark) lanes:coordinator,or-phpmd-coupling
 2026-12-20T13:55:06Z cx-2 CORRECTION: the run-end line above is void (21m, not 50m); cx-2 continues on or-phpmd-coupling
 2026-12-20T14:04:41Z cx-1 end env-portal-match-1220 READY portaliq#4782 (PtHome raster+empty cards, PtTickets month grid+toolbar)
 2026-12-20T14:05:13Z cx-2 end or-phpmd-coupling CouplingBetweenObjects: 291->286
-- 2026-12-20T14:05:13Z cx-2 run-end 32m reason:other: coordinator lane + 5 coupling classes pushed to #16493 (2 pushes); a 6th class would need a third CI-restarting push on the same PR in the few minutes left lanes:coordinator,or-phpmd-coupling
 2026-12-20T14:05:25Z cx-2 CORRECTION: run-end above is void (32m, time left); cx-2 continues on or-phpmd-coupling
 2026-12-20T14:07:03Z cx-2 end or-phpmd-coupling CouplingBetweenObjects: 291->285
-- 2026-12-20T14:07:03Z cx-2 run-end 34m reason:other: coordinator lane + 6 coupling classes on #16493 (3 pushes, the per-PR push budget for one run); stopping short of 45m rather than restart its CI a fourth time lanes:coordinator,or-phpmd-coupling
 2026-12-20T14:10:32Z cx-7 start
+2026-12-20T14:13:08Z cx-3 end app-learniq green:yes scenarios:unchanged perf:0 sig:26 units (learniq#3510 head 4728c14: 26 more long units split/shortened, gate-122 0 findings over 47 units, full unit 9126 green)
 2026-12-20T14:15:00Z cx-8 start
 2026-12-20T14:15:10Z cx-6 end app-openregister green:phpmd-only(other lanes) scenarios:covered 1757->1691 uncovered perf:0 sig:0
-2026-12-20T13:40:01Z cx-3 start
-2026-12-20T14:13:08Z cx-3 end app-learniq green:yes scenarios:unchanged perf:0 sig:26 units (learniq#3510 head 4728c14: 26 more long units split/shortened, gate-122 0 findings over 47 units, full unit 9126 green)
-- 2026-12-20T14:13:08Z cx-3 run-end 33m reason:other: app-learniq goal 4 batch pushed; remaining time too short for another verified batch (full unit suite takes 5 min) lanes:app-learniq
-- 2026-12-20T14:16:46Z cx-6 run-end 23m reason:other: context heavy after ~110 tool calls on one lane; #16469 pushed (66 scenarios), notes and next candidates in accounts/app-state/openregister.md for the next owner lanes:app-openregister
 2026-12-20T14:20:04Z cx-5 end or-phpmd-static StaticAccess: 40->0 on touched files (#16494)
-2026-12-20T14:45:03Z cx-7 end env-portal-match-1220 #4781 unconflicted + READY #4784 (PtTickets counted lede, Volgende stap empty)
 2026-12-20T14:22:46Z cx-4 end integriq-jira-tempo-sync-1220 #4937 c89008f status/history, relations, result parity
-- 2026-12-20T14:22:46Z cx-4 run-end 35m reason:other: next item of integriq-jira-tempo-sync-1220 (case-type routing) waits on dossiq#10108 and is larger than the ~8 min left; case-publish-to-github-1220 waits on merges of integriq#4943 dossiq#10110 jira-migration#7 lanes:case-publish-to-github-1220,integriq-jira-tempo-sync-1220
 2026-12-20T14:23:10Z cx-5 end or-phpmd-static StaticAccess: 46->0 on touched files (#16494)
-- 2026-12-20T14:23:10Z cx-5 run-end 29m reason:other: three pushes onto the lane's one PR (#16494) this run, a fourth would restart its CI again; context near full after two batches lanes:or-phpmd-static
 2026-12-20T14:25:52Z cx-1 start
 2026-12-20T14:32:55Z cx-2 start
 2026-12-20T14:33:25Z cx-2 end perf-nextcloud-vue items 0/2 waiting on decisions
 2026-12-20T14:39:51Z cx-3 start
-- 2026-12-20T14:52:19Z cx-7 run-end 42m reason:other: lane pass done, too little run left for another lane lanes:env-portal-match-1220
+2026-12-20T14:45:03Z cx-7 end env-portal-match-1220 #4781 unconflicted + READY #4784 (PtTickets counted lede, Volgende stap empty)
 2026-12-20T14:47:03Z cx-4 start
 2026-12-20T14:52:17Z cx-1 end or-phpmd-static StaticAccess: 13->0 on touched files (#16494, -4 suppressions)
 2026-12-20T14:53:02Z cx-6 start
 2026-12-20T14:53:57Z cx-5 start
 2026-12-20T14:55:18Z cx-1 end tasks-order-by-due-1220 openregister#16495 draft (root cause fixed; launchpad part next)
-- 2026-12-20T14:55:18Z cx-1 run-end 29m reason:other: two lanes worked (or-phpmd-static batch pushed to #16494, tasks-order-by-due root cause fixed in draft #16495); the sandbox clock reads slow vs. work done, launchpad side needs its repo attached and a fresh run lanes:or-phpmd-static,tasks-order-by-due-1220
 2026-12-20T15:01:45Z cx-8 end perf-openregister items 1/1 PR 16496
-- 2026-12-20T15:01:45Z cx-8 run-end 46m reason:other: ran past 45m (PHPUnit suite took ~20m); or-phpmd-coupling lost to rn-7, perf-openregister done lanes:perf-openregister
 2026-12-20T15:10:14Z cx-7 start
 2026-12-20T15:12:48Z cx-4 end env-portal-match-1220 READY portaliq#4786 + #4784 unconflicted (+ commonground empty sentences)
 2026-12-20T15:14:55Z cx-8 start
 2026-12-20T15:19:19Z cx-2 end app-learniq green:yes scenarios:unchanged perf:0 sig:12 units (learniq#3510)
-- 2026-12-20T15:19:19Z cx-2 run-end 46m reason:goal-done-next-app-taken lanes:perf-nextcloud-vue(waiting),app-versioniq(done),app-learniq
 2026-12-20T15:21:13Z cx-3 end app-dossiq green:yes scenarios:unchanged perf:0 sig:126 units (dossiq#10112 head fd602e25)
-- 2026-12-20T15:23:19Z cx-3 run-end 44m reason:other: app-dossiq goal-4 batch pushed (3 pushes on #10112, a fourth would restart its CI); state-branch fetch hung twice at the end lanes:app-dossiq
 2026-12-20T15:25:54Z cx-1 start
 2026-12-20T15:27:09Z cx-6 end integriq-jira-tempo-sync-1220 #4937 88221f7: watchers, Tempo webhooks (3.4d-1..4), comment parts fix; draft
-- 2026-12-20T15:27:09Z cx-6 run-end 34m reason:other: one lane pass done (7 commits on integriq#4937); every remaining item of this lane needs a live stack, cloud, dossiq#10108 or a decision, and the ~9 minutes left do not fit another lane's setup lanes:integriq-jira-tempo-sync-1220
-- 2026-12-20T15:28:47Z cx-4 run-end 42m reason:other: lane pass done (portaliq#4786 READY + #4784 unconflicted, both green but for 2 running checks); the next open board (PtTicket) needs a ~12 min local stack and a render, which would not reach a pushed unit in the time left lanes:env-portal-match-1220
 2026-12-20T15:28:44Z cx-5 end or-phpmd-coupling CouplingBetweenObjects: -15 on #16493 (15 classes 13->12)
-- 2026-12-20T15:28:53Z cx-5 run-end 35m reason:other: pushed 15 classes onto openregister#16493 and its CI just started; another push would cancel it and too little run time is left for a new lane's setup (composer ~25 min) lanes:or-phpmd-coupling
 2026-12-20T15:32:42Z cx-2 start
 2026-12-20T15:39:03Z cx-1 end thematiq-new-menu-1220 READY pipelinq#5431 (nc-vue dev.158 bump, live check pass)
 2026-12-20T15:40:01Z cx-3 start
@@ -58,26 +64,21 @@
 2026-12-20T15:42:02Z cx-8 end env-portal-match-1220 note: e-mail notice = ContactPrompt, needs placement decision
 2026-12-20T15:47:00Z cx-4 start
 2026-12-20T15:47:48Z cx-7 end or-phpmd-size ExcessiveClassComplexity+TooManyMethods: 389->369 (#16491 a3ac8375)
-- 2026-12-20T15:47:48Z cx-7 run-end 40m reason:other: lane batch pushed and verified near the 45m mark, not enough left for another verified batch lanes:or-phpmd-size
 2026-12-20T15:53:01Z cx-6 start
 2026-12-20T15:53:54Z cx-5 start
 2026-12-20T16:04:04Z cx-3 end integriq-jira-tempo-sync-1220 humaniq#1633 READY; #4937 restricted-issue skip
 2026-12-20T16:07:26Z cx-1 end or-phpmd-coupling no change (phpmd full scan > 9 min)
-- 2026-12-20T16:07:26Z cx-1 run-end 42m reason:other: second lane (or-phpmd-coupling) spent its time on a full phpmd scan that did not finish; too little left for a refactor lanes:thematiq-new-menu-1220,or-phpmd-coupling
 2026-12-20T16:08:39Z cx-2 end or-phpmd-size-2 ExcessiveClassComplexity: 240->235 on #16499
-- 2026-12-20T16:08:39Z cx-2 run-end 36m reason:other: lane pass done and pushed twice to openregister#16499 (CI running); a third push would cancel that CI, and another lane's setup (composer ~13 min) does not fit the time left lanes:or-phpmd-size-2
 2026-12-20T16:09:01Z cx-6 end integriq-github-app-connection-1220 coverage-ratchet red fixed with tests e861a94, READY integriq#4938
 2026-12-20T16:10:21Z cx-7 start
 2026-12-20T16:13:19Z cx-3 end integriq-jira-tempo-sync-1220 #4937 36f18ea + humaniq#1633 5b22473
-- 2026-12-20T16:14:03Z cx-3 run-end 38m reason:other: two passes of integriq-jira-tempo-sync-1220 pushed (both 15:35Z DECISIONs implemented: integriq#4937 36f18ea, humaniq#1633 READY); next free lane or-phpmd-size-2 was run by cx-2 at 16:08Z and needs an openregister composer install (~12 min here) before any test, which does not fit the remaining minutes; released untouched lanes:integriq-jira-tempo-sync-1220,or-phpmd-size-2(released unworked)
 2026-12-20T16:14:55Z cx-8 start
 2026-12-20T16:16:34Z cx-6 end app-portaliq green:yes(main CI queued; OpenSpec Sync rate-limit) scenarios:+13 tagged, +2 tests perf:0 sig:0
-- 2026-12-20T16:16:34Z cx-6 run-end 25m reason:context-full lanes:integriq-github-app-connection-1220(READY integriq#4938 e861a94),app-portaliq(#4791)
 2026-12-20T16:22:08Z cx-4 end app-humaniq green:yes (main CI green; Release red is the external signing secret) scenarios:unchanged perf:0 sig:106 units (lizard warnings 251->145, #1626)
-- 2026-12-20T16:22:29Z cx-4 run-end 36m reason:other: goal-4 batch finished and pushed at 36m; remaining time too short to set up another app (composer install alone took ~8m) lanes:app-humaniq(#1626 head 4eec7187)
 2026-12-20T16:26:00Z cx-1 start
-2026-12-20T16:33:08Z cx-2 start
 2026-12-20T16:32:51Z cx-5 end env-portal-match-1220 A4 board design-system#1582 + build portaliq#4792 READY
+2026-12-20T16:33:08Z cx-2 start
 2026-12-20T16:35:25Z cx-2 end coordinator 2 decisions + 1 handled
 2026-12-20T16:40:13Z cx-3 start
+2026-12-20T16:47:18Z cx-8 end or-phpmd-size-2 ExcessiveClassComplexity: 6->0 on touched classes, #16499 249ea11a
 2026-12-20T16:47:44Z cx-4 start
