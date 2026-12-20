@@ -318,4 +318,18 @@ class ObjectFileAccessFailClosedTest extends TestCase {
 
 		$this->assertSame('obj-1', $this->access->changeable(ref: $ref, verb: ObjectFileAccess::ADD_FILES)->getUuid());
 	}//end testWithoutFileVerbsTheUpdateRightAddsAFile()
+
+	/**
+	 * A schema naming no file verb: a reader who may not update the object is
+	 * refused 403 before any file is written.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md#scenario-a-reader-who-may-not-update-cannot-add-a-file
+	 */
+	public function testAReaderWhoMayNotUpdateCannotAddAFile(): void {
+		$this->callerHolds(block: ['read' => ['staff'], 'update' => ['beheer']], granted: ['read']);
+		$ref = new ObjectRef(register: 3, schema: 7, id: 'obj-1');
+
+		$this->assertSame('obj-1', $this->access->readable(ref: $ref)->getUuid(), 'precondition: lezer reads the object');
+		$this->assertSame(403, $this->denial(fn () => $this->access->changeable(ref: $ref, verb: ObjectFileAccess::ADD_FILES)));
+	}//end testAReaderWhoMayNotUpdateCannotAddAFile()
 }//end class

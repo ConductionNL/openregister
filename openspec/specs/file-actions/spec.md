@@ -1713,6 +1713,7 @@ Every change to an object's files SHALL require update on that object, decided b
 - **WHEN** `lezer` uploads a file to it
 - **THEN** the response is HTTP 403
 - **AND** no file is created
+- @e2e exclude an HTTP contract (403) with no screen of its own, as the page offers no upload without the right; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Files\Service\File\ObjectFileAccessFailClosedTest::testAReaderWhoMayNotUpdateCannotAddAFile
 
 ### Requirement: Existing files move into OpenRegister's own account (REQ-OFOA-004)
 
