@@ -138,6 +138,7 @@ uuid/slug rather than minting new ones.
 - **GIVEN** an instance where the migration already ran
 - **WHEN** it runs again
 - **THEN** no column or index is added a second time and no row is modified.
+- @e2e exclude covered by tests/Unit/Migration/Version1Date20260828100000Test.php::testAFullyMigratedTableWritesNothing and tests/Unit/Migration/Version1Date20260828100000Test.php::testOnlyWhatIsMissingIsAdded (phpunit; a migrated table gets no column or index a second time; the step only adds columns, so no row is touched)
 
 ### Requirement: A leaf app's organisations are adopted, not re-created (REQ-ORG-106)
 
