@@ -573,6 +573,35 @@ class TaskServiceTest extends TestCase {
 	}//end testAVerbOnATerminalTaskConflictsNamingTheState()
 
 	/**
+	 * A STALE DECISION BUTTON LOSES TO THE RECORDED OUTCOME: a reject sent
+	 * from a notification rendered before the task was approved is refused
+	 * with a conflict naming the terminal state, and the approving outcome
+	 * stays recorded (nothing is written).
+	 *
+	 * @return void
+	 * @spec openspec/specs/flow-task-projections/spec.md#scenario-a-stale-decision-button-loses-to-the-recorded-outcome
+	 */
+	public function testAStaleRejectLosesToTheRecordedApproval(): void {
+		$approved = $this->openTask();
+		$approved->setState(Task::STATE_COMPLETED);
+		$approved->setIsTerminal(true);
+		$approved->setOutcome('approved');
+		$this->tasks->method('findByUuid')->willReturn($approved);
+		$this->tasks->expects($this->never())->method('updateIfOpen');
+		$this->tasks->expects($this->never())->method('update');
+
+		try {
+			$this->service()->completeWithAnswer(uuid: 't-7', answer: new TaskAnswer(outcome: 'rejected', comment: 'too late'), actor: 'alice');
+			$this->fail('A stale reject overwrote a recorded approval.');
+		} catch (TaskConflictException $conflict) {
+			$this->assertStringContainsString(Task::STATE_COMPLETED, $conflict->getMessage());
+		}
+
+		$this->assertSame('approved', $approved->getOutcome());
+		$this->assertSame(Task::STATE_COMPLETED, $approved->getState());
+	}//end testAStaleRejectLosesToTheRecordedApproval()
+
+	/**
 	 * A DENIED VERB IS AUDITED: the denial appends an authorized=false entry
 	 * and the denial still propagates.
 	 *

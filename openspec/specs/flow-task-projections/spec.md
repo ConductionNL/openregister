@@ -180,6 +180,7 @@ approve and reject buttons standing in anyone's notification list.
 - **WHEN** the reject action is invoked
 - **THEN** it MUST be refused with a conflict naming the terminal state
 - **AND** the recorded outcome MUST still be the approving one
+- @e2e exclude decision verb refusal over the API with no screen of its own; asserted by phpunit:Service\Task\TaskServiceTest::testAStaleRejectLosesToTheRecordedApproval (TaskConflictException naming completed, outcome still approved, nothing written)
 
 ### Requirement: Deadline notifications filter on the derived predicate
 
@@ -494,6 +495,7 @@ further request per row.
 - **THEN** the request MUST carry the filter to the inbox query
 - **AND** the reported total MUST be the total matching the filter across all
   pages
+- @e2e exclude inbox query contract with no screen of its own; asserted by phpunit:Service\Task\TaskInboxServiceTest::testAStateFilterNarrowsTheQueryAndTheTotalNotThePage (the state filter reaches findInbox and countInbox, total 13 over a page of 3) and Db\TaskMapperQueriesTest::testFindInboxFiltersAndSortsInTheDatastore (the filter is a SQL predicate)
 
 ### Requirement: The task surfaces speak the task vocabulary
 
