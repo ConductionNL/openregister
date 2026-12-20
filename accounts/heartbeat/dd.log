@@ -758,3 +758,4 @@
 2026-12-20T21:56:40Z dd-3 end app-openregister green:1 PR (#16510 ratchet) scenarios:covered 1727->1620 missing perf:0 sig:1 unit
 2026-12-20T21:58:01Z dd-3 end app-openregister green:#16510 open (fixes main ratchet) scenarios:covered 1727->1618 missing perf:0 sig:1 unit
 - 2026-12-20T21:58:01Z dd-3 run-end 32m reason:other: only openregister/.github are reachable from this session, so the free priority-1 lanes in other repos cannot be taken; app-openregister goal 2 worked twice (109 scenarios) until the unit-linkable yield fell below one per few minutes; notes in app-state/openregister.md lanes:app-openregister
+2026-12-20T21:59:53Z dd-4 end perf-dossiq #10098 proven on the stack (caseType read once)
