@@ -1,2 +1,2 @@
-# PRs the pool merge held at 2026-12-19T23:34:39Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
+# PRs the pool merge held at 2026-12-19T23:43:33Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
 shillinq#4059 new red: Hydra Gates PHPUnit (PHP 8.4, NC stable35, pgsql);
