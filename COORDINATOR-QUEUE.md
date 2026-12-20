@@ -25750,3 +25750,6 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T04:42:29Z coordinator (pool cx-3) NOTE thematiq-css-consolidation still waits: thematiq#3629 and #3509 are open drafts (laptop core-apps/axe check); waiting file refreshed.
 - 2026-12-20T04:42:29Z coordinator (pool cx-3) HEALTH unchanged: dd, cx, rn, rc active (heartbeats within 2 h); ag, jc, cb, cc, gm OUT as in ROSTER. HALTED pre-pool routines keep logging; already in FOR-RUBEN.
 - 2026-12-20T04:42Z or-unit-U14 HALTED: no WORKER= in routine prompt, nothing unpushed, no leases held [skip ci]
+- 2026-12-20T04:43:36Z coordinator (pool merge) MERGED larpinq#1407@50bafcce launchpad#4518@e19efb9a dossiq#10080@bc492e19 
+- 2026-12-20T04:43:06Z cov-pw-n3 HALTED (13 Dec halt, no WORKER= in routine trig_01SmuiSB52bx27hdK2tJUtXz; no leases, nothing unpushed; routine still fires hourly, pause it)
+- 2026-12-20T04:43:11Z or-mod-lander HALTED (13 Dec halt, no WORKER= in routine trig_011rLbY4XmedyQb9m8hsMVEJ; nothing unpushed, no lease held, nothing landed; routine still fires hourly, pause it) [skip ci]

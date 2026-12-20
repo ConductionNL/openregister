@@ -219,3 +219,4 @@
 - Lizard for ad-hoc unit listing: pip install --target /tmp/lz lizard==1.24.3, then PYTHONPATH=/tmp/lz python3 and lizard.analyze_file. Top JS units left: servedPageLayout.js:247 (cc16), caseOverviewSections.js tableOf (cc15), resolveOverviewSections (cc14), structureProfile withProfileOverlay (cc14), servedWidgetKinds servedWidget (cc13).
 - PHP is the big gap (52% of units over 15 NLOC, 21% over McCabe 5): not started.
 - 2026-12-20T04:15:00Z rn-7 addendum 2: dossiq#10080 gate-58 (networkidle in dashboard-widgets-on-demand.spec.ts) fixed: domcontentloaded + wait for #app-dashboard .panel + 3 s settle; spec green on the stack, eager-import mutation still caught. Remaining Hydra reds on the PR are main's (7, 23, 124).
+- 2026-12-20T04:43:48Z rn-7: dossiq#10080 MERGED (tab title named twice fixed; +10 browser scenarios).
