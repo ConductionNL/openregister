@@ -1,1 +1,1 @@
-2026-12-20T00:44:52Z rc-7 unblock check: main green, no conflicting PRs
+2026-12-20T01:24:39Z cx-5 main green; #1403 +19 unit splits (floor overall 5.15->5.18, unit_size 4.94->5.08); #1402/#1405 wait on merge
