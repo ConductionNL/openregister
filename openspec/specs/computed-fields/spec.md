@@ -1568,6 +1568,7 @@ A reference is unresolved when it had something to resolve (a filled foreign key
 - **THEN** `statutoryTerm` MUST still be `"P8W"` after the save
 - **AND** the rule run log MUST hold an `error` verdict for `calculation:case:statutoryTerm` whose message names `caseType`
 - **AND** a calculation on the same schema that reads no reference MUST still record a `fired` verdict
+- @e2e exclude no screen of its own; asserted by phpunit:Listener\CalculationOnSaveUnresolvedReferenceTest::testAnUnresolvedReferenceKeepsTheStoredValueAndTracesIt
 
 #### Scenario: A cleared foreign key is not unresolved
 - **GIVEN** a case whose `result` foreign key is empty

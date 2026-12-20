@@ -797,6 +797,7 @@ After a run whose fetch was `complete`, every sync record of the source not seen
 - **WHEN** the run ends
 - **THEN** the run MUST be `partial` with `complete: false`
 - **AND** no record MUST be tombstoned
+- @e2e exclude no screen of its own; asserted by phpunit:Service\Sync\HarvestPipelineServiceTest::testAnIncompleteBatchTombstonesNothing
 
 #### Scenario: an id the fetcher reports in errors is not tombstoned
 @e2e exclude a background job rule (an errored id counts as seen and is not tombstoned) with no screen of its own; asserted by PHPUnit

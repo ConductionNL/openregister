@@ -224,6 +224,7 @@ realisation SHALL be individually addressable.
 - **THEN** evaluation MUST stop at the declared bound and report an error
   naming it
 - **AND** the case plan MUST NOT be left partially transitioned
+- @e2e exclude no screen of its own; asserted by phpunit:Service\Case\CasePlanCascadeTest::testAnUnboundedCascadeFailsLoudlyAndRollsBack
 
 ### Requirement: A human plan item is realised by a task, and a stage may be realised by a flow run
 

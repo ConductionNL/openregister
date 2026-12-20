@@ -43,6 +43,7 @@ narrowed rather than silently receiving less.
 - **GIVEN** a schema declaring a non-sensitive handler field
 - **WHEN** a caller probes with that field in `reveal`
 - **THEN** the answer carries that field and nothing else from the row
+- @e2e exclude no screen of its own; asserted by phpunit:Service\CrossRegisterExistenceServiceTest::testADeclaredFieldIsRevealedOnRequest
 
 #### Scenario: a sensitive field is refused by name
 

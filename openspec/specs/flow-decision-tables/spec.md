@@ -148,6 +148,7 @@ a value for every declared output. It SHALL also be refused on a COLLECT table.
   `defaultOutputs`
 - **WHEN** the step fires
 - **THEN** the step MUST fail with `no_rule_matched`
+- @e2e exclude no screen of its own; asserted by phpunit:Service\Flow\Nodes\DecisionTableNodeTest::testNoMatchWithoutDefaultsFailsLoudly
 
 #### Scenario: No match with a complete default row decides the default
 

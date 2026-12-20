@@ -422,6 +422,9 @@ class TaskSequenceServiceTest extends TestCase {
 		self::assertStringContainsString('Position 1', $terminated[0][1]);
 	}//end testAnOutcomeThatNeitherApprovesNorRejectsDoesNotEnableTheNextPosition()
 
+	/**
+	 * @spec openspec/specs/flow-approval-consolidation/spec.md#scenario-an-unknown-outcome-on-the-last-position-ends-the-sequence-undecided
+	 */
 	public function testAnUnknownOutcomeOnTheLastPositionDoesNotCompleteTheSequence(): void {
 		$sequence = $this->runningSequence();
 		$this->taskReader->method('findBySequence')->willReturn(

@@ -75,6 +75,9 @@ final class ClassificationFloorGuardTest extends TestCase {
 		);
 	}
 
+	/**
+	 * @spec openspec/specs/classification-clearance/spec.md#scenario-lowering-below-the-type-default-is-refused
+	 */
 	public function testLoweringBelowTheTypeDefaultIsRefusedNamingBothLevels(): void {
 		$asked = [];
 		$guard = self::guard(['type-1' => ['minimum' => 'zaakvertrouwelijk']], $asked);

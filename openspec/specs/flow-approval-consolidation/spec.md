@@ -569,6 +569,7 @@ declares no usable entry.
 - **THEN** the sequence MUST become terminal as undecided
 - **AND** `TaskSequenceUndecidedEvent` MUST be dispatched
 - **AND** `TaskSequenceCompletedEvent` MUST NOT be dispatched
+- @e2e exclude no screen of its own; asserted by phpunit:Service\Task\TaskSequenceServiceTest::testAnUnknownOutcomeOnTheLastPositionDoesNotCompleteTheSequence
 
 #### Scenario: The remaining positions are terminated with a reason
 

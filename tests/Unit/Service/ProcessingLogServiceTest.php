@@ -360,6 +360,7 @@ class ProcessingLogServiceTest extends TestCase {
 	 * @e2e avg-verwerkingsregister::log-bulk-data-operations
 	 *
 	 * @return void
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-bulk-list-collapses-to-one-entry
 	 */
 	public function testListReadCollapsesToOneEntry(): void {
 		$this->stubSchemaConfig(

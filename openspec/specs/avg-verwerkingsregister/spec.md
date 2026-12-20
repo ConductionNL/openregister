@@ -844,6 +844,7 @@ Schemas without the opt-in MUST produce no read entries.
 - **GIVEN** an opted-in schema and a list query returning 50 objects
 - **WHEN** the query executes
 - **THEN** exactly one processing-log entry MUST be recorded with `objectCount: 50` and the per-object subject identifiers (result set ≤ 100)
+- @e2e exclude no screen of its own; asserted by phpunit:Service\ProcessingLogServiceTest::testListReadCollapsesToOneEntry
 
 #### Scenario: API-client access is logged with the client identity
 - **GIVEN** an external system reading an opted-in object with a bearer token

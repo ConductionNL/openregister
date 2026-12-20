@@ -358,6 +358,7 @@ class DecisionTableNodeTest extends TestCase {
 	 * policy, never a silent empty result.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-decision-tables/spec.md#scenario-no-match-without-defaults-fails-the-step
 	 */
 	public function testNoMatchWithoutDefaultsFailsLoudly(): void {
 		$table = $this->table(

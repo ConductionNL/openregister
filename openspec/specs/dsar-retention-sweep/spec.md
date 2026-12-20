@@ -24,6 +24,7 @@ the immutable audit trail.
 #### Scenario: Cases still within their window are untouched
 - **WHEN** the sweep runs and a case's `retainUntil` has not yet passed
 - **THEN** the case MUST NOT be hard-deleted or scrubbed
+- @e2e exclude no screen of its own; asserted by phpunit:Service\Gdpr\Retention\RetentionSweepServiceTest::testWithinWindowUntouched
 
 #### Scenario: Dry-run reports without destroying
 - **WHEN** the sweep runs with the dry-run toggle enabled

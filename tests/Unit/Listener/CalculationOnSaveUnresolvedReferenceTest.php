@@ -288,6 +288,7 @@ class CalculationOnSaveUnresolvedReferenceTest extends TestCase {
 	 * The calculation that does not read the reference still runs.
 	 *
 	 * @return void
+	 * @spec openspec/specs/computed-fields/spec.md#scenario-an-unresolved-reference-keeps-the-stored-value-and-says-why
 	 */
 	public function testAnUnresolvedReferenceKeepsTheStoredValueAndTracesIt(): void {
 		$this->objectService->method('find')->willReturn(null);

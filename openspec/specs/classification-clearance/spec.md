@@ -136,6 +136,7 @@ value that could not be placed.
 - **GIVEN** an object whose classification property is empty
 - **WHEN** a caller cleared to the second-highest level lists
 - **THEN** the object is absent and a warning names it
+- @e2e exclude no screen of its own; asserted by phpunit:Service\Rbac\ObjectClassificationTest::testAnUnlabelledObjectIsHiddenBelowTheTopAndNamed
 
 ### Requirement: A ceiling refuses a scope outright
 
@@ -174,6 +175,7 @@ requested level and the floor. A save that raises the label SHALL be allowed.
 - **GIVEN** an object whose type declares a floor of `zaakvertrouwelijk`
 - **WHEN** a caller saves it with `openbaar`
 - **THEN** the save is refused naming both levels
+- @e2e exclude no screen of its own; asserted by phpunit:Service\Object\SaveObject\ClassificationFloorGuardTest::testLoweringBelowTheTypeDefaultIsRefusedNamingBothLevels
 
 #### Scenario: raising above the floor is allowed
 

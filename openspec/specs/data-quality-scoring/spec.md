@@ -56,6 +56,7 @@ the object save.
 #### Scenario: Object with no usable rules is trivially compliant
 - **WHEN** an object is scored against an empty or fully-unusable rule set
 - **THEN** the score MUST be `1.0`
+- @e2e exclude no screen of its own; asserted by phpunit:Service\Quality\QualityScorerTest::testNoRulesIsTriviallyCompliant
 
 ### Requirement: A quality audit declares a population, a rule set and a tolerance (REQ-RCN-003)
 
