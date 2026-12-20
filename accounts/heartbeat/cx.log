@@ -2017,3 +2017,4 @@
 2026-12-20T08:21:42Z cx-7 end conduction-boards-gap-1217 pipelinq#5427 READY
 2026-12-20T08:22:36Z cx-4 end app-keepiq green:yes scenarios:unchanged perf:0 done (no keepiq item) sig:7 units (findByOwner, HandoverAudit::item, RecipientSecretCopyFactory::create, CredentialFields::stamp, RotationAlerts::requested, SecretListQuery::ofRoute, SecretService::keepListFilters)
 - 2026-12-20T08:22:36Z cx-4 run-end 35m reason:other: 45-minute mark reached after the second keepiq#2346 push; the next keepiq SIG item (SecretService::update / AuditEvent for*) needs a full run lanes:app-keepiq
+- 2026-12-20T08:22:46Z cx-4 run-end 36m reason:other: CORRECTION of the line above (it was 35m, not the 45-minute mark). Stopped early because each remaining keepiq SIG item (SecretService::update, AuditEvent for*, NotificationService::notify) needs a full run, and another app's setup (clone + ~10 min composer --prefer-source) would not fit before 45m lanes:app-keepiq
