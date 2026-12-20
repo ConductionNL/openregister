@@ -103,6 +103,7 @@ and the copy SHALL land as a draft rather than live.
 - **GIVEN** an integration configured at the instance
 - **WHEN** a schema that sets none is read
 - **THEN** the instance value applies and the explainer names the instance
+- @e2e exclude covered by tests/Unit/Service/ConfigurationDeployment/ConfigurationBundleServiceTest.php::testOneMailRelayAtTheInstanceAppliesToASchemaThatSetsNone (phpunit)
 
 #### Scenario: a copied matrix is reviewed before it is live
 
