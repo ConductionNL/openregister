@@ -696,4 +696,13 @@
 2026-12-20T20:02:11Z dd-3 end cov-portaliq-n-z scenarios:1098->1092
 2026-12-20T20:02:49Z dd-8 start
 2026-12-20T20:25:20Z dd-7 end or-phpmd-coupling CouplingBetweenObjects: 5->0 on touched classes (#16507)
-- 2026-12-20T20:25:20Z dd-7 run-end 29m reason:other: PR push budget used (3 pushes on #16507) and the next free CBO classes all need a >=4-type cut that does not fit the remaining minutes; boards-gap lane marked waiting lanes:or-phpmd-coupling,conduction-boards-gap-1217(waiting)
+- 2026-12-20T20:25:20Z dd-7 run-end 29m reason:other: PR push budget used (4 pushes on #16507) and the next free CBO classes all need a >=4-type cut that does not fit the remaining minutes; boards-gap lane marked waiting lanes:or-phpmd-coupling,conduction-boards-gap-1217(waiting)
+2026-12-20T20:08:08Z dd-8 end or-phpmd-coupling-2 CouplingBetweenObjects: FlowHopRouting 16->11 on #16504
+2026-12-20T20:12:13Z dd-3 end cov-shillinq-a-m scenarios:1706->1687
+- 2026-12-20T20:12:13Z dd-3 run-end 45m reason:other: about 45 minutes used, stopped after finishing the 5th lane lanes:cov-dossiq-n-z,cov-pipelinq-a-m,cov-portaliq-a-m,cov-portaliq-n-z,cov-shillinq-a-m
+2026-12-20T20:13:56Z dd-1 start
+2026-12-20T20:14:30Z dd-1 end jira-worklogs-bulk-approve-1220 #5 waits on merge
+2026-12-20T20:17:36Z dd-4 end env-portal-match-1220 portaliq#4800 READY head 0cfb526: PtMessages hex initials avatars + PtDocuments search added; CI 18 green/0 red, 16 still running
+- 2026-12-20T20:17:36Z dd-4 run-end 43m reason:other: lane pass done (two board gaps onto READY portaliq#4800, CI 18 green/0 red so far); remaining PtMessages/PtDocuments gaps need new APIs (archive flag, compose) and ~2 min left is not enough to set up another lane lanes:env-portal-match-1220
+2026-12-20T20:20:47Z dd-2 start
+2026-12-20T20:21:31Z dd-2 end hub-eboekhouden-connector-1219 still waiting on Ruben 1.2

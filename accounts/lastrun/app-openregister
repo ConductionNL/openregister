@@ -1,1 +1,1 @@
-2026-12-20T19:53:19Z rn-2 app-openregister: #16469 +4 commits, gate uncovered 1472->1468 (admin bypass, org list, reject list, two-step approval), main red only phpmd (10 PRs in flight)
+2026-12-20T20:22:36Z cb-6 cb-6 app-openregister: #16469 +10 commits, ~31 scenarios linked (migration-packs, apphost-store-plane, objects-crud, deletion-audit, import)

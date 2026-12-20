@@ -262,3 +262,4 @@
 - CODE FIX in the PR: SettingsController::exportOrgArchiMate read flags with === 'true'; spec says 1/yes/TRUE are truthy -> exportFlag() via FILTER_VALIDATE_BOOLEAN.
 - FINDING (spec drift): org-archimate-export spec names a 'Deelnames (Softwarecatalogus)' folder and deelname id 'id-swc-app-{deelname-uuid}'; code writes elements 'deelname-app-<module>' and no such folder string exists in lib/. Block at spec line 324 therefore not claimed. Also '?deelnames=true' alone still includes modules (default true), spec 'Only deelnames' says modules excluded.
 - Left: open-data-publishing 58/66/84/92 are Newman (need stack); org-archimate-export XML-generation blocks (29..223, 280, 300) need scenario-level reading of the XML tests.
+2026-12-20T20:11:13Z cc-6 (sonnet) no code change: setup only (clone, checker run: 419 scenarios open, main db3ada50 green, 24 lane PRs already open); handed back
