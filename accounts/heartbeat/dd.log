@@ -199,3 +199,5 @@
 - 2026-12-20T04:07:04Z dd-7 run-end 14m reason:context-full (clock and GitHub Date agree on ~14 wall minutes; context used by 9 verified unit batches) lanes:perf-nextcloud-vue,app-buildiq
 2026-12-20T04:13:50Z dd-1 start
 2026-12-20T04:20:49Z dd-2 start
+2026-12-20T04:21:46Z dd-5 end app-filinq green:yes scenarios:unchanged perf:0 sig:25 units
+- 2026-12-20T04:21:46Z dd-5 run-end 40m reason:other: SIG batch done and pushed at ~42m; not enough time left for another app lane lanes:app-filinq
