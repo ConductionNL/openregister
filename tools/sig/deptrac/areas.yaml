@@ -436,6 +436,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/CodedOptionsRequest[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/ConflictBody[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/ConflictTrail[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ContextsControllerServices[.]php$'
@@ -5797,6 +5799,8 @@ deptrac:
           value: 'lib/Controller/Support/AuditorOrAdminGate[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ContentReportControllerServices[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/CorrectionFailureAnswer[.]php$'
         - type: directory
           value: 'lib/Controller/Support/CorrectionsControllerServices[.]php$'
         - type: directory
