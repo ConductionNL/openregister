@@ -36,6 +36,7 @@ use OCA\OpenRegister\BackgroundJob\DestructionExecutionJobInterface;
 use OCA\OpenRegister\Controller\Support\DestructionListApproval;
 use OCA\OpenRegister\Controller\Support\RetentionControllerServices;
 use OCA\OpenRegister\Controller\Support\DestructionDualApproval;
+use OCA\OpenRegister\Controller\Support\DestructionListReview;
 use OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -63,13 +64,6 @@ use Psr\Log\LoggerInterface;
  */
 class RetentionController extends Controller {
 	use HandlesExceptionsTrait;
-
-	/**
-	 * Statuses in which a destruction list can be approved or rejected.
-	 *
-	 * @var list<string>
-	 */
-	private const REVIEWABLE_STATUSES = ['in_review', 'awaiting_second_approval'];
 
 	/**
 	 * Retention service
@@ -175,7 +169,7 @@ class RetentionController extends Controller {
 			$listObject = $this->objectMapper->find($id, null, null, false, false, false);
 
 			$approval = self::approvalOf(id: $id, listObject: $listObject);
-			if (in_array($approval->status, self::REVIEWABLE_STATUSES, true) === false) {
+			if (in_array($approval->status, DestructionListReview::REVIEWABLE_STATUSES, true) === false) {
 				return new JSONResponse(['error' => 'Destruction list is not in reviewable status: ' . $approval->status], 409);
 			}
 
@@ -346,7 +340,7 @@ class RetentionController extends Controller {
 			$listObject = $this->objectMapper->find($id, null, null, false, false, false);
 
 			$reason = $this->request->getParam('reason');
-			$refusal = self::rejectionRefusal(listObject: $listObject, reason: $reason);
+			$refusal = (new DestructionListReview())->rejectionRefusal(listObject: $listObject, reason: $reason);
 			if ($refusal !== null) {
 				return $refusal;
 			}
@@ -356,27 +350,6 @@ class RetentionController extends Controller {
 			return $this->handleApiException(e: $e, context: 'Destruction list rejection failed');
 		}
 	}//end rejectDestructionList()
-
-	/**
-	 * Why a rejection cannot proceed: no reason given, or a list that is not under review.
-	 *
-	 * @param ObjectEntity $listObject The destruction list object
-	 * @param mixed        $reason     The rejection reason from the request
-	 *
-	 * @return JSONResponse|null The refusal, or null when the rejection may proceed
-	 */
-	private static function rejectionRefusal(ObjectEntity $listObject, mixed $reason): ?JSONResponse {
-		if (empty($reason) === true) {
-			return new JSONResponse(['error' => 'Rejection reason is required'], 400);
-		}
-
-		$listData = $listObject->getObject();
-		if (in_array($listData['status'] ?? '', self::REVIEWABLE_STATUSES, true) === false) {
-			return new JSONResponse(['error' => 'Destruction list is not in reviewable status'], 409);
-		}
-
-		return null;
-	}//end rejectionRefusal()
 
 	/**
 	 * Store a rejection on the list and extend the archive action date of every entry.
