@@ -258,3 +258,5 @@
 2026-12-20T20:56:59Z rn-8 end app-openregister green:n/a scenarios:+42 perf:0 sig:0
 - 2026-12-20T20:56:59Z rn-8 run-end 35m reason:context-full lanes:launchpad-budget-red-1219,integriq-github-app-connection-1220(waiting),app-openregister
 2026-12-20T21:00:51Z rn-5 start
+2026-12-20T21:03:06Z rn-5 end app-pipelinq 3 flow units split
+- 2026-12-20T21:03:06Z rn-5 run-end 12m reason:other: ran short, 3 units done and notes written; no further lane taken (sonnet, low effort) lanes:app-pipelinq
