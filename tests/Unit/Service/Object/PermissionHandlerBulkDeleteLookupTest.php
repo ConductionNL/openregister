@@ -238,7 +238,7 @@ class PermissionHandlerBulkDeleteLookupTest extends TestCase {
 
 		// The schema's own delete rule is not what this asks (it would need a real user and groups);
 		// run inside the system context so hasPermission() says yes and only the draft rule decides.
-		return \OCA\OpenRegister\Service\SystemOperationContext::run(
+		return (new \OCA\OpenRegister\Service\SystemOperationContext())->run(
 			static fn (): array => $handler->filterUuidsForPermissions(uuids: ['draft-bob', 'draft-alice', 'record'], _rbac: true, _multitenancy: false)
 		);
 	}//end bulkDeleteFilterAs()

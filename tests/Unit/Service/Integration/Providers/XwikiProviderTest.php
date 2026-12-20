@@ -43,7 +43,9 @@ use OCA\OpenRegister\Service\Integration\ExternalIntegrationRouter;
 use OCA\OpenRegister\Service\Integration\Providers\XwikiProvider;
 use OCP\App\IAppManager;
 use OCP\IL10N;
+use OCA\OpenRegister\Service\Integration\IntegrationRegistry;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\NullLogger;
 
 /**
  * Unit tests for XwikiProvider.
@@ -86,6 +88,16 @@ class XwikiProviderTest extends TestCase {
 		$this->assertSame('xwiki', $this->provider->getOpenConnectorSource());
 		$this->assertNull($this->provider->requiresPermission());
 	}//end testMetadataMatchesLeafSpec()
+
+	public function testTheRegistryListsTheXwikiProviderAsExternalViaItsOpenConnectorSource(): void {
+		$registry = new IntegrationRegistry(new NullLogger());
+		$this->assertTrue($registry->addProvider($this->provider));
+
+		$this->assertContains('xwiki', $registry->listIds());
+		$listed = $registry->get('xwiki');
+		$this->assertSame('external', $listed?->getStorageStrategy());
+		$this->assertSame('xwiki', $listed?->getOpenConnectorSource());
+	}//end testTheRegistryListsTheXwikiProviderAsExternalViaItsOpenConnectorSource()
 
 	public function testAuthRequirementsAreExternalViaOpenConnector(): void {
 		$auth = $this->provider->authRequirements();

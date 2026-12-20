@@ -77,6 +77,9 @@ class ObjectWriteNestedFieldsBehaviourTest extends TestCase {
 		],
 	];
 
+	/**
+	 * @spec openspec/specs/flow-object-write-node/spec.md#scenario-an-address-is-written-from-case-answers
+	 */
 	public function testANestedFieldMapIsTemplatedAndCastToTheSchemaTypes(): void {
 		$payload = $this->build([
 			'kvkNumber' => '{{answers.kvkNummer}}',
@@ -106,6 +109,9 @@ class ObjectWriteNestedFieldsBehaviourTest extends TestCase {
 		self::assertSame(['address' => ['streetName' => 'Korenmolenstraat']], $payload);
 	}//end testAMissingNestedValueIsOmittedAndAnAllMissingMapIsDropped()
 
+	/**
+	 * @spec openspec/specs/flow-object-write-node/spec.md#scenario-a-missing-nested-value-fails-with-its-path
+	 */
 	public function testAMissingNestedValueFailsUnderOnMissingFailWithItsDottedPath(): void {
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('address.houseNumber');
@@ -117,6 +123,9 @@ class ObjectWriteNestedFieldsBehaviourTest extends TestCase {
 		self::assertSame(['tags' => ['{{answers.kvkNummer}}', 'b']], $this->build(['tags' => ['{{answers.kvkNummer}}', 'b']]));
 	}//end testAListIsALiteral()
 
+	/**
+	 * @spec openspec/specs/flow-object-write-node/spec.md#scenario-text-that-is-not-a-number-stays-text
+	 */
 	public function testOnlyTextThatIsExactlyTheValueIsCast(): void {
 		self::assertSame(
 			[

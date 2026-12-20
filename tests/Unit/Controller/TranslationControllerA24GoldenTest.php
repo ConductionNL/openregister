@@ -174,6 +174,8 @@ class TranslationControllerA24GoldenTest extends TestCase {
 	/**
 	 * Search passes filters and clamps the limit.
 	 *
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-search-clamps-the-limit
+	 *
 	 * @return void
 	 */
 	public function testSearchPassesFiltersAndClampsTheLimit(): void {
@@ -217,6 +219,8 @@ class TranslationControllerA24GoldenTest extends TestCase {
 	/**
 	 * Show by object.
 	 *
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-per-object-slots-with-completeness
+	 *
 	 * @return void
 	 */
 	public function testShowByObject(): void {
@@ -252,6 +256,8 @@ class TranslationControllerA24GoldenTest extends TestCase {
 	/**
 	 * Set status.
 	 *
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-status-promotion-validates-input
+	 *
 	 * @return void
 	 */
 	public function testSetStatus(): void {
@@ -279,6 +285,8 @@ class TranslationControllerA24GoldenTest extends TestCase {
 
 	/**
 	 * Bulk translate.
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-bulk-translate-requires-from-and-to-and-an-existing-object
 	 *
 	 * @return void
 	 */

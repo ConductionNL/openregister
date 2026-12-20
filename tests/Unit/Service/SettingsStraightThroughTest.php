@@ -244,6 +244,9 @@ final class SettingsStraightThroughTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('updateMethods')]
+	/**
+	 * @spec openspec/specs/settings-management/spec.md#requirement-the-settings-facade-writes-drafts-and-seeds-defaults-from-an-administered-action-req-cad-006
+	 */
 	public function testWithDraftingOnNoDomainEscapesTheLifecycle(
 		string $facadeMethod,
 		string $handler,

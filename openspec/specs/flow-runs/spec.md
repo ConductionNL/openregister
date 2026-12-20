@@ -99,4 +99,5 @@ days, with `0` disabling it. Runs are operational data and grow without bound.
 - **GIVEN** a queued run
 - **WHEN** the queue call returns
 - **THEN** its status is `queued` and no step has been dispatched
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowRunServiceTest.php::testAQueuedRunIsNotExecuted (phpunit)
 

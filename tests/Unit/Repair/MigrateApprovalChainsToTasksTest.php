@@ -384,6 +384,9 @@ class MigrateApprovalChainsToTasksTest extends TestCase {
 		self::assertSame((int)$approved->getId(), (int)$byAlice[0]->getTaskId());
 	}//end testEachMigratedTaskIsAuditedAtItsOriginalMoments()
 
+	/**
+	 * @spec openspec/specs/single-flow-engine/spec.md#scenario-re-running-the-migration-changes-nothing
+	 */
 	public function testRunningTheMigrationTwiceChangesNothing(): void {
 		$this->step()->run($this->createMock(IOutput::class));
 		$tasksAfterFirst = count($this->tasks);

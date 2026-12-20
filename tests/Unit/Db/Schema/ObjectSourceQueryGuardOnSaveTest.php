@@ -89,6 +89,43 @@ final class ObjectSourceQueryGuardOnSaveTest extends TestCase {
 		$this->assertArrayNotHasKey('query', $schema->getObjectSource()['config']);
 	}//end testADataChangingQueryFailsTheWholeSaveAndKeepsTheStoredConfiguration()
 
+	/**
+	 * The scenario's own statement: an UPDATE hidden in a CTE behind a SELECT
+	 * refuses the save, and the refusal names UPDATE.
+	 *
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md#scenario-a-statement-that-writes-is-refused
+	 */
+	public function testAnUpdateInsideACteRefusesTheSaveNamingUpdate(): void {
+		$schema = new Schema();
+
+		try {
+			$schema->setConfiguration(self::sourced("WITH x AS (UPDATE permit SET status = 'x' RETURNING *) SELECT * FROM x"));
+			CheckedSchema::settled($schema);
+			$this->fail('A query that updates must not be saved.');
+		} catch (InvalidArgumentException $e) {
+			$this->assertSame(
+				'x-openregister-object-source.config.query was refused: A query-backed schema may not use "UPDATE".',
+				$e->getMessage()
+			);
+		}
+
+		$this->assertArrayNotHasKey('query', ($schema->getObjectSource()['config'] ?? []));
+	}//end testAnUpdateInsideACteRefusesTheSaveNamingUpdate()
+
+	/**
+	 * The scenario's own join is saved as the schema's source.
+	 *
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md#scenario-a-makers-join-becomes-a-table
+	 */
+	public function testTheMakersJoinIsSaved(): void {
+		$query  = 'SELECT p.id, p.status, a.naam FROM permit p JOIN applicant a ON a.id = p.applicant_id';
+		$schema = new Schema();
+		$schema->setConfiguration(self::sourced($query));
+		CheckedSchema::settled($schema);
+
+		$this->assertSame($query, $schema->getObjectSource()['config']['query']);
+	}//end testTheMakersJoinIsSaved()
+
 	public function testTwoStatementsAreRefused(): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('only one statement');

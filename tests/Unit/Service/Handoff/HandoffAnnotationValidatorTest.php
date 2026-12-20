@@ -48,6 +48,8 @@ class HandoffAnnotationValidatorTest extends TestCase {
 	/**
 	 * A canonical valid declaration (design.md example shape) is accepted.
 	 *
+	 * @spec openspec/specs/semantic-object-handoff/spec.md#scenario-valid-handoff-declaration-is-accepted
+	 *
 	 * @return void
 	 */
 	public function testValidDeclarationIsAccepted(): void {
@@ -79,6 +81,8 @@ class HandoffAnnotationValidatorTest extends TestCase {
 
 	/**
 	 * An expression kind outside the allowed five → handoff-bad-mapping-expression.
+	 *
+	 * @spec openspec/specs/semantic-object-handoff/spec.md#scenario-unknown-mapping-expression-kind-is-rejected
 	 *
 	 * @return void
 	 */

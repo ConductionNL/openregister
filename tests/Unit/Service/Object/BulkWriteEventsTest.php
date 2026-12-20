@@ -630,7 +630,7 @@ class BulkWriteEventsTest extends TestCase {
 		$this->writerAnswers('updated');
 		$service = $this->saveObjects($this->dispatcher($this->deliberationGuard()));
 
-		$result = SystemOperationContext::run(
+		$result = (new SystemOperationContext())->run(
 			fn (): array => $service->saveObjects(
 				$rows,
 				new BulkSaveOptions(new BulkBatchDefaults($this->register(), $this->schema([BulkWriteEvents::CONFIG_KEY => true])), validation: false, events: false, audit: true)

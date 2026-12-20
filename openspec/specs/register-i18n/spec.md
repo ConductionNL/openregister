@@ -23,6 +23,7 @@ Schema property definitions MUST accept a `translatable: true` attribute indicat
 - **WHEN** the admin sets `translatable: true` on the `omschrijving` property definition
 - **THEN** the schema's `properties` JSON SHALL contain `{"omschrijving": {"type": "string", "translatable": true}}`
 - **AND** `TranslationHandler::getTranslatableProperties()` SHALL return `["omschrijving"]`
+- @e2e exclude a backend schema-property rule with no screen of its own; asserted by phpunit:Service\Object\TranslatableFlagTest::testASinglePropertyMarkedTranslatableIsReturned (getTranslatableProperties returns [omschrijving])
 
 #### Scenario: Non-translatable property remains unaffected
 
@@ -31,6 +32,7 @@ Schema property definitions MUST accept a `translatable: true` attribute indicat
 - **WHEN** an object is created or rendered
 - **THEN** the `code` property SHALL have a single value regardless of language
 - **AND** `TranslationHandler` SHALL skip this property during normalization and resolution
+- @e2e exclude a backend schema-property rule with no screen of its own; asserted by phpunit:Service\Object\TranslatableFlagTest::testAPlainPropertyIsLeftAloneOnRender (the plain code property keeps both language values while the translatable one resolves to a single value)
 
 #### Scenario: Mark multiple properties as translatable
 
@@ -39,6 +41,7 @@ Schema property definitions MUST accept a `translatable: true` attribute indicat
 - **WHEN** the admin marks `naam` and `omschrijving` as `translatable: true` but leaves `categorie` and `prijs` as non-translatable
 - **THEN** `TranslationHandler::getTranslatableProperties()` SHALL return `["naam", "omschrijving"]`
 - **AND** `categorie` and `prijs` SHALL behave as single-value properties
+- @e2e exclude a backend schema-property rule with no screen of its own; asserted by phpunit:Service\Object\TranslatableFlagTest::testOnlyTheMarkedPropertiesAreReturned (naam and omschrijving returned, categorie and prijs left out) and testATruthyButNonBooleanFlagDoesNotCount
 
 #### Scenario: Translatable flag on nested object properties
 
@@ -47,6 +50,7 @@ Schema property definitions MUST accept a `translatable: true` attribute indicat
 - **WHEN** the admin marks `details` as `translatable: true`
 - **THEN** the entire `details` object SHALL be stored per language as `{"nl": {...}, "en": {...}}`
 - **AND** sub-properties SHALL NOT individually support the `translatable` flag (translation granularity is at the top-level property)
+- @e2e exclude a backend schema-property rule with no screen of its own; asserted by phpunit:Service\Object\TranslatableFlagTest::testOnlyTheTopLevelPropertyCarriesTheFlag (only the top-level details is returned; a flag on a sub-property is ignored)
 
 #### Scenario: Translatable flag in schema UI editor
 - **GIVEN** the schema property editor in the OpenRegister admin UI
@@ -62,30 +66,35 @@ Each translatable property MUST store its values as a JSON object keyed by BCP 4
 - **GIVEN** schema `producten` with translatable property `omschrijving` and register configured with languages `["nl", "en"]`
 - **WHEN** a user creates an object via `POST /api/objects/{register}/{schema}` with body `{"omschrijving": {"nl": "Aanvraag omgevingsvergunning", "en": "Environmental permit application"}}`
 - **THEN** the stored object JSON SHALL contain `{"omschrijving": {"nl": "Aanvraag omgevingsvergunning", "en": "Environmental permit application"}}`
+- @e2e exclude backend save normalisation with no screen of its own; asserted by phpunit:Service\Object\TranslationScenarioTest::testCreateObjectWithMultipleTranslations
 
 #### Scenario: Create object with only default language
 - **GIVEN** a translatable property `omschrijving` and register default language `nl`
 - **WHEN** a user creates an object with `{"omschrijving": "Paspoort aanvragen"}` (simple string value)
 - **THEN** `TranslationHandler::normalizeTranslationsForSave()` SHALL wrap the value as `{"omschrijving": {"nl": "Paspoort aanvragen"}}`
 - **AND** the object SHALL be created successfully
+- @e2e exclude API save behaviour with no screen of its own; asserted by phpunit:Service\Object\TranslationScenarioTest::testCreateObjectWithOnlyDefaultLanguage
 
 #### Scenario: Update a single language translation
 - **GIVEN** an object with `omschrijving`: `{"nl": "Paspoort aanvragen", "en": "Passport application"}`
 - **WHEN** a user sends `PUT /api/objects/{register}/{schema}/{id}` with `{"omschrijving": {"nl": "Paspoort aanvragen", "en": "Apply for passport"}}`
 - **THEN** the English translation SHALL be updated to `"Apply for passport"`
 - **AND** the Dutch translation SHALL remain `"Paspoort aanvragen"`
+- @e2e exclude backend save normalisation with no screen of its own; asserted by phpunit:Service\Object\TranslationScenarioTest::testUpdateASingleLanguageTranslation
 
 #### Scenario: Default language value is required
 - **GIVEN** a translatable property `omschrijving` and register default language `nl`
 - **WHEN** a user creates an object with `{"omschrijving": {"en": "Passport application"}}` (missing Dutch)
 - **THEN** `TranslationHandler::normalizeTranslationsForSave()` SHALL log a warning via `LoggerInterface`
 - **AND** the object SHALL still be saved (non-blocking) but the missing default language SHALL be flagged
+- @e2e exclude backend save normalisation with no screen of its own; asserted by phpunit:Service\Object\TranslationScenarioTest::testDefaultLanguageValueIsRequired
 
 #### Scenario: Non-translatable property ignores language keys
 - **GIVEN** property `code` with `translatable: false`
 - **WHEN** a user sends `{"code": {"nl": "ABC123"}}` in the request body
 - **THEN** the value SHALL be stored as-is (treated as a regular object, not a translation map)
 - **AND** `TranslationHandler` SHALL not modify this property
+- @e2e exclude API save behaviour with no screen of its own; asserted by phpunit:Service\Object\TranslationScenarioTest::testNonTranslatablePropertyIgnoresLanguageKeys
 
 ### Requirement: The API MUST support language negotiation via Accept-Language header
 
@@ -97,6 +106,7 @@ API responses MUST return translatable property values in the language requested
 - **THEN** `LanguageMiddleware::beforeController()` SHALL parse the header and set `en` as the preferred language in `LanguageService`
 - **AND** `TranslationHandler::resolveTranslationsForRender()` SHALL return `{"omschrijving": "Passport application"}`
 - **AND** the response SHALL include header `Content-Language: en`
+- @e2e exclude API content negotiation with no screen of its own; asserted by phpunit:Service\Object\TranslationScenarioTest::testRequestContentInEnglish (rendered value, no fallback) and phpunit:Middleware\LanguageMiddlewareBehaviourTest::testNoFallbackAndNoKnownSourceAddNoExtraHeaders (Content-Language from the resolved language)
 
 #### Scenario: Fallback to Dutch when translation missing
 - **GIVEN** an object with `omschrijving`: `{"nl": "Paspoort aanvragen"}` (no English translation)
@@ -104,12 +114,14 @@ API responses MUST return translatable property values in the language requested
 - **THEN** the response SHALL return `{"omschrijving": "Paspoort aanvragen"}` (Dutch fallback)
 - **AND** the response SHALL include headers `Content-Language: nl` and `X-Content-Language-Fallback: true`
 - **AND** `LanguageService::isFallbackUsed()` SHALL return `true`
+- @e2e exclude API content negotiation with no screen of its own; asserted by phpunit:Service\Object\TranslationScenarioTest::testFallbackToDutchWhenTranslationMissing (Dutch value, isFallbackUsed) and phpunit:Middleware\LanguageMiddlewareBehaviourTest::testResponseCarriesLanguageFallbackAndSourceHeaders (Content-Language nl, X-Content-Language-Fallback true)
 
 #### Scenario: Request all translations via query parameter
 - **GIVEN** an object with `omschrijving`: `{"nl": "Paspoort aanvragen", "en": "Passport application"}`
 - **WHEN** the API receives `GET /api/objects/{register}/{schema}/{id}?_translations=all`
 - **THEN** `LanguageService::shouldReturnAllTranslations()` SHALL return `true`
 - **AND** `TranslationHandler::resolveTranslationsForRender()` SHALL return the full language-keyed object: `{"omschrijving": {"nl": "Paspoort aanvragen", "en": "Passport application"}}`
+- @e2e exclude API content negotiation with no screen of its own; asserted by phpunit:Service\Object\TranslationScenarioTest::testRequestAllTranslationsViaQueryParameter
 
 #### Scenario: Accept-Language with quality factors
 - **GIVEN** an object with `omschrijving`: `{"nl": "Paspoort aanvragen", "de": "Reisepass beantragen"}`
@@ -117,12 +129,14 @@ API responses MUST return translatable property values in the language requested
 - **THEN** `LanguageService::parseAcceptLanguageHeader()` SHALL return `["en-US", "en", "de", "nl"]` sorted by quality
 - **AND** `LanguageService::resolveLanguageForRegister()` SHALL match `de` (first available language in priority order)
 - **AND** the response SHALL return `{"omschrijving": "Reisepass beantragen"}` with `Content-Language: de`
+- @e2e exclude API content negotiation with no screen of its own; asserted by phpunit:Service\Object\TranslationScenarioTest::testAcceptLanguageWithQualityFactors (parse order, de resolved and rendered) and phpunit:Middleware\LanguageMiddlewareBehaviourTest::testNoFallbackAndNoKnownSourceAddNoExtraHeaders (Content-Language de)
 
 #### Scenario: List endpoint respects Accept-Language
 - **GIVEN** multiple objects with translatable properties
 - **WHEN** the API receives `GET /api/objects/{register}/{schema}` with `Accept-Language: en`
 - **THEN** every object in the response array SHALL have its translatable properties resolved to English (or fallback)
 - **AND** the `Content-Language` header SHALL reflect the primary language served
+- @e2e exclude backend rendering with no screen of its own; asserted by phpunit:Service\Object\TranslationScenarioTest::testListEndpointRespectsAcceptLanguage
 
 ### Requirement: Fallback language chain MUST be configurable per register
 
@@ -134,12 +148,14 @@ Each register MUST define an ordered fallback chain for language resolution. Whe
 - **THEN** `Register::getLanguages()` SHALL return `["nl", "en", "de"]`
 - **AND** `Register::getDefaultLanguage()` SHALL return `"nl"` (first element)
 - **AND** only these three languages SHALL be available for translations in this register
+- @e2e exclude register entity behaviour with no screen of its own; asserted by phpunit:Service\Object\RegisterLanguageScenarioTest::testConfigureRegisterLanguages
 
 #### Scenario: Fallback chain resolution order
 - **GIVEN** register with languages `["nl", "en", "de"]` and an object where property `naam` has `{"de": "Reisepass"}`
 - **WHEN** a request arrives with `Accept-Language: en`
 - **THEN** the system SHALL try `en` (not found), then `nl` (not found, register default), then `de` (found)
 - **AND** the response SHALL return `"Reisepass"` with `X-Content-Language-Fallback: true`
+- @e2e exclude API content negotiation with no screen of its own; asserted by phpunit:Service\Object\TranslationScenarioTest::testFallbackChainResolutionOrder and phpunit:Middleware\LanguageMiddlewareBehaviourTest::testResponseCarriesLanguageFallbackAndSourceHeaders (fallback header)
 
 #### Scenario: Add a language to an existing register
 - **GIVEN** register `producten` with languages `["nl", "en"]`
@@ -152,6 +168,7 @@ Each register MUST define an ordered fallback chain for language resolution. Whe
 - **WHEN** `Register::getDefaultLanguage()` is called
 - **THEN** it SHALL return `"nl"` as the hardcoded fallback
 - **AND** all translatable properties SHALL be stored under `"nl"` by `TranslationHandler`
+- @e2e exclude register entity behaviour with no screen of its own; asserted by phpunit:Service\Object\RegisterLanguageScenarioTest::testRegisterWithNoLanguagesConfiguredFallsBackToDutch
 
 #### Scenario: Validate language codes
 - **GIVEN** a register update request with `{"languages": ["nl", "invalid!!"]}`
@@ -449,6 +466,7 @@ The system MUST track and expose translation completeness metrics at both the ob
 - **WHEN** completeness is calculated
 - **THEN** only the 3 translatable properties SHALL be counted in the metric
 - **AND** non-translatable properties SHALL be ignored
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\TranslationStatusServiceGoldenTest::testCompletenessCountsOnlyTheTranslatableProperties
 
 ### Requirement: Content-Language vs UI language MUST be clearly distinguished
 
@@ -562,23 +580,27 @@ Properties that use `$ref` to reference other objects SHALL NOT be translatable 
 - **WHEN** the controller builds the query
 - **THEN** the effective limit MUST be clamped to 1000 before calling `TranslationStatusService::search()`
 - **AND** the response MUST be `{results, count}`
+- @e2e exclude an API with no screen of its own; asserted by phpunit:Controller\TranslationControllerA24GoldenTest::testSearchPassesFiltersAndClampsTheLimit
 
 #### Scenario: Per-object slots with completeness
 - **GIVEN** an object with translation slots and a resolvable `schema` ref
 - **WHEN** `showByObject` is called with that `schema`
 - **THEN** the response MUST include `translations` (serialized slots) and a non-empty `completeness` block
 - **AND** when `schema` is omitted or unresolvable, `completeness` MUST be empty and the call MUST still succeed
+- @e2e exclude an API with no screen of its own; asserted by phpunit:Controller\TranslationControllerA24GoldenTest::testShowByObject
 
 #### Scenario: Status promotion validates input
 - **GIVEN** a `setStatus` request with no `status`
 - **THEN** the response MUST be HTTP 400 with `{error: "status is required"}`
 - **AND** an `InvalidArgumentException` from the service MUST also map to HTTP 400 with the exception message
+- @e2e exclude an API with no screen of its own; asserted by phpunit:Controller\TranslationControllerA24GoldenTest::testSetStatus
 
 #### Scenario: Bulk translate requires from and to and an existing object
 - **GIVEN** a `bulkTranslate` request missing `from` or `to`
 - **THEN** the response MUST be HTTP 400 with `{error: "from and to are required"}`
 - **AND** a request for a non-existent object uuid MUST return HTTP 404 with `{error: "object not found", uuid}`
 - **AND** a valid request MUST return `{uuid, from, to, translated, skipped}`
+- @e2e exclude an API with no screen of its own; asserted by phpunit:Controller\TranslationControllerA24GoldenTest::testBulkTranslate
 
 ### Requirement: The system MUST project translatable content into the sidecar on object lifecycle events @e2e exclude backend lifecycle projection (create/update/transition/delete listeners) — covered by PHPUnit
 
@@ -588,27 +610,32 @@ The system MUST keep the `openregister_translations` sidecar in sync with transl
 - **GIVEN** an `ObjectCreatedEvent` carrying an `ObjectEntity`
 - **WHEN** `TranslationProjectionListener::handle()` processes it
 - **THEN** it MUST call `TranslationProjectionService::project($object)`
+- @e2e exclude a lifecycle listener with no screen of its own (inline path; with deferral on TranslationProjectionJob makes the same call); asserted by phpunit:Listener\TranslationProjectionListenerTest::testACreatedObjectIsProjected
 
 #### Scenario: Re-project on update using the new object state
 - **GIVEN** an `ObjectUpdatedEvent`
 - **WHEN** `handle()` processes it
 - **THEN** it MUST read the new state via `getNewObject()`
 - **AND** call `TranslationProjectionService::project($object)`
+- @e2e exclude a lifecycle listener with no screen of its own; asserted by phpunit:Listener\TranslationProjectionListenerTest::testAnUpdateProjectsTheNewStateNotTheOld
 
 #### Scenario: Re-project on transition
 - **GIVEN** an `ObjectTransitionedEvent` carrying an `ObjectEntity`
 - **WHEN** `handle()` processes it
 - **THEN** it MUST call `TranslationProjectionService::project($object)`
+- @e2e exclude a lifecycle listener with no screen of its own; asserted by phpunit:Listener\TranslationProjectionListenerTest::testATransitionReProjectsTheObject
 
 #### Scenario: Purge on deletion
 - **GIVEN** an `ObjectDeletedEvent` carrying an `ObjectEntity`
 - **WHEN** `handle()` processes it
 - **THEN** it MUST call `TranslationProjectionService::purge($object)` to remove the object's sidecar translation rows
+- @e2e exclude a lifecycle listener with no screen of its own; asserted by phpunit:Listener\TranslationProjectionListenerTest::testDeleteEventPurgesInline
 
 #### Scenario: Non-ObjectEntity payload is ignored
 - **GIVEN** a lifecycle event whose payload is not an `ObjectEntity`
 - **WHEN** `handle()` processes it
 - **THEN** neither `project()` nor `purge()` MUST be called (the `instanceof ObjectEntity` guard short-circuits)
+- @e2e exclude a lifecycle listener with no screen of its own; asserted by phpunit:Listener\TranslationProjectionListenerTest::testAnotherEventNeitherProjectsNorPurges
 
 #### Notes
 - The projection sidecar (`openregister_translations`) and `TranslationProjectionService` are introduced by the in-flight `i18n-source-of-truth` / `i18n-api-language-negotiation` changes; this listener is the reactive write-side that those changes rely on.
@@ -665,6 +692,7 @@ The authoritative store for translatable property values MUST remain the languag
 - **GIVEN** an existing translation slot for `(object, property, language)`
 - **WHEN** `setStatus()` is called with a status in `Translation::ALL_STATUSES`
 - **THEN** the slot's status MUST be updated via `TranslationMapper::upsert()`, preserving the existing value and attributing the active session UID as translator
+- @e2e exclude a service operation with no screen of its own; asserted by phpunit:Service\TranslationStatusServiceGoldenTest::testSetStatusUpsertsExistingValueWithSessionTranslator
 
 #### Scenario: Invalid status or missing slot is rejected
 
@@ -679,6 +707,7 @@ The authoritative store for translatable property values MUST remain the languag
 - **WHEN** `completenessForObject()` is called
 - **THEN** it MUST return `[language => {translated, total, ratio}]` where `total` is N, `translated` is the count of filled slots for that language, and `ratio` is `translated / total` rounded to two decimals
 - **AND** when the schema has no translatable properties it MUST return an empty array
+- @e2e exclude a service calculation with no screen of its own; asserted by phpunit:Service\TranslationStatusServiceGoldenTest::testCompletenessRatiosCapAndRound and Service\TranslationStatusServiceGoldenTest::testCompletenessEmptyWhenNoTranslatableProperties
 
 #### Scenario: Search and missing-language discovery
 
@@ -686,6 +715,7 @@ The authoritative store for translatable property values MUST remain the languag
 - **WHEN** `search()` is called with optional query, language, status, and object filters and a limit
 - **THEN** it MUST return the matching rows as `jsonSerialize()` arrays
 - **AND** `findObjectsMissingLanguage()` MUST return the subset of candidate uuids missing at least one translatable-property value in the requested language
+- @e2e exclude a service query with no screen of its own; asserted by phpunit:Service\TranslationStatusServiceGoldenTest::testSearchForwardsEveryFilterAndSerialises and Service\TranslationStatusServiceGoldenTest::testFindObjectsMissingLanguageUsesTranslatableProperties
 
 ### Requirement: Machine translation MUST fill empty slots through a pluggable provider
 
@@ -697,6 +727,7 @@ The authoritative store for translatable property values MUST remain the languag
 - **WHEN** `translateObject()` runs
 - **THEN** it MUST call `provider->translate()`, record the result in the returned `translated` map, and immediately upsert the sidecar slot with status `Translation::STATUS_MACHINE_TRANSLATED` and translator `provider:{identifier}`
 - **AND** a property whose target slot is already non-empty MUST be skipped with reason `target-slot-already-filled`
+- @e2e exclude a service result with no screen of its own; asserted by phpunit:Service\BulkTranslationServiceTranslateObjectGoldenTest::testTranslateObjectGolden (case 'all properties nl to en')
 
 #### Scenario: No-op and skip conditions
 
@@ -705,6 +736,7 @@ The authoritative store for translatable property values MUST remain the languag
 - **THEN** it MUST return an empty `translated` map with a `_global` skip reason
 - **AND** a property with no usable source value MUST be skipped with reason `no-source-value`
 - **AND** a provider that throws or returns an empty string MUST be skipped (`provider-error: ...` / `provider-returned-empty`) without aborting the remaining properties
+- @e2e exclude a service result with no screen of its own; asserted by phpunit:Service\BulkTranslationServiceTranslateObjectGoldenTest::testTranslateObjectGolden (cases 'same language', 'no translatable properties' and 'schema not resolvable')
 
 #### Scenario: Provider strategy contract
 
@@ -713,6 +745,7 @@ The authoritative store for translatable property values MUST remain the languag
 - **THEN** it MUST return the translated string or `null` on a miss/error (callers MUST treat `null` as a skip, never persisting it)
 - **AND** `getIdentifier()` MUST return a stable slug used for `provider:{identifier}` status attribution
 - **AND** `IdentityTranslationProvider::translate()` MUST return the source text verbatim and `getIdentifier()` MUST return `identity`
+- @e2e exclude covered by tests/Unit/Service/Translation/TranslationProviderContractTest.php::testEveryProviderKeepsTheStrategyContract and tests/Unit/Service/BulkTranslationServiceGlossaryTest.php::testAPlainProviderAnsweringNullIsAnEmptyAnswer (phpunit)
 
 ### Requirement: CSV import/export MUST round-trip translations via field-language columns
 
@@ -753,6 +786,7 @@ columns SHALL keep ordering on their stored column.
 - **AND** rows whose titles are stored as `{"nl": "Cultuursubsidie"}`, `"College-besluit"`, `{"nl": "Woo-verzoek"}` and `"Toezichtzaak Milieu"`
 - **WHEN** a client searches with `_order={"title":"asc"}`
 - **THEN** the rows come back as College-besluit, Cultuursubsidie, Toezichtzaak Milieu, Woo-verzoek
+- @e2e exclude covered by tests/Unit/Db/MagicSearchHandlerTranslatableSortTest.php::testMixedPlainAndLanguageMapTitlesSortAsOneList (phpunit)
 
 #### Scenario: the accepted language decides the order
 
@@ -760,6 +794,7 @@ columns SHALL keep ordering on their stored column.
 - **AND** rows `{"nl": "Aanvraag", "en": "Zoning"}` and `{"nl": "Zienswijze", "en": "Appeal"}`
 - **WHEN** a client that accepts `en` orders by title ascending
 - **THEN** the row shown as Appeal comes before the row shown as Zoning
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicSearchHandlerTranslatableSortTest::testTheFirstLanguageOfTheChainDecides and phpunit:Db\MagicSearchHandlerTranslatableSortTest::testTheChainFollowsTheAcceptedLanguageTheRegisterOffers
 
 ### Requirement: AI translation runs through Nextcloud's Task Processing when an administrator enables it
 
@@ -777,6 +812,7 @@ Open Register SHALL offer a translation provider that uses Nextcloud's Task Proc
 - **GIVEN** AI translation is not enabled
 - **WHEN** an administrator calls `POST /api/translations/object/{uuid}/bulk-translate` with `from` `nl` and `to` `en`
 - **THEN** the identity provider answers and no Task Processing task is created
+- @e2e exclude behaviour with no screen of its own, asserted by the unit tests; asserted by phpunit:Service\Translation\TranslationProviderResolverTest::testWithTheDefaultsTheIdentityProviderIsBoundAndNothingIsBuilt and Service\BulkTranslationServiceGlossaryTest::testThePlainIdentityProviderStillFillsSlotsAsMachineTranslated
 
 #### Scenario: an encrypted field stays home
 
@@ -784,6 +820,7 @@ Open Register SHALL offer a translation provider that uses Nextcloud's Task Proc
 - **WHEN** an administrator translates a person record
 - **THEN** `toelichting` is listed under `skipped` with reason `encrypted-at-rest`
 - **AND** no Task Processing task contains its text
+- @e2e exclude behaviour with no screen of its own, asserted by the unit tests; asserted by phpunit:Service\BulkTranslationServiceGlossaryTest::testAnEncryptedPropertyIsNeverSentAndTheRegisterIsPassedOn
 
 ### Requirement: A shared glossary and style guide steer the translation
 
@@ -794,12 +831,14 @@ Open Register SHALL keep glossary terms and style guides as objects in a `transl
 - **GIVEN** a glossary term `omgevingsvergunning` from `nl` to `en` with translation `environmental permit`
 - **WHEN** an administrator translates a record whose `omschrijving` reads "Aanvraag omgevingsvergunning voor een dakkapel" from `nl` to `en`
 - **THEN** the `en` slot of `omschrijving` contains "environmental permit" and has status `machine_translated`
+- @e2e exclude covered by tests/Unit/Service/BulkTranslationGlossaryScenarioTest.php::testAnAgreedTermIsUsed (phpunit)
 
 #### Scenario: a name is left alone
 
 - **GIVEN** a glossary term `DigiD` marked do not translate
 - **WHEN** a record mentioning DigiD is translated to `de`
 - **THEN** the `de` slot contains `DigiD` unchanged
+- @e2e exclude covered by tests/Unit/Service/BulkTranslationGlossaryScenarioTest.php::testANameIsLeftAlone (phpunit)
 
 ### Requirement: A translation that misses a glossary term is a draft
 
@@ -811,6 +850,7 @@ After each translation the provider SHALL check that every applied term's requir
 - **WHEN** an administrator translates the record
 - **THEN** the `en` slot is stored with status `draft`
 - **AND** the dialog lists `omschrijving` as drafted with "check: omgevingsvergunning"
+- @e2e exclude behaviour with no screen of its own, asserted by the unit tests; asserted by phpunit:Service\BulkTranslationServiceGlossaryTest::testAMissedGlossaryTermIsStoredAsADraftAndNamed
 
 ### Requirement: An administrator translates a record from its page
 

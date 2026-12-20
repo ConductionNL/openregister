@@ -103,6 +103,8 @@ class FlowDefinitionBuilderTest extends TestCase {
 	 * mutually exclusive paths) would deadlock on every run while still
 	 * producing a perfectly valid definition. Silent, and only visible in
 	 * production.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-three-mutually-exclusive-paths-converge-and-fire-once
 	 */
 	public function testConvergingEdgesAreAMergeSoTheNodeFiresAfterOnePredecessor(): void {
 		$flow = [
@@ -136,6 +138,9 @@ class FlowDefinitionBuilderTest extends TestCase {
 		);
 	}
 
+	/**
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-a-declared-join-waits-for-all-of-its-predecessors
+	 */
 	public function testADeclaredJoinWaitsForEveryIncomingEdge(): void {
 		$definition = $this->builder->build([
 			'nodes' => [$this->node('x'), $this->node('y'), $this->node('done', ['join' => true])],

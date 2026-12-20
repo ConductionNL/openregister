@@ -27,6 +27,7 @@ The sixteen listeners on `ObjectCreatedEvent` that this holds for a draft: `Acti
 - **THEN** `ObjectCreatedEvent` is dispatched once with the object as it was sent
 - **AND** `ObjectActivatedEvent` follows with the moment of receipt
 - **AND** no `ObjectUpdatedEvent` is dispatched for the save that left draft
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Object\ObjectEventGateTest::testLeavingDraftIsItsCreation
 
 #### Scenario: An object created outright is unchanged
 

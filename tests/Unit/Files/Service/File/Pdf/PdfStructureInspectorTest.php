@@ -198,6 +198,8 @@ class PdfStructureInspectorTest extends TestCase {
 	 * A tagged PDF (StructTreeRoot + MarkInfo + N StructElem) is detected as
 	 * tagged with the correct element count.
 	 *
+	 * @spec openspec/specs/tag-preserving-redaction/spec.md#scenario-a-tagged-pdf-is-detected-with-its-element-count
+	 *
 	 * @return void
 	 */
 	public function testTaggedPdfIsDetectedWithElementCount(): void {

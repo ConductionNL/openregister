@@ -153,6 +153,7 @@ class BulkAtomicSaveTest extends TestCase {
 
 	/**
 	 * One bad row stops the batch: nothing is stored and the answer names row 2.
+	 * @spec openspec/specs/objects-crud/spec.md#scenario-one-bad-row-stops-the-batch
 	 */
 	public function testOneBadRowStopsAnAtomicBatch(): void {
 		$this->request->method('getParams')->willReturn(

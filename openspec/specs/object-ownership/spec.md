@@ -38,17 +38,20 @@ restore rather than a claim.
 - **WHEN** a signed-in caller creates a record with `@self.owner` set to another user
 - **THEN** the create is refused with HTTP 403
 - **AND** no record is stored
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Object\SaveObjectOwnerClaimRefusalTest::testCreateNamingAnotherOwnerIsRefused
 
 #### Scenario: an update naming somebody else as owner is refused
 
 - **WHEN** a signed-in caller updates a record with `@self.owner` set to a third user
 - **THEN** the update is refused with HTTP 403
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Object\SaveObjectOwnerClaimRefusalTest::testUpdateNamingAnotherOwnerIsRefused
 
 #### Scenario: echoing the stored owner back is accepted
 
 - **GIVEN** a read that emitted `@self.owner`
 - **WHEN** the caller sends the same body back unchanged
 - **THEN** the write proceeds and the owner is unchanged
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Object\SaveObjectOwnerClaimRefusalTest::testEchoingTheStoredOwnerIsNotRefused
 
 #### Scenario: a background write still restores an owner
 
@@ -69,6 +72,7 @@ refused.
 - **GIVEN** a private record owned by `alice` whose owning group is `redactie`
 - **WHEN** `bob`, a member of `redactie`, updates it
 - **THEN** the update succeeds
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Rbac\ObjectScopeResolverOwnerGroupTest::testAMemberOfTheOwningGroupIsAdmitted
 
 #### Scenario: the record stays in the colleague's list
 
@@ -81,6 +85,7 @@ refused.
 
 - **WHEN** an owner names an owning group no instance group answers to
 - **THEN** the request is refused with HTTP 400
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Rbac\ObjectOwnershipServiceTest::testAnUnknownOwningGroupIsRefused
 
 ### Requirement: A second person takes ownership themselves, and the handover is recorded and announced (REQ-OWN-004)
 
@@ -112,6 +117,7 @@ owner SHALL be notified, naming who took the record.
 - **WHEN** the owner claims their own record
 - **THEN** the response reports no change
 - **AND** no audit entry and no notification are produced
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Rbac\ObjectOwnershipServiceTest::testTakingARecordYouAlreadyOwnWritesNothing
 
 ### Requirement: An owner is reassigned across many records in one action, and each is logged (REQ-OWN-005)
 
@@ -131,6 +137,7 @@ stopping the rest.
 
 - **WHEN** one of the named records does not exist
 - **THEN** it is reported in `failed` and the others still change hands
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Rbac\ObjectOwnershipServiceTest::testOneFailureDoesNotLoseTheRestOfTheBatch
 
 #### Scenario: an ordinary caller cannot give a record away
 
@@ -158,11 +165,13 @@ terminate on a cyclic relation graph.
 - **GIVEN** a record owned by `alice` with a child record owned by `dave`
 - **WHEN** the record is reassigned with the cascade asked for
 - **THEN** the child is untouched
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Rbac\ObjectOwnershipServiceTest::testAChildOwnedBySomebodyElseIsLeftAlone
 
 #### Scenario: the cascade is off unless asked for
 
 - **WHEN** a handover is requested without the cascade
 - **THEN** no child is read and none is moved
+- @e2e exclude covered by tests/Unit/Service/Rbac/ObjectOwnershipServiceTest.php::testTheCascadeIsOffUnlessAskedFor (phpunit)
 
 ### Requirement: A group can hold the special right to manage a record's grants without owning the record (REQ-OWN-007)
 
@@ -283,6 +292,7 @@ kept per group: giving it again replaces the group's entry.
 - **WHEN** an administrator or the owner changes the list under `grant_manage`
 - **THEN** a `settings.updated` entry names the organisation, the list before and the list after, and the acting user
 - **AND** a save that leaves the list as it was writes none
+- @e2e exclude covered by tests/Unit/Controller/OrganisationGrantManageGuardTest.php::testAChangeOfWhoHoldsTheRightIsRecordedOnTheTrail, tests/Unit/Service/Rbac/GrantChangeAuditorTest.php::testAChangeOfTheSpecialRightListIsASettingsChangeOnTheSameChain and tests/Unit/Controller/OrganisationGrantManageGuardTest.php::testASaveThatLeavesTheListAloneRecordsNothing (phpunit)
 
 #### Scenario: An app narrows what its service group holds
 - **GIVEN** an organisation where group `records-service` holds the right on schema `old`

@@ -40,6 +40,7 @@ a second attempt with the same token MUST be refused.
 - **WHEN** a valid one-time token is presented to the download endpoint
 - **THEN** the signed bundle MUST be returned
 - **AND** a second request with the same token MUST be refused
+- @e2e exclude covered by tests/Unit/Service/Gdpr/Export/OneTimeDownloadTokenStoreTest.php::testTokenPermitsExactlyOneDownload (phpunit)
 
 #### Scenario: Download requires authentication and case scope
 - **WHEN** an unauthenticated caller, or a caller without access to the case, presents a token
@@ -54,5 +55,6 @@ RBAC-scoped case object and MUST NOT expose data outside the caller's authorisat
 #### Scenario: Dossier reflects evidence, redactions, and history
 - **WHEN** a regulator dossier is assembled for a case
 - **THEN** it MUST include the case's collected evidence, its redaction records with grounds, and its audit-trail history
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Gdpr\Export\ExportBundleServiceTest::testDossierReflectsEvidenceRedactionsHistory
 
 @e2e A steward generates a signed bundle for a case, downloads it once via the one-time token (a replay is refused), and assembles a regulator dossier that reflects the case's evidence and redactions.

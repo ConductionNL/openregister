@@ -494,12 +494,14 @@ for an agent to page deliberately.
 - **WHEN** the tool executes
 - **THEN** a bounded default page size MUST be applied
 - **AND** a request for a page size above the hard maximum MUST be clamped to the maximum
+- @e2e exclude covered by tests/Unit/Mcp/BuiltIn/SchemaDerivedToolProviderTest.php::testSearchDefaultsToBoundedPageSize and ::testSearchClampsPageSizeToMax (phpunit)
 
 #### Scenario: Results are truncated to keep token cost sane
 - **GIVEN** a matching set larger than one page
 - **WHEN** the tool returns
 - **THEN** the payload MUST be limited to the page size
 - **AND** the response MUST indicate more results exist (has-more / total count)
+- @e2e exclude covered by tests/Unit/Mcp/BuiltIn/SchemaDerivedToolProviderTest.php::testSearchTruncatesLongStringsAndReportsHasMore (phpunit)
 
 #### Scenario: Derived reads carry the schema's virtual calculations
 @e2e exclude a server-side rule (derived search/get tools carry virtual calculations) reached only by an MCP tool call, no screen of its own; asserted by PHPUnit
@@ -881,6 +883,7 @@ contract `IMcpToolProvider::invokeTool()` already documents.
   5])` is called
 - **THEN** the facade MUST resolve the dotted id to the same owning tool
 - **AND** MUST call that tool's `executeFunction('decidesk.listMeetings',
+- @e2e exclude MCP facade with no screen of its own; asserted by phpunit:Mcp\Service\Mcp\ToolRegistryFacadeTest::testInvokeToolAcceptsDottedMcpIdForm
   ['limit' => 5])` (the tool's own resolver handles either form)
 
 #### Scenario: invokeTool with an unknown id returns a not-found envelope

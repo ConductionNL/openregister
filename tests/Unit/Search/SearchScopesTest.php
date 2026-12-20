@@ -86,6 +86,8 @@ final class SearchScopesTest extends TestCase {
 	/**
 	 * 🔴 A schema scope hides the other schemas.
 	 *
+	 * @spec openspec/specs/unified-search-provider/spec.md#scenario-a-schema-scope-hides-other-schemas
+	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them

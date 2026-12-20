@@ -219,7 +219,7 @@ final class SaveObjectsDefensiveBranchesTest extends TestCase {
 
 		$chunk = self::chunk();
 		try {
-			SystemOperationContext::run(fn () => $this->call('persistChunkRows', $chunk, [['uuid' => 'u-1']]));
+			(new SystemOperationContext())->run(fn () => $this->call('persistChunkRows', $chunk, [['uuid' => 'u-1']]));
 			$this->fail('The failure must be rethrown after the rollback.');
 		} catch (RuntimeException $e) {
 			$this->assertSame('deadlock', $e->getMessage());
@@ -235,7 +235,7 @@ final class SaveObjectsDefensiveBranchesTest extends TestCase {
 		$this->tables->expects($this->once())->method('ultraFastBulkSave')->willReturn([]);
 
 		$chunk = self::chunk();
-		SystemOperationContext::run(fn () => $this->call('persistChunkRows', $chunk, [['uuid' => 'u-1']]));
+		(new SystemOperationContext())->run(fn () => $this->call('persistChunkRows', $chunk, [['uuid' => 'u-1']]));
 
 		$this->assertArrayHasKey('processingTimeMs', $chunk->result['statistics']);
 	}

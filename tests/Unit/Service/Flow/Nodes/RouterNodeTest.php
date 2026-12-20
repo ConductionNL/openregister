@@ -50,6 +50,9 @@ class RouterNodeTest extends TestCase {
 		$this->assertSame(7, $out[1]['json']['n']);
 	}
 
+	/**
+	 * @spec openspec/specs/flow-per-item-routing/spec.md#requirement-the-router-tags-items-by-rule-req-pir-002
+	 */
 	public function testTheFirstMatchingRuleWins(): void {
 		$config = [
 			'rules' => [

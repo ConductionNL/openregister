@@ -53,6 +53,7 @@ A node SHALL additionally provide the two things `IOperation` cannot:
 - **GIVEN** one admin-scoped node and one user-scoped node
 - **WHEN** the palette is requested for the user scope
 - **THEN** only the user-scoped node is offered
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowNodeRegistryTest.php::testThePaletteIsNarrowedToTheRequestedScope (phpunit)
 
 ### Requirement: A node type is owned by exactly one app (REQ-FN-003)
 
@@ -70,6 +71,7 @@ defect that only ever appears on someone else's system.
 - **WHEN** the catalogue is read
 - **THEN** the first registration is the one resolved
 - **AND** the collision is logged as a warning
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowNodeRegistryTest.php::testADuplicateTypeIsRefusedRatherThanOverwriting (phpunit)
 
 ### Requirement: An unknown step type fails loudly (REQ-FN-004)
 
@@ -88,6 +90,7 @@ author drew an edge to shape the graph and asked for no work on it.
 - **GIVEN** a step of type `ghost.step` that no app provides
 - **WHEN** the run reaches it
 - **THEN** it throws, naming `ghost.step`
+- @e2e exclude {a flow engine refusal with no screen of its own; asserted by phpunit:Service\Flow\FlowNodeRegistryBehaviourTest::testARenamedTypeResolvesAndAnUnknownOneIsRefused (a type no app provides throws naming the type)}
 
 #### Scenario: A routing-only edge passes items through
 
@@ -127,6 +130,7 @@ from.
 - **WHEN** the step runs
 - **THEN** all three items carry `status`
 - **AND** each output item's `pairedItem` names its own input
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Flow\Nodes\SetFieldsNodeTest::testOneConfigurationIsAppliedToEveryItem
 
 ### Requirement: A configuration that would do nothing is refused (REQ-FN-007)
 
@@ -198,6 +202,7 @@ the flow is saved (REQ-FN-007).
 - **WHEN** the step runs
 - **THEN** the item fails with an error naming the segment and the dot
 - **AND** nothing is written
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\SetFieldsNodeTemplatedPathTest::testARenderedSegmentMayNotIntroduceNesting
 
 #### Scenario: A segment resolving to nothing is refused
 
@@ -205,6 +210,7 @@ the flow is saved (REQ-FN-007).
 - **AND** a step setting `stages.{{stage}}.status`
 - **WHEN** the step runs
 - **THEN** the item fails rather than writing to an empty field name
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\SetFieldsNodeTemplatedPathTest::testASegmentThatResolvesToNothingIsRefused
 
 #### Scenario: An empty field path is refused when the flow is saved
 
@@ -233,4 +239,5 @@ and discarding output that does not exist.
 - **GIVEN** OpenRegister's bootstrap
 - **WHEN** `RegisterOperationsEvent` is dispatched
 - **THEN** exactly one OpenRegister operation is registered
+- @e2e exclude covered by tests/Unit/Listener/FlowEngineRegistrationListenerTest.php::testTheOperationIsResolvedByItsClassName (phpunit)
 

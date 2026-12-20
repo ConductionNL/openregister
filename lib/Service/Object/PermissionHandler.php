@@ -602,12 +602,9 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 * @return bool True when permitted
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext is a request-wide elevation depth, enterable only from code, shared by
-	 * design.
 	 */
 	private function permits(PermissionAsk $ask, bool $_rbac): bool {
-		if ($_rbac === false || SystemOperationContext::isActive() === true) {
+		if ($_rbac === false || (new SystemOperationContext())->isActive() === true) {
 			return true;
 		}
 

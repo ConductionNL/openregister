@@ -178,6 +178,8 @@ class RegisterSlugResolverTest extends TestCase {
 	 * Reachable because the repair step refuses to merge when both rows exist,
 	 * rather than guessing which one holds the objects.
 	 *
+	 * @spec openspec/specs/register-slug-resolution/spec.md#scenario-both-slugs-present-is-reported-not-silently-merged
+	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/register-slug-resolution/spec.md

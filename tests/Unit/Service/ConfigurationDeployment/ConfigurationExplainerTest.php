@@ -77,6 +77,9 @@ final class ConfigurationExplainerTest extends TestCase {
 		return $deployment;
 	}//end deployment()
 
+	/**
+	 * @spec openspec/specs/configuration-deployment/spec.md#requirement-the-instance-explains-its-effective-configuration-req-cad-003
+	 */
 	public function testWhyDoesThisInstanceBehaveLikeThis(): void {
 		$explainer = $this->explainer(
 			[
@@ -97,6 +100,9 @@ final class ConfigurationExplainerTest extends TestCase {
 		$this->assertFalse($answer['predatesFirstDeployment']);
 	}//end testWhyDoesThisInstanceBehaveLikeThis()
 
+	/**
+	 * @spec openspec/specs/configuration-deployment/spec.md#requirement-the-instance-explains-its-effective-configuration-req-cad-003
+	 */
 	public function testAnOlderValueIsNamedHonestly(): void {
 		$explainer = $this->explainer(
 			[
