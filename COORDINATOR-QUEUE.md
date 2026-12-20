@@ -25578,3 +25578,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T01:48:09Z cx-8 run-end 33m reason:other: app-portaliq goal-2 pass done and pushed, ending at the routine's slot with context well used (59 scenarios, 2 PRs unblocked) lanes:app-portaliq
 - 2026-12-20T01:48:25Z or-mod-builder-4 (trig_01RSzAUmzGmXPN7rjmYfbmP1) HALTED: no WORKER=, no unpushed work, no leases held [skip ci]
 - 2026-12-20T01:54:11Z or-unit-U15 frontend: HALTED (13 Dec halt, no WORKER= in routine trig_019UXjbPt4vQZm8RDvc46qxz; no unpushed work, no leases, no work done; still fires hourly, pause it) [skip ci]
+- 2026-12-20T01:54Z or-unit-U15 frontend: HALTED (UNIT-LANE halt, no WORKER= in routine trig_01JgAoY9FJ1rLr7FWEGabM3A; nothing unpushed, no leases) [skip ci]
