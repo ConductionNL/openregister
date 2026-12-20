@@ -278,3 +278,8 @@ Requirement already satisfied: pathspec in /usr/local/lib/python3.13/site-packag
 - METHOD: rank the uncovered scenarios against test method names by word overlap, prefer test files whose @spec names the spec, read the Then next to the test's assert lines, and skip every scenario that an open cov PR already annotates (check the PR patches for a '+' line under the heading). About 1 in 4 candidates holds; the rest test only part of the Then.
 - Composer: `bash ~/st/bin/composer-cloud.sh <checkout>` took ~2 min here (vs ~12 for --prefer-source).
 - Left: mostly UI scenarios (Playwright) and drifted ones; the meta scenarios in berichtenbox-integration ("stats()/retry() success and failure are both asserted") name two tests each.
+
+## 2026-12-20T21:10Z rn-5 (sonnet, app-pipelinq), goal 4
+- Pushed 2 commits onto the open refactoring PR branch feature/refactor-pipelinq-lizard-units-dd8-20261220 (head after: split of ConvertTicketToRequestNode::execute): ConvertRequestToCaseNode::execute, SendContractToInvoicingNode::execute, ConvertTicketToRequestNode::execute each now loop over a private per-item method (options() helper for the convert call). Flow tests 51 OK, one mutation per file caught, phpcs/phpmd clean, phpstan only the old $urls property.onlyWritten lines.
+- Next lizard units (NLOC>15 or CCN>5): ProviderSubjectHandler::subjectTexts 25, WebChatStore::one 25/7, Application::boot 27 / register 38 (long registration lists), HandoverNodeItems::itemId 13/7, ManifestDependencies::ids 21/6 and parse 17/7, CaseTypeContributionProvider::getCaseTypes 28. Use `python3 -m lizard lib -l php -C 5 -L 15 -w`.
+- Setup: bash ~/st/bin/composer-cloud.sh ~/pq; vendor/bin/phpunit -c phpunit-unit.xml tests/Unit/Flow.
