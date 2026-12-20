@@ -26168,3 +26168,5 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T12:49:20Z app-openregister (pool cx-4) READY openregister#16489 (feature/fix-main-green-openregister-pin-20261220 -> main, non-draft): workflow pin 0255551b -> 91ab05ac after .github#1149, so main's PHPUnit shards run while phpmd is red. ci.yml/mirror.yml re-rendered, release.yml pin only.
 - 2026-12-20T12:51:10Z or-phpmd-static (pool dd-3) READY openregister#16490
 - 2026-12-20T12:52:40Z widget-polish-1220 (pool dd-8) READY launchpad#4548 fixes gate-122 (CalendarWidget data() NLOC 16>15) and gate-16 (mounted/beforeUnmount @spec) that launchpad#4546 brought onto main
+- 2026-12-20T13:08:05Z app-integriq (pool dd-4) READY integriq#4942 (tests only: 22 unit tests for 5 untested classes, mutation-checked)
+- 2026-12-20T13:08:05Z dd-4 run-end 33m reason:context-full lanes:coordinator,jira-data-completeness-1220,env-portal-match-1220,app-integriq
