@@ -225,4 +225,45 @@ final class FileExtractionListing {
 
 		return -$cmp;
 	}//end compareRows()
+
+	/**
+	 * The response body cut to the requested risk level, then sorted and paged in PHP when the listing asks for it.
+	 *
+	 * @param array{success: true, data: array, count: int} $result The response body.
+	 *
+	 * @return array{success: true, data: array, count: int} The shaped response body.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	public function shaped(array $result): array
+	{
+		$result = $this->filteredByRiskLevel(result: $result);
+		if ($this->sortsInPhp() === true) {
+			$result['data'] = $this->sortRows(rows: $result['data']);
+		}
+
+		if ($this->cutsInPhp() === true) {
+			$result['count'] = count($result['data']);
+			$result['data']  = array_slice($result['data'], $this->offset, $this->limit);
+		}
+
+		return $result;
+	}//end shaped()
+
+	/**
+	 * Keep only the rows of the requested risk level, recounting them; all rows without a risk level filter.
+	 *
+	 * @param array{success: true, data: array, count: int} $result The response body.
+	 *
+	 * @return array{success: true, data: array, count: int} The filtered response body.
+	 */
+	private function filteredByRiskLevel(array $result): array
+	{
+		if (in_array($this->riskLevel, [null, ''], true) === false) {
+			$result['data']  = array_values(array_filter($result['data'], fn ($f) => $f['riskLevel'] === $this->riskLevel));
+			$result['count'] = count($result['data']);
+		}
+
+		return $result;
+	}//end filteredByRiskLevel()
 }//end class
