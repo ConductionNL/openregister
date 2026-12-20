@@ -4822,6 +4822,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Lifecycle/StateMove[.]php$'
         - type: directory
+          value: 'lib/Service/Lifecycle/StateRefusalOperand[.]php$'
+        - type: directory
           value: 'lib/Service/Lifecycle/StateSave[.]php$'
         - type: directory
           value: 'lib/Service/Lifecycle/SystemApproval[.]php$'

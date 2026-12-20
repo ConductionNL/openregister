@@ -3027,6 +3027,7 @@ Service/Lifecycle/LifecycleTransitionResolver.php,37,Service,Flows,Flows/Service
 Service/Lifecycle/LifecycleTransitionsValidator.php,168,Service,Flows,Flows/Service/Lifecycle/LifecycleTransitionsValidator.php,8,,Processes
 Service/Lifecycle/LifecycleWriteBoundary.php,46,Service,Flows,Flows/Service/Lifecycle/LifecycleWriteBoundary.php,0,,Processes
 Service/Lifecycle/StateConditionEvaluator.php,143,Service,Flows,Flows/Service/Lifecycle/StateConditionEvaluator.php,0,,Processes
+Service/Lifecycle/StateRefusalOperand.php,204,Service,Flows,Flows/Service/Lifecycle/StateRefusalOperand.php,0,,Processes
 Service/Lifecycle/StateFieldRuleResolver.php,230,Service,Flows,Flows/Service/Lifecycle/StateFieldRuleResolver.php,4,,Processes
 Service/Lifecycle/StateFieldRuleScope.php,14,Service,Flows,Flows/Service/Lifecycle/StateFieldRuleScope.php,0,,Processes
 Service/Lifecycle/StateFieldRules.php,46,Service,Flows,Flows/Service/Lifecycle/StateFieldRules.php,4,,Core
