@@ -218,3 +218,5 @@
 2026-12-20T13:07:58Z rn-6 start
 2026-12-20T13:18:28Z rn-6 end app-shillinq green:yes scenarios:none perf:0 sig:2 units
 - 2026-12-20T13:18:28Z rn-6 run-end 21m reason:other: effort-limited; 2 SIG units done on shillinq#4064, lease released lanes:app-shillinq
+2026-12-20T14:21:43Z rn-8 start
+2026-12-20T14:32:27Z rn-1 start

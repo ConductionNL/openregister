@@ -1,1 +1,1 @@
-2026-12-20T13:48:16Z rn-8 #4937 d7c4b46: case parity with cases.py (jira:case id, identifier, tags, dates, sprint, kept publication state), Markdown description, 3.4f webhook comments once; next status/statusHistory, links, result
+2026-12-20T14:22:46Z cx-4 #4937 c89008f: status+statusHistory, parent/links, result parity with cases.py (fixtures from the importer itself); next routing after dossiq#10108

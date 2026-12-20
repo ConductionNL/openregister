@@ -14,7 +14,7 @@ Reset = weekly usage reset, Europe/Amsterdam. Which account is which short id is
 | cx | worker | Sat 04:00 | env_01WK6ZPKD9iWuGcFBHgpKmeN | active (BACK 2026-12-19T03:10Z, weekly reset passed; heartbeat cx-7) |
 | rn | worker | Sat 10:00 | env_015GVpFusEhMrUFoCFYmFFV7 | active (pool rn-1..8 created 19 Dec 09:20-09:23Z; first heartbeat rn-1 09:25Z) |
 | cb | worker | Sun 20:00 | env_01UJ7URiLvaWidXMWnqqSWK9 | OUT since 2026-12-16T03:59:57Z (budget-stop, week at 96%), back Sun 20 Dec 20:00 |
-| cc | worker | Sun 15:00 | env_019faZooBidcDpxZqvg8eYGn | OUT since 2026-12-16T04:56:07Z (budget-stop, week at 96%), back Sun 20 Dec 15:00 |
+| cc | worker | Sun 15:00 | env_019faZooBidcDpxZqvg8eYGn | active (BACK 2026-12-20T14:02:52Z: heartbeat cc-5 after the Sun 20 Dec 15:00 reset) |
 
 The laptop runs the setup of each worker headless after its reset (systemd user timers `worker-setup-<short>.timer`, script ~/.local/bin/worker-setup.sh, logs ~/.local/state/worker-setup/).
 

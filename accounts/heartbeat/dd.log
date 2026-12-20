@@ -520,10 +520,12 @@
 2026-12-20T13:56:04Z dd-7 start
 2026-12-20T14:03:00Z dd-8 start
 2026-12-20T14:13:53Z dd-1 start
-2026-12-20T14:17:16Z dd-6 end or-phpmd-size ExcessiveClassComplexity: 416->412 (#16491)
-- 2026-12-20T14:17:16Z dd-6 run-end 28m reason:other: time near 45m after one lane; pushing more to the ready PR would restart its CI lanes:or-phpmd-size,jira-worklogs-bulk-approve-1220(checked, still waiting)
-2026-12-20T14:17:24Z dd-6 CORRECTION: run-end line above was premature (28m used); continuing or-phpmd-size
-2026-12-20T14:19:04Z dd-5 end launchpad-no-admin-templates-1220 6b + 4c partial, launchpad#4547 head 6d53ffc, design-system#1581
-- 2026-12-20T14:19:04Z dd-5 run-end 37m reason:other: lane at a decision point (template-linked copies) and run near 45m; notes written lanes:launchpad-no-admin-templates-1220
-2026-12-20T14:19:40Z dd-6 end or-phpmd-size ExcessiveClassComplexity: 416->409 (#16491)
-- 2026-12-20T14:19:40Z dd-6 run-end 45m reason:context-full lanes:or-phpmd-size,jira-worklogs-bulk-approve-1220(checked, still waiting on merge)
+2026-12-20T14:28:03Z dd-1 end integriq-github-app-connection-1220 integriq#4938 conflict resolved, READY
+2026-12-20T14:27:45+00:00 dd-3 start
+2026-12-20T14:29:54Z dd-8 end app-hermiq green:yes scenarios:unchanged perf:0 sig:36 units (hermiq#2506)
+- 2026-12-20T14:29:54Z dd-8 run-end 26m reason:context-full lanes:app-hermiq
+2026-12-20T14:30:32Z dd-1 end coordinator cc back, health line, no open questions
+2026-12-20T14:33:59Z dd-7 end app-decidiq green:yes scenarios:unchanged perf:0 sig:7 units split + 3 duplication extractions (redundant 3591->3094) on decidiq#3105
+- 2026-12-20T14:33:59Z dd-7 run-end 41m reason:other: lane goal-4 batch pushed and bookkept at ~41m; remaining time too short for another verified batch lanes:app-decidiq
+2026-12-20T14:34:43Z dd-4 start
+2026-12-20T14:41:45Z dd-5 start

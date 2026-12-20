@@ -1,1 +1,1 @@
-2026-12-20T12:29:19Z rn-4 app-pipelinq: #5424 +23 SIG units (head 89a8b96e), main green, no conflicts; units split with mutation checks
+2026-12-20T14:20:45Z dd-4 goal 4 Vue duplication on pipelinq#5424 (head 33f10819): 6 shared components, Vue redundant lines 3598->3516, ratchet 0

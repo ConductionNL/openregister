@@ -1,1 +1,1 @@
-2026-12-20T14:20:04Z cx-5 #16494 +4 commits: StaticAccess -40 on touched files (DirectServiceAliases, WriteCause, EntryScripts/ScriptManifestLoader, FlowStepCondition); SystemOperationContext QUESTION
+2026-12-20T14:23:10Z cx-5 #16494 head 5452fd1df: StaticAccess -46 this run (DirectServiceAliases, WriteCause, WritePhaseProbe, EntryScripts/ScriptManifestLoader, FlowStepCondition, ObjectActionSecrets, AppDeclaredVerbs); SystemOperationContext QUESTION
