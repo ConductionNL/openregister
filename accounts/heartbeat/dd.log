@@ -570,6 +570,7 @@
 2026-12-20T15:47:11Z dd-4 end or-phpmd-static no change, waiting on #16494/#16497
 2026-12-20T15:47:37Z dd-1 end app-hermiq green:yes(not re-checked) scenarios:- perf:0 sig:5 units (#2507)
 2026-12-20T15:47:26Z dd-4 start env-portal-match-1220
+2026-12-20T15:49:09Z dd-5 end env-portal-match-1220 READY portaliq#4789
 2026-12-20T15:48:51Z dd-6 start
 2026-12-20T15:50:12Z dd-4 end env-portal-match-1220 portaliq#4586 unblocked + main spec red fixed
 2026-12-20T15:50:39Z dd-4 start app-versioniq

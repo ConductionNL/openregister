@@ -1,1 +1,5 @@
+<<<<<<< HEAD
+2026-12-20T15:49:09Z dd-5 READY portaliq#4789 (PtHome: e-mail ContactPrompt moved from above the band into the main column under band+figures; one-flow and undeclared overviews keep it first). Per board unchanged otherwise, see cx-8's line: PtSignIn matches (#4781 merged); PtHome open: eyebrow waits on seed D (clientSince/organisationName); PtTickets open: P1/P2/availability bars + SLA Plus chip, list card frame render, SLA tail; not started: PtTicket, documents, messages, environment, team boards, seed D.
+=======
 2026-12-20T15:50:12Z dd-4 portaliq#4586 (PtTicket Details aside) main merged + block-layout spec red on main fixed, head 14d41ccb READY. PtTicket board render (conduction/PtTicket via identity.conduction.nl Playwright works in the sandbox): Details aside, Afspraak meter (paused), Hoort bij link rows already have components; Tijdlijn card and Details rows Nummer/Prioriteit/App/Behandelaar/Volgers wait on pipelinq projecting those fields. Not started: documents, messages, environment, team boards, seed D.
+>>>>>>> e207f7ddfd87f75fa3dd3ef717695935afa6acdc
