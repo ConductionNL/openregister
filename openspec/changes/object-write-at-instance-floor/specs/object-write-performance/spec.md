@@ -178,6 +178,7 @@ event MUST be dispatched inline rather than lost.
 - **AND** when the job runs, the listeners MUST receive the new object with
   "Nieuw" and the old object with "Oud"
 - **AND** the snapshot row MUST be gone afterwards
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/DeferredChangeEventsTest.php::testAnUpdateKeepsTheOldStateAndQueuesTheJobAfterTheCommit (phpunit; the old object is kept and the job queued only after the commit, so the response does not wait), tests/Unit/BackgroundJob/DeferredObjectEventJobGoldenTest.php::testUpdatedEventCarriesTheKeptOldObject (phpunit; the job re-reads the new object and dispatches ObjectUpdatedEvent with the kept old one) and tests/Unit/Db/MagicMapper/DeferredEventSnapshotsTest.php::testTakeReadsAndDeletesTheRow (phpunit; the snapshot row is gone after the take)
 
 #### Scenario: A deferred delete reaches its listeners with the deleted object
 
@@ -185,6 +186,7 @@ event MUST be dispatched inline rather than lost.
 - **WHEN** an object is deleted
 - **THEN** when the job runs, the `ObjectDeletedEvent` listeners MUST receive
   the object as it was, although it can no longer be read
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/DeferredChangeEventsTest.php::testADeleteKeepsTheDeletedObject (phpunit) and tests/Unit/BackgroundJob/DeferredObjectEventJobGoldenTest.php::testDeletedEventCarriesTheKeptObjectWithoutAReRead (phpunit; ObjectDeletedEvent carries the kept object without a re-read)
 
 #### Scenario: A caller that waits gets the update event inline
 
@@ -192,3 +194,4 @@ event MUST be dispatched inline rather than lost.
 - **WHEN** an update is sent with `X-OpenRegister-Effects: sync`
 - **THEN** `ObjectUpdatedEvent` MUST be dispatched before the response
 - **AND** no snapshot MUST be kept
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/DeferredChangeEventsTest.php::testWithoutTheSettingOrWithTheSyncHeaderNothingIsDeferred (phpunit; with the Sync header an update is not handed off, so the caller dispatches it inline, and nothing is kept)
