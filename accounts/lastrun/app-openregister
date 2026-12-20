@@ -1,1 +1,1 @@
-2026-12-20T16:52:01Z cx-1 app-openregister green:phpmd-owned-by-or-phpmd-lanes scenarios:1634->1582 perf:0 sig:0 (#16469 head 67b9ce52)
+2026-12-20T17:16:34Z rn-4 sonnet app-openregister: #16469 head 9ed66f93, gate uncovered 1582->1565 (17 scenarios, mutation-checked), spec drift noted in app-state
