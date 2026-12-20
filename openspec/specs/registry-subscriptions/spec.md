@@ -18,6 +18,7 @@ declare.
 - **GIVEN** a schema `person` declaring `x-openregister-registry` with owned property `birthDate` that the schema lacks
 - **WHEN** the schema is saved
 - **THEN** the save is refused naming `birthDate`
+- @e2e exclude covered by tests/Unit/Db/SchemaMapper/SubjectAndLinkRefusalsDirectTest.php::testAnOwnedPropertyMissingFromTheSchemaIsRefusedNamingIt (phpunit, the schema-save refusal)
 
 ### Requirement: An object carries a subscription state a user can request or end
 
