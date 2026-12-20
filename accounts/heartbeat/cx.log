@@ -1950,3 +1950,4 @@
 2026-12-20T06:10:22Z cx-7 start
 2026-12-20T06:10:34Z cx-3 end app-thematiq green:yes scenarios:+7 linked (thematiq#3639) perf:0 sig:0
 - 2026-12-20T06:10:34Z cx-3 run-end 31m reason:other: coordinator lane + app-thematiq batch pushed (thematiq#3639, already 7 pushes on it); the remaining thematiq rows need a board decision or a browser stack, and a new app lane does not fit the minutes left lanes:coordinator,app-thematiq
+2026-12-20T06:14:57Z cx-8 start
