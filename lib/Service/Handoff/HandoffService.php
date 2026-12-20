@@ -114,13 +114,14 @@ class HandoffService implements HandoffServiceInterface {
 	 * @param HandoffProviders $providers The provider schema of a kind and the data mapping onto it.
 	 * @param HandoffLedger $ledger The audit rows, the queue, the transaction and the log.
 	 * @param HandoffRequesters $requesters The acting user, the requester lookup, notifications and events.
+	 * @param SystemOperationContextInterface $systemScope The system-operation scope.
 	 */
 	public function __construct(
 		private readonly HandoffObjectAccess $objects,
 		private readonly HandoffProviders $providers,
 		private readonly HandoffLedger $ledger,
 		private readonly HandoffRequesters $requesters,
-	private readonly SystemOperationContextInterface $systemOperationContext = new SystemOperationContext(),
+	private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
 	) {
 	}//end __construct()
 
@@ -762,7 +763,7 @@ class HandoffService implements HandoffServiceInterface {
 	private function drainOutcome(HandoffQueueEntry $entry): string {
 		// Inside a system-operation scope every permission check passes, so the
 		// requester's own rights could not be re-evaluated: leave it parked.
-		if ($this->systemOperationContext->isActive() === true) {
+		if (($this->systemScope ?? new SystemOperationContext())->isActive() === true) {
 			return 'skipped';
 		}
 

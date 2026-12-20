@@ -57,12 +57,13 @@ class OrganisationFromProperty {
 	 * @param OrganisationServiceInterface $organisations Resolves an organisation and answers membership.
 	 * @param IUserSession                 $userSession   The caller.
 	 * @param IGroupManager|null           $groupManager  Answers whether the caller is an administrator.
+	 * @param SystemOperationContextInterface $systemScope The system-operation scope.
 	 */
 	public function __construct(
 		private readonly OrganisationServiceInterface $organisations,
 		private readonly IUserSession $userSession,
 		private readonly ?IGroupManager $groupManager = null,
-	private readonly SystemOperationContextInterface $systemOperationContext = new SystemOperationContext(),
+	private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
 	) {
 	}//end __construct()
 
@@ -257,7 +258,7 @@ class OrganisationFromProperty {
 	 * @return bool True for a trusted system caller.
 	 */
 	private function isTrustedSystemCaller(): bool {
-		if ($this->systemOperationContext->isActive() === true) {
+		if (($this->systemScope ?? new SystemOperationContext())->isActive() === true) {
 			return true;
 		}
 

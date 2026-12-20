@@ -68,13 +68,14 @@ class RelatedRowQueryApplier {
 	 * @param LoggerInterface   $logger  The logger.
 	 * @param RelatedRowAccess  $access  The access rules for the related rows (row predicate, property read
 	 *                                   rule, organisation boundary).
+	 * @param SystemOperationContextInterface $systemScope The system-operation scope.
 	 */
 	public function __construct(
 		private readonly RelatedRowLookups $lookups,
 		private readonly IDBConnection $db,
 		private readonly LoggerInterface $logger,
 		private readonly RelatedRowAccess $access,
-	private readonly SystemOperationContextInterface $systemOperationContext = new SystemOperationContext(),
+	private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
 	) {
 	}//end __construct()
 
@@ -155,7 +156,7 @@ class RelatedRowQueryApplier {
 	 */
 	private function readRulesApply(array $query, Schema $schema): bool {
 		return self::rbacOff(value: ($query['_rbac'] ?? true)) === false
-			&& $this->systemOperationContext->isActive() === false
+			&& ($this->systemScope ?? new SystemOperationContext())->isActive() === false
 			&& (new PropertyAuthorization())->hasAny(properties: $schema->getProperties()) === true;
 	}//end readRulesApply()
 

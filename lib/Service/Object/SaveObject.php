@@ -428,6 +428,7 @@ class SaveObject implements SaveObjectInterface {
 	 * @param PropertyRbacHandler        $propertyRbacHandler     Property-level RBAC handler.
 	 * @param PermissionHandlerInterface $permissionHandler       Checks the caller's create rights for each nested object a cascade creates.
 	 * @param FolderBindingCheckInterface $folderManagementHandler Checks a folder the caller supplies before the object is bound to it.
+	 * @param SystemOperationContextInterface $systemScope The system-operation scope.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 * @spec openspec/specs/field-level-encryption/spec.md#requirement-flagged-properties-are-encrypted-on-save
@@ -437,7 +438,7 @@ class SaveObject implements SaveObjectInterface {
 		private readonly PropertyRbacHandler $propertyRbacHandler,
 		private readonly PermissionHandlerInterface $permissionHandler,
 		private readonly FolderBindingCheckInterface $folderManagementHandler,
-	private readonly SystemOperationContextInterface $systemOperationContext = new SystemOperationContext(),
+	private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
 	) {
 		$mappers = $services->persistence->mappers;
 		$this->records = $services->persistence->records;
@@ -2283,7 +2284,7 @@ class SaveObject implements SaveObjectInterface {
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
 	private function isSystemWrite(ObjectSaveCall $call): bool {
-		return $call->flags->persist === true && $this->systemOperationContext->isActive() === true;
+		return $call->flags->persist === true && ($this->systemScope ?? new SystemOperationContext())->isActive() === true;
 	}//end isSystemWrite()
 
 	/**
@@ -2305,7 +2306,7 @@ class SaveObject implements SaveObjectInterface {
 			return false;
 		}
 
-		return $silent === false || $this->systemOperationContext->isActive() === true;
+		return $silent === false || ($this->systemScope ?? new SystemOperationContext())->isActive() === true;
 	}//end writesAuditRow()
 
 	/**

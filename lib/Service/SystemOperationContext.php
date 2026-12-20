@@ -47,6 +47,10 @@ use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
  * constructor default) must never disagree about whether the request is elevated. Callers reach
  * it only through the instance methods below; nothing calls this class statically.
  *
+ * Consumers inject it and read `($this->systemScope ?? new SystemOperationContext())`,
+ * so an instance built without its constructor (reflection, a partial mock) still reads the
+ * request's scope instead of failing on an unset property.
+ *
  * @spec openspec/specs/rbac-scopes/spec.md
  */
 final class SystemOperationContext implements SystemOperationContextInterface {

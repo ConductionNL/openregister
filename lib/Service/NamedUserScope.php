@@ -49,12 +49,13 @@ final class NamedUserScope implements NamedUserScopeInterface {
 	 * Constructor.
 	 *
 	 * @param IUserSession $userSession The session whose active user is set for the callable.
+	 * @param SystemOperationContextInterface $systemScope The system-operation scope.
 	 *
 	 * @spec openspec/specs/delegated-identity/spec.md
 	 */
 	public function __construct(
 		private readonly IUserSession $userSession,
-	private readonly SystemOperationContextInterface $systemOperationContext = new SystemOperationContext(),
+	private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
 	) {
 	}//end __construct()
 
@@ -79,7 +80,7 @@ final class NamedUserScope implements NamedUserScopeInterface {
 
 		try {
 			// A system scope would otherwise answer every check for the named user.
-			return $this->systemOperationContext->suspend($operation);
+			return ($this->systemScope ?? new SystemOperationContext())->suspend($operation);
 		} finally {
 			// ALWAYS restore the PREVIOUS user, also on a throw, so nesting composes.
 			$this->userSession->setVolatileActiveUser($previousUser);

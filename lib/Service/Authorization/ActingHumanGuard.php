@@ -79,6 +79,7 @@ class ActingHumanGuard implements ActingHumanGuardInterface {
 	 * @param IAppConfig                    $appConfig  Holds the instance setting.
 	 * @param ActingHumanCallerServices     $caller     The request, its principal, its token and service-account check.
 	 * @param ActingHumanDelegationServices $delegation The delegation resolver, the moment, and the audit context.
+	 * @param SystemOperationContextInterface $systemScope The system-operation scope.
 	 *
 	 * @spec openspec/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
 	 */
@@ -86,7 +87,7 @@ class ActingHumanGuard implements ActingHumanGuardInterface {
 		private readonly IAppConfig $appConfig,
 		private readonly ActingHumanCallerServices $caller,
 		private readonly ActingHumanDelegationServices $delegation,
-	private readonly SystemOperationContextInterface $systemOperationContext = new SystemOperationContext(),
+	private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
 	) {
 	}//end __construct()
 
@@ -204,7 +205,7 @@ class ActingHumanGuard implements ActingHumanGuardInterface {
 	 * @spec openspec/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
 	 */
 	private function machineCaller(): ?array {
-		if ($this->systemOperationContext->isActive() === true) {
+		if (($this->systemScope ?? new SystemOperationContext())->isActive() === true) {
 			return null;
 		}
 

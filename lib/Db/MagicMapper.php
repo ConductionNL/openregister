@@ -787,13 +787,14 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @param MagicMapperLookups  $lookups  Schema and register mappers and the container for lazy loading
 	 * @param MagicMapperIdentity $identity User session, group manager and user manager for RBAC
 	 * @param MagicMapperRuntime  $runtime  System and app config, event dispatcher and logger
+	 * @param SystemOperationContextInterface $systemScope The system-operation scope.
 	 */
 	public function __construct(
 		IDBConnection $db,
 		MagicMapperLookups $lookups,
 		MagicMapperIdentity $identity,
 		MagicMapperRuntime $runtime,
-	private readonly SystemOperationContextInterface $systemOperationContext = new SystemOperationContext(),
+	private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
 	) {
 		$this->db              = $db;
 		$this->schemaMapper    = $lookups->schemaMapper;
@@ -12447,7 +12448,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function suppressLifecycleEvents(): bool {
-		if ($this->systemOperationContext->isActive() === false) {
+		if (($this->systemScope ?? new SystemOperationContext())->isActive() === false) {
 			return false;
 		}
 

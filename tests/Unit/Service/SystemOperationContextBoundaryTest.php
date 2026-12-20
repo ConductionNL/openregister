@@ -107,7 +107,7 @@ class SystemOperationContextBoundaryTest extends TestCase {
 	private function callSites(): array {
 		$root = $this->appRoot();
 		$command = sprintf(
-			'grep -rnE "(->runAsSystem\(|systemOperationContext->run\()" --include=*.php %s/lib 2>/dev/null',
+			'grep -rnE "(->runAsSystem\(|SystemOperationContext\(\)\)->run\()" --include=*.php %s/lib 2>/dev/null',
 			escapeshellarg($root)
 		);
 

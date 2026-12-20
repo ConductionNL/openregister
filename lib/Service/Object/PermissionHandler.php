@@ -398,6 +398,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 * @param PermissionDataServices   $data   Mappers, container and logger.
 	 * @param PermissionRuleServices   $rules  Match evaluator, dispatcher and scope resolvers.
 	 * @param PermissionGrantServices  $grants Deny and derived-grant collaborators.
+	 * @param SystemOperationContextInterface $systemScope The system-operation scope.
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
@@ -406,7 +407,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 		private readonly PermissionDataServices $data,
 		private readonly PermissionRuleServices $rules,
 		private readonly PermissionGrantServices $grants,
-	private readonly SystemOperationContextInterface $systemOperationContext = new SystemOperationContext(),
+	private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
 	) {
 	}//end __construct()
 
@@ -606,7 +607,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function permits(PermissionAsk $ask, bool $_rbac): bool {
-		if ($_rbac === false || $this->systemOperationContext->isActive() === true) {
+		if ($_rbac === false || ($this->systemScope ?? new SystemOperationContext())->isActive() === true) {
 			return true;
 		}
 

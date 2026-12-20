@@ -75,10 +75,10 @@ class ExplicitReveal implements ExplicitRevealInterface, RevealInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param SystemOperationContextInterface $systemOperationContext The system-operation scope.
+	 * @param SystemOperationContextInterface $systemScope The system-operation scope.
 	 */
 	public function __construct(
-		private readonly SystemOperationContextInterface $systemOperationContext = new SystemOperationContext(),
+		private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
 	) {
 	}//end __construct()
 
@@ -156,7 +156,7 @@ class ExplicitReveal implements ExplicitRevealInterface, RevealInterface {
 	 */
 	public function isTrusted(): bool {
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-		return $this->trusted > 0 || $this->systemOperationContext->isActive() === true;
+		return $this->trusted > 0 || ($this->systemScope ?? new SystemOperationContext())->isActive() === true;
 	}//end isTrusted()
 
 	/**

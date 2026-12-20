@@ -299,6 +299,7 @@ class ValidateObject implements ValidateObjectInterface {
 	 * @param ValidationSchemaSource $schemas Loads the schemas and resolves their references.
 	 * @param ValidationLookups      $lookups Looks existing objects and users up.
 	 * @param LoggerInterface        $logger  Logger for logging operations.
+	 * @param SystemOperationContextInterface $systemScope The system-operation scope.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
@@ -306,7 +307,7 @@ class ValidateObject implements ValidateObjectInterface {
 		private readonly ValidationSchemaSource $schemas,
 		private readonly ValidationLookups $lookups,
 		private readonly LoggerInterface $logger,
-	private readonly SystemOperationContextInterface $systemOperationContext = new SystemOperationContext(),
+	private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
 	) {
 	}//end __construct()
 
@@ -2287,7 +2288,7 @@ class ValidateObject implements ValidateObjectInterface {
 		$unique  = self::uniqueFilters(object: $object, uniqueFields: $uniqueFields);
 		$filters = $scope->countFilters(object: $object, uniqueFilters: $unique);
 		// Counted as a system operation, so a property read or reveal rule cannot refuse the filter and count 0.
-		$existing = $this->systemOperationContext->run(
+		$existing = ($this->systemScope ?? new SystemOperationContext())->run(
 			function () use ($scope, $unique, $filters, $schema): int {
 				$count = $this->lookups->objectMapper->countAll(_filters: $filters, schema: $schema);
 				if ($count === 0 && $scope->countsOrganisationlessSeparately() === true) {

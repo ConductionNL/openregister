@@ -118,13 +118,14 @@ class SeedVocabularyRegister implements IRepairStep {
 	 *
 	 * @param RegisterDescriptorImport $descriptors Importer, app path and log for the descriptor.
 	 * @param VocabularyImporterInterface $importService The SKOS/JSON-LD import service (concept data).
+	 * @param SystemOperationContextInterface $systemScope The system-operation scope.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly RegisterDescriptorImport $descriptors,
 		private readonly VocabularyImporterInterface $importService,
-	private readonly SystemOperationContextInterface $systemOperationContext = new SystemOperationContext(),
+	private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
 	) {
 
 	}//end __construct()
@@ -179,7 +180,7 @@ class SeedVocabularyRegister implements IRepairStep {
 				// Same trusted scope as seedFixture(): repair steps run without a user
 				// session and the vocabulary schemas' writes are admin-gated.
 				// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-				$result = $this->systemOperationContext->run(
+				$result = ($this->systemScope ?? new SystemOperationContext())->run(
 					fn (): array => $this->importService->ensureScheme(schemeMeta: $scheme)
 				);
 			} catch (Throwable $e) {
@@ -286,7 +287,7 @@ class SeedVocabularyRegister implements IRepairStep {
 		}
 
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-		$report = $this->systemOperationContext->run(
+		$report = ($this->systemScope ?? new SystemOperationContext())->run(
 			fn (): array => $this->importService->importJsonLd(jsonLd: $jsonLd)
 		);
 

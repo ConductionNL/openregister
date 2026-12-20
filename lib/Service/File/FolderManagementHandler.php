@@ -153,13 +153,14 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 	 * @param ContainerInterface|null         $container     Resolves the file account on first use when nothing
 	 *                                                       has injected it yet (see fileService()).
 	 * @param DocumentStore|null              $documentStore The document store, when one is wired.
+	 * @param SystemOperationContextInterface $systemScope The system-operation scope.
 	 */
 	public function __construct(
 		FolderManagementHandlerServices $services,
 		private ?FileAccountInterface $fileService = null,
 		private readonly ?ContainerInterface $container = null,
 		private readonly ?DocumentStore $documentStore = null,
-	private readonly SystemOperationContextInterface $systemOperationContext = new SystemOperationContext(),
+	private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
 	) {
 		$this->rootFolder         = $services->rootFolder;
 		$this->objectEntityMapper = $services->objectEntityMapper;
@@ -1425,7 +1426,7 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 	 */
 	private function resolveActingUser(?IUser $currentUser): ?IUser {
 		$actingUser = $currentUser ?? $this->getCurrentUser();
-		if ($actingUser === null && $this->systemOperationContext->isActive() === true) {
+		if ($actingUser === null && ($this->systemScope ?? new SystemOperationContext())->isActive() === true) {
 			$actingUser = $this->resolveSystemPrincipal();
 		}
 

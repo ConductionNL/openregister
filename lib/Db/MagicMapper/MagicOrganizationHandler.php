@@ -84,13 +84,14 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 	 * @param IAppConfig          $appConfig Application configuration
 	 * @param ContainerInterface  $container Container for lazy loading services
 	 * @param LoggerInterface     $logger    Logger for logging operations
+	 * @param SystemOperationContextInterface $systemScope The system-operation scope.
 	 */
 	public function __construct(
 		private readonly MagicMapperIdentity $identity,
 		private readonly IAppConfig $appConfig,
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
-	private readonly SystemOperationContextInterface $systemOperationContext = new SystemOperationContext(),
+	private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
 	) {
 	}//end __construct()
 
@@ -600,7 +601,7 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 	 */
 	private function runsAsSystem(): bool {
 		return $this->isCommandLine() === true
-			|| $this->systemOperationContext->isActive() === true;
+			|| ($this->systemScope ?? new SystemOperationContext())->isActive() === true;
 	}//end runsAsSystem()
 
 	/**

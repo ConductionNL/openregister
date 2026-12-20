@@ -68,6 +68,7 @@ class LifecycleInitialStateListener implements IEventListener {
 	 * @param LifecycleEditReader        $edits      Reads the object's lifecycle declaration.
 	 * @param ReferenceResolverInterface $references Cross-object reference resolver (dynamic initial).
 	 * @param LoggerInterface            $logger     PSR logger for warnings.
+	 * @param SystemOperationContextInterface $systemScope The system-operation scope.
 	 *
 	 * @return void
 	 */
@@ -75,7 +76,7 @@ class LifecycleInitialStateListener implements IEventListener {
 		private readonly LifecycleEditReader $edits,
 		private readonly ReferenceResolverInterface $references,
 		private readonly LoggerInterface $logger,
-	private readonly SystemOperationContextInterface $systemOperationContext = new SystemOperationContext(),
+	private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
 	) {
 	}//end __construct()
 
@@ -175,7 +176,7 @@ class LifecycleInitialStateListener implements IEventListener {
 	private function mayStartIn(mixed $chosen, array $states): bool {
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
 		return in_array($chosen, $states, true) === true
-			|| $this->systemOperationContext->isActive() === true
+			|| ($this->systemScope ?? new SystemOperationContext())->isActive() === true
 			|| KeepLifecycleStatesScope::isActive() === true;
 	}//end mayStartIn()
 

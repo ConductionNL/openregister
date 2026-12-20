@@ -531,13 +531,14 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @param ObjectQueryServices         $query    Read, search and shaping handlers.
      * @param ObjectAccessServices        $access   Caller identity and authorisation.
      * @param ObjectPlatformServices      $platform Mappers, storage and runtime services.
+     * @param SystemOperationContextInterface $systemScope The system-operation scope.
      */
     public function __construct(
         ObjectWriteServices|Closure $write,
         ObjectQueryServices $query,
         ObjectAccessServices $access,
         ObjectPlatformServices $platform,
-        private readonly SystemOperationContextInterface $systemOperationContext = new SystemOperationContext()
+        private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext()
     ) {
         $this->takeWrite(write: $write);
         $this->storage = $platform->storage;
@@ -694,7 +695,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     public function runAsSystem(callable $operation)
     {
         // NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-        return $this->systemOperationContext->run($operation);
+        return ($this->systemScope ?? new SystemOperationContext())->run($operation);
     }//end runAsSystem()
 
     /**
@@ -757,7 +758,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
         try {
             // A system scope would otherwise answer every check for the named user.
-            return $this->systemOperationContext->suspend($operation);
+            return ($this->systemScope ?? new SystemOperationContext())->suspend($operation);
         } finally {
             // ALWAYS restore, including on a throw, so a long-lived process
             // (cron worker, queue runner) never leaks this identity forward.
@@ -4220,7 +4221,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         // `readOnly` means a client may not write the field; a trusted system
         // operation is what stamps it, so it is not refused there. `immutable`
         // below still holds for everyone.
-        if ($this->systemOperationContext->isActive() === true) {
+        if (($this->systemScope ?? new SystemOperationContext())->isActive() === true) {
             return [];
         }
 

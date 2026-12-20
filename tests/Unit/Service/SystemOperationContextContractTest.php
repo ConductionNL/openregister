@@ -83,12 +83,12 @@ final class SystemOperationContextContractTest extends TestCase {
 		$scope = $this->createMock(SystemOperationContextInterface::class);
 		$scope->method('isActive')->willReturn(true);
 
-		$this->assertTrue((new ExplicitReveal(systemOperationContext: $scope))->isTrusted());
+		$this->assertTrue((new ExplicitReveal(systemScope: $scope))->isTrusted());
 
 		$closed = $this->createMock(SystemOperationContextInterface::class);
 		$closed->method('isActive')->willReturn(false);
 
-		$this->assertFalse((new ExplicitReveal(systemOperationContext: $closed))->isTrusted());
+		$this->assertFalse((new ExplicitReveal(systemScope: $closed))->isTrusted());
 	}//end testAConsumerAsksTheInjectedScope()
 
 	/**

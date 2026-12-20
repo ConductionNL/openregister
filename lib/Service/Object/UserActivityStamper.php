@@ -59,12 +59,13 @@ class UserActivityStamper {
 	 * @param IUserSession $userSession The session that names the acting user.
 	 * @param IRequest     $request     The current request.
 	 * @param string       $sapi        The PHP SAPI, `PHP_SAPI` outside tests.
+	 * @param SystemOperationContextInterface $systemScope The system-operation scope.
 	 */
 	public function __construct(
 		private readonly IUserSession $userSession,
 		private readonly IRequest $request,
 		private readonly string $sapi = PHP_SAPI,
-	private readonly SystemOperationContextInterface $systemOperationContext = new SystemOperationContext(),
+	private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
 	) {
 	}//end __construct()
 
@@ -82,7 +83,7 @@ class UserActivityStamper {
 			return false;
 		}
 
-		if ($this->userSession->getUser() === null || $this->systemOperationContext->isActive() === true) {
+		if ($this->userSession->getUser() === null || ($this->systemScope ?? new SystemOperationContext())->isActive() === true) {
 			return false;
 		}
 

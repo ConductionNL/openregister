@@ -59,12 +59,13 @@ class AggregateVisibility implements AggregateVisibilityInterface {
 	 * @param PropertyRbacHandlerInterface|null $rbac   The one thing that decides property reads.
 	 * @param LoggerInterface|null     $logger The logger.
 	 * @param ExplicitReveal|null      $reveal The request's trusted-code state; without it only a system operation is trusted.
+	 * @param SystemOperationContextInterface $systemScope The system-operation scope.
 	 */
 	public function __construct(
 		private readonly ?PropertyRbacHandlerInterface $rbac = null,
 		private readonly ?LoggerInterface $logger = null,
 		private readonly ?ExplicitReveal $reveal = null,
-	private readonly SystemOperationContextInterface $systemOperationContext = new SystemOperationContext(),
+	private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
 	) {
 	}//end __construct()
 
@@ -208,7 +209,7 @@ class AggregateVisibility implements AggregateVisibilityInterface {
 		}
 
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-		$trusted = ($this->reveal?->isTrusted() ?? $this->systemOperationContext->isActive());
+		$trusted = ($this->reveal?->isTrusted() ?? ($this->systemScope ?? new SystemOperationContext())->isActive());
 
 		return $trusted === false;
 	}//end isMaskedExplicit()

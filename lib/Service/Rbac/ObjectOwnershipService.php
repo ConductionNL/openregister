@@ -149,13 +149,14 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	 * @param OwnershipSources $sources The principal directory and the object lookup.
 	 * @param OwnershipWriters $writers The owner and authorization writes, the sealed trail and the notification.
 	 * @param OwnershipLog     $log     Where a transfer is noted and a change of the owning group audited.
+	 * @param SystemOperationContextInterface $systemScope The system-operation scope.
 	 */
 	public function __construct(
 		private readonly OwnershipGuards $guards,
 		private readonly OwnershipSources $sources,
 		private readonly OwnershipWriters $writers,
 		private readonly OwnershipLog $log,
-	private readonly SystemOperationContextInterface $systemOperationContext = new SystemOperationContext(),
+	private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
 	) {
 		$this->children = new OwnershipChildReader(sources: $sources, log: $log);
 		$this->ownerGroups = new OwnerGroupWriter(sources: $sources, writers: $writers);
@@ -355,7 +356,7 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	 */
 	#[\Override]
 	public function releaseToSystem(OwnedRecord $record): array {
-		if ($this->systemOperationContext->isActive() === false) {
+		if (($this->systemScope ?? new SystemOperationContext())->isActive() === false) {
 			throw new NotAuthorizedException(message: 'Only a system operation can hand a record to the system');
 		}
 
@@ -972,7 +973,7 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	private function requireAdmin(): void {
 		// A trusted system operation (an install, a repair, an example set's
 		// seeding) has no session user and acts for the application itself.
-		if ($this->systemOperationContext->isActive() === true) {
+		if (($this->systemScope ?? new SystemOperationContext())->isActive() === true) {
 			return;
 		}
 
@@ -1001,7 +1002,7 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
 	 */
 	private function requireAssignRight(OwnedRecord $record, bool $cascade): void {
-		if ($this->systemOperationContext->isActive() === true
+		if (($this->systemScope ?? new SystemOperationContext())->isActive() === true
 			|| $this->callerIsAdministrator() === true
 		) {
 			return;

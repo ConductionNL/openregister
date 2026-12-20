@@ -189,6 +189,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 * @param RenderEnrichers     $enrichers           Translations and derived values added to the stored data.
 	 * @param RenderRuntime       $runtime             The logger, request, lazy container and read extensions.
 	 * @param PropertyRbacHandler $propertyRbacHandler Property-level RBAC handler (the access guard stays direct).
+	 * @param SystemOperationContextInterface $systemScope The system-operation scope.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 * @spec openspec/specs/field-level-encryption/spec.md#requirement-authorized-reads-are-decrypted-unauthorized-reads-never-see-ciphertext
@@ -198,7 +199,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 		private readonly RenderEnrichers $enrichers,
 		private readonly RenderRuntime $runtime,
 		private readonly PropertyRbacHandler $propertyRbacHandler,
-	private readonly SystemOperationContextInterface $systemOperationContext = new SystemOperationContext(),
+	private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
 	) {
 	}//end __construct()
 
@@ -883,12 +884,12 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 		// The writeOnly strip deliberately does not consult it.
 		$pass = new RowRedaction();
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-		$pass->applyGatedStrips = ($_rbac !== false) && ($this->systemOperationContext->isActive() === false);
+		$pass->applyGatedStrips = ($_rbac !== false) && (($this->systemScope ?? new SystemOperationContext())->isActive() === false);
 		// Decryption follows the single-object read (decryptRenderedProperties): every
 		// rendered read outside a system operation. `_rbac: false` here is an admin's
 		// list (ObjectsController), which reads the same object decrypted on its own.
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-		$pass->decrypt = ($this->systemOperationContext->isActive() === false);
+		$pass->decrypt = (($this->systemScope ?? new SystemOperationContext())->isActive() === false);
 
 		foreach ($rows as &$row) {
 			$row = $this->redactedRow(pass: $pass, row: $row);
@@ -2867,7 +2868,8 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function readableExtendTargets(array $objects): array {
-		if ($this->runtime->container === null || $this->extendReads()->checked() === false || $this->systemOperationContext->isActive() === true) {
+		$scope = ($this->systemScope ?? new SystemOperationContext());
+		if ($this->runtime->container === null || $this->extendReads()->checked() === false || $scope->isActive() === true) {
 			return $objects;
 		}
 
@@ -3217,7 +3219,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	private function stripsAuthorizedProperties(?Schema $schema, bool $rbac): bool {
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
 		return $rbac !== false
-			&& $this->systemOperationContext->isActive() === false
+			&& ($this->systemScope ?? new SystemOperationContext())->isActive() === false
 			&& $schema !== null
 			&& (new PropertyAuthorization())->hasAny(properties: $schema->getProperties()) === true;
 	}//end stripsAuthorizedProperties()

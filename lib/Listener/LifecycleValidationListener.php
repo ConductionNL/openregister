@@ -87,6 +87,7 @@ class LifecycleValidationListener implements IEventListener {
 	 * @param LifecycleTransitionAccess $access   The edit reader, the current user session and the RBAC handler.
 	 * @param LifecycleTransitionChecks $checks   The guard registry and the condition evaluator and tracer.
 	 * @param RuleRunRecorderInterface  $ruleRuns Records each condition's verdict for the rule inventory.
+	 * @param SystemOperationContextInterface $systemScope The system-operation scope.
 	 *
 	 * @return void
 	 *
@@ -96,7 +97,7 @@ class LifecycleValidationListener implements IEventListener {
 		private readonly LifecycleTransitionAccess $access,
 		private readonly LifecycleTransitionChecks $checks,
 		private readonly RuleRunRecorderInterface $ruleRuns,
-	private readonly SystemOperationContextInterface $systemOperationContext = new SystemOperationContext(),
+	private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
 	) {
 	}//end __construct()
 
@@ -210,7 +211,9 @@ class LifecycleValidationListener implements IEventListener {
 	 */
 	private function writesDeclaredState(LifecycleEdit $edit): bool {
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-		return $this->systemOperationContext->isActive() === true && $this->access->edits->writesDeclaredState(edit: $edit) === true;
+		$scope = ($this->systemScope ?? new SystemOperationContext());
+
+		return $scope->isActive() === true && $this->access->edits->writesDeclaredState(edit: $edit) === true;
 	}//end writesDeclaredState()
 
 	/**

@@ -46,10 +46,10 @@ class DraftCallerRule {
 	/**
 	 * Constructor.
 	 *
-	 * @param SystemOperationContextInterface $systemOperationContext The system-operation scope.
+	 * @param SystemOperationContextInterface $systemScope The system-operation scope.
 	 */
 	public function __construct(
-		private readonly SystemOperationContextInterface $systemOperationContext = new SystemOperationContext(),
+		private readonly SystemOperationContextInterface $systemScope = new SystemOperationContext(),
 	) {
 	}//end __construct()
 
@@ -100,6 +100,6 @@ class DraftCallerRule {
 		$cli = ($commandLine ?? (PHP_SAPI === 'cli'));
 
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-		return $cli === false && $this->systemOperationContext->isActive() === false;
+		return $cli === false && ($this->systemScope ?? new SystemOperationContext())->isActive() === false;
 	}//end keptFromNoUser()
 }//end class
