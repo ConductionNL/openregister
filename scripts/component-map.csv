@@ -3335,6 +3335,7 @@ Service/ObjectSource/TablesObjectSourceProvider.php,162,Service,Service,Service/
 Service/ObjectSource/TablesSchemaSyncService.php,186,Service,Service,Service/ObjectSource/TablesSchemaSyncService.php,0,129,Core
 Service/ObjectSource/TablesTableReader.php,274,Service,Service,Service/ObjectSource/TablesTableReader.php,0,75,Core
 Service/ObjectSource/TablesUuidDeriver.php,14,Service,Service,Service/ObjectSource/TablesUuidDeriver.php,0,,Core
+Service/ObjectSource/VtodoTaskReader.php,,Service,,,,,Core
 Service/ObjectSource/TalkObjectSourceProvider.php,120,Service,Service,Service/ObjectSource/TalkObjectSourceProvider.php,0,,Core
 Service/ObjectSource/UserDirectoryObjectSourceProvider.php,99,Service,Service,Service/ObjectSource/UserDirectoryObjectSourceProvider.php,0,,Core
 Service/ObjectSource/ViewObjectSourceProvider.php,130,Service,Service,Service/ObjectSource/ViewObjectSourceProvider.php,0,,Core

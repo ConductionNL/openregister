@@ -1480,6 +1480,7 @@ components:
       - ".*/lib/Service/ObjectSource/ViewSourceMappers[.]php"
       - ".*/lib/Service/ObjectSource/VtodoScope[.]php"
       - ".*/lib/Service/ObjectSource/VtodoSelection[.]php"
+      - ".*/lib/Service/ObjectSource/VtodoTaskReader[.]php"
       - ".*/lib/Service/ObjectSource/WritableObjectSourceProvider[.]php"
       - ".*/lib/Service/Operations/JobRunContext[.]php"
       - ".*/lib/Service/Operations/JobRunStart[.]php"

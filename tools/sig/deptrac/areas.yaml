@@ -2948,6 +2948,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/ObjectSource/VtodoSelection[.]php$'
         - type: directory
+          value: 'lib/Service/ObjectSource/VtodoTaskReader[.]php$'
+        - type: directory
           value: 'lib/Service/ObjectSource/WritableObjectSourceProvider[.]php$'
         - type: directory
           value: 'lib/Service/Operations/JobRunContext[.]php$'
