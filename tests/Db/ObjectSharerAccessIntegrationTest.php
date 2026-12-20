@@ -267,9 +267,9 @@ class ObjectSharerAccessIntegrationTest extends TestCase {
 		$view = $views[0];
 		$this->assertTrue((new ShareGrantAttributes())->isSharerAccess(share: $view), 'the view is marked as a sharer view');
 		$this->assertSame(
-			(Constants::PERMISSION_READ | Constants::PERMISSION_UPDATE | Constants::PERMISSION_CREATE | Constants::PERMISSION_DELETE),
+			(Constants::PERMISSION_READ | Constants::PERMISSION_UPDATE | Constants::PERMISSION_CREATE | Constants::PERMISSION_DELETE | Constants::PERMISSION_SHARE),
 			$view->getPermissions(),
-			'the owner may read and change the files, and may re-share only through OpenRegister'
+			'the owner may read and change the files; the view carries the share bit core needs to let them share through OpenRegister (SharerFolderAccess::viewRights)'
 		);
 
 		$this->assertNotContains(
@@ -278,11 +278,12 @@ class ObjectSharerAccessIntegrationTest extends TestCase {
 			'the sharer view must not be listed as a grant'
 		);
 
-		$resolver = \OC::$server->get(ObjectGrantResolver::class);
-		$resolver->forget();
-		$this->assertNotContains(
-			$object->getUuid(),
-			array_keys($resolver->grantedObjectUuids(userId: $this->uid('owner'))),
+		// The owner's grant map DOES hold the object: the owner issued the
+		// recipient's grant, and the issuer keeps what they issued (D-3,
+		// ObjectGrantResolver::resolve()). So the view itself is asked: the
+		// funnel every grant passes through reads no object from it.
+		$this->assertNull(
+			(new ShareGrantAttributes())->objectUuidOf(share: $view),
 			'the sharer view must not admit anybody as an object grant'
 		);
 	}//end testTheSharersViewIsNoGrantAndCarriesNoMoreThanTheirRights()

@@ -64,6 +64,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators
  * @uses \OCA\OpenRegister\Service\Query\ReferencedField
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\TableQuery::class)]
 class MagicSearchHandlerSearchTableTest extends TestCase {
 
 	/**

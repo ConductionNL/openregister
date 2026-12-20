@@ -198,11 +198,23 @@ jobs:
           php occ app:enable activity
           php occ app:enable openregister
 
+      - if: steps.scope.outputs.code != 'false' && matrix.suite == 'Api Tests'
+        name: Serve Nextcloud
+        working-directory: server
+        run: |
+          PHP_CLI_SERVER_WORKERS=4 nohup php -d opcache.enable_cli=1 -S localhost:8080 > "$RUNNER_TEMP/serve.log" 2>&1 &
+          for _ in $(seq 1 30); do
+            [ "$(curl -s -o /dev/null -w '%{http_code}' localhost:8080/status.php)" = 200 ] && exit 0
+            sleep 1
+          done
+          echo "Nextcloud did not answer on :8080"; cat "$RUNNER_TEMP/serve.log"; exit 1
+
       - if: steps.scope.outputs.code != 'false'
         name: Run ${{ matrix.suite }}
         working-directory: server/apps/openregister
         env:
           SUITE: ${{ matrix.suite }}
+          BASE_URL: http://localhost:8080
         run: |
           slug="$(echo "$SUITE" | tr 'A-Z ' 'a-z-')"
           echo "SLUG=$slug" >> "$GITHUB_ENV"

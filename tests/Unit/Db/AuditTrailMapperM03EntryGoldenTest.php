@@ -29,7 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
-use OCA\OpenRegister\Db\AuditTrail\PartyQueryRefusal;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\PartyQueryRefusal;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\AuditTrail\SlugBackfill;
 use OCA\OpenRegister\Db\AuditTrail\PurposeRefusal;
@@ -60,7 +60,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject
  * @uses   \OCA\OpenRegister\Db\AuditTrail\HardeningChange
- * @uses   \OCA\OpenRegister\Db\AuditTrail\PartyQueryRefusal
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\Audit\PartyQueryRefusal
  * @uses   \OCA\OpenRegister\Db\AuditTrail\PurposeRefusal
  * @uses   \OCA\OpenRegister\Db\AuditTrail\SlugBackfill
  * @uses   \OCA\OpenRegister\Kernel\Contracts\AuditCategory

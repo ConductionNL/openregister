@@ -288,11 +288,12 @@ class DraftExpiry implements DraftExpiryInterface {
 
 		foreach ($batch->expired as $uuid) {
 			if (($row['removed'] + $row['refused']) >= $batch->budget) {
-				$row['deferred']++;
+				$row['deferred'] = ((int) $row['deferred'] + 1);
 				continue;
 			}
 
-			$row[$this->removalOutcome(pair: $pair, uuid: $uuid)]++;
+			$outcome       = $this->removalOutcome(pair: $pair, uuid: $uuid);
+			$row[$outcome] = ((int) $row[$outcome] + 1);
 		}
 
 		return $row;

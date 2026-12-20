@@ -369,19 +369,24 @@ export default {
 		 */
 		async fetchAvailableTags() {
 			try {
-				const response = await fetch(
-					'/index.php/apps/openregister/api/v1/tags',
-				)
-				if (response.ok) {
-					const tags = await response.json()
-					this.availableTags = Array.isArray(tags) ? tags : []
-				} else {
-					this.availableTags = []
-				}
+				this.availableTags = await this.readAvailableTags()
 			} catch (error) {
 				console.error('Error fetching available tags:', error)
 				this.availableTags = []
 			}
+		},
+
+		/**
+		 * @spec exclude form-state loader for available tags
+		 * @return {Promise<Array>} The tags, none when the read is refused
+		 */
+		async readAvailableTags() {
+			const response = await fetch('/index.php/apps/openregister/api/v1/tags')
+			if (!response.ok) {
+				return []
+			}
+			const tags = await response.json()
+			return Array.isArray(tags) ? tags : []
 		},
 
 		/**

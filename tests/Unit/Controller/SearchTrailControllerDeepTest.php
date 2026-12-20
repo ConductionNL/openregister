@@ -17,6 +17,7 @@ use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\SearchTrailControllerFactory;
 use OCA\OpenRegister\Controller\Support\ResultWindow;
+use OCA\OpenRegister\Controller\Support\SearchTrailExportFile;
 
 class SearchTrailControllerDeepTest extends TestCase {
 	private SearchTrailController $controller;
@@ -131,25 +132,17 @@ class SearchTrailControllerDeepTest extends TestCase {
 	}
 
 	public function testArrayToCsvEmpty(): void {
-		$ref = new ReflectionClass(SearchTrailController::class);
-		$method = $ref->getMethod('arrayToCsv');
-		$method->setAccessible(true);
-
-		$result = $method->invoke($this->controller, []);
+		$result = (new SearchTrailExportFile())->csv([]);
 
 		$this->assertEquals('', $result);
 	}
 
 	public function testArrayToCsvWithData(): void {
-		$ref = new ReflectionClass(SearchTrailController::class);
-		$method = $ref->getMethod('arrayToCsv');
-		$method->setAccessible(true);
-
 		$data = [
 			['name' => 'foo', 'value' => 'bar'],
 			['name' => 'baz', 'value' => 'qux'],
 		];
-		$result = $method->invoke($this->controller, $data);
+		$result = (new SearchTrailExportFile())->csv($data);
 
 		$this->assertStringContainsString('name,value', $result);
 		$this->assertStringContainsString('foo,bar', $result);

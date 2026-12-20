@@ -56,6 +56,8 @@ use ReflectionMethod;
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Aggregation\AggregationPresentation::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Aggregation\AggregationSources::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Aggregation\JoinedAggregation::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Aggregation\MetricExpressionEvaluator::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\RegisterScopedSchemaResolver::class)]
 class AggregationRunnerJoinFilterLogTest extends TestCase {
 
 	public function testUndeclaredKeysAreDroppedFromTheJoinAndLogged(): void {

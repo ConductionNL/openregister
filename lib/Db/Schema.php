@@ -43,6 +43,7 @@ use OCA\OpenRegister\Db\Schema\PresentationAnnotations;
 use OCA\OpenRegister\Db\Schema\FacetBlockStamp;
 use OCA\OpenRegister\Db\Schema\PropertyFacetBlock;
 use OCP\IURLGenerator;
+use ReflectionProperty;
 use stdClass;
 use OCA\OpenRegister\Db\Schema\SchemaFieldTypes;
 use OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold;
@@ -2066,7 +2067,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 			return false;
 		}
 
-		return (new \ReflectionProperty($this, $key))->isPrivate() === false;
+		return (new ReflectionProperty($this, $key))->isPrivate() === false;
 	}//end isHydratableField()
 
 	/**

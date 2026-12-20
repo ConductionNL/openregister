@@ -1306,9 +1306,12 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 */
 	private function failRun(ScheduledReport $report, \Throwable $error): void {
 		$context = ['file' => __FILE__, 'line' => __LINE__, 'reportId' => $report->getId(), 'error' => $error->getMessage()];
-		if ($error instanceof ExportTooLargeException) {
+		$tooLarge = ($error instanceof ExportTooLargeException);
+		if ($tooLarge === true) {
 			$this->logger->warning(message: '[ScheduledReportService] Export too large', context: $context);
-		} else {
+		}
+
+		if ($tooLarge === false) {
 			$this->logger->error(message: '[ScheduledReportService] Scheduled report run failed', context: $context);
 		}
 
@@ -1623,7 +1626,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 		$writer = new Xlsx($spreadsheet);
 		ob_start();
 		$writer->save('php://output');
-		return ob_get_clean();
+		return (string) ob_get_clean();
 	}//end spreadsheetToXlsxBytes()
 
 	/**
@@ -2250,9 +2253,9 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	private function registerName(ScheduledReport $report): string {
 		try {
 			$register = $this->registerMapper->find($report->getRegisterId(), _rbac: false, _multitenancy: false);
-			return ($register->getTitle() ?? ('register ' . $report->getRegisterId()));
+			return ($register->getTitle() ?? ('register ' . (string) $report->getRegisterId()));
 		} catch (\Throwable $e) {
-			return ('register ' . $report->getRegisterId());
+			return ('register ' . (string) $report->getRegisterId());
 		}
 	}//end registerName()
 
@@ -2270,9 +2273,9 @@ class ScheduledReportService implements ScheduledReportsInterface {
 
 		try {
 			$schema = $this->schemaMapper->find($report->getSchemaId(), _rbac: false, _multitenancy: false);
-			return ($schema->getTitle() ?? ('schema ' . $report->getSchemaId()));
+			return ($schema->getTitle() ?? ('schema ' . (string) $report->getSchemaId()));
 		} catch (\Throwable $e) {
-			return ('schema ' . $report->getSchemaId());
+			return ('schema ' . (string) $report->getSchemaId());
 		}
 	}//end schemaName()
 

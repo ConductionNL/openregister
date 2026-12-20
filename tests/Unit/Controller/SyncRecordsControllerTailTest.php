@@ -24,6 +24,7 @@ use OCA\OpenRegister\Controller\SyncRecordsController;
 use OCA\OpenRegister\Db\Source;
 use OCA\OpenRegister\Db\SourceMapperInterface;
 use OCA\OpenRegister\Db\SyncRecordMapperInterface;
+use OCA\OpenRegister\Service\Sync\QueueAudience;
 use OCA\OpenRegister\Service\Sync\SyncQueueFilter;
 use OCA\OpenRegister\Service\Sync\SyncRecordResolver;
 use OCP\IGroupManager;
@@ -40,6 +41,7 @@ use Psr\Log\NullLogger;
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\SyncRecordsControllerServices::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\SyncRecordsCaller::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Sync\SyncQueueFilter::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Sync\QueueAudience::class)]
 final class SyncRecordsControllerTailTest extends TestCase {
 
 	public function testASessionGoneAtTheAdministratorCheckReadsTheQueueAsANonAdministrator(): void {
@@ -57,7 +59,7 @@ final class SyncRecordsControllerTailTest extends TestCase {
 		$request->method('getParam')->willReturn('');
 
 		$resolver = $this->createMock(SyncRecordResolver::class);
-		$resolver->expects($this->once())->method('queue')->with($source, new SyncQueueFilter(status: null, isAdmin: false))->willReturn([['id' => 5]]);
+		$resolver->expects($this->once())->method('queue')->with($source, new SyncQueueFilter(status: null, audience: QueueAudience::UpdatableOnly))->willReturn([['id' => 5]]);
 
 		$controller = new SyncRecordsController(
 			request: $request,

@@ -113,7 +113,7 @@ class GraphQLResolver implements GraphQLObjectResolverInterface {
 	 */
 	#[\Override]
 	public function resolveSingle(Schema $schema, array $args): ?array {
-		$id = $args['id'];
+		$id = (string) $args['id'];
 
 		// Check schema-level RBAC.
 		$this->checkSchemaPermission(schema: $schema, action: 'read');
@@ -133,7 +133,7 @@ class GraphQLResolver implements GraphQLObjectResolverInterface {
 			// Apply property-level RBAC filtering.
 			return $this->filterProperties(schema: $schema, item: $object);
 		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
-			throw $this->notFoundError(schema: $schema, id: $id);
+			throw $this->notFoundError(schema: $schema, id: (string) $id);
 		}//end try
 
 	}//end resolveSingle()
@@ -273,7 +273,7 @@ class GraphQLResolver implements GraphQLObjectResolverInterface {
 	public function resolveUpdate(Schema $schema, array $args): array {
 		$this->checkSchemaPermission(schema: $schema, action: 'update');
 
-		$id = $args['id'];
+		$id = (string) $args['id'];
 		$input = $args['input'];
 		$register = $this->findRegisterForSchema(schema: $schema);
 
@@ -292,10 +292,10 @@ class GraphQLResolver implements GraphQLObjectResolverInterface {
 
 			return $this->objectToArray(object: $this->objects->objectService->saveObject(
 				object: $input,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema), uuid: $id)
+				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema), uuid: (string) $id)
 			));
 		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
-			throw $this->notFoundError(schema: $schema, id: $id);
+			throw $this->notFoundError(schema: $schema, id: (string) $id);
 		} catch (\OCA\OpenRegister\Exception\ValidationException $e) {
 			throw $this->validationError(cause: $e);
 		}//end try

@@ -83,6 +83,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Search\TextSearchConfiguration
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class MagicMapperLocateIdentifierGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

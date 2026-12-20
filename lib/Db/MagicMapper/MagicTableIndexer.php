@@ -23,7 +23,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db\MagicMapper;
 
 use Exception;
-use OCA\OpenRegister\Db\ObjectHandling;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Search\TextSearchSql;
 use OCP\IDBConnection;
@@ -66,11 +65,6 @@ final class MagicTableIndexer {
 	public const EQUALITY_SUFFIX = 'eq_idx';
 
 	/**
-	 * The property types a required property gets an equality index for.
-	 */
-	private const EQUALITY_TYPES = ['string', 'integer', 'number', 'boolean'];
-
-	/**
 	 * How many leading characters of a text column MySQL and MariaDB index.
 	 */
 	private const TEXT_PREFIX_LENGTH = 191;
@@ -86,6 +80,13 @@ final class MagicTableIndexer {
 	 * @var MagicUnaccentProbe|null
 	 */
 	private ?MagicUnaccentProbe $unaccent = null;
+
+	/**
+	 * Reads which indexes a schema and its property definitions ask for.
+	 *
+	 * @var MagicIndexDeclarations
+	 */
+	private readonly MagicIndexDeclarations $declarations;
 
 	/**
 	 * Build the indexer.
@@ -104,7 +105,8 @@ final class MagicTableIndexer {
 		?MagicUnaccentProbe $unaccent = null,
 		private readonly ?string $textSearchConfig = null,
 	) {
-		$this->unaccent = $unaccent;
+		$this->unaccent     = $unaccent;
+		$this->declarations = new MagicIndexDeclarations();
 	}//end __construct()
 
 	/**
@@ -233,57 +235,15 @@ final class MagicTableIndexer {
 	 */
 	private function createSchemaIndexes(MagicTableIndexRun $run, Schema $schema): void {
 		$sql = new MagicColumnSql(isPostgres: $run->isPostgres);
-		foreach (self::definedProperties(schema: $schema) as $propertyName => $propertyConfig) {
+		foreach ($this->declarations->definedProperties(schema: $schema) as $propertyName => $propertyConfig) {
 			$run->column = $this->sanitizeColumnName(name: (string)$propertyName);
 			$run->quotedColumn = $sql->quote(name: $run->column);
 			$this->createPropertyIndexes(run: $run, propertyConfig: $propertyConfig);
-			if (self::wantsEqualityIndex(schema: $schema, propertyName: (string)$propertyName, propertyConfig: $propertyConfig) === true) {
+			if ($this->declarations->wantsEqualityIndex(schema: $schema, propertyName: (string)$propertyName, propertyConfig: $propertyConfig) === true) {
 				$this->createEqualityIndex(run: $run, propertyConfig: $propertyConfig);
 			}
 		}
 	}//end createSchemaIndexes()
-
-	/**
-	 * A schema's property definitions; an entry that is not a definition has no column and is left out.
-	 *
-	 * @param Schema $schema The schema.
-	 *
-	 * @return array<array-key, array> The definitions by property name.
-	 */
-	private static function definedProperties(Schema $schema): array {
-		return array_filter($schema->getProperties(), static fn (mixed $config): bool => is_array($config) === true);
-	}//end definedProperties()
-
-	/**
-	 * Whether a property gets the default equality index: it is required, scalar,
-	 * and no other index on its column serves an equality filter already.
-	 *
-	 * Required properties are what a client looks an object up by (`?name=...`),
-	 * and without an index each such filter reads the whole table. A property
-	 * opts out with `indexed: false`.
-	 *
-	 * @param Schema $schema         The schema.
-	 * @param string $propertyName   The property.
-	 * @param array  $propertyConfig The property definition.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/specs/zoeken-filteren/spec.md
-	 */
-	public static function wantsEqualityIndex(Schema $schema, string $propertyName, array $propertyConfig): bool {
-		if (in_array($propertyName, $schema->getRequired(), true) === false
-			&& ($propertyConfig['required'] ?? false) !== true
-		) {
-			return false;
-		}
-
-		if (in_array(($propertyConfig['type'] ?? 'string'), self::EQUALITY_TYPES, true) === false) {
-			return false;
-		}
-
-		return array_key_exists('indexed', $propertyConfig) === false
-			&& ($propertyConfig['facetable'] ?? false) !== true;
-	}//end wantsEqualityIndex()
 
 	/**
 	 * Create the equality index of a required property's column.
@@ -301,7 +261,7 @@ final class MagicTableIndexer {
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function createEqualityIndex(MagicTableIndexRun $run, array $propertyConfig): void {
-		$sql = $this->equalityIndexSql(run: $run, isText: $this->isTextProperty(propertyConfig: $propertyConfig));
+		$sql = $this->equalityIndexSql(run: $run, isText: $this->declarations->isTextProperty(propertyConfig: $propertyConfig));
 
 		try {
 			$this->db->executeStatement($sql);
@@ -375,7 +335,7 @@ final class MagicTableIndexer {
 	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-an-address-is-found-by-postcode-and-house-number-req-bag-002
 	 */
 	private function createCompositeIndexes(MagicTableIndexRun $run, Schema $schema): void {
-		foreach (self::compositeIndexColumns(schema: $schema) as $properties) {
+		foreach ($this->declarations->compositeIndexColumns(schema: $schema) as $properties) {
 			$columns = array_map(fn (string $name): string => $this->sanitizeColumnName(name: $name), $properties);
 			$this->createCompositeIndex(run: $run, columns: $columns);
 		}
@@ -420,68 +380,6 @@ final class MagicTableIndexer {
 
 		return "CREATE INDEX {$exists}{$name} ON {$run->fullTableName} ({$quoted})";
 	}//end compositeIndexSql()
-
-	/**
-	 * The property lists of the composite indexes a schema declares, each naming at least two defined properties.
-	 *
-	 * @param Schema $schema The schema.
-	 *
-	 * @return list<list<string>> The property names of each index, in order.
-	 *
-	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-an-address-is-found-by-postcode-and-house-number-req-bag-002
-	 */
-	public static function compositeIndexColumns(Schema $schema): array {
-		$declared   = (($schema->getConfiguration() ?? [])[Schema::INDEXES_ANNOTATION] ?? []);
-		$properties = $schema->getProperties();
-		if (is_array($declared) === false) {
-			return [];
-		}
-
-		$indexes = [];
-		foreach ($declared as $entry) {
-			$names = self::compositeEntryNames(entry: $entry, properties: $properties);
-			if ($names !== null) {
-				$indexes[] = $names;
-			}
-		}
-
-		return $indexes;
-	}//end compositeIndexColumns()
-
-	/**
-	 * The property names of one declared composite index; null unless it names at least two
-	 * properties, each defined and none twice.
-	 *
-	 * @param mixed                $entry      One entry of `x-openregister-indexes`.
-	 * @param array<array-key, mixed> $properties The schema's properties.
-	 *
-	 * @return list<string>|null The names, in order.
-	 */
-	private static function compositeEntryNames(mixed $entry, array $properties): ?array {
-		if (is_array($entry) === false) {
-			return null;
-		}
-
-		$defined = static fn (mixed $name): bool => self::isDefinedProperty(name: $name, properties: $properties);
-		$names   = array_values(array_unique(array_filter($entry, $defined)));
-		if (count($names) < 2 || count($names) !== count($entry)) {
-			return null;
-		}
-
-		return $names;
-	}//end compositeEntryNames()
-
-	/**
-	 * Whether a composite index entry names a property the schema defines.
-	 *
-	 * @param mixed                   $name       One name in the entry.
-	 * @param array<array-key, mixed> $properties The schema's properties.
-	 *
-	 * @return bool
-	 */
-	private static function isDefinedProperty(mixed $name, array $properties): bool {
-		return is_string($name) === true && is_array($properties[$name] ?? null) === true;
-	}//end isDefinedProperty()
 
 	/**
 	 * Create the PostgreSQL-only indexes: the GIN index on `_relations` for
@@ -690,7 +588,7 @@ final class MagicTableIndexer {
 	 * @return void
 	 */
 	private function createPropertyIndexes(MagicTableIndexRun $run, array $propertyConfig): void {
-		if ($this->isSingleRelation(propertyConfig: $propertyConfig) === true
+		if ($this->declarations->isSingleRelation(propertyConfig: $propertyConfig) === true
 			&& $this->tryCreateColumnIndex(run: $run, suffix: 'rel_idx') === true
 		) {
 			$run->relationIndexes[] = $run->column;
@@ -741,7 +639,7 @@ final class MagicTableIndexer {
 		// `indexed` asks for the same btree index without the facet; a facet's
 		// index already serves it, so a property that is both gets one index
 		// (modelling-property-index-switch D-1).
-		if ($this->wantsSortIndex(propertyConfig: $propertyConfig) === true
+		if ($this->declarations->wantsSortIndex(propertyConfig: $propertyConfig) === true
 			&& $this->tryCreateColumnIndex(run: $run, suffix: self::SORT_SUFFIX) === true
 		) {
 			$run->sortIndexes[] = $run->column;
@@ -803,35 +701,6 @@ final class MagicTableIndexer {
 	}//end createLowerOrderingIndex()
 
 	/**
-	 * Whether a property is a text property: a `string` that is not a date.
-	 *
-	 * @param array $propertyConfig The property definition.
-	 *
-	 * @return bool
-	 */
-	private function isTextProperty(array $propertyConfig): bool {
-		return ($propertyConfig['type'] ?? 'string') === 'string'
-			&& in_array($propertyConfig['format'] ?? null, ['date', 'date-time'], true) === false;
-	}//end isTextProperty()
-
-	/**
-	 * Whether a property is a single object reference that relates objects.
-	 *
-	 * @param array $propertyConfig The property definition.
-	 *
-	 * @return bool
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectHandling::relates() is a pure enum-style helper
-	 */
-	private function isSingleRelation(array $propertyConfig): bool {
-		$handling = ($propertyConfig['objectConfiguration'] ?? [])['handling'] ?? null;
-
-		return ($propertyConfig['type'] ?? 'string') === 'object'
-			&& isset($propertyConfig['$ref']) === true
-			&& ObjectHandling::relates($handling) === true;
-	}//end isSingleRelation()
-
-	/**
 	 * Whether a property is an array of references (or an inversedBy relation)
 	 * on PostgreSQL, which gets a GIN index.
 	 *
@@ -877,20 +746,6 @@ final class MagicTableIndexer {
 	}//end tryCreateColumnIndex()
 
 	/**
-	 * Whether a property asks for the `indexed` btree index of its own: it is
-	 * indexed and not a facet, whose index already serves it.
-	 *
-	 * @param array $propertyConfig The property definition.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/changes/archive/2026-11-30-modelling-property-index-switch/tasks.md#1-backend
-	 */
-	private function wantsSortIndex(array $propertyConfig): bool {
-		return ($propertyConfig['indexed'] ?? false) === true && ($propertyConfig['facetable'] ?? false) !== true;
-	}//end wantsSortIndex()
-
-	/**
 	 * Whether a text column on PostgreSQL carries an index whose order the
 	 * `lower()` index keeps: facetable, indexed, or searchable with pg_trgm.
 	 *
@@ -900,7 +755,7 @@ final class MagicTableIndexer {
 	 * @return bool
 	 */
 	private function wantsLowerIndex(MagicTableIndexRun $run, array $propertyConfig): bool {
-		if ($run->isPostgres === false || $this->isTextProperty(propertyConfig: $propertyConfig) === false) {
+		if ($run->isPostgres === false || $this->declarations->isTextProperty(propertyConfig: $propertyConfig) === false) {
 			return false;
 		}
 
@@ -1040,9 +895,9 @@ final class MagicTableIndexer {
 	 */
 	private function knownIndexes(MagicTableIndexRun $run, Schema $schema): array {
 		$known = [];
-		foreach (self::definedProperties(schema: $schema) as $propertyName => $propertyConfig) {
+		foreach ($this->declarations->definedProperties(schema: $schema) as $propertyName => $propertyConfig) {
 			$run->column = $this->sanitizeColumnName(name: (string)$propertyName);
-			$lowerFlag   = self::lowerIndexFlag(propertyConfig: $propertyConfig);
+			$lowerFlag   = $this->declarations->lowerIndexFlag(propertyConfig: $propertyConfig);
 			$owner       = ['property' => (string)$propertyName, 'column' => $run->column, 'lowerFlag' => $lowerFlag];
 			foreach (self::DESCRIBED_SUFFIXES as $suffix => $described) {
 				$known[$run->columnIndexName(suffix: $suffix)] = self::describedIndex(owner: $owner, described: $described);
@@ -1070,23 +925,6 @@ final class MagicTableIndexer {
 	}//end describedIndex()
 
 	/**
-	 * The flag a `lower()` index serves: the first of facetable, indexed and searchable the property sets.
-	 *
-	 * @param array $propertyConfig The property definition.
-	 *
-	 * @return string|null The flag, or null when none is set any more.
-	 */
-	private static function lowerIndexFlag(array $propertyConfig): ?string {
-		foreach (['facetable', 'indexed', 'searchable'] as $flag) {
-			if (($propertyConfig[$flag] ?? false) === true) {
-				return $flag;
-			}
-		}
-
-		return null;
-	}//end lowerIndexFlag()
-
-	/**
 	 * The convention-named property index names no property asks for; the caller keeps those that exist.
 	 *
 	 * @param MagicTableIndexRun $run    The pass, on the table.
@@ -1098,11 +936,11 @@ final class MagicTableIndexer {
 		$candidates = [];
 		// `{table}_name_lower_idx` is a base index of every PostgreSQL table, so it is always kept.
 		$kept = ["{$run->tableName}_name_lower_idx"];
-		foreach (self::definedProperties(schema: $schema) as $propertyName => $propertyConfig) {
+		foreach ($this->declarations->definedProperties(schema: $schema) as $propertyName => $propertyConfig) {
 			$run->column = $this->sanitizeColumnName(name: (string)$propertyName);
 			$candidates  = array_merge($candidates, self::droppableNames(run: $run));
 			$kept        = array_merge($kept, $this->askedFor(run: $run, propertyConfig: $propertyConfig));
-			if (self::wantsEqualityIndex(schema: $schema, propertyName: (string)$propertyName, propertyConfig: $propertyConfig) === true) {
+			if ($this->declarations->wantsEqualityIndex(schema: $schema, propertyName: (string)$propertyName, propertyConfig: $propertyConfig) === true) {
 				$kept[] = $run->columnIndexName(suffix: self::EQUALITY_SUFFIX);
 			}
 		}
@@ -1131,9 +969,9 @@ final class MagicTableIndexer {
 	 */
 	private function askedFor(MagicTableIndexRun $run, array $propertyConfig): array {
 		$asks = [
-			'rel_idx' => $this->isSingleRelation(propertyConfig: $propertyConfig),
+			'rel_idx' => $this->declarations->isSingleRelation(propertyConfig: $propertyConfig),
 			'facet_idx' => ($propertyConfig['facetable'] ?? false) === true,
-			self::SORT_SUFFIX => $this->wantsSortIndex(propertyConfig: $propertyConfig),
+			self::SORT_SUFFIX => $this->declarations->wantsSortIndex(propertyConfig: $propertyConfig),
 			'lower_idx' => $this->wantsLowerIndex(run: $run, propertyConfig: $propertyConfig),
 		];
 

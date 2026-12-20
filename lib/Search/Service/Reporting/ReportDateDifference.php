@@ -85,7 +85,7 @@ class ReportDateDifference {
 			return null;
 		}
 
-		return ($sum / $count / $unitSeconds);
+		return ($sum / (float) $count / (float) $unitSeconds);
 	}//end average()
 
 	/**

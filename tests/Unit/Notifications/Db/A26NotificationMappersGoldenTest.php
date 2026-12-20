@@ -104,6 +104,7 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
  * @uses \OCA\OpenRegister\Notifications\Db\Watcher
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\OutgoingBroadcast
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class A26NotificationMappersGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

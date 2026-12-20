@@ -101,6 +101,18 @@ async function rows(dialog: ReturnType<Page['getByRole']>): Promise<string[]> {
 	).map((t) => t.split(/\s+/)[0])
 }
 
+/**
+ * Set the administrator's Nextcloud interface language.
+ *
+ * @param language The language code, e.g. `nl`.
+ */
+async function setUiLanguage(language: string) {
+	const res = await api.put(`/ocs/v2.php/cloud/users/${ADMIN}`, {
+		data: { key: 'language', value: language },
+	})
+	expect(res.status(), await res.text()).toBe(200)
+}
+
 test.describe.configure({ mode: 'serial', timeout: 180_000 })
 
 test.describe('register language list', () => {
@@ -358,5 +370,87 @@ test.describe('register language list', () => {
 		await dialog.getByRole('button', { name: 'Add', exact: true }).click()
 		expect(await rows(dialog)).toEqual(['NL', 'EN', 'DE'])
 		await expect(rowsNative.nth(2)).toHaveText('Deutsch')
+	})
+
+	/**
+	 * @e2e register-i18n::admin-ui-for-register-language-configuration
+	 */
+	test('a Dutch administrator sees the language editor labelled in Dutch', async ({
+		page,
+	}) => {
+		const id = await seedRegister(['nl', 'en'])
+		const setLanguage = setUiLanguage
+
+		await setLanguage('nl')
+		try {
+			await page.goto(`/index.php/apps/openregister/registers/${id}`, {
+				waitUntil: 'domcontentloaded',
+			})
+			const sidebar = page
+				.locator('aside')
+				.filter({ hasText: 'Registergegevens' })
+			await expect(sidebar).toBeVisible({ timeout: 30_000 })
+			await sidebar.getByRole('button', { name: 'Acties' }).first().click()
+			await page.getByRole('menuitem', { name: 'Register bewerken' }).click()
+			const dialog = page
+				.getByRole('dialog')
+				.filter({ has: page.locator('.register-languages-editor') })
+			await expect(dialog).toBeVisible({ timeout: 15_000 })
+
+			const editor = dialog.locator('.register-languages-editor')
+			await expect(
+				editor.locator('.register-languages-editor__label'),
+			).toHaveText('Talen')
+			await expect(editor.getByText('Standaard').first()).toBeVisible()
+			await expect(
+				editor.getByRole('button', { name: 'Toevoegen', exact: true }),
+			).toBeVisible()
+			// The language names stay in themselves, whatever the UI language.
+			await expect(
+				editor.locator('.register-languages-editor__native'),
+			).toHaveText(['Nederlands', 'English'])
+		} finally {
+			await setLanguage('en')
+		}
+	})
+
+	/**
+	 * @e2e register-i18n::ui-labels-use-il10n
+	 */
+	test('the interface follows the user language, not the register languages', async ({
+		page,
+	}) => {
+		// A register with no Dutch in it, read by a Dutch-speaking administrator.
+		const id = await seedRegister(['en', 'de'])
+
+		await setUiLanguage('nl')
+		try {
+			await page.goto(`/index.php/apps/openregister/registers/${id}`, {
+				waitUntil: 'domcontentloaded',
+			})
+			const sidebar = page
+				.locator('aside')
+				.filter({ hasText: 'Registergegevens' })
+			await expect(sidebar).toBeVisible({ timeout: 30_000 })
+			await sidebar.getByRole('button', { name: 'Acties' }).first().click()
+			await page.getByRole('menuitem', { name: 'Register bewerken' }).click()
+			const dialog = page
+				.getByRole('dialog')
+				.filter({ has: page.locator('.register-languages-editor') })
+			await expect(dialog).toBeVisible({ timeout: 15_000 })
+
+			// The UI is Dutch although the register's languages are en and de.
+			await expect(
+				dialog.locator('.register-languages-editor__label'),
+			).toHaveText('Talen')
+			await expect(
+				dialog.locator('.register-languages-editor__native'),
+			).toHaveText(['English', 'Deutsch'])
+			await expect(
+				dialog.getByRole('button', { name: 'Opslaan' }),
+			).toBeVisible()
+		} finally {
+			await setUiLanguage('en')
+		}
 	})
 })

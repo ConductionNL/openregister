@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(ConnectedSources::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Source::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 final class ConnectedSourcesTest extends TestCase {
 
 	/**

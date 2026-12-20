@@ -192,15 +192,21 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-05-saved-view-presentation-picker/tasks.md#2.3
 		 * @return {Promise<void>}
 		 */
+		/**
+		 * The view to create: the current one with the chosen presentation and name.
+		 *
+		 * @spec exclude helper of saveAsNew
+		 * @return {object} The new view
+		 */
+		newView() {
+			const fields = { presentation: this.presentation, name: this.newName }
+			return newViewFrom(this.view, fields)
+		},
+
 		async saveAsNew() {
 			this.busy = true
 			try {
-				const created = await viewsStore.createView(
-					newViewFrom(this.view, {
-						presentation: this.presentation,
-						name: this.newName,
-					}),
-				)
+				const created = await viewsStore.createView(this.newView())
 				viewsStore.setActiveView(created)
 				this.$emit('session', null)
 				this.dialog = null

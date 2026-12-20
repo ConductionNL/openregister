@@ -20,7 +20,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Kernel\Contracts\Compliance;
 
 use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\AuditTrail\PartyQueryRefusal;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\PartyQueryRefusal;
 use OCA\OpenRegister\Kernel\Contracts\Core\ExportOutcome;
 use OCA\OpenRegister\Kernel\Contracts\Core\ToolInvocation;
 use OCA\OpenRegister\Db\ObjectEntity;

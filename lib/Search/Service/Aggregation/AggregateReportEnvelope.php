@@ -29,6 +29,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Search\Service\Aggregation;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Support\NumericValue;
 
 /**
  * Reshapes, gap-fills and post-filters an aggregation result for reporting.
@@ -161,7 +162,7 @@ final class AggregateReportEnvelope {
 			$count = self::countOf(row: $row);
 			if ($count !== null) {
 				$hasCount = true;
-				$total   += $count;
+				$total    = NumericValue::add(left: $total, right: $count);
 			}
 		}
 
@@ -190,7 +191,7 @@ final class AggregateReportEnvelope {
 			return 0;
 		}
 
-		return ($row[AggregationQuery::METRIC_COUNT] + 0);
+		return NumericValue::of(value: $row[AggregationQuery::METRIC_COUNT]);
 	}//end countOf()
 
 	/**

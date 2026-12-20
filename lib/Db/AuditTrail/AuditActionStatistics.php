@@ -195,7 +195,7 @@ final class AuditActionStatistics {
 	 */
 	private static function percentage(int $part, int $total): float|int {
 		if ($total > 0) {
-			return round(($part / $total) * 100, 2);
+			return round(((float) $part / (float) $total) * 100.0, 2);
 		}
 
 		return 0;

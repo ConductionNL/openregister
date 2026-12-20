@@ -92,6 +92,7 @@ use OCP\AppFramework\Db\Entity;
  * @method string|null getCause()
  * @method void setCause(?string $cause)
  * @method string|null getCauseRun()
+ * @method int|null getId()
  * @method void setCauseRun(?string $causeRun)
  * @method void setFlowRun(?string $flowRun)
  * @method string|null getFlowNode()
@@ -645,7 +646,7 @@ class AuditTrail extends Entity implements JsonSerializable, AuditRecordInterfac
 	 */
 	public function __toString(): string {
 		if ($this->isFilled(value: $this->uuid) === true) {
-			return $this->uuid;
+			return (string) $this->uuid;
 		}
 
 		if ($this->isFilled(value: $this->action) === true) {

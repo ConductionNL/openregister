@@ -88,7 +88,7 @@ class GraphQLNames {
 			$name = '_' . $name;
 		}
 
-		return preg_replace(pattern: '/[^_a-zA-Z0-9]/', replacement: '', subject: $name);
+		return (string) preg_replace(pattern: '/[^_a-zA-Z0-9]/', replacement: '', subject: $name);
 	}//end toFieldName()
 
 	/**

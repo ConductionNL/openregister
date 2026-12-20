@@ -352,6 +352,26 @@ function tableOutcome(table) {
 	return outcome
 }
 
+/** The units a size is shown in, smallest first. */
+const SIZE_UNITS = ['B', 'KB', 'MB', 'GB']
+
+/**
+ * A size in bytes scaled down to the largest unit that keeps it above one.
+ *
+ * @spec exclude Display formatting of the whole-base dialog.
+ * @param {number} bytes The size
+ * @return {{size: number, unit: number}} The scaled size and the index into SIZE_UNITS
+ */
+function scaleBytes(bytes) {
+	let size = Math.max(0, Number(bytes) || 0)
+	let unit = 0
+	while (size >= 1024 && unit < SIZE_UNITS.length - 1) {
+		size = size / 1024
+		unit++
+	}
+	return { size, unit }
+}
+
 /**
  * A size in bytes as people read it: B, KB, MB or GB, one decimal from MB up.
  *
@@ -359,13 +379,7 @@ function tableOutcome(table) {
  * @return {string} The size with its unit
  */
 export function readableSize(bytes) {
-	const units = ['B', 'KB', 'MB', 'GB']
-	let size = Math.max(0, Number(bytes) || 0)
-	let unit = 0
-	while (size >= 1024 && unit < units.length - 1) {
-		size = size / 1024
-		unit++
-	}
+	const { size, unit } = scaleBytes(bytes)
 	const digits = unit >= 2 ? 1 : 0
 	return (
 		size.toLocaleString(undefined, {
@@ -373,7 +387,7 @@ export function readableSize(bytes) {
 			maximumFractionDigits: digits,
 		})
 		+ ' '
-		+ units[unit]
+		+ SIZE_UNITS[unit]
 	)
 }
 

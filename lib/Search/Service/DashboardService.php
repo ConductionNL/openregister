@@ -153,46 +153,16 @@ class DashboardService {
 	 * @return array{total: int, size: int}
 	 *
 	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-dashboardservice-must-assemble-or-canned-statistics-and-chart-payloads-with-fail-soft-semantics
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The keep-everything filter takes the register and schema sumAuditPairs() passes to every filter.
 	 */
 	private function auditTotals(AuditStatisticsScope $scope): array {
-		if ($this->coversWholeAudit(scope: $scope) === true) {
-			return $this->sumAuditPairs(keep: static fn (string $register, string $schema): bool => true);
+		if ($this->auditPairTotals !== null && $this->auditPairsCoverAll === true && $scope->registerId === null && $scope->schemaId === null) {
+			return $this->sumAuditPairs(keep: static fn (): bool => true);
 		}
 
 		if ($this->auditPairTotals === null || $scope->registerId === null) {
 			return $this->sizeTotals(stats: $this->mappers->auditTrailMapper->statisticsTotals(scope: $scope));
 		}
 
-		return $this->registerAuditTotals(scope: $scope);
-	}//end auditTotals()
-
-	/**
-	 * Whether the pair totals already cover the whole audit trail for this unscoped request.
-	 *
-	 * @param AuditStatisticsScope $scope The register and schema to count.
-	 *
-	 * @return bool True when the summed pair totals answer it.
-	 *
-	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-dashboardservice-must-assemble-or-canned-statistics-and-chart-payloads-with-fail-soft-semantics
-	 */
-	private function coversWholeAudit(AuditStatisticsScope $scope): bool {
-		return $this->auditPairTotals !== null
-			&& $this->auditPairsCoverAll === true
-			&& $scope->registerId === null
-			&& $scope->schemaId === null;
-	}//end coversWholeAudit()
-
-	/**
-	 * The audit totals of one register, or of one schema in it, from the pair totals.
-	 *
-	 * @param AuditStatisticsScope $scope The register (and schema) to count.
-	 *
-	 * @return array{total: int, size: int}
-	 *
-	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-dashboardservice-must-assemble-or-canned-statistics-and-chart-payloads-with-fail-soft-semantics
-	 */
-	private function registerAuditTotals(AuditStatisticsScope $scope): array {
 		$perSchema = ($this->auditPairTotals[(string) $scope->registerId] ?? []);
 		if ($scope->schemaId !== null) {
 			return ($perSchema[(string) $scope->schemaId] ?? self::ZERO_TOTALS);
@@ -201,11 +171,11 @@ class DashboardService {
 		$totals = self::ZERO_TOTALS;
 		foreach ($perSchema as $pair) {
 			$totals['total'] += $pair['total'];
-			$totals['size']  += $pair['size'];
+			$totals['size'] += $pair['size'];
 		}
 
 		return $totals;
-	}//end registerAuditTotals()
+	}//end auditTotals()
 
 	/**
 	 * Read the audit totals of every stored pair in one grouped query, which then

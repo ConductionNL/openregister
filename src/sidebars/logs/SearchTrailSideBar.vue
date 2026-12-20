@@ -352,6 +352,16 @@ function searchStatisticsOf(stats) {
 }
 
 /**
+ * The activity period picked before anything is.
+ *
+ * @spec exclude Filter state of the search trail sidebar.
+ * @return {{value: string, label: string}} The period option
+ */
+function dailyPeriod() {
+	return { value: 'daily', label: t('openregister', 'Daily') }
+}
+
+/**
  * The filter fields' state before anything is picked.
  *
  * @return {object} The filter fields
@@ -360,10 +370,7 @@ function searchFilterState() {
 	return {
 		activeTab: 'filters-tab',
 		selectedSuccessStatus: null,
-		selectedActivityPeriod: {
-			value: 'daily',
-			label: t('openregister', 'Daily'),
-		},
+		selectedActivityPeriod: dailyPeriod(),
 		searchTermFilter: '',
 		executionTimeFrom: '',
 		executionTimeTo: '',

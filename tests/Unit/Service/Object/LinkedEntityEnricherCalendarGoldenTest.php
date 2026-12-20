@@ -30,6 +30,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\Object\LinkedEntityEnricher
  * @uses \OCA\OpenRegister\Service\Object\LinkedEntityQuery
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class LinkedEntityEnricherCalendarGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/linked-entity-enricher-calendar-golden.json';
 

@@ -39,7 +39,7 @@ final class PlatformIntegrations {
 	/**
 	 * Integration name => the OpenRegister class implementing it, or null when not built.
 	 *
-	 * @var array<string, class-string|null>
+	 * @var array<string, string|null> Class names; one is a Kernel literal, not a ::class constant.
 	 */
 	public const IMPLEMENTATIONS = [
 		'caldav-backend' => \OCA\OpenRegister\Calendar\RegisterCalendarProvider::class,

@@ -6,8 +6,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @category Database
- * @package  OCA\OpenRegister\Db\AuditTrail
+ * @category Contracts
+ * @package  OCA\OpenRegister\Kernel\Contracts\Core\Audit
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Db\AuditTrail;
+namespace OCA\OpenRegister\Kernel\Contracts\Core\Audit;
 
 /**
  * A person query refused because it would match more parties than the administered cap.

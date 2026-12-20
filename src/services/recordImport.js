@@ -128,18 +128,11 @@ export async function proposeMapping({ register, schema, file, onProgress }) {
  *
  * @spec openspec/specs/widget-record-import/spec.md#requirement-a-dry-run-must-report-outcomes-without-writing
  */
-export async function dryRunImport({
-	register,
-	schema,
-	file,
-	decisions,
-	identifier,
-	onProgress,
-	progressToken,
-}) {
+export async function dryRunImport(request) {
+	const { register, schema, onProgress } = request
 	const response = await axios.post(
 		importUrl({ register, schema }, '/dry-run'),
-		body({ file, decisions, identifier, progressToken }),
+		body(request),
 		progress(onProgress),
 	)
 	return response.data
@@ -153,18 +146,11 @@ export async function dryRunImport({
  *
  * @spec openspec/specs/widget-record-import/spec.md#requirement-a-record-import-must-write-through-the-streaming-path
  */
-export async function runImport({
-	register,
-	schema,
-	file,
-	decisions,
-	identifier,
-	onProgress,
-	progressToken,
-}) {
+export async function runImport(request) {
+	const { register, schema, onProgress } = request
 	const response = await axios.post(
 		importUrl({ register, schema }),
-		body({ file, decisions, identifier, progressToken }),
+		body(request),
 		progress(onProgress),
 	)
 	return response.data

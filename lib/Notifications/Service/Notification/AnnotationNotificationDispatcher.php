@@ -766,7 +766,8 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 			data: $firing->data,
 			object: $firing->object,
 			context: $firing->context,
-			roleGroups: $this->roleGroupsFor(schema: $firing->schema)
+			roleGroups: $this->roleGroupsFor(schema: $firing->schema),
+			actorUid: $this->actorUid()
 		);
 		$resolved = $this->recipientResolver()->resolveFromSource(recipientsSpec: ($firing->spec['recipients'] ?? []), source: $source);
 		$firing->recipients = $resolved['uids'];
@@ -784,6 +785,18 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 		}
 
 	}//end resolveFiringRecipients()
+
+	/**
+	 * The user who caused the event: the session user, which the deferred
+	 * dispatch job sets to the forwarded actor. Null in a sweep or without a session.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-recipient-entry-may-leave-out-the-user-who-caused-the-event
+	 */
+	private function actorUid(): ?string {
+		return $this->audience->userSession?->getUser()?->getUID();
+	}//end actorUid()
 
 	/**
 	 * Render the default-locale subject, the channels, and the body and
@@ -1354,7 +1367,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 			// An exhausted entropy source must not stop a notification. A
 			// weaker id still groups this firing's transports, which is all the
 			// column claims; it is not a security token.
-			return sprintf('%013x%06x', (int)(microtime(true) * 1000), mt_rand(0, 0xFFFFFF));
+			return sprintf('%013x%06x', (int)(microtime(true) * 1000.0), mt_rand(0, 0xFFFFFF));
 		}
 	}//end newEventId()
 

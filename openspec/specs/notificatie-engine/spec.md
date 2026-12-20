@@ -2520,3 +2520,26 @@ named and fixed in its own app.
 - **WHEN** each side is read as the field's declared type, else as the filter value's type, and a string field reads a missing or null value as the empty string
 - **THEN** the replay SHALL report no rule whose selection changes
 - @e2e exclude {comparison semantics have no screen; covered by CreatedFilterCensusReplayTest}
+
+### Requirement: A recipient entry may leave out the user who caused the event
+
+A recipients entry of any kind MAY carry `excludeActor: true`. The user who
+caused the event (the session user of the write, which the deferred dispatch
+runs under) SHALL then be left out of the uids THAT entry resolves to. Another
+entry of the same rule that also reaches that user SHALL still reach them. The
+flag SHALL default to false, so a rule without it behaves as before. Without a
+known actor (a scheduled sweep, no session) nobody SHALL be left out. A
+non-boolean value SHALL be refused when the schema is saved.
+
+#### Scenario: assigning a task to yourself
+- **GIVEN** a rule with recipients `[{"kind": "field", "field": "assignee", "excludeActor": true}]`
+- **WHEN** anna saves the object with `assignee` anna
+- **THEN** the rule SHALL reach nobody
+- **AND** when bram saves it with `assignee` anna, the rule SHALL reach anna
+- @e2e exclude {recipient resolution has no screen of its own; covered by NotificationRecipientResolverExcludeActorTest}
+
+#### Scenario: the flag is a boolean
+- **GIVEN** a schema whose recipients entry carries `excludeActor: "yes"`
+- **WHEN** the schema is saved
+- **THEN** it SHALL be refused with `notification-recipient-exclude-actor-not-boolean`
+- @e2e exclude {save-time validation; covered by NotificationAnnotationValidatorExcludeActorTest}

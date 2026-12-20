@@ -87,6 +87,7 @@ class SearchResultDeclarations implements SearchResultOrderDateInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
 	 */
+	#[\Override]
 	public function orderDate(int $schemaId, array $object): ?int {
 		return $this->forSchema(schemaId: $schemaId)?->orderDate(object: $object);
 	}//end orderDate()

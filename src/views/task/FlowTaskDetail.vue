@@ -624,6 +624,17 @@ export default {
 			if (until <= 0) {
 				return this.t('openregister', 'Due today')
 			}
+			return this.dueInDaysLabel(until)
+		},
+
+		/**
+		 * The label of a task due tomorrow or later.
+		 *
+		 * @spec exclude UI plumbing — due label wording
+		 * @param {number} until The days until it is due, at least 1
+		 * @return {string} The label
+		 */
+		dueInDaysLabel(until) {
 			return until === 1
 				? this.t('openregister', 'Due tomorrow')
 				: this.n(
@@ -958,19 +969,28 @@ export default {
 				})
 			}
 			const id = this.outcomeId(outcome)
-			const actions = {
+			return (
+				this.outcomeActions()[OUTCOME_WORDS[id]]
+				?? this.t('openregister', 'Complete: {outcome}', {
+					outcome: humanizeOutcomeKey(id),
+				})
+			)
+		},
+
+		/**
+		 * The translated action of each well-known outcome word.
+		 *
+		 * @spec exclude UI wording — labels the complete button per outcome
+		 * @return {object} The labels by outcome word.
+		 */
+		outcomeActions() {
+			return {
 				approve: this.t('openregister', 'Approve'),
 				reject: this.t('openregister', 'Reject'),
 				return: this.t('openregister', 'Send back'),
 				advise: this.t('openregister', 'Give advice'),
 				complete: this.t('openregister', 'Complete'),
 			}
-			return (
-				actions[OUTCOME_WORDS[id]]
-				?? this.t('openregister', 'Complete: {outcome}', {
-					outcome: humanizeOutcomeKey(id),
-				})
-			)
 		},
 
 		/**

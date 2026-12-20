@@ -156,8 +156,7 @@ export default {
 		 * @return {Promise<void>}
 		 */
 		async load() {
-			this.loading = true
-			this.failed = false
+			Object.assign(this, { loading: true, failed: false })
 			try {
 				const response = await axios.get(
 					generateUrl('/apps/openregister/api/settings/integrations'),

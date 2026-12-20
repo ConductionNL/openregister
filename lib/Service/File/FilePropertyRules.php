@@ -122,7 +122,7 @@ class FilePropertyRules {
 			return 0;
 		}
 
-		return (int)round((float)$megabytes * 1024 * 1024);
+		return (int)round((float)$megabytes * 1024.0 * 1024.0);
 	}//end maxSizeBytes()
 
 	/**

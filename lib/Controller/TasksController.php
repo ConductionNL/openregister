@@ -37,6 +37,7 @@ use OCA\OpenRegister\Db\TaskInboxOrder;
 use OCA\OpenRegister\Db\TaskInboxSelection;
 use OCA\OpenRegister\Db\TaskInboxCriteria;
 use OCA\OpenRegister\Exception\NoVtodoCalendarException;
+use OCA\OpenRegister\Exception\TaskAccessDeniedException;
 use OCA\OpenRegister\Exception\TaskListAccessDeniedException;
 use OCA\OpenRegister\Exception\TaskValidationException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
@@ -185,6 +186,50 @@ class TasksController extends Controller {
 
 		return $this->inboxPage(uid: $uid, asked: $window + ['scope' => $scope, 'states' => $states]);
 	}//end allUserTasks()
+
+	/**
+	 * Update one of the session user's own tasks, found by its VTODO uid.
+	 *
+	 * The write side of the user-wide task list: a dashboard row that ticks a
+	 * task off (status `completed`) or undoes it (status `needs-action`). The
+	 * nc-task virtual schema stays a read-only projection (ADR-103); this
+	 * writes on the user's own CalDAV store through TaskService, which looks
+	 * the uid up only in the session user's calendars.
+	 *
+	 * Authorization: session-scoped (ADR-005 Rule 3). No parameter names a
+	 * user; another user's uid answers 404, the same as an unknown one.
+	 *
+	 * @param string $uid The VTODO uid.
+	 *
+	 * @return JSONResponse The updated task; 401 without a session, 403 when a
+	 *   projected task's change is refused, 404 when the user has no such task,
+	 *   400 on any other failure.
+	 *
+	 * @NoAdminRequired
+	 *
+	 * @no-admin-idor-exempt Session-scoped write: TaskService::changeUserTask() only searches the
+	 *   IUserSession UID's own calendars; no request parameter names another user.
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-the-session-user-updates-one-of-their-own-tasks-by-uid
+	 */
+	public function updateUserTask(string $uid): JSONResponse {
+		if ($this->userSession?->getUser() === null) {
+			return new JSONResponse(data: ['error' => 'No session'], statusCode: Http::STATUS_UNAUTHORIZED);
+		}
+
+		$changes = array_intersect_key(
+			$this->request->getParams(),
+			array_flip(['summary', 'description', 'priority', 'due', 'status'])
+		);
+
+		try {
+			return new JSONResponse(data: $this->taskService->changeUserTask(uid: $uid, data: $changes));
+		} catch (TaskAccessDeniedException $refused) {
+			return $this->failure(e: $refused, status: Http::STATUS_FORBIDDEN);
+		} catch (Exception $e) {
+			return $this->writeFailure(e: $e);
+		}
+	}//end updateUserTask()
 
 	/**
 	 * The session user's uid when the aggregate can answer, else null.

@@ -57,58 +57,60 @@ final class AllErrorsObjectSchema extends ObjectSchema {
 	 *
 	 * @return ValidationError|null The error, or null when the data is valid.
 	 *
+	 * @psalm-suppress InternalMethod Opis marks doValidate() internal; this subclass overrides it and keeps
+	 *                                 Opis' own first-error path by deferring to it.
+	 *
 	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
 	 */
 	#[\Override]
 	public function doValidate(ValidationContext $context): ?ValidationError {
-		if ($context->stopAtFirstError() === true) {
-			return parent::doValidate(context: $context);
-		}
-
-		$errors = $this->groupErrors(context: $context);
-		if ($errors === []) {
-			return null;
-		}
-
-		if (count($errors) === 1) {
-			return $errors[0];
-		}
-
-		return $this->combinedError(errors: $errors, context: $context);
-	}//end doValidate()
-
-	/**
-	 * The error of every keyword group that fails.
-	 *
-	 * @param ValidationContext $context The validation context.
-	 *
-	 * @return array<int, ValidationError> The errors, in group order.
-	 */
-	private function groupErrors(ValidationContext $context): array {
 		$errors = [];
 		foreach ($this->keywordGroups(type: $context->currentDataType()) as $group) {
-			if ($group === null || $group === []) {
+			$error = $this->groupError(group: $group, context: $context);
+			if ($error === null) {
 				continue;
 			}
 
-			$error = $this->applyKeywords(keywords: $group, context: $context);
-			if ($error !== null) {
-				$errors[] = $error;
+			// Stopping at the first error is what opis's own doValidate() does.
+			if ($context->stopAtFirstError() === true) {
+				return $error;
 			}
+
+			$errors[] = $error;
 		}
 
-		return $errors;
-	}//end groupErrors()
+		return $this->combined(errors: $errors, context: $context);
+	}//end doValidate()
 
 	/**
-	 * One error that holds several.
+	 * The error of one keyword group, or null when the group is empty or holds.
 	 *
-	 * @param array<int, ValidationError> $errors  The errors.
+	 * @param mixed             $group   The keyword group.
+	 * @param ValidationContext $context The validation context.
+	 *
+	 * @return ValidationError|null The error.
+	 */
+	private function groupError(mixed $group, ValidationContext $context): ?ValidationError {
+		if ($group === null || $group === []) {
+			return null;
+		}
+
+		return $this->applyKeywords(keywords: $group, context: $context);
+	}//end groupError()
+
+	/**
+	 * The one error, or all of them under a single parent, or null without any.
+	 *
+	 * @param array<int, ValidationError> $errors  The errors of every group.
 	 * @param ValidationContext           $context The validation context.
 	 *
-	 * @return ValidationError The combined error.
+	 * @return ValidationError|null The combined error.
 	 */
-	private function combinedError(array $errors, ValidationContext $context): ValidationError {
+	private function combined(array $errors, ValidationContext $context): ?ValidationError {
+		if (count($errors) <= 1) {
+			return ($errors[0] ?? null);
+		}
+
 		return new ValidationError(
 			keyword: '',
 			schema: $this,
@@ -117,7 +119,7 @@ final class AllErrorsObjectSchema extends ObjectSchema {
 			args: [],
 			subErrors: $errors
 		);
-	}//end combinedError()
+	}//end combined()
 
 	/**
 	 * The keyword groups to apply, in order: before, the data type's, its JSON super type's, after.

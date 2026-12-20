@@ -129,7 +129,7 @@ class GraphQLService {
 		$output['extensions'] = ($output['extensions'] ?? []);
 		$output['extensions']['rows'] = $bounded->rowsReturned();
 		$output['extensions']['truncated'] = $bounded->truncated();
-		$output['extensions']['durationMs'] = (int) round((microtime(true) - $startedAt) * 1000);
+		$output['extensions']['durationMs'] = (int) round((microtime(true) - $startedAt) * 1000.0);
 
 		return $output;
 	}//end executeBounded()

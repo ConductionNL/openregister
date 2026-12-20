@@ -69,14 +69,10 @@ export function renderInBatches({
 		}
 		count = Math.min(total, count + Math.max(step, 1))
 		onCount(count)
-		if (count < total) {
-			cancel = schedule(grow)
-		}
+		cancel = count < total ? schedule(grow) : cancel
 	}
 	onCount(count)
-	if (count < total) {
-		cancel = schedule(grow)
-	}
+	cancel = count < total ? schedule(grow) : cancel
 	return () => {
 		stopped = true
 		cancel?.()

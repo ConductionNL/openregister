@@ -48,6 +48,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyServices
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationCheck
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class SchemaMapperFindMultipleTest extends TestCase {
 
 	/**

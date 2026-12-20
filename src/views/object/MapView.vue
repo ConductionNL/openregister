@@ -83,6 +83,16 @@ import {
 	tileUrl,
 } from '../../services/geo/mapData.js'
 
+/** The draw shapes the control offers: areas only. */
+const DRAW_SHAPES = {
+	polygon: true,
+	rectangle: true,
+	polyline: false,
+	circle: false,
+	circlemarker: false,
+	marker: false,
+}
+
 export default {
 	name: 'MapView',
 	components: {
@@ -236,19 +246,25 @@ export default {
 			this.drawnLayer = new L.FeatureGroup().addTo(this.map)
 			this.map.addControl(
 				new L.Control.Draw({
-					draw: {
-						polygon: true,
-						rectangle: true,
-						polyline: false,
-						circle: false,
-						circlemarker: false,
-						marker: false,
-					},
+					draw: DRAW_SHAPES,
 					edit: { featureGroup: this.drawnLayer },
 				}),
 			)
 			this.map.on(L.Draw.Event.CREATED, (event) => this.onDrawn(event.layer))
 			this.map.on(L.Draw.Event.DELETED, () => this.onCleared())
+		},
+
+		/**
+		 * The chosen base layer, or the default one.
+		 *
+		 * @spec exclude UI plumbing
+		 * @return {object} The base layer
+		 */
+		activeBaseLayer() {
+			return (
+				this.baseLayers.find((entry) => entry.id === this.activeLayer)
+				|| defaultBaseLayer()
+			)
 		},
 
 		/**
@@ -264,9 +280,7 @@ export default {
 			if (this.tiles !== null) {
 				this.map.removeLayer(this.tiles)
 			}
-			const layer =
-				this.baseLayers.find((entry) => entry.id === this.activeLayer)
-				|| defaultBaseLayer()
+			const layer = this.activeBaseLayer()
 			this.tiles = L.tileLayer(tileUrl(layer), {
 				attribution: layer.label,
 				maxZoom: 19,

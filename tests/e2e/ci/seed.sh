@@ -167,6 +167,19 @@ echo 'enabled spreed'
 if [ ! -d apps/collectives ]; then
 	curl -sSfL --max-time 300 https://github.com/nextcloud/collectives/releases/download/v4.8.0/collectives-4.8.0.tar.gz | tar xz -C apps
 fi
+# Teams (circles) ships in the release tarballs, not in the server's git tree
+# that this cell checks out, so `app:enable circles` asks the app store, whose
+# newest circles release does not declare the server major and is refused
+# ("not compatible with this version of the server", main run 50175989270).
+# Take the circles branch that belongs to this server major instead. It has no
+# runtime composer packages; the server autoloads its lib/ itself.
+if [ ! -d apps/circles ]; then
+	CIRCLES_REF="stable${NC_MAJOR}"
+	if ! git ls-remote --exit-code --heads https://github.com/nextcloud/circles.git "$CIRCLES_REF" >/dev/null; then
+		CIRCLES_REF=master
+	fi
+	git clone --quiet --depth 1 --branch "$CIRCLES_REF" https://github.com/nextcloud/circles.git apps/circles
+fi
 php occ app:enable circles
 php occ app:enable collectives
 echo 'enabled collectives'

@@ -560,7 +560,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	 *
 	 * @param array<string, mixed> $row The row.
 	 *
-	 * @return Entity The webhook.
+	 * @return \OCA\OpenRegister\Db\Webhook The webhook.
 	 */
 	#[\Override]
 	protected function mapRowToEntity(array $row): Entity {

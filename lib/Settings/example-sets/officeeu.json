@@ -1,0 +1,168 @@
+{
+	"set": "officeeu",
+	"title": "Office EU (demo)",
+	"$comment": "The cast of the Office EU example set: Architectenbureau Lindt, a fictitious architecture office that works in an Office EU workplace. Youssef Achahbar owns the customers and requests; his account comes from the workspace-demo officeeu seed, so the demo installs with `occ openregister:example-set:install officeeu --adopt youssef.achahbar`. The cast also holds the office's customers (Bakkerij Mol, Garage Van Rijn, Stichting Havenkwartier) with their contact persons and the private client Familie Vermeer, so pipelinq's clients and contacts take their contactsUid from it. OpenRegister's fragment carries the cast only; pipelinq adds the customers, contacts and requests in its own lib/Settings/example-sets/officeeu.json. Everything is fictional: e-mail addresses end in .example.",
+	"timezone": "Europe/Amsterdam",
+	"requires": [],
+	"apps": [
+		"openregister",
+		"pipelinq"
+	],
+	"cast": {
+		"groups": [],
+		"people": [
+			{
+				"key": "youssef",
+				"uid": "youssef.achahbar",
+				"displayName": "Youssef Achahbar",
+				"givenName": "Youssef",
+				"prefix": "",
+				"familyName": "Achahbar",
+				"email": "youssef.achahbar@officeeu.demo.example",
+				"role": "employee",
+				"department": "Klantsucces",
+				"function": "Projectleider",
+				"groups": [],
+				"roles": [
+					"Projectleider"
+				],
+				"$comment": "The workspace-demo officeeu seed makes this account first; the demo installs the set with --adopt youssef.achahbar."
+			},
+			{
+				"key": "joke",
+				"displayName": "Joke Mol",
+				"givenName": "Joke",
+				"prefix": "",
+				"familyName": "Mol",
+				"email": "joke@bakkerij-mol.example",
+				"role": "business-contact",
+				"function": "Eigenaar",
+				"organisation": "mol",
+				"address": {
+					"street": "Dorpsstraat",
+					"number": 12,
+					"postcode": "3511 AB",
+					"city": "Utrecht",
+					"country": "Nederland"
+				}
+			},
+			{
+				"key": "ruud",
+				"displayName": "Ruud van Rijn",
+				"givenName": "Ruud",
+				"prefix": "van",
+				"familyName": "Rijn",
+				"email": "ruud@garagevanrijn.example",
+				"role": "business-contact",
+				"function": "Directeur",
+				"organisation": "vanrijn",
+				"address": {
+					"street": "Industrieweg",
+					"number": 40,
+					"postcode": "3542 AD",
+					"city": "Utrecht",
+					"country": "Nederland"
+				}
+			},
+			{
+				"key": "sofie",
+				"displayName": "Sofie Kuipers",
+				"givenName": "Sofie",
+				"prefix": "",
+				"familyName": "Kuipers",
+				"email": "sofie@havenkwartier.example",
+				"role": "business-contact",
+				"function": "Secretaris",
+				"organisation": "havenkwartier",
+				"address": {
+					"street": "Havenstraat",
+					"number": 3,
+					"postcode": "3531 EA",
+					"city": "Utrecht",
+					"country": "Nederland"
+				}
+			},
+			{
+				"key": "vermeer",
+				"displayName": "Familie Vermeer",
+				"givenName": "Familie",
+				"prefix": "",
+				"familyName": "Vermeer",
+				"email": "vermeer@vermeer.example",
+				"role": "business-contact",
+				"function": "Particuliere opdrachtgever",
+				"address": {
+					"street": "Lindelaan",
+					"number": 8,
+					"postcode": "3581 KG",
+					"city": "Utrecht",
+					"country": "Nederland"
+				}
+			}
+		],
+		"organisations": [
+			{
+				"key": "mol",
+				"name": "Bakkerij Mol",
+				"officialName": "Bakkerij Mol",
+				"kind": "Bedrijf",
+				"country": "Nederland",
+				"contact": "joke",
+				"owner": "youssef",
+				"relationSince": "{{date:-400}}",
+				"stage": "Klant",
+				"email": "info@bakkerij-mol.example",
+				"website": "bakkerij-mol.example",
+				"address": {
+					"street": "Dorpsstraat",
+					"number": 12,
+					"postcode": "3511 AB",
+					"city": "Utrecht",
+					"country": "Nederland"
+				}
+			},
+			{
+				"key": "vanrijn",
+				"name": "Garage Van Rijn",
+				"officialName": "Garage Van Rijn",
+				"kind": "Bedrijf",
+				"country": "Nederland",
+				"contact": "ruud",
+				"owner": "youssef",
+				"relationSince": "{{date:-9}}",
+				"stage": "Klant",
+				"email": "info@garagevanrijn.example",
+				"website": "garagevanrijn.example",
+				"address": {
+					"street": "Industrieweg",
+					"number": 40,
+					"postcode": "3542 AD",
+					"city": "Utrecht",
+					"country": "Nederland"
+				}
+			},
+			{
+				"key": "havenkwartier",
+				"name": "Stichting Havenkwartier",
+				"officialName": "Stichting Havenkwartier",
+				"kind": "Bedrijf",
+				"country": "Nederland",
+				"contact": "sofie",
+				"owner": "youssef",
+				"relationSince": "{{date:-120}}",
+				"stage": "Klant",
+				"email": "kantoor@havenkwartier.example",
+				"website": "havenkwartier.example",
+				"address": {
+					"street": "Havenstraat",
+					"number": 3,
+					"postcode": "3531 EA",
+					"city": "Utrecht",
+					"country": "Nederland"
+				}
+			}
+		],
+		"openregisterOrganisations": []
+	},
+	"objects": []
+}

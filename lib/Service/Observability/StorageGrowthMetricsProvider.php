@@ -95,7 +95,7 @@ class StorageGrowthMetricsProvider implements IMetricsProvider {
 		$exceeded = ($growth !== null && $threshold !== null && $growth > $threshold);
 		if ($exceeded === true) {
 			$this->logger->warning(
-				'[Observability] vector storage grew '.$growth.' bytes in 24 hours, over the alert threshold of '.$threshold.' bytes'
+				'[Observability] vector storage grew '.(string) $growth.' bytes in 24 hours, over the alert threshold of '.(string) $threshold.' bytes'
 			);
 		}
 

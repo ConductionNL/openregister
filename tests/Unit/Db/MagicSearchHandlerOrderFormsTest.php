@@ -49,6 +49,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Query\RelatedRowFilterTarget
  * @uses \OCA\OpenRegister\Db\MagicMapper\FieldOrder
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\TableQuery::class)]
 class MagicSearchHandlerOrderFormsTest extends TestCase {
 	/**
 	 * The ORDER BY the search built.

@@ -527,6 +527,66 @@ class TaskService implements ObjectCalendarTasksInterface, UserTaskListInterface
 	}//end changeTask()
 
 	/**
+	 * Update one of the session user's own tasks, found by its VTODO uid.
+	 *
+	 * Backs the user-wide task list's write (`PATCH /api/tasks/{uid}`): the
+	 * nc-task projection is read-only (ADR-103), so a widget that ticks a task
+	 * off writes here, on the user's own CalDAV store, instead.
+	 *
+	 * @param string $uid  The VTODO uid.
+	 * @param array  $data Fields to update: summary, description, priority, due, status
+	 *
+	 * @return array|null The updated task, or null if calendar data was not a VTODO
+	 *
+	 * Only a calendar the user owns or holds a read-write share on is written:
+	 * changeTask() writes through the CalDAV backend without a Sabre ACL, so a
+	 * task found only in a read-only share is refused and nothing is written.
+	 *
+	 * @throws Exception With code 404 when the session user has no task with that uid
+	 * @throws TaskAccessDeniedException When the task is only in a read-only share, or a projected VTODO's change is refused
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-the-session-user-updates-one-of-their-own-tasks-by-uid
+	 */
+	#[\Override]
+	public function changeUserTask(string $uid, array $data): ?array {
+		$writable = $this->lists->writableCalendarIds(caller: $this->sessionUid());
+		$readOnly = false;
+		foreach ($this->userTasksWithUid(uid: $uid) as $task) {
+			if (in_array((int)$task['calendarId'], $writable, true) === true) {
+				return $this->changeTask(at: new TaskLocation(calendarId: $task['calendarId'], uri: (string)$task['id']), data: $data);
+			}
+
+			$readOnly = true;
+		}
+
+		if ($readOnly === true) {
+			throw new TaskAccessDeniedException(message: 'This task is in a task list shared with you read-only.');
+		}
+
+		throw new Exception('Task not found', 404);
+	}//end changeUserTask()
+
+	/**
+	 * The session user's tasks carrying a VTODO uid, across every calendar of their home.
+	 *
+	 * @param string $uid The VTODO uid; blank matches nothing.
+	 *
+	 * @return list<array> The matching tasks (one per calendar that holds the uid).
+	 *
+	 * @throws Exception If no user is logged in
+	 */
+	private function userTasksWithUid(string $uid): array {
+		if (trim($uid) === '') {
+			return [];
+		}
+
+		return array_values(array_filter(
+			$this->userTasksByDue(status: null),
+			static fn (array $task): bool => (string)($task['uid'] ?? '') === $uid
+		));
+	}//end userTasksWithUid()
+
+	/**
 	 * Update an existing CalDAV task.
 	 *
 	 * The released signature, kept for apps written against it.
