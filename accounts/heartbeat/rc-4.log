@@ -125,3 +125,5 @@
 2026-12-20T02:50:40Z rc-4 end app-larpinq green:yes scenarios:n/a perf:0 sig:0
 - 2026-12-20T02:50:40Z rc-4 run-end 12m reason:other: perf-hermiq had nothing buildable, larpinq green with clean PRs and nothing left that fits without a design call; stopped short of 45m lanes:perf-hermiq,app-larpinq
 2026-12-20T03:49:40Z rc-4 start
+2026-12-20T04:30:13Z rc-4 end app-pipelinq green:yes scenarios:n/a perf:0 refactor:16 JS units split on #5424
+- 2026-12-20T04:30:13Z rc-4 run-end 40m reason:context-full lanes:app-pipelinq (app-launchpad lost to dd-6 lease race)
