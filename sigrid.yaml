@@ -1307,6 +1307,7 @@ components:
       - ".*/lib/Service/Object/ValidateObject[.]php"
       - ".*/lib/Service/Object/ValidateObjectInterface[.]php"
       - ".*/lib/Service/Object/ValidationChunk[.]php"
+      - ".*/lib/Service/Object/ValidationChunkProcessor[.]php"
       - ".*/lib/Service/Object/ValidationErrorMessages[.]php"
       - ".*/lib/Service/Object/ValidationErrorResponseInterface[.]php"
       - ".*/lib/Service/Object/ValidationHandler[.]php"

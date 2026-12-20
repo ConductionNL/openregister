@@ -20,6 +20,7 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\OpenRegister\Service\Object\ValidationHandler
+ * @covers \OCA\OpenRegister\Service\Object\ValidationChunkProcessor
  * @uses   \OCA\OpenRegister\Exception\ValidationException
  * @uses   \OCA\OpenRegister\Exception\CustomValidationException
  */

@@ -36,6 +36,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions;
  * OR_GOLDEN_RECORD=1 to rewrite the fixture.
  *
  * @covers \OCA\OpenRegister\Service\Object\ValidationHandler
+ * @covers \OCA\OpenRegister\Service\Object\ValidationChunkProcessor
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Db\Register
  * @uses   \OCA\OpenRegister\Db\Schema

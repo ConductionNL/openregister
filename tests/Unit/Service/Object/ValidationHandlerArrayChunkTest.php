@@ -29,6 +29,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions;
  * A chunk may hold magic-table rows as arrays next to ObjectEntity instances; both reach the bulk save.
  *
  * @covers \OCA\OpenRegister\Service\Object\ValidationHandler
+ * @covers \OCA\OpenRegister\Service\Object\ValidationChunkProcessor
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Db\Register
  * @uses   \OCA\OpenRegister\Db\Schema

@@ -36,6 +36,7 @@ use Psr\Log\LoggerInterface;
  * Pins the silent save call per object and how each outcome is sorted into valid and invalid.
  *
  * @covers \OCA\OpenRegister\Service\Object\ValidationHandler
+ * @covers \OCA\OpenRegister\Service\Object\ValidationChunkProcessor
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Exception\CustomValidationException
  * @uses   \OCA\OpenRegister\Exception\ValidationException
