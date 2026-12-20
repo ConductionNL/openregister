@@ -250,6 +250,7 @@ The ZGW standard defines 8 confidentiality levels (vertrouwelijkheidaanduiding) 
 - **GIVEN** a user in the `admin` group
 - **WHEN** they list objects from any schema regardless of vertrouwelijkheidaanduiding
 - **THEN** all objects MUST be returned because `PermissionHandler::hasPermission()` returns `true` immediately for admin group members
+- @e2e exclude an authorisation rule (admin passes a conditional match rule unevaluated, and the SQL side adds no WHERE) with no screen of its own; asserted by phpunit:Db\MagicMapper\MagicRbacHandlerTest::testAdminBypassShortCircuitsBeforeConditionMatcher and phpunit:Db\MagicMapper\MagicRbacHandlerDenyTest::testAnAdministratorStillBypasses
 
 #### Scenario: Vertrouwelijkheidaanduiding enforcement on single object access
 @e2e exclude an HTTP contract (403 without data leak on GET /api/objects/{register}/{schema}/{id} above the user's confidentiality level) with no screen of its own; the API check is Newman's job
