@@ -83,7 +83,7 @@ final class ODataFilterLexer {
 	 */
 	private static function tokenAt(string $filter, int $pos): array {
 		$char = $filter[$pos];
-		if ($char === '(' || $char === ')' || $char === ',') {
+		if (in_array($char, ['(', ')', ','], true) === true) {
 			return [[$char, $char], ($pos + 1)];
 		}
 
@@ -128,23 +128,37 @@ final class ODataFilterLexer {
 	 */
 	private static function quoted(string $filter, int $start): array {
 		$text = '';
-		$pos = ($start + 1);
-		$length = strlen($filter);
-		while ($pos < $length) {
-			if ($filter[$pos] === "'") {
-				if (($filter[($pos + 1)] ?? '') === "'") {
-					$text .= "'";
-					$pos += 2;
-					continue;
-				}
-
+		$pos  = ($start + 1);
+		while ($pos < strlen($filter)) {
+			[$piece, $step, $closed] = self::quotedStep(filter: $filter, pos: $pos);
+			if ($closed === true) {
 				return [$text, ($pos + 1)];
 			}
 
-			$text .= $filter[$pos];
-			$pos++;
+			$text .= $piece;
+			$pos  += $step;
 		}
 
 		throw new InvalidArgumentException('$filter: a quoted value is not closed');
 	}//end quoted()
+
+	/**
+	 * One step inside a quoted string: a plain character, an escaped quote (`''`), or the closing quote.
+	 *
+	 * @param string $filter The filter.
+	 * @param int    $pos    The position inside the string.
+	 *
+	 * @return array{0: string, 1: int, 2: bool} The text it adds, how far it moves, and whether it closes the string.
+	 */
+	private static function quotedStep(string $filter, int $pos): array {
+		if ($filter[$pos] !== "'") {
+			return [$filter[$pos], 1, false];
+		}
+
+		if (($filter[($pos + 1)] ?? '') === "'") {
+			return ["'", 2, false];
+		}
+
+		return ['', 1, true];
+	}//end quotedStep()
 }//end class
