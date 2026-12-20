@@ -144,9 +144,9 @@ class AuditTrailObjectHistoryForReadersTest extends TestCase {
 				new ObjectHistoryServices(
 					$this->auditTrailMapper,
 					new HistoryEntryRedactor($properties, new \OCA\OpenRegister\Service\Rbac\ExplicitReveal()),
-					$this->registerMapper
+					$this->registerMapper,
+					$this->purposeGuard
 				),
-				$this->purposeGuard,
 				new ReadEventVisibility($appConfig, $this->userSession, $this->groupManager)
 			)
 		);

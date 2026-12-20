@@ -128,9 +128,9 @@ final class ObjectHistoryPurposeVerdictTest extends TestCase {
 			new ObjectHistoryServices(
 				$this->createMock(AuditTrailMapper::class),
 				$redactor,
-				$registers
+				$registers,
+				$guard
 			),
-			$guard,
 			$this->createMock(ReadEventVisibility::class)
 		);
 	}//end history()

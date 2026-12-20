@@ -94,8 +94,7 @@ final class ObjectHistoryAfterAMoveTest extends TestCase {
 
 		$history = new ObjectHistoryForReaders(
 			$access,
-			new ObjectHistoryServices($this->createMock(AuditTrailMapper::class), $redactor, $registers),
-			$this->createMock(PurposeGuard::class),
+			new ObjectHistoryServices($this->createMock(AuditTrailMapper::class), $redactor, $registers, $this->createMock(PurposeGuard::class)),
 			$this->createMock(ReadEventVisibility::class)
 		);
 
@@ -135,9 +134,9 @@ final class ObjectHistoryAfterAMoveTest extends TestCase {
 			new ObjectHistoryServices(
 				$audit,
 				$redactor,
-				$registers
+				$registers,
+				$this->createMock(PurposeGuard::class)
 			),
-			$this->createMock(PurposeGuard::class),
 			$this->createMock(ReadEventVisibility::class)
 		);
 	}//end history()

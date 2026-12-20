@@ -53,9 +53,9 @@ final class AuditReaderAndAgentAttributionDirectTest extends TestCase {
 			services: new ObjectHistoryServices(
 				auditTrailMapper: $this->createMock(AuditTrailMapperInterface::class),
 				redactor: $this->createMock(HistoryEntryRedactor::class),
-				registerMapper: $this->createMock(RegisterMapperInterface::class)
+				registerMapper: $this->createMock(RegisterMapperInterface::class),
+				purposeGuard: $this->createMock(PurposeGuard::class)
 			),
-			purposeGuard: $this->createMock(PurposeGuard::class),
 			readEvents: $readEvents
 		);
 

@@ -343,9 +343,9 @@ class ExplicitRevealAuditTrailTest extends TestCase {
 				new ObjectHistoryServices(
 					$trails,
 					new HistoryEntryRedactor($properties, new \OCA\OpenRegister\Service\Rbac\ExplicitReveal()),
-					$registers
+					$registers,
+					$this->createMock(PurposeGuard::class)
 				),
-				$this->createMock(PurposeGuard::class),
 				$reads
 			),
 			cursors: $this->auditCursors()

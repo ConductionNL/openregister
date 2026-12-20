@@ -84,8 +84,7 @@ final class ObjectHistoryForReadersGapsTest extends TestCase {
 	private function history(): ObjectHistoryForReaders {
 		return new ObjectHistoryForReaders(
 			$this->access,
-			new ObjectHistoryServices($this->trail, $this->redactor, $this->registers),
-			$this->guard,
+			new ObjectHistoryServices($this->trail, $this->redactor, $this->registers, $this->guard),
 			$this->createMock(ReadEventVisibility::class)
 		);
 	}//end history()

@@ -83,14 +83,12 @@ class ObjectHistoryForReaders implements ObjectHistoryForReadersInterface {
 	 * Constructor.
 	 *
 	 * @param ObjectReadAccessInterface $access       Decides readability exactly as the object GET does.
-	 * @param ObjectHistoryServices     $services     Reads, redacts and resolves the register of the entries.
-	 * @param PurposeGuard              $purposeGuard The doelbinding guard the object GET runs.
+	 * @param ObjectHistoryServices     $services     Reads, redacts, resolves the register of the entries and runs the doelbinding guard.
 	 * @param ReadEventVisibility       $readEvents   Whether this reader may see who read the object.
 	 */
 	public function __construct(
 		private readonly ObjectReadAccessInterface $access,
 		private readonly ObjectHistoryServices $services,
-		private readonly PurposeGuard $purposeGuard,
 		private readonly ReadEventVisibility $readEvents,
 	) {
 	}//end __construct()
@@ -334,7 +332,7 @@ class ObjectHistoryForReaders implements ObjectHistoryForReadersInterface {
 		$key = $register->getId() . ':' . $schema->getId();
 		if (array_key_exists($key, $this->purposeVerdicts) === false) {
 			try {
-				$this->purposeGuard->enforce(register: $register, schema: $schema);
+				$this->services->purposeGuard->enforce(register: $register, schema: $schema);
 				$this->purposeVerdicts[$key] = null;
 			} catch (Throwable $refusal) {
 				$this->purposeVerdicts[$key] = $refusal;

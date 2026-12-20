@@ -158,9 +158,9 @@ trait BuildsReaderHistory {
 			new ObjectHistoryServices(
 				$mapper,
 				new HistoryEntryRedactor($this->readerProperties(groups: $groups), new \OCA\OpenRegister\Service\Rbac\ExplicitReveal()),
-				$registerMapper
+				$registerMapper,
+				$guard
 			),
-			$guard,
 			$reads
 		);
 	}//end readerHistory()

@@ -347,9 +347,9 @@ class ReadableAuditTrailListerTest extends TestCase {
 			new ObjectHistoryServices(
 				$this->createMock(AuditTrailMapper::class),
 				new HistoryEntryRedactor($properties, new \OCA\OpenRegister\Service\Rbac\ExplicitReveal()),
-				$registerMapper
+				$registerMapper,
+				$purposeGuard
 			),
-			$purposeGuard,
 			($reads ?? $this->readsShown())
 		);
 	}//end history()
@@ -511,9 +511,9 @@ class ReadableAuditTrailListerTest extends TestCase {
 			new ObjectHistoryServices(
 				$this->createMock(AuditTrailMapper::class),
 				$redactor,
-				$this->createMock(RegisterMapper::class)
+				$this->createMock(RegisterMapper::class),
+				$this->createMock(PurposeGuard::class)
 			),
-			$this->createMock(PurposeGuard::class),
 			$this->readsShown()
 		);
 
@@ -553,9 +553,9 @@ class ReadableAuditTrailListerTest extends TestCase {
 			new ObjectHistoryServices(
 				$auditMapper,
 				$redactor,
-				$registerMapper
+				$registerMapper,
+				$this->createMock(PurposeGuard::class)
 			),
-			$this->createMock(PurposeGuard::class),
 			$this->readsShown()
 		);
 
@@ -771,9 +771,9 @@ class ReadableAuditTrailListerTest extends TestCase {
 			new ObjectHistoryServices(
 				$auditMapper,
 				$this->createMock(HistoryEntryRedactor::class),
-				$this->createMock(RegisterMapper::class)
+				$this->createMock(RegisterMapper::class),
+				$this->createMock(PurposeGuard::class)
 			),
-			$this->createMock(PurposeGuard::class),
 			$this->readsShown()
 		);
 
@@ -1232,9 +1232,9 @@ class ReadableAuditTrailListerTest extends TestCase {
 					new PropertyRbacHandler(caller: new \OCA\OpenRegister\Service\PropertyRbacCaller($session, $groupManager), rules: new \OCA\OpenRegister\Service\PropertyRbacRules($this->createMock(ConditionMatcher::class), self::stateFieldRuleResolver($session, $groupManager)), logger: $this->createMock(LoggerInterface::class)),
 					new \OCA\OpenRegister\Service\Rbac\ExplicitReveal()
 				),
-				$registerMapper
+				$registerMapper,
+				new PurposeGuard($registry, new PurposeContext($request), $trail, new NullLogger())
 			),
-			new PurposeGuard($registry, new PurposeContext($request), $trail, new NullLogger()),
 			$this->readsShown()
 		);
 	}//end historyWithRealGuard()
