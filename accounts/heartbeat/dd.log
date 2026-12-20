@@ -791,3 +791,4 @@
 2026-12-20T23:14:01Z dd-1 start
 2026-12-20T23:15:03Z dd-4 end or-phpmd-size-2 size rules: 17->2 on touched files (11 classes), #16499 head 2920ba7d
 - 2026-12-20T23:15:03Z dd-4 run-end 41m reason:other: lane pass done at 40m (11 classes, 4 pushes, PR at the few-pushes-per-run limit); too little run left to set up the next free lane lanes:or-phpmd-size-2
+2026-12-20T23:18:08Z dd-7 end or-phpmd-static StaticAccess: 16->13 (lib scan, branch)
