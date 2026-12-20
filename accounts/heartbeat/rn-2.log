@@ -70,3 +70,4 @@
 2026-12-20T14:39:59Z rn-2 start
 2026-12-20T14:55:27Z rn-2 end app-larpinq green:yes sig:12 JS units on larpinq#1403
 - 2026-12-20T14:55:27Z rn-2 run-end 17m reason:context-full lanes:app-larpinq (lost app-dossiq lease race to cx-3)
+2026-12-20T17:39:50Z rn-2 start
