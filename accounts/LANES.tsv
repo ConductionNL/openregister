@@ -517,3 +517,6 @@ or-phpmd-coupling	1	app-lanes/prompts/or-phpmd.md	LANE=or-phpmd-coupling RULES=C
 or-phpmd-size	1	app-lanes/prompts/or-phpmd.md	LANE=or-phpmd-size RULES=ExcessiveClassComplexity,TooManyMethods,TooManyPublicMethods	opus
 jira-full-mirror-research-1220	1	app-lanes/prompts/jira-full-mirror-research-1220.md	LANE=jira-full-mirror-research-1220 REPO=jira-migration	opus
 integriq-google-oauth-app-help-1220	1	app-lanes/prompts/integriq-google-oauth-app-help-1220.md	LANE=integriq-google-oauth-app-help-1220 REPO=integriq	any
+system-operation-contract-1220	1	app-lanes/prompts/system-operation-contract-1220.md	LANE=system-operation-contract-1220	opus
+widget-lines-1220	1	app-lanes/prompts/widget-lines-1220.md	LANE=widget-lines-1220 REPO=nextcloud-vue	opus
+tasks-order-by-due-1220	1	app-lanes/prompts/tasks-order-by-due-1220.md	LANE=tasks-order-by-due-1220 REPO=launchpad	opus

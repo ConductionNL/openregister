@@ -298,3 +298,9 @@
 - Setup: COMPOSER=composer-local.json composer install --prefer-source took ~11 min here; run it in the background at the start.
 - Next leads: traffic 'A sample log imports...' (TrafficReportingCommandsTest::testTheImportCommandReportsAndRefuses, check it asserts the rollup), 'Retention is not configured' (default + admin UI).
 - 2026-12-20T14:04:41Z cx-1: #4782 also carries BlockNote terms grid tokens (account-aside-terms-*) and ContributionPage .pq-contribution-page__table-tools (search + filters one row). Local stack recipe: NC35 sqlite install, openregister composer --no-dev --prefer-source (~3 min), thematiq + pipelinq composer dump-autoload only, portaliq COMPOSER=composer-local.json (~12 min). To apply changed site-file tokens locally: example-site:remove then :install (install never changes existing content).
+
+## 2026-12-20T14:45:03Z cx-7 (env-portal-match-1220)
+- #4781 conflicted twice with main on package.json's one-line check:specs chain (every lane PR appends there). Resolve by taking main's line and appending the PR's own check; verify with: node -e "const p=require('./package.json');for(const m of p.scripts['check:specs'].matchAll(/npm run ([\w:-]+)/g)) if(!p.scripts[m[1]]) console.log('MISSING',m[1])".
+- TRAP: a new register property's title/description needs en+nl keys in l10n/source (check:schema-l10n, CI frontend-checks); add them at the top of "translations" then npm run l10n:build.
+- READY #4784 (feature/fix-portal-tickets-board-gaps): blockLayout tabs.items[].sentence/sentences + blockLayout.js tabsLine + ContributionPage tabsLineOf; PortalBlockLayoutTabs::sentence. Volgende stap empty/empties in mijn-conduction overview.
+- Local stack: NC35 sqlite + openregister (--no-dev) + portaliq enabled in ~12 min; COMPOSER=composer-local.json dev install ~8 min (git checkout composer-local.* after).
