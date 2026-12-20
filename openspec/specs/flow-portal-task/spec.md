@@ -370,6 +370,7 @@ its generic form.
 - **WHEN** subject `bsn-1` posts a completion to the portal seam
 - **THEN** the answer is 409 with code `complete-via-app` and `completeVia` = `{app: dossiq, action: completeChecklistTask}`
 - **AND** no file is stored and the task stays open
+- @e2e exclude covered by tests/Unit/Service/Portal/PortalTaskServiceTest.php::testATaskNamingItsAppIsCompletedByThatAppOnly and tests/Unit/Controller/PortalTaskControllerTest.php::testACompletionPastTheNamedAppNamesTheAction (phpunit)
 
 #### Scenario: The named app completes the task
 
@@ -385,6 +386,7 @@ its generic form.
 - **THEN** the completion is refused with `complete-via-app`
 - **WHEN** subject `bsn-2` completes it
 - **THEN** the completion is refused as an access denial, read as an absent task
+- @e2e exclude covered by tests/Unit/Service/Portal/PortalTaskServiceTest.php::testATaskNamingItsAppIsCompletedByThatAppOnly (phpunit)
 
 #### Scenario: Half a completeVia locks nothing
 
