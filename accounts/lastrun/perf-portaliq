@@ -1,1 +1,1 @@
-2026-12-20T00:06:34Z cx-5 re-measured on refstack (NC35, main 59ccb9da): availability API 34 ms met; spec total-floor 5/6, Portals +237 (list->row-count waterfall, nc-vue level), FUC 343-499; ticked #4040 item, CnObjectSidebar met; no portaliq-only item left buildable
+2026-12-20T02:15:50Z cx-8 only open item (S18 site first load) is built in portaliq#4757 (clean, awaiting merge); waiting file written

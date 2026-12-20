@@ -1,1 +1,1 @@
-2026-12-20T00:06:34Z no portaliq-only perf item left: remaining are nc-vue (row-aggregate waterfall, dedupe, nl catalogue) or OR first-query; recheck when PERF-HANDOFF gains a portaliq item
+2026-12-20T02:15:50Z merge of portaliq#4757 (site markdown on demand -> feature/performance, clean, non-draft); the only open portaliq perf item (S18 first load) depends on it

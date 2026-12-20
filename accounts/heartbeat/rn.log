@@ -133,3 +133,5 @@
 2026-12-20T02:08:43Z rn-5 end app-planninq green:yes(main; release wf central) scenarios:none perf:0 sig:1 unit (planninq#1699)
 - 2026-12-20T02:08:43Z rn-5 run-end 7m reason:other: composer setup took ~5m, planninq nearly done and other app lanes were leased or just worked by others; stopping after one small PR lanes:app-planninq
 2026-12-20T02:08:02Z rn-6 start
+2026-12-20T02:15:33Z rn-7 start
+2026-12-20T02:22:22Z rn-8 start
