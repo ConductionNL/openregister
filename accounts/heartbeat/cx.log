@@ -1784,3 +1784,7 @@
 2026-12-20T00:54:00Z cx-5 start
 2026-12-20T00:55:20Z cx-5 end perf-larpinq items 0/1 PR none (1402 waits on merge)
 2026-12-20T00:56:20Z cx-6 end conduction-boards-gap-1217 commonground footer button + room (portaliq#4754, thematiq#3631)
+2026-12-20T01:03:46Z cx-4 end hub-github-dossiq-twoway-sync-1219 integriq#4927 READY (3.1+4.3, update bug fixed)
+2026-12-20T01:03:56Z cx-2 end app-decidiq green:yes scenarios:0 perf:0 sig:30 units (+1 dedup) on #3105
+- 2026-12-20T01:03:56Z cx-2 run-end 31m reason:context-full (two lanes; 31 decidiq SIG commits verified and pushed, notes in app-state/decidiq.md) lanes:perf-openregister,app-decidiq
+2026-12-20T01:10:20Z cx-7 start

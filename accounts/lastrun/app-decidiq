@@ -1,1 +1,1 @@
-2026-12-20T00:14:13Z dd-4 app-decidiq: SIG 36 commits on decidiq#3105 (head 102a3ad), gate-122 ratchet 0 over 83 units, 6770 unit tests OK, psalm 149->120
+2026-12-20T01:03:56Z cx-2 app-decidiq: SIG 31 commits on decidiq#3105 (head fba7d96), 30 units split + 1 dedup, ratchet 0, 6770 unit tests OK, psalm = base
