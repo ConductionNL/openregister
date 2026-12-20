@@ -45,6 +45,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(StoreListing::class)]
 #[UsesClass(StoreSharing::class)]
 #[UsesClass(StoreRegistryAccess::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Service\StoreRegistryTransport::class)]
 #[UsesClass(RegistryCall::class)]
 #[UsesClass(OutboundAddressGuard::class)]
 #[UsesClass(SafeFetchUrl::class)]

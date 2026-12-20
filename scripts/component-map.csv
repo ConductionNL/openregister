@@ -61,6 +61,7 @@ AppHost/Service/PublicPageResolver.php,123,AppHost,Platform,Platform/AppHost/Ser
 AppHost/Service/RegisterConfigResolver.php,74,AppHost,Platform,Platform/AppHost/Service/RegisterConfigResolver.php,0,,Integrations
 AppHost/Service/RegisterDocumentLoader.php,82,AppHost,Platform,Platform/AppHost/Service/RegisterDocumentLoader.php,0,307,Integrations
 AppHost/Service/StoreDescriptor.php,37,AppHost,Platform,Platform/AppHost/Service/StoreDescriptor.php,38,,Integrations
+AppHost/Service/StoreRegistryTransport.php,120,AppHost,Platform,Platform/AppHost/Service/StoreRegistryTransport.php,0,,Integrations
 AppHost/Settings/GenericAdminSettings.php,41,AppHost,Platform,Platform/AppHost/Settings/GenericAdminSettings.php,18,,Integrations
 AppHost/Settings/GenericSettingsSection.php,28,AppHost,Platform,Platform/AppHost/Settings/GenericSettingsSection.php,17,,Integrations
 AppHost/Store/FederatedStoreCatalog.php,202,AppHost,Platform,Platform/AppHost/Store/FederatedStoreCatalog.php,0,,Integrations
