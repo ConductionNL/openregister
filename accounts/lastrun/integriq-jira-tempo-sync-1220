@@ -1,1 +1,1 @@
-2026-12-20T19:42:05Z dd-1 live stack run on #4937 (head 45f526e, draft): 3.3 ticked; fixed lifecycle-refused creates (keepingStates), PayloadDiff (empty/sets/UTC), CRM slaPolicy register; found humaniq draft stamp + webhook secret 401 blocker (QUESTIONs)
+2026-12-20T20:31:48Z rn-7 decision (1) done: openregister#16508 LifecycleStatesQueryInterface + humaniq#1634 leave stamp skip; decision (2) webhook secret not started
