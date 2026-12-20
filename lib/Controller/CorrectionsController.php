@@ -27,15 +27,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
+use OCA\OpenRegister\Controller\Support\CorrectionFailureAnswer;
 use OCA\OpenRegister\Controller\Support\CorrectionsControllerServices;
-use OCA\OpenRegister\Exception\CorrectionRefusedException;
-use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Object\CorrectionServiceInterface;
 use OCA\OpenRegister\Service\Object\CorrectionTarget;
 use OCA\OpenRegister\Kernel\Contracts\Core\CorrectionTargetsInterface;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUserSession;
@@ -171,33 +169,7 @@ class CorrectionsController extends Controller {
 				]
 			);
 		} catch (Throwable $e) {
-			return $this->correctionFailure(error: $e);
+			return (new CorrectionFailureAnswer())->respond(error: $e);
 		}
 	}//end applyCorrection()
-
-	/**
-	 * The answer to a failed correction: the refusal under its status, anything else an opaque 500.
-	 *
-	 * @param Throwable $error The failure.
-	 *
-	 * @return JSONResponse The refusal.
-	 *
-	 * @spec openspec/specs/enhanced-audit-trail/spec.md
-	 */
-	private function correctionFailure(Throwable $error): JSONResponse {
-		if ($error instanceof CorrectionRefusedException) {
-			return new JSONResponse(data: ['error' => $error->getMessage()], statusCode: 400);
-		}
-
-		if ($error instanceof NotAuthorizedException) {
-			return new JSONResponse(data: ['error' => $error->getMessage()], statusCode: 403);
-		}
-
-		if ($error instanceof DoesNotExistException) {
-			return new JSONResponse(data: ['error' => 'Object not found'], statusCode: 404);
-		}
-
-		// SEC-CTRL-7: never leak internal exception detail on a 500.
-		return new JSONResponse(data: ['error' => 'Internal server error'], statusCode: 500);
-	}//end correctionFailure()
 }//end class

@@ -25,9 +25,6 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use DateTimeInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\Object\ConflictReportInterface;
-use OCA\OpenRegister\Service\Object\RefusedWrite;
 use OCP\AppFramework\Http\JSONResponse;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -82,7 +79,7 @@ final class ObjectVersionGuard {
 
 		// The two timestamps stay on the body beside the report: every existing
 		// client branches on them.
-		$body = $this->conflictBody(mismatch: $mismatch, write: $write);
+		$body = (new ConflictBody(container: $this->container, trail: $this->trail, logger: $this->logger))->of(mismatch: $mismatch, write: $write);
 		$body['expectedUpdated'] = $expected;
 		$body['currentUpdated'] = $current;
 
@@ -90,53 +87,4 @@ final class ObjectVersionGuard {
 
 		return new JSONResponse(data: $body, statusCode: 409);
 	}//end refusal()
-
-	/**
-	 * The body of the 409: the full report when a schema allows one.
-	 *
-	 * @param VersionMismatch $mismatch The versions that disagree.
-	 * @param SentWrite       $write    What the caller is writing.
-	 *
-	 * @return array<string, mixed> The body.
-	 */
-	private function conflictBody(VersionMismatch $mismatch, SentWrite $write): array {
-		$plain = [
-			'error' => ConflictReportInterface::ERROR,
-			'code' => ConflictReportInterface::CODE,
-			'message' => 'This object changed since you read it. Re-read it and try again.',
-			'conflicts' => [],
-			'changedBy' => null,
-			'changedAt' => null,
-		];
-		if (($write->schema instanceof Schema) === false) {
-			return $plain;
-		}
-
-		return ($this->report(mismatch: $mismatch, write: $write) ?? $plain);
-	}//end conflictBody()
-
-	/**
-	 * The conflict report, or null when it could not be built.
-	 *
-	 * A report that could not be built must not turn a 409 into a 500: the
-	 * refusal is still correct, it simply says less.
-	 *
-	 * @param VersionMismatch $mismatch The versions that disagree.
-	 * @param SentWrite       $write    What the caller is writing.
-	 *
-	 * @return array<string, mixed>|null The report.
-	 *
-	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-refused-write-names-the-values-that-conflict-req-cso-001
-	 */
-	private function report(VersionMismatch $mismatch, SentWrite $write): ?array {
-		try {
-			return $this->container->get(ConflictReportInterface::class)->build(
-				write: new RefusedWrite(stored: $mismatch->stored, schema: $write->schema, sent: $write->data),
-				intervening: $this->trail->interveningChanges(mismatch: $mismatch)
-			);
-		} catch (\Throwable $e) {
-			$this->logger->warning(message: '[ObjectsController] a conflict body could not be built: ' . $e->getMessage(), context: []);
-			return null;
-		}
-	}//end report()
 }//end class

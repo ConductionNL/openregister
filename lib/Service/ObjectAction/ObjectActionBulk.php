@@ -30,14 +30,10 @@ namespace OCA\OpenRegister\Service\ObjectAction;
 
 use OCA\OpenRegister\BulkAction\RunActionActionInterface;
 use OCA\OpenRegister\Db\BulkJob;
-use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Exception\BulkJobRefusedException;
 use OCA\OpenRegister\Service\BulkJob\BulkJobActionCall;
-use OCA\OpenRegister\Service\BulkJob\BulkJobRequest;
-use OCA\OpenRegister\Service\BulkJob\BulkJobSelection;
 use OCA\OpenRegister\Service\BulkJob\BulkJobService;
 use InvalidArgumentException;
-use Throwable;
 
 /**
  * Starts the bulk job for a large selection.
@@ -49,13 +45,13 @@ class ObjectActionBulk implements ObjectActionBulkInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param BulkJobService   $jobs      Creates and previews the job.
-	 * @param RegisterMapperInterface   $registers Resolves the register the caller named.
-	 * @param ObjectActionGate $gate      The person starting it.
+	 * @param BulkJobService          $jobs     Creates and previews the job.
+	 * @param ObjectActionBulkRequest $requests Builds the job's request from the selection.
+	 * @param ObjectActionGate        $gate     The person starting it.
 	 */
 	public function __construct(
 		private readonly BulkJobService $jobs,
-		private readonly RegisterMapperInterface $registers,
+		private readonly ObjectActionBulkRequest $requests,
 		private readonly ObjectActionGate $gate,
 	) {
 	}//end __construct()
@@ -97,32 +93,6 @@ class ObjectActionBulk implements ObjectActionBulkInterface {
 			throw new InvalidArgumentException('A bulk job runs as the person who starts it, so it needs a signed-in user.');
 		}
 
-		return $this->jobs->createFromRequest(
-			request: new BulkJobRequest(
-				call: $call,
-				selection: new BulkJobSelection(
-					criteria: ['ids' => $selection->ids],
-					registerId: $this->registerId(register: $selection->register),
-					schemaId: $selection->schema->getId()
-				),
-				actorUid: $actorUid,
-				justification: null
-			)
-		);
+		return $this->jobs->createFromRequest(request: $this->requests->build(selection: $selection, call: $call, actorUid: $actorUid));
 	}//end create()
-
-	/**
-	 * The register's id, or null when the name resolves to none.
-	 *
-	 * @param string $register The register's id or slug.
-	 *
-	 * @return int|null The id.
-	 */
-	private function registerId(string $register): ?int {
-		try {
-			return $this->registers->find($register, _multitenancy: false, _rbac: false)->getId();
-		} catch (Throwable) {
-			return null;
-		}
-	}//end registerId()
 }//end class

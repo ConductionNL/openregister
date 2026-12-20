@@ -2332,6 +2332,7 @@ Service/Consumer/EndpointAllowList.php,34,Service,Integrations,Integrations/Serv
 Service/Consumer/JwtValidator.php,154,Service,Integrations,Integrations/Service/Consumer/JwtValidator.php,3,,Integrations
 Service/Consumer/ResolvedConsumer.php,15,Service,Integrations,Integrations/Service/Consumer/ResolvedConsumer.php,10,,Integrations
 Service/Consumer/RsaJwsVerifier.php,65,Service,Integrations,Integrations/Service/Consumer/RsaJwsVerifier.php,0,,Integrations
+Service/Consumer/RsaSignatureAlgorithms.php,20,Service,Integrations,Integrations/Service/Consumer/RsaSignatureAlgorithms.php,0,,Integrations
 Service/ContactMatchQuery.php,66,Service,Work,Work/Service/ContactMatchQuery.php,0,,Processes
 Service/ContactMatchingService.php,388,Service,Work,Work/Service/ContactMatchingService.php,0,41,Processes
 Service/ContactService.php,480,Service,Integrations,Integrations/Service/ContactService.php,2,,Integrations
@@ -3265,6 +3266,7 @@ Service/Object/ViewBoundIds.php,158,Service,Service,Service/Object/ViewBoundIds.
 Service/Object/ViewScopeApplier.php,126,Service,Service,Service/Object/ViewScopeApplier.php,0,,Core
 Service/ObjectAction/ObjectActionAudit.php,47,Service,Flows,Flows/Service/ObjectAction/ObjectActionAudit.php,0,,Processes
 Service/ObjectAction/ObjectActionBulk.php,48,Service,Flows,Flows/Service/ObjectAction/ObjectActionBulk.php,0,,Processes
+Service/ObjectAction/ObjectActionBulkRequest.php,40,Service,Flows,Flows/Service/ObjectAction/ObjectActionBulkRequest.php,0,,Processes
 Service/ObjectAction/ObjectActionDefinition.php,164,Service,Flows,Flows/Service/ObjectAction/ObjectActionDefinition.php,0,169,Processes
 Service/ObjectAction/ObjectActionDefinitions.php,51,Service,Flows,Flows/Service/ObjectAction/ObjectActionDefinitions.php,0,,Processes
 Service/ObjectAction/ObjectActionElevation.php,98,Service,Flows,Flows/Service/ObjectAction/ObjectActionElevation.php,0,,Processes
@@ -5412,6 +5414,7 @@ Controller/Support/SourcePayload.php,,Controller,,,,,Integrations
 Service/Party/PartyRecipients.php,,Service,,,,,Processes
 Service/Settings/ArchivalSettingsReaderInterface.php,,Service,,,,,Compliance
 Service/Object/CorrectionServiceInterface.php,,Service,,,,,Compliance
+Controller/Support/CorrectionFailureAnswer.php,,Controller,,,,,Compliance
 Controller/Support/CorrectionsControllerServices.php,,Controller,,,,,Compliance
 Service/Object/Correction.php,,Service,,,,,Compliance
 Service/Object/CorrectionAuditing.php,,Service,,,,,Compliance

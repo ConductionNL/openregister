@@ -77,8 +77,10 @@ final class ReportDateDifferenceTest extends TestCase {
 				registers: $this->registers,
 				schemas: $this->schemas,
 				objects: $this->objects,
-				permissions: new \OCA\OpenRegister\Service\Rbac\SchemaPermissionCheck($this->permissions),
-				propertyRbac: new \OCA\OpenRegister\Service\Rbac\PropertyReadRules($this->propertyRbac)
+				readCheck: new \OCA\OpenRegister\Search\Service\Reporting\ReportReadCheck(
+					permissions: new \OCA\OpenRegister\Service\Rbac\SchemaPermissionCheck($this->permissions),
+					propertyRbac: new \OCA\OpenRegister\Service\Rbac\PropertyReadRules($this->propertyRbac)
+				)
 			)
 		);
 	}
