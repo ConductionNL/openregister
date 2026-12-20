@@ -46,6 +46,8 @@ use PHPUnit\Framework\TestCase;
  * Rows of /api/files carry `objectUuid` exactly when an object carries the file.
  *
  * @covers \OCA\OpenRegister\Files\Controller\FileExtractionController
+ * @covers \OCA\OpenRegister\Files\Controller\Support\FileExtractionRows
+ * @covers \OCA\OpenRegister\Files\Controller\Support\FileExtractionListing
  * @uses \OCA\OpenRegister\Files\Controller\Support\FileExtractionControllerServices
  * @uses \OCA\OpenRegister\Files\Controller\Support\FileExtractionDomain
  * @uses \OCA\OpenRegister\Files\Controller\Support\FileExtractionMappers

@@ -44,6 +44,7 @@ use OCA\OpenRegister\Search\Service\Quality\DedupRun;
  * Compared with fixtures/duplicate-detection-golden.json; set UPDATE_GOLDEN=1 to rewrite it.
  *
  * @covers \OCA\OpenRegister\Search\Service\Quality\DuplicateDetectionService
+ * @covers \OCA\OpenRegister\Search\Service\Quality\DedupBlocking
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\Register
  * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds

@@ -62,6 +62,7 @@ use Psr\Log\NullLogger;
  *
  * @covers \OCA\OpenRegister\Search\Service\Quality\ObjectTextSimilarity
  * @covers \OCA\OpenRegister\Search\Service\Quality\DuplicateDetectionService
+ * @covers \OCA\OpenRegister\Search\Service\Quality\DedupBlocking
  * @covers \OCA\OpenRegister\Search\Service\Quality\PayloadComparator
  * @covers \OCA\OpenRegister\Search\Service\Quality\DedupRuleResolver
  * @covers \OCA\OpenRegister\Service\Quality\DedupAnnotationValidator
