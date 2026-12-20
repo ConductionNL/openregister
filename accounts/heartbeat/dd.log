@@ -624,3 +624,5 @@
 2026-12-20T17:29:17Z dd-7 end or-phpmd-coupling CouplingBetweenObjects: 12->0 on touched classes (#16501)
 - 2026-12-20T17:29:17Z dd-7 run-end 35m reason:other: PR push budget (7 pushes on openregister#16501 this run; more would keep cancelling its CI) and the remaining unclaimed CBO classes need deeper extractions than fit the rest of the run lanes:or-phpmd-coupling
 2026-12-20T17:34:55+00:00 dd-4 start
+2026-12-20T17:41:22Z dd-8 end app-humaniq green:yes(main unchanged) scenarios:not-touched perf:0 sig:42 units (lizard 145->103, humaniq#1626)
+- 2026-12-20T17:41:22Z dd-8 run-end 38m reason:goal-done-next-app-taken? no: other: stopped at ~45m after one app lane (app-humaniq goal 4 batch pushed) lanes:app-humaniq
