@@ -45,3 +45,4 @@
 - 2026-12-20T15:19:19Z cx-2 run-end 46m reason:goal-done-next-app-taken lanes:perf-nextcloud-vue(waiting),app-versioniq(done),app-learniq
 2026-12-20T15:21:13Z cx-3 end app-dossiq green:yes scenarios:unchanged perf:0 sig:126 units (dossiq#10112 head fd602e25)
 - 2026-12-20T15:23:19Z cx-3 run-end 44m reason:other: app-dossiq goal-4 batch pushed (3 pushes on #10112, a fourth would restart its CI); state-branch fetch hung twice at the end lanes:app-dossiq
+2026-12-20T15:25:54Z cx-1 start
