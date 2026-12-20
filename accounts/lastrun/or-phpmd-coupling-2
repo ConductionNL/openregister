@@ -1,1 +1,1 @@
-2026-12-20T17:19:26Z dd-6 or-phpmd-coupling-2: #16498 head b2fe0253, CouplingBetweenObjects 281 -> 272 vs main (9 this run)
+2026-12-20T17:51:26Z rn-8 or-phpmd-coupling-2: #16498 head eb1cf8c3d, CouplingBetweenObjects -23 vs the branch (24 -> 1 on touched files)
