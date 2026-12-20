@@ -5826,6 +5826,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/DestructionListApproval[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/DestructionListReview[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/DsarCaseCases[.]php$'
         - type: directory
           value: 'lib/Controller/Support/DsarCaseControllerServices[.]php$'
@@ -7423,6 +7425,8 @@ deptrac:
           value: 'lib/Search/Service/Vectorization/VectorizationLog[.]php$'
         - type: directory
           value: 'lib/Search/Service/Vectorization/VectorizationRun[.]php$'
+        - type: directory
+          value: 'lib/Search/Service/Vectorization/VectorizationTally[.]php$'
         - type: directory
           value: 'lib/Search/Service/Vectorization/VectorizedEntity[.]php$'
         - type: directory

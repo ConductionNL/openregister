@@ -611,6 +611,7 @@ Controller/Support/RelationsPlatform.php,12,Controller,Integrations,Integrations
 Controller/Support/RelationsRecords.php,16,Controller,Integrations,Integrations/Controller/Support/RelationsRecords.php,0,,Integrations
 Controller/Support/RenderedObjectUuids.php,54,Controller,Service,Service/Controller/Support/RenderedObjectUuids.php,0,,Core
 Controller/Support/DestructionDualApproval.php,,Controller,,,,,Compliance
+Controller/Support/DestructionListReview.php,,Controller,,,,,Compliance
 Controller/Support/RetentionControllerServices.php,11,Controller,Compliance,Compliance/Controller/Support/RetentionControllerServices.php,0,,Compliance
 Controller/Support/RetentionDomain.php,16,Controller,Compliance,Compliance/Controller/Support/RetentionDomain.php,0,,Compliance
 Controller/Support/RetentionMappers.php,14,Controller,Compliance,Compliance/Controller/Support/RetentionMappers.php,0,,Compliance
@@ -2022,6 +2023,7 @@ Search/Service/Vectorization/Strategies/VectorizationStrategyInterface.php,8,Sea
 Search/Service/Vectorization/VectorEmbeddings.php,454,Search,Search,Search/Service/Vectorization/VectorEmbeddings.php,1,49,Search
 Search/Service/Vectorization/VectorEmbeddingsInterface.php,21,Search,Search,Search/Service/Vectorization/VectorEmbeddingsInterface.php,0,,Search
 Search/Service/Vectorization/VectorizationLog.php,,Search,,,,,Search
+Search/Service/Vectorization/VectorizationTally.php,,Search,,,,,Search
 Search/Service/VectorizationService.php,274,Search,Search,Search/Service/VectorizationService.php,0,78,Search
 Search/Service/EmbeddingMaintenanceInterface.php,,Search,,,,,Search
 Search/Service/VectorSearchInterface.php,,Search,,,,,Search
