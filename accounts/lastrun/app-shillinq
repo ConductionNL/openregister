@@ -1,1 +1,1 @@
-2026-12-20T00:55:51Z rc-8 gate-19 uncovered 1875->1836 (39 scenarios, mutation-checked) on shillinq#4060; main green
+2026-12-20T01:44:53Z rc-7 SIG goal started: shillinq#4064 (into feature/refactoring, non-draft) 10 long-parameter units refactored; coverage finder found no new honest links (drift notes in app-state); main green
