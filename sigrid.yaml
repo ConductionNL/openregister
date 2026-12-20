@@ -2939,6 +2939,8 @@ components:
       - ".*/lib/Controller/Support/DsarCaseCases[.]php"
       - ".*/lib/Controller/Support/DsarCaseControllerServices[.]php"
       - ".*/lib/Controller/Support/DsarCaseDisclosure[.]php"
+      - ".*/lib/Controller/Support/DsarCaseGate[.]php"
+      - ".*/lib/Controller/Support/DsarCasePayload[.]php"
       - ".*/lib/Controller/Support/DsarCaseRegistries[.]php"
       - ".*/lib/Controller/Support/DsarControllerServices[.]php"
       - ".*/lib/Controller/Support/ErasurePreviewControllerServices[.]php"

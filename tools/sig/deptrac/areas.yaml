@@ -5840,6 +5840,10 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/DsarCaseDisclosure[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/DsarCaseGate[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/DsarCasePayload[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/DsarCaseRegistries[.]php$'
         - type: directory
           value: 'lib/Controller/Support/DsarControllerServices[.]php$'

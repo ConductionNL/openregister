@@ -498,7 +498,9 @@ Controller/Support/DeletedStatistics.php,,Controller,,,,,Core
 Controller/Support/DestructionListApproval.php,38,Controller,Compliance,Compliance/Controller/Support/DestructionListApproval.php,0,,Compliance
 Controller/Support/DsarCaseCases.php,16,Controller,Compliance,Compliance/Controller/Support/DsarCaseCases.php,0,,Compliance
 Controller/Support/DsarCaseControllerServices.php,12,Controller,Compliance,Compliance/Controller/Support/DsarCaseControllerServices.php,0,,Compliance
+Controller/Support/DsarCasePayload.php,,Controller,,,,,Compliance
 Controller/Support/DsarCaseDisclosure.php,16,Controller,Compliance,Compliance/Controller/Support/DsarCaseDisclosure.php,0,,Compliance
+Controller/Support/DsarCaseGate.php,,Controller,,,,,Compliance
 Controller/Support/DsarCasePlatform.php,10,Controller,Compliance,Compliance/Controller/Support/DsarCasePlatform.php,0,,Core
 Controller/Support/DsarCaseRegistries.php,12,Controller,Compliance,Compliance/Controller/Support/DsarCaseRegistries.php,0,,Compliance
 Controller/Support/DsarControllerServices.php,,Controller,,,,,Compliance

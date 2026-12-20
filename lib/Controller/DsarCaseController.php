@@ -40,9 +40,9 @@ use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\LifecycleTransitionInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Controller\Support\DsarCaseControllerServices;
-use OCA\OpenRegister\Service\Gdpr\Case\CaseAccessControlInterface;
+use OCA\OpenRegister\Controller\Support\DsarCaseGate;
+use OCA\OpenRegister\Controller\Support\DsarCasePayload;
 use OCA\OpenRegister\Service\Gdpr\Case\CaseObjectAccessorInterface;
-use OCA\OpenRegister\Service\Gdpr\DataSubjectDeadline;
 use OCA\OpenRegister\Service\Gdpr\Evidence\EvidenceHarvestServiceInterface;
 use OCA\OpenRegister\Service\Gdpr\Export\ExportBundleServiceInterface;
 use OCA\OpenRegister\Service\Gdpr\Export\SignedBundle;
@@ -59,8 +59,6 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use OCP\IUserSession;
-use DateTimeImmutable;
 use Throwable;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -87,11 +85,11 @@ class DsarCaseController extends Controller {
 	private readonly CaseObjectAccessorInterface $accessor;
 
 	/**
-	 * Case-level access-control check (fail closed).
+	 * Who may act on a case: the 401, 403 and 404 refusals (fail closed).
 	 *
-	 * @var CaseAccessControlInterface
+	 * @var DsarCaseGate
 	 */
-	private readonly CaseAccessControlInterface $accessControl;
+	private readonly DsarCaseGate $gate;
 
 	/**
 	 * Lifecycle transition driver (runs the guard on save).
@@ -120,13 +118,6 @@ class DsarCaseController extends Controller {
 	 * @var ExportBundleServiceInterface
 	 */
 	private readonly ExportBundleServiceInterface $bundleService;
-
-	/**
-	 * Current caller (anonymous rejection).
-	 *
-	 * @var IUserSession
-	 */
-	private readonly IUserSession $userSession;
 
 	/**
 	 * Resolves the case's active pack seam selectors.
@@ -162,9 +153,12 @@ class DsarCaseController extends Controller {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->objectService = $services->cases->objectService;
 		$this->accessor = $services->cases->accessor;
-		$this->accessControl = $services->cases->accessControl;
+		$this->gate = new DsarCaseGate(
+			accessor: $services->cases->accessor,
+			accessControl: $services->cases->accessControl,
+			userSession: $services->platform->userSession
+		);
 		$this->transitionEngine = $services->cases->transitionEngine;
-		$this->userSession = $services->platform->userSession;
 		$this->identityRegistry = $services->registries->identityRegistry;
 		$this->regulatorRegistry = $services->registries->regulatorRegistry;
 		$this->harvestService = $services->disclosure->harvestService;
@@ -188,12 +182,12 @@ class DsarCaseController extends Controller {
 	 * @spec openspec/specs/dsar-case-api/spec.md
 	 */
 	public function create(): JSONResponse {
-		$denied = $this->requireAuthenticated();
+		$denied = $this->gate->requireAuthenticated();
 		if ($denied !== null) {
 			return $denied;
 		}
 
-		return $this->savedCase(body: $this->withLegalDeadline(body: self::withoutIdentity(body: (array)$this->request->getParams())));
+		return $this->savedCase(body: (new DsarCasePayload())->forCreate(params: (array)$this->request->getParams()));
 	}//end create()
 
 	/**
@@ -221,61 +215,6 @@ class DsarCaseController extends Controller {
 	}//end savedCase()
 
 	/**
-	 * The case payload without framework-injected keys and without the caller's identity.
-	 *
-	 * `saveObject()` resolves its target from the payload (`@self.id` first,
-	 * then `id`) and the write is PUT-semantic, so a create carrying either
-	 * would overwrite an existing case and null every field it omitted. This
-	 * endpoint creates.
-	 *
-	 * @param array<string, mixed> $body The request parameters.
-	 *
-	 * @return array<string, mixed> The case payload.
-	 */
-	private static function withoutIdentity(array $body): array {
-		$self = (array)($body['@self'] ?? []);
-		unset($self['id'], $self['uuid']);
-		unset($body['_route'], $body['id'], $body['uuid'], $body['@self']);
-		if ($self !== []) {
-			$body['@self'] = $self;
-		}
-
-		return $body;
-	}//end withoutIdentity()
-
-	/**
-	 * Stamp the art-12(3) base deadline on a new case that carries none.
-	 *
-	 * A case created with a `receivedAt` and no `dueAt` gets `dueAt` =
-	 * receivedAt + one month (DataSubjectDeadline). Without it the case's
-	 * days-remaining, overdue flag and escalation tier have nothing to count
-	 * from, so the Cases tab showed no deadline and never flagged a case
-	 * overdue. A `dueAt` the caller sent is kept; an unparseable `receivedAt`
-	 * is left for the schema validation to refuse.
-	 *
-	 * @param array<string, mixed> $body The case payload.
-	 *
-	 * @return array<string, mixed> The payload, with `dueAt` when derivable.
-	 *
-	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#scenario-a-new-data-subject-request-starts-in-the-received-state
-	 */
-	private function withLegalDeadline(array $body): array {
-		$receivedAt = $body['receivedAt'] ?? null;
-		if (empty($body['dueAt']) === false || is_string($receivedAt) === false || $receivedAt === '') {
-			return $body;
-		}
-
-		try {
-			$received = new DateTimeImmutable($receivedAt);
-		} catch (Throwable) {
-			return $body;
-		}
-
-		$body['dueAt'] = (new DataSubjectDeadline())->computeDueAt(receivedAt: $received)->format(DATE_ATOM);
-		return $body;
-	}//end withLegalDeadline()
-
-	/**
 	 * POST /api/gdpr/cases/{id}/transition — run a declared lifecycle transition.
 	 *
 	 * The `action` param names the transition (e.g. `assign`, `collectEvidence`,
@@ -291,7 +230,7 @@ class DsarCaseController extends Controller {
 	 * @spec openspec/specs/dsar-case-api/spec.md
 	 */
 	public function transition(string $id): JSONResponse {
-		$guard = $this->guardCase(caseUuid: $id);
+		$guard = $this->gate->guardCase(caseUuid: $id);
 		if ($guard !== null) {
 			return $guard;
 		}
@@ -338,7 +277,7 @@ class DsarCaseController extends Controller {
 	 * @spec openspec/specs/dsar-evidence-collection/spec.md
 	 */
 	public function evidence(string $id): JSONResponse {
-		$guard = $this->guardCase(caseUuid: $id);
+		$guard = $this->gate->guardCase(caseUuid: $id);
 		if ($guard !== null) {
 			return $guard;
 		}
@@ -364,7 +303,7 @@ class DsarCaseController extends Controller {
 	 * @spec openspec/specs/dsar-redaction-write/spec.md
 	 */
 	public function redact(string $id): JSONResponse {
-		$guard = $this->guardCase(caseUuid: $id);
+		$guard = $this->gate->guardCase(caseUuid: $id);
 		if ($guard !== null) {
 			return $guard;
 		}
@@ -425,7 +364,7 @@ class DsarCaseController extends Controller {
 	 * @spec openspec/specs/dsar-export-bundle/spec.md
 	 */
 	public function generateBundle(string $id): JSONResponse {
-		$guard = $this->guardCase(caseUuid: $id);
+		$guard = $this->gate->guardCase(caseUuid: $id);
 		if ($guard !== null) {
 			return $guard;
 		}
@@ -457,7 +396,7 @@ class DsarCaseController extends Controller {
 	 * @spec openspec/specs/dsar-export-bundle/spec.md
 	 */
 	public function downloadBundle(string $id) {
-		$denied = ($this->requireAuthenticated() ?? $this->downloadScopeRefusal(caseUuid: $id));
+		$denied = $this->gate->guardDownload(caseUuid: $id);
 		if ($denied !== null) {
 			return $denied;
 		}
@@ -490,24 +429,6 @@ class DsarCaseController extends Controller {
 	}//end bundleDownload()
 
 	/**
-	 * Case-scope a download: the token is bound to this case AND the caller
-	 * must pass the case-level access control. Either failing answers the same
-	 * 404, so a download reveals nothing about a case the caller may not see.
-	 *
-	 * @param string $caseUuid The case uuid from the route.
-	 *
-	 * @return JSONResponse|null The 404, or null when the caller may download.
-	 */
-	private function downloadScopeRefusal(string $caseUuid): ?JSONResponse {
-		$case = $this->accessor->load(caseUuid: $caseUuid);
-		if ($case === null || $this->accessControl->mayAct(case: $case->getObject()) === false) {
-			return $this->notFoundOrDenied();
-		}
-
-		return null;
-	}//end downloadScopeRefusal()
-
-	/**
 	 * GET /api/gdpr/cases/{id}/dossier — assemble the regulator dossier.
 	 *
 	 * @param string $id The case uuid.
@@ -519,7 +440,7 @@ class DsarCaseController extends Controller {
 	 * @spec openspec/specs/dsar-export-bundle/spec.md
 	 */
 	public function dossier(string $id): JSONResponse {
-		$guard = $this->guardCase(caseUuid: $id);
+		$guard = $this->gate->guardCase(caseUuid: $id);
 		if ($guard !== null) {
 			return $guard;
 		}
@@ -679,14 +600,14 @@ class DsarCaseController extends Controller {
 	 * @return ObjectEntity|JSONResponse The case, or the guard's refusal / the 404
 	 */
 	private function actionableCase(string $caseUuid): ObjectEntity|JSONResponse {
-		$guard = $this->guardCase(caseUuid: $caseUuid);
+		$guard = $this->gate->guardCase(caseUuid: $caseUuid);
 		if ($guard !== null) {
 			return $guard;
 		}
 
 		$case = $this->accessor->load(caseUuid: $caseUuid);
 		if ($case === null) {
-			return $this->notFoundOrDenied();
+			return $this->gate->notFoundOrDenied();
 		}
 
 		return $case;
@@ -738,72 +659,4 @@ class DsarCaseController extends Controller {
 			statusCode: Http::STATUS_BAD_REQUEST
 		);
 	}//end unsavedOutcome()
-
-	/**
-	 * The 404 for a case that is absent or that the caller may not see — indistinguishable (no oracle).
-	 *
-	 * @return JSONResponse 404
-	 */
-	private function notFoundOrDenied(): JSONResponse {
-		return new JSONResponse(
-			data: ['error' => 'Not found or not authorised.'],
-			statusCode: Http::STATUS_NOT_FOUND
-		);
-	}//end notFoundOrDenied()
-
-	/**
-	 * Reject anonymous callers before any case is read or written.
-	 *
-	 * @return JSONResponse|null A 401 response when unauthenticated, else null.
-	 */
-	private function requireAuthenticated(): ?JSONResponse {
-		if ($this->userSession->getUser() === null) {
-			return new JSONResponse(
-				data: ['error' => 'Authentication required.'],
-				statusCode: Http::STATUS_UNAUTHORIZED
-			);
-		}
-
-		return null;
-	}//end requireAuthenticated()
-
-	/**
-	 * Per-object RBAC + case-level access guard shared by every acting method.
-	 *
-	 * Loads the case under the caller's object RBAC (null when absent OR
-	 * unauthorised — no enumeration oracle) and then applies the case-level
-	 * access-control check (handler-scopes-own + officer-override, fail closed).
-	 * Returns a response to short-circuit on denial, or null to proceed.
-	 *
-	 * @param string $caseUuid The case uuid from the route.
-	 *
-	 * @return JSONResponse|null Denial response, or null when the caller may act.
-	 */
-	private function guardCase(string $caseUuid): ?JSONResponse {
-		return ($this->requireAuthenticated() ?? $this->caseAccessRefusal(caseUuid: $caseUuid));
-	}//end guardCase()
-
-	/**
-	 * The refusal for a case the caller may not act on, or null when they may.
-	 *
-	 * @param string $caseUuid The case uuid from the route.
-	 *
-	 * @return JSONResponse|null The 404 for an absent or unseen case, the 403 for one the caller may see but not act on, or null.
-	 */
-	private function caseAccessRefusal(string $caseUuid): ?JSONResponse {
-		$case = $this->accessor->load(caseUuid: $caseUuid);
-		if ($case === null) {
-			// Absent OR object-RBAC-denied — indistinguishable (no oracle).
-			return $this->notFoundOrDenied();
-		}
-
-		if ($this->accessControl->mayAct(case: $case->getObject()) === false) {
-			return new JSONResponse(
-				data: ['error' => 'You are not authorised to act on this case.'],
-				statusCode: Http::STATUS_FORBIDDEN
-			);
-		}
-
-		return null;
-	}//end caseAccessRefusal()
 }//end class
