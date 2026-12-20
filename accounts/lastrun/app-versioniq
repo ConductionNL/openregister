@@ -1,1 +1,1 @@
-2026-12-19T15:17:06Z rc-8 merged versioniq#1167 into feature/test-coverage; app DONE
+2026-12-20T10:46:33Z cx-2 app-versioniq: #1171 unblocks promotion #1170 (DeclaredLicenceTest under NC bootstrap), #1172 fix to main (failed feed = failed sweep, no badge on safe install); next: Playwright for both scenarios after #1172 merges

@@ -55,3 +55,4 @@
 2026-12-20T09:47:25Z rn-3 start
 2026-12-20T09:53:42Z rn-3 end app-opencatalogi green:yes scenarios:none perf:0 sig:8 units
 - 2026-12-20T09:53:42Z rn-3 run-end 35m reason:context-full lanes:app-opencatalogi (lost app-openregister lease race to rn-7)
+2026-12-20T10:46:42Z rn-3 start
