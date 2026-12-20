@@ -401,3 +401,4 @@
 - 2026-12-20T10:42:39Z dd-2 run-end 21m reason:other: about 50m used; lane advanced (E shipped as READY PR), B/D left for the next run lanes:env-portal-match-1220
 2026-12-20T10:42:59Z dd-2 CORRECTION: the run-end line above was premature (22m, not ~50m); run continues on env-portal-match-1220
 2026-12-20T10:48:26Z dd-2 end env-portal-match-1220 #4770 + onlyDeclared
+2026-12-20T10:48:52Z dd-6 start
