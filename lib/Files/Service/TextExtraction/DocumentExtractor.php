@@ -39,7 +39,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files\Service\TextExtraction;
 
-use DOMDocument;
 use Exception;
 use OCP\Files\File;
 use Psr\Log\LoggerInterface;
@@ -85,11 +84,11 @@ class DocumentExtractor {
 	private const SUPPORTED_EXTENSIONS = ['docx', 'docm', 'dotx', 'dotm'];
 
 	/**
-	 * Turns the document part into sections and blocks.
+	 * Reads the package into its structure and the parts it refused.
 	 *
-	 * @var DocumentBodyParser
+	 * @var DocumentStructureReader
 	 */
-	private readonly DocumentBodyParser $bodyParser;
+	private readonly DocumentStructureReader $structureReader;
 
 	/**
 	 * The MIME types and extensions this extractor reads.
@@ -108,7 +107,7 @@ class DocumentExtractor {
 		private readonly LoggerInterface $logger,
 		private readonly WordExtractor $wordExtractor,
 	) {
-		$this->bodyParser = new DocumentBodyParser();
+		$this->structureReader = new DocumentStructureReader(maxPartBytes: self::MAX_PART_BYTES);
 		$this->formats = new OoxmlFormatFilter(mimeTypes: self::SUPPORTED_MIME_TYPES, extensions: self::SUPPORTED_EXTENSIONS);
 	}//end __construct()
 
@@ -221,18 +220,15 @@ class DocumentExtractor {
 	 * @return DocumentStructure|null
 	 */
 	private function readStructure(DocumentRead $read): ?array {
-		$packageFile = new OoxmlPackageFile(maxPartBytes: self::MAX_PART_BYTES);
 		try {
-			$package = $packageFile->open(file: $read->file);
-			$structure = $this->readDocument(package: $package);
-			$this->logRefusedParts(package: $package, file: $read->file);
-			return $this->withContent(read: $read, structure: $structure);
+			$package = $this->structureReader->read(file: $read->file);
 		} catch (Throwable $e) {
 			$this->logFailure(read: $read, error: $e);
 			return null;
-		} finally {
-			$packageFile->close();
 		}
+
+		$this->logRefusedParts(refused: $package['refused'], file: $read->file);
+		return $this->withContent(read: $read, structure: $package['structure']);
 	}//end readStructure()
 
 	/**
@@ -273,82 +269,8 @@ class DocumentExtractor {
 		);
 	}//end logFailure()
 
-	/**
-	 * Read the document part with its styles, numbering and title.
-	 *
-	 * @param OoxmlPackage $package The opened package.
-	 *
-	 * @return DocumentStructure|null Null when there is no readable document part.
-	 *
-	 * @spec openspec/specs/text-extraction-document/spec.md#requirement-content-comes-back-in-sections-under-their-heading-req-docx-001
-	 * @spec openspec/specs/text-extraction-document/spec.md#requirement-hostile-input-is-bounded-req-docx-009
-	 */
-	private function readDocument(OoxmlPackage $package): ?array {
-		$mainPath = ($package->mainPartPath() ?? 'word/document.xml');
-		$document = $package->readXml(path: $mainPath);
-		if ($document === null) {
-			return null;
-		}
 
-		$relationships = $package->relationships(partPath: $mainPath);
-		$structure = $this->bodyParser->parsePart(part: new DocumentPart(
-			document: $document,
-			styles: $this->relatedPart(
-				package: $package,
-				lookup: new RelatedPartLookup(relationships: $relationships, typeSuffix: '/styles', fallback: 'word/styles.xml')
-			),
-			numbering: $this->relatedPart(
-				package: $package,
-				lookup: new RelatedPartLookup(relationships: $relationships, typeSuffix: '/numbering', fallback: 'word/numbering.xml')
-			),
-			relationships: $relationships
-		));
-		if ($structure !== null && $structure['title'] === '') {
-			$structure['title'] = $this->coreTitle(package: $package);
-		}
 
-		return $structure;
-	}//end readDocument()
-
-	/**
-	 * The part a relationship of the given type points at, else the conventional path.
-	 *
-	 * @param OoxmlPackage      $package The opened package.
-	 * @param RelatedPartLookup $lookup  The owner's relationships, the type sought and the fallback path.
-	 *
-	 * @return DOMDocument|null
-	 */
-	private function relatedPart(OoxmlPackage $package, RelatedPartLookup $lookup): ?DOMDocument {
-		foreach ($lookup->relationships as $relationship) {
-			if ($relationship['external'] === false && str_ends_with($relationship['type'], $lookup->typeSuffix) === true) {
-				return $package->readXml(path: $relationship['target']);
-			}
-		}
-
-		return $package->readXml(path: $lookup->fallback);
-	}//end relatedPart()
-
-	/**
-	 * The title in the core properties part, or ''.
-	 *
-	 * @param OoxmlPackage $package The opened package.
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/specs/text-extraction-document/spec.md#requirement-the-document-carries-a-title-req-docx-002
-	 */
-	private function coreTitle(OoxmlPackage $package): string {
-		$core = $this->relatedPart(
-			package: $package,
-			lookup: new RelatedPartLookup(
-				relationships: $package->relationships(partPath: ''),
-				typeSuffix: '/core-properties',
-				fallback: 'docProps/core.xml'
-			)
-		);
-
-		return trim((string)$core?->getElementsByTagNameNS('*', 'title')->item(0)?->textContent);
-	}//end coreTitle()
 
 	/**
 	 * The flat text WordExtractor returns for the file, or the structure as plain text when that gives nothing.
@@ -424,13 +346,12 @@ class DocumentExtractor {
 	/**
 	 * Log the parts the package refused (names only, which are structure, not content).
 	 *
-	 * @param OoxmlPackage $package The package.
+	 * @param list<string> $refused The names of the parts the package refused.
 	 * @param File $file The document.
 	 *
 	 * @return void
 	 */
-	private function logRefusedParts(OoxmlPackage $package, File $file): void {
-		$refused = $package->refusedParts();
+	private function logRefusedParts(array $refused, File $file): void {
 		if ($refused === []) {
 			return;
 		}
