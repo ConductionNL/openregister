@@ -30163,3 +30163,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T20:27:15Z or-unit-U08 HALTED [skip ci]
 - 2026-12-20T20:27:25Z coordinator (apps-extra-49) launchpad-budget-red-1219: dispatch 50532477850 (#4515 weather in the page) done: Workspace budget still RED but closer: 1429 ms median, 727 ms over the 702 ms floor (max 600; was 968, 745, 639, 858). E2E 14 failed. #4515 may merge (weather off the load path, proven by the read gone). Next: calendar events, activity, people off the load path the same way, then re-measure. [skip ci]
 - 2026-12-20T20:30Z or-unit-U13 HALTED: no WORKER= in routine prompt (wave7 HALT 13 Dec 2026), nothing unpushed, no leases held [skip ci]
+- 2026-12-20T20:32:48Z perf-decidiq-d1 HALTED
