@@ -538,6 +538,7 @@ without having made the decision.
 - **WHEN** `canPublish()` is asked for any user, an administrator included
 - **THEN** it MUST answer false
 - **AND** an ERROR MUST be logged naming the app
+- @e2e exclude covered by tests/Unit/AppHost/Store/StoreActionAuthorizerTest.php::testCanPublishRefusesWhenNoGroupIsNamed (phpunit)
 
 #### Scenario: A group that does not exist admits nobody
 
@@ -576,12 +577,14 @@ A store whose `registry_url` is `local` SHALL be read from the configured regist
 - WHEN Pieter publishes `{slug: woo-intake, title: Woo-intake, kind: pipeline, version: 1.0.0}`
 - THEN the registry receives the slug and the declared fields only
 - AND the answer is `{outcome: ok, slug: woo-intake}`
+- @e2e exclude covered by tests/Unit/AppHost/Controller/GenericStoreControllerTest.php::testPublishSendsTheItemWithTheDeclaredFields and tests/Unit/AppHost/Store/StoreActionAuthorizerTest.php::testCanPublishPermitsAMemberOfANamedGroup (phpunit)
 
 #### Scenario: someone outside the group
 
 - GIVEN a user who is in no publish group and not an administrator
 - WHEN they publish
 - THEN the answer is 403 and the registry receives nothing
+- @e2e exclude covered by tests/Unit/AppHost/Controller/GenericStoreControllerTest.php::testPublishRefusesAUserTheGroupsDoNotAdmit and tests/Unit/AppHost/Store/StoreActionAuthorizerTest.php::testCanPublishRefusesANonMember (phpunit)
 
 ### Requirement: Publishing to a local registry writes in-process
 
