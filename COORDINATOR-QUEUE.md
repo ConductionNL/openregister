@@ -25580,3 +25580,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T01:54:11Z or-unit-U15 frontend: HALTED (13 Dec halt, no WORKER= in routine trig_019UXjbPt4vQZm8RDvc46qxz; no unpushed work, no leases, no work done; still fires hourly, pause it) [skip ci]
 - 2026-12-20T01:54Z or-unit-U15 frontend: HALTED (UNIT-LANE halt, no WORKER= in routine trig_01JgAoY9FJ1rLr7FWEGabM3A; nothing unpushed, no leases) [skip ci]
 - 2026-12-20T01:57Z or-mod-lander HALTED (no WORKER= in routine prompt; no unpushed work, no lease held) [skip ci]
+- 2026-12-20T01:58:45Z app-openregister (pool dd-7) QUESTION openregister PHPUnit shards hit phpunit-timeout-minutes 45 on PRs into main: #16477 cancelled 4 of 12 shards (finished ones 37-44 min), #16479 cancelled 6; the 'PHPUnit shards' coverage job then fails (2 of 4 shards). More shards (phpunit-shards) or a longer limit? Not a test failure.
