@@ -676,3 +676,5 @@
 2026-12-20T19:29:53Z dd-6 end system-operation-contract-1220 or#16497 dossiq#10121 github#1150
 - 2026-12-20T19:29:53Z dd-6 run-end 42m reason:other: lane now waits on dossiq#10121 CI (~20 min) and too little of the run left for another app lane lanes:system-operation-contract-1220
 2026-12-20T19:34:55Z dd-4 start
+2026-12-20T19:40:36Z dd-8 end or-phpmd-size ExcessiveClassComplexity: 314->307
+- 2026-12-20T19:40:36Z dd-8 run-end 39m reason:other: two lanes worked (integriq 4.2 done; or-phpmd-size 7 classes) and #16491 reached three pushes this run, the per-PR push cap; a fourth class would wait unpushed lanes:integriq-jira-tempo-sync-1220,or-phpmd-size
