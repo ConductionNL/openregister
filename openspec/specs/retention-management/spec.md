@@ -415,6 +415,7 @@ A `TimedJob` (`AvgRetentionJob`, 24-hour interval) MUST invoke `AvgRetentionServ
 - **WHEN** `computeCutoff()` runs
 - **THEN** the returned cut-off `DateTime` MUST equal `2016-05-24T00:00:00Z`
 - **AND** it MUST be returned in ISO-8601 form (`format('c')`) within the per-activity summary's `cutoff` field
+- @e2e exclude covered by tests/Unit/Service/AvgRetentionCutoffTest.php::testTenYearsBackFromTheReferenceTime and tests/Unit/Service/AvgRetentionCutoffTest.php::testTheSummaryCarriesTheCutoffInIsoForm (phpunit)
 
 #### Scenario: Overdue candidates are those whose newest audit row predates the cut-off
 @e2e exclude a PHP service call (findOverdueObjectsForActivity HAVING MAX(created) < cutoff) with no screen of its own; asserted by PHPUnit
