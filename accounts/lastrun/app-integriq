@@ -1,1 +1,1 @@
-2026-12-20T03:50:12Z dd-3 #4918 +13 commits (head e6cda3c), uncovered 472->445; FIX #4928 trace retention rule to main
+2026-12-20T04:20:23Z cx-4 goal 1 green, goal 2 543->506 on #4918 (fa42385); security QUESTION (OR admin audit trail leaks writeOnly)
