@@ -2145,6 +2145,7 @@ components:
       - ".*/lib/Listener/Support/ChangeGateDecision[.]php"
       - ".*/lib/Listener/Support/ChangeGateRecords[.]php"
       - ".*/lib/Listener/Support/ConsentSaveContext[.]php"
+      - ".*/lib/Listener/Support/ContactLinkSnapshot[.]php"
       - ".*/lib/Listener/Support/GatedWrite[.]php"
       - ".*/lib/Listener/Support/HeldChange[.]php"
       - ".*/lib/Listener/Support/LifecycleTransitionAccess[.]php"

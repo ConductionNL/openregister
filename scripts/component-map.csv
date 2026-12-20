@@ -1530,6 +1530,7 @@ Listener/ObjectEventProxyListener.php,263,Listener,Service,Service/Listener/Obje
 Listener/ObjectQuotaListener.php,83,Listener,Flows,Flows/Listener/ObjectQuotaListener.php,0,,Processes
 Listener/OcmResourceTypeListener.php,18,Listener,Flows,Flows/Listener/OcmResourceTypeListener.php,0,,Processes
 Listener/PartyMergeListener.php,265,Listener,Flows,Flows/Listener/PartyMergeListener.php,0,,Processes
+Listener/Support/ContactLinkSnapshot.php,83,Listener,Flows,Flows/Listener/ContactLinkSnapshot.php,0,,Processes
 Listener/PartyTreeGuardListener.php,52,Listener,Flows,Flows/Listener/PartyTreeGuardListener.php,0,,Processes
 Listener/PortalTaskReminderListener.php,123,Listener,Flows,Flows/Listener/PortalTaskReminderListener.php,0,,Processes
 Listener/PrincipalResolverRegistrationListener.php,25,Listener,Flows,Flows/Listener/PrincipalResolverRegistrationListener.php,0,,Processes

@@ -33,13 +33,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener;
 
-use DateTime;
 use JsonException;
 use OCA\OpenRegister\Db\ContactLink;
 use OCA\OpenRegister\Db\ContactLinkMapperInterface;
 use OCA\OpenRegister\Event\ObjectsMergedEvent;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Listener\Support\ContactLinkSnapshot;
 use OCA\OpenRegister\Listener\Support\PartyCarryOver;
 use OCA\OpenRegister\Service\Party\PartyDefinition;
 use OCA\OpenRegister\Service\Party\PartyServiceInterface;
@@ -206,7 +206,7 @@ class PartyMergeListener implements IEventListener {
 			// is the duplicate the merge exists to remove. Absorb the
 			// losing row into the one that stays, so the reversal can put
 			// it back and the unique key is never violated.
-			$this->absorb(into: $held, memo: self::absorbedMemo(loser: $link, step: $step));
+			$this->absorb(into: $held, memo: (new ContactLinkSnapshot())->absorbedMemo(loser: $link, step: $step));
 			$this->links->delete($link);
 			return;
 		}
@@ -234,7 +234,7 @@ class PartyMergeListener implements IEventListener {
 	 * Record a losing duplicate on the link that stays; the caller then removes the duplicate.
 	 *
 	 * @param ContactLink          $into The survivor's link on that object and role.
-	 * @param array<string, mixed> $memo The absorbed memo, from {@see self::absorbedMemo()}.
+	 * @param array<string, mixed> $memo The absorbed memo, from {@see ContactLinkSnapshot::absorbedMemo()}.
 	 *
 	 * @return void
 	 */
@@ -242,56 +242,6 @@ class PartyMergeListener implements IEventListener {
 		$into->setMetadata(self::withMemo(metadata: $into->getMetadata(), memo: $memo));
 		$this->links->update($into);
 	}//end absorb()
-
-	/**
-	 * The memo recording an absorbed duplicate, with the full snapshot a reversal needs.
-	 *
-	 * @param ContactLink    $loser The merged-away party's link.
-	 * @param PartyCarryOver $step  The party carried over.
-	 *
-	 * @return array<string, mixed> The memo.
-	 */
-	private static function absorbedMemo(ContactLink $loser, PartyCarryOver $step): array {
-		$memo = $step->memo(mode: 'absorbed');
-		$memo['absorbed'] = array_merge(self::placementOf(link: $loser), self::detailsOf(link: $loser));
-		return $memo;
-	}//end absorbedMemo()
-
-	/**
-	 * Where an absorbed link sat: its object, register, schema, role and contact.
-	 *
-	 * @param ContactLink $link The absorbed link.
-	 *
-	 * @return array<string, mixed> The first half of the absorbed snapshot.
-	 */
-	private static function placementOf(ContactLink $link): array {
-		return [
-			'objectUuid' => $link->getObjectUuid(),
-			'registerId' => $link->getRegisterId(),
-			'schemaId' => $link->getSchemaId(),
-			'role' => $link->getRole(),
-			'displayName' => $link->getDisplayName(),
-			'email' => $link->getEmail(),
-		];
-	}//end placementOf()
-
-	/**
-	 * How an absorbed link was held: kind, primacy, validity, note and who linked it.
-	 *
-	 * @param ContactLink $link The absorbed link.
-	 *
-	 * @return array<string, mixed> The second half of the absorbed snapshot.
-	 */
-	private static function detailsOf(ContactLink $link): array {
-		return [
-			'partyKind' => $link->getPartyKind(),
-			'primaryParty' => ($link->getPrimaryParty() === true),
-			'validFrom' => $link->getValidFrom()?->format('Y-m-d'),
-			'validUntil' => $link->getValidUntil()?->format('Y-m-d'),
-			'note' => $link->getNote(),
-			'linkedBy' => $link->getLinkedBy(),
-		];
-	}//end detailsOf()
 
 	/**
 	 * Union the merged-away party's addresses onto the survivor.
@@ -494,37 +444,12 @@ class PartyMergeListener implements IEventListener {
 	 * @return ContactLink The row to insert.
 	 */
 	private static function restoredLink(array $absorbed, string $fromUuid): ContactLink {
-		$restored = new ContactLink();
-		$restored->setObjectUuid((string)($absorbed['objectUuid'] ?? ''));
+		$restored = (new ContactLinkSnapshot())->rebuilt(absorbed: $absorbed);
 		$restored->setContactUid(ContactLink::partyUid(partyUuid: $fromUuid));
 		$restored->setPartyUuid($fromUuid);
-		$restored->setPartyKind(self::textOrNull(value: ($absorbed['partyKind'] ?? null)));
-		$restored->setRegisterId((int)($absorbed['registerId'] ?? 0));
-		$restored->setSchemaId(self::intOrNull(value: ($absorbed['schemaId'] ?? null)));
-		$restored->setRole(self::textOrNull(value: ($absorbed['role'] ?? null)));
-		self::restoreDetails(restored: $restored, absorbed: $absorbed);
 
 		return $restored;
 	}//end restoredLink()
-
-	/**
-	 * Copy the contact, note, primacy, linker and validity of the snapshot onto the rebuilt row.
-	 *
-	 * @param ContactLink          $restored The row being rebuilt.
-	 * @param array<string, mixed> $absorbed The absorbed snapshot.
-	 *
-	 * @return void
-	 */
-	private static function restoreDetails(ContactLink $restored, array $absorbed): void {
-		$restored->setDisplayName(self::textOrNull(value: ($absorbed['displayName'] ?? null)));
-		$restored->setEmail(self::textOrNull(value: ($absorbed['email'] ?? null)));
-		$restored->setNote(self::textOrNull(value: ($absorbed['note'] ?? null)));
-		$restored->setPrimaryParty((($absorbed['primaryParty'] ?? false) === true));
-		$restored->setLinkedBy((string)($absorbed['linkedBy'] ?? ''));
-		$restored->setLinkedAt(new DateTime());
-		$restored->setValidFrom(self::dateOrNull(value: ($absorbed['validFrom'] ?? null)));
-		$restored->setValidUntil(self::dateOrNull(value: ($absorbed['validUntil'] ?? null)));
-	}//end restoreDetails()
 
 	/**
 	 * The merge memo on a link's metadata, [] when there is none.
@@ -595,58 +520,4 @@ class PartyMergeListener implements IEventListener {
 
 		return [];
 	}//end decode()
-
-	/**
-	 * A trimmed non-empty string, or null.
-	 *
-	 * @param mixed $value The raw value.
-	 *
-	 * @return string|null The text.
-	 */
-	private static function textOrNull(mixed $value): ?string {
-		$text = '';
-		if (is_scalar($value) === true) {
-			$text = trim((string)$value);
-		}
-
-		if ($text === '') {
-			return null;
-		}
-
-		return $text;
-	}//end textOrNull()
-
-	/**
-	 * An int, or null.
-	 *
-	 * @param mixed $value The raw value.
-	 *
-	 * @return int|null The id.
-	 */
-	private static function intOrNull(mixed $value): ?int {
-		if (is_numeric($value) === false) {
-			return null;
-		}
-
-		return (int)$value;
-	}//end intOrNull()
-
-	/**
-	 * A date, or null.
-	 *
-	 * @param mixed $value A `Y-m-d` string.
-	 *
-	 * @return DateTime|null The date.
-	 */
-	private static function dateOrNull(mixed $value): ?DateTime {
-		$text = self::textOrNull(value: $value);
-		try {
-			return match ($text) {
-				null => null,
-				default => new DateTime($text),
-			};
-		} catch (Throwable) {
-			return null;
-		}
-	}//end dateOrNull()
 }//end class
