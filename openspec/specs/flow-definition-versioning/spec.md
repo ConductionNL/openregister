@@ -114,6 +114,7 @@ of a published version wherever runs are listed.
 - **GIVEN** a flow with published version 3
 - **WHEN** an object trigger queues a run
 - **THEN** the run record MUST carry version 3
+- @e2e exclude engine-internal pinning, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowRunRowTest::testTheRowCarriesTheDispatchTheAttributionAndThePin and phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowRunVersionPinGoldenTest::testDispatchMatchesTheRecording
 
 #### Scenario: Publishing a new version does not move a queued run
 
@@ -129,6 +130,7 @@ of a published version wherever runs are listed.
   version 3 has a node with no outgoing edge
 - **WHEN** a trigger queues a run
 - **THEN** the run MUST be accepted and pinned to version 2
+- @e2e exclude queue-path refusal, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowRunVersionPinGoldenTest::testTheDeadEndRefusalJudgesThePinnedVersion
 
 ### Requirement: A run advances against its pinned version, never the live definition
 
@@ -221,6 +223,7 @@ fall back to that flow's draft.
 - **AND** C's published version is 7
 - **WHEN** the sub-flow step executes
 - **THEN** the child run MUST be pinned to C version 7
+- @e2e exclude engine-internal pinning, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes\SubFlowNodeTest::testTheChildPinsItsOwnPublishedVersion and phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowRunVersionPinGoldenTest::testDispatchMatchesTheRecording
 
 #### Scenario: A child with only a draft refuses the call
 
@@ -229,6 +232,7 @@ fall back to that flow's draft.
 - **THEN** the step MUST fail with a reason naming the flow and its draft
   state
 - **AND** the draft MUST NOT have been executed
+- @e2e exclude sub-flow step refusal, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes\SubFlowNodeTest::testAChildWithOnlyADraftRefusesTheCall and phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowRunVersionPinGoldenTest::testDispatchMatchesTheRecording
 
 ### Requirement: Trigger matching answers which flow; the queue path answers which version
 
@@ -247,6 +251,7 @@ them. A draft's trigger nodes SHALL NOT match anything.
   version 2 that adds an object-updated trigger
 - **WHEN** an object of that schema is updated
 - **THEN** no run MUST be queued
+- @e2e exclude trigger index, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowTriggerIndexPublishedTest::testADraftsAddedTriggerIsNotIndexed and phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowLocatorTriggerCutoverTest::testAConvertedFlowDoesNotFireFromItsStaleColumns
 
 #### Scenario: Publishing swaps the trigger set atomically
 
@@ -255,6 +260,7 @@ them. A draft's trigger nodes SHALL NOT match anything.
 - **WHEN** version 2 is published
 - **THEN** writes to schema B MUST queue runs pinned to version 2
 - **AND** writes to schema A MUST NOT queue runs
+- @e2e exclude trigger index, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowTriggerIndexPublishedTest::testPublishingSwapsTheTriggerSetInOneWrite and phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowVersionPublishGoldenTest::testAFailingWriteIsRolledBackLoggedAndRethrown
 
 ### Requirement: The upgrade leaves nothing in flight unresolvable
 

@@ -369,6 +369,7 @@ and skipped, and MUST NOT fail the request.
   `x-openregister-manifest-user-fields` nor by the calculation map
 - **WHEN** the manifest is enriched
 - **THEN** that field MUST NOT appear in `runtime.user`
+- @e2e exclude manifest enrichment, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\ManifestServiceAccessGoldenTest::testExposesOnlyAllowedFields
 
 #### Scenario: A failing calculation is skipped, not fatal
 

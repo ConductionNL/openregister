@@ -111,6 +111,7 @@ For PDF, DOCX, ODT, XLSX and PPTX, title, subject, keywords, description and tex
 - **GIVEN** `anonymisation.originalRetention` `P90D` and a redacted copy published on 2026-10-01
 - **WHEN** the officer opens the custody statement of the file
 - **THEN** it names the original's path, retention `P90D` and deletion on 2026-12-30
+- @e2e exclude custody statement payload; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\OriginalCustodyTest::testPublishingSchedulesTheOriginal and phpunit:OCA\OpenRegister\Tests\Unit\Db\OriginalCustodyTest::testTheStatementNamesTheOriginalTheRetentionAndTheDate
 
 #### Scenario: an original under a legal hold is not deleted
 <!-- @e2e exclude Background job; covered by PHPUnit OriginalRetentionJobTest::testALegalHoldStopsTheDeletion through the job's run(). -->

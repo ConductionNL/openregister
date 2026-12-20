@@ -106,6 +106,54 @@ class SubFlowNodeTest extends TestCase {
 		$this->node->execute(new FlowNodeCall(items: [], config: ['flowId' => 'child'], context: []));
 	}//end testAWaitedSubRunThatDidNotCompleteRaises()
 
+	/**
+	 * Parent P (pinned to version 1) calls child C: the child run is queued
+	 * under C's own id, so the queue path pins it to C's published version (7),
+	 * and that pinned child run is the one executed.
+	 *
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#scenario-the-child-pins-its-own-published-version
+	 */
+	public function testTheChildPinsItsOwnPublishedVersion(): void {
+		$this->resolvers->method('resolveFlow')->with('child-c')->willReturn(['id' => 'child-c', 'edges' => []]);
+		$child = $this->finishedRun(FlowRun::STATUS_QUEUED);
+		$child->setFlowId('child-c');
+		$child->setFlowVersion(7);
+		$this->runs->expects($this->once())->method('queueRun')
+			->with('child-c', $this->callback(static fn (\OCA\OpenRegister\Service\Flow\FlowRunQueueOptions $o): bool => $o->trigger === 'sub-flow'))
+			->willReturn($child);
+		$this->runs->expects($this->once())->method('executePass')
+			->with($this->callback(static fn (\OCA\OpenRegister\Service\Flow\FlowRunPass $pass): bool => $pass->run === $child && $pass->run->getFlowVersion() === 7))
+			->willReturn($this->finishedRun(FlowRun::STATUS_COMPLETED, []));
+
+		$this->node->execute(new FlowNodeCall(items: [], config: ['flowId' => 'child-c'], context: ['flowId' => 'parent-p', 'flowVersion' => 1, 'flowStack' => ['parent-p']]));
+	}//end testTheChildPinsItsOwnPublishedVersion()
+
+	/**
+	 * A sub-flow step naming a never-published flow fails with the queue
+	 * path's refusal, which names the flow and that it has no published
+	 * version; the draft is never executed.
+	 *
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#scenario-a-child-with-only-a-draft-refuses-the-call
+	 */
+	public function testAChildWithOnlyADraftRefusesTheCall(): void {
+		$this->resolvers->method('resolveFlow')->willReturn(['id' => 'draft-only']);
+		$refusal = new \OCA\OpenRegister\Service\Flow\FlowLifecycleRefused(
+			reason: \OCA\OpenRegister\Service\Flow\FlowLifecycleRefused::REASON_NO_PUBLISHED_VERSION,
+			flowId: 'draft-only'
+		);
+		$this->runs->method('queueRun')->willThrowException($refusal);
+		$this->runs->expects($this->never())->method('executePass');
+
+		try {
+			$this->node->execute(new FlowNodeCall(items: [], config: ['flowId' => 'draft-only'], context: []));
+			$this->fail('a never-published child was called');
+		} catch (\OCA\OpenRegister\Service\Flow\FlowLifecycleRefused $e) {
+			$this->assertSame(\OCA\OpenRegister\Service\Flow\FlowLifecycleRefused::REASON_NO_PUBLISHED_VERSION, $e->getReason());
+			$this->assertStringContainsString('flow draft-only', $e->getMessage());
+			$this->assertStringContainsString('no published version', $e->getMessage());
+		}
+	}//end testAChildWithOnlyADraftRefusesTheCall()
+
 	public function testASubFlowStepNeedsAFlow(): void {
 		$this->expectException(UnexpectedValueException::class);
 		$this->node->validateConfig([]);

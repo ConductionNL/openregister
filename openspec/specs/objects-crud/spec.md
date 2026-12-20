@@ -825,6 +825,7 @@ only posts the batch to an OpenRegister that serves it.
 #### Scenario: the capability names the batch
 - **WHEN** a client reads the capabilities
 - **THEN** the OpenRegister platform block SHALL carry `objectReadBatch: true`
+- @e2e exclude capabilities payload, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Capabilities\PlatformCapabilityTest::testTheObjectReadBatchIsAdvertised
 
 <!-- Added by change modelling-composite-identity (archived 2026-12-05). -->
 

@@ -26,6 +26,7 @@ MUST NOT store the message or call a model.
 - **WHEN** a user in group `staff` only sends a chat message through `POST /api/chat/send`
 - **THEN** the response status is 403 and names `agent_use`
 - **AND** no model is called
+- @e2e exclude API refusal, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\ChatSpecialRightsTest::testANonHolderOfAgentUseIsRefusedWith403
 
 #### Scenario: A non-holder cannot open an MCP session as the agent
 - **WHEN** that user sends MCP `initialize` with `agent` set to the agent's uuid
