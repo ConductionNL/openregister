@@ -137,7 +137,7 @@ final class ReportMetricExpression {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
 	public function evaluate(callable $aggregate): ?float {
-		return self::value(node: $this->tree, aggregate: $aggregate);
+		return (new ReportMetricTree())->value(node: $this->tree, aggregate: $aggregate);
 	}//end evaluate()
 
 	/**
@@ -480,79 +480,4 @@ final class ReportMetricExpression {
 		return ['metric' => 'count', 'field' => null, 'filter' => [$field => $filterValue]];
 	}//end parseCountCondition()
 
-	/**
-	 * The value of a node.
-	 *
-	 * @param array<string, mixed> $node      The node.
-	 * @param callable             $aggregate The aggregation callback.
-	 *
-	 * @return float|null
-	 */
-	private static function value(array $node, callable $aggregate): ?float {
-		if (array_key_exists('number', $node) === true) {
-			return (float)$node['number'];
-		}
-
-		if (array_key_exists('metric', $node) === true) {
-			return self::aggregated(node: $node, aggregate: $aggregate);
-		}
-
-		return self::combined(node: $node, aggregate: $aggregate);
-	}//end value()
-
-	/**
-	 * The value of an aggregation node, as the aggregator answers it.
-	 *
-	 * @param array<string, mixed> $node      The aggregation node.
-	 * @param callable             $aggregate The aggregation callback.
-	 *
-	 * @return float|null The value, or null when the aggregation has none.
-	 */
-	private static function aggregated(array $node, callable $aggregate): ?float {
-		$result = $aggregate($node['metric'], $node['field'], $node['filter'], ($node['dates'] ?? []));
-		if ($result === null) {
-			return null;
-		}
-
-		return (float)$result;
-	}//end aggregated()
-
-	/**
-	 * The value of an operator node over its two operands.
-	 *
-	 * @param array<string, mixed> $node      The operator node.
-	 * @param callable             $aggregate The aggregation callback.
-	 *
-	 * @return float|null The value, or null when an operand has none or it divides by zero.
-	 */
-	private static function combined(array $node, callable $aggregate): ?float {
-		$left = self::value(node: $node['left'], aggregate: $aggregate);
-		$right = self::value(node: $node['right'], aggregate: $aggregate);
-		if ($left === null || $right === null) {
-			return null;
-		}
-
-		return match ($node['op']) {
-			'+' => $left + $right,
-			'-' => $left - $right,
-			'*' => $left * $right,
-			default => self::divide(left: $left, right: $right),
-		};
-	}//end combined()
-
-	/**
-	 * Divide, null for a division by zero.
-	 *
-	 * @param float $left  The dividend.
-	 * @param float $right The divisor.
-	 *
-	 * @return float|null
-	 */
-	private static function divide(float $left, float $right): ?float {
-		if ($right === 0.0) {
-			return null;
-		}
-
-		return $left / $right;
-	}//end divide()
 }//end class

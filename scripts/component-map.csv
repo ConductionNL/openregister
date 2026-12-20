@@ -2016,6 +2016,7 @@ Search/Service/RegisterSchemaLookup.php,48,Search,Search,Search/Service/Register
 Search/Service/RegisterSchemaPair.php,12,Search,Search,Search/Service/RegisterSchemaPair.php,0,,Search
 Search/Service/Reporting/HtmlReportWriter.php,154,Search,Search,Search/Service/Reporting/HtmlReportWriter.php,0,,Search
 Search/Service/Reporting/PdfReportWriter.php,21,Search,Search,Search/Service/Reporting/PdfReportWriter.php,0,,Search
+Search/Service/Reporting/ReportMetricTree.php,,Search,,,,,Search
 Search/Service/Reporting/ReportRenderService.php,153,Search,Search,Search/Service/Reporting/ReportRenderService.php,0,,Search
 Search/Service/Reporting/ReportPeriod.php,40,Search,Search,Search/Service/Reporting/ReportPeriod.php,0,,Search
 Search/Service/Reporting/ReportSectionRows.php,20,Search,Search,Search/Service/Reporting/ReportSectionRows.php,0,,Search
