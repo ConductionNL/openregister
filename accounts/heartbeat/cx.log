@@ -1933,7 +1933,9 @@
 2026-12-20T05:37:15Z cx-7 end app-dossiq green:no (3 Hydra reds, fixed by #10034 which the merge round skips: stale WITHDRAWN) scenarios:0 perf:0 sig:12 units (dossiq#10085)
 2026-12-20T05:33:00Z cx-2 start
 2026-12-20T05:33:30Z cx-2 end perf-filinq items 0/0 PR none (waiting on #2967 merge)
+2026-12-20T05:47:00Z cx-2 end app-planninq green:fix in #1702 (promotion #1701) scenarios:no change perf:0 sig:0
 2026-12-20T05:45:18Z cx-7 end app-hermiq green:yes scenarios:0 perf:0 sig:8 units (hermiq#2494)
 - 2026-12-20T05:45:18Z cx-7 run-end 36m reason:other: both PRs of this run (dossiq#10085, hermiq#2494) are at 3 pushes, the per-PR push budget, and every other app-* lane is leased or ran within 15 min; a new app setup would not finish before the 50-minute mark lanes:app-planninq,app-dossiq,app-hermiq
 2026-12-20T05:40:09Z cx-3 start
 2026-12-20T05:44:24Z cx-3 end coordinator pool-merge held() fix, 5 decisions, .github#1147
+2026-12-20T05:47:21Z cx-4 start
