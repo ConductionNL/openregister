@@ -1,1 +1,1 @@
-2026-12-20T20:42:15Z cc-8 handoff only: plan for PtMessages row head (sender + date right) written in accounts/app-state/portaliq.md; no push
+2026-12-20T20:57:15Z dd-6 portaliq#4800 +itemHead (PtMessages sender/moment row head) head 067e857, READY; remaining PtMessages gaps archive+compose need APIs; PtEnvironment, commonground/PtInvoices open
