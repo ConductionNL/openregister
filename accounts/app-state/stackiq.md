@@ -272,6 +272,7 @@
 
 ## 2026-12-20T21:23:07Z cb-7 (opus) stream-dedup-1220
 - feature/test-coverage: 2 @e2e excludes on catalog-ratings scenarios already covered by review-moderation.spec.ts removed: stackiq#2896 (non-draft). #2871 (dirty) still needed (15 new test files): merge of feature/test-coverage resolved locally, the duplicate afnemer/deelnemer/ownership-lookup tests kept once (base's), its unique testAFailingOrganisationResolutionFailsClosed kept; push pending a local PHPUnit run. refactoring/performance: nothing duplicated.
+- 2026-12-20T21:42:52Z cb-7: #2871 pushed and clean. Two more merges of feature/test-coverage were needed because the base moved while I worked. On the second, six test files had been written by both #2871 and freshly merged PRs under the same names (ProgressEventStream, CmdbImportMessages, CmdbImportPackCalls, ContactResultFilters, ContactVCardWriter, LegacyCatalogueRowMapper). The stronger copy of each was kept: the base's for five, the PR's ProgressEventStreamTest (13 vs 11 assertions). Every spec reference still resolves. The 23 test classes the PR touches: 172 tests green.
 - (2026-12-20T21:28:16Z rn-8 addendum 6) #2886 MERGED into feature/test-coverage (catalogue-data-quality x2).
 
 ## 2026-12-20T21:45:36Z rn-1 (sonnet)

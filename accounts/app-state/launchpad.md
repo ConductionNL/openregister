@@ -307,6 +307,9 @@
 - TRAP: IframeService sits at phpmd ExcessiveClassComplexity 49: a new private method with a branch tips it to 50 (fails). `??` chains do not count.
 - Workspace: composer-local --prefer-source ~8 min; `lizard -l php lib --csv` then filter files no open PR touches (`git fetch origin pull/<n>/head:pr<n>` + `git diff --name-only origin/main pr<n>`).
 
+## 2026-12-20T21:42:52Z cb-7 (opus) stream-dedup-1220
+- feature/refactoring: #4560 #4556 #4552 #4544 were dirty. All four carry main merged in, and feature/refactoring is 225 behind main, so TemplateService conflicted: main dropped getApplicableTemplate/bestGroupTemplate (#4559), and main's side was kept (no caller left). #4544 had also split EmbedTokenService::originRefusal and PublicStartPage::refusal, which feature/refactoring had already split differently; the base's split was kept. Its DemoSeedWidgets::tileFields split and hasExpired helper remain. feature/refactoring was merged into all four and pushed; all four are clean now. Full phpunit-stubs suite: 103 sandbox reds, the same set on base, the PR heads and the merges (no new red). Still needed, none withdrawn. test-coverage/performance: nothing duplicated.
+- NOTE: feature/refactoring needs main merged in (225 behind); until then every PR that carries main conflicts on TemplateService.
 ## 2026-12-20T21:47:19Z cb-2 (sonnet), app-launchpad goals 1, 2 probe, 4
 - Goal 1: main 2320533 green (39 success, 18 skipped); the PRs shown dirty (#4544/#4552/#4556) were stale, all mergeable clean on recheck. No conflicts.
 - Goal 2: 132 uncovered on feature/test-coverage; the remaining demo-data-showcases scenarios depend on case data from another app or on rendered visuals (Playwright stack), nothing PHPUnit-reachable found this pass.
