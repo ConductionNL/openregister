@@ -1,0 +1,58 @@
+diff --git a/lib/AppInfo/Application.php b/lib/AppInfo/Application.php
+index 3f660c1..88b08b9 100644
+--- a/lib/AppInfo/Application.php
++++ b/lib/AppInfo/Application.php
+@@ -223,6 +223,22 @@ class Application extends App implements IBootstrap {
+ 		$initialState = $container->get(IInitialState::class);
+ 		$appConfig = $container->get(IAppConfig::class);
+ 
++		$this->provideVoorzieningenRegister(initialState: $initialState, appConfig: $appConfig);
++		$this->provideAmefRegister(initialState: $initialState, appConfig: $appConfig);
++		$this->provideViewDocumentExport(initialState: $initialState, container: $container);
++	}//end boot()
++
++	/**
++	 * Provide `voorzieningen_register` for the manifest sentinel.
++	 *
++	 * @param IInitialState $initialState The initial state service.
++	 * @param IAppConfig    $appConfig    The app config.
++	 *
++	 * @return void
++	 *
++	 * @spec openspec/specs/method-decomposition/spec.md
++	 */
++	private function provideVoorzieningenRegister(IInitialState $initialState, IAppConfig $appConfig): void {
+ 		// Keys must match every distinct `@resolve:<key>` sentinel in
+ 		// src/manifest.json. Discover with:
+ 		// grep -oE '@resolve:[a-z_]+' src/manifest.json | sort -u.
+@@ -242,7 +258,19 @@ class Application extends App implements IBootstrap {
+ 		}
+ 
+ 		$initialState->provideInitialState('voorzieningen_register', $provisioned);
++	}//end provideVoorzieningenRegister()
+ 
++	/**
++	 * Provide `amef_register` for the manifest sentinel.
++	 *
++	 * @param IInitialState $initialState The initial state service.
++	 * @param IAppConfig    $appConfig    The app config.
++	 *
++	 * @return void
++	 *
++	 * @spec openspec/specs/method-decomposition/spec.md
++	 */
++	private function provideAmefRegister(IInitialState $initialState, IAppConfig $appConfig): void {
+ 		// The SECOND register this app owns. lib/Settings/softwarecatalogus_register.json
+ 		// declares two: `voorzieningen` (15 schemas) and `vng-gemma` / AMEF
+ 		// (element, model, property-definition, relation, view). A schema is only
+@@ -268,9 +296,7 @@ class Application extends App implements IBootstrap {
+ 		}
+ 
+ 		$initialState->provideInitialState('amef_register', $amefProvisioned);
+-
+-		$this->provideViewDocumentExport(initialState: $initialState, container: $container);
+-	}//end boot()
++	}//end provideAmefRegister()
+ 
+ 	/**
+ 	 * Provide `view_document_export`: whether filinq's document contract resolves.

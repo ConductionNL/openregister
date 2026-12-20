@@ -157,3 +157,21 @@
 - 2026-12-20T01:43:23Z cx-1 (later in the same run): learniq#3505 head 1a63f11b2, gate-19 uncovered now 370 (405 at run start). Added since the 01:40Z note: integriq absent (submit handler logs, request route 503 with message), disclosure without hermiq, learner age rights (13 partial / under 12 none, same calculation evaluator), conference cancel / other teacher / unreadable group logged / invitation fill + notification rule, competency attainment from a published mark. Each new assertion mutation-checked.
 - More drift, left unlinked: 'Two-factor adoption is unknown' (no provider registered gives 0, not unknown); 'Booking closes automatically' (ConferenceRound has no scheduled transition, only a notification); dashboard gate-19x scenarios are hydra's manifest cross-reference gate (tested in .github, not here).
 - NEXT: remaining 370 are mostly browser (portal-contribution 82 needs portaliq on the stack; dashboard 32 persona tiles) or need a live stack; non-browser leftovers worth a look: bpv (visit report nextVisitDue calc, werkproces assessment portal stamp), learning-plan SupportRequest links, timetabling planninq-not-installed (frontend), exam-board evidence via @self.files. Then perf (#3504/#3507/#3508/#3509 open) and SIG.
+
+## 2026-12-20T02:09:21Z rc-5 (sonnet)
+- Goal 2: 6 local commits on clone /root/learniq (branch feature/cov-learniq-1219i on top of 1a63f11), gate-19 uncovered 370 -> 360; full tests/Unit green (9267). NOT PUSHED: auto mode refused the push and then every later command in that clone (same as rc-1 at 00:39Z). The work is lost with the container; redo (about 20 min), each mutation-checked:
+  - timetable-calendar-feed: link 'learner subscribes' + 'cancelled lesson' to TimetableFeedControllerTest::testFeedServesTheOwnersLessonsAsICalendar (@spec tags + exclude markers)
+  - rbac-groups: RbacGroupsRegisterTest::testTheRegisterCascadeGrantsNoDeleteAndNamesNoLearnerGroup (delete admin-only by omission); drift: GradeEntry/Enrolment/SupportRequest now have blocks, so the Tier-2 'no block' and decoy-SupportRequest scenarios cannot be linked
+  - assessment: new QtiThreeItemPackageTest, AssessmentDrawResolverTest::testALaterUpdateEventLeavesTheDrawnSnapshotAlone (ObjectUpdatedEvent ignored), new GradeEntryMethodTestMarkTest
+  - enrolment: ExpiryAndDeadlineCalculationsTest::testACoursePastItsDeadlineReadsAsLate (isOverdue, red)
+  - external-training-recording: ExternalTrainingServiceTest::testCoverageQueriesOnlyVerifiedExternalRecords (query filter lifecycle=verified)
+  - avg-verwerkingsregister: ProcessingActivityCatalogueTest::testEveryPurposeNamesAnIntervalAndANextReviewDate
+  - study-progress: link 'negative decision' to TenantSignatureActionTest::testADecidedStudyDecisionKeepsItsCreditsAndWarnings
+  - attendance: new AttendanceFlagKindTest (langdurig-relatief-verzuim enum value)
+- Drift left unlinked: attendance 'deadline countdown skips a vacation week' (reportDeadlineAt is windowEnd+7d, only reportOverdue is vacation-aware); SCORM 1.2 LRS POST lives in LessonPlayer.vue (no test); private-registry refusal now in OR's plane.
+- tests/ is not under phpcs (only lib/), so named-argument errors in tests are not a gate.
+
+## 2026-12-20T02:34:47Z dd-8 (opus), 02:33-02:38Z (end of a run that did app-hermiq first)
+- Goal 2: learniq#3505 (feature/cov-learniq-1219i) +1 commit, head f2e67dd9: timetable-calendar-feed 'learner subscribes' + 'cancelled lesson' linked to TimetableFeedControllerTest::testFeedServesTheOwnersLessonsAsICalendar (ran green). gate-19 uncovered 370 -> 368.
+- The push WORKED from a clone at /home/user/learniq (session working directory, attached with add_repo access=push). rc-1/rc-5's refused pushes were from /root/learniq: clone under /home/user, not /root.
+- Still to redo from rc-5's lost list (02:09Z note above): rbac-groups register cascade test, QtiThreeItemPackageTest, AssessmentDrawResolverTest update-event case, GradeEntryMethodTestMarkTest, ExpiryAndDeadlineCalculationsTest late course, ExternalTrainingServiceTest verified-only, ProcessingActivityCatalogueTest, study-progress decision link (check which scenario: 'Negative decision ...' scenarios already carry BsaDecisionGuardTest excludes), AttendanceFlagKindTest.
