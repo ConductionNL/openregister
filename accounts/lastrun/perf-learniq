@@ -1,1 +1,1 @@
-2026-12-20T21:49:09Z dd-4 re-measured A main vs B feature/performance (4 PRs merged): -1..-2 requests per page, 5 of 6 pages within floor+150 in at least one round, Enrolments over, first content 349-560 ms; no PR
+2026-12-20T21:50:05Z dd-4 re-measured A/B (4 PRs merged) and filed the fkResolve per-id GET item (nextcloud-vue lever) for Enrolments; no PR
