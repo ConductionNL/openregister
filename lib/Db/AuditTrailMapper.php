@@ -1868,8 +1868,6 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 *
 	 * @return void
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext is the request-scoped frame a system operation opens.
-	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function stampActorAndObject(AuditTrail $auditTrail, ObjectEntity $objectEntity): void {

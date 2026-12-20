@@ -69,8 +69,6 @@ final class NamedUserScope implements NamedUserScopeInterface {
 	 *
 	 * @return mixed Whatever the callable returns.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext::suspend is the static scope helper.
-	 *
 	 * @spec openspec/specs/delegated-identity/spec.md
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */

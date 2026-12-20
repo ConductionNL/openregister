@@ -758,8 +758,6 @@ class HandoffService implements HandoffServiceInterface {
 	 * @param HandoffQueueEntry $entry The parked entry.
 	 *
 	 * @return string `skipped` (still no provider, or inside a system-operation scope), `drained` or `failed`.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext::isActive is a process-scoped flag with no instance to inject.
 	 */
 	private function drainOutcome(HandoffQueueEntry $entry): string {
 		// Inside a system-operation scope every permission check passes, so the

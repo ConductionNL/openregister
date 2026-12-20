@@ -234,8 +234,6 @@ class OrganisationFromProperty {
 	 * @param string $organisation The organisation uuid.
 	 *
 	 * @return bool True when the caller may.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext is an ambient scope flag.
 	 */
 	private function mayActFor(string $organisation): bool {
 		if ($this->isTrustedSystemCaller() === true || $this->callerIsAdmin() === true) {
@@ -257,8 +255,6 @@ class OrganisationFromProperty {
 	 * (occ, cron). The same rule as MagicRbacHandler::isTrustedSystemCaller().
 	 *
 	 * @return bool True for a trusted system caller.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext is an ambient scope flag.
 	 */
 	private function isTrustedSystemCaller(): bool {
 		if ($this->systemOperationContext->isActive() === true) {

@@ -2276,8 +2276,6 @@ class ValidateObject implements ValidateObjectInterface {
 	 * @throws CustomValidationException
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext::run is the process-wide system-operation scope
 	 */
 	private function validateUniqueFields(array $object, Schema $schema): void {
 		$uniqueFields = ($schema->getConfiguration()['unique'] ?? null);

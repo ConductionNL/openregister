@@ -523,9 +523,6 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Force flag to override version checks
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-6
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext is a request-wide elevation depth, enterable only from code, shared by
-	 * design.
 	 */
 	#[\Override]
 	public function importFromApp(string $appId, array $data, string $version, bool $force = false): array {
@@ -577,8 +574,6 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 * @param string $appId The app id the imports ran under.
 	 *
 	 * @return array{appId: string, jobs: array<int, array<string, mixed>>, softDeleted: int, errors: array<int, array<string, string>>}
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext::run is the static scoped-elevation helper importFromApp() uses.
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-app-must-be-able-to-remove-the-objects-its-recorded-imports-created
 	 */

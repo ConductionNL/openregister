@@ -51,7 +51,7 @@ use OCA\OpenRegister\Support\OrderParameter;
 /**
  * The request's reveal grants, and the pure rules of explicit reveal.
  *
- * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext::isActive() is the process-wide system flag.
+ * @SuppressWarnings(PHPMD.StaticAccess) ExplicitRevealRules holds the pure, stateless rules of explicit reveal.
  *
  * @spec openspec/specs/row-field-level-security/spec.md
  */

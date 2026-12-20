@@ -12444,9 +12444,6 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 *
 	 * @return bool True when the caller is a system operation and events are withheld.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext is an explicit
-	 *   ambient-context marker; a static read is the whole point of it.
-	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function suppressLifecycleEvents(): bool {

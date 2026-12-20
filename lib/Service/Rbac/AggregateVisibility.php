@@ -47,7 +47,7 @@ use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
  * two answers to one question, they would drift, and the wider one would be the
  * one that discloses.
  *
- * @SuppressWarnings(PHPMD.StaticAccess) ExplicitReveal's rules and SystemOperationContext are process-wide.
+ * @SuppressWarnings(PHPMD.StaticAccess) ExplicitReveal's rules are pure and stateless.
  *
  * @spec openspec/specs/rbac-scopes/spec.md
  */

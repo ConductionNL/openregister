@@ -48,9 +48,7 @@ use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
  *
  * @psalm-suppress UnusedClass Instantiated by the NC repair framework (appinfo/info.xml).
  *
- * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext::run() is a static
- *   trusted-scope holder (see the class docblock) — the repair step's fixture seed
- *   must run inside it because repair steps execute without a user session.
+ * @SuppressWarnings(PHPMD.StaticAccess) DescriptorVersion and the descriptor config ids are stateless value helpers.
  *
  * @spec openspec/specs/skos-concept-registers/spec.md
  */

@@ -968,8 +968,6 @@ class ObjectOwnershipService implements ObjectOwnershipServiceInterface {
 	 * @throws NotAuthorizedException When they do not.
 	 *
 	 * @return void
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext::isActive is the static scope check every system guard reads.
 	 */
 	private function requireAdmin(): void {
 		// A trusted system operation (an install, a repair, an example set's

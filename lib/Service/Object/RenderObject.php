@@ -872,9 +872,6 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-nested-writeonly-paths-must-never-be-returned-on-any-read
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A published signature callers pass by name; splitting it breaks consumers.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext is a request-wide elevation depth, enterable only from code, shared by
-	 * design.
 	 */
 	#[\Override]
 	public function redactWriteOnlyFromRows(array &$rows, bool $_rbac = true): void {
@@ -2868,9 +2865,6 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 * @return ObjectEntity[] The readable objects.
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext is a request-wide elevation depth, enterable only from code, shared by
-	 * design.
 	 */
 	private function readableExtendTargets(array $objects): array {
 		if ($this->runtime->container === null || $this->extendReads()->checked() === false || $this->systemOperationContext->isActive() === true) {
@@ -3187,8 +3181,6 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 *
 	 * @return array
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess)        SystemOperationContext is a static execution-context holder by design
-	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private function stripUnreadableProperties(RenderRun $run): array {
@@ -3219,7 +3211,6 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 * @return bool
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The rbac flag gates the authorization strip
-	 * @SuppressWarnings(PHPMD.StaticAccess)        SystemOperationContext is a static execution-context holder by design
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
