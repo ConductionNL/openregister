@@ -62,3 +62,4 @@
 - 2026-12-19T19:42:50Z HALTED cov-pw-n3 (13 Dec halt, no WORKER=); no leases held
 - 2026-12-19T20:43:07Z HALTED cov-pw-n3 (13 Dec halt, no WORKER=); no leases held, nothing unpushed
 - 2026-12-19T21:43:03Z HALTED cov-pw-n3 (13 Dec halt, no WORKER=); no leases held, nothing unpushed
+- 2026-12-20T00:43:02Z HALTED cov-pw-n3 (13 Dec halt, no WORKER=); no leases held, nothing unpushed
