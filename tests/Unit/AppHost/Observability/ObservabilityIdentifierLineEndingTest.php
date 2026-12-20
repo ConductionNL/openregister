@@ -20,11 +20,10 @@ namespace OCA\OpenRegister\Tests\Unit\AppHost\Observability;
 use OCA\OpenRegister\AppHost\Observability\HealthCheckDescriptor;
 use OCA\OpenRegister\AppHost\Observability\MetricDescriptor;
 use OCA\OpenRegister\AppHost\Observability\ObservabilityValidationException;
-use OCA\OpenRegister\AppHost\Observability\Source\TableMetricSource;
+use OCA\OpenRegister\AppHost\Observability\Source\TableCountQuery;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 
 class ObservabilityIdentifierLineEndingTest extends TestCase {
@@ -79,8 +78,8 @@ class ObservabilityIdentifierLineEndingTest extends TestCase {
 	}//end testAnAppIdWithALineEndingIsRefused()
 
 	public function testATableColumnWithALineEndingIsRefused(): void {
-		$source = new TableMetricSource($this->createMock(IDBConnection::class), $this->createMock(LoggerInterface::class));
-		$assert = new ReflectionMethod(TableMetricSource::class, 'assertColumn');
+		$source = new TableCountQuery(db: $this->createMock(IDBConnection::class));
+		$assert = new ReflectionMethod(TableCountQuery::class, 'assertColumn');
 		$assert->invoke($source, 'status');
 
 		$this->expectException(ObservabilityValidationException::class);
