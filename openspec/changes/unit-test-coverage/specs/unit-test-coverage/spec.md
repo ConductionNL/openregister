@@ -364,6 +364,7 @@ Custom exception classes (`ValidationException`, `LockedException`, `NotAuthoriz
 - **GIVEN** an `ObjectCreatedEvent` to format
 - **WHEN** `CloudEventFormatter::format()` is called
 - **THEN** the output SHALL contain `specversion`, `type`, `source`, `id`, `time`, and `data` fields per the CloudEvents 1.0 spec
+- @e2e exclude {a payload shape with no screen of its own; asserted by phpunit:Notifications\Service\Webhook\CloudEventFormatterTest::testFormatAsCloudEventDefaultSource (specversion 1.0, type, source, a v4 uuid id, time and data are present)}
 
 ### Requirement: Test Import and Export Service Handlers
 
