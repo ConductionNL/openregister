@@ -1273,6 +1273,7 @@ that file to the chosen object through the same pipeline as the Files action.
 - **GIVEN** a Talk conversation with three messages and a user who may write to schema `case`
 - **WHEN** they run "Save chat to object" and pick a case
 - **THEN** a text file holding the three messages with their authors and times appears on the case's files leaf
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Files\Service\Integration\TalkChatExporterTest::testThreeMessagesBecomeThreeLinesOldestFirst and phpunit:OCA\OpenRegister\Tests\Unit\Files\Service\Integration\TalkChatExporterTest::testTheRouteAttachesTheTranscript
 
 ### Requirement: A reader can browse an object's folder without a share that outlives the read rule
 
