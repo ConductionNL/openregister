@@ -325,6 +325,7 @@ filtered by register or schema.
 - **THEN** the response MUST be `{registers: [...]}` where each register carries its `schemas[]` and a `stats` block (objects / logs / files / webhookLogs totals and sizes)
 - **AND** pagination and routing params (`id`, `_route`, `limit`, `offset`, `page`) MUST be stripped before the service call
 - **AND** on failure the response MUST be `{error: <message>}` with HTTP status 500
+- @e2e exclude an HTTP route with no screen of its own; asserted by phpunit:Search\Controller\DashboardControllerTest::testIndexSuccess (the answer is `{registers}`), Search\Service\DashboardServiceTest::testGetRegistersWithSchemasReturnsStructuredData (each register carries its schemas and a stats block), Search\Controller\DashboardControllerTest::testIndexPassesOnlyTheScopeAndNotThePagingParameters (id, _route, limit, offset and page never reach the service) and Search\Controller\DashboardControllerTest::testIndexException (500 with `{error}`)
 
 ### Requirement: The dashboard MUST expose an on-demand size-calculation trigger
 

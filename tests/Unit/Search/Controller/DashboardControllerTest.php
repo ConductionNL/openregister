@@ -240,6 +240,7 @@ class DashboardControllerTest extends TestCase {
 		$result = $this->controller->index();
 
 		$this->assertEquals(500, $result->getStatus());
+		$this->assertSame(['error' => 'Error'], $result->getData());
 	}
 
 	public function testCalculateSuccess(): void {
