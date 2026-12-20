@@ -112,6 +112,8 @@ final class RepeatingGroupValidatorTest extends TestCase {
 	 * The maximum is enforced, and the refusal names it.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-a-repeating-group-is-a-declared-property-kind-req-rgc-001
 	 */
 	public function testTheMaximumIsEnforced(): void {
 		$violations = (new RepeatingGroupValidator())->validate(

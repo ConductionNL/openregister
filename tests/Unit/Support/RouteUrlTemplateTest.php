@@ -83,6 +83,9 @@ class RouteUrlTemplateTest extends TestCase {
 		$this->assertMatchesRegularExpression('/^\d+$/', (string)$this->asked[0]['id']);
 	}
 
+	/**
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-save-builds-the-objects-uri-without-loading-the-route-table
+	 */
 	public function testAValueTheRouterWouldEncodeIsGeneratedByTheRouter(): void {
 		$params = ['register' => 'my register', 'schema' => 44, 'id' => 'a/b'];
 

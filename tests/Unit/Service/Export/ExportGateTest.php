@@ -157,6 +157,7 @@ final class ExportGateTest extends TestCase {
 		$this->assertCount(1, $this->recorded);
 		$this->assertSame('tmlo-batch', $this->recorded[0]['profile']);
 		$this->assertSame('export-right-missing', $this->recorded[0]['rule']);
+		$this->assertSame('This principal holds read but not the export right.', $this->recorded[0]['reason']);
 		$this->assertSame(3, $this->recorded[0]['register']);
 		$this->assertNull($this->recorded[0]['actorId'], 'The gate records the session user, never a stand-in principal.');
 		$this->assertSame(7, $this->recorded[0]['schema']);

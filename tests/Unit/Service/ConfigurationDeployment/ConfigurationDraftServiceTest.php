@@ -138,6 +138,9 @@ final class ConfigurationDraftServiceTest extends TestCase {
 		return [$service, $store, $draftMapper];
 	}//end service()
 
+	/**
+	 * @spec openspec/specs/configuration-deployment/spec.md#requirement-a-configuration-change-is-a-draft-until-it-is-deployed-req-cad-001
+	 */
 	public function testAnEditDoesNotTakeEffectYet(): void {
 		[$service, $store] = $this->service($this->set());
 		// The whole of REQ-CAD-001's first scenario: drafting writes no live
@@ -275,6 +278,9 @@ final class ConfigurationDraftServiceTest extends TestCase {
 		$this->assertTrue($service->draftRemoval(new ConfigurationDraftTarget('set-1', new ConfigurationAddress(ConfigurationLayer::INSTANCE, null, 'rbac')))->getRemoves());
 	}//end testAValueIsShapeCheckedButARemovalIsNot()
 
+	/**
+	 * @spec openspec/specs/configuration-deployment/spec.md#requirement-a-configuration-change-is-a-draft-until-it-is-deployed-req-cad-001
+	 */
 	public function testFourEyesAreRequired(): void {
 		$draft = new ConfigurationDraft();
 		$draft->setUuid('draft-1');

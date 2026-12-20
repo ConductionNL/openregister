@@ -12,6 +12,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
 use DateTime;
 use OCA\OpenRegister\Service\Flow\Timer\FlowTimerAct;
 use OCA\OpenRegister\Db\Task;
+use OCA\OpenRegister\Service\Flow\FlowExpression;
+use OCA\OpenRegister\Service\Flow\FlowExpressionDataOptions;
 use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\FlowNodeResumeState;
@@ -151,6 +153,8 @@ class UserTaskNodeTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/flow-business-timers/specs/flow-business-timers/spec.md#requirement-a-business-timer-is-durable-subject-bound-and-cancelled-by-completion
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-user-task-arms-its-own-deadline
 	 */
 	public function testADeclaredSlaArmsATimerBoundToTheTask(): void {
 		$state = new FlowResumeState();
@@ -244,6 +248,8 @@ class UserTaskNodeTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/flow-business-timers/specs/flow-business-timers/spec.md
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-user-task-arms-its-own-deadline
 	 */
 	public function testANodeWithoutAnSlaArmsNothing(): void {
 		$state = new FlowResumeState();
@@ -369,6 +375,8 @@ class UserTaskNodeTest extends TestCase {
 
 	/**
 	 * A claim moves the task to active with an assignee. It is not an answer.
+	 *
+	 * @spec openspec/specs/flow-user-task-node/spec.md#requirement-the-run-continues-on-task-terminality-never-on-a-nudge
 	 */
 	public function testAClaimIsNotACompletion(): void {
 		$state = new FlowResumeState();
@@ -497,6 +505,12 @@ class UserTaskNodeTest extends TestCase {
 		$this->assertArrayHasKey('answers', $bag, 'the form answers must leave the node');
 		$this->assertSame('binnen mandaat', $bag['answers']['reason']);
 		$this->assertSame(250, $bag['answers']['amount']);
+
+		// A Switch downstream routes on the answer: its exit condition reads
+		// `json.task.answers.reason` off the item this node emitted.
+		$document = FlowExpression::documentFor($out[0], new FlowExpressionDataOptions(0, 1, []));
+		$this->assertTrue(FlowExpression::isTrue(['==' => [['var' => 'json.task.answers.reason'], 'binnen mandaat']], $document));
+		$this->assertFalse(FlowExpression::isTrue(['==' => [['var' => 'json.task.answers.reason'], 'buiten mandaat']], $document));
 	}//end testWhatThePerformerFilledInReachesTheFollowingStep()
 
 	/**
@@ -622,6 +636,8 @@ class UserTaskNodeTest extends TestCase {
 	/**
 	 * By default a rejection continues, marked as rejected, so the author
 	 * routes on it. The run is not failed.
+	 *
+	 * @spec openspec/specs/flow-user-task-node/spec.md#requirement-a-rejecting-outcome-is-a-branch-not-a-failure
 	 */
 	public function testARejectionCarriesOnByDefault(): void {
 		$state = new FlowResumeState();
@@ -639,6 +655,8 @@ class UserTaskNodeTest extends TestCase {
 
 	/**
 	 * Opting in turns a rejection into a deliberate stop naming the reason.
+	 *
+	 * @spec openspec/specs/flow-user-task-node/spec.md#requirement-a-rejecting-outcome-is-a-branch-not-a-failure
 	 */
 	public function testAFlowThatOptsInStopsOnARejection(): void {
 		$state = new FlowResumeState();

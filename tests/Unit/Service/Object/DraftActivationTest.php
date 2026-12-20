@@ -335,6 +335,8 @@ class DraftActivationTest extends TestCase {
 
 	/**
 	 * Spec scenario: the owner makes a complete draft definitive.
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
 	 */
 	public function testTheOwnerMakesACompleteDraftDefinitive(): void {
 		$this->store(uuid: 'd1', owner: 'agent', status: 'draft', data: ['id' => 'd1', 'subject' => 'Bin not collected', 'channel' => 'phone']);
@@ -423,6 +425,8 @@ class DraftActivationTest extends TestCase {
 
 	/**
 	 * Spec scenario: an incomplete draft is refused with one finding per property, and stays a draft.
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
 	 */
 	public function testAnIncompleteDraftIsRefusedPerField(): void {
 		$draft = $this->store(uuid: 'd1', owner: 'agent', status: 'draft', data: ['contactedAt' => '2026-10-12T15:00:00+02:00']);
@@ -593,6 +597,8 @@ class DraftActivationTest extends TestCase {
 
 	/**
 	 * Decision 195: a scope-value owner activates its own draft; there is no user for RBAC to judge.
+	 *
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
 	 */
 	public function testAScopeValueOwnerActivatesItsOwnDraft(): void {
 		$this->store(uuid: 'p1', owner: 'portal:subject-1', status: 'draft', data: ['subject' => 'A', 'channel' => 'counter']);

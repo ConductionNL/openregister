@@ -28,6 +28,7 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Exception\ReferentialIntegrityException;
 use OCA\OpenRegister\Kernel\Contracts\Core\CascadeRetentionCheckInterface;
 use OCA\OpenRegister\Service\Object\IntegrityCascadeControls;
 use OCA\OpenRegister\Service\Object\IntegrityRelationIndex;
@@ -239,6 +240,8 @@ class ReferentialIntegrityKeyReferenceTest extends TestCase {
 	/**
 	 * A row cited by its code may not be deleted; the citing row is named.
 	 *
+	 * @spec openspec/specs/referential-integrity/spec.md#scenario-a-cited-code-refuses-the-delete
+	 *
 	 * @return void
 	 */
 	public function testCitedByKeyIsRestricted(): void {
@@ -252,6 +255,11 @@ class ReferentialIntegrityKeyReferenceTest extends TestCase {
 		self::assertSame('note-1', $analysis->blockers[0]['objectUuid']);
 		self::assertSame('RESTRICT', $analysis->blockers[0]['action']);
 		self::assertSame(['A1'], $params, 'the citing table must be searched for the CODE, not the uuid');
+
+		// The refusal the delete raises from this analysis is DELETION_BLOCKED naming the note.
+		$body = (new ReferentialIntegrityException($analysis))->toResponseBody();
+		self::assertSame('DELETION_BLOCKED', $body['error']);
+		self::assertSame('note-1', $body['blockers'][0]['objectUuid']);
 	}//end testCitedByKeyIsRestricted()
 
 	/**

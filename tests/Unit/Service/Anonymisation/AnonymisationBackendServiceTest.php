@@ -242,6 +242,24 @@ class AnonymisationBackendServiceTest extends TestCase {
 		$this->assertSame(ProbeResult::ERROR_EXAPP_DISABLED, $probe->error);
 	}
 
+	/**
+	 * TEST CONNECTION FOR `regex` IS A TRIVIAL SUCCESS: the in-process method
+	 * is reachable at once, with no error, zero latency and a probe time.
+	 *
+	 * @return void
+	 * @spec openspec/specs/anonymiser-backend-selection/spec.md#scenario-test-connection-for-regex-is-a-trivial-success
+	 */
+	public function testTestConnectionForRegexIsATrivialSuccess(): void {
+		$this->withSettings();
+
+		$probe = $this->makeService()->testConnection(BackendState::METHOD_REGEX);
+
+		$this->assertTrue($probe->reachable);
+		$this->assertNull($probe->error);
+		$this->assertSame(0, $probe->latencyMs);
+		$this->assertNotSame('', $probe->probedAt);
+	}//end testTestConnectionForRegexIsATrivialSuccess()
+
 	public function testDetectionAppApiMissing(): void {
 		$this->withSettings();
 		$this->appManager->method('isEnabledForUser')->willReturnMap([

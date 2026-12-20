@@ -23,6 +23,7 @@ invalid language tag, with a 400 that names the property and the key.
 - **GIVEN** an administrator saving `x-error-messages` with the key `colour`
 - **WHEN** the schema is saved
 - **THEN** the response is 400 and names `postcode` and `colour`
+- @e2e exclude covered by tests/Unit/Service/Schemas/ErrorMessagesDeclarationTest.php::testAnUnsupportedKeywordIsRefused (phpunit)
 
 ### Requirement: A failed rule returns the declared message in the request language
 
@@ -43,6 +44,7 @@ is declared. Each error entry MUST keep its `keyword` and `property`.
 - **GIVEN** the property `omschrijving` with `minLength` 10 and no declared message
 - **WHEN** a client saves a melding with a three-letter omschrijving
 - **THEN** the 422 carries the generated message for `minLength`, unchanged from before this change
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Object\ValidateObjectCustomMessageTest::testAPropertyWithoutAMessageKeepsTheGeneratedOne
 
 ### Requirement: Placeholders are substituted as plain text
 
@@ -55,3 +57,4 @@ interpret anything else in the message.
 - **GIVEN** a `maxLength` message "{value} is te lang"
 - **WHEN** a client submits `<b>` followed by 300 characters
 - **THEN** the message carries the first 100 characters of the value as text, including the literal `<b>`
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Object\ValidateObjectCustomMessageTest::testPlaceholdersAreSubstitutedAsPlainText

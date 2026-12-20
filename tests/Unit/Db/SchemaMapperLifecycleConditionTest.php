@@ -137,6 +137,33 @@ class SchemaMapperLifecycleConditionTest extends TestCase {
 	}//end testAScalarConditionRefusesTheSave()
 
 	/**
+	 * The action-envelope string dialect on a TRANSITION is refused naming the
+	 * transition and pointing at the rule-object form, while the same string on
+	 * an `actions[]` entry keeps saving.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md#scenario-an-action-dialect-condition-string-on-a-transition-is-refused
+	 *
+	 * @return void
+	 */
+	public function testAnActionDialectStringOnATransitionIsRefusedButStaysValidOnAnAction(): void {
+		$dialect = "@self.settlementMode == 'reimbursable'";
+
+		try {
+			$this->validate($this->lifecycle(['condition' => $dialect]));
+			$this->fail('A transition condition in the action string dialect must refuse the save.');
+		} catch (Exception $e) {
+			$this->assertStringContainsString('lifecycle-condition-malformed', $e->getMessage());
+			$this->assertStringContainsString('Transition "beslissen"', $e->getMessage(), 'the refusal names the transition');
+			$this->assertStringContainsString('rule object', $e->getMessage(), 'the refusal points at the rule-object form');
+			$this->assertStringContainsString('JSONLogic', $e->getMessage());
+		}
+
+		// The same string one level deeper, on an action, is that action's own dialect.
+		$this->validate($this->lifecycle(['actions' => [['action' => 'notify', 'condition' => $dialect]]]));
+		$this->addToAssertionCount(1);
+	}//end testAnActionDialectStringOnATransitionIsRefusedButStaysValidOnAnAction()
+
+	/**
 	 * @return void
 	 */
 	public function testAnUnevaluableConditionRefusesTheSave(): void {

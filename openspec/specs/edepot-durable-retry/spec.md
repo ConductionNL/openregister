@@ -23,12 +23,14 @@ synchronously in the request and never return a success shape without having enq
 
 - **WHEN** an archivist initiates a transfer for an approved list
 - **THEN** `TransferExecutionJob` is enqueued for that list and the response reflects the real queued state
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\TransferControllerTest::testCreateDispatchesApprovedTransfer
 
 #### Scenario: Non-approved lists are refused
 
 
 - **WHEN** initiation is requested for a list that is not in `approved` status
 - **THEN** the request is rejected with a client error and no job is enqueued
+- @e2e exclude {an API refusal with no screen of its own; asserted by phpunit:Controller\TransferControllerTest::testCreateRefusesNonApprovedList (a list in review answers 409 and no job is added)}
 
 ### Requirement: Failed transfers retry durably with long-horizon backoff
 OpenRegister SHALL replace the in-flow `sleep()` retry chain (30 s/120 s/480 s inside one process
@@ -48,12 +50,14 @@ partial success.
 - **WHEN** a transport attempt fails
 - **THEN** the attempt is recorded append-only and a new execution is scheduled after the backoff interval
 - **AND** no worker process sleeps through the backoff window
+- @e2e exclude {a background job with no screen of its own; asserted by phpunit:Service\Edepot\TransferAttemptTest::testAnAttemptIsAppendedAndEarlierAttemptsAreKept (the failed attempt is appended, earlier ones kept) and phpunit:BackgroundJob\TransferExecutionJobTest::testFailedAttemptReenqueues (the next attempt is scheduled with scheduleAfter at now plus a positive backoff, no sleep)}
 
 #### Scenario: Backoff grows to the cap
 
 
 - **WHEN** consecutive attempts keep failing
 - **THEN** the interval between attempts grows exponentially from ~1 minute and never exceeds ~8 hours
+- @e2e exclude {a scheduling formula with no screen of its own; asserted by phpunit:BackgroundJob\TransferExecutionJobTest::testBackoffFormula (60, 120, 240 s within 10 percent jitter; attempt 30 saturates at the 8 h cap)}
 
 #### Scenario: Exhaustion escalates to archivists
 
@@ -61,11 +65,13 @@ partial success.
 
 - **WHEN** the configured attempt limit is exhausted
 - **THEN** the transfer enters the failed state, archivists are notified via the existing notification path, and no further automatic attempts occur
+- @e2e exclude {a background job with no screen of its own; asserted by phpunit:BackgroundJob\TransferExecutionJobTest::testAttemptCapEscalates (at the cap the list is saved failed, the archivists are notified once and nothing is rescheduled)}
 
 #### Scenario: Partial success is not re-sent
 
 
 - **WHEN** a multi-package transfer succeeded for some objects and failed for others
 - **THEN** the retry covers only the unconfirmed objects; confirmed objects keep their transferred status and are not re-ingested
+- @e2e exclude {a background transfer with no screen of its own; asserted by phpunit:Service\Edepot\EdepotTransferServiceGoldenTest::testAnAlreadyTransferredObjectIsNeverResent (attempt 2 packages and sends only the unconfirmed object; the already transferred one is never rebuilt, sent or updated, golden already-transferred)}
 
 @e2e An archivist approves a transfer list against an unreachable e-Depot endpoint, sees the transfer's attempt history grow with scheduled future retries instead of an immediate hard failure, restores the endpoint before exhaustion and sees the next attempt complete — then repeats with the endpoint left down and receives the archivist escalation notification once attempts exhaust.

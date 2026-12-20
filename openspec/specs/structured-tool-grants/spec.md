@@ -88,6 +88,7 @@ a constraint widens a grant from one flow to every flow.
 - **WHEN** the grant is stored and read back
 - **THEN** the tool id read back is `hermiq.listFiles`
 - **AND** it is not `hermiq.file.list`
+- @e2e exclude storage codec with no screen of its own; asserted by phpunit:Service\Capability\ToolGrantCodecTest::testEveryShapeRoundTrips
 
 #### Scenario: the written shape is the one the schema declares
 
@@ -102,6 +103,7 @@ a constraint widens a grant from one flow to every flow.
 - **WHEN** the grants are stored and read back
 - **THEN** both entries are present under that action, each with its own constraint
 - **AND** neither constraint has been dropped or merged into the other
+- @e2e exclude covered by tests/Unit/Service/Capability/ToolGrantSetTest.php::testTwoConstrainedGrantsForOneToolBothSurvive (phpunit)
 
 ### Requirement: The legacy string shape is still accepted, and is not silently rewritten
 
@@ -119,6 +121,7 @@ because regrouping by app reorders the grants and `baseToolIds()` promises order
 - **WHEN** the agent's grants are resolved
 - **THEN** both tools resolve exactly as before the structured shape existed
 - **AND** the stored value is not rewritten as a side effect of reading it
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Capability\ToolGrantSetTest::testLegacyStringListLoadsUnchanged
 
 #### Scenario: a structured map with a numeric key is not mistaken for a list
 
@@ -126,6 +129,7 @@ because regrouping by app reorders the grants and `baseToolIds()` promises order
 - **WHEN** the shape is detected
 - **THEN** it is read as the structured shape
 - **AND** the agent does not lose every one of its tools
+- @e2e exclude covered by tests/Unit/Service/Capability/ToolGrantSetTest.php::testAStructuredMapWithANumericKeyIsNotMistakenForAList (phpunit)
 
 ### Requirement: The legacy grant grammar lives in exactly one place
 

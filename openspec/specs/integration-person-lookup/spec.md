@@ -55,6 +55,7 @@ their body-only contract.
   `meta.correlationId` equals the upstream `X-Correlation-ID`, `meta.durationMs`
   is the round-trip duration in milliseconds, and `meta.status` is the upstream
   HTTP status
+- @e2e exclude an HTTP contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Integration\Providers\BrpPersonProviderTest::testLookupSurfacesAuditMetadataFromUpstreamResponse and phpunit:OCA\OpenRegister\Tests\Unit\Controller\PersonLookupControllerTest::testBrpPersonRelaysTheProviderEnvelopeIncludingAuditMeta
 
 #### Scenario: BSN never appears in the audit metadata
 
@@ -62,12 +63,14 @@ their body-only contract.
 - **WHEN** the `meta` object is serialised
 - **THEN** it contains only `correlationId`, `durationMs`, and `status` — and
   never the BSN or any response body field
+- @e2e exclude the shape of the audit meta, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Integration\Providers\BrpPersonProviderTest::testLookupSurfacesAuditMetadataFromUpstreamResponse
 
 #### Scenario: correlation header is matched case-insensitively
 
 - **GIVEN** an upstream that returns the header as `x-correlation-id` (lower case)
 - **WHEN** the lookup completes
 - **THEN** `meta.correlationId` is populated from that header
+- @e2e exclude the audit meta of an upstream call, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Integration\ConnectorResponseReaderBehaviourTest::testMetaReadsDurationCorrelationAndHeadersFromTheLog and phpunit:OCA\OpenRegister\Tests\Unit\Service\Integration\Providers\BrpPersonProviderTest::testLookupSurfacesAuditMetadataFromUpstreamResponse
 
 #### Scenario: degraded path is unchanged and carries no meta
 
@@ -77,6 +80,7 @@ their body-only contract.
 - **THEN** the response is `503 { error, details: { cause } }` with a cause of
   `openconnector-down` or `openconnector-source-missing`, no fatal/500, and the
   provider returns `{ unavailable, cause, results: [], total: 0 }`
+- @e2e exclude an HTTP contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Integration\Providers\BrpPersonProviderTest::testLookupDegradesOnSourceMissing and phpunit:OCA\OpenRegister\Tests\Unit\Controller\PersonLookupControllerTest::testBrpPersonRelaysADegradedProviderAs503WithCause
 
 ### Requirement: BRP HaalCentraal Person Lookup
 
@@ -119,6 +123,7 @@ that both transports are configured on the OpenConnector source.
 - WHEN a client calls `GET /api/integrations/brp/person?bsn=999993653`
 - THEN the response is `200 { results, total }` carrying the raw HaalCentraal
   person object for that BSN
+- @e2e exclude an HTTP contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\PersonLookupControllerTest::testBrpPersonRelaysTheProviderEnvelopeIncludingAuditMeta and phpunit:OCA\OpenRegister\Tests\Unit\Service\Integration\Providers\BrpPersonProviderTest::testLookupByBsnPostsRaadpleegBodyAndUnwrapsPersonen
 
 #### Scenario: BRP lookup forwards a RaadpleegMetBurgerservicenummer body
 
@@ -127,6 +132,7 @@ that both transports are configured on the OpenConnector source.
 - THEN it routes a POST to `personen` whose body has
   `type='RaadpleegMetBurgerservicenummer'`, the BSN in
   `burgerservicenummer[0]`, and a non-empty `fields` list
+- @e2e exclude the upstream request, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Integration\Providers\BrpPersonProviderTest::testLookupByBsnPostsRaadpleegBodyAndUnwrapsPersonen
 
 #### Scenario: BRP lookup degrades when the source is missing
 
@@ -134,6 +140,7 @@ that both transports are configured on the OpenConnector source.
 - WHEN a client calls `GET /api/integrations/brp/person?bsn=999993653`
 - THEN the response is `503 { error, details: { cause } }` with cause
   `openconnector-source-missing` (or `openconnector-down`), and no fatal is raised
+- @e2e exclude an HTTP contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Integration\Providers\BrpPersonProviderTest::testLookupDegradesOnSourceMissing and phpunit:OCA\OpenRegister\Tests\Unit\Controller\PersonLookupControllerTest::testBrpPersonRelaysADegradedProviderAs503WithCause
 
 #### Scenario: BRP lookup degrades when HaalCentraal is unreachable
 
@@ -142,6 +149,7 @@ that both transports are configured on the OpenConnector source.
 - WHEN a client calls `GET /api/integrations/brp/person?bsn=999993653`
 - THEN the response is `503 { error, details: { cause } }` with cause
   `upstream-service-down` (or `provider-auth`), and no fatal is raised
+- @e2e exclude an HTTP contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Integration\Providers\BrpPersonProviderTest::testLookupDegradesOnUpstreamDown and phpunit:OCA\OpenRegister\Tests\Unit\Controller\PersonLookupControllerTest::testBrpPersonRelaysADegradedProviderAs503WithCause
 
 #### Scenario: BRP lookup never logs the BSN
 
@@ -173,6 +181,7 @@ The answer SHALL never hold a name, a BSN, a person object or the address object
 - GIVEN the source carries no `configuration.residentCount`, or a value other than `true`
 - WHEN the count is asked
 - THEN the answer is `{ unavailable: true, cause: 'resident-count-not-enabled' }` and the registry is not called
+- @e2e exclude a provider answer with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Integration\Providers\BrpPersonProviderResidentCountTest::testWithoutTheSettingTheRegistryIsNotAsked
 
 #### Scenario: no number and no address in the answer or the log
 
@@ -180,6 +189,7 @@ The answer SHALL never hold a name, a BSN, a person object or the address object
 - WHEN the provider answers and logs
 - THEN the answer holds only `total` and `meta`, or `unavailable` and `cause`
 - AND no log line holds the address object id or a burgerservicenummer
+- @e2e exclude a provider answer and its log, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Integration\Providers\BrpPersonProviderResidentCountTest::testItCountsTheResidentsAndAnswersNothingAboutThem and phpunit:OCA\OpenRegister\Tests\Unit\Service\Integration\Providers\BrpPersonProviderResidentCountTest::testAnUnexpectedFailureIsLoggedWithoutTheAddress
 
 ### Requirement: a call may be recorded without its bodies
 
@@ -190,12 +200,14 @@ The answer SHALL never hold a name, a BSN, a person object or the address object
 - GIVEN integriq's CallService, whose `call` takes `withholdBodies`
 - WHEN a provider calls with `withholdBodies: true`
 - THEN the CallService receives `withholdBodies: true` and the request options do not carry it
+- @e2e exclude a call between two apps, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Integration\ExternalIntegrationRouterTest::testWithheldBodiesReachTheConnectorAndNotTheRequestOptions
 
 #### Scenario: an older connector is not called
 
 - GIVEN a CallService whose `call` has no `withholdBodies` parameter
 - WHEN a provider calls with `withholdBodies: true`
 - THEN the CallService is not called and the router fails with `connector-cannot-withhold-bodies`, without an error log line
+- @e2e exclude a call between two apps, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Integration\ExternalIntegrationRouterTest::testAConnectorThatCannotWithholdBodiesIsNotCalled
 
 ### Requirement: The BRP provider answers a resident's partner and children, minimised (REQ-BRP-FAM-001)
 

@@ -30,6 +30,7 @@ Open Register SHALL keep a circuit breaker per dependency: the database, the LLM
 - **GIVEN** the source's breaker is open and its cool-down of 30 seconds has passed
 - **WHEN** two caseworkers load the list at the same moment and the database answers again
 - **THEN** one request is the probe and succeeds, the other is refused with 503, and the next request after that passes
+- @e2e exclude covered by tests/Unit/Service/Resilience/CircuitBreakerTest.php::testOneProbeAfterTheCoolDownThenClose (phpunit)
 
 ### Requirement: A refusal names the dependency class and when to retry
 

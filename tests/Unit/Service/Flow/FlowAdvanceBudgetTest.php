@@ -79,7 +79,7 @@ class FlowAdvanceBudgetTest extends TestCase {
 	 */
 	public function testNullIsRefusedAsNullNotReadAsUnlimited(): void {
 		$this->expectException(UnexpectedValueException::class);
-		$this->expectExceptionMessageMatches('/advance is null/');
+		$this->expectExceptionMessageMatches('/advance is null.*unlimited is spelled "all"/s');
 
 		FlowAdvanceBudget::fromConfig(config: ['advance' => null]);
 	}//end testNullIsRefusedAsNullNotReadAsUnlimited()

@@ -18,6 +18,7 @@ use OCA\OpenRegister\Service\Flow\Nodes\SubFlowNode;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\WorkflowEngine\IManager;
+use OCA\OpenRegister\Service\Flow\FlowRunOrigin;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use UnexpectedValueException;
@@ -50,15 +51,22 @@ class SubFlowNodeTest extends TestCase {
 		return $run;
 	}//end finishedRun()
 
+	/**
+	 * A waited sub-flow runs seeded with the step's items, and its output items become the step's output.
+	 *
+	 * @spec openspec/specs/flow-sub-flow/spec.md#scenario-a-waited-sub-flow-returns-its-result
+	 */
 	public function testWaitRunsTheSubFlowAndReturnsItsItems(): void {
 		$this->resolvers->method('resolveFlow')->with('child')->willReturn(['id' => 'child', 'edges' => []]);
 
+		$stepItems = [FlowItems::item(json: ['in' => 1])];
 		$produced = [FlowItems::item(json: ['answer' => 42])];
 		$this->runs->method('queueRun')->willReturn($this->finishedRun(FlowRun::STATUS_QUEUED));
 		$this->runs->expects($this->once())->method('executePass')
+			->with($this->anything(), $this->callback(static fn (FlowRunOrigin $origin): bool => $origin->items === $stepItems))
 			->willReturn($this->finishedRun(FlowRun::STATUS_COMPLETED, $produced));
 
-		$out = $this->node->execute(new FlowNodeCall(items: [FlowItems::item(json: ['in' => 1])], config: ['flowId' => 'child'], context: []));
+		$out = $this->node->execute(new FlowNodeCall(items: $stepItems, config: ['flowId' => 'child'], context: []));
 
 		$this->assertCount(1, $out);
 		$this->assertSame(42, $out[0]['json']['answer']);
@@ -84,16 +92,28 @@ class SubFlowNodeTest extends TestCase {
 		$this->node->execute(new FlowNodeCall(items: [], config: ['flowId' => 'nope'], context: []));
 	}//end testAnUnknownSubFlowIsRefused()
 
+	/**
+	 * @spec openspec/specs/flow-sub-flow/spec.md#scenario-a-flow-cannot-call-itself-round-a-cycle
+	 */
 	public function testAFlowCannotCallItself(): void {
-		// 'child' is already on the stack the run is inside.
+		// 'child' is already on the stack the run is inside; it resolves, so only the cycle can refuse it.
+		$this->resolvers->method('resolveFlow')->willReturn(['id' => 'child', 'edges' => []]);
+		$this->runs->expects($this->never())->method('queueRun');
 		$this->expectException(UnexpectedValueException::class);
+		$this->expectExceptionMessage('a flow cannot call itself');
 		$this->node->execute(new FlowNodeCall(items: [], config: ['flowId' => 'child'], context: ['flowStack' => ['parent', 'child']]));
 	}//end testAFlowCannotCallItself()
 
+	/**
+	 * @spec openspec/specs/flow-sub-flow/spec.md#scenario-nesting-past-the-ceiling-is-refused
+	 */
 	public function testNestingTooDeepIsRefused(): void {
 		$deep = array_map(static fn (int $n): string => 'f' . $n, range(1, 16));
 
+		$this->resolvers->method('resolveFlow')->willReturn(['id' => 'one-more', 'edges' => []]);
+		$this->runs->expects($this->never())->method('queueRun');
 		$this->expectException(UnexpectedValueException::class);
+		$this->expectExceptionMessage('Sub-flows are nested too deeply');
 		$this->node->execute(new FlowNodeCall(items: [], config: ['flowId' => 'one-more'], context: ['flowStack' => $deep]));
 	}//end testNestingTooDeepIsRefused()
 
@@ -105,6 +125,54 @@ class SubFlowNodeTest extends TestCase {
 		$this->expectException(RuntimeException::class);
 		$this->node->execute(new FlowNodeCall(items: [], config: ['flowId' => 'child'], context: []));
 	}//end testAWaitedSubRunThatDidNotCompleteRaises()
+
+	/**
+	 * Parent P (pinned to version 1) calls child C: the child run is queued
+	 * under C's own id, so the queue path pins it to C's published version (7),
+	 * and that pinned child run is the one executed.
+	 *
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#scenario-the-child-pins-its-own-published-version
+	 */
+	public function testTheChildPinsItsOwnPublishedVersion(): void {
+		$this->resolvers->method('resolveFlow')->with('child-c')->willReturn(['id' => 'child-c', 'edges' => []]);
+		$child = $this->finishedRun(FlowRun::STATUS_QUEUED);
+		$child->setFlowId('child-c');
+		$child->setFlowVersion(7);
+		$this->runs->expects($this->once())->method('queueRun')
+			->with('child-c', $this->callback(static fn (\OCA\OpenRegister\Service\Flow\FlowRunQueueOptions $o): bool => $o->trigger === 'sub-flow'))
+			->willReturn($child);
+		$this->runs->expects($this->once())->method('executePass')
+			->with($this->callback(static fn (\OCA\OpenRegister\Service\Flow\FlowRunPass $pass): bool => $pass->run === $child && $pass->run->getFlowVersion() === 7))
+			->willReturn($this->finishedRun(FlowRun::STATUS_COMPLETED, []));
+
+		$this->node->execute(new FlowNodeCall(items: [], config: ['flowId' => 'child-c'], context: ['flowId' => 'parent-p', 'flowVersion' => 1, 'flowStack' => ['parent-p']]));
+	}//end testTheChildPinsItsOwnPublishedVersion()
+
+	/**
+	 * A sub-flow step naming a never-published flow fails with the queue
+	 * path's refusal, which names the flow and that it has no published
+	 * version; the draft is never executed.
+	 *
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#scenario-a-child-with-only-a-draft-refuses-the-call
+	 */
+	public function testAChildWithOnlyADraftRefusesTheCall(): void {
+		$this->resolvers->method('resolveFlow')->willReturn(['id' => 'draft-only']);
+		$refusal = new \OCA\OpenRegister\Service\Flow\FlowLifecycleRefused(
+			reason: \OCA\OpenRegister\Service\Flow\FlowLifecycleRefused::REASON_NO_PUBLISHED_VERSION,
+			flowId: 'draft-only'
+		);
+		$this->runs->method('queueRun')->willThrowException($refusal);
+		$this->runs->expects($this->never())->method('executePass');
+
+		try {
+			$this->node->execute(new FlowNodeCall(items: [], config: ['flowId' => 'draft-only'], context: []));
+			$this->fail('a never-published child was called');
+		} catch (\OCA\OpenRegister\Service\Flow\FlowLifecycleRefused $e) {
+			$this->assertSame(\OCA\OpenRegister\Service\Flow\FlowLifecycleRefused::REASON_NO_PUBLISHED_VERSION, $e->getReason());
+			$this->assertStringContainsString('flow draft-only', $e->getMessage());
+			$this->assertStringContainsString('no published version', $e->getMessage());
+		}
+	}//end testAChildWithOnlyADraftRefusesTheCall()
 
 	public function testASubFlowStepNeedsAFlow(): void {
 		$this->expectException(UnexpectedValueException::class);

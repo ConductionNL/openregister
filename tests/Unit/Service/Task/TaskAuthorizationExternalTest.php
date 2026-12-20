@@ -94,6 +94,7 @@ class TaskAuthorizationExternalTest extends TestCase {
 	 * @param string $uid The caller.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-claim-and-delegate-are-refused-on-an-external-task
 	 */
 	#[DataProvider('refusedVerbsAndCallers')]
 	public function testPoolingAndMandateVerbsAreRefusedForEveryoneNamingTheType(string $verb, string $uid): void {

@@ -26,6 +26,7 @@ MUST NOT store the message or call a model.
 - **WHEN** a user in group `staff` only sends a chat message through `POST /api/chat/send`
 - **THEN** the response status is 403 and names `agent_use`
 - **AND** no model is called
+- @e2e exclude API refusal, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\ChatSpecialRightsTest::testANonHolderOfAgentUseIsRefusedWith403
 
 #### Scenario: A non-holder cannot open an MCP session as the agent
 - **WHEN** that user sends MCP `initialize` with `agent` set to the agent's uuid
@@ -46,6 +47,7 @@ with an `error` frame of code `forbidden` naming the right.
 - **WHEN** a user in group `staff` only sends a message through `POST /api/chat/send`
 - **THEN** the response status is 403 and names `llm_use`
 - **AND** the message is not stored and no model is called
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ChatSpecialRightsTest::testANonHolderOfLlmUseIsRefusedWith403AndNoModelIsCalled
 
 ### Requirement: How a right a caller uses is read (REQ-OSR-003)
 

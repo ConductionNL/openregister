@@ -363,6 +363,9 @@ class ObjectsProviderTest extends TestCase {
 
 	// --- Schema searchable opt-out ----------------------------------------
 
+	/**
+	 * @spec openspec/specs/unified-search-provider/spec.md#scenario-opted-out-schema-disappears-from-search
+	 */
 	public function testNonSearchableSchemasConstrainedToAllowList(): void {
 		$user = $this->createMock(IUser::class);
 		$query = $this->mockQuery(['term' => 'x']);
@@ -388,6 +391,9 @@ class ObjectsProviderTest extends TestCase {
 		$provider->search($user, $query);
 	}
 
+	/**
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-schemas-must-control-their-unified-search-exposure-via-the-searchable-flag
+	 */
 	public function testExplicitSchemaFilterCannotBypassOptOut(): void {
 		$user = $this->createMock(IUser::class);
 		// Explicitly target schema 17, which is non-searchable.
@@ -406,6 +412,9 @@ class ObjectsProviderTest extends TestCase {
 		$this->assertSame([], $result->jsonSerialize()['entries']);
 	}
 
+	/**
+	 * @spec openspec/specs/unified-search-provider/spec.md#scenario-default-schemas-remain-searchable
+	 */
 	public function testDefaultSchemasRemainSearchable(): void {
 		// No opt-out: every searchable schema is queried. The allow-list is
 		// still passed, because it is what bounds the fan-out; left out, the
@@ -430,6 +439,9 @@ class ObjectsProviderTest extends TestCase {
 
 	// --- Labeling matrix ---------------------------------------------------
 
+	/**
+	 * @spec openspec/specs/unified-search-provider/spec.md#scenario-claimed-result-carries-the-owning-app-s-label-and-icon
+	 */
 	public function testClaimedResultCarriesAppLabelAndRoundedIcon(): void {
 		$user = $this->createMock(IUser::class);
 		$query = $this->mockQuery([]);
@@ -451,6 +463,9 @@ class ObjectsProviderTest extends TestCase {
 		$this->assertSame('icon-pipelinq', $entries[0]->jsonSerialize()['icon']);
 	}
 
+	/**
+	 * @spec openspec/specs/unified-search-provider/spec.md#scenario-display-name-defaults-to-the-app-id
+	 */
 	public function testDisplayNameDefaultsAreOwnerLabel(): void {
 		$user = $this->createMock(IUser::class);
 		$query = $this->mockQuery([]);
@@ -471,6 +486,9 @@ class ObjectsProviderTest extends TestCase {
 		$this->assertStringStartsWith('procest · ', $entries[0]->jsonSerialize()['subline']);
 	}
 
+	/**
+	 * @spec openspec/specs/unified-search-provider/spec.md#scenario-unclaimed-result-keeps-the-openregister-label
+	 */
 	public function testUnclaimedResultKeepsOpenRegisterLabel(): void {
 		$user = $this->createMock(IUser::class);
 		$query = $this->mockQuery([]);
@@ -494,6 +512,9 @@ class ObjectsProviderTest extends TestCase {
 		$this->assertFalse($serialised['rounded']);
 	}
 
+	/**
+	 * @spec openspec/specs/unified-search-provider/spec.md#scenario-unclaimed-result-links-to-openregister-s-object-view
+	 */
 	public function testUnclaimedResultUrlFallsBackToTheObjectPage(): void {
 		$user = $this->createMock(IUser::class);
 		$query = $this->mockQuery([]);
@@ -516,6 +537,9 @@ class ObjectsProviderTest extends TestCase {
 		$this->assertCount(1, $result->jsonSerialize()['entries']);
 	}
 
+	/**
+	 * @spec openspec/specs/unified-search-provider/spec.md#scenario-mixed-result-page-labels-every-entry-by-its-own-owner
+	 */
 	public function testMixedPageLabelsEachEntryByItsOwner(): void {
 		$user = $this->createMock(IUser::class);
 		$query = $this->mockQuery([]);
@@ -552,6 +576,9 @@ class ObjectsProviderTest extends TestCase {
 
 	// --- Excerpts ----------------------------------------------------------
 
+	/**
+	 * @spec openspec/specs/unified-search-provider/spec.md#scenario-excerpt-around-the-matched-term
+	 */
 	public function testExcerptAroundMatchedTerm(): void {
 		$user = $this->createMock(IUser::class);
 		$query = $this->mockQuery(['term' => 'Jansen']);
@@ -575,6 +602,9 @@ class ObjectsProviderTest extends TestCase {
 		$this->assertStringContainsString('Jansen', $subline);
 	}
 
+	/**
+	 * @spec openspec/specs/unified-search-provider/spec.md#scenario-fallback-when-the-match-is-not-in-a-string-field
+	 */
 	public function testExcerptFallsBackToSummaryWhenMatchNotInString(): void {
 		$user = $this->createMock(IUser::class);
 		$query = $this->mockQuery(['term' => '42']);
@@ -626,6 +656,9 @@ class ObjectsProviderTest extends TestCase {
 
 	// --- Pagination --------------------------------------------------------
 
+	/**
+	 * @spec openspec/specs/unified-search-provider/spec.md#scenario-full-first-page-returns-a-cursor
+	 */
 	public function testFullFirstPageReturnsCursor(): void {
 		$user = $this->createMock(IUser::class);
 		$query = $this->mockQuery(['term' => 'x'], 25, null);
@@ -646,6 +679,10 @@ class ObjectsProviderTest extends TestCase {
 		$this->assertTrue($serialised['isPaginated']);
 	}
 
+	/**
+	 * @spec openspec/specs/unified-search-provider/spec.md#scenario-requesting-the-next-page-continues-without-duplicates
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-pagination-via-isearchquery
+	 */
 	public function testSecondPageUsesCursorOffset(): void {
 		$user = $this->createMock(IUser::class);
 		$query = $this->mockQuery(['term' => 'x'], 25, '25');
@@ -664,6 +701,9 @@ class ObjectsProviderTest extends TestCase {
 		$this->provider->search($user, $query);
 	}
 
+	/**
+	 * @spec openspec/specs/unified-search-provider/spec.md#scenario-short-page-completes-the-result
+	 */
 	public function testShortPageCompletesResult(): void {
 		$user = $this->createMock(IUser::class);
 		$query = $this->mockQuery(['term' => 'x'], 25, null);
@@ -878,6 +918,9 @@ class ObjectsProviderTest extends TestCase {
 	 * database locks every table and index for the whole statement. 1,272
 	 * schemas exhausted Postgres's lock table and the section went blank.
 	 * The provider must never let one pipeline call span more than 50.
+	 *
+	 * @spec openspec/specs/unified-search-provider/spec.md#scenario-a-many-schema-instance-still-answers
+	 * @spec openspec/specs/unified-search-provider/spec.md#scenario-very-high-searchable-schema-count-does-not-trip-db-limits
 	 */
 	public function testManySchemasAreSearchedInBoundedChunks(): void {
 		$calls = [];
@@ -909,6 +952,9 @@ class ObjectsProviderTest extends TestCase {
 	 * The pipeline orders a cross-schema page by `_search_score DESC,
 	 * _uuid ASC`. Chunks arrive in their own order; the merged page must
 	 * come out in that same order, then be cut to the page size.
+	 *
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-must-bound-the-number-of-schemas-one-pipeline-query-spans
+	 * @spec openspec/specs/unified-search-provider/spec.md#scenario-results-are-ordered-and-paginated-across-batches
 	 */
 	public function testChunkPagesAreMergedInPipelineOrderAndSliced(): void {
 		[$provider] = $this->buildManySchemaProvider(60, function (array $q) {
@@ -944,6 +990,8 @@ class ObjectsProviderTest extends TestCase {
 	 * A later page only exists after the merge, so every chunk must answer
 	 * its whole head up to the end of the page, and the page is sliced from
 	 * the merged head; no uuid from the first page may reappear.
+	 *
+	 * @spec openspec/specs/unified-search-provider/spec.md#scenario-results-are-ordered-and-paginated-across-batches
 	 */
 	public function testSecondPageAcrossChunksSlicesTheMergedHead(): void {
 		$calls = [];
@@ -981,6 +1029,8 @@ class ObjectsProviderTest extends TestCase {
 	/**
 	 * One chunk failing is an ERROR in the log and a gap in the page, not a
 	 * silent empty section: the other chunks still answer.
+	 *
+	 * @spec openspec/specs/unified-search-provider/spec.md#scenario-a-failed-chunk-does-not-blank-the-section
 	 */
 	public function testAFailedChunkIsLoggedAsAnErrorAndTheOthersStillAnswer(): void {
 		[$provider] = $this->buildManySchemaProvider(60, function (array $q) {
@@ -1458,4 +1508,63 @@ class ObjectsProviderTest extends TestCase {
 
 		$this->assertSame([[[1, 2, 3], true, true], [[1, 2, 3], true, true], [[1, 2, 3], true, true]], $asked);
 	}
+	/**
+	 * The search bar's term reaches the object search as `_search`, and each hit
+	 * comes back as an entry with the object's name, a subline around the term and a URL.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-objects-appear-in-nc-global-search
+	 *
+	 * @return void
+	 */
+	public function testATermFromTheSearchBarComesBackAsEntries(): void {
+		$user = $this->createMock(IUser::class);
+		$query = $this->mockQuery(['term' => 'overlast']);
+
+		$this->objectService->expects($this->once())
+			->method('searchObjectsPaginated')
+			->with($this->callback(static fn (array $q): bool => $q['_search'] === 'overlast'), $this->isTrue(), $this->isTrue())
+			->willReturn(
+				[
+					'results' => [['title' => 'Overlast Kerkstraat', 'summary' => 'Geluidsoverlast na middernacht', '@self' => ['id' => 'm1', 'register' => 1, 'schema' => 2]]],
+					'total' => 1,
+				]
+			);
+		$this->deepLinkRegistry->method('resolveUrl')->willReturn(null);
+		$this->deepLinkRegistry->method('resolveIcon')->willReturn(null);
+		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn(null);
+		$this->urlGenerator->method('linkToRoute')->willReturn('/apps/openregister/objects/m1');
+
+		$entries = $this->provider->search($user, $query)->jsonSerialize()['entries'];
+
+		$this->assertCount(1, $entries);
+		$entry = $entries[0]->jsonSerialize();
+		$this->assertSame('Overlast Kerkstraat', $entry['title']);
+		$this->assertStringContainsString('Overlast', $entry['subline'], 'the subline quotes the text around the term');
+		$this->assertSame('/apps/openregister/objects/m1', $entry['resourceUrl']);
+	}//end testATermFromTheSearchBarComesBackAsEntries()
+
+	/**
+	 * A hit in a register and schema a consuming app claimed links to that app's page, not OpenRegister's.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-deep-linked-search-results
+	 *
+	 * @return void
+	 */
+	public function testAClaimedHitLinksToTheConsumingAppsPage(): void {
+		$user = $this->createMock(IUser::class);
+		$query = $this->mockQuery([]);
+
+		$this->objectService->method('searchObjectsPaginated')->willReturn(
+			['results' => [['title' => 'Publicatie', '@self' => ['id' => 'p1', 'register' => 1, 'schema' => 2]]], 'total' => 1]
+		);
+		$this->deepLinkRegistry->method('resolveUrl')->willReturn('/apps/opencatalogi/#/publications/p1');
+		$this->deepLinkRegistry->method('resolveIcon')->willReturn('icon-opencatalogi');
+		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn('OpenCatalogi');
+		$this->urlGenerator->method('linkToRoute')->willReturn('/apps/openregister/objects/p1');
+
+		$entry = $this->provider->search($user, $query)->jsonSerialize()['entries'][0]->jsonSerialize();
+
+		$this->assertStringContainsString('/apps/opencatalogi/#/publications/p1', $entry['resourceUrl']);
+		$this->assertStringNotContainsString('/apps/openregister/', $entry['resourceUrl']);
+	}//end testAClaimedHitLinksToTheConsumingAppsPage()
 }

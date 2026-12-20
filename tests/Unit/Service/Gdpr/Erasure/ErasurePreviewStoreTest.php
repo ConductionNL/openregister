@@ -124,6 +124,9 @@ final class ErasurePreviewStoreTest extends TestCase {
 		self::assertSame('email', $recorded->getReport()['type']);
 	}//end testRecordingKeepsTheAnswerVerbatimAndNamesItsAuthor()
 
+	/**
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#scenario-an-unapproved-erasure-does-not-run
+	 */
 	public function testAnUnapprovedErasureDoesNotRun(): void {
 		[$store] = $this->store($this->preview(ErasurePreview::STATUS_PENDING));
 

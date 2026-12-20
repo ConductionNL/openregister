@@ -432,6 +432,9 @@ class FlowMessagingServiceExternalRecipientsTest extends TestCase {
 		$this->assertSame(FlowMessagingService::REFUSED_EXTERNAL_OFF, $report['refusedRecipients']['sample'][0]['reason']);
 	}//end testAnUnrecognisedModeFallsBackToClosed()
 
+	/**
+	 * @spec openspec/specs/flow-send-email-external-recipients/spec.md#scenario-the-object-mode-sends-only-to-addresses-on-the-item
+	 */
 	public function testTheObjectModeMailsOnlyAddressesOnTheItem(): void {
 		$json = [
 			'name' => 'Case 7',
@@ -562,6 +565,9 @@ class FlowMessagingServiceExternalRecipientsTest extends TestCase {
 		$this->assertNull($this->events[0]->getSchema());
 	}//end testWithoutARunFrameTheStepNameIsTheNodeTypeAndANonObjectHasNoUuid()
 
+	/**
+	 * @spec openspec/specs/flow-send-email-external-recipients/spec.md#requirement-every-sent-email-is-announced-to-listeners
+	 */
 	public function testAFailedSendIsNotAnnounced(): void {
 		$this->mailerThrows = true;
 

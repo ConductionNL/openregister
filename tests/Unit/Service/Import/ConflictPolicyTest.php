@@ -103,6 +103,8 @@ final class ConflictPolicyTest extends TestCase {
 	 * Asserted for every policy, because "under upsert" would leave the other
 	 * three free to pick a candidate.
 	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-an-ambiguous-row-is-never-resolved-by-guessing
+	 *
 	 * @return void
 	 */
 	public function testARowMatchingTwoObjectsIsRefusedUnderEveryPolicy(): void {

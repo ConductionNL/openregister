@@ -58,7 +58,15 @@ class TestableActivityProvider extends ActivityProvider {
 	 */
 	public array $stubRows = [];
 
+	/**
+	 * How often the marker scan (the database read) ran.
+	 *
+	 * @var int
+	 */
+	public int $scans = 0;
+
 	protected function scanMarker(IDBConnection $db, MarkerScan $scan): array {
+		$this->scans++;
 		return $this->stubRows;
 	}//end scanMarker()
 }//end class
@@ -84,7 +92,23 @@ class ActivityProviderTest extends TestCase {
 			['activity_id' => 1, 'subject' => 'x [or:uuid]', 'type' => 'files', 'timestamp' => 100, 'affecteduser' => 'a', 'object_id' => 'uuid'],
 		];
 		self::assertSame([], $provider->list(ref: new ObjectRef(register: 'r', schema: 's', id: 'uuid')));
+		self::assertSame(0, $provider->scans, 'a missing Activity app must not query the database');
 	}//end testListEmptyWhenAppMissing()
+
+	/**
+	 * The provider declares its integration contract: id, label, icon, group, required app, strategy, enabled.
+	 *
+	 * @spec openspec/specs/activity-provider/spec.md#requirement-an-activityprovider-must-be-exposed-as-an-openregister-integration-provider-for-the-nc-activity-app
+	 */
+	public function testTheProviderDeclaresItsIntegrationContract(): void {
+		$provider = $this->buildProvider();
+		self::assertInstanceOf(\OCA\OpenRegister\Service\Integration\AbstractIntegrationProvider::class, $provider);
+		self::assertSame(
+			['activity', 'Activity', 'Timeline', 'workflow', 'activity', 'query-time', true],
+			[$provider->getId(), $provider->getLabel(), $provider->getIcon(), $provider->getGroup(), $provider->getRequiredApp(), $provider->getStorageStrategy(), $provider->isEnabled()]
+		);
+		self::assertFalse($this->buildProvider(installed: false)->isEnabled());
+	}//end testTheProviderDeclaresItsIntegrationContract()
 
 	public function testListWidenedPayloadFlattensFields(): void {
 		$provider = $this->buildProvider();
@@ -236,6 +260,7 @@ class ActivityProviderTest extends TestCase {
 		$provider = $this->buildProvider(installed: false);
 		$h = $provider->health();
 		self::assertSame('unavailable', $h['status']);
-		self::assertNotNull($h['message']);
+		self::assertSame('configured', $h['authStatus']);
+		self::assertSame('NC Activity app is not installed', $h['message']);
 	}//end testHealthReportsUnavailable()
 }//end class

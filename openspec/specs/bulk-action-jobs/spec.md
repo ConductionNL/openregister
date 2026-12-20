@@ -38,12 +38,14 @@ naming the ceiling.
 - **GIVEN** a reversible job moving forty objects from `in behandeling` to `afgehandeld`
 - **WHEN** the job completes
 - **THEN** each member outcome records `status` with the value `in behandeling`
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\BulkJob\BulkJobPriorValueCaptureTest::testThePriorStatusIsOnEveryMemberOutcomeAfterTheRehearsal
 
 #### Scenario: a job above the storage ceiling is refused at creation
 
 - **GIVEN** an instance ceiling and a job whose recorded prior values would exceed it
 - **WHEN** the job is created
 - **THEN** creation fails naming the ceiling
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\BulkJob\BulkJobPriorValueCaptureTest::testAJobAboveTheUndoCeilingIsRefusedAtCreationNamingTheCeiling
 
 ### Requirement: A reversal is a new job that names the job it undoes (REQ-UBA-003)
 
@@ -61,6 +63,7 @@ original write and the reversal as two acts with their own actors.
 - **WHEN** it is reversed inside its window
 - **THEN** a new job runs restoring the recorded prior value on each member
 - **AND** the new job names the original as its cause
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\BulkJob\BulkJobReversalTest::testAHundredCasesGoBackAsOneJobNamingTheOriginal
 
 #### Scenario: the reversal is authorised for the person doing it
 
@@ -121,12 +124,14 @@ ceiling.
 - **WHEN** a job for it is committed with no justification
 - **THEN** the commit is refused naming the action
 - **AND** no object was modified
+- @e2e exclude a bulk job rule with no screen of its own; asserted by phpunit:Service\BulkJob\BulkJobServiceTest::testACommitWithoutAReasonIsRefusedAndNothingIsQueued
 
 #### Scenario: a selection above the ceiling is refused at creation
 
 - **GIVEN** an instance ceiling of 1,000 and a selection of 4,000
 - **WHEN** the job is created
 - **THEN** the creation fails naming the ceiling and the count
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\BulkJob\BulkJobPriorValueCaptureTest::testAJobAboveTheUndoCeilingIsRefusedAtCreationNamingTheCeiling
 
 ### Requirement: A bulk action is previewed before it commits (REQ-BAJ-002)
 
@@ -151,6 +156,7 @@ SHALL re-resolve it and report the difference from the count at creation.
 - **WHEN** the job is previewed
 - **THEN** those three are reported refused with the rule that refused them
 - **AND** they are not counted as skipped
+- @e2e exclude a bulk job rule with no screen of its own; asserted by phpunit:Service\BulkJob\BulkJobExecutorTest::testAnObjectTheActorMayNotWriteIsRefusedAndNotSkipped
 
 #### Scenario: a selection that grew is reported at commit
 
@@ -184,12 +190,14 @@ version, naming the versions and their counts.
 - **WHEN** it is retried
 - **THEN** the 300 applied members are skipped as already applied
 - **AND** the remaining 100 are processed
+- @e2e exclude a bulk job rule with no screen of its own; asserted by phpunit:Service\BulkJob\BulkJobServiceTest::testARetryQueuesOnlyWhenMembersRemain (300 skipped as already applied, only pending members queued)
 
 #### Scenario: a mixed-version attribute write is refused
 
 - **GIVEN** an attribute write action declaring the homogeneity guard, and a selection spanning two schema versions
 - **WHEN** the job is previewed
 - **THEN** the job is refused naming both versions and their counts
+- @e2e exclude a bulk job rule with no screen of its own; asserted by phpunit:Service\BulkJob\BulkJobExecutorTest::testTheHomogeneityGuardNamesBothVersionsAndTheirCounts
 
 ### Requirement: The Tables page runs bulk actions as jobs
 

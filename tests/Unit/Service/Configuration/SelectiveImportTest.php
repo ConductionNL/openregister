@@ -307,6 +307,8 @@ class SelectiveImportTest extends TestCase {
 	 * The preview's import imports exactly what was selected.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-selective-configuration-import-and-auto-update-must-import-what-they-name-e2e-exclude-backend-import-path-driven-by-the-preview-modal-and-a-background-job--covered-by-phpunit
 	 */
 	public function testPreviewImportImportsOnlyTheSelection(): void {
 		$controller = $this->controller(

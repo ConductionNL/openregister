@@ -41,6 +41,8 @@ class RuleInventoryNamedConditionsTest extends TestCase {
 	 * A condition used by three rules lists those three rules against it.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-the-inventory-says-who-uses-it
 	 */
 	public function testTheInventorySaysWhoUsesIt(): void {
 		$rows = $this->byName(rows: $this->service()->namedConditions(schema: $this->schema()));

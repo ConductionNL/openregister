@@ -97,6 +97,13 @@ class NamedConditionCheckTest extends TestCase {
 		$this->assertNull(self::refusal($schema));
 	}//end testTheSameReferenceSavesOnceTheNameIsDeclared()
 
+	/**
+	 * Two named conditions that reference each other are refused at save, naming both.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-a-cycle-is-refused-at-save
+	 */
 	public function testACycleIsRefusedNamingBothConditions(): void {
 		$refusal = self::refusal(
 			self::schema(

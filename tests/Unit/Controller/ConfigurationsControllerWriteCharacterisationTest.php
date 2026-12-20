@@ -339,6 +339,11 @@ class ConfigurationsControllerWriteCharacterisationTest extends TestCase {
 		$this->assertFalse($this->importWith(['force' => 'yes'])[1]);
 	}
 
+	/**
+	 * A PHP Error raised under the import answers as JSON carrying its message, not an HTML error page.
+	 *
+	 * @spec openspec/specs/configuration-import/spec.md#scenario-a-defect-in-the-handler-answers-in-json
+	 */
 	public function testImportAnswersAnErrorWith400(): void {
 		$controller = $this->controller(true);
 		$this->request->method('getUploadedFile')->willReturn(null);
