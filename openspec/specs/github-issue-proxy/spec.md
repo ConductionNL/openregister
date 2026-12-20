@@ -466,6 +466,7 @@ admin-configured value.
 - **AND** an authenticated user POSTs `/api/github/issues` with any `repo` value
 - **THEN** the endpoint SHALL return HTTP 503 with body `{error: "github_repo_not_configured"}`
 - **AND** no outbound GitHub request SHALL be issued
+- @e2e exclude covered by tests/Unit/Service/Configuration/GitHubGuardsTest.php::testRepoAllowlistUnsetReturns503OnPost (phpunit)
 
 ### Requirement: Display-name sanitization in attribution prefix
 
@@ -615,6 +616,7 @@ with HTTP 400 `sort_invalid_value`) so the cache-key space is naturally bounded.
 - **THEN** the 11th response SHALL be HTTP 429 with body
   `{error: "user_rate_limited", retry_after: <positive integer ≤ 300>}`
 - **AND** no outbound GitHub request SHALL be issued for the 11th call
+- @e2e exclude covered by tests/Unit/Service/Configuration/GitHubGuardsTest.php::testGetRateLimitEleventhMissReturns429 and tests/Unit/Service/Configuration/GitHubGuardsBehaviourTest.php::testAnExhaustedBudgetIsA429WithRetryAfterForThatUser (phpunit)
 
 #### Scenario: Invalid sort value
 
