@@ -2010,3 +2010,5 @@
 2026-12-20T08:13:11Z cx-2 end app-larpinq green:yes scenarios:covered +1 (scope-a-character-to-a-setting) perf:0 sig:0
 2026-12-20T08:14:10Z cx-6 end jira-worklogs-bulk-approve-1220 reviewed #5 only, sandbox run left for a fresh run
 2026-12-20T08:14:54Z cx-8 start
+2026-12-20T08:17:23Z cx-6 end app-launchpad green:yes scenarios:177->175 perf:0 sig:0 (launchpad#4536)
+- 2026-12-20T08:17:23Z cx-6 run-end 24m reason:other: wall clock reached ~45m after three lanes; jira-worklogs-bulk-approve needs a fresh run for its ~1.5h sandbox lanes:launchpad-live-errors-1220,jira-worklogs-bulk-approve-1220,app-launchpad
