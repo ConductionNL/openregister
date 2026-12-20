@@ -218,6 +218,10 @@ class AuditTrailObjectHistoryForReadersTest extends TestCase {
 		}
 	}
 
+	/**
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#scenario-a-property-hidden-from-the-reader-is-absent-from-the-history
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#scenario-a-write-only-value-never-reaches-the-reader
+	 */
 	public function testPropertiesHiddenFromTheReaderAreFilteredFromEveryEntry(): void {
 		$this->readableObject();
 		$this->auditTrailMapper->method('findTrail')->willReturn([$this->updateEntry()]);
@@ -295,6 +299,9 @@ class AuditTrailObjectHistoryForReadersTest extends TestCase {
 		$this->assertSame([], $result->getData()['results']);
 	}
 
+	/**
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#scenario-a-caller-who-may-not-read-the-object-gets-404
+	 */
 	public function testAUserWhoMayNotReadTheObjectGets404AndNoEntryIsRead(): void {
 		$this->readAccess->method('readableOrAmbiguous')->willReturn(null);
 		$this->auditTrailMapper->expects($this->never())->method('findTrail');
@@ -345,6 +352,9 @@ class AuditTrailObjectHistoryForReadersTest extends TestCase {
 		return [$read, $this->updateEntry()];
 	}
 
+	/**
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#scenario-a-handler-outside-the-named-groups
+	 */
 	public function testAReaderOutsideTheNamedGroupsDoesNotSeeWhoReadTheObject(): void {
 		$this->readableObject();
 		$this->readEventGroups = '["dossiq-sensitive"]';
@@ -367,6 +377,9 @@ class AuditTrailObjectHistoryForReadersTest extends TestCase {
 		$this->assertFalse($data['readEventsVisible']);
 	}
 
+	/**
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#scenario-a-member-of-a-named-group
+	 */
 	public function testAMemberOfANamedGroupSeesWhoReadTheObject(): void {
 		$this->readableObject();
 		$this->readEventGroups = '["dossiq-sensitive"]';
@@ -380,6 +393,7 @@ class AuditTrailObjectHistoryForReadersTest extends TestCase {
 
 	/**
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-history-of-one-object-is-readable-by-whoever-may-read-that-object
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#scenario-an-administrator
 	 */
 	public function testAnAdministratorReadsTheHistoryAsBefore(): void {
 		$entry = $this->updateEntry();

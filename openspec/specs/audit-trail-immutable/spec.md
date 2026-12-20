@@ -370,6 +370,7 @@ merged activity feed, SHALL read them through this reader path, for every caller
 - **GIVEN** a non-admin user for whom the object read is refused
 - **WHEN** they request the object's audit trail
 - **THEN** the response is 404 and no audit entry is read
+- @e2e exclude an API answer asserted on the controller; asserted by phpunit:Controller\AuditTrailObjectHistoryForReadersTest::testAUserWhoMayNotReadTheObjectGets404AndNoEntryIsRead
 
 #### Scenario: an administrator reads the history as before
 
@@ -383,6 +384,7 @@ merged activity feed, SHALL read them through this reader path, for every caller
 - **GIVEN** a non-admin user who is not in the auditor group
 - **WHEN** they request the instance-wide audit trail, one entry by id, the statistics or the export
 - **THEN** the response is 403
+- @e2e exclude admin API gates with no screen of their own; asserted by phpunit:Controller\AuditTrailControllerTest::testIndexReturns403WhenNonAdmin, Controller\AuditTrailControllerTest::testShowReturns403WhenNonAdmin, Controller\AuditTrailControllerTest::testStatisticsReturns403WhenNonAdmin and Controller\AuditTrailAccessGoldenTest::testANonAdministratorMayNotExportNorReadASubjectTrail
 
 ### Requirement: An administrator can name one auditor group that reads the instance-wide trails
 
@@ -450,12 +452,14 @@ withheld property ever held a value.
 - **WHEN** a reader of the object outside `redactie` requests its history
 - **THEN** the entry's `changed` carries `titel` and does not carry `interneAantekening`
 - **AND** the relations mirror under `@self` carries no key of `interneAantekening`
+- @e2e exclude an API answer asserted on the controller; asserted by phpunit:Controller\AuditTrailObjectHistoryForReadersTest::testPropertiesHiddenFromTheReaderAreFilteredFromEveryEntry
 
 #### Scenario: a write-only value never reaches the reader
 
 - **GIVEN** a schema with a `writeOnly` property `apiToken`, and an entry that changed it
 - **WHEN** a reader of the object requests its history
 - **THEN** the entry's `changed` does not carry `apiToken`
+- @e2e exclude an API answer asserted on the controller; asserted by phpunit:Controller\AuditTrailObjectHistoryForReadersTest::testPropertiesHiddenFromTheReaderAreFilteredFromEveryEntry
 
 #### Scenario: a search cannot find a withheld value
 
@@ -480,6 +484,7 @@ An app that writes its own audit rows, such as portaliq's proof records (`portal
 - **GIVEN** the same rows
 - **WHEN** the audit trail is listed with `action=portaliq.*`
 - **THEN** it answers the four `portaliq.` rows only
+- @e2e exclude query building with no screen of its own; asserted by phpunit:Db\AuditTrailActionPrefixTest::testFindAllFiltersOnAnActionPrefix and Controller\AuditTrailActionPrefixTest::testWildcardActionBecomesPrefix
 
 ### Requirement: The audit history of one object is read through an index
 
@@ -562,16 +567,19 @@ fails, read entries SHALL NOT be given. An object's history SHALL answer
 - GIVEN `audit.readEventsVisibleTo` is `["dossiq-sensitive"]` and a case whose history holds a read and an update
 - WHEN a handler who may read the case but is not in `dossiq-sensitive` reads its history
 - THEN the history holds only the update, `total` is 1 and `readEventsVisible` is false
+- @e2e exclude an API answer asserted on the controller; asserted by phpunit:Controller\AuditTrailObjectHistoryForReadersTest::testAReaderOutsideTheNamedGroupsDoesNotSeeWhoReadTheObject
 
 #### Scenario: a member of a named group
 - GIVEN the same setting and case
 - WHEN Pieter, in `dossiq-sensitive`, reads the history
 - THEN it holds the read and the update and `readEventsVisible` is true
+- @e2e exclude an API answer asserted on the controller; asserted by phpunit:Controller\AuditTrailObjectHistoryForReadersTest::testAMemberOfANamedGroupSeesWhoReadTheObject
 
 #### Scenario: an administrator
 - GIVEN no group is named
 - WHEN an administrator reads the history
 - THEN read entries are given and `readEventsVisible` is true
+- @e2e exclude an API answer asserted on the controller; asserted by phpunit:Controller\AuditTrailObjectHistoryForReadersTest::testAnAdministratorReadsTheHistoryAsBefore
 
 ### Requirement: The audit totals per register and schema are read through an index
 
