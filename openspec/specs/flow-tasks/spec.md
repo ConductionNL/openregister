@@ -819,7 +819,6 @@ order `sort` asks. Without `openFirst` the order SHALL be as before.
 - **GIVEN** a finished task due 6 October and an open task due 7 October
 - **WHEN** the inbox is read with `sort=dueAt&openFirst=true`
 - **THEN** the open task comes first
-- @e2e exclude covered by tests/Unit/Db/TaskMapperQueriesTest.php::testFindInboxCanPutOpenTasksFirst (phpunit)
 
 ### Requirement: The external performer type is portal-scoped and never pooled
 
