@@ -1016,6 +1016,7 @@ own slice.
 - **GIVEN** an authenticated user in neither `admin` nor the privacy-officer group
 - **WHEN** they call a register write, the log-inquiry, or the per-subject export endpoint
 - **THEN** the request MUST be rejected with no data disclosed
+- @e2e exclude {an access rule with no screen of its own; asserted by phpunit:Controller\VerwerkingsactiviteitenControllerA24GoldenTest::testAnonymousAndNonAdminWritesAreRefusedWith403 (create, update and destroy answer 403 and nothing is written) and Controller\ProcessingLogControllerA24GoldenTest::testNeitherAdminNorPrivacyOfficerIsRefusedWith403 (the log inquiry and the per-subject extract answer 403 and the log is never read)}
 
 #### Scenario: Non-privileged user reads their organisation's activity catalog only
 - **GIVEN** an authenticated user in neither `admin` nor the privacy-officer group, whose active organisation is `A`
@@ -1034,6 +1035,7 @@ own slice.
 - **GIVEN** log entries from the procest and scholiq registers in one organisation
 - **WHEN** the inquiry is called with the procest register filter
 - **THEN** only entries from that register MUST be returned
+- @e2e exclude {a query filter with no screen of its own; asserted by phpunit:Controller\ProcessingLogControllerA24GoldenTest::testAPrivacyOfficerIsScopedToTheirFirstOrganisation (the register parameter reaches the mapper as the register_id filter) and Db\ProcessingLogMapperScopeGoldenTest::testEveryReadBuildsThePinnedQuery (a register_id filter is the eq(register_id) predicate of the query)}
 
 #### Scenario: Organisations are isolated
 - **GIVEN** two organisations sharing an instance
