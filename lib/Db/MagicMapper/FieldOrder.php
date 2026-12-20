@@ -29,17 +29,25 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 final class FieldOrder {
 
 	/**
+	 * ASC or DESC.
+	 *
+	 * @var string
+	 */
+	public readonly string $direction;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IQueryBuilder $qb        The query the field orders.
 	 * @param string        $field     The field as requested.
-	 * @param string        $direction ASC or DESC.
+	 * @param mixed         $direction The direction as requested: ASC or DESC in any case, ASC for anything else.
 	 */
 	public function __construct(
 		public readonly IQueryBuilder $qb,
 		public readonly string $field,
-		public readonly string $direction
+		mixed $direction
 	) {
+		$this->direction = $this->sqlDirection(requested: $direction);
 	}//end __construct()
 
 	/**
@@ -49,12 +57,12 @@ final class FieldOrder {
 	 *
 	 * @return string ASC or DESC
 	 */
-	public static function direction(mixed $requested): string {
+	private function sqlDirection(mixed $requested): string {
 		$direction = strtoupper($requested);
 		if (in_array($direction, ['ASC', 'DESC'], true) === false) {
 			return 'ASC';
 		}
 
 		return $direction;
-	}//end direction()
+	}//end sqlDirection()
 }//end class

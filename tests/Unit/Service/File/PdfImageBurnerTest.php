@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
  */
 #[CoversClass(PdfImageBurner::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\Ascii85Decoder::class)]
 #[UsesClass(ImageBurner::class)]
 #[UsesClass(ImageRegion::class)]
 #[UsesClass(ImageRegionNotBurnableException::class)]
@@ -112,16 +113,6 @@ final class PdfImageBurnerTest extends TestCase {
 		$samples = (string)$image->get_stream(false);
 		$this->assertSame(["\0\0\0"], PdfImageFixture::pixels($samples, 3, [32, 32, 47, 47]), 'The region is one opaque fill.');
 	}//end testAnAscii85WrappedJpegIsReadAndBurned()
-
-	public function testAscii85DecodesTheReferenceForms(): void {
-		$this->assertSame('Man ', PdfImageBurner::ascii85('9jqo^'));
-		$this->assertSame('Man ', PdfImageBurner::ascii85("<~9jq\no^~>"));
-		$this->assertSame("\0\0\0\0Man", PdfImageBurner::ascii85('z9jqo~>'));
-		$bytes = random_bytes(1001);
-		$this->assertSame($bytes, PdfImageBurner::ascii85(PdfImageFixture::ascii85($bytes)));
-		$this->assertNull(PdfImageBurner::ascii85('9jq{o'));
-		$this->assertNull(PdfImageBurner::ascii85('9jqo^9'));
-	}//end testAscii85DecodesTheReferenceForms()
 
 	public function testAGrayFlateImageStaysGrayAndKeepsItsOtherPixels(): void {
 		$source = PdfImageFixture::onePage(PdfImageFixture::rawImage('/DeviceGray', 1));

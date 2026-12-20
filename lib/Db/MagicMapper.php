@@ -2747,7 +2747,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @return string The key.
 	 */
 	private function unionPairKey(mixed $registerId, mixed $schemaId): string {
-		return UnionPageLayout::key(registerId: $registerId, schemaId: $schemaId);
+		return (new UnionPageLayout())->key(registerId: $registerId, schemaId: $schemaId);
 	}//end unionPairKey()
 
 	/**
