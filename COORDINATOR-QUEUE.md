@@ -25883,3 +25883,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T07:21:58Z perf-dossiq (pool cx-6) NOTE dossiq feature/performance 2a980e8d: vitest tests/vitest/statusTypeBoardColours.spec.js fails ('In behandeling' shipped in 2 colours); not caused by #10087. app-dossiq owner: check main.
 - 2026-12-20T07:22:55Z cov-unit-n2 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01GakYL4xp8rjTEsode3ePxe; no leases, nothing unpushed, no new work; pause this routine)
 - 2026-12-20T07:26:04Z integriq-d1 HALTED
+- 2026-12-20T07:26:59Z cx-4 run-end 39m reason:other: dossiq goal 4 batch pushed and verified (#10086, 14 units); the minutes left do not fit another split+mutation+full-suite batch lanes:perf-stackiq(waiting),app-dossiq
