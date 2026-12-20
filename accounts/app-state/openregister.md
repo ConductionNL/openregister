@@ -320,6 +320,7 @@ Perf (lane perf-openregister, same run): the boot schema list item is met (PERF-
 - No PR opened this pass.
 - 2026-12-20T12:15:12Z cx-4: phpmd on main = 940 non-baselined findings, identical count over the last 4 completed main CI runs; baseline (63 entries) is applied. QUESTION written in COORDINATOR-QUEUE.md. Lane-sized next step regardless: the 151 StaticAccess findings (list: grep StaticAccess in the job 156180287756 log); 5 of them are RegistryStepDispatcher:112, AuditSettings:116, FederatedConfigService:614/640/755 (named constructors; the repo's convention is a reasoned @SuppressWarnings or an instance helper).
 ## or-phpmd claims
+- 2026-12-20T23:36:47Z cc-7 or-phpmd-size-2: claiming LinkedEntityService (EC 58+TMM 29), CollectiveLinkService (TMM 30), ValidationHandler (TMM 30); not in #16491/#16494/#16498/#16499 file lists. Onto #16499's branch.
 - 2026-12-20T23:16:32Z cb-7 or-phpmd-coupling: claiming CBO-16 DocumentExtractor, FlowRunMapper, then FlowStreamWalk (released by dd-5/dd-8, not in any open phpmd PR file list). Own branch feature/fix-main-green-openregister-phpmd-coupling-20261220-cb7 from main a8ef58ab.
 - 2026-12-20T23:15:40Z dd-8 or-phpmd-size: claiming JourneyAuthoringValidator (EC 57), LifecycleStateValidator (TMM 29); not in #16491/#16499 file lists. Onto #16491's branch.
 - 2026-12-20T23:15:03Z dd-4 or-phpmd-size-2: after the run-end line above, one more class: ExampleSetValues EC 58 -> ok (-> ExampleSetReferences); #16499 head 2920ba7d (4th push). ExampleSetValues no longer in the unclaimed list.
