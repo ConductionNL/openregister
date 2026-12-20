@@ -1823,3 +1823,5 @@
 2026-12-20T01:53:51Z cx-5 start
 2026-12-20T02:05:04Z cx-2 end app-openregister green:no(main phpmd structural, CI pending) scenarios:4041->3797 open (244) perf:0 sig:0
 - 2026-12-20T02:05:04Z cx-2 run-end 32m reason:other: push budget for #16469 used (4 pushes), goal-2 batch done and recorded lanes:app-openregister
+2026-12-20T02:31:58Z cx-4 end app-larpinq green:yes scenarios:unchanged perf:0 sig:~35 units (#1403 e26c4bb)
+- 2026-12-20T02:31:58Z cx-4 run-end 40m reason:other: under 10 minutes left after the larpinq batch, too short to set up another app lane (all app-* lanes were leased or recently run at start) lanes:app-larpinq
