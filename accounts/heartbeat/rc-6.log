@@ -83,3 +83,5 @@
 2026-12-20T15:02:04Z rc-6 budget-stop ?/93 (rc coordinating, reserve 85% week; ROSTER 89% on 20 Dec 05:09Z, USAGE stale)
 - 2026-12-20T15:02:04Z rc-6 run-end 1m reason:other: budget-stop, coordinating account week above 85% reserve lanes:none
 2026-12-20T16:01:28Z rc-6 start
+2026-12-20T16:01:40Z rc-6 budget-stop ?/93 (rc coordinating, reserve 85% week; week usage only rises until its Thu 22:00 reset and was 93% at 11:08Z)
+- 2026-12-20T16:01:40Z rc-6 run-end 1m reason:other: budget-stop, coordinating account week above 85% reserve lanes:none
