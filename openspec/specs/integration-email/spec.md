@@ -102,6 +102,7 @@ existing links.
 - **GIVEN** an object and an e-mail sent from it through the dispatch leaf
 - **WHEN** the object's e-mails are listed
 - **THEN** the list holds the sent message with `direction` `outbound` and its `Message-ID`
+- @e2e exclude {a mail link record with no screen of its own; asserted by phpunit:Service\Notification\EmailSenderOutboundLinkTest::testAMailSentFromAnObjectIsLinkedOutboundWithItsMintedMessageId (a mail sent from an object is stored as that object's link with direction outbound and its Message-ID)}
 
 ### Requirement: A reply resolves to its object by headers before anything else
 
@@ -168,15 +169,18 @@ granted system caller SHALL resolve across RBAC and the response SHALL say
 - **GIVEN** a reply whose parent was never collected
 - **WHEN** its thread is assembled
 - **THEN** the thread holds a gap naming the parent's `Message-ID`
+- @e2e exclude {a thread assembly with no screen of its own; asserted by phpunit:Service\Mail\MailThreadAssemblerTest::testAParentOutsideTheSetIsAGap (an uncollected parent is a gap naming its Message-ID, without sender, subject or date)}
 
 #### Scenario: an unreadable message does not leak its headers
 
 - **GIVEN** a thread where one message sits on an object the caller may not read
 - **WHEN** the caller asks for the thread
 - **THEN** that message is a gap without sender, subject or date
+- @e2e exclude {a thread API with no screen of its own; asserted by phpunit:Controller\MailThreadEndpointTest::testAnUnreadableMemberIsAGapWithoutHeaders (a member on an unreadable object is a gap with empty from and subject and no date, and its text never appears)}
 
 #### Scenario: the same subject does not join two conversations
 
 - **GIVEN** two unrelated mails titled `Re: uw verzoek` with no shared headers
 - **WHEN** threads are assembled
 - **THEN** they are in two threads
+- @e2e exclude {a thread assembly with no screen of its own; asserted by phpunit:Service\Mail\MailThreadAssemblerTest::testEqualSubjectsWithoutHeadersStayApart (two Re: uw verzoek mails without shared headers stay in two threads)}
