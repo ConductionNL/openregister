@@ -51,17 +51,12 @@ final class EntityEditAuditor {
 	/**
 	 * The longest JSON value kept as is; a longer one is kept as hash and length.
 	 */
-	public const MAX_VALUE_BYTES = 2048;
+	public const MAX_VALUE_BYTES = AuditValueChange::MAX_VALUE_BYTES;
 
 	/**
 	 * What a masked credential reads as.
 	 */
-	public const MASK = '********';
-
-	/**
-	 * Key names whose value is never written to the trail, compared without case.
-	 */
-	private const CREDENTIAL_KEYS = ['password', 'secret', 'token', 'apikey', 'clientsecret', 'privatekey'];
+	public const MASK = AuditValueChange::MASK;
 
 	/**
 	 * Top-level fields the server derives on every save, and the version,
@@ -75,6 +70,13 @@ final class EntityEditAuditor {
 	private const KEYED = ['configuration', 'authorization'];
 
 	/**
+	 * Renders one changed path: compared, masked and size-capped.
+	 *
+	 * @var AuditValueChange
+	 */
+	private readonly AuditValueChange $values;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param AuditTrailMapperInterface $mapper      The audit trail, which seals the rows.
@@ -86,6 +88,7 @@ final class EntityEditAuditor {
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->values = new AuditValueChange();
 	}//end __construct()
 
 	/**
@@ -204,7 +207,7 @@ final class EntityEditAuditor {
 			return $this->keyedChanges(prefix: (string)$key, old: (array)$before, new: (array)$after);
 		}
 
-		return $this->change(path: (string)$key, old: $before, new: $after);
+		return $this->values->change(path: (string)$key, old: $before, new: $after);
 	}//end fieldChanges()
 
 	/**
@@ -243,7 +246,7 @@ final class EntityEditAuditor {
 			return $this->keyedChanges(prefix: $path, old: $before, new: $after);
 		}
 
-		return $this->change(path: $path, old: $before, new: $after);
+		return $this->values->change(path: $path, old: $before, new: $after);
 	}//end oneProperty()
 
 	/**
@@ -258,151 +261,11 @@ final class EntityEditAuditor {
 	private function keyedChanges(string $prefix, array $old, array $new): array {
 		$changes = [];
 		foreach ($this->keysOf(old: $old, new: $new) as $key) {
-			$changes = array_merge($changes, $this->change(path: $prefix . '.' . $key, old: ($old[$key] ?? null), new: ($new[$key] ?? null)));
+			$changes = array_merge($changes, $this->values->change(path: $prefix . '.' . $key, old: ($old[$key] ?? null), new: ($new[$key] ?? null)));
 		}
 
 		return $changes;
 	}//end keyedChanges()
-
-	/**
-	 * One entry when the values differ, none when they are the same.
-	 *
-	 * @param string $path The path.
-	 * @param mixed  $old  The value before.
-	 * @param mixed  $new  The value after.
-	 *
-	 * @return array<int, array{path: string, old: mixed, new: mixed}>
-	 */
-	private function change(string $path, mixed $old, mixed $new): array {
-		if ($this->same(a: $old, b: $new) === true) {
-			return [];
-		}
-
-		if ($this->namesCredential(path: $path) === true) {
-			return [['path' => $path, 'old' => $this->maskIfPresent(value: $old), 'new' => $this->maskIfPresent(value: $new)]];
-		}
-
-		return [['path' => $path, 'old' => $this->stored(value: $old), 'new' => $this->stored(value: $new)]];
-	}//end change()
-
-	/**
-	 * The value as written to the trail: credentials masked at any depth, long values hashed.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return mixed
-	 */
-	private function stored(mixed $value): mixed {
-		$value = $this->masked(value: $value);
-		$json  = (string)json_encode($value);
-		if (strlen($json) > self::MAX_VALUE_BYTES) {
-			return ['sha256' => hash('sha256', $json), 'length' => strlen($json)];
-		}
-
-		return $value;
-	}//end stored()
-
-	/**
-	 * The value with every credential-named key masked, at any depth.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return mixed
-	 */
-	private function masked(mixed $value): mixed {
-		if (is_array($value) === false) {
-			return $value;
-		}
-
-		foreach ($value as $key => $inner) {
-			if (is_string($key) === true && $this->isCredentialKey(key: $key) === true) {
-				$value[$key] = $this->maskIfPresent(value: $inner);
-				continue;
-			}
-
-			$value[$key] = $this->masked(value: $inner);
-		}
-
-		return $value;
-	}//end masked()
-
-	/**
-	 * Whether any segment of a path is a credential name.
-	 *
-	 * @param string $path The dotted path.
-	 *
-	 * @return bool
-	 */
-	private function namesCredential(string $path): bool {
-		foreach (explode('.', $path) as $segment) {
-			if ($this->isCredentialKey(key: $segment) === true) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end namesCredential()
-
-	/**
-	 * Whether a key names a credential.
-	 *
-	 * @param string $key The key.
-	 *
-	 * @return bool
-	 */
-	private function isCredentialKey(string $key): bool {
-		return in_array(strtolower($key), self::CREDENTIAL_KEYS, true);
-	}//end isCredentialKey()
-
-	/**
-	 * The mask for a value that was there, null for one that was not.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return string|null
-	 */
-	private function maskIfPresent(mixed $value): ?string {
-		if ($value === null) {
-			return null;
-		}
-
-		return self::MASK;
-	}//end maskIfPresent()
-
-	/**
-	 * Loose for scalars ("1" equals 1), strict otherwise, key order ignored in maps.
-	 *
-	 * @param mixed $a One value.
-	 * @param mixed $b The other.
-	 *
-	 * @return bool
-	 */
-	private function same(mixed $a, mixed $b): bool {
-		if (is_scalar($a) === true && is_scalar($b) === true) {
-			return ((string)$a === (string)$b);
-		}
-
-		return $this->canonical(value: $a) === $this->canonical(value: $b);
-	}//end same()
-
-	/**
-	 * The value with every map's keys sorted.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return mixed
-	 */
-	private function canonical(mixed $value): mixed {
-		if (is_array($value) === false) {
-			return $value;
-		}
-
-		if (array_is_list($value) === false) {
-			ksort($value);
-		}
-
-		return array_map(fn (mixed $inner): mixed => $this->canonical(value: $inner), $value);
-	}//end canonical()
 
 	/**
 	 * Whether a value is a map (an array with string keys, or empty).
