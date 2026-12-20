@@ -173,15 +173,17 @@ class FlowCalendarServiceTest extends TestCase {
 	}//end testADueMomentQueuesOneRunAndOnlyOnce()
 
 	public function testEnablingPlacesTheExistingRecordsAndSkipsThePastOnes(): void {
-		$this->records->expects($this->once())->method('recordsOf')->with('contracts', 'contracten')->willReturn(
-			[
-				'c-1' => ['einddatum' => '2026-12-01'],
-				'c-2' => ['einddatum' => '2027-01-01'],
-				'c-3' => ['einddatum' => '2027-02-15'],
-				'c-4' => ['einddatum' => '2027-03-10'],
-			]
+		$records = [
+			'c-1' => ['einddatum' => '2026-12-01'],
+			'c-2' => ['einddatum' => '2027-01-01'],
+			'c-3' => ['einddatum' => '2027-02-15'],
+			'c-4' => ['einddatum' => '2027-03-10'],
+		];
+		$this->records->expects($this->once())->method('recordsOf')->with('contracts', 'contracten')->willReturn($records);
+		$this->index->expects($this->once())->method('placeAll')->with(
+			$this->callback(static fn (array $trigger): bool => $trigger['node']['id'] === 'reminder'),
+			$records
 		);
-		$this->index->expects($this->exactly(4))->method('place');
 		$past = [
 			self::moment(objectUuid: 'c-1', due: '2026-11-01T00:00:00+00:00'),
 			self::moment(objectUuid: 'c-2', due: '2026-12-02T00:00:00+00:00'),
@@ -264,7 +266,7 @@ class FlowCalendarServiceTest extends TestCase {
 
 	public function testRecordsThatCannotBeReadAreLoggedAndTheTickGoesOn(): void {
 		$this->records->expects($this->once())->method('recordsOf')->willThrowException(new RuntimeException('register down'));
-		$this->index->expects($this->never())->method('place');
+		$this->index->expects($this->never())->method('placeAll');
 		$this->moments->expects($this->once())->method('findDue')->willReturn([]);
 
 		$logger = $this->createMock(LoggerInterface::class);

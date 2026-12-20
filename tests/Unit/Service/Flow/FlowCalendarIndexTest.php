@@ -139,6 +139,23 @@ class FlowCalendarIndexTest extends TestCase {
 		$this->index()->index(object: self::contract(end: '2027-03-31'));
 	}//end testANewDatePlacesTheMomentThirtyDaysBefore()
 
+	public function testPlaceAllPlacesAMomentForEachRecordOfTheTrigger(): void {
+		$this->moments->method('findMoment')->willReturn(null);
+		$placed = [];
+		$this->moments->expects($this->exactly(2))->method('insert')->willReturnCallback(
+			static function (FlowMoment $m) use (&$placed): FlowMoment {
+				$placed[$m->getObjectUuid()] = $m->getDueAt()->format(DATE_ATOM);
+				return $m;
+			}
+		);
+		$index = $this->index();
+		$trigger = $index->triggers()[0];
+
+		$index->placeAll(trigger: $trigger, records: ['c-1' => ['einddatum' => '2027-03-31'], 'c-2' => ['einddatum' => '2027-05-01']]);
+
+		$this->assertSame(['c-1' => '2027-03-01T00:00:00+00:00', 'c-2' => '2027-04-01T00:00:00+00:00'], $placed);
+	}//end testPlaceAllPlacesAMomentForEachRecordOfTheTrigger()
+
 	public function testAMovedDateMovesTheMomentAndMakesItWaitAgain(): void {
 		$existing = self::moment(dateValue: '2027-03-31', due: '2027-03-01T00:00:00+00:00', fired: new DateTime('2027-03-01T00:05:00+00:00'));
 		$this->moments->method('findMoment')->with('flow-1', 'reminder', 'contract-1')->willReturn($existing);
