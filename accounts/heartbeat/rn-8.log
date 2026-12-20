@@ -33,3 +33,5 @@
 - 2026-12-20T06:59:32Z rn-8 run-end 38m reason:other: app-decidiq batch pushed (3 pushes on #3105, push budget for the PR used), too little time for another app lane setup (composer ~5-10m) lanes:app-decidiq
 2026-12-20T07:22:03Z rn-8 start
 2026-12-20T07:28:55Z rn-8 end launchpad-budget-red-1219 #4531 draft + dispatch 50596414147; 3 remaining reds noted
+2026-12-20T07:48:21Z rn-8 end app-thematiq green:yes scenarios:832->767 perf:0 sig:0
+- 2026-12-20T07:48:21Z rn-8 run-end 26m reason:context-full (two lanes pushed and noted: #4531 draft + dispatch, #3642 +65 scenarios; state saved in app-state) lanes:launchpad-budget-red-1219,app-thematiq

@@ -1,1 +1,1 @@
-2026-12-20T07:12:52Z cx-3 app-hermiq: 18 units split (#2497 #2498 #2499 merged into feature/refactoring; #2500 open, merge refused by auto mode)
+2026-12-20T07:59:24Z cx-1 app-hermiq: hermiq#2501 13 units split (+5 mutation-driven tests, psalm baseline fix for feature/refactoring), non-draft into feature/refactoring

@@ -295,3 +295,16 @@
 2026-12-20T07:35:00Z dd-4 start
 2026-12-20T07:41:47Z dd-5 start
 2026-12-20T07:42:26Z dd-5 end perf-shillinq items 0/1 PR none (await merge #4061/#4062)
+2026-12-20T07:47:36Z dd-2 end perf-dossiq items 0/7 PR dossiq#10088
+- 2026-12-20T07:47:36Z dd-2 run-end 26m reason:other: 45-minute mark reached after one lane (stack built, bump PR + A/B + cause traced) lanes:perf-dossiq
+2026-12-20T07:47:58Z dd-2 correction: the run-end line above was premature (26m, miscounted the clock); run continues
+2026-12-20T07:48:47Z dd-6 start
+2026-12-20T07:52:53Z dd-1 end app-portaliq green:yes scenarios:none perf:0 sig:4 refactors on #4764 (dup windows 563->519)
+- 2026-12-20T07:52:53Z dd-1 run-end 40m reason:other: one batch pushed to #4764 at 38m; a third push this run would restart its CI for a small gain, notes in app-state/portaliq.md lanes:app-portaliq
+2026-12-20T07:55:35Z dd-2 end app-opencatalogi green:yes(not re-polled) scenarios:- perf:0 sig:8 units
+- 2026-12-20T07:55:35Z dd-2 run-end 34m reason:other: session at its working limit after two lanes; next unit candidates need restructures listed in app-state/opencatalogi.md lanes:perf-dossiq,app-opencatalogi
+2026-12-20T07:56:02Z dd-7 start
+2026-12-20T07:57:04Z dd-3 end app-openregister green:central-pin-pending scenarios:2020->1926 perf:0 sig:0
+- 2026-12-20T07:57:04Z dd-3 run-end 29m reason:context-full lanes:app-openregister
+2026-12-20T08:00:31Z dd-4 end app-integriq green:yes scenarios:covered 442->431 uncovered perf:0 sig:4 units
+2026-12-20T08:00:48Z dd-4 start

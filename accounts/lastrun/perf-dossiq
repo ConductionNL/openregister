@@ -1,1 +1,1 @@
-2026-12-20T07:03:09Z cx-6 perf-dossiq items 1/1 S done: dossiq#10087 (RequesterProjection takes the page case; -1 case read per open); nc-vue#3622 rest still waits
+2026-12-20T07:47:36Z dd-2 perf-dossiq items 0/1 L open: dossiq#10088 nc-vue dev.154 bump (case open 31->29 requests); rebind/permission 2x cause traced to the pre-load memo pass
