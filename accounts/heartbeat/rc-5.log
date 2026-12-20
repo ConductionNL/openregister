@@ -93,3 +93,4 @@
 - 2026-12-20T14:55:29Z rc-5 run-end 1m reason:other: budget-stop (rc week 93% >= 85% coordinator reserve) lanes:none
 2026-12-20T15:55:07Z rc-5 start
 2026-12-20T15:55:07Z rc-5 budget-stop ?/93 (rc coordinating reserve: week>=85%)
+- 2026-12-20T15:55:16Z rc-5 run-end 1m reason:other: budget-stop, rc is the coordinating account and its week is at 93% (reserve is 85%) lanes:none
