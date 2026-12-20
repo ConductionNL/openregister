@@ -1,1 +1,1 @@
-2026-12-20T04:30:13Z rc-4 pipelinq#5424 +3 commits: 16 JS units split (cellFormatters, signIn, 5 services), vitest 6310 OK, mergeable clean
+2026-12-20T05:13:11Z rc-3 app-pipelinq: #5424 +10 commits, 11 JS units split (92c3514), vitest 6328 OK, 13 tests added
