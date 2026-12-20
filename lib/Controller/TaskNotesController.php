@@ -66,11 +66,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectNotesQuery;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteEdit;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft;
-use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Controller\Support\TaskLeafGuard;
+use OCA\OpenRegister\Controller\Support\TaskNoteParams;
 use OCA\OpenRegister\Kernel\Contracts\NoteServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\TaskInterface;
 use OCP\AppFramework\Controller;
@@ -208,10 +207,8 @@ class TaskNotesController extends Controller {
 	 * @return JSONResponse The notes and their count.
 	 */
 	private function listNotes(TaskInterface $task): JSONResponse {
-		$params = $this->request->getParams();
-		$page = new ListQuery(limit: (int)($params['limit'] ?? 50), offset: (int)($params['offset'] ?? 0));
-
-		$notes = $this->notes->listNotes(query: new ObjectNotesQuery(objectUuid: (string)$task->getUuid(), page: $page));
+		$params = new TaskNoteParams(params: $this->request->getParams());
+		$notes  = $this->notes->listNotes(query: $params->notesQuery(objectUuid: (string)$task->getUuid()));
 
 		return new JSONResponse(['results' => $notes, 'total' => count($notes)]);
 	}//end listNotes()
@@ -311,11 +308,6 @@ class TaskNotesController extends Controller {
 	 * @return string|null The message, or null.
 	 */
 	private function message(): ?string {
-		$message = trim((string)($this->request->getParams()['message'] ?? ''));
-		if ($message === '') {
-			return null;
-		}
-
-		return $message;
+		return (new TaskNoteParams(params: $this->request->getParams()))->message();
 	}//end message()
 }//end class

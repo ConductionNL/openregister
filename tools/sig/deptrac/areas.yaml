@@ -4106,6 +4106,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/TaskLeafGuard[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/TaskNoteParams[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/TaskNotesControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/TaskPlatform[.]php$'
