@@ -413,3 +413,8 @@
 - Drift found (needs a spec decision, not tests): approval-routes REQ-AR-001/002/003/004/005/006 scenarios describe the retired stage engine (ApprovalRouteService::instantiate/record no longer exist; register.d/150 retired it; the engine runs on flows). meeting-quorum: percentage:N / fixed:N rule strings, the 409 body (S1), operations-domain not enforced (S3), API quorum object (003), chair override (005) are not implemented in the spec's form.
 - Left in a-m is now almost all browser scenarios (leaf-integrations, embargo-geheimhouding, governance-bodies, interests-and-integrity UI) plus the drift above. Next run: build the stack (dd-2 recipe above) and write Playwright batches, or file a QUESTION batch for the drift.
 - Gate check locally: python3 <hydra-gates>/scripts/lib/check_e2e_coverage.py <repo> (a copy sits in any openregister vendor/conduction/hydra-gates).
+
+## 2026-12-20T23:40:01Z cb-2 (sonnet, app-decidiq)
+- Goal 1: main head b53e9bb1 (merge of #3128 into main): its check runs were still 3 success / 2 skipped, none failing at read time. No CONFLICTING PRs; #3129 (feature/test-coverage) is clean and non-draft. Nothing to unblock.
+- Goals 2-4 not started: the cb account is the coordinating account with a reserve (5h window at 39% against a stop at 40%), so this run stayed short and built no stack. Next owner: dd-1's note above lists Playwright batches or a QUESTION batch for the spec drift.
+- NOTE for workers: the session only has openregister and .github in scope; other app repos need add_repo (access push) first, then gh api works.
