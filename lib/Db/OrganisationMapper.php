@@ -1474,12 +1474,20 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 	 */
 	#[\Override]
 	public function resolveMergeTarget(string $organisationUuid): string {
-		$seen = [$organisationUuid => true];
-		$current = $organisationUuid;
+		$seen     = [$organisationUuid => true];
+		$current  = $organisationUuid;
+		$verified = $organisationUuid;
 
 		// A chain longer than this is a data defect, not a deep hierarchy.
 		for ($hop = 0; $hop < self::MAX_MERGE_HOPS; $hop++) {
 			$next = $this->findMergeSuccessor(current: $current);
+			// A link to an organisation that cannot be loaded: stay on the last UUID
+			// that was verified, never hand back the dangling one.
+			if ($next === null) {
+				return $verified;
+			}
+
+			$verified = $current;
 			// The end of the chain, or a cycle (A merged into B merged into A): stop on the
 			// current node rather than looping; the caller gets a real, loadable tenant.
 			if ($next === '' || isset($seen[$next]) === true) {
@@ -1524,17 +1532,22 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 	}//end stopMergeResolution()
 
 	/**
-	 * The organisation the given one was merged into, or '' when the walk ends here
+	 * The organisation the given one was merged into, '' when the walk ends here, null when it cannot be loaded
 	 *
-	 * The walk ends on an organisation that cannot be loaded (stay on the last UUID
-	 * that was verified) and on one with no merge target or a merge into itself.
+	 * The walk ends on one with no merge target or a merge into itself. An
+	 * organisation that cannot be loaded answers null, so the walk stays on the
+	 * last UUID that was verified.
 	 *
 	 * @param string $current The organisation UUID reached so far
 	 *
-	 * @return string The next UUID in the merge chain, or '' to stop
+	 * @return string|null The next UUID in the merge chain, '' to stop, or null when $current cannot be loaded
 	 */
-	private function findMergeSuccessor(string $current): string {
+	private function findMergeSuccessor(string $current): ?string {
 		$next = $this->loadMergedInto(current: $current);
+		if ($next === null) {
+			return null;
+		}
+
 		if ($next === '' || $next === $current) {
 			return '';
 		}
@@ -1543,18 +1556,18 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 	}//end findMergeSuccessor()
 
 	/**
-	 * The stored merge target of an organisation, or '' when it has none or cannot be loaded
+	 * The stored merge target of an organisation, '' when it has none, null when it cannot be loaded
 	 *
 	 * @param string $current The organisation UUID reached so far
 	 *
-	 * @return string The stored merged_into value, or ''
+	 * @return string|null The stored merged_into value, '' when there is none, or null
 	 */
-	private function loadMergedInto(string $current): string {
+	private function loadMergedInto(string $current): ?string {
 		try {
 			$organisation = $this->findByUuid(uuid: $current);
 		} catch (DoesNotExistException|MultipleObjectsReturnedException $e) {
-			// Unresolvable link: stay on the last UUID we did verify.
-			return '';
+			// Unresolvable link: the caller stays on the last UUID it did verify.
+			return null;
 		}
 
 		return $organisation->getMergedInto() ?? '';

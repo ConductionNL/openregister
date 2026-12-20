@@ -74,6 +74,7 @@ prevent.
 - **GIVEN** organisation A whose `merged_into` names a UUID that does not exist
 - **WHEN** a caller resolves A
 - **THEN** A's own UUID is returned rather than the dangling one.
+- @e2e exclude tenant resolution with no screen of its own; asserted by phpunit:Db\OrganisationMapperBehaviourTest::testADanglingMergeLinkKeepsTheLastVerifiedUuid (a -> ghost resolves to a; a -> b -> ghost resolves to b) and phpunit:Db\OrganisationMapperTenancyGoldenTest::testResolveMergeTarget
 
 ### Requirement: Declared field types are keyed by property name (REQ-ORG-103)
 
