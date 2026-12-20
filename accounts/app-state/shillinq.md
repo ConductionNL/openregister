@@ -163,3 +163,7 @@
 - TRAP: phpcs 'Missing parameter comment' fires on '@param array{...} $x' with the description on the next line; write '@param array<string, mixed> $x Keys: a, b.' with the text on the same line.
 - TRAP: a python regex collapsing named args (key: value lines) must stop at the call's closing paren; one greedy positional regex ate a json_encode() line in LedgerPivotServiceTest. Diff the tests after every bulk rewrite.
 - Next (params finder >=5, excl Controller/Kernel): ReportGenerationService::generate (many test sites), DepositReconciliationService::reconcile, ReconciliationResolutionService::resolveMatch, MultiPoConsolidationService::disambiguateAmbiguousMatches, VATReturnService::createReturn, SigningDelegationService requestSignature (7)/onSigningCallback (8), BIKStaffelCalculator::compose (10); then the 265 private 4-param units (php ~/tools/params.php lib 4).
+
+## 2026-12-20T05:48:04Z rn-2 (sonnet)
+- Goal 1: main a6b78e01 has no failing check-runs. Goal 2: gate-19 1836 -> 1835 on #4060's branch (head after push in the PR): payment-run-four-eyes self-approval message linked to a new test that checks the message text and both l10n/source catalogues (mutation: nl value set equal to key -> test fails). Remaining count-1 specs (bookings-recurring-series, background-job-consolidation, schema-consolidation, etc.) are browser rows or structural/drift; earlier runs already judged most.
+- Next: bookings-recurring-series 'Create a recurring series' may be coverable via BookingSeriesCreateGoldenTest (golden compare; read Then vs golden first).

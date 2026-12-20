@@ -70,3 +70,4 @@
 2026-12-20T03:54:50Z rc-5 start
 - 2026-12-20T04:17:18Z rc-5 run-end 28m reason:other: lane app-humaniq goal 4 batch pushed, context budget and the other app lanes are leased or just run lanes:app-humaniq
 2026-12-20T04:17:18Z rc-5 end app-humaniq green:yes scenarios:none perf:0 sig:21 units
+2026-12-20T05:55:30Z rc-5 budget-stop ?/89 (coordinating reserve: week>=85)

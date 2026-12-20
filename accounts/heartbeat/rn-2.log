@@ -46,3 +46,5 @@
 2026-12-20T04:50:29Z rn-2 end app-opencatalogi green:yes scenarios:covered 0 perf:0 sig:1
 - 2026-12-20T04:50:29Z rn-2 run-end 19m reason:other: low effort budget, one unit plus tests pushed to #3803 lanes:app-opencatalogi
 2026-12-20T05:39:28Z rn-2 start
+2026-12-20T05:48:04Z rn-2 end app-shillinq green:yes scenarios:1836->1835 perf:0 sig:0
+- 2026-12-20T05:48:04Z rn-2 run-end 8m reason:context-full lanes:app-shillinq
