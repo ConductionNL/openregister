@@ -118,6 +118,7 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\CompositionHandler
  * @uses   \OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\SchemaCaller
  * @uses   \OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\TypeMapperHandler
+ * @uses   \OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\PropertyAuthGroups
  * @uses   \OCA\OpenRegister\Service\Rbac\ExplicitReveal
  * @uses   \OCA\OpenRegister\Service\WritePhaseProbe
  * @uses   \OCA\OpenRegister\Service\WriteCause

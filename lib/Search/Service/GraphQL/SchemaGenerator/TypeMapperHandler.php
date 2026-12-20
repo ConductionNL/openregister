@@ -124,6 +124,13 @@ class TypeMapperHandler {
 	private AggregationTypes $aggregationTypes;
 
 	/**
+	 * Reads the groups a property's authorization block names.
+	 *
+	 * @var PropertyAuthGroups
+	 */
+	private PropertyAuthGroups $authGroups;
+
+	/**
 	 * Callback to resolve a $ref string to the ObjectType of the schema it names.
 	 *
 	 * @var callable(string): ?ObjectType
@@ -147,6 +154,7 @@ class TypeMapperHandler {
 	) {
 		$this->refTypeResolver = $refTypeResolver;
 		$this->aggregationTypes = new AggregationTypes();
+		$this->authGroups = new PropertyAuthGroups();
 		$this->aggregationTypes->setScalars(scalars: $scalars);
 
 	}//end __construct()
@@ -182,7 +190,7 @@ class TypeMapperHandler {
 
 		// Handle object references.
 		if ($type === 'object' && isset($property['$ref']) === true) {
-			return $this->referencedType(ref: $property['$ref']);
+			return (($this->refTypeResolver)($property['$ref']) ?? $this->scalars['JSON']);
 		}
 
 		// Handle arrays of references.
@@ -202,17 +210,6 @@ class TypeMapperHandler {
 		return $this->primitiveType(property: $property, formats: self::OUTPUT_FORMATS);
 
 	}//end mapPropertyToGraphQLType()
-
-	/**
-	 * The object type a `$ref` resolves to, or JSON when it resolves to nothing.
-	 *
-	 * @param mixed $ref The reference.
-	 *
-	 * @return Type The GraphQL type
-	 */
-	private function referencedType(mixed $ref): Type {
-		return (($this->refTypeResolver)($ref) ?? $this->scalars['JSON']);
-	}//end referencedType()
 
 	/**
 	 * Map a JSON Schema property to a GraphQL input type.
@@ -292,30 +289,13 @@ class TypeMapperHandler {
 
 		$this->inputTypes[$key] = new InputObjectType(
 			[
-				'name' => $this->filterTypeName(schema: $schema) . 'Filter',
+				'name' => $this->inputTypeName(schema: $schema) . 'Filter',
 				'fields' => $this->filterFieldsOrPlaceholder(schema: $schema),
 			]
 		);
 
 		return $this->inputTypes[$key];
 	}//end getFilterInputType()
-
-	/**
-	 * The GraphQL type name a schema's filter input is named after: its slug,
-	 * or `Schema<id>` when it has none.
-	 *
-	 * @param RegisterSchema $schema The register schema
-	 *
-	 * @return string The type name.
-	 */
-	private function filterTypeName(RegisterSchema $schema): string {
-		$filterSlug = $schema->getSlug();
-		if ($filterSlug === null || $filterSlug === '') {
-			$filterSlug = 'Schema' . $schema->getId();
-		}
-
-		return $this->names->toTypeName($filterSlug, $schema->getId());
-	}//end filterTypeName()
 
 	/**
 	 * The filterable fields of a schema, or a placeholder field when it has
@@ -902,7 +882,7 @@ class TypeMapperHandler {
 		// Core reads the blocks; the schema entity's own reader is deprecated.
 		$authProps = $this->propertyRbac->propertyAuthorizations(schema: $schema);
 		foreach ($authProps as $propName => $authConfig) {
-			$groups = $this->authorizedGroups(authConfig: $authConfig);
+			$groups = $this->authGroups->of(authConfig: $authConfig);
 			if (empty($groups) === false) {
 				$result[$propName] = 'Requires group: ' . implode(separator: ', ', array: $groups);
 			}
@@ -911,47 +891,6 @@ class TypeMapperHandler {
 		return $result;
 	}//end getPropertyAuthDescriptions()
 
-	/**
-	 * The distinct groups named by the read and update rules of one property's
-	 * authorization block, in rule order.
-	 *
-	 * @param array<string, mixed> $authConfig The authorization block.
-	 *
-	 * @return array<int, string> The groups.
-	 */
-	private function authorizedGroups(array $authConfig): array {
-		$groups = [];
-		foreach (['read', 'update'] as $action) {
-			foreach (($authConfig[$action] ?? []) as $rule) {
-				$group = $this->ruleGroup(rule: $rule);
-				if ($group !== null) {
-					$groups[] = $group;
-				}
-			}
-		}
-
-		return array_values(array_unique(array: $groups));
-	}//end authorizedGroups()
-
-	/**
-	 * The group a single rule names: the rule itself when it is a string, its
-	 * `group` key when it is a conditional rule, null otherwise.
-	 *
-	 * @param mixed $rule The rule.
-	 *
-	 * @return mixed The group, or null.
-	 */
-	private function ruleGroup(mixed $rule): mixed {
-		if (is_string(value: $rule) === true) {
-			return $rule;
-		}
-
-		if (is_array(value: $rule) === true && isset($rule['group']) === true) {
-			return $rule['group'];
-		}
-
-		return null;
-	}//end ruleGroup()
 	/**
 	 * Whether the object type of this caller carries a field for a property.
 	 *
