@@ -513,3 +513,5 @@
 - 2026-12-20T13:40:40Z dd-3 run-end ~45m reason:other: lane milestone pushed (task 6a + beta.12); sandbox clock unreliable (shows ~13m), minutes estimated from test run durations; 4c needs a live Playwright stack, left for a fresh run lanes:launchpad-no-admin-templates-1220
 2026-12-20T13:41:53Z dd-5 start
 2026-12-20T13:49:01Z dd-6 start
+2026-12-20T13:49:33Z dd-2 end app-openregister green:no (phpmd, other lanes) scenarios:1774->1757 perf:0 sig:0
+- 2026-12-20T13:49:33Z dd-2 run-end 28m reason:context-full lanes:app-openregister
