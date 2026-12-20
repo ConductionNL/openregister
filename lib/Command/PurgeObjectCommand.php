@@ -40,11 +40,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Command;
 
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
-use OCA\OpenRegister\Db\MagicMapperInterface;
-use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
@@ -78,18 +74,11 @@ class PurgeObjectCommand extends Command {
 	];
 
 	/**
-	 * Magic-table object lookup and delete.
+	 * Finds and destroys the named rows.
 	 *
-	 * @var MagicMapperInterface
+	 * @var PurgeCandidateFinder
 	 */
-	private readonly MagicMapperInterface $objectMapper;
-
-	/**
-	 * Schema lookup, to read the archival annotation.
-	 *
-	 * @var SchemaMapperInterface
-	 */
-	private readonly SchemaMapperInterface $schemaMapper;
+	private readonly PurgeCandidateFinder $finder;
 
 	/**
 	 * Wire the mappers.
@@ -103,8 +92,7 @@ class PurgeObjectCommand extends Command {
 		SchemaCatalogInterface $catalog,
 		private readonly AuditTrailMapperInterface $auditTrailMapper,
 	) {
-		$this->objectMapper = $catalog->tables();
-		$this->schemaMapper = $catalog->schemas();
+		$this->finder = new PurgeCandidateFinder(catalog: $catalog);
 		parent::__construct();
 	}//end __construct()
 
@@ -270,13 +258,13 @@ class PurgeObjectCommand extends Command {
 	 */
 	private function purgeNamed(PurgeRun $run, string $uuid): int {
 		try {
-			$object = $this->findIncludingDeleted(uuid: $uuid);
+			$candidate = $this->finder->find(uuid: $uuid);
 		} catch (\Throwable $e) {
 			$run->output->writeln(sprintf('<error>%s: not found (%s)</error>', $uuid, $e->getMessage()));
 			return 1;
 		}
 
-		return $this->purgeCandidate(run: $run, candidate: $this->candidateFor(uuid: $uuid, object: $object));
+		return $this->purgeCandidate(run: $run, candidate: $candidate);
 	}//end purgeNamed()
 
 	/**
@@ -289,46 +277,14 @@ class PurgeObjectCommand extends Command {
 	 */
 	private function purgeFromJob(PurgeRun $run, string $uuid): int {
 		try {
-			$object = $this->findIncludingDeleted(uuid: $uuid);
+			$candidate = $this->finder->find(uuid: $uuid);
 		} catch (\Throwable $e) {
 			$run->output->writeln(sprintf('%s: already gone', $uuid));
 			return 0;
 		}
 
-		return $this->purgeCandidate(run: $run, candidate: $this->candidateFor(uuid: $uuid, object: $object));
+		return $this->purgeCandidate(run: $run, candidate: $candidate);
 	}//end purgeFromJob()
-
-	/**
-	 * Find an object by UUID, trashed ones included, outside RBAC and tenancy.
-	 *
-	 * @param string $uuid The object UUID.
-	 *
-	 * @return ObjectEntity The object.
-	 *
-	 * @throws \Throwable When no object matches.
-	 */
-	private function findIncludingDeleted(string $uuid): ObjectEntity {
-		return $this->objectMapper->find(
-			identifier: $uuid,
-			register: null,
-			schema: null,
-			includeDeleted: true,
-			_rbac: false,
-			_multitenancy: false
-		);
-	}//end findIncludingDeleted()
-
-	/**
-	 * The candidate a found object makes, with its schema resolved.
-	 *
-	 * @param string       $uuid   The UUID as named.
-	 * @param ObjectEntity $object The object it resolved to.
-	 *
-	 * @return PurgeCandidate The candidate.
-	 */
-	private function candidateFor(string $uuid, ObjectEntity $object): PurgeCandidate {
-		return new PurgeCandidate(uuid: $uuid, object: $object, schema: $this->resolveSchema(object: $object));
-	}//end candidateFor()
 
 	/**
 	 * Refuse, report or destroy one found object.
@@ -366,7 +322,7 @@ class PurgeObjectCommand extends Command {
 	 */
 	private function destroy(PurgeRun $run, PurgeCandidate $candidate): int {
 		try {
-			$this->objectMapper->delete($candidate->object);
+			$this->finder->destroy(candidate: $candidate);
 		} catch (\Throwable $e) {
 			$run->output->writeln(sprintf('<error>%s: purge failed (%s)</error>', $candidate->uuid, $e->getMessage()));
 			return 1;
@@ -425,24 +381,4 @@ class PurgeObjectCommand extends Command {
 
 		return null;
 	}//end refusalReason()
-
-	/**
-	 * Resolve an object's schema, or null when it cannot be found.
-	 *
-	 * @param ObjectEntity $object The object whose schema to resolve.
-	 *
-	 * @return Schema|null The schema, or null.
-	 */
-	private function resolveSchema(ObjectEntity $object): ?Schema {
-		$schemaId = $object->getSchema();
-		if ($schemaId === null || $schemaId === '') {
-			return null;
-		}
-
-		try {
-			return $this->schemaMapper->find((int)$schemaId);
-		} catch (\Throwable $e) {
-			return null;
-		}
-	}//end resolveSchema()
 }//end class
