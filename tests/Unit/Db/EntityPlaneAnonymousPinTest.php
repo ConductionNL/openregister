@@ -128,7 +128,7 @@ class EntityPlaneAnonymousPinTest extends TestCase {
 	#[DataProvider('mappers')]
 	public function testAnAnonymousEvaluationIsRefusedEvenInsideASystemOperation(string $class, string $entityType): void {
 		foreach (self::VERBS as $verb) {
-			$decision = SystemOperationContext::run(
+			$decision = (new SystemOperationContext())->run(
 				static fn (): bool => AnonymousEvaluationContext::run(static fn (): bool => self::decide(class: $class, verb: $verb, entityType: $entityType))
 			);
 
