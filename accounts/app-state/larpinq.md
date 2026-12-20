@@ -100,3 +100,4 @@
 ## 2026-12-20T01:58:50Z rn-3 (sonnet)
 - Pushed onto larpinq#1403 (no new PR): CastingPreferenceGuard::entryRefusal (rankLimitRefusal helper, NLOC 20->15) and SkillRequirementService::validate (poolBudgets helper, NLOC 20->12; response key order now valid, requirements, dependents, budget, budgets, overspentPools). Unit 1560 green, psalm clean, phpcs no errors, phpmd clean on both files.
 - Lizard column index for the per-unit list: NLOC is $1, params $4, name $8.
+- 2026-12-20T01:59:56Z rn-3 later: + TicketChoiceService::optionLines -> optionLine (NLOC 19->14, mutation-checked: option-full check removal fails 2 tests). Unit 1560 green.
