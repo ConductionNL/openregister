@@ -82,6 +82,7 @@ A non-exempt mail to an external address MUST carry integriq's unsubscribe link 
 
 - **WHEN** a flow step mails an external address with `messageCategory: besluit`
 - **THEN** the body has no unsubscribe line and the message has no `List-Unsubscribe` header
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowMessagingServiceExternalRecipientsTest::testABesluitMailCarriesNoLinkWithIntegriqPresent
 
 ### Requirement: OpenRegister owns one shared List-Unsubscribe helper (REQ-ERO-005)
 

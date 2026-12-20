@@ -200,6 +200,7 @@ When `TextExtractionService` stores a file's text chunks it SHALL store a 128-va
 - **GIVEN** a file with a stored signature
 - **WHEN** its text changes and it is re-extracted
 - **THEN** exactly one signature is stored for it and it matches the new text
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Quality\TextSignatureExtractionTest::testReExtractionReplacesTheSignature
 
 #### Scenario: a cover note is not signed
 
@@ -223,6 +224,7 @@ When `TextExtractionService` stores a file's text chunks it SHALL store a 128-va
 - **GIVEN** two near-identical files, one in an object the caller may not read
 - **WHEN** the caller asks with both file ids
 - **THEN** no group is returned and the unreadable file appears nowhere in the response
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\NearDuplicateEndpointTest::testAnUnreadableFileIsLeftOutBeforeComparing
 
 #### Scenario: a scan without text is said not compared
 
