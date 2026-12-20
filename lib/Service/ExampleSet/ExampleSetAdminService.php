@@ -119,7 +119,7 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) refresh is the occ --refresh option of an install, carried into the run record.
 	 */
 	#[\Override]
-	public function start(string $action, string $set, array $adopt=[], bool $refresh=false): array {
+	public function start(string $action, string $set, array $adopt, bool $refresh): array {
 		if (in_array($action, self::ACTIONS, true) === false) {
 			return ['outcome' => 'unknown-action', 'message' => 'No example-set run is called "'.$action.'".', 'run' => null];
 		}

@@ -65,7 +65,7 @@ interface ExampleSetAdminServiceInterface extends ExampleSetListingInterface {
 	 *
 	 * @spec openspec/changes/example-set-admin-http/specs/example-sets/spec.md#requirement-one-run-of-a-set-at-a-time-over-http
 	 */
-	public function start(string $action, string $set, array $adopt=[], bool $refresh=false): array;
+	public function start(string $action, string $set, array $adopt, bool $refresh): array;
 
 	/**
 	 * The last run of a set; the first read after an install hands out its new passwords and forgets them.

@@ -112,7 +112,7 @@ class ExampleSetController extends Controller {
 	 */
 	#[AuthorizedAdminSetting(AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function check(string $set): JSONResponse {
-		return $this->started(outcome: $this->sets->start(action: 'check', set: $set, adopt: $this->adopted()));
+		return $this->started(outcome: $this->sets->start(action: 'check', set: $set, adopt: $this->adopted(), refresh: false));
 	}//end check()
 
 	/**
@@ -141,7 +141,7 @@ class ExampleSetController extends Controller {
 	 */
 	#[AuthorizedAdminSetting(AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function remove(string $set): JSONResponse {
-		return $this->started(outcome: $this->sets->start(action: 'remove', set: $set));
+		return $this->started(outcome: $this->sets->start(action: 'remove', set: $set, adopt: [], refresh: false));
 	}//end remove()
 
 	/**
