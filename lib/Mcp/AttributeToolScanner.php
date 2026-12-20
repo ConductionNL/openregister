@@ -47,9 +47,6 @@ namespace OCA\OpenRegister\Mcp;
 use OCA\OpenRegister\Mcp\Attribute\McpTool;
 use ReflectionAttribute;
 use ReflectionClass;
-use ReflectionMethod;
-use ReflectionNamedType;
-use ReflectionParameter;
 use Throwable;
 
 /**
@@ -269,17 +266,19 @@ final class AttributeToolScanner {
 		$docLines = ToolDocblock::lines(docComment: $method->getDocComment());
 		$name     = $attribute->name ?? $method->getName();
 
+		$schemas  = new ToolMethodSchema(method: $method);
+
 		$descriptor = [
 			'id' => $run->subject->appId . '.' . $name,
 			'name' => $name,
 			'description' => $this->describe(run: $run, attribute: $attribute),
-			'inputSchema' => $this->inferInputSchema(method: $method, docParams: ToolDocblock::params(docLines: $docLines)),
+			'inputSchema' => $schemas->inferInputSchema(docParams: ToolDocblock::params(docLines: $docLines)),
 			'class' => $run->subject->className,
 			'method' => $method->getName(),
-			'paramNames' => $this->paramNames(method: $method),
+			'paramNames' => $schemas->paramNames(),
 		];
 
-		return ($descriptor + $this->outputSchemaOf(method: $method) + ToolDescriptorExtras::of(attribute: $attribute, method: $method));
+		return ($descriptor + $schemas->outputSchemaOf() + ToolDescriptorExtras::of(attribute: $attribute, method: $method));
 	}//end buildDescriptor()
 
 	/**
@@ -299,116 +298,4 @@ final class AttributeToolScanner {
 
 		return $description;
 	}//end describe()
-
-	/**
-	 * The method's parameter names, in order.
-	 *
-	 * @param ReflectionMethod $method The attributed method.
-	 *
-	 * @return list<string> The names.
-	 */
-	private function paramNames(ReflectionMethod $method): array {
-		return array_map(
-			callback: static fn (ReflectionParameter $param): string => $param->getName(),
-			array: $method->getParameters()
-		);
-	}//end paramNames()
-
-	/**
-	 * Infer the `inputSchema` from the method's parameter type hints and
-	 * docblock `@param` tags. Parameters without a default value are
-	 * `required` (REQ-ATTR-001).
-	 *
-	 * @param ReflectionMethod $method The attributed method.
-	 * @param array<string, string> $docParams Parameter name → docblock description.
-	 *
-	 * @return array<string, mixed> JSON-Schema-shaped input schema.
-	 *
-	 * @spec openspec/specs/ai-mcp/spec.md
-	 *   (Requirement: REQ-ATTR-001 — inputSchema is inferred from type hints and @param)
-	 */
-	private function inferInputSchema(ReflectionMethod $method, array $docParams): array {
-		$properties = [];
-		$required   = [];
-		foreach ($method->getParameters() as $param) {
-			$properties[$param->getName()] = $this->paramSchema(param: $param, description: ($docParams[$param->getName()] ?? ''));
-			if ($param->isOptional() === false) {
-				$required[] = $param->getName();
-			}
-		}
-
-		$schema = ['type' => 'object', 'properties' => $properties];
-		if ($required !== []) {
-			$schema['required'] = $required;
-		}
-
-		return $schema;
-	}//end inferInputSchema()
-
-	/**
-	 * JSON-Schema-shaped property for a single parameter, from its PHP type
-	 * hint and its docblock description.
-	 *
-	 * @param ReflectionParameter $param       The parameter to describe.
-	 * @param string              $description The `@param` description, or ''.
-	 *
-	 * @return array<string, mixed> The property schema (possibly empty when nothing can be inferred).
-	 */
-	private function paramSchema(ReflectionParameter $param, string $description): array {
-		$property = [];
-		$jsonType = ReflectionJsonType::of(type: $param->getType());
-		if ($jsonType !== null) {
-			$property['type'] = $jsonType;
-		}
-
-		if ($description !== '') {
-			$property['description'] = $description;
-		}
-
-		return $property;
-	}//end paramSchema()
-
-	/**
-	 * The `outputSchema` descriptor key, when an output schema is inferable.
-	 *
-	 * @param ReflectionMethod $method The attributed method.
-	 *
-	 * @return array{outputSchema?: array<string, mixed>}
-	 */
-	private function outputSchemaOf(ReflectionMethod $method): array {
-		$outputSchema = $this->inferOutputSchema(method: $method);
-		if ($outputSchema === null) {
-			return [];
-		}
-
-		return ['outputSchema' => $outputSchema];
-	}//end outputSchemaOf()
-
-	/**
-	 * Best-effort `outputSchema` from the return type.
-	 * Omitted (null) for untyped/void/mixed/bare-array returns per
-	 * design.md's "best-effort" contract.
-	 *
-	 * @param ReflectionMethod $method The attributed method.
-	 *
-	 * @return array<string, mixed>|null The output schema, or null when not inferable.
-	 *
-	 * @spec openspec/specs/ai-mcp/spec.md
-	 *   (Requirement: REQ-ATTR-001 — outputSchema inferred from return type / @return where available)
-	 */
-	private function inferOutputSchema(ReflectionMethod $method): ?array {
-		$type = $method->getReturnType();
-		if (($type instanceof ReflectionNamedType) === false) {
-			return null;
-		}
-
-		$jsonType = ReflectionJsonType::named(type: $type);
-		if ($jsonType === null || $jsonType === 'array') {
-			// Untyped array / mixed / void — too little information to be
-			// useful; deliberately omitted (design.md "best-effort").
-			return null;
-		}
-
-		return ['type' => ReflectionJsonType::of(type: $type)];
-	}//end inferOutputSchema()
 }//end class
