@@ -4203,9 +4203,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
      * @spec openspec/specs/object-lifecycle/spec.md#requirement-an-engine-may-stamp-the-readonly-fields-it-owns
-     *
-     * @SuppressWarnings(PHPMD.StaticAccess) ReadOnlyStamp is a request-wide frame stack of stamped fields, shared by design.
-     * SystemOperationContext is a request-wide elevation depth, enterable only from code, shared by design.
      */
     private function readOnlyViolations(WriteConstraintCheck $check, ?string $uuid=null): array
     {
@@ -4221,10 +4218,12 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             schema: $this->currentSchema
         );
 
+        $stamp = new ReadOnlyStamp();
+
         return array_values(
             array_filter(
                 $violations,
-                static fn (array $violation): bool => ReadOnlyStamp::allows(uuid: $uuid, property: (string)($violation['property'] ?? '')) === false
+                static fn (array $violation): bool => $stamp->permits(uuid: $uuid, property: (string)($violation['property'] ?? '')) === false
             )
         );
     }//end readOnlyViolations()

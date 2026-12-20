@@ -566,14 +566,13 @@ class MergeService implements ObjectMergerInterface {
 	 * @return void
 	 *
 	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.3
-	 * @SuppressWarnings(PHPMD.StaticAccess) ReadOnlyStamp::run() is a scope frame like WriteCause; there is no instance to inject.
 	 */
 	private function markMerged(MergeRun $run): void {
 		$fromObject  = $run->pair->fromObject;
 		$statusField = $run->setting(key: 'statusField', default: self::DEFAULT_STATUS_FIELD);
 		$run->fromData[$statusField] = $run->setting(key: 'mergedStatus', default: self::DEFAULT_MERGED_STATUS);
 		$fromObject->setObject($run->fromData);
-		ReadOnlyStamp::run(
+		(new ReadOnlyStamp())->stamp(
 			uuid: (string)$fromObject->getUuid(),
 			properties: [$statusField],
 			operation: fn () => $this->saveInPlace(object: $fromObject)
@@ -588,12 +587,11 @@ class MergeService implements ObjectMergerInterface {
 	 * @return void
 	 *
 	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.3
-	 * @SuppressWarnings(PHPMD.StaticAccess) ReadOnlyStamp::run() is a scope frame like WriteCause; there is no instance to inject.
 	 */
 	private function saveSurvivor(MergeRun $run): void {
 		$intoObject = $run->pair->intoObject;
 		$intoObject->setObject($this->survivorPayload(run: $run));
-		$run->survivor = ReadOnlyStamp::run(
+		$run->survivor = (new ReadOnlyStamp())->stamp(
 			uuid: (string)$intoObject->getUuid(),
 			properties: $this->engineFields(schema: $run->pair->schema),
 			operation: fn (): ObjectEntity => $this->objectService->saveObject(
@@ -803,7 +801,6 @@ class MergeService implements ObjectMergerInterface {
 	 *
 	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.4
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	#[\Override]
 	public function reverseMerge(string $mergeOperationId, string $reversedBy): array {
@@ -1591,7 +1588,6 @@ class MergeService implements ObjectMergerInterface {
 	 *
 	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.4
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	private function restoreObjectState(string $uuid, array $state): void {
 		try {
@@ -1618,7 +1614,7 @@ class MergeService implements ObjectMergerInterface {
 		}
 
 		$entity->setObject($state);
-		ReadOnlyStamp::run(
+		(new ReadOnlyStamp())->stamp(
 			uuid: (string)$entity->getUuid(),
 			properties: $this->engineFields(schema: $this->loadSchema(object: $entity)),
 			operation: fn (): ObjectEntity => $this->saveInPlace(object: $entity)
@@ -1636,7 +1632,6 @@ class MergeService implements ObjectMergerInterface {
 	 *
 	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.4
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	private function restoreSourceLink(string $sourceUuid, $link): void {
 		try {
@@ -1667,7 +1662,6 @@ class MergeService implements ObjectMergerInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#3.3
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	private function restoreReverseFkMove(array $move): void {
 		$sourceUuid = (string)($move['sourceUuid'] ?? '');
@@ -1869,7 +1863,6 @@ class MergeService implements ObjectMergerInterface {
 	 *
 	 * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-is-refused-when-the-merger-cannot-read-everything-being-merged-req-dmd-002
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	private function loadUnrendered(string $uuid): ?ObjectEntity {
 		try {
@@ -2183,7 +2176,6 @@ class MergeService implements ObjectMergerInterface {
 	 *
 	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.2
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	private function loadReadable(string $uuid): ObjectEntity {
 		try {

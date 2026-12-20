@@ -45,6 +45,11 @@ namespace OCA\OpenRegister\Service;
 /**
  * A scope naming one object and the readOnly fields an engine stamps on it.
  *
+ * The frames are one request-wide static stack read through instance methods,
+ * so every instance answers the same. The static run()/allows() pair stays for
+ * the apps that call it by class name (pipelinq, dossiq); openregister's own
+ * callers use stamp()/permits() on an instance.
+ *
  * @spec openspec/specs/object-lifecycle/spec.md#requirement-an-engine-may-stamp-the-readonly-fields-it-owns
  */
 final class ReadOnlyStamp {
@@ -57,12 +62,6 @@ final class ReadOnlyStamp {
 	private static array $frames = [];
 
 	/**
-	 * This class is a static scope holder and must not be instantiated.
-	 */
-	private function __construct() {
-	}//end __construct()
-
-	/**
 	 * Run a callable while the named fields of one object may be stamped despite `readOnly`.
 	 *
 	 * @param string       $uuid       The object the engine writes.
@@ -73,7 +72,7 @@ final class ReadOnlyStamp {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-an-engine-may-stamp-the-readonly-fields-it-owns
 	 */
-	public static function run(string $uuid, array $properties, callable $operation) {
+	public function stamp(string $uuid, array $properties, callable $operation) {
 		$names = [];
 		foreach ($properties as $property) {
 			if ($property !== '') {
@@ -88,6 +87,23 @@ final class ReadOnlyStamp {
 		} finally {
 			array_pop(self::$frames);
 		}
+	}//end stamp()
+
+	/**
+	 * Run a callable while the named fields of one object may be stamped despite `readOnly`.
+	 *
+	 * The class-name entry for other apps; it opens the same frame as stamp().
+	 *
+	 * @param string       $uuid       The object the engine writes.
+	 * @param list<string> $properties The top-level fields the engine owns on it.
+	 * @param callable     $operation  The write.
+	 *
+	 * @return mixed Whatever the callable returns.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-an-engine-may-stamp-the-readonly-fields-it-owns
+	 */
+	public static function run(string $uuid, array $properties, callable $operation) {
+		return (new self())->stamp(uuid: $uuid, properties: $properties, operation: $operation);
 	}//end run()
 
 	/**
@@ -100,7 +116,7 @@ final class ReadOnlyStamp {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-an-engine-may-stamp-the-readonly-fields-it-owns
 	 */
-	public static function allows(?string $uuid, string $property): bool {
+	public function permits(?string $uuid, string $property): bool {
 		if ($uuid === null || $uuid === '') {
 			return false;
 		}
@@ -112,5 +128,21 @@ final class ReadOnlyStamp {
 		}
 
 		return false;
+	}//end permits()
+
+	/**
+	 * Whether an open stamp lets this field of this object skip the readOnly comparison.
+	 *
+	 * The class-name entry for other apps; it reads the same frames as permits().
+	 *
+	 * @param string|null $uuid     The object being written; null (a create) never matches.
+	 * @param string      $property The top-level field.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-an-engine-may-stamp-the-readonly-fields-it-owns
+	 */
+	public static function allows(?string $uuid, string $property): bool {
+		return (new self())->permits(uuid: $uuid, property: $property);
 	}//end allows()
 }//end class

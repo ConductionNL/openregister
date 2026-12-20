@@ -196,4 +196,29 @@ class ObjectServiceReadOnlyStampTest extends TestCase {
 		$this->assertFalse(ReadOnlyStamp::allows(uuid: 'case-1', property: 'mergeState'));
 		$this->assertFalse(ReadOnlyStamp::allows(uuid: null, property: 'mergeState'));
 	}//end testTheScopeEndsWithTheCallableAndNests()
+
+	/**
+	 * Instances and the class-name entry share one request-wide stack of stamps.
+	 *
+	 * @return void
+	 */
+	public function testInstancesAndTheClassNameEntryShareTheStamps(): void {
+		$seen = (new ReadOnlyStamp())->stamp(
+			uuid: 'case-1',
+			properties: ['mergeState'],
+			operation: fn (): array => [
+				(new ReadOnlyStamp())->permits(uuid: 'case-1', property: 'mergeState'),
+				ReadOnlyStamp::allows(uuid: 'case-1', property: 'mergeState'),
+				ReadOnlyStamp::run(
+					uuid: 'case-2',
+					properties: ['goldenRecord'],
+					operation: fn (): bool => (new ReadOnlyStamp())->permits(uuid: 'case-2', property: 'goldenRecord')
+				),
+			]
+		);
+
+		$this->assertSame([true, true, true], $seen);
+		$this->assertFalse((new ReadOnlyStamp())->permits(uuid: 'case-1', property: 'mergeState'));
+		$this->assertFalse((new ReadOnlyStamp())->permits(uuid: '', property: 'mergeState'));
+	}//end testInstancesAndTheClassNameEntryShareTheStamps()
 }//end class
