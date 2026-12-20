@@ -473,6 +473,12 @@ class DashboardControllerTest extends TestCase {
 		$this->assertSame(200, $data['objectsByRegister']['status']);
 		$this->assertSame(200, $data['auditTrailStats']['status']);
 		$this->assertCount(7, $data);
+		$others = array_diff_key($data, ['objectsBySchema' => true]);
+		$this->assertCount(6, $others);
+		$this->assertSame(array_fill_keys(array_keys($others), 200), array_map(static fn (array $panel): int => $panel['status'], $others), 'the other six panels answer 200');
+		foreach ($others as $panel) {
+			$this->assertArrayHasKey('data', $panel);
+		}
 	}
 
 	/**

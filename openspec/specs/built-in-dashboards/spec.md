@@ -147,11 +147,13 @@ read its panels through this one request.
 - **WHEN** the dashboard reads its panels
 - **THEN** that panel SHALL answer 500 with its error
 - **AND** the other six panels SHALL answer 200 with their data
+- @e2e exclude an HTTP contract of the panels read; the dashboard page draws what it is given; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\Controller\DashboardControllerTest::testGetPanelsKeepsAFailingPanelToItself
 
 #### Scenario: a non-admin asks for the panels
 - **GIVEN** a signed-in user who is not an administrator
 - **WHEN** they request `GET /api/dashboard/panels`
 - **THEN** the answer SHALL be 403 and no panel SHALL be computed
+- @e2e exclude an HTTP contract (403) with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\Controller\DashboardControllerTest::testAnalyticsEndpointsRejectNonAdmin
 
 ### Requirement: The dashboard's search-trail reads go out together
 
