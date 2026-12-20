@@ -16,3 +16,31 @@
   - The local diff is in ~/migration-apps/src/integriq-4938 on Ruben's laptop; take the same change in your branch.
   - Also: the "Organisatie" field sits lower than "Naam van de App" in the form (misaligned labels). Align them.
   - A review for cloud readiness is running from the laptop. Its must-fix list will be appended here.
+- 2026-12-20 apps-extra-ce: **cloud-readiness review of #4938 (head e861a94 plus the localhost patch). Verdict: ready after A, B, C; D and E strongly advised.** Do these before Ruben presses the button on cloud. Security checks (nonce, admin-only, CSRF on start, CSP, SSRF, no secret leakage, replayed code) are all OK.
+  - **A. The background read needs an acting identity.** The credential is minted personal, owned by the admin (CredentialStore.php:153,161). GitHubAppCredentialReader.php:64 resolves with no acting user. With no session (IssueTrackerPollJob, IssueWriteBackJob), OR's assertPersonalOwner denies with "unauthenticated", so the sync never runs. Case publish by a different admin is refused too. The connection test is green only because it runs in the owner's session.
+    - Fix: record the owner uid in the facts (Steps::convert ~209, ::manual ~280) and pass actingUserId when there is no session. Better, per ADR-064 Rule 4: mint organisation scope and pass actingOrganisationId.
+    - Add a test that resolves a personal credential with no session (the fake broker hides this today).
+  - **B. Wire the webhook secret into the receiver.** WebhookConnection.php:179-183 verifies against the `github-issues-webhook` consumer's authorizationConfiguration.secret. The flow stores GitHub's webhook_secret only in the broker, and the admin never sees it, so on cloud every delivery from all repos gives 503 or 401 plus admin alerts.
+    - Fix: either upsert the consumer with that secret (scheme github) in convert(), or let signatureConfig read the secret from the connection's broker credential.
+  - **C. Fail safely.**
+    - start(): before issuing the nonce, check the broker can mint (broker(), mintCredential, CredentialMint).
+    - convert(): when it fails after GitHub created the App, the message must name the slug and the recovery path (generate a key and a webhook secret on GitHub, then "I already have an App"). Today the key is thrown away for good and a retry needs a new App name.
+    - Also set issue_tracker_sync.credentialId when it is empty (3c: the flow never wires the sync to the new credential).
+  - **D. Knock-on changes of the localhost patch.**
+    - GitHubAppManifestFlowTest.php:96-97: assertArrayNotHasKey for hook_attributes and default_events.
+    - e2e github-app-manifest-flow.spec.ts:61-72: expect both keys absent on localhost.
+    - githubAppManifest.js:88: new copy plus en/nl l10n ("created without a webhook").
+    - The spec scenario wording.
+  - **E. docs/features/github-app-connection.md.**
+    - Line 31: allow All repositories.
+    - Line 34: "green means done" is false until A to C land.
+    - Localhost note: there is no webhook and no events; to add them later, set the URL, a secret and the three events.
+    - Manual step 4: the quick route's secret cannot be copied out.
+  - **Should fix (not blocking):**
+    - Bind the GET `installed` route to a nonce via installations/new?state= (today a crafted link can overwrite installationId).
+    - Map githubAppError to fixed message codes instead of free text.
+    - Add #[\SensitiveParameter] on GitHubAppCredentialWrite::$secret.
+    - Verify that rewriteInjectable gets a secretWriter in a real OR (3d is unsure).
+  - **CI:** the red run 50637443416 was the coverage guard on the merge commit. The PR head e861a94 is green.
+  - **Prerequisites on cloud:** integriq is NOT installed there (`/apps/integriq/*` returns 404), and OR must be >= 2.2.0-beta.1 (the generic-private-key provider).
+  - **Order on cloud:** a throwaway run with a personal GitHub account first, delete that App, then ConductionNL.
