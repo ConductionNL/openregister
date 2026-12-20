@@ -1597,6 +1597,7 @@ A reference is unresolved when it had something to resolve (a filled foreign key
 - **GIVEN** a case whose `result` foreign key is empty
 - **WHEN** the case is saved
 - **THEN** `@ref.result` MUST be `null` and calculations reading it MUST be evaluated as usual
+- @e2e exclude no screen of its own; asserted by phpunit:Listener\CalculationOnSaveUnresolvedReferenceTest::testAClearedForeignKeyIsNotUnresolved
 
 ### Requirement: Computed fields are re-derived on demand over a selection (REQ-RRD-001)
 
