@@ -230,3 +230,9 @@
 
 ## 2026-12-20T13:40:00Z dd-8
 - Goal 1: main 25e3140d still green (44 success, 16 skipped, 0 failing). Open PRs #4060/4061/4062/4064 non-draft into the feature/ streams, unchanged. Short pass at the end of a run, no goal-4 batch started; next run continues from rn-6's list above.
+
+## 2026-12-20T14:58:47Z cc-2 (sonnet)
+- Goal 1: main still green (no failing check-runs at last look); #4064 non-draft, mergeable clean.
+- Goal 4: 3 more private 4-param units to 2 params onto shillinq#4064 (head 15312bf): WebshopVatRoute::result (destination map), LeaseTransitionWizard::transitionResult + buildDisclosureSeed (one transition map). Every unpack line mutation-checked; 1 survivor (transitionDate in result) closed with an assert in LeaseTransitionWizardTest. Full unit 15659 OK; phpcs 0 errors on touched lib. Private 4-param count 118 -> 116 by params.php before, now ~113.
+- Setup: add_repo shillinq (push), clone --branch feature/refactor-shillinq-params-rc7, composer-local --prefer-dist ~1 min, ~/tools/params.php rebuilt (args: dir minParams; prints file:line Class::method n vis). Mutation by sed on the unpack line, judge by 'Failures: N'.
+- Next: php ~/tools/params.php lib 4 | grep ' private$': RelationBothSidesService::row, InterestAllocationService::line, ActivityCostPriceCalculation::overheadCents, JointArrangementAllocation x2, LeaseAuditPackGenerator, ContributionDebtorResolver::createCustomer, GoodsReceiptNoteService, LeaseAmortizationCalculator::paymentParts.
