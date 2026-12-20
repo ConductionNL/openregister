@@ -109,6 +109,10 @@ finished locale one key short, which parity treats as fatal — procedure in
   loads `<file>.mjs` before `<file>.js`, so every page skips the ~330 KB `en.js`; the tooling
   lists `*.js` only and keeps reading `en.js`. Regenerate it after changing a non-identity
   English value.
+- **`l10n/en.json` is generated too** (`npm run l10n:backend-en`, gate `test:l10n:backend-en`):
+  the backend English catalogue Nextcloud decodes on every English request, built from the
+  hand-kept key list `l10n/source/en.json` without identity entries. Add a backend English key
+  to `l10n/source/en.json`, never to `l10n/en.json`, then regenerate.
 - **`clean:l10n` is a dry run on purpose.** It removes keys from all 37 files, and some
   candidates are live UI prose nobody has wrapped yet. Cross-check against
   `find:unwrapped`, then remove by hand, matching the whole quoted literal.

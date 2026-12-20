@@ -27,8 +27,8 @@ list as a hand-kept source, generate the shipped file from it, gate that they ag
   `plurals`, the same identity rule `browser-en.js` uses for `en.mjs`.
 - `npm run test:l10n:backend-en` fails when the shipped file is missing or stale; it is
   a frontend-checks leg in `code-quality.yml`.
-- The catalogue tests (`ErrorMessageTranslationMiddlewareTest`,
-  `ScheduledReportMailLanguageTest`) read the English source instead of the shipped file.
+- `ErrorMessageTranslationMiddlewareTest`'s every-catalogue checks read the English
+  source instead of the shipped file.
 - Separate commit: the 10 duplicate keys in the English catalogue are dropped
   (json_decode already served the last one; every pair had the same value).
 

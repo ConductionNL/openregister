@@ -71,6 +71,23 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	];
 
 	/**
+	 * The backend catalogues a key must be in: every shipped locale, with the English
+	 * hand-kept source l10n/source/en.json in place of the generated l10n/en.json,
+	 * which ships without identity entries (spec i18n-backend-messages, REQ-I18N-BE-004).
+	 *
+	 * @return list<string>
+	 */
+	private static function catalogueFiles(): array {
+		$root  = __DIR__ . '/../../../l10n';
+		$files = [];
+		foreach ((glob($root . '/*.json') ?: []) as $file) {
+			$files[] = (basename($file) === 'en.json') ? $root . '/source/en.json' : $file;
+		}
+
+		return $files;
+	}//end catalogueFiles()
+
+	/**
 	 * The middleware over a Dutch catalogue of one key.
 	 *
 	 * @param bool $broken Whether the translator throws.
@@ -325,7 +342,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	 */
 	public function testTheNotificationSchemaRefusalIsInEveryCatalogue(): void {
 		$key   = 'No schema declares this notification';
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -411,7 +428,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'Analytics link not found',
 			'Album already linked to this object',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -445,7 +462,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'This external table has no primary key; rows cannot be updated or deleted.',
 			'The update contains no writable columns.',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -479,7 +496,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'Not authenticated',
 			'Access forbidden',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -515,7 +532,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'Send either ids or filters, not both',
 			'A scope is required',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -568,7 +585,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'File not found.',
 			'No text has been extracted from this file yet.',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -592,7 +609,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'counts must be an array of { register, schema, filter? } entries',
 			'object query param must be in the form {register}/{schema}/{id}',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -637,7 +654,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'geocode requires either ?q=<address> or ?lon=&lat=',
 			'include must be a list of relationRows, incoming or files.',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -688,7 +705,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'rows must be a list',
 			'to must be an e-mail address or a list of them',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -739,7 +756,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'You may read this object but not change it, so you cannot change its tags.',
 			'audienceGroups must be a list of group ids',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -782,7 +799,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'Upstream request failed',
 			'sharedWith must be an array',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -811,7 +828,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'This object can still be restored until %s. Destroying it before then requires the window to be waived explicitly.',
 			'You cannot read this file.',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -854,7 +871,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			"The case cannot finish while required item '%s' is '%s'.",
 			"Plan item '%s' was moved concurrently out of '%s'; this transition was not applied.",
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -883,7 +900,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'Upload refused: malware found in "%s" (%s)',
 			'resolutions must be a list of {recordId, action}',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -922,7 +939,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'dueBefore is not a valid instant',
 			"'%s' is not a feed scope: use %s.",
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -962,7 +979,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'The row detail of this import run was pruned by the retention pass',
 			'retryOf names an import run by its id',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -999,7 +1016,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			"Plan item '%s' is not enableable: it must be discretionary, available, under an active parent, with its entry criteria satisfied.",
 			"Stage '%s' is not active; an ad-hoc item is attached to a live stage.",
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -1030,7 +1047,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 
 		$key = 'Case-plan evaluation of object %s did not settle within %s passes (MAX_CASCADE_DEPTH); '
 			.'the plan was rolled back to its state before evaluation.';
-		foreach (glob(__DIR__ . '/../../../l10n/*.json') as $file) {
+		foreach (self::catalogueFiles() as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
 			$this->assertArrayHasKey($key, $translations, basename($file));
 			if (basename($file) !== 'en.json') {
@@ -1062,7 +1079,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			"The plan on this object is anchored to register %s schema %s, not register %s schema %s.",
 			"'%s' is not a date: %s",
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -1114,7 +1131,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'importJobId is required',
 			'targetOrganisation is required',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -1154,7 +1171,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 				.'Narrow the selection, write fewer properties, or ask an administrator to raise the ceiling.',
 			'The action %s can be undone for %s seconds after it runs, and that window closed on %s.',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -1195,7 +1212,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'Register and schema parameters are required',
 			'Name the property whose options you want, with ?property=<name>.',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -1235,7 +1252,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'File not found or access denied',
 			'This file is not a message',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -1272,7 +1289,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'User does not have permission to restore this object',
 			'No object IDs provided',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -1302,7 +1319,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'objectId or schemaId is required',
 			'registerId is required for a schema-wide legal hold',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -1339,7 +1356,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'View not found',
 			'A rejection needs a reason.',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -1376,7 +1393,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'No session',
 			'No active user session',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -1413,7 +1430,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'Unknown user',
 			'Not signed in',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -1447,7 +1464,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'One of the objects could not be read.',
 			'This pair has no dismissal to undo.',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -1480,7 +1497,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'Sign in to try a code step.',
 			'Name the object: register, schema and objectId.',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -1514,7 +1531,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'The payload must be a JSON object.',
 			'Invalid credential request',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -1549,7 +1566,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'Object not found.',
 			'This object has no case plan.',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -1604,7 +1621,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'sender parameter is required',
 			'mailAccountId and mailMessageId are required',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -1630,7 +1647,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryTemplateIsInEveryCatalogueWithItsPlaceholder(): void {
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -1837,7 +1854,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'No id given to delete',
 			'@self.expires must be a date and time, for example 2026-12-31T00:00:00+00:00.',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -1890,7 +1907,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'Not a folder',
 			'Not found in this object',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -1944,7 +1961,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'An anchor moment is required; the diagnostic explains a term from a date you choose.',
 			'A repair is performed by somebody, and no actor was named.',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -2011,7 +2028,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'Property not owned by the registry: %s',
 		];
 		$this->assertSame([], array_values(array_diff($keys, ErrorMessageTranslationMiddleware::TEMPLATES)));
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -2065,7 +2082,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'Talk (spreed) is not installed, so no Talk message can be sent.',
 			'anonymisation.maskForms must map an entity type to a mask form.',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -2139,7 +2156,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'Creating a file from a URL is not available',
 			'Send either content or source, not both',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -2192,7 +2209,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'The match key @provenance needs a migration record with a provider and a source identifier.',
 			'Only a stored schema can be checked.',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -2311,7 +2328,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$this->assertSame([], array_values(array_diff(ErrorMessageTranslationMiddleware::LOCATED_TEMPLATES, ErrorMessageTranslationMiddleware::TEMPLATES)));
 		$this->assertSame([], array_values(array_diff(ErrorMessageTranslationMiddleware::LOCATED_TEMPLATES, $keys)));
 		$this->assertSame([], array_values(array_diff(ErrorMessageTranslationMiddleware::LOCATIONS, $keys)));
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -2377,7 +2394,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'`register` and `year` (YYYY) are required',
 			'folderId must be a folder id',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -2437,7 +2454,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'geo-search body MUST include a geometry object',
 			'geo-search body MUST include at least one of: geometry.within, geometry.intersects',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -2495,7 +2512,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'A schema is required to preview an import.',
 			'The record file cannot be read.',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -2538,7 +2555,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'The selectielijst CSV has no header row',
 			'A selectielijst import names the version it is, so the rows it writes can be told from the ones already here',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -2592,7 +2609,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'An access link must carry an expiry: pass expiresAt as a date this instance can read.',
 			'An access link must expire in the future.',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -2648,7 +2665,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'No such grant',
 			'That grant does not belong to this object',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -2696,7 +2713,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'huisletter must be one letter',
 			'toevoeging must be up to four letters or digits',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -2731,7 +2748,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'Objects must be in the same register',
 			'Objects must conform to the same schema',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -2776,7 +2793,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'A feed token must name the schema or view it covers.',
 			'A logged-in user is required to mint a calendar feed token.',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -2823,7 +2840,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'Please sign in.',
 			'This object does not exist.',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -2858,7 +2875,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'A query-backed schema may not bind placeholders; it runs as a derived table.',
 			'A query is required.',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -2914,7 +2931,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'The schema "%s" has no property "%s".',
 			'The webhook trigger "%s" declares a response, but the flow runs asynchronously, so the caller would never receive it. Set the flow\'s execution mode to "sync", or remove the response.',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -2959,7 +2976,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'A collectionId is required',
 			'The query parameter fileId is required',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -3003,7 +3020,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'Unknown trigger event "%s". The engine fires: %s.',
 			'An object trigger scope names one "property" and one scalar "value", for example {"property": "caseType", "value": "<uuid>"}.',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -3049,7 +3066,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'Field "data" must be an object of field values.',
 			'You may not change this object.',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -3090,7 +3107,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'Either "schema" and "property", or "scheme", must be given.',
 			'Query parameter "scheme" is required.',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -3131,7 +3148,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'Send the inputs as an object "inputs".',
 			'Send the selection as a non-empty list "ids" and the inputs as an object "inputs".',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -3182,7 +3199,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'Not logged in',
 			'Invalid key',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -3207,7 +3224,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'Invalid chartType — expected one of: %s',
 			'_cursor pages by UUID and cannot be combined with %s',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -3261,7 +3278,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'Unknown source format "%s". Use one of: %s.',
 			'The source file could not be read: %s',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -3305,7 +3322,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'User does not have permission to unlock this object',
 			'Only an administrator may break a lock',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -3355,7 +3372,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'dueAfter is not a valid instant'                        => 'dueAfter',
 			'dueBefore is not a valid instant'                       => 'dueBefore',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -3385,7 +3402,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'The DMN file was not imported.',
 			'Nothing may be destroyed now, so no list was drawn up.',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -3426,7 +3443,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'This export is not ready, has expired, or does not exist.',
 			'No file uploaded',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -3460,7 +3477,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'Parameter `%s` must be a string',
 			'Parameter `%s` must be an array',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -3506,7 +3523,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			'Not a selectielijst URL this server resolves',
 			'The selectielijst row could not be read',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -3547,7 +3564,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			"Send the group id under 'group'; an empty string clears it.",
 			'"groups" must be an object of action to group ids.',
 		];
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -3594,7 +3611,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCaseDefinitionNodeRefusalsAreInEveryCatalogue(): void {
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -3648,7 +3665,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCasePlanValidationRefusalsAreInEveryCatalogue(): void {
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -3685,7 +3702,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			$this->assertSame(vsprintf($nl[$key], $values), $out->getData()['error'], $key);
 		}
 
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -3721,7 +3738,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			$this->assertSame(vsprintf($nl[$key], $values), $out->getData()['error'], $key);
 		}
 
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -3767,7 +3784,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			$this->assertSame(vsprintf($nl[$key], $values), $out->getData()['error'], $key);
 		}
 
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -3805,7 +3822,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			$this->assertSame(vsprintf($nl[$key], $values), $out->getData()['error'], $key);
 		}
 
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -3883,7 +3900,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			$this->assertSame($code, $out->getData()['error'], $key);
 		}
 
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -3923,7 +3940,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$withId = $middleware->afterController(null, 'x', new JSONResponse(['error' => 'Schema not found with ID: 7'], 404));
 		$this->assertSame(sprintf($nl['Schema not found with ID: %s'], '7'), $withId->getData()['error']);
 
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -3962,7 +3979,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			$this->assertSame(vsprintf($nl[$key], $values), $out->getData()['error'], $key);
 		}
 
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -4010,7 +4027,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			$this->assertNotSame($key, $out->getData()['error'], $key);
 		}
 
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -4050,7 +4067,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			$this->assertNotSame(vsprintf($key, $values), $out->getData()['error'], $key);
 		}
 
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -4096,7 +4113,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$this->assertSame($nl[$preserved], $out->getData()['error']);
 
 		$keys  = array_merge(array_column($cases, 0), [$preserved]);
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -4128,7 +4145,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$this->assertSame(sprintf($nl[$key], 'alice'), $out->getData()['error']);
 		$this->assertNotSame(sprintf($key, 'alice'), $out->getData()['error']);
 
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
 			$translations = json_decode((string)file_get_contents($file), true)['translations'];
@@ -4180,7 +4197,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			\OCA\OpenRegister\Exception\SchemaImportException::undetectableDialect(supported: ['ggm', 'schema-org'])->getMessage()
 		);
 
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ([$ggm, ...array_column($cases, 0)] as $key) {
 			foreach ($files as $file) {
@@ -4229,7 +4246,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			$this->assertMatchesRegularExpression('/^changeNotice may be at most \d+ characters\.$/', $e->getMessage());
 		}
 
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach (array_column($cases, 0) as $key) {
 			foreach ($files as $file) {
@@ -4272,7 +4289,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			$this->assertNotSame($sent, $out->getData()['error'], $key);
 		}
 
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach (array_column($cases, 0) as $key) {
 			foreach ($files as $file) {
@@ -4319,7 +4336,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			$this->assertMatchesRegularExpression('/^durationMinutes must be a whole number from 1 to \d+$/', $e->getMessage());
 		}
 
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach (array_column($cases, 0) as $key) {
 			foreach ($files as $file) {
@@ -4369,7 +4386,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$this->assertStringContainsString("'Parameter \"from\" is too early: a window spans at most %s days.'", $source);
 		$this->assertStringContainsString("'Parameter \"%s\" is not a date: %s'", $source);
 
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach (array_column($cases, 0) as $key) {
 			if (str_contains($key, '%s') === true) {
@@ -4425,7 +4442,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			$this->assertSame('Share entry 0: type must be "user" or "group".', $e->getMessage());
 		}
 
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach (array_column($cases, 0) as $key) {
 			if (str_contains($key, '%s') === true) {
@@ -4479,7 +4496,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			$this->assertNotSame($sent, $out->getData()['error'], $key);
 		}
 
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach (array_column($cases, 0) as $key) {
 			if (str_contains($key, '%s') === true) {
@@ -4525,7 +4542,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			$this->assertNotSame($sent, $out->getData()['message'], $key);
 		}
 
-		$files = glob(__DIR__ . '/../../../l10n/*.json');
+		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach (array_column($cases, 0) as $key) {
 			if (str_contains($key, '%s') === true) {
@@ -4568,7 +4585,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			$this->assertNotSame($sent, $out->getData()['error'], $key);
 			$this->assertContains($key, ErrorMessageTranslationMiddleware::TEMPLATES, $key);
 
-			foreach (glob(__DIR__ . '/../../../l10n/*.json') as $file) {
+			foreach (self::catalogueFiles() as $file) {
 				$translations = json_decode((string)file_get_contents($file), true)['translations'];
 				$this->assertArrayHasKey($key, $translations, basename($file));
 				if (basename($file) !== 'en.json') {
@@ -4612,7 +4629,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			$this->assertNotSame($sent, $out->getData()['message'], $key);
 			$this->assertContains($key, ErrorMessageTranslationMiddleware::TEMPLATES, $key);
 
-			foreach (glob(__DIR__ . '/../../../l10n/*.json') as $file) {
+			foreach (self::catalogueFiles() as $file) {
 				$translations = json_decode((string)file_get_contents($file), true)['translations'];
 				$this->assertArrayHasKey($key, $translations, basename($file));
 				if (basename($file) !== 'en.json') {
@@ -4659,7 +4676,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			$this->assertSame($expected, $out->getData()['error'], $key);
 			$this->assertNotSame($sent, $out->getData()['error'], $key);
 
-			foreach (glob(__DIR__ . '/../../../l10n/*.json') as $file) {
+			foreach (self::catalogueFiles() as $file) {
 				$translations = json_decode((string)file_get_contents($file), true)['translations'];
 				$this->assertArrayHasKey($key, $translations, basename($file));
 				if (basename($file) !== 'en.json') {
@@ -4717,7 +4734,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 				$this->assertContains($key, ErrorMessageTranslationMiddleware::TEMPLATES, $key);
 			}
 
-			foreach (glob(__DIR__ . '/../../../l10n/*.json') as $file) {
+			foreach (self::catalogueFiles() as $file) {
 				$translations = json_decode((string)file_get_contents($file), true)['translations'];
 				$this->assertArrayHasKey($key, $translations, basename($file));
 				if (basename($file) !== 'en.json') {
@@ -4756,7 +4773,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			$this->assertSame($nl[$key], $out->getData()['error'], $key);
 			$this->assertNotSame($key, $out->getData()['error'], $key);
 
-			foreach (glob(__DIR__ . '/../../../l10n/*.json') as $file) {
+			foreach (self::catalogueFiles() as $file) {
 				$translations = json_decode((string)file_get_contents($file), true)['translations'];
 				$this->assertArrayHasKey($key, $translations, basename($file));
 				if (basename($file) !== 'en.json') {
@@ -4808,7 +4825,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			$this->assertSame(vsprintf($nl[$key], $values), $out->getData()['error'], $key);
 			$this->assertNotSame($sent, $out->getData()['error'], $key);
 
-			foreach (glob(__DIR__ . '/../../../l10n/*.json') as $file) {
+			foreach (self::catalogueFiles() as $file) {
 				$translations = json_decode((string)file_get_contents($file), true)['translations'];
 				$this->assertArrayHasKey($key, $translations, basename($file));
 				if (basename($file) !== 'en.json') {
