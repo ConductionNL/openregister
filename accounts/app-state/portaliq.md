@@ -309,3 +309,7 @@
 - Goal 1: main b7a3fde green (21 success, 9 skipped). No CONFLICTING open PR (#4784 #4781 blocked on checks; #4764 #4757 #4739 clean; #4586 mergeable unknown). Nothing pushed to portaliq.
 - Goals 2-4 not started: composer install takes ~12 min here; next owner start it in the background first.
 - NOTE: cloud session's GitHub scope was only openregister/.github; portaliq needed add_repo (push) before gh/clone worked.
+
+## 2026-12-20T15:07:25Z cx-4 (env-portal-match-1220)
+- READY #4786 (feature/fix-site-reload-portal-settings): ExampleSitePortalReloader + ExampleSiteSettingPaths; ExampleSiteRecord::installedOf now keeps 'portal' fingerprints (it filtered to SCHEMAS, which lacks portal: a new fingerprinted schema must be added there). Installer golden re-recorded with GOLDEN_RECORD=1.
+- TRAP: hydra-gates locally fails gate-7 and gate-102 on main already; not this diff.
