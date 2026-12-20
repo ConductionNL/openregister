@@ -32,3 +32,4 @@
 2026-12-20T06:59:32Z rn-8 end app-decidiq green:#3120 open (1 red on main) scenarios:n/a perf:0 sig:18 units
 - 2026-12-20T06:59:32Z rn-8 run-end 38m reason:other: app-decidiq batch pushed (3 pushes on #3105, push budget for the PR used), too little time for another app lane setup (composer ~5-10m) lanes:app-decidiq
 2026-12-20T07:22:03Z rn-8 start
+2026-12-20T07:28:55Z rn-8 end launchpad-budget-red-1219 #4531 draft + dispatch 50596414147; 3 remaining reds noted
