@@ -376,6 +376,7 @@ When `PropertyRbacHandler::filterReadableProperties()` determines a user cannot 
 - **WHEN** `jan` reads both objects
 - **THEN** `ConditionMatcher::objectMatchesConditions()` MUST check `_organisation === 'org-1'`
 - **AND** `interneAantekening` MUST be visible on `obj-1` but stripped from `obj-2`
+- @e2e exclude {a read rule with no screen of its own; asserted by phpunit:Service\PropertyRbacHandlerOrganisationConditionTest::testTheNoteIsVisibleOnTheOwnOrganisationsObjectAndStrippedFromTheOther (a real ConditionMatcher resolves $organisation to org-1; the note stays on obj-1 and is stripped from obj-2)}
 
 ### Requirement: FLS on create operations MUST skip organisation matching for conditional rules
 When a new object is being created, there is no existing object data to evaluate conditional match rules against. `ConditionMatcher::filterOrganisationMatchForCreate()` MUST remove organisation-based conditions from the match criteria during create operations, so that users can set protected fields on new objects they are creating within their own organisation.
