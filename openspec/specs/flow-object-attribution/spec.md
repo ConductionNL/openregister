@@ -46,15 +46,18 @@ The response SHALL be scoped by the same visibility rule that governs reading th
 #### Scenario: A completed run lists what it changed
 - **WHEN** a caller who may read a run requests the objects it touched
 - **THEN** the response lists every object the run wrote, grouped by node, in step order
+- @e2e exclude {a run read API asserted in unit tests; asserted by phpunit:Controller\FlowRunObjectsGoldenTest::testTheTouchedObjectsAreGroupedPerNodeInStepOrder (200 for a reader of the run; every written object grouped per node, nodes in step order)}
 
 #### Scenario: A run that touched nothing returns an empty result
 - **WHEN** a run completed without writing any object
 - **THEN** the response is an empty collection and not an error
+- @e2e exclude {a run read API asserted in unit tests; asserted by phpunit:Controller\FlowRunObjectsEdgesTest::testARunThatWroteNothingIsAnEmptyListNotAnError (200 with nodes [])}
 
 #### Scenario: Visibility is not widened by the new surface
 - **WHEN** a caller who may NOT read a run requests the objects it touched
 - **THEN** the request is refused
 - **AND** the refusal does not reveal whether the run exists or what it touched
+- @e2e exclude {a run read API asserted in unit tests; asserted by phpunit:Controller\FlowRunObjectsGoldenTest::testAnInvisibleRunIsNotFoundBeforeTheAuditIsRead (404 No such run, the audit trail is never read)}
 
 #### Scenario: A suspended run reports what it has touched so far
 - **WHEN** a run is suspended awaiting a signal
@@ -93,3 +96,4 @@ The attribution SHALL be stored as a plain identifier stamp rather than a refere
 - **WHEN** an object's history names a run that has since been pruned
 - **THEN** the reader is shown the recorded identifiers
 - **AND** the response does not fail because the run cannot be resolved
+- @e2e exclude {an audit read asserted in unit tests; asserted by phpunit:Db\AuditTrailFlowRunFilterTest::testAPrunedRunsRowsStillReadWithTheirStamp (rows of a run that no longer exists read with their flowRun, flowNode and flowStep; no lookup of the run)}
