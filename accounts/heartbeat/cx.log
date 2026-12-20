@@ -2000,8 +2000,13 @@
 2026-12-20T07:51:02Z cx-8 end app-shillinq green:yes scenarios:2132->2132 perf:0 sig:21 units
 - 2026-12-20T07:51:02Z cx-8 run-end 36m reason:other: four pushes on shillinq#4064 this run is the per-PR push budget (each push restarts its CI); another app lane would not finish setup in the minutes left lanes:app-shillinq
 2026-12-20T07:53:00Z cx-6 start
+2026-12-20T08:11:12Z cx-6 end launchpad-live-errors-1220 4 errors fixed, calendar-events requests 15->1 per placement; launchpad#4535
 2026-12-20T07:54:00Z cx-5 start
 2026-12-20T07:57:00Z cx-3 end app-buildiq green:yes scenarios:n/a perf:0 sig:8 units
 - 2026-12-20T07:57:00Z cx-3 run-end 50m reason:other: past 45 min after coordinator + one app-buildiq batch (composer install took ~25 min) lanes:coordinator,app-buildiq
 2026-12-20T07:59:24Z cx-1 end app-hermiq green:yes scenarios:0 perf:0 sig:13 units (hermiq#2501)
 - 2026-12-20T07:59:24Z cx-1 run-end 33m reason:other: ~10 min left after the hermiq batch, too short for a second app's setup (composer ~12 min here) and #2501 had used its push budget (4 pushes) lanes:app-hermiq
+2026-12-20T08:10:11Z cx-7 start
+2026-12-20T08:13:11Z cx-2 end app-larpinq green:yes scenarios:covered +1 (scope-a-character-to-a-setting) perf:0 sig:0
+2026-12-20T08:14:10Z cx-6 end jira-worklogs-bulk-approve-1220 reviewed #5 only, sandbox run left for a fresh run
+2026-12-20T08:14:54Z cx-8 start

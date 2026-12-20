@@ -202,3 +202,7 @@
 - Scenario 'Delete blocked while populated' left unmarked: per-type counts + reassign/archive hint need nextcloud-vue (queue NOTE).
 - TRAP: on a SQLite stack OpenRegister's RESTRICT guard fails open (JSON_SEARCH missing) -> 204. Use PostgreSQL: initdb as postgres in /var/tmp/pg (NOT the scratchpad: postgres cannot enter /tmp/claude-0), pg_ctl -o '-p 5433 -k /var/tmp/pg', create role nc superuser, occ maintenance:install --database pgsql --database-host 127.0.0.1:5433. CI's e2e default DB is pgsql.
 - TRAP: composer-local --prefer-source took ~11 min this run; start it in the background first thing.
+- 2026-12-20T08:13:11Z cx-2 later: #1410 head f93a2cb2: character.setting now visible (World picker in the Edit dialog; it was hidden since the rename) + browser test scope-a-character-to-a-setting (mutation-checked). setting-management workflow 8/8 green locally.
+- FLAKY (pre-existing): setting-management 'an archived world leaves the switcher' failed once with switcher options 'Allsettings' only (options not loaded yet when the menu opened); passed on rerun. Candidate for a wait on the options.
+- FINDING: l10n/en.json "All worlds" -> "All settings" (naming rule says world). Queue NOTE written.
+- NEXT: remaining gate-19 list = unbuilt pickers (picker-filtered / cross-setting-pick need a 'show all worlds' toggle in relation pickers), skill-requirement Add-Skill modal scenarios (check whether that modal exists at all), user-settings dialog, tours, phone pages, spec drift.

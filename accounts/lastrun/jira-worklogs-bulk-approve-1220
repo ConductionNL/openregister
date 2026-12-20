@@ -1,1 +1,1 @@
-2026-12-20T08:03:48Z dd-4 jira-migration#5 DRAFT: approve-historical step + 7 tests (386 pass); NEXT: local sandbox run (worklogs load, then approve-historical --apply) with read-back counts in reports/humaniq-hours-load.md, then mark READY
+2026-12-20T08:14:10Z cx-6 checked jira-migration#5 (386 tests pass, draft); sandbox run not started: needs the NC35+MariaDB stack + full worklog load (~1.5 h), more than the run had left
