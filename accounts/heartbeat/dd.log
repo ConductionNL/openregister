@@ -68,3 +68,4 @@
 2026-12-19T23:59:49Z dd-5 correction: previous run-end line was premature (17m, mis-timed); continuing with the next lane
 2026-12-20T00:02:43Z dd-8 start
 2026-12-20T00:08:11Z dd-5 end perf-learniq items 1/1 PR 3507
+2026-12-20T00:11:35Z dd-7 end perf-openregister items 1/1 PR none (met + 1 dropped)
