@@ -372,6 +372,7 @@ The system MUST support exporting register objects with geospatial data as GeoJS
 - **WHEN** the API receives `GET /api/objects/{register}/{schema}?_format=geojson&_fields=title,status`
 - **THEN** each Feature's properties MUST contain only `title` and `status`
 - **AND** the geometry MUST always be included regardless of `_fields` selection
+- @e2e exclude behaviour with no screen of its own, asserted by the unit tests; asserted by phpunit:Search\Service\Geo\GeoFeatureCollectionBuilderTest::testFieldAllowListKeepsGeometry
 
 #### Scenario: WFS GetFeature-compatible endpoint
 - **GIVEN** a GIS analyst wants to load register data into QGIS
@@ -570,6 +571,7 @@ The system MUST support coordinate transformations between WGS84 (EPSG:4326) and
 - **WHEN** objects with geo properties are returned
 - **THEN** all coordinates in the response MUST be transformed to RD New
 - **AND** the response MUST include `Content-Crs: EPSG:28992` header
+- @e2e exclude behaviour with no screen of its own, asserted by the unit tests; asserted by phpunit:Search\Service\Geo\GeoResponseCrsTest::testAPoint and Search\Service\Geo\GeoResponseCrsTest::testALineAndAPolygonAndAMultiPolygon and Search\Service\Geo\GeoResponseCrsTest::testTheHeaderNamesWhatWasAskedForAndNothingElse
 
 #### Scenario: Display RD coordinates in UI
 - **GIVEN** a Dutch government user prefers RD coordinates over WGS84
