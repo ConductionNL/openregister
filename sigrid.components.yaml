@@ -2847,6 +2847,7 @@ components:
       - ".*/lib/Service/Import/InstanceSetJobs[.]php"
       - ".*/lib/Service/Import/InstanceSetJobsServices[.]php"
       - ".*/lib/Service/Import/InstanceSetLoader[.]php"
+      - ".*/lib/Service/Import/InstanceSetRows[.]php"
       - ".*/lib/Service/Import/InstanceSetSerialiser[.]php"
       - ".*/lib/Service/Import/JsonImportRows[.]php"
       - ".*/lib/Service/Import/MappedSheet[.]php"

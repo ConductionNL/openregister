@@ -5678,6 +5678,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Import/InstanceSetLoader[.]php$'
         - type: directory
+          value: 'lib/Service/Import/InstanceSetRows[.]php$'
+        - type: directory
           value: 'lib/Service/Import/InstanceSetSerialiser[.]php$'
         - type: directory
           value: 'lib/Service/Import/JsonImportRows[.]php$'
