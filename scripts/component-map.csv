@@ -2788,6 +2788,7 @@ Service/Flow/Nodes/UserTaskPerformers.php,96,Service,Flows,Flows/Service/Flow/No
 Service/Flow/Nodes/WaitNode.php,100,Service,Flows,Flows/Service/Flow/Nodes/WaitNode.php,0,,Processes
 Service/Flow/Oversight/KillSwitchCheck.php,22,Service,Flows,Flows/Service/Flow/Oversight/KillSwitchCheck.php,0,,Processes
 Service/Flow/Oversight/OrganisationHaltCheck.php,54,Service,Flows,Flows/Service/Flow/Oversight/OrganisationHaltCheck.php,0,,Processes
+Service/Flow/Oversight/OrganisationHaltEntries.php,,Service,,,,,Processes
 Service/Flow/Oversight/OrganisationHaltService.php,149,Service,Flows,Flows/Service/Flow/Oversight/OrganisationHaltService.php,0,,Processes
 Service/Flow/PreviewStepDispatcher.php,35,Service,Flows,Flows/Service/Flow/PreviewStepDispatcher.php,0,,Processes
 Service/Flow/Principal/AgentPrincipalResolver.php,19,Service,Flows,Flows/Service/Flow/Principal/AgentPrincipalResolver.php,0,,Processes

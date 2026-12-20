@@ -22,18 +22,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow\Oversight;
 
-use DateTime;
-use DateTimeImmutable;
-use DateTimeInterface;
 use InvalidArgumentException;
-use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry;
-use OCA\OpenRegister\Kernel\Contracts\Core\AuditActor;
-use OCA\OpenRegister\Kernel\Contracts\Core\AuditChange;
 use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCP\IAppConfig;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
-use Symfony\Component\Uid\Uuid;
 use Throwable;
 
 /**
@@ -100,33 +93,13 @@ class OrganisationHaltService implements OrganisationHaltServiceInterface {
 
 		$this->assertEngageable(request: $request);
 
-		$halt = self::newHalt(request: $request, actor: $user->getUID());
+		$halt = (new OrganisationHaltEntries(session: $this->session))->newHalt(request: $request, actor: $user->getUID());
 
 		$this->store(halts: array_merge($this->list(), [$halt]));
 		$this->record(action: self::ACTION_ENGAGED, changed: $halt);
 
 		return $halt;
 	}//end engage()
-
-	/**
-	 * A new halt for the request, engaged now by the actor.
-	 *
-	 * @param HaltRequest $request The trimmed request.
-	 * @param string      $actor   The uid engaging it.
-	 *
-	 * @return array<string, string> The halt.
-	 */
-	private static function newHalt(HaltRequest $request, string $actor): array {
-		return [
-			'id' => Uuid::v4()->toRfc4122(),
-			'organisation' => $request->organisation,
-			'app' => $request->app,
-			'nodeTypePrefix' => $request->prefix(),
-			'reason' => $request->reason,
-			'engagedBy' => $actor,
-			'engagedAt' => (new DateTime())->format(DateTimeInterface::ATOM),
-		];
-	}//end newHalt()
 
 	/**
 	 * Release a halt as the signed-in user.
@@ -336,16 +309,8 @@ class OrganisationHaltService implements OrganisationHaltServiceInterface {
 	 */
 	private function record(string $action, array $changed): void {
 		try {
-			$user = $this->session->getUser();
-
 			$this->records->audit->writeAuditEntries(
-				entries: [
-					new AuditEntry(
-						uuid: Uuid::v4()->toRfc4122(),
-						change: new AuditChange(action: $action, changed: $changed, created: new DateTimeImmutable()),
-						actor: new AuditActor(user: $user?->getUID() ?? 'system', userName: $user?->getDisplayName() ?? 'System'),
-					),
-				]
+				entries: [(new OrganisationHaltEntries(session: $this->session))->auditEntry(action: $action, changed: $changed)]
 			);
 		} catch (Throwable $e) {
 			$this->logger->error('[OrganisationHalt] the act happened but was not recorded: ' . $e->getMessage());
