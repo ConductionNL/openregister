@@ -854,6 +854,27 @@ class SaveObjectReferenceValidationTest extends TestCase {
 	}//end testAMissingAssigneeIsRefusedWith422NamingUuidSchemaAndProperty()
 
 	/**
+	 * A value in no reference format is not a reference, and a save of it under
+	 * `validateReference: true` is refused with 422.
+	 *
+	 * @spec openspec/specs/referential-integrity/spec.md#scenario-invalid-reference-format-rejected
+	 */
+	public function testAValueInNoReferenceFormatIsNoReferenceAndIsRefusedWith422(): void {
+		$handler = new \OCA\OpenRegister\Service\Object\SaveObject\RelationCascadeHandler(
+			catalog: new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->createMock(RegisterMapper::class), schemas: $this->createMock(SchemaMapper::class), tables: $this->createMock(MagicMapper::class)),
+			logger: $this->createMock(LoggerInterface::class)
+		);
+		$this->assertFalse($handler->isReference('not-a-valid-reference-format'));
+		$this->assertTrue($handler->isReference('21aab6e0-2177-4920-beb0-391492fed04b'), 'control: a UUID is a reference');
+
+		$refusal = $this->orderRefusal(['assignee' => 'not-a-valid-reference-format']);
+
+		$this->assertNotNull($refusal, 'a value in no reference format must be refused');
+		$this->assertSame(422, $refusal->getCode());
+		$this->assertSame('not-a-valid-reference-format', $refusal->getReferencedUuid());
+	}//end testAValueInNoReferenceFormatIsNoReferenceAndIsRefusedWith422()
+
+	/**
 	 * One missing uuid in an array reference refuses the save and is the one named.
 	 *
 	 * @spec openspec/specs/referential-integrity/spec.md#scenario-array-reference-with-partial-invalid-uuids

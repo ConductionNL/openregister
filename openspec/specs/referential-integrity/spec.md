@@ -210,6 +210,7 @@ When a schema property has `inversedBy` configuration, the system MUST maintain 
 - **GIVEN** `RelationCascadeHandler::resolveSchemaReference()` accepts references in multiple formats
 - **WHEN** a `$ref` is provided as numeric ID, UUID, slug, JSON Schema path (`#/components/schemas/Note`), or URL
 - **THEN** the system MUST resolve to the correct schema ID using case-insensitive slug matching
+- @e2e exclude a reference-resolution rule with no screen of its own; asserted by phpunit:Service\Object\SaveObject\RelationCascadeSchemaReferenceFormatsTest::testEachFormatResolvesToTheNamedSchema
 
 ### Requirement: Cross-register references MUST be supported and enforced
 When a `$ref` property includes a `register` configuration pointing to a different register, referential integrity MUST apply across register boundaries. `ReferentialIntegrityService::buildSchemaRegisterMap()` maps schemas to registers via magic table naming conventions.
@@ -264,6 +265,7 @@ References stored in object data MUST be valid UUIDs (or resolvable reference fo
 - **WHEN** the value `"not-a-valid-reference-format"` is stored
 - **THEN** `isReference()` MUST return `false`
 - **AND** if validateReference is enabled, the save MUST fail with HTTP 422
+- @e2e exclude a save refusal with no screen of its own; asserted by phpunit:Service\Object\SaveObjectReferenceValidationTest::testAValueInNoReferenceFormatIsNoReferenceAndIsRefusedWith422
 
 ### Requirement: Bulk operations MUST respect referential integrity per object
 Bulk delete operations via `ObjectService::deleteObjects()` MUST process integrity rules for each affected object individually. Objects blocked by RESTRICT MUST be skipped, and the response MUST include aggregate counts.
@@ -625,6 +627,7 @@ not hold. Labels SHALL be i18n keys.
 - **GIVEN** a property `owner` with a `$ref` and no relation annotation
 - **WHEN** `GET .../used` is called on the referenced object
 - **THEN** the row carries property `owner`, the property's title as label and "referenced by" as the inverse label
+- @e2e exclude the relation row label of a read endpoint with no screen of its own; asserted by phpunit:Service\Relation\RelationTypeResolverTest::testAnUnannotatedReferenceReadsAsItsTitleAndReferencedBy
 
 ### Requirement: A split keeps its provenance, and a relation may declare inheritance (REQ-RTI-003)
 
