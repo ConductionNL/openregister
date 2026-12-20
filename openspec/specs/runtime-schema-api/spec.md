@@ -697,6 +697,7 @@ same as before.
 - **GIVEN** a cached entity of a schema
 - **WHEN** the schema is updated through the mapper
 - **THEN** the next bulk read SHALL hydrate the new row
+- @e2e exclude {hydration has no screen; asserted by phpunit:Db\SchemaMapperCompositionGoldenTest::testAnUpdateThroughTheMapperDropsTheKeptEntity (an entity kept for the same id and stamp is gone after SchemaMapper::update, so the bulk read hydrates the row) and Db\SchemaMapper\SchemaRowCacheTest::testForgetDropsTheEntityToo}
 
 ### Requirement: The parameterless schema list is served from a stamp-keyed cache
 
