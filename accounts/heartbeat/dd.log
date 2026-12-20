@@ -808,3 +808,4 @@
 2026-12-20T23:40:25Z dd-3 end app-openregister green:1 red left (ratchet, #16510 open) scenarios:1476->1454 missing perf:0 sig:0; fix #16522
 - 2026-12-20T23:40:25Z dd-3 run-end 13m reason:other: worked app-openregister until its linkable non-browser scenarios in reach thinned out; context large, notes in app-state lanes:app-openregister
 2026-12-20T23:40:55Z dd-2 end cov-dossiq-a-m scenarios:2911->2773 PR dossiq#10141
+2026-12-20T23:42:01Z dd-5 start
