@@ -556,12 +556,14 @@ A store whose `registry_url` is `local` SHALL be read from the configured regist
 - WHEN the marketplace page searches
 - THEN the nine items are returned as cards
 - AND no HTTP request is made
+- @e2e exclude covered by tests/Unit/AppHost/Service/GenericStoreServiceTest.php::testLocalRegistryReadsThisInstanceWithoutANetworkCall (phpunit)
 
 #### Scenario: the schema is missing
 
 - GIVEN `registry_url` is `local` and the register has no `commercial-template` schema
 - WHEN the marketplace page searches
 - THEN the outcome is `store_unreachable` and there are no cards
+- @e2e exclude covered by tests/Unit/AppHost/Service/GenericStoreServiceTest.php::testLocalRegistryWithoutTheSchemaIsUnreachable (phpunit)
 
 ### Requirement: A store page can publish through one route
 
