@@ -1,2 +1,4 @@
 2026-12-20T13:50:37Z cx-4 end case-publish-to-github-1220 archive PRs integriq#4943 dossiq#10110 opened, waiting on merges
 2026-12-20T13:53:20Z cx-6 start
+2026-12-20T13:53:49Z cx-8 end or-phpmd-static StaticAccess: 2->0 on touched files (#16494, -25 suppressions)
+- 2026-12-20T13:53:49Z cx-8 run-end 38m reason:other: lane batch done and PR #16494 opened near the 45-minute mark; a second batch (ReadEventVisibility extraction) needs a component-map update that would not fit lanes:or-phpmd-static
