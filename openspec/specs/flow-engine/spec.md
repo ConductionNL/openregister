@@ -1426,6 +1426,7 @@ Nested dispatch SHALL restore the enclosing context rather than clearing it: a s
 - **WHEN** a node suspends the run to await a signal or a time
 - **THEN** the context is cleared
 - **AND** the run's later resumption establishes a fresh context for the step it resumes into
+- @e2e exclude engine-internal execution context with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowEngineAttributionTest::testASuspendedRunClearsItsFrame (a suspending step leaves no frame behind) and OCA\OpenRegister\Tests\Unit\Service\Flow\FlowEngineAttributionTest::testStepNumbersContinueFromTheBase (a later pass of the run opens a fresh frame per step, numbered on from where the run stopped)
 
 #### Scenario: A sub-flow does not leak into its parent
 - **WHEN** a node dispatches a sub-flow run and that sub-flow completes
