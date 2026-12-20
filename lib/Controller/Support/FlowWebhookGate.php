@@ -68,6 +68,8 @@ final class FlowWebhookGate {
 	 * @param array{id: string, token: string} $want  The node id and address token.
 	 *
 	 * @return array<string, mixed>|null The node, or null when none matches.
+	 *
+	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#requirement-an-incoming-webhook-trigger-starts-a-flow-from-a-signed-call-by-another-system
 	 */
 	public function nodeWith(array $nodes, array $want): ?array {
 		foreach ($nodes as $node) {

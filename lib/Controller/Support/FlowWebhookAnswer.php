@@ -56,6 +56,8 @@ final class FlowWebhookAnswer {
 	 * @param FlowRun              $run    The queued run.
 	 *
 	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#requirement-an-incoming-webhook-trigger-starts-a-flow-from-a-signed-call-by-another-system
 	 */
 	public function respond(array $config, FlowRun $run): JSONResponse {
 		$response = FlowWebhookResponse::declared(config: $config);
