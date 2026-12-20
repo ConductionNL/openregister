@@ -2042,3 +2042,4 @@
 2026-12-20T09:18:44Z cx-6 end app-openregister green:2 reds left (phpmd known, baseline-protection waits .github#1148) scenarios:1860->1837 perf:0 sig:0
 - 2026-12-20T09:18:44Z cx-6 run-end 25m reason:context-full (long transcript after 13 coverage commits + newman fix; notes in accounts/app-state/openregister.md) lanes:app-openregister
 2026-12-20T09:25:55Z cx-1 start
+2026-12-20T09:26:44Z cx-1 end perf-larpinq items 0/0 PR 1402 (waiting merge)
