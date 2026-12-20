@@ -1,1 +1,1 @@
-2026-12-20T01:45:35Z rc-2 app-launchpad +35 seed-fact tests on feature/test-coverage cb6ee58 (all mutation-checked); main CI not read to the end
+2026-12-20T02:16:51Z rc-6 sonnet launchpad gate-19 231->206 (feature/test-coverage 34ca036): 6 new seed-fact tests, 28 scenarios linked

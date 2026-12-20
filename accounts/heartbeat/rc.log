@@ -64,3 +64,5 @@
 2026-12-20T01:49:47Z rc-4 end app-planninq green:yes scenarios:no change perf:0 sig:0 (only product question left; PRs awaiting merge)
 2026-12-20T01:55:01Z rc-5 start
 2026-12-20T02:02:02Z rc-6 start
+- 2026-12-20T02:16:51Z rc-6 run-end 20m reason:other: remaining app-launchpad scenarios need live data, UI or are spec-only; no further linkable batch found lanes:app-launchpad
+2026-12-20T02:16:51Z rc-6 end app-launchpad green:not-read scenarios:covered 231->206 perf:0 sig:0
