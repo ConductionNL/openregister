@@ -392,6 +392,7 @@ term and the document that cites it cannot disagree.
 #### Scenario: The object overrides its schema
 - **GIVEN** a row whose `retention` block carries `aggregationLevel: Archiefstuk` while its schema declares `Dossier`
 - **THEN** `_retention` and the MDTO export SHALL carry `Archiefstuk`
+- @e2e exclude read and export payloads, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Archival\ArchivalDecisionResolverTest::testTheObjectOverridesTheSchema and phpunit:OCA\OpenRegister\Tests\Unit\Service\Edepot\MdtoSourceReaderFactsDirectTest::testTheObjectsOwnLevelOverridesTheSchemas
 
 #### Scenario: An undeclared fact is absent, not defaulted
 - **GIVEN** a row whose schema declares none of the three and whose own blocks carry none
