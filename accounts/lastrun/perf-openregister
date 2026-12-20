@@ -1,1 +1,1 @@
-2026-12-20T11:37:01Z cx-2 perf-openregister: English backend catalogue strip measured (2.15 -> 0.002 ms, renders identical) but spec makes en.json the key list; QUESTION filed, not built
+2026-12-20T11:47:42Z rn-3 looked at perf-openregister: all open OR items closed or decision-bound, nothing buildable (en.json QUESTION unanswered)
