@@ -1,0 +1,179 @@
+<?php
+
+/**
+ * ToolGrantSanitiser — drops anything in a stored `Agent.tools` structure that
+ * is not shaped like a grant.
+ *
+ * Split out of {@see ToolGrantSet}, which keeps the grant set itself. The
+ * per-entry check stays {@see ToolGrantCodec::sanitiseEntry()}, handed in.
+ *
+ * @category Service
+ * @package  OCA\OpenRegister\Service\Capability
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/specs/structured-tool-grants/spec.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Service\Capability;
+
+use Closure;
+
+/**
+ * Cleans a stored structured tool-grant map.
+ *
+ * @spec openspec/specs/structured-tool-grants/spec.md
+ */
+final class ToolGrantSanitiser {
+
+	/**
+	 * Constructor.
+	 *
+	 * @param Closure $entry Cleans one entry: `(mixed $entry): string|array|null`, null when unusable.
+	 *
+	 * @return void
+	 */
+	public function __construct(
+		private readonly Closure $entry,
+	) {
+	}//end __construct()
+
+	/**
+	 * Drop anything in a stored structure that is not shaped like a grant.
+	 *
+	 * The value arrives as decoded JSON written by a previous version of this
+	 * app or by an API caller, so it is not trusted to be well formed.
+	 *
+	 * @param array<mixed> $raw The stored structure.
+	 *
+	 * @return array<string, array<string, array<string, array<int, string|array<string, mixed>>>>> The clean structure.
+	 *
+	 * @spec openspec/specs/structured-tool-grants/spec.md
+	 */
+	public function sanitise(array $raw): array {
+		$clean = [];
+		foreach ($raw as $app => $subjects) {
+			if ($this->isUsableLevel(key: $app, value: $subjects) === false) {
+				continue;
+			}
+
+			$kept = $this->sanitiseSubjects(subjects: $subjects);
+			if ($kept !== []) {
+				$clean[$app] = $kept;
+			}
+		}
+
+		return $clean;
+	}//end sanitise()
+
+	/**
+	 * The usable subjects of one app, each with its usable actions.
+	 *
+	 * @param array<mixed> $subjects The stored subjects for one app.
+	 *
+	 * @return array<string, array<string, array<int, string|array<string, mixed>>>> The clean subjects.
+	 */
+	private function sanitiseSubjects(array $subjects): array {
+		$clean = [];
+		foreach ($subjects as $subject => $actions) {
+			if ($this->isUsableLevel(key: $subject, value: $actions) === false) {
+				continue;
+			}
+
+			$kept = $this->sanitiseActions(actions: $actions);
+			if ($kept !== []) {
+				$clean[$subject] = $kept;
+			}
+		}
+
+		return $clean;
+	}//end sanitiseSubjects()
+
+	/**
+	 * Whether one level of the stored structure is worth descending into.
+	 *
+	 * Both the app and the subject level ask the same two questions — is the key
+	 * a usable name, and is the value something to walk — and the stored value is
+	 * decoded JSON written by an older build or an API caller, so neither can be
+	 * assumed.
+	 *
+	 * @param mixed $key   The level's key.
+	 * @param mixed $value The level's value.
+	 *
+	 * @return bool True when it can be descended into.
+	 */
+	private function isUsableLevel(mixed $key, mixed $value): bool {
+		return (is_string($key) === true && $key !== '' && is_array($value) === true);
+	}//end isUsableLevel()
+
+	/**
+	 * The usable entries of one subject's actions.
+	 *
+	 * @param array<mixed> $actions The stored actions for one subject.
+	 *
+	 * @return array<string, array<int, string|array<string, mixed>>> The clean actions.
+	 */
+	private function sanitiseActions(array $actions): array {
+		$clean = [];
+		foreach ($actions as $action => $entry) {
+			if (is_string($action) === false || $action === '') {
+				continue;
+			}
+
+			$kept = $this->sanitiseEntries(candidates: $this->candidatesOf(entry: $entry));
+			if ($kept !== []) {
+				$clean[$action] = $kept;
+			}
+		}
+
+		return $clean;
+	}//end sanitiseActions()
+
+	/**
+	 * The entries one stored action holds, as a list.
+	 *
+	 * An action holds a LIST of entries, but a single unconstrained grant may be
+	 * written as the bare id — that is the common case, and spelling every one of
+	 * them `["id"]` in stored JSON would bury the few that genuinely carry
+	 * constraints. A single constrained entry (a map) is wrapped the same way.
+	 *
+	 * @param mixed $entry The stored action value.
+	 *
+	 * @return array<mixed> The candidate entries.
+	 */
+	private function candidatesOf(mixed $entry): array {
+		if (is_array($entry) === false || array_is_list($entry) === false) {
+			return [$entry];
+		}
+
+		return $entry;
+	}//end candidatesOf()
+
+	/**
+	 * The usable entries among one action's candidates, in order.
+	 *
+	 * @param array<mixed> $candidates The candidate entries.
+	 *
+	 * @return array<int, string|array<string, mixed>> The clean entries.
+	 */
+	private function sanitiseEntries(array $candidates): array {
+		$kept = [];
+		foreach ($candidates as $candidate) {
+			$one = ($this->entry)(entry: $candidate);
+			if ($one !== null) {
+				$kept[] = $one;
+			}
+		}
+
+		return $kept;
+	}//end sanitiseEntries()
+}//end class
