@@ -507,6 +507,7 @@ and `getStatistics` is an alias of `stats`. Service failures MUST surface as HTT
 - **WHEN** `SettingsController::stats` runs
 - **THEN** it MUST return the aggregated statistics from `SettingsService::getStats()`
 - **AND** a service exception MUST produce HTTP 422 with an `error` field
+- @e2e exclude an HTTP route with no screen of its own; asserted by phpunit:Controller\SettingsControllerTest::testStatisticsReturnsValidStructure (the answer is SettingsService::getStats()), Controller\SettingsControllerTest::testStatsReturns422StatusOnException (422 on a service exception) and Controller\SettingsControllerTest::testStatsHandlesServiceExceptions (with an `error` field)
 
 #### Scenario: getStatistics aliases stats
 @e2e exclude a PHP alias (SettingsController::getStatistics returns exactly stats) with no screen of its own; asserted by PHPUnit
@@ -584,6 +585,7 @@ IP or user lockouts: the app keeps no login lockout of its own, so there is noth
 - **WHEN** `ValidationSettingsController::massValidateObjects` runs with `mode`/`batchSize`/`maxObjects`
 - **THEN** it MUST delegate to `SettingsService::massValidateObjects()` and return per-batch save statistics
 - **AND** invalid parameters MUST produce HTTP 400
+- @e2e exclude an HTTP route with no screen of its own; asserted by phpunit:Controller\Settings\ValidationSettingsControllerTest::testMassValidateObjectsSuccess (the run is delegated once and its save statistics are the answer) and Controller\Settings\ValidationSettingsControllerTest::testMassValidateObjectsInvalidArgument (an invalid mode answers 400 with its error)
 
 #### Scenario: No lockout reset endpoint exists
 @e2e exclude an HTTP contract (no route answers POST /api/settings/security/unblock-ip, unblock-user or unblock) with no screen of its own; asserted by Newman
