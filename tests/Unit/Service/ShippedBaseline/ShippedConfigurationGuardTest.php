@@ -381,6 +381,8 @@ class ShippedConfigurationGuardTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/schema-import/spec.md#requirement-a-shipped-property-missing-from-the-instance-is-restored-on-upgrade
+	 *
+	 * @spec openspec/specs/schema-import/spec.md#scenario-an-upgrade-puts-back-properties-an-earlier-import-did-not-land
 	 */
 	public function testAShippedPropertyMissingFromTheInstanceIsRestored(): void {
 		$baseline = [

@@ -205,6 +205,7 @@ When an app's upgrade imports a schema, a property the app ships that the instan
 - **GIVEN** a stored LearnerProfile schema with 16 properties, a shipped baseline and a new release that both name 30, and a release that also edits `personalNumber.x-notes`
 - **WHEN** the upgrade runs
 - **THEN** the written schema has all 30 properties, `personalNumber` as shipped, and no conflict is reported
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ShippedBaseline\ShippedConfigurationGuardTest::testAShippedPropertyMissingFromTheInstanceIsRestored
 
 #### Scenario: a part removed locally from a property the instance has stays removed
 

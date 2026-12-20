@@ -286,6 +286,7 @@ The connection report mail SHALL list first what needs attention: a connection w
 - **THEN** the administrators receive "Connection report {date}: 2 need attention"
 - **AND** the first part lists the failing synchronization with its message and the `llm` connection with its status message
 - **AND** the runs table shows 24 runs, 22 succeeded and 2 failed for that source, with the attached CSV holding the same rows
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Connection\ConnectionHealthReportBuilderTest::testAMorningWithOneFailingPull
 
 ### Requirement: A quiet day can stay quiet
 

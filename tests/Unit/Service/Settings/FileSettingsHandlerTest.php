@@ -428,6 +428,8 @@ class FileSettingsHandlerTest extends TestCase {
 	 * @spec openspec/specs/settings-management/spec.md#requirement-per-domain-settings-must-follow-a-sliced-typed-getupdate-pattern-persisted-as-json-in-iappconfig
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/settings-management/spec.md#scenario-update-applies-patch-merge-over-stored-values
 	 */
 	public function testAPartialSaveKeepsTheStoredValueOfEveryOtherKey(): void {
 		$stored = '';

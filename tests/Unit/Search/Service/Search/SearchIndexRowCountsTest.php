@@ -151,6 +151,8 @@ class SearchIndexRowCountsTest extends TestCase {
 	 * A table that cannot be counted leaves its slug and the total out, and the other slugs stay.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-a-table-that-cannot-be-counted
 	 */
 	public function testATableThatCannotBeCountedLeavesItsSlugAndTheTotalOut(): void {
 		$counts = $this->service(

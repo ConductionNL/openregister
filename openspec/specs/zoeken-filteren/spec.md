@@ -1086,6 +1086,7 @@ The search index status SHALL answer `rowsInTables`, the rows of all tables in s
 #### Scenario: A table that cannot be counted
 - WHEN one table of the `documents` schema cannot be counted
 - THEN `indexed` leaves `documents` out, keeps `cases`, and the answer has no `rowsInTables`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Search\Service\Search\SearchIndexRowCountsTest::testATableThatCannotBeCountedLeavesItsSlugAndTheTotalOut
 
 ### Requirement: Search results MUST paginate by offset or page
 The system MUST support pagination through `_limit`, `_offset`, and `_page` parameters. Page-based pagination MUST be 1-indexed. The response MUST include `total` (total matching count), `page` (current page), `pages` (total pages), `limit`, and `offset` fields. Navigation URLs (`next`, `prev`) MUST be generated when multiple pages exist.
@@ -1809,12 +1810,14 @@ With `_snippet=true`, each result row SHALL carry `@self.snippet` `{source: "pro
 - **GIVEN** a row found through a property value
 - **WHEN** `_snippet=true` is passed
 - **THEN** the text comes from that property's value, never from a property declared write-only or encrypted
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Search\SnippetSafetyTest::testAPropertyHitIsQuoted and phpunit:Service\Search\SnippetSafetyTest::testAWriteOnlyPropertyIsNeverQuoted
 
 #### Scenario: a content hit quotes only a clean, published, readable anonymised copy
 
 - **GIVEN** a row found through a file's text
 - **WHEN** `_snippet=true` is passed
 - **THEN** the text comes only from a chunk of an anonymised copy whose stored verification verdict is `clean`, which is published and which the caller can read, and any other content hit carries no snippet
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Search\SnippetSafetyTest::testAPublishedCleanCopyIsQuotedWithTheTermMarked and phpunit:Service\Search\SnippetSafetyTest::testAnUnpublishedCopyHasNoSnippet and phpunit:Service\Search\SnippetSafetyTest::testALeakingVerdictHasNoSnippet and phpunit:Service\Search\SnippetSafetyTest::testWithoutAVerdictNoContentSnippet and phpunit:Service\Search\SnippetSafetyTest::testAContentHitOnAnOriginalHasNoSnippet
 
 #### Scenario: the passage window
 
@@ -1832,6 +1835,7 @@ With `_snippet=true`, each result row SHALL carry `@self.snippet` `{source: "pro
 - **GIVEN** an original file holding a redacted name and its anonymised copy
 - **WHEN** a search for that name matches the original's chunk
 - **THEN** the row carries no snippet
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Search\SnippetSafetyTest::testAContentHitOnAnOriginalHasNoSnippet
 
 #### Scenario: an unpublished or unverified copy gives no snippet
 
@@ -1861,18 +1865,21 @@ When `_order` names a property whose schema type is `string` (or the metadata fi
 - **GIVEN** the same three records on MariaDB
 - **WHEN** they are ordered by title ascending
 - **THEN** the order is the same as on PostgreSQL
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicMapper\CaseInsensitiveOrderingTest::testTheSqlIsLowerThenRawThenIdOnPostgres and phpunit:Db\MagicMapper\CaseInsensitiveOrderingTest::testTheSqlIsLowerThenRawThenIdOnMySql
 
 #### Scenario: equal values page stably
 
 - **GIVEN** "besluit" and "Besluit" on two records
 - **WHEN** the list is paged one record at a time
 - **THEN** each record appears exactly once, in the same order on every request
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicMapper\CaseInsensitiveOrderingTest::testTiesAreBrokenByRawValueThenId
 
 #### Scenario: a date still sorts as a date
 
 - **GIVEN** a date property in `_order`
 - **WHEN** the list is ordered
 - **THEN** no `LOWER()` is applied to it
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicMapper\CaseInsensitiveOrderingTest::testANonStringPropertyKeepsNativeOrdering
 
 ### Requirement: The Tables page searches inside attached files on request (ZKN-CONTENT-004)
 

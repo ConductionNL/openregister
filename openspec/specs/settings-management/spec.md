@@ -39,6 +39,7 @@ Organisation, n8n, and Publishing.
 - **AND** the merged result MUST be JSON-encoded and written back under the
   domain's app-config key
 - **AND** the merged settings MUST be returned to the caller
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Settings\FileSettingsHandlerTest::testAPartialSaveKeepsTheStoredValueOfEveryOtherKey
 
 #### Scenario: All enumerated domains expose the get/update pair
 - **GIVEN** the settings facade
