@@ -229,6 +229,7 @@ OpenRegister's default deep link format for objects SHALL follow the pattern `/i
 - **GIVEN** OpenRegister defines page routes in `appinfo/routes.php` (e.g., `ui#registers`, `ui#registersDetails`, `ui#schemas`, `ui#objects`)
 - **WHEN** a user directly navigates to any of these URLs (bookmark, shared link, browser refresh)
 - **THEN** the backend serves the SPA template via `UiController::makeSpaResponse()` and Vue Router picks up the path for client-side rendering
+- @e2e exclude covered by tests/Unit/Architecture/SpaPageRoutesMirrorTest.php::testEveryUiRouteResolvesToAPageMethod (phpunit)
 
 ### Requirement: Cross-app deep linking SHALL work with hash-based and history-mode routing
 
