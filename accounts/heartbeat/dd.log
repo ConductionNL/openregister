@@ -379,3 +379,4 @@
 - 2026-12-20T10:06:28Z dd-3 run-end 39m reason:other: one owner pass of app-integriq done and pushed with a full green suite; wrapping up before the context grows further lanes:app-integriq
 2026-12-20T10:10:09Z dd-4 end app-hermiq green:yes scenarios:n/a perf:0 sig:32 units (#2503)
 - 2026-12-20T10:10:09Z dd-4 run-end 36m reason:other: coordinator + 4 app-hermiq batches, context large lanes:coordinator,app-hermiq
+2026-12-20T10:13:51Z dd-1 start
