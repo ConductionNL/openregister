@@ -162,23 +162,44 @@ final class TableCountQuery {
 		$out = [];
 		foreach ($labels->columns as $column) {
 			$column = (string)$column;
-			$raw = $row[$column] ?? null;
-
-			$value = $raw;
-			if ($raw === null || $raw === '') {
-				$value = ($labels->defaults[$column] ?? '');
-			}
-
-			$labelKey = $column;
-			if (isset($labels->map[$column]) === true) {
-				$labelKey = (string)$labels->map[$column];
-			}
-
-			$out[$labelKey] = (string)$value;
+			$labelKey = $this->labelKey(column: $column, labels: $labels);
+			$out[$labelKey] = $this->labelValue(raw: ($row[$column] ?? null), default: ($labels->defaults[$column] ?? ''));
 		}
 
 		return $out;
 	}//end labelsOf()
+
+	/**
+	 * The label a grouped column becomes: its labelMap rename, or the column itself.
+	 *
+	 * @param string      $column The column grouped by.
+	 * @param TableLabels $labels The columns grouped by and how they become labels.
+	 *
+	 * @return string
+	 */
+	private function labelKey(string $column, TableLabels $labels): string {
+		if (isset($labels->map[$column]) === true) {
+			return (string)$labels->map[$column];
+		}
+
+		return $column;
+	}//end labelKey()
+
+	/**
+	 * The label value of a grouped column: its default when NULL or empty.
+	 *
+	 * @param mixed $raw     The column's value in the grouped row.
+	 * @param mixed $default The labelDefaults entry for the column; '' when none.
+	 *
+	 * @return string
+	 */
+	private function labelValue(mixed $raw, mixed $default): string {
+		if ($raw === null || $raw === '') {
+			return (string)$default;
+		}
+
+		return (string)$raw;
+	}//end labelValue()
 
 	/**
 	 * Apply column filters (eq/neq/lt/lte/gt/gte/like) to the query builder.
