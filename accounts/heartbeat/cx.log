@@ -2147,3 +2147,4 @@
 2026-12-20T12:12:42Z cx-4 start (lane 2)
 2026-12-20T12:13:38Z cx-4 end app-openregister green:no (phpmd on main) scenarios:n/a perf:0 sig:0
 - 2026-12-20T12:13:38Z cx-4 run-end 26m reason:other: second lane reached 45 minutes before a verified batch fit; findings handed over in app-state lanes:integriq-github-app-connection-1220(integriq#4938 gates fixed, READY),app-openregister(phpmd mapped)
+2026-12-20T12:14:56Z cx-8 start
