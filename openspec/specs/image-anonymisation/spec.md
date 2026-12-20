@@ -51,6 +51,7 @@ A detector SHALL implement `IImageRegionDetector::detect(string $imageBytes, ?in
 - **GIVEN** anonymiq not installed
 - **WHEN** detection runs on an image
 - **THEN** the run records `objectDetection: not-run` with the reason `not-installed`
+- @e2e exclude the recorded detection outcome, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\File\ImageSeamValuesTest::testNoDetectorThatRanMeansObjectDetectionNotRun
 
 ### Requirement: Decided regions are burned into the pixels (REQ-AIS-003)
 
@@ -107,12 +108,14 @@ Detection SHALL hand every installed detector the image of each PDF page that ho
 - **GIVEN** a PDF page image whose filters are `[/ASCII85Decode /DCTDecode]` (reportlab's default for a JPEG)
 - **WHEN** its page images are read and a region on it is burned
 - **THEN** the ASCII85 text is decoded before the JPEG, the page image reaches the detectors and the region is burned; ASCII85 that does not decode is refused with that reason
+- @e2e exclude PDF processing on the server, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\File\PdfImageBurnerTest::testAnAscii85WrappedJpegIsReadAndBurned and phpunit:OCA\OpenRegister\Tests\Unit\Service\File\PdfImageBurnerTest::testAscii85DecodesTheReferenceForms
 
 #### Scenario: a page with several images is skipped with its reason
 
 - **GIVEN** a PDF page holding no image or more than one
 - **WHEN** its page images are read
 - **THEN** the page is listed as skipped with the number of images it holds, and no image of it is handed to a detector
+- @e2e exclude PDF processing on the server, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\File\PdfImageBurnerTest::testAPageWithTwoImagesIsSkippedWithItsCount and phpunit:OCA\OpenRegister\Tests\Unit\Service\File\PdfImageBurnerTest::testAPageWithoutAnImageIsSkippedWithItsReason
 
 ### Requirement: A scan's OCR text layer places its findings on the page image (REQ-AIS-006)
 
