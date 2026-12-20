@@ -5822,6 +5822,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/CorrectionsControllerServices[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/DestructionDualApproval[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/DestructionListApproval[.]php$'
         - type: directory
           value: 'lib/Controller/Support/DsarCaseCases[.]php$'
@@ -8141,6 +8143,8 @@ deptrac:
           value: 'lib/Repair/(AbstractRegisterImportStep|AddObjectStateColumns|AppRegisterDescriptor|DescriptorVersion|EnsureTaskKeyUniqueIndex|GiveFederationSharesALifetime|GrantExportWhereReadIsGranted|ImportCredentialBrokerRegister|ImportDecisionTableRegister|ImportDestructionListRegister|ImportDismissedPairRegister|ImportDsarRegisters|ImportEdepotTransferRegister|ImportExternalRegisterRegister|ImportFlowRegister|ImportFormsRegister|ImportMergeOperationRegister|ImportRedactionPolicyRegister|ImportReportTemplatesRegister|ImportSurveyRegister|ImportTranslationGlossaryRegister|ImportTrustConfigurationRegister|InitializeFlowActions|InitializeFlowNodeRights|KeyAuditHashChain|MagicTableSweepRun|MigrateNotificationSubscriptionsToUserConfig|MigrateRegisterFlowsRun|MigrateRegisterFlowsToTable|ProtectStoredSecrets|ReconcileDeclaredBackgroundJobs|RemoveRetiredCronJobs|RenameDutchColumns|RepointMovedBackgroundJobs|SeedAppVirtualSchemas|SeedDirectoryVirtualSchemas|SeedFlowTimerRegister|SeedFromDirectory|SeedIntakeSourceRegister|SeedTablesVirtualSchemas|SeedVocabularyRegister|SeedZgwZakenMigrationPack|VirtualRegisterSeed|WidenMagicNumberColumns|WithholdRevealValuesFromRelations)[.]php$'
         - type: directory
           value: 'lib/Repair/Support/ColumnMove[.]php$'
+        - type: directory
+          value: 'lib/Repair/Support/DutchColumnCatalogue[.]php$'
         - type: directory
           value: 'lib/Repair/Support/SubscriptionMigrationRun[.]php$'
         - type: directory

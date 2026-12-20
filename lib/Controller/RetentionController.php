@@ -35,10 +35,10 @@ use OCA\OpenRegister\Service\HoldOrder;
 use OCA\OpenRegister\BackgroundJob\DestructionExecutionJobInterface;
 use OCA\OpenRegister\Controller\Support\DestructionListApproval;
 use OCA\OpenRegister\Controller\Support\RetentionControllerServices;
+use OCA\OpenRegister\Controller\Support\DestructionDualApproval;
 use OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
 use OCA\OpenRegister\Service\Archival\DestructionServiceInterface;
@@ -93,11 +93,11 @@ class RetentionController extends Controller {
 	private readonly MagicMapperInterface $objectMapper;
 
 	/**
-	 * Schema mapper
+	 * Whether a destruction list needs a second approval.
 	 *
-	 * @var SchemaMapperInterface
+	 * @var DestructionDualApproval
 	 */
-	private readonly SchemaMapperInterface $schemaMapper;
+	private readonly DestructionDualApproval $dualApproval;
 
 	/**
 	 * Audit trail mapper
@@ -148,7 +148,7 @@ class RetentionController extends Controller {
 		$this->retentionService = $services->domain->retentionService;
 		$this->settingsHandler = $services->domain->settingsHandler;
 		$this->objectMapper = $services->mappers->objectMapper;
-		$this->schemaMapper = $services->mappers->schemaMapper;
+		$this->dualApproval = new DestructionDualApproval(schemaMapper: $services->mappers->schemaMapper);
 		$this->auditMapper = $services->mappers->auditMapper;
 		$this->destructionService = $services->domain->destructionService;
 		$this->jobList = $services->platform->jobList;
@@ -213,7 +213,7 @@ class RetentionController extends Controller {
 	 */
 	private function approveReviewable(ObjectEntity $listObject, DestructionListApproval $approval): JSONResponse {
 		$this->applyExclusions(approval: $approval);
-		$requiresDualApproval = $this->checkDualApprovalRequired(listData: $approval->listData);
+		$requiresDualApproval = $this->dualApproval->requiredFor(listData: $approval->listData);
 		self::recordApproval(approval: $approval);
 		if ($requiresDualApproval === true && $approval->status === 'in_review') {
 			return $this->awaitSecondApproval(listObject: $listObject, listData: $approval->listData);
@@ -638,42 +638,4 @@ class RetentionController extends Controller {
 			]
 		);
 	}//end queueBulkLegalHold()
-
-	/**
-	 * Check if any objects in the destruction list require dual approval.
-	 *
-	 * @param array $listData The destruction list data
-	 *
-	 * @return bool True if dual approval is required
-	 */
-	private function checkDualApprovalRequired(array $listData): bool {
-		$schemaIds = array_unique(
-			array_column($listData['objects'] ?? [], 'schema')
-		);
-
-		foreach ($schemaIds as $schemaId) {
-			if ($schemaId !== null && $this->schemaRequiresDualApproval(schemaId: $schemaId) === true) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end checkDualApprovalRequired()
-
-	/**
-	 * Whether a schema's archive settings require dual approval; an unreadable schema does not.
-	 *
-	 * @param mixed $schemaId The schema id
-	 *
-	 * @return bool True if dual approval is required
-	 */
-	private function schemaRequiresDualApproval(mixed $schemaId): bool {
-		try {
-			$archive = $this->schemaMapper->find((int)$schemaId)->getArchive();
-		} catch (Exception $e) {
-			return false;
-		}
-
-		return ($archive['requireDualApproval'] ?? false) === true;
-	}//end schemaRequiresDualApproval()
 }//end class
