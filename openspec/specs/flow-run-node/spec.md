@@ -38,6 +38,7 @@ refused (404), even when the flow and node id otherwise resolve.
 - **THEN** the node executes with `{templateId: "picked", folder: "Besluiten"}`:
   caller keys win, authored keys the caller did not send stay, and the
   published version pin does not drop the caller's config
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowRunServiceExecuteNodeTest.php::testTheCallersConfigOverlaysThePublishedStep (phpunit)
 
 #### Scenario: A caller key the node does not declare is dropped
 

@@ -589,6 +589,7 @@ was ever asked.
 - **WHEN** it is reassigned to `{type: 'user', id: 'alice'}`
 - **THEN** alice MUST be able to answer it
 - **AND** the reassignment MUST be recorded on the task's audit
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowRunAssigneeTypedTest.php::testAnAgentTaskReassignedToAPersonIsAnswerableByThatPerson and tests/Unit/Service/Task/TaskServiceVerbGoldenTest.php::testReassignActivatesAndClearsTheDelegation (phpunit)
 
 ### Requirement: A step that names nobody is refused before it can run
 

@@ -62,6 +62,7 @@ NOT use the configured base. Bundle signature checks SHALL apply unchanged.
 - **GIVEN** `federated_config_api_base` is `file:///etc/passwd`
 - **WHEN** the store searches anonymously
 - **THEN** the search goes to `https://api.github.com`
+- @e2e exclude covered by tests/Unit/Service/Config/GitHubApiBaseTest.php::testAnUnusableBaseFallsBackToGitHub (phpunit)
 
 #### Scenario: a brokered read keeps the broker's host
 
