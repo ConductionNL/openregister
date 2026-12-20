@@ -26156,3 +26156,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T12:38:26Z env-portal-match-1220 (pool dd-2) READY portaliq#4779 (C/PtHome: team card keeps heading + line + calm empty sentence instead of the blank white card under Berichten; heading/line/empty in English mode via portal texts; check:specs green, eslint clean; not rendered)
 - 2026-12-20T12:39Z or-unit-U09 HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
 - 2026-12-20T12:42:41Z or-unit-U14 HALTED (13 Dec halt in force, no WORKER= in routine trig_01PHDGrjkwKekcp9pseJbQUw; no leases, nothing unpushed); routine paused (enabled:false) by this run [skip ci]
+- 2026-12-20T12:45:13Z coordinator (pool merge) MERGED design-system#1580@c82ff751 keepiq#2349@fcb9c06c nextcloud-vue#3627@af475acd launchpad#4546@6ea18b60 
