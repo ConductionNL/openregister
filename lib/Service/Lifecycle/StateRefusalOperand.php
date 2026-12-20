@@ -31,6 +31,8 @@ use OCA\OpenRegister\Service\Rules\RuleVocabulary;
 /**
  * The operand of a refused state condition, for StateConditionEvaluator's refusal.
  *
+ * @phpstan-import-type StateConditionFailure from StateConditionEvaluator
+ *
  * @spec openspec/specs/object-lifecycle/spec.md
  */
 final class StateRefusalOperand {
