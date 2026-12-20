@@ -509,3 +509,5 @@ integriq-jira-tempo-sync-1220	1	app-lanes/prompts/integriq-jira-tempo-sync-1220.
 keepiq-passwork-import-fixes-1220	1	app-lanes/prompts/keepiq-passwork-import-fixes-1220.md	LANE=keepiq-passwork-import-fixes-1220 REPO=keepiq	opus
 widget-polish-1220	1	app-lanes/prompts/widget-polish-1220.md	LANE=widget-polish-1220 REPO=nextcloud-vue	opus
 thematiq-tasks-new-input-1220	1	app-lanes/prompts/thematiq-tasks-new-input-1220.md	LANE=thematiq-tasks-new-input-1220 REPO=thematiq	opus
+jira-data-completeness-1220	1	app-lanes/prompts/jira-data-completeness-1220.md	LANE=jira-data-completeness-1220 REPO=jira-migration	opus
+dossiq-docs-connect-jira-github-1220	1	app-lanes/prompts/dossiq-docs-connect-jira-github-1220.md	LANE=dossiq-docs-connect-jira-github-1220 REPO=dossiq	opus
