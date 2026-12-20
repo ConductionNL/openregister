@@ -75,6 +75,7 @@ A shared `ContactMatchingService` SHALL match contact metadata (email, name, org
 - **WHEN** `ContactMatchingService::matchContact()` is called
 - **THEN** it SHALL return an empty array
 - **AND** the contacts menu SHALL display no OpenRegister actions for this contact
+- @e2e exclude a PHP service call; the menu only renders what the provider adds; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\ContactMatchingServiceTest::testMatchByEmailReturnsEmptyArrayForNoMatch and phpunit:OCA\OpenRegister\Tests\Unit\Contacts\ContactsMenuProviderTest::testProcessAddsNoActionsWhenNoMatchesFound
 
 ### Requirement: APCu caching MUST be used for entity lookups
 
@@ -443,6 +444,7 @@ The provider intentionally does **not** implement `create()` — the consuming U
 - **GIVEN** `ContactService::getContactsForObject()` throws (e.g. CardDAV backend unavailable)
 - **WHEN** the provider's `list()` catches the `Throwable`
 - **THEN** the provider SHALL return `[]` so the integration tab renders an empty state instead of crashing
+- @e2e exclude a provider call with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Integration\Providers\ContactsProviderObjectScopeTest::testAContactListThatCannotBeReadIsEmpty
 
 #### Scenario: Update role through the registry surface
 @e2e exclude no screen edits a contact link's role; ContactsTab only lists and unlinks
