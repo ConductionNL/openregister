@@ -51,3 +51,5 @@
 2026-12-20T06:52:34Z rn-7 end app-keepiq green:yes scenarios:n/a perf:0 sig:7 units
 - 2026-12-20T06:52:34Z rn-7 run-end 37m reason:other: keepiq SIG batch pushed at 37m (#2346 fc32bca4), remaining SecretListQuery split does not fit the rest of the run lanes:app-keepiq
 2026-12-20T07:15:04Z rn-7 start
+2026-12-20T07:51:42Z rn-7 end app-decidiq green:yes scenarios:n/a perf:0 sig:25 units
+- 2026-12-20T07:51:42Z rn-7 run-end 36m reason:other: decidiq SIG batch of 25 units pushed and verified (#3105 87fc1a84); context large after four verify batches, state saved for the next owner lanes:app-decidiq
