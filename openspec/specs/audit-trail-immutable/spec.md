@@ -96,6 +96,7 @@ No user, including administrators, MUST be able to modify or delete audit trail 
 - GIVEN an admin attempts to PATCH `/api/audit-trails/{id}` with modified data
 - THEN the system MUST return HTTP 405 Method Not Allowed
 - AND the response MUST include `{"error": "Audit trail entries cannot be modified"}`
+- @e2e exclude covered by tests/Unit/Controller/AuditTrailControllerTest.php::testUpdateReturns405 (phpunit; the only modify route is PUT /api/audit-trails/{id}, a PATCH has no route)
 
 ### Requirement: The audit trail MUST support minimum 10-year retention
 Audit trail entries MUST be retained for at least 10 years, with configurable retention periods per register.
