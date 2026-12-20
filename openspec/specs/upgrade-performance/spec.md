@@ -264,12 +264,14 @@ run no statement for it while building its mappers.
 - GIVEN OpenRegister on MariaDB
 - WHEN a client reads a list of objects
 - THEN no `SHOW VARIABLES LIKE 'max_allowed_packet'` statement runs in that request
+- @e2e exclude statements run per request, no screen of its own; a read only builds the bulk handler; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\MagicBulkHandlerPacketSizeLazyTest::testBuildingTheHandlerReadsNothing
 
 #### Scenario: a bulk write sizes its chunks from the database once
 
 - GIVEN a request that writes two batches in bulk
 - WHEN the chunks are sized
 - THEN the packet size is read once and both batches use it
+- @e2e exclude statements run per request, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\MagicBulkHandlerPacketSizeLazyTest::testTheFirstBulkSizingReadsThePacketSizeOnceAndSizesFromIt
 
 ### Requirement: A render resolves each schema reference once
 
