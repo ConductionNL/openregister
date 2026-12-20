@@ -68,6 +68,7 @@ use OCA\OpenRegister\Tests\Unit\Service\Object\Support\SaveObjectArgs;
  * @uses   \OCA\OpenRegister\Service\Object\SaveObject\CascadeRules
  * @uses   \OCA\OpenRegister\Service\Object\SaveObject\EmptyValues
  * @uses   \OCA\OpenRegister\Service\Object\SaveObject\InverseWriteBack
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\WriteBackTargets
  * @uses   \OCA\OpenRegister\Service\Object\SaveObject\NestedObjectTarget
  * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery

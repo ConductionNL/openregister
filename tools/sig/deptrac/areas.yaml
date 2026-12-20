@@ -2814,6 +2814,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/SaveObject/WriteBackSettings[.]php$'
         - type: directory
+          value: 'lib/Service/Object/SaveObject/WriteBackTargets[.]php$'
+        - type: directory
           value: 'lib/Service/Object/SaveObjects/[^/]*$'
         - type: directory
           value: 'lib/Service/ObjectSource/AnyAppInstalledCheck[.]php$'

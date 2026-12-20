@@ -1423,6 +1423,7 @@ components:
       - ".*/lib/Service/Object/SaveObject/UploadedContent[.]php"
       - ".*/lib/Service/Object/SaveObject/UuidReference[.]php"
       - ".*/lib/Service/Object/SaveObject/WriteBackSettings[.]php"
+      - ".*/lib/Service/Object/SaveObject/WriteBackTargets[.]php"
       - ".*/lib/Service/Object/SaveObjects/[^/]*"
       - ".*/lib/Service/ObjectSource/AnyAppInstalledCheck[.]php"
       - ".*/lib/Service/ObjectSource/AtomMoment[.]php"

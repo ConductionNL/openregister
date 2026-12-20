@@ -131,6 +131,7 @@ use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
  * @uses   \OCA\OpenRegister\Service\Object\SaveObject\InverseRelationWrite
  * @uses   \OCA\OpenRegister\Service\Object\SaveObject\InverseRelations
  * @uses   \OCA\OpenRegister\Service\Object\SaveObject\InverseWriteBack
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\WriteBackTargets
  * @uses   \OCA\OpenRegister\Service\Object\SaveObject\NestedObjectTarget
  * @uses   \OCA\OpenRegister\Service\Object\SaveObject\NestedSaveTransaction
  * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ObjectFileProperties
