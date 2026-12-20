@@ -191,3 +191,5 @@ ANSWERED 2026-12-19T18:16:12Z by the coordinator: (a). Implemented on keepiq#233
 - 2026-12-19T23:17:26Z DONE: pre-pool routine 'cloud lane merge-n1 :16 (opus, reine)' trig_01DkcrsxL6z1t9snYJfrfcBt (reine, :16) paused by its own halted run (answers the merge-n1 HALTED lines asking to pause it).
 - 2026-12-19T23:44:27Z DONE: .github#1143 (container-image template cache-to ignore-error) merged; answers the rc-7 line above.
 - 2026-12-20T00:26:57Z DONE: pre-pool routine 'cloud modularity builder B2 :25 (opus)' trig_01CYYUvyfpPNiKKYs7UUxGtM (reine, :25) paused by its own halted run. [skip ci]
+- 2026-12-20T03:41:31Z (cx-3 coordinator) learniq: auto mode refused 'git push' to feature/cov-learniq-1219i twice (rc-1 00:39Z, rc-5 02:09Z); coverage commits listed in accounts/app-state/learniq.md. Please look at why pushes there are refused. Lanes do not wait on it.
+- 2026-12-20T03:41:31Z (cx-3 coordinator) Merge ConductionNL/.github#1145 (non-draft): batched, parallel php -l in ci.yml hygiene; openregister main CI ends 'cancelled' at the 15-min limit without it. After it merges, app-workflow-sync (open_prs=true) for openregister.
