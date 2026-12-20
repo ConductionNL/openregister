@@ -68,3 +68,5 @@
 2026-12-20T15:13:52Z rn-5 end app-openregister green:n/a scenarios:1676->1675 perf:0 sig:0
 - 2026-12-20T15:13:52Z rn-5 run-end ~35m reason:other: sandbox composer setup took ~11m, only one unit-testable scenario found; context kept short lanes:app-openregister
 2026-12-20T16:00:48Z rn-5 start
+2026-12-20T16:33:21Z rn-5 end app-shillinq green:yes scenarios:- perf:0 sig:7 units
+- 2026-12-20T16:33:21Z rn-5 run-end 33m reason:other: full-suite run takes 8 min and composer setup 10 min in this sandbox; remaining time too short for another batch lanes:app-shillinq
