@@ -2096,7 +2096,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 */
 	public static function integrityRow(IntegrityAuditEntry $entry): AuditTrail {
 		$auditTrail = new AuditTrail();
-		$auditTrail->setUuid((string)Uuid::v4());
+		$auditTrail->setUuid((string) new UuidV4());
 		$auditTrail->setObjectUuid($entry->objectUuid);
 		$auditTrail->setAction($entry->action);
 		$auditTrail->setChanged($entry->changed);
