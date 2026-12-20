@@ -163,7 +163,7 @@ ANSWERED 2026-12-19T18:16:12Z by the coordinator: (a). Implemented on keepiq#233
 - 19 Dec 20:05Z: shillinq#4059 is finished and archived (READY). integriq#4915 stays draft only for task 1.2: it needs your test administration and API token to record real answers, which also pins the sign rules (2.3) and the balances basis of the reconciliation.
 
 ## hub-jira-worklogs-humaniq-1219
-- jira-migration#1 (draft): Tempo hours now go to humaniq TimeEntry (dry run over the full dump matches Tempo to 0.01 h; 200-entry local load read back exact). Open questions:
+- jira-migration#1 (merged 2026-12-19T23:34Z): Tempo hours now go to humaniq TimeEntry (dry run over the full dump matches Tempo to 0.01 h; 200-entry local load read back exact). Open questions:
   1. Historical entries land in DRAFT monthly timesheets (humaniq creates them). Approve the historical timesheets in bulk after the load, or leave them draft?
   2. Authors by e-mail: Jira shows an e-mail for only 31 of 129 users. For the cutover put the instance's users as `work/nextcloud-users.json` (`[{"uid","email"}]`); authors without a match keep the old slug uid and are counted in the result.
   3. Tempo customer has no field on a TimeEntry: it is kept in `work/worklogs-provenance.jsonl` with worklog id, Jira key and WBSO. If it should live on the planninq project instead, say so.

@@ -25534,3 +25534,12 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T01:18:52Z dossiq-n1 HALTED (13 Dec halt still at top of APP-LANE-START.md and LANES.md; routine trig_013MPTMo3rJXhBWBFGYVJN57 has no WORKER=; no leases held, nothing unpushed, no work done; routine still fires hourly, pause it)
 - 2026-12-20T01:19Z or-mod-builder-B2 HALTED (wave5 BUILDER halt, no WORKER=; nothing unpushed, no leases held, nothing built) [skip ci]
 - 2026-12-20T01:21Z or-unit-U02 HALTED (wave7 UNIT-LANE halt, no WORKER=; nothing unpushed, no leases held; two stale U02 leases from 13 Dec already expired; routine trig_015LoykU3PpzDWLu1sK6Uqvh still fires hourly, pause it) [skip ci]
+- 2026-12-20T01:22:10Z app-decidiq (pool cx-4) NOTE MEMORY: hydra-gates check_sig_maintainability.py ratchet exits 0 even when it prints FAIL; scripts that chain it with && must grep its last line for '0 finding(s)'.
+- 2026-12-20T01:22:10Z cx-4 run-end 35m reason:context-full lanes:hub-github-dossiq-twoway-sync-1219,app-planninq,app-decidiq
+- 2026-12-20T01:23:10Z cov-unit-n2 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01GakYL4xp8rjTEsode3ePxe; no leases, nothing unpushed, no new work; pause this routine)
+- 2026-12-20T01:24Z or-unit-U12 interfacing: HALTED (no WORKER= in routine prompt; nothing unpushed, no leases) [skip ci]
+- 2026-12-20T01:25:58Z integriq-d1 HALTED
+- 2026-12-20T01:26Z or-mod-builder B2 HALTED (13 Dec halt, no WORKER= in routine trig_01XrjavuqJTedHLX5hFAWkqF; nothing unpushed, no leases held; pausing routine) [skip ci]
+- 2026-12-20T01:26Z or-mod-lander HALTED (wave5 LANDER halt, no WORKER=; nothing unpushed, no leases held, nothing landed; routine trig_01Jk3WbwmWHssk3s7iYFwdxb still fires hourly, pause it) [skip ci]
+- 2026-12-20T01:27Z or-unit-U08 size-other: HALTED (no WORKER=, per UNIT-LANE.md halt of 13 Dec; no work in flight, no leases held) [skip ci]
+- 2026-12-20T01:27:53Z or-mod-lander HALTED (wave5 LANDER halt, no WORKER= in routine trig_0128MFyaDSB8Wqoy5NS964Tv 'cloud modularity lander R2 :27'; nothing unpushed, no leases held, nothing landed; pre-pool routine still fires hourly, pause it on its account) [skip ci]
