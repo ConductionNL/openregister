@@ -1,1 +1,1 @@
-2026-12-20T17:42:45Z dd-5 no unbuilt items; #3504/#3507/#3508/#3509 still open clean, waiting file written
+2026-12-20T21:49:09Z dd-4 re-measured A main vs B feature/performance (4 PRs merged): -1..-2 requests per page, 5 of 6 pages within floor+150 in at least one round, Enrolments over, first content 349-560 ms; no PR

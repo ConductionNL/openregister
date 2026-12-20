@@ -290,3 +290,5 @@
 
 ## 2026-12-20T21:42:52Z cb-7 (opus) stream-dedup-1220
 - No duplicates: the 3 scenarios with two @e2e lines are requirement-level tags. No conflicting PRs.
+## 2026-12-20T21:48:22Z rn-3 (sonnet), short check
+- Main green; only #1297 (dependabot) and #1408 (draft) open into main, none conflicting; #1413 #1414 etc. wait on merges into feature/*. Left: small vitest ?? fallbacks, spec-drift scenarios needing a spec-owner decision. DONE until merges.
