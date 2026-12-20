@@ -1875,3 +1875,4 @@
 2026-12-20T03:45:56Z cx-8 end app-portaliq green:yes scenarios:1396->1353 (own count, +43 on #4739) perf:0 done sig:0 units
 - 2026-12-20T03:45:56Z cx-8 run-end 32m reason:other: portaliq goal-2 lead lists worked through (remaining scenarios need new tests or a browser stack); too little of the hour left to set up another app lanes:app-portaliq
 2026-12-20T03:46:54Z cx-4 start
+2026-12-20T03:53:01Z cx-6 start
