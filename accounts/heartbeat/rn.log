@@ -211,3 +211,5 @@
 2026-12-20T12:32:35Z rn-1 start
 2026-12-20T12:47:00Z rn-6 end app-decidiq green:yes scenarios:covered unchanged (rest need the stack) perf:0 sig:30 units
 - 2026-12-20T12:47:00Z rn-6 run-end 39m reason:context-full lanes:app-decidiq
+2026-12-20T12:47:15Z rn-7 end app-openregister green:no (phpmd -13 via #16488) scenarios:- perf:0 sig:0
+- 2026-12-20T12:47:15Z rn-7 run-end 32m reason:other: three pushes to the one openregister PR this run (push budget), remaining phpmd StaticAccess are design calls pending a QUESTION lanes:app-openregister
