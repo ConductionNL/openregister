@@ -31,6 +31,8 @@ use OCP\IRequest;
  *
  * @category Controller
  * @package  OCA\OpenRegister\Controller\Support
+ *
+ * @spec openspec/specs/widget-record-import/spec.md
  */
 final class RecordImportDecisions {
 

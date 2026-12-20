@@ -31,6 +31,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
  *
  * @category Service
  * @package  OCA\OpenRegister\Service\GraphQL
+ *
+ * @spec openspec/specs/graphql-api/spec.md#requirement-graphql-must-enforce-schema-level-rbac-via-permissionhandler
  */
 final class GraphQLRecordRow {
 

@@ -36,6 +36,8 @@ use OCP\AppFramework\Http\JSONResponse;
  *
  * @category Controller
  * @package  OCA\OpenRegister\Notifications\Controller\Support
+ *
+ * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
  */
 final class EmailLinkWrites {
 
@@ -73,17 +75,25 @@ final class EmailLinkWrites {
 
 		$this->emailLinkService->assertAccountOwnership(accountId: (int)$params['mailAccountId']);
 
-		$link = $this->emailService->linkEmail(
-			request: new EmailLinkRequest(
-				objectUuid: $object->getUuid(),
-				registerId: (int)$object->getRegister(),
-				mailAccountId: (int)$params['mailAccountId'],
-				mailMessageId: (int)$params['mailMessageId']
-			)
-		);
-
-		return new JSONResponse($link, 201);
+		return new JSONResponse($this->emailService->linkEmail(request: $this->requestFor(object: $object, params: $params)), 201);
 	}//end link()
+
+	/**
+	 * The link request for the email the request parameters name on an object.
+	 *
+	 * @param ObjectEntity $object The object.
+	 * @param array        $params The request parameters (`mailAccountId`, `mailMessageId`).
+	 *
+	 * @return EmailLinkRequest The request.
+	 */
+	private function requestFor(ObjectEntity $object, array $params): EmailLinkRequest {
+		return new EmailLinkRequest(
+			objectUuid: $object->getUuid(),
+			registerId: (int)$object->getRegister(),
+			mailAccountId: (int)$params['mailAccountId'],
+			mailMessageId: (int)$params['mailMessageId']
+		);
+	}//end requestFor()
 
 	/**
 	 * The answer to a failed link: 409, 403 and 404 keep their code, anything else is 400.

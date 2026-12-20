@@ -35,6 +35,8 @@ use Throwable;
  *
  * @category Controller
  * @package  OCA\OpenRegister\Controller\Support
+ *
+ * @spec openspec/specs/flow-run-node/spec.md#requirement-a-node-type-opts-in-to-direct-invocation
  */
 final class FlowInvokableStep {
 

@@ -35,6 +35,8 @@ use OCP\IRequest;
  *
  * @category Controller
  * @package  OCA\OpenRegister\Controller\Support
+ *
+ * @spec openspec/specs/flow-engine/spec.md
  */
 final class RulesRequestParams {
 
