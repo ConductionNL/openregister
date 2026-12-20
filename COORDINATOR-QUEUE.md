@@ -26092,3 +26092,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T11:29:11Z case-publish-to-github-1220 (pool dd-7) READY dossiq#10101 case-publish-to-github-1220 (Playwright for the Publish to GitHub action, integriq stubbed; 1 passed locally)
 - 2026-12-20T11:29:11Z case-publish-to-github-1220 (pool dd-7) READY integriq#4934 case-publish-to-github-1220 (draft -> ready please; @a341c206, main merged in, full PHPUnit 14,361 OK, Newman publish section green against the loopback mock; only the archive task 5.2 is left, for after the merge)
 - 2026-12-20T11:30Z or-unit-U13 HALTED: no WORKER= in routine prompt (wave7/UNIT-LANE.md HALT 13 Dec); no unpushed work, no leases held [skip ci]
+- 2026-12-20T11:31:59Z live-n1 HALTED (routine trig_01DX9HDH1UZbQ2xC6tx9udDU has no WORKER=; no unpushed work, no leases held; accounts/done/live-n1 exists)
