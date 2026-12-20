@@ -841,6 +841,7 @@ When `hideOthers` is on, every endpoint that returns entity relations (`gdprEnti
 - **GIVEN** `hideOthers` on and ten occurrences, four decided by `j.devries`
 - **WHEN** `p.bakker` opens the document's detections
 - **THEN** all ten are listed, the four show as already decided without the decision or its ground, and the other six are open
+- @e2e exclude an HTTP contract with no screen of its own (every relation read goes through DecisionVisibility::presentAll); asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Decision\DecisionVisibilityTest::testABlindSecondReviewListsAllTenAndHidesTheFourDecidedByAnother
 
 #### Scenario: hidden fields do not leak through another endpoint
 
