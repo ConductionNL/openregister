@@ -196,17 +196,7 @@ class SearchProviderIdentities {
 				continue;
 			}
 
-			$claim = ($claims[$appId] ?? ['name' => '', 'pairs' => []]);
-			if ($claim['name'] === '' && trim((string)$registration->displayName) !== '') {
-				$claim['name'] = trim((string)$registration->displayName);
-			}
-
-			$pair = SearchProviderIdentity::pairKey(registerSlug: $registration->registerSlug, schemaSlug: $registration->schemaSlug);
-			if (in_array($pair, $claim['pairs'], true) === false) {
-				$claim['pairs'][] = $pair;
-			}
-
-			$claims[$appId] = $claim;
+			$claims[$appId] = self::withRegistration(claim: ($claims[$appId] ?? ['name' => '', 'pairs' => []]), registration: $registration);
 		}
 
 		foreach ($claims as $appId => $claim) {
@@ -217,4 +207,25 @@ class SearchProviderIdentities {
 
 		return $claims;
 	}//end claimsFrom()
+
+	/**
+	 * One app's claim with a registration folded in: the first display name wins, each pair once.
+	 *
+	 * @param array{name: string, pairs: array<int, string>} $claim        The claim so far.
+	 * @param object                                         $registration The registration.
+	 *
+	 * @return array{name: string, pairs: array<int, string>} The claim.
+	 */
+	private static function withRegistration(array $claim, object $registration): array {
+		if ($claim['name'] === '' && trim((string)$registration->displayName) !== '') {
+			$claim['name'] = trim((string)$registration->displayName);
+		}
+
+		$pair = SearchProviderIdentity::pairKey(registerSlug: $registration->registerSlug, schemaSlug: $registration->schemaSlug);
+		if (in_array($pair, $claim['pairs'], true) === false) {
+			$claim['pairs'][] = $pair;
+		}
+
+		return $claim;
+	}//end withRegistration()
 }//end class

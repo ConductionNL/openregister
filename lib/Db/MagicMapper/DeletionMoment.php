@@ -52,6 +52,22 @@ final class DeletionMoment {
 	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-statistics-name-the-top-deleters-and-the-oldest-deletion-from-the-same-walk
 	 */
 	public static function of(mixed $marker): ?DateTimeImmutable {
+		$decoded = self::decode(marker: $marker);
+		if ($decoded === null) {
+			return null;
+		}
+
+		return self::moment(value: ($decoded['deletedAt'] ?? $decoded['deleted'] ?? null));
+	}//end of()
+
+	/**
+	 * The marker as a map: a JSON string is decoded, a plain string is taken as the deletion date.
+	 *
+	 * @param mixed $marker The stored deleted marker.
+	 *
+	 * @return array|null The map, or null when the marker is none.
+	 */
+	private static function decode(mixed $marker): ?array {
 		$decoded = $marker;
 		if (is_string($marker) === true) {
 			$decoded = json_decode($marker, true);
@@ -64,7 +80,17 @@ final class DeletionMoment {
 			return null;
 		}
 
-		$value = ($decoded['deletedAt'] ?? $decoded['deleted'] ?? null);
+		return $decoded;
+	}//end decode()
+
+	/**
+	 * A deletion moment from a date value.
+	 *
+	 * @param mixed $value A date object or a date string.
+	 *
+	 * @return DateTimeImmutable|null The moment, or null when the value is none.
+	 */
+	private static function moment(mixed $value): ?DateTimeImmutable {
 		if ($value instanceof DateTimeInterface) {
 			return DateTimeImmutable::createFromInterface($value);
 		}
@@ -78,5 +104,5 @@ final class DeletionMoment {
 		} catch (Exception $e) {
 			return null;
 		}
-	}//end of()
+	}//end moment()
 }//end class
