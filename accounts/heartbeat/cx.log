@@ -1770,3 +1770,4 @@
 2026-12-20T00:25:03Z cx-5 end app-larpinq main green, no code
 - 2026-12-20T00:25:03Z cx-5 run-end 31m reason:other: three lanes done (perf-portaliq, coordinator, perf-nextcloud-vue) plus a short app-larpinq pass; the next free work needs a fresh composer + floor-tool setup that does not fit the time left, and context is large lanes:perf-portaliq,coordinator,perf-nextcloud-vue,app-larpinq
 2026-12-20T00:25:54Z cx-1 start
+2026-12-20T00:32:57Z cx-2 start
