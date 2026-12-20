@@ -33,6 +33,7 @@ use OCA\OpenRegister\Service\Audit\EntityEditAuditor;
 use OCA\OpenRegister\Service\WriteCause;
 use OCA\OpenRegister\Service\CauseFrame;
 use OCP\EventDispatcher\Event;
+use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -121,6 +122,46 @@ final class EntityEditAuditListenerTest extends TestCase {
 		);
 		$this->assertSame([['path' => 'title', 'old' => 'A', 'new' => 'B']], $this->written[1]->getChanged()['fields']);
 		$this->assertSame('system', $this->written[0]->getUser());
+	}
+
+	/**
+	 * A DELETED RECORD TYPE IS TRACEABLE: an administrator deleting a schema
+	 * leaves one schema.deleted row that names the administrator and the
+	 * schema's slug and title.
+	 *
+	 * @return void
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md#scenario-a-deleted-record-type-is-traceable
+	 */
+	public function testAnAdministratorDeletingASchemaIsNamedWithTheSchema(): void {
+		$admin = $this->createMock(IUser::class);
+		$admin->method('getUID')->willReturn('beheerder');
+		$admin->method('getDisplayName')->willReturn('Beheerder Gemeente');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($admin);
+		$mapper = $this->createMock(AuditTrailMapperInterface::class);
+		$mapper->method('insertAuditTrails')->willReturnCallback(
+			function (array $entries): array {
+				array_push($this->written, ...$entries);
+				return $entries;
+			}
+		);
+		$listener = new EntityEditAuditListener(new EntityEditAuditor($mapper, $session, $this->createMock(LoggerInterface::class)));
+
+		$schema = new Schema();
+		$schema->setId(12);
+		$schema->setUuid('uuid-oude-meldingen');
+		$schema->setSlug('oude-meldingen');
+		$schema->setTitle('Oude meldingen');
+		$listener->handle(new SchemaDeletedEvent($schema));
+
+		$this->assertCount(1, $this->written);
+		$row = $this->written[0];
+		$this->assertSame('schema.deleted', $row->getAction());
+		$this->assertSame('beheerder', $row->getUser());
+		$this->assertSame('Beheerder Gemeente', $row->getUserName());
+		$this->assertSame(12, $row->getSchema());
+		$this->assertSame('oude-meldingen', $row->getChanged()['slug']);
+		$this->assertSame('Oude meldingen', $row->getChanged()['title']);
 	}
 
 	public function testTheRowNamesTheCauseOfTheWrite(): void {

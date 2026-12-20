@@ -235,6 +235,7 @@ The audit trail SHALL hold an entry for every administrator action that changes 
 - **GIVEN** a schema `oude-meldingen` without objects
 - **WHEN** an administrator deletes it
 - **THEN** the audit trail holds an entry naming the administrator and `oude-meldingen`
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Listener\EntityEditAuditListenerTest::testAnAdministratorDeletingASchemaIsNamedWithTheSchema (one schema.deleted row: user and display name of the administrator, schema id, slug oude-meldingen and title)
 
 ### Requirement: Every audit entry names the cause of the write (REQ-RCN-001)
 
