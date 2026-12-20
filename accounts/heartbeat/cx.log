@@ -1852,3 +1852,4 @@
 2026-12-20T02:58:11Z cx-1 end app-thematiq green:yes scenarios:uncovered 210->177 perf:0 sig:0
 - 2026-12-20T02:58:11Z cx-1 run-end 31m reason:other: thematiq#3623 got its 4th push this run (push budget per PR); every remaining thematiq scenario is a browser-measurement row needing the Playwright stack (longer than the ~14 min left) or a spec disagreement, and a fresh app-* lane needs its own setup lanes:app-thematiq
 2026-12-20T03:00:41Z cx-4 end conduction-boards-gap-1217 portaliq#4763 READY
+2026-12-20T03:06:57Z cx-4 end conduction-boards-gap-1217 portaliq#4763 READY a120a2d8
