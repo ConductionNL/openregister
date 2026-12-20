@@ -2102,3 +2102,5 @@
 2026-12-20T10:55:45Z cx-2 end app-launchpad green:yes scenarios:+0 perf:0 sig:3 units (#4544)
 2026-12-20T10:57:49Z cx-3 end perf-openregister items 2/2 (Q2 answered no-OR-build, Q3 proven) PR nextcloud-vue#3626
 2026-12-20T10:58:03Z cx-3 start app-shillinq
+2026-12-20T11:02:58Z cx-2 end app-versioniq green:2 PRs (#1171 #1172) scenarios:+2 e2e perf:0 sig:0
+- 2026-12-20T11:02:58Z cx-2 run-end 30m reason:other: remaining minutes too few for another app's setup after three lanes (coordinator 3 decisions; versioniq #1171 #1172 with 2 Playwright tests; launchpad #4544 3 units) lanes:coordinator,app-versioniq,app-launchpad,app-versioniq
