@@ -245,3 +245,4 @@
   - launchpad-spend-analytics-widget 'Invalid viewMode rejected': no spend-analytics form in src (unbuilt).
 - Left: almost all remaining uncovered scenarios are browser/pixel (demo-data-showcases, kvk boards, kiosk) or unbuilt. They need the Playwright stack (OR + launchpad on NC 35). /opt/nextcloud-35 is present but not installed in this sandbox.
 - Workspace: the composer-local route (--prefer-source) took ~10 min. A second worktree for feature/refactoring works with `cp -al vendor`; a vendor symlink makes the autoloader load the OTHER checkout's lib (realpath).
+- 2026-12-20T09:34:52Z dd-8: launchpad#4540 Hydra Gates was red on gate-122 (bestTargeted/shippedVersionsByUuid/resolveAccessLevel over the unit ratchet); fixed in 7fc9fd2 (rank sort key, targeting filter, shippedVersion helper, match in resolveAccessLevel). Local ratchet 0 findings, 441 related tests green. openregister#16485 local ratchet 0 findings.
