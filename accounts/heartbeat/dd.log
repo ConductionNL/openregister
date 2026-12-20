@@ -383,3 +383,5 @@
 2026-12-20T10:15:24Z dd-6 end app-openregister green:no (main waits on #16484 shards, not app-side) scenarios:covered 2428->2268 uncovered (my counter) perf:0 sig:0
 - 2026-12-20T10:15:24Z dd-6 run-end 26m reason:other: push budget for #16469 used (6 pushes) and context large; notes in accounts/app-state/openregister.md lanes:app-openregister
 2026-12-20T10:20:57Z dd-2 start
+2026-12-20T10:27:01Z dd-5 end app-shillinq green:yes scenarios:n/a perf:0 sig:48 units
+- 2026-12-20T10:27:01Z dd-5 run-end 46m reason:other: ~46 min used (45-min mark reached; one goal-4 batch pushed twice, verified) lanes:app-shillinq
