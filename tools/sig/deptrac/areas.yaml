@@ -2144,6 +2144,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/MagicNameLoadRun[.]php$'
         - type: directory
+          value: 'lib/Service/Object/MergeFiles[.]php$'
+        - type: directory
           value: 'lib/Service/Object/MergeHandler[.]php$'
         - type: directory
           value: 'lib/Service/Object/MergeRun[.]php$'
@@ -4265,6 +4267,8 @@ deptrac:
           value: 'lib/Listener/Support/StateFieldVersion[.]php$'
         - type: directory
           value: 'lib/Listener/Support/StateFieldWrite[.]php$'
+        - type: directory
+          value: 'lib/Listener/Support/StateRequiredFields[.]php$'
         - type: directory
           value: 'lib/Listener/Support/TaskVtodoWriteBackServices[.]php$'
         - type: directory
@@ -7225,6 +7229,8 @@ deptrac:
           value: 'lib/Service/File/UpdateFileLocator[.]php$'
         - type: directory
           value: 'lib/Service/File/UploadCaller[.]php$'
+        - type: directory
+          value: 'lib/Service/File/UploadDeclaration[.]php$'
         - type: directory
           value: 'lib/Service/File/UploadMalwareCheck[.]php$'
         - type: directory
