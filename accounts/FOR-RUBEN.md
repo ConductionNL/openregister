@@ -205,3 +205,23 @@ ANSWERED 2026-12-19T18:16:12Z by the coordinator: (a). Implemented on keepiq#233
 - humaniq has published no release since 19 Aug (still as `hrmq`). Every Release run on main fails at **Prepare signing credentials**: the app id changed from hrmq to humaniq, and the repo has no signing certificate/key secret for the new id. You request the App Store certificate for `humaniq` (CSR → nextcloud/app-certificate-requests) and put the key and cert in the repo secrets the release workflow reads. Until then, the local migration environment runs humaniq built from main.
 - 2026-12-20T10:43:39Z (pool cx-3, lane launchpad-budget-red-1219) launchpad Workspace speed budget: no code regression left after #4518. In every recent CI dispatch the 3-load budget test reads 150-330 ms higher than the 10-load first-paint test on the same page, floor and shard (main 6aa5b16: +844 vs +518, allowance +600). Choose: (a) nextcloud-vue testing/performance.js measurePage primes twice and launchpad sets PERF_PAGE_RUNS=10 (same method the first-paint test already uses; changes ADR-124's method), (b) same as library default for every app, (c) leave it red and accept run spread. The allowance itself is not touched by (a)/(b).
 - 2026-12-20T12:32:22Z DONE: pre-pool routine 'cloud lane live-n1 :31 (opus, reine)' trig_01DX9HDH1UZbQ2xC6tx9udDU paused by its own halted run.
+- 2026-12-20T12:42:41Z DONE: pre-pool routine 'cloud unit lane U14 interfacing :41 (opus)' trig_01PHDGrjkwKekcp9pseJbQUw (dany, :41) paused (enabled:false) by its own halted run; restore from accounts/LANES.tsv on a worker account. [skip ci]
+
+## jira-full-mirror-research-1220
+2026-12-20T12:45:29Z (pool cx-3). Full report (private): jira-migration#13 `12-full-mirror-research.md`. Public docs: dossiq#10107 (admin guide "Jira to dossiq: dashboards, filters, boards, automation and permissions", generic).
+- Beyond issues, Jira holds: 15 dashboards (100 gadgets), 167 filters (49 favourited), 27 boards, 8 plans, 12 automation rules, per-project schemes, 6 business groups, 3 webhooks, 4 apps, an empty Assets workspace; no service desks.
+- Keep: 4 team dashboards (general, acquisition, budgets, quality/security) on launchpad; the favourited filters as OR saved views; kanban boards as kanban views, scrum boards/the 2 multi-project plans in planninq. Drop personal/copy dashboards, unused filters, single-board plans.
+- Automation: 3 rules become flows (overdue invoices nightly, Woo implementation checklist, quality/security incident), 4 become calculated properties (weighted pipeline value, risk score ×3), 5 are dropped (disabled or archived project). Slack posts become Nextcloud notifications/Talk.
+- The commonground.nu webhook is the old OpenConnector Jira push for one project, and it is DISABLED: drop it. Miro and Statuspage stop with Jira.
+- Permissions collapse to Nextcloud groups + OR register RBAC + case confidentiality; notification schemes are all defaults; issue security is set on no issue.
+- Parallel run: Jira one-way into integriq (webhook + nightly reconcile), jiraId/jiraKey upsert on every object, configuration ported ONCE after a Jira config freeze on 1 Jan.
+Proposed build lanes (coordinator queues them):
+1. jira-config-port-views (openregister/dossiq, prio 1): import the favourited/shared JQL filters as OR saved views (JQL→OR translator for =, in, not in, is empty, order by, text, project, checkbox→tag).
+2. or-search-relative-tokens (openregister, prio 3): relative date ($startOfYear, $now) and "current sprint" tokens on object search, reusing the aggregation token resolver.
+3. launchpad-jira-dashboards (launchpad, prio 1): the 4 kept dashboards as launchpad config bound to the ported views and aggregations.
+4. planninq-sprint-burndown-widget (planninq, prio 3): sprint burndown/health widget.
+5. humaniq-hours-by-account-widget (humaniq/shillinq, prio 3): hours by customer/account and budget burn-up widgets (Tempo gadgets).
+6. jira-boards-to-planninq (planninq, prio 1): boards (column→status from board-configs) as kanban views/planninq boards; the 2 multi-project plans as roadmaps.
+7. jira-automation-to-flows (shillinq/dossiq/pipelinq, prio 1): overdue-invoice scheduled flow, Woo checklist task template, ISO incident case type; weighted value and risk score as calculated properties.
+8. jira-users-groups-map (integriq/ops, prio 1): 6 business groups + active users by e-mail (hand table in jira-migration/work), app accounts skipped.
+9. jira-cutover-runbook (jira-migration, prio 1): config freeze, one-time config import, live issue mirror, final reconcile, read-only, archive export.

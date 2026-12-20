@@ -473,3 +473,7 @@
 2026-12-20T12:40:59Z dd-2 end env-portal-match-1220 READY portaliq#4779 (team card empty state + English)
 2026-12-20T12:41:40Z dd-1 end integriq-jira-tempo-sync-1220 #4937 REQ-JTS-008 + 3.4a
 - 2026-12-20T12:41:40Z dd-1 run-end 28m reason:context-full: two lanes worked to pushed milestones (keepiq#2350 draft, integriq#4937 3.4a + 3.4d lead); the next integriq step (3.4b, a JiraTempoSyncRun split) needs a fresh context lanes:keepiq-passwork-import-fixes-1220,integriq-jira-tempo-sync-1220
+2026-12-20T12:43:46Z dd-4 end jira-data-completeness-1220 jira-migration#12 + dossiq#10106
+- 2026-12-20T12:43:04Z dd-2 run-end 45m reason:goal-done-next-app-taken (time used) lanes:env-portal-match-1220(READY portaliq#4779),app-dossiq(dossiq#10105)
+2026-12-20T12:41:55Z dd-5 start
+2026-12-20T12:43:04Z dd-2 end app-dossiq dossiq#10105 (pageTitle 2 units)
