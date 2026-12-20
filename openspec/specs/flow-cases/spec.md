@@ -112,6 +112,7 @@ work and therefore has nothing to be active during.
 - **THEN** the transition MUST be refused with an error naming the item id,
   the type `milestone`, the from-state and the to-state
 - **AND** the item's state MUST be unchanged
+- @e2e exclude a case-engine refusal with no screen of its own; asserted by phpunit:Service\Case\CasePlanStateMachineTest::testIllegalAndRacedTransitionsAreRefused
 
 #### Scenario: A terminal item accepts nothing further
 
@@ -165,6 +166,7 @@ if-part naming no field — SHALL never fire.
 - **WHEN** the case plan is evaluated
 - **THEN** the sentry MUST NOT fire
 - **AND** the item MUST remain unentered
+- @e2e exclude a case-engine rule with no screen of its own; asserted by phpunit:Service\Case\CaseSentryEvaluatorTest::testAnUnevaluableIfPartBlocks
 
 #### Scenario: An unknown event is refused at save time
 
@@ -173,6 +175,7 @@ if-part naming no field — SHALL never fire.
 - **WHEN** the definition is saved
 - **THEN** the save MUST be refused with an error naming the unknown event
 - **AND** no plan item MUST be created
+- @e2e exclude a case-engine refusal with no screen of its own; asserted by phpunit:Service\Case\CasePlanServiceTest::testCreationRefusesBeforeWriting
 
 ### Requirement: Stages nest, and complete by a written rule
 
@@ -207,6 +210,7 @@ realisation SHALL be individually addressable.
   children, none of which has been enabled
 - **WHEN** the case plan is evaluated
 - **THEN** the stage MUST remain `active`
+- @e2e exclude a case-engine rule with no screen of its own; asserted by phpunit:Service\Case\CasePlanCascadeTest::testOptionalChildrenKeepAStageOpenAndEnabledItemsStart
 
 #### Scenario: Terminating a stage terminates what is under it
 
@@ -396,6 +400,7 @@ that becomes live by the act of importing.
 - **WHEN** the skeleton is produced
 - **THEN** the skeleton MUST contain four milestones in sequence-number
   order
+- @e2e exclude a skeleton mapping with no screen of its own; asserted by phpunit:Service\Case\ZaaktypeCaseSkeletonMapperTest::testStatusesBecomeSequenceOrderedMilestonesInAValidDraft
 
 #### Scenario: A result outside the zaaktype's set is refused
 
@@ -403,6 +408,7 @@ that becomes live by the act of importing.
   `resultaattypen`
 - **WHEN** the case is completed with a result that is not one of the three
 - **THEN** the completion MUST be refused naming the allowed set
+- @e2e exclude a case-engine refusal with no screen of its own; asserted by phpunit:Service\Case\ZaaktypeCaseSkeletonMapperTest::testRolesResultsTermsAndTheReport and phpunit:Service\Case\CasePlanServiceTest::testCompleteCaseConstrainsTheResultAndDeleteLeavesTheAudit
 
 #### Scenario: Unmappable content is reported, never dropped silently
 
@@ -410,6 +416,7 @@ that becomes live by the act of importing.
 - **WHEN** the skeleton is produced
 - **THEN** the report MUST name each such element and why it was not mapped
 - **AND** the skeleton MUST be marked as a draft
+- @e2e exclude a skeleton mapping with no screen of its own; asserted by phpunit:Service\Case\ZaaktypeCaseSkeletonMapperTest::testRolesResultsTermsAndTheReport and phpunit:Service\Case\ZaaktypeCaseSkeletonMapperTest::testStatusesBecomeSequenceOrderedMilestonesInAValidDraft
 
 ### Requirement: CMMN notation is not adopted, and BPMN remains a format
 
@@ -477,6 +484,7 @@ follow the work-item lifecycle and SHALL NOT have children.
 - **GIVEN** a definition with a process task whose key has no flow in the plan settings
 - **WHEN** the plan is created
 - **THEN** creation MUST be refused naming the item, and nothing MUST be written
+- @e2e exclude a case-engine refusal with no screen of its own; asserted by phpunit:Service\Case\CasePlanServiceTest::testAProcessTaskWithoutAFlowIsRefusedAtCreation
 
 ### Requirement: A flow step opens or advances a case
 
