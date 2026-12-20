@@ -102,7 +102,19 @@ final class McpToolStepConfig {
 			throw new UnexpectedValueException(message: $this->l10n->t('The credential of an MCP tool step is named by its id.'));
 		}
 
-		$resultKey = ($config['resultKey'] ?? '');
+		$this->assertResultKey(resultKey: ($config['resultKey'] ?? ''));
+	}//end assertOptionalKeys()
+
+	/**
+	 * Refuse a result key that is not a plain field name; an empty one is the default.
+	 *
+	 * @param mixed $resultKey The configured result key.
+	 *
+	 * @return void
+	 *
+	 * @throws UnexpectedValueException When the key is malformed.
+	 */
+	private function assertResultKey(mixed $resultKey): void {
 		if ($resultKey === '') {
 			return;
 		}
@@ -110,7 +122,7 @@ final class McpToolStepConfig {
 		if (is_string($resultKey) === false || preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $resultKey) !== 1) {
 			throw new UnexpectedValueException(message: $this->l10n->t('The result field of an MCP tool step must be a plain field name.'));
 		}
-	}//end assertOptionalKeys()
+	}//end assertResultKey()
 
 	/**
 	 * The arguments object: an array, or a JSON object written in the form.
@@ -122,19 +134,30 @@ final class McpToolStepConfig {
 	 * @throws UnexpectedValueException When the arguments are not an object.
 	 */
 	public function arguments(array $config): array {
-		$arguments = ($config['arguments'] ?? []);
-		if (is_string($arguments) === true && trim($arguments) === '') {
-			$arguments = [];
-		}
-
-		if (is_string($arguments) === true) {
-			$arguments = json_decode($arguments, true);
-		}
-
+		$arguments = $this->decoded(arguments: ($config['arguments'] ?? []));
 		if ($arguments === null || is_array($arguments) === false || ($arguments !== [] && array_is_list($arguments) === true)) {
 			throw new UnexpectedValueException(message: $this->l10n->t('The arguments of an MCP tool step must be a JSON object.'));
 		}
 
 		return $arguments;
 	}//end arguments()
+
+	/**
+	 * The arguments as configured: an empty string is no arguments, other text is decoded as JSON.
+	 *
+	 * @param mixed $arguments The configured arguments.
+	 *
+	 * @return mixed The arguments, decoded when they were text.
+	 */
+	private function decoded(mixed $arguments): mixed {
+		if (is_string($arguments) === false) {
+			return $arguments;
+		}
+
+		if (trim($arguments) === '') {
+			return [];
+		}
+
+		return json_decode($arguments, true);
+	}//end decoded()
 }//end class
