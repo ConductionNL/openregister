@@ -55,3 +55,5 @@
 - 2026-12-19T17:23:41Z HALTED cov-unit-n2 (13 Dec halt still in force; no leases held, nothing unpushed, no new work)
 - 2026-12-19T20:23:08Z HALTED cov-unit-n2 (13 Dec halt still in force, no WORKER= in routine trig_01GakYL4xp8rjTEsode3ePxe; no leases held, nothing unpushed, no new work)
 - 2026-12-19T21:22:57Z HALTED cov-unit-n2 (13 Dec halt still in force, no WORKER= in routine trig_01GakYL4xp8rjTEsode3ePxe; no leases held, nothing unpushed, no new work)
+- 2026-12-19T23:22:56Z HALTED cov-unit-n2 (13 Dec halt still in force; no leases held, nothing unpushed, no new work)
+- 2026-12-20T00:23:05Z HALTED cov-unit-n2 (13 Dec halt still in force, no WORKER= in routine trig_01GakYL4xp8rjTEsode3ePxe; no leases held, nothing unpushed, no new work)

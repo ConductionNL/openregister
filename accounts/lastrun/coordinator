@@ -1,1 +1,1 @@
-2026-12-19T23:10:44Z rc-7 coordinator: decided portaliq#4752/#4753 duplicate, hermiq#2481 base merge; removed dump.rdb; container-cache lane raised to 3
+2026-12-20T01:45:12Z dd-5 coordinator: nc-vue development PRs were never merged (pool-merge scanned base main only) -> fixed ready() + MERGE PLEASE 6 PRs; #3618 port-to-development decided; 3 NOTE decisions (stackiq store, integriq dedupe, launchpad drifts); health unchanged

@@ -1,1 +1,1 @@
-2026-12-19T22:47:49Z dd-5 perf-launchpad: 3 items closed (313 board :has rules via nc-vue#2618; 213/214 superseded 27 Nov records, logo no longer shown) and 1100 narrowed (boot probes + absent-register answers built; true answers refused by design, cheaper probe route left); left 1151 (OR #12461 draft, page within noise); no PR
+2026-12-20T00:09:03Z cx-3 launchpad#4520 user_preferences carry (needs nextcloud-vue#3618 released); 1152 still waits on OR#12461

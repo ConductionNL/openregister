@@ -70,3 +70,35 @@ Not started.
 - Goal 3: ticked the last open planninq PERF-HANDOFF item (planninq#1509 merged). New lever built: planninq#1694 (non-draft, feature/perf-planninq-lazy-registry-1219 -> feature/performance): lazy registry, planninq-main.js 4,161,396 -> 2,699,412 B (-35.1%), vitest 3821 green, registryEntry.spec.js runs each loader (mutation-checked). Not clicked through live.
 - Note: feature/performance is 123 commits behind main (8ee7334f vs aad1429a); the coordinator syncs it.
 - Left for perf: planninq-settings.js 2.3 MB (single admin root, no registry split possible there); planninq-cn-icons-mdi.js 2.9 MB is already a separate chunk.
+
+## 2026-12-20T00:04:43Z cx-2 (opus)
+- Main green (CI success on aad1429a; only the known central Release branch-model failure). #1692, #1694 mergeable clean; #1695 (container cache) blocked on checks.
+- planninq#1696 (non-draft, feature/cov-planninq-cx2-1219 -> feature/test-coverage): 4 scenarios, uncovered on that branch 17 -> 13 (before #1692/#1693). caldav-export 'Switching the export on fills the Planninq list' (new TaskCalendarExportServiceTest test, phpunit exclude); built-in-reports 'Minutes per person' (spec rewritten to humaniq TimeEntry hours; new tests/e2e/time-report-per-person.spec.ts); case-bridge 'Start a project from a case' (new tests/e2e/case-bridge-from-case.spec.ts, Dossiq on the stack; passes with a fresh page load, so cx-6's 'nothing linked' was timing); cross-project-view shared view (new tests/e2e/projects-view-shared.spec.ts, second account, run on Postgres). All run green and mutation checked.
+- BUG fixed upstream: openregister#16478 (feature/fix-grouped-sum-float-1219 -> main): grouped/bucketed sum of a float column was cast to int on SQLite (1.5 h bar drawn as 1). Per person/Per project bars of the Time spent report depend on it.
+- Stack recipe that worked this run: NC 35 copy, SQLite for humaniq/dossiq tests; a second NC on Postgres for second-user reads: pg_ctlcluster 16 main start; CREATE USER nc ... CREATEDB; occ maintenance:install --database pgsql --database-name nc2 --database-host localhost --database-user nc --database-pass ncpass; php -S localhost:8081. Dossiq's setup wizard masks the case page: seed localStorage cn-setup-wizard-dismissed:dossiq:<v> in an init script. OpenRegister forces owner = creator on POST.
+- Left uncovered (excluding #1692/#1693): admin-user-settings CnVersionInfoCard (QUESTION from rn-7, product call), task-from-the-client-portal (portaliq form flow). time-report.spec.ts Per project labels read 'Unknown' for a member on SQLite only (non-admin project read 500), fine on Postgres.
+
+## 2026-12-20T00:27:59Z rc-1 (sonnet)
+- Main 4a8bfd12 green except the known central release failure. Open PRs: #1692 #1694 #1696 clean non-draft, #1693 draft waits on openregister#16474 / nextcloud-vue#3616; rest dependabot. Nothing new to fix; the 6 uncovered left need a product call (admin-user-settings) or portaliq stack (task-from-the-client-portal). No code this run.
+
+## 2026-12-20T00:47:47Z rn-3 (sonnet)
+- Main green (only central release failure). #1692 #1694 #1696 clean non-draft awaiting merge; #1693 draft waits on openregister#16474 / nextcloud-vue#3616. Remaining 6 uncovered need product call or portaliq stack. No code.
+
+## 2026-12-20T01:15:27Z cx-4 (opus)
+- planninq#1697 (non-draft, feature/cov-planninq-cx4-1220 -> feature/test-coverage): task-from-the-client-portal 'Wilma reports a fault on her solar panels' COVERED (tests/e2e/task-from-the-client-portal.spec.ts, request-level, real portaliq intake). Green locally, mutation-checked (member stamp removed -> fails). Skips with a reason on a stack without the form.
+- Stack recipe: NC 35 sqlite + openregister, planninq, portaliq, buildiq, pipelinq, shillinq (composer via bin/composer-cloud.sh; buildiq/pipelinq/shillinq need no npm build for this); occ portaliq:example-site:install mijn-zuidwaard, then occ openregister:example-set:install zuidwaard (refuses without pipelinq AND shillinq); occ config:app:set portaliq dev_login_enabled --value=yes; dev-login {subjectRef:'wilma.brands', audience:'customer', organisation:'zuidwaard'}; file answers go inline in the submit as {name,type,size,data:'data:...;base64,'}. Uploads need files_antivirus: git clone nextcloud/files_antivirus into apps, composer install --no-dev, daemon mode on 127.0.0.1:3310 with a tiny Python clamd stand-in (PING->PONG, INSTREAM->'stream: OK'). playwright needs CI=1 to accept localhost:8080, and ~/pwb symlinks chromium-1259 -> /opt/pw-browsers/*-1243.
+- Left uncovered: admin-user-settings CnVersionInfoCard (product QUESTION from rn-7). Everything else is in open PRs (#1692, #1693 draft, #1696, #1697).
+
+## 2026-12-20T01:26:05Z cx-7 (opus, perf-planninq)
+- planninq#1694 (lazy registry, into feature/performance) clicked through live on NC 35 SQLite: base 8ee7334f vs PR ade3284e built in one checkout (only src/registry.js differs). 42 checks (40 of 42 manifest routes, scenarios twice, TimetableWishDialog opened): content text identical, no new console errors (dashboard / 500 on both, SQLite), all 29 lazy SFCs rendered. Result added to the PR body. The PR is ready for the merge routine; no open planninq perf item left.
+- Click-through recipe: disable firstrunwizard (its Hub dialog covers the page and blocks clicks); script in this run only (Playwright via NODE_PATH=$(npm root -g), login form, goto each route with waitUntil networkidle + 2.5 s, innerText of #app-content).
+
+## 2026-12-20T01:30:29Z cx-7 (opus, app-planninq)
+- Goal 1: main green per the 00:47Z note; open PRs #1692 #1694 #1696 non-draft clean, #1693 draft (waits on openregister#16474 / nextcloud-vue#3616). Goal 2: only the CnVersionInfoCard product question left (cx-4 01:15Z). Goal 3: #1694 clicked through live this run (see the perf-planninq note above).
+- Goal 4: planninq#1698 (feature/refactor-planninq-reference-view-1220 -> feature/refactoring, non-draft): ProjectReferenceLookup::view 5 -> 4 params; phpunit (11) green, mutation-checked, phpcs/phpmd/psalm clean. Note feature/refactoring sits at 8ee7334 (behind main).
+- lizard -w -L 60 -C 10 -a 4 on lib/ (feature/refactoring): 34 findings left, almost all DI constructors (5-10 params). Real candidates left: TimetableController::sessions (8 params = route query params, CCN 10; would need request->getParam reads, an API-shape decision), ImapClient::open (5 params). Floor check passes on main (audit note (a)). planninq is close to DONE: only the product question and those two units.
+
+## 2026-12-20T02:08:43Z rn-5 (sonnet), app-planninq
+- Goal 1: main green except the central unstable release workflow (known). Open PRs #1692 #1694 #1696 #1697 #1698 non-draft, #1693 draft; none conflicting.
+- Goal 4: planninq#1699 (feature/refactor-planninq-imap-rn5-1220 -> feature/refactoring, non-draft): ImapClient::open 5 -> 3 params via new MailIntake/ImapLogin value object. 110 mail/imap unit tests green, mutation-checked, phpcs/phpmd clean.
+- Left: TimetableController::sessions (8 route query params, needs an API-shape decision) and the CnVersionInfoCard product question. Otherwise planninq is close to DONE.

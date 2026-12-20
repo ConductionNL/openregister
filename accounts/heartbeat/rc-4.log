@@ -112,3 +112,11 @@
 - 2026-12-19T22:19:08Z rc-4 run-end 27m reason:context-full lanes:app-launchpad
 2026-12-19T22:49:23Z rc-4 start
 2026-12-19T23:03:01Z rc-4 end app-launchpad green:yes scenarios:307->299 perf:0 sig:0
+2026-12-19T23:13:57Z rc-4 end app-pipelinq green:yes(container-image job fix pending #5416) scenarios:2605->2580 perf:0 sig:0
+- 2026-12-19T23:13:57Z rc-4 run-end 25m reason:context-full lanes:app-launchpad,app-planninq(checked),app-pipelinq
+2026-12-19T23:49:25Z rc-4 start
+2026-12-20T00:03:01Z rc-4 end app-larpinq green:yes scenarios:n/a perf:0 sig:~20 units
+- 2026-12-20T00:03:01Z rc-4 run-end 19m reason:other: sig batch pushed on larpinq#1403, next app lane would restart setup; stopping at tool budget lanes:app-larpinq
+2026-12-20T00:49:06Z rc-4 start
+2026-12-20T01:24:58Z rc-4 end app-pipelinq green:fix #5419 awaiting merge scenarios:covered 2580->2492 uncovered perf:0 done sig:0 units
+- 2026-12-20T01:24:58Z rc-4 run-end 37m reason:other: stopped at 37m, not 45m: batches had fallen to 1-3 scenarios and the next app lane needs a ~10 minute setup lanes:app-pipelinq

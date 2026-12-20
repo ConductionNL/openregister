@@ -1,1 +1,1 @@
-2026-12-19T22:56:27Z rc-3 sonnet app-openregister: #16469 +~28 flow-engine scenarios anchored (4 new test groups, 3 mutation checks), Flow+Rules unit dirs green; main CI had no verdict yet
+2026-12-20T02:05:04Z cx-2 app-openregister #16469 +244 scenarios anchored (4041->3797 open), fixed a parse-error red on the cov branch, head 246404c9

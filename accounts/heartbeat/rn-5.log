@@ -32,3 +32,8 @@
 - 2026-12-19T21:10:52Z rn-5 run-end 11m reason:other: sandbox clock showed 11m but tool calls were slow and session was repeatedly flagged as silent, saved state and ended lanes:app-shillinq
 2026-12-19T23:00:45Z rn-5 start
 2026-12-19T23:10:43Z rn-5 end perf-integriq items 1/1 PR 4921
+2026-12-19T23:11:17Z rn-5 start perf-learniq
+2026-12-19T23:30:43Z rn-5 end perf-integriq+rollout PRs shillinq#4062 keepiq#2345 larpinq#1405 decidiq#3107 filinq#2970
+- 2026-12-19T23:30:59Z rn-5 run-end 32m reason:context-full lanes:perf-integriq (user_preferences rollout: integriq#4921 shillinq#4062 keepiq#2345 larpinq#1405 decidiq#3107 filinq#2970; learniq/buildiq/hermiq/launchpad/stackiq still open, service-based boot reads)
+2026-12-20T00:01:08Z rn-5 start
+2026-12-20T01:01:06Z rn-5 start

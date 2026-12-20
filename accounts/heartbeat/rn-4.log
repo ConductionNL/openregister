@@ -29,3 +29,6 @@
 2026-12-19T22:54:02Z rn-4 start
 2026-12-19T23:03:19Z rn-4 end app-integriq green:not-checked scenarios:0 perf:0 sig:36 units (integriq#4923)
 2026-12-19T23:03:19Z rn-4 run-end 9m reason:other: context-full (large instruction context), goal 4 batch pushed lanes:app-integriq
+2026-12-19T23:54:18Z rn-4 start
+2026-12-20T00:06:42Z rn-4 end app-keepiq green:yes scenarios:257->254 perf:0 sig:0
+- 2026-12-20T00:06:42Z rn-4 run-end 13m reason:context-full lanes:app-keepiq

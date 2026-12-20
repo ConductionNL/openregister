@@ -9950,3 +9950,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-19T19:47:32Z or-mod-builder-20261219T194725-bab3d8f2 HALTED or-mod-builder B4 (wave5 builder 4, trig_01PfxpunYiAemU1zyPw2kVYS): BUILDER.md HALT (13 Dec), no WORKER= in routine prompt; no package picked, no leases held, no unpushed work [skip ci]
 2026-12-19T20:26:05Z or-mod-builder-20261219T202605-b0915eab HALTED or-mod-builder B2 :25 trig_01CYYUvyfpPNiKKYs7UUxGtM (no WORKER=; no unpushed work, no leases) [skip ci]
 2026-12-19T21:16:21Z or-mod-builder-20261219T211621-d1b84aeb HALTED B1 :15 trig_014xD644ALzp3vHE6P2vhuwq: BUILDER.md HALT, no WORKER= in routine prompt; no package picked, no leases held, no unpushed work [skip ci]
+2026-12-20T00:26:30Z or-mod-builder-20261220T002630-66a87655 HALTED or-mod-builder B2 :25 trig_01CYYUvyfpPNiKKYs7UUxGtM (no WORKER= in routine prompt; no leases, no unpushed work); routine paused by its own halted run [skip ci]

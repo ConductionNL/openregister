@@ -1,1 +1,1 @@
-2026-12-19T22:42:37Z rc-8 items 1/3 done (797 ticked; 24 Catalogs budget met, FCP not), Dashboard + Catalogs fixes in opencatalogi#3804 (non-draft, into feature/performance); left: 806/149 library call, 77 [L] eager chunks, 147 #3154 owner call
+2026-12-20T01:27:11Z cx-7 checked: #3804 still open (clean), #3154 draft; nothing app-side left

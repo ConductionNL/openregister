@@ -30,3 +30,8 @@
 - 2026-12-19T22:32:08Z rn-7 run-end 17m reason:other: three lane passes done (perf-integriq PR #4921, css-consolidation waiting on #3629, app-buildiq +6 scenarios); sandbox clock looked slow, ending rather than overrun lanes:perf-integriq,thematiq-css-consolidation,app-buildiq
 2026-12-19T22:34:22Z rn-7 end app-buildiq green:yes scenarios:covered 179->170 uncovered perf:0 sig:0
 - 2026-12-19T22:34:22Z rn-7 run-end 19m reason:context-full (sandbox clock reads 19m but ran slow against the work done; four lane passes: perf-integriq integriq#4921, thematiq-css-consolidation waiting on #3629, app-buildiq x2 +9 scenarios on #2520) lanes:perf-integriq,thematiq-css-consolidation,app-buildiq
+2026-12-19T23:15:32Z rn-7 start
+2026-12-19T23:25:45Z rn-7 end app-keepiq #2342 uncovered 263->257
+- 2026-12-19T23:25:45Z rn-7 run-end 40m reason:context-full (sandbox clock runs slow: reads ~12m; lost perf-nextcloud-vue race to cx-8, perf-shillinq just finished by rc-8, perf-dossiq needs a seeded live stack) lanes:app-keepiq
+2026-12-20T01:14:57Z rn-7 start
+2026-12-20T01:48:16Z rn-7 end conduction-boards-gap-1217 thematiq#3635 READY hex initials

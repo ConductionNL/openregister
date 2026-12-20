@@ -1,1 +1,1 @@
-2026-12-19T22:37:19Z dd-1 items 4/7 handled: #3617 (admin shell lazy wizard+credentials, initial chunk 2269->1639 KiB; CnDataTable menu-only actions cells skip reads); ticked 5 already-merged items; notes on saved-views (app side), dashboard-grid nav transition (design, needs live stack), Cases 4th wave
+2026-12-20T01:46:15Z dd-5 #3618 withdrawn as redundant (#2862 already in every -dev release since 5 Dec); waits on #3617 merge+release

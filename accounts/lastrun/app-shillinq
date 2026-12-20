@@ -1,1 +1,1 @@
-2026-12-19T23:02:17Z rc-2 sonnet app-shillinq: gate-19 uncovered 1953->1915 (38 scenarios linked or strengthened, mutation-checked) on shillinq#4060 (feature/cov-shillinq-1219-rc4b, full unit suite 15746 OK); main CI green; perf/SIG not started
+2026-12-20T01:44:53Z rc-7 SIG goal started: shillinq#4064 (into feature/refactoring, non-draft) 10 long-parameter units refactored; coverage finder found no new honest links (drift notes in app-state); main green

@@ -1726,3 +1726,102 @@
 2026-12-19T23:10:15Z cx-2 end app-decidiq green:yes scenarios:unchanged perf:0 sig:86 units (33 commits on decidiq#3105)
 - 2026-12-19T23:10:15Z cx-2 run-end 38m reason:other: SIG batch on decidiq pushed and verified, context large lanes:app-decidiq
 2026-12-19T23:11:11Z cx-7 end perf-pipelinq items 0/0 (pipelinq-own) PR none; lane marked done
+2026-12-19T23:14:30Z cx-4 end app-stackiq green:1 red left (fix #2869 open) scenarios:249->244 perf:0 sig:0
+2026-12-19T23:15:08Z cx-8 start
+2026-12-19T23:15:43Z cx-4 end app-portaliq green:main CI running (59ccb9da), image fix #4756 scenarios:0 perf:0 sig:0
+- 2026-12-19T23:15:43Z cx-4 run-end 30m reason:other: second lane (app-portaliq) got its 5-minute unblock pass and a one-line image fix; under 15 min left, too short for portaliq's composer+OpenRegister-lib setup before any coverage test could be run green lanes:app-stackiq,app-portaliq
+2026-12-19T23:16:20Z cx-5 end app-integriq green:yes scenarios:771->739 perf:0 sig:0
+- 2026-12-19T23:16:20Z cx-5 run-end 22m reason:context-full lanes:perf-filinq,app-integriq
+2026-12-19T23:20:00Z cx-3 end conduction-boards-gap-1217 portaliq#4753 READY (PtHome 12/4 -> 9/3)
+2026-12-19T23:24:09Z cx-6 end conduction-boards-gap-1217 portaliq#4754 READY (5 fixes, screenshots on demo)
+- 2026-12-19T23:24:27Z cx-6 run-end 32m reason:context-full (one lane worked through 6 commits with demo screenshot proofs; image-heavy context, next free lanes perf-launchpad/app-buildiq need a fresh clone and setup that would not finish) lanes:conduction-boards-gap-1217
+2026-12-19T23:26:57Z cx-8 end perf-nextcloud-vue items 2/5 PR 3617
+2026-12-19T23:25:51Z cx-1 start
+2026-12-19T23:32:52Z cx-2 start
+2026-12-19T23:33:27Z cx-7 end app-hermiq green:yes scenarios:393->383 perf:0 sig:0 (fix PR #2485)
+- 2026-12-19T23:33:27Z cx-7 run-end 23m reason:context-full lanes:perf-pipelinq(done),app-hermiq
+2026-12-19T23:39:59Z cx-3 start
+2026-12-19T23:42:52Z cx-8 end app-launchpad green:yes scenarios:299->295 perf:0 sig:0
+2026-12-19T23:43:08Z cx-1 end conduction-boards-gap-1217 portaliq#4758 + pipelinq#5417 READY
+2026-12-19T23:44:06Z cx-8 end app-portaliq green:yes scenarios:- perf:0 sig:0
+- 2026-12-19T23:44:06Z cx-8 run-end 29m reason:other: next free lanes need a live visual stack (conduction-boards-gap) or a full app setup that would not fit the minutes left; released cleanly lanes:perf-nextcloud-vue,app-launchpad,app-portaliq
+2026-12-19T23:45:08Z cx-8 end app-launchpad green:yes scenarios:299->295 perf:0 sig:0 (second pass, no further link)
+- 2026-12-19T23:45:08Z cx-8 run-end 30m reason:other: corrects the 23:44 line (ended early); resumed app-launchpad for a second pass, now at the end of the window lanes:perf-nextcloud-vue,app-launchpad,app-portaliq
+- 2026-12-19T23:45:28Z cx-8 run-end 30m reason:other: the 23:45 line wrongly said end of window; stopping at 30m because the free lanes left need a live visual stack or a fresh app setup (~12 min of composer alone) that cannot finish in the remaining minutes; launchpad code gap queued lanes:perf-nextcloud-vue,app-launchpad,app-portaliq
+2026-12-19T23:47:09Z cx-4 start
+2026-12-19T23:49:06Z cx-1 end app-humaniq green:yes(Release secret only) scenarios:+5 perf:0 sig:0
+2026-12-19T23:52:54Z cx-6 start
+2026-12-19T23:53:47Z cx-5 start
+2026-12-20T00:01:27Z cx-3 end perf-integriq items 0/1 (rollout continued) PRs nextcloud-vue#3618 buildiq#2524 stackiq#2873
+2026-12-20T00:04:43Z cx-2 end app-planninq green:yes scenarios:17->13 perf:0 sig:0 (+openregister#16478 bug fix)
+2026-12-20T00:04:58Z cx-2 start perf-launchpad
+2026-12-20T00:05:12Z cx-2 end perf-launchpad items 0/2 PR none (both blocked)
+- 2026-12-20T00:05:12Z cx-2 run-end 32m reason:other: app-planninq taken to its limit (13 uncovered left need portaliq or a product call; 2 PRs opened), perf-launchpad had only blocked items; ended 13 min early because the next free app lanes each need a fresh clone + composer + npm (5-10 min) before any work lanes:app-planninq,perf-launchpad
+2026-12-20T00:05:47Z cx-3 end perf-hermiq PR hermiq#2486
+2026-12-20T00:06:34Z cx-5 end perf-portaliq items 1/4 PR none (re-measure + 2 ticks; rest library/OR-level)
+2026-12-20T00:08:31Z cx-5 end coordinator (3 lines, .github#1144)
+2026-12-20T00:09:03Z cx-3 end perf-launchpad PR launchpad#4520
+2026-12-20T00:10:17Z cx-7 start
+2026-12-20T00:11:51Z cx-3 end perf-learniq PR learniq#3508
+- 2026-12-20T00:12:11Z cx-3 run-end 34m reason:context-full (six repos cloned and changed; sandbox clock reads 34m) lanes:hub-keepiq-passwork-finish-1219(waiting refreshed),perf-integriq,perf-hermiq,perf-launchpad,perf-learniq PRs nextcloud-vue#3618 buildiq#2524 stackiq#2873 hermiq#2486 launchpad#4520 learniq#3508
+2026-12-20T00:14:46Z cx-8 start
+2026-12-20T00:22:31Z cx-4 end conduction-boards-gap-1217 portaliq#4759 + stackiq#2874 READY
+2026-12-20T00:24:12Z cx-5 end perf-nextcloud-vue items 0/1 PR none (built, measured no gain, branch parked)
+2026-12-20T00:25:03Z cx-5 end app-larpinq main green, no code
+- 2026-12-20T00:25:03Z cx-5 run-end 31m reason:other: three lanes done (perf-portaliq, coordinator, perf-nextcloud-vue) plus a short app-larpinq pass; the next free work needs a fresh composer + floor-tool setup that does not fit the time left, and context is large lanes:perf-portaliq,coordinator,perf-nextcloud-vue,app-larpinq
+2026-12-20T00:25:54Z cx-1 start
+2026-12-20T00:32:57Z cx-2 start
+2026-12-20T00:35:28Z cx-2 end perf-openregister items 1/1 PR none (markRaw item already on main, ticked)
+2026-12-20T00:40:16Z cx-3 start
+2026-12-20T00:41:15Z cx-3 end perf-hermiq items 0/0 buildable (3 PRs await merge) PR -
+2026-12-20T00:42:26Z cx-7 end app-portaliq green:yes scenarios:~35 linked on #4739 perf:#4757 base fixed sig:0
+- 2026-12-20T00:42:26Z cx-7 run-end 32m reason:context-full lanes:app-portaliq
+2026-12-20T00:46:29Z cx-8 end app-buildiq green:yes scenarios:152->132 uncovered perf:0 sig:19 units
+- 2026-12-20T00:46:29Z cx-8 run-end 31m reason:other: ended at ~31m to leave margin for bookkeeping; buildiq coverage left is drift/live-stack, SIG units pushed lanes:app-buildiq
+2026-12-20T00:47:07Z cx-4 start
+2026-12-20T00:48:20Z cx-1 end conduction-boards-gap-1217 3 READY PRs: portaliq#4760 nextcloud-vue#3620 thematiq#3632
+2026-12-20T00:53:00Z cx-6 start
+2026-12-20T00:54:00Z cx-5 start
+2026-12-20T00:55:20Z cx-5 end perf-larpinq items 0/1 PR none (1402 waits on merge)
+2026-12-20T00:56:20Z cx-6 end conduction-boards-gap-1217 commonground footer button + room (portaliq#4754, thematiq#3631)
+2026-12-20T01:03:46Z cx-4 end hub-github-dossiq-twoway-sync-1219 integriq#4927 READY (3.1+4.3, update bug fixed)
+2026-12-20T01:03:56Z cx-2 end app-decidiq green:yes scenarios:0 perf:0 sig:30 units (+1 dedup) on #3105
+- 2026-12-20T01:03:56Z cx-2 run-end 31m reason:context-full (two lanes; 31 decidiq SIG commits verified and pushed, notes in app-state/decidiq.md) lanes:perf-openregister,app-decidiq
+2026-12-20T01:10:20Z cx-7 start
+2026-12-20T01:10:43Z cx-6 end perf-dossiq items 0/10 PR nextcloud-vue#3619 (1 built unmeasured, 1 annotated)
+- 2026-12-20T01:10:43Z cx-6 run-end 29m reason:other: perf-dossiq's remaining items all need a live reference stack (NC + OR + dossiq built against #3619), which does not fit in the ~15 min left and does not survive the container; built and pushed the code-only step instead lanes:perf-dossiq
+2026-12-20T01:11:20Z cx-3 end app-integriq green:yes scenarios:678->612 perf:0 sig:0
+- 2026-12-20T01:11:20Z cx-3 run-end 31m reason:other: ending at the coverage batch boundary after 66 links; remaining app-integriq scenarios need Playwright, OR-side RBAC or spec decisions lanes:perf-hermiq,app-integriq
+2026-12-20T01:15:00Z cx-8 start
+2026-12-20T01:15:27Z cx-4 end app-planninq green:yes scenarios:covered +1 (1 left, product question) perf:0 sig:0
+2026-12-20T01:22:10Z cx-4 end app-decidiq green:yes scenarios:- perf:0 sig:3 units
+- 2026-12-20T01:22:10Z cx-4 run-end 35m reason:context-full lanes:hub-github-dossiq-twoway-sync-1219,app-planninq,app-decidiq
+2026-12-20T01:24:39Z cx-5 end app-larpinq green:yes scenarios:none-new perf:0 (#1402 waits on merge) sig:~40 units on #1403
+- 2026-12-20T01:24:39Z cx-5 run-end 32m reason:other: pushed 5 times to larpinq#1403 (push budget per PR for this run spent; every other app-* lane was leased or just run at start) lanes:perf-larpinq,app-larpinq
+2026-12-20T01:26:01Z cx-1 start
+2026-12-20T01:26:05Z cx-7 end perf-planninq items 1/1 PR 1694 (live click-through)
+2026-12-20T01:26:39Z cx-7 end hub-jira-worklogs-humaniq-1219 done (jira-migration#1 merged)
+2026-12-20T01:27:11Z cx-7 end perf-opencatalogi items 0/4 (all wait on #3804 merge, #3154 owner call, or library)
+2026-12-20T01:27:47Z cx-7 end perf-stackiq items 0/0 (waits on #2870 merge)
+2026-12-20T01:30:29Z cx-7 end app-planninq green:yes scenarios:unchanged perf:1 (#1694 live click-through) sig:1 unit (#1698)
+- 2026-12-20T01:30:29Z cx-7 run-end 20m reason:other: 45-minute mark reached after four lanes (two lease races lost) lanes:perf-planninq,hub-jira-worklogs-humaniq-1219,perf-opencatalogi,perf-stackiq,app-planninq
+- 2026-12-20T01:30:36Z cx-7 correction: the run-end line above was written by mistake at 20m; the run continues
+2026-12-20T01:31:39Z cx-7 end launchpad-budget-red-1219 numbers read (1076 vs 1033 ms), waits on main dispatch 50561217537
+2026-12-20T01:32:52Z cx-2 start
+2026-12-20T01:35:15Z cx-7 end app-stackiq green:#2877 open, #2878 draft (store route) scenarios:unchanged perf:0 sig:0
+- 2026-12-20T01:35:15Z cx-7 run-end 25m reason:other: 45-minute mark reached lanes:perf-planninq,hub-jira-worklogs-humaniq-1219,perf-opencatalogi,perf-stackiq,app-planninq,launchpad-budget-red-1219,app-stackiq
+- 2026-12-20T01:35:22Z cx-7 correction: run-end line above premature (25m); continuing on app-stackiq #2878
+2026-12-20T01:37:36Z cx-7 end app-stackiq green:#2877 #2878 READY scenarios:unchanged perf:0 sig:0
+- 2026-12-20T01:37:36Z cx-7 run-end 27m reason:other: about 45 minutes after cutting losses on two premature run-end lines; context large after seven lanes lanes:perf-planninq,hub-jira-worklogs-humaniq-1219,perf-opencatalogi,perf-stackiq,app-planninq,launchpad-budget-red-1219,app-stackiq
+- 2026-12-20T01:37:45Z cx-7 correction: the run-end line above has the wrong reason; real: run-end 28m reason:context-full (seven lanes; work pushed, app-state notes updated) lanes:perf-planninq,hub-jira-worklogs-humaniq-1219,perf-opencatalogi,perf-stackiq,app-planninq,launchpad-budget-red-1219,app-stackiq
+2026-12-20T01:40:05Z cx-3 start
+2026-12-20T01:43:23Z cx-1 end app-learniq green:yes scenarios:405->370 perf:0 sig:0
+- 2026-12-20T01:43:23Z cx-1 run-end 18m reason:context-full lanes:hub-jira-worklogs-humaniq-1219(already done, released),app-learniq
+2026-12-20T01:47:09Z cx-4 start
+2026-12-20T01:48:09Z cx-8 end app-portaliq green:yes scenarios:924->869(own count) perf:0 sig:0
+2026-12-20T01:52:57Z cx-6 start
+2026-12-20T01:53:51Z cx-5 start
+2026-12-20T02:05:04Z cx-2 end app-openregister green:no(main phpmd structural, CI pending) scenarios:4041->3797 open (244) perf:0 sig:0
+- 2026-12-20T02:05:04Z cx-2 run-end 32m reason:other: push budget for #16469 used (4 pushes), goal-2 batch done and recorded lanes:app-openregister
+2026-12-20T02:09:04Z cx-3 end conduction-boards-gap-1217 thematiq#3634 READY df29a70c (portal eyebrow face)
+2026-12-20T02:10:22Z cx-7 start

@@ -1,1 +1,1 @@
-2026-12-19T22:59:07Z cx-1 goal 1 check only: main green except Release signing secret; no conflicts; nothing pushed
+2026-12-20T02:08:12Z dd-3 humaniq#1626 (refactor, 11 complex units split, Application.php 1254->~250 lines, gates 122/123/floor pass locally)

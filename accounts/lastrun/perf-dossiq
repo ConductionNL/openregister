@@ -1,1 +1,1 @@
-2026-12-19T22:46:52Z dd-5 perf-dossiq: 7 items ticked from code evidence (nc-vue lean Vue flags, stats-block batched counts, empty @resolve slot, @myTeam counts #2522, companion lazy #2568; OR deep-link manifest cache; dossiq l10n backend split); left need a reference-stack re-measure (32, 43, 58, 180, 531, 1435, 1442) or are fleet-wide; no PR
+2026-12-20T02:01:48Z rc-1 measured 35->33 requests per case open, 1 open question, no code change

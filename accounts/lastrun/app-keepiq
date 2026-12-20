@@ -1,1 +1,1 @@
-2026-12-19T22:49:10Z rn-8 app-keepiq: main green again (reran network-flake job); #2342 +12 commits, gate-19 uncovered 278->263 (15 scenarios, 9 new/strengthened tests, mutation-checked)
+2026-12-20T01:55:57Z rn-4 end app-keepiq no push: remaining uncovered are drift or extension/mobile

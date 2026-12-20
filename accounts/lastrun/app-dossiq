@@ -1,1 +1,1 @@
-2026-12-19T22:14:28Z cx-4 app-dossiq: dossiq#10072 +9 scenarios linked (sweep tests, mutation-checked), main unchanged (#10034 waits on merge)
+2026-12-20T01:52:00Z rc-8 app-dossiq: dossiq#10077 21 scenarios linked (mutation-checked); #10034 held red re-run green, no-new-red passes

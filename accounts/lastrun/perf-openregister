@@ -1,1 +1,1 @@
-2026-12-19T22:44:55Z dd-5 perf-openregister: 7 OR items closed (5 met in code/merged: translation completeness batch, flow-tasks counts, carried preferences, flows runSummary, dossiq OR reads profiled; 2 dropped as non-speed: available-actions switch, /api/v1 caller move); boot schema list item narrowed by a consumer audit (29 files, 5 property readers); no PR
+2026-12-20T01:16:05Z dd-7 released: same as dd-1 01:14Z, no OR perf item buildable without a decision
