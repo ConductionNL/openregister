@@ -119,3 +119,5 @@
 2026-12-20T17:52:44Z cx-6 start
 2026-12-20T17:53:52Z cx-5 start
 2026-12-20T17:58:39Z cx-1 end app-launchpad green:main-ci-running scenarios:none perf:0 sig:3 units (#4556)
+2026-12-20T17:59:55Z cx-1 end app-launchpad green:main-ci-running scenarios:none perf:0 sig:3 units (#4556)
+- 2026-12-20T17:59:55Z cx-1 run-end 34m reason:other: account week at 97% of the 98% budget stop, ended after the second launchpad unit attempt instead of starting a fresh app setup (~10 min composer) lanes:perf-openregister,app-launchpad
