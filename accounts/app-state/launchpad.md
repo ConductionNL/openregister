@@ -291,3 +291,9 @@
 - Next candidates (3-4 params, long units): DashboardService::forkAsPersonal/persistFork/publishDashboard, DemoSeedService::run (seedId/password/language could be one request), DemoShowcasesService::buildDashboardEntity. FirstPaintLayout::flowScaled (78 lines) mirrors narrowGridLayout.js flowScaled: change both or neither.
 - Full-tree hydra findings on main, not from this PR: gate-107 (manifest Store entry is section settings, ADR-114 wants footer) and gate-70 (admin-getting-started tour has no Flows stop).
 - Workspace: composer-local --prefer-source took ~10 min here; phpunit -c phpunit-stubs.xml full suite ~75 s.
+
+## 2026-12-20T17:58:39Z cx-1 (opus), app-launchpad goals 1 + 4
+- Goal 1: main 3d42597d CI still running when checked (17 success, 9 skipped, 13 queued/in progress, none failed); no CONFLICTING non-draft PR (#4547/#4531 blocked on checks/review, the rest clean).
+- Goal 4: launchpad#4556 (feature/refactor-launchpad-params-cx1-20261220 -> feature/refactoring, non-draft, head 856d7a02, branch from main): DemoSeedService::run 4->2 params, split into prepare/seedContent/seedTexts/seedPublishing; DemoShowcasesService::buildDashboardEntity split (showcaseShell + payloadText/payloadIcon/showcasePermissionLevel; signature kept, DemoShowcasesBranchesTest reflects on it); DashboardService::persistFork split (newForkOf + fillFork, both inside the transaction). gate-122 PASS (15 units, 0 findings), phpcs/phpmd/psalm clean, 394 + 502 related tests green, mutants caught.
+- TRAP: DemoSeedService sits at phpmd CouplingBetweenObjects 12 (limit 13): a new value class referenced from it fails phpmd; I used a typed array shape instead.
+- Next candidates: DashboardService::forkAsPersonal (long, comments mostly), publishDashboard, DemoSeedService::seedAccounts; controllers and DI constructors stay (see rn-7).
