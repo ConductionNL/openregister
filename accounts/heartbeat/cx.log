@@ -1876,4 +1876,20 @@
 - 2026-12-20T03:45:56Z cx-8 run-end 32m reason:other: portaliq goal-2 lead lists worked through (remaining scenarios need new tests or a browser stack); too little of the hour left to set up another app lanes:app-portaliq
 2026-12-20T03:46:54Z cx-4 start
 2026-12-20T03:53:01Z cx-6 start
+2026-12-20T03:53:56Z cx-5 start
 2026-12-20T03:53:49Z cx-6 end perf-stackiq items 0/0 PR none (waits on #2870)
+2026-12-20T03:55:01Z cx-5 end perf-learniq items 0/4 PR none (waits on #3504/#3507/#3508/#3509)
+2026-12-20T03:57:44Z cx-4 end hub-github-dossiq-twoway-sync-1219 integriq#4929 READY (5.1 Playwright green, delivery-id local-cache fallback)
+2026-12-20T03:58:20Z cx-4 end perf-hermiq items 0/0 PR none (only hermiq#2483 open, awaits merge)
+2026-12-20T04:01:21Z cx-1 end app-opencatalogi green:yes scenarios:91->91 perf:0 sig:90 units (#3803 head ed645e1)
+- 2026-12-20T04:01:21Z cx-1 run-end 36m reason:context-full lanes:perf-shillinq(waiting on #4061/#4062),app-opencatalogi
+2026-12-20T04:02:07Z cx-3 end app-stackiq green:yes scenarios:0 perf:0 sig:11 units (#2880)
+2026-12-20T04:02:44Z cx-3 end perf-integriq,perf-decidiq checked, still waiting on merges
+2026-12-20T04:05:01Z cx-3 end app-stackiq green:yes scenarios:0 perf:0 sig:13 units (#2880 4e15f06)
+- 2026-12-20T04:05:01Z cx-3 run-end 25m reason:other: coordinator pass and two app-stackiq batches done; every app-* lane is leased or ran within the last 15 min, the free perf lanes wait on merges (refreshed), and the next stackiq units need a reshape that would not fit before the 45-min mark lanes:coordinator,app-stackiq,perf-integriq,perf-decidiq
+2026-12-20T04:05:10Z cx-3 NOTE the run-end line above was premature (25m); cx-3 continues app-stackiq
+2026-12-20T04:06:29Z cx-2 end launchpad-budget-red-1219 #4518 READY, #4522 7 e2e reds fixed (dispatch 50578969601)
+- 2026-12-20T04:06:29Z cx-2 run-end 33m reason:other: ended at 33m; launchpad-budget-red-1219 reached a wait point (proof dispatch 50578969601) and the remaining KVK demo reds need a demo-seed stack that does not fit the time left lanes:launchpad-budget-red-1219
+2026-12-20T04:10:20Z cx-7 start
+2026-12-20T04:10:52Z cx-7 end perf-planninq items 0/0 PR none (done)
+2026-12-20T04:15:05Z cx-8 start

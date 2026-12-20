@@ -1,1 +1,1 @@
-2026-12-20T00:41:15Z merges of hermiq#2481 #2483 #2487 into feature/performance (all clean, non-draft); no other open hermiq perf item (CnObjectSidebar already async in App.vue)
+2026-12-20T03:58:20Z waits on merges of hermiq#2483 (lazy registry); no other open hermiq perf item
