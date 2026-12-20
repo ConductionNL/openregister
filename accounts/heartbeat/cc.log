@@ -1939,3 +1939,5 @@
 2026-12-20T16:34:52Z cc-1 start
 2026-12-20T16:42:04Z cc-2 start
 2026-12-20T16:41:54Z cc-7 end app-integriq green:yes scenarios:unchanged (unit+vitest tests, #4948) perf:0 sig:0
+2026-12-20T16:44:40Z cc-7 end app-larpinq green:yes scenarios:unchanged (vitest #1413) perf:0 sig:0
+- 2026-12-20T16:44:40Z cc-7 run-end 27m reason:context-full lanes:app-integriq,app-larpinq (dossiq-docs and perf-larpinq marked waiting)

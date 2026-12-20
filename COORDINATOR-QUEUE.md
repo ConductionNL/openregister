@@ -26351,3 +26351,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T16:39Z or-unit-U09 HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
 - 2026-12-20T16:41:54Z app-integriq (pool cc-7) READY integriq#4948
 - 2026-12-20T16:41:54Z app-integriq (pool cc-7) NOTE integriq MEMORY: whole-suite pcov in one PHPUnit process is too slow in the cloud sandbox (integriq 14k tests: 3% in 5 min); run --coverage-php per test directory in 3-4 parallel processes and merge them with SebastianBergmann CodeCoverage::merge(); integriq took ~2 minutes that way and showed the stale 'uncovered' lists of earlier runs were wrong.
+- 2026-12-20T16:44:40Z app-larpinq (pool cc-7) NOTE larpinq: @vitest/coverage-v8 is missing from devDependencies, so npm run test:coverage (and test:coverage-ratchet) fail with MISSING DEPENDENCY; a one-line devDependency PR would fix it (not done: cov lanes stay tests-only).
