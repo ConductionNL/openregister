@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Service\Form\JourneyRepeatingWriteCheck
  * @covers \OCA\OpenRegister\Service\Form\JourneyAuthoringValidator
+ * @covers \OCA\OpenRegister\Service\Form\JourneyWriteReferences
  * @covers \OCA\OpenRegister\Service\Form\JourneyDefinition
  * @covers \OCA\OpenRegister\Service\Form\JourneyListField
  * @uses \OCA\OpenRegister\Service\Form\LocalConditionEvaluator

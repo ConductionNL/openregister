@@ -34,6 +34,7 @@ use RuntimeException;
  *
  * @covers \OCA\OpenRegister\Listener\JourneyValidationListener
  * @uses \OCA\OpenRegister\Service\Form\JourneyAuthoringValidator
+ * @uses \OCA\OpenRegister\Service\Form\JourneyWriteReferences
  * @uses \OCA\OpenRegister\Service\Form\JourneyDefinition
  * @uses \OCA\OpenRegister\Service\Form\LocalConditionEvaluator
  * @uses \OCA\OpenRegister\Db\ObjectEntity

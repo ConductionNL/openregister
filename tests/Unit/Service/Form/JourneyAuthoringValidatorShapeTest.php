@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
  * naming no earlier write.
  *
  * @covers \OCA\OpenRegister\Service\Form\JourneyAuthoringValidator
+ * @covers \OCA\OpenRegister\Service\Form\JourneyWriteReferences
  * @uses \OCA\OpenRegister\Service\Form\JourneyDefinition
  * @uses \OCA\OpenRegister\Service\Form\LocalConditionEvaluator
  * @uses \OCA\OpenRegister\Service\Form\FormDestinationValidator

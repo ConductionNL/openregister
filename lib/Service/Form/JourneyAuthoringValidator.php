@@ -22,7 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Form;
 
-use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCP\IL10N;
 use Throwable;
@@ -99,7 +98,7 @@ class JourneyAuthoringValidator {
 	 *
 	 * @var string
 	 */
-	public const WRITE_REFERENCE = 'write-reference-unknown';
+	public const WRITE_REFERENCE = JourneyWriteReferences::WRITE_REFERENCE;
 
 	/**
 	 * Finding code: a `payment` step without a provider, without an earlier-written subject, with an amount or an unknown gate.
@@ -115,7 +114,7 @@ class JourneyAuthoringValidator {
 	 *
 	 * @var string
 	 */
-	public const PENDING_ID = '00000000-0000-4000-8000-000000000000';
+	public const PENDING_ID = JourneyWriteReferences::PENDING_ID;
 
 	/**
 	 * The checks of a write that repeats per list item (task 7.1).
@@ -132,6 +131,13 @@ class JourneyAuthoringValidator {
 	private readonly JourneyPaymentStepCheck $payments;
 
 	/**
+	 * The checks of a write's `{ "$write": "<as>" }` references to earlier writes.
+	 *
+	 * @var JourneyWriteReferences
+	 */
+	private readonly JourneyWriteReferences $references;
+
+	/**
 	 * Wire the validator.
 	 *
 	 * @param SchemaMapperInterface             $schemas      Finds a write's schema, under the author's RBAC and tenancy.
@@ -145,8 +151,9 @@ class JourneyAuthoringValidator {
 		private readonly LocalConditionEvaluator $conditions,
 		private readonly IL10N $l10n,
 	) {
-		$this->repeats  = new JourneyRepeatingWriteCheck(l10n: $l10n);
-		$this->payments = new JourneyPaymentStepCheck(l10n: $l10n);
+		$this->repeats    = new JourneyRepeatingWriteCheck(l10n: $l10n);
+		$this->payments   = new JourneyPaymentStepCheck(l10n: $l10n);
+		$this->references = new JourneyWriteReferences(l10n: $l10n);
 	}//end __construct()
 
 	/**
@@ -479,7 +486,7 @@ class JourneyAuthoringValidator {
 	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-write-may-repeat-per-list-item-each-item-to-its-own-target-req-fjr-009
 	 */
 	private function writeFindings(array $write, JourneyStepContext $step): array {
-		[$write, $findings] = $this->withReferencesJudgedAsIds(write: $write, step: $step);
+		[$write, $findings] = $this->references->judgedAsIds(write: $write, step: $step);
 
 		$targets = $this->repeats->targetsOf(write: $write);
 		if ($targets === []) {
@@ -521,66 +528,6 @@ class JourneyAuthoringValidator {
 	}//end targetFindings()
 
 	/**
-	 * The write with each fixed `{ "$write": "<as>" }` value replaced by a placeholder id, and a finding per unknown name.
-	 *
-	 * @param array<string, mixed> $write The write.
-	 * @param JourneyStepContext   $step  The step declaring it, and the names of its earlier writes.
-	 *
-	 * @return array{0: array<string, mixed>, 1: list<array<string, mixed>>} The write to judge, and the findings.
-	 */
-	private function withReferencesJudgedAsIds(array $write, JourneyStepContext $step): array {
-		$fixed = (($write['mapping'] ?? [])['fixed'] ?? null);
-		if (is_array($fixed) === false) {
-			return [$write, []];
-		}
-
-		$findings = [];
-		foreach ($fixed as $property => $value) {
-			if ($this->isWriteReference(value: $value) === true) {
-				$findings = array_merge($findings, $this->writeReferenceFindings(name: $value['$write'], property: (string)$property, step: $step));
-				$fixed[$property] = self::PENDING_ID;
-			}
-		}
-
-		$write['mapping']['fixed'] = $fixed;
-
-		return [$write, $findings];
-	}//end withReferencesJudgedAsIds()
-
-	/**
-	 * The finding of a `{ "$write": "<as>" }` reference to a write the step does not make before it, or none.
-	 *
-	 * @param string             $name     The referenced write's name.
-	 * @param string             $property The property the reference fills.
-	 * @param JourneyStepContext $step     The step declaring it, and the names of its earlier writes.
-	 *
-	 * @return list<array<string, mixed>> The findings.
-	 */
-	private function writeReferenceFindings(string $name, string $property, JourneyStepContext $step): array {
-		if (isset($step->made[$name]) === true) {
-			return [];
-		}
-
-		$message = $this->l10n->t(
-			'Step %1$s fills %2$s with the id of write %3$s, which the step does not make before it.',
-			[$step->stepId, $property, $name]
-		);
-
-		return [['step' => $step->stepId, 'property' => $property, 'code' => self::WRITE_REFERENCE, 'message' => $message]];
-	}//end writeReferenceFindings()
-
-	/**
-	 * Whether a fixed value is a `{ "$write": "<as>" }` reference to an earlier write.
-	 *
-	 * @param mixed $value The fixed value.
-	 *
-	 * @return bool True when it is.
-	 */
-	private function isWriteReference(mixed $value): bool {
-		return is_array($value) === true && count($value) === 1 && is_string($value['$write'] ?? null) === true;
-	}//end isWriteReference()
-
-	/**
 	 * The findings of one destination of a write: its schema must exist for the author, its mapping must fit it.
 	 *
 	 * @param array<string, mixed> $write  The write `{ register, schema, mapping?, as? }`.
@@ -602,26 +549,26 @@ class JourneyAuthoringValidator {
 			];
 		}
 
-		return $this->mappingFindings(write: $write, schema: $schema, stepId: $stepId);
+		return $this->mappingFindings(write: $write, destination: new FormDestination(schema: $schema), stepId: $stepId);
 	}//end destinationFindings()
 
 	/**
 	 * The findings of a write's mapping against the schema it writes into.
 	 *
-	 * @param array<string, mixed> $write  The write `{ register, schema, mapping?, as? }`.
-	 * @param Schema               $schema The schema it writes into.
-	 * @param string               $stepId The step declaring it.
+	 * @param array<string, mixed> $write       The write `{ register, schema, mapping?, as? }`.
+	 * @param FormDestination      $destination The schema it writes into.
+	 * @param string               $stepId      The step declaring it.
 	 *
 	 * @return list<array<string, mixed>> The findings, each carrying the step.
 	 */
-	private function mappingFindings(array $write, Schema $schema, string $stepId): array {
+	private function mappingFindings(array $write, FormDestination $destination, string $stepId): array {
 		$mapping = [];
 		if (is_array($write['mapping'] ?? null) === true) {
 			$mapping = $write['mapping'];
 		}
 
 		$findings = [];
-		foreach ($this->destinations->validate(mapping: $mapping, destination: new FormDestination(schema: $schema)) as $finding) {
+		foreach ($this->destinations->validate(mapping: $mapping, destination: $destination) as $finding) {
 			$findings[] = array_merge(['step' => $stepId], $finding);
 		}
 

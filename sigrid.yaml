@@ -2368,6 +2368,7 @@ components:
       - ".*/lib/Service/Form/JourneyStepCommit[.]php"
       - ".*/lib/Service/Form/JourneyStepContext[.]php"
       - ".*/lib/Service/Form/JourneyStepInput[.]php"
+      - ".*/lib/Service/Form/JourneyWriteReferences[.]php"
       - ".*/lib/Service/Form/MappedField[.]php"
       - ".*/lib/Service/Form/NestedIdentityGuard[.]php"
       - ".*/lib/Service/Form/OwnedDraft[.]php"

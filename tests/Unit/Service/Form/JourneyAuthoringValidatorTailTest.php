@@ -18,6 +18,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Form\FormDestinationValidator;
 use OCA\OpenRegister\Service\Form\FormFieldRules;
 use OCA\OpenRegister\Service\Form\JourneyAuthoringValidator;
+use OCA\OpenRegister\Service\Form\JourneyWriteReferences;
 use OCA\OpenRegister\Service\Form\LocalConditionEvaluator;
 use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -28,6 +29,7 @@ use PHPUnit\Framework\TestCase;
  * Fixed values in a journey write.
  */
 #[CoversClass(JourneyAuthoringValidator::class)]
+#[CoversClass(JourneyWriteReferences::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Form\FixedValue::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Form\FormDestination::class)]

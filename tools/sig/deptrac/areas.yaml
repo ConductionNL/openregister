@@ -4702,6 +4702,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Form/JourneyStepInput[.]php$'
         - type: directory
+          value: 'lib/Service/Form/JourneyWriteReferences[.]php$'
+        - type: directory
           value: 'lib/Service/Form/MappedField[.]php$'
         - type: directory
           value: 'lib/Service/Form/NestedIdentityGuard[.]php$'

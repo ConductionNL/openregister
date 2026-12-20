@@ -28,6 +28,7 @@ use PHPUnit\Framework\TestCase;
  * The author-time checks over the real destination validator and an in-memory schema.
  *
  * @covers \OCA\OpenRegister\Service\Form\JourneyAuthoringValidator
+ * @covers \OCA\OpenRegister\Service\Form\JourneyWriteReferences
  * @uses \OCA\OpenRegister\Service\Form\JourneyDefinition
  * @uses \OCA\OpenRegister\Service\Form\LocalConditionEvaluator
  * @uses \OCA\OpenRegister\Service\Form\FormDestinationValidator
