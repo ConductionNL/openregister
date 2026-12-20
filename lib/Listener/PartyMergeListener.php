@@ -205,9 +205,7 @@ class PartyMergeListener implements IEventListener {
 			// is the duplicate the merge exists to remove. Absorb the
 			// losing row into the one that stays, so the reversal can put
 			// it back and the unique key is never violated.
-			$memo = $step->memo(mode: 'absorbed');
-			$memo['absorbed'] = $link->snapshot();
-			$this->absorb(into: $held, memo: $memo);
+			$this->absorb(into: $held, memo: array_merge($step->memo(mode: 'absorbed'), ['absorbed' => $link->snapshot()]));
 			$this->links->delete($link);
 			return;
 		}

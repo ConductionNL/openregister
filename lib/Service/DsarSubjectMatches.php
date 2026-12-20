@@ -179,10 +179,7 @@ final class DsarSubjectMatches {
 			$qb = $this->entityRelationQuery();
 			$this->filterBySubject(qb: $qb, query: $query);
 
-			$result = $qb->executeQuery();
-			$rows = $result->fetchAll();
-			$result->closeCursor();
-			return $rows;
+			return $this->rowsOf(qb: $qb);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				message: '[DSAR] GdprEntity lookup failed',
@@ -191,6 +188,21 @@ final class DsarSubjectMatches {
 			return [];
 		}//end try
 	}//end matches()
+
+	/**
+	 * Run the query and hand back every row.
+	 *
+	 * @param IQueryBuilder $qb The filtered entity relation query.
+	 *
+	 * @return array<int, array<string, mixed>> The rows.
+	 */
+	private function rowsOf(IQueryBuilder $qb): array {
+		$result = $qb->executeQuery();
+		$rows   = $result->fetchAll();
+		$result->closeCursor();
+
+		return $rows;
+	}//end rowsOf()
 
 	/**
 	 * The join of PII entities to the objects they were found in.
