@@ -32,10 +32,12 @@ scheduled sweep.
 #### Scenario: The default applies when unset
 - **WHEN** no retention value has been configured
 - **THEN** the effective retention period is 31 days.
+- @e2e exclude covered by tests/Unit/BackgroundJob/FlowRunRetentionJobTest.php::testTheDefaultIsThirtyOneDays and tests/Unit/BackgroundJob/FlowRunRetentionJobTest.php::testANonPositiveSettingFallsBackToTheDefault (phpunit; no setting sweeps at 31 days)
 
 #### Scenario: Expired history is swept
 - **WHEN** the retention sweep runs and a completed run is older than the effective retention period
 - **THEN** that run and all of its step rows are deleted.
+- @e2e exclude covered by tests/Unit/BackgroundJob/FlowRunRetentionJobTrailTest.php::testBothPassesSweepAndPurgeAndTheTotalIsLogged (phpunit; every swept run's step rows are purged after it) and tests/Unit/Db/FlowRunMapperActiveStatusGoldenTest.php::testPruneBefore (phpunit; terminal runs older than the cutoff are deleted)
 
 #### Scenario: Retention is not personally configurable
 - **WHEN** a non-administrator opens their personal settings
@@ -52,11 +54,14 @@ setting later changes.
 #### Scenario: A shorter override is honoured
 - **WHEN** the administrator default is 31 days and a flow declares 7
 - **THEN** that flow's runs are swept once they exceed 7 days, while other flows' runs survive to 31.
+- @e2e exclude covered by tests/Unit/BackgroundJob/FlowRunRetentionJobTest.php::testAShorterOverrideIsSweptSeparately (phpunit; the flow leaves the 31-day pass and is swept at 7) and tests/Unit/Db/FlowTest.php::testAShorterOverrideWins (phpunit)
 
 #### Scenario: A longer override is honoured
 - **WHEN** the administrator default is 31 days and a flow declares 365
 - **THEN** that flow's runs survive past 31 days and are swept once they exceed 365.
+- @e2e exclude covered by tests/Unit/BackgroundJob/FlowRunRetentionJobTest.php::testALongerOverrideIsSweptSeparately (phpunit; the flow leaves the 31-day pass and is swept at 365) and tests/Unit/Db/FlowTest.php::testALongerOverrideWins (phpunit)
 
 #### Scenario: An unset override tracks the administrator setting
 - **WHEN** a flow declares no override and the administrator changes the default from 31 to 14
 - **THEN** that flow's runs are thereafter swept at 14 days without editing the flow.
+- @e2e exclude covered by tests/Unit/BackgroundJob/FlowRunRetentionJobTest.php::testAFlowWithoutAnOverrideTracksTheInstanceSetting and tests/Unit/Db/FlowTest.php::testAnUnsetOverrideTracksAChangedDefault (phpunit; a flow without override follows 31 then 14)
