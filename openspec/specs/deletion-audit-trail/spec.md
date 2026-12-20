@@ -508,6 +508,7 @@ The NO_ACTION `onDelete` behavior means no referential integrity action is taken
 - **WHEN** person `person-1` is deleted
 - **THEN** NO AuditTrail entry with action prefix `referential_integrity.*` MUST be created for any order
 - **AND** the standard `delete` audit entry for `person-1` MUST still be created
+- @e2e exclude a deletion audit with no screen of its own; asserted by phpunit:Service\Object\ReferentialIntegrityOnDeleteActionsTest::testANoActionDependentIsNeitherTouchedNorAudited and Service\Object\DeleteObjectTest::testDeleteCreatesAuditTrailWhenEnabled
 
 #### Scenario: Mixed actions include NO_ACTION properties
 - **GIVEN** person `person-1` is referenced by orders (CASCADE) and by tasks (NO_ACTION)
