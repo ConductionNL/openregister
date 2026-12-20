@@ -795,3 +795,4 @@
 2026-12-20T19:42:37Z rc-3 end app-larpinq nothing actionable (waits on merges)
 2026-12-20T19:43:10Z rc-3 end app-hermiq nothing actionable (waits on merges)
 - 2026-12-20T19:43:10Z rc-3 run-end 14m reason:other: free lanes (conduction-boards-gap, app-larpinq, app-hermiq) all wait on unmerged clean PRs or spec-owner decisions; extra PRs would only queue CI lanes:conduction-boards-gap-1217,app-larpinq,app-hermiq
+2026-12-20T20:41:04Z rc-3 start
