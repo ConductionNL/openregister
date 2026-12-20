@@ -518,12 +518,14 @@ A draft SHALL have a lifetime of 30 days unless its schema says otherwise (decis
 - **GIVEN** schema `case` without `draftLifetimeDays`, a draft last changed 30 days and one second ago and a draft last changed exactly 30 days ago
 - **WHEN** the cleanup runs
 - **THEN** the first draft is removed and the second stays
+- @e2e exclude a background sweep with no screen of its own; asserted by phpunit:Service\Object\DraftExpiryTest::testASchemaWithoutTheSettingGetsThirtyDays
 
 #### Scenario: A schema opts out
 
 - **GIVEN** schema `memo` with `draftLifetimeDays: false` and a draft last changed years ago
 - **WHEN** the cleanup runs
 - **THEN** the draft stays and the schema's drafts are not listed
+- @e2e exclude a background sweep with no screen of its own; asserted by phpunit:Service\Object\DraftExpiryTest::testASchemaThatOptsOutKeepsItsDrafts
 
 #### Scenario: The lifetime and the opt-out survive an import and an export
 
@@ -535,6 +537,7 @@ A draft SHALL have a lifetime of 30 days unless its schema says otherwise (decis
 
 - **WHEN** a schema is saved with `draftLifetimeDays` 0, -7, 1.5, `true` or "a week"
 - **THEN** the key is stored as `false`, it is reported as dropped, and the rest of the configuration is kept
+- @e2e exclude a schema save rule with no screen of its own; asserted by phpunit:Db\SchemaFormConfigurationTest::testAnUnusableDraftLifetimeIsDroppedAndReported
 
 ### Requirement: One background job MUST remove drafts past their schema's lifetime
 
@@ -550,6 +553,7 @@ Because the default applies to drafts that exist at the upgrade, the first run a
 - **WHEN** the job runs
 - **THEN** the first draft is deleted through the ordinary delete and the second stays
 - **AND** the log holds a line for `ticket` with its counts
+- @e2e exclude a background sweep with no screen of its own; asserted by phpunit:Service\Object\DraftExpiryTest::testAnExpiredDraftIsRemovedAndAYoungOneStays
 
 #### Scenario: One run is bounded
 
