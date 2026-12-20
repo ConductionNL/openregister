@@ -1,1 +1,1 @@
-2026-12-20T23:25:17Z rn-7 app-openregister: gate 1502->1476, 2 new tests (membership, dashboard live), #16520
+2026-12-20T23:40:25Z dd-3 app-openregister: gate 1476->1454, #16520 head e3be7fe28; fix PR #16522 (Dutch contacts-menu label)

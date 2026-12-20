@@ -805,3 +805,5 @@
 2026-12-20T23:31:17Z dd-7 end portal-boards-commonground-1220 portaliq#4819 draft: overview headLink server + site side
 - 2026-12-20T23:31:17Z dd-7 run-end 35m reason:other: next free unit is a signed-in portaliq render vs board (NC install + seed + Playwright) that does not fit before the ~45 min mark; both lanes handed back with exact next steps lanes:or-phpmd-static,portal-boards-commonground-1220
 2026-12-20T23:35:02Z dd-4 start
+2026-12-20T23:40:25Z dd-3 end app-openregister green:1 red left (ratchet, #16510 open) scenarios:1476->1454 missing perf:0 sig:0; fix #16522
+- 2026-12-20T23:40:25Z dd-3 run-end 13m reason:other: worked app-openregister until its linkable non-browser scenarios in reach thinned out; context large, notes in app-state lanes:app-openregister
