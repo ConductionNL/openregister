@@ -1,1 +1,1 @@
-2026-12-20T06:59:32Z rn-8 app-decidiq main-red fixed in #3120 (libxml loader trap); #3105 +18 units split, 0 gate-122 findings, 6738 tests OK
+2026-12-20T07:51:42Z rn-7 app-decidiq main green; #3105 +25 units split (53 commits, head 87fc1a84), ratchet 0 findings, 6802 tests OK

@@ -1997,3 +1997,5 @@
 2026-12-20T07:41:27Z cx-3 end coordinator release window done, 2 decisions
 2026-12-20T07:41:38Z cx-3 start app-buildiq
 2026-12-20T07:47:22Z cx-4 start
+2026-12-20T07:51:02Z cx-8 end app-shillinq green:yes scenarios:2132->2132 perf:0 sig:21 units
+- 2026-12-20T07:51:02Z cx-8 run-end 36m reason:other: four pushes on shillinq#4064 this run is the per-PR push budget (each push restarts its CI); another app lane would not finish setup in the minutes left lanes:app-shillinq
