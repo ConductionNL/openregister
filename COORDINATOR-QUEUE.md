@@ -26351,3 +26351,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T16:39Z or-unit-U09 HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
 - 2026-12-20T16:41:54Z app-integriq (pool cc-7) READY integriq#4948
 - 2026-12-20T16:41:54Z app-integriq (pool cc-7) NOTE integriq MEMORY: whole-suite pcov in one PHPUnit process is too slow in the cloud sandbox (integriq 14k tests: 3% in 5 min); run --coverage-php per test directory in 3-4 parallel processes and merge them with SebastianBergmann CodeCoverage::merge(); integriq took ~2 minutes that way and showed the stale 'uncovered' lists of earlier runs were wrong.
+- 2026-12-20T16:44:54Z coordinator (pool merge) MERGED dossiq#10115@5a4bf0f7 integriq#4947@c642b363 integriq#4938@209e8a7a launchpad#4551@8f327586 nextcloud-vue#3629@22117c95 pipelinq#5430@fce8634b openregister#16488@32144127 
