@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\BulkJob;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\BulkJob\BulkJobExecutor;
 use OCA\OpenRegister\Service\BulkJob\BulkJobPass;
+use OCA\OpenRegister\Service\BulkJob\BulkJobVersions;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -89,10 +90,11 @@ class BulkJobExecutorPlanTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnversionedObjectHasNoVersion(): void {
-		$this->assertNull(self::call('schemaVersionOf', [new ObjectEntity()]));
+		$versions = new BulkJobVersions();
+		$this->assertNull($versions->of(object: new ObjectEntity()));
 
 		$versioned = new ObjectEntity();
 		$versioned->setSchemaVersion('1.2.0');
-		$this->assertSame('1.2.0', self::call('schemaVersionOf', [$versioned]));
+		$this->assertSame('1.2.0', $versions->of(object: $versioned));
 	}//end testAnUnversionedObjectHasNoVersion()
 }//end class
