@@ -124,6 +124,7 @@ BackgroundJob/ObjectCleanupJob.php,62,BackgroundJob,Service,Service/BackgroundJo
 BackgroundJob/ObjectTextExtractionJob.php,16,BackgroundJob,Flows,Flows/BackgroundJob/ObjectTextExtractionJob.php,0,,Processes
 BackgroundJob/OneUseJobKeySweepJob.php,23,BackgroundJob,Configuration,Configuration/BackgroundJob/OneUseJobKeySweepJob.php,0,,Configuration
 BackgroundJob/ProcessingLogRetentionJob.php,86,BackgroundJob,Compliance,Compliance/BackgroundJob/ProcessingLogRetentionJob.php,0,,Compliance
+BackgroundJob/RecomputeTimerCandidates.php,141,BackgroundJob,Work,Work/BackgroundJob/RecomputeTimerCandidates.php,0,,Processes
 BackgroundJob/RecomputeTimersForCalendarJob.php,85,BackgroundJob,Work,Work/BackgroundJob/RecomputeTimersForCalendarJob.php,0,,Processes
 BackgroundJob/RecordedQueuedJob.php,38,BackgroundJob,Configuration,Configuration/BackgroundJob/RecordedQueuedJob.php,0,413,Core
 BackgroundJob/RecordedTimedJob.php,30,BackgroundJob,Configuration,Configuration/BackgroundJob/RecordedTimedJob.php,0,,Configuration

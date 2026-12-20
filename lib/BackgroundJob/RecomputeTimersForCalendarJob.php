@@ -33,10 +33,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob;
 
-use OCA\OpenRegister\Db\IdCursor;
 use OCA\OpenRegister\Kernel\Contracts\FlowTimerControlInterface;
 use OCA\OpenRegister\Db\FlowTimer;
-use OCA\OpenRegister\Db\FlowTimerMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\TimerAnchorMove;
 use OCA\OpenRegister\Kernel\Contracts\TimerChange;
 use OCA\OpenRegister\Service\Flow\Timer\CalendarBatch;
@@ -53,11 +51,11 @@ use Throwable;
 class RecomputeTimersForCalendarJob extends QueuedJob implements CalendarRecomputeJobInterface {
 
 	/**
-	 * Where the timers are.
+	 * The open timers, page by page.
 	 *
-	 * @var FlowTimerMapperInterface
+	 * @var RecomputeTimerCandidates
 	 */
-	private readonly FlowTimerMapperInterface $timers;
+	private readonly RecomputeTimerCandidates $candidates;
 
 	/**
 	 * The supersession path, reused whole.
@@ -92,7 +90,7 @@ class RecomputeTimersForCalendarJob extends QueuedJob implements CalendarRecompu
 	) {
 		$this->logger = $runtime->logger;
 		parent::__construct(time: $runtime->time);
-		$this->timers = $services->timers;
+		$this->candidates = new RecomputeTimerCandidates(timers: $services->timers, logger: $runtime->logger);
 		$this->service = $services->service;
 		$this->recompute = $services->recompute;
 	}//end __construct()
@@ -158,7 +156,7 @@ class RecomputeTimersForCalendarJob extends QueuedJob implements CalendarRecompu
 		$counts = $this->recompute->recompute(batch: new CalendarBatch(
 			slug: $slug,
 			version: $version,
-			timers: $this->candidates(slug: $slug),
+			timers: $this->candidates->candidates(slug: $slug),
 			supersede: $this->supersedeTimer(...)
 		));
 
@@ -187,91 +185,4 @@ class RecomputeTimersForCalendarJob extends QueuedJob implements CalendarRecompu
 			change: new TimerChange(reason: $reason, actor: CalendarRecomputeInterface::ACTOR)
 		);
 	}//end supersedeTimer()
-
-	/**
-	 * The open timers, in bounded pages ordered by id (D-2).
-	 *
-	 * A GENERATOR, not an array: the point of batching is that a hundred
-	 * thousand timers never exist in memory at once, and returning an array
-	 * would make the page size decorative.
-	 *
-	 * It walks `armed` and `suspended` separately because that is the pager the
-	 * engine already has, and it is ordered by `id` — an index read with a
-	 * cursor, so a pass killed halfway resumes from where it stopped rather
-	 * than re-examining from the start.
-	 *
-	 * 🔑 IT DOES NOT NARROW BY CALENDAR IN SQL, and that is a measured choice
-	 * rather than an oversight. A timer naming ANOTHER calendar cannot resolve
-	 * to the changed one, so narrowing would be sound — but the index task 1.1
-	 * names has not landed, and an unindexed `calendar_slug IS NULL OR
-	 * calendar_slug = ?` over the whole table is slower than paging the open
-	 * timers, which are the small set. When the index exists this becomes the
-	 * two reads D-3 describes; the RULE does not change, because the rule is
-	 * `CalendarDependency` either way.
-	 *
-	 * @param string $slug The changed calendar, for the log.
-	 *
-	 * @return \Generator<FlowTimer> The candidates.
-	 */
-	private function candidates(string $slug): \Generator {
-		foreach ([FlowTimer::STATE_ARMED, FlowTimer::STATE_SUSPENDED] as $state) {
-			$inState = $this->candidatesInState(state: $state);
-			foreach ($inState as $timer) {
-				yield $timer;
-			}
-
-			// An unreadable page ends the whole walk, not only this state.
-			$failure = $inState->getReturn();
-			if ($failure instanceof Throwable) {
-				$this->logger->error(
-					sprintf('[RecomputeTimersForCalendarJob] could not page %s timers for %s: %s', $state, $slug, $failure->getMessage())
-				);
-				return;
-			}
-		}
-	}//end candidates()
-
-	/**
-	 * The open timers in one state, page by page from the lowest id.
-	 *
-	 * @param string $state The timer state.
-	 *
-	 * @return \Generator<FlowTimer> The timers; returns the failure when a page could not be read, else null.
-	 */
-	private function candidatesInState(string $state): \Generator {
-		$afterId = 0;
-		do {
-			$page = $this->page(state: $state, afterId: $afterId);
-			if ($page instanceof Throwable) {
-				return $page;
-			}
-
-			foreach ($page as $timer) {
-				$afterId = max($afterId, (int)$timer->getId());
-				yield $timer;
-			}
-			$fullPage = (count($page) >= CalendarRecomputeInterface::BATCH);
-		} while ($fullPage === true);
-
-		return null;
-	}//end candidatesInState()
-
-	/**
-	 * One page of timers in a state after an id, or the failure when it could not be read.
-	 *
-	 * @param string $state   The timer state.
-	 * @param int    $afterId The cursor.
-	 *
-	 * @return array<FlowTimer>|Throwable The page, or why it could not be read.
-	 */
-	private function page(string $state, int $afterId): array|Throwable {
-		try {
-			return $this->timers->findByStatePaged(
-				state: $state,
-				cursor: new IdCursor(afterId: $afterId, limit: CalendarRecomputeInterface::BATCH)
-			);
-		} catch (Throwable $e) {
-			return $e;
-		}
-	}//end page()
 }//end class
