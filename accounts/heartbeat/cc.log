@@ -1952,3 +1952,5 @@
 - 2026-12-20T17:08:50Z cc-4 run-end 13m reason:other: access limited to openregister+learniq; boards-gap lane needs other repos, or-n1 nothing free, setup took 12m lanes:conduction-boards-gap-1217(released),or-n1,app-learniq
 2026-12-20T17:02:59Z cc-5 start
 2026-12-20T17:10:00Z cc-6 start
+2026-12-20T17:10:30Z cc-6 end perf-openregister no open OR-specific items
+- 2026-12-20T17:10:30Z cc-6 run-end 8m reason:other: perf-openregister had no open OR-specific items; stopped without taking an app lane (no Nextcloud env built this run) lanes:perf-openregister
