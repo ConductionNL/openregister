@@ -261,7 +261,7 @@ class ConditionMatcher {
 	 *
 	 * @spec openspec/specs/actions/spec.md
 	 */
-	private function conditionMet(mixed $objectValue, mixed $value): bool {
+	private function conditionMet($objectValue, $value): bool {
 		// Resolve dynamic variables in the match value.
 		$resolvedValue = $this->resolveDynamicValue(value: $value);
 
@@ -284,7 +284,7 @@ class ConditionMatcher {
 	 *
 	 * @return bool True if the value satisfies the match value
 	 */
-	private function valueSatisfies(mixed $objectValue, mixed $resolvedValue): bool {
+	private function valueSatisfies($objectValue, $resolvedValue): bool {
 		if ($this->isScalarMatch(value: $resolvedValue) === true) {
 			return $objectValue === $resolvedValue;
 		}
@@ -303,7 +303,7 @@ class ConditionMatcher {
 	 *
 	 * @return bool
 	 */
-	private function isScalarMatch(mixed $value): bool {
+	private function isScalarMatch($value): bool {
 		return is_string($value) === true
 			|| is_numeric($value) === true
 			|| is_bool($value) === true;
@@ -327,7 +327,7 @@ class ConditionMatcher {
 	 * @return mixed The unwrapped scalar id, or the original value if not a
 	 *               resolved relation.
 	 */
-	private function unwrapResolvedRelation(mixed $value): mixed {
+	private function unwrapResolvedRelation($value) {
 		if (is_array($value) === true && isset($value['id']) === true) {
 			return $value['id'];
 		}
@@ -347,7 +347,7 @@ class ConditionMatcher {
 	 *
 	 * @return mixed Property value or null
 	 */
-	private function getObjectValue(array $object, string $property): mixed {
+	private function getObjectValue(array $object, string $property) {
 		$path = NestedMatchPath::parse(key: $property);
 		if ($path !== null) {
 			return $path->valueIn(data: $object);
@@ -394,14 +394,14 @@ class ConditionMatcher {
 	 *
 	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md#requirement-the-single-object-and-list-access-decisions-agree
 	 */
-	public function resolveDynamicValue(mixed $value): mixed {
+	public function resolveDynamicValue($value) {
 		if (isset($value[MemberOfResolver::OPERATOR]) === true) {
 			return $this->resolveMemberOf(operators: $value);
 		}
 
 		// For operator arrays, resolve dynamic values inside operands.
 		if (is_array($value) === true) {
-			return array_map(fn (mixed $operand): mixed => $this->resolveDynamicValue(value: $operand), $value);
+			return array_map(fn ($operand) => $this->resolveDynamicValue(value: $operand), $value);
 		}
 
 		if (is_string($value) === false) {
@@ -420,11 +420,11 @@ class ConditionMatcher {
 	 *
 	 * @return array|null The operators with `$in` over the caller's membership set, or null
 	 */
-	private function resolveMemberOf(mixed $operators): ?array {
+	private function resolveMemberOf($operators): ?array {
 		return $this->users->memberOfResolver?->resolveOperators(
 			operators: $operators,
 			userId: $this->users->userSession->getUser()?->getUID(),
-			resolveSibling: fn (mixed $sibling): mixed => $this->resolveDynamicValue(value: $sibling)
+			resolveSibling: fn ($sibling) => $this->resolveDynamicValue(value: $sibling)
 		);
 	}//end resolveMemberOf()
 
@@ -439,7 +439,7 @@ class ConditionMatcher {
 	 *
 	 * @return mixed The resolved value, or null if the variable cannot be resolved
 	 */
-	private function resolveToken(string $token): mixed {
+	private function resolveToken(string $token) {
 		return match ($this->tokenFamily(token: $token)) {
 			'organisation' => $this->getActiveOrganisationUuid(),
 			'organisationDot' => $this->resolveOrganisationDotProperty(
@@ -496,7 +496,7 @@ class ConditionMatcher {
 	 *
 	 * @return mixed Resolved value, or `null` if unsupported / no user.
 	 */
-	private function resolveUserDotProperty(string $property, string $originalToken): mixed {
+	private function resolveUserDotProperty(string $property, string $originalToken) {
 		if (in_array($property, self::SUPPORTED_USER_DOT_PROPERTIES, true) === false) {
 			$this->logUnknownUserToken(originalToken: $originalToken);
 			return null;
@@ -519,7 +519,7 @@ class ConditionMatcher {
 	 *
 	 * @return mixed
 	 */
-	private function userProperty(IUser $user, string $property): mixed {
+	private function userProperty(IUser $user, string $property) {
 		// `default` arm omitted on purpose: SUPPORTED_USER_DOT_PROPERTIES
 		// gates entry; anything else returned earlier via the in_array check.
 		return match ($property) {
@@ -602,7 +602,7 @@ class ConditionMatcher {
 	 *
 	 * @return mixed Resolved value, or `null`.
 	 */
-	private function resolveOrganisationDotProperty(string $property, string $originalToken): mixed {
+	private function resolveOrganisationDotProperty(string $property, string $originalToken) {
 		if (in_array($property, self::SUPPORTED_ORGANISATION_DOT_PROPERTIES, true) === false) {
 			$this->logUnknownOrganisationToken(originalToken: $originalToken);
 			return null;

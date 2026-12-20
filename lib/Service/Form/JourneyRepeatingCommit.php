@@ -475,7 +475,7 @@ final class JourneyRepeatingCommit {
 	 *
 	 * @return string|null The write's name.
 	 */
-	private static function writeReference(mixed $value): ?string {
+	private static function writeReference($value): ?string {
 		if (is_array($value) === false || count($value) !== 1) {
 			return null;
 		}
@@ -517,7 +517,7 @@ final class JourneyRepeatingCommit {
 	 *
 	 * @return bool True for an array with a non-blank schema.
 	 */
-	private static function isUsableTarget(mixed $target): bool {
+	private static function isUsableTarget($target): bool {
 		return is_array($target) === true && trim((string)($target['schema'] ?? '')) !== '';
 	}//end isUsableTarget()
 
@@ -529,7 +529,7 @@ final class JourneyRepeatingCommit {
 	 *
 	 * @return mixed The target as declared, or null.
 	 */
-	private static function targetFor(array $targets, mixed $value): mixed {
+	private static function targetFor(array $targets, $value) {
 		if (is_scalar($value) === false) {
 			return null;
 		}
@@ -607,7 +607,7 @@ final class JourneyRepeatingCommit {
 	 *
 	 * @return bool True for a list whose every element is an array.
 	 */
-	private static function isListOfItems(mixed $list): bool {
+	private static function isListOfItems($list): bool {
 		return is_array($list) === true
 			&& array_is_list($list) === true
 			&& in_array(false, array_map('is_array', $list), true) === false;

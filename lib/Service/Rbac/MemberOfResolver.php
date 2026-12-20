@@ -111,7 +111,7 @@ class MemberOfResolver {
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
-	public function valuesFor(mixed $operand, ?string $userId): ?array {
+	public function valuesFor($operand, ?string $userId): ?array {
 		$spec = $this->normalise(operand: $operand);
 		if ($spec === null) {
 			$this->logger->warning(
@@ -199,7 +199,7 @@ class MemberOfResolver {
 	 *
 	 * @return array<string, mixed>|null The operand, or null when it is malformed.
 	 */
-	private function normalise(mixed $operand): ?array {
+	private function normalise($operand): ?array {
 		if (self::isMap(value: $operand) === false) {
 			return null;
 		}
@@ -249,7 +249,7 @@ class MemberOfResolver {
 	 *
 	 * @return array<string, mixed>|null The filters sorted by field, or null when they are malformed.
 	 */
-	private function normaliseWhere(mixed $where): ?array {
+	private function normaliseWhere($where): ?array {
 		if ($where !== [] && self::isMap(value: $where) === false) {
 			return null;
 		}
@@ -287,7 +287,7 @@ class MemberOfResolver {
 	 *
 	 * @return bool True for a map.
 	 */
-	private static function isMap(mixed $value): bool {
+	private static function isMap($value): bool {
 		return is_array($value) === true && array_is_list($value) === false;
 	}//end isMap()
 
@@ -298,7 +298,7 @@ class MemberOfResolver {
 	 *
 	 * @return bool True for a list.
 	 */
-	private static function isList(mixed $value): bool {
+	private static function isList($value): bool {
 		return is_array($value) === true && array_is_list($value) === true;
 	}//end isList()
 
@@ -309,7 +309,7 @@ class MemberOfResolver {
 	 *
 	 * @return array{from: string, until: string}|false|null The window, null when there is none, false when it is malformed.
 	 */
-	private function normaliseWindow(mixed $current): array|false|null {
+	private function normaliseWindow($current): array|false|null {
 		if ($current === null) {
 			return null;
 		}
@@ -359,7 +359,7 @@ class MemberOfResolver {
 	 *
 	 * @throws Throwable When the schema, the register or the mapper cannot be read.
 	 */
-	private function searchRows(MemberOfLookup $lookup): mixed {
+	private function searchRows(MemberOfLookup $lookup) {
 		$schema = $this->lookup->schemas->find($lookup->spec['schema'], _rbac: false, _multitenancy: false);
 
 		$register = $this->registerHolding(lookup: $lookup, schemaId: (int)$schema->getId());
@@ -494,7 +494,7 @@ class MemberOfResolver {
 	 *
 	 * @return bool True when the value passes.
 	 */
-	private function fieldPasses(mixed $actual, mixed $expected): bool {
+	private function fieldPasses($actual, $expected): bool {
 		if (is_array($expected) === true) {
 			return $this->operators->valueMatchesOperator(value: $actual, operators: $expected) !== false;
 		}
@@ -553,7 +553,7 @@ class MemberOfResolver {
 	 *
 	 * @return string The day.
 	 */
-	private function dayOf(mixed $value): string {
+	private function dayOf($value): string {
 		if (is_string($value) === false) {
 			return '';
 		}

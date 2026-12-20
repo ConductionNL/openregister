@@ -241,7 +241,7 @@ final class NotificationAnnotationValidator implements NotificationAnnotationVal
 	 *
 	 * @return array<int, array{code: string, message: string}>|null
 	 */
-	private function ruleShapeErrors(int|string $name, mixed $spec): ?array {
+	private function ruleShapeErrors(int|string $name, $spec): ?array {
 		if (is_string($name) === false || $name === '') {
 			return [$this->fault(fault: 'bad-name')];
 		}
@@ -288,7 +288,7 @@ final class NotificationAnnotationValidator implements NotificationAnnotationVal
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	private function validateDelivery(string $name, array $spec): array {
-		$actions = fn (mixed $actions): array => $this->content->validateActions(actions: $actions, name: $name);
+		$actions = fn ($actions): array => $this->content->validateActions(actions: $actions, name: $name);
 
 		return array_merge(
 			$this->validateForcedChannels(name: $name, spec: $spec),
@@ -312,7 +312,7 @@ final class NotificationAnnotationValidator implements NotificationAnnotationVal
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	private function validateContent(string $name, array $spec): array {
-		$message = fn (mixed $message): array => $this->content->validateMessage(message: $message, name: $name);
+		$message = fn ($message): array => $this->content->validateMessage(message: $message, name: $name);
 
 		return array_merge(
 			$this->validateSubject(name: $name, subject: ($spec['subject'] ?? null)),
@@ -332,8 +332,8 @@ final class NotificationAnnotationValidator implements NotificationAnnotationVal
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	private function validateScope(string $name, array $spec): array {
-		$organisation = fn (mixed $org): array => $this->organisationErrors(org: $org, name: $name);
-		$transports   = fn (mixed $transports): array => $this->transports->validate(transports: $transports, name: $name);
+		$organisation = fn ($org): array => $this->organisationErrors(org: $org, name: $name);
+		$transports   = fn ($transports): array => $this->transports->validate(transports: $transports, name: $name);
 
 		return array_merge(
 			$this->declaredKeyErrors(spec: $spec, checks: ['organisation' => $organisation]),
@@ -457,7 +457,7 @@ final class NotificationAnnotationValidator implements NotificationAnnotationVal
 			$optIn = [null];
 		}
 
-		$errors = array_map(fn (mixed $channel): ?array => $this->optInChannelError(name: $name, channel: $channel), array_values($optIn));
+		$errors = array_map(fn ($channel): ?array => $this->optInChannelError(name: $name, channel: $channel), array_values($optIn));
 
 		return array_values(array_filter($errors));
 	}//end validateOptInChannels()
@@ -470,7 +470,7 @@ final class NotificationAnnotationValidator implements NotificationAnnotationVal
 	 *
 	 * @return array{code: string, message: string}|null
 	 */
-	private function optInChannelError(string $name, mixed $channel): ?array {
+	private function optInChannelError(string $name, $channel): ?array {
 		if (is_string($channel) === true && in_array($channel, NotificationPreferenceService::PER_RECIPIENT_CHANNELS, true) === true) {
 			return null;
 		}
@@ -499,7 +499,7 @@ final class NotificationAnnotationValidator implements NotificationAnnotationVal
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
-	private function validateMessageCategory(string $name, mixed $category): array {
+	private function validateMessageCategory(string $name, $category): array {
 		$shown = '';
 		if (is_scalar($category) === true) {
 			$shown = strtolower(trim((string)$category));
@@ -562,7 +562,7 @@ final class NotificationAnnotationValidator implements NotificationAnnotationVal
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
-	private function validateSubject(string $name, mixed $subject): array {
+	private function validateSubject(string $name, $subject): array {
 		if (is_array($subject) === true) {
 			return $this->validateSubjectMap(name: $name, subject: $subject);
 		}
@@ -661,7 +661,7 @@ final class NotificationAnnotationValidator implements NotificationAnnotationVal
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-webhook-rule-may-take-its-url-from-the-object-req-nrg-020
 	 */
-	private function isWebhookUrlMissing(mixed $hook): bool {
+	private function isWebhookUrlMissing($hook): bool {
 		if (is_array($hook) === true && array_key_exists('urlField', $hook) === true && empty($hook['url']) === true) {
 			return $this->isUrlFieldInvalid(hook: $hook);
 		}
@@ -696,7 +696,7 @@ final class NotificationAnnotationValidator implements NotificationAnnotationVal
 	 *
 	 * @return bool
 	 */
-	private function isTalkTokenMissing(mixed $talk): bool {
+	private function isTalkTokenMissing($talk): bool {
 		if (is_array($talk) === false) {
 			return true;
 		}
@@ -717,7 +717,7 @@ final class NotificationAnnotationValidator implements NotificationAnnotationVal
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
-	private function organisationErrors(mixed $org, string $name): array {
+	private function organisationErrors($org, string $name): array {
 		$error = $this->validateOrganisationGate(org: $org, name: $name);
 		if ($error === null) {
 			return [];
@@ -793,7 +793,7 @@ final class NotificationAnnotationValidator implements NotificationAnnotationVal
 	 *
 	 * @return array{code: string, message: string}|null
 	 */
-	private function validateOrganisationGate(mixed $org, string $name): ?array {
+	private function validateOrganisationGate($org, string $name): ?array {
 		if (is_string($org) === true) {
 			if ($org === '') {
 				return $this->fault(fault: 'organisation-empty', args: [$name]);
