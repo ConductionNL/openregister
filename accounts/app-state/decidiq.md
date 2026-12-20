@@ -369,6 +369,7 @@
 - Blocked: composer install fails in this sandbox ("Could not authenticate against github.com", with and without --prefer-source / use-github-api false; COMPOSER_AUTH unset), so no vendor/ and no tests could run. No code changed. Needs COMPOSER_AUTH in the cb environment.
 
 ## cov claims
+- 2026-12-20T23:24Z rn-8 (cov-decidiq-n-z): p2-minutes-and-decisions-core-t3, p3-citizen-participation, p2-minutes-and-decisions
 
 ## 2026-12-20T19:41Z rn-8 (cov-decidiq-n-z)
 - decidiq#3122 (non-draft, clean, into feature/test-coverage; branch feature/cov-decidiq-n-z-rn8-1220): 35 n-z scenarios proven (gate-19 1023 -> 988 on the branch). Branch = feature/test-coverage + #3103's branch merged, so it shows #3103's commits until #3103 merges. #3121 (cx5) CONFLICTS with #3103 on shared spec lines (both marked the same scenarios); whichever merges second needs a conflict fix.
