@@ -130,17 +130,6 @@ class PdfMetadataSanitizer {
 	private const INFO_ACTION_MASK  = 'mask';
 
 	/**
-	 * XMP namespace prefixes whose elements MUST be stripped.
-	 *
-	 * @var string[]
-	 */
-	private const XMP_NAMESPACES_TO_STRIP = [
-		'dc',
-		'xmp',
-		'pdf',
-	];
-
-	/**
 	 * Constructor.
 	 *
 	 * @param LoggerInterface $logger Logger for PII-redacted diagnostics.
@@ -513,7 +502,7 @@ class PdfMetadataSanitizer {
 			return false;
 		}
 
-		$strippedXmp = $this->stripXmpNamespaces(xmp: $xmp);
+		$strippedXmp = (new XmpNamespaceStripper(sentinel: self::SENTINEL))->strip(xmp: $xmp);
 		if ($strippedXmp === $xmp) {
 			return false;
 		}
@@ -538,48 +527,4 @@ class PdfMetadataSanitizer {
 
 		return $xmp;
 	}//end xmpPacket()
-
-	/**
-	 * Replace the element bodies of the stripped XMP namespaces with the sentinel.
-	 *
-	 * `<dc:Foo>...</dc:Foo>` / `<xmp:Foo>...</xmp:Foo>` / `<pdf:Foo>...</pdf:Foo>`
-	 * bodies become the sentinel; custom namespaces (e.g. `<wcm:foo>`) are
-	 * untouched.
-	 *
-	 * @param string $xmp The XMP packet.
-	 *
-	 * @return string The stripped packet, or the original on a PCRE failure.
-	 */
-	private function stripXmpNamespaces(string $xmp): string {
-		$stripped = $xmp;
-		foreach (self::XMP_NAMESPACES_TO_STRIP as $prefix) {
-			$stripped = self::stripXmpNamespace(xmp: $stripped, namespacePrefix: $prefix);
-			if ($stripped === null) {
-				// PCRE failure — fall back to the original. The /Info
-				// strip above already removed the bulk of PII; XMP
-				// stripping is a defence-in-depth measure.
-				return $xmp;
-			}
-		}
-
-		return $stripped;
-	}//end stripXmpNamespaces()
-
-	/**
-	 * Replace the element bodies of one XMP namespace with the sentinel.
-	 *
-	 * @param string $xmp             The XMP packet.
-	 * @param string $namespacePrefix The namespace prefix.
-	 *
-	 * @return string|null The packet, or null on a PCRE failure.
-	 */
-	private static function stripXmpNamespace(string $xmp, string $namespacePrefix): ?string {
-		// Self-closing tags: `<dc:foo/>` — leave as-is (no body to strip).
-		// Open-close pair: `<dc:foo>...</dc:foo>` — replace inner text.
-		$quoted  = preg_quote($namespacePrefix, '#');
-		$pattern = sprintf('#<%s:([A-Za-z][A-Za-z0-9_-]*)([^/>]*)>.*?</%s:\1>#s', $quoted, $quoted);
-		$body    = htmlspecialchars(self::SENTINEL, ENT_XML1, 'UTF-8');
-
-		return preg_replace(pattern: $pattern, replacement: '<' . $namespacePrefix . ':\1\2>' . $body . '</' . $namespacePrefix . ':\1>', subject: $xmp);
-	}//end stripXmpNamespace()
 }//end class
