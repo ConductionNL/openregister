@@ -25,6 +25,7 @@ The app MUST implement `OCP\Contacts\ContactsMenu\IProvider` as `ContactsMenuPro
 - **THEN** the `ContactsMenuProvider::process()` method SHALL be called with the `IEntry` object
 - **AND** the provider SHALL extract the contact's email address(es), full name, and organization from the entry
 - **AND** the provider SHALL call `ContactMatchingService::matchContact()` with the extracted metadata
+- @e2e exclude {the menu hook is NC core's; asserted by phpunit:Contacts\ContactsMenuProviderTest::testTheContactsOrganisationIsPassedToTheMatcher (process() extracts the entry's email, full name and ORG and hands them to ContactMatchingService::matchContact) and testProcessAddsActionsAndCountBadgeWhenMatchesFound}
 
 #### Scenario: Provider registration in Application
 @e2e exclude app-boot DI registration of the provider; nothing on a page shows the registerContactsMenuProvider call
@@ -51,6 +52,7 @@ A shared `ContactMatchingService` SHALL match contact metadata (email, name, org
 - **WHEN** `ContactMatchingService::matchByName('Jan de Vries')` is called
 - **THEN** the service SHALL search for objects with name-type properties that fuzzy-match the given display name
 - **AND** the matching SHALL be secondary to email matching (email is the primary key)
+- @e2e exclude {a matcher rule with no screen of its own; asserted by phpunit:Service\ContactMatchingServiceBehaviourTest::testNameMatchingScoresFullAndPartialMatchesAndSkipsTheRest (voornaam + achternaam matching the display name scores 0.7, a partial 0.4, the rest nothing) and testMatchContactKeepsTheStrongestPerUuidOrderedByConfidence (an email match, 0.95, outranks the name match for the same object)}
 
 #### Scenario: Match by organization
 @e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
