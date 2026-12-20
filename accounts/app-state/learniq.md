@@ -170,3 +170,8 @@
   - attendance: new AttendanceFlagKindTest (langdurig-relatief-verzuim enum value)
 - Drift left unlinked: attendance 'deadline countdown skips a vacation week' (reportDeadlineAt is windowEnd+7d, only reportOverdue is vacation-aware); SCORM 1.2 LRS POST lives in LessonPlayer.vue (no test); private-registry refusal now in OR's plane.
 - tests/ is not under phpcs (only lib/), so named-argument errors in tests are not a gate.
+
+## 2026-12-20T02:34:47Z dd-8 (opus), 02:33-02:38Z (end of a run that did app-hermiq first)
+- Goal 2: learniq#3505 (feature/cov-learniq-1219i) +1 commit, head f2e67dd9: timetable-calendar-feed 'learner subscribes' + 'cancelled lesson' linked to TimetableFeedControllerTest::testFeedServesTheOwnersLessonsAsICalendar (ran green). gate-19 uncovered 370 -> 368.
+- The push WORKED from a clone at /home/user/learniq (session working directory, attached with add_repo access=push). rc-1/rc-5's refused pushes were from /root/learniq: clone under /home/user, not /root.
+- Still to redo from rc-5's lost list (02:09Z note above): rbac-groups register cascade test, QtiThreeItemPackageTest, AssessmentDrawResolverTest update-event case, GradeEntryMethodTestMarkTest, ExpiryAndDeadlineCalculationsTest late course, ExternalTrainingServiceTest verified-only, ProcessingActivityCatalogueTest, study-progress decision link (check which scenario: 'Negative decision ...' scenarios already carry BsaDecisionGuardTest excludes), AttendanceFlagKindTest.
