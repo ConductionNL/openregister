@@ -249,3 +249,17 @@
 2026-12-20T06:03:43Z dd-8 end perf-learniq items 0/4 PR none (all built, waiting on merge)
 2026-12-20T06:15:33Z dd-4 end app-pipelinq green:yes scenarios:n/a perf:0 sig:7 clone families
 - 2026-12-20T06:15:33Z dd-4 run-end 40m reason:other: one refactoring batch on pipelinq#5424 pushed and fully verified; stopping before starting a new clone family I could not verify in the time left lanes:app-pipelinq
+2026-12-20T06:06:03Z dd-6 end app-larpinq green:yes(CI queued) scenarios:71->62 perf:0 sig:0
+- 2026-12-20T06:06:10Z dd-6 run-end 17m reason:other: app-larpinq batch pushed at 17m, a new lane would not fit before the 45m mark lanes:app-larpinq
+2026-12-20T06:06:20Z dd-6 correction: previous run-end line was premature (clock misread), run continues on app-larpinq goal 4
+2026-12-20T06:10:22Z dd-5 end conduction-core-apps-findings-1219 thematiq#3640 READY; contacts 48px QUESTION
+2026-12-20T06:10:22Z dd-5 run-end 28m lanes:app-stackiq,conduction-core-apps-findings-1219
+2026-12-20T06:10:39Z dd-5 start perf-ncvue-dashboard-cond (continuing the run after the run-end line: time left)
+2026-12-20T06:12:19Z dd-6 end app-larpinq green:yes(CI queued) scenarios:71->61 perf:0 sig:3 units
+- 2026-12-20T06:12:19Z dd-6 run-end 23m reason:other: context-heavy run (two clones, two PR batches pushed); larpinq notes current lanes:app-larpinq
+2026-12-20T06:13:48Z dd-1 start
+2026-12-20T06:13:31Z dd-5 end perf-ncvue-dashboard-cond nextcloud-vue#3623 READY (finished)
+2026-12-20T06:13:31Z dd-5 run-end 31m
+2026-12-20T06:15:12Z dd-8 end app-buildiq green:yes scenarios:none perf:0 sig:9 units
+- 2026-12-20T06:15:12Z dd-8 run-end 50m reason:other: two lanes worked (perf-learniq nothing to build, all four PRs wait on merge; app-buildiq 9 SIG units pushed); about the hour used incl. a ~10 min composer install lanes:perf-learniq,app-buildiq
+- 2026-12-20T06:15:21Z dd-8 NOTE run-end minutes above are estimated: the sandbox clock read only 06:02->06:15 over this run (clock runs slow, see buildiq app-state trap)
