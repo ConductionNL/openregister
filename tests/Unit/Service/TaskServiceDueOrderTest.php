@@ -19,6 +19,10 @@ use ReflectionMethod;
  * The due order of the session user's tasks: instants, not strings; undated last, by priority.
  *
  * @covers \OCA\OpenRegister\Service\TaskService
+ * @uses   \OCA\OpenRegister\Service\TaskVtodoDocument
+ * @uses   \OCA\OpenRegister\Service\Task\TaskListDirectory
+ * @uses   \OCA\OpenRegister\Service\Task\TaskTargetResolver
+ * @uses   \OCA\OpenRegister\Service\Task\VtodoCalendarLocator
  */
 class TaskServiceDueOrderTest extends TestCase {
 
@@ -68,11 +72,12 @@ class TaskServiceDueOrderTest extends TestCase {
 			['uid' => 'next-week', 'due' => '2026-12-28T09:00:00+01:00', 'priority' => 0],
 			['uid' => 'undated-high', 'due' => null, 'priority' => 1],
 			['uid' => 'undated-none-2', 'due' => '', 'priority' => 0],
+			['uid' => 'unreadable', 'due' => 'not a date', 'priority' => 0],
 			['uid' => 'tomorrow', 'due' => '2026-12-21T13:00:00+01:00', 'priority' => 5],
 		];
 
 		self::assertSame(
-			['tomorrow', 'next-week', 'undated-high', 'undated-low', 'undated-none', 'undated-none-2'],
+			['tomorrow', 'next-week', 'undated-high', 'undated-low', 'undated-none', 'undated-none-2', 'unreadable'],
 			$this->order(tasks: $tasks)
 		);
 	}
