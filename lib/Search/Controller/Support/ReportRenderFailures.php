@@ -102,6 +102,31 @@ final class ReportRenderFailures {
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-graphql-rt-dash/tasks.md#task-9
 	 */
 	public function renderFailure(ReportRenderRequest $request, \Throwable $error): JSONResponse {
+		$answer = self::callerFailure(error: $error);
+		if ($answer !== null) {
+			return $answer;
+		}
+
+		$this->logger->error(
+			message: '[ReportsController] Render failed',
+			context: ['identifier' => $request->identifier, 'format' => $request->format, 'error' => $error->getMessage()]
+		);
+		return new JSONResponse(
+			data: ['error' => 'Render failed; see server logs for details'],
+			statusCode: Http::STATUS_INTERNAL_SERVER_ERROR
+		);
+	}//end renderFailure()
+
+	/**
+	 * The answer to a render failure the caller can act on, or null for an internal one.
+	 *
+	 * @param \Throwable $error Why rendering failed.
+	 *
+	 * @return JSONResponse|null 422 for a validation error, 501 without an office server, null otherwise.
+	 *
+	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-graphql-rt-dash/tasks.md#task-9
+	 */
+	private static function callerFailure(\Throwable $error): ?JSONResponse {
 		if ($error instanceof InvalidArgumentException) {
 			// Validation errors are safe to return verbatim (the caller
 			// controls the input that triggered them).
@@ -115,13 +140,6 @@ final class ReportRenderFailures {
 			return new JSONResponse(data: $error->toResponseData(), statusCode: OfficeServerRequiredException::HTTP_STATUS);
 		}
 
-		$this->logger->error(
-			message: '[ReportsController] Render failed',
-			context: ['identifier' => $request->identifier, 'format' => $request->format, 'error' => $error->getMessage()]
-		);
-		return new JSONResponse(
-			data: ['error' => 'Render failed; see server logs for details'],
-			statusCode: Http::STATUS_INTERNAL_SERVER_ERROR
-		);
-	}//end renderFailure()
+		return null;
+	}//end callerFailure()
 }//end class
