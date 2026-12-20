@@ -292,6 +292,7 @@ naming the current path. A current slug MUST win over a former one.
 - **GIVEN** a schema shipped by an app as `melding` and renamed to `signaal` by the administrator
 - **WHEN** the app's register descriptor is imported again with the slug `melding`
 - **THEN** the import updates `signaal` and creates no schema named `melding`
+- @e2e exclude covered by tests/Unit/Service/Schema/FormerSlugResolutionTest.php::testAReImportWithTheOldSlugFindsTheRenamedSchemaInTheRegister (phpunit)
 
 ### Requirement: The breaking-change gate shows who will be affected
 
