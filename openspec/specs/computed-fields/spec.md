@@ -65,6 +65,7 @@ Computed fields configured with `evaluateOn: save` (the default) MUST be evaluat
 - **WHEN** `achternaam` is updated to `van Dijk`
 - **THEN** ComputedFieldHandler MUST re-evaluate the expression during the save pipeline
 - **AND** `volledigeNaam` MUST be updated to `Jan van Dijk`
+- @e2e exclude calculation engine behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Object\SaveObject\ComputedFieldPassScenarioTest::testRecomputeValueOnObjectUpdate
 
 #### Scenario: User-provided value for save-time computed field is overwritten
 @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
@@ -137,6 +138,7 @@ Computed expressions MUST be able to reference any property of the same object b
 - **WHEN** a computed field `totaal` has expression `{{ (aantal * prijs_per_stuk) - korting }}`
 - **THEN** all three source fields MUST be available in the Twig context
 - **AND** the expression MUST evaluate correctly
+- @e2e exclude calculation engine behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Object\SaveObject\ComputedFieldPassScenarioTest::testReferenceMultipleFieldsInOneExpression
 
 #### Scenario: Computed field references another computed field
 - **GIVEN** computed field `subtotaal` with expression `{{ aantal * prijs_per_stuk }}` (order 1)
@@ -144,6 +146,7 @@ Computed expressions MUST be able to reference any property of the same object b
 - **WHEN** the object is saved with `aantal: 5`, `prijs_per_stuk: 100`, `korting: 50`
 - **THEN** `subtotaal` MUST be evaluated first, yielding `500`
 - **AND** `totaal` MUST be evaluated second, yielding `450`
+- @e2e exclude calculation engine behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Object\SaveObject\ComputedFieldPassScenarioTest::testComputedFieldReferencesAnotherComputedField
 
 #### Scenario: Missing source property defaults to null
 - **GIVEN** a computed expression `{{ optionele_toeslag|default(0) + bedrag }}`
