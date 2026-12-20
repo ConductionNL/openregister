@@ -40,3 +40,4 @@
 - 2026-12-20T03:58:47Z rn-7 run-end 46m reason:goal-batch-done-at-45m lanes:app-dossiq
 2026-12-20T04:15:01Z rn-7 start
 2026-12-20T04:15:45Z rn-7 end perf-opencatalogi items 0/4 PR none (all wait on decisions)
+2026-12-20T04:16:02Z rn-7 end app-planninq green:yes scenarios:unchanged perf:0 sig:0 (checked only)
