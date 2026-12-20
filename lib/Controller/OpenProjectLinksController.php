@@ -159,7 +159,10 @@ class OpenProjectLinksController extends Controller {
 			route: $route,
 			action: (new LinkedSourceActions(request: $this->request))->linkById(
 				param: 'workPackageId',
-				link: fn (ObjectEntity $object, int $workPackageId) => $this->services->linkService->linkWorkPackage($this->linkTargetOf(object: $object), $workPackageId)
+				link: fn (ObjectEntity $object, int $workPackageId) => $this->services->linkService->linkWorkPackage(
+					$this->linkTargetOf(object: $object),
+					$workPackageId
+				)
 			)
 		);
 	}//end linkForObject()
