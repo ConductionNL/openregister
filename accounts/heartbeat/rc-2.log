@@ -95,3 +95,5 @@
 2026-12-20T09:33:41Z rc-2 start
 2026-12-20T09:33:41Z rc-2 budget-stop ?/89 (coordinating reserve, week>=85 per ROSTER; USAGE older than 45m, rc week resets Dec 24)
 - 2026-12-20T09:33:41Z rc-2 run-end 1m reason:other: budget guard, rc coordinating reserve (week 89% >= 85%) lanes:none
+2026-12-20T11:33:52Z rc-2 start
+2026-12-20T11:33:52Z rc-2 budget-stop ?/93 (coordinating reserve: week>=85)
