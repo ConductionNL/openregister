@@ -34,6 +34,7 @@ deprecated one.
 - **WHEN** the flow is first saved
 - **THEN** its lifecycle status MUST be `draft` and its version MUST be `1`
 - **AND** no published version MUST exist for it
+- @e2e exclude a create with no screen of its own; asserted by phpunit:Service\Flow\FlowServiceNodeRightsTest::testANewFlowIsStoredAsDraftVersionOne
 
 #### Scenario: Publishing a new version deprecates its predecessor
 
