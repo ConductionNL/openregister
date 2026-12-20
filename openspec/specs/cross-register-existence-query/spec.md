@@ -31,6 +31,7 @@ naming more than the bound SHALL be refused rather than truncated.
 - **GIVEN** a call carrying eleven probes
 - **WHEN** it is sent
 - **THEN** the response is 422 naming the bound, and no register is queried
+- @e2e exclude behaviour with no screen of its own, asserted by the unit tests (nothing queried in the service, 422 at the controller); asserted by phpunit:Service\CrossRegisterExistenceServiceTest::testMoreProbesThanTheBoundAreRefusedAndNothingIsQueried and Controller\ObjectsControllerExistsTest::testAServiceRefusalAnswers422
 
 ### Requirement: Revealed fields are bounded by the schema, not by the caller
 

@@ -12,6 +12,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
 use DateTime;
 use OCA\OpenRegister\Service\Flow\Timer\FlowTimerAct;
 use OCA\OpenRegister\Db\Task;
+use OCA\OpenRegister\Service\Flow\FlowExpression;
+use OCA\OpenRegister\Service\Flow\FlowExpressionDataOptions;
 use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\FlowNodeResumeState;
@@ -503,6 +505,12 @@ class UserTaskNodeTest extends TestCase {
 		$this->assertArrayHasKey('answers', $bag, 'the form answers must leave the node');
 		$this->assertSame('binnen mandaat', $bag['answers']['reason']);
 		$this->assertSame(250, $bag['answers']['amount']);
+
+		// A Switch downstream routes on the answer: its exit condition reads
+		// `json.task.answers.reason` off the item this node emitted.
+		$document = FlowExpression::documentFor($out[0], new FlowExpressionDataOptions(0, 1, []));
+		$this->assertTrue(FlowExpression::isTrue(['==' => [['var' => 'json.task.answers.reason'], 'binnen mandaat']], $document));
+		$this->assertFalse(FlowExpression::isTrue(['==' => [['var' => 'json.task.answers.reason'], 'buiten mandaat']], $document));
 	}//end testWhatThePerformerFilledInReachesTheFollowingStep()
 
 	/**

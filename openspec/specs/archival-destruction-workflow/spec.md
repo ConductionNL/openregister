@@ -196,6 +196,7 @@ Legal holds MUST be placeable on individual objects or all objects in a schema, 
 - **AND** the hold MUST be preserved in `retention.legalHold.history[]` with release date and reason
 - **AND** the object MUST become eligible for destruction again if `archiefactiedatum` has passed
 - **AND** an audit trail entry MUST be created with action `archival.legal_hold_released`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit tests (release and history, eligibility, the audit action); asserted by phpunit:Service\RetentionServiceTest::testReleaseLegalHold and Service\RetentionServiceRulesGoldenTest::testAReleasedHoldMakesADueRecordEligibleAgain and Controller\RetentionControllerLegalHoldTest::testReleasingAHoldSavesAndAudits
 
 #### Scenario: Bulk legal hold on schema
 @e2e exclude no screen exists yet for a bulk legal hold on a schema (POST /api/archival/legal-holds with schemaId, applied by a QueuedJob)

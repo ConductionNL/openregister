@@ -522,11 +522,13 @@ class CaseTokenServiceTest extends TestCase {
 			),
 			userSession: $this->buildUserSession('alice'),
 			logger: $this->createMock(LoggerInterface::class),
-			container: $this->buildContainer([]),
+			container: $this->buildContainer(['OCA\\OpenRegister\\Service\\ObjectService' => $this->buildObjectService(['title' => 'Public View'])]),
 		);
 
+		$this->assertNotNull($service->resolve('REVME'), 'the control: the live token resolves');
 		$this->assertTrue($service->revoke('obj-uuid', 'REVME'));
 		$this->assertNotNull($token->getRevokedAt());
+		$this->assertNull($service->resolve('REVME'), 'a revoked token resolves to nothing, which the endpoint answers as 404');
 	}//end testRevokeByToken()
 
 	/**

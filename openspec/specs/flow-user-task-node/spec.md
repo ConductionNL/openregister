@@ -208,6 +208,7 @@ was collected and then discarded.
 - **THEN** the items leaving the step MUST carry `answers.reason` and
   `answers.amount`
 - **AND** a Switch on `answers.reason` MUST be able to route on it
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test (the answer and a Switch condition on it); asserted by phpunit:Service\Flow\Nodes\UserTaskNodeTest::testWhatThePerformerFilledInReachesTheFollowingStep
 
 #### Scenario: A step with no form yields an empty answers set
 

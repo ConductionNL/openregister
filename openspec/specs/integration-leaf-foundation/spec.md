@@ -60,6 +60,7 @@ without affecting NC file-share deletion.
 - **WHEN** `CaseTokenService::revoke()` is called for it
 - **THEN** the token's `revokedAt` MUST be set
 - **AND** a subsequent resolve MUST return 404
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\CaseTokenServiceTest::testRevokeByToken
 
 ### Requirement: Register a page-level analytics series
 
