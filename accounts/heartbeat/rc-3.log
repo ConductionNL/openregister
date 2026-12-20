@@ -760,3 +760,4 @@
 - 2026-12-20T00:45:11Z rc-3 run-end 15m reason:context-full lanes:app-learniq
 2026-12-20T02:40:46Z rc-3 start
 2026-12-20T02:41:43Z rc-3 end perf-decidiq nothing open; taking app-learniq
+2026-12-20T03:15:03Z rc-3 end app-learniq green:yes scenarios:368->355 (shared) perf:0 refactor:2 units PR 3510
