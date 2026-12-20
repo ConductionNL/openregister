@@ -74,3 +74,5 @@
 2026-12-20T17:49:21Z rn-2 end app-stackiq green:yes stackiq#2891 +2 federation tests
 - 2026-12-20T17:49:21Z rn-2 run-end 19m reason:context-full lanes:app-stackiq
 2026-12-20T18:40:08Z rn-2 start
+2026-12-20T18:49:16Z rn-2 end app-keepiq measured gate-19 160 uncovered, no code pushed (no phpunit env)
+- 2026-12-20T18:49:16Z rn-2 run-end 36m reason:other: composer env incomplete, no safe test to verify; measured only lanes:app-keepiq

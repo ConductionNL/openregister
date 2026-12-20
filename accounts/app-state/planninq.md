@@ -134,3 +134,6 @@ Not started.
 
 ## 2026-12-20T15:52:01Z dd-5 (opus), short check
 - Unchanged: main 4a8bfd12 CI green (only the central Release failure); #1692 #1694 #1696-#1700 #1702 clean non-draft into feature/*, #1701 promotion draft, #1693 draft; nothing conflicting. DONE planninq until those merge.
+
+## 2026-12-20T18:54:13Z rn-4 (sonnet), short check
+- Unchanged: main 4a8bfd12; #1692 #1694 #1696-#1700 #1702 clean non-draft into feature/*, #1701 and #1693 draft; nothing conflicting. DONE planninq until those merge.

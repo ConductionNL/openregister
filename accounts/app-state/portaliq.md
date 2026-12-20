@@ -343,3 +343,9 @@
 - federated-search: the 'old _facets parameter', 'address round trip' and 'search query object' tests named in '- test:' lines do not exist under those names in tests/federated-search.spec.mjs. Find the real assertions before tagging.
 - TRAP: composer-local.json/.lock are TRACKED in portaliq. Writing them for the phpstan/psalm-less install changes tracked files: `git checkout composer-local.json composer-local.lock` after the install. Also drop weirdan/doctrine-psalm-plugin (it needs psalm/psalm-plugin-api). With the transitive drop the install took ~4 min from cache.
 - Tool: a python scan for scenarios in the gate-19 missing list that carry a '- test: PHPUnit' line finds the cheap ones; only 12 were left and all are done now.
+
+## 2026-12-20T18:47:54Z rc-2 (sonnet)
+- Goal 1: main e6807d8 green (39 success, 17 skipped); no CONFLICTING open PR.
+- Goal 2: portaliq#4798 (feature/cov-portaliq-rc2-1220 -> feature/test-coverage, non-draft): 4 supplier-portal scenarios tagged (register-again x2, non-staff refused, completed task title); cited tests run green, 2 mutation-checked.
+- Left: 'A delivered row cannot be registered twice' (menu half UI only); broker-address scenario (iss not asserted); 'Earlier submissions are not rewritten' needs node tests (npm ci --ignore-scripts first). Gate-19 base shows 30 supplier-portal scenarios open, most UI.
+- Setup: composer-local without phpstan/psalm/weirdan plugin installed in ~8 min with --prefer-source; git checkout composer-local.* after.
