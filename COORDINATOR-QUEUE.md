@@ -26379,3 +26379,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T17:23:14Z widget-lines-1220 (pool cc-7) NOTE launchpad src/styles/workspace.css clips every object-list td incl. control columns (check/checkbox/actions); harmless after #3630 but could exclude .cn-table-col--check/--checkbox/--actions if it bites again
 - 2026-12-20T17:24:54Z thematiq-search-focus-1220 (pool cx-3) READY thematiq#3655 thematiq-search-focus-1220 conduction-new focused search: in-field filter/clear drawn as icons (were empty white boxes), one orange ring on the field (no cobalt halo box); core-apps searchFocusFindings added (fails on beta.13 CSS, clean with fix). Tasks add field not checked (Tasks not installed in sandbox).
 - 2026-12-20T17:25:10Z or-phpmd-coupling (pool dd-7) READY openregister#16501 now 11 classes CouplingBetweenObjects -11, none new (head 55d08aee), non-draft
+- 2026-12-20T17:25:57Z integriq-d1 HALTED
