@@ -346,16 +346,19 @@ Custom exception classes (`ValidationException`, `LockedException`, `NotAuthoriz
 - **GIVEN** a webhook subscription and an event to deliver
 - **WHEN** the HTTP client returns 200
 - **THEN** the delivery SHALL be marked as successful and no retry SHALL be scheduled
+- @e2e exclude covered by tests/Unit/Service/WebhookDeliveryRecorderGoldenTest.php::testSuccessfulResponse (phpunit; a 2xx marks the delivery successful and schedules no retry)
 
 #### Scenario: Webhook delivery fails with HTTP 500
 - **GIVEN** a webhook delivery attempt
 - **WHEN** the HTTP client returns 500
 - **THEN** a retry SHALL be scheduled via `WebhookDeliveryJob` and the failure SHALL be logged
+- @e2e exclude covered by tests/Unit/Service/WebhookDeliveryRecorderGoldenTest.php::testRejectedStatusSchedulesExponentialRetry (phpunit; a 500 is logged as an error and the next retry is scheduled)
 
 #### Scenario: Webhook delivery retries exhausted
 - **GIVEN** a webhook that has been retried the maximum number of times
 - **WHEN** the next retry also fails
 - **THEN** the delivery SHALL be marked as permanently failed and no further retries SHALL be scheduled
+- @e2e exclude covered by tests/Unit/Service/WebhookDeliveryRecorderGoldenTest.php::testRejectedStatusWithoutRetriesLeft (phpunit; on the last attempt the delivery stays failed and no further retry is scheduled)
 
 #### Scenario: CloudEvents format is correct
 - **GIVEN** an `ObjectCreatedEvent` to format
