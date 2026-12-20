@@ -54,7 +54,7 @@ learns in the editor rather than from a run that silently does nothing.
 - **GIVEN** a filter whose condition uses an unknown operator
 - **WHEN** the flow is saved
 - **THEN** validation fails
-- @e2e exclude expression behaviour with no screen of its own, asserted by the unit tests; asserted by phpunit:Service\Flow\FlowExpressionTest::testAMalformedConditionIsRefusedAtSaveTime
+- @e2e exclude expression behaviour with no screen of its own, asserted by the unit tests; asserted by phpunit:Service\Flow\FilterNodeTest::testAMalformedConditionIsRefusedAtSaveTime
 
 ### Requirement: Flows get the operators JSONLogic lacks (REQ-FX-004)
 
@@ -90,7 +90,7 @@ position, so provenance survives the drop.
 - **GIVEN** two items where only the second matches
 - **WHEN** the filter runs
 - **THEN** one item is returned, paired to input item 1
-- @e2e exclude expression behaviour with no screen of its own, asserted by the unit tests; asserted by phpunit:Service\Flow\FlowExpressionTest::testOnlyMatchingItemsSurvive and Service\Flow\FlowExpressionTest::testSurvivingItemsPointAtTheirOriginalInputIndex
+- @e2e exclude expression behaviour with no screen of its own, asserted by the unit tests; asserted by phpunit:Service\Flow\FilterNodeTest::testOnlyMatchingItemsSurvive and Service\Flow\FilterNodeTest::testSurvivingItemsPointAtTheirOriginalInputIndex
 
 ### Requirement: Wait suspends the run and resumes cleanly (REQ-FX-006)
 
@@ -110,5 +110,5 @@ because suspending on a moment that will never arrive strands the run forever.
 - **WHEN** the step first runs
 - **THEN** it suspends with a resume time an hour ahead
 - **AND** when re-entered while resuming, it returns its items unchanged
-- @e2e exclude expression behaviour with no screen of its own, asserted by the unit tests; asserted by phpunit:Service\Flow\FlowExpressionTest::testTheSuspensionCarriesWhenToResume and Service\Flow\FlowExpressionTest::testResumingPassesItemsThroughRatherThanWaitingAgain
+- @e2e exclude expression behaviour with no screen of its own, asserted by the unit tests; asserted by phpunit:Service\Flow\WaitNodeTest::testTheSuspensionCarriesWhenToResume and Service\Flow\WaitNodeTest::testResumingPassesItemsThroughRatherThanWaitingAgain
 
