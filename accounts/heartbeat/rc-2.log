@@ -75,3 +75,5 @@
 - 2026-12-20T01:45:35Z rc-2 run-end 17m reason:context-full lanes:app-launchpad
 2026-12-20T02:33:49Z rc-2 start
 2026-12-20T02:34:42Z rc-2 end thematiq-css-consolidation waiting on drafts
+2026-12-20T02:35:07Z rc-2 idle: all 18 app-* lanes leased or done/waiting; perf-* done/waiting/opus-only; thematiq-css-consolidation waits on drafts 3629/3509; or-n1/ovf-n1 found nothing 19 Dec; burndown-measure not due
+- 2026-12-20T02:35:07Z rc-2 run-end 1m reason:other: all-app-lanes-leased, remaining free lanes opus-only, waiting on drafts or not due lanes:thematiq-css-consolidation(waiting)
