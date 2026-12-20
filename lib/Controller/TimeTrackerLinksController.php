@@ -140,7 +140,9 @@ class TimeTrackerLinksController extends Controller {
 	public function link(string $register, string $schema, string $objectId): JSONResponse {
 		$action = (new LinkedSourceActions(request: $this->request))->linkByTexts(params: ['entryType', 'id'], link: $this->linkEntry(...));
 
-		return $this->notInstalled() ?? $this->onLinkedObject(route: new ObjectLinkRoute(register: $register, schema: $schema, id: $objectId), action: $action);
+		$route = new ObjectLinkRoute(register: $register, schema: $schema, id: $objectId);
+
+		return $this->notInstalled() ?? $this->onLinkedObject(route: $route, action: $action);
 	}//end link()
 
 	/**
