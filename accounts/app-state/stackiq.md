@@ -209,3 +209,6 @@
 - Next: architecture-views-editor Status funnel + Mine (MariaDB stack, see rn-8); Playwright for the free-text responsible-user scenario.
 - (2026-12-20T11:41:17Z cx-8 addendum 3) #2888 GREEN at c721fb4a6 (23 success, 18 skipped): fixed after phpmd StaticAccess, gate-122 param count, a risky @uses, and the changed-files coverage ratchet (one uncovered line). TRAP: the PHPUnit job also fails on a 0.07% drop in coverage of changed files; cover every new statement.
 - (2026-12-20T11:45:08Z cx-8) stackiq#2888 MERGED into main.
+
+## 2026-12-20T12:33:34Z dd-7 (opus, short tail of a run)
+- Goal 1: main db3ada50 green (38 success, 15 skipped); 20 lane PRs into feature/* clean. Promotion #2882 (feature/test-coverage -> main) was CONFLICTING in tests/Unit/Service/MergeOrganisatieServiceTest.php: both sides added a test at the same place (coverage: events + execute summary audit + tombstone order; main: dry-run audit). Merged main into feature/test-coverage keeping both (abd0d236); tests/Unit 5637 OK (45 skipped) locally.
