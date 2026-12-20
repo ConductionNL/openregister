@@ -22,7 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Retention;
 
-use DateTime;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\ValidationException;
@@ -284,45 +283,9 @@ final class ExpiryDeclaration {
 			return;
 		}
 
-		$object->setExpires(self::requestedExpiry(requested: $selfData['expires']));
+		$object->setExpires((new RequestedExpiry())->of(requested: $selfData['expires']));
 	}//end stampRequestedExpiry()
 
-	/**
-	 * The expiry a caller asked for: null for an empty value, else the date it names.
-	 *
-	 * @param mixed $requested The value of `@self.expires`.
-	 *
-	 * @return DateTime|null The expiry, or null to clear it.
-	 *
-	 * @throws ValidationException When the value is not a date.
-	 */
-	private static function requestedExpiry(mixed $requested): ?DateTime {
-		if ($requested === null || $requested === '') {
-			return null;
-		}
-
-		$parsed = self::parsedDate(value: $requested);
-		if ($parsed === false) {
-			throw new ValidationException(message: '@self.expires must be a date and time, for example 2026-12-31T00:00:00+00:00.');
-		}
-
-		return DateTime::createFromInterface($parsed);
-	}//end requestedExpiry()
-
-	/**
-	 * A value read as an ISO 8601 date, or false when it does not read as one.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return DateTime|false The date, or false.
-	 */
-	private static function parsedDate(mixed $value): DateTime|false {
-		if (is_string($value) === false || preg_match('/^\d{4}-\d{2}-\d{2}/', trim($value)) !== 1) {
-			return false;
-		}
-
-		return date_create(trim($value));
-	}//end parsedDate()
 
 	/**
 	 * Faults of the action.

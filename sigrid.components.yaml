@@ -171,6 +171,7 @@ components:
       - ".*/lib/Service/Resolver/Exception/[^/]*"
       - ".*/lib/Service/Retention/ExpiredObjectStoreInterface[.]php"
       - ".*/lib/Service/Retention/ExpiryDeclaration[.]php"
+      - ".*/lib/Service/Retention/RequestedExpiry[.]php"
       - ".*/lib/Service/Schema/IncomingDefinition[.]php"
       - ".*/lib/Service/Schema/SchemaChangeRecord[.]php"
       - ".*/lib/Service/Schema/SchemaChangeSet[.]php"
