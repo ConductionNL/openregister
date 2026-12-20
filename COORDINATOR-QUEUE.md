@@ -25982,3 +25982,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T09:29:17Z app-openregister (pool dd-8) READY openregister#16485 fix: hidden decisions leaked decidedBy/decidedAt/redactionDecision under hideOthers (REQ-ROD-002) + RESTRICT audit row names every blocking schema; tests red-before/green-after.
 - 2026-12-20T09:29:17Z app-openregister (pool dd-8) QUESTION openregister: configuration ImportHandler writes schema changes without a WriteCause IMPORT frame, so audit-trail-immutable 'an import names itself as the cause' is unbuilt; build it (wrap importFromApp/importFromJson in WriteCause::runAs IMPORT with a run id) or change the spec?
 - 2026-12-20T09:30Z or-unit-U13 HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
+- 2026-12-20T09:32:04Z live-n1 HALTED (routine trig_01DX9HDH1UZbQ2xC6tx9udDU has no WORKER=; no unpushed work, no leases held; accounts/done/live-n1 exists) [skip ci]
