@@ -1,1 +1,1 @@
-2026-12-20T20:56:59Z rn-8 app-openregister: #16469 head 16b6ffd2, 42 scenarios linked this run (9 new/strengthened tests, mutation-checked where new), notes in app-state/openregister.md
+2026-12-20T21:01:03Z dd-6 app-openregister: #16469 head 42f9d706e, uncovered 1449 -> 1444 (2 new geo query tests mutation-checked, 3 generic-integrations links)
