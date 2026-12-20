@@ -274,6 +274,7 @@ Results from the entity index and from the declared subject id fields SHALL be m
 - **WHEN** the subject's data is discovered
 - **THEN** the enrolment is listed once
 - **AND** it carries both `gdprEntities` and `subjectFields`
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Gdpr\DataSubjectRequestServiceDeclaredFieldsTest::testAnObjectFoundByBothSourcesCarriesBothReasons
 
 ### Requirement: Declared-field results are scoped and held like entity-index results
 

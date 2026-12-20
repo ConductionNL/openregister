@@ -36,6 +36,7 @@ hash-chained audit trail (`AuditTrailMapper`).
 - **WHEN** a harvest collects an item from a provider
 - **THEN** the stored evidence item MUST carry its `sourceId`, its `contentHash`, and a per-item `status`
 - **AND** the attach MUST be recorded in the case's immutable audit trail
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Gdpr\Evidence\EvidenceHarvestServiceTest::testHarvestStoresItemsWithSourceHashStatus (the one save goes through the audited CaseObjectAccessor)
 
 #### Scenario: Re-running a harvest does not duplicate evidence
 - **WHEN** a harvest produces an item whose `contentHash` already exists on the case

@@ -75,6 +75,7 @@ A `detectionPattern` of `kind` `regex` or `term` with an `entityType` SHALL run 
 - **GIVEN** the pattern `(a+)+$`
 - **WHEN** it is saved
 - **THEN** it is refused naming the backtrack limit
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Listener\DetectionPatternValidationListenerTest::testADangerousPatternIsRefusedOnCreate
 
 ### Requirement: A rule carries the ground it implies (REQ-RPD-005, carried from filinq REQ-DDARW-005)
 

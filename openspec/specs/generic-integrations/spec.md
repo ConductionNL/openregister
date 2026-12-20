@@ -587,6 +587,7 @@ A uniform contract is the entire point of a registry. Each integration ships a v
 - **GIVEN** a provider returning `'external'` from `getStorageStrategy()` and `null` from `getOpenConnectorSource()`
 - **WHEN** the registry resolves it
 - **THEN** the registry MUST reject the provider with a clear error and exclude it from `getEnabled()`
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Integration\IntegrationRegistryTest::testExternalProviderWithoutSourceIsRejected and Service\Integration\IntegrationRegistryTest::testARefusedExternalProviderIsNamedAndNotEnabled
 
 ---
 
