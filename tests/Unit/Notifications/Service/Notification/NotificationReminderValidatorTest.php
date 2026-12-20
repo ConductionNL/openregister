@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\NotificationRuleContext
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\NotificationSchemaFacts
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterParser
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterOperands
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\DeclaredTrigger
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\ForcedChannelPolicy
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientValidator

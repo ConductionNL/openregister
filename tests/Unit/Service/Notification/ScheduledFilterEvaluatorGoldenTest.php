@@ -41,6 +41,7 @@ use Psr\Log\AbstractLogger;
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterDates
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterGrammar
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterParser
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterOperands
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterPosition
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterTarget
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\FilterValueComparison

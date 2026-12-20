@@ -68,6 +68,8 @@ use Psr\Log\NullLogger;
  * @covers \OCA\OpenRegister\Service\Quality\DedupAnnotationValidator
  * @uses   \OCA\OpenRegister\Files\Service\File\FileScopeReader
  * @uses   \OCA\OpenRegister\Search\Controller\DuplicateController
+ * @uses   \OCA\OpenRegister\Search\Controller\Support\DuplicateRequestParams
+ * @uses   \OCA\OpenRegister\Search\Controller\Support\DuplicateDismissPermission
  * @uses   \OCA\OpenRegister\Search\Controller\Support\DuplicateControllerServices
  * @uses   \OCA\OpenRegister\Controller\Support\ControllerSession
  * @uses   \OCA\OpenRegister\Search\Service\Quality\DedupRun

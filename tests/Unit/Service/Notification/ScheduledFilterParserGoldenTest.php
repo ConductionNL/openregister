@@ -28,6 +28,7 @@ use PHPUnit\Framework\TestCase;
  * `OR_GOLDEN_WRITE=1` to regenerate the fixture.
  *
  * @covers \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterParser
+ * @covers \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterOperands
  * @uses   \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterGrammar
  * @uses   \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterPosition
  */

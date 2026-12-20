@@ -45,6 +45,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Notifications\BackgroundJob\ScheduledNotificationJob
  * @uses   \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterEvaluator
  * @uses   \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterParser
+ * @uses   \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterOperands
  * @uses   \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterPosition
  * @uses   \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterGrammar
  * @uses   \OCA\OpenRegister\Db\ObjectEntity

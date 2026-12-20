@@ -33,6 +33,7 @@ require_once __DIR__ . '/LegacyScheduledFilterEvaluator.php';
  * task 2.1) reads a value differently from `===`: those rules are named.
  *
  * @covers \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterParser
+ * @covers \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterOperands
  * @covers \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterEvaluator
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\FilterValueComparison
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterClause

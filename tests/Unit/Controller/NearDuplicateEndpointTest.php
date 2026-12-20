@@ -78,6 +78,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Search\Service\Quality\TextGroups
  * @uses   \OCA\OpenRegister\Search\Service\Quality\TextGroupFinder
  * @uses   \OCA\OpenRegister\Search\Service\Quality\DuplicateDetectionService
+ * @uses   \OCA\OpenRegister\Search\Service\Quality\DedupBlocking
  * @uses   \OCA\OpenRegister\Search\Service\Quality\DedupScoringSources
  * @uses   \OCA\OpenRegister\Search\Service\Quality\DedupRuleResolver
  * @uses   \OCA\OpenRegister\Search\Service\Quality\PayloadComparator
