@@ -27,6 +27,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\Audit\EntityEditAuditor
+ * @covers \OCA\OpenRegister\Service\Audit\EntityEditRow
  * @uses   \OCA\OpenRegister\Service\Rbac\AuditRowWriter
  * @uses   \OCA\OpenRegister\Service\WriteCause
  * @uses   \OCA\OpenRegister\Db\AuditTrail
