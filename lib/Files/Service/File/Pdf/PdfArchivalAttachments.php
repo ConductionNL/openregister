@@ -75,7 +75,8 @@ final class PdfArchivalAttachments {
 		$specOid      = $this->reader->references(value: $spec)[0] ?? null;
 		[$fileSpec]   = $this->reader->dictionary(doc: $pass->doc, value: $spec);
 		$relationship = (string) $this->reader->name(value: $fileSpec['AFRelationship'] ?? null);
-		if (in_array($relationship, PdfPayloadStripper::PRESERVED_RELATIONSHIPS, true) === false || $this->isAssociated(pass: $pass, specOid: $specOid) === false) {
+		$preserved    = in_array($relationship, PdfPayloadStripper::PRESERVED_RELATIONSHIPS, true);
+		if ($preserved === false || $this->isAssociated(pass: $pass, specOid: $specOid) === false) {
 			return null;
 		}
 
