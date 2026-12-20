@@ -57,6 +57,7 @@ uniform point list (empty when nothing is readable), never an enumeration oracle
 - **WHEN** `queryPoints()` runs
 - **THEN** the read MUST delegate to the OR read path with `_rbac: true`
 - **AND** only objects the caller may read can appear as markers (fail-closed)
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\Service\MapsOverviewServiceTest::testQueryPointsEnforcesRbacForNonAdmin
 
 #### Scenario: Scope keys cannot be spoofed
 - **GIVEN** a caller that supplies `register` / `schema` inside the filter bag

@@ -252,7 +252,8 @@ class NoteServiceLockTest extends TestCase {
 		$this->signIn('sanne');
 		$this->stored['verb'] = 'note-locked';
 		$this->note('sanne');
-
+		$this->versions->expects($this->never())->method('record');
+		$this->comments->expects($this->never())->method('save');
 		$this->expectException(NoteLockedException::class);
 		$this->service->editNote(12, new NoteEdit(message: 'Anders gezegd.', mayManage: true));
 	}

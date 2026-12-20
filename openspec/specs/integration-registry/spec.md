@@ -343,6 +343,7 @@ register descriptor of their own, which have no objects for a leaf to attach to.
 - GIVEN planninq declares a leaf and ships its bundle
 - WHEN a planninq page is rendered
 - THEN nothing MUST be enqueued, because planninq's own bundle already registered it
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Listener\LeafScriptListenerTest::testNeverLoadsAnAppsOwnLeafOnItsOwnPage
 
 #### Scenario: Apps without a register descriptor are left alone
 - GIVEN the Files app ships no OpenRegister register descriptor

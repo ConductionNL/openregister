@@ -288,6 +288,7 @@ request.
 
 - **WHEN** the named app ships no readable bundled manifest
 - **THEN** the response MUST be HTTP 404
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\ManifestControllerTest::testUnknownAppReturnsNotFound
 
 #### Scenario: Warm reload revalidates rather than re-transfers
 
