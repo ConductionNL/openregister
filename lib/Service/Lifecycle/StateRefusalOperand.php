@@ -190,6 +190,17 @@ final class StateRefusalOperand {
 			return self::firstReferenceOf(node: $value);
 		}
 
+		return self::pathOf(value: $value);
+	}//end referenceUnder()
+
+	/**
+	 * The path a `var` or `prop` names: the value itself, or the first element of its list form; null when empty.
+	 *
+	 * @param mixed $value The operand of `var` or `prop`.
+	 *
+	 * @return string|null The path.
+	 */
+	private static function pathOf(mixed $value): ?string {
 		$path = $value;
 		if (is_array($value) === true) {
 			$path = ($value[0] ?? null);
@@ -200,5 +211,5 @@ final class StateRefusalOperand {
 		}
 
 		return $path;
-	}//end referenceUnder()
+	}//end pathOf()
 }//end class
