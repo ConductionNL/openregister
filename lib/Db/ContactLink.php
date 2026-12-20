@@ -26,6 +26,7 @@ use DateTime;
 use JsonSerializable;
 use OCA\OpenRegister\Db\ContactLink\ContactLinkFieldTypes;
 use OCA\OpenRegister\Db\ContactLink\ContactLinkJson;
+use OCA\OpenRegister\Db\ContactLink\ContactLinkSnapshot;
 use OCA\OpenRegister\Kernel\Contracts\ContactLinkInterface;
 use OCP\AppFramework\Db\Entity;
 
@@ -269,6 +270,31 @@ class ContactLink extends Entity implements JsonSerializable, ContactLinkInterfa
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()
+
+	/**
+	 * The snapshot of this link a merge absorbs: where it sat and how it was held.
+	 *
+	 * @return array<string, mixed> The snapshot.
+	 *
+	 * @spec openspec/specs/mdm-merge/spec.md#requirement-parties-merge-through-the-existing-merge-primitive-req-prm-005
+	 */
+	public function snapshot(): array {
+		return (new ContactLinkSnapshot())->of(link: $this);
+	}//end snapshot()
+
+	/**
+	 * Take the fields of an absorbed snapshot back; the caller names the party it is held by.
+	 *
+	 * @param array<string, mixed> $absorbed The absorbed snapshot.
+	 *
+	 * @return self This row, without its contact uid and party uuid.
+	 *
+	 * @spec openspec/specs/mdm-merge/spec.md#requirement-parties-merge-through-the-existing-merge-primitive-req-prm-005
+	 */
+	public function restoreSnapshot(array $absorbed): self {
+		(new ContactLinkSnapshot())->restore(restored: $this, absorbed: $absorbed);
+		return $this;
+	}//end restoreSnapshot()
 
 	/**
 	 * Whether the link names a Nextcloud user rather than a contact.

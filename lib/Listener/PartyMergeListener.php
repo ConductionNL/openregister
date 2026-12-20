@@ -39,7 +39,6 @@ use OCA\OpenRegister\Db\ContactLinkMapperInterface;
 use OCA\OpenRegister\Event\ObjectsMergedEvent;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Listener\Support\ContactLinkSnapshot;
 use OCA\OpenRegister\Listener\Support\PartyCarryOver;
 use OCA\OpenRegister\Service\Party\PartyDefinition;
 use OCA\OpenRegister\Service\Party\PartyServiceInterface;
@@ -206,7 +205,9 @@ class PartyMergeListener implements IEventListener {
 			// is the duplicate the merge exists to remove. Absorb the
 			// losing row into the one that stays, so the reversal can put
 			// it back and the unique key is never violated.
-			$this->absorb(into: $held, memo: (new ContactLinkSnapshot())->absorbedMemo(loser: $link, step: $step));
+			$memo = $step->memo(mode: 'absorbed');
+			$memo['absorbed'] = $link->snapshot();
+			$this->absorb(into: $held, memo: $memo);
 			$this->links->delete($link);
 			return;
 		}
@@ -234,7 +235,7 @@ class PartyMergeListener implements IEventListener {
 	 * Record a losing duplicate on the link that stays; the caller then removes the duplicate.
 	 *
 	 * @param ContactLink          $into The survivor's link on that object and role.
-	 * @param array<string, mixed> $memo The absorbed memo, from {@see ContactLinkSnapshot::absorbedMemo()}.
+	 * @param array<string, mixed> $memo The absorbed memo, from {@see ContactLink::snapshot()} under `absorbed`.
 	 *
 	 * @return void
 	 */
@@ -444,7 +445,7 @@ class PartyMergeListener implements IEventListener {
 	 * @return ContactLink The row to insert.
 	 */
 	private static function restoredLink(array $absorbed, string $fromUuid): ContactLink {
-		$restored = (new ContactLinkSnapshot())->rebuilt(absorbed: $absorbed);
+		$restored = (new ContactLink())->restoreSnapshot(absorbed: $absorbed);
 		$restored->setContactUid(ContactLink::partyUid(partyUuid: $fromUuid));
 		$restored->setPartyUuid($fromUuid);
 

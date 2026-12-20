@@ -10,8 +10,8 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @category Listener
- * @package  OCA\OpenRegister\Listener
+ * @category Db
+ * @package  OCA\OpenRegister\Db
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -24,34 +24,18 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Listener\Support;
+namespace OCA\OpenRegister\Db\ContactLink;
 
 use DateTime;
 use OCA\OpenRegister\Db\ContactLink;
 use Throwable;
 
 /**
- * Takes and restores the snapshot of an absorbed party link.
+ * Takes and restores the snapshot of an absorbed party link; reached through ContactLink.
  *
  * @spec openspec/specs/mdm-merge/spec.md#requirement-parties-merge-through-the-existing-merge-primitive-req-prm-005
  */
 final class ContactLinkSnapshot {
-	/**
-	 * The memo recording an absorbed duplicate, with the full snapshot a reversal needs.
-	 *
-	 * @param ContactLink    $loser The merged-away party's link.
-	 * @param PartyCarryOver $step  The party carried over.
-	 *
-	 * @return array<string, mixed> The memo.
-	 *
-	 * @spec openspec/specs/mdm-merge/spec.md#requirement-parties-merge-through-the-existing-merge-primitive-req-prm-005
-	 */
-	public function absorbedMemo(ContactLink $loser, PartyCarryOver $step): array {
-		$memo = $step->memo(mode: 'absorbed');
-		$memo['absorbed'] = $this->of(link: $loser);
-		return $memo;
-	}//end absorbedMemo()
-
 	/**
 	 * The snapshot of a link a merge absorbs: where it sat and how it was held.
 	 *
@@ -66,25 +50,23 @@ final class ContactLinkSnapshot {
 	}//end of()
 
 	/**
-	 * The absorbed row rebuilt from its snapshot; the caller names the party it is held by.
+	 * Put a snapshot back onto a fresh row; the caller names the party it is held by.
 	 *
+	 * @param ContactLink          $restored The row being rebuilt.
 	 * @param array<string, mixed> $absorbed The absorbed snapshot.
 	 *
-	 * @return ContactLink The row, without its contact uid and party uuid.
+	 * @return void
 	 *
 	 * @spec openspec/specs/mdm-merge/spec.md#requirement-parties-merge-through-the-existing-merge-primitive-req-prm-005
 	 */
-	public function rebuilt(array $absorbed): ContactLink {
-		$restored = new ContactLink();
+	public function restore(ContactLink $restored, array $absorbed): void {
 		$restored->setObjectUuid((string)($absorbed['objectUuid'] ?? ''));
 		$restored->setPartyKind($this->textOrNull(value: ($absorbed['partyKind'] ?? null)));
 		$restored->setRegisterId((int)($absorbed['registerId'] ?? 0));
 		$restored->setSchemaId($this->intOrNull(value: ($absorbed['schemaId'] ?? null)));
 		$restored->setRole($this->textOrNull(value: ($absorbed['role'] ?? null)));
 		$this->restoreDetails(restored: $restored, absorbed: $absorbed);
-
-		return $restored;
-	}//end rebuilt()
+	}//end restore()
 
 	/**
 	 * Where an absorbed link sat: its object, register, schema, role and contact.

@@ -4260,8 +4260,6 @@ deptrac:
         - type: directory
           value: 'lib/Listener/Support/ConsentSaveContext[.]php$'
         - type: directory
-          value: 'lib/Listener/Support/ContactLinkSnapshot[.]php$'
-        - type: directory
           value: 'lib/Listener/Support/GatedWrite[.]php$'
         - type: directory
           value: 'lib/Listener/Support/HeldChange[.]php$'
