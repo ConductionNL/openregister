@@ -280,3 +280,6 @@
 - Goal 4: 2 more private 4-param units to 2-3 onto shillinq#4064 (feature/refactor-shillinq-params-rc7, non-draft, into feature/refactoring): ObligationTaskBridge::writeVtodo (title/dueDate/responsible as one task map) and FinancialDocumentFinder::linked (filters + key as one query map). 5 mutations killed on the related tests; phpcs clean; related suites green (ObligationTaskBridge, Listener, ComplianceDeadline*, LeafProvider, RelationReportEdges, HostObjectFee). Full suite not re-run.
 - Next: InterestAllocationService::line, CbcrFileService::generateAndLink (4 params), CbcrFiguresService::ledgerEntry, ImportPostingPayloads::entry, AccrualBooking::reverse, SelfBilledInvoiceIntake::draftInvoice, BankfeedIntakeService::ingestBatch.
 - Setup: bash ~/st/bin/composer-cloud.sh took ~1 min; vendor/bin/phpunit -c phpunit-unit.xml <files>; phpcs wants lines <=150 chars (a long @param array{...} line fails).
+
+## 2026-12-20T21:25:36Z cb-7 (opus) stream-dedup-1220
+- No duplicates from the workstream merge: test-coverage double @e2e lines are requirement-level tags; refactoring's identical private save() helpers are the pre-existing per-service pattern, not double work; no conflicting PRs.
