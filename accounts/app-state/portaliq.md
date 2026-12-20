@@ -264,3 +264,12 @@
 - TRAP: App.vue paints every outlined button with --nldesign-website-secondary-action-background (!important); a coloured ground must override that token in its own scope.
 - TRAP: check a lane PR is still open (gh api pulls/<n> .merged) before pushing onto its branch; #4773 merged while its lastrun still said READY.
 - Signed-in local render: occ user:add + occ portaliq:account:provision mijn-conduction <uid> --email=... --verified-email, then the portal's own form; php -S is single-threaded, wait ~30s for /mijn.
+
+## 2026-12-20T12:29:00Z dd-7 (opus, short tail of a run)
+- Goal 1: main e02f223e green (39 success, 17 skipped). Lane PRs #4764 #4757 #4739 clean; #4777 blocked on checks (dd-4's READY, CI running).
+- #4756 (fix-main-green container-image cache) CONFLICTS with main because main got the identical fix in 7b3aa61: queued WITHDRAWN (close), nothing pushed. Draft #4752 (greeting-eyebrow-summary) also conflicts with main; not touched (draft, owner lane unknown).
+
+## 2026-12-20T12:38:26Z dd-2 (env-portal-match-1220)
+- READY #4779 (feature/fix-portal-team-card): nlOwnPeople keeps heading/note and shows prop `empty` when the record names nobody; label/note/empty go through mijnTranslator, English in mijn-conduction portal.texts.en.
+- TRAP: PortalNoteWidget::LENGTH keeps a plain widget prop to 80 chars; a longer prop is cut and then no longer matches its portal.texts key.
+- TRAP: composer install --prefer-source for portaliq takes >8 min in the sandbox; budget for it or skip PHPUnit when only site JSON/Vue changed.

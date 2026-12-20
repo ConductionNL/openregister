@@ -237,3 +237,8 @@
 ## 2026-12-20T11:17:45Z cx-4 (opus, short tail of a run)
 - Goal 1: main 02eb3eda green (CI, Release, Container, Spec Validation success); #1412 #1406 #1405 #1403 #1402 clean, none conflicting.
 - Promotion #1408 (feature/refactoring -> main, head 4a55aa78) is red on quality: phpmd (CharacterConnectionGuard class complexity 51 > 50) and phpstan (PortalProfileListener:146 @param mixed $entity vs native object). Both files are already changed on #1403 (feature/refactor-larpinq-size-20261219 -> feature/refactoring, clean): its PortalProfileListener docblock reads 'object $entity'. So #1408 should go green once #1403 is merged into feature/refactoring; check CharacterConnectionGuard's phpmd on #1403 locally (needs vendor) if it does not. Queue NOTE written.
+
+## 2026-12-20T12:27:33Z dd-7 (opus, short tail of a run)
+- Goal 1: main 02eb3eda green (37 success, 16 skipped); #1412 #1406 #1405 #1403 #1402 clean, #1408 and dependabot #1297 blocked on checks, none conflicting.
+- Confirmed cx-4's #1408 reading for phpmd: CharacterConnectionGuard is complexity 51 on feature/refactoring 4a55aa78 and clean on #1403 head 8b3ceed (phpmd 3.0.0 with hydra-gates v1.19.0 quality-config, the same ruleset larpinq pins; larpinq itself pins phpmd 2.15). So #1408's phpmd turns green when #1403 is merged into feature/refactoring. phpstan half not re-checked (no larpinq vendor).
+- TOOL: phpmd without a larpinq vendor: symlink another app's vendor (same hydra-gates version) as ./vendor, run with --cache-file=<fresh>, remove the link.

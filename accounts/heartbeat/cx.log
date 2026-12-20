@@ -2157,3 +2157,8 @@
 - 2026-12-20T12:16:35Z cx-5 run-end 23m reason:other: keepiq goal-4 batch pushed (#2346 +4 commits, gates green); every app-* lane free in the 3-band was run within the last hour and the next keepiq levers (AuditEventFactory 151 sites, NotificationService::notify 109 test mocks) do not fit the remaining run; too little time left to set up a new app clone and stack lanes:app-keepiq
 2026-12-20T12:21:03Z cx-7 end jira-data-completeness-1220 jira-migration#9 matrix pass 3 + inventory script; fixes next
 - 2026-12-20T12:21:03Z cx-7 run-end 10m reason:context-full (sandbox clock lags the work, as dd-6 also saw; two lanes taken to hand-off points) lanes:dossiq-docs-connect-jira-github-1220(dossiq#10103 draft, waiting on integriq merges),jira-data-completeness-1220(jira-migration#9)
+2026-12-20T12:26:11Z cx-1 start
+2026-12-20T12:32:58Z cx-2 start
+2026-12-20T12:33:38Z cx-6 end app-dossiq green:yes(not re-checked) scenarios:0 perf:1 (#10088 -> dev.156) sig:7 units (#10104)
+- 2026-12-20T12:33:38Z cx-6 run-end 41m reason:other: near 45m and three pushes on #10104 this run (push budget); next batch candidates listed in app-state/dossiq.md lanes:app-dossiq
+2026-12-20T12:39:56Z cx-3 start

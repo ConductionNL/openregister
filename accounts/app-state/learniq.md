@@ -255,3 +255,6 @@
 - Do NOT split (checked, class complexity would pass 50): LearniqAgentTools::gradeSubmission (class at 50), FirstTodayService::reviewFor (already 51), PortalContributionProvider::parentContribution (25 methods, TooManyMethods).
 - Next long units (lizard lib -l php -L 30 -w): ParentPortalCollections::conferenceCollections (49, see cx-1 jscpd note), EmployerBookingFacts::derive (7 params), ReportCardComposer::composeForPeriod, ServiceOverrideRegistrar::register, PublicTestScheduleIndex::item, LtiAgsScorePollJob::processMessage/run, BsaProgressFlagHandler::checkTrajectory, KeuzedeelController::choose, LtiToolPlacementController::buildEvent, SubjectChoiceValidator::validate (class 58, skip), TimetableFeedController::feed. Check phpmd per file before splitting.
 - Setup that worked: clone feature branch --depth 50, composer-local route (strip phpstan from json and lock with python), ~7 min to install; full unit suite takes 6.5 min here.
+
+## 2026-12-20T12:29:38Z dd-7 (opus, short tail of a run)
+- Goal 1 only: main 5645880 green (35 success, 16 skipped); all 14 lane PRs into feature/* clean, none conflicting. Goal 4 next per rn-2's list above (setup ~7 min was more than this run had left).
