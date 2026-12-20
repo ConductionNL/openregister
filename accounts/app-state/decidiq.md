@@ -322,3 +322,8 @@
   - TRAP: with a worktree whose vendor/ is a symlink to another checkout, composer's classmap loads the OTHER checkout's lib/, so tests silently run the old code (mutants all "survive"). Fix: a bootstrap that spl_autoload_register(prepend) maps OCA\Decidiq\ (not Tests) to the worktree's lib, then requires tests/bootstrap-unit.php; point a copy of phpunit-unit.xml at it.
   - TRAP: psalm refuses a named argument on a callable (InvalidNamedArgument); call a match-returned first-class callable positionally.
   - Next units (still CCN 8-9, not public-API): ReactionIntakeService::incrementConsultationSubmissionCount, PortalCreateOpenParentGuardListener::evaluate, PublicationPayloadService::build, RankedBallotRules::openingOptions, ImplementationUpdateListener::project, TranscriptionController::attach, DossierDispositionController::respond (same shape as ArchivalDossierController::respond, reuse its split). Public multi-param ones (UrgencyTriggerGuard::refusal, PublicationRepository::markSourcePublished, UrgentRatificationService::appendRatification) need their callers changed too.
+
+## 2026-12-20T12:17:52Z rn-6 (sonnet)
+- Goal 1: main green on f557dff; no conflicting PRs (3121/3107/3105/3104/3103 clean).
+- Goal 4: 2 more units split on decidiq#3105 (ReactionIntakeService::incrementConsultationSubmissionCount into 3, PortalCreateOpenParentGuardListener::evaluate into 3); full tests/Unit 6816 OK, phpcs/psalm clean, both mutation-checked.
+  - Still open from the list: PublicationPayloadService::build, RankedBallotRules::openingOptions, ImplementationUpdateListener::project, TranscriptionController::attach, DossierDispositionController::respond.
