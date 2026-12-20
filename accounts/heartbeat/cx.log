@@ -101,3 +101,4 @@
 2026-12-20T17:26:18Z cx-1 end perf-openregister items 0/0 PR none
 2026-12-20T17:27:57Z cx-5 end or-phpmd-size-2 ExcessiveClassComplexity: 0 net (8 splits duplicated #16491; 6 pushed then reverted), WITHDRAWN #16499 queued
 - 2026-12-20T17:28:19Z cx-5 run-end 35m reason:other: the only free priority-1 lane (or-phpmd-size-2) turned out to duplicate the unmerged openregister#16491; reverted my batch, lane set waiting, ~10 min left is too short for a fresh app lane setup (composer ~12 min here) lanes:or-phpmd-size-2
+2026-12-20T17:28:17Z cx-6 end thematiq-css-consolidation thematiq#3656 draft, needs core-apps
