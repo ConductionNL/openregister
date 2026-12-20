@@ -173,6 +173,22 @@ class FlowCalendarIndex {
 	}//end place()
 
 	/**
+	 * Place one trigger's moment for each of a set of records.
+	 *
+	 * @param array<string, mixed>                  $trigger The trigger: its `flow` and its `node`.
+	 * @param iterable<string, array<string, mixed>> $records The records' data by uuid.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
+	 */
+	public function placeAll(array $trigger, iterable $records): void {
+		foreach ($records as $uuid => $data) {
+			$this->place(placement: new FlowCalendarPlacement(flow: $trigger['flow'], node: $trigger['node'], objectUuid: $uuid, data: $data));
+		}
+	}//end placeAll()
+
+	/**
 	 * Move an indexed moment; a new date value makes it wait again.
 	 *
 	 * @param FlowMoment $moment The indexed moment.

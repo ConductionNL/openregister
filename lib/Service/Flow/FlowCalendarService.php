@@ -231,9 +231,7 @@ class FlowCalendarService {
 		$config = (array)($trigger['node']['config'] ?? []);
 		try {
 			$records = $this->records->recordsOf(register: (string)($config['register'] ?? ''), schema: (string)($config['schema'] ?? ''));
-			foreach ($records as $uuid => $data) {
-				$this->index->place(placement: new FlowCalendarPlacement(flow: $trigger['flow'], node: $trigger['node'], objectUuid: $uuid, data: $data));
-			}
+			$this->index->placeAll(trigger: $trigger, records: $records);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[FlowCalendarService] Could not place the existing records of a newly enabled calendar trigger: ' . $e->getMessage(),
