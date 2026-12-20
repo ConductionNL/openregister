@@ -282,3 +282,8 @@
 - 2026-12-20T21:46:17Z rn-1 addendum: catalog-integration-leaves 4 more exclusions mapped (stackiq#2897, 6 commits); unverifiable 77 -> 73, no-claim 32.
 - 2026-12-20T21:46:17Z rn-1 run-end 13m reason:other: wall clock shows 13m (the sandbox clock ran slowly against my work); stopped after the cheap map-existing-test batches, the rest needs Newman/stack or spec reading lanes:app-stackiq
 - 2026-12-20T21:46:44Z rn-1: #2897 conflicted with another worker's identical mappings (contract-decision-delegation, catalog-integration-leaves); merged base, took theirs for those two files, now clean. TRAP: two lanes mapped the same spec within the hour; run check_exclusion_evidence.py after fetching feature/test-coverage and pick specs not yet touched.
+
+## 2026-12-20T22:48:39Z rn-2 (sonnet)
+- Goal 1: main db3ada50 green. Goal 2: stackiq#2898 (feature/cov-stackiq-rn2-1220 -> feature/test-coverage, non-draft): mcp-tool-surface 184/199 exclusions name McpFragmentTest methods (green, mutation-checked). Unverifiable 73 -> 65 per checker.
+- Next: remaining unverifiable (org-archimate-export, federated-catalog-sync, open-data-publishing) and no_claim ones.
+- TRAP: composer-local route needs a local composer.lock edit; plain 'composer install' with the local json works (phpunit in vendor/bin).

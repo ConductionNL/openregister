@@ -1,1 +1,5 @@
 2026-12-20T21:46:06Z cb-3 start
+2026-12-20T22:46:00Z cb-3 start
+2026-12-20T22:46:27Z cb-3 end perf-learniq LOOKED, no cheap lever
+2026-12-20T22:46:58Z cb-3 end app-buildiq green:yes scenarios:none perf:0 sig:0 units
+- 2026-12-20T22:46:58Z cb-3 run-end 14m reason:other: stopped early by choice after lane checks; perf-learniq had no cheap lever, app-buildiq main green with no conflicts, goal 4 not started lanes:perf-learniq,app-buildiq

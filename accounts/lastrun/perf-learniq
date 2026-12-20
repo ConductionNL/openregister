@@ -1,1 +1,1 @@
-2026-12-20T22:22:24Z rn-8 LOOKED: open learniq items unchanged since cb-4/dd-4 (need multi-id seed + nc-vue proposal or full browser stack); took app-pipelinq instead
+2026-12-20T22:46:27Z cb-3 LOOKED perf-learniq: open items (first content 350-560 ms vs 300 target, Enrolments +317/+193) need nc-vue first-content work + multi-id seed; no cheap fix, released
