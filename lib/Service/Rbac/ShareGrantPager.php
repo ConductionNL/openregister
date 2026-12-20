@@ -142,31 +142,30 @@ final class ShareGrantPager {
 	 */
 	private function readPage(ShareGrantRun $run, int $page): array {
 		try {
-			if ($run->issued === true) {
-				// Only shares this caller initiated: not reshares of their
-				// objects by others, which are those others' grants.
-				return $run->manager->getSharesBy(
-					$run->userId,
-					$run->shareType,
-					null,
-					false,
-					self::PAGE_SIZE,
-					($page * self::PAGE_SIZE)
-				);
-			}
-
-			return $run->manager->getSharedWith(
-				$run->userId,
-				$run->shareType,
-				null,
-				self::PAGE_SIZE,
-				($page * self::PAGE_SIZE)
-			);
+			return $this->fetchPage(run: $run, offset: ($page * self::PAGE_SIZE));
 		} catch (Throwable $e) {
 			$this->warnUnreadableType(run: $run, error: $e);
 			return [];
 		}
 	}//end readPage()
+
+	/**
+	 * Read one page of one share type from the share manager.
+	 *
+	 * @param ShareGrantRun $run    The manager, the caller and the share type.
+	 * @param integer       $offset The first share to read.
+	 *
+	 * @return IShare[] The shares.
+	 */
+	private function fetchPage(ShareGrantRun $run, int $offset): array {
+		if ($run->issued === true) {
+			// Only shares this caller initiated: not reshares of their
+			// objects by others, which are those others' grants.
+			return $run->manager->getSharesBy($run->userId, $run->shareType, null, false, self::PAGE_SIZE, $offset);
+		}
+
+		return $run->manager->getSharedWith($run->userId, $run->shareType, null, self::PAGE_SIZE, $offset);
+	}//end fetchPage()
 
 	/**
 	 * Say that the shares of one type could not be read, so the type is skipped.

@@ -126,19 +126,29 @@ final class FlowParkedStream {
 	 * @return string|null
 	 */
 	private static function liveStreamOn(array $streams, string $nodeId): ?string {
-		$joinPrefix = $nodeId . FlowGraph::PLACE_JOIN;
 		foreach ($streams as $stream) {
 			if ($stream->isTerminal() === true) {
 				continue;
 			}
 
-			$place = (string)$stream->getPlace();
-			if ($place === $nodeId || str_starts_with($place, $joinPrefix) === true) {
+			if (self::standsOn(place: (string)$stream->getPlace(), nodeId: $nodeId) === true) {
 				return (string)$stream->getStreamId();
 			}
 		}
 
 		return null;
 	}//end liveStreamOn()
+
+	/**
+	 * Whether a stream's place is the node or one of its joins.
+	 *
+	 * @param string $place  The stream's place.
+	 * @param string $nodeId The node.
+	 *
+	 * @return bool
+	 */
+	private static function standsOn(string $place, string $nodeId): bool {
+		return $place === $nodeId || str_starts_with($place, $nodeId . FlowGraph::PLACE_JOIN) === true;
+	}//end standsOn()
 
 }//end class

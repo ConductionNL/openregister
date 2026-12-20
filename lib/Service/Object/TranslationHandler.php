@@ -362,11 +362,9 @@ class TranslationHandler implements TranslationHandlerInterface {
 		}
 
 		foreach ($this->presentProperties(objectData: $objectData, properties: $translatableProps) as $propName) {
-			$objectData[$propName] = $this->saveValues->forSave(
+			$objectData[$propName] = $this->saveValues->against(stored: ($stored[$propName] ?? null), readChain: $chain)->forSave(
 				value: $objectData[$propName],
-				target: $target->forProperty(property: (string)$propName),
-				stored: ($stored[$propName] ?? null),
-				readChain: $chain
+				target: $target->forProperty(property: (string)$propName)
 			);
 		}
 

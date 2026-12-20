@@ -6272,6 +6272,7 @@ Notifications/Service/Notification/NotificationChannelTargetValidator.php,,Notif
 Service/Flow/Timer/CalendarDaySums.php,,Service,,,,,Processes
 Service/Audit/AuditValueChange.php,,Service,,,,,Compliance
 Service/Export/ExportRunSweeper.php,,Service,,,,,Configuration
+Service/Export/ExportRunFiles.php,,Service,,,,,Configuration
 Service/Urn/UrnMoveTrail.php,,Service,,,,,Core
 Service/Urn/UrnInstanceSlug.php,,Service,,,,,Core
 Service/Flow/FlowParkedStream.php,,Service,,,,,Processes

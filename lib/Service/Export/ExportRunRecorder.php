@@ -111,7 +111,7 @@ class ExportRunRecorder {
 		private readonly ITimeFactory $time,
 		private readonly LoggerInterface $logger,
 	) {
-		$this->sweeper = new ExportRunSweeper(mapper: $mapper, rootFolder: $rootFolder, logger: $logger);
+		$this->sweeper = new ExportRunSweeper(mapper: $mapper, files: new ExportRunFiles(rootFolder: $rootFolder, logger: $logger));
 	}//end __construct()
 
 	/**

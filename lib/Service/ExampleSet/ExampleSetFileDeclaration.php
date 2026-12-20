@@ -43,18 +43,29 @@ final class ExampleSetFileDeclaration {
 	 */
 	public function tagsOf(array $file): ?array {
 		$tags = ($file['tags'] ?? []);
-		if (is_array($tags) === false || array_is_list($tags) === false) {
+		if (is_array($tags) === false || array_is_list($tags) === false || $this->areNames(tags: $tags) === false) {
 			return null;
-		}
-
-		foreach ($tags as $tag) {
-			if (is_string($tag) === false || trim($tag) === '') {
-				return null;
-			}
 		}
 
 		return array_values(array_unique($tags));
 	}//end tagsOf()
+
+	/**
+	 * Whether every tag is a non-empty string.
+	 *
+	 * @param array<int, mixed> $tags The declared tags.
+	 *
+	 * @return bool
+	 */
+	private function areNames(array $tags): bool {
+		foreach ($tags as $tag) {
+			if (is_string($tag) === false || trim($tag) === '') {
+				return false;
+			}
+		}
+
+		return true;
+	}//end areNames()
 
 	/**
 	 * The real path of a file inside the fragment's folder, or null.

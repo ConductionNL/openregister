@@ -35,6 +35,20 @@ use Psr\Log\LoggerInterface;
 final class TranslationSaveValue {
 
 	/**
+	 * The stored value as a language map, set by against(); null when it is none.
+	 *
+	 * @var array|null
+	 */
+	private ?array $storedMap = null;
+
+	/**
+	 * The reader's language chain, set by against(); empty for a save with a target language.
+	 *
+	 * @var list<string>
+	 */
+	private array $readChain = [];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param LoggerInterface $logger Warns about a language map without the default language.
@@ -45,12 +59,30 @@ final class TranslationSaveValue {
 	}//end __construct()
 
 	/**
+	 * The same normaliser, for a property with this stored value and a reader with this language chain.
+	 *
+	 * @param mixed        $stored    The property's stored value, when the save updates an existing object.
+	 * @param list<string> $readChain The reader's language chain, for a save without a target language.
+	 *
+	 * @return self
+	 *
+	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
+	 */
+	public function against(mixed $stored, array $readChain): self {
+		$copy            = clone $this;
+		$copy->storedMap = $this->storedLanguageMap(stored: $stored);
+		$copy->readChain = $readChain;
+
+		return $copy;
+	}//end against()
+
+	/**
 	 * A language-keyed value after its check, or a simple value wrapped under its language.
 	 *
-	 * @param mixed                 $value     The non-null value.
-	 * @param TranslationSaveTarget $target    The languages and the property.
-	 * @param mixed                 $stored    The property's stored value, when the save updates an existing object.
-	 * @param list<string>          $readChain The reader's language chain, for a save without a target language.
+	 * Checked against the stored value and language chain given to against(), if any.
+	 *
+	 * @param mixed                 $value  The non-null value.
+	 * @param TranslationSaveTarget $target The languages and the property.
 	 *
 	 * @return mixed The value to save.
 	 *
@@ -58,17 +90,16 @@ final class TranslationSaveValue {
 	 *
 	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
 	 */
-	public function forSave(mixed $value, TranslationSaveTarget $target, mixed $stored=null, array $readChain=[]): mixed {
+	public function forSave(mixed $value, TranslationSaveTarget $target): mixed {
 		// A stored map can arrive as its JSON text (a partial update merges the raw
 		// column); wrapping that again nests the map one level per save (#4477).
-		$value     = $this->decodedLanguageMap(value: $value);
-		$storedMap = $this->storedLanguageMap(stored: $stored);
+		$value = $this->decodedLanguageMap(value: $value);
 
 		if ($this->isLanguageKeyedValue(value: $value) === false) {
-			return $this->simpleValueForSave(value: $value, target: $target, storedMap: $storedMap, readChain: $readChain);
+			return $this->simpleValueForSave(value: $value, target: $target);
 		}
 
-		return $this->languageMapForSave(value: $value, target: $target, storedMap: $storedMap);
+		return $this->languageMapForSave(value: $value, target: $target);
 	}//end forSave()
 
 	/**
@@ -90,18 +121,17 @@ final class TranslationSaveValue {
 	/**
 	 * A simple value wrapped under its language, merged into the stored languages.
 	 *
-	 * @param mixed                 $value     The simple value.
-	 * @param TranslationSaveTarget $target    The languages and the property.
-	 * @param array|null            $storedMap The stored language map, when there is one.
-	 * @param list<string>          $readChain The reader's language chain, for a save without a target language.
+	 * @param mixed                 $value  The simple value.
+	 * @param TranslationSaveTarget $target The languages and the property.
 	 *
 	 * @return array The language map to save.
 	 */
-	private function simpleValueForSave(mixed $value, TranslationSaveTarget $target, ?array $storedMap, array $readChain): array {
+	private function simpleValueForSave(mixed $value, TranslationSaveTarget $target): array {
+		$storedMap = $this->storedMap;
 		// The string this reader was shown, written back unchanged with another
 		// field: the stored languages stay as they are (an English reader's
 		// 'Received' is not a new Dutch value).
-		if ($storedMap !== null && $target->hasTarget() === false && $value === $this->readValue(map: $storedMap, chain: $readChain)) {
+		if ($storedMap !== null && $target->hasTarget() === false && $value === $this->readValue(map: $storedMap, chain: $this->readChain)) {
 			return $storedMap;
 		}
 
@@ -112,16 +142,15 @@ final class TranslationSaveValue {
 	/**
 	 * A language map after its check against the stored map and the target language.
 	 *
-	 * @param array                 $value     The language map.
-	 * @param TranslationSaveTarget $target    The languages and the property.
-	 * @param array|null            $storedMap The stored language map, when there is one.
+	 * @param array                 $value  The language map.
+	 * @param TranslationSaveTarget $target The languages and the property.
 	 *
 	 * @return array The language map to save.
 	 *
 	 * @throws TranslationTargetConflictException When the language map meets a target language.
 	 */
-	private function languageMapForSave(array $value, TranslationSaveTarget $target, ?array $storedMap): array {
-		if ($storedMap !== null && self::sameLanguageMap(left: $value, right: $storedMap) === true) {
+	private function languageMapForSave(array $value, TranslationSaveTarget $target): array {
+		if ($this->storedMap !== null && self::sameLanguageMap(left: $value, right: $this->storedMap) === true) {
 			// The stored map, unchanged: a PATCH merges the untouched properties
 			// of the stored object into its body. That is no conflicting intent.
 			return $value;

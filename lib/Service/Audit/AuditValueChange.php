@@ -50,15 +50,15 @@ final class AuditValueChange {
 	/**
 	 * One entry when the values differ, none when they are the same.
 	 *
-	 * @param string $path The dotted path.
-	 * @param mixed  $old  The value before.
-	 * @param mixed  $new  The value after.
+	 * @param string              $path The dotted path.
+	 * @param array{mixed, mixed} $pair The value before and the value after.
 	 *
 	 * @return array<int, array{path: string, old: mixed, new: mixed}>
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/design.md
 	 */
-	public function change(string $path, mixed $old, mixed $new): array {
+	public function change(string $path, array $pair): array {
+		[$old, $new] = $pair;
 		if ($this->same(a: $old, b: $new) === true) {
 			return [];
 		}

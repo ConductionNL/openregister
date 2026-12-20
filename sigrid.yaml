@@ -2763,6 +2763,7 @@ components:
       - ".*/lib/Service/Export/ExportRightService[.]php"
       - ".*/lib/Service/Export/ExportRunContent[.]php"
       - ".*/lib/Service/Export/ExportRunFile[.]php"
+      - ".*/lib/Service/Export/ExportRunFiles[.]php"
       - ".*/lib/Service/Export/ExportRunOrigin[.]php"
       - ".*/lib/Service/Export/ExportRunRecorder[.]php"
       - ".*/lib/Service/Export/ExportRunSweeper[.]php"

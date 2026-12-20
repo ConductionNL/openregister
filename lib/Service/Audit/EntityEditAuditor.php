@@ -207,7 +207,7 @@ final class EntityEditAuditor {
 			return $this->keyedChanges(prefix: (string)$key, old: (array)$before, new: (array)$after);
 		}
 
-		return $this->values->change(path: (string)$key, old: $before, new: $after);
+		return $this->values->change(path: (string)$key, pair: [$before, $after]);
 	}//end fieldChanges()
 
 	/**
@@ -246,7 +246,7 @@ final class EntityEditAuditor {
 			return $this->keyedChanges(prefix: $path, old: $before, new: $after);
 		}
 
-		return $this->values->change(path: $path, old: $before, new: $after);
+		return $this->values->change(path: $path, pair: [$before, $after]);
 	}//end oneProperty()
 
 	/**
@@ -261,7 +261,7 @@ final class EntityEditAuditor {
 	private function keyedChanges(string $prefix, array $old, array $new): array {
 		$changes = [];
 		foreach ($this->keysOf(old: $old, new: $new) as $key) {
-			$changes = array_merge($changes, $this->values->change(path: $prefix . '.' . $key, old: ($old[$key] ?? null), new: ($new[$key] ?? null)));
+			$changes = array_merge($changes, $this->values->change(path: $prefix . '.' . $key, pair: [($old[$key] ?? null), ($new[$key] ?? null)]));
 		}
 
 		return $changes;

@@ -5490,6 +5490,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Export/ExportRunFile[.]php$'
         - type: directory
+          value: 'lib/Service/Export/ExportRunFiles[.]php$'
+        - type: directory
           value: 'lib/Service/Export/ExportRunOrigin[.]php$'
         - type: directory
           value: 'lib/Service/Export/ExportRunRecorder[.]php$'
