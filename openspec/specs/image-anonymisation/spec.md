@@ -138,3 +138,4 @@ For a PDF without stored OCR words, locating the text findings SHALL read the te
 - **GIVEN** a PDF page with text and no image, or with an image that does not cover the page
 - **WHEN** its text-layer words are read
 - **THEN** it gives no words, and its findings are only replaced as text
+- @e2e exclude PDF processing on the server, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\File\PdfScanPageDirectTest::testNoOrSeveralImagesIsNoScan and phpunit:OCA\OpenRegister\Tests\Unit\Service\File\PdfScanPageDirectTest::testAnImageNotCoveringThePageIsNoScan
