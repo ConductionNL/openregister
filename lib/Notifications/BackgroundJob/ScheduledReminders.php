@@ -22,13 +22,11 @@ namespace OCA\OpenRegister\Notifications\BackgroundJob;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\BusinessCalendarInterface;
-use OCA\OpenRegister\Kernel\Contracts\BusinessTimeInterface;
 use OCA\OpenRegister\Notifications\Db\NotificationDedupeKey;
 use OCA\OpenRegister\Notifications\Db\ReminderProgress;
 use OCA\OpenRegister\Notifications\Service\Notification\ReminderDecision;
 use OCA\OpenRegister\Notifications\Service\Notification\ReminderPlan;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterTarget;
-use RuntimeException;
 
 /**
  * Arms, sends, repeats and stops the reminder of one scheduled rule on one object.
@@ -71,7 +69,7 @@ final class ScheduledReminders {
 			return;
 		}
 
-		$plan = new ReminderPlan(reminder: $fire->reminder, time: $this->businessTime());
+		$plan = new ReminderPlan(reminder: $fire->reminder, time: $this->sources->requiredBusinessTime());
 		$key  = new NotificationDedupeKey(schemaId: $fire->schemaId, ruleKey: $fire->name, objectUuid: $uuid);
 		$data = (array)($object->getObject());
 
@@ -175,21 +173,6 @@ final class ScheduledReminders {
 			return null;
 		}
 
-		return $this->businessTime()->calendarFor(organisation: $object->getOrganisation());
+		return $this->sources->requiredBusinessTime()->calendarFor(organisation: $object->getOrganisation());
 	}//end calendar()
-
-	/**
-	 * The business-time calculator the plan counts its offsets with.
-	 *
-	 * @return BusinessTimeInterface The calculator and its working calendars.
-	 *
-	 * @throws \RuntimeException When no business time is wired.
-	 */
-	private function businessTime(): BusinessTimeInterface {
-		if ($this->sources->businessTime === null) {
-			throw new RuntimeException('it counts its offsets and no business-time calculator is available');
-		}
-
-		return $this->sources->businessTime;
-	}//end businessTime()
 }//end class
