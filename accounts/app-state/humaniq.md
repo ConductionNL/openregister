@@ -322,3 +322,9 @@
 
 ## 2026-12-20T19:36:00Z cc-1 (sonnet, short)
 - Unblock check: all 9 open feature PRs (#1619,#1621,#1622,#1624,#1626,#1628-#1631) mergeable=clean, none conflicting. Promotion #1627 (draft) is red on Hydra Gates gate-46 (dangling @spec anchors) and Quality Report; the anchor fix is already open as #1629 and waits on merge. Main: only the Release signing-secret red (not code). No new code this run; everything waits on the merge round.
+
+## 2026-12-20T21:45:09Z cc-2 (sonnet, short stint)
+- Unblock: #1622 reported dirty but is mergeable=clean on recheck; #1634 clean. Main 971b9ffa green except central Release.
+- Goal 2: PR #1635 (feature/cov-humaniq-cc2-1220 -> feature/test-coverage, non-draft): absence-deadlines-and-signals 'A relapse is not a new episode' linked to FrequentAbsenceListenerTest::testARelapseIsNotANewEpisode, mutation-checked. Gate missing @e2e now 441.
+- Mined, not quickly linkable: abp-aansluiting 'flag is never auto-derived', absence-rate 'dossier renders resumption record once', approvals-inbox 'manager clears the weeks requests'.
+- Setup: bash ~/st/bin/composer-cloud.sh /home/user/humaniq works; phpunit -c phpunit.xml (no phpunit-unit.xml here); gate: python3 -I ~/.github/hydra-gates/scripts/lib/check_e2e_coverage.py <repo>. Session needs add_repo for each app repo (only openregister/.github are in scope at start).

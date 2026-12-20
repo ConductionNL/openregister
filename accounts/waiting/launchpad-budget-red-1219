@@ -1,1 +1,1 @@
-2026-12-20T21:12:57Z waits on: nextcloud-vue release containing #3632 (merged 21:12Z) and launchpad's nc-vue bump, then a launchpad main ci.yml dispatch to re-measure the Workspace (rn-8)
+2026-12-20T21:37:20Z waits on dispatch 50683206121 (launchpad#4563, nc-vue 2.313.0-dev.2): read the Workspace budget; if green mark READY, if red move calendar/activity/people off the load path
