@@ -2158,3 +2158,4 @@
 2026-12-20T12:21:03Z cx-7 end jira-data-completeness-1220 jira-migration#9 matrix pass 3 + inventory script; fixes next
 - 2026-12-20T12:21:03Z cx-7 run-end 10m reason:context-full (sandbox clock lags the work, as dd-6 also saw; two lanes taken to hand-off points) lanes:dossiq-docs-connect-jira-github-1220(dossiq#10103 draft, waiting on integriq merges),jira-data-completeness-1220(jira-migration#9)
 2026-12-20T12:26:11Z cx-1 start
+2026-12-20T12:32:58Z cx-2 start
