@@ -801,6 +801,7 @@ Open Register SHALL offer a translation provider that uses Nextcloud's Task Proc
 - **GIVEN** AI translation is not enabled
 - **WHEN** an administrator calls `POST /api/translations/object/{uuid}/bulk-translate` with `from` `nl` and `to` `en`
 - **THEN** the identity provider answers and no Task Processing task is created
+- @e2e exclude behaviour with no screen of its own, asserted by the unit tests; asserted by phpunit:Service\Translation\TranslationProviderResolverTest::testWithTheDefaultsTheIdentityProviderIsBoundAndNothingIsBuilt and Service\BulkTranslationServiceGlossaryTest::testThePlainIdentityProviderStillFillsSlotsAsMachineTranslated
 
 #### Scenario: an encrypted field stays home
 
@@ -808,6 +809,7 @@ Open Register SHALL offer a translation provider that uses Nextcloud's Task Proc
 - **WHEN** an administrator translates a person record
 - **THEN** `toelichting` is listed under `skipped` with reason `encrypted-at-rest`
 - **AND** no Task Processing task contains its text
+- @e2e exclude behaviour with no screen of its own, asserted by the unit tests; asserted by phpunit:Service\BulkTranslationServiceGlossaryTest::testAnEncryptedPropertyIsNeverSentAndTheRegisterIsPassedOn
 
 ### Requirement: A shared glossary and style guide steer the translation
 
@@ -835,6 +837,7 @@ After each translation the provider SHALL check that every applied term's requir
 - **WHEN** an administrator translates the record
 - **THEN** the `en` slot is stored with status `draft`
 - **AND** the dialog lists `omschrijving` as drafted with "check: omgevingsvergunning"
+- @e2e exclude behaviour with no screen of its own, asserted by the unit tests; asserted by phpunit:Service\BulkTranslationServiceGlossaryTest::testAMissedGlossaryTermIsStoredAsADraftAndNamed
 
 ### Requirement: An administrator translates a record from its page
 
