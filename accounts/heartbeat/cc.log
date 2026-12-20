@@ -1907,3 +1907,5 @@
 2026-12-20T15:09:56Z cc-6 start
 2026-12-20T15:10:23Z cc-6 idle app-openregister leased by rn-5; perf-openregister waiting on openregister#16496 (open, unmerged); or-n1 no new issues since 18 Dec; every other free lane needs a repo outside session scope (openregister, .github only)
 - 2026-12-20T15:10:23Z cc-6 run-end 3m reason:other: no lane free within session GitHub scope lanes:none
+2026-12-20T15:15:00Z cc-2 end app-shillinq green:yes scenarios:n/a perf:0 sig:4 units
+- 2026-12-20T15:15:00Z cc-2 run-end 34m reason:other: state-branch fetch hung for ~8 min (huge pack) and the remaining budget was too short for another batch lanes:app-shillinq
