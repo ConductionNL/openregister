@@ -111,6 +111,7 @@ use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetTasks
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetUserPreferences
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetValues
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetReferences
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetVouchedAccounts
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetWatchers
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetWorkRowKinds

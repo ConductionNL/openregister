@@ -50,6 +50,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetProofPlace
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetStore
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetValues
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetReferences
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetWrittenValue
  * @uses \OCA\OpenRegister\Service\WriteCause
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetPlannedTargets

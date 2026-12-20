@@ -105,6 +105,13 @@ class ExampleSetValues {
 	];
 
 	/**
+	 * Reads what an earlier object or file of the fragment holds.
+	 *
+	 * @var ExampleSetReferences
+	 */
+	private readonly ExampleSetReferences $references;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ExampleSetFragmentRows $rows   The rows a fragment's engine parts are quoted from.
@@ -116,6 +123,7 @@ class ExampleSetValues {
 		private readonly ExampleSetFragmentRows $rows=new ExampleSetFragmentRows(),
 		private readonly ExampleSetMoment $moment=new ExampleSetMoment(),
 	) {
+		$this->references = new ExampleSetReferences();
 	}//end __construct()
 
 	/**
@@ -373,11 +381,11 @@ class ExampleSetValues {
 	private function valueOf(string $placeholder, array $context): mixed {
 		$parts = $this->partsOf(placeholder: $placeholder);
 		if (isset(self::PATH_KINDS[$parts['kind']]) === true) {
-			return $this->pathIn(entries: $this->entries(context: $context, key: self::PATH_KINDS[$parts['kind']]), reference: $parts['rest']);
+			return $this->references->pathIn(entries: $this->entries(context: $context, key: self::PATH_KINDS[$parts['kind']]), reference: $parts['rest']);
 		}
 
 		if (isset(self::NAMED_KINDS[$parts['kind']]) === true) {
-			return $this->present(value: ($context[self::NAMED_KINDS[$parts['kind']]][$parts['rest']] ?? null));
+			return $this->references->present(value: ($context[self::NAMED_KINDS[$parts['kind']]][$parts['rest']] ?? null));
 		}
 
 		return $this->otherValue(parts: $parts, context: $context);
@@ -413,8 +421,8 @@ class ExampleSetValues {
 	 */
 	private function otherValue(array $parts, array $context): mixed {
 		return match ($parts['kind']) {
-			'object' => $this->objectField(objects: $this->entries(context: $context, key: 'objects'), reference: $parts['rest']),
-			'file'   => $this->fileId(files: $this->entries(context: $context, key: 'files'), reference: $parts['rest']),
+			'object' => $this->references->objectField(objects: $this->entries(context: $context, key: 'objects'), reference: $parts['rest']),
+			'file'   => $this->references->fileId(files: $this->entries(context: $context, key: 'files'), reference: $parts['rest']),
 			'date', 'datetime' => $this->moment->dayOrMoment(parts: $parts, today: ($context['today'] ?? null)),
 			'month'  => $this->moment->month(rest: $parts['rest'], today: ($context['today'] ?? null)),
 			'runtime' => $this->runtimeTemplate(expression: $parts['rest'], context: $context),
@@ -452,104 +460,4 @@ class ExampleSetValues {
 	private function entries(array $context, string $key): array {
 		return (array) ($context[$key] ?? []);
 	}//end entries()
-
-	/**
-	 * The id of one file an object declared earlier in the fragment carries.
-	 *
-	 * @param array<string, array<int, int>> $files     File ids by object key, in declared order.
-	 * @param string                         $reference `key.n`, n counted from 0.
-	 *
-	 * @return int|null The file id, or null when there is no such file.
-	 *
-	 * @spec openspec/specs/example-sets/spec.md#requirement-an-object-of-a-set-may-carry-files-from-its-fragment-req-exs-013
-	 */
-	private function fileId(array $files, string $reference): ?int {
-		[$key, $index] = array_pad(explode('.', $reference, 2), 2, '');
-		if (ctype_digit($index) === false) {
-			return null;
-		}
-
-		$id = ($files[$key][(int) $index] ?? 0);
-		if (is_int($id) === false || $id <= 0) {
-			return null;
-		}
-
-		return $id;
-	}//end fileId()
-
-	/**
-	 * A field of an object declared earlier in the fragment.
-	 *
-	 * @param array<string, array<string, mixed>> $objects   Rows by key.
-	 * @param string                              $reference `key.path`.
-	 *
-	 * @return mixed
-	 */
-	private function objectField(array $objects, string $reference): mixed {
-		$found = $this->pathIn(entries: $objects, reference: $reference);
-		if ($found !== null) {
-			return $found;
-		}
-
-		[$key] = explode('.', $reference, 2);
-		if (($objects[$key][self::PLANNED] ?? false) === true && str_contains($reference, '.') === true) {
-			return 'example-set-stand-in:'.$reference;
-		}
-
-		return null;
-	}//end objectField()
-
-	/**
-	 * The value at `key.path` in a map of entries, or null.
-	 *
-	 * @param array<string, mixed> $entries   Entries by key.
-	 * @param string               $reference `key.path`, the path dot-separated.
-	 *
-	 * @return mixed
-	 */
-	private function pathIn(array $entries, string $reference): mixed {
-		$parts = explode('.', $reference);
-		if (count($parts) < 2) {
-			return null;
-		}
-
-		return $this->present(value: $this->dig(here: $entries, parts: $parts));
-	}//end pathIn()
-
-	/**
-	 * The value at a path of keys, or null when a key on the way is missing.
-	 *
-	 * @param mixed              $here  Where the path starts.
-	 * @param array<int, string> $parts The keys, outermost first.
-	 *
-	 * @return mixed
-	 */
-	private function dig(mixed $here, array $parts): mixed {
-		foreach ($parts as $part) {
-			if (is_array($here) === false || array_key_exists($part, $here) === false) {
-				return null;
-			}
-
-			$here = $here[$part];
-		}
-
-		return $here;
-	}//end dig()
-
-
-	/**
-	 * A found value, or null when it is nothing.
-	 *
-	 * @param mixed $value The found value.
-	 *
-	 * @return mixed
-	 */
-	private function present(mixed $value): mixed {
-		if ($value === null || $value === '' || $value === []) {
-			return null;
-		}
-
-		return $value;
-	}//end present()
-
 }//end class

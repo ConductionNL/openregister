@@ -46,6 +46,7 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentCheck;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRow
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRowInstall
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetValues
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetReferences
  * @uses \OCA\OpenRegister\Service\ExampleSet\FilledRow
  * @uses \OCA\OpenRegister\Service\ExampleSet\FragmentDeclarations
  * @uses \OCA\OpenRegister\Service\ExampleSet\FragmentPart
