@@ -1986,3 +1986,6 @@
 2026-12-20T18:57:24Z cc-7 end app-thematiq green:yes scenarios:none (blocked on 9 open cov PRs) perf:0 sig:11 units (thematiq#3658)
 - 2026-12-20T18:57:24Z cc-7 run-end 40m reason:other: goal-4 batch pushed at ~40m, remaining time too short for another app setup lanes:app-thematiq
 2026-12-20T19:05:17Z cc-3 end app-stackiq green:yes scenarios:covered 0 new, 8 exclusions evidenced (103->94 unverifiable) perf:0 sig:0
+2026-12-20T19:23:49Z cc-8 start
+2026-12-20T19:34:54Z cc-8 end cov-dossiq-a-m scenarios:3431->3420
+- 2026-12-20T19:34:54Z cc-8 run-end 44m reason:other: 45-minute mark reached after one PR lanes:cov-dossiq-a-m

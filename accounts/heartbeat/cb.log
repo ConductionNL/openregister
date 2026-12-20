@@ -1815,10 +1815,10 @@
 2026-12-16T13:20:55Z cb-8 start
 2026-12-16T13:20:55Z cb-8 budget-stop 0/99
 2026-12-20T19:06:42Z cb-6 start
-<<<<<<< HEAD
 2026-12-20T19:13:55Z cb-6 end app-decidiq composer auth blocked, nothing changed
 - 2026-12-20T19:13:55Z cb-6 run-end 15m reason:error composer cannot authenticate to github.com on account cb, no PHP verification possible lanes:app-decidiq
-=======
 2026-12-20T19:14:12Z cb-7 start
->>>>>>> 2ba8413efd1fefaeece8812b6ca3c82fd27c3a04
 2026-12-20T19:20:45Z cb-8 start
+2026-12-20T19:31:57Z cb-1 start
+2026-12-20T19:32:30Z cb-1 end none composer auth missing on account cb (COMPOSER_AUTH unset, same as cb-6), no PHP lane can be verified; no lane taken
+- 2026-12-20T19:32:30Z cb-1 run-end 5m reason:error composer cannot authenticate to github.com on account cb (COMPOSER_AUTH unset), all app lanes need PHP verification lanes:none
