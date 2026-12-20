@@ -445,16 +445,19 @@ The system MUST integrate with Nextcloud's global search bar via `IFilteringProv
 - **WHEN** NC's search framework invokes `ObjectsProvider.search()`
 - **THEN** it MUST call `ObjectService.searchObjectsPaginated()` with `_search: 'overlast'`
 - **AND** return `SearchResult` with `SearchResultEntry` items containing object name, summary, and URL
+- @e2e exclude asserted on the provider the Nextcloud search bar calls; asserted by phpunit:Search\ObjectsProviderTest::testATermFromTheSearchBarComesBackAsEntries
 
 #### Scenario: Deep-linked search results
 - **GIVEN** a consuming app (e.g., opencatalogi) has registered a deep link pattern via `DeepLinkRegistryService`
 - **WHEN** a search result is returned for an object in that app's register/schema
 - **THEN** the `SearchResultEntry` URL MUST point to the consuming app's detail page, not the raw OpenRegister URL
+- @e2e exclude asserted on the provider the Nextcloud search bar calls; asserted by phpunit:Search\ObjectsProviderTest::testAClaimedHitLinksToTheConsumingAppsPage
 
 #### Scenario: Pagination via ISearchQuery
 - **GIVEN** NC passes `ISearchQuery` with `cursor` and `limit` parameters
 - **WHEN** `ObjectsProvider.search()` processes the query
 - **THEN** it MUST translate NC's cursor-based pagination to OpenRegister's offset-based pagination
+- @e2e exclude cursor translation with no screen of its own; asserted by phpunit:Search\ObjectsProviderTest::testSecondPageUsesCursorOffset
 
 ### Requirement: Search across registers (global search)
 The system MUST support searching across ALL registers and schemas when no register/schema context is provided. Global text search MUST scan all dynamic tables. Global ID search MUST look up objects by UUID across all magic tables.

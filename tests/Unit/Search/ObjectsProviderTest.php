@@ -681,6 +681,7 @@ class ObjectsProviderTest extends TestCase {
 
 	/**
 	 * @spec openspec/specs/unified-search-provider/spec.md#scenario-requesting-the-next-page-continues-without-duplicates
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-pagination-via-isearchquery
 	 */
 	public function testSecondPageUsesCursorOffset(): void {
 		$user = $this->createMock(IUser::class);
@@ -1500,4 +1501,63 @@ class ObjectsProviderTest extends TestCase {
 
 		$this->assertSame([[[1, 2, 3], true, true], [[1, 2, 3], true, true], [[1, 2, 3], true, true]], $asked);
 	}
+	/**
+	 * The search bar's term reaches the object search as `_search`, and each hit
+	 * comes back as an entry with the object's name, a subline around the term and a URL.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-objects-appear-in-nc-global-search
+	 *
+	 * @return void
+	 */
+	public function testATermFromTheSearchBarComesBackAsEntries(): void {
+		$user = $this->createMock(IUser::class);
+		$query = $this->mockQuery(['term' => 'overlast']);
+
+		$this->objectService->expects($this->once())
+			->method('searchObjectsPaginated')
+			->with($this->callback(static fn (array $q): bool => $q['_search'] === 'overlast'), $this->isTrue(), $this->isTrue())
+			->willReturn(
+				[
+					'results' => [['title' => 'Overlast Kerkstraat', 'summary' => 'Geluidsoverlast na middernacht', '@self' => ['id' => 'm1', 'register' => 1, 'schema' => 2]]],
+					'total' => 1,
+				]
+			);
+		$this->deepLinkRegistry->method('resolveUrl')->willReturn(null);
+		$this->deepLinkRegistry->method('resolveIcon')->willReturn(null);
+		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn(null);
+		$this->urlGenerator->method('linkToRoute')->willReturn('/apps/openregister/objects/m1');
+
+		$entries = $this->provider->search($user, $query)->jsonSerialize()['entries'];
+
+		$this->assertCount(1, $entries);
+		$entry = $entries[0]->jsonSerialize();
+		$this->assertSame('Overlast Kerkstraat', $entry['title']);
+		$this->assertStringContainsString('Overlast', $entry['subline'], 'the subline quotes the text around the term');
+		$this->assertSame('/apps/openregister/objects/m1', $entry['resourceUrl']);
+	}//end testATermFromTheSearchBarComesBackAsEntries()
+
+	/**
+	 * A hit in a register and schema a consuming app claimed links to that app's page, not OpenRegister's.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-deep-linked-search-results
+	 *
+	 * @return void
+	 */
+	public function testAClaimedHitLinksToTheConsumingAppsPage(): void {
+		$user = $this->createMock(IUser::class);
+		$query = $this->mockQuery([]);
+
+		$this->objectService->method('searchObjectsPaginated')->willReturn(
+			['results' => [['title' => 'Publicatie', '@self' => ['id' => 'p1', 'register' => 1, 'schema' => 2]]], 'total' => 1]
+		);
+		$this->deepLinkRegistry->method('resolveUrl')->willReturn('/apps/opencatalogi/#/publications/p1');
+		$this->deepLinkRegistry->method('resolveIcon')->willReturn('icon-opencatalogi');
+		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn('OpenCatalogi');
+		$this->urlGenerator->method('linkToRoute')->willReturn('/apps/openregister/objects/p1');
+
+		$entry = $this->provider->search($user, $query)->jsonSerialize()['entries'][0]->jsonSerialize();
+
+		$this->assertStringContainsString('/apps/opencatalogi/#/publications/p1', $entry['resourceUrl']);
+		$this->assertStringNotContainsString('/apps/openregister/', $entry['resourceUrl']);
+	}//end testAClaimedHitLinksToTheConsumingAppsPage()
 }
