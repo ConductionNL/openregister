@@ -1965,3 +1965,4 @@
 2026-12-20T06:35:16Z cx-8 end perf-hermiq items 0/1 PR 2483 (measured live, awaits merge)
 2026-12-20T06:36:04Z cx-8 end app-planninq green:yes scenarios:- perf:0 sig:0 (short check, waits on merges)
 2026-12-20T06:40:09Z cx-3 start
+2026-12-20T06:41:47Z cx-3 end coordinator 5 decisions, measure request, health unchanged
