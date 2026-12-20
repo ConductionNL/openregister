@@ -67,6 +67,7 @@ apps.
 - **GIVEN** two apps registering a leaf under the same id
 - **WHEN** the catalogue is built
 - **THEN** the first registration is kept and the second is ignored with a logged warning
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Integration\LeafRegistryTest::testDuplicateIdFirstWins
 
 #### Scenario: Namespaced ids do not collide
 

@@ -728,17 +728,24 @@ class LeafRegistryTest extends TestCase {
 	}//end testRenderOnlyLeafNeedsNoProvider()
 
 	/**
-	 * Duplicate id: first registration wins (ADR-013).
+	 * Duplicate id: first registration wins and the second is logged (ADR-013).
+	 *
+	 * @spec openspec/specs/leaf-discovery-parity/spec.md#scenario-the-second-registration-of-an-id-is-ignored
 	 *
 	 * @return void
 	 */
 	public function testDuplicateIdFirstWins(): void {
-		$registry = $this->makeRegistry([
-			function (RegisterLeafProvidersEvent $event) {
-				$event->registerLeaf(new LeafDescriptor(identity: new LeafIdentity(id: 'dupe', label: 'First', icon: 'Cube'), kinds: [LeafDescriptor::KIND_RENDER_SURFACE]));
-				$event->registerLeaf(new LeafDescriptor(identity: new LeafIdentity(id: 'dupe', label: 'Second', icon: 'Cube'), kinds: [LeafDescriptor::KIND_RENDER_SURFACE]));
-			},
-		]);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with($this->stringContains('duplicate leaf id "dupe"'));
+		$registry = $this->makeRegistry(
+			[
+				function (RegisterLeafProvidersEvent $event) {
+					$event->registerLeaf(new LeafDescriptor(identity: new LeafIdentity(id: 'dupe', label: 'First', icon: 'Cube'), kinds: [LeafDescriptor::KIND_RENDER_SURFACE]));
+					$event->registerLeaf(new LeafDescriptor(identity: new LeafIdentity(id: 'dupe', label: 'Second', icon: 'Cube'), kinds: [LeafDescriptor::KIND_RENDER_SURFACE]));
+				},
+			],
+			logger: $logger
+		);
 
 		$descriptors = $registry->getDescriptors();
 		$this->assertCount(1, $descriptors);

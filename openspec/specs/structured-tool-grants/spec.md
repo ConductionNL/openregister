@@ -121,6 +121,7 @@ because regrouping by app reorders the grants and `baseToolIds()` promises order
 - **WHEN** the agent's grants are resolved
 - **THEN** both tools resolve exactly as before the structured shape existed
 - **AND** the stored value is not rewritten as a side effect of reading it
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Capability\ToolGrantSetTest::testLegacyStringListLoadsUnchanged
 
 #### Scenario: a structured map with a numeric key is not mistaken for a list
 

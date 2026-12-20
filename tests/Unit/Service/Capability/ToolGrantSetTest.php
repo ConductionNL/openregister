@@ -36,6 +36,8 @@ class ToolGrantSetTest extends TestCase {
 	/**
 	 * A legacy `string[]` still loads and still means the same thing.
 	 *
+	 * @spec openspec/specs/structured-tool-grants/spec.md#scenario-a-legacy-list-is-honoured-unchanged
+	 *
 	 * @return void
 	 */
 	public function testLegacyStringListLoadsUnchanged(): void {
@@ -47,6 +49,11 @@ class ToolGrantSetTest extends TestCase {
 			$set->toGrantStrings(),
 			'a stored legacy list must resolve to exactly the grants it always did'
 		);
+
+		// The spec's own list, a derived and a hand-written id, read without being rewritten.
+		$stored = ['openregister.contact.read', 'hermiq.listFiles'];
+		$this->assertSame($stored, ToolGrantSet::fromStored($stored)->toGrantStrings());
+		$this->assertSame(['openregister.contact.read', 'hermiq.listFiles'], $stored);
 	}//end testLegacyStringListLoadsUnchanged()
 
 	/**
