@@ -193,6 +193,7 @@ The schedule sweep MUST catch the refusal PER FLOW, so one unrunnable flow does 
 - **WHEN** the sweep runs
 - **THEN** the first MUST be skipped with its refusal recorded on the flow
 - **AND** the second MUST still fire
+- @e2e exclude a background sweep with no screen of its own; asserted by phpunit:Service\Flow\FlowScheduleRefusalsGoldenTest::testADeadEndFlowIsSkippedAndReported (the dead-ended flow is skipped and reported, the flows after it fire) and Service\Flow\FlowDeadEndVerdictTest::testDeadEndsMarkTheFlowInError (the refusal is stored on the flow as status error naming the nodes)
 
 ### Requirement: A flow MUST record its last run @e2e exclude persistence contract — covered by unit tests and Newman
 
@@ -1400,6 +1401,7 @@ undergoes that event.
 - **GIVEN** the same flow, saved but disabled
 - **WHEN** a user creates a `melding` record
 - **THEN** no run is queued for the flow
+- @e2e exclude trigger dispatch with no screen of its own (no run appears, so there is nothing to see); asserted by phpunit:Service\Flow\FlowLocatorTest::testADisabledFlowIsNotDispatchedByATrigger, with Service\Flow\FlowLocatorTest::testADispatchableFlowIsReturned as its positive control
 
 ### Requirement: The dispatcher establishes and unconditionally clears the run context around every step @e2e exclude engine-internal execution context; asserted by dispatcher unit tests including the leak-direction test
 
