@@ -726,6 +726,7 @@ can force by varying a filter past the aggregation cache.
 - **GIVEN** `occ config:app:set openregister aggregationFallbackRowCap --value=50000 --type=integer`
 - **WHEN** a fallback read runs over 30 000 objects
 - **THEN** it SHALL read all 30 000 and SHALL NOT mark the answer `truncated`
+- @e2e exclude covered by tests/Unit/Service/Aggregation/AggregationJoinAndCompositeGroupByTest.php::testARaisedCapReadsPastTheDefaultWithoutTruncating (phpunit)
 
 #### Scenario: no setting
 - **WHEN** the setting is absent or below 1
