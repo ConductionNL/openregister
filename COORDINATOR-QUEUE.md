@@ -25542,3 +25542,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T01:26Z or-mod-builder B2 HALTED (13 Dec halt, no WORKER= in routine trig_01XrjavuqJTedHLX5hFAWkqF; nothing unpushed, no leases held; pausing routine) [skip ci]
 - 2026-12-20T01:26Z or-mod-lander HALTED (wave5 LANDER halt, no WORKER=; nothing unpushed, no leases held, nothing landed; routine trig_01Jk3WbwmWHssk3s7iYFwdxb still fires hourly, pause it) [skip ci]
 - 2026-12-20T01:27Z or-unit-U08 size-other: HALTED (no WORKER=, per UNIT-LANE.md halt of 13 Dec; no work in flight, no leases held) [skip ci]
+- 2026-12-20T01:27:53Z or-mod-lander HALTED (wave5 LANDER halt, no WORKER= in routine trig_0128MFyaDSB8Wqoy5NS964Tv 'cloud modularity lander R2 :27'; nothing unpushed, no leases held, nothing landed; pre-pool routine still fires hourly, pause it on its account) [skip ci]
