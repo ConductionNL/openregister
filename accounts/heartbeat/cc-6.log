@@ -9,3 +9,5 @@
 2026-12-20T22:42:43Z cc-6 end app-dossiq green:yes(perf-budget flake in packages) scenarios:- perf:0 sig:3 units (#10136)
 - 2026-12-20T22:42:43Z cc-6 run-end 36m reason:other: one lane done, 25 of 36 min spent on composer install; stopped to leave state saved lanes:app-dossiq
 2026-12-20T23:10:04Z cc-6 start
+2026-12-20T23:26:03Z cc-6 end app-dossiq green:yes(perf-budget flake open) scenarios:- perf:0 sig:~15 units (#10140)
+- 2026-12-20T23:26:03Z cc-6 run-end 17m reason:other: composer sandbox install took 10m and the split candidates left are blocked by phpmd ECC bounds / catch allowlist, stopping early to avoid risky splits lanes:app-dossiq
