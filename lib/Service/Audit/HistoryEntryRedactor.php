@@ -34,7 +34,6 @@ namespace OCA\OpenRegister\Service\Audit;
 
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectRenderingInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RevealInterface;
@@ -43,6 +42,13 @@ use OCA\OpenRegister\Kernel\Contracts\Core\RevealInterface;
  * Removes from history entries what one reader may not see on the object.
  */
 class HistoryEntryRedactor {
+
+	/**
+	 * Removes write-only values nested in a change set's before and after sides.
+	 *
+	 * @var WriteOnlyChangeStripper
+	 */
+	private readonly WriteOnlyChangeStripper $writeOnlyChanges;
 
 	/**
 	 * Constructor.
@@ -54,6 +60,7 @@ class HistoryEntryRedactor {
 		private readonly PropertyAccessInterface $properties,
 		private readonly RevealInterface $reveal,
 	) {
+		$this->writeOnlyChanges = new WriteOnlyChangeStripper(properties: $properties);
 	}//end __construct()
 
 	/**
@@ -187,7 +194,7 @@ class HistoryEntryRedactor {
 
 		$changed = $this->reveal->maskChanges(schema: $run->schema, changed: $changed);
 
-		$changed = $this->stripNestedWriteOnly(changed: $changed, schema: $run->schema);
+		$changed = $this->writeOnlyChanges->strip(changed: $changed, schema: $run->schema);
 
 		if (is_array($changed['cascadeContext'] ?? null) === true) {
 			$changed['cascadeContext'] = $this->filterCascade(cascade: $changed['cascadeContext'], hidden: $run->hidden);
@@ -243,92 +250,6 @@ class HistoryEntryRedactor {
 
 		return $cascade;
 	}//end filterCascade()
-
-	/**
-	 * Strip declared nested write-only paths from the old and new values.
-	 *
-	 * The before and after values are rebuilt as two object bodies and handed
-	 * to `stripWriteOnlyProperties()`, the same strip the render path applies
-	 * to the object body, so a secret nested in an untyped property is removed
-	 * from its history by the rule that removes it from the object.
-	 *
-	 * @param array  $changed The change set.
-	 * @param Schema $schema  The object's schema.
-	 *
-	 * @return array The change set without nested write-only values.
-	 */
-	private function stripNestedWriteOnly(array $changed, Schema $schema): array {
-		$sides = $this->changeSides(changed: $changed);
-		if ($sides['old'] === []) {
-			return $changed;
-		}
-
-		$stripped = [
-			'old' => $this->properties->stripWriteOnlyProperties(schema: $schema, object: $sides['old']),
-			'new' => $this->properties->stripWriteOnlyProperties(schema: $schema, object: $sides['new']),
-		];
-
-		return $this->withStrippedSides(changed: $changed, stripped: $stripped);
-	}//end stripNestedWriteOnly()
-
-	/**
-	 * The before and after values of a row's property changes, as two objects.
-	 *
-	 * @param array<string, mixed> $changed The row's changed map.
-	 *
-	 * @return array{old: array<string, mixed>, new: array<string, mixed>} The before and after sides.
-	 */
-	private function changeSides(array $changed): array {
-		$sides = ['old' => [], 'new' => []];
-		foreach ($changed as $key => $value) {
-			if ($this->isPropertyChange(key: (string)$key, value: $value) === true) {
-				$sides['old'][$key] = $value['old'];
-				$sides['new'][$key] = $value['new'];
-			}
-		}
-
-		return $sides;
-	}//end changeSides()
-
-	/**
-	 * Rewrite a row's property changes from their stripped sides; a change stripped from both sides is dropped.
-	 *
-	 * @param array<string, mixed>                                         $changed  The row's changed map.
-	 * @param array{old: array<string, mixed>, new: array<string, mixed>} $stripped The sides with write-only properties removed.
-	 *
-	 * @return array<string, mixed> The changed map.
-	 */
-	private function withStrippedSides(array $changed, array $stripped): array {
-		foreach (array_keys($changed) as $key) {
-			if ($this->isPropertyChange(key: (string)$key, value: $changed[$key]) === false) {
-				continue;
-			}
-
-			if (array_key_exists($key, $stripped['old']) === false && array_key_exists($key, $stripped['new']) === false) {
-				unset($changed[$key]);
-				continue;
-			}
-
-			$changed[$key] = ['old' => ($stripped['old'][$key] ?? null), 'new' => ($stripped['new'][$key] ?? null)];
-		}
-
-		return $changed;
-	}//end withStrippedSides()
-
-	/**
-	 * Whether a change-set entry is a property's old and new value.
-	 *
-	 * @param string $key   The change-set key.
-	 * @param mixed  $value The change-set value.
-	 *
-	 * @return bool True for a `{old, new}` pair on a property.
-	 */
-	private function isPropertyChange(string $key, mixed $value): bool {
-		return str_starts_with($key, '@') === false
-			&& is_array($value) === true
-			&& array_key_exists('old', $value) === true
-			&& array_key_exists('new', $value) === true;
-	}//end isPropertyChange()
 
 	/**
 	 * Withhold the `@self` copies of withheld properties.

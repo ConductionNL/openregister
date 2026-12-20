@@ -3056,6 +3056,7 @@ components:
       - ".*/lib/Service/Audit/EntityEditAuditor[.]php"
       - ".*/lib/Service/Audit/HistoryEntryRedactor[.]php"
       - ".*/lib/Service/Audit/HistoryRedactionRun[.]php"
+      - ".*/lib/Service/Audit/WriteOnlyChangeStripper[.]php"
       - ".*/lib/Service/Audit/ObjectHistoryForReaders[.]php"
       - ".*/lib/Service/Audit/ObjectHistoryForReadersInterface[.]php"
       - ".*/lib/Service/Audit/ObjectHistoryServices[.]php"
