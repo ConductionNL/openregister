@@ -40,3 +40,5 @@
 2026-12-20T05:47:44Z rn-3 lease app-dossiq
 2026-12-20T05:47:52Z rn-3 lost-lease app-dossiq
 2026-12-20T05:47:57Z rn-3 lease app-decidiq
+2026-12-20T06:00:21Z rn-3 end app-decidiq green:yes scenarios:0 perf:0 sig:conflict-resolved(#3105)
+- 2026-12-20T06:00:21Z rn-3 run-end 36m reason:context-full-ish: sandbox stack heavy, finished decidiq#3105 unblock lanes:app-decidiq
