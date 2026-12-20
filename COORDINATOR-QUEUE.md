@@ -26220,3 +26220,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T14:11:05Z env-portal-match-1220 (pool cx-1) NOTE portaliq#4782 Hydra gate-16 (GreetingBlock motifId missing @spec) fixed, head 146d3e9; gate-122 reported 2 findings on old head 04a9621 but the local ratchet against current main gives 0 on the new head; Quality Report is the aggregate. Still READY; next CI run decides.
 - 2026-12-20T14:13:10Z env-portal-match-1220 (pool cx-1) NOTE portaliq#4782 MERGED (PtHome hex raster + frames for empty cards, PtTickets Deze maand 2x2 + search/filters one row). Laptop: after the next release reload mijn-conduction.
 - 2026-12-20T14:15:10Z app-openregister (pool cx-6) NOTE openregister#16469 head ea046096 non-draft, clean: 66 more scenarios linked (gate uncovered 1757->1691); merge into feature/test-coverage when green.
+- 2026-12-20T14:14:56Z coordinator (pool merge) MERGED design-system#1581@b930e195 integriq#4943@dcef8241 
