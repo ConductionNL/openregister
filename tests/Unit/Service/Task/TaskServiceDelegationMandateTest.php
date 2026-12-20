@@ -161,6 +161,8 @@ class TaskServiceDelegationMandateTest extends TestCase {
 			$this->fail('The delegation went through.');
 		} catch (TaskMandateRefusedException $refused) {
 			$this->assertSame('decide', $refused->getVerb());
+			$this->assertStringContainsString('decide', $refused->getMessage(), 'the refusal names the mandate');
+			$this->assertStringContainsString('bram', $refused->getMessage(), 'and the colleague who lacks it');
 		}
 
 		$this->assertSame('anna', $this->task->getAssignee());

@@ -321,6 +321,7 @@ about it is derived from a run.
 - **THEN** all three tasks MUST become `terminated` with a reason naming the
   run
 - **AND** neither assignee's inbox MUST list them as actionable
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test (terminated and terminal, so no inbox lists them as actionable); asserted by phpunit:Service\Task\TaskServiceTest::testTerminateForRunTerminatesOpenTasksWithTheReason
 
 #### Scenario: A standalone task survives everything
 
@@ -899,6 +900,7 @@ audit entry, the verb and the rule that granted it.
 - **WHEN** Anna calls `POST /api/flow-tasks/{uuid}/delegate` with `delegate: "bram"` and a mandate sentence
 - **THEN** the response is 422 and its message names `decide` and `bram`
 - **AND** the task is still assigned to Anna and its audit has no `delegate` entry
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test (TaskController maps the refusal to 422); asserted by phpunit:Service\Task\TaskServiceDelegationMandateTest::testARefusedDelegationChangesNothing
 
 #### Scenario: delegation to a mandated colleague records the evidence
 
