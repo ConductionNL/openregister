@@ -6291,3 +6291,4 @@ Service/Quality/QualityAuditDefinition.php,,Service,,,,,Compliance
 Service/ManifestCalculations.php,,Service,,,,,Configuration
 Service/ContactMatchFormatter.php,,Service,,,,,Processes
 Mcp/Service/Chat/AgentViewResultFilter.php,,Mcp,,,,,Integrations
+Service/Configuration/ConfigurationExportHeader.php,,Service,,,,,Configuration

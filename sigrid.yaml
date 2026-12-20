@@ -2653,6 +2653,7 @@ components:
       - ".*/lib/Service/Configuration/AttributionFormatter[.]php"
       - ".*/lib/Service/Configuration/CacheHandler[.]php"
       - ".*/lib/Service/Configuration/ConfigurationComponentSections[.]php"
+      - ".*/lib/Service/Configuration/ConfigurationExportHeader[.]php"
       - ".*/lib/Service/Configuration/ConfigurationExportRun[.]php"
       - ".*/lib/Service/Configuration/ConfigurationFileImport[.]php"
       - ".*/lib/Service/Configuration/ConfigurationGitHosts[.]php"
