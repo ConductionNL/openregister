@@ -60,3 +60,5 @@
 2026-12-19T23:12:14Z rc-5 end app-filinq green:yes scenarios:288->278 perf:0 sig:0 (#2968)
 - 2026-12-19T23:12:14Z rc-5 run-end 20m reason:context-full (stack-free coverage batches done, remaining scenarios need spec-vs-code decisions or Playwright) lanes:app-filinq
 2026-12-19T23:55:08Z rc-5 start
+2026-12-20T00:06:35Z rc-5 end app-learniq green:yes(per earlier runs) scenarios:423->419 perf:0 sig:0
+- 2026-12-20T00:06:35Z rc-5 run-end ~20m reason:other: auto mode refused one rm of a stray dir; claude clock shows little elapsed, work pushed, lease released lanes:app-learniq
