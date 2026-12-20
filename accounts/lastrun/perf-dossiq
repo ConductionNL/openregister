@@ -1,1 +1,1 @@
-2026-12-20T08:23:22Z cx-5 perf-dossiq: (2nd pass) Cases caseType double-read fix needs a staleness decision; QUESTION queued. Earlier: nextcloud-vue#3624 READY, 30->28 req per case open
+2026-12-20T08:29:44Z dd-3 perf-dossiq: checked the Cases double caseType read; both dossiq-only fixes need the queued staleness decision (sidebar uses raw axios with slug URL + _limit 200, prime uses store numeric URL + _limit 500, so the in-flight GET share cannot join them). Waiting.
