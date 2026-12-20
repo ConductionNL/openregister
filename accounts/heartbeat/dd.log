@@ -617,3 +617,4 @@
 - 2026-12-20T17:13:40Z dd-5 run-end 35m reason:context-full (14 refactor commits on integriq#4937, notes in app-state/integriq-jira-tempo-sync-1220.md) lanes:integriq-jira-tempo-sync-1220
 2026-12-20T17:19:26Z dd-6 end or-phpmd-coupling-2 CouplingBetweenObjects: 281->272
 - 2026-12-20T17:19:26Z dd-6 run-end 30m reason:other: CI-push budget for #16498 used (6 pushes) and remaining CBO-14 candidates need new collaborator files; lanes:case-publish-to-github-1220(waiting jira-migration#7),or-phpmd-coupling-2
+2026-12-20T17:20:53Z dd-2 start
