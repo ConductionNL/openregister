@@ -547,6 +547,7 @@ and returns HTTP 500 with an `error` field on failure.
 #### Scenario: Retrieve version info
 - **WHEN** `getVersionInfo` is called
 - **THEN** it MUST return the version payload from `SettingsService::getVersionInfoOnly()`
+- @e2e exclude an HTTP route with no screen of its own; asserted by phpunit:Controller\SettingsControllerGapTest::testGetVersionInfo (200 with exactly the SettingsService::getVersionInfoOnly() payload)
 
 ### Requirement: Connection Keep-Alive Heartbeat Endpoint
 The system SHALL expose a lightweight heartbeat endpoint that keeps HTTP connections

@@ -194,6 +194,7 @@ provides `getOrganisationSettings`/`updateOrganisationSettings` (delegating to
 #### Scenario: Read multitenancy settings
 - **WHEN** `getMultitenancySettings` is called
 - **THEN** it MUST return the multitenancy settings from `SettingsService::getMultitenancySettingsOnly()`
+- @e2e exclude an HTTP route with no screen of its own; asserted by phpunit:Controller\Settings\ConfigurationSettingsControllerTest::testGetSettingsSuccess with data set "multitenancy" (200 with exactly what SettingsService::getMultitenancySettingsOnly() returned)
 
 #### Scenario: Update organisation settings
 - **GIVEN** an admin posts updated organisation defaults

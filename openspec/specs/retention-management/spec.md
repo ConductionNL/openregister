@@ -349,6 +349,7 @@ them.
 #### Scenario: Read retention settings
 - **WHEN** `getRetentionSettings` is called
 - **THEN** it MUST return the retention settings from `SettingsService::getRetentionSettingsOnly()`
+- @e2e exclude an HTTP route with no screen of its own; asserted by phpunit:Controller\Settings\ConfigurationSettingsControllerTest::testGetSettingsSuccess with data set "retention" (200 with exactly what SettingsService::getRetentionSettingsOnly() returned)
 
 #### Scenario: Update retention settings
 - **GIVEN** an admin posts updated retention values
