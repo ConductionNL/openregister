@@ -275,3 +275,8 @@
 - shillinq#4072 (feature/cov-shillinq-a-m-1220-dd3 -> feature/test-coverage, non-draft): 19 a-m scenarios linked to existing PHPUnit tests (a-m uncovered 1706 -> 1687). Full PHPUnit (phpunit-unit.xml) 15719 OK.
 - Method: rank the uncovered scenarios against test method names (word overlap, prefer test files whose @spec names the spec), read the Then next to the asserts, and skip scenarios that open cov PRs already annotate. Shillinq gave a high hit rate: many bookkeeping-* tests are named after their scenario. More remain at scores 0.4-0.6 in the bookkeeping-* specs.
 - Composer: `bash ~/st/bin/composer-cloud.sh <checkout>` took ~1 min.
+
+## 2026-12-20T20:4xZ rc-1 (sonnet)
+- Goal 4: 2 more private 4-param units to 2-3 onto shillinq#4064 (feature/refactor-shillinq-params-rc7, non-draft, into feature/refactoring): ObligationTaskBridge::writeVtodo (title/dueDate/responsible as one task map) and FinancialDocumentFinder::linked (filters + key as one query map). 5 mutations killed on the related tests; phpcs clean; related suites green (ObligationTaskBridge, Listener, ComplianceDeadline*, LeafProvider, RelationReportEdges, HostObjectFee). Full suite not re-run.
+- Next: InterestAllocationService::line, CbcrFileService::generateAndLink (4 params), CbcrFiguresService::ledgerEntry, ImportPostingPayloads::entry, AccrualBooking::reverse, SelfBilledInvoiceIntake::draftInvoice, BankfeedIntakeService::ingestBatch.
+- Setup: bash ~/st/bin/composer-cloud.sh took ~1 min; vendor/bin/phpunit -c phpunit-unit.xml <files>; phpcs wants lines <=150 chars (a long @param array{...} line fails).
