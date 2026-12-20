@@ -659,3 +659,6 @@
 2026-12-20T18:43:59Z dd-8 end integriq-jira-tempo-sync-1220 #4937 gate-122 71->0, head 3c1a4ea (draft)
 - 2026-12-20T18:44:09Z dd-8 run-end 44m reason:context-full (integriq#4937 gate-122 ratchet 71->0 pushed, head 3c1a4ea, draft; remaining items need a live stack) lanes:integriq-jira-tempo-sync-1220
 2026-12-20T18:48:46Z dd-6 start
+2026-12-20T18:56:14Z dd-7 start
+2026-12-20T18:57:25Z dd-2 end app-integriq green:yes scenarios:vitest 96.83->~97.1% lines perf:0 sig:0 (+fix #4949)
+- 2026-12-20T18:57:25Z dd-2 run-end 36m reason:other: two lanes worked (dossiq docs shots pushed, A5 waits on integriq#4937; app-integriq batch pushed), stopping at ~36m to leave the lease and notes clean lanes:dossiq-docs-connect-jira-github-1220,app-integriq
