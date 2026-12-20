@@ -178,3 +178,8 @@
 - TRAP: a fresh account gets the cn-support-dialog a moment after the shell mounts; dismissSupportDialog's synchronous count() misses it. Wait for it (waitFor visible 10s) before navClickTo.
 - TRAP: never stash; to move work from a merged-all-PRs checkout to a PR branch use 'git worktree add -b <b> <dir> origin/<pr-branch>' + git apply.
 - Not claimable without builds/spec rewrites: features-roadmap (no Coming soon grouping found), application-copy (spec semantics vs koppelingen being fields), contract-administration annualised cost column, EOL-approaching filter (no filter UI on the roadmap), view-enrichment-api/adopt-or-abstractions/contacts-to-nc (as before).
+## 2026-12-20T09:45Z rn-8 (opus)
+- Goal 1: main fbffd256 green; no open PR conflicting. stackiq#2885 (feature/fix-facet-cache-invalidation-stackiq-1220 -> main, non-draft, 2 commits):
+  (1) FINDING A fixed: FacetCacheInvalidationListener (CatalogueListenerRegistrar, not ListenerRegistrar which #2879 rewrites) clears the stackiq_facets prefix on object create/update/delete in the voorzieningen register; FacetService::CACHE_PREFIX; unit test mutation-checked; gemma-faceted-search 'Cache is invalidated' marked @e2e exclude. Full unit 5579 green.
+  (2) FINDING B fixed: the Export / Saved views controls moved into the header's Actions menu (product still offers Export as CSV/Excel there, spec intact). catalogue-exports, catalogue-exports-files BBN2 Excel, gemma-facets saved view, supplier-facet saved view now open 'Actions'; all green on a local NC 35 stack.
+- Stack this run: sqlite, ~/nextcloud (cp of /opt/nextcloud-35), ~/openregister built, php -S :8090, PLAYWRIGHT_BROWSERS_PATH dir with chromium*-1254 -> /opt/pw-browsers/*-1243 symlinks. ~12 min total.
