@@ -15,6 +15,7 @@ Each detection backend (pattern, Presidio, OpenAnonymiser internal and external,
 - **GIVEN** the regex backend with `NlPatternSet`
 - **WHEN** an administrator reads backend-state
 - **THEN** the regex backend carries `patternSetVersion` equal to `NlPatternSet::VERSION` and `changedAt` equal to `NlPatternSet::CHANGED_AT`
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\RedactionPolicy\PolicyLayersTest::testThePatternSetIsReportedAsTheBaseLayerWithItsVersion
 
 #### Scenario: an external backend that hides its model says unknown
 <!-- @e2e exclude Needs an external backend double; covered by PHPUnit AnonymisationBackendServiceVersionTest::testAnUnexposedModelIsReportedAsUnknown. -->

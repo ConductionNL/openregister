@@ -25,6 +25,7 @@ enter.
 - **GIVEN** a schema whose authorization grants the `public` group `read`
 - **WHEN** a caller with no Nextcloud session reads its objects
 - **THEN** the rows are served
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Object\PermissionHandlerRbacTest::testAnonymousAccessFollowsThePublicGrantForEveryVerb
 
 #### Scenario: an anonymous read of a schema NOT granting `public`
 
@@ -35,6 +36,7 @@ enter.
 Both scenarios are required together. A change that served nothing to anybody
 would satisfy the second alone, and that failure is indistinguishable from a
 working access control until someone visits the site.
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Object\PermissionHandlerRbacTest::testAnonymousAccessFollowsThePublicGrantForEveryVerb
 
 #### Scenario: an anonymous write is fail-closed unless explicitly granted
 
