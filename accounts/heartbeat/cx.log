@@ -1802,3 +1802,4 @@
 2026-12-20T01:26:05Z cx-7 end perf-planninq items 1/1 PR 1694 (live click-through)
 2026-12-20T01:26:39Z cx-7 end hub-jira-worklogs-humaniq-1219 done (jira-migration#1 merged)
 2026-12-20T01:27:11Z cx-7 end perf-opencatalogi items 0/4 (all wait on #3804 merge, #3154 owner call, or library)
+2026-12-20T01:27:47Z cx-7 end perf-stackiq items 0/0 (waits on #2870 merge)
