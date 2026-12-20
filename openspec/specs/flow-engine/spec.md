@@ -2421,12 +2421,14 @@ only to the hosts listed in `egress`.
 - **GIVEN** the same flow with `timeoutMs: 1000` and a source that loops forever
 - **WHEN** the flow runs
 - **THEN** the step fails with a timeout after about one second and the edge's `onError` policy decides what happens next
+- @e2e exclude covered by exapps/flow-code-runner/test/run.test.js 'stops code that runs too long' and 'stops an awaited promise that never settles at the timeout' (node --test; the runner ends the isolate at timeoutMs and answers the step as failed)
 
 #### Scenario: code cannot reach an undeclared host
 
 - **GIVEN** a code step with an empty `egress` list whose source calls `fetch("https://example.org")`
 - **WHEN** the flow runs
 - **THEN** the step fails with a message that network access is not declared, and no request leaves the runner
+- @e2e exclude covered by exapps/flow-code-runner/test/run.test.js 'refuses a fetch to a host the step does not declare' (node --test) and exapps/flow-code-runner/test/egress.test.js 'refuses a host outside the egress, comparing in lower case' (node --test)
 
 ### Requirement: Without the runner the code step is hidden and refused
 
