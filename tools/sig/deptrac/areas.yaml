@@ -4868,6 +4868,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Lifecycle/StateDeclarationScope[.]php$'
         - type: directory
+          value: 'lib/Service/Lifecycle/StateFieldBlockValidator[.]php$'
+        - type: directory
           value: 'lib/Service/Lifecycle/StateFieldRuleResolver[.]php$'
         - type: directory
           value: 'lib/Service/Lifecycle/StateFieldRuleResolverInterface[.]php$'
