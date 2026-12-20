@@ -441,7 +441,7 @@ remaining-work-cov	2	app-lanes/prompts/remaining-work.md	LANE=remaining-work-cov
 # replaced by app-* lanes (Ruben 19 Dec) cov-map-planninq	5	app-lanes/prompts/cov-map.md	LANE=cov-map-planninq REPO=planninq	opus
 remaining-work-perf-claims	2	app-lanes/prompts/remaining-work.md	LANE=remaining-work-perf-claims PART=perf NOTE="Follow-up from accounts/remaining-work/perf.md: pair each open TAKEN claim line with its later closing line (same lane, later time, closes the TAKEN line) and tick it with (closed by <line time>, 19 Dec). Update perf.md and perf.json with the new open count."	opus
 or-notify-exclude-actor	5	app-lanes/prompts/or-notify-exclude-actor.md	LANE=or-notify-exclude-actor	any
-app-openregister	3	app-lanes/prompts/app-owner.md	LANE=app-openregister REPO=openregister	any
+app-openregister	1	app-lanes/prompts/app-owner.md	LANE=app-openregister REPO=openregister	any
 app-opencatalogi	3	app-lanes/prompts/app-owner.md	LANE=app-opencatalogi REPO=opencatalogi	any
 app-integriq	3	app-lanes/prompts/app-owner.md	LANE=app-integriq REPO=integriq	any
 app-filinq	3	app-lanes/prompts/app-owner.md	LANE=app-filinq REPO=filinq	any
@@ -449,7 +449,7 @@ app-thematiq	3	app-lanes/prompts/app-owner.md	LANE=app-thematiq REPO=thematiq	an
 app-launchpad	3	app-lanes/prompts/app-owner.md	LANE=app-launchpad REPO=launchpad	any
 app-stackiq	3	app-lanes/prompts/app-owner.md	LANE=app-stackiq REPO=stackiq	any
 app-larpinq	3	app-lanes/prompts/app-owner.md	LANE=app-larpinq REPO=larpinq	any
-app-dossiq	3	app-lanes/prompts/app-owner.md	LANE=app-dossiq REPO=dossiq	any
+app-dossiq	1	app-lanes/prompts/app-owner.md	LANE=app-dossiq REPO=dossiq	any
 app-pipelinq	3	app-lanes/prompts/app-owner.md	LANE=app-pipelinq REPO=pipelinq	any
 app-shillinq	3	app-lanes/prompts/app-owner.md	LANE=app-shillinq REPO=shillinq	any
 app-learniq	3	app-lanes/prompts/app-owner.md	LANE=app-learniq REPO=learniq	any
@@ -473,25 +473,26 @@ hub-jira-worklogs-humaniq-1219	1	app-lanes/prompts/hub-jira-worklogs-humaniq-121
 hub-pipelinq-conduction-crm-1219	1	app-lanes/prompts/hub-pipelinq-conduction-crm-1219.md	LANE=hub-pipelinq-conduction-crm-1219 REPO=pipelinq	opus
 hub-github-dossiq-twoway-sync-1219	1	app-lanes/prompts/hub-github-dossiq-twoway-sync-1219.md	LANE=hub-github-dossiq-twoway-sync-1219 REPO=integriq	opus
 hub-eboekhouden-connector-1219	1	app-lanes/prompts/hub-eboekhouden-connector-1219.md	LANE=hub-eboekhouden-connector-1219 REPO=integriq	opus
-perf-dossiq	3	app-lanes/prompts/perf-items.md	LANE=perf-dossiq REPO=dossiq	any
-perf-nextcloud-vue	3	app-lanes/prompts/perf-items.md	LANE=perf-nextcloud-vue REPO=nextcloud-vue	any
-perf-openregister	3	app-lanes/prompts/perf-items.md	LANE=perf-openregister REPO=openregister	any
-perf-launchpad	3	app-lanes/prompts/perf-items.md	LANE=perf-launchpad REPO=launchpad	any
-perf-pipelinq	3	app-lanes/prompts/perf-items.md	LANE=perf-pipelinq REPO=pipelinq	any
-perf-opencatalogi	3	app-lanes/prompts/perf-items.md	LANE=perf-opencatalogi REPO=opencatalogi	any
-perf-portaliq	3	app-lanes/prompts/perf-items.md	LANE=perf-portaliq REPO=portaliq	any
-perf-learniq	3	app-lanes/prompts/perf-items.md	LANE=perf-learniq REPO=learniq	any
-perf-thematiq	3	app-lanes/prompts/perf-items.md	LANE=perf-thematiq REPO=thematiq	any
-perf-filinq	3	app-lanes/prompts/perf-items.md	LANE=perf-filinq REPO=filinq	any
-perf-larpinq	3	app-lanes/prompts/perf-items.md	LANE=perf-larpinq REPO=larpinq	any
-perf-buildiq	3	app-lanes/prompts/perf-items.md	LANE=perf-buildiq REPO=buildiq	any
-perf-decidiq	3	app-lanes/prompts/perf-items.md	LANE=perf-decidiq REPO=decidiq	any
-perf-hermiq	3	app-lanes/prompts/perf-items.md	LANE=perf-hermiq REPO=hermiq	any
-perf-integriq	3	app-lanes/prompts/perf-items.md	LANE=perf-integriq REPO=integriq	any
-perf-planninq	3	app-lanes/prompts/perf-items.md	LANE=perf-planninq REPO=planninq	any
-perf-shillinq	3	app-lanes/prompts/perf-items.md	LANE=perf-shillinq REPO=shillinq	any
-perf-stackiq	3	app-lanes/prompts/perf-items.md	LANE=perf-stackiq REPO=stackiq	any
-perf-versioniq	3	app-lanes/prompts/perf-items.md	LANE=perf-versioniq REPO=versioniq	any
+perf-dossiq	2	app-lanes/prompts/perf-items.md	LANE=perf-dossiq REPO=dossiq	any
+perf-nextcloud-vue	2	app-lanes/prompts/perf-items.md	LANE=perf-nextcloud-vue REPO=nextcloud-vue	any
+perf-openregister	2	app-lanes/prompts/perf-items.md	LANE=perf-openregister REPO=openregister	any
+perf-launchpad	2	app-lanes/prompts/perf-items.md	LANE=perf-launchpad REPO=launchpad	any
+perf-pipelinq	2	app-lanes/prompts/perf-items.md	LANE=perf-pipelinq REPO=pipelinq	any
+perf-opencatalogi	2	app-lanes/prompts/perf-items.md	LANE=perf-opencatalogi REPO=opencatalogi	any
+perf-portaliq	2	app-lanes/prompts/perf-items.md	LANE=perf-portaliq REPO=portaliq	any
+perf-learniq	2	app-lanes/prompts/perf-items.md	LANE=perf-learniq REPO=learniq	any
+perf-thematiq	2	app-lanes/prompts/perf-items.md	LANE=perf-thematiq REPO=thematiq	any
+perf-filinq	2	app-lanes/prompts/perf-items.md	LANE=perf-filinq REPO=filinq	any
+perf-larpinq	2	app-lanes/prompts/perf-items.md	LANE=perf-larpinq REPO=larpinq	any
+perf-buildiq	2	app-lanes/prompts/perf-items.md	LANE=perf-buildiq REPO=buildiq	any
+perf-decidiq	2	app-lanes/prompts/perf-items.md	LANE=perf-decidiq REPO=decidiq	any
+perf-hermiq	2	app-lanes/prompts/perf-items.md	LANE=perf-hermiq REPO=hermiq	any
+perf-integriq	2	app-lanes/prompts/perf-items.md	LANE=perf-integriq REPO=integriq	any
+perf-planninq	2	app-lanes/prompts/perf-items.md	LANE=perf-planninq REPO=planninq	any
+perf-shillinq	2	app-lanes/prompts/perf-items.md	LANE=perf-shillinq REPO=shillinq	any
+perf-stackiq	2	app-lanes/prompts/perf-items.md	LANE=perf-stackiq REPO=stackiq	any
+perf-versioniq	2	app-lanes/prompts/perf-items.md	LANE=perf-versioniq REPO=versioniq	any
 container-cache-ignore-error-1219	3	app-lanes/prompts/container-cache-ignore-error-1219.md	LANE=container-cache-ignore-error-1219	any
 or-audit-writeonly-1220	10	app-lanes/prompts/or-audit-writeonly-1220.md	LANE=or-audit-writeonly-1220 REPO=openregister	opus
 fix-larpinq-spec-gaps-1220	10	app-lanes/prompts/fix-larpinq-spec-gaps-1220.md	LANE=fix-larpinq-spec-gaps-1220 REPO=larpinq	any
+launchpad-live-errors-1220	1	app-lanes/prompts/launchpad-live-errors-1220.md	LANE=launchpad-live-errors-1220	any
