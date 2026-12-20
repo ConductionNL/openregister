@@ -82,3 +82,5 @@
 2026-12-20T18:15:59Z rn-7 start
 2026-12-20T18:24:36Z rn-7 end thematiq-new-menu-1220 READY pipelinq#5434
 2026-12-20T18:25:20Z rn-7 end perf-nextcloud-vue items 0/4 PR none (lever b already done, noted)
+2026-12-20T18:53:05Z rn-7 end app-shillinq green:yes scenarios:none perf:0 sig:18 units (#4064)
+- 2026-12-20T18:53:05Z rn-7 run-end 37m reason:other: 4 pushes on shillinq#4064 this run (push budget per PR), and the ~5 min left is too short to set up another app lane (composer install alone ~4 min) lanes:thematiq-new-menu-1220,perf-nextcloud-vue,app-shillinq

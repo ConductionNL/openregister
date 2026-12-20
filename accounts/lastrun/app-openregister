@@ -1,1 +1,1 @@
-2026-12-20T17:43:26Z dd-2 app-openregister: #16469 head 530f0abf, gate uncovered 1565->1500 (65 scenarios, 1 new test, 6 mutation checks); main red = phpmd only (other lanes)
+2026-12-20T18:57:44Z rn-3 app-openregister: #16469 head dad933ee, 5 scenarios linked (1 new test, mutation-checked)

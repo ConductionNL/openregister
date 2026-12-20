@@ -1976,6 +1976,12 @@
 2026-12-20T18:26:25Z cc-8 end refactor-floor-versioniq floor PASS 4.96>=4.94, done
 2026-12-20T18:26:51Z cc-8 end refactor-floor-buildiq floor PASS, done
 2026-12-20T18:27:43Z cc-8 end refactor-floor-launchpad floor+gate123 PASS, done
+2026-12-20T18:44:06Z cc-8 end or-audit-writeonly-1220 steps 1,2,4(partial) built, draft openregister#16505; step 3+5 next
 2026-12-20T18:34:46Z cc-1 start
 2026-12-20T18:35:52Z cc-1 end app-dossiq green:budget-variance only scenarios:none perf:0 sig:0
 - 2026-12-20T18:35:52Z cc-1 run-end 14m reason:other: only app-dossiq free at priority 1; goals 2-4 blocked by ~35 unmerged open PRs, no safe new work lanes:app-dossiq
+2026-12-20T18:48:21Z cc-8 end or-audit-writeonly-1220 steps 1-4 on draft openregister#16505; step 5 left
+- 2026-12-20T18:48:21Z cc-8 run-end 24m reason:context-full (session context heavy after the openregister audit change; step 5 needs a fresh stack run) lanes:perf-larpinq,perf-nextcloud-vue(recheck),app-versioniq,refactor-floor-versioniq,refactor-floor-buildiq,refactor-floor-launchpad,or-audit-writeonly-1220
+2026-12-20T18:48:46Z cc-3 start
+2026-12-20T18:57:24Z cc-7 end app-thematiq green:yes scenarios:none (blocked on 9 open cov PRs) perf:0 sig:11 units (thematiq#3658)
+- 2026-12-20T18:57:24Z cc-7 run-end 40m reason:other: goal-4 batch pushed at ~40m, remaining time too short for another app setup lanes:app-thematiq

@@ -523,3 +523,15 @@ tasks-order-by-due-1220	1	app-lanes/prompts/tasks-order-by-due-1220.md	LANE=task
 or-phpmd-coupling-2	1	app-lanes/prompts/or-phpmd.md	LANE=or-phpmd-coupling-2 RULES=CouplingBetweenObjects	any
 or-phpmd-size-2	1	app-lanes/prompts/or-phpmd.md	LANE=or-phpmd-size-2 RULES=ExcessiveClassComplexity,TooManyMethods,TooManyPublicMethods	any
 thematiq-search-focus-1220	1	app-lanes/prompts/thematiq-search-focus-1220.md	LANE=thematiq-search-focus-1220 REPO=thematiq	opus
+cov-dossiq-a-m	3	app-lanes/prompts/cov-split.md	LANE=cov-dossiq-a-m REPO=dossiq RANGE=a-m	any
+cov-dossiq-n-z	3	app-lanes/prompts/cov-split.md	LANE=cov-dossiq-n-z REPO=dossiq RANGE=n-z	any
+cov-pipelinq-a-m	3	app-lanes/prompts/cov-split.md	LANE=cov-pipelinq-a-m REPO=pipelinq RANGE=a-m	any
+cov-pipelinq-n-z	3	app-lanes/prompts/cov-split.md	LANE=cov-pipelinq-n-z REPO=pipelinq RANGE=n-z	any
+cov-shillinq-a-m	3	app-lanes/prompts/cov-split.md	LANE=cov-shillinq-a-m REPO=shillinq RANGE=a-m	any
+cov-shillinq-n-z	3	app-lanes/prompts/cov-split.md	LANE=cov-shillinq-n-z REPO=shillinq RANGE=n-z	any
+cov-portaliq-a-m	3	app-lanes/prompts/cov-split.md	LANE=cov-portaliq-a-m REPO=portaliq RANGE=a-m	any
+cov-portaliq-n-z	3	app-lanes/prompts/cov-split.md	LANE=cov-portaliq-n-z REPO=portaliq RANGE=n-z	any
+cov-integriq-a-m	3	app-lanes/prompts/cov-split.md	LANE=cov-integriq-a-m REPO=integriq RANGE=a-m	any
+cov-integriq-n-z	3	app-lanes/prompts/cov-split.md	LANE=cov-integriq-n-z REPO=integriq RANGE=n-z	any
+cov-decidiq-a-m	3	app-lanes/prompts/cov-split.md	LANE=cov-decidiq-a-m REPO=decidiq RANGE=a-m	any
+cov-decidiq-n-z	3	app-lanes/prompts/cov-split.md	LANE=cov-decidiq-n-z REPO=decidiq RANGE=n-z	any
