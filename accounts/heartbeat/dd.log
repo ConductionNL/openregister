@@ -795,3 +795,4 @@
 2026-12-20T23:19:23Z dd-6 end dossiq-docs-connect-jira-github-1220 dossiq#10103 READY
 2026-12-20T23:21:14Z dd-7 end portal-boards-commonground-1220 portaliq#4819 draft (overview headLink, server side)
 2026-12-20T23:21:30Z dd-2 start
+2026-12-20T23:23:48Z dd-1 end portal-demo-seed-fix-1221 portaliq#4820 ready (refusal surfaced; cause not reproduced, waiting on demo rebuild)
