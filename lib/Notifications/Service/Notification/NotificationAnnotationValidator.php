@@ -78,14 +78,6 @@ final class NotificationAnnotationValidator implements NotificationAnnotationVal
 			'notification-bad-default-locale',
 			'Notification "%s" defaultLocale "%s" is not declared in the subject map.',
 		],
-		'webhook-no-url'       => [
-			'notification-webhook-no-url',
-			'Notification "%s" declares the `webhook` channel but webhook.url is missing or malformed.',
-		],
-		'talk-no-token'        => [
-			'notification-talk-no-token',
-			'Notification "%s" declares the `talk` channel but talk.token is missing or not a string.',
-		],
 		'domain-malformed'     => ['notification-domain-malformed', 'Notification "%s" domain must be a non-empty string.'],
 		'critical-not-boolean' => ['notification-critical-not-boolean', 'Notification "%s" `critical` must be a boolean.'],
 		'organisation-empty'   => ['notification-bad-organisation', 'Notification "%s" organisation must be a non-empty string.'],
@@ -153,6 +145,13 @@ final class NotificationAnnotationValidator implements NotificationAnnotationVal
 	private NotificationTransportValidator $transports;
 
 	/**
+	 * Validates the settings a rule's `webhook` or `talk` channel needs.
+	 *
+	 * @var NotificationChannelTargetValidator
+	 */
+	private NotificationChannelTargetValidator $channelTargets;
+
+	/**
 	 * Constructor.
 	 *
 	 * Both collaborators are injectable but defaulted, because this class is
@@ -173,6 +172,7 @@ final class NotificationAnnotationValidator implements NotificationAnnotationVal
 		$this->content        = new NotificationContentValidator();
 		$this->digests        = new NotificationDigestValidator();
 		$this->transports     = new NotificationTransportValidator();
+		$this->channelTargets = new NotificationChannelTargetValidator();
 
 	}//end __construct()
 
@@ -317,7 +317,7 @@ final class NotificationAnnotationValidator implements NotificationAnnotationVal
 		return array_merge(
 			$this->validateSubject(name: $name, subject: ($spec['subject'] ?? null)),
 			$this->declaredKeyErrors(spec: $spec, checks: ['message' => $message]),
-			$this->validateChannelTargets(name: $name, spec: $spec)
+			$this->channelTargets->validate(name: $name, spec: $spec, channels: $this->declaredChannels(spec: $spec))
 		);
 	}//end validateContent()
 
@@ -622,87 +622,6 @@ final class NotificationAnnotationValidator implements NotificationAnnotationVal
 
 		return $errors;
 	}//end subjectLocaleErrors()
-
-	/**
-	 * Errors for the settings a declared `webhook` or `talk` channel needs.
-	 *
-	 * @param string               $name The rule key.
-	 * @param array<string, mixed> $spec The rule declaration.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 *
-	 * @spec openspec/specs/notificatie-engine/spec.md
-	 */
-	private function validateChannelTargets(string $name, array $spec): array {
-		$channels = $this->declaredChannels(spec: $spec);
-		$errors   = [];
-		if (in_array('webhook', $channels, true) === true && $this->isWebhookUrlMissing(hook: ($spec['webhook'] ?? null)) === true) {
-			$errors[] = $this->fault(fault: 'webhook-no-url', args: [$name]);
-		}
-
-		if (in_array('talk', $channels, true) === true && $this->isTalkTokenMissing(talk: ($spec['talk'] ?? null)) === true) {
-			$errors[] = $this->fault(fault: 'talk-no-token', args: [$name]);
-		}
-
-		return $errors;
-	}//end validateChannelTargets()
-
-	/**
-	 * Whether a `webhook` block lacks a valid absolute http or https `url`.
-	 *
-	 * A non-persistent block may name a `urlField` instead: the property of the
-	 * object that fired which holds the URL, checked when the rule fires. A
-	 * persistent block always needs a fixed `url`, because its Webhook entity is
-	 * provisioned once, before any object exists.
-	 *
-	 * @param mixed $hook The declared webhook block.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-webhook-rule-may-take-its-url-from-the-object-req-nrg-020
-	 */
-	private function isWebhookUrlMissing(mixed $hook): bool {
-		if (is_array($hook) === true && array_key_exists('urlField', $hook) === true && empty($hook['url']) === true) {
-			return $this->isUrlFieldInvalid(hook: $hook);
-		}
-
-		if (is_array($hook) === false || empty($hook['url']) === true || is_string($hook['url']) === false
-			|| filter_var($hook['url'], FILTER_VALIDATE_URL) === false
-		) {
-			return true;
-		}
-
-		$scheme = strtolower((string)parse_url($hook['url'], PHP_URL_SCHEME));
-		return in_array($scheme, ['http', 'https'], true) === false;
-	}//end isWebhookUrlMissing()
-
-	/**
-	 * Whether a `webhook` block's `urlField` is not a plain property name, or the block is persistent.
-	 *
-	 * @param array<string, mixed> $hook The declared webhook block, which names a `urlField` and no `url`.
-	 *
-	 * @return bool
-	 */
-	private function isUrlFieldInvalid(array $hook): bool {
-		return is_string($hook['urlField']) === false
-			|| preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', trim($hook['urlField'])) !== 1
-			|| ($hook['persistent'] ?? false) === true;
-	}//end isUrlFieldInvalid()
-
-	/**
-	 * Whether a `talk` block lacks a string `token`.
-	 *
-	 * @param mixed $talk The declared talk block.
-	 *
-	 * @return bool
-	 */
-	private function isTalkTokenMissing(mixed $talk): bool {
-		if (is_array($talk) === false) {
-			return true;
-		}
-
-		return empty($talk['token']) === true || is_string($talk['token']) === false;
-	}//end isTalkTokenMissing()
 
 	/**
 	 * The organisation gate's error as a list.
