@@ -112,3 +112,5 @@
 - 2026-12-20T17:13:11Z rc-2 run-end 42m reason:other: one more verify+push cycle (~8 min) would not fit the 45 min budget; list of next units is in app-state/decidiq.md lanes:app-decidiq
 2026-12-20T17:33:54Z rc-2 budget-stop ?/98
 2026-12-20T18:34:50Z rc-2 start
+2026-12-20T18:47:54Z rc-2 end app-portaliq green:yes scenarios:-4 (portaliq#4798) perf:0 sig:0
+- 2026-12-20T18:47:54Z rc-2 run-end 25m reason:other: rc week budget at 98% (USAGE) so stopped after one batch lanes:app-portaliq
