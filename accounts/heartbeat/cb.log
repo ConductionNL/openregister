@@ -1838,3 +1838,6 @@
 - 2026-12-20T20:00:16Z cb-5 run-end 6m reason:other: only openregister attached; free lanes (boards-gap, app-*, cov-*) need other repos or a leased/just-run app; or-n1 has no work list lanes:or-n1
 2026-12-20T20:06:57Z cb-6 start
 2026-12-20T20:14:00Z cb-7 start
+2026-12-20T20:22:36Z cb-6 end app-openregister green:main-red-is-phpmd-lanes-work scenarios:covered ~31 more (own count 2444 -> ~2413 uncovered) perf:0 sig:0
+- 2026-12-20T20:22:36Z cb-6 run-end 15m reason:context-full lanes:app-openregister
+2026-12-20T20:20:43Z cb-8 start

@@ -1,3 +1,6 @@
+> **FAST TRACK (Ruben, 20 Dec 21:30): priority 0.** Merge on local green is authorised for this lane's PRs: once the diff check, the full suite and main merged in are all green locally, hand back `MERGE ON LOCAL GREEN <repo>#<n> <lane>` in COORDINATOR-QUEUE.md. The laptop merges with --admin and doesn't wait for CI. Don't wait on other lanes: do whatever has no dependency first.
+> **Don't wait on the OR change for webhooks:** finish and prove the POLLING path now (backfill plus the 15-minute or nightly reconcile) and get #4937 out of draft. The webhook receivers switch to OR's verifyWebhookSignature once lane or-sessionless-inject-resolve-1220 lands (it is being built on the laptop now). The humaniq isKeepingStates decision still stands (OR plus humaniq PRs).
+
 # Lane integriq-jira-tempo-sync-1220: integriq keeps Nextcloud in sync with Jira and Tempo through January
 
 Ruben, 20 Dec 2026: Conduction's Jira data loads into a local test instance first and then into cloud.conduction.nl. **During January both must stay in sync with Jira**, until there is proof that the hub works and Jira can be dropped. The credentials are **stored in keepiq and reached through integriq**: OpenRegister's credential broker (backed by keepiq, `DoriathCredentialStore`) holds them inject-only. No token ever sits in a source config, an env file or a log.
