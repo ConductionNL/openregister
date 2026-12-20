@@ -369,4 +369,5 @@
 - Blocked: composer install fails in this sandbox ("Could not authenticate against github.com", with and without --prefer-source / use-github-api false; COMPOSER_AUTH unset), so no vendor/ and no tests could run. No code changed. Needs COMPOSER_AUTH in the cb environment.
 
 ## cov claims
+- 2026-12-20T19:35Z rn-8 (cov-decidiq-n-z): voting-result-publication, voting-round-management, platform-baseline, proxy-voting, real-time-vote-tabulation, vote-review-and-recount, organisation-goals, person-and-membership, real-time-ballot-distribution, roll-call-publication, secret-ballot, room-system-link, voting-group-presets, voting-system, objection-advisory-committee, public-publication, quorum-schema-declaration, register-seed-data, relation-tab-ui, retire-the-unbuilt-rooster, written-resolution, vote-casting, retire-vve-template-surfaces, planning-cycle*, reports, shared-governance-bodies, verordeningenregister, parafering-route-runtime, openregister-integration
 - 2026-12-20T19:22Z dd-2 cov-decidiq-a-m: app-navigation, app-dashboard, dashboard, global-search, first-time-setup, admin-settings
