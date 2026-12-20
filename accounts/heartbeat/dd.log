@@ -198,3 +198,4 @@
 2026-12-20T04:07:04Z dd-7 end app-buildiq green:yes scenarios:unchanged perf:0 sig:35 units
 - 2026-12-20T04:07:04Z dd-7 run-end 14m reason:context-full (clock and GitHub Date agree on ~14 wall minutes; context used by 9 verified unit batches) lanes:perf-nextcloud-vue,app-buildiq
 2026-12-20T04:13:50Z dd-1 start
+2026-12-20T04:20:49Z dd-2 start
