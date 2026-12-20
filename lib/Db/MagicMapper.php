@@ -2710,7 +2710,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$layout = $this->unionPageLayout(batches: $batches);
 		$full   = [];
 		foreach ($layout->wantedIds(rows: $rows) as $index => $idsByPair) {
-			$full += $this->unionRowsById(pairs: $layout->pairs, idsByPair: $idsByPair, columns: $layout->columns[$index], query: $query);
+			$full += $this->unionRowsById(layout: $layout, idsByPair: $idsByPair, columns: $layout->columns[$index], query: $query);
 		}
 
 		return $layout->pageInFull(rows: $rows, full: $full);
@@ -2739,34 +2739,23 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	}//end unionPageLayout()
 
 	/**
-	 * The key of one register+schema pair in a union page.
-	 *
-	 * @param mixed $registerId The register id.
-	 * @param mixed $schemaId   The schema id.
-	 *
-	 * @return string The key.
-	 */
-	private function unionPairKey(mixed $registerId, mixed $schemaId): string {
-		return UnionPageLayout::key(registerId: $registerId, schemaId: $schemaId);
-	}//end unionPairKey()
-
-	/**
 	 * One batch's rows of a page, read in one UNION ALL with an arm per table of the page.
 	 *
 	 * Every arm projects the columns any table of the page has (in the
 	 * batch's superset order), narrowed to that table's ids of the page; ids
 	 * past CATALOGUE_PRIME_CHUNK per table go in a further statement.
 	 *
-	 * @param array<string, array{0: array, 1: int}> $pairs     Pair key => [register+schema pair, batch index].
-	 * @param array<string, array<int, int>>         $idsByPair Pair key => the page's row ids in its table.
-	 * @param array<string, mixed>                   $columns   The batch's property superset.
-	 * @param array                                  $query     Search parameters (the arms' WHERE).
+	 * @param UnionPageLayout                $layout    The page's pairs; it keys every row read.
+	 * @param array<string, array<int, int>> $idsByPair Pair key => the page's row ids in its table.
+	 * @param array<string, mixed>           $columns   The batch's property superset.
+	 * @param array                          $query     Search parameters (the arms' WHERE).
 	 *
 	 * @return array<string, array<string, array>> Pair key => id => row.
 	 *
 	 * @spec openspec/changes/archive/2026-12-10-a-search-reads-only-its-page-in-full/tasks.md#task-1.3
 	 */
-	private function unionRowsById(array $pairs, array $idsByPair, array $columns, array $query): array {
+	private function unionRowsById(UnionPageLayout $layout, array $idsByPair, array $columns, array $query): array {
+		$pairs  = $layout->pairs;
 		$tables = [];
 		$owned  = [];
 		$rounds = [];
@@ -2800,7 +2789,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			$stmt = $this->db->getQueryBuilder()->getConnection()->prepare(implode(' UNION ALL ', $parts));
 			$stmt->execute();
 			foreach ($stmt->fetchAll() as $read) {
-				$key = $this->unionPairKey(registerId: $read['_union_register_id'] ?? null, schemaId: $read['_union_schema_id'] ?? null);
+				$key = $layout->keyOfRow(row: $read);
 				$byPair[$key][(string) ($read['_id'] ?? '')] = $read;
 			}
 		}
