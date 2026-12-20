@@ -1,1 +1,1 @@
-2026-12-20T21:50:05Z dd-4 re-measured A/B (4 PRs merged) and filed the fkResolve per-id GET item (nextcloud-vue lever) for Enrolments; no PR
+2026-12-20T21:53:27Z cb-4 LOOKED: open learniq items are re-measures needing the full browser stack or the nextcloud-vue fkResolve change (dd-4 measured it 21:50Z, ci-seed cannot show a gain); nothing built

@@ -6,3 +6,4 @@
 2026-12-20T21:01:10Z cb-4 end app-keepiq green:yes scenarios:covered +1 perf:0 sig:0
 - 2026-12-20T21:01:10Z cb-4 run-end 12m reason:other: only gap left on free lanes is laptop/browser-stack bound or spec drift needing decisions; no free lane achievable in remaining time lanes:conduction-boards-gap-1217,app-keepiq
 2026-12-20T21:52:54Z cb-4 start
+2026-12-20T21:53:27Z cb-4 end perf-learniq released, items 0/5, no PR
