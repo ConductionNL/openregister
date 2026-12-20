@@ -27,6 +27,7 @@ MUST NOT read objects.
 - **GIVEN** a property whose `$ref` names a schema that was deleted
 - **WHEN** the model is requested
 - **THEN** the edge is returned and marked dangling
+- @e2e exclude covered by tests/Unit/Service/Schemas/RegisterModelServiceTest.php::testABrokenRefIsADanglingEdge (phpunit; a $ref to a deleted schema stays an edge marked dangling, naming its target)
 
 #### Scenario: A schema the caller may not read stays nameless
 
