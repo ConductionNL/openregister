@@ -295,3 +295,5 @@
 2026-12-20T07:35:00Z dd-4 start
 2026-12-20T07:41:47Z dd-5 start
 2026-12-20T07:42:26Z dd-5 end perf-shillinq items 0/1 PR none (await merge #4061/#4062)
+2026-12-20T07:47:36Z dd-2 end perf-dossiq items 0/7 PR dossiq#10088
+- 2026-12-20T07:47:36Z dd-2 run-end 26m reason:other: 45-minute mark reached after one lane (stack built, bump PR + A/B + cause traced) lanes:perf-dossiq
