@@ -248,3 +248,4 @@
 2026-12-20T06:02:47Z dd-8 start
 2026-12-20T06:03:43Z dd-8 end perf-learniq items 0/4 PR none (all built, waiting on merge)
 2026-12-20T06:06:03Z dd-6 end app-larpinq green:yes(CI queued) scenarios:71->62 perf:0 sig:0
+- 2026-12-20T06:06:10Z dd-6 run-end 17m reason:other: app-larpinq batch pushed at 17m, a new lane would not fit before the 45m mark lanes:app-larpinq
