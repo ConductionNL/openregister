@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Aggregation;
 
 use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -67,8 +68,9 @@ class AggregationRunnerFloatValueTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider helpers
+	 * A float sum, average or maximum keeps its fraction.
 	 */
+	#[DataProvider('helpers')]
 	public function testAFloatSumKeepsItsFraction(string $method): void {
 		$this->assertSame(1.5, $this->coerce($method, 1.5, 'sum'));
 		$this->assertSame(0.5, $this->coerce($method, 0.5, 'avg'));
@@ -76,8 +78,9 @@ class AggregationRunnerFloatValueTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider helpers
+	 * Numeric strings, ints, count and null keep their old coercion.
 	 */
+	#[DataProvider('helpers')]
 	public function testTheOtherShapesAreUnchanged(string $method): void {
 		$this->assertSame(1.5, $this->coerce($method, '1.5', 'sum'));
 		$this->assertSame(3, $this->coerce($method, 3, 'sum'));
