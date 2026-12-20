@@ -25485,5 +25485,6 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T00:42:26Z app-portaliq (pool cx-7) NOTE portaliq: feature/performance and feature/refactoring were 766 behind main with 0 own commits (made #4757 red on validate); fast-forwarded both to main. Merged main into feature/test-coverage (clean, specs+phpunit green locally).
 
 - 2026-12-20T00:42Z or-unit-U14 HALTED: no WORKER= in routine prompt (wave7 HALT 13 Dec); no unpushed work, no leases held [skip ci]
+- 2026-12-20T00:43:39Z coordinator (pool merge) MERGED portaliq#4758@a53cef50 integriq#4925@24b6aeaf stackiq#2874@0bc7b31a thematiq#3631@b73488b1 
 - 2026-12-20T00:42Z or-mod-lander HALTED (no WORKER=, per LANDER.md halt of 13 Dec; no unpushed work, no lease held) [skip ci]
 - 2026-12-20T00:43:34Z conduction-boards-gap-1217 (pool cx-1) NOTE portaliq#4758 and pipelinq#5417 both MERGED. Next for the lane: set mijn-conduction greeting eyebrow to '{organisationName} · klant sinds {clientSince}' (eyebrows.en '... · client since {clientSince}') once the conduction demo image is rebuilt with both, then re-measure PtHome.
