@@ -354,3 +354,6 @@
 - Method: specs a-m with the most test files carrying their '@spec openspec/specs/<spec>' first; read uncovered titles against those files' method names.
 - Rejected: configuration-export-import 'imported entity has no credentials' (test covers Sources only, scenario says all six types); dead-letter-replay non-admin (no attribute test found).
 - No claims held (released at run end).
+
+## cov claims
+- 2026-12-20T19:52:00Z dd-5 cov-integriq-n-z: outbound-opt-out-authority, outbound-message-log, outbound-call-log, zgw-version-translation, tables-bridge
