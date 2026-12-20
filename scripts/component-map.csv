@@ -6227,3 +6227,7 @@ Service/ContactCardReader.php,,Service,,,,,Integrations
 Service/Flow/FlowEditableFields.php,,Service,,,,,Processes
 Service/Flow/FlowHistorySweep.php,,Service,,,,,Processes
 Service/Flow/FlowGraphDocument.php,,Service,,,,,Processes
+Service/Object/OrphanSharedDataCheck.php,,Service,,,,,Core
+Service/Integration/Providers/ShareLeafRow.php,,Service,,,,,Integrations
+Service/Flow/Bpmn/BpmnImportDocument.php,,Service,,,,,Processes
+Db/MagicMapper/MagicFoldedTrigramIndex.php,,Db,,,,,Core
