@@ -41,6 +41,7 @@ use Psr\Log\NullLogger;
  * Pins that DashboardSizes is built from the two Core ports alone and re-saves through them.
  */
 #[CoversClass(DashboardSizes::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\SizeReport::class)]
 #[UsesClass(AuditTrail::class)]
 #[UsesClass(ListQuery::class)]
 #[UsesClass(DashboardScope::class)]

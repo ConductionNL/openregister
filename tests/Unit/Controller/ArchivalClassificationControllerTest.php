@@ -49,6 +49,7 @@ use RuntimeException;
  * The write goes through the same override property and the same validation a save uses.
  *
  * @covers \OCA\OpenRegister\Controller\ArchivalClassificationController
+ * @uses \OCA\OpenRegister\Service\Archival\RecordCategoryStores
  * @covers \OCA\OpenRegister\Service\Archival\RecordCategoryWrite
  * @covers \OCA\OpenRegister\Service\Archival\RecordCategoryAnswer
  * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap

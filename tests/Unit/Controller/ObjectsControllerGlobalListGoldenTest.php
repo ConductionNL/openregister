@@ -42,6 +42,8 @@ use Psr\Container\ContainerInterface;
  * Set UPDATE_GOLDEN=1 to rewrite fixtures/objects-global-list-golden.json.
  *
  * @covers \OCA\OpenRegister\Controller\ObjectsController
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  * @uses   \OCA\OpenRegister\Controller\Support\ControllerSession
  * @uses   \OCA\OpenRegister\Controller\Support\EmptyValueStripper
  * @uses   \OCA\OpenRegister\Controller\Support\GeoServices

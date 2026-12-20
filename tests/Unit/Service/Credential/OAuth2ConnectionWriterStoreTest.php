@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Credential\OAuth2ConnectionWriter
+ * @covers \OCA\OpenRegister\Service\Credential\OAuth2ReauthorisationGuard
  * @uses \OCA\OpenRegister\Service\Credential\CredentialMint
  * @uses \OCA\OpenRegister\Service\Credential\CredentialMintOptions
  * @uses \OCA\OpenRegister\Service\Credential\OAuth2FlowClaims

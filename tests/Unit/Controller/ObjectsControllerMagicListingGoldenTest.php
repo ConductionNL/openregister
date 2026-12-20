@@ -26,6 +26,8 @@ use RuntimeException;
  * Set UPDATE_GOLDEN=1 to rewrite fixtures/objects-magic-listing-golden.json.
  *
  * @covers \OCA\OpenRegister\Controller\ObjectsController
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  * @uses   \OCA\OpenRegister\Exception\SearchTermSyntaxException
  * @uses   \OCA\OpenRegister\Service\Search\SearchTermParser
  * @uses   \OCA\OpenRegister\Service\Search\SearchTermNode

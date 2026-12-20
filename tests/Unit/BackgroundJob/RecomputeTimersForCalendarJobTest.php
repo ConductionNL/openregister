@@ -37,6 +37,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\BackgroundJob\RecomputeTimersForCalendarJob
+ * @covers \OCA\OpenRegister\BackgroundJob\RecomputeTimerCandidates
  * @uses \OCA\OpenRegister\BackgroundJob\JobRuntime
  * @uses \OCA\OpenRegister\BackgroundJob\RecomputeTimersForCalendarJobServices
  * @uses \OCA\OpenRegister\Service\Flow\Timer\CalendarBatch

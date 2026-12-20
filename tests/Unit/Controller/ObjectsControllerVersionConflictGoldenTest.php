@@ -46,6 +46,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Controller\ObjectsController
  * @covers \OCA\OpenRegister\Controller\Support\ConflictTrail
  * @covers \OCA\OpenRegister\Controller\Support\ObjectVersionGuard
+ * @covers \OCA\OpenRegister\Controller\Support\ConflictBody
  * @covers \OCA\OpenRegister\Controller\Support\SentWrite
  * @covers \OCA\OpenRegister\Controller\Support\VersionClaim
  * @covers \OCA\OpenRegister\Controller\Support\VersionMismatch

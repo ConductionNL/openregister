@@ -65,6 +65,9 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
  * Unknown metadata in a stored rule: deny denies, allow does not grant, logged once.
  *
  * @covers \OCA\OpenRegister\Service\ConditionMatcher
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @covers \OCA\OpenRegister\Service\ConditionUserTokens
  * @uses   \OCA\OpenRegister\Service\Object\DenialQuestion
  * @covers \OCA\OpenRegister\Service\Object\PermissionHandler
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler

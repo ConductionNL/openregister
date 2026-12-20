@@ -39,6 +39,7 @@ require_once __DIR__ . '/FakeMemcache.php';
 
 /**
  * @covers \OCA\OpenRegister\Service\Resilience\BreakerRegistry
+ * @covers \OCA\OpenRegister\Service\Resilience\BreakerThresholdSettings
  * @uses   \OCA\OpenRegister\Service\Resilience\BreakerThresholds
  * @uses   \OCA\OpenRegister\Service\Resilience\BreakerTrip
  * @uses   \OCA\OpenRegister\Service\Resilience\BreakerBackoff

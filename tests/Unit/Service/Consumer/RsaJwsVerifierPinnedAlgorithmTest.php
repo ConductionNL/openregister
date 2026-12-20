@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
  * An RS256-signed token verifies under an RS256 pin and under no other RS or PS pin.
  *
  * @covers \OCA\OpenRegister\Service\Consumer\RsaJwsVerifier
+ * @covers \OCA\OpenRegister\Service\Consumer\RsaSignatureAlgorithms
  *
  * @uses \OCA\OpenRegister\Service\Consumer\JwsKey
  */

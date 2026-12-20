@@ -42,6 +42,8 @@ use Psr\Log\NullLogger;
 
 /**
  * @covers \OCA\OpenRegister\Listener\UniqueConstraintListener
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Event\ObjectUpdatingEvent

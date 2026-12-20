@@ -42,6 +42,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Controller\CorrectionsController
+ * @covers \OCA\OpenRegister\Controller\Support\CorrectionFailureAnswer
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Exception\NotAuthorizedException
  * @uses \OCA\OpenRegister\Exception\CorrectionRefusedException

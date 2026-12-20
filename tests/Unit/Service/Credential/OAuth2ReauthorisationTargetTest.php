@@ -26,6 +26,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\Credential\OAuth2ConnectionWriter
+ * @covers \OCA\OpenRegister\Service\Credential\OAuth2ReauthorisationGuard
  * @uses \OCA\OpenRegister\Service\CauseFrame
  * @uses \OCA\OpenRegister\Service\Credential\OAuth2CredentialObjects
  * @uses \OCA\OpenRegister\Service\Credential\OAuth2FlowClaims

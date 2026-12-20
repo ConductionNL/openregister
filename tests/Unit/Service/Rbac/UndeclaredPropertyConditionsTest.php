@@ -32,6 +32,7 @@ use RuntimeException;
 /**
  * @covers \OCA\OpenRegister\Service\Rbac\UndeclaredPropertyConditions
  * @covers \OCA\OpenRegister\Service\ConditionMatcher
+ * @covers \OCA\OpenRegister\Service\ConditionUserTokens
  * @uses   \OCA\OpenRegister\Service\Rbac\NestedMatchPath
  * @uses   \OCA\OpenRegister\Service\Rbac\NestedMatchPath
  * @uses   \OCA\OpenRegister\Service\OperatorEvaluator

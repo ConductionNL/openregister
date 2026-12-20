@@ -32,6 +32,7 @@ use Psr\Log\LoggerInterface;
  * An underscore-prefixed condition reads the record's `@self`, never a body key, once `@self` is there.
  *
  * @covers \OCA\OpenRegister\Service\ConditionMatcher
+ * @covers \OCA\OpenRegister\Service\ConditionUserTokens
  * @uses   \OCA\OpenRegister\Service\OperatorEvaluator
  * @uses   \OCA\OpenRegister\Service\Rbac\RecordMetadataConditions
  * @uses   \OCA\OpenRegister\Db\ObjectEntity

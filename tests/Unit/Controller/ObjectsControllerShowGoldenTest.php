@@ -54,6 +54,7 @@ use RuntimeException;
  * Set UPDATE_GOLDEN=1 to rewrite fixtures/objects-show-golden.json.
  *
  * @covers \OCA\OpenRegister\Controller\ObjectsController
+ * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
  * @uses   \OCA\OpenRegister\Controller\Support\ControllerSession
  * @uses   \OCA\OpenRegister\Controller\Support\EmptyValueStripper
  * @uses   \OCA\OpenRegister\Controller\Support\GeoServices

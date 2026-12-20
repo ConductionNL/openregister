@@ -58,6 +58,8 @@ use Psr\Log\LoggerInterface;
  * `GET .../{id}?version=<key>` on a draft the caller may not see (records-draft-versions 2.1).
  *
  * @covers \OCA\OpenRegister\Controller\ObjectsController
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  * @uses   \OCA\OpenRegister\Controller\Support\DraftVersionRead
  * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  * @uses \OCA\OpenRegister\Controller\Support\ControllerSession

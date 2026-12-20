@@ -32,6 +32,7 @@ use Psr\Log\LoggerInterface;
  * context is the context's organisation even after an anonymous miss.
  *
  * @covers \OCA\OpenRegister\Service\ConditionMatcher
+ * @covers \OCA\OpenRegister\Service\ConditionUserTokens
  * @uses   \OCA\OpenRegister\Service\OrganisationContext
  * @uses   \OCA\OpenRegister\Db\Organisation
  * @uses \OCA\OpenRegister\Service\Rbac\RecordMetadataConditions

@@ -47,6 +47,7 @@ use Psr\Log\LoggerInterface;
 /**
  * @covers \OCA\OpenRegister\Search\Service\DashboardService
  * @covers \OCA\OpenRegister\Search\Service\DashboardSizes
+ * @covers \OCA\OpenRegister\Search\Service\SizeReport
  * @covers \OCA\OpenRegister\Search\Service\RegisterSchemaLookup
  * @uses   \OCA\OpenRegister\Search\Service\DashboardErrorLog
  * @uses   \OCA\OpenRegister\Search\Service\DashboardScope

@@ -45,6 +45,7 @@ use OCA\OpenRegister\Service\Consumer\DecodedJwt;
  *
  * @covers \OCA\OpenRegister\Service\Consumer\JwtValidator
  * @covers \OCA\OpenRegister\Service\Consumer\RsaJwsVerifier
+ * @covers \OCA\OpenRegister\Service\Consumer\RsaSignatureAlgorithms
  * @uses   \OCA\OpenRegister\Exception\AuthenticationException
  * @uses \OCA\OpenRegister\Service\Consumer\ClaimValidationRun
  * @uses \OCA\OpenRegister\Service\Consumer\DecodedJwt

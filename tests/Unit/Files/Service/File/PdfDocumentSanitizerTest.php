@@ -35,6 +35,7 @@ use Psr\Log\NullLogger;
 
 /**
  * @covers \OCA\OpenRegister\Files\Service\File\PdfDocumentSanitizer
+ * @covers \OCA\OpenRegister\Files\Service\File\Pdf\PdfSanitizerInput
  * @covers \OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard
  * @covers \OCA\OpenRegister\Files\Service\File\Pdf\PdfPayloadStripper
  * @covers \OCA\OpenRegister\Files\Service\File\Pdf\PdfReachableSerialiser

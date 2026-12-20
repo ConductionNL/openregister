@@ -43,6 +43,7 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 #[CoversClass(PdfDocumentSanitizer::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfSanitizerInput::class)]
 #[UsesClass(SanitizationException::class)]
 #[UsesClass(PdfPayloadStripper::class)]
 #[UsesClass(PdfReachableSerialiser::class)]

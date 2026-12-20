@@ -45,6 +45,7 @@ use RuntimeException;
  * Tests for the update-guarded, audited collection membership.
  */
 #[CoversClass(ObjectMembership::class)]
+#[CoversClass(\OCA\OpenRegister\Collaboration\CollectionResourceWrite::class)]
 #[UsesClass(ObjectCollections::class)]
 #[UsesClass(ObjectResourceProvider::class)]
 #[UsesClass(ObjectEntity::class)]

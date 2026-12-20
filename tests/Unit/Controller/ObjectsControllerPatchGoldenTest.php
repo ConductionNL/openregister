@@ -62,6 +62,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\UnlockRequest;
  * Set UPDATE_GOLDEN=1 to rewrite fixtures/objects-patch-golden.json.
  *
  * @covers \OCA\OpenRegister\Controller\ObjectsController
+ * @uses \OCA\OpenRegister\Controller\Support\ConflictBody
  * @uses   \OCA\OpenRegister\Controller\Support\ControllerSession
  * @uses   \OCA\OpenRegister\Controller\Support\GeoServices
  * @uses   \OCA\OpenRegister\Controller\Support\LinkedDataServices

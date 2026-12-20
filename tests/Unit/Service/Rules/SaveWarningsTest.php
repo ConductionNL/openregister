@@ -43,6 +43,7 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\OpenRegister\Service\Rules\SaveWarnings
+ * @uses \OCA\OpenRegister\Service\Flow\FlowExpressionOperators
  * @covers \OCA\OpenRegister\Service\Rules\AdministeredValidationEnforcer
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\Schema

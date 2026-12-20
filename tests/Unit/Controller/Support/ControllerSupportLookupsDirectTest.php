@@ -48,6 +48,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Controller\Support\OwnMailReverseLookup
  * @covers \OCA\OpenRegister\Controller\Support\RelationsObjectLookup
  * @covers \OCA\OpenRegister\Controller\Support\ObjectSharingEndpoint
+ * @covers \OCA\OpenRegister\Controller\Support\ObjectSharingTarget
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
  * @uses \OCA\OpenRegister\Controller\Support\HiddenObjectAnswer

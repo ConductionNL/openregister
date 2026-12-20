@@ -32,6 +32,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\OwnedWebhookView::holdsTheRight
+ * @covers \OCA\OpenRegister\Service\OwnerObjectRead
  * @uses \OCA\OpenRegister\Service\OwnedWebhookView
  */
 final class OwnedWebhookViewHoldsTheRightTest extends TestCase {

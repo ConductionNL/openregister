@@ -52,6 +52,8 @@ use ReflectionNamedType;
  * already transferred is never resent.
  *
  * @covers \OCA\OpenRegister\Service\Edepot\EdepotTransferService
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  * @uses \OCA\OpenRegister\Db\AuditTrail
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Service\Edepot\AuditRecording
