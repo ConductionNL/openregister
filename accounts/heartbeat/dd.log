@@ -396,3 +396,4 @@
 - 2026-12-20T10:33:17Z dd-7 run-end 37m reason:other: remaining minutes too few to start the next free lanes (coordinator not yet due, case-publish-to-github-1220 a multi-repo build) lanes:app-portaliq,thematiq-new-menu-1220,app-portaliq
 2026-12-20T10:35:05Z dd-4 start
 2026-12-20T10:41:46Z dd-5 start
+2026-12-20T10:42:12Z dd-5 end hub-eboekhouden-connector-1219 waits on Ruben 1.2
