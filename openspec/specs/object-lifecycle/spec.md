@@ -2420,6 +2420,7 @@ expressions, and therefore proves nothing about this requirement.
 - **THEN** the save MUST be refused with `lifecycle-condition-malformed` naming the transition
 - **AND** the message MUST point the author at the JSONLogic rule-object form
 - **AND** the `condition` an entry of `actions[]` declares MUST keep its existing string dialect and its existing behaviour, unchanged
+- @e2e exclude schema-save refusal asserted in unit tests, no screen of its own; asserted by phpunit:Db\SchemaMapperLifecycleConditionTest::testAnActionDialectStringOnATransitionIsRefusedButStaysValidOnAnAction
 
 #### Scenario: A malformed message is refused at schema-save time
 @e2e exclude a server-side rule (schema save refuses a malformed condition message) with no screen of its own; asserted by PHPUnit
