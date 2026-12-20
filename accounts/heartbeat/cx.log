@@ -1904,3 +1904,9 @@
 - 2026-12-20T04:27:18Z cx-5 run-end 33m reason:other: openregister coverage pass done (285 scenarios linked); remaining OR candidates need new tests that do not fit the run's tail; notes handed over in app-state lanes:perf-learniq(waiting),app-openregister
 2026-12-20T04:32:47Z cx-2 start
 2026-12-20T04:39:56Z cx-3 start
+2026-12-20T04:42:29Z cx-3 end coordinator 5 decisions, new lane fix-larpinq-spec-gaps-1220, 1 FOR-RUBEN
+2026-12-20T04:45:10Z cx-7 end app-dossiq green:no (2 PRs wait on merge) scenarios:unchanged perf:0 sig:7 units #10082
+- 2026-12-20T04:45:10Z cx-7 run-end 36m reason:other: dossiq goal-4 batch pushed as one PR (#10082); stopped before 45m to keep the batch reviewed and the bookkeeping inside the run lanes:perf-planninq(done),app-dossiq
+2026-12-20T04:47:15Z cx-4 start
+2026-12-20T04:49:56Z cx-8 end app-buildiq green:yes scenarios:132->132 perf:0 sig:78 units
+- 2026-12-20T04:49:56Z cx-8 run-end 35m reason:context-full lanes:app-buildiq

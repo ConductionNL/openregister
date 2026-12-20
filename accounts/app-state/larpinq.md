@@ -145,3 +145,10 @@
 - TOOL: /tmp/units.py recipe = importlib-load check_sig_maintainability.py, ScanUnitReader(load_lizard()[0]).units(rel, lang, read_text(path)) over production_files(app, Scope(app)); rows are dicts with nloc/ccn/params/name.
 - FINDING 7: pdf-export run-sheet and character-sheet dialogs share one template list (CharactersController::pdfTemplates -> listTemplates(), no category), so 'no-run-sheet-templates-available' and 'run-sheet-templates-do-not-pollute-the-character-sheet-picker' are unbuilt. FINDING 8: admin-settings default-configuration / configkeys-alignment describe the old 10-key model; CONFIG_KEYS now has {type}_register/_schema/_source (spec drift).
 - Left over-bound units (scan): RegistrationService beforeCreate/placeOutcome/syncParticipants, PaymentFollowUp markPaid/overdueOutcome/moneyBack, TicketChoiceService offeredTicketTypes/choose (classes at phpmd complexity 49-50: move pure helpers out first), RegisterObjectFetcher::getObjects (6 params, public), CharacterRequirementListener vetoFor/characterEntities (class at 49).
+
+## 2026-12-20T04:46:46Z rc-2 (sonnet, short pass)
+- Goal 1: main green at last check (cx-6/cx-5 notes); #1402, #1403, #1405, #1406, #1407 open, none conflicting at 03:4x.
+- Goal 4: 1 commit on larpinq#1403: PaymentFollowUp reads its row text through ReadsRowText (13 inline (string)($x[k] ?? '') casts gone). Unit 1572 green, phpcs/phpmd lib clean, mutant (settledVia key) caught by PaymentBankTransferTest.
+- TRAP: sandbox composer install fails on phpunit dist (zipball); the WORKER.md composer-local recipe (drop phpstan, --prefer-source) gives phpunit/phpcs/phpmd. Plain install leaves vendor/bin missing.
+- Left: unchanged from cx-6's list (classes at phpmd 49-50 first; RegisterObjectFetcher::getObjects has 6 params but is a public interface method with a golden test and ~20 callers, a bigger reshape).
+- 2026-12-20T04:43:32Z cx-6: larpinq#1407 MERGED (world lens keeps shared rows). Next owner: setting-management picker scenarios can now be tested against main.
