@@ -93,3 +93,5 @@
 2026-12-20T17:09:45Z cx-2 end env-portal-match-1220 portaliq#4793 READY (A5 paints once + C empty Je omgeving)
 2026-12-20T17:10:06Z cx-7 start
 2026-12-20T17:14:55Z cx-8 start
+2026-12-20T17:17:46Z cx-4 end app-keepiq green:yes scenarios:181->160 perf:0 sig:0 (gate-113 14->0; fix PR #2351)
+- 2026-12-20T17:17:46Z cx-4 run-end 30m reason:context-full (two helper reports and ~150 tool runs in one keepiq pass; notes in accounts/app-state/keepiq.md) lanes:app-keepiq
