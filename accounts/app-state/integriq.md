@@ -380,6 +380,11 @@
 - cb-6's 'NEXT vitest gaps' list is stale: TestSourceModal and EndpointFormFields are covered apart from handlers.
 - NEXT: PromotePreviewModal (lines 123 rebind v-model, 164 override checkbox, 188/203 loading icons, 642 onClose; see promotePreviewModalGolden.spec.js for the mount), DeveloperPortalPage (5 lines), SynchronizationDetailPage (5), outlook/pane.js (5), RuleDetailPage (6), EndpointFormFields (7), SourceFormFields lines 104/249/299/328 (per-user switch, SMS/post field @update).
 
+## 2026-12-20T23:43:41Z rn-1 (sonnet) app-integriq
+- Goal 1: main CI pending on 186981ec, no conflicting PRs.
+- Goal 2 (vitest): fixed the one red test on feature/test-coverage (outlookPaneSignIn, stale since a4c969af). New: promotePreviewModalTemplate.spec.js (6 tests), githubAppCreate.spec.js (9 tests; the component had no spec; mutants killed). Full vitest 3110 OK.
+- BLOCKED: git push refused by auto mode. Work is in accounts/parked/integriq-cov-rn1-20261220.patch. Apply: git checkout -b feature/cov-integriq-rn1-20261220 origin/feature/test-coverage && git am <patch>; push; PR into feature/test-coverage.
+- NEXT vitest gaps (missed statements): EndpointFormFields 9, RuleDetailPage 7, RuleEditorModal 7, AddEndpointRuleModal 7, outlook/pane.js 6, SourceFormFields 6, JobFormFields 6, SaveObjectForm 5, office/pane.js 5.
 ## 2026-12-20T23:38Z cb-8 (opus) cov-integriq-a-m
 - integriq#4960 (feature/cov-integriq-a-m-cb8-20261220 -> feature/test-coverage, non-draft): 16 scenarios, a-m gate-19 uncovered 247 -> 231 (check_e2e_coverage.py --mode report on feature/test-coverage 02ad873). New tests: IBabsConnectorServiceTest x2 (poll 404 / 503), IntakeWebhooksConsumerTest form-submission 503 (pins account_lacks_rights: without the code a 503 from the later write refusal kills nothing), DSOControllerTest env-tag now asserts ingest gets environment pre-productie. Each mutation-checked; full tests/Unit 14675, 1 error = tests/Integration/EndoflifeDateLiveSyncTest (live network).
 - CHEAP WINS: Playwright tests that carry a pre-archive '@e2e <change>/<spec>::slug' tag or none while the spec line says 'e2e: tests/e2e/x.spec.ts' (data-residency, course-marketplace, mail-intake fixed). Remaining such lines: database-source (skips without E2E_DB_HOST), lti-platform-launch (test.fixme), consumer-oidc / catalog-bookkeeping-templates (files missing).

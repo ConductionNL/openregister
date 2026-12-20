@@ -807,3 +807,7 @@
 2026-12-20T23:35:02Z dd-4 start
 2026-12-20T23:40:25Z dd-3 end app-openregister green:1 red left (ratchet, #16510 open) scenarios:1476->1454 missing perf:0 sig:0; fix #16522
 - 2026-12-20T23:40:25Z dd-3 run-end 13m reason:other: worked app-openregister until its linkable non-browser scenarios in reach thinned out; context large, notes in app-state lanes:app-openregister
+2026-12-20T23:40:55Z dd-2 end cov-dossiq-a-m scenarios:2911->2773 PR dossiq#10141
+2026-12-20T23:42:01Z dd-5 start
+2026-12-20T23:42:50Z dd-2 end cov-dossiq-n-z scenarios:1157->1146 PR dossiq#10141
+- 2026-12-20T23:42:50Z dd-2 run-end 22m reason:other: two coverage lanes worked (149 scenarios linked, PR dossiq#10141 non-draft); context large after ~200 tool calls, the sandbox clock reads only 22m lanes:cov-dossiq-a-m,cov-dossiq-n-z

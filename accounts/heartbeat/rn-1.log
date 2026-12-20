@@ -91,3 +91,5 @@
 2026-12-20T21:45:36Z rn-1 end app-stackiq green:yes scenarios:covered 29 more (no-claim 55->32) perf:0 sig:0
 2026-12-20T21:46:17Z rn-1 end app-stackiq green:yes scenarios:covered 33 (no-claim 55->32, unverifiable 88->73) perf:0 sig:0
 2026-12-20T23:33:44Z rn-1 start
+2026-12-20T23:43:41Z rn-1 end app-integriq vitest +15 tests, 1 red test fixed; push refused, patch parked
+- 2026-12-20T23:43:41Z rn-1 run-end 27m reason:other: auto mode refused git push to integriq (not retried); patch parked lanes:app-integriq
