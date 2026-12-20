@@ -355,7 +355,7 @@ class UniqueConstraintListener implements IEventListener, UniqueConstraintListen
 	 *
 	 * @return string|null The other holder's uuid.
 	 */
-	private function otherHolder(mixed $results, string $ownUuid): ?string {
+	private function otherHolder($results, string $ownUuid): ?string {
 		if (is_array($results) === false) {
 			return null;
 		}
@@ -377,7 +377,7 @@ class UniqueConstraintListener implements IEventListener, UniqueConstraintListen
 	 *
 	 * @return string The uuid.
 	 */
-	private function uuidOf(mixed $candidate): string {
+	private function uuidOf($candidate): string {
 		if ($candidate instanceof ObjectEntity) {
 			return (string)$candidate->getUuid();
 		}

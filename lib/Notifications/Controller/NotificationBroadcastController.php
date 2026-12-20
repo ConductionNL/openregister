@@ -170,7 +170,7 @@ class NotificationBroadcastController extends Controller {
 	 *
 	 * @return array{0: DateTime, 1: DateTime}|JSONResponse The start and end, or the refusal.
 	 */
-	private function requestedWindow(mixed $startsAt, mixed $endsAt): array|JSONResponse {
+	private function requestedWindow($startsAt, $endsAt): array|JSONResponse {
 		$startsAt = $this->parseMoment(value: $startsAt, fallback: new DateTime());
 		$endsAt = $this->parseMoment(value: $endsAt, fallback: null);
 		if ($startsAt === false || $endsAt === false) {
@@ -303,7 +303,7 @@ class NotificationBroadcastController extends Controller {
 	 *
 	 * @return DateTime|false|null The moment, the fallback, or false when unreadable.
 	 */
-	private function parseMoment(mixed $value, ?DateTime $fallback): DateTime|false|null {
+	private function parseMoment($value, ?DateTime $fallback): DateTime|false|null {
 		if (is_string($value) === false || $value === '') {
 			return $fallback;
 		}

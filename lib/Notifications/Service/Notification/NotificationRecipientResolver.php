@@ -692,7 +692,7 @@ class NotificationRecipientResolver implements NotificationRecipientResolverInte
 	 * @spec openspec/specs/flow-messaging-nodes/spec.md#requirement-flows-send-through-the-notification-subsystem-never-beside-it
 	 */
 	#[\Override]
-	public function extractUidsFromRelation(mixed $value): array {
+	public function extractUidsFromRelation($value): array {
 		$single = self::nonEmptyString(value: $value);
 		if ($single !== null) {
 			return [$single];
@@ -702,7 +702,7 @@ class NotificationRecipientResolver implements NotificationRecipientResolverInte
 			return [];
 		}
 
-		$uids = array_map(static fn (mixed $entry): ?string => self::relationEntryUid(entry: $entry), $value);
+		$uids = array_map(static fn ($entry): ?string => self::relationEntryUid(entry: $entry), $value);
 
 		return array_values(array_filter($uids, static fn (?string $uid): bool => $uid !== null));
 	}//end extractUidsFromRelation()
@@ -715,7 +715,7 @@ class NotificationRecipientResolver implements NotificationRecipientResolverInte
 	 *
 	 * @return string|null
 	 */
-	private static function relationEntryUid(mixed $entry): ?string {
+	private static function relationEntryUid($entry): ?string {
 		if (is_array($entry) === true) {
 			return self::nonEmptyString(value: ($entry['userId'] ?? $entry['uid'] ?? $entry['user_id'] ?? null));
 		}
@@ -730,7 +730,7 @@ class NotificationRecipientResolver implements NotificationRecipientResolverInte
 	 *
 	 * @return string|null
 	 */
-	private static function nonEmptyString(mixed $value): ?string {
+	private static function nonEmptyString($value): ?string {
 		if (is_string($value) === true && $value !== '') {
 			return $value;
 		}

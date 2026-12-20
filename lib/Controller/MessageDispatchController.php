@@ -253,7 +253,7 @@ class MessageDispatchController extends Controller {
 	 *
 	 * @return array<string,mixed>
 	 */
-	private function withHtml(array $body, mixed $html): array {
+	private function withHtml(array $body, $html): array {
 		if (is_string($html) === true && trim($html) !== '') {
 			$body['html'] = $html;
 		}
@@ -269,7 +269,7 @@ class MessageDispatchController extends Controller {
 	 *
 	 * @return array<string,mixed>|JSONResponse
 	 */
-	private function withReplyTo(array $body, mixed $replyTo): array|JSONResponse {
+	private function withReplyTo(array $body, $replyTo): array|JSONResponse {
 		if ($replyTo === null || $replyTo === '') {
 			return $body;
 		}
@@ -290,7 +290,7 @@ class MessageDispatchController extends Controller {
 	 *
 	 * @return array<int,string>|null The addresses, or null.
 	 */
-	private function addresses(mixed $value): ?array {
+	private function addresses($value): ?array {
 		if (is_string($value) === true) {
 			$value = [$value];
 		}
@@ -331,7 +331,7 @@ class MessageDispatchController extends Controller {
 	 *
 	 * @phpstan-assert-if-true string $value
 	 */
-	private static function isAddress(mixed $value): bool {
+	private static function isAddress($value): bool {
 		return is_string($value) === true && filter_var(trim($value), FILTER_VALIDATE_EMAIL) !== false;
 	}//end isAddress()
 
@@ -450,7 +450,7 @@ class MessageDispatchController extends Controller {
 	 *
 	 * @return array{register: string, schema: string, id: string}|null
 	 */
-	private static function objectPath(mixed $named): ?array {
+	private static function objectPath($named): ?array {
 		if (is_array($named) === false) {
 			return null;
 		}
@@ -475,7 +475,7 @@ class MessageDispatchController extends Controller {
 	 *
 	 * @return string|null
 	 */
-	private static function pathPart(mixed $value): ?string {
+	private static function pathPart($value): ?string {
 		if (is_scalar($value) === false || trim((string)$value) === '') {
 			return null;
 		}

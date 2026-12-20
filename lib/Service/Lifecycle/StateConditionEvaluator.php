@@ -326,7 +326,7 @@ class StateConditionEvaluator implements StateConditionEvaluatorInterface {
 	 *
 	 * @return string|null The string.
 	 */
-	private static function nonEmptyString(mixed $value): ?string {
+	private static function nonEmptyString($value): ?string {
 		if (is_string($value) === false || $value === '') {
 			return null;
 		}
@@ -352,7 +352,7 @@ class StateConditionEvaluator implements StateConditionEvaluatorInterface {
 	 *
 	 * @return string|null The reference path, or null when the condition reads nothing.
 	 */
-	private function decidingReference(mixed $node, array $document): ?string {
+	private function decidingReference($node, array $document): ?string {
 		if (self::isJunction(node: $node) === false) {
 			return self::firstReferenceOf(node: $node);
 		}
@@ -372,7 +372,7 @@ class StateConditionEvaluator implements StateConditionEvaluatorInterface {
 	 *
 	 * @return bool True when it is.
 	 */
-	private static function isJunction(mixed $node): bool {
+	private static function isJunction($node): bool {
 		return is_array($node) === true && count($node) === 1
 			&& in_array(array_key_first($node), ['and', 'or'], true) === true
 			&& is_array($node[array_key_first($node)]) === true;
@@ -407,7 +407,7 @@ class StateConditionEvaluator implements StateConditionEvaluatorInterface {
 	 *
 	 * @return string|null The reference path, or null when the condition reads nothing.
 	 */
-	private static function firstReferenceOf(mixed $node): ?string {
+	private static function firstReferenceOf($node): ?string {
 		if (is_array($node) === false) {
 			return null;
 		}
@@ -433,7 +433,7 @@ class StateConditionEvaluator implements StateConditionEvaluatorInterface {
 	 *
 	 * @return string|null The reference path.
 	 */
-	private static function referenceUnder(int|string $key, mixed $value): ?string {
+	private static function referenceUnder(int|string $key, $value): ?string {
 		if ($key !== 'var' && $key !== 'prop') {
 			return self::firstReferenceOf(node: $value);
 		}

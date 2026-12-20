@@ -201,7 +201,7 @@ final class ObjectSharingEndpoint {
 	 *
 	 * @return JSONResponse The answer.
 	 */
-	private static function respond(mixed $result, int $status): JSONResponse {
+	private static function respond($result, int $status): JSONResponse {
 		if ($result instanceof JSONResponse) {
 			return $result;
 		}
@@ -219,7 +219,7 @@ final class ObjectSharingEndpoint {
 	 *
 	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
 	 */
-	public function run(Closure $operation, string $context): mixed {
+	public function run(Closure $operation, string $context) {
 		try {
 			return $operation();
 		} catch (\Throwable $e) {
@@ -237,7 +237,7 @@ final class ObjectSharingEndpoint {
 	 *
 	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
 	 */
-	public function runValidated(Closure $operation, string $context): mixed {
+	public function runValidated(Closure $operation, string $context) {
 		try {
 			return $operation();
 		} catch (\Throwable $e) {

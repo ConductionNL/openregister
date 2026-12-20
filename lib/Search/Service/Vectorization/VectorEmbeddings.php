@@ -717,7 +717,7 @@ class VectorEmbeddings implements VectorEmbeddingsInterface, EmbeddingGeneratorI
 	 *
 	 * @return array<string, mixed> The report.
 	 */
-	private static function noVectorsReport(mixed $currentModel): array {
+	private static function noVectorsReport($currentModel): array {
 		return [
 			'has_vectors' => false,
 			'mismatch' => false,
@@ -733,7 +733,7 @@ class VectorEmbeddings implements VectorEmbeddingsInterface, EmbeddingGeneratorI
 	 *
 	 * @return mixed The model.
 	 */
-	private function configuredEmbeddingModel(array $settings): mixed {
+	private function configuredEmbeddingModel(array $settings) {
 		return match ($settings['embeddingProvider'] ?? null) {
 			'openai' => $settings['openaiConfig']['model'] ?? null,
 			'ollama' => $settings['ollamaConfig']['model'] ?? null,
@@ -805,7 +805,7 @@ class VectorEmbeddings implements VectorEmbeddingsInterface, EmbeddingGeneratorI
 	 *
 	 * @return array<string, mixed> The report.
 	 */
-	private function modelReport(mixed $currentModel, int $totalVectors): array {
+	private function modelReport($currentModel, int $totalVectors): array {
 		$existingModels = $this->distinctEmbeddingModels();
 		$nullModelCount = $this->countVectorsWithoutModel();
 		$mismatchDetails = array_values(array_filter($existingModels, static fn ($model): bool => $model !== $currentModel));

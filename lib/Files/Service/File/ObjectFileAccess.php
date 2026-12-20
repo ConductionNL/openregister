@@ -310,7 +310,7 @@ class ObjectFileAccess implements ObjectFileRightsInterface {
 	 *
 	 * @return bool
 	 */
-	private static function blockNamesFileVerbs(mixed $block): bool {
+	private static function blockNamesFileVerbs($block): bool {
 		return is_array($block) === true
 			&& array_intersect(self::FILE_VERBS, array_keys($block)) !== [];
 	}//end blockNamesFileVerbs()
@@ -323,7 +323,7 @@ class ObjectFileAccess implements ObjectFileRightsInterface {
 	 *
 	 * @return bool
 	 */
-	private static function matrixNamesFileVerbs(mixed $block): bool {
+	private static function matrixNamesFileVerbs($block): bool {
 		if (is_array($block) === false) {
 			return false;
 		}
@@ -377,7 +377,7 @@ class ObjectFileAccess implements ObjectFileRightsInterface {
 	 *
 	 * @return bool
 	 */
-	private static function rowsNameFileVerbs(mixed $rows): bool {
+	private static function rowsNameFileVerbs($rows): bool {
 		if (is_array($rows) === false) {
 			return false;
 		}
