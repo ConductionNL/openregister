@@ -161,6 +161,117 @@ class AnnotationNotifierTest extends TestCase {
 		$this->assertSame($notification, $result);
 	}
 
+	/**
+	 * An IL10N over the app's real backend catalogue for one language, or the
+	 * English source when no catalogue is named.
+	 *
+	 * @param string|null $language The l10n/<language>.json to read, or null for English.
+	 *
+	 * @return IL10N
+	 */
+	private function catalogueL10n(?string $language): IL10N {
+		$translations = [];
+		if ($language !== null) {
+			$bundle = json_decode((string)file_get_contents(dirname(__DIR__, 3) . '/l10n/' . $language . '.json'), true);
+			$translations = $bundle['translations'];
+		}
+
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static function (string $text, array $args = []) use ($translations): string {
+				$value = $translations[$text] ?? $text;
+				return vsprintf(is_string($value) === true ? $value : $text, $args);
+			}
+		);
+
+		return $l10n;
+	}//end catalogueL10n()
+
+	/**
+	 * Prepare one object_created notification for "Melding overlast" in
+	 * "Zaakregistratie" in the given language, and return the parsed subject
+	 * and the primary action's label.
+	 *
+	 * @param string $languageCode The reader's language.
+	 *
+	 * @return array{subject: string|null, label: string|null}
+	 */
+	private function preparedMeldingIn(string $languageCode): array {
+		$this->urlGenerator->method('imagePath')->willReturn('/apps/openregister/img/app.svg');
+		$this->urlGenerator->method('linkToRouteAbsolute')->willReturn('https://example.com/apps/openregister/');
+
+		$seen   = ['subject' => null, 'label' => null];
+		$action = $this->createMock(IAction::class);
+		$action->method('setLabel')->willReturnSelf();
+		$action->method('setParsedLabel')->willReturnCallback(
+			static function (string $label) use (&$seen, $action): IAction {
+				$seen['label'] = $label;
+				return $action;
+			}
+		);
+		$action->method('setPrimary')->willReturnSelf();
+		$action->method('setLink')->willReturnSelf();
+
+		$notification = $this->createMock(INotification::class);
+		$notification->method('getApp')->willReturn('openregister');
+		$notification->method('getSubject')->willReturn('object_created');
+		$notification->method('getSubjectParameters')->willReturn([
+			'objectTitle' => 'Melding overlast',
+			'registerName' => 'Zaakregistratie',
+			'registerId' => 'r',
+			'schemaId' => 's',
+			'objectUuid' => 'melding-5',
+		]);
+		$notification->method('createAction')->willReturn($action);
+		$notification->method('setIcon')->willReturnSelf();
+		$notification->method('setLink')->willReturnSelf();
+		$notification->method('addParsedAction')->willReturnSelf();
+		$notification->method('setParsedSubject')->willReturnCallback(
+			static function (string $subject) use (&$seen, $notification): INotification {
+				$seen['subject'] = $subject;
+				return $notification;
+			}
+		);
+
+		$this->notifier->prepare($notification, $languageCode);
+
+		return $seen;
+	}//end preparedMeldingIn()
+
+	/**
+	 * A Dutch reader gets the subject and the action label from the Dutch
+	 * catalogue the app ships, loaded for `nl`.
+	 *
+	 * @return void
+	 * @spec openspec/specs/notificatie-engine/spec.md#scenario-dutch-user-receives-notification-in-dutch
+	 */
+	public function testADutchReaderGetsTheSubjectAndActionInDutch(): void {
+		$this->factory->expects($this->atLeastOnce())->method('get')->with('openregister', 'nl')->willReturn($this->catalogueL10n('nl'));
+
+		$seen = $this->preparedMeldingIn('nl');
+
+		$this->assertSame('Object "Melding overlast" aangemaakt in register "Zaakregistratie"', $seen['subject']);
+		$this->assertNotNull($seen['label']);
+		$this->assertNotSame('View', $seen['label'], 'the action label is Dutch, not the English source');
+		$bundle = json_decode((string)file_get_contents(dirname(__DIR__, 3) . '/l10n/nl.json'), true);
+		$this->assertSame($bundle['translations']['View'], $seen['label']);
+	}//end testADutchReaderGetsTheSubjectAndActionInDutch()
+
+	/**
+	 * The same notification for an English reader reads the English source.
+	 *
+	 * @return void
+	 * @spec openspec/specs/notificatie-engine/spec.md#scenario-english-user-receives-notification-in-english
+	 */
+	public function testAnEnglishReaderGetsTheSubjectAndActionInEnglish(): void {
+		$this->factory->expects($this->atLeastOnce())->method('get')->with('openregister', 'en')->willReturn($this->catalogueL10n(null));
+
+		$seen = $this->preparedMeldingIn('en');
+
+		$this->assertSame('Object "Melding overlast" created in register "Zaakregistratie"', $seen['subject']);
+		$this->assertSame('View', $seen['label']);
+	}//end testAnEnglishReaderGetsTheSubjectAndActionInEnglish()
+
 	public function testRendersCanonicalLocalizedWhenNoText(): void {
 		$l10n = $this->createMock(IL10N::class);
 		// Echo back the interpolated template so we can assert substitution.

@@ -452,12 +452,14 @@ All notification messages (subjects, bodies, action labels) MUST be translatable
 - WHEN a notification is prepared by the `Notifier`
 - THEN the subject MUST be in Dutch, e.g., `Object "Melding overlast" aangemaakt in register "Zaakregistratie"`
 - AND action labels MUST be in Dutch, e.g., `Bekijken`
+- @e2e exclude {notification rendering asserted in unit tests over the shipped catalogue; asserted by phpunit:Notification\AnnotationNotifierTest::testADutchReaderGetsTheSubjectAndActionInDutch (IFactory asked for nl; subject Object "Melding overlast" aangemaakt in register "Zaakregistratie"; label is l10n/nl.json's View, not the English source)}
 
 #### Scenario: English user receives notification in English
 - GIVEN user `john` has Nextcloud language set to `en`
 - WHEN the same notification is prepared
 - THEN the subject MUST be in English, e.g., `Object "Melding overlast" created in register "Zaakregistratie"`
 - AND action labels MUST be in English, e.g., `View`
+- @e2e exclude {notification rendering asserted in unit tests; asserted by phpunit:Notification\AnnotationNotifierTest::testAnEnglishReaderGetsTheSubjectAndActionInEnglish (IFactory asked for en; subject Object "Melding overlast" created in register "Zaakregistratie"; label View)}
 
 #### Scenario: Custom template messages use user's language
 @e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
