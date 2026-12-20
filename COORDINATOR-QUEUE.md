@@ -25778,3 +25778,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T05:12:19Z launchpad-budget-red-1219 (pool cx-2) NOTE launchpad#4522 proof dispatch 50578969601 done: E2E failures 17 -> 5, none new (all red on main too); summary comment on the PR. Ready to merge as is (non-draft).
 - 2026-12-20T05:13:50Z coordinator (pool merge) MERGED integriq#4930@2c89d16f nextcloud-vue#3622@0bdcd690 openregister#16481@b9a933c4 
 - 2026-12-20T05:16Z or-mod-builder B1 HALTED: no WORKER= in routine prompt (HALT 13 Dec 2026); no work held, no leases [skip ci]
+- 2026-12-20T05:18:53Z dossiq-n1 HALTED (13 Dec halt still at top of APP-LANE-START.md and LANES.md; routine trig_013MPTMo3rJXhBWBFGYVJN57 has no WORKER=; no leases held, nothing unpushed, no work done; routine still fires hourly, pause it)
