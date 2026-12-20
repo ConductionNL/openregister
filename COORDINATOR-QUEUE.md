@@ -25667,3 +25667,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T03:26:32Z conduction-boards-gap-1217 (pool cx-4) NOTE portaliq#4763 now 0d73e9e2: fixes the gate-122 SIG ratchet red on a120a2d8 (admits McCabe, askPaymentStep/submitAction NLOC); CI rerunning. MEMORY: CI's gate-122 (hydra-gates @main) counts McCabe > 5 and NLOC > 15 worsening; the vendored vendor/conduction/hydra-gates checker does not, so a local 0-finding run is not proof.
 - 2026-12-20T03:26Z or-unit-U08 HALTED: no WORKER= in routine prompt (wave7/UNIT-LANE.md HALT 13 Dec); no unpushed work, no leases held [skip ci]
 - 2026-12-20T03:28:14Z or-mod-lander HALTED (13 Dec halt, no WORKER= in routine trig_0128MFyaDSB8Wqoy5NS964Tv; nothing unpushed, no lease held, nothing landed; routine still fires hourly, pause it) [skip ci]
+- 2026-12-20T03:30Z or-unit-U13 HALTED: no WORKER= in routine prompt; no unpushed work, no leases held [skip ci]
