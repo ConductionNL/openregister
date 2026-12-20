@@ -31,6 +31,12 @@ Measured on 20 Dec: a hand-made manifest page with `redirect_url: https://cloud.
 4. A manual fallback ("I already have an App") takes the App id, installation id and a .pem upload, which goes straight to the broker.
 5. Tests: PHPUnit for manifest building, nonce validation (missing, expired, other user) and the conversion with a recorded response. Playwright for the button through to a mocked callback. The docs page leads with the one-click route.
 
+### Constraints from Ruben's first attempt (20 Dec, 11:51)
+- **It must not depend on the instance's default app** (launchpad, portaliq or anything else). Every URL GitHub sends the browser to (`redirect_url`, `setup_url`, and the post-install redirect) is an absolute integriq route built with IURLGenerator::linkToRouteAbsolute. Never the instance root, never a front-end route that a default-app redirect can swallow. The callback handles a logged-out admin by passing through Nextcloud login with `redirect_url` preserved, query string included.
+- The App **name is editable** on the form (default "<instance name> integriq"). GitHub App names are global, so a name collision comes back from GitHub as an error that the screen shows. Let the admin rename and retry.
+- **Local testing:** GitHub redirects the browser, so creation works from http://localhost:8080 too. When the instance URL is not publicly reachable (localhost, private IP, .local), create the App with the webhook `active: false` and show "webhooks need a public URL". The admin can still create and install the App, and polling still works. Test it end to end on a local stack with a throwaway App called "integriq local test".
+- **Acceptance (Ruben):** once released, Ruben creates Conduction's real App by pressing the button on cloud.conduction.nl's integriq. Write in FOR-RUBEN only: the version to deploy, and "press Create GitHub App, then Install, then done".
+
 Finished when the spec is archived, the shared connection and docs are merged into main, and issue-tracker-sync 5.2 is ticked. Then create accounts/done/integriq-github-app-connection-1220.
 
 Rules: accounts/WORKER.md and accounts/BRANCH-MODEL.md. No Co-Authored-By, Signed-off-by or Assisted-by trailers. Kill processes by PID only. Never read or print credential values. You get no real GitHub App: test with generated test keys and recorded GitHub API fixtures. Hand back each PR as `READY integriq#<pr> integriq-github-app-connection-1220`.
