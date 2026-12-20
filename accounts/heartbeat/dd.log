@@ -778,3 +778,5 @@
 2026-12-20T22:43:57Z dd-1 end or-phpmd-size size rules: -5 on 5 classes + batch-15b component edge fixed (#16491 0d4534b4)
 2026-12-20T22:44:49Z dd-3 end app-opencatalogi green:yes scenarios:covered 86->83 uncovered perf:0 sig:0 units (PR opencatalogi#3809)
 - 2026-12-20T22:44:49Z dd-3 run-end 20m(sandbox clock; real time longer) reason:context-full lanes:app-opencatalogi
+2026-12-20T22:46:46Z dd-8 end or-phpmd-coupling CouplingBetweenObjects: 295->290 (5 classes on #16515)
+- 2026-12-20T22:46:46Z dd-8 run-end 43m reason:other: work time used (started 22:02Z; ~10 min of it on the full-lib phpmd scan) lanes:or-phpmd-coupling
