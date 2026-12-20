@@ -6280,3 +6280,4 @@ Files/Service/TextExtraction/EmlAttachmentFilename.php,,Files,,,,,Files
 Files/Service/File/ObjectFolderNames.php,,Files,,,,,Files
 Search/Service/ResultObjectIdentity.php,,Search,,,,,Search
 Db/MagicMapper/MagicIntegerColumn.php,,Db,,,,,Core
+Db/SchemaBoundTightening.php,,Db,,,,,Core

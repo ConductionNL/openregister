@@ -87,27 +87,7 @@ final class SchemaPropertyInheritance {
 		'else',
 	];
 
-	/**
-	 * Constraints a child may not change once the parent sets them, with their violation message.
-	 */
-	private const FIXED_VALUE_MESSAGES = [
-		'format' => "Schema '%s': Property '%s' cannot change format from '%s' to '%s'",
-		'pattern' => "Schema '%s': Property '%s' pattern cannot be changed from '%s' to '%s'",
-	];
 
-	/**
-	 * Numeric bounds, with the direction in which a child would relax them and its comparison sign.
-	 */
-	private const BOUND_RELAXATIONS = [
-		'minimum' => ['decreased', -1],
-		'minLength' => ['decreased', -1],
-		'minItems' => ['decreased', -1],
-		'minProperties' => ['decreased', -1],
-		'maximum' => ['increased', 1],
-		'maxLength' => ['increased', 1],
-		'maxItems' => ['increased', 1],
-		'maxProperties' => ['increased', 1],
-	];
 
 	/**
 	 * Constructor.
@@ -347,15 +327,24 @@ final class SchemaPropertyInheritance {
 			return;
 		}
 
-		if (isset(self::FIXED_VALUE_MESSAGES[$constraint]) === true) {
-			$this->assertFixedValueKept(constraint: $constraint, pair: $pair);
+		if ($this->bounds()->isFixedValue(constraint: $constraint) === true) {
+			$this->bounds()->assertFixedValueKept(constraint: $constraint, pair: $pair);
 			return;
 		}
 
-		if (isset(self::BOUND_RELAXATIONS[$constraint]) === true) {
-			$this->assertBoundNotRelaxed(constraint: $constraint, pair: $pair);
+		if ($this->bounds()->isBound(constraint: $constraint) === true) {
+			$this->bounds()->assertBoundNotRelaxed(constraint: $constraint, pair: $pair);
 		}
 	}//end assertNotRelaxed()
+
+	/**
+	 * The format, pattern and numeric-bound checks for this schema and property path.
+	 *
+	 * @return SchemaBoundTightening
+	 */
+	private function bounds(): SchemaBoundTightening {
+		return new SchemaBoundTightening(schemaId: $this->schemaId, path: $this->path);
+	}//end bounds()
 
 	/**
 	 * Reject a type change that admits types the parent does not.
@@ -423,45 +412,7 @@ final class SchemaPropertyInheritance {
 		}
 	}//end assertEnumNotWidened()
 
-	/**
-	 * Reject a change of a format or pattern the parent sets.
-	 *
-	 * @param string $constraint The constraint, a key of FIXED_VALUE_MESSAGES.
-	 * @param array  $pair       The parent's value and the child's value.
-	 *
-	 * @throws Exception If the child changes the parent's value.
-	 *
-	 * @return void
-	 */
-	private function assertFixedValueKept(string $constraint, array $pair): void {
-		[$parentValue, $childValue] = $pair;
-		if ($parentValue !== null && $parentValue !== $childValue) {
-			$this->refuse(format: self::FIXED_VALUE_MESSAGES[$constraint], args: [$parentValue, $childValue]);
-		}
-	}//end assertFixedValueKept()
 
-	/**
-	 * Reject a numeric bound moved in the direction that relaxes it.
-	 *
-	 * @param string $constraint The bound, a key of BOUND_RELAXATIONS.
-	 * @param array  $pair       The parent's bound and the child's bound.
-	 *
-	 * @throws Exception If the child relaxes the bound.
-	 *
-	 * @return void
-	 */
-	private function assertBoundNotRelaxed(string $constraint, array $pair): void {
-		[$parentValue, $childValue] = $pair;
-		if (is_numeric($parentValue) === false || is_numeric($childValue) === false) {
-			return;
-		}
-
-		[$direction, $sign] = self::BOUND_RELAXATIONS[$constraint];
-		if (($childValue <=> $parentValue) === $sign) {
-			$format = "Schema '%s': Property '%s' %s cannot be %s from %s to %s (relaxes constraint)";
-			$this->refuse(format: $format, args: [$constraint, $direction, $parentValue, $childValue]);
-		}
-	}//end assertBoundNotRelaxed()
 
 	/**
 	 * Reject a child that empties a scalar property the parent sets.
