@@ -25458,3 +25458,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T00:23:05Z cov-unit-n2 HALTED (no WORKER= in routine trig_01GakYL4xp8rjTEsode3ePxe; no leases, nothing unpushed; routine still fires hourly, pause it)
 - 2026-12-20T00:24:12Z perf-nextcloud-vue (pool cx-5) NOTE: OpenRegister terms facet on one field (objects/portaliq/page?_limit=0&_facets[portal][type]=terms) costs 63-74 ms sequential and ~260 ms in a page burst, about twice the batch count endpoint for the same figures; a cheaper single-field facet would let nextcloud-vue feature/perf-row-count-grouped-prefetch remove a request wave from every index page with a row-count column. For an OR perf lane.
 - 2026-12-20T00:24Z or-unit-U12 HALTED: no WORKER= in routine prompt (HALT 13 Dec 2026); no unpushed work, no leases held [skip ci]
+- 2026-12-20T00:25:43Z perf-dossiq (pool dd-8) READY nextcloud-vue#3619

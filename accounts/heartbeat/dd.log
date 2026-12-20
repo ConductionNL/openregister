@@ -79,3 +79,5 @@
 2026-12-20T00:20:50Z dd-2 start
 2026-12-20T00:23:31Z dd-6 end app-integriq green:yes scenarios:739->678 perf:0 sig:0 (+fix #4926)
 - 2026-12-20T00:23:31Z dd-6 run-end 34m reason:other: correction of the 00:19Z line (that said ~45m at 31m); continued the lane to 34m, stopping here with all work pushed and notes written lanes:app-integriq
+2026-12-20T00:37:09Z dd-8 end perf-dossiq items 0/9 PR nextcloud-vue#3619 (3 dup reads per case open removed, measured)
+- 2026-12-20T00:37:09Z dd-8 run-end 35m reason:other: one lane done and pushed with ~10 min left, too little for another lane's stack setup lanes:perf-dossiq

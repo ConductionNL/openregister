@@ -1,1 +1,1 @@
-2026-12-19T23:23:36Z rc-7 item 875 ticked (met in code); the rest need the reference stack with a seeded dossiq (32, 43, 45, 58, 180, 531, 1435, 1442: mostly nextcloud-vue code); no PR
+2026-12-20T00:37:09Z dd-8 nextcloud-vue#3619 (case page: 3 duplicate reads removed: caseType, dossiq/43, case-types//terms); 2 open dossiq items annotated with a fresh measurement; next: dossiq/44 store-vs-widget dup, wave chain
