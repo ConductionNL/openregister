@@ -4,3 +4,4 @@
 2026-12-20T21:31:55Z cb-1 start
 2026-12-20T21:32:51Z cb-1 end perf-dossiq items 0/1 no PR
 - 2026-12-20T21:32:51Z cb-1 run-end 12m reason:other: dossiq perf item L left needs nextcloud-vue fix plus reference stack; dossiq repo not attached at start (needed add_repo); stopped early, not continued to second lane lanes:perf-dossiq
+2026-12-20T22:32:05Z cb-1 start
