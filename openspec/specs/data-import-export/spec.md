@@ -249,6 +249,7 @@ Export operations MUST respect the same filters, sort orders, and search queries
 - **WHEN** `ExportService::fetchObjectsForExport()` processes the filter
 - **THEN** the `@self.` prefix MUST be stripped and the filter applied as a metadata filter on the `owner` field
 - **AND** only objects owned by `admin` SHALL appear in the export
+- @e2e exclude query building with no screen of its own; asserted by phpunit:Service\ExportServicePropertyFilterTest::testAPropertyFilterNarrowsTheExport
 
 #### Scenario: Export with multi-tenancy control
 - **GIVEN** the export request includes `_multi=false`
@@ -658,6 +659,7 @@ unresolvable register/schema MUST return HTTP 404; failures MUST return HTTP 500
 - **WHEN** `BulkController::deleteSchemaObjects()` runs
 - **THEN** the register/schema identifiers MUST be resolved to numeric IDs and `deleteObjectsBySchema()` invoked
 - **AND** the response MUST include `success: true`, `deleted_count`, `deleted_uuids`, `register_id`, `schema_id`, and `hard_delete`
+- @e2e exclude an admin API with no screen of its own; asserted by phpunit:Controller\BulkControllerCharacterisationTest::testDeletingASchemasObjectsResolvesTheSlugsAndReportsTheDelete
 
 #### Scenario: Bulk delete rejects a non-numeric schema id where one is required
 - **GIVEN** a `deleteSchema()` request with a non-numeric `schema`
@@ -669,6 +671,7 @@ unresolvable register/schema MUST return HTTP 404; failures MUST return HTTP 500
 - **GIVEN** a numeric register id
 - **WHEN** `deleteRegister()` runs
 - **THEN** `deleteObjectsByRegister()` MUST be invoked and the response MUST include `deleted_count`, `deleted_uuids`, and `register_id`
+- @e2e exclude an admin API with no screen of its own; asserted by phpunit:Controller\BulkControllerCharacterisationTest::testDeletingARegistersObjectsReportsTheDelete
 
 #### Scenario: Unresolvable register/schema returns 404
 - **GIVEN** a `deleteSchemaObjects()` request whose register or schema cannot be resolved
