@@ -36,6 +36,8 @@ use ReflectionMethod;
  * only the job, the action and the object.
  *
  * @covers \OCA\OpenRegister\Service\BulkJob\BulkJobExecutor
+ * @covers \OCA\OpenRegister\Service\BulkJob\BulkJobVersions
+ * @covers \OCA\OpenRegister\Service\BulkJob\BulkJobMemberAudit
  * @uses   \OCA\OpenRegister\Service\BulkJob\BulkJobPass
  * @uses   \OCA\OpenRegister\Db\BulkJob
  * @uses   \OCA\OpenRegister\Db\ObjectEntity

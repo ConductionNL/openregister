@@ -48,6 +48,8 @@ use Psr\Log\NullLogger;
 /**
  * @covers \OCA\OpenRegister\Service\BulkJob\BulkJobService
  * @covers \OCA\OpenRegister\Service\BulkJob\BulkJobExecutor
+ * @covers \OCA\OpenRegister\Service\BulkJob\BulkJobVersions
+ * @covers \OCA\OpenRegister\Service\BulkJob\BulkJobMemberAudit
  * @uses   \OCA\OpenRegister\Service\BulkJob\BulkJobActions
  * @uses   \OCA\OpenRegister\Service\BulkJob\BulkJobEnvironment
  * @uses   \OCA\OpenRegister\Service\BulkJob\BulkJobStore

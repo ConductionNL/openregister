@@ -42,7 +42,6 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\BulkJobRefusedException;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
 use OCA\OpenRegister\Service\BulkActionRegistry;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
@@ -66,6 +65,20 @@ class BulkJobExecutor {
 	public const RULE_NOT_VISIBLE = 'the object does not exist, or the read rule on its schema does not include you';
 
 	/**
+	 * Counts schema versions and refuses a mixed selection.
+	 *
+	 * @var BulkJobVersions
+	 */
+	private readonly BulkJobVersions $versions;
+
+	/**
+	 * Writes the audit entry of each member the job wrote.
+	 *
+	 * @var BulkJobMemberAudit
+	 */
+	private readonly BulkJobMemberAudit $audit;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param BulkJobExecutorStores   $stores   The persistence collaborators of the bulk job executor.
@@ -77,6 +90,8 @@ class BulkJobExecutor {
 		private readonly BulkJobExecutorServices $services,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->versions = new BulkJobVersions();
+		$this->audit    = new BulkJobMemberAudit(recorder: $stores->auditTrailMapper, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -92,57 +107,8 @@ class BulkJobExecutor {
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
 	public function assertGuards(BulkActionInterface $action, array $objects): void {
-		if (in_array(BulkActionInterface::GUARD_HOMOGENEITY, $action->getGuards(), true) === false) {
-			return;
-		}
-
-		$versions = $this->versionCounts(objects: $objects);
-		if (count($versions) < 2) {
-			return;
-		}
-
-		throw new BulkJobRefusedException(
-			message: 'The action '.$action->getId().' refuses a selection spanning more than one schema version. '
-				.'This selection holds '.$this->describeVersions(versions: $versions).'.',
-			reason: 'homogeneity',
-			details: ['versions' => $versions]
-		);
+		$this->versions->assertHomogeneous(action: $action, objects: $objects);
 	}//end assertGuards()
-
-	/**
-	 * Count the objects per schema version, sorted by version.
-	 *
-	 * @param ObjectEntity[] $objects The resolved selection
-	 *
-	 * @return array<string, int> Object count keyed by version ('unversioned' for none)
-	 */
-	private function versionCounts(array $objects): array {
-		$versions = [];
-		foreach ($objects as $object) {
-			$version = ($this->schemaVersionOf(object: $object) ?? 'unversioned');
-			$versions[$version] = (($versions[$version] ?? 0) + 1);
-		}
-
-		ksort($versions);
-
-		return $versions;
-	}//end versionCounts()
-
-	/**
-	 * Name each version with its count, e.g. "1.0.0 (3), 2.0.0 (1)".
-	 *
-	 * @param array<string, int> $versions Object count keyed by version
-	 *
-	 * @return string The readable list
-	 */
-	private function describeVersions(array $versions): string {
-		$named = [];
-		foreach ($versions as $version => $count) {
-			$named[] = $version.' ('.$count.')';
-		}
-
-		return implode(', ', $named);
-	}//end describeVersions()
 
 	/**
 	 * Write the member rows of a preview, and the counts they add up to.
@@ -194,7 +160,7 @@ class BulkJobExecutor {
 		$result = $this->rehearse(pass: $pass, object: $object);
 		$version = null;
 		if ($object !== null) {
-			$version = $this->schemaVersionOf(object: $object);
+			$version = $this->versions->of(object: $object);
 		}
 
 		$plan = $this->reversalPlanOf(pass: $pass, object: $object);
@@ -377,7 +343,7 @@ class BulkJobExecutor {
 
 		$result = (new BulkActionInvoker())->apply(action: $pass->action, step: $pass->stepFor(object: $object, commit: true));
 		if ($result->isApplied() === true) {
-			$this->recordAudit(job: $pass->job, object: $object);
+			$this->audit->record(job: $pass->job, object: $object);
 			$this->keepPlan(member: $member, plan: $plan);
 		}
 
@@ -531,56 +497,6 @@ class BulkJobExecutor {
 	}//end recordCommitted()
 
 	/**
-	 * Write the member's own audit entry, referencing the job.
-	 *
-	 * The job is one audited act and every member carries its own entry, so
-	 * the reason the operator typed is readable from the object as well as
-	 * from the job (D-7).
-	 *
-	 * @param BulkJob $job The job.
-	 * @param ObjectEntity $object The object that was written.
-	 *
-	 * @return void
-	 */
-	private function recordAudit(BulkJob $job, ObjectEntity $object): void {
-		try {
-			$this->stores->auditTrailMapper->writeObjectEvent(entry: $this->auditEntry(job: $job, object: $object));
-		} catch (\Throwable $exception) {
-			// The write already happened. Losing the extra entry is bad;
-			// pretending the write did not happen would be worse.
-			$this->logger->error(
-				message: '[BulkJobExecutor] Could not write the member audit entry',
-				context: [
-					'job' => $job->getUuid(),
-					'object' => $object->getUuid(),
-					'error' => $exception->getMessage(),
-				]
-			);
-		}
-	}//end recordAudit()
-
-	/**
-	 * The audit entry for one member the job wrote.
-	 *
-	 * @param BulkJob      $job    The job
-	 * @param ObjectEntity $object The object that was written
-	 *
-	 * @return ObjectAuditEntry The entry
-	 */
-	private function auditEntry(BulkJob $job, ObjectEntity $object): ObjectAuditEntry {
-		return new ObjectAuditEntry(
-			object: $object,
-			action: 'bulk.applied',
-			context: [
-				'bulkJob' => $job->getUuid(),
-				'bulkAction' => $job->getAction(),
-				'reason' => $job->getJustification(),
-			],
-			actorId: $job->getStartedBy()
-		);
-	}//end auditEntry()
-
-	/**
 	 * Stop the job before the member it was about to act on.
 	 *
 	 * Cancelling leaves what is already committed committed, stops before the
@@ -647,25 +563,4 @@ class BulkJobExecutor {
 		return $this->services->userManager->get($uid);
 	}//end actorOf()
 
-	/**
-	 * The schema version an object carries, if it records one.
-	 *
-	 * @param ObjectEntity $object The object.
-	 *
-	 * @return string|null The schema version.
-	 */
-	private function schemaVersionOf(ObjectEntity $object): ?string {
-		// The getter resolves through Entity::__call, and the @method
-		// annotation on ObjectEntity is what makes it visible to static
-		// analysis. Reading the version off jsonSerialize() does NOT work:
-		// that method omits the field entirely, so every member came back
-		// unversioned and the homogeneity guard never fired.
-		$version = $object->getSchemaVersion();
-
-		if (is_string($version) === false || $version === '') {
-			return null;
-		}
-
-		return $version;
-	}//end schemaVersionOf()
 }//end class

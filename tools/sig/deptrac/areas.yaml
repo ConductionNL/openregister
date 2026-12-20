@@ -4328,6 +4328,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/BulkJob/BulkJobLimitsInterface[.]php$'
         - type: directory
+          value: 'lib/Service/BulkJob/BulkJobMemberAudit[.]php$'
+        - type: directory
           value: 'lib/Service/BulkJob/BulkJobPass[.]php$'
         - type: directory
           value: 'lib/Service/BulkJob/BulkJobProgressInterface[.]php$'
@@ -4353,6 +4355,8 @@ deptrac:
           value: 'lib/Service/BulkJob/BulkJobStall[.]php$'
         - type: directory
           value: 'lib/Service/BulkJob/BulkJobStore[.]php$'
+        - type: directory
+          value: 'lib/Service/BulkJob/BulkJobVersions[.]php$'
         - type: directory
           value: 'lib/Service/BulkJob/BulkSelectionResolver[.]php$'
         - type: directory
