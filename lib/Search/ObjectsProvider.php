@@ -184,11 +184,8 @@ class ObjectsProvider implements IFilteringProvider {
 		$this->fileHits       = $arms?->fileHits;
 		$this->indexNarrowing = $arms?->indexNarrowing;
 		$this->scopeCatalog   = ($arms->scopeCatalog ?? new SearchScopeCatalog(catalog: $catalog, logger: $output->logger));
-		$this->identityFilter = new ObjectsIdentityFilter(
-			identities: ($arms->identities
-				?? new SearchProviderIdentities(l10n: $output->l10n, logger: $output->logger, claims: $this->scopeCatalog)),
-			scopeCatalog: $this->scopeCatalog
-		);
+		$identities           = ($arms->identities ?? new SearchProviderIdentities(l10n: $output->l10n, logger: $output->logger, claims: $this->scopeCatalog));
+		$this->identityFilter = new ObjectsIdentityFilter(identities: $identities, scopeCatalog: $this->scopeCatalog);
 		$this->chunkSearch    = new ObjectsChunkSearch(container: $container, output: $output);
 		$this->fileArm        = new ObjectsFileArm(fileHits: $arms?->fileHits, output: $output);
 		$this->window         = new ObjectsSearchWindow();
