@@ -180,6 +180,7 @@ The answer SHALL never hold a name, a BSN, a person object or the address object
 - GIVEN the source carries no `configuration.residentCount`, or a value other than `true`
 - WHEN the count is asked
 - THEN the answer is `{ unavailable: true, cause: 'resident-count-not-enabled' }` and the registry is not called
+- @e2e exclude a provider answer with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Integration\Providers\BrpPersonProviderResidentCountTest::testWithoutTheSettingTheRegistryIsNotAsked
 
 #### Scenario: no number and no address in the answer or the log
 
@@ -187,6 +188,7 @@ The answer SHALL never hold a name, a BSN, a person object or the address object
 - WHEN the provider answers and logs
 - THEN the answer holds only `total` and `meta`, or `unavailable` and `cause`
 - AND no log line holds the address object id or a burgerservicenummer
+- @e2e exclude a provider answer and its log, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Integration\Providers\BrpPersonProviderResidentCountTest::testItCountsTheResidentsAndAnswersNothingAboutThem and phpunit:OCA\OpenRegister\Tests\Unit\Service\Integration\Providers\BrpPersonProviderResidentCountTest::testAnUnexpectedFailureIsLoggedWithoutTheAddress
 
 ### Requirement: a call may be recorded without its bodies
 
@@ -197,12 +199,14 @@ The answer SHALL never hold a name, a BSN, a person object or the address object
 - GIVEN integriq's CallService, whose `call` takes `withholdBodies`
 - WHEN a provider calls with `withholdBodies: true`
 - THEN the CallService receives `withholdBodies: true` and the request options do not carry it
+- @e2e exclude a call between two apps, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Integration\ExternalIntegrationRouterTest::testWithheldBodiesReachTheConnectorAndNotTheRequestOptions
 
 #### Scenario: an older connector is not called
 
 - GIVEN a CallService whose `call` has no `withholdBodies` parameter
 - WHEN a provider calls with `withholdBodies: true`
 - THEN the CallService is not called and the router fails with `connector-cannot-withhold-bodies`, without an error log line
+- @e2e exclude a call between two apps, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Integration\ExternalIntegrationRouterTest::testAConnectorThatCannotWithholdBodiesIsNotCalled
 
 ### Requirement: The BRP provider answers a resident's partner and children, minimised (REQ-BRP-FAM-001)
 
