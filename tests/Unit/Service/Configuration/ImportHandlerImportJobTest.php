@@ -182,7 +182,7 @@ class ImportHandlerImportJobTest extends TestCase {
 			->with(new FinishedImportJob(appId: 'learniq.demo', importJobId: 'job-1', version: '0.2.0', objectsWritten: 0))
 			->willReturn(true);
 
-		$result = $this->handler($this->recorder)->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport('learniq.demo', ['components' => []], '0.2.0'));
+		$result = $this->handler($this->recorder)->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport('learniq.demo', ['components' => []], '0.2.0', force: false));
 
 		$this->assertSame('job-1', $result['importJobId']);
 		$this->assertSame('begin', $calls[0]);
@@ -200,7 +200,7 @@ class ImportHandlerImportJobTest extends TestCase {
 		$this->recorder->method('begin')->willReturn('job-2');
 		$this->recorder->method('recordFinished')->willReturn(false);
 
-		$result = $this->handler($this->recorder)->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport('learniq.demo', ['components' => []], '0.2.0'));
+		$result = $this->handler($this->recorder)->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport('learniq.demo', ['components' => []], '0.2.0', force: false));
 
 		$this->assertNull($result['importJobId']);
 	}
@@ -220,7 +220,7 @@ class ImportHandlerImportJobTest extends TestCase {
 
 		$this->expectException(Exception::class);
 
-		$this->handler($this->recorder)->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport('learniq.demo', ['components' => []], '0.2.0'));
+		$this->handler($this->recorder)->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport('learniq.demo', ['components' => []], '0.2.0', force: false));
 	}
 
 	/**
@@ -231,7 +231,7 @@ class ImportHandlerImportJobTest extends TestCase {
 	public function testWithoutARecorderTheImportRunsUntagged(): void {
 		$this->appConfig->method('getValueString')->willReturn('');
 
-		$result = $this->handler(null)->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport('learniq.demo', ['components' => []], '0.2.0'));
+		$result = $this->handler(null)->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport('learniq.demo', ['components' => []], '0.2.0', force: false));
 
 		$this->assertArrayHasKey('importJobId', $result);
 		$this->assertNull($result['importJobId']);

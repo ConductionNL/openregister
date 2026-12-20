@@ -387,7 +387,7 @@ class ChangeGateListener implements IEventListener {
 
 		// The held write throws out of the save and its transaction rolls back;
 		// the pending change and its approval tasks are written once it has.
-		AfterCommitQueue::afterSettle(
+		(new AfterCommitQueue())->afterSettle(
 			function () use ($base, $key, $chainKey, $changes, $submitter, $template): void {
 				$this->drafts->createDraftVersion(object: $base, key: $key, name: $chainKey, changes: $changes, actor: $submitter);
 				if ($template !== null) {

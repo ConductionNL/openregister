@@ -89,12 +89,12 @@ class NamedUserScopeTest extends TestCase {
 	}
 
 	public function testASystemScopeIsLiftedForTheCallable(): void {
-		$inside = SystemOperationContext::run(
-			fn (): bool => $this->scope->run($this->user('alice'), static fn (): bool => SystemOperationContext::isActive())
+		$inside = (new SystemOperationContext())->run(
+			fn (): bool => $this->scope->run($this->user('alice'), static fn (): bool => (new SystemOperationContext())->isActive())
 		);
 
 		$this->assertFalse($inside);
-		$this->assertFalse(SystemOperationContext::isActive());
+		$this->assertFalse((new SystemOperationContext())->isActive());
 	}
 
 	public function testNestedScopesReturnToTheirCaller(): void {

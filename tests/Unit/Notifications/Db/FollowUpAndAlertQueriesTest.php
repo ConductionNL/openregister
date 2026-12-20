@@ -172,7 +172,8 @@ class FollowUpAndAlertQueriesTest extends TestCase {
 		$log = $this->log();
 		$this->assertStringContainsString('from(openregister_views, NULL)', $log);
 		$this->assertStringContainsString('where(isNotNull(alert))', $log);
-		$this->assertStringContainsString('orderBy(alert_evaluated_at, ASC)', $log);
+		$this->assertStringContainsString('orderBy(CASE WHEN alert_evaluated_at IS NULL THEN 0 ELSE 1 END, ASC)', $log);
+		$this->assertStringContainsString('addOrderBy(alert_evaluated_at, ASC)', $log);
 		$this->assertStringContainsString('setMaxResults(20)', $log);
 	}//end testViewsWithAlertsLeastRecentlyEvaluatedFirst()
 }//end class

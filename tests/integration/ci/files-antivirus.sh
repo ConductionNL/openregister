@@ -15,12 +15,22 @@
 #    daemon that never answers fails the job rather than letting every upload
 #    test fail with 503 for a reason nobody reads.
 # 2. files_antivirus from the app store, in daemon mode against that container.
+#
+# A stack where Nextcloud runs in a container (api-test-coverage.yml's
+# .github/docker-compose.ci.yml) starts the or-clamav service itself, so step 1
+# finds it running and only waits. It sets OCC to its in-container occ and
+# AV_HOST to the service name, because Nextcloud reaches ClamAV over the compose
+# network, not over the runner's 127.0.0.1.
 
 set -euo pipefail
 
 CLAMAV_IMAGE="${CLAMAV_IMAGE:-clamav/clamav:stable}"
 CLAMAV_PORT="${CLAMAV_PORT:-3310}"
 CLAMAV_WAIT_SECONDS="${CLAMAV_WAIT_SECONDS:-300}"
+# The occ command, split into words on purpose (e.g. "docker exec -u www-data nextcloud php occ").
+OCC="${OCC:-php occ}"
+# Where Nextcloud itself reaches the daemon.
+AV_HOST="${AV_HOST:-127.0.0.1}"
 
 if ! docker ps --format '{{.Names}}' | grep -qx or-clamav; then
 	docker run -d --name or-clamav -p "127.0.0.1:${CLAMAV_PORT}:3310" "${CLAMAV_IMAGE}" > /dev/null
@@ -45,13 +55,13 @@ until clamd_answers 2> /dev/null; do
 	sleep 5
 done
 
-if ! php occ app:list --output=json | grep -q '"files_antivirus"'; then
-	php occ app:install files_antivirus
+if ! ${OCC} app:list --output=json | grep -q '"files_antivirus"'; then
+	${OCC} app:install files_antivirus
 fi
-php occ app:enable files_antivirus
-php occ config:app:set files_antivirus av_mode --value=daemon
-php occ config:app:set files_antivirus av_host --value=127.0.0.1
-php occ config:app:set files_antivirus av_port --value="${CLAMAV_PORT}"
-php occ config:app:set files_antivirus av_infected_action --value=only_log
+${OCC} app:enable files_antivirus
+${OCC} config:app:set files_antivirus av_mode --value=daemon
+${OCC} config:app:set files_antivirus av_host --value="${AV_HOST}"
+${OCC} config:app:set files_antivirus av_port --value="${CLAMAV_PORT}"
+${OCC} config:app:set files_antivirus av_infected_action --value=only_log
 
-echo "files_antivirus enabled in daemon mode, ClamAV answering on ${CLAMAV_PORT}"
+echo "files_antivirus enabled in daemon mode, ClamAV answering on ${AV_HOST}:${CLAMAV_PORT}"

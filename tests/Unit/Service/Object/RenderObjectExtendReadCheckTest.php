@@ -392,7 +392,7 @@ return new RenderObject(
 	}
 
 	public function testASystemOperationKeepsEveryObject(): void {
-		$data = SystemOperationContext::run(
+		$data = (new SystemOperationContext())->run(
 			fn (): array => $this->renderer()->renderEntity(entity: $this->parent(self::CLOSED, []), _extend: ['one'])->getObject()
 		);
 

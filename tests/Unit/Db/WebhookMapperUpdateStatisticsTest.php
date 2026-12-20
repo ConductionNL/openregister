@@ -89,7 +89,7 @@ final class WebhookMapperUpdateStatisticsTest extends TestCase {
 		$mapper->updateStatistics(webhook: $webhook, success: false);
 
 		$this->assertSame([], $webhook->getUpdatedFields());
-		$this->assertFalse(SystemOperationContext::isActive());
+		$this->assertFalse((new SystemOperationContext())->isActive());
 	}//end testCountersBypassTheEditPath()
 
 	private function webhook(): Webhook {

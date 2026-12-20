@@ -280,14 +280,14 @@ class ConfigurationServiceDelegationTest extends TestCase {
 			->with(new \OCA\OpenRegister\Service\Configuration\AppImport('app', ['x' => 1], '3.0', false))
 			->willReturnCallback(
 				static function () use (&$scoped): array {
-					$scoped = SystemOperationContext::isActive();
+					$scoped = (new SystemOperationContext())->isActive();
 					return ['c' => 3];
 				}
 			);
 
 		self::assertSame(['c' => 3], $this->service()->importFromApp('app', ['x' => 1], '3.0'));
 		self::assertTrue($scoped);
-		self::assertFalse(SystemOperationContext::isActive());
+		self::assertFalse((new SystemOperationContext())->isActive());
 	}//end testAnAppImportRunsAsASystemOperation()
 
 	/**

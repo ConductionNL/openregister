@@ -84,14 +84,14 @@ class AnonymousEvaluationContextTest extends TestCase {
 	public function testTheSystemScopeYieldsWhileAnonymousIsActive(): void {
 		$insideBoth = null;
 		$afterAnonymous = null;
-		SystemOperationContext::run(
+		(new SystemOperationContext())->run(
 			function () use (&$insideBoth, &$afterAnonymous): void {
 				AnonymousEvaluationContext::run(
 					function () use (&$insideBoth): void {
-						$insideBoth = SystemOperationContext::isActive();
+						$insideBoth = (new SystemOperationContext())->isActive();
 					}
 				);
-				$afterAnonymous = SystemOperationContext::isActive();
+				$afterAnonymous = (new SystemOperationContext())->isActive();
 			}
 		);
 		$this->assertFalse($insideBoth, 'system trust must be withheld inside the anonymous scope');

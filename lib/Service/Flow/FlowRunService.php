@@ -175,8 +175,6 @@ class FlowRunService implements FlowRunServiceInterface {
 	 *
 	 * @return FlowStreamWalk|null The collaborator.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) FlowPlaceClaims::newOwner() mints a pass token; no instance state.
-	 *
 	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	private function streamWalkFor(FlowRunPass $pass, ?FlowStreamAdvance $advance): ?FlowStreamWalk {
@@ -203,7 +201,7 @@ class FlowRunService implements FlowRunServiceInterface {
 	 */
 	private function streamLimits(FlowRunPass $pass, ?FlowStreamAdvance $advance): FlowStreamWalkLimits {
 		return new FlowStreamWalkLimits(
-			owner: FlowPlaceClaims::newOwner(),
+			owner: (new FlowPassOwnerToken())->mint(),
 			runCap: $this->streamCap(flow: $pass->flow),
 			onlyStream: $advance?->streamId,
 			budget: $advance?->firings()
