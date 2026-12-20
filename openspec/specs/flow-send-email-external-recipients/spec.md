@@ -59,6 +59,7 @@ SHALL count toward the recipient bound and the rate limiter like users.
 - **GIVEN** a send-email step with `externalRecipients` set to `everyone`
 - **WHEN** the configuration is validated
 - **THEN** it MUST be refused with a message naming the accepted values
+- @e2e exclude covered by tests/Unit/Service/Flow/SendMessagingNodesTest.php::testSendEmailDeclaresAndValidatesExternalRecipients (phpunit)
 
 ### Requirement: Every sent email is announced to listeners
 

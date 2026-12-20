@@ -196,6 +196,7 @@ does not ship. The report SHALL be a warning: the schema SHALL be saved and its 
 - **GIVEN** a party schema declaring `profile: "registered-organisation"` without a `beneficialOwners` property
 - **WHEN** the schema is saved
 - **THEN** the check reports `party.profile-missing-property` naming `beneficialOwners`
+- @e2e exclude covered by tests/Unit/Service/Party/PartyProfileTest.php::testDeparturesAreNamedByPath (phpunit)
 
 #### Scenario: An unknown profile is named
 

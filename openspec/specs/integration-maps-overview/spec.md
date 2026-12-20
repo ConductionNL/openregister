@@ -28,6 +28,7 @@ point selection is owned by the leaf; OpenRegister owns the render contract.
 - **GIVEN** an authenticated user
 - **WHEN** an overview is registered with an empty key, register or schema
 - **THEN** the system MUST throw an `InvalidArgumentException`
+- @e2e exclude covered by tests/Unit/Search/Service/MapsOverviewServiceTest.php::testRegisterRejectsEmptyKey and ::testRegisterRejectsMissingScope (phpunit)
 
 #### Scenario: Anonymous user cannot register
 - **GIVEN** no logged-in user

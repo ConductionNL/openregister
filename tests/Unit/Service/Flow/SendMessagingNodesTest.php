@@ -239,6 +239,7 @@ class SendMessagingNodesTest extends TestCase {
 	 * The external-recipients option is declared, formed and validated.
 	 *
 	 * @spec openspec/specs/flow-send-email-external-recipients/spec.md#requirement-a-send-email-step-reaches-an-address-only-as-far-as-the-step-allows
+	 * @spec openspec/specs/flow-send-email-external-recipients/spec.md#scenario-an-unknown-config-value-is-refused-at-save-time
 	 */
 	public function testSendEmailDeclaresAndValidatesExternalRecipients(): void {
 		$email = new SendEmailNode(messaging: $this->messaging, presentation: new FlowNodePresentation(l10n: $this->l10n, urls: $this->urls));
