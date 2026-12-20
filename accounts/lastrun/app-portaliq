@@ -1,1 +1,1 @@
-2026-12-20T22:01:46Z dd-4 goal 4 looked: 43 units with 7+ params listed, PortalObjectReader scope value-object plan in app-state; no push
+2026-12-20T22:03:05Z dd-4 goal 4: CollectionScope value object tried and reverted (phpmd coupling 13->14 on PortalObjectReader); plan in app-state

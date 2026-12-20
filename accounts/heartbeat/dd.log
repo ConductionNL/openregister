@@ -761,3 +761,4 @@
 2026-12-20T21:59:53Z dd-4 end perf-dossiq #10098 proven on the stack (caseType read once)
 2026-12-20T22:01:46Z dd-4 end app-portaliq green:not re-checked scenarios:unchanged perf:0 sig:0 units (plan written)
 2026-12-20T22:02:52Z dd-8 start
+2026-12-20T22:03:05Z dd-4 end app-portaliq green:not re-checked scenarios:unchanged perf:0 sig:0 units (tried, reverted: coupling)
