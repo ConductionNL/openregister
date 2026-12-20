@@ -142,20 +142,30 @@ final class McpScope {
 
 		$offered = [];
 		foreach ($authorization as $action => $rules) {
-			if (is_array($rules) === false || is_string($action) === false) {
-				continue;
-			}
-
-			foreach ($rules as $entry) {
-				if (self::isScopeEntry(entry: $entry) === true) {
-					$offered[] = $action;
-					break;
-				}
+			if (is_array($rules) === true && is_string($action) === true && self::hasScopeEntry(rules: $rules) === true) {
+				$offered[] = $action;
 			}
 		}
 
 		return $offered;
 	}//end offeredActions()
+
+	/**
+	 * Whether any entry of an action's rules is a scope entry.
+	 *
+	 * @param array $rules The action's rules.
+	 *
+	 * @return bool True when one entry is a scope entry.
+	 */
+	private static function hasScopeEntry(array $rules): bool {
+		foreach ($rules as $entry) {
+			if (self::isScopeEntry(entry: $entry) === true) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end hasScopeEntry()
 
 	/**
 	 * Whether a single authorization entry names the `mcp` scope.

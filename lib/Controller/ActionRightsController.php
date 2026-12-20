@@ -146,9 +146,7 @@ class ActionRightsController extends Controller {
 
 		$valid = [];
 		foreach ($map as $type => $right) {
-			$isRight = (is_string($right) === true && str_starts_with($right, NodeRightsMapInterface::RIGHT_PREFIX) === true
-				&& strlen($right) > strlen(NodeRightsMapInterface::RIGHT_PREFIX));
-			if (is_string($type) === false || trim($type) === '' || ($right !== null && $isRight === false)) {
+			if (self::isValidEntry(type: $type, right: $right) === false) {
 				throw new InvalidArgumentException(
 					sprintf('Node type "%s" must map to a right starting with "%s", or to null.', (string) $type, NodeRightsMapInterface::RIGHT_PREFIX)
 				);
@@ -159,4 +157,33 @@ class ActionRightsController extends Controller {
 
 		return $valid;
 	}//end validMap()
+
+	/**
+	 * Whether a node type maps to a valid right: a `flow.node.` right, or null.
+	 *
+	 * @param mixed $type  The node type.
+	 * @param mixed $right The mapped right.
+	 *
+	 * @return bool True when the entry is valid.
+	 */
+	private static function isValidEntry(mixed $type, mixed $right): bool {
+		if (is_string($type) === false || trim($type) === '') {
+			return false;
+		}
+
+		return $right === null || self::isRight(right: $right) === true;
+	}//end isValidEntry()
+
+	/**
+	 * Whether a value is a right: the node prefix followed by a name.
+	 *
+	 * @param mixed $right The value.
+	 *
+	 * @return bool True for a right.
+	 */
+	private static function isRight(mixed $right): bool {
+		return is_string($right) === true
+			&& str_starts_with($right, NodeRightsMapInterface::RIGHT_PREFIX) === true
+			&& strlen($right) > strlen(NodeRightsMapInterface::RIGHT_PREFIX);
+	}//end isRight()
 }//end class

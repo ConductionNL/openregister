@@ -90,20 +90,44 @@ final class OcrWords {
 
 		$box = [];
 		foreach (['x', 'y', 'w', 'h'] as $key) {
-			$number = ($value[$key] ?? null);
-			if ((is_int($number) === false && is_float($number) === false) || $number < 0 || $number > 1) {
-				throw new InvalidArgumentException(sprintf('%s.%s must be a number from 0 to 1.', $label, $key));
-			}
-
-			$box[$key] = (float)$number;
+			$box[$key] = self::unitNumber(number: ($value[$key] ?? null), field: $label . '.' . $key);
 		}
 
-		if ($box['x'] + $box['w'] > 1.000001 || $box['y'] + $box['h'] > 1.000001) {
+		if (self::reachesOutside(box: $box) === true) {
 			throw new InvalidArgumentException($label . ' reaches outside the image.');
 		}
 
 		return $box;
 	}//end box()
+
+	/**
+	 * A number from 0 to 1.
+	 *
+	 * @param mixed  $number The value.
+	 * @param string $field  The field, for the message.
+	 *
+	 * @return float The number.
+	 *
+	 * @throws InvalidArgumentException When it is not a number from 0 to 1.
+	 */
+	private static function unitNumber(mixed $number, string $field): float {
+		if ((is_int($number) === false && is_float($number) === false) || $number < 0 || $number > 1) {
+			throw new InvalidArgumentException(sprintf('%s must be a number from 0 to 1.', $field));
+		}
+
+		return (float)$number;
+	}//end unitNumber()
+
+	/**
+	 * Whether a box reaches past the image's edge.
+	 *
+	 * @param array{x: float, y: float, w: float, h: float} $box The box.
+	 *
+	 * @return bool True when it reaches outside.
+	 */
+	private static function reachesOutside(array $box): bool {
+		return $box['x'] + $box['w'] > 1.000001 || $box['y'] + $box['h'] > 1.000001;
+	}//end reachesOutside()
 
 	/**
 	 * Validate a page number: null or a whole number from 1.
