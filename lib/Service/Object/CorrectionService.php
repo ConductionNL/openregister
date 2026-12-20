@@ -26,20 +26,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Object;
 
 use OCA\OpenRegister\Db\AuditTrail;
-use OCA\OpenRegister\Db\AuditTrail\NamedActor;
-use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
-use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Exception\CorrectionRefusedException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\Core\ActionRightCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\IUser;
 use OCP\IUserSession;
 use Throwable;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 
 /**
  * Corrects a value on a record and records that it was a correction.
@@ -89,7 +83,7 @@ class CorrectionService implements CorrectionServiceInterface {
 	 *
 	 * @var string
 	 */
-	public const ACTION = 'correction';
+	public const ACTION = CorrectionAuditing::ACTION;
 
 	/**
 	 * Constructor.
@@ -117,7 +111,7 @@ class CorrectionService implements CorrectionServiceInterface {
 	 * @return array{object: ObjectEntity, audit: AuditTrail|null} The corrected record and its entry.
 	 *
 	 * @throws NotAuthorizedException When nobody is signed in, or the right is not held.
-	 * @throws CorrectionRefusedException When there is no reason, or nothing to correct.
+	 * @throws \OCA\OpenRegister\Exception\CorrectionRefusedException When there is no reason, or nothing to correct.
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
@@ -127,7 +121,7 @@ class CorrectionService implements CorrectionServiceInterface {
 
 		return $this->applyCorrection(
 			user: $user,
-			correction: new Correction(target: $target, reason: self::requiredReason(reason: $reason), values: self::correctableValues(values: $values))
+			correction: new Correction(target: $target, reason: $reason, values: $values)
 		);
 	}//end correct()
 
@@ -149,14 +143,14 @@ class CorrectionService implements CorrectionServiceInterface {
 		$corrected = $this->objectService->saveObject(
 			object: $merged,
 			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: $target->register, schema: $target->schema),
+				target: $target->findTarget(),
 				uuid: $existing->getUuid()
 			)
 		);
 
-		$fields  = self::fieldChanges(before: $before, values: $correction->values);
+		$fields  = $correction->fieldChanges(before: $before);
 		$context = ['correction' => ['reason' => $correction->reason, 'right' => self::RIGHT, 'actor' => $user->getUID(), 'fields' => $fields]];
-		return ['object' => $corrected, 'audit' => $this->recordCorrection(object: $corrected, context: $context)];
+		return ['object' => $corrected, 'audit' => $this->auditing->record(object: $corrected, context: $context)];
 	}//end applyCorrection()
 
 	/**
@@ -174,7 +168,7 @@ class CorrectionService implements CorrectionServiceInterface {
 
 		return $this->objectService->findSilent(
 			id: $target->id,
-			options: new ObjectFindOptions(register: $target->register, schema: $target->schema),
+			options: $target->findOptions(),
 			_rbac: false,
 			_multitenancy: false
 		);
@@ -206,185 +200,4 @@ class CorrectionService implements CorrectionServiceInterface {
 		return $user;
 	}//end correctingUser()
 
-	/**
-	 * The trimmed reason, which a correction cannot do without.
-	 *
-	 * @param string|null $reason Why the values are wrong.
-	 *
-	 * @return string
-	 *
-	 * @throws CorrectionRefusedException When there is no reason.
-	 */
-	private static function requiredReason(?string $reason): string {
-		$reason = trim((string)$reason);
-		if ($reason === '') {
-			throw new CorrectionRefusedException(message: 'A correction needs a reason. Say why the recorded value is wrong.');
-		}
-
-		return $reason;
-	}//end requiredReason()
-
-	/**
-	 * The values a correction may change: no metadata, internal or identity keys.
-	 *
-	 * @param array $values The values sent.
-	 *
-	 * @return array The values to correct.
-	 *
-	 * @throws CorrectionRefusedException When none is left.
-	 */
-	private static function correctableValues(array $values): array {
-		$values = array_filter($values, self::isCorrectable(...), ARRAY_FILTER_USE_KEY);
-		if ($values === []) {
-			throw new CorrectionRefusedException(message: 'A correction needs at least one value to correct.');
-		}
-
-		return $values;
-	}//end correctableValues()
-
-	/**
-	 * Whether a key names a value a correction may change.
-	 *
-	 * @param int|string $key The key.
-	 *
-	 * @return bool
-	 */
-	private static function isCorrectable(int|string $key): bool {
-		return str_starts_with((string)$key, '@') === false
-			&& str_starts_with((string)$key, '_') === false
-			&& in_array((string)$key, ['id', 'uuid', 'register', 'schema'], true) === false;
-	}//end isCorrectable()
-
-	/**
-	 * Each corrected property with its stored and its corrected value.
-	 *
-	 * @param array $before The values as they were stored.
-	 * @param array $values The values as corrected.
-	 *
-	 * @return array<string, array{old: mixed, new: mixed}>
-	 */
-	private static function fieldChanges(array $before, array $values): array {
-		$fields = [];
-		foreach ($values as $property => $value) {
-			$fields[(string)$property] = ['old' => ($before[$property] ?? null), 'new' => $value];
-		}
-
-		return $fields;
-	}//end fieldChanges()
-
-	/**
-	 * Record that the write just made was a correction.
-	 *
-	 * Amends the entry the save wrote when it is still unsealed, which is the
-	 * normal case, and writes a separate entry when it is not. Either way the
-	 * trail ends up with an entry whose `action` is `correction` and whose
-	 * `changed` carries the reason and both values.
-	 *
-	 * Fail-soft on the amend, and deliberately so: the object HAS been
-	 * corrected by the time this runs, and losing the label is a smaller harm
-	 * than a 500 that leaves the caller believing the correction did not land.
-	 * The fallback entry covers the loss in every case it can.
-	 *
-	 * @param ObjectEntity $object  The corrected record.
-	 * @param array        $context The correction context: reason, right, actor and fields.
-	 *
-	 * @return AuditTrail|null The correction entry, or null when the trail is switched off.
-	 *
-	 * @spec openspec/specs/enhanced-audit-trail/spec.md
-	 */
-	private function recordCorrection(ObjectEntity $object, array $context): ?AuditTrail {
-		// No amendable entry: either the audit trail is switched off for this
-		// schema, or the row was sealed between the save and here. Write the
-		// correction as its own entry so the act is recorded either way.
-		return $this->amendLastEntry(object: $object, context: $context) ?? $this->writeCorrectionEntry(object: $object, context: $context);
-	}//end recordCorrection()
-
-	/**
-	 * Write the correction as an audit entry of its own.
-	 *
-	 * @param ObjectEntity $object  The corrected record.
-	 * @param array        $context The correction context, carrying the actor.
-	 *
-	 * @return AuditTrail|null The entry, or null when it could not be written.
-	 */
-	private function writeCorrectionEntry(ObjectEntity $object, array $context): ?AuditTrail {
-		$actor = $context['correction']['actor'];
-		try {
-			$options = new ObjectAuditEventOptions(actor: new NamedActor(id: $actor));
-
-			$event = new ObjectAuditEvent(object: $object, action: self::ACTION, context: $context, options: $options);
-
-			return $this->auditing->auditTrailMapper->recordObjectEvent(event: $event);
-		} catch (Throwable $e) {
-			$this->auditing->logger->error(
-				message: '[CorrectionService] The correction landed and the audit entry did not',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $object->getUuid(), 'error' => $e->getMessage()]
-			);
-
-			return null;
-		}
-	}//end writeCorrectionEntry()
-
-	/**
-	 * Relabel the entry the save just wrote, when it is still unsealed.
-	 *
-	 * Returns null when there is nothing to amend, which is the signal for the
-	 * caller to write a separate entry instead.
-	 *
-	 * @param ObjectEntity $object The corrected record, carrying its last log.
-	 * @param array $context The correction context to fold into `changed`.
-	 *
-	 * @return AuditTrail|null The amended entry, or null.
-	 *
-	 * @spec openspec/specs/enhanced-audit-trail/spec.md
-	 */
-	private function amendLastEntry(ObjectEntity $object, array $context): ?AuditTrail {
-		$entry = $this->unsealedLastEntry(object: $object);
-		if ($entry === null) {
-			return null;
-		}
-
-		$auditId = (int)$object->getLastLog()['id'];
-		$entry->setAction(self::ACTION);
-		$entry->setChanged(array_merge($entry->getChanged(), $context));
-		try {
-			return $this->auditing->auditTrailMapper->update($entry);
-		} catch (Throwable $e) {
-			$this->auditing->logger->warning(
-				message: '[CorrectionService] Could not relabel the audit entry as a correction',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'auditId' => $auditId, 'error' => $e->getMessage()]
-			);
-			return null;
-		}
-	}//end amendLastEntry()
-
-	/**
-	 * The entry the save just wrote, when it can be found and is not sealed.
-	 *
-	 * A sealed row is part of the hash chain. Rewriting one is tampering
-	 * whoever does it and for whatever reason, so it is left alone and the
-	 * caller writes a separate entry.
-	 *
-	 * @param ObjectEntity $object The corrected record, carrying its last log.
-	 *
-	 * @return AuditTrail|null The entry, or null when there is none to amend.
-	 */
-	private function unsealedLastEntry(ObjectEntity $object): ?AuditTrail {
-		$auditId = ($object->getLastLog()['id'] ?? null);
-		if (is_numeric($auditId) === false) {
-			return null;
-		}
-
-		try {
-			$entry = $this->auditing->auditTrailMapper->find((int)$auditId);
-		} catch (Throwable $e) {
-			return null;
-		}
-
-		if ($entry->getHash() !== null) {
-			return null;
-		}
-
-		return $entry;
-	}//end unsealedLastEntry()
 }//end class
