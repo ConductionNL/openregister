@@ -74,11 +74,7 @@ final class ScheduledReminders {
 
 		try {
 			$stored   = ReminderProgress::fromState(state: $this->delivery->dedupeMapper->findByKey(key: $key));
-			$calendar = null;
-			if ($plan->needsCalendar() === true) {
-				$calendar = $this->sources->calendarFor(organisation: $object->getOrganisation());
-			}
-
+			$calendar = $this->sources->calendarForPlan(plan: $plan, organisation: $object->getOrganisation());
 			$decision = $plan->decide(anchorValue: ($data[$plan->anchor()] ?? null), stored: $stored, now: $fire->nowDt, calendar: $calendar);
 		} catch (\Throwable $e) {
 			$this->delivery->logger->warning(

@@ -205,16 +205,10 @@ class EmailLinksController extends Controller {
 
 		$message = $this->services->messageFrom(request: $this->request);
 		if ($message === null) {
-			return new JSONResponse(
-				['error' => 'mailAccountId and messageId are required'],
-				400
-			);
+			return new JSONResponse(['error' => 'mailAccountId and messageId are required'], 400);
 		}
 
-		$link = $this->emailLinkService->linkEmail(
-			target: $this->linkTargetOf(object: $object),
-			message: $message
-		);
+		$link = $this->emailLinkService->linkEmail(target: $this->linkTargetOf(object: $object), message: $message);
 
 		return new JSONResponse($link->jsonSerialize(), 201);
 	}//end linkEmailTo()

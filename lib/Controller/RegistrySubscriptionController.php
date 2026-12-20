@@ -179,13 +179,10 @@ class RegistrySubscriptionController extends Controller {
 		));
 		$resolvedSchema = $this->services->domain->schemaMapper->find(id: (string)$object->getSchema());
 
-		$user = $this->services->platform->userSession->getUser();
-		$mayUpdate = $this->services->domain->permissionHandler->hasPermission(
-			ask: (new PermissionAsk(schema: $resolvedSchema, action: 'update'))
-				->askedBy(userId: $user?->getUID(), objectOwner: $object->getOwner())
-				->about(object: $object, register: null)
-		);
-		if ($mayUpdate === false) {
+		$ask = (new PermissionAsk(schema: $resolvedSchema, action: 'update'))
+			->askedBy(userId: $this->services->platform->userSession->getUser()?->getUID(), objectOwner: $object->getOwner())
+			->about(object: $object, register: null);
+		if ($this->services->domain->permissionHandler->hasPermission(ask: $ask) === false) {
 			throw new NotAuthorizedException(message: 'You do not have permission to update this object.');
 		}
 
