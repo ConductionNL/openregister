@@ -68,7 +68,7 @@ class UrnService implements UrnServiceInterface {
 	 *
 	 *     occ config:app:set openregister urn_instance --value="my-stable-id"
 	 */
-	public const APP_CONFIG_INSTANCE = 'urn_instance';
+	public const APP_CONFIG_INSTANCE = UrnInstanceSlug::CONFIG_KEY;
 
 	/**
 	 * RFC 8141 URN regex (anchored).
@@ -109,7 +109,7 @@ class UrnService implements UrnServiceInterface {
 		AuditHistoryInterface $trail,
 	) {
 		$this->moves    = new UrnMoveTrail(trail: $trail, logger: $logger);
-		$this->instance = new UrnInstanceSlug(appConfig: $appConfig, urlGenerator: $urlGenerator, configKey: self::APP_CONFIG_INSTANCE);
+		$this->instance = new UrnInstanceSlug(appConfig: $appConfig, urlGenerator: $urlGenerator);
 	}//end __construct()
 
 	/**

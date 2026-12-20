@@ -48,15 +48,19 @@ final class NotificationChannelTargetValidator {
 	/**
 	 * Errors for the settings a declared `webhook` or `talk` channel needs.
 	 *
-	 * @param string                   $name     The rule key.
-	 * @param array<string, mixed>     $spec     The rule declaration.
-	 * @param array<int|string, mixed> $channels The rule's declared channels.
+	 * @param string               $name The rule key.
+	 * @param array<string, mixed> $spec The rule declaration.
 	 *
 	 * @return array<int, array{code: string, message: string}>
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
-	public function validate(string $name, array $spec, array $channels): array {
+	public function validate(string $name, array $spec): array {
+		$channels = ($spec['channels'] ?? []);
+		if (is_array($channels) === false) {
+			$channels = [];
+		}
+
 		$errors = [];
 		if (in_array('webhook', $channels, true) === true && $this->isWebhookUrlMissing(hook: ($spec['webhook'] ?? null)) === true) {
 			$errors[] = $this->fault(fault: 'webhook-no-url', name: $name);

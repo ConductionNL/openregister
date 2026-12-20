@@ -37,6 +37,8 @@ use OCA\OpenRegister\Exception\FlowTimerValidationException;
 /**
  * SLA arithmetic: measure, add and subtract in hours, business days or calendar days.
  *
+ * @spec openspec/specs/flow-business-timers/spec.md#requirement-business-time-is-measured-against-one-resolvable-working-calendar
+ *
  * @SuppressWarnings(PHPMD.StaticAccess) DateTimeImmutable::createFromInterface
  * is PHP's own conversion; there is no instance form.
  */

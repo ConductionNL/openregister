@@ -33,16 +33,19 @@ use OCP\IURLGenerator;
 final class UrnInstanceSlug {
 
 	/**
+	 * Per-app config key for the URN instance identifier ({@see \OCA\OpenRegister\Service\UrnService::APP_CONFIG_INSTANCE}).
+	 */
+	public const CONFIG_KEY = 'urn_instance';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IAppConfig    $appConfig    Holds the operator's override.
 	 * @param IURLGenerator $urlGenerator Supplies the absolute base url.
-	 * @param string        $configKey    The app config key of the override.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
 		private readonly IURLGenerator $urlGenerator,
-		private readonly string $configKey,
 	) {
 	}//end __construct()
 
@@ -74,7 +77,7 @@ final class UrnInstanceSlug {
 	 */
 	private function configuredInstance(): string {
 		try {
-			return (string)$this->appConfig->getValueString('openregister', $this->configKey, '');
+			return (string)$this->appConfig->getValueString('openregister', self::CONFIG_KEY, '');
 		} catch (\Throwable $e) {
 			return '';
 		}

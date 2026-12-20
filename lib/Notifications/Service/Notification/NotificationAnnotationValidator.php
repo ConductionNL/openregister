@@ -317,7 +317,7 @@ final class NotificationAnnotationValidator implements NotificationAnnotationVal
 		return array_merge(
 			$this->validateSubject(name: $name, subject: ($spec['subject'] ?? null)),
 			$this->declaredKeyErrors(spec: $spec, checks: ['message' => $message]),
-			$this->channelTargets->validate(name: $name, spec: $spec, channels: $this->declaredChannels(spec: $spec))
+			$this->channelTargets->validate(name: $name, spec: $spec)
 		);
 	}//end validateContent()
 

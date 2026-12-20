@@ -57,6 +57,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\TaskActorRef;
 /**
  * Creates the node's task, reads it back, and continues the run it parked.
  *
+ * @spec openspec/specs/flow-user-task-node/spec.md#requirement-a-user-task-step-creates-exactly-one-task-and-suspends-the-run
+ *
  * @SuppressWarnings(PHPMD.StaticAccess) TaskState is a stateless published
  * vocabulary and FlowAdvanceBudget a value object with named constructors;
  * calling either statically is the design, an instance would be a second copy.
