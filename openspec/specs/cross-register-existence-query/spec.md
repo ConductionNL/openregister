@@ -18,6 +18,7 @@ naming more than the bound SHALL be refused rather than truncated.
 - **GIVEN** a register holding one open row for a person, carrying a title, a status and a case number
 - **WHEN** a caller probes for that person with no `reveal`
 - **THEN** the answer says a row exists and how many, and carries none of the title, the status or the case number
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\CrossRegisterExistenceServiceTest::testAMatchAnswersExistenceAndNothingOfTheRow
 
 #### Scenario: a probe that matches nothing says so
 
@@ -74,6 +75,7 @@ probe was refused rather than told that nothing exists.
 - **WHEN** they probe it
 - **THEN** the probe reports that it was refused
 - **AND** it does NOT report that no row exists
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\CrossRegisterExistenceServiceTest::testARefusedRegisterDoesNotReportAnAbsence and phpunit:Service\CrossRegisterExistenceServiceTest::testARefusalAndAnAbsenceAreNotTheSameAnswer
 
 #### Scenario: an unauthenticated caller is refused before any register is asked
 

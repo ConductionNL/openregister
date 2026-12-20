@@ -127,3 +127,4 @@ export does.
 - **GIVEN** a case whose `bsn` field the caseworker may not read
 - **WHEN** the caseworker exports the case as a PDF
 - **THEN** the PDF does not contain the `bsn` field or its value
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\ExportServicePdfTest::testARecordExportsItsReadableFieldsAndLeavesOutAHiddenOne

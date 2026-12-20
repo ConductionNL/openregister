@@ -1316,6 +1316,7 @@ working unchanged.
 - **WHEN** an administrator posts it to the rollback route
 - **THEN** the response MUST be `409`
 - **AND** no object MUST be deleted
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Controller\RegistersControllerTest::testRollbackRefusesAnAppImportJob
 
 ### Requirement: A stored seed object follows a higher shipped version @e2e exclude backend import path run by repair steps and occ, no UI: covered by PHPUnit
 

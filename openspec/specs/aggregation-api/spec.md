@@ -667,6 +667,7 @@ a client never posts it to one that does not.
 #### Scenario: the capability names the batch
 - **WHEN** a client reads the capabilities
 - **THEN** `openregister.platform.aggregationBatch` SHALL be true
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Capabilities\PlatformCapabilityTest::testTheAggregationBatchIsAdvertised
 
 ### Requirement: A shipped report SHALL be able to rely on a stable count-by aggregation
 
