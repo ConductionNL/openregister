@@ -188,3 +188,9 @@
 - TRAP: the add_repo depth-1 clone marks main shallow; `git fetch --depth N origin main` does NOT deepen it (merge says unrelated histories). Use `git fetch --deepen=60 origin main`.
 - TRAP: composer-local route must drop phpstan/phpstan from BOTH json and lock (python), else "Could not authenticate against github.com" after ~6 min of syncing.
 - Spec drift unchanged (larping-skill-widget 3: SkillUsageChart dissolved; user-settings 2: re-import lives in admin Settings.vue). Needs the spec-revision pass, not tests.
+
+## 2026-12-20T07:25Z rc-6 (sonnet)
+- Goal 1: main 5617c396 green (CI, Release, Container, Spec Validation); no PR of larpinq conflicting.
+- fix-larpinq-spec-gaps item 4 done on larpinq#1410 (draft, branch feature/fix-larpinq-spec-gaps-cx3-20261220): GET /api/pdf/templates takes ?category=runsheet; DocuDeskPdfRenderer::listTemplates(category) keeps uncategorised templates in charactersheet; RunsheetDownloadDialog asks for runsheet. 2 PHPUnit tests (mutation-checked) + 1 vitest; both pdf-export scenarios marked covered. Unit 1591 green, phpcs clean.
+- Still on #1410: item 1 (409 on delete of populated world; needs OR onDelete restrict decision) and item 2 (repair of stranded setting refs). Then READY line.
+- Left unchanged: spec drift scenarios and browser flows (see dd-6 note).
