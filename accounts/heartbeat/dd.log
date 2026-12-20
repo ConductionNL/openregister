@@ -755,3 +755,4 @@
 - 2026-12-20T21:54:04Z dd-5 run-end 72m reason:other: work time used (started 20:41Z; last ~20m lost to a hung state-branch fetch) lanes:or-phpmd-coupling
 2026-12-20T21:56:00Z dd-7 start
 2026-12-20T21:56:46Z dd-7 end coordinator 1 QUESTION decided, accounts unchanged
+2026-12-20T21:56:40Z dd-3 end app-openregister green:1 PR (#16510 ratchet) scenarios:covered 1727->1620 missing perf:0 sig:1 unit
