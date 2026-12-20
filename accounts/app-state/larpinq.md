@@ -157,3 +157,4 @@
 - Goal 1: main 50bafcce green (CI, Release, Spec Validation); #1402, #1403, #1405, #1406 open, none conflicting.
 - Goal 4: 1 commit on larpinq#1403: CharacterService::awardsFor 20->12 (readOwnAwards helper; nullsafe guard keeps class complexity at 49, a plain || tipped it to 50). Unit 1572 green, phpmd lib/phpcs/psalm clean, mutant (guard flipped) caught by 11 tests.
 - Left: unchanged from cx-6's list.
+- 2026-12-20T05:08:47Z cx-3 (fix-larpinq-spec-gaps-1220): larpinq#1410 DRAFT (feature/fix-larpinq-spec-gaps-cx3-20261220 -> main). Item 5 done (admin-settings CONFIG_KEYS spec text). Items 1-4 next, on the same branch (see app-lanes/prompts/fix-larpinq-spec-gaps-1220.md). Note: 'Default configuration on fresh install' says source "internal", but getSettings() defaults every key to "" (check what the controller adds before revising that one).
