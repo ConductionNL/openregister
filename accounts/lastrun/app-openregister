@@ -1,1 +1,1 @@
-2026-12-20T17:16:34Z rn-4 sonnet app-openregister: #16469 head 9ed66f93, gate uncovered 1582->1565 (17 scenarios, mutation-checked), spec drift noted in app-state
+2026-12-20T17:43:26Z dd-2 app-openregister: #16469 head 530f0abf, gate uncovered 1565->1500 (65 scenarios, 1 new test, 6 mutation checks); main red = phpmd only (other lanes)
