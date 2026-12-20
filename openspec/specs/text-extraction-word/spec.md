@@ -100,18 +100,21 @@ When the MIME is generic or ambiguous, the reader MAY be selected from the file 
 - **GIVEN** an input with MIME `application/vnd.openxmlformats-officedocument.wordprocessingml.document`
 - **WHEN** `extractWord` selects the reader
 - **THEN** the `Word2007` reader is used
+- @e2e exclude text extraction has no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Files\Service\TextExtraction\WordExtractorTest::testResolveWordReaderDocxMime
 
 #### Scenario: DOC selects the MsDoc reader
 
 - **GIVEN** an input with MIME `application/msword`
 - **WHEN** `extractWord` selects the reader
 - **THEN** the `MsDoc` reader is used
+- @e2e exclude text extraction has no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Files\Service\TextExtraction\WordExtractorTest::testResolveWordReaderDocMime
 
 #### Scenario: ODT selects the ODText reader
 
 - **GIVEN** an input with MIME `application/vnd.oasis.opendocument.text`
 - **WHEN** `extractWord` selects the reader
 - **THEN** the `ODText` reader is used
+- @e2e exclude text extraction has no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Files\Service\TextExtraction\WordExtractorTest::testResolveWordReaderOdtMime
 
 ### Requirement: ODT and DOC MUST be routed through the Word branch
 
@@ -133,12 +136,14 @@ When the MIME is generic or ambiguous, the reader MAY be selected from the file 
 - **GIVEN** a legacy `.doc` file (mime `application/msword`) containing "Oud document", and an office server that converts DOC to DOCX
 - **WHEN** `extractWord` runs
 - **THEN** the DOC is converted to DOCX and the returned text contains "Oud document"
+- @e2e exclude text extraction has no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Files\Service\TextExtraction\WordExtractorTest::testLegacyDocIsConvertedToDocxAndRead and OCA\OpenRegister\Tests\Unit\Files\Service\TextExtraction\WordExtractorTest::testLegacyDocIsConvertedToText
 
 #### Scenario: DOC input without an office server
 
 - **GIVEN** a legacy `.doc` file and no provider that converts DOC
 - **WHEN** `extractWord` runs
 - **THEN** it returns null and logs, without document content, that legacy DOC is not supported
+- @e2e exclude text extraction has no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Files\Service\TextExtraction\WordExtractorTest::testLegacyDocWithoutProviderGivesNull
 
 ### Requirement: Reader / load failure MUST return null gracefully, not throw fatally
 
@@ -151,6 +156,7 @@ When a document cannot be read (a corrupt package, a failed DOC conversion, or a
 - **THEN** the method returns null
 - **AND** the failure is logged
 - **AND** no exception propagates to abort the extraction run
+- @e2e exclude text extraction has no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Files\Service\TextExtraction\WordExtractorTest::testAnUnreadablePackageIsLoggedWithoutItsContent
 
 #### Scenario: Empty document returns null
 
@@ -169,6 +175,7 @@ Per ADR-005 ("NO PII in logs, error responses, or debug output"), log lines and 
 - **WHEN** `extractWord` logs the failure
 - **THEN** the log entry MUST NOT contain "Vertrouwelijk", "J. de Vries", or "123456782"
 - **AND** the log entry MAY contain the file ID, the MIME type, the reader name, and the exception class name
+- @e2e exclude text extraction has no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Files\Service\TextExtraction\WordExtractorTest::testAnUnreadablePackageIsLoggedWithoutItsContent and OCA\OpenRegister\Tests\Unit\Files\Service\TextExtraction\WordExtractorTest::testLegacyDocConversionFailureGivesNull
 
 ### Requirement: The change MUST NOT reduce DOCX output content nor affect non-Word files
 
