@@ -26,7 +26,6 @@
 namespace OCA\OpenRegister\Search\Service\GraphQL;
 
 use GraphQL\Type\Definition\ObjectType;
-use GraphQL\Type\Definition\Type;
 use GraphQL\Type\Schema;
 use GraphQL\Type\SchemaConfig;
 use OCA\OpenRegister\Db\Schema as RegisterSchema;
@@ -112,8 +111,8 @@ class SchemaGenerator {
 			$entryFields->add(entry: $entry);
 		}
 
+		$entryFields->addRegisterField(jsonScalar: $this->objectTypes->jsonScalar());
 		$queryFields = $entryFields->queryFields();
-		$queryFields['register'] = $this->registerField();
 
 		// Types are auto-discovered from query/mutation fields. Do not pass explicit
 		// setTypes(): it can cause duplicate type errors when allOf composition
@@ -170,20 +169,4 @@ class SchemaGenerator {
 	private function loadSchemas(): array {
 		return $this->schemaMapper->findAll(_rbac: false, _multitenancy: false);
 	}//end loadSchemas()
-
-	/**
-	 * The register-scoped query field.
-	 *
-	 * @return array<string, mixed> The field
-	 *
-	 * @spec openspec/specs/graphql-api/spec.md#requirement-cross-register-schema-stitching-must-provide-a-unified-graph
-	 */
-	private function registerField(): array {
-		return [
-			'type' => $this->objectTypes->jsonScalar(),
-			'args' => ['id' => Type::nonNull(Type::id())],
-			'resolve' => fn () => null,
-			'description' => 'Query within a specific register scope',
-		];
-	}//end registerField()
 }//end class

@@ -77,6 +77,24 @@ class SchemaEntryFields {
 	}//end add()
 
 	/**
+	 * Add the register-scoped query field.
+	 *
+	 * @param Type $jsonScalar The JSON scalar the field answers with
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/graphql-api/spec.md#requirement-cross-register-schema-stitching-must-provide-a-unified-graph
+	 */
+	public function addRegisterField(Type $jsonScalar): void {
+		$this->queryFields['register'] = [
+			'type' => $jsonScalar,
+			'args' => ['id' => Type::nonNull(Type::id())],
+			'resolve' => fn () => null,
+			'description' => 'Query within a specific register scope',
+		];
+	}//end addRegisterField()
+
+	/**
 	 * The collected query fields.
 	 *
 	 * @return array<string, array<string, mixed>>
