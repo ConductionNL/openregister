@@ -788,6 +788,7 @@ Every create, update and delete of a schema or a register SHALL write one audit 
 - **GIVEN** an app update that imports a new version of schema `zaak` through a configuration import
 - **WHEN** the import changes the schema's `required` list
 - **THEN** the row has action `schema.updated`, cause `import` and the import's run id
+- @e2e exclude covered by tests/Unit/Listener/EntityEditAuditListenerTest.php::testAnImportThatChangesRequiredNamesItselfAsTheCause (phpunit)
 
 #### Scenario: deleting a register leaves a row
 

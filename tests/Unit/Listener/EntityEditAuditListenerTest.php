@@ -175,6 +175,33 @@ final class EntityEditAuditListenerTest extends TestCase {
 	}
 
 	/**
+	 * A configuration import that changes a schema's `required` list writes schema.updated naming the import and its run.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#scenario-an-import-names-itself-as-the-cause
+	 */
+	public function testAnImportThatChangesRequiredNamesItselfAsTheCause(): void {
+		$before = self::schema('Zaak');
+		$before->setRequired(['omschrijving']);
+		$after = self::schema('Zaak');
+		$after->setRequired(['omschrijving', 'zaaktype']);
+
+		$listener = $this->listener();
+		WriteCause::runAs(
+			new CauseFrame(cause: WriteCause::IMPORT, run: 'import-run-7'),
+			fn () => $listener->handle(new SchemaUpdatedEvent($after, $before))
+		);
+
+		$this->assertCount(1, $this->written);
+		$row = $this->written[0];
+		$this->assertSame('schema.updated', $row->getAction());
+		$this->assertSame('import', $row->getCause());
+		$this->assertSame('import-run-7', $row->getCauseRun());
+		$this->assertContains('required', array_column($row->getChanged()['fields'], 'path'));
+	}
+
+	/**
 	 * A real organisation entity.
 	 *
 	 * @param string $name The organisation's name.
