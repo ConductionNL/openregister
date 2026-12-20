@@ -86,6 +86,7 @@ is owned by the leaf; OpenRegister owns persistence + the render contract.
 - **GIVEN** an authenticated user
 - **WHEN** a series is registered with an unknown visibility or chart type
 - **THEN** the system MUST throw an `InvalidArgumentException`
+- @e2e exclude {a service refusal with no screen of its own; asserted by phpunit:Service\AnalyticsSeriesServiceTest::testRegisterRejectsInvalidVisibility and phpunit:Service\AnalyticsSeriesServiceTest::testRegisterRejectsInvalidChartType (each throws InvalidArgumentException)}
 
 ### Requirement: Fetch a page-level analytics series RBAC-scoped
 

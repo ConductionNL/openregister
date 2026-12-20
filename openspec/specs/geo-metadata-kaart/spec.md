@@ -586,6 +586,7 @@ The system MUST support coordinate transformations between WGS84 (EPSG:4326) and
 - **GIVEN** a client submits a request with `Content-Crs: EPSG:3857` (Web Mercator, not suitable for Dutch government data)
 - **WHEN** the system processes the request
 - **THEN** it MUST return a 406 error with message indicating supported CRS values: `EPSG:4326`, `EPSG:28992`
+- @e2e exclude {an API refusal with no screen of its own; asserted by phpunit:Search\Controller\GeoControllerTest::testAnUnsupportedCrsIsRefusedWith406BeforeAnyRowIsRead (EPSG:3857 on the GeoJSON and WFS endpoints answers 406 listing EPSG:4326 and EPSG:28992, no row read)}
 
 ### Requirement: REQ-GEO-016 -- Geometry extraction from filter rows
 

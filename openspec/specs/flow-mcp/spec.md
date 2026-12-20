@@ -40,6 +40,7 @@ Every tool id SHALL be namespaced with the app id.
 
 - **WHEN** `openregister.flowRunStatus` is invoked with an unknown uuid
 - **THEN** it returns `found: false`, not an exception
+- @e2e exclude {an MCP tool contract with no screen of its own; asserted by phpunit:Mcp\BuiltIn\FlowMcpToolProviderTest::testFlowRunStatusReturnsNotFoundRatherThanThrowing (an unknown run uuid returns found false, no exception)}
 
 ### Requirement: A flow step calls a tool on an external MCP server (REQ-FMCP-002)
 
@@ -78,6 +79,7 @@ Processes and reaches the client through the Kernel contract
 - **WHEN** the tool answers with `isError: true`
 - **THEN** the item fails with the tool's text
 - **AND** with `continueOnToolError` on, the item continues with `isError: true` under the result key
+- @e2e exclude {a flow node with no screen of its own; asserted by phpunit:Service\Flow\Nodes\McpClientNodeTest::testAToolErrorFailsTheItem (isError fails the item with the tool's text) and phpunit:Service\Flow\Nodes\McpClientNodeTest::testAToolErrorIsKeptWhenTheStepKeepsGoing (with continueOnToolError the item carries isError true and the text under the result key)}
 
 #### Scenario: The credential never appears in the flow
 
