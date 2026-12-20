@@ -180,6 +180,7 @@ class ReportingNode implements IFlowNode {
  * @uses \OCA\OpenRegister\Service\Flow\FlowSubjectItems
  * @uses \OCA\OpenRegister\Service\Flow\FlowToken
  * @uses \OCA\OpenRegister\Service\Flow\FlowTokenRouter
+ * @uses \OCA\OpenRegister\Service\Flow\FlowNodeLookup
  * @uses \OCA\OpenRegister\Service\Flow\RegisterFlowNodesEvent
  * @uses \OCA\OpenRegister\Service\Flow\RegistryStepDispatcher
  * @uses \OCA\OpenRegister\Service\Flow\RunAttributionQuery

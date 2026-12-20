@@ -120,6 +120,7 @@ class UnresolvableNodeSubject {
  * @uses \OCA\OpenRegister\Service\Flow\FlowStepReport
  * @uses \OCA\OpenRegister\Service\Flow\FlowSubjectItems
  * @uses \OCA\OpenRegister\Service\Flow\FlowTokenRouter
+ * @uses \OCA\OpenRegister\Service\Flow\FlowNodeLookup
  * @uses \OCA\OpenRegister\Service\Flow\FlowWalkHop
  * @uses \OCA\OpenRegister\Service\Flow\FlowWalkPass
  * @uses \OCA\OpenRegister\Service\Flow\ItemFiring

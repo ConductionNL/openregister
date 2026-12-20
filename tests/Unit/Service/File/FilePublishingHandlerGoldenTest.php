@@ -43,6 +43,7 @@ use Psr\Log\LoggerInterface;
  * regenerate it.
  *
  * @covers \OCA\OpenRegister\Service\File\FilePublishingHandler
+ * @covers \OCA\OpenRegister\Service\File\ObjectFilesZip
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Service\File\ObjectFileFinder
  * @uses \OCA\OpenRegister\Service\File\ObjectFileLookup

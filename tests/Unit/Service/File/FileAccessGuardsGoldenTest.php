@@ -55,6 +55,7 @@ use Psr\Log\LoggerInterface;
 /**
  * @covers \OCA\OpenRegister\Service\File\FileLockHandler
  * @covers \OCA\OpenRegister\Service\File\FilePublishingHandler
+ * @covers \OCA\OpenRegister\Service\File\ObjectFilesZip
  * @covers \OCA\OpenRegister\Service\File\FileValidationHandler
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Service\File\FileSession

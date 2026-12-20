@@ -47,6 +47,7 @@ use Psr\Log\LoggerInterface;
  * `publishFile()` refuses an anonymised copy whose stored verdict is not clean.
  *
  * @covers \OCA\OpenRegister\Service\File\FilePublishingHandler
+ * @covers \OCA\OpenRegister\Service\File\ObjectFilesZip
  * @covers \OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore
  * @covers \OCA\OpenRegister\Exception\RedactionNotPublishableException
  * @uses   \OCA\OpenRegister\Service\File\ObjectFileFinder

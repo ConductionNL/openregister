@@ -66,6 +66,8 @@ use Psr\Log\NullLogger;
  * The near-duplicate endpoint resolves the scope, drops what the caller may not read, then groups (REQ-NDT-002).
  *
  * @covers \OCA\OpenRegister\Search\Controller\DuplicateController
+ * @covers \OCA\OpenRegister\Search\Controller\Support\DuplicateRequestParams
+ * @covers \OCA\OpenRegister\Search\Controller\Support\DuplicateDismissPermission
  * @covers \OCA\OpenRegister\Search\Service\Quality\NearDuplicateScope
  * @uses   \OCA\OpenRegister\Search\Controller\Support\DuplicateControllerServices
  * @uses   \OCA\OpenRegister\Controller\Support\ControllerSession

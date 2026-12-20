@@ -61,6 +61,7 @@ use RuntimeException;
  *
  * @covers \OCA\OpenRegister\Service\Anonymisation\OriginalCustodyService
  * @covers \OCA\OpenRegister\Service\File\FilePublishingHandler
+ * @covers \OCA\OpenRegister\Service\File\ObjectFilesZip
  * @covers \OCA\OpenRegister\Service\Settings\FileSettingsHandler
  * @covers \OCA\OpenRegister\Db\OriginalCustody
  * @uses   \OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore

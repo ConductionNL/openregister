@@ -66,6 +66,7 @@ use RuntimeException;
 /**
  * @covers \OCA\OpenRegister\Service\File\PublishedDigestService
  * @covers \OCA\OpenRegister\Service\File\FilePublishingHandler
+ * @covers \OCA\OpenRegister\Service\File\ObjectFilesZip
  * @covers \OCA\OpenRegister\Db\FileDigestMapper
  * @covers \OCA\OpenRegister\Db\FileDigest
  * @uses   \OCA\OpenRegister\Db\AuditFlowAttribution
