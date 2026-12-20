@@ -2064,3 +2064,4 @@
 2026-12-20T09:59:58Z cx-2 end app-pipelinq green:yes scenarios:n/a perf:0 sig:3 units
 - 2026-12-20T09:59:58Z cx-2 run-end 27m reason:context-full lanes:thematiq-new-menu-1220,launchpad-conduction-dashboards-split-1220,app-pipelinq
 2026-12-20T10:01:40Z cx-6 start app-humaniq
+- 2026-12-20T10:03:37Z cx-1 run-end 37m reason:other: learniq batch pushed and verified at 37m; a next app lane needs a fresh composer setup (~12 min here), more than the remaining run, and the context is large lanes:perf-larpinq,app-learniq
