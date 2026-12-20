@@ -25717,3 +25717,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T04:13:01Z app-hermiq (pool cx-7) READY hermiq#2490 (head 33afd829: stage golden now clears NO_PROXY, root cause of the runner/sandbox difference; all checks green)
 - 2026-12-20T04:13:08Z or-mod-lander HALTED (13 Dec halt, no WORKER= in routine trig_01N7eZB7Tirqz4y2JbWQZ7tK; nothing unpushed, no lease held, nothing landed; routine still fires, pause it) [skip ci]
 - 2026-12-20T04:13:42Z cx-4 NOTE portaliq#4763 MERGED (conduction-boards-gap-1217 portal session binding on shared hosts). Left for the lane: the server refusal of a bound session that names no portal, after nextcloud-vue cnFetch (journey runs) sends X-Portaliq-Portal.
+- 2026-12-20T04:16:19Z or-mod-builder B1 HALTED (13 Dec halt, no WORKER= in routine trig_014xD644ALzp3vHE6P2vhuwq; nothing unpushed, no lease held, nothing built; routine still fires hourly, pause it) [skip ci]
