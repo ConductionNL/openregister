@@ -308,7 +308,7 @@ class MagicRbacHandlerGoldenTest extends TestCase {
 
 		return match ($mode) {
 			'system operation' => (new SystemOperationContext())->run($inner),
-			'organisation context' => OrganisationContext::run('org-ctx', $inner),
+			'organisation context' => (new OrganisationContext())->run('org-ctx', $inner),
 			default => $inner(),
 		};
 	}//end inMode()

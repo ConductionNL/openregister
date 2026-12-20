@@ -820,8 +820,6 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 	 * @return array{id: string, error: string} What the write answered.
 	 *
 	 * @spec openspec/changes/example-set-objects-in-the-set-organisation/specs/example-sets/spec.md#requirement-a-sets-objects-belong-to-the-organisation-named-after-the-set
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) OrganisationContext is an ambient scope marker, opened statically by design.
 	 */
 	private function forSetOrganisation(ExampleSetInstallRun $run, callable $write): array {
 		$organisation = $this->setOrganisation(run: $run);
@@ -829,7 +827,7 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 			return $write();
 		}
 
-		return OrganisationContext::run($organisation, $write);
+		return (new OrganisationContext())->run($organisation, $write);
 	}//end forSetOrganisation()
 
 	/**

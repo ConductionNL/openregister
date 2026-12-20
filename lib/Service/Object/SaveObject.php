@@ -2623,12 +2623,10 @@ class SaveObject implements SaveObjectInterface {
 	 * @return void
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) OrganisationContext is a request-wide stack of organisation scopes, shared by design.
 	 */
 	private function guardSharedMasterData(ObjectSaveCall $call): void {
 		$writes = ($call->flags->persist === true || $this->previewing === true);
-		if ($writes === true && OrganisationContext::multitenancy(requested: $call->flags->multitenancy) === true) {
+		if ($writes === true && (new OrganisationContext())->multitenancy(requested: $call->flags->multitenancy) === true) {
 			$this->refuseSharedMasterDataWrite(
 				target: new ObjectWriteTarget(registerId: $call->registerId, schemaId: $call->schemaId, uuid: $call->uuid)
 			);

@@ -335,13 +335,13 @@ class HandoffService implements HandoffServiceInterface {
 	 *                                the entry does not name the app, or a rule does not admit it.
 	 * @throws HandoffException       For not-declared / provider-unavailable.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) AppPrincipalContext and OrganisationContext are request-wide static scopes by design.
+	 * @SuppressWarnings(PHPMD.StaticAccess) AppPrincipalContext is a request-wide static scope by design.
 	 *
 	 * @spec openspec/specs/semantic-object-handoff/spec.md#requirement-an-unattended-handoff-runs-as-the-app-that-declared-it
 	 */
 	#[\Override]
 	public function executeAsApp(string $appId, string $register, string $schema, string $id, string $handoffId): array {
-		if (AppPrincipalContext::current() !== $appId || OrganisationContext::current() === null) {
+		if (AppPrincipalContext::current() !== $appId || (new OrganisationContext())->current() === null) {
 			throw new NotAuthorizedException(
 				message: sprintf('An unattended handoff must run inside ObjectService::runForOrganisationAsApp() as app "%s".', $appId)
 			);

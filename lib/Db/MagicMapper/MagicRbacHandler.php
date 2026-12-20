@@ -1581,7 +1581,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 	 */
 	#[\Override]
 	public function publicReadLiftsOrganisationFilter(Schema $schema): bool {
-		if (OrganisationContext::isActive() === true) {
+		if ((new OrganisationContext())->isActive() === true) {
 			return false;
 		}
 
@@ -1600,7 +1600,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 	 */
 	#[\Override]
 	public function hasCrossOrganisationBranch(Schema $schema): bool {
-		if (OrganisationContext::isActive() === true || $this->getCurrentUserId() === null || $this->isAdmin() === true) {
+		if ((new OrganisationContext())->isActive() === true || $this->getCurrentUserId() === null || $this->isAdmin() === true) {
 			return false;
 		}
 
@@ -3298,7 +3298,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 	#[\Override]
 	public function hasConditionalRulesBypassingMultitenancy(Schema $schema, string $action = 'read'): bool {
 		// Code acting for an organisation stays inside it: no rule lifts the filter.
-		if (OrganisationContext::isActive() === true) {
+		if ((new OrganisationContext())->isActive() === true) {
 			return false;
 		}
 

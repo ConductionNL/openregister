@@ -244,7 +244,7 @@ class FakeExampleSetStore extends ExampleSetStore {
 	}
 
 	public function create(string $register, string $schema, array $data, ?string $owner = null): array {
-		$this->createdFor[] = OrganisationContext::current();
+		$this->createdFor[] = (new OrganisationContext())->current();
 		if ($this->offers(register: $register, schema: $schema) === false) {
 			return ['id' => '', 'error' => 'no such schema'];
 		}

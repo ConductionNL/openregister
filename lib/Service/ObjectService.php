@@ -898,8 +898,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @throws InvalidArgumentException When the organisation does not exist or is not active.
      *
      * @spec openspec/specs/rbac-scopes/spec.md
-     *
-     * @SuppressWarnings(PHPMD.StaticAccess) OrganisationContext is a request-wide stack of organisation scopes, shared by design.
      */
     public function runForOrganisation(string $organisationUuid, callable $operation)
     {
@@ -909,7 +907,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             );
         }
 
-        return OrganisationContext::run(
+        return (new OrganisationContext())->run(
             $organisationUuid,
             fn () => $this->runAsAnonymous(operation: $operation)
         );
@@ -4945,12 +4943,10 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @param bool $multitenancy The caller's multitenancy flag.
      *
      * @return bool
-     *
-     * @SuppressWarnings(PHPMD.StaticAccess) OrganisationContext is a request-wide stack of organisation scopes, shared by design.
      */
     private function deleteAnswersToOrganisation(bool $rbac, bool $multitenancy): bool
     {
-        return $rbac === true || OrganisationContext::multitenancy(requested: $multitenancy) === true;
+        return $rbac === true || (new OrganisationContext())->multitenancy(requested: $multitenancy) === true;
     }//end deleteAnswersToOrganisation()
 
     /**
@@ -5099,14 +5095,13 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @throws \Exception When the acting user may not delete.
      *
-     * @SuppressWarnings(PHPMD.StaticAccess) OrganisationContext is a request-wide stack of organisation scopes, shared by design.
      * WritePhaseProbe is a process-wide diagnostics probe, a no-op unless armed.
      */
     private function assertMayDeleteRow(ObjectDeleteRequest $request, ObjectEntity $row): void
     {
         // The read filter admits the Default Organisation's shipped configuration
         // from any organisation; deleting it stays with that organisation.
-        if (OrganisationContext::multitenancy(requested: $request->multitenancy) === true
+        if ((new OrganisationContext())->multitenancy(requested: $request->multitenancy) === true
             && $this->objectMapper->readsOnlyAsShippedConfiguration(row: $row) === true
         ) {
             throw new NotAuthorizedException(message: 'You may not delete this object.');
@@ -7634,12 +7629,10 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @return array The uuids that stay in the delete.
      *
      * @spec exclude Private step of deleteObjects(); the delete rules live in the units it calls.
-     *
-     * @SuppressWarnings(PHPMD.StaticAccess) OrganisationContext is a request-wide stack of organisation scopes, shared by design.
      */
     private function uuidsPermittedForDelete(array $uuids, AccessFlags $flags): array
     {
-        if ($flags->rbac === false && OrganisationContext::multitenancy(requested: $flags->multitenancy) === false) {
+        if ($flags->rbac === false && (new OrganisationContext())->multitenancy(requested: $flags->multitenancy) === false) {
             return $uuids;
         }
 

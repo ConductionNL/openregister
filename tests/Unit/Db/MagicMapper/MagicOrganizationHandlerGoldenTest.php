@@ -234,7 +234,7 @@ class MagicOrganizationHandlerGoldenTest extends TestCase {
 		if (isset($call['context']) === true) {
 			$innerCtx = $read;
 			$ctx = $call['context'];
-			$read = static fn () => OrganisationContext::run($ctx, $innerCtx);
+			$read = static fn () => (new OrganisationContext())->run($ctx, $innerCtx);
 		}
 
 		if (($call['system'] ?? false) === true) {
