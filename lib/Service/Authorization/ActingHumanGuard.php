@@ -29,7 +29,6 @@ use OCA\OpenRegister\Exception\ActingHumanRefusedException;
 use OCA\OpenRegister\Service\Delegation\DelegationRequest;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use OCP\IAppConfig;
-use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
 
 /**
  * The one check the object write path asks before a create, update or delete.
@@ -74,19 +73,11 @@ class ActingHumanGuard implements ActingHumanGuardInterface {
 	public const HEADER = 'X-OpenRegister-Acting-User';
 
 	/**
-	 * The system-operation scope; null on an instance built without its constructor.
-	 *
-	 * @var SystemOperationContextInterface|null
-	 */
-	private ?SystemOperationContextInterface $systemScope = null;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param IAppConfig                    $appConfig  Holds the instance setting.
 	 * @param ActingHumanCallerServices     $caller     The request, its principal, its token and service-account check.
 	 * @param ActingHumanDelegationServices $delegation The delegation resolver, the moment, and the audit context.
-	 * @param SystemOperationContextInterface|null $systemScope The system-operation scope.
 	 *
 	 * @spec openspec/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
 	 */
@@ -94,10 +85,7 @@ class ActingHumanGuard implements ActingHumanGuardInterface {
 		private readonly IAppConfig $appConfig,
 		private readonly ActingHumanCallerServices $caller,
 		private readonly ActingHumanDelegationServices $delegation,
-		?SystemOperationContextInterface $systemScope = null,
 	) {
-		$this->systemScope = $systemScope;
-
 	}//end __construct()
 
 	/**
@@ -214,7 +202,7 @@ class ActingHumanGuard implements ActingHumanGuardInterface {
 	 * @spec openspec/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
 	 */
 	private function machineCaller(): ?array {
-		if (($this->systemScope ?? new SystemOperationContext())->isActive() === true) {
+		if ((new SystemOperationContext())->isActive() === true) {
 			return null;
 		}
 

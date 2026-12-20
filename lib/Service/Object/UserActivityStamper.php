@@ -28,7 +28,6 @@ use OCA\OpenRegister\Service\SystemOperationContext;
 use OCA\OpenRegister\Service\WriteCause;
 use OCP\IRequest;
 use OCP\IUserSession;
-use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
 
 /**
  * Decides whether the write in progress was made by a person, and stamps it.
@@ -54,28 +53,17 @@ class UserActivityStamper {
 	private const CRON_SCRIPT = 'cron.php';
 
 	/**
-	 * The system-operation scope; null on an instance built without its constructor.
-	 *
-	 * @var SystemOperationContextInterface|null
-	 */
-	private ?SystemOperationContextInterface $systemScope = null;
-
-	/**
 	 * Constructor
 	 *
 	 * @param IUserSession $userSession The session that names the acting user.
 	 * @param IRequest     $request     The current request.
 	 * @param string       $sapi        The PHP SAPI, `PHP_SAPI` outside tests.
-	 * @param SystemOperationContextInterface|null $systemScope The system-operation scope.
 	 */
 	public function __construct(
 		private readonly IUserSession $userSession,
 		private readonly IRequest $request,
 		private readonly string $sapi = PHP_SAPI,
-		?SystemOperationContextInterface $systemScope = null,
 	) {
-		$this->systemScope = $systemScope;
-
 	}//end __construct()
 
 	/**
@@ -92,7 +80,7 @@ class UserActivityStamper {
 			return false;
 		}
 
-		if ($this->userSession->getUser() === null || ($this->systemScope ?? new SystemOperationContext())->isActive() === true) {
+		if ($this->userSession->getUser() === null || (new SystemOperationContext())->isActive() === true) {
 			return false;
 		}
 

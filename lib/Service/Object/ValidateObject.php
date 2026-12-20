@@ -52,7 +52,6 @@ use Opis\JsonSchema\Validator;
 use Opis\Uri\Uri;
 use Psr\Log\LoggerInterface;
 use stdClass;
-use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
 
 /**
  * Handler class for validating objects in the OpenRegister application.
@@ -294,19 +293,11 @@ class ValidateObject implements ValidateObjectInterface {
 	private ?NotSuppliedHandler $notSuppliedHandler = null;
 
 	/**
-	 * The system-operation scope; null on an instance built without its constructor.
-	 *
-	 * @var SystemOperationContextInterface|null
-	 */
-	private ?SystemOperationContextInterface $systemScope = null;
-
-	/**
 	 * Constructor for ValidateObject
 	 *
 	 * @param ValidationSchemaSource $schemas Loads the schemas and resolves their references.
 	 * @param ValidationLookups      $lookups Looks existing objects and users up.
 	 * @param LoggerInterface        $logger  Logger for logging operations.
-	 * @param SystemOperationContextInterface|null $systemScope The system-operation scope.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
@@ -314,10 +305,7 @@ class ValidateObject implements ValidateObjectInterface {
 		private readonly ValidationSchemaSource $schemas,
 		private readonly ValidationLookups $lookups,
 		private readonly LoggerInterface $logger,
-		?SystemOperationContextInterface $systemScope = null,
 	) {
-		$this->systemScope = $systemScope;
-
 	}//end __construct()
 
 	/**
@@ -2297,7 +2285,7 @@ class ValidateObject implements ValidateObjectInterface {
 		$unique  = self::uniqueFilters(object: $object, uniqueFields: $uniqueFields);
 		$filters = $scope->countFilters(object: $object, uniqueFilters: $unique);
 		// Counted as a system operation, so a property read or reveal rule cannot refuse the filter and count 0.
-		$existing = ($this->systemScope ?? new SystemOperationContext())->run(
+		$existing = (new SystemOperationContext())->run(
 			function () use ($scope, $unique, $filters, $schema): int {
 				$count = $this->lookups->objectMapper->countAll(_filters: $filters, schema: $schema);
 				if ($count === 0 && $scope->countsOrganisationlessSeparately() === true) {
