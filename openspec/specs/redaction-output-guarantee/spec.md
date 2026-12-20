@@ -77,6 +77,7 @@ Every redacted copy `FileService::anonymizeDocument()` writes SHALL be verified 
 - **GIVEN** an XLSX with a visible sheet and a hidden sheet `berekening-intern`, and one hidden row holding a name
 - **WHEN** it is anonymised
 - **THEN** the output has no `berekening-intern` sheet and no value in that row, and the run's report lists one hidden sheet and one hidden row removed
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\File\AnonymiseSpreadsheetTest::testAHiddenSheetAndRowDoNotGoOutAndTheRunReportsThem
 
 #### Scenario: speaker notes are found and reported
 <!-- @e2e exclude Covered by PHPUnit PptxSanitizerTest::testSpeakerNotesAreRemovedAndReported. -->
