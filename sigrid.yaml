@@ -3112,6 +3112,7 @@ components:
       - ".*/lib/Service/Object/CorrectionAuditing[.]php"
       - ".*/lib/Service/Object/CorrectionService[.]php"
       - ".*/lib/Service/Object/CorrectionServiceInterface[.]php"
+      - ".*/lib/Service/Quality/QualityAuditDefinition[.]php"
       - ".*/lib/Service/Quality/QualityAuditEvaluator[.]php"
       - ".*/lib/Service/Quality/QualityAuditRefusedException[.]php"
       - ".*/lib/Service/Quality/QualityAuditService[.]php"
