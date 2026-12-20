@@ -2027,3 +2027,5 @@
 2026-12-20T08:40:54Z cx-3 end coordinator 4 questions decided
 2026-12-20T08:41:24Z cx-3 start app-larpinq
 2026-12-20T08:46:55Z cx-4 start
+2026-12-20T09:26:54Z cx-4 end app-opencatalogi green:yes scenarios:unchanged perf:0 sig:16 units
+- 2026-12-20T09:26:54Z cx-4 run-end 39m reason:other: 16 units pushed on one app; remaining minutes too few for another app setup (composer takes ~12 min) lanes:app-opencatalogi

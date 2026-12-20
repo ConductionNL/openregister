@@ -1,1 +1,1 @@
-2026-12-20T08:04:30Z dd-5 goal-1 check only: main green, #3803/#3802 clean, #3166 (not ours) dirty
+2026-12-20T09:26:54Z cx-4 goal-4: +16 units to <=15 NLOC on #3803 (head c2c951f7, 409->393), 2 new tests; main green; #3806 waits on #3807
