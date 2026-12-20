@@ -410,7 +410,6 @@
 - Next PHP candidates (3+ params or complex, not in #10120): CaseDeadlineMirror::followInstance/followIncoming/write, CaseTypeListColumns::setShown (3 params), RepointFieldInspectionTemplates::repointAll (3 params), PortalStarts::action, DisclosureSources::ask, StatusTypeUniqueNameListener::inspect, ApplicantTermNoteListener::translations, ExternalInspectionRunController::assign, TermijnController::create, FileRestrictionAdmitListener::handle (needs a typed event first), DocumentJoinHomingListener::homeRecordWithNewFile. Check open PRs' files first (gh api pulls/<n>/files).
 
 ## cov claims
-- 2026-12-20T23:35Z dd-2 cov-dossiq-a-m: admin-data-access, admin-settings, advice-management, ai-*, authz-bypass-fixes, automatic-actions, avg-processing-surface, bag-location-save-validation (uncovered siblings of already-linked requirements)
 - 2026-12-20T21:05Z cb-5 cov-dossiq-a-m: starting (specs to be listed)
 - 2026-12-20T19:35Z cc-8 cov-dossiq-a-m: case-search-via-or-unified-search, case-page, dossiq-app-scaffold, dossiq-sociaal-domein-wmo, besluitvorming-workflow
 
@@ -518,3 +517,18 @@
 - Next: SupervisionPlanReader::read (33), CaseMeetingPanel::panel (42), TaskDeclarationValidator::formRefusals/effectRefusals (24), DecidiqBesluitRecords::page (18), CaseTeamMigration::pages (19, generator).
 - 2026-12-20 cc-6 update: dossiq#10140 now also SupervisionPlanReader::read/locationsOfCases (store helpers; keep the catch in locationsOfCases, a helper catch returning null adds an allowlist site) and TaskDeclarationValidator::formRefusals/effectRefusals. Tests Inspection/Task/Architecture/Controller green, 2 mutants killed. Next: CaseMeetingPanel::panel (42), DecidiqBesluitRecords::page (18).
 - 2026-12-20 cc-6 (end): dossiq#10140 head 12a5ee40, ~15 units: + DecidiqBesluitRecords::page (new test, mutant killed), CaseSplitFields::linkToSecondCase. TRAP: CaseMeetingPanel is at phpmd ECC 45; splitting panel() into 4 helpers gives 51 (>50), reverted. IntakeLog catches are allowlisted by method name and ECC 47: skip. Next: CaseSplitExecutor (ECC/CBO check first), CaseSplitStore::discardCase (catch allowlist), CaseTransferService (13 units), SearchesObjects (12).
+## 2026-12-20T23:33:13Z cb-1 (sonnet), app-dossiq
+- Unblock: dossiq#10138 was CONFLICTING (AdminTabState::provide split twice: b23c7353 on feature/refactoring vs the settingsStates/structureStates version on the PR). Merged feature/refactoring into the PR branch, kept the PR's version, dropped the provideStored/Choices/Normalised duplicate. php -l clean; unit tests NOT run (no composer set up this run).
+- Goals 1-4 not worked: dossiq is not in the default session scope, needed add_repo (push) first. Goal 1 'Case definition packages' perf-budget variance still open.
+
+## 2026-12-20T23:40:55Z dd-2 (opus), cov-dossiq-a-m
+- dossiq#10141 (feature/cov-dossiq-a-m-1220-dd2 -> feature/test-coverage, non-draft, head aad32752): 138 a-m scenarios linked with `@e2e exclude covered by <test> (phpunit)`, spec files only (57). Uncovered on its base 2911 -> 2773. All 154 cited test methods green; 2 mutation checks caught. Full tests/Unit: 23979, 22 failures = the known SiblingOpenRegister sandbox ones.
+- METHOD that worked: (1) uncovered siblings of requirements that already have a `covered by` line; (2) tests whose docblock carries `@spec .../spec.md#requirement-<x>` -> the missing scenarios of that requirement; (3) slug-vs-test-name Jaccard >= 0.5 over tests/Unit. Then read the Then and the asserts; skip when the test only proves part (UI half, log line, unchecked message).
+- TRAP: scenarios of case-type-seed-data reported by gate-19 (retired case type, adoption undone, ...) are not in openspec/specs/case-type-seed-data/spec.md (they come from an open change); do not link them there.
+- Left (checked, test proves only part): case-access-control 'OpenRegister unavailable denies', ConflictOfInterest 'BSN never logged', berichtenbox mock/no-adapter scenarios (code falls back to the mock: spec and code disagree), case-type-publish-validation 'Publish blocked - no status types' (test says publish ALLOWS no status types: spec and code disagree), my-work paused term (asserts deadline, not days).
+- Next: the remaining ~2770 need Playwright/Newman or new PHPUnit tests; cheap linking in a-m is about exhausted.
+
+## 2026-12-20T23:42:50Z dd-2 (opus), cov-dossiq-n-z
+- 11 n-z scenarios linked on the SAME PR dossiq#10141 (one PR per repo per run; head 9c1072a4, now 149 links, retitled). n-z uncovered 1157 -> 1146; all cited tests green.
+- Done: people-on-the-case (seats kept, leaver preview, Awb second seat), nav-dedup full menu, pipelinq indicator refusal, portal-contribution (outcome, inbox case reference, public appointment, joint filing set), process-mining refusal sentence, related-case 'Subject already taken'.
+- Next owner: run the n-z candidate script (siblings of `covered by` requirements + `@spec ...#requirement-` anchored tests): 161 requirement groups were listed, roughly a third reviewed (nav..roles-decisions). Not yet looked at: s..z specs.
