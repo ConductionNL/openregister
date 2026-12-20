@@ -43,6 +43,7 @@ intention.
 - **WHEN** the projection is next reconciled
 - **THEN** the VTODO MUST be recreated with the same content it had
 - **AND** the task record MUST be unchanged, including its state and audit
+- @e2e exclude calendar backend behaviour with no screen of its own; asserted by phpunit:Service\Task\TaskCalendarProjectorTest::testADestroyedProjectionIsRebuiltWithTheSameContent (same content hash recreated; the task record unchanged; the projector holds no task writer or audit dependency)
 
 #### Scenario: An edit that is not a recognised verb does not reach the engine
 
@@ -51,6 +52,7 @@ intention.
 - **WHEN** the write is processed
 - **THEN** the task record's title and description MUST be unchanged
 - **AND** the next projection render MUST restore the projected values
+- @e2e exclude CalDAV write-back with no screen of ours; asserted by phpunit:Service\Task\TaskVtodoWriteBackGateTest::testASummaryEditNeverReachesTheEngineAndIsRestored (no verb, title and description unchanged, nothing written, the next render restores the projection)
 
 ### Requirement: Task lifecycle delivery is automatic and declarative
 
@@ -321,6 +323,7 @@ the task appears to belong to.
   "Assigned to: somebody else"
 - **WHEN** the write is processed
 - **THEN** the task's assignee MUST be unchanged
+- @e2e exclude CalDAV write-back with no screen of ours; asserted by phpunit:Service\Task\TaskVtodoWriteBackGateTest::testASummaryEditNeverReachesTheEngineAndIsRestored (description 'Assigned to: somebody else': assignee unchanged, nothing written)
 
 ### Requirement: Ticking off the VTODO completes the engine task, through authorization
 
@@ -363,6 +366,7 @@ business.
 - **GIVEN** a projected VTODO for a task already in a terminal state
 - **WHEN** it is edited back to an incomplete status
 - **THEN** the engine task MUST remain terminal
+- @e2e exclude CalDAV write-back with no screen of ours; asserted by phpunit:Service\Task\TaskVtodoWriteBackGateTest::testAnIllegalTransitionFromATerminalTaskIsRefusedAndAudited (no lifecycle verb runs, conflict raised, VTODO reverted)
 
 ### Requirement: An unauthorized write-back is undone and explained
 
@@ -400,6 +404,7 @@ with the acting identity and the reason, exactly as a refused API call is.
 - **GIVEN** any refused write-back
 - **WHEN** the refusal is processed
 - **THEN** a task audit entry MUST record the attempt, the acting identity
+- @e2e exclude CalDAV write-back with no screen of ours; asserted by phpunit:Service\Task\TaskVtodoWriteBackGateTest::testAnIllegalTransitionFromATerminalTaskIsRefusedAndAudited (the gate's own refusal: audit entry unauthorized, actor, reason) and ::testAStrangersTickIsRefusedRevertedAndTheStrangerTold (a lifecycle refusal is audited by the lifecycle, not twice)
   and the denial reason
 
 ### Requirement: Projection is idempotent and does not feed itself
@@ -419,12 +424,14 @@ SHALL NOT cause a further write-back.
 - **WHEN** the projection is rendered again
 - **THEN** the calendar MUST contain exactly one VTODO for that task
 - **AND** no additional notification MUST be delivered
+- @e2e exclude calendar backend behaviour with no screen of its own; asserted by phpunit:Service\Task\TaskCalendarProjectorTest::testRenderingTwiceWritesOnce (one create, no update; the projector holds no notifier, so it cannot deliver a notification)
 
 #### Scenario: A completion through the calendar does not echo
 
 - **GIVEN** a projected VTODO completed by its assignee
 - **WHEN** the engine completes the task and re-renders the projection
 - **THEN** exactly one completion MUST be recorded in the task audit
+- @e2e exclude CalDAV write-back with no screen of ours; asserted by phpunit:Service\Task\TaskVtodoWriteBackGateTest::testCompletingInTheTasksAppRequestsTheCompleteVerbWithTheActor (one complete verb) and ::testTheProjectorsOwnEchoIsIgnored (the re-rendered projection reaches no verb)
 
 ### Requirement: A delivery failure never fails the task
 
