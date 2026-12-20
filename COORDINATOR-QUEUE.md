@@ -25846,3 +25846,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T06:28Z or-mod-lander HALTED (no WORKER= in routine prompt; nothing unpushed, no lease held) [skip ci]
 - 2026-12-20T06:30Z or-unit-U13 HALTED: no WORKER= in routine prompt, no work or leases held [skip ci]
 - 2026-12-20T06:30Z or-unit-U13 HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
+- 2026-12-20T06:31:54Z live-n1 HALTED (routine trig_01DX9HDH1UZbQ2xC6tx9udDU has no WORKER=; no unpushed work, no leases held; accounts/done/live-n1 exists)
