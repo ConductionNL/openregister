@@ -24,3 +24,5 @@
 - 2026-12-19T23:41:03Z rc-7 run-end 31m reason:context-full (large context after 7 lanes; free lanes left are full app-* lanes needing a fresh clone+composer setup, about 10 min left) lanes:coordinator,container-cache-ignore-error-1219,perf-opencatalogi,perf-openregister,perf-portaliq,perf-dossiq,perf-hermiq,perf-stackiq,app-humaniq
 2026-12-20T00:09:17Z rc-7 start
 2026-12-20T00:43:36Z rc-7 end app-filinq green:yes scenarios:covered 277->262 (+2 in #2971) perf:0 sig:0
+2026-12-20T00:44:52Z rc-7 end app-larpinq green:yes scenarios:none perf:0 sig:0 (unblock check only)
+- 2026-12-20T00:44:52Z rc-7 run-end 36m reason:other: filinq goal-2 batch done and saved (#2971 to main, #2968 +3 commits, 277->262); app-larpinq unblock check found nothing to do; the remaining free lanes (a priority-1 hub build, app-* SIG refactors) need a fresh clone, composer and a floor run that would not finish before the 50-minute mark lanes:app-filinq,app-larpinq

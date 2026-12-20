@@ -80,3 +80,6 @@ Not started.
 
 ## 2026-12-20T00:27:59Z rc-1 (sonnet)
 - Main 4a8bfd12 green except the known central release failure. Open PRs: #1692 #1694 #1696 clean non-draft, #1693 draft waits on openregister#16474 / nextcloud-vue#3616; rest dependabot. Nothing new to fix; the 6 uncovered left need a product call (admin-user-settings) or portaliq stack (task-from-the-client-portal). No code this run.
+
+## 2026-12-20T00:47:47Z rn-3 (sonnet)
+- Main green (only central release failure). #1692 #1694 #1696 clean non-draft awaiting merge; #1693 draft waits on openregister#16474 / nextcloud-vue#3616. Remaining 6 uncovered need product call or portaliq stack. No code.

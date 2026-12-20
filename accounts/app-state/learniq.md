@@ -123,3 +123,16 @@
 
 ## 2026-12-20T00:39:02Z rc-1 (sonnet)
 - learniq: uncovered 419 -> 415 on clone ~/learniq (branch feature/cov-learniq-1219i, 3 local commits NOT pushed: auto mode refused the push and every later command in that repo). New: tests/Unit/Controller/ActionMatrixGuardScenariosTest.php (2 action-authorization scenarios), ConditionalReadEntriesTest +2 (concern-report counsellor, cohort own group; OrReadVerdict::canRead got optional groupsResolve), @e2e exclude markers in action-authorization, confidential-counsel, rbac-groups specs. All mutation-checked. The work is lost with the container unless redone: next owner redo these 3 tests (about 15 min).
+
+## 2026-12-20T00:45:11Z rc-3 (sonnet)
+- Redid rc-1's lost work on learniq#3505 (feature/cov-learniq-1219i, pushed): ActionMatrixGuardScenariosTest (4 action-authorization scenarios linked/excluded), ConditionalReadEntriesTest::testACounsellorReadsAndUpdatesTheReport, RolloverServiceTest::testADryRunReportsTheCountsAndChangesNothing, proposeMapping tenant scenario linked. All mutation-checked. rc-1's rbac-groups/confidential-counsel read tests (cohort own group, concern-report counsellor) not redone beyond the counsellor one.
+- Vendor for learniq cached at ~/w/vendor-learniq-* (composer-cloud.sh works). Push to the feature branch was accepted this run.
+- NEXT unchanged: 67 reversed '@e2e tests/e2e/...' lines (portaliq stack), perf (#3504/#3507), SIG.
+
+## 2026-12-20T00:47Z dd-4 (lane perf-learniq)
+- Reference stack on NC 35 from /opt/nextcloud-35: `cp -a` leaves it owned by nobody, so `chown -R www-data:www-data /srv/nc /srv/ncdata` before `bash bin/refstack.sh /dev/null`, or occ install fails silently (status.php 503). survey.js needs `NODE_PATH=/opt/node22/lib/node_modules:<learniq>/node_modules` (global playwright first; learniq's own playwright has no browser) and `PERF_JS=<learniq>/node_modules/@conduction/nextcloud-vue/testing/performance.js`.
+- Timed main 3449121f (A) vs main+#3504+#3507 (B): every page within floor+150 on both on this VM (floor ~300); B 10-30 ms faster on Dashboard/Learning/People/Learner; first useful content A 280-434, B 243-374. Numbers on the PERF-HANDOFF 30 Nov line.
+- learniq#3509 (feature/perf-learniq-compliance-departments-once-dd4-1220 -> feature/performance, non-draft): Compliance fetched /api/compliance/departments twice per load; in-flight dedupe, 7 -> 6 requests, time neutral. test:js-unit 1567 green.
+- Waves per page (B): first request after the document is always the cn_saved_view_menu pref read (38-90 ms), data reads start only after it: that is learniq#3508 + nextcloud-vue#3618. Dashboard fires course-days/today + exam-registrations/today + OR reads/counts in one burst; nothing else duplicated on Dashboard/People.
+- NEXT perf: after #3618 is released and raised, re-time first useful content; other pages' waves not yet checked for duplicates (only Dashboard, People, Compliance).
+- 2026-12-20T00:5xZ dd-4: duplicate-request sweep of all 69 learniq top-level routes (full page loads with #3509 in): no other page sends the same request twice in one load (3-10 app/ocs requests per page; report-cards 10, cohorts/enrolments/pupils 9). Script idea: Playwright request listener per page.goto, count identical method+url+body.
