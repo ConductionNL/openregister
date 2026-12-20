@@ -33,24 +33,33 @@ use DateTimeImmutable;
 final class NotificationCreatedFilter {
 
 	/**
+	 * Constructor.
+	 *
+	 * @param array<string, string> $types The schema's property types by name.
+	 */
+	public function __construct(
+		private readonly array $types,
+	) {
+	}//end __construct()
+
+	/**
 	 * Whether the filter holds for the new object.
 	 *
-	 * @param array<string, mixed>  $filter The declared filter.
-	 * @param array<string, mixed>  $data   The new object's data.
-	 * @param array<string, string> $types  The schema's property types by name.
+	 * @param array<string, mixed> $filter The declared filter.
+	 * @param array<string, mixed> $data   The new object's data.
 	 *
 	 * @return bool True when the filter holds.
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
-	public function matches(array $filter, array $data, array $types): bool {
+	public function matches(array $filter, array $data): bool {
 		if ($this->isClauseFilter(filter: $filter) === true) {
-			$target = new ScheduledFilterTarget(objectData: $data, now: new DateTimeImmutable(), types: $types);
+			$target = new ScheduledFilterTarget(objectData: $data, now: new DateTimeImmutable(), types: $this->types);
 
 			return (new ScheduledFilterEvaluator())->matchesTarget(filter: $filter, target: $target);
 		}
 
-		return $this->createdFilterMatches(filter: $filter, data: $data, types: $types);
+		return $this->createdFilterMatches(filter: $filter, data: $data);
 	}//end matches()
 
 	/**
@@ -76,13 +85,12 @@ final class NotificationCreatedFilter {
 	 * as a boolean. A value that cannot be read as the type is compared as
 	 * text, as before. A filter naming no field fails closed.
 	 *
-	 * @param array<string, mixed>  $filter The `trigger.filter` sub-document.
-	 * @param array<string, mixed>  $data   The created object's data.
-	 * @param array<string, string> $types  Declared property types by name.
+	 * @param array<string, mixed> $filter The `trigger.filter` sub-document.
+	 * @param array<string, mixed> $data   The created object's data.
 	 *
 	 * @return bool True when the object satisfies the filter.
 	 */
-	private function createdFilterMatches(array $filter, array $data, array $types = []): bool {
+	private function createdFilterMatches(array $filter, array $data): bool {
 		$field = (string) ($filter['field'] ?? '');
 		if ($field === '') {
 			return false;
@@ -90,7 +98,7 @@ final class NotificationCreatedFilter {
 
 		$operator = (string) ($filter['operator'] ?? 'equals');
 		$compare = new FilterValueComparison();
-		$type = ($types[$field] ?? $compare->typeOf(value: ($filter['value'] ?? ($filter['values'][0] ?? null))));
+		$type = ($this->types[$field] ?? $compare->typeOf(value: ($filter['value'] ?? ($filter['values'][0] ?? null))));
 		$actual = ($data[$field] ?? null);
 		if ($operator === 'in' || $operator === 'notIn') {
 			$values = ($filter['values'] ?? []);

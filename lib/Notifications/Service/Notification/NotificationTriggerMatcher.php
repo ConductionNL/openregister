@@ -170,7 +170,7 @@ final class NotificationTriggerMatcher {
 			return false;
 		}
 
-		return (new NotificationCreatedFilter())->matches(filter: $filter, data: $data, types: $this->contextTypes());
+		return (new NotificationCreatedFilter(types: $this->contextTypes()))->matches(filter: $filter, data: $data);
 	}//end createdTriggerMatches()
 
 	/**
