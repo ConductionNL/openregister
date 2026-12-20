@@ -363,6 +363,7 @@ enforced in the query, not by filtering a wider result afterwards.
 - **GIVEN** tasks titled "Check bouwtekeningen", "Check constructie" and "Check situatie" in the caller's inbox
 - **WHEN** they request their inbox with `_search=bouwtekeningen`
 - **THEN** only the task whose title or description holds "bouwtekeningen" SHALL be listed, filtered in the datastore, with the total counting only that task
+- @e2e exclude {an inbox query contract with no screen of its own; asserted along the chain by phpunit:Controller\TaskControllerTest::testIndexPassesTheSearchTermIntoTheCriteria (_search reaches the criteria trimmed), Service\Task\TaskInboxServiceTest::testPaginationReportsTheDatastoreTotalOverTheSameCriteria (page and total read the same criteria) and Db\TaskMapperFilterPredicatesTest::testATermMatchesEveryWordInTitleOrDescription (title-or-description ILIKE per word in SQL; countInbox runs the same applyInboxPredicates)}
 
 #### Scenario: One request lists my work with case context
 
