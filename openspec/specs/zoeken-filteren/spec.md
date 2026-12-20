@@ -490,17 +490,20 @@ The system MUST support composing searches from saved view definitions. Views de
 - **THEN** `query['@self']['register']` MUST be `[1, 2]`
 - **AND** `query['@self']['schema']` MUST be `[3, 4]`
 - **AND** `query['_search']` MUST include `overlast`
+- @e2e exclude query composition with no screen of its own; asserted by phpunit:Service\Object\ViewCompositionScenarioTest::testOneViewSetsRegistersSchemasAndItsTerm
 
 #### Scenario: Combine multiple views
 - **GIVEN** view A filters for registers `[1]` and view B filters for registers `[2, 3]`
 - **WHEN** both views are applied
 - **THEN** `query['@self']['register']` MUST be `[1, 2, 3]` (merged with `array_unique`)
+- @e2e exclude query composition with no screen of its own; asserted by phpunit:Service\Object\ViewCompositionScenarioTest::testTwoViewsAddTheirRegistersUp
 
 #### Scenario: View with search terms merged into existing search
 - **GIVEN** a user has typed `centrum` in the search box
 - **AND** a view adds search term `overlast`
 - **WHEN** the view is applied
 - **THEN** `query['_search']` MUST become `centrum overlast` (space-concatenated)
+- @e2e exclude query composition with no screen of its own; asserted by phpunit:Service\Object\ViewCompositionScenarioTest::testAViewTermJoinsTheTypedTerm
 
 ### Requirement: Access control in search results (RBAC and multi-tenancy)
 Search results MUST respect role-based access control (RBAC) and multi-tenancy filters. RBAC MUST filter results based on the user's roles and schema-level authorization rules. Multi-tenancy MUST restrict results to the user's active organisation, with automatic bypass for public schemas.
