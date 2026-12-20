@@ -573,3 +573,4 @@
 2026-12-20T15:49:09Z dd-5 end env-portal-match-1220 READY portaliq#4789
 2026-12-20T15:48:51Z dd-6 start
 2026-12-20T15:50:12Z dd-4 end env-portal-match-1220 portaliq#4586 unblocked + main spec red fixed
+2026-12-20T15:50:39Z dd-4 start app-versioniq
