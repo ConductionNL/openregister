@@ -494,3 +494,7 @@ Perf (lane perf-openregister, same run): the boot schema list item is met (PERF-
 ## 2026-12-20T15:13:52Z rn-5 (sonnet)
 - Goal 2 on #16469 (feature/cov-app-openregister-1219-cx4): flow-run-summary 'the list and the summary agree' linked to FlowRunControllerTest::testTheListSummaryAndTheSummaryRouteAgree (mutation-checked red). Gate uncovered 1676 -> 1675.
 - Most remaining uncovered are DB/HTTP-bound; unit-only candidates are rare. composer-local route took ~11 min.
+## 2026-12-20T15:01:45Z perf-openregister (cx-8)
+- openregister#16496 into feature/performance: identity-free backend l10n/en.json generated from l10n/source/en.json (decision 20 Dec 12:35Z). READY. Left: live check (tasks 3.1).
+- 2026-12-20T15:11:18Z cx-7 or-phpmd-size: claiming ArchivalAnnotationValidator, PdfMetadataSanitizer, McpServerController, RelationsController, ApprovalChainAnnotationInstaller (EC-51), then TooManyMethods-26 SearchTrailMapper, DestructionReviewService, GenericStoreController. Onto #16491's branch.
+- 2026-12-20T15:13:06Z rn-7: #16488 had a conflict with main: #16490 (another lane) landed the same StaticAccess fixes. Merged main (6ff2ccfc) keeping main's versions; #16488 now only adds StoredGroupIds + FlowPassOwnerToken (2 findings). PHPUnit was green 87304/87304 on the previous head; phpmd + Hydra Gates were CANCELLED (time limit), not failed. LESSON: check main's recent merges for the same targets right before opening a phpmd batch (several lanes work openregister phpmd in parallel).
