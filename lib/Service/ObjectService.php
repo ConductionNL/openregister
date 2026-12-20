@@ -4221,7 +4221,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         return array_values(
             array_filter(
                 $violations,
-                static fn (array $violation): bool => (new ReadOnlyStamp())->permits(uuid: $uuid, property: (string)($violation['property'] ?? '')) === false
+                static fn (array $row): bool => (new ReadOnlyStamp())->permits(uuid: $uuid, property: (string)($row['property'] ?? '')) === false
             )
         );
     }//end readOnlyViolations()
