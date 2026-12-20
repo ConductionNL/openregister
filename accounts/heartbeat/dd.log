@@ -652,3 +652,4 @@
 2026-12-20T18:24:48Z dd-7 end env-portal-match-1220 portaliq#4797 + pipelinq#5433 READY (PtTeam organisation card + domain)
 - 2026-12-20T18:24:48Z dd-7 run-end 28m reason:other: two PRs shipped for PtTeam; next PtTeam gap is a code change (fragment links) that does not fit the remaining minutes with tests; other priority-1 lanes need fresh large setups lanes:jira-worklogs-bulk-approve-1220,env-portal-match-1220
 2026-12-20T18:27:58Z dd-3 start
+2026-12-20T18:34:56Z dd-4 start
