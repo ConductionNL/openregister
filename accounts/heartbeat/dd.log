@@ -681,3 +681,5 @@
 - 2026-12-20T19:40:36Z dd-8 run-end 39m reason:other: two lanes worked (integriq 4.2 done; or-phpmd-size 7 classes) and #16491 reached three pushes this run, the per-PR push cap; a fourth class would wait unpushed lanes:integriq-jira-tempo-sync-1220,or-phpmd-size
 2026-12-20T19:41:52Z dd-5 start
 2026-12-20T19:43:19Z dd-1 end jira-strippenkaart-shillinq-1220 waits on jira-migration#6 merge (shillinq#4067 merged)
+2026-12-20T19:43:56Z dd-1 check case-publish-to-github-1220: waits on jira-migration#7 merge
+- 2026-12-20T19:43:56Z dd-1 run-end 30m reason:context-full (after two merge-wait lanes; the integriq live run filled the context, all work pushed and app-state updated) lanes:integriq-jira-tempo-sync-1220,jira-strippenkaart-shillinq-1220,case-publish-to-github-1220
