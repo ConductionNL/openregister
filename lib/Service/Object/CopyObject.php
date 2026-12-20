@@ -39,14 +39,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Object;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\ObjectRelation;
 use OCA\OpenRegister\Db\ObjectRelationMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -85,25 +80,6 @@ class CopyObject {
 	 * The outcome of a link left out.
 	 */
 	public const SKIPPED = 'skipped';
-
-	/**
-	 * The fields of a relation row that describe the link, carried onto the copy's row.
-	 *
-	 * @var array<int, string>
-	 */
-	private const ROW_FIELDS = [
-		'targetUuid',
-		'targetRegister',
-		'targetSchema',
-		'targetUrl',
-		'targetTitle',
-		'kind',
-		'relationType',
-		'label',
-		'inverseLabel',
-		'symmetric',
-		'origin',
-	];
 
 	/**
 	 * Constructor.
@@ -184,21 +160,7 @@ class CopyObject {
 	 * @spec openspec/specs/objects-crud/spec.md#requirement-an-object-can-be-copied-with-the-links-the-caller-chooses
 	 */
 	public function relationRows(ObjectCopyLinks $pair): array {
-		$outcomes = [];
-		foreach ($this->relations->findBySource(sourceUuid: (string) $pair->source->getUuid()) as $row) {
-			$reason = $this->rowRefusal(row: $row, objects: $pair->objects);
-			if ($reason === null) {
-				$this->relations->createFromArray($this->rowFor(row: $row, copy: $pair->copy));
-			}
-
-			$outcomes[] = [
-				'id' => (string) $row->getUuid(),
-				'title' => (string) ($row->getTargetTitle() ?? ($row->getTargetUuid() ?? ($row->getTargetUrl() ?? ''))),
-				...$this->verdict(reason: $reason),
-			];
-		}
-
-		return $outcomes;
+		return (new ObjectCopyRelationRows(relations: $this->relations))->rows(pair: $pair);
 	}//end relationRows()
 
 	/**
@@ -267,7 +229,7 @@ class CopyObject {
 			return 'Only a single-valued reference points at the source; a copy does not take it over.';
 		}
 
-		$entity = $this->readReferrer(pair: $pair, referrer: $referrer);
+		$entity = (new ObjectCopyReferrers(objects: $pair->objects))->read(referrer: $referrer);
 		if ($entity === null) {
 			return 'You may not read this object.';
 		}
@@ -289,7 +251,7 @@ class CopyObject {
 	 */
 	private function saveBeside(ObjectCopyLinks $pair, ObjectEntity $entity): ?string {
 		try {
-			$this->saveReferrer(pair: $pair, entity: $entity);
+			(new ObjectCopyReferrers(objects: $pair->objects))->save(entity: $entity, data: $this->withCopy(data: $entity->getObject(), pair: $pair));
 		} catch (NotAuthorizedException) {
 			return 'You may not update this object.';
 		} catch (Throwable $e) {
@@ -298,28 +260,6 @@ class CopyObject {
 
 		return null;
 	}//end saveBeside()
-
-	/**
-	 * Save the referrer under the caller's rights, with the copy added beside the source.
-	 *
-	 * @param ObjectCopyLinks $pair   The source, the copy and the object service.
-	 * @param ObjectEntity    $entity The referring object.
-	 *
-	 * @return void
-	 *
-	 * @throws NotAuthorizedException When the caller may not update it.
-	 */
-	private function saveReferrer(ObjectCopyLinks $pair, ObjectEntity $entity): void {
-		$pair->objects->saveObject(
-			object: $this->withCopy(data: $entity->getObject(), pair: $pair),
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: $entity->getRegister(), schema: $entity->getSchema()),
-				uuid: (string) $entity->getUuid()
-			),
-			_rbac: true,
-			_multitenancy: true
-		);
-	}//end saveReferrer()
 
 	/**
 	 * The data with the copy added to every list that holds the source and not yet the copy.
@@ -355,28 +295,6 @@ class CopyObject {
 		);
 		return 'The reference could not be added: '.$e->getMessage();
 	}//end saveFailed()
-
-	/**
-	 * The referring object, read under the caller's rights; null when they may not read it.
-	 *
-	 * @param ObjectCopyLinks      $pair     The object service.
-	 * @param array<string, mixed> $referrer The referring object as `used` returns it.
-	 *
-	 * @return ObjectEntity|null
-	 */
-	private function readReferrer(ObjectCopyLinks $pair, array $referrer): ?ObjectEntity {
-		$self = $this->selfOf(referrer: $referrer);
-		try {
-			return $pair->objects->find(
-				id: (string) ($self['id'] ?? $referrer['id']),
-				options: new ObjectFindOptions(register: ($self['register'] ?? null), schema: ($self['schema'] ?? null)),
-				_rbac: true,
-				_multitenancy: true
-			);
-		} catch (Throwable) {
-			return null;
-		}
-	}//end readReferrer()
 
 	/**
 	 * The `@self` metadata of a referring object, empty when it has none.
@@ -461,83 +379,6 @@ class CopyObject {
 			options: new PermissionCheckOptions(objectOwner: $object->getOwner(), object: $object, register: $register)
 		);
 	}//end checkUpdate()
-
-	/**
-	 * Why a relation row is not copied, or null when it is.
-	 *
-	 * @param ObjectRelation            $row     The row.
-	 * @param ObjectOperationsInterface $objects The object service.
-	 *
-	 * @return string|null
-	 */
-	private function rowRefusal(ObjectRelation $row, ObjectOperationsInterface $objects): ?string {
-		$origin = $row->getOrigin();
-		if ($origin === ObjectRelation::ORIGIN_SPLIT || $origin === ObjectRelation::ORIGIN_DERIVE) {
-			return 'It records where the source came from, which is not true of the copy.';
-		}
-
-		if ($origin === ObjectRelation::ORIGIN_PROSE) {
-			return 'It belongs to a text on the source.';
-		}
-
-		if ($row->getKind() !== ObjectRelation::KIND_OBJECT || $this->mayReadTarget(row: $row, objects: $objects) === true) {
-			return null;
-		}
-
-		return 'You may not read the linked object.';
-	}//end rowRefusal()
-
-	/**
-	 * Whether the caller may read the object a row links to.
-	 *
-	 * @param ObjectRelation            $row     The row.
-	 * @param ObjectOperationsInterface $objects The object service.
-	 *
-	 * @return bool
-	 */
-	private function mayReadTarget(ObjectRelation $row, ObjectOperationsInterface $objects): bool {
-		try {
-			return $objects->find(id: (string) $row->getTargetUuid(), _rbac: true, _multitenancy: true) !== null;
-		} catch (Throwable) {
-			return false;
-		}
-	}//end mayReadTarget()
-
-	/**
-	 * The copy's relation row for a row of the source.
-	 *
-	 * @param ObjectRelation $row  The source's row.
-	 * @param ObjectEntity   $copy The new object.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function rowFor(ObjectRelation $row, ObjectEntity $copy): array {
-		$fields = [
-			'sourceUuid' => (string) $copy->getUuid(),
-			'sourceRegister' => $this->intOrNull(value: $copy->getRegister()),
-			'sourceSchema' => $this->intOrNull(value: $copy->getSchema()),
-		];
-		foreach (self::ROW_FIELDS as $field) {
-			$fields[$field] = $row->{'get'.ucfirst($field)}();
-		}
-
-		return $fields;
-	}//end rowFor()
-
-	/**
-	 * A numeric id as an int; null otherwise.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return int|null
-	 */
-	private function intOrNull(mixed $value): ?int {
-		if (is_numeric($value) === true) {
-			return (int) $value;
-		}
-
-		return null;
-	}//end intOrNull()
 
 	/**
 	 * The outcome and reason of one link, which follow its id and title.

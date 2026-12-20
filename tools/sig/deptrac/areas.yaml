@@ -2196,6 +2196,10 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/ObjectCopyLinks[.]php$'
         - type: directory
+          value: 'lib/Service/Object/ObjectCopyReferrers[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/ObjectCopyRelationRows[.]php$'
+        - type: directory
           value: 'lib/Service/Object/ObjectDateValues[.]php$'
         - type: directory
           value: 'lib/Service/Object/ObjectDeleteRequest[.]php$'

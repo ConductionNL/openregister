@@ -1104,6 +1104,8 @@ components:
       - ".*/lib/Service/Object/ObjectChange[.]php"
       - ".*/lib/Service/Object/ObjectChangeRecording[.]php"
       - ".*/lib/Service/Object/ObjectCopyLinks[.]php"
+      - ".*/lib/Service/Object/ObjectCopyReferrers[.]php"
+      - ".*/lib/Service/Object/ObjectCopyRelationRows[.]php"
       - ".*/lib/Service/Object/ObjectDateValues[.]php"
       - ".*/lib/Service/Object/ObjectDeleteRequest[.]php"
       - ".*/lib/Service/Object/ObjectEntityCacheInterface[.]php"
