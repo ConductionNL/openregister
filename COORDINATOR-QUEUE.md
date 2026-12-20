@@ -25816,3 +25816,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T05:48:40Z or-mod-builder-4 HALTED (13 Dec halt, no WORKER= in routine trig_01RSzAUmzGmXPN7rjmYfbmP1 'wave 5 builder 4'; nothing unpushed, no lease held, no work done; routine paused (enabled:false) per accounts/HALT-2026-12-13.md) [skip ci]
 - 2026-12-20T05:49:36Z app-openregister (pool cx-1) NOTE MEMORY: hydra e2e-coverage gate excludes tests/e2e/api-direct/** so a scenario linked only to an api-direct spec stays uncovered; add a phpunit '- @e2e exclude ...; asserted by' line as well.
 - 2026-12-20T05:53Z or-unit-U15 HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
+- 2026-12-20T05:54:18Z or-unit-U15 HALTED (13 Dec halt, no WORKER= in routine trig_01JgAoY9FJ1rLr7FWEGabM3A 'cloud unit lane U15 frontend :53'; nothing unpushed, no lease held, no work done; routine paused (enabled:false) per accounts/HALT-2026-12-13.md) [skip ci]
