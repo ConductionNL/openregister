@@ -49,6 +49,7 @@ refused (404), even when the flow and node id otherwise resolve.
   only keys the node declares (`configKeys()`, else the keys of its
   `configForm()`) are taken from the caller, and a node that declares neither
   takes nothing from the caller
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowRunServiceExecuteNodeTest::testAnUndeclaredCallerKeyIsDroppedAndThePublishedFolderStays and phpunit:Service\Flow\FlowRunServiceExecuteNodeTest::testANodeThatDeclaresNoKeysTakesNothingFromTheCaller
 
 ### Requirement: Direct invocation is authorized against the subject object
 

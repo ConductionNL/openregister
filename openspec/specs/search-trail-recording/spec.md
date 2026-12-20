@@ -112,6 +112,7 @@ The system SHALL memoize the resolved effective recording mode for the lifetime 
 #### Scenario: Repeated mode checks read settings once
 - **WHEN** the effective recording mode is consulted multiple times while recording a single search (mode gate plus logging gate)
 - **THEN** the retention settings are read exactly once and every check observes the same resolved mode
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Object\SearchTrailDeferralTest::testRecordingModeIsMemoizedAcrossCalls
 
 ### Requirement: Search-trail entries MUST be persisted after the response, not inside the search request
 

@@ -992,18 +992,21 @@ The substitution map SHALL allow, per entity type, either the placeholder (the d
 - **GIVEN** `anonymisation.maskForms` sets IBAN to `last` with n 4
 - **WHEN** a PDF containing `NL91ABNA0417164300` is anonymised
 - **THEN** the output text reads `**************4300` at that place
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Files\Service\File\MaskFormTest::testLastFourOfAnIban and phpunit:Service\File\PlaceholderGroundTest::testAMaskedValueCarriesItsGroundAfterIt
 
 #### Scenario: an e-mail address keeps its domain
 
 - **GIVEN** EMAIL set to `email-local`
 - **WHEN** `j.jansen@gemeente.nl` is anonymised
 - **THEN** the output reads `********@gemeente.nl`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Files\Service\File\MaskFormTest::testEmailLocalPartIsMasked
 
 #### Scenario: a short value is never half shown
 
 - **GIVEN** PHONE set to `last` with n 4
 - **WHEN** a detected value of six characters is anonymised
 - **THEN** the placeholder is emitted instead of a mask
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Files\Service\File\MaskFormTest::testAMaskThatWouldRevealTooMuchFallsBack and phpunit:Service\File\PlaceholderGroundTest::testAMaskThatShowsTooMuchKeepsThePlaceholder
 
 #### Scenario: a mask form is set from the file configuration page
 - **GIVEN** an administrator on the file configuration page
@@ -1025,9 +1028,11 @@ When an occurrence's `EntityRelation::$bases` holds one or more grounds, the emi
 - **GIVEN** a relation with `bases` null
 - **WHEN** it is anonymised
 - **THEN** the placeholder is `[PERSOON: 1]`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\File\PlaceholderGroundTest::testNoBasesKeepsThePlaceholder
 
 #### Scenario: the residual check still sees a leak
 
 - **GIVEN** an output holding `[PERSOON: 1; 5.1.2e]` and one unreplaced occurrence of the name
 - **WHEN** the residual check runs
 - **THEN** the unreplaced occurrence is reported and the placeholder is not
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\File\PlaceholderGroundTest::testTheResidualCheckParsesTheExtendedForm

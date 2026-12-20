@@ -96,6 +96,7 @@ on.
 - **THEN** the resolver MUST report the resolution as ambiguous
 - **AND** MUST return the canonical slug so reads stay on the migrated row
 - **AND** MUST log a warning naming both slugs
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\RegisterSlugResolverTest::testBothSlugsPresentIsAmbiguousAndPrefersTheCanonical
 
 ### Requirement: The resolver MUST read the register table, not the app manager
 

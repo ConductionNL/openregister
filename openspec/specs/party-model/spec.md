@@ -26,6 +26,7 @@ only.
 - **GIVEN** an organisation with a main contact, which the caller may read but not update
 - **WHEN** the caller takes the main contact off, or names another primary party
 - **THEN** each answer is 403 and the organisation's parties are unchanged
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\PartyControllerTest::testAReaderCannotUnlinkAParty and phpunit:Controller\PartyControllerTest::testAReaderCannotReplaceThePrimaryParty
 
 #### Scenario: an editor links a party
 
