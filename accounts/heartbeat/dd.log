@@ -589,3 +589,4 @@
 - 2026-12-20T16:13:22Z dd-7 run-end 18m reason:context-full (two app lanes this run, notes written in app-state/keepiq.md and app-state/stackiq.md) lanes:app-buildiq(lost race),app-keepiq,app-stackiq
 2026-12-20T16:13:48Z dd-1 start
 2026-12-20T16:18:00Z dd-5 end app-learniq green:yes(not re-checked) scenarios:- perf:0 sig:2 units (#3510)
+- 2026-12-20T16:18:24Z dd-5 run-end 38m reason:other: last free work was a learniq unit (PortalPracticalExamAssessment::store) whose split needs a guard returning three values, not a ~5 min job; everything this run produced is pushed and noted lanes:jira-data-completeness-1220,keepiq-passwork-import-fixes-1220(DONE),env-portal-match-1220,app-planninq,app-larpinq,app-learniq
