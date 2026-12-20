@@ -212,3 +212,9 @@
 - Uncovered browser candidates not in any open PR (checked 03:20Z): getting-started-tour 10, case-dialogs 5, task-page 6, personal-settings-surface 5, my-work-landing 10, case-map-overview 11 (map UI). Run a spec from ~/dqstack with ~/stack/pw.sh-style env (PLAYWRIGHT_BROWSERS_PATH=~/pwb, base :8090).
 - NEXT: goals 3/4 untouched this run; goal 2 browser work continues from the list above.
 - 2026-12-20T04:00:47Z rn-7 addendum: dossiq#10080 head 5061273d. CI on c0e5b1e8: gates 7/23/124 inherited from main (#10034); gate-122 was NEW (installPageTitles 6 params, apply McCabe 6). Fixed: options object {translate, doc, currentMenu, later} + isFiltered/ownsTitle helpers; local check_sig_maintainability.py ratchet --base-ref origin/main: 0 findings. pageTitle vitest 16 green.
+
+## 2026-12-20T04:05:55Z rn-5 (sonnet, end of run)
+- Goal 1: unchanged (#10034 and #10080 non-draft, wait on the merge routine; main reds are Hydra Gates + Quality Report).
+- Goal 4: dossiq#10081 (feature/sig-units-dossiq-1220-rn5 -> feature/refactoring, non-draft): quickStatusChoices split into 4 small units, vitest green. advisoryBodyRow cc12 also splittable (textOrDash helper) but feature/refactoring already changed that file: redo it on the new base.
+- Lizard for ad-hoc unit listing: pip install --target /tmp/lz lizard==1.24.3, then PYTHONPATH=/tmp/lz python3 and lizard.analyze_file. Top JS units left: servedPageLayout.js:247 (cc16), caseOverviewSections.js tableOf (cc15), resolveOverviewSections (cc14), structureProfile withProfileOverlay (cc14), servedWidgetKinds servedWidget (cc13).
+- PHP is the big gap (52% of units over 15 NLOC, 21% over McCabe 5): not started.
