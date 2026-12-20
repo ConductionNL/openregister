@@ -1893,3 +1893,5 @@
 2026-12-20T04:10:20Z cx-7 start
 2026-12-20T04:10:52Z cx-7 end perf-planninq items 0/0 PR none (done)
 2026-12-20T04:15:05Z cx-8 start
+2026-12-20T04:20:23Z cx-4 end app-integriq green:yes scenarios:543->506 uncovered perf:0 sig:0
+- 2026-12-20T04:20:23Z cx-4 run-end 33m reason:context-full lanes:hub-github-dossiq-twoway-sync-1219,perf-hermiq,app-integriq
