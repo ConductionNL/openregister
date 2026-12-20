@@ -649,6 +649,7 @@ is treated as "no", never as "no objection".
 - **WHEN** `OCA\<Studly>\Service\ActionAuthService` cannot be resolved
 - **THEN** the install is refused
 - **AND** an ERROR is logged naming the action
+- @e2e exclude covered by tests/Unit/AppHost/Store/StoreActionAuthorizerTest.php::testAnUnresolvableServiceRefuses and tests/Unit/AppHost/Store/StoreActionAuthorizerTest.php::testARefusalIsLoggedWithItsReason (phpunit)
 
 #### Scenario: The service has no can() method
 
@@ -657,6 +658,7 @@ is treated as "no", never as "no objection".
 
 This is the shape a RENAME produces: the class still resolves and the method is
 gone, so a check that only tested existence would sail past it.
+- @e2e exclude covered by tests/Unit/AppHost/Store/StoreActionAuthorizerTest.php::testAServiceWithoutCanRefuses (phpunit)
 
 #### Scenario: The matrix throws
 
@@ -665,6 +667,7 @@ gone, so a check that only tested existence would sail past it.
 
 ADR-023's own `requireAction()` throws to DENY, so anything propagating out of
 the matrix must not be read as consent.
+- @e2e exclude covered by tests/Unit/AppHost/Store/StoreActionAuthorizerTest.php::testAThrowingMatrixRefuses (phpunit)
 
 ### Requirement: A store MUST declare its discovery source, defaulting to OpenRegister
 
