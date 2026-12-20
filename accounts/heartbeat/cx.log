@@ -1794,3 +1794,5 @@
 - 2026-12-20T01:11:20Z cx-3 run-end 31m reason:other: ending at the coverage batch boundary after 66 links; remaining app-integriq scenarios need Playwright, OR-side RBAC or spec decisions lanes:perf-hermiq,app-integriq
 2026-12-20T01:15:00Z cx-8 start
 2026-12-20T01:15:27Z cx-4 end app-planninq green:yes scenarios:covered +1 (1 left, product question) perf:0 sig:0
+2026-12-20T01:22:10Z cx-4 end app-decidiq green:yes scenarios:- perf:0 sig:3 units
+- 2026-12-20T01:22:10Z cx-4 run-end 35m reason:context-full lanes:hub-github-dossiq-twoway-sync-1219,app-planninq,app-decidiq
