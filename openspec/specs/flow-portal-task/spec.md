@@ -82,6 +82,7 @@ task. An unperformable ask parked in a suspended run buries the mistake.
 - **WHEN** the node fires
 - **THEN** the created task MUST store that party's reference
 - **AND** the audit MUST record the role and the resolved reference
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/PortalTaskNodeTest.php::testTheFirstFiringMatchesCreatesDeliversAndSuspends (phpunit)
 
 #### Scenario: A case with no initiator fails loudly
 
@@ -125,6 +126,7 @@ distinguishable downstream from a completed one.
 - **GIVEN** a run suspended on a portal-task node
 - **WHEN** its persisted resume time is read
 - **THEN** it MUST NOT be null
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/PortalTaskNodeTest.php::testTheFirstFiringMatchesCreatesDeliversAndSuspends (phpunit)
 
 #### Scenario: Completing the task advances the run with the answer on the items
 
