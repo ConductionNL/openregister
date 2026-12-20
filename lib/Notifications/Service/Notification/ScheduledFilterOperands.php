@@ -37,6 +37,14 @@ use Exception;
  */
 final class ScheduledFilterOperands {
 	/**
+	 * Why an instant operand was refused: the operator, then the operand as given.
+	 *
+	 * @var string
+	 */
+	private const INSTANT_DIAGNOSIS = ' uses operator "%s" and therefore requires "now", an ISO-8601 '
+		.'date/date-time, or a signed ISO-8601 duration ("P7D" future, "-P7D" past); got %s.';
+
+	/**
 	 * Check that an operand suits its operator.
 	 *
 	 * @param array<string, mixed>    $spec     The operator object, with a known operator and its operand key.
@@ -134,8 +142,7 @@ final class ScheduledFilterOperands {
 		}
 
 		$diagnosis = sprintf(
-			' uses operator "%s" and therefore requires "now", an ISO-8601 '
-			.'date/date-time, or a signed ISO-8601 duration ("P7D" future, "-P7D" past); got %s.',
+			self::INSTANT_DIAGNOSIS,
 			(string) $spec['operator'],
 			var_export($operand, true)
 		);
