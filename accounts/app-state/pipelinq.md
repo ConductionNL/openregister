@@ -289,3 +289,10 @@ Requirement already satisfied: pathspec in /usr/local/lib/python3.13/site-packag
 
 ## 2026-12-20T22:08:42Z rn-6 (sonnet, app-pipelinq), short check
 - Goal 1: main f6d338c5 green (40 success, 16 skipped). Open PRs: only dependabot bumps and the #5426 promotion draft; none conflicting. The coverage, perf and refactoring PRs have merged. No code this run; next: dd-3's remaining lizard units list above, after fetching feature/refactoring (9f034031) to see which are already split.
+
+## 2026-12-20T22:36Z rn-8 (opus, app-pipelinq), goal 4
+- Goal 1: main f6d338c5 green; open PRs only dependabot + #5426 promotion draft, none conflicting.
+- pipelinq#5437 (feature/refactor-pipelinq-lizard-units-rn8-20261220 -> feature/refactoring, non-draft): 13 units split (PreferencesController::storedPreferences, AppointmentCalendarLeafProvider::eventToBlock, PortalTenantService::resolveTenantId, WorklistController::mine, BookingLinkPageController::book, AgentPanelReader::forAgent, SmsAdapter::verifiedInbound, ContractService::save, ForecastOverrideService::validatePayload, BlastService::validateAudience, ActivityTimelineService::normaliseTypes, TicketRelationsListener::agreementRelation, PosTenderService::toArray). gate-122 ratchet 0 findings; full unit 11748 OK (--no-coverage; without it phpunit exits 1 on the XDEBUG coverage runner warning, environment only); phpmd/psalm clean.
+- TRAP: lizard counts `?type $x = null` params and `??` as CCN, so MCP tool methods (LeadService::updateLead, TicketService::updateTicket) and CtiWebhookResult::__construct read as CCN 9-13 but have nothing to split; skip them.
+- TRAP: ContractService is at phpmd class complexity 50 exactly (like QuoteController); a new helper there needs a matching reduction.
+- Gate run: `python3 vendor/conduction/hydra-gates/hydra-gates/scripts/lib/check_sig_maintainability.py ratchet --base-ref origin/feature/refactoring .`; `export COMPOSER_ALLOW_SUPERUSER=1` before `composer phpmd`.

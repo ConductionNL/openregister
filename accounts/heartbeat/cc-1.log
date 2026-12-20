@@ -9,3 +9,8 @@
 2026-12-20T21:35:01Z cc-1 start
 2026-12-20T22:30:14Z cc-1 end or-phpmd-size-2 3 classes under size rules on #16499 (079eb138)
 - 2026-12-20T22:30:14Z cc-1 run-end 48m reason:context-full-of-long-test-runs (phpunit Architecture too slow, one lane only) lanes:or-phpmd-size-2
+2026-12-20T22:34:56Z cc-1 start
+2026-12-20T22:36:04Z cc-1 perf-learniq released: open items need multi-id seed/nc-vue or full browser stack (same finding as rn-8 22:22Z); took burndown-measure
+2026-12-20T22:36:27Z cc-1 released burndown-measure (api scope), no lane free for sonnet that fits
+2026-12-20T22:36:27Z cc-1 end burndown-measure/perf-learniq/or-phpmd-size-2 none done: lost lease race, learniq perf needs browser stack, measure needs API on 19 repos
+- 2026-12-20T22:36:27Z cc-1 run-end 16m reason:other: or-phpmd-size-2 lease lost to dd-4, perf-learniq open items need full browser stack, burndown-measure needs Actions API on 19 repos outside session scope lanes:none
