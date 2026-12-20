@@ -1,1 +1,1 @@
-2026-12-19T23:25:53Z dd-8 perf-launchpad: item 1100 closed (cheaper probe route measured 33 vs 36 ms, not worth it, not a safe swap); 1151 left (OR #12461 draft, decision for coordinator); no PR
+2026-12-20T00:09:03Z cx-3 launchpad#4520 user_preferences carry (needs nextcloud-vue#3618 released); 1152 still waits on OR#12461

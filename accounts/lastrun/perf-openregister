@@ -1,1 +1,1 @@
-2026-12-19T23:18:50Z rc-7 looked only: item 1195 (lean boot schema list) needs a whole run; feature/performance e8f0f14b has 101 src files naming schemaList and SchemasController has no _fields yet; released for a run that starts with it
+2026-12-20T00:11:35Z dd-7 items 1/1 OR-actionable: lean boot schema list re-measured on refstack with 410 schemas, met (inside noise, already dropped by perf-K2 6 Dec); Registers first-wave side reads looked, dropped (-20 ms); #12461 schema batch draft still waits on a decision; no PR

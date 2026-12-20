@@ -1,1 +1,1 @@
-2026-12-19T23:10:44Z rc-7 coordinator: decided portaliq#4752/#4753 duplicate, hermiq#2481 base merge; removed dump.rdb; container-cache lane raised to 3
+2026-12-20T00:08:31Z cx-5 coordinator: no open questions; RELEASE PLEASE nc-vue waits on #3618 merge; .github#1144 Xdebug off in fpm; health unchanged
