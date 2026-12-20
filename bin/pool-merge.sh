@@ -11,8 +11,10 @@ max=${1:-40}; n=0; log=$(mktemp); export NNR="$st/bin/no-new-red.sh"
 queued() { grep -E "^- 2026-12-1[3-9]T.*(MERGE PLEASE|VERIFIED)" COORDINATOR-QUEUE.md | awk '{ r = ""; s = $0; while (match(s, /([a-z-]+)?#[0-9]+/)) { gap = substr(s, 1, RSTART - 1); t = substr(s, RSTART, RLENGTH); s = substr(s, RSTART + RLENGTH); if (t ~ /^#/) { if (r != "" && gap ~ /^([ ,\/-]|[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]+|and)*$/) print r t; else r = "" } else { r = t; sub(/#.*/, "", r); print t } } }' | sort -u; }
 # Only refs that are still open, Ruben's and not draft, from one search call. The search API allows 30 calls a
 # minute for the whole account (every worker shares it); when it refuses, check every queued ref one by one.
-# Never merged by the round: refs in coord/hold.txt (superseded, parked, held) and refs a lane WITHDREW in the queue.
-held() { { grep -oE "^[a-z-]+#[0-9]+" coord/hold.txt; grep -oE "WITHDRAWN ([A-Za-z]+/)?[a-z-]+#[0-9]+" COORDINATOR-QUEUE.md | grep -oE "[a-z-]+#[0-9]+$"; } | sort -u; }
+# Never merged by the round: refs in coord/hold.txt (superseded, parked, held) and refs a lane WITHDREW in the queue,
+# unless a later READY line for the same ref takes the withdrawal back (coordinator 20 Dec 2026: dossiq#10034 and
+# hermiq#2490 starved because one old WITHDRAWN line held them forever). Queue order is time order; the last word wins.
+held() { { grep -oE "^[a-z-]+#[0-9]+" coord/hold.txt; grep -oE "(WITHDRAWN|READY) ([A-Za-z]+/)?[a-z-]+#[0-9]+" COORDINATOR-QUEUE.md | awk '{ r = $2; sub(/^[A-Za-z]+\//, "", r); s[r] = $1 } END { for (r in s) if (s[r] == "WITHDRAWN") print r }'; } | sort -u; }
 # Every non-draft PR of Ruben's from feature/* or hotfix/* to main is ready under the branch model (Ruben, 16 Dec
 # 2026: lanes often report a PR only in their own logs), plus what the queue names.
 ready() { for r in openregister opencatalogi integriq filinq thematiq launchpad stackiq larpinq dossiq pipelinq shillinq learniq portaliq decidiq buildiq keepiq hermiq humaniq versioniq planninq hydra design-system workspace-demo; do

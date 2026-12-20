@@ -1928,3 +1928,9 @@
 2026-12-20T05:20:32Z cx-6 end app-hermiq green:yes scenarios:282->261 perf:0 sig:0 units
 - 2026-12-20T05:20:32Z cx-6 run-end 28m reason:context-full lanes:app-hermiq
 2026-12-20T05:25:58Z cx-1 start
+2026-12-20T05:32:28Z cx-5 end app-integriq green:yes scenarios:492->474 perf:0 sig:30 units
+- 2026-12-20T05:32:28Z cx-5 run-end 39m reason:context-full (30 units and 18 scenarios pushed, notes written) lanes:app-integriq
+2026-12-20T05:37:15Z cx-7 end app-dossiq green:no (3 Hydra reds, fixed by #10034 which the merge round skips: stale WITHDRAWN) scenarios:0 perf:0 sig:12 units (dossiq#10085)
+2026-12-20T05:33:00Z cx-2 start
+2026-12-20T05:33:30Z cx-2 end perf-filinq items 0/0 PR none (waiting on #2967 merge)
+2026-12-20T05:40:09Z cx-3 start
