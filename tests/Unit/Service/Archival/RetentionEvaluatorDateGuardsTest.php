@@ -36,6 +36,7 @@ use ReflectionMethod;
  * no date.
  *
  * @covers \OCA\OpenRegister\Service\Archival\RetentionEvaluator
+ * @covers \OCA\OpenRegister\Service\Archival\RetentionClock
  */
 class RetentionEvaluatorDateGuardsTest extends TestCase {
 
