@@ -88,3 +88,9 @@
 
 ## 2026-12-20T00:44:52Z rc-7 (unblock check only)
 - Main 4e54cd8b green (35 success, 16 skipped). #1402, #1403, #1405 clean, non-draft; nothing conflicting. No code this pass (end of run).
+
+## 2026-12-20T01:19Z cx-5 (opus)
+- Goal 1: main 4e54cd8b green (35 success, 16 skipped); #1402, #1403, #1405 clean, non-draft; none conflicting. Goal 2: nothing new (left is spec drift/browser). Goal 3: #1402 waits on the merge routine (perf-larpinq waiting file written).
+- Goal 4: 3 commits onto larpinq#1403 (head 42b6c4c1, no new PR): split RegistrationPaymentService::raise (settlementFields), PlayerAttendanceService::attendanceRows (characterRows), ParticipantContact::forRegistration (uidOf, emailOf), PreferencesController::getPreference (storedValue), WorldsController::copy (copyFailed), SettingsLoadService::updateObjectTypeConfiguration (pointObjectTypes), XpAwardBatchService::awardsByCharacter (awardLine), TransferOffers::lapse (lapseOffer), EventFeedbackService::daily (sendFor), ApiPathAliases::aliasesOf (aliasOf). Unit 1560 green, phpcs/psalm clean on touched files, phpmd output identical to base, floor PASS (unit_size 4.94 -> 4.98).
+- LESSON: StaffInvitesController::redeem split needs IUser in a helper signature, which takes the class to 13 couplings (phpmd CouplingBetweenObjects); reverted. CharacterPurchasesController::buy has the same shape.
+- Per-unit list: `python3 -m lizard -l php lib --csv | awk -F, '$1>15 && $4<=2'` (NLOC, CCN, ?, params...). Next NLOC>15 with <=2 params: CastingService::confirm 25, StaffInvitesController::redeem/create, TicketChoiceService::choose, RegistrationChangeService::whatMayChange 21, CastingPreferenceGuard::entryRefusal/otherRankings, DocuDeskPdfRenderer::render, UniqueHoldersCheck::execute, SkillRequirementService::validate, CharacterBuildsController::report, TicketCatalog::counts, InitializeRegister::run. PortalContributionProvider::*Collection are data literals (CCN 1): leave.
