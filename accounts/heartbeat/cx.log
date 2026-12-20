@@ -2186,3 +2186,5 @@
 2026-12-20T13:33:01Z cx-2 start
 2026-12-20T13:33:59Z cx-2 end coordinator 3 decisions, health unchanged
 2026-12-20T13:40:01Z cx-3 start
+2026-12-20T14:13:08Z cx-3 end app-learniq green:yes scenarios:unchanged perf:0 sig:26 units (learniq#3510 head 4728c14: 26 more long units split/shortened, gate-122 0 findings over 47 units, full unit 9126 green)
+- 2026-12-20T14:13:08Z cx-3 run-end 33m reason:other: app-learniq goal 4 batch pushed; remaining time too short for another verified batch (full unit suite takes 5 min) lanes:app-learniq
