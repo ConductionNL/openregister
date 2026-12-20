@@ -776,4 +776,3 @@
 - 2026-12-20T22:37:30Z dd-2 run-end 17m reason:other: context large after 66 links across ~35 capabilities; the remaining app-openregister scenarios are mostly browser-only or drift, and the free lanes outside openregister/.github are unreachable from this session lanes:app-openregister
 2026-12-20T22:41:55Z dd-5 start
 2026-12-20T22:43:57Z dd-1 end or-phpmd-size size rules: -5 on 5 classes + batch-15b component edge fixed (#16491 0d4534b4)
-- 2026-12-20T22:43:57Z dd-1 run-end 31m reason:context-full (sandbox clock; real time longer, composer --prefer-source install took a large share) lanes:env-portal-match-1220(waiting: A5+A4-build merged, laptop deploy),or-phpmd-size
