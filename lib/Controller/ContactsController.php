@@ -23,9 +23,9 @@ namespace OCA\OpenRegister\Controller;
 
 use Exception;
 use OCA\OpenRegister\Controller\Support\ContactsControllerServices;
+use OCA\OpenRegister\Controller\Support\ContactsInput;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Kernel\Contracts\ContactDetails;
 use OCA\OpenRegister\Kernel\Contracts\ContactMatcherInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
@@ -80,6 +80,13 @@ class ContactsController extends Controller {
 	private readonly ContactsControllerServices $services;
 
 	/**
+	 * What the endpoints read from the request, a link payload and the object's schema.
+	 *
+	 * @var ContactsInput
+	 */
+	private readonly ContactsInput $input;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request HTTP request
@@ -93,6 +100,7 @@ class ContactsController extends Controller {
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->services = $services;
+		$this->input = new ContactsInput(request: $request);
 
 		$this->contactService = $services->domain->contactService;
 		$this->personLinks = $services->platform->personLinks;
@@ -300,7 +308,7 @@ class ContactsController extends Controller {
 	 */
 	private function contactsOf(ObjectEntity $object): JSONResponse {
 		return new JSONResponse(
-			$this->personLinks->listForObject(objectUuid: $object->getUuid(), schemaId: $this->resolveSchemaId(object: $object))
+			$this->personLinks->listForObject(objectUuid: $object->getUuid(), schemaId: $this->input->schemaIdOf(object: $object))
 		);
 	}//end contactsOf()
 
@@ -320,8 +328,8 @@ class ContactsController extends Controller {
 	 */
 	private function linkedContact(ObjectEntity $object): JSONResponse {
 		$data = $this->request->getParams();
-		$schemaId = $this->resolveSchemaId(object: $object);
-		if ($this->namesPerson(data: $data) === false && $this->namesNewContact(data: $data) === true) {
+		$schemaId = $this->input->schemaIdOf(object: $object);
+		if ($this->input->namesPerson(data: $data) === false && $this->input->namesNewContact(data: $data) === true) {
 			return $this->createdContact(object: $object, data: $data);
 		}
 
@@ -370,7 +378,7 @@ class ContactsController extends Controller {
 		$placement = new ContactPlacement(
 			objectUuid: $object->getUuid(),
 			registerId: (int)$object->getRegister(),
-			schemaId: $this->resolveSchemaId(object: $object),
+			schemaId: $this->input->schemaIdOf(object: $object),
 			role: ($data['role'] ?? null)
 		);
 		$created   = $this->contactService->createAndLinkContact(placement: $placement, data: $data);
@@ -394,8 +402,8 @@ class ContactsController extends Controller {
 		return new JSONResponse(
 			$this->personLinks->changeLink(
 				change: new PersonLinkChange(
-					ref: new PersonLinkRef(objectUuid: $object->getUuid(), contactUid: $contactUid, role: $this->optionalParam(name: 'currentRole')),
-					schemaId: $this->resolveSchemaId(object: $object),
+					ref: new PersonLinkRef(objectUuid: $object->getUuid(), contactUid: $contactUid, role: $this->input->optionalParam(name: 'currentRole')),
+					schemaId: $this->input->schemaIdOf(object: $object),
 					changes: array_intersect_key($data, array_flip(['role', 'validFrom', 'validUntil', 'note']))
 				)
 			)
@@ -428,53 +436,11 @@ class ContactsController extends Controller {
 		}
 
 		$removed = $this->personLinks->removeLinks(
-			ref: new PersonLinkRef(objectUuid: $objectUuid, contactUid: $contactUid, role: $this->optionalParam(name: 'role'))
+			ref: new PersonLinkRef(objectUuid: $objectUuid, contactUid: $contactUid, role: $this->input->optionalParam(name: 'role'))
 		);
 
 		return new JSONResponse(['success' => true, 'removed' => $removed]);
 	}//end removedLink()
-
-	/**
-	 * Whether a payload names a person to link: a user, or a contact in an address book.
-	 *
-	 * @param array<string, mixed> $data The payload.
-	 *
-	 * @return bool True when it names one.
-	 */
-	private function namesPerson(array $data): bool {
-		if (empty($data['userId']) === false) {
-			return true;
-		}
-
-		return (empty($data['addressbookId']) === false && empty($data['contactUri']) === false);
-	}//end namesPerson()
-
-	/**
-	 * Whether a payload names a contact to create.
-	 *
-	 * @param array<string, mixed> $data The payload.
-	 *
-	 * @return bool True when it carries a name.
-	 */
-	private function namesNewContact(array $data): bool {
-		return (empty($data['fullName']) === false || empty($data['displayName']) === false);
-	}//end namesNewContact()
-
-	/**
-	 * A non-empty string request parameter, or null.
-	 *
-	 * @param string $name The parameter.
-	 *
-	 * @return string|null The value.
-	 */
-	private function optionalParam(string $name): ?string {
-		$value = $this->request->getParam($name);
-		if (is_string($value) === false || $value === '') {
-			return null;
-		}
-
-		return $value;
-	}//end optionalParam()
 
 	/**
 	 * A service exception as a response: its code when it is an HTTP status, the fallback otherwise.
@@ -492,32 +458,6 @@ class ContactsController extends Controller {
 
 		return new JSONResponse(['error' => $exception->getMessage()], $fallbackStatus);
 	}//end errorResponse()
-
-	/**
-	 * Resolve the object's schema id as an int (or null).
-	 *
-	 * `ObjectEntity::getSchema()` returns the schema id as a string;
-	 * the link table accepts a nullable int.
-	 *
-	 * @param ObjectEntity $object The object entity.
-	 *
-	 * @return int|null
-	 */
-	private function resolveSchemaId(ObjectEntity $object): ?int {
-		$schema = $object->getSchema();
-		if ($schema === null || $schema === '') {
-			return null;
-		}
-
-		// Non-numeric schema slugs map to null here — the link row keeps
-		// the register id only, and the consumer side falls back to
-		// resolving the schema from the URL.
-		if (is_numeric($schema) === false) {
-			return null;
-		}
-
-		return (int)$schema;
-	}//end resolveSchemaId()
 
 	/**
 	 * Update a contact link (role change).
@@ -663,7 +603,7 @@ class ContactsController extends Controller {
 	 * @spec openspec/specs/contacts-actions/spec.md
 	 */
 	public function match(): JSONResponse {
-		$contact = $this->requestedContact();
+		$contact = $this->input->matchContact();
 		if ($contact === null) {
 			return $this->matchError(error: $this->services->platform->l10n->t('At least email or name must be provided'), status: 400);
 		}
@@ -678,42 +618,6 @@ class ContactsController extends Controller {
 			return $this->matchError(error: $this->services->platform->l10n->t('Internal server error'), status: 500);
 		}
 	}//end match()
-
-	/**
-	 * The contact the request asks to match; null when it names neither an email nor a name.
-	 *
-	 * @return ContactDetails|null
-	 *
-	 * @spec openspec/specs/contacts-actions/spec.md
-	 */
-	private function requestedContact(): ?ContactDetails {
-		$email = $this->request->getParam('email', '');
-		$name = $this->request->getParam('name', '');
-		if (empty($email) === true && empty($name) === true) {
-			return null;
-		}
-
-		return new ContactDetails(
-			email: (string)$email,
-			name: self::textOrNull(value: $name),
-			organization: self::textOrNull(value: $this->request->getParam('organization', ''))
-		);
-	}//end requestedContact()
-
-	/**
-	 * A request value as text, or null when it is empty.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return string|null
-	 */
-	private static function textOrNull(mixed $value): ?string {
-		if (empty($value) === true) {
-			return null;
-		}
-
-		return (string)$value;
-	}//end textOrNull()
 
 	/**
 	 * A failed match: the error, with an empty result.
