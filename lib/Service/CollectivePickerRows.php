@@ -90,14 +90,27 @@ final class CollectivePickerRows {
 
 		$rows = [];
 		foreach ($pages as $page) {
-			$row = $this->pickerRowFromPage(page: $page, search: $search);
-			if ($row !== null) {
-				$rows[] = ['pageId' => $row['pageId']] + $owner + $row;
-			}
+			$rows[] = $this->ownedRow(row: $this->pickerRowFromPage(page: $page, search: $search), owner: $owner);
 		}
 
-		return $rows;
+		return array_values(array_filter($rows));
 	}//end collectPages()
+
+	/**
+	 * A picker row with its collective in front of it, or null for no row.
+	 *
+	 * @param array<string,mixed>|null $row   The page's picker row, or null when the page is skipped.
+	 * @param array<string,mixed>      $owner The collective's id and name.
+	 *
+	 * @return array<string,mixed>|null The row, starting with pageId then the collective.
+	 */
+	private function ownedRow(?array $row, array $owner): ?array {
+		if ($row === null) {
+			return null;
+		}
+
+		return ['pageId' => $row['pageId']] + $owner + $row;
+	}//end ownedRow()
 
 	/**
 	 * Map a single NC Collectives page into a picker row without its
