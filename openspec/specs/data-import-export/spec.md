@@ -704,18 +704,21 @@ configuration import/export.
 - **WHEN** the facade runs
 - **THEN** it MUST delegate to `Configuration/ImportHandler::importFromApp()` with the same arguments
 - **AND** the returned summary MUST carry the handler's `registers`, `schemas`, `objects`, `endpoints`, `sources`, `mappings`, `jobs`, `synchronizations`, and `rules` keys unchanged
+- @e2e exclude a PHP facade with no screen of its own; asserted by phpunit:Service\ConfigurationServiceDelegationTest::testAnAppImportRunsAsASystemOperation
 
 #### Scenario: Export configuration through the facade
 - **GIVEN** a `Configuration` entity
 - **WHEN** `ConfigurationService::exportConfig($config, includeObjects: true)` is called
 - **THEN** the facade MUST delegate to `Configuration/ExportHandler::exportConfig()`, supplying the OpenConnector configuration service only when OpenConnector is installed (`hasOpenConnector()` true)
 - **AND** return the OpenAPI 3.0.0 export array unchanged
+- @e2e exclude a PHP facade with no screen of its own; asserted by phpunit:Service\ConfigurationServiceDelegationTest::testExportWithoutTheConnectorPassesNone and Service\ConfigurationServiceDelegationTest::testAResolvedConnectorIsHandedToExportAndImport
 
 #### Scenario: Upload resolution accepts file, URL, or inline JSON
 - **GIVEN** a request whose body carries one of an uploaded file, a `url`, or an inline `json` dump
 - **WHEN** `ConfigurationService::getUploadedJson($data, $uploadedFiles)` is called
 - **THEN** it MUST delegate to `Configuration/UploadHandler::getUploadedJson()` which resolves the payload in that precedence order
 - **AND** return either the parsed array or a `JSONResponse` error
+- @e2e exclude request parsing with no screen of its own; asserted by phpunit:Service\ConfigurationServiceDelegationTest::testStraightDelegations, Service\Configuration\UploadHandlerTest::testGetUploadedJsonPrioritizesFileOverUrl and Service\Configuration\UploadHandlerTest::testGetUploadedJsonPrioritizesUrlOverJsonBody
 
 ### Requirement: Selective configuration import and auto-update MUST import what they name @e2e exclude backend import path driven by the preview modal and a background job — covered by PHPUnit
 
