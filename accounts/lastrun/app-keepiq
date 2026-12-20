@@ -1,1 +1,1 @@
-2026-12-20T00:06:42Z rn-4 sonnet app-keepiq: #2342 +3 commits, uncovered 257->254
+2026-12-20T00:57:07Z dd-3 keepiq#2342 +43 commits, uncovered 201->173 (28 scenarios), PHPUnit 7207/vitest 7877 green
