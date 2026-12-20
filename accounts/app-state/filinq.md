@@ -211,3 +211,14 @@ Goal 2, coverage: filinq#2948 (feature/cov-consent-management-1219 -> feature/te
 
 ## 2026-12-20T12:40:38Z rn-2 (sonnet)
 - Main CI green at ce93daae (CI, Release, Documentation, Container image all success). No CONFLICTING non-draft PRs (#2959-#2962, #2965, #2967, #2968, #2970, #2972 clean; #2973 promotion blocked as expected; #2924 draft dirty, untouched). Goal 2 leftovers are spec-ahead-of-code (see earlier notes), goal 3 waits on #2967/#2970 merges; no code change this pass, moved to the next app lane.
+
+## 2026-12-20T14:04:54Z rn-4 (sonnet)
+- Main CI green at ce93daae; no CONFLICTING PRs (#2959-#2962, #2965, #2967, #2968, #2970, #2972 clean; not merged by me).
+- Goal 4: 7 commits onto #2972 (feature/refactor-filinq-rn3-1220, head e7ccb4ca; PR body has an rn-4 section): DocumentGenerationRegistrar::register, OidcBrokerProvider::completeAuthentication, TemplateRenderer::buildChartFunction, IntakeAuthorizationGate::mayWrite, ProhibitionGateService::collectMissingMatches, MailArchiveWorkspace::localPath, TemplateService::createTemplate. Each mutation-checked red; unit 9797 green, full psalm clean, phpcs/phpmd clean on touched files. phpstan not run.
+- Setup: bin/composer-cloud.sh reuses ~/w/vendor-filinq-<lockhash>; here it finished in about 2 min.
+- Next SIG units (lizard, <=2 params, not controllers): SigningService::bulkSign 34 (1 param, class at limit), SettingsInitializer::resolveTemplateVersionLocation 37 (cx-2 trap), LibreOfficeHeadlessBackend::exportPdfBytes 37 (class complexity 50), CorrespondenceService::generateForRecipient 37 (method limit), then the 32-33 tier. Goal 2/3 untouched (spec-ahead-of-code leftovers; perf #2967 #2970 wait on merges).
+
+## 2026-12-20T14:47:36Z dd-1
+- Main CI green at ce93daae; no CONFLICTING PRs (#2959-#2962, #2965, #2967, #2968, #2970, #2972 clean).
+- Goal 4: 12 commits onto #2972 (feature/refactor-filinq-rn3-1220, head 7b744057; PR body has a dd-1 section): FlowOperationRunRepository::save, FlowOperationJob::run, SubjectErasureJob::accountOf, OcrRunService::run, EntityCatalogue::search, IntakeRepository::search, DocumentAgentService::readDocument, MergeCoverRenderer::render. gate-122 ratchet vs e7ccb4c 0 findings over 24 changed units (run it with --base-ref <previous head>: origin/feature/refactoring has diverged, so a ratchet against it reports ~281 unrelated findings). Each mutation-checked red; full unit 9797 green; psalm/phpcs/phpmd clean on touched files.
+- Next SIG units: SigningService::bulkSign, SettingsInitializer::resolveTemplateVersionLocation, LibreOfficeHeadlessBackend::exportPdfBytes, CorrespondenceService::generateForRecipient (see rn-4 notes for traps), PseudonymMapService::forgetValues (2 params; split decryptMap() + keptPairs()), TemplateRenderer and the 32-33 tier.

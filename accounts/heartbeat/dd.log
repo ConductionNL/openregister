@@ -496,3 +496,45 @@
 - 2026-12-20T13:14:59Z dd-3 run-end 47m reason:other: 45 min used; lane batch pushed and PR updated, next item (WriteCause, 150 call sites) left for the next run lanes:or-phpmd-static
 - 2026-12-20T13:18:49Z dd-5 run-end 38m reason:other: two lanes worked to READY PRs (nextcloud-vue#3628, dossiq#10098 fix), both now wait on merges; the remaining free lanes are app-* owner lanes needing a fresh setup that does not fit in the ~7 min left lanes:thematiq-new-menu-1220,perf-dossiq (re-checked waiting: hub-github-dossiq-twoway-sync-1219, conduction-boards-gap-1217, widget-chrome-1218, perf-portaliq)
 2026-12-20T13:21:00Z dd-2 start
+2026-12-20T13:27:50Z dd-3 start
+2026-12-20T13:30:08Z dd-6 end or-phpmd-coupling CouplingBetweenObjects: 296->291
+- 2026-12-20T13:30:19Z dd-6 run-end 42m reason:other: three lanes closed or shipped by 13:30Z, nothing left that fits the last minutes lanes:keepiq-passwork-json-import-1220,launchpad-live-errors-1220,or-phpmd-coupling
+2026-12-20T13:39:01Z dd-8 end thematiq-css-consolidation thematiq#3648 READY
+2026-12-20T13:34:10Z dd-1 end jira-data-completeness-1220 case types+watchers+subtasks; waits on merges/laptop verify
+2026-12-20T13:34:21Z dd-1 start-lane or-phpmd-coupling
+2026-12-20T13:35:03Z dd-4 start
+2026-12-20T13:34:58Z dd-7 end app-thematiq green:yes scenarios:+9 (5 in #3652, 4 in #3650) perf:0 sig:0
+- 2026-12-20T13:34:58Z dd-7 run-end 40m reason:other: thematiq token-set-apply-dialog rows done except two that wait on a spec decision (QUESTION queued); too little run left to set up another app lanes:app-thematiq,perf-opencatalogi,perf-learniq,perf-hermiq,perf-filinq(rechecked)
+2026-12-20T13:35:06Z dd-1 end perf-stackiq items 0/1 waits on stackiq#2870
+- 2026-12-20T13:39:24Z dd-8 run-end 36m reason:other: two lane passes done (integriq-google-oauth-app-help-1220 merged and DONE; thematiq#3648 verified and READY), too little of the run left to set up a third lane lanes:integriq-google-oauth-app-help-1220,thematiq-css-consolidation
+2026-12-20T13:40:00Z dd-8 end app-shillinq main green, check only
+- 2026-12-20T13:40:00Z dd-8 run-end 37m reason:other: corrects the 13:39 line; three passes (integriq-google-oauth-app-help-1220 DONE, thematiq#3648 READY, app-shillinq main-green check), the remaining minutes too few for a goal-4 refactor batch lanes:integriq-google-oauth-app-help-1220,thematiq-css-consolidation,app-shillinq
+2026-12-20T13:40:40Z dd-3 end launchpad-no-admin-templates-1220 task 6a + beta.12 on #4547 (draft); 4c, 6b, 8 left
+- 2026-12-20T13:40:40Z dd-3 run-end ~45m reason:other: lane milestone pushed (task 6a + beta.12); sandbox clock unreliable (shows ~13m), minutes estimated from test run durations; 4c needs a live Playwright stack, left for a fresh run lanes:launchpad-no-admin-templates-1220
+2026-12-20T13:41:53Z dd-5 start
+2026-12-20T13:49:01Z dd-6 start
+2026-12-20T13:49:33Z dd-2 end app-openregister green:no (phpmd, other lanes) scenarios:1774->1757 perf:0 sig:0
+- 2026-12-20T13:49:33Z dd-2 run-end 28m reason:context-full lanes:app-openregister
+2026-12-20T13:51:13Z dd-1 end app-portaliq green:yes scenarios:+6 tagged perf:0 sig:0
+- 2026-12-20T13:51:13Z dd-1 run-end 39m reason:other: lane bookkeeping before the 45-50m mark; only two fresh lanes (jira-data-completeness, app-portaliq) had work, the rest leased/waiting lanes:jira-data-completeness-1220,perf-stackiq,app-portaliq
+2026-12-20T13:56:04Z dd-7 start
+2026-12-20T14:03:00Z dd-8 start
+2026-12-20T14:13:53Z dd-1 start
+2026-12-20T14:28:03Z dd-1 end integriq-github-app-connection-1220 integriq#4938 conflict resolved, READY
+2026-12-20T14:27:45+00:00 dd-3 start
+2026-12-20T14:29:54Z dd-8 end app-hermiq green:yes scenarios:unchanged perf:0 sig:36 units (hermiq#2506)
+- 2026-12-20T14:29:54Z dd-8 run-end 26m reason:context-full lanes:app-hermiq
+2026-12-20T14:30:32Z dd-1 end coordinator cc back, health line, no open questions
+2026-12-20T14:47:36Z dd-1 end app-filinq green:yes scenarios:n/a perf:0 sig:8 units
+- 2026-12-20T14:47:36Z dd-1 run-end 35m reason:other: three lanes done (integriq#4938 conflict resolved + READY, coordinator pass, app-filinq 8 SIG units in 4 pushes to #2972); stopped at 35m because #2972 already had its push budget for this run and the remaining ~10m cannot fit another verified batch lanes:integriq-github-app-connection-1220,coordinator,app-filinq
+2026-12-20T14:33:59Z dd-7 end app-decidiq green:yes scenarios:unchanged perf:0 sig:7 units split + 3 duplication extractions (redundant 3591->3094) on decidiq#3105
+- 2026-12-20T14:33:59Z dd-7 run-end 41m reason:other: lane goal-4 batch pushed and bookkept at ~41m; remaining time too short for another verified batch lanes:app-decidiq
+2026-12-20T14:34:43Z dd-4 start
+2026-12-20T14:41:45Z dd-5 start
+2026-12-20T14:48:54Z dd-6 start
+2026-12-20T14:55:59Z dd-7 start
+2026-12-20T14:57:11Z dd-2 end or-phpmd-size ExcessiveClassComplexity/TooManyMethods: 409->389 (openregister#16491 head fdf9cb15b)
+- 2026-12-20T14:57:11Z dd-2 run-end 37m reason:other: next EC-51 classes are larger extractions than fit with a full test+gate pass before the 45m mark; progress and next candidates in app-state/openregister.md lanes:or-phpmd-size
+2026-12-20T15:02:07Z dd-3 end app-buildiq green:yes scenarios:unchanged perf:0 done sig:20 units
+- 2026-12-20T15:02:07Z dd-3 run-end 34m reason:other: goal-4 batch pushed and documented, context large after 36-unit ratchet batches; next owner continues from app-state lanes:app-buildiq
+2026-12-20T15:02:48Z dd-8 start

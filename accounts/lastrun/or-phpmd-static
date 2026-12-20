@@ -1,1 +1,1 @@
-2026-12-20T13:14:59Z dd-3 #16490 non-draft: StaticAccess -31, BooleanArgumentFlag -4 (MagicTableCache, AfterCommitQueue, IdentityRewriteScope via instances; named constructors; flag defaults dropped)
+2026-12-20T14:52:17Z cx-1 #16494 head 972841f2: StaticAccess -13 this run (ExampleSetBackgroundRun, SearchProviderRegistrar, NotifierRegistrar, ReadEventGroups, ActorForwardedJob, ClientWrite, FlowClaimOwner, MessageHistoryHandler)

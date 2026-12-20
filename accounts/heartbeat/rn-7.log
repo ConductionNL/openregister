@@ -66,3 +66,8 @@
 2026-12-20T11:21:54Z rn-7 end app-openregister green:n (phpmd ~945 structural + PHPUnit skip until .github#1149) scenarios:none perf:0 sig:0
 - 2026-12-20T11:22:06Z rn-7 run-end ~7m reason:context-full (goal-1 batch pushed; sandbox clock looked frozen so minutes are unreliable) lanes:app-openregister
 2026-12-20T13:14:41Z rn-7 start
+2026-12-20T13:25:40Z rn-7 end launchpad-no-admin-templates-1220 task 4a/4b on #4547 (draft), 4c+6 left
+- 2026-12-20T13:25:40Z rn-7 run-end ~40m reason:other: lane milestone pushed (task 4a/4b); 4c is a large e2e rewrite that needs a live Playwright stack, so it is left for a fresh run, and context was filling (sandbox clock unreliable, minutes estimated) lanes:launchpad-no-admin-templates-1220
+2026-12-20T14:15:23Z rn-7 start
+2026-12-20T14:47:27Z rn-7 end or-phpmd-coupling CouplingBetweenObjects: 285->277
+- 2026-12-20T14:47:27Z rn-7 run-end ~33m reason:other: lane milestone pushed (8 classes on #16493) and context filling; AuditHashService left for a fresh run lanes:or-phpmd-coupling

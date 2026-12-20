@@ -1,1 +1,1 @@
-2026-12-20T13:06:26Z cx-1 draft launchpad#4547 tasks 1-3,5,7 done + live NC35-verified; next run: task 4 (gallery 'use this template' + move first-visit e2e suites to it) and task 6 (dead admin-template code, Groepsdashboards board in design-system first)
+2026-12-20T14:57:56Z rn-8 4c done (4 suites green NC35), portal list fix, 8a/8b live; head 4e64b73; next 8c portal-only page then READY

@@ -283,3 +283,29 @@
 - READY #4781 (feature/fix-closed-portal-full-page-signin): App.vue computed fullPageSignIn (closed && signed out && account/sign-in screen && no one-off/edit) drops header/hero/footer regions; css .pq-site--full-page-signin lets .container.pq-account:has(.pq-signin--split) go full width, split min-height 100dvh; .pq-site__signin-foot row (languages + legalLinks). A3: panel.motif 'hex-wave' (register enum, PortalSignInText oneOf) -> SignInPage lazy-imports @conduction/nextcloud-vue/src/utils/hexWave.js + css/hex-wave.css (chunk portaliq-site-hex-wave). Spec closed-portal T06/T07; tests/full-page-signin.spec.mjs.
 - HOWTO local render in ~10 min: NC35 at /opt/nextcloud-35 (occ maintenance:install sqlite), symlink openregister (composer --no-dev --prefer-source, ~6 min), portaliq (COMPOSER=composer-local.json, committed in repo), thematiq (composer dump-autoload only, no deps); occ portaliq:example-site:install mijn-conduction; PHP_CLI_SERVER_WORKERS=6 php -S; Playwright waitUntil 'load' (networkidle never settles) on /index.php/apps/portaliq/site?portal=<slug>.
 - TRAP: the site's t() reads src/shared/i18n/{nl,en,de,fr}.json, not l10n/source; check:site-signed-in-shell fails on a new App.vue string missing there.
+
+## 2026-12-20T13:48:58Z cx-1 (env-portal-match-1220)
+- READY #4782 (feature/fix-portal-home-band-raster-empty-cards): home.js appOverviewItem keeps a block whose app does not contribute as {contribution:null, absent:true} when it wrote empty/empties; MijnHome draws heading + EmptyState. GreetingBlock motif 'hex-mesh' = inline SVG raster (board geometry), colour token account-greeting-band-motif-color; PortalOverview::MOTIFS whitelists it server side; register schema has motif.
+- TRAP: portal tokens cannot hold url() (PortalTokenCss::FORBIDDEN), so images on a band must be component-drawn, chosen by a block option.
+- TRAP: tests/greeting-band.spec.mjs forbids the text '100vw' (even in a comment) and any colour literal in the band CSS.
+- TRAP: the portal sign-in form posts to NC login; sign in with the NC uid (or set the user's NC email), not the account's portal email.
+- Left on PtHome: Volgende stap card needs data or an empty sentence; figures need seed D; raster ends at content edge, not viewport edge (bleed token, 0).
+
+## 2026-12-20T13:51:13Z dd-1
+- Goal 1: main 7837c1aa CI green; no CONFLICTING non-draft PR except #4756 (WITHDRAWN already queued). #4780/#4586 'blocked' = checks/merge round, nothing red.
+- Goal 2: #4739 (head d522f8ba) +6 scenarios tagged, each deciding line mutated (fails, restored): portal-session-idle-and-sso Typing keeps / An open tab alone (shouldRefresh), Near the cap (canExtend), A refused silent attempt does not loop (silentSignInUrl); portal-traffic-reporting accepted batch (TrafficControllerTest + TrafficMetricsTest), static site CORS (PublicApiCorsMiddlewareTest). check:specs green.
+- SPEC DRIFT (not tagged): 'The login screen says why' quotes "...een tijd niets deed." but nl.json says "...een tijd niets heeft gedaan."; 'Activity in another tab counts' contradicts idleTracker design D4 (each tab times out on its own, sessionStorage bearer). Needs a spec or code decision.
+- Setup: COMPOSER=composer-local.json composer install --prefer-source took ~11 min here; run it in the background at the start.
+- Next leads: traffic 'A sample log imports...' (TrafficReportingCommandsTest::testTheImportCommandReportsAndRefuses, check it asserts the rollup), 'Retention is not configured' (default + admin UI).
+- 2026-12-20T14:04:41Z cx-1: #4782 also carries BlockNote terms grid tokens (account-aside-terms-*) and ContributionPage .pq-contribution-page__table-tools (search + filters one row). Local stack recipe: NC35 sqlite install, openregister composer --no-dev --prefer-source (~3 min), thematiq + pipelinq composer dump-autoload only, portaliq COMPOSER=composer-local.json (~12 min). To apply changed site-file tokens locally: example-site:remove then :install (install never changes existing content).
+
+## 2026-12-20T14:45:03Z cx-7 (env-portal-match-1220)
+- #4781 conflicted twice with main on package.json's one-line check:specs chain (every lane PR appends there). Resolve by taking main's line and appending the PR's own check; verify with: node -e "const p=require('./package.json');for(const m of p.scripts['check:specs'].matchAll(/npm run ([\w:-]+)/g)) if(!p.scripts[m[1]]) console.log('MISSING',m[1])".
+- TRAP: a new register property's title/description needs en+nl keys in l10n/source (check:schema-l10n, CI frontend-checks); add them at the top of "translations" then npm run l10n:build.
+- READY #4784 (feature/fix-portal-tickets-board-gaps): blockLayout tabs.items[].sentence/sentences + blockLayout.js tabsLine + ContributionPage tabsLineOf; PortalBlockLayoutTabs::sentence. Volgende stap empty/empties in mijn-conduction overview.
+- Local stack: NC35 sqlite + openregister (--no-dev) + portaliq enabled in ~12 min; COMPOSER=composer-local.json dev install ~8 min (git checkout composer-local.* after).
+
+## 2026-12-20T14:56:39Z cc-4 (sonnet)
+- Goal 1: main b7a3fde green (21 success, 9 skipped). No CONFLICTING open PR (#4784 #4781 blocked on checks; #4764 #4757 #4739 clean; #4586 mergeable unknown). Nothing pushed to portaliq.
+- Goals 2-4 not started: composer install takes ~12 min here; next owner start it in the background first.
+- NOTE: cloud session's GitHub scope was only openregister/.github; portaliq needed add_repo (push) before gh/clone worked.

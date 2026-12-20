@@ -227,3 +227,6 @@
 - Goal 4: 2 more private 4-param units to 2 params onto shillinq#4064 (feature/refactor-shillinq-params-rc7, head 2811da41, non-draft, into feature/refactoring, not merged by me): TaskFieldRealisation::isPostedInWindow (window map), VarianceGate::withVariances (quantities map). Both unpack lines mutation-checked (killed); phpcs 0 on touched lib; related tests green (full suite not run this batch).
 - Tools rebuilt: ~/tools/params.php (needs vendor/ from composer-local install). TRAP: judge mutants by 'Failures: N|Errors: N' in phpunit output, and include the test that asserts the value (VarianceGateTest, not only the golden).
 - Next: php ~/tools/params.php lib 4 | grep ' private ': UnifyAnalyticalDimensions x2, NationalReportingTailChecks x2, MigrateProductVendorMasterToPipelinq x2, LoadSbrXbrlSeedsStep x2, LeaseTransitionWizard x2, SettlementGuard::findMarkupRules, WebshopVatRoute::result, StockReservationGuard::createInventoryStock.
+
+## 2026-12-20T13:40:00Z dd-8
+- Goal 1: main 25e3140d still green (44 success, 16 skipped, 0 failing). Open PRs #4060/4061/4062/4064 non-draft into the feature/ streams, unchanged. Short pass at the end of a run, no goal-4 batch started; next run continues from rn-6's list above.

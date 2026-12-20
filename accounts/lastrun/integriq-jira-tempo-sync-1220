@@ -1,1 +1,1 @@
-2026-12-20T13:19:22Z cx-3 #4937 f60b1f5: 3.4b receiver, 3.4c registration, 3.4e daily safety-net poll done; 3.4d noted; next 3.4f
+2026-12-20T14:46:21Z cc-8 humaniq#1632 READY (TimeEntry.sourceStatus + locked-parent mark); #4937 draft head 0356e25: TimeEntry reconcile (TempoReconcile) + JiraCaseTypes port; next 2.7 wiring after dossiq#10108
