@@ -1,1 +1,1 @@
-2026-12-20T17:13:40Z dd-5 #4937 7cb2304: gate-122 ratchet 242->~140 (14 refactor commits, all tests green); left: big mappers, run/receivers, clones, live-stack Newman, 4.2, 2.6 after 10c, 4.3
+2026-12-20T17:51:26Z cx-8 #4937 gate-122 ratchet 142->71 (15 refactor commits, head 4180d53, draft), tests green, fuzz-checked
