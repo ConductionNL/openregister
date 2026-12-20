@@ -6,3 +6,4 @@
 2026-12-20T20:05:54Z cc-4 end app-dossiq green:n/a scenarios:none perf:0 sig:2 units
 - 2026-12-20T20:05:54Z cc-4 run-end 55m reason:other: one app lane, no further free lane taken (token/time budget) lanes:app-dossiq
 2026-12-20T20:55:51Z cc-4 start
+2026-12-20T20:57:27Z cc-4 end app-portaliq green:yes scenarios:none-new perf:0 sig:0 (cov mined out)
