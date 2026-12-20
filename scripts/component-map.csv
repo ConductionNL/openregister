@@ -5982,6 +5982,7 @@ Controller/Support/DatabaseServerProfile.php,,Controller,,,,,Search
 Controller/Support/GdprRequestParams.php,,Controller,,,,,Compliance
 Controller/Support/GitHubIssueDraft.php,,Controller,,,,,Configuration
 Controller/Support/GitHubIssueListing.php,,Controller,,,,,Configuration
+Controller/Support/GitHubRateLimitAnswer.php,,Controller,,,,,Configuration
 Controller/Support/GitHubTokenFailure.php,,Controller,,,,,Configuration
 Controller/Support/LinkRemoval.php,,Controller,,,,,Integrations
 Controller/Support/MergeControllerServices.php,,Controller,,,,,Compliance

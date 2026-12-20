@@ -5138,6 +5138,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/GitHubPublishRun[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/GitHubRateLimitAnswer[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/GitHubTokenFailure[.]php$'
         - type: directory
           value: 'lib/Controller/Support/ImportPreviewControllerServices[.]php$'
