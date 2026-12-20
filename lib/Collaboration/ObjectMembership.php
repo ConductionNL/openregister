@@ -34,8 +34,6 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectUpdateRightsInterface;
 use OCP\Collaboration\Resources\CollectionException;
 use OCP\Collaboration\Resources\ICollection;
 use OCP\Collaboration\Resources\IManager;
-use OCP\Collaboration\Resources\IResource;
-use OCP\Collaboration\Resources\ResourceException;
 use OCP\IUser;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -216,8 +214,8 @@ class ObjectMembership {
 			return self::UNCHANGED;
 		}
 
-		$resource = $this->manager->createResource(ObjectResourceProvider::TYPE, $resourceId);
-		if ($this->write(collection: $collection, resource: $resource, adding: $adding) === false) {
+		$write = new CollectionResourceWrite(manager: $this->manager);
+		if ($write->write(collection: $collection, resourceId: $resourceId, adding: $adding) === false) {
 			return self::UNCHANGED;
 		}
 
@@ -225,32 +223,6 @@ class ObjectMembership {
 
 		return self::CHANGED;
 	}//end apply()
-
-	/**
-	 * Add the resource to the collection or remove it; false when core refuses.
-	 *
-	 * @param ICollection $collection The collection.
-	 * @param IResource   $resource   The object's resource.
-	 * @param bool        $adding     True to add, false to remove.
-	 *
-	 * @return bool
-	 */
-	private function write(ICollection $collection, IResource $resource, bool $adding): bool {
-		try {
-			if ($adding === true) {
-				$collection->addResource($resource);
-			}
-
-			if ($adding === false) {
-				$collection->removeResource($resource);
-			}
-		} catch (ResourceException $e) {
-			// Core refuses a duplicate add; the membership is what was asked for.
-			return false;
-		}
-
-		return true;
-	}//end write()
 
 	/**
 	 * Whether the actor holds `update` on the object; a check that cannot run says no.
