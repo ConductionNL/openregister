@@ -1895,6 +1895,8 @@
 2026-12-20T04:15:05Z cx-8 start
 2026-12-20T04:20:23Z cx-4 end app-integriq green:yes scenarios:543->506 uncovered perf:0 sig:0
 - 2026-12-20T04:20:23Z cx-4 run-end 33m reason:context-full lanes:hub-github-dossiq-twoway-sync-1219,perf-hermiq,app-integriq
+2026-12-20T04:26:07Z cx-6 end app-larpinq green:yes scenarios:dashboard-respects-the-lens covered (+1 false green fixed) perf:0 sig:4 units
+- 2026-12-20T04:26:07Z cx-6 run-end 34m reason:other: larpinq's remaining work needs build lanes or spec decisions (8 findings logged) or splits in classes at the phpmd limit; every other app/perf lane ran within the last hour and perf has nothing buildable, and ~10 min is too short for a fresh app setup lanes:hub-keepiq-passwork-finish-1219(waiting refreshed),perf-stackiq,app-larpinq
 2026-12-20T04:23:42Z cx-3 end app-stackiq green:yes scenarios:0 perf:0 sig:15 units (#2880 4dd7032)
 - 2026-12-20T04:23:42Z cx-3 run-end 43m reason:goal-done-next-app-taken lanes:coordinator,app-stackiq,perf-integriq,perf-decidiq
 2026-12-20T04:26:00Z cx-1 start
