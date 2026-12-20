@@ -17,6 +17,7 @@ target URLs and SHALL NOT be readable by a non-admin, non-owning user.
 - **THEN** the request is rejected with HTTP 403 (or returns only rows scoped to
   the caller's organisation, if org-scoped read is enabled)
 - **AND** no other organisation's webhook payloads or URLs are disclosed
+- @e2e exclude an access rule with no screen of its own; asserted by phpunit:Controller\WebhooksControllerTest::testIndexRejectsNonAdminWith403, testShowRejectsNonAdminWith403, testLogsRejectsNonAdminWith403, testLogStatsRejectsNonAdminWith403 and testAllLogsRejectsNonAdminWith403 (each 403, and the mapper is never read)
 
 ### Requirement: Search-trail analytics are admin-scoped
 
@@ -30,6 +31,7 @@ activity, register/schema stats, and user-agent stats.
 - **THEN** the request is rejected with HTTP 403
 - **AND** instance-wide query text, user agents, and register/schema breakdowns
   are not disclosed
+- @e2e exclude an access rule with no screen of its own; asserted by phpunit:Controller\SearchTrailControllerTest::testAdminOnlyEndpointReturns403WhenNonAdmin with data sets statistics, popularTerms, activity, registerSchemaStats and userAgentStats (403, neither the service nor the mapper is called)
 
 ### Requirement: Search-trail destructive endpoints are admin-only
 
@@ -44,6 +46,7 @@ individually or in bulk.
   `destroyMultiple`, or `clearAll` on the search trail
 - **THEN** the request is rejected with HTTP 403
 - **AND** no search-trail records are deleted
+- @e2e exclude an access rule with no screen of its own; asserted by phpunit:Controller\SearchTrailControllerTest::testAdminOnlyEndpointReturns403WhenNonAdmin with data sets cleanup, destroy, destroyMultiple and clearAll (403, the mapper is never called so nothing is deleted)
 
 ### Requirement: File download by id enforces object read RBAC
 
