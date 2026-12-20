@@ -1,1 +1,1 @@
-2026-12-20T22:11:30Z dd-1 #16491 b6448ec8 batch 16: GenericStoreService, ContactsController, MetadataHydrationHandler, SearchQueryHandler (size -7); batch-15b ContactLinkSnapshot edge red noted
+2026-12-20T22:43:57Z dd-1 #16491 0d4534b4 batch 17/17b: ContactLinkSnapshot component-edge red fixed; PortalTaskNode, DsarService, BulkJobExecutor, FlowNodePreflight, ODataQueryTranslator split (size -5, none new)
