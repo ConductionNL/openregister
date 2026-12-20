@@ -108,5 +108,13 @@
 2026-12-20T01:02:53Z dd-8 start
 2026-12-20T01:07:49Z dd-4 end app-portaliq green:yes (main running, last green) scenarios:785->780 uncovered perf:0 sig:0
 - 2026-12-20T01:07:49Z dd-4 run-end 32m reason:other: three lanes worked (perf-learniq PR learniq#3509, perf-openregister sweep clean, app-portaliq #4754 unblocked + 5 scenarios); remaining portaliq candidates need new tests, left as NEXT for the following owner lanes:perf-learniq,perf-openregister,app-portaliq
+2026-12-20T01:14:38Z dd-6 end conduction-boards-gap-1217 4 READY PRs (portaliq#4761 nextcloud-vue#3621 thematiq#3633 stackiq#2876)
 2026-12-20T01:13:26Z dd-7 end app-learniq green:yes scenarios:415->405 perf:0 sig:0
 2026-12-20T01:13:45Z dd-1 start
+2026-12-20T01:14:38Z dd-7 end perf-learniq items 0/4 PR none (icons lever dropped with reasons)
+2026-12-20T01:14:26Z dd-1 end perf-openregister released (nothing buildable per dd-4/dd-7)
+2026-12-20T01:16:05Z dd-7 end perf-openregister items 0/0 PR none (nothing buildable without a decision)
+2026-12-20T01:20:46Z dd-2 start
+2026-12-20T01:21:22Z dd-2 end perf-shillinq waiting on #4061/#4062 merge
+2026-12-20T01:22:02Z dd-7 end app-thematiq green:yes scenarios:268->264 perf:0 sig:0
+- 2026-12-20T01:22:02Z dd-7 run-end 25m reason:context-full lanes:perf-filinq,app-learniq,perf-learniq,perf-openregister,app-thematiq
