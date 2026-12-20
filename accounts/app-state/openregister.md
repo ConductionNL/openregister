@@ -537,6 +537,12 @@ Perf (lane perf-openregister, same run): the boot schema list item is met (PERF-
 - No open PR of this app is CONFLICTING (checked all non-draft). Goal 2 on #16469 (feature/cov-app-openregister-1219-cx4), head 034ca06a, 1 push: tests/Unit/Architecture/SpaPageRoutesMirrorTest.php (every ui# route resolves to a UiController method and back; mutation-checked red), linked to deep-link-registry 'Backend page routes mirror frontend SPA routes'. Gate uncovered 1659 -> 1658.
 - Uncovered by spec now: avg-verwerkingsregister 68, generic-integrations 60, mail-sidebar 59, zoeken-filteren 58, geo-metadata-kaart 56, data-import-export 53, register-i18n 38 (almost all DB/HTTP-bound or unbuilt), example-sets 11.
 - TIP: phpcs covers lib/ only; composer-local --prefer-source took ~8 min; phpunit-standalone.xml runs tests/Unit/Architecture/* directly. A --depth 50 clone of this state branch fetches slowly when merging (huge packs): re-clone --depth 1 instead.
+
+## 2026-12-20T16:19:09Z dd-8 (opus, mid-run)
+- Main CI: run on 2ff815a5 had phpmd + Hydra Gates CANCELLED (time limit), PHPUnit shards running; previous 2613951f red only on phpmd (PHPUnit shards skipped behind it). phpmd is owned by the or-phpmd-* lanes. No open non-draft PR conflicting checked: #16469 clean.
+- Goal 2 on #16469 (feature/cov-app-openregister-1219-cx4), head c8fcae70: 10 scenarios linked, gate uncovered 1658 -> 1648. New EmlAnonymisationScenariosTest (QP body via real EmlParser::parseBytes, non-inline PNG, log without PII), BrokeredCredentialStatusVocabularyTest (Opis over the shipped enum), DmnExportSchemaTest UNIQUE, FlowControllerTest validate with a real FlowNodePreflight. Linked existing: DmnImportTest round trip, CmmnExportTest one stage, FlowEdgeConditionsTest, FlowNodeConfigVocabularyTest annotations. All mutation-checked.
+- Rejected (composite or DB-bound): annotation-validation-surfacing (family list is listener-level, response is controller with a mocked mapper), datetime-input-handling read path (RenderObject), 'Absent created field' (SaveObject::prepareNewObject).
+- Spec drift: eml-anonymisation 'log contains at most file id, MIME, index, redactor class, depth' but EmlRedactor logs also 'reason' (fixed string) and 'error' (exception class); test allows those two.
 - 2026-12-20T16:07:26Z cx-1 or-phpmd-coupling: TRAP full 'phpmd lib text phpmd.xml --baseline-file' exceeded 560s (cloud sandbox, 4G); list CBO candidates from #16493's PR body / claims and run phpmd per file. No claim taken.
 
 ## 2026-12-20T16:08:39Z cx-2 or-phpmd-size-2
