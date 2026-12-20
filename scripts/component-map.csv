@@ -1742,6 +1742,7 @@ Notifications/Service/Notification/NotificationAnnotationValidator.php,477,Notif
 Notifications/Service/Notification/NotificationBroadcastService.php,77,Notifications,Notifications,Notifications/Service/Notification/NotificationBroadcastService.php,0,,Notifications
 Notifications/Service/Notification/NotificationChannelPolicy.php,28,Notifications,Notifications,Notifications/Service/Notification/NotificationChannelPolicy.php,0,448,Notifications
 Notifications/Service/Notification/NotificationChannelPolicyInterface.php,7,Notifications,Notifications,Notifications/Service/Notification/NotificationChannelPolicyInterface.php,0,,Notifications
+Notifications/Service/Notification/NotificationCreatedFilter.php,,Notifications,,,,,Notifications
 Notifications/Service/Notification/NotificationClearingService.php,91,Notifications,Notifications,Notifications/Service/Notification/NotificationClearingService.php,0,296,Notifications
 Notifications/Service/Notification/NotificationClearingServiceInterface.php,8,Notifications,Notifications,Notifications/Service/Notification/NotificationClearingServiceInterface.php,0,,Notifications
 Notifications/Service/Notification/NotificationCoalescer.php,161,Notifications,Notifications,Notifications/Service/Notification/NotificationCoalescer.php,0,,Notifications
@@ -5242,6 +5243,7 @@ Migration/Version1Date20261114230015.php,,Migration,,,,,Platform
 Controller/BreakGlassController.php,58,Controller,Access,Access/Controller/BreakGlassController.php,0,,Core
 Service/Rbac/BreakGlassDeclaration.php,132,Service,Access,Access/Service/Rbac/BreakGlassDeclaration.php,0,,Core
 Service/Rbac/RelationshipGrantDeclaration.php,,Service,,,,,Core
+Service/Rbac/RelationshipGrantDeclarationErrors.php,,Service,,,,,Core
 Service/Rbac/BreakGlassPolicy.php,45,Service,Access,Access/Service/Rbac/BreakGlassPolicy.php,0,,Core
 Service/Rbac/BreakGlassHistory.php,,Service,,,,,Core
 Service/Rbac/BreakGlassService.php,190,Service,Access,Access/Service/Rbac/BreakGlassService.php,0,,Core
@@ -5609,6 +5611,7 @@ Service/Dmn/RuleMatch.php,,Service,,,,,Kernel
 Service/Dmn/Interchange/DmnExport.php,,Service,,,,,Processes
 Service/Dmn/Interchange/DmnImport.php,,Service,,,,,Processes
 Service/Dmn/Interchange/DmnImportColumns.php,,Service,,,,,Processes
+Service/Dmn/Interchange/DmnFeelLiterals.php,,Service,,,,,Processes
 Service/Dmn/Interchange/DmnMappingReport.php,,Service,,,,,Processes
 Service/Dmn/Interchange/DmnElements.php,,Service,,,,,Processes
 Service/Dmn/Interchange/DmnRoundTripCopy.php,,Service,,,,,Processes

@@ -3450,6 +3450,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rbac/RelationshipGrantDeclaration[.]php$'
         - type: directory
+          value: 'lib/Service/Rbac/RelationshipGrantDeclarationErrors[.]php$'
+        - type: directory
           value: 'lib/Service/Rbac/RemoteGrantObjectReader[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/RemoteSharedObjects[.]php$'
@@ -7841,6 +7843,8 @@ deptrac:
           value: 'lib/Notifications/Service/Notification/NotificationCoalescer[.]php$'
         - type: directory
           value: 'lib/Notifications/Service/Notification/NotificationContentValidator[.]php$'
+        - type: directory
+          value: 'lib/Notifications/Service/Notification/NotificationCreatedFilter[.]php$'
         - type: directory
           value: 'lib/Notifications/Service/Notification/NotificationDeclarationException[.]php$'
         - type: directory
