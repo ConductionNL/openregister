@@ -70,14 +70,17 @@ An `objectCount` or `objectSum` descriptor SHALL accept `labelMap` (group-by fie
 - **GIVEN** an `objectCount` descriptor grouped by `statusCode` with `labelMap: {"statusCode": "status"}`
 - **WHEN** objects with `statusCode` 200 are counted
 - **THEN** the series reads `{app}_calls_total{status="200"}`
+- @e2e exclude covered by tests/Unit/AppHost/Observability/Source/ObjectMetricSourceTest.php::testAnObjectCountLabelIsRenamedInTheRenderedSeries (phpunit)
 
 #### Scenario: an empty instance still shows the declared series
 - **GIVEN** a grouped descriptor with `zeroLabels: [{"status": "200"}]` and no rows
 - **THEN** the output holds `{app}_calls_total{status="200"} 0`
+- @e2e exclude covered by tests/Unit/AppHost/Observability/Source/ObjectMetricSourceTest.php::testAnEmptyInstanceStillShowsTheDeclaredSeries (phpunit)
 
 #### Scenario: three provider descriptors render each family once
 - **GIVEN** an app with three `provider` descriptors whose provider reports `circuit_breaker_state`
 - **THEN** the exposition holds one `# HELP {app}_circuit_breaker_state` line
+- @e2e exclude covered by tests/Unit/AppHost/Observability/GroupedMetricsTest.php::testAFamilyIsRenderedOnceAcrossDescriptors (phpunit)
 
 ### Requirement: A leaf app's provider MUST be resolved from that app's OWN container
 
