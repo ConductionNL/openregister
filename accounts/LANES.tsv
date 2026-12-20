@@ -503,3 +503,4 @@ launchpad-admin-template-view-1220	1	app-lanes/prompts/launchpad-admin-template-
 launchpad-conduction-dashboards-split-1220	1	app-lanes/prompts/launchpad-conduction-dashboards-split-1220.md	LANE=launchpad-conduction-dashboards-split-1220 REPO=launchpad	opus
 case-publish-to-github-1220	1	app-lanes/prompts/case-publish-to-github-1220.md	LANE=case-publish-to-github-1220 REPO=integriq	opus
 jira-strippenkaart-shillinq-1220	1	app-lanes/prompts/jira-strippenkaart-shillinq-1220.md	LANE=jira-strippenkaart-shillinq-1220 REPO=jira-migration	opus
+thematiq-new-menu-1220	1	app-lanes/prompts/thematiq-new-menu-1220.md	LANE=thematiq-new-menu-1220 REPO=thematiq	opus
