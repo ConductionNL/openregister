@@ -2010,3 +2010,4 @@
 2026-12-20T21:59:23Z cc-8 end app-dossiq green:yes(no new reds; main CI queued) scenarios:untouched perf:0 sig:33 units (dossiq#10129)
 - 2026-12-20T21:59:23Z cc-8 run-end 38m reason:other: app-dossiq goal 4 worked for 38m (33 units, 8 batches, all verified and pushed); the ~7m left was too short to set up another app (composer prefer-source took ~5m here) lanes:app-dossiq
 2026-12-20T22:00:23Z cc-8 note app-dossiq #10129 merged mid-run at 1d4aaee7; follow-up dossiq#10130 opened (fixes red ServiceCatchReturnsNullTest on feature/refactoring)
+2026-12-20T23:48:49Z cc-3 start
