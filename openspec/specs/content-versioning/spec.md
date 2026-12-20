@@ -52,6 +52,7 @@ Each object MUST have a published version (the current live data) and support on
 - **THEN** a draft version MUST be created storing only the delta from the published version
 - **AND** the published version MUST remain unchanged and accessible at version `1.0.3`
 - **AND** the draft MUST be accessible only by its creator and users with write permissions on the object's register/schema
+- @e2e exclude {a draft API with no screen of its own; asserted by phpunit:Service\Object\DraftServiceTest::testADraftStoresOnlyTheChangedFieldsAndLeavesTheObjectAlone (the draft stores only the delta on base version 1.0.3 and the live object is unchanged) and phpunit:Service\Object\DraftServiceTest::testAReaderSeesOnlyTheirOwnDraftsAndAWriterSeesAll (only the creator and writers see the draft)}
 
 #### Scenario: Edit a draft version
 - **GIVEN** a draft `status-update` for `melding-1`
@@ -282,6 +283,7 @@ Published version history MUST store the full changed-field diff (old and new va
 - **WHEN** the draft is rendered
 - **THEN** the system MUST merge the published object with the draft delta
 - **AND** the result MUST contain all 25 fields with the title replaced by the draft value
+- @e2e exclude {a draft read with no screen of its own; asserted by phpunit:Service\Object\DraftServiceTest::testAChangedRelationIsStoredAsTheReferenceOnly (merged() returns every field of the live object with the draft's value in place) and phpunit:Controller\VersionsControllerRoutesTest::testShowAnswersTheMergedObjectWithItsVersion (show answers the merged object)}
 
 ### Requirement: Version retention MUST be configurable per register
 Administrators MUST be able to configure how long version history (audit trail entries) is retained per register. The retention policy MUST comply with Archiefwet requirements (minimum 10 years for government records) and MUST support the existing `expires` field and `ObjectRetentionHandler` mechanisms.
@@ -331,6 +333,7 @@ Creating, viewing, promoting, and rolling back versions MUST be governed by the 
 - **GIVEN** user `medewerker-1` has read-only permission on schema `vergunningen`
 - **WHEN** the user attempts to create a draft version
 - **THEN** the system MUST return HTTP 403 Forbidden
+- @e2e exclude {an API refusal with no screen of its own; asserted by phpunit:Controller\VersionsControllerRoutesTest::testCreateIsRefusedWith403WhenTheCallerMayNotChangeTheObject (403 and no draft created) and phpunit:Service\Object\DraftServiceTest::testOnlyAWriterMayCreateADraft (a reader may not create)}
 
 #### Scenario: Admin-only rollback in restricted registers
 @e2e exclude revert has no screen and no screen restricts rollback per register
