@@ -2740,6 +2740,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/SaveObject/ReferencePropertyRun[.]php$'
         - type: directory
+          value: 'lib/Service/Object/SaveObject/ReferenceRefusals[.]php$'
+        - type: directory
           value: 'lib/Service/Object/SaveObject/ReferenceStrictness[.]php$'
         - type: directory
           value: 'lib/Service/Object/SaveObject/ReferenceText[.]php$'

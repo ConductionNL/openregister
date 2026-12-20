@@ -1386,6 +1386,7 @@ components:
       - ".*/lib/Service/Object/SaveObject/ReferenceExistence[.]php"
       - ".*/lib/Service/Object/SaveObject/ReferenceFilterGuard[.]php"
       - ".*/lib/Service/Object/SaveObject/ReferencePropertyRun[.]php"
+      - ".*/lib/Service/Object/SaveObject/ReferenceRefusals[.]php"
       - ".*/lib/Service/Object/SaveObject/ReferenceStrictness[.]php"
       - ".*/lib/Service/Object/SaveObject/ReferenceText[.]php"
       - ".*/lib/Service/Object/SaveObject/ReferenceValidator[.]php"

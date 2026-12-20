@@ -44,6 +44,7 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\OpenRegister\Service\Object\SaveObject\ReferenceValidator
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ReferenceExistence
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\ReferenceRefusals
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ReferenceFilterGuard
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ReferenceEvents
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ReferenceCheck
