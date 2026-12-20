@@ -470,3 +470,4 @@
 2026-12-20T12:34:58Z dd-4 start
 2026-12-20T12:35:37Z dd-4 end coordinator 2 decisions, health unchanged
 2026-12-20T12:35:29Z dd-7 run-end 39m
+2026-12-20T12:40:59Z dd-2 end env-portal-match-1220 READY portaliq#4779 (team card empty state + English)
