@@ -29,6 +29,7 @@ refused (404), even when the flow and node id otherwise resolve.
   `config` body
 - **THEN** only that node runs, against the given subject, and a `FlowRun`
   record is created scoped to it
+- @e2e exclude covered by tests/Unit/Controller/FlowNodeRunControllerTest.php::testAnAuthorizedCallerRunsTheNodeAndReceivesTheRun (phpunit)
 
 #### Scenario: The caller's config reaches the node
 
