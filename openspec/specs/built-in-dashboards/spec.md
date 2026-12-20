@@ -103,6 +103,7 @@ The chart answers SHALL be the same as before.
 - **GIVEN** a pair whose count fails
 - **WHEN** both object charts are read in one window
 - **THEN** that pair SHALL be in neither chart
+- @e2e exclude query building has no screen; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\MagicStatisticsHandlerPairWalkTest::testAPairWhoseCountFailsStaysOutOfBothChartsInsideAWindow
 
 ### Requirement: The dashboard walks count their tables in a few statements
 
@@ -123,6 +124,7 @@ with the failure handling of before. The answers SHALL be the same as before.
 - **GIVEN** a chunk whose combined statement fails
 - **WHEN** the walk counts it
 - **THEN** each table of that chunk SHALL be counted on its own
+- @e2e exclude query building has no screen; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\MagicStatisticsHandlerBatchedCountsTest::testAFailedBatchLeavesEveryPairToItsOwnCount
 
 ### Requirement: The dashboard reads its chart and statistics panels in one request
 
@@ -250,6 +252,7 @@ The answers SHALL be the same as before.
 - **GIVEN** the unfiltered count statement fails
 - **WHEN** the walk counts its tables
 - **THEN** every table SHALL be counted with its filters, as before
+- @e2e exclude query building has no screen; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\MagicStatisticsHandlerEmptyTablesTest::testAFailedProbeCountsEveryTableAsBefore
 
 <!-- Added by change dashboard-read-schema-stats-only (archived 2026-12-06). -->
 
