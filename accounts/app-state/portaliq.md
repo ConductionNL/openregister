@@ -224,3 +224,25 @@
 - TRAP: prettier --write on tests/block-notes.spec.mjs or tests/mijn-home.spec.mjs reformats hundreds of lines (they are not prettier-formatted; the format script only checks js/ts/vue/css). Do not run it on existing .mjs specs.
 - Left on purpose: admin dialogs' Cancel/confirm footer (reason-dialogs pins components keys exactly), FieldShell help+error twice (a multi-root child would lose '.pq-field-shell .utrecht-form-field-description' scoped CSS), ContributionPage messages SlotHost x2 (case-messages pins).
 - Next for goal 4: BrandHeader OrganisationChip/HeaderTools blocks (two layouts), HeaderTools who/name spans x2, IntakeFormBlock svg icons x3 and address lookup x2, PortalCaseTypes/PortalHomePage load (pinned), traffic widgets' table heads.
+
+## 2026-12-20T10:12:30Z cx-4 (env-portal-match-1220)
+- #4766 MERGED: links to the in-page account way lead to the portal's own sign-in page (src/site/lib/wayLink.js, route.inPage set in authApi modeRoute).
+- #4767 READY: portal-own password reset (POST /portal/api/identity/password-reset, PasswordResetRequestJob, ObjectAccountService::reset). The sign-in card keys reaching the site are whitelisted in PortalSignInText::modeLabels.
+- Branch feature/fix-portal-empty-states (no PR yet, ready to open non-draft): calm empty sentence in CollectionTable + overview block empty/empties.
+
+## 2026-12-20T10:27:20Z dd-7
+- Goal 1: main 349a6ad0 no failed check-runs; #4764 #4757 #4739 clean; none CONFLICTING. New #4766 (env-portal-match-1220, cx-4, READY) red on lint-check: tests/way-link.spec.mjs:15 antfu/top-level-function; NOTE in queue for its lane, not touched by me.
+- Goal 4: 7 commits on #4764 (feature/refactor-portaliq-dup-20261220 -> feature/refactoring, non-draft, head 238f4c19, not merged by me). Full node suite 4446 tests 0 fail; check:specs, build:site (+check-site-chunks), build:traffic OK; npm run lint 0 errors; format + stylelint clean. Each new piece mutation-checked.
+  - forms/FillGlyph.vue (filled 24x24 icon with a size): 7 in IntakeFormBlock's confirmation, 2 FormIntro, 2 FormUnavailable. Spec fill-glyph.
+  - components/PathGlyph.vue (decorative one-path 24x24, class through first, optional fill on the path): 29 svgs in 19 components + 14 in 10 nl* widgets. Spec path-glyph lists every user.
+  - lib/siteLink.js blockLinkAddress (Hero, NlLocationMap, ContactForm) and formLinkAddress (LinkedText, IntakeFormBlock back link); two because shellData.linkAddress and linkedText.linkAddress differ (language links). Spec site-link; site-location-map now checks the helper.
+  - widgets/nativeDialog.js mixin: NlDialog + NlDrawer shared props, focusWayOut, hide, onClose (each keeps show()). Spec native-dialog. Adds 4 vue/no-unused-refs warnings (refs used from the mixin).
+  - traffic/helpers.js onHistoryChange(win, then): client + recorder history patch. Spec traffic-history-change.
+  - ActionBlock openerAttrs: both form-opener buttons bind it.
+- Checked, left: svgs with width/height and no fill (FamilyMembers, DetailsChevron, PlanPage, NlLink, DateRows, SiteEditMode) differ per file; ErrorIcon vs AccessRequestsPage info icon are different drawings; CasesBlock/InboxBlock head+all link as a component would lose the scoped link CSS (same trap as FieldShell); DeclineDialog/SigningDialog/RowActionConfirm cancel button differs in its condition only (low yield); SharedDossierPage/SurveyAnswerPage share 4 props (a mixin is possible, small).
+- Next for goal 4: portalApi.js transport list (17 windows), BrandHeader self-clones (10), App.vue (5), PortalCaseTypes/PortalHomePage load (pinned), areaApi vs portalApi (4).
+- 2026-12-20T10:33:17Z dd-7 (second pass): +1 commit on #4764 (head 0b43cd10): components/publicAnswerPage.js mixin for SharedDossierPage + SurveyAnswerPage (t/fetchImpl/instanceRoot/initialAnswer props, answer state, read on mount, fetcher); emits stay per page. Spec public-answer-page. Suite 4450 0 fail, build:site OK.
+
+## 2026-12-20T10:42:39Z dd-2 (env-portal-match-1220)
+- #4770 READY: closed portal (lib/Service/Cms/ClosedPortal.php; PublicContentGate::refuseUnlessPermitted answersClosedPart; ContentController menus/pages/page answer the public part; publicJson private for closed portals).
+- TRAP: composer-local.json/.lock are TRACKED in portaliq; the WORKER.md composer route overwrites them. git checkout them before committing.

@@ -1,1 +1,1 @@
-2026-12-20T09:54:56Z rn-8 #2885 facet cache invalidation + 4 red e2e selectors fixed (main); #2886 +2 data-quality scenarios (cov)
+2026-12-20T10:38:29Z cx-8 #2888 deelnames per-application dedup + merge dry-run actor (main, phpmd fixed); #2889 +5 scenarios (cov)

@@ -1,4 +1,4 @@
-# PRs the pool merge held at 2026-12-20T09:45:03Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
+# PRs the pool merge held at 2026-12-20T10:45:32Z: <repo>#<n> <reason>. Rewritten every run; red-pr lanes fix these.
 buildiq#2525 new red: PHPUnit (PHP 8.4, NC stable35, pgsql);
 filinq#2973 new red: PHPUnit (PHP 8.4, NC stable35, pgsql);
 humaniq#1627 new red: Hydra Gates Quality Report;
@@ -10,5 +10,4 @@ openregister#16482 new red: ratchet;
 pipelinq#5426 new red: PHPUnit (PHP 8.4, NC stable35, pgsql);
 planninq#1701 new red: PHPUnit (PHP 8.4, NC stable35, pgsql) Quality Report;
 stackiq#2882 new red: PHPUnit (PHP 8.4, NC stable35, pgsql);
-stackiq#2885 new red: Hydra Gates;
 versioniq#1170 new red: PHPUnit (PHP 8.4, NC stable35, pgsql) Quality Report;
