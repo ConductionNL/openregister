@@ -1,1 +1,1 @@
-2026-12-20T22:38:42Z rn-1 app-humaniq humaniq#1639 10 scenarios mapped, uncovered 111->102
+2026-12-20T23:46:34Z rn-2 humaniq#1641: 7 new unit test classes (AmountsPart, PeriodPart, TimeEntryKeptInStep, TimeEntryRequestExtras, LeaveCalendarEventRef, HrDocumentRequest, ReadsRecordedFields), mutation-checked; scenarios unchanged
