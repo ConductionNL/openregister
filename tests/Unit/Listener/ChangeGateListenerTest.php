@@ -208,19 +208,19 @@ class ChangeGateListenerTest extends TestCase {
 	 */
 	public function testThePendingChangeIsWrittenAfterTheWritesRollback(): void {
 		$this->schemaWith(self::ibanGate());
-		AfterCommitQueue::reset();
-		AfterCommitQueue::open();
+		(new AfterCommitQueue())->reset();
+		(new AfterCommitQueue())->open();
 		try {
 			$event = $this->update(['name' => 'Acme', 'iban' => 'NL01OLD'], ['name' => 'Acme', 'iban' => 'NL02NEW']);
 			$this->assertSame('pending-1', $event->getErrors()['pendingChange']);
 			$this->assertCount(0, $this->inserted, 'nothing is written inside the transaction that rolls back');
 
-			AfterCommitQueue::rollBack();
+			(new AfterCommitQueue())->rollBack();
 
 			$this->assertCount(1, $this->inserted);
 			$this->assertSame('pending-1', $this->inserted[0]->getDraftKey());
 		} finally {
-			AfterCommitQueue::reset();
+			(new AfterCommitQueue())->reset();
 		}
 	}
 

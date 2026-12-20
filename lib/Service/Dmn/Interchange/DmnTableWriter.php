@@ -107,7 +107,7 @@ final class DmnTableWriter {
 			$list = self::element(parent: $element, name: 'outputValues');
 			self::element(parent: $list, name: 'text')->textContent = implode(
 				',',
-				array_map(static fn (mixed $value): string => DmnExport::literal(value: $value), array_values($values))
+				array_map(static fn (mixed $value): string => self::literal(value: $value), array_values($values))
 			);
 		}
 
@@ -143,7 +143,7 @@ final class DmnTableWriter {
 		foreach (array_values((array)($rule['outputEntries'] ?? [])) as $index => $entry) {
 			$cell = self::element(parent: $element, name: 'outputEntry');
 			$cell->setAttribute('id', $id . '-out-' . $index);
-			self::element(parent: $cell, name: 'text')->textContent = DmnExport::literal(value: $entry);
+			self::element(parent: $cell, name: 'text')->textContent = self::literal(value: $entry);
 		}
 
 	}//end rule()
@@ -218,4 +218,30 @@ final class DmnTableWriter {
 		return self::TYPE_REFS[strtolower((string)($type ?? 'string'))] ?? 'string';
 
 	}//end typeRef()
+
+	/**
+	 * A value as a FEEL literal: a string quoted, a number bare, true/false/null as words.
+	 *
+	 * @param mixed $value The stored value.
+	 *
+	 * @return string The literal.
+	 *
+	 * @throws JsonException When a list or object cannot be encoded.
+	 *
+	 * @spec openspec/specs/decision-table-dmn-interchange/spec.md#requirement-a-stored-decision-table-exports-to-dmn-13-xml-req-dmnx-001
+	 */
+	public static function literal(mixed $value): string {
+		if (is_string($value) === true) {
+			return '"' . str_replace(['\\', '"'], ['\\\\', '\\"'], $value) . '"';
+		}
+
+		if (is_int($value) === true || is_float($value) === true) {
+			return (string)$value;
+		}
+
+		// JSON spells null, true and false exactly as FEEL does. A list or object has no
+		// plain FEEL literal here; the round-trip copy keeps it exact.
+		return json_encode($value, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+
+	}//end literal()
 }//end class

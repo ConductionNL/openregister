@@ -131,15 +131,25 @@ class LockedException extends Exception {
 	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-a-lock-refuses-a-write-and-names-its-holder
 	 */
 	public static function lockHeldBy(ObjectEntity $object): self {
-		$holder    = (string)$object->describeLockHolder();
-		$exception = new self(message: sprintf('Object is locked by %s', $holder));
-
-		$exception->lockedBy    = $object->getLockedBy();
-		$exception->lockedByRun = $object->getLockedByRun();
-		$exception->holder      = $holder;
-
-		return $exception;
+		return (new self(message: sprintf('Object is locked by %s', (string)$object->describeLockHolder())))->heldOn(object: $object);
 	}//end lockHeldBy()
+
+	/**
+	 * Carry the holder of the given object's lock: the user, the run and their description.
+	 *
+	 * @param ObjectEntity $object The object whose lock another holder has.
+	 *
+	 * @return self This refusal, now naming the holder.
+	 *
+	 * @spec openspec/changes/run-scoped-object-locking/specs/run-scoped-object-locking/spec.md#requirement-a-lock-refuses-a-write-and-names-its-holder
+	 */
+	public function heldOn(ObjectEntity $object): self {
+		$this->lockedBy    = $object->getLockedBy();
+		$this->lockedByRun = $object->getLockedByRun();
+		$this->holder      = (string)$object->describeLockHolder();
+
+		return $this;
+	}//end heldOn()
 
 	/**
 	 * Get the user holding the lock, when a person holds it.

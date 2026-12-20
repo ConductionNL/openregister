@@ -495,7 +495,7 @@ class SchemaMigrationService implements SchemaMigrationServiceInterface, SchemaB
 	 */
 	private function saveAs(SchemaRunBatch $batch, SchemaObjectWrite $write): ObjectEntity {
 		// The audited migration is the one path that may rewrite identity values.
-		return IdentityRewriteScope::run(
+		return (new IdentityRewriteScope())->run(
 			fn (): ObjectEntity => $this->runs->objects()->saveObject(
 				object: $write->data,
 				options: new ObjectSaveOptions(

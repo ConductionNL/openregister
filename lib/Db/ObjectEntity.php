@@ -2294,7 +2294,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 
 		if ($this->isLockedBySomeoneElse(userId: $payload['user'], runUuid: $payload['runUuid']) === true) {
 			// A LockedException, so the lock endpoint answers 423 with the holder, not a 500.
-			throw LockedException::lockHeldBy(object: $this);
+			throw (new LockedException(message: sprintf('Object is locked by %s', (string)$this->describeLockHolder())))->heldOn(object: $this);
 		}
 
 		$payload['process'] = ($payload['process'] ?? $lock['process']);

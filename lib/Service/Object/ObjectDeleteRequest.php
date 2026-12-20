@@ -86,7 +86,7 @@ final class ObjectDeleteRequest {
 	public function __construct(
 		ObjectDeletion $deletion,
 		AccessFlags $access,
-		public readonly bool $retentionSweep=false,
+		public readonly bool $retentionSweep,
 	) {
 		$this->rbac         = $access->rbac;
 		$this->multitenancy = $access->multitenancy;

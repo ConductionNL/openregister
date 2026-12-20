@@ -50,7 +50,7 @@ class ExampleSetTaskChecksGoldenTest extends TestCase {
 		}
 
 		foreach ($this->checklists() as $name => $data) {
-			$actual['checklist'][$name] = ExampleSetTaskChecklist::refusal(data: $data);
+			$actual['checklist'][$name] = (new ExampleSetTaskChecklist())->refusal(data: $data);
 		}
 
 		if (getenv('UPDATE_GOLDEN') === '1') {
