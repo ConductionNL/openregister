@@ -59,6 +59,13 @@ class ExampleSetFiles {
 	private const HINT = ' (files_antivirus refuses every file while it cannot reach a scanner; see the Nextcloud log)';
 
 	/**
+	 * Reads a declared file's path and tags.
+	 *
+	 * @var ExampleSetFileDeclaration
+	 */
+	private readonly ExampleSetFileDeclaration $declared;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ContainerInterface $container Hands out the object files and the file account ports on first use.
@@ -68,6 +75,7 @@ class ExampleSetFiles {
 	public function __construct(
 		private readonly ContainerInterface $container,
 	) {
+		$this->declared = new ExampleSetFileDeclaration();
 	}//end __construct()
 
 	/**
@@ -117,41 +125,17 @@ class ExampleSetFiles {
 	public function refusals(string $dir, array $object): array {
 		$refusals = [];
 		foreach ((array) ($object['files'] ?? []) as $file) {
-			if ($this->pathOf(dir: $dir, path: (string) $file['path']) === null) {
+			if ($this->declared->pathOf(dir: $dir, path: (string) $file['path']) === null) {
 				$refusals[] = 'file "'.$file['path'].'" is not a readable file inside the fragment\'s folder';
 			}
 
-			if ($this->tagsOf(file: $file) === null) {
+			if ($this->declared->tagsOf(file: $file) === null) {
 				$refusals[] = 'file "'.$file['path'].'": tags must be a list of non-empty names';
 			}
 		}
 
 		return $refusals;
 	}//end refusals()
-
-	/**
-	 * The tags a declared file asks for: none when it names none, null when `tags` is not a list of non-empty names.
-	 *
-	 * @param array<string, mixed> $file The declared file.
-	 *
-	 * @return array<int, string>|null
-	 *
-	 * @spec openspec/specs/example-sets/spec.md#requirement-an-object-of-a-set-may-carry-files-from-its-fragment-req-exs-013
-	 */
-	private function tagsOf(array $file): ?array {
-		$tags = ($file['tags'] ?? []);
-		if (is_array($tags) === false || array_is_list($tags) === false) {
-			return null;
-		}
-
-		foreach ($tags as $tag) {
-			if (is_string($tag) === false || trim($tag) === '') {
-				return null;
-			}
-		}
-
-		return array_values(array_unique($tags));
-	}//end tagsOf()
 
 	/**
 	 * Attach the files of an object to the written object.
@@ -200,12 +184,12 @@ class ExampleSetFiles {
 	 * @return array{id: string, name: string, shared: bool}|array{error: string}
 	 */
 	private function attachOne(FileAttachRun $run, array $file): array {
-		$path = $this->pathOf(dir: $run->dir, path: (string) $file['path']);
+		$path = $this->declared->pathOf(dir: $run->dir, path: (string) $file['path']);
 		if ($path === null) {
 			return ['error' => 'file "'.$file['path'].'" is not there'];
 		}
 
-		$tags = $this->tagsOf(file: $file);
+		$tags = $this->declared->tagsOf(file: $file);
 		if ($tags === null) {
 			return ['error' => 'file "'.$file['path'].'": tags must be a list of non-empty names'];
 		}
@@ -377,39 +361,6 @@ class ExampleSetFiles {
 			throw new RuntimeException(self::REFUSED.'it holds '.$kept.' of the '.$size.' bytes written'.self::HINT);
 		}
 	}//end assertKept()
-
-	/**
-	 * The real path of a file inside the fragment's folder, or null.
-	 *
-	 * @param string $dir  The fragment's folder.
-	 * @param string $path The declared relative path.
-	 *
-	 * @return string|null
-	 */
-	private function pathOf(string $dir, string $path): ?string {
-		$root = realpath($dir);
-		$real = realpath($dir.'/'.$path);
-		if ($root === false || $real === false || str_starts_with($real, $root.'/') === false) {
-			return null;
-		}
-
-		return $this->readableFile(path: $real);
-	}//end pathOf()
-
-	/**
-	 * The path when it names a file that can be read, else null.
-	 *
-	 * @param string $path The real path.
-	 *
-	 * @return string|null
-	 */
-	private function readableFile(string $path): ?string {
-		if (is_file($path) === false || is_readable($path) === false) {
-			return null;
-		}
-
-		return $path;
-	}//end readableFile()
 
 	/**
 	 * OpenRegister's FileService, as the Core port that reads an object's stored files.
