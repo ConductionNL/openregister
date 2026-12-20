@@ -2133,6 +2133,7 @@ Service/Audit/PurposeGuard.php,97,Service,Compliance,Compliance/Service/Audit/Pu
 Service/Audit/PurposeRefusedException.php,40,Service,Compliance,Compliance/Service/Audit/PurposeRefusedException.php,0,421,Compliance
 Service/Audit/PurposeRegistry.php,97,Service,Compliance,Compliance/Service/Audit/PurposeRegistry.php,0,,Compliance
 Service/Audit/ReadEventVisibility.php,58,Service,Compliance,Compliance/Service/Audit/ReadEventVisibility.php,0,360,Compliance
+Service/Audit/StoredGroupIds.php,,Service,,,,,Compliance
 Service/Audit/ReadableAuditCursor.php,39,Service,Compliance,Compliance/Service/Audit/ReadableAuditCursor.php,0,,Compliance
 Service/Audit/ReadableAuditTrailLister.php,166,Service,Compliance,Compliance/Service/Audit/ReadableAuditTrailLister.php,0,157,Compliance
 Service/Audit/ReadableTrailBatch.php,,Service,,,,,Compliance

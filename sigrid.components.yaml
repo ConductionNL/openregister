@@ -3051,6 +3051,7 @@ components:
       - ".*/lib/Service/Audit/SecuritySettingRegistry[.]php"
       - ".*/lib/Service/Audit/SettingChange[.]php"
       - ".*/lib/Service/Audit/SinkAppendRun[.]php"
+      - ".*/lib/Service/Audit/StoredGroupIds[.]php"
       - ".*/lib/Service/Audit/TokenAttribution[.]php"
       - ".*/lib/Service/Audit/TokenAttributionInterface[.]php"
       - ".*/lib/Service/Audit/TokenContext[.]php"
