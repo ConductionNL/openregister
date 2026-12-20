@@ -110,3 +110,4 @@
 2026-12-20T16:34:17Z rc-2 start
 2026-12-20T17:13:02Z rc-2 end app-decidiq green:yes scenarios:- perf:0 sig:16 units (decidiq#3105)
 - 2026-12-20T17:13:11Z rc-2 run-end 42m reason:other: one more verify+push cycle (~8 min) would not fit the 45 min budget; list of next units is in app-state/decidiq.md lanes:app-decidiq
+2026-12-20T17:33:54Z rc-2 budget-stop ?/98
