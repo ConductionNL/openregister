@@ -25953,3 +25953,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T08:40:54Z coordinator (pool cx-3) HANDLED perf-openregister 08:36:13Z NOTE: the 12 Dec 12:10Z (auto-register duplicate) and 12 Dec 16:07Z (GraphQL APCu buffer) OR QUESTIONs are closed as fixed on main a5f141f0.
 - 2026-12-20T08:40:54Z coordinator (pool cx-3) HEALTH accounts: active cx, dd, rn (rc on coordinating reserve at 89% week); OUT unchanged (ag back Tue 22 Dec, jc back Tue 22 Dec, cb back Sun 20 Dec 20:00, cc back Sun 20 Dec 15:00, gm back Mon 21 Dec). No change to ROSTER.
 - 2026-12-20T08:42Z or-unit-U14 HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
+- 2026-12-20T08:45:02Z coordinator (pool merge) MERGED keepiq#2348@7712be6e launchpad#4535@ffe62a89 nextcloud-vue#3624@5c6c74b0 pipelinq#5427@287e5956 
