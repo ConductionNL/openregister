@@ -390,6 +390,7 @@ External BI tools (Power BI, Tableau, Looker, Metabase) MUST be able to integrat
 - **THEN** each line MUST be a complete JSON object (JSON Lines format per RFC 7464)
 - **AND** the Content-Type MUST be `application/x-ndjson`
 - **AND** the response MUST stream without buffering the full dataset in memory
+- @e2e exclude an API format for data pipelines, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\ObjectsControllerJsonLinesListingTest::testJsonLinesStreamsOneRowPerLine and phpunit:OCA\OpenRegister\Tests\Unit\Controller\ObjectsControllerJsonLinesListingTest::testAFullPageReadsTheNextAfterItsLastUuid
 
 ### Requirement: The system MUST provide an OData v4 endpoint for external BI tool integration
 An OData v4 compatible endpoint MUST be available for integration with Power BI, Tableau, QlikView, and other BI tools that support OData data sources. The endpoint SHALL translate OData query parameters (`$filter`, `$select`, `$orderby`, `$top`, `$skip`, `$count`) to OpenRegister's internal query format using `MagicSearchHandler` as the backend.
@@ -466,6 +467,7 @@ For BI tools that do not support OData (or prefer REST/JDBC), the existing REST 
 - **THEN** each line MUST be a complete JSON object (JSON Lines format per RFC 7464)
 - **AND** the Content-Type MUST be `application/x-ndjson`
 - **AND** the response MUST stream without buffering the full dataset in memory
+- @e2e exclude an API format for data pipelines, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\ObjectsControllerJsonLinesListingTest::testJsonLinesStreamsOneRowPerLine and phpunit:OCA\OpenRegister\Tests\Unit\Controller\ObjectsControllerJsonLinesListingTest::testAFullPageReadsTheNextAfterItsLastUuid
 
 ### Requirement: Server-side report rendering MUST resolve widget data then dispatch to a pluggable format writer
 
