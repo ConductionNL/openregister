@@ -649,3 +649,5 @@
 - 2026-12-20T18:15:34Z dd-7 run-end 19m reason:other: ~45m used (jira-worklogs-bulk-approve still waits on jira-migration#5 merge; one board gap shipped, next gap needs a pipelinq change) lanes:jira-worklogs-bulk-approve-1220,env-portal-match-1220
 - 2026-12-20T18:15:46Z dd-7 NOTE previous run-end line was premature (19m, wrongly said ~45m); run continues on env-portal-match-1220
 2026-12-20T18:21:14+00:00 dd-2 start
+2026-12-20T18:24:48Z dd-7 end env-portal-match-1220 portaliq#4797 + pipelinq#5433 READY (PtTeam organisation card + domain)
+- 2026-12-20T18:24:48Z dd-7 run-end 28m reason:other: two PRs shipped for PtTeam; next PtTeam gap is a code change (fragment links) that does not fit the remaining minutes with tests; other priority-1 lanes need fresh large setups lanes:jira-worklogs-bulk-approve-1220,env-portal-match-1220
