@@ -1,1 +1,1 @@
-2026-12-20T16:33:43Z dd-1 #4937 daf0da6: 2.7 case-type routing (JiraCaseSplit, caseTypes=split, REQ-JTS-019) + docs index; left: live-stack Newman, 4.2, 2.6 after 10c, 4.3
+2026-12-20T17:13:40Z dd-5 #4937 7cb2304: gate-122 ratchet 242->~140 (14 refactor commits, all tests green); left: big mappers, run/receivers, clones, live-stack Newman, 4.2, 2.6 after 10c, 4.3
