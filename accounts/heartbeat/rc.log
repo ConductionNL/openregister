@@ -53,3 +53,5 @@
 - 2026-12-19T23:29:11Z rc-8 run-end 13m reason:context-full lanes:perf-shillinq,app-opencatalogi
 2026-12-19T23:26:47Z rc-1 start
 2026-12-19T23:41:10Z rc-3 start
+- 2026-12-20T00:00:12Z rc-3 run-end 25m reason:other: high-yield backend name matches for pipelinq coverage exhausted, remaining scenarios need new tests or a MariaDB stack; perf/SIG need a live stack lanes:app-pipelinq
+2026-12-20T00:00:12Z rc-3 end app-pipelinq green:yes scenarios:2580->2548 perf:0 sig:0
