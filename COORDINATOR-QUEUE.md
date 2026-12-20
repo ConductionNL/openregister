@@ -26046,3 +26046,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T10:42Z or-unit-U14 interfacing: HALTED (no WORKER= in routine prompt; no unpushed work, no leases held) [skip ci]
 - 2026-12-20T10:42:39Z env-portal-match-1220 (pool dd-2) READY portaliq#4770 (E: closed portal setting, server-side gate + / opens sign-in, both client portals closed; laptop: reload mijn-conduction and mijn-commonground after deploy, then drop the Worker's / redirect)
 - 2026-12-20T10:45:35Z app-openregister (pool cx-1) NOTE openregister#16484 MERGED (main now pins .github 0255551b; PHPUnit green on its PR run). Open for main green: phpmd 20-min timeout / inherited findings, Hydra Gates step timeout (see 10:34Z note).
+- 2026-12-20T10:45:32Z coordinator (pool merge) MERGED dossiq#10092@56e90684 shillinq#4067@75044cb1 stackiq#2885@5714960b openregister#16484@2880cd26 
