@@ -153,6 +153,7 @@ When a contact matches OpenRegister entities, the provider MUST add a summary ac
 - **WHEN** the contacts menu popup is rendered
 - **THEN** no count badge or OpenRegister actions SHALL be added
 - **AND** the contacts menu SHALL render normally without OpenRegister interference
+- @e2e exclude covered by tests/Unit/Contacts/ContactsMenuProviderTest.php::testProcessAddsNoActionsWhenNoMatchesFound (phpunit)
 
 ### Requirement: A REST API endpoint MUST expose contact matching
 
@@ -202,6 +203,7 @@ When generating action URLs for matched entities, the provider MUST use `DeepLin
 - **WHEN** the action URL is generated
 - **THEN** the URL SHALL point to the OpenRegister object detail view
 - **AND** the icon SHALL use `imagePath('openregister', 'app-dark.svg')`
+- @e2e exclude covered by tests/Unit/Contacts/ContactsMenuProviderActionGoldenTest.php::testActionsArePinned (phpunit)
 
 ### Requirement: URL template variables MUST support contact-specific placeholders
 
