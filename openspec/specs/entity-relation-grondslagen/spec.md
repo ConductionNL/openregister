@@ -318,13 +318,14 @@ A retry that omits a field does not touch the persisted value — supports retry
 - **WHEN** an authorized caller PATCHes `{ "bases": null }`
 - **THEN** the row's `bases` MUST be `null`
 - **AND** `changedFields.bases` MUST be `{ "previous": ["uuid-a"], "new": null }`
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\EntityRelationMapperUpdateDecisionMetadataTest::testAnExplicitNullClearsTheBasesAndAuditsBothValues
 
 #### Scenario: Explicit `bases: []` sets empty array
 
 - **GIVEN** an EntityRelation row with `bases: ["uuid-a"]`
 - **WHEN** an authorized caller PATCHes `{ "bases": [] }`
 - **THEN** the row's `bases` MUST be `[]` (empty array, not null)
-- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by EntityRelationMapperUpdateDecisionMetadataTest::testNullVsEmptyArrayBasesAreNotEqual; gap: starts from null not ["uuid-a"]; resulting [] not asserted
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by EntityRelationMapperUpdateDecisionMetadataTest::testNullVsEmptyArrayBasesAreNotEqual and phpunit:OCA\OpenRegister\Tests\Unit\Db\EntityRelationMapperUpdateDecisionMetadataTest::testAnExplicitEmptyListReplacesTheBasesWithAnEmptyList
 
 ### Requirement: The anonymise flow MUST honour `skipAnonymization`
 
@@ -369,6 +370,7 @@ The system MUST filter out relations where `skip_anonymization = true` from both
 - **THEN** R1's `skipAnonymization` MUST be `true`
 - **AND** R1's `anonymized` MUST remain `true` (the prior redaction is not undone)
 - **AND** the audit-trail records the skip flip but no un-redact event is fabricated
+- @e2e exclude backend behaviour with no screen of its own (entity-relation API, mapper, matcher or anonymise service); asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\EntityRelationMapperUpdateDecisionMetadataTest::testSkippingAnAlreadyRedactedRelationKeepsItRedacted
 
 ### Requirement: OpenRegister MUST NOT validate that `bases` UUIDs resolve
 
