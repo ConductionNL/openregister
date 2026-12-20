@@ -262,26 +262,31 @@ Names retired since this requirement was written, and what took their place: `Ca
 - **GIVEN** `WebhookDeliveryJob::run()` is called with an empty argument array
 - **WHEN** the job executes
 - **THEN** it SHALL log the invalid argument via the logger mock and return without looking up a webhook, delivering or throwing
+- @e2e exclude covered by tests/Unit/BackgroundJob/WebhookDeliveryJobTest.php::testAnEmptyArgumentIsLoggedAndNothingIsDelivered (phpunit)
 
 #### Scenario: BackgroundJob handles service exception
 - **GIVEN** `NameCacheWarmupJob::run()` is called and the underlying cache handler throws
 - **WHEN** the exception propagates to the job
 - **THEN** the job SHALL catch it and log the error via `$this->mockLogger->expects($this->once())->method('error')`
+- @e2e exclude covered by tests/Unit/BackgroundJob/NameCacheWarmupJobTest.php::testRunLogsErrorWhenCacheHandlerThrows and tests/Unit/BackgroundJob/NameCacheWarmupJobTest.php::testRunDoesNotPropagateException (phpunit)
 
 #### Scenario: Command returns non-zero exit code on error
 - **GIVEN** `RebuildObjectIndexCommand::execute()` is called with valid arguments
 - **WHEN** the backfill reports tables it could not copy
 - **THEN** the command SHALL write an error naming those tables to the output and return a non-zero exit code
+- @e2e exclude covered by tests/Unit/Command/RebuildObjectIndexCommandTest.php::testAnIncompleteRunNamesTheFailedTablesAndExitsOne (phpunit)
 
 #### Scenario: Listener handles matching event by calling service
 - **GIVEN** `WebhookEventListener::handle()` receives an `ObjectCreatedEvent`
 - **WHEN** the event matches the listener's registered type
 - **THEN** the webhook service mock SHALL be called with the event data
+- @e2e exclude covered by tests/Unit/Listener/WebhookEventListenerTest.php::testObjectCreatedEventDispatchesWebhook (phpunit)
 
 #### Scenario: Listener handles service exception gracefully
 - **GIVEN** `FileChangeListener::handle()` receives a matching event but the service throws
 - **WHEN** the exception occurs during handling
 - **THEN** the listener SHALL catch it and log the error, NOT re-throw it
+- @e2e exclude covered by tests/Unit/Listener/FileChangeListenerTest.php::testAFailingEnqueueIsLoggedAndNotThrown (phpunit)
 
 ### Requirement: Test All Exception and Format Classes
 
@@ -296,6 +301,7 @@ Custom exception classes (`ValidationException`, `LockedException`, `NotAuthoriz
 - **GIVEN** a DataProvider with BSN test cases
 - **WHEN** `BsnFormat::validate()` is called with each case
 - **THEN** valid 9-digit BSNs with correct 11-proof checksum SHALL pass, and invalid checksums, wrong lengths, non-numeric input, and empty input SHALL fail
+- @e2e exclude covered by tests/Unit/Formats/BsnFormatTest.php::testValidBsn and tests/Unit/Formats/BsnFormatTest.php::testInvalidBsn (phpunit; data providers: wrong checksum, non-numeric, wrong lengths, empty)
 
 #### Scenario: SemVer format validates version strings per SemVer 2.0.0
 - **GIVEN** a DataProvider with version strings
