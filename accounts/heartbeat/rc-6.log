@@ -71,3 +71,5 @@
 2026-12-20T10:10:04Z rc-6 end app-larpinq green:yes scenarios:0 perf:0 sig:1 unit
 - 2026-12-20T10:10:04Z rc-6 run-end 25m reason:other: sonnet low-effort short run, one unit refactored on larpinq#1403, lease released lanes:app-larpinq
 2026-12-20T11:01:46Z rc-6 start
+2026-12-20T11:21:53Z rc-6 end app-portaliq green:yes scenarios:0 perf:0 sig:4 units
+- 2026-12-20T11:21:53Z rc-6 run-end 21m reason:other: sonnet low-effort run; remaining goal-4 candidates are spec-pinned or scoped-CSS traps, handed to the next owner lanes:app-portaliq
