@@ -1,1 +1,1 @@
-2026-12-20T04:45:54Z rn-8 #2490 case 4 fixed (QUESTION vs 03:41Z DECIDED); feature/refactoring ff to main, #2491 conflicts resolved; #2492 +2 refactor commits; #2480 e2e 328->315
+2026-12-20T05:20:32Z cx-6 app-hermiq #2480 b3cdd3a6: uncovered 282->261 on branch, 7 new tests + ToolLoop blank-grant fix, main green

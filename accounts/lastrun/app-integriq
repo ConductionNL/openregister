@@ -1,1 +1,1 @@
-2026-12-20T04:53:27Z dd-3 #4918 +9 commits, gate-19 uncovered 441->430; fix integriq#4930 (dry-run envelope TypeError) to main
+2026-12-20T05:32:28Z cx-5 #4918 +10 commits gate-19 492->474; #4923 +15 commits 30 php units within bounds
