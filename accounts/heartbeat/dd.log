@@ -125,3 +125,4 @@
 2026-12-20T01:40:31Z dd-1 end app-keepiq green:yes scenarios:covered 173->128 uncovered perf:0 sig:0
 - 2026-12-20T01:40:31Z dd-1 run-end 26m reason:context-full lanes:perf-openregister(released, nothing buildable),app-keepiq
 2026-12-20T01:41:57Z dd-5 start
+2026-12-20T01:45:12Z dd-5 end coordinator nc-vue dev merge gap fixed, 5 decisions

@@ -1,1 +1,1 @@
-2026-12-20T00:47:17Z dd-5 coordinator: 3 QUESTIONs decided (OR Newman antivirus stub, launchpad ci dispatched 50561217537, learniq push re-try); nc-vue release still waits on #3618; health unchanged
+2026-12-20T01:45:12Z dd-5 coordinator: nc-vue development PRs were never merged (pool-merge scanned base main only) -> fixed ready() + MERGE PLEASE 6 PRs; #3618 port-to-development decided; 3 NOTE decisions (stackiq store, integriq dedupe, launchpad drifts); health unchanged
