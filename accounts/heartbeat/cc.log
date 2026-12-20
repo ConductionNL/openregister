@@ -1924,3 +1924,5 @@
 2026-12-20T15:55:42Z cc-4 start
 2026-12-20T15:56:34Z cc-4 end app-buildiq green:yes scenarios:- perf:0 sig:0 units
 - 2026-12-20T15:56:34Z cc-4 run-end 14m reason:other: remaining app-* lanes are leased, waiting or done; only unleased work (buildiq goal 4) needs a multi-hour setup this run could not finish, and session GitHub scope is limited lanes:app-buildiq
+2026-12-20T16:00:38Z cc-8 end app-dossiq green:yes scenarios:untouched perf:0 sig:196 units (dossiq#10113)
+- 2026-12-20T16:00:38Z cc-8 run-end 36m reason:other: dossiq#10113 pushed and verified; the remaining free dossiq units are data tables or 3-param APIs whose callers sit in open PRs, and another app lane would not finish setup before the hour lanes:app-dossiq
