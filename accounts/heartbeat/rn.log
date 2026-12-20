@@ -255,3 +255,5 @@
 - 2026-12-20T20:32:04Z rn-4 run-end 39m reason:other: two app lanes done (app-openregister 3 scenarios, app-opencatalogi 23 SIG units); stopped near the 45 minute mark after the last full-unit verification lanes:app-openregister,app-opencatalogi
 2026-12-20T20:54:15Z rn-4 start
 2026-12-20T20:55:54Z rn-4 end app-dossiq green:yes(after #10127) scenarios:0 perf:0 sig:0
+2026-12-20T20:56:59Z rn-8 end app-openregister green:n/a scenarios:+42 perf:0 sig:0
+- 2026-12-20T20:56:59Z rn-8 run-end 35m reason:context-full lanes:launchpad-budget-red-1219,integriq-github-app-connection-1220(waiting),app-openregister
