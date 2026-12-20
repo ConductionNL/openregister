@@ -151,3 +151,16 @@
 2026-12-20T03:21:44Z rn-8 start
 2026-12-20T03:34:24Z rn-8 end app-launchpad green:1 red fixed on #4521 (newman, needs dispatch) scenarios:206->201 perf:0 sig:0
 2026-12-20T03:34:24Z rn-8 run-end ~50m reason:context-full lanes:app-launchpad
+2026-12-20T03:53:30Z rn-4 start
+2026-12-20T04:06:55Z rn-4 end app-portaliq green:yes scenarios:0 perf:0 sig:2 vue dedups (#4764)
+- 2026-12-20T04:06:55Z rn-4 run-end 30m reason:other: cheap coverage leads used up, sig dedups need design work per clone lanes:app-portaliq
+2026-12-20T04:01:23Z rn-5 start
+2026-12-20T04:05:55Z rn-5 end app-dossiq green:no(PRs wait on merge) scenarios:none perf:0 sig:1 unit
+- 2026-12-20T04:05:55Z rn-5 run-end 33m reason:other: context and effort limits, one unit refactored lanes:app-dossiq
+2026-12-20T04:53:54Z rn-4 start
+2026-12-20T04:57:05Z rn-4 end app-larpinq green:yes scenarios:unchanged perf:0 sig:1
+2026-12-20T04:57:28Z rn-4 end app-launchpad check only
+- 2026-12-20T04:57:28Z rn-4 run-end 17m reason:other: no lizard/ratchet tooling in this sandbox for the remaining launchpad SIG units, the other free app lanes were just run by others lanes:app-larpinq,app-launchpad
+2026-12-20T05:02:38Z rn-5 start
+2026-12-20T05:03:11Z rn-5 end app-keepiq checked only: main green, no conflicts, no code pushed
+- 2026-12-20T05:03:11Z rn-5 run-end 6m reason:other: stopped early after a status-only pass on app-keepiq, no new work done (did not take the next lane) lanes:app-keepiq

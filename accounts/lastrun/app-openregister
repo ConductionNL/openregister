@@ -1,1 +1,1 @@
-2026-12-20T03:46:52Z dd-1 #16469 +72 scenarios (gate uncovered 2546->2474, head 61c49a8c5); .github#1145 hygiene timeout fix; #16481 pg alert-order fix
+2026-12-20T05:07:07Z dd-4 #16469 head a1a4da08a: gate uncovered 2189->2129 (60 scenarios), 4 new + 6 strengthened tests, all mutation-checked; main still blocked on the central-workflow pin

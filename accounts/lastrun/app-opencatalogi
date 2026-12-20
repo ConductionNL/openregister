@@ -1,1 +1,1 @@
-2026-12-20T01:54:03Z dd-2 app-opencatalogi: #3803 +87 php units to <=15 NLOC (head 8701b94), 6 inherited phpcs errors fixed; main green
+2026-12-20T04:50:29Z rn-2 app-opencatalogi green:yes scenarios:covered 0 perf:0 sig:1

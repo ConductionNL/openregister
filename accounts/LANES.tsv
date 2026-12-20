@@ -493,3 +493,5 @@ perf-shillinq	3	app-lanes/prompts/perf-items.md	LANE=perf-shillinq REPO=shillinq
 perf-stackiq	3	app-lanes/prompts/perf-items.md	LANE=perf-stackiq REPO=stackiq	any
 perf-versioniq	3	app-lanes/prompts/perf-items.md	LANE=perf-versioniq REPO=versioniq	any
 container-cache-ignore-error-1219	3	app-lanes/prompts/container-cache-ignore-error-1219.md	LANE=container-cache-ignore-error-1219	any
+or-audit-writeonly-1220	10	app-lanes/prompts/or-audit-writeonly-1220.md	LANE=or-audit-writeonly-1220 REPO=openregister	opus
+fix-larpinq-spec-gaps-1220	10	app-lanes/prompts/fix-larpinq-spec-gaps-1220.md	LANE=fix-larpinq-spec-gaps-1220 REPO=larpinq	any

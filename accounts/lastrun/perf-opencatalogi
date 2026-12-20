@@ -1,1 +1,1 @@
-2026-12-20T01:27:11Z cx-7 checked: #3804 still open (clean), #3154 draft; nothing app-side left
+2026-12-20T04:15:45Z rn-7 re-checked: 4 open items all wait on owner/library decisions (#3154 gate-123 call, nextcloud-vue#3158 self-fetch, dialogs aliases fleet call); nothing buildable

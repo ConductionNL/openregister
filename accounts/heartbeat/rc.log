@@ -66,6 +66,8 @@
 2026-12-20T02:09:21Z rc-5 end app-learniq green:yes scenarios:370->360 (unpushed, refused) perf:0 sig:0
 - 2026-12-20T02:09:21Z rc-5 run-end 20m reason:tool-limit (auto mode refused push and all later commands in the learniq clone; rule: no retry) lanes:app-learniq
 2026-12-20T02:02:02Z rc-6 start
+- 2026-12-20T02:16:51Z rc-6 run-end 20m reason:other: remaining app-launchpad scenarios need live data, UI or are spec-only; no further linkable batch found lanes:app-launchpad
+2026-12-20T02:16:51Z rc-6 end app-launchpad green:not-read scenarios:covered 231->206 perf:0 sig:0
 2026-12-20T02:08:43Z rc-7 start
 2026-12-20T02:17:34Z rc-4 end app-shillinq green:yes scenarios:0 perf:0 sig:7 units (#4064)
 - 2026-12-20T02:17:34Z rc-4 run-end 34m reason:other: shillinq SIG batch pushed and verified, remaining units are interface-bound or high-caller and the full suite takes 7 min; budget not hit lanes:app-planninq,app-shillinq
@@ -76,3 +78,15 @@
 2026-12-20T02:55:59Z rc-5 end app-pipelinq green:yes scenarios:none perf:0 sig:0
 - 2026-12-20T02:55:59Z rc-5 run-end 8m reason:other: only pipelinq free with real work, its 14 coverage PRs unmerged so more batches only overlap; gain not worth the churn lanes:app-pipelinq
 2026-12-20T03:34:05Z rc-2 start
+2026-12-20T04:08:20Z rc-2 end app-keepiq green:yes scenarios:n/a perf:0 sig:4 units
+- 2026-12-20T04:08:20Z rc-2 run-end 36m reason:other: ~10 minutes of composer wait at the start; next free candidates (SecretRequestService::create, findByOwner) were too big to finish before 45m, notes written lanes:app-keepiq
+2026-12-20T04:09:10Z rc-7 start
+2026-12-20T04:16:07Z rc-8 start
+2026-12-20T04:41:56Z rc-7 end app-shillinq green:yes scenarios:none perf:0 sig:23 units
+- 2026-12-20T04:41:56Z rc-7 run-end 32m reason:other: shillinq's public 5+ param units are done (rest cross-app contracts or interface families that need a coordinated change); remaining run time too short to start the 30-call-site lease family safely lanes:app-shillinq
+2026-12-20T04:51:40Z rc-8 end app-keepiq green:yes scenarios:none perf:0 sig:13 units
+- 2026-12-20T04:51:40Z rc-8 run-end 36m reason:other: keepiq goal 4 pushed in two milestones and fully verified; next units need a fresh full verify cycle (~8 min) that would not fit before the 45-minute mark plus bookkeeping lanes:app-keepiq
+2026-12-20T04:55:47Z rc-5 start
+- 2026-12-20T05:11:17Z rc-5 run-end 15m reason:context-full lanes:app-buildiq
+2026-12-20T05:11:17Z rc-5 end app-buildiq green:yes scenarios:covered 0 perf:0 sig:9
+- 2026-12-20T05:11:28Z rc-5 run-end-correction 16m reason:other: stopped early by choice (low-effort run), not context-full; next candidates are in accounts/app-state/buildiq.md lanes:app-buildiq

@@ -1,1 +1,1 @@
-2026-12-20T03:42:46Z rc-3 app-larpinq short pass: autoloader split on #1403
+2026-12-20T04:57:05Z rn-4 larpinq#1403 +1 commit: CharacterService::awardsFor split (20->12), unit 1572 green, remaining units are data literals or classes at phpmd limit

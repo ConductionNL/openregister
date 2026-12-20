@@ -31,3 +31,6 @@
 - 2026-12-20T01:44:53Z rc-7 run-end 36m reason:other: app-shillinq goal-4 batch pushed and verified; remaining scheduled time too short for another full-suite batch lanes:app-shillinq
 2026-12-20T03:09:10Z rc-7 start
 2026-12-20T03:46:11Z rc-7 end conduction-boards-gap-1217 3 READY PRs: workspace-demo#357 pipelinq#5425 thematiq#3637
+2026-12-20T05:09:18Z rc-7 start
+2026-12-20T05:09:18Z rc-7 budget-stop ?/89 (coordinating reserve: week >= 85%)
+- 2026-12-20T05:09:18Z rc-7 run-end 1m reason:other: budget-stop, rc coordinating reserve (week 89% >= 85%) lanes:none
