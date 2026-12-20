@@ -135,7 +135,7 @@ final class LifecycleGraphMovesCheck {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	public static function formOnErrors(mixed $form): array {
+	public function formOnErrors(mixed $form): array {
 		if (is_array($form) === false || array_key_exists('on', $form) === false || in_array($form['on'], ['any', 'final'], true) === true) {
 			return [];
 		}
