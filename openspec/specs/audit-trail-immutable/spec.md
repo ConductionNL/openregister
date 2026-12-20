@@ -140,6 +140,7 @@ The service MUST expose audit-trail retrieval scoped to a single object with reg
 - **GIVEN** an object whose register has been soft-deleted
 - **WHEN** the object-scoped log retrieval runs
 - **THEN** the object's audit entries MUST still be returned, scoped by the object UUID
+- @e2e exclude a service read path with no screen of its own; asserted by phpunit:Service\LogServiceTest::testGetLogsAllowsAccessWhenRegisterSchemaDeleted
 
 #### Scenario: Export rejects an unsupported format
 - **GIVEN** an export request for an unknown format
@@ -598,6 +599,7 @@ the index alone, without visiting the rows.
 - **GIVEN** the index exists
 - **WHEN** the migration runs again
 - **THEN** nothing SHALL change
+- @e2e exclude {a migration has no screen; asserted by phpunit:Migration\Version1Date20261129070000Test::testASecondRunChangesNothing}
 
 ### Requirement: A read entry names the access rule that let the reader see the object
 
