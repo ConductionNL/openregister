@@ -80,25 +80,6 @@ class ObjectGrantResolver implements ObjectGrantResolverInterface {
 	];
 
 	/**
-	 * Shares to read per type before giving up.
-	 *
-	 * Core's own default is 50. A caller with more granted objects than this
-	 * would silently stop seeing the rest, so the bound is paged through and a
-	 * WARNING is logged when it is actually hit — a silent truncation here reads
-	 * as "you have no access", which is indistinguishable from a revoked share.
-	 *
-	 * @var integer
-	 */
-	private const PAGE_SIZE = 100;
-
-	/**
-	 * Maximum pages per share type.
-	 *
-	 * @var integer
-	 */
-	private const MAX_PAGES = 20;
-
-	/**
 	 * Per-REQUEST memoisation, keyed by user id. Never persisted (design D2).
 	 *
 	 * @var array<string, array<string, int>>
@@ -154,6 +135,13 @@ class ObjectGrantResolver implements ObjectGrantResolverInterface {
 	private ?StoredFolderShares $storedFolderShares = null;
 
 	/**
+	 * Pages through one share type of a run; made on first use.
+	 *
+	 * @var ShareGrantPager|null
+	 */
+	private ?ShareGrantPager $pager = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param LoggerInterface $logger Logger.
@@ -177,6 +165,15 @@ class ObjectGrantResolver implements ObjectGrantResolverInterface {
 	private function shareAttributes(): ShareGrantAttributes {
 		return $this->shareAttributes ??= new ShareGrantAttributes();
 	}//end shareAttributes()
+
+	/**
+	 * The pager that reads one share type of a run into its candidates.
+	 *
+	 * @return ShareGrantPager The pager.
+	 */
+	private function pager(): ShareGrantPager {
+		return $this->pager ??= new ShareGrantPager(logger: $this->logger, attributes: $this->shareAttributes());
+	}//end pager()
 
 	/**
 	 * The object UUIDs granted to a caller, mapped to the permission bitmask.
@@ -227,7 +224,7 @@ class ObjectGrantResolver implements ObjectGrantResolverInterface {
 		$run = new ShareGrantRun(manager: $manager, userId: $userId);
 		foreach (self::PRINCIPAL_SHARE_TYPES as $shareType) {
 			$run->shareType = $shareType;
-			$this->collectForType(run: $run);
+			$this->pager()->collectForType(run: $run);
 		}
 
 		// THE ISSUER KEEPS WHAT THEY ISSUED (D-3). A grant the caller issued
@@ -238,7 +235,7 @@ class ObjectGrantResolver implements ObjectGrantResolverInterface {
 		$run->issued = true;
 		foreach (self::PRINCIPAL_SHARE_TYPES as $shareType) {
 			$run->shareType = $shareType;
-			$this->collectForType(run: $run);
+			$this->pager()->collectForType(run: $run);
 		}
 
 		$this->admitCandidates(run: $run);
@@ -430,124 +427,6 @@ class ObjectGrantResolver implements ObjectGrantResolverInterface {
 		$this->inheritedFrom = [];
 		$this->notInheritable = [];
 	}//end forget()
-
-	/**
-	 * Page through one share type, adding folder shares to the grant map.
-	 *
-	 * @param ShareGrantRun $run The manager, the caller, the share type, and the grant map it fills.
-	 *
-	 * @return void
-	 */
-	private function collectForType(ShareGrantRun $run): void {
-		$page = 0;
-		while ($page < self::MAX_PAGES) {
-			if ($this->absorbPage(run: $run, shares: $this->readPage(run: $run, page: $page)) === false) {
-				return;
-			}
-
-			$page++;
-		}
-
-		$this->warnPagingBound(run: $run);
-	}//end collectForType()
-
-	/**
-	 * Say that the paging bound was hit, so some grants of this type were not read.
-	 *
-	 * @param ShareGrantRun $run The run: its share type.
-	 *
-	 * @return void
-	 */
-	private function warnPagingBound(ShareGrantRun $run): void {
-		$this->logger->warning(
-			message: '[ObjectGrantResolver] Hit the share paging bound; some grants were NOT read',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'shareType' => $run->shareType,
-				'bound' => (self::PAGE_SIZE * self::MAX_PAGES),
-			]
-		);
-	}//end warnPagingBound()
-
-	/**
-	 * Add one page of shares to the run's candidates, and say whether another page may follow.
-	 *
-	 * @param ShareGrantRun $run    The run whose grant map takes the shares.
-	 * @param IShare[]      $shares The page.
-	 *
-	 * @return bool True when the page was full, so the next one must be read.
-	 */
-	private function absorbPage(ShareGrantRun $run, array $shares): bool {
-		if (empty($shares) === true) {
-			return false;
-		}
-
-		foreach ($shares as $share) {
-			$uuid = $this->shareAttributes()->objectUuidOf(share: $share);
-			if ($uuid !== null) {
-				$run->candidates[] = [$uuid, $share];
-			}
-		}
-
-		return count($shares) >= self::PAGE_SIZE;
-	}//end absorbPage()
-
-	/**
-	 * Read one page of one share type, or nothing when the read failed.
-	 *
-	 * @param ShareGrantRun $run  The manager, the caller and the share type.
-	 * @param integer       $page Zero-based page number.
-	 *
-	 * @return IShare[] The shares, empty when the type must be skipped.
-	 */
-	private function readPage(ShareGrantRun $run, int $page): array {
-		try {
-			if ($run->issued === true) {
-				// Only shares this caller initiated: not reshares of their
-				// objects by others, which are those others' grants.
-				return $run->manager->getSharesBy(
-					$run->userId,
-					$run->shareType,
-					null,
-					false,
-					self::PAGE_SIZE,
-					($page * self::PAGE_SIZE)
-				);
-			}
-
-			return $run->manager->getSharedWith(
-				$run->userId,
-				$run->shareType,
-				null,
-				self::PAGE_SIZE,
-				($page * self::PAGE_SIZE)
-			);
-		} catch (Throwable $e) {
-			$this->warnUnreadableType(run: $run, error: $e);
-			return [];
-		}
-	}//end readPage()
-
-	/**
-	 * Say that the shares of one type could not be read, so the type is skipped.
-	 *
-	 * @param ShareGrantRun $run   The run: its share type.
-	 * @param Throwable     $error Why the read failed.
-	 *
-	 * @return void
-	 */
-	private function warnUnreadableType(ShareGrantRun $run, Throwable $error): void {
-		$this->logger->warning(
-			message: '[ObjectGrantResolver] Could not read shares for a type; skipping it',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'shareType' => $run->shareType,
-				'exception' => $error->getMessage(),
-			]
-		);
-	}//end warnUnreadableType()
 
 	/**
 	 * Grant each candidate share whose node is the folder stored for its object.
