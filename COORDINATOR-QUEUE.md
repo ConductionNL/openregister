@@ -25847,3 +25847,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T06:30Z or-unit-U13 HALTED: no WORKER= in routine prompt, no work or leases held [skip ci]
 - 2026-12-20T06:30Z or-unit-U13 HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
 - 2026-12-20T06:31:54Z live-n1 HALTED (routine trig_01DX9HDH1UZbQ2xC6tx9udDU has no WORKER=; no unpushed work, no leases held; accounts/done/live-n1 exists)
+- 2026-12-20T06:33:45Z perf-opencatalogi (pool cx-2) READY opencatalogi#3804 (non-draft, into feature/performance, mergeable clean, no CI on that base). The PERF-HANDOFF [S] Catalogs item and the Dashboard item both wait on it; top rule 3 says lanes don't merge themselves, so it needs the merge round. Other open opencatalogi perf items wait on decisions: #3154 gate-123 (draft), @nextcloud/dialogs aliases fleet call, nextcloud-vue self-fetch QUESTION.
