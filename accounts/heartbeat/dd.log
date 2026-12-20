@@ -601,4 +601,4 @@
 2026-12-20T16:29:22Z dd-6 end or-phpmd-size ExcessiveClassComplexity/TooManyMethods/TooManyPublicMethods: 369->359
 - 2026-12-20T16:29:22Z dd-6 run-end 41m reason:other: 45-minute budget reached after one lane (10 classes, 4 pushes to #16491) lanes:or-phpmd-size
 2026-12-20T16:34:46Z dd-4 start
-2026-12-20T16:35:22Z dd-1 start or-phpmd-size
+- 2026-12-20T16:35:46Z dd-1 run-end 22m reason:context-full (lane notes in app-state/integriq-jira-tempo-sync-1220.md; lost or-phpmd-size race to dd-4; next free env-portal-match-1220 is a multi-repo render lane that does not fit the rest) lanes:integriq-jira-tempo-sync-1220(#4937 2.7 case-type routing),or-phpmd-size(lost race)
