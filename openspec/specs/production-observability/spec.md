@@ -406,6 +406,7 @@ The system SHALL register an `OCP\Dashboard\IWidget` that displays key OpenRegis
 - **GIVEN** an admin user views the Nextcloud dashboard
 - **WHEN** the OpenRegister widget is enabled
 - **THEN** the widget MUST display: total objects, total registers, total schemas, recent error count, and average response time
+- @e2e exclude {a Nextcloud dashboard widget's items; asserted by phpunit:Dashboard\OperationsDashboardWidgetTest::testAnAdministratorSeesObjectsRegistersSchemasErrorsAndResponseTime (an administrator's widget lists objects, registers, schemas, recent server errors and average response time)}
 
 #### Scenario: Dashboard widget links to detailed metrics
 - **GIVEN** the admin sees a high error count on the dashboard widget

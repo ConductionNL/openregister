@@ -88,6 +88,7 @@ author drew an edge to shape the graph and asked for no work on it.
 - **GIVEN** a step of type `ghost.step` that no app provides
 - **WHEN** the run reaches it
 - **THEN** it throws, naming `ghost.step`
+- @e2e exclude {a flow engine refusal with no screen of its own; asserted by phpunit:Service\Flow\FlowNodeRegistryBehaviourTest::testARenamedTypeResolvesAndAnUnknownOneIsRefused (a type no app provides throws naming the type)}
 
 #### Scenario: A routing-only edge passes items through
 

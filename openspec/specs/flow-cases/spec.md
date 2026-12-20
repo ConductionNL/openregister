@@ -325,12 +325,14 @@ to declare itself unguarded.
 - **THEN** the attempt MUST be refused
 - **AND** no plan item, task or audit-visible state change MUST exist
   afterwards other than the recorded denial
+- @e2e exclude {a case API refusal with no screen of its own; asserted by phpunit:Service\Case\CasePlanServiceTest::testEnableIsAuthorizedFailClosedAndAudited (a non-member's enable is denied, the item stays available, no task is started and only the denial itself is recorded)}
 
 #### Scenario: An indeterminate authorization denies
 
 - **GIVEN** a discretionary item guarded by a role that cannot be resolved
 - **WHEN** enabling it is attempted
 - **THEN** it MUST be denied
+- @e2e exclude {a case API refusal with no screen of its own; asserted by phpunit:Service\Case\CasePlanAuthorizationServiceTest::testAnUnresolvableRoleDeniesNamingIt (an unresolvable role denies naming it) and phpunit:Service\Case\CasePlanServiceTest::testEnableIsAuthorizedFailClosedAndAudited (enabling an item guarded by role:ghost is denied)}
 
 ### Requirement: Business state is written through to the register, never owned by the engine
 
