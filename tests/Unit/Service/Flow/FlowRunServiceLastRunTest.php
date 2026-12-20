@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-11-30-or-flow-connectivity-and-last-run/specs/flow-connectivity/spec.md
+ * @spec openspec/changes/archive/2026-11-30-or-flow-connectivity-and-last-run/specs/flow-storage/spec.md
  */
 
 declare(strict_types=1);
@@ -177,6 +177,7 @@ final class FlowRunServiceLastRunTest extends TestCase {
 	 * A queued, running or suspended run never touches the flow's last run.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-a-queued-run-does-not-overwrite-the-last-run
 	 */
 	public function testANonTerminalRunDoesNotOverwriteTheLastRun(): void {
 		$this->flowMapper->expects($this->never())->method('findByUuid');

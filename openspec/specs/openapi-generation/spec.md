@@ -497,6 +497,7 @@ mapper/service.
 - **WHEN** `GET /api/schemas/{id}/download` is called
 - **THEN** the response MUST return HTTP 200 with the schema's JSON document
 - **AND** an unknown id MUST return HTTP 404 with `{error: "Schema not found"}`
+- @e2e exclude an HTTP route with no screen of its own; asserted by phpunit:Controller\SchemasControllerTest::testDownloadReturnsSchema (200 with the schema as the body) and Controller\SchemasControllerTest::testDownloadReturns404WhenNotFound (404 with error "Schema not found")
 
 #### Scenario: Explore discovers undeclared properties
 - **GIVEN** a schema whose objects carry properties not present in the schema definition
@@ -679,6 +680,7 @@ no alias (standard protocol paths and already versioned paths).
 - **GIVEN** any page or capabilities request
 - **WHEN** the client reads `openregister.platform`
 - **THEN** it SHALL find `apiPath: "/api/v1"`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Capabilities\PlatformCapabilityTest::testTheVersionedApiPrefixIsPublished
 
 #### Scenario: an OpenRegister page calls no deprecated path
 

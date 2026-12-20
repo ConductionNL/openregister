@@ -68,6 +68,9 @@ final class AggregationDateBucketAgreementTest extends TestCase {
 		return (string)(new ReflectionMethod(AggregationRunner::class, $method))->invokeArgs($runner, $arguments);
 	}//end call()
 
+	/**
+	 * @spec openspec/specs/aggregation-api/spec.md#scenario-same-boundaries-on-every-dialect
+	 */
 	#[DataProvider('buckets')]
 	public function testThePhpPolyfillNamesTheBucket(string $gap, string $moment, string $bucket): void {
 		$timestamp = (int)strtotime($moment.' UTC');
@@ -75,6 +78,9 @@ final class AggregationDateBucketAgreementTest extends TestCase {
 		self::assertSame($bucket, self::call('truncateTimestamp', ['timestamp' => $timestamp, 'gap' => $gap]));
 	}//end testThePhpPolyfillNamesTheBucket()
 
+	/**
+	 * @spec openspec/specs/aggregation-api/spec.md#scenario-same-boundaries-on-every-dialect
+	 */
 	#[DataProvider('buckets')]
 	public function testSqliteNamesTheSameBucket(string $gap, string $moment, string $bucket): void {
 		$expression = self::call('sqliteBucketExpression', ['column' => '"stamp"', 'gap' => $gap]);

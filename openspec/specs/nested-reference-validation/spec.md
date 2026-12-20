@@ -22,6 +22,7 @@ top-level scalar `$ref` property and an array item that is itself a `$ref` strin
 - **WHEN** an object is directly written with `candidates: [{"person": "<valid-person-uuid>", ...}]`
 - **THEN** the write MUST succeed
 - **AND** MUST NOT raise `"Unresolved reference: schema:///Person#"`
+- @e2e exclude covered by tests/Unit/Service/Object/NestedReferenceValidationScenarioTest.php::testAValidNestedPersonUuidIsAccepted (phpunit, real Opis validator)
 
 #### Scenario: The same nested shape continues to work for a second-level array (regression guard)
 - **GIVEN** the same schema `voordracht`, with `candidates` containing two items each with a
@@ -30,9 +31,11 @@ top-level scalar `$ref` property and an array item that is itself a `$ref` strin
 - **THEN** both nested `person` references MUST validate independently
 - **AND** an invalid (non-UUID, non-existent) value on either MUST be rejected without affecting
   validation of the other
+- @e2e exclude covered by tests/Unit/Service/Object/NestedReferenceValidationScenarioTest.php::testTwoNestedReferencesValidateIndependently (phpunit, real Opis validator)
 
 #### Scenario: Existing single-level $ref support is unaffected
 - **GIVEN** a schema with a top-level scalar `$ref` property, and a separate schema with an array
   property whose items are themselves `$ref` strings (not objects)
 - **WHEN** either is validated
 - **THEN** both MUST continue to validate exactly as before this change
+- @e2e exclude covered by tests/Unit/Service/Object/NestedReferenceValidationScenarioTest.php::testSingleLevelReferencesAreUnaffected (phpunit, real Opis validator)

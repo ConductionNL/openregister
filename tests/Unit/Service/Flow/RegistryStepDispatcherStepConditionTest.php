@@ -95,6 +95,13 @@ class RegistryStepDispatcherStepConditionTest extends TestCase {
 		];
 	}//end gated()
 
+	/**
+	 * Skip mode runs the node on matching items only, passes the rest through, and reports the accounting.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-skip-mode-runs-the-node-on-the-matching-items-only
+	 */
 	public function testSkipRunsTheNodeOnMatchesAndPassesTheRestThroughUnchanged(): void {
 		$report = new FlowStepReport();
 		$out = $this->dispatch($this->gated('skip'), $this->items(), [FlowStepReport::CONTEXT_KEY => $report]);
@@ -123,6 +130,13 @@ class RegistryStepDispatcherStepConditionTest extends TestCase {
 		$this->assertSame('4 in, 4 out, 2 unactioned', $detail['lines'][0]['message']);
 	}//end testSkipRunsTheNodeOnMatchesAndPassesTheRestThroughUnchanged()
 
+	/**
+	 * Drop mode removes the items the condition does not hold for and reports the accounting.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-drop-mode-removes-the-other-items-inline
+	 */
 	public function testDropRemovesTheItemsTheConditionDoesNotHoldFor(): void {
 		$report = new FlowStepReport();
 		$out = $this->dispatch($this->gated('drop'), $this->items(), [FlowStepReport::CONTEXT_KEY => $report]);

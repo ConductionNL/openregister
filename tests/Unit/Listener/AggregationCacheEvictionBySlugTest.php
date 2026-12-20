@@ -38,6 +38,11 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use OCA\OpenRegister\Event\ObjectTransitionedEvent;
+use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
+use OCA\OpenRegister\Service\Lifecycle\TransitionMove;
+use OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout;
+use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Listener\AggregationCacheInvalidationListener;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationCache;
@@ -155,6 +160,52 @@ class AggregationCacheEvictionBySlugTest extends TestCase {
 
 		$this->assertNull($this->cache->get(slot: new AggregationSlot(registerSlug: 'pipelinq', schemaSlug: 'leadProduct', name: 'lineItems', filter: $filter)));
 	}//end testAWriteEvictsTheEntryTheRunnerCachedBySlug()
+
+	/**
+	 * The ad-hoc query the scenarios cache: a plain count, as the runner builds it.
+	 *
+	 * @return AggregationQuery The query.
+	 */
+	private function adhocQuery(): AggregationQuery {
+		return AggregationQuery::create(
+			metric: 'count',
+			layout: new AggregationLayout(
+				dateBucket: ['field' => 'created', 'start' => '2026-05-01T00:00:00Z', 'end' => '2026-05-22T00:00:00Z', 'gap' => 'day']
+			)
+		);
+	}//end adhocQuery()
+
+	/**
+	 * @spec openspec/specs/aggregation-api/spec.md#scenario-inserting-a-row-evicts-the-ad-hoc-cache-for-the-schema
+	 */
+	public function testInsertingARowEvictsTheAdhocCacheForTheSchema(): void {
+		$envelope = ['groups' => [['key' => '2026-05-01T00:00:00Z', 'value' => 3]], 'backend' => 'postgres', 'cached' => false];
+		$this->cache->setAdhoc('pipelinq', 'leadProduct', $this->adhocQuery(), $envelope);
+		$this->assertSame($envelope, $this->cache->getAdhoc('pipelinq', 'leadProduct', $this->adhocQuery()));
+
+		(new AggregationCacheInvalidationListener($this->cache, $this->container()))
+			->handle(new ObjectCreatedEvent($this->leadProduct()));
+
+		$this->assertNull($this->cache->getAdhoc('pipelinq', 'leadProduct', $this->adhocQuery()));
+	}//end testInsertingARowEvictsTheAdhocCacheForTheSchema()
+
+	/**
+	 * @spec openspec/specs/aggregation-api/spec.md#scenario-transitioning-an-object-evicts-the-ad-hoc-cache
+	 */
+	public function testTransitioningAnObjectEvictsTheAdhocCache(): void {
+		$envelope = ['value' => 9, 'backend' => 'postgres', 'cached' => false];
+		$this->cache->setAdhoc('pipelinq', 'leadProduct', $this->adhocQuery(), $envelope);
+
+		$object = $this->leadProduct();
+		$event  = new ObjectTransitionedEvent(
+			object: $object,
+			move: new TransitionMove(action: 'close', from: 'open', to: 'closed'),
+			scope: new RegisterSchemaRef(register: 'pipelinq', schema: 'leadProduct')
+		);
+		(new AggregationCacheInvalidationListener($this->cache, $this->container()))->handle($event);
+
+		$this->assertNull($this->cache->getAdhoc('pipelinq', 'leadProduct', $this->adhocQuery()));
+	}//end testTransitioningAnObjectEvictsTheAdhocCache()
 
 	public function testAnUpdateEvictsToo(): void {
 		$filter = ['metric' => 'count'];

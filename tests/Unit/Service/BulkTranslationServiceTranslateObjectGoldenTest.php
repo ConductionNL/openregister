@@ -130,6 +130,10 @@ class BulkTranslationServiceTranslateObjectGoldenTest extends TestCase {
 		];
 	}
 
+	/**
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-translate-only-empty-target-slots
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-no-op-and-skip-conditions
+	 */
 	#[DataProvider('scenarios')]
 	public function testTranslateObjectGolden(array $s): void {
 		$object = new ObjectEntity();

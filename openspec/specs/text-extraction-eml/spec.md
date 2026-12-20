@@ -199,6 +199,7 @@ When a header value uses RFC 2047 encoded-word form (`=?utf-8?B?<base64>?=` or `
 - **THEN** the extracted-text is null (or the existing failure marker)
 - **AND** an error is logged with details
 - **AND** no exception propagates to the caller
+- @e2e exclude covered by tests/Unit/Files/Service/TextExtractionServiceTest.php::testExtractEmlReturnsNullAndLogsOnParseException (phpunit)
 
 #### Scenario: Catastrophically broken EML throws from parseEmlStructured
 

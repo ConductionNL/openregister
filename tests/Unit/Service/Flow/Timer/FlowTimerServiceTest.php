@@ -404,6 +404,23 @@ class FlowTimerServiceTest extends TestCase {
 	}//end testArmRollsTheDeadlineOffASundayAndSaysWhy()
 
 	/**
+	 * A term ending Saturday 3 October 2026 rolls to Monday; its description says the Saturday and why.
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#scenario-the-handler-reads-why-the-term-moved
+	 * @e2e flow-business-timers::the-handler-reads-why-the-term-moved
+	 *
+	 * @return void
+	 */
+	public function testTheHandlerReadsWhyASaturdayTermMoved(): void {
+		$timer = $this->service->arm(config: $this->config(['sla' => ['value' => 32, 'unit' => 'calendarDays', 'rollToWorkingDay' => 'next']]), act: FlowTimerAct::of(actor: 'alice', now: $this->at('2026-09-01 09:00')));
+
+		self::assertSame('2026-10-05 Monday', $timer->getFireAt()->setTimezone($this->tz)->format('Y-m-d l'));
+		$described = $this->service->describe(timer: $timer, now: $this->at('2026-09-02 09:00'));
+		self::assertStringStartsWith('2026-10-03', (string)$described['unrolledAt']);
+		self::assertSame('weekend', $described['rolledBy']);
+	}//end testTheHandlerReadsWhyASaturdayTermMoved()
+
+	/**
 	 * The control, and the one that keeps the default off: the same term with
 	 * no roll asked for still ends on the Sunday.
 	 *
@@ -417,6 +434,63 @@ class FlowTimerServiceTest extends TestCase {
 		self::assertNull($timer->getRolledBy());
 		self::assertSame('none', $timer->getRollToWorkingDay());
 	}//end testArmWithoutARollKeepsTheSunday()
+
+	/**
+	 * 42 calendar days from Monday 15 February 2027 is Tweede Paasdag (29 March); with the roll the term ends on Tuesday at the anchor's time.
+	 *
+	 * The term also crosses the switch to summer time (28 March), so 09:00 local stays 09:00.
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#scenario-a-six-week-term-ending-on-easter-monday-ends-on-tuesday
+	 * @e2e flow-business-timers::a-six-week-term-ending-on-easter-monday-ends-on-tuesday
+	 *
+	 * @return void
+	 */
+	public function testASixWeekTermEndingOnEasterMondayEndsOnTuesday(): void {
+		$timer = $this->service->arm(
+			config: $this->config(['sla' => ['value' => 42, 'unit' => 'calendarDays', 'rollToWorkingDay' => 'next'], 'anchorEventAt' => $this->at('2027-02-15 09:00')]),
+			act: FlowTimerAct::of(actor: 'alice', now: $this->at('2027-02-15 09:00'))
+		);
+
+		self::assertSame('2027-03-30 09:00 Tuesday', $timer->getFireAt()->setTimezone($this->tz)->format('Y-m-d H:i l'));
+		self::assertSame('2027-03-29', $timer->getUnrolledAt()->setTimezone($this->tz)->format('Y-m-d'));
+		$this->assertInvariants($timer);
+	}//end testASixWeekTermEndingOnEasterMondayEndsOnTuesday()
+
+	/**
+	 * The same six-week term without the roll keeps Tweede Paasdag.
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#scenario-a-term-without-the-option-keeps-its-sunday
+	 * @e2e flow-business-timers::a-term-without-the-option-keeps-its-sunday
+	 *
+	 * @return void
+	 */
+	public function testTheSameTermWithoutTheRollKeepsEasterMonday(): void {
+		$timer = $this->service->arm(
+			config: $this->config(['sla' => ['value' => 42, 'unit' => 'calendarDays'], 'anchorEventAt' => $this->at('2027-02-15 09:00')]),
+			act: FlowTimerAct::of(actor: 'alice', now: $this->at('2027-02-15 09:00'))
+		);
+
+		self::assertSame('2027-03-29 09:00 Monday', $timer->getFireAt()->setTimezone($this->tz)->format('Y-m-d H:i l'));
+		self::assertNull($timer->getUnrolledAt());
+	}//end testTheSameTermWithoutTheRollKeepsEasterMonday()
+
+	/**
+	 * One business day from Friday 12 March 2027 at 23:30 in Amsterdam (22:30Z) ends Monday 23:30, not Sunday.
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#scenario-a-late-evening-anchor-counts-from-the-right-date
+	 * @e2e flow-business-timers::a-late-evening-anchor-counts-from-the-right-date
+	 *
+	 * @return void
+	 */
+	public function testALateEveningAnchorCountsFromTheLocalDate(): void {
+		$anchor = new DateTimeImmutable('2027-03-12T23:30:00+01:00');
+		$timer  = $this->service->arm(
+			config: $this->config(['sla' => ['value' => 1, 'unit' => 'businessDays'], 'anchorEventAt' => $anchor, 'ladder' => null]),
+			act: FlowTimerAct::of(actor: 'alice', now: $anchor)
+		);
+
+		self::assertSame('2027-03-15T23:30:00+01:00 Monday', $timer->getFireAt()->setTimezone($this->tz)->format('Y-m-d\TH:i:sP l'));
+	}//end testALateEveningAnchorCountsFromTheLocalDate()
 
 	public function testArmStoresTheAnchorAndProjectsOntoTheTask(): void {
 		$this->task();
@@ -477,6 +551,10 @@ class FlowTimerServiceTest extends TestCase {
 		self::assertSame([], $this->store->timers, 'no timer was created with a substituted calendar');
 	}//end testAnUnknownCalendarIsRefusedNotDowngraded()
 
+	/**
+	 * @spec openspec/specs/flow-business-timers/spec.md#scenario-a-service-standard-cannot-enforce
+	 * @e2e flow-business-timers::a-service-standard-cannot-enforce
+	 */
 	public function testOnlyAWettelijkExpiryTimerMayEnforce(): void {
 		$this->task();
 		try {
@@ -566,6 +644,8 @@ class FlowTimerServiceTest extends TestCase {
 		self::assertStringContainsString('Hersteltermijn', $history[1]->getReason());
 		self::assertSame($start->modify('+19 days')->getTimestamp(), $history[1]->getCreated()->getTimestamp());
 		self::assertSame('Aanvulling ontvangen', $history[2]->getReason());
+		self::assertSame('bob', $history[2]->getActor());
+		self::assertSame($start->modify('+25 days')->getTimestamp(), $history[2]->getCreated()->getTimestamp());
 	}//end testAHersteltermijnPauseReturnsTheRemainderIntact()
 
 	public function testABusinessDayTermSuspendedOverAWeekendKeepsItsBusinessDays(): void {
@@ -678,6 +758,36 @@ class FlowTimerServiceTest extends TestCase {
 	}//end testAnExtensionRecordsItsActorReasonAndBasisAndRefusesANonPositiveAmountFirst()
 
 	/**
+	 * A rolling timer due Tuesday 25 April 2028, extended by two calendar days onto Koningsdag (Thursday 27 April), rolls to Friday 28 April.
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#scenario-an-extension-that-lands-on-koningsdag-rolls
+	 * @e2e flow-business-timers::an-extension-that-lands-on-koningsdag-rolls
+	 *
+	 * @return void
+	 */
+	public function testAnExtensionThatLandsOnKoningsdagRolls(): void {
+		$this->task();
+		$start = $this->at('2028-02-29 09:00');
+		$timer = $this->service->arm(
+			config: $this->config(['sla' => ['value' => 56, 'unit' => 'calendarDays', 'rollToWorkingDay' => 'next'], 'anchorEventAt' => $start]),
+			act: FlowTimerAct::of(actor: 'alice', now: $start)
+		);
+		self::assertSame('2028-04-25 09:00 Tuesday', $timer->getFireAt()->setTimezone($this->tz)->format('Y-m-d H:i l'));
+		$uuid = (string)$timer->getUuid();
+
+		$extended = $this->service->extend(
+			request: new TimerExtensionRequest(uuid: $uuid, amount: 2, unit: 'calendarDays', rationale: 'Verdaging'),
+			act: new FlowTimerAct(actor: 'carol', now: $start->modify('+1 day'))
+		);
+
+		self::assertSame('2028-04-28 09:00 Friday', $extended->getFireAt()->setTimezone($this->tz)->format('Y-m-d H:i l'));
+		$event = $this->service->history(uuid: $uuid)[1];
+		self::assertSame(FlowTimerEvent::TYPE_EXTENDED, $event->getType());
+		self::assertSame('2028-04-27', $event->getUnrolledAt()->setTimezone($this->tz)->format('Y-m-d'));
+		$this->assertInvariants($extended);
+	}//end testAnExtensionThatLandsOnKoningsdagRolls()
+
+	/**
 	 * @spec openspec/specs/flow-business-timers/spec.md#extending-after-expiry-is-refused
 	 *
 	 * @return void
@@ -786,6 +896,36 @@ class FlowTimerServiceTest extends TestCase {
 		$this->taskService->expects(self::never())->method('applyTimerOutcome');
 		self::assertCount(4, array_filter($this->store->events, static fn (FlowTimerEvent $e): bool => $e->getType() === FlowTimerEvent::TYPE_CANCELLED || $e->getType() === FlowTimerEvent::TYPE_ARMED));
 	}//end testCompletingTheWorkCancelsBothTimersAndRaisesNothing()
+
+	/**
+	 * A `wettelijk` expiry that fired as breached keeps its breach when the
+	 * task is completed afterwards: completion cancels only what is still armed.
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#scenario-a-statutory-breach-outlives-completion
+	 *
+	 * @return void
+	 */
+	public function testAStatutoryBreachOutlivesCompletion(): void {
+		$this->task();
+		$start = $this->at('2026-09-01 09:00');
+		$timer = $this->service->arm(config: $this->config(['purpose' => 'expiry', 'legalEffect' => 'wettelijk', 'onExpiry' => 'skip', 'ladder' => null]), act: FlowTimerAct::of(actor: null, now: $start));
+		$uuid = (string)$timer->getUuid();
+		$this->taskService->method('applyTimerOutcome')->willReturnCallback(fn (string $taskUuid): Task => $this->store->tasks[$taskUuid]);
+
+		self::assertTrue($this->service->fireExpiry(timer: $this->store->timers[$uuid], now: $start->modify('+57 days')));
+		self::assertTrue($this->store->timers[$uuid]->getBreached());
+
+		$cancelled = $this->service->cancelForSubject(subject: new TimerSubjectRef(type: 'task', uuid: 'task-1'), change: new TimerChange(reason: "Task 'task-1' reached terminal state 'completed'.", actor: 'task:task-1', now: $start->modify('+60 days')));
+
+		self::assertSame(0, $cancelled, 'a fired timer is not cancelled by completion');
+		$row = $this->store->timers[$uuid];
+		self::assertSame(FlowTimer::STATE_FIRED, $row->getState());
+		self::assertTrue($row->getBreached(), 'the breach record remains');
+		self::assertNull($row->getCancelledAt());
+		$types = array_map(static fn (FlowTimerEvent $e): string => (string)$e->getType(), $this->service->history(uuid: $uuid));
+		self::assertContains(FlowTimerEvent::TYPE_BREACHED, $types);
+		self::assertNotContains(FlowTimerEvent::TYPE_CANCELLED, $types);
+	}//end testAStatutoryBreachOutlivesCompletion()
 
 	public function testARunTerminalityCancelsSubjectAndProvenanceTimers(): void {
 		$this->task();

@@ -583,6 +583,8 @@ class RetentionServiceTest extends TestCase {
 
 	/**
 	 * Test releasing a legal hold preserves history.
+	 *
+	 * @spec openspec/specs/retention-management/spec.md#scenario-release-legal-hold
 	 */
 	public function testReleaseLegalHold(): void {
 		$object = new ObjectEntity();

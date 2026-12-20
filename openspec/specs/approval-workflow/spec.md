@@ -173,6 +173,7 @@ A sequence with no recorded requester SHALL NOT be refused on these grounds.
 - **WHEN** `alice` attempts to complete the enabled task with an approving outcome
 - **THEN** the decision MUST be refused with a reason naming separation of duties, not authorization
 - **AND** the task MUST remain non-terminal
+- @e2e exclude no screen of its own; asserted by phpunit:Service\Task\TaskSequenceDecisionGuardTest::testTheRequesterMayNotDecideTheirOwnSequence
 
 #### Scenario: A delegate cannot decide on the requester's behalf
 @e2e exclude an authorisation rule (a decision with on_behalf_of resolving to the requester is refused on separation-of-duties grounds); no screen exists yet for acting on another user's behalf

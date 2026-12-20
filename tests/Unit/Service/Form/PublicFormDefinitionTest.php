@@ -206,6 +206,8 @@ class PublicFormDefinitionTest extends TestCase {
 	 * A form that declares another access, or is not published, or writes nowhere, is not shown.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-an-outsider-fills-in-a-published-form-and-a-record-is-created
 	 */
 	public function testAFormThatNeedsAnAccountStaysClosed(): void {
 		$destination = ['register' => 'r', 'schema' => 's'];

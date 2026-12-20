@@ -181,6 +181,9 @@ class SchemaDraftTest extends TestCase {
 		];
 	}//end edit()
 
+	/**
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-req-sdraft-001-a-schema-edit-can-be-held-as-a-draft-until-it-is-published
+	 */
 	public function testADraftDoesNotRefuseLiveRecords(): void {
 		$this->params = array_merge($this->edit(), ['draft' => 'true']);
 		$this->changelogMapper->expects($this->never())->method('createFromArray');
@@ -195,6 +198,13 @@ class SchemaDraftTest extends TestCase {
 		$this->assertSame(['name', 'email'], $response->getData()->jsonSerialize()['draft']['required']);
 	}//end testADraftDoesNotRefuseLiveRecords()
 
+	/**
+	 * Publishing the draft bumps the version, writes one changelog entry and the new rule refuses a record.
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md#scenario-publishing-applies-the-draft
+	 *
+	 * @return void
+	 */
 	public function testPublishingAppliesTheDraftOnceWithOneChangelogEntry(): void {
 		$this->params = array_merge($this->edit(), ['draft' => 'true']);
 		$this->controller->update(id: 7);

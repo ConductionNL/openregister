@@ -330,6 +330,27 @@ class CasePlanServiceTest extends TestCase {
 	}//end testCreationRefusesBeforeWriting()
 
 	/**
+	 * A process task whose key binds no flow refuses the plan's creation,
+	 * naming the item, and nothing is written.
+	 *
+	 * @return void
+	 * @spec openspec/specs/flow-cases/spec.md#scenario-a-process-task-without-a-flow-is-refused
+	 */
+	public function testAProcessTaskWithoutAFlowIsRefusedAtCreation(): void {
+		$bad = CasePlanDefinitionTest::permitDefinition();
+		$bad['items'][] = ['key' => 'advies', 'type' => CaseItem::TYPE_PROCESS_TASK, 'name' => 'Advies'];
+		try {
+			$this->service()->createPlan(creation: new CasePlanCreation(anchor: new CaseAnchor(objectUuid: CaseFixtures::OBJECT, registerId: 1, schemaId: 1), definition: $bad, actor: 'alice'));
+			$this->fail('a process task without a flow must be refused');
+		} catch (CaseValidationException $refusal) {
+			$this->assertStringContainsString("'advies' is a process task and names no flow", $refusal->getMessage());
+		}
+
+		$this->assertSame([], $this->items->rows, 'No plan item was created.');
+		$this->assertSame([], $this->audits->entries);
+	}//end testAProcessTaskWithoutAFlowIsRefusedAtCreation()
+
+	/**
 	 * Enable: a non-member is denied with the denial audited and nothing
 	 * else written; an unresolvable role denies; a member enables, the item
 	 * starts, and the enableable query reflects it.

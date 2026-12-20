@@ -1732,6 +1732,14 @@ class ReferentialIntegrityServiceTest extends TestCase {
 	// applyDeletionActions — audit trail logging for each action
 	// =========================================================================
 
+	/**
+	 * A SET_NULL dependent gets one audit row naming the property, the old and new value and the trigger.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-set_null-on-single-property
+	 * @e2e deletion-audit-trail::set-null-on-single-property
+	 *
+	 * @return void
+	 */
 	public function testApplyDeletionActionsLogsSetNullAuditTrail(): void {
 		$object = $this->createObjectEntity('dep-uuid', '1', '1', ['parentRef' => 'source-uuid']);
 		$register = $this->createRegister(1);
@@ -1748,8 +1756,15 @@ class ReferentialIntegrityServiceTest extends TestCase {
 		$this->auditTrailMapper->expects($this->once())
 			->method('insert')
 			->with($this->callback(function (AuditTrail $trail) {
+				$changed = $trail->getChanged();
 				return $trail->getAction() === 'referential_integrity.set_null'
-					&& $trail->getObjectUuid() === 'dep-uuid';
+					&& $trail->getObjectUuid() === 'dep-uuid'
+					&& ($changed['property'] ?? null) === 'parentRef'
+					&& ($changed['previousValue'] ?? null) === 'source-uuid'
+					&& array_key_exists('newValue', $changed) === true
+					&& $changed['newValue'] === null
+					&& ($changed['triggerObject'] ?? null) === 'source-uuid'
+					&& ($changed['triggerSchema'] ?? null) === 'test-slug';
 			}));
 
 		$analysis = new DeletionAnalysis(

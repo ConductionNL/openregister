@@ -40,6 +40,7 @@ The system SHALL provide a step node type `openregister.decision-table`. For eac
 - **THEN** the step MUST fail with the evaluator's typed error
 - **AND** the step MUST NOT evaluate the table as if the input were a
   wildcard
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Flow\Nodes\DecisionTableNodeTest::testMissingInputFailsLoudlyEvenWithDefaults
 
 ### Requirement: The step is deterministic and never suspends
 
@@ -57,6 +58,7 @@ user task and belongs to that node type and its consumers.
 - **GIVEN** any valid decision-table step and any item its table accepts
 - **WHEN** the step fires twice over an identical item
 - **THEN** both firings MUST produce identical records
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/DecisionTableNodeTest.php::testTheSameItemDecidesTheSameWayTwice (phpunit)
 
 ### Requirement: The table travels inline and is pinned with the flow
 
@@ -89,6 +91,7 @@ The node's configuration validation SHALL refuse at save or import, naming the o
 - **WHEN** the flow is saved or imported
 - **THEN** the save MUST be refused with a message naming the rule and the
   column
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\Nodes\DecisionTableNodeTest::testMalformedCellIsRefusedAtSave
 
 #### Scenario: An unimplemented hit policy is refused by name
 
@@ -96,6 +99,7 @@ The node's configuration validation SHALL refuse at save or import, naming the o
 - **WHEN** the flow is saved or imported
 - **THEN** the save MUST be refused with a message naming `OUTPUT ORDER`
   as not implemented
+- @e2e exclude covered by tests/Unit/Service/Dmn/DecisionTableValidatorTest.php::testUnimplementedHitPolicyIsRefusedByName (phpunit)
 
 #### Scenario: A mapping over an undeclared name is refused
 
@@ -104,6 +108,7 @@ The node's configuration validation SHALL refuse at save or import, naming the o
 - **WHEN** the flow is saved
 - **THEN** the save MUST be refused: configuration the step ignores looks
   like behaviour and is not
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Flow\Nodes\DecisionTableNodeTest::testMappingOverUndeclaredNameIsRefused
 
 ### Requirement: Hit policies are the shared evaluator's five, unchanged
 
@@ -127,6 +132,7 @@ declaration order breaking ties, and COLLECT returning one list per output.
 - **GIVEN** a UNIQUE table where two rules match an item
 - **WHEN** the step fires
 - **THEN** the step MUST fail with the evaluator's `hit_policy_violation`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\Nodes\DecisionTableNodeTest::testUniqueViolationFailsTheStep
 
 ### Requirement: No-match takes the author's explicit default or fails loudly
 
@@ -144,6 +150,7 @@ a value for every declared output. It SHALL also be refused on a COLLECT table.
   `defaultOutputs`
 - **WHEN** the step fires
 - **THEN** the step MUST fail with `no_rule_matched`
+- @e2e exclude no screen of its own; asserted by phpunit:Service\Flow\Nodes\DecisionTableNodeTest::testNoMatchWithoutDefaultsFailsLoudly
 
 #### Scenario: No match with a complete default row decides the default
 
@@ -152,6 +159,7 @@ a value for every declared output. It SHALL also be refused on a COLLECT table.
 - **THEN** the item MUST carry the default values
 - **AND** the evaluation record under `resultKey`, when configured, MUST
   say `defaulted: true` with no matched rule ids
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\Nodes\DecisionTableNodeTest::testNoMatchWithDefaultsDecidesTheDefault
 
 ### Requirement: The node describes its own form and writes an optional evaluation record
 

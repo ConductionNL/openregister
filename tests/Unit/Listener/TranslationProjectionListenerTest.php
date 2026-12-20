@@ -10,7 +10,10 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
+use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
+use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
+use OCA\OpenRegister\Service\Lifecycle\TransitionMove;
 use OCA\OpenRegister\Listener\TranslationProjectionListener;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
@@ -90,6 +93,9 @@ class TranslationProjectionListenerTest extends TestCase {
 		$this->makeListener()->handle(new ObjectUpdatedEvent($object, $object));
 	}
 
+	/**
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-purge-on-deletion
+	 */
 	public function testDeleteEventPurgesInline(): void {
 		$object = $this->fixtureObject();
 
@@ -162,6 +168,74 @@ class TranslationProjectionListenerTest extends TestCase {
 		$this->makeListener()->handle(new ObjectCreatedEvent($object));
 	}
 
+	/**
+	 * On the inline path (deferral switched off) a created object is projected
+	 * as it was stored; with deferral on TranslationProjectionJob makes the
+	 * same project() call.
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-project-on-object-creation
+	 *
+	 * @return void
+	 */
+	public function testACreatedObjectIsProjected(): void {
+		$object = $this->fixtureObject();
+		$this->deferral->method('isDeferralEnabled')->willReturn(false);
+
+		$this->projection->expects($this->once())->method('project')->with($this->identicalTo($object));
+		$this->projection->expects($this->never())->method('purge');
+
+		$this->makeListener()->handle(new ObjectCreatedEvent($object));
+	}
+
+	/**
+	 * An update projects the new state, never the old one.
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-re-project-on-update-using-the-new-object-state
+	 *
+	 * @return void
+	 */
+	public function testAnUpdateProjectsTheNewStateNotTheOld(): void {
+		$old = $this->fixtureObject();
+		$new = $this->fixtureObject();
+		$new->setVersion('1.0.1');
+		$this->deferral->method('isDeferralEnabled')->willReturn(false);
+
+		$this->projection->expects($this->once())->method('project')->with($this->identicalTo($new));
+		$this->projection->expects($this->never())->method('purge');
+
+		$this->makeListener()->handle(new ObjectUpdatedEvent($new, $old));
+	}
+
+	/**
+	 * A lifecycle transition re-projects the transitioned object.
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-re-project-on-transition
+	 *
+	 * @return void
+	 */
+	public function testATransitionReProjectsTheObject(): void {
+		$object = $this->fixtureObject();
+		$this->deferral->method('isDeferralEnabled')->willReturn(false);
+
+		$this->projection->expects($this->once())->method('project')->with($this->identicalTo($object));
+		$this->projection->expects($this->never())->method('purge');
+
+		$this->makeListener()->handle(
+			new ObjectTransitionedEvent(
+				object: $object,
+				move: new TransitionMove(action: 'close', from: 'open', to: 'closed'),
+				scope: new RegisterSchemaRef(register: 'test-register', schema: 'test-schema')
+			)
+		);
+	}
+
+	/**
+	 * An event that carries no ObjectEntity neither projects nor purges.
+	 *
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-non-objectentity-payload-is-ignored
+	 *
+	 * @return void
+	 */
 	public function testAnotherEventNeitherProjectsNorPurges(): void {
 		$this->projection->expects($this->never())->method('project');
 		$this->projection->expects($this->never())->method('purge');

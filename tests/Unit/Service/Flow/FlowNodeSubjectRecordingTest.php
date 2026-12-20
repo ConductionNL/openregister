@@ -277,6 +277,8 @@ final class FlowNodeSubjectRecordingTest extends TestCase {
 	 * Only the DECLARED set stays empty, which is the whole distinction.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-run-subjects/spec.md#scenario-a-write-with-no-role-changes-nothing
 	 */
 	public function testAWriteWithNoRoleRecordsNothing(): void {
 		$this->objects->expects($this->once())->method('saveObject')

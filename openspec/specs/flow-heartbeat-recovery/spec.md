@@ -31,11 +31,13 @@ already cleared every node that returned.
 - **THEN** the sibling node's resume slot MUST still hold its task's uuid
 - **AND** the sibling's next wake MUST re-park on that same task, never
   create a second one
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowHeartbeatRecoveryTest::testAnInRequestAdvanceKeepsTheSiblingNodesParkedSlot
 
 #### Scenario: A terminal run stores no slots
 
 - **GIVEN** a run whose walk ends in a terminal status
 - **THEN** no resume slots are persisted on the run
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowResumeStateTest::testATerminalRunDropsItsSlots
 
 ### Requirement: A heartbeat wake re-reads the awaited task and applies a terminal outcome
 
@@ -65,6 +67,7 @@ terminal, which the re-read observes within one heartbeat period.
 - **THEN** the run MUST advance with the task's outcome on its items,
   attributed to the task's completer
 - **AND** no new task is created
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowHeartbeatRecoveryTest::testTheHeartbeatRecoversACompletionWhoseSignalWasRefused
 
 #### Scenario: A still-open task re-suspends unchanged
 
@@ -72,6 +75,7 @@ terminal, which the re-read observes within one heartbeat period.
 - **WHEN** the heartbeat fires
 - **THEN** the run suspends again on the same task, with the node's slot
   (task uuid, askedAt) unchanged
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowHeartbeatRecoveryTest::testAHeartbeatWakeWithTheTasksStillOpenParksAgainOnTheSameTasks
 
 #### Scenario: Only the addressed node's slot recovers
 
@@ -81,6 +85,7 @@ terminal, which the re-read observes within one heartbeat period.
 - **THEN** the node whose task ended applies its outcome and advances its
   branch
 - **AND** the sibling re-suspends with its own slot intact
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowHeartbeatRecoveryTest::testOnlyTheNodeWhoseTaskEndedRecovers
 
 ### Requirement: A heartbeat-recovered delivery is recorded on the task's audit
 
@@ -104,9 +109,11 @@ be recorded as a recovery.
 - **WHEN** the heartbeat applies the outcome
 - **THEN** the task's audit trail holds a `heartbeat-recovered` entry naming
   that performer as actor
+- @e2e exclude no screen of its own; asserted by phpunit:Service\Flow\FlowTaskBridgeTest::testAHeartbeatRecoveryIsAuditedToTheTasksCompleter
 
 #### Scenario: A signal-delivered completion records no recovery
 
 - **GIVEN** a suspended run woken by its task's completion signal
 - **WHEN** the node applies the outcome
 - **THEN** no `heartbeat-recovered` entry is written
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/UserTaskNodeTest.php::testASignalDeliveredCompletionRecordsNoHeartbeatRecovery (phpunit)

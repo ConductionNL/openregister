@@ -57,6 +57,8 @@ class OutputModeCoverageTest extends TestCase {
 	 * formats resolve to a mode with a reader.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#scenario-a-new-output-mode-cannot-pass-by-omission
 	 */
 	public function testEveryOutputModeHasAVerifierEntry(): void {
 		self::assertSame([], RedactionOutputMode::unverified(), 'output modes without a verifier entry');
@@ -85,6 +87,8 @@ class OutputModeCoverageTest extends TestCase {
 	 * An unknown mode has no reader, and a file name resolves by extension.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#scenario-a-new-output-mode-cannot-pass-by-omission
 	 */
 	public function testAnUndeclaredModeHasNoReader(): void {
 		self::assertNull(RedactionOutputMode::readerFor(mode: 'image'));

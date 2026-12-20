@@ -21,10 +21,12 @@ and that difference is invisible until it matters.
 #### Scenario: A flow looks up by an id from the call
 - **WHEN** a webhook is called with an object id in the path and the flow reads it from the bound request
 - **THEN** the flow resolves that object, and the same flow run manually with the same context resolves the same object.
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowWebhookRequestTest::testAnIdInThePathIsReadableFromTheBoundRequest and phpunit:Service\Flow\FlowWebhookRequestTest::testAManualRunWithTheSameContextReadsTheSameId
 
 #### Scenario: A body is available decoded
 - **WHEN** a webhook receives a JSON body
 - **THEN** the flow sees the decoded structure, not a raw string requiring a parse step.
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowWebhookRequestTest::testTheBodyIsBoundDecoded
 
 ### Requirement: A webhook trigger authenticates its caller
 
@@ -45,6 +47,7 @@ never as the default for a misconfigured trigger.
 #### Scenario: A misconfigured trigger rejects rather than opens
 - **WHEN** a webhook declares a shared secret but no secret is configured
 - **THEN** the call is rejected, and the trigger does NOT behave as if authentication were `none`.
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\FlowWebhookControllerTest::testASharedSecretTriggerWithoutAStoredSecretRejectsRatherThanOpens
 
 #### Scenario: Open access is explicit
 - **WHEN** a webhook trigger is created without choosing an authentication method
@@ -67,6 +70,7 @@ rather than returning an empty body at call time.
 #### Scenario: A response-declaring flow cannot be asynchronous
 - **WHEN** a flow declaring a response is saved with an asynchronous execution mode
 - **THEN** the save is refused with a message naming the conflict, rather than accepted and silently answering empty.
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowWebhookResponseTest::testAnAsynchronousFlowDeclaringAResponseIsRefusedNamingTheConflict
 
 #### Scenario: A failing flow answers honestly
 - **WHEN** a webhook flow fails mid-walk

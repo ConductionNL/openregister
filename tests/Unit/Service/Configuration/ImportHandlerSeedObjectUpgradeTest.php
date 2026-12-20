@@ -242,6 +242,8 @@ class ImportHandlerSeedObjectUpgradeTest extends TestCase {
 	 * it while that flow is missing. The retry after the rest of the list lands
 	 * it, as an UPDATE of the stored row, carrying the shipped version.
 	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-a-seed-listed-before-the-row-it-depends-on
+	 *
 	 * @return void
 	 */
 	public function testAStoredSeedUpdatesToTheShippedVersionAfterItsFlowIsWritten(): void {
@@ -272,6 +274,8 @@ class ImportHandlerSeedObjectUpgradeTest extends TestCase {
 	 * The next run (a later repair step, the next upgrade) imports again instead
 	 * of fast-skipping on an unchanged hash.
 	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-a-listener-keeps-refusing
+	 *
 	 * @return void
 	 */
 	public function testAListenerRefusalWithholdsTheHashSoTheNextRunRetries(): void {
@@ -290,6 +294,8 @@ class ImportHandlerSeedObjectUpgradeTest extends TestCase {
 
 	/**
 	 * A failure the file itself causes does not make every repair re-import.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-the-file-itself-is-invalid
 	 *
 	 * @return void
 	 */
@@ -313,6 +319,8 @@ class ImportHandlerSeedObjectUpgradeTest extends TestCase {
 	 * compares against the version it last SHIPPED (1.4.7), so it does.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-stored-seed-object-follows-a-higher-shipped-version-e2e-exclude-backend-import-path-run-by-repair-steps-and-occ-no-ui-covered-by-phpunit
 	 */
 	public function testASeedEditedOnTheInstanceStillReceivesTheNextShippedVersion(): void {
 		$this->instanceHoldsCaseType(storedVersion: '1.4.8');
@@ -364,6 +372,8 @@ class ImportHandlerSeedObjectUpgradeTest extends TestCase {
 
 	/**
 	 * A stored seed at the shipped version is left alone: the instance's own data is not rewritten.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-a-seed-at-the-shipped-version-is-left-alone
 	 *
 	 * @return void
 	 */

@@ -129,6 +129,7 @@ class SettingsControllerGapTest extends TestCase {
 		$result = $this->controller->getVersionInfo();
 
 		$this->assertEquals(200, $result->getStatus());
+		$this->assertSame(['version' => '2.0.0'], $result->getData(), 'the answer is the service payload');
 	}
 
 	/**

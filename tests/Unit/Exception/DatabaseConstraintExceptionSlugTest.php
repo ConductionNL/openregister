@@ -108,6 +108,8 @@ class DatabaseConstraintExceptionSlugTest extends TestCase {
 	 * message unconditionally.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/silent-field-loss/spec.md#requirement-the-slug-collision-message-survives-the-index-rename-req-sl-002
 	 */
 	public function testAnUnrelatedUniqueIndexKeepsTheGenericMessage(): void {
 		$message = DatabaseConstraintException::fromDatabaseException(

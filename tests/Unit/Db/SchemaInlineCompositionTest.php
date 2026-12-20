@@ -134,6 +134,9 @@ class SchemaInlineCompositionTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('vehicles')]
+	/**
+	 * @spec openspec/specs/object-validation/spec.md#requirement-a-schemas-inline-composition-subschemas-are-enforced
+	 */
 	public function testAConditionalRequiredInAllOfIsEnforced(array $record, bool $accepted): void {
 		$schema = $this->asset(
 			composition: [
@@ -154,6 +157,8 @@ class SchemaInlineCompositionTest extends TestCase {
 	 * A discriminated union in oneOf is enforced: exactly one branch must hold.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/object-validation/spec.md#requirement-a-schemas-inline-composition-subschemas-are-enforced
 	 */
 	public function testADiscriminatedUnionInOneOfIsEnforced(): void {
 		$schema = $this->asset(

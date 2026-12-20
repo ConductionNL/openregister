@@ -212,6 +212,23 @@ class GitHubIssuesControllerCharacterisationTest extends TestCase {
 		$this->assertArrayHasKey('Retry-After', $response->getHeaders());
 	}
 
+	/**
+	 * A 403 with no quota left is a 429 to the client, with the error code and the reset moment as ISO-8601.
+	 *
+	 * @spec openspec/specs/github-issue-proxy/spec.md#scenario-github-rate-limits-the-proxy
+	 * @e2e github-issue-proxy::github-rate-limits-the-proxy
+	 */
+	public function testAn403WithNoQuotaLeftIsA429WithTheResetMoment(): void {
+		$this->params = ['repo' => 'ConductionNL/openregister'];
+		$this->github->method('listIssues')->willThrowException($this->githubError(403, ['X-RateLimit-Remaining' => '0', 'X-RateLimit-Reset' => '4102444800']));
+
+		$response = $this->controller()->index();
+
+		$this->assertSame(429, $response->getStatus());
+		$this->assertSame('github_rate_limited', $response->getData()['error']);
+		$this->assertSame('2100-01-01T00:00:00+00:00', $response->getData()['reset_at']);
+	}
+
 	public function testAn403WithNoRemainingQuotaIsARateLimitWithoutAResetHeader(): void {
 		$this->params = ['repo' => 'ConductionNL/openregister'];
 		$this->github->method('listIssues')->willThrowException($this->githubError(403, ['X-RateLimit-Remaining' => '0']));

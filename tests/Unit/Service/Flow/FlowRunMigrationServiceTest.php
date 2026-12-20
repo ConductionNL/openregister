@@ -206,6 +206,8 @@ final class FlowRunMigrationServiceTest extends TestCase {
 	/**
 	 * 🔴 A renamed node is mapped and the run continues on the target.
 	 *
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#scenario-a-renamed-node-is-mapped-and-the-run-continues
+	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-run-can-be-migrated-to-another-version-explicitly-and-validated

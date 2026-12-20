@@ -41,6 +41,7 @@ producing a register schema where:
 - THEN a schema is created with exactly those four properties
 - AND `birthDate` has type `string` with `format: date`, and `email` carries the Schema.org description
 - AND `configuration.jsonld` maps the schema to `https://schema.org/Person` and each property to its Schema.org term
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\SchemaImport\SchemaOrgImporterTest::testImportPersonSubset and phpunit:Service\SchemaImport\SchemaOrgImporterTest::testJsonLdBlockPreFilled
 
 #### Scenario: JSON-LD output of an imported type is Schema.org-conformant
 - GIVEN a schema imported from `schema:Person`
@@ -53,10 +54,12 @@ producing a register schema where:
 - WHEN `Person` is imported without the include-ancestors option
 - THEN `Thing`-level properties such as `name` and `description` are not included
 - AND importing with include-ancestors adds them
+- @e2e exclude covered by tests/Unit/Service/SchemaImport/SchemaOrgImporterTest.php::testAncestorPropertiesAreOptIn (phpunit)
 
 #### Scenario: Unknown type fails clearly
 - WHEN a type `Persoon` (not in the Schema.org vocabulary) is imported
 - THEN the request fails with HTTP 404 identifying the unknown reference
+- @e2e exclude {importer refusal asserted in unit tests; asserted by phpunit:Service\SchemaImport\SchemaOrgImporterTest::testUnknownTypeThrows404 (SchemaImportException with HTTP status 404 whose message names Persoon)}
 
 ### Requirement: GGM objecttypes MUST be importable as register schemas
 
@@ -83,22 +86,26 @@ an uploaded GGM export file — producing a register schema where:
 - WHEN a GGM objecttype (e.g. a municipal domain objecttype) is imported
 - THEN the schema's title and description are the objecttype's Dutch name and definition
 - AND each attribute's type maps per the GGM mapping table
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\SchemaImport\GgmImporterTest::testImportPreservesDutchMetadata and phpunit:Service\SchemaImport\GgmImporterTest::testAttributeTypeMappingTable
 
 #### Scenario: Referentielijst becomes an enum
 - GIVEN an imported objecttype with an attribute bound to a referentielijst whose values are in the source
 - WHEN the import completes
 - THEN the property carries those values as `enum`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\SchemaImport\GgmImporterTest::testReferentielijstBecomesEnum
 
 #### Scenario: Relations become references, not recursive imports
 - GIVEN an objecttype with a relation to another objecttype
 - WHEN it is imported
 - THEN the relation is a single reference property
 - AND no second schema is created implicitly
+- @e2e exclude {importer output asserted in unit tests; asserted by phpunit:Service\SchemaImport\GgmImporterTest::testRelationBecomesReferenceNotRecursive (heeftBetrekkingOp is one string/uri property, one ImportedSchema, no nested objecttype)}
 
 #### Scenario: GGM export upload
 - GIVEN a GGM export file uploaded by an administrator
 - WHEN an objecttype from that file is imported
 - THEN the resulting schema is equivalent to a snapshot-based import of the same objecttype, with provenance pointing at the uploaded source
+- @e2e exclude {importer output asserted in unit tests; asserted by phpunit:Service\SchemaImport\GgmImporterTest::testUploadEquivalentToSnapshotImport (identical properties to the snapshot import, importSource.source upload)}
 
 ### Requirement: Importable types MUST be discoverable
 
@@ -113,10 +120,12 @@ which snapshot versions are bundled.
 - WHEN the Schema.org discovery endpoint is queried with `q=person`
 - THEN the results include `Person` with its IRI, description, and parent type `Thing`
 - AND the response carries the Schema.org snapshot version
+- @e2e exclude {discovery API asserted in unit tests; asserted by phpunit:Service\SchemaImport\SchemaOrgImporterTest::testDiscoveryFindsPersonWithParent (Person with IRI https://schema.org/Person, a description, parent Thing, snapshotVersion) and Service\SchemaImport\SchemaImportServiceTest::testDiscoverSchemaOrg (the response carries snapshotVersion)}
 
 #### Scenario: Search GGM objecttypes
 - WHEN the GGM discovery endpoint is queried with a Dutch term
 - THEN matching objecttypes are returned with their Dutch definitions and the GGM release version
+- @e2e exclude {discovery API asserted in unit tests; asserted by phpunit:Service\SchemaImport\GgmImporterTest::testDiscovery (zaak finds ZAAK with its Dutch definitie and snapshotVersion ggm-2.2.0)}
 
 ### Requirement: Schema upload MUST detect or be told its dialect and reject unidentifiable input
 
@@ -136,11 +145,13 @@ Schema. Existing JSON Schema and OpenAPI uploads MUST behave unchanged.
 - GIVEN an uploaded document that detection would classify as `json-schema`
 - WHEN it is uploaded with `dialect: "schema.org"`
 - THEN it is processed by the Schema.org import path (and fails its validation if it is not Schema.org input)
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\SchemaImport\SchemaImportServiceTest::testResolveUploadDialectExplicitWins
 
 #### Scenario: Undetectable input rejected
 - GIVEN an uploaded JSON document matching no known dialect
 - WHEN it is uploaded without an explicit dialect
 - THEN the upload fails with HTTP 422 and a structured error listing the supported dialects
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\SchemaImport\SchemaImportServiceTest::testResolveUploadDialectUndetectableThrows422
 
 #### Scenario: Existing uploads unaffected
 - GIVEN a plain JSON Schema document
@@ -171,6 +182,7 @@ Provenance MUST be visible via the schemas API.
 - GIVEN a schema imported from `schema:Person` (snapshot vX)
 - WHEN the schema is read via the API
 - THEN its configuration exposes dialect `schema.org`, source `https://schema.org/Person`, snapshot version, and import timestamp
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\SchemaImport\SchemaOrgImporterTest::testBaselineRecordedInProvenance
 
 #### Scenario: Update-from-source previews the diff
 - GIVEN an imported schema and a newer source snapshot that adds a property
@@ -182,6 +194,7 @@ Provenance MUST be visible via the schemas API.
 - GIVEN an imported schema to which a local property `internalNote` was added
 - WHEN update-from-source is confirmed
 - THEN `internalNote` is preserved unchanged
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\SchemaImport\ThreeWayMergeTest::testLocalAdditionKept
 
 #### Scenario: Locally modified property conflicts are reported
 - GIVEN an imported property whose constraints were locally tightened
@@ -189,6 +202,7 @@ Provenance MUST be visible via the schemas API.
 - WHEN update-from-source is requested
 - THEN the property is flagged as a conflict requiring explicit per-property confirmation
 - AND it is not overwritten without that confirmation
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\SchemaImport\ThreeWayMergeTest::testConflictReportedWhenBothChanged and phpunit:Service\SchemaImport\ThreeWayMergeTest::testConflictAppliedWhenResolved
 
 ### Requirement: A shipped property missing from the instance is restored on upgrade
 
@@ -199,12 +213,14 @@ When an app's upgrade imports a schema, a property the app ships that the instan
 - **GIVEN** a stored LearnerProfile schema with 16 properties, a shipped baseline and a new release that both name 30, and a release that also edits `personalNumber.x-notes`
 - **WHEN** the upgrade runs
 - **THEN** the written schema has all 30 properties, `personalNumber` as shipped, and no conflict is reported
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ShippedBaseline\ShippedConfigurationGuardTest::testAShippedPropertyMissingFromTheInstanceIsRestored
 
 #### Scenario: a part removed locally from a property the instance has stays removed
 
 - **GIVEN** a stored property `toelichting` whose `maxLength` was removed locally
 - **WHEN** an upgrade that still ships `maxLength` runs
 - **THEN** `toelichting` keeps no `maxLength` and the part is reported as preserved
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ShippedBaseline\ShippedConfigurationGuardTest::testALeafRemovedLocallyStaysRemoved
 
 ### Requirement: A schema retired from a descriptor MUST be removable from the instance
 
@@ -281,6 +297,7 @@ The reset of REQ-LCA-004 SHALL be reachable through an occ command and an admin-
 - **WHEN** a reset is applied with an empty part, or the command is run with `--apply` but without an `--actor` that is an administrator
 - **THEN** it is refused with a reason
 - **AND** nothing is written
+- @e2e exclude {occ command; asserted by phpunit:Command\ResetSchemaToShippedCommandTest::testNoPartNamedOrNoAdministratorNamedMeansNoReset}
 
 ### Requirement: An import adopts its app's own unlinked schema
 
@@ -366,6 +383,7 @@ its parts are applied.
 - **WHEN** the upgrade applies the second property
 - **THEN** the baseline records the new shipped definition for that property
 - **AND** the baseline of the locally changed property still names the version it diverged from
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ShippedBaseline\GuardedDescriptorMergeTest::testTheBaselineMovesOnlyForWhatWasApplied
 
 ### Requirement: The instance reports where it differs from what was shipped (REQ-LCA-002)
 
@@ -386,12 +404,14 @@ key, and that is not a local change.
 - **GIVEN** an instance where two properties of one shipped schema were edited locally
 - **WHEN** the divergence report is read
 - **THEN** both properties are listed as changed locally, naming who changed them and when
+- @e2e exclude a report payload; no screen renders the divergence report (src/ has none); asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\ShippedBaseline\ShippedDivergenceReportTest::testTwoLocallyEditedPropertiesAreListed and phpunit:OCA\OpenRegister\Tests\Unit\Service\ShippedBaseline\ShippedDivergenceReportTest::testLocallyEditedPropertiesNameWhoAndWhen
 
 #### Scenario: an untouched instance reports nothing
 
 - **GIVEN** an instance where nothing shipped has been edited
 - **WHEN** the divergence report is read
 - **THEN** every part reports as unchanged
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ShippedBaseline\GuardedDescriptorMergeTest::testAnUntouchedInstanceReportsNothing
 
 ### Requirement: An upgrade never silently discards a local change (REQ-LCA-003)
 
@@ -408,6 +428,7 @@ are and reporting them, rather than applying them or failing the upgrade.
 - **GIVEN** a shipped schema imported without an authorization block, which the instance now reads back as an empty one
 - **WHEN** a new app version ships an authorization block for it
 - **THEN** the shipped block is applied, and no conflict is reported
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ShippedBaseline\GuardedDescriptorMergeTest::testAnEmptyLiveAuthorizationTakesTheShippedBlockOnUpgrade
 
 #### Scenario: the extra field survives the release
 
@@ -415,6 +436,7 @@ are and reporting them, rather than applying them or failing the upgrade.
 - **WHEN** the upgrade runs
 - **THEN** the added property is still present
 - **AND** the upstream change is applied
+- @e2e exclude covered by tests/Unit/Service/ShippedBaseline/GuardedDescriptorMergeTest.php::testTheExtraFieldSurvivesTheRelease (phpunit)
 
 #### Scenario: a part changed on both sides waits for a person
 
@@ -422,6 +444,7 @@ are and reporting them, rather than applying them or failing the upgrade.
 - **WHEN** the upgrade runs
 - **THEN** the property keeps its local definition
 - **AND** it is reported as a conflict naming both definitions
+- @e2e exclude covered by tests/Unit/Service/ShippedBaseline/GuardedDescriptorMergeTest.php::testAPartChangedOnBothSidesWaitsForAPerson (phpunit)
 
 #### Scenario: an unattended upgrade still finishes
 
@@ -429,6 +452,7 @@ are and reporting them, rather than applying them or failing the upgrade.
 - **WHEN** it runs
 - **THEN** it completes
 - **AND** the conflicts are readable in the divergence report afterwards
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\ShippedBaseline\ShippedConfigurationGuardTest::testAnUnattendedUpgradeWithConflictsCompletes and Service\ShippedBaseline\ShippedConfigurationGuardTest::testTheReportNamesTheVersionDivergedFrom
 
 #### Scenario: a decision is on the record
 
@@ -436,6 +460,7 @@ are and reporting them, rather than applying them or failing the upgrade.
 - **WHEN** an administrator accepts the shipped definition for that part
 - **THEN** it is applied
 - **AND** an audit entry names the part, the actor and the definition that was accepted
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\ShippedBaseline\ShippedConflictServiceTest::testAcceptingTakesTheShippedDefinitionAndPutsItOnTheRecord
 
 ### Requirement: A diverged part can be reset to what was shipped (REQ-LCA-004)
 
@@ -450,9 +475,11 @@ be performed by a repair step or by any unattended path.
 - **WHEN** an administrator resets it to the shipped baseline
 - **THEN** the property matches the baseline
 - **AND** the audit trail names the actor and both definitions
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\ShippedBaseline\ShippedConfigurationGuardTest::testAResetWithAnActorIsAudited
 
 #### Scenario: a reset shows its effect first
 
 - **GIVEN** the same property
 - **WHEN** a reset is requested without confirmation
 - **THEN** the change it would make is reported and nothing is written
+- @e2e exclude covered by tests/Unit/Service/ShippedBaseline/ShippedConfigurationGuardTest.php::testAResetShowsItsEffectFirst (phpunit)

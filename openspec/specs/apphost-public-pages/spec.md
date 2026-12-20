@@ -59,6 +59,7 @@ The SPA catch-all route SHALL remain authenticated.
 - **GIVEN** an app whose manifest is not valid JSON
 - **WHEN** a declared path is asked for
 - **THEN** nothing is declared and the caller keeps the login
+- @e2e exclude {a routing decision with no screen of its own; asserted by phpunit:AppHost\Service\PublicPageResolverTest::testAManifestThatIsNotValidJsonDeclaresNothing (invalid JSON declares no page) and phpunit:AppHost\Service\PublicPageResolverTest::testAnUndeclaredPathSendsACallerWithNoSessionToTheLogin (an undeclared path redirects to the login)}
 
 #### Scenario: the catch-all still asks for an account
 
@@ -85,3 +86,4 @@ same projection as the access link.
 - **GIVEN** a public timeline entry written by an employee
 - **WHEN** an anonymous caller reads the record
 - **THEN** the message is served and `actorId`, `editedBy`, `editedByDisplayName` and `isCurrentUser` are absent
+- @e2e exclude covered by tests/Unit/Notifications/Service/Timeline/PublicTimelineTest.php::testANoteLeavesWithoutItsAuthor (phpunit)

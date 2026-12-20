@@ -1043,6 +1043,9 @@ class ObjectServiceTest extends TestCase {
 
 		$this->assertSame(['uuid-ok'], $result['deleted_uuids']);
 		$this->assertSame(['uuid-blocked'], $result['skipped_uuids']);
+		// The skip carries its reason, and the deleted object has none.
+		$this->assertSame(['uuid-blocked'], array_keys($result['skipped_reasons']));
+		$this->assertSame('REFERENTIAL_INTEGRITY_RESTRICT', $result['skipped_reasons']['uuid-blocked']['error']);
 	}
 
 	// ── 10. lockObject() / unlockObject() tests ─────────────────────────

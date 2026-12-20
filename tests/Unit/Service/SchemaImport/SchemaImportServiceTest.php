@@ -65,9 +65,18 @@ class SchemaImportServiceTest extends TestCase {
 		$this->service->discover('dcat', 'x');
 	}
 
+	/**
+	 * A document that detection reads as JSON Schema goes down the Schema.org path when the upload names it.
+	 *
+	 * @spec openspec/specs/schema-import/spec.md#scenario-explicit-dialect-overrides-detection
+	 *
+	 * @return void
+	 */
 	public function testResolveUploadDialectExplicitWins(): void {
 		// A doc that would detect as json-schema, but explicitly schema.org.
 		$doc = ['$schema' => 'x', 'type' => 'object'];
+		$this->assertSame('json-schema', (new DialectDetector())->detect($doc));
+		$this->assertSame('json-schema', $this->service->resolveUploadDialect($doc, null));
 		$this->assertSame('schema.org', $this->service->resolveUploadDialect($doc, 'schema.org'));
 	}
 
@@ -76,12 +85,22 @@ class SchemaImportServiceTest extends TestCase {
 		$this->assertSame('openapi', $this->service->resolveUploadDialect($doc, null));
 	}
 
+	/**
+	 * JSON that matches no dialect is refused with 422, and the error names every supported dialect.
+	 *
+	 * @spec openspec/specs/schema-import/spec.md#scenario-undetectable-input-rejected
+	 *
+	 * @return void
+	 */
 	public function testResolveUploadDialectUndetectableThrows422(): void {
 		$this->expectException(SchemaImportException::class);
 		try {
 			$this->service->resolveUploadDialect(['foo' => 'bar'], null);
 		} catch (SchemaImportException $e) {
 			$this->assertSame(422, $e->getHttpStatus());
+			foreach (DialectDetector::supportedDialects() as $dialect) {
+				$this->assertStringContainsString($dialect, $e->getMessage());
+			}
 			throw $e;
 		}
 	}

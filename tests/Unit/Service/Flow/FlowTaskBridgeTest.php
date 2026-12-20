@@ -257,6 +257,8 @@ class FlowTaskBridgeTest extends TestCase {
 	 * payload outright, so an empty one sent here erased that, and the node read
 	 * the empty signal as a missed wake. The bag is what `outcomeBagFor()`
 	 * already assembles for the items, `completedBy` included.
+	 *
+	 * @spec openspec/specs/flow-user-task-node/spec.md#scenario-the-wake-carries-the-outcome-bag
 	 */
 	public function testTheWakeCarriesTheOutcomeBagNotAnEmptyPayload(): void {
 		$run = $this->suspendedRun(advance: null);
@@ -429,6 +431,7 @@ class FlowTaskBridgeTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/flow-heartbeat-recovery/spec.md#requirement-a-heartbeat-recovered-delivery-is-recorded-on-the-tasks-audit
+	 * @spec openspec/specs/flow-heartbeat-recovery/spec.md#scenario-the-recovery-is-audited-to-the-completer
 	 */
 	public function testAHeartbeatRecoveryIsAuditedToTheTasksCompleter(): void {
 		$task = $this->terminalTask();

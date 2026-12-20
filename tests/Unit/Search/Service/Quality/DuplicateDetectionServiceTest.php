@@ -89,6 +89,9 @@ class DuplicateDetectionServiceTest extends TestCase {
 		return $object;
 	}
 
+	/**
+	 * @spec openspec/specs/duplicate-detection/spec.md#scenario-near-duplicate-pair-is-flagged
+	 */
 	public function testFindsNearDuplicatePair(): void {
 		$a = $this->makeObject('a', ['name' => 'Acme BV', 'email' => 'info@acme.test']);
 		$b = $this->makeObject('b', ['name' => 'ACME  bv', 'email' => 'info@acme.test']);
@@ -176,6 +179,9 @@ class DuplicateDetectionServiceTest extends TestCase {
 		$this->assertSame([], $this->service->findDuplicates(request: new DedupRun(register: 1, schema: 1, matchRules: null)));
 	}
 
+	/**
+	 * @spec openspec/specs/duplicate-detection/spec.md#scenario-no-usable-rules-returns-empty
+	 */
 	public function testNoRulesAnywhereReturnsEmpty(): void {
 		$schema = new Schema();
 		$schema->setConfiguration([]);
