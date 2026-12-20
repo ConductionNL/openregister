@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Lifecycle;
 
+use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use Psr\Log\LoggerInterface;
 
@@ -48,4 +49,26 @@ final class SchemaReading {
 		public readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
+
+	/**
+	 * Read a schema across tenants, or null when that fails.
+	 *
+	 * @param string $schemaRef The object's schema reference.
+	 * @param string $logAs     Who to name in the warning of a failed lookup; empty keeps it silent.
+	 *
+	 * @return Schema|null
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	public function schemaOrNull(string $schemaRef, string $logAs): ?Schema {
+		try {
+			return $this->schemaMapper->find($schemaRef, _multitenancy: false);
+		} catch (\Throwable $e) {
+			if ($logAs !== '') {
+				$this->logger->warning(sprintf('%s could not load schema "%s": %s', $logAs, $schemaRef, $e->getMessage()));
+			}
+
+			return null;
+		}
+	}//end schemaOrNull()
 }//end class
