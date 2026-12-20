@@ -968,6 +968,40 @@ class ReferentialIntegrityOnDeleteActionsTest extends TestCase {
 	}//end testCanDeleteSkipsAlreadyDeletedDependents()
 
 	/**
+	 * A dependent that is already soft-deleted is not a cascade target, so
+	 * deleting its parent neither re-deletes it nor writes a second audit entry.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-skip-already-soft-deleted-objects-during-cascade
+	 *
+	 * @return void
+	 */
+	public function testACascadeSkipsAnAlreadySoftDeletedDependent(): void {
+		$personSchema = $this->createTestSchema(1, 'person');
+		$orderSchema  = $this->createTestSchema(
+			id: 2,
+			slug: 'order',
+			properties: [
+				'assignee' => ['type' => 'string', '$ref' => '1', 'onDelete' => 'CASCADE'],
+			]
+		);
+
+		$this->setupSchemas([$personSchema, $orderSchema]);
+
+		$person = $this->createTestObject('person-1', '1');
+		$live   = $this->createTestObject('order-1', '2', ['assignee' => 'person-1']);
+		$gone   = $this->createTestObject('order-2', '2', ['assignee' => 'person-1'], ['deletedBy' => 'admin', 'deletedAt' => '2024-01-01']);
+
+		$this->objectMapper->method('findByRelation')->willReturn([$live, $gone]);
+
+		$analysis = $this->service->canDelete($person);
+
+		$this->assertTrue($analysis->deletable);
+		$targets = array_map(static fn (array $target): string => $target['objectUuid'], $analysis->cascadeTargets);
+		$this->assertContains('order-1', $targets);
+		$this->assertNotContains('order-2', $targets);
+	}//end testACascadeSkipsAnAlreadySoftDeletedDependent()
+
+	/**
 	 * Test circular reference detection prevents infinite recursion.
 	 *
 	 * @return void

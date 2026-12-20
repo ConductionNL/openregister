@@ -265,6 +265,7 @@ Each object deleted via CASCADE referential integrity MUST produce its own Audit
 - **WHEN** person `person-1` is deleted
 - **THEN** `ReferentialIntegrityService` MUST skip `order-2` during cascade processing
 - **AND** no duplicate audit trail entry MUST be created for `order-2`
+- @e2e exclude covered by tests/Unit/Service/Object/ReferentialIntegrityOnDeleteActionsTest.php::testACascadeSkipsAnAlreadySoftDeletedDependent (phpunit)
 
 ### Requirement: SET_NULL and SET_DEFAULT actions MUST create AuditTrail entries
 
