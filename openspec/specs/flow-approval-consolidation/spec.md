@@ -383,6 +383,7 @@ suspended run is waiting to be told, without reading a JSON column by hand.
 - **WHEN** a signal is delivered for that key
 - **THEN** that run MUST be signalled
 - **AND** no other suspended run MUST be affected
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\FlowRunSignalByKeyTest::testExactlyOneMatchIsSignalledWithThePayload
 
 #### Scenario: An ambiguous key wakes nothing
 
@@ -398,6 +399,7 @@ suspended run is waiting to be told, without reading a JSON column by hand.
 - **WHEN** a signal is delivered for that key
 - **THEN** it MUST be refused as not found
 - **AND** a run that later suspends with that key MUST NOT receive it
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\FlowRunSignalByKeyTest::testAnUnmatchedKeyIs404AndNothingIsBuffered
 
 #### Scenario: A correlated signal cannot decide a human task
 

@@ -128,11 +128,13 @@ nothing to the caller.
   which is flagged `x-openregister-encrypted: true`, in any form of `_order`
 - **THEN** the response is HTTP 400 with a structured body identifying `bsn`
   as not sortable because it is encrypted, and no query runs
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicMapper\EncryptedOrderRefusalTest::testEveryFormOfOrderIsRefused
 
 #### Scenario: A search across schemas refuses a sort encrypted in one of them
 - **WHEN** a caller searches two schemas ordered on `bsn`, and only one of them
   flags `bsn` as `x-openregister-encrypted: true`
 - **THEN** the response is HTTP 400 identifying `bsn`, and no rows are returned
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicMapper\EncryptedOrderRefusalTest::testASecondSchemaIsChecked
 
 #### Scenario: GraphQL refuses a sort on an encrypted property
 - **WHEN** a GraphQL list query sorts on an encrypted property
