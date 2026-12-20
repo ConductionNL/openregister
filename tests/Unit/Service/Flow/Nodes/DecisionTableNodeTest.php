@@ -24,6 +24,7 @@
  * @link https://OpenRegister.app
  *
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\DecisionTableNode
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\DecisionTableConfigForm
  * @uses \OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator
  * @uses \OCA\OpenRegister\Service\Dmn\DecisionTableValidator
  * @uses \OCA\OpenRegister\Service\Dmn\UnaryTestEvaluator

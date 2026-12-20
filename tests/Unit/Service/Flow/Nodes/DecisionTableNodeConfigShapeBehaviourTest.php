@@ -31,6 +31,7 @@ use UnexpectedValueException;
 
 /**
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\DecisionTableNode
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\DecisionTableConfigForm
  * @uses \OCA\OpenRegister\Service\Dmn\DecisionTableColumns
  * @uses \OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator
  * @uses \OCA\OpenRegister\Service\Dmn\DecisionTableValidator

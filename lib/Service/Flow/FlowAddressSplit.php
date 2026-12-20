@@ -57,7 +57,6 @@ final class FlowAddressSplit {
 	 *
 	 * @return array{rest: mixed, addresses: array<int, array{address: string, name: string}>}
 	 *
-	 *
 	 * @spec openspec/specs/flow-send-email-external-recipients/spec.md#requirement-a-send-email-step-reaches-an-address-only-as-far-as-the-step-allows
 	 */
 	public function split(mixed $value): array {
