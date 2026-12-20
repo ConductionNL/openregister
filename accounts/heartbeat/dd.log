@@ -446,3 +446,5 @@
 - 2026-12-20T12:14:18Z dd-6 run-end 25m reason:context-full (two lanes worked; the sandbox clock lagged the work, context is the limit) lanes:keepiq-passwork-import-fixes-1220,jira-data-completeness-1220
 2026-12-20T12:19:09Z dd-4 end env-portal-match-1220 READY portaliq#4777 (split sign-in + band buttons; rendered)
 2026-12-20T12:20:55Z dd-2 start
+2026-12-20T12:21:19Z dd-5 end app-shillinq green:fix #4068 pending merge scenarios:n/a perf:0 sig:38 units
+- 2026-12-20T12:21:19Z dd-5 run-end 40m reason:other: full suite + push took the remaining time; next lane would not fit before 45m lanes:perf-decidiq(waiting),app-shillinq
