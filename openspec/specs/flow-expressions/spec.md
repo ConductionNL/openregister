@@ -42,6 +42,7 @@ a branch not firing.
 - **GIVEN** a condition using an operator no one registered
 - **WHEN** it is evaluated as a condition
 - **THEN** the result is false
+- @e2e exclude expression behaviour with no screen of its own, asserted by the unit tests; asserted by phpunit:Service\Flow\FlowExpressionTest::testAnUnevaluableConditionIsFalseNotTrue
 
 ### Requirement: Expressions are validated when a flow is saved (REQ-FX-003)
 
@@ -53,6 +54,7 @@ learns in the editor rather than from a run that silently does nothing.
 - **GIVEN** a filter whose condition uses an unknown operator
 - **WHEN** the flow is saved
 - **THEN** validation fails
+- @e2e exclude expression behaviour with no screen of its own, asserted by the unit tests; asserted by phpunit:Service\Flow\FlowExpressionTest::testAMalformedConditionIsRefusedAtSaveTime
 
 ### Requirement: Flows get the operators JSONLogic lacks (REQ-FX-004)
 
@@ -72,6 +74,7 @@ silently substituting the current time would corrupt data.
 - **GIVEN** `dateFormat` applied to text that is not a date
 - **WHEN** it is evaluated
 - **THEN** it returns null
+- @e2e exclude expression behaviour with no screen of its own, asserted by the unit tests; asserted by phpunit:Service\Flow\FlowExpressionTest::testABadDateReturnsNullRatherThanNow
 
 ### Requirement: Filter keeps only matching items (REQ-FX-005)
 
@@ -87,6 +90,7 @@ position, so provenance survives the drop.
 - **GIVEN** two items where only the second matches
 - **WHEN** the filter runs
 - **THEN** one item is returned, paired to input item 1
+- @e2e exclude expression behaviour with no screen of its own, asserted by the unit tests; asserted by phpunit:Service\Flow\FlowExpressionTest::testOnlyMatchingItemsSurvive and Service\Flow\FlowExpressionTest::testSurvivingItemsPointAtTheirOriginalInputIndex
 
 ### Requirement: Wait suspends the run and resumes cleanly (REQ-FX-006)
 
@@ -106,4 +110,5 @@ because suspending on a moment that will never arrive strands the run forever.
 - **WHEN** the step first runs
 - **THEN** it suspends with a resume time an hour ahead
 - **AND** when re-entered while resuming, it returns its items unchanged
+- @e2e exclude expression behaviour with no screen of its own, asserted by the unit tests; asserted by phpunit:Service\Flow\FlowExpressionTest::testTheSuspensionCarriesWhenToResume and Service\Flow\FlowExpressionTest::testResumingPassesItemsThroughRatherThanWaitingAgain
 
