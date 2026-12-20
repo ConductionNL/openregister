@@ -1208,6 +1208,7 @@ detection SHALL run on the derived list.
 - **GIVEN** a forwarded calculation naming an operator the catalogue does not hold
 - **WHEN** the schema is saved
 - **THEN** the save fails with 422 naming the operator
+- @e2e exclude a schema save refusal with no screen of its own; asserted by phpunit:Service\Calculation\PropertyCalculationsTest::testAnUnknownOperatorIsReportedAndBlocksTheSave (the blocking error names the operator), Db\SchemaMapper\CalculationAnnotationCheckDirectTest::testABrokenPropertyCalculationRefuses (the save is refused) and Controller\SchemasControllerWriteGoldenTest case 'create throws calculation' (422)
 
 #### Scenario: a cycle is caught on the derived list
 - **GIVEN** two calculations that read each other's properties, with no declared dependency lists
