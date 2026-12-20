@@ -453,3 +453,4 @@
 2026-12-20T12:26:34Z dd-7 start perf-filinq
 2026-12-20T12:26:42Z dd-7 end perf-filinq no open filinq perf item outside a PR (lines 645/914 covered by filinq#2967 registry, #2970 prefs); end perf-filinq items 0/0
 2026-12-20T12:26:52Z dd-7 start app-larpinq
+2026-12-20T12:27:33Z dd-7 end app-larpinq goal 1: main green, no conflicts; #1408 phpmd fixed by #1403 (verified locally)
