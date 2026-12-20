@@ -32,6 +32,7 @@ use OCA\OpenRegister\Db\Support\SecretAtRest;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
 use OCA\OpenRegister\Db\Webhook;
 use OCA\OpenRegister\Db\WebhookMapper;
+use OCA\OpenRegister\Db\WebhookSecretSeal;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
 use OCA\OpenRegister\Repair\ProtectStoredSecrets;
 use OCA\OpenRegister\Service\WebhookRequestOptions;
@@ -136,9 +137,9 @@ class SecretsAtRestTest extends TestCase {
 		$webhook = new Webhook();
 		$webhook->setSecret('hook-secret');
 
-		(new ReflectionMethod(WebhookMapper::class, 'sealSecret'))->invoke($mapper, $webhook);
+		(new WebhookSecretSeal($this->secrets()))->seal($webhook);
 		$written = $webhook->getSecret();
-		(new ReflectionMethod(WebhookMapper::class, 'openSecret'))->invoke($mapper, $webhook);
+		(new WebhookSecretSeal($this->secrets()))->open($webhook);
 
 		$this->assertTrue(SealedSecret::isSealed($written), 'The store receives the sealed secret');
 		$this->assertSame('hook-secret', $webhook->getSecret(), 'The caller keeps the secret open');

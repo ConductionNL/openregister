@@ -111,11 +111,18 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	private array $enabledHeld = [];
 
 	/**
-	 * Whether the table was seen to exist; once it has, it is not probed again.
+	 * Seals the signing secret on write and opens it on read.
 	 *
-	 * @var boolean
+	 * @var WebhookSecretSeal
 	 */
-	private bool $tableSeen = false;
+	private readonly WebhookSecretSeal $seal;
+
+	/**
+	 * Whether the table exists yet.
+	 *
+	 * @var WebhookTablePresence
+	 */
+	private readonly WebhookTablePresence $table;
 
 	/**
 	 * How long, in seconds, a read of the enabled webhooks is reused.
@@ -142,12 +149,14 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 		TenancyServices $tenancy,
 		protected IAppConfig $appConfig,
 		private readonly ?WebhookInterceptionCacheInterface $interceptionCache = null,
-		private readonly ?SecretAtRest $secrets = null,
+		?SecretAtRest $secrets = null,
 	) {
 		parent::__construct(db: $db, tableName: 'openregister_webhooks', entityClass: Webhook::class);
 		$this->organisationMapper = $tenancy->organisationMapper;
 		$this->userSession = $tenancy->userSession;
 		$this->groupManager = $tenancy->groupManager;
+		$this->seal = new WebhookSecretSeal(secrets: $secrets);
+		$this->table = new WebhookTablePresence(db: $db, table: 'openregister_webhooks');
 	}//end __construct()
 
 	/**
@@ -166,7 +175,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	#[\Override]
 	public function findAll(ListQuery $query): array {
 		// Check if table exists before querying (migrations might not have run yet).
-		if ($this->tableExists() === false) {
+		if ($this->table->exists() === false) {
 			return [];
 		}
 
@@ -211,7 +220,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	#[\Override]
 	public function find(int $id): Webhook {
 		// Check if table exists before querying (migrations might not have run yet).
-		if ($this->tableExists() === false) {
+		if ($this->table->exists() === false) {
 			throw new DoesNotExistException('Webhook table does not exist. Please run migrations.');
 		}
 
@@ -244,7 +253,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	#[\Override]
 	public function findEnabled(): array {
 		// Check if table exists before querying (migrations might not have run yet).
-		if ($this->noneEnabledAnywhere() === true || $this->tableExists() === false) {
+		if ($this->noneEnabledAnywhere() === true || $this->table->exists() === false) {
 			return [];
 		}
 
@@ -299,7 +308,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	 * @return bool False only when the table exists and holds no enabled webhook.
 	 */
 	private function anyEnabledRow(): bool {
-		if ($this->tableExists() === false) {
+		if ($this->table->exists() === false) {
 			return true;
 		}
 
@@ -331,7 +340,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	 */
 	#[\Override]
 	public function findOwnedBy(string $uid): array {
-		if (trim($uid) === '' || $this->tableExists() === false) {
+		if (trim($uid) === '' || $this->table->exists() === false) {
 			return [];
 		}
 
@@ -361,7 +370,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	 */
 	#[\Override]
 	public function disableOwnedBy(string $uid): int {
-		if (trim($uid) === '' || $this->tableExists() === false) {
+		if (trim($uid) === '' || $this->table->exists() === false) {
 			return 0;
 		}
 
@@ -396,7 +405,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	#[\Override]
 	public function findEnabledForInterceptionScan(): array {
 		// Check if table exists before querying (migrations might not have run yet).
-		if ($this->tableExists() === false) {
+		if ($this->table->exists() === false) {
 			return [];
 		}
 
@@ -453,11 +462,11 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 		// Auto-set organisation from active session.
 		$this->setOrganisationOnCreate(entity: $entity);
 
-		$this->sealSecret(entity: $entity);
+		$this->seal->seal(entity: $entity);
 		try {
 			$inserted = parent::insert(entity: $entity);
 		} finally {
-			$this->openSecret(entity: $entity);
+			$this->seal->open(entity: $entity);
 		}
 
 		// A new webhook can introduce interception for any event type.
@@ -512,11 +521,11 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 			$entity->setUpdated(new DateTime());
 		}
 
-		$this->sealSecret(entity: $entity);
+		$this->seal->seal(entity: $entity);
 		try {
 			$updated = parent::update(entity: $entity);
 		} finally {
-			$this->openSecret(entity: $entity);
+			$this->seal->open(entity: $entity);
 		}
 
 		// Enabled/events/configuration may have changed interception applicability.
@@ -524,36 +533,6 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 
 		return $updated;
 	}//end update()
-
-	/**
-	 * Seal a webhook's secret before it is written.
-	 *
-	 * @param Entity $entity The webhook.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/notificatie-engine/spec.md
-	 */
-	private function sealSecret(Entity $entity): void {
-		if ($this->secrets !== null && $entity instanceof Webhook) {
-			$entity->setSecret($this->secrets->seal(value: $entity->getSecret()));
-		}
-	}//end sealSecret()
-
-	/**
-	 * Open a webhook's secret again after it was written, so the caller keeps using it.
-	 *
-	 * @param Entity $entity The webhook.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/notificatie-engine/spec.md
-	 */
-	private function openSecret(Entity $entity): void {
-		if ($this->secrets !== null && $entity instanceof Webhook && $entity->getSecret() !== null) {
-			$entity->setSecret($this->secrets->open(value: $entity->getSecret()) ?? SecretAtRest::UNREADABLE);
-		}
-	}//end openSecret()
 
 	/**
 	 * A stored row as a webhook, with its secret opened.
@@ -564,11 +543,7 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 	 */
 	#[\Override]
 	protected function mapRowToEntity(array $row): Entity {
-		if ($this->secrets !== null && isset($row['secret']) === true) {
-			$row['secret'] = ($this->secrets->open(value: (string)$row['secret']) ?? SecretAtRest::UNREADABLE);
-		}
-
-		return parent::mapRowToEntity(row: $row);
+		return parent::mapRowToEntity(row: $this->seal->openRow(row: $row));
 	}//end mapRowToEntity()
 
 	/**
@@ -745,38 +720,4 @@ class WebhookMapper extends QBMapper implements WebhookMapperInterface {
 		return $this->update(entity: $webhook);
 	}//end updateFromArray()
 
-	/**
-	 * Check if the webhooks table exists
-	 *
-	 * Used to gracefully handle cases where migrations haven't run yet.
-	 *
-	 * @return bool True if table exists, false otherwise
-	 */
-	private function tableExists(): bool {
-		if ($this->tableSeen === true) {
-			return true;
-		}
-
-		try {
-			$this->probeTable();
-			$this->tableSeen = true;
-			return true;
-		} catch (\Exception $e) {
-			// If query fails, table likely doesn't exist.
-			return false;
-		}
-	}//end tableExists()
-
-	/**
-	 * Run a simple query on the table; it throws when the table does not exist.
-	 *
-	 * @return void
-	 */
-	private function probeTable(): void {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select($qb->createFunction('COUNT(*)'))
-			->from($this->getTableName())
-			->setMaxResults(1);
-		$qb->executeQuery();
-	}//end probeTable()
 }//end class
