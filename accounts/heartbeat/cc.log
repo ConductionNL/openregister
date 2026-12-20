@@ -1919,3 +1919,5 @@
 - 2026-12-20T15:43:17Z cc-2 run-end 4m reason:other: repo scope limited to openregister (leased by cc-1); only app-stackiq attachable and it had main green, all PRs clean, remaining items need a stack/long setup; lanes:app-stackiq
 2026-12-20T15:48:45Z cc-3 start
 2026-12-20T15:49:55Z cc-3 end app-thematiq green:yes, coverage waits on open PRs
+2026-12-20T15:50:36Z cc-3 end app-launchpad green:yes
+- 2026-12-20T15:50:36Z cc-3 run-end 1m reason:other: both free sonnet lanes (thematiq, launchpad) are green; their remaining work conflicts with 9 open cov PRs or is opus-sized stack work lanes:app-thematiq,app-launchpad
