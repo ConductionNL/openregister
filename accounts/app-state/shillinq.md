@@ -263,4 +263,10 @@
 - Next (grep 'private (static )?function \w+\((\s*[^,()]+,){3}'): InterestAllocationService::line, CbcrFileService::generateAndLink, CbcrFiguresService::ledgerEntry, ImportPostingPayloads::entry, AccrualBooking::reverse, ObligationTaskBridge::writeVtodo, SelfBilledInvoiceIntake::draftInvoice, BankfeedIntakeService::ingestBatch, FinancialDocumentFinder::linked.
 
 ## cov claims
-- 2026-12-20T19:50Z rn-8 (cov-shillinq-n-z): zzp-urencriterium-tracker, notification-booking-sms-reminders, notification-booking-email-templates, object-payment-requests, retainer-billing-management, school-contributions, wbso-uren-tagging-and-export, recurring-revenue-recognition, security-endpoint-guards, shillinq-mcp-tool-surface, payment-run-sepa-export, payment-control-guards, rate-card-management, subject-cost-aggregation, recurring-invoicing
+
+## 2026-12-20T19:58Z rn-8 (cov-shillinq-n-z)
+- shillinq#4071 (non-draft, into feature/test-coverage; branch feature/cov-shillinq-n-z-rn8-1220): 11 n-z scenarios proven (gate-19 1809 -> 1798 on the branch). Branch = feature/test-coverage + #4060's branch merged, so it shows #4060's commits until #4060 merges. Full PHPUnit 15827 OK.
+- Method: /tmp match script (Jaccard of scenario title vs test method names, +0.1 when the file cites the spec), then read each THEN vs asserts; about half the strong name matches had a different THEN (schema-only test, other payload) and were left.
+- Left: recurring-invoicing 'Occurrence count ends the profile' (generator still computes nextRunDate on an ended profile: a small code or spec fix), sms 'Validate fallback phone number' (no E.164 validation test), payment 'A run with no blocked line exports as before' (only the checker is tested, not the export).
+- Not yet looked at in n-z: portal-contribution (24), reporting-report-library (13), retainer-billing (12), school-contributions (12), shillinq-product-vendor-to-pipelinq (12), wbso (12), nav-* (21, UI), notification-booking-* (rest), shillinq-delegate-signing (10), platform-properties (9).
+- Setup: bash ~/st/bin/composer-cloud.sh /home/user/shillinq finished in about 2 minutes here.
