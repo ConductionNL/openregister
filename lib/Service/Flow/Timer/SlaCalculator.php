@@ -30,7 +30,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow\Timer;
 
-use Closure;
 use DateTimeImmutable;
 use DateTimeInterface;
 use OCA\OpenRegister\Exception\FlowTimerValidationException;
@@ -88,6 +87,13 @@ final class SlaCalculator implements SlaCalculatorInterface {
 	private WorkingDayRoll $workingDayRoll;
 
 	/**
+	 * The per-day sums over a span: business days and working hours.
+	 *
+	 * @var CalendarDaySums
+	 */
+	private CalendarDaySums $daySums;
+
+	/**
 	 * Constructor.
 	 *
 	 * The clock defaults rather than being required, because this class is
@@ -103,6 +109,7 @@ final class SlaCalculator implements SlaCalculatorInterface {
 		$this->hoursClock = ($hoursClock ?? new ServiceHoursClock());
 		$this->declarations = new SlaDeclaration();
 		$this->workingDayRoll = new WorkingDayRoll();
+		$this->daySums = new CalendarDaySums(maxDays: self::MAX_WALK_DAYS);
 	}//end __construct()
 
 	/**
@@ -259,9 +266,7 @@ final class SlaCalculator implements SlaCalculatorInterface {
 			return -$this->measureSpan(span: new CalendarSpan(from: $span->to, to: $span->from, calendar: $span->calendar), unit: $unit);
 		}
 
-		$local = self::localSpan(span: $span);
-
-		return $this->sumPerDay(span: $local, perDay: fn (DateTimeImmutable $cursor): float => $this->workingFraction(span: $local, cursor: $cursor))
+		return $this->daySums->businessDays(span: $span)
 			?? throw $this->walkLimit(subject: $span->describe(what: 'business days'));
 	}//end measureSpan()
 
@@ -307,26 +312,9 @@ final class SlaCalculator implements SlaCalculatorInterface {
 			return $this->hoursClock->frame(calendar: $span->calendar, windows: $windows)->elapsed(from: $span->from, to: $span->to);
 		}
 
-		$local = self::localSpan(span: $span);
-
-		return $this->sumPerDay(span: $local, perDay: fn (DateTimeImmutable $cursor): float => $this->workingHours(span: $local, cursor: $cursor))
+		return $this->daySums->workingHours(span: $span)
 			?? throw $this->walkLimit(subject: $span->describe(what: 'working hours'));
 	}//end elapsedBusinessHours()
-
-	/**
-	 * The span on the calendar's wall clock, so its days start at local midnight.
-	 *
-	 * @param CalendarSpan $span The span.
-	 *
-	 * @return CalendarSpan The same instants in the calendar's zone.
-	 */
-	private static function localSpan(CalendarSpan $span): CalendarSpan {
-		return new CalendarSpan(
-			from: $span->calendar->local(moment: $span->from),
-			to: $span->calendar->local(moment: $span->to),
-			calendar: $span->calendar
-		);
-	}//end localSpan()
 
 	/**
 	 * Convert an amount between units, through hours as the pivot: one business
@@ -536,76 +524,6 @@ final class SlaCalculator implements SlaCalculatorInterface {
 
 		return $days;
 	}//end calendarDaysBetween()
-
-	/**
-	 * Sum a per-day amount over each calendar day of a span.
-	 *
-	 * @param CalendarSpan                       $span   The span.
-	 * @param Closure(DateTimeImmutable): float $perDay The amount the day starting at the cursor contributes.
-	 *
-	 * @return float|null The total, or null when the span is longer than the walk allows.
-	 */
-	private function sumPerDay(CalendarSpan $span, Closure $perDay): ?float {
-		$cursor = $span->from;
-		$total = 0.0;
-		for ($walked = 0; $walked <= self::MAX_WALK_DAYS; $walked++) {
-			if ($cursor >= $span->to) {
-				return $total;
-			}
-
-			$total += $perDay($cursor);
-			$cursor = $this->nextMidnight(cursor: $cursor);
-		}
-
-		return null;
-	}//end sumPerDay()
-
-	/**
-	 * The fraction of a calendar day the span covers on the cursor's day, when it is a working day.
-	 *
-	 * @param CalendarSpan      $span   The span.
-	 * @param DateTimeImmutable $cursor The start of the covered part of the day.
-	 *
-	 * @return float The fraction of a day, 0 on a non-working day.
-	 */
-	private function workingFraction(CalendarSpan $span, DateTimeImmutable $cursor): float {
-		if ($span->calendar->isWorkingDay($cursor) === false) {
-			return 0.0;
-		}
-
-		$segmentEnd = min($span->to->getTimestamp(), $this->nextMidnight(cursor: $cursor)->getTimestamp());
-
-		return (($segmentEnd - $cursor->getTimestamp()) / self::DAY);
-	}//end workingFraction()
-
-	/**
-	 * The working hours the span covers on the cursor's day.
-	 *
-	 * The overlap of [cursor, min(end, nextMidnight)] with the day's window.
-	 * An interval entirely outside it contributes nothing, which is how a
-	 * Monday 00:00 to 09:00 stretch adds zero rather than nine.
-	 *
-	 * @param CalendarSpan      $span   The span.
-	 * @param DateTimeImmutable $cursor The start of the covered part of the day.
-	 *
-	 * @return float The hours, 0 on a non-working day or outside the window.
-	 */
-	private function workingHours(CalendarSpan $span, DateTimeImmutable $cursor): float {
-		if ($span->calendar->isWorkingDay($cursor) === false) {
-			return 0.0;
-		}
-
-		$midnight = $cursor->setTime(0, 0, 0)->getTimestamp();
-		$opens = ($midnight + ($span->calendar->getDayStartsAtMinute() * 60));
-		$closes = ($midnight + ($span->calendar->getDayEndsAtMinute() * 60));
-		$segmentEnd = min($span->to->getTimestamp(), $this->nextMidnight(cursor: $cursor)->getTimestamp());
-		$overlap = (min($segmentEnd, $closes) - max($cursor->getTimestamp(), $opens));
-		if ($overlap <= 0) {
-			return 0.0;
-		}
-
-		return ($overlap / 3600);
-	}//end workingHours()
 
 	/**
 	 * The refusal for a walk longer than its bound.
