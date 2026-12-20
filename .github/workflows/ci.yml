@@ -33,7 +33,7 @@ jobs:
       actions: write
       issues: write
       pull-requests: write
-    uses: ConductionNL/.github/.github/workflows/quality.yml@a0a5d4b3d73dd5804458e0210a6bdd5b239bf777
+    uses: ConductionNL/.github/.github/workflows/quality.yml@0255551b639a9401a8e70b09564b2998f1da0674
     with:
       app-name: openregister
       php-version: '8.4'
@@ -72,7 +72,7 @@ jobs:
   # required check reports skipped instead of pending (ADR-144).
   branch-protection:
     if: github.event_name == 'pull_request'
-    uses: ConductionNL/.github/.github/workflows/branch-protection.yml@a0a5d4b3d73dd5804458e0210a6bdd5b239bf777
+    uses: ConductionNL/.github/.github/workflows/branch-protection.yml@0255551b639a9401a8e70b09564b2998f1da0674
     with:
       branch-model: main
 
@@ -85,7 +85,7 @@ jobs:
       contents: read
       issues: read
       pull-requests: read
-    uses: ConductionNL/.github/.github/workflows/issue-keywords.yml@a0a5d4b3d73dd5804458e0210a6bdd5b239bf777
+    uses: ConductionNL/.github/.github/workflows/issue-keywords.yml@0255551b639a9401a8e70b09564b2998f1da0674
 
   checks:
     # A draft pull request runs no CI (ADR-144).
@@ -94,6 +94,6 @@ jobs:
       contents: read
       security-events: write
       actions: read
-    uses: ConductionNL/.github/.github/workflows/ci.yml@a0a5d4b3d73dd5804458e0210a6bdd5b239bf777
+    uses: ConductionNL/.github/.github/workflows/ci.yml@0255551b639a9401a8e70b09564b2998f1da0674
     with:
       app-name: openregister
