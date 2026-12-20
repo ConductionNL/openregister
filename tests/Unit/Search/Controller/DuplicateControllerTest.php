@@ -44,6 +44,8 @@ use OCA\OpenRegister\Search\Service\Quality\DedupRun;
 
 /**
  * @coversDefaultClass \OCA\OpenRegister\Search\Controller\DuplicateController
+ * @covers \OCA\OpenRegister\Search\Controller\Support\DuplicateRequestParams
+ * @covers \OCA\OpenRegister\Search\Controller\Support\DuplicatePairChecks
  */
 class DuplicateControllerTest extends TestCase {
 
