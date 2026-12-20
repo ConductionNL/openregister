@@ -25616,9 +25616,7 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T02:30Z or-unit-U13 HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
 - 2026-12-20T02:31:54Z live-n1 HALTED (routine trig_01DX9HDH1UZbQ2xC6tx9udDU has no WORKER=; no unpushed work, no leases held; accounts/done/live-n1 exists) [skip ci]
 - 2026-12-20T02:32:23Z app-hermiq (pool dd-8) QUESTION hermiq SIG unit_interfacing misses 4 stars (php 3+ params 19.0% vs 15%, 7+ 1.6% vs 0.9%); the widest units are DI constructors (ScheduleService 26 params, FacadeToolInvoker 23, SkillConsolidationService 20). Split those services, or group collaborators into parameter objects? Needs a decision before a refactor lane takes it (details accounts/app-state/hermiq.md).
-<<<<<<< HEAD
 - 2026-12-20T02:34:35Z app-hermiq (pool cx-2) WITHDRAWN hermiq#2469 superseded by 6da6bd89 (#2479 merged; main 1083aff phpmd/psalm/phpstan green; #2469 conflicts in 30+ files)
-=======
 - 2026-12-20T02:34:34Z rn-1 QUESTION/NOTE: auto mode refused 'git commit && git push' Bash in /root/stackiq (stackiq SIG batch); patch kept in accounts/app-state/stackiq-rn1-boot-split.patch. Not retried.
 - 2026-12-20T02:33:05Z app-pipelinq (pool rn-8) FINDING pipelinq: crm-access-groups says a contract transition checks ownerId (owner or privileged only, 403 otherwise), but ContractController has no transition endpoint any more and the salesContract schema has no authorization block; nothing in lib/ checks a contract's owner on a status change. Either the spec is stale or any user can move any contract through OpenRegister. Needs a decision (spec revision or an x-openregister authorization/lifecycle guard). Details in pipelinq#5423 body.
 - 2026-12-20T02:34:01Z ovf-n1 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01CX6T9QaifAQHgqZ2KmDQzm 'cloud lane ovf-n1 :33'; no leases, nothing unpushed, no work done; this routine still fires hourly, pause it)
@@ -25640,5 +25638,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T02:45:13Z refresh-n1 HALTED (13 Dec halt, no WORKER= in routine; no leases held, nothing unpushed, no work done). Routine trig_014V3oZNn4on63s3wBEDePzL paused (enabled:false, not deleted).
 - 2026-12-20T02:48Z or-mod-builder (wave5 builder 4) HALTED [skip ci]
 - 2026-12-20T02:53Z or-unit-U15 HALTED: no WORKER= in routine prompt; no unpushed work, no leases held [skip ci]
->>>>>>> 88bffb26ccc80a7d07c044736259bb5ef591d7a4
 - 2026-12-20T02:57:21Z app-hermiq (pool cx-2) NOTE hermiq#2480 +9 commits (head 8988cb35): check_e2e_coverage 360 -> 328, last value objects tested. FINDINGS in accounts/app-state/hermiq.md: llm-runner node tests run in no workflow; text2text spec names deleted providers; or-flow-consumer and agent-memory spec drift; TalkTurnRunnerInterface is dead code.
