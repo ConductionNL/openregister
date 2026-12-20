@@ -1939,3 +1939,5 @@
 2026-12-20T05:40:09Z cx-3 start
 2026-12-20T05:44:24Z cx-3 end coordinator pool-merge held() fix, 5 decisions, .github#1147
 2026-12-20T05:47:21Z cx-4 start
+2026-12-20T06:12:18Z cx-2 end app-learniq green:yes scenarios:no change perf:0 sig:4 units (#3510)
+- 2026-12-20T06:12:18Z cx-2 run-end 40m reason:other: wrap-up before the 45-minute mark, next learniq unit would not finish with checks in time lanes:perf-filinq,app-planninq,app-learniq
