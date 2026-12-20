@@ -170,12 +170,12 @@ final class NotificationHistoryRequest {
 	 */
 	private function naturalParam(string $name): ?int {
 		$raw = $this->request->getParam($name);
-		if (is_string($raw) === true && ctype_digit($raw) === true) {
-			return (int)$raw;
+		if (is_int($raw) === true) {
+			$raw = (string)$raw;
 		}
 
-		if (is_int($raw) === true && $raw >= 0) {
-			return $raw;
+		if (is_string($raw) === true && ctype_digit($raw) === true) {
+			return (int)$raw;
 		}
 
 		return null;
