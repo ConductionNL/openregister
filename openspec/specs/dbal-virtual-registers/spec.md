@@ -171,6 +171,7 @@ When the external database is unreachable or returns an error during a read, the
 #### Scenario: Driver extension missing degrades gracefully
 - **WHEN** the `pdo_pgsql` extension is not installed and a schema bound to a pgsql source is read
 - **THEN** the provider reports itself disabled and the read returns an empty list with a logged warning
+- @e2e exclude a missing PHP extension cannot be staged in the Playwright e2e stack; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\ObjectSource\DbalObjectSourceProviderEdgeTest::testAMissingDriverDisablesTheProviderAndAReadListsNothingWithAWarning
 
 ### Requirement: Composite and missing primary keys
 The system SHALL handle tables without a single-column primary key. For a composite primary key, the object id SHALL be a deterministic ordered join of the key columns and the schema's object-source config SHALL record `idColumns`. For a table with no primary key, the schema SHALL be read-list-only with `idColumn` null: `findAll`/`count` work but `find(id)` returns null.
