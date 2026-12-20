@@ -28,5 +28,6 @@ satisfied, it MUST refuse the transition rather than allow it.
 #### Scenario: Drafting a denial is not gated
 - **WHEN** a handler runs `draftDenial` recording a `denialGround` but no `regulatorReference`
 - **THEN** the guard MUST NOT block the draft (the gate applies only at finalise)
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Gdpr\Lifecycle\DenialFinaliseGuardTest::testDraftDenialNotGated
 
 @e2e A steward drafts a denial with no regulator reference (allowed), attempts finalise (blocked by the guard), records the reference, then finalises (allowed) — the case ends refused with ground and reference persisted.

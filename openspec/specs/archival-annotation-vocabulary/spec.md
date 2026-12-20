@@ -168,6 +168,7 @@ The audit trail SHALL NOT be treated as a substitute for the record. `SchemaDele
 #### Scenario: A soft schema-wide delete is refused too
 - **WHEN** the same call is made with `{"hardDelete": false}`
 - **THEN** the response SHALL be HTTP 403 and no row SHALL be tombstoned
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\SchemaDeletionArchivalGateTest::testBulkSoftDeleteIsRefusedAsWell
 
 #### Scenario: The HTTP schema cascade on an archival schema is refused
 - **WHEN** `DELETE /api/schemas/{id}?deleteObjects=true` names the archival schema

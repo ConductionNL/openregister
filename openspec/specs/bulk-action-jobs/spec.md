@@ -44,6 +44,7 @@ naming the ceiling.
 - **GIVEN** an instance ceiling and a job whose recorded prior values would exceed it
 - **WHEN** the job is created
 - **THEN** creation fails naming the ceiling
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\BulkJob\BulkJobPriorValueCaptureTest::testAJobAboveTheUndoCeilingIsRefusedAtCreationNamingTheCeiling
 
 ### Requirement: A reversal is a new job that names the job it undoes (REQ-UBA-003)
 
