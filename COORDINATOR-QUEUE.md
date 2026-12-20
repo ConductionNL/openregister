@@ -25482,3 +25482,5 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T00:39Z or-unit-U09 HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
 - 2026-12-20T00:41:03Z app-humaniq (pool rn-7) READY humaniq#1624 (lazy registry into feature/performance; live click-through on NC35 + OR release: 130 routes clean, 15 compared pages identical to feature/performance, main.js 3,703,365 -> 3,336,492 B; numbers in the PR body)
 - 2026-12-20T00:42:26Z app-portaliq (pool cx-7) NOTE portaliq: feature/performance and feature/refactoring were 766 behind main with 0 own commits (made #4757 red on validate); fast-forwarded both to main. Merged main into feature/test-coverage (clean, specs+phpunit green locally).
+
+- 2026-12-20T00:42Z or-unit-U14 HALTED: no WORKER= in routine prompt (wave7 HALT 13 Dec); no unpushed work, no leases held [skip ci]
