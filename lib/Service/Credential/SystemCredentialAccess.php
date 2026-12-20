@@ -44,59 +44,45 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Credential;
 
-use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerStoreInterface;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Kernel\Contracts\SystemOperationContextInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
-use OCP\IUserSession;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
  * Sessionless credential use inside a system operation: webhook verification and background resolves.
  *
+ * Callers (an app's public webhook receiver or background job), inside
+ * `SystemOperationContextInterface::run()`:
+ *
+ *     $use = new SystemCredentialUse(credentialId: $refFromAppConfig, appId: 'integriq');
+ *     $ok  = $access->verifyWebhookSignature(
+ *         use: $use,
+ *         delivery: (new WebhookDelivery(scheme: WebhookDelivery::SCHEME_JIRA, payload: $rawBody))->withHeaders($headers)
+ *     );
+ *     $key = $access->resolveForBackgroundJob(use: $use);
+ *
  * @spec openspec/specs/credential-broker/spec.md#requirement-a-system-operation-resolves-an-inject-only-credential-as-its-owner
  */
 class SystemCredentialAccess {
 	/**
-	 * GitHub: `X-Hub-Signature-256: sha256=<hex HMAC-SHA256 of the raw body>`.
+	 * The audit purpose of a background resolve.
 	 */
-	public const SCHEME_GITHUB = 'github-sha256';
-
-	/**
-	 * Jira: `X-Hub-Signature: sha256=<hex HMAC-SHA256 of the raw body>`.
-	 */
-	public const SCHEME_JIRA = 'jira-sha256';
-
-	/**
-	 * Tempo: `Tempo-Signature: <hex HMAC-SHA256 of the raw body followed by Tempo-Timestamp>`.
-	 * The stored secret may be one string or a JSON object of several shared secrets.
-	 */
-	public const SCHEME_TEMPO = 'tempo-sha256';
-
-	/**
-	 * The audit purposes.
-	 */
-	private const PURPOSE_WEBHOOK    = 'webhook-verification';
 	private const PURPOSE_BACKGROUND = 'background-job';
+
+	/**
+	 * The audit purpose of a webhook verification (the scheme is appended).
+	 */
+	private const PURPOSE_WEBHOOK = 'webhook-verification:';
 
 	/**
 	 * Constructor.
 	 *
-	 * @param CredentialBrokerService         $broker      The broker whose guards decide.
-	 * @param SystemOperationContextInterface $systemScope Whether a system operation is running.
-	 * @param ObjectOperationsInterface       $objects     Reads the credential's owner and organisation.
-	 * @param IUserSession                    $userSession A session present means this path is refused.
-	 * @param LoggerInterface                 $logger      The audit line.
+	 * @param CredentialBrokerService $broker The broker whose guards decide.
+	 * @param SystemCredentialChecks  $checks The caller check and the credential records.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly CredentialBrokerService $broker,
-		private readonly SystemOperationContextInterface $systemScope,
-		private readonly ObjectOperationsInterface $objects,
-		private readonly IUserSession $userSession,
-		private readonly LoggerInterface $logger,
+		private readonly SystemCredentialChecks $checks,
 	) {
 	}//end __construct()
 
@@ -108,37 +94,29 @@ class SystemCredentialAccess {
 	 * The secret is read, used for one HMAC comparison and dropped; it is never returned,
 	 * logged or echoed.
 	 *
-	 * @param string                $credentialId The credential id the app stored for this webhook.
-	 * @param string                $appId        The calling app's own id.
-	 * @param string                $scheme       One of the SCHEME_* constants.
-	 * @param string                $payload      The raw request body.
-	 * @param array<string, string> $headers      The request headers (any casing).
+	 * @param SystemCredentialUse $use      The credential id the app stored for this webhook, and the app.
+	 * @param WebhookDelivery     $delivery The scheme, raw body and headers.
 	 *
 	 * @return bool True only when the signature matches.
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-system-operation-resolves-an-inject-only-credential-as-its-owner
 	 */
-	public function verifyWebhookSignature(
-		string $credentialId,
-		string $appId,
-		string $scheme,
-		string $payload,
-		array $headers,
-	): bool {
-		$secret = $this->resolveAsOwner(credentialId: $credentialId, appId: $appId, purpose: self::PURPOSE_WEBHOOK . ':' . $scheme);
-		if ($secret === null) {
+	public function verifyWebhookSignature(SystemCredentialUse $use, WebhookDelivery $delivery): bool {
+		$purpose = self::PURPOSE_WEBHOOK . $delivery->scheme;
+		try {
+			$secret = $this->admittedSecret(use: $use, purpose: $purpose);
+		} catch (Throwable) {
 			return false;
 		}
 
-		$valid = $this->signatureMatches(scheme: $scheme, secret: (string)($secret['secret'] ?? ''), payload: $payload, headers: $headers);
-		$result = 'invalid';
-		if ($valid === true) {
-			$result = 'valid';
-		}
+		$result = match (true) {
+			$secret === null => 'refused: not an inject-only credential',
+			(new WebhookSignatures())->matches(delivery: $delivery, secret: $secret) => 'valid',
+			default => 'invalid',
+		};
+		$this->checks->records->audit(use: $use, outcome: ['purpose' => $purpose, 'result' => $result]);
 
-		$this->audit(credentialId: $credentialId, appId: $appId, purpose: self::PURPOSE_WEBHOOK . ':' . $scheme, result: $result);
-
-		return $valid;
+		return $result === 'valid';
 	}//end verifyWebhookSignature()
 
 	/**
@@ -148,8 +126,7 @@ class SystemCredentialAccess {
 	 * outbound call, exactly as {@see CredentialBrokerService::resolveInjectable()}. A proxy
 	 * credential answers null (call the broker's request path instead).
 	 *
-	 * @param string $credentialId The credential id from the app's own configuration.
-	 * @param string $appId        The calling app's own id.
+	 * @param SystemCredentialUse $use The credential id from the app's own configuration, and the app.
 	 *
 	 * @return string|null The secret, or null for a proxy credential.
 	 *
@@ -157,211 +134,66 @@ class SystemCredentialAccess {
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-system-operation-resolves-an-inject-only-credential-as-its-owner
 	 */
-	public function resolveForBackgroundJob(string $credentialId, string $appId): ?string {
-		$secret = $this->resolveAsOwner(credentialId: $credentialId, appId: $appId, purpose: self::PURPOSE_BACKGROUND);
-		if ($secret === null) {
-			throw new CredentialAccessDeniedException(message: 'Request not permitted');
-		}
+	public function resolveForBackgroundJob(SystemCredentialUse $use): ?string {
+		$secret = $this->admittedSecret(use: $use, purpose: self::PURPOSE_BACKGROUND);
+		$result = match ($secret) {
+			null => 'proxy credential',
+			default => 'resolved',
+		};
+		$this->checks->records->audit(use: $use, outcome: ['purpose' => self::PURPOSE_BACKGROUND, 'result' => $result]);
 
-		return $secret['secret'];
+		return $secret;
 	}//end resolveForBackgroundJob()
 
 	/**
 	 * Resolve through the broker's guards with the credential's owner or organisation as the acting identity.
 	 *
-	 * @param string $credentialId The credential id.
-	 * @param string $appId        The calling app's own id.
-	 * @param string $purpose      The audit purpose.
+	 * @param SystemCredentialUse $use     The credential and calling app.
+	 * @param string              $purpose The audit purpose.
 	 *
-	 * @return array{secret: string|null}|null The secret (null inside for a proxy credential), or null when refused.
+	 * @return string|null The secret, or null for a proxy credential.
+	 *
+	 * @throws CredentialAccessDeniedException When refused here or by a broker guard (audited).
 	 */
-	private function resolveAsOwner(string $credentialId, string $appId, string $purpose): ?array {
-		$refusal = $this->refusal(credentialId: $credentialId, appId: $appId);
-		if ($refusal !== null) {
-			$this->audit(credentialId: $credentialId, appId: $appId, purpose: $purpose, result: 'refused: ' . $refusal);
-			return null;
-		}
-
-		$identity = $this->ownerOf(credentialId: $credentialId);
-		if ($identity === null) {
-			$this->audit(credentialId: $credentialId, appId: $appId, purpose: $purpose, result: 'refused: credential not found');
-			return null;
-		}
-
+	private function admittedSecret(SystemCredentialUse $use, string $purpose): ?string {
+		$identity = $this->identityFor(use: $use, purpose: $purpose);
+		$request  = new InjectableSecretRequest(
+			credentialId: $use->credentialId,
+			appId: $use->appId,
+			actingUserId: $identity['owner'],
+			actingOrganisationId: $identity['organisation']
+		);
 		try {
-			$secret = $this->broker->resolveInjectableFor(
-				request: new InjectableSecretRequest(
-					credentialId: $credentialId,
-					appId: $appId,
-					actingUserId: $identity['owner'],
-					actingOrganisationId: $identity['organisation']
-				)
-			);
+			return $this->broker->resolveInjectableFor(request: $request);
 		} catch (Throwable $e) {
-			$this->audit(credentialId: $credentialId, appId: $appId, purpose: $purpose, result: 'refused: ' . get_class($e));
-			return null;
+			$this->checks->records->audit(use: $use, outcome: ['purpose' => $purpose, 'result' => 'refused: ' . get_class($e)]);
+			throw new CredentialAccessDeniedException(message: 'Request not permitted');
 		}
-
-		if ($secret === null && str_starts_with($purpose, self::PURPOSE_WEBHOOK) === true) {
-			$this->audit(credentialId: $credentialId, appId: $appId, purpose: $purpose, result: 'refused: not an inject-only credential');
-			return null;
-		}
-
-		if (str_starts_with($purpose, self::PURPOSE_BACKGROUND) === true) {
-			$result = 'resolved';
-			if ($secret === null) {
-				$result = 'proxy credential';
-			}
-
-			$this->audit(credentialId: $credentialId, appId: $appId, purpose: $purpose, result: $result);
-		}
-
-		return ['secret' => $secret];
-	}//end resolveAsOwner()
+	}//end admittedSecret()
 
 	/**
-	 * Why this sessionless path is refused before any lookup, or null when it may proceed.
+	 * The acting identity for this use: the credential's owner and organisation.
 	 *
-	 * @param string $credentialId The credential id.
-	 * @param string $appId        The calling app's own id.
+	 * @param SystemCredentialUse $use     The credential and calling app.
+	 * @param string              $purpose The audit purpose.
 	 *
-	 * @return string|null The reason, or null.
+	 * @return array{owner: string|null, organisation: string|null}
+	 *
+	 * @throws CredentialAccessDeniedException When the caller is refused or the credential is not found (audited).
 	 */
-	private function refusal(string $credentialId, string $appId): ?string {
-		if (trim($credentialId) === '' || trim($appId) === '') {
-			return 'no credential or app named';
+	private function identityFor(SystemCredentialUse $use, string $purpose): array {
+		$refusal  = $this->checks->caller->refusal(use: $use);
+		$identity = null;
+		if ($refusal === null) {
+			$identity = $this->checks->records->identityOf(credentialId: $use->credentialId);
+			$refusal  = 'credential not found';
 		}
 
-		if ($this->systemScope->isActive() === false) {
-			return 'not inside a system operation';
-		}
-
-		if ($this->userSession->getUser() !== null) {
-			return 'a session is present; use the session path';
-		}
-
-		return null;
-	}//end refusal()
-
-	/**
-	 * The credential's owner and organisation, read without tenant filtering (there is no session).
-	 *
-	 * @param string $credentialId The credential id.
-	 *
-	 * @return array{owner: string|null, organisation: string|null}|null The identities, or null when not found.
-	 */
-	private function ownerOf(string $credentialId): ?array {
-		try {
-			$credential = $this->objects->find(
-				id: $credentialId,
-				options: new ObjectFindOptions(
-					register: CredentialBrokerStoreInterface::REGISTER,
-					schema: CredentialBrokerStoreInterface::SCHEMA
-				),
-				_rbac: false,
-				_multitenancy: false
-			);
-		} catch (Throwable) {
-			return null;
-		}
-
-		if ($credential === null) {
-			return null;
-		}
-
-		$data  = $credential->jsonSerialize();
-		$owner = (string)($credential->getOwner() ?? ($data['owner'] ?? ''));
-		$org   = (string)($data['organisation'] ?? '');
-
-		$identity = ['owner' => null, 'organisation' => null];
-		if ($owner !== '') {
-			$identity['owner'] = $owner;
-		}
-
-		if ($org !== '') {
-			$identity['organisation'] = $org;
+		if ($identity === null) {
+			$this->checks->records->audit(use: $use, outcome: ['purpose' => $purpose, 'result' => 'refused: ' . $refusal]);
+			throw new CredentialAccessDeniedException(message: 'Request not permitted');
 		}
 
 		return $identity;
-	}//end ownerOf()
-
-	/**
-	 * Whether the delivery's signature header matches the HMAC of the payload under the secret.
-	 *
-	 * @param string                $scheme  One of the SCHEME_* constants.
-	 * @param string                $secret  The stored secret.
-	 * @param string                $payload The raw request body.
-	 * @param array<string, string> $headers The request headers (any casing).
-	 *
-	 * @return bool
-	 */
-	private function signatureMatches(string $scheme, #[\SensitiveParameter] string $secret, string $payload, array $headers): bool {
-		$headers = array_change_key_case($headers, CASE_LOWER);
-		$signed  = match ($scheme) {
-			self::SCHEME_GITHUB => ['header' => 'x-hub-signature-256', 'prefix' => 'sha256=', 'suffix' => ''],
-			self::SCHEME_JIRA   => ['header' => 'x-hub-signature', 'prefix' => 'sha256=', 'suffix' => ''],
-			self::SCHEME_TEMPO  => ['header' => 'tempo-signature', 'prefix' => '', 'suffix' => trim((string)($headers['tempo-timestamp'] ?? ''))],
-			default => null,
-		};
-		if ($signed === null || ($scheme === self::SCHEME_TEMPO && $signed['suffix'] === '')) {
-			return false;
-		}
-
-		$given = strtolower(trim((string)($headers[$signed['header']] ?? '')));
-		if ($given === '' || str_starts_with($given, $signed['prefix']) === false) {
-			return false;
-		}
-
-		$given = substr($given, strlen($signed['prefix']));
-		foreach ($this->secretsOf(scheme: $scheme, secret: $secret) as $candidate) {
-			if (hash_equals(hash_hmac('sha256', $payload . $signed['suffix'], $candidate), $given) === true) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end signatureMatches()
-
-	/**
-	 * The secrets to try: one, or for Tempo every value of a JSON object of shared secrets.
-	 *
-	 * @param string $scheme The scheme.
-	 * @param string $secret The stored secret.
-	 *
-	 * @return list<string>
-	 */
-	private function secretsOf(string $scheme, #[\SensitiveParameter] string $secret): array {
-		$decoded = null;
-		if ($scheme === self::SCHEME_TEMPO) {
-			$decoded = json_decode($secret, true);
-		}
-
-		if (is_array($decoded) === false) {
-			$decoded = [$secret];
-		}
-
-		return array_values(array_filter($decoded, static fn (mixed $value): bool => is_string($value) === true && $value !== ''));
-	}//end secretsOf()
-
-	/**
-	 * Write the audit line: credential, purpose, calling app and result; never the secret.
-	 *
-	 * @param string $credentialId The credential id.
-	 * @param string $appId        The calling app.
-	 * @param string $purpose      Why the credential was used.
-	 * @param string $result       What came of it.
-	 *
-	 * @return void
-	 */
-	private function audit(string $credentialId, string $appId, string $purpose, string $result): void {
-		$this->logger->info(
-			'[CredentialBroker] system-operation credential use',
-			[
-				'credential' => $credentialId,
-				'purpose'    => $purpose,
-				'app'        => $appId,
-				'result'     => $result,
-			]
-		);
-	}//end audit()
+	}//end identityFor()
 }//end class

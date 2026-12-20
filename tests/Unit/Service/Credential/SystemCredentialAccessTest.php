@@ -31,7 +31,12 @@ use OCA\OpenRegister\Service\Credential\CredentialPrincipals;
 use OCA\OpenRegister\Service\Credential\CredentialSources;
 use OCA\OpenRegister\Service\Credential\CredentialStore;
 use OCA\OpenRegister\Service\Credential\ProviderCatalogue;
+use OCA\OpenRegister\Service\Credential\SystemCallerCheck;
 use OCA\OpenRegister\Service\Credential\SystemCredentialAccess;
+use OCA\OpenRegister\Service\Credential\SystemCredentialChecks;
+use OCA\OpenRegister\Service\Credential\SystemCredentialRecords;
+use OCA\OpenRegister\Service\Credential\SystemCredentialUse;
+use OCA\OpenRegister\Service\Credential\WebhookDelivery;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCP\App\IAppManager;
@@ -64,8 +69,8 @@ class SystemCredentialAccessTest extends TestCase {
 		$github = ['X-Hub-Signature-256' => 'sha256=' . hash_hmac('sha256', self::BODY, self::SECRET)];
 		$jira   = ['x-hub-signature' => 'sha256=' . hash_hmac('sha256', self::BODY, self::SECRET)];
 
-		$this->assertTrue($access->verifyWebhookSignature(self::WEBHOOK, 'integriq', SystemCredentialAccess::SCHEME_GITHUB, self::BODY, $github));
-		$this->assertTrue($access->verifyWebhookSignature(self::WEBHOOK, 'integriq', SystemCredentialAccess::SCHEME_JIRA, self::BODY, $jira));
+		$this->assertTrue($this->verify($access, self::WEBHOOK, 'integriq', WebhookDelivery::SCHEME_GITHUB, self::BODY, $github));
+		$this->assertTrue($this->verify($access, self::WEBHOOK, 'integriq', WebhookDelivery::SCHEME_JIRA, self::BODY, $jira));
 	}//end testSignedDeliveryIsVerified()
 
 	/** (a) Tempo signs body + timestamp, and the credential may hold several shared secrets. */
@@ -75,19 +80,19 @@ class SystemCredentialAccessTest extends TestCase {
 			'Tempo-Signature' => hash_hmac('sha256', self::BODY . '1766260000', 'tempo-second'),
 		];
 
-		$this->assertTrue($this->access(active: true)->verifyWebhookSignature(self::TEMPO, 'integriq', SystemCredentialAccess::SCHEME_TEMPO, self::BODY, $headers));
+		$this->assertTrue($this->verify($this->access(active: true), self::TEMPO, 'integriq', WebhookDelivery::SCHEME_TEMPO, self::BODY, $headers));
 		unset($headers['Tempo-Timestamp']);
-		$this->assertFalse($this->access(active: true)->verifyWebhookSignature(self::TEMPO, 'integriq', SystemCredentialAccess::SCHEME_TEMPO, self::BODY, $headers));
+		$this->assertFalse($this->verify($this->access(active: true), self::TEMPO, 'integriq', WebhookDelivery::SCHEME_TEMPO, self::BODY, $headers));
 	}//end testTempoDeliveryIsVerifiedAgainstAnyOfItsSharedSecrets()
 
 	/** (a) A wrong, missing or other-scheme signature is refused. */
 	public function testWrongSignatureIsRefused(): void {
 		$access = $this->access(active: true);
 
-		$this->assertFalse($access->verifyWebhookSignature(self::WEBHOOK, 'integriq', SystemCredentialAccess::SCHEME_GITHUB, self::BODY, ['X-Hub-Signature-256' => 'sha256=' . hash_hmac('sha256', self::BODY, 'guessed')]));
-		$this->assertFalse($access->verifyWebhookSignature(self::WEBHOOK, 'integriq', SystemCredentialAccess::SCHEME_GITHUB, self::BODY . ' ', ['X-Hub-Signature-256' => 'sha256=' . hash_hmac('sha256', self::BODY, self::SECRET)]));
-		$this->assertFalse($access->verifyWebhookSignature(self::WEBHOOK, 'integriq', SystemCredentialAccess::SCHEME_GITHUB, self::BODY, []));
-		$this->assertFalse($access->verifyWebhookSignature(self::WEBHOOK, 'integriq', 'md5', self::BODY, ['X-Hub-Signature-256' => 'sha256=' . hash_hmac('sha256', self::BODY, self::SECRET)]));
+		$this->assertFalse($this->verify($access, self::WEBHOOK, 'integriq', WebhookDelivery::SCHEME_GITHUB, self::BODY, ['X-Hub-Signature-256' => 'sha256=' . hash_hmac('sha256', self::BODY, 'guessed')]));
+		$this->assertFalse($this->verify($access, self::WEBHOOK, 'integriq', WebhookDelivery::SCHEME_GITHUB, self::BODY . ' ', ['X-Hub-Signature-256' => 'sha256=' . hash_hmac('sha256', self::BODY, self::SECRET)]));
+		$this->assertFalse($this->verify($access, self::WEBHOOK, 'integriq', WebhookDelivery::SCHEME_GITHUB, self::BODY, []));
+		$this->assertFalse($this->verify($access, self::WEBHOOK, 'integriq', 'md5', self::BODY, ['X-Hub-Signature-256' => 'sha256=' . hash_hmac('sha256', self::BODY, self::SECRET)]));
 	}//end testWrongSignatureIsRefused()
 
 	/** (a) Another credential (not allowed for the app) and a proxy credential are refused. */
@@ -95,25 +100,25 @@ class SystemCredentialAccessTest extends TestCase {
 		$access  = $this->access(active: true);
 		$headers = ['X-Hub-Signature-256' => 'sha256=' . hash_hmac('sha256', self::BODY, self::SECRET)];
 
-		$this->assertFalse($access->verifyWebhookSignature(self::OTHER, 'integriq', SystemCredentialAccess::SCHEME_GITHUB, self::BODY, $headers));
-		$this->assertFalse($access->verifyWebhookSignature(self::PROXY, 'integriq', SystemCredentialAccess::SCHEME_GITHUB, self::BODY, $headers));
-		$this->assertFalse($access->verifyWebhookSignature('99999999-9999-9999-9999-999999999999', 'integriq', SystemCredentialAccess::SCHEME_GITHUB, self::BODY, $headers));
+		$this->assertFalse($this->verify($access, self::OTHER, 'integriq', WebhookDelivery::SCHEME_GITHUB, self::BODY, $headers));
+		$this->assertFalse($this->verify($access, self::PROXY, 'integriq', WebhookDelivery::SCHEME_GITHUB, self::BODY, $headers));
+		$this->assertFalse($this->verify($access, '99999999-9999-9999-9999-999999999999', 'integriq', WebhookDelivery::SCHEME_GITHUB, self::BODY, $headers));
 	}//end testAnotherCredentialRefIsRefused()
 
 	/** (a) Outside a system operation, or with a session, nothing is resolved. */
 	public function testWebhookOutsideSystemOperationOrWithSessionIsRefused(): void {
 		$headers = ['X-Hub-Signature-256' => 'sha256=' . hash_hmac('sha256', self::BODY, self::SECRET)];
 
-		$this->assertFalse($this->access(active: false)->verifyWebhookSignature(self::WEBHOOK, 'integriq', SystemCredentialAccess::SCHEME_GITHUB, self::BODY, $headers));
-		$this->assertFalse($this->access(active: true, sessionUid: 'alice')->verifyWebhookSignature(self::WEBHOOK, 'integriq', SystemCredentialAccess::SCHEME_GITHUB, self::BODY, $headers));
+		$this->assertFalse($this->verify($this->access(active: false), self::WEBHOOK, 'integriq', WebhookDelivery::SCHEME_GITHUB, self::BODY, $headers));
+		$this->assertFalse($this->verify($this->access(active: true, sessionUid: 'alice'), self::WEBHOOK, 'integriq', WebhookDelivery::SCHEME_GITHUB, self::BODY, $headers));
 	}//end testWebhookOutsideSystemOperationOrWithSessionIsRefused()
 
 	/** (a) The secret never appears in a log line, valid or not. */
 	public function testSecretNeverAppearsInALog(): void {
 		$access = $this->access(active: true);
-		$access->verifyWebhookSignature(self::WEBHOOK, 'integriq', SystemCredentialAccess::SCHEME_GITHUB, self::BODY, ['X-Hub-Signature-256' => 'sha256=' . hash_hmac('sha256', self::BODY, self::SECRET)]);
-		$access->verifyWebhookSignature(self::WEBHOOK, 'integriq', SystemCredentialAccess::SCHEME_GITHUB, self::BODY, ['X-Hub-Signature-256' => 'sha256=00']);
-		$access->verifyWebhookSignature(self::OTHER, 'integriq', SystemCredentialAccess::SCHEME_GITHUB, self::BODY, []);
+		$this->verify($access, self::WEBHOOK, 'integriq', WebhookDelivery::SCHEME_GITHUB, self::BODY, ['X-Hub-Signature-256' => 'sha256=' . hash_hmac('sha256', self::BODY, self::SECRET)]);
+		$this->verify($access, self::WEBHOOK, 'integriq', WebhookDelivery::SCHEME_GITHUB, self::BODY, ['X-Hub-Signature-256' => 'sha256=00']);
+		$this->verify($access, self::OTHER, 'integriq', WebhookDelivery::SCHEME_GITHUB, self::BODY, []);
 
 		$this->assertNotEmpty($this->logged);
 		foreach ($this->logged as $line) {
@@ -123,7 +128,7 @@ class SystemCredentialAccessTest extends TestCase {
 
 	/** (b) A background job of the allowed app resolves the owner's inject-only secret, and it is audited. */
 	public function testBackgroundResolveWorksForTheAllowedAppAndIsAudited(): void {
-		$this->assertSame(self::SECRET, $this->access(active: true)->resolveForBackgroundJob(self::WEBHOOK, 'integriq'));
+		$this->assertSame(self::SECRET, $this->access(active: true)->resolveForBackgroundJob(new SystemCredentialUse(self::WEBHOOK, 'integriq')));
 
 		$audit = array_values(array_filter($this->logged, static fn (string $line): bool => str_contains($line, 'system-operation credential use')));
 		$this->assertCount(1, $audit);
@@ -136,14 +141,14 @@ class SystemCredentialAccessTest extends TestCase {
 
 	/** (b) A proxy credential answers null, as resolveInjectable() does. */
 	public function testBackgroundResolveOfAProxyCredentialAnswersNull(): void {
-		$this->assertNull($this->access(active: true)->resolveForBackgroundJob(self::PROXY, 'integriq'));
+		$this->assertNull($this->access(active: true)->resolveForBackgroundJob(new SystemCredentialUse(self::PROXY, 'integriq')));
 	}//end testBackgroundResolveOfAProxyCredentialAnswersNull()
 
 	/** (b) Another app is refused, and the refusal is audited. */
 	public function testBackgroundResolveIsRefusedForAnotherApp(): void {
 		$access = $this->access(active: true);
 		try {
-			$access->resolveForBackgroundJob(self::WEBHOOK, 'spectr');
+			$access->resolveForBackgroundJob(new SystemCredentialUse(self::WEBHOOK, 'spectr'));
 			$this->fail('another app must be refused');
 		} catch (CredentialAccessDeniedException) {
 			$this->assertNotEmpty(array_filter($this->logged, static fn (string $line): bool => str_contains($line, 'refused')));
@@ -153,14 +158,33 @@ class SystemCredentialAccessTest extends TestCase {
 	/** (b) Outside a system operation the resolve is refused before any lookup. */
 	public function testBackgroundResolveIsRefusedOutsideASystemOperation(): void {
 		$this->expectException(CredentialAccessDeniedException::class);
-		$this->access(active: false, lookups: false)->resolveForBackgroundJob(self::WEBHOOK, 'integriq');
+		$this->access(active: false, lookups: false)->resolveForBackgroundJob(new SystemCredentialUse(self::WEBHOOK, 'integriq'));
 	}//end testBackgroundResolveIsRefusedOutsideASystemOperation()
 
 	/** (b) With a session present this path is refused; the session path is the broker's own. */
 	public function testBackgroundResolveIsRefusedWithASession(): void {
 		$this->expectException(CredentialAccessDeniedException::class);
-		$this->access(active: true, sessionUid: 'alice', lookups: false)->resolveForBackgroundJob(self::WEBHOOK, 'integriq');
+		$this->access(active: true, sessionUid: 'alice', lookups: false)->resolveForBackgroundJob(new SystemCredentialUse(self::WEBHOOK, 'integriq'));
 	}//end testBackgroundResolveIsRefusedWithASession()
+
+	/**
+	 * Verify a delivery through the new value objects.
+	 *
+	 * @param SystemCredentialAccess $access       The access under test.
+	 * @param string                 $credentialId The credential id.
+	 * @param string                 $appId        The calling app.
+	 * @param string                 $scheme       The scheme.
+	 * @param string                 $body         The raw body.
+	 * @param array<string, string>  $headers      The headers.
+	 *
+	 * @return bool
+	 */
+	private function verify(SystemCredentialAccess $access, string $credentialId, string $appId, string $scheme, string $body, array $headers): bool {
+		return $access->verifyWebhookSignature(
+			use: new SystemCredentialUse(credentialId: $credentialId, appId: $appId),
+			delivery: (new WebhookDelivery(scheme: $scheme, payload: $body))->withHeaders(headers: $headers)
+		);
+	}//end verify()
 
 	/**
 	 * Keep one log line (called by the test logger).
@@ -258,10 +282,10 @@ class SystemCredentialAccessTest extends TestCase {
 
 		return new SystemCredentialAccess(
 			broker: $broker,
-			systemScope: $scope,
-			objects: $objects,
-			userSession: $session,
-			logger: $logger
+			checks: new SystemCredentialChecks(
+				caller: new SystemCallerCheck(systemScope: $scope, userSession: $session),
+				records: new SystemCredentialRecords(objects: $objects, logger: $logger)
+			)
 		);
 	}//end access()
 }//end class
