@@ -335,4 +335,48 @@ class ManifestServiceTest extends TestCase {
 		$this->assertSame('dave', $userCtx['id']);
 		$this->assertArrayNotHasKey('broken', $userCtx);
 	}//end testFailingCalculationIsSkippedGracefully()
+
+	/**
+	 * Slugs the enrichment must refuse: not a string, longer than 128
+	 * characters, or outside [A-Za-z0-9_-].
+	 *
+	 * @return array<string, array{0: mixed, 1: string}>
+	 */
+	public static function refusedSlugs(): array {
+		return [
+			'not a string' => [42, '42'],
+			'129 chars'    => [str_repeat('a', 129), "'" . str_repeat('a', 129) . "'"],
+			'a path'       => ['../profile', "'../profile'"],
+			'a space'      => ['user profile', "'user profile'"],
+		];
+	}//end refusedSlugs()
+
+	/**
+	 * An invalid slug fails closed: runtime.user is null, a warning names the
+	 * slug, and neither the schema nor a profile is looked up.
+	 *
+	 * @param mixed  $slug     The declared currentUserSchema.
+	 * @param string $exported The slug as the warning prints it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/openregister-app-manifest/spec.md#scenario-invalid-schema-slug-fails-closed
+	 */
+	#[\PHPUnit\Framework\Attributes\DataProvider('refusedSlugs')]
+	public function testAnInvalidSlugFailsClosedWithAWarning(mixed $slug, string $exported): void {
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('alice');
+		$this->userSession->method('getUser')->willReturn($user);
+
+		$this->schemaMapper->expects($this->never())->method($this->anything());
+		$this->objectService->expects($this->never())->method($this->anything());
+		$this->logger->expects($this->once())
+			->method('warning')
+			->with('[ManifestService] Rejected invalid currentUserSchema slug ' . $exported);
+
+		$result = $this->service->getEnrichedManifest(['currentUserSchema' => $slug, 'pages' => []]);
+
+		$this->assertArrayHasKey('user', $result['runtime']);
+		$this->assertNull($result['runtime']['user']);
+	}//end testAnInvalidSlugFailsClosedWithAWarning()
 }//end class
