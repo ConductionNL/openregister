@@ -20,8 +20,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Notifications\BackgroundJob;
 
+use OCA\OpenRegister\Kernel\Contracts\BusinessCalendarInterface;
 use OCA\OpenRegister\Kernel\Contracts\BusinessTimeInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterEvaluator;
+use RuntimeException;
 
 /**
  * Where the scheduled notification scan finds its schemas and objects, and how it filters them.
@@ -42,4 +44,32 @@ final readonly class ScheduledObjectSources {
 		public ?BusinessTimeInterface $businessTime = null,
 	) {
 	}//end __construct()
+
+	/**
+	 * The business-time calculator a reminder counts its offsets with.
+	 *
+	 * @return BusinessTimeInterface The calculator and its working calendars.
+	 *
+	 * @throws RuntimeException When no business time is wired.
+	 */
+	public function requireBusinessTime(): BusinessTimeInterface {
+		if ($this->businessTime === null) {
+			throw new RuntimeException('it counts its offsets and no business-time calculator is available');
+		}
+
+		return $this->businessTime;
+	}//end requireBusinessTime()
+
+	/**
+	 * The working calendar an organisation counts business units on.
+	 *
+	 * @param string|null $organisation The organisation, or null for the default calendar.
+	 *
+	 * @return BusinessCalendarInterface The calendar.
+	 *
+	 * @throws RuntimeException When no business time is wired.
+	 */
+	public function calendarFor(?string $organisation): BusinessCalendarInterface {
+		return $this->requireBusinessTime()->calendarFor(organisation: $organisation);
+	}//end calendarFor()
 }//end class
