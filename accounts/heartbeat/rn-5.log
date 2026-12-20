@@ -47,3 +47,4 @@
 2026-12-20T07:04:44Z rn-5 end app-thematiq green:yes scenarios:875->862 perf:0 sig:0
 2026-12-20T07:14:30Z rn-5 end app-thematiq green:yes scenarios:875->832 perf:0 sig:0
 - 2026-12-20T07:14:30Z rn-5 run-end 15m reason:context-full lanes:app-thematiq
+2026-12-20T08:00:34Z rn-5 start
