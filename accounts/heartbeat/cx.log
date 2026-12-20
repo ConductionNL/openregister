@@ -2186,3 +2186,5 @@
 2026-12-20T13:33:01Z cx-2 start
 2026-12-20T13:33:59Z cx-2 end coordinator 3 decisions, health unchanged
 2026-12-20T13:40:01Z cx-3 start
+2026-12-20T13:47:03Z cx-7 end or-phpmd-size ExcessiveClassComplexity/TooManyMethods/TooManyPublicMethods: 418->416 (openregister#16491)
+- 2026-12-20T13:47:03Z cx-7 run-end 37m reason:other: lane batch pushed; ~8 min left is too short for another extraction plus verification, and a third push would restart #16491's CI again lanes:or-phpmd-size(openregister#16491)
