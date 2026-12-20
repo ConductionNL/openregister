@@ -3434,6 +3434,7 @@ Service/Rbac/DenyBlockReaderInterface.php,,Service,,,,,Core
 Service/Rbac/DenyDecisionsInterface.php,,Service,,,,,Core
 Service/Rbac/DenyPrincipalsInterface.php,,Service,,,,,Core
 Service/Rbac/DepartmentMatrixCompiler.php,162,Service,Access,Access/Service/Rbac/DepartmentMatrixCompiler.php,0,164,Core
+Service/Rbac/MatrixRowValues.php,83,Service,Access,Access/Service/Rbac/MatrixRowValues.php,0,,Core
 Service/Rbac/DepartmentMatrixPersonValues.php,93,Service,Access,Access/Service/Rbac/DepartmentMatrixPersonValues.php,0,,Core
 Service/Rbac/DepartmentMatrixValidator.php,181,Service,Access,Access/Service/Rbac/DepartmentMatrixValidator.php,0,132,Core
 Service/Rbac/DerivedGrantResolver.php,109,Service,Access,Access/Service/Rbac/DerivedGrantResolver.php,0,,Core

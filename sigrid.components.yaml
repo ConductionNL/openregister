@@ -1622,6 +1622,7 @@ components:
       - ".*/lib/Service/Rbac/MatrixCompileRun[.]php"
       - ".*/lib/Service/Rbac/MatrixRowKeys[.]php"
       - ".*/lib/Service/Rbac/MatrixRowRun[.]php"
+      - ".*/lib/Service/Rbac/MatrixRowValues[.]php"
       - ".*/lib/Service/Rbac/MatrixRowWhere[.]php"
       - ".*/lib/Service/Rbac/MatrixRowsFromApps[.]php"
       - ".*/lib/Service/Rbac/MatrixShape[.]php"
