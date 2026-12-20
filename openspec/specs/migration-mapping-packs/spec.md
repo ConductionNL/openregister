@@ -362,6 +362,7 @@ every save.
 - **GIVEN** an administrator
 - **WHEN** they send `PUT /api/migration-packs/{id}` for a row id that is not stored
 - **THEN** the server answers 404 with `error` `pack-not-found`
+- @e2e exclude covered by tests/Unit/Controller/MigrationPacksControllerTest.php::testAnUnknownRowIdAnswersPackNotFound (phpunit)
 
 #### Scenario: An update based on an older read is refused
 
@@ -447,12 +448,14 @@ shows the fields the import would write and the row's errors.
 - **GIVEN** an administrator and a valid definition
 - **WHEN** they send a preview with 21 rows
 - **THEN** the server answers 400 with `error` `too-many-rows` and maps nothing
+- @e2e exclude covered by tests/Unit/Controller/MigrationPacksControllerTest.php::testPreviewRejectsMoreThanTheMaximumRows (phpunit)
 
 #### Scenario: A malformed preview request is refused
 
 - **GIVEN** an administrator
 - **WHEN** they send a preview without a `definition` object, or with `rows` that are not a list of objects
 - **THEN** the server answers 400 with `error` `invalid-request` and maps nothing
+- @e2e exclude covered by tests/Unit/Controller/MigrationPacksControllerTest.php::testPreviewRejectsAMalformedRequest (phpunit)
 
 #### Scenario: An oversized preview request is refused
 
