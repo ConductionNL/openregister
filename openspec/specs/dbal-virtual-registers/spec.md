@@ -222,3 +222,4 @@ non-administrator and 404 for a source of another organisation.
 - **GIVEN** the administrator from the first scenario
 - **WHEN** buildiq calls `POST /index.php/apps/openregister/api/sources/{id}/query-preview` with the join
 - **THEN** the answer lists the columns `id`, `status` and `naam` with their types and at most 50 rows
+- @e2e exclude covered by tests/Unit/Service/Dbal/QueryPreviewServiceTest.php::testAJoinPreviewsFiftyRowsWithTypedColumns (phpunit; a join preview answers its columns with types and at most 50 rows)
