@@ -33,6 +33,8 @@ use OCP\IUser;
 
 /**
  * Whether the caller may dismiss or restore a duplicate pair of a schema.
+ *
+ * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-reviewed-pair-is-recorded-as-not-a-duplicate-and-stops-being-offered-req-dmd-003
  */
 final class DuplicateDismissPermission {
 	/**

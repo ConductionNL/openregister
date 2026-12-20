@@ -31,6 +31,8 @@ use OCP\IRequest;
 
 /**
  * Reads the duplicate-detection request parameters.
+ *
+ * @spec openspec/specs/duplicate-detection/spec.md
  */
 final class DuplicateRequestParams {
 	/**

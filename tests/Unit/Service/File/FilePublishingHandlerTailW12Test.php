@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Files\Db\FileMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileReadRestrictionInterface;
 use OCA\OpenRegister\Service\File\FilePublishingHandler;
+use OCA\OpenRegister\Service\File\ObjectFilesZip;
 use OCA\OpenRegister\Service\FileHandlerSupportInterface;
 use OCP\Files\File;
 use OCP\IServerContainer;
@@ -122,10 +123,10 @@ class FilePublishingHandlerTailW12Test extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownZipErrorCodeIsNamed(): void {
-		$handler = $this->handler(file: $this->createMock(File::class));
-		$method  = new ReflectionMethod(FilePublishingHandler::class, 'getZipErrorMessage');
+		$zip    = new ObjectFilesZip(fileService: null, logger: new NullLogger());
+		$method = new ReflectionMethod(ObjectFilesZip::class, 'getZipErrorMessage');
 
-		$this->assertSame('Unknown error code: 9999', $method->invoke($handler, 9999));
-		$this->assertSame('Can\'t open file', $method->invoke($handler, \ZipArchive::ER_OPEN));
+		$this->assertSame('Unknown error code: 9999', $method->invoke($zip, 9999));
+		$this->assertSame('Can\'t open file', $method->invoke($zip, \ZipArchive::ER_OPEN));
 	}//end testAnUnknownZipErrorCodeIsNamed()
 }//end class

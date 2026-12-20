@@ -34,6 +34,8 @@ use OCP\Files\IRootFolder;
 
 /**
  * Builds the overview rows of the file extraction listing.
+ *
+ * @spec openspec/specs/text-extraction/spec.md
  */
 final class FileExtractionRows {
 	/**
@@ -84,6 +86,8 @@ final class FileExtractionRows {
 	 * @param array $summaries The summaries.
 	 *
 	 * @return array<int, array<string, mixed>> The rows.
+	 *
+	 * @spec openspec/specs/text-extraction/spec.md
 	 */
 	public function rowsOf(array $summaries): array {
 		$data = [];

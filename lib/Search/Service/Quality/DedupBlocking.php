@@ -32,6 +32,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 
 /**
  * Buckets objects by blocking token and scores a candidate within its bucket.
+ *
+ * @spec openspec/specs/duplicate-detection/spec.md
  */
 final class DedupBlocking {
 	/**

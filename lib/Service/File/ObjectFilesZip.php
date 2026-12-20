@@ -31,6 +31,8 @@ use ZipArchive;
 
 /**
  * Writes the ZIP archive of an object's files.
+ *
+ * @spec openspec/specs/file-actions/spec.md
  */
 final class ObjectFilesZip {
 	/**
@@ -88,6 +90,8 @@ final class ObjectFilesZip {
 	 * @return int How many files were added.
 	 *
 	 * @throws Exception When the archive cannot be opened or finalised.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function write(string $path, array $files): int {
 		$zip = new ZipArchive();
