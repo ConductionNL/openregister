@@ -44,6 +44,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\AppHost\Controller;
 
 use OCA\OpenRegister\AppHost\Controller\Support\GenericStoreControllerServices;
+use OCA\OpenRegister\AppHost\Controller\Support\StoreSearchFallback;
+use OCA\OpenRegister\AppHost\Controller\Support\StoreSearchKinds;
 use OCA\OpenRegister\AppHost\Service\GenericStoreService;
 use OCA\OpenRegister\AppHost\Service\StoreDescriptor;
 use OCA\OpenRegister\AppHost\Service\StoreListing;
@@ -58,7 +60,6 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
-use stdClass;
 use Throwable;
 
 /**
@@ -136,7 +137,7 @@ class GenericStoreController extends Controller {
 			// The app aliased the route but declared no `store` block. Report
 			// not_configured rather than 404: the page then renders its
 			// (empty) built-in list instead of reading as a broken endpoint.
-			return self::searchFallback(outcome: GenericStoreService::OUTCOME_NOT_CONFIGURED, store: null);
+			return (new StoreSearchFallback(outcome: GenericStoreService::OUTCOME_NOT_CONFIGURED))->response(store: null);
 		}
 
 		return $this->searchOrFallback(store: $store);
@@ -159,29 +160,11 @@ class GenericStoreController extends Controller {
 				message: sprintf('[AppHost\\Store] search failed for %s: %s', $this->appName, $e->getMessage()),
 				context: ['file' => __FILE__, 'line' => __LINE__]
 			);
-			return self::searchFallback(outcome: GenericStoreService::OUTCOME_UNREACHABLE, store: $store);
+			return (new StoreSearchFallback(outcome: GenericStoreService::OUTCOME_UNREACHABLE))->response(store: $store);
 		}
 
 		return $this->searchAnswer(store: $store, result: $result);
 	}//end searchOrFallback()
-
-	/**
-	 * A search answer without cards: no store declared, or the registry did not answer.
-	 *
-	 * @param string             $outcome The generic outcome.
-	 * @param StoreManifest|null $store   The declared store block, null when there is none.
-	 *
-	 * @return JSONResponse 200 with `{outcome, cards, kinds, builtIn}`.
-	 */
-	private static function searchFallback(string $outcome, ?StoreManifest $store): JSONResponse {
-		$data = ['outcome' => $outcome, 'cards' => [], 'kinds' => [], 'builtIn' => []];
-		if ($store !== null) {
-			$data['kinds']   = $store->kinds;
-			$data['builtIn'] = $store->builtIn;
-		}
-
-		return new JSONResponse(data: $data, statusCode: Http::STATUS_OK);
-	}//end searchFallback()
 
 	/**
 	 * The search answer for a store that answered.
@@ -201,7 +184,8 @@ class GenericStoreController extends Controller {
 		// type ids are the honest filter set when the app names no kinds of its
 		// own. Falling through to the shared kind vocabulary would offer chips
 		// (`adapter`, `agent-template`) that match nothing on this page.
-		$kinds = $this->searchKinds(store: $store);
+		$searchKinds = new StoreSearchKinds(catalog: $this->services->sources->catalog);
+		$kinds       = $searchKinds->kinds(store: $store);
 
 		// 🔴 `builtIn` RIDES BACK FOR THE SAME REASON `kinds` DOES.
 		//
@@ -224,7 +208,7 @@ class GenericStoreController extends Controller {
 				'outcome' => $result['outcome'],
 				'cards' => $result['cards'],
 				'kinds' => $kinds,
-				'kindNames' => $this->kindNames(store: $store, kinds: $kinds),
+				'kindNames' => $searchKinds->names(store: $store, kinds: $kinds),
 				'builtIn' => $store->builtIn,
 				'installed' => $this->services->install->ledger->installedIn(appId: $this->appName),
 			],
@@ -247,77 +231,6 @@ class GenericStoreController extends Controller {
 
 		return $value;
 	}//end stringParam()
-
-	/**
-	 * The filter kinds a search answers with: the app's declared kinds, or a
-	 * federated store's offered type ids when it names no kinds of its own.
-	 *
-	 * @param StoreManifest $store The declared store block.
-	 *
-	 * @return array<int, string>
-	 */
-	private function searchKinds(StoreManifest $store): array {
-		if ($store->kinds === [] && $store->isFederated() === true) {
-			return $this->offeredTypes(store: $store);
-		}
-
-		return $store->kinds;
-	}//end searchKinds()
-
-	/**
-	 * The display names of the kinds a federated store offers, so the page
-	 * labels a chip "NL Design theme" rather than `nldesign.theme` before any
-	 * card of that type exists. Empty for a store with kinds of its own.
-	 *
-	 * @param StoreManifest      $store The declared store block.
-	 * @param array<int, string> $kinds The kinds the search answers with.
-	 *
-	 * @return array<string, string>|object Type id to name; an empty object when there are none.
-	 *
-	 * @spec openspec/changes/federated-config-sharing
-	 */
-	private function kindNames(StoreManifest $store, array $kinds): array|object {
-		if ($store->kinds !== [] || $store->isFederated() === false) {
-			return new stdClass();
-		}
-
-		$names = $this->services->sources->catalog->typeNames(typeIds: $kinds);
-		if ($names === []) {
-			return new stdClass();
-		}
-
-		return $names;
-	}//end kindNames()
-
-	/**
-	 * The declared type ids this store offers: those an installed app owns.
-	 *
-	 * A type an optional app registers (`nldesign.theme`) is left out while
-	 * that app is disabled, so its chip does not appear and no search walks
-	 * it. When the store owns none of its declared types the declared list is
-	 * kept, so the store stays on the configuration path and the catalogue
-	 * still names the manifest error, rather than silently falling back to
-	 * the objects API.
-	 *
-	 * @param StoreManifest $store The declared store block.
-	 *
-	 * @return array<int, string>
-	 *
-	 * @spec openspec/changes/federated-config-sharing
-	 */
-	private function offeredTypes(StoreManifest $store): array {
-		$declared = $store->declaredTypes();
-		if ($declared === []) {
-			return [];
-		}
-
-		$owned = $this->services->sources->catalog->ownedTypes(typeIds: $declared);
-		if ($owned === []) {
-			return $declared;
-		}
-
-		return $owned;
-	}//end offeredTypes()
 
 	/**
 	 * Install one store item into this instance.
@@ -714,7 +627,7 @@ class GenericStoreController extends Controller {
 				cardFields: $store->cardFields
 			),
 			sharing: new StoreSharing(
-				types: $this->offeredTypes(store: $store),
+				types: (new StoreSearchKinds(catalog: $this->services->sources->catalog))->offeredTypes(store: $store),
 				publishFields: $store->publishFields,
 				publishGroups: $store->publishGroups
 			)
