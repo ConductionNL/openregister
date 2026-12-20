@@ -14,3 +14,4 @@ SQLite, so the order matches OpenRegister's own lists.
 - **GIVEN** objects titled "Leverancier IBAN-wijziging" and "Leverancier accreditatie"
 - **WHEN** a client orders by `title` ascending
 - **THEN** "Leverancier accreditatie" comes first
+- @e2e exclude covered by tests/Unit/Db/MagicSearchHandlerDateSortTest.php::testNonDatePropertyKeepsBareColumn (phpunit; ordering on the string property title compares LOWER(title) first, so 'Leverancier accreditatie' precedes 'Leverancier IBAN-wijziging')
