@@ -223,11 +223,13 @@ All user-visible strings in the Provider, Filter, and Settings MUST use `IL10N` 
 - **GIVEN** a user with Nextcloud locale set to `nl`
 - **WHEN** the activity stream displays an `object_created` event
 - **THEN** the parsed subject SHALL use Dutch translation (e.g., `'Object aangemaakt: Omgevingsvergunning'`)
+- @e2e exclude no screen of ours: the activity stream is rendered by the Nextcloud Activity app; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Activity\ActivityDutchTranslationTest::testAnObjectCreatedEventReadsInDutch and OCA\OpenRegister\Tests\Unit\Activity\ActivityDutchTranslationTest::testEveryRegisterAndSchemaSubjectReadsInDutch
 
 #### Scenario: Filter name is translated
 - **GIVEN** a user with locale `nl`
 - **WHEN** the activity filter list is displayed
 - **THEN** the OpenRegister filter name SHALL be `'Open Register'` (same in both languages as it is a product name)
+- @e2e exclude no screen of ours: the activity stream is rendered by the Nextcloud Activity app; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Activity\ActivityDutchTranslationTest::testTheFilterNameIsTheProductNameInDutch
 
 #### Scenario: Setting names are translated
 - **GIVEN** a user with locale `nl`
@@ -236,6 +238,7 @@ All user-visible strings in the Provider, Filter, and Settings MUST use `IL10N` 
   - `'Object wijzigingen'` for object setting
   - `'Register wijzigingen'` for register setting
   - `'Schema wijzigingen'` for schema setting
+- @e2e exclude no screen of ours: the activity stream is rendered by the Nextcloud Activity app; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Activity\ActivityDutchTranslationTest::testTheSettingNamesAreDutch
 
 ### Requirement: Tier-2 Object Activity Read Surface
 The service MUST resolve NC Activity entries linked to an OR object via the `[or:{objectUuid}]` subject marker, apply optional type / actor / date-range filters, return a bounded cursor-paginated page ordered newest-first, and return an empty result set (never throw) when the NC Activity app is not installed or a query fails.
