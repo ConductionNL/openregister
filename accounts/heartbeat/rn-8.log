@@ -53,3 +53,5 @@
 2026-12-20T17:57:07Z rn-8 end or-phpmd-coupling-2 CouplingBetweenObjects: 25->1 on touched files (#16498 0c8682c49)
 - 2026-12-20T17:57:07Z rn-8 run-end 36m reason:other: push budget reached on both lane PRs (#16498 3 pushes, #16499 2 pushes), remaining priority-1 lanes leased or waiting lanes:or-phpmd-coupling-2,or-phpmd-size-2
 2026-12-20T18:22:07Z rn-8 start
+2026-12-20T18:59:03Z rn-8 end or-phpmd-size ExcessiveClassComplexity,TooManyMethods: 334->314 (#16491 0c14f73a)
+- 2026-12-20T18:59:03Z rn-8 run-end 36m reason:other: push budget reached on the lane PR (#16491, 3 pushes this run; a 4th would cancel its CI again) and no time left to set up another repo's lane lanes:or-phpmd-size
