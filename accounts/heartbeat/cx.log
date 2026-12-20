@@ -1868,3 +1868,5 @@
 - 2026-12-20T03:32:27Z cx-5 run-end 40m reason:other: stopped at 40m to save state; remaining larpinq units sit in classes at the phpmd complexity cap and need a class split first (handed over in app-state) lanes:perf-decidiq,app-larpinq
 2026-12-20T03:32:53Z cx-2 start
 2026-12-20T03:34:33Z cx-7 end app-decidiq green:yes(per rn-5) scenarios:0 perf:0 sig:2 units (#3105)
+2026-12-20T03:35:33Z cx-7 end perf-larpinq(waits #1402) app-hermiq(#2490 draft, #2491) app-decidiq(#3105 +2 units)
+- 2026-12-20T03:35:33Z cx-7 run-end 25m reason:other: decidiq's next unit (Notifier::prepare) needs a 4-param renderer redesign that would not fit before the 45-min mark; the hermiq PR follow-ups need a decision (golden case 4) or a base-branch merge, both queued; every other app-* lane was leased or had just run lanes:perf-larpinq,app-hermiq,app-decidiq
