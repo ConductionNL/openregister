@@ -688,6 +688,7 @@ Saving a source with `schedule` and `runAs` SHALL write one flow whose uuid is t
 - **WHEN** the administrator changes the schedule and saves again
 - **THEN** exactly one flow with the source's uuid MUST exist
 - **AND** its schedule trigger MUST carry the new cron expression
+- @e2e exclude {a save path with no screen of its own; asserted by phpunit:Service\Sync\SourceHarvestFlowTest::testAChangedScheduleOnAPublishedFlowDraftsThenRepublishes (the stored flow keyed by the source uuid is updated with the new cron, nothing inserted) and Service\Sync\SourceHarvestFlowTest::testASecondSaveWithTheSameGraphUpdatesInPlaceAndDisables}
 
 #### Scenario: sync now starts the flow
 
