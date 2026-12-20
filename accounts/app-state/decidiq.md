@@ -402,3 +402,7 @@
 - TRAP (re-learned): DecidiqRequestDecisionNode and DecisionIntegrationService splits raise phpmd class complexity (new finding). Run `vendor/bin/phpmd <file> text phpmd.xml` on each touched file against its FETCH_HEAD version before pushing, as well as gate-122.
 - TRAP: composer-local.json is TRACKED on feature/refactoring; an untracked copy blocks the merge. Move it aside before merging.
 - Next: run the gate-122 report on feature/refactoring's current head (not on this branch) to list units still over the bound; only then pick units. Survivors still unpinned: ProofPackage renderer missing-version '-' fallback.
+
+## 2026-12-20T22:33:01Z cb-1 (sonnet, app-decidiq)
+- Goal 1: main green at f557dff (CI success). Open PRs to main (#3069, #3068, #3026, #2764, #2761, #2759) are all mergeable, none CONFLICTING; #3069 has no failing checks, only waits on merge. Nothing to unblock.
+- Goals 2-4 not started this run (no stack built); the notes above (rn-2, dd-2) still list the next steps.
