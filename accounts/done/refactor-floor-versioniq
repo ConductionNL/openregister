@@ -1,0 +1,1 @@
+2026-12-20T18:26:25Z cc-8: floor check against-floor PASSES on versioniq main cf2f1655 (overall 4.96 vs floor 4.94; duplication 5.12, unit_complexity 4.63, unit_interfacing 4.22, module_coupling 5.19); feature/refactoring is 0 ahead / 282 behind main, nothing of its own

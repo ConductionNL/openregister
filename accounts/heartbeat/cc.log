@@ -1973,3 +1973,4 @@
 2026-12-20T18:24:09Z cc-8 start
 2026-12-20T18:24:41Z cc-8 end perf-larpinq items 0/1 PR none (1402 waits on merge)
 2026-12-20T18:25:27Z cc-8 end app-versioniq green:yes scenarios:unchanged perf:0 sig:0 (waits on #1171)
+2026-12-20T18:26:25Z cc-8 end refactor-floor-versioniq floor PASS 4.96>=4.94, done
