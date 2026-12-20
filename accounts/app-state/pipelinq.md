@@ -138,3 +138,8 @@
 - Drift (in the PR body): pos-payment-methods 'No reason' 422 vs 400; my-work 'No Calendar app'; marketing-campaigns per-channel cost cell; zgw clock-skew message has no timestamps; klachtenregistratie 'Default SLA for unconfigured categories' (code gives the six-week legal term); campaign-events Edit form action has no visibleWhen.
 - Trap: a mock object's own ->method() takes no named argument (Unknown named parameter $constraint); only ->expects(...)->method(constraint:) does. And contact-log 'Opening the dialog writes nothing' survives a single mutation of isDraftFormEmpty (guarded twice): not linked.
 - Next: skill-routing CRUD/assign scenarios (check #5422 first, dd-5 did capacity/availability), callback 'Concurrent claim conflict' (CallbackService validateClaim already-claimed), more UNTESTED quoted-text scenarios (list idea above). Goals 3/4 still not started.
+
+## 2026-12-20T02:55:59Z rc-5 (sonnet, short pass)
+- Goal 1: main cfcfbb86 green (no failing check runs). All 15 open PRs (#5377-#5423 coverage/perf) mergeable clean, none conflicting; the 14 coverage PRs wait on a merge into feature/test-coverage.
+- Goal 2: no code. Checked rn-8's lead 'Concurrent claim conflict' (callback-management): spec drift, not a test gap. Spec wants OpenRegister optimistic concurrency + message 'This task has already been claimed'; CallbackController::claim answers 403 'Task is already claimed by a user' from validateClaim (pre-check only, no version check). Needs a spec revision or a build change.
+- 15 coverage PRs open on the same spec files make a 16th batch mostly overlap; merge them first, then re-measure.
