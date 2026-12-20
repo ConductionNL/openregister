@@ -35,7 +35,6 @@ use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
 use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Support\FilterParams;
-use OCP\AppFramework\Db\Entity;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
@@ -58,6 +57,13 @@ class ViewPresentationService {
 	 * @var ObjectOperationsInterface|null
 	 */
 	private ?ObjectOperationsInterface $objectService = null;
+
+	/**
+	 * Keys an object result for the calendar merge.
+	 *
+	 * @var ObjectResultIdentity
+	 */
+	private readonly ObjectResultIdentity $identity;
 
 	/**
 	 * Constructor.
@@ -84,6 +90,7 @@ class ViewPresentationService {
 		// slug resolves inside it. Absent, the lookup is the global one.
 		private readonly ?RegisterMapperInterface $registerMapper = null,
 	) {
+		$this->identity = new ObjectResultIdentity();
 	}//end __construct()
 
 	/**
@@ -369,7 +376,7 @@ class ViewPresentationService {
 		$objectsById = [];
 		foreach ($queries as $query) {
 			foreach (($this->objects()->searchObjectsPaginated(query: $query)['results'] ?? []) as $object) {
-				$objectsById[$this->objectIdentity(object: $object)] = $object;
+				$objectsById[$this->identity->of(object: $object)] = $object;
 			}
 		}
 
@@ -462,78 +469,4 @@ class ViewPresentationService {
 
 		return $objectQuery;
 	}//end buildBaseObjectQuery()
-
-	/**
-	 * Derive a stable identity for an object result used to de-duplicate
-	 * the starting/spanning calendar query merge.
-	 *
-	 * @param mixed $object A single result row from searchObjectsPaginated()
-	 *
-	 * @return string The object's identity key
-	 */
-	private function objectIdentity(mixed $object): string {
-		if (is_array($object) === true) {
-			return $this->rowIdentity(row: $object);
-		}
-
-		// Nextcloud entities serve get*() through Entity::__call() and declare the
-		// accessors only as `@method`, so method_exists($row, 'getId') is FALSE for
-		// every ObjectEntity searchObjectsPaginated() hands back. That sent both
-		// queries to spl_object_hash(), which is unique per PHP instance — so the
-		// same DB row, hydrated once by the "starting" query and once by the
-		// "spanning" query, produced TWO keys and rendered twice on the calendar.
-		$identity = null;
-		if ($object instanceof Entity) {
-			$identity = $this->entityIdentity(entity: $object);
-		}
-
-		return $identity ?? spl_object_hash((object)$object);
-	}//end objectIdentity()
-
-	/**
-	 * Identity of an array row: its id, else its uuid, else a hash of the row.
-	 *
-	 * @param array<mixed> $row The row.
-	 *
-	 * @return string
-	 */
-	private function rowIdentity(array $row): string {
-		$id = $row['id'] ?? $row['uuid'] ?? null;
-		if ($id !== null) {
-			return (string) $id;
-		}
-
-		return hash(algo: 'xxh128', data: serialize($row));
-	}//end rowIdentity()
-
-	/**
-	 * Identity of an entity: its uuid, else its id, else none.
-	 *
-	 * The uuid is read only when property_exists() says the entity has one: the
-	 * membership test Entity::getter() itself uses.
-	 * uuid is preferred over id so an entity row and an already-rendered array
-	 * row of the SAME object collapse to one key: getObject()/jsonSerialize()
-	 * publish the uuid under 'id', which is what rowIdentity() reads.
-	 *
-	 * @param Entity $entity The entity.
-	 *
-	 * @return string|null
-	 */
-	private function entityIdentity(Entity $entity): ?string {
-		$uuid = null;
-		if (property_exists($entity, 'uuid') === true) {
-			// A plain Entity declares getUuid() only through __call(); the callable dispatches as a direct call would.
-			$uuid = call_user_func([$entity, 'getUuid']);
-		}
-
-		if ($uuid !== null && $uuid !== '') {
-			return (string) $uuid;
-		}
-
-		if ($entity->getId() !== null) {
-			return (string) $entity->getId();
-		}
-
-		return null;
-	}//end entityIdentity()
 }//end class
