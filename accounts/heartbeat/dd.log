@@ -639,3 +639,4 @@
 2026-12-20T18:01:54Z dd-4 end or-phpmd-coupling-2 released unworked: every unclaimed CBO class left needs a ctor/DI change or a multi-parameter moved unit (see app-state/openregister.md dd-4 run end)
 2026-12-20T18:02:44Z dd-8 start
 2026-12-20T18:06:44Z dd-5 end app-filinq green:yes scenarios:216->216 perf:0 sig:30 units (#2972 head 2b96c74)
+2026-12-20T18:10:46Z dd-3 end app-pipelinq green:yes scenarios:n/a (goal 2 waits on 15 cov PRs) perf:0 sig:21 units (#5424 head a2c66215)
