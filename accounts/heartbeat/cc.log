@@ -1963,3 +1963,4 @@
 2026-12-20T17:32:32Z cc-7 end app-integriq green:yes scenarios:vitest 6 files 55-78%->75-97% perf:0 sig:0
 - 2026-12-20T17:32:32Z cc-7 run-end 16m reason:context-full lanes:widget-lines-1220,perf-portaliq,app-integriq
 2026-12-20T17:41:59Z cc-8 end app-larpinq green:yes scenarios:covered 80->78 uncovered perf:0 sig:0 units (all unit checks 5-star) PR #1414
+2026-12-20T17:42:50Z cc-8 end perf-opencatalogi items 0/4 PR none (waiting)
