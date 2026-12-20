@@ -748,6 +748,7 @@ For every schema in a register, the system SHALL serve `/api/objects/{register}/
 - **GIVEN** an object with `soort: eik` and `hoogte: 12`
 - **WHEN** a client sends `PATCH` with `{"hoogte": 14}`
 - **THEN** `hoogte` is 14 and `soort` is still `eik`
+- @e2e exclude a PATCH merge with no screen of its own; asserted by phpunit:Service\ObjectServicePatchObjectTest::testAnOmittedKeyIsPreserved and Service\ObjectServicePatchObjectTest::testTheMergedResultIsWhatTravelsOnToTheSave
 
 #### Scenario: A caller without rights is refused
 - **GIVEN** a schema with `delete: ["beheer"]` and a caller outside `beheer`
