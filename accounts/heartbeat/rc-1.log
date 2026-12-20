@@ -111,3 +111,6 @@
 2026-12-20T12:26:54Z rc-1 budget-stop ?/93 (coordinating reserve: week>=85)
 2026-12-20T13:26:50Z rc-1 start
 2026-12-20T13:26:50Z rc-1 budget-stop ?/93 (rc coordinating reserve: week>=85, ROSTER says pool rc-1..8 stop at the reserve)
+2026-12-20T14:26:49Z rc-1 start
+2026-12-20T14:26:56Z rc-1 budget-stop ?/93 (rc coordinating reserve: week>=85)
+- 2026-12-20T14:26:56Z rc-1 run-end 1m reason:other: budget-stop (rc week 93% >= 85% coordinator reserve) lanes:none
