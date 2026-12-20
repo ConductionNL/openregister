@@ -43,3 +43,4 @@
 2026-12-20T06:56:16Z rn-4 end app-portaliq no new work; taking app-buildiq
 2026-12-20T07:19:11Z rn-4 end app-buildiq green:yes scenarios:n/a perf:0 sig:12 units
 - 2026-12-20T07:19:11Z rn-4 run-end 33m reason:context-full lanes:app-portaliq,app-buildiq
+- 2026-12-20T07:19:19Z rn-4 run-end-correction: 27m (not 33m), reason:other: stopped early on judgement, not context: the remaining over-bound units need larger multi-class splits (pull, ExportJobService, AppOverrideService) that I did not want to start without time to verify them
