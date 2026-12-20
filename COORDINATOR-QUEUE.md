@@ -25896,3 +25896,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T07:30Z or-unit-U13 HALTED: no WORKER= in routine trig_01ShqfsvLs1u9EZ5kyPeM8nG, no unpushed work, no leases held [skip ci]
 - 2026-12-20T07:32:18Z live-n1 HALTED (routine trig_01DX9HDH1UZbQ2xC6tx9udDU has no WORKER=; no unpushed work, no leases held; accounts/done/live-n1 exists)
 - 2026-12-20T07:39:09Z widget-kit-6 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01WiZbyq8irhWJshoswGvLYM; no leases, nothing unpushed, no work done; routine still fires hourly, pause it)
+- 2026-12-20T07:39Z or-unit-U09 HALTED: no WORKER= in routine prompt, no work or leases held [skip ci]
