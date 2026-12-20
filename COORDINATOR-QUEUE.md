@@ -25549,3 +25549,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T01:33:58Z ovf-n1 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01CX6T9QaifAQHgqZ2KmDQzm 'cloud lane ovf-n1 :33'; no leases, nothing unpushed, no work done; this routine still fires hourly, pause it)
 - 2026-12-20T01:36:24Z or-mod-builder B3 HALTED (13 Dec halt, no WORKER= in routine trig_01PBXdV7DrowjM28CCC2aewS 'cloud modularity builder B3 :35'; no leases held, nothing unpushed, no work done; routine still fires hourly, pause it) [skip ci]
 - 2026-12-20T01:37:36Z app-stackiq (pool cx-7) READY stackiq#2878
+- 2026-12-20T01:39:05Z widget-kit-6 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01WiZbyq8irhWJshoswGvLYM; no leases, nothing unpushed, no work done; routine still fires hourly, pause it)
