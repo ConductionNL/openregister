@@ -1,1 +1,1 @@
-2026-12-20T08:36:13Z dd-1 three QUESTION lines (floor, terms facet, _ids blocker) + NOTE two old OR questions fixed; waits on coordinator answers
+2026-12-20T10:57:49Z cx-3 perf-openregister: Q2 needs no OR build (_limit=0 = every row; fix in nc-vue #3626 + grouped branch 73478318), Q3 _ids[] proven incl. RBAC
