@@ -157,7 +157,7 @@ class EscalationLadderService {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-an-escalation-rule-is-validated-against-its-sla-in-commensurable-units
 	 */
-	public function normaliseRules(mixed $rules, ?array $sla): array {
+	public function normaliseRules($rules, ?array $sla): array {
 		if (is_array($rules) === false) {
 			throw new FlowTimerValidationException(message: 'Escalation rules must be an array of rules.');
 		}
@@ -172,7 +172,7 @@ class EscalationLadderService {
 			);
 		}
 
-		return array_map(fn (mixed $rule, int|string $index): array => $this->normaliseRule(rule: $rule, index: (int)$index), $rules, array_keys($rules));
+		return array_map(fn ($rule, int|string $index): array => $this->normaliseRule(rule: $rule, index: (int)$index), $rules, array_keys($rules));
 	}//end normaliseRules()
 
 	/**
@@ -488,7 +488,7 @@ class EscalationLadderService {
 	 *
 	 * @throws FlowTimerValidationException On a non-object rule or any refused field.
 	 */
-	private function normaliseRule(mixed $rule, int $index): array {
+	private function normaliseRule($rule, int $index): array {
 		if (is_array($rule) === false) {
 			throw new FlowTimerValidationException(message: sprintf('Escalation rule #%d is not an object.', $index));
 		}
@@ -528,7 +528,7 @@ class EscalationLadderService {
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-each-escalation-rung-fires-exactly-once
 	 */
-	private function boundRecipients(mixed $binding, string $role): array {
+	private function boundRecipients($binding, string $role): array {
 		if (is_string($binding) === true && str_contains($binding, ':') === true) {
 			[$type, $id] = explode(':', $binding, 2);
 
