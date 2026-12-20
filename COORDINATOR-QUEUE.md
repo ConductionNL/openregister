@@ -25468,6 +25468,7 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T00:27Z or-unit-U08 HALTED: no WORKER= in routine prompt (HALT 13 Dec 2026); no unpushed work, no leases held [skip ci]
 - 2026-12-20T00:27:54Z app-openregister (pool dd-7) QUESTION openregister Newman crud is red on every PR into main: File 1-6 get 503 from MalwareScanGate (no files_antivirus in the CI Nextcloud; spec file-actions REQ-UMS-001 says refuse uploads without a scanner). Install files_antivirus (with a test scanner backend) in the Newman job, or make the collection assert the 503? Reproduced locally on NC 35 + OR main f7cbed96.
 - 2026-12-20T00:28Z or-mod-lander HALTED (routine 'cloud modularity lander R2 :27 (opus)' trig_0128MFyaDSB8Wqoy5NS964Tv, no WORKER= in prompt; nothing unpushed, no lease held, nothing landed) [skip ci]
+- 2026-12-20T00:43:10Z conduction-boards-gap-1217 (pool cx-1) READY nextcloud-vue#3620 430b36af (board look: detail-page body/side cards, History identifier foot and the folder tabs meeting them draw --cn-board-hairline instead of --color-border; default unchanged, conduction-new gets cobalt-200 as board PqCustomer; overlay on the sandbox demo: 23 cards rgb(220,227,240) -> rgb(182,194,221); PqCustomer today 17/7 with borderColor flagged on all 8 paired cards. Reaches the demo after an nc-vue release + pipelinq bump)
 - 2026-12-20T00:30Z or-unit-U13 interfacing: HALTED per wave7/UNIT-LANE.md (no WORKER= in routine prompt); no unpushed work, no leases held [skip ci]
 - 2026-12-20T00:30:09Z or-unit-U13 HALTED: lane HALT in force (no WORKER=), no unpushed work, no leases held [skip ci]
 - 2026-12-20T00:32:20Z live-n1 HALTED (routine trig_01DX9HDH1UZbQ2xC6tx9udDU has no WORKER=; no unpushed work, no leases held; accounts/done/live-n1 exists) [skip ci]
@@ -25485,3 +25486,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 
 - 2026-12-20T00:42Z or-unit-U14 HALTED: no WORKER= in routine prompt (wave7 HALT 13 Dec); no unpushed work, no leases held [skip ci]
 - 2026-12-20T00:43:39Z coordinator (pool merge) MERGED portaliq#4758@a53cef50 integriq#4925@24b6aeaf stackiq#2874@0bc7b31a thematiq#3631@b73488b1 
+- 2026-12-20T00:42Z or-mod-lander HALTED (no WORKER=, per LANDER.md halt of 13 Dec; no unpushed work, no lease held) [skip ci]
