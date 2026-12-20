@@ -322,3 +322,4 @@
 2026-12-20T08:20:58Z dd-2 start
 2026-12-20T08:25:08Z dd-8 end app-openregister green:unchanged(central pin) scenarios:1926->1904 perf:0 sig:0
 - 2026-12-20T08:25:18Z dd-8 run-end 23m reason:context-full lanes:keepiq-passwork-json-import-1220,app-openregister
+2026-12-20T08:25:51Z dd-6 end app-humaniq green:yes scenarios:unchanged perf:0 sig:~60 units (449->391 over McCabe 5) on #1626
