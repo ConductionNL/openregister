@@ -1,1 +1,1 @@
-2026-12-20T07:21:58Z cx-6 keepiq#2346 +2 SIG units (SecretListQuery 9->3, HandoverNotices::staff 5->4), gate-122 0 findings
+2026-12-20T08:22:36Z cx-4 keepiq#2346 head 88b432ef: findByOwner 11->2 (+findAllByOwner), HandoverAudit::item 5->4, RecipientSecretCopyFactory::create (7) and CredentialFields::stamp (5) removed, 3 grown units back in bounds; gate-122 latest 0 findings, tests/Unit 7191 OK

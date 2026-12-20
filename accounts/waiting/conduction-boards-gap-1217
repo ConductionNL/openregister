@@ -1,1 +1,1 @@
-2026-12-20T05:53:21Z cx-6 workspace-demo#357 merged 03:43Z but no conduction demo Image build since 2026-12-19T10:19Z; re-measure still waits on a rebuilt image (and pipelinq#5425/thematiq#3637 merge)
+2026-12-20T08:21:42Z merge of pipelinq#5427 and portaliq#4586, then a conduction demo image rebuild and a re-measure

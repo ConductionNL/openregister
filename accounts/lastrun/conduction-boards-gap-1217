@@ -1,1 +1,1 @@
-2026-12-20T03:46:11Z rc-7 workspace-demo#357 (team reads dossiq), pipelinq#5425 (ticket card labels, open-ticket count), thematiq#3637 (no fold button) READY; PtTicket measured 12/8
+2026-12-20T08:21:42Z cx-7 pipelinq#5427 READY (customerSince header); waits on merges of pipelinq#5427 + portaliq#4586 and a conduction demo image rebuild to re-measure
