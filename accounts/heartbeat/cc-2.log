@@ -4,3 +4,4 @@
 2026-12-20T19:41:58Z cc-2 start
 2026-12-20T20:00:56Z cc-2 end or-phpmd-coupling-2 coupling: 15->12 (1 class)
 - 2026-12-20T20:00:56Z cc-2 run-end 21m reason:other: or-phpmd-coupling-2 remaining candidates (CBO15+) all need multi-cut refactors and no vendor for local PHPUnit; released with notes lanes:or-phpmd-coupling-2
+2026-12-20T20:41:58Z cc-2 start
