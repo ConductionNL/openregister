@@ -1908,3 +1908,5 @@
 2026-12-20T04:45:10Z cx-7 end app-dossiq green:no (2 PRs wait on merge) scenarios:unchanged perf:0 sig:7 units #10082
 - 2026-12-20T04:45:10Z cx-7 run-end 36m reason:other: dossiq goal-4 batch pushed as one PR (#10082); stopped before 45m to keep the batch reviewed and the bookkeeping inside the run lanes:perf-planninq(done),app-dossiq
 2026-12-20T04:47:15Z cx-4 start
+2026-12-20T05:25:05Z cx-4 end app-stackiq green:yes scenarios:156->156 (view-enrichment-api needs spec rewrite/build) perf:0 sig:2 units + 14 copies (#2881)
+- 2026-12-20T05:25:05Z cx-4 run-end 35m reason:other: stackiq goals 1-2 had nothing claimable, goal-4 batch pushed as #2881; stopped before starting a second clone pair that would not finish lanes:app-stackiq
