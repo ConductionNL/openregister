@@ -174,12 +174,14 @@ or `read`. Sharing with a group that does not exist SHALL be refused.
 - **GIVEN** a view owned by A with `presentation.columns` set and shared `read` with group `handhaving`
 - **WHEN** a member of `handhaving` lists views
 - **THEN** the view is returned with `@self.access` `read` and its columns
+- @e2e exclude covered by tests/Unit/Db/ViewMapperListsOnlyReachableViewsTest.php::testADepartmentSeesItsViewWithItsColumnsAndANonMemberDoesNot (phpunit)
 
 #### Scenario: a non-member does not see it
 
 - **GIVEN** the same view and a user in no shared group
 - **WHEN** the user lists views
 - **THEN** the view is absent
+- @e2e exclude covered by tests/Unit/Db/ViewMapperListsOnlyReachableViewsTest.php::testADepartmentSeesItsViewWithItsColumnsAndANonMemberDoesNot (phpunit)
 
 ### Requirement: Write on a share changes the query, never the audience
 
@@ -558,6 +560,7 @@ record at the top level marked as having a hidden parent.
 - **GIVEN** a team the user may read under a directorate the user may not read
 - **WHEN** the user opens the tree view
 - **THEN** the team appears at the top level with a note that its parent is hidden
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/RootScopeTest.php::testTheRootPageHoldsTheRootsAndTheRecordsUnderAHiddenParent and ::testRecordsUnderAHiddenParentAreMarkedAndNoOthers (phpunit; the note is drawn from the `parentHidden` mark)
 
 ### Requirement: A user moves through the tree and opens a record from it
 
