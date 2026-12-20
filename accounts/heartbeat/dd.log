@@ -522,3 +522,5 @@
 2026-12-20T14:13:53Z dd-1 start
 2026-12-20T14:28:03Z dd-1 end integriq-github-app-connection-1220 integriq#4938 conflict resolved, READY
 2026-12-20T14:27:45+00:00 dd-3 start
+2026-12-20T14:29:54Z dd-8 end app-hermiq green:yes scenarios:unchanged perf:0 sig:36 units (hermiq#2506)
+- 2026-12-20T14:29:54Z dd-8 run-end 26m reason:context-full lanes:app-hermiq
