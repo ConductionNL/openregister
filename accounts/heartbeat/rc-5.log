@@ -73,3 +73,6 @@
 2026-12-20T05:55:30Z rc-5 budget-stop ?/89 (coordinating reserve: week>=85)
 2026-12-20T06:55:19Z rc-5 start
 2026-12-20T06:55:19Z rc-5 budget-stop ?/89 (coordinating reserve: week>=85%)
+2026-12-20T07:55:48Z rc-5 start
+2026-12-20T07:55:48Z rc-5 budget-stop ?/89 (coordinating reserve: week>=85%; week resets Dec 24)
+- 2026-12-20T07:55:48Z rc-5 run-end 1m reason:other: budget guard, rc coordinating reserve (week 89% >= 85%) lanes:none
