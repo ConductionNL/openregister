@@ -272,3 +272,7 @@
 - TRAPS: a local merge of origin/main in a depth-50 clone shows false conflicts (GitHub says clean): never merge in a shallow clone, let GitHub do it. Do not put an empty COMPOSER_AUTH token in the env (composer fails 'Could not authenticate'); plain `composer install --prefer-source` with phpstan removed from BOTH composer-local.json and composer-local.lock works, run it in the background with a log (piping to head kills it).
 - Skipped on purpose: controller 'Not authenticated' units (auth structural tests), buildBv03 (named-arg convention).
 - 2026-12-20T11:11:06Z rn-3 later: #4923 head a103840 r, +5 batches = 22 units in all this run (adds Brokered send, WebhookGate invalidSignature, case-system called, MCP forward, expression match, planFor, requestOf); full tests/Unit only known golden failure after batch 2, touched dirs green after.
+
+## 2026-12-20T11:38:44Z cx-5 integriq-jira-tempo-sync-1220
+- Branch feature/jira-tempo-sync, PR #4937 (draft). Local setup: composer-local route (phpstan removed), `vendor/bin/phpunit -c phpunit-unit.xml tests/Unit/Service/JiraTempoSync`; phpmd needs `vendor/bin/phpmd analyze <paths> --format text --ruleset phpmd.xml` (the positional form printed nothing and hid StaticAccess).
+- Hydra gate-122 holds NEW units to 15 NLOC, McCabe 5 and under 3 parameters; check with lizard before pushing.
