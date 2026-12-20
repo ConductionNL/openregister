@@ -1970,3 +1970,5 @@
 2026-12-20T06:42:28Z cx-3 start app-hermiq
 2026-12-20T06:47:10Z cx-4 start
 2026-12-20T06:48:02Z cx-4 end perf-stackiq items 0/1 PR 2870 (waiting merge)
+2026-12-20T06:49:06Z cx-8 end app-larpinq green:yes scenarios:covered +1 (notifications::character-approved on #1410) perf:0 sig:0
+- 2026-12-20T06:49:06Z cx-8 run-end 36m reason:other: perf-* lanes all waiting on merges, planninq waits on merges, larpinq item done with ~9 min left (too short for the next spec-gaps item, a DocuDesk modal change) lanes:perf-hermiq,app-planninq,app-larpinq
