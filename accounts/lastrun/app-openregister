@@ -1,1 +1,1 @@
-2026-12-20T01:28:25Z rn-3 app-openregister #16480 about 65 php units split, new-units ratchet passes
+2026-12-20T02:05:04Z cx-2 app-openregister #16469 +244 scenarios anchored (4041->3797 open), fixed a parse-error red on the cov branch, head 246404c9
