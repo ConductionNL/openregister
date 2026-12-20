@@ -311,6 +311,7 @@ Custom exception classes (`ValidationException`, `LockedException`, `NotAuthoriz
 - **GIVEN** a DataProvider with version strings
 - **WHEN** `SemVerFormat::validate()` is called
 - **THEN** `"1.0.0"`, `"0.0.0"`, `"1.2.3-alpha"`, `"1.2.3+build"` SHALL be valid, and `"1.0"`, `"v1.0.0"`, `"1.0.0.0"`, `""` SHALL be invalid
+- @e2e exclude covered by tests/Unit/Formats/SemVerFormatTest.php::testAValidVersionIsAccepted and tests/Unit/Formats/SemVerFormatTest.php::testAnInvalidVersionIsRefused (phpunit; data providers over the valid and invalid version strings)
 
 ### Requirement: Test Organisation Service Multi-Tenancy Paths
 
@@ -336,6 +337,7 @@ Custom exception classes (`ValidationException`, `LockedException`, `NotAuthoriz
 - **GIVEN** a user with a cached active organisation
 - **WHEN** the cache TTL expires
 - **THEN** the next access SHALL re-fetch from the session/database and update the cache
+- @e2e exclude covered by tests/Unit/Service/OrganisationServiceCharacterisationTest.php::testAStaleCacheEntryFallsThroughToTheDatabase (phpunit; an entry older than 900 s, or without timestamp, is not served: the organisation is read from the database and the session is written again)
 
 #### Scenario: Default organisation fallback when none set
 - **GIVEN** a user with no active organisation set
