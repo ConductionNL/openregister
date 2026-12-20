@@ -609,6 +609,7 @@ A draft is not yet a record (decisions 180 and 216): it holds unsent input, noth
 - **GIVEN** a schema without an archival block and an object that is not a draft
 - **WHEN** it is deleted
 - **THEN** it is soft-deleted as before
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\ObjectServiceDraftDeleteTest::testAnOrdinaryDeleteStaysSoft
 
 ### Requirement: Removing a draft MUST leave one audit-trail entry without its content
 

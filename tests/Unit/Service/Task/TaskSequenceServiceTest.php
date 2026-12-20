@@ -232,6 +232,9 @@ class TaskSequenceServiceTest extends TestCase {
 		self::assertSame(TaskSequence::STATUS_RUNNING, $sequence->getStatus());
 	}//end testAnApprovingDecisionEnablesTheNextPositionInTheSameCall()
 
+	/**
+	 * @spec openspec/specs/flow-approval-consolidation/spec.md#scenario-the-last-approving-decision-completes-the-sequence
+	 */
 	public function testTheLastApprovingDecisionCompletesTheSequenceAndDispatches(): void {
 		$sequence = $this->runningSequence();
 		$this->taskReader->method('findBySequence')->willReturn(

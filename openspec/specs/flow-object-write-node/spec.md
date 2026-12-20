@@ -835,6 +835,7 @@ emits expressly so a following write or delete can name the row.
 - **WHEN** the step executes
 - **THEN** the match SHALL address the schema property, not `@self.name`
 - **AND** an author needing the metadata field SHALL express it as `@self.name`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Flow\ObjectWriteNodeMetadataMatchTest::testADeclaredPropertyShadowsTheMetadataFieldOfTheSameName
 
 #### Scenario: A match that could never resolve is refused
 
@@ -951,12 +952,14 @@ write amplifier bounded only by the size of someone else's API.
   matching items
 - **WHEN** the step executes
 - **THEN** the step fails once the sixth delete is reached
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeTest::testDeletesCountAgainstTheCapToo
 
 #### Scenario: The default applies when no cap is configured
 
 - **GIVEN** a step with no `maxWrites` key
 - **WHEN** the step executes
 - **THEN** the instance-level default cap applies
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeTest::testTheInstanceDefaultAppliesWhenNoCapIsConfigured
 
 ### Requirement: Bypass flags are never reachable from a flow document (REQ-OWN-016)
 

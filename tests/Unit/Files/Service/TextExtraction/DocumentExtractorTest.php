@@ -1150,6 +1150,10 @@ class DocumentExtractorTest extends TestCase {
 	/**
 	 * Garbage bytes return null and the error log carries no part of the bytes.
 	 *
+	 * @spec openspec/specs/text-extraction-document/spec.md#scenario-garbage-bytes-return-null-without-leaking-content
+	 *
+	 * @spec openspec/specs/text-extraction-presentation/spec.md#scenario-garbage-bytes-return-null-without-leaking-content
+	 *
 	 * @return void
 	 */
 	public function testGarbageBytesReturnNullWithoutLeakingContent(): void {
@@ -1207,6 +1211,8 @@ class DocumentExtractorTest extends TestCase {
 
 	/**
 	 * A document with no text and no pictures returns null and says so, with the MIME type.
+	 *
+	 * @spec openspec/specs/text-extraction-word/spec.md#scenario-empty-document-returns-null
 	 *
 	 * @return void
 	 */

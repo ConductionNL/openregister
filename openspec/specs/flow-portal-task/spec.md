@@ -97,6 +97,7 @@ task. An unperformable ask parked in a suspended run buries the mistake.
 - **WHEN** the case's initiator is changed to party B
 - **THEN** the task's stored party reference MUST still be party A
 - **AND** party B MUST NOT be able to complete it
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Portal\PortalTaskServiceTest::testEditingTheCaseDoesNotMoveTheOpenAsk
 
 ### Requirement: The suspension is heartbeat-safe and continues on task terminality
 

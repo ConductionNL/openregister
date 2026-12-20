@@ -167,6 +167,9 @@ final class ErasurePreviewServiceTest extends TestCase {
 		return new ErasurePreviewService($subjects, new ErasureProtectionResolver($guard, $retention, new NullLogger()), new ErasureCounters(new CoSubjectProbe($this->db($coRows), $parties, new NullLogger()), new ErasureScopeCounter(new DestructionServices($scopeService, $this->createMock(DestructionRecorder::class), $this->createMock(DestroyRightService::class), $this->createMock(RetentionClockService::class)), new ErasureSchemaResolver($this->createMock(SchemaMapper::class)), new NullLogger()), $parties));
 	}//end service()
 
+	/**
+	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#scenario-the-gemeente-can-answer-the-subject-honestly
+	 */
 	public function testTheGemeenteCanAnswerTheSubjectHonestly(): void {
 		$objects = [];
 		for ($i = 1; $i <= 12; $i++) {

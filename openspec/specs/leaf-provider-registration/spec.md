@@ -93,6 +93,7 @@ alternative is one bad app removing leaves from the instance.
 - **GIVEN** a listener that throws during collection
 - **WHEN** the leaf catalogue is built
 - **THEN** the built-in leaves and every other announced leaf are still present
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Integration\LeafRegistryTest::testThrowingListenerDoesNotBreakDiscovery
 
 
 ### Requirement: A leaf declares how its render bundle reaches the page (REQ-LPR-021)

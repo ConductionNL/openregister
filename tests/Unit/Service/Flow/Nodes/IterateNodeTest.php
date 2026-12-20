@@ -80,6 +80,8 @@ class IterateNodeTest extends TestCase {
 	/**
 	 * A three-page source runs the body three times and returns every item.
 	 *
+	 * @spec openspec/specs/flow-iteration/spec.md#scenario-the-body-runs-once-per-batch
+	 *
 	 * @return void
 	 */
 	public function testItRunsTheBodyOncePerBatchAndAccumulates(): void {
@@ -115,6 +117,8 @@ class IterateNodeTest extends TestCase {
 
 	/**
 	 * An empty first batch means the body never runs.
+	 *
+	 * @spec openspec/specs/flow-iteration/spec.md#scenario-an-immediately-empty-source-runs-the-body-not-at-all
 	 *
 	 * @return void
 	 */

@@ -80,6 +80,7 @@ schema does not accept SHALL be refused, naming the kind.
 - **GIVEN** a schema that accepts only the party kind `organisation`
 - **WHEN** a party of kind `person` is added to one of its objects
 - **THEN** the write is refused and the message names the kind
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Party\PartyRoleServiceTest::testAnUndeclaredPartyKindIsRefusedNamingTheKind
 
 #### Scenario: the primary party is replaced and the change is recorded
 
@@ -134,6 +135,7 @@ and the party.
 - **GIVEN** a party holding a role on three objects
 - **WHEN** an indicator is set on the party
 - **THEN** all three objects read the indicator without being written
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Party\PartyIndicatorGuardTest::testAnIndicatorReachesEveryCaseOfThatParty
 
 ### Requirement: A person query over the administered cap is refused (REQ-PRM-004)
 
@@ -153,6 +155,7 @@ the refused attempt to the audit trail with the actor and the query.
 - **GIVEN** the refusal above
 - **WHEN** an administrator reads the audit trail
 - **THEN** one entry names the actor, the query and the cap
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Party\PartySearchServiceTest::testTheRefusedAttemptIsOnTheTrail
 
 ### Requirement: A party schema may declare a shipped profile
 
@@ -192,6 +195,7 @@ does not ship. The report SHALL be a warning: the schema SHALL be saved and its 
 - **GIVEN** a party schema declaring `profile: "chamber"`
 - **WHEN** the schema is saved
 - **THEN** the check reports `party.unknown-profile` naming `chamber`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Party\PartyProfileTest::testAnUnknownProfileIsNamed
 
 #### Scenario: Adding the profile to an existing schema is compatible
 

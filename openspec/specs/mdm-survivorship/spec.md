@@ -68,6 +68,7 @@ malformed record or override entry is skipped.
 #### Scenario: Empty and withdrawn sources are excluded
 - **WHEN** a source is marked withdrawn, or its value for an attribute is null or an empty string
 - **THEN** that source MUST NOT contribute that attribute to the golden record
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Survivorship\SurvivorshipResolverTest::testWithdrawnAndEmptySourcesAreExcluded
 
 #### Scenario: Per-object override wins over the tier-selected value
 - **WHEN** the override map holds a value for an attribute that a `gold` source would otherwise win

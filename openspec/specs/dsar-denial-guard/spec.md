@@ -18,6 +18,7 @@ satisfied, it MUST refuse the transition rather than allow it.
 - **WHEN** a handler attempts `finaliseDenial` on a case whose `regulatorReference` is empty
 - **THEN** the guard MUST refuse the transition
 - **AND** the case MUST NOT enter the finalised-denial outcome
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Gdpr\Lifecycle\DenialFinaliseGuardTest::testFinaliseBlockedWithoutRegulatorReference
 
 #### Scenario: Finalise denial succeeds once the reference is recorded
 - **WHEN** a handler records a `regulatorReference` and then attempts `finaliseDenial`

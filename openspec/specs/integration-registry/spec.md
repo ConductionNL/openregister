@@ -279,6 +279,7 @@ mappers consume it unchanged.
 - **WHEN** an external leaf calls `ExternalIntegrationRouter::call()`
 - **THEN** the canned `mockResponse` is returned and the OpenConnector
   `CallService` is never invoked
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Integration\ExternalIntegrationRouterTest::testCallReturnsCannedMockBodyWithoutRealCall
 
 #### Scenario: callWithMeta returns the canned body plus synthesized audit meta
 
@@ -304,6 +305,7 @@ mappers consume it unchanged.
 - **THEN** the OpenConnector `CallService` is invoked and the decoded upstream
   body is returned, with the same upstream-status assertion and degraded-cause
   classification as before mock mode existed
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Integration\ExternalIntegrationRouterTest::testNonMockSourceStillUsesTheRealCallPath
 
 
 ### Requirement: A leaf's client half MUST be loaded on consuming pages

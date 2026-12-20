@@ -445,6 +445,8 @@ class ObjectServiceDraftDeleteTest extends TestCase {
 	/**
 	 * Control: an ordinary object's delete stays the soft delete it was.
 	 *
+	 * @spec openspec/specs/form-destination/spec.md#scenario-an-ordinary-delete-stays-a-soft-delete
+	 *
 	 * @return void
 	 */
 	public function testAnOrdinaryDeleteStaysSoft(): void {

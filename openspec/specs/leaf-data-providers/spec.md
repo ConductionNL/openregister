@@ -88,4 +88,5 @@ provider contract carries no verb and MUST NOT be extended into one.
 - **GIVEN** a data-provider leaf
 - **WHEN** its contract is inspected
 - **THEN** it offers list and linked-item write only, with no method that triggers a business action in the sibling app
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Integration\LeafRegistryTest::testProviderContractExposesNoCommandPath
 

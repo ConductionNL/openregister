@@ -143,6 +143,7 @@ hold cannot be resolved SHALL be counted as protected and named.
 - **GIVEN** a data subject present on twelve objects, four of them under retention
 - **WHEN** the erasure is previewed
 - **THEN** eight are reported as erasable, four as protected, and nothing is written
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Gdpr\Erasure\ErasurePreviewServiceTest::testTheGemeenteCanAnswerTheSubjectHonestly
 
 #### Scenario: an unresolvable hold is protected, not erased
 
@@ -170,6 +171,7 @@ The audit of the erasure SHALL survive the erasure.
 - **GIVEN** a preview that has not been approved
 - **WHEN** the erasure is started
 - **THEN** it is refused and nothing is written
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Gdpr\Erasure\ErasurePreviewStoreTest::testAnUnapprovedErasureDoesNotRun
 
 ### Requirement: A data subject takes their own machine readable export (REQ-DSR-003)
 

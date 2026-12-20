@@ -120,6 +120,7 @@ On every `FolderAccessDeniedException` thrown from `createObjectFolderById()`, t
 - **GIVEN** the audit-trail mapper is temporarily failing
 - **WHEN** a denial occurs
 - **THEN** `FolderAccessDeniedException` is still thrown, a warning is logged, and no object is persisted
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\File\FolderManagementHandlerAccessControlTest::testAuditFailureDoesNotSwallowDenial
 
 ### Requirement: System/cron contexts without a session user are unaffected when they do not set `@self.folder`
 

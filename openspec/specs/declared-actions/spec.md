@@ -253,6 +253,7 @@ listed as runnable.
 - **GIVEN** a schema declaring action `publish` with both `transition` and `steps`
 - **WHEN** the schema is saved
 - **THEN** the save fails with HTTP 422 naming `publish` and saying an action has one body
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\ObjectAction\ObjectActionDefinitionTest::testTwoBodiesAreRefusedNamingTheAction
 
 #### Scenario: an existing macro declaration keeps working
 
@@ -310,6 +311,7 @@ with the action, the person as `triggeredBy` and `runAs: system`.
 - **GIVEN** the same action, and a step that also updates an object in a schema not listed in `elevate`
 - **WHEN** the handler lacks the right for that update
 - **THEN** the step fails with the permission refusal and nothing is written there
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\ObjectAction\ObjectActionElevationTest::testAnUnlistedWriteIsNotElevated
 
 #### Scenario: a wildcard elevation is refused at save
 

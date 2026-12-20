@@ -89,6 +89,7 @@ an uploaded GGM export file — producing a register schema where:
 - GIVEN an imported objecttype with an attribute bound to a referentielijst whose values are in the source
 - WHEN the import completes
 - THEN the property carries those values as `enum`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\SchemaImport\GgmImporterTest::testReferentielijstBecomesEnum
 
 #### Scenario: Relations become references, not recursive imports
 - GIVEN an objecttype with a relation to another objecttype

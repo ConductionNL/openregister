@@ -106,6 +106,7 @@ The node's configuration validation SHALL refuse at save or import, naming the o
 - **WHEN** the flow is saved
 - **THEN** the save MUST be refused: configuration the step ignores looks
   like behaviour and is not
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Flow\Nodes\DecisionTableNodeTest::testMappingOverUndeclaredNameIsRefused
 
 ### Requirement: Hit policies are the shared evaluator's five, unchanged
 

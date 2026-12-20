@@ -30,12 +30,14 @@ reference), or `provenance` (engine-filled source pointer), an optional
 
 - **WHEN** a schema is saved with a handoff entry declaring `targetSemanticType: "https://openregister.app/ns#Case"`, a mapping using only the five expression kinds, and `onSuccess.set: { "status": "handed-off" }`
 - **THEN** schema-save validation SHALL accept the schema and the handoff becomes available on that schema's objects
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Handoff\HandoffAnnotationValidatorTest::testValidDeclarationIsAccepted
 
 #### Scenario: Unknown mapping expression kind is rejected
 
 
 - **WHEN** a schema is saved with a mapping value using an expression kind outside `[from, const, template, semanticRef, provenance]`
 - **THEN** schema-save validation SHALL reject the schema with a `handoff-bad-mapping-expression` error naming the offending field
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Handoff\HandoffAnnotationValidatorTest::testUnknownExpressionKindIsRejected
 
 #### Scenario: Target kind URI is malformed
 

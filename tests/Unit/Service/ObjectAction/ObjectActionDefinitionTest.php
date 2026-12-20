@@ -46,6 +46,9 @@ class ObjectActionDefinitionTest extends TestCase {
 		return ObjectActionDefinition::refusals($this->configuration($extra), ['publish' => [['group' => 'redactie']]]);
 	}//end refusals()
 
+	/**
+	 * @spec openspec/specs/declared-actions/spec.md#scenario-an-action-with-two-bodies-is-refused
+	 */
 	public function testTwoBodiesAreRefusedNamingTheAction(): void {
 		$refusals = $this->refusals(['transition' => 'finish', 'steps' => [['type' => 'openregister.set-fields']]]);
 

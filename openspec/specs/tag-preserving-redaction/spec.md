@@ -22,6 +22,7 @@ testable without a live Nextcloud instance.
 - **GIVEN** a PDF whose Catalog carries `/StructTreeRoot` and `/MarkInfo << /Marked true >>` and 42 `/Type /StructElem` objects
 - **WHEN** the engine inspects it on the redaction path
 - **THEN** it MUST report the input as tagged with `tagCountBefore` equal to 42
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Files\Service\File\Pdf\PdfStructureInspectorTest::testTaggedPdfIsDetectedWithElementCount
 
 #### Scenario: An untagged PDF reports a zero element count
 

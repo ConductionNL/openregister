@@ -92,6 +92,7 @@ The extractor SHALL return `null`, not throw, when the input is not a readable d
 - **WHEN** it is extracted
 - **THEN** the result is `null`
 - **AND** the logged error carries no part of the file's bytes
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Files\Service\TextExtraction\DocumentExtractorTest::testGarbageBytesReturnNullWithoutLeakingContent
 
 #### Scenario: A legacy binary deck is not read
 

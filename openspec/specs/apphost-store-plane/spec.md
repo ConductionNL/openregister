@@ -651,6 +651,7 @@ silently point an app at a registry it never asked for.
 - **WHEN** a `store` block declares `"source": "npm"`
 - **THEN** the manifest reports `enabled: false`
 - **AND** no marketplace entry may be rendered for that app
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:AppHost\StoreManifestSourceTest::testUnknownSourceDisablesTheStore
 
 ### Requirement: A GitHub source MUST discover by topic against a compile-time host
 
@@ -824,11 +825,13 @@ everything", exactly as it is for schemas.
 - **WHEN** a store declares `"configurable": ["enableSoapAdapter"]`
 - **AND** a component sets that key
 - **THEN** the value is written to the declaring app's config
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:AppHost\Store\GenericStoreInstallerTest::testAnAllowlistedConfigKeyIsWritten
 
 #### Scenario: A key outside the allowlist is refused
 
 - **WHEN** a component sets a key the `configurable` list omits
 - **THEN** the component is refused and reported
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:AppHost\Store\GenericStoreInstallerTest::testAConfigKeyOutsideTheAllowlistIsRefused
 
 #### Scenario: An absent configurable list refuses everything
 
@@ -910,6 +913,7 @@ SHALL read only its own record, and only ids SHALL be recorded.
 - **GIVEN** `fantasy-skills` installed into `world-1`
 - **WHEN** it is installed again into `world-2`
 - **THEN** `installed` lists `world-1` and `world-2` for it, once each
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:AppHost\Store\StoreInstallLedgerTest::testAnItemInstalledIntoTwoTargetsIsReportedInBoth
 
 #### Scenario: a partial install is not reported
 

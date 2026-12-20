@@ -209,6 +209,7 @@ rollback report as conflicts. A rolled-back run enters state
 - GIVEN a run in state `rolled-back`
 - WHEN rollback is requested again
 - THEN the request is refused with HTTP 409
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Schema\SchemaMigrationServiceTest::testDoubleRollbackRefused
 
 ### Requirement: Breaking schema changes MUST require explicit acknowledgement
 

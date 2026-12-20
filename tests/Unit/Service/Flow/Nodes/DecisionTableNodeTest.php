@@ -529,6 +529,8 @@ class DecisionTableNodeTest extends TestCase {
 	 * A mapping naming something the table does not declare is refused: the
 	 * step would silently ignore it, which looks like behaviour and is not.
 	 *
+	 * @spec openspec/specs/flow-decision-tables/spec.md#scenario-a-mapping-over-an-undeclared-name-is-refused
+	 *
 	 * @return void
 	 */
 	public function testMappingOverUndeclaredNameIsRefused(): void {

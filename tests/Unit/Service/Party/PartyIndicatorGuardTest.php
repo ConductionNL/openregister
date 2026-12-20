@@ -157,6 +157,8 @@ class PartyIndicatorGuardTest extends TestCase {
 	 * An indicator set on a party reaches every object that party holds a
 	 * role on, and none of those objects is read or written to find out.
 	 *
+	 * @spec openspec/specs/party-model/spec.md#scenario-an-indicator-reaches-every-case-of-that-party
+	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/party-model/spec.md#requirement-an-indicator-on-a-party-declares-its-effect-and-is-honoured-req-prm-003

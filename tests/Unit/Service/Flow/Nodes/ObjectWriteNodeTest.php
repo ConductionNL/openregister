@@ -1505,6 +1505,9 @@ class ObjectWriteNodeTest extends TestCase {
 
 	}//end testTheCapIsNeverSilentlyTruncatedIntoASuccessfulItemList()
 
+	/**
+	 * @spec openspec/specs/flow-object-write-node/spec.md#scenario-deletes-count-against-the-cap
+	 */
 	public function testDeletesCountAgainstTheCapToo(): void {
 		$this->tableOf([['uuid' => 'u-1', 'data' => ['sourceId' => 'r1']]]);
 
@@ -1565,6 +1568,9 @@ class ObjectWriteNodeTest extends TestCase {
 
 	}//end testFailedDeletesStillCountAgainstTheCap()
 
+	/**
+	 * @spec openspec/specs/flow-object-write-node/spec.md#scenario-the-default-applies-when-no-cap-is-configured
+	 */
 	public function testTheInstanceDefaultAppliesWhenNoCapIsConfigured(): void {
 		$seenDefault = null;
 

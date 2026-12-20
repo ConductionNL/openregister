@@ -14,10 +14,12 @@ A migration pack definition SHALL be a JSON document with a slug `id` (lowercase
 #### Scenario: Unknown transform type is rejected
 - **WHEN** an admin submits a pack whose field mapping declares `transform: {type: "reverse"}`
 - **THEN** the system returns HTTP 422 naming the allowed transform set
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\MigrationPack\PackDefinitionValidatorTest::testUnknownTransformTypeIsRejected
 
 #### Scenario: Field mapping without a target is rejected
 - **WHEN** an admin submits a pack whose field mapping has a `source` but no `target`
 - **THEN** the system returns HTTP 422 identifying the offending mapping index
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\MigrationPack\PackDefinitionValidatorTest::testFieldMappingWithoutTargetIsRejected
 
 #### Scenario: Non-semver version is rejected
 - **WHEN** an admin submits a pack with `version: "v1"` (or any non-`MAJOR.MINOR.PATCH` value)

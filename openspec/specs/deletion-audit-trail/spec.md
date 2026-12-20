@@ -762,6 +762,7 @@ remain reconstructible from the audit trail after the schema is gone.
 - **AND** each entry carries `action: schema.cascade_delete`, the object's `objectUuid`,
   `changed.triggeredBy: schema_deletion`, `changed.cascadeContext.triggerSchema` set to the
   deleted schema's slug, and `user` set to the actor who initiated the schema deletion
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\SchemaDeletionServiceTest::testEachCascadedObjectProducesItsOwnAuditEntryWithSnapshot
 
 #### Scenario: Audit entries are hash-chained
 - **WHEN** cascade audit entries are written

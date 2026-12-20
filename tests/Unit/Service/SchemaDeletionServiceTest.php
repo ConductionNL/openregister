@@ -328,6 +328,7 @@ class SchemaDeletionServiceTest extends TestCase {
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-schema-teardown-cascade-must-audit-every-object-before-hard-deleting-it
 	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-bulk-schema-wide-object-deletion-must-produce-per-object-audit-entries
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-each-cascaded-object-produces-its-own-audit-entry
 	 */
 	public function testEachCascadedObjectProducesItsOwnAuditEntryWithSnapshot(): void {
 		$this->stubOneMagicTable();

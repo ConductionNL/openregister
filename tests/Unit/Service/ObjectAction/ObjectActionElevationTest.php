@@ -123,6 +123,9 @@ class ObjectActionElevationTest extends TestCase {
 		$this->assertTrue($granted);
 	}//end testAHandlerPublishesIntoARegisterTheyCannotWrite()
 
+	/**
+	 * @spec openspec/specs/declared-actions/spec.md#scenario-an-unlisted-write-is-not-elevated
+	 */
 	public function testAnUnlistedWriteIsNotElevated(): void {
 		$handler = $this->handler();
 		$object = new ObjectEntity();

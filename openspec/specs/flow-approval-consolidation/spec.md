@@ -62,6 +62,7 @@ re-opened. A further attempt at the same approval SHALL open a NEW sequence.
 - **WHEN** that task is completed with an approving outcome
 - **THEN** the sequence MUST become terminal with an approving outcome
 - **AND** no further position MUST be enabled
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Task\TaskSequenceServiceTest::testTheLastApprovingDecisionCompletesTheSequenceAndDispatches
 
 #### Scenario: A sequence with no run is first-class
 
@@ -638,6 +639,7 @@ An `approvers` entry of `x-openregister-approval-chains` MAY carry `form` in the
 - **WHEN** an approval is requested on an object of that schema
 - **THEN** the created task carries `metadata.form` with kind `fields` and the field `goedgekeurdBedrag` marked required
 - **AND** completing the task without `goedgekeurdBedrag` is refused naming that field
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Task\ApprovalPositionFormTest::testTheApproverFillsInTheApprovedAmount
 
 #### Scenario: an unrenderable field is refused when the schema is saved
 

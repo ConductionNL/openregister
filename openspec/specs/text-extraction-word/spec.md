@@ -157,6 +157,7 @@ When a document cannot be read (a corrupt package, a failed DOC conversion, or a
 - **GIVEN** a valid but text-empty Word document
 - **WHEN** `extractWord` runs
 - **THEN** the method returns null
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Files\Service\TextExtraction\DocumentExtractorTest::testAnEmptyDocumentReturnsNull
 
 ### Requirement: Failure logs MUST NOT contain document content (ADR-005)
 

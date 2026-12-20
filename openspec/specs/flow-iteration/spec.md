@@ -24,6 +24,7 @@ edge that happens to point backwards.
 #### Scenario: The body runs once per batch
 - **WHEN** a source produces three batches and the body is a single step
 - **THEN** that step runs three times, once per batch.
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Flow\Nodes\IterateNodeTest::testItRunsTheBodyOncePerBatchAndAccumulates
 
 #### Scenario: The whole body chain runs, in order
 - **WHEN** a loop body declares three steps
@@ -45,6 +46,7 @@ The source SHALL receive its iteration index, so it can request the correct page
 #### Scenario: An immediately-empty source runs the body not at all
 - **WHEN** a source returns nothing on its first call
 - **THEN** the body does not run, and the step completes with no items.
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Flow\Nodes\IterateNodeTest::testAnEmptySourceRunsTheBodyNotAtAll
 
 #### Scenario: The source can page
 - **WHEN** a source is called across several iterations

@@ -22,6 +22,7 @@ TBD - created by archiving change export-pdf-format. Update Purpose after archiv
 - **GIVEN** a schema with zero matching objects for the given filters
 - **WHEN** the user exports that schema to `format=pdf`
 - **THEN** the system returns a well-formed PDF (`%PDF`-prefixed) containing the header section, an object count of 0, and a table with only the header row
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\ExportServicePdfTest::testExportToPdfEmptyResultSetStillYieldsValidPdf
 
 #### Scenario: Register-level export without a schema renders one section per schema
 - **GIVEN** register `zaken-register` has schemas `zaak` and `besluit`

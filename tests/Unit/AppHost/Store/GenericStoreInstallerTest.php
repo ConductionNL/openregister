@@ -557,6 +557,8 @@ class GenericStoreInstallerTest extends TestCase {
 	/**
 	 * An allowlisted config key is written into the DECLARING app's namespace.
 	 *
+	 * @spec openspec/specs/apphost-store-plane/spec.md#scenario-an-allowlisted-key-is-written
+	 *
 	 * @return void
 	 */
 	public function testAnAllowlistedConfigKeyIsWritten(): void {
@@ -582,6 +584,8 @@ class GenericStoreInstallerTest extends TestCase {
 	 *
 	 * An app's config namespace holds registry URLs, tokens and feature flags,
 	 * so an unallowlisted write is a remote actor toggling whatever it names.
+	 *
+	 * @spec openspec/specs/apphost-store-plane/spec.md#scenario-a-key-outside-the-allowlist-is-refused
 	 *
 	 * @return void
 	 */

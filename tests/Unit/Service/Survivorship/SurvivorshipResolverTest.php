@@ -117,6 +117,9 @@ class SurvivorshipResolverTest extends TestCase {
 		$this->assertSame('bronze', $result['attributeProvenance']['legalName']['trustTier']);
 	}//end testUncontestedSourceWithNoTrustRowUsesDefaultTier()
 
+	/**
+	 * @spec openspec/specs/mdm-survivorship/spec.md#scenario-empty-and-withdrawn-sources-are-excluded
+	 */
 	public function testWithdrawnAndEmptySourcesAreExcluded(): void {
 		$sources = [
 			['sourceSystem' => 'crm', 'withdrawn' => true, 'lastUpdated' => '2026-05-01', 'values' => ['legalName' => 'Withdrawn Co']],

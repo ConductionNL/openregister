@@ -292,6 +292,9 @@ final class ApprovalPositionFormTest extends TestCase {
 		self::assertArrayNotHasKey('form', $kindless['positions'][0]);
 	}//end testThePositionCarriesTheFormAndTheVersionFollowsIt()
 
+	/**
+	 * @spec openspec/specs/flow-approval-consolidation/spec.md#scenario-the-approver-fills-in-the-approved-amount
+	 */
 	public function testTheApproverFillsInTheApprovedAmount(): void {
 		$this->provision(service: $this->sequences(), schema: $this->schema(forms: [self::amountForm()]));
 

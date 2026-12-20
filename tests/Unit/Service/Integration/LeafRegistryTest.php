@@ -586,6 +586,8 @@ class LeafRegistryTest extends TestCase {
 	/**
 	 * A throwing listener is swallowed; leaves registered before it survive.
 	 *
+	 * @spec openspec/specs/leaf-provider-registration/spec.md#scenario-a-throwing-listener-does-not-break-discovery
+	 *
 	 * @return void
 	 */
 	public function testThrowingListenerDoesNotBreakDiscovery(): void {
@@ -932,6 +934,8 @@ class LeafRegistryTest extends TestCase {
 	/**
 	 * Render-and-read boundary (ADR-066): the IntegrationProvider contract
 	 * exposes list + linked-item CRUD only — no business-action verb.
+	 *
+	 * @spec openspec/specs/leaf-data-providers/spec.md#scenario-the-provider-contract-exposes-no-command-path
 	 *
 	 * @return void
 	 */

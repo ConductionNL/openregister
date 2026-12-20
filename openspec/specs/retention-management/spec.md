@@ -233,6 +233,7 @@ Objects under legal hold MUST be exempt from all destruction processes regardles
 - **AND** the hold MUST be moved to `retention.legalHold.history[]` with release metadata
 - **AND** the object MUST become eligible for destruction again if archiefactiedatum has passed
 - **AND** an audit trail entry MUST be created with action `archival.legal_hold_released`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\RetentionServiceTest::testReleaseLegalHold
 
 #### Scenario: Bulk legal hold on schema
 @e2e exclude an HTTP contract (POST /api/retention/legal-holds/bulk queued per schema); no screen exists yet for a bulk legal hold on a schema

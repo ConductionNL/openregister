@@ -62,6 +62,7 @@ to support the roadmap convention of "issues labelled `enhancement` OR `feature`
 
 - **WHEN** a user requests `labels` with more than 8 comma-separated entries
 - **THEN** the endpoint SHALL return HTTP 400 with structured error code `labels_too_many`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Configuration\GitHubRequestValidatorTest::testLabelsTooManyReturns400
 
 #### Scenario: Missing repo parameter
 
@@ -103,6 +104,7 @@ yield HTTP 400 with a structured error code and SHALL NOT issue an outbound GitH
 - **WHEN** a user POSTs `{repo: "ConductionNL/openregister", title: "A valid title", body: "short"}`
 - **THEN** the endpoint SHALL return HTTP 400 with error code `body_invalid_length`
 - **AND** no outbound GitHub request SHALL be issued
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Configuration\GitHubRequestValidatorTest::testBodyTooShortReturns400
 
 ### Requirement: Authorship fallback
 
@@ -221,11 +223,13 @@ and SHALL NOT be forwarded to GitHub.
 - **WHEN** a user requests `GET /api/github/issues?repo=not-a-slug`
 - **THEN** the endpoint SHALL return HTTP 400 with error code `repo_invalid_format`
 - **AND** no request SHALL be made to GitHub
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Configuration\GitHubRequestValidatorTest::testInvalidRepoFormatReturns400
 
 #### Scenario: per_page out of range
 
 - **WHEN** a user requests `GET /api/github/issues?repo=ConductionNL/openregister&per_page=500`
 - **THEN** the endpoint SHALL return HTTP 400 with error code `per_page_out_of_range`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Configuration\GitHubRequestValidatorTest::testPerPageOutOfRangeReturns400
 
 ### Requirement: Delegation to GitHubHandler
 

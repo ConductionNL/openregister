@@ -61,6 +61,9 @@ class GgmImporterTest extends TestCase {
 		$this->assertSame('date-time', $props['registratiedatum']['format']);
 	}
 
+	/**
+	 * @spec openspec/specs/schema-import/spec.md#scenario-referentielijst-becomes-an-enum
+	 */
 	public function testReferentielijstBecomesEnum(): void {
 		$result = $this->importer->import('ZAAK', new ImportOptions());
 		$this->assertSame(
