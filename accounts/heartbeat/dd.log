@@ -812,3 +812,4 @@
 2026-12-20T23:42:50Z dd-2 end cov-dossiq-n-z scenarios:1157->1146 PR dossiq#10141
 - 2026-12-20T23:42:50Z dd-2 run-end 22m reason:other: two coverage lanes worked (149 scenarios linked, PR dossiq#10141 non-draft); context large after ~200 tool calls, the sandbox clock reads only 22m lanes:cov-dossiq-a-m,cov-dossiq-n-z
 2026-12-20T23:46:53Z dd-8 end or-phpmd-size size: -4 on 4 classes (#16491 585e2273), none new
+2026-12-20T23:48:54Z dd-6 start
