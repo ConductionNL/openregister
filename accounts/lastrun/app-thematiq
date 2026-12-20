@@ -1,1 +1,1 @@
-2026-12-20T15:49:55Z cc-3 app-thematiq green:yes scenarios:none this run (conflict with 9 open cov PRs) perf:0 sig:0
+2026-12-20T18:57:24Z cc-7 thematiq#3658 11 units split into feature/refactoring (gate-122 0, psalm 0); cov PRs 3617-3650 still unmerged
