@@ -776,6 +776,7 @@ return HTTP 500 with an `error` field on service failure.
 - **GIVEN** an admin toggles RBAC enforcement and posts the change
 - **WHEN** `updateRbacSettings` runs
 - **THEN** it MUST persist the change via `SettingsService::updateRbacSettingsOnly()` and return the updated settings
+- @e2e exclude covered by tests/Unit/Controller/Settings/ConfigurationSettingsControllerUpdatesTest.php::testParamsReachTheSectionsOwnMethod 'rbac' (phpunit)
 
 ### Requirement: Custom (non-canonical) action verbs MUST be resolvable via a voting event pair
 When `PermissionHandler` evaluates an action that is NOT one of the canonical five (`read`, `create`, `update`, `delete`, `list`), it MUST dispatch a `CustomScopeEvaluatingEvent` so consuming apps that declare custom action verbs on a register can contribute a verdict. The verdict is first-vote-wins: the first listener to call `allow()` OR `deny()` decides, and subsequent votes are ignored so the outcome is deterministic regardless of listener registration order. When no listener votes, the handler MUST fall through to the standard rule chain. After a listener-driven verdict, a paired telemetry `CustomScopeEvaluatedEvent` MUST be dispatched for observers (audit, dashboards, analytics) without participating in the decision.

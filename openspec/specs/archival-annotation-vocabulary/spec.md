@@ -401,6 +401,7 @@ term and the document that cites it cannot disagree.
 #### Scenario: A term outside the cited begrippenlijst is refused
 - **WHEN** a schema declares `aggregationLevel: Map`, or a `useRestriction.type` that is not a BeperkingGebruikTypeLijst term
 - **THEN** the schema save SHALL fail, naming the allowed terms
+- @e2e exclude covered by tests/Unit/Service/Archival/ArchivalAnnotationValidatorTest.php::testAggregationLevelOutsideTheListIsRejected and ::testUseRestrictionTypeOutsideTheListIsRejected (phpunit)
 
 #### Scenario: An unknown annotation key is refused
 - **WHEN** a schema declares `aggregatieniveau` at the top level, or a literal `start` inside `temporalCoverage`
