@@ -16,7 +16,7 @@ Strip writeOnly everywhere, consistent with PropertyRbacHandler. Do not narrow i
 5. Make integriq's parked red e2e (`feature/cov-integriq-lti-writeonly-e2e-20261220`) green against the fix and open its PR.
 
 ## Disclosure
-openregister is public. Keep the PR title and body neutral, e.g. "audit trail honours writeOnly for all readers and at rest". Name no affected app, no property and no instance. Do not open an issue. Hand back with `READY openregister#<n> or-audit-writeonly-1220`, and put the key rotation question (which LTI and other writeOnly secrets may have been viewed) in accounts/FOR-RUBEN.md under `## or-audit-writeonly-1220`.
+openregister is public. Keep the PR title and body neutral, e.g. "audit trail honours writeOnly for all readers and at rest". Name no affected app, no property and no instance. Do not open an issue. Hand back with `READY openregister#<n> or-audit-writeonly-1220`. No key rotation (Ruben, 20 Dec): strip and repair only.
 
 Finished when both PRs are READY. Then create accounts/done/or-audit-writeonly-1220.
 

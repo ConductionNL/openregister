@@ -195,3 +195,14 @@
 - Still on #1410: item 1 (409 on delete of populated world; needs OR onDelete restrict decision) and item 2 (repair of stranded setting refs). Then READY line.
 - Left unchanged: spec drift scenarios and browser flows (see dd-6 note).
 - 2026-12-20 rc-6 later: #1410 now has items 2 and 1 too (RepairStrandedSettingReferences; onDelete RESTRICT on all 9 setting refs, pinned by SettingReferencesRestrictDeleteTest). Still draft: item 1 needs a Newman/Playwright proof of the 409 and the UI count dialog (scenario 'Delete blocked while populated' unmarked). Then READY line.
+
+## 2026-12-20T07:58:43Z cx-2 (opus)
+- Unblock: no larpinq PR conflicting; main 5617c396 green (CI, Release, Container).
+- #1410 item 1 end to end, READY line written: new tests/e2e/workflows/world-delete-restrict.workflow.spec.ts (API 409 + blockers listed + delete after emptying) and a browser test in setting-management.workflow.spec.ts (Worlds index Delete -> 409, dialog '3 dependent object(s) block deletion', row stays). Both mutation-checked (all setting refs NO_ACTION -> 204). main merged into #1410 (f21fdbcf); PHPUnit 1613, vitest 944 green. accounts/done/fix-larpinq-spec-gaps-1220 created.
+- Scenario 'Delete blocked while populated' left unmarked: per-type counts + reassign/archive hint need nextcloud-vue (queue NOTE).
+- TRAP: on a SQLite stack OpenRegister's RESTRICT guard fails open (JSON_SEARCH missing) -> 204. Use PostgreSQL: initdb as postgres in /var/tmp/pg (NOT the scratchpad: postgres cannot enter /tmp/claude-0), pg_ctl -o '-p 5433 -k /var/tmp/pg', create role nc superuser, occ maintenance:install --database pgsql --database-host 127.0.0.1:5433. CI's e2e default DB is pgsql.
+- TRAP: composer-local --prefer-source took ~11 min this run; start it in the background first thing.
+- 2026-12-20T08:13:11Z cx-2 later: #1410 head f93a2cb2: character.setting now visible (World picker in the Edit dialog; it was hidden since the rename) + browser test scope-a-character-to-a-setting (mutation-checked). setting-management workflow 8/8 green locally.
+- FLAKY (pre-existing): setting-management 'an archived world leaves the switcher' failed once with switcher options 'Allsettings' only (options not loaded yet when the menu opened); passed on rerun. Candidate for a wait on the options.
+- FINDING: l10n/en.json "All worlds" -> "All settings" (naming rule says world). Queue NOTE written.
+- NEXT: remaining gate-19 list = unbuilt pickers (picker-filtered / cross-setting-pick need a 'show all worlds' toggle in relation pickers), skill-requirement Add-Skill modal scenarios (check whether that modal exists at all), user-settings dialog, tours, phone pages, spec drift.

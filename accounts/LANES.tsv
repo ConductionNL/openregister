@@ -496,3 +496,6 @@ container-cache-ignore-error-1219	3	app-lanes/prompts/container-cache-ignore-err
 or-audit-writeonly-1220	10	app-lanes/prompts/or-audit-writeonly-1220.md	LANE=or-audit-writeonly-1220 REPO=openregister	opus
 fix-larpinq-spec-gaps-1220	10	app-lanes/prompts/fix-larpinq-spec-gaps-1220.md	LANE=fix-larpinq-spec-gaps-1220 REPO=larpinq	any
 launchpad-live-errors-1220	1	app-lanes/prompts/launchpad-live-errors-1220.md	LANE=launchpad-live-errors-1220	any
+integriq-github-app-connection-1220	1	app-lanes/prompts/integriq-github-app-connection-1220.md	LANE=integriq-github-app-connection-1220 REPO=integriq	opus
+keepiq-passwork-json-import-1220	1	app-lanes/prompts/keepiq-passwork-json-import-1220.md	LANE=keepiq-passwork-json-import-1220 REPO=keepiq	opus
+jira-worklogs-bulk-approve-1220	1	app-lanes/prompts/jira-worklogs-bulk-approve-1220.md	LANE=jira-worklogs-bulk-approve-1220 REPO=jira-migration	opus

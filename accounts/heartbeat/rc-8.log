@@ -29,3 +29,6 @@
 2026-12-20T07:15:58Z rc-8 start
 2026-12-20T07:15:58Z rc-8 budget-stop ?/89 (coordinating reserve: week>=85%)
 - 2026-12-20T07:15:58Z rc-8 run-end 1m reason:other: budget-stop, rc coordinating reserve (week 89% >= 85%) lanes:none
+2026-12-20T08:16:18Z rc-8 start
+2026-12-20T08:16:18Z rc-8 budget-stop ?/89 (coordinating reserve: week>=85%; USAGE stale but week cannot drop before Dec 24)
+- 2026-12-20T08:16:18Z rc-8 run-end 1m reason:other: budget-stop, rc coordinating reserve (week 89% >= 85%) lanes:none
