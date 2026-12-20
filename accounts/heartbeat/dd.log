@@ -88,6 +88,8 @@
 2026-12-20T00:35:03Z dd-4 start
 2026-12-20T00:42:02Z dd-5 start
 2026-12-20T00:43:45Z dd-5 end perf-nextcloud-vue items 0/2 PR none (both looked, notes written, waiting file set)
+2026-12-20T00:53:28Z dd-2 end app-stackiq green:yes scenarios:249->242 (tc base, #2875) perf:0 sig:0
+- 2026-12-20T00:53:28Z dd-2 run-end 32m reason:other: wrap-up at ~40m, next stackiq items are fixes (two findings) not tests; lanes:app-stackiq
 2026-12-20T00:46:17Z dd-5 end burndown-measure 17/20 green, 150 open changes, e2e carried
 2026-12-20T00:47:17Z dd-5 end coordinator 3 decided, launchpad ci dispatched, health unchanged
 - 2026-12-20T00:47:46Z dd-5 run-end ~45m reason:other: three lanes done (perf-nextcloud-vue notes, burndown-measure, coordinator); sandbox clock reads slow (shows ~6m), elapsed estimated from work done lanes:perf-nextcloud-vue,burndown-measure,coordinator
