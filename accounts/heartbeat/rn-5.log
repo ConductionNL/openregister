@@ -65,3 +65,5 @@
 2026-12-20T14:34:57Z rn-5 end app-dossiq green:main-green-per-rn-3 scenarios:n/a perf:0 sig:~45 units (dossiq#10111)
 - 2026-12-20T14:34:57Z rn-5 run-end 38m reason:other: one app lane worked to a clean stopping point, remaining candidates listed in app-state/dossiq.md lanes:app-dossiq
 2026-12-20T15:00:40Z rn-5 start
+2026-12-20T15:13:52Z rn-5 end app-openregister green:n/a scenarios:1676->1675 perf:0 sig:0
+- 2026-12-20T15:13:52Z rn-5 run-end ~35m reason:other: sandbox composer setup took ~11m, only one unit-testable scenario found; context kept short lanes:app-openregister
