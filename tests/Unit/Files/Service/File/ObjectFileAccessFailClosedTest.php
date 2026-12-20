@@ -264,4 +264,58 @@ class ObjectFileAccessFailClosedTest extends TestCase {
 
 		$this->assertFalse($this->access->mayChangeFiles(object: self::object()));
 	}//end testAFileVerbCheckThatThrowsDenies()
+	/**
+	 * Lets the object be found and answers each asked verb from the given grants.
+	 *
+	 * @param array<string, mixed> $block   The schema's authorization block.
+	 * @param string[]             $granted The verbs the caller holds.
+	 *
+	 * @return void
+	 */
+	private function callerHolds(array $block, array $granted): void {
+		$this->schemaSeven();
+		$this->authorization(authorization: $block, declared: $block);
+		$this->objects->method('find')->willReturn(self::object());
+		$this->permissions->method('hasPermission')->willReturnCallback(
+			static fn (PermissionAsk $ask): bool => in_array($ask->action, $granted, true)
+		);
+	}//end callerHolds()
+
+	/**
+	 * Holding read and readFiles lists the files; adding one is refused with 403.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md#scenario-a-reader-of-files-cannot-add-one
+	 */
+	public function testAReaderOfFilesListsButCannotAdd(): void {
+		$this->callerHolds(block: ['read' => ['inspectors'], 'readFiles' => ['inspectors']], granted: ['read', 'readFiles']);
+		$ref = new ObjectRef(register: 3, schema: 7, id: 'obj-1');
+
+		$this->assertSame('obj-1', $this->access->readable(ref: $ref)->getUuid());
+		$this->assertSame(403, $this->denial(fn () => $this->access->changeable(ref: $ref, verb: ObjectFileAccess::ADD_FILES)));
+	}//end testAReaderOfFilesListsButCannotAdd()
+
+	/**
+	 * Holding addFiles adds a file; deleting one still needs deleteFiles and answers 403.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md#scenario-adding-is-not-deleting
+	 */
+	public function testAddingIsAllowedAndDeletingIsRefused(): void {
+		$this->callerHolds(block: ['read' => ['intakers'], 'readFiles' => ['intakers'], 'addFiles' => ['intakers']], granted: ['read', 'readFiles', 'addFiles']);
+		$ref = new ObjectRef(register: 3, schema: 7, id: 'obj-1');
+
+		$this->assertSame('obj-1', $this->access->changeable(ref: $ref, verb: ObjectFileAccess::ADD_FILES)->getUuid());
+		$this->assertSame(403, $this->denial(fn () => $this->access->changeable(ref: $ref, verb: ObjectFileAccess::DELETE_FILES)));
+	}//end testAddingIsAllowedAndDeletingIsRefused()
+
+	/**
+	 * A schema naming no file verb keeps today's rule: whoever may update may add a file.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md#scenario-a-schema-without-file-verbs-keeps-today-s-rule
+	 */
+	public function testWithoutFileVerbsTheUpdateRightAddsAFile(): void {
+		$this->callerHolds(block: ['read' => ['staff'], 'update' => ['staff']], granted: ['read', 'update']);
+		$ref = new ObjectRef(register: 3, schema: 7, id: 'obj-1');
+
+		$this->assertSame('obj-1', $this->access->changeable(ref: $ref, verb: ObjectFileAccess::ADD_FILES)->getUuid());
+	}//end testWithoutFileVerbsTheUpdateRightAddsAFile()
 }//end class

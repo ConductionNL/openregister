@@ -1034,18 +1034,21 @@ The permission catalogue SHALL publish `readFiles`, `addFiles` and `deleteFiles`
 - **WHEN** a member of `inspectors` lists a case's files and then uploads one
 - **THEN** the list answers 200 with the files
 - **AND** the upload answers 403
+- @e2e exclude a file-rights decision with no screen of its own (FilesController answers the denial's status); asserted by phpunit:Files\Service\File\ObjectFileAccessFailClosedTest::testAReaderOfFilesListsButCannotAdd
 
 #### Scenario: adding is not deleting
 
 - **GIVEN** group `intakers` with `read`, `readFiles` and `addFiles`
 - **WHEN** a member uploads a file and then deletes it
 - **THEN** the upload succeeds and the delete answers 403
+- @e2e exclude a file-rights decision with no screen of its own (FilesController answers the denial's status); asserted by phpunit:Files\Service\File\ObjectFileAccessFailClosedTest::testAddingIsAllowedAndDeletingIsRefused
 
 #### Scenario: a schema without file verbs keeps today's rule
 
 - **GIVEN** a schema granting `read` and `update` and no file verb
 - **WHEN** a member with `update` uploads a file
 - **THEN** the upload succeeds as it does today
+- @e2e exclude a file-rights decision with no screen of its own (FilesController answers the denial's status); asserted by phpunit:Files\Service\File\ObjectFileAccessFailClosedTest::testWithoutFileVerbsTheUpdateRightAddsAFile
 
 ### Requirement: A file in an object's folder can carry a read restriction (REQ-PFRR-001)
 
