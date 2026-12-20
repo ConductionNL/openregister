@@ -1187,6 +1187,7 @@ undeclared properties.
 - **WHEN** the configuration is imported and the object does not exist yet
 - **THEN** the object is created under the listed uuid
 - **AND** its data holds neither `uuid` nor `slug`
+- @e2e exclude covered by tests/Unit/Service/Configuration/ImportHandlerComponentsObjectsIdentityTest.php::testTopLevelUuidAndSlugAreIdentityNotData (phpunit)
 
 ### Requirement: A remote configuration is read by its content, not its Content-Type
 
@@ -1559,16 +1560,19 @@ A configuration bundle uploaded to a register by a caller who is not an administ
 - **GIVEN** a register manager who is not an administrator
 - **WHEN** the manager uploads a bundle with a schema that is not in that register, or another register
 - **THEN** the import MUST be refused with 403 and the importer MUST NOT run
+- @e2e exclude covered by tests/Unit/Controller/RegistersControllerTest.php::testAManagersBundleWithAForeignSchemaIsRefused (phpunit)
 
 #### Scenario: A manager's bundle adds a crossing
 - **GIVEN** the same manager and a schema of that register
 - **WHEN** the bundle gives the schema a new `crossOrganisation: true` rule
 - **THEN** the import MUST be refused with 403
+- @e2e exclude covered by tests/Unit/Controller/RegistersControllerTest.php::testAManagersBundleWithANewMarkerIsRefused (phpunit)
 
 #### Scenario: A request names an app
 - **GIVEN** an upload with an `appId` parameter or an `appId` key in the bundle
 - **WHEN** the import runs
 - **THEN** the importer MUST get the register's application as the app id
+- @e2e exclude covered by tests/Unit/Controller/RegistersControllerTest.php::testABundleImportTakesAppIdAndOwnerFromTheServer (phpunit)
 
 ### Requirement: An import MUST NOT write its configuration into the log
 
