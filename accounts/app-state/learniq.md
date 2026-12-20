@@ -115,3 +115,8 @@
 - Left unlinked on purpose: open-learning-material 'Non-commercial material is flagged' (NonCommercialWithholdingTest covers the withholding, not the audit-trail AND), payments 'administrator looks for fee items' (breadcrumb wording).
 - Method trap: clone is at /root/learniq (~ is /root); do not use /home/user paths in Edit.
 - NEXT unchanged: 67 reversed '- @e2e tests/e2e/...' lines (portaliq stack), rbac-groups register scenarios, perf (#3504), SIG.
+
+## 2026-12-20T00:08:11Z dd-5 (lane perf-learniq)
+- learniq#3507 (feature/perf-learniq-strip-manifest-notes-dd5-1220 -> feature/performance, non-draft): webpack loader strips `_note*` keys from src/manifest.json, manifest.d/*.json, menu-layout(.simple).json at build time. main 5,942,201 -> 5,809,323 B (-2.2%), gzip-9 -46,954 B (-3.2%), measured on feature/performance 611f53a (without #3504). tests/unit-js/stripJsonNotesLoader.test.mjs (4 tests, 2 mutants caught); test:js-unit 1567 green. Not timed live.
+- Checked and dropped as levers for a short run: 'manifest.d for the current segment only' (fragments are not split per segment: no fragment carries a segment gate at file level, every page must stay routable); src/icons.js 171 eager icons (nav resolves icons synchronously by name; lazy icons need library support).
+- NEXT perf: the remaining main share is the libraries (nextcloud-vue 2.7 MB, @nextcloud/vue 0.93 MB unminified); time #3504 + #3507 together on the reference stack.
