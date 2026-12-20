@@ -410,6 +410,7 @@ The system MUST compute facet counts (value distributions) for properties marked
 - **WHEN** the same query is repeated within the cache TTL
 - **THEN** `FacetCacheHandler` MUST return cached facet results from APCu (1 hour TTL)
 - **AND** cache keys MUST incorporate register, schema, and active filters to prevent stale data
+- @e2e exclude cache keying and TTL with no screen of their own; asserted by phpunit:Service\Object\FacetResponseCacheBehaviourTest::testPutStoresWithTheTtlAndLogsTheStrategy and Service\Object\FacetResponseCacheBehaviourTest::testTheKeyCarriesRegisterSchemaAndFilters
 
 ### Requirement: Saved searches and search trails
 The system MUST support persisting search queries as `SearchTrail` entities for analytics and quick re-execution. Each trail MUST record the search term, query parameters, result count, total results, register/schema context, user information, session, IP address, request URI, HTTP method, response time, and page number. Search trail creation MUST be controlled by the `searchTrailsEnabled` retention setting.
