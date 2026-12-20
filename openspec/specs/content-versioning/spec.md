@@ -60,6 +60,7 @@ Each object MUST have a published version (the current live data) and support on
 - **THEN** only the changed fields (`status`, `note`) MUST be stored in the draft delta
 - **AND** the published version MUST remain unchanged
 - **AND** retrieving the draft MUST return the published version merged with the delta
+- @e2e exclude covered by tests/Unit/Service/Object/DraftServiceTest.php::testADraftStoresOnlyTheChangedFieldsAndLeavesTheObjectAlone and tests/Unit/Service/Object/DraftServiceTest.php::testThePreviewCopyCarriesTheDraftAndLeavesTheLiveObjectAlone (phpunit)
 
 #### Scenario: List drafts for an object
 @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
