@@ -88,3 +88,8 @@
 2026-12-20T16:52:10Z cx-1 run-end 26m reason:context-full lanes:app-openregister
 2026-12-20T16:53:02Z cx-6 start
 2026-12-20T16:53:49Z cx-5 start
+2026-12-20T16:55:06Z cx-7 end or-phpmd-coupling CouplingBetweenObjects: 11->1 on touched files (#16493)
+- 2026-12-20T16:55:06Z cx-7 run-end 45m reason:goal-done-at-45m lanes:or-phpmd-coupling
+2026-12-20T17:09:45Z cx-2 end env-portal-match-1220 portaliq#4793 READY (A5 paints once + C empty Je omgeving)
+2026-12-20T17:10:06Z cx-7 start
+2026-12-20T17:14:55Z cx-8 start

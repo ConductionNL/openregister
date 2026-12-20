@@ -118,3 +118,4 @@
 2026-12-20T15:27:15Z rc-1 budget-stop ?/93 (rc coordinating reserve: week>=85; USAGE stale, ROSTER 89% at 05:09Z)
 - 2026-12-20T15:27:15Z rc-1 run-end 1m reason:other: budget-stop (rc coordinating reserve) lanes:none
 2026-12-20T16:27:28Z rc-1 start
+2026-12-20T17:04:35Z rc-1 end app-filinq green:yes scenarios:n/a perf:0 units:6
