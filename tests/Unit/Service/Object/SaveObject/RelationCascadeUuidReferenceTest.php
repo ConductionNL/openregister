@@ -27,6 +27,7 @@ use Psr\Log\NullLogger;
  * referenced-address notifier uses.
  *
  * @covers \OCA\OpenRegister\Service\Object\SaveObject\RelationCascadeHandler
+ * @covers \OCA\OpenRegister\Service\Object\SaveObject\EntityReferenceMatch
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Db\Register
  * @uses \OCA\OpenRegister\Db\SchemaCatalog

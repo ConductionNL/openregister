@@ -24,6 +24,7 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\OpenRegister\Service\Object\SaveObject\RelationCascadeHandler
+ * @covers \OCA\OpenRegister\Service\Object\SaveObject\EntityReferenceMatch
  * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses   \OCA\OpenRegister\Db\ObjectEntity

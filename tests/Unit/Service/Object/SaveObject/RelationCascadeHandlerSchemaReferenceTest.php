@@ -28,6 +28,7 @@ use Psr\Log\NullLogger;
  * Resolving a schema reference, with and without the caller's RBAC and tenancy.
  *
  * @covers \OCA\OpenRegister\Service\Object\SaveObject\RelationCascadeHandler::resolveSchemaReference
+ * @covers \OCA\OpenRegister\Service\Object\SaveObject\EntityReferenceMatch
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\RelationCascadeHandler
  * @uses \OCA\OpenRegister\Db\SchemaCatalog

@@ -30,6 +30,7 @@ use Throwable;
  * against fixtures/relation-cascade-scan-golden.json. UPDATE_GOLDEN=1 rewrites it.
  *
  * @covers \OCA\OpenRegister\Service\Object\SaveObject\RelationCascadeHandler
+ * @covers \OCA\OpenRegister\Service\Object\SaveObject\EntityReferenceMatch
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\SchemaCatalog

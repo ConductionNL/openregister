@@ -29,6 +29,7 @@ use RuntimeException;
  * against fixtures/relation-cascade-reference-golden.json. UPDATE_GOLDEN=1 rewrites it.
  *
  * @covers \OCA\OpenRegister\Service\Object\SaveObject\RelationCascadeHandler
+ * @covers \OCA\OpenRegister\Service\Object\SaveObject\EntityReferenceMatch
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Db\Register
  * @uses \OCA\OpenRegister\Db\SchemaCatalog

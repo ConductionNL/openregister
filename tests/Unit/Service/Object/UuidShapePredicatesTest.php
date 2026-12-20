@@ -26,6 +26,7 @@ use ReflectionMethod;
  *
  * @covers \OCA\OpenRegister\Service\Object\UtilityHandler
  * @covers \OCA\OpenRegister\Service\Object\SaveObject\RelationCascadeHandler
+ * @covers \OCA\OpenRegister\Service\Object\SaveObject\EntityReferenceMatch
  * @covers \OCA\OpenRegister\Service\Object\SaveObjects\BulkRelationScanner
  */
 class UuidShapePredicatesTest extends TestCase {

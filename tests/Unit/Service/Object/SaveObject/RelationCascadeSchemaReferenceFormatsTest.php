@@ -30,6 +30,7 @@ use Psr\Log\NullLogger;
  * @spec openspec/specs/referential-integrity/spec.md#scenario-resolve-schema-reference-via-multiple-formats
  *
  * @covers \OCA\OpenRegister\Service\Object\SaveObject\RelationCascadeHandler
+ * @covers \OCA\OpenRegister\Service\Object\SaveObject\EntityReferenceMatch
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Db\SchemaCatalog
  * @uses   \OCA\OpenRegister\Service\Object\SaveObject\EntityLookup
