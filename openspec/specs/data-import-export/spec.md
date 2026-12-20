@@ -581,11 +581,13 @@ register portability" requirement and are not redefined here.
 - **THEN** the response MUST return HTTP 200 with the entity's JSON serialization
 - **AND** an unknown id MUST return HTTP 404 with an `{error}` body
 - **AND** `PATCH /api/configurations/{id}` MUST apply a partial update via the same write path as `update`
+- @e2e exclude an admin API with no screen of its own; asserted by phpunit:Controller\ConfigurationsControllerTest::testShowAnswersTheEntityOrA404AndPatchUpdates
 
 #### Scenario: Check a configuration against its remote version
 - **GIVEN** a configuration with a remote source
 - **WHEN** `POST /api/configurations/{id}/check-version` is called
 - **THEN** the response MUST report whether the remote version is newer, equal, or older than the stored configuration
+- @e2e exclude a version comparison with no screen of its own; asserted by phpunit:Service\ConfigurationServiceVersionAndHostsDirectTest::testANewerRemoteIsAnUpdate, Service\ConfigurationServiceVersionAndHostsDirectTest::testEqualVersionsAreUpToDate and Service\ConfigurationServiceVersionAndHostsDirectTest::testANewerLocalIsNoUpdate
 
 #### Scenario: Discover GitHub configuration files
 - **GIVEN** an authenticated user with a configured GitHub token
@@ -615,6 +617,7 @@ configuration with the resulting GitHub source information.
 - **GIVEN** a discover request with `source=github` and a `_search` term
 - **WHEN** `ConfigurationController::discover()` runs
 - **THEN** the GitHub handler's `searchConfigurations()` MUST be invoked and the results returned (HTTP 200)
+- @e2e exclude an admin API with no screen of its own; asserted by phpunit:Controller\ConfigurationControllerTest::testDiscoverOnGitHubSearchesTheTermAndAnswersTheResults
 
 #### Scenario: Reject an invalid discovery source
 - **GIVEN** a discover request with `source` that is neither `github` nor `gitlab`
@@ -626,6 +629,7 @@ configuration with the resulting GitHub source information.
 - **GIVEN** a request supplying `owner` and `repo`
 - **WHEN** `getGitHubBranches()` (or `getGitLabBranches()`) runs
 - **THEN** the response MUST contain the branch list; a missing `owner` or `repo` MUST return HTTP 400
+- @e2e exclude an admin API with no screen of its own; asserted by phpunit:Controller\ConfigurationControllerTest::testGetGitHubBranchesSuccess and Controller\ConfigurationControllerTest::testGetGitHubBranchesMissingParams
 
 #### Scenario: Import a configuration from a remote source
 - **GIVEN** an import-from-source request (GitHub, GitLab, or URL)
