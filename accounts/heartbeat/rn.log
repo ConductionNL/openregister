@@ -232,3 +232,5 @@
 2026-12-20T18:08:25Z rn-6 idle: every free app/perf lane re-checked (versioniq, thematiq, planninq, perf-decidiq: DONE or waiting on feature/* merges); main CI green on 13 apps (only central Release 'unstable / release' red on planninq, humaniq)
 - 2026-12-20T18:08:25Z rn-6 run-end 8m reason:other: all free app/perf lanes saturated or waiting on feature/* merges, all checked mains green lanes:none
 2026-12-20T18:32:58Z rn-1 start
+2026-12-20T18:33:49Z rn-1 end app-dossiq green:ci yes, packages job flaky budgets scenarios:none perf:0 sig:0
+- 2026-12-20T18:33:49Z rn-1 run-end 17m reason:other: only diagnosed dossiq main (flaky packages budgets), made no code changes lanes:app-dossiq
