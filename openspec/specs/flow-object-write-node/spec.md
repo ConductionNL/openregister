@@ -56,11 +56,13 @@ restricting it by scope would restrict authoring, not access.
 - **WHEN** the node catalogue is read
 - **THEN** an entry with id `openregister.object-write` is present, carrying a
   display name, a description and an icon
+- @e2e exclude node metadata with no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeTest::testTheNodeIdentifiesItselfForThePalette
 
 #### Scenario: The node is offered in the user scope
 
 - **WHEN** the palette is requested for `IManager::SCOPE_USER`
 - **THEN** `openregister.object-write` is offered
+- @e2e exclude node metadata with no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeTest::testTheNodeIsOfferedInBothScopes
 
 ### Requirement: The node writes one object per item (REQ-OWN-002)
 
@@ -154,6 +156,7 @@ exists to centralise.
 - **WHEN** an object-write step deletes an object
 - **THEN** the permission check is evaluated against `alice`
 - **AND** the audit trail entry records `alice` as the actor
+- @e2e exclude a flow step's write with no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeTest::testADeleteRemovesExactlyTheMatchedObjectThroughTheOrdinaryPath
 
 #### Scenario: A write the owner may not perform is refused
 
@@ -328,6 +331,7 @@ unchanged.
 - **WHEN** the step executes
 - **THEN** the output item's `json` carries that object's `uuid` and
   `deleted: true`
+- @e2e exclude a flow step's write with no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeTest::testADeleteRemovesExactlyTheMatchedObjectThroughTheOrdinaryPath
 
 #### Scenario: A skipped delete is distinguishable from a performed one
 
@@ -846,6 +850,7 @@ emits expressly so a following write or delete can name the row.
 - **AND** a match of `sourceId: "s1"` and `tenant: "{{tenant}}"`
 - **WHEN** the step executes for an item naming one tenant
 - **THEN** exactly that tenant's object is matched
+- @e2e exclude a flow step's write with no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeTest::testTwoPairsAreAndedAndNarrowToOneObject
 
 #### Scenario: A single-pair match still works
 
@@ -858,6 +863,7 @@ emits expressly so a following write or delete can name the row.
 - **GIVEN** an object matching the first pair but not the second
 - **WHEN** the step executes
 - **THEN** that object is not a match
+- @e2e exclude a flow step's write with no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeTest::testTwoPairsAreAndedAndNarrowToOneObject
 
 #### Scenario: An ambiguous composite match fails
 
@@ -865,6 +871,7 @@ emits expressly so a following write or delete can name the row.
 - **WHEN** the step executes with `operation: update`
 - **THEN** the item fails with an error naming the match count
 - **AND** neither object is written
+- @e2e exclude a flow step's write with no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeTest::testAnAmbiguousMatchFailsNamingTheCountAndWritesNothing
 
 #### Scenario: An unmatchable object outside the owner's visibility is not matched
 
@@ -915,6 +922,7 @@ write amplifier bounded only by the size of someone else's API.
 - **GIVEN** a step receiving fewer items than its cap
 - **WHEN** the step executes
 - **THEN** every item is written and the step succeeds
+- @e2e exclude a flow step's write with no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeTest::testAStepUnderItsCapWritesNormally
 
 #### Scenario: Exceeding the cap fails the step
 
@@ -922,6 +930,7 @@ write amplifier bounded only by the size of someone else's API.
 - **WHEN** the step executes
 - **THEN** the step fails with an error naming the cap
 - **AND** the error names how many writes were performed before it stopped
+- @e2e exclude a flow step's write with no screen of its own; asserted by phpunit:Service\Flow\Nodes\ObjectWriteNodeTest::testExceedingTheCapFailsNamingTheCapAndTheWritesPerformed
 
 #### Scenario: The cap is never silently truncated
 

@@ -173,6 +173,9 @@ class ObjectWriteNodeTest extends TestCase {
 
 	// ── Palette metadata (REQ-OWN-001) ──────────────────────────────────
 
+	/**
+	 * @spec openspec/specs/flow-object-write-node/spec.md#scenario-the-node-appears-in-the-palette
+	 */
 	public function testTheNodeIdentifiesItselfForThePalette(): void {
 		$this->assertSame('openregister.object-write', $this->node->getId());
 		$this->assertNotSame('', $this->node->getDisplayName());
@@ -181,6 +184,9 @@ class ObjectWriteNodeTest extends TestCase {
 
 	}//end testTheNodeIdentifiesItselfForThePalette()
 
+	/**
+	 * @spec openspec/specs/flow-object-write-node/spec.md#scenario-the-node-is-offered-in-the-user-scope
+	 */
 	public function testTheNodeIsOfferedInBothScopes(): void {
 		$this->assertTrue($this->node->isAvailableForScope(IManager::SCOPE_USER));
 		$this->assertTrue($this->node->isAvailableForScope(IManager::SCOPE_ADMIN));
@@ -601,6 +607,10 @@ class ObjectWriteNodeTest extends TestCase {
 
 	}//end tableOf()
 
+	/**
+	 * @spec openspec/specs/flow-object-write-node/spec.md#scenario-two-pairs-narrow-to-one-object
+	 * @spec openspec/specs/flow-object-write-node/spec.md#scenario-pairs-are-anded-not-ored
+	 */
 	public function testTwoPairsAreAndedAndNarrowToOneObject(): void {
 		$this->tableOf(
 			[
@@ -638,6 +648,9 @@ class ObjectWriteNodeTest extends TestCase {
 
 	}//end testTwoPairsAreAndedAndNarrowToOneObject()
 
+	/**
+	 * @spec openspec/specs/flow-object-write-node/spec.md#scenario-an-ambiguous-composite-match-fails
+	 */
 	public function testAnAmbiguousMatchFailsNamingTheCountAndWritesNothing(): void {
 		$this->tableOf(
 			[
@@ -1081,6 +1094,8 @@ class ObjectWriteNodeTest extends TestCase {
 
 	/**
 	 * @spec openspec/specs/flow-object-write-node/spec.md#scenario-delete-removes-exactly-the-matched-object
+	 * @spec openspec/specs/flow-object-write-node/spec.md#scenario-a-delete-reports-what-it-removed
+	 * @spec openspec/specs/flow-object-write-node/spec.md#scenario-the-delete-is-attributed-to-the-run-owner
 	 */
 	public function testADeleteRemovesExactlyTheMatchedObjectThroughTheOrdinaryPath(): void {
 		$this->tableOf(
@@ -1427,6 +1442,9 @@ class ObjectWriteNodeTest extends TestCase {
 
 	// ── The per-step write cap (REQ-OWN-015) ────────────────────────────
 
+	/**
+	 * @spec openspec/specs/flow-object-write-node/spec.md#scenario-a-step-under-the-cap-writes-normally
+	 */
 	public function testAStepUnderItsCapWritesNormally(): void {
 		$this->objects->expects($this->exactly(3))->method('saveObject')->willReturn($this->entity('u', []));
 
@@ -1440,6 +1458,9 @@ class ObjectWriteNodeTest extends TestCase {
 
 	}//end testAStepUnderItsCapWritesNormally()
 
+	/**
+	 * @spec openspec/specs/flow-object-write-node/spec.md#scenario-exceeding-the-cap-fails-the-step
+	 */
 	public function testExceedingTheCapFailsNamingTheCapAndTheWritesPerformed(): void {
 		$writes = 0;
 		$this->objects->method('saveObject')->willReturnCallback(
