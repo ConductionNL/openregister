@@ -204,20 +204,30 @@ final class ODataEntityReads {
 			$row = $item;
 		}
 
+		$data = $readable($row);
+		unset($data['@self']);
+		return [$data, self::rowMeta(row: $row)];
+	}//end recordAndMeta()
+
+	/**
+	 * The metadata of a serialised row, read from its `@self` block.
+	 *
+	 * @param array<string, mixed> $row The serialised row.
+	 *
+	 * @return array<string, mixed> id, created, updated, owner and organisation.
+	 */
+	private static function rowMeta(array $row): array {
 		$self = [];
 		if (is_array(($row['@self'] ?? null)) === true) {
 			$self = $row['@self'];
 		}
 
-		$data = $readable($row);
-		unset($data['@self']);
-		$meta = [
+		return [
 			'id' => ($self['id'] ?? $self['uuid'] ?? $row['id'] ?? null),
 			'created' => ($self['created'] ?? null),
 			'updated' => ($self['updated'] ?? null),
 			'owner' => ($self['owner'] ?? null),
 			'organisation' => ($self['organisation'] ?? null),
 		];
-		return [$data, $meta];
-	}//end recordAndMeta()
+	}//end rowMeta()
 }//end class
