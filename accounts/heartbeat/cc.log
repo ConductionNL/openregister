@@ -1902,3 +1902,5 @@
 - 2026-12-20T14:56:39Z cc-4 run-end 10m reason:other: session GitHub scope blocked portaliq until add_repo, then ran out of budget for 12-min composer setup; checked main green + no conflicts lanes:app-portaliq
 2026-12-20T15:00:47Z cc-8 end thematiq-css-consolidation thematiq#3654 draft
 2026-12-20T15:02:45Z cc-5 start
+2026-12-20T15:04:17Z cc-5 end app-keepiq no work: repo not in session scope; app-openregister leased by rn-5; other free lanes need out-of-scope repos
+- 2026-12-20T15:04:17Z cc-5 run-end 8m reason:other: session GitHub scope covers only openregister and .github; app-openregister leased (rn-5), every other free lane needs another repo lanes:app-keepiq(released)
