@@ -315,3 +315,7 @@
 - 2026-12-20T22:03:08Z cc-3 NOTE: an accidental 'git stash' in the learniq clone was popped at once, nothing lost.
 ## 2026-12-20T21:42:52Z cb-7 (opus) stream-dedup-1220
 - No merge-induced duplicates. Identical small helpers (Conference*::row x3, CheckInService::date vs CohortSyncLine::momentOf) are older per-class copies, left. No conflicting PRs.
+
+## 2026-12-20T23:07:41Z cb-6 (sonnet, short run)
+- Goal 1: main 79d07433 (Release, Spec Validation success; CI and Container image still pending at 2026-12-20T23:07:41Z). All lane PRs (#3501-#3515) are merged; only dependabot/chore PRs (#3309-#3316, #3393, #3403) and draft #1888 are open into main, none touched. No code change.
+- Goals 2-4 need the heavy setup (composer mini project ~5-9 min) plus the class-split work named in the rn-6/cc-3 notes; not started this run. Next owner: re-read the completed CI run of main 79d07433 first.

@@ -277,3 +277,5 @@
 2026-12-20T22:59:55Z rn-8 end app-pipelinq green:yes scenarios:0 perf:0 sig:38 units (pipelinq#5437)
 - 2026-12-20T22:59:55Z rn-8 run-end 38m reason:other: second-to-last verified batch pushed at 38m, too little left for another verified batch lanes:hub-eboekhouden-connector-1219(checked, still waits on Ruben),perf-learniq(looked),app-pipelinq
 2026-12-20T23:00:26Z rn-5 start
+2026-12-20T23:09:08Z rn-5 end app-dossiq green:main-perf-budget-flaky scenarios:0 perf:0 sig:2 units
+- 2026-12-20T23:09:08Z rn-5 run-end 20m reason:other: context/time spent on a 7-min composer setup, 1 small PR; ended early lanes:app-dossiq

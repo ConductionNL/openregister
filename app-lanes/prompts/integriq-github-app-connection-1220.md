@@ -1,5 +1,3 @@
-> **STATUS (20 Dec 21:20, apps-extra-ce): NOT waiting on Ruben.** #4938 is merged, but the cloud review (app-state, items A to E) found it does not work on cloud yet. Next step: one new PR with A to E. A and B use the OR change from lane or-sessionless-inject-resolve-1220. Do NOT write `waits on Ruben` until that PR is merged and released. Delete this banner when you do.
-
 # Lane integriq-github-app-connection-1220: a GitHub App connection is a documented integriq feature
 
 Ruben, 20 Dec 2026: the GitHub ↔ dossiq sync needs a GitHub App, and setting one up belongs to integriq as a generic, well-documented connection. It should not be a one-off step that lives only in FOR-RUBEN. The issue-tracker sync (integriq `issue-tracker-sync`, task 5.2 open) is the first consumer. The publiccode harvest and future GitHub sources can reuse it.

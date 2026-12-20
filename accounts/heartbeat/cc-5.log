@@ -9,3 +9,5 @@
 2026-12-20T22:29:49Z cc-5 end app-dossiq green:main-ok scenarios:- perf:0 sig:22 units (#10131)
 - 2026-12-20T22:29:49Z cc-5 run-end 27m reason:other: clock says that many minutes (tool time was longer); app-dossiq 22 SIG units pushed, remaining candidates need class-complexity checks lanes:app-dossiq
 2026-12-20T23:02:50Z cc-5 start
+2026-12-20T23:03:39Z cc-5 end app-planninq short check, all feature PRs merged, only draft #1693 left
+- 2026-12-20T23:03:39Z cc-5 run-end 0m reason:other: planninq had nothing left; the remaining lanes (larpinq, learniq, ...) need add_repo per repo in this cloud session, repo scope blocked gh access, ended after the planninq check lanes:app-planninq
