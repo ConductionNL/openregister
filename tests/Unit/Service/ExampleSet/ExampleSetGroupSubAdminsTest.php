@@ -41,6 +41,7 @@ use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetEngineRows
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetExportRuns
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFiles
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetOwnFilesAccount
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetFlows
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstaller
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstance
