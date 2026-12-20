@@ -65,3 +65,4 @@
 2026-12-20T11:14:36Z rn-7 start
 2026-12-20T11:21:54Z rn-7 end app-openregister green:n (phpmd ~945 structural + PHPUnit skip until .github#1149) scenarios:none perf:0 sig:0
 - 2026-12-20T11:22:06Z rn-7 run-end ~7m reason:context-full (goal-1 batch pushed; sandbox clock looked frozen so minutes are unreliable) lanes:app-openregister
+2026-12-20T13:14:41Z rn-7 start

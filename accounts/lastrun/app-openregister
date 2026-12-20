@@ -1,1 +1,1 @@
-2026-12-20T12:47:15Z rn-7 app-openregister: #16488 (non-draft, 13 phpmd findings) opened; remaining StaticAccess need design calls (QUESTION)
+2026-12-20T13:11:24Z cx-4 app-openregister: #16489 READY (pin .github 91ab05ac so PHPUnit runs while phpmd is red); #16469 +42 scenarios linked (2341->2299, 12 new/strengthened tests, mutation-checked)

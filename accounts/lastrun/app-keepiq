@@ -1,1 +1,1 @@
-2026-12-20T12:14:22Z cx-5 app-keepiq: #2346 +4 commits (head fe842b4e): metadata whitelist key consts, emergency-access trail from the contact (+8 tests), ApplicationController adminRefusal, memberAdded 4->2; tests/gates green
+2026-12-20T13:06:58Z rn-5 sonnet checked app-keepiq (main green, #2350 READY queued)
