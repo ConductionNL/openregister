@@ -81,6 +81,7 @@ class AggregatePathsAskPermissionTest extends TestCase {
 		// Reads a property's `facetable` flag to create its index. An index
 		// returns no value to anybody.
 		'lib/Db/MagicMapper/MagicTableIndexer.php' => 'creates indexes from property definitions, reads no value',
+		'lib/Db/MagicMapper/MagicIndexDeclarations.php' => 'decides MagicTableIndexer\'s indexes from property definitions, reads no value',
 
 		// Counts duplicate `_uuid` values per object table for a repair step and
 		// an occ command, so the unique index can be added. A metadata column,

@@ -58,13 +58,16 @@ class ExactMultipleOfKeywordEdgesTest extends TestCase {
 	}//end testNumbersPastEighteenDigitsAreComparedExactly()
 
 	/**
-	 * A non-finite value falls back to the library's approximation.
+	 * A non-finite value or divisor is never a multiple, and raises no warning.
 	 *
 	 * @return void
 	 */
-	public function testANonFiniteValueFallsBackToTheApproximation(): void {
+	public function testANonFiniteValueIsNeverAMultiple(): void {
 		$this->assertFalse(ExactMultipleOfKeyword::isMultipleOf(NAN, 1));
-	}//end testANonFiniteValueFallsBackToTheApproximation()
+		$this->assertFalse(ExactMultipleOfKeyword::isMultipleOf(INF, 1));
+		$this->assertFalse(ExactMultipleOfKeyword::isMultipleOf(-INF, 2));
+		$this->assertFalse(ExactMultipleOfKeyword::isMultipleOf(10, INF));
+	}//end testANonFiniteValueIsNeverAMultiple()
 
 	/**
 	 * Without shortest round-trip floats, floats fall back to the approximation.

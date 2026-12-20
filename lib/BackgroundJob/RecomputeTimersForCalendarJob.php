@@ -250,7 +250,8 @@ class RecomputeTimersForCalendarJob extends QueuedJob implements CalendarRecompu
 				$afterId = max($afterId, (int)$timer->getId());
 				yield $timer;
 			}
-		} while (count($page) >= CalendarRecomputeInterface::BATCH);
+			$fullPage = (count($page) >= CalendarRecomputeInterface::BATCH);
+		} while ($fullPage === true);
 
 		return null;
 	}//end candidatesInState()

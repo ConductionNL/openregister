@@ -106,9 +106,9 @@ final class SearchTrailActivityInsights {
 	 *
 	 * @param array $counts At least two count values in period order
 	 *
-	 * @return int|float
+	 * @return float
 	 */
-	private function slope(array $counts): int|float {
+	private function slope(array $counts): float {
 		$n = count($counts);
 		$sumX = array_sum(range(0, $n - 1));
 		$sumY = array_sum($counts);

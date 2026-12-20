@@ -378,9 +378,12 @@ class OutboundHttpClient implements IClient {
 	 *
 	 * @return ResponseInterface The response.
 	 *
+	 * No #[\Override] here: IClient only gained sendRequest() (via PSR-18
+	 * ClientInterface) in Nextcloud 34, and on 32/33 the attribute is a fatal
+	 * error at class load, which stops the app from enabling there.
+	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md#requirement-the-instance-answers-the-well-known-paths-and-honours-an-administered-proxy-req-avs-004
 	 */
-	#[\Override]
 	public function sendRequest(RequestInterface $request): ResponseInterface {
 		return $this->inner->sendRequest($request);
 

@@ -324,6 +324,13 @@ providing app is disabled, ships no built `js/<app>-leaves.js`, or is the app
 whose page is rendering. It MUST be skipped for apps that ship no OpenRegister
 register descriptor of their own, which have no objects for a leaf to attach to.
 
+#### Scenario: The Nextcloud dashboard widget loads the leaf bundles its grid draws
+- GIVEN planninq declares a `render-surface` leaf and ships `js/planninq-leaves.js`
+- AND the user placed OpenRegister's integrations widget on the Nextcloud dashboard
+- WHEN the dashboard loads that widget
+- THEN `planninq-leaves` MUST be enqueued by the widget, although the dashboard app ships no register descriptor
+- AND a disabled providing app, one without a built bundle, and built-in leaves MUST NOT be enqueued
+
 #### Scenario: A sibling app's leaf bundle is loaded on a consuming page
 - GIVEN planninq declares a `render-surface` leaf and ships `js/planninq-leaves.js`
 - AND pipelinq ships a register descriptor of its own

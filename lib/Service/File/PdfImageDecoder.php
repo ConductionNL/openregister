@@ -27,6 +27,7 @@ use ddn\sapp\PDFDoc;
 use ddn\sapp\PDFObject;
 use ddn\sapp\pdfvalue\PDFValueObject;
 use GdImage;
+use RuntimeException;
 
 /**
  * One loaded PDF and its file name: finds the one image XObject of a page, and
@@ -360,7 +361,7 @@ final class PdfImageDecoder {
 		[$width, $height, $components] = $size;
 		$raster = imagecreatetruecolor($width, $height);
 		if ($raster === false) {
-			throw new \RuntimeException('Could not allocate the raster.');
+			throw new RuntimeException('Could not allocate the raster.');
 		}
 
 		$offset = 0;

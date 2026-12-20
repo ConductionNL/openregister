@@ -41,13 +41,10 @@ use OCA\OpenRegister\Exception\FlowEditRefused;
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\Flow\FlowSelection;
 use OCA\OpenRegister\Exception\FlowRunRefused;
-use OCA\OpenRegister\Db\FlowMapperInterface;
 use OCA\OpenRegister\Db\FlowRun;
-use OCA\OpenRegister\Db\FlowVersionMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\AppFramework\Db\DoesNotExistException;
 use Throwable;
-use InvalidArgumentException;
 use RuntimeException;
 
 /**
@@ -81,38 +78,6 @@ class FlowService implements FlowServiceInterface {
 	 * @var array<string, array{address: string, secret: string}>
 	 */
 	private array $issuedWebhookSecrets = [];
-
-	/**
-	 * The client-editable string fields and their setters, in apply order.
-	 *
-	 * Part of the allowlist that IS the security boundary — see
-	 * {@see applyEditableFields()}.
-	 *
-	 * @var array<string, string>
-	 */
-	private const EDITABLE_STRING_FIELDS = [
-		'name' => 'setName',
-		'description' => 'setDescription',
-		'trigger' => 'setTrigger',
-		'triggerRegister' => 'setTriggerRegister',
-		'triggerSchema' => 'setTriggerSchema',
-		'cron' => 'setCron',
-		'executionMode' => 'setExecutionMode',
-		'notes' => 'setNotes',
-		'comment' => 'setComment',
-		'applicationSlug' => 'setApplicationSlug',
-	];
-
-	/**
-	 * The client-editable array fields and their setters, in apply order.
-	 *
-	 * @var array<string, string>
-	 */
-	private const EDITABLE_ARRAY_FIELDS = [
-		'nodes' => 'setNodes',
-		'edges' => 'setEdges',
-		'limits' => 'setLimits',
-	];
 
 	/**
 	 * Constructor.
@@ -638,10 +603,10 @@ class FlowService implements FlowServiceInterface {
 	private function stateBeforeEdit(Flow $flow, ?string $uuid): array {
 		$document = null;
 		if (($uuid ?? '') !== '') {
-			$document = self::documentOf(flow: $flow);
+			$document = FlowGraphDocument::of(flow: $flow);
 		}
 
-		return ['graph' => $this->graphSignature(flow: $flow), 'document' => $document];
+		return ['graph' => FlowGraphDocument::signature(flow: $flow), 'document' => $document];
 	}//end stateBeforeEdit()
 
 	/**
@@ -655,7 +620,7 @@ class FlowService implements FlowServiceInterface {
 	 * @throws FlowLifecycleRefused When the definition changes and the head is not a draft.
 	 */
 	private function guardChange(Flow $flow, array $before): void {
-		$graphChanged = ($this->graphSignature(flow: $flow) !== $before['graph']);
+		$graphChanged = (FlowGraphDocument::signature(flow: $flow) !== $before['graph']);
 
 		// A published version is immutable. Only a DEFINITION change is
 		// refused, deliberately: renaming a flow, editing its description or
@@ -677,7 +642,7 @@ class FlowService implements FlowServiceInterface {
 		// here; this covers every other caller (the MCP tool among them). A
 		// metadata edit (name, enabled) is not authoring and passes.
 		if ($before['document'] === null || $graphChanged === true) {
-			$this->assertCallerMayAuthor(document: self::documentOf(flow: $flow), stored: $before['document']);
+			$this->assertCallerMayAuthor(document: FlowGraphDocument::of(flow: $flow), stored: $before['document']);
 		}
 	}//end guardChange()
 
@@ -732,40 +697,10 @@ class FlowService implements FlowServiceInterface {
 			return;
 		}
 
-		if (self::hasSteps(document: $document) === true || self::hasSteps(document: ($stored ?? [])) === true) {
+		if (FlowGraphDocument::hasSteps(document: $document) === true || FlowGraphDocument::hasSteps(document: ($stored ?? [])) === true) {
 			throw new RuntimeException('The steps of this flow cannot be checked against the node rights; refusing to store it.');
 		}
 	}//end assertCallerMayAuthor()
-
-	/**
-	 * A flow's graph as a document.
-	 *
-	 * @param Flow $flow The flow.
-	 *
-	 * @return array{nodes: array, edges: array}
-	 */
-	private static function documentOf(Flow $flow): array {
-		return ['nodes' => ($flow->getNodes() ?? []), 'edges' => ($flow->getEdges() ?? [])];
-	}//end documentOf()
-
-	/**
-	 * Whether a document holds any typed step, on its nodes or its edges.
-	 *
-	 * @param array<string, mixed> $document The document.
-	 *
-	 * @return bool
-	 */
-	private static function hasSteps(array $document): bool {
-		foreach (['nodes', 'edges'] as $list) {
-			foreach ((array)($document[$list] ?? []) as $entry) {
-				if (is_array($entry) === true && trim((string)($entry['type'] ?? '')) !== '') {
-					return true;
-				}
-			}
-		}
-
-		return false;
-	}//end hasSteps()
 
 	/**
 	 * The webhook secrets the last save generated, by node id; a second call answers none.
@@ -781,30 +716,6 @@ class FlowService implements FlowServiceInterface {
 
 		return $issued;
 	}//end issuedWebhookSecrets()
-
-	/**
-	 * A value that changes exactly when the flow's definition changes.
-	 *
-	 * Compared, not stored. Only the four keys that make up the graph are
-	 * included — the same four `FlowDefinitionPin` pins — so that metadata
-	 * edits do not read as definition edits.
-	 *
-	 * @param Flow $flow The flow.
-	 *
-	 * @return string The signature.
-	 *
-	 * @spec openspec/specs/flow-definition-versioning/spec.md
-	 */
-	private function graphSignature(Flow $flow): string {
-		return (string)json_encode([
-			'nodes' => ($flow->getNodes() ?? []),
-			'edges' => ($flow->getEdges() ?? []),
-			'limits' => ($flow->getLimits() ?? []),
-			'executionMode' => (string)($flow->getExecutionMode() ?? Flow::MODE_ASYNC),
-		]);
-	}//end graphSignature()
-
-
 
 	/**
 	 * Insert a new flow, or update the existing one.
@@ -898,14 +809,9 @@ class FlowService implements FlowServiceInterface {
 	}//end newFlowFor()
 
 	/**
-	 * Copy the client-editable fields onto a flow.
+	 * Copy the client-editable fields onto a flow (see FlowEditableFields: the allowlist is the security boundary).
 	 *
-	 * The allowlist IS the security boundary: `owner`, `organisation`, `uuid`
-	 * and the timestamps are deliberately absent, so no payload can reach them.
-	 * Only keys actually present are touched, so a partial update does not null
-	 * the fields it omitted.
-	 *
-	 * @param Flow $flow The flow to mutate.
+	 * @param Flow                 $flow The flow to mutate.
 	 * @param array<string, mixed> $data The incoming fields.
 	 *
 	 * @return void
@@ -913,166 +819,8 @@ class FlowService implements FlowServiceInterface {
 	 * @spec openspec/changes/flow-engine-unification/specs/flow-storage/spec.md
 	 */
 	private function applyEditableFields(Flow $flow, array $data): void {
-		$data = self::withNormalisedComment(data: $data);
-
-		self::applyStringFields(flow: $flow, data: $data);
-		self::applyArrayFields(flow: $flow, data: $data);
-
-		if (array_key_exists('enabled', $data) === true) {
-			$flow->setEnabled((bool)$data['enabled']);
-		}
-
-		if (array_key_exists('credentialIdentity', $data) === true) {
-			$this->applyCredentialIdentity(flow: $flow, value: $data['credentialIdentity']);
-		}
-
-		$this->applyInheritableSettings(flow: $flow, data: $data);
-
+		(new FlowEditableFields(actingUser: fn (): ?string => $this->caller()->actingUser()))->apply(flow: $flow, data: $data);
 	}//end applyEditableFields()
-
-	/**
-	 * Set whose credentials the flow's runs resolve as. The OWNER alone may change it.
-	 *
-	 * Stricter than editing: not even an administrator may flip somebody
-	 * else's flow to `owner`, because that would lend the owner's credential
-	 * on their behalf (design D4). Sending the current value is not a change.
-	 *
-	 * @param Flow  $flow  The flow being saved.
-	 * @param mixed $value `runner`, `owner`, or null for the default.
-	 *
-	 * @return void
-	 *
-	 * @throws \InvalidArgumentException When the value is neither.
-	 * @throws FlowEditRefused When somebody other than the owner changes it.
-	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
-	 */
-	private function applyCredentialIdentity(Flow $flow, mixed $value): void {
-		$value ??= Flow::CREDENTIAL_IDENTITY_RUNNER;
-		if ($value !== Flow::CREDENTIAL_IDENTITY_RUNNER && $value !== Flow::CREDENTIAL_IDENTITY_OWNER) {
-			throw new InvalidArgumentException('credentialIdentity must be "runner" or "owner".');
-		}
-
-		if ($value === $flow->effectiveCredentialIdentity()) {
-			return;
-		}
-
-		$owner = trim((string)$flow->getOwner());
-		if ($owner === '' || $owner !== $this->caller()->actingUser()) {
-			throw new FlowEditRefused(message: 'Only the owner of this flow can change whose credentials its runs use.');
-		}
-
-		$flow->setCredentialIdentity($value);
-	}//end applyCredentialIdentity()
-
-	/**
-	 * The payload with a definition file's `$comment` carried over to `comment`.
-	 *
-	 * A flow authored as a definition file carries its rationale under the
-	 * top-level `$comment` key — the JSON-Schema convention for "a human
-	 * wrote this, no reader should interpret it". That key cannot be a
-	 * column name, so it is normalised here rather than at every call site.
-	 *
-	 * `comment` wins when both are present: the explicit API field is a
-	 * deliberate write, `$comment` is whatever the file happened to carry.
-	 *
-	 * @param array<string, mixed> $data The incoming fields.
-	 *
-	 * @return array<string, mixed> The fields, normalised.
-	 */
-	private static function withNormalisedComment(array $data): array {
-		if (array_key_exists('$comment', $data) === true && array_key_exists('comment', $data) === false) {
-			$data['comment'] = $data['$comment'];
-		}
-
-		return $data;
-	}//end withNormalisedComment()
-
-	/**
-	 * Apply the present string fields: null is stored, anything else stringified.
-	 *
-	 * @param Flow                 $flow The flow to mutate.
-	 * @param array<string, mixed> $data The incoming fields.
-	 *
-	 * @return void
-	 */
-	private static function applyStringFields(Flow $flow, array $data): void {
-		foreach (self::EDITABLE_STRING_FIELDS as $key => $setter) {
-			if (array_key_exists($key, $data) === false) {
-				continue;
-			}
-
-			$value = $data[$key];
-			if ($value === null) {
-				$flow->$setter(null);
-				continue;
-			}
-
-			$flow->$setter((string)$value);
-		}
-	}//end applyStringFields()
-
-	/**
-	 * Apply the present array fields: null becomes an empty array, a scalar a one-element array.
-	 *
-	 * @param Flow                 $flow The flow to mutate.
-	 * @param array<string, mixed> $data The incoming fields.
-	 *
-	 * @return void
-	 */
-	private static function applyArrayFields(Flow $flow, array $data): void {
-		foreach (self::EDITABLE_ARRAY_FIELDS as $key => $setter) {
-			if (array_key_exists($key, $data) === true) {
-				$flow->$setter((array)($data[$key] ?? []));
-			}
-		}
-	}//end applyArrayFields()
-
-	/**
-	 * Apply the three settings a flow may inherit from the administrator default.
-	 *
-	 * An explicit null is meaningful here — it is how a flow returns to following
-	 * the instance default — so null is STORED rather than skipped, and each
-	 * value is tested for null BEFORE casting. `(int) null` and `(bool) null`
-	 * would quietly turn "inherit the default" into a hard 0/false on the row,
-	 * which reads identically to a deliberate choice.
-	 *
-	 * @param Flow $flow The flow to mutate.
-	 * @param array<string, mixed> $data The incoming fields.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/flow-engine-unification/specs/flow-storage/spec.md
-	 */
-	private function applyInheritableSettings(Flow $flow, array $data): void {
-		$inheritable = [
-			'retentionDays' => ['setRetentionDays', static fn ($value): int => max(1, (int)$value)],
-			'auditEnabled' => ['setAuditEnabled', static fn ($value): bool => (bool)$value],
-		];
-
-		foreach ($inheritable as $key => [$setter, $cast]) {
-			if (array_key_exists($key, $data) === true) {
-				$flow->$setter(self::castUnlessNull(value: $data[$key], cast: $cast));
-			}
-		}
-
-	}//end applyInheritableSettings()
-
-	/**
-	 * A value cast for storage, or null kept as null so the flow follows the default.
-	 *
-	 * @param mixed    $value The incoming value.
-	 * @param callable $cast  The cast for a non-null value.
-	 *
-	 * @return mixed The value to store.
-	 */
-	private static function castUnlessNull(mixed $value, callable $cast): mixed {
-		if ($value === null) {
-			return null;
-		}
-
-		return $cast($value);
-	}//end castUnlessNull()
 
 	/**
 	 * Delete a flow the caller owns.
@@ -1124,72 +872,9 @@ class FlowService implements FlowServiceInterface {
 		// so it costs a failed lookup per event, forever.
 		$this->definitions->triggerIndex->forget(flowUuid: $uuid);
 
-		$this->sweepHistory(uuid: $uuid);
+		(new FlowHistorySweep(sweep: $this->sweep, platform: $this->platform))->sweep(uuid: $uuid);
 
 	}//end deleteStored()
-
-	/**
-	 * Remove a deleted flow's runs, steps, state and versions; a failure is logged, never thrown.
-	 *
-	 * @param string $uuid The deleted flow's uuid.
-	 *
-	 * @return void
-	 */
-	private function sweepHistory(string $uuid): void {
-		// The execution history goes with the trigger rows, by the same reasoning. `flow_runs` and
-		// `flow_state` key on the flow UUID, so once the flow row is gone every
-		// one of those rows is unreachable through any read path the app has —
-		// there is no endpoint that lists or deletes a run except by its flow.
-		// Left behind they are pure landfill: measured on the dev instance,
-		// 493 runs across 80 already-deleted flows, plus 4 state rows.
-		//
-		// Steps are removed BEFORE nothing else can name them: `deleteByFlow()`
-		// returns the run uuids precisely because `flow_run_steps` keys on the
-		// run, not the flow, so dropping the runs first would strand the steps
-		// with no way left to find them.
-		try {
-			$this->deleteRuns(uuid: $uuid);
-			$this->sweep->state->deleteByFlow(flowId: $uuid);
-
-			// 🔴 AND ITS VERSION ROWS, for exactly the same reason — I added
-			// the table and did not extend this cascade, so every deleted flow
-			// left its versions behind. Measured on the dev instance: 38
-			// orphans, and no way to reach them, since every read is by flow.
-			//
-			// Safe precisely BECAUSE the runs went first: a version row exists
-			// so an in-flight run can resolve the graph it was pinned to, and
-			// this method has just deleted every run of this flow. Nothing can
-			// still be pinned to them.
-			//
-			// `openregister_flow_defs` is deliberately NOT touched. It is
-			// content-addressed and SHARED — two flows holding the same graph
-			// share one row — so deleting by flow would pull a definition out
-			// from under an unrelated flow's version.
-			$this->platform->container->get(FlowVersionMapperInterface::class)->deleteByFlow(flowUuid: $uuid);
-		} catch (Throwable $e) {
-			// The flow itself is already gone, so this must not turn a
-			// successful delete into an error the caller has to retry — a retry
-			// would 404 on the flow and never reach this cascade anyway.
-			$this->platform->logger->warning(
-				message: '[FlowService] Deleted flow ' . $uuid . ' but could not sweep its history: ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-		}
-	}//end sweepHistory()
-
-	/**
-	 * Remove a flow's runs, each run's steps first so none is stranded.
-	 *
-	 * @param string $uuid The flow uuid.
-	 *
-	 * @return void
-	 */
-	private function deleteRuns(string $uuid): void {
-		$runUuids = $this->sweep->runs->deleteByFlow(flowId: $uuid);
-		foreach ($runUuids as $runUuid) {
-			$this->sweep->steps->deleteByRun(runUuid: $runUuid);
-		}
-	}//end deleteRuns()
 
 	/**
 	 * Queue a manual run of a flow the caller owns.

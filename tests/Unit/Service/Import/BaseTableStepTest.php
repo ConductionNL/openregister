@@ -61,7 +61,7 @@ final class BaseTableStepTest extends TestCase {
 	public function testAStagedImportReadsItsJob(): void {
 		$job    = ['id' => '7', 'parameters' => ['format' => 'airtable'], 'startedBy' => 'starter'];
 		$staged = new BaseStagedImport(job: $job, path: '/tmp/base', user: null);
-		$this->assertSame(7, $staged->id());
+		$this->assertSame(7, $staged->jobId());
 		$this->assertSame(['format' => 'airtable'], $staged->parameters());
 		$this->assertSame('starter', $staged->owner());
 

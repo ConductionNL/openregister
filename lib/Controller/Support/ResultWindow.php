@@ -91,7 +91,7 @@ final class ResultWindow {
 		}
 
 		if ($page === 1 && $offset > 0) {
-			$page = ((int) floor($offset / $limit) + 1);
+			$page = (floor($offset / $limit) + 1.0);
 		}
 
 		return ['page' => $page, 'offset' => $offset];
