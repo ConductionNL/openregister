@@ -53,6 +53,7 @@ property the annotation does not list as owned.
 - **GIVEN** the same object, whose `notes` property is not owned
 - **WHEN** the connector posts an update touching `notes`
 - **THEN** the request is refused with 422 naming `notes` and nothing is written
+- @e2e exclude covered by tests/Unit/Service/Registry/RegistrySubscriptionServiceTest.php::testApplyInboundUpdateRejectsAPropertyOutsideOwned and tests/Unit/Controller/RegistryUpdatesControllerTest.php::testAllRejectedIsA422ListingUniqueProperties (phpunit)
 
 ### Requirement: Subscription state and freshness are query lenses
 

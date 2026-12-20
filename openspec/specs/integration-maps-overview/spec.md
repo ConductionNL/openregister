@@ -54,6 +54,7 @@ uniform point list (empty when nothing is readable), never an enumeration oracle
 - **WHEN** `MapsOverviewService::queryPoints(register, schema)` is called
 - **THEN** each geometry-bearing object MUST yield a `{id,label,lat,lng,...}` marker
 - **AND** geometry-less objects MUST be skipped
+- @e2e exclude covered by tests/Unit/Search/Service/MapsOverviewServiceTest.php::testQueryPointsExtractsMarkersAndSkipsGeometryless (phpunit)
 
 #### Scenario: Non-admin / anonymous read is RBAC-scoped
 - **GIVEN** a non-admin or anonymous caller
