@@ -56,27 +56,54 @@ final class BaseAttachments {
 
 		$files = [];
 		foreach ($raw as $file) {
-			if (is_array($file) === false) {
-				continue;
+			$attachment = self::attachmentOf(file: $file, keys: $keys);
+			if ($attachment !== null) {
+				$files[] = $attachment;
 			}
-
-			$attachment = [
-				'name'  => self::text(file: $file, key: ($keys['name'] ?? '')),
-				'size'  => (int) ($file[($keys['size'] ?? '')] ?? 0),
-				'mime'  => self::text(file: $file, key: ($keys['mime'] ?? '')),
-				'url'   => self::text(file: $file, key: ($keys['url'] ?? '')),
-				'entry' => self::text(file: $file, key: ($keys['entry'] ?? '')),
-			];
-			$attachment['name'] = self::nameOf(attachment: $attachment);
-			if ($attachment['name'] === '' || ($attachment['url'] === '' && $attachment['entry'] === '')) {
-				continue;
-			}
-
-			$files[] = $attachment;
-		}//end foreach
+		}
 
 		return $files;
 	}//end fromCell()
+
+	/**
+	 * One file object as an attachment, or null when it is not one: no name, or neither a url nor an entry.
+	 *
+	 * @param mixed                 $file The file object.
+	 * @param array<string, string> $keys The product's key per neutral key.
+	 *
+	 * @return array{name: string, size: int, mime: string, url: string, entry: string}|null
+	 */
+	private static function attachmentOf(mixed $file, array $keys): ?array {
+		if (is_array($file) === false) {
+			return null;
+		}
+
+		$attachment         = self::recordOf(file: $file, keys: $keys);
+		$attachment['name'] = self::nameOf(attachment: $attachment);
+		if ($attachment['name'] === '' || ($attachment['url'] === '' && $attachment['entry'] === '')) {
+			return null;
+		}
+
+		return $attachment;
+	}//end attachmentOf()
+
+	/**
+	 * A file object's fields under the neutral keys; a missing key reads as empty.
+	 *
+	 * @param array<string, mixed>  $file The file object.
+	 * @param array<string, string> $keys The product's key per neutral key.
+	 *
+	 * @return array{name: string, size: int, mime: string, url: string, entry: string}
+	 */
+	private static function recordOf(array $file, array $keys): array {
+		return [
+			'name'  => self::text(file: $file, key: ($keys['name'] ?? '')),
+			'size'  => (int) ($file[($keys['size'] ?? '')] ?? 0),
+			'mime'  => self::text(file: $file, key: ($keys['mime'] ?? '')),
+			'url'   => self::text(file: $file, key: ($keys['url'] ?? '')),
+			'entry' => self::text(file: $file, key: ($keys['entry'] ?? '')),
+		];
+	}//end recordOf()
 
 	/**
 	 * The file names of a cell's attachments, which the object keeps as the property's value.
