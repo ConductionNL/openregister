@@ -23,6 +23,7 @@ Schema property definitions MUST accept a `translatable: true` attribute indicat
 - **WHEN** the admin sets `translatable: true` on the `omschrijving` property definition
 - **THEN** the schema's `properties` JSON SHALL contain `{"omschrijving": {"type": "string", "translatable": true}}`
 - **AND** `TranslationHandler::getTranslatableProperties()` SHALL return `["omschrijving"]`
+- @e2e exclude a backend schema-property rule with no screen of its own; asserted by phpunit:Service\Object\TranslatableFlagTest::testASinglePropertyMarkedTranslatableIsReturned (getTranslatableProperties returns [omschrijving])
 
 #### Scenario: Non-translatable property remains unaffected
 
@@ -31,6 +32,7 @@ Schema property definitions MUST accept a `translatable: true` attribute indicat
 - **WHEN** an object is created or rendered
 - **THEN** the `code` property SHALL have a single value regardless of language
 - **AND** `TranslationHandler` SHALL skip this property during normalization and resolution
+- @e2e exclude a backend schema-property rule with no screen of its own; asserted by phpunit:Service\Object\TranslatableFlagTest::testAPlainPropertyIsLeftAloneOnRender (the plain code property keeps both language values while the translatable one resolves to a single value)
 
 #### Scenario: Mark multiple properties as translatable
 
@@ -39,6 +41,7 @@ Schema property definitions MUST accept a `translatable: true` attribute indicat
 - **WHEN** the admin marks `naam` and `omschrijving` as `translatable: true` but leaves `categorie` and `prijs` as non-translatable
 - **THEN** `TranslationHandler::getTranslatableProperties()` SHALL return `["naam", "omschrijving"]`
 - **AND** `categorie` and `prijs` SHALL behave as single-value properties
+- @e2e exclude a backend schema-property rule with no screen of its own; asserted by phpunit:Service\Object\TranslatableFlagTest::testOnlyTheMarkedPropertiesAreReturned (naam and omschrijving returned, categorie and prijs left out) and testATruthyButNonBooleanFlagDoesNotCount
 
 #### Scenario: Translatable flag on nested object properties
 
@@ -47,6 +50,7 @@ Schema property definitions MUST accept a `translatable: true` attribute indicat
 - **WHEN** the admin marks `details` as `translatable: true`
 - **THEN** the entire `details` object SHALL be stored per language as `{"nl": {...}, "en": {...}}`
 - **AND** sub-properties SHALL NOT individually support the `translatable` flag (translation granularity is at the top-level property)
+- @e2e exclude a backend schema-property rule with no screen of its own; asserted by phpunit:Service\Object\TranslatableFlagTest::testOnlyTheTopLevelPropertyCarriesTheFlag (only the top-level details is returned; a flag on a sub-property is ignored)
 
 #### Scenario: Translatable flag in schema UI editor
 - **GIVEN** the schema property editor in the OpenRegister admin UI
