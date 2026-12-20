@@ -74,3 +74,4 @@
 2026-12-20T01:44:50Z rc-2 end app-launchpad green:not-checked scenarios:+34 seed facts perf:0 sig:0
 - 2026-12-20T01:45:35Z rc-2 run-end 17m reason:context-full lanes:app-launchpad
 2026-12-20T02:33:49Z rc-2 start
+2026-12-20T02:34:42Z rc-2 end thematiq-css-consolidation waiting on drafts
