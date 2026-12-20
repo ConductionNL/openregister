@@ -2286,6 +2286,7 @@ components:
       - ".*/lib/Service/Form/AppDataFolder[.]php"
       - ".*/lib/Service/Form/ExtendingFormValues[.]php"
       - ".*/lib/Service/Form/FixedValue[.]php"
+      - ".*/lib/Service/Form/FixedValueBounds[.]php"
       - ".*/lib/Service/Form/FormBodyValidator[.]php"
       - ".*/lib/Service/Form/FormDefinitionResolver[.]php"
       - ".*/lib/Service/Form/FormDefinitionResolverInterface[.]php"

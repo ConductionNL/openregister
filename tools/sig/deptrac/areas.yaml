@@ -4538,6 +4538,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Form/FixedValue[.]php$'
         - type: directory
+          value: 'lib/Service/Form/FixedValueBounds[.]php$'
+        - type: directory
           value: 'lib/Service/Form/FormBodyValidator[.]php$'
         - type: directory
           value: 'lib/Service/Form/FormDefinitionResolver[.]php$'
