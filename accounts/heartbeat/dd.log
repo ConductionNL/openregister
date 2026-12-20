@@ -683,3 +683,4 @@
 2026-12-20T19:43:19Z dd-1 end jira-strippenkaart-shillinq-1220 waits on jira-migration#6 merge (shillinq#4067 merged)
 2026-12-20T19:43:56Z dd-1 check case-publish-to-github-1220: waits on jira-migration#7 merge
 - 2026-12-20T19:43:56Z dd-1 run-end 30m reason:context-full (after two merge-wait lanes; the integriq live run filled the context, all work pushed and app-state updated) lanes:integriq-jira-tempo-sync-1220,jira-strippenkaart-shillinq-1220,case-publish-to-github-1220
+2026-12-20T19:47:02Z dd-2 end cov-decidiq-a-m scenarios:644->483 (a-m uncovered; decidiq#3123)
