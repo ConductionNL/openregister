@@ -1829,3 +1829,5 @@
 2026-12-20T19:41:53Z cb-7 end cov-integriq-a-m scenarios:1497->1488
 - 2026-12-20T19:41:53Z cb-7 run-end 28m reason:other: every priority 1-2 lane waits on merges or Ruben (waiting files refreshed); app-openregister links mined down to scenarios that need new tests with heavier setup, so took cov-integriq-a-m for a short batch rather than start a fresh perf stack lanes:app-openregister,cov-integriq-a-m
 2026-12-20T19:45:57Z cb-3 start
+2026-12-20T19:46:50Z cb-3 end conduction-boards-gap-1217 no change, waits on merges and image rebuild
+- 2026-12-20T19:46:50Z cb-3 run-end 12m reason:other: only openregister is attached to this session (no push access to dossiq/thematiq/portaliq/nextcloud-vue) and app-openregister is leased by rn-2; remaining boards-gap work waits on merges lanes:conduction-boards-gap-1217
