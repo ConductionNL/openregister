@@ -27,6 +27,7 @@ Each create or update operation on an object MUST increment the object's semanti
 - **WHEN** the user updates the status from `nieuw` to `in_behandeling`
 - **THEN** the version MUST increment to `1.0.4`
 - **AND** the audit trail entry MUST record both old and new values: `{"status": {"old": "nieuw", "new": "in_behandeling"}}`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit tests (the patch bump, and the old/new values on the entry); asserted by phpunit:Service\Object\ObjectVersionHandlerTest::testBumpPreservesMajorAndMinor and Db\AuditTrailContentVersionDiffTest::testAStatusChangeRecordsBothValuesOnTheNewVersion
 
 #### Scenario: Version increment on bulk update
 @e2e exclude checks version and audit rows on each of 50 bulk-updated objects; no screen shows them in aggregate
@@ -264,6 +265,7 @@ Published version history MUST store the full changed-field diff (old and new va
 - **WHEN** the title is changed to `Geluidsoverlast` and saved as version `1.0.4`
 - **THEN** the audit trail entry MUST store: `{"title": {"old": "Overlast", "new": "Geluidsoverlast"}}`
 - **AND** unchanged fields MUST NOT appear in the `changed` field
+- @e2e exclude behaviour with no screen of its own, asserted by the unit tests; asserted by phpunit:Db\AuditTrailContentVersionDiffTest::testAnUpdateStoresOnlyWhatChangedWithBothValues
 
 #### Scenario: Draft stores delta only
 @e2e exclude draft storage size is a storage property no screen shows
