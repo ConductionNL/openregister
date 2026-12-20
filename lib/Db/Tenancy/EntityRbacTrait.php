@@ -98,7 +98,6 @@ trait EntityRbacTrait {
 		}
 
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-		// A trait cannot take a constructor argument; the scope is per request, so a fresh instance reads the same state.
 		return (new SystemOperationContext())->isActive() === true;
 	}//end isTrustedSystemCaller()
 
