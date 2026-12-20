@@ -1945,3 +1945,5 @@
 - 2026-12-20T05:50:56Z cx-8 run-end 33m reason:other: push cap reached on #4764 (4 pushes this run; more batches would restart its CI again), notes written lanes:app-portaliq
 2026-12-20T05:52:47Z cx-6 start
 2026-12-20T05:54:00Z cx-5 start
+2026-12-20T06:31:57Z cx-6 end app-hermiq green:yes scenarios:261->261 perf:0 sig:14 units (#2495)
+- 2026-12-20T06:31:57Z cx-6 run-end 39m reason:other: about 40 min of SIG work on one PR, then wrap-up; hermiq goals 2 (browser specs need the Playwright stack) and 4 continue next run lanes:conduction-boards-gap-1217(waiting refreshed),app-hermiq
