@@ -1,1 +1,1 @@
-2026-12-20T02:15:50Z merge of portaliq#4757 (site markdown on demand -> feature/performance, clean, non-draft); the only open portaliq perf item (S18 first load) depends on it
+2026-12-20T04:22:21Z merge of portaliq#4757 (still open, clean, non-draft into feature/performance); line 639 left is OR facet cost (nc-vue/OR lane) (checked rn-8)
