@@ -59,3 +59,5 @@
 2026-12-20T05:01:59Z rc-6 start
 2026-12-20T05:02:58Z rc-6 end app-portaliq main red was transient npm ECONNRESET (rerun), nothing else free to do
 - 2026-12-20T05:02:58Z rc-6 run-end 22m reason:other: portaliq cheap leads used up by earlier workers, every other app-* lane leased or worked within the last 30 minutes lanes:app-portaliq
+2026-12-20T06:02:02Z rc-6 start
+2026-12-20T06:02:02Z rc-6 budget-stop ?/89 (coordinating reserve: week >=85)
