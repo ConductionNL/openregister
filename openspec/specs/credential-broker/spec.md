@@ -809,6 +809,7 @@ a title is reworded.
 - **WHEN** they request `GET /api/credentials/providers`
 - **THEN** every returned `title` is free of em-dashes and en-dashes
 - **AND** the identifiers `anthropic`, `anthropic-oauth`, `anthropic-cli`, `github-push` and `bluesky` are still returned
+- @e2e exclude {a provider listing API with no screen of its own; asserted by phpunit:Controller\CredentialProviderLabelsTest::testTheProvidersEndpointReturnsNoDashedTitle (signed-in caller, the five identifiers returned, no title matches an em-dash, en-dash or spaced hyphen)}
 
 #### Scenario: A Dutch reader gets Dutch titles
 
@@ -816,6 +817,7 @@ a title is reworded.
 - **WHEN** they request `GET /api/credentials/providers`
 - **THEN** the `anthropic` entry's title is "Anthropic Claude API-sleutel"
 - **AND** an entry without a Dutch translation keeps its English title
+- @e2e exclude {a provider listing API with no screen of its own; asserted by phpunit:Controller\CredentialProviderLabelsTest::testTheProvidersEndpointTranslatesTitlesForADutchReader (the real l10n/nl.json: anthropic is Anthropic Claude API-sleutel) and ::testAnEntryWithoutADutchTranslationKeepsItsEnglishTitle (bluesky with its Dutch entry removed keeps the catalogue title)}
 
 ### Requirement: An organisation credential names and lets the admin choose its organisation
 
