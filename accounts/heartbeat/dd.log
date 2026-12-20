@@ -105,3 +105,4 @@
 2026-12-20T00:56:46Z dd-7 end perf-filinq items 0/0 PR none (nothing filinq-specific open)
 2026-12-20T00:57:07Z dd-3 end app-keepiq green:yes scenarios:covered 201->173 uncovered perf:0 sig:0
 - 2026-12-20T00:57:07Z dd-3 run-end 29m reason:other: wrapped up at a clean push point with context filling (28 keepiq scenarios pushed) lanes:perf-decidiq(nothing open),app-keepiq
+2026-12-20T01:02:53Z dd-8 start
