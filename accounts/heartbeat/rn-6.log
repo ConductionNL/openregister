@@ -30,3 +30,4 @@
 2026-12-20T04:09:14Z rn-6 end app-hermiq green:unknown (#2490 fix pushed) scenarios:- perf:0 sig:0
 - 2026-12-20T04:09:14Z rn-6 run-end 33m reason:context-full lanes:app-planninq,app-hermiq
 2026-12-20T05:07:57Z rn-6 start
+2026-12-20T05:08:19Z rn-6 released app-planninq (already DONE)
