@@ -255,6 +255,7 @@ object GET's read path, unchanged.
 - **GIVEN** a caller who may read the objects behind a page of scoped audit entries
 - **WHEN** the caller lists the scoped audit trail
 - **THEN** each object is checked through the object GET's read path with RBAC and multitenancy on, with its `read` audit entry switched off, so the trail holds as many rows after the call as before it
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Audit\ReadableAuditTrailListerTest::testEachObjectIsReadOnceByWhereItWasLocated and Service\Object\ObjectReadAccessReadableAtTest::testOnlyTheUnloggedReaderSwitchesTheReadEntryOff (audit off, RBAC and multitenancy on)
 
 #### Scenario: an unreadable object's entries leave no count in the page
 
@@ -296,6 +297,7 @@ object GET's read path, unchanged.
 - **GIVEN** an audit entry on an object of an organisation the caller is not active in, in a schema whose read rule admits the caller
 - **WHEN** the caller lists the scoped audit trail
 - **THEN** that entry is absent, because the object GET refuses that object to the caller
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Audit\ReadableAuditTrailListerTest::testAnUnreadableObjectsEntryIsAbsent and Service\Object\ObjectReadAccessReadableAtTest::testOnlyTheUnloggedReaderSwitchesTheReadEntryOff (the check runs with multitenancy on)
 
 #### Scenario: a property the caller may not see is not in a scoped row
 

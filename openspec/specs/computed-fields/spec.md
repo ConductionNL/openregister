@@ -592,6 +592,7 @@ When a schema declares an `x-openregister-calculations` configuration block, the
 - **WHEN** the object is updated and `ObjectUpdatingEvent` fires
 - **THEN** `CalculationOnSaveListener::handle()` MUST invoke `process()` with the new object state (`getNewObject()`)
 - **AND** `total` MUST be recomputed from the updated source data
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Listener\CalculationOnSaveListenerSequenceTest::testUpdateStillRecomputesCalculationsWithoutASequence
 
 #### Scenario: Only `materialise: true` entries are written
 @e2e exclude a non-materialised calculation entry can only be written in schema JSON; the property form always materialises

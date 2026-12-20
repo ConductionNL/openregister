@@ -17,6 +17,7 @@ A schema MAY declare `x-openregister.expiry` with an `action` of `delete`, `anon
 #### Scenario: a schema with a typo in its expiry
 - **WHEN** a schema is saved with `expiry.action` `remove`
 - **THEN** the save is refused naming the allowed actions
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\SchemaExpiryValidationTest::testAnUnknownActionIsRefused
 
 ### Requirement: A daily sweep deletes or anonymises expired objects (REQ-EXP-002)
 
