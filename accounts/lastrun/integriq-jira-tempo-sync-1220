@@ -1,1 +1,1 @@
-2026-12-20T15:27:09Z cx-6 #4937 head 88221f7 (draft): Jira watchers follow cases (poll + webhook), Tempo webhooks end to end in code (settled 3.4d: v4 has them; receiver, registration w/ broker secrets, daily Tempo safety net), long comments as importer's numbered parts (dup fix); next: 2.7 after dossiq#10108, live-stack Newman, cloud proof, 4.2
+2026-12-20T16:04:04Z cx-3 humaniq#1633 READY (event upsert by id, employeeId/details, 4 decimals); #4937 5b6010c restricted issues held back+counted; next: integriq books worklogs via the event after #1633 merges
