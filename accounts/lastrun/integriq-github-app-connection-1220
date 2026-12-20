@@ -1,1 +1,1 @@
-2026-12-20T16:09:01Z cx-6 integriq#4938 coverage-ratchet red fixed with tests (e861a94), READY
+2026-12-20T18:10:54Z cx-7 #4938 merged+released (v0.5.0-dev.20261220165156); waits on Ruben's button press, then archive github-app-manifest-flow
