@@ -303,6 +303,7 @@ components:
       - ".*/lib/Controller/Support/ObjectShareLinkThrottle[.]php"
       - ".*/lib/Controller/Support/ObjectSharingControllerServices[.]php"
       - ".*/lib/Controller/Support/ObjectSharingEndpoint[.]php"
+      - ".*/lib/Controller/Support/ObjectSharingTarget[.]php"
       - ".*/lib/Controller/Support/ObjectShow[.]php"
       - ".*/lib/Controller/Support/ObjectStateControllerServices[.]php"
       - ".*/lib/Controller/Support/ObjectStore[.]php"

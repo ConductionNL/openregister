@@ -575,6 +575,7 @@ Controller/Support/ObjectRelationsMappers.php,10,Controller,Service,Service/Cont
 Controller/Support/ObjectRequestParams.php,105,Controller,Service,Service/Controller/Support/ObjectRequestParams.php,0,,Core
 Controller/Support/ObjectShareLinkControllerServices.php,16,Controller,Integrations,Integrations/Controller/Support/ObjectShareLinkControllerServices.php,0,,Integrations
 Controller/Support/ObjectSharingControllerServices.php,16,Controller,Access,Access/Controller/Support/ObjectSharingControllerServices.php,0,,Core
+Controller/Support/ObjectSharingTarget.php,118,Controller,Access,Access/Controller/Support/ObjectSharingTarget.php,0,,Core
 Controller/Support/ObjectStore.php,16,Controller,Service,Service/Controller/Support/ObjectStore.php,0,,Core
 Controller/Support/ObjectTransfer.php,16,Controller,Service,Service/Controller/Support/ObjectTransfer.php,0,,Core
 Controller/Support/ObjectReadBatch.php,250,Controller,Service,Service/Controller/Support/ObjectReadBatch.php,0,,Core

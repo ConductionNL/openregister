@@ -27,7 +27,6 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
-use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use Psr\Log\LoggerInterface;
@@ -79,63 +78,8 @@ final class ObjectSharingEndpoint {
 	 * @spec openspec/changes/object-level-sharing-and-private-scope/specs/object-level-sharing/spec.md
 	 */
 	public function resolve(ObjectRef $ref): ObjectEntity|JSONResponse {
-		// An unknown register or schema is the caller's 404 like an unknown
-		// object (a made-up path answered 500 before); any other failure of
-		// the lookup still propagates.
-		try {
-			$this->objectService->setRegister((string)$ref->register);
-			$this->objectService->setSchema((string)$ref->schema);
-		} catch (DoesNotExistException $e) {
-			return HiddenObjectAnswer::notFound();
-		}
-		if ($this->aimAt(id: $ref->id) === false) {
-			return HiddenObjectAnswer::notFound();
-		}
-
-		return ($this->current() ?? HiddenObjectAnswer::notFound());
+		return (new ObjectSharingTarget(objectService: $this->objectService))->resolve(ref: $ref);
 	}//end resolve()
-
-	/**
-	 * Aim the service at the object, or false when its lookup finds no row the caller may read.
-	 *
-	 * The lookup is RBAC-bounded: a row the caller may not read and a row that
-	 * does not exist both answer DoesNotExistException. Either is the same 404
-	 * as an unreadable object, never a 500 that tells the two apart.
-	 *
-	 * @param string $id The object uuid.
-	 *
-	 * @return bool True when the service is aimed at a row.
-	 *
-	 * @spec openspec/specs/rbac-scopes/spec.md
-	 */
-	private function aimAt(string $id): bool {
-		try {
-			$this->objectService->setObject($id);
-		} catch (DoesNotExistException $e) {
-			return false;
-		}
-
-		return true;
-	}//end aimAt()
-
-	/**
-	 * The object the service is aimed at, or null when the caller cannot read it or it is missing.
-	 *
-	 * @return ObjectEntity|null The readable object.
-	 */
-	private function current(): ?ObjectEntity {
-		try {
-			$object = $this->objectService->getObject();
-		} catch (\Throwable $e) {
-			return null;
-		}
-
-		if (($object instanceof ObjectEntity) === false) {
-			return null;
-		}
-
-		return $object;
-	}//end current()
 
 	/**
 	 * Run the operation and answer its result as JSON (200), or the refusal; a rejected input is a 500.
