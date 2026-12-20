@@ -2139,3 +2139,4 @@
 2026-12-20T11:52:07Z cx-3 end app-buildiq green:yes (promotion #2525 fix in #2526) scenarios:0 perf:0 sig:28 units
 - 2026-12-20T11:52:07Z cx-3 run-end 12m reason:context-full lanes:perf-larpinq,app-buildiq
 2026-12-20T11:53:13Z cx-6 start
+2026-12-20T11:53:52Z cx-5 start
