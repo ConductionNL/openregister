@@ -1,1 +1,1 @@
-2026-12-20T15:28:06Z cc-7 opus: #16469 head dd33d1c61, uncovered 1675->1659, manifest title l10n fix
+2026-12-20T16:24:48Z dd-8 app-openregister green:main-phpunit-green-phpmd-cancelled scenarios:1658->1634 perf:0 sig:0 (#16469 head eb3cb4aa)
