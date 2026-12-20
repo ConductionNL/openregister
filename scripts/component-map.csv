@@ -1955,7 +1955,6 @@ Search/Service/Aggregation/AggregationSpecEntry.php,10,Search,Search,Search/Serv
 Search/Service/Aggregation/CrossSchemaTarget.php,25,Search,Search,Search/Service/Aggregation/CrossSchemaTarget.php,0,,Kernel
 Search/Service/Aggregation/MetricEntrySite.php,17,Search,Search,Search/Service/Aggregation/MetricEntrySite.php,0,,Search
 Search/Service/Aggregation/MetricsDeclaration.php,14,Search,Search,Search/Service/Aggregation/MetricsDeclaration.php,0,,Search
-Search/Service/Aggregation/ThresholdAggregationValue.php,75,Search,Search,Search/Service/Aggregation/ThresholdAggregationValue.php,0,,Search
 Search/Service/Aggregation/ThresholdEvaluationService.php,131,Search,Search,Search/Service/Aggregation/ThresholdEvaluationService.php,0,,Search
 Search/Service/Aggregation/TimeseriesDateBucketValidator.php,93,Search,Search,Search/Service/Aggregation/TimeseriesDateBucketValidator.php,0,,Search
 Search/Service/Aggregation/TimeseriesRequestValidator.php,139,Search,Search,Search/Service/Aggregation/TimeseriesRequestValidator.php,0,192,Search
