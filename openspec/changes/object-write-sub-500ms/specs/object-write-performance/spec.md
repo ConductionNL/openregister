@@ -170,6 +170,7 @@ rows, no index on the underlying tables can reduce it.
 - **THEN** resolution MUST use the identifier index
 - **AND** MUST issue no statement whose branch count depends on the number of
   magic tables
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/MagicMapperFindAcrossAllMagicTablesTest.php::testACompleteIndexProbesOnlyTheTableItNames (phpunit; with three magic tables the lookup reads the identifier index and every statement names only the indexed table) and ::testACompleteIndexMissIsNotFoundWithoutAScan (phpunit)
 
 #### Scenario: The index stays consistent with the objects it points at
 
