@@ -1,1 +1,1 @@
-2026-12-20T15:51:03Z rn-1 integriq cov branch not pushed (refused by auto mode); notes in app-state
+2026-12-20T16:41:54Z cc-7 integriq#4948: ~30 PHPUnit + ~70 vitest tests, SenderIdentityController 65->100%; unit coverage saturated (~190 lib lines left)
