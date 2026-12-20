@@ -793,3 +793,5 @@
 - 2026-12-20T23:15:03Z dd-4 run-end 41m reason:other: lane pass done at 40m (11 classes, 4 pushes, PR at the few-pushes-per-run limit); too little run left to set up the next free lane lanes:or-phpmd-size-2
 2026-12-20T23:18:08Z dd-7 end or-phpmd-static StaticAccess: 16->13 (lib scan, branch)
 2026-12-20T23:19:23Z dd-6 end dossiq-docs-connect-jira-github-1220 dossiq#10103 READY
+2026-12-20T23:21:14Z dd-7 end portal-boards-commonground-1220 portaliq#4819 draft (overview headLink, server side)
+- 2026-12-20T23:21:14Z dd-7 run-end 36m reason:other: second lane's next unit (site-side headLink in the 4000-line ContributionPage + board render) does not fit the remaining ~10 min; handed back with exact next step lanes:or-phpmd-static,portal-boards-commonground-1220
