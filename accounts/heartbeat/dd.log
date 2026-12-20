@@ -128,3 +128,5 @@
 2026-12-20T01:45:12Z dd-5 end coordinator nc-vue dev merge gap fixed, 5 decisions
 2026-12-20T01:46:15Z dd-5 end perf-nextcloud-vue #3618 withdrawn redundant
 2026-12-20T01:49:03Z dd-6 start
+2026-12-20T01:54:03Z dd-2 end app-opencatalogi green:yes scenarios:unchanged perf:0 sig:87 units (#3803 head 8701b94)
+- 2026-12-20T01:54:03Z dd-2 run-end 35m reason:context-full lanes:perf-shillinq(waiting),app-opencatalogi
