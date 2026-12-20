@@ -268,6 +268,7 @@ Expression evaluation errors MUST NOT prevent object save or read operations. Co
 - **WHEN** `nonExistentField` is not present in the object data
 - **THEN** Twig MUST treat it as null
 - **AND** the computed value MUST be null or an empty string
+- @e2e exclude evaluation behaviour with no screen of its own; asserted by phpunit:Service\Object\SaveObject\ComputedFieldSafetyScenarioTest::testReferenceToNonExistentProperty
 
 #### Scenario: Syntax error in Twig expression
 - **GIVEN** a computed expression `{{ bedrag * }}`
@@ -310,11 +311,13 @@ One exception: a MATERIALISED calculation (`materialise: true`) that reads its o
 - **WHEN** the schema's `x-openregister-calculations` annotation is validated on import or save
 - **THEN** no `calculation-cycle` error MUST be reported and nothing MUST be logged as invalid
 - **AND** on save the calculation MUST keep a stored `startDate` and fill in today when there is none
+- @e2e exclude schema validation and evaluation with no screen of its own; asserted by phpunit:Service\Object\SaveObject\ComputedFieldSafetyScenarioTest::testAMaterialisedCalculationMayReadItsOwnStoredValue
 
 #### Scenario: A stored self-read inside a real cycle is still refused
 - **GIVEN** materialised calculations `a` = `coalesce(a, b)` and `b` = `a`
 - **WHEN** the annotation is validated
 - **THEN** the cycle `a -> b -> a` MUST be reported as `calculation-cycle`
+- @e2e exclude schema validation with no screen of its own; asserted by phpunit:Service\Object\SaveObject\ComputedFieldSafetyScenarioTest::testAStoredSelfReadInsideARealCycleIsStillRefused
 
 #### Scenario: Indirect circular reference (A depends on B, B depends on A)
 - **GIVEN** computed field `a` with expression `{{ b * 2 }}` and computed field `b` with expression `{{ a + 1 }}`
@@ -322,12 +325,14 @@ One exception: a MATERIALISED calculation (`materialise: true`) that reads its o
 - **THEN** the system MUST detect the cycle
 - **AND** both fields MUST evaluate to null
 - **AND** a warning MUST be logged identifying the cycle
+- @e2e exclude evaluation behaviour with no screen of its own; asserted by phpunit:Service\Object\SaveObject\ComputedFieldSafetyScenarioTest::testIndirectCircularReference
 
 #### Scenario: Valid dependency chain is not flagged
 - **GIVEN** computed field `subtotaal` depends on `aantal` and `prijs`, and `totaal` depends on `subtotaal`
 - **WHEN** dependency analysis runs
 - **THEN** no circular dependency MUST be detected
 - **AND** evaluation MUST proceed in topological order: `subtotaal` first, then `totaal`
+- @e2e exclude evaluation behaviour with no screen of its own; asserted by phpunit:Service\Object\SaveObject\ComputedFieldSafetyScenarioTest::testValidDependencyChainIsNotFlagged
 
 ### Requirement: Performance and Caching
 Computed field evaluation MUST NOT significantly degrade API response times. For `evaluateOn: read` fields, the system SHOULD use Nextcloud's ICacheFactory to memoize computed values based on object data hash. For `evaluateOn: save` fields, no runtime evaluation cost exists since values are pre-computed. Template compilation MUST be cached within the request lifecycle to avoid redundant Twig parsing.
@@ -492,6 +497,7 @@ During data import, computed field values in the import payload MUST be ignored 
 - **WHEN** an import row has `voornaam: "Piet"` but no `achternaam`
 - **THEN** the computed field MUST evaluate with `achternaam` as null/empty
 - **AND** `volledigeNaam` MUST be computed as `Piet ` (trailing space from expression)
+- @e2e exclude evaluation behaviour with no screen of its own; asserted by phpunit:Service\Object\SaveObject\ComputedFieldSafetyScenarioTest::testImportWithMissingSourceFieldsForComputedExpression
 
 ### Requirement: Interaction with Schema Hooks
 Computed field evaluation MUST occur BEFORE schema hooks fire on `creating` and `updating` events. This ensures that hook workflows receive the fully-computed object data. Schema hooks (as defined in the schema-hooks spec) MAY further modify computed field values via their `modified` response status.
@@ -1077,6 +1083,7 @@ The calculation annotation validator MUST NOT walk into the operand of `lit`, so
 - **GIVEN** a calculation `graduated: [{prop: hours}, {lit: [{upTo: 3, rate: 2}, {rate: 5}]}, 40]`
 - **WHEN** the schema is validated
 - **THEN** the validator MUST return no errors
+- @e2e exclude schema validation with no screen of its own; asserted by phpunit:Service\Calculation\BandAndPickScenarioTest::testAScheduleWrittenInTheExpression
 
 ### Requirement: A referenced change refreshes the materialised values that read it
 

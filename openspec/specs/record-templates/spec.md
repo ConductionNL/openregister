@@ -25,6 +25,7 @@ requires create rights on the template's schema.
 - **GIVEN** the shared template and a `kcc` member with read-only access to meldingen
 - **WHEN** that member lists record templates for the schema
 - **THEN** the template is not in the list
+- @e2e exclude list filtering with no screen of its own; asserted by phpunit:Service\RecordTemplate\RecordTemplateServiceTest::testAMemberWithoutCreateRightsIsNotOfferedTheTemplate
 
 ### Requirement: A new record can start from a template
 

@@ -83,3 +83,4 @@ through the label channel.
 - **GIVEN** an agent whose grants are the explicit no-tools sentinel
 - **WHEN** its grants resolve to zero tools
 - **THEN** this MUST NOT be reported as a misconfiguration
+- @e2e exclude grant resolution with no screen of its own; asserted by phpunit:Service\Capability\ToolGrantResolverArgumentScopeTest::testRegressionNoToolsSentinelIsStillDeliberate

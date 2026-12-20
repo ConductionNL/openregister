@@ -69,6 +69,7 @@ Each translatable property MUST store its values as a JSON object keyed by BCP 4
 - **WHEN** a user creates an object with `{"omschrijving": "Paspoort aanvragen"}` (simple string value)
 - **THEN** `TranslationHandler::normalizeTranslationsForSave()` SHALL wrap the value as `{"omschrijving": {"nl": "Paspoort aanvragen"}}`
 - **AND** the object SHALL be created successfully
+- @e2e exclude API save behaviour with no screen of its own; asserted by phpunit:Service\Object\TranslationScenarioTest::testCreateObjectWithOnlyDefaultLanguage
 
 #### Scenario: Update a single language translation
 - **GIVEN** an object with `omschrijving`: `{"nl": "Paspoort aanvragen", "en": "Passport application"}`
@@ -89,6 +90,7 @@ Each translatable property MUST store its values as a JSON object keyed by BCP 4
 - **WHEN** a user sends `{"code": {"nl": "ABC123"}}` in the request body
 - **THEN** the value SHALL be stored as-is (treated as a regular object, not a translation map)
 - **AND** `TranslationHandler` SHALL not modify this property
+- @e2e exclude API save behaviour with no screen of its own; asserted by phpunit:Service\Object\TranslationScenarioTest::testNonTranslatablePropertyIgnoresLanguageKeys
 
 ### Requirement: The API MUST support language negotiation via Accept-Language header
 
@@ -100,6 +102,7 @@ API responses MUST return translatable property values in the language requested
 - **THEN** `LanguageMiddleware::beforeController()` SHALL parse the header and set `en` as the preferred language in `LanguageService`
 - **AND** `TranslationHandler::resolveTranslationsForRender()` SHALL return `{"omschrijving": "Passport application"}`
 - **AND** the response SHALL include header `Content-Language: en`
+- @e2e exclude API content negotiation with no screen of its own; asserted by phpunit:Service\Object\TranslationScenarioTest::testRequestContentInEnglish (rendered value, no fallback) and phpunit:Middleware\LanguageMiddlewareBehaviourTest::testNoFallbackAndNoKnownSourceAddNoExtraHeaders (Content-Language from the resolved language)
 
 #### Scenario: Fallback to Dutch when translation missing
 - **GIVEN** an object with `omschrijving`: `{"nl": "Paspoort aanvragen"}` (no English translation)
@@ -107,12 +110,14 @@ API responses MUST return translatable property values in the language requested
 - **THEN** the response SHALL return `{"omschrijving": "Paspoort aanvragen"}` (Dutch fallback)
 - **AND** the response SHALL include headers `Content-Language: nl` and `X-Content-Language-Fallback: true`
 - **AND** `LanguageService::isFallbackUsed()` SHALL return `true`
+- @e2e exclude API content negotiation with no screen of its own; asserted by phpunit:Service\Object\TranslationScenarioTest::testFallbackToDutchWhenTranslationMissing (Dutch value, isFallbackUsed) and phpunit:Middleware\LanguageMiddlewareBehaviourTest::testResponseCarriesLanguageFallbackAndSourceHeaders (Content-Language nl, X-Content-Language-Fallback true)
 
 #### Scenario: Request all translations via query parameter
 - **GIVEN** an object with `omschrijving`: `{"nl": "Paspoort aanvragen", "en": "Passport application"}`
 - **WHEN** the API receives `GET /api/objects/{register}/{schema}/{id}?_translations=all`
 - **THEN** `LanguageService::shouldReturnAllTranslations()` SHALL return `true`
 - **AND** `TranslationHandler::resolveTranslationsForRender()` SHALL return the full language-keyed object: `{"omschrijving": {"nl": "Paspoort aanvragen", "en": "Passport application"}}`
+- @e2e exclude API content negotiation with no screen of its own; asserted by phpunit:Service\Object\TranslationScenarioTest::testRequestAllTranslationsViaQueryParameter
 
 #### Scenario: Accept-Language with quality factors
 - **GIVEN** an object with `omschrijving`: `{"nl": "Paspoort aanvragen", "de": "Reisepass beantragen"}`
@@ -120,6 +125,7 @@ API responses MUST return translatable property values in the language requested
 - **THEN** `LanguageService::parseAcceptLanguageHeader()` SHALL return `["en-US", "en", "de", "nl"]` sorted by quality
 - **AND** `LanguageService::resolveLanguageForRegister()` SHALL match `de` (first available language in priority order)
 - **AND** the response SHALL return `{"omschrijving": "Reisepass beantragen"}` with `Content-Language: de`
+- @e2e exclude API content negotiation with no screen of its own; asserted by phpunit:Service\Object\TranslationScenarioTest::testAcceptLanguageWithQualityFactors (parse order, de resolved and rendered) and phpunit:Middleware\LanguageMiddlewareBehaviourTest::testNoFallbackAndNoKnownSourceAddNoExtraHeaders (Content-Language de)
 
 #### Scenario: List endpoint respects Accept-Language
 - **GIVEN** multiple objects with translatable properties
@@ -138,12 +144,14 @@ Each register MUST define an ordered fallback chain for language resolution. Whe
 - **THEN** `Register::getLanguages()` SHALL return `["nl", "en", "de"]`
 - **AND** `Register::getDefaultLanguage()` SHALL return `"nl"` (first element)
 - **AND** only these three languages SHALL be available for translations in this register
+- @e2e exclude register entity behaviour with no screen of its own; asserted by phpunit:Service\Object\RegisterLanguageScenarioTest::testConfigureRegisterLanguages
 
 #### Scenario: Fallback chain resolution order
 - **GIVEN** register with languages `["nl", "en", "de"]` and an object where property `naam` has `{"de": "Reisepass"}`
 - **WHEN** a request arrives with `Accept-Language: en`
 - **THEN** the system SHALL try `en` (not found), then `nl` (not found, register default), then `de` (found)
 - **AND** the response SHALL return `"Reisepass"` with `X-Content-Language-Fallback: true`
+- @e2e exclude API content negotiation with no screen of its own; asserted by phpunit:Service\Object\TranslationScenarioTest::testFallbackChainResolutionOrder and phpunit:Middleware\LanguageMiddlewareBehaviourTest::testResponseCarriesLanguageFallbackAndSourceHeaders (fallback header)
 
 #### Scenario: Add a language to an existing register
 - **GIVEN** register `producten` with languages `["nl", "en"]`
@@ -156,6 +164,7 @@ Each register MUST define an ordered fallback chain for language resolution. Whe
 - **WHEN** `Register::getDefaultLanguage()` is called
 - **THEN** it SHALL return `"nl"` as the hardcoded fallback
 - **AND** all translatable properties SHALL be stored under `"nl"` by `TranslationHandler`
+- @e2e exclude register entity behaviour with no screen of its own; asserted by phpunit:Service\Object\RegisterLanguageScenarioTest::testRegisterWithNoLanguagesConfiguredFallsBackToDutch
 
 #### Scenario: Validate language codes
 - **GIVEN** a register update request with `{"languages": ["nl", "invalid!!"]}`

@@ -266,6 +266,9 @@ class ViewBackedTypeTest extends TestCase {
 		return $service;
 	}//end objectService()
 
+	/**
+	 * @spec openspec/specs/saved-search-views/spec.md#scenario-the-type-is-read-only
+	 */
 	public function testCreatingAnObjectOfTheTypeIsRefusedAs405(): void {
 		$save = $this->createMock(SaveObject::class);
 		$save->expects($this->never())->method('saveObject');

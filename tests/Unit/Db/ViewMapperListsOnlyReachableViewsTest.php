@@ -134,4 +134,22 @@ class ViewMapperListsOnlyReachableViewsTest extends TestCase {
 
 		$this->assertSame(['Mine'], $this->names($listed));
 	}//end testAnotherUsersPrivateViewIsNotListedForAUser()
+
+	/**
+	 * A user named in a read share, in no group, lists views: the view is
+	 * listed with `@self.access` read; another user is not shown it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/saved-search-views/spec.md#scenario-a-named-user-sees-the-view-read-only
+	 */
+	public function testANamedUserSeesTheViewReadOnly(): void {
+		$shared = $this->view(name: 'Voor Fatma', owner: 'a', shares: [['user' => 'fatma', 'mode' => 'read']]);
+
+		$listed = $this->mapperFinding([$shared])->findAllFor(reach: new ViewerReach(userId: 'fatma', groups: [], isAdmin: false));
+
+		$this->assertSame(['Voor Fatma'], $this->names($listed));
+		$this->assertSame('read', $listed[0]->jsonSerialize()['@self']['access']);
+		$this->assertSame([], $this->mapperFinding([$shared])->findAllFor(reach: new ViewerReach(userId: 'kees', groups: [], isAdmin: false)));
+	}//end testANamedUserSeesTheViewReadOnly()
 }//end class

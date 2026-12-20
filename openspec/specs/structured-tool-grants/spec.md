@@ -88,6 +88,7 @@ a constraint widens a grant from one flow to every flow.
 - **WHEN** the grant is stored and read back
 - **THEN** the tool id read back is `hermiq.listFiles`
 - **AND** it is not `hermiq.file.list`
+- @e2e exclude storage codec with no screen of its own; asserted by phpunit:Service\Capability\ToolGrantCodecTest::testEveryShapeRoundTrips
 
 #### Scenario: the written shape is the one the schema declares
 
