@@ -79,3 +79,6 @@
 2026-12-20T00:20:50Z dd-2 start
 2026-12-20T00:23:31Z dd-6 end app-integriq green:yes scenarios:739->678 perf:0 sig:0 (+fix #4926)
 - 2026-12-20T00:23:31Z dd-6 run-end 34m reason:other: correction of the 00:19Z line (that said ~45m at 31m); continued the lane to 34m, stopping here with all work pushed and notes written lanes:app-integriq
+2026-12-20T00:27:54Z dd-7 end app-openregister green:1 red left (Newman crud, QUESTION) scenarios:- perf:0 sig:3 units (#16479)
+- 2026-12-20T00:27:54Z dd-7 run-end 32m reason:other: about 10 minutes left after app-openregister's #16479, not enough to clone and set up another app lane; every app-* and perf-* lane with an older lastrun is leased lanes:perf-openregister,app-openregister
+2026-12-20T00:27:53Z dd-3 start
