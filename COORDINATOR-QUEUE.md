@@ -25486,3 +25486,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 
 - 2026-12-20T00:42Z or-unit-U14 HALTED: no WORKER= in routine prompt (wave7 HALT 13 Dec); no unpushed work, no leases held [skip ci]
 - 2026-12-20T00:42Z or-mod-lander HALTED (no WORKER=, per LANDER.md halt of 13 Dec; no unpushed work, no lease held) [skip ci]
+- 2026-12-20T00:43:36Z app-filinq (pool rc-7) NOTE filinq: stale branch feature/cov-filinq-rc7-1220 (its commits are on #2968's branch); deleting it was refused for this session (403), please delete it from the laptop.
