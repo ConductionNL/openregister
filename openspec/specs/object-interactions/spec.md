@@ -764,6 +764,7 @@ to the caller. On error it MUST return HTTP 500 with an `error` message.
 - **WHEN** the request is processed
 - **THEN** the response MUST contain only the session user's visible tasks
 - **AND** the reported total MUST NOT include tasks the caller may not see
+- @e2e exclude covered by tests/Unit/Controller/TasksControllerTest.php::testAllUserTasksIgnoresTheAssigneeParameterAndNormalisesStatus and tests/Unit/Controller/TasksControllerTest.php::testAllUserTasksAnswersFromTheInboxForTheSessionUser (phpunit)
 
 ### Requirement: Deck Card Linkage on Objects
 
