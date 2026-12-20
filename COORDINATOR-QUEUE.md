@@ -25840,3 +25840,7 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T06:20:11Z or-mod-builder HALTED (13 Dec halt, no WORKER= in routine trig_01A2bWdfRJmu41HWYZSLXzND 'openregister wave 5 builder 2 (hourly)'; nothing unpushed, no lease held, no work done; routine paused (enabled:false) per accounts/HALT-2026-12-13.md) [skip ci]
 - 2026-12-20T06:21:32Z or-unit-U02 size-other HALTED: no WORKER= in routine prompt (HALT 13 Dec 2026, top of wave7/UNIT-LANE.md); no leases held, nothing unpushed, no work done; routine trig_015LoykU3PpzDWLu1sK6Uqvh paused (enabled:false) per accounts/HALT-2026-12-13.md [skip ci]
 - 2026-12-20T06:22:52Z cov-unit-n2 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01GakYL4xp8rjTEsode3ePxe; no leases, nothing unpushed, no new work; pause this routine)
+- 2026-12-20T06:26:09Z integriq-d1 HALTED
+- 2026-12-20T06:26:25Z or-mod-lander HALTED (13 Dec halt, no WORKER= in routine trig_01Jk3WbwmWHssk3s7iYFwdxb 'openregister wave 5 lander (hourly)'; nothing unpushed, no lease held, no work done; routine paused (enabled:false) per accounts/HALT-2026-12-13.md) [skip ci]
+- 2026-12-20T06:27Z or-unit-U08 size-other HALTED: no WORKER= in routine prompt (HALT 13 Dec 2026, wave7/UNIT-LANE.md); no leases held, nothing unpushed [skip ci]
+- 2026-12-20T06:28Z or-mod-lander HALTED (no WORKER= in routine prompt; nothing unpushed, no lease held) [skip ci]
