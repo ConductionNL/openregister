@@ -195,3 +195,5 @@
 2026-12-20T04:03:18Z dd-8 end perf-openregister unchanged, waiting refreshed
 2026-12-20T04:04:35Z dd-2 end app-shillinq green:yes scenarios:n/a perf:0 sig:31 units (#4064)
 - 2026-12-20T04:04:35Z dd-2 run-end 44m reason:other: near the 45-minute mark after a full app-shillinq goal-4 batch (31 units pushed, suite green); one more lane would not fit lanes:perf-openregister(released),app-launchpad(lost race to rn-8),app-shillinq
+2026-12-20T04:07:04Z dd-7 end app-buildiq green:yes scenarios:unchanged perf:0 sig:35 units
+- 2026-12-20T04:07:04Z dd-7 run-end 14m reason:context-full (clock and GitHub Date agree on ~14 wall minutes; context used by 9 verified unit batches) lanes:perf-nextcloud-vue,app-buildiq
