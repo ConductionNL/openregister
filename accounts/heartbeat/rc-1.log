@@ -85,3 +85,5 @@
 2026-12-20T03:03:37Z rc-1 end app-openregister green:main-ci-pending(phpmd only) scenarios:3797->3753 perf:0 sig:0 units
 - 2026-12-20T03:03:37Z rc-1 run-end 37m reason:other: coverage title-matching ran dry (under 1 verified anchor per minute, the rest need new tests or a UI stack); notes in app-state/openregister.md say what to write next lanes:app-openregister
 2026-12-20T03:26:51Z rc-1 start
+2026-12-20T04:11:16Z rc-1 end app-learniq green:main-green-per-notes scenarios:0 perf:0 sig:12 units
+- 2026-12-20T04:11:16Z rc-1 run-end 49m reason:other: no lane left within the 50 minute budget after splitting 12 units; learniq#3510 holds the work lanes:app-learniq
