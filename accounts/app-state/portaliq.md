@@ -304,3 +304,8 @@
 - TRAP: a new register property's title/description needs en+nl keys in l10n/source (check:schema-l10n, CI frontend-checks); add them at the top of "translations" then npm run l10n:build.
 - READY #4784 (feature/fix-portal-tickets-board-gaps): blockLayout tabs.items[].sentence/sentences + blockLayout.js tabsLine + ContributionPage tabsLineOf; PortalBlockLayoutTabs::sentence. Volgende stap empty/empties in mijn-conduction overview.
 - Local stack: NC35 sqlite + openregister (--no-dev) + portaliq enabled in ~12 min; COMPOSER=composer-local.json dev install ~8 min (git checkout composer-local.* after).
+
+## 2026-12-20T14:56:39Z cc-4 (sonnet)
+- Goal 1: main b7a3fde green (21 success, 9 skipped). No CONFLICTING open PR (#4784 #4781 blocked on checks; #4764 #4757 #4739 clean; #4586 mergeable unknown). Nothing pushed to portaliq.
+- Goals 2-4 not started: composer install takes ~12 min here; next owner start it in the background first.
+- NOTE: cloud session's GitHub scope was only openregister/.github; portaliq needed add_repo (push) before gh/clone worked.
