@@ -83,6 +83,7 @@ same as before.
 - **GIVEN** the every-pair read fails
 - **WHEN** an administrator reads `GET /api/dashboard`
 - **THEN** each register's totals SHALL come from the grouped read per register, and the instance totals and orphans from their own counts
+- @e2e exclude the totals of GET /api/dashboard, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\DashboardServiceAuditPairTotalsTest::testRegisterAndPairTotalsComeFromOneGroupedRead
 
 ### Requirement: The object charts read their schemas in one query and count each table once per panels read
 
