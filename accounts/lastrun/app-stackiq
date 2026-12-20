@@ -1,1 +1,1 @@
-2026-12-20T15:43:17Z cc-2 sonnet app-stackiq: main green, 20 PRs clean, no new work
+2026-12-20T16:13:22Z dd-7 app-stackiq green:yes; #2871 +16 exclusions now name their tests (gate-113 tier-only 103->88)
