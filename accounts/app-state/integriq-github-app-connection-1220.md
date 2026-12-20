@@ -44,3 +44,6 @@
   - **CI:** the red run 50637443416 was the coverage guard on the merge commit. The PR head e861a94 is green.
   - **Prerequisites on cloud:** integriq is NOT installed there (`/apps/integriq/*` returns 404), and OR must be >= 2.2.0-beta.1 (the generic-private-key provider).
   - **Order on cloud:** a throwaway run with a personal GitHub account first, delete that App, then ConductionNL.
+- 2026-12-20T20:1xZ apps-extra-ce: **NOT waiting on Ruben yet.** #4938 merged at 16:44, but the cloud-readiness review (entry above, items A to E) found that the merged flow does not work on cloud: the sync cannot read the key without a session (A), the webhook secret never reaches the receiver (B), and there is no safe failure or recovery (C). Ruben must NOT press the button until A, B and C are merged and released.
+  - Next step: ONE new PR on a fresh branch `feature/github-app-cloud-ready` from main, implementing A, B, C, D and E with tests. The test for A must cover a personal or organisation credential resolved with no session; the test for B must cover a delivery signed with the conversion's webhook_secret.
+  - Hand back READY. Only then write `waits on Ruben` again, with the exact steps: deploy integriq plus OR >= 2.2.0-beta.1, a personal-account trial run, delete that App, then ConductionNL.
