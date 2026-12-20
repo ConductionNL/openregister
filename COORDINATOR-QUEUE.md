@@ -25613,3 +25613,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T02:30Z or-unit-U13 interfacing HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
 - 2026-12-20T02:30Z or-unit-U13 HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
 - 2026-12-20T02:31:54Z live-n1 HALTED (routine trig_01DX9HDH1UZbQ2xC6tx9udDU has no WORKER=; no unpushed work, no leases held; accounts/done/live-n1 exists) [skip ci]
+- 2026-12-20T02:32:23Z app-hermiq (pool dd-8) QUESTION hermiq SIG unit_interfacing misses 4 stars (php 3+ params 19.0% vs 15%, 7+ 1.6% vs 0.9%); the widest units are DI constructors (ScheduleService 26 params, FacadeToolInvoker 23, SkillConsolidationService 20). Split those services, or group collaborators into parameter objects? Needs a decision before a refactor lane takes it (details accounts/app-state/hermiq.md).
