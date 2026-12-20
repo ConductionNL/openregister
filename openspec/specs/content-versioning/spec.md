@@ -176,6 +176,7 @@ Users MUST be able to revert an object to any previous version from its history.
 - **WHEN** the user rolls back to version `1.0.2`
 - **THEN** versions `1.0.3`, `1.0.4`, and `1.0.5` MUST remain in the audit trail
 - **AND** the new version `1.0.6` MUST be added (rollback never deletes history)
+- @e2e exclude a revert's audit entry with no screen of its own; asserted by phpunit:Db\AuditTrailMapperRevertTargetTest::testARollbackAddsVersion106AndDeletesNoEntry and Service\Object\RevertHandlerWriteGuardsTest::testRevertIsWrittenThroughTheSavePathAsARevert
 
 #### Scenario: Rollback with referential integrity check
 @e2e exclude revert has no screen; the broken-reference 409 is only an API answer
@@ -225,6 +226,7 @@ The system MUST expose a version history API that lists all versions of an objec
 - **GIVEN** version `1.0.6` was created by reverting to version `1.0.2`
 - **WHEN** the user views the version history
 - **THEN** version `1.0.6` MUST display action `revert` with metadata `{"revertedToVersion": "1.0.2"}`
+- @e2e exclude a revert's audit entry with no screen of its own; asserted by phpunit:Db\AuditTrailRevertMarksTest::testARevertRowCarriesItsActionAndTheVersionRestoredTo and Service\Object\RevertHandlerWriteGuardsTest::testRevertIsWrittenThroughTheSavePathAsARevert
 
 ### Requirement: Version metadata MUST capture comprehensive context
 Every version (audit trail entry) MUST record who made the change, when, from which session and IP address, and optionally why. This metadata MUST be sufficient for compliance auditing under WOO, Archiefwet, and GDPR Article 30.
