@@ -130,15 +130,23 @@ class ArchiveActionDateCalculator implements ArchiveReferenceReaderInterface {
 	];
 
 	/**
+	 * Follows a relation to the record it points at.
+	 *
+	 * @var RelatedArchiveRecord
+	 */
+	private readonly RelatedArchiveRecord $related;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ObjectReaderInterface $objectReader Reads another record, for following a relation to it
 	 * @param LoggerInterface       $logger       Logger
 	 */
 	public function __construct(
-		private readonly ObjectReaderInterface $objectReader,
+		ObjectReaderInterface $objectReader,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->related = new RelatedArchiveRecord(objectReader: $objectReader, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -265,7 +273,7 @@ class ArchiveActionDateCalculator implements ArchiveReferenceReaderInterface {
 	 */
 	#[\Override]
 	public function referenceOf(mixed $value): ?string {
-		return $this->firstReference(value: $value);
+		return $this->related->reference(value: $value);
 	}//end referenceOf()
 
 	/**
@@ -370,80 +378,13 @@ class ArchiveActionDateCalculator implements ArchiveReferenceReaderInterface {
 			return null;
 		}
 
-		$relatedData = $this->relatedData(reference: $this->firstReference(value: ($objectData[$relation] ?? null)));
+		$relatedData = $this->related->data(value: ($objectData[$relation] ?? null));
 		if ($relatedData === null) {
 			return null;
 		}
 
 		return $this->brondatumFromProperty(objectData: $relatedData, source: new DateSource(property: $property, label: 'sourceRelationProperty'));
 	}//end brondatumFromRelation()
-
-	/**
-	 * The data of the record a reference points at, or null when it cannot be read.
-	 *
-	 * @param string|null $reference The reference, or null when there is none
-	 *
-	 * @return array|null The related record's data
-	 */
-	private function relatedData(?string $reference): ?array {
-		if ($reference === null) {
-			return null;
-		}
-
-		$relatedData = $this->findRelated(reference: $reference)?->getObject();
-		if (is_array($relatedData) === false) {
-			return null;
-		}
-
-		return $relatedData;
-	}//end relatedData()
-
-	/**
-	 * The record a reference points at, or null when it cannot be resolved.
-	 *
-	 * @param string $reference The reference
-	 *
-	 * @return ObjectEntity|null The related record
-	 */
-	private function findRelated(string $reference): ?ObjectEntity {
-		try {
-			return $this->objectReader->findOne(identifier: $reference);
-		} catch (Exception $e) {
-			$this->logger->warning(
-				'[RetentionService] Cannot resolve the related object for a brondatum: ' . $reference,
-				['exception' => $e]
-			);
-
-			return null;
-		}
-	}//end findRelated()
-
-	/**
-	 * The single reference a relation property points at.
-	 *
-	 * A relation is stored as a uuid, a uri, or a list of either. A list
-	 * resolves through its FIRST entry and says so in the log, because a
-	 * disposal date derived from several unrelated dates is not derived at
-	 * all, and picking silently would hide that the schema is ambiguous.
-	 *
-	 * @param mixed $value The raw relation value
-	 *
-	 * @return string|null The reference, or null when there is none
-	 */
-	private function firstReference(mixed $value): ?string {
-		if (is_array($value) === true) {
-			if ($value === []) {
-				return null;
-			}
-
-			$this->logger->info(
-				'[RetentionService] Relation holds several references; the brondatum uses the first'
-			);
-			$value = reset($value);
-		}
-
-		return ArchivalText::fromStringOrInt(value: $value);
-	}//end firstReference()
 
 	/**
 	 * Calculate archiefactiedatum based on the schema's afleidingswijze.

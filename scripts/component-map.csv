@@ -2106,6 +2106,7 @@ Service/Archival/ArchivalNominationService.php,218,Service,Compliance,Compliance
 Service/Archival/ArchivalParties.php,80,Service,Compliance,Compliance/Service/Archival/ArchivalParties.php,0,,Compliance
 Service/Archival/ArchivalRetentionGuard.php,162,Service,Compliance,Compliance/Service/Archival/ArchivalRetentionGuard.php,0,160,Compliance
 Service/Archival/ArchiveActionDateCalculator.php,258,Service,Compliance,Compliance/Service/Archival/ArchiveActionDateCalculator.php,0,,Compliance
+Service/Archival/RelatedArchiveRecord.php,70,Service,Compliance,Compliance/Service/Archival/RelatedArchiveRecord.php,0,,Compliance
 Service/Archival/AuditDiffRedactionTarget.php,55,Service,Compliance,Compliance/Service/Archival/AuditDiffRedactionTarget.php,0,,Compliance
 Service/Archival/ClassificationOverride.php,63,Service,Compliance,Compliance/Service/Archival/ClassificationOverride.php,0,,Compliance
 Service/Archival/DependantRetentionIndex.php,72,Service,Compliance,Compliance/Service/Archival/DependantRetentionIndex.php,0,,Compliance
