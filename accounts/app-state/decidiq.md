@@ -349,3 +349,8 @@
   - TRAP: psalm DuplicateArrayKey on [...CONST, 'key' => ...] overrides; use array_replace(CONST, [...]).
   - TRAP: sandbox psalm flags every new private method called with named args as UnusedMethod (152 such on main already, none in CI); compare counts against an untouched worktree, not against zero.
   - Next units (lizard, CCN > 5, in scope): SpeakingRequestService::register, ParticipationPublicationService::routeToOpenCatalogi + publishSummary, ApprovalRouteController::instantiate, TranscriptionSourceResolver::listMeetingFolderAudio, BudgetVotingService::calculateAllocation, DecisionIntegrationService::getOutcomeEnvelope + resolveSigningInfo, OriImportService::importAgendaItems, AmendmentOrderService::assertAmendmentIsNext, VotingRoundCloser::transitionSubject, ProxyVoteService::forMeeting. Remaining PHP duplication is mostly constructor-adjacent windows (not worth a trait); the per-exception getStatus() in 16 *RefusedException classes could share a base (~60 lines).
+
+## 2026-12-20T16:00:24Z rn-3 (sonnet), short run
+- Goal 1: main f557dff CI green; PRs 3121/3107/3105/3104/3103 clean, none conflicting.
+- Goal 4: 1 commit on decidiq#3105 (head 3dd7982): StepDownSchedule::holdReappointable (reappointmentOff + atLastTerm), GoverningDocumentRules::latestSealedOn (isLater), DestructionCertificateRenderer::value (isScalarList). tests/Unit 6822 OK, phpcs clean, term-boundary mutant killed by StepDownScheduleTest.
+- Next units (lizard -C 5): OpenRegisterAutoloader::register (8), StepDownSchedule::timeOf, SelectionCategoryReader::forObject/row (8), MeetingDossierBackfill::pair (8), BoardBookRenderer::place/contentRefusal, AgendaItemCopier::payloads (8), VotingRoundProjection::preselectedOption (8).
