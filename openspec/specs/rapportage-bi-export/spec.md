@@ -232,6 +232,7 @@ Report templates MUST support computed fields that derive values from existing p
 - **WHEN** a report template defines a calculated metric: `{"name": "doorlooptijd_dagen", "expression": "DATEDIFF(@self.updated, @self.created, 'days')", "filter": {"status": "afgehandeld"}}`
 - **THEN** the report MUST compute the average number of days between creation and last update for completed meldingen
 - **AND** the result MUST be included in the summary section as a single metric value
+- @e2e exclude a report computation, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\Service\Reporting\ReportSectionQueryDirectTest::testTheAverageHandlingTimeIsTheSectionsSingleMetric and phpunit:OCA\OpenRegister\Tests\Unit\Search\Service\Reporting\ReportDateDifferenceTest::testTheAverageHandlingTimeInDays
 
 #### Scenario: Percentage calculation
 - **GIVEN** schema `meldingen` with 200 total objects, 125 with status `afgehandeld`
@@ -246,6 +247,7 @@ Report templates MUST support computed fields that derive values from existing p
 - **WHEN** the report generates and finds 85% compliance
 - **THEN** the metric MUST display `85.0%` with a `yellow` indicator
 - **AND** the threshold metadata MUST be included in the response for frontend rendering
+- @e2e exclude the report payload; rendering the indicator is the frontend's; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\Service\Reporting\ReportSectionQueryDirectTest::testAnEightyFivePercentSlaIsYellowAndCarriesItsThresholds and phpunit:OCA\OpenRegister\Tests\Unit\Search\Service\Reporting\ReportMetricExpressionTest::testEightyFivePercentIsYellow
 
 ### Requirement: Reports and exports MUST enforce RBAC permissions
 All reporting operations MUST enforce the same RBAC rules as the standard object retrieval pipeline. Users MUST only see aggregated data and exported records for objects and properties they are authorized to access. This extends the existing `PermissionHandler`, `MagicRbacHandler`, and `PropertyRbacHandler` enforcement already applied in `ExportService::fetchObjectsForExport()`.
