@@ -28,6 +28,8 @@ use OCA\OpenRegister\Db\FlowTimer;
 /**
  * The anchor arithmetic of FlowTimerFactory: anchor_at = the anchoring
  * instant plus the timer's offset, counted in the timer's working calendar.
+ *
+ * @spec openspec/specs/flow-business-timers/spec.md
  */
 final class FlowTimerAnchors {
 	/**
