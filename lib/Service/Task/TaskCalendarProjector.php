@@ -41,7 +41,6 @@ use OCA\OpenRegister\Kernel\Contracts\TaskCalendarCopyRemoverInterface;
 use DateTime;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskProjectionState;
-use OCA\OpenRegister\Exception\NoVtodoCalendarException;
 use Sabre\VObject\Component;
 use Sabre\VObject\Component\VCalendar;
 use Sabre\VObject\Reader;
@@ -79,14 +78,16 @@ class TaskCalendarProjector implements TaskCalendarCopyRemoverInterface {
 	private const URI_PREFIX = 'openregister-task-';
 
 	/**
-	 * The name of the task list made for an assignee who has none.
-	 */
-	private const TASK_LIST_NAME = 'Tasks';
-
-	/**
 	 * The route a projected VTODO's `URL` resolves to.
 	 */
 	public const OPEN_ROUTE = 'openregister.task.open';
+
+	/**
+	 * Who a task is projected for, and into which of their calendars.
+	 *
+	 * @var TaskAssigneeCalendar
+	 */
+	private readonly TaskAssigneeCalendar $assignees;
 
 	/**
 	 * Constructor.
@@ -99,7 +100,7 @@ class TaskCalendarProjector implements TaskCalendarCopyRemoverInterface {
 		private readonly TaskCalendarProjectorServices $services,
 		private readonly TaskVtodoRenderer $renderer,
 	) {
-
+		$this->assignees = new TaskAssigneeCalendar(calendars: $services->calendars, logger: $services->logger);
 	}//end __construct()
 
 	/**
@@ -350,7 +351,7 @@ class TaskCalendarProjector implements TaskCalendarCopyRemoverInterface {
 	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-assigned-task-appears-in-the-assignees-own-calendar
 	 */
 	private function sync(TaskProjectionRun $run): void {
-		$assignee = $this->projectableAssignee(task: $run->task);
+		$assignee = $this->assignees->assigneeOf(task: $run->task);
 		$run->state = $this->currentState(task: $run->task, assignee: $assignee);
 		if ($assignee === null) {
 			$this->noteUnassigned(task: $run->task, previousAssignee: $run->previousAssignee);
@@ -358,7 +359,7 @@ class TaskCalendarProjector implements TaskCalendarCopyRemoverInterface {
 			return;
 		}
 
-		$calendarId = $this->targetCalendar(task: $run->task, state: $run->state);
+		$calendarId = $this->assignees->targetFor(task: $run->task, state: $run->state);
 		if ($calendarId !== null) {
 			$this->write(run: $run, write: $this->prepare(task: $run->task, calendarId: $calendarId));
 		}
@@ -412,60 +413,6 @@ class TaskCalendarProjector implements TaskCalendarCopyRemoverInterface {
 			);
 		}
 	}//end noteUnassigned()
-
-	/**
-	 * The calendar an assigned task is projected into, or null when it is not.
-	 *
-	 * A terminal task that was never projected does not become a calendar
-	 * entry now: there is nothing outstanding to show.
-	 *
-	 * @param Task $task The task, assigned to an individual.
-	 * @param TaskProjectionState|null $state The current projection, if any.
-	 *
-	 * @return int|null The calendar id.
-	 */
-	private function targetCalendar(Task $task, ?TaskProjectionState $state): ?int {
-		if ($state === null && $task->isInTerminalState() === true) {
-			return null;
-		}
-
-		return $this->calendarIdFor(task: $task, assignee: (string)$this->projectableAssignee(task: $task));
-	}//end targetCalendar()
-
-	/**
-	 * The assignee's VTODO-capable calendar id, making a task list when there is none.
-	 *
-	 * Nextcloud 34 creates a person's `personal` calendar for events only, so
-	 * without a list of their own an assigned task never reached anyone's
-	 * calendar. A person with no VTODO-capable calendar gets a tasks-only list
-	 * (the locator's ensureForUser, as the task-list endpoint makes one). Only
-	 * when that fails too is the projection skipped (logged, task unaffected).
-	 *
-	 * @param Task $task The task.
-	 * @param string $assignee The assignee uid.
-	 *
-	 * @return int|null The calendar id.
-	 *
-	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-assigned-task-appears-in-the-assignees-own-calendar
-	 */
-	private function calendarIdFor(Task $task, string $assignee): ?int {
-		try {
-			return $this->services->calendars->forUser(uid: $assignee)['id'];
-		} catch (NoVtodoCalendarException) {
-			// None yet: make the person a task list below.
-		}
-
-		try {
-			return (int)$this->services->calendars->ensureForUser(uid: $assignee, name: self::TASK_LIST_NAME)['id'];
-		} catch (Throwable $missing) {
-			$this->services->logger->info(
-				'[TaskCalendarProjector] Assignee has no VTODO-capable calendar; projection skipped, task unaffected: ' . $missing->getMessage(),
-				['task' => (string)$task->getUuid(), 'assignee' => $assignee, 'surface' => TaskProjectionState::SURFACE_CALDAV]
-			);
-
-			return null;
-		}
-	}//end calendarIdFor()
 
 	/**
 	 * Render a task for one calendar.
@@ -604,7 +551,7 @@ class TaskCalendarProjector implements TaskCalendarCopyRemoverInterface {
 		$state ??= new TaskProjectionState();
 		$state->setTaskUuid($uuid);
 		$state->setSurface(TaskProjectionState::SURFACE_CALDAV);
-		$state->setAssignee($this->projectableAssignee(task: $write->task));
+		$state->setAssignee($this->assignees->assigneeOf(task: $write->task));
 		$state->setCalendarId($write->calendarId);
 		$state->setObjectUri($uri);
 		$state->setRenderedHash($write->hash);
@@ -703,29 +650,4 @@ class TaskCalendarProjector implements TaskCalendarCopyRemoverInterface {
 			);
 		}
 	}//end deleteObject()
-
-	/**
-	 * The uid a task is projected for: an individual assignee, or nobody.
-	 *
-	 * A pooled task has no such person yet; projecting it into an arbitrary
-	 * member's calendar would assert an assignment the engine has not made.
-	 *
-	 * @param Task $task The task.
-	 *
-	 * @return string|null The assignee uid, or null.
-	 *
-	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-assigned-task-appears-in-the-assignees-own-calendar
-	 */
-	private function projectableAssignee(Task $task): ?string {
-		if ((string)$task->getPerformerType() !== Task::PERFORMER_USER) {
-			return null;
-		}
-
-		$assignee = trim((string)$task->getAssignee());
-		if ($assignee === '') {
-			return null;
-		}
-
-		return $assignee;
-	}//end projectableAssignee()
 }//end class

@@ -50,6 +50,7 @@ use RuntimeException;
  * content hash.
  *
  * @covers \OCA\OpenRegister\Service\Task\TaskCalendarProjector
+ * @covers \OCA\OpenRegister\Service\Task\TaskAssigneeCalendar
  * @uses \OCA\OpenRegister\Service\Task\TaskCalendarProjectorServices
  * @uses \OCA\OpenRegister\Service\Task\TaskCalendarWrite
  * @uses \OCA\OpenRegister\Service\Task\TaskProjectionRun
