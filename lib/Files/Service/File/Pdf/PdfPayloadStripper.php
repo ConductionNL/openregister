@@ -36,7 +36,6 @@ use ddn\sapp\PDFDoc;
 use ddn\sapp\PDFObject;
 use ddn\sapp\pdfvalue\PDFValueList;
 use ddn\sapp\pdfvalue\PDFValueObject;
-use ReflectionClass;
 
 /**
  * Strips annotations, embedded files, JavaScript and automatic actions.
@@ -49,6 +48,28 @@ class PdfPayloadStripper {
 	public const PRESERVED_RELATIONSHIPS = ['Source', 'Data'];
 
 	/**
+	 * Reads dictionaries, references and names out of the parsed document.
+	 *
+	 * @var PdfObjectReader
+	 */
+	private readonly PdfObjectReader $reader;
+
+	/**
+	 * Sorts the embedded files into archival attachments and removable ones.
+	 *
+	 * @var PdfArchivalAttachments
+	 */
+	private readonly PdfArchivalAttachments $attachments;
+
+	/**
+	 * Build the stripper.
+	 */
+	public function __construct() {
+		$this->reader      = new PdfObjectReader();
+		$this->attachments = new PdfArchivalAttachments(reader: $this->reader);
+	}//end __construct()
+
+	/**
 	 * Strip the payload from a parsed document.
 	 *
 	 * @param PDFDoc $doc       The document, mutated in place.
@@ -59,13 +80,13 @@ class PdfPayloadStripper {
 	 *     preservedAttachments: list<array{name: string, relationship: string}>} What was removed and kept.
 	 */
 	public function strip(PDFDoc $doc, bool $isPdfA3): array {
-		$root = $this->rootObject(doc: $doc);
+		$root = $this->reader->rootObject(doc: $doc);
 		$pass = new PdfStripPass(doc: $doc, associated: $this->associatedFiles(root: $root, isPdfA3: $isPdfA3));
 		if ($root !== null) {
 			$this->stripCatalog(pass: $pass, root: $root);
 		}
 
-		foreach ($this->pages(doc: $doc) as $page) {
+		foreach ($this->reader->pages(doc: $doc) as $page) {
 			$this->stripPage(pass: $pass, page: $page);
 		}
 
@@ -99,7 +120,7 @@ class PdfPayloadStripper {
 			return [];
 		}
 
-		return $this->references(value: ($root->get_value()['AF'] ?? null));
+		return $this->reader->references(value: ($root->get_value()['AF'] ?? null));
 	}//end associatedFiles()
 
 	/**
@@ -195,7 +216,7 @@ class PdfPayloadStripper {
 	 * @return array{0: array<int, array<string, mixed>>, 1: bool} The kept attachments and whether anything changed.
 	 */
 	private function stripNames(PdfStripPass $pass, mixed $value): array {
-		[$names, $namesObject] = $this->dictionary(doc: $pass->doc, value: $value);
+		[$names, $namesObject] = $this->reader->dictionary(doc: $pass->doc, value: $value);
 		if ($names === null) {
 			return [[], false];
 		}
@@ -222,7 +243,7 @@ class PdfPayloadStripper {
 			return null;
 		}
 
-		[$kept, $removed] = $this->partitionEmbeddedFiles(pass: $pass, node: $names['EmbeddedFiles']);
+		[$kept, $removed] = $this->attachments->partition(pass: $pass, node: $names['EmbeddedFiles']);
 		$pass->count(kind: 'embeddedFilesRemoved', amount: $removed);
 		$this->replaceEmbeddedFiles(names: $names, kept: $kept);
 		return $kept;
@@ -241,7 +262,7 @@ class PdfPayloadStripper {
 			return false;
 		}
 
-		$pass->count(kind: 'javascriptRemoved', amount: max(1, count($this->namePairs(doc: $pass->doc, node: $names['JavaScript']))));
+		$pass->count(kind: 'javascriptRemoved', amount: max(1, count($this->reader->namePairs(doc: $pass->doc, node: $names['JavaScript']))));
 		unset($names['JavaScript']);
 		return true;
 	}//end dropJavaScriptTree()
@@ -260,7 +281,7 @@ class PdfPayloadStripper {
 			return;
 		}
 
-		$names['EmbeddedFiles'] = new PDFValueObject(['Names' => new PDFValueList($this->pairValues(kept: $kept))]);
+		$names['EmbeddedFiles'] = new PDFValueObject(['Names' => new PDFValueList($this->attachments->pairValues(kept: $kept))]);
 	}//end replaceEmbeddedFiles()
 
 	/**
@@ -313,7 +334,7 @@ class PdfPayloadStripper {
 	 */
 	private function keptWidgets(PdfStripPass $pass, mixed $annots): array {
 		$widgets = [];
-		foreach ($this->references(value: $annots) as $oid) {
+		foreach ($this->reader->references(value: $annots) as $oid) {
 			$annotation = $pass->doc->get_object($oid);
 			if ($annotation instanceof PDFObject && $this->isWidget(annotation: $annotation) === true) {
 				$this->disarmWidget(pass: $pass, widget: $annotation);
@@ -335,7 +356,7 @@ class PdfPayloadStripper {
 	 * @return bool
 	 */
 	private function isWidget(PDFObject $annotation): bool {
-		return $this->name(value: $annotation->get_value()['Subtype'] ?? null) === 'Widget';
+		return $this->reader->name(value: $annotation->get_value()['Subtype'] ?? null) === 'Widget';
 	}//end isWidget()
 
 	/**
@@ -369,8 +390,8 @@ class PdfPayloadStripper {
 			return false;
 		}
 
-		[$action] = $this->dictionary(doc: $pass->doc, value: $value['A']);
-		if ($action === null || $this->name(value: $action['S'] ?? null) !== 'JavaScript') {
+		[$action] = $this->reader->dictionary(doc: $pass->doc, value: $value['A']);
+		if ($action === null || $this->reader->name(value: $action['S'] ?? null) !== 'JavaScript') {
 			return false;
 		}
 
@@ -378,287 +399,4 @@ class PdfPayloadStripper {
 		$pass->count(kind: 'javascriptRemoved');
 		return true;
 	}//end dropJavaScriptAction()
-
-	/**
-	 * Split the embedded files into the archival ones kept and a count of the rest.
-	 *
-	 * @param PdfStripPass $pass The pass, which carries the object ids the catalog /AF lists.
-	 * @param mixed        $node The /EmbeddedFiles name tree.
-	 *
-	 * @return array{0: list<array{name: string, key: string, reference: string, relationship: string}>, 1: int} Kept, and how many were removed.
-	 */
-	private function partitionEmbeddedFiles(PdfStripPass $pass, mixed $node): array {
-		$kept = [];
-		$removed = 0;
-		foreach ($this->namePairs(doc: $pass->doc, node: $node) as $pair) {
-			$attachment = $this->archivalAttachment(pass: $pass, pair: $pair);
-			if ($attachment === null) {
-				$removed++;
-				continue;
-			}
-
-			$kept[] = $attachment;
-		}
-
-		return [$kept, $removed];
-
-	}//end partitionEmbeddedFiles()
-
-	/**
-	 * The embedded file of one name-tree pair as a kept attachment, or null when it goes.
-	 *
-	 * Kept only when its file spec is listed in the catalog /AF and its
-	 * /AFRelationship is an archival one.
-	 *
-	 * @param PdfStripPass               $pass The pass, which carries the object ids the catalog /AF lists.
-	 * @param array{0: string, 1: mixed} $pair The name-tree key and the file spec.
-	 *
-	 * @return array{name: string, key: string, reference: string, relationship: string}|null
-	 */
-	private function archivalAttachment(PdfStripPass $pass, array $pair): ?array {
-		[$key, $spec] = $pair;
-		$specOid      = $this->references(value: $spec)[0] ?? null;
-		[$fileSpec]   = $this->dictionary(doc: $pass->doc, value: $spec);
-		$relationship = (string) $this->name(value: $fileSpec['AFRelationship'] ?? null);
-		if (in_array($relationship, self::PRESERVED_RELATIONSHIPS, true) === false || self::isAssociated(pass: $pass, specOid: $specOid) === false) {
-			return null;
-		}
-
-		return [
-			'name' => $this->text(value: $fileSpec['UF'] ?? ($fileSpec['F'] ?? $key)),
-			'key' => (string) $key,
-			'reference' => (string) $specOid . ' 0 R',
-			'relationship' => $relationship,
-		];
-	}//end archivalAttachment()
-
-	/**
-	 * Whether a file spec is one the catalog /AF lists.
-	 *
-	 * @param PdfStripPass $pass    The pass, which carries the object ids the catalog /AF lists.
-	 * @param int|null     $specOid The file spec's object id, null when it is inline.
-	 *
-	 * @return bool
-	 */
-	private static function isAssociated(PdfStripPass $pass, ?int $specOid): bool {
-		return $specOid !== null && in_array($specOid, $pass->associated, true) === true;
-	}//end isAssociated()
-
-	/**
-	 * The flat [key, value] pairs of a name tree, following /Kids.
-	 *
-	 * @param PDFDoc $doc   The document.
-	 * @param mixed  $node  The tree node (inline or referenced).
-	 * @param int    $depth The recursion depth.
-	 *
-	 * @return list<array{0: string, 1: mixed}> The pairs.
-	 */
-	private function namePairs(PDFDoc $doc, mixed $node, int $depth = 0): array {
-		[$dict] = $this->dictionary(doc: $doc, value: $node);
-		if ($dict === null || $depth > 16) {
-			return [];
-		}
-
-		$pairs = $this->leafPairs(dict: $dict);
-		foreach ($this->references(value: ($dict['Kids'] ?? null)) as $kid) {
-			$pairs = array_merge($pairs, $this->namePairs(doc: $doc, node: $kid . ' 0 R', depth: $depth + 1));
-		}
-
-		return $pairs;
-
-	}//end namePairs()
-
-	/**
-	 * The [key, value] pairs a name-tree node lists itself under /Names.
-	 *
-	 * @param mixed $dict The node dictionary.
-	 *
-	 * @return list<array{0: string, 1: mixed}> The pairs.
-	 */
-	private function leafPairs(mixed $dict): array {
-		$names = ($dict['Names'] ?? null);
-		if (($names instanceof PDFValueList) === false) {
-			return [];
-		}
-
-		$items = array_values((array) $names->val());
-		$count = count($items);
-		$pairs = [];
-		for ($i = 0; $i + 1 < $count; $i += 2) {
-			$pairs[] = [$this->text(value: $items[$i]), $items[$i + 1]];
-		}
-
-		return $pairs;
-	}//end leafPairs()
-
-	/**
-	 * The name-tree values of the kept attachments, as a flat list.
-	 *
-	 * @param list<array{key: string, reference: string}> $kept The kept attachments.
-	 *
-	 * @return list<string> Key string and reference, alternating.
-	 */
-	private function pairValues(array $kept): array {
-		$values = [];
-		foreach ($kept as $attachment) {
-			$values[] = '(' . addcslashes($attachment['key'], '()\\') . ')';
-			$values[] = $attachment['reference'];
-		}
-
-		return $values;
-
-	}//end pairValues()
-
-	/**
-	 * A dictionary value, inline or behind a reference, and the object that holds it.
-	 *
-	 * @param PDFDoc $doc   The document.
-	 * @param mixed  $value The value or a reference (object, or "n 0 R" string).
-	 *
-	 * @return array{0: mixed, 1: PDFObject|null} The dictionary (null when none) and its indirect object.
-	 */
-	private function dictionary(PDFDoc $doc, mixed $value): array {
-		if ($value instanceof PDFValueObject) {
-			return [$value, null];
-		}
-
-		$oid = $this->references(value: $value)[0] ?? null;
-		if ($oid === null) {
-			return [null, null];
-		}
-
-		return self::indirectDictionary(doc: $doc, oid: $oid);
-	}//end dictionary()
-
-	/**
-	 * The dictionary an indirect object holds, and the object.
-	 *
-	 * @param PDFDoc $doc The document.
-	 * @param int    $oid The object id.
-	 *
-	 * @return array{0: mixed, 1: PDFObject|null} The dictionary (null when none) and the object (null when missing).
-	 */
-	private static function indirectDictionary(PDFDoc $doc, int $oid): array {
-		$object = $doc->get_object($oid);
-		if (($object instanceof PDFObject) === false) {
-			return [null, null];
-		}
-
-		$inner = $object->get_value();
-		if (($inner instanceof PDFValueObject) === false) {
-			return [null, $object];
-		}
-
-		return [$inner, $object];
-	}//end indirectDictionary()
-
-	/**
-	 * The object ids a value references directly.
-	 *
-	 * @param mixed $value A reference, a list of references or a "n 0 R" string.
-	 *
-	 * @return list<int> The ids.
-	 */
-	private function references(mixed $value): array {
-		if (is_string($value) === true) {
-			preg_match_all('/(\d+)\s+\d+\s+R\b/', $value, $matches);
-			return array_map('intval', $matches[1]);
-		}
-
-		if (is_object($value) === false || method_exists($value, 'get_object_referenced') === false) {
-			return [];
-		}
-
-		$ids = $value->get_object_referenced();
-		if ($ids === false) {
-			return [];
-		}
-
-		return array_values(array_map('intval', (array) $ids));
-
-	}//end references()
-
-	/**
-	 * A name value without its slash.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return string|null The name, or null.
-	 */
-	private function name(mixed $value): ?string {
-		if ($value === null || $value === false) {
-			return null;
-		}
-
-		return ltrim(trim((string) $value), '/');
-
-	}//end name()
-
-	/**
-	 * A string value as text, without its delimiters.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return string The text.
-	 */
-	private function text(mixed $value): string {
-		if (is_object($value) === true && method_exists($value, 'val') === true) {
-			$raw = $value->val();
-			if (is_string($raw) === true) {
-				return $raw;
-			}
-		}
-
-		return trim((string) $value, '()');
-
-	}//end text()
-
-	/**
-	 * The catalog object.
-	 *
-	 * @param PDFDoc $doc The document.
-	 *
-	 * @return PDFObject|null The catalog.
-	 */
-	private function rootObject(PDFDoc $doc): ?PDFObject {
-		$trailer = (new PdfReachableSerialiser())->trailerOf(doc: $doc);
-		$oid     = $this->references(value: ($trailer['Root'] ?? null))[0] ?? null;
-		if ($oid === null) {
-			return null;
-		}
-
-		$object = $doc->get_object($oid);
-		if (($object instanceof PDFObject) === false) {
-			return null;
-		}
-
-		return $object;
-
-	}//end rootObject()
-
-	/**
-	 * Every page object of the document.
-	 *
-	 * @param PDFDoc $doc The document.
-	 *
-	 * @return list<PDFObject> The pages.
-	 */
-	private function pages(PDFDoc $doc): array {
-		$pages = [];
-		$max = (int) (new ReflectionClass(PDFDoc::class))->getProperty('_max_oid')->getValue($doc);
-		for ($oid = 1; $oid <= $max; $oid++) {
-			$object = $doc->get_object($oid);
-			if (($object instanceof PDFObject) === false) {
-				continue;
-			}
-
-			$value = $object->get_value();
-			if ($value instanceof PDFValueObject && $this->name(value: $value['Type'] ?? null) === 'Page') {
-				$pages[] = $object;
-			}
-		}
-
-		return $pages;
-
-	}//end pages()
 }//end class

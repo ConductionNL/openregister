@@ -1314,7 +1314,9 @@ Files/Service/File/Pdf/Fallback/NcOfficeConverterInterface.php,8,Files,Files,Fil
 Files/Service/File/Pdf/Fallback/PdfOdtFallbackOrchestrator.php,87,Files,Files,Files/Service/File/Pdf/Fallback/PdfOdtFallbackOrchestrator.php,0,,Files
 Files/Service/File/Pdf/PdfMetadataSanitizer.php,148,Files,Files,Files/Service/File/Pdf/PdfMetadataSanitizer.php,0,,Files
 Files/Service/File/Pdf/XmpNamespaceStripper.php,,Files,,,,,Files
+Files/Service/File/Pdf/PdfArchivalAttachments.php,,Files,,,,,Files
 Files/Service/File/Pdf/PdfPayloadStripper.php,270,Files,Files,Files/Service/File/Pdf/PdfPayloadStripper.php,0,,Files
+Files/Service/File/Pdf/PdfObjectReader.php,,Files,,,,,Files
 Files/Service/File/Pdf/PdfReachableSerialiser.php,84,Files,Files,Files/Service/File/Pdf/PdfReachableSerialiser.php,0,,Files
 Files/Service/File/Pdf/PdfStructureInspector.php,82,Files,Files,Files/Service/File/Pdf/PdfStructureInspector.php,0,,Files
 Files/Service/File/Pdf/PdfTextReplacer.php,254,Files,Files,Files/Service/File/Pdf/PdfTextReplacer.php,0,,Files
