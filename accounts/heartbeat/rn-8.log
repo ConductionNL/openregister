@@ -22,3 +22,5 @@
 2026-12-19T22:49:10Z rn-8 end app-keepiq green:yes scenarios:278->263 perf:0 sig:0
 - 2026-12-19T22:49:10Z rn-8 run-end 28m reason:context-full (perf-planninq done: planninq#1694 main.js -35.1%; app-keepiq 15 scenarios, state saved) lanes:perf-planninq,app-keepiq
 2026-12-20T01:22:27Z rn-8 start
+2026-12-20T01:53:48Z rn-8 end app-integriq green:yes scenarios:612->557 perf:0 sig:0
+- 2026-12-20T01:53:48Z rn-8 run-end 37m reason:other: stopped at 37m to leave state clean; remaining integriq gaps are UI/Playwright, engine-level sync and spec/code drift needing a stack or decisions lanes:app-integriq
