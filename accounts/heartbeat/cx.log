@@ -1755,3 +1755,5 @@
 2026-12-20T00:01:27Z cx-3 end perf-integriq items 0/1 (rollout continued) PRs nextcloud-vue#3618 buildiq#2524 stackiq#2873
 2026-12-20T00:04:43Z cx-2 end app-planninq green:yes scenarios:17->13 perf:0 sig:0 (+openregister#16478 bug fix)
 2026-12-20T00:04:58Z cx-2 start perf-launchpad
+2026-12-20T00:05:12Z cx-2 end perf-launchpad items 0/2 PR none (both blocked)
+- 2026-12-20T00:05:12Z cx-2 run-end 32m reason:other: app-planninq done to its multi-app limit (2 PRs), next lane perf-launchpad had only blocked items; under 10 minutes left, too little to set up another app stack lanes:app-planninq,perf-launchpad
