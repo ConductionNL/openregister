@@ -297,6 +297,32 @@ class GeneratedIdentifierListenerTest extends TestCase {
 	}//end testTwoSchemasNamingOneSequenceShareItsCounter()
 
 	/**
+	 * Two creates in one year without an identifier get consecutive numbers of that year.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#scenario-two-creates-get-consecutive-identifiers
+	 *
+	 * @return void
+	 */
+	public function testTwoCreatesGetConsecutiveIdentifiersOfTheYear(): void {
+		$this->schemaWith(properties: ['identifier' => $this->declaredProperty()]);
+		$counters = [];
+		$this->sequences->method('reserveNext')->willReturnCallback(
+			static function (SequenceScope $scope) use (&$counters): int {
+				$counters[$scope->scopeKey] = (($counters[$scope->scopeKey] ?? 0) + 1);
+				return $counters[$scope->scopeKey];
+			}
+		);
+
+		$first = $this->objectWith(body: []);
+		$second = $this->objectWith(body: []);
+		$this->listener->handle(new ObjectCreatingEvent($first));
+		$this->listener->handle(new ObjectCreatingEvent($second));
+
+		$year = (new \DateTimeImmutable('now'))->format('Y');
+		$this->assertSame(['Z-'.$year.'-00001', 'Z-'.$year.'-00002'], [$first->getObject()['identifier'] ?? null, $second->getObject()['identifier'] ?? null]);
+	}//end testTwoCreatesGetConsecutiveIdentifiersOfTheYear()
+
+	/**
 	 * A second declared identifier gets its own number, not nothing.
 	 *
 	 * A loop that stopped at the first declaration would leave this one empty,

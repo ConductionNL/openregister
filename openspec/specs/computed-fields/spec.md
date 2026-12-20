@@ -1406,6 +1406,7 @@ per sequence and period and SHALL never be reused after a rollback.
 - **GIVEN** schema `case` whose `identifier` declares sequence `case`, format `Z-{year}-{seq:5}`, `resetOn: year`
 - **WHEN** two cases are created in 2026 without an identifier
 - **THEN** their identifiers are `Z-2026-00001` and `Z-2026-00002`
+- @e2e exclude identifier issuing checked in CI by unit tests (the api-direct spec does not run in CI); asserted by phpunit:Listener\GeneratedIdentifierListenerTest::testTwoCreatesGetConsecutiveIdentifiersOfTheYear
 - @e2e tests/e2e/api-direct/generated-identifier.spec.ts
 
 #### Scenario: parallel creates never collide
@@ -1425,6 +1426,7 @@ sequence to at least the `{seq}` parsed from that value.
 - **GIVEN** a case with identifier `Z-2026-00001`
 - **WHEN** a user updates the case with identifier `Z-2026-00009`
 - **THEN** the update is refused with 422 and the identifier is unchanged
+- @e2e exclude identifier issuing checked in CI by unit tests (the api-direct spec does not run in CI); asserted by phpunit:Listener\GeneratedIdentifierListenerTest::testAnUpdateThatChangesTheIdentifierIsRefused and Listener\GeneratedIdentifierListenerRefusalGoldenTest::testAChangedIdentifierRefusalPayload and Controller\ObjectsControllerHeldChangeTest::testAnyOtherHookRefusalStillAnswers422
 - @e2e tests/e2e/api-direct/generated-identifier.spec.ts
 
 #### Scenario: an imported value advances the counter
