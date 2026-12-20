@@ -671,6 +671,7 @@ scope's cached facet responses reachable, and SHALL NOT clear the facet cache.
 
 - **WHEN** the last object carrying a facetable value is deleted
 - **THEN** the next facet read no longer offers that value as a bucket
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Object\FacetFreshnessTest::testAnEmptiedValueLosesItsBucket
 
 #### Scenario: A write to another schema costs no recomputation
 @e2e exclude whether schema A's facets were recomputed is internal; the page sees identical buckets either way
