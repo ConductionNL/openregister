@@ -100,6 +100,7 @@ Per-tool annotations (`readOnlyHint`/`destructiveHint`/`scope`/`reach`) MUST be 
   catalog descriptor declares `destructiveHint: true`
 - **WHEN** the resolver classifies the id
 - **THEN** the descriptor's `destructiveHint` MUST win — the id is classified write/destructive
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Capability\ToolGrantResolverReachDefaultDenyTest::testADeclaredHintOverridesAConflictingVerbSuffix and Service\Capability\ToolGrantResolverDecisionGoldenTest::testHintLadderDecidesInOrder
 
 #### Scenario: A hint-less curated tool fails closed
 
@@ -117,6 +118,7 @@ Per-tool annotations (`readOnlyHint`/`destructiveHint`/`scope`/`reach`) MUST be 
 - **WHEN** the resolver applies default-deny
 - **THEN** the resolved set MUST NOT include that tool
 - **AND** the resolved set MUST still include `read`-scoped tools whose reach is `self` or `user`
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Capability\ToolGrantResolverReachDefaultDenyTest::testAnExternalReachReadToolIsDefaultDenied
 
 #### Scenario: A low reach does not relax the write/destructive rule
 
@@ -124,6 +126,7 @@ Per-tool annotations (`readOnlyHint`/`destructiveHint`/`scope`/`reach`) MUST be 
 - **WHEN** the resolver applies default-deny for an empty `Agent.tools`
 - **THEN** the resolved set MUST NOT include that tool
 - **AND** the verdict MUST be identical to the verdict this resolver produced before reach existed
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Capability\ToolGrantResolverReachDefaultDenyTest::testALowReachDoesNotRelaxTheWriteRule
 
 #### Scenario: A waived grant resolves to the same catalog id as an unwaived one
 
