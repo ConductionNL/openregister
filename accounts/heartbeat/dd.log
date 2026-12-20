@@ -116,3 +116,5 @@
 2026-12-20T01:16:05Z dd-7 end perf-openregister items 0/0 PR none (nothing buildable without a decision)
 2026-12-20T01:20:46Z dd-2 start
 2026-12-20T01:21:22Z dd-2 end perf-shillinq waiting on #4061/#4062 merge
+2026-12-20T01:22:02Z dd-7 end app-thematiq green:yes scenarios:268->264 perf:0 sig:0
+- 2026-12-20T01:22:02Z dd-7 run-end 25m reason:context-full lanes:perf-filinq,app-learniq,perf-learniq,perf-openregister,app-thematiq
