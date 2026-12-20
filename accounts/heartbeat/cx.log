@@ -1941,3 +1941,5 @@
 2026-12-20T05:47:21Z cx-4 start
 2026-12-20T05:50:03Z cx-1 end app-openregister green:no (main waits on central pin bump) scenarios:2129->2108 perf:0 sig:0
 - 2026-12-20T05:50:03Z cx-1 run-end 24m reason:context-full lanes:app-openregister
+2026-12-20T05:50:56Z cx-8 end app-portaliq green:yes scenarios:none perf:0 sig:16 commits on #4764 (vue dup 424->367 windows)
+- 2026-12-20T05:50:56Z cx-8 run-end 33m reason:other: push cap reached on #4764 (4 pushes this run; more batches would restart its CI again), notes written lanes:app-portaliq
