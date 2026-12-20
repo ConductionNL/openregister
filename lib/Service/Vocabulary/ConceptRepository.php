@@ -47,6 +47,8 @@ use Throwable;
 
 /**
  * Request-scoped reader for concept schemes.
+ *
+ * @spec openspec/specs/skos-concept-registers/spec.md
  */
 class ConceptRepository implements ConceptRepositoryInterface {
 
@@ -353,7 +355,7 @@ class ConceptRepository implements ConceptRepositoryInterface {
 			query: array_merge($filters, ['@self' => $this->scope(schemaId: $ids[1], metadata: $metadata), '_limit' => 1])
 		);
 
-		return self::entityData(entity: ($results[0] ?? null));
+		return (new ConceptResults())->entityData(entity: ($results[0] ?? null));
 	}//end firstScheme()
 
 	/**
@@ -423,7 +425,7 @@ class ConceptRepository implements ConceptRepositoryInterface {
 			return [];
 		}
 
-		return self::keyedByUri(results: $this->search(query: $this->conceptQuery(scheme: $scheme, conceptSchemaId: $ids[2])));
+		return (new ConceptResults())->keyedByUri(results: $this->search(query: $this->conceptQuery(scheme: $scheme, conceptSchemaId: $ids[2])));
 	}//end readConcepts()
 
 	/**
@@ -444,58 +446,6 @@ class ConceptRepository implements ConceptRepositoryInterface {
 		return array_merge($filters, ['@self' => $this->scope(schemaId: $conceptSchemaId, metadata: []), '_limit' => self::MAX_SCHEME_CONCEPTS]);
 	}//end conceptQuery()
 
-	/**
-	 * The concepts among the search results, keyed by their trimmed URI.
-	 *
-	 * @param array<int, mixed> $results The search results.
-	 *
-	 * @return array<string, array<string, mixed>> The concepts.
-	 */
-	private static function keyedByUri(array $results): array {
-		$byUri = [];
-		foreach ($results as $entity) {
-			$data = self::conceptData(entity: $entity);
-			if ($data !== null) {
-				$byUri[trim((string)$data['uri'])] = $data;
-			}
-		}
-
-		return $byUri;
-	}//end keyedByUri()
-
-	/**
-	 * A result's concept data with its uuid added, or null when it is not a concept with a URI.
-	 *
-	 * @param mixed $entity One search result.
-	 *
-	 * @return array<string, mixed>|null The concept data.
-	 */
-	private static function conceptData(mixed $entity): ?array {
-		$data = self::entityData(entity: $entity);
-		if ($data === null || trim((string)($data['uri'] ?? '')) === '') {
-			return null;
-		}
-
-		return $data;
-	}//end conceptData()
-
-	/**
-	 * A result's object data with its uuid added, or null when it is not an object with array data.
-	 *
-	 * @param mixed $entity One search result.
-	 *
-	 * @return array<string, mixed>|null The data.
-	 */
-	private static function entityData(mixed $entity): ?array {
-		if ($entity instanceof ObjectEntity === false) {
-			return null;
-		}
-
-		$data = $entity->getObject();
-
-		$data['@uuid'] = (string)$entity->getUuid();
-		return $data;
-	}//end entityData()
 
 	/**
 	 * Resolve a stored value to its concept, in either storage form.

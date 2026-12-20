@@ -6282,3 +6282,4 @@ Search/Service/ResultObjectIdentity.php,,Search,,,,,Search
 Db/MagicMapper/MagicIntegerColumn.php,,Db,,,,,Core
 Db/SchemaBoundTightening.php,,Db,,,,,Core
 Service/Retention/RequestedExpiry.php,,Service,,,,,Kernel
+Service/Vocabulary/ConceptResults.php,,Service,,,,,Core
