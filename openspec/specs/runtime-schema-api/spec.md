@@ -520,6 +520,7 @@ bounds SHALL be refused.
 - **GIVEN** the same group and an item missing a required member
 - **WHEN** it is saved
 - **THEN** the refusal names the item's position and the member property
+- @e2e exclude covered by tests/Unit/Service/Object/RepeatingGroupValidatorTest.php::testAViolationNamesTheRowAndTheMember (phpunit)
 
 #### Scenario: the maximum is enforced
 
@@ -539,6 +540,7 @@ satisfy a required-value rule, and SHALL be readable with the object.
 - **GIVEN** a required property and an administered reason
 - **WHEN** the property is marked not supplied with that reason
 - **THEN** the object saves and the property reads as not supplied with the reason
+- @e2e exclude {behaviour with no screen of its own; asserted by phpunit:Service\Object\NotSuppliedHandlerTest::testAnAdministeredReasonIsAccepted (an administered reason gives no violation), Service\Object\NotSuppliedHandlerTest::testNotSuppliedIsExcusedFromTheRequiredRule (the required rule no longer applies to that property) and Service\Object\NotSuppliedHandlerTest::testNotSuppliedIsDistinguishableFromEmpty (the property reads back as not supplied with its reason)}
 
 #### Scenario: not supplied is not empty
 
@@ -593,6 +595,7 @@ so it can be granted without granting the schema.
 - **GIVEN** a user outside the declared group
 - **WHEN** they try to add a scoped property
 - **THEN** the request is refused
+- @e2e exclude the schema property editor has no scope field, so adding a scoped property has no screen of its own; asserted by phpunit:Db\SchemaSaveGovernsScopedPropertiesTest::testSavingAScopeYouAreNotInIsRefused
 
 ### Requirement: Scoped properties are bounded, reviewable and promotable (REQ-FUC-002)
 
