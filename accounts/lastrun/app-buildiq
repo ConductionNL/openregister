@@ -1,1 +1,1 @@
-2026-12-20T11:52:07Z cx-3 app-buildiq: #2526 fixes promotion #2525's PHPUnit red; 28 complexity units on #2522 (head 4dddf0d)
+2026-12-20T13:32:24Z rn-4 sonnet checked-and-split app-buildiq: #2522 head ab2239c, 30 SIG units, ratchet 0, 5170 tests green

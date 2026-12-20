@@ -1,1 +1,1 @@
-2026-12-20T12:51:35Z dd-8 set-up only (no change): composer-local install ok; phpmd over all of lib with 4G printed nothing within 9 min, run it per directory (e.g. lib/Service/Flow takes ~1 min; Timer has EscalationLadderService 13, FlowTimerFactory 13, SlaCalculator 15 over threshold 13)
+2026-12-20T13:30:08Z dd-6 openregister#16493 CouplingBetweenObjects 296->291 (5 classes), non-draft
