@@ -340,6 +340,7 @@ which before this the update ignored (b-opencatalogi, 28 November 2026).
 - **GIVEN** Marieke, the owner of "Gemeente Waterland"
 - **WHEN** she sends a new name
 - **THEN** the answer is 200 and the organisation carries the new name
+- @e2e exclude covered by tests/Unit/Controller/OrganisationUpdateRoleTest.php::testTheOrganisationsAdministratorMayChangeIt (phpunit)
 
 ### Requirement: Membership and parents take a right on the organisation they open
 

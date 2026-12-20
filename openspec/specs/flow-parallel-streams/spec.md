@@ -344,6 +344,7 @@ since when — from the streams themselves, not by overloading the run's status.
 - **GIVEN** a run with a branch that has been waiting for a signal for days
 - **WHEN** the abandonment recovery pass runs
 - **THEN** the run MUST NOT be failed as abandoned
+- @e2e exclude covered by tests/Unit/BackgroundJob/FlowRunWorkerClaimReaperTest.php::testASiblingWaitingDaysOnASignalIsNeverFailedAsAbandoned (phpunit)
 
 ### Requirement: A completion's advance budget MUST apply to the completing branch
 

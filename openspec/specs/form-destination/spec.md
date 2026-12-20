@@ -470,6 +470,7 @@ A refusal SHALL change nothing and SHALL answer `{ message, reason, findings }` 
 - **WHEN** its owner activates it
 - **THEN** the finding for `channel` has code `required`, not a wrong-type finding about null
 - **AND** the property with a default and the server-set property get no finding
+- @e2e exclude covered by tests/Unit/Service/Object/DraftActivationTest.php::testAStoredNullIsAPropertyNobodyFilledIn (phpunit)
 
 #### Scenario: Somebody else is refused with a real error status
 

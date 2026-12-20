@@ -118,6 +118,7 @@ Lets a consuming Nextcloud app expose a single OpenRegister (register, schema) p
 - **GIVEN** a schema-scoped search provider configured for schema 12, and a caller who lacks read access to some objects in schema 12
 - **WHEN** the caller searches via the Smart Picker
 - **THEN** the result set SHALL exclude objects the caller is not authorized to read, and SHALL exclude objects outside the caller's active organisation, exactly as the generic `openregister_objects` provider would for the same caller and schema
+- @e2e exclude covered by tests/Unit/AppHost/Search/AbstractSchemaSearchProviderTest.php::testSearchAlwaysDelegatesWithRbacAndMultitenancyTrue (phpunit)
 
 ### Requirement: A `smartPickerEnabled` schema flag MUST gate schema-scoped provider functionality, but not the registered picker entry's list-visibility
 
