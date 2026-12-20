@@ -1,1 +1,1 @@
-2026-12-20T22:00:23Z cc-8 sig: dossiq#10129 merged (17 units); dossiq#10130 carries the other 16 units + allowlist fix for a red ServiceCatchReturnsNullTest on feature/refactoring
+2026-12-20T22:15:50Z cc-5 app-dossiq: dossiq#10131 6 units split + catch-return-null allowlist renamed; ceiling test still red (238/236), queued
