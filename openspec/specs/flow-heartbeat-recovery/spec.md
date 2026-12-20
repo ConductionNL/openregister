@@ -104,6 +104,7 @@ be recorded as a recovery.
 - **WHEN** the heartbeat applies the outcome
 - **THEN** the task's audit trail holds a `heartbeat-recovered` entry naming
   that performer as actor
+- @e2e exclude no screen of its own; asserted by phpunit:Service\Flow\FlowTaskBridgeTest::testAHeartbeatRecoveryIsAuditedToTheTasksCompleter
 
 #### Scenario: A signal-delivered completion records no recovery
 

@@ -21,6 +21,7 @@ Every tool id SHALL be namespaced with the app id.
 - **GIVEN** a flow id
 - **WHEN** `openregister.runFlow` is invoked
 - **THEN** a run is queued and its uuid is returned
+- @e2e exclude no screen of its own; asserted by phpunit:Mcp\BuiltIn\FlowMcpToolProviderTest::testRunFlowQueuesARunAndReturnsItsUuid
 
 #### Scenario: A missing flow id is refused
 

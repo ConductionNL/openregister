@@ -431,6 +431,7 @@ class FlowTaskBridgeTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/flow-heartbeat-recovery/spec.md#requirement-a-heartbeat-recovered-delivery-is-recorded-on-the-tasks-audit
+	 * @spec openspec/specs/flow-heartbeat-recovery/spec.md#scenario-the-recovery-is-audited-to-the-completer
 	 */
 	public function testAHeartbeatRecoveryIsAuditedToTheTasksCompleter(): void {
 		$task = $this->terminalTask();

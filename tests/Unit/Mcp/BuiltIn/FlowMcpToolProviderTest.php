@@ -111,6 +111,9 @@ class FlowMcpToolProviderTest extends TestCase {
 		$this->assertSame('read', $byId['openregister.flowRunStatus']['scope']);
 	}
 
+	/**
+	 * @spec openspec/specs/flow-mcp/spec.md#scenario-runflow-queues-and-returns-a-uuid
+	 */
 	public function testRunFlowQueuesARunAndReturnsItsUuid(): void {
 		$this->signedInAs('alice');
 
