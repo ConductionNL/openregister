@@ -23,7 +23,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Form;
 
 use Opis\JsonSchema\Errors\ValidationError;
-use Opis\JsonSchema\Info\DataInfo;
 use Opis\JsonSchema\Keywords\AllOfKeyword;
 use Opis\JsonSchema\Schema;
 use Opis\JsonSchema\ValidationContext;
@@ -73,7 +72,7 @@ final class AllErrorsAllOfKeyword extends AllOfKeyword {
 		return new ValidationError(
 			keyword: 'allOf',
 			schema: $schema,
-			data: DataInfo::fromContext(context: $context),
+			data: (new ContextDataInfo())->of(context: $context),
 			message: 'The data should match all schemas',
 			args: [],
 			subErrors: array_values($errors)

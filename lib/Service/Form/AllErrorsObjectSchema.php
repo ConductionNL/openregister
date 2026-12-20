@@ -24,7 +24,6 @@ namespace OCA\OpenRegister\Service\Form;
 
 use Opis\JsonSchema\Errors\ValidationError;
 use Opis\JsonSchema\Helper;
-use Opis\JsonSchema\Info\DataInfo;
 use Opis\JsonSchema\Schemas\ObjectSchema;
 use Opis\JsonSchema\ValidationContext;
 
@@ -112,7 +111,7 @@ final class AllErrorsObjectSchema extends ObjectSchema {
 		return new ValidationError(
 			keyword: '',
 			schema: $this,
-			data: DataInfo::fromContext(context: $context),
+			data: (new ContextDataInfo())->of(context: $context),
 			message: 'Data must match schema',
 			args: [],
 			subErrors: $errors
@@ -130,7 +129,7 @@ final class AllErrorsObjectSchema extends ObjectSchema {
 		$groups = [$this->before];
 		if ($this->types !== null && $type !== null) {
 			$groups[] = ($this->types[$type] ?? null);
-			$super    = Helper::getJsonSuperType(type: $type);
+			$super    = (Helper::JSON_SUBTYPES[$type] ?? null);
 			if ($super !== null) {
 				$groups[] = ($this->types[$super] ?? null);
 			}
