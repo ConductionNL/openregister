@@ -11,3 +11,6 @@ Why: from 19 Dec evening to 20 Dec 21:00Z nobody merged the ~240 ready PRs into 
 4. Open CONFLICTING PRs into the workstream branch: for each, decide superseded (write `WITHDRAWN <repo>#<n> superseded by <sha>`) or still needed (merge the base in, resolve, push).
 
 One PR per repo per run into the workstream branch it fixes, non-draft when the unit suite passes. Log per repo in accounts/app-state/<repo>.md: duplicates found and removed, PRs withdrawn. End heartbeat: `end stream-dedup-1220 <repo>: <n> duplicates removed, <n> PRs withdrawn`. Create accounts/done/stream-dedup-1220 when all 20 are checked.
+
+## Added 20 Dec 22:30Z: silent duplicate methods
+A clean textual merge can leave two test methods with the same name in one class (found in thematiq CustomCssValidatorTest after the backlog merge): no conflict shown, but a PHP fatal. First step per repo, on each workstream branch: `find tests -name '*.php' -print0 | xargs -0 -n1 php -l | grep -v 'No syntax errors'` and, for JS, `grep -n "^\s*\(it\|test\)('" ` duplicates per spec file. Fix any hit before anything else.
