@@ -1406,6 +1406,8 @@ deptrac:
         - type: directory
           value: 'lib/Listener/Support/HandlesObjectDeletion[.]php$'
         - type: directory
+          value: 'lib/Listener/Support/PlatformShareObjects[.]php$'
+        - type: directory
           value: 'lib/Listener/Support/SurvivorshipResolvers[.]php$'
         - type: directory
           value: 'lib/Notifications/Controller/Support/ReadableObject[.]php$'

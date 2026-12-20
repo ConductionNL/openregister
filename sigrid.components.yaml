@@ -709,6 +709,7 @@ components:
       - ".*/lib/Listener/Support/ConflictVeto[.]php"
       - ".*/lib/Listener/Support/EventSchemaLookup[.]php"
       - ".*/lib/Listener/Support/HandlesObjectDeletion[.]php"
+      - ".*/lib/Listener/Support/PlatformShareObjects[.]php"
       - ".*/lib/Listener/Support/SurvivorshipResolvers[.]php"
       - ".*/lib/Notifications/Controller/Support/ReadableObject[.]php"
       - ".*/lib/Reference/ObjectTeamResourceProvider[.]php"
