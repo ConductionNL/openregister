@@ -1922,3 +1922,4 @@
 - 2026-12-20T05:08:47Z cx-3 run-end 28m reason:other: four lanes worked (coordinator decisions, perf-launchpad closed, planninq#1700, launchpad#4526, larpinq#1410 started); the next larpinq item (populated-world delete guard) needs a stack and would not fit the minutes left lanes:coordinator,perf-launchpad,perf-stackiq(waiting),app-planninq,app-launchpad,fix-larpinq-spec-gaps-1220
 2026-12-20T05:10:25Z cx-7 start
 2026-12-20T05:11:52Z cx-7 end app-planninq green:yes scenarios:none-left perf:0 sig:0 (all in open PRs)
+2026-12-20T05:15:09Z cx-8 start
