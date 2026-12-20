@@ -252,11 +252,13 @@ Recipients resolve to the report's configured `recipients` list when non-empty, 
 - **WHEN** `Notifier::prepare()` renders it
 - **THEN** the parsed message references both the Files folder/filename and that the report was emailed
 - **AND** the notification includes the "Open Files" action
+- @e2e exclude a notification's wording, rendered with no screen of its own; asserted by phpunit:Notification\NotifierRenderGoldenTest::testEverySubjectRendersAsRecorded (golden case scheduled_report_delivered/full, mode both: the message names the folder and file and says it was emailed, with the Open files action)
 
 #### Scenario: Delivered notification with a failed email leg includes a note
 - **GIVEN** a `scheduled_report_delivered` notification with `mode: "both"` and a non-null `emailFailureReason`
 - **WHEN** `Notifier::prepare()` renders it
 - **THEN** the parsed message includes a note stating email delivery failed, alongside the successful Files delivery wording
+- @e2e exclude a notification's wording, rendered with no screen of its own; asserted by phpunit:Notification\NotifierRenderGoldenTest::testEverySubjectRendersAsRecorded (golden case scheduled_report_delivered/full, mode both with emailFailureReason: the message adds the email-failure note beside the Files wording)
 
 ### Requirement: A scheduled report can be a daily connection health report
 
