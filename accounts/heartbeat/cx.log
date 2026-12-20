@@ -2021,3 +2021,4 @@
 - 2026-12-20T08:22:46Z cx-4 run-end 36m reason:other: CORRECTION of the line above (it was 35m, not the 45-minute mark). Stopped early because each remaining keepiq SIG item (SecretService::update, AuditEvent for*, NotificationService::notify) needs a full run, and another app's setup (clone + ~10 min composer --prefer-source) would not fit before 45m lanes:app-keepiq
 2026-12-20T08:23:22Z cx-5 end perf-dossiq items 3/9 PR nextcloud-vue#3624 (2nd pass: QUESTION on Cases caseType read)
 - 2026-12-20T08:23:22Z cx-5 run-end 29m reason:other: perf-dossiq remaining items need a decision (QUESTION queued) or a nextcloud-vue release (#3624); not enough run left to set up an app lane's stack lanes:perf-dossiq
+2026-12-20T08:25:44Z cx-1 start
