@@ -208,6 +208,7 @@ and SQLite, whose JSON columns keep the submitted text.
 - **WHEN** an object with an object-keyed property is saved unchanged
 - **THEN** the stored and returned key order is identical to the submitted
   order, with no alphabetisation or canonicalisation applied.
+- @e2e exclude {no screen saves object keys, and the e2e stack runs PostgreSQL where jsonb does not keep key order (see the limit above); asserted by SaveObjectKeyOrderPreserveTest::testUnchangedSaveDoesNotReorder (an unchanged save keeps z, m, a) and ObjectKeyOrderRoundTripTest::testSubmittedKeyOrderSurvivesSaveAndRead (stored and read back through MagicMapper in the submitted order, nested keys too)}
 
 ### Requirement: REQ-ATOMIC-001 An atomic batch is written whole or not at all
 
