@@ -316,6 +316,7 @@ Custom exception classes (`ValidationException`, `LockedException`, `NotAuthoriz
 - **GIVEN** a user who is not a member of organisation X
 - **WHEN** `joinOrganisation()` is called
 - **THEN** the mapper SHALL be called to create the membership and the cache SHALL be invalidated
+- @e2e exclude covered by tests/Unit/Service/OrganisationServiceCharacterisationTest.php::testJoinSelf (phpunit; the mapper adds the membership and the cached organisation list is removed from the session)
 
 #### Scenario: User attempts to join already-joined organisation
 - **GIVEN** a user who is already a member of organisation X
