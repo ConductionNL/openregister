@@ -299,4 +299,7 @@
 - Tried and reverted: IndexReadinessCommand::checkReport (helper made it 18 NLOC; multi-line named-arg call). Cheap wins are now used up; lizard list with NLOC<=17 and CCN<=4 left only skip-list items (SitemapService, SetupStatusReport) and ListenerRegistrar::registerWriteGuards (pure list, split would risk a call-order golden).
 - Setup: bash /root/st/bin/composer-cloud.sh <checkout> (vendor cached in ~/w), then vendor/bin/phpunit -c phpunit-unit.xml on *Test.php files only (grep -rl also hits json fixtures).
 - Next: goal 2 browser coverage needs the Playwright stack (95 scenarios uncovered by gate 19); NLOC 18+ units need real restructuring.
+
+## 2026-12-20T21:25:36Z cb-7 (opus) stream-dedup-1220
+- feature/refactoring: DepublicationService::momentInUtc was a copy of the ResolvesMoment trait's momentOf (two lanes); routed to the trait locally (branch feature/dedup-opencatalogi-refactoring-cb7-1220, push pending a PHPUnit run of HandedOnHelpersTest). Also new on refactoring and identical: CommunityController/InspectionController::withCors, DatasetViewEditController/PublishedTableEditController::unknownTable (left: 3-5 line helpers, a shared trait would cost more than it saves). test-coverage: no duplicates. #3770 is a clean draft.
 - 2026-12-20T21:18:17Z dd-1: opencatalogi#3807 MERGED into feature/test-coverage (promotion #3806 PHPUnit fix).
