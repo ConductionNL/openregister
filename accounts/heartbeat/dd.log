@@ -364,3 +364,4 @@
 2026-12-20T09:30:31Z dd-8 end app-openregister green:n (waits .github#1148) scenarios:1837->1833 (+3 on #16485) perf:0 sig:0
 - 2026-12-20T09:30:31Z dd-8 run-end 27m reason:other: openregister candidates left in reach are spec drift (QUESTION/notes written) or need the NC runtime; other free app lanes need a ~12 min composer setup that would not finish inside this run lanes:launchpad-admin-template-view-1220,app-openregister
 2026-12-20T09:35:03Z dd-4 start
+2026-12-20T09:37:19Z dd-4 end coordinator 3 decisions, perf-merge backlog to laptop, health unchanged
