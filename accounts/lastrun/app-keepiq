@@ -1,1 +1,1 @@
-2026-12-20T06:52:34Z rn-7 #2342 unblocked; #2346 +7 SIG commits (head fc32bca4): 6 units narrowed, gate-122 new findings 5 -> 1 (SecretListQuery left)
+2026-12-20T07:21:58Z cx-6 keepiq#2346 +2 SIG units (SecretListQuery 9->3, HandoverNotices::staff 5->4), gate-122 0 findings
