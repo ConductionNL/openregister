@@ -6285,3 +6285,4 @@ Service/Retention/RequestedExpiry.php,,Service,,,,,Kernel
 Service/Vocabulary/ConceptResults.php,,Service,,,,,Core
 Service/Archival/RetentionHoldingProbe.php,,Service,,,,,Compliance
 Service/Audit/WriteOnlyChangeStripper.php,,Service,,,,,Compliance
+Service/Flow/Nodes/McpToolStepConfig.php,,Service,,,,,Processes
