@@ -156,3 +156,4 @@
 - Goal 1: main CI green on e6201241 (Docs capture red is not CI); #3801-#3804, #3806, #3807 open.
 - Goal 4: 5 more units to <=15 NLOC on #3803 (whitespace-only moves): WooCategoryRegistry::storedCategories, DirectorySync::__construct, ChangesService::changedPage/depublishedSince, PublicationFileAttacher::addCopy. Touched suites green, phpcs 0 errors, psalm clean. Not asserted by tests: all moves are formatting only.
 - Next: DiwooXsdValidator::schemaValidate (17), WooCategoryRegistry::searchStoredCategories (17), SettingsService::loadSettings (16), PublicationService::getAggregatedPublications (17), ListenerRegistrar::registerWriteGuards (16, data lines).
+- 2026-12-20T21:18:17Z dd-1: opencatalogi#3807 MERGED into feature/test-coverage (promotion #3806 PHPUnit fix).
