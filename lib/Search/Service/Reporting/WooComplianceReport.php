@@ -63,48 +63,18 @@ class WooComplianceReport {
 	];
 
 	/**
-	 * The category table's column headings.
+	 * Lays out the annual report's widgets.
 	 *
-	 * @var array<int, string>
+	 * @var WooAnnualWidgets
 	 */
-	private const CATEGORY_COLUMNS = [
-		'Informatiecategorie',
-		'Totaal',
-		'Op tijd',
-		'Te laat',
-		'Nog niet gepubliceerd',
-		'Waarvan termijn verstreken',
-		'Zonder termijn gepubliceerd',
-		'Tijdig (%)',
-	];
+	private readonly WooAnnualWidgets $widgets;
 
 	/**
-	 * The figure of each category-table column, in column order.
+	 * Writes the publication package's records.
 	 *
-	 * @var array<int, string>
+	 * @var WooPublicationRecords
 	 */
-	private const CATEGORY_ROW_FIELDS = [
-		'category',
-		'total',
-		'onTime',
-		'late',
-		'notPublished',
-		'overdue',
-		'publishedWithoutDeadline',
-		'compliance',
-	];
-
-	/**
-	 * The TOOI vocabulary of Woo information categories.
-	 */
-	private const CATEGORY_VOCABULARY = __DIR__.'/../../../Resources/Vocabulary/tooi-informatiecategorieen.jsonld';
-
-	/**
-	 * The TOOI categories, URI => label, read once.
-	 *
-	 * @var array<string, string>|null
-	 */
-	private static ?array $tooi = null;
+	private readonly WooPublicationRecords $publications;
 
 	/**
 	 * Constructor.
@@ -114,6 +84,8 @@ class WooComplianceReport {
 	public function __construct(
 		private readonly ReportRowReader $reader,
 	) {
+		$this->widgets      = new WooAnnualWidgets();
+		$this->publications = new WooPublicationRecords();
 	}//end __construct()
 
 	/**
@@ -165,54 +137,29 @@ class WooComplianceReport {
 	 */
 	public function annualContent(WooReportRequest $request): ReportContent {
 		$byYear  = $this->documentsByYear(request: $request);
-		$widgets = self::annualWidgets(year: $request->year, byYear: $byYear);
+		$widgets = $this->widgets->widgets(year: $request->year, figures: $this->annualFigures(year: $request->year, byYear: $byYear));
 
 		return new ReportContent(
-			dashboard: self::annualDashboardHeader(request: $request, byYear: $byYear) + ['widgets' => array_column($widgets, 'widget')],
+			dashboard: $this->widgets->header(request: $request, byYear: $byYear) + ['widgets' => array_column($widgets, 'widget')],
 			resolvedWidgets: $widgets
 		);
 	}//end annualContent()
 
 	/**
-	 * The four widgets of the annual report: categories, timeliness, the year-on-year trend and the documents.
+	 * The figures the annual report lays out: this year's and last year's, and this year's documents.
 	 *
 	 * @param int                  $year   The report year.
-	 * @param array<string, mixed> $byYear The judged documents per year, with register and schema.
+	 * @param array<string, mixed> $byYear The register, the schema and the documents by year.
 	 *
-	 * @return array<int, array<string, mixed>> The resolved widgets.
+	 * @return array{current: array<string, mixed>, previous: array<string, mixed>, documents: array<int, array<string, mixed>>}
 	 */
-	private static function annualWidgets(int $year, array $byYear): array {
-		$current  = self::figures(documents: ($byYear['years'][$year] ?? []), allCategories: true);
-		$previous = self::figures(documents: ($byYear['years'][($year - 1)] ?? []), allCategories: true);
-
+	private function annualFigures(int $year, array $byYear): array {
 		return [
-			self::widget(title: 'Documenten per informatiecategorie', subtitle: (string)$year, data: ['table' => self::categoryTable(figures: $current)]),
-			self::widget(title: 'Tijdigheid', subtitle: (string)$year, data: ['groups' => self::timelinessGroups(totals: $current['totals'])]),
-			self::widget(
-				title: 'Vergelijking met het vorige jaar',
-				subtitle: ($year - 1).' en '.$year,
-				data: ['table' => self::trendTable(current: $current, previous: $previous, year: $year)]
-			),
-			self::widget(title: 'Documenten', subtitle: (string)$year, data: ['table' => self::documentTable(documents: ($byYear['years'][$year] ?? []))]),
+			'current' => self::figures(documents: ($byYear['years'][$year] ?? []), allCategories: true),
+			'previous' => self::figures(documents: ($byYear['years'][($year - 1)] ?? []), allCategories: true),
+			'documents' => ($byYear['years'][$year] ?? []),
 		];
-	}//end annualWidgets()
-
-	/**
-	 * The annual dashboard's title, description, category and generation time (its widgets follow).
-	 *
-	 * @param WooReportRequest     $request The report request.
-	 * @param array<string, mixed> $byYear  The judged documents per year, with register and schema.
-	 *
-	 * @return array<string, string> The dashboard header.
-	 */
-	private static function annualDashboardHeader(WooReportRequest $request, array $byYear): array {
-		return [
-			'titel' => 'Woo-jaarrapportage '.$request->year,
-			'beschrijving' => sprintf('Register %s, schema %s', $byYear['register'], $byYear['schema']),
-			'category' => '',
-			'generated' => $request->today->format(DATE_ATOM),
-		];
-	}//end annualDashboardHeader()
+	}//end annualFigures()
 
 	/**
 	 * The publication package: every document of the year that has a publication date.
@@ -226,7 +173,7 @@ class WooComplianceReport {
 	 */
 	public function publicationPackage(WooReportRequest $request, callable $reference): array {
 		$set     = $this->documents(request: $request);
-		$records = self::publicationRecords(set: $set, reference: $reference);
+		$records = $this->publications->records(set: $set, reference: $reference);
 
 		return [
 			'register' => $set['register'],
@@ -237,69 +184,6 @@ class WooComplianceReport {
 			'documents' => $records,
 		];
 	}//end publicationPackage()
-
-	/**
-	 * One publication record per published document of a set, each with its document reference.
-	 *
-	 * @param array<string, mixed> $set       The judged documents with their register and schema.
-	 * @param callable             $reference Builds a document reference from register, schema and identifier.
-	 *
-	 * @return array<int, array<string, mixed>> The records.
-	 */
-	private static function publicationRecords(array $set, callable $reference): array {
-		$records = [];
-		foreach ($set['documents'] as $document) {
-			if ($document['publicationDate'] === null) {
-				continue;
-			}
-
-			$records[] = self::publicationRecord(
-				document: $document,
-				documentReference: $reference($set['register'], $set['schema'], $document['identifier'])
-			);
-		}
-
-		return $records;
-	}//end publicationRecords()
-
-	/**
-	 * One record of the publication package: the document with its DiWoo metadata.
-	 *
-	 * @param array<string, mixed> $document          The judged document.
-	 * @param string               $documentReference The document's URL.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function publicationRecord(array $document, string $documentReference): array {
-		return [
-			'identifier' => $document['identifier'],
-			'title' => $document['title'],
-			'category' => implode(', ', array_column($document['categories'], 'label')),
-			'publicationDate' => $document['publicationDate'],
-			'documentReference' => $documentReference,
-			'diwoo' => [
-				'identifiers' => [$document['identifier']],
-				'titelcollectie' => ['officieleTitel' => $document['title']],
-				'classificatiecollectie' => ['informatiecategorieen' => self::diwooCategories(categories: $document['categories'])],
-			],
-		];
-	}//end publicationRecord()
-
-	/**
-	 * The DiWoo information categories of a document: resource and label, leaving out what is unknown.
-	 *
-	 * @param array<int, array{uri: ?string, label: ?string}> $categories The document's categories.
-	 *
-	 * @return list<array<string, string>>
-	 */
-	private static function diwooCategories(array $categories): array {
-		$out = [];
-		foreach ($categories as $category) {
-			$out[] = array_filter(['resource' => $category['uri'], 'label' => $category['label']], static fn (?string $v): bool => $v !== null);
-		}
-
-		return $out;
-	}//end diwooCategories()
 
 	/**
 	 * Judge one document.
@@ -318,7 +202,7 @@ class WooComplianceReport {
 		return [
 			'identifier' => self::identifier(row: $row),
 			'title' => self::title(row: $row, field: $fields->title),
-			'categories' => self::categories(value: ReportRowFields::valueOf(row: $row, field: $fields->category)),
+			'categories' => (new WooCategoryVocabulary())->categories(value: ReportRowFields::valueOf(row: $row, field: $fields->category)),
 			'deadline' => $dates['deadline'],
 			'publicationDate' => $dates['published'],
 			'status' => self::statusOn(dates: $dates, today: $today->format('Y-m-d')),
@@ -444,7 +328,7 @@ class WooComplianceReport {
 			return $rows;
 		}
 
-		foreach (self::tooi() as $uri => $label) {
+		foreach ((new WooCategoryVocabulary())->tooi() as $uri => $label) {
 			$rows[$label] = self::emptyRow(category: $label, uri: $uri);
 		}
 
@@ -496,133 +380,6 @@ class WooComplianceReport {
 			'years' => $years,
 		];
 	}//end documentsByYear()
-
-	/**
-	 * One resolved widget.
-	 *
-	 * @param string               $title    The title.
-	 * @param string               $subtitle The subtitle.
-	 * @param array<string, mixed> $data     Its data.
-	 *
-	 * @return array{widget: array<string, mixed>, data: array<string, mixed>}
-	 */
-	private static function widget(string $title, string $subtitle, array $data): array {
-		return ['widget' => ['title' => $title, 'subtitle' => $subtitle, 'type' => 'table'], 'data' => $data];
-	}//end widget()
-
-	/**
-	 * The per-category table, the total last.
-	 *
-	 * @param array{categories: list<array<string, mixed>>, totals: array<string, mixed>} $figures The figures.
-	 *
-	 * @return array{columns: list<string>, rows: list<list<mixed>>}
-	 */
-	private static function categoryTable(array $figures): array {
-		$rows = [];
-		foreach (array_merge($figures['categories'], [$figures['totals']]) as $row) {
-			$rows[] = array_map(static fn (string $field): mixed => $row[$field], self::CATEGORY_ROW_FIELDS);
-		}
-
-		return ['columns' => self::CATEGORY_COLUMNS, 'rows' => $rows];
-	}//end categoryTable()
-
-	/**
-	 * The timeliness figures as label/value groups.
-	 *
-	 * @param array<string, mixed> $totals The totals.
-	 *
-	 * @return list<array{key: string, value: mixed}>
-	 */
-	private static function timelinessGroups(array $totals): array {
-		return [
-			['key' => 'Documenten', 'value' => $totals['total']],
-			['key' => 'Op tijd gepubliceerd', 'value' => $totals['onTime']],
-			['key' => 'Te laat gepubliceerd', 'value' => $totals['late']],
-			['key' => 'Nog niet gepubliceerd', 'value' => $totals['notPublished']],
-			['key' => 'Waarvan termijn verstreken', 'value' => $totals['overdue']],
-			['key' => 'Zonder termijn gepubliceerd', 'value' => $totals['publishedWithoutDeadline']],
-			['key' => 'Tijdig (%)', 'value' => ($totals['compliance'] ?? '-')],
-		];
-	}//end timelinessGroups()
-
-	/**
-	 * This year beside the previous one, per category and in total.
-	 *
-	 * @param array<string, mixed> $current  This year's figures.
-	 * @param array<string, mixed> $previous The previous year's figures.
-	 * @param int                  $year     This year.
-	 *
-	 * @return array{columns: list<string>, rows: list<list<mixed>>}
-	 */
-	private static function trendTable(array $current, array $previous, int $year): array {
-		$before = self::rowsByCategory(figures: $previous);
-		$rows   = [];
-		foreach (array_merge($current['categories'], [$current['totals']]) as $row) {
-			$was = ($before[$row['category']] ?? self::withCompliance(row: self::emptyRow(category: $row['category'], uri: null)));
-			$rows[] = [$row['category'], $was['total'], $row['total'], ($row['total'] - $was['total']), $was['compliance'], $row['compliance']];
-		}
-
-		return ['columns' => self::trendColumns(year: $year), 'rows' => $rows];
-	}//end trendTable()
-
-	/**
-	 * The category rows and the totals row of a year's figures, keyed by category.
-	 *
-	 * @param array<string, mixed> $figures The year's figures.
-	 *
-	 * @return array<string, array<string, mixed>> The rows by category.
-	 */
-	private static function rowsByCategory(array $figures): array {
-		$rows = [];
-		foreach (array_merge($figures['categories'], [$figures['totals']]) as $row) {
-			$rows[$row['category']] = $row;
-		}
-
-		return $rows;
-	}//end rowsByCategory()
-
-	/**
-	 * The trend table's column headings for a year and the one before.
-	 *
-	 * @param int $year The report year.
-	 *
-	 * @return array<int, string> The headings.
-	 */
-	private static function trendColumns(int $year): array {
-		return [
-			'Informatiecategorie',
-			'Totaal '.($year - 1),
-			'Totaal '.$year,
-			'Verschil',
-			'Tijdig '.($year - 1).' (%)',
-			'Tijdig '.$year.' (%)',
-		];
-	}//end trendColumns()
-
-	/**
-	 * The documents of the year, one row each.
-	 *
-	 * @param list<array<string, mixed>> $documents The judged documents.
-	 *
-	 * @return array{columns: list<string>, rows: list<list<mixed>>}
-	 */
-	private static function documentTable(array $documents): array {
-		usort($documents, static fn (array $a, array $b): int => [($a['deadline'] ?? ''), $a['title']] <=> [($b['deadline'] ?? ''), $b['title']]);
-
-		$rows = [];
-		foreach ($documents as $document) {
-			$rows[] = [
-				$document['identifier'],
-				$document['title'],
-				implode(', ', array_column($document['categories'], 'label')),
-				($document['deadline'] ?? ''),
-				($document['publicationDate'] ?? ''),
-				self::STATUSES[$document['status']],
-			];
-		}
-
-		return ['columns' => ['Kenmerk', 'Titel', 'Informatiecategorie', 'Wettelijke termijn', 'Publicatiedatum', 'Status'], 'rows' => $rows];
-	}//end documentTable()
 
 	/**
 	 * A row with every count at zero.
@@ -678,97 +435,6 @@ class WooComplianceReport {
 
 		return $row;
 	}//end withCompliance()
-
-	/**
-	 * The categories of a value: TOOI URIs or labels, one or a list.
-	 *
-	 * @param mixed $value The category field's value.
-	 *
-	 * @return list<array{label: string, uri: string|null}>
-	 */
-	private static function categories(mixed $value): array {
-		$categories = [];
-		foreach ((array)$value as $item) {
-			if (is_array($item) === true) {
-				$item = ($item['resource'] ?? $item['uri'] ?? $item['label'] ?? $item['value'] ?? null);
-			}
-
-			if (is_scalar($item) === false || trim((string)$item) === '') {
-				continue;
-			}
-
-			$categories[] = self::category(value: trim((string)$item));
-		}
-
-		return $categories;
-	}//end categories()
-
-	/**
-	 * One category matched to the TOOI list by URI or label.
-	 *
-	 * @param string $value A URI or a label.
-	 *
-	 * @return array{label: string, uri: string|null}
-	 */
-	private static function category(string $value): array {
-		foreach (self::tooi() as $uri => $label) {
-			if ($value === $uri || mb_strtolower($value) === mb_strtolower($label)) {
-				return ['label' => $label, 'uri' => $uri];
-			}
-		}
-
-		return ['label' => $value, 'uri' => null];
-	}//end category()
-
-	/**
-	 * The TOOI Woo information categories, URI => label.
-	 *
-	 * @return array<string, string>
-	 */
-	private static function tooi(): array {
-		if (self::$tooi !== null) {
-			return self::$tooi;
-		}
-
-		self::$tooi = [];
-		foreach ((self::vocabulary()['@graph'] ?? []) as $concept) {
-			$label = self::conceptLabel(concept: $concept);
-			if (is_string($label) === true && is_string(($concept['@id'] ?? null)) === true) {
-				self::$tooi[$concept['@id']] = $label;
-			}
-		}
-
-		return self::$tooi;
-	}//end tooi()
-
-	/**
-	 * The TOOI category vocabulary as decoded JSON-LD, or empty when it cannot be read.
-	 *
-	 * @return mixed The decoded document.
-	 */
-	private static function vocabulary(): mixed {
-		if (is_readable(self::CATEGORY_VOCABULARY) === false) {
-			return [];
-		}
-
-		return json_decode((string)file_get_contents(self::CATEGORY_VOCABULARY), true);
-	}//end vocabulary()
-
-	/**
-	 * The preferred label of one concept, a plain or a language-tagged value.
-	 *
-	 * @param mixed $concept The SKOS concept; anything but an array has no label.
-	 *
-	 * @return mixed The label; anything but a string is skipped.
-	 */
-	private static function conceptLabel(mixed $concept): mixed {
-		$label = ($concept['skos:prefLabel'] ?? $concept['prefLabel'] ?? null);
-		if (is_array($label) === false) {
-			return $label;
-		}
-
-		return ($label['@value'] ?? $label[0]['@value'] ?? $label[0] ?? null);
-	}//end conceptLabel()
 
 	/**
 	 * A date value as `Y-m-d`, or null.

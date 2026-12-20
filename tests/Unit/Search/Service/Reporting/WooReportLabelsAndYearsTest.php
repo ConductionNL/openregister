@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 
+use OCA\OpenRegister\Search\Service\Reporting\WooCategoryVocabulary;
 use OCA\OpenRegister\Search\Service\Reporting\WooComplianceReport;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -72,7 +73,8 @@ class WooReportLabelsAndYearsTest extends TestCase {
 	 */
 	#[DataProvider('concepts')]
 	public function testTheLabelOfAConcept(mixed $concept, mixed $expected): void {
-		$this->assertSame($expected, self::call('conceptLabel', ['concept' => $concept]));
+		$label = new ReflectionMethod(WooCategoryVocabulary::class, 'conceptLabel');
+		$this->assertSame($expected, $label->invoke(new WooCategoryVocabulary(), $concept));
 	}//end testTheLabelOfAConcept()
 
 	/**

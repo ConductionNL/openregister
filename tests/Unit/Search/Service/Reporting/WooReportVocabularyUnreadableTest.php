@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 
+use OCA\OpenRegister\Search\Service\Reporting\WooCategoryVocabulary;
 use OCA\OpenRegister\Search\Service\Reporting\WooComplianceReport;
 use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\TestCase;
@@ -29,6 +30,7 @@ use ReflectionProperty;
  * An unreadable vocabulary leaves no TOOI categories: a category value is kept as given, without a URI.
  *
  * @covers \OCA\OpenRegister\Search\Service\Reporting\WooComplianceReport
+ * @covers \OCA\OpenRegister\Search\Service\Reporting\WooCategoryVocabulary
  */
 final class WooReportVocabularyUnreadableTest extends TestCase {
 
@@ -38,7 +40,7 @@ final class WooReportVocabularyUnreadableTest extends TestCase {
 	 * @return void
 	 */
 	private static function forgetVocabulary(): void {
-		$cache = new ReflectionProperty(WooComplianceReport::class, 'tooi');
+		$cache = new ReflectionProperty(WooCategoryVocabulary::class, 'tooi');
 		$cache->setValue(null, null);
 	}//end forgetVocabulary()
 
@@ -74,10 +76,9 @@ final class WooReportVocabularyUnreadableTest extends TestCase {
 
 		$this->assertSame(expected: [], actual: WooComplianceReport::figures(documents: [], allCategories: true)['categories']);
 
-		$label = new \ReflectionMethod(WooComplianceReport::class, 'category');
 		$this->assertSame(
 			expected: ['label' => 'convenanten', 'uri' => null],
-			actual: $label->invoke(null, 'convenanten')
+			actual: (new WooCategoryVocabulary())->category(value: 'convenanten')
 		);
 	}//end testAnUnreadableVocabularyListsNoCategoriesAndKeepsTheValueAsGiven()
 
@@ -89,7 +90,6 @@ final class WooReportVocabularyUnreadableTest extends TestCase {
 	public function testAReadableVocabularyListsCategoriesAndResolvesTheLabel(): void {
 		$this->assertNotSame(expected: [], actual: WooComplianceReport::figures(documents: [], allCategories: true)['categories']);
 
-		$label = new \ReflectionMethod(WooComplianceReport::class, 'category');
-		$this->assertIsString(actual: $label->invoke(null, 'convenanten')['uri']);
+		$this->assertIsString(actual: (new WooCategoryVocabulary())->category(value: 'convenanten')['uri']);
 	}//end testAReadableVocabularyListsCategoriesAndResolvesTheLabel()
 }//end class
