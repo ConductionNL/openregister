@@ -37,6 +37,7 @@ use Exception;
 use OCA\OpenRegister\Controller\Support\GitHubIssueDraft;
 use OCA\OpenRegister\Controller\Support\GitHubIssueListing;
 use OCA\OpenRegister\Controller\Support\GitHubIssuesControllerServices;
+use OCA\OpenRegister\Controller\Support\GitHubProxyAnswers;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\GitHubClientInterface;
 use OCA\OpenRegister\Service\Configuration\GitHubGuardsInterface;
@@ -528,7 +529,7 @@ class GitHubIssuesController extends Controller {
 	 */
 	private function mapHandlerException(Exception $exception, bool $isRead): JSONResponse {
 		if (is_a($exception, 'RuntimeException') === true && $exception->getMessage() === 'github_pat_not_configured') {
-			return $this->mapPatNotConfigured(isRead: $isRead);
+			return (new GitHubProxyAnswers())->patNotConfigured(isRead: $isRead);
 		}
 
 		if (is_a($exception, 'GuzzleHttp\\Exception\\BadResponseException') === true) {
@@ -558,25 +559,6 @@ class GitHubIssuesController extends Controller {
 	}//end proxyError()
 
 	/**
-	 * Translate the handler's PAT-missing signal into either a graceful 200 (GET — items: [] +
-	 * hint) or a 503 (POST — structured error_code). Separated so `mapHandlerException` stays
-	 * within PHPMD's CyclomaticComplexity threshold.
-	 *
-	 * @param bool $isRead Whether the original request was a GET (read) or POST (write).
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-7
-	 */
-	private function mapPatNotConfigured(bool $isRead): JSONResponse {
-		if ($isRead === true) {
-			return new JSONResponse(['items' => [], 'hint' => 'github_pat_not_configured']);
-		}
-
-		return new JSONResponse(['error' => 'github_pat_not_configured'], Http::STATUS_SERVICE_UNAVAILABLE);
-	}//end mapPatNotConfigured()
-
-	/**
 	 * Translate a GitHub-side rate-limit response into a structured 429 for the client. Returns
 	 * null when the upstream response is NOT a rate-limit signal so the caller can fall through
 	 * to the generic 502 path.
@@ -603,43 +585,10 @@ class GitHubIssuesController extends Controller {
 		}
 
 		$remaining = $response->getHeaderLine('X-RateLimit-Remaining');
-		if ($this->isGitHubRateLimit(status: $response->getStatusCode(), remaining: $remaining) === false) {
+		if ((new GitHubProxyAnswers())->isRateLimit(status: $response->getStatusCode(), remaining: $remaining) === false) {
 			return null;
 		}
 
-		return $this->rateLimitedResponse(reset: $response->getHeaderLine('X-RateLimit-Reset'));
+		return (new GitHubProxyAnswers())->rateLimited(reset: $response->getHeaderLine('X-RateLimit-Reset'));
 	}//end mapGitHubRateLimit()
-
-	/**
-	 * Whether GitHub's answer is its rate limit: a 429, or a 403 with no quota left.
-	 *
-	 * @param int    $status    GitHub's status code.
-	 * @param string $remaining Its X-RateLimit-Remaining header.
-	 *
-	 * @return bool
-	 */
-	private function isGitHubRateLimit(int $status, string $remaining): bool {
-		return $status === 429 || ($status === 403 && $remaining === '0');
-	}//end isGitHubRateLimit()
-
-	/**
-	 * The 429 passed on to the caller, with GitHub's reset moment when it gave one.
-	 *
-	 * @param string $reset GitHub's X-RateLimit-Reset header (epoch seconds), or ''.
-	 *
-	 * @return JSONResponse
-	 */
-	private function rateLimitedResponse(string $reset): JSONResponse {
-		$body = ['error' => 'github_rate_limited'];
-		if ($reset !== '') {
-			$body['reset_at'] = gmdate('c', (int)$reset);
-		}
-
-		$jsonResp = new JSONResponse($body, Http::STATUS_TOO_MANY_REQUESTS);
-		if ($reset !== '') {
-			$jsonResp->addHeader('Retry-After', (string)max(1, (int)$reset - time()));
-		}
-
-		return $jsonResp;
-	}//end rateLimitedResponse()
 }//end class

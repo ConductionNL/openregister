@@ -5148,6 +5148,8 @@ deptrac:
         - type: directory
           value: 'lib/Controller/Support/GitHubIssuesPlatform[.]php$'
         - type: directory
+          value: 'lib/Controller/Support/GitHubProxyAnswers[.]php$'
+        - type: directory
           value: 'lib/Controller/Support/GitHubPublishRun[.]php$'
         - type: directory
           value: 'lib/Controller/Support/GitHubTokenFailure[.]php$'

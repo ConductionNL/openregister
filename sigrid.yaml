@@ -2592,6 +2592,7 @@ components:
       - ".*/lib/Controller/Support/GitHubIssuesControllerServices[.]php"
       - ".*/lib/Controller/Support/GitHubIssuesDomain[.]php"
       - ".*/lib/Controller/Support/GitHubIssuesPlatform[.]php"
+      - ".*/lib/Controller/Support/GitHubProxyAnswers[.]php"
       - ".*/lib/Controller/Support/GitHubPublishRun[.]php"
       - ".*/lib/Controller/Support/GitHubTokenFailure[.]php"
       - ".*/lib/Controller/Support/ImportPreviewControllerServices[.]php"
