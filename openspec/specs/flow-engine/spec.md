@@ -35,6 +35,7 @@ A document is pre-inversion if and only if any EDGE carries a non-empty `type`. 
 - **WHEN** the engine is asked to build it
 - **THEN** it MUST throw, naming that edge
 - **AND** it MUST NOT run the remaining nodes, because a flow that runs while skipping the step nobody claimed would report success having not done the work
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowDefinitionBuilderTest.php::testAnEdgeCarryingAStepIsRefusedAsPreInversionRatherThanReinterpreted (phpunit)
 
 ### Requirement: Converging edges MERGE by default; synchronising requires `join: true` @e2e exclude engine-internal lowering semantics — covered by FlowMergeTest
 
@@ -2407,6 +2408,7 @@ only to the hosts listed in `egress`.
 - **WHEN** the administrator publishes a flow with an `openregister.code` step in `perItem` mode whose source upper-cases `json.naam`, and runs it on two items
 - **THEN** the step returns two items with `naam` upper-cased
 - **AND** the run trace for the step records the source, its hash, the items in and the items out
+- @e2e exclude covered by tests/Unit/Service/Flow/Nodes/CodeNodeTest.php::testItSendsTheJsonOfEachItemWithTheLimitsAndPairsTheAnswers and tests/Unit/Service/Flow/Nodes/CodeNodeRunnerAndRightTest.php::testTheStepReportRecordsTheSourceItsHashAndTheRunnersLogs (phpunit)
 
 #### Scenario: code that runs too long is stopped
 
