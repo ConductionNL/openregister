@@ -193,3 +193,19 @@
 ## 2026-12-20T05:03:11Z rn-5 (sonnet)
 - Goal 1: main 552f9e83 green (CI success); #2342/#2343/#2345/#2346 clean, #2347 (test-coverage -> main) blocked, dependabot #2285/#2133 blocked. Nothing conflicting. No code pushed this pass.
 - Goals 2-4 unchanged; next SIG candidates as listed by rc-8 above.
+
+## 2026-12-20T05:50Z dd-2 (opus)
+- Goal 1: main 552f9e83 green (CI success); #2342/#2343/#2345/#2346/#2347 not conflicting (#2346 clean at start).
+- Goal 4 continued on keepiq#2346 (feature/refactoring-keepiq-rc8-1220, non-draft): +13 commits, head a1464833d. New value objects / narrower signatures:
+  - LinkShareAuditTrail::recordCreated (5 -> 1, takes the stored LinkShare; LinkShareService::auditCreated removed) + new test that a salt-less row records hasPassword false (mutation-checked).
+  - PrivilegedCopyGate::servable (5 -> 3, new PrivilegedAccess\ServedTo with audited()); mutation-checked via PrivilegedCopyReadPathsTest.
+  - SecretService::store (5 -> 1, takes the SecretUpdateRun; setExpiry builds one).
+  - SecretRequestController::dispatchCreate (8 -> 2, new SecretRequestRoute + NewSecretRequest), SecretRequestService::createForApplication + interface (5 -> 3, NewSecretRequest::withSuite()).
+  - FolderController::applyUpdates (6 -> 1, new FolderUpdate; FolderController carries a reasoned CouplingBetweenObjects suppression now).
+  - SecretMapper::findBySuiteForOwner, SecretVersionMapper::findSecretIdsWithSuiteVersionsForOwner, AttachmentGrantMapper::findBySuiteForRecipient (5 -> 3, take SuiteOwnerRef; MigrationWorkPage::suiteOwner()).
+  - SecretService::updateLoaded (5 -> 1, takes the SecretUpdateRun; SecretUpdateRun::withData() for the guard-checked fields).
+  - ShareSyncGuards::assertGroupWrite (5 -> 3, takes the LockedSync), ShareAuditTrail::recordTeamWriteSync (5 -> 4, takes the source Secret; mocks use a callback on id+name), FederatedShareService::writeCiphertext (6 -> 4) + FederatedValueFields::assertShareStores (5 -> 4) via new PartnerWrite (mutation-checked).
+- Verified on head: gate-122 ratchet vs origin/main 0 findings (170 units), gate-123 floor PASS, phpcs 0 errors on changed lib, phpmd (3 rulesets) clean, psalm 0, phpstan 2.4.0 OK, full tests/Unit OK (7190), and the same 7190 in an installed NC35 (sqlite, DB suites running, 6 skipped) incl. ShareSaveVersionLockTest 21/21. /opt/nextcloud-35 is now installed in dd's env (admin/sqlite).
+- Report (report . --json): PHP unit interfacing is the weakest property (>2: 20.5%, >4: 4.3%, >6: 2.0% of unit LOC); the >6 band is mostly DI constructors (SecretService 27, GroupShareService 18, GdprService 12, NewLinkShare 12) plus SecretController::create (13, route) and SecretMapper::findByOwner (11).
+- Left alone: SecretMapper::findByOwner (11; ~20 SecretMapper callers, several positional, ~170 test refs), RecipientSecretCopyFactory::create (7; 17 test files mock it), WebAuthnVerifier verifyAssertion/verifyAttestation (private 6/5), HandoverAudit::item / HandoverNotices::staff (5; 18 / 9 lib sites with positional mock ->with()), AuditEvent/AuditEventFactory for* (6), CredentialFields::stamp (5; folding it needs a branch in two callers that are over their bounds already).
+- Tool: /tmp script that rewrites named-arg call sites (savedAt/patch/kept -> write: new PartnerWrite(...)) worked well for 20 sites; worth reusing for findByOwner.
