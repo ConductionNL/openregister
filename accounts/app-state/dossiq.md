@@ -428,3 +428,7 @@
 - TRAP: the open cov PRs #10063-#10079 touch about 230 specs. Without that check you get duplicates and merge conflicts.
 - Left in n-z, mostly needing Playwright or describing retired behaviour: tenant-provisioning, tenant-lifecycle, tenant-crud-lifecycle, tenant-auth and tenant-schemas describe the removed SaaS tenant store (candidates for a coordinator call: retire the requirement or exclude it with a reason). signalering-widgets has drifted (widget ids are procest_*, and there is no getDeadlineAlerts JS). The subsidieverlening-keten and vth-* seed scenarios do not match today's code.
 - Composer --prefer-source took ~12 min here.
+
+## 2026-12-20T20:05:54Z cc-4 (sonnet)
+- Goal 4: dossiq#10125 (feature/refactor-units-dossiq-1220-cc4 -> feature/refactoring, non-draft): PortalStarts::action and withOwnForm split (head, baseAction, baseFieldConfigs, labelOr, withFormParts, withFormTexts). lizard clean; tests/Unit/Portal 329 green; phpcs clean on lib; mutation on description-label fallback survived until one assertion was added. PortalStartsTest.php has pre-existing phpcs line-length errors (not mine).
+- Next: cc-2's candidate list (CaseDeadlineMirror, RepointFieldInspectionTemplates::repointAll, DisclosureSources::ask ...).

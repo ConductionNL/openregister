@@ -3,3 +3,5 @@
 2026-12-20T18:57:04Z cc-4 end app-pipelinq green:yes scenarios:none perf:0 sig:0
 - 2026-12-20T18:57:04Z cc-4 run-end 8m reason:other: only app lane work left is waiting on merges; other free app lanes not taken (low context budget) lanes:app-pipelinq
 2026-12-20T19:55:46Z cc-4 start
+2026-12-20T20:05:54Z cc-4 end app-dossiq green:n/a scenarios:none perf:0 sig:2 units
+- 2026-12-20T20:05:54Z cc-4 run-end 55m reason:other: one app lane, no further free lane taken (token/time budget) lanes:app-dossiq
