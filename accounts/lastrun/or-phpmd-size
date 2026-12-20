@@ -1,1 +1,1 @@
-2026-12-20T17:04:37Z dd-4 or-phpmd-size 359->348 on openregister#16491 (head 317a23a9, 11 classes: RetentionRowScanner, HistoryEntryRedactor, McpClientNode, NocoDbBaseReader, QualityAuditEvaluator, ManifestService, ContactMatchingService, ContextRetrievalHandler, ExportHandler, JsonLdContextService, HierarchyDescender), still ready
+2026-12-20T17:44:41Z cx-7 or-phpmd-size 348->340 on openregister#16491 (head c24670ac; red ratchet fixed: modularity + new-units), still ready

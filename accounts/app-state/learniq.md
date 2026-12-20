@@ -278,3 +278,8 @@
 - TRAP: SeedProfileService sits at phpmd class complexity 49 after this (48 before): a second helper (importSet) tripped ExcessiveClassComplexity 50 AND CouplingBetweenObjects 13, reverted. Do not add methods there.
 - SETUP in ~1 min: /tmp mini composer project (phpunit 10.5.63, nextcloud/ocp v35.0.4, sabre/vobject 5.0.0, opis/json-schema ^2.3, symfony/console ^7, phpcs ^3.10, phpmd ^2.15, then composer require conduction/coding-standard ^1.0 conduction/hydra-gates ^1.8.2), autoload OCA\Learniq -> lib/, symlink as learniq/vendor.
 - Next long units: PersonalTimetableService::forUser (by-ref out params, careful), MentorTalks::card (5 params), FirstTodayReader::groupsToday (class has TooManyPublicMethods), PortalPracticalExamAssessment::store, ExcuseRequestOwnerStamp::portalStamp.
+
+## 2026-12-20T17:08:50Z cc-4 (sonnet, short run)
+- Goal 4: learniq#3510 +1 commit, LessonsToday::lessonRow (36 -> 29 NLOC, line built in lineOf()); tests/Unit/Service/Today 238 green; not mutation-checked, phpcs/phpmd/gate not run.
+- Setup: /tmp mini composer project took ~12 min here (composer from source); the repo clone is at /home/user (not ~).
+- Next long units: ReviewToday::rows (7 params), FirstTodayReader::groupsToday, MentorTalks::card, EmployerBookingFacts::derive, PortalWerkprocesAssessment::submit, PortalPracticalExamAssessment::store, EmployerBookingSteps::stepsOf.

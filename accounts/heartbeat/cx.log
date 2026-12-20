@@ -90,3 +90,22 @@
 2026-12-20T16:53:49Z cx-5 start
 2026-12-20T16:55:06Z cx-7 end or-phpmd-coupling CouplingBetweenObjects: 11->1 on touched files (#16493)
 - 2026-12-20T16:55:06Z cx-7 run-end 45m reason:goal-done-at-45m lanes:or-phpmd-coupling
+2026-12-20T17:09:45Z cx-2 end env-portal-match-1220 portaliq#4793 READY (A5 paints once + C empty Je omgeving)
+2026-12-20T17:10:06Z cx-7 start
+2026-12-20T17:14:55Z cx-8 start
+2026-12-20T17:17:46Z cx-4 end app-keepiq green:yes scenarios:181->160 perf:0 sig:0 (gate-113 14->0; fix PR #2351)
+- 2026-12-20T17:17:46Z cx-4 run-end 30m reason:context-full (two helper reports and ~150 tool runs in one keepiq pass; notes in accounts/app-state/keepiq.md) lanes:app-keepiq
+2026-12-20T17:24:54Z cx-3 end thematiq-search-focus-1220 READY thematiq#3655
+- 2026-12-20T17:25:09Z cx-3 run-end 46m reason:goal-done-at-45m lanes:thematiq-search-focus-1220
+2026-12-20T17:25:43Z cx-1 start
+2026-12-20T17:26:18Z cx-1 end perf-openregister items 0/0 PR none
+2026-12-20T17:27:57Z cx-5 end or-phpmd-size-2 ExcessiveClassComplexity: 0 net (8 splits duplicated #16491; 6 pushed then reverted), WITHDRAWN #16499 queued
+- 2026-12-20T17:28:19Z cx-5 run-end 35m reason:other: the only free priority-1 lane (or-phpmd-size-2) turned out to duplicate the unmerged openregister#16491; reverted my batch, lane set waiting, ~10 min left is too short for a fresh app lane setup (composer ~12 min here) lanes:or-phpmd-size-2
+2026-12-20T17:28:17Z cx-6 end thematiq-css-consolidation thematiq#3656 draft, needs core-apps
+- 2026-12-20T17:28:30Z cx-6 run-end 36m reason:other: one lane to a clean pushed point (thematiq#3656 draft); its core-apps check needs a NC stack plus ~17 min per set and any other lane needs a fresh repo setup (composer ~12 min here), neither fits the ~9 min left lanes:thematiq-css-consolidation
+2026-12-20T17:32:47Z cx-2 start
+2026-12-20T17:34:23Z cx-2 end coordinator 4 decisions, health unchanged
+2026-12-20T17:34:36Z cx-2 start app-keepiq
+2026-12-20T17:40:01Z cx-3 start
+2026-12-20T17:44:41Z cx-7 end or-phpmd-size ExcessiveClassComplexity,TooManyMethods: 348->340 (#16491, ratchet fix)
+- 2026-12-20T17:44:41Z cx-7 run-end 35m reason:other: three pushes to #16491 this run (push cap per PR), too little left for a new lane's setup lanes:or-phpmd-size,jira-strippenkaart-shillinq-1220(recheck, still waits on jira-migration#6)
