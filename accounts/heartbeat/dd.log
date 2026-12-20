@@ -131,3 +131,10 @@
 2026-12-20T01:54:03Z dd-2 end app-opencatalogi green:yes scenarios:unchanged perf:0 sig:87 units (#3803 head 8701b94)
 - 2026-12-20T01:54:03Z dd-2 run-end 35m reason:context-full lanes:perf-shillinq(waiting),app-opencatalogi
 2026-12-20T01:56:06Z dd-7 start
+2026-12-20T02:00:22Z dd-5 end app-pipelinq green:yes scenarios:2580->2559 (#5422) perf:0 sig:0
+- 2026-12-20T02:01:25Z dd-5 run-end 20m reason:context-full lanes:coordinator,perf-nextcloud-vue,app-pipelinq
+2026-12-20T02:03:03Z dd-8 start
+2026-12-20T02:03:16Z dd-4 end app-thematiq green:yes scenarios:covered untagged 275->221 perf:0 sig:0 units
+2026-12-20T02:03:25Z dd-4 run-end 30m reason:context-full lanes:app-thematiq
+2026-12-20T02:08:12Z dd-3 end app-humaniq green:yes(Release secret only) scenarios:unchanged perf:0 sig:11 units (#1626)
+- 2026-12-20T02:08:12Z dd-3 run-end 42m reason:other: goal-4 batch pushed as humaniq#1626 at ~42m, too little left for a third batch lanes:app-humaniq
