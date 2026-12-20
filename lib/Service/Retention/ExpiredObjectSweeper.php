@@ -217,7 +217,7 @@ class ExpiredObjectSweeper {
 		}
 
 		try {
-			return $this->outcomes->apply(sweep: $sweep, object: $object, action: $action);
+			return $this->outcomes->apply(sweep: $sweep, object: $object);
 		} catch (Throwable $error) {
 			$this->logFailure(what: $action.' failed for object '.(string)$object->getUuid(), error: $error);
 			return 'failed';

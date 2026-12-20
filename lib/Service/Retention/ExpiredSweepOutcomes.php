@@ -66,18 +66,17 @@ final class ExpiredSweepOutcomes {
 	}//end emptyReport()
 
 	/**
-	 * Delete, anonymise, archive or keep one object and write its audit entry.
+	 * Delete, anonymise, archive or keep one object, by the action its expiry declares, and write its audit entry.
 	 *
 	 * @param ExpiredTableSweep $sweep  The register, schema and expiry.
 	 * @param ObjectEntity      $object The object.
-	 * @param string            $action One of ExpiryDeclaration::ACTIONS.
 	 *
 	 * @return string deleted, anonymised, archived, kept or failed.
 	 *
 	 * @spec openspec/specs/expired-object-sweep/spec.md
 	 */
-	public function apply(ExpiredTableSweep $sweep, ObjectEntity $object, string $action): string {
-		return match ($action) {
+	public function apply(ExpiredTableSweep $sweep, ObjectEntity $object): string {
+		return match ($sweep->declaration->actionFor(data: $object->getObject())) {
 			ExpiryDeclaration::ACTION_DELETE => $this->delete(sweep: $sweep, object: $object),
 			ExpiryDeclaration::ACTION_ARCHIVE => $this->archive(sweep: $sweep, object: $object),
 			ExpiryDeclaration::ACTION_KEEP => $this->keep(sweep: $sweep, object: $object),
