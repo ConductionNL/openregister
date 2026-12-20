@@ -172,6 +172,7 @@ system identity, and the sequence SHALL NOT auto-advance past it.
 - **GIVEN** a running sequence whose enabled position names a role group
 - **WHEN** a user is added to that group after the sequence was provisioned
 - **THEN** that user MUST be able to decide the enabled task
+- @e2e exclude a decision guard with no screen of its own; asserted by phpunit:Service\Flow\UserTaskResolutionEvidenceTest::testAMemberAddedAfterTheAskMayDecide (a person removed: testAFormerMemberIsRefusedWhileStillInTheRecord)
 
 #### Scenario: An empty role assigns nobody and advances nothing
 

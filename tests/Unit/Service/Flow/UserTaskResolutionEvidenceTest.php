@@ -269,6 +269,34 @@ final class UserTaskResolutionEvidenceTest extends TestCase {
 	}//end testAMemberMayAnswerAndAnOutsiderMayNot()
 
 	/**
+	 * A person added to the role group after the step was raised may decide it: the guard resolves at decision time.
+	 *
+	 * @spec openspec/specs/flow-approval-consolidation/spec.md#scenario-group-membership-is-evaluated-at-decision-time
+	 *
+	 * @return void
+	 */
+	public function testAMemberAddedAfterTheAskMayDecide(): void {
+		$reference = ['type' => 'group', 'id' => 'vergunningen'];
+		$evidence = $this->performers()->resolutionEvidence(config: ['assignee' => $reference]);
+		$run = new FlowRun();
+		$run->setContext(
+			[
+				FlowResumeState::CONTEXT_KEY => [
+					'ask' => ['askedAt' => $evidence['resolvedAt'], 'assignee' => $reference, 'performersAtCreation' => $evidence],
+				],
+			]
+		);
+		$guard = new FlowRunAssignee(null, $this->registry);
+		$this->assertFalse($guard->mayAnswer(run: $run, signal: new RunSignal(payload: [], actorUid: 'carla')), 'not yet a member');
+
+		// carla joins the group after the step was raised.
+		$this->groups->holders['vergunningen'][] = 'carla';
+
+		$this->assertNotContains('carla', $evidence['users'], 'the record shows who was asked, not who may decide');
+		$this->assertTrue($guard->mayAnswer(run: $run, signal: new RunSignal(payload: [], actorUid: 'carla')), 'a member added later decides');
+	}//end testAMemberAddedAfterTheAskMayDecide()
+
+	/**
 	 * The task a user-task step raises carries the evidence in its metadata, beside what was there.
 	 *
 	 * @return void
