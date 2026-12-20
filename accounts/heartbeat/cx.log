@@ -1908,3 +1908,5 @@
 2026-12-20T04:45:10Z cx-7 end app-dossiq green:no (2 PRs wait on merge) scenarios:unchanged perf:0 sig:7 units #10082
 - 2026-12-20T04:45:10Z cx-7 run-end 36m reason:other: dossiq goal-4 batch pushed as one PR (#10082); stopped before 45m to keep the batch reviewed and the bookkeeping inside the run lanes:perf-planninq(done),app-dossiq
 2026-12-20T04:47:15Z cx-4 start
+2026-12-20T04:49:56Z cx-8 end app-buildiq green:yes scenarios:132->132 perf:0 sig:78 units
+- 2026-12-20T04:49:56Z cx-8 run-end 35m reason:context-full lanes:app-buildiq
