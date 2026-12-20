@@ -1224,6 +1224,7 @@ longer matches it.
 
 - **WHEN** a user uploads a file to a record and later asks for a fixity check on it
 - **THEN** the file metadata carries the SHA-256 computed at upload, and the check reports the file as unchanged
+- @e2e exclude covered by tests/Unit/Service/File/FileChecksumTest.php::testAnUploadedFileCarriesItsSha256 and tests/Unit/Service/File/FileChecksumTest.php::testAnUnchangedFileChecksAsUnchanged (phpunit)
 
 ### Requirement: A file property refuses a file outside its declared types or size
 
