@@ -3619,6 +3619,7 @@ components:
       - ".*/lib/Search/FileHitSearch[.]php"
       - ".*/lib/Search/ObjectsChunkSearch[.]php"
       - ".*/lib/Search/ObjectsFileArm[.]php"
+      - ".*/lib/Search/ObjectsIdentityFilter[.]php"
       - ".*/lib/Search/ObjectsProvider[.]php"
       - ".*/lib/Search/ObjectsProviderArms[.]php"
       - ".*/lib/Search/ObjectsProviderOutput[.]php"

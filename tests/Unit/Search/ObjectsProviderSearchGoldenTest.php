@@ -37,6 +37,7 @@ use Psr\Log\AbstractLogger;
  * Compared with fixtures/objects-provider-search-golden.json; set UPDATE_GOLDEN=1 to rewrite it.
  *
  * @covers \OCA\OpenRegister\Search\ObjectsProvider
+ * @uses \OCA\OpenRegister\Search\ObjectsIdentityFilter
  * @uses   \OCA\OpenRegister\Db\Register
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Search\SearchScopes

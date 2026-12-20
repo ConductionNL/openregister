@@ -7194,6 +7194,8 @@ deptrac:
         - type: directory
           value: 'lib/Search/ObjectsFileArm[.]php$'
         - type: directory
+          value: 'lib/Search/ObjectsIdentityFilter[.]php$'
+        - type: directory
           value: 'lib/Search/ObjectsProvider[.]php$'
         - type: directory
           value: 'lib/Search/ObjectsProviderArms[.]php$'

@@ -115,11 +115,11 @@ class ObjectsProvider implements IFilteringProvider {
 	private readonly SearchScopeCatalog $scopeCatalog;
 
 	/**
-	 * The identities the provider presents itself under, one per claiming app.
+	 * Narrows the searched schemas to the identity a `provider` filter asks for.
 	 *
-	 * @var SearchProviderIdentities
+	 * @var ObjectsIdentityFilter
 	 */
-	private readonly SearchProviderIdentities $identities;
+	private readonly ObjectsIdentityFilter $identityFilter;
 
 	/**
 	 * The file arm; null keeps the older widening, where a file match answers its owning object.
@@ -184,8 +184,11 @@ class ObjectsProvider implements IFilteringProvider {
 		$this->fileHits       = $arms?->fileHits;
 		$this->indexNarrowing = $arms?->indexNarrowing;
 		$this->scopeCatalog   = ($arms->scopeCatalog ?? new SearchScopeCatalog(catalog: $catalog, logger: $output->logger));
-		$this->identities     = ($arms->identities
-			?? new SearchProviderIdentities(l10n: $output->l10n, logger: $output->logger, claims: $this->scopeCatalog));
+		$this->identityFilter = new ObjectsIdentityFilter(
+			identities: ($arms->identities
+				?? new SearchProviderIdentities(l10n: $output->l10n, logger: $output->logger, claims: $this->scopeCatalog)),
+			scopeCatalog: $this->scopeCatalog
+		);
 		$this->chunkSearch    = new ObjectsChunkSearch(container: $container, output: $output);
 		$this->fileArm        = new ObjectsFileArm(fileHits: $arms?->fileHits, output: $output);
 		$this->window         = new ObjectsSearchWindow();
@@ -680,7 +683,7 @@ class ObjectsProvider implements IFilteringProvider {
 			return false;
 		}
 
-		return $this->identityKeepsSchema(identity: $query->getFilter('provider')?->get(), schemaId: $schemaId);
+		return $this->identityFilter->keepsSchema(identity: $query->getFilter('provider')?->get(), schemaId: $schemaId);
 	}//end explicitSchemaSearched()
 
 	/**
@@ -719,7 +722,7 @@ class ObjectsProvider implements IFilteringProvider {
 	 * @return array<int, int> The schema ids.
 	 */
 	private function searchableIdsFor(ISearchQuery $query, SearchScopes $scopes): array {
-		return $this->narrowedToIdentity(
+		return $this->identityFilter->narrowed(
 			schemaIds: $this->narrowedSearchableIds(scopes: $scopes),
 			identity: $query->getFilter('provider')?->get()
 		);
@@ -849,93 +852,6 @@ class ObjectsProvider implements IFilteringProvider {
 	private function scopesNameTargets(SearchScopes $scopes): bool {
 		return $scopes->apps !== [] || $scopes->registers !== [] || $scopes->schemas !== [];
 	}//end scopesNameTargets()
-
-	/**
-	 * The schema ids narrowed to the pairs of one provider identity.
-	 *
-	 * No `provider` filter keeps the ids as they are, so a search of
-	 * everything is unchanged. An identity id that names no identity narrows
-	 * to nothing: searching an app that claimed nothing is an empty answer,
-	 * never a widening back to everything. Narrowed before the chunk loop,
-	 * like the scopes (D-4 of content-search-index).
-	 *
-	 * @param array<int, int> $schemaIds The searchable schema ids, already narrowed by the scopes.
-	 * @param mixed           $identity  The `provider` filter value, or null for none.
-	 *
-	 * @return array<int, int> The schema ids of the identity's pairs.
-	 *
-	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
-	 */
-	private function narrowedToIdentity(array $schemaIds, mixed $identity): array {
-		if ($this->namesIdentity(identity: $identity) === false || empty($schemaIds) === true) {
-			return $schemaIds;
-		}
-
-		$owned = $this->identitySchemaIds(identity: (string)$identity);
-		return array_values(array_intersect($schemaIds, $owned));
-	}//end narrowedToIdentity()
-
-	/**
-	 * Whether an explicitly filtered schema belongs to the requested identity.
-	 *
-	 * No `provider` filter keeps the schema. A schema reference this provider
-	 * cannot resolve is kept too, so the search path refuses it by name.
-	 *
-	 * @param mixed    $identity The `provider` filter value, or null for none.
-	 * @param int|null $schemaId The resolved schema id, or null when it did not resolve.
-	 *
-	 * @return bool True when the schema is searched.
-	 *
-	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
-	 */
-	private function identityKeepsSchema(mixed $identity, ?int $schemaId): bool {
-		if ($this->namesIdentity(identity: $identity) === false || $schemaId === null) {
-			return true;
-		}
-
-		return in_array($schemaId, $this->identitySchemaIds(identity: (string)$identity), true);
-	}//end identityKeepsSchema()
-
-	/**
-	 * Whether a `provider` filter value asks for one identity.
-	 *
-	 * @param mixed $identity The filter value.
-	 *
-	 * @return bool True when it is a non-empty string.
-	 */
-	private function namesIdentity(mixed $identity): bool {
-		return is_string($identity) === true && trim($identity) !== '';
-	}//end namesIdentity()
-
-	/**
-	 * The searchable schema ids whose pair belongs to an identity.
-	 *
-	 * A pair belongs to the app that claimed it, and an unclaimed pair to the
-	 * OpenRegister identity, so the identities split the searchable schemas
-	 * without overlap.
-	 *
-	 * @param string $identity The identity id.
-	 *
-	 * @return array<int, int> The schema ids; empty when the id names no identity.
-	 *
-	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
-	 */
-	private function identitySchemaIds(string $identity): array {
-		$wanted = $this->identities->byId(id: $identity);
-		if ($wanted === null) {
-			return [];
-		}
-
-		$ids = [];
-		foreach ($this->describeSearchableSchemas() as $row) {
-			$owner = $this->identities->forPair(registerSlug: $row['register'], schemaSlug: $row['slug']);
-			if ($owner->id === $wanted->id) {
-				$ids[] = $row['id'];
-			}
-		}
-
-		return $ids;
-	}//end identitySchemaIds()
 
 	/**
 	 * Resolve the searchable-schema allow-list.
