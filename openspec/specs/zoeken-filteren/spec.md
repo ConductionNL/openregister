@@ -1401,6 +1401,7 @@ A `@self` filter key MUST be able to name a field inside the `retention` or `tml
 #### Scenario: A path into an access column is refused
 - **WHEN** the caller filters with `@self[authorization.read]=x`
 - **THEN** the filter MUST be refused as an unknown metadata field, never evaluated
+- @e2e exclude no screen of its own; asserted by phpunit:Db\MagicSearchHandlerMetadataJsonPathTest::testAPathIntoAnAccessColumnIsStillRefused
 
 ### Requirement: The records table sorts by a column and shows the columns the user picks (REQ-RAT-002)
 
@@ -1711,6 +1712,7 @@ naming both.
 - **GIVEN** no property is named `https` in any language
 - **WHEN** a user searches `https://example.org`
 - **THEN** the term is searched as the words it always was
+- @e2e exclude no screen of its own; asserted by phpunit:Service\Search\SearchFieldTermsTest::testAColonWordThatNamesNoPropertyStaysAWord
 
 ### Requirement: The register is reconciled against its search index on a schedule (REQ-SQF-006)
 
@@ -1828,6 +1830,7 @@ With `_snippet=true`, each result row SHALL carry `@self.snippet` `{source: "pro
 - **GIVEN** an anonymised copy that is not published, or whose verdict is `leaking` or `unverifiable`
 - **WHEN** its chunk matches
 - **THEN** the row carries no snippet
+- @e2e exclude no screen of its own; asserted by phpunit:Service\Search\SnippetSafetyTest::testAnUnpublishedCopyHasNoSnippet
 
 #### Scenario: a write-only property is never quoted
 

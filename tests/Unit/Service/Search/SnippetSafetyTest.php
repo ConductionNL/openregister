@@ -58,6 +58,9 @@ class SnippetSafetyTest extends TestCase {
 		$this->assertNull((new SnippetBuilder())->forContent(search: 'vergunning', source: $this->copy(anonymised: false)));
 	}
 
+	/**
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-an-unpublished-or-unverified-copy-gives-no-snippet
+	 */
 	public function testAnUnpublishedCopyHasNoSnippet(): void {
 		$this->assertNull((new SnippetBuilder())->forContent(search: 'vergunning', source: $this->copy(published: false)));
 		$this->assertNull((new SnippetBuilder())->forContent(search: 'vergunning', source: $this->copy(readable: false)));

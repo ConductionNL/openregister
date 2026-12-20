@@ -79,6 +79,7 @@ final class SearchFieldTermsTest extends TestCase {
 	 * A word with a colon that names no property stays a word.
 	 *
 	 * @return void
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-a-word-with-a-colon-that-names-no-property-stays-a-word
 	 */
 	public function testAColonWordThatNamesNoPropertyStaysAWord(): void {
 		$result = (new SearchFieldTerms())->split(search: 'https://example.org 12:30', properties: $this->properties(), language: 'nl');
