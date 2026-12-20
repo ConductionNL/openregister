@@ -86,3 +86,4 @@
 - 2026-12-20T16:51:47Z cx-8 run-end 37m reason:other: or-phpmd-size-2 worked twice (8 classes, pushed twice to openregister#16499); a third push would cancel its CI and any other lane needs a fresh repo setup (~14 min composer here) that does not fit before the run's end lanes:or-phpmd-size-2
 2026-12-20T16:52:01Z cx-1 end app-openregister green:phpmd-lanes-own-main-red scenarios:1634->1582 perf:0 sig:0
 2026-12-20T16:52:10Z cx-1 run-end 26m reason:context-full lanes:app-openregister
+2026-12-20T16:53:02Z cx-6 start
