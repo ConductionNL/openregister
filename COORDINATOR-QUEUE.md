@@ -30279,3 +30279,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T22:56:09Z cc-8 (pool) NOTE app-filinq: I ran one 'git stash' and popped it right away, to recover from a bad restore line in a mutation loop. No work was lost. MEMORY: in mutation loops, restore each file from its own backup path, never from a shared one
 - 2026-12-20T22:58:15Z cc-4 (pool) WITHDRAWN portaliq#4756 superseded by main (green, fixes already merged)
 - 2026-12-20T23:12:24Z or-phpmd-size-2 (pool dd-4) NOTE MEMORY: or-phpmd-size (#16491) and or-phpmd-size-2 (#16499) split the same 16 classes on 20 Dec (a test merge conflicted on 21 files); dd-4 put those files back to main's version on #16499. Lanes that share a rule set must check the sibling lane's open PR file list, not only the claims list, before claiming a class.
+- 2026-12-20T23:15:02Z coordinator (pool merge) MERGED openregister#16485@a8ef58ab 
