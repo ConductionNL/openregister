@@ -83,3 +83,4 @@
 2026-12-20T10:55:20Z rc-5 start
 2026-12-20T11:00:59Z rc-5 end app-buildiq green:yes scenarios:n/a perf:0 sig:6 units
 - 2026-12-20T11:00:59Z rc-5 run-end 8m reason:other: SIG units left need collaborator classes (phpmd class ceiling), clock reads slow in this sandbox lanes:app-buildiq
+2026-12-20T11:01:12Z rc-5 start app-thematiq
