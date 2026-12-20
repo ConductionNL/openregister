@@ -28,6 +28,7 @@ use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\Http\Client\IResponse;
 use OCP\IRequest;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -265,7 +266,7 @@ class ApiTokenSettingsController extends Controller {
 				return $this->missingToken(probe: $probe);
 			}
 
-			return $this->gitHubTokenValid(probe: $probe, answer: $this->userRequests->gitHubUser(token: $probe->token));
+			return $this->gitHubTokenValid(probe: $probe, response: $this->userRequests->gitHubUser(token: $probe->token));
 		} catch (Throwable $e) {
 			return $this->tokenTestFailed(probe: $probe, e: $e);
 		}//end try
@@ -293,12 +294,12 @@ class ApiTokenSettingsController extends Controller {
 	 * Answer a GitHub token GitHub accepted, reporting it when it is the saved one.
 	 *
 	 * @param ApiTokenProbe $probe The probe.
-	 * @param array{user: mixed, scopes: string} $answer GitHub's decoded answer and the token's scopes.
+	 * @param IResponse $response GitHub's answer.
 	 *
 	 * @return JSONResponse The account and scopes the token carries.
 	 */
-	private function gitHubTokenValid(ApiTokenProbe $probe, array $answer): JSONResponse {
-		$data = $answer['user'];
+	private function gitHubTokenValid(ApiTokenProbe $probe, mixed $response): JSONResponse {
+		$data = json_decode($response->getBody(), true);
 		$this->reportSavedTokenValid(probe: $probe, detail: ($data['login'] ?? 'an unknown account') . '.');
 
 		return new JSONResponse(
@@ -306,7 +307,7 @@ class ApiTokenSettingsController extends Controller {
 				'success' => true,
 				'message' => 'GitHub token is valid',
 				'username' => $data['login'] ?? 'Unknown',
-				'scopes' => $answer['scopes'],
+				'scopes' => $response->getHeader('X-OAuth-Scopes'),
 			]
 		);
 	}//end gitHubTokenValid()
@@ -330,7 +331,7 @@ class ApiTokenSettingsController extends Controller {
 			}
 
 			$probe = $this->onGitLabBaseUrl(probe: $probe);
-			return $this->gitLabTokenValid(probe: $probe, data: $this->userRequests->gitLabUser(probe: $probe));
+			return $this->gitLabTokenValid(probe: $probe, response: $this->userRequests->gitLabUser(probe: $probe));
 		} catch (Throwable $e) {
 			return $this->tokenTestFailed(probe: $probe, e: $e);
 		}//end try
@@ -382,11 +383,12 @@ class ApiTokenSettingsController extends Controller {
 	 * Answer a GitLab token GitLab accepted, reporting it when it is the saved one.
 	 *
 	 * @param ApiTokenProbe $probe The probe, aimed at the base URL called.
-	 * @param mixed $data GitLab's decoded answer.
+	 * @param IResponse $response GitLab's answer.
 	 *
 	 * @return JSONResponse The account and instance the token works on.
 	 */
-	private function gitLabTokenValid(ApiTokenProbe $probe, mixed $data): JSONResponse {
+	private function gitLabTokenValid(ApiTokenProbe $probe, mixed $response): JSONResponse {
+		$data = json_decode($response->getBody(), true);
 		$detail = ($data['username'] ?? 'an unknown account') . ' on ' . $probe->apiUrl . '.';
 		$this->reportSavedTokenValid(probe: $probe, detail: $detail);
 

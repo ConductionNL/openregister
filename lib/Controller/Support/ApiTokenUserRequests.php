@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use OCP\Http\Client\IClientService;
+use OCP\Http\Client\IResponse;
 
 /**
  * The "who am I" requests the API token tests send to GitHub and GitLab.
@@ -46,12 +47,12 @@ final class ApiTokenUserRequests {
 	 *
 	 * @param mixed $token The token to test.
 	 *
-	 * @return array{user: mixed, scopes: string} GitHub's decoded answer and the scopes the token carries.
+	 * @return IResponse The GitHub answer.
 	 *
 	 * @spec openspec/specs/production-observability/spec.md
 	 */
-	public function gitHubUser(mixed $token): array {
-		$response = $this->clientService->newClient()->get(
+	public function gitHubUser(mixed $token): IResponse {
+		return $this->clientService->newClient()->get(
 			'https://api.github.com/user',
 			[
 				'headers' => [
@@ -61,8 +62,6 @@ final class ApiTokenUserRequests {
 				],
 			]
 		);
-
-		return ['user' => json_decode($response->getBody(), true), 'scopes' => $response->getHeader('X-OAuth-Scopes')];
 	}//end gitHubUser()
 
 	/**
@@ -70,16 +69,14 @@ final class ApiTokenUserRequests {
 	 *
 	 * @param ApiTokenProbe $probe The probe, aimed at the base URL to call.
 	 *
-	 * @return mixed GitLab's decoded answer.
+	 * @return IResponse The GitLab answer.
 	 *
 	 * @spec openspec/specs/production-observability/spec.md
 	 */
-	public function gitLabUser(ApiTokenProbe $probe): mixed {
-		$response = $this->clientService->newClient()->get(
+	public function gitLabUser(ApiTokenProbe $probe): IResponse {
+		return $this->clientService->newClient()->get(
 			$probe->apiUrl . '/user',
 			['headers' => ['PRIVATE-TOKEN' => $probe->token]]
 		);
-
-		return json_decode($response->getBody(), true);
 	}//end gitLabUser()
 }//end class
