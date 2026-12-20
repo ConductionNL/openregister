@@ -303,7 +303,7 @@ class OwnedWebhookView {
 	 *
 	 * @return null Always.
 	 */
-	private function refuse(Webhook $webhook, string $reason): mixed {
+	private function refuse(Webhook $webhook, string $reason): null {
 		$this->logger->info(message: '[OwnedWebhookView] Not delivered: ' . $reason, context: ['webhook_id' => $webhook->getId()]);
 
 		return null;

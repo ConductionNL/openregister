@@ -245,7 +245,7 @@ class BackfillObjectSlugsCommand extends Command {
 			$dryRunNote = ' (dry run — nothing written)';
 		}
 
-		$counts = array_map(static fn (string $key): mixed => $summary[$key], self::SUMMARY_COUNTS);
+		$counts = array_map(static fn (string $key): int => (int)$summary[$key], self::SUMMARY_COUNTS);
 
 		return vsprintf(
 			'<info>scanned=%d assigned=%d collisions=%d unchanged=%d duplicates=%d skipped=%d%s</info>',
