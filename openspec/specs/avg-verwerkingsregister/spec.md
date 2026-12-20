@@ -722,16 +722,19 @@ log and audit entries but MUST NOT accept new attribution.
 - **GIVEN** an activity being saved with `rechtsgrond: "because-we-want-to"`
 - **WHEN** the save is processed
 - **THEN** the response MUST be HTTP 422 with a structured error naming `rechtsgrond` and listing the six permitted grounds
+- @e2e exclude a register save refusal with no screen of its own (the field is stored as legalBasis); asserted by phpunit:Db\VerwerkingsactiviteitMapperMigratedTest::testALegalBasisOutsideArticleSixIsRefusedListingTheSixGrounds and Controller\VerwerkingsactiviteitenControllerA24GoldenTest::testAnInvalidArgumentIsRefusedWith422AndOtherFailuresPropagate (a refusal is a 422 carrying its message)
 
 #### Scenario: Special-category processing requires an Art. 9 basis
 - **GIVEN** an activity being saved with `specialCategories: true` and an empty `specialCategoriesBasis`
 - **WHEN** the save is processed
 - **THEN** the save MUST be rejected with HTTP 422 naming the missing Art. 9 basis
+- @e2e exclude a register save refusal with no screen of its own; asserted by phpunit:Db\VerwerkingsactiviteitMapperMigratedTest::testBasisDocumentsAreRequiredAndStored and Controller\VerwerkingsactiviteitenControllerA24GoldenTest::testAnInvalidArgumentIsRefusedWith422AndOtherFailuresPropagate (a refusal is a 422 carrying its message)
 
 #### Scenario: Legitimate interest requires an assessment
 - **GIVEN** an activity being saved with `rechtsgrond: legitimate-interest` and no `legitimateInterestAssessment`
 - **WHEN** the save is processed
 - **THEN** the save MUST be rejected with HTTP 422
+- @e2e exclude a register save refusal with no screen of its own; asserted by phpunit:Db\VerwerkingsactiviteitMapperMigratedTest::testBasisDocumentsAreRequiredAndStored and Controller\VerwerkingsactiviteitenControllerA24GoldenTest::testAnInvalidArgumentIsRefusedWith422AndOtherFailuresPropagate (a refusal is a 422 carrying its message)
 
 #### Scenario: Mutating an active activity leaves a retrievable version trail
 - **GIVEN** an `active` activity with `bewaartermijn: P5Y`
