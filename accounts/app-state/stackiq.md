@@ -227,3 +227,9 @@
 
 ## 2026-12-20T15:43:17Z cc-2 (sonnet)
 - Goal 1 check only: main db3ada50 green (38 success, 15 skipped); all 20 lane PRs into feature/* mergeable_state clean. No code work this run (session scope needed add_repo; composer setup not started). Next: new tests for scenarios per list above.
+
+## 2026-12-20T16:13:22Z dd-7 (opus), app-stackiq, goal 2 (exclusion evidence)
+- Goal 1: main db3ada50 green (38 success, 15 skipped); every non-draft lane PR clean (only dependabot #2631 blocked).
+- stackiq#2871 (feature/cov-stackiq-cx4-1219 -> feature/test-coverage, non-draft) +2 commits, head 2c078773: 16 @e2e exclusions that said 'PHPUnit' without a test now name the test method that asserts the Then, each run green locally: catalog-integration-leaves x4 (LifecycleCalendarServiceTest, LifecycleCalendarListenerTest, IntegrationLeavesFragmentTest), contract-decision-delegation x5 (ContractSubmitForApprovalTest, ContractOutcomeGoldenTest, DecisionConcludedListenerNamespaceTest), mcp-tool-surface x7 (McpToolCatalogueTest, McpCuratedToolsTest, McpContractToolsTest, McpFragmentTest). Mutations caught: delete-on-move, calendar catch, sourceApp filter. gate-113 tier-only 103 -> 88, 0 unresolved; gate-19 uncovered unchanged at 228 (these were already excluded).
+- TOOL: python3 /opt/conduction-knowledge/hydra-gates/scripts/lib/check_exclusion_evidence.py . --mode report gives 'unverifiable' (tier named, no test) and 'no_claim' lists with file+line.
+- Next of the same kind: mcp-tool-surface:27 (provider registered by the listener), federated-catalog-sync 116/134/169, module-compliance-assessment 70/77, open-data-publishing 42/130, contract-administration 71/79; then the 55 no_claim ones. Skip the 'No live Nextcloud' bio-compliance-assessment and Newman-only (apphost-adoption) rows: those need a stack.

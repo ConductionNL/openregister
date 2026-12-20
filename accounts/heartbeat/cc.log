@@ -1934,3 +1934,5 @@
 2026-12-20T16:10:04Z cc-6 start
 2026-12-20T16:27:13Z cc-6 end app-hermiq green:yes scenarios:n/a perf:0 sig:2 units
 - 2026-12-20T16:27:13Z cc-6 run-end 30m reason:other: composer install took 14 min, context budget kept small; 1 lane lanes:app-hermiq
+2026-12-20T16:16:47Z cc-7 start
+2026-12-20T16:24:10Z cc-8 start
