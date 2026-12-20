@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service\Rules;
 
 use OCA\OpenRegister\BulkAction\ApplyRuleActionInterface;
 use OCA\OpenRegister\Service\BulkJob\BulkJobActionCall;
+use OCA\OpenRegister\Service\BulkJob\BulkJobRequest;
 
 /**
  * One replay asked for: the rule, the selection it runs over, who asks
@@ -64,4 +65,20 @@ final readonly class RuleReplayRun {
 			parameters: ['schema' => (string)($schema->getSlug() ?? (string)$schema->getId()), 'ruleId' => $this->rule->getId()]
 		);
 	}//end actionCall()
+
+	/**
+	 * The request that creates this replay's background job in its previewed state.
+	 *
+	 * @return BulkJobRequest The calculation, the selection, who asks and why.
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 */
+	public function bulkJobRequest(): BulkJobRequest {
+		return new BulkJobRequest(
+			call: $this->actionCall(),
+			selection: $this->selection->forBulkJob(),
+			actorUid: $this->actorUid,
+			justification: $this->justification
+		);
+	}//end bulkJobRequest()
 }//end class
