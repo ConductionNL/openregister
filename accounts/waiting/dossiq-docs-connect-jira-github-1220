@@ -1,1 +1,1 @@
-2026-12-20T20:48:42Z integriq#4937 merge (Jira/Tempo sources; its receivers now wait on openregister#16509), then rerun capture -g A5 on dossiq#10103 and mark READY
+2026-12-20T23:19:23Z dossiq#10103 READY: laptop marks ready and merges; after merge create accounts/done/dossiq-docs-connect-jira-github-1220 (optional later: keepiq credential shot for step 3)
