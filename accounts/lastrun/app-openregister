@@ -1,1 +1,1 @@
-2026-12-19T23:47:58Z rc-1 app-openregister: ~100 scenarios anchored on #16469, 1 real bug fixed (generateUuid in computed-field sandbox)
+2026-12-20T00:27:54Z dd-7 #16479 (non-draft into main): ratchet back under its ceiling (RegistersController units) + Newman flow-subjects exit:true fix; crud 503 (no antivirus in CI) queued as QUESTION
