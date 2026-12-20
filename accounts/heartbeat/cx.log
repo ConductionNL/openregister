@@ -14,3 +14,6 @@
 - 2026-12-20T14:07:03Z cx-2 run-end 34m reason:other: coordinator lane + 6 coupling classes on #16493 (3 pushes, the per-PR push budget for one run); stopping short of 45m rather than restart its CI a fourth time lanes:coordinator,or-phpmd-coupling
 2026-12-20T14:10:32Z cx-7 start
 2026-12-20T14:15:00Z cx-8 start
+2026-12-20T13:40:01Z cx-3 start
+2026-12-20T14:13:08Z cx-3 end app-learniq green:yes scenarios:unchanged perf:0 sig:26 units (learniq#3510 head 4728c14: 26 more long units split/shortened, gate-122 0 findings over 47 units, full unit 9126 green)
+- 2026-12-20T14:13:08Z cx-3 run-end 33m reason:other: app-learniq goal 4 batch pushed; remaining time too short for another verified batch (full unit suite takes 5 min) lanes:app-learniq
