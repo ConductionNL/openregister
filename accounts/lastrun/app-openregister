@@ -1,1 +1,1 @@
-2026-12-20T10:15:24Z dd-6 goal-2: #16469 +160 scenarios linked (counter 2428->2268, 10 new tests), #16485 integrity audit rows carry deleter name/session/request
+2026-12-20T10:49:09Z cx-1 goal-2: #16469 +58 scenarios linked (counter 2964->2906), 11 new tests, head dd4ea4560
