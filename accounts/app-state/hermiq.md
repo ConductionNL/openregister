@@ -125,3 +125,4 @@
 - Goal 1: main f0566d4c: Container image/Release green, ci.yml still queued; #2485 blocked (stacked on #2482? check), #2483 clean.
 - Goal 2: #2480 +1 commit: ScheduleServiceTest::testReplayRunIsAlwaysARecordedDryRun (engine call dryRun flag + audit dryRun, both mutations killed; note a first version only asserted the audit flag and mutation at the engine call survived). check_e2e_coverage 383 -> 382.
 - Remaining 382 are UI/Playwright plans or live in OpenRegister (agent-object-leaf 23, agent-management-ui 16, flow-authoring 15, ...). Not PHPUnit-markable without new tests; agent-credentials 4, ai-oversight 5 are OR-side/UI. Goals 3-4 not started (perf: companion window [L]).
+- 2026-12-20T00:13:53Z cx-7: hermiq#2485 MERGED to main (00:13Z), carrying #2482's agent-version fix with it; skill-version finding closed.
