@@ -960,6 +960,8 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/MagicFlaggedEncryption[.]php$'
         - type: directory
+          value: 'lib/Db/MagicMapper/MagicFoldedTrigramIndex[.]php$'
+        - type: directory
           value: 'lib/Db/MagicMapper/MagicFolderLookupInterface[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/MagicIdentifierFind[.]php$'
@@ -2267,6 +2269,8 @@ deptrac:
           value: 'lib/Service/Object/ObjectWrites[.]php$'
         - type: directory
           value: 'lib/Service/Object/OrphanDeletionGuard[.]php$'
+        - type: directory
+          value: 'lib/Service/Object/OrphanSharedDataCheck[.]php$'
         - type: directory
           value: 'lib/Service/Object/OwnFolderFiles[.]php$'
         - type: directory
