@@ -29,6 +29,7 @@ namespace OCA\OpenRegister\Controller;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Controller\Support\RecordImportControllerServices;
+use OCA\OpenRegister\Controller\Support\RecordImportDecisions;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Import\RecordImport\ConfirmedMapping;
@@ -54,6 +55,13 @@ use OCP\IRequest;
 class RecordImportController extends Controller {
 
 	/**
+	 * The user's decisions on the import, read from the request.
+	 *
+	 * @var RecordImportDecisions
+	 */
+	private readonly RecordImportDecisions $choices;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param string                         $appName  The app id.
@@ -68,6 +76,7 @@ class RecordImportController extends Controller {
 		private readonly RecordImportControllerServices $services,
 	) {
 		parent::__construct(appName: $appName, request: $request);
+		$this->choices = new RecordImportDecisions(request: $request);
 	}//end __construct()
 
 	/**
@@ -253,7 +262,7 @@ class RecordImportController extends Controller {
 			return $input;
 		}
 
-		$input['decisions'] = $this->decisions();
+		$input['decisions'] = $this->choices->decisions();
 		if ($input['decisions'] === null) {
 			return self::error(message: '"decisions" must be an object of column => property (or null to ignore).', status: Http::STATUS_BAD_REQUEST);
 		}
@@ -297,7 +306,7 @@ class RecordImportController extends Controller {
 				columns: $columns,
 				properties: self::propertyNames(schema: $input['target']['schema']),
 				decisions: $input['decisions'],
-				identifier: $this->identifier()
+				identifier: $this->choices->identifier()
 			);
 		} catch (UnconfirmedMappingException $undecided) {
 			return self::unconfirmed(undecided: $undecided);
@@ -407,58 +416,6 @@ class RecordImportController extends Controller {
 			&& is_string($file['tmp_name'] ?? null) === true
 			&& $file['tmp_name'] !== '';
 	}//end isUsableUpload()
-
-	/**
-	 * The user's column decisions, or null when they are not a column => property|null object.
-	 *
-	 * @return array<string, string|null>|null
-	 */
-	private function decisions(): ?array {
-		$raw = $this->request->getParam(key: 'decisions', default: []);
-		if (is_string($raw) === true) {
-			$raw = json_decode($raw, true);
-		}
-
-		if (is_array($raw) === false) {
-			return null;
-		}
-
-		return self::columnDecisions(raw: $raw);
-	}//end decisions()
-
-	/**
-	 * The decoded decisions keyed by column, or null when a property is neither a string nor null.
-	 *
-	 * @param array $raw The decoded decisions.
-	 *
-	 * @return array<string, string|null>|null
-	 */
-	private static function columnDecisions(array $raw): ?array {
-		$decisions = [];
-		foreach ($raw as $column => $property) {
-			if ($property !== null && is_string($property) === false) {
-				return null;
-			}
-
-			$decisions[(string)$column] = $property;
-		}
-
-		return $decisions;
-	}//end columnDecisions()
-
-	/**
-	 * The nominated identifying property; null (create only) when none or an empty one is sent.
-	 *
-	 * @return string|null
-	 */
-	private function identifier(): ?string {
-		$identifier = $this->request->getParam(key: 'identifier');
-		if (is_string($identifier) === false || trim($identifier) === '') {
-			return null;
-		}
-
-		return trim($identifier);
-	}//end identifier()
 
 	/**
 	 * The progress key of this import, or null when the request asked for no (valid) progress token.
