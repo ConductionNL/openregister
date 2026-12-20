@@ -138,6 +138,31 @@ describe('DashboardIndex live subscription golden', () => {
 		})
 	}
 
+	it('cancels a pending refetch and releases the old scope before following a new one', async () => {
+		jest.useFakeTimers()
+		stores({ reply: 'h1' })
+		const ctx = view({
+			liveCollectionType: '1-2',
+			liveHandle: 'h0',
+			liveType: '3-4',
+		})
+		ctx.refetchLiveWidgets = jest.fn()
+		ctx.scheduleLiveRefetch()
+		expect(ctx.liveRefetchTimer).not.toBeNull()
+
+		await ctx.syncLiveSubscription()
+
+		expect(ctx.liveRefetchTimer).toBeNull()
+		expect(mockLog.map((entry) => entry[0])).toEqual([
+			'unsubscribe',
+			'registerObjectType',
+			'subscribe',
+		])
+		jest.advanceTimersByTime(1000)
+		expect(ctx.refetchLiveWidgets).not.toHaveBeenCalled()
+		jest.useRealTimers()
+	})
+
 	it('drops a subscription released while it was awaited', async () => {
 		stores({ reply: 'late' })
 		const ctx = view({ liveCollectionType: '1-2' })

@@ -793,10 +793,12 @@ payloads as data.
 #### Scenario: Subscription follows the sidebar scope
 - **WHEN** the user switches the sidebar filter to a different register/schema, clears it, or leaves the dashboard
 - **THEN** the previous subscription is released (and any pending debounced refetch cancelled) before a new one is established for the new scope, and no subscription is held while the dashboard is unscoped
+- @e2e exclude {a component contract below the screen; asserted by jest:src/views/dashboard/DashboardIndex.live.golden.spec.js 'cancels a pending refetch and releases the old scope before following a new one' (the old handle is unsubscribed and the debounced refetch cancelled before the new scope is subscribed) and 'subscribes: unscoped' (no subscription is held once the scope is cleared)}
 
 #### Scenario: Unscoped dashboard keeps one-shot behaviour
 - **WHEN** the dashboard shows the default "all registers" view (no register+schema selected)
 - **THEN** no live subscription is held and the widgets refresh only via mount fetches or the manual refresh action
+- @e2e exclude {a component contract below the screen; asserted by jest:src/views/dashboard/DashboardIndex.live.golden.spec.js 'subscribes: unscoped' (without a register+schema scope the held handle is released and nothing is subscribed)}
 
 
 ### Requirement: A collection hint without reader groups MUST reach the users who can be connected

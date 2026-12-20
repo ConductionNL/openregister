@@ -71,3 +71,4 @@ NOT use the configured base. Bundle signature checks SHALL apply unchanged.
 - **GIVEN** a configured API base and a broker credential
 - **WHEN** the store searches with that credential
 - **THEN** the broker carries the search and the configured base is not called
+- @e2e exclude covered by tests/Unit/Service/Config/FederatedConfigDiscoveryOutcomeTest.php::testABrokeredSearchIgnoresTheConfiguredApiBase (phpunit; with a configured base the brokered search goes through the broker to /search/repositories and the anonymous client is not called)
