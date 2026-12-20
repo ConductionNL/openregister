@@ -1,1 +1,1 @@
-2026-12-20T01:45:35Z rc-2 app-launchpad +35 seed-fact tests on feature/test-coverage cb6ee58 (all mutation-checked); main CI not read to the end
+2026-12-20T03:34:24Z rn-8 app-launchpad #4521 newman 429 fix + map geoProperty + per-instance allowlist; cov 206->201
