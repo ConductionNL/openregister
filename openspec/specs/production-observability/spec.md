@@ -305,6 +305,7 @@ The system MUST satisfy BIO (Baseline Informatiebeveiliging Overheid) audit logg
 - **GIVEN** a compliance officer needs to review all operations on register "zaken" for the past quarter
 - **WHEN** the officer requests an export via `LogService.exportLogs()` with date and register filters
 - **THEN** the system MUST return a complete export in CSV, JSON, or XML format containing all required BIO2 fields
+- @e2e exclude covered by tests/Unit/Service/LogServiceAccessGoldenTest.php::testExportLogsQueriesWithFiltersAndSearch (phpunit; exportLogs reads every matching row, unbounded and newest first, under the given filters), tests/Unit/Service/LogServiceAccessGoldenTest.php::testExportRowsRendersEveryFormatExactly (phpunit; csv, json, xml and txt) and tests/Unit/Service/LogServiceAccessGoldenTest.php::testExportMasksChangesOfAnUnreadableSchema (phpunit; the exported row carries id, uuid, action, object, register, schema, user, userName, created, size, hash, previousHash, changes)
 
 #### Scenario: Audit log retention policy
 @e2e exclude a background job (MetricsService.cleanOldMetrics leaves audit trail rows untouched) with no screen of its own; asserted by PHPUnit
