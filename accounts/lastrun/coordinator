@@ -1,1 +1,1 @@
-2026-12-20T01:45:12Z dd-5 coordinator: nc-vue development PRs were never merged (pool-merge scanned base main only) -> fixed ready() + MERGE PLEASE 6 PRs; #3618 port-to-development decided; 3 NOTE decisions (stackiq store, integriq dedupe, launchpad drifts); health unchanged
+2026-12-20T02:42:57Z rc-8 coordinator: decided hermiq wide-DI question (split services) and stackiq refused-push handling; health unchanged
