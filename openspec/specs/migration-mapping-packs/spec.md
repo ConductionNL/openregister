@@ -86,6 +86,7 @@ The system SHALL expose `/api/migration-packs` REST routes: `index`/`show`/`expo
 - **GIVEN** an authenticated non-admin user
 - **WHEN** they call `GET /api/migration-packs` and `GET /api/migration-packs/{id}/export`
 - **THEN** the list returns HTTP 200 and the export downloads the pack definition as JSON
+- @e2e exclude covered by tests/Unit/Controller/MigrationPacksControllerTest.php::testIndexSucceedsForAnyAuthenticatedUser and tests/Unit/Controller/MigrationPacksControllerTest.php::testExportDownloadsThePackDefinitionUnderItsSlug (phpunit)
 
 #### Scenario: Pack JSON export/import round-trips between instances
 - **GIVEN** a pack exported as `<packSlug>.json`
@@ -315,6 +316,7 @@ they are dropped.
 - **GIVEN** a signed-in non-admin and a stored pack
 - **WHEN** they call `PUT /api/migration-packs/{id}` for it directly
 - **THEN** the server answers 403 and the pack is unchanged
+- @e2e exclude covered by tests/Unit/Controller/MigrationPacksControllerTest.php::testANonAdministratorChangesNoPackOnAnyWriteRoute (phpunit)
 
 ### Requirement: Create and update MUST accept a definition envelope and keep the route id
 
@@ -349,6 +351,7 @@ every save.
 - **GIVEN** an administrator
 - **WHEN** they send `POST /api/migration-packs` with the pack document itself as the body
 - **THEN** the pack is created with HTTP 201, as before this change
+- @e2e exclude covered by tests/Unit/Controller/MigrationPacksControllerTest.php::testCreateRawBodyDropsRouterKeysAndKeepsTheSlug (phpunit)
 
 #### Scenario: A definition the validator refuses is answered with its findings
 
@@ -371,6 +374,7 @@ every save.
 - **THEN** the server answers 409 with `error` `pack-changed`
 - **AND** the pack is unchanged
 - **AND** the same update naming the pack's current `updatedAt` is answered 200
+- @e2e exclude covered by tests/Unit/Controller/MigrationPacksControllerTest.php::testUpdateBasedOnAnOutdatedReadAnswersPackChanged and tests/Unit/Controller/MigrationPacksControllerTest.php::testUpdatePassesTheReadUpdateTimeToTheService (phpunit)
 
 ### Requirement: The slug of a built-in pack MUST NOT change
 
@@ -485,6 +489,7 @@ token.
 - **GIVEN** an administrator signed in to Nextcloud in a browser, and a stored pack
 - **WHEN** the browser sends `DELETE /apps/openregister/api/migration-packs/{id}` with the session cookie but without the request token
 - **THEN** Nextcloud refuses the request and the pack is not deleted
+- @e2e exclude covered by tests/Unit/Controller/MigrationPacksControllerTest.php::testWriteMethodsRequireCsrfAndAdmin (phpunit)
 
 #### Scenario: The editor's own writes pass
 
