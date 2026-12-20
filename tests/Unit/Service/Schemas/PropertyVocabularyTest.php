@@ -81,6 +81,42 @@ class PropertyVocabularyTest extends TestCase {
 	}
 
 	/**
+	 * Every type the validator accepts is in the published vocabulary.
+	 *
+	 * The scenario's own direction: from the validator to the list. Probes the
+	 * JSON Schema primitives, the common format-like names and every row the
+	 * vocabulary publishes; each one the validator accepts must be listed.
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md#scenario-the-published-list-cannot-drift-from-the-validator
+	 *
+	 * @return void
+	 */
+	public function testEveryTypeTheValidatorAcceptsIsPublished(): void {
+		$probes = array_merge(
+			['string', 'number', 'integer', 'boolean', 'array', 'object', 'null', 'file', 'date', 'datetime', 'date-time', 'time', 'email', 'uri', 'url', 'uuid', 'text', 'json', 'money', 'enum', 'relation', 'image', 'geo', 'point', 'duration', 'color', 'phone'],
+			$this->vocabulary->typeNames()
+		);
+		$published = $this->vocabulary->typeNames();
+		$accepted  = [];
+
+		foreach (array_unique($probes) as $type) {
+			try {
+				$ok = $this->validator->validateProperty(property: ['type' => $type], path: '/probe');
+			} catch (PropertyVocabularyException) {
+				continue;
+			}
+
+			if ($ok === true) {
+				$accepted[] = $type;
+				$this->assertContains($type, $published, "the validator accepts '{$type}' but the vocabulary does not publish it");
+				$this->assertTrue($this->vocabulary->hasType($type));
+			}
+		}
+
+		$this->assertContains('string', $accepted, 'the probe reached the validator');
+	}
+
+	/**
 	 * A type the vocabulary does not publish is refused by the validator.
 	 *
 	 * The other direction of the same claim. Together with the test above it

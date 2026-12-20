@@ -433,6 +433,7 @@ supported.
 - **GIVEN** a type accepted by the validator
 - **WHEN** the vocabulary is read
 - **THEN** that type is present
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Schemas\PropertyVocabularyTest::testEveryTypeTheValidatorAcceptsIsPublished
 
 ### Requirement: A declared property is validated against the vocabulary (REQ-PVP-002)
 
