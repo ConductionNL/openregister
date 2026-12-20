@@ -1,1 +1,1 @@
-2026-12-20T07:18:43Z cx-5 app-integriq: #4932 gate-58 fix (green); #4918 ab31f0ac9 gate-19 467->442; #4918 conflict resolved
+2026-12-20T08:00:31Z dd-4 app-integriq: #4918 gate-19 442->431 (11, 7 new tests); #4923 +4 units split

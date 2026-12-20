@@ -1,1 +1,1 @@
-2026-12-20T07:21:11Z dd-7 green:pending-central-pin scenarios:2108->2020; #16480 unconflicted
+2026-12-20T07:57:04Z dd-3 app-openregister #16469 head 17a366562 gate uncovered 2020->1926 (94), 40 commits, 12 new tests
