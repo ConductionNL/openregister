@@ -395,6 +395,7 @@ key, and that is not a local change.
 - **GIVEN** an instance where two properties of one shipped schema were edited locally
 - **WHEN** the divergence report is read
 - **THEN** both properties are listed as changed locally, naming who changed them and when
+- @e2e exclude a report payload; no screen renders the divergence report (src/ has none); asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\ShippedBaseline\ShippedDivergenceReportTest::testTwoLocallyEditedPropertiesAreListed and phpunit:OCA\OpenRegister\Tests\Unit\Service\ShippedBaseline\ShippedDivergenceReportTest::testLocallyEditedPropertiesNameWhoAndWhen
 
 #### Scenario: an untouched instance reports nothing
 

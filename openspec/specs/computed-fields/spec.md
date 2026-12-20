@@ -86,6 +86,7 @@ Computed fields configured with `evaluateOn: read` MUST be evaluated by Computed
 - **WHEN** an object is fetched via the API
 - **THEN** RenderObject MUST invoke `ComputedFieldHandler.evaluateComputedFields(data, schema, 'read')` during rendering
 - **AND** the API response MUST include the freshly computed value
+- @e2e exclude render-path contract, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Object\RenderObjectReadTimeStepsTest::testComputedFieldsAreEvaluatedOnReadAndWrittenToTheEntity and phpunit:OCA\OpenRegister\Tests\Unit\Service\Object\SaveObject\ComputedFieldPassScenarioTest::testComputeValueAtReadTime
 
 #### Scenario: Read-time computed field is NOT stored in the database
 @e2e exclude asserts the persisted row; the object view always shows the rendered value
@@ -584,6 +585,7 @@ When a schema declares an `x-openregister-calculations` configuration block, the
 - **THEN** `CalculationOnSaveListener::handle()` MUST invoke `process()` with the new object
 - **AND** the evaluated value MUST be written into the object data under key `total`
 - **AND** the materialised value MUST be present in the persisted object
+- @e2e exclude save-path listener, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Listener\CalculationOnSaveGoldenTest::testCreateOutcomes
 
 #### Scenario: Re-materialise on update
 - **GIVEN** an existing object with a materialised calculation `total`
@@ -1275,6 +1277,7 @@ computed and then silently dropped at save.
   `number`, matching the calculation's declared `type`)
 - **WHEN** the schema is saved
 - **THEN** validation MUST succeed and the calculated value MUST be persisted on save
+- @e2e exclude schema-save validation, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Calculation\CalculationValidationScenarioTest::testAMaterialisedCalculationNeedsAPropertyOfItsName and phpunit:OCA\OpenRegister\Tests\Unit\Listener\CalculationOnSaveGoldenTest::testCreateOutcomes
 
 #### Scenario: A previously-silently-dropped calculation output is now caught at save time
 @e2e exclude the property form cannot produce a calculation without a property; only schema JSON can
