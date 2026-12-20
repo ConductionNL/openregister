@@ -474,12 +474,14 @@ The system MUST support searching across ALL registers and schemas when no regis
 - **WHEN** the user searches with `?_ids=abc-123` without register/schema context
 - **THEN** `MagicMapper` MUST call `findMultipleAcrossAllMagicTables()` to locate the object
 - **AND** return it via `getGlobalSearchResult()`
+- @e2e exclude cross-table lookup with no screen of its own; asserted by phpunit:Db\MagicMapper\MagicMapperSearchIdsTest::testQueryIdsWithoutATableAreAnsweredByTheTable
 
 #### Scenario: Global relations search
 - **GIVEN** objects across multiple schemas reference UUID `ref-456` in their `_relations` field
 - **WHEN** the user searches with `?_relations_contains=ref-456` without register/schema
 - **THEN** `findByRelationAcrossAllMagicTables()` MUST search all magic tables using JSONB containment (`@>`)
 - **AND** return all objects that reference the given UUID
+- @e2e exclude cross-table lookup with no screen of its own; asserted by phpunit:Db\MagicMapper\MagicMapperSearchIdsTest::testARelationSearchWithoutATableIsAnsweredByTheTable
 
 ### Requirement: View-based search composition
 The system MUST support composing searches from saved view definitions. Views define pre-configured filters for registers, schemas, and search terms. Multiple views MUST be combinable with additive filter logic.
