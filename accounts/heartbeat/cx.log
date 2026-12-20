@@ -38,3 +38,4 @@
 - 2026-12-20T14:55:18Z cx-1 run-end 29m reason:other: two lanes worked (or-phpmd-static batch pushed to #16494, tasks-order-by-due root cause fixed in draft #16495); the sandbox clock reads slow vs. work done, launchpad side needs its repo attached and a fresh run lanes:or-phpmd-static,tasks-order-by-due-1220
 2026-12-20T15:01:45Z cx-8 end perf-openregister items 1/1 PR 16496
 - 2026-12-20T15:01:45Z cx-8 run-end 46m reason:other: ran past 45m (PHPUnit suite took ~20m); or-phpmd-coupling lost to rn-7, perf-openregister done lanes:perf-openregister
+2026-12-20T15:10:14Z cx-7 start
