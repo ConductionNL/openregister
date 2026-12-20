@@ -1491,6 +1491,7 @@ SHALL name its value mode in its own metadata.
 - **GIVEN** a profile naming six fields in an order, and a saved view showing three different ones
 - **WHEN** the profile is exported
 - **THEN** the file holds the six fields in the profile's order
+- @e2e exclude no screen of its own; asserted by phpunit:Service\Export\ExportProfileWriterTest::testTheMonthlyAanleveringHasTheProfilesShapeNotTheSchemas
 
 #### Scenario: one file, one value mode, stated
 
