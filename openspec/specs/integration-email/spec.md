@@ -18,6 +18,7 @@ The system SHALL ship `EmailProvider` registered as DI-tagged `IntegrationProvid
 - **GIVEN** NC Mail app installed
 - **WHEN** `IntegrationRegistry::getEnabled()` is called
 - **THEN** the result MUST include provider with `id='email'`, `group='comms'`, `storageStrategy='link-table'`
+- @e2e exclude integration provider behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Integration\Providers\EmailProviderTest::testIsEnabledReturnsTrueWhenMailAvailable and phpunit:Service\Integration\Providers\EmailProviderTest::testGetIdReturnsEmail and phpunit:Service\Integration\Providers\EmailProviderTest::testGetGroupReturnsComms and phpunit:Service\Integration\Providers\EmailProviderTest::testGetStorageStrategyReturnsLinkTable and phpunit:Service\Integration\IntegrationRegistryTest::testGetEnabledFiltersDisabledProviders
 
 #### Scenario: Provider hidden when Mail is missing
 
@@ -26,6 +27,7 @@ The system SHALL ship `EmailProvider` registered as DI-tagged `IntegrationProvid
 - **THEN** the result MUST NOT include the email provider
 
 ---
+- @e2e exclude integration provider behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Integration\Providers\EmailProviderTest::testIsEnabledReturnsFalseWhenMailUnavailable and phpunit:Service\Integration\IntegrationRegistryTest::testGetEnabledFiltersDisabledProviders
 
 ### Requirement: Sidebar Tab — List and Link
 
@@ -46,6 +48,7 @@ The tab SHALL list linked emails by date descending and SHALL provide a "Link ex
 - **AND** the Mail message MUST NOT be touched
 
 ---
+- @e2e exclude integration provider behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Integration\Providers\EmailProviderTest::testDeleteDelegatesToEmailLinkService
 
 ### Requirement: Widget Across Surfaces
 

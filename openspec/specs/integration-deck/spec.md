@@ -16,6 +16,7 @@ The system SHALL register `DeckProvider` with id='deck', group='workflow', requi
 - **GIVEN** Deck app installed
 - **WHEN** `IntegrationRegistry::getEnabled()` is called
 - **THEN** provider MUST be included
+- @e2e exclude integration provider behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Integration\Providers\DeckProviderTest::testMetadataGetters and phpunit:Service\Integration\IntegrationRegistryTest::testGetEnabledFiltersDisabledProviders
 
 #### Scenario: Hidden when Deck missing
 
@@ -24,6 +25,7 @@ The system SHALL register `DeckProvider` with id='deck', group='workflow', requi
 - **THEN** provider MUST NOT be included
 
 ---
+- @e2e exclude integration provider behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Integration\Providers\DeckProviderTest::testIsEnabledFalseWhenDeckUnavailable and phpunit:Service\Integration\IntegrationRegistryTest::testGetEnabledFiltersDisabledProviders
 
 ### Requirement: Sidebar Tab — Create and Link
 
@@ -48,6 +50,7 @@ Tab SHALL support both creating new cards and linking existing cards. Creating S
 - **AND** the Deck card MUST remain unchanged
 
 ---
+- @e2e exclude integration provider behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Integration\Providers\DeckProviderTest::testDeleteDelegatesToUnlinkCard
 
 ### Requirement: Mini-Kanban on Detail-Page Surface
 
