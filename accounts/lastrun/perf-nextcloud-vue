@@ -1,1 +1,1 @@
-2026-12-19T23:26:57Z cx-8 items 2/5 handled: CnDashboardGrid nav-transition coalescing built onto nextcloud-vue#3617 (measure passes/toggle 13-15 -> 3, harness); Inbox double read met, Queue facets apart by design; rest need decisions or belong to OR/app lanes
+2026-12-20T00:24:12Z cx-5 row-count waterfall: built on nc-vue branch feature/perf-row-count-grouped-prefetch (no PR), measured no gain (OR facet read slower than counts batch); recorded under the portaliq perf item
