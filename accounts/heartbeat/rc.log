@@ -14,3 +14,4 @@
 2026-12-20T17:49:21Z rc-4 start
 2026-12-20T17:49:21Z rc-4 budget-stop ?/98
 - 2026-12-20T17:49:21Z rc-4 run-end 0m reason:other: budget-stop, rc week 98% (USAGE 17:07Z) lanes:none
+2026-12-20T19:49:39Z rc-4 budget-stop ?/98 (rc coordinating reserve 85% week; USAGE row stale but week resets Dec 24)
