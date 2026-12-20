@@ -58,3 +58,4 @@
 
 ## 2026-12-20T03:12:58Z cx-4 (conduction-core-apps-findings-1219)
 - thematiq#3636 (feature/fix-files-grid-button-size @c469b006, to main, non-draft): grid switch out of files.css 44px rule; vitest 3993 green. Clip finding (row actions) still open, needs a stack to see the column overflow.
+- 2026-12-20T03:20:31Z cx-4: thematiq#3636 measured locally: files-folder green, files-list/-sidebar-* still 'clipped' row-actions. Local core-apps recipe in COORDINATOR-QUEUE (2026-12-20T03:20:31Z NOTE).

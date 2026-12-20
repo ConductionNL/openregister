@@ -1858,3 +1858,4 @@
 2026-12-20T03:14:59Z cx-8 start
 2026-12-20T03:16:26Z cx-6 end app-integriq green:yes scenarios:528->472 perf:0 sig:0
 - 2026-12-20T03:16:26Z cx-6 run-end 24m reason:context-full lanes:perf-integriq(no open item),app-integriq
+2026-12-20T03:20:31Z cx-4 end conduction-core-apps-findings-1219 thematiq#3636 READY
