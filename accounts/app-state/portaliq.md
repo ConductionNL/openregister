@@ -173,3 +173,7 @@
   - TRAP: a new arrow `(url, payload, config) => ...` is a 3-parameter unit for gate-122; use `(...args) =>`.
   - TRAP: a multi-root child loses the parent's scoped CSS; move the rule into the child (done for inline-action, ok notice).
 - Next: biggest remaining clones by my count: ContributionPage messages SlotHost above/below (source-regex test case-messages pins both strings), ThemePage action link/button inner (scoped CSS), InboxPage split download button x2 (about 14 other files carry their own modifier-click guard in a slightly different form: candidates for takePlainClick), NlDialog/NlDrawer (mostly docblocks), SaveSearch/SaveToDossier. Goal 3: #4757 waits on CI/merge.
+
+## 2026-12-20T05:02:58Z rc-6 (sonnet)
+- Goal 1: main a939f544: CI red only on 'Vue Quality (eslint)' step 'Install dependencies', npm ECONNRESET (network, not code); re-ran the failed jobs once (run 50579612448). #4764, #4757, #4739 clean, none CONFLICTING; #4765 (promotion) blocked on checks.
+- Goals 2-4: no new work. The modifier-click guards in ActionRow.vue, CaseCard.vue and mijn/links.js differ from takePlainClick (altKey, button===1, no preventDefault), so merging them changes behaviour and source-regex tests pin them: left alone on purpose.

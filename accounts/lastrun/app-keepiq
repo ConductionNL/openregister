@@ -1,1 +1,1 @@
-2026-12-20T04:51:40Z rc-8 SIG on keepiq#2346: 13 units narrowed (create/addMember/setMemberGrade/revokeSuite/upsertPolicy/updateType/verifyUnlock/verifyEnrolment/add/record/assertNameUnique/existsInParent/folder create), head 5af26fb2c, all gates green
+2026-12-20T05:03:11Z rn-5 sonnet: checked keepiq main green, no conflicts, no code

@@ -200,3 +200,22 @@
 - phpmd ran locally on every touched file with the central ruleset plus phpmd.baseline.xml: clean (only pre-existing BooleanArgumentFlag on untouched methods). Not run: phpcs, psalm, phpstan, gate-122 ratchet. New helpers use the 2-parameter / small-body shape; a new static call to another class is a StaticAccess finding (the baseline is per file and rule, so a NEW file is not covered): instantiate instead.
 - Setup that worked in 6 minutes: composer-local.json with phpunit 10.5, nextcloud/ocp, opis/json-schema, symfony/console, then phpmd/phpmd; ruleset from ConductionNL/.github quality-config/phpmd.xml; run phpmd with `analyze <files> --format text --ruleset <xml> --baseline-file phpmd.baseline.xml`, and delete /root/.cache/pdepend first.
 - Next: listeners' handle() (EmployeeGuardedFieldListener, TimesheetEntryStateListener, AdministrationAccessWriteGuard, SetupStatusInitialStateListener, InterviewInterviewersListener, TimeEstimateListener::incoming), PayrollGLPostService::postRun/settledByActiveGlPost, RetroAdjustmentService::adjustFor, CompAdjustmentService::effectuate, TimesheetAggregationService::recomputeForTimesheet, ExprEvaluator::parsePrimary/readRef, controllers (CouplingBetweenObjects risk: AgendaController).
+
+## 2026-12-20T05:02:17Z cx-1 (opus)
+- Goal 1: main 8e867d52 CI success (Release fails only on the signing secret, not code). Open PRs #1619 #1621 #1622 #1624 #1626: none conflicting.
+- Goal 4: 22 commits pushed onto humaniq#1626 (head 3c36eeb, non-draft, -> feature/refactoring); PR body has a "Run cx-1" section.
+  - **gate-122 ratchet against main: 35 findings -> 0** (439 changed units). The 35 were helpers added by earlier runs that did not run the ratchet (3+ params, McCabe > 5, NLOC > 15). Fixed by grouping arguments into one array or moving branches into a helper/table.
+  - New splits: 6 listeners' handle(), TimeEstimateListener::incoming, NoSelfApprovalGuard::check, RightToWorkGuard::check, TimesheetAggregationService::recomputeForTimesheet, OfferEsignService::syncSignatureStatus, TimeEntryRequestService::read, ReservationPayoutApprovalService::settleRequests, PayrollHandoff/ThirdPartyReport/LoonaangifteMessage controllers, PayPeriod::forFrequency, CorrectionDiff::fromElement, PackValidator::collect, TaxTables::load, CompAdjustmentService::effectuate, SetupTemplates::install.
+  - Complex units (lizard -C 7) in lib: 35 -> 14.
+  - Local: unit 5486 OK; phpmd 3.0.0 on all of lib with phpmd.xml + baseline clean; phpcs 0 errors; ratchet 0. Not run: psalm, phpstan.
+- Traps:
+  - **Use phpmd 3.0.0 (the locked version).** phpmd 2.15 ignores phpmd.baseline.xml (rule class names differ) and reports baselined classes as new violations.
+  - **Run the ratchet before every push:** `python3 /home/user/.github/hydra-gates/scripts/lib/check_sig_maintainability.py ratchet . --base-ref origin/main` (clone ConductionNL/.github; fetch main with `git fetch --depth 30 origin main:refs/remotes/origin/main`).
+  - lizard counts each nullable `?Type` in a signature (param or return) as a branch; it does not count `??`. Prefer bool flags or `Type|null` in new helpers.
+  - The mini vendor can also install phpcs: add conduction/hydra-gates, conduction/coding-standard, squizlabs/php_codesniffer and phpcsstandards/phpcsextra from composer.json, with allow-plugins true.
+  - php-cs-fixer (cs:check) fails on 522 files on main and is not a CI gate.
+- Left (14 units):
+  - PayrollRunService::__construct (DI).
+  - AgendaController::agenda/availability: CCN comes from the nullable route params.
+  - Need a class split first: OrgResolutionService::managerUserIdFrom (class complexity 49), EmployeeDocumentExtractionService::fillEmployee (a split tips the class to 51, not baselined), PayrollGLPostService x3 and RetroAdjustmentService x2 (25-method limit), ExprEvaluator x2 (25 methods).
+  - Also open: ReservationPayoutRunService::withIkbInputs and CompAdjustmentService::effectuate (CCN 8, class at 49).

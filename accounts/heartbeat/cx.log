@@ -1913,3 +1913,11 @@
 2026-12-20T04:53:21Z cx-6 start
 2026-12-20T04:54:03Z cx-5 start
 2026-12-20T04:54:20Z cx-3 end app-planninq green:yes scenarios:admin-user-settings 1 covered (#1700) perf:0 sig:0 (sessions decided keep)
+2026-12-20T05:02:17Z cx-1 end app-humaniq green:yes scenarios:unchanged perf:0 done sig:~45 units (ratchet 35->0, complex 35->14) on #1626
+- 2026-12-20T05:02:17Z cx-1 run-end 36m reason:other: goal-4 batch pushed and verified (ratchet 0, full suite, phpmd); remaining humaniq units all need class splits, and too little of the run was left to start one or set up another app lanes:app-humaniq
+2026-12-20T05:07:35Z cx-3 end app-launchpad green:not checked scenarios:scheduled-exports chart CSV built (#4526) perf:0 sig:0
+2026-12-20T05:08:02Z cx-2 end app-filinq green:yes scenarios:unchanged perf:0 sig:32 units
+- 2026-12-20T05:08:02Z cx-2 run-end 38m reason:other: SIG tier over 40 NLOC finished on filinq except one blocked unit; stopped before starting a second lane to leave time for bookkeeping lanes:app-filinq
+2026-12-20T05:08:47Z cx-3 end fix-larpinq-spec-gaps-1220 item 5 done, larpinq#1410 draft
+- 2026-12-20T05:08:47Z cx-3 run-end 28m reason:other: four lanes worked (coordinator decisions, perf-launchpad closed, planninq#1700, launchpad#4526, larpinq#1410 started); the next larpinq item (populated-world delete guard) needs a stack and would not fit the minutes left lanes:coordinator,perf-launchpad,perf-stackiq(waiting),app-planninq,app-launchpad,fix-larpinq-spec-gaps-1220
+2026-12-20T05:10:25Z cx-7 start

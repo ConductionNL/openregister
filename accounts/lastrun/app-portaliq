@@ -1,1 +1,1 @@
-2026-12-20T04:50:29Z dd-1 portaliq #4764 +12 refactor commits (vue dup 7682->7378 by own count, gate-122 ratchet 0), 4 new mutation-checked tests, suite 4586 green
+2026-12-20T05:02:58Z rc-6 portaliq: main red = npm ECONNRESET, reran; no new work
