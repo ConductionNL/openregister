@@ -136,3 +136,8 @@ Goal 2, coverage: filinq#2948 (feature/cov-consent-management-1219 -> feature/te
 - Tip: a unit-linked scenario needs a spec-side '- @e2e exclude ... covered by PHPUnit X::y' line; a spec-side '- @e2e tests/e2e/...' path alone credits nothing (the Playwright file must carry '// @e2e openspec/specs/<spec>/spec.md#<slug>').
 - Next: dossier-management-ui detail ACL (DossierContextService), document-register (OR-side), register-i18n / generation-drafts UI (Playwright stack), anonymization (~34, drifted). Goals 3 (perf: #2967 #2970 open) and 4 (SIG) not started by app lanes.
 - Trap: in this shallow state clone a plain `git fetch origin sig-pipeline/state` started unpacking the whole history (2.5M objects); use `--depth 50`.
+
+## 2026-12-20T02:53:13Z rn-3 (sonnet)
+- Goal 1: main CI green (latest CI, Release, Container image success). Goal 4 started: filinq#2972 (feature/refactor-filinq-rn3-1220 -> feature/refactoring, non-draft): VendorRenderService::render 68 -> 18 NLOC, SigningService::signAct 65 -> authorise + recordSignature. Unit 9786 green, mutation-checked.
+- Trap: SigningServiceActingUserTraceTest pins the call order (getObjectService, signerBinding before loadAuthorisedSigner); keep it when splitting signAct.
+- Next SIG units (lizard -l php lib -L 40): SigningService::decline 57, createRequest 57, EditorEditPlan::replacements 49, SubjectErasureRun::run 48, CaseArchiveService::buildFromFiles 48, DocumentAnonymizeRunner::anonymizeStandardDocument 48.
