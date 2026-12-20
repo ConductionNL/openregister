@@ -363,3 +363,7 @@
 - TRAP: ratchet needs the base ref in the clone: shallow single-branch clone has no origin/feature/refactoring merge base; use a SHA of the previous PR head as --base-ref.
 - Setup: composer-local route (copy composer.json+lock to -local, drop phpstan; composer-local.json is TRACKED here, restore it with git checkout after), lizard via pip --target /tmp/liz.
 - Next units (lizard -C 5, CCN 6+): ConfidentialityLapseListener::lapses, VotingRoundSubjectResolver::meetingIdFromMotion, TurnoverPathwayWriter::idOf, PositionPrincipalResolver::resolve, SealedObjectFileWriteListener::ownerFolderOf, UrgencyPolicyValidator::ratificationErrors, SubmissionWindow::refusal, ConfidentialityLifter::request, RecusalGuard::assertNotRecused; ~430 units remain at CCN>5 so the list is long.
+
+## 2026-12-20T19:13:55Z cb-6 (sonnet), short run
+- Goal 1: main green (no failing check-runs); #3105/#3107/#3121/#3104/#3103 clean, none conflicting.
+- Blocked: composer install fails in this sandbox ("Could not authenticate against github.com", with and without --prefer-source / use-github-api false; COMPOSER_AUTH unset), so no vendor/ and no tests could run. No code changed. Needs COMPOSER_AUTH in the cb environment.
