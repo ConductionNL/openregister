@@ -1,1 +1,1 @@
-2026-12-20T16:13:19Z cx-3 #4937 36f18ea: restricted issues held back (REQ-JTS-017) + hours/mark through humaniq's event (REQ-JTS-018); humaniq#1633 READY (REQ-TEC-013..016)
+2026-12-20T16:33:43Z dd-1 #4937 daf0da6: 2.7 case-type routing (JiraCaseSplit, caseTypes=split, REQ-JTS-019) + docs index; left: live-stack Newman, 4.2, 2.6 after 10c, 4.3
