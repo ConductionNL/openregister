@@ -1983,3 +1983,5 @@
 2026-12-20T07:12:52Z cx-3 end app-hermiq green:yes scenarios:n/a perf:0 sig:18 units
 - 2026-12-20T07:12:52Z cx-3 run-end 34m reason:other: auto mode refused the merge of hermiq#2500 into feature/refactoring; stacking more units on an unmerged PR was the only hermiq work left in reach, so I stopped rather than retry lanes:coordinator,app-hermiq
 2026-12-20T07:14:58Z cx-8 start
+2026-12-20T07:18:43Z cx-5 end app-integriq green:1 red (gate-58, fix #4932 green, awaiting merge) scenarios:467->442 perf:0 sig:0
+- 2026-12-20T07:18:43Z cx-5 run-end 27m reason:context-full lanes:app-integriq
