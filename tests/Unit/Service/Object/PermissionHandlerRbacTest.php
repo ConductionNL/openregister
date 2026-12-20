@@ -349,6 +349,47 @@ class PermissionHandlerRbacTest extends TestCase {
 		$this->assertTrue($this->handler->hasPermission(ask: new PermissionAsk(schema: $schema, action: 'read')));
 	}
 
+	/**
+	 * A schema restricted to `directie` still admits a Nextcloud administrator
+	 * for every CRUD action.
+	 *
+	 * @spec openspec/specs/rbac-zaaktype/spec.md#scenario-admin-bypasses-rbac
+	 */
+	public function testAdminBypassesEveryCrudRuleOfARestrictedSchema(): void {
+		$this->mockUser('admin1', ['admin']);
+		$schema = $this->createSchema(1, [
+			'create' => ['directie'],
+			'read' => ['directie'],
+			'update' => ['directie'],
+			'delete' => ['directie'],
+		]);
+		$this->setupRegisterForSchema(1, $this->createRegister(10, null));
+
+		foreach (['create', 'read', 'update', 'delete'] as $action) {
+			$this->assertTrue($this->handler->hasPermission(ask: new PermissionAsk(schema: $schema, action: $action)), $action);
+		}
+	}
+
+	/**
+	 * The control: the same schema refuses a user outside `directie`.
+	 *
+	 * @spec openspec/specs/rbac-zaaktype/spec.md#scenario-admin-bypasses-rbac
+	 */
+	public function testTheRestrictedSchemaRefusesAUserOutsideTheGroup(): void {
+		$this->mockUser('medewerker', ['medewerkers']);
+		$schema = $this->createSchema(1, [
+			'create' => ['directie'],
+			'read' => ['directie'],
+			'update' => ['directie'],
+			'delete' => ['directie'],
+		]);
+		$this->setupRegisterForSchema(1, $this->createRegister(10, null));
+
+		foreach (['create', 'read', 'update', 'delete'] as $action) {
+			$this->assertFalse($this->handler->hasPermission(ask: new PermissionAsk(schema: $schema, action: $action)), $action);
+		}
+	}
+
 	public function testAdminBypassesManageCheck(): void {
 		$this->mockUser('admin1', ['admin']);
 

@@ -70,6 +70,7 @@ Users with Nextcloud admin or OpenRegister admin role MUST have unrestricted acc
 - GIVEN schema `vertrouwelijk` with access restricted to `directie` group
 - WHEN a Nextcloud admin user accesses `vertrouwelijk` objects
 - THEN all CRUD operations MUST succeed regardless of group membership
+- @e2e exclude a permission verdict with no screen of its own; asserted by phpunit:Service\Object\PermissionHandlerRbacTest::testAdminBypassesEveryCrudRuleOfARestrictedSchema and phpunit:Service\Object\PermissionHandlerRbacTest::testTheRestrictedSchemaRefusesAUserOutsideTheGroup
 
 ### Requirement: Authorization changes MUST be logged in the audit trail
 Every change to an authorization policy MUST produce an audit trail entry recording who changed what.
