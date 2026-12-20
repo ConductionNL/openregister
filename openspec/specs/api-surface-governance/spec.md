@@ -94,3 +94,4 @@ one is set.
 - **GIVEN** an administered proxy
 - **WHEN** the application makes any outbound call
 - **THEN** the call goes through the proxy
+- @e2e exclude outbound client behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Outbound\OutboundHttpClientAsyncDirectTest::testGetAsyncCarriesTheProxyAndDropsTheDependencyName

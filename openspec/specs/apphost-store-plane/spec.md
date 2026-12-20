@@ -239,6 +239,7 @@ reading as a broken endpoint.
 - **WHEN** `GET /api/store/items` is called by a signed-in user
 - **THEN** the response MUST be `200` with outcome `not_configured`
 - **AND** no network call MUST be made
+- @e2e exclude store plane behaviour asserted in unit tests, no screen of its own; asserted by phpunit:AppHost\Controller\GenericStoreControllerTest::testSearchReportsNotConfiguredWhenTheAppDeclaresNoStore
 
 ### Requirement: An install MUST refuse every schema the manifest does not allow
 
@@ -307,6 +308,7 @@ it is a declaration the app forgot rather than a user being told no.
 - **WHEN** `publish()` is called with any payload
 - **THEN** the outcome MUST be `not_publishable`
 - **AND** no HTTP client MUST be constructed
+- @e2e exclude store plane behaviour asserted in unit tests, no screen of its own; asserted by phpunit:AppHost\Service\GenericStoreServiceTest::testPublishRefusesADescriptorThatAllowsNoFields
 
 #### Scenario: A descriptor that names fields but no group cannot publish
 
@@ -527,6 +529,7 @@ without having made the decision.
 - **AND** a non-administrator who is not in `instructors`
 - **WHEN** `canPublish()` is asked
 - **THEN** it MUST answer false
+- @e2e exclude store plane behaviour asserted in unit tests, no screen of its own; asserted by phpunit:AppHost\Store\StoreActionAuthorizerTest::testCanPublishRefusesANonMember
 
 #### Scenario: A descriptor that names no group refuses everybody, administrators included
 
@@ -540,6 +543,7 @@ without having made the decision.
 - **GIVEN** a descriptor whose `publishGroups` names only a group this server does not have
 - **WHEN** `canPublish()` is asked for a non-administrator
 - **THEN** it MUST answer false and an ERROR MUST be logged naming the group
+- @e2e exclude store plane behaviour asserted in unit tests, no screen of its own; asserted by phpunit:AppHost\Store\StoreActionAuthorizerTest::testCanPublishLogsAGroupThatDoesNotExist
 
 ### Requirement: A store can name this instance as its registry
 
@@ -605,12 +609,14 @@ admin.
 - **WHEN** a store declares `"installAuth": "action:catalog.instantiate"`
 - **AND** the declaring app's matrix permits the signed-in user
 - **THEN** the install proceeds
+- @e2e exclude store plane behaviour asserted in unit tests, no screen of its own; asserted by phpunit:AppHost\Controller\GenericStoreControllerTest::testAnActionPostureInstallsWhenTheLeafMatrixAllowsIt
 
 #### Scenario: The leaf matrix declines
 
 - **WHEN** the declaring app's matrix declines
 - **THEN** the response is 403
 - **AND** no component is written
+- @e2e exclude store plane behaviour asserted in unit tests, no screen of its own; asserted by phpunit:AppHost\Controller\GenericStoreControllerTest::testAnActionPostureRefusesWhenTheLeafMatrixDeclines
 
 #### Scenario: An administrator is still asked
 
@@ -623,6 +629,7 @@ admin.
 - **WHEN** an anonymous caller posts an install against an action posture
 - **THEN** the response is 403
 - **AND** the matrix is not consulted
+- @e2e exclude store plane behaviour asserted in unit tests, no screen of its own; asserted by phpunit:AppHost\Controller\GenericStoreControllerTest::testAnActionPostureRefusesAnonymousWithoutAsking
 
 ### Requirement: An unresolvable authorizer MUST refuse, never permit
 
@@ -733,6 +740,7 @@ error in the app that hosts the page.
 
 - **WHEN** the request to the source throws a connection error
 - **THEN** the outcome is `store_unreachable`
+- @e2e exclude store plane behaviour asserted in unit tests, no screen of its own; asserted by phpunit:AppHost\Service\GenericStoreServiceTest::testPublishTransportFailureIsUnreachable
 
 ### Requirement: Discovery MUST be cached per source
 
@@ -790,6 +798,7 @@ the contract the endpoint already had.
 
 - **WHEN** a `store` block declares `"installAuth": "everyone"`
 - **THEN** the manifest reports `enabled: false`
+- @e2e exclude store plane behaviour asserted in unit tests, no screen of its own; asserted by phpunit:AppHost\StoreManifestSourceTest::testUnknownInstallAuthDisablesTheStore
 
 ### Requirement: A loosened install posture MUST NOT widen the allowlist
 
@@ -920,6 +929,7 @@ install posture SHALL be checked first.
 - **GIVEN** a store declaring an `installTarget`
 - **WHEN** an administrator installs with target `../other`
 - **THEN** the answer is 400 and nothing is installed
+- @e2e exclude store plane behaviour asserted in unit tests, no screen of its own; asserted by phpunit:AppHost\Controller\GenericStoreControllerTest::testAMalformedTargetIsRefused
 
 #### Scenario: a caller who may not install learns nothing about targets
 
