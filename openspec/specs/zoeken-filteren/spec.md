@@ -374,6 +374,7 @@ The system MUST support sorting by one or more fields via the `_order` parameter
 - **WHEN** `applySorting()` encounters the `_relevance` field
 - **THEN** it MUST add `ORDER BY similarity(t._name::text, 'overlast') DESC`
 - **AND** if `pg_trgm` is not available, the `_relevance` sort MUST be silently skipped
+- @e2e exclude a search-handler decision with no screen of its own (the relevance order expression and its silent skip without pg_trgm); asserted by phpunit:Db\MagicMapper\MagicSearchHandlerAccentFoldingTest::testTheRelevanceOrderScoresFoldedText, phpunit:Db\MagicMapper\MagicSearchHandlerAccentFoldingTest::testTheRelevanceOrderIsSkippedWithoutPgTrgm
 
 #### Scenario: Sort direction is expressed with `_order`
 - **GIVEN** a request with `?_order[aanmaakdatum]=DESC`
