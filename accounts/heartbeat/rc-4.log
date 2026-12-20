@@ -117,3 +117,4 @@
 2026-12-19T23:49:25Z rc-4 start
 2026-12-20T00:03:01Z rc-4 end app-larpinq green:yes scenarios:n/a perf:0 sig:~20 units
 - 2026-12-20T00:03:01Z rc-4 run-end 19m reason:other: sig batch pushed on larpinq#1403, next app lane would restart setup; stopping at tool budget lanes:app-larpinq
+2026-12-20T00:49:06Z rc-4 start
