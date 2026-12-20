@@ -63,4 +63,7 @@
 2026-12-20T01:49:30Z rc-4 start
 2026-12-20T01:49:47Z rc-4 end app-planninq green:yes scenarios:no change perf:0 sig:0 (only product question left; PRs awaiting merge)
 2026-12-20T01:55:01Z rc-5 start
+2026-12-20T02:09:21Z rc-5 end app-learniq green:yes scenarios:370->360 (unpushed, refused) perf:0 sig:0
+- 2026-12-20T02:09:21Z rc-5 run-end 20m reason:tool-limit (auto mode refused push and all later commands in the learniq clone; rule: no retry) lanes:app-learniq
 2026-12-20T02:02:02Z rc-6 start
+2026-12-20T02:08:43Z rc-7 start
