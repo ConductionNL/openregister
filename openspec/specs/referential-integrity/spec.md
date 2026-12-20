@@ -132,6 +132,7 @@ The system MUST detect circular reference chains and prevent infinite cascades. 
 - **WHEN** `root` is deleted
 - **THEN** `child-1`, `child-2`, and `child-3` MUST all be cascade-deleted
 - **AND** the visited set MUST prevent re-processing if any child also references another in the chain
+- @e2e exclude a deletion analysis with no screen of its own; asserted by phpunit:Service\Object\ReferentialIntegrityOnDeleteActionsTest::testASelfReferencingTreeCascadesEveryDescendantOnce
 
 ### Requirement: Reference validation MUST be configurable on save
 The system MUST support a `validateReference` boolean on schema properties. When enabled, the save pipeline SHALL verify that the UUID stored in a `$ref` property corresponds to an existing object in the target schema before persisting. See the reference-existence-validation spec for full details.

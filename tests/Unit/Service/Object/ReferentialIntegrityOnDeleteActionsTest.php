@@ -570,6 +570,49 @@ class ReferentialIntegrityOnDeleteActionsTest extends TestCase {
 	}//end testThreeRestrictingOrdersGiveThreeNamedBlockers()
 
 	/**
+	 * A self-referencing category tree cascades all the way down, and a child that
+	 * also points back up the chain is not processed twice.
+	 *
+	 * @spec openspec/specs/referential-integrity/spec.md#scenario-self-referencing-schema
+	 *
+	 * @return void
+	 */
+	public function testASelfReferencingTreeCascadesEveryDescendantOnce(): void {
+		$category = $this->createTestSchema(
+			id: 1,
+			slug: 'category',
+			properties: [
+				'parentCategory' => ['type' => 'string', '$ref' => '1', 'onDelete' => 'CASCADE'],
+			]
+		);
+		$this->setupSchemas([$category]);
+
+		// The chain closes: root itself points at child-3, so the walk reaches root again from child-3.
+		$root = $this->createTestObject('root', '1', ['parentCategory' => 'child-3']);
+		$child1 = $this->createTestObject('child-1', '1', ['parentCategory' => 'root']);
+		$child2 = $this->createTestObject('child-2', '1', ['parentCategory' => 'child-1']);
+		$child3 = $this->createTestObject('child-3', '1', ['parentCategory' => 'child-2']);
+		$children = ['root' => [$child1], 'child-1' => [$child2], 'child-2' => [$child3], 'child-3' => [$root]];
+
+		$walked = [];
+		$this->objectMapper->method('findByRelation')->willReturnCallback(
+			function (string $search) use ($children, &$walked): array {
+				$walked[] = $search;
+				return ($children[$search] ?? []);
+			}
+		);
+
+		$analysis = $this->service->canDelete($root);
+		$this->assertSame(['root', 'child-1', 'child-2', 'child-3'], $walked, 'each node is walked once: the visited set stops child-3 being re-processed');
+
+		$this->assertTrue($analysis->deletable);
+		$counts = array_count_values(array_column($analysis->cascadeTargets, 'objectUuid'));
+		foreach (['child-1', 'child-2', 'child-3'] as $descendant) {
+			$this->assertSame(1, ($counts[$descendant] ?? 0), $descendant.' must cascade exactly once');
+		}
+	}//end testASelfReferencingTreeCascadesEveryDescendantOnce()
+
+	/**
 	 * Test canDelete with SET_NULL on non-required property.
 	 *
 	 * @return void
