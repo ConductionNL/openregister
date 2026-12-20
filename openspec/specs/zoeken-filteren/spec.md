@@ -1627,12 +1627,14 @@ literal string.
 - **GIVEN** objects matching `dakkapel`, some of which also match `geweigerd`
 - **WHEN** the term `dakkapel AND NOT geweigerd` is searched
 - **THEN** only the objects that do not match `geweigerd` are returned
+- @e2e exclude search grammar with no screen of its own, asserted on the SQL both search paths generate; asserted by phpunit:Db\MagicSearchHandlerBooleanTermTest::testNotExcludesOnTheUnionPath, Db\MagicSearchHandlerBooleanTermTest::testNotExcludesOnTheQueryBuilderPath and Db\MagicSearchHandlerBooleanTermTest::testANegatedTermIsNullSafeOnBothPaths
 
 #### Scenario: a wildcard matches a stem
 
 - **GIVEN** objects holding `vergunning` and `vergunningaanvraag`
 - **WHEN** the term `vergunning*` is searched
 - **THEN** both are returned
+- @e2e exclude search grammar with no screen of its own, asserted on the SQL both search paths generate; asserted by phpunit:Db\MagicSearchHandlerBooleanTermTest::testATrailingWildcardAnchorsTheStartOnBothPaths (vergunning% matches vergunning and vergunningaanvraag)
 
 #### Scenario: an unbalanced bracket is refused
 
@@ -1661,6 +1663,7 @@ match type SHALL be refused at schema save, naming the property.
 - **GIVEN** a property declaring `exact` and an object with `Z-2026-0044`
 - **WHEN** `Z-2026` is searched against that property
 - **THEN** the object is not returned
+- @e2e exclude search grammar with no screen of its own, asserted on the SQL both search paths generate; asserted by phpunit:Db\MagicSearchHandlerBooleanTermTest::testAnExactPropertyComparesTheWholeValue and Db\MagicSearchHandlerBooleanTermTest::testAnExactPropertyComparesTheWholeValueOnAPlainTerm
 
 #### Scenario: an undeclared property behaves as today
 
