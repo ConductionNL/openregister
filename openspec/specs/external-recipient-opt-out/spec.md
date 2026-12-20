@@ -42,6 +42,7 @@ The `openregister.send-email` step MUST accept an optional `messageCategory` fro
 - **WHEN** an admin saves a send-email step with `messageCategory: nieuwsbrief`
 - **THEN** the save is refused
 - **AND** the message names `messageCategory` and lists the allowed values
+- @e2e exclude covered by tests/Unit/Service/Flow/SendMessagingNodesTest.php::testSendEmailDeclaresAndValidatesTheMessageCategory (phpunit)
 
 #### Scenario: An old step keeps working
 
@@ -66,6 +67,7 @@ Before `PartyNotificationService` mails a party's address, OpenRegister MUST ask
 
 - **WHEN** a schema is saved with a notification rule whose `messageCategory` is `nieuwsbrief`
 - **THEN** the save is refused with code `notification-bad-message-category`
+- @e2e exclude covered by tests/Unit/Notifications/Service/Notification/NotificationAnnotationValidatorTest.php::testAnUnknownMessageCategoryIsRejected (phpunit, the schema-save validator)
 
 ### Requirement: An external mail carries the unsubscribe link (REQ-ERO-004)
 
@@ -153,3 +155,4 @@ An `x-openregister-notifications` rule MAY address `{kind: "email", field: "<pat
 
 - **WHEN** a schema is saved with an `email` recipient on a rule whose channels are `["nc-notification"]`
 - **THEN** the save is refused with code `notification-recipient-email-needs-email-channel`
+- @e2e exclude covered by tests/Unit/Notifications/Service/Notification/NotificationAnnotationValidatorTest.php::testAnEmailRecipientNeedsADeclaredFieldAndTheEmailChannel (phpunit, the schema-save validator)

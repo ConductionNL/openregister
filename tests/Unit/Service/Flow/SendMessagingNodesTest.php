@@ -267,6 +267,7 @@ class SendMessagingNodesTest extends TestCase {
 	 * The message category is declared, formed and validated, and an unknown one names the field.
 	 *
 	 * @spec openspec/specs/external-recipient-opt-out/spec.md#requirement-the-send-email-step-declares-a-message-category-req-ero-002
+	 * @spec openspec/specs/external-recipient-opt-out/spec.md#scenario-an-unknown-category-is-refused-at-save
 	 */
 	public function testSendEmailDeclaresAndValidatesTheMessageCategory(): void {
 		$email = new SendEmailNode(messaging: $this->messaging, presentation: new FlowNodePresentation(l10n: $this->l10n, urls: $this->urls));
