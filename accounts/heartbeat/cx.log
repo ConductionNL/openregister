@@ -2038,3 +2038,4 @@
 2026-12-20T09:09:01Z cx-2 end app-decidiq green:yes scenarios:unchanged perf:0 sig:21 units
 - 2026-12-20T09:09:01Z cx-2 run-end 37m reason:other: goal-4 batch pushed and verified; stopped to leave room for the state push before the 45-min mark lanes:app-decidiq
 2026-12-20T09:10:19Z cx-7 start
+2026-12-20T09:14:58Z cx-8 start
