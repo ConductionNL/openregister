@@ -161,7 +161,6 @@ use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Exception\DraftAlreadyLeftException;
 use OCA\OpenRegister\Exception\PropertyAlreadySetException;
 use OCA\OpenRegister\Exception\HookStoppedException;
-use OCA\OpenRegister\Exception\IdentifierHeldByDeletedObjectException;
 use OCA\OpenRegister\Exception\ObjectExistsException;
 use OCA\OpenRegister\Exception\ObjectLookupFailedException;
 use OCA\OpenRegister\Service\DateTimeNormalizerInterface;
@@ -4106,7 +4105,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		}
 
 		if (empty($stored[self::METADATA_PREFIX . 'deleted'] ?? null) === false) {
-			return new IdentifierHeldByDeletedObjectException(uuid: (string)$write->uuid);
+			return (new ObjectExistsException(uuid: (string)$write->uuid))->asHeldByDeletedObject();
 		}
 
 		return new ObjectExistsException(

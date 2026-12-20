@@ -71,6 +71,13 @@ use Throwable;
 class ObjectExistsException extends Exception {
 
 	/**
+	 * Whether the identifier is held by a soft-deleted object; set only by asHeldByDeletedObject().
+	 *
+	 * @var bool
+	 */
+	private bool $deleted = false;
+
+	/**
 	 * Constructor for ObjectExistsException
 	 *
 	 * HTTP 409 Conflict by default: the caller asked to create, and creating
@@ -120,18 +127,37 @@ class ObjectExistsException extends Exception {
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-create-that-finds-its-identifier-taken-runs-the-update-guard
 	 */
 	public static function heldByDeletedObject(string $uuid): self {
-		return new IdentifierHeldByDeletedObjectException(uuid: $uuid);
+		return (new self(uuid: $uuid))->asHeldByDeletedObject();
 	}//end heldByDeletedObject()
 
 	/**
-	 * Whether the identifier is held by a soft-deleted object rather than a live one;
-	 * only {@see IdentifierHeldByDeletedObjectException} says yes.
+	 * This refusal, reworded for an identifier that a soft-deleted object still holds.
+	 *
+	 * The message names the two ways to free the identifier (openregister#2492).
+	 *
+	 * @return self This refusal.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-create-that-finds-its-identifier-taken-runs-the-update-guard
+	 */
+	public function asHeldByDeletedObject(): self {
+		$this->message = sprintf(
+			'The identifier "%s" is held by a deleted object. Restore it, or destroy it from the trash to free the identifier; '
+			.'a claim that must be taken again is deleted with permanent: true.',
+			(string)$this->uuid
+		);
+		$this->deleted = true;
+
+		return $this;
+	}//end asHeldByDeletedObject()
+
+	/**
+	 * Whether the identifier is held by a soft-deleted object rather than a live one.
 	 *
 	 * @return bool
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-create-that-finds-its-identifier-taken-runs-the-update-guard
 	 */
 	public function isHeldByDeletedObject(): bool {
-		return false;
+		return $this->deleted;
 	}//end isHeldByDeletedObject()
 }//end class
