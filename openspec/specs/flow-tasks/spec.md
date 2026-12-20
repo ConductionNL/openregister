@@ -931,6 +931,7 @@ member is available.
 - **WHEN** the task is assigned to Anna
 - **THEN** the task stays assigned to Anna and its audit has a `substitute-refused` entry naming `decide`
 - **AND** the task row in `GET /api/flow-tasks` carries `assigneeAbsent: true` and `absentUntil` 2026-10-16
+- @e2e exclude routing and list fields with no screen of their own; asserted by phpunit:Service\Task\TaskSubstitutionTest::testAStandInWithoutTheMandateIsNotUsed (stays with Anna, the substitute-refused act names the decide mandate and Chris) and phpunit:Service\Task\TaskInboxAbsenceTest::testARowSaysWhenItsAssigneeIsAway (assigneeAbsent true, absentUntil 2026-10-16)
 
 ### Requirement: Untouched tasks return when the absence ends
 
