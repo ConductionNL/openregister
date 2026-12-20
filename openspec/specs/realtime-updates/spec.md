@@ -784,6 +784,7 @@ payloads as data.
 #### Scenario: Scoped dashboard refreshes when another session changes the collection
 - **WHEN** the dashboard is scoped to register `zaken` / schema `meldingen` and another session creates or deletes a `meldingen` object
 - **THEN** the client receives the `or-collection-zaken-meldingen` event and, after the trailing debounce, refetches the register totals, the objects-by-* chart data, and the audit-trail statistics, so the Objects KPI, Events KPI, charts, and sidebar totals reflect the change without a manual refresh
+- @e2e exclude {a component contract below the screen; asserted by jest:src/views/dashboard/DashboardIndex.methods.spec.js 'schedules a refetch on a live event only while subscribed', 'coalesces a burst of live events into one refetch after the debounce' and 'refetches the live widgets, and only warns when that fails' (a collection event while subscribed schedules one trailing refetch of the totals and every panel)}
 
 #### Scenario: Bulk import burst coalesces into one refetch
 @e2e exclude a timing property (a bulk-import event burst coalesces into one dashboard refetch after the trailing debounce) not observable in a page; asserted by Jest
