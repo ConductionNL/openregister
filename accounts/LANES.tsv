@@ -538,3 +538,5 @@ cov-decidiq-n-z	3	app-lanes/prompts/cov-split.md	LANE=cov-decidiq-n-z REPO=decid
 or-sessionless-inject-resolve-1220	1	app-lanes/prompts/or-sessionless-inject-resolve-1220.md	LANE=or-sessionless-inject-resolve-1220 REPO=openregister	opus
 github-app-cloud-fixes-1220	0	app-lanes/prompts/github-app-cloud-fixes-1220.md	LANE=github-app-cloud-fixes-1220 REPO=integriq	opus
 stream-dedup-1220	1	app-lanes/prompts/stream-dedup-1220.md	LANE=stream-dedup-1220	opus
+hours-kpi-1220	1	app-lanes/prompts/hours-kpi-1220.md	LANE=hours-kpi-1220 REPO=humaniq	opus
+launchpad-board-fill-1220	1	app-lanes/prompts/launchpad-board-fill-1220.md	LANE=launchpad-board-fill-1220 REPO=launchpad	opus
