@@ -117,6 +117,7 @@ with a reason; what they wrote stays attributed.
 - **GIVEN** a register with one administrator
 - **WHEN** that grant is removed
 - **THEN** the removal is refused, naming the register
+- @e2e exclude covered by tests/Unit/Kernel/Contracts/LastAdministratorGuardTest.php::testRemovingTheOnlyAdministratorIsRefusedNamingTheRegister (phpunit)
 
 #### Scenario: a whole afdeling is a deliberate act
 
