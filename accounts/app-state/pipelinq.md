@@ -197,3 +197,12 @@ recordTemplateAdmin.fieldProblem also done (the 'left in band' list above still 
 - TRAP: a private const read by static:: from a parent class is inaccessible: make the subclass constants protected. A trait method calling $this->urls/$this->logger passes psalm with a class-level @property tag.
 - TRAP: a unit test of an unreadable register must configure register + schema keys, or ConfiguredSchemaRows returns null before findAll and the failure path is never reached (my first mutation survived because of it).
 - Left: DealCreated/SlaObjectCreated (constructor boilerplate), CashShiftService/PosRefundService, RegisterAccessSync/StaleAuthenticatedGrants (24), AppointmentDeposit/PaymentProvider (mostly comments, gate counts code only), controllers (route-guard trap, see dd-4), PHP size >15 and complexity >5 units untouched.
+
+## 2026-12-20T09:59:58Z cx-2 (opus), goals 1 + 4 (short slot after two lanes)
+- Goal 1: main 287e5956 green (39 success, 15 skipped); no open non-draft PR conflicting.
+- Goal 4: 3 commits on #5424 (feature/refactor-pipelinq-lizard-units-dd8-20261220, head 4eb4bf4): ConnectorSourceTransport::extractProviderId CCN 14 -> 7 (+resultFields 3; new ConnectorSourceTransportProviderIdTest pins the object shape, which nothing reached before), ComplianceService::extractObjectId 11 -> 3 (+firstFilled 4), PosBookkeepingService::maxIso 11 -> 3. Each mutation-checked; full tests/Unit 11718 OK; phpcs 0, psalm clean on touched files.
+- Next lizard units (CCN): LeadService::updateLead 13, QuoteSigningConcludedListener::record 12, TemplateInUseGuard::scheduledMailingUsing 11, TicketRelationsListener::environmentRelation 11, WorkClientNames::namesInOneQuery 10.
+- Also this run (lane thematiq-new-menu-1220): pipelinq#5428 (New lead / New customer ticket as NC 35 app-menu actions, non-draft, to main).
+- Setup note: lizard via Requirement already satisfied: lizard in /usr/local/lib/python3.13/site-packages (1.26.2)
+Requirement already satisfied: pygments in /usr/local/lib/python3.13/site-packages (from lizard) (2.21.0)
+Requirement already satisfied: pathspec in /usr/local/lib/python3.13/site-packages (from lizard) (1.1.1) then ; composer-local route ~12 min here.
