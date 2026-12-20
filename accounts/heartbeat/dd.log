@@ -442,6 +442,7 @@
 - 2026-12-20T12:04:33Z dd-3 run-end 37m reason:other: one more test batch would not finish before 45m; 3 lanes done (thematiq-tasks-new-input-1220 READY thematiq#3649, perf-nextcloud-vue waiting, app-thematiq thematiq#3650) lanes:thematiq-tasks-new-input-1220,perf-nextcloud-vue,app-thematiq
 2026-12-20T12:11:16Z dd-6 end keepiq-passwork-import-fixes-1220 keepiq#2349 7,8,9 + 4a; 4b-d left
 2026-12-20T12:13:42Z dd-1 start
+2026-12-20T12:27:16Z dd-1 end keepiq-passwork-import-fixes-1220 keepiq#2350 draft 2b.6b/c; waits #2349
 2026-12-20T12:14:18Z dd-6 end jira-data-completeness-1220 matrix pass 1+2 pushed; fixes next
 - 2026-12-20T12:14:18Z dd-6 run-end 25m reason:context-full (two lanes worked; the sandbox clock lagged the work, context is the limit) lanes:keepiq-passwork-import-fixes-1220,jira-data-completeness-1220
 2026-12-20T12:19:09Z dd-4 end env-portal-match-1220 READY portaliq#4777 (split sign-in + band buttons; rendered)
@@ -451,3 +452,5 @@
 2026-12-20T12:26:13Z dd-7 end integriq-jira-tempo-sync-1220 #4937 (draft, d9fdc0ecc) now carries task 2.4 CRM->pipelinq (scrub-first payloads, CrmSync/CrmRead, PipelineIndex, docs); TimeEntry reconcile blocked on humaniq field (QUESTION queued); next: Newman on a live stack
 2026-12-20T12:26:34Z dd-7 start perf-filinq
 2026-12-20T12:26:42Z dd-7 end perf-filinq no open filinq perf item outside a PR (lines 645/914 covered by filinq#2967 registry, #2970 prefs); end perf-filinq items 0/0
+2026-12-20T12:26:52Z dd-7 start app-larpinq
+2026-12-20T12:27:33Z dd-7 end app-larpinq goal 1: main green, no conflicts; #1408 phpmd fixed by #1403 (verified locally)
