@@ -43,12 +43,12 @@ use OCA\OpenRegister\Search\Service\Quality\DedupRun;
 use OCA\OpenRegister\Search\Service\Quality\NearDuplicateScope;
 use OCA\OpenRegister\Service\WriteCause;
 use OCA\OpenRegister\Search\Controller\Support\DuplicateControllerServices;
+use OCA\OpenRegister\Search\Controller\Support\DuplicateDismissPermission;
 use OCA\OpenRegister\Search\Controller\Support\DuplicateRequestParams;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use OCP\IUser;
 use InvalidArgumentException;
 use RuntimeException;
 use Throwable;
@@ -97,6 +97,13 @@ class DuplicateController extends Controller {
 	private readonly DuplicateRequestParams $params;
 
 	/**
+	 * Whether the caller is in a schema's declared `dismissGroups`.
+	 *
+	 * @var DuplicateDismissPermission
+	 */
+	private readonly DuplicateDismissPermission $dismissPermission;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest                    $request  The current request.
@@ -111,6 +118,7 @@ class DuplicateController extends Controller {
 		$this->session       = $services->session;
 		$this->nearDuplicates = $services->nearDuplicates;
 		$this->params        = new DuplicateRequestParams(request: $request);
+		$this->dismissPermission = new DuplicateDismissPermission(duplicates: $services->duplicates, session: $services->session);
 	}//end __construct()
 
 	/**
@@ -302,7 +310,7 @@ class DuplicateController extends Controller {
 			);
 		}
 
-		if ($this->mayDismiss(register: $pair->registerSlug, schema: $pair->schemaSlug) === false) {
+		if ($this->dismissPermission->mayDismiss(register: $pair->registerSlug, schema: $pair->schemaSlug) === false) {
 			return $this->notInADismissGroup();
 		}
 
@@ -415,7 +423,7 @@ class DuplicateController extends Controller {
 			return new JSONResponse(['error' => 'A reversal needs two objects.'], Http::STATUS_BAD_REQUEST);
 		}
 
-		if ($this->mayDismiss(register: $register, schema: $schema) === false) {
+		if ($this->dismissPermission->mayDismiss(register: $register, schema: $schema) === false) {
 			return $this->notInADismissGroup();
 		}
 
@@ -440,75 +448,6 @@ class DuplicateController extends Controller {
 			schemaSlug: $schemaSlug
 		);
 	}//end requestedPair()
-
-	/**
-	 * Whether the caller is in a group the schema allows to dismiss pairs.
-	 *
-	 * A schema that names none allows nobody, which is the same posture
-	 * `overrideGroups` takes on the create-time block: the absence of a
-	 * declaration is a declaration, and an implicit administrator bypass would
-	 * make it silently untrue.
-	 *
-	 * @param string $register Register reference.
-	 * @param string $schema Schema reference.
-	 *
-	 * @return bool True when the caller may dismiss.
-	 *
-	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-reviewed-pair-is-recorded-as-not-a-duplicate-and-stops-being-offered-req-dmd-003
-	 */
-	private function mayDismiss(string $register, string $schema): bool {
-		$groups = $this->dismissGroups(register: $register, schema: $schema);
-		if ($groups === []) {
-			return false;
-		}
-
-		$user = $this->session->userSession->getUser();
-		if ($user === null) {
-			return false;
-		}
-
-		return $this->isInAnyGroup(user: $user, groups: $groups);
-	}//end mayDismiss()
-
-	/**
-	 * The schema's declared `dismissGroups`, or an empty list when it declares none.
-	 *
-	 * @param string $register Register reference.
-	 * @param string $schema   Schema reference.
-	 *
-	 * @return array<mixed> The declared groups, unfiltered.
-	 */
-	private function dismissGroups(string $register, string $schema): array {
-		$annotation = $this->duplicates->dedupAnnotation(register: $register, schema: $schema);
-		$groups     = ($annotation['dismissGroups'] ?? null);
-		if (is_array($groups) === false) {
-			return [];
-		}
-
-		return $groups;
-	}//end dismissGroups()
-
-	/**
-	 * Whether the user is in one of the named groups; names that are not a non-empty string are skipped.
-	 *
-	 * @param IUser        $user   The signed-in user.
-	 * @param array<mixed> $groups The declared group names.
-	 *
-	 * @return bool True at the first group the user is in.
-	 */
-	private function isInAnyGroup(IUser $user, array $groups): bool {
-		foreach ($groups as $group) {
-			if (is_string($group) === false || $group === '') {
-				continue;
-			}
-
-			if ($this->session->groupManager->isInGroup($user->getUID(), $group) === true) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end isInAnyGroup()
 
 	/**
 	 * The fingerprint of the pair being dismissed, computed by the SAME
