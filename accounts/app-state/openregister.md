@@ -152,3 +152,4 @@ Goal 1: main's `ratchet` job was red for every PR into main (inherited: php unit
 Other #16477 red: Newman flow-subjects, not looked at yet.
 Stale dirty PRs (not touched): #10466 #10464 #10281 #10280 (Nov build/* into main, conflicting).
 Perf (lane perf-openregister, same run): the boot schema list item is met (PERF-HANDOFF dd-7 lines); nothing else open for OR without a decision (#12461 draft).
+- 2026-12-20T00:27:54Z dd-7 later: #16479 also carries the Newman flow-subjects fix (generator marks each scene's last node exit: true; FlowDeadEnd refused all flows with 409; local 39/39 assertions). Newman crud still 7 red: File 1-6 get 503 from MalwareScanGate because the CI stack has no files_antivirus (spec REQ-UMS-001 requires refusing then). QUESTION queued: install a scanner in the Newman job or have the collection expect 503. Next owner: after #16479 merges, read the next main CI verdict; then the remaining ratchet margin list above.
