@@ -357,3 +357,8 @@
 - Setup that works now: from composer-local.json AND composer-local.lock drop phpstan/*, vimeo/psalm, psalm/*, weirdan/* and roave/security-advisories (it conflicts with PHP 8.4.28), then 'composer update --lock --no-scripts' and 'composer install --prefer-source --no-scripts'; git checkout composer-local.* after. Run tests with PORTALIQ_OPENREGISTER_LIB=/home/user/openregister/lib (OR checkout in the session). 'npm ci --ignore-scripts' ~1 min.
 - TRAP: base your own branch on #4739's head (open cov PRs conflict in the same spec files if merged together); gate-19 whole tree = run check_e2e_coverage.py WITHOUT HYDRA_GATE_BASE_REF.
 - Left: ~950 untagged, nearly all browser (Playwright) scenarios or UI-compound; server-only ones need new PHPUnit tests (identity-space provision with BSN, intake-form render steps, cosign). Goals 3 and 4 not started.
+
+## 2026-12-20T20:02Z dd-3 (opus), cov-portaliq-a-m + cov-portaliq-n-z
+- portaliq#4801 (feature/cov-portaliq-a-m-1220-dd3, 7 scenarios, a-m 198 -> 191) and portaliq#4802 (feature/cov-portaliq-n-z-1220-dd3, 6 scenarios, n-z 1098 -> 1092), both -> feature/test-coverage and non-draft. Only spec annotations `@e2e exclude covered by <test> (phpunit)` pointing at existing tests, each run green. Full PHPUnit 8577 OK.
+- Method: rank the uncovered scenarios against test method names, read the Then next to the asserts, and skip scenarios that open cov PRs already annotate. About 1 in 4 candidates holds.
+- Composer: `bash ~/st/bin/composer-cloud.sh <checkout>` took under 1 min.

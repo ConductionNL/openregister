@@ -1,1 +1,1 @@
-2026-12-20T19:53:19Z rn-2 app-openregister: #16469 +4 commits, gate uncovered 1472->1468 (admin bypass, org list, reject list, two-step approval), main red only phpmd (10 PRs in flight)
+2026-12-20T20:06:21Z rn-4 app-openregister: #16469 +2 commits, 3 zoeken-filteren scenarios linked via 3 new tests

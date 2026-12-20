@@ -1,1 +1,1 @@
-2026-12-20T18:25:46Z cx-6 #16504 (non-draft, head d3557cd1): CBO 11 -> 0 on 11 classes, CI running
+2026-12-20T20:08:08Z dd-8 or-phpmd-coupling-2: FlowHopRouting CBO 16 -> 11 on #16504 (head f2f8bc42), + fixed ConfigurationSourceFetcher ctor for --new-units

@@ -255,3 +255,11 @@
 - FINDING (product gap, fix lane): federated-catalog-sync 'Unsubscribing removes the peer's entries': FederationService::removePeer only drops config and counters, it deletes no mirror objects.
 - Not mapped: mcp-tool-surface 113 (ReviewService forcing pending is only mocked in handler test), org-archimate-export x13 (one golden recording test; scenario-level mapping needs a read of the recording), open-data-publishing 42/84/114/123/130.
 - Next: those, then the 55 no_claim ones (check_exclusion_evidence.py . --mode report).
+
+## 2026-12-20T20:04:33Z cb-4 (sonnet)
+- Goal 1: main db3ada50 green; 24 lane PRs into feature/* all mergeable_state clean.
+- Goal 2: stackiq#2894 (feature/cov-stackiq-cb4-1220 -> feature/test-coverage, non-draft, 4 commits): PublicationControllerTest (no publishing group -> 403 on forged publish/depublish), IntakeModerationTest (every forbidden key discarded), SettingsControllerArchiMateExportTest (org-export flags; anonymous 401), ArchiMateExportSharedUsageStyleTest (no deelnames, option on). All mutation-checked; tests/Unit 5639 OK before the last two commits (Controller dir 823 OK). Exclusions now naming tests: open-data-publishing 42/123/130, org-archimate-export 244 + 372. Unverifiable 103 -> 98.
+- CODE FIX in the PR: SettingsController::exportOrgArchiMate read flags with === 'true'; spec says 1/yes/TRUE are truthy -> exportFlag() via FILTER_VALIDATE_BOOLEAN.
+- FINDING (spec drift): org-archimate-export spec names a 'Deelnames (Softwarecatalogus)' folder and deelname id 'id-swc-app-{deelname-uuid}'; code writes elements 'deelname-app-<module>' and no such folder string exists in lib/. Block at spec line 324 therefore not claimed. Also '?deelnames=true' alone still includes modules (default true), spec 'Only deelnames' says modules excluded.
+- Left: open-data-publishing 58/66/84/92 are Newman (need stack); org-archimate-export XML-generation blocks (29..223, 280, 300) need scenario-level reading of the XML tests.
+2026-12-20T20:11:13Z cc-6 (sonnet) no code change: setup only (clone, checker run: 419 scenarios open, main db3ada50 green, 24 lane PRs already open); handed back
