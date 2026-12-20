@@ -76,3 +76,5 @@
 2026-12-20T21:46:50Z rn-3 start
 2026-12-20T21:47:30Z rn-3 end perf-nextcloud-vue nothing buildable, released
 2026-12-20T21:47:52Z rn-3 end app-planninq done-nothing-to-do
+2026-12-20T21:48:22Z rn-3 end app-larpinq nothing-to-do
+- 2026-12-20T21:48:22Z rn-3 run-end 17m reason:other: every free lane (perf-nextcloud-vue, app-planninq, app-larpinq) checked and has no buildable work; the reds on main (openregister ratchet, opencatalogi docs capture, dossiq) sit in lanes leased by other workers; remaining apps' lanes were run in the last 90 minutes lanes:perf-nextcloud-vue,app-planninq,app-larpinq
