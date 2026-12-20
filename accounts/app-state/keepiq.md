@@ -326,3 +326,9 @@
   - createItem refuses a passkey type, updateItem refuses a key change on a passkey (both 'invalid'; extension-vault scenario cited).
 - May conflict with #2342 on openspec/specs/extension-release and extension-vault citations: whoever merges second merges main in and keeps both.
 - Left from the decisions (code follows spec): system lock locks EVERY account (extension-baseline; keep the offered timeout options); team-folder per-secret move-out revocation (PHP lib, security); TOTP pending intent is an OpenSpec task, not a fix. Spec-follows-code items (b-f, vault-sync, From settings, One match rule, no session storage) are spec edits for the coverage branch.
+
+## 2026-12-20T18:49:16Z rn-2 (sonnet), app-keepiq, measurement only
+- Goal 1: main 448f0dd8 all workflows success; no open PR CONFLICTING (#2352 blocked on CI only; #2342/#2343/#2345/#2346 clean). #2351 merged.
+- Goal 2: gate-19 on cov-keepiq-1219h (97344ee) lists 160 scenarios missing @e2e (full list: run-hydra-gates.sh --full . from a clone of .github hydra-gates, log hydra-gate-e2e-coverage.log). By spec: mobile-vault 17, mobile-system-autofill 8, extension-totp-autofill 8 (drift, QUESTION queued), extension-store-release 7, mobile-release 6, mobile-pwa 5, mobile-pairing-and-unlock 5, terraform-provider 4, emergency-access 4, extension-baseline 4, clients-browser-builds 4, rest 1-3 each.
+- Tractable next: application-mgmt 'Write secret for application' (SecretServiceCreateRowTest::testCreateForApplicationStoresAnApplicationRow covers the encrypted-under-app-suite half; the write-without-read half still needs its own assertion), emergency-access x4, link-sharing x3, secret-version-history x2.
+- Env note: composer install --prefer-dist in this sandbox leaves vendor/ without bin (dist zipballs refused); use the composer-local route in WORKER.md before running phpunit. Nothing pushed to keepiq this run.
