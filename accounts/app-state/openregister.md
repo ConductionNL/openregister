@@ -493,3 +493,4 @@ Perf (lane perf-openregister, same run): the boot schema list item is met (PERF-
 
 ## 2026-12-20T15:01:45Z perf-openregister (cx-8)
 - openregister#16496 into feature/performance: identity-free backend l10n/en.json generated from l10n/source/en.json (decision 20 Dec 12:35Z). READY. Left: live check (tasks 3.1).
+- 2026-12-20T15:11:18Z cx-7 or-phpmd-size: claiming ArchivalAnnotationValidator, PdfMetadataSanitizer, McpServerController, RelationsController, ApprovalChainAnnotationInstaller (EC-51), then TooManyMethods-26 SearchTrailMapper, DestructionReviewService, GenericStoreController. Onto #16491's branch.
