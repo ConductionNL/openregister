@@ -30205,3 +30205,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T21:30Z or-unit-U13 HALTED: no WORKER= in routine prompt (wave7 HALT, 13 Dec); no unpushed work, no leases held [skip ci]
 - 2026-12-20T21:32:58Z perf-decidiq-d1 HALTED
 - 2026-12-20T21:33:55Z integriq-d1 HALTED
+- 2026-12-20T21:36:42Z hours-kpi-1220 (pool dd-2) READY nextcloud-vue#3633 hours-kpi-1220 @weekStart/@nextWeekStart + stat limitStyle "remaining" + static-limit fallback (full Jest 23,788 green locally; the one red, schema-version spec, fixed on the branch). Draft only because it was opened before the full run finished. Also open: design-system#1583 (LpToday board, 5 KPI cards), launchpad#4562 (DRAFT, template card; needs a nextcloud-vue release with #3633 bumped in). humaniq: no schema change needed; demo seed for 'this week' not done (seeds have fixed dates, OR seed import has no relative dates). Notes: accounts/app-state/hours-kpi-1220.md
