@@ -1,1 +1,1 @@
-2026-12-20T00:13:20Z rc-6 app-hermiq: replay dry-run test (383->382)
+2026-12-20T00:57:21Z rc-2 sonnet app-hermiq: #2480 coverage 382->360 (10 new or strengthened tests, ~20 scenarios linked, mutation-checked), fixed a broken dry-run test on the branch; main green

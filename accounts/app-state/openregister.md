@@ -153,3 +153,6 @@ Other #16477 red: Newman flow-subjects, not looked at yet.
 Stale dirty PRs (not touched): #10466 #10464 #10281 #10280 (Nov build/* into main, conflicting).
 Perf (lane perf-openregister, same run): the boot schema list item is met (PERF-HANDOFF dd-7 lines); nothing else open for OR without a decision (#12461 draft).
 - 2026-12-20T00:27:54Z dd-7 later: #16479 also carries the Newman flow-subjects fix (generator marks each scene's last node exit: true; FlowDeadEnd refused all flows with 409; local 39/39 assertions). Newman crud still 7 red: File 1-6 get 503 from MalwareScanGate because the CI stack has no files_antivirus (spec REQ-UMS-001 requires refusing then). QUESTION queued: install a scanner in the Newman job or have the collection expect 503. Next owner: after #16479 merges, read the next main CI verdict; then the remaining ratchet margin list above.
+
+## 2026-12-20T00:51:12Z dd-4 (lane perf-openregister, short)
+- Duplicate-request sweep on the reference stack (NC 35.0.4, OR 2.2.0-dev.20261219215032 release tarball, admin): all 36 parameterless OR page routes from src/manifest.json loaded in full, identical method+url+body counted per load: none sent twice (4-12 app/ocs requests per page; /operations 12, / 11). Agrees with cx-2's 00:35Z pass: no [S]/[M] OR item is buildable without a decision or a security review.

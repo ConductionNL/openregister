@@ -68,3 +68,5 @@
 2026-12-19T23:02:17Z rc-2 end app-shillinq green:yes scenarios:1953->1915 perf:0 sig:0
 - 2026-12-19T23:02:17Z rc-2 run-end 30m reason:context-full lanes:app-shillinq
 2026-12-20T00:33:50Z rc-2 start
+2026-12-20T00:57:21Z rc-2 end app-hermiq green:yes scenarios:382->360 perf:0 sig:0
+- 2026-12-20T00:57:21Z rc-2 run-end 23m reason:context-full lanes:app-hermiq

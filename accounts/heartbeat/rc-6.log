@@ -49,3 +49,6 @@
 - 2026-12-19T21:37:19Z rc-6 run-end 34m reason:other: coverage batches left need a live stack or new service doubles, and every push to #16469 restarts its CI (12+ pushes already) lanes:app-openregister
 2026-12-20T00:02:13Z rc-6 start
 - 2026-12-20T00:13:20Z rc-6 run-end 13m reason:other: hermiq coverage remainder is UI/OR-side, other app lanes leased or recently worked lanes:app-hermiq
+2026-12-20T01:02:13Z rc-6 start
+2026-12-20T01:10:36Z rc-6 end app-dossiq green:no(#10034 waits on merge) scenarios:3442->3440 perf:0 sig:0
+- 2026-12-20T01:10:36Z rc-6 run-end 22m reason:other: remaining dossiq coverage needs a live stack or test strengthening; other free app lanes worked <30 min ago by dd/rn/rc lanes:app-dossiq
