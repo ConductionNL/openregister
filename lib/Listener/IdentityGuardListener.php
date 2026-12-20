@@ -119,7 +119,7 @@ class IdentityGuardListener implements IEventListener {
 	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
 	 */
 	private static function isGuarded(Event $event): bool {
-		return $event instanceof ObjectUpdatingEvent && IdentityRewriteScope::isActive() === false;
+		return $event instanceof ObjectUpdatingEvent && (new IdentityRewriteScope())->isActive() === false;
 	}//end isGuarded()
 
 	/**
