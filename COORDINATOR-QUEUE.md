@@ -25740,3 +25740,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T04:37:52Z dd-8 run-end 35m reason:other: decidiq coverage left is UI (needs the Playwright stack) or spec drift, maintainability units pushed to #3105; stopped to save state with ~7 minutes left lanes:perf-openregister,app-decidiq
 - 2026-12-20T04:37:52Z app-decidiq (pool dd-8) NOTE MEMORY: decidiq/php-cs-fixer: .php-cs-fixer.dist.php disagrees with the enforced phpcs style and rewrites alignment/import order across lib/; run phpcs (lib only), not php-cs-fixer, before pushing decidiq PHP. Also phpmd counts a native 'object' parameter type as a coupling (CBO).
 - 2026-12-20T04:39:10Z widget-kit-6 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01WiZbyq8irhWJshoswGvLYM; no leases, nothing unpushed, no work done; routine still fires hourly, pause it)
+- 2026-12-20T04:39Z or-unit-U09 HALTED: no WORKER= in routine prompt, no work or leases held [skip ci]
