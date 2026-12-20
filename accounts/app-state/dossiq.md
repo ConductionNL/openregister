@@ -412,7 +412,6 @@
 ## cov claims
 - 2026-12-20T19:33Z dd-3 cov-dossiq-n-z: unit-test-coverage, security-hardening, termijn-pause-extension, termijn-binding, termijn-reporting, related-case-linking, result-type-management, tenant-organisation-boundary, woo-request-intake, workflow-definitions-to-flow, zaaktype-versioning, portal-contribution, process-mining-bottlenecks
 - 2026-12-20T19:35Z cc-8 cov-dossiq-a-m: case-search-via-or-unified-search, case-page, dossiq-app-scaffold, dossiq-sociaal-domein-wmo, besluitvorming-workflow
-- 2026-12-20T19:33Z dd-3 cov-dossiq-n-z: unit-test-coverage, security-hardening, termijn-pause-extension, termijn-binding, termijn-reporting, related-case-linking, result-type-management, tenant-organisation-boundary
 
 ## 2026-12-20T19:34:54Z cc-8 (opus), cov-dossiq-a-m
 - dossiq#10122 (feature/cov-dossiq-1220-cc8 -> feature/test-coverage, non-draft): case-search-via-or-unified-search 25 -> 14 missing. New tests/Unit/Settings/CaseSearchDeclarationsTest.php (7 tests, mutation-checked), one exclusion at ShippedDeclarationsOpenRegisterAcceptsTest, 3 Playwright anchors.
