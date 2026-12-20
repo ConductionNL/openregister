@@ -34,3 +34,5 @@
 2026-12-20T14:52:17Z cx-1 end or-phpmd-static StaticAccess: 13->0 on touched files (#16494, -4 suppressions)
 2026-12-20T14:53:02Z cx-6 start
 2026-12-20T14:53:57Z cx-5 start
+2026-12-20T14:55:18Z cx-1 end tasks-order-by-due-1220 openregister#16495 draft (root cause fixed; launchpad part next)
+- 2026-12-20T14:55:18Z cx-1 run-end 29m reason:other: two lanes worked (or-phpmd-static batch pushed to #16494, tasks-order-by-due root cause fixed in draft #16495); the sandbox clock reads slow vs. work done, launchpad side needs its repo attached and a fresh run lanes:or-phpmd-static,tasks-order-by-due-1220
