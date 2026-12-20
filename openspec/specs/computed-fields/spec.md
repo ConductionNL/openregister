@@ -698,6 +698,7 @@ MUST raise an `EvaluationException`, never return a silent default.
 - **WHEN** `b` resolves to `0`
 - **THEN** an `EvaluationException` MUST be raised requiring non-zero numeric operands
 - **AND** when any operand of `+ - * %` (or their aliases) is non-numeric an `EvaluationException` MUST be raised
+- @e2e exclude calculation engine behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Calculation\EvaluatorScenarioTest::testArithmeticGuardsRejectNonNumericAndZeroDivisorOperands
 
 #### Scenario: Comparison normalises ISO-date operands before ordering
 @e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
@@ -713,6 +714,7 @@ MUST raise an `EvaluationException`, never return a silent default.
 - **AND** when `to` is before `from` the result MUST be negative
 - **AND** an unsupported `unit` MUST raise an `EvaluationException`
 - **AND** an unparseable `from` or `to` MUST yield null
+- @e2e exclude calculation engine behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Calculation\EvaluatorScenarioTest::testDateDiffComputesASignedIntegerDifferenceInTheRequestedUnit
 
 ### Requirement: Calculation annotations MUST be validated at schema-save time
 
@@ -1028,6 +1030,7 @@ recognised by `CalculationAnnotationValidator`.
 - **WHEN** the calculation is evaluated
 - **THEN** the result MUST be `ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad`
 - **AND** repeated evaluation of the same operand MUST yield the same digest
+- @e2e exclude calculation engine behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Calculation\EvaluatorScenarioTest::testHashAStringOperandDeterministically
 
 #### Scenario: Hash a stringified non-string operand
 - **GIVEN** a calculation `{ "sha256": [ { "prop": "@aggregate.contributingIds" } ] }` whose operand resolves to a non-string value
@@ -1041,6 +1044,7 @@ recognised by `CalculationAnnotationValidator`.
 - **WHEN** the calculation is evaluated
 - **THEN** the result MUST be `null`
 - **AND** the calculation MUST NOT return the SHA-256 of an empty string
+- @e2e exclude calculation engine behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Calculation\EvaluatorScenarioTest::testANullOperandYieldsNullNotAHash
 
 ### Requirement: The rematerialise command writes as the system
 
@@ -1061,11 +1065,13 @@ The calculation engine MUST provide a `graduated` operator taking `[quantity, ba
 - **GIVEN** bands `[{upTo: 3, rate: 2}, {upTo: 8, rate: 3}, {rate: 5}]`
 - **WHEN** `graduated` is evaluated for quantity 9
 - **THEN** the result MUST be 26 (3 x 2 + 5 x 3 + 1 x 5)
+- @e2e exclude calculation engine behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Calculation\GraduatedRateTest::testEachBandChargesItsOwnRate
 
 #### Scenario: The cap holds
 - **GIVEN** the same bands and cap 40
 - **WHEN** `graduated` is evaluated for quantity 13
 - **THEN** the result MUST be 40
+- @e2e exclude calculation engine behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Calculation\GraduatedRateTest::testTheCapHoldsTheAmount
 
 ### Requirement: The rate of the band a unit falls in (REQ-GRC-02)
 
@@ -1075,6 +1081,7 @@ The calculation engine MUST provide a `bandRate` operator taking `[unit, bands]`
 - **GIVEN** bands `[{upTo: 3, rate: 2}, {upTo: 8, rate: 3}, {rate: 5}]`
 - **WHEN** `bandRate` is evaluated for units 3, 4 and 9
 - **THEN** the results MUST be 2, 3 and 5
+- @e2e exclude calculation engine behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Calculation\GraduatedRateTest::testBandRateAtTheBoundaries
 
 ### Requirement: A malformed schedule is refused (REQ-GRC-03)
 
@@ -1084,6 +1091,7 @@ An empty schedule, a schedule that is not a list, a band without a numeric rate,
 - **GIVEN** bands `[{upTo: 5, rate: 1}, {upTo: 3, rate: 2}]`
 - **WHEN** `graduated` is evaluated
 - **THEN** evaluation MUST fail with an evaluation error
+- @e2e exclude calculation engine behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Calculation\GraduatedRateTest::testAMalformedScheduleIsRefused (falling bounds)
 
 ### Requirement: A literal operand is data (REQ-GRC-04)
 
@@ -1295,43 +1303,52 @@ The `CalculationEvaluator` JSON-AST interpreter SHALL support seven additional p
 #### Scenario: max returns the largest numeric operand
 - **WHEN** an expression `{ "max": [ { "prop": "a" }, { "prop": "b" }, 5 ] }` is evaluated against an object where `a = 3` and `b = 9`
 - **THEN** the result MUST be `9`
+- @e2e exclude calculation engine behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Calculation\OperatorScenarioTest::testMaxReturnsTheLargestNumericOperand
 
 #### Scenario: max skips null operands and returns null when all operands are null
 - **WHEN** `{ "max": [ { "prop": "missing1" }, { "prop": "missing2" } ] }` is evaluated and both properties are absent
 - **THEN** the result MUST be `null`
 - **AND** when at least one operand is present, only the present operands MUST be considered
+- @e2e exclude calculation engine behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Calculation\OperatorScenarioTest::testMaxSkipsNullOperands
 
 #### Scenario: min returns the smallest numeric operand
 - **WHEN** `{ "min": [ 10, { "prop": "a" }, 4 ] }` is evaluated against an object where `a = 7`
 - **THEN** the result MUST be `4`
+- @e2e exclude calculation engine behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Calculation\OperatorScenarioTest::testMinReturnsTheSmallestNumericOperand
 
 #### Scenario: non-numeric operand to max raises an evaluation error
 - **WHEN** `{ "max": [ 1, "abc" ] }` is evaluated and `"abc"` is a non-null non-numeric value
 - **THEN** an `EvaluationException` MUST be raised
+- @e2e exclude calculation engine behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Calculation\OperatorScenarioTest::testNonNumericOperandToMaxRaisesAnEvaluationError
 
 #### Scenario: coalesce returns the first non-null operand
 - **WHEN** `{ "coalesce": [ { "prop": "missing" }, { "prop": "fallback" } ] }` is evaluated against an object where `missing` is absent and `fallback = "x"`
 - **THEN** the result MUST be `"x"`
+- @e2e exclude calculation engine behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Calculation\OperatorScenarioTest::testCoalesceReturnsTheFirstNonNullOperand
 
 #### Scenario: coalesce returns null when every operand is null
 - **WHEN** `{ "coalesce": [ { "prop": "a" }, { "prop": "b" } ] }` is evaluated and both are absent
 - **THEN** the result MUST be `null`
+- @e2e exclude calculation engine behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Calculation\OperatorScenarioTest::testCoalesceReturnsNullWhenEveryOperandIsNull
 
 #### Scenario: abs returns the absolute value
 - **WHEN** `{ "abs": [ { "prop": "variance" } ] }` is evaluated against an object where `variance = -12.5`
 - **THEN** the result MUST be `12.5`
 - **AND** a null operand MUST yield `null`
+- @e2e exclude calculation engine behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Calculation\OperatorScenarioTest::testAbsReturnsTheAbsoluteValue
 
 #### Scenario: round honours an optional precision operand
 - **WHEN** `{ "round": [ { "prop": "amount" }, 2 ] }` is evaluated against an object where `amount = 3.14159`
 - **THEN** the result MUST be `3.14`
 - **AND** `{ "round": [ 3.6 ] }` (no precision) MUST return `4`
 - **AND** a non-integer precision operand MUST raise an `EvaluationException`
+- @e2e exclude calculation engine behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Calculation\OperatorScenarioTest::testRoundHonoursAnOptionalPrecisionOperand
 
 #### Scenario: year extracts the four-digit year from a date
 - **WHEN** `{ "year": [ { "prop": "@self.created" } ] }` is evaluated and `@self.created` is the ISO date `2026-06-20T10:00:00+00:00`
 - **THEN** the result MUST be the integer `2026`
 - **AND** an unparseable or absent date operand MUST yield `null`
+- @e2e exclude calculation engine behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Calculation\OperatorScenarioTest::testYearExtractsTheFourDigitYearFromADate
 
 #### Scenario: monthsElapsed returns whole calendar months between two dates
 - **WHEN** `{ "monthsElapsed": [ "2026-06-20", "2026-01-20" ] }` is evaluated
@@ -1340,6 +1357,7 @@ The `CalculationEvaluator` JSON-AST interpreter SHALL support seven additional p
 - **AND** when the later operand precedes the earlier operand the result MUST be negative
 - **AND** an unparseable operand MUST yield `null`
 - **AND** fewer than two operands MUST raise an `EvaluationException`
+- @e2e exclude calculation engine behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Calculation\OperatorScenarioTest::testMonthsElapsedReturnsWholeCalendarMonthsBetweenTwoDates
 
 ### Requirement: A sequence may count separately per value of a property
 
@@ -1652,14 +1670,17 @@ The `CalculationEvaluator` SHALL support the operator `length` with one operand,
 #### Scenario: length counts the characters of a text
 - **WHEN** `{ "length": [ { "prop": "description" } ] }` is evaluated against an object where `description = "Café"`
 - **THEN** the result MUST be `4`
+- @e2e exclude calculation engine behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Calculation\OperatorScenarioTest::testLengthCountsTheCharactersOfAText
 
 #### Scenario: length of a missing text is 0
 - **WHEN** `{ "gt": [ { "length": [ { "prop": "description" } ] }, 100 ] }` is evaluated against an object without `description`
 - **THEN** the result MUST be `false`
+- @e2e exclude calculation engine behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Calculation\OperatorScenarioTest::testLengthOfAMissingTextIsZero
 
 #### Scenario: length counts the items of a list
 - **WHEN** `{ "length": [ { "prop": "tags" } ] }` is evaluated against an object where `tags = ["a", "b", "c"]`
 - **THEN** the result MUST be `3`
+- @e2e exclude calculation engine behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Calculation\OperatorScenarioTest::testLengthCountsTheItemsOfAList
 
 #### Scenario: a schema using length validates
 - **WHEN** a schema declares a calculation whose expression uses `length`
