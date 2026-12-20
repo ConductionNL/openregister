@@ -6050,6 +6050,7 @@ Controller/Support/GitHubIssueListing.php,,Controller,,,,,Configuration
 Controller/Support/GitHubTokenFailure.php,,Controller,,,,,Configuration
 Controller/Support/LinkRemoval.php,,Controller,,,,,Integrations
 Controller/Support/MergeControllerServices.php,,Controller,,,,,Compliance
+Controller/Support/OAuth2StartParams.php,,Controller,,,,,Integrations
 Controller/Support/OAuth2StartRequest.php,,Controller,,,,,Integrations
 Controller/Support/OAuth2StartRun.php,,Controller,,,,,Integrations
 Controller/Support/OperationsActingRequest.php,,Controller,,,,,Configuration

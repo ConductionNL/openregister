@@ -58,6 +58,7 @@ use OCA\OpenRegister\Service\Credential\OAuth2Revocation;
 
 /**
  * @covers \OCA\OpenRegister\Controller\CredentialOauth2Controller
+ * @covers \OCA\OpenRegister\Controller\Support\OAuth2StartParams
  * @uses \OCA\OpenRegister\Controller\Support\CredentialOauth2Mappers
  * @uses \OCA\OpenRegister\Controller\Support\CredentialOauth2Domain
  * @uses \OCA\OpenRegister\Controller\Support\AccessLinkPlatform

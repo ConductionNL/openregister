@@ -2648,6 +2648,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/SaveObject/EntityLookup[.]php$'
         - type: directory
+          value: 'lib/Service/Object/SaveObject/EntityReferenceMatch[.]php$'
+        - type: directory
           value: 'lib/Service/Object/SaveObject/FieldValue[.]php$'
         - type: directory
           value: 'lib/Service/Object/SaveObject/FileFormat[.]php$'
@@ -3477,6 +3479,8 @@ deptrac:
           value: 'lib/Service/Rbac/RelationshipGrantAsk[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/RelationshipGrantDeclaration[.]php$'
+        - type: directory
+          value: 'lib/Service/Rbac/RelationshipGrantFieldErrors[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/RemoteGrantObjectReader[.]php$'
         - type: directory
@@ -6461,6 +6465,8 @@ deptrac:
           value: 'lib/Controller/Support/MapLinksControllerServices[.]php$'
         - type: directory
           value: 'lib/Controller/Support/MappingsControllerServices[.]php$'
+        - type: directory
+          value: 'lib/Controller/Support/OAuth2StartParams[.]php$'
         - type: directory
           value: 'lib/Controller/Support/OAuth2StartRequest[.]php$'
         - type: directory
