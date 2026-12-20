@@ -830,6 +830,7 @@ When ownership is `decider` for the relation's schema (from `x-openregister-revi
 - **GIVEN** the same decision
 - **WHEN** a member of `woo-coordinator` changes it
 - **THEN** a new decision is stored with the coordinator as `decidedBy`, superseding the first, and the audit row of the relation records the change
+- @e2e exclude an HTTP contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Decision\RelationDecisionServiceBehaviourTest::testACoordinatorChangingTheDecisionSupersedesItInTheirNameThroughTheAuditedWrite and OCA\OpenRegister\Tests\Unit\Db\EntityRelationMapperUpdateDecisionMetadataTest::testFlippingSkipEmitsAuditEntry
 
 #### Scenario: an undecided occurrence is open to any reviewer
 
