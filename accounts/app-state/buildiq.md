@@ -234,3 +234,6 @@
 - TRAP: AppOverrideService, ExportsController, ManifestResolverService sit at TooManyMethods 25 (ManifestResolverService also at 1000 lines), AppRepoSerializer at ~1000 lines: splits there reverted. ExportsController::slugSearchService uses class_exists, resolveApplicationUuid uses container->has (a test pins the difference): do not merge them.
 - TOOL: full unit run without the AppPackageImport memory case: `php -d memory_limit=2G vendor/bin/phpunit -c phpunit.xml --no-coverage --filter '/^(?!.*AppPackageImport)/' tests/Unit`. Ratchet the batch against the previous PR head, not the PR base (the branch is ~490 commits past feature/refactoring, so the base diff reports 2000 units).
 - Next: ApplicationsController filterApplicationsByRole/resolveVersionBlob/requirePermission/resolveApplicationBySlug, ApplicationVersionsController release/update/create/merge, AutomationCompilerService compile/compileFlowBackend, CopilotService plan/requestPlanFromLlm (params 6: pack first), ApplicationVersionService guardNoCycle.
+
+## 2026-12-20T15:56:34Z cc-4 (sonnet) app-buildiq run, short
+- Goal 1: main a6cd0365 green (21 success, 9 skipped); open PRs clean (#2522 mergeable). Goals 2-3: nothing new. Goal 4: not started (setup cost: clone is 490 commits behind the #2522 head; next owner continue from #2522 head d9e79c0e and the Next list of dd-3).

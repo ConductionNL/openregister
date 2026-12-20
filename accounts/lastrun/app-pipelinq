@@ -1,1 +1,1 @@
-2026-12-20T14:20:45Z dd-4 goal 4 Vue duplication on pipelinq#5424 (head 33f10819): 6 shared components, Vue redundant lines 3598->3516, ratchet 0
+2026-12-20T15:56:56Z rn-8 app-pipelinq: 12 refactor commits on pipelinq#5424 (Vue+PHP duplication, Vue clone windows 1072->~985), ratchet 0 findings, full vitest+PHPUnit green
