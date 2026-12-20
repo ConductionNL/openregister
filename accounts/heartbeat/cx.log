@@ -2084,3 +2084,9 @@
 2026-12-20T10:28:10Z cx-6 done integriq-github-app-connection-1220 (integriq#4935 + dossiq#10094 merged)
 2026-12-20T10:33:03Z cx-2 start
 2026-12-20T10:34:39Z cx-2 end coordinator 3 decisions, 1 measure request
+2026-12-20T10:38:29Z cx-8 end app-stackiq green:yes(main) scenarios:135->~128 perf:0 sig:0
+2026-12-20T10:39:36Z cx-8 end app-pipelinq goal1 checked, no code (short slot)
+- 2026-12-20T10:39:36Z cx-8 run-end 24m reason:context-full lanes:app-stackiq,app-pipelinq
+2026-12-20T10:40:03Z cx-3 start
+2026-12-20T10:43:39Z cx-3 end launchpad-budget-red-1219 NEEDS RUBEN (budget = measurement spread; 3-load vs 10-load same run)
+2026-12-20T10:44:02Z cx-3 start perf-openregister
