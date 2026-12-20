@@ -1,1 +1,1 @@
-2026-12-20T19:54:33Z cc-3 sonnet app-buildiq: 5 units split on #2522, 1 test
+2026-12-20T20:36:52Z rn-7 app-buildiq: two splits tried and reverted (class complexity / method count limits); notes in app-state
