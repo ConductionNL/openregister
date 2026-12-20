@@ -107,3 +107,5 @@
 - 2026-12-20T10:34:13Z rc-1 run-end 17m reason:other: remaining free app lanes need long stacks or have only 3-param units left; context budget used lanes:conduction-boards-gap-1217(waiting),app-larpinq
 2026-12-20T11:27:01Z rc-1 start
 2026-12-20T11:27:01Z rc-1 budget-stop ?/93 (coordinating reserve 85 week)
+2026-12-20T12:26:54Z rc-1 start
+2026-12-20T12:26:54Z rc-1 budget-stop ?/93 (coordinating reserve: week>=85)

@@ -1,0 +1,1 @@
+2026-12-20T12:21:03Z cx-7 jira-migration#9 (feature/fidelity-matrix, non-draft): dd-6 pass 1+2 + cx-7 pass 3 (cases.py route, check rows measured) + scripts/fidelity_inventory.py with tests; fixes next
