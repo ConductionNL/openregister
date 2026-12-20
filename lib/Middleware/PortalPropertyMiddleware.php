@@ -35,19 +35,17 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Middleware;
 
 use Exception;
-use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\PortalPropertyRefusedException;
 use OCA\OpenRegister\Kernel\Contracts\PortalPropertyPolicyInterface;
 use OCA\OpenRegister\Kernel\Contracts\PortalPropertyScopedControllerInterface;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Middleware\Support\PortalStoredValues;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\AppFramework\Middleware;
 use OCP\IRequest;
-use Psr\Container\ContainerInterface;
 use Throwable;
 
 /**
@@ -93,33 +91,22 @@ class PortalPropertyMiddleware extends Middleware {
 	 * largest graph the app has (~12-16 ms to construct): requests that never
 	 * touch an object (settings, setup, flow tasks, dashboards) paid for it
 	 * through this constructor alone. It is only needed for a portal write, so
-	 * it is resolved there, once.
+	 * PortalStoredValues resolves it there, once.
 	 *
-	 * @param IRequest                      $request   The request.
-	 * @param SchemaMapperInterface         $schemas   Resolves the route's schema.
-	 * @param ContainerInterface            $container Resolves the object service on a portal write.
-	 * @param PortalPropertyPolicyInterface $policy    The portal rules.
+	 * @param IRequest                      $request The request.
+	 * @param SchemaMapperInterface         $schemas Resolves the route's schema.
+	 * @param PortalStoredValues            $stored  Reads the stored values a portal write would change.
+	 * @param PortalPropertyPolicyInterface $policy  The portal rules.
 	 *
 	 * @spec openspec/changes/a-property-says-what-the-portal-may-do-with-it/specs/schema-property-exploration/spec.md#requirement-a-property-declares-what-the-portal-may-do-with-it
 	 */
 	public function __construct(
 		private readonly IRequest $request,
 		private readonly SchemaMapperInterface $schemas,
-		private readonly ContainerInterface $container,
+		private readonly PortalStoredValues $stored,
 		private readonly PortalPropertyPolicyInterface $policy,
 	) {
 	}//end __construct()
-
-	/**
-	 * The object service, resolved on first use.
-	 *
-	 * @return ObjectOperationsInterface The object service, reading through RBAC.
-	 *
-	 * @spec openspec/changes/a-property-says-what-the-portal-may-do-with-it/specs/schema-property-exploration/spec.md#requirement-a-property-declares-what-the-portal-may-do-with-it
-	 */
-	private function objects(): ObjectOperationsInterface {
-		return $this->container->get(ObjectOperationsInterface::class);
-	}//end objects()
 
 	/**
 	 * Refuse a portal write that changes a property the portal may not change.
@@ -142,7 +129,7 @@ class PortalPropertyMiddleware extends Middleware {
 		$refused = $this->policy->refusedChanges(
 			properties: $this->properties(),
 			incoming: $this->body(),
-			existing: $this->stored(methodName: $methodName),
+			existing: $this->stored->of(methodName: $methodName),
 			replace: self::WRITES[$methodName]
 		);
 		if ($refused !== []) {
@@ -309,54 +296,4 @@ class PortalPropertyMiddleware extends Middleware {
 
 		return array_diff_key($params, array_flip(self::ROUTE_KEYS));
 	}//end body()
-
-	/**
-	 * The stored values a write would change, read as the caller may read them; null for a create or an object the caller cannot read.
-	 *
-	 * @param string $methodName The write.
-	 *
-	 * @return array<string, mixed>|null The stored values.
-	 *
-	 * @spec openspec/changes/a-property-says-what-the-portal-may-do-with-it/specs/schema-property-exploration/spec.md#requirement-a-property-declares-what-the-portal-may-do-with-it
-	 */
-	private function stored(string $methodName): ?array {
-		$id = $this->storedId(methodName: $methodName);
-		if ($id === null) {
-			return null;
-		}
-
-		try {
-			$objects = $this->objects();
-			$objects->setRegister((string)$this->request->getParam('register'));
-			$objects->setSchema((string)$this->request->getParam('schema'));
-			$objects->setObject($id);
-			$object = $objects->getObject();
-		} catch (Throwable $e) {
-			// Nothing stored the caller may read: the write is judged as a
-			// create, the stricter reading. The controller answers the miss.
-			return null;
-		}
-
-		if (($object instanceof ObjectEntity) === false) {
-			return null;
-		}
-
-		return (array)$object->getObject();
-	}//end stored()
-
-	/**
-	 * The id of the object a write changes; null for a create or a request without a usable id.
-	 *
-	 * @param string $methodName The write.
-	 *
-	 * @return string|null The id.
-	 */
-	private function storedId(string $methodName): ?string {
-		$id = $this->request->getParam('id');
-		if ($methodName === 'create' || (is_string($id) === false && is_int($id) === false)) {
-			return null;
-		}
-
-		return (string)$id;
-	}//end storedId()
 }//end class
