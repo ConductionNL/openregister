@@ -260,53 +260,19 @@ final class OdtFont {
 	 * @return string|null
 	 */
 	private static function unwrapWoff(string $bytes): ?string {
-		$header = self::woffHeader(bytes: $bytes);
+		$tables = new OdtWoffTables();
+		$header = $tables->header(bytes: $bytes);
 		if ($header === null) {
 			return null;
 		}
 
-		$entries = self::woffEntries(bytes: $bytes, count: $header['numTables']);
+		$entries = $tables->entries(bytes: $bytes, count: $header['numTables']);
 		if ($entries === null) {
 			return null;
 		}
 
 		return self::assembleSfnt(flavor: $header['flavor'], entries: $entries);
 	}//end unwrapWoff()
-
-	/**
-	 * A WOFF file's header, or null when it is too short or does not describe the file.
-	 *
-	 * @param string $bytes The WOFF bytes.
-	 *
-	 * @return array<string, int>|null The header: flavor, length, numTables, reserved and totalSfntSize.
-	 */
-	private static function woffHeader(string $bytes): ?array {
-		if (strlen($bytes) < 44) {
-			return null;
-		}
-
-		$header = unpack('Nflavor/Nlength/nnumTables/nreserved/NtotalSfntSize', $bytes, 4);
-		if ($header === false || self::woffHeaderFits(header: $header, size: strlen($bytes)) === false) {
-			return null;
-		}
-
-		return $header;
-	}//end woffHeader()
-
-	/**
-	 * Whether a WOFF header matches its file: its length, at least one table, a font within bounds, room for the directory.
-	 *
-	 * @param array<string, int> $header The unpacked header.
-	 * @param int                $size   The file's size in bytes.
-	 *
-	 * @return bool
-	 */
-	private static function woffHeaderFits(array $header, int $size): bool {
-		$count = $header['numTables'];
-
-		return ($header['length'] === $size && $count >= 1 && $header['totalSfntSize'] <= self::MAX_BYTES
-			&& $size >= (44 + (20 * $count)));
-	}//end woffHeaderFits()
 
 	/**
 	 * The sfnt font built from its flavour and tables: offset table, table directory and padded tables.
@@ -339,29 +305,6 @@ final class OdtFont {
 	}//end assembleSfnt()
 
 	/**
-	 * The tables of a WOFF file, each with its tag, checksum and inflated data, or null when one is malformed.
-	 *
-	 * @param string $bytes The WOFF bytes.
-	 * @param int    $count The number of tables.
-	 *
-	 * @return array<int, array{tag: string, checksum: int, data: string}>|null
-	 */
-	private static function woffEntries(string $bytes, int $count): ?array {
-		$entries = [];
-		for ($index = 0; $index < $count; $index++) {
-			$entry = unpack('a4tag/Noffset/NcompLength/NorigLength/NorigChecksum', $bytes, (44 + (20 * $index)));
-			$data = self::woffTable(bytes: $bytes, entry: $entry);
-			if ($data === null) {
-				return null;
-			}
-
-			$entries[] = ['tag' => $entry['tag'], 'checksum' => $entry['origChecksum'], 'data' => $data];
-		}
-
-		return $entries;
-	}//end woffEntries()
-
-	/**
 	 * The sfnt offset table's search values: the largest power of two not above the table count, and its log2.
 	 *
 	 * @param int $count The number of tables.
@@ -378,62 +321,4 @@ final class OdtFont {
 
 		return [$power, $selector];
 	}//end searchRange()
-
-	/**
-	 * One WOFF table's original bytes, or null when it is out of bounds or does not inflate to its stated length.
-	 *
-	 * @param string              $bytes The WOFF bytes.
-	 * @param array<string, mixed> $entry The table directory entry.
-	 *
-	 * @return string|null
-	 * @SuppressWarnings(PHPMD.ErrorControlOperator) Decodes untrusted bytes; a false result is checked, @ silences its warning.
-	 */
-	private static function woffTable(string $bytes, array $entry): ?string {
-		if (self::woffTableInBounds(bytes: $bytes, entry: $entry) === false) {
-			return null;
-		}
-
-		$data = self::inflateWoffTable(data: substr($bytes, $entry['offset'], $entry['compLength']), entry: $entry);
-		if ($data === null || strlen($data) !== $entry['origLength']) {
-			return null;
-		}
-
-		return $data;
-	}//end woffTable()
-
-	/**
-	 * Whether a WOFF table lies inside the file and does not shrink or grow past MAX_BYTES when inflated.
-	 *
-	 * @param string               $bytes The WOFF bytes.
-	 * @param array<string, mixed> $entry The table directory entry.
-	 *
-	 * @return bool
-	 */
-	private static function woffTableInBounds(string $bytes, array $entry): bool {
-		return ($entry['compLength'] <= $entry['origLength'] && $entry['origLength'] <= self::MAX_BYTES
-			&& ($entry['offset'] + $entry['compLength']) <= strlen($bytes));
-	}//end woffTableInBounds()
-
-	/**
-	 * A WOFF table's data, inflated when it is stored compressed.
-	 *
-	 * @param string               $data  The stored table bytes.
-	 * @param array<string, mixed> $entry The table directory entry.
-	 *
-	 * @return string|null The table bytes, or null when they do not inflate.
-	 *
-	 * @SuppressWarnings(PHPMD.ErrorControlOperator) Decodes untrusted bytes; a false result is checked, @ silences its warning.
-	 */
-	private static function inflateWoffTable(string $data, array $entry): ?string {
-		if ($entry['compLength'] >= $entry['origLength']) {
-			return $data;
-		}
-
-		$inflated = @zlib_decode($data, $entry['origLength']);
-		if ($inflated === false) {
-			return null;
-		}
-
-		return $inflated;
-	}//end inflateWoffTable()
 }//end class

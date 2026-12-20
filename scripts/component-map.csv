@@ -2568,6 +2568,7 @@ Service/Export/Odt/HtmlToOdt.php,103,Service,Configuration,Configuration/Service
 Service/Export/Odt/OdtHouseStyle.php,72,Service,Configuration,Configuration/Service/Export/Odt/OdtHouseStyle.php,0,,Configuration
 Service/Export/Odt/OdtLogo.php,106,Service,Configuration,Configuration/Service/Export/Odt/OdtLogo.php,0,,Configuration
 Service/Export/Odt/OdtFont.php,299,Service,Configuration,Configuration/Service/Export/Odt/OdtFont.php,0,,Configuration
+Service/Export/Odt/OdtWoffTables.php,,Service,,,,,Configuration
 Service/Export/Odt/OdtTableBuilder.php,93,Service,Configuration,Configuration/Service/Export/Odt/OdtTableBuilder.php,0,,Configuration
 Service/Export/Odt/OdtWriter.php,125,Service,Configuration,Configuration/Service/Export/Odt/OdtWriter.php,0,224,Configuration
 Service/Export/Odt/VisibleText.php,22,Service,Configuration,Configuration/Service/Export/Odt/VisibleText.php,0,,Configuration
