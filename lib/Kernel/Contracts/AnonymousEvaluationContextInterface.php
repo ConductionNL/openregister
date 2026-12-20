@@ -36,6 +36,8 @@ interface AnonymousEvaluationContextInterface {
 	 * @param callable $operation The operation to run.
 	 *
 	 * @return mixed Whatever the operation returns.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function run(callable $operation);
 
@@ -43,6 +45,8 @@ interface AnonymousEvaluationContextInterface {
 	 * Whether a forced-anonymous evaluation scope is active.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function isActive(): bool;
 }//end interface
