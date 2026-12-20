@@ -496,3 +496,4 @@
 - 2026-12-20T13:14:59Z dd-3 run-end 47m reason:other: 45 min used; lane batch pushed and PR updated, next item (WriteCause, 150 call sites) left for the next run lanes:or-phpmd-static
 - 2026-12-20T13:18:49Z dd-5 run-end 38m reason:other: two lanes worked to READY PRs (nextcloud-vue#3628, dossiq#10098 fix), both now wait on merges; the remaining free lanes are app-* owner lanes needing a fresh setup that does not fit in the ~7 min left lanes:thematiq-new-menu-1220,perf-dossiq (re-checked waiting: hub-github-dossiq-twoway-sync-1219, conduction-boards-gap-1217, widget-chrome-1218, perf-portaliq)
 2026-12-20T13:21:00Z dd-2 start
+2026-12-20T13:27:50Z dd-3 start
