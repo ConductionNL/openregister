@@ -216,3 +216,4 @@
 2026-12-20T04:53:27Z dd-3 end app-integriq green:yes scenarios:441->430 perf:0 sig:0
 - 2026-12-20T04:53:36Z dd-3 run-end 28m reason:context-full (11 scenarios linked on #4918 in 4 pushes, fix PR integriq#4930 opened and its coverage-guard red fixed; notes in app-state/integriq.md) lanes:app-integriq
 2026-12-20T04:55:59Z dd-7 start
+2026-12-20T05:02:51Z dd-8 start
