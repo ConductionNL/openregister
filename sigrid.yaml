@@ -145,6 +145,7 @@ components:
       - ".*/lib/Service/File/ManagedFileOwnerLookup[.]php"
       - ".*/lib/Service/File/OcrWords[.]php"
       - ".*/lib/Service/File/UrlFetchRefused[.]php"
+      - ".*/lib/Service/Form/ConditionValueChecks[.]php"
       - ".*/lib/Service/Form/JourneyDefinition[.]php"
       - ".*/lib/Service/Form/LocalConditionEvaluator[.]php"
       - ".*/lib/Service/Interaction/AddressedObject[.]php"

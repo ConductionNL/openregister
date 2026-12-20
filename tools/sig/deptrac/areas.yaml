@@ -261,6 +261,8 @@ deptrac:
             - type: directory
               value: 'lib/Service/File/UrlFetchRefused[.]php$'
             - type: directory
+              value: 'lib/Service/Form/ConditionValueChecks[.]php$'
+            - type: directory
               value: 'lib/Service/Form/JourneyDefinition[.]php$'
             - type: directory
               value: 'lib/Service/Form/LocalConditionEvaluator[.]php$'
