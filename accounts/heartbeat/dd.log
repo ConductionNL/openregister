@@ -784,3 +784,4 @@
 2026-12-20T22:56:10Z dd-7 start
 2026-12-20T22:59:31Z dd-5 end app-openregister green:1 red left (ratchet, #16510 open) scenarios:1539->1505 missing perf:0 done sig:0 units
 - 2026-12-20T22:59:31Z dd-5 run-end 18m reason:context-full lanes:app-openregister
+2026-12-20T23:02:56Z dd-8 start
