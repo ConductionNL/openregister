@@ -11,3 +11,8 @@
 - #9 matrix updated (rows marked fixed in #10, pass 4 section with the open list).
 - NEXT: (1) links -> case relations via dossiq CaseRelationService API (relatedCases is not bulk-writable; find its endpoint); (2) cross-project parents second pass; (3) changelog -> audit trail; (4) resolution -> case result (Opgelost / Geen actie nodig); (5) watchers -> followers; (6) Security/Quality, Bron, WBSO real values as tags; then integriq mapper parity (note in integriq-jira-tempo-sync app-state) and the FOR-RUBEN report.
 - 2026-12-20T12:33:53Z apps-extra-ce: scope added (Ruben): issue types → case types, workflows → flows (as configuration), all custom/system fields + entity properties, and a public docs page 'Jira to dossiq: what maps to what'. Config snapshot in jira-migration PR #11.
+
+## 2026-12-20T12:42:04Z dd-4
+- jira-migration#12 (feature/jira-config-mapping, stacked on #11, non-draft): 12-jira-config-mapping.md = steps 5-7 (issue types -> case types: Issue + new Epic/Beheermelding/Partnerbesluit/ISO-registratie, Lead/Factuur/Budget out to pipelinq/shillinq; 28 statuses + 14 scheme workflows -> dossiq statuses/guards; all 152 fields, 57 custom with data). scripts/config_inventory.py -> reports/config-inventory.json + test.
+- dossiq gaps found: no 'assign to acting user' action; wildcard fromStatus '*' accepted by the seeder but skipped by WorkflowTemplateFlowMigrator::moveOf (not drawn).
+- NEXT: step 8 docs page in dossiq; dossiq package config (case types/statuses/properties); importer routing by 12's table; entity-property sample (needs token).
