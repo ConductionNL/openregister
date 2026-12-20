@@ -416,6 +416,7 @@
 2026-12-20T11:13:47Z dd-5 end app-pipelinq green:not-rechecked scenarios:- perf:0 sig:6 units
 - 2026-12-20T11:13:47Z dd-5 run-end 33m reason:other: context and run budget; two lanes done, a third start would not reach a push lanes:hub-eboekhouden-connector-1219(waits Ruben),perf-dossiq,app-pipelinq
 2026-12-20T11:13:40Z dd-1 start
+2026-12-20T11:29:07Z dd-8 end integriq-github-app-connection-1220 READY integriq#4938
 2026-12-20T11:20:44Z dd-2 start
 2026-12-20T11:27:42Z dd-3 start
 2026-12-20T11:27:30Z dd-6 end env-portal-match-1220 portaliq#4771+#4772 merged, #4773 READY (sign-in panel eyebrow/text); signed-in boards still open
