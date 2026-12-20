@@ -538,3 +538,4 @@
 - 11 n-z scenarios linked on the SAME PR dossiq#10141 (one PR per repo per run; head 9c1072a4, now 149 links, retitled). n-z uncovered 1157 -> 1146; all cited tests green.
 - Done: people-on-the-case (seats kept, leaver preview, Awb second seat), nav-dedup full menu, pipelinq indicator refusal, portal-contribution (outcome, inbox case reference, public appointment, joint filing set), process-mining refusal sentence, related-case 'Subject already taken'.
 - Next owner: run the n-z candidate script (siblings of `covered by` requirements + `@spec ...#requirement-` anchored tests): 161 requirement groups were listed, roughly a third reviewed (nav..roles-decisions). Not yet looked at: s..z specs.
+- 2026-12-20T23:55Z cc-1: dossiq#10142 merged after only its first 2 commits; the other 4 commits (EnsureCommittee ... settle) are in the follow-up PR from the same branch.
