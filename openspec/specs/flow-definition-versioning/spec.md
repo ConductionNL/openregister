@@ -75,6 +75,7 @@ version, and SHALL NOT affect any run.
 - **THEN** the request MUST be refused with a 409 and a machine-readable
   reason naming the lifecycle state
 - **AND** the stored graph MUST be byte-identical to what it was before the
+- @e2e exclude API refusal with no screen of its own; asserted by phpunit:Controller\FlowControllerCrudRefusalsTest::testSavingOverAPublishedVersionIsA409 (409, machine-readable reason, lifecycleStatus published) and phpunit:Service\Flow\FlowServiceEdgesTest::testAPublishedFlowRefusesADefinitionChangeButTakesARename (a changed graph is refused naming the state and the mapper is never updated)
   request
 
 #### Scenario: Creating a draft leaves the published version serving
