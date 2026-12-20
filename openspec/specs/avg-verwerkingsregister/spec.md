@@ -813,6 +813,7 @@ fallback for dynamic attribution.
 - **WHEN** objects in that schema are mutated
 - **THEN** attribution MUST resolve exactly as before this change
 - **AND** the compliance check (`findUnannotatedSchemasWithPii`) MUST accept either annotation form as satisfying the attribution requirement
+- @e2e exclude {attribution with no screen of its own; asserted by phpunit:Db\AuditTrailMapperReadPathGoldenTest::testOutcomesMatchGolden (the write audit row of a mutation resolves the schema's, then the register's, legacy `x-openregister-processing-activity` to the activity uuid), Service\Gdpr\ProcessingAnnotationReaderTest::testTheLegacyShorthandAndItsPrecedence (the legacy key reads as attribution.default) and Service\AvgComplianceServiceGoldenTest::testASchemaCarryingTheAnnotationIsLeftOut plus testOnlyRowsWithoutAnyAttributionAreReported (the compliance check accepts the legacy key and the dialect's attribution.default alike)}
 
 ### Requirement: Reads of objects on opted-in schemas MUST produce processing-log entries (OR-PA-3)
 
@@ -935,6 +936,7 @@ result, including the per-subject extract.
 - **WHEN** the prune job runs
 - **THEN** the expired entries MUST be permanently removed
 - **AND** a record of the purge (period, count) MUST be produced
+- @e2e exclude {a background job with no screen of its own; asserted by phpunit:BackgroundJob\ProcessingLogRetentionJobTest::testTheDefaultKeepsThreeYears (cutoff three years back), BackgroundJob\ProcessingLogRetentionJobTest::testAPurgeIsRecordedWithPeriodAndCount (the purge record carries retention P3Y, cutoff and count 42) and Db\ProcessingLogMapperWritesAndCountsTest::testDeleteCreatedBeforeUsesAStrictCutoff (a hard delete on created < cutoff)}
 
 #### Scenario: Confidential-activity entries are FG-only
 - **GIVEN** entries attributed to an activity flagged `confidential` (e.g. fraud investigation)
@@ -1020,11 +1022,13 @@ own slice.
 - **WHEN** they list the processing activities, read one, or request the accountability report
 - **THEN** only the activities whose `organisationId` is `A` MUST be returned, with no log entry and no data of a data subject
 - **AND** without an active organisation they MUST be given an empty list and HTTP 404 on a single read
+- @e2e exclude {tenant scoping with no screen of its own; asserted by phpunit:Controller\ProcessingActivitiesScopeTest::testANonAdminListsTheActivitiesOfTheirActiveOrganisationOnly, Controller\ProcessingActivitiesScopeTest::testANonAdminReadsAnActivityOfTheirActiveOrganisation, Controller\ProcessingActivitiesScopeTest::testANonAdminWithoutAnActiveOrganisationIsGivenNothing (empty list, 404 on a read) and Controller\VerwerkingsactiviteitenControllerA24GoldenTest::testTheAccountabilityReportIsTenantScoped (the report for a member holds only their organisation's activity)}
 
 #### Scenario: Privacy-officer delegation
 - **GIVEN** a user in the configured privacy-officer group who is not an admin
 - **WHEN** they open the log inquiry and generate a per-subject extract
 - **THEN** both MUST succeed
+- @e2e exclude {an access rule with no screen of its own; asserted by phpunit:Controller\ProcessingLogControllerA24GoldenTest::testAPrivacyOfficerIsScopedToTheirFirstOrganisation (a non-admin in the FG group gets the log inquiry) and Controller\ProcessingLogControllerA24GoldenTest::testTheExtractWithinRange (the same user gets the per-subject extract, 200)}
 
 #### Scenario: App slice via register filter
 - **GIVEN** log entries from the procest and scholiq registers in one organisation
@@ -1035,6 +1039,7 @@ own slice.
 - **GIVEN** two organisations sharing an instance
 - **WHEN** organisation A's privacy officer lists activities or log entries
 - **THEN** only organisation A's records MUST be returned, with no indication of organisation B's data
+- @e2e exclude {tenant scoping with no screen of its own; asserted by phpunit:Controller\ProcessingLogControllerA24GoldenTest::testAPrivacyOfficerIsScopedToTheirFirstOrganisation (the inquiry is scoped to the officer's organisation), Db\ProcessingLogMapperScopeGoldenTest::testAScopedReadRefusesOtherTenantsAndConfidentialEntries (the query carries organisation_id = that organisation) and Controller\ProcessingActivitiesScopeTest::testANonAdminListsTheActivitiesOfTheirActiveOrganisationOnly plus testANonAdminCannotReadAnActivityOfAnotherOrganisationTheyBelongTo (activities of another organisation are neither listed nor readable, 404)}
 
 ### Requirement: A bearer-gated VNG Logging Verwerkingen-shaped API MUST be exposed (OR-PA-9)
 
@@ -1073,12 +1078,14 @@ A read of an object whose schema opts in with `x-openregister-processing.logRead
 - **WHEN** user `medewerker-1` reads object `inwoner-123`
 - **THEN** a processing-log entry with action `read` and actor `medewerker-1` MUST be written
 - **AND** no audit `read` row is written
+- @e2e exclude {a read registration with no screen of its own; asserted by phpunit:Service\Interaction\ReadHistoryServiceTest::testAProcessingReadIsLoggedEvenWithAuditOff (audit off: the read is recorded and flushed to the processing log, no audit read row deferred) and Service\ProcessingLogServiceTest::testReadOnOptedInSchemaIsBuffered (the opted-in read becomes an entry with action read and the reading user as actor)}
 
 #### Scenario: the recent lens never reads the processing log
 
 - **GIVEN** a user whose reads are recorded only in the processing log because the audit trail is off
 - **WHEN** the user queries `_recent=true`
 - **THEN** the page is empty and `@self.lenses.recent.reason` is `audit-trail-disabled`
+- @e2e exclude {a query lens with no screen of its own; asserted by phpunit:Service\Interaction\ReadHistoryServiceTest::testAuditOffIsAnEmptyLensWithAReason (audit off: empty lens with reason audit-trail-disabled, neither the audit history nor the processing log touched) and Service\Object\SearchQueryHandlerPersonalLensesTest::testRecentLensWithAuditOffIsEmptyAndSaysWhy (the page is empty and carries the reason)}
 
 ### Requirement: A register import seeds every processing activity its schemas declare (REQ-PCS-001)
 
@@ -1118,6 +1125,7 @@ Legal MUST confirm it before this change is archived.
 - **GIVEN** processing-log entries exist for a data subject and their retention period has not ended
 - **WHEN** an erasure request for that subject is carried out
 - **THEN** those entries MUST stay stored, unchanged
+- @e2e exclude {a structural guarantee with no screen of its own; asserted by phpunit:Architecture\ProcessingLogLeavesOnlyByRetentionTest::testTheStoreRemovesEntriesByAgeOnly (the store offers no update and no per-subject removal) and Architecture\ProcessingLogLeavesOnlyByRetentionTest::testOnlyTheRetentionJobRemovesEntries (only the retention job removes entries; no other code touches the table)}
 
 #### Scenario: Subject access still returns the entries after an erasure request
 - **GIVEN** an erasure request for a data subject has been carried out and their entries are within retention
@@ -1128,6 +1136,7 @@ Legal MUST confirm it before this change is archived.
 - **GIVEN** an entry of a data subject whose erasure request was carried out earlier
 - **WHEN** the retention prune job runs after the retention period of that entry has ended
 - **THEN** the entry MUST be permanently removed, like any other expired entry
+- @e2e exclude {a background job with no screen of its own; asserted by phpunit:Architecture\ProcessingLogLeavesOnlyByRetentionTest::testTheStoreRemovesEntriesByAgeOnly (the one removal takes a cutoff only), Db\ProcessingLogMapperWritesAndCountsTest::testDeleteCreatedBeforeUsesAStrictCutoff (the delete has no subject condition, so an erased subject's entry goes like any other) and BackgroundJob\ProcessingLogRetentionJobTest::testTheDefaultKeepsThreeYears}
 
 ## Current Implementation Status
 - **Partial foundations:**
