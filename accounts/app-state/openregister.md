@@ -682,3 +682,11 @@ Perf (lane perf-openregister, same run): the boot schema list item is met (PERF-
 - BEST METHOD of this run: list unlinked scenarios whose text names a `XController::method`, an HTTP status or a `GET /api/...` route; the matching *ControllerTest almost always exists, and where it asserts only the status a one-line body assertion makes it a full proof. ~1 in 2 yield.
 - Drift: api-authorization 'Download without object read permission is denied' (downloadById answers 404, spec says 403); github-issue-proxy 'Missing repo parameter' (no repo_required code in lib); data-import-export 'Import blocked for read-only user' (no such message in lib).
 - 2026-12-20T20:56:59Z rn-8 run end: #16469 head 16b6ffd2, 42 scenarios this run; last two: first-time-setup 'The manifest names the dismiss action' (NEW AppManifestShellTest::testTheManifestNamesTheDismissSetupAction) and the dismiss test now also reads the status back as done.
+
+## 2026-12-20T21:01:03Z dd-6 (opus, app-openregister)
+- Goal 2 on #16469 (feature/cov-app-openregister-1219-cx4) head 42f9d706e: gate uncovered 1449 -> 1444 (report mode, whole tree).
+  - geo-metadata-kaart: NEW GeoSearchBodyScenarioTest::testTheBboxQueryKeepsOnlyPointsInsideTheBox and ::testTheNearQueryKeepsOnlyPointsWithinTheRadius (spec's own ?geo.bbox / ?geo.near through the real parser + applier); mutation-checked (evaluator bbox >= -> >, radius x2: both red).
+  - generic-integrations: 'Link an existing entity requires the reference id' (FormLinksLinkCharacterisationTest), 'Link is idempotent and caches peer metadata' + 'Unlink removes the link only' (AnalyticsLinkServiceTest).
+- Drift (left unlinked): geo REQ-GEO-004 bbox 'invalid bbox MUST return 422' (ObjectsController::applyGeoQueryFilters puts the error inside a 200 listing body); REQ-GEO-004 radius 'sorted by distance + _geo_distance' not built; GeoJSON export scenario names ?_format=geojson but the export is GeoController's own route.
+- Next candidates (scan uncovered scenarios naming a status/route): objects-crud 'A caller without rights is refused' (schema delete group -> 403, needs RBAC + controller composite), tenant-lifecycle suspend/reactivate (403 PUT), data-import-export, register-i18n bulk endpoints.
+- Setup: bash ~/st/bin/composer-cloud.sh /home/user/openregister took a few minutes; vendor/bin/phpunit -c phpunit.xml <file> works.
