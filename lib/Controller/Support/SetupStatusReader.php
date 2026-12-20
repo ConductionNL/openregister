@@ -89,7 +89,7 @@ final class SetupStatusReader {
 			// The story example sets the enabled apps ship, loaded or not,
 			// with their last run, for the wizard's example-set step. Same
 			// source as SetupController::status(), so page and endpoint agree.
-			'exampleSets' => ($this->exampleSets?->sets() ?? []),
+			'exampleSets' => $this->exampleSetRows(),
 			'steps'     => [
 				'welcome'      => ['done' => true],
 				'demo-data'    => ['done' => ($demoDecided === true || $picked !== '')],
@@ -99,4 +99,20 @@ final class SetupStatusReader {
 			],
 		];
 	}//end read()
+
+	/**
+	 * The example sets, each with the `name` the wizard step shows, as SetupController::exampleSetRows() names them.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/specs/first-time-setup/spec.md
+	 */
+	private function exampleSetRows(): array {
+		$rows = ($this->exampleSets?->sets() ?? []);
+		foreach ($rows as $index => $row) {
+			$rows[$index]['name'] = ($row['name'] ?? ucfirst((string) $row['id']));
+		}
+
+		return $rows;
+	}//end exampleSetRows()
 }//end class

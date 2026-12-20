@@ -230,7 +230,11 @@ describe('Quality Store', () => {
 			const store = useQualityStore()
 
 			await expect(
-				store.executeMerge({ from: 'obj-a', into: 'obj-b', reason: 'reason' }),
+				store.executeMerge({
+					from: 'obj-a',
+					into: 'obj-b',
+					reason: 'reason',
+				}),
 			).rejects.toBeTruthy()
 			expect(store.error).toBe('boom')
 		})
@@ -405,7 +409,11 @@ describe('Quality Store', () => {
 			axios.patch.mockResolvedValueOnce({ data: recomputed })
 
 			const store = useQualityStore()
-			const result = await store.touchObject({ register: '16', schema: '1207', id: 'obj-1' })
+			const result = await store.touchObject({
+				register: '16',
+				schema: '1207',
+				id: 'obj-1',
+			})
 
 			expect(axios.patch).toHaveBeenCalledWith(
 				expect.stringContaining('/objects/16/1207/obj-1'),

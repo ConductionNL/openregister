@@ -64,6 +64,7 @@ use OCP\ICacheFactory;
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationCheck
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class SchemaMapperScopedRowCacheTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

@@ -87,8 +87,9 @@ final class NlGovConformanceReport {
 	 * @return array<string, mixed>
 	 */
 	private static function probedRules(?array $probe): array {
-		if (is_array($probe['rules'] ?? null) === true) {
-			return $probe['rules'];
+		$rules = ($probe['rules'] ?? null);
+		if (is_array($rules) === true) {
+			return $rules;
 		}
 
 		return [];

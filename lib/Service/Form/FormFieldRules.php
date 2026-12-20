@@ -415,7 +415,7 @@ class FormFieldRules {
 			return true;
 		}
 
-		return ($direction * (float)$fieldBound) > ($direction * (float)$propertyBound);
+		return ((float) $direction * (float)$fieldBound) > ((float) $direction * (float)$propertyBound);
 	}//end isLooser()
 
 	/**

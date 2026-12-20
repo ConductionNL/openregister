@@ -24,6 +24,7 @@ use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Platforms\SqlitePlatform;
 use Exception;
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicTableCache;
 use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumnHealer;
 use OCA\OpenRegister\Db\MagicMapper\MultiSchemaSearch;
@@ -512,8 +513,8 @@ class MagicMapperRemainingBranchesTest extends TestCase {
 			$this->assertTrue($mapper->createTableForRegisterSchema($register, $schema));
 			$this->assertStringContainsString('CREATE TABLE', $executed[0]);
 			$this->assertStringContainsString('oc_openregister_table_5_6', $executed[0]);
-			$this->assertSame('openregister_table_5_6', (new ReflectionProperty(MagicMapper::class, 'regSchemaTableCache'))->getValue()[$cacheKey]);
-			$this->assertIsInt((new ReflectionProperty(MagicMapper::class, 'tableExistsCache'))->getValue()[$cacheKey]);
+			$this->assertSame('openregister_table_5_6', (new ReflectionProperty(MagicTableCache::class, 'tableNames'))->getValue()[$cacheKey]);
+			$this->assertIsInt((new ReflectionProperty(MagicTableCache::class, 'existsAt'))->getValue()[$cacheKey]);
 			$this->assertSame('[MagicMapper] Creating new register+schema table', $this->logs[0][1]);
 			$last = end($this->logs);
 			$this->assertSame(['[MagicMapper] Successfully created register+schema table', 1], [$last[1], $last[2]['columnCount']]);

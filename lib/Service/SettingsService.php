@@ -646,8 +646,8 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 *
 	 * @param array $data Organisation settings data
 	 *
-	 * @return array Updated organisation settings, or the pending write when
-	 *               drafting is on.
+	 * @return array<string, mixed> Updated organisation settings, or the pending
+	 *                              write when drafting is on.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-1
 	 * @spec openspec/specs/settings-management/spec.md
@@ -923,14 +923,15 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 		$unitCount = count($units);
 
 		$unitIndex = 0;
-		for (; $bytes > 1024 && $unitIndex < $unitCount - 1; $unitIndex++) {
-			$bytes /= 1024;
+		$size      = (float) $bytes;
+		for (; $size > 1024.0 && $unitIndex < $unitCount - 1; $unitIndex++) {
+			$size /= 1024.0;
 		}
 
 		// Ensure $unitIndex is within bounds (0-4) for the $units array.
 		$unitIndex = min($unitIndex, $unitCount - 1);
 
-		return round($bytes, $precision) . ' ' . $units[$unitIndex];
+		return (string) round($size, $precision) . ' ' . $units[$unitIndex];
 	}//end formatBytes()
 
 	/**

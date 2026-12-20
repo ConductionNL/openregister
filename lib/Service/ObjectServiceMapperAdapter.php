@@ -37,12 +37,12 @@ class ObjectServiceMapperAdapter {
 	/**
 	 * Constructor.
 	 *
-	 * @param ObjectService $objectService The underlying object service.
-	 * @param int|string|null $register Register ID to scope all calls to.
-	 * @param int|string|null $schema Schema ID to scope all calls to.
+	 * @param ObjectHandlerAccessInterface $objectService The underlying object service.
+	 * @param int|string|null              $register      Register ID to scope all calls to.
+	 * @param int|string|null              $schema        Schema ID to scope all calls to.
 	 */
 	public function __construct(
-		private readonly ObjectService $objectService,
+		private readonly ObjectHandlerAccessInterface $objectService,
 		private readonly int|string|null $register = null,
 		private readonly int|string|null $schema = null,
 	) {

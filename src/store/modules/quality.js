@@ -31,6 +31,15 @@ import { whileLoading } from './loadingState.js'
 
 const API_BASE = generateUrl('/apps/openregister/api/v1')
 
+/** The fields of a trust rule that persistTrustRule sends. */
+const TRUST_RULE_FIELDS = [
+	'entityType',
+	'attribute',
+	'sourceSystem',
+	'trustTier',
+	'rationale',
+]
+
 // The lowest-quality objects listing: its path, state names, fallback error text and log tag.
 const LOW_QUALITY_LISTING = {
 	path: 'quality',
@@ -676,27 +685,14 @@ export const useQualityStore = defineStore('quality', {
 		 * @param {string} [params.rationale]  Optional steward rationale.
 		 * @spec openspec/specs/mdm-conflict-resolution-ui/spec.md#scenario-persisttrustrule-creates-a-trust-configuration-object
 		 */
-		async persistTrustRule({
-			entityType,
-			attribute,
-			sourceSystem,
-			trustTier,
-			rationale,
-		}) {
+		async persistTrustRule(rule) {
+			const keys = TRUST_RULE_FIELDS
+			const body = Object.fromEntries(keys.map((key) => [key, rule[key]]))
+			const url = `${API_BASE}/objects/trust-configuration/trustConfiguration`
 			return sendRequest(this, {
 				failure: 'Failed to persist the trust rule',
 				tag: '[quality.persistTrustRule]',
-				send: () =>
-					axios.post(
-						`${API_BASE}/objects/trust-configuration/trustConfiguration`,
-						{
-							entityType,
-							attribute,
-							sourceSystem,
-							trustTier,
-							rationale,
-						},
-					),
+				send: () => axios.post(url, body),
 			})
 		},
 

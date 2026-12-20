@@ -45,7 +45,9 @@ describe('Register Store', () => {
 		const store = useRegisterStore()
 		const items = mockRegister().map((item) => ({
 			...item,
-			schemas: [{ id: 1, title: 'Schema', properties: { name: { type: 'string' } } }],
+			schemas: [
+				{ id: 1, title: 'Schema', properties: { name: { type: 'string' } } },
+			],
 		}))
 
 		store.setRegisterList(items)
@@ -61,7 +63,10 @@ describe('Register Store', () => {
 	it('still notifies watchers when the list is replaced', async () => {
 		const store = useRegisterStore()
 		const seen = []
-		watch(() => store.registerList, (list) => seen.push(list.length))
+		watch(
+			() => store.registerList,
+			(list) => seen.push(list.length),
+		)
 
 		store.setRegisterList(mockRegister())
 		await Promise.resolve()

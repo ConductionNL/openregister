@@ -73,6 +73,8 @@ class TaskPerformerResolverTest extends TestCase {
 	 * assignment to requester or a system identity occurs.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-performer-model-spans-people-groups-agents-and-workers
 	 */
 	public function testAStrategyThatFindsNobodyAssignsNobody(): void {
 		$mapper = $this->createMock(TaskMapper::class);

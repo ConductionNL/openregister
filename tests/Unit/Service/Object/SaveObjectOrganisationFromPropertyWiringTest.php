@@ -75,11 +75,13 @@ class SaveObjectOrganisationFromPropertyWiringTest extends TestCase {
 	 * @return void
 	 */
 	public function testUpdateAppliesTheDeclarationAfterTheDataIsSet(): void {
+		// The declaration is applied in applyUpdateMetadata(), which the update calls after setting the data.
 		$source = $this->sourceOf(method: 'prepareObjectForUpdate');
-		$applied = strpos($source, 'organisationFromProperty()->apply(');
+		$applied = strpos($source, '$this->applyUpdateMetadata(');
 		$dataSet = strpos($source, '$existingObject->setObject($preparedData);');
 
-		$this->assertIsInt($applied, 'prepareObjectForUpdate() does not apply the declaration.');
+		$this->assertStringContainsString('organisationFromProperty()->apply(', $this->sourceOf(method: 'applyUpdateMetadata'), 'applyUpdateMetadata() does not apply the declaration.');
+		$this->assertIsInt($applied, 'prepareObjectForUpdate() does not apply the update metadata.');
 		$this->assertIsInt($dataSet, 'The update no longer sets the prepared data; this test must follow it.');
 		$this->assertGreaterThan($dataSet, $applied);
 	}//end testUpdateAppliesTheDeclarationAfterTheDataIsSet()

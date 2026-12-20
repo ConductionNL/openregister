@@ -161,7 +161,7 @@ final class AggregationReadRequest implements IRequest {
 	 *
 	 * @param string $key The cookie name.
 	 *
-	 * @return mixed The value.
+	 * @return null|string The value.
 	 *
 	 * @spec openspec/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
 	 */

@@ -194,11 +194,13 @@ provides `getOrganisationSettings`/`updateOrganisationSettings` (delegating to
 #### Scenario: Read multitenancy settings
 - **WHEN** `getMultitenancySettings` is called
 - **THEN** it MUST return the multitenancy settings from `SettingsService::getMultitenancySettingsOnly()`
+- @e2e exclude an HTTP route with no screen of its own; asserted by phpunit:Controller\Settings\ConfigurationSettingsControllerTest::testGetSettingsSuccess with data set "multitenancy" (200 with exactly what SettingsService::getMultitenancySettingsOnly() returned)
 
 #### Scenario: Update organisation settings
 - **GIVEN** an admin posts updated organisation defaults
 - **WHEN** `updateOrganisationSettings` runs
 - **THEN** it MUST persist them via `SettingsService::updateOrganisationSettingsOnly()` and return the result
+- @e2e exclude covered by tests/Unit/Service/SettingsServiceTest.php::testUpdateOrganisationSettingsOnly (phpunit)
 
 ### Requirement: OrganisationService MUST resolve per-user organisation membership and active context
 
@@ -307,6 +309,7 @@ entry SHALL NOT fail the change.
 - **WHEN** an administrator suspends it
 - **THEN** `GET /api/audit-trails?object_uuid={uuid}` lists an `organisation.status_changed` entry from active to
   suspended, with the administrator as its user
+- @e2e exclude the entry is read over the audit-trail API, not a screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\OrganisationLifecycleAuditTest::testEachTransitionWritesOneEntry
 
 ### Requirement: Only an administrator or the organisation's administrator changes an organisation
 
@@ -338,6 +341,7 @@ which before this the update ignored (b-opencatalogi, 28 November 2026).
 - **GIVEN** Marieke, the owner of "Gemeente Waterland"
 - **WHEN** she sends a new name
 - **THEN** the answer is 200 and the organisation carries the new name
+- @e2e exclude covered by tests/Unit/Controller/OrganisationUpdateRoleTest.php::testTheOrganisationsAdministratorMayChangeIt (phpunit)
 
 ### Requirement: Membership and parents take a right on the organisation they open
 
@@ -354,12 +358,14 @@ right.
 - **GIVEN** Pieter, who is neither an administrator nor the owner of "Gemeente Waterland"
 - **WHEN** he sends `POST /api/organisations/{uuid}/join` for "Gemeente Waterland"
 - **THEN** the answer is 403 and he is not a member
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\OrganisationControllerTest::testAUserWithoutTheRightCannotJoinThemselves
 
 #### Scenario: The owner adds a member
 
 - **GIVEN** Marieke, the owner of "Gemeente Waterland"
 - **WHEN** she sends `POST /api/organisations/{uuid}/join` with `userId: "pieter"`
 - **THEN** the answer is 200 and Pieter is a member
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\OrganisationControllerTest::testTheOwnerAddsAMember
 
 #### Scenario: An owner attaches a parent they hold no right on
 @e2e exclude no screen exists yet for setting an organisation's parent (PATCH /api/organisations/{uuid} with parent); asserted by PHPUnit

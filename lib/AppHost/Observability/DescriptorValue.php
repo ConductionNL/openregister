@@ -38,6 +38,8 @@ final class DescriptorValue {
 	 *
 	 * @return string
 	 *
+	 * @psalm-pure
+	 *
 	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-3.3
 	 */
 	public static function describe(mixed $value): string {

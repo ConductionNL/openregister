@@ -82,6 +82,7 @@ class ExportAuditRecorder implements ExportAuditRecorderInterface {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function recordCompletion(ExportCompletion $completion, ExportScope $scope): void {
 		$summary = [
 			'profile' => $completion->profile,
@@ -102,6 +103,7 @@ class ExportAuditRecorder implements ExportAuditRecorderInterface {
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
+	#[\Override]
 	public function recordRefusal(ExportRefusal $refusal, ExportScope $scope): void {
 		$summary = [
 			'profile' => $refusal->profile,

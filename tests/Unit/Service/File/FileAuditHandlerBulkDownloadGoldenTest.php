@@ -38,6 +38,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
@@ -62,8 +63,9 @@ class FileAuditHandlerBulkDownloadGoldenTest extends TestCase {
 	 *
 	 * @param IUser|null $user    The signed-in caller, or null for an anonymous one.
 	 * @param bool       $failing Whether the insert throws.
+	 * @param LoggerInterface|null $logger The logger to hand the handler; a null logger when omitted.
 	 */
-	private function handler(?IUser $user, bool $failing = false): FileAuditHandler {
+	private function handler(?IUser $user, bool $failing = false, ?LoggerInterface $logger = null): FileAuditHandler {
 		$mapper = $this->createMock(AuditTrailMapper::class);
 		$mapper->method('applyRetentionExpiry')->willReturnCallback(
 			function (AuditTrail $row): AuditTrail {
@@ -87,7 +89,7 @@ class FileAuditHandlerBulkDownloadGoldenTest extends TestCase {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getRemoteAddress')->willReturn('10.0.0.7');
 
-		return new FileAuditHandler($mapper, $session, $request, new NullLogger());
+		return new FileAuditHandler($mapper, $session, $request, ($logger ?? new NullLogger()));
 	}//end handler()
 
 	private function object(): ObjectEntity {
@@ -140,6 +142,13 @@ class FileAuditHandlerBulkDownloadGoldenTest extends TestCase {
 		$this->assertSame(1, $this->retentionCalls);
 	}//end testASignedInDownloadWritesOneRowWithTheArchivePayload()
 
+	/**
+	 * An anonymous bulk download is attributed to the Anonymous user and the remote address.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#anonymous-bulk-download-is-attributed-by-ip
+	 */
 	public function testAnAnonymousDownloadIsAttributedToTheRemoteAddress(): void {
 		$this->handler(user: null)->logBulkDownload(
 			object: $this->object(),
@@ -156,8 +165,18 @@ class FileAuditHandlerBulkDownloadGoldenTest extends TestCase {
 		$this->assertNull($this->inserted[0]->getChanged()['totalBytes']);
 	}//end testAnAnonymousDownloadIsAttributedToTheRemoteAddress()
 
+	/**
+	 * A failing audit write answers null, logs a warning and does not throw.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#audit-write-failure-does-not-break-the-file-operation
+	 */
 	public function testAFailingWriteAnswersNullInsteadOfThrowing(): void {
-		$this->assertNull($this->handler(user: null, failing: true)->logBulkDownload(
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with($this->stringContains('database down'));
+
+		$this->assertNull($this->handler(user: null, failing: true, logger: $logger)->logBulkDownload(
 			object: $this->object(),
 			archive: new BulkDownloadArchive(
 				fileIds: [42],

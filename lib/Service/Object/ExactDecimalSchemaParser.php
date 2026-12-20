@@ -49,7 +49,7 @@ final class ExactDecimalSchemaParser extends SchemaParser {
 				/**
 				 * The draft's keyword parsers with the exact multipleOf parser.
 				 *
-				 * @return array<int, mixed> The keyword parsers.
+				 * @return array<array-key, \Opis\JsonSchema\Parsers\KeywordParser> The keyword parsers.
 				 */
 				#[\Override]
 				protected function getKeywordParsers(): array {
@@ -60,7 +60,7 @@ final class ExactDecimalSchemaParser extends SchemaParser {
 				/**
 				 * The draft's keyword parsers with the exact multipleOf parser.
 				 *
-				 * @return array<int, mixed> The keyword parsers.
+				 * @return array<array-key, \Opis\JsonSchema\Parsers\KeywordParser> The keyword parsers.
 				 */
 				#[\Override]
 				protected function getKeywordParsers(): array {
@@ -71,7 +71,7 @@ final class ExactDecimalSchemaParser extends SchemaParser {
 				/**
 				 * The draft's keyword parsers with the exact multipleOf parser.
 				 *
-				 * @return array<int, mixed> The keyword parsers.
+				 * @return array<array-key, \Opis\JsonSchema\Parsers\KeywordParser> The keyword parsers.
 				 */
 				#[\Override]
 				protected function getKeywordParsers(): array {
@@ -82,7 +82,7 @@ final class ExactDecimalSchemaParser extends SchemaParser {
 				/**
 				 * The draft's keyword parsers with the exact multipleOf parser.
 				 *
-				 * @return array<int, mixed> The keyword parsers.
+				 * @return array<array-key, \Opis\JsonSchema\Parsers\KeywordParser> The keyword parsers.
 				 */
 				#[\Override]
 				protected function getKeywordParsers(): array {

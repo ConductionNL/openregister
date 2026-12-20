@@ -119,29 +119,92 @@ final class BreakGlassTake {
 	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
 	 */
 	public static function fromContext(mixed $context): ?self {
-		if (is_array($context) === false || is_string($context['grantee'] ?? null) === false || $context['grantee'] === '') {
+		if (is_array($context) === false) {
 			return null;
 		}
 
+		$grantee = self::granteeOf(context: $context);
+		$verbs   = self::verbsOf(context: $context);
+		$window  = self::windowOf(context: $context);
+		if ($grantee === null || $verbs === null || $window === null) {
+			return null;
+		}
+
+		return new self(
+			grantee: $grantee,
+			verbs: $verbs,
+			takenAt: $window['takenAt'],
+			until: $window['until'],
+			chainStart: $window['chainStart']
+		);
+	}//end fromContext()
+
+	/**
+	 * The context's grantee, or null when it names none.
+	 *
+	 * @param array $context The audit context.
+	 *
+	 * @return string|null The grantee.
+	 */
+	private static function granteeOf(array $context): ?string {
+		$grantee = ($context['grantee'] ?? null);
+		if (is_string($grantee) === false || $grantee === '') {
+			return null;
+		}
+
+		return $grantee;
+	}//end granteeOf()
+
+	/**
+	 * The context's verbs as a list of strings, or null when it lists none.
+	 *
+	 * @param array $context The audit context.
+	 *
+	 * @return array<int, string>|null The verbs.
+	 */
+	private static function verbsOf(array $context): ?array {
 		$verbs = ($context['verbs'] ?? null);
 		if (is_array($verbs) === false || $verbs === []) {
 			return null;
 		}
 
-		$takenAt = self::timestampOf(value: ($context['takenAt'] ?? null));
-		$until = self::timestampOf(value: ($context['until'] ?? null));
+		return array_values(array_filter($verbs, 'is_string'));
+	}//end verbsOf()
+
+	/**
+	 * The take's window, or null when it is missing or empty.
+	 *
+	 * The chain start defaults to the moment the take was taken.
+	 *
+	 * @param array $context The audit context.
+	 *
+	 * @return array{takenAt: int, until: int, chainStart: int}|null The window.
+	 */
+	private static function windowOf(array $context): ?array {
+		$takenAt = self::momentOf(context: $context, key: 'takenAt');
+		$until   = self::momentOf(context: $context, key: 'until');
 		if ($takenAt === null || $until === null || $until <= $takenAt) {
 			return null;
 		}
 
-		return new self(
-			grantee: $context['grantee'],
-			verbs: array_values(array_filter($verbs, 'is_string')),
-			takenAt: $takenAt,
-			until: $until,
-			chainStart: (self::timestampOf(value: ($context['chainStart'] ?? null)) ?? $takenAt)
-		);
-	}//end fromContext()
+		return [
+			'takenAt'    => $takenAt,
+			'until'      => $until,
+			'chainStart' => (self::momentOf(context: $context, key: 'chainStart') ?? $takenAt),
+		];
+	}//end windowOf()
+
+	/**
+	 * The timestamp of one of the context's moments, or null.
+	 *
+	 * @param array  $context The audit context.
+	 * @param string $key     The moment's key.
+	 *
+	 * @return int|null The timestamp.
+	 */
+	private static function momentOf(array $context, string $key): ?int {
+		return self::timestampOf(value: ($context[$key] ?? null));
+	}//end momentOf()
 
 	/**
 	 * A timestamp as an ISO-8601 moment in UTC.

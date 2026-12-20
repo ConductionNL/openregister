@@ -22,7 +22,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Archival;
 
 use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
@@ -50,13 +49,13 @@ class RecordCategoryWrite {
 	/**
 	 * Constructor.
 	 *
-	 * @param MagicMapperInterface           $objectMapper Loads and stores the record.
+	 * @param RecordCategoryStores           $objects      Loads and stores the record.
 	 * @param SchemaMapperInterface          $schemaMapper Loads the record's schema.
 	 * @param RecordRetentionStampsInterface $retention    Validates and re-derives the category.
 	 * @param EventRecorderInterface         $auditMapper  Records the act on the record.
 	 */
 	public function __construct(
-		private readonly MagicMapperInterface $objectMapper,
+		private readonly RecordCategoryStores $objects,
 		private readonly SchemaMapperInterface $schemaMapper,
 		private readonly RecordRetentionStampsInterface $retention,
 		private readonly EventRecorderInterface $auditMapper,
@@ -96,7 +95,7 @@ class RecordCategoryWrite {
 			return $stamped;
 		}
 
-		$this->objectMapper->update($stamped);
+		$this->objects->store->update($stamped);
 		$this->audit(
 			object: $stamped,
 			context: ['from' => $override->requested(property: $property, data: $previous), 'to' => $category, 'reason' => $reason]
@@ -114,7 +113,7 @@ class RecordCategoryWrite {
 	 */
 	private function loadRecord(string $id): ?array {
 		try {
-			$object = $this->objectMapper->find($id, null, null, false, false, false);
+			$object = $this->objects->reader->find($id, null, null, false, false, false);
 			return [$object, $this->schemaMapper->find(id: (string)$object->getSchema())];
 		} catch (Throwable) {
 			return null;

@@ -189,6 +189,39 @@ function showTestFailure(error) {
 	showError(errorMessage)
 }
 
+/**
+ * One column definition.
+ *
+ * @spec exclude UI plumbing — column definition for the webhooks table.
+ * @param {string} key The column key
+ * @param {string} label The translated header
+ * @return {object} The column with its `column-<key>` class
+ */
+function column(key, label) {
+	return { key, label, class: `column-${key}` }
+}
+
+/**
+ * The columns of the webhooks table.
+ *
+ * @spec exclude UI plumbing — static column definitions for the webhooks table.
+ * @return {Array<object>} The columns
+ */
+function webhookColumnList() {
+	return [
+		{ ...column('name', t('openregister', 'Name')), cellClass: 'cn-cell--wrap' },
+		column('url', t('openregister', 'URL')),
+		column('method', t('openregister', 'Method')),
+		['enabled', t('openregister', 'Status'), 'column-status'],
+		[
+			'lastTriggeredAt',
+			t('openregister', 'Last triggered'),
+			'column-last-triggered',
+		],
+		['successRate', t('openregister', 'Success rate'), 'column-success-rate'],
+	].map((c) => (Array.isArray(c) ? { key: c[0], label: c[1], class: c[2] } : c))
+}
+
 export default {
 	name: 'WebhooksIndex',
 	components: {
@@ -224,35 +257,7 @@ export default {
 		 * @return {Array<object>}
 		 */
 		webhookColumns() {
-			return [
-				{
-					key: 'name',
-					label: t('openregister', 'Name'),
-					class: 'column-name',
-					cellClass: 'cn-cell--wrap',
-				},
-				{ key: 'url', label: t('openregister', 'URL'), class: 'column-url' },
-				{
-					key: 'method',
-					label: t('openregister', 'Method'),
-					class: 'column-method',
-				},
-				{
-					key: 'enabled',
-					label: t('openregister', 'Status'),
-					class: 'column-status',
-				},
-				{
-					key: 'lastTriggeredAt',
-					label: t('openregister', 'Last triggered'),
-					class: 'column-last-triggered',
-				},
-				{
-					key: 'successRate',
-					label: t('openregister', 'Success rate'),
-					class: 'column-success-rate',
-				},
-			]
+			return webhookColumnList()
 		},
 
 		/**

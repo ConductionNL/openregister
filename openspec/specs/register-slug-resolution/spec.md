@@ -46,17 +46,23 @@ instance has ever carried.
 
 #### Scenario: A migrated instance resolves to the new slug
 
+@e2e exclude covered by tests/Unit/Service/RegisterSlugResolverTest.php::testAMigratedInstanceResolvesToTheNewSlug (phpunit)
+
 - **GIVEN** an instance whose register row carries slug `buildiq`
 - **WHEN** a caller resolves the canonical slug `buildiq`
 - **THEN** the resolver MUST return `buildiq`
 
 #### Scenario: An unmigrated instance resolves to the old slug
 
+@e2e exclude covered by tests/Unit/Service/RegisterSlugResolverTest.php::testAnUnmigratedInstanceResolvesToTheOldSlug (phpunit)
+
 - **GIVEN** an instance whose register row still carries slug `openbuild`
 - **WHEN** a caller resolves the canonical slug `buildiq`
 - **THEN** the resolver MUST return `openbuild`
 
 #### Scenario: A slug that is not the old app id still resolves
+
+@e2e exclude covered by tests/Unit/Service/RegisterSlugResolverTest.php::testTheCandidatesAreDeclaredNotDerivedFromAppIds (phpunit)
 
 - **GIVEN** an instance whose register row carries slug `voorzieningen`
 - **WHEN** a caller resolves the canonical slug `stackiq`
@@ -75,6 +81,8 @@ on.
 
 #### Scenario: An absent register yields no slug
 
+@e2e exclude covered by tests/Unit/Service/RegisterSlugResolverTest.php::testAnAbsentRegisterYieldsNoSlug (phpunit)
+
 - **GIVEN** an instance carrying neither `buildiq` nor `openbuild`
 - **WHEN** a caller resolves the canonical slug `buildiq`
 - **THEN** the resolver MUST report the register as absent
@@ -88,6 +96,7 @@ on.
 - **THEN** the resolver MUST report the resolution as ambiguous
 - **AND** MUST return the canonical slug so reads stay on the migrated row
 - **AND** MUST log a warning naming both slugs
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\RegisterSlugResolverTest::testBothSlugsPresentIsAmbiguousAndPrefersTheCanonical
 
 ### Requirement: The resolver MUST read the register table, not the app manager
 
@@ -97,6 +106,8 @@ says nothing about which slug its register carries: an instance can run
 the register slug are migrated by different steps and either can run first.
 
 #### Scenario: An installed app with an unmigrated register
+
+@e2e exclude covered by tests/Unit/Service/RegisterSlugResolverTest.php::testAnUnmigratedInstanceResolvesToTheOldSlug (phpunit)
 
 - **GIVEN** an instance where the app id has moved to `buildiq` but the register
   row still carries `openbuild`
@@ -116,3 +127,4 @@ and will never appear in one.
 - **WHEN** the guard runs
 - **THEN** it MUST fail and name the file, the line and the canonical slug to
   resolve instead
+- @e2e exclude covered by tests/Unit/Support/RegisterSlugPinTest.php::testNoSourceFilePinsASupersededRegisterSlug and tests/Unit/Support/RegisterSlugPinTest.php::testEachRegisterPositionPatternStillMatches (phpunit)

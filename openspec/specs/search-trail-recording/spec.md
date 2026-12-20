@@ -112,6 +112,7 @@ The system SHALL memoize the resolved effective recording mode for the lifetime 
 #### Scenario: Repeated mode checks read settings once
 - **WHEN** the effective recording mode is consulted multiple times while recording a single search (mode gate plus logging gate)
 - **THEN** the retention settings are read exactly once and every check observes the same resolved mode
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Object\SearchTrailDeferralTest::testRecordingModeIsMemoizedAcrossCalls
 
 ### Requirement: Search-trail entries MUST be persisted after the response, not inside the search request
 
@@ -121,6 +122,7 @@ The system SHALL buffer recorded search-trail entries in-request and persist the
 - **WHEN** a recordable search executes
 - **THEN** no trail insert is issued while producing the search response
 - **AND** the buffered entry is persisted by the deferred flush with the values captured at search time
+- @e2e exclude request timing, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Object\SearchTrailDeferralTest::testLogSearchTrailDoesNotWriteSynchronously and phpunit:OCA\OpenRegister\Tests\Unit\Service\Object\SearchTrailDeferralTest::testFlushPersistsBufferedEntries
 
 #### Scenario: A failing deferred insert never surfaces
 - @e2e exclude needs the trail storage to reject an insert, which a browser cannot cause; PHPUnit SearchTrailDeferralTest::testFlushIsFailSoftPerEntry
@@ -131,6 +133,7 @@ The system SHALL buffer recorded search-trail entries in-request and persist the
 #### Scenario: Disabled recording buffers nothing
 - **WHEN** the effective mode is `none` and a search executes
 - **THEN** no entry is buffered and the deferred flush persists nothing
+- @e2e exclude {a background write with no screen of its own; asserted by phpunit:Service\Object\SearchTrailDeferralTest::testDisabledTrailsBufferNothing (with recording off no trail is created and the flush persists 0)}
 
 ### Requirement: The search trail picks out the searches that found nothing
 

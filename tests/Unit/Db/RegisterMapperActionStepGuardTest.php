@@ -20,6 +20,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\RegisterActionStepGuard;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\RegisterMapperServices;
 use OCA\OpenRegister\Db\SchemaMapper;
@@ -83,7 +84,8 @@ class RegisterMapperActionStepGuardTest extends TestCase {
 	 * @return void
 	 */
 	private static function guard(RegisterMapper $mapper, Register $register): void {
-		(new ReflectionMethod(RegisterMapper::class, 'assertActionStepAuthors'))->invoke($mapper, $register, null);
+		$container = (new \ReflectionProperty(RegisterMapper::class, 'container'))->getValue($mapper);
+		(new RegisterActionStepGuard(container: $container))->assertAuthors(register: $register, stored: null);
 	}//end guard()
 
 	/**

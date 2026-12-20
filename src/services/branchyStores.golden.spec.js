@@ -262,7 +262,10 @@ describe('branchy stores golden', () => {
 			['fetchMasterEntities', [{ register: 'r', schema: null }]],
 			['fetchMergeOperations', [{ limit: 2, offset: 4 }]],
 			['fetchMergeOperations', []],
-			['fetchLowQualityObjects', [{ register: 'r', schema: 's' }, { limit: 7 }]],
+			[
+				'fetchLowQualityObjects',
+				[{ register: 'r', schema: 's' }, { limit: 7 }],
+			],
 			['fetchLowQualityObjects', [{ register: 'r', schema: 's' }]],
 			['fetchDuplicates', [{ register: 'r', schema: 's' }, { offset: 7 }]],
 		]

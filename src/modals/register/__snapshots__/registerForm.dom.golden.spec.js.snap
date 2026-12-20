@@ -396,7 +396,7 @@ exports[`register form at sidebar renders the form and loads the schemas once 1`
           <option label="Vahcuengh (za)" value="za">Vahcuengh (za)</option>
           <option label="中文 (zh)" value="zh">中文 (zh)</option>
           <option label="isiZulu (zu)" value="zu">isiZulu (zu)</option>
-        </datalist><button type="submit" class="register-languages-editor__btn" disabled="">Add</button></form>
+        </datalist><button type="submit" class="register-languages-editor__btn" disabled="">t:Add</button></form>
     </div>
     <div class="registerFilesShare">
       <x-nctextfield label="t:Show files in Files for group" modelvalue="" helpertext="t:Only while every schema already lets this group read every object. Leave empty to stop sharing.">

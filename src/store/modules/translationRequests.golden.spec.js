@@ -61,9 +61,18 @@ const CALLS = [
 	['fetchByObject', ['o1', 's1']],
 	['fetchByObject', ['o/2']],
 	['fetchByObject', ['']],
-	['setStatus', ['o1', { property: 'title', language: 'nl', status: 'human_reviewed' }]],
-	['setStatus', ['o2', { property: 'title', language: 'nl', status: 'human_reviewed' }]],
-	['setStatus', ['missing', { property: 'title', language: 'nl', status: 'approved' }]],
+	[
+		'setStatus',
+		['o1', { property: 'title', language: 'nl', status: 'human_reviewed' }],
+	],
+	[
+		'setStatus',
+		['o2', { property: 'title', language: 'nl', status: 'human_reviewed' }],
+	],
+	[
+		'setStatus',
+		['missing', { property: 'title', language: 'nl', status: 'approved' }],
+	],
 	['setStatus', ['o1', { property: 'title', language: 'nl', status: 'bogus' }]],
 ]
 

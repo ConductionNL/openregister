@@ -24,7 +24,9 @@ use OCA\OpenRegister\Files\Service\File\DocumentRedactionServices;
 use OCA\OpenRegister\Files\Service\File\OfficeDocumentSanitizer;
 use OCA\OpenRegister\Service\File\AnonymiqRegionDetector;
 use OCA\OpenRegister\Service\File\ImageBurner;
+use OCA\OpenRegister\Service\File\ImageRedactionRecords;
 use OCA\OpenRegister\Service\File\ImageRedactionService;
+use OCA\OpenRegister\Service\File\ImageRedactionTools;
 use OCA\OpenRegister\Service\File\ImageRegionDetectorRegistry;
 use OCA\OpenRegister\Service\File\OcrWordLocator;
 use OCP\Files\File;
@@ -132,12 +134,16 @@ trait PdfAnonymiseHarness {
 				),
 				formats: new DocumentRedactionFormats(
 					images: new ImageRedactionService(
-						($this->chunkReader ?? $this->createMock(ChunkSourceReaderInterface::class)),
-						$this->relations,
-						$entities,
-						new ImageRegionDetectorRegistry($anonymiq),
-						new OcrWordLocator(),
-						new ImageBurner()
+						records: new ImageRedactionRecords(
+							chunks: ($this->chunkReader ?? $this->createMock(ChunkSourceReaderInterface::class)),
+							relations: $this->relations,
+							entities: $entities
+						),
+						tools: new ImageRedactionTools(
+							detectors: new ImageRegionDetectorRegistry($anonymiq),
+							locator: new OcrWordLocator(),
+							burner: new ImageBurner()
+						)
 					)
 				)
 			),

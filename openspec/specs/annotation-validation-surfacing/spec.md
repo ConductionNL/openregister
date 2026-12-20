@@ -25,6 +25,7 @@ succeeds MUST NOT change: a failing advisory annotation still does not abort it.
 - **GIVEN** a schema is saved with valid (or absent) `x-openregister-*` annotations
 - **WHEN** the save completes
 - **THEN** the response's `warnings` list MUST be empty
+- @e2e exclude covered by tests/Unit/Controller/SchemasControllerTest.php::testAnUpdateWithoutFlowWarningsReturnsTheSchemaAsBefore (phpunit)
 
 #### Scenario: Multiple discarded annotation families are each reported
 - **GIVEN** a schema's save has both an invalid `x-openregister-calculations` block and an invalid
@@ -38,6 +39,7 @@ succeeds MUST NOT change: a failing advisory annotation still does not abort it.
 - **WHEN** the save completes
 - **THEN** a `nextcloud.log` warning MUST still be recorded naming the schema and annotation family,
   in addition to (not instead of) the response `warnings` entry
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\SchemaMapperDiscardedAnnotationsTest::testEachDiscardedFamilyIsListedAndStillLogged
 
 ### Requirement: A dropped configuration key is named in the warnings of a save and an import
 When a schema save drops a configuration key (an undeclared `x-openregister-*` key) or drops or only

@@ -266,11 +266,13 @@ Tests mock classes that no longer exist in the codebase due to refactoring.
 - **WHEN** validating standard versions like `"1.0.0"` and `"0.0.0"`
 - **THEN** they SHALL be marked as valid
 - **AND** the regex/validation logic SHALL be corrected to match the SemVer 2.0.0 specification
+- @e2e exclude a format validator with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Formats\SemVerFormatTest::testAValidVersionIsAccepted
 
 #### Scenario: Invalid semver versions are rejected
 
 - **WHEN** validating strings like `"1.0"`, `"v1.0.0"`, `"1.0.0.0"`, `"abc"`, `""`
 - **THEN** they SHALL be marked as invalid
+- @e2e exclude a format validator with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Formats\SemVerFormatTest::testAnInvalidVersionIsRefused and OCA\OpenRegister\Tests\Unit\Formats\SemVerFormatTest::testANonStringIsRefused
 
 ## Phase 2: Test Untested Source Directories
 
@@ -520,6 +522,7 @@ Service classes contain the bulk of the business logic and branching. Each servi
   - Wrong length (too short, too long)
   - Non-numeric input
   - Null/empty input
+- @e2e exclude a format validator with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Formats\BsnFormatTest::testValidBsn, OCA\OpenRegister\Tests\Unit\Formats\BsnFormatTest::testInvalidBsn and OCA\OpenRegister\Tests\Unit\Formats\BsnFormatTest::testNullRejectedAsAllZeroSentinel
 
 #### Scenario: SemVerFormat validation — all branches
 
@@ -528,6 +531,7 @@ Service classes contain the bulk of the business logic and branching. Each servi
 - **THEN** tests SHALL cover (via data provider):
   - Valid versions: `"1.0.0"`, `"0.0.0"`, `"1.2.3-alpha"`, `"1.2.3+build"`
   - Invalid versions: `"1.0"`, `"v1.0.0"`, `"1.0.0.0"`, `""`, `null`
+- @e2e exclude a format validator with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Formats\SemVerFormatTest::testAValidVersionIsAccepted, OCA\OpenRegister\Tests\Unit\Formats\SemVerFormatTest::testAnInvalidVersionIsRefused and OCA\OpenRegister\Tests\Unit\Formats\SemVerFormatTest::testANonStringIsRefused
 
 ## Phase 3: Coverage Enforcement
 

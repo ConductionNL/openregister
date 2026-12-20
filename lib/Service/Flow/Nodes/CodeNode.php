@@ -279,12 +279,8 @@ class CodeNode extends LogicNodeBase implements
 	 */
 	public function execute(FlowNodeCall $call): array {
 		$config = $call->config;
-		$mode = (string)($config['mode'] ?? 'perItem');
-		$inputs = [];
-		foreach (array_values($call->items) as $item) {
-			$inputs[] = ['json' => (array)($item[FlowItems::JSON] ?? [])];
-		}
-
+		$mode   = (string)($config['mode'] ?? 'perItem');
+		$inputs = self::inputsOf(items: $call->items);
 		$source = (string)($config['source'] ?? '');
 		$report = self::reportOf(context: $call->context);
 		$report?->put(key: 'code', value: ['language' => self::LANGUAGE, 'mode' => $mode, 'sourceHash' => hash('sha256', $source), 'source' => $source]);
@@ -306,15 +302,41 @@ class CodeNode extends LogicNodeBase implements
 
 		// Per item with one answer per input, each output keeps its input's
 		// index, so provenance survives the step as it does through a filter.
-		$paired = ($mode === 'perItem' && count($answer->items) === count($inputs));
+		return self::outputsOf(items: $answer->items, paired: ($mode === 'perItem' && count($answer->items) === count($inputs)));
+	}//end execute()
+
+	/**
+	 * The runner's input items: each flow item's JSON payload.
+	 *
+	 * @param array<int|string, array<string, mixed>> $items The flow items.
+	 *
+	 * @return list<array{json: array<mixed>}> The inputs, in order.
+	 */
+	private static function inputsOf(array $items): array {
+		$inputs = [];
+		foreach (array_values($items) as $item) {
+			$inputs[] = ['json' => (array)($item[FlowItems::JSON] ?? [])];
+		}
+
+		return $inputs;
+	}//end inputsOf()
+
+	/**
+	 * The flow items the runner's answer becomes.
+	 *
+	 * @param array<int|string, mixed> $items  The runner's output items.
+	 * @param bool              $paired Whether each output keeps its input's index.
+	 *
+	 * @return list<array<string, mixed>> The output items.
+	 */
+	private static function outputsOf(array $items, bool $paired): array {
 		$outputs = [];
-		foreach ($answer->items as $index => $item) {
+		foreach ($items as $index => $item) {
 			$outputs[] = self::outputItem(item: $item, index: $index, paired: $paired);
 		}
 
 		return $outputs;
-
-	}//end execute()
+	}//end outputsOf()
 
 	/**
 	 * The step report the engine handed in the run context, if any.

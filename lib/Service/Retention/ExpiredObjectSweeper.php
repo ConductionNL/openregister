@@ -184,7 +184,8 @@ class ExpiredObjectSweeper {
 		$total = $this->store->countExpired(register: $sweep->register, schema: $sweep->schema, now: $now);
 		$batch = $this->store->expired(register: $sweep->register, schema: $sweep->schema, now: $now, limit: $this->batchSize());
 		foreach ($batch as $object) {
-			$report[$this->handle(sweep: $sweep, object: $object)]++;
+			$outcome          = $this->handle(sweep: $sweep, object: $object);
+			$report[$outcome] = ((int) $report[$outcome] + 1);
 		}
 
 		$report['left'] = max(0, $total - count($batch));

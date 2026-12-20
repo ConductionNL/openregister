@@ -244,8 +244,9 @@ final class DeclarationNarrowing {
 	 * @return array<int, bool> The same after the literal.
 	 */
 	private static function literalStep(array $reach, string $declared, string $literal): array {
-		$next = [0 => false];
-		for ($j = 1; $j < count($reach); $j++) {
+		$next   = [0 => false];
+		$length = count($reach);
+		for ($j = 1; $j < $length; $j++) {
 			$next[$j] = ($reach[($j - 1)] === true && $declared[($j - 1)] === $literal);
 		}
 

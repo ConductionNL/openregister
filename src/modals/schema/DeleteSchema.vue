@@ -187,11 +187,10 @@ export default {
 		async deleteSchema() {
 			this.loading = true
 
-			settleConfirmRequest(
-				this,
-				schemaStore.deleteSchema({ ...schemaStore.schemaItem }),
-				'An error occurred while deleting the schema',
-			)
+			settleConfirmRequest(this, {
+				request: schemaStore.deleteSchema({ ...schemaStore.schemaItem }),
+				failure: 'An error occurred while deleting the schema',
+			})
 		},
 	},
 }

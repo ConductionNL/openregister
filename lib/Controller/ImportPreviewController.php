@@ -38,6 +38,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Service\Import\ImportCommit;
 use OCA\OpenRegister\BackgroundJob\ConfigurationJobHandlesInterface;
 use OCA\OpenRegister\Controller\Support\ImportPreviewControllerServices;
+use OCA\OpenRegister\Controller\Support\ImportRegisterManageCheck;
 use OCA\OpenRegister\Controller\Support\ImportPreviewDomain;
 use OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
 use OCA\OpenRegister\Db\ImportPreview;
@@ -45,7 +46,6 @@ use OCA\OpenRegister\Db\ImportPreviewMapperInterface;
 use OCA\OpenRegister\Db\ImportPreviewRowMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\Register;
-use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Import\ConflictPolicyNames;
 use OCA\OpenRegister\Service\Import\ImportFailedRowsCsv;
@@ -60,7 +60,6 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\BackgroundJob\IJobList;
 use OCP\IGroupManager;
 use OCP\IRequest;
-use OCP\IUser;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -119,11 +118,11 @@ class ImportPreviewController extends Controller {
 	private readonly ImportPreviewRowMapperInterface $rowMapper;
 
 	/**
-	 * Register lookup.
+	 * Resolves the register a preview names and whether the caller may manage it.
 	 *
-	 * @var RegisterMapperInterface
+	 * @var ImportRegisterManageCheck
 	 */
-	private readonly RegisterMapperInterface $registerMapper;
+	private readonly ImportRegisterManageCheck $manageCheck;
 
 	/**
 	 * The background queue.
@@ -197,7 +196,7 @@ class ImportPreviewController extends Controller {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->previewMapper  = $services->mappers->previewMapper;
 		$this->rowMapper      = $services->mappers->rowMapper;
-		$this->registerMapper = $services->mappers->registerMapper;
+		$this->manageCheck    = new ImportRegisterManageCheck(mappers: $services->mappers, platform: $services->platform);
 		$this->jobList        = $services->platform->jobList;
 		$this->userSession    = $services->platform->userSession;
 		$this->groupManager   = $services->platform->groupManager;
@@ -338,12 +337,12 @@ class ImportPreviewController extends Controller {
 	 */
 	private function manageableRegister(): Register|JSONResponse {
 		$registerParam = $this->request->getParam('register');
-		$register      = $this->findRegister(value: $registerParam);
+		$register      = $this->manageCheck->register(value: $registerParam);
 		if ($register === null) {
 			return self::refusal(error: 'Register "'.(string)$registerParam.'" was not found', status: 404);
 		}
 
-		if ($this->mayManage(register: $register) === false) {
+		if ($this->manageCheck->mayManage(register: $register) === false) {
 			return self::refusal(error: 'User does not have permission to manage this register', status: 403);
 		}
 
@@ -1018,126 +1017,6 @@ class ImportPreviewController extends Controller {
 
 		return $preview;
 	}//end ownedPreview()
-
-	/**
-	 * Resolve the register named in the request.
-	 *
-	 * @param mixed $value The register reference.
-	 *
-	 * @return Register|null The register, or null when it resolves to nothing.
-	 */
-	private function findRegister(mixed $value): ?Register {
-		if ($value === null || $value === '') {
-			return null;
-		}
-
-		try {
-			return $this->registerMapper->find($value);
-		} catch (Throwable $exception) {
-			return null;
-		}
-	}//end findRegister()
-
-	/**
-	 * Whether the current user has manage permission on a register.
-	 *
-	 * Default-SECURE: a register with no `manage` authorization rule can only
-	 * be managed by administrators. When manage rules are present, membership
-	 * of one of the listed groups grants permission (admins always pass).
-	 * Mirrors `RegistersController::checkRegisterManagePermission()`.
-	 *
-	 * @param Register $register The register the import would write into.
-	 *
-	 * @return bool True when the caller may manage this register.
-	 *
-	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
-	 * @SuppressWarnings(PHPMD.NPathComplexity)
-	 */
-	private function mayManage(Register $register): bool {
-		$user = $this->userSession->getUser();
-
-		if ($user === null) {
-			return false;
-		}
-
-		if ($this->groupManager->isAdmin($user->getUID()) === true) {
-			return true;
-		}
-
-		$authorization = $register->getAuthorization();
-
-		if (empty($authorization) === true || isset($authorization['manage']) === false) {
-			return false;
-		}
-
-		return $this->inManageGroup(user: $user, entries: $authorization['manage']);
-	}//end mayManage()
-
-	/**
-	 * Whether one of the user's groups is named by the register's manage rule.
-	 *
-	 * A group lookup that fails is a refusal.
-	 *
-	 * @param IUser $user    The caller.
-	 * @param mixed $entries The register's `manage` entries.
-	 *
-	 * @return bool True when one of the user's groups is named.
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	private function inManageGroup(IUser $user, mixed $entries): bool {
-		try {
-			$userGroups = $this->groupManager->getUserGroupIds($user);
-		} catch (Throwable $exception) {
-			return false;
-		}
-
-		foreach ($userGroups as $groupId) {
-			if ($this->entriesNameGroup(entries: $entries, groupId: $groupId) === true) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end inManageGroup()
-
-	/**
-	 * Whether any manage entry names this group.
-	 *
-	 * @param mixed $entries The register's `manage` entries.
-	 * @param mixed $groupId One of the caller's group ids.
-	 *
-	 * @return bool True when an entry names the group.
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	private function entriesNameGroup(mixed $entries, mixed $groupId): bool {
-		foreach ($entries as $entry) {
-			if ($this->entryNamesGroup(entry: $entry, groupId: $groupId) === true) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end entriesNameGroup()
-
-	/**
-	 * Whether one manage entry names this group, as a bare id or as `{group: id}`.
-	 *
-	 * @param mixed $entry   One manage entry.
-	 * @param mixed $groupId One of the caller's group ids.
-	 *
-	 * @return bool True when the entry names the group.
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md
-	 */
-	private function entryNamesGroup(mixed $entry, mixed $groupId): bool {
-		if (is_string($entry) === true && $entry === $groupId) {
-			return true;
-		}
-
-		return is_array($entry) === true && ($entry['group'] ?? null) === $groupId;
-	}//end entryNamesGroup()
 
 	/**
 	 * One request parameter, with an empty string read as absent.

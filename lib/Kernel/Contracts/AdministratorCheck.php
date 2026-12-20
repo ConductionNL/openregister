@@ -95,7 +95,7 @@ final class AdministratorCheck {
 		$byUid = (self::$verdicts[$groupManager] ?? []);
 		$now   = time();
 		if (($byUid[$uid]['until'] ?? 0) > $now) {
-			return $byUid[$uid]['verdict'];
+			return (bool) $byUid[$uid]['verdict'];
 		}
 
 		$byUid[$uid] = ['verdict' => ($groupManager->isAdmin($uid) === true), 'until' => $now + self::MEMO_SECONDS];

@@ -108,6 +108,8 @@ class FlowMergeTest extends TestCase {
 	/**
 	 * A parallel branch must NOT see the other branch's items — each carries
 	 * its own from the split. This is the bug the single global list had.
+	 *
+	 * @spec openspec/specs/flow-merge/spec.md#requirement-items-belong-to-places-not-to-the-run-req-fm-001
 	 */
 	public function testParallelBranchesDoNotSeeEachOther(): void {
 		$flow = [

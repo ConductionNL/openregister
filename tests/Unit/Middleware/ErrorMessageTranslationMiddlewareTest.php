@@ -185,6 +185,28 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	}//end middleware()
 
 	/**
+	 * The translations of one backend catalogue, decoded once per test run.
+	 *
+	 * The catalogue tests read the same 37 files again and again; decoding them once
+	 * keeps this class from spending minutes on JSON. Callers check keys with
+	 * array_key_exists rather than assertArrayHasKey, because PHPUnit exports the
+	 * whole haystack of an array assertion, which costs tens of milliseconds for a
+	 * catalogue of thousands of keys and made this class the slowest in the suite.
+	 *
+	 * @param string $file The catalogue path.
+	 *
+	 * @return array<string, string|list<string>>
+	 */
+	private static function translationsOf(string $file): array {
+		static $cache = [];
+		if (isset($cache[$file]) === false) {
+			$cache[$file] = json_decode((string)file_get_contents($file), true)['translations'];
+		}
+
+		return $cache[$file];
+	}//end translationsOf()
+
+	/**
 	 * A 403 refusal's message and error read Dutch; other members stay.
 	 *
 	 * @return void
@@ -345,8 +367,8 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
-			$this->assertArrayHasKey($key, $translations, basename($file));
+			$translations = self::translationsOf($file);
+			$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 			if (basename($file) !== 'en.json') {
 				$this->assertNotSame($key, $translations[$key], basename($file));
 			}
@@ -431,9 +453,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -465,9 +487,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -499,9 +521,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -535,9 +557,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) === 'en.json') {
 					continue;
 				}
@@ -588,9 +610,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -612,9 +634,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 					$this->assertStringContainsString('register, schema', str_replace('}/{', ', ', $translations[$key]), basename($file));
@@ -657,9 +679,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -708,9 +730,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -759,9 +781,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -802,9 +824,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -831,9 +853,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -874,9 +896,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -903,9 +925,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -942,9 +964,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -982,9 +1004,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -1019,9 +1041,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -1048,8 +1070,8 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$key = 'Case-plan evaluation of object %s did not settle within %s passes (MAX_CASCADE_DEPTH); '
 			.'the plan was rolled back to its state before evaluation.';
 		foreach (self::catalogueFiles() as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
-			$this->assertArrayHasKey($key, $translations, basename($file));
+			$translations = self::translationsOf($file);
+			$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 			if (basename($file) !== 'en.json') {
 				$this->assertNotSame($key, $translations[$key], basename($file));
 			}
@@ -1082,9 +1104,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -1134,9 +1156,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -1174,9 +1196,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -1215,9 +1237,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -1255,9 +1277,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -1292,9 +1314,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -1322,9 +1344,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -1359,9 +1381,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -1396,9 +1418,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -1433,9 +1455,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -1467,9 +1489,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -1500,9 +1522,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -1534,9 +1556,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -1569,9 +1591,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -1624,9 +1646,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) === 'en.json') {
 					continue;
 				}
@@ -1645,16 +1667,18 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	 * `%s` as its template and no other `%`.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/i18n-backend-messages/spec.md#requirement-a-refusal-with-a-value-in-it-answers-in-the-callers-language-too-req-i18n-be-002
 	 */
 	public function testEveryTemplateIsInEveryCatalogueWithItsPlaceholder(): void {
 		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach (ErrorMessageTranslationMiddleware::TEMPLATES as $template) {
 				$values = substr_count($template, '%s');
 				$this->assertSame($values, substr_count($template, '%'), 'template ' . $template);
-				$this->assertArrayHasKey($template, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $template, array: $translations), basename($file));
 				$this->assertSame($values, substr_count($translations[$template], '%s'), basename($file) . ': ' . $template);
 				$this->assertSame($values, substr_count($translations[$template], '%'), basename($file) . ': ' . $template);
 			}
@@ -1857,9 +1881,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -1910,9 +1934,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -1964,9 +1988,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -2031,9 +2055,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				$this->assertSame(substr_count($key, '%s'), substr_count($translations[$key], '%s'), basename($file) . ': ' . $key);
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
@@ -2085,9 +2109,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -2159,9 +2183,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -2212,9 +2236,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertNotEmpty($files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -2331,9 +2355,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				$this->assertSame(substr_count($key, '%s'), substr_count($translations[$key], '%s'), basename($file) . ': ' . $key);
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
@@ -2397,9 +2421,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -2457,9 +2481,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -2515,9 +2539,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -2558,9 +2582,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -2612,9 +2636,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -2668,9 +2692,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -2716,9 +2740,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -2751,9 +2775,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -2796,9 +2820,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -2843,9 +2867,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				$this->assertSame(substr_count($key, '%s'), substr_count($translations[$key], '%s'), basename($file) . ': ' . $key);
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
@@ -2878,9 +2902,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -2934,9 +2958,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				$this->assertSame(substr_count($key, '%s'), substr_count($translations[$key], '%s'), basename($file) . ': ' . $key);
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
@@ -2979,9 +3003,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -3023,9 +3047,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				$this->assertSame(substr_count($key, '%s'), substr_count($translations[$key], '%s'), basename($file) . ': ' . $key);
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
@@ -3069,9 +3093,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -3110,9 +3134,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -3151,9 +3175,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -3202,9 +3226,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -3227,9 +3251,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				$this->assertSame(1, substr_count($translations[$key], '%s'), basename($file) . ': ' . $key);
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
@@ -3281,9 +3305,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				$this->assertSame(
 					substr_count($key, '%s'),
 					preg_match_all('/%(?:\d+\$)?s/', $translations[$key]),
@@ -3325,9 +3349,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -3375,9 +3399,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key => $kept) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				$this->assertStringContainsString($kept, $translations[$key], basename($file) . ': ' . $key);
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
@@ -3405,9 +3429,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -3446,9 +3470,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -3480,9 +3504,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				$this->assertStringContainsString('`%s`', $translations[$key], basename($file) . ': ' . $key);
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
@@ -3526,9 +3550,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -3567,9 +3591,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -3584,7 +3608,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCaseDefinitionNodeRefusalsRoundTripThroughTheDutchCatalogue(): void {
-		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$nl   = self::translationsOf(__DIR__ . '/../../../l10n/nl.json');
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
@@ -3614,9 +3638,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach (self::CASE_DEFINITION_NODE_KEYS as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -3631,7 +3655,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCasePlanValidationRefusalsRoundTripThroughTheDutchCatalogue(): void {
-		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$nl   = self::translationsOf(__DIR__ . '/../../../l10n/nl.json');
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
@@ -3668,9 +3692,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach (self::CASE_PLAN_VALIDATION_KEYS as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -3685,7 +3709,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCaseHistoryAndAppIdRefusalsAreTranslatedEverywhere(): void {
-		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$nl   = self::translationsOf(__DIR__ . '/../../../l10n/nl.json');
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
@@ -3705,9 +3729,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach (array_column($cases, 0) as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -3723,7 +3747,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testAVerbDeniedForAnUnresolvableRoleIsTranslatedEverywhere(): void {
-		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$nl   = self::translationsOf(__DIR__ . '/../../../l10n/nl.json');
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
@@ -3741,9 +3765,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach (array_column($cases, 0) as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -3759,7 +3783,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheMergeRefusalsAreTranslatedEverywhere(): void {
-		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$nl   = self::translationsOf(__DIR__ . '/../../../l10n/nl.json');
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
@@ -3787,9 +3811,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach (array_column($cases, 0) as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -3805,7 +3829,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheAdoptionAndDelegationConsentRefusalsAreTranslatedEverywhere(): void {
-		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$nl   = self::translationsOf(__DIR__ . '/../../../l10n/nl.json');
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
@@ -3825,9 +3849,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach (array_column($cases, 0) as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -3842,7 +3866,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMachineCodeInErrorIsNotTranslated(): void {
-		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$nl   = self::translationsOf(__DIR__ . '/../../../l10n/nl.json');
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
@@ -3872,7 +3896,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheConfigurationDeploymentRefusalsAreTranslatedEverywhere(): void {
-		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$nl   = self::translationsOf(__DIR__ . '/../../../l10n/nl.json');
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
@@ -3903,9 +3927,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach (array_column($cases, 0) as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -3921,7 +3945,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheLinkedEntityRefusalsAreTranslatedEverywhere(): void {
-		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$nl   = self::translationsOf(__DIR__ . '/../../../l10n/nl.json');
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
@@ -3943,9 +3967,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach (array_column($cases, 0) as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -3961,7 +3985,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheImportCommitAndSchemaRunRefusalsAreTranslatedEverywhere(): void {
-		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$nl   = self::translationsOf(__DIR__ . '/../../../l10n/nl.json');
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
@@ -3982,9 +4006,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach (array_column($cases, 0) as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 					if (str_contains($key, '#%s') === true) {
@@ -4003,7 +4027,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheExternalTableWriteRefusalsAreTranslatedEverywhere(): void {
-		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$nl   = self::translationsOf(__DIR__ . '/../../../l10n/nl.json');
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
@@ -4030,9 +4054,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -4048,7 +4072,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheObjectCreateConflictsAreTranslatedEverywhere(): void {
-		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$nl   = self::translationsOf(__DIR__ . '/../../../l10n/nl.json');
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
@@ -4070,9 +4094,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach (array_column($cases, 0) as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 				}
@@ -4088,7 +4112,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheObjectStateWriteRefusalsAreTranslatedEverywhere(): void {
-		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$nl   = self::translationsOf(__DIR__ . '/../../../l10n/nl.json');
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
@@ -4116,9 +4140,9 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
+			$translations = self::translationsOf($file);
 			foreach ($keys as $key) {
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file) . ': ' . $key);
 					$this->assertSame(substr_count($key, '%s'), substr_count($translations[$key], '%s'), basename($file) . ': ' . $key);
@@ -4134,7 +4158,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheObjectLockedRefusalIsTranslatedEverywhere(): void {
-		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$nl   = self::translationsOf(__DIR__ . '/../../../l10n/nl.json');
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
@@ -4148,8 +4172,8 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$files = self::catalogueFiles();
 		$this->assertCount(37, $files);
 		foreach ($files as $file) {
-			$translations = json_decode((string)file_get_contents($file), true)['translations'];
-			$this->assertArrayHasKey($key, $translations, basename($file));
+			$translations = self::translationsOf($file);
+			$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 			if (basename($file) !== 'en.json') {
 				$this->assertNotSame($key, $translations[$key], basename($file));
 				$this->assertSame(1, substr_count($translations[$key], '%s'), basename($file));
@@ -4165,7 +4189,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSchemaImportRefusalsAreTranslatedEverywhere(): void {
-		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$nl   = self::translationsOf(__DIR__ . '/../../../l10n/nl.json');
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
@@ -4201,8 +4225,8 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$this->assertCount(37, $files);
 		foreach ([$ggm, ...array_column($cases, 0)] as $key) {
 			foreach ($files as $file) {
-				$translations = json_decode((string)file_get_contents($file), true)['translations'];
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$translations = self::translationsOf($file);
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file));
 					$this->assertSame(substr_count($key, '%s'), substr_count($translations[$key], '%s'), basename($file));
@@ -4219,7 +4243,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheChangeNoticeAndLoadSheddingRefusalsAreTranslatedEverywhere(): void {
-		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$nl   = self::translationsOf(__DIR__ . '/../../../l10n/nl.json');
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
@@ -4250,8 +4274,8 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$this->assertCount(37, $files);
 		foreach (array_column($cases, 0) as $key) {
 			foreach ($files as $file) {
-				$translations = json_decode((string)file_get_contents($file), true)['translations'];
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$translations = self::translationsOf($file);
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file));
 					$this->assertSame(substr_count($key, '%s'), substr_count($translations[$key], '%s'), basename($file));
@@ -4268,7 +4292,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheLifecycleTransitionRefusalsAreTranslatedEverywhere(): void {
-		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$nl   = self::translationsOf(__DIR__ . '/../../../l10n/nl.json');
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
@@ -4293,8 +4317,8 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$this->assertCount(37, $files);
 		foreach (array_column($cases, 0) as $key) {
 			foreach ($files as $file) {
-				$translations = json_decode((string)file_get_contents($file), true)['translations'];
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$translations = self::translationsOf($file);
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file));
 					$this->assertSame(substr_count($key, '%s'), substr_count($translations[$key], '%s'), basename($file));
@@ -4310,7 +4334,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheTimeCaptureRefusalsAreTranslatedEverywhere(): void {
-		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$nl   = self::translationsOf(__DIR__ . '/../../../l10n/nl.json');
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
@@ -4340,8 +4364,8 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 		$this->assertCount(37, $files);
 		foreach (array_column($cases, 0) as $key) {
 			foreach ($files as $file) {
-				$translations = json_decode((string)file_get_contents($file), true)['translations'];
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$translations = self::translationsOf($file);
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file));
 					$this->assertSame(substr_count($key, '%s'), substr_count($translations[$key], '%s'), basename($file));
@@ -4358,7 +4382,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheTransitionAndProgressWindowRefusalsAreTranslatedEverywhere(): void {
-		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$nl   = self::translationsOf(__DIR__ . '/../../../l10n/nl.json');
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
@@ -4394,8 +4418,8 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			}
 
 			foreach ($files as $file) {
-				$translations = json_decode((string)file_get_contents($file), true)['translations'];
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$translations = self::translationsOf($file);
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file));
 					$this->assertSame(substr_count($key, '%s'), substr_count($translations[$key], '%s'), basename($file));
@@ -4412,7 +4436,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheFlowShareAndDecisionTableRefusalsAreTranslatedEverywhere(): void {
-		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$nl   = self::translationsOf(__DIR__ . '/../../../l10n/nl.json');
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
@@ -4450,8 +4474,8 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			}
 
 			foreach ($files as $file) {
-				$translations = json_decode((string)file_get_contents($file), true)['translations'];
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$translations = self::translationsOf($file);
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file));
 					$this->assertSame(substr_count($key, '%s'), substr_count($translations[$key], '%s'), basename($file));
@@ -4468,7 +4492,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheServiceAccountIdentifierMigrationAndSearchConfigRefusalsAreTranslatedEverywhere(): void {
-		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$nl   = self::translationsOf(__DIR__ . '/../../../l10n/nl.json');
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
@@ -4504,8 +4528,8 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			}
 
 			foreach ($files as $file) {
-				$translations = json_decode((string)file_get_contents($file), true)['translations'];
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$translations = self::translationsOf($file);
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file));
 					$this->assertSame(substr_count($key, '%s'), substr_count($translations[$key], '%s'), basename($file));
@@ -4521,7 +4545,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDenyListAndLinkExpiryRefusalsAreTranslatedEverywhere(): void {
-		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$nl   = self::translationsOf(__DIR__ . '/../../../l10n/nl.json');
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
@@ -4550,8 +4574,8 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			}
 
 			foreach ($files as $file) {
-				$translations = json_decode((string)file_get_contents($file), true)['translations'];
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$translations = self::translationsOf($file);
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file));
 					$this->assertSame(substr_count($key, '%s'), substr_count($translations[$key], '%s'), basename($file));
@@ -4567,7 +4591,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheShareCrossesRefusalsAreTranslatedEverywhere(): void {
-		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$nl   = self::translationsOf(__DIR__ . '/../../../l10n/nl.json');
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
@@ -4586,8 +4610,8 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			$this->assertContains($key, ErrorMessageTranslationMiddleware::TEMPLATES, $key);
 
 			foreach (self::catalogueFiles() as $file) {
-				$translations = json_decode((string)file_get_contents($file), true)['translations'];
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$translations = self::translationsOf($file);
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file));
 					$this->assertSame(1, substr_count($translations[$key], '%s'), basename($file));
@@ -4604,7 +4628,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheObjectGraphTransferRefusalsAreTranslatedEverywhere(): void {
-		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$nl   = self::translationsOf(__DIR__ . '/../../../l10n/nl.json');
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
@@ -4630,8 +4654,8 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			$this->assertContains($key, ErrorMessageTranslationMiddleware::TEMPLATES, $key);
 
 			foreach (self::catalogueFiles() as $file) {
-				$translations = json_decode((string)file_get_contents($file), true)['translations'];
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$translations = self::translationsOf($file);
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file));
 					$this->assertSame(1, substr_count($translations[$key], '%s'), basename($file));
@@ -4649,7 +4673,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheExternalTableShapeRefusalsAreTranslatedEverywhere(): void {
-		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$nl   = self::translationsOf(__DIR__ . '/../../../l10n/nl.json');
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
@@ -4677,8 +4701,8 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			$this->assertNotSame($sent, $out->getData()['error'], $key);
 
 			foreach (self::catalogueFiles() as $file) {
-				$translations = json_decode((string)file_get_contents($file), true)['translations'];
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$translations = self::translationsOf($file);
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file));
 					$this->assertSame(substr_count($key, '%s'), substr_count($translations[$key], '%s'), basename($file));
@@ -4697,7 +4721,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheControllerWrittenRefusalsAreTranslatedEverywhere(): void {
-		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$nl   = self::translationsOf(__DIR__ . '/../../../l10n/nl.json');
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
@@ -4735,8 +4759,8 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			}
 
 			foreach (self::catalogueFiles() as $file) {
-				$translations = json_decode((string)file_get_contents($file), true)['translations'];
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$translations = self::translationsOf($file);
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file));
 					$this->assertSame(substr_count($key, '%s'), substr_count($translations[$key], '%s'), basename($file));
@@ -4755,7 +4779,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSaveInputRefusalsAreTranslatedEverywhere(): void {
-		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$nl   = self::translationsOf(__DIR__ . '/../../../l10n/nl.json');
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
@@ -4774,8 +4798,8 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			$this->assertNotSame($key, $out->getData()['error'], $key);
 
 			foreach (self::catalogueFiles() as $file) {
-				$translations = json_decode((string)file_get_contents($file), true)['translations'];
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$translations = self::translationsOf($file);
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file));
 				}
@@ -4792,7 +4816,7 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheFilePropertyRefusalsAreTranslatedEverywhere(): void {
-		$nl   = json_decode((string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), true)['translations'];
+		$nl   = self::translationsOf(__DIR__ . '/../../../l10n/nl.json');
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters=[]): string => vsprintf(($nl[$text] ?? $text), $parameters)
@@ -4826,8 +4850,8 @@ class ErrorMessageTranslationMiddlewareTest extends TestCase {
 			$this->assertNotSame($sent, $out->getData()['error'], $key);
 
 			foreach (self::catalogueFiles() as $file) {
-				$translations = json_decode((string)file_get_contents($file), true)['translations'];
-				$this->assertArrayHasKey($key, $translations, basename($file));
+				$translations = self::translationsOf($file);
+				$this->assertTrue(array_key_exists(key: $key, array: $translations), basename($file));
 				if (basename($file) !== 'en.json') {
 					$this->assertNotSame($key, $translations[$key], basename($file));
 					$this->assertSame(substr_count($key, '%s'), substr_count($translations[$key], '%s'), basename($file));

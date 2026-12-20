@@ -38,6 +38,7 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use RuntimeException;
+use OCA\OpenRegister\Support\NumericValue;
 
 /**
  * Merges per-pair aggregations into an organisation-wide report.
@@ -174,7 +175,7 @@ class CrossRegisterReport {
 	 */
 	private static function addUp(array $sums, array $counts): array {
 		foreach ($counts as $label => $count) {
-			$sums[$label] = (($sums[$label] ?? 0) + $count);
+			$sums[$label] = NumericValue::add(left: ($sums[$label] ?? 0), right: $count);
 		}
 
 		return $sums;

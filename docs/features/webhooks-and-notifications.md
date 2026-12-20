@@ -161,6 +161,8 @@ Rules live on the schema under `configuration['x-openregister-notifications']`. 
 | `watchers` | Whoever follows the object. Spelled `{"watchers": true}`, with no `kind`; anything but boolean true is refused when the schema is saved. Resolved at dispatch time, so a watcher who has lost read on the object receives nothing and is dropped from the list. |
 | `referrers` | The people behind the objects that point at this one. `recipient.register`, `recipient.schema` and `recipient.property` name where the referring objects live and which of their properties points back; optional `recipient.of` names a property of this object, and the referring objects are then those pointing at what it points to (at most 10). `recipient.recipients` is a nested block of any other kind (not `referrers`), resolved against each referring object. At most 200 referring objects are used; a rule that stops there records `referrers-truncated` with the count in its delivery history. Everyone reached must be able to read the triggering object, and placeholders render from the triggering object only. |
 
+Any entry may add `excludeActor: true`: the user who caused the event is then left out of that entry ("assigned to you" does not reach someone who assigned the task to themselves). Another entry of the rule that reaches them still does; without a known actor, as in a scheduled sweep, nobody is left out. Default false.
+
 Two rules from the fleet show both:
 
 ```json

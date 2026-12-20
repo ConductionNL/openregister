@@ -144,6 +144,7 @@ Register objects MUST be exportable in CSV (already implemented via `ExportServi
 - **THEN** `PhpSpreadsheet\Writer\Ods` MUST generate the file with the same headers and data as the XLSX export
 - **AND** the Content-Type MUST be `application/vnd.oasis.opendocument.spreadsheet`
 - **AND** relation name resolution and RBAC filtering MUST be identical to the Excel export path
+- @e2e exclude covered by tests/Unit/Controller/ObjectExportControllerTest.php::testExportReturnsOdsWithTheSameSheetAsExcel (phpunit)
 
 #### Scenario: Export entire register to multi-sheet Excel
 - **GIVEN** register `gemeente-register` with schemas `personen` (500 objects) and `adressen` (800 objects)
@@ -199,6 +200,7 @@ Reports and aggregation queries MUST be able to span multiple registers and sche
 - **WHEN** they request a cross-register aggregate
 - **THEN** the response MUST only include data from `zaken`
 - **AND** `vertrouwelijk` MUST be silently excluded (no error, no data leakage)
+- @e2e exclude covered by tests/Unit/Search/Service/Aggregation/CrossRegisterReportTest.php::testARegisterTheCallerMayNotReadIsLeftOutSilently (phpunit)
 
 ### Requirement: The system MUST support date range filtering and period-over-period comparison
 All reporting endpoints MUST accept `from` and `to` date parameters for date range filtering. Period comparison reports MUST allow comparing two date ranges side-by-side (e.g., this month vs. last month, Q1 2026 vs. Q1 2025).
@@ -222,6 +224,7 @@ All reporting endpoints MUST accept `from` and `to` date parameters for date ran
 - **WHEN** the API receives a trend request for the last 6 months with monthly interval
 - **THEN** each month MUST include the count, the previous month's count, and the percentage change
 - **AND** the first month in the range MUST have `previousCount: null` and `change: null`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Search\Service\Aggregation\AggregateReportPeriodsTest::testTrendCarriesThePreviousBucketAndTheChange
 
 ### Requirement: The system MUST support custom calculated metrics
 Report templates MUST support computed fields that derive values from existing properties using expressions (arithmetic, conditional, date arithmetic). Calculated metrics enable KPIs like "gemiddelde doorlooptijd" (average handling time) or "percentage op tijd afgehandeld" without requiring schema changes.
@@ -231,12 +234,14 @@ Report templates MUST support computed fields that derive values from existing p
 - **WHEN** a report template defines a calculated metric: `{"name": "doorlooptijd_dagen", "expression": "DATEDIFF(@self.updated, @self.created, 'days')", "filter": {"status": "afgehandeld"}}`
 - **THEN** the report MUST compute the average number of days between creation and last update for completed meldingen
 - **AND** the result MUST be included in the summary section as a single metric value
+- @e2e exclude a report computation, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\Service\Reporting\ReportSectionQueryDirectTest::testTheAverageHandlingTimeIsTheSectionsSingleMetric and phpunit:OCA\OpenRegister\Tests\Unit\Search\Service\Reporting\ReportDateDifferenceTest::testTheAverageHandlingTimeInDays
 
 #### Scenario: Percentage calculation
 - **GIVEN** schema `meldingen` with 200 total objects, 125 with status `afgehandeld`
 - **WHEN** a calculated metric is defined as: `{"name": "afhandel_percentage", "expression": "COUNT(status='afgehandeld') / COUNT(*) * 100"}`
 - **THEN** the metric MUST evaluate to `62.5`
 - **AND** the result MUST be formatted with one decimal place
+- @e2e exclude behaviour with no screen of its own, asserted by the unit tests; asserted by phpunit:Search\Service\Reporting\ReportMetricExpressionTest::testThePercentageOfClosedMeldingen and Search\Service\Reporting\ReportSectionQueryDirectTest::testAMetricSectionRoundsToItsDecimalsAndNamesItsUnit
 
 #### Scenario: Conditional KPI with threshold
 - **GIVEN** a calculated metric "SLA compliance" defined as: percentage of meldingen resolved within 5 business days
@@ -244,6 +249,7 @@ Report templates MUST support computed fields that derive values from existing p
 - **WHEN** the report generates and finds 85% compliance
 - **THEN** the metric MUST display `85.0%` with a `yellow` indicator
 - **AND** the threshold metadata MUST be included in the response for frontend rendering
+- @e2e exclude the report payload; rendering the indicator is the frontend's; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\Service\Reporting\ReportSectionQueryDirectTest::testAnEightyFivePercentSlaIsYellowAndCarriesItsThresholds and phpunit:OCA\OpenRegister\Tests\Unit\Search\Service\Reporting\ReportMetricExpressionTest::testEightyFivePercentIsYellow
 
 ### Requirement: Reports and exports MUST enforce RBAC permissions
 All reporting operations MUST enforce the same RBAC rules as the standard object retrieval pipeline. Users MUST only see aggregated data and exported records for objects and properties they are authorized to access. This extends the existing `PermissionHandler`, `MagicRbacHandler`, and `PropertyRbacHandler` enforcement already applied in `ExportService::fetchObjectsForExport()`.
@@ -388,6 +394,7 @@ External BI tools (Power BI, Tableau, Looker, Metabase) MUST be able to integrat
 - **THEN** each line MUST be a complete JSON object (JSON Lines format per RFC 7464)
 - **AND** the Content-Type MUST be `application/x-ndjson`
 - **AND** the response MUST stream without buffering the full dataset in memory
+- @e2e exclude an API format for data pipelines, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\ObjectsControllerJsonLinesListingTest::testJsonLinesStreamsOneRowPerLine and phpunit:OCA\OpenRegister\Tests\Unit\Controller\ObjectsControllerJsonLinesListingTest::testAFullPageReadsTheNextAfterItsLastUuid
 
 ### Requirement: The system MUST provide an OData v4 endpoint for external BI tool integration
 An OData v4 compatible endpoint MUST be available for integration with Power BI, Tableau, QlikView, and other BI tools that support OData data sources. The endpoint SHALL translate OData query parameters (`$filter`, `$select`, `$orderby`, `$top`, `$skip`, `$count`) to OpenRegister's internal query format using `MagicSearchHandler` as the backend.
@@ -406,6 +413,7 @@ An OData v4 compatible endpoint MUST be available for integration with Power BI,
 - **THEN** the endpoint MUST enforce the same RBAC rules as the REST API
 - **AND** schemas the user cannot access MUST NOT appear in the service document
 - **AND** property-level RBAC MUST filter the `$select` results
+- @e2e exclude an OData API contract for BI clients, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\Service\OData\ODataServiceTest::testTheServiceDocumentListsOnlyTheSchemasTheCallerMayRead and phpunit:OCA\OpenRegister\Tests\Unit\Search\Service\OData\ODataServiceTest::testAPageTranslatesTheFilterRunsTheRbacSearchAndDropsUnreadableProperties and phpunit:OCA\OpenRegister\Tests\Unit\Search\Service\OData\ODataServiceTest::testSelectPicksTheColumnsAndAnUnreadableOneStaysAbsent
 
 #### Scenario: OData pagination for large datasets
 - **GIVEN** schema `meldingen` contains 50,000 objects
@@ -413,12 +421,14 @@ An OData v4 compatible endpoint MUST be available for integration with Power BI,
 - **THEN** the endpoint MUST return a default page size of 100 objects
 - **AND** include `@odata.nextLink` for the next page
 - **AND** Power BI MUST be able to follow `@odata.nextLink` to retrieve all pages
+- @e2e exclude an OData API contract for BI clients, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\Service\OData\ODataQueryTranslatorTest::testDefaultPageSizeIsOneHundredAndALargerTopIsServedInPagesOfAThousand and phpunit:OCA\OpenRegister\Tests\Unit\Search\Service\OData\ODataServiceTest::testAPageTranslatesTheFilterRunsTheRbacSearchAndDropsUnreadableProperties and phpunit:OCA\OpenRegister\Tests\Unit\Search\Service\OData\ODataServiceTest::testNextLinkPagesThroughEverythingWithoutTopAndStopsAtTheRequestedTop
 
 #### Scenario: OData filter translation
 - **GIVEN** Power BI sends `$filter=status eq 'nieuw' and created gt 2026-01-01`
 - **WHEN** the OData controller parses the filter
 - **THEN** it MUST translate to the equivalent OpenRegister query: `{"status": "nieuw", "@self.created>": "2026-01-01"}`
 - **AND** execute the query via `ObjectService::searchObjects()` with RBAC enforcement
+- @e2e exclude an OData API contract for BI clients, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\Service\OData\ODataQueryTranslatorTest::testTheSpecFilterTranslatesToAPropertyAndAMetadataComparison and phpunit:OCA\OpenRegister\Tests\Unit\Search\Service\OData\ODataServiceTest::testAPageTranslatesTheFilterRunsTheRbacSearchAndDropsUnreadableProperties
 
 ### Requirement: The OData service and metadata documents read the schemas in one query
 
@@ -461,6 +471,7 @@ For BI tools that do not support OData (or prefer REST/JDBC), the existing REST 
 - **THEN** each line MUST be a complete JSON object (JSON Lines format per RFC 7464)
 - **AND** the Content-Type MUST be `application/x-ndjson`
 - **AND** the response MUST stream without buffering the full dataset in memory
+- @e2e exclude an API format for data pipelines, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\ObjectsControllerJsonLinesListingTest::testJsonLinesStreamsOneRowPerLine and phpunit:OCA\OpenRegister\Tests\Unit\Controller\ObjectsControllerJsonLinesListingTest::testAFullPageReadsTheNextAfterItsLastUuid
 
 ### Requirement: Server-side report rendering MUST resolve widget data then dispatch to a pluggable format writer
 
@@ -494,12 +505,14 @@ data (logged at warning level) and MUST NOT abort the whole render.
 - **THEN** the second widget's resolved data MUST be `null` and a warning MUST be logged
 - **AND** the first and third widgets MUST still resolve
 - **AND** the rendered output MUST include all three widgets (the failed one showing a no-data placeholder)
+- @e2e exclude behaviour with no screen of its own, asserted by the unit tests; asserted by phpunit:Search\Service\Reporting\ReportRenderServiceCharacterisationTest::testPdfCarriesTheResolvedWidgetData
 
 #### Scenario: Filename is slugified from the dashboard title
 - **GIVEN** a dashboard titled `Wekelijks Meldingen Rapport`
 - **WHEN** it is rendered to `xlsx`
 - **THEN** the returned `filename` MUST match `wekelijks-meldingen-rapport_<timestamp>.xlsx`
 - **AND** the returned `mime` MUST be the XLSX spreadsheet MIME type
+- @e2e exclude behaviour with no screen of its own, asserted by the unit tests; asserted by phpunit:Search\Service\Reporting\ReportRenderServiceCharacterisationTest::testPdfCarriesTheResolvedWidgetData and Search\Service\Reporting\ReportRenderServiceCharacterisationTest::testHtmlAndSpreadsheetFormats
 
 #### Scenario: Spreadsheet writer produces one sheet per widget plus a cover sheet
 @e2e exclude a PHP service call (SpreadsheetReportWriter::write() cover sheet, per-widget sheet titles and CSV BOM) with no screen of its own; asserted by PHPUnit
@@ -545,6 +558,7 @@ which the reports endpoint answers with HTTP 501 `office_server_required`.
 - **GIVEN** no installed app converts ODT to PDF
 - **WHEN** a dashboard is rendered as PDF
 - **THEN** the writer throws `OfficeServerRequiredException` and no PDF bytes are produced
+- @e2e exclude behaviour with no screen of its own, asserted by the unit tests; asserted by phpunit:Search\Service\Reporting\PdfReportWriterTest::testWithoutOfficeServerItRefuses
 
 #### Scenario: PDF renders A4 portrait
 - **GIVEN** a resolved dashboard and an office server
@@ -565,6 +579,7 @@ detail. The endpoint is `ReportsController::render` (`POST /api/reports/{id}/ren
 - **WHEN** `ReportsController::render` resolves the dashboard and calls `ReportRenderService::render`
 - **THEN** the `format` MUST default to `xlsx` (lower-cased) when omitted, supporting `csv` / `xlsx` / `ods` / `html`
 - **AND** the response MUST be a `DataDownloadResponse` carrying the rendered `bytes`, `filename`, and `mime`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit tests; asserted by phpunit:Search\Controller\ReportsControllerTest::testRenderLoadsNumericIdAsIntAndLowercasesTheFormat
 
 #### Scenario: Error contract for render failures
 - **GIVEN** a render request
@@ -573,6 +588,7 @@ detail. The endpoint is `ReportsController::render` (`POST /api/reports/{id}/ren
 - **AND** when load fails for any other reason, the response MUST be HTTP 500 `{error: 'Failed to load dashboard'}` with the internal detail logged (never returned in the body)
 - **AND** when `ReportRenderService::render` throws `InvalidArgumentException` (caller-controlled validation), the response MUST be HTTP 422 with the validation message
 - **AND** when render fails otherwise, the response MUST be HTTP 500 `{error: 'Render failed; see server logs for details'}` with the internal detail logged only
+- @e2e exclude behaviour with no screen of its own, asserted by the unit tests; asserted by phpunit:Search\Controller\ReportsControllerTest::testRenderOfAnUnknownDashboardIs404 and Search\Controller\ReportsControllerTest::testRenderLoadFailureIsAGeneric500AndLogsTheDetail and Search\Controller\ReportsControllerTest::testInvalidFormatIs422WithTheValidationMessage and Search\Controller\ReportsControllerTest::testOtherRenderFailureIsAGeneric500AndLogsTheDetail
 
 ### Requirement: The report preview endpoint MUST render inline and enforce tenant-scoped loads
 
@@ -587,6 +603,7 @@ multi-tenancy filtering on every dashboard load. The endpoint is
 - **WHEN** `ReportsController::preview` renders the dashboard with `format: 'html'`
 - **THEN** the response MUST be a `DataDownloadResponse` with header `Content-Disposition: inline; filename="…"` (preview, not forced download)
 - **AND** a dashboard that cannot be found MUST return HTTP 404 `{error: 'Dashboard not found', identifier: <id>}`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Search\Controller\ReportsControllerTest::testPreviewRendersHtmlInline and Search\Controller\ReportsControllerTest::testPreviewOfAnUnknownDashboardIs404
 
 #### Scenario: Dashboard load is RBAC- and tenant-filtered
 - **GIVEN** any render or preview request

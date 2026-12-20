@@ -37,6 +37,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
 use OCA\OpenRegister\Service\File\FolderBindRun;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
+use OCA\OpenRegister\Service\File\FolderManagementHandlerServices;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Files\Config\ICachedMountFileInfo;
 use OCP\Files\Config\IUserMountCache;
@@ -113,15 +114,17 @@ final class FolderManagementHandlerSoftPathsDirectTest extends TestCase {
 		}
 
 		return new FolderManagementHandler(
-			rootFolder: $this->createMock(IRootFolder::class),
-			objectEntityMapper: $this->createMock(MagicMapperInterface::class),
-			registerMapper: $this->createMock(RegisterMapperInterface::class),
-			userSession: $this->createMock(IUserSession::class),
-			groupManager: $this->createMock(IGroupManager::class),
-			logger: $logger,
-			eventDispatcher: $this->events,
-			mountCache: $this->mounts,
-			folderRecorder: $this->createMock(RegisterFolderRecordsInterface::class),
+			services: new FolderManagementHandlerServices(
+				rootFolder: $this->createMock(IRootFolder::class),
+				objectEntityMapper: $this->createMock(MagicMapperInterface::class),
+				registerMapper: $this->createMock(RegisterMapperInterface::class),
+				userSession: $this->createMock(IUserSession::class),
+				groupManager: $this->createMock(IGroupManager::class),
+				logger: $logger,
+				eventDispatcher: $this->events,
+				mountCache: $this->mounts,
+				folderRecorder: $this->createMock(RegisterFolderRecordsInterface::class)
+			),
 			fileService: $fileService,
 		);
 	}//end handler()

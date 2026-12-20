@@ -35,6 +35,7 @@ use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
+use OCA\OpenRegister\Db\RegisterWriteRules;
 use OCA\OpenRegister\Db\RegisterListing;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\SchemaMapper;
@@ -345,7 +346,11 @@ final class FindAllMappersGoldenTest extends TestCase {
 	 */
 	private function invokePrivate(string $method, Register $register): Register {
 		$register = clone $register;
-		(new ReflectionMethod(RegisterMapper::class, $method))->invoke($this->registerMapper(persona: self::personas()['admin']), $register);
+		$rules = (new ReflectionMethod(RegisterMapper::class, 'writeRules'))->invoke($this->registerMapper(persona: self::personas()['admin']));
+		$owner = [
+			'cleanObject' => 'clean',
+		];
+		(new ReflectionMethod(RegisterWriteRules::class, ($owner[$method] ?? $method)))->invoke($rules, $register);
 		return $register;
 	}//end invokePrivate()
 

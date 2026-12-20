@@ -53,4 +53,20 @@ class FlowSendItemReferenceBehaviourTest extends TestCase {
 		self::assertNull($ref->getRegister());
 		self::assertNull($ref->getSchema());
 	}//end testAnItemWithoutAnEnvelopeNamesNoRegisterOrSchema()
+
+	public function testTheReferenceNameFallsBackToTheTitleThenTheEnvelope(): void {
+		self::assertSame('N', (new FlowSendItem(json: ['name' => 'N', 'title' => 'T'], uids: [], addresses: []))->objectReference()->getName());
+		$titled = new FlowSendItem(json: ['title' => 'T', '@self' => ['name' => 'S']], uids: [], addresses: []);
+		self::assertSame('T', $titled->objectReference()->getName());
+		self::assertSame('S', (new FlowSendItem(json: ['@self' => ['name' => 'S']], uids: [], addresses: []))->objectReference()->getName());
+		self::assertNull((new FlowSendItem(json: ['name' => '', 'title' => 'T'], uids: [], addresses: []))->objectReference()->getName());
+	}
+
+	public function testTheEnvelopeIdIsTheLastUuidFallbackAndIntegerPlacementsAreText(): void {
+		$ref = (new FlowSendItem(json: ['@self' => ['id' => 's-1', 'register' => 4, 'schema' => ' 9 ']], uids: [], addresses: []))->objectReference();
+		self::assertSame('s-1', $ref->getUuid());
+		self::assertSame('4', $ref->getRegister());
+		self::assertSame('9', $ref->getSchema());
+		self::assertNull((new FlowSendItem(json: ['@self' => 'x', 'uuid' => 'u'], uids: [], addresses: []))->objectReference()->getRegister());
+	}
 }//end class

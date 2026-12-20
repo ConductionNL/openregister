@@ -101,5 +101,6 @@ interface FileRecordLookupInterface extends FileOwnerLookupInterface {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public function findOwningObjectUuid(int $fileId): ?string;
 }//end interface

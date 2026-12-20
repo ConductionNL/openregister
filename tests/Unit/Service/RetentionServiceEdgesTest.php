@@ -14,6 +14,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\ArchivalSettingsInterface;
+use OCA\OpenRegister\Service\Archival\DestructionListTally;
 use OCA\OpenRegister\Service\Archival\ArchiveActionDateCalculator;
 use OCA\OpenRegister\Service\Archival\RetentionRowScanner;
 use OCA\OpenRegister\Service\Archival\SelectielijstResolver;
@@ -115,9 +116,8 @@ final class RetentionServiceEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testBronReferencesAreDistinct(): void {
-		$bronnen = (new \ReflectionMethod(RetentionService::class, 'extractSelectionListSource'))->invoke(
-			$this->service(),
-			['objects' => [['selectielijstBron' => 'sl-2020'], [], ['selectielijstBron' => 'sl-2020'], ['selectielijstBron' => 'sl-2017']]]
+		$bronnen = (new DestructionListTally())->selectionListSources(
+			destructionList: ['objects' => [['selectielijstBron' => 'sl-2020'], [], ['selectielijstBron' => 'sl-2020'], ['selectielijstBron' => 'sl-2017']]]
 		);
 
 		$this->assertSame(['sl-2020', 'sl-2017'], $bronnen);

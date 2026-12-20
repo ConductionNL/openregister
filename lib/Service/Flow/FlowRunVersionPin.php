@@ -138,7 +138,7 @@ class FlowRunVersionPin implements FlowRunVersionPinInterface {
 			return $this->container->get(FlowDefinitionPin::class)->graphFor($version->getDefinitionHash());
 		} catch (Throwable $e) {
 			$this->logger->error(
-				message: '[FlowRunVersionPin] Could not read the definition of version ' . $version->getVersion()
+				message: '[FlowRunVersionPin] Could not read the definition of version ' . (string) $version->getVersion()
 					. ' of flow "' . $version->getFlowUuid() . '": ' . $e->getMessage(),
 				context: ['file' => __FILE__, 'line' => __LINE__]
 			);

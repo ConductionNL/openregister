@@ -451,7 +451,6 @@ class GenericStoreService {
 	 */
 	private function publishOutcome(PublishAttempt $attempt, IResponse $response): array {
 		$descriptor = $attempt->descriptor;
-		$slug = $attempt->slug;
 		$status = $response->getStatusCode();
 		if ($this->publishRules->isSuccess(status: $status) === false) {
 			$this->logger->warning(

@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Service\Outbound\OutboundHttpClient
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class OutboundHttpClientAsyncDirectTest extends TestCase {
 
 	private const URI = 'https://brp.example.test/personen';

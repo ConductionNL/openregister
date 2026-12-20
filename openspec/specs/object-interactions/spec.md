@@ -163,6 +163,54 @@ machine-readable identity resolvable to a Nextcloud account.
 - **THEN** the engine task MUST remain in its current state
 - **AND** the projection MUST be restored on the next reconciliation
 
+### Requirement: The session user updates one of their own tasks by uid
+
+The `nc-task` virtual schema is a read-only projection of the session user's CalDAV VTODOs (ADR-103), so a
+generic object PATCH on it is refused. A widget that lets the user tick a task off (or undo the tick) writes on
+`PATCH /api/tasks/{uid}` instead. The system MUST look the uid up only in the VTODO calendars of the session user's
+calendar home, MUST write only to a calendar the user owns or holds a read-write share on (the CalDAV backend write
+passes no Sabre ACL, so a read-only share MUST be refused, not written), MUST accept only the task fields `summary`, `description`, `priority`, `due` and `status`, and MUST apply the change
+through the same task update as the object-linked endpoint, so a projected engine task is still handed to the
+write-back gate. Completing sets `COMPLETED`; reopening removes it.
+
+#### Scenario: Tick a task off from the dashboard
+@e2e exclude an HTTP contract with no screen of its own here; the dashboard row that calls it is covered by Launchpad's widget tests
+- **GIVEN** the session user has a VTODO with uid `abc` and STATUS NEEDS-ACTION
+- **WHEN** they send `PATCH /api/tasks/abc` with `{"status": "completed"}`
+- **THEN** the VTODO MUST be stored with STATUS COMPLETED and a COMPLETED timestamp
+- **AND** the response MUST be the updated task
+
+#### Scenario: Undo the tick
+@e2e exclude an HTTP contract with no screen of its own here
+- **GIVEN** the session user's VTODO `abc` is COMPLETED
+- **WHEN** they send `PATCH /api/tasks/abc` with `{"status": "needs-action"}`
+- **THEN** the VTODO MUST be stored with STATUS NEEDS-ACTION and without COMPLETED
+
+#### Scenario: Another user's task is not found
+@e2e exclude an HTTP contract with no screen of its own here
+- **GIVEN** uid `xyz` belongs to a VTODO in another user's calendar
+- **WHEN** the session user sends `PATCH /api/tasks/xyz`
+- **THEN** the system MUST answer 404 and write nothing
+
+#### Scenario: A task in a read-write share is written
+@e2e exclude an HTTP contract with no screen of its own here
+- **GIVEN** a colleague shared a task list with the session user with write access, holding VTODO `abc`
+- **WHEN** the session user sends `PATCH /api/tasks/abc` with `{"status": "completed"}`
+- **THEN** the VTODO MUST be stored with STATUS COMPLETED
+
+#### Scenario: A task only in a read-only share answers 403
+@e2e exclude an HTTP contract with no screen of its own here
+- **GIVEN** a colleague shared a task list with the session user read-only, holding VTODO `abc`, and the user has no
+  writable copy of `abc`
+- **WHEN** the session user sends `PATCH /api/tasks/abc` with `{"status": "completed"}`
+- **THEN** the system MUST answer 403 and write nothing
+
+#### Scenario: A refused engine task answers 403
+@e2e exclude an HTTP contract with no screen of its own here
+- **GIVEN** the VTODO is a projection of an engine task the user may not complete
+- **WHEN** they send `PATCH /api/tasks/{uid}` with `{"status": "completed"}`
+- **THEN** the system MUST answer 403 with the write-back gate's reason
+
 ### Requirement: Task Status Mapping
 
 The system SHALL map CalDAV VTODO STATUS values to lowercase JSON strings for consistent API responses. The mapping MUST be bidirectional: incoming status values from the API MUST be converted to uppercase for CalDAV storage.
@@ -269,6 +317,7 @@ other surface.
 - **WHEN** the projection runs
 - **THEN** the VTODO MUST be written to the ASSIGNEE's calendar
 - **AND** the transitioning user's calendar MUST NOT receive it
+- @e2e exclude covered by tests/Unit/Service/Task/TaskCalendarProjectorTest.php::testATaskLandsInTheAssigneesCalendarNotTheActors (phpunit)
 
 #### Scenario: A missing calendar skips the projection, not the task
 @e2e exclude the skipped projection is only written to the server log
@@ -715,6 +764,7 @@ to the caller. On error it MUST return HTTP 500 with an `error` message.
 - **WHEN** the request is processed
 - **THEN** the response MUST contain only the session user's visible tasks
 - **AND** the reported total MUST NOT include tasks the caller may not see
+- @e2e exclude covered by tests/Unit/Controller/TasksControllerTest.php::testAllUserTasksIgnoresTheAssigneeParameterAndNormalisesStatus and tests/Unit/Controller/TasksControllerTest.php::testAllUserTasksAnswersFromTheInboxForTheSessionUser (phpunit)
 
 ### Requirement: Deck Card Linkage on Objects
 
@@ -867,6 +917,7 @@ edit with HTTP 423.
 - **GIVEN** a locked note
 - **WHEN** its author tries to edit it
 - **THEN** the response is 423 and no version is written
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\NoteServiceLockTest::testALockedNoteCannotBeEditedEvenByItsAuthor
 
 #### Scenario: a colleague with update cannot rewrite another's note
 
@@ -971,6 +1022,7 @@ The system SHALL answer `_recent=true` from the audit trail's `read` rows of the
 - **WHEN** each queries `_recent=true`
 - **THEN** each sees only the cases they opened themselves
 - **AND** a request carrying `_recentViews`, `_recentFor` or `_recentLens` cannot change that
+- @e2e exclude the lens contract of the list API; the recent chip is its own scenario; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Object\SearchQueryHandlerPersonalLensesTest::testRecentLensReadsTheCallersHistory and phpunit:OCA\OpenRegister\Tests\Unit\Service\Object\SearchQueryHandlerPersonalLensesTest::testAForgedHistoryIsStripped
 
 ### Requirement: The recent lens says why it is empty
 
@@ -982,6 +1034,7 @@ Whenever `_recent=true` is asked, the list response SHALL carry `@self.lenses.re
 - **WHEN** a user queries `_recent=true`
 - **THEN** the page is empty
 - **AND** `@self.lenses.recent` is `{"available": false, "reason": "audit-trail-disabled"}`
+- @e2e exclude the lens contract of the list API; the recent chip is its own scenario; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Object\SearchQueryHandlerPersonalLensesTest::testRecentLensWithAuditOffIsEmptyAndSaysWhy and phpunit:OCA\OpenRegister\Tests\Unit\Service\Interaction\ReadHistoryServiceTest::testAuditOffIsAnEmptyLensWithAReason
 
 #### Scenario: an anonymous caller
 
@@ -989,6 +1042,7 @@ Whenever `_recent=true` is asked, the list response SHALL carry `@self.lenses.re
 - **WHEN** the caller queries `_recent=true`
 - **THEN** the page is empty, never the whole register
 - **AND** `@self.lenses.recent.reason` is `anonymous`
+- @e2e exclude the lens contract of the list API; the recent chip is its own scenario; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Object\SearchQueryHandlerPersonalLensesTest::testAnonymousRecentGetsAnEmptyPage and phpunit:OCA\OpenRegister\Tests\Unit\Service\Interaction\ReadHistoryServiceTest::testAnonymousIsAnEmptyLens
 
 ### Requirement: Only a person opening an object counts as recently opened
 
@@ -1238,6 +1292,7 @@ reference.
 - **GIVEN** an instance declaring no pattern
 - **WHEN** a note holds a code-shaped string
 - **THEN** it renders as plain text
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Notifications\Service\Timeline\ReferenceServiceTest::testAnInstanceThatDeclaresNoPatternChangesNothing
 
 ### Requirement: A note reaches related objects, and canned text is administered (REQ-TER-004)
 
@@ -1272,12 +1327,14 @@ not read the object SHALL NOT be subscribed and SHALL NOT be notified.
 - **GIVEN** a handler naming a colleague in a note
 - **WHEN** the note is saved
 - **THEN** the colleague is notified and is a watcher of the object
+- @e2e exclude covered by tests/Unit/Notifications/Service/Timeline/EntryMentionServiceTest.php::testTheJuristIsPulledInAndStaysIn (phpunit)
 
 #### Scenario: a mention cannot grant access
 
 - **GIVEN** a principal who may not read the object
 - **WHEN** they are named in an entry
 - **THEN** they are neither notified nor subscribed
+- @e2e exclude covered by tests/Unit/Notifications/Service/Timeline/EntryMentionServiceTest.php::testAMentionCannotGrantAccess (phpunit)
 
 ### Requirement: Each claiming app has its own comments entity collection (REQ-PCE-001)
 
@@ -1438,12 +1495,14 @@ unlockable. Locking SHALL write an audit entry on the object.
 - **GIVEN** a note locked by its author
 - **WHEN** an admin tries to edit its body
 - **THEN** the request is refused with 423 and the body is unchanged
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\NoteServiceLockTest::testALockedNoteCannotBeEditedEvenByItsAuthor
 
 #### Scenario: a reader cannot lock
 
 - **GIVEN** a user with read scope on the object who did not write the note
 - **WHEN** they try to lock it
 - **THEN** the request is refused with 403
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Object\LockHandlerUpdatePermissionTest::testAReaderWithoutUpdatePermissionCannotLock
 
 ### Requirement: An object's notes export as a journal sheet
 

@@ -41,6 +41,7 @@ use RuntimeException;
  *
  * @covers \OCA\OpenRegister\Listener\TaskAbsenceListener
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class TaskAbsenceListenerTest extends TestCase {
 
 	private IJobList&MockObject $jobs;

@@ -346,11 +346,9 @@ class WebhookPerTargetDeliveryTest extends TestCase {
 		);
 		$payload = ['directory' => 'https://me.example.org/', 'timestamp' => '2026-11-29T01:00:00+00:00', 'source' => 'opencatalogi'];
 
-		$method = new \ReflectionMethod(objectOrMethod: $this->service, method: 'buildPayload');
-		$method->setAccessible(accessible: true);
-		$body = $method->invokeArgs(
-			object: $this->service,
-			args: [new WebhookDelivery(webhook: $webhook, event: new WebhookEvent(name: self::EVENT, payload: $payload))]
+		$builder = (new \ReflectionMethod(objectOrMethod: $this->service, method: 'payloadBuilder'))->invoke($this->service);
+		$body = $builder->build(
+			delivery: new WebhookDelivery(webhook: $webhook, event: new WebhookEvent(name: self::EVENT, payload: $payload))
 		);
 
 		$this->assertSame($payload, $body);

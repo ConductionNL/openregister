@@ -64,7 +64,7 @@ use Symfony\Component\Uid\Uuid;
  * @method void setUserQuota(?int $userQuota)
  * @method int|null getGroupQuota()
  * @method void setGroupQuota(?int $groupQuota)
- * @method self setAuthorization(array|string|null $authorization)
+ * @method static setAuthorization(array|string|null $authorization)
  * @method DateTime|null getCreated()
  * @method void setCreated(?DateTime $created)
  * @method DateTime|null getUpdated()

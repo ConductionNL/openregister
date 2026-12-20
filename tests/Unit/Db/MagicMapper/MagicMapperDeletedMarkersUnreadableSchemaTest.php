@@ -41,6 +41,7 @@ use ReflectionProperty;
 #[CoversClass(MagicMapper::class)]
 #[UsesClass(OrganisationContext::class)]
 #[UsesClass(DeletedScanTable::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class MagicMapperDeletedMarkersUnreadableSchemaTest extends TestCase {
 
 	public function testAnUnreadableSchemaYieldsNoMarkersAndRunsNoQuery(): void {

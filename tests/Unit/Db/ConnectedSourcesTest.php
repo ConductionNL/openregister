@@ -31,6 +31,8 @@ use PHPUnit\Framework\TestCase;
  * Pins that the port reads through the system lookup and the reader-scoped list.
  */
 #[CoversClass(ConnectedSources::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Source::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 final class ConnectedSourcesTest extends TestCase {
 
 	/**

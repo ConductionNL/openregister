@@ -85,7 +85,12 @@ class PlatformIntegrationsTest extends TestCase {
 			}
 
 			self::assertIsString($file, $name.' names '.$class.', which has no file.');
-			self::assertStringStartsWith($lib.'/', (string)realpath($file), $name.' must be implemented in OpenRegister.');
+			// The Newman job copies the tests aside while the autoloader maps the installed app, so
+			// accept the installed app's lib/ too; a vendor or other-app file never qualifies.
+			$real     = (string)realpath($file);
+			$inLib    = str_starts_with($real, $lib.'/');
+			$inApp    = str_starts_with($class, 'OCA\\OpenRegister\\') && str_contains($real, '/openregister/lib/');
+			self::assertTrue(($inLib === true || $inApp === true), $name.' must be implemented in OpenRegister.');
 		}
 	}//end testEveryNamedImplementationExists()
 }//end class

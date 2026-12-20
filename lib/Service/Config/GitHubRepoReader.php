@@ -162,24 +162,51 @@ class GitHubRepoReader {
 	public function get(GitHubRepoRead $read, string $path): array {
 		$fullPath = $read->apiPath() . $path;
 		if ($read->credentialId !== null) {
-			try {
-				$result = $this->transport->broker->request(
-					credentialId: $read->credentialId,
-					appId: $read->identity->appId,
-					method: 'GET',
-					path: $fullPath,
-					headers: ['Accept' => 'application/vnd.github+json'],
-					actingUserId: $read->identity->actingUserId
-				);
-				return self::answer(status: (int)($result['status'] ?? 0), body: (string)($result['body'] ?? ''), brokerUsed: true);
-			} catch (Throwable $e) {
-				$this->logger->debug(
-					message: '[GitHubRepoReader] broker refused a read, retrying anonymously: ' . $e->getMessage(),
-					context: ['file' => __FILE__, 'line' => __LINE__]
-				);
+			$brokered = $this->brokeredGet(read: $read, fullPath: $fullPath);
+			if ($brokered !== null) {
+				return $brokered;
 			}
 		}
 
+		return $this->anonymousGet(fullPath: $fullPath);
+	}//end get()
+
+	/**
+	 * Read through the credential broker; null when the broker refused, so the caller retries anonymously.
+	 *
+	 * @param GitHubRepoRead $read     The read, with its credential and identity.
+	 * @param string         $fullPath The API path to read.
+	 *
+	 * @return array<string, mixed>|null The answer, or null after a refusal.
+	 */
+	private function brokeredGet(GitHubRepoRead $read, string $fullPath): ?array {
+		try {
+			$result = $this->transport->broker->request(
+				credentialId: $read->credentialId,
+				appId: $read->identity->appId,
+				method: 'GET',
+				path: $fullPath,
+				headers: ['Accept' => 'application/vnd.github+json'],
+				actingUserId: $read->identity->actingUserId
+			);
+			return self::answer(status: (int)($result['status'] ?? 0), body: (string)($result['body'] ?? ''), brokerUsed: true);
+		} catch (Throwable $e) {
+			$this->logger->debug(
+				message: '[GitHubRepoReader] broker refused a read, retrying anonymously: ' . $e->getMessage(),
+				context: ['file' => __FILE__, 'line' => __LINE__]
+			);
+			return null;
+		}
+	}//end brokeredGet()
+
+	/**
+	 * Read anonymously from the GitHub API; a transport failure answers status 0.
+	 *
+	 * @param string $fullPath The API path to read.
+	 *
+	 * @return array<string, mixed> The answer.
+	 */
+	private function anonymousGet(string $fullPath): array {
 		try {
 			$response = $this->transport->clientService->newClient()->get(
 				(new GitHubApiBase(appConfig: $this->appConfig))->url() . $fullPath,
@@ -189,7 +216,7 @@ class GitHubRepoReader {
 		} catch (Throwable $e) {
 			return self::answer(status: 0, body: '', brokerUsed: false);
 		}
-	}//end get()
+	}//end anonymousGet()
 
 	/**
 	 * The wanted files of the repository's tarball, or null when the archive is unavailable.

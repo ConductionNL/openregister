@@ -80,5 +80,6 @@ Linking and unlinking a Flow operation SHALL be admin-only (NC Flow operations a
 - **GIVEN** a non-admin user
 - **WHEN** the user asks to link or unlink a Flow operation on an object
 - **THEN** the system MUST answer HTTP 403
+- @e2e exclude covered by tests/Unit/Service/FlowLinkServiceTest.php::testLinkOperationThrowsForNonAdmin and tests/Unit/Service/FlowLinkServiceTest.php::testUnlinkOperationThrowsForNonAdmin (phpunit)
 
 

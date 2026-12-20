@@ -72,6 +72,10 @@ class ProcessingCatalogueSeederTest extends TestCase {
 	/**
 	 * A schema block that carries a code is one entry, written as a draft with its Art. 30 fields.
 	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-register-import-seeds-the-app-s-catalogue-as-drafts
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-an-apps-declared-activities-reach-the-record-as-drafts
+	 *
 	 * @return void
 	 */
 	public function testASchemaBlockWithACodeIsSeededAsADraft(): void {
@@ -105,6 +109,10 @@ class ProcessingCatalogueSeederTest extends TestCase {
 	/**
 	 * Many schemas naming one activity write it once; a register `activities` list and a `configuration` block are read too.
 	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-register-import-seeds-the-app-s-catalogue-as-drafts
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-an-apps-declared-activities-reach-the-record-as-drafts
+	 *
 	 * @return void
 	 */
 	public function testEveryCodeIsWrittenOnceFromEveryPlaceItCanBeDeclared(): void {
@@ -129,6 +137,10 @@ class ProcessingCatalogueSeederTest extends TestCase {
 
 	/**
 	 * An activity the record already holds is never touched, so an officer's edits survive a re-import.
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-re-import-never-overwrites-privacy-officer-edits
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-a-re-import-leaves-a-privacy-officers-edits-alone
 	 *
 	 * @return void
 	 */

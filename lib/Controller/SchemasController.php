@@ -2449,13 +2449,26 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 			return new JSONResponse(data: $e->withReach(reach: $this->changeReach(schema: $existing))->toResponse(), statusCode: 409);
 		}
 
-		if (isset($data['version']) === false && $changeSet->hasChanges() === true) {
+		$update['changeSet'] = $changeSet;
+		return $this->versioned(existing: $existing, update: $update);
+	}//end gatedDefinitionChange()
+
+	/**
+	 * The update with the next version, unless the caller pinned one or nothing changed.
+	 *
+	 * @param Schema               $existing The stored schema
+	 * @param array<string, mixed> $update   The gated update, carrying its changeSet
+	 *
+	 * @return array<string, mixed> The update
+	 */
+	private function versioned(Schema $existing, array $update): array {
+		$changeSet = $update['changeSet'];
+		if (isset($update['data']['version']) === false && $changeSet->hasChanges() === true) {
 			$update['data']['version'] = $this->schemaVersioning->nextVersion(existing: $existing, changeSet: $changeSet);
 		}
 
-		$update['changeSet'] = $changeSet;
 		return $update;
-	}//end gatedDefinitionChange()
+	}//end versioned()
 
 	/**
 	 * Classify an update's properties and required list against the stored schema, with the requested renames.

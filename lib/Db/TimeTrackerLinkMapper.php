@@ -33,6 +33,10 @@ use OCP\IDBConnection;
  * @method list<TimeTrackerLink> findByObjectUuid(string $objectUuid) FindLinksByObjectUuidTrait, typed for this mapper.
  */
 class TimeTrackerLinkMapper extends QBMapper implements TimeTrackerLinkMapperInterface {
+	// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- Psalm only reads @use from a /** */ block.
+	/**
+	 * @use FindLinksByObjectUuidTrait<TimeTrackerLink>
+	 */
 	use FindLinksByObjectUuidTrait;
 	use DeleteLinksByObjectUuidTrait;
 	/**

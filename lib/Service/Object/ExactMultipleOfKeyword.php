@@ -83,8 +83,9 @@ final class ExactMultipleOfKeyword extends MultipleOfKeyword {
 	/**
 	 * Whether a number is a whole multiple of a divisor, compared as exact decimals.
 	 *
-	 * Falls back to opis's approximation for a value with no plain decimal form, or
-	 * one past 18 digits without bcmath.
+	 * A non-finite value or divisor (NAN, INF) is never a multiple; it is not handed to
+	 * opis, whose approximation casts it to bool. Falls back to opis's approximation for
+	 * a value with no plain decimal form, or one past 18 digits without bcmath.
 	 *
 	 * @param integer|float $value   The number checked.
 	 * @param integer|float $divisor The divisor, greater than zero.
@@ -94,6 +95,10 @@ final class ExactMultipleOfKeyword extends MultipleOfKeyword {
 	 * @spec openspec/specs/object-validation/spec.md
 	 */
 	public static function isMultipleOf(int|float $value, int|float $divisor): bool {
+		if (is_finite((float) $value) === false || is_finite((float) $divisor) === false) {
+			return false;
+		}
+
 		$number = self::decimal(value: $value);
 		$step = self::decimal(value: $divisor);
 		if ($number === null || $step === null) {

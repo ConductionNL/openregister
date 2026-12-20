@@ -376,7 +376,7 @@ class AvgRetentionService implements AvgRetentionPassInterface {
 	private function lastSeenBefore(string $activityUuid, DateTime $cutoff): array {
 		$qb = $this->lastSeenPerObject(activityUuid: $activityUuid);
 		$qb->having(
-			'MAX(created) < ' . $qb->createNamedParameter(
+			'MAX(created) < ' . (string) $qb->createNamedParameter(
 				$cutoff,
 				IQueryBuilder::PARAM_DATETIME_MUTABLE
 			)

@@ -36,6 +36,7 @@ use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\Uid\Uuid;
 
 /**
@@ -45,6 +46,13 @@ use Symfony\Component\Uid\Uuid;
  */
 class FederatedShareMapper extends QBMapper implements FederatedShareMapperInterface {
 	use MultiTenancyTrait;
+
+	/**
+	 * Logger the tenancy traits write to when the host has one; this mapper injects none, so it stays null.
+	 *
+	 * @var LoggerInterface|null
+	 */
+	protected ?LoggerInterface $logger = null;
 
 	/**
 	 * Organisation mapper (required by MultiTenancyTrait).

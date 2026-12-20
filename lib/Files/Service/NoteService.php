@@ -889,7 +889,8 @@ class NoteService implements NoteServiceInterface {
 			$page = $this->noteIdsOnPage(objectUuid: $objectUuid, offset: $offset);
 			$ids = array_merge($ids, $page);
 			$offset += self::SWEEP_PAGE;
-		} while (count($page) === self::SWEEP_PAGE);
+			$fullPage = (count($page) === self::SWEEP_PAGE);
+		} while ($fullPage === true);
 
 		return $ids;
 	}//end noteIdsForObject()

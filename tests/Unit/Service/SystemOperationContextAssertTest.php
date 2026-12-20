@@ -9,7 +9,7 @@ declare(strict_types=1);
  * cannot hard-depend on OpenRegister writes:
  *
  *     if (class_exists(SystemOperationContext::class)) {
- *         return SystemOperationContext::run($operation);
+ *         return (new SystemOperationContext())->run($operation);
  *     }
  *     return $operation();
  *
@@ -36,7 +36,7 @@ use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
- * Tests for SystemOperationContext::assertSystem().
+ * Tests for (new SystemOperationContext())->assertSystem().
  */
 class SystemOperationContextAssertTest extends TestCase {
 
@@ -44,14 +44,16 @@ class SystemOperationContextAssertTest extends TestCase {
 	 * A declared system write runs, and runs elevated.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/system-operation-context/spec.md#requirement-a-system-write-declares-itself-and-the-declaration-is-verified-req-swd-001
 	 */
 	public function testADeclaredSystemWriteRunsElevated(): void {
 		$seen = null;
 
-		$result = SystemOperationContext::assertSystem(
+		$result = (new SystemOperationContext())->assertSystem(
 			what: 'a source',
 			operation: static function () use (&$seen) {
-				$seen = SystemOperationContext::isActive();
+				$seen = (new SystemOperationContext())->isActive();
 
 				return 'written';
 			}
@@ -67,11 +69,13 @@ class SystemOperationContextAssertTest extends TestCase {
 	 * request silently becomes a system write.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/system-operation-context/spec.md#requirement-the-declared-scope-is-bounded-and-nests-req-swd-002
 	 */
 	public function testTheScopeClosesWhenTheWriteIsDone(): void {
-		SystemOperationContext::assertSystem(what: 'a source', operation: static fn () => null);
+		(new SystemOperationContext())->assertSystem(what: 'a source', operation: static fn () => null);
 
-		$this->assertFalse(SystemOperationContext::isActive());
+		$this->assertFalse((new SystemOperationContext())->isActive());
 	}//end testTheScopeClosesWhenTheWriteIsDone()
 
 	/**
@@ -79,10 +83,12 @@ class SystemOperationContextAssertTest extends TestCase {
 	 * leave the rest of the request elevated.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/system-operation-context/spec.md#requirement-the-declared-scope-is-bounded-and-nests-req-swd-002
 	 */
 	public function testTheScopeClosesWhenTheWriteThrows(): void {
 		try {
-			SystemOperationContext::assertSystem(
+			(new SystemOperationContext())->assertSystem(
 				what: 'a source',
 				operation: static function (): void {
 					throw new RuntimeException('the write failed');
@@ -93,7 +99,7 @@ class SystemOperationContextAssertTest extends TestCase {
 			$this->assertSame('the write failed', $error->getMessage());
 		}
 
-		$this->assertFalse(SystemOperationContext::isActive());
+		$this->assertFalse((new SystemOperationContext())->isActive());
 	}//end testTheScopeClosesWhenTheWriteThrows()
 
 	/**
@@ -106,7 +112,7 @@ class SystemOperationContextAssertTest extends TestCase {
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('the write failed');
 
-		SystemOperationContext::assertSystem(
+		(new SystemOperationContext())->assertSystem(
 			what: 'a source',
 			operation: static function (): void {
 				throw new RuntimeException('the write failed');
@@ -119,21 +125,23 @@ class SystemOperationContextAssertTest extends TestCase {
 	 * lose its elevation when the inner scope ends.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/system-operation-context/spec.md#requirement-the-declared-scope-is-bounded-and-nests-req-swd-002
 	 */
 	public function testDeclaredWritesNest(): void {
 		$outerStillElevated = null;
 
-		SystemOperationContext::assertSystem(
+		(new SystemOperationContext())->assertSystem(
 			what: 'the outer write',
 			operation: static function () use (&$outerStillElevated): void {
-				SystemOperationContext::assertSystem(what: 'the inner write', operation: static fn () => null);
+				(new SystemOperationContext())->assertSystem(what: 'the inner write', operation: static fn () => null);
 
-				$outerStillElevated = SystemOperationContext::isActive();
+				$outerStillElevated = (new SystemOperationContext())->isActive();
 			}
 		);
 
 		$this->assertTrue($outerStillElevated, 'the inner scope must not end the outer one');
-		$this->assertFalse(SystemOperationContext::isActive());
+		$this->assertFalse((new SystemOperationContext())->isActive());
 	}//end testDeclaredWritesNest()
 
 	/**
@@ -156,10 +164,10 @@ class SystemOperationContextAssertTest extends TestCase {
 		$depth = new \ReflectionProperty(SystemOperationContext::class, 'depth');
 
 		$this->expectException(SystemContextUnavailableException::class);
-		$this->expectExceptionMessageMatches('/was not in effect/');
+		$this->expectExceptionMessageMatches('/^"a source" was declared as a system write, but the system-operation scope was not in effect/');
 
 		try {
-			SystemOperationContext::assertSystem(
+			(new SystemOperationContext())->assertSystem(
 				what: 'a source',
 				operation: static function () use ($depth): void {
 					// The elevation silently stops applying mid-operation.

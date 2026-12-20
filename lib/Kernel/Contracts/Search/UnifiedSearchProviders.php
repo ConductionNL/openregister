@@ -34,9 +34,9 @@ final class UnifiedSearchProviders {
 	/**
 	 * The provider that finds objects in Nextcloud's unified search.
 	 *
-	 * @var class-string
+	 * @var string The provider's class name, as a literal (see the class docblock).
 	 */
-	public const OBJECTS = 'OCA\OpenRegister\Search\ObjectsProvider';
+	public const OBJECTS = \OCA\OpenRegister\Search\ObjectsProvider::class;
 
 	/**
 	 * Not instantiated: a holder of constants.

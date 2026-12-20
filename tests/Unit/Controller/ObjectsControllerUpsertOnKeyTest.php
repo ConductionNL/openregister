@@ -168,6 +168,9 @@ class ObjectsControllerUpsertOnKeyTest extends TestCase {
 		return $this->controller->create(register: '1', schema: '2', objectService: $this->objectService);
 	}//end post()
 
+	/**
+	 * @spec openspec/specs/objects-crud/spec.md#scenario-an-integration-creates-then-updates-a-case-by-its-number
+	 */
 	public function testAKeyNobodyHoldsCreatesWith201(): void {
 		$this->signedIn();
 		$this->savesEcho();
@@ -237,6 +240,9 @@ class ObjectsControllerUpsertOnKeyTest extends TestCase {
 		$this->assertTrue($this->savedObjects[0]['@self'][WriteCause::CLIENT_ATTEMPT_KEY]);
 	}//end testAnUpsertCarryingACauseMarksTheSaveItMakes()
 
+	/**
+	 * @spec openspec/specs/objects-crud/spec.md#scenario-an-integration-creates-then-updates-a-case-by-its-number
+	 */
 	public function testAHeldKeyUpdatesThatRecordWith200(): void {
 		$this->signedIn();
 		$this->savesEcho();
@@ -248,6 +254,9 @@ class ObjectsControllerUpsertOnKeyTest extends TestCase {
 		$this->assertSame(['u-1'], $this->savedUuids);
 	}//end testAHeldKeyUpdatesThatRecordWith200()
 
+	/**
+	 * @spec openspec/specs/objects-crud/spec.md#scenario-a-key-that-matches-two-records-writes-nothing
+	 */
 	public function testADuplicatedKeyIs409WithItsMatches(): void {
 		$this->signedIn();
 		$this->savesEcho();
@@ -260,6 +269,9 @@ class ObjectsControllerUpsertOnKeyTest extends TestCase {
 		$this->assertSame([], $this->savedUuids);
 	}//end testADuplicatedKeyIs409WithItsMatches()
 
+	/**
+	 * @spec openspec/specs/objects-crud/spec.md#scenario-an-anonymous-form-cannot-overwrite-a-case-by-guessing-its-key
+	 */
 	public function testAnAnonymousUpsertIs401(): void {
 		$this->userSession->method('getUser')->willReturn(null);
 		$this->objectService->expects($this->never())->method('saveObject');
@@ -278,6 +290,9 @@ class ObjectsControllerUpsertOnKeyTest extends TestCase {
 		$this->assertSame(400, $result->getStatus());
 	}//end testUpsertWithFailIfExistsIs400()
 
+	/**
+	 * @spec openspec/specs/objects-crud/spec.md#scenario-an-integration-names-a-field-instead-of-a-constraint
+	 */
 	public function testAnUnknownKeyIs400ListingTheKeys(): void {
 		$this->signedIn();
 		$this->objectService->expects($this->never())->method('saveObject');
@@ -288,6 +303,9 @@ class ObjectsControllerUpsertOnKeyTest extends TestCase {
 		$this->assertSame(['zaaksleutel'], $result->getData()['refuseConstraints']);
 	}//end testAnUnknownKeyIs400ListingTheKeys()
 
+	/**
+	 * @spec openspec/specs/objects-crud/spec.md#scenario-a-key-held-in-another-organisation-is-not-named
+	 */
 	public function testAnUnseenHolderIs409WithoutItsUuid(): void {
 		$this->signedIn();
 		$this->objectService->method('saveObject')->willThrowException(
@@ -301,6 +319,7 @@ class ObjectsControllerUpsertOnKeyTest extends TestCase {
 
 		$this->assertSame(409, $result->getStatus());
 		$this->assertStringNotContainsString('secret-uuid', (string)json_encode($result->getData()));
+		$this->assertStringContainsString('zaaksleutel', (string)json_encode($result->getData()));
 	}//end testAnUnseenHolderIs409WithoutItsUuid()
 
 	/**
@@ -308,6 +327,7 @@ class ObjectsControllerUpsertOnKeyTest extends TestCase {
 	 * the HTTP response itself, and nothing is written (task 2.2's expectation).
 	 *
 	 * @return void
+	 * @spec openspec/specs/objects-crud/spec.md#scenario-a-worker-that-cannot-have-the-key-in-time-is-told-when-to-retry
 	 */
 	public function testAKeyAnotherCallHoldsIs503WithRetryAfter(): void {
 		$this->signedIn();

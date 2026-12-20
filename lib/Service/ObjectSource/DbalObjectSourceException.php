@@ -62,6 +62,7 @@ class DbalObjectSourceException extends RuntimeException implements ExternalData
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
+	#[\Override]
 	public function getStatusCode(): int {
 		return $this->statusCode;
 	}//end getStatusCode()
@@ -73,6 +74,7 @@ class DbalObjectSourceException extends RuntimeException implements ExternalData
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
+	#[\Override]
 	public function operation(): string {
 		return 'read';
 	}//end operation()

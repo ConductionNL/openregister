@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Export;
 
-use OCA\OpenRegister\Service\PropertyRbacHandler;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
 use OCP\IGroupManager;
 
 /**
@@ -35,12 +35,12 @@ final class ExportServiceAccess {
 	/**
 	 * Constructor.
 	 *
-	 * @param IGroupManager       $groupManager        The group manager.
-	 * @param PropertyRbacHandler $propertyRbacHandler The property RBAC handler.
+	 * @param IGroupManager           $groupManager        The group manager.
+	 * @param PropertyAccessInterface $propertyRbacHandler The property read rules.
 	 */
 	public function __construct(
 		public readonly IGroupManager $groupManager,
-		public readonly PropertyRbacHandler $propertyRbacHandler,
+		public readonly PropertyAccessInterface $propertyRbacHandler,
 	) {
 	}//end __construct()
 }//end class

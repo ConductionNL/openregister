@@ -88,16 +88,12 @@ export function applyTemplate(template, schema) {
 	const properties = schema?.properties || {}
 	const values = {}
 	const dropped = []
-	const entries = Object.entries(template?.values || {}).filter(
-		([field]) => !RECORD_KEYS.includes(field),
-	)
+	const all = Object.entries(template?.values || {})
+	const entries = all.filter(([field]) => !RECORD_KEYS.includes(field))
 	for (const [field, value] of entries) {
 		const reason = dropReason([field, value], properties)
-		if (reason) {
-			dropped.push({ field, reason })
-		} else {
-			values[field] = value
-		}
+		if (reason) dropped.push({ field, reason })
+		else values[field] = value
 	}
 	return { values, dropped }
 }

@@ -33,6 +33,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
 use OCA\OpenRegister\Service\File\DocumentStore;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
+use OCA\OpenRegister\Service\File\FolderManagementHandlerServices;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Files\Config\IUserMountCache;
 use OCP\Files\Folder;
@@ -89,15 +90,17 @@ class FolderManagementHandlerPathGapsTest extends TestCase {
 		$files->method('getUser')->willReturn($account);
 
 		return new FolderManagementHandler(
-			rootFolder: $this->rootFolder,
-			objectEntityMapper: $this->createMock(MagicMapperInterface::class),
-			registerMapper: $this->registers,
-			userSession: $this->createMock(IUserSession::class),
-			groupManager: $this->groups,
-			logger: $this->logger,
-			eventDispatcher: $this->createMock(IEventDispatcher::class),
-			mountCache: $this->createMock(IUserMountCache::class),
-			folderRecorder: $this->createMock(RegisterFolderRecordsInterface::class),
+			services: new FolderManagementHandlerServices(
+				rootFolder: $this->rootFolder,
+				objectEntityMapper: $this->createMock(MagicMapperInterface::class),
+				registerMapper: $this->registers,
+				userSession: $this->createMock(IUserSession::class),
+				groupManager: $this->groups,
+				logger: $this->logger,
+				eventDispatcher: $this->createMock(IEventDispatcher::class),
+				mountCache: $this->createMock(IUserMountCache::class),
+				folderRecorder: $this->createMock(RegisterFolderRecordsInterface::class)
+			),
 			fileService: $files
 		);
 	}//end handler()

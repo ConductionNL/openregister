@@ -142,7 +142,7 @@ class SaveObjectsOwnershipAndSideEffectsGoldenTest extends TestCase {
 		$emit = new ReflectionMethod(SaveObjects::class, 'emitChunkSideEffects');
 		$run  = static fn () => $emit->invoke($handler, $sideEffects, self::bulkRun(events: $case['events'], audit: $case['audit']));
 		if (($case['system'] ?? false) === true) {
-			SystemOperationContext::run($run);
+			(new SystemOperationContext())->run($run);
 		} else {
 			$run();
 		}

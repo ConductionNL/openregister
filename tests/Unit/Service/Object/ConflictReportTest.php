@@ -162,6 +162,8 @@ final class ConflictReportTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/a-conflicting-save-shows-the-other-value/specs/objects-crud/spec.md#requirement-a-refused-write-names-the-values-that-conflict-req-cso-001
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-refused-write-names-the-values-that-conflict-req-cso-001
 	 */
 	public function testAnUntouchedPropertyIsNotAConflict(): void {
 		$body = $this->report()->build(
@@ -348,6 +350,8 @@ final class ConflictReportTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/changes/a-conflicting-save-shows-the-other-value/specs/objects-crud/spec.md#requirement-the-conflict-body-discloses-no-more-than-a-read-would-req-cso-002
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-the-conflict-body-discloses-no-more-than-a-read-would-req-cso-002
 	 */
 	public function testARestrictedPropertyConflictsWithoutShowingItself(): void {
 		$rbac = $this->createMock(PropertyRbacHandler::class);

@@ -5,8 +5,10 @@ exports[`quality pages golden duplicates: reloads on a new selection and pages 1
   "button0": [
     [
       "fetchDuplicates",
-      1,
-      3,
+      {
+        "register": 1,
+        "schema": 3,
+      },
       {
         "limit": 20,
         "offset": 0,
@@ -16,8 +18,10 @@ exports[`quality pages golden duplicates: reloads on a new selection and pages 1
   "button1": [
     [
       "fetchDuplicates",
-      1,
-      3,
+      {
+        "register": 1,
+        "schema": 3,
+      },
       {
         "limit": 20,
         "offset": 40,
@@ -593,8 +597,10 @@ exports[`quality pages golden quality: reloads on a new selection and pages 1`] 
   "button0": [
     [
       "fetchLowQualityObjects",
-      1,
-      3,
+      {
+        "register": 1,
+        "schema": 3,
+      },
       {
         "limit": 20,
         "offset": 0,
@@ -604,8 +610,10 @@ exports[`quality pages golden quality: reloads on a new selection and pages 1`] 
   "button1": [
     [
       "fetchLowQualityObjects",
-      1,
-      3,
+      {
+        "register": 1,
+        "schema": 3,
+      },
       {
         "limit": 20,
         "offset": 40,

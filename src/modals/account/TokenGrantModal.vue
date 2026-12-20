@@ -54,6 +54,39 @@ import { generateUrl } from '@nextcloud/router'
 import { NcButton } from '@nextcloud/vue'
 import TokenGrantEditor from '../../components/tokens/TokenGrantEditor.vue'
 
+/**
+ * The token a dialog starts with.
+ *
+ * @spec exclude Dialog state helper for the token grant modal.
+ * @param {object|null} granted A token that already carries a grant
+ * @return {object|null} The token, or null to find one
+ */
+function initialToken(granted) {
+	if (granted === null) return null
+	return {
+		tokenId: granted.tokenId,
+		name: granted.label || '',
+		grant: granted.grant,
+	}
+}
+
+/**
+ * Resolve a pasted app password to the caller's token.
+ *
+ * @spec exclude Dialog request helper for the token grant modal.
+ * @param {string} password The app password
+ * @return {Promise<object>} The token
+ */
+async function resolveToken(password) {
+	const url = generateUrl('/apps/openregister/api/v1/tokens/grants/resolve')
+	const { data } = await axios.post(url, { password })
+	return {
+		tokenId: data.tokenId,
+		name: data.name || '',
+		grant: data.grant ? data.grant.grant : null,
+	}
+}
+
 export default {
 	name: 'TokenGrantModal',
 	components: { CnDialog, NcButton, TokenGrantEditor },
@@ -68,15 +101,7 @@ export default {
 	data() {
 		return {
 			password: '',
-			token:
-				this.granted === null
-					? null
-					: {
-							tokenId: this.granted.tokenId,
-							name: this.granted.label || '',
-							grant: this.granted.grant,
-						},
-
+			token: initialToken(this.granted),
 			busy: false,
 			error: '',
 			previewResult: null,
@@ -112,15 +137,7 @@ export default {
 			this.busy = true
 			this.error = ''
 			try {
-				const { data } = await axios.post(
-					generateUrl('/apps/openregister/api/v1/tokens/grants/resolve'),
-					{ password: this.password.trim() },
-				)
-				this.token = {
-					tokenId: data.tokenId,
-					name: data.name || '',
-					grant: data.grant ? data.grant.grant : null,
-				}
+				this.token = await resolveToken(this.password.trim())
 			} catch {
 				this.error = t(
 					'openregister',

@@ -26,15 +26,41 @@ import './services/axiosDefaults.js'
  * @spec openspec/specs/mail-sidebar/spec.md#requirement-webpack-entry-point-for-mail-sidebar-bundle
  */
 async function loadSidebarApp() {
+	const [{ createApp }, l10n] = await loadRuntime()
 	const [
-		{ createApp },
-		l10n,
 		{ default: MailSidebar },
 		{ ensureIntegrationRegistry },
 		{ registerLibraryTranslations },
-	] = await Promise.all([
+	] = await loadAppModules()
+	// The library's labels follow the reader's language, and any sub-component
+	// that uses useIntegrationRegistry() sees the populated singleton even when
+	// the user lands directly on the Mail app. Both are idempotent (ADR-019).
+	registerLibraryTranslations()
+	ensureIntegrationRegistry()
+	return { MailSidebar, createApp, t: l10n.translate, n: l10n.translatePlural }
+}
+
+/**
+ * Load Vue and the translation functions.
+ *
+ * @return {Promise<Array<object>>} The `vue` and `@nextcloud/l10n` modules.
+ * @spec exclude helper of loadSidebarApp
+ */
+function loadRuntime() {
+	return Promise.all([
 		import(/* webpackChunkName: "mail-sidebar-app" */ 'vue'),
 		import(/* webpackChunkName: "mail-sidebar-app" */ '@nextcloud/l10n'),
+	])
+}
+
+/**
+ * Load the sidebar component, the integration bootstrap and the library translations.
+ *
+ * @return {Promise<Array<object>>} The three modules.
+ * @spec exclude helper of loadSidebarApp
+ */
+function loadAppModules() {
+	return Promise.all([
 		import(
 			/* webpackChunkName: "mail-sidebar-app" */ './mail-sidebar/MailSidebar.vue'
 		),
@@ -45,12 +71,6 @@ async function loadSidebarApp() {
 			/* webpackChunkName: "mail-sidebar-app" */ './services/libraryTranslations.js'
 		),
 	])
-	// The library's labels follow the reader's language, and any sub-component
-	// that uses useIntegrationRegistry() sees the populated singleton even when
-	// the user lands directly on the Mail app. Both are idempotent (ADR-019).
-	registerLibraryTranslations()
-	ensureIntegrationRegistry()
-	return { MailSidebar, createApp, t: l10n.translate, n: l10n.translatePlural }
 }
 
 // How often the entry looks for an open message: Mail navigates with

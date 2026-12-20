@@ -80,6 +80,14 @@ class TranslationProjectionGoldenTest extends TestCase {
 		return $out;
 	}//end cases()
 
+	/**
+	 * @spec openspec/specs/register-i18n/spec.md#project-translatable-properties-into-the-sidecar
+	 * @spec openspec/specs/register-i18n/spec.md#legacy-single-language-value-is-credited-to-the-default-language
+	 * @spec openspec/specs/register-i18n/spec.md#stale-rows-are-removed-when-a-value-disappears
+	 * @spec openspec/specs/register-i18n/spec.md#object-with-no-uuid-or-unresolvable-schema-is-skipped
+	 *
+	 * @return void
+	 */
 	#[DataProvider('cases')]
 	public function testProjectionMatchesGolden(array $case): void {
 		$log = [];

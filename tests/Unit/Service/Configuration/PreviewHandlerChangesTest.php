@@ -149,6 +149,8 @@ final class PreviewHandlerChangesTest extends TestCase {
 	/**
 	 * An object that does not exist locally is offered for creation, keyed the way the selection reads it.
 	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-a-remote-object-can-be-selected-from-its-row
+	 *
 	 * @return void
 	 */
 	public function testMissingObjectIsACreateRowWithItsSelectionKey(): void {
@@ -186,6 +188,8 @@ final class PreviewHandlerChangesTest extends TestCase {
 	/**
 	 * A newer remote object is an update that lists the fields it changes.
 	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-a-newer-object-shows-its-diff
+	 *
 	 * @return void
 	 */
 	public function testNewerObjectIsAnUpdateWithItsChanges(): void {
@@ -209,6 +213,8 @@ final class PreviewHandlerChangesTest extends TestCase {
 	 * strips them from the data (#4315), so the stored object never holds them
 	 * and comparing the raw seed reported `slug: null -> "..."` on every row,
 	 * beside `@self.version 0.0.1 -> 1.0.1`. Only `colour` changed.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-a-seeded-object-s-identity-and-version-are-no-change
 	 *
 	 * @return void
 	 */
@@ -249,6 +255,8 @@ final class PreviewHandlerChangesTest extends TestCase {
 
 	/**
 	 * A remote object that is not newer is skipped with the reason, as the import skips it.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-an-object-that-is-not-newer-is-skipped
 	 *
 	 * @return void
 	 */

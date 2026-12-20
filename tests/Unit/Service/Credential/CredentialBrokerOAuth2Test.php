@@ -34,6 +34,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException;
 use OCA\OpenRegister\Service\Credential\CredentialBrokerService;
 use OCA\OpenRegister\Service\Credential\CredentialOutbound;
+use OCA\OpenRegister\Service\Credential\CredentialTokenSources;
 use OCA\OpenRegister\Service\Credential\CredentialPrincipals;
 use OCA\OpenRegister\Service\Credential\CredentialSources;
 use OCA\OpenRegister\Service\Credential\CredentialStore;
@@ -240,6 +241,9 @@ class CredentialBrokerOAuth2Test extends TestCase {
 		}
 	}
 
+	/**
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-injection-is-selected-by-kind
+	 */
 	public function testAnInjectOnlyProviderIsStillRefusedByTheProxy(): void {
 		$broker = $this->makeBroker(
 			credData: ['provider' => 'generic-oauth2', 'owner' => 'alice', 'allowedApps' => ['pipelinq'], 'kind' => 'oauth2-token-set'],
@@ -391,7 +395,9 @@ class CredentialBrokerOAuth2Test extends TestCase {
 			outbound: new CredentialOutbound(
 				clientService: $clientService,
 				logger: $this->createMock(LoggerInterface::class),
-				oauth2Refresh: $refresh
+				tokens: new CredentialTokenSources(
+					oauth2Refresh: $refresh
+				)
 			),
 			objectGrants: null
 		);

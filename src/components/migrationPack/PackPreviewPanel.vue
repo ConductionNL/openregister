@@ -211,22 +211,10 @@ export default {
 		 */
 		problemColumns() {
 			return [
-				{
-					key: 'source',
-					label: t('openregister', 'Source column'),
-					cellClass: 'cn-cell--wrap',
-				},
-				{
-					key: 'target',
-					label: t('openregister', 'Target field'),
-					cellClass: 'cn-cell--wrap',
-				},
-				{
-					key: 'message',
-					label: t('openregister', 'Problem'),
-					cellClass: 'cn-cell--wrap',
-				},
-			]
+				['source', t('openregister', 'Source column')],
+				['target', t('openregister', 'Target field')],
+				['message', t('openregister', 'Problem')],
+			].map(([key, label]) => ({ key, label, cellClass: 'cn-cell--wrap' }))
 		},
 
 		/**

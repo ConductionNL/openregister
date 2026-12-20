@@ -396,7 +396,7 @@ class GeoFeatureCollectionBuilder implements GeoFeatureCollectionBuilderInterfac
 		$lat1 = deg2rad((float)$from[1]);
 		$lat2 = deg2rad((float)$to[1]);
 
-		return (deg2rad((float)$to[0]) - deg2rad((float)$from[0])) * (2 + sin($lat1) + sin($lat2));
+		return (deg2rad((float)$to[0]) - deg2rad((float)$from[0])) * (2.0 + sin($lat1) + sin($lat2));
 	}//end edgeTerm()
 
 	/**

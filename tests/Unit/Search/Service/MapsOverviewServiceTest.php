@@ -155,6 +155,8 @@ class MapsOverviewServiceTest extends TestCase {
 	 * declareOverview() rejects an empty key.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/integration-maps-overview/spec.md#scenario-empty-key-or-missing-scope-is-rejected
 	 */
 	public function testRegisterRejectsEmptyKey(): void {
 		$service = new MapsOverviewService(
@@ -168,6 +170,7 @@ class MapsOverviewServiceTest extends TestCase {
 		);
 
 		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('overviewKey is required to register a map overview');
 		$service->declareOverview(overview: new MapOverview(key: '', source: new MapMarkerSource(register: '1', schema: '2')));
 	}//end testRegisterRejectsEmptyKey()
 
@@ -175,6 +178,8 @@ class MapsOverviewServiceTest extends TestCase {
 	 * declareOverview() rejects a missing register / schema.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/integration-maps-overview/spec.md#scenario-empty-key-or-missing-scope-is-rejected
 	 */
 	public function testRegisterRejectsMissingScope(): void {
 		$service = new MapsOverviewService(
@@ -188,6 +193,7 @@ class MapsOverviewServiceTest extends TestCase {
 		);
 
 		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('register and schema are required to register a map overview');
 		$service->declareOverview(overview: new MapOverview(key: 'k', source: new MapMarkerSource(register: '', schema: '2')));
 	}//end testRegisterRejectsMissingScope()
 

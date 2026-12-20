@@ -38,6 +38,9 @@ class UnsubscribeHeadersTest extends TestCase {
 		return new UnsubscribeHeaders(logger: $this->createMock(LoggerInterface::class));
 	}
 
+	/**
+	 * @spec openspec/specs/external-recipient-opt-out/spec.md#requirement-openregister-owns-one-shared-list-unsubscribe-helper-req-ero-005
+	 */
 	public function testTheHelperSetsBothHeaders(): void {
 		$message = new RecordingSymfonyMessage();
 
@@ -62,6 +65,11 @@ class UnsubscribeHeadersTest extends TestCase {
 		$this->assertCount(2, $message->headers);
 	}
 
+	/**
+	 * @spec openspec/specs/external-recipient-opt-out/spec.md#scenario-a-mailer-without-headers-still-sends
+	 *
+	 * @return void
+	 */
 	public function testAMailerWithoutHeadersReturnsFalseAndDoesNotThrow(): void {
 		$message = new RecordingMessage();
 

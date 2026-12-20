@@ -195,6 +195,30 @@ class MagicMapperGuardsDirectTest extends TestCase {
 		$this->mapper()->insertWith(new MagicObjectInsert(entity: new ObjectEntity()));
 	}//end testInsertWithoutRegisterAndSchemaIsRefusedUnwritten()
 
+	/**
+	 * A refused insert still uses up a requested deferral.
+	 *
+	 * Otherwise the flag outlives the refused insert and the next insert, by any
+	 * caller, would hold its created event back with nobody left to announce it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	public function testARefusedInsertDoesNotLeaveItsDeferralForTheNextInsert(): void {
+		$mapper = $this->mapper();
+		$mapper->deferNextInsertAnnouncement();
+		try {
+			$mapper->insertWith(new MagicObjectInsert(entity: new ObjectEntity()));
+			$this->fail('an insert without register and schema must be refused');
+		} catch (Exception) {
+			// The refusal is expected; what matters is the flag afterwards.
+		}
+
+		$pending = (new \ReflectionProperty(MagicMapper::class, 'deferNextAnnouncement'))->getValue($mapper);
+		$this->assertFalse($pending, 'the deferral must not survive the refused insert');
+	}//end testARefusedInsertDoesNotLeaveItsDeferralForTheNextInsert()
+
 	public function testRecordFolderOfRefusesAnObjectWithoutUuid(): void {
 		$this->expectNoQuery();
 		$this->registerMapper->expects($this->never())->method('find');

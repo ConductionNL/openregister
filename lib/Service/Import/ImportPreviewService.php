@@ -46,7 +46,6 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Db\ImportPreview;
 use OCA\OpenRegister\Db\ImportPreviewRow;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
-use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\CauseFrame;
@@ -98,6 +97,13 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 	private const PROGRESS_EVERY = 50;
 
 	/**
+	 * Resolves the register, the schema and the saved column mapping a preview names.
+	 *
+	 * @var ImportPreviewLookup
+	 */
+	private readonly ImportPreviewLookup $lookup;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ImportPreviewStore $store The preview and row persistence, the file reader and the logger.
@@ -109,6 +115,7 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 		private readonly ImportPreviewMatching $matching,
 		private readonly ImportPreviewTargets $targets,
 	) {
+		$this->lookup = new ImportPreviewLookup(targets: $targets, matching: $matching);
 	}//end __construct()
 
 	/**
@@ -172,8 +179,8 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 	 * @throws InvalidArgumentException When a setting is missing or refused.
 	 */
 	private function previewSettings(array $params): array {
-		$register = $this->resolveRegister(value: ($params['register'] ?? null));
-		$schema = $this->resolveSchema(value: ($params['schema'] ?? null));
+		$register = $this->lookup->register(value: ($params['register'] ?? null));
+		$schema = $this->lookup->schema(value: ($params['schema'] ?? null));
 		$policy = ConflictPolicy::resolve(policy: ($params['policy'] ?? null));
 		$matchKey = MatchResolver::normaliseKey(matchKey: ($params['matchKey'] ?? null));
 
@@ -254,7 +261,7 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 
 		// Resolving it here rather than at run time means an unknown
 		// mapping is refused before a preview record exists to poll.
-		$this->resolvePack(packSlug: (string)$packSlug, schema: $schema);
+		$this->lookup->pack(packSlug: (string)$packSlug, schema: $schema);
 
 		return $packSlug;
 	}//end checkedPackSlug()
@@ -322,12 +329,12 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 	 * @return ImportRun The run.
 	 */
 	private function previewRun(ImportPreview $preview): ImportRun {
-		$register = $this->resolveRegister(value: $preview->getRegisterId());
-		$schema = $this->resolveSchema(value: $preview->getSchemaId());
+		$register = $this->lookup->register(value: $preview->getRegisterId());
+		$schema = $this->lookup->schema(value: $preview->getSchemaId());
 		$pack = null;
 
 		if ($preview->getPackSlug() !== null) {
-			$pack = $this->resolvePack(packSlug: $preview->getPackSlug(), schema: $schema);
+			$pack = $this->lookup->pack(packSlug: $preview->getPackSlug(), schema: $schema);
 		}
 
 		return new ImportRun(
@@ -475,8 +482,8 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 	 * @throws InvalidArgumentException When the register or schema no longer resolves.
 	 */
 	private function commitRun(ImportPreview $preview, ?IUser $currentUser): ImportRun {
-		$register = $this->resolveRegister(value: $preview->getRegisterId());
-		$schema = $this->resolveSchema(value: $preview->getSchemaId());
+		$register = $this->lookup->register(value: $preview->getRegisterId());
+		$schema = $this->lookup->schema(value: $preview->getSchemaId());
 		return new ImportRun(
 			preview: $preview,
 			destination: new ImportDestination(register: $register, schema: $schema),
@@ -1048,103 +1055,4 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 
 		return $refusals;
 	}//end refusalsOf()
-
-	/**
-	 * Resolve a register by id, uuid or slug.
-	 *
-	 * @param mixed $value The register reference.
-	 *
-	 * @return Register The register.
-	 *
-	 * @throws InvalidArgumentException When it resolves to nothing.
-	 */
-	private function resolveRegister(mixed $value): Register {
-		if ($value instanceof Register) {
-			return $value;
-		}
-
-		if ($value === null || $value === '') {
-			throw new InvalidArgumentException('A register is required to preview an import.');
-		}
-
-		try {
-			return $this->targets->registers->find($value);
-		} catch (DoesNotExistException $exception) {
-			throw new InvalidArgumentException('Register "'.(string)$value.'" was not found.', 0, $exception);
-		}
-	}//end resolveRegister()
-
-	/**
-	 * Resolve a schema by id, uuid or slug.
-	 *
-	 * @param mixed $value The schema reference.
-	 *
-	 * @return Schema The schema.
-	 *
-	 * @throws InvalidArgumentException When it resolves to nothing.
-	 */
-	private function resolveSchema(mixed $value): Schema {
-		if ($value instanceof Schema) {
-			return $value;
-		}
-
-		if ($value === null || $value === '') {
-			throw new InvalidArgumentException('A schema is required to preview an import.');
-		}
-
-		try {
-			return $this->targets->schemas->find($value);
-		} catch (DoesNotExistException $exception) {
-			throw new InvalidArgumentException('Schema "'.(string)$value.'" was not found.', 0, $exception);
-		}
-	}//end resolveSchema()
-
-	/**
-	 * Resolve a saved column mapping, and refuse one that names a property
-	 * the schema does not have.
-	 *
-	 * @param string $packSlug The mapping's slug.
-	 * @param Schema $schema The schema it is applied against.
-	 *
-	 * @return array<string, mixed> The mapping definition.
-	 *
-	 * @throws InvalidArgumentException When the mapping is unknown or does not fit the schema.
-	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
-	 */
-	private function resolvePack(string $packSlug, Schema $schema): array {
-		$definition = $this->packDefinition(packSlug: $packSlug);
-		$unknown = SchemaMappingCheck::unknownTargets(definition: $definition, schema: $schema);
-
-		if ($unknown !== []) {
-			$noun = 'properties';
-			if (count($unknown) === 1) {
-				$noun = 'a property';
-			}
-
-			throw new InvalidArgumentException(
-				'Column mapping "'.$packSlug.'" maps onto '.$noun
-				.' the schema does not have: '.implode(', ', $unknown).'.'
-			);
-		}
-
-		return $definition;
-	}//end resolvePack()
-
-	/**
-	 * The definition of a stored column mapping.
-	 *
-	 * @param string $packSlug The mapping's slug.
-	 *
-	 * @return array<string, mixed> The definition.
-	 *
-	 * @throws InvalidArgumentException When no mapping has this slug.
-	 */
-	private function packDefinition(string $packSlug): array {
-		try {
-			return $this->matching->packService->findByPackSlug(packSlug: $packSlug)->getDefinitionArray();
-		} catch (DoesNotExistException $exception) {
-			throw new InvalidArgumentException('Column mapping "'.$packSlug.'" was not found.', 0, $exception);
-		}
-	}//end packDefinition()
 }//end class

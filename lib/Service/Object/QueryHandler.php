@@ -468,7 +468,7 @@ class QueryHandler implements QueryHandlerInterface {
 		$paginatedResults = $this->paginatedPage(run: $run);
 
 		// Always add performance metrics to @self for debugging.
-		$run->metrics['total'] = round((microtime(true) - $startTime) * 1000, 2);
+		$run->metrics['total'] = round((microtime(true) - $startTime) * 1000.0, 2);
 		$paginatedResults['@self']['metrics'] = $run->metrics->getArrayCopy();
 
 		return $paginatedResults;
@@ -602,7 +602,7 @@ class QueryHandler implements QueryHandlerInterface {
 			$historyStart                    = microtime(true);
 			$run->scope['ids']               = $this->historyNarrowing->narrow(predicate: $predicate, ids: $run->scope['ids']);
 			$run->scope['narrowedToNothing'] = ($run->scope['ids'] === []);
-			$run->metrics['history']         = round((microtime(true) - $historyStart) * 1000, 2);
+			$run->metrics['history']         = round((microtime(true) - $historyStart) * 1000.0, 2);
 		}
 
 		$run->scope['activeOrgUuid'] = null;
@@ -628,7 +628,7 @@ class QueryHandler implements QueryHandlerInterface {
 			$searchResult = $this->mapperPage(run: $run, searchQuery: $searchQuery);
 		}
 
-		$run->metrics['search'] = round((microtime(true) - $searchStart) * 1000, 2);
+		$run->metrics['search'] = round((microtime(true) - $searchStart) * 1000.0, 2);
 		self::recordMapperMetrics(searchResult: $searchResult, metrics: $run->metrics);
 
 		return $searchResult;
@@ -697,7 +697,7 @@ class QueryHandler implements QueryHandlerInterface {
 		$searchResult['results']   = $augmented['results'];
 		$searchResult['total']     = $augmented['total'];
 		$run->chunkArmGroups       = ($augmented['chunkOnlyGroups'] ?? []);
-		$run->metrics['content_search'] = round((microtime(true) - $contentSearchStart) * 1000, 2);
+		$run->metrics['content_search'] = round((microtime(true) - $contentSearchStart) * 1000.0, 2);
 
 		return $searchResult;
 	}//end widenWithContentMatches()
@@ -812,7 +812,7 @@ class QueryHandler implements QueryHandlerInterface {
 	private function renderRows(SearchPageRun $run, array $results): mixed {
 		$renderStart = microtime(true);
 		$results     = $this->renderedEntities(run: $run, results: $results);
-		$run->metrics['render'] = round((microtime(true) - $renderStart) * 1000, 2);
+		$run->metrics['render'] = round((microtime(true) - $renderStart) * 1000.0, 2);
 
 		return $results;
 	}//end renderRows()
@@ -877,15 +877,15 @@ class QueryHandler implements QueryHandlerInterface {
 		$metrics    = $run->metrics;
 		$filesStart = microtime(true);
 		$this->renderHandler->attachLightweightFilesToRows(rows: $results);
-		$metrics['lightweightFiles'] = round((microtime(true) - $filesStart) * 1000, 2);
+		$metrics['lightweightFiles'] = round((microtime(true) - $filesStart) * 1000.0, 2);
 
 		$translateStart = microtime(true);
 		$this->renderHandler->resolveTranslationsForRows(rows: $results);
-		$metrics['translations'] = round((microtime(true) - $translateStart) * 1000, 2);
+		$metrics['translations'] = round((microtime(true) - $translateStart) * 1000.0, 2);
 
 		$redactStart = microtime(true);
 		$this->renderHandler->redactWriteOnlyFromRows(rows: $results, _rbac: $run->scope['rbac']);
-		$metrics['writeOnlyRedaction'] = round((microtime(true) - $redactStart) * 1000, 2);
+		$metrics['writeOnlyRedaction'] = round((microtime(true) - $redactStart) * 1000.0, 2);
 	}//end prepareCheapRows()
 
 	/**
@@ -910,7 +910,7 @@ class QueryHandler implements QueryHandlerInterface {
 		if (($query['_facetable'] ?? false) === true || ($query['_facetable'] ?? false) === 'true') {
 			$facetableStart            = microtime(true);
 			$response['facetable']     = $this->facetHandler->getFacetableFields(baseQuery: $countQuery, _sampleSize: 100);
-			$run->metrics['facetable'] = round((microtime(true) - $facetableStart) * 1000, 2);
+			$run->metrics['facetable'] = round((microtime(true) - $facetableStart) * 1000.0, 2);
 		}
 
 		return $response;
@@ -949,7 +949,7 @@ class QueryHandler implements QueryHandlerInterface {
 	private function facetResults(array $countQuery, ArrayObject $metrics): array {
 		$facetStart        = microtime(true);
 		$facetResult       = $this->facetHandler->getFacetsForObjects($countQuery);
-		$metrics['facets'] = round((microtime(true) - $facetStart) * 1000, 2);
+		$metrics['facets'] = round((microtime(true) - $facetStart) * 1000.0, 2);
 		if (isset($facetResult['performance_metadata']['facet_db_ms']) === true) {
 			$metrics['facets_breakdown'] = $facetResult['performance_metadata']['facet_db_ms'];
 		}

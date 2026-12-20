@@ -125,6 +125,40 @@ star caps themselves (only the 4-star limits are published; 5 to 2 stars are
 derived) or a parameter count the scan applies that we have not found. Not
 tuned, open.
 
+### Unit interfacing: lane interfacing-fit closed without a rule (17 Dec)
+
+Everything in the lane's step 2 is tested on `c14c238`, each on top of the
+fitted unit model; none closes the +0.60 residual, so no rule is landed in
+`check_sig_maintainability.py` and `rating-calibration.json` is unchanged.
+
+| tested | result |
+|---|---|
+| Vue props (and emits) as the parameters of the whole component | ruled out: `PublishToGithub.vue` (16) and `ConfirmDialogFrame.vue` (15) would top the scan's widest list, whose widest unit is 14; the profile shape is wrong too (>6 overshoots while >2 stays at half) |
+| destructured JS parameters `{a, b, c}` counted per key | ruled out: adds about 400 unit lines above 2 parameters, about 34,000 are missing |
+| PHP closures and arrow functions as their own units | ruled out: 6 of 1,847 take more than 2 parameters (32 lines); splitting them out can only lower the >2 share |
+| named-argument call sites | not a declared-width rule; the profile is over declared units |
+| other band bounds (1/3/5, 1/2/4, 2/3/5 instead of 2/4/6) | ruled out by shape: >1 is 40.2%, >2 is 5.3%, so no integer bound lands near 12.5% / 2.5% / 0.6% |
+| `match` arms and `??` | no effect: they add decision points, not parameters, and do not move a unit's start or end |
+
+The per-unit count is right. All seven units the scan names have the same
+width under our reader (`CredentialBrokerService::request` 7,
+`ObjectService::searchObjectsPaginated` 7, `RegisterService::findAllSerialized`
+7, `SettingsService::__construct` 12, `AggregationRunner::__construct` 14,
+`SchemaMapper::findAll` 8, `ChatService::processMessage` 8), and its first five
+are exactly our five largest units above 6 parameters, by size (72, 49, 30, 29
+and 24 lines). So the scan's list is very-high-risk units ordered by lines, and
+the gap is in the weighting or the caps, not in how parameters are counted.
+The caps remain the open candidate: only the 4-star limits are published; the
+5-star cap that decides a rating between 4.5 and 5.5 is derived. With our
+profile, a 4.5 would need a 5-star >2 cap near 5.3%, a ratio to the 4-star
+limit of about 0.34 where unit size and complexity use about 0.75.
+
+Main `7720cf0` (17 Dec), PHP: 7.41% / 0.61% / 0.04%, raw interfacing 4.91,
+calibrated (offset -0.60) about 4.3. A calibrated 5.0 needs a raw 5.6, above
+the scale, so the interfacing target cannot be planned until the next external
+scan gives a second calibration point. Steer the unit lanes on our own >2 share
+in the meantime; it is the band that binds.
+
 ### Module coupling: the scan's fan-in is call-level (15 Dec, second run)
 
 Our tool counts a module's fan-in as the number of other files that import or

@@ -503,7 +503,7 @@ class IdentifierSchemeMigrationService {
 	 * @return void
 	 */
 	private function save(IdentifierSchemePass $pass, ObjectEntity $object, array $data): void {
-		IdentityRewriteScope::run(
+		(new IdentityRewriteScope())->run(
 			fn (): ObjectEntity => $this->stores->objects->saveObject(
 				object: $data,
 				options: new ObjectSaveOptions(

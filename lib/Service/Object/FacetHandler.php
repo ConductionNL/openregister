@@ -285,7 +285,7 @@ class FacetHandler {
 		$counts = ['schemaCount' => count($schemas), 'facetableFieldCount' => $fieldCount];
 		$this->logger->debug(
 			message: '[FacetHandler] Facetable fields discovery completed',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'executionTime' => $run->elapsedMs() . 'ms'] + $counts
+			context: ['file' => __FILE__, 'line' => __LINE__, 'executionTime' => (string) $run->elapsedMs() . 'ms'] + $counts
 		);
 		return $facetableFields;
 	}//end getFacetableFields()

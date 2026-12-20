@@ -21,6 +21,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicTableCache;
 use OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumnHealer;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -59,14 +60,14 @@ class MagicMapperFolderLockAndDropDirectTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		foreach (['tableExistsCache', 'regSchemaTableCache'] as $name) {
-			$this->savedCaches[$name] = (new ReflectionProperty(MagicMapper::class, $name))->getValue();
+		foreach (['existsAt', 'tableNames'] as $name) {
+			$this->savedCaches[$name] = (new ReflectionProperty(MagicTableCache::class, $name))->getValue();
 		}
 	}//end setUp()
 
 	protected function tearDown(): void {
 		foreach ($this->savedCaches as $name => $value) {
-			(new ReflectionProperty(MagicMapper::class, $name))->setValue(null, $value);
+			(new ReflectionProperty(MagicTableCache::class, $name))->setValue(null, $value);
 		}
 
 		parent::tearDown();
@@ -278,8 +279,8 @@ class MagicMapperFolderLockAndDropDirectTest extends TestCase {
 		$mapper->method('getMetadataColumnHealer')->willReturn($healer);
 		$this->inject($mapper, 'db', $this->droppingDatabase($statements));
 
-		$exists = new ReflectionProperty(MagicMapper::class, 'tableExistsCache');
-		$names  = new ReflectionProperty(MagicMapper::class, 'regSchemaTableCache');
+		$exists = new ReflectionProperty(MagicTableCache::class, 'existsAt');
+		$names  = new ReflectionProperty(MagicTableCache::class, 'tableNames');
 		$exists->setValue(null, ['1_7' => time(), '2_8' => time(), '1_6' => time()]);
 		$names->setValue(null, ['1_7' => 'openregister_table_1_7', '2_8' => 'openregister_table_2_8']);
 

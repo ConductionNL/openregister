@@ -101,6 +101,9 @@ class FlowInvitationTest extends TestCase {
 	 * @param string             $expected The verdict.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-an-invited-colleague-runs-a-private-flow
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-an-invitation-to-a-group-admits-its-members
 	 */
 	#[DataProvider('invitations')]
 	public function testTheRunDecisionAndTheDispatchCheckAgree(array $shares, array $groups, string $expected): void {
@@ -117,6 +120,8 @@ class FlowInvitationTest extends TestCase {
 	 * Withdrawing on a stored flow refuses on the next decision: the verdict reads the list as it is now.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-a-withdrawn-invitation-refuses-again
 	 */
 	public function testWithdrawingAnInvitationRefusesTheNextRun(): void {
 		$flow          = self::flow(shares: [['type' => 'group', 'id' => 'finance', 'permission' => 'run']]);

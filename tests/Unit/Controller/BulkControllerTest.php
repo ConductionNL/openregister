@@ -1109,13 +1109,18 @@ class BulkControllerTest extends TestCase {
 	// deleteSchema() tests
 	// ========================================================================
 
+	/**
+	 * @spec openspec/specs/data-import-export/spec.md#bulk-delete-rejects-a-non-numeric-schema-id-where-one-is-required
+	 *
+	 * @return void
+	 */
 	public function testDeleteSchemaInvalidId(): void {
 		$this->stubAdminUser();
 		$result = $this->controller->deleteSchema('1', 'abc');
 
 		$this->assertEquals(Http::STATUS_BAD_REQUEST, $result->getStatus());
 		$data = $result->getData();
-		$this->assertStringContainsString('Invalid schema ID', $data['error']);
+		$this->assertSame('Invalid schema ID. Must be numeric.', $data['error']);
 	}
 
 	public function testDeleteSchemaUnauthorizedRejected(): void {

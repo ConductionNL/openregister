@@ -37,6 +37,7 @@ namespace OCA\OpenRegister\Listener;
 use OCA\OpenRegister\Service\Flow\FlowTriggerServiceInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use OCP\Files\Events\Node\AbstractNodeEvent;
 use OCP\Files\Events\Node\NodeCreatedEvent;
 use OCP\Files\Events\Node\NodeDeletedEvent;
 use OCP\Files\Events\Node\NodeWrittenEvent;
@@ -127,7 +128,7 @@ class NativeFlowTriggerListener implements IEventListener {
 			$event instanceof NodeDeletedEvent => 'file.deleted',
 			default => null,
 		};
-		if ($id === null) {
+		if ($id === null || ($event instanceof AbstractNodeEvent) === false) {
 			return null;
 		}
 

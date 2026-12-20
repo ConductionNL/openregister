@@ -195,7 +195,7 @@ class RelationHandler {
 			return [];
 		}
 
-		$batchTime = round((microtime(true) - $batchStart) * 1000, 2) . 'ms';
+		$batchTime = (string) round((microtime(true) - $batchStart) * 1000.0, 2) . 'ms';
 		$loadedStats = ['batch' => $number, 'idsInBatch' => count($batch), 'objectsLoaded' => count($chunkObjects), 'batchTime' => $batchTime];
 		$this->logger->debug(message: '[RelationHandler] ✅ Batch loaded', context: ['file' => __FILE__, 'line' => __LINE__] + $loadedStats);
 		return $loaded;

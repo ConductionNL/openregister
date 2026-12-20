@@ -1089,7 +1089,7 @@ class ImportHandlerCoverageTest extends TestCase {
 			'components' => [],
 		];
 
-		$result = $this->handler->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport('my-app', $data, '1.0.0'));
+		$result = $this->handler->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport('my-app', $data, '1.0.0', force: false));
 
 		$this->assertIsArray($result);
 		$this->assertCount(0, $result['schemas']);
@@ -1122,7 +1122,7 @@ class ImportHandlerCoverageTest extends TestCase {
 		// The failed source-URL lookup falls back to the app's own configuration.
 		$this->configurationMapper->expects($this->never())->method('insert');
 
-		$result = $this->handler->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport('test-app', $data, '1.0.0'));
+		$result = $this->handler->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport('test-app', $data, '1.0.0', force: false));
 
 		$this->assertIsArray($result);
 		$this->assertSame([], $result['schemas']);
@@ -1153,7 +1153,7 @@ class ImportHandlerCoverageTest extends TestCase {
 			'components' => [],
 		];
 
-		$result = $this->handler->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport('new-app', $data, '1.0.0'));
+		$result = $this->handler->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport('new-app', $data, '1.0.0', force: false));
 
 		$this->assertIsArray($result);
 		$this->assertSame([], $result['schemas']);
@@ -1205,7 +1205,7 @@ class ImportHandlerCoverageTest extends TestCase {
 			],
 		];
 
-		$result = $this->handler->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport('legacy-gh-app', $data, '1.0.0'));
+		$result = $this->handler->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport('legacy-gh-app', $data, '1.0.0', force: false));
 
 		$this->assertIsArray($result);
 		$this->assertCount(1, $result['schemas']);
@@ -1250,7 +1250,7 @@ class ImportHandlerCoverageTest extends TestCase {
 			],
 		];
 
-		$result = $this->handler->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport('desc-app', $data, '1.0.0'));
+		$result = $this->handler->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport('desc-app', $data, '1.0.0', force: false));
 
 		$this->assertIsArray($result);
 		$this->assertSame('XOR Description', $config->getDescription());
@@ -1653,7 +1653,7 @@ class ImportHandlerCoverageTest extends TestCase {
 			],
 		];
 
-		$result = $this->handler->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport('type-check-app', $data, '1.0.0'));
+		$result = $this->handler->importApp(new \OCA\OpenRegister\Service\Configuration\AppImport('type-check-app', $data, '1.0.0', force: false));
 
 		$this->assertIsArray($result);
 		$this->assertCount(1, $result['schemas']);

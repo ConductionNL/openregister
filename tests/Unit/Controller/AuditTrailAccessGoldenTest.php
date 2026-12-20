@@ -151,6 +151,9 @@ class AuditTrailAccessGoldenTest extends TestCase {
 
 	// --- refusals ---------------------------------------------------------
 
+	/**
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#scenario-the-instance-wide-listings-stay-admin-only
+	 */
 	public function testANonAdministratorMayNotExportNorReadASubjectTrail(): void {
 		$this->signIn(false);
 		$this->params = ['identifier' => 'bsn-1'];

@@ -188,7 +188,7 @@ class FlowTasksProvider implements IFilteringProvider {
 	/**
 	 * None.
 	 *
-	 * @return array<int, mixed>
+	 * @return list<\OCP\Search\FilterDefinition>
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-flow-task-search-provider/tasks.md#task-2.1
 	 *

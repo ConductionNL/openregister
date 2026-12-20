@@ -101,6 +101,8 @@ class FlowProgressServiceTest extends TestCase {
 
 	/**
 	 * The spec's scenario: two runs waiting at "Legal review", one task past its due date.
+	 *
+	 * @spec openspec/specs/flow-progress-report/spec.md#scenario-a-team-lead-sees-where-work-is-stuck
 	 */
 	public function testATeamLeadSeesWhereWorkIsStuck(): void {
 		$this->runs->method('countByStatusInWindow')->willReturn(['flow-1' => ['completed' => 1, 'suspended' => 2]]);

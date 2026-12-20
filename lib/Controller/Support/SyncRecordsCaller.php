@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
+use OCA\OpenRegister\Service\Sync\QueueAudience;
 use OCP\IGroupManager;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
@@ -64,4 +65,19 @@ final class SyncRecordsCaller {
 
 		return $this->groupManager->isAdmin($user->getUID());
 	}//end isAdmin()
+
+	/**
+	 * Which sync queue records the caller sees: an administrator every record, anyone else only those they may update.
+	 *
+	 * @return QueueAudience
+	 *
+	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 */
+	public function queueAudience(): QueueAudience {
+		if ($this->isAdmin() === true) {
+			return QueueAudience::EveryRecord;
+		}
+
+		return QueueAudience::UpdatableOnly;
+	}//end queueAudience()
 }//end class

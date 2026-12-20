@@ -75,6 +75,7 @@ class TaskPriorityTest extends TestCase {
 	 * @param string $expected The normalised priority.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-an-ical-integer-arrives-and-lands-on-the-scale
 	 */
 	#[DataProvider('acceptedProvider')]
 	public function testAccepted(mixed $value, string $expected): void {
@@ -105,6 +106,7 @@ class TaskPriorityTest extends TestCase {
 	 * @param string $named The fragment the message must carry.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-tasks/spec.md#scenario-an-off-scale-value-is-refused
 	 */
 	#[DataProvider('refusedProvider')]
 	public function testRefusedByName(mixed $value, string $named): void {

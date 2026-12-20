@@ -21,6 +21,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Service\PropertyAccessRequest;
+use OCA\OpenRegister\Service\SchemaProperty;
 use OCA\OpenRegister\Service\Lifecycle\StateFieldRulesInterface;
 
 /**
@@ -31,6 +33,18 @@ use OCA\OpenRegister\Service\Lifecycle\StateFieldRulesInterface;
  * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
  */
 interface PropertyAccessInterface {
+
+	/**
+	 * Whether the current user can read a property of this object.
+	 *
+	 * @param SchemaProperty        $property The schema and the property name to check.
+	 * @param PropertyAccessRequest $request  The object data (for conditional matching).
+	 *
+	 * @return bool True if the user can read the property.
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md#field-level-security
+	 */
+	public function canReadProperty(SchemaProperty $property, PropertyAccessRequest $request): bool;
 
 	/**
 	 * The object with the properties the caller may not read removed.

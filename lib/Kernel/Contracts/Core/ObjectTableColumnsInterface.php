@@ -47,7 +47,7 @@ interface ObjectTableColumnsInterface {
 	 *
 	 * @param string $tableName The table name.
 	 *
-	 * @return array<string, mixed>
+	 * @return array<array-key, array<array-key, mixed>> Column definitions, keyed by column name.
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */

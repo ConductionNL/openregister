@@ -564,6 +564,9 @@ class MigrationPacksControllerTest extends TestCase {
 		$this->assertSame(200, $response->getStatus());
 	}
 
+	/**
+	 * @spec openspec/specs/migration-mapping-packs/spec.md#scenario-an-envelope-update-keeps-the-route-id-and-the-slug
+	 */
 	public function testUpdateEnvelopeKeepsRouteIdAndBodySlug(): void {
 		$this->setupUser('admin', true);
 		$request = new MergingRequestFake(
@@ -1130,6 +1133,29 @@ class MigrationPacksControllerTest extends TestCase {
 		$this->assertNotEmpty($data['details']['errors']);
 	}
 
+	/**
+	 * A preview whose definition has no name is refused 422 `invalid-pack`, and
+	 * the finding about `name` is in `details.errors`; no row is mapped.
+	 *
+	 * @spec openspec/specs/migration-mapping-packs/spec.md#scenario-an-invalid-definition-is-refused-with-its-findings
+	 *
+	 * @return void
+	 */
+	public function testPreviewOfADefinitionWithoutANameIsRefusedWithTheNameFinding(): void {
+		$this->setupUser('admin', true);
+		$definition = $this->validDefinition();
+		unset($definition['name']);
+		$controller = $this->previewController(['definition' => $definition, 'rows' => [['Naam' => 'x']]]);
+
+		$response = $controller->preview();
+
+		$this->assertSame(422, $response->getStatus());
+		$data = $response->getData();
+		$this->assertSame('invalid-pack', $data['error']);
+		$this->assertArrayNotHasKey('rows', $data);
+		$this->assertStringContainsString('name', implode(' ', $data['details']['errors']));
+	}//end testPreviewOfADefinitionWithoutANameIsRefusedWithTheNameFinding()
+
 	public function testPreviewRejectsMoreThanTheMaximumRows(): void {
 		$this->setupUser('admin', true);
 		$rows = array_fill(0, (MigrationPacksController::MAX_PREVIEW_ROWS + 1), ['Naam' => 'x']);
@@ -1177,6 +1203,9 @@ class MigrationPacksControllerTest extends TestCase {
 		$this->assertSame('invalid-request', $response->getData()['error']);
 	}
 
+	/**
+	 * @spec openspec/specs/migration-mapping-packs/spec.md#scenario-an-oversized-preview-request-is-refused
+	 */
 	public function testPreviewRejectsAnOversizedRequest(): void {
 		$this->setupUser('admin', true);
 		$wide = ['Naam' => str_repeat('x', (int)(MigrationPackRequestReader::MAX_PREVIEW_BYTES / 2))];
@@ -1209,6 +1238,9 @@ class MigrationPacksControllerTest extends TestCase {
 		);
 	}
 
+	/**
+	 * @spec openspec/specs/migration-mapping-packs/spec.md#scenario-a-non-admin-cannot-run-a-preview
+	 */
 	public function testPreviewRejectsNonAdmin(): void {
 		$this->setupUser('alice', false);
 		$response = $this->previewController(['definition' => $this->validDefinition(), 'rows' => []])->preview();
@@ -1219,5 +1251,56 @@ class MigrationPacksControllerTest extends TestCase {
 		$this->setupUser(null);
 		$response = $this->previewController(['definition' => $this->validDefinition(), 'rows' => []])->preview();
 		$this->assertSame(401, $response->getStatus());
+	}
+
+	/**
+	 * Every write route, called by a signed-in non-administrator: 403, and the service writes nothing.
+	 *
+	 * @spec openspec/specs/migration-mapping-packs/spec.md#scenario-non-admin-cannot-mutate-packs
+	 *
+	 * @return void
+	 */
+	public function testANonAdministratorChangesNoPackOnAnyWriteRoute(): void {
+		$this->setupUser('alice', false);
+		foreach (['create', 'revise', 'update', 'delete', 'importDefinition', 'previewRows'] as $write) {
+			$this->service->expects($this->never())->method($write);
+		}
+
+		$statuses = [
+			'create' => $this->controller->create()->getStatus(),
+			'update' => $this->controller->update(1)->getStatus(),
+			'destroy' => $this->controller->destroy(1)->getStatus(),
+			'import' => $this->importController($this->validDefinition())->import()->getStatus(),
+			'preview' => $this->controller->preview()->getStatus(),
+		];
+
+		$this->assertSame(['create' => 403, 'update' => 403, 'destroy' => 403, 'import' => 403, 'preview' => 403], $statuses);
+	}
+
+	/**
+	 * Every route, called without a session: 401, and the service is never asked.
+	 *
+	 * @spec openspec/specs/migration-mapping-packs/spec.md#scenario-anonymous-callers-are-rejected-everywhere
+	 *
+	 * @return void
+	 */
+	public function testAnAnonymousCallerIsRefusedOnEveryRoute(): void {
+		$this->setupUser(null);
+		foreach (['findAll', 'find', 'create', 'revise', 'update', 'delete', 'importDefinition', 'previewRows'] as $call) {
+			$this->service->expects($this->never())->method($call);
+		}
+
+		$statuses = [
+			'index' => $this->controller->index()->getStatus(),
+			'show' => $this->controller->show(1)->getStatus(),
+			'export' => $this->controller->export(1)->getStatus(),
+			'create' => $this->controller->create()->getStatus(),
+			'update' => $this->controller->update(1)->getStatus(),
+			'destroy' => $this->controller->destroy(1)->getStatus(),
+			'import' => $this->importController($this->validDefinition())->import()->getStatus(),
+			'preview' => $this->controller->preview()->getStatus(),
+		];
+
+		$this->assertSame(array_fill_keys(array_keys($statuses), 401), $statuses);
 	}
 }

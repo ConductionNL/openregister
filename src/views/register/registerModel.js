@@ -398,12 +398,11 @@ function boxHeight(node) {
  * theme to read CSS variables from.
  *
  * @spec openspec/specs/schema-diagram/spec.md#requirement-the-register-page-draws-the-model
- * @param {Array<object>} nodes Canvas nodes, with positions.
- * @param {Array<object>} edges Canvas edges.
+ * @param {{nodes: Array<object>, edges: Array<object>}} canvas Canvas nodes, with positions, and canvas edges.
  * @param {{hidden: string, dangling: string}} labels The names of a schema the reader cannot open and of a broken link.
  * @return {string} The SVG document.
  */
-export function modelToSvg(nodes, edges, labels) {
+export function modelToSvg({ nodes, edges }, labels) {
 	const placed = new Map(nodes.map((node) => [node.id, node]))
 	const lines = edges.map((edge) => svgEdge(edge, placed))
 	const boxes = nodes.map((node) => svgBox(node, labels))
@@ -425,10 +424,36 @@ function svgEdge(edge, placed) {
 		return ''
 	}
 
-	const x1 = from.position.x + SVG_NODE_WIDTH
-	const y1 = from.position.y + SVG_LINE_HEIGHT
-	const x2 = to.position.x
-	const y2 = to.position.y + SVG_LINE_HEIGHT
+	return svgEdgeMarkup(edge, edgeEnds(from, to))
+}
+
+/**
+ * Where an edge starts and ends: the right of its source, the left of its target.
+ *
+ * @spec exclude SVG export geometry helper.
+ * @param {object} from The source canvas node.
+ * @param {object} to The target canvas node.
+ * @return {{x1: number, y1: number, x2: number, y2: number}} The end points.
+ */
+function edgeEnds(from, to) {
+	return {
+		x1: from.position.x + SVG_NODE_WIDTH,
+		y1: from.position.y + SVG_LINE_HEIGHT,
+		x2: to.position.x,
+		y2: to.position.y + SVG_LINE_HEIGHT,
+	}
+}
+
+/**
+ * The line and its label between two end points.
+ *
+ * @spec exclude SVG export markup helper.
+ * @param {object} edge A canvas edge.
+ * @param {{x1: number, y1: number, x2: number, y2: number}} ends The end points.
+ * @return {string} The SVG fragment.
+ */
+function svgEdgeMarkup(edge, ends) {
+	const { x1, y1, x2, y2 } = ends
 	const dash = edge.data.dangling ? ' stroke-dasharray="4 4"' : ''
 	return (
 		`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#555"${dash}/>`
@@ -490,14 +515,10 @@ function svgBox(node, labels) {
 function svgFrame(nodes) {
 	const minX = Math.min(0, ...nodes.map((node) => node.position.x))
 	const minY = Math.min(0, ...nodes.map((node) => node.position.y))
-	const maxX = Math.max(
-		0,
-		...nodes.map((node) => node.position.x + SVG_NODE_WIDTH),
-	)
-	const maxY = Math.max(
-		0,
-		...nodes.map((node) => node.position.y + boxHeight(node)),
-	)
+	const rights = nodes.map((node) => node.position.x + SVG_NODE_WIDTH)
+	const bottoms = nodes.map((node) => node.position.y + boxHeight(node))
+	const maxX = Math.max(0, ...rights)
+	const maxY = Math.max(0, ...bottoms)
 
 	return {
 		x: minX - 10,

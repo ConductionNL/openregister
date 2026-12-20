@@ -293,4 +293,36 @@ class AnnotationNotificationDispatcherNoteAddedTest extends TestCase {
 
 		$this->assertSame(['planner', 'colleague', 'outsider'], array_column($this->sent, 'user'));
 	}
+
+	/**
+	 * A `deleted` rule to alice tells her once when an object is deleted through the API (a soft delete).
+	 *
+	 * The listener half (a normal delete dispatches `deleted` with `soft: true`) is
+	 * AnnotationNotificationListenerTest::testDeletedEventDispatchesInlineWithTheSoftFlag.
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md#scenario-a-deleted-rule-notifies-on-a-normal-delete
+	 *
+	 * @return void
+	 */
+	public function testADeletedRuleTellsAliceOnceOnANormalDelete(): void {
+		$dispatcher = $this->dispatcher(readers: null);
+		$schema     = new Schema();
+		$schema->setSlug('task');
+		$schema->setConfiguration([
+			'x-openregister-notifications' => [
+				'gone' => [
+					'trigger' => ['type' => 'deleted'],
+					'recipients' => [['kind' => 'users', 'users' => ['alice']]],
+					'channels' => ['nc-notification'],
+					'subject' => '{{title}} was deleted',
+				],
+			],
+		]);
+
+		$dispatcher->dispatchWithSchema($this->task(), 'deleted', ['soft' => true], $schema);
+
+		$this->assertSame(['alice'], array_column($this->sent, 'user'));
+		$this->assertSame('object_deleted', $this->sent[0]['subject']);
+		$this->assertSame('Replace boiler was deleted', $this->sent[0]['text']);
+	}
 }//end class

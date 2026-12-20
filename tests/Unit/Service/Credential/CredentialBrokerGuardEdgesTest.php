@@ -25,6 +25,7 @@ use OCA\OpenRegister\Service\Credential\CredentialFieldReader;
 use OCA\OpenRegister\Service\Credential\CredentialMint;
 use OCA\OpenRegister\Service\Credential\CredentialMintOptions;
 use OCA\OpenRegister\Service\Credential\CredentialOutbound;
+use OCA\OpenRegister\Service\Credential\CredentialTokenSources;
 use OCA\OpenRegister\Service\Credential\CredentialPrincipals;
 use OCA\OpenRegister\Service\Credential\CredentialSources;
 use OCA\OpenRegister\Service\Credential\CredentialStore;
@@ -378,7 +379,7 @@ class CredentialBrokerGuardEdgesTest extends TestCase {
 				groupManager: $groups,
 				userManager: null
 			),
-			outbound: new CredentialOutbound(clientService: $clientService, logger: $logger, clientCredentials: $exchange),
+			outbound: new CredentialOutbound(clientService: $clientService, logger: $logger, tokens: new CredentialTokenSources(clientCredentials: $exchange)),
 			objectGrants: $grants
 		);
 	}

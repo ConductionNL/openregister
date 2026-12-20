@@ -91,7 +91,7 @@ class FileSharingHandler implements FileSharingHandlerInterface {
 	 *
 	 * @return IShare[] Array of shares.
 	 *
-	 * @psalm-return   array<IShare>
+	 * @psalm-return   array<int, IShare>
 	 * @phpstan-return array<int, IShare>
 	 *
 	 * @spec openspec/specs/file-actions/spec.md

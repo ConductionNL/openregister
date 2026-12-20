@@ -27,7 +27,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Sync;
 
 /**
- * The status a queue read is narrowed to, and whether the caller sees every record.
+ * The status a queue read is narrowed to, and which records the caller sees.
  *
  * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
  */
@@ -36,12 +36,12 @@ final readonly class SyncQueueFilter {
 	/**
 	 * Constructor.
 	 *
-	 * @param string|null $status  Only records in this status, or null for all.
-	 * @param bool        $isAdmin Whether the caller sees every record; otherwise only those whose object they may update.
+	 * @param string|null   $status   Only records in this status, or null for all.
+	 * @param QueueAudience $audience Every record, or only those whose object the caller may update.
 	 */
 	public function __construct(
 		public ?string $status=null,
-		public bool $isAdmin=false,
+		public QueueAudience $audience=QueueAudience::UpdatableOnly,
 	) {
 	}//end __construct()
 }//end class

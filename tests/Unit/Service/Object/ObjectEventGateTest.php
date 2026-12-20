@@ -122,6 +122,8 @@ class ObjectEventGateTest extends TestCase {
 
 	/**
 	 * Spec scenario: leaving draft runs the creation side effects once, then the receipt, and no "updated".
+	 *
+	 * @spec openspec/specs/object-events/spec.md#scenario-leaving-draft-is-the-creation
 	 */
 	public function testLeavingDraftIsItsCreation(): void {
 		$draft = $this->object(status: 'draft');

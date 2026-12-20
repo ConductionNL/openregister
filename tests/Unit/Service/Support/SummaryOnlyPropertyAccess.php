@@ -13,9 +13,11 @@ use LogicException;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\PropertyWrite;
+use OCA\OpenRegister\Service\PropertyAccessRequest;
 use OCA\OpenRegister\Service\Lifecycle\StateFieldRulesInterface;
 use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
 use OCA\OpenRegister\Service\Rbac\RbacRuleChecks;
+use OCA\OpenRegister\Service\SchemaProperty;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -30,6 +32,10 @@ final class SummaryOnlyPropertyAccess implements PropertyAccessInterface {
 		private readonly ?PropertyRbacHandlerInterface $rbac = null,
 		private readonly ?LoggerInterface $logger = null,
 	) {
+	}
+
+	public function canReadProperty(SchemaProperty $property, PropertyAccessRequest $request): bool {
+		throw new LogicException('Not used by the board grouping.');
 	}
 
 	public function filterReadableProperties(Schema $schema, array $object): array {

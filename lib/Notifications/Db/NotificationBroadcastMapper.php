@@ -146,7 +146,7 @@ class NotificationBroadcastMapper extends QBMapper {
 				$qb->createFunction(
 					'NOT EXISTS (SELECT 1 FROM `*PREFIX*openregister_notif_bc_receipt` r '
 					. 'WHERE r.`broadcast_uuid` = b.`uuid` AND r.`user_id` = '
-					. $qb->createNamedParameter($userId) . ')'
+					. (string) $qb->createNamedParameter($userId) . ')'
 				)
 			)
 			->orderBy('b.starts_at', 'ASC');

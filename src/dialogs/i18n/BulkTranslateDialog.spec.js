@@ -284,7 +284,10 @@ describe('BulkTranslateDialog', () => {
 
 			await callMethod('onSubmit', ctx)
 
-			expect(bulkTranslate).toHaveBeenCalledWith('abc', { from: 'nl', to: 'en' })
+			expect(bulkTranslate).toHaveBeenCalledWith('abc', {
+				from: 'nl',
+				to: 'en',
+			})
 			expect(ctx.result).toBe(payload)
 			expect(ctx._emitted).toEqual([['translated', payload]])
 			expect(ctx.loading).toBe(false)

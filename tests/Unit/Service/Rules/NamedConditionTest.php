@@ -391,6 +391,8 @@ class NamedConditionTest extends TestCase {
 	 * 🔴 A rule needing a before value cannot be attached to a create.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-condition-may-read-the-value-before-the-write-and-the-value-after-it-req-rct-002
 	 */
 	public function testARuleNeedingABeforeValueCannotBeAttachedToACreate(): void {
 		$refusal = $this->transition->refusalFor(

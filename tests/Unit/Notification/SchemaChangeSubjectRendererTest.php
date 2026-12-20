@@ -42,6 +42,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Notification\DelegationConsentRenderer
  * @uses   \OCA\OpenRegister\Notification\DisplayNames
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class SchemaChangeSubjectRendererTest extends TestCase {
 
 	/** @var array<string, mixed> */

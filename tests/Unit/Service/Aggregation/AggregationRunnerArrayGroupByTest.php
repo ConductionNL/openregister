@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Aggregation;
 
 use Doctrine\DBAL\Platforms\AbstractPlatform;
+use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Platforms\SqlitePlatform;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
@@ -80,6 +81,31 @@ class AggregationRunnerArrayGroupByTest extends TestCase {
 
 		$this->assertSame(['"sword"' => 1, '"rope"' => 2, 'null' => 1, '"u-lamp"' => 1], $counts);
 	}
+
+	/**
+	 * On PostgreSQL a group-by on an array field is a shape the SQL path cannot
+	 * translate: no statement is prepared, the PHP runner computes the counts and
+	 * the response says so.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#unsupported-input-shape-falls-back-to-the-php-runner
+	 *
+	 * @return void
+	 */
+	public function testOnPostgresAnUntranslatableShapeFallsBackToThePhpRunner(): void {
+		$result = $this->runner(platform: PostgreSQLPlatform::class)->runAdhoc(
+			register: $this->register(),
+			schema: $this->schema(),
+			query: AggregationQuery::create(metric: 'count', layout: new AggregationLayout(groupBy: ['field' => 'items']))
+		);
+
+		$this->assertSame('php-fallback', $result['backend']);
+		$counts = [];
+		foreach ($result['groups'] as $group) {
+			$counts[json_encode($group['key'])] = $group['value'];
+		}
+
+		$this->assertSame(['"sword"' => 1, '"rope"' => 2, 'null' => 1, '"u-lamp"' => 1], $counts);
+	}//end testOnPostgresAnUntranslatableShapeFallsBackToThePhpRunner()
 
 	public function testCrossTabWithAnArrayFieldCountsEveryCombination(): void {
 		$result = $this->runner(platform: AbstractPlatform::class)->runAdhoc(

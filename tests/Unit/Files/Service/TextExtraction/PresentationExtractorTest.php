@@ -310,6 +310,8 @@ class PresentationExtractorTest extends TestCase {
 	/**
 	 * A hidden slide is returned, flagged, with its content.
 	 *
+	 * @spec openspec/specs/text-extraction-presentation/spec.md#scenario-a-hidden-slide-is-returned-and-flagged
+	 *
 	 * @return void
 	 */
 	public function testAHiddenSlideIsReturnedAndFlagged(): void {
@@ -368,6 +370,8 @@ class PresentationExtractorTest extends TestCase {
 
 	/**
 	 * Notes written as a plain text box, as LibreOffice exports them, are read too.
+	 *
+	 * @spec openspec/specs/text-extraction-presentation/spec.md#scenario-notes-written-as-a-plain-text-box-are-read
 	 *
 	 * @return void
 	 */

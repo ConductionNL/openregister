@@ -123,6 +123,9 @@ test.describe('app chrome (ADR-114)', () => {
 		// navigation. It now sits in the Advanced foldout, as in every other
 		// app; this asserts the move rather than only the arrival.
 		const nav = page.locator('[data-testid="cn-nav"]')
+		// The foldout builds its list the first time it opens (nextcloud-vue
+		// keeps dozens of hidden nodes off every page), so open it first.
+		await nav.locator('[data-testid="cn-nav-settings"]').click()
 		await expect(
 			nav.locator(
 				'[data-testid="cn-nav-settings"] [data-testid="cn-nav-entry-Reports"]',
@@ -165,6 +168,8 @@ test.describe('app chrome (ADR-114)', () => {
 		await expect(nav.locator('[data-testid="cn-nav-settings"]')).toBeAttached({
 			timeout: 15_000,
 		})
+		// The foldout builds its list the first time it opens, so open it.
+		await nav.locator('[data-testid="cn-nav-settings"]').click()
 
 		// This app set `nav.includePersonalSettings: false` with no replacement,
 		// which put the user's notification preferences and the ADR-110

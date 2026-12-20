@@ -95,7 +95,9 @@ describe.each(STORES)(
 		it.each(ANSWERS)('fetch: %s', async (_label, answer) => {
 			answer()
 			const store = useStore()
-			const result = await outcome(() => store.fetch({ register: 'r', schema: 's', id: 7 }))
+			const result = await outcome(() =>
+				store.fetch({ register: 'r', schema: 's', id: 7 }),
+			)
 			expect({
 				result,
 				state: plain(store),
@@ -120,10 +122,12 @@ describe.each(STORES)(
 			const store = useStore()
 			const results = []
 			for (const writer of writers) {
-				results.push(await store[writer](
+				results.push(
+					await store[writer](
 						{ register: 'r', schema: 's', id: 7 },
 						{ title: writer },
-					))
+					),
+				)
 			}
 			expect({
 				results,
@@ -144,8 +148,14 @@ describe.each(STORES)(
 					{ id: 'keep' },
 				],
 			}
-			const pruned = await store.unlink({ register: 'r', schema: 's', id: 7 }, 'a')
-			const missing = await store.unlink({ register: 'r', schema: 's', id: 8 }, 'a b/c')
+			const pruned = await store.unlink(
+				{ register: 'r', schema: 's', id: 7 },
+				'a',
+			)
+			const missing = await store.unlink(
+				{ register: 'r', schema: 's', id: 8 },
+				'a b/c',
+			)
 			expect({
 				pruned,
 				missing,

@@ -232,6 +232,8 @@ class BpmnSchemaResolutionTest extends TestCase {
 	 * to read anything else or to reach the network.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-bpmn-interchange/spec.md#scenario-validation-reads-the-vendored-set-where-the-host-blocks-entity-loading
 	 */
 	public function testAReferenceOutsideTheVendoredSetDoesNotResolve(): void {
 		$outside = [
@@ -266,6 +268,8 @@ class BpmnSchemaResolutionTest extends TestCase {
 	 * method the real validator lacks.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-bpmn-interchange/spec.md#scenario-validation-reads-the-vendored-set-where-the-host-blocks-entity-loading
 	 */
 	public function testAnExportValidatesUnderNextcloudsNullEntityResolver(): void {
 		$permissive = $this->getMockBuilder(BpmnSchemaValidator::class)
@@ -298,6 +302,8 @@ class BpmnSchemaResolutionTest extends TestCase {
 	 * local file, exactly as Nextcloud left it.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-bpmn-interchange/spec.md#scenario-validation-reads-the-vendored-set-where-the-host-blocks-entity-loading
 	 */
 	public function testValidationPutsNextcloudsResolverBack(): void {
 		$document = new DOMDocument();

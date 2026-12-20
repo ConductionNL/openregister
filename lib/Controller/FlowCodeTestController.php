@@ -103,11 +103,12 @@ class FlowCodeTestController extends Controller {
 		$items   = $this->sampleItems();
 		$config  = $this->config();
 		$refusal = $this->inputRefusal(items: $items, config: $config);
-		if ($refusal !== null || $items === null) {
+		if ($refusal !== null) {
 			return $refusal;
 		}
 
-		return $this->run(config: $config, items: $items);
+		// The inputRefusal() check has already answered a null list.
+		return $this->run(config: $config, items: ($items ?? []));
 	}//end test()
 
 	/**

@@ -212,6 +212,6 @@ class EvaluateDetectorCommand extends Command {
 			return 'n/a';
 		}
 
-		return sprintf('%.1f%%', ($value * 100));
+		return sprintf('%.1f%%', ((float)$value * 100.0));
 	}//end share()
 }//end class

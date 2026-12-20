@@ -698,10 +698,10 @@ class ResponseGenerationHandler {
 	 */
 	private function timingLabels(array $timings): array {
 		return [
-			'total' => round($timings['total'], 2) . 's',
-			'toolsLoading' => round($timings['tools'], 3) . 's',
-			'llmGeneration' => round($timings['llm'], 2) . 's',
-			'overhead' => round($timings['total'] - $timings['llm'] - $timings['tools'], 3) . 's',
+			'total' => (string) round($timings['total'], 2) . 's',
+			'toolsLoading' => (string) round($timings['tools'], 3) . 's',
+			'llmGeneration' => (string) round($timings['llm'], 2) . 's',
+			'overhead' => (string) round($timings['total'] - $timings['llm'] - $timings['tools'], 3) . 's',
 		];
 	}//end timingLabels()
 

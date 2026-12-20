@@ -249,7 +249,7 @@ class DeckLinkService implements DeckLinkServiceInterface {
 			return null;
 		}
 
-		return json_encode($list);
+		return json_encode($list, JSON_THROW_ON_ERROR);
 	}//end jsonListOrNull()
 
 	/**

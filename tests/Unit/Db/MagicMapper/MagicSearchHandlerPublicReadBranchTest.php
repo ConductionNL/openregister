@@ -362,6 +362,8 @@ class MagicSearchHandlerPublicReadBranchTest extends TestCase {
 	/**
 	 * The list and union SQL return exactly the expected rows.
 	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-rbac-filtering-applied-to-search
+	 *
 	 * @param array    $read     The schema's read rules.
 	 * @param bool     $inherit  Whether signed-in users inherit public rights.
 	 * @param string   $caller   Who reads.
@@ -379,6 +381,8 @@ class MagicSearchHandlerPublicReadBranchTest extends TestCase {
 
 	/**
 	 * An explicit `_multi` keeps the strict filter, without the public branch.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-explicit-multi-tenancy-with-rbac
 	 *
 	 * @return void
 	 */

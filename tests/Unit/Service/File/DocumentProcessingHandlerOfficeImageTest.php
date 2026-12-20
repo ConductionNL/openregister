@@ -41,7 +41,9 @@ use OCA\OpenRegister\Files\Service\File\SanitizationResult;
 use OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationRequest;
 use OCA\OpenRegister\Service\File\AnonymiqRegionDetector;
 use OCA\OpenRegister\Service\File\ImageBurner;
+use OCA\OpenRegister\Service\File\ImageRedactionRecords;
 use OCA\OpenRegister\Service\File\ImageRedactionService;
+use OCA\OpenRegister\Service\File\ImageRedactionTools;
 use OCA\OpenRegister\Service\File\ImageRegionDetectorRegistry;
 use OCA\OpenRegister\Service\File\ImageRegionNotBurnableException;
 use OCA\OpenRegister\Service\File\OcrWordLocator;
@@ -208,12 +210,16 @@ final class DocumentProcessingHandlerOfficeImageTest extends TestCase {
 		$anonymiq = $this->createMock(AnonymiqRegionDetector::class);
 		$anonymiq->method('name')->willReturn('anonymiq');
 		$images = new ImageRedactionService(
-			$this->createMock(ChunkSourceReaderInterface::class),
-			$this->relations,
-			$entities,
-			new ImageRegionDetectorRegistry($anonymiq),
-			new OcrWordLocator(),
-			new ImageBurner()
+			records: new ImageRedactionRecords(
+				chunks: $this->createMock(ChunkSourceReaderInterface::class),
+				relations: $this->relations,
+				entities: $entities
+			),
+			tools: new ImageRedactionTools(
+				detectors: new ImageRegionDetectorRegistry($anonymiq),
+				locator: new OcrWordLocator(),
+				burner: new ImageBurner()
+			)
 		);
 
 		$folder = $this->createMock(Folder::class);

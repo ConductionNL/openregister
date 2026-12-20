@@ -144,6 +144,29 @@ describe('dashboard store — getters, date range and watchers', () => {
 		})
 	})
 
+	it('setDateRange while the chart is still loading reads it again with the range afterwards', async () => {
+		axios.get.mockResolvedValue({ data: { series: [2] } })
+		store.chartLoading.auditTrailActions = true
+		store.setDateRange('2026-03-01', '2026-03-31')
+		await settle()
+		expect(axios.get).not.toHaveBeenCalled()
+
+		store.chartLoading.auditTrailActions = false
+		await settle()
+		expect(axios.get).toHaveBeenCalledTimes(1)
+		expect(axios.get.mock.calls[0][1].params).toMatchObject({
+			from: '2026-03-01',
+			till: '2026-03-31',
+		})
+		expect(store.chartData.auditTrailActions).toEqual({ series: [2] })
+	})
+
+	it('a plain chart refresh while it is loading is skipped', async () => {
+		store.chartLoading.auditTrailActions = true
+		await store.fetchAuditTrailActionChart()
+		expect(axios.get).not.toHaveBeenCalled()
+	})
+
 	it('setDateRange without arguments resets the range to nulls', () => {
 		axios.get.mockResolvedValue({ data: {} })
 		store.dateRange = { from: 'x', till: 'y' }

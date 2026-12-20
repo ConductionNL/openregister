@@ -263,8 +263,7 @@ export default {
 		 * @spec openspec/specs/oas-validation/spec.md
 		 */
 		async load() {
-			this.loading = true
-			this.error = ''
+			Object.assign(this, { loading: true, error: '' })
 			try {
 				const response = await axios.get(this.reportUrl())
 				this.report = response.data ?? null

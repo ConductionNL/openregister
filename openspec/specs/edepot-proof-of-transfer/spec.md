@@ -25,6 +25,7 @@ partially failed, failed) MUST be written through the audited object write path.
 
 - **WHEN** the transfer eligibility scan (or an archivist) creates a transfer list
 - **THEN** `transfer#index` lists it and `transfer#show` returns its persisted state, including after a service restart
+- @e2e exclude {an API read with no screen of its own; asserted by phpunit:Controller\TransferControllerTest::testIndexReturnsPersistedLists and phpunit:Controller\TransferControllerTest::testShow (index and show answer the lists the record store holds; an unknown list is 404)}
 
 #### Scenario: Status history is audited
 
@@ -49,6 +50,7 @@ the proof record).
 
 - **WHEN** the transport confirms ingest for an object
 - **THEN** a proof-of-transfer record exists with the ingest reference, package identity, per-file checksums, transport, and timestamp
+- @e2e exclude {a background transfer with no screen of its own; asserted by phpunit:Service\Edepot\EdepotTransferServiceGoldenTest::testAcceptedAndRefusedObjectsGetTheirOwnOutcome (the confirmed object's proof carries the e-Depot reference, package id and format, package manifest hash, per-file sha256, transport and confirmedAt, golden accepted-and-refused)}
 
 #### Scenario: Proof survives destruction of the source
 
@@ -56,17 +58,20 @@ the proof record).
 
 - **WHEN** the transferred object is later destroyed by the destruction workflow
 - **THEN** the proof-of-transfer record remains retrievable with its full content
+- @e2e exclude {a register shape with no screen of its own; asserted by phpunit:Settings\EdepotTransferRegisterJsonTest::testAProofHasNoRelationADestructionCouldCascadeAlong (the proof holds objectUuid as a plain string with no relation a destruction could cascade along, in the e-Depot register and not in the source's)}
 
 #### Scenario: Proof records cannot be altered
 
 
 - **WHEN** any caller attempts to modify a proof-of-transfer record
 - **THEN** the write is refused; corrections happen only as new audited annotations, never in-place edits
+- @e2e exclude {a write refusal with no screen of its own; asserted by phpunit:Settings\EdepotTransferRegisterJsonTest::testAProofIsImmutableAndNamesWhatItAttests (the shipped edepotTransferProof schema is appendOnly) and phpunit:Service\AppendOnlyTest::testSaveObjectUpdateRejectedOnAppendOnlySchema (an update of an object on an appendOnly schema is refused)}
 
 #### Scenario: Failed transfers produce no proof
 
 
 - **WHEN** an object's transfer fails or remains unconfirmed
 - **THEN** no proof-of-transfer record is created for it (failures live in the attempt history, not in proofs)
+- @e2e exclude {a background transfer with no screen of its own; asserted by phpunit:Service\Edepot\EdepotTransferServiceGoldenTest::testAcceptedAndRefusedObjectsGetTheirOwnOutcome (only the accepted object gets a proof; the refused one gets a transferErrors entry and no proof, golden accepted-and-refused)}
 
 @e2e An archivist completes a transfer, opens the transfer list's detail view showing the per-object proof-of-transfer records with ingest reference and checksums, then runs the destruction workflow on a transferred object and confirms the proof record is still retrievable while an edit attempt on it is refused.

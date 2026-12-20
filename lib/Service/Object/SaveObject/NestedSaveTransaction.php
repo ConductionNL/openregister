@@ -98,21 +98,21 @@ final class NestedSaveTransaction {
 		}
 
 		$this->db->beginTransaction();
-		AfterCommitQueue::open();
+		(new AfterCommitQueue())->open();
 		$this->depth++;
 		try {
 			$result = $save();
 			$this->db->commit();
 		} catch (Throwable $e) {
 			$this->db->rollBack();
-			AfterCommitQueue::rollBack();
+			(new AfterCommitQueue())->rollBack();
 			throw $e;
 		} finally {
 			$this->depth--;
 		}
 
 		// Outside the try: work queued for after the commit runs only now, and its failure must not roll back a committed write.
-		AfterCommitQueue::commit();
+		(new AfterCommitQueue())->commit();
 		return $result;
 	}//end run()
 }//end class

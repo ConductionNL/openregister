@@ -11,6 +11,7 @@ import {
 	branchParams,
 	findNode,
 	hierarchyParentField,
+	listedRecords,
 	needsBranch,
 	newlyOpened,
 	PLACEHOLDER_PREFIX,
@@ -237,5 +238,18 @@ describe('records tree characterisation (unit split)', () => {
 		expect(next[0]).toBe(pending)
 		expect(next).toEqual(tree)
 		expect(withChildren(null, 'a', [])).toEqual([])
+	})
+})
+
+describe('listedRecords', () => {
+	it('takes results, else the answer itself, and drops records without a uuid', () => {
+		const a = { '@self': { id: 'a' } }
+		const b = { id: 'b' }
+		const none = { name: 'x' }
+		expect(listedRecords({ results: [a, none, b] })).toEqual([a, b])
+		expect(listedRecords([none, b])).toEqual([b])
+		expect(listedRecords({ results: 'nope' })).toEqual([])
+		expect(listedRecords(null)).toEqual([])
+		expect(listedRecords({ total: 3 })).toEqual([])
 	})
 })

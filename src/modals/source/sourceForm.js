@@ -82,6 +82,23 @@ export function newTypeOptions(types, knownIds) {
 }
 
 /**
+ * The source fields of a closed modal.
+ *
+ * @spec exclude Form state of the source modal.
+ * @return {object} The empty source
+ */
+function emptySourceItem() {
+	return {
+		id: '',
+		title: '',
+		description: '',
+		databaseUrl: '',
+		schedule: '',
+		runAs: '',
+	}
+}
+
+/**
  * The form state of a closed modal.
  *
  * @return {object} The state
@@ -94,14 +111,7 @@ export function closedForm() {
 		actionMessage: '',
 		error: false,
 		hasUpdated: false,
-		sourceItem: {
-			id: '',
-			title: '',
-			description: '',
-			databaseUrl: '',
-			schedule: '',
-			runAs: '',
-		},
+		sourceItem: emptySourceItem(),
 		connection: connectionOf({}),
 	}
 }

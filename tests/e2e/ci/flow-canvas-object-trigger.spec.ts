@@ -262,12 +262,10 @@ test.describe('a flow built on the canvas', () => {
 
 		// A new flow opens with a manual trigger; this flow starts on the
 		// object event instead, so the manual one goes.
+		// By keyboard, like the connections below: after a fit the node can sit
+		// under the editor toolbar, which then takes a pointer click (CI).
 		const manual = page.locator('.cn-flow-node', { hasText: 'When someone ru' })
-		await page
-			.getByRole('button', { name: 'Fit the whole flow in view' })
-			.click()
-		await manual.click()
-		await page.getByRole('menuitem', { name: 'Delete' }).click()
+		await manual.press('Delete')
 		await expect(manual).toHaveCount(0)
 
 		// Connect by keyboard: `c` on the source, `c` on the target.

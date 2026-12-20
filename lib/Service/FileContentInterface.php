@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Service;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\File\FileUpload;
 use OCP\Files\File;
+use OCP\Files\Node;
 
 /**
  * Saving an uploaded file to an object, streaming one, zipping an object's files and formatting file lists.

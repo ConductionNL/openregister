@@ -88,6 +88,20 @@ export function recordId(object) {
 }
 
 /**
+ * The records of a list answer that name a uuid: its `results`, or the answer
+ * itself when it is a list.
+ *
+ * @param {unknown} data The answer body.
+ * @return {Array<object>} The records.
+ */
+export function listedRecords(data) {
+	const results = Array.isArray(data?.results) ? data.results : data
+	return Array.isArray(results)
+		? results.filter((object) => recordId(object) !== '')
+		: []
+}
+
+/**
  * A page of records as tree nodes.
  *
  * The label is the view's label field, else the record's name. A record with

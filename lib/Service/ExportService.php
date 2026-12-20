@@ -55,6 +55,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\ExportTooLargeException;
 use OCA\OpenRegister\Exception\OfficeServerRequiredException;
 use OCA\OpenRegister\Service\Export\DocumentStyleReader;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
 use OCA\OpenRegister\Service\Export\ExportServiceAccess;
 use OCA\OpenRegister\Service\Export\ExportServiceOutput;
 use OCA\OpenRegister\Service\Export\ExportServiceReaders;
@@ -173,9 +174,9 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	/**
 	 * Property RBAC handler for property-level authorization checks
 	 *
-	 * @var PropertyRbacHandler
+	 * @var PropertyAccessInterface
 	 */
-	private readonly PropertyRbacHandler $propertyRbacHandler;
+	private readonly PropertyAccessInterface $propertyRbacHandler;
 
 
 	/**
@@ -337,7 +338,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 
 		ob_start();
 		$writer->save('php://output');
-		return ob_get_clean();
+		return (string) ob_get_clean();
 	}//end csvFor()
 
 	/**
@@ -384,7 +385,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 
 		ob_start();
 		$writer->save('php://output');
-		return ob_get_clean();
+		return (string) ob_get_clean();
 	}//end tsvFor()
 
 	/**
@@ -428,7 +429,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 
 		$rows = $this->documentRows(request: $request);
 
-		return json_encode($rows, (JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+		return json_encode($rows, (JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
 	}//end jsonFor()
 
 	/**
@@ -1163,7 +1164,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 
 		ob_start();
 		$writer->save('php://output');
-		return ob_get_clean();
+		return (string) ob_get_clean();
 	}//end templateCsvFor()
 
 	/**
@@ -1999,7 +2000,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 
 		if (self::exportsAsJson(value: $value) === true) {
 			// Arrays and objects without a string form become a JSON string.
-			return json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+			return json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
 		}
 
 		// Scalars, objects with __toString and any other type.

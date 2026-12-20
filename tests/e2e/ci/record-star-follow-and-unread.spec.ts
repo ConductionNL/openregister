@@ -12,6 +12,8 @@
  * each lens tab (`_watching`, `_unread`), and the record page is driven in
  * the browser as the reader.
  *
+ * @e2e object-read-state::an-opened-record-is-no-longer-unread
+ *
  * HERMETIC BY CONSTRUCTION. The spec makes its own group, two users,
  * register, schema and object, and afterAll removes them.
  */

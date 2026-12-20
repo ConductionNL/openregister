@@ -31,6 +31,7 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
+use OCA\OpenRegister\Service\File\FolderManagementHandlerServices;
 use OCA\OpenRegister\Service\File\ObjectFolderOptions;
 use OCA\OpenRegister\Tests\Unit\Support\FolderDenialAuditDispatcher;
 use OCP\Files\Config\IUserMountCache;
@@ -121,15 +122,17 @@ final class FolderManagementHandlerFolderLookupGoldenTest extends TestCase {
 		$handler = $this->getMockBuilder(FolderManagementHandler::class)
 			->setConstructorArgs(
 				[
-					$root,
-					$this->createMock(MagicMapper::class),
-					$this->createMock(RegisterMapper::class),
-					$this->createMock(IUserSession::class),
-					$this->createMock(IGroupManager::class),
-					$logger,
-					new FolderDenialAuditDispatcher($this->createMock(AuditTrailMapper::class), $logger),
-					$this->createMock(IUserMountCache::class),
-					$this->createMock(RegisterFolderRecordsInterface::class),
+					new FolderManagementHandlerServices(
+						$root,
+						$this->createMock(MagicMapper::class),
+						$this->createMock(RegisterMapper::class),
+						$this->createMock(IUserSession::class),
+						$this->createMock(IGroupManager::class),
+						$logger,
+						new FolderDenialAuditDispatcher($this->createMock(AuditTrailMapper::class), $logger),
+						$this->createMock(IUserMountCache::class),
+						$this->createMock(RegisterFolderRecordsInterface::class)
+					),
 				]
 			)
 			->onlyMethods($methods)

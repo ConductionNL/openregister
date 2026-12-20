@@ -25,14 +25,14 @@ namespace OCA\OpenRegister\Tests\Unit\Architecture;
 use OCA\OpenRegister\Kernel\Contracts\Core\ImageBurnerInterface;
 use OCA\OpenRegister\Files\FilesRegistrar;
 use OCA\OpenRegister\Service\File\ImageBurner;
-use OCA\OpenRegister\Service\File\ImageRedactionService;
+use OCA\OpenRegister\Service\File\ImageRedactionTools;
 use OCA\OpenRegister\Service\File\OfficeMediaBurner;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
- * The image redaction service and the office media burner (Files) name only the contract.
+ * The image redaction tools and the office media burner (Files) name only the contract.
  */
 final class ImageBurnerPortBindingTest extends TestCase {
 
@@ -72,7 +72,7 @@ final class ImageBurnerPortBindingTest extends TestCase {
 	 */
 	public static function callers(): array {
 		return [
-			'image redaction service' => [ImageRedactionService::class],
+			'image redaction tools' => [ImageRedactionTools::class],
 			'office media burner' => [OfficeMediaBurner::class],
 		];
 	}//end callers()

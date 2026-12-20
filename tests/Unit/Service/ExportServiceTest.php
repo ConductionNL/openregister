@@ -250,6 +250,9 @@ class ExportServiceTest extends TestCase {
 		$this->assertNotContains('restricted_field', $headerValues);
 	}
 
+	/**
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-admin-metadata-columns-in-export
+	 */
 	public function testExportToExcelAddsMetadataColumnsForAdmin(): void {
 		$schema = new Schema();
 		$schema->setSlug('test');
@@ -284,6 +287,9 @@ class ExportServiceTest extends TestCase {
 		$this->assertContains('@self.owner', $headerValues);
 	}
 
+	/**
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-admin-metadata-columns-in-export
+	 */
 	public function testExportToExcelNoMetadataForNonAdmin(): void {
 		$schema = new Schema();
 		$schema->setSlug('test');
@@ -1949,6 +1955,117 @@ class ExportServiceTest extends TestCase {
 			->willReturn([]);
 
 		$this->service->exportToExcel(request: new ObjectExportRequest(schema: $schema));
+	}
+
+	/**
+	 * The value in row 2 under a header, by header name.
+	 *
+	 * @param \PhpOffice\PhpSpreadsheet\Spreadsheet $spreadsheet The export.
+	 * @param string                                 $header      The header.
+	 *
+	 * @return mixed
+	 */
+	private function firstRowValue(\PhpOffice\PhpSpreadsheet\Spreadsheet $spreadsheet, string $header): mixed {
+		$column = array_search($header, $this->readHeaders($spreadsheet), true);
+		$this->assertNotFalse($column, 'no column '.$header);
+
+		return $spreadsheet->getActiveSheet()->getCell($column.'2')->getValue();
+	}
+
+	/**
+	 * A single uuid relation keeps the uuid in its column and the name in its companion.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-export-with-single-uuid-relation
+	 *
+	 * @return void
+	 */
+	public function testASingleUuidRelationExportsTheUuidAndItsName(): void {
+		$schema = new Schema();
+		$schema->setSlug('taken');
+		$schema->setProperties(['toegewezenAan' => ['type' => 'string', 'format' => 'uuid']]);
+		$uuid = '550e8400-e29b-41d4-a716-446655440000';
+
+		$this->propertyRbacHandler->method('canReadProperty')->willReturn(true);
+		$this->objectService->method('searchObjects')->willReturn([$this->createObjectEntity('t1', 'Taak', ['toegewezenAan' => $uuid])]);
+		$this->cacheHandler->method('getMultipleObjectNames')->willReturn([$uuid => 'Jan de Vries']);
+
+		$spreadsheet = $this->service->exportToExcel(request: new ObjectExportRequest(schema: $schema));
+
+		$this->assertSame($uuid, $this->firstRowValue($spreadsheet, 'toegewezenAan'));
+		$this->assertSame('Jan de Vries', $this->firstRowValue($spreadsheet, '_toegewezenAan'));
+	}
+
+	/**
+	 * A list of uuids exports as a JSON list, and its companion as the JSON list of their names.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-export-with-array-of-uuid-relations
+	 *
+	 * @return void
+	 */
+	public function testAListOfUuidsExportsTheListAndTheirNames(): void {
+		$schema = new Schema();
+		$schema->setSlug('projecten');
+		$schema->setProperties(['teamleden' => ['type' => 'array', 'items' => ['format' => 'uuid']]]);
+
+		$this->propertyRbacHandler->method('canReadProperty')->willReturn(true);
+		$this->objectService->method('searchObjects')->willReturn([$this->createObjectEntity('p1', 'Project', ['teamleden' => ['uuid-1', 'uuid-2', 'uuid-3']])]);
+		$this->cacheHandler->method('getMultipleObjectNames')->willReturn(['uuid-1' => 'Jan de Vries', 'uuid-2' => 'Piet Bakker', 'uuid-3' => 'Anna Smit']);
+
+		$spreadsheet = $this->service->exportToExcel(request: new ObjectExportRequest(schema: $schema));
+
+		$this->assertSame(['uuid-1', 'uuid-2', 'uuid-3'], json_decode((string)$this->firstRowValue($spreadsheet, 'teamleden'), true));
+		$this->assertSame(['Jan de Vries', 'Piet Bakker', 'Anna Smit'], json_decode((string)$this->firstRowValue($spreadsheet, '_teamleden'), true));
+	}
+
+	/**
+	 * A relation property the user may not read loses its column and its companion.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-property-level-rbac-on-export-columns
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableRelationLosesItsColumnAndItsCompanion(): void {
+		$schema = new Schema();
+		$schema->setSlug('personen');
+		$schema->setProperties(['naam' => ['type' => 'string'], 'bsn' => ['type' => 'string', 'format' => 'uuid']]);
+
+		$this->propertyRbacHandler->method('canReadProperty')->willReturnCallback(static fn (SchemaProperty $read, PropertyAccessRequest $request): bool => $read->name !== 'bsn');
+		$this->objectService->method('searchObjects')->willReturn([]);
+
+		$headers = array_values($this->readHeaders($this->service->exportToExcel(request: new ObjectExportRequest(schema: $schema))));
+
+		$this->assertContains('naam', $headers);
+		$this->assertNotContains('bsn', $headers);
+		$this->assertNotContains('_bsn', $headers);
+	}
+
+	/**
+	 * Every filtered object is one element of a JSON array, in its API shape, with Unicode kept as written.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#scenario-export-to-json
+	 *
+	 * @return void
+	 */
+	public function testAJsonExportIsOneArrayOfTheObjectsWithUnicodeKept(): void {
+		$schema = new Schema();
+		$schema->setSlug('meldingen');
+		$schema->setProperties(['titel' => ['type' => 'string']]);
+		$objects = [];
+		for ($i = 1; $i <= 45; $i++) {
+			$objects[] = $this->createObjectEntity('uuid-'.$i, 'Melding '.$i, ['titel' => 'Café Zuiderstraße '.$i]);
+		}
+
+		$this->propertyRbacHandler->method('canReadProperty')->willReturn(true);
+		$this->objectService->method('searchObjects')->willReturn($objects);
+
+		$json = $this->service->exportToJson(request: new ObjectExportRequest(schema: $schema));
+		$rows = json_decode($json, true);
+
+		$this->assertIsList($rows);
+		$this->assertCount(45, $rows);
+		$this->assertSame('Café Zuiderstraße 7', $rows[6]['titel']);
+		$this->assertSame('uuid-7', $rows[6]['@self']['id']);
+		$this->assertStringContainsString('Café Zuiderstraße', $json, 'Unicode is written as is, not escaped');
 	}
 
 }

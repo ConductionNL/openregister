@@ -43,6 +43,7 @@ express a required-field precondition natively, as declarative config.
 #### Scenario: Finalise denial is blocked without a regulator reference
 - **WHEN** a handler attempts `finaliseDenial` on a case whose `regulatorReference` is empty
 - **THEN** the transition MUST be refused and the case MUST NOT enter the finalised-denial outcome
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Gdpr\Lifecycle\DenialFinaliseGuardTest::testFinaliseBlockedWithoutRegulatorReference
 
 #### Scenario: Finalise denial succeeds once the reference is recorded
 - **WHEN** a handler records a `regulatorReference` and then attempts `finaliseDenial`

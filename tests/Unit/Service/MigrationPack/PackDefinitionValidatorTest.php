@@ -138,12 +138,18 @@ class PackDefinitionValidatorTest extends TestCase {
 		$this->assertContains('Mapping row 1: source is required and must be a non-empty string', $errors);
 	}
 
+	/**
+	 * @spec openspec/specs/migration-mapping-packs/spec.md#scenario-field-mapping-without-a-target-is-rejected
+	 */
 	public function testFieldMappingWithoutTargetIsRejected(): void {
 		$errors = $this->validator->validate($this->validPack(['fieldMappings' => [['source' => 'Name']]]));
 		$this->assertNotEmpty($errors);
 		$this->assertContains('Mapping row 1: target is required and must be a non-empty string', $errors);
 	}
 
+	/**
+	 * @spec openspec/specs/migration-mapping-packs/spec.md#scenario-unknown-transform-type-is-rejected
+	 */
 	public function testUnknownTransformTypeIsRejected(): void {
 		$errors = $this->validator->validate(
 			$this->validPack(

@@ -1250,7 +1250,7 @@ class SchemaService implements SchemaExplorationInterface {
 	 */
 	private function isNewSchemaProperty(int|string $propertyName, array $existPropNames): bool {
 		return in_array($propertyName, $existPropNames) === false
-			&& $this->isInternalProperty(propertyName: $propertyName) === false;
+			&& $this->isInternalProperty(propertyName: (string) $propertyName) === false;
 	}//end isNewSchemaProperty()
 
 	/**

@@ -100,6 +100,9 @@ class AggregationRunnerNativeBucketTest extends TestCase {
 
 	}//end setUp()
 
+	/**
+	 * @spec openspec/specs/aggregation-api/spec.md#scenario-mysql-path-annotates-backend-mysql-and-emits-date-format
+	 */
 	public function testMysqlPlatformEmitsDateFormatWithBackticks(): void {
 		$this->wirePlatform(platform: $this->createMock(MySQLPlatform::class));
 		$captured = $this->captureSql();
@@ -171,6 +174,9 @@ class AggregationRunnerNativeBucketTest extends TestCase {
 
 	}//end testMysqlMinuteBucketUsesPercentI()
 
+	/**
+	 * @spec openspec/specs/aggregation-api/spec.md#scenario-sqlite-path-annotates-backend-sqlite-and-emits-strftime
+	 */
 	public function testSqlitePlatformEmitsStrftimeWithDoubleQuotes(): void {
 		$this->wirePlatform(platform: $this->createMock(SqlitePlatform::class));
 		$captured = $this->captureSql();
@@ -214,6 +220,9 @@ class AggregationRunnerNativeBucketTest extends TestCase {
 
 	}//end testSqliteMinuteBucketUsesPercentM()
 
+	/**
+	 * @spec openspec/specs/aggregation-api/spec.md#scenario-postgres-path-annotates-backend-postgres
+	 */
 	public function testPostgresPlatformStillEmitsDateTrunc(): void {
 		// Regression: the Postgres path emitted by #1611 stays unchanged.
 		$this->wirePlatform(platform: $this->createMock(PostgreSQLPlatform::class));
@@ -231,6 +240,9 @@ class AggregationRunnerNativeBucketTest extends TestCase {
 
 	}//end testPostgresPlatformStillEmitsDateTrunc()
 
+	/**
+	 * @spec openspec/specs/aggregation-api/spec.md#scenario-unrecognised-engine-falls-back-to-php
+	 */
 	public function testUnknownPlatformFallsBackToPhp(): void {
 		$this->wirePlatform(platform: $this->createMock(AbstractPlatform::class));
 		// Db prepare MUST NOT be called — the runner detects the unknown

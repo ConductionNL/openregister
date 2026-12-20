@@ -319,6 +319,6 @@ class RequestMetricsMiddleware extends Middleware {
 
 		$now = (float) $this->time->now()->format('U.u');
 
-		return max(0, (int) round(($now - (float) $start) * 1000));
+		return max(0, (int) round(($now - (float) $start) * 1000.0));
 	}//end elapsedMs()
 }//end class

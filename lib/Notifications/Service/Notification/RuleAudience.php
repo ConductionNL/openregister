@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Notifications\Service\Notification;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCP\IConfig;
+use OCP\IUserSession;
 
 /**
  * What the dispatcher reads to decide whom a rule reaches: the object's schema
@@ -44,6 +45,7 @@ final readonly class RuleAudience {
 	 * @param ?IConfig                      $config User config for the recipient's language.
 	 * @param ?NoteTriggerContext           $notes The note's author and excerpt, and the author exclusion, of a `noteAdded` firing.
 	 * @param ?ReadableRecipients           $readable The read check a `noteAdded` firing's recipients pass.
+	 * @param ?IUserSession                 $userSession The session of the user who caused the event, for `excludeActor` entries.
 	 */
 	public function __construct(
 		public SchemaMapperInterface $schemaMapper,
@@ -52,6 +54,7 @@ final readonly class RuleAudience {
 		public ?IConfig $config = null,
 		public ?NoteTriggerContext $notes = null,
 		public ?ReadableRecipients $readable = null,
+		public ?IUserSession $userSession = null,
 	) {
 	}//end __construct()
 }//end class

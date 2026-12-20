@@ -178,6 +178,25 @@ final class AuditorGroupAccessTest extends TestCase {
 		);
 	}//end searchController()
 
+	/**
+	 * A member of the auditor group reads the instance-wide trail; someone outside it gets 403.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#an-auditor-reads-the-instance-wide-audit-trail
+	 */
+	public function testAnAuditorReadsTheInstanceWideAuditTrail(): void {
+		self::assertSame(200, $this->auditController(uid: 'ann', stored: 'auditors')->index()->getStatus());
+		self::assertSame(403, $this->auditController(uid: 'bob', stored: 'auditors')->index()->getStatus());
+	}//end testAnAuditorReadsTheInstanceWideAuditTrail()
+
+	/**
+	 * An auditor reads the processing register.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#an-auditor-reads-the-instance-wide-audit-trail
+	 */
 	public function testAnAuditorReadsTheProcessingRegister(): void {
 		$this->audit->expects($this->once())->method('getProcessingActivities')->willReturn([]);
 
@@ -192,6 +211,13 @@ final class AuditorGroupAccessTest extends TestCase {
 		self::assertSame(200, $response->getStatus());
 	}//end testAnAuditorSearchesTheTrailForASubject()
 
+	/**
+	 * An auditor reads the search trail statistics.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#an-auditor-reads-the-instance-wide-audit-trail
+	 */
 	public function testAnAuditorReadsTheSearchTrailStatistics(): void {
 		$response = $this->searchController(uid: 'ann', stored: 'auditors')->statistics();
 
@@ -199,10 +225,24 @@ final class AuditorGroupAccessTest extends TestCase {
 		self::assertSame(3, $response->getData()['total_searches']);
 	}//end testAnAuditorReadsTheSearchTrailStatistics()
 
+	/**
+	 * An auditor who is not an administrator cannot export the audit trail.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#an-auditor-cannot-export-or-delete
+	 */
 	public function testAnAuditorCannotExportTheAuditTrail(): void {
 		self::assertSame(403, $this->auditController(uid: 'ann', stored: 'auditors')->export()->getStatus());
 	}//end testAnAuditorCannotExportTheAuditTrail()
 
+	/**
+	 * An auditor who is not an administrator cannot clear the search trail.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#an-auditor-cannot-export-or-delete
+	 */
 	public function testAnAuditorCannotClearTheSearchTrail(): void {
 		$this->searchMapper->expects($this->never())->method('clearAllLogs');
 
@@ -216,10 +256,18 @@ final class AuditorGroupAccessTest extends TestCase {
 		self::assertSame(403, $this->searchController(uid: 'bob', stored: 'auditors')->statistics()->getStatus());
 	}//end testSomeoneOutsideTheGroupIsRefused()
 
+	/**
+	 * Without a stored auditor group a non-admin is refused and an administrator reads.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#without-an-auditor-group-only-administrators-read
+	 */
 	public function testWithoutAnAuditorGroupOnlyAdministratorsRead(): void {
 		$this->audit->expects($this->once())->method('getProcessingActivities')->willReturn([]);
 
 		self::assertSame(403, $this->auditController(uid: 'ann', stored: '')->processingActivities()->getStatus());
+		self::assertSame(403, $this->auditController(uid: 'ann', stored: '')->index()->getStatus());
 		self::assertSame(200, $this->auditController(uid: 'admin', stored: '')->processingActivities()->getStatus());
 	}//end testWithoutAnAuditorGroupOnlyAdministratorsRead()
 }//end class

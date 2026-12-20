@@ -1292,18 +1292,11 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 * }>
 	 */
 	private function textToChunks(array $payload, array $options = []): array {
-		$chunkSize = (int)($options['chunk_size'] ?? self::DEFAULT_CHUNK_SIZE);
-		$chunkOverlap = (int)($options['chunk_overlap'] ?? self::DEFAULT_CHUNK_OVERLAP);
-		$strategy = (string)($options['strategy'] ?? self::RECURSIVE_CHARACTER);
-
-		// Generate the low-level chunks.
-		$rawChunks = $this->chunkDocument(
-			text: $payload['text'],
-			options: ['chunk_size' => $chunkSize, 'chunk_overlap' => $chunkOverlap, 'strategy' => $strategy]
-		);
+		$chunkOptions = $this->chunkingOptions(options: $options);
+		$rawChunks = $this->chunkDocument(text: $payload['text'], options: $chunkOptions);
 
 		$mappedChunks = [];
-		$recordPayload = array_merge($payload, ['overlap_size' => $chunkOverlap]);
+		$recordPayload = array_merge($payload, ['overlap_size' => $chunkOptions['chunk_overlap']]);
 
 		foreach (array_values($rawChunks) as $index => $chunk) {
 			$mappedChunks[] = ['chunk_index' => $index] + $this->chunkRecord(chunk: $chunk, payload: $recordPayload);
@@ -1311,6 +1304,21 @@ class TextExtractionService implements TextExtractionServiceInterface {
 
 		return $mappedChunks;
 	}//end textToChunks()
+
+	/**
+	 * The chunking options with their defaults filled in.
+	 *
+	 * @param array<string, mixed> $options The caller's chunking options.
+	 *
+	 * @return array{chunk_size: int, chunk_overlap: int, strategy: string} The options chunkDocument() reads.
+	 */
+	private function chunkingOptions(array $options): array {
+		return [
+			'chunk_size' => (int)($options['chunk_size'] ?? self::DEFAULT_CHUNK_SIZE),
+			'chunk_overlap' => (int)($options['chunk_overlap'] ?? self::DEFAULT_CHUNK_OVERLAP),
+			'strategy' => (string)($options['strategy'] ?? self::RECURSIVE_CHARACTER),
+		];
+	}//end chunkingOptions()
 
 	/**
 	 * Translate one chunk's metadata to a persistence-friendly structure (without its index).
@@ -2510,7 +2518,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 * @return void
 	 */
 	private function logChunked(array $chunks, float $startTime): void {
-		$chunkingTime = round((microtime(true) - $startTime) * 1000, 2);
+		$chunkingTime = round((microtime(true) - $startTime) * 1000.0, 2);
 
 		$this->analysis->logger->debug(
 			message: '[TextExtractionService] Document chunked successfully',
@@ -2631,7 +2639,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 
 		$chunk = substr($text, 0, $chunkSize);
 		$lastSpace = strrpos($chunk, ' ');
-		if ($lastSpace !== false && $lastSpace > $chunkSize * 0.8) {
+		if ($lastSpace !== false && (float)$lastSpace > (float)$chunkSize * 0.8) {
 			return substr($chunk, 0, $lastSpace);
 		}
 
