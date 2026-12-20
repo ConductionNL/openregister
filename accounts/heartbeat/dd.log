@@ -374,3 +374,4 @@
 2026-12-20T09:53:18Z dd-2 end app-filinq green:yes scenarios:covered 234->219 uncovered (+2 via #2974) perf:0 sig:0
 - 2026-12-20T09:53:18Z dd-2 run-end 32m reason:other: push budget on filinq#2968 used (3 pushes) and the uncovered filinq scenarios left need code first (blockingConsents, register-i18n, XMP, certificate grounds) or the calendar leaf / anonymisation backend; perf-nextcloud-vue parked waiting on the fleet decision lanes:perf-nextcloud-vue,app-filinq
 2026-12-20T09:55:52Z dd-7 start
+2026-12-20T10:02:53Z dd-8 start
