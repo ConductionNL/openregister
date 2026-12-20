@@ -9,7 +9,7 @@ A property declared `writeOnly` is never returned on any read, administrators in
 - Every administrator audit read path removes writeOnly values (top-level and declared nested paths, and their `@self.relations` mirror keys), through the masker every such path already uses (`ExplicitRevealTrailMasker`).
 - A new audit entry no longer stores a writeOnly value: a changed top-level writeOnly property keeps its key with the marker `[writeOnly changed]` on both sides, and the declared nested paths that changed are listed under `@writeOnlyChanged`.
 - One class, `WriteOnlyChangeSets`, strips change sets for the reader paths and the write path; `HistoryEntryRedactor` uses it too.
-- A repair step redacts the writeOnly values already stored in existing entries (task 3).
+- A post-migration repair step redacts the writeOnly values already stored in existing entries, recording the act and re-sealing the chain per object, once per schema writeOnly declaration.
 
 ## Impact
 

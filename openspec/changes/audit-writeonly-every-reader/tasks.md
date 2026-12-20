@@ -6,5 +6,5 @@
 - [x] 2.2 PHPUnit: AuditTrailWriteOnlyForEveryReaderTest (reader paths and the stored form).
 - [x] 3.1 `StoredWriteOnlyRedaction::redactObject()`: one object's stored rows brought to the stored form (`WriteOnlyChangeSets::record()`, idempotent, key order kept), the act recorded as `audit.writeonly_redaction` with the chain verdict before, the chain re-sealed from the first rewritten row (the archival anonymisation's pattern).
 - [x] 3.2 PHPUnit: StoredWriteOnlyRedactionTest (rewrite + act + reseal, already-redacted rows untouched, schema without writeOnly not read).
-- [ ] 3.3 Repair step or occ command that walks the schemas declaring writeOnly and, batched by id, the objects with audit rows, calling `redactObject()`; registered in appinfo/info.xml (or as an occ command), with a PHPUnit test.
+- [x] 3.3 Repair step `RedactStoredWriteOnlyAuditValues` (post-migration): every schema declaring writeOnly, its audited objects in batches of 500 (keyset on object_uuid), `redactObject()` each; done once per schema writeOnly declaration (app config `audit_writeonly_redacted`, fingerprint). PHPUnit: RedactStoredWriteOnlyAuditValuesTest.
 - [ ] 4.1 Consuming apps' e2e for a writeOnly value in an administrator's history, green against this change.

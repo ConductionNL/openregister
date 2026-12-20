@@ -76,7 +76,7 @@ final class StoredWriteOnlyRedaction {
 	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
 	public function redactObject(Schema $schema, string $objectUuid, ?int $objectId = null): array {
-		if (WriteOnlyChangeSets::declares(schema: $schema) === false) {
+		if ($schema->hasWriteOnlyProperties() === false && $schema->getWriteOnlyPaths() === []) {
 			return [];
 		}
 
