@@ -122,6 +122,7 @@ nothing to the caller.
 - **THEN** the response is HTTP 400 with a structured body identifying `bsn`
   as not filterable because it is encrypted — never HTTP 200 with an empty
   result set
+- @e2e exclude {an API refusal with no screen of its own; asserted by phpunit:Db\MagicSearchHandlerEncryptedFilterTest::testFilteringOnEncryptedPropertyThrows (a filter on an encrypted bsn throws and adds no clause, never an empty result) and phpunit:Middleware\EncryptedFieldFilterMiddlewareTest::testARefusedFilterIsABadRequest (400 naming bsn as encrypted-field-not-filterable)}
 
 #### Scenario: Sorting on an encrypted property is rejected
 - **WHEN** a caller issues a list/search request ordered on property `bsn`,
@@ -209,11 +210,13 @@ field encryption, key rotation only.
 - **GIVEN** objects whose `bsn` is a v1 envelope under the instance secret
 - **WHEN** an operator runs `occ openregister:encryption:rotate-key --new-key`
 - **THEN** every `bsn` value is a v2 envelope naming the new key and decrypts to the same plaintext
+- @e2e exclude {an occ command with no screen of its own; asserted by phpunit:Command\RotateFieldEncryptionKeyCommandTest::testANewKeyReWrapsEveryValue (--new-key re-wraps every bsn under the new active key id and each decrypts to its plaintext)}
 
 #### Scenario: A value not yet re-wrapped still opens
 - **GIVEN** a rotated key ring and a value still under the previous key
 - **WHEN** an authorised reader reads it
 - **THEN** it decrypts with the key its envelope names
+- @e2e exclude {a read path with no screen of its own; asserted by phpunit:Service\FieldEncryptionKeyRotationTest::testAValueUnderThePreviousKeyStillOpensAndRewraps (a value under the previous key decrypts with the key its envelope names)}
 
 #### Scenario: Running the rotation again changes nothing
 - **WHEN** the rotation runs again without `--new-key` after a complete run

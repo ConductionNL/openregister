@@ -47,6 +47,7 @@ be refused at save time.
 - **GIVEN** an item matching no rule and no default is set
 - **WHEN** it is routed
 - **THEN** it is not emitted
+- @e2e exclude {a flow node with no screen of its own; asserted by phpunit:Service\Flow\Nodes\RouterNodeTest::testAnItemMatchingNothingWithNoFallbackIsDropped (an item matching no rule with no default is not emitted)}
 
 live-verified on 8080 (real dispatcher split 3 items 1/2 across two branches);
 the builder affordance for router outputs is a separate change

@@ -43,6 +43,7 @@ A PDF is laid out by the office server from one document holding every row, unli
 - **WHEN** the user requests `format=pdf` via `GET /api/objects/{register}/{schema}/export`
 - **THEN** the controller returns HTTP 400 with a JSON body containing `error`, the actual row count (6000), and the configured limit (5000)
 - **AND** no document is built or converted (the guard runs immediately after the object fetch)
+- @e2e exclude {an API refusal with no screen of its own; asserted by phpunit:Service\ExportServicePdfTest::testExportToPdfShortCircuitsBeforeRenderingWhenOverCap (over the cap throws with row count and limit before any document is built) and phpunit:Controller\ObjectExportControllerTest::testExportPdfTooLargeReturns400 (400 with error, rowCount 6000 and maxRows 5000)}
 
 #### Scenario: Row cap applies to combined multi-schema register export
 - **GIVEN** a register-level PDF export (no schema specified) whose schemas' object counts sum to more than 5,000
