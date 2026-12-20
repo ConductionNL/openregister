@@ -3450,6 +3450,8 @@ Service/Rbac/InheritedGrantLister.php,76,Service,Access,Access/Service/Rbac/Inhe
 Service/Rbac/MatrixRowWhere.php,70,Service,Access,Access/Service/Rbac/MatrixRowWhere.php,0,,Core
 Service/Rbac/MatrixRowsFromApps.php,109,Service,Access,Access/Service/Rbac/MatrixRowsFromApps.php,0,,Core
 Service/Rbac/MemberOfResolver.php,185,Service,Access,Access/Service/Rbac/MemberOfResolver.php,1,,Core
+Service/Rbac/MemberOfRowFilter.php,161,Service,Access,Access/Service/Rbac/MemberOfRowFilter.php,0,,Core
+Service/Rbac/MemberOfRowReader.php,114,Service,Access,Access/Service/Rbac/MemberOfRowReader.php,0,,Core
 Service/Rbac/MetadataConditionFindings.php,115,Service,Service,Service/Rbac/MetadataConditionFindings.php,0,,Core
 Service/Rbac/ObjectAccessHistory.php,89,Service,Access,Access/Service/Rbac/ObjectAccessHistory.php,0,,Core
 Service/Rbac/ObjectAccessReport.php,82,Service,Access,Access/Service/Rbac/ObjectAccessReport.php,0,,Core

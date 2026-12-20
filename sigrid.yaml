@@ -1637,6 +1637,8 @@ components:
       - ".*/lib/Service/Rbac/McpScope[.]php"
       - ".*/lib/Service/Rbac/MemberOfLookup[.]php"
       - ".*/lib/Service/Rbac/MemberOfResolver[.]php"
+      - ".*/lib/Service/Rbac/MemberOfRowFilter[.]php"
+      - ".*/lib/Service/Rbac/MemberOfRowReader[.]php"
       - ".*/lib/Service/Rbac/MetadataConditionFindings[.]php"
       - ".*/lib/Service/Rbac/MetadataConditionFindingsInterface[.]php"
       - ".*/lib/Service/Rbac/MountRefresh[.]php"

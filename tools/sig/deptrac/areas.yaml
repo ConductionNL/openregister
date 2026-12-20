@@ -3242,6 +3242,10 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rbac/MemberOfResolver[.]php$'
         - type: directory
+          value: 'lib/Service/Rbac/MemberOfRowFilter[.]php$'
+        - type: directory
+          value: 'lib/Service/Rbac/MemberOfRowReader[.]php$'
+        - type: directory
           value: 'lib/Service/Rbac/MetadataConditionFindings[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/MetadataConditionFindingsInterface[.]php$'
