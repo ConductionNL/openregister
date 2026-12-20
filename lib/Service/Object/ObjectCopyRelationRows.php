@@ -50,6 +50,17 @@ final class ObjectCopyRelationRows {
 	];
 
 	/**
+	 * Why a row of each of these origins is not copied.
+	 *
+	 * @var array<string, string>
+	 */
+	private const ORIGIN_REFUSALS = [
+		ObjectRelation::ORIGIN_SPLIT  => 'It records where the source came from, which is not true of the copy.',
+		ObjectRelation::ORIGIN_DERIVE => 'It records where the source came from, which is not true of the copy.',
+		ObjectRelation::ORIGIN_PROSE  => 'It belongs to a text on the source.',
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ObjectRelationMapperInterface $relations The relation rows.
@@ -97,13 +108,9 @@ final class ObjectCopyRelationRows {
 	 * @return string|null
 	 */
 	private function rowRefusal(ObjectRelation $row, ObjectOperationsInterface $objects): ?string {
-		$origin = $row->getOrigin();
-		if ($origin === ObjectRelation::ORIGIN_SPLIT || $origin === ObjectRelation::ORIGIN_DERIVE) {
-			return 'It records where the source came from, which is not true of the copy.';
-		}
-
-		if ($origin === ObjectRelation::ORIGIN_PROSE) {
-			return 'It belongs to a text on the source.';
+		$refusal = (self::ORIGIN_REFUSALS[(string) $row->getOrigin()] ?? null);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		if ($row->getKind() !== ObjectRelation::KIND_OBJECT || $this->mayReadTarget(row: $row, objects: $objects) === true) {
