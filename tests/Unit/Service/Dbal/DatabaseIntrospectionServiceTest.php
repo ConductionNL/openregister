@@ -194,7 +194,9 @@ class DatabaseIntrospectionServiceTest extends TestCase {
 		$this->assertNotNull($applicants);
 		$this->assertSame(['full_name', 'email'], $applicants['required']);
 		$this->assertSame(255, $applicants['properties']['email']['maxLength']);
+		$this->assertSame('string', $applicants['properties']['email']['type']);
 		$this->assertArrayHasKey('kvk_number', $applicants['properties']);
+		$this->assertNotContains('kvk_number', $applicants['required']);
 
 		$annotation = $applicants['configuration']['x-openregister-object-source'];
 		$this->assertSame('dbal-source', $annotation['provider']);

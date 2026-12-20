@@ -975,6 +975,7 @@ its meaning.
 - **GIVEN** an ARInvoice schema whose object property `dunning` holds `currentStage`, two invoices at stage 1 and 2, and one without a stage
 - **WHEN** a client lists `ARInvoice?dunning.currentStage[isnull]=false`
 - **THEN** the two invoices with a stage are returned, and the total is 2
+- @e2e exclude covered by tests/Unit/Db/MagicSearchHandlerNestedPathFilterTest.php::testOperatorsApplyInsideThePath (phpunit; dunning.currentStage[isnull]=false becomes IS NOT NULL at that path)
 
 #### Scenario: the same filter from PHP
 
@@ -1044,12 +1045,14 @@ write. `@self.lastUserActivity` SHALL be filterable with the same operators as
 - **GIVEN** the same case
 - **WHEN** a signed-in user saves it through the API
 - **THEN** its `@self.lastUserActivity` is the time of that save
+- @e2e exclude covered by tests/Unit/Service/Object/UserActivityStamperTest.php::testASignedInUsersWebRequestIsAUserWrite and tests/Unit/Service/Object/UserActivityStamperTest.php::testStampSetsNowOnAUserWrite (phpunit; a signed-in user's API save is a user write and stamps lastUserActivity with now) and tests/Unit/Service/Object/UserActivityStamperTest.php::testTheObjectSerialisesItUnderSelf (phpunit)
 
 #### Scenario: stalled cases are found by filter
 
 - **GIVEN** cases last written by a person before and after 1 October
 - **WHEN** a caller searches with `@self[lastUserActivity][lt]=2026-10-01T00:00:00`
 - **THEN** only the cases a person last wrote before 1 October are returned
+- @e2e exclude covered by tests/Unit/Db/LastUserActivityMetadataTest.php::testItFiltersOnTheQueryBuilderPath and tests/Unit/Db/LastUserActivityMetadataTest.php::testItFiltersOnTheUnionPath (phpunit; @self[lastUserActivity][lt] becomes _last_user_activity < the date on both search paths)
 
 ### Requirement: A filter can match one element of an array property
 
@@ -1070,6 +1073,7 @@ encrypted property SHALL refuse; a query across several schemas SHALL refuse `_e
 - **GIVEN** a case answers pd-7 with "80" and pd-8 with "120"
 - **WHEN** the list asks `_element[properties][propertyDefinition]=pd-7&_element[properties][value][gte]=100`
 - **THEN** the case is not listed
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/ArrayElementFilterTest.php::testPostgresMatchesOneElementOnEveryField (phpunit; one EXISTS over the array elements with every field of the block ANDed, so the fields must hold on the same element)
 
 ### Requirement: The search index status reads index names in bulk
 
@@ -1396,6 +1400,7 @@ computed on the same condition.
 - **GIVEN** items whose `settings` is an array, one with `["Aldoria"]`, one with `[]` and one with `["Norheim"]`
 - **WHEN** the list is filtered with `settings_inOrEmpty[]=<Aldoria uuid>`
 - **THEN** the first two items are returned
+- @e2e exclude covered by tests/Unit/Db/MagicSearchHandlerInOrEmptyTest.php::testAnArrayColumnUsesItsOwnAnyOfMatchInsideTheGroup (phpunit; an array column matches the value through its any-of match, OR null / '' / '[]')
 
 ### Requirement: A @self filter can name a field inside the archival metadata
 A `@self` filter key MUST be able to name a field inside the `retention` or `tmlo` metadata block with a dotted key (`retention.archiefactiedatum`). It MUST take the operator vocabulary of a filter inside an object property and MUST be applied identically on the QueryBuilder path and the raw UNION path. A dotted key into any other metadata column MUST still be refused as an unknown metadata field. (REQ-SFR-001)
@@ -1404,11 +1409,13 @@ A `@self` filter key MUST be able to name a field inside the `retention` or `tml
 - **GIVEN** objects whose `retention.archiefactiedatum` is 2026-03-31 and 2027-03-31
 - **WHEN** the caller filters with `@self[retention.archiefactiedatum][lt]=2026-11-24`
 - **THEN** only the object dated 2026-03-31 MUST be returned
+- @e2e exclude covered by tests/Unit/Db/MagicSearchHandlerMetadataJsonPathTest.php::testAnLtOnTheArchiveActionDateComparesTheTextAtThePathOnPostgres and tests/Unit/Db/MagicSearchHandlerMetadataJsonPathTest.php::testTheUnionPathWritesTheSameCondition (phpunit; @self[retention.archiefactiedatum][lt] compares the date at that path)
 
 #### Scenario: Retention not resolved
 - **GIVEN** an object whose `retention` holds no `archiefnominatie`
 - **WHEN** the caller filters with `@self[retention.archiefnominatie][isnull]=true`
 - **THEN** that object MUST be returned
+- @e2e exclude covered by tests/Unit/Db/MagicSearchHandlerMetadataJsonPathTest.php::testIsNullAsksForAnUnresolvedValue (phpunit; @self[retention.archiefnominatie][isnull]=true becomes IS NULL at that path)
 
 #### Scenario: A path into an access column is refused
 - **WHEN** the caller filters with `@self[authorization.read]=x`
@@ -1581,6 +1588,7 @@ dictionary SHALL take effect on the next query, with no index rebuild.
 - **GIVEN** a synonym group holding `omgevingsvergunning` and `bouwvergunning` for Dutch
 - **WHEN** a citizen searches for `bouwvergunning`
 - **THEN** records holding `omgevingsvergunning` are returned
+- @e2e exclude covered by tests/Unit/Service/Search/SearchDictionaryTest.php::testATaughtWordIsSearchedAlongsideItsGroup (phpunit; omgevingsvergunning is searched as (omgevingsvergunning OR bouwvergunning OR bouwaanvraag)) and tests/Unit/Service/Object/QueryHandlerContentSearchTest.php::testTheDictionaryExpansionReachesTheChunkArm (phpunit; the expanded term is what the search runs)
 
 #### Scenario: an edit takes effect at once
 
@@ -1608,6 +1616,7 @@ SHALL be used unchanged.
 - **GIVEN** an expanded query
 - **WHEN** the response is read
 - **THEN** it names the terms the query was expanded to
+- @e2e exclude covered by tests/Unit/Service/Object/SearchResponseReportsTest.php::testSearchReportsOnlyWhatShapedTheSearch (phpunit; an expanded search reports its dictionary expansion under @self) and tests/Unit/Service/Search/SearchDictionaryTest.php::testTheReportNamesTheOriginalAndWhatWasAdded (phpunit; original, searched, added, removedStopwords)
 
 #### Scenario: a large group is capped and says so
 

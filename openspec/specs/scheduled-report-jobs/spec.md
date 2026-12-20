@@ -275,6 +275,7 @@ A scheduled report SHALL carry a `kind`, `export` by default, which keeps today'
 - **GIVEN** a signed-in caseworker who is not an administrator
 - **WHEN** they call `POST /api/scheduled-reports` with `kind` `connection-health`
 - **THEN** the response is 403 and no report is created
+- @e2e exclude {a controller refusal with no screen of its own; asserted by phpunit:Notifications\Controller\ScheduledReportsControllerRefusalsTest::testANonAdministratorMayNotCreateAConnectionReport (403 with the forbidden message, the service create is never called)}
 
 #### Scenario: no integriq, no false all clear
 

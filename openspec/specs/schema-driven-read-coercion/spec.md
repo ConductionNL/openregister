@@ -106,6 +106,7 @@ The restore SHALL apply only to keys the caller did NOT supply, and only to decl
 
 - **WHEN** a property declares `{ "type": ["string", "array"] }` and holds an array
 - **THEN** the value is left as an array, because the array form is valid there
+- @e2e exclude {a value rule with no screen of its own; asserted by phpunit:Service\Object\SchemaTypeConverterTest::testAUnionThatAdmitsArrayIsLeftAlone (a property typed [string, array] holding an array keeps it as an array)}
 
 ### Requirement: `boolean` properties always return PHP `bool`
 

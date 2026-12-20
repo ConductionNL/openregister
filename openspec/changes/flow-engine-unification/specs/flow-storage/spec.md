@@ -42,6 +42,7 @@ trigger or schedule, and SHALL NOT be defaulted to an empty, system or admin own
 #### Scenario: An ownerless flow is refused at dispatch
 - **WHEN** a trigger matches a flow whose `owner` is null
 - **THEN** no run is queued, and the refusal is recorded with the reason.
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowLocatorTriggerCutoverTest.php::testAnOwnerlessFlowFromTheIndexIsRefusedNotDispatched (phpunit; a subscribed flow without owner is not returned for dispatch and a warning records why) and tests/Unit/Db/FlowTest.php::testAnOwnerlessFlowCannotDispatch (phpunit)
 
 ### Requirement: Bounded execution
 

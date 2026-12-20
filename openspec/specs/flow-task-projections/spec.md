@@ -400,6 +400,7 @@ with the acting identity and the reason, exactly as a refused API call is.
 - **AND** that user MUST receive a notification naming the task and the
   reason
 - @e2e an unauthorized calendar completion is reverted and reported
+- @e2e exclude covered by tests/Unit/Service/Task/TaskVtodoWriteBackGateTest.php::testAStrangersTickIsRefusedRevertedAndTheStrangerTold (phpunit; the lifecycle denies the completion, the VTODO is reverted to the engine's state and the stranger gets a notice naming why)
 
 #### Scenario: A refused write-back is auditable
 

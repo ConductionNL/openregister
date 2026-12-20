@@ -154,6 +154,7 @@ degrading to an explained empty result when the source is unavailable.
 - **GIVEN** the same schema and no configured source
 - **WHEN** the object is requested
 - **THEN** the response is an explained unavailable result, not a 500
+- @e2e exclude {an answer shape with no screen of its own; asserted by phpunit:Service\Integration\ExternalRegisterLookupTest::testAStateThatChangesWhenSomebodyActsIsNotCached (bag-adres with no configured source answers state not-configured, uncached) and phpunit:Controller\ExternalRegisterControllerTest::testAnAnswerIsA200CachedForItsState (every lookup state is answered 200 with its explanation, never a 500)}
 
 ### Requirement: An external register record renders on another object
 

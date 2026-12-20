@@ -266,6 +266,7 @@ The system MUST enforce organisation-level data isolation so that users only see
 - **WHEN** they query any register
 - **THEN** multi-tenancy filtering MUST be bypassed
 - **AND** objects from all organisations MUST be visible
+- @e2e exclude {an HTTP contract with no screen of its own; asserted by newman:openregister-tenant-isolation 'the administrator sees both (adminOverride)' (the admin's list holds anna's and bram's objects from two organisations, where 'anna lists only her organisation's objects'; Newman API Test Suite green on main 51701139)}
 
 ### Requirement: Public endpoints MUST use Nextcloud's annotation framework and enforce mixed visibility
 Specific schemas and API endpoints MUST be configurable to allow unauthenticated read access using Nextcloud's `@PublicPage` annotation, while ensuring that write operations and private schemas remain protected.

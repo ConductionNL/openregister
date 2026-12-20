@@ -285,6 +285,9 @@ class ExportServiceTest extends TestCase {
 		$this->assertContains('@self.created', $headerValues);
 		$this->assertContains('@self.updated', $headerValues);
 		$this->assertContains('@self.owner', $headerValues);
+		$this->assertContains('@self.organisation', $headerValues);
+		$this->assertContains('@self.locked', $headerValues);
+		$this->assertContains('@self.deleted', $headerValues);
 	}
 
 	/**

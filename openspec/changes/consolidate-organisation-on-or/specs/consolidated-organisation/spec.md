@@ -32,12 +32,14 @@ UUID is the only tenant key, and a type-based check would create a second one.
 - **WHEN** its OIN, TOOI, RSIN, KvK and logo are recorded
 - **THEN** they are stored on the organisation row itself
 - **AND** the same UUID identifies the party as both a tenant and a publisher.
+- @e2e exclude covered by tests/Unit/Db/OrganisationTest.php::testPublisherIdentifiersAreColumnsOfTheOrganisationRow (phpunit; OIN, TOOI, RSIN, KvK and logo are updated fields of the organisation row and serialise under its own UUID)
 
 #### Scenario: The identity facet is optional
 
 - **GIVEN** an organisation created only as a tenant
 - **WHEN** it is persisted with no statutory identifiers
 - **THEN** the write succeeds and every identity field reads back as null.
+- @e2e exclude covered by tests/Unit/Db/OrganisationTest.php::testATenantOnlyOrganisationReadsEveryIdentityFieldAsNull (phpunit; a row with no identifiers reads oin, tooi, rsin, kvk and image back as null)
 
 ### Requirement: A merged organisation resolves to its survivor (REQ-ORG-102)
 
@@ -61,6 +63,7 @@ prevent.
 - **GIVEN** organisation A merged into B, and B merged into C
 - **WHEN** a caller resolves A
 - **THEN** C is returned.
+- @e2e exclude covered by tests/Unit/Db/OrganisationMapperBehaviourTest.php::testMergeTargetFollowsTheChainToItsEnd and tests/Unit/Db/OrganisationMapperTenancyGoldenTest.php::testResolveMergeTarget (phpunit; a -> b -> c resolves to c)
 
 #### Scenario: A cycle does not hang and does not fail open
 
@@ -68,6 +71,7 @@ prevent.
 - **WHEN** a caller resolves A
 - **THEN** resolution stops on a real, loadable organisation
 - **AND** the cycle is logged as a data defect.
+- @e2e exclude covered by tests/Unit/Db/OrganisationMapperBehaviourTest.php::testMergeTargetStopsAtACycleAndWarns (phpunit; a -> b -> a stops on the loaded organisation b and logs the cycle) and tests/Unit/Db/OrganisationMapperTenancyGoldenTest.php::testResolveMergeTargetStopsOnACycle (phpunit)
 
 #### Scenario: An unresolvable link keeps the last verified UUID
 
@@ -94,6 +98,7 @@ every read of a row with a lifecycle timestamp a 500.
   and `merged_at` as database strings
 - **WHEN** the row is hydrated into an organisation
 - **THEN** each is a `DateTime` preserving the stored instant.
+- @e2e exclude covered by tests/Unit/Db/OrganisationTest.php::testFromRowCastsDatetimeColumnsToDateTimeObjects (phpunit; provisioned_at, suspended_at, deprovisioned_at and merged_at hydrate to DateTime with the stored instant)
 
 ### Requirement: The tenancy columns the entity already declared exist (REQ-ORG-104)
 
@@ -133,6 +138,7 @@ uuid/slug rather than minting new ones.
 - **GIVEN** an instance where the migration already ran
 - **WHEN** it runs again
 - **THEN** no column or index is added a second time and no row is modified.
+- @e2e exclude covered by tests/Unit/Migration/Version1Date20260828100000Test.php::testAFullyMigratedTableWritesNothing and tests/Unit/Migration/Version1Date20260828100000Test.php::testOnlyWhatIsMissingIsAdded (phpunit; a migrated table gets no column or index a second time; the step only adds columns, so no row is touched)
 
 ### Requirement: A leaf app's organisations are adopted, not re-created (REQ-ORG-106)
 

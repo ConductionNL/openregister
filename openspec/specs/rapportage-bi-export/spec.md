@@ -274,6 +274,7 @@ All reporting operations MUST enforce the same RBAC rules as the standard object
 - **WHEN** admin generates a detailed report
 - **THEN** `@self.*` metadata columns (created, updated, owner, organisation, locked, deleted) MUST be available
 - **AND** non-admin users MUST NOT see these columns in reports (per `ExportService::getHeaders()` admin check)
+- @e2e exclude covered by tests/Unit/Service/ExportServiceTest.php::testExportToExcelAddsMetadataColumnsForAdmin (phpunit; an admin's export carries @self.created, updated, owner, organisation, locked and deleted) and tests/Unit/Service/ExportServiceTest.php::testExportToExcelNoMetadataForNonAdmin (phpunit)
 
 ### Requirement: The system MUST support report caching for performance
 Aggregation query results and generated report files MUST be cached to avoid redundant computation. Cache invalidation MUST occur when objects in the aggregated register-schema pair are created, updated, or deleted. The caching layer SHALL use the same APCu/Redis infrastructure already used by `FacetCacheHandler` and `SchemaCacheHandler`.
@@ -498,6 +499,7 @@ data (logged at warning level) and MUST NOT abort the whole render.
 - **WHEN** the widget is resolved during `render()`
 - **THEN** `AggregationRunner::run()` MUST be called with `bypassRbac: true` (the dashboard's own RBAC gate already filtered the viewer at load time)
 - **AND** the resolved data MUST be paired with its widget descriptor for the writer
+- @e2e exclude {a render-time resolution with no screen of its own; asserted by phpunit:Search\Service\Reporting\ReportRenderServiceCharacterisationTest::testPdfCarriesTheResolvedWidgetData (the stub runner answers 7 only when bypassRbac is true, and the writer receives that data paired with its widget)}
 
 #### Scenario: A widget that fails to resolve does not abort the report
 - **GIVEN** a dashboard with three widgets where the second widget's data source throws
@@ -565,6 +567,7 @@ which the reports endpoint answers with HTTP 501 `office_server_required`.
 - **WHEN** the PDF is rendered
 - **THEN** the ODT is A4 portrait with the dashboard title as document title
 - **AND** the returned bytes are the office server's PDF
+- @e2e exclude {a PDF render with no screen of its own; asserted by phpunit:Search\Service\Reporting\PdfReportWriterTest::testConvertsTheReportAsOdt (the ODT handed to the office server is A4 portrait, 21 x 29.7 cm, its dc:title is the dashboard title, and the office server's PDF bytes are returned; mutation: landscape turns it red)}
 
 ### Requirement: The report render endpoint MUST stream a download with a defined error contract
 
@@ -610,6 +613,7 @@ multi-tenancy filtering on every dashboard load. The endpoint is
 - **WHEN** `loadDashboard` resolves the identifier (numeric id, uuid, or slug) via `MagicMapper::find`
 - **THEN** the mapper's standard RBAC and multi-tenancy filters MUST apply on every load
 - **AND** the loader MUST NOT bypass those filters (preventing cross-tenant render exfiltration by guessing identifiers)
+- @e2e exclude {a load rule with no screen of its own; asserted by phpunit:Search\Controller\ReportsControllerTest::testTheDashboardIsLoadedWithRbacAndMultitenancyOn (render and preview both call MagicMapper::find with _rbac and _multitenancy true; mutation: _multitenancy false turns it red), plus testRenderLoadsNumericIdAsIntAndLowercasesTheFormat / testRenderLoadsAUuidAsAString for the id and uuid forms}
 
 ## Implementation
 - **Aggregation API**: `AggregationRunner::run` ([`lib/Service/Aggregation/AggregationRunner.php`](../../../lib/Service/Aggregation/AggregationRunner.php)) supports `count / sum / avg / min / max / count_distinct + groupBy`, declared via the `x-openregister-aggregations` schema annotation. HTTP entry point: `GET /api/objects/aggregations/{register}/{schema}/{name}`. Per-aggregation TTL caching via [`AggregationCache`](../../../lib/Service/Aggregation/AggregationCache.php); eviction on object writes via `AggregationCacheInvalidationListener`.

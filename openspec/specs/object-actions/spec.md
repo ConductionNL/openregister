@@ -79,6 +79,7 @@ The run SHALL execute as the caller. Nothing SHALL be written before step 5.
 - **GIVEN** a permitted user and an object for which `when` does not hold
 - **WHEN** the user runs the action
 - **THEN** the response is 409 with `error: action-precondition-unmet` and the declared message
+- @e2e exclude covered by tests/Unit/Service/ObjectAction/ObjectActionRunnerGoldenTest.php::testRefusalsInOrderWithTheirExactAnswers (phpunit; a refused right answers 403, a permitted caller whose `when` fails answers 409 `action-precondition-unmet` with the declared message and the action)
 
 #### Scenario: an action over a transition keeps the transition's guards
 
@@ -206,3 +207,4 @@ A flow node MAY refuse with a message and a JSON-safe `details` map (`FlowStepRe
 - **GIVEN** an action whose node throws a plain exception
 - **WHEN** a user runs the action synchronously
 - **THEN** the response is 422 with `error`, `run`, `outcome`, `action` and `links`, and no `details`
+- @e2e exclude covered by tests/Unit/Service/ObjectAction/ObjectActionRunnerTest.php::testAFailedStepsRunIs422NamingTheError (phpunit; 422 whose body keys are exactly error, run, outcome, action, links, no details)

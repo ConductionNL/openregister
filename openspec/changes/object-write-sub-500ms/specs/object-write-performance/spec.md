@@ -90,12 +90,14 @@ header says.
 - **WHEN** a client creates an object without the header
 - **THEN** the create answers 201 once the object is persisted
 - **AND** the created event is dispatched by a background job
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/ObjectEventDeferralTest.php::testAnOptedInInstanceDefers (phpunit; defer_object_events=1 without the header defers), tests/Unit/Db/MagicMapper/MagicMapperObjectEventsDirectTest.php::testADeferredCreateQueuesTheJobWithTheActingUser (phpunit; the create queues the deferred-event job and dispatches nothing inline) and tests/Unit/BackgroundJob/DeferredObjectEventJobGoldenTest.php::testCreatedEventIsDispatchedAsTheActingUser (phpunit; the job dispatches the created event)
 
 #### Scenario: a caller asks to wait
 
 - **GIVEN** the same instance
 - **WHEN** a client creates an object with `X-OpenRegister-Effects: sync`
 - **THEN** every listener of the created event has run before the 201
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/ObjectEventDeferralTest.php::testACallerWhoAsksToWaitGetsTheEffectsBeforeTheResponse and tests/Unit/Db/MagicMapper/MagicMapperObjectEventsDirectTest.php::testNoDeferralWhenTheCallerWaits (phpunit; X-OpenRegister-Effects: sync turns deferral off, so the created event is dispatched inline before the 201)
 
 ### Requirement: Schema resolution is cached per request and across requests
 
@@ -121,6 +123,7 @@ on mutation.
 - **WHEN** the write runs
 - **THEN** exactly one database read for S MUST be issued
 - **AND** every subsequent resolution MUST be served from the identity map
+- @e2e exclude covered by tests/Unit/Db/SchemaMapperIdentityMapTest.php::testDifferingRbacFlagsShareOneRead (phpunit; three resolutions of one schema, by slug and uuid, issue one query and return the same instance) and tests/Unit/Db/SchemaMapperIdentityMapTest.php::testACompositionParentIsLoadedOnceForEveryChild (phpunit)
 
 #### Scenario: Differing RBAC flags do not cause a second read
 
@@ -217,6 +220,7 @@ that needs the stronger guarantee to wait for it.
 - **WHEN** the transaction rolls back
 - **THEN** no background job MUST be dispatched
 - **AND** no CloudEvent, audit row or activity entry MUST exist for the write
+- @e2e exclude covered by tests/Unit/Db/MagicMapper/MagicMapperWriteTransactionTest.php::testARolledBackWriteQueuesNoJobAndAnnouncesNothing (phpunit; no job queued and no created event, so no listener writes an audit row, activity or CloudEvent)
 
 #### Scenario: A deferred dispatch produces the same events as an inline one
 

@@ -44,6 +44,7 @@ Any other value SHALL be refused by the declaration validator.
 - **GIVEN** a block without `administratorClearance`
 - **WHEN** an administrator in no mapped group reads an object labelled with the highest level
 - **THEN** the read is not refused on classification
+- @e2e exclude covered by tests/Unit/Service/Rbac/ClassificationReadGateTest.php::testDefaultAdministratorAndUnknownLabel (phpunit; on a block without administratorClearance, an administrator in no mapped group reads a 'geheim' object without a classification refusal)
 
 #### Scenario: an unknown value is refused at declaration
 

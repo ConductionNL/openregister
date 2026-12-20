@@ -718,6 +718,7 @@ column is one of the values. Any other operator SHALL be refused, never read as 
 - **WHEN** a reader asks `/api/objects/{register}/{schema}/{id}/audit-trails?limit=10&action[notIn]=read&user[notIn]=System`
 - **THEN** the first page holds the `file.downloaded` row
 - **AND** `total` counts only the rows that are left
+- @e2e exclude covered by tests/Unit/Db/AuditTrailNotInFilterTest.php::testTheExclusionsApplyBeforeTheLimit (phpunit; on a real SQLite table, action[notIn] and user[notIn] apply before the limit, so the first page holds what is left) and tests/Unit/Db/AuditTrailNotInFilterTest.php::testTheTotalCountsOnlyTheRowsThatAreLeft (phpunit; countTrail answers only the remaining rows)
 
 #### Scenario: An unknown operator
 

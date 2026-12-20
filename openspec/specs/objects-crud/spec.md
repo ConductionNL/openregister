@@ -329,6 +329,7 @@ checks run on every call.
 - **WHEN** the same uuid is read again under the same stale register/schema scope
 - **THEN** exactly one scoped lookup runs, targeting the object's true register and schema
 - **AND** no cross-table search is executed
+- @e2e exclude covered by tests/Unit/Service/ObjectServiceTest.php::testFindUsesUuidScopeCacheOnRepeatedStaleScopeLookups (phpunit; the second read under the stale scope makes exactly one lookup, scoped to the true register and schema)
 
 #### Scenario: Stale cache entry falls back safely
 
@@ -513,6 +514,7 @@ given, and SHALL always end with the uuid ascending as the tiebreaker.
 - **WHEN** it runs
 - **THEN** that field is left out, as on a search of one schema, and the search answers
 - **AND** a property only some batches project orders those batches, and is null in the others
+- @e2e exclude {a query rule with no screen of its own; asserted by phpunit:Db\MagicMapper\MagicMapperUnionOrderKeysTest::testAnUnknownFieldIsLeftOut and testAPropertyCountsUnderItsExactNameOnly (_foo and another spelling of a property are left out of a multi-schema order) and phpunit:Db\MagicMapper\MagicMapperUnionBatchingTest::testMergeToleratesRowsMissingTheOrderedColumn (a property only some batches project orders those rows, and the rows without it sort as null)}
 
 #### Scenario: no order asked
 
