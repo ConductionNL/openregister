@@ -39,7 +39,6 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Export\ExportProfileWriterInterface;
 use OCA\OpenRegister\Service\Export\ExportRightService;
 use OCA\OpenRegister\Service\Export\ProfileProjection;
-use OCP\IUser;
 use Throwable;
 
 /**
@@ -62,13 +61,6 @@ class ExportSelectionAction implements SelectionExportActionInterface {
 	 * @var string
 	 */
 	public const FOLDER = ExportFileAppender::FOLDER;
-
-	/**
-	 * What a file name may hold: letters, digits, dash and underscore.
-	 *
-	 * @var string
-	 */
-	private const FILE_NAME_PATTERN = '/^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/D';
 
 	/**
 	 * Wire the collaborators.
@@ -155,13 +147,13 @@ class ExportSelectionAction implements SelectionExportActionInterface {
 	 *
 	 * @return void
 	 *
-	 * @throws InvalidArgumentException When no usable file name is given.
+	 * @throws \InvalidArgumentException When no usable file name is given.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
 	 */
 	#[\Override]
 	public function validateParameters(array $parameters): void {
-		$this->fileNameOf(parameters: $parameters);
+		$this->files->requireName(parameters: $parameters);
 	}//end validateParameters()
 
 	/**
@@ -182,21 +174,18 @@ class ExportSelectionAction implements SelectionExportActionInterface {
 			return BulkActionResult::refused('not-authenticated');
 		}
 
-		$name = $this->fileNameOf(parameters: $step->parameters);
+		$name = $this->files->nameFrom(parameters: $step->parameters);
 		if ($name === null) {
-			return BulkActionResult::failed(
-				'The action ' . self::ID . ' needs a fileName of letters, digits, dashes and underscores (at most 100).'
-			);
+			return BulkActionResult::failed(ExportFileAppender::FILE_NAME_RULE);
 		}
 
-		return $this->exportAs(step: $step, actor: $step->actor, filename: $name . '.csv');
+		return $this->exportAs(step: $step, filename: $name . '.csv');
 	}//end apply()
 
 	/**
 	 * Write the row as this actor into the checked file, or say why it was not written.
 	 *
-	 * @param BulkStep $step     The member, rehearsal or commit.
-	 * @param IUser    $actor    The user the job runs as.
+	 * @param BulkStep $step     The member, rehearsal or commit, and the actor (never null here).
 	 * @param string   $filename The job's file, with its extension.
 	 *
 	 * @return BulkActionResult What happened, or what would happen.
@@ -204,9 +193,9 @@ class ExportSelectionAction implements SelectionExportActionInterface {
 	 * @SuppressWarnings(PHPMD.StaticAccess) BulkActionResult's named
 	 *     constructors are its only constructor.
 	 */
-	private function exportAs(BulkStep $step, IUser $actor, string $filename): BulkActionResult {
+	private function exportAs(BulkStep $step, string $filename): BulkActionResult {
 		$schema  = $this->schemaFor(schemaId: $step->object->getSchema());
-		$refusal = $this->rightService->refusalForUid(schema: $schema, userId: $actor->getUID(), object: $step->object);
+		$refusal = $this->rightService->refusalForUid(schema: $schema, userId: (string)$step->actor?->getUID(), object: $step->object);
 		if ($refusal !== null) {
 			return BulkActionResult::refused($refusal->getRule());
 		}
@@ -225,30 +214,13 @@ class ExportSelectionAction implements SelectionExportActionInterface {
 		}
 
 		try {
-			$this->files->append(target: new ExportFileTarget(actor: $actor, profile: $profile), line: $line);
+			$this->files->append(target: new ExportFileTarget(userId: (string)$step->actor?->getUID(), profile: $profile), line: $line);
 		} catch (Throwable $e) {
 			return BulkActionResult::failed('The row could not be written: ' . $e->getMessage());
 		}
 
 		return BulkActionResult::applied('Written to ' . self::FOLDER . '/' . $filename);
 	}//end exportAs()
-
-	/**
-	 * The file name the job's parameters carry, checked.
-	 *
-	 * @param array<string, mixed> $parameters The job's parameters.
-	 *
-	 * @return string|null The file name without extension, or null when it is missing or holds
-	 *                     anything but letters, digits, dash and underscore.
-	 */
-	private function fileNameOf(array $parameters): ?string {
-		$name = ($parameters['fileName'] ?? null);
-		if (is_string($name) === false || preg_match(self::FILE_NAME_PATTERN, $name) !== 1) {
-			return null;
-		}
-
-		return $name;
-	}//end fileNameOf()
 
 	/**
 	 * The schema with this id, read without RBAC or multitenancy, or null.

@@ -1301,11 +1301,11 @@
  "exposed_loc": {
   "Compliance": 638,
   "Configuration": 121,
-  "Core": 18099,
+  "Core": 17887,
   "Files": 266,
-  "Integrations": 1959,
-  "Kernel": 14026,
-  "Notifications": 880,
+  "Integrations": 1964,
+  "Kernel": 14020,
+  "Notifications": 888,
   "Platform": 0,
   "Processes": 678,
   "Search": 343
@@ -1605,6 +1605,7 @@
   "lib/Files/Service/TextExtraction/ExtractionCeiling.php",
   "lib/Formats/BsnFormat.php",
   "lib/Formats/CalendarRangeValue.php",
+  "lib/Formats/ContactStringFormats.php",
   "lib/Formats/CronFormat.php",
   "lib/Formats/EmailFormat.php",
   "lib/Formats/ExtendedFieldTypeValidator.php",
@@ -1613,6 +1614,7 @@
   "lib/Formats/FormattedProperty.php",
   "lib/Formats/IbanFormat.php",
   "lib/Formats/IdentifierFormats.php",
+  "lib/Formats/IdentifierStringFormats.php",
   "lib/Formats/ImageUrlValue.php",
   "lib/Formats/Iso8601DateTimeFormat.php",
   "lib/Formats/LicensePlateNlFormat.php",
@@ -2101,7 +2103,7 @@
   "lib/Support/RouteUrlTemplate.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 16770,
- "total_loc": 576117,
+ "kernel_loc": 16788,
+ "total_loc": 577552,
  "violation_degree": 0.0019
 }

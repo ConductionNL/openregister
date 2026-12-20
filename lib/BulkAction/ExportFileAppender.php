@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BulkAction;
 
+use InvalidArgumentException;
 use OCA\OpenRegister\Service\Export\ExportProfileWriterInterface;
 use OCP\Files\File;
 use OCP\Files\Folder;
@@ -41,6 +42,21 @@ class ExportFileAppender {
 	 * @var string
 	 */
 	public const FOLDER = 'Exports';
+
+	/**
+	 * Why a file name was refused.
+	 *
+	 * @var string
+	 */
+	public const FILE_NAME_RULE = 'The action ' . ExportSelectionAction::ID
+		. ' needs a fileName of letters, digits, dashes and underscores (at most 100).';
+
+	/**
+	 * What a file name may hold: letters, digits, dash and underscore.
+	 *
+	 * @var string
+	 */
+	private const FILE_NAME_PATTERN = '/^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/D';
 
 	/**
 	 * How often a row tries again while someone reads the file (it is then locked).
@@ -69,6 +85,45 @@ class ExportFileAppender {
 		private readonly ExportProfileWriterInterface $writer,
 	) {
 	}//end __construct()
+
+	/**
+	 * The file name the job's parameters carry, checked.
+	 *
+	 * @param array<string, mixed> $parameters The job's parameters.
+	 *
+	 * @return string|null The file name without extension, or null when it is missing or holds
+	 *                     anything but letters, digits, dash and underscore.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
+	 */
+	public function nameFrom(array $parameters): ?string {
+		$name = ($parameters['fileName'] ?? null);
+		if (is_string($name) === false || preg_match(self::FILE_NAME_PATTERN, $name) !== 1) {
+			return null;
+		}
+
+		return $name;
+	}//end nameFrom()
+
+	/**
+	 * The file name the job's parameters carry, or a refusal.
+	 *
+	 * @param array<string, mixed> $parameters The job's parameters.
+	 *
+	 * @return string The file name without extension.
+	 *
+	 * @throws InvalidArgumentException When it is missing or holds anything but letters, digits, dash and underscore.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
+	 */
+	public function requireName(array $parameters): string {
+		$name = $this->nameFrom(parameters: $parameters);
+		if ($name === null) {
+			throw new InvalidArgumentException(self::FILE_NAME_RULE);
+		}
+
+		return $name;
+	}//end requireName()
 
 	/**
 	 * Append the line, waiting while the file is locked: a user (or a client)
@@ -160,7 +215,7 @@ class ExportFileAppender {
 	 * @throws RuntimeException When the export path is there but is not a folder.
 	 */
 	private function exportFolder(ExportFileTarget $target): Folder {
-		$userFolder = $this->rootFolder->getUserFolder(userId: $target->actor->getUID());
+		$userFolder = $this->rootFolder->getUserFolder(userId: $target->userId);
 		if ($userFolder->nodeExists(path: self::FOLDER) === false) {
 			$userFolder->newFolder(path: self::FOLDER);
 		}
