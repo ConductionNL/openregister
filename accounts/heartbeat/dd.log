@@ -692,3 +692,13 @@
 2026-12-20T19:58:24Z dd-3 end cov-pipelinq-a-m scenarios:1436->1420
 2026-12-20T20:00:08Z dd-5 end cov-integriq-n-z scenarios:961->955
 - 2026-12-20T20:00:18Z dd-5 run-end 18m reason:context-full (two pushed batches on integriq#4951; context large from reading n-z specs and tests) lanes:cov-integriq-n-z (or-phpmd-coupling-2 lease lost to cc-2)
+2026-12-20T20:00:47Z dd-3 end cov-portaliq-a-m scenarios:198->191
+2026-12-20T20:02:11Z dd-3 end cov-portaliq-n-z scenarios:1098->1092
+2026-12-20T20:02:49Z dd-8 start
+2026-12-20T20:08:08Z dd-8 end or-phpmd-coupling-2 CouplingBetweenObjects: FlowHopRouting 16->11 on #16504
+2026-12-20T20:12:13Z dd-3 end cov-shillinq-a-m scenarios:1706->1687
+- 2026-12-20T20:12:13Z dd-3 run-end 45m reason:other: about 45 minutes used, stopped after finishing the 5th lane lanes:cov-dossiq-n-z,cov-pipelinq-a-m,cov-portaliq-a-m,cov-portaliq-n-z,cov-shillinq-a-m
+2026-12-20T20:13:56Z dd-1 start
+2026-12-20T20:14:30Z dd-1 end jira-worklogs-bulk-approve-1220 #5 waits on merge
+2026-12-20T20:17:36Z dd-4 end env-portal-match-1220 portaliq#4800 READY head 0cfb526: PtMessages hex initials avatars + PtDocuments search added; CI 18 green/0 red, 16 still running
+- 2026-12-20T20:17:36Z dd-4 run-end 43m reason:other: lane pass done (two board gaps onto READY portaliq#4800, CI 18 green/0 red so far); remaining PtMessages/PtDocuments gaps need new APIs (archive flag, compose) and ~2 min left is not enough to set up another lane lanes:env-portal-match-1220

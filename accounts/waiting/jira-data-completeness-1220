@@ -1,1 +1,1 @@
-2026-12-20T17:47:43Z merges jira-migration #7 #14 #10 #15 #12 #9 #13 (all open, clean, non-draft at 2026-12-20T17:47:43Z); openregister#16492 decision (Ruben, still draft); laptop local-load verification
+2026-12-20T20:16:19Z waits on Ruben's yes/no for openregister#16492 and the laptop's local load (JIRA_MIG_CASE_TYPES=split JIRA_MIG_SUBTASKS=tasks); jira-migration PRs merged 20:15Z
