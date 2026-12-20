@@ -25469,3 +25469,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T00:28Z or-mod-lander HALTED (routine 'cloud modularity lander R2 :27 (opus)' trig_0128MFyaDSB8Wqoy5NS964Tv, no WORKER= in prompt; nothing unpushed, no lease held, nothing landed) [skip ci]
 - 2026-12-20T00:30Z or-unit-U13 interfacing: HALTED per wave7/UNIT-LANE.md (no WORKER= in routine prompt); no unpushed work, no leases held [skip ci]
 - 2026-12-20T00:30:09Z or-unit-U13 HALTED: lane HALT in force (no WORKER=), no unpushed work, no leases held [skip ci]
+- 2026-12-20T00:32:20Z live-n1 HALTED (routine trig_01DX9HDH1UZbQ2xC6tx9udDU has no WORKER=; no unpushed work, no leases held; accounts/done/live-n1 exists) [skip ci]
