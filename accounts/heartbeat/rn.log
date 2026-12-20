@@ -175,3 +175,8 @@
 2026-12-20T08:14:56Z rn-7 start
 2026-12-20T08:15:51Z rn-7 end perf-learniq items 0/5 waiting on merge of #3504/#3507/#3508/#3509
 2026-12-20T08:22:06Z rn-8 start
+2026-12-20T08:49:10Z rn-8 end app-pipelinq green:yes scenarios:skipped(15 cov PRs unmerged) perf:0 sig:7 dedup commits, 38 units, clone lines 3056->2906
+- 2026-12-20T08:49:10Z rn-8 run-end 27m reason:other: context large after 7 refactor commits; notes saved in app-state/pipelinq.md for the next owner lanes:app-pipelinq
+2026-12-20T08:54:22Z rn-7 end app-learniq green:yes scenarios:0 perf:0 sig:22 units (#3510)
+- 2026-12-20T08:54:22Z rn-7 run-end 39m reason:other: three pushes on learniq#3510 this run (push budget for the PR); next units listed in accounts/app-state/learniq.md lanes:perf-learniq,app-learniq
+2026-12-20T09:07:58Z rn-6 start

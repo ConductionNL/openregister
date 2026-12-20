@@ -99,3 +99,8 @@
 - 2026-12-20T07:23:05Z rc-6 run-end 20m reason:other: two app lanes worked (larpinq #1410 items 1,2,4; opencatalogi #3803 +2 units); remaining app lanes leased or without free non-browser work lanes:app-larpinq,app-opencatalogi
 2026-12-20T08:40:57Z rc-3 start
 2026-12-20T08:40:57Z rc-3 budget-stop ?/89 (rc coordinating reserve 85% week; usage row stale but week can only rise)
+2026-12-20T08:49:36Z rc-4 start
+2026-12-20T08:49:36Z rc-4 budget-stop 5h?/89 (coordinating reserve: week>=85)
+2026-12-20T09:09:03Z rc-7 start
+2026-12-20T09:09:03Z rc-7 budget-stop 5h?/89 (rc coordinating reserve: week>=85)
+- 2026-12-20T09:09:03Z rc-7 run-end 1m reason:other: budget-stop at coordinating reserve (rc week 89%) lanes:none
