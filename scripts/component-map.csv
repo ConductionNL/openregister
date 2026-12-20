@@ -4704,6 +4704,7 @@ Service/Retention/ExpiredObjectSources.php,,Service,,,,,Core
 Service/Retention/ExpiredObjectStore.php,,Service,,,,,Core
 Service/Retention/ExpiredObjectStoreInterface.php,,Service,,,,,Kernel
 Service/Retention/ExpiredObjectSweeper.php,,Service,,,,,Compliance
+Service/Retention/ExpiredSweepOutcomes.php,189,Service,,,0,,Compliance
 BackgroundJob/ExpiredObjectSweepJob.php,,BackgroundJob,,,,,Compliance
 Command/ExpirySweepCommand.php,,Command,,,,,Compliance
 Listener/SchemaAuthorizationAuditListener.php,,Listener,,,,,Compliance

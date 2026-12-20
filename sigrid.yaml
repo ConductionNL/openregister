@@ -3091,6 +3091,7 @@ components:
       - ".*/lib/Service/Quality/QualityAuditStores[.]php"
       - ".*/lib/Service/Rbac/AuditRowWriter[.]php"
       - ".*/lib/Service/Retention/ExpiredObjectSweeper[.]php"
+      - ".*/lib/Service/Retention/ExpiredSweepOutcomes[.]php"
       - ".*/lib/Service/Retention/ExpiredTableSweep[.]php"
       - ".*/lib/Service/Schemas/ArchivalDeclarationValidators[.]php"
   - name: Integrations

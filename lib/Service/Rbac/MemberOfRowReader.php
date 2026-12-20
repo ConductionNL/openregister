@@ -33,6 +33,8 @@ use Psr\Container\ContainerInterface;
 
 /**
  * Searches the membership schema for one caller's rows.
+ *
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 final class MemberOfRowReader {
 

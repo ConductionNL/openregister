@@ -27,6 +27,8 @@ use OCA\OpenRegister\Service\OperatorEvaluator;
 
 /**
  * Filters membership rows by the operand's `where` and window.
+ *
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 final class MemberOfRowFilter {
 

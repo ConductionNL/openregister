@@ -6144,6 +6144,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Retention/ExpiredObjectSweeper[.]php$'
         - type: directory
+          value: 'lib/Service/Retention/ExpiredSweepOutcomes[.]php$'
+        - type: directory
           value: 'lib/Service/Retention/ExpiredTableSweep[.]php$'
         - type: directory
           value: 'lib/Service/Schemas/ArchivalDeclarationValidators[.]php$'
