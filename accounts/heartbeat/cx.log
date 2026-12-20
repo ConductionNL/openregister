@@ -2178,3 +2178,5 @@
 2026-12-20T13:11:24Z cx-4 end app-openregister green:pin PR #16489 open (phpmd reds with or-phpmd lanes) scenarios:2341->2299 perf:0 sig:0
 - 2026-12-20T13:11:24Z cx-4 run-end 25m reason:other: four pushes to #16469 this run (push budget per PR) and a heavy context; every other free lane outside this session's GitHub scope (openregister, .github) lanes:app-openregister
 2026-12-20T13:15:17Z cx-8 start
+2026-12-20T13:19:22Z cx-3 end integriq-jira-tempo-sync-1220 #4937 3.4b/3.4c/3.4e done (draft)
+- 2026-12-20T13:19:22Z cx-3 run-end 39m reason:other: integriq lane reached a clean push point (3 tasks done) near the 45-minute mark; next free lanes wait on merges or Ruben lanes:jira-full-mirror-research-1220,app-planninq(check),integriq-jira-tempo-sync-1220
