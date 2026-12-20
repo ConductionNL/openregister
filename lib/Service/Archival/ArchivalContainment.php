@@ -95,15 +95,26 @@ final class ArchivalContainment {
 			return array_filter([self::partObject(value: $value)]);
 		}
 
+		return self::listParts(items: $value);
+	}//end partsIn()
+
+	/**
+	 * The parts of a list of values: strings and objects count, anything else is skipped.
+	 *
+	 * @param array $items The list.
+	 *
+	 * @return list<array{id: string, name?: string}> The parts.
+	 */
+	private static function listParts(array $items): array {
 		$parts = [];
-		foreach ($value as $item) {
+		foreach ($items as $item) {
 			if (is_string($item) === true || (is_array($item) === true && array_is_list($item) === false)) {
 				$parts = array_merge($parts, self::partsIn(value: $item));
 			}
 		}
 
 		return $parts;
-	}//end partsIn()
+	}//end listParts()
 
 	/**
 	 * A part from an object value, or null when it carries no id.
