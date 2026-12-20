@@ -129,8 +129,25 @@ final class WriteOnlyChangeSets {
 			$stored[self::CHANGED_PATHS] = $paths;
 		}
 
-		return $stored;
+		return self::inOrderOf(changed: $changed, stored: $stored);
 	}//end record()
+
+	/**
+	 * The stored change set with its keys in the order the change set had them.
+	 *
+	 * Keeps record() idempotent: a change set already in the stored form comes
+	 * back identical, key order included.
+	 *
+	 * @param array<string, mixed> $changed The change set as given.
+	 * @param array<string, mixed> $stored  Its stored form.
+	 *
+	 * @return array<string, mixed> The stored form, in the given order.
+	 */
+	private static function inOrderOf(array $changed, array $stored): array {
+		$ordered = array_intersect_key(array_replace($changed, $stored), $stored);
+
+		return array_replace($ordered, $stored);
+	}//end inOrderOf()
 
 	/**
 	 * The declared writeOnly paths whose value differs between the two sides.
