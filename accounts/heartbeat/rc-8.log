@@ -14,3 +14,6 @@
 2026-12-20T01:52:00Z rc-8 end app-dossiq green:main reds fixed by #10034 (now passes no-new-red) scenarios:+21 perf:0 sig:0
 - 2026-12-20T01:52:00Z rc-8 run-end 36m reason:other: ~40m reached with the third push of dossiq#10077; state written (an earlier run-end line at 33m was premature) lanes:app-dossiq
 2026-12-20T02:16:08Z rc-8 start
+2026-12-20T02:42:14Z rc-8 end app-keepiq green:yes scenarios:unchanged perf:0 (none open) sig:9 units (keepiq#2346)
+2026-12-20T02:42:57Z rc-8 end coordinator 2 decisions, health unchanged
+- 2026-12-20T02:43:16Z rc-8 run-end 30m reason:other: keepiq SIG batch pushed (keepiq#2346) and the due coordinator pass done; under 15 min left, less than a fresh app setup takes here (composer ~10 min) lanes:app-keepiq,coordinator

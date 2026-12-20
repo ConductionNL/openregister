@@ -758,3 +758,5 @@
 2026-12-20T00:40:41Z rc-3 start
 2026-12-20T00:45:11Z rc-3 end app-learniq 6 scenarios linked on #3505, mutation-checked
 - 2026-12-20T00:45:11Z rc-3 run-end 15m reason:context-full lanes:app-learniq
+2026-12-20T02:40:46Z rc-3 start
+2026-12-20T02:41:43Z rc-3 end perf-decidiq nothing open; taking app-learniq

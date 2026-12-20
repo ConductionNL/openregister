@@ -94,3 +94,5 @@
   - Running the whole suite in one PHP process hits phpunit.xml's 2G cap in AppPackageImportServiceTest (passes alone); run per directory, Service via a temp config excluding that file.
   - Skipped: CopilotTextTask::run (poll loop needs 3 params), GitHubFormCatalogService::searchForms, FormLiveValuesListener::handle (stays >5 without a many-param helper), ~1000-line classes.
 - Next: more SIG units (candidates: RuleActionDispatcher::dispatchObjectOp, MigrateAppOverridesToHybrid::migrateOne, AutomationsController::withAutomation, ApprovalForm/HoldDeclaration::check, AppImport::report, SpreadsheetAppSource::decode, VersionSchemaCarrier::rewireValue); coverage drift needs spec decisions.
+
+- 2026-12-20T02:37:32Z dd-2 (checkpoint): goal 1: main a6cd0365 green (39 success, 16 skipped); no conflicting PRs. Goal 3: none open. Goal 4: pushed 15 more units onto #2522 (head 9da0a319, list in the PR body); ratchet vs ac8f544b 0 findings on 50 units. Trap: the gate's lizard counts a nullable return type (?array / ?string) as +1 McCabe and counts NLOC stricter than a quick lizard ranking, so run the ratchet itself after each batch.

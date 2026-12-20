@@ -1824,6 +1824,8 @@
 2026-12-20T02:16:19Z cx-5 end hub-eboekhouden-connector-1219 shillinq#4059 coverage guard fixed e87a5ad7
 2026-12-20T02:05:04Z cx-2 end app-openregister green:no(main phpmd structural, CI pending) scenarios:4041->3797 open (244) perf:0 sig:0
 - 2026-12-20T02:05:04Z cx-2 run-end 32m reason:other: push budget for #16469 used (4 pushes), goal-2 batch done and recorded lanes:app-openregister
+2026-12-20T02:31:58Z cx-4 end app-larpinq green:yes scenarios:unchanged perf:0 sig:~35 units (#1403 e26c4bb)
+- 2026-12-20T02:31:58Z cx-4 run-end 40m reason:other: under 10 minutes left after the larpinq batch, too short to set up another app lane (all app-* lanes were leased or recently run at start) lanes:app-larpinq
 2026-12-20T02:09:04Z cx-3 end conduction-boards-gap-1217 thematiq#3634 READY df29a70c (portal eyebrow face)
 2026-12-20T02:10:22Z cx-7 start
 2026-12-20T02:15:00Z cx-8 start
@@ -1835,3 +1837,4 @@
 - 2026-12-20T02:28:49Z cx-6 run-end 37m reason:other: app-stackiq goal-4 batch pushed (28 units, PR 2879); no time left for a second app's composer set-up (~10 min) before 45m lanes:app-stackiq
 2026-12-20T02:33:03Z cx-2 start
 2026-12-20T02:43:42Z cx-7 end conduction-boards-gap-1217 portaliq#4762 READY (form-card eyebrow)
+2026-12-20T02:39:57Z cx-3 start

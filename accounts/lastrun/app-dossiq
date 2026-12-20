@@ -1,1 +1,1 @@
-2026-12-20T01:52:00Z rc-8 app-dossiq: dossiq#10077 21 scenarios linked (mutation-checked); #10034 held red re-run green, no-new-red passes
+2026-12-20T02:38:38Z rc-7 dossiq#10078 80 scenarios linked across 23 specs (+1 test), uncovered 3377->3297 on its base, 14 mutation checks

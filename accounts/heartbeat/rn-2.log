@@ -36,3 +36,4 @@
 2026-12-20T00:39:44Z rn-2 start
 2026-12-20T00:48:11Z rn-2 end app-dossiq green:no (blocked on #10034 merge) scenarios:covered +4 perf:0 sig:0
 - 2026-12-20T00:48:11Z rn-2 run-end 12m reason:other: stopped early, effort budget; remaining structural scenarios are spec drift and need a spec-cleanup PR lanes:app-dossiq
+2026-12-20T02:39:58Z rn-2 start

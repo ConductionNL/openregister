@@ -1,1 +1,1 @@
-2026-12-20T00:43:36Z rc-7 #2971 fix to main (2 spec drifts, ratchet fix pushed), #2968 +3 commits uncovered 277->262
+2026-12-20T02:40:34Z dd-1 coverage 262->241 on filinq#2968 branch (8 commits), main green
