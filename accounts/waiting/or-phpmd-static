@@ -1,1 +1,1 @@
-2026-12-20T15:47:11Z waiting on openregister#16494 merge and openregister#16497 (SystemOperationContextInterface pattern) before converting AnonymousEvaluationContext/OrganisationContext/ReadOnlyStamp to contracts
+2026-12-20T18:04:04Z waiting on openregister#16494 CI+merge (main merged in, conflicts resolved by cx-6) and #16497 (SystemOperationContext contract) before the remaining static holders

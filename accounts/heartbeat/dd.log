@@ -635,3 +635,8 @@
 2026-12-20T17:56:10Z dd-7 start
 - 2026-12-20T17:56:45Z dd-1 run-end 44m reason:other: lane pass done (portaliq#4795 + shillinq#4069 READY, workspace-demo#358 draft; CI on #4795 head e371fc6 not started yet, shillinq 16 green/5 queued, no red); too little time left for another lane's setup lanes:env-portal-match-1220
 2026-12-20T18:00:53Z dd-4 end or-phpmd-coupling CouplingBetweenObjects: 296->288 (#16502)
+2026-12-20T18:01:20+00:00 dd-4 start or-phpmd-coupling-2
+2026-12-20T18:01:54Z dd-4 end or-phpmd-coupling-2 released unworked: every unclaimed CBO class left needs a ctor/DI change or a multi-parameter moved unit (see app-state/openregister.md dd-4 run end)
+2026-12-20T18:02:44Z dd-8 start
+2026-12-20T18:06:44Z dd-5 end app-filinq green:yes scenarios:216->216 perf:0 sig:30 units (#2972 head 2b96c74)
+2026-12-20T18:10:46Z dd-3 end app-pipelinq green:yes scenarios:n/a (goal 2 waits on 15 cov PRs) perf:0 sig:21 units (#5424 head a2c66215)
