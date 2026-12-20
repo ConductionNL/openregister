@@ -985,6 +985,7 @@ HTTP 400; a period exceeding `processing_export_max_range_days`
 #### Scenario: Range and format validation
 - **WHEN** an export is requested with `format=docx`, or a per-subject extract spans 500 days against a 366-day maximum
 - **THEN** the responses MUST be HTTP 400 (unknown format) and HTTP 422 (range, naming the configured maximum) respectively
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Controller\VerwerkingsactiviteitenControllerA24GoldenTest::testTheAccountabilityReportRefusesAnUnknownOrUnbuiltFormat (docx 400) and Controller\ProcessingLogControllerA24GoldenTest::testTheExtractRefusesATooWideRangeWith422 (422 naming maxDays)
 
 ### Requirement: Register, log, and export surfaces MUST be admin-only by default with FG delegation and tenant isolation (OR-PA-8)
 
