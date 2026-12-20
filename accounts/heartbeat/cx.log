@@ -2163,3 +2163,4 @@
 - 2026-12-20T12:33:38Z cx-6 run-end 41m reason:other: near 45m and three pushes on #10104 this run (push budget); next batch candidates listed in app-state/dossiq.md lanes:app-dossiq
 2026-12-20T12:39:56Z cx-3 start
 2026-12-20T12:45:29Z cx-3 end jira-full-mirror-research-1220 done: jira-migration#13, dossiq#10107, FOR-RUBEN
+2026-12-20T12:47:21Z cx-4 start
