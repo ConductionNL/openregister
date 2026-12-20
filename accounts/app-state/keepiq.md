@@ -228,3 +228,11 @@
 - gate-122 ratchet vs merge-base 552f9e83 (hydra-gates in vendor): 0 findings over 188 changed units (was 1, SecretListQuery). #2346 is clean of new findings now.
 - TRAP: a regex over 'objectId:' also hits HandoverAudit's own audit calls; only staff() calls take NoticeObject.
 - Left: AuditEvent/AuditEventFactory for* (6; ~151 call sites, a whole run with a call-site rewriter), HandoverAudit::item (5; 18 lib sites), SecretMapper::findByOwner (11), RecipientSecretCopyFactory::create (7).
+
+## 2026-12-20T08:20Z cx-4 (opus), app-keepiq, goal 4
+- Goal 1: main c4b0ec70 green (ci.yml success); #2342/#2343/#2345/#2346 clean; nothing conflicting.
+- keepiq#2346 head 101f20b8 (+6 commits, one push): HandoverAudit::item 5 -> 4 (new Service\Handover\HandedItem item+handover, 16 callers), RecipientSecretCopyFactory::create (7) removed (DirectShareRegistrar calls createCopy with a RecipientCiphertext), SecretMapper::findByOwner 11 -> 2 (SecretListFilter + new Db\SecretRowWindow sort/direction/limit/offset; new findAllByOwner(type, id, state) for the six whole-vault sweeps, ALL_ROWS = 100000; golden SQL test unchanged and green), plus three units that had grown on the branch (RotationAlerts::requested, SecretListQuery::ofRoute -> filtersOf, SecretService::keepListFilters).
+- Verified: full tests/Unit 7191 OK (249 skipped), phpcs 0 errors on changed lib, phpmd (3 rulesets) clean, phpstan 2.4.0 phar OK, gate-122 ratchet vs 552f9e83 0 findings (202 units) using /opt/conduction-knowledge hydra-gates (latest: it flagged the 3 grown units that the vendored copy passed). Mutations caught (findAllByOwner limit, list() owner).
+- SecretMapper now carries reasoned ExcessiveClassComplexity + CouplingBetweenObjects suppressions (findAllByOwner/SecretRowWindow tipped both by one).
+- TRAP: run the ratchet with the LATEST hydra-gates (/opt/conduction-knowledge/hydra-gates/scripts/lib/check_sig_maintainability.py ratchet --base-ref 552f9e83 .); the vendored one missed NLOC growth.
+- Left: AuditEvent/AuditEventFactory for* (6; ~151 sites), NotificationService::notify (5; 38 sites + interface), SecretService::update (5; interface), CredentialFields::stamp (5), ApplicationSecretRequestService createForApplication* (5, OpenConnector seam), TrustedExtensionOrigin::process (library-fixed, leave). Then the PHP duplication lever.
