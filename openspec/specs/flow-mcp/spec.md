@@ -36,6 +36,7 @@ Every tool id SHALL be namespaced with the app id.
 - **THEN** the queued run's context carries `inputs: {"label": "urgent"}`
 - **AND** a later step reads it as `{{inputs.label}}`
 - **AND** `parameters` that is not an object of plain-identifier names is refused before a run is queued
+- @e2e exclude covered by tests/Unit/Mcp/BuiltIn/FlowMcpToolProviderTest.php::testRunFlowPassesItsParametersAsTheRunsInputs, tests/Unit/Service/Flow/FlowRunServiceTest.php::testRunParametersReachALaterStepAsInputs, tests/Unit/Mcp/BuiltIn/FlowMcpToolProviderTest.php::testRunFlowRefusesParametersThatAreAList and tests/Unit/Mcp/BuiltIn/FlowMcpToolProviderTest.php::testRunFlowRefusesAParameterNameThatIsNotAnIdentifier (phpunit)
 
 #### Scenario: Status of an unknown run is not-found, not an error
 

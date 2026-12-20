@@ -267,6 +267,40 @@ class CopyPinNode implements IFlowNode {
 	}
 }
 
+class CopyLabelNode implements IFlowNode {
+	public function getId(): string {
+		return 'test.copy-label';
+	}
+
+	public function getDisplayName(): string {
+		return 'Copy label';
+	}
+
+	public function getDescription(): string {
+		return 'Copies inputs.label to tag, the way a later step reads {{inputs.label}}.';
+	}
+
+	public function getIcon(): string {
+		return 'i.svg';
+	}
+
+	public function isAvailableForScope(int $scope): bool {
+		return true;
+	}
+
+	public function validateConfig(array $config): void {
+	}
+
+	public function execute(FlowNodeCall $call): array {
+		$items = $call->items;
+		foreach ($items as $index => $item) {
+			$items[$index]['json']['tag'] = ($item['json']['inputs']['label'] ?? null);
+		}
+
+		return $items;
+	}
+}
+
 class FlowRunServiceTest extends TestCase {
 
 	private LoggerInterface&\PHPUnit\Framework\MockObject\MockObject $logger;
@@ -307,6 +341,7 @@ class FlowRunServiceTest extends TestCase {
 					$event->registerNode($this->retryBranch);
 					$event->registerNode($this->asker);
 					$event->registerNode(new CopyPinNode());
+					$event->registerNode(new CopyLabelNode());
 					$event->registerNode(
 						new \OCA\OpenRegister\Service\Flow\Nodes\ActionInputsNode(
 							$this->createMock(\OCP\IL10N::class),
@@ -932,6 +967,31 @@ class FlowRunServiceTest extends TestCase {
 		$this->assertSame(ObjectActionSecrets::REDACTED, $run->getItems()[0]['json']['code']);
 		$this->assertStringNotContainsString('"4321"', (string)json_encode(value: $run->getLog()));
 	}//end testACopiedWriteOnlyInputIsNotStored()
+
+	/**
+	 * The parameters an agent passes to `openregister.runFlow` become the run's
+	 * `inputs` (FlowMcpToolProviderTest), and a later step reads them there: the
+	 * action-inputs step puts them on the items, so `{{inputs.label}}` is "urgent".
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-mcp/spec.md#requirement-flows-are-runnable-by-an-agent-over-mcp-req-fmcp-001
+	 */
+	public function testRunParametersReachALaterStepAsInputs(): void {
+		$flow = [
+			'id' => 'f1',
+			'nodes' => [['id' => 'inputs', 'type' => 'openregister.action-inputs'], ['id' => 'tag', 'type' => 'test.copy-label']],
+			'edges' => [['id' => 'e1', 'from' => 'inputs', 'to' => 'tag']],
+		];
+		$run = $this->service->queueRun(
+			flowId: 'f1',
+			options: new FlowRunQueueOptions(user: 'alice', context: ['inputs' => ['label' => 'urgent']])
+		);
+		$run = $this->service->executePass(pass: new FlowRunPass(run: $run, flow: $flow, subject: new RunSubject()), origin: new FlowRunOrigin());
+
+		$this->assertSame(FlowRun::STATUS_COMPLETED, $run->getStatus());
+		$this->assertSame('urgent', $run->getItems()[0]['json']['tag']);
+	}//end testRunParametersReachALaterStepAsInputs()
 
 	public function testTheLogAccumulatesAcrossASuspension(): void {
 		$run = $this->service->queueRun(flowId: 'f1', options: new FlowRunQueueOptions(user: 'alice'));
