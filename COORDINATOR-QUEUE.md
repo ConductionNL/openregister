@@ -30256,3 +30256,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T22:30:03Z launchpad-board-fill-1220 (pool rn-7) NOTE local-only: at 390 wide, placements whose widget is not registered (pipelinq KPIs, Mail) still keep their grid rows, leaving a ~950 px empty band between weather and Today; on desktop fitRows collapses them. Harmless where all apps are installed (cloud); flagged in case a tenant lacks an app.
 - 2026-12-20T22:30Z or-unit-U13 interfacing: HALTED (no WORKER= in routine prompt; no unpushed work, no leases held) [skip ci]
 - 2026-12-20T22:33:08Z perf-decidiq-d1 HALTED
+- 2026-12-20T22:33:39Z or-phpmd-coupling (pool dd-7) RERUN openregister#16501 run 50672813140: mysql shard 4 cancelled at the 60-min limit in 'Measure merge-base coverage' (infra, not a test); rerun-failed-jobs refused while the run's Quality Report job was still running
