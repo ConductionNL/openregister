@@ -3351,6 +3351,7 @@ components:
       - ".*/lib/Service/Mcp/[^/]*"
       - ".*/lib/Service/ObjectSource/ConfiguredSourceUpstream[.]php"
       - ".*/lib/Service/ObjectSource/OpenConnectorHttpProvider[.]php"
+      - ".*/lib/Service/ObjectSource/OpenConnectorRows[.]php"
       - ".*/lib/Service/Observability/[^/]*"
       - ".*/lib/Service/Outbound/[^/]*"
       - ".*/lib/Service/Rbac/TokenGrantRenewals[.]php"

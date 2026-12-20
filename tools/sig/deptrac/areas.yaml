@@ -6682,6 +6682,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/ObjectSource/OpenConnectorHttpProvider[.]php$'
         - type: directory
+          value: 'lib/Service/ObjectSource/OpenConnectorRows[.]php$'
+        - type: directory
           value: 'lib/Service/Observability/[^/]*$'
         - type: directory
           value: 'lib/Service/Outbound/[^/]*$'

@@ -361,37 +361,8 @@ class OpenConnectorHttpProvider implements ObjectSourceProviderInterface {
 	 * @spec openspec/changes/external-register-view-leaf/specs/object-source-providers/spec.md
 	 */
 	public static function rows(array $body, string $path): array {
-		$node = $body;
-		if (array_is_list($body) === false) {
-			$node = self::atPath(node: $body, path: $path);
-		}
-
-		if (is_array($node) === false) {
-			return [];
-		}
-
-		return array_filter($node, 'is_array');
+		return (new OpenConnectorRows())->of(body: $body, path: $path);
 	}//end rows()
-
-	/**
-	 * The value at a dot path; null when a segment is missing.
-	 *
-	 * @param array<mixed> $node The decoded body.
-	 * @param string       $path The dot path.
-	 *
-	 * @return mixed
-	 */
-	private static function atPath(array $node, string $path): mixed {
-		foreach (explode('.', $path) as $segment) {
-			if (is_array($node) === false || array_key_exists($segment, $node) === false) {
-				return null;
-			}
-
-			$node = $node[$segment];
-		}
-
-		return $node;
-	}//end atPath()
 
 	/**
 	 * GET a path at the configured source; null when the read fails.
