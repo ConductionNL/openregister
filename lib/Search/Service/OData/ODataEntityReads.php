@@ -188,15 +188,7 @@ final class ODataEntityReads {
 	 */
 	private function recordAndMeta(mixed $item, callable $readable): array {
 		if ($item instanceof ObjectEntity === true) {
-			$data = $item->filterAsRecord(data: $item->getObject(), filter: $readable);
-			$meta = [
-				'id' => $item->getUuid(),
-				'created' => $item->getCreated(),
-				'updated' => $item->getUpdated(),
-				'owner' => $item->getOwner(),
-				'organisation' => $item->getOrganisation(),
-			];
-			return [$data, $meta];
+			return self::entityRecord(item: $item, readable: $readable);
 		}
 
 		$row = [];
@@ -208,6 +200,26 @@ final class ODataEntityReads {
 		unset($data['@self']);
 		return [$data, self::rowMeta(row: $row)];
 	}//end recordAndMeta()
+
+	/**
+	 * The readable record and the metadata of an ObjectEntity search result.
+	 *
+	 * @param ObjectEntity $item     The object.
+	 * @param callable     $readable Filters a record to the properties the caller may read.
+	 *
+	 * @return array{0: array<string, mixed>, 1: array<string, mixed>} The record and its metadata.
+	 */
+	private static function entityRecord(ObjectEntity $item, callable $readable): array {
+		$meta = [
+			'id' => $item->getUuid(),
+			'created' => $item->getCreated(),
+			'updated' => $item->getUpdated(),
+			'owner' => $item->getOwner(),
+			'organisation' => $item->getOrganisation(),
+		];
+
+		return [$item->filterAsRecord(data: $item->getObject(), filter: $readable), $meta];
+	}//end entityRecord()
 
 	/**
 	 * The metadata of a serialised row, read from its `@self` block.
