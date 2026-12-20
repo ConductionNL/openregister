@@ -1370,6 +1370,7 @@ organisation, shared master data) admits them.
 - **GIVEN** a referenced object owned by an organisation that is neither the Default Organisation nor in the saving organisation's scope
 - **WHEN** the reference is resolved
 - **THEN** it MUST resolve to `null` and the refusal MUST be logged
+- @e2e exclude no screen of its own; asserted by phpunit:Service\Calculation\ReferenceTenantGuardDefaultOrganisationTest::testAnotherOrganisationsRowStaysRefused
 
 #### Scenario: No Default Organisation configured
 @e2e exclude needs the app's Default Organisation config removed or unreadable; the outcome is an absence no screen distinguishes

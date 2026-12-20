@@ -85,6 +85,7 @@ class ManifestServiceTest extends TestCase {
 	 * Manifests without currentUserSchema must be returned exactly as provided.
 	 *
 	 * @return void
+	 * @spec openspec/specs/openregister-app-manifest/spec.md#scenario-no-currentuserschema-leaves-the-manifest-untouched
 	 */
 	public function testManifestWithoutCurrentUserSchemaIsUnchanged(): void {
 		$manifest = ['version' => '1.0.0', 'pages' => []];
@@ -137,6 +138,7 @@ class ManifestServiceTest extends TestCase {
 	 * must return the minimal fallback { id, roles: ["learner"] }.
 	 *
 	 * @return void
+	 * @spec openspec/specs/openregister-app-manifest/spec.md#scenario-authenticated-user-without-a-profile-gets-the-minimal-fallback
 	 */
 	public function testUserWithoutProfileGetsFallback(): void {
 		$user = $this->createMock(IUser::class);

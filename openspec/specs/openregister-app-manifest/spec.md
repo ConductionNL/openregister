@@ -338,6 +338,7 @@ and skipped, and MUST NOT fail the request.
 - **GIVEN** a manifest with no `currentUserSchema` key
 - **WHEN** it is enriched
 - **THEN** the returned manifest MUST be identical to the input
+- @e2e exclude no screen of its own; asserted by phpunit:Service\ManifestServiceTest::testManifestWithoutCurrentUserSchemaIsUnchanged
 
 #### Scenario: Invalid schema slug fails closed
 
@@ -359,6 +360,7 @@ and skipped, and MUST NOT fail the request.
 - **GIVEN** an authenticated user with no profile object for the declared schema
 - **WHEN** the manifest is enriched
 - **THEN** `runtime.user` MUST be `{ id: <uid>, roles: ["learner"] }`
+- @e2e exclude no screen of its own; asserted by phpunit:Service\ManifestServiceTest::testUserWithoutProfileGetsFallback
 
 #### Scenario: Fields outside the allowlist are not surfaced
 

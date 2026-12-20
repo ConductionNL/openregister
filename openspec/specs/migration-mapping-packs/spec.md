@@ -335,6 +335,7 @@ every save.
 - **WHEN** they send `PUT /api/migration-packs/{id}` with `{"definition": {"id": "e2e-pack", ...}}`
 - **THEN** the answer is HTTP 200, not 404
 - **AND** row `{id}` is updated and keeps slug `e2e-pack`
+- @e2e exclude no screen of its own; asserted by phpunit:Controller\MigrationPacksControllerTest::testUpdateEnvelopeKeepsRouteIdAndBodySlug
 
 #### Scenario: A raw body still creates a pack
 
@@ -451,12 +452,14 @@ shows the fields the import would write and the row's errors.
 - **GIVEN** an administrator and a valid definition
 - **WHEN** they send a preview with 20 rows that take more than 1 MiB as JSON together
 - **THEN** the server answers 400 with `error` `invalid-request` and maps nothing
+- @e2e exclude no screen of its own; asserted by phpunit:Controller\MigrationPacksControllerTest::testPreviewRejectsAnOversizedRequest
 
 #### Scenario: A non-admin cannot run a preview
 
 - **GIVEN** a signed-in non-admin and a valid definition
 - **WHEN** they send a preview
 - **THEN** the server answers 403 and maps nothing
+- @e2e exclude no screen of its own; asserted by phpunit:Controller\MigrationPacksControllerTest::testPreviewRejectsNonAdmin
 
 ### Requirement: Migration pack writes MUST require a CSRF token
 

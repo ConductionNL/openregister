@@ -564,6 +564,9 @@ class MigrationPacksControllerTest extends TestCase {
 		$this->assertSame(200, $response->getStatus());
 	}
 
+	/**
+	 * @spec openspec/specs/migration-mapping-packs/spec.md#scenario-an-envelope-update-keeps-the-route-id-and-the-slug
+	 */
 	public function testUpdateEnvelopeKeepsRouteIdAndBodySlug(): void {
 		$this->setupUser('admin', true);
 		$request = new MergingRequestFake(
@@ -1177,6 +1180,9 @@ class MigrationPacksControllerTest extends TestCase {
 		$this->assertSame('invalid-request', $response->getData()['error']);
 	}
 
+	/**
+	 * @spec openspec/specs/migration-mapping-packs/spec.md#scenario-an-oversized-preview-request-is-refused
+	 */
 	public function testPreviewRejectsAnOversizedRequest(): void {
 		$this->setupUser('admin', true);
 		$wide = ['Naam' => str_repeat('x', (int)(MigrationPackRequestReader::MAX_PREVIEW_BYTES / 2))];
@@ -1209,6 +1215,9 @@ class MigrationPacksControllerTest extends TestCase {
 		);
 	}
 
+	/**
+	 * @spec openspec/specs/migration-mapping-packs/spec.md#scenario-a-non-admin-cannot-run-a-preview
+	 */
 	public function testPreviewRejectsNonAdmin(): void {
 		$this->setupUser('alice', false);
 		$response = $this->previewController(['definition' => $this->validDefinition(), 'rows' => []])->preview();
