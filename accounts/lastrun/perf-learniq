@@ -1,1 +1,1 @@
-2026-12-19T23:22:22Z dd-8 learniq#3504 timed on NC 35 refstack without Xdebug: better or equal on all 6 pages (-20..-60 ms over floor); re-measured items 567/1436 (4 pages still over +150 on main, fc 360-580); refstack.sh drops Xdebug from fpm
+2026-12-20T00:11:51Z cx-3 learniq#3508 user_preferences carry (needs nextcloud-vue#3618 released)

@@ -66,3 +66,6 @@
 2026-12-19T23:59:38Z dd-5 end app-stackiq green:yes scenarios:covered 168->165 (combined base) perf:0 sig:0 (stackiq#2872)
 - 2026-12-19T23:59:38Z dd-5 run-end 17m reason:other: ~45m budget reached after one PR batch (wrap-up at 17m since start-heartbeat; clone/setup preceded) lanes:app-stackiq
 2026-12-19T23:59:49Z dd-5 correction: previous run-end line was premature (17m, mis-timed); continuing with the next lane
+2026-12-20T00:02:43Z dd-8 start
+2026-12-20T00:08:11Z dd-5 end perf-learniq items 1/1 PR 3507
+2026-12-20T00:11:35Z dd-7 end perf-openregister items 1/1 PR none (met + 1 dropped)
