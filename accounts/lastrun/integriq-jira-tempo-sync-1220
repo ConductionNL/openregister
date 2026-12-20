@@ -1,1 +1,1 @@
-2026-12-20T16:04:04Z cx-3 humaniq#1633 READY (event upsert by id, employeeId/details, 4 decimals); #4937 5b6010c restricted issues held back+counted; next: integriq books worklogs via the event after #1633 merges
+2026-12-20T16:13:19Z cx-3 #4937 36f18ea: restricted issues held back (REQ-JTS-017) + hours/mark through humaniq's event (REQ-JTS-018); humaniq#1633 READY (REQ-TEC-013..016)
