@@ -160,6 +160,9 @@ class TaskSequenceServiceTest extends TestCase {
 		return $sequence;
 	}//end runningSequence()
 
+	/**
+	 * @spec openspec/specs/flow-approval-consolidation/spec.md#scenario-provisioning-enables-only-the-first-position
+	 */
 	public function testProvisioningCreatesEveryPositionAndEnablesOnlyTheFirst(): void {
 		$sequence = $this->service->provision(chain: new ResolvedChain(template: $this->template()), anchor: new SequenceAnchor(objectUuid: 'obj-1', requesterId: 'alice'));
 

@@ -92,6 +92,9 @@ final class ClassificationFloorGuardTest extends TestCase {
 		$this->assertSame(['type-1'], $asked);
 	}
 
+	/**
+	 * @spec openspec/specs/classification-clearance/spec.md#scenario-raising-above-the-floor-is-allowed
+	 */
 	public function testRaisingAboveOrMatchingTheFloorIsAllowed(): void {
 		$guard = self::guard(['type-1' => ['minimum' => 'zaakvertrouwelijk']]);
 		$schema = self::schema(['property' => 'minimum', 'sourceRelation' => 'documentType']);

@@ -1630,6 +1630,7 @@ literal string.
 - **GIVEN** the term `dakkapel AND (geweigerd`
 - **WHEN** it is searched
 - **THEN** the response is a refusal naming the position of the fault, and holds no results
+- @e2e exclude no screen of its own; asserted by phpunit:Controller\ObjectsControllerSearchRefusalTest::testAnUnbalancedBracketIsRefusedWithThePosition
 
 ### Requirement: A property declares its match type and its input control (REQ-SQF-003)
 

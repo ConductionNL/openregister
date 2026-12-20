@@ -47,6 +47,7 @@ re-opened. A further attempt at the same approval SHALL open a NEW sequence.
 - **THEN** three tasks MUST exist
 - **AND** exactly one of them, at the first position, MUST be enabled
 - **AND** the other two MUST be non-terminal and not enabled
+- @e2e exclude no screen of its own; asserted by phpunit:Service\Task\TaskSequenceServiceTest::testProvisioningCreatesEveryPositionAndEnablesOnlyTheFirst
 
 #### Scenario: An approving decision enables the next position in the same request
 

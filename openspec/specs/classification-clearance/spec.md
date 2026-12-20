@@ -180,3 +180,4 @@ requested level and the floor. A save that raises the label SHALL be allowed.
 - **GIVEN** the same object
 - **WHEN** a caller saves it with `geheim`
 - **THEN** the save succeeds
+- @e2e exclude no screen of its own; asserted by phpunit:Service\Object\SaveObject\ClassificationFloorGuardTest::testRaisingAboveOrMatchingTheFloorIsAllowed

@@ -116,6 +116,7 @@ A class implementing `OCP\Activity\IProvider` MUST be registered to parse OpenRe
 - **THEN** the event's parsed subject SHALL be set to `'Object created: Omgevingsvergunning'` (translated)
 - **AND** the rich subject SHALL be set to `'Object created: {title}'` with a `highlight` parameter for the title
 - **AND** the event icon SHALL be set to the OpenRegister app icon URL
+- @e2e exclude an activity provider contract with no screen of its own; asserted by phpunit:Activity\ProviderSubjectHandlerTest::testApplySubjectTextObjectCreated, Activity\ProviderSubjectHandlerTest::testApplySubjectTextBuildRichParams and Activity\ProviderTest::testParseHandlesValidEvent
 
 #### Scenario: Provider parses all nine subjects
 - **GIVEN** the provider handles subjects: `object_created`, `object_updated`, `object_deleted`, `register_created`, `register_updated`, `register_deleted`, `schema_created`, `schema_updated`, `schema_deleted`
@@ -160,18 +161,21 @@ Three `ActivitySettings` subclasses MUST be registered so users can independentl
 - **AND** stream SHALL be enabled by default
 - **AND** mail SHALL be disabled by default
 - **AND** both stream and mail SHALL be user-changeable
+- @e2e exclude an activity settings contract with no screen of its own; asserted by phpunit:Activity\ActivitySettingsTest::testTheSettingAnswersAsRecorded
 
 #### Scenario: Register activity setting
 - **GIVEN** the activity settings page
 - **WHEN** OpenRegister settings are displayed
 - **THEN** a setting with identifier `'openregister_registers'` and name `t('openregister', 'Register changes')` SHALL appear
 - **AND** it SHALL share the group `'openregister'`
+- @e2e exclude an activity settings contract with no screen of its own; asserted by phpunit:Activity\ActivitySettingsTest::testTheSettingAnswersAsRecorded
 
 #### Scenario: Schema activity setting
 - **GIVEN** the activity settings page
 - **WHEN** OpenRegister settings are displayed
 - **THEN** a setting with identifier `'openregister_schemas'` and name `t('openregister', 'Schema changes')` SHALL appear
 - **AND** it SHALL share the group `'openregister'`
+- @e2e exclude an activity settings contract with no screen of its own; asserted by phpunit:Activity\ActivitySettingsTest::testTheSettingAnswersAsRecorded
 
 ### Requirement: Activity components MUST be registered via info.xml
 

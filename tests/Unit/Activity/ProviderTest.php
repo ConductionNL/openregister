@@ -63,6 +63,8 @@ class ProviderTest extends TestCase {
 
 	/**
 	 * Test: parse() processes a valid openregister event correctly.
+	 *
+	 * @spec openspec/specs/activity-provider/spec.md#scenario-provider-parses-object-created-event
 	 */
 	public function testParseHandlesValidEvent(): void {
 		$this->urlGenerator->method('getAbsoluteURL')->willReturn('https://example.com/icon.svg');
