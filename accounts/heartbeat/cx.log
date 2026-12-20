@@ -1900,3 +1900,5 @@
 2026-12-20T04:23:42Z cx-3 end app-stackiq green:yes scenarios:0 perf:0 sig:15 units (#2880 4dd7032)
 - 2026-12-20T04:23:42Z cx-3 run-end 43m reason:goal-done-next-app-taken lanes:coordinator,app-stackiq,perf-integriq,perf-decidiq
 2026-12-20T04:26:00Z cx-1 start
+2026-12-20T04:27:18Z cx-5 end app-openregister green:main CI cancelled by central timeouts (.github#1145, no app red) scenarios:uncovered 2474->2189 perf:0 sig:0
+- 2026-12-20T04:27:18Z cx-5 run-end 33m reason:other: openregister coverage pass done (285 scenarios linked); remaining OR candidates need new tests that do not fit the run's tail; notes handed over in app-state lanes:perf-learniq(waiting),app-openregister
