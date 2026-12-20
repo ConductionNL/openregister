@@ -138,10 +138,21 @@ class ReferentialIntegrityServiceBranchTest extends TestCase {
 			]
 		);
 
+		$inserted = null;
 		$this->auditTrailMapper->expects($this->once())
-			->method('insert');
+			->method('insert')
+			->willReturnCallback(static function ($entry) use (&$inserted) {
+				$inserted = $entry;
+				return $entry;
+			});
 
 		$this->service->logRestrictBlock(new RefusedDeletion(objectUuid: 'target-uuid', schemaId: '5', userId: 'admin'), $analysis);
+
+		$this->assertSame('referential_integrity.restrict_blocked', $inserted->getAction());
+		$this->assertSame(
+			['blockerCount' => 2, 'blockerSchema' => '10', 'blockerProperty' => 'parentRef', 'reason' => 'RESTRICT constraint prevents deletion'],
+			array_intersect_key($inserted->getChanged(), array_flip(['blockerCount', 'blockerSchema', 'blockerProperty', 'reason']))
+		);
 	}
 
 	public function testLogRestrictBlockEmptyBlockers(): void {

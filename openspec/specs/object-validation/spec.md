@@ -21,6 +21,7 @@ When a non-required property holds null and its enum does not list null, validat
 - GIVEN a required string property with an enum
 - WHEN it holds null
 - THEN validation fails
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Object\ValidateObjectStoredNullTest::testARequiredNullStillFails
 
 ### Requirement: A schema's inline composition subschemas are enforced
 
@@ -43,3 +44,4 @@ The schema object OpenRegister validates an object against SHALL carry the `allO
 - **GIVEN** a schema whose `allOf` holds `"person"`, `{"$ref": "#/components/schemas/Party"}` and one inline subschema
 - **WHEN** its validation schema object is built
 - **THEN** its `allOf` SHALL hold only the inline subschema
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\SchemaInlineCompositionTest::testReferencesToOtherSchemasAreLeftOut

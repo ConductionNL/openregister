@@ -373,6 +373,7 @@ its generic form.
 - **GIVEN** the same task
 - **WHEN** dossiq completes it in-process for subject `bsn-1` with `viaApp` = `dossiq`
 - **THEN** the task is completed
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Portal\PortalTaskServiceTest::testATaskNamingItsAppIsCompletedByThatAppOnly
 
 #### Scenario: Another app or a stranger cannot
 

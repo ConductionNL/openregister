@@ -300,6 +300,7 @@ Each integrity action MUST produce an audit trail entry via `ReferentialIntegrit
 - **GIVEN** person deletion is blocked by RESTRICT
 - **THEN** `logRestrictBlock()` MUST create an audit entry with `action: referential_integrity.restrict_blocked`
 - **AND** the entry MUST include `blockerCount`, `blockerSchema`, `blockerProperty`, and `reason`
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Object\ReferentialIntegrityServiceBranchTest::testLogRestrictBlockLogsAuditTrail
 
 #### Scenario: Audit SET_NULL and SET_DEFAULT actions
 - **GIVEN** person deletion triggers SET_NULL on 2 tasks and SET_DEFAULT on 1 contract

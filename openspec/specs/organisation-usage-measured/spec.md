@@ -37,3 +37,4 @@ measured it, and SHALL report null, never 0, for a figure it cannot measure.
 - **GIVEN** a viewer without access to the organisation
 - **WHEN** they read it
 - **THEN** the response is 403 and nothing is measured
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\OrganisationControllerTest::testShowDoesNotMeasureWhenNoAccess

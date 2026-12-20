@@ -57,3 +57,4 @@ When `anonymisation.personRegister` names a source (an OpenRegister schema with 
 - **GIVEN** no `anonymisation.personRegister`
 - **WHEN** detection runs
 - **THEN** confidences are unchanged and the run records `personRegister: not-configured`
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\TextExtraction\EntityRecognitionCapacityTest::testWithoutARegisterTheRunRecordsNotConfigured

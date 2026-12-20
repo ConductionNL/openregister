@@ -182,6 +182,7 @@ resolver's proposal SHALL apply, so the existing behaviour is unchanged.
 - **GIVEN** two party records, one with the correct address and the other with the correct phone number
 - **WHEN** the merge is previewed and executed with a decision map naming the first for `address` and the second for `phone`
 - **THEN** the survivor holds that address and that phone number
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Merge\MergeFieldDecisionTest::testExecutionAppliesExactlyTheApprovedMap
 
 #### Scenario: a decision map that does not match the preview is refused
 

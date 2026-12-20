@@ -239,6 +239,7 @@ The task SHALL NOT complete. Specifically, after a failed completion:
 - **GIVEN** a task whose completion was refused for a missing required field
 - **WHEN** its audit trail is read
 - **THEN** it MUST NOT contain a completion entry
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Task\TaskServiceTest::testARefusedCompletionIsAuditedDistinctlyFromACompletion
 
 ### Requirement: The form a task presents is the one its flow version declared
 
