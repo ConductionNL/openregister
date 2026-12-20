@@ -1271,6 +1271,7 @@ components:
       - ".*/lib/Service/Object/TransitionAuthorizationInterface[.]php"
       - ".*/lib/Service/Object/TransitionAuthorizationRun[.]php"
       - ".*/lib/Service/Object/TranslationHandler[.]php"
+      - ".*/lib/Service/Object/TranslationSaveValue[.]php"
       - ".*/lib/Service/Object/TranslationHandlerInterface[.]php"
       - ".*/lib/Service/Object/TranslationSaveTarget[.]php"
       - ".*/lib/Service/Object/TranslationScope[.]php"

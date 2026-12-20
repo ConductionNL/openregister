@@ -2530,6 +2530,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Object/TranslationHandler[.]php$'
         - type: directory
+          value: 'lib/Service/Object/TranslationSaveValue[.]php$'
+        - type: directory
           value: 'lib/Service/Object/TranslationHandlerInterface[.]php$'
         - type: directory
           value: 'lib/Service/Object/TranslationSaveTarget[.]php$'
