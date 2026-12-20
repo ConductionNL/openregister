@@ -3773,6 +3773,7 @@ Service/Task/TaskState.php,81,Service,Work,Work/Service/Task/TaskState.php,3,315
 Service/Task/TaskSubjectAccessGuard.php,91,Service,Work,Work/Service/Task/TaskSubjectAccessGuard.php,0,,Processes
 Service/Task/TaskSubjectLocator.php,94,Service,Work,Work/Service/Task/TaskSubjectLocator.php,0,287,Processes
 Service/Task/TaskTemporalProjection.php,38,Service,Work,Work/Service/Task/TaskTemporalProjection.php,0,417,Processes
+Service/Task/TaskRowDerivations.php,,Service,,,,,Processes
 Service/Task/TaskVtodoStatusMapping.php,58,Service,Work,Work/Service/Task/TaskVtodoStatusMapping.php,0,,Processes
 Service/Task/TaskVtodoWriteBackGate.php,153,Service,Work,Work/Service/Task/TaskVtodoWriteBackGate.php,0,174,Processes
 Service/Task/VtodoCalendarLocator.php,44,Service,Work,Work/Service/Task/VtodoCalendarLocator.php,0,,Processes

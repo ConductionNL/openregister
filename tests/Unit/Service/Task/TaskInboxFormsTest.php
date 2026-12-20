@@ -43,6 +43,7 @@ use RuntimeException;
  * The form surface on inbox rows.
  *
  * @covers \OCA\OpenRegister\Service\Task\TaskInboxService
+ * @covers \OCA\OpenRegister\Service\Task\TaskRowDerivations
  * @uses \OCA\OpenRegister\Db\Task
  * @uses \OCA\OpenRegister\Db\TaskInboxCriteria
  * @uses \OCA\OpenRegister\Db\TaskInboxAnchor

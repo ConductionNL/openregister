@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Task;
 
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+
 /**
  * An inbox page window: the page size clamped to 1..500 and a non-negative
  * offset, and the envelope a page is answered in.
@@ -73,4 +75,15 @@ final class TaskInboxPage {
 			'offset' => $this->offset,
 		];
 	}//end envelope()
+
+	/**
+	 * This window as the datastore's list query.
+	 *
+	 * @return ListQuery The limit and offset.
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
+	 */
+	public function listQuery(): ListQuery {
+		return new ListQuery(limit: $this->limit, offset: $this->offset);
+	}//end listQuery()
 }//end class

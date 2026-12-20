@@ -46,6 +46,7 @@ use Psr\Log\NullLogger;
  * Pagination, totals, visibility plumbing and display-title synthesis.
  *
  * @covers \OCA\OpenRegister\Service\Task\TaskInboxService
+ * @covers \OCA\OpenRegister\Service\Task\TaskRowDerivations
  * @covers \OCA\OpenRegister\Service\Task\TaskTemporalProjection
  * @covers \OCA\OpenRegister\Db\TaskInboxCriteria
  * @covers \OCA\OpenRegister\Db\Task

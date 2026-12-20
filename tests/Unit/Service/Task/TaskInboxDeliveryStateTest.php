@@ -36,6 +36,7 @@ use RuntimeException;
  * Tests for the delivery half of {@see TaskInboxService}.
  *
  * @covers \OCA\OpenRegister\Service\Task\TaskInboxService
+ * @covers \OCA\OpenRegister\Service\Task\TaskRowDerivations
  * @covers \OCA\OpenRegister\Db\PortalTaskDelivery
  * @uses \OCA\OpenRegister\Db\Task
  * @uses \OCA\OpenRegister\Service\Task\TaskTemporalProjection

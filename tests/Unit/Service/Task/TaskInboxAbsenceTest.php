@@ -36,6 +36,7 @@ use Psr\Log\NullLogger;
  * Design D-6: the absent flag on the inbox row.
  *
  * @covers \OCA\OpenRegister\Service\Task\TaskInboxService
+ * @covers \OCA\OpenRegister\Service\Task\TaskRowDerivations
  * @uses \OCA\OpenRegister\Service\Task\TaskTemporalProjection
  * @uses \OCA\OpenRegister\Service\Task\InboxListing
  * @uses \OCA\OpenRegister\Db\Task

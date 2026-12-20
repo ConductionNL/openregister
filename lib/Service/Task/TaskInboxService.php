@@ -35,9 +35,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Task;
 
-use OCA\OpenRegister\Kernel\Contracts\ListQuery;
-use OCA\OpenRegister\Db\PortalTaskDelivery;
-use OCA\OpenRegister\Db\PortalTaskDeliveryMapper;
 use OCA\OpenRegister\Db\TaskInboxCriteria;
 use OCA\OpenRegister\Db\TaskMapper;
 use OCA\OpenRegister\Kernel\Contracts\TaskInterface;
@@ -48,18 +45,15 @@ use Throwable;
  * Lists and counts tasks for a caller, with subject context attached.
  *
  * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
- *
- * @SuppressWarnings(PHPMD.StaticAccess) PortalTaskDelivery::summarise is a
- * stateless fold over rows; an instance to call it would be a second copy.
  */
 class TaskInboxService implements TaskInboxServiceInterface {
 
 	/**
-	 * The ONE overdue derivation: a pure function of a task and a clock, so it is built here, not injected.
+	 * The due fields, the clock and the delivery rows of a row.
 	 *
-	 * @var TaskTemporalProjection
+	 * @var TaskRowDerivations
 	 */
-	private readonly TaskTemporalProjection $temporal;
+	private readonly TaskRowDerivations $derivations;
 
 	/**
 	 * Absences read in this request, by user id.
@@ -85,7 +79,7 @@ class TaskInboxService implements TaskInboxServiceInterface {
 		private readonly TaskInboxSubjectSources $subjects = new TaskInboxSubjectSources(),
 		private readonly TaskInboxRowFlags $flags = new TaskInboxRowFlags(),
 	) {
-		$this->temporal = new TaskTemporalProjection();
+		$this->derivations = new TaskRowDerivations(subjects: $subjects, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -151,7 +145,7 @@ class TaskInboxService implements TaskInboxServiceInterface {
 			return $page->envelope(results: [], total: 0);
 		}
 
-		$tasks = $this->tasks->findInbox(criteria: $criteria, page: new ListQuery(limit: $page->limit, offset: $page->offset));
+		$tasks = $this->tasks->findInbox(criteria: $criteria, page: $page->listQuery());
 		$total = $this->tasks->countInbox(criteria: $criteria);
 		$listing = $this->listingFor(tasks: $tasks, caller: $criteria->uid);
 		$results = [];
@@ -174,7 +168,7 @@ class TaskInboxService implements TaskInboxServiceInterface {
 		$subjects = $this->subjectContexts(tasks: $tasks);
 		$openBlockers = $this->openBlockers(tasks: $tasks);
 
-		return new InboxListing(subjects: $subjects, now: $this->temporal->now(), openBlockers: $openBlockers, caller: $caller);
+		return new InboxListing(subjects: $subjects, now: $this->derivations->now(), openBlockers: $openBlockers, caller: $caller);
 	}//end listingFor()
 
 	/**
@@ -266,7 +260,7 @@ class TaskInboxService implements TaskInboxServiceInterface {
 	 */
 	private function derivedFields(TaskInterface $task, InboxListing $listing): array {
 		return array_merge(
-			$this->dueFields(task: $task, now: $listing->now),
+			$this->derivations->dueFields(task: $task, listing: $listing),
 			$this->deliveryFields(task: $task),
 			$this->absenceFields(task: $task)
 		);
@@ -349,25 +343,6 @@ class TaskInboxService implements TaskInboxServiceInterface {
 	}//end subjectIn()
 
 	/**
-	 * The due fields of a row. Derived, never stored: the projection is
-	 * attached to the ROW, and the row alone.
-	 *
-	 * @param TaskInterface $task The task.
-	 * @param \DateTimeInterface $now The moment to derive them at.
-	 *
-	 * @return array{overdue: mixed, daysUntilDue: mixed, daysOverdue: mixed} The fields.
-	 */
-	private function dueFields(TaskInterface $task, \DateTimeInterface $now): array {
-		$projection = $this->temporal->project(task: $task, now: $now);
-
-		return [
-			'overdue' => $projection['overdue'],
-			'daysUntilDue' => $projection['daysUntilDue'],
-			'daysOverdue' => $projection['daysOverdue'],
-		];
-	}//end dueFields()
-
-	/**
 	 * The delivery state of an external task's ask, for its row.
 	 *
 	 * Summarised from the delivery request records: `requested` until every
@@ -383,43 +358,8 @@ class TaskInboxService implements TaskInboxServiceInterface {
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-external-performer-type-is-portal-scoped-and-never-pooled
 	 */
 	public function deliveryState(TaskInterface $task): array {
-		$rows = null;
-		if ($this->subjects->deliveries !== null) {
-			$rows = $this->deliveryRows(deliveries: $this->subjects->deliveries, task: $task);
-		}
-
-		if ($rows === null) {
-			return [
-				'state' => PortalTaskDelivery::STATE_NOT_RECORDED,
-				'channels' => [],
-				'requestedAt' => null,
-				'deliveredAt' => null,
-			];
-		}
-
-		return PortalTaskDelivery::summarise(rows: $rows);
+		return $this->derivations->deliveryState(task: $task);
 	}//end deliveryState()
-
-	/**
-	 * The task's recorded delivery rows, or null when they cannot be read.
-	 *
-	 * @param PortalTaskDeliveryMapper $deliveries The delivery store.
-	 * @param TaskInterface            $task       The task.
-	 *
-	 * @return array|null The rows, or null after logging why they could not be read.
-	 */
-	private function deliveryRows(PortalTaskDeliveryMapper $deliveries, TaskInterface $task): ?array {
-		try {
-			return $deliveries->findForTask(taskUuid: (string)$task->getUuid());
-		} catch (Throwable $failure) {
-			$this->logger->debug(
-				'[TaskInboxService] Could not read delivery state: ' . $failure->getMessage(),
-				['task' => $task->getUuid()]
-			);
-
-			return null;
-		}
-	}//end deliveryRows()
 
 	/**
 	 * Subject context for a set of tasks, for readers outside this service
@@ -454,7 +394,7 @@ class TaskInboxService implements TaskInboxServiceInterface {
 	public function enrich(TaskInterface $task, ?string $caller = null): array {
 		$listing = new InboxListing(
 			subjects: $this->subjectContexts(tasks: [$task]),
-			now: $this->temporal->now(),
+			now: $this->derivations->now(),
 			openBlockers: $this->openBlockers(tasks: [$task]),
 			caller: $caller
 		);
