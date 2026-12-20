@@ -82,12 +82,10 @@ final class ScheduledFilterOperands {
 		}
 
 		$diagnosis = ' uses operator "%s" and therefore requires "values" to be a non-empty list.';
-		return [
-			$position->failure(
-				code: 'notification-scheduled-bad-filter-values',
-				finding: ['suffix' => '.values', 'value' => $operand, 'diagnosis' => sprintf($diagnosis, (string) $spec['operator'])]
-			),
-		];
+		return $this->failed(
+			position: $position,
+			finding: ['code' => 'notification-scheduled-bad-filter-values', 'suffix' => '.values', 'value' => $operand, 'diagnosis' => sprintf($diagnosis, (string) $spec['operator'])]
+		);
 
 	}//end validateMembershipOperand()
 
@@ -112,12 +110,10 @@ final class ScheduledFilterOperands {
 			(string) $spec['operator'],
 			var_export($operand, true)
 		);
-		return [
-			$position->failure(
-				code: 'notification-scheduled-bad-filter-duration',
-				finding: ['suffix' => '.value', 'value' => $operand, 'diagnosis' => $diagnosis]
-			),
-		];
+		return $this->failed(
+			position: $position,
+			finding: ['code' => 'notification-scheduled-bad-filter-duration', 'suffix' => '.value', 'value' => $operand, 'diagnosis' => $diagnosis]
+		);
 
 	}//end validateDurationOperand()
 
@@ -143,12 +139,10 @@ final class ScheduledFilterOperands {
 			(string) $spec['operator'],
 			var_export($operand, true)
 		);
-		return [
-			$position->failure(
-				code: 'notification-scheduled-bad-filter-instant',
-				finding: ['suffix' => '.value', 'value' => $operand, 'diagnosis' => $diagnosis]
-			),
-		];
+		return $this->failed(
+			position: $position,
+			finding: ['code' => 'notification-scheduled-bad-filter-instant', 'suffix' => '.value', 'value' => $operand, 'diagnosis' => $diagnosis]
+		);
 
 	}//end validateInstantOperand()
 
@@ -171,12 +165,10 @@ final class ScheduledFilterOperands {
 		}
 
 		$diagnosis = sprintf(' uses operator "%s" and therefore requires a scalar "value"; got an array.', $operator);
-		return [
-			$position->failure(
-				code: 'notification-scheduled-bad-filter-value',
-				finding: ['suffix' => '.'.$operandKey, 'value' => $operand, 'diagnosis' => $diagnosis]
-			),
-		];
+		return $this->failed(
+			position: $position,
+			finding: ['code' => 'notification-scheduled-bad-filter-value', 'suffix' => '.'.$operandKey, 'value' => $operand, 'diagnosis' => $diagnosis]
+		);
 
 	}//end validateScalarOperand()
 
@@ -242,4 +234,19 @@ final class ScheduledFilterOperands {
 		}
 
 	}//end dateInterval()
+
+	/**
+	 * The one-error list that rejects an operand.
+	 *
+	 * @param ScheduledFilterPosition $position The entry.
+	 * @param array<string, mixed>    $finding  The error code under `code`, and the suffix, value and diagnosis.
+	 *
+	 * @return array<int, array<string, mixed>> The error.
+	 */
+	private function failed(ScheduledFilterPosition $position, array $finding): array {
+		$code = (string) $finding['code'];
+		unset($finding['code']);
+
+		return [$position->failure(code: $code, finding: $finding)];
+	}//end failed()
 }//end class
