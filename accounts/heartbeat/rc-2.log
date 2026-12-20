@@ -79,3 +79,5 @@
 - 2026-12-20T02:35:07Z rc-2 run-end 1m reason:other: all-app-lanes-leased, remaining free lanes opus-only, waiting on drafts or not due lanes:thematiq-css-consolidation(waiting)
 2026-12-20T04:34:07Z rc-2 start
 2026-12-20T04:35:04Z rc-2 end app-stackiq green:yes scenarios:n/a perf:0 sig:0
+2026-12-20T04:46:46Z rc-2 end app-larpinq green:yes scenarios:n/a perf:0 sig:1 commit
+- 2026-12-20T04:46:46Z rc-2 run-end 12m reason:other: stackiq saturated (nothing free without stack/merges), larpinq one small SIG commit; sandbox composer cost ~10m; ended early on context/time judgement lanes:app-stackiq,app-larpinq
