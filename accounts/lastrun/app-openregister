@@ -1,1 +1,1 @@
-2026-12-20T22:41:53Z cb-2 app-openregister: 2 scenarios linked
+2026-12-20T22:59:31Z dd-5 app-openregister: #16516 gate 1539->1505 (34 scenarios, 4 new tests), #16485 conflict resolved, fix PR #16517 (dangling org merge link)
