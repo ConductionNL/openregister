@@ -151,3 +151,8 @@
 - Goal 1: main CI green on e6201241 (Docs capture red is not CI). #3801/#3802/#3803/#3804 clean. Promotion #3806 (feature/test-coverage -> main) was RED on PHPUnit stable35: InfoXmlLocalisationTest and InfoXmlNextcloudBaselineTest used simplexml_load_file(), which returns false inside a Nextcloud bootstrap (the libxml external entity loader is nulled). Fix: opencatalogi#3807 (feature/fix-oc-infoxml-tests-20261220 -> feature/test-coverage, non-draft), simplexml_load_string(file_get_contents(...)) as the other info.xml tests do. Both tests pass locally; reproduced the failure with a nulled loader.
 - TRAP: never simplexml_load_file() in a test; CI runs inside the NC bootstrap.
 - Goal 2 look: gate-19 on feature/test-coverage lists 155 lines; publication-retention-lifecycle 'Manual override requires a note' has no test of a refused save without retentionNote (RetentionRules only stores the note): check whether the refusal exists before marking.
+
+## 2026-12-20T06:03:42Z rn-4 (sonnet, nineteenth run, short)
+- Goal 1: main CI green on e6201241 (Docs capture red is not CI); #3801-#3804, #3806, #3807 open.
+- Goal 4: 5 more units to <=15 NLOC on #3803 (whitespace-only moves): WooCategoryRegistry::storedCategories, DirectorySync::__construct, ChangesService::changedPage/depublishedSince, PublicationFileAttacher::addCopy. Touched suites green, phpcs 0 errors, psalm clean. Not asserted by tests: all moves are formatting only.
+- Next: DiwooXsdValidator::schemaValidate (17), WooCategoryRegistry::searchStoredCategories (17), SettingsService::loadSettings (16), PublicationService::getAggregatedPublications (17), ListenerRegistrar::registerWriteGuards (16, data lines).
