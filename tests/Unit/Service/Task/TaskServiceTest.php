@@ -1425,6 +1425,8 @@ class TaskServiceTest extends TestCase {
 	 * a declared `error`/`skip` changes nothing about the completion either:
 	 * those two are the resuming consumer's contract, not the record's.
 	 *
+	 * @spec openspec/specs/task-expiry-and-outcomes/spec.md#scenario-a-rejection-without-a-declared-behaviour-stays-a-rejection
+	 *
 	 * @return void
 	 */
 	public function testARejectionWithoutDeadLetterStaysARejection(): void {

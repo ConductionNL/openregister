@@ -82,6 +82,7 @@ stored and serialized without changing the completion itself.
 - **GIVEN** a task with no declared `onReject`
 - **WHEN** its assignee completes it with outcome `rejected` and a comment
 - **THEN** the task ends in state `completed` with outcome `rejected`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Task\TaskServiceTest::testARejectionWithoutDeadLetterStaysARejection
 
 ### Requirement: A completion outcome is one the task offers
 

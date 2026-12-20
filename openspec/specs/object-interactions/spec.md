@@ -915,6 +915,7 @@ edit with HTTP 423.
 - **GIVEN** a locked note
 - **WHEN** its author tries to edit it
 - **THEN** the response is 423 and no version is written
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\NoteServiceLockTest::testALockedNoteCannotBeEditedEvenByItsAuthor
 
 #### Scenario: a colleague with update cannot rewrite another's note
 
@@ -1489,6 +1490,7 @@ unlockable. Locking SHALL write an audit entry on the object.
 - **GIVEN** a note locked by its author
 - **WHEN** an admin tries to edit its body
 - **THEN** the request is refused with 423 and the body is unchanged
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\NoteServiceLockTest::testALockedNoteCannotBeEditedEvenByItsAuthor
 
 #### Scenario: a reader cannot lock
 

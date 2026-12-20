@@ -25,6 +25,7 @@ databases the match SHALL be an unranked substring match.
 - **GIVEN** a user who can read files 11 and 12, and file 11's extracted text contains "waterschapsheffing"
 - **WHEN** an app searches "waterschapsheffing" over files 11 and 12 for that user
 - **THEN** the answer holds one hit for file 11 whose snippet marks the word, and no hit for file 12
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\File\ScopedContentSearchServiceTest::testAWordInAReadableFileIsFoundOncePerFile
 
 #### Scenario: a file the user cannot read is never searched
 

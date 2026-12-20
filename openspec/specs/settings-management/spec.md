@@ -142,6 +142,7 @@ when data is unavailable (e.g. return `null`/empty rather than throwing), and
 - **WHEN** `hasPostgresExtension('vector')` is called
 - **THEN** it MUST return `false`
 - **AND** `getPostgresExtensions()` MUST return an empty array
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\SettingsServiceTest::testHasPostgresExtensionNotPostgres
 
 #### Scenario: Rebase a selected component
 - **WHEN** `rebase(['components' => ['cache']])` is called

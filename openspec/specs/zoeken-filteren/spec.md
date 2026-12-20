@@ -937,6 +937,7 @@ widen to it on its own.
 - **GIVEN** the same objects
 - **WHEN** a PHP caller searches with `['isDraft' => true]`
 - **THEN** only the object with `isDraft` true is returned
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicMapper\BooleanFiltersOnARealTableTest::testAPhpTrueFilterReturnsOnlyTheRowHoldingTrue
 
 #### Scenario: an unset value is not false
 
@@ -949,6 +950,7 @@ widen to it on its own.
 - **GIVEN** the same objects
 - **WHEN** a PHP caller searches with `['isDraft' => ['ne' => true]]` or `['isDraft' => ['in' => [false]]]`
 - **THEN** the two objects with `isDraft` false are returned
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicMapper\BooleanFiltersOnARealTableTest::testABooleanInAnOperatorBagReturnsTheTwoFalseRows
 
 ### Requirement: A filter can name a field inside an object property
 
@@ -1647,6 +1649,7 @@ match type SHALL be refused at schema save, naming the property.
 - **GIVEN** a date property declaring the match type `range`
 - **WHEN** the list surface reads the searchable fields
 - **THEN** it is told to render a range control for that property
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Search\Service\Search\PropertySearchProfileTest::testADatePropertyDeclaringRangeOffersARangeControl
 
 #### Scenario: an identifier matches exactly
 
@@ -1659,6 +1662,7 @@ match type SHALL be refused at schema save, naming the property.
 - **GIVEN** a property that declares no match type
 - **WHEN** it is searched
 - **THEN** the auto-detected type is applied, unchanged from before this change
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Search\Service\Search\PropertySearchProfileTest::testAnUndeclaredPropertyGetsTheAutoDetectedType and phpunit:Search\Service\Search\PropertySearchProfileTest::testAnUndeclaredPropertyTakesPartExactlyAsItDidBefore
 
 ### Requirement: The index is rebuilt, snapshotted and restored under administration (REQ-SQF-004)
 

@@ -970,6 +970,8 @@ class SettingsServiceTest extends TestCase {
 
 	/**
 	 * Test hasPostgresExtension returns false for non-PostgreSQL database
+	 *
+	 * @spec openspec/specs/settings-management/spec.md#scenario-postgresql-extension-check-on-a-non-postgres-database
 	 */
 	public function testHasPostgresExtensionNotPostgres(): void {
 		$dbData = json_encode([
@@ -983,6 +985,7 @@ class SettingsServiceTest extends TestCase {
 			->willReturn($dbData);
 
 		$this->assertFalse($this->settingsService->hasPostgresExtension(extensionName: 'vector'));
+		$this->assertSame([], $this->settingsService->getPostgresExtensions());
 	}
 
 	/**

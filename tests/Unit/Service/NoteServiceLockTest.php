@@ -248,6 +248,14 @@ class NoteServiceLockTest extends TestCase {
 		$this->service->deleteNote(12);
 	}
 
+	/**
+	 * A locked note is refused with 423 for its author and a manager alike, and no version or body is written.
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md#scenario-a-locked-note-cannot-be-edited
+	 * @spec openspec/specs/object-interactions/spec.md#scenario-an-edit-on-a-locked-note-is-refused
+	 *
+	 * @return void
+	 */
 	public function testALockedNoteCannotBeEditedEvenByItsAuthor(): void {
 		$this->signIn('sanne');
 		$this->stored['verb'] = 'note-locked';
@@ -255,7 +263,12 @@ class NoteServiceLockTest extends TestCase {
 		$this->versions->expects($this->never())->method('record');
 		$this->comments->expects($this->never())->method('save');
 		$this->expectException(NoteLockedException::class);
-		$this->service->editNote(12, new NoteEdit(message: 'Anders gezegd.', mayManage: true));
+		try {
+			$this->service->editNote(12, new NoteEdit(message: 'Anders gezegd.', mayManage: true));
+		} catch (NoteLockedException $refusal) {
+			$this->assertSame(423, $refusal->getHttpStatus());
+			throw $refusal;
+		}
 	}
 
 	public function testAnUnlockedNoteReportsNoLock(): void {

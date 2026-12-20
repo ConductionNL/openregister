@@ -108,6 +108,7 @@ lock is meant to outlive every write the run makes.
 - **WHEN** a person updates it over the API
 - **THEN** the write MUST be refused, and the message MUST name the holding run
 - @e2e tests/e2e/api-direct/flow-object-locking.spec.ts — a person's write is refused with 423 while a run holds the lock, the run's own runAs user included
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Object\SaveObjectTest::testFindAndValidateExistingObjectRefusesAPersonWhileARunHoldsTheLock
 
 #### Scenario: A locked object is not deleted
 - **GIVEN** an object locked by a person

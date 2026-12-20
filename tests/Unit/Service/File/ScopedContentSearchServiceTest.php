@@ -111,6 +111,8 @@ class ScopedContentSearchServiceTest extends TestCase {
 	/**
 	 * A word in a readable file is found once, with its best chunk marked.
 	 *
+	 * @spec openspec/specs/scoped-file-content-search/spec.md#scenario-a-word-in-a-readable-file-is-found
+	 *
 	 * @return void
 	 */
 	public function testAWordInAReadableFileIsFoundOncePerFile(): void {
