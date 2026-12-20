@@ -1993,3 +1993,4 @@
 2026-12-20T07:28:24Z cx-7 end app-filinq green:yes scenarios:239->234 perf:0 sig:0
 - 2026-12-20T07:28:24Z cx-7 run-end 25m reason:other: filinq leftovers are mostly spec drift or need the Playwright stack (listed in app-state); composer setup cost 12 min, context heavy after the batch lanes:app-filinq
 2026-12-20T07:33:09Z cx-2 start
+2026-12-20T07:39:56Z cx-3 start
