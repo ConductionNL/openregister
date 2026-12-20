@@ -53,6 +53,7 @@ A node SHALL additionally provide the two things `IOperation` cannot:
 - **GIVEN** one admin-scoped node and one user-scoped node
 - **WHEN** the palette is requested for the user scope
 - **THEN** only the user-scoped node is offered
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowNodeRegistryTest.php::testThePaletteIsNarrowedToTheRequestedScope (phpunit)
 
 ### Requirement: A node type is owned by exactly one app (REQ-FN-003)
 
@@ -70,6 +71,7 @@ defect that only ever appears on someone else's system.
 - **WHEN** the catalogue is read
 - **THEN** the first registration is the one resolved
 - **AND** the collision is logged as a warning
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowNodeRegistryTest.php::testADuplicateTypeIsRefusedRatherThanOverwriting (phpunit)
 
 ### Requirement: An unknown step type fails loudly (REQ-FN-004)
 
@@ -237,4 +239,5 @@ and discarding output that does not exist.
 - **GIVEN** OpenRegister's bootstrap
 - **WHEN** `RegisterOperationsEvent` is dispatched
 - **THEN** exactly one OpenRegister operation is registered
+- @e2e exclude covered by tests/Unit/Listener/FlowEngineRegistrationListenerTest.php::testTheOperationIsResolvedByItsClassName (phpunit)
 

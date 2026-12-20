@@ -129,6 +129,7 @@ because regrouping by app reorders the grants and `baseToolIds()` promises order
 - **WHEN** the shape is detected
 - **THEN** it is read as the structured shape
 - **AND** the agent does not lose every one of its tools
+- @e2e exclude covered by tests/Unit/Service/Capability/ToolGrantSetTest.php::testAStructuredMapWithANumericKeyIsNotMistakenForAList (phpunit)
 
 ### Requirement: The legacy grant grammar lives in exactly one place
 

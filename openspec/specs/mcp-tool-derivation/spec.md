@@ -55,6 +55,7 @@ the worst tool (`shillinq.ARInvoice.search`: 36,293 B of outputSchema against
 - **GIVEN** a `create`, `update` or `delete` verb
 - **WHEN** its tool descriptor is derived
 - **THEN** no `outputSchema` key MUST be present
+- @e2e exclude covered by tests/Unit/Mcp/BuiltIn/SchemaDerivedToolProviderTest.php::testWriteVerbsCarryNoOutputSchema (phpunit)
 
 #### Scenario: inputSchema is untouched
 
@@ -62,6 +63,7 @@ the worst tool (`shillinq.ARInvoice.search`: 36,293 B of outputSchema against
 - **WHEN** its tool descriptor is derived
 - **THEN** `inputSchema` MUST still narrow to the declared filters exactly as before
 - **AND** its content MUST be unchanged by this requirement
+- @e2e exclude covered by tests/Unit/Mcp/BuiltIn/SchemaDerivedToolProviderTest.php::testSearchInputSchemaOnlyExposesDeclaredFilters (phpunit)
 
 ### Requirement: The derived tool payload MUST be measured, not assumed
 
@@ -86,3 +88,4 @@ attributed to the model.
 - **GIVEN** an implementation that inlines the schema's properties into `outputSchema`
 - **WHEN** the budget test runs
 - **THEN** it MUST fail, because that is the regression this requirement exists to catch
+- @e2e exclude covered by tests/Unit/Mcp/BuiltIn/SchemaDerivedToolProviderTest.php::testDerivedToolPayloadStaysWithinBudget (phpunit)

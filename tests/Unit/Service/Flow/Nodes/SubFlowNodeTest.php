@@ -18,6 +18,7 @@ use OCA\OpenRegister\Service\Flow\Nodes\SubFlowNode;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\WorkflowEngine\IManager;
+use OCA\OpenRegister\Service\Flow\FlowRunOrigin;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use UnexpectedValueException;
@@ -50,15 +51,22 @@ class SubFlowNodeTest extends TestCase {
 		return $run;
 	}//end finishedRun()
 
+	/**
+	 * A waited sub-flow runs seeded with the step's items, and its output items become the step's output.
+	 *
+	 * @spec openspec/specs/flow-sub-flow/spec.md#scenario-a-waited-sub-flow-returns-its-result
+	 */
 	public function testWaitRunsTheSubFlowAndReturnsItsItems(): void {
 		$this->resolvers->method('resolveFlow')->with('child')->willReturn(['id' => 'child', 'edges' => []]);
 
+		$stepItems = [FlowItems::item(json: ['in' => 1])];
 		$produced = [FlowItems::item(json: ['answer' => 42])];
 		$this->runs->method('queueRun')->willReturn($this->finishedRun(FlowRun::STATUS_QUEUED));
 		$this->runs->expects($this->once())->method('executePass')
+			->with($this->anything(), $this->callback(static fn (FlowRunOrigin $origin): bool => $origin->items === $stepItems))
 			->willReturn($this->finishedRun(FlowRun::STATUS_COMPLETED, $produced));
 
-		$out = $this->node->execute(new FlowNodeCall(items: [FlowItems::item(json: ['in' => 1])], config: ['flowId' => 'child'], context: []));
+		$out = $this->node->execute(new FlowNodeCall(items: $stepItems, config: ['flowId' => 'child'], context: []));
 
 		$this->assertCount(1, $out);
 		$this->assertSame(42, $out[0]['json']['answer']);
@@ -84,16 +92,28 @@ class SubFlowNodeTest extends TestCase {
 		$this->node->execute(new FlowNodeCall(items: [], config: ['flowId' => 'nope'], context: []));
 	}//end testAnUnknownSubFlowIsRefused()
 
+	/**
+	 * @spec openspec/specs/flow-sub-flow/spec.md#scenario-a-flow-cannot-call-itself-round-a-cycle
+	 */
 	public function testAFlowCannotCallItself(): void {
-		// 'child' is already on the stack the run is inside.
+		// 'child' is already on the stack the run is inside; it resolves, so only the cycle can refuse it.
+		$this->resolvers->method('resolveFlow')->willReturn(['id' => 'child', 'edges' => []]);
+		$this->runs->expects($this->never())->method('queueRun');
 		$this->expectException(UnexpectedValueException::class);
+		$this->expectExceptionMessage('a flow cannot call itself');
 		$this->node->execute(new FlowNodeCall(items: [], config: ['flowId' => 'child'], context: ['flowStack' => ['parent', 'child']]));
 	}//end testAFlowCannotCallItself()
 
+	/**
+	 * @spec openspec/specs/flow-sub-flow/spec.md#scenario-nesting-past-the-ceiling-is-refused
+	 */
 	public function testNestingTooDeepIsRefused(): void {
 		$deep = array_map(static fn (int $n): string => 'f' . $n, range(1, 16));
 
+		$this->resolvers->method('resolveFlow')->willReturn(['id' => 'one-more', 'edges' => []]);
+		$this->runs->expects($this->never())->method('queueRun');
 		$this->expectException(UnexpectedValueException::class);
+		$this->expectExceptionMessage('Sub-flows are nested too deeply');
 		$this->node->execute(new FlowNodeCall(items: [], config: ['flowId' => 'one-more'], context: ['flowStack' => $deep]));
 	}//end testNestingTooDeepIsRefused()
 

@@ -363,6 +363,9 @@ class FlowRunServiceTest extends TestCase {
 		];
 	}
 
+	/**
+	 * @spec openspec/specs/flow-runs/spec.md#scenario-queueing-does-not-execute
+	 */
 	public function testAQueuedRunIsNotExecuted(): void {
 		// An object event carries the user whose action raised it — the real
 		// listener reads it off the session and passes it here — so the fixture

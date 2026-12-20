@@ -118,6 +118,29 @@ class ToolGrantSetTest extends TestCase {
 	}//end testTheTwoShapesAreDistinguishedByTheirKeys()
 
 	/**
+	 * A structured map that carries one stray numeric key is still read as the structured shape.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/structured-tool-grants/spec.md#scenario-a-structured-map-with-a-numeric-key-is-not-mistaken-for-a-list
+	 */
+	public function testAStructuredMapWithANumericKeyIsNotMistakenForAList(): void {
+		$set = ToolGrantSet::fromStored([
+			'pipelinq' => ['lead' => ['search' => 'pipelinq.lead.search']],
+			0 => 'stray',
+			'hermiq' => ['file' => ['list' => 'hermiq.listFiles']],
+		]);
+
+		$this->assertFalse($set->isEmpty(), 'the agent must not lose every one of its tools');
+		$this->assertTrue($set->has(new ToolGrantCoordinates('pipelinq', 'lead', 'search')));
+		$this->assertTrue($set->has(new ToolGrantCoordinates('hermiq', 'file', 'list')));
+
+		$resolved = $set->toGrantStrings();
+		sort($resolved);
+		$this->assertSame(['hermiq.listFiles', 'pipelinq.lead.search'], $resolved);
+	}//end testAStructuredMapWithANumericKeyIsNotMistakenForAList()
+
+	/**
 	 * A wildcard grant keeps its meaning through the round trip.
 	 *
 	 * @return void
