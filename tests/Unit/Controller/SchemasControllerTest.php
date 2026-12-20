@@ -497,6 +497,26 @@ class SchemasControllerTest extends TestCase {
 	}//end testCreateReturnsCreatedSchema()
 
 	/**
+	 * A schema with no `x-openregister-*` block is created with 201, its cache
+	 * entry is dropped, and nothing raises.
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md#scenario-create-schema-without-declarative-metadata
+	 */
+	public function testCreatingASchemaWithoutDeclarativeBlocksAnswers201AndInvalidatesIt(): void {
+		$schema = $this->createRealSchema(1, 'Plain');
+		$this->request->method('getParams')->willReturn(['title' => 'Plain', 'properties' => ['name' => ['type' => 'string']]]);
+		$this->schemaMapper->expects($this->once())->method('createFromArray')
+			->with($this->callback(static fn (array $data): bool => preg_grep('/^x-openregister-/', array_keys($data)) === []))
+			->willReturn($schema);
+		$this->schemaCacheService->expects($this->once())->method('invalidate')->with(1);
+
+		$result = $this->controller->create();
+
+		$this->assertSame(201, $result->getStatus());
+		$this->assertSame('Plain', $result->getData()['title']);
+	}//end testCreatingASchemaWithoutDeclarativeBlocksAnswers201AndInvalidatesIt()
+
+	/**
 	 * A create answers with the schema and the advisory annotations its save ignored.
 	 *
 	 * @spec openspec/specs/annotation-validation-surfacing/spec.md

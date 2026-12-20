@@ -35,6 +35,7 @@ a request in the same PHP worker — MUST observe the new schema in
 - **THEN** the response is HTTP 201, the cache invalidator is called,
   and each declarative engine MAY skip its reload step but MUST NOT
   raise an error
+- @e2e exclude an API write contract (status and cache invalidation) with no screen of its own; asserted by phpunit:Controller\SchemasControllerTest::testCreatingASchemaWithoutDeclarativeBlocksAnswers201AndInvalidatesIt
 
 ### Requirement: Runtime schema update invalidates cache and reloads affected engines
 
@@ -175,6 +176,7 @@ have objects, unless `?force=true` is passed.
 - **WHEN** a client POSTs a register body to `/api/registers`
 - **THEN** the response is HTTP 201 and
   `RegisterCacheHandler::invalidate({newId})` has been called
+- @e2e exclude an API write contract (status and cache invalidation) with no screen of its own; asserted by phpunit:Controller\RegistersControllerWritesGoldenTest::testCreatingARegisterAnswers201AndInvalidatesItsCache
 
 #### Scenario: Delete register with attached schemas-with-objects
 - **WHEN** a client DELETEs `/api/registers/{id}` where any attached
@@ -188,6 +190,7 @@ have objects, unless `?force=true` is passed.
   from `schemas[]`
 - **THEN** the response is HTTP 200 and
   `RegisterCacheHandler::invalidate({id})` has been called
+- @e2e exclude an API write contract (status and cache invalidation) with no screen of its own; asserted by phpunit:Controller\RegistersControllerWritesGoldenTest::testPatchingTheSchemasListAnswers200AndInvalidatesTheRegister
 
 ### Requirement: ObjectService.searchObjectsBySlug resolves slugs at the slug-aware layer
 
@@ -669,6 +672,7 @@ NOT return the unfiltered set.
 - **GIVEN** the same case
 - **WHEN** the options are read
 - **THEN** the full contact list is not returned
+- @e2e exclude no OpenRegister screen reads the reference-options endpoint; asserted by phpunit:Controller\Support\ReferenceOptionsAnswerTest::testNoOptionsIsNotEveryOption
 
 ### Requirement: The schema bulk read reuses the hydrated entity of an unchanged row
 

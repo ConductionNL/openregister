@@ -162,4 +162,35 @@ class ReferenceOptionsAnswerTest extends TestCase {
 		$this->expectException(MultipleObjectsReturnedException::class);
 		$this->answer($lookup)->answer($this->ask('owner'), $this->schema());
 	}
+
+	/**
+	 * With the organisation not chosen, the contact options are empty: the
+	 * contact table is never searched, so the full list cannot come back.
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md#scenario-no-options-is-not-every-option
+	 */
+	public function testNoOptionsIsNotEveryOption(): void {
+		$schema = new Schema();
+		$schema->setProperties(
+			[
+				'organisation' => ['type' => 'string'],
+				'contact' => [
+					'type' => 'string',
+					'$ref' => 'contact',
+					'register' => 'crm',
+					'x-openregister-reference-filter' => [
+						['field' => 'organisation', 'op' => 'eq', 'from' => 'organisation'],
+					],
+				],
+			]
+		);
+		$this->search->expects($this->never())->method('searchObjectsPaginated');
+
+		$response = $this->answer()->answer($this->ask('contact'), $schema);
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame([], $response->getData()['results']);
+		$this->assertSame(0, $response->getData()['total']);
+		$this->assertSame(['organisation'], $response->getData()['needs']);
+	}
 }
