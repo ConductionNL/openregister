@@ -317,6 +317,7 @@ other surface.
 - **WHEN** the projection runs
 - **THEN** the VTODO MUST be written to the ASSIGNEE's calendar
 - **AND** the transitioning user's calendar MUST NOT receive it
+- @e2e exclude covered by tests/Unit/Service/Task/TaskCalendarProjectorTest.php::testATaskLandsInTheAssigneesCalendarNotTheActors (phpunit)
 
 #### Scenario: A missing calendar skips the projection, not the task
 @e2e exclude the skipped projection is only written to the server log

@@ -132,6 +132,7 @@ For a PDF without stored OCR words, locating the text findings SHALL read the te
 - **GIVEN** a scan whose OCR layer places a BSN one glyph to the right of where its first digit is drawn (Tesseract does this)
 - **WHEN** the BSN is burned
 - **THEN** the word's box reaches one character width left of the layer's start, so no digit stays readable
+- @e2e exclude covered by tests/Unit/Service/File/PdfTextLayerWordsTest.php::testAWordsBoxReachesOneCharacterBeforeWhereTheLayerPutsIt (phpunit)
 
 #### Scenario: a born-digital page gets no box
 
