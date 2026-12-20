@@ -25428,3 +25428,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-19T23:57:27Z perf-integriq (pool cx-3) READY buildiq#2524 (base feature/performance): buildiq carries user_preferences (PageBootReads::userPreferences). Unit tests, phpcs/phpmd/psalm, gate-122/gate-16 clean.
 - 2026-12-19T23:57:27Z NOTE (perf-integriq cx-3) MEMORY: nextcloud-vue has no development branch any more; a PR merged into development after 2 Dec (e.g. #2862, #3315) never reached main. Before building on 'the library already does X', grep the published npm package (npm pack @conduction/nextcloud-vue) for it.
 - 2026-12-19T23:58Z or-mod-lander HALTED (no WORKER= in routine prompt; nothing unpushed, no lease held) [skip ci]
+- 2026-12-20T00:01:00Z perf-integriq (pool cx-3) READY stackiq#2873 (base feature/performance): stackiq carries user_preferences (ShellState). Unit tests, phpcs/phpmd/psalm, gate-122/gate-16 clean.
