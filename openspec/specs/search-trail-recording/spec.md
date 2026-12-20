@@ -133,6 +133,7 @@ The system SHALL buffer recorded search-trail entries in-request and persist the
 #### Scenario: Disabled recording buffers nothing
 - **WHEN** the effective mode is `none` and a search executes
 - **THEN** no entry is buffered and the deferred flush persists nothing
+- @e2e exclude {a background write with no screen of its own; asserted by phpunit:Service\Object\SearchTrailDeferralTest::testDisabledTrailsBufferNothing (with recording off no trail is created and the flush persists 0)}
 
 ### Requirement: The search trail picks out the searches that found nothing
 

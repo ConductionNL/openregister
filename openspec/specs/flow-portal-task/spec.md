@@ -224,6 +224,7 @@ be written.
 - **WHEN** the matched party submits a larger file
 - **THEN** the completion MUST be refused naming the limit
 - **AND** no file MUST be stored on the case
+- @e2e exclude {a portal API refusal with no screen of its own; asserted by phpunit:Service\Portal\PortalTaskServiceTest::testUploadConstraintsRefuseNamingTheConstraintBeforeAnythingIsStored (a file over maxSizeBytes is refused naming uploadMaxSizeMb, addFile and completeWithAnswer are never called and the task stays open)}
 
 ### Requirement: Only the matched party completes, fail-closed
 

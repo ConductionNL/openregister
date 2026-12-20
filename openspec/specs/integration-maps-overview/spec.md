@@ -33,6 +33,7 @@ point selection is owned by the leaf; OpenRegister owns the render contract.
 - **GIVEN** no logged-in user
 - **WHEN** `MapsOverviewService::ensureCanRegister()` is called
 - **THEN** the system MUST throw an `InvalidArgumentException` (fail-closed write)
+- @e2e exclude {a service guard with no screen of its own; asserted by phpunit:Search\Service\MapsOverviewServiceTest::testEnsureCanRegisterRejectsAnonymous (no user throws InvalidArgumentException)}
 
 ### Requirement: Query the map marker point set RBAC-scoped
 
@@ -63,4 +64,5 @@ uniform point list (empty when nothing is readable), never an enumeration oracle
 - **GIVEN** a caller that supplies `register` / `schema` inside the filter bag
 - **WHEN** `queryPoints(register, schema, filters)` runs
 - **THEN** the service-supplied register/schema scope MUST win over the filter values
+- @e2e exclude {a service query with no screen of its own; asserted by phpunit:Search\Service\MapsOverviewServiceTest::testQueryPointsScopeKeysAreCallerImmutable (spoofed register and schema in the filters are overwritten by the service scope; status passes through)}
 
