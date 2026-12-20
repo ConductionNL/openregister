@@ -37,6 +37,7 @@ delivery-status reconciliation SHALL remain in the consuming app (pipelinq).
 - THEN it issues a `POST` to that path through `ExternalIntegrationRouter`
   against the `twilio-sms` source and returns
   `{ status: 'sent', source: 'twilio-sms', response }`
+- @e2e exclude an outbound call with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Integration\Providers\MessageDispatchProviderTest::testDispatchDelegatesPostToRouterWithBodyAndPath and phpunit:OCA\OpenRegister\Tests\Unit\Service\Integration\Providers\MessageDispatchProviderTest::testTheRouterSeesThePerCallSourceDuringDispatch
 
 #### Scenario: an unknown source is rejected before the router
 

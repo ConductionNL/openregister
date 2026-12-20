@@ -824,6 +824,7 @@ lists for the current user and state.
 - **GIVEN** state `intake` hides `internalNote` for group `frontdesk`
 - **WHEN** a front desk user and a handler read the same object
 - **THEN** the front desk user's response lacks `internalNote` and the handler's holds it
+- @e2e exclude the read payload per role, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\PropertyRbacHandlerStateRulesTest::testAHiddenFieldIsAbsentForItsGroup and phpunit:OCA\OpenRegister\Tests\Unit\Service\PropertyRbacHandlerStateRulesTest::testTheSameFieldIsPresentForAnotherGroup
 
 ### Requirement: A field rule may be conditional on the object's own data
 
