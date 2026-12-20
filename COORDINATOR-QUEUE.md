@@ -25470,3 +25470,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T00:30Z or-unit-U13 interfacing: HALTED per wave7/UNIT-LANE.md (no WORKER= in routine prompt); no unpushed work, no leases held [skip ci]
 - 2026-12-20T00:30:09Z or-unit-U13 HALTED: lane HALT in force (no WORKER=), no unpushed work, no leases held [skip ci]
 - 2026-12-20T00:32:20Z live-n1 HALTED (routine trig_01DX9HDH1UZbQ2xC6tx9udDU has no WORKER=; no unpushed work, no leases held; accounts/done/live-n1 exists) [skip ci]
+- 2026-12-20T00:33:13Z conduction-boards-gap-1217 (pool cx-4) NOTE stackiq#2874 d50ffe4b: every check run green (PHPUnit 5566/5566, phpcs, psalm, phpstan, Hydra). The Quality Report comment shows REUSE ❌ while the 'quality / REUSE compliance' check run is success; the same ❌ is in the report on stackiq#2869 and #2846, so it is the report's rendering, not the PRs.
