@@ -38,3 +38,5 @@
 - 2026-12-20T04:48:01Z rn-3 run-end 14m reason:other: no gate tooling (hydra-gates/lizard) in sandbox to list uncovered scenarios or SIG units; launchpad main green confirmed lanes:app-launchpad
 2026-12-20T05:47:25Z rn-3 start
 2026-12-20T05:47:44Z rn-3 lease app-dossiq
+2026-12-20T05:47:52Z rn-3 lost-lease app-dossiq
+2026-12-20T05:47:57Z rn-3 lease app-decidiq
