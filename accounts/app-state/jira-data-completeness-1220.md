@@ -45,3 +45,4 @@
 - jira-migration#8 -> #14 (feature/local-load-20261220), #11 -> #15 (feature/jira-config-20261220), same heads; old ones closed. Merge order #7, #14, #10; #15, #12; #9, #13.
 - cases.py default path keeps 'te deployen' -> In review on purpose: the split path (case_types.py) already maps Refinement/Te deployen to the 1.1 statuses; no change needed for cx-6's 15:14Z note.
 - Matrix reviewed: every dropped/flattened row has a fix in #10 or a stated reason; only open: non-status changelog (openregister#16492, Ruben), local-load verification (laptop), integriq mapper parity (its own lane). Lane is WAITING on those.
+- 2026-12-20T20:15:17Z apps-extra-ce: Merged at 2026-12-20T20:15:17Z: jira-migration #7, #9, #10, #12, #13, #14 and #15. Continue with whatever is left in the lane (fixes for the flattened or dropped items in integriq#4937 via its app-state, and the docs page).
