@@ -1,1 +1,1 @@
-2026-12-20T02:55:59Z rc-5 app-pipelinq main green, PRs clean, concurrent-claim scenario is spec drift, no code
+2026-12-20T03:38:12+00:00 dd-8 #5424 refactoring: 18 frontend units split + 2 Vue files made measurable, mutation-checked, floor PASS
