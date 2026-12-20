@@ -1363,7 +1363,7 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 		// with a session it stays scoped to that session's tenant.
 		$sessionless = ($this->sessionUser() === null);
 		try {
-			return WriteCause::asLookup(fn () => $this->sources->objectService->find(
+			return (new WriteCause())->asLookup(fn () => $this->sources->objectService->find(
 				id: $credentialId,
 				options: new ObjectFindOptions(register: self::REGISTER, schema: self::SCHEMA),
 				_rbac: false,

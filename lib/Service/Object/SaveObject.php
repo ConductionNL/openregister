@@ -2546,7 +2546,7 @@ class SaveObject implements SaveObjectInterface {
 	 */
 	private function noteClientCauseAttempt(ObjectSaveCall $call, ObjectEntity $object): void {
 		if ($call->flags->clientCauseAttempt === true) {
-			WriteCause::noteClientAttempt(objectUuid: (string)$object->getUuid());
+			(new WriteCause())->noteClientAttempt(objectUuid: (string)$object->getUuid());
 		}
 	}//end noteClientCauseAttempt()
 

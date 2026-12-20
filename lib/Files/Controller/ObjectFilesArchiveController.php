@@ -129,7 +129,7 @@ class ObjectFilesArchiveController extends Controller {
 	 */
 	private function archiveDownload(string $id, ObjectOperationsInterface $objectService): DataDownloadResponse {
 		// Get the object to ensure it exists and we have access.
-		$object = WriteCause::asLookup(fn () => $objectService->find(id: $id));
+		$object = (new WriteCause())->asLookup(fn () => $objectService->find(id: $id));
 
 		// Create the ZIP archive, with the same file set as GET .../files
 		// (FilesController: sharedFilesOnly for anonymous callers): published

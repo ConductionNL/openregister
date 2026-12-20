@@ -158,7 +158,7 @@ class HandoffService implements HandoffServiceInterface {
 	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause is a request-wide frame stack every writer shares by design; an injected instance would split it.
 	 */
 	private function loadSource(HandoffSourceRef $ref): ObjectEntity {
-		$source = WriteCause::asLookup(fn () => $this->objects->objectService->find(
+		$source = (new WriteCause())->asLookup(fn () => $this->objects->objectService->find(
 			id: $ref->id,
 			options: new ObjectFindOptions(register: $ref->register, schema: $ref->schema)
 		));

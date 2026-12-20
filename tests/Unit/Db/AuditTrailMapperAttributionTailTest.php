@@ -74,7 +74,7 @@ final class AuditTrailMapperAttributionTailTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		WriteCause::reset();
+		(new WriteCause())->reset();
 	}//end setUp()
 
 	/**
@@ -83,7 +83,7 @@ final class AuditTrailMapperAttributionTailTest extends TestCase {
 	 * @return void
 	 */
 	protected function tearDown(): void {
-		WriteCause::reset();
+		(new WriteCause())->reset();
 		parent::tearDown();
 	}//end tearDown()
 

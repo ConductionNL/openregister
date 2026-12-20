@@ -222,7 +222,7 @@ final class SaveObjectUpdatePathTest extends TestCase {
 	private array $auditedMarks = [];
 
 	protected function tearDown(): void {
-		WriteCause::reset();
+		(new WriteCause())->reset();
 		parent::tearDown();
 	}
 
@@ -304,7 +304,7 @@ final class SaveObjectUpdatePathTest extends TestCase {
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema))
 		);
 
-		$this->assertFalse(WriteCause::clientAttemptedFor(objectUuid: (string)$created->getUuid()));
+		$this->assertFalse((new WriteCause())->clientAttemptedFor(objectUuid: (string)$created->getUuid()));
 	}
 
 	/**
@@ -445,7 +445,7 @@ final class SaveObjectUpdatePathTest extends TestCase {
 		$audit->method('recordChange')->willReturnCallback(AuditChangeCalls::positional(function (?ObjectEntity $old = null, ?ObjectEntity $new = null, ?string $action = null): AuditTrail {
 			$this->trace[] = ['audit', $old?->getUuid(), $new?->getUuid(), $action];
 			$uuid = (string)($new?->getUuid() ?? $old?->getUuid());
-			$this->auditedMarks[$uuid] = WriteCause::clientAttemptedFor(objectUuid: $uuid);
+			$this->auditedMarks[$uuid] = (new WriteCause())->clientAttemptedFor(objectUuid: $uuid);
 			$log = new AuditTrail();
 			return $log;
 		}));

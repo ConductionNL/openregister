@@ -1905,7 +1905,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-every-audit-entry-names-the-cause-of-the-write-req-rcn-001
 	 */
 	private function markClientSuppliedCause(array $changed, ObjectEntity $objectEntity): array {
-		if (WriteCause::clientAttemptedFor(objectUuid: (string)$objectEntity->getUuid()) === true) {
+		if ((new WriteCause())->clientAttemptedFor(objectUuid: (string)$objectEntity->getUuid()) === true) {
 			$changed['clientSuppliedCause'] = true;
 		}
 
@@ -1943,7 +1943,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface, Au
 			$auditTrail->setImportJobId($importJobId);
 		}
 
-		$frame = \OCA\OpenRegister\Service\WriteCause::current();
+		$frame = (new WriteCause())->current();
 		$auditTrail->setCause($frame['cause']);
 		$auditTrail->setCauseRun($frame['run']);
 

@@ -271,7 +271,7 @@ abstract class ActorForwardedJob extends QueuedJob {
 	 * A job deferred by an import writes as that import, not as a person
 	 * (REQ-RCN-002). A job deferred by a person's write carries no cause and
 	 * runs with no frame, which reads as the person's, as before. The frame is
-	 * popped by WriteCause::runAs() in a `finally`, so it never outlives the job.
+	 * popped by (new WriteCause())->runAs() in a `finally`, so it never outlives the job.
 	 *
 	 * @param DeferredListenerContext $context The captured context.
 	 *
@@ -286,7 +286,7 @@ abstract class ActorForwardedJob extends QueuedJob {
 			return;
 		}
 
-		WriteCause::runAs(frame: $cause, operation: fn () => $this->runDeferred(context: $context));
+		(new WriteCause())->runAs(frame: $cause, operation: fn () => $this->runDeferred(context: $context));
 	}//end runUnderCause()
 
 	/**

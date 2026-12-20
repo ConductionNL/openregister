@@ -196,7 +196,7 @@ class ActorForwardedJobTest extends TestCase {
 		$this->userSession->method('getUser')->willReturn(null);
 		$seen = null;
 		$this->job->onExecute = static function () use (&$seen): void {
-			$seen = WriteCause::current();
+			$seen = (new WriteCause())->current();
 		};
 
 		$this->runJob((new DeferredListenerContext(
@@ -207,14 +207,14 @@ class ActorForwardedJobTest extends TestCase {
 		))->toJobArguments());
 
 		$this->assertSame(['cause' => 'import', 'run' => 'run-7'], $seen);
-		$this->assertSame(['cause' => 'person', 'run' => null], WriteCause::current(), 'the frame does not outlive the job');
+		$this->assertSame(['cause' => 'person', 'run' => null], (new WriteCause())->current(), 'the frame does not outlive the job');
 	}
 
 	public function testAJobWithoutACauseRunsAsAPerson(): void {
 		$this->userSession->method('getUser')->willReturn(null);
 		$seen = null;
 		$this->job->onExecute = static function () use (&$seen): void {
-			$seen = WriteCause::current();
+			$seen = (new WriteCause())->current();
 		};
 
 		$this->runJob($this->arguments(null));
