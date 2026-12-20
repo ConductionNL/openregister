@@ -223,6 +223,7 @@ Export MUST generate files in the requested format reflecting the current view s
 - **THEN** the response MUST be a JSON array of 45 objects
 - **AND** each object MUST use the same structure as the API response from `ObjectEntity::jsonSerialize()`
 - **AND** Unicode characters MUST be preserved (JSON_UNESCAPED_UNICODE)
+- @e2e exclude a download payload with no screen of its own; asserted by phpunit:Service\ExportServiceTest::testAJsonExportIsOneArrayOfTheObjectsWithUnicodeKept
 
 #### Scenario: Export to XML
 - **GIVEN** 45 filtered `meldingen` objects
@@ -230,6 +231,7 @@ Export MUST generate files in the requested format reflecting the current view s
 - **THEN** the response MUST be a valid XML document with root element `<objects>` and child elements `<object>`
 - **AND** each object property MUST be a child element of `<object>` with the property name as element name
 - **AND** array values MUST use repeated child elements
+- @e2e exclude a download payload with no screen of its own; asserted by phpunit:Service\ExportServiceXmlTest::testTheExportScenarioOneObjectElementPerRecord and Service\ExportServiceXmlTest::testArraysNestedObjectsSelfAndAnInvalidNameAreKept
 
 #### Scenario: Export entire register to Excel (multi-sheet)
 - **GIVEN** register `gemeente-register` with schemas `personen` and `adressen`
@@ -268,6 +270,7 @@ Export operations MUST respect the same filters, sort orders, and search queries
 - **THEN** the `bsn` and `naam` columns (and their keys in JSON and XML) SHALL NOT appear in the file
 - **AND** without `_excludePersonal` the export SHALL keep them, as before
 - **AND** `_excludePersonal` SHALL NOT be passed to the search as a property filter
+- @e2e exclude file contents with no screen of their own; asserted by phpunit:Service\ExportServicePersonalDataTest::testACsvExportLeavesPersonalColumnsOut, Service\ExportServicePersonalDataTest::testAJsonExportLeavesPersonalKeysOut, Service\ExportServicePersonalDataTest::testAnXmlExportLeavesPersonalElementsOut, Service\ExportServicePersonalDataTest::testACsvExportKeepsPersonalColumnsUnlessAsked and Service\ExportServicePersonalDataTest::testTheFlagIsNotAPropertyFilter
 
 ### Requirement: Export MUST resolve relations to human-readable names
 
@@ -279,6 +282,7 @@ When exporting objects with relation properties (UUID references to other object
 - **WHEN** the export generates the spreadsheet
 - **THEN** column `toegewezen_aan` MUST contain the UUID
 - **AND** companion column `_toegewezen_aan` MUST contain "Jan de Vries"
+- @e2e exclude spreadsheet columns with no screen of their own; asserted by phpunit:Service\ExportServiceTest::testASingleUuidRelationExportsTheUuidAndItsName
 
 #### Scenario: Export with array of UUID relations
 - **GIVEN** schema `projecten` has property `teamleden` with `type: array, items: {format: uuid}`
@@ -286,6 +290,7 @@ When exporting objects with relation properties (UUID references to other object
 - **WHEN** the export resolves names via `CacheHandler::getMultipleObjectNames()`
 - **THEN** the `teamleden` column MUST contain the JSON array of UUIDs
 - **AND** the `_teamleden` column MUST contain a JSON array of resolved names: `["Jan de Vries", "Piet Bakker", "Anna Smit"]`
+- @e2e exclude spreadsheet columns with no screen of their own; asserted by phpunit:Service\ExportServiceTest::testAListOfUuidsExportsTheListAndTheirNames
 
 #### Scenario: Bulk UUID resolution with pre-seeding
 - **GIVEN** an export of 1000 objects where 200 have self-references (objects referencing other exported objects)
@@ -416,12 +421,14 @@ Users MUST only be able to import into and export from registers and schemas the
 - **WHEN** the export generates headers via `ExportService::getHeaders()`
 - **THEN** the `bsn` column MUST be excluded (per `PropertyRbacHandler::canReadProperty()`)
 - **AND** the companion `_bsn` column MUST also be excluded
+- @e2e exclude spreadsheet columns with no screen of their own; asserted by phpunit:Service\ExportServiceTest::testAnUnreadableRelationLosesItsColumnAndItsCompanion
 
 #### Scenario: Admin metadata columns in export
 - **GIVEN** user `admin` is in the `admin` group
 - **WHEN** the export generates headers
 - **THEN** `@self.*` metadata columns (created, updated, deleted, locked, owner, organisation, etc.) MUST be included (per `ExportService::getHeaders()` admin check)
 - **AND** non-admin users MUST NOT see these columns
+- @e2e exclude spreadsheet columns with no screen of their own; asserted by phpunit:Service\ExportServiceTest::testExportToExcelAddsMetadataColumnsForAdmin and Service\ExportServiceTest::testExportToExcelNoMetadataForNonAdmin
 
 ### Requirement: The system MUST support i18n for export headers and templates
 
