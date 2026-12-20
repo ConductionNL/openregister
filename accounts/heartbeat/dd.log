@@ -630,3 +630,4 @@
 2026-12-20T17:42:45Z dd-5 end perf-learniq items 0/0 PR none (waiting on #3504 #3507 #3508 #3509)
 2026-12-20T17:43:26Z dd-2 end app-openregister green:n (phpmd only, owned by phpmd lanes) scenarios:covered 1565->1500 uncovered perf:0 sig:0
 - 2026-12-20T17:43:26Z dd-2 run-end 22m reason:context-full (65 scenario links + 1 new test pushed to #16469, notes in app-state/openregister.md) lanes:app-openregister
+2026-12-20T17:48:49Z dd-6 start
