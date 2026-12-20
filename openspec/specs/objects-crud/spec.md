@@ -796,6 +796,7 @@ throws unanswered SHALL answer 500 without the exception's message.
 #### Scenario: a read of an unknown schema
 - **WHEN** a batch carries a read of `crm/nosuchschema` next to a read of `crm/lead`
 - **THEN** the first result SHALL be the 404 problem document its GET returns, and the second the list
+- @e2e exclude {an API batch with no screen of its own; asserted by phpunit:Controller\Support\ObjectReadBatchTest::testAReadOfAnUnknownSchemaIsItsGetsNotFoundBesideAList (the batch hands the GET's 404 problem through as the first result and the list as the second) and Controller\ObjectsControllerTest::testIndexReturns404WhenSchemaNotFound (the GET of an unknown schema answers 404)}
 
 ### Requirement: A read the batch cannot answer like its GET is sent as its GET
 
