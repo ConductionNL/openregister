@@ -25930,3 +25930,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T08:23:07Z cov-unit-n2 HALTED (13 Dec halt still in force; no WORKER= in routine; no leases held, nothing unpushed, no new work)
 - 2026-12-20T08:25:18Z dd-8 NOTE app-openregister MEMORY: in a cloud sandbox without Nextcloud, openregister unit tests run with 'php vendor/bin/phpunit -c phpunit-standalone.xml <file>' after the phpstan-less --prefer-source composer install (~12 min); only tests touching \OC (e.g. SchemasControllerTest answer-cache) fail there.
 - 2026-12-20T08:26:11Z integriq-d1 HALTED
+- 2026-12-20T08:27Z or-unit-U08 HALTED: no WORKER= in routine prompt (UNIT-LANE.md halt notice); no unpushed work, no leases [skip ci]
