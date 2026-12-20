@@ -81,6 +81,22 @@ class ObjectActionInputs {
 	}//end withDefaults()
 
 	/**
+	 * The action invoked with nothing but its declared defaults, as a listing evaluates its precondition.
+	 *
+	 * @param ObjectActionDefinition $definition The action.
+	 * @param DefaultScope           $scope      The object and acting user the defaults resolve against.
+	 *
+	 * @return ObjectActionInvocation The action and its default inputs.
+	 *
+	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-the-actions-a-user-may-run-on-an-object-are-listed-in-one-place
+	 */
+	public function defaultInvocation(ObjectActionDefinition $definition, DefaultScope $scope): ObjectActionInvocation {
+		$inputs = $this->withDefaults(invocation: new ObjectActionInvocation(definition: $definition, inputs: []), scope: $scope);
+
+		return new ObjectActionInvocation(definition: $definition, inputs: $inputs);
+	}//end defaultInvocation()
+
+	/**
 	 * The input properties that declare a default.
 	 *
 	 * @param array<string, mixed>|null $schema The declared input schema.

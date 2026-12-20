@@ -190,10 +190,9 @@ class ObjectActionList implements ObjectActionListInterface, RunnableActionsInte
 	 * @return bool True when the precondition holds.
 	 */
 	private function preconditionHolds(ObjectActionDefinition $definition, ObjectEntity $object): bool {
-		$scope  = new DefaultScope(object: $object, userId: $this->gate->userId());
-		$inputs = $this->catalogue->inputs->withDefaults(invocation: new ObjectActionInvocation(definition: $definition, inputs: []), scope: $scope);
+		$scope = new DefaultScope(object: $object, userId: $this->gate->userId());
 
-		return $this->gate->whenHolds(invocation: new ObjectActionInvocation(definition: $definition, inputs: $inputs), object: $object);
+		return $this->gate->whenHolds(invocation: $this->catalogue->inputs->defaultInvocation(definition: $definition, scope: $scope), object: $object);
 	}//end preconditionHolds()
 
 	/**
