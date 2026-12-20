@@ -482,6 +482,13 @@
 - dossiq#10079 was CONFLICTING (woo-delivered-set spec, kept the longer @e2e exclude line); merged feature/test-coverage into its branch, now clean. #10077 already merged.
 - Goals 2-4 not touched this run (no composer/node setup).
 
+## 2026-12-20T22:42:43Z cc-6 (sonnet), app-dossiq
+- Goal 1: main 2877db46 CI green. 'Case definition packages' red on main is two flaky perf-budget assertions in newman (POST objects/case seed answers within 1506 ms; POST cases/{id}/scoring within 690 ms), not a functional failure. A real fix is a speed pass on the scoring endpoint and case seed; raising the budget is not allowed.
+- Goal 4: dossiq#10136 (feature/refactor-units-dossiq-1220-cc6 -> feature/refactoring, non-draft): CaseVersionDiff::differences, UploadedDocumentWriter::uploadedRecord, AdminTabState::provide split. lizard/phpcs/phpmd/psalm clean, mutants killed (one test added to UploadedDocumentWriterTest).
+- TRAP: ApiPathAliases::withVersionedPaths cannot be split in place: class is at phpmd ExcessiveClassComplexity 55 on base, a split makes 58. Needs a collaborator class first.
+- TRAP: ServiceCatchReturnsNullTest has 3 failures on feature/refactoring e8df7cb7 (allowlist entries stale after earlier merges: CaseTypeListColumns::setShown#1, CaseDeclaredFields::namesFor#1 dead; CaseDeclaredFields::declaredNames#1, SessionMeeting::requestMeeting#1, ApplicantTermNote::singleUnit#1, CaseDeadlineMirror::lookFor#1 unlisted; ceiling 238 vs 236). Someone should fix the allowlist.
+- TRAP: composer sandbox route took ~25 min this run.
+- Next candidates: SupervisionPlanReader::read, CitizenManifest::questionsCollection/permitCollection, ZtcPublishController::published, CrossAppListenerRegistrar::registerPortalListeners, CaseMeetingPanel::panel.
 ## 2026-12-20T22:35Z cb-8 (opus), app-dossiq
 - Goal 1: no CONFLICTING non-draft PR. Main 2877db46: CI green; 'Case definition packages' red = request-budget variance in aanbesteding/DSO read-back (POST case 1691/1536 ms vs 1506 exception, POST scoring 748 vs 690). Real fix is a speed pass on case create (OR objects API) and ScoringSheet::score (reads case twice: caseAccess + formulaCase; new evaluation = save + patch to submitted). Not fixed.
 - Goal 4: dossiq#10134 (feature/fix-catch-ceiling-dossiq-1220-cb8 -> feature/refactoring, non-draft): ServiceCatchReturnsNullTest ceiling red on feature/refactoring (238 vs 236) fixed: SessionMeeting::requestMeeting, ApplicantTermNote::singleUnit, CaseDeadlineMirror::lookFor catches moved back to answer ''/false like before the split; ceiling 235. Plus CaseMeetingPanel phpmd ECC 53 (caused by d865fbfc) fixed via new ConsentRecipients class.
