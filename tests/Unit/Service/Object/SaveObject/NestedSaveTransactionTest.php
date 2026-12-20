@@ -175,11 +175,11 @@ final class NestedSaveTransactionTest extends TestCase {
 		};
 
 		$transaction->run(opens: true, heal: $noHeal, save: function () use ($transaction, $noHeal): string {
-			AfterCommitQueue::defer(function (): void {
+			(new AfterCommitQueue())->defer(function (): void {
 				$this->log[] = 'job:parent';
 			});
 			return $transaction->run(opens: false, heal: $noHeal, save: function (): string {
-				AfterCommitQueue::defer(function (): void {
+				(new AfterCommitQueue())->defer(function (): void {
 					$this->log[] = 'job:child';
 				});
 				return 'child';
@@ -187,7 +187,7 @@ final class NestedSaveTransactionTest extends TestCase {
 		});
 
 		$this->assertSame(['begin', 'begin', 'commit', 'commit', 'job:parent', 'job:child'], $this->log);
-		$this->assertFalse(AfterCommitQueue::isOpen());
+		$this->assertFalse((new AfterCommitQueue())->isOpen());
 	}//end testWorkDeferredInsideTheSaveRunsOnlyAfterTheOutermostCommit()
 
 	public function testWorkDeferredByARolledBackSaveNeverRuns(): void {
@@ -196,7 +196,7 @@ final class NestedSaveTransactionTest extends TestCase {
 		try {
 			$transaction->run(opens: true, heal: static function (): void {
 			}, save: function (): string {
-				AfterCommitQueue::defer(function (): void {
+				(new AfterCommitQueue())->defer(function (): void {
 					$this->log[] = 'job';
 				});
 				throw new RuntimeException('later step');
@@ -207,7 +207,7 @@ final class NestedSaveTransactionTest extends TestCase {
 		}
 
 		$this->assertSame(['begin', 'rollback'], $this->log);
-		$this->assertFalse(AfterCommitQueue::isOpen());
+		$this->assertFalse((new AfterCommitQueue())->isOpen());
 	}//end testWorkDeferredByARolledBackSaveNeverRuns()
 
 	public function testASwallowedNestedFailureDropsOnlyThatNestedObjectsWork(): void {
@@ -218,7 +218,7 @@ final class NestedSaveTransactionTest extends TestCase {
 		$transaction->run(opens: true, heal: $noHeal, save: function () use ($transaction, $noHeal): string {
 			try {
 				$transaction->run(opens: false, heal: $noHeal, save: function (): string {
-					AfterCommitQueue::defer(function (): void {
+					(new AfterCommitQueue())->defer(function (): void {
 						$this->log[] = 'job:child';
 					});
 					throw new RuntimeException('storage');
@@ -227,7 +227,7 @@ final class NestedSaveTransactionTest extends TestCase {
 				// The cascade logs a failing nested object and continues.
 			}
 
-			AfterCommitQueue::defer(function (): void {
+			(new AfterCommitQueue())->defer(function (): void {
 				$this->log[] = 'job:parent';
 			});
 			return 'parent';

@@ -3521,6 +3521,7 @@ components:
       - ".*/lib/Service/File/ArchiveMemberEnumerator[.]php"
       - ".*/lib/Service/File/ArchiveMemberReader[.]php"
       - ".*/lib/Service/File/ArchiveWalk[.]php"
+      - ".*/lib/Service/File/Ascii85Decoder[.]php"
       - ".*/lib/Service/File/ChunkedUploadOutput[.]php"
       - ".*/lib/Service/File/ChunkedUploadService[.]php"
       - ".*/lib/Service/File/ChunkedUploadStorage[.]php"

@@ -4892,6 +4892,7 @@ Service/File/OcrWords.php,,Service,,,,,Kernel
 Service/File/OfficeMediaBurner.php,,Service,,,,,Files
 Service/File/PdfScanPage.php,,Service,,,,,Files
 Service/File/PdfTextLayerWords.php,,Service,,,,,Files
+Service/File/Ascii85Decoder.php,,Service,,,,,Files
 Service/File/PdfImageBurner.php,,Service,,,,,Files
 Service/File/PdfPageBlanker.php,,Service,,,,,Files
 Service/File/TiffBytes.php,,Service,,,,,Files
