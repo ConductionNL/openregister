@@ -75,11 +75,11 @@ final class MagicTableIndexer {
 	public const FOLDED_TRIGRAM_SUFFIX = 'foldgin_idx';
 
 	/**
-	 * Says whether `openregister_fold()` exists; built on first use.
+	 * Makes the trigram indexes on folded text, where the database can.
 	 *
-	 * @var MagicUnaccentProbe|null
+	 * @var MagicFoldedTrigramIndex
 	 */
-	private ?MagicUnaccentProbe $unaccent = null;
+	private readonly MagicFoldedTrigramIndex $folded;
 
 	/**
 	 * Reads which indexes a schema and its property definitions ask for.
@@ -105,7 +105,7 @@ final class MagicTableIndexer {
 		?MagicUnaccentProbe $unaccent = null,
 		private readonly ?string $textSearchConfig = null,
 	) {
-		$this->unaccent     = $unaccent;
+		$this->folded       = new MagicFoldedTrigramIndex(db: $db, logger: $logger, trgm: $trgm, unaccent: $unaccent);
 		$this->declarations = new MagicIndexDeclarations();
 	}//end __construct()
 
@@ -422,8 +422,8 @@ final class MagicTableIndexer {
 			$this->createNameTrigramIndex(run: $run);
 		}
 
-		if ($this->foldedIndexesPossible() === true) {
-			$this->createFoldedTrigramIndex(
+		if ($this->folded->possible() === true) {
+			$this->folded->create(
 				run: $run,
 				name: "{$run->tableName}_name_" . self::FOLDED_TRIGRAM_SUFFIX,
 				quotedColumn: '_name'
@@ -472,58 +472,6 @@ final class MagicTableIndexer {
 			fullTableName: $run->fullTableName
 		);
 	}//end stemmedMetadataSql()
-
-	/**
-	 * Whether trigram indexes on folded text can be made: PostgreSQL with
-	 * pg_trgm and the `openregister_fold()` wrapper. A failed check counts as no.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-object-search-ignores-accents-where-the-database-supports-it
-	 */
-	private function foldedIndexesPossible(): bool {
-		if ($this->trgm->available() === false) {
-			return false;
-		}
-
-		try {
-			$this->unaccent ??= new MagicUnaccentProbe(db: $this->db, logger: $this->logger);
-			return $this->unaccent->available();
-		} catch (\Throwable $e) {
-			return false;
-		}
-	}//end foldedIndexesPossible()
-
-	/**
-	 * Create a pg_trgm GIN index on the folded text of a column.
-	 *
-	 * The expression is the one a folded search compares
-	 * ({@see SearchFolding::column()}), so the search keeps an index path. A
-	 * failure is logged and the pass goes on.
-	 *
-	 * @param MagicTableIndexRun $run          The index-creation pass.
-	 * @param string             $name         The index name.
-	 * @param string             $quotedColumn The quoted column.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-object-search-ignores-accents-where-the-database-supports-it
-	 */
-	private function createFoldedTrigramIndex(MagicTableIndexRun $run, string $name, string $quotedColumn): void {
-		$expression = (new SearchFolding(platform: SearchFolding::PLATFORM_POSTGRES, folded: true))
-			->column(quotedColumn: $quotedColumn, nullSafe: false);
-
-		try {
-			$this->db->executeStatement(
-				"CREATE INDEX IF NOT EXISTS {$name} ON {$run->fullTableName} USING GIN (({$expression}) gin_trgm_ops)"
-			);
-		} catch (Exception $e) {
-			$this->logger->warning(
-				message: '[MagicMapper] Skipped folded trigram index',
-				context: ['tableName' => $run->tableName, 'index' => $name, 'error' => $e->getMessage()]
-			);
-		}
-	}//end createFoldedTrigramIndex()
 
 	/**
 	 * Create the baseline pg_trgm GIN index on the `_name` metadata column.
@@ -659,8 +607,8 @@ final class MagicTableIndexer {
 			$this->createSearchableIndex(run: $run);
 		}
 
-		if ($run->isPostgres === true && $this->foldedIndexesPossible() === true) {
-			$this->createFoldedTrigramIndex(
+		if ($run->isPostgres === true && $this->folded->possible() === true) {
+			$this->folded->create(
 				run: $run,
 				name: $run->columnIndexName(suffix: self::FOLDED_TRIGRAM_SUFFIX),
 				quotedColumn: $run->quotedColumn

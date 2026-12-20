@@ -19,6 +19,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
+use OCA\OpenRegister\Db\MagicMapper\MagicFoldedTrigramIndex;
 use OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun;
@@ -73,8 +74,6 @@ class MagicTableIndexerFailureBranchesTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$trgm = new MagicPgTrgmProbe($db, $logger);
 		(new ReflectionProperty($trgm, 'available'))->setValue($trgm, true);
-		$indexer = new MagicTableIndexer($db, $logger, $trgm);
-
-		$this->assertFalse((new ReflectionMethod(MagicTableIndexer::class, 'foldedIndexesPossible'))->invoke($indexer));
+		$this->assertFalse((new MagicFoldedTrigramIndex($db, $logger, $trgm))->possible());
 	}//end testAThrowingFoldingCheckMeansNoFoldedIndexes()
 }//end class
