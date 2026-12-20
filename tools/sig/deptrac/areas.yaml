@@ -7276,6 +7276,8 @@ deptrac:
         - type: directory
           value: 'lib/Search/Service/MetricsService[.]php$'
         - type: directory
+          value: 'lib/Search/Service/ObjectResultIdentity[.]php$'
+        - type: directory
           value: 'lib/Search/Service/ObjectVectorizer[.]php$'
         - type: directory
           value: 'lib/Search/Service/PresentationCheck[.]php$'

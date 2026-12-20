@@ -2025,6 +2025,7 @@ Search/Service/EmbeddingMaintenanceInterface.php,,Search,,,,,Search
 Search/Service/VectorSearchInterface.php,,Search,,,,,Search
 Search/Service/VectorizationRunInterface.php,,Search,,,,,Search
 Search/Service/VectorizationServiceInterface.php,17,Search,Search,Search/Service/VectorizationServiceInterface.php,0,,Search
+Search/Service/ObjectResultIdentity.php,113,Search,Search,Search/Service/ObjectResultIdentity.php,0,,Search
 Search/Service/ViewPresentationService.php,208,Search,Search,Search/Service/ViewPresentationService.php,0,,Search
 Search/Service/ViewService.php,212,Search,Search,Search/Service/ViewService.php,1,,Search
 Sections/OpenRegisterAdmin.php,25,Sections,Platform,Platform/Sections/OpenRegisterAdmin.php,0,,Platform
