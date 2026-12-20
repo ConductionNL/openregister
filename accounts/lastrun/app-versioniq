@@ -1,1 +1,1 @@
-2026-12-20T10:46:33Z cx-2 app-versioniq: #1171 unblocks promotion #1170 (DeclaredLicenceTest under NC bootstrap), #1172 fix to main (failed feed = failed sweep, no badge on safe install); next: Playwright for both scenarios after #1172 merges
+2026-12-20T11:02:58Z cx-2 app-versioniq: #1171 (promotion hold fix), #1172 (2 fixes + 2 Playwright tests, mutation-checked)
