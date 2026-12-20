@@ -134,6 +134,13 @@ class RuleInventoryServiceTest extends TestCase {
 		$this->assertSame('calculation:bezwaar:uiterlijkeDatum', $rules[0]->getId());
 		$this->assertSame('x-openregister-lifecycle.transitions.sluiten.condition', $rules[2]->jsonSerialize()['source']);
 
+		// Every entry names the annotation it comes from and whether it is enabled.
+		foreach ($rules as $rule) {
+			$json = $rule->jsonSerialize();
+			$this->assertNotSame('', (string)($json['source'] ?? ''), $rule->getId() . ' names its source annotation');
+			$this->assertIsBool($json['enabled'] ?? null, $rule->getId() . ' says whether it is enabled');
+		}
+
 	}//end testAnAdministratorReadsWhatWillRunInEvaluationOrder()
 
 	/**
@@ -144,6 +151,8 @@ class RuleInventoryServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-every-rule-that-can-act-on-a-schema-is-listed-in-evaluation-order-req-reo-001
 	 */
 	public function testARemovedAnnotationLeavesTheInventory(): void {
 		$service = $this->service();
@@ -362,6 +371,7 @@ class RuleInventoryServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-two-kinds-of-object-in-one-schema
 	 */
 	public function testAScopeFilterKeepsThatScopeAndTheSchemaWideRules(): void {
 		$rows = $this->scopedService()->inventory(schema: $this->scopedSchema(), options: new RuleInventoryOptions(scope: ['caseType' => 'a']));
@@ -398,6 +408,7 @@ class RuleInventoryServiceTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-no-filter
 	 */
 	public function testWithoutAFilterEveryRuleIsListedWithItsScope(): void {
 		$service = $this->scopedService();

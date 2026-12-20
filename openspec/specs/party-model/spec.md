@@ -19,18 +19,21 @@ only.
 - **GIVEN** an organisation the caller may read but not update
 - **WHEN** the caller gives a person a role on it
 - **THEN** the answer is 403 and the organisation holds no new party
+- @e2e exclude covered by tests/Unit/Controller/PartyControllerTest.php::testAReaderCannotLinkAParty (phpunit)
 
 #### Scenario: a reader cannot unlink a party or replace the primary party
 
 - **GIVEN** an organisation with a main contact, which the caller may read but not update
 - **WHEN** the caller takes the main contact off, or names another primary party
 - **THEN** each answer is 403 and the organisation's parties are unchanged
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\PartyControllerTest::testAReaderCannotUnlinkAParty and phpunit:Controller\PartyControllerTest::testAReaderCannotReplaceThePrimaryParty
 
 #### Scenario: an editor links a party
 
 - **GIVEN** an organisation the caller may update
 - **WHEN** the caller gives a person the role `chair` on it
 - **THEN** the answer is 201 with the link
+- @e2e exclude covered by tests/Unit/Controller/PartyControllerTest.php::testTheUpdateRightIsAskedOnTheObject (phpunit)
 
 ### Requirement: A party kind names its identity shapes
 
@@ -42,6 +45,7 @@ with the kind.
 
 - **GIVEN** a case schema whose `partyKinds` names `{ key: "colleague", identityShapes: ["naturalPerson"] }`
 - **THEN** the party listing's kinds carry `identityShapes: ["naturalPerson"]` for `colleague`
+- @e2e exclude covered by tests/Unit/Service/Party/PartyDeclarationTest.php::testAPartyKindKeepsItsIdentityShapes (phpunit)
 
 ### Requirement: A party is looked up in the party tables first
 
@@ -53,10 +57,12 @@ instance.
 - **GIVEN** schema 7 declares `x-openregister-party` and register 3 carries it
 - **WHEN** party `org-a`, stored in register 3 schema 7, is looked up
 - **THEN** only the register 3 / schema 7 table is read
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Party\PartyServiceTest::testAPartyIsReadFromThePartyTable
 
 #### Scenario: An id outside the party tables
 - **WHEN** an id the party tables do not hold is looked up
 - **THEN** the instance-wide lookup still answers it
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Party\PartyServiceTest::testAnIdOutsideThePartyTablesFallsBackToTheInstance
 
 ### Requirement: A party holds a typed role on an object for a period (REQ-PRM-001)
 
@@ -72,18 +78,21 @@ schema does not accept SHALL be refused, naming the kind.
 - **GIVEN** a schema that accepts the role `gemachtigde`
 - **WHEN** two parties are given that role on one object
 - **THEN** reading the object returns both, each with its own period
+- @e2e exclude covered by tests/Unit/Service/Party/PartyRoleServiceTest.php::testTwoGemachtigdenOnOneCase (phpunit)
 
 #### Scenario: an undeclared party kind is refused
 
 - **GIVEN** a schema that accepts only the party kind `organisation`
 - **WHEN** a party of kind `person` is added to one of its objects
 - **THEN** the write is refused and the message names the kind
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Party\PartyRoleServiceTest::testAnUndeclaredPartyKindIsRefusedNamingTheKind
 
 #### Scenario: the primary party is replaced and the change is recorded
 
 - **GIVEN** an object whose primary party is party A
 - **WHEN** an authorised user replaces the primary party with party B
 - **THEN** the object names party B, and the audit trail holds one entry naming A, B and the actor
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Party\PartyRoleServiceTest::testReplacingThePrimaryPartyIsRecorded
 
 ### Requirement: A party without an account carries its own fields and is reachable (REQ-PRM-002)
 
@@ -98,18 +107,21 @@ that party rather than creating a second party.
 - **GIVEN** a party with no account and one correspondence address
 - **WHEN** an outbound message is addressed to that party
 - **THEN** the message is delivered to the correspondence address
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Notifications\Service\Party\PartyNotificationServiceTest::testAMelderWithNoAccountIsNotifiedAtTheCorrespondenceAddress
 
 #### Scenario: a second address resolves to the same party
 
 - **GIVEN** a party holding two e-mail addresses
 - **WHEN** mail arrives from the second address
 - **THEN** it is linked to that party and no second party is created
+- @e2e exclude covered by tests/Unit/Service/Party/PartyServiceTest.php::testASecondAddressResolvesToTheSameParty (phpunit)
 
 #### Scenario: an organisation names a parent without a cycle
 
 - **GIVEN** an organisation party A whose parent is organisation B
 - **WHEN** B is given A as its parent
 - **THEN** the write is refused naming the cycle
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Party\PartyServiceTest::testAParentThatWouldCloseACycleIsRefused and Listener\PartyTreeGuardListenerBehaviourTest::testARefusedParentVetoesTheUpdateUsingTheNewObject
 
 ### Requirement: An indicator on a party declares its effect and is honoured (REQ-PRM-003)
 
@@ -124,12 +136,14 @@ and the party.
 - **GIVEN** a party carrying an indicator whose effect is refuse publication
 - **WHEN** an object that party holds a role on is published
 - **THEN** the publication is refused and the message names the indicator
+- @e2e exclude covered by tests/Unit/Service/Party/PartyIndicatorGuardTest.php::testAProtectedAddressRefusesPublication (phpunit)
 
 #### Scenario: an indicator reaches every case of that party
 
 - **GIVEN** a party holding a role on three objects
 - **WHEN** an indicator is set on the party
 - **THEN** all three objects read the indicator without being written
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Party\PartyIndicatorGuardTest::testAnIndicatorReachesEveryCaseOfThatParty
 
 ### Requirement: A person query over the administered cap is refused (REQ-PRM-004)
 
@@ -143,12 +157,14 @@ the refused attempt to the audit trail with the actor and the query.
 - **GIVEN** an administered cap of ten and a query matching forty parties
 - **WHEN** a user runs the query
 - **THEN** the response is a refusal naming the cap and holds no party
+- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Party\PartySearchServiceTest::testABroadSearchIsRefusedNotTruncated
 
 #### Scenario: the refused attempt is on the trail
 
 - **GIVEN** the refusal above
 - **WHEN** an administrator reads the audit trail
 - **THEN** one entry names the actor, the query and the cap
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Party\PartySearchServiceTest::testTheRefusedAttemptIsOnTheTrail
 
 ### Requirement: A party schema may declare a shipped profile
 
@@ -182,12 +198,14 @@ does not ship. The report SHALL be a warning: the schema SHALL be saved and its 
 - **GIVEN** a party schema declaring `profile: "registered-organisation"` without a `beneficialOwners` property
 - **WHEN** the schema is saved
 - **THEN** the check reports `party.profile-missing-property` naming `beneficialOwners`
+- @e2e exclude covered by tests/Unit/Service/Party/PartyProfileTest.php::testDeparturesAreNamedByPath (phpunit)
 
 #### Scenario: An unknown profile is named
 
 - **GIVEN** a party schema declaring `profile: "chamber"`
 - **WHEN** the schema is saved
 - **THEN** the check reports `party.unknown-profile` naming `chamber`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Service\Party\PartyProfileTest::testAnUnknownProfileIsNamed
 
 #### Scenario: Adding the profile to an existing schema is compatible
 

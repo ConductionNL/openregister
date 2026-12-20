@@ -29,6 +29,7 @@ the tag files, and the SIP content (per-object MDTO XML, metadata JSON, and payl
 - **WHEN** a transfer executes against an e-Depot connection whose output format is `bagit`
 - **THEN** the produced package contains `bagit.txt`, `bag-info.txt`, `manifest-sha256.txt`, `tagmanifest-sha256.txt`, and all SIP content under `data/`
 - **AND** every payload file's SHA-256 in the manifest matches its content
+- @e2e exclude {a package build with no screen of its own; asserted by phpunit:Service\Edepot\SipPackageBuilderGoldenTest::testASingleBagitPackage (golden bagit-single: bagit.txt, bag-info.txt, manifest-sha256.txt and tagmanifest-sha256.txt beside a data/ payload, each manifest line verified against the entry's content)}
 
 #### Scenario: Default connections are unaffected
 
@@ -36,9 +37,11 @@ the tag files, and the SIP content (per-object MDTO XML, metadata JSON, and payl
 
 - **WHEN** a transfer executes against a connection with no output format configured
 - **THEN** the package is the existing plain-zip SIP layout, byte-structure unchanged
+- @e2e exclude {a package build with no screen of its own; asserted by phpunit:Service\Edepot\TransferListServicePersistenceTest::testAnUnknownFormatFallsBackToZip (no usable format configured gives packageFormat zip) and phpunit:Service\Edepot\SipPackageBuilderGoldenTest::testASingleZipPackage (golden zip-single: the plain SIP layout)}
 
 #### Scenario: Manifest completeness is enforced
 
 
 - **WHEN** the builder assembles a bag and any payload file cannot be checksummed
 - **THEN** the build fails (no bag with an incomplete manifest is ever handed to a transport)
+- @e2e exclude {a package build with no screen of its own; asserted by phpunit:Service\Edepot\BagitPayloadTest::testThePayloadIsCountedAndAnUnreadableFileRefusesTheBag (an unreadable payload file throws, refusing an incomplete manifest) and phpunit:Service\Edepot\EdepotTransferServiceBehaviourTest::testABuildFailureFailsTheAttemptWithoutSending (a failed build is never handed to the transport)}

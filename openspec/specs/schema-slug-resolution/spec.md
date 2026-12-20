@@ -74,3 +74,4 @@ The public schema route takes no register and is the path that misresolves today
 #### Scenario: Ambiguous slug, no register supplied
 - **WHEN** a slug matches schemas in more than one register and no register parameter was supplied
 - **THEN** the resolution is logged at debug level naming every candidate schema id, so the ambiguity leaves evidence instead of being silent
+- @e2e exclude covered by tests/Unit/Controller/SchemasControllerAmbiguousSlugLogTest.php::testAnAmbiguousSlugLogsEveryCandidateIdAndStillAnswers (phpunit)

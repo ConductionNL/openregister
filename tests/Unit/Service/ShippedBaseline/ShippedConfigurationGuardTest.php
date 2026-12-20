@@ -45,6 +45,13 @@ use Psr\Log\LoggerInterface;
 class ShippedConfigurationGuardTest extends TestCase {
 
 	/**
+	 * The audit rows written, in order.
+	 *
+	 * @var array<int, \OCA\OpenRegister\Db\AuditTrail>
+	 */
+	private array $auditRows = [];
+
+	/**
 	 * The recorded audit rows.
 	 *
 	 * @var array<int, string>
@@ -101,6 +108,7 @@ class ShippedConfigurationGuardTest extends TestCase {
 			function (array $entries): array {
 				foreach ($entries as $entry) {
 					$this->actions[] = (string)$entry->getAction();
+					$this->auditRows[] = $entry;
 				}
 
 				return $entries;
@@ -243,6 +251,8 @@ class ShippedConfigurationGuardTest extends TestCase {
 	 * A reset shows its effect and writes nothing.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/schema-import/spec.md#requirement-a-diverged-part-can-be-reset-to-what-was-shipped-req-lca-004
 	 */
 	public function testAResetShowsItsEffectFirst(): void {
 		$baseline = ['properties' => ['toelichting' => ['maxLength' => 500]]];
@@ -303,6 +313,12 @@ class ShippedConfigurationGuardTest extends TestCase {
 			[ShippedConfigurationGuard::ACTION_RESET],
 			$this->actions,
 			'the trail carries the reset'
+		);
+		// The row names the actor and both definitions: the local one taken back and the shipped one restored.
+		$this->assertSame('beheerder', $this->auditRows[0]->getUser());
+		$this->assertSame(
+			['schema' => 'zaak', 'path' => 'properties.toelichting.maxLength', 'from' => 2000, 'to' => 500],
+			$this->auditRows[0]->getChanged()
 		);
 	}//end testAResetWithAnActorIsAudited()
 
@@ -379,6 +395,8 @@ class ShippedConfigurationGuardTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/schema-import/spec.md#requirement-a-shipped-property-missing-from-the-instance-is-restored-on-upgrade
+	 *
+	 * @spec openspec/specs/schema-import/spec.md#scenario-an-upgrade-puts-back-properties-an-earlier-import-did-not-land
 	 */
 	public function testAShippedPropertyMissingFromTheInstanceIsRestored(): void {
 		$baseline = [

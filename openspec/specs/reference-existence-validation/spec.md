@@ -551,6 +551,7 @@ internal diagnostic shape and `details` is the public API envelope.
 - AND `getPropertyName()`, `getReferencedUuid()`, `getTargetSchemaSlug()`, and
   `getTargetRegister()` MUST each return the corresponding constructor value
   unchanged
+- @e2e exclude covered by tests/Unit/Exception/ReferenceExceptionsShapeTest.php::testReferenceValidationExceptionToArrayShape (phpunit)
 
 #### Scenario: CircularReferenceException toArray shape
 
@@ -564,6 +565,7 @@ internal diagnostic shape and `details` is the public API envelope.
 - AND `cycle` MUST contain the visited chain that triggered detection
 - AND `getReferencedUuid()`, `getTargetSchemaSlug()`, and `getCycle()` MUST each
   return the corresponding constructor value unchanged
+- @e2e exclude covered by tests/Unit/Exception/ReferenceExceptionsShapeTest.php::testCircularReferenceExceptionToArrayShape (phpunit)
 
 #### Scenario: Default message built from fields
 
@@ -571,3 +573,4 @@ internal diagnostic shape and `details` is the public API envelope.
 - WHEN the exception is inspected
 - THEN `getMessage()` MUST be
   `"Circular reference detected for object '<referencedUuid>' in schema '<targetSchemaSlug>'"`
+- @e2e exclude covered by tests/Unit/Exception/ReferenceExceptionsShapeTest.php::testCircularReferenceDefaultMessageIsBuiltFromFields (phpunit)

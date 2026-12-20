@@ -92,6 +92,13 @@ final class FlowRunMapperLightListTest extends TestCase {
 		$this->assertSame('#1 select(*)', $this->queryLog[0]);
 	}
 
+	/**
+	 * A stop at an End step reads as completed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-a-run-that-reached-its-end-step
+	 */
 	public function testAStopAtAnEndStepReadsAsCompleted(): void {
 		$log = [['transition' => 'write', 'status' => 'completed'], ['transition' => 'end', 'status' => 'stopped', 'checkId' => null]];
 		$mapper = $this->mapper([[['log' => json_encode($log)]]]);
@@ -100,6 +107,13 @@ final class FlowRunMapperLightListTest extends TestCase {
 		$this->assertContains('#1 select(log)', $this->queryLog);
 	}
 
+	/**
+	 * A stop named by an oversight check's checkId stays stopped.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md#scenario-a-run-an-oversight-check-stopped
+	 */
 	public function testAStopByACheckStaysStopped(): void {
 		$log = [['transition' => 'gate', 'status' => 'stopped', 'checkId' => 'four-eyes']];
 		$mapper = $this->mapper([[['log' => json_encode($log)]]]);

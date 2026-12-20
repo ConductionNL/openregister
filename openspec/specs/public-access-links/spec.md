@@ -37,6 +37,7 @@ link MAY carry a password, checked at use.
 - **GIVEN** a link declaring read and comment
 - **WHEN** the holder tries to upload a file
 - **THEN** it is refused
+- @e2e exclude covered by tests/Unit/Controller/AccessLinkControllerTest.php::testAnAdviserWhoMayReadAndCommentMayNotUpload (phpunit)
 
 #### Scenario: a link without an end date is not minted
 
@@ -49,6 +50,7 @@ link MAY carry a password, checked at use.
 - **GIVEN** a link carrying a password
 - **WHEN** it is opened without the password
 - **THEN** the content is not served
+- @e2e exclude covered by tests/Unit/Controller/AccessLinkControllerTest.php::testAForwardedLinkStillAsksForItsPassword (phpunit)
 
 ### Requirement: A revoked or expired link answers 404, and every use is recorded (REQ-ABL-003)
 
@@ -108,6 +110,7 @@ and revoking MUST stay limited to the caller's own links.
 - GIVEN a caller who may not publish the view
 - WHEN they list the links on it, or revoke one naming it
 - THEN both answer 404
+- @e2e exclude covered by tests/Unit/Controller/AccessLinkControllerTest.php::testACallerWhoMayNotPublishTheSubjectGets404ForItsListing and tests/Unit/Controller/AccessLinkControllerTest.php::testARevokeTheSubjectRefusesAnswers404 and tests/Unit/Service/Sharing/AccessLinkSubjectLinksTest.php::testACallerWhoMayNotPublishTheSubjectRevokesNothing (phpunit)
 
 #### Scenario: a link on another subject stays out of reach
 

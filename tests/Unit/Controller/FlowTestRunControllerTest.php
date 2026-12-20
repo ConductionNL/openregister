@@ -149,6 +149,9 @@ class FlowTestRunControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $res->getStatus());
 	}//end testTestWithoutAFlowIdIsABadRequest()
 
+	/**
+	 * @spec openspec/specs/flow-test-run/spec.md#scenario-an-unknown-flow-is-rejected
+	 */
 	public function testTestWithAnUnknownFlowIsNotFound(): void {
 		$this->params(['flowId' => 'ghost']);
 		$this->resolvers->method('resolveFlow')->willReturn(null);

@@ -18,6 +18,7 @@ The system SHALL ship `EmailProvider` registered as DI-tagged `IntegrationProvid
 - **GIVEN** NC Mail app installed
 - **WHEN** `IntegrationRegistry::getEnabled()` is called
 - **THEN** the result MUST include provider with `id='email'`, `group='comms'`, `storageStrategy='link-table'`
+- @e2e exclude integration provider behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Integration\Providers\EmailProviderTest::testIsEnabledReturnsTrueWhenMailAvailable and phpunit:Service\Integration\Providers\EmailProviderTest::testGetIdReturnsEmail and phpunit:Service\Integration\Providers\EmailProviderTest::testGetGroupReturnsComms and phpunit:Service\Integration\Providers\EmailProviderTest::testGetStorageStrategyReturnsLinkTable and phpunit:Service\Integration\IntegrationRegistryTest::testGetEnabledFiltersDisabledProviders
 
 #### Scenario: Provider hidden when Mail is missing
 
@@ -26,6 +27,7 @@ The system SHALL ship `EmailProvider` registered as DI-tagged `IntegrationProvid
 - **THEN** the result MUST NOT include the email provider
 
 ---
+- @e2e exclude integration provider behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Integration\Providers\EmailProviderTest::testIsEnabledReturnsFalseWhenMailUnavailable and phpunit:Service\Integration\IntegrationRegistryTest::testGetEnabledFiltersDisabledProviders
 
 ### Requirement: Sidebar Tab — List and Link
 
@@ -46,6 +48,7 @@ The tab SHALL list linked emails by date descending and SHALL provide a "Link ex
 - **AND** the Mail message MUST NOT be touched
 
 ---
+- @e2e exclude integration provider behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Integration\Providers\EmailProviderTest::testDeleteDelegatesToEmailLinkService
 
 ### Requirement: Widget Across Surfaces
 
@@ -99,6 +102,7 @@ existing links.
 - **GIVEN** an object and an e-mail sent from it through the dispatch leaf
 - **WHEN** the object's e-mails are listed
 - **THEN** the list holds the sent message with `direction` `outbound` and its `Message-ID`
+- @e2e exclude {a mail link record with no screen of its own; asserted by phpunit:Service\Notification\EmailSenderOutboundLinkTest::testAMailSentFromAnObjectIsLinkedOutboundWithItsMintedMessageId (a mail sent from an object is stored as that object's link with direction outbound and its Message-ID)}
 
 ### Requirement: A reply resolves to its object by headers before anything else
 
@@ -165,15 +169,18 @@ granted system caller SHALL resolve across RBAC and the response SHALL say
 - **GIVEN** a reply whose parent was never collected
 - **WHEN** its thread is assembled
 - **THEN** the thread holds a gap naming the parent's `Message-ID`
+- @e2e exclude {a thread assembly with no screen of its own; asserted by phpunit:Service\Mail\MailThreadAssemblerTest::testAParentOutsideTheSetIsAGap (an uncollected parent is a gap naming its Message-ID, without sender, subject or date)}
 
 #### Scenario: an unreadable message does not leak its headers
 
 - **GIVEN** a thread where one message sits on an object the caller may not read
 - **WHEN** the caller asks for the thread
 - **THEN** that message is a gap without sender, subject or date
+- @e2e exclude {a thread API with no screen of its own; asserted by phpunit:Controller\MailThreadEndpointTest::testAnUnreadableMemberIsAGapWithoutHeaders (a member on an unreadable object is a gap with empty from and subject and no date, and its text never appears)}
 
 #### Scenario: the same subject does not join two conversations
 
 - **GIVEN** two unrelated mails titled `Re: uw verzoek` with no shared headers
 - **WHEN** threads are assembled
 - **THEN** they are in two threads
+- @e2e exclude {a thread assembly with no screen of its own; asserted by phpunit:Service\Mail\MailThreadAssemblerTest::testEqualSubjectsWithoutHeadersStayApart (two Re: uw verzoek mails without shared headers stay in two threads)}

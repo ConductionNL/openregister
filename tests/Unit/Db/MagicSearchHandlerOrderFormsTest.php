@@ -22,6 +22,7 @@ use OCA\OpenRegister\Db\MagicMapper\TableSearch;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Exception\EncryptedFieldSortException;
 use OCA\OpenRegister\Service\DateTimeNormalizer;
 use OCA\OpenRegister\Service\Object\SchemaTypeConverter;
 use OCA\OpenRegister\Service\Query\RelatedRowQueryApplier;
@@ -81,6 +82,11 @@ class MagicSearchHandlerOrderFormsTest extends TestCase {
 
 	/**
 	 * Each form orders the search, and none ends in a TypeError.
+	 *
+	 * The map form `_order[title]=desc` orders on that field descending (the first row of the provider).
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-sort-direction-is-expressed-with-order
+	 * @e2e zoeken-filteren::sort-direction-is-expressed-with-order
 	 *
 	 * @param mixed              $order    The `_order` value.
 	 * @param array<int, string> $expected The ORDER BY.
@@ -179,4 +185,93 @@ class MagicSearchHandlerOrderFormsTest extends TestCase {
 
 		return '"' . $sort . '"';
 	}//end quoted()
+	/**
+	 * The ORDER BY one `_order` value gives on a schema with a string, a date-time and an encrypted property.
+	 *
+	 * @param mixed $order The `_order` value.
+	 *
+	 * @return array<int, string>
+	 */
+	private function orderOf(mixed $order): array {
+		$schema = new Schema();
+		$schema->setProperties(
+			[
+				'title' => ['type' => 'string'],
+				'status' => ['type' => 'string'],
+				'aanmaakdatum' => ['type' => 'string', 'format' => 'date-time'],
+				'secret' => ['type' => 'string', 'x-openregister-encrypted' => true],
+			]
+		);
+		$this->orderBy = [];
+
+		try {
+			$this->handler()->searchTable(query: ['_order' => $order], tableSearch: new TableSearch(table: new RegisterSchema(register: new Register(), schema: $schema), tableName: 'magic'));
+			$this->fail('The builder stops the search right after the order.');
+		} catch (LogicException $stopped) {
+			$this->assertSame('ordered', $stopped->getMessage(), 'the order is set before the page limit');
+		}
+
+		return $this->orderBy;
+	}//end orderOf()
+
+	/**
+	 * `_order={"aanmaakdatum":"DESC"}` orders on that column descending.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-single-field-sort-on-schema-property
+	 *
+	 * @return void
+	 */
+	public function testASingleFieldSortsOnItsColumn(): void {
+		$this->assertSame(['"t"."aanmaakdatum" DESC', '"t"."_id" ASC'], $this->orderOf(['aanmaakdatum' => 'DESC']));
+	}//end testASingleFieldSortsOnItsColumn()
+
+	/**
+	 * Two fields order in the given sequence, each in its own direction, before the page limit.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-multi-field-sort
+	 *
+	 * @return void
+	 */
+	public function testSeveralFieldsSortInTheGivenSequence(): void {
+		$this->assertSame(
+			['LOWER(CAST("t"."status" AS TEXT)) ASC', '"t"."status" ASC', '"t"."aanmaakdatum" DESC', '"t"."_id" ASC'],
+			$this->orderOf(['status' => 'ASC', 'aanmaakdatum' => 'DESC'])
+		);
+	}//end testSeveralFieldsSortInTheGivenSequence()
+
+	/**
+	 * `@self.created` sorts on the `_created` metadata column.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-sort-by-metadata-field-using-self-prefix
+	 *
+	 * @return void
+	 */
+	public function testASelfPrefixedFieldSortsOnTheMetadataColumn(): void {
+		$this->assertSame(['"t"."_created" DESC', '"t"."_id" ASC'], $this->orderOf(['@self.created' => 'DESC']));
+	}//end testASelfPrefixedFieldSortsOnTheMetadataColumn()
+
+	/**
+	 * `field:direction` in any case orders like the map, an entry naming no field
+	 * is left out, and an encrypted property is refused in every form.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-every-form-of-order-orders-the-same
+	 *
+	 * @return void
+	 */
+	public function testEveryFormAgreesSkipsBlanksAndRefusesTheSameField(): void {
+		$descending = ['LOWER(CAST("t"."title" AS TEXT)) DESC', '"t"."title" DESC', '"t"."_id" ASC'];
+		$this->assertSame($descending, $this->orderOf(['title' => 'desc']));
+		$this->assertSame($descending, $this->orderOf('title:desc'));
+		$this->assertSame($descending, $this->orderOf(['', 'title:Desc']));
+		$this->assertSame($descending, $this->orderOf([['field' => '', 'direction' => 'desc'], ['field' => 'title', 'direction' => 'DESC']]));
+
+		foreach ([['secret' => 'asc'], 'secret', 'secret:desc', '[{"field":"secret"}]', ['secret']] as $form) {
+			try {
+				$this->orderOf($form);
+				$this->fail('an encrypted property was sorted on: '.json_encode($form));
+			} catch (EncryptedFieldSortException $refused) {
+				$this->assertStringContainsString('"secret"', $refused->getMessage());
+			}
+		}
+	}//end testEveryFormAgreesSkipsBlanksAndRefusesTheSameField()
 }//end class

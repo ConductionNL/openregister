@@ -7294,4 +7294,53 @@ class RenderObjectTest extends TestCase {
 		$entity = $this->createBasicEntity(1, 'aaaaaaaa-0000-0000-0000-000000000001');
 		$this->assertSame([['org' => 1], ['org']], $this->extendSourceRefs($entity, ['org'], ['org' => 1]));
 	}
+	/**
+	 * Without `_extend` the full file pass is never run and `@self.files` holds the file ids only.
+	 *
+	 * @param array<int, string>|null $extend The absent or empty extend.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/files-render-extension/spec.md#scenario-renderfiles-is-skipped-without-extend
+	 */
+	#[\PHPUnit\Framework\Attributes\DataProvider('noFilesExtend')]
+	public function testWithoutExtendTheFilesAreTheirIdsOnly(?array $extend): void {
+		$uuid = 'aaaaaaaa-0000-0000-0000-0000000000f1';
+		$entity = $this->createBasicEntity(1, $uuid, ['id' => $uuid, 'name' => 'Met bijlagen']);
+		$this->schemaMapper->method('find')->willThrowException(new Exception('Not found'));
+		$this->fileMapper->expects($this->never())->method('getFilesForObject');
+		$this->fileMapper->expects($this->once())->method('getFileIdsForObjects')->with([$uuid])->willReturn([$uuid => [11, 12]]);
+
+		$result = $this->handler->renderEntity($entity, $extend);
+
+		$this->assertSame([11, 12], $result->getFiles());
+	}
+
+	/**
+	 * Asking for `@self.files` runs the full file pass instead.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/files-render-extension/spec.md#scenario-renderfiles-is-skipped-without-extend
+	 */
+	public function testExtendingSelfFilesRunsTheFullFilePass(): void {
+		$uuid = 'aaaaaaaa-0000-0000-0000-0000000000f2';
+		$entity = $this->createBasicEntity(1, $uuid, ['id' => $uuid, 'name' => 'Met bijlagen']);
+		$this->schemaMapper->method('find')->willThrowException(new Exception('Not found'));
+		$this->fileMapper->expects($this->once())->method('getFilesForObject')->willReturn([]);
+		$this->fileMapper->expects($this->never())->method('getFileIdsForObjects');
+
+		$result = $this->handler->renderEntity($entity, ['@self.files']);
+
+		$this->assertSame([], $result->getFiles());
+	}
+
+	/**
+	 * Absent and empty extends.
+	 *
+	 * @return array<string, array{0: array<int, string>|null}>
+	 */
+	public static function noFilesExtend(): array {
+		return ['empty extend' => [[]], 'absent extend' => [null]];
+	}
 }

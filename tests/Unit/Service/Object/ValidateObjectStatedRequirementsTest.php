@@ -147,6 +147,8 @@ class ValidateObjectStatedRequirementsTest extends TestCase {
 	/**
 	 * A refused save names the property path and the rule it broke (REQ-MSR-001).
 	 *
+	 * @spec openspec/specs/objects-crud/spec.md#scenario-a-nested-field-has-the-wrong-format
+	 *
 	 * @param array<string, mixed> $object  The object.
 	 * @param string               $message The expected message.
 	 *
@@ -160,6 +162,8 @@ class ValidateObjectStatedRequirementsTest extends TestCase {
 	/**
 	 * An object-typed property is checked against its own schema, and a missing
 	 * nested key is named by its full path (REQ-MSR-002).
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md#scenario-a-json-field-that-misses-a-nested-required-key
 	 *
 	 * @return void
 	 */
@@ -175,6 +179,8 @@ class ValidateObjectStatedRequirementsTest extends TestCase {
 
 	/**
 	 * An object-typed property without its own schema accepts any JSON object (REQ-MSR-002).
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md#scenario-a-free-json-field
 	 *
 	 * @return void
 	 */

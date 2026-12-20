@@ -34,6 +34,11 @@ use PHPUnit\Framework\TestCase;
  */
 class MaskFormTest extends TestCase {
 
+	/**
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#scenario-an-iban-keeps-its-last-four-characters
+	 *
+	 * @return void
+	 */
 	public function testLastFourOfAnIban(): void {
 		$this->assertSame('**************4300', MaskForm::apply(value: 'NL91ABNA0417164300', form: ['form' => 'last', 'n' => 4]));
 	}//end testLastFourOfAnIban()
@@ -42,6 +47,11 @@ class MaskFormTest extends TestCase {
 		$this->assertSame('NL91**************', MaskForm::apply(value: 'NL91ABNA0417164300', form: ['form' => 'first', 'n' => 4]));
 	}//end testFirstKeepsTheStart()
 
+	/**
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#scenario-an-e-mail-address-keeps-its-domain
+	 *
+	 * @return void
+	 */
 	public function testEmailLocalPartIsMasked(): void {
 		$this->assertSame('********@gemeente.nl', MaskForm::apply(value: 'j.jansen@gemeente.nl', form: ['form' => 'email-local']));
 		$this->assertNull(MaskForm::apply(value: 'geen adres', form: ['form' => 'email-local']), 'no @: the placeholder');
@@ -59,6 +69,11 @@ class MaskFormTest extends TestCase {
 		$this->assertNull(MaskForm::apply(value: '2025 tot 2026', form: ['form' => 'generalise']), 'two years: not one date');
 	}//end testGeneraliseADateToItsYear()
 
+	/**
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#scenario-a-short-value-is-never-half-shown
+	 *
+	 * @return void
+	 */
 	public function testAMaskThatWouldRevealTooMuchFallsBack(): void {
 		$this->assertNull(MaskForm::apply(value: '061234', form: ['form' => 'last', 'n' => 4]), 'four of six is more than half');
 		$this->assertSame('***234', MaskForm::apply(value: '061234', form: ['form' => 'last', 'n' => 3]), 'exactly half is allowed');

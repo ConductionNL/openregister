@@ -322,6 +322,67 @@ class DsarDpiaDetectionJobTest extends TestCase {
 	}//end testDisabledToggleSkipsRun()
 
 	/**
+	 * A second run over a group that is already flagged, with no new member, writes and audits nothing.
+	 *
+	 * @spec openspec/specs/dsar-dpia-detection/spec.md#scenario-re-runs-are-idempotent
+	 *
+	 * @return void
+	 */
+	public function testARerunOverAFlaggedGroupWritesNothing(): void {
+		$this->wirePack(dpiaDetection: ['threshold' => 3, 'windowDays' => 30, 'groupBy' => ['type']]);
+		$this->wireCases(
+			[
+				$this->renderedCase(uuid: 'a', flagged: true),
+				$this->renderedCase(uuid: 'b', flagged: true),
+				$this->renderedCase(uuid: 'c', flagged: true),
+			]
+		);
+
+		$this->objectService->method('find')->willReturnCallback(
+			static function ($id): ObjectEntity {
+				$entity = new ObjectEntity();
+				$entity->setUuid((string)$id);
+				$entity->setObject(['type' => 'access', 'dpiaRequired' => false]);
+				return $entity;
+			}
+		);
+		$this->objectService->expects($this->never())->method('saveObject');
+		$this->auditTrailMapper->expects($this->never())->method('recordObjectEvent');
+
+		$this->runJob();
+	}//end testARerunOverAFlaggedGroupWritesNothing()
+
+	/**
+	 * A group below the threshold is left alone, a handler's manual flag included.
+	 *
+	 * @spec openspec/specs/dsar-dpia-detection/spec.md#scenario-below-threshold-groups-stay-untouched
+	 *
+	 * @return void
+	 */
+	public function testABelowThresholdGroupKeepsEveryFlagAsItIs(): void {
+		$this->wirePack(dpiaDetection: ['threshold' => 3, 'windowDays' => 30, 'groupBy' => ['type']]);
+		$this->wireCases(
+			[
+				$this->renderedCase(uuid: 'a', flagged: false),
+				$this->renderedCase(uuid: 'b', flagged: true),
+			]
+		);
+
+		$this->objectService->method('find')->willReturnCallback(
+			static function ($id): ObjectEntity {
+				$entity = new ObjectEntity();
+				$entity->setUuid((string)$id);
+				$entity->setObject(['type' => 'access', 'dpiaRequired' => false]);
+				return $entity;
+			}
+		);
+		$this->objectService->expects($this->never())->method('saveObject');
+		$this->auditTrailMapper->expects($this->never())->method('recordObjectEvent');
+
+		$this->runJob();
+	}//end testABelowThresholdGroupKeepsEveryFlagAsItIs()
+
+	/**
 	 * Invoke the protected run() (repo TimedJob test convention).
 	 *
 	 * @return void

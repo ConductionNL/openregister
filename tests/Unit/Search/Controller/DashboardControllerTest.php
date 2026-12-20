@@ -240,6 +240,7 @@ class DashboardControllerTest extends TestCase {
 		$result = $this->controller->index();
 
 		$this->assertEquals(500, $result->getStatus());
+		$this->assertSame(['error' => 'Error'], $result->getData());
 	}
 
 	public function testCalculateSuccess(): void {
@@ -248,6 +249,7 @@ class DashboardControllerTest extends TestCase {
 		$result = $this->controller->calculate(1, 2);
 
 		$this->assertEquals(200, $result->getStatus());
+		$this->assertSame(['status' => 'success'], $result->getData(), 'the calculation result is the body');
 	}
 
 	public function testCalculateException(): void {
@@ -259,6 +261,10 @@ class DashboardControllerTest extends TestCase {
 		$this->assertEquals(500, $result->getStatus());
 		$data = $result->getData();
 		$this->assertEquals('error', $data['status']);
+		// The failure body is `{status, message, timestamp}`, the timestamp ISO-8601.
+		$this->assertSame(['status', 'message', 'timestamp'], array_keys($data));
+		$this->assertSame('Error', $data['message']);
+		$this->assertNotFalse(\DateTime::createFromFormat(\DateTimeInterface::ATOM, $data['timestamp']));
 	}
 
 	public function testCalculateForAnUnknownRegisterAnswers404(): void {
@@ -473,6 +479,12 @@ class DashboardControllerTest extends TestCase {
 		$this->assertSame(200, $data['objectsByRegister']['status']);
 		$this->assertSame(200, $data['auditTrailStats']['status']);
 		$this->assertCount(7, $data);
+		$others = array_diff_key($data, ['objectsBySchema' => true]);
+		$this->assertCount(6, $others);
+		$this->assertSame(array_fill_keys(array_keys($others), 200), array_map(static fn (array $panel): int => $panel['status'], $others), 'the other six panels answer 200');
+		foreach ($others as $panel) {
+			$this->assertArrayHasKey('data', $panel);
+		}
 	}
 
 	/**

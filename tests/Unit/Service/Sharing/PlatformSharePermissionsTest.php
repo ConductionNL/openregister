@@ -31,6 +31,9 @@ use PHPUnit\Framework\TestCase;
  */
 final class PlatformSharePermissionsTest extends TestCase {
 
+	/**
+	 * @spec openspec/specs/platform-share-provider/spec.md#scenario-a-read-share-grants-reading-and-nothing-else
+	 */
 	public function testTheReadBitGrantsReadingAndNothingElse(): void {
 		$this->assertSame(['read'], (new PlatformSharePermissions())->verbsFor(permissions: Constants::PERMISSION_READ));
 	}

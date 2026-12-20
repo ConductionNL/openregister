@@ -24,11 +24,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
+use OC\AppFramework\Middleware\NotModifiedMiddleware;
 use OCA\OpenRegister\Controller\ManifestController;
 use OCA\OpenRegister\Service\ManifestService;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\ManifestControllerFactory;
 use OCP\App\AppPathNotFoundException;
 use OCP\App\IAppManager;
+use OCP\AppFramework\Http;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -148,6 +150,13 @@ class ManifestControllerGoldenTest extends TestCase {
 		$this->assertSame('private, no-cache', $response->getHeaders()['Cache-Control']);
 	}
 
+	/**
+	 * Enrichment that throws answers a generic 500 and logs the detail only.
+	 *
+	 * @spec openspec/specs/openregister-app-manifest/spec.md#scenario-enrichment-failure-does-not-leak-internals
+	 *
+	 * @return void
+	 */
 	public function testEnrichmentFailureIsA500AndLogsAnError(): void {
 		$this->writeManifest('{"version":"1.0.0"}');
 		$this->manifestService->method('getEnrichedManifest')->willThrowException(new RuntimeException('kaput'));
@@ -160,4 +169,59 @@ class ManifestControllerGoldenTest extends TestCase {
 		$this->assertSame(500, $response->getStatus());
 		$this->assertSame(['error' => 'Internal server error.'], $response->getData());
 	}
+
+	/**
+	 * A traversal app id is refused with 400 before any app path is resolved.
+	 *
+	 * @spec openspec/specs/openregister-app-manifest/spec.md#scenario-malformed-app-id-is-rejected-before-path-resolution
+	 *
+	 * @return void
+	 */
+	public function testATraversalAppIdIsA400BeforeAnyPathIsResolved(): void {
+		$appManager = $this->createMock(IAppManager::class);
+		$appManager->expects($this->never())->method('getAppPath');
+		$this->manifestService->expects($this->never())->method('getEnrichedManifest');
+		$controller = ManifestControllerFactory::create(
+			$this->createMock(IRequest::class),
+			$this->manifestService,
+			$appManager,
+			$this->logger
+		);
+
+		$response = $controller->index('../../etc');
+
+		$this->assertSame(400, $response->getStatus());
+		$this->assertSame(['error' => 'Invalid app ID.'], $response->getData());
+	}//end testATraversalAppIdIsA400BeforeAnyPathIsResolved()
+
+	/**
+	 * A re-request carrying the response's ETag in If-None-Match becomes a 304
+	 * in Nextcloud's NotModifiedMiddleware, with the private no-cache header
+	 * kept, while enrichment still ran for the request.
+	 *
+	 * @spec openspec/specs/openregister-app-manifest/spec.md#scenario-warm-reload-revalidates-rather-than-re-transfers
+	 *
+	 * @return void
+	 */
+	public function testAWarmReloadWithTheETagIsA304(): void {
+		$this->writeManifest('{"version":"1.0.0"}');
+		$this->manifestService->expects($this->exactly(2))
+			->method('getEnrichedManifest')
+			->willReturn(['version' => '1.0.0', 'runtime' => ['user' => null]]);
+
+		$first = $this->controller->index('host');
+		$etag  = $first->getETag();
+		$this->assertNotNull($etag);
+
+		$request = $this->createMock(IRequest::class);
+		$request->method('getHeader')->willReturnMap([['IF_NONE_MATCH', '"' . $etag . '"'], ['IF_MODIFIED_SINCE', '']]);
+		$again = (new NotModifiedMiddleware($request))->afterController($this->controller, 'index', $this->controller->index('host'));
+
+		$this->assertSame(Http::STATUS_NOT_MODIFIED, $again->getStatus());
+		$this->assertSame('private, no-cache', $again->getHeaders()['Cache-Control']);
+
+		$stale = $this->createMock(IRequest::class);
+		$stale->method('getHeader')->willReturnMap([['IF_NONE_MATCH', '"other"'], ['IF_MODIFIED_SINCE', '']]);
+		$this->assertSame(200, (new NotModifiedMiddleware($stale))->afterController($this->controller, 'index', $first)->getStatus());
+	}//end testAWarmReloadWithTheETagIsA304()
 }

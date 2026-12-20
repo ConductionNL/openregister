@@ -336,6 +336,8 @@ class FlowControllerCrudRefusalsTest extends TestCase {
 	 * Saving over a published version is the flow's state refusing, a 409 with the reason; the same on update.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#scenario-editing-a-published-flow-is-refused
 	 */
 	public function testSavingOverAPublishedVersionIsA409(): void {
 		$this->request->method('getParams')->willReturn(['name' => 'Nightly']);
@@ -348,6 +350,7 @@ class FlowControllerCrudRefusalsTest extends TestCase {
 		foreach ([$controller->create(), $controller->update(id: 'f-1')] as $response) {
 			$this->assertSame(409, $response->getStatus());
 			$this->assertSame(FlowLifecycleRefused::REASON_IMMUTABLE, $response->getData()['reason']);
+			$this->assertSame('published', $response->getData()['lifecycleStatus'], 'the reason names the lifecycle state');
 		}
 	}//end testSavingOverAPublishedVersionIsA409()
 

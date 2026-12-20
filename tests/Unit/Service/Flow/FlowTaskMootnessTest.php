@@ -65,6 +65,8 @@ class FlowTaskMootnessTest extends TestCase {
 	 * The node on the cleared place had asked somebody: its task is
 	 * terminated with a reason naming the branch, and its slot is cleared so a
 	 * later re-entry asks afresh.
+	 *
+	 * @spec openspec/specs/flow-user-task-node/spec.md#requirement-a-task-whose-run-or-branch-has-died-is-terminated-not-orphaned
 	 */
 	public function testALosingBranchTakesItsTaskWithIt(): void {
 		$state = new FlowResumeState();

@@ -124,6 +124,9 @@ class JsonLdContextServiceTest extends TestCase {
 		$this->assertSame('https://schema.org/Person', $this->service->getTypeForSchema($schema));
 	}
 
+	/**
+	 * @spec openspec/specs/json-ld-output/spec.md#requirement-schemas-must-support-property-to-vocabulary-mapping-with-sensible-defaults
+	 */
 	public function testPartialMappingMixesVocabularies(): void {
 		$register = $this->makeRegister();
 		$schema = $this->makeSchema(

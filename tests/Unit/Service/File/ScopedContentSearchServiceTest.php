@@ -111,6 +111,8 @@ class ScopedContentSearchServiceTest extends TestCase {
 	/**
 	 * A word in a readable file is found once, with its best chunk marked.
 	 *
+	 * @spec openspec/specs/scoped-file-content-search/spec.md#scenario-a-word-in-a-readable-file-is-found
+	 *
 	 * @return void
 	 */
 	public function testAWordInAReadableFileIsFoundOncePerFile(): void {
@@ -148,6 +150,8 @@ class ScopedContentSearchServiceTest extends TestCase {
 	 * A file that does not resolve, or is not readable, is never searched nor named.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/scoped-file-content-search/spec.md#requirement-an-app-can-search-the-content-of-the-files-one-user-may-read-req-sfcs-001
 	 */
 	public function testAFileTheUserCannotReadIsNeverSearched(): void {
 		$this->withChunks = [11, 13, 14];

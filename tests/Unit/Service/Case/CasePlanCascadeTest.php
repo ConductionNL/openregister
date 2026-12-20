@@ -279,6 +279,7 @@ class CasePlanCascadeTest extends TestCase {
 	 * A cycle hits the bound: the failure names it, and the plan is rolled back.
 	 *
 	 * @return void
+	 * @spec openspec/specs/flow-cases/spec.md#scenario-an-unbounded-cascade-fails-loudly
 	 */
 	public function testAnUnboundedCascadeFailsLoudlyAndRollsBack(): void {
 		// Two repeating items that admit each other: a completes -> b enters and

@@ -23,24 +23,28 @@ response body, export, audit row, or projection (ADR-004 Rule 1).
 - **WHEN** the credential's owner adds `{ "type": "user", "id": "alice", "permission": "use" }`
 - **THEN** the entry is persisted on the credential object
 - **AND** no secret material appears in the response
+- @e2e exclude covered by tests/Unit/Controller/CredentialControllerTest.php::testTheOwnerGrantsAShareAndTheAnswerCarriesNoSecret (phpunit)
 
 #### Scenario: A share recipient cannot re-share or widen
 
 - **WHEN** a user who appears in `sharedWith[]` attempts to add another principal to it
 - **THEN** the request is refused
 - **AND** `sharedWith[]` is unchanged
+- @e2e exclude covered by tests/Unit/Controller/CredentialControllerTest.php::testAShareRecipientCannotReShareOrWiden (phpunit)
 
 #### Scenario: A malformed entry grants nothing
 
 - **WHEN** `sharedWith[]` contains an entry with no `id`, an unknown `type`, or a blank `id`
 - **THEN** that entry admits no principal
 - **AND** evaluation of the remaining entries is unaffected
+- @e2e exclude covered by tests/Unit/Service/Credential/CredentialBrokerShareGuardTest.php::testMalformedEntriesAdmitNobody and tests/Unit/Service/Credential/CredentialBrokerShareGuardTest.php::testAMalformedEntryDoesNotSpoilItsValidSibling (phpunit)
 
 #### Scenario: A group id is never a tenant key
 
 - **WHEN** a share names a group whose members span more than one organisation
 - **THEN** members outside the credential's organisation are still denied
 - **AND** the tenant decision is taken from the organisation UUID, not from group membership
+- @e2e exclude covered by tests/Unit/Service/Credential/CredentialBrokerShareGuardTest.php::testAGroupMemberOutsideTheOrganisationIsDenied (phpunit)
 
 ### Requirement: Sharing a credential grants use, never disclosure
 
@@ -55,6 +59,7 @@ response.
 - **WHEN** a share recipient triggers a brokered call for an app listed in `allowedApps`
 - **THEN** the call is admitted and the secret is injected server-side from the vault
 - **AND** the response contains the upstream result only, with no secret
+- @e2e exclude covered by tests/Unit/Service/Credential/CredentialBrokerShareGuardTest.php::testNamedUserIsAdmitted and tests/Unit/Service/Credential/CredentialBrokerShareGuardTest.php::testShareRecipientsCallReadsTheOwnersVault and tests/Unit/Service/Credential/CredentialBrokerShareGuardTest.php::testShareRecipientNeverReceivesTheSecret (phpunit)
 
 #### Scenario: Recipient cannot read the secret
 
@@ -74,6 +79,7 @@ a background job.
 - **AND** `alice` triggers a brokered call against that credential
 - **THEN** the call is denied with the standard fail-closed denial
 - **AND** the denial is logged secret-free, identifying the credential by UUID only
+- @e2e exclude covered by tests/Unit/Service/Credential/CredentialBrokerShareGuardTest.php::testUnsharedUserGetsTheStaticRefusalAndALogKeyedByTheUuidOnly (phpunit; the broker reads the share list on every call, so a list without the user denies the next one)
 
 ### Requirement: Shares are discoverable by owner and recipient
 
@@ -91,3 +97,4 @@ a group they belong to. Neither listing SHALL include secret material.
 
 - **WHEN** a user requests the credentials shared with them
 - **THEN** a credential that names neither them nor any of their groups is absent from the result
+- @e2e exclude covered by tests/Unit/Controller/CredentialControllerCharacterisationTest.php::testSharedWithMeAsksTheDeriverForEveryForeignCredential (phpunit)

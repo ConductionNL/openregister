@@ -67,6 +67,7 @@ through the label channel.
 - **WHEN** its grants are resolved against the live catalog
 - **THEN** only read tools MUST be present in the resolved whitelist
 - **AND** no create, update or delete tool for any hydra schema MUST be present
+- @e2e exclude covered by tests/Unit/Service/Capability/ToolGrantResolverArgumentScopeTest.php::testRegressionSchemaWildcardGrantsReadVerbsOnly (phpunit)
 
 #### Scenario: The agent cannot write hydra objects
 - **GIVEN** the seeded agent's full resolved tool list
@@ -83,3 +84,4 @@ through the label channel.
 - **GIVEN** an agent whose grants are the explicit no-tools sentinel
 - **WHEN** its grants resolve to zero tools
 - **THEN** this MUST NOT be reported as a misconfiguration
+- @e2e exclude grant resolution with no screen of its own; asserted by phpunit:Service\Capability\ToolGrantResolverArgumentScopeTest::testRegressionNoToolsSentinelIsStillDeliberate

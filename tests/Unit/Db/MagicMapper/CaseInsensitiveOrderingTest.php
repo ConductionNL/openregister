@@ -120,6 +120,11 @@ class CaseInsensitiveOrderingTest extends TestCase {
 		return $qb;
 	}//end queryBuilder()
 
+	/**
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-the-same-order-on-mariadb
+	 *
+	 * @return void
+	 */
 	public function testTheSqlIsLowerThenRawThenIdOnPostgres(): void {
 		$this->assertSame(
 			[
@@ -131,6 +136,11 @@ class CaseInsensitiveOrderingTest extends TestCase {
 		);
 	}//end testTheSqlIsLowerThenRawThenIdOnPostgres()
 
+	/**
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-the-same-order-on-mariadb
+	 *
+	 * @return void
+	 */
 	public function testTheSqlIsLowerThenRawThenIdOnMySql(): void {
 		$this->assertSame(
 			[
@@ -142,6 +152,11 @@ class CaseInsensitiveOrderingTest extends TestCase {
 		);
 	}//end testTheSqlIsLowerThenRawThenIdOnMySql()
 
+	/**
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-a-date-still-sorts-as-a-date
+	 *
+	 * @return void
+	 */
 	public function testANonStringPropertyKeepsNativeOrdering(): void {
 		$terms = $this->orderTerms(
 			['amount' => 'asc', 'when' => 'desc'],
@@ -156,6 +171,11 @@ class CaseInsensitiveOrderingTest extends TestCase {
 		);
 	}//end testANonStringPropertyKeepsNativeOrdering()
 
+	/**
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-equal-values-page-stably
+	 *
+	 * @return void
+	 */
 	public function testTiesAreBrokenByRawValueThenId(): void {
 		$terms = $this->orderTerms(['title' => 'asc'], new MariaDBPlatform());
 

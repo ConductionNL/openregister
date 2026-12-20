@@ -367,18 +367,24 @@ class DeletedControllerTest extends TestCase {
 		$this->assertEquals('Object is not deleted', $result->getData()['error']);
 	}
 
+	/**
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-permanent-deletion-purge-must-require-prior-soft-delete-and-authorization
+	 */
 	public function testDestroySuccess(): void {
 		$this->stubAdminUser();
 		$object = new ObjectEntity();
 		$object->setSchema('10');
 		$object->setDeleted(['deleted' => '2024-01-01']);
 		$this->objectMapper->method('find')->willReturn($object);
+		// The row is physically removed.
+		$this->objectMapper->expects($this->once())->method('delete')->with($object)->willReturn($object);
 
 		$result = $this->controller->destroy('uuid-123');
 
 		$this->assertEquals(200, $result->getStatus());
 		$data = $result->getData();
 		$this->assertTrue($data['success']);
+		$this->assertSame('Object permanently deleted', $data['message']);
 	}
 
 	public function testDestroyException(): void {
@@ -433,6 +439,9 @@ class DeletedControllerTest extends TestCase {
 		$this->assertEquals(401, $result->getStatus());
 	}
 
+	/**
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-soft-deleted-objects-must-be-restorable-through-the-trash-api
+	 */
 	public function testRestoreSuccess(): void {
 		$this->stubAdminUser();
 		$object = new ObjectEntity();
@@ -452,31 +461,45 @@ class DeletedControllerTest extends TestCase {
 		$this->assertEquals(200, $result->getStatus());
 		$data = $result->getData();
 		$this->assertTrue($data['success']);
+		$this->assertSame('Object restored successfully', $data['message']);
 	}
 
+	/**
+	 * Three soft-deleted objects restored in one call: restored 3, failed 0, notFound 0.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-soft-deleted-objects-must-be-restorable-through-the-trash-api
+	 */
 	public function testRestoreMultipleSuccess(): void {
 		$this->stubAdminUser();
-		$deletedObject = new ObjectEntity();
-		$deletedObject->setDeleted(['deleted' => '2024-01-01']);
-		$deletedObject->setUuid('uuid-1');
+		$ids = ['uuid-1', 'uuid-2', 'uuid-3'];
+		$deleted = [];
+		foreach ($ids as $uuid) {
+			$object = new ObjectEntity();
+			$object->setDeleted(['deleted' => '2024-01-01']);
+			$object->setUuid($uuid);
+			$deleted[$uuid] = $object;
+		}
 
 		$this->request->method('getParam')
 			->willReturnMap([
-				['ids', [], ['uuid-1']],
+				['ids', [], $ids],
 			]);
 
 		// Bulk restore now resolves across all magic tables by UUID and
 		// delegates each restore to the magic-table-aware restoreObject().
-		$this->objectMapper->method('findMultipleAcrossAllMagicTables')->willReturn([$deletedObject]);
-		$this->objectMapper->method('restoreObject')->willReturn($deletedObject);
-		$this->objectMapper->method('find')->willReturn($deletedObject);
+		$this->objectMapper->method('findMultipleAcrossAllMagicTables')->willReturn(array_values($deleted));
+		$this->objectMapper->expects($this->exactly(3))->method('restoreObject')
+			->willReturnCallback(static fn (string $uuid): ObjectEntity => $deleted[$uuid]);
+		$this->objectMapper->method('find')->willReturnCallback(static fn (string $uuid): ObjectEntity => $deleted[$uuid]);
 
 		$result = $this->controller->restoreMultiple();
 
 		$this->assertEquals(200, $result->getStatus());
 		$data = $result->getData();
 		$this->assertTrue($data['success']);
-		$this->assertEquals(1, $data['restored']);
+		$this->assertSame(3, $data['restored']);
+		$this->assertSame(0, $data['failed']);
+		$this->assertSame(0, $data['notFound']);
 	}
 
 	/**
@@ -558,28 +581,40 @@ class DeletedControllerTest extends TestCase {
 		$this->assertEquals(500, $result->getStatus());
 	}
 
+	/**
+	 * Three soft-deleted objects destroyed in one call: deleted 3, failed 0, notFound 0.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-permanent-deletion-purge-must-require-prior-soft-delete-and-authorization
+	 */
 	public function testDestroyMultipleSuccess(): void {
 		$this->stubAdminUser();
-		$deletedObject = new ObjectEntity();
-		$deletedObject->setSchema('10');
-		$deletedObject->setDeleted(['deleted' => '2024-01-01']);
-		$deletedObject->setUuid('uuid-1');
+		$ids = ['uuid-1', 'uuid-2', 'uuid-3'];
+		$deleted = [];
+		foreach ($ids as $uuid) {
+			$object = new ObjectEntity();
+			$object->setSchema('10');
+			$object->setDeleted(['deleted' => '2024-01-01']);
+			$object->setUuid($uuid);
+			$deleted[$uuid] = $object;
+		}
 
 		$this->request->method('getParam')
 			->willReturnMap([
-				['ids', [], ['uuid-1']],
+				['ids', [], $ids],
 			]);
 
-		$this->objectMapper->method('findMultipleAcrossAllMagicTables')->willReturn([$deletedObject]);
-		$this->objectMapper->method('delete')->willReturn($deletedObject);
-		$this->objectMapper->method('find')->willReturn($deletedObject);
+		$this->objectMapper->method('findMultipleAcrossAllMagicTables')->willReturn(array_values($deleted));
+		$this->objectMapper->expects($this->exactly(3))->method('delete')->willReturnArgument(0);
+		$this->objectMapper->method('find')->willReturnCallback(static fn (string $uuid): ObjectEntity => $deleted[$uuid]);
 
 		$result = $this->controller->destroyMultiple();
 
 		$this->assertEquals(200, $result->getStatus());
 		$data = $result->getData();
 		$this->assertTrue($data['success']);
-		$this->assertEquals(1, $data['deleted']);
+		$this->assertSame(3, $data['deleted']);
+		$this->assertSame(0, $data['failed']);
+		$this->assertSame(0, $data['notFound']);
 	}
 
 	public function testDestroyMultipleException(): void {

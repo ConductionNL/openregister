@@ -26,3 +26,4 @@ Before a user takes a lock on a stored object, the system SHALL check that the u
 - **GIVEN** a flow run whose acting user may read a ticket but not update it
 - **WHEN** a lock step locks the ticket
 - **THEN** the lock is refused and the ticket carries no lock
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Object\LockHandlerUpdatePermissionTest::testARunWithoutUpdatePermissionCannotLock
