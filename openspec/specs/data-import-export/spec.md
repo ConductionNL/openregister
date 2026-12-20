@@ -346,6 +346,7 @@ Users MUST be able to map source file columns to target schema properties and de
 - **WHEN** the `ImportService` processes this cell
 - **THEN** the value MUST be parsed as a PHP array (as implemented in the existing array parsing logic)
 - **AND** comma-separated values without JSON syntax (e.g., `tag1, tag2, tag3`) MUST also be parsed as arrays when the schema property type is `array`
+- @e2e exclude covered by tests/Unit/Service/Import/ImportValueCasterTest.php::testAJsonTagCellAndACommaSeparatedTagCellBothBecomeTheSameArray (phpunit)
 
 #### Scenario: Metadata column import for admin users
 - **GIVEN** an admin user imports a CSV with `@self.owner` and `@self.organisation` columns
