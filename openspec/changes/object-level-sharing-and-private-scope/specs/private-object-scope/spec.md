@@ -23,11 +23,13 @@ schema would refuse, so it can never be used to widen.
 
 - **WHEN** the owner of a private object requests it
 - **THEN** it is returned, whatever the schema's group rules say
+- @e2e exclude covered by tests/Unit/Service/Object/PermissionHandlerEvaluatePermissionTest.php::testChainGivesTheRecordedVerdict (phpunit; case "private admits owner": the schema rules leave the owner out and the owner is still admitted)
 
 #### Scenario: An administrator always reaches a private object
 
 - **WHEN** a Nextcloud administrator requests a private object
 - **THEN** it is returned
+- @e2e exclude covered by tests/Unit/Service/Rbac/ObjectScopeResolverTest.php::testAdminIsAdmittedUnconditionally (phpunit; PermissionHandler::privateObjectAdmits delegates to it)
 
 #### Scenario: An absent scope changes nothing
 
@@ -38,6 +40,7 @@ schema would refuse, so it can never be used to widen.
 
 - **WHEN** a schema's rules would refuse a user an action, and a private object of that schema invites them for it
 - **THEN** the request is still denied
+- @e2e exclude covered by tests/Unit/Service/Object/PermissionHandlerEvaluatePermissionTest.php::testChainGivesTheRecordedVerdict (phpunit; case "private admits invited": the schema grants read to nobody, the object invites the caller, the verdict stays false)
 
 #### Scenario: a read grant admits the object on its own
 
@@ -63,6 +66,7 @@ object by making it private.
 - **WHEN** an object's scope value is unrecognised
 - **THEN** the owner and administrators are still admitted
 - **AND** no other principal is admitted
+- @e2e exclude covered by tests/Unit/Service/Rbac/ObjectScopeResolverTest.php::testUnrecognisedValueIsPrivate and tests/Unit/Service/Rbac/ObjectScopeResolverTest.php::testOwnerIsAdmittedUnconditionally and tests/Unit/Service/Rbac/ObjectScopeResolverTest.php::testAdminIsAdmittedUnconditionally and tests/Unit/Service/Rbac/ObjectScopeResolverTest.php::testEverybodyElseIsRefused (phpunit)
 
 ### Requirement: The `private` principal is honoured identically on every enforcement path
 
