@@ -326,12 +326,14 @@ The system MUST support optional fuzzy (typo-tolerant) search when the `_fuzzy=t
 - **WHEN** `MagicSearchHandler.isFuzzySearchEnabled()` is called
 - **THEN** it MUST return `false` regardless of pg_trgm availability
 - **AND** only ILIKE-based search MUST be performed (approximately 13% faster than fuzzy)
+- @e2e exclude a search-handler decision with no screen of its own (without `_fuzzy` the answer is false while pg_trgm is installed); asserted by phpunit:Db\MagicMapper\MagicSearchHandlerSearchStepsTest::testFuzzyIsOffByDefaultEvenWithPgTrgmInstalled
 
 #### Scenario: Fuzzy search gracefully degrades without pg_trgm
 - **GIVEN** a MariaDB or PostgreSQL database WITHOUT `pg_trgm` extension
 - **WHEN** the user searches with `?_search=test&_fuzzy=true`
 - **THEN** `hasPgTrgmExtension()` MUST return `false` (cached for request lifetime)
 - **AND** the search MUST fall back to ILIKE-only matching without error
+- @e2e exclude a search-handler decision with no screen of its own (no pg_trgm on MariaDB, on PostgreSQL without the extension and on a failed check answers false, and a client `_fuzzy` then emits no similarity()); asserted by phpunit:Db\TrgmProbeAndAppConfigurationsDirectTest::testPostgresWithoutTheExtensionAnswersFalse, phpunit:Db\TrgmProbeAndAppConfigurationsDirectTest::testNoProbeOffPostgres, phpunit:Db\TrgmProbeAndAppConfigurationsDirectTest::testAFailedProbeAnswersFalseWithAWarning, phpunit:Db\MagicMapper\MagicSearchHandlerTest::testBuildSearchConditionSqlWithFuzzyOnMySqlDoesNotEmitSimilarity
 
 #### Scenario: A `_name` match is index-backed on PostgreSQL with pg_trgm
 - **GIVEN** a magic table with 80,000+ rows, PostgreSQL, and `pg_trgm` installed
