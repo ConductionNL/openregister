@@ -187,3 +187,4 @@
 2026-12-20T03:49:45Z dd-6 end perf-opencatalogi items 0/3 PR none (all need decisions)
 2026-12-20T03:50:12Z dd-3 end app-integriq green:yes scenarios:472->445 perf:0 sig:0 (+fix integriq#4928)
 - 2026-12-20T03:50:12Z dd-3 run-end 22m reason:context-full lanes:app-integriq
+2026-12-20T03:56:01Z dd-7 start
