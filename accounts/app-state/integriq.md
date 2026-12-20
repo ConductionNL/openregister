@@ -391,3 +391,4 @@
 - Spec gaps (code disagrees, not linked): ibabs poll decisions never update the Procest zaak or notify (RISPollJob only logs), besluitenlijst not linked to zaken, no auto retry; NotuBiz no auto refresh / no 'degraded'; dso hoofdzaak/deelzaken/triage handoff absent by design; endpoint-runtime 409 hides endpoint names (ADR-050); flow-orchestration describes the retired FlowRunnerService.
 - SETUP: composer-local route took ~9 min (--prefer-source).
 - 2026-12-20T23:38:55Z cb-8: NEXT for a-m: action-rights-coverage.spec.ts has untagged tests for action-authorization 'an adapter action can be delegated' (grant-to-group not asserted) and 'a team edits mappings but not sources' (non-member READ not asserted): add those asserts + tags and run on a stack. execution-trace endpoint scenarios have no endpoint-pipeline trace test yet.
+- 2026-12-20T23:46:44Z cb-8: integriq#4960 MERGED into feature/test-coverage (16 a-m scenarios).
