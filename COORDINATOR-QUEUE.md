@@ -25537,3 +25537,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T01:22:10Z app-decidiq (pool cx-4) NOTE MEMORY: hydra-gates check_sig_maintainability.py ratchet exits 0 even when it prints FAIL; scripts that chain it with && must grep its last line for '0 finding(s)'.
 - 2026-12-20T01:22:10Z cx-4 run-end 35m reason:context-full lanes:hub-github-dossiq-twoway-sync-1219,app-planninq,app-decidiq
 - 2026-12-20T01:23:10Z cov-unit-n2 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01GakYL4xp8rjTEsode3ePxe; no leases, nothing unpushed, no new work; pause this routine)
+- 2026-12-20T01:24Z or-unit-U12 interfacing: HALTED (no WORKER= in routine prompt; nothing unpushed, no leases) [skip ci]
