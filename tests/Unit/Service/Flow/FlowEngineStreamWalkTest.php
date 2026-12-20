@@ -372,6 +372,65 @@ class FlowEngineStreamWalkTest extends TestCase {
 		$this->assertSame(FlowEngine::STATUS_SUSPENDED, $result['status']);
 	}//end testAWaitCarryingWorkParksItsStreamWithItsResumeAtAndTheSiblingAdvances()
 
+	/**
+	 * A wait on a branch the routing left empty fires with no items, does not
+	 * suspend, and the branch that carries the item advances in the same pass.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 */
+	public function testAWaitOnAnEmptyBranchDoesNotPauseTheRun(): void {
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnArgument(0);
+		$wait = new WaitNode($l10n, $this->createMock(IURLGenerator::class));
+		$flow = [
+			'id' => 'routed',
+			'nodes' => [
+				['id' => 'start', 'type' => 'passthrough'],
+				['id' => 'dispatch-filter', 'type' => 'filter'],
+				['id' => 'dispatch-wait', 'type' => 'wait'],
+				['id' => 'collect', 'type' => 'passthrough'],
+				['id' => 'collect-done', 'type' => 'passthrough'],
+			],
+			'edges' => [
+				['id' => 'e1', 'from' => 'start', 'to' => 'dispatch-filter'],
+				['id' => 'e2', 'from' => 'dispatch-filter', 'to' => 'dispatch-wait'],
+				['id' => 'e3', 'from' => 'start', 'to' => 'collect'],
+				['id' => 'e4', 'from' => 'collect', 'to' => 'collect-done'],
+			],
+		];
+		$dispatcher = new class ($wait) implements FlowStepDispatcher {
+			/** @var array<int, string> */
+			public array $dispatched = [];
+
+			public function __construct(private readonly WaitNode $wait) {
+			}
+
+			public function dispatch(array $step, array $items, array $context): array {
+				$id = (string)($step['id'] ?? '');
+				$this->dispatched[] = $id;
+				if ($id === 'dispatch-filter') {
+					// The routing sends its only item to the collect branch.
+					return [];
+				}
+
+				if ($id === 'dispatch-wait') {
+					return $this->wait->execute(new FlowNodeCall(items: $items, config: ['for' => '60 seconds'], context: []));
+				}
+
+				return $items;
+			}
+		};
+
+		$result = $this->walk($flow, $dispatcher, $this->fakeWalk());
+
+		$this->assertContains('dispatch-wait', $dispatcher->dispatched, 'the wait on the empty branch fired');
+		$this->assertContains('collect-done', $dispatcher->dispatched, 'the collect branch advanced in the same pass');
+		$this->assertSame([], $this->seen['parked'], 'no stream parks');
+		$this->assertNotSame(FlowEngine::STATUS_SUSPENDED, $result['status']);
+	}//end testAWaitOnAnEmptyBranchDoesNotPauseTheRun()
+
 	public function testARefusedClaimSkipsTheCandidateWithoutDispatchingAndLeavesTheRunQueued(): void {
 		$this->refuse = ['hearing'];
 		$dispatcher = new StreamWalkDispatcher();

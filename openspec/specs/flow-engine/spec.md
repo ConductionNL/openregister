@@ -1722,6 +1722,7 @@ stream then.
 - **WHEN** the wait on the empty dispatch branch fires with no items
 - **THEN** the run MUST NOT suspend
 - **AND** the collect branch MUST advance in the same pass
+- @e2e exclude engine-internal suspension with no screen of its own; asserted by phpunit:Service\Flow\Nodes\WaitNodeTest::testAnEmptyFiringDoesNotSuspendTheRun (the node returns no items and does not suspend) and Service\Flow\FlowEngineStreamWalkTest::testAWaitOnAnEmptyBranchDoesNotPauseTheRun (a real wait node on the branch the routing left empty parks nothing, and the collect branch runs to its end in the same pass)
 
 #### Scenario: A wait carrying work still suspends
 - **GIVEN** the same wait node and configuration
