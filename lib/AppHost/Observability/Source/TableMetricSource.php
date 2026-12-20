@@ -32,7 +32,6 @@ namespace OCA\OpenRegister\AppHost\Observability\Source;
 use OCA\OpenRegister\AppHost\Observability\MetricDescriptor;
 use OCA\OpenRegister\AppHost\Observability\MetricSample;
 use OCA\OpenRegister\AppHost\Observability\MetricSourceInterface;
-use OCA\OpenRegister\AppHost\Observability\ObservabilityValidationException;
 use OCP\DB\Exception as DbException;
 use OCP\ICache;
 use OCP\ICacheFactory;
@@ -114,7 +113,7 @@ class TableMetricSource implements MetricSourceInterface {
 		$table = (string)($descriptor->source['table'] ?? '');
 		$help  = $descriptor->help ?? sprintf('Row count of %s', $table);
 
-		self::assertTableAllowed(table: $table);
+		$this->counts->assertTableAllowed(table: $table);
 
 		// Graceful zero-emission when the table does not exist (drained-table parity).
 		$samples = [];
@@ -184,26 +183,6 @@ class TableMetricSource implements MetricSourceInterface {
 
 		return $this->cacheFactory->createLocal('openregister_metric_tables');
 	}//end existenceCache()
-
-	/**
-	 * Refuse a table name outside [a-z0-9_].
-	 *
-	 * SECURITY BOUNDARY (re-enforced): only [a-z0-9_] table names reach the
-	 * QueryBuilder. The descriptor validator already rejects others; this is
-	 * defence in depth so the source can never be misused in isolation.
-	 *
-	 * @param string $table The descriptor's table.
-	 *
-	 * @return void
-	 *
-	 * @throws ObservabilityValidationException When the table is not allowlisted.
-	 */
-	private static function assertTableAllowed(string $table): void {
-		if (preg_match(MetricDescriptor::TABLE_REGEX, $table) !== 1) {
-			$errorMessage = sprintf('tableCount table "%s" is not allowlisted.', $table);
-			throw new ObservabilityValidationException(message: $errorMessage);
-		}
-	}//end assertTableAllowed()
 
 	/**
 	 * The samples of an existing table; none, logged, when counting fails.

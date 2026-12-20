@@ -222,6 +222,28 @@ final class TableCountQuery {
 	}//end applyFilters()
 
 	/**
+	 * Refuse a table name outside [a-z0-9_].
+	 *
+	 * SECURITY BOUNDARY (re-enforced): only [a-z0-9_] table names reach the
+	 * QueryBuilder. The descriptor validator already rejects others; this is
+	 * defence in depth so the source can never be misused in isolation.
+	 *
+	 * @param string $table The descriptor's table.
+	 *
+	 * @return void
+	 *
+	 * @throws ObservabilityValidationException When the table is not allowlisted.
+	 *
+	 * @spec openspec/specs/apphost-observability/spec.md#requirement-declarative-metrics-execution
+	 */
+	public function assertTableAllowed(string $table): void {
+		if (preg_match(MetricDescriptor::TABLE_REGEX, $table) !== 1) {
+			$errorMessage = sprintf('tableCount table "%s" is not allowlisted.', $table);
+			throw new ObservabilityValidationException(message: $errorMessage);
+		}
+	}//end assertTableAllowed()
+
+	/**
 	 * Assert a column name is a safe identifier before it touches the builder.
 	 *
 	 * @param string $column Column name.
