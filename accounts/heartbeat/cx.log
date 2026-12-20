@@ -1881,3 +1881,5 @@
 2026-12-20T03:55:01Z cx-5 end perf-learniq items 0/4 PR none (waits on #3504/#3507/#3508/#3509)
 2026-12-20T03:57:44Z cx-4 end hub-github-dossiq-twoway-sync-1219 integriq#4929 READY (5.1 Playwright green, delivery-id local-cache fallback)
 2026-12-20T03:58:20Z cx-4 end perf-hermiq items 0/0 PR none (only hermiq#2483 open, awaits merge)
+2026-12-20T04:01:21Z cx-1 end app-opencatalogi green:yes scenarios:91->91 perf:0 sig:90 units (#3803 head ed645e1)
+- 2026-12-20T04:01:21Z cx-1 run-end 36m reason:context-full lanes:perf-shillinq(waiting on #4061/#4062),app-opencatalogi
