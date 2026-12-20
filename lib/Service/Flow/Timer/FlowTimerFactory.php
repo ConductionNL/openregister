@@ -22,7 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow\Timer;
 
-use DateTimeImmutable;
 use OCA\OpenRegister\Db\FlowTimer;
 use OCA\OpenRegister\Exception\FlowTimerValidationException;
 use Symfony\Component\Uid\Uuid;
@@ -45,6 +44,13 @@ final class FlowTimerFactory {
 	 * @var FlowTimerValues
 	 */
 	private readonly FlowTimerValues $values;
+
+	/**
+	 * Moves anchors by a timer's offset in its calendar.
+	 *
+	 * @var FlowTimerAnchors
+	 */
+	private readonly FlowTimerAnchors $anchors;
 
 	/**
 	 * Calendar resolution.
@@ -77,6 +83,7 @@ final class FlowTimerFactory {
 		$this->calculator = $arithmetic->calculator;
 		$this->ladder = $arithmetic->ladder;
 		$this->values = new FlowTimerValues();
+		$this->anchors = new FlowTimerAnchors(calculator: $arithmetic->calculator, calendars: $arithmetic->calendars);
 	}//end __construct()
 
 	/**
@@ -123,7 +130,7 @@ final class FlowTimerFactory {
 	public function successor(FlowTimerScope $scope, FlowTimerAct $act): FlowTimer {
 		$prior = $scope->timer;
 		$successor = $this->inheritedCopy(prior: $prior);
-		$anchorAt = $this->values->mutable(value: $this->movedAnchor(scope: $scope, act: $act));
+		$anchorAt = $this->values->mutable(value: $this->anchors->moved(scope: $scope, act: $act));
 
 		$successor->setUuid(Uuid::v4()->toRfc4122());
 		$successor->setSupersedesUuid((string)$prior->getUuid());
@@ -391,16 +398,7 @@ final class FlowTimerFactory {
 	 * @return void
 	 */
 	private function shiftAnchor(FlowTimer $timer): void {
-		$calendar = WorkingCalendarScope::ofTimer(timer: $timer)->calendarFrom(calendars: $this->calendars);
-		$anchorAt = $this->calculator->add(
-			addition: new SlaAddition(
-				start: DateTimeImmutable::createFromInterface($timer->getAnchorAt()),
-				value: (float)$timer->getAnchorOffset(),
-				unit: (string)$timer->getAnchorOffsetUnit(),
-				calendar: $calendar
-			)
-		);
-		$timer->setAnchorAt($this->values->mutable(value: $anchorAt));
+		$timer->setAnchorAt($this->values->mutable(value: $this->anchors->shifted(timer: $timer)));
 	}//end shiftAnchor()
 
 	/**
@@ -421,31 +419,6 @@ final class FlowTimerFactory {
 
 		return $successor;
 	}//end inheritedCopy()
-
-	/**
-	 * The successor's anchor: the new event instant plus the predecessor's offset.
-	 *
-	 * @param FlowTimerScope $scope The timer being superseded and its calendar.
-	 * @param FlowTimerAct   $act   Carries the new anchoring instant in `when`.
-	 *
-	 * @return DateTimeImmutable The anchor.
-	 */
-	private function movedAnchor(FlowTimerScope $scope, FlowTimerAct $act): DateTimeImmutable {
-		$anchorAt = DateTimeImmutable::createFromInterface($act->when);
-		$prior = $scope->timer;
-		if ($prior->getAnchorOffset() === null) {
-			return $anchorAt;
-		}
-
-		return $this->calculator->add(
-			addition: new SlaAddition(
-				start: DateTimeImmutable::createFromInterface($anchorAt),
-				value: (float)$prior->getAnchorOffset(),
-				unit: (string)$prior->getAnchorOffsetUnit(),
-				calendar: $scope->calendar
-			)
-		);
-	}//end movedAnchor()
 
 	/**
 	 * Clear the lifecycle fields a successor must not carry over.
