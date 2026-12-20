@@ -1,1 +1,1 @@
-2026-12-20T11:29:30Z cx-7 perf-openregister: closed OR floor item (DECIDED 1/3); K2 backend catalogue prune looked, not built (traps + method in PERF-HANDOFF)
+2026-12-20T11:37:01Z cx-2 perf-openregister: English backend catalogue strip measured (2.15 -> 0.002 ms, renders identical) but spec makes en.json the key list; QUESTION filed, not built

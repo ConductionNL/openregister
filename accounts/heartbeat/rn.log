@@ -194,3 +194,4 @@
 2026-12-20T11:21:55Z rn-8 start
 - 2026-12-20T11:22:51Z rn-2 run-end 43m reason:other: ran out of cheap safe splits on learniq (remaining units collide with phpmd class-complexity limits or need collaborator classes); stopping rather than idling lanes:app-learniq
 2026-12-20T11:22:51Z rn-2 end app-learniq green:yes scenarios:n/a perf:0 sig:19 units on learniq#3510
+2026-12-20T11:46:33Z rn-3 start
