@@ -31,6 +31,7 @@ use LogicException;
 use OCA\OpenRegister\Db\Schema\AnnotationVocabulary;
 use OCA\OpenRegister\Db\Schema\ConfigurationCheck;
 use OCA\OpenRegister\Db\SchemaMapper\AccessDeclarationChecks;
+use OCA\OpenRegister\Db\SchemaMapper\FailClosedDeclarationChecks;
 use OCA\OpenRegister\Db\SchemaMapper\AdvisoryAnnotationChecks;
 use OCA\OpenRegister\Db\SchemaMapper\AuthorizationBlockCheck;
 use OCA\OpenRegister\Db\SchemaMapper\ConfigurationFields;
@@ -2722,15 +2723,16 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 */
 	private function accessSteps(Schema $schema): array {
 		$access = new AccessDeclarationChecks(logger: $this->logger);
+		$failClosed = new FailClosedDeclarationChecks(logger: $this->logger);
 		return [
 			SchemaDeclarationOrder::AUTHORIZATION => fn () => $this->validateAuthorizationDeny(schema: $schema),
 			SchemaDeclarationOrder::HIERARCHY => static fn () => $access->checkHierarchy(schema: $schema),
 			SchemaDeclarationOrder::DEPARTMENT_MATRIX => static fn () => $access->checkDepartmentMatrix(schema: $schema),
 			SchemaDeclarationOrder::REVEAL_AUDIT => static fn () => $access->checkRevealAudit(schema: $schema),
 			SchemaDeclarationOrder::CLASSIFICATION => static fn () => $access->checkClassification(schema: $schema),
-			SchemaDeclarationOrder::BREAK_GLASS => static fn () => $access->checkBreakGlass(schema: $schema),
-			SchemaDeclarationOrder::RELATIONSHIP_GRANTS => static fn () => $access->checkRelationshipGrants(schema: $schema),
-			SchemaDeclarationOrder::CONFIDENTIALITY => static fn () => $access->checkConfidentiality(schema: $schema),
+			SchemaDeclarationOrder::BREAK_GLASS => static fn () => $failClosed->checkBreakGlass(schema: $schema),
+			SchemaDeclarationOrder::RELATIONSHIP_GRANTS => static fn () => $failClosed->checkRelationshipGrants(schema: $schema),
+			SchemaDeclarationOrder::CONFIDENTIALITY => static fn () => $failClosed->checkConfidentiality(schema: $schema),
 			SchemaDeclarationOrder::ORGANISATION => static fn () => $access->checkOrganisation(schema: $schema),
 		];
 	}//end accessSteps()

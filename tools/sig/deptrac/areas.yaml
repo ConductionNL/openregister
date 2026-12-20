@@ -1328,6 +1328,8 @@ deptrac:
         - type: directory
           value: 'lib/Db/SchemaMapper/FacetConfiguration[.]php$'
         - type: directory
+          value: 'lib/Db/SchemaMapper/FailClosedDeclarationChecks[.]php$'
+        - type: directory
           value: 'lib/Db/SchemaMapper/IdentityDeclarationCheck[.]php$'
         - type: directory
           value: 'lib/Db/SchemaMapper/PositionedDeclarationCheck[.]php$'

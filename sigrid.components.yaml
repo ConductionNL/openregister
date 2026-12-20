@@ -670,6 +670,7 @@ components:
       - ".*/lib/Db/SchemaMapper/ConfigurationFields[.]php"
       - ".*/lib/Db/SchemaMapper/ExtendedByReads[.]php"
       - ".*/lib/Db/SchemaMapper/FacetConfiguration[.]php"
+      - ".*/lib/Db/SchemaMapper/FailClosedDeclarationChecks[.]php"
       - ".*/lib/Db/SchemaMapper/IdentityDeclarationCheck[.]php"
       - ".*/lib/Db/SchemaMapper/PositionedDeclarationCheck[.]php"
       - ".*/lib/Db/SchemaMapper/PropertyDeclarationRefusals[.]php"
