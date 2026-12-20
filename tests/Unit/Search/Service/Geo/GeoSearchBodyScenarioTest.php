@@ -153,4 +153,62 @@ class GeoSearchBodyScenarioTest extends TestCase {
 
 		$this->assertSame(['big'], $this->kept($body, $rows));
 	}//end testAWijkContainingTheQueryPolygonIntersects()
+	/**
+	 * Titles of the rows a `?geo.*` query keeps.
+	 *
+	 * @param array $params The query params.
+	 * @param array $rows   The listing rows.
+	 *
+	 * @return string[]
+	 */
+	private function keptByQuery(array $params, array $rows): array {
+		$filters = $this->parser->fromQueryParams($params);
+		return array_map(fn (array $row): string => $row['title'], $this->applier->applyAll($rows, $filters));
+	}//end keptByQuery()
+
+	/**
+	 * The spec's own `?geo.bbox=5.10,52.05,5.15,52.10`: only the points inside
+	 * the box come back, one just past each edge does not.
+	 *
+	 * @spec openspec/specs/geo-metadata-kaart/spec.md#scenario-filter-objects-within-a-bounding-box
+	 */
+	public function testTheBboxQueryKeepsOnlyPointsInsideTheBox(): void {
+		$rows = [
+			$this->pointRow('centre', 5.12, 52.08),
+			$this->pointRow('south-west corner', 5.10, 52.05),
+			$this->pointRow('past west', 5.099, 52.08),
+			$this->pointRow('past north', 5.12, 52.101),
+			$this->pointRow('past east', 5.151, 52.08),
+			$this->pointRow('near edge inside', 5.149, 52.099),
+			$this->pointRow('no geometry', 0.0, 0.0),
+		];
+		unset($rows[6]['locatie']);
+
+		$this->assertSame(
+			['centre', 'south-west corner', 'near edge inside'],
+			$this->keptByQuery(['geo.bbox' => '5.10,52.05,5.15,52.10'], $rows)
+		);
+	}//end testTheBboxQueryKeepsOnlyPointsInsideTheBox()
+
+	/**
+	 * The spec's own `?geo.near=5.12,52.09&geo.radius=500`: points within 500 m
+	 * come back (0.001 degree of latitude is about 111 m), one at about 670 m
+	 * does not.
+	 *
+	 * @spec openspec/specs/geo-metadata-kaart/spec.md#scenario-filter-objects-within-radius-of-a-point
+	 */
+	public function testTheNearQueryKeepsOnlyPointsWithinTheRadius(): void {
+		$rows = [
+			$this->pointRow('at the point', 5.12, 52.09),
+			$this->pointRow('about 330 m north', 5.12, 52.093),
+			$this->pointRow('about 670 m north', 5.12, 52.096),
+			$this->pointRow('about 440 m south', 5.12, 52.086),
+			$this->pointRow('utrecht far away', 5.20, 52.09),
+		];
+
+		$this->assertSame(
+			['at the point', 'about 330 m north', 'about 440 m south'],
+			$this->keptByQuery(['geo.near' => '5.12,52.09', 'geo.radius' => '500'], $rows)
+		);
+	}//end testTheNearQueryKeepsOnlyPointsWithinTheRadius()
 }//end class

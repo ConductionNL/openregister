@@ -64,12 +64,14 @@ API endpoints MUST support filtering objects by geographic criteria.
 - GIVEN 200 meldingen objects across a city
 - WHEN the API receives GET /api/objects/{register}/{schema}?geo.bbox=5.10,52.05,5.15,52.10
 - THEN only objects with coordinates within the bounding box MUST be returned
+- @e2e exclude a listing query with no screen of its own; asserted by phpunit:Search\Service\Geo\GeoSearchBodyScenarioTest::testTheBboxQueryKeepsOnlyPointsInsideTheBox (the spec's ?geo.bbox through the real parser and applier keeps only the points inside, one just past each edge and a row without geometry are dropped)
 
 #### Scenario: Filter objects within radius of a point
 - GIVEN 200 meldingen objects
 - WHEN the API receives GET /api/objects/{register}/{schema}?geo.near=5.12,52.09&geo.radius=500
 - THEN only objects within 500 meters of the specified point MUST be returned
 - AND results SHOULD be sorted by distance from the center point
+- @e2e exclude a listing query with no screen of its own; asserted by phpunit:Search\Service\Geo\GeoSearchBodyScenarioTest::testTheNearQueryKeepsOnlyPointsWithinTheRadius (the spec's ?geo.near=5.12,52.09&geo.radius=500 keeps points within 500 m and drops one at about 670 m). The SHOULD on sorting by distance is not built
 
 ### Requirement: The system MUST integrate with BAG and BGT base registrations
 Objects with BAG/BGT references MUST support lookup and enrichment from the national base registrations.
