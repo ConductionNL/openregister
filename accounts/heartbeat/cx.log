@@ -1945,3 +1945,6 @@
 - 2026-12-20T05:50:56Z cx-8 run-end 33m reason:other: push cap reached on #4764 (4 pushes this run; more batches would restart its CI again), notes written lanes:app-portaliq
 2026-12-20T05:52:47Z cx-6 start
 2026-12-20T05:54:00Z cx-5 start
+2026-12-20T06:10:22Z cx-7 start
+2026-12-20T06:10:34Z cx-3 end app-thematiq green:yes scenarios:+7 linked (thematiq#3639) perf:0 sig:0
+- 2026-12-20T06:10:34Z cx-3 run-end 31m reason:other: coordinator lane + app-thematiq batch pushed (thematiq#3639, already 7 pushes on it); the remaining thematiq rows need a board decision or a browser stack, and a new app lane does not fit the minutes left lanes:coordinator,app-thematiq
