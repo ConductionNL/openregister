@@ -1728,6 +1728,7 @@ stream then.
 - **WHEN** it fires with one or more items on its first pass
 - **THEN** it MUST suspend its own stream with the resolved `resumeAt`
 - **AND** a sibling stream with work MUST keep advancing
+- @e2e exclude engine-internal suspension with no screen of its own; asserted by phpunit:Service\Flow\Nodes\WaitNodeTest::testAWaitCarryingItemsStillSuspends (the node suspends when it carries items) and Service\Flow\FlowEngineStreamWalkTest::testAWaitCarryingWorkParksItsStreamWithItsResumeAtAndTheSiblingAdvances (a real wait node on one branch parks only its stream, with the resumeAt it resolved, while the sibling branch runs to its end)
 
 #### Scenario: A resumed wait passes its items through
 - **GIVEN** a run woken by the worker because `resumeAt` has passed

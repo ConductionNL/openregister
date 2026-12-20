@@ -39,6 +39,7 @@ use OCA\OpenRegister\Service\Flow\FlowEngine;
 use OCA\OpenRegister\Service\Flow\FlowFiring;
 use OCA\OpenRegister\Service\Flow\FlowFiringResult;
 use OCA\OpenRegister\Service\Flow\FlowItems;
+use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\FlowOversightRegistry;
 use OCA\OpenRegister\Service\Flow\FlowRunMarkingStore;
 use OCA\OpenRegister\Service\Flow\FlowRunStart;
@@ -49,6 +50,9 @@ use OCA\OpenRegister\Service\Flow\FlowStreamHalt;
 use OCA\OpenRegister\Service\Flow\FlowStreamWalk;
 use OCA\OpenRegister\Service\Flow\FlowSuspension;
 use OCA\OpenRegister\Service\Flow\IFlowOversightCheck;
+use OCA\OpenRegister\Service\Flow\Nodes\WaitNode;
+use OCP\IL10N;
+use OCP\IURLGenerator;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -256,6 +260,7 @@ class FlowEngineStreamWalkTest extends TestCase {
 		$walk->method('park')->willReturnCallback(function (FlowStreamHalt $halt, ?DateTime $resumeAt) use (&$parked): void {
 			$id = $halt->streamId;
 			$this->seen['parked'][] = $id;
+			$this->seen['resumeAt'][] = $resumeAt;
 			$parked[$id] = true;
 		});
 		$walk->method('endStream')->willReturnCallback(function (FlowStreamHalt $halt, string $status) use (&$streams): void {
@@ -321,6 +326,51 @@ class FlowEngineStreamWalkTest extends TestCase {
 		$committed = array_values(array_filter($result['log'], static fn (array $e): bool => ($e['recorded'] ?? false) === true));
 		$this->assertCount(3, $committed);
 	}//end testAHumanTaskOnOneBranchDoesNotStopItsSibling()
+
+	/**
+	 * A real wait node on one branch, carrying the run's item, parks only its own
+	 * stream with the moment it resolved, and the sibling branch keeps advancing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-engine/spec.md
+	 */
+	public function testAWaitCarryingWorkParksItsStreamWithItsResumeAtAndTheSiblingAdvances(): void {
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnArgument(0);
+		$wait       = new WaitNode($l10n, $this->createMock(IURLGenerator::class));
+		$dispatcher = new class ($wait) implements FlowStepDispatcher {
+			/** @var array<int, string> */
+			public array $dispatched = [];
+
+			public ?DateTime $askedFor = null;
+
+			public function __construct(private readonly WaitNode $wait) {
+			}
+
+			public function dispatch(array $step, array $items, array $context): array {
+				$this->dispatched[] = (string)($step['id'] ?? '');
+				if (($step['id'] ?? '') !== 'advice') {
+					return $items;
+				}
+
+				try {
+					return $this->wait->execute(new FlowNodeCall(items: $items, config: ['for' => '60 seconds'], context: []));
+				} catch (FlowSuspension $suspension) {
+					$this->askedFor = $suspension->getResumeAt();
+					throw $suspension;
+				}
+			}
+		};
+
+		$result = $this->walk($this->splitFlow(), $dispatcher, $this->fakeWalk());
+
+		$this->assertContains('hearing-done', $dispatcher->dispatched, 'the sibling branch must keep advancing');
+		$this->assertCount(1, $this->seen['parked'], 'only the waiting stream parks');
+		$this->assertInstanceOf(DateTime::class, $dispatcher->askedFor);
+		$this->assertEquals($dispatcher->askedFor, $this->seen['resumeAt'][0], 'the stream parks until the moment the wait resolved');
+		$this->assertSame(FlowEngine::STATUS_SUSPENDED, $result['status']);
+	}//end testAWaitCarryingWorkParksItsStreamWithItsResumeAtAndTheSiblingAdvances()
 
 	public function testARefusedClaimSkipsTheCandidateWithoutDispatchingAndLeavesTheRunQueued(): void {
 		$this->refuse = ['hearing'];
