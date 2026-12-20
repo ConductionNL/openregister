@@ -232,3 +232,11 @@
 - Equivalent mutant: RetentionService planned list for applied candidates (result drops planned unless dry run).
 - Setup: composer local route ~9 min (prefer-dist); phpunit via -c phpunit-unit.xml.
 - Left: SignedInReadService::read (18, CCN 9), PublicationQueryService::withRegisterScope/assembleSearchResultsAsAnonymous, SetupStatusReport, MapStoredRefusalGrounds mut 'no break on short page' survives (pre-existing test gap).
+
+## 2026-12-20T15:35Z dd-2 (opus)
+- Goal 1: main e6201241 green (CI, Release, Container; Docs capture red is not CI). Non-draft PRs #3801-#3804, #3807 mergeable clean; #3806 promotion draft; #3166 not ours.
+- Goal 4: #3803 head 2c829a1, +10 units to <=15 NLOC (list in the PR body, dd-2 section). gate-122 ratchet vs 6f01fd5: 0 findings / 20 changed units. Full unit 8393, known 7E/12F only.
+- TRAP: a private asArray/serialised copy trips gate-122's 6-line clone check against lib/Service/ReadsObjectProperties.php: `use ReadsObjectProperties;` instead.
+- TRAP (again): moving a method_exists() guard into a helper breaks psalm narrowing (PublisherStampListener reverted).
+- Setup: composer-cloud.sh reused nothing but took ~2 min; OPENREGISTER_PATH=/home/user/openregister for the unit bootstrap; check_sig_maintainability.py ratchet --base-ref <sha> . from ConductionNL/.github hydra-gates/scripts/lib.
+- Next: CatalogAccessService::catalogs (19; catalogScope + searchCatalogs), LocalCategoryAdmission::admit (19), InitializeSettings::openRegisterWaits (19), DcatJsonLdFetcher::readSource (19), UnpublishedOverviewReader::resolvable (logging needs mapper: 3 params), PdfSyntax::stringEnd (PdfTitleUpdate no headroom?), DatasetViewController::viewData, PublishedTableEditController::updateDictionary.
