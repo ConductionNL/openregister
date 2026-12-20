@@ -1588,6 +1588,7 @@ dictionary SHALL take effect on the next query, with no index rebuild.
 - **GIVEN** a synonym group holding `omgevingsvergunning` and `bouwvergunning` for Dutch
 - **WHEN** a citizen searches for `bouwvergunning`
 - **THEN** records holding `omgevingsvergunning` are returned
+- @e2e exclude covered by tests/Unit/Service/Search/SearchDictionaryTest.php::testATaughtWordIsSearchedAlongsideItsGroup (phpunit; omgevingsvergunning is searched as (omgevingsvergunning OR bouwvergunning OR bouwaanvraag)) and tests/Unit/Service/Object/QueryHandlerContentSearchTest.php::testTheDictionaryExpansionReachesTheChunkArm (phpunit; the expanded term is what the search runs)
 
 #### Scenario: an edit takes effect at once
 
@@ -1615,6 +1616,7 @@ SHALL be used unchanged.
 - **GIVEN** an expanded query
 - **WHEN** the response is read
 - **THEN** it names the terms the query was expanded to
+- @e2e exclude covered by tests/Unit/Service/Object/SearchResponseReportsTest.php::testSearchReportsOnlyWhatShapedTheSearch (phpunit; an expanded search reports its dictionary expansion under @self) and tests/Unit/Service/Search/SearchDictionaryTest.php::testTheReportNamesTheOriginalAndWhatWasAdded (phpunit; original, searched, added, removedStopwords)
 
 #### Scenario: a large group is capped and says so
 
