@@ -59,6 +59,7 @@ producing a register schema where:
 #### Scenario: Unknown type fails clearly
 - WHEN a type `Persoon` (not in the Schema.org vocabulary) is imported
 - THEN the request fails with HTTP 404 identifying the unknown reference
+- @e2e exclude {importer refusal asserted in unit tests; asserted by phpunit:Service\SchemaImport\SchemaOrgImporterTest::testUnknownTypeThrows404 (SchemaImportException with HTTP status 404 whose message names Persoon)}
 
 ### Requirement: GGM objecttypes MUST be importable as register schemas
 
@@ -98,6 +99,7 @@ an uploaded GGM export file — producing a register schema where:
 - WHEN it is imported
 - THEN the relation is a single reference property
 - AND no second schema is created implicitly
+- @e2e exclude {importer output asserted in unit tests; asserted by phpunit:Service\SchemaImport\GgmImporterTest::testRelationBecomesReferenceNotRecursive (heeftBetrekkingOp is one string/uri property, one ImportedSchema, no nested objecttype)}
 
 #### Scenario: GGM export upload
 - GIVEN a GGM export file uploaded by an administrator

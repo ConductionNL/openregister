@@ -119,6 +119,7 @@ class SchemaOrgImporterTest extends TestCase {
 			$this->importer->import('Persoon', new ImportOptions());
 		} catch (SchemaImportException $e) {
 			$this->assertSame(404, $e->getHttpStatus());
+			$this->assertStringContainsString('Persoon', $e->getMessage(), 'the failure names the unknown reference');
 			throw $e;
 		}
 	}
