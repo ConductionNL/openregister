@@ -41,6 +41,7 @@ use Psr\Log\LoggerInterface;
  * The store's catalogue when an app exchanges configuration.
  *
  * @covers \OCA\OpenRegister\AppHost\Store\FederatedStoreCatalog
+ * @uses \OCA\OpenRegister\AppHost\Store\FederatedInstallReport
  *
  * @uses \OCA\OpenRegister\AppHost\Service\StoreDescriptor
  * @uses \OCA\OpenRegister\AppHost\Store\StoreManifest
