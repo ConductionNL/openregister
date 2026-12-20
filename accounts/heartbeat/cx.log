@@ -2143,3 +2143,4 @@
 2026-12-20T12:09:32Z cx-1 end app-openregister green:no (phpmd structural backlog; #16486 #16487 open) scenarios:unchanged perf:0 sig:5 StaticAccess
 - 2026-12-20T12:09:32Z cx-1 run-end 50m reason:other: 45-minute mark reached after one goal-1 batch lanes:app-openregister
 2026-12-20T12:10:19Z cx-7 start
+2026-12-20T12:14:27Z cx-7 end dossiq-docs-connect-jira-github-1220 dossiq#10103 draft (text + capture spec; screenshots wait on integriq merges)
