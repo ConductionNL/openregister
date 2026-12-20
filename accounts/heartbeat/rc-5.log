@@ -64,3 +64,4 @@
 - 2026-12-20T00:06:35Z rc-5 run-end ~20m reason:other: auto mode refused one rm of a stray dir; claude clock shows little elapsed, work pushed, lease released lanes:app-learniq
 2026-12-20T00:55:12Z rc-5 start
 2026-12-20T01:11:08Z rc-5 end app-humaniq green:yes(per earlier runs) scenarios:192->180 perf:0 sig:0
+2026-12-20T01:14:38Z rc-5 end app-stackiq green:yes scenarios:0 perf:0 sig:0 (fix #2877)
