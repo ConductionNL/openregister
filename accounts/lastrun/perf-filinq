@@ -1,1 +1,1 @@
-2026-12-20T00:56:46Z dd-7 rechecked: still no filinq-only open item in PERF-HANDOFF (642 filinq widgets dropped with numbers at 637)
+2026-12-20T03:14:36Z dd-1 no filinq-only perf item open (line 643 is the multi-app dashboard item, filinq part dropped at 638); #2967 #2970 clean non-draft awaiting merge

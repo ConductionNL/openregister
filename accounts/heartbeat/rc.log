@@ -70,3 +70,8 @@
 2026-12-20T02:17:34Z rc-4 end app-shillinq green:yes scenarios:0 perf:0 sig:7 units (#4064)
 - 2026-12-20T02:17:34Z rc-4 run-end 34m reason:other: shillinq SIG batch pushed and verified, remaining units are interface-bound or high-caller and the full suite takes 7 min; budget not hit lanes:app-planninq,app-shillinq
 2026-12-20T02:38:38Z rc-7 end app-dossiq green:no 3 reds left (wait #10034 merge) scenarios:covered 3377->3297 (#10078) perf:0 sig:0
+2026-12-20T02:43:17Z rc-7 end app-larpinq green:yes scenarios:no change perf:0 sig:4 units
+- 2026-12-20T02:43:17Z rc-7 run-end 34m reason:other: two app lanes worked (dossiq 80 scenarios on #10078, larpinq 4 SIG units on #1403); larpinq's remaining long units each need a class-complexity move first, which does not fit the minutes left lanes:app-dossiq,app-larpinq
+2026-12-20T02:54:53Z rc-5 start
+2026-12-20T02:55:59Z rc-5 end app-pipelinq green:yes scenarios:none perf:0 sig:0
+- 2026-12-20T02:55:59Z rc-5 run-end 8m reason:other: only pipelinq free with real work, its 14 coverage PRs unmerged so more batches only overlap; gain not worth the churn lanes:app-pipelinq

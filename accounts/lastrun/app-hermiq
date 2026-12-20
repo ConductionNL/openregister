@@ -1,1 +1,1 @@
-2026-12-20T02:32:23Z dd-8 hermiq#2480 +19 classes first unit test (mutation-checked), head 2680ea96; main green; SIG report: interfacing misses (QUESTION)
+2026-12-20T03:21:00Z cx-7 hermiq#2490 (llm-runner tests in check:specs, main) + hermiq#2491 (2 vue clone pairs shared, feature/refactoring); rest needs a live OR+hermiq stack
