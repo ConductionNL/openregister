@@ -278,92 +278,8 @@ class MetadataHydrationHandler {
 			return $this->fallbackValue(fieldChain: $fieldPath, source: new TemplateSource(data: $source->data, schemaProperties: []));
 		}
 
-		return $this->plainMetadataValue(value: $this->getValueFromPath(data: $source->data, path: $fieldPath));
+		return (new FieldValue(name: $fieldPath, value: $this->getValueFromPath(data: $source->data, path: $fieldPath)))->metadataText();
 	}//end metadataText()
-
-	/**
-	 * A simple field path's value as metadata text.
-	 *
-	 * A translatable property holds a LANGUAGE MAP, not a value: it is resolved
-	 * to one string before json_encode turns it into markup a person then reads
-	 * on the page. Any other array is converted to a JSON string to satisfy the
-	 * ?string return type.
-	 *
-	 * @param string|array|null $value The value read from the path.
-	 *
-	 * @return string|null The text, or null when the field is missing.
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private function plainMetadataValue(string|array|null $value): ?string {
-		if (is_array($value) === false) {
-			return $value;
-		}
-
-		return $this->resolveLanguageMap(value: $value) ?? json_encode($value, JSON_THROW_ON_ERROR);
-	}//end plainMetadataValue()
-
-	/**
-	 * Resolve a translatable property's language map to a single string.
-	 *
-	 * 🔴 WITHOUT THIS, A TRANSLATABLE NAME FIELD IS SHOWN TO USERS AS RAW JSON.
-	 *
-	 * A property marked `translatable: true` stores `{"nl": "…", "en": "…"}`.
-	 * `metadataText()` must return a string, and it used to satisfy
-	 * that by `json_encode`-ing whatever array it was handed. So a schema whose
-	 * `objectNameField` names a translatable property stored the literal
-	 * `{"nl":"Rijkswaterstaat - Onderhoudscontract software 2026"}` in
-	 * `@self.name` — and every detail page renders `@self.name` as its
-	 * headline. Observed on pipelinq's lead page; `lead.title` is
-	 * `translatable: true` and is the `objectNameField`, and dossiq's
-	 * `case.title` is not translatable, which is exactly why its header reads
-	 * clean on the same component.
-	 *
-	 * WHICH LANGUAGE THIS PICKS, and why it is not a locale decision.
-	 * `@self.name` is a DENORMALISED display and search string written once at
-	 * save time, when there is no reader and so no locale to honour — under
-	 * `occ` there is not even a request. The authoritative value stays in the
-	 * property, and per-request resolution belongs to
-	 * {@see \OCA\OpenRegister\Service\Object\TranslationHandler::resolveTranslationsForRender()},
-	 * which reads the register's language list and the caller's Accept-Language.
-	 * So this deliberately bakes in NO language: it takes the FIRST key the
-	 * author declared, which is exact for the single-language maps that are
-	 * the common case and a defensible source-language convention otherwise.
-	 *
-	 * Returns null for an array that is not a language map, so a genuinely
-	 * structured value still falls through to `json_encode` as before.
-	 *
-	 * @param array $value The candidate value.
-	 *
-	 * @return string|null The resolved string, or null when this is not a language map.
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private function resolveLanguageMap(array $value): ?string {
-		if ($this->isLanguageKeyedObject(value: $value) === false) {
-			return null;
-		}
-
-		return (new LanguageMapText(value: $value))->firstValue();
-	}//end resolveLanguageMap()
-
-	/**
-	 * Whether every key of an array is a BCP 47 language tag.
-	 *
-	 * Shares LanguageKeyedMap (through LanguageMapText) with TranslationHandler,
-	 * which cannot be injected here: it is request-scoped through
-	 * LanguageService, and this runs on the save path, including from `occ`
-	 * where there is no request at all.
-	 *
-	 * @param array $value The candidate value.
-	 *
-	 * @return bool True when the array is keyed by language tags.
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private function isLanguageKeyedObject(array $value): bool {
-		return (new LanguageMapText(value: $value))->isLanguageKeyed();
-	}//end isLanguageKeyedObject()
 
 	/**
 	 * The first filled value of a pipe-separated fallback chain.
@@ -638,7 +554,7 @@ class MetadataHydrationHandler {
 	private function resolveRelationValue(FieldValue $field, array $schemaProperties): ?string {
 		$uuid = $this->relationUuid(field: $field, schemaProperties: $schemaProperties);
 		if ($uuid === null) {
-			return $this->stringOrNull(value: $field->value);
+			return $field->text();
 		}
 
 		$property = ($schemaProperties[$field->name] ?? []);
@@ -764,23 +680,6 @@ class MetadataHydrationHandler {
 
 		return null;
 	}//end cachedName()
-
-	/**
-	 * A value when it is a string.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return string|null The value, or null when it is not a string.
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private function stringOrNull(mixed $value): ?string {
-		if (is_string($value) === true) {
-			return $value;
-		}
-
-		return null;
-	}//end stringOrNull()
 
 	/**
 	 * Creates a URL-friendly slug from text.

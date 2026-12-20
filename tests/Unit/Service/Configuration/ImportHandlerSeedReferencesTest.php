@@ -56,6 +56,8 @@ use ReflectionClass;
  * @uses   \OCA\OpenRegister\Db\Configuration
  * @uses   \OCA\OpenRegister\Service\SystemOperationContext
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\MetadataHydrationHandler
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\LanguageMapText
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\FieldValue
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugBatch
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugClientValue
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugHandler

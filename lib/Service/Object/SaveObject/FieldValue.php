@@ -42,4 +42,39 @@ final readonly class FieldValue {
 		public mixed $value,
 	) {
 	}//end __construct()
+
+	/**
+	 * The raw value when it is a string, else null.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	public function text(): ?string {
+		if (is_string($this->value) === true) {
+			return $this->value;
+		}
+
+		return null;
+	}//end text()
+
+	/**
+	 * The value of a simple field path as metadata text.
+	 *
+	 * A translatable property holds a LANGUAGE MAP, not a value: it is resolved
+	 * to one string before json_encode turns it into markup a person then reads
+	 * on the page ({@see LanguageMapText::metadataText()}). Any other array is
+	 * converted to a JSON string to satisfy the ?string return type.
+	 *
+	 * @return string|null The text, or null when the field is missing.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	public function metadataText(): ?string {
+		if (is_array($this->value) === false) {
+			return $this->value;
+		}
+
+		return (new LanguageMapText(value: $this->value))->metadataText();
+	}//end metadataText()
 }//end class

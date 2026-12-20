@@ -28,6 +28,7 @@ use OCA\OpenRegister\Service\Object\SaveObject\TemplateSource;
  * Pins the rendered text of templates with plain fields, filters, fallbacks and relations.
  *
  * @covers \OCA\OpenRegister\Service\Object\SaveObject\MetadataHydrationHandler
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\LanguageMapText
  * @uses   \OCA\OpenRegister\Service\Object\SaveObject\TemplateSource
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\FieldValue
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\MapFilterDefinition
