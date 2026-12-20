@@ -60,6 +60,8 @@ final class ODataPageSearch {
 	 * @return array{params: array<string, mixed>, select: list<string>|null, top: int|null, skip: int, limit: int}
 	 *
 	 * @throws ODataRefusal When an option is invalid or selects an unknown name.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
 	 */
 	public function translatedOptions(ODataQueryTranslator $translator, array $params): array {
 		try {
@@ -86,6 +88,8 @@ final class ODataPageSearch {
 	 * @return array<string, mixed> The paginated search result.
 	 *
 	 * @throws ODataRefusal When the filter addresses an encrypted field.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
 	 */
 	public function search(array $pair, array $requestParams): array {
 		[$register, $schema] = $pair;

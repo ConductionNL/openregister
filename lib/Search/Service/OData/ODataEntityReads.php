@@ -58,6 +58,8 @@ final class ODataEntityReads {
 	 * @param Schema $schema The schema.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
 	 */
 	public function mayRead(Schema $schema): bool {
 		try {
@@ -131,6 +133,8 @@ final class ODataEntityReads {
 	 * @param ODataQueryTranslator $translator Knows which names are metadata.
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
 	 */
 	public function metadataOf(array $meta, ODataQueryTranslator $translator): array {
 		$columns = [];
@@ -156,6 +160,8 @@ final class ODataEntityReads {
 	 * @param list<string>|null    $select The selected names, null for all.
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
 	 */
 	public function selected(array $entity, ?array $select): array {
 		if ($select === null) {

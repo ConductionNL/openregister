@@ -53,8 +53,9 @@ final class TranslationRowWriter {
 	/**
 	 * Upsert every desired slot, keeping an existing slot's status and defaulting a new one to draft.
 	 *
-	 * @param string                                                                                                    $uuid The object's uuid.
-	 * @param array{slots: array<string, array<string, string>>, sources: array<string, string>, translator: ?string} $plan The slots, source languages and translator.
+	 * @param string $uuid The object's uuid.
+	 * @param array  $plan The slots (value by language, by property), the source language by property and the translator:
+	 *                     array{slots: array<string, array<string, string>>, sources: array<string, string>, translator: ?string}.
 	 *
 	 * @return string[] The `property|language` keys written.
 	 *
