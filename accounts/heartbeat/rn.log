@@ -106,3 +106,6 @@
 2026-12-19T23:32:31Z rn-1 start
 2026-12-19T23:35:37Z rn-1 end app-thematiq #3623 +2 scenarios (332->330); main green
 - 2026-12-19T23:35:37Z rn-1 run-end 3m reason:other: remaining thematiq scenarios are browser-only or spec disagreements needing the Playwright stack, which cannot be built in the time left; no other app lane was taken lanes:app-thematiq
+2026-12-19T23:52:03Z rn-8 end hub-eboekhouden-connector-1219 shillinq#4059 red fixed, pushed
+2026-12-19T23:55:15Z rn-8 end app-buildiq green:main-ci-queued scenarios:- perf:0 sig:0 (#2482 unblocked)
+- 2026-12-19T23:55:15Z rn-8 run-end 36m reason:other: under 10 minutes left after two lanes; a coverage or SIG batch needs a full setup (composer ~12 min) lanes:hub-eboekhouden-connector-1219,app-buildiq
