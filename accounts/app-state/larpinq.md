@@ -195,3 +195,10 @@
 - Still on #1410: item 1 (409 on delete of populated world; needs OR onDelete restrict decision) and item 2 (repair of stranded setting refs). Then READY line.
 - Left unchanged: spec drift scenarios and browser flows (see dd-6 note).
 - 2026-12-20 rc-6 later: #1410 now has items 2 and 1 too (RepairStrandedSettingReferences; onDelete RESTRICT on all 9 setting refs, pinned by SettingReferencesRestrictDeleteTest). Still draft: item 1 needs a Newman/Playwright proof of the 409 and the UI count dialog (scenario 'Delete blocked while populated' unmarked). Then READY line.
+
+## 2026-12-20T07:58:43Z cx-2 (opus)
+- Unblock: no larpinq PR conflicting; main 5617c396 green (CI, Release, Container).
+- #1410 item 1 end to end, READY line written: new tests/e2e/workflows/world-delete-restrict.workflow.spec.ts (API 409 + blockers listed + delete after emptying) and a browser test in setting-management.workflow.spec.ts (Worlds index Delete -> 409, dialog '3 dependent object(s) block deletion', row stays). Both mutation-checked (all setting refs NO_ACTION -> 204). main merged into #1410 (f21fdbcf); PHPUnit 1613, vitest 944 green. accounts/done/fix-larpinq-spec-gaps-1220 created.
+- Scenario 'Delete blocked while populated' left unmarked: per-type counts + reassign/archive hint need nextcloud-vue (queue NOTE).
+- TRAP: on a SQLite stack OpenRegister's RESTRICT guard fails open (JSON_SEARCH missing) -> 204. Use PostgreSQL: initdb as postgres in /var/tmp/pg (NOT the scratchpad: postgres cannot enter /tmp/claude-0), pg_ctl -o '-p 5433 -k /var/tmp/pg', create role nc superuser, occ maintenance:install --database pgsql --database-host 127.0.0.1:5433. CI's e2e default DB is pgsql.
+- TRAP: composer-local --prefer-source took ~11 min this run; start it in the background first thing.
