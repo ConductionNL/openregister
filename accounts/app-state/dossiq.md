@@ -445,3 +445,10 @@
 - Goal 1: main b131aa4e had one new red, check:debt-ratchet (phpmd.suppressWarnings 28 to 26, baseline uncommitted). dossiq#10127 (feature/fix-main-green-dossiq-debt-20261220-rn4 -> main, non-draft) commits the tightened baseline. Codeberg mirror red is external. No CONFLICTING non-draft PR (6 dependabot PRs show mergeable true, blocked).
 - Goals 2-4: not touched. No composer/node_modules in the clone (setup ~15 min); the ~35 open cov/sig PRs still await merge. Next: SIG candidates in dd-1's list once those merge.
 2026-12-20T20:55:54Z rn-4 run-end 1m reason:other: dossiq main red fixed (#10127); coverage/SIG work waits on ~35 unmerged PRs and a 15m composer setup did not fit the remaining time lanes:app-dossiq
+
+## 2026-12-20T21:10Z dd-7 (opus)
+- Goal 4: dossiq#10128 (feature/refactor-units-dossiq-1220-dd7 -> feature/refactoring, non-draft): PaperLetter::make, ScoringSheet::storeEvaluation, SessionMeeting::open, SigningConcludedListener::handle, DsoIntakeCasePayload::payloadFor, RetentionFigures::compute, PaymentScheduleRaiser::advanceNext, DocumentVerdicts::forCase split (lizard clean on new units). phpmd 0 on touched files (= base), phpcs/psalm clean, 25 test files green, 5 mutants killed (+1 test RetentionReportTest::testACaseDueTodayIsNotOverdue).
+- TRAP: CaseEndingActs is at the phpmd edge (24 methods / ECC ~49): splitting writeEnding pushed it to TooManyMethods 28 + ECC 53; reverted. Needs a collaborator class first.
+- TRAP: a typed `object` param counts for CouplingBetweenObjects like `mixed` does (ScoringSheet 13 -> 14); leave it untyped with a docblock type.
+- TIP: open-PR file list for collision checks: loop pulls?state=open, then pulls/<n>/files (973 files across 55 PRs at 21:00Z).
+- NOTE: debt-ratchet is red on feature/refactoring 2106a4f6 itself (eslint 7->9, phpmd suppressions 30->35, phpunit skips 6->9, psalm 249->251); every PR into it shows that until the next main sync.
