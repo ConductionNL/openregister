@@ -75,3 +75,6 @@
 2026-12-20T15:33:45Z rn-1 end perf-hermiq waiting on #2483 (0/1)
 2026-12-20T15:51:03Z rn-1 end app-integriq green:yes scenarios:0 perf:0 sig:0 (tests written, push refused)
 - 2026-12-20T15:51:03Z rn-1 run-end 19m reason:other: auto mode refused push and PR creation, not retried per WORKER.md rule 3 lanes:app-integriq,perf-hermiq
+2026-12-20T16:33:11Z rn-1 start
+2026-12-20T16:34:21Z rn-1 end app-dossiq pushed AfterCommitQueue fix dossiq#10116
+- 2026-12-20T16:34:21Z rn-1 run-end 1m reason:other: sandbox stack/lint setup for coverage or SIG batch not started; main-green fix landed as PR, remaining goals left to other app-dossiq owners (3 SIG PRs already open) lanes:app-dossiq

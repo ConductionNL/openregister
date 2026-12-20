@@ -289,3 +289,9 @@
 - No gain from lizard on WorkspaceWriteAuthoriser::authorisedBy, ContextAssembler::effectiveSkillIds (lizard counts the nullable-type '?' and '?->'; an early return does not lower CCN), nor TraceExportSettings::assertReadyToEnable (the && / || stay in whichever unit holds them).
 - Setup: composer-local --prefer-dist in the background (run_in_background) took ~4 min.
 - Next candidates (untouched): SessionSharePeople::assertMayShareWithUser, ScheduleCadenceMapper::passthroughCron, TalkBridge::roomUserIds/roomName, RunComparator::replayPairs/toolSteps/align (CCN 6-7), ContextAssembler::assembleSkillsForRun (7). Avoid the files of #2491-#2507.
+
+## 2026-12-20T16:27:13Z cc-6 (sonnet)
+- Goal 1: main fe9774af green (no failing check run); open PRs clean except #2469 (WITHDRAWN).
+- Goal 4: NEW hermiq#2508 (feature/sig-units-hermiq-1220-cc6 -> feature/refactoring, non-draft): ToolCallMarks::mark (newMark/saveMarks), ReportSimilarityService::joinGroup (withMember). Touched PHPUnit 56 green; psalm baseline +3 (private-helper false positives); ReportSimilarityService is at phpmd class complexity 50, add no method there.
+- TRAP: composer-local --prefer-dist took ~14 min here. Do not run git checkout on a file with uncommitted edits to undo a mutation; copy it first.
+- Next candidates: SessionSerializer::serializeConversation (data literal, low gain), OrganisationControlService::toggle, EvalRunService::recordDraftComparison, MigrateAgentData::persist, FacadeToolInvoker::dispatchToFacade. Avoid files of #2491-#2508.
