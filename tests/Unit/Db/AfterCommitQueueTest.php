@@ -39,12 +39,12 @@ final class AfterCommitQueueTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		AfterCommitQueue::reset();
+		(new AfterCommitQueue())->reset();
 		$this->ran = [];
 	}
 
 	protected function tearDown(): void {
-		AfterCommitQueue::reset();
+		(new AfterCommitQueue())->reset();
 		parent::tearDown();
 	}
 
@@ -55,91 +55,91 @@ final class AfterCommitQueueTest extends TestCase {
 	}
 
 	public function testWorkOutsideATransactionRunsAtOnce(): void {
-		AfterCommitQueue::defer($this->work('job'));
+		(new AfterCommitQueue())->defer($this->work('job'));
 
 		$this->assertSame(['job'], $this->ran);
-		$this->assertFalse(AfterCommitQueue::isOpen());
+		$this->assertFalse((new AfterCommitQueue())->isOpen());
 	}
 
 	public function testWorkInsideATransactionWaitsForTheCommit(): void {
-		AfterCommitQueue::open();
-		AfterCommitQueue::defer($this->work('job'));
+		(new AfterCommitQueue())->open();
+		(new AfterCommitQueue())->defer($this->work('job'));
 		$this->assertSame([], $this->ran);
 
-		AfterCommitQueue::commit();
+		(new AfterCommitQueue())->commit();
 
 		$this->assertSame(['job'], $this->ran);
-		$this->assertFalse(AfterCommitQueue::isOpen());
+		$this->assertFalse((new AfterCommitQueue())->isOpen());
 	}
 
 	public function testWorkOfARolledBackTransactionNeverRuns(): void {
-		AfterCommitQueue::open();
-		AfterCommitQueue::defer($this->work('job'));
-		AfterCommitQueue::rollBack();
+		(new AfterCommitQueue())->open();
+		(new AfterCommitQueue())->defer($this->work('job'));
+		(new AfterCommitQueue())->rollBack();
 
 		$this->assertSame([], $this->ran);
-		$this->assertFalse(AfterCommitQueue::isOpen());
+		$this->assertFalse((new AfterCommitQueue())->isOpen());
 	}
 
 	public function testAnInnerCommitHandsItsWorkToTheOuterTransaction(): void {
-		AfterCommitQueue::open();
-		AfterCommitQueue::defer($this->work('outer'));
-		AfterCommitQueue::open();
-		AfterCommitQueue::defer($this->work('inner'));
-		AfterCommitQueue::commit();
+		(new AfterCommitQueue())->open();
+		(new AfterCommitQueue())->defer($this->work('outer'));
+		(new AfterCommitQueue())->open();
+		(new AfterCommitQueue())->defer($this->work('inner'));
+		(new AfterCommitQueue())->commit();
 		$this->assertSame([], $this->ran);
 
-		AfterCommitQueue::commit();
+		(new AfterCommitQueue())->commit();
 
 		$this->assertSame(['outer', 'inner'], $this->ran);
 	}
 
 	public function testAnInnerRollbackDropsOnlyItsOwnWork(): void {
-		AfterCommitQueue::open();
-		AfterCommitQueue::defer($this->work('outer'));
-		AfterCommitQueue::open();
-		AfterCommitQueue::defer($this->work('inner'));
-		AfterCommitQueue::rollBack();
-		AfterCommitQueue::commit();
+		(new AfterCommitQueue())->open();
+		(new AfterCommitQueue())->defer($this->work('outer'));
+		(new AfterCommitQueue())->open();
+		(new AfterCommitQueue())->defer($this->work('inner'));
+		(new AfterCommitQueue())->rollBack();
+		(new AfterCommitQueue())->commit();
 
 		$this->assertSame(['outer'], $this->ran);
 	}
 
 	public function testAnOuterRollbackDropsTheWorkOfCommittedInnerTransactions(): void {
-		AfterCommitQueue::open();
-		AfterCommitQueue::open();
-		AfterCommitQueue::defer($this->work('inner'));
-		AfterCommitQueue::commit();
-		AfterCommitQueue::rollBack();
+		(new AfterCommitQueue())->open();
+		(new AfterCommitQueue())->open();
+		(new AfterCommitQueue())->defer($this->work('inner'));
+		(new AfterCommitQueue())->commit();
+		(new AfterCommitQueue())->rollBack();
 
 		$this->assertSame([], $this->ran);
 	}
 
 	public function testOneFailingPieceOfWorkDoesNotStopTheRest(): void {
-		AfterCommitQueue::open();
-		AfterCommitQueue::defer(static function (): void {
+		(new AfterCommitQueue())->open();
+		(new AfterCommitQueue())->defer(static function (): void {
 			throw new RuntimeException('first');
 		});
-		AfterCommitQueue::defer($this->work('second'));
+		(new AfterCommitQueue())->defer($this->work('second'));
 
 		try {
-			AfterCommitQueue::commit();
+			(new AfterCommitQueue())->commit();
 			$this->fail('The failure must reach the caller.');
 		} catch (RuntimeException $e) {
 			$this->assertSame('first', $e->getMessage());
 		}
 
 		$this->assertSame(['second'], $this->ran);
-		$this->assertFalse(AfterCommitQueue::isOpen());
+		$this->assertFalse((new AfterCommitQueue())->isOpen());
 	}
 
 	public function testWorkDeferredWhileFlushingRunsAtOnce(): void {
-		AfterCommitQueue::open();
-		AfterCommitQueue::defer(function (): void {
+		(new AfterCommitQueue())->open();
+		(new AfterCommitQueue())->defer(function (): void {
 			$this->ran[] = 'first';
-			AfterCommitQueue::defer($this->work('nested'));
+			(new AfterCommitQueue())->defer($this->work('nested'));
 		});
-		AfterCommitQueue::commit();
+		(new AfterCommitQueue())->commit();
 
 		$this->assertSame(['first', 'nested'], $this->ran);
 	}
@@ -151,15 +151,15 @@ final class AfterCommitQueueTest extends TestCase {
 	 * @return void
 	 */
 	public function testSettledWorkRunsAfterTheOutermostRollback(): void {
-		AfterCommitQueue::open();
-		AfterCommitQueue::defer($this->work('job'));
-		AfterCommitQueue::afterSettle($this->work('pending change'));
+		(new AfterCommitQueue())->open();
+		(new AfterCommitQueue())->defer($this->work('job'));
+		(new AfterCommitQueue())->afterSettle($this->work('pending change'));
 		$this->assertSame([], $this->ran);
 
-		AfterCommitQueue::rollBack();
+		(new AfterCommitQueue())->rollBack();
 
 		$this->assertSame(['pending change'], $this->ran);
-		$this->assertFalse(AfterCommitQueue::isOpen());
+		$this->assertFalse((new AfterCommitQueue())->isOpen());
 	}
 
 	/**
@@ -168,13 +168,13 @@ final class AfterCommitQueueTest extends TestCase {
 	 * @return void
 	 */
 	public function testSettledWorkWaitsForTheOutermostFrame(): void {
-		AfterCommitQueue::open();
-		AfterCommitQueue::open();
-		AfterCommitQueue::afterSettle($this->work('pending change'));
-		AfterCommitQueue::rollBack();
+		(new AfterCommitQueue())->open();
+		(new AfterCommitQueue())->open();
+		(new AfterCommitQueue())->afterSettle($this->work('pending change'));
+		(new AfterCommitQueue())->rollBack();
 		$this->assertSame([], $this->ran);
 
-		AfterCommitQueue::commit();
+		(new AfterCommitQueue())->commit();
 
 		$this->assertSame(['pending change'], $this->ran);
 	}
@@ -185,13 +185,13 @@ final class AfterCommitQueueTest extends TestCase {
 	 * @return void
 	 */
 	public function testSettledWorkRunsOnCommitAndOutsideAFrame(): void {
-		AfterCommitQueue::afterSettle($this->work('now'));
+		(new AfterCommitQueue())->afterSettle($this->work('now'));
 		$this->assertSame(['now'], $this->ran);
 
-		AfterCommitQueue::open();
-		AfterCommitQueue::afterSettle($this->work('settled'));
-		AfterCommitQueue::defer($this->work('job'));
-		AfterCommitQueue::commit();
+		(new AfterCommitQueue())->open();
+		(new AfterCommitQueue())->afterSettle($this->work('settled'));
+		(new AfterCommitQueue())->defer($this->work('job'));
+		(new AfterCommitQueue())->commit();
 
 		$this->assertSame(['now', 'job', 'settled'], $this->ran);
 	}

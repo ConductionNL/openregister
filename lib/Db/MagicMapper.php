@@ -1407,7 +1407,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @internal Used by MagicTableHandler.
 	 */
 	public static function getTableExistsCache(string $key): ?int {
-		return MagicTableCache::existsAt(key: $key);
+		return (new MagicTableCache())->existsAt(key: $key);
 	}//end getTableExistsCache()
 
 	/**
@@ -1421,7 +1421,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @internal Used by MagicTableHandler.
 	 */
 	public static function setTableExistsCache(string $key, int $value): void {
-		MagicTableCache::markExists(key: $key, value: $value);
+		(new MagicTableCache())->markExists(key: $key, value: $value);
 	}//end setTableExistsCache()
 
 	/**
@@ -1434,7 +1434,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @internal Used by MagicTableHandler.
 	 */
 	public static function unsetTableExistsCache(string $key): void {
-		MagicTableCache::forgetExists(key: $key);
+		(new MagicTableCache())->forgetExists(key: $key);
 	}//end unsetTableExistsCache()
 
 	/**
@@ -1448,7 +1448,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @internal Used by MagicTableHandler.
 	 */
 	public static function setRegSchemaTableCache(string $key, string $value): void {
-		MagicTableCache::rememberTableName(key: $key, value: $value);
+		(new MagicTableCache())->rememberTableName(key: $key, value: $value);
 	}//end setRegSchemaTableCache()
 
 	/**
@@ -1461,7 +1461,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @internal Used by MagicTableHandler.
 	 */
 	public static function setTableColumnsVerified(string $cacheKey): void {
-		MagicTableCache::markColumnsVerified(key: $cacheKey);
+		(new MagicTableCache())->markColumnsVerified(key: $cacheKey);
 	}//end setTableColumnsVerified()
 
 	/**
@@ -1474,7 +1474,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * @internal Used by MagicTableHandler.
 	 */
 	public static function isTableColumnsVerified(string $cacheKey): bool {
-		return MagicTableCache::columnsVerified(key: $cacheKey);
+		return (new MagicTableCache())->columnsVerified(key: $cacheKey);
 	}//end isTableColumnsVerified()
 
 	/**
@@ -1488,7 +1488,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 * design.
 	 */
 	public static function clearAllStaticCaches(): void {
-		MagicTableCache::clear();
+		(new MagicTableCache())->clear();
 		self::$tableStructureCache = [];
 		self::$calcVersionCache = [];
 		self::$crossTableRegisterCache = [];
@@ -2711,7 +2711,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$layout = $this->unionPageLayout(batches: $batches);
 		$full   = [];
 		foreach ($layout->wantedIds(rows: $rows) as $index => $idsByPair) {
-			$full += $this->unionRowsById(pairs: $layout->pairs, idsByPair: $idsByPair, columns: $layout->columns[$index], query: $query);
+			$full += $this->unionRowsById(layout: $layout, idsByPair: $idsByPair, columns: $layout->columns[$index], query: $query);
 		}
 
 		return $layout->pageInFull(rows: $rows, full: $full);
@@ -2740,34 +2740,23 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	}//end unionPageLayout()
 
 	/**
-	 * The key of one register+schema pair in a union page.
-	 *
-	 * @param mixed $registerId The register id.
-	 * @param mixed $schemaId   The schema id.
-	 *
-	 * @return string The key.
-	 */
-	private function unionPairKey(mixed $registerId, mixed $schemaId): string {
-		return UnionPageLayout::key(registerId: $registerId, schemaId: $schemaId);
-	}//end unionPairKey()
-
-	/**
 	 * One batch's rows of a page, read in one UNION ALL with an arm per table of the page.
 	 *
 	 * Every arm projects the columns any table of the page has (in the
 	 * batch's superset order), narrowed to that table's ids of the page; ids
 	 * past CATALOGUE_PRIME_CHUNK per table go in a further statement.
 	 *
-	 * @param array<string, array{0: array, 1: int}> $pairs     Pair key => [register+schema pair, batch index].
-	 * @param array<string, array<int, int>>         $idsByPair Pair key => the page's row ids in its table.
-	 * @param array<string, mixed>                   $columns   The batch's property superset.
-	 * @param array                                  $query     Search parameters (the arms' WHERE).
+	 * @param UnionPageLayout                $layout    The page's pairs; it keys every row read.
+	 * @param array<string, array<int, int>> $idsByPair Pair key => the page's row ids in its table.
+	 * @param array<string, mixed>           $columns   The batch's property superset.
+	 * @param array                          $query     Search parameters (the arms' WHERE).
 	 *
 	 * @return array<string, array<string, array>> Pair key => id => row.
 	 *
 	 * @spec openspec/changes/archive/2026-12-10-a-search-reads-only-its-page-in-full/tasks.md#task-1.3
 	 */
-	private function unionRowsById(array $pairs, array $idsByPair, array $columns, array $query): array {
+	private function unionRowsById(UnionPageLayout $layout, array $idsByPair, array $columns, array $query): array {
+		$pairs  = $layout->pairs;
 		$tables = [];
 		$owned  = [];
 		$rounds = [];
@@ -2801,7 +2790,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			$stmt = $this->db->getQueryBuilder()->getConnection()->prepare(implode(' UNION ALL ', $parts));
 			$stmt->execute();
 			foreach ($stmt->fetchAll() as $read) {
-				$key = $this->unionPairKey(registerId: $read['_union_register_id'] ?? null, schemaId: $read['_union_schema_id'] ?? null);
+				$key = $layout->keyOfRow(row: $read);
 				$byPair[$key][(string) ($read['_id'] ?? '')] = $read;
 			}
 		}
@@ -3684,7 +3673,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 	 */
 	#[\Override]
 	public function invalidateTableCache(string $cacheKey): void {
-		MagicTableCache::forget(key: $cacheKey);
+		(new MagicTableCache())->forget(key: $cacheKey);
 		unset(self::$tableStructureCache[$cacheKey]);
 		unset(self::$calcVersionCache[$cacheKey]);
 		$this->catalogue()->bump();
@@ -3750,8 +3739,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		$this->storeRegisterSchemaVersion(register: $register, schema: $schema);
 
 		// Update cache with current timestamp.
-		MagicTableCache::markExists(key: $cacheKey, value: time());
-		MagicTableCache::rememberTableName(key: $cacheKey, value: $tableName);
+		(new MagicTableCache())->markExists(key: $cacheKey, value: time());
+		(new MagicTableCache())->rememberTableName(key: $cacheKey, value: $tableName);
 
 		$this->logger->debug(
 			message: '[MagicMapper] Successfully created register+schema table',
@@ -4117,7 +4106,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		}
 
 		if (empty($stored[self::METADATA_PREFIX . 'deleted'] ?? null) === false) {
-			return ObjectExistsException::heldByDeletedObject(uuid: (string)$write->uuid);
+			return (new ObjectExistsException(uuid: (string)$write->uuid))->asHeldByDeletedObject();
 		}
 
 		return new ObjectExistsException(
@@ -5045,7 +5034,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 			$this->getMetadataColumnHealer()->forget(tableName: $tableName);
 
 			// Clear from cache - need to clear by table name pattern.
-			$cachedKey = MagicTableCache::existingKeyOf(tableName: $tableName);
+			$cachedKey = (new MagicTableCache())->existingKeyOf(tableName: $tableName);
 			if ($cachedKey !== null) {
 				$this->invalidateTableCache(cacheKey: $cachedKey);
 			}
@@ -12110,7 +12099,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 
 		$register = $object->getRegister();
 		$schema   = $object->getSchema();
-		AfterCommitQueue::defer(
+		(new AfterCommitQueue())->defer(
 			static function () use ($versions, $register, $schema): void {
 				$versions->bump(register: $register, schema: $schema);
 			}
@@ -12190,7 +12179,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface, 
 		];
 
 		// Queued only once the write transaction commits; a rolled-back write queues nothing.
-		AfterCommitQueue::defer(function () use ($jobList, $argument, $entity, $uuid): void {
+		(new AfterCommitQueue())->defer(function () use ($jobList, $argument, $entity, $uuid): void {
 			try {
 				$jobList->add(\OCA\OpenRegister\BackgroundJob\JobHandles::DEFERRED_OBJECT_EVENT, $argument);
 			} catch (\Throwable $e) {
