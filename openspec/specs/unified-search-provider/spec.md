@@ -226,11 +226,13 @@ offered as a link value.
 - AND a matched object carries `case: "c-42"`
 - WHEN the entry is built
 - THEN its URL is `/apps/dossiq/cases/c-42`
+- @e2e exclude covered by tests/Unit/Service/Search/ObjectSearchResultFormatterTest.php::testADeepLinkTemplateCanNameAnOwnProperty (phpunit)
 
 #### Scenario: A property cannot override the metadata
 - GIVEN a matched object carries a property named `uuid` with another value
 - WHEN the entry is built
 - THEN `{uuid}` is filled from the object's `@self.id`
+- @e2e exclude covered by tests/Unit/Service/Search/ObjectSearchResultFormatterTest.php::testMetadataWinsOverAnOwnPropertyOfTheSameName (phpunit)
 
 ### Requirement: Result sublines MUST contain an excerpt of the matched content
 
