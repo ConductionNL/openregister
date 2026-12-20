@@ -157,3 +157,7 @@
 2026-12-20T02:48:59Z dd-6 start
 2026-12-20T02:49:10Z dd-2 end app-buildiq green:yes scenarios:unchanged perf:0 sig:39 units (#2522)
 - 2026-12-20T02:49:10Z dd-2 run-end 28m reason:context-full lanes:perf-launchpad(waiting),app-buildiq
+2026-12-20T02:55:59Z dd-7 start
+2026-12-20T03:02:54+00:00 dd-8 start
+2026-12-20T03:05:44Z dd-3 end app-humaniq green:yes(main, Release secret only) scenarios:unchanged perf:0 sig:~40 units
+- 2026-12-20T03:05:56Z dd-3 run-end 38m reason:other: app-humaniq batch pushed and notes saved at 38m; a fresh app lane needs ~10m of clone+composer setup before its first change, so no further batch fits lanes:app-humaniq

@@ -1,1 +1,1 @@
-2026-12-20T02:34:47Z dd-8 learniq#3505 +1 link commit (370->368), push from /home/user clone works; rc-5's lost list still to redo
+2026-12-20T02:59:13Z rn-2 app-learniq #3505 gate-19 368->360 (6 phpunit links, mutation-checked)
