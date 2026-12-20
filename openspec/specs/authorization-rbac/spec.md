@@ -26,6 +26,7 @@ schemas; the caller SHALL also hold the role permitting the action.
 - **WHEN** an authenticated user holds the schema-write role for the organisation
 - **AND** they update a schema in that org
 - **THEN** the operation succeeds
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\AuthorizationRbacScenariosTest::testAMemberHoldingTheSchemaWriteRoleUpdatesASchemaInTheirOrganisation
 
 #### Scenario: Internal bypass is explicit, not global
 
