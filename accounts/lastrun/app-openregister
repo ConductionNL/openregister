@@ -1,1 +1,1 @@
-2026-12-20T02:05:04Z cx-2 app-openregister #16469 +244 scenarios anchored (4041->3797 open), fixed a parse-error red on the cov branch, head 246404c9
+2026-12-20T03:03:37Z rc-1 app-openregister: #16469 +44 scenarios anchored (3797->3753), head dc9009b1, main CI only phpmd red (goal 4)
