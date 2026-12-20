@@ -1937,3 +1937,4 @@
 - 2026-12-20T05:45:18Z cx-7 run-end 36m reason:other: both PRs of this run (dossiq#10085, hermiq#2494) are at 3 pushes, the per-PR push budget, and every other app-* lane is leased or ran within 15 min; a new app setup would not finish before the 50-minute mark lanes:app-planninq,app-dossiq,app-hermiq
 2026-12-20T05:40:09Z cx-3 start
 2026-12-20T05:44:24Z cx-3 end coordinator pool-merge held() fix, 5 decisions, .github#1147
+2026-12-20T05:47:21Z cx-4 start
