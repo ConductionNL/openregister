@@ -59,3 +59,5 @@
 2026-12-20T07:46:15Z rn-1 end app-learniq 3 units split on #3510
 - 2026-12-20T07:46:15Z rn-1 run-end 47m reason:context-full lanes:app-stackiq,app-learniq
 2026-12-20T08:32:40Z rn-1 start
+2026-12-20T09:08:07Z rn-1 end app-dossiq green:unchanged(#10034 waits on pool-merge fix) units:14 (dossiq#10090)
+- 2026-12-20T09:08:07Z rn-1 run-end 35m reason:other: one lane worked (app-dossiq goal 4), stopped on context size lanes:app-dossiq

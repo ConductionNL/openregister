@@ -1,1 +1,1 @@
-2026-12-20T08:11:12Z after launchpad#4535 merges and releases: measure the live page
+2026-12-20T08:45:01Z launchpad#4535 MERGED (08:44Z); waits on a release to measure the live page (goal 3: requests/failures before->after on cloud.conduction.nl/apps/launchpad)
