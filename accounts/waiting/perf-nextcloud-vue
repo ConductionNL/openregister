@@ -1,1 +1,1 @@
-2026-12-20T18:24:48Z waits on: fleet decision on @nextcloud/dialogs webpack aliases ([L]) and l10n contract ([L]); cc-8 rechecked, no decision since 14:33Z
+2026-12-20T18:25:20Z waits on the fleet decisions: @nextcloud/dialogs webpack aliases (eager-chunk item) and the l10n catalogue contract
