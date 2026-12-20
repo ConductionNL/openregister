@@ -30115,3 +30115,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T19:21:49Z conduction-boards-gap-1217 (pool cc-7) READY nextcloud-vue#3631 bc1ae7bb (board conduction/Shell eyebrow 'Dossiq · Dienstverlening' over the list title: CnPageHeader eyebrow prop + --cn-page-header-eyebrow-* tokens, CnIndexPage config.eyebrow, schema 2.220.0; jest CnIndexPage 1154 + schemas/css/openspec green, eslint clean. Follow-ups after release: dossiq cases page config.eyebrow, thematiq conduction-new eyebrow tokens)
 - 2026-12-20T19:23:26Z cov-unit-n2 HALTED (no leases, nothing unpushed)
 - 2026-12-20T19:26:33Z integriq-d1 HALTED
+- 2026-12-20T19:27Z or-unit-U08 size-other HALTED: no WORKER= in routine prompt (HALT 13 Dec 2026); no unpushed work, no leases held
