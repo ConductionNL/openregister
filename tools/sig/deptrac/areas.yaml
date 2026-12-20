@@ -5686,6 +5686,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Operations/MaintenanceModeServiceInterface[.]php$'
         - type: directory
+          value: 'lib/Service/Operations/ManualJobStart[.]php$'
+        - type: directory
           value: 'lib/Service/Operations/MovedJobState[.]php$'
         - type: directory
           value: 'lib/Service/Operations/OperationsJobControlInterface[.]php$'
