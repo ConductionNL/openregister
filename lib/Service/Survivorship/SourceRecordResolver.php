@@ -44,7 +44,6 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
-use OCA\OpenRegister\Service\WriteCause;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -116,29 +115,12 @@ class SourceRecordResolver implements SourceRecordResolverInterface {
 	public function resolveSources(MasterRecord $master, array $config): array {
 		$reverseFk = $this->reverseFkConfig(config: $config);
 		if ($reverseFk === null) {
-			return $this->embeddedSources(data: $master->data, config: $config);
+			return (new EmbeddedSourceRecords(objectService: $this->objectService))->of(data: $master->data, config: $config);
 		}
 
 		$reverseFk = $this->withSourceRegister(reverseFk: $reverseFk, masterRegister: $master->register);
 		return $this->resolveReverseFk(query: $this->reverseFkQuery(reverseFk: $reverseFk, masterUuid: $master->uuid));
 	}//end resolveSources()
-
-	/**
-	 * Embedded mode (default): the records the master payload's sourceLinkField names; none when the config names no field.
-	 *
-	 * @param array<string, mixed> $data   Master object payload.
-	 * @param array<string, mixed> $config Survivorship/merge config.
-	 *
-	 * @return array<int, array<string, mixed>> Resolved source-record payloads.
-	 */
-	private function embeddedSources(array $data, array $config): array {
-		$sourceLinkField = (string)($config['sourceLinkField'] ?? '');
-		if ($sourceLinkField === '') {
-			return [];
-		}
-
-		return $this->resolveEmbedded(data: $data, sourceLinkField: $sourceLinkField);
-	}//end embeddedSources()
 
 	/**
 	 * The reverse-FK config with the master's register as the source register when the annotation omits one
@@ -488,81 +470,4 @@ class SourceRecordResolver implements SourceRecordResolverInterface {
 
 		return $records;
 	}//end pointingAtMaster()
-
-	/**
-	 * Embedded resolution: the field holds an array of already-embedded source
-	 * records and/or uuid strings referencing objects elsewhere in the
-	 * register (resolved via ObjectService::find, RBAC + tenant scoped).
-	 * Unresolvable entries are skipped.
-	 *
-	 * @param array<string, mixed> $data Master object payload.
-	 * @param string $sourceLinkField Field holding the linked source records.
-	 *
-	 * @return array<int, array<string, mixed>> Resolved source-record payloads.
-	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#2.1
-	 */
-	private function resolveEmbedded(array $data, string $sourceLinkField): array {
-		$raw = ($data[$sourceLinkField] ?? null);
-		if (is_array($raw) === false) {
-			return [];
-		}
-
-		$records = [];
-		foreach ($raw as $entry) {
-			$record = $this->embeddedRecord(entry: $entry);
-			if ($record !== null) {
-				$records[] = $record;
-			}
-		}
-
-		return $records;
-	}//end resolveEmbedded()
-
-	/**
-	 * One embedded entry as a source record: an inline record as-is, a uuid
-	 * string resolved, anything else skipped.
-	 *
-	 * @param mixed $entry One entry of the source link field (untrusted).
-	 *
-	 * @return array<string, mixed>|null The record, or null when skipped or unresolvable.
-	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#2.1
-	 */
-	private function embeddedRecord(mixed $entry): ?array {
-		if (is_array($entry) === true) {
-			return $entry;
-		}
-
-		if (is_string($entry) === true && $entry !== '') {
-			return $this->resolveReference(uuid: $entry);
-		}
-
-		return null;
-	}//end embeddedRecord()
-
-	/**
-	 * Resolve a single uuid reference to its payload, RBAC + tenant scoped.
-	 *
-	 * @param string $uuid Referenced object's uuid/id.
-	 *
-	 * @return array<string, mixed>|null Resolved payload, or null on lookup failure.
-	 *
-	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#2.1
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
-	 */
-	private function resolveReference(string $uuid): ?array {
-		try {
-			$entity = WriteCause::asLookup(fn () => $this->objectService->find(id: $uuid, _rbac: true, _multitenancy: true));
-		} catch (Throwable) {
-			return null;
-		}
-
-		if ($entity === null) {
-			return null;
-		}
-
-		return ($entity->getObject() ?? []);
-	}//end resolveReference()
 }//end class
