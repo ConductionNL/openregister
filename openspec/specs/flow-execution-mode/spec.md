@@ -25,6 +25,7 @@ carries it without a second mechanism.
 
 - **WHEN** a flow declares an `executionMode` that is neither `async` nor `sync`
 - **THEN** the run is queued rather than refused
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\FlowTriggerExecutionModeTest::testAnInvalidModeFallsBackToQueueing
 
 ### Requirement: An async flow queues
 

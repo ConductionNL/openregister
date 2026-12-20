@@ -2091,6 +2091,7 @@ be written SHALL NOT run, and the failure SHALL be reported.
 - **GIVEN** a copy location that cannot be written to
 - **WHEN** a destruction is attempted
 - **THEN** it does not run and the failure names the location
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:BackgroundJob\DestructionListRunBehaviourTest::testNoCopyNoDestruction
 
 ### Requirement: The instance serialises and loads, without secrets (REQ-IPC-005)
 

@@ -198,6 +198,13 @@ class SchemaDraftTest extends TestCase {
 		$this->assertSame(['name', 'email'], $response->getData()->jsonSerialize()['draft']['required']);
 	}//end testADraftDoesNotRefuseLiveRecords()
 
+	/**
+	 * Publishing the draft bumps the version, writes one changelog entry and the new rule refuses a record.
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md#scenario-publishing-applies-the-draft
+	 *
+	 * @return void
+	 */
 	public function testPublishingAppliesTheDraftOnceWithOneChangelogEntry(): void {
 		$this->params = array_merge($this->edit(), ['draft' => 'true']);
 		$this->controller->update(id: 7);

@@ -587,6 +587,8 @@ class GuardedDescriptorMergeTest extends TestCase {
 	 * authorization 1.1.0 ships: the instance's empty block (`getAuthorization() ?? []`)
 	 * is no local change against a baseline that has none.
 	 *
+	 * @spec openspec/specs/schema-import/spec.md#scenario-an-empty-block-is-no-local-change
+	 *
 	 * @return void
 	 */
 	public function testAnEmptyLiveAuthorizationTakesTheShippedBlockOnUpgrade(): void {

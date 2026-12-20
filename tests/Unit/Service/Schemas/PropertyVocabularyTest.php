@@ -319,6 +319,8 @@ class PropertyVocabularyTest extends TestCase {
 	 * `x-` key this layer does not define must not be refused, or a shipped
 	 * schema carrying somebody else's annotation stops saving.
 	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md#scenario-a-key-an-app-owns-stays-out-of-the-vocabulary-until-it-is-defined
+	 *
 	 * @return void
 	 */
 	public function testAnUndefinedVendorKeyStillSaves(): void {
@@ -659,6 +661,8 @@ class PropertyVocabularyTest extends TestCase {
 	 * dossiq shipped that refused its whole aanvullingsverzoek schema.
 	 *
 	 * @spec openspec/specs/runtime-schema-api/spec.md
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md#scenario-inputcontrol-publishes-the-controls-the-save-path-accepts
 	 *
 	 * @return void
 	 */

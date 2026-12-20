@@ -272,6 +272,7 @@ A schema SHALL accept a draft of its definition that does not affect validation 
 - **GIVEN** the same draft
 - **WHEN** the administrator publishes it
 - **THEN** a record without `email` is refused, the schema version is bumped and the changelog has one entry for the change
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\SchemaDraftTest::testPublishingAppliesTheDraftOnceWithOneChangelogEntry
 
 ### Requirement: A schema keeps its declared uniqueness constraints on save
 
@@ -283,6 +284,7 @@ A schema SHALL keep `configuration.uniqueConstraints` through every create, upda
 - **WHEN** the schema is read back
 - **THEN** its configuration carries that constraint unchanged
 - **AND** the uniqueness check reads `een-bezwaar` as a refuse constraint
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\SchemaUniqueConstraintsConfigTest::testListedConstraintsAreKept and phpunit:Db\SchemaUniqueConstraintsConfigTest::testTheEvaluatorSeesTheSavedConstraints
 
 #### Scenario: a record that shares its key can still be deleted
 
@@ -306,12 +308,14 @@ under) and `placeholder` (the empty input's example text).
 - **GIVEN** an app whose form declaration maps `hideOnCreate` to its own field
 - **WHEN** a schema carrying that declaration is imported
 - **THEN** the schema is saved and the declaration reports no errors
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\SchemaMapper\PropertyDeclarationRefusalsTest::testADeclarationThatMapsHideOnCreateIsAccepted
 
 #### Scenario: a declaration that maps the layout roles is accepted
 
 - **GIVEN** an app whose form declaration maps `sort`, `group` and `placeholder` to its own fields
 - **WHEN** a schema carrying that declaration is imported
 - **THEN** the schema is saved, the declaration reports no errors and none of the three is a forwarded key
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\SchemaMapper\PropertyDeclarationRefusalsTest::testADeclarationThatMapsTheLayoutRolesIsAccepted
 
 #### Scenario: a form role forwards no key
 
@@ -340,6 +344,7 @@ check its shipped schemas before an import refuses them. Today that is
 - **GIVEN** the published property vocabulary
 - **WHEN** the `inputControl` modifier row is read
 - **THEN** it carries `allowedValues`, every listed value saves, and `textarea` is not listed and is refused
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Schemas\PropertyVocabularyTest::testAClosedListModifierPublishesTheListTheSavePathEnforces
 
 ### Requirement: A property declares its meaning and its help text (REQ-CLH-003)
 
@@ -489,6 +494,7 @@ app's list and the vocabulary can be counted.
 - **WHEN** a schema carrying it is saved
 - **THEN** the save succeeds and the annotation is not published as a
   vocabulary key
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Schemas\PropertyVocabularyTest::testAnUndefinedVendorKeyStillSaves
 
 ### Requirement: A repeating group is a declared property kind (REQ-RGC-001)
 

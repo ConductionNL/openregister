@@ -202,6 +202,7 @@ An empty firing SHALL take no lock and SHALL NOT suspend the run.
 - **WHEN** it re-enters
 - **THEN** it MUST fail with a message naming the holding run, and MUST NOT take or break the lock
 - @e2e tests/e2e/api-direct/flow-object-locking.spec.ts — a second run bounces off the lock: it parks, then fails naming the holding run
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Flow\Nodes\LockObjectNodeTest::testAnExhaustedBudgetFailsAndNamesTheHolder
 
 #### Scenario: An empty firing does not suspend
 - **GIVEN** a lock step reached with no items

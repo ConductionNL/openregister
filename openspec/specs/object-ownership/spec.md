@@ -116,6 +116,7 @@ owner SHALL be notified, naming who took the record.
 - **WHEN** the owner claims their own record
 - **THEN** the response reports no change
 - **AND** no audit entry and no notification are produced
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Rbac\ObjectOwnershipServiceTest::testTakingARecordYouAlreadyOwnWritesNothing
 
 ### Requirement: An owner is reassigned across many records in one action, and each is logged (REQ-OWN-005)
 

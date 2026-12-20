@@ -133,6 +133,7 @@ When `ExportService` throws `ExportTooLargeException` (or any other exception) d
 - **THEN** `ExportTooLargeException` is caught, `lastStatus` is set to `failed` with a `lastError` mentioning the row count and limit
 - **AND** the owner receives a failure notification
 - **AND** the job does not immediately re-attempt the same report in the same pass
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ScheduledReportServiceRunOneTest::testExportTooLargeMarksFailedAndNotifiesWithoutThrowing
 
 #### Scenario: One report's failure does not block the others
 - **GIVEN** two enabled, due scheduled reports, A and B, where executing A raises an unexpected exception

@@ -571,6 +571,7 @@ IP or user lockouts: the app keeps no login lockout of its own, so there is noth
 - **GIVEN** an admin posts `{type: "facet"}` to the cache-clear endpoint
 - **WHEN** `CacheSettingsController::clearCache` runs
 - **THEN** it MUST delegate to `SettingsService::clearCache('facet')` and return the result
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Controller\Settings\CacheSettingsControllerTest::testClearCacheWithSpecificType
 
 #### Scenario: Warmup interval validation
 @e2e exclude an HTTP contract (422 on a warmup interval of 120; the warmup dropdown offers only 0 and 900 seconds or more) with no screen of its own; asserted by Newman

@@ -138,11 +138,13 @@ Schema. Existing JSON Schema and OpenAPI uploads MUST behave unchanged.
 - GIVEN an uploaded document that detection would classify as `json-schema`
 - WHEN it is uploaded with `dialect: "schema.org"`
 - THEN it is processed by the Schema.org import path (and fails its validation if it is not Schema.org input)
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\SchemaImport\SchemaImportServiceTest::testResolveUploadDialectExplicitWins
 
 #### Scenario: Undetectable input rejected
 - GIVEN an uploaded JSON document matching no known dialect
 - WHEN it is uploaded without an explicit dialect
 - THEN the upload fails with HTTP 422 and a structured error listing the supported dialects
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\SchemaImport\SchemaImportServiceTest::testResolveUploadDialectUndetectableThrows422
 
 #### Scenario: Existing uploads unaffected
 - GIVEN a plain JSON Schema document
@@ -184,6 +186,7 @@ Provenance MUST be visible via the schemas API.
 - GIVEN an imported schema to which a local property `internalNote` was added
 - WHEN update-from-source is confirmed
 - THEN `internalNote` is preserved unchanged
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\SchemaImport\ThreeWayMergeTest::testLocalAdditionKept
 
 #### Scenario: Locally modified property conflicts are reported
 - GIVEN an imported property whose constraints were locally tightened
@@ -191,6 +194,7 @@ Provenance MUST be visible via the schemas API.
 - WHEN update-from-source is requested
 - THEN the property is flagged as a conflict requiring explicit per-property confirmation
 - AND it is not overwritten without that confirmation
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\SchemaImport\ThreeWayMergeTest::testConflictReportedWhenBothChanged and phpunit:Service\SchemaImport\ThreeWayMergeTest::testConflictAppliedWhenResolved
 
 ### Requirement: A shipped property missing from the instance is restored on upgrade
 
@@ -413,6 +417,7 @@ are and reporting them, rather than applying them or failing the upgrade.
 - **GIVEN** a shipped schema imported without an authorization block, which the instance now reads back as an empty one
 - **WHEN** a new app version ships an authorization block for it
 - **THEN** the shipped block is applied, and no conflict is reported
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\ShippedBaseline\GuardedDescriptorMergeTest::testAnEmptyLiveAuthorizationTakesTheShippedBlockOnUpgrade
 
 #### Scenario: the extra field survives the release
 

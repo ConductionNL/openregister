@@ -105,13 +105,16 @@ class FlowTriggerExecutionModeTest extends TestCase {
 	/**
 	 * A mode that is neither value falls back to queueing rather than refusing.
 	 *
+	 * @spec openspec/specs/flow-execution-mode/spec.md#scenario-an-invalid-execution-mode-falls-back-to-async
+	 *
 	 * @return void
 	 */
 	public function testAnInvalidModeFallsBackToQueueing(): void {
 		$this->resolvers->method('resolveFlow')->willReturn(['id' => 'flow-1', 'executionMode' => 'immediately']);
 		$this->runs->expects($this->never())->method('executePass');
+		$this->runs->expects($this->once())->method('queueRun')->willReturn(new FlowRun());
 
-		$this->service->fire('object.created', ['uuid' => 'u-1']);
+		$this->assertSame(1, $this->service->fire('object.created', ['uuid' => 'u-1']));
 
 	}//end testAnInvalidModeFallsBackToQueueing()
 
