@@ -407,3 +407,9 @@
 ## 2026-12-20T22:33:01Z cb-1 (sonnet, app-decidiq)
 - Goal 1: main green at f557dff (CI success). Open PRs to main (#3069, #3068, #3026, #2764, #2761, #2759) are all mergeable, none CONFLICTING; #3069 has no failing checks, only waits on merge. Nothing to unblock.
 - Goals 2-4 not started this run (no stack built); the notes above (rn-2, dd-2) still list the next steps.
+
+## 2026-12-20T23:29:15Z dd-1 (opus) cov-decidiq-a-m
+- decidiq#3129 (feature/cov-decidiq-am-dd1-1220 -> feature/test-coverage, NON-DRAFT): new PHPUnit against the shipped merged register (MergedRegisterSchema): DecisionMethodsRegisterTest (decision-methods x3: five coarse methods, secret ballot on VotingRound, signature without board-*), InterestsAndIntegrityFragmentTest (register fragment is additive; mutation-checked), RepresentationSeatRegisterTest (configurable-types: representation seat is a position). Gate-19 919 -> 914. Full tests/Unit 6926 OK.
+- Drift found (needs a spec decision, not tests): approval-routes REQ-AR-001/002/003/004/005/006 scenarios describe the retired stage engine (ApprovalRouteService::instantiate/record no longer exist; register.d/150 retired it; the engine runs on flows). meeting-quorum: percentage:N / fixed:N rule strings, the 409 body (S1), operations-domain not enforced (S3), API quorum object (003), chair override (005) are not implemented in the spec's form.
+- Left in a-m is now almost all browser scenarios (leaf-integrations, embargo-geheimhouding, governance-bodies, interests-and-integrity UI) plus the drift above. Next run: build the stack (dd-2 recipe above) and write Playwright batches, or file a QUESTION batch for the drift.
+- Gate check locally: python3 <hydra-gates>/scripts/lib/check_e2e_coverage.py <repo> (a copy sits in any openregister vendor/conduction/hydra-gates).
