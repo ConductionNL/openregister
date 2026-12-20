@@ -26029,3 +26029,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T10:25:57Z integriq-d1 HALTED
 - 2026-12-20T10:27Z or-unit-U08 HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
 - 2026-12-20T10:28:43Z thematiq-new-menu-1220 (pool dd-7) READY dossiq#10093 (audit row added at b1666fc9: lib/Listener/AppMenuCreateActionListener.php:110 verdict neither, INavigationManager::add is a menu entry; TermCalendarScanner run locally: 87 arithmetic sites, none without a row). thematiq#3646 left to the laptop core-apps check.
+- 2026-12-20T10:30Z or-unit-U13 HALTED: no WORKER= in routine prompt, nothing unpushed, no leases held [skip ci]
