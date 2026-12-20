@@ -421,3 +421,4 @@
 2026-12-20T11:27:42Z dd-3 start
 2026-12-20T11:27:30Z dd-6 end env-portal-match-1220 portaliq#4771+#4772 merged, #4773 READY (sign-in panel eyebrow/text); signed-in boards still open
 - 2026-12-20T11:27:30Z dd-6 run-end 39m reason:other: env-portal-match-1220 advanced with 3 PRs (2 merged, 1 ready); remaining lane work needs a signed-in stack with pipelinq/stackiq + seed, not reachable in the ~6 min left lanes:env-portal-match-1220
+2026-12-20T11:29:11Z dd-7 end case-publish-to-github-1220 integriq#4934 READY (mock host+Newman, 3 publish bugs fixed), dossiq#10101 READY (Playwright)
