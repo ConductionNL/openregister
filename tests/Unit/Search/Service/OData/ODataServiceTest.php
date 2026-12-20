@@ -31,6 +31,8 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ReadPurposeGuardInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Search\Service\OData\ODataReadRules;
 use OCA\OpenRegister\Search\Service\OData\ODataRefusal;
+use OCA\OpenRegister\Search\Service\OData\ODataEntityReads;
+use OCA\OpenRegister\Search\Service\OData\ODataPageSearch;
 use OCA\OpenRegister\Search\Service\OData\ODataService;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
@@ -120,12 +122,14 @@ final class ODataServiceTest extends TestCase {
 		return new ODataService(
 			registers: $this->registers,
 			schemas: $this->schemas,
-			objects: $this->objects,
-			rules: new ODataReadRules(
-				permissions: new \OCA\OpenRegister\Service\Rbac\SchemaPermissionCheck($this->permissions),
-				propertyRbac: new \OCA\OpenRegister\Service\Rbac\PropertyReadRules($this->propertyRbac),
-				masks: new \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks(),
-				purposeGuard: $guard === null ? null : new \OCA\OpenRegister\Service\Rbac\ReadPurposeCheck($guard)
+			pages: new ODataPageSearch(objects: $this->objects),
+			reads: new ODataEntityReads(
+				rules: new ODataReadRules(
+					permissions: new \OCA\OpenRegister\Service\Rbac\SchemaPermissionCheck($this->permissions),
+					propertyRbac: new \OCA\OpenRegister\Service\Rbac\PropertyReadRules($this->propertyRbac),
+					masks: new \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks(),
+					purposeGuard: $guard === null ? null : new \OCA\OpenRegister\Service\Rbac\ReadPurposeCheck($guard)
+				)
 			)
 		);
 	}
