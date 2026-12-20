@@ -1886,12 +1886,14 @@ For an archive, `MalwareScanGate` SHALL enumerate members with `ArchiveMemberEnu
 - **GIVEN** a zip holding a clean PDF and, one level down, a nested zip holding the EICAR file
 - **WHEN** it is uploaded to an object
 - **THEN** the upload is refused naming the nested member's path
+- @e2e exclude the refusal is the upload API's answer, and a browser suite cannot carry a live test signature; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\File\MalwareScanArchiveTest::testANestedInfectedMemberIsNamed and phpunit:OCA\OpenRegister\Tests\Unit\Service\File\MalwareScanArchiveTest::testAnEngineThatFlagsTheArchiveItselfStillNamesTheNestedMember
 
 #### Scenario: an encrypted member cannot pass unscanned
 
 - **GIVEN** a zip with one password-protected member
 - **WHEN** it is uploaded
 - **THEN** the upload is refused naming the encrypted member
+- @e2e exclude the refusal is the upload API's answer; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\File\MalwareScanArchiveTest::testAnEncryptedMemberRefusesTheArchive
 
 ### Requirement: A file can be created from a URL the product fetches itself (REQ-FCU-001)
 
