@@ -1364,6 +1364,7 @@ class SchemasControllerTest extends TestCase {
 		$result = $this->controller->download(1);
 
 		$this->assertSame(200, $result->getStatus());
+		$this->assertSame($schema, $result->getData(), 'the body is the schema document itself');
 	}//end testDownloadReturnsSchema()
 
 	public function testDownloadReturns404WhenNotFound(): void {

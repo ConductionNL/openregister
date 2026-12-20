@@ -203,4 +203,5 @@ registered in `appinfo/routes.php`.
 #### Scenario: Unauthorised caller is rejected
 - **WHEN** a caller who cannot write the target object posts to the override endpoint
 - **THEN** the response MUST be a forbidden/not-found error and no override MUST be written
+- @e2e exclude an HTTP route with no screen of its own; asserted by phpunit:Controller\SurvivorshipControllerA24GoldenTest::testOverrideRefusedWriteIs403AndOtherFailures404 (a write the caller may not make answers 403 and nothing is stored) and Controller\SurvivorshipControllerA24GoldenTest::testOverrideUnreadableIsNotWritten (an unreadable object answers 404 or 403 and saveObject is never called)
 

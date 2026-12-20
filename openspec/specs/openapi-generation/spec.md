@@ -497,6 +497,7 @@ mapper/service.
 - **WHEN** `GET /api/schemas/{id}/download` is called
 - **THEN** the response MUST return HTTP 200 with the schema's JSON document
 - **AND** an unknown id MUST return HTTP 404 with `{error: "Schema not found"}`
+- @e2e exclude an HTTP route with no screen of its own; asserted by phpunit:Controller\SchemasControllerTest::testDownloadReturnsSchema (200 with the schema as the body) and Controller\SchemasControllerTest::testDownloadReturns404WhenNotFound (404 with error "Schema not found")
 
 #### Scenario: Explore discovers undeclared properties
 - **GIVEN** a schema whose objects carry properties not present in the schema definition
