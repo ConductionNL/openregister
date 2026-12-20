@@ -1,1 +1,1 @@
-2026-12-20T01:10:43Z cx-6 nextcloud-vue#3619 +218b1b8a (store fetchObject and data-card related read share one request by UUID; dossiq/44/<id> expected 2->1, not measured live); item 180 found built in code, needs live profile; next: live measure + wave chain
+2026-12-20T02:01:48Z rc-1 measured 35->33 requests per case open, 1 open question, no code change

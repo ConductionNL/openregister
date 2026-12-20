@@ -1822,3 +1822,9 @@
 2026-12-20T01:52:57Z cx-6 start
 2026-12-20T01:53:51Z cx-5 start
 2026-12-20T02:16:19Z cx-5 end hub-eboekhouden-connector-1219 shillinq#4059 coverage guard fixed e87a5ad7
+2026-12-20T02:05:04Z cx-2 end app-openregister green:no(main phpmd structural, CI pending) scenarios:4041->3797 open (244) perf:0 sig:0
+- 2026-12-20T02:05:04Z cx-2 run-end 32m reason:other: push budget for #16469 used (4 pushes), goal-2 batch done and recorded lanes:app-openregister
+2026-12-20T02:09:04Z cx-3 end conduction-boards-gap-1217 thematiq#3634 READY df29a70c (portal eyebrow face)
+2026-12-20T02:10:22Z cx-7 start
+2026-12-20T02:15:00Z cx-8 start
+2026-12-20T02:15:50Z cx-8 end perf-portaliq items 0/1 PR 4757 (waiting on merge)
