@@ -115,6 +115,7 @@ objects.
 - **GIVEN** `onCreate: "block"` and a strongly matching stored object
 - **WHEN** a user outside the override groups creates the candidate
 - **THEN** the response is 409 listing the match and nothing is saved
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\Service\Quality\DedupCreatePolicyTest::testBlockRefusesAndNamesTheMatch
 
 #### Scenario: an override is on record
 

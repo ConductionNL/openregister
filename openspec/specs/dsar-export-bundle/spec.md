@@ -55,5 +55,6 @@ RBAC-scoped case object and MUST NOT expose data outside the caller's authorisat
 #### Scenario: Dossier reflects evidence, redactions, and history
 - **WHEN** a regulator dossier is assembled for a case
 - **THEN** it MUST include the case's collected evidence, its redaction records with grounds, and its audit-trail history
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Gdpr\Export\ExportBundleServiceTest::testDossierReflectsEvidenceRedactionsHistory
 
 @e2e A steward generates a signed bundle for a case, downloads it once via the one-time token (a replay is refused), and assembles a regulator dossier that reflects the case's evidence and redactions.

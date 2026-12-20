@@ -25,6 +25,7 @@ and a group that already triggered does not re-trigger for the same membership.
 - **WHEN** the number of cases with the same type and scope received inside the rolling window reaches the configured threshold
 - **THEN** every unflagged case in the group gets `dpiaRequired = true` through an audited write
 - **AND** the audit entry names the detection rule, group key, window, and count
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\BackgroundJob\DsarDpiaDetectionJobTest::testThresholdCrossingFlagsUnflaggedCasesWithAudit
 
 #### Scenario: Re-runs are idempotent
 
@@ -58,6 +59,7 @@ group by type + scope — pipelinq `DpiaDetectionService` parity).
 
 - **WHEN** no `dsarPolicyPack` resolves
 - **THEN** the detection run exits without flagging, auditing, or notifying
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\BackgroundJob\DsarDpiaDetectionJobTest::testNoPackOrNoBlockIsFailSafe
 
 ### Requirement: DPIA flagging notifies the privacy officer
 The DSAR register SHALL declare an `x-openregister-notifications` rule dispatching to the policy

@@ -41,5 +41,6 @@ honours.
 - **WHEN** the sweep encounters a case past its `retainUntil` that is under an active legal hold
 - **THEN** the case MUST be left intact (not deleted, not scrubbed)
 - **AND** the skip MUST NOT advance any destruction on that case until the hold is released
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Gdpr\Retention\RetentionSweepServiceTest::testExpiredButHeldCaseSkipped
 
 @e2e An operator runs the retention sweep in dry-run and sees which expired cases would be purged; a case under legal hold is reported as skipped, and enabling the sweep hard-deletes only the non-held expired dossiers.

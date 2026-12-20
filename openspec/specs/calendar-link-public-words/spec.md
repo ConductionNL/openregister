@@ -29,12 +29,14 @@ location that is not text.
 - GIVEN an appointment with `public: {summary: "Identiteitscontrole", location: "Stadskantoor, balie 3"}`
 - WHEN the set is installed
 - THEN its link carries public summary "Identiteitscontrole" and public location "Stadskantoor, balie 3"
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\ExampleSet\ExampleSetAppointmentsTest::testAPublicAppointmentCarriesItsPublicWords
 
 #### Scenario: an appointment without public
 
 - GIVEN an appointment without `public`
 - WHEN the set is installed
 - THEN its link carries no public words
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\ExampleSet\ExampleSetAppointmentsTest::testAPublicAppointmentCarriesItsPublicWords
 
 ### Requirement: An object's public events can be read without a user
 
