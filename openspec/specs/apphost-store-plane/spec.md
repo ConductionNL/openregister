@@ -714,6 +714,7 @@ registry URL. It is configured by its topics.
 - **THEN** each topic is searched
 - **AND** the results are merged into one card list, de-duplicated by
   `owner/repo`
+- @e2e exclude covered by tests/Unit/AppHost/Store/Source/GitHubStoreSourceTopicsGoldenTest.php::testCardsOfEveryTopicAreMergedOncePerRepository (phpunit)
 
 #### Scenario: A GitHub source with no topics is malformed
 
@@ -763,6 +764,7 @@ everybody on the instance.
 - **WHEN** the same query is searched twice inside the cache lifetime
 - **THEN** exactly one upstream request is made
 - **AND** both answers carry the same cards
+- @e2e exclude covered by tests/Unit/AppHost/Store/Source/GitHubStoreSourceTest.php::testTheSameQuerySearchedTwiceMakesOneRequestAndAnswersTheSameCards (phpunit)
 
 ### Requirement: A store MUST declare who may install, defaulting to admin
 
