@@ -246,3 +246,9 @@
 - TRAP: a git worktree with vendor SYMLINKED to another checkout autoloads that checkout's lib/ (composer baseDir follows the symlink): tests silently run the wrong code. Copy vendor (cp -a) or install per worktree.
 - TRAP: phpunit.xml has failOnWarning=true; a SynchronizationLogService createMock leaves the run tally without 'created' -> warning; use the real SynchronizationLogService over an ObjectServiceMockBuilder (see NextcloudSourceMappedRunTest).
 - NEXT goal 2: browser scenarios jobs/rules/mappings 'list page mounts' + 'Add ... opens the creation modal' (6) need Playwright with a stack; most remaining non-browser ones are drift (see #4918 body) or OR leaves. Goal 4: list units with the ScanUnitReader recipe; avoid adding methods to SynchronizationService (huge class).
+
+## 2026-12-20T08:57:54Z rn-3 (sonnet) app-integriq run (08:46Z-)
+- Goal 1: main 49441be4 CI success; PRs #4923 #4921 #4918 #4917 clean (4933 blocked = review). No fix needed.
+- Goal 4 on #4923 (feature/refactor-integriq-php-unit-size-20261219, head after push): 10 more units split into helpers (retry settings, Edurep probe params, IdP row identity, letter URL spacing, dormant-adapter log, OGC equality term, ECB xml parse, ReferenceList, OTel export, DSO not-stored body, ambiguous endpoint problem, IdP error params). Touched tests green (Controller 1648, Adapters, BackgroundJob, Auth), phpcs/phpmd clean. Gate-122 ratchet not run.
+- Recipe still works: ScanUnitReader list nloc 16-17 ccn<=3 under lib/ (273 left in that band); pull data/messages into a private helper; moving a @SuppressWarnings(PHPMD.StaticAccess) tag with the static call.
+- Goals 2 and 3 untouched.
