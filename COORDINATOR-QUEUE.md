@@ -30199,3 +30199,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T21:25:36Z stream-dedup-1220 (pool cb-7) WITHDRAWN portaliq#4790 superseded by 23af75bf (every scenario it tags is already tagged on feature/test-coverage)
 - 2026-12-20T21:25:36Z stream-dedup-1220 (pool cb-7) WITHDRAWN portaliq#4794 superseded by 23af75bf (its 30 lines re-tag 29 site-portal-parity/registered-details scenarios feature/test-coverage already tags)
 - 2026-12-20T21:25:36Z stream-dedup-1220 (pool cb-7) WITHDRAWN portaliq#4796 superseded by 23af75bf (same scenarios already tagged; its one extra line duplicates PortalRecordChangeListenerTest::testAppFromTheRuleKey)
+- 2026-12-20T21:27:30Z or-unit-U08 size-other HALTED: no WORKER= in routine prompt (HALT 13 Dec 2026); no unpushed work, no leases held [skip ci]
