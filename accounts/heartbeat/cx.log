@@ -19,3 +19,4 @@
 2026-12-20T14:13:08Z cx-3 end app-learniq green:yes scenarios:unchanged perf:0 sig:26 units (learniq#3510 head 4728c14: 26 more long units split/shortened, gate-122 0 findings over 47 units, full unit 9126 green)
 - 2026-12-20T14:13:08Z cx-3 run-end 33m reason:other: app-learniq goal 4 batch pushed; remaining time too short for another verified batch (full unit suite takes 5 min) lanes:app-learniq
 - 2026-12-20T14:16:46Z cx-6 run-end 23m reason:other: context heavy after ~110 tool calls on one lane; #16469 pushed (66 scenarios), notes and next candidates in accounts/app-state/openregister.md for the next owner lanes:app-openregister
+2026-12-20T14:20:04Z cx-5 end or-phpmd-static StaticAccess: 40->0 on touched files (#16494)
