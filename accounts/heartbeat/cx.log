@@ -2069,6 +2069,8 @@
 - 2026-12-20T10:03:37Z cx-1 run-end 37m reason:other: learniq batch pushed and verified at 37m; a next app lane needs a fresh composer setup (~12 min here), more than the remaining run, and the context is large lanes:perf-larpinq,app-learniq
 2026-12-20T10:06:46Z cx-4 end env-portal-match-1220 A done in #4766 (merged) + #4767 (ready); B/C/D open
 2026-12-20T10:10:30Z cx-7 start
+2026-12-20T10:52:07Z cx-7 end app-dossiq green:yes scenarios:unchanged perf:0 sig:21 units (dossiq#10096)
+- 2026-12-20T10:52:07Z cx-7 run-end 41m reason:other: lane batch done at ~41m, near the 45m mark lanes:app-dossiq
 2026-12-20T10:11:30Z cx-5 end app-decidiq green:yes scenarios:uncovered 1328->1202 (126 excluded with PHPUnit proof, 2 tests added/tightened) perf:0 sig:0 PR decidiq#3121
 - 2026-12-20T10:11:30Z cx-5 run-end 20m reason:context-full lanes:app-decidiq (lost launchpad-conduction-dashboards-split-1220 lease race to cx-2; perf-shillinq still waits on #4061/#4062 merge)
 2026-12-20T10:12:30Z cx-4 end env-portal-match-1220 C default empty state on branch feature/fix-portal-empty-states (PR next run); A in #4766 merged + #4767 ready
