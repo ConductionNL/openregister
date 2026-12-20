@@ -1,0 +1,1 @@
+2026-12-20T08:03:48Z dd-4 jira-migration#5 DRAFT: approve-historical step + 7 tests (386 pass); NEXT: local sandbox run (worklogs load, then approve-historical --apply) with read-back counts in reports/humaniq-hours-load.md, then mark READY
