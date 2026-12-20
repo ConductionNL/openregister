@@ -1,1 +1,1 @@
-2026-12-20T13:14:59Z dd-3 #16490 non-draft: StaticAccess -31, BooleanArgumentFlag -4 (MagicTableCache, AfterCommitQueue, IdentityRewriteScope via instances; named constructors; flag defaults dropped)
+2026-12-20T13:53:49Z cx-8 #16494 non-draft: FlowExpression instance service, StaticAccess 2->0 on touched files, 25 FlowExpression-only @SuppressWarnings(StaticAccess) removed

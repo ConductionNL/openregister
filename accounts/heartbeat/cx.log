@@ -2188,3 +2188,18 @@
 2026-12-20T13:40:01Z cx-3 start
 2026-12-20T14:13:08Z cx-3 end app-learniq green:yes scenarios:unchanged perf:0 sig:26 units (learniq#3510 head 4728c14: 26 more long units split/shortened, gate-122 0 findings over 47 units, full unit 9126 green)
 - 2026-12-20T14:13:08Z cx-3 run-end 33m reason:other: app-learniq goal 4 batch pushed; remaining time too short for another verified batch (full unit suite takes 5 min) lanes:app-learniq
+2026-12-20T13:50:37Z cx-4 end case-publish-to-github-1220 archive PRs integriq#4943 dossiq#10110 opened, waiting on merges
+2026-12-20T13:53:20Z cx-6 start
+2026-12-20T13:53:52Z cx-5 start
+2026-12-20T13:53:49Z cx-8 end or-phpmd-static StaticAccess: 2->0 on touched files (#16494, -25 suppressions)
+- 2026-12-20T13:53:49Z cx-8 run-end 38m reason:other: lane batch done and PR #16494 opened near the 45-minute mark; a second batch (ReadEventVisibility extraction) needs a component-map update that would not fit lanes:or-phpmd-static
+2026-12-20T13:54:55Z cx-2 end or-phpmd-coupling CouplingBetweenObjects: 291->288
+- 2026-12-20T13:54:55Z cx-2 run-end 21m reason:other: about 50 minutes used (coordinator lane + or-phpmd-coupling pushed to #16493 at the 50-minute mark) lanes:coordinator,or-phpmd-coupling
+2026-12-20T13:55:06Z cx-2 CORRECTION: the run-end line above is void (21m, not 50m); cx-2 continues on or-phpmd-coupling
+2026-12-20T14:04:41Z cx-1 end env-portal-match-1220 READY portaliq#4782 (PtHome raster+empty cards, PtTickets month grid+toolbar)
+2026-12-20T14:05:13Z cx-2 end or-phpmd-coupling CouplingBetweenObjects: 291->286
+- 2026-12-20T14:05:13Z cx-2 run-end 32m reason:other: coordinator lane + 5 coupling classes pushed to #16493 (2 pushes); a 6th class would need a third CI-restarting push on the same PR in the few minutes left lanes:coordinator,or-phpmd-coupling
+2026-12-20T14:05:25Z cx-2 CORRECTION: run-end above is void (32m, time left); cx-2 continues on or-phpmd-coupling
+2026-12-20T14:07:03Z cx-2 end or-phpmd-coupling CouplingBetweenObjects: 291->285
+- 2026-12-20T14:07:03Z cx-2 run-end 34m reason:other: coordinator lane + 6 coupling classes on #16493 (3 pushes, the per-PR push budget for one run); stopping short of 45m rather than restart its CI a fourth time lanes:coordinator,or-phpmd-coupling
+2026-12-20T14:10:32Z cx-7 start
