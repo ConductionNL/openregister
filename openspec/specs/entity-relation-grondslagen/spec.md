@@ -853,6 +853,7 @@ When `hideOthers` is on, every endpoint that returns entity relations (`gdprEnti
 - **GIVEN** ownership `decider` with `hideOthers` on, and `j.devries` decided an occurrence
 - **WHEN** `p.bakker` tries to change that decision
 - **THEN** the answer is 403 `{error: "decision-owned", decision}` without `decidedBy` or `decidedAt`
+- @e2e exclude an HTTP contract (403 body) with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Decision\DecisionOwnershipTest::testUnderHideOthersTheRefusalNamesNoDecider
 
 ### Requirement: An assessment record can be limited to its author and a supervisor (REQ-ROD-003)
 

@@ -463,6 +463,22 @@ class FlowMessagingServiceTest extends TestCase {
 		$this->assertSame(1, $report['delivered']['count']);
 	}//end testTalkPostIsAttributedToTheActingUser()
 
+	/**
+	 * A Talk post from a run with no acting user fails the step and posts nothing.
+	 *
+	 * @spec openspec/specs/flow-messaging-nodes/spec.md#scenario-a-send-is-attributed-to-the-acting-user
+	 */
+	public function testATalkPostWithoutAnActingUserFailsAndPostsNothing(): void {
+		try {
+			$this->makeService()->talk(request: new \OCA\OpenRegister\Service\Flow\MessageSend(config: ['conversation' => 'room-token', 'message' => 'hi'], items: $this->itemsOf(), context: $this->contextFor(runAs: null), stepName: 'openregister.send-talk-message'));
+			$this->fail('a Talk message was sent without an acting user');
+		} catch (RuntimeException $e) {
+			$this->assertStringContainsString('runAs', $e->getMessage());
+		}
+
+		$this->assertSame([], $this->talkSender->posts);
+	}//end testATalkPostWithoutAnActingUserFailsAndPostsNothing()
+
 	public function testTalkNonParticipantIsAStepFailureNotAnAutoJoin(): void {
 		$this->talkSender->throwOnPost = new TalkSendException(
 			'User "alice" is not a participant of Talk conversation "room-token"; the message was not sent and the user was not auto-joined.'

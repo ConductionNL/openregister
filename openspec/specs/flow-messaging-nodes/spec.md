@@ -139,6 +139,7 @@ engine's specs consistently refuse.
 - **THEN** the message MUST be attributed to `alice`
 - **AND** a run with no resolvable acting user MUST fail the step rather
   than send anonymously
+- @e2e exclude a flow step's delivery, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowMessagingServiceTest::testTalkPostIsAttributedToTheActingUser and phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowMessagingServiceTest::testATalkPostWithoutAnActingUserFailsAndPostsNothing
 
 ### Requirement: The messaging boundary between the two subsystems is stated and enforced
 
