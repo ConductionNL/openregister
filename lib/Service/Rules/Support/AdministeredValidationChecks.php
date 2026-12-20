@@ -60,15 +60,14 @@ final class AdministeredValidationChecks {
 	/**
 	 * Evaluate the declared validations over the document, in the caller's language.
 	 *
-	 * @param ValidatedWrite            $write    The write, whose schema declares the condition library the validations may use.
-	 * @param array<string, mixed>|null $declared The validations the schema declares.
-	 * @param array<string, mixed>      $document The document to evaluate.
+	 * @param ValidatedWrite       $write    The write, whose schema declares the validations and the condition library they may use.
+	 * @param array<string, mixed> $document The document to evaluate.
 	 *
 	 * @return array{refusals: array<int, array<string, mixed>>, warnings: array<int, array<string, mixed>>} The outcome.
 	 *
 	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/object-lifecycle/spec.md
 	 */
-	public function evaluate(ValidatedWrite $write, ?array $declared, array $document): array {
+	public function evaluate(ValidatedWrite $write, array $document): array {
 		$library = $this->conditions->libraryFrom(annotation: ($write->configuration()[NamedConditionLibrary::ANNOTATION] ?? null));
 		$input   = new ValidationInput(
 			document: $document,
@@ -76,6 +75,11 @@ final class AdministeredValidationChecks {
 			language: $this->l10n->getLanguageCode(),
 			organisation: $write->object->getOrganisation()
 		);
+
+		$declared = ($write->configuration()[AdministeredValidations::ANNOTATION] ?? null);
+		if (is_array($declared) === false) {
+			$declared = null;
+		}
 
 		return $this->validations->evaluate(annotation: $declared, input: $input);
 	}//end evaluate()

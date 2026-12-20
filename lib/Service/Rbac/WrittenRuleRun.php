@@ -59,22 +59,21 @@ final class WrittenRuleRun {
 	 * the caller on its own (for `authenticated` or one of the caller's groups). Only then
 	 * is `hasPermission()` asked.
 	 *
-	 * @param string|null        $userId The caller, or null for nobody.
-	 * @param array<int, string> $groups The caller's group ids.
+	 * @param GrantCaller $caller The caller (null uid for nobody) and the caller's group ids.
 	 *
 	 * @return bool True when a written entry admits the caller.
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
-	public function admits(?string $userId, array $groups): bool {
+	public function admits(GrantCaller $caller): bool {
 		$ownList = $this->ownRuleList();
-		if ($ownList === [] || $this->aGroupAdmits(ownList: $ownList, userId: $userId, groups: $groups) === false) {
+		if ($ownList === [] || $this->aGroupAdmits(ownList: $ownList, caller: $caller) === false) {
 			return false;
 		}
 
 		return $this->handler->hasPermission(
 			ask: (new PermissionAsk(schema: $this->schema, action: $this->action))
-				->askedBy(userId: $userId, objectOwner: $this->object?->getOwner())
+				->askedBy(userId: $caller->userId, objectOwner: $this->object?->getOwner())
 				->about(object: $this->object, register: null)
 		);
 	}//end admits()
@@ -104,26 +103,32 @@ final class WrittenRuleRun {
 	 * Whether the caller's groups (authenticated first) are named by the one-action block.
 	 *
 	 * @param array<string, array> $ownList [$action => rules].
-	 * @param string|null          $userId  The caller, or null for nobody.
-	 * @param array<int, string>   $groups  The caller's group ids.
+	 * @param GrantCaller          $caller  The caller and the caller's group ids.
 	 *
 	 * @return bool True at the first group the block admits.
 	 */
-	private function aGroupAdmits(array $ownList, ?string $userId, array $groups): bool {
-		$object = $this->object;
-		$action = (string)array_key_first($ownList);
-		foreach (['authenticated', ...$groups] as $groupId) {
-			if ($this->handler->hasGroupPermission(
-				request: (new GroupRuleRequest(authorization: $ownList, action: $action))
-					->forGroup(groupId: (string)$groupId, userGroup: null)
-					->forUser(userId: $userId, objectOwner: null)
-					->onObject(data: $object?->getMatchEnvelope(), organisation: $object?->getOrganisation())
-			) === true
-			) {
+	private function aGroupAdmits(array $ownList, GrantCaller $caller): bool {
+		foreach (['authenticated', ...$caller->userGroups] as $groupId) {
+			$request = $this->groupRequest(ownList: $ownList, caller: $caller)->forGroup(groupId: (string)$groupId, userGroup: null);
+			if ($this->handler->hasGroupPermission(request: $request) === true) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end aGroupAdmits()
+
+	/**
+	 * The one-action block asked for the caller on this record, before its group is set.
+	 *
+	 * @param array<string, array> $ownList [$action => rules].
+	 * @param GrantCaller          $caller  The caller.
+	 *
+	 * @return GroupRuleRequest The request.
+	 */
+	private function groupRequest(array $ownList, GrantCaller $caller): GroupRuleRequest {
+		return (new GroupRuleRequest(authorization: $ownList, action: (string)array_key_first($ownList)))
+			->forUser(userId: $caller->userId, objectOwner: null)
+			->onObject(data: $this->object?->getMatchEnvelope(), organisation: $this->object?->getOrganisation());
+	}//end groupRequest()
 }//end class

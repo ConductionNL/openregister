@@ -98,7 +98,7 @@ class AdministeredValidationEnforcer implements AdministeredValidationEnforcerIn
 	 * @return array<string, mixed>|null The refusal to put on the event, or null when the write may proceed.
 	 */
 	private function refusalOfWrite(ValidatedWrite $write, array $document): ?array {
-		$outcome = $this->checks->evaluate(write: $write, declared: $this->declaredOn(schema: $write->schema), document: $document);
+		$outcome = $this->checks->evaluate(write: $write, document: $document);
 		$this->recordOutcome(write: $write, outcome: $outcome, document: $document);
 		if ($outcome['refusals'] === []) {
 			// The write proceeds: its warnings travel to the response beside

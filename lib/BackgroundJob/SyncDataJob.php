@@ -36,7 +36,6 @@ use OCA\OpenRegister\Service\Sync\SyncScheduleInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use Psr\Log\LoggerInterface;
-use Symfony\Component\Uid\Uuid;
 use Throwable;
 use OCA\OpenRegister\BackgroundJob\Support\SyncDataServices;
 
@@ -187,7 +186,7 @@ class SyncDataJob extends TimedJob {
 		$this->sourceMapper->update($source);
 
 		try {
-			$summary = $this->harvest(source: $source, fetcher: $fetcher);
+			$summary = $this->services->harvest(source: $source, fetcher: $fetcher);
 			$this->recordSynced(source: $source, status: (string)($summary['status'] ?? 'success'));
 		} catch (Throwable $e) {
 			$this->recordFailed(source: $source, error: $e);
@@ -212,22 +211,6 @@ class SyncDataJob extends TimedJob {
 
 		return $fetcher;
 	}//end fetcherFor()
-
-	/**
-	 * Run one harvest of a source through the pipeline.
-	 *
-	 * @param Source                 $source  The source to sync.
-	 * @param SourceFetcherInterface $fetcher The fetcher for its type.
-	 *
-	 * @return array The pipeline's summary.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) Symfony Uid only offers Uuid generation as a static factory.
-	 */
-	private function harvest(Source $source, SourceFetcherInterface $fetcher): array {
-		$executionId = (string)Uuid::v4();
-
-		return $this->services->harvest(source: $source, fetcher: $fetcher, executionId: $executionId);
-	}//end harvest()
 
 	/**
 	 * Record a finished harvest on the source.

@@ -48,31 +48,45 @@ final class CollectionResourceWrite {
 	}//end __construct()
 
 	/**
-	 * Add the object's resource to the collection or remove it; false when core refuses.
+	 * Add the object's resource to the collection; false when core refuses (a duplicate add).
 	 *
 	 * @param ICollection $collection The collection.
 	 * @param string      $resourceId The object's resource id.
-	 * @param bool        $adding     True to add, false to remove.
 	 *
 	 * @return bool
 	 *
 	 * @spec openspec/specs/platform-collaboration-resources/spec.md#requirement-membership-is-changed-by-anyone-who-may-update-the-object-and-is-readable-from-it-req-pcr-002
 	 */
-	public function write(ICollection $collection, string $resourceId, bool $adding): bool {
+	public function add(ICollection $collection, string $resourceId): bool {
 		$resource = $this->manager->createResource(ObjectResourceProvider::TYPE, $resourceId);
 		try {
-			if ($adding === true) {
-				$collection->addResource($resource);
-			}
-
-			if ($adding === false) {
-				$collection->removeResource($resource);
-			}
+			$collection->addResource($resource);
 		} catch (ResourceException $e) {
 			// Core refuses a duplicate add; the membership is what was asked for.
 			return false;
 		}
 
 		return true;
-	}//end write()
+	}//end add()
+
+	/**
+	 * Take the object's resource out of the collection; false when core refuses.
+	 *
+	 * @param ICollection $collection The collection.
+	 * @param string      $resourceId The object's resource id.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/platform-collaboration-resources/spec.md#requirement-membership-is-changed-by-anyone-who-may-update-the-object-and-is-readable-from-it-req-pcr-002
+	 */
+	public function remove(ICollection $collection, string $resourceId): bool {
+		$resource = $this->manager->createResource(ObjectResourceProvider::TYPE, $resourceId);
+		try {
+			$collection->removeResource($resource);
+		} catch (ResourceException $e) {
+			return false;
+		}
+
+		return true;
+	}//end remove()
 }//end class

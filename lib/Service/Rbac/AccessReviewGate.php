@@ -221,7 +221,7 @@ class AccessReviewGate implements AccessReviewGateInterface {
 		}
 
 		$run = new WrittenRuleRun(handler: $this->objectService->getPermissionHandler(), schema: $schema, action: $action, object: $object);
-		return $run->admits(userId: $this->callerUid(), groups: $this->callerGroups());
+		return $run->admits(caller: new GrantCaller(userId: $this->callerUid(), userGroups: $this->callerGroups()));
 	}//end writtenRuleAdmits()
 
 	/**

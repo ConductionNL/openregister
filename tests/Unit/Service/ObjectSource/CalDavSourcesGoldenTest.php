@@ -50,6 +50,7 @@ use RuntimeException;
  * The CalDAV object sources, recorded.
  *
  * @covers \OCA\OpenRegister\Service\ObjectSource\CalDavVtodoObjectSourceProvider
+ * @uses   \OCA\OpenRegister\Service\ObjectSource\VtodoTaskReader
  * @covers \OCA\OpenRegister\Service\ObjectSource\CalendarEventObjectSourceProvider
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\Register

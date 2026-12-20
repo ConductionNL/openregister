@@ -214,8 +214,7 @@ class ObjectMembership {
 			return self::UNCHANGED;
 		}
 
-		$write = new CollectionResourceWrite(manager: $this->manager);
-		if ($write->write(collection: $collection, resourceId: $resourceId, adding: $adding) === false) {
+		if ($this->write(collection: $collection, resourceId: $resourceId, adding: $adding) === false) {
 			return self::UNCHANGED;
 		}
 
@@ -223,6 +222,24 @@ class ObjectMembership {
 
 		return self::CHANGED;
 	}//end apply()
+
+	/**
+	 * Add the resource to the collection or remove it; false when core refuses.
+	 *
+	 * @param ICollection $collection The collection.
+	 * @param string      $resourceId The object's resource id.
+	 * @param bool        $adding     True to add, false to remove.
+	 *
+	 * @return bool
+	 */
+	private function write(ICollection $collection, string $resourceId, bool $adding): bool {
+		$write = new CollectionResourceWrite(manager: $this->manager);
+		if ($adding === true) {
+			return $write->add(collection: $collection, resourceId: $resourceId);
+		}
+
+		return $write->remove(collection: $collection, resourceId: $resourceId);
+	}//end write()
 
 	/**
 	 * Whether the actor holds `update` on the object; a check that cannot run says no.

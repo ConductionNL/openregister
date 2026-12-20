@@ -29,6 +29,7 @@ use OCA\OpenRegister\Service\Sync\HarvestRun;
 use OCA\OpenRegister\Service\Sync\SourceFetcherInterface;
 use OCA\OpenRegister\Service\Sync\SourceFetcherLookupInterface;
 use OCA\OpenRegister\Service\Sync\SyncScheduleInterface;
+use Symfony\Component\Uid\UuidV4;
 
 /**
  * The sources, their schedule, their fetchers and the harvest pipeline of the hourly data sync.
@@ -57,15 +58,16 @@ final readonly class SyncDataServices {
 	/**
 	 * Run one harvest of a source through the pipeline.
 	 *
-	 * @param Source                 $source      The source to sync.
-	 * @param SourceFetcherInterface $fetcher     The fetcher for its type.
-	 * @param string                 $executionId The id of this harvest run.
+	 * @param Source                 $source  The source to sync.
+	 * @param SourceFetcherInterface $fetcher The fetcher for its type.
 	 *
 	 * @return array The pipeline's summary.
 	 *
 	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
-	public function harvest(Source $source, SourceFetcherInterface $fetcher, string $executionId): array {
+	public function harvest(Source $source, SourceFetcherInterface $fetcher): array {
+		$executionId = (string)new UuidV4();
+
 		return $this->pipeline->run(
 			new HarvestRun(source: $source, fetcher: $fetcher, executionId: $executionId, since: $this->syncSince(source: $source))
 		);
