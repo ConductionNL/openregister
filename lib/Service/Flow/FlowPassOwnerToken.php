@@ -1,18 +1,15 @@
 <?php
 
 /**
- * OpenRegister FlowClaimOwner
- *
- * Mints the owner token a flow pass claims places under. Each pass takes a
- * fresh one, so a reaped claim names the pass that abandoned it.
+ * Mints the owner token of one flow pass.
  *
  * SPDX-License-Identifier: EUPL-1.2
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Service
  * @package  OCA\OpenRegister\Service\Flow
  *
- * @author    Conduction Development Team <dev@conduction.nl>
+ * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
@@ -26,15 +23,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow;
 
 /**
- * The per-pass claim owner token.
+ * A per-pass owner token: host, pid and a fresh random part, so a reaped claim
+ * names the pass that abandoned it and two passes can never share a token.
  *
  * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-firing-must-exclusively-claim-every-place-it-touches
  */
-final class FlowClaimOwner {
+final class FlowPassOwnerToken {
 
 	/**
-	 * A per-pass owner token: instance, pid and a fresh uuid, so a reaped claim
-	 * names the pass that abandoned it and two passes can never share a token.
+	 * A fresh owner token, at most 128 characters.
 	 *
 	 * @return string The owner token.
 	 *

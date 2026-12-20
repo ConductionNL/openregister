@@ -6050,8 +6050,6 @@ deptrac:
         - type: directory
           value: 'lib/Service/Audit/PurposeRegistryInterface[.]php$'
         - type: directory
-          value: 'lib/Service/Audit/ReadEventGroups[.]php$'
-        - type: directory
           value: 'lib/Service/Audit/ReadEventVisibility[.]php$'
         - type: directory
           value: 'lib/Service/Audit/ReadableAuditCursor[.]php$'
@@ -6079,6 +6077,8 @@ deptrac:
           value: 'lib/Service/Audit/SettingChange[.]php$'
         - type: directory
           value: 'lib/Service/Audit/SinkAppendRun[.]php$'
+        - type: directory
+          value: 'lib/Service/Audit/StoredGroupIds[.]php$'
         - type: directory
           value: 'lib/Service/Audit/TokenAttribution[.]php$'
         - type: directory

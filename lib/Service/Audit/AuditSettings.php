@@ -113,6 +113,6 @@ class AuditSettings implements AuditSettingsInterface {
 	 */
 	#[\Override]
 	public function readEventGroups(string $raw): array {
-		return (new ReadEventGroups())->fromStored(raw: $raw);
+		return (new StoredGroupIds())->parse(raw: $raw);
 	}//end readEventGroups()
 }//end class

@@ -85,7 +85,7 @@ class FlowPlaceClaims {
 	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-firing-must-exclusively-claim-every-place-it-touches
 	 */
 	public static function newOwner(): string {
-		return (new FlowClaimOwner())->mint();
+		return (new FlowPassOwnerToken())->mint();
 	}//end newOwner()
 
 	/**
