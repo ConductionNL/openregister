@@ -613,6 +613,7 @@ multi-tenancy filtering on every dashboard load. The endpoint is
 - **WHEN** `loadDashboard` resolves the identifier (numeric id, uuid, or slug) via `MagicMapper::find`
 - **THEN** the mapper's standard RBAC and multi-tenancy filters MUST apply on every load
 - **AND** the loader MUST NOT bypass those filters (preventing cross-tenant render exfiltration by guessing identifiers)
+- @e2e exclude {a load rule with no screen of its own; asserted by phpunit:Search\Controller\ReportsControllerTest::testTheDashboardIsLoadedWithRbacAndMultitenancyOn (render and preview both call MagicMapper::find with _rbac and _multitenancy true; mutation: _multitenancy false turns it red), plus testRenderLoadsNumericIdAsIntAndLowercasesTheFormat / testRenderLoadsAUuidAsAString for the id and uuid forms}
 
 ## Implementation
 - **Aggregation API**: `AggregationRunner::run` ([`lib/Service/Aggregation/AggregationRunner.php`](../../../lib/Service/Aggregation/AggregationRunner.php)) supports `count / sum / avg / min / max / count_distinct + groupBy`, declared via the `x-openregister-aggregations` schema annotation. HTTP entry point: `GET /api/objects/aggregations/{register}/{schema}/{name}`. Per-aggregation TTL caching via [`AggregationCache`](../../../lib/Service/Aggregation/AggregationCache.php); eviction on object writes via `AggregationCacheInvalidationListener`.
