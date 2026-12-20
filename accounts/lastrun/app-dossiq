@@ -1,1 +1,1 @@
-2026-12-20T21:59:23Z cc-8 sig: dossiq#10129 33 units split in 8 batches (lizard 154->117 on touched files), non-draft into feature/refactoring
+2026-12-20T22:00:23Z cc-8 sig: dossiq#10129 merged (17 units); dossiq#10130 carries the other 16 units + allowlist fix for a red ServiceCatchReturnsNullTest on feature/refactoring
