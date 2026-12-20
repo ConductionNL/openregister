@@ -1,1 +1,1 @@
-2026-12-20T02:32:23Z dd-8 hermiq#2480 +19 classes first unit test (mutation-checked), head 2680ea96; main green; SIG report: interfacing misses (QUESTION)
+2026-12-20T02:57:21Z cx-2 #2480 +9 commits: check_e2e_coverage 360->328, value objects tested, 4 new mutation-checked tests; findings in app-state
