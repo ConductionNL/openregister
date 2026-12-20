@@ -105,6 +105,7 @@ an uploaded GGM export file — producing a register schema where:
 - GIVEN a GGM export file uploaded by an administrator
 - WHEN an objecttype from that file is imported
 - THEN the resulting schema is equivalent to a snapshot-based import of the same objecttype, with provenance pointing at the uploaded source
+- @e2e exclude {importer output asserted in unit tests; asserted by phpunit:Service\SchemaImport\GgmImporterTest::testUploadEquivalentToSnapshotImport (identical properties to the snapshot import, importSource.source upload)}
 
 ### Requirement: Importable types MUST be discoverable
 
@@ -119,10 +120,12 @@ which snapshot versions are bundled.
 - WHEN the Schema.org discovery endpoint is queried with `q=person`
 - THEN the results include `Person` with its IRI, description, and parent type `Thing`
 - AND the response carries the Schema.org snapshot version
+- @e2e exclude {discovery API asserted in unit tests; asserted by phpunit:Service\SchemaImport\SchemaOrgImporterTest::testDiscoveryFindsPersonWithParent (Person with IRI https://schema.org/Person, a description, parent Thing, snapshotVersion) and Service\SchemaImport\SchemaImportServiceTest::testDiscoverSchemaOrg (the response carries snapshotVersion)}
 
 #### Scenario: Search GGM objecttypes
 - WHEN the GGM discovery endpoint is queried with a Dutch term
 - THEN matching objecttypes are returned with their Dutch definitions and the GGM release version
+- @e2e exclude {discovery API asserted in unit tests; asserted by phpunit:Service\SchemaImport\GgmImporterTest::testDiscovery (zaak finds ZAAK with its Dutch definitie and snapshotVersion ggm-2.2.0)}
 
 ### Requirement: Schema upload MUST detect or be told its dialect and reject unidentifiable input
 

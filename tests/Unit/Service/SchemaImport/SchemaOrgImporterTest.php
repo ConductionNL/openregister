@@ -143,6 +143,7 @@ class SchemaOrgImporterTest extends TestCase {
 			if ($candidate['label'] === 'Person') {
 				$this->assertSame('https://schema.org/Person', $candidate['id']);
 				$this->assertSame('Thing', $candidate['parent']);
+				$this->assertNotSame('', trim((string)$candidate['description']), 'Person comes with its description');
 				$this->assertSame('test-version', $candidate['snapshotVersion']);
 			}
 		}
