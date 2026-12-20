@@ -26,6 +26,7 @@ task-form description.
 - **GIVEN** a task creation payload with `onTimeout: 'error'` and no `expiresAt`
 - **WHEN** the task is built
 - **THEN** the build is refused naming both fields
+- @e2e exclude covered by tests/Unit/Service/Task/TaskBuilderGoldenTest.php::testRefusals 'timeout without deadline' (phpunit)
 
 ### Requirement: The timer sweep enforces a declared task expiry
 

@@ -1786,6 +1786,9 @@ class ObjectWriteNodeTest extends TestCase {
 	 * @param string $because Expected message fragment.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-object-write-bulk/spec.md#scenario-a-bulk-update-is-refused-when-the-flow-is-saved
+	 * @spec openspec/specs/flow-object-write-bulk/spec.md#scenario-a-bulk-upsert-without-replace-is-refused
 	 */
 	#[DataProvider('refusedBulkConfigurations')]
 	public function testBulkIsRefusedWhereItsSemanticsAreNarrower(array $overrides, string $because): void {
@@ -1827,6 +1830,8 @@ class ObjectWriteNodeTest extends TestCase {
 	 * each under its own generated uuid — and each output item names its row.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-object-write-bulk/spec.md#scenario-output-items-name-their-rows-after-a-bulk-create
 	 */
 	public function testABulkCreateIsOneCallWithOneOwnedRowPerItem(): void {
 		$sent = null;

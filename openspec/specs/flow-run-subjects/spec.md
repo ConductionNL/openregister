@@ -64,6 +64,7 @@ grow the set.
 - **WHEN** it writes an object
 - **THEN** the run's subject set MUST be unchanged
 - **AND** the audit-derived objects list MUST still show the write
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowNodeSubjectRecordingTest.php::testAWriteWithNoRoleRecordsNothing (phpunit)
 
 #### Scenario: A re-fired node does not duplicate an entry
 
@@ -91,6 +92,7 @@ the two to differ.
 - **WHEN** a step addresses the role `decision`
 - **THEN** the step MUST fail
 - **AND** the failure MUST name `decision` and list `trigger` and `case`
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowRunSubjectsTest.php::testAnUnheldRoleFailsNamingWhatIsHeld (phpunit)
 
 ---
 
