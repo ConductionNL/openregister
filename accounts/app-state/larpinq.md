@@ -282,3 +282,8 @@
 - TRAP: a service test that never sets globalThis.OC makes ocsJsonHeaders() throw, so checkInByCode lands in its catch and every 'failed' assertion passes without fetch; assert the fetched URL too.
 - Goal 4 looked: SIG report on #1403 head b375599 rates every unit check 5-star for php, js and vue (overall 4.08-4.25; only component_independence missed, a structure issue). Remaining CCN 7-8 PHP units are auth guards (CharacterConnectionGuard check*, RegisterObjectFetcher::getObjects, TicketChoiceService::offeredTicketTypes) or ?? defaults (CancellationPolicy::cancelBy, CastingService::pairReason); not split.
 - Remaining vitest gaps (small): WorldSwitcher/EventFeedback/EmailParticipantsDialog wait on #1413; a few ?? fallbacks in worldCopy, xpAwardBatch, skillRemoval, eventFeedback, BuyItemDialog.
+
+## 2026-12-20T19:45Z rc-3 (sonnet)
+- Goal 1: main 02eb3eda green; #1414 #1413 #1412 #1406 #1405 #1403 #1402 clean, #1408 draft/blocked on #1403, #1297 dependabot blocked; none conflicting. Nothing to fix.
+- Goal 2: gate-19 on feature/test-coverage lists 80 (78 with #1414). Re-checked dashboard-widget-icons (4), larping-skill-widget facet scenarios (3): no iconName resolver or facet-bucket code exists in src/ or lib/ (widgets are manifest-declared), so they are spec drift. They need a spec owner decision (REMOVED requirements or a reason-bearing @e2e exclude), not tests. Not done blind.
+- Goals 3, 4: nothing new; SIG units all 5-star per rn-2/cc-8. Everything waits on merges of the PRs above.
