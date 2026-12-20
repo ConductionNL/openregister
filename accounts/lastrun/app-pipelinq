@@ -1,1 +1,1 @@
-2026-12-20T03:38:12+00:00 dd-8 #5424 refactoring: 18 frontend units split + 2 Vue files made measurable, mutation-checked, floor PASS
+2026-12-20T04:30:13Z rc-4 pipelinq#5424 +3 commits: 16 JS units split (cellFormatters, signIn, 5 services), vitest 6310 OK, mergeable clean
