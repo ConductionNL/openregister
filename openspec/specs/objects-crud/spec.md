@@ -329,6 +329,7 @@ checks run on every call.
 - **WHEN** the same uuid is read again under the same stale register/schema scope
 - **THEN** exactly one scoped lookup runs, targeting the object's true register and schema
 - **AND** no cross-table search is executed
+- @e2e exclude covered by tests/Unit/Service/ObjectServiceTest.php::testFindUsesUuidScopeCacheOnRepeatedStaleScopeLookups (phpunit; the second read under the stale scope makes exactly one lookup, scoped to the true register and schema)
 
 #### Scenario: Stale cache entry falls back safely
 
