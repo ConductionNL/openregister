@@ -2103,7 +2103,7 @@ Service/Archival/DestructionListCreator.php,93,Service,Compliance,Compliance/Ser
 Service/Archival/DestructionListLinkConflicts.php,101,Service,Compliance,Compliance/Service/Archival/DestructionListLinkConflicts.php,0,,Compliance
 Service/Archival/DestructionListRepository.php,106,Service,Compliance,Compliance/Service/Archival/DestructionListRepository.php,3,,Compliance
 Service/Archival/DestructionReviewService.php,237,Service,Compliance,Compliance/Service/Archival/DestructionReviewService.php,0,94,Compliance
-Service/Archival/ReviewEntryWait.php,,Service,,,,,Compliance
+Service/Archival/ReviewMoments.php,,Service,,,,,Compliance
 Service/Archival/DestructionService.php,321,Service,Compliance,Compliance/Service/Archival/DestructionService.php,0,,Compliance
 Service/Archival/ElementMappingValidator.php,142,Service,Compliance,Compliance/Service/Archival/ElementMappingValidator.php,0,190,Compliance
 Service/Archival/LegalHoldLedger.php,99,Service,Compliance,Compliance/Service/Archival/LegalHoldLedger.php,0,,Compliance

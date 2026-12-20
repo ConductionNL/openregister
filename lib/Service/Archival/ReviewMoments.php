@@ -1,9 +1,10 @@
 <?php
 
 /**
- * OpenRegister ReviewEntryWait
+ * OpenRegister ReviewMoments
  *
- * Whether a destruction-list entry has waited on its reviewer since a cutoff.
+ * The moments a destruction review reads: now, and whether an entry has
+ * waited on its reviewer since a cutoff.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -28,13 +29,39 @@ namespace OCA\OpenRegister\Service\Archival;
 
 use DateTimeImmutable;
 use DateTimeInterface;
+use OCP\AppFramework\Utility\ITimeFactory;
 
 /**
- * Reads an entry's assignment moment and compares it to a waiting cutoff.
+ * Tells the time of a review decision, and compares an entry's assignment moment to a waiting cutoff.
  *
  * @spec openspec/specs/retention-management/spec.md
  */
-final class ReviewEntryWait {
+final class ReviewMoments {
+	/**
+	 * Build the reader.
+	 *
+	 * @param ITimeFactory|null $clock Tells the moment a decision is recorded; the system clock when null.
+	 */
+	public function __construct(
+		private readonly ?ITimeFactory $clock = null,
+	) {
+	}//end __construct()
+
+	/**
+	 * The current moment, from the injected clock when there is one.
+	 *
+	 * @return DateTimeInterface Now.
+	 *
+	 * @spec openspec/specs/retention-management/spec.md
+	 */
+	public function now(): DateTimeInterface {
+		if ($this->clock === null) {
+			return new DateTimeImmutable();
+		}
+
+		return $this->clock->now();
+	}//end now()
+
 	/**
 	 * Has this entry been waiting since before the cutoff?
 	 *

@@ -42,8 +42,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Archival;
 
-use DateTimeImmutable;
-use DateTimeInterface;
 use InvalidArgumentException;
 use OCP\AppFramework\Utility\ITimeFactory;
 
@@ -314,7 +312,7 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 		$index = $this->indexOf(listData: $listData, entryUuid: $entryUuid);
 		$this->guardReviewer(entry: $listData['objects'][$index], reviewer: $reviewer);
 
-		$moment = $this->now()->format('c');
+		$moment = (new ReviewMoments(clock: $this->clock))->now()->format('c');
 		$decision = ['entry' => $entryUuid, 'answer' => $given->answer, 'reviewer' => $reviewer, 'decidedAt' => $moment, 'reason' => $given->reason];
 		$listData['objects'][$index] = $this->decidedEntry(entry: $listData['objects'][$index], decision: $decision);
 		$decision = $this->withAnswerFacts(decision: $decision, given: $answer);
@@ -338,19 +336,6 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 	public function reviewerAnswer(string $answer, string $reason, ?string $newDate, ?string $reviewer): ReviewerAnswer {
 		return new ReviewerAnswer(answer: $answer, reason: $reason, newDate: $newDate, reviewer: $reviewer);
 	}//end reviewerAnswer()
-
-	/**
-	 * The current moment, from the injected clock when there is one.
-	 *
-	 * @return DateTimeInterface Now.
-	 */
-	private function now(): DateTimeInterface {
-		if ($this->clock === null) {
-			return new DateTimeImmutable();
-		}
-
-		return $this->clock->now();
-	}//end now()
 
 	/**
 	 * An entry, stamped with the answer it was given.
@@ -436,7 +421,7 @@ class DestructionReviewService implements DestructionReviewServiceInterface, Des
 		$list    = ['list' => $query->listUuid, 'listStatus' => ($listData['status'] ?? null)];
 		$pending = [];
 		foreach ($this->openEntries(listData: $listData, reviewer: $query->reviewer) as $entry) {
-			if ((new ReviewEntryWait())->waitedLongEnough(entry: $entry, waitingSince: $query->waitingSince) === true) {
+			if ((new ReviewMoments(clock: $this->clock))->waitedLongEnough(entry: $entry, waitingSince: $query->waitingSince) === true) {
 				$pending[] = $this->pendingRow(list: $list, entry: $entry);
 			}
 		}
