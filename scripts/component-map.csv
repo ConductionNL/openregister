@@ -3077,6 +3077,7 @@ Service/MigrationService.php,91,Service,Configuration,Configuration/Service/Migr
 Service/Notification/NotificationTemplateRegistry.php,376,Service,Configuration,Configuration/Service/Notification/NotificationTemplateRegistry.php,1,,Configuration
 Service/Notification/NotificationsAnnotationInstaller.php,117,Service,Flows,Flows/Service/Notification/NotificationsAnnotationInstaller.php,0,,Configuration
 Service/Notification/ReferencedAddressNotifier.php,200,Service,Service,Service/Notification/ReferencedAddressNotifier.php,0,120,Notifications
+Service/Notification/ReferencedValueReader.php,,Service,Service,Service/Notification/ReferencedValueReader.php,0,,Notifications
 Service/NotificationService.php,96,Service,Configuration,Configuration/Service/NotificationService.php,1,,Configuration
 Service/Oas/OasByKeyPaths.php,149,Service,Service,Service/Oas/OasByKeyPaths.php,0,,Core
 Service/Oas/OasETagComputer.php,50,Service,Service,Service/Oas/OasETagComputer.php,0,,Core

@@ -4052,6 +4052,7 @@ components:
       - ".*/lib/Service/Notification/ReferenceProperty[.]php"
       - ".*/lib/Service/Notification/ReferencedAddressNotifier[.]php"
       - ".*/lib/Service/Notification/ReferencedAddressNotifierInterface[.]php"
+      - ".*/lib/Service/Notification/ReferencedValueReader[.]php"
   - name: Platform
     include:
       - ".*/lib/AppInfo/[^/]*"

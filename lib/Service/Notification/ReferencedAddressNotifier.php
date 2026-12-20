@@ -87,6 +87,13 @@ class ReferencedAddressNotifier implements ReferencedAddressNotifierInterface {
 	public const OUTCOME_AUTHORITY_UNAVAILABLE = MailOptOutInterface::CODE_AUTHORITY_UNAVAILABLE;
 
 	/**
+	 * Reads addresses and references out of stored values.
+	 *
+	 * @var ReferencedValueReader
+	 */
+	private readonly ReferencedValueReader $values;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ReferenceLookupServices $lookups  The object layer, schemas and `$ref` resolver references are followed with.
@@ -98,6 +105,7 @@ class ReferencedAddressNotifier implements ReferencedAddressNotifierInterface {
 		private readonly AddressDeliveryServices $delivery,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->values = new ReferencedValueReader();
 	}//end __construct()
 
 	/**
@@ -219,28 +227,8 @@ class ReferencedAddressNotifier implements ReferencedAddressNotifierInterface {
 			return ['address' => null, 'reason' => $followed['reason']];
 		}
 
-		return self::addressIn(value: ($followed['data'][$last] ?? null));
+		return $this->values->address(value: ($followed['data'][$last] ?? null));
 	}//end resolveAddress()
-
-	/**
-	 * The email address a path's last value holds, or why it holds none.
-	 *
-	 * @param mixed $value The value the path's last segment reads.
-	 *
-	 * @return array{address: string|null, reason: string|null}
-	 */
-	private static function addressIn(mixed $value): array {
-		if (is_string($value) === false || trim($value) === '') {
-			return ['address' => null, 'reason' => self::REASON_NO_REFERENCE];
-		}
-
-		$address = trim($value);
-		if (filter_var($address, FILTER_VALIDATE_EMAIL) === false) {
-			return ['address' => null, 'reason' => self::REASON_NOT_AN_ADDRESS];
-		}
-
-		return ['address' => $address, 'reason' => null];
-	}//end addressIn()
 
 	/**
 	 * Follow each reference segment to the object it names.
@@ -302,7 +290,7 @@ class ReferencedAddressNotifier implements ReferencedAddressNotifierInterface {
 	 * @return ObjectEntity|string The referenced object, or why it was not found.
 	 */
 	private function referencedBy(ReferenceOrigin $at, string $segment): ObjectEntity|string {
-		$reference = $this->referenceOf(value: ($at->data[$segment] ?? null));
+		$reference = $this->values->reference(value: ($at->data[$segment] ?? null));
 		if ($reference === null) {
 			return self::REASON_NO_REFERENCE;
 		}
@@ -386,25 +374,6 @@ class ReferencedAddressNotifier implements ReferencedAddressNotifierInterface {
 	}//end contentFor()
 
 	/**
-	 * The id a stored reference value names, or null.
-	 *
-	 * @param mixed $value The stored value.
-	 *
-	 * @return string|null
-	 */
-	private function referenceOf(mixed $value): ?string {
-		if (is_array($value) === true) {
-			$value = ($value['id'] ?? ($value['uuid'] ?? null));
-		}
-
-		if (is_string($value) === false || trim($value) === '') {
-			return null;
-		}
-
-		return trim($value);
-	}//end referenceOf()
-
-	/**
 	 * Read the referenced object as the system.
 	 *
 	 * @param string $id The reference.
@@ -435,7 +404,7 @@ class ReferencedAddressNotifier implements ReferencedAddressNotifierInterface {
 	 * @return ReferenceProperty|null
 	 */
 	private function declaredReference(?Schema $schema, string $property): ?ReferenceProperty {
-		$ref = self::refOf(declared: (($schema?->getProperties() ?? [])[$property] ?? null));
+		$ref = $this->values->declaredRef(declared: (($schema?->getProperties() ?? [])[$property] ?? null));
 		if (is_string($ref) === false || trim($ref) === '') {
 			$this->logger->debug(
 				sprintf('[ReferencedAddressNotifier] property "%s" declares no $ref, so its reference is not followed', $property)
@@ -445,21 +414,6 @@ class ReferencedAddressNotifier implements ReferencedAddressNotifierInterface {
 
 		return new ReferenceProperty(name: $property, ref: trim($ref));
 	}//end declaredReference()
-
-	/**
-	 * The `$ref` of a property declaration, or null when the declaration is not an array.
-	 *
-	 * @param mixed $declared The property declaration.
-	 *
-	 * @return mixed The `$ref` as declared.
-	 */
-	private static function refOf(mixed $declared): mixed {
-		if (is_array($declared) === false) {
-			return null;
-		}
-
-		return ($declared['$ref'] ?? null);
-	}//end refOf()
 
 	/**
 	 * Whether a referenced object is of the schema its reference property points at.
