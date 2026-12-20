@@ -410,7 +410,6 @@
 - Next PHP candidates (3+ params or complex, not in #10120): CaseDeadlineMirror::followInstance/followIncoming/write, CaseTypeListColumns::setShown (3 params), RepointFieldInspectionTemplates::repointAll (3 params), PortalStarts::action, DisclosureSources::ask, StatusTypeUniqueNameListener::inspect, ApplicantTermNoteListener::translations, ExternalInspectionRunController::assign, TermijnController::create, FileRestrictionAdmitListener::handle (needs a typed event first), DocumentJoinHomingListener::homeRecordWithNewFile. Check open PRs' files first (gh api pulls/<n>/files).
 
 ## cov claims
-- 2026-12-20T19:33Z dd-3 cov-dossiq-n-z: unit-test-coverage, security-hardening, termijn-pause-extension, termijn-binding, termijn-reporting, related-case-linking, result-type-management, tenant-organisation-boundary, woo-request-intake, workflow-definitions-to-flow, zaaktype-versioning, portal-contribution, process-mining-bottlenecks
 - 2026-12-20T19:35Z cc-8 cov-dossiq-a-m: case-search-via-or-unified-search, case-page, dossiq-app-scaffold, dossiq-sociaal-domein-wmo, besluitvorming-workflow
 
 ## 2026-12-20T19:42:47Z rn-1 (sonnet)
@@ -423,3 +422,9 @@
 - Measure: python3 /opt/conduction-knowledge/hydra-gates/scripts/lib/check_e2e_coverage.py <repo> (prints '<spec>::<slug> — missing @e2e'). Specs touched by the 15 open cov PRs: grep openspec/specs/ in their pulls/<n>/files.
 - Left in case-search (14): runtime search/RBAC/upgrade, initiator picker refusal, term-reaches-job, select-all, search-index panel (vitest only: searchIndexTab/searchIndexFactsStatus; admin-search-index-facts e2e lacks the occ command assert). case-page (26) needs per-scenario Playwright tests against named demo cases; dossiq-app-scaffold scenarios are drifted (NC 28-33, old routes).
 
+## 2026-12-20T19:53Z dd-3 (opus), cov-dossiq-n-z
+- dossiq#10124 (feature/cov-dossiq-n-z-1220-dd3 -> feature/test-coverage, non-draft): 56 n-z scenarios linked with `@e2e exclude covered by <test> (phpunit)`. n-z uncovered went 1386 -> 1330 (whole app 3366 -> 3310). New tests: tests/Unit/Architecture/TestSuiteShapeTest.php and CitizenLookupGuardReadsNoDeclarationTest.php. SearchResultRecordsDeclarationTest and CaseRoleProjectionTest each got one stronger assertion. Full tests/Unit: 23899, only the 17 known SiblingOpenRegister sandbox failures.
+- METHOD that worked: rank the uncovered scenarios against test method names by word overlap, first only in test files whose @spec names that spec, then across all of tests/Unit. Read the scenario's Then next to the test's assert lines and link only when the asserts prove the Then. About a third of the candidates pass. Before linking, drop every scenario that an open cov PR already annotates (fetch pulls/<n>/files patches and check for a '+' line right under the scenario heading): 25 of my first 49 were duplicates of #10066/#10071/#10074/#10079.
+- TRAP: the open cov PRs #10063-#10079 touch about 230 specs. Without that check you get duplicates and merge conflicts.
+- Left in n-z, mostly needing Playwright or describing retired behaviour: tenant-provisioning, tenant-lifecycle, tenant-crud-lifecycle, tenant-auth and tenant-schemas describe the removed SaaS tenant store (candidates for a coordinator call: retire the requirement or exclude it with a reason). signalering-widgets has drifted (widget ids are procest_*, and there is no getDeadlineAlerts JS). The subsidieverlening-keten and vth-* seed scenarios do not match today's code.
+- Composer --prefer-source took ~12 min here.
