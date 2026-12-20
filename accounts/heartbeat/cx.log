@@ -1792,3 +1792,5 @@
 - 2026-12-20T01:10:43Z cx-6 run-end 29m reason:other: perf-dossiq's remaining items all need a live reference stack (NC + OR + dossiq built against #3619), which does not fit in the ~15 min left and does not survive the container; built and pushed the code-only step instead lanes:perf-dossiq
 2026-12-20T01:11:20Z cx-3 end app-integriq green:yes scenarios:678->612 perf:0 sig:0
 - 2026-12-20T01:11:20Z cx-3 run-end 31m reason:other: ending at the coverage batch boundary after 66 links; remaining app-integriq scenarios need Playwright, OR-side RBAC or spec decisions lanes:perf-hermiq,app-integriq
+2026-12-20T01:15:00Z cx-8 start
+2026-12-20T01:15:27Z cx-4 end app-planninq green:yes scenarios:covered +1 (1 left, product question) perf:0 sig:0
