@@ -25612,3 +25612,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T02:27:56Z or-mod-lander HALTED (13 Dec halt, no WORKER= in routine trig_0128MFyaDSB8Wqoy5NS964Tv; nothing unpushed, no lease held, nothing landed; routine still fires hourly, pause it) [skip ci]
 - 2026-12-20T02:30Z or-unit-U13 interfacing HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
 - 2026-12-20T02:30Z or-unit-U13 HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
+- 2026-12-20T02:31:54Z live-n1 HALTED (routine trig_01DX9HDH1UZbQ2xC6tx9udDU has no WORKER=; no unpushed work, no leases held; accounts/done/live-n1 exists) [skip ci]
