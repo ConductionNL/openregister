@@ -408,3 +408,7 @@
 - TRAP: psalm loses `method_exists` narrowing across a helper: FileRestrictionAdmitListener::handle was left alone for that reason.
 - TRAP: composer install needs the sandbox route (composer-local.json without phpstan/phpstan, COMPOSER_ALLOW_SUPERUSER=1, --prefer-source), about 5 minutes; gh needs add_repo (push) for dossiq first.
 - Next PHP candidates (3+ params or complex, not in #10120): CaseDeadlineMirror::followInstance/followIncoming/write, CaseTypeListColumns::setShown (3 params), RepointFieldInspectionTemplates::repointAll (3 params), PortalStarts::action, DisclosureSources::ask, StatusTypeUniqueNameListener::inspect, ApplicantTermNoteListener::translations, ExternalInspectionRunController::assign, TermijnController::create, FileRestrictionAdmitListener::handle (needs a typed event first), DocumentJoinHomingListener::homeRecordWithNewFile. Check open PRs' files first (gh api pulls/<n>/files).
+
+## cov claims
+- 2026-12-20T19:33Z dd-3 cov-dossiq-n-z: unit-test-coverage, security-hardening, termijn-pause-extension, termijn-binding, termijn-reporting, related-case-linking, result-type-management, tenant-organisation-boundary
+- 2026-12-20T19:35Z cc-8 cov-dossiq-a-m: case-search-via-or-unified-search, case-page, dossiq-app-scaffold, dossiq-sociaal-domein-wmo, besluitvorming-workflow

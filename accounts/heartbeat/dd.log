@@ -672,3 +672,6 @@
 2026-12-20T19:20:53Z dd-2 start
 2026-12-20T19:20:40Z dd-5 end app-filinq green:yes scenarios:unchanged perf:0 sig:33 units
 - 2026-12-20T19:20:40Z dd-5 run-end 38m reason:other: ~40m used, 33 units pushed to filinq#2972 and notes written; too little time left to set up another app lanes:app-filinq
+2026-12-20T19:27:48Z dd-3 start
+2026-12-20T19:29:53Z dd-6 end system-operation-contract-1220 or#16497 dossiq#10121 github#1150
+- 2026-12-20T19:29:53Z dd-6 run-end 42m reason:other: lane now waits on dossiq#10121 CI (~20 min) and too little of the run left for another app lane lanes:system-operation-contract-1220
