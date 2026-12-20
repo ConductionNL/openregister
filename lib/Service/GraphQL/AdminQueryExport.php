@@ -142,27 +142,57 @@ class AdminQueryExport {
 		}
 
 		foreach ($data as $value) {
-			if (is_array($value) === false) {
-				continue;
-			}
-
-			if (array_key_exists('edges', $value) === true && is_array($value['edges']) === true) {
-				return self::nodesOf(edges: $value['edges']);
-			}
-
-			if (array_is_list($value) === true) {
-				return $value;
-			}
-
-			// A connection asked only for its `groupBy` buckets (`groups { key value }`):
-			// the buckets are the answer.
-			if (array_key_exists('groups', $value) === true && is_array($value['groups']) === true) {
-				return array_values($value['groups']);
+			$records = self::recordsIn(value: $value);
+			if ($records !== null) {
+				return $records;
 			}
 		}
 
 		return null;
 	}//end firstList()
+
+	/**
+	 * The records one result value holds: a connection's nodes, a plain list, or a `groupBy` bucket list.
+	 *
+	 * @param mixed $value One value of the query result.
+	 *
+	 * @return list<mixed>|null The records, or null when the value holds none.
+	 *
+	 * @spec openspec/specs/admin-query-console/spec.md
+	 */
+	private static function recordsIn(mixed $value): ?array {
+		if (is_array($value) === false) {
+			return null;
+		}
+
+		if (self::hasArrayKey(value: $value, key: 'edges') === true) {
+			return self::nodesOf(edges: $value['edges']);
+		}
+
+		if (array_is_list($value) === true) {
+			return $value;
+		}
+
+		// A connection asked only for its `groupBy` buckets (`groups { key value }`):
+		// the buckets are the answer.
+		if (self::hasArrayKey(value: $value, key: 'groups') === true) {
+			return array_values($value['groups']);
+		}
+
+		return null;
+	}//end recordsIn()
+
+	/**
+	 * Whether a value has a key that holds an array.
+	 *
+	 * @param array  $value The value.
+	 * @param string $key   The key.
+	 *
+	 * @return bool True when the key exists and holds an array.
+	 */
+	private static function hasArrayKey(array $value, string $key): bool {
+		return array_key_exists($key, $value) === true && is_array($value[$key]) === true;
+	}//end hasArrayKey()
 
 	/**
 	 * The nodes of a connection's edges; an edge without a node, or that is not an object, as given.
