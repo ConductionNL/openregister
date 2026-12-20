@@ -1202,6 +1202,7 @@ detection SHALL run on the derived list.
 - **GIVEN** two calculations that read each other's properties, with no declared dependency lists
 - **WHEN** the schema is saved
 - **THEN** the save fails naming both properties as a cycle
+- @e2e exclude no screen: the cycle check runs in the schema save's calculation check; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\SchemaMapper\CalculationAnnotationCheckDirectTest::testTwoCalculationsReadingEachOtherRefuseTheSaveAsACycle and OCA\OpenRegister\Tests\Unit\Service\Calculation\DerivedDependenciesTest::testACycleIsCaughtWithNoDeclaredDependencyLists
 
 ### Requirement: The two derivation engines are documented as what they are (REQ-CVJ-003)
 
