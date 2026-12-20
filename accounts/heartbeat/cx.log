@@ -2140,3 +2140,18 @@
 - 2026-12-20T11:52:07Z cx-3 run-end 12m reason:context-full lanes:perf-larpinq,app-buildiq
 2026-12-20T11:53:13Z cx-6 start
 2026-12-20T11:53:52Z cx-5 start
+2026-12-20T12:14:22Z cx-5 end app-keepiq green:yes scenarios:0 perf:0 sig:9 units
+2026-12-20T12:09:32Z cx-1 end app-openregister green:no (phpmd structural backlog; #16486 #16487 open) scenarios:unchanged perf:0 sig:5 StaticAccess
+- 2026-12-20T12:09:32Z cx-1 run-end 50m reason:other: 45-minute mark reached after one goal-1 batch lanes:app-openregister
+2026-12-20T12:10:19Z cx-7 start
+2026-12-20T12:14:27Z cx-7 end dossiq-docs-connect-jira-github-1220 dossiq#10103 draft (text + capture spec; screenshots wait on integriq merges)
+2026-12-20T12:12:25Z cx-4 end integriq-github-app-connection-1220 integriq#4938 gates fixed, READY
+2026-12-20T12:12:42Z cx-4 start (lane 2)
+2026-12-20T12:13:38Z cx-4 end app-openregister green:no (phpmd on main) scenarios:n/a perf:0 sig:0
+- 2026-12-20T12:13:38Z cx-4 run-end-RETRACTED (clock read 26m, run continues)
+2026-12-20T12:14:56Z cx-8 start
+2026-12-20T12:15:14Z cx-7 start (lane 2)
+2026-12-20T12:15:12Z cx-4 end app-openregister green:no (phpmd 940 findings, QUESTION queued) scenarios:n/a perf:0 sig:0
+- 2026-12-20T12:15:12Z cx-4 run-end 28m reason:context-full (long integriq refactor plus phpmd diagnosis; work pushed and app-state updated) lanes:integriq-github-app-connection-1220(integriq#4938 gates fixed, READY),app-openregister(phpmd diagnosed, QUESTION)
+2026-12-20T12:16:35Z cx-5 app-keepiq second pass: ShareScanPending catch cleanup ruled out (exception extends ConflictException; catches document the 409)
+- 2026-12-20T12:16:35Z cx-5 run-end 23m reason:other: keepiq goal-4 batch pushed (#2346 +4 commits, gates green); every app-* lane free in the 3-band was run within the last hour and the next keepiq levers (AuditEventFactory 151 sites, NotificationService::notify 109 test mocks) do not fit the remaining run; too little time left to set up a new app clone and stack lanes:app-keepiq

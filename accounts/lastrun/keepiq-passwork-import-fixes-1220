@@ -1,1 +1,1 @@
-2026-12-20T11:47:38Z dd-1 keepiq#2349 READY (defects 1,2,3,5,6: masked password fields, tags, slash names, folderName, empty folders; vitest+e2e green); left: 4 shared-vault option (spec delta first), 7 list limit/offset, 8 dropdown CSS, 9 non-admin calls, release
+2026-12-20T12:11:16Z dd-6 keepiq#2349 head 32d1636c: defects 7,8,9 fixed + 4a (same-named vaults kept apart) + spec delta for 4; left 4b-d (wizard team-folder option, share after commit, prefill), release
