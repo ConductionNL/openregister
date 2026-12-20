@@ -14,3 +14,4 @@
 2026-12-20T01:52:00Z rc-8 end app-dossiq green:main reds fixed by #10034 (now passes no-new-red) scenarios:+21 perf:0 sig:0
 - 2026-12-20T01:52:00Z rc-8 run-end 36m reason:other: ~40m reached with the third push of dossiq#10077; state written (an earlier run-end line at 33m was premature) lanes:app-dossiq
 2026-12-20T02:16:08Z rc-8 start
+2026-12-20T02:42:14Z rc-8 end app-keepiq green:yes scenarios:unchanged perf:0 (none open) sig:9 units (keepiq#2346)
