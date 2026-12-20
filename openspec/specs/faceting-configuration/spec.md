@@ -191,6 +191,7 @@ Facets MUST be calculated on the complete filtered dataset, ignoring pagination 
 - **WHEN** the facets are recalculated
 - **THEN** the facet counts MUST remain identical because the underlying filters have not changed
 - **AND** the response MUST include `performance_metadata.strategy` indicating the facet calculation method used
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Object\FacetListingMetadataScenariosTest::testChangingPageDoesNotAlterTheFacetCounts
 
 #### Scenario: Facet counts change when filters change
 - **GIVEN** a user adds filter `?status=nieuw` reducing results from 150 to 30
@@ -206,6 +207,7 @@ The system MUST provide built-in facets for object metadata fields through the `
 - **WHEN** the `@self.schema` facet is computed
 - **THEN** the facet MUST appear as `_schema` with `queryParameter: "@self[schema]"`
 - **AND** buckets MUST show `[{ value: 1, count: 50, label: "1" }, { value: 2, count: 30, label: "2" }, { value: 3, count: 20, label: "3" }]`
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Object\FacetListingMetadataScenariosTest::testTheSchemaFacetShowsTheTypeDistribution
 
 #### Scenario: Created metadata facet uses date_histogram
 @e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
@@ -218,6 +220,7 @@ The system MUST provide built-in facets for object metadata fields through the `
 - **GIVEN** the `register` metadata definition has `enabled: false`
 - **WHEN** metadata facets are rendered
 - **THEN** the `_register` facet MUST still appear in the response with `enabled: false` so the frontend can decide whether to display it
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Service\Object\FacetListingMetadataScenariosTest::testADisabledMetadataFacetStaysInTheResponseMarkedDisabled
 
 ### Requirement: Multi-layered facet caching
 The system MUST implement caching at three levels to minimize redundant computation. (1) **Response cache**: `FacetHandler` MUST cache complete facet responses in distributed/local memory (`ICacheFactory`) with 1-hour TTL, keyed by RBAC-aware hashes including user ID, organisation, filters, and facet config. (2) **Schema facet cache**: `FacetCacheHandler` MUST persistently cache facet configurations per schema in the `openregister_schema_facet_cache` database table with configurable TTL (default 30 minutes, max 8 hours). (3) **In-memory label cache**: `MagicFacetHandler` MUST cache UUID-to-label mappings per request and in a distributed label cache (`openregister_facet_labels`) with 24-hour TTL. Cache MUST be invalidated when schemas are updated via `FacetCacheHandler.invalidateForSchemaChange()`, and the response cache key MUST additionally carry the per-(register, schema) freshness token described under "An object write MUST invalidate the facet response derived from it", so the 1-hour TTL bounds staleness rather than defining it.
