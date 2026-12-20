@@ -7,6 +7,7 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Service\TextExtraction;
 use OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachment;
 use OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachmentFile;
 use OCA\OpenRegister\Files\Service\TextExtraction\EmlBody;
+use OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachmentFilename;
 use OCA\OpenRegister\Files\Service\TextExtraction\EmlParser;
 use OCA\OpenRegister\Files\Service\TextExtraction\EmlStructure;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -210,19 +211,20 @@ class EmlParserTest extends TestCase {
 		// Dotfiles like `.htaccess` MUST survive sanitisation with the
 		// leading dot intact — it's meaningful filename content, not
 		// traversal residue.
-		$reflection = new \ReflectionMethod(EmlParser::class, 'sanitiseFilename');
+		$reflection = new \ReflectionMethod(EmlAttachmentFilename::class, 'sanitiseFilename');
+		$subject    = new EmlAttachmentFilename();
 		$reflection->setAccessible(true);
 
-		$this->assertSame('.htaccess', $reflection->invoke($this->parser, '.htaccess'));
-		$this->assertSame('.env', $reflection->invoke($this->parser, '.env'));
-		$this->assertSame('.gitignore', $reflection->invoke($this->parser, '../.gitignore'));
+		$this->assertSame('.htaccess', $reflection->invoke($subject, '.htaccess'));
+		$this->assertSame('.env', $reflection->invoke($subject, '.env'));
+		$this->assertSame('.gitignore', $reflection->invoke($subject, '../.gitignore'));
 
 		// Pure-dot residue MUST still collapse to empty so resolveFilename
 		// falls back to the `attachment-<n>` synthetic name.
-		$this->assertSame('', $reflection->invoke($this->parser, '.'));
-		$this->assertSame('', $reflection->invoke($this->parser, '..'));
-		$this->assertSame('', $reflection->invoke($this->parser, '...'));
-		$this->assertSame('', $reflection->invoke($this->parser, '../../config/..'));
+		$this->assertSame('', $reflection->invoke($subject, '.'));
+		$this->assertSame('', $reflection->invoke($subject, '..'));
+		$this->assertSame('', $reflection->invoke($subject, '...'));
+		$this->assertSame('', $reflection->invoke($subject, '../../config/..'));
 	}//end testSanitiseFilenamePreservesLeadingDotForDotfiles()
 
 	public function testSplitAddressListPreservesCommasInsideQuotedDisplayNames(): void {
@@ -244,14 +246,15 @@ class EmlParserTest extends TestCase {
 		// The resolved filename MUST be the leaf only — no directory parts,
 		// no `..` traversal — so consumers writing to a holding directory
 		// cannot be tricked into escaping it.
-		$reflection = new \ReflectionMethod(EmlParser::class, 'sanitiseFilename');
+		$reflection = new \ReflectionMethod(EmlAttachmentFilename::class, 'sanitiseFilename');
+		$subject    = new EmlAttachmentFilename();
 		$reflection->setAccessible(true);
 
-		$this->assertSame('config.php', $reflection->invoke($this->parser, '../../config/config.php'));
-		$this->assertSame('config.php', $reflection->invoke($this->parser, '..\\..\\config\\config.php'));
-		$this->assertSame('', $reflection->invoke($this->parser, '..'));
-		$this->assertSame('', $reflection->invoke($this->parser, '../'));
-		$this->assertSame('clean.txt', $reflection->invoke($this->parser, 'clean.txt'));
+		$this->assertSame('config.php', $reflection->invoke($subject, '../../config/config.php'));
+		$this->assertSame('config.php', $reflection->invoke($subject, '..\\..\\config\\config.php'));
+		$this->assertSame('', $reflection->invoke($subject, '..'));
+		$this->assertSame('', $reflection->invoke($subject, '../'));
+		$this->assertSame('clean.txt', $reflection->invoke($subject, 'clean.txt'));
 	}//end testResolveFilenameSanitisesPathTraversal()
 
 	public function testSanitisePiiForLoggingRedactsEmailsAndAngleBrackets(): void {

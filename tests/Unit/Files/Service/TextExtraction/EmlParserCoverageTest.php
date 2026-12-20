@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Files\Service\TextExtraction;
 
+use OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachmentFilename;
 use OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachmentPart;
 use OCA\OpenRegister\Exception\EmlParseException;
 use OCA\OpenRegister\Files\Service\TextExtraction\EmlParser;
@@ -145,11 +146,12 @@ class EmlParserCoverageTest extends TestCase {
 	}//end testContentIdOfOnlyNestedAngleBracketsIsNull()
 
 	public function testPartWithoutHeaderParameterAccessHasNoContentTypeName(): void {
-		$part   = $this->createMock(IMessagePart::class);
-		$method = new ReflectionMethod(EmlParser::class, 'contentTypeName');
+		$part = $this->createMock(IMessagePart::class);
+		$part->method('getFilename')->willReturn(null);
 
-		$this->assertNull(
-			$method->invoke(new EmlParser(logger: new NullLogger()), new EmlAttachmentPart(part: $part, position: 1, depth: 0))
+		$this->assertSame(
+			'attachment-1',
+			(new EmlAttachmentFilename())->of(attachment: new EmlAttachmentPart(part: $part, position: 1, depth: 0))
 		);
 	}//end testPartWithoutHeaderParameterAccessHasNoContentTypeName()
 

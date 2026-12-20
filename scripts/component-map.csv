@@ -6275,3 +6275,7 @@ Service/Urn/UrnInstanceSlug.php,,Service,,,,,Core
 Service/Flow/FlowParkedStream.php,,Service,,,,,Processes
 Service/Object/TranslationSaveValue.php,,Service,,,,,Core
 Mcp/Service/Chat/ChatProviderConfigs.php,,Mcp,,,,,Integrations
+Notifications/Service/Notification/FieldChangeCondition.php,,Notifications,,,,,Notifications
+Files/Service/TextExtraction/EmlAttachmentFilename.php,,Files,,,,,Files
+Files/Service/File/ObjectFolderNames.php,,Files,,,,,Files
+Search/Service/ResultObjectIdentity.php,,Search,,,,,Search

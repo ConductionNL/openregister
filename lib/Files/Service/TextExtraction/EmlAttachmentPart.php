@@ -43,4 +43,15 @@ final class EmlAttachmentPart {
 		public readonly int $depth,
 	) {
 	}//end __construct()
+
+	/**
+	 * The part's leaf filename, sanitised against path traversal; never empty.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/specs/text-extraction-eml/spec.md
+	 */
+	public function filename(): string {
+		return (new EmlAttachmentFilename())->of(attachment: $this);
+	}//end filename()
 }//end class

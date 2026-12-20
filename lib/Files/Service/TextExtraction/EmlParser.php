@@ -356,7 +356,7 @@ class EmlParser {
 	 */
 	private function buildAttachment(EmlAttachmentPart $attachment): EmlAttachment {
 		$mimeType = (string)($attachment->part->getContentType(default: 'application/octet-stream') ?? 'application/octet-stream');
-		$filename = $this->resolveFilename(attachment: $attachment);
+		$filename = $attachment->filename();
 		$bytes = (string)($attachment->part->getContent() ?? '');
 		$nestedEml = null;
 		if (strtolower(string: $mimeType) === 'message/rfc822') {
@@ -391,61 +391,6 @@ class EmlParser {
 		return null;
 	}//end nestedEmlAt()
 
-	/**
-	 * Filename resolution: Content-Disposition `filename` → Content-Type
-	 * `name` → generated `attachment-<position>`.
-	 *
-	 * Output is sanitised against path-traversal: `basename()` strips any
-	 * directory components and `..` sequences a malicious sender may have
-	 * encoded into the filename, and a regex strips path separators that
-	 * survive on platforms where basename() does not (`\\` on POSIX).
-	 * Consumers writing this name to disk (`eml-pdf-assembly` materialises
-	 * attachments to a holding directory) MUST be able to use the value
-	 * directly as a leaf filename without further validation.
-	 *
-	 * @param EmlAttachmentPart $attachment Source part and its 1-indexed multipart position.
-	 *
-	 * @return string Always non-empty, always free of path components.
-	 */
-	private function resolveFilename(EmlAttachmentPart $attachment): string {
-		$sanitised = $this->sanitiseFilename(raw: ($this->rawFilename(attachment: $attachment) ?? ''));
-		if ($sanitised === '') {
-			return 'attachment-' . $attachment->position;
-		}
-
-		return $sanitised;
-	}//end resolveFilename()
-
-	/**
-	 * The sender's filename: Content-Disposition `filename`, else Content-Type `name`.
-	 *
-	 * @param EmlAttachmentPart $attachment Source part.
-	 *
-	 * @return string|null The unsanitised name, or null when the part has none.
-	 */
-	private function rawFilename(EmlAttachmentPart $attachment): ?string {
-		return $this->nonEmptyString(value: $attachment->part->getFilename()) ?? $this->contentTypeName(attachment: $attachment);
-	}//end rawFilename()
-
-	/**
-	 * The Content-Type `name` parameter of a part, when the part exposes it.
-	 *
-	 * @param EmlAttachmentPart $attachment Source part.
-	 *
-	 * @return string|null The name, or null.
-	 */
-	private function contentTypeName(EmlAttachmentPart $attachment): ?string {
-		$part = $attachment->part;
-		if (method_exists(object_or_class: $part, method: 'getHeaderParameter') === false) {
-			return null;
-		}
-
-		// Positional args here: zbateson's IMessagePart subclasses
-		// expose getHeaderParameter but the interface does not, so
-		// PHPStan analyses against a generic stdClass fallback and
-		// would reject named-parameter calls.
-		return $this->nonEmptyString(value: $part->getHeaderParameter('Content-Type', 'name'));
-	}//end contentTypeName()
 
 	/**
 	 * A header-derived value when it is a non-empty string, else null.
@@ -461,36 +406,6 @@ class EmlParser {
 
 		return null;
 	}//end nonEmptyString()
-
-	/**
-	 * Strip any path components from a sender-controlled filename.
-	 *
-	 * `basename()` handles platform-native separators (`/` on POSIX,
-	 * `\` on Windows); the follow-up regex covers the cross-platform
-	 * case where a malicious sender embeds `\` in a filename on a
-	 * POSIX host. Whitespace is trimmed and pure-dot residue (`.`,
-	 * `..`, `...`) is collapsed to an empty string so traversal
-	 * sequences cannot survive as the entire filename — but a genuine
-	 * leading dot on a dotfile (e.g. `.htaccess`) is preserved, since
-	 * the dot is meaningful filename content rather than traversal.
-	 *
-	 * @param string $raw Sender-controlled candidate filename.
-	 *
-	 * @return string Leaf-only filename (may be empty if input had no
-	 *                non-separator content).
-	 */
-	private function sanitiseFilename(string $raw): string {
-		// Normalise Windows-style separators FIRST so basename() — which on
-		// POSIX hosts only splits on `/` — can correctly strip the
-		// directory components a sender embedded with `\`.
-		$normalised = (string)preg_replace(pattern: '#\\\\+#', replacement: '/', subject: $raw);
-		$leaf = trim(string: basename(path: $normalised), characters: " \t\n\r\0\x0B");
-		if ($leaf === '' || preg_match(pattern: '/^\.+$/', subject: $leaf) === 1) {
-			return '';
-		}
-
-		return $leaf;
-	}//end sanitiseFilename()
 
 	/**
 	 * Parse the bytes of a nested `message/rfc822` attachment.

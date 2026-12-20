@@ -56,14 +56,6 @@ use OCA\OpenRegister\Service\File\UploadMalwareCheck;
 class ObjectFolderBrowser {
 
 	/**
-	 * Characters a single name may not hold: the set FileService::renameFile()
-	 * refuses, so a name accepted here is never refused one call later.
-	 *
-	 * @var list<string>
-	 */
-	private const FORBIDDEN_IN_NAME = ['/', '\\', ':', '*', '?', '"', '<', '>', '|', "\0"];
-
-	/**
 	 * Code of the InvalidArgumentException for a path that could leave the object folder.
 	 */
 	public const BAD_PATH = 1;
@@ -145,7 +137,7 @@ class ObjectFolderBrowser {
 	public function createFolder(ObjectEntity $object, FolderCreation $creation): array {
 		$root = $this->objectFolder(object: $object);
 		$parent = $this->folderAt(root: $root, path: $creation->path);
-		$name = $this->validName(name: $creation->name);
+		$name = (new ObjectFolderNames())->validName(name: $creation->name);
 		$this->assertFree(folder: $parent, name: $name);
 
 		return $this->describe(root: $root, node: $parent->newFolder($name));
@@ -169,7 +161,7 @@ class ObjectFolderBrowser {
 		$object = $upload->folder->object;
 		$root = $this->objectFolder(object: $object);
 		$target = $this->folderAt(root: $root, path: $upload->folder->path);
-		$name = $this->validName(name: $upload->name);
+		$name = (new ObjectFolderNames())->validName(name: $upload->name);
 		$this->assertFree(folder: $target, name: $name);
 
 		// The pipeline writes relative to the object folder, so a file in a
@@ -210,7 +202,7 @@ class ObjectFolderBrowser {
 	public function rename(ObjectEntity $object, RenameInstruction $instruction): array {
 		$root = $this->objectFolder(object: $object);
 		$node = $this->nodeIn(root: $root, nodeId: $instruction->nodeId);
-		$rename = new NodeRename(object: $object, node: $node, name: $this->validName(name: $instruction->name));
+		$rename = new NodeRename(object: $object, node: $node, name: (new ObjectFolderNames())->validName(name: $instruction->name));
 
 		return $this->describe(root: $root, node: $this->renamed(rename: $rename));
 	}//end rename()
@@ -309,7 +301,7 @@ class ObjectFolderBrowser {
 	 * @throws NotFoundException        When the path is not a folder.
 	 */
 	private function folderAt(Folder $root, string $path): Folder {
-		$segments = $this->segments(path: $path);
+		$segments = (new ObjectFolderNames())->segments(path: $path);
 		if ($segments === []) {
 			return $root;
 		}
@@ -322,87 +314,6 @@ class ObjectFolderBrowser {
 		return $node;
 	}//end folderAt()
 
-	/**
-	 * Split a relative path into safe segments.
-	 *
-	 * Leading and trailing slashes are dropped; anything else that is not a
-	 * plain name is refused, before any lookup.
-	 *
-	 * @param string $path The relative path.
-	 *
-	 * @return list<string> The segments, outermost first.
-	 *
-	 * @throws InvalidArgumentException When a segment is empty, `.`, `..`, or holds a backslash or NUL.
-	 */
-	private function segments(string $path): array {
-		$trimmed = trim($path, '/');
-		if ($trimmed === '') {
-			return [];
-		}
-
-		$segments = explode('/', $trimmed);
-		foreach ($segments as $segment) {
-			if (self::isPlainSegment(segment: $segment) === false) {
-				throw new InvalidArgumentException(message: 'The path is not a folder of this object', code: self::BAD_PATH);
-			}
-		}
-
-		return $segments;
-	}//end segments()
-
-	/**
-	 * Whether a path segment is a plain name: not empty, `.` or `..`, and without a backslash or NUL.
-	 *
-	 * @param string $segment The segment.
-	 *
-	 * @return bool
-	 */
-	private static function isPlainSegment(string $segment): bool {
-		if (in_array($segment, ['', '.', '..'], true) === true) {
-			return false;
-		}
-
-		return str_contains($segment, '\\') === false && str_contains($segment, "\0") === false;
-	}//end isPlainSegment()
-
-	/**
-	 * A single name, trimmed, or a refusal.
-	 *
-	 * @param string $name The name.
-	 *
-	 * @return string The trimmed name.
-	 *
-	 * @throws InvalidArgumentException When it is empty, `.`, `..`, or holds a character of FORBIDDEN_IN_NAME.
-	 */
-	private function validName(string $name): string {
-		$name = trim($name);
-		if ($name === '' || $name === '.' || $name === '..') {
-			throw new InvalidArgumentException(message: 'A name is required', code: self::BAD_NAME);
-		}
-
-		if (self::holdsForbiddenCharacter(name: $name) === true) {
-			throw new InvalidArgumentException(message: 'A name cannot contain / \\ : * ? " < > |', code: self::BAD_NAME);
-		}
-
-		return $name;
-	}//end validName()
-
-	/**
-	 * Whether a name holds a character of FORBIDDEN_IN_NAME.
-	 *
-	 * @param string $name The name.
-	 *
-	 * @return bool
-	 */
-	private static function holdsForbiddenCharacter(string $name): bool {
-		foreach (self::FORBIDDEN_IN_NAME as $character) {
-			if (str_contains($name, $character) === true) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end holdsForbiddenCharacter()
 
 	/**
 	 * Refuse a name that is already taken in a folder.
