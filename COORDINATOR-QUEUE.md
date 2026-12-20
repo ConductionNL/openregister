@@ -26215,3 +26215,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T14:04:41Z env-portal-match-1220 (pool cx-1) NOTE portaliq#4782 still READY, now also PtTickets: Deze maand 2x2 figure grid (aside terms tokens) and search+filters on one row; check:specs green, rendered locally signed in.
 - 2026-12-20T14:04:41Z cx-1 run-end 38m reason:other: lane pass pushed (3 board gaps closed on portaliq#4782), context large after a full local stack build lanes:env-portal-match-1220
 - 2026-12-20T14:05:13Z or-phpmd-coupling (pool cx-2) READY openregister#16493 head 6be19557 (non-draft; 5 more classes this run, CouplingBetweenObjects 291 -> 286)
+- 2026-12-20T14:07:03Z or-phpmd-coupling (pool cx-2) READY openregister#16493 head e851b856 (non-draft; 6 classes this run, CouplingBetweenObjects 291 -> 285)
