@@ -123,6 +123,7 @@ ceiling.
 - **WHEN** a job for it is committed with no justification
 - **THEN** the commit is refused naming the action
 - **AND** no object was modified
+- @e2e exclude a bulk job rule with no screen of its own; asserted by phpunit:Service\BulkJob\BulkJobServiceTest::testACommitWithoutAReasonIsRefusedAndNothingIsQueued
 
 #### Scenario: a selection above the ceiling is refused at creation
 
@@ -154,6 +155,7 @@ SHALL re-resolve it and report the difference from the count at creation.
 - **WHEN** the job is previewed
 - **THEN** those three are reported refused with the rule that refused them
 - **AND** they are not counted as skipped
+- @e2e exclude a bulk job rule with no screen of its own; asserted by phpunit:Service\BulkJob\BulkJobExecutorTest::testAnObjectTheActorMayNotWriteIsRefusedAndNotSkipped
 
 #### Scenario: a selection that grew is reported at commit
 
@@ -187,12 +189,14 @@ version, naming the versions and their counts.
 - **WHEN** it is retried
 - **THEN** the 300 applied members are skipped as already applied
 - **AND** the remaining 100 are processed
+- @e2e exclude a bulk job rule with no screen of its own; asserted by phpunit:Service\BulkJob\BulkJobServiceTest::testARetryQueuesOnlyWhenMembersRemain (300 skipped as already applied, only pending members queued)
 
 #### Scenario: a mixed-version attribute write is refused
 
 - **GIVEN** an attribute write action declaring the homogeneity guard, and a selection spanning two schema versions
 - **WHEN** the job is previewed
 - **THEN** the job is refused naming both versions and their counts
+- @e2e exclude a bulk job rule with no screen of its own; asserted by phpunit:Service\BulkJob\BulkJobExecutorTest::testTheHomogeneityGuardNamesBothVersionsAndTheirCounts
 
 ### Requirement: The Tables page runs bulk actions as jobs
 
