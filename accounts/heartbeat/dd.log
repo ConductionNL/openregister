@@ -342,3 +342,4 @@
 2026-12-20T08:50:38Z dd-2 end app-stackiq green:yes(main) scenarios:covered 144->138 uncovered perf:0 sig:0
 - 2026-12-20T08:50:38Z dd-2 run-end 30m reason:other: stackiq's remaining scenarios need feature builds/spec rewrites (listed in app-state), every other app-* lane ran within the last hour and is blocked on feature/* merges; findings handed to the queue lanes:hub-github-dossiq-twoway-sync-1219(re-wait),app-stackiq
 2026-12-20T08:55:56Z dd-7 start
+2026-12-20T08:56:23Z dd-7 end app-planninq skipped (checked 12 min earlier by dd-5)
