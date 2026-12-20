@@ -1,1 +1,1 @@
-2026-12-20T17:27:57Z cx-5 #16499 head 17fb4dfb: six splits reverted (already on #16491), ExcessiveClassComplexity 0 net; lane waits on #16491
+2026-12-20T17:55:06Z rn-8 or-phpmd-size-2: #16499 head 37961cc74, TooManyMethods -3 (3 -> 0 on touched files)

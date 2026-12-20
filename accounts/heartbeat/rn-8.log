@@ -49,3 +49,4 @@
 - 2026-12-20T16:34:37Z rn-8 run-end 14m(sandbox clock; lags real work) reason:other: app-buildiq batch pushed (18 units, #2522 9978f92); free lanes left were coordinator (context-heavy, better from a fresh session) and or-phpmd-size (openregister setup), with context over half used; hub-keepiq-passwork-finish-1219 re-checked, still waits on Ruben lanes:app-buildiq
 2026-12-20T17:21:54Z rn-8 start
 2026-12-20T17:51:26Z rn-8 end or-phpmd-coupling-2 CouplingBetweenObjects: 24->1 on touched files (#16498 eb1cf8c3d)
+2026-12-20T17:55:06Z rn-8 end or-phpmd-size-2 TooManyMethods: 3->0 on touched files (#16499 37961cc74)
