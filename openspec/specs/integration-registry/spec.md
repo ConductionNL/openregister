@@ -303,6 +303,7 @@ mappers consume it unchanged.
 - **WHEN** `ExternalIntegrationRouter::call()` runs
 - **THEN** an empty `{}` body is returned and the leaf's extractor yields an
   empty result set (no fatal/500)
+- @e2e exclude {a router contract with no screen of its own; asserted by phpunit:Service\Integration\ExternalIntegrationRouterTest::testCallReturnsEmptyBodyWhenMockResponseAbsent (a mock-flagged source without mockResponse returns an empty body, no exception)}
 
 #### Scenario: a non-mock source still uses the real call path unchanged
 
