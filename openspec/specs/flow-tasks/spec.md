@@ -442,6 +442,7 @@ unqueryable and its item state unaddressable.
 - **WHEN** one item is checked by its id
 - **THEN** only that item's `checked` MUST change
 - **AND** the change MUST appear in the task audit
+- @e2e exclude a task service rule with no screen of its own; asserted by phpunit:Service\Task\TaskServiceTest::testAChecklistItemIsAddressableById (one item flips, the other stands, one audit row)
 
 ### Requirement: The task audit is append-only and names the performer type
 
@@ -615,6 +616,7 @@ in the same transaction.
 - **GIVEN** a task assigned to alice
 - **WHEN** alice sends `{ "dueAt": "2026-10-28", "priority": "high" }`
 - **THEN** the task has that due date and priority, and its trail has an `edit` entry naming both fields
+- @e2e exclude a task service rule with no screen of its own; asserted by phpunit:Service\Task\TaskEditTest::testAnEditIsWrittenAndAudited (due date and priority written, one edit entry naming both)
 
 #### Scenario: A stranger is refused
 
