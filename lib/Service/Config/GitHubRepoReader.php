@@ -57,13 +57,6 @@ class GitHubRepoReader {
 	public const SOURCE_NONE = 'none';
 
 	/**
-	 * Path segments that would leave the repository or name nothing.
-	 *
-	 * @var array<int, string>
-	 */
-	private const FORBIDDEN_SEGMENTS = ['', '.', '..'];
-
-	/**
 	 * Constructor.
 	 *
 	 * @param FederatedConfigTransport $transport The broker and the HTTP client.
@@ -94,7 +87,7 @@ class GitHubRepoReader {
 	 * @spec openspec/changes/store-through-federated-config
 	 */
 	public function files(GitHubRepoRead $read, array $paths, int $maxBytes, int $maxFiles): array {
-		$wanted = self::matcher(paths: $paths);
+		$wanted = (new GitHubRepoPaths())->matcher(paths: $paths);
 
 		$archive = $this->archive(read: $read, wanted: $wanted, maxBytes: $maxBytes);
 		if ($archive !== null) {
@@ -120,7 +113,7 @@ class GitHubRepoReader {
 	 * @spec openspec/changes/store-through-federated-config
 	 */
 	public function file(GitHubRepoRead $read, string $path): ?string {
-		$segments = self::pathSegments(path: $path);
+		$segments = (new GitHubRepoPaths())->segments(path: $path);
 		if ($segments === null) {
 			return null;
 		}
@@ -294,88 +287,6 @@ class GitHubRepoReader {
 			context: ['repo' => $read->owner . '/' . $read->name, 'file' => __FILE__, 'line' => __LINE__]
 		);
 	}//end warnWhenTruncated()
-
-	/**
-	 * A predicate over repository paths: exact paths, and prefixes ending in `/`; [] matches all.
-	 *
-	 * @param array<int, string> $paths The wanted paths and prefixes.
-	 *
-	 * @return callable(string): bool
-	 */
-	private static function matcher(array $paths): callable {
-		$wanted = array_values(array_filter(array_map(static fn ($path): string => ltrim(trim((string)$path), '/'), $paths)));
-
-		return static function (string $path) use ($wanted): bool {
-			if (self::pathSegments(path: $path) === null) {
-				return false;
-			}
-
-			return $wanted === [] || self::matchesAny(path: $path, wanted: $wanted);
-		};
-	}//end matcher()
-
-	/**
-	 * Whether a path equals one of the wanted paths or lies below one of the wanted prefixes.
-	 *
-	 * @param string             $path   The repository path.
-	 * @param array<int, string> $wanted Exact paths, and prefixes ending in `/`.
-	 *
-	 * @return bool
-	 */
-	private static function matchesAny(string $path, array $wanted): bool {
-		foreach ($wanted as $entry) {
-			if ($path === $entry || self::isBelowPrefix(path: $path, prefix: $entry) === true) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end matchesAny()
-
-	/**
-	 * Whether a wanted entry is a prefix (it ends in `/`) and the path lies below it.
-	 *
-	 * @param string $path   The repository path.
-	 * @param string $prefix The wanted entry.
-	 *
-	 * @return bool
-	 */
-	private static function isBelowPrefix(string $path, string $prefix): bool {
-		return str_ends_with($prefix, '/') === true && str_starts_with($path, $prefix) === true;
-	}//end isBelowPrefix()
-
-	/**
-	 * The segments of a repository-relative path, or null when it is empty or leaves the repository.
-	 *
-	 * @param string $path The path.
-	 *
-	 * @return array<int, string>|null
-	 */
-	private static function pathSegments(string $path): ?array {
-		if (self::hasForbiddenCharacters(path: $path) === true) {
-			return null;
-		}
-
-		$segments = explode('/', ltrim($path, '/'));
-		foreach ($segments as $segment) {
-			if (in_array($segment, self::FORBIDDEN_SEGMENTS, true) === true) {
-				return null;
-			}
-		}
-
-		return $segments;
-	}//end pathSegments()
-
-	/**
-	 * Whether a path is empty or carries a NUL byte or a backslash.
-	 *
-	 * @param string $path The path.
-	 *
-	 * @return bool
-	 */
-	private static function hasForbiddenCharacters(string $path): bool {
-		return $path === '' || str_contains($path, "\0") === true || str_contains($path, '\\') === true;
-	}//end hasForbiddenCharacters()
 
 	/**
 	 * The contents API path of a file at the read's ref.
