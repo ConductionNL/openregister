@@ -78,7 +78,7 @@ final class AllErrorsSchemaParser extends SchemaParser {
 	): Schema {
 		$schema = parent::parseSchemaKeywords(info: $info, keywordValidator: $keywordValidator, parsers: $parsers, shared: $shared, hasRef: $hasRef);
 		if ($keywordValidator === null && get_class($schema) === ObjectSchema::class) {
-			return AllErrorsObjectSchema::of(schema: $schema);
+			return new AllErrorsObjectSchema(schema: $schema);
 		}
 
 		return $schema;

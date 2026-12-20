@@ -42,13 +42,11 @@ final class AllErrorsObjectSchema extends ObjectSchema {
 	 *
 	 * @param ObjectSchema $schema The schema Opis parsed, without a keyword validator.
 	 *
-	 * @return self The collecting schema.
-	 *
 	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
 	 */
-	public static function of(ObjectSchema $schema): self {
-		return new self($schema->info(), null, $schema->types, $schema->before, $schema->after);
-	}//end of()
+	public function __construct(ObjectSchema $schema) {
+		parent::__construct($schema->info(), null, $schema->types, $schema->before, $schema->after);
+	}//end __construct()
 
 	/**
 	 * Validate every keyword group; one error carrying every group's error.

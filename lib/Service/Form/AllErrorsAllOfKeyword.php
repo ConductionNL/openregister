@@ -42,13 +42,11 @@ final class AllErrorsAllOfKeyword extends AllOfKeyword {
 	 *
 	 * @param AllOfKeyword $keyword The keyword Opis parsed.
 	 *
-	 * @return self The collecting keyword.
-	 *
 	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-body-must-validate-through-the-canonical-manifest-validator
 	 */
-	public static function of(AllOfKeyword $keyword): self {
-		return new self($keyword->value);
-	}//end of()
+	public function __construct(AllOfKeyword $keyword) {
+		parent::__construct($keyword->value);
+	}//end __construct()
 
 	/**
 	 * Validate every branch; one error carrying each failing branch's error.

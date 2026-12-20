@@ -66,14 +66,14 @@ class AllErrorsKeywordsDirectTest extends TestCase {
 
 	/**
 	 * A false branch is its own error beside the other failing branches. Opis's parser refuses
-	 * `false` inside allOf, so only a keyword built directly (AllErrorsAllOfKeyword::of) carries one.
+	 * `false` inside allOf, so only a keyword built directly (new AllErrorsAllOfKeyword) carries one.
 	 *
 	 * @return void
 	 */
 	public function testAFalseBranchIsItsOwnErrorBesideTheOtherFailingBranches(): void {
 		$loader = new SchemaLoader(new AllErrorsSchemaParser());
 		$schema = $loader->loadObjectSchema(json_decode('{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object"}'));
-		$keyword = AllErrorsAllOfKeyword::of(new AllOfKeyword([false, json_decode('{"required":["a"]}')]));
+		$keyword = new AllErrorsAllOfKeyword(new AllOfKeyword([false, json_decode('{"required":["a"]}')]));
 
 		$error = $keyword->validate(new ValidationContext(json_decode('{"x":1}'), $loader, null, null, [], null, 10, false), $schema);
 		$this->assertSame('allOf', $error?->keyword());
@@ -93,7 +93,7 @@ class AllErrorsKeywordsDirectTest extends TestCase {
 	public function testBranchErrorsKeepTheBranchOrder(): void {
 		$loader = new SchemaLoader(new AllErrorsSchemaParser());
 		$schema = $loader->loadObjectSchema(json_decode('{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object"}'));
-		$keyword = AllErrorsAllOfKeyword::of(new AllOfKeyword([json_decode('{"required":["a"]}'), false, true, json_decode('{"required":["b"]}')]));
+		$keyword = new AllErrorsAllOfKeyword(new AllOfKeyword([json_decode('{"required":["a"]}'), false, true, json_decode('{"required":["b"]}')]));
 
 		$error = $keyword->validate(new ValidationContext(json_decode('{"x":1}'), $loader, null, null, [], null, 10, false), $schema);
 		$this->assertSame(['required', 'allOf', 'required'], self::leaves($error));
@@ -137,7 +137,7 @@ class AllErrorsKeywordsDirectTest extends TestCase {
 	}//end testAnIntegerIsCheckedAgainstTheNumberKeywords()
 
 	public function testOfKeepsTheBranchesAndTheParserSwapsTheKeyword(): void {
-		$this->assertInstanceOf(AllErrorsAllOfKeyword::class, AllErrorsAllOfKeyword::of(new AllOfKeyword([true])));
+		$this->assertInstanceOf(AllErrorsAllOfKeyword::class, new AllErrorsAllOfKeyword(new AllOfKeyword([true])));
 
 		$parser = new AllErrorsSchemaParser();
 		$info = new SchemaInfo(json_decode('{"allOf":[{"type":"string"}]}'), null);
