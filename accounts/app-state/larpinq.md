@@ -128,3 +128,7 @@
 - 2026-12-20T03:33Z cx-5 final: #1403 head 10b4fc11 (13 commits this run, 4 pushes, body updated). Since the 03:27Z note also: PaymentRequestListener::changed, ApiPathAliases::withVersionedAliases, FormSubmissionListener::handle, CharacterStatusGuard::check (+1 test: an invoice request is ignored). Unit 1571 green, psalm clean, phpmd both sets clean on lib, ratchet 0 findings on 341 units.
 - TRAP: per-file phpmd did not report ExcessiveClassComplexity for CharacterRequirementListener (49 -> 50 after one helper); run `phpmd lib text phpmd.xml` on the whole lib before pushing. That class needs a helper moved out first.
 - NEXT: classes at phpmd complexity 49-50 (PaymentFollowUp, TicketChoiceService, RegistrationService, CharacterRequirementListener, CharacterService) hold most remaining over-bound units; move pure static helpers into a small final class (cx-4 lesson) before splitting their units.
+
+## 2026-12-20T03:42:46Z rc-3 (sonnet, short pass)
+- Goal 1: main 4e54cd8b green; #1402, #1403, #1405 clean, none conflicting. Goals 2/3 unchanged.
+- Goal 4: 1 commit on larpinq#1403: OpenRegisterAutoloader::register (appId default string, appManager() helper). Unit 1571 green, phpmd lib clean, psalm clean. Remaining list as in cx-5's 03:27Z note (classes at phpmd complexity 49-50 first).

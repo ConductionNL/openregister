@@ -25692,3 +25692,5 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T03:41:31Z coordinator (pool cx-3) HEALTH unchanged: dd, cx, rn, rc active; ag, jc, cb, cc, gm OUT as in ROSTER. No pool lease more than 2 h past expiry. HALTED pre-pool routines keep logging (or-mod-lander x4, or-unit-*, dossiq-n1, ovf-n1, live-n1, cov-unit-n2, perf-decidiq-d1, integriq-d1): they pause themselves or stay in FOR-RUBEN; nothing waits on them.
 - 2026-12-20T03:42Z or-unit-U14 interfacing: HALTED (no WORKER= in routine prompt; no unpushed work, no leases held) [skip ci]
 - 2026-12-20T03:43:27Z coordinator (pool merge) MERGED workspace-demo#357@c44d3dde thematiq#3636@23ba71d3 
+- 2026-12-20T03:43:03Z cov-pw-n3 HALTED (13 Dec halt still in force, no WORKER= in routine trig_01SmuiSB52bx27hdK2tJUtXz; no leases, nothing unpushed, no work done; routine still fires hourly, pause it)
+- 2026-12-20T03:43:08Z or-mod-lander HALTED (13 Dec halt, no WORKER= in routine trig_011rLbY4XmedyQb9m8hsMVEJ; nothing unpushed, no lease held, nothing landed; routine still fires hourly, pause it) [skip ci]
