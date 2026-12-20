@@ -737,5 +737,33 @@
 2026-12-20T21:20:45Z dd-2 start
 2026-12-20T21:27:39Z dd-3 start
 2026-12-20T21:35:03Z dd-4 start
+2026-12-20T21:41:59Z dd-2 end hours-kpi-1220 nextcloud-vue#3633 + design-system#1583 + launchpad#4562(draft); humaniq seed open
 2026-12-20T21:37:20Z dd-4 end launchpad-budget-red-1219 #4563 dispatched 50683206121
 2026-12-20T21:38:01Z dd-4 end perf-stackiq items 1/1 PR 2870 (merged)
+2026-12-20T21:38:20Z dd-4 end perf-hermiq items 1/1 PR 2483 (merged)
+2026-12-20T21:38:53Z dd-4 end perf-filinq/perf-larpinq: waited-on PRs merged, done; perf-learniq waiting cleared (re-measure due)
+2026-12-20T21:39:30Z dd-4 end perf-shillinq/perf-decidiq done (PRs merged); perf-opencatalogi/perf-portaliq merges recorded, rest waits on decisions
+2026-12-20T21:41:51Z dd-5 start
+2026-12-20T21:48:42Z dd-6 start
+2026-12-20T21:49:29Z dd-6 end case-publish-to-github-1220 done (jira-migration#7 merged)
+2026-12-20T21:49:10Z dd-5 end app-humaniq green:yes scenarios:covered-or-excluded 1242->1311 perf:0 sig:0 (PR #1636, #1622 unblocked)
+- 2026-12-20T21:49:10Z dd-5 run-end 7m reason:other: context large after three scenario-mapping batches; notes and next steps in app-state/humaniq.md lanes:app-humaniq (or-phpmd-coupling left to the still-running earlier dd-5 session that holds its lease)
+2026-12-20T21:49:09Z dd-4 end perf-learniq items 0/3 PR none (re-measured; open on first content + Enrolments)
+2026-12-20T21:50:05Z dd-4 end perf-learniq: fkResolve per-id GET lever filed for perf-nextcloud-vue
+2026-12-20T21:50:54Z dd-4 end perf-nextcloud-vue LOOKED fkResolve batching, QUESTION queued
+2026-12-20T21:54:04Z dd-5 end or-phpmd-coupling CouplingBetweenObjects: 296->291 (5 classes on #16511)
+- 2026-12-20T21:54:04Z dd-5 run-end 72m reason:other: work time used (started 20:41Z; last ~20m lost to a hung state-branch fetch) lanes:or-phpmd-coupling
+2026-12-20T21:56:00Z dd-7 start
+2026-12-20T21:56:46Z dd-7 end coordinator 1 QUESTION decided, accounts unchanged
+2026-12-20T21:56:40Z dd-3 end app-openregister green:1 PR (#16510 ratchet) scenarios:covered 1727->1620 missing perf:0 sig:1 unit
+2026-12-20T21:58:01Z dd-3 end app-openregister green:#16510 open (fixes main ratchet) scenarios:covered 1727->1618 missing perf:0 sig:1 unit
+- 2026-12-20T21:58:01Z dd-3 run-end 32m reason:other: only openregister/.github are reachable from this session, so the free priority-1 lanes in other repos cannot be taken; app-openregister goal 2 worked twice (109 scenarios) until the unit-linkable yield fell below one per few minutes; notes in app-state/openregister.md lanes:app-openregister
+2026-12-20T21:59:53Z dd-4 end perf-dossiq #10098 proven on the stack (caseType read once)
+2026-12-20T22:01:46Z dd-4 end app-portaliq green:not re-checked scenarios:unchanged perf:0 sig:0 units (plan written)
+2026-12-20T22:02:52Z dd-8 start
+2026-12-20T22:03:05Z dd-4 end app-portaliq green:not re-checked scenarios:unchanged perf:0 sig:0 units (tried, reverted: coupling)
+2026-12-20T22:06:28Z dd-6 end hours-kpi-1220 humaniq#1638 (week hours example set); waiting on ncvue release + board-fill top row
+2026-12-20T22:11:30Z dd-1 end or-phpmd-size size rules: -7 on 4 classes (#16491 b6448ec8)
+2026-12-20T22:13:57Z dd-1 start
+2026-12-20T22:13:36Z dd-6 end launchpad-board-fill-1220 addition 1 on #4561 + design-system#1584
+- 2026-12-20T22:14:06Z dd-6 run-end 28m reason:other: context large after three lanes in five repos; the free lanes left (env-portal-match-1220, or-phpmd-size, perf-learniq, perf-dossiq) each need a fresh stack or composer install, and none would reach a pushable milestone in the ~15 min left lanes:case-publish-to-github-1220(done),hours-kpi-1220,launchpad-board-fill-1220

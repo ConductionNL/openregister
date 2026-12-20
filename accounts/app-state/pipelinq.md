@@ -283,3 +283,9 @@ Requirement already satisfied: pathspec in /usr/local/lib/python3.13/site-packag
 - Pushed 2 commits onto the open refactoring PR branch feature/refactor-pipelinq-lizard-units-dd8-20261220 (head after: split of ConvertTicketToRequestNode::execute): ConvertRequestToCaseNode::execute, SendContractToInvoicingNode::execute, ConvertTicketToRequestNode::execute each now loop over a private per-item method (options() helper for the convert call). Flow tests 51 OK, one mutation per file caught, phpcs/phpmd clean, phpstan only the old $urls property.onlyWritten lines.
 - Next lizard units (NLOC>15 or CCN>5): ProviderSubjectHandler::subjectTexts 25, WebChatStore::one 25/7, Application::boot 27 / register 38 (long registration lists), HandoverNodeItems::itemId 13/7, ManifestDependencies::ids 21/6 and parse 17/7, CaseTypeContributionProvider::getCaseTypes 28. Use `python3 -m lizard lib -l php -C 5 -L 15 -w`.
 - Setup: bash ~/st/bin/composer-cloud.sh ~/pq; vendor/bin/phpunit -c phpunit-unit.xml tests/Unit/Flow.
+
+## 2026-12-20T21:42:52Z cb-7 (opus) stream-dedup-1220
+- feature/refactoring: TouchpointService::referenceId was a copy of the new StoredReference trait's reference(); routed to the trait: pipelinq#5436 (Touchpoint|StoredRowReads 29 tests green, phpcs clean). test-coverage: one entity-notes scenario has a prose and a named exclude (left). Sms/WhatsApp adapter tests with identical bodies test different adapters (not duplicates).
+
+## 2026-12-20T22:08:42Z rn-6 (sonnet, app-pipelinq), short check
+- Goal 1: main f6d338c5 green (40 success, 16 skipped). Open PRs: only dependabot bumps and the #5426 promotion draft; none conflicting. The coverage, perf and refactoring PRs have merged. No code this run; next: dd-3's remaining lizard units list above, after fetching feature/refactoring (9f034031) to see which are already split.

@@ -1,1 +1,1 @@
-2026-12-20T20:57:27Z cc-4 no push; main green, cheap cov scenarios mined out (see app-state)
+2026-12-20T22:03:05Z dd-4 goal 4: CollectionScope value object tried and reverted (phpmd coupling 13->14 on PortalObjectReader); plan in app-state

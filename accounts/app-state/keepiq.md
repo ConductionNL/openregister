@@ -347,3 +347,9 @@
 - keepiq#2342 head c1ac2305 (one push): new testWritingUserCannotReadBackASecretWrittenForAnApplication (get and loadForUpdate refuse the writing user; mutation of loadOwned caught); application-mgmt 'Write secret for application' linked @e2e exclude (phpunit). Targeted SecretServiceCreateRowTest 7 OK; full suite not rerun.
 - Env: composer-local route needs phpstan removed from composer-local.lock too, and COMPOSER_ALLOW_SUPERUSER=1. keepiq needs add_repo (push) in a session scoped to openregister only.
 - Left: link-sharing x3 and application-mgmt dashboard x2 need Playwright stack; rest is drift per earlier notes.
+
+## 2026-12-20T21:42:52Z cb-7 (opus) stream-dedup-1220
+- feature/test-coverage: one repeated @e2e exclude in app-shell removed: keepiq#2353. Nothing else duplicated; no conflicting PRs.
+
+## 2026-12-20T21:57:46Z cc-4 (sonnet), app-keepiq
+- Goal 1: main 4cf5a467 green (45 success, 16 skipped); #2342-#2346 merged; only dependabot PRs open. Goal 2: keepiq#2354 (into feature/test-coverage) links terraform-provider 'Ephemeral read' and 'Rotate' scenarios to TestTerraformEndToEnd; ran green with Terraform 1.11.4 (download from releases.hashicorp.com works in the sandbox; KEEPIQ_TF_BIN). Left: browser-only scenarios (link-sharing, application-mgmt dashboard) need the Playwright stack; rest is drift per earlier notes.

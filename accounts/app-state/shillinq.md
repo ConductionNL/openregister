@@ -283,3 +283,7 @@
 
 ## 2026-12-20T21:25:36Z cb-7 (opus) stream-dedup-1220
 - No duplicates from the workstream merge: test-coverage double @e2e lines are requirement-level tags; refactoring's identical private save() helpers are the pre-existing per-service pattern, not double work; no conflicting PRs.
+
+## 2026-12-20T21:59:40Z rn-4 (sonnet)
+- Main CI green. shillinq#4073 (non-draft, feature/cov-shillinq-rn4-1220 -> feature/test-coverage): 3 scenarios linked (investeringsaftrek EIA classification and EIA/MIA cumulation, sepa RCUR default); gate-19 1808 -> 1805. Name-match harvesting is saturated: a Jaccard ranking at 0.28 over method names gave only noise. Next coverage needs new tests (e.g. SEPA scenarios FRST default, one-off mandate, pre-notification lead time) rather than links.
+- Note: the working checkout with vendor is /home/user/shillinq (composer-cloud.sh installs there), not ~/shillinq.
