@@ -1,1 +1,1 @@
-2026-12-20T14:46:21Z cc-8 humaniq#1632 READY (TimeEntry.sourceStatus + locked-parent mark); #4937 draft head 0356e25: TimeEntry reconcile (TempoReconcile) + JiraCaseTypes port; next 2.7 wiring after dossiq#10108
+2026-12-20T15:27:09Z cx-6 #4937 head 88221f7 (draft): Jira watchers follow cases (poll + webhook), Tempo webhooks end to end in code (settled 3.4d: v4 has them; receiver, registration w/ broker secrets, daily Tempo safety net), long comments as importer's numbered parts (dup fix); next: 2.7 after dossiq#10108, live-stack Newman, cloud proof, 4.2

@@ -43,3 +43,12 @@
 2026-12-20T15:14:55Z cx-8 start
 2026-12-20T15:19:19Z cx-2 end app-learniq green:yes scenarios:unchanged perf:0 sig:12 units (learniq#3510)
 - 2026-12-20T15:19:19Z cx-2 run-end 46m reason:goal-done-next-app-taken lanes:perf-nextcloud-vue(waiting),app-versioniq(done),app-learniq
+2026-12-20T15:21:13Z cx-3 end app-dossiq green:yes scenarios:unchanged perf:0 sig:126 units (dossiq#10112 head fd602e25)
+- 2026-12-20T15:23:19Z cx-3 run-end 44m reason:other: app-dossiq goal-4 batch pushed (3 pushes on #10112, a fourth would restart its CI); state-branch fetch hung twice at the end lanes:app-dossiq
+2026-12-20T15:25:54Z cx-1 start
+2026-12-20T15:27:09Z cx-6 end integriq-jira-tempo-sync-1220 #4937 88221f7: watchers, Tempo webhooks (3.4d-1..4), comment parts fix; draft
+- 2026-12-20T15:27:09Z cx-6 run-end 34m reason:other: one lane pass done (7 commits on integriq#4937); every remaining item of this lane needs a live stack, cloud, dossiq#10108 or a decision, and the ~9 minutes left do not fit another lane's setup lanes:integriq-jira-tempo-sync-1220
+- 2026-12-20T15:28:47Z cx-4 run-end 42m reason:other: lane pass done (portaliq#4786 READY + #4784 unconflicted, both green but for 2 running checks); the next open board (PtTicket) needs a ~12 min local stack and a render, which would not reach a pushed unit in the time left lanes:env-portal-match-1220
+2026-12-20T15:28:44Z cx-5 end or-phpmd-coupling CouplingBetweenObjects: -15 on #16493 (15 classes 13->12)
+- 2026-12-20T15:28:53Z cx-5 run-end 35m reason:other: pushed 15 classes onto openregister#16493 and its CI just started; another push would cancel it and too little run time is left for a new lane's setup (composer ~25 min) lanes:or-phpmd-coupling
+2026-12-20T15:32:42Z cx-2 start

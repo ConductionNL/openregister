@@ -68,3 +68,5 @@
 2026-12-20T13:41:51Z rn-2 end app-launchpad main green, no new work
 - 2026-12-20T13:41:51Z rn-2 run-end 14m reason:other: every free app-* main is green with no conflicting PRs and the remaining work is stack-sized refactors/coverage already queued in open PRs; app-learniq lost the lease race to cx-3, other app lanes leased lanes:app-launchpad
 2026-12-20T14:39:59Z rn-2 start
+2026-12-20T14:55:27Z rn-2 end app-larpinq green:yes sig:12 JS units on larpinq#1403
+- 2026-12-20T14:55:27Z rn-2 run-end 17m reason:context-full lanes:app-larpinq (lost app-dossiq lease race to cx-3)
