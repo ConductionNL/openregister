@@ -30292,3 +30292,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T23:26:00Z integriq-d1 HALTED
 - 2026-12-20T23:27Z or-unit-U08 HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
 - 2026-12-20T23:30Z or-unit-U13 HALTED: no WORKER= in routine prompt, no unpushed work, no leases held [skip ci]
+- 2026-12-20T23:36:41Z app-openregister (pool dd-5) NOTE main red in the Newman job's PHPUnit step (seen on 733c5c92 and #16517): DataProvidersAreAttributesTest (FlowRunAttributionTest.php:464 @dataProvider docblock), SearchPaginationScenarioTest::testAnOffsetStartsThereAndLinksBothWays (3.0 vs 3), ProcessingLogBsnReadScenarioTest::testReadingABsnBearingObjectIsLoggedAgainstTheAttributedActivity. Goal-1 work for the next app-openregister owner.
