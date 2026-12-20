@@ -56,3 +56,5 @@
 2026-12-20T09:16:20Z rn-2 end app-buildiq green:yes scenarios:n/a perf:0 done sig:34 units
 - 2026-12-20T09:16:20Z rn-2 run-end 38m reason:context-full lanes:app-buildiq
 2026-12-20T09:40:00Z rn-2 start
+2026-12-20T09:41:18Z rn-2 end app-larpinq main green; #1408 conflict fixed (4a55aa78); no coverage/perf/sig work this run
+2026-12-20T09:41:18Z rn-2 pool run-end 14m reason:other: only larpinq conflict fix was free work, other lanes leased/waiting, budget of effort spent lanes:app-larpinq
