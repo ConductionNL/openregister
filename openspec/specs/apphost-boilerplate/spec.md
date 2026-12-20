@@ -118,6 +118,7 @@ Every AppHost generic class SHALL be subclassable (no `final`, protected hook me
 - **WHEN** an authenticated user calls `setPreference('support-dialog-seen', '1')` then `getPreference('support-dialog-seen')` on a leaf app that adopted AppHost
 - **THEN** the value `'1'` is stored under the leaf app's `IConfig` user namespace with key `pref_support-dialog-seen` and returned as `{value: '1'}`
 - **AND** a subsequent `setPreference('support-dialog-seen', '')` clears it and returns `{value: null}`
+- @e2e exclude covered by tests/Unit/AppHost/BootstrapFactoryChainTest.php::testPreferencesControllerRoundTripsPerUserValue (phpunit)
 
 #### Scenario: User-scoped, no cross-user access
 

@@ -144,6 +144,7 @@ Register objects MUST be exportable in CSV (already implemented via `ExportServi
 - **THEN** `PhpSpreadsheet\Writer\Ods` MUST generate the file with the same headers and data as the XLSX export
 - **AND** the Content-Type MUST be `application/vnd.oasis.opendocument.spreadsheet`
 - **AND** relation name resolution and RBAC filtering MUST be identical to the Excel export path
+- @e2e exclude covered by tests/Unit/Controller/ObjectExportControllerTest.php::testExportReturnsOdsWithTheSameSheetAsExcel (phpunit)
 
 #### Scenario: Export entire register to multi-sheet Excel
 - **GIVEN** register `gemeente-register` with schemas `personen` (500 objects) and `adressen` (800 objects)

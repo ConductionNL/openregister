@@ -23,6 +23,7 @@ point selection is owned by the leaf; OpenRegister owns the render contract.
 - **WHEN** `MapsOverviewService::registerOverview('cases-on-map', register, schema, ...)` is called
 - **THEN** a page widget `maps-overview:cases-on-map` of type `map` MUST be registered
 - **AND** its config MUST carry the register / schema scope and a declarative base layer
+- @e2e exclude covered by tests/Unit/Search/Service/MapsOverviewServiceTest.php::testRegisterDeclaresMapWidgetWithDefaultBaseLayer (phpunit)
 
 #### Scenario: Empty key or missing scope is rejected
 - **GIVEN** an authenticated user

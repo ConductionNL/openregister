@@ -176,6 +176,7 @@ clearing an override on one object MUST NOT affect any other object.
 #### Scenario: Overrides are isolated to their object
 - **WHEN** an override is set on one master object
 - **THEN** other master objects of the same schema MUST recompute unchanged from their trust tiers
+- @e2e exclude covered by tests/Unit/Listener/SurvivorshipRecomputeListenerTest.php::testOverridesAreIsolatedBetweenObjects (phpunit)
 
 ### Requirement: Survivorship override endpoint sets and clears an attribute override
 OpenRegister SHALL expose `POST /api/objects/survivorship/{id}/override` that
