@@ -1892,3 +1892,4 @@
 - 2026-12-20T04:06:29Z cx-2 run-end 33m reason:other: ended at 33m; launchpad-budget-red-1219 reached a wait point (proof dispatch 50578969601) and the remaining KVK demo reds need a demo-seed stack that does not fit the time left lanes:launchpad-budget-red-1219
 2026-12-20T04:10:20Z cx-7 start
 2026-12-20T04:10:52Z cx-7 end perf-planninq items 0/0 PR none (done)
+2026-12-20T04:15:05Z cx-8 start
