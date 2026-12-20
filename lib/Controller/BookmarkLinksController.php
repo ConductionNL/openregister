@@ -249,7 +249,7 @@ class BookmarkLinksController extends Controller {
 	 *
 	 * @return array<int, string> The tags.
 	 */
-	private function textTags(mixed $rawTags): array {
+	private function textTags($rawTags): array {
 		$tags = [];
 		if (is_array($rawTags) === true) {
 			foreach ($rawTags as $tag) {

@@ -191,7 +191,7 @@ class ThresholdEvaluationService {
 	 *
 	 * @return array<string, mixed>|null The trigger, or null when the spec is not a threshold notification.
 	 */
-	private function thresholdTrigger(mixed $spec): ?array {
+	private function thresholdTrigger($spec): ?array {
 		if (is_array($spec) === false) {
 			return null;
 		}

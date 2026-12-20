@@ -287,7 +287,7 @@ class CalDavVtodoObjectSourceProvider implements ObjectSourceProvider {
 	 *
 	 * @return mixed The status string, a list of them, or null for every status.
 	 */
-	private function statusFilter(array $query): mixed {
+	private function statusFilter(array $query) {
 		return ($query['filters']['status'] ?? null);
 	}//end statusFilter()
 

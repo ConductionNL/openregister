@@ -508,7 +508,7 @@ class CospendProvider extends AbstractIntegrationProvider {
 	 *
 	 * @return int|null
 	 */
-	private function intOrNull(mixed $value): ?int {
+	private function intOrNull($value): ?int {
 		if ($value === null) {
 			return null;
 		}

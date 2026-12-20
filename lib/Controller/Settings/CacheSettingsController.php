@@ -377,7 +377,7 @@ class CacheSettingsController extends Controller {
 	 *
 	 * @return list<string> The file names; apps.json for an unknown type.
 	 */
-	private function appStoreCacheFiles(mixed $type): array {
+	private function appStoreCacheFiles($type): array {
 		return match ($type) {
 			'apps' => ['apps.json'],
 			'categories' => ['categories.json'],

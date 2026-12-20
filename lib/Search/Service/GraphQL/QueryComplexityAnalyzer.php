@@ -209,7 +209,7 @@ class QueryComplexityAnalyzer {
 	 *
 	 * @return array{depth: int, costs: array<int, int|float>}
 	 */
-	private function analyzeSelection(mixed $selection, SelectionContext $context): array {
+	private function analyzeSelection($selection, SelectionContext $context): array {
 		if ($selection instanceof FieldNode) {
 			return $this->analyzeField(field: $selection, context: $context);
 		}
