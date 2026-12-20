@@ -606,17 +606,20 @@ The system MUST keep the `openregister_translations` sidecar in sync with transl
 - **GIVEN** an `ObjectCreatedEvent` carrying an `ObjectEntity`
 - **WHEN** `TranslationProjectionListener::handle()` processes it
 - **THEN** it MUST call `TranslationProjectionService::project($object)`
+- @e2e exclude a lifecycle listener with no screen of its own (inline path; with deferral on TranslationProjectionJob makes the same call); asserted by phpunit:Listener\TranslationProjectionListenerTest::testACreatedObjectIsProjected
 
 #### Scenario: Re-project on update using the new object state
 - **GIVEN** an `ObjectUpdatedEvent`
 - **WHEN** `handle()` processes it
 - **THEN** it MUST read the new state via `getNewObject()`
 - **AND** call `TranslationProjectionService::project($object)`
+- @e2e exclude a lifecycle listener with no screen of its own; asserted by phpunit:Listener\TranslationProjectionListenerTest::testAnUpdateProjectsTheNewStateNotTheOld
 
 #### Scenario: Re-project on transition
 - **GIVEN** an `ObjectTransitionedEvent` carrying an `ObjectEntity`
 - **WHEN** `handle()` processes it
 - **THEN** it MUST call `TranslationProjectionService::project($object)`
+- @e2e exclude a lifecycle listener with no screen of its own; asserted by phpunit:Listener\TranslationProjectionListenerTest::testATransitionReProjectsTheObject
 
 #### Scenario: Purge on deletion
 - **GIVEN** an `ObjectDeletedEvent` carrying an `ObjectEntity`
@@ -628,6 +631,7 @@ The system MUST keep the `openregister_translations` sidecar in sync with transl
 - **GIVEN** a lifecycle event whose payload is not an `ObjectEntity`
 - **WHEN** `handle()` processes it
 - **THEN** neither `project()` nor `purge()` MUST be called (the `instanceof ObjectEntity` guard short-circuits)
+- @e2e exclude a lifecycle listener with no screen of its own; asserted by phpunit:Listener\TranslationProjectionListenerTest::testAnotherEventNeitherProjectsNorPurges
 
 #### Notes
 - The projection sidecar (`openregister_translations`) and `TranslationProjectionService` are introduced by the in-flight `i18n-source-of-truth` / `i18n-api-language-negotiation` changes; this listener is the reactive write-side that those changes rely on.

@@ -192,6 +192,7 @@ Recipients resolve to the report's configured `recipients` list when non-empty, 
 - **THEN** the export is written to the owner's configured Files folder
 - **AND** an email is sent to the resolved recipients with the export file attached
 - **AND** `lastStatus` is set to `success`
+- @e2e exclude a background job's delivery with no screen of its own; asserted by phpunit:Service\ScheduledReportServiceEmailDeliveryTest::testBothModeDeliversFilesAndEmail
 
 #### Scenario: Email-only mode never touches Files
 - **GIVEN** an enabled, due scheduled report with `deliveryMode: "email"`
@@ -199,6 +200,7 @@ Recipients resolve to the report's configured `recipients` list when non-empty, 
 - **THEN** no Files write is attempted
 - **AND** the owner-resolved or configured recipients receive the export by email
 - **AND** `lastStatus` is set to `success`
+- @e2e exclude a background job's delivery with no screen of its own; asserted by phpunit:Service\ScheduledReportServiceEmailDeliveryTest::testEmailModeSendsEmailAndSkipsFiles and Service\ScheduledReportServiceEmailDeliveryTest::testDefaultRecipientIsOwnerEmailWhenNoneConfigured
 
 #### Scenario: Oversize export omits the attachment and falls back to Files with a link
 - **GIVEN** a scheduled report with `deliveryMode: "email"` whose rendered export exceeds the 10MB attachment cap
@@ -220,23 +222,27 @@ Recipients resolve to the report's configured `recipients` list when non-empty, 
 - **THEN** the export is still written to the owner's Files
 - **AND** `lastStatus` is set to `email_failed` (not `failed`), with `lastError` describing the email failure
 - **AND** the owner is notified that the report was delivered, with a note that email delivery failed
+- @e2e exclude a background job's delivery with no screen of its own; asserted by phpunit:Service\ScheduledReportServiceEmailDeliveryTest::testEmailFailureIsIsolatedWhenFilesSucceeds
 
 #### Scenario: Email-only leg failure marks the report failed
 - **GIVEN** a scheduled report with `deliveryMode: "email"` and `IMailer::send()` throwing
 - **WHEN** the report runs
 - **THEN** nothing was delivered
 - **AND** `lastStatus` is set to `failed` with the email failure reason in `lastError`
+- @e2e exclude a background job's delivery with no screen of its own; asserted by phpunit:Service\ScheduledReportServiceEmailDeliveryTest::testEmailOnlyFailureMarksReportFailedWithoutTouchingFiles
 
 #### Scenario: Recipients default to the owner's own email address
 - **GIVEN** a scheduled report with `deliveryMode: "email"` and an empty `recipients` list, owned by a user with a Nextcloud email address on file
 - **WHEN** the report runs
 - **THEN** the delivery email is sent to the owner's own email address
+- @e2e exclude a background job's delivery with no screen of its own; asserted by phpunit:Service\ScheduledReportServiceEmailDeliveryTest::testDefaultRecipientIsOwnerEmailWhenNoneConfigured
 
 #### Scenario: Owner without an email address and no configured recipients fails the email leg
 - **GIVEN** a scheduled report with `deliveryMode: "email"`, an empty `recipients` list, and an owner with no email address on file
 - **WHEN** the report runs
 - **THEN** the email leg fails with a reason describing the missing recipient, without ever calling `IMailer::send()`
 - **AND**, if `deliveryMode` were `both` instead, the Files leg would still succeed and `lastStatus` would be `email_failed`
+- @e2e exclude a background job's delivery with no screen of its own; asserted by phpunit:Service\ScheduledReportServiceEmailDeliveryTest::testOwnerWithoutEmailAndNoRecipientsFailsEmailOnlyMode and Service\ScheduledReportServiceEmailDeliveryTest::testOwnerWithoutEmailStillDeliversFilesUnderBothMode
 
 ### Requirement: The delivered-notification wording MUST cover every delivery mode without a new notification subject
 `Notifier::prepareScheduledReportDelivered()` SHALL render mode-aware wording for the existing `scheduled_report_delivered` subject: Files-only wording for `deliveryMode: files` (unchanged from `scheduled-report-jobs`), email-only wording (no Files action link) for `deliveryMode: email`, and combined wording for `deliveryMode: both`. When the run's outcome carried an email failure reason (`lastStatus: email_failed`), the parsed message SHALL append a note describing the email failure. No new notification subject SHALL be introduced for any of these cases.

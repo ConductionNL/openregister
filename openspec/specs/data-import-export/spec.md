@@ -2158,6 +2158,7 @@ Loading an encrypted set SHALL ask for the same passphrase or export key, SHALL 
 - **WHEN** an administrator loads it with the wrong passphrase
 - **THEN** the load is refused with "This file was changed or the key is wrong"
 - **AND** the receiving instance holds no register, schema or object from the set
+- @e2e exclude an instance-set load job with no screen of its own; asserted by phpunit:Service\Import\InstanceSetJobsTest::testAWrongPassphraseIsRefusedAndLoadsNothing
 
 #### Scenario: a truncated file is not read as a smaller set
 
