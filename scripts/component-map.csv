@@ -5220,6 +5220,7 @@ Service/Observability/ObjectCountMetricsProvider.php,,Service,,,,,Integrations
 Service/Observability/CacheMetricsProvider.php,,Service,,,,,Integrations
 Service/Observability/ImportJobMetricsProvider.php,,Service,,,,,Integrations
 Service/Observability/RequestAlertEvaluator.php,,Service,,,,,Integrations
+Service/Observability/RequestAlertWindow.php,,Service,,,,,Integrations
 Service/Observability/MonitoringOverview.php,,Service,,,,,Integrations
 Service/Observability/RequestAlertMetricsProvider.php,,Service,,,,,Integrations
 BackgroundJob/RequestAlertJob.php,,BackgroundJob,,,,,Integrations

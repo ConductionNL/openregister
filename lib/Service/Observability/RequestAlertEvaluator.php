@@ -90,13 +90,6 @@ class RequestAlertEvaluator {
 	public const SUBJECT_RESPONSE_TIME = 'observability_response_time';
 
 	/**
-	 * The percentile the response time threshold applies to.
-	 *
-	 * @var float
-	 */
-	private const PERCENTILE = 0.95;
-
-	/**
 	 * The snapshot read when none is stored: no time, nothing counted, nothing exceeded.
 	 *
 	 * @var array{at: null, requests: int, errors: int, sumMs: int, buckets: array<string, int>,
@@ -113,6 +106,13 @@ class RequestAlertEvaluator {
 	];
 
 	/**
+	 * Measures the window between two snapshots.
+	 *
+	 * @var RequestAlertWindow
+	 */
+	private readonly RequestAlertWindow $windows;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param RequestMetricsStore  $store     The cumulative request rows.
@@ -126,6 +126,7 @@ class RequestAlertEvaluator {
 		private readonly ITimeFactory $time,
 		private readonly AdministratorAlerter $alerter,
 	) {
+		$this->windows = new RequestAlertWindow();
 	}//end __construct()
 
 	/**
@@ -138,9 +139,9 @@ class RequestAlertEvaluator {
 	public function evaluate(): array {
 		$previous = $this->snapshot();
 		$current  = $this->currentTotals();
-		$window   = self::window(previous: $previous, current: $current);
+		$window   = $this->windows->window(previous: $previous, current: $current);
 		$outcome  = $this->judge(previous: $previous, window: $window);
-		$summary  = self::summary(window: $window);
+		$summary  = $this->windows->summary(window: $window);
 
 		$this->appConfig->setValueString(
 			AppIdentity::APP_ID,
@@ -173,38 +174,6 @@ class RequestAlertEvaluator {
 			'responseTimeExceeded' => $this->judgeResponseTime(window: $window, wasExceeded: $previous['responseTimeExceeded']),
 		];
 	}//end judge()
-
-	/**
-	 * The summary of a window kept for the dashboard, or null without one.
-	 *
-	 * @param array{minutes: int, requests: int, errors: int, sumMs: int, buckets: array<string, int>}|null $window The window.
-	 *
-	 * @return array{minutes: int, requests: int, errors: int, averageMs: int|null}|null
-	 */
-	private static function summary(?array $window): ?array {
-		if ($window === null) {
-			return null;
-		}
-
-		return [
-			'minutes' => $window['minutes'],
-			'requests' => $window['requests'],
-			'errors' => $window['errors'],
-			'averageMs' => self::averageMs(window: $window),
-		];
-	}//end summary()
-
-	/**
-	 * The length of the window between two snapshots in whole minutes, at least one.
-	 *
-	 * @param array<string, mixed> $previous The previous snapshot.
-	 * @param array<string, mixed> $current  The totals now.
-	 *
-	 * @return int
-	 */
-	private static function minutes(array $previous, array $current): int {
-		return max(1, (int) round(($current['at'] - $previous['at']) / 60));
-	}//end minutes()
 
 	/**
 	 * The stored outcomes, both false when there is no snapshot or no threshold.
@@ -246,67 +215,6 @@ class RequestAlertEvaluator {
 			'averageMs' => $average,
 		];
 	}//end lastWindow()
-
-	/**
-	 * The average duration of a window's requests in whole milliseconds, null without timed requests.
-	 *
-	 * @param array{requests: int, errors: int, sumMs: int, buckets: array<string, int>} $window The window.
-	 *
-	 * @return int|null
-	 */
-	private static function averageMs(array $window): ?int {
-		$timed = array_sum($window['buckets']);
-		if ($timed <= 0) {
-			return null;
-		}
-
-		return (int) round($window['sumMs'] / $timed);
-	}//end averageMs()
-
-	/**
-	 * The p95 of a set of non-cumulative bucket counts, in milliseconds, or null without observations.
-	 *
-	 * @param array<int|string, int> $buckets Count per bound in ms, `inf` for above the largest.
-	 *
-	 * @return float|null
-	 *
-	 * @spec openspec/specs/production-observability/spec.md#requirement-alerting-threshold-configuration
-	 */
-	public static function percentileMs(array $buckets): ?float {
-		$total = array_sum($buckets);
-		if ($total <= 0) {
-			return null;
-		}
-
-		return self::valueAtRank(buckets: $buckets, rank: (self::PERCENTILE * (float) $total));
-	}//end percentileMs()
-
-	/**
-	 * The value at a rank of the bucket counts, interpolated linearly inside its bucket.
-	 *
-	 * Above the largest bound it counts as that bound.
-	 *
-	 * @param array<int|string, int> $buckets Count per bound in ms.
-	 * @param float                  $rank    The rank, between 0 and the total count.
-	 *
-	 * @return float
-	 */
-	private static function valueAtRank(array $buckets, float $rank): float {
-		$lower = 0.0;
-		$seen  = 0.0;
-		foreach (RequestMetricsRecorder::DURATION_BUCKETS_MS as $bound) {
-			$count = (float) ($buckets[(string) $bound] ?? 0);
-			$upper = (float) $bound;
-			if ($count > 0.0 && ($seen + $count) >= $rank) {
-				return ($lower + (($upper - $lower) * (($rank - $seen) / $count)));
-			}
-
-			$seen += $count;
-			$lower = $upper;
-		}
-
-		return $lower;
-	}//end valueAtRank()
 
 	/**
 	 * Judge the error rate of a window, alerting when it starts exceeding.
@@ -361,7 +269,7 @@ class RequestAlertEvaluator {
 	 */
 	private function judgeResponseTime(array $window, bool $wasExceeded): bool {
 		$threshold = $this->threshold(key: self::RESPONSE_TIME_KEY);
-		$p95       = self::percentileMs(buckets: $window['buckets']);
+		$p95       = $this->windows->percentileMs(buckets: $window['buckets']);
 		if ($threshold === null || $p95 === null) {
 			return false;
 		}
@@ -427,47 +335,6 @@ class RequestAlertEvaluator {
 
 		return $buckets;
 	}//end bucketTotals()
-
-	/**
-	 * The difference between two snapshots, or null when there is no usable previous one.
-	 *
-	 * A total that went down (rows removed by the retention cleanup) starts a new baseline.
-	 *
-	 * @param array<string, mixed>                                                      $previous The previous snapshot.
-	 * @param array{at: int, requests: int, errors: int, sumMs: int, buckets: array<string, int>} $current  The totals now.
-	 *
-	 * @return array{minutes: int, requests: int, errors: int, sumMs: int, buckets: array<string, int>}|null
-	 */
-	private static function window(array $previous, array $current): ?array {
-		if ($previous['at'] === null || $current['requests'] < $previous['requests'] || $current['errors'] < $previous['errors']) {
-			return null;
-		}
-
-		return [
-			'minutes' => self::minutes(previous: $previous, current: $current),
-			'requests' => ($current['requests'] - $previous['requests']),
-			'errors' => ($current['errors'] - $previous['errors']),
-			'sumMs' => max(0, ($current['sumMs'] - $previous['sumMs'])),
-			'buckets' => self::bucketDelta(previous: $previous['buckets'], current: $current['buckets']),
-		];
-	}//end window()
-
-	/**
-	 * The bucket counts added since the previous snapshot, never below zero.
-	 *
-	 * @param array<string, int> $previous The previous bucket counts.
-	 * @param array<string, int> $current  The bucket counts now.
-	 *
-	 * @return array<string, int>
-	 */
-	private static function bucketDelta(array $previous, array $current): array {
-		$buckets = [];
-		foreach ($current as $bound => $count) {
-			$buckets[(string) $bound] = max(0, ($count - (int) ($previous[(string) $bound] ?? 0)));
-		}
-
-		return $buckets;
-	}//end bucketDelta()
 
 	/**
 	 * The stored snapshot, with `at` null when there is none.

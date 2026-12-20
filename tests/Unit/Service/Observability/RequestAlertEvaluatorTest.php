@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Observability;
 
 use OCA\OpenRegister\Service\Observability\AdministratorAlerter;
 use OCA\OpenRegister\Service\Observability\RequestAlertEvaluator;
+use OCA\OpenRegister\Service\Observability\RequestAlertWindow;
 use OCA\OpenRegister\Service\Observability\RequestMetricsStore;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
@@ -312,10 +313,10 @@ final class RequestAlertEvaluatorTest extends TestCase {
 	}//end testAnUnreadableSnapshotIsTreatedAsTheFirstRun()
 
 	public function testPercentileMs(): void {
-		$this->assertNull(RequestAlertEvaluator::percentileMs(buckets: []));
-		$this->assertSame(9.5, RequestAlertEvaluator::percentileMs(buckets: ['10' => 10]));
-		$this->assertEqualsWithDelta(973.68, RequestAlertEvaluator::percentileMs(buckets: ['500' => 5, '1000' => 95]), 0.01);
-		$this->assertSame(10000.0, RequestAlertEvaluator::percentileMs(buckets: ['10' => 1, 'inf' => 99]));
+		$this->assertNull((new RequestAlertWindow())->percentileMs(buckets: []));
+		$this->assertSame(9.5, (new RequestAlertWindow())->percentileMs(buckets: ['10' => 10]));
+		$this->assertEqualsWithDelta(973.68, (new RequestAlertWindow())->percentileMs(buckets: ['500' => 5, '1000' => 95]), 0.01);
+		$this->assertSame(10000.0, (new RequestAlertWindow())->percentileMs(buckets: ['10' => 1, 'inf' => 99]));
 	}//end testPercentileMs()
 
 	/**
