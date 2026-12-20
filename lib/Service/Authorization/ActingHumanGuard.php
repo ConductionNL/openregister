@@ -202,7 +202,7 @@ class ActingHumanGuard implements ActingHumanGuardInterface {
 	 * @spec openspec/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
 	 */
 	private function machineCaller(): ?array {
-		if (SystemOperationContext::isActive() === true) {
+		if ((new SystemOperationContext())->isActive() === true) {
 			return null;
 		}
 

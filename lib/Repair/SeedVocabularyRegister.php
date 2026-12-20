@@ -47,9 +47,7 @@ use Throwable;
  *
  * @psalm-suppress UnusedClass Instantiated by the NC repair framework (appinfo/info.xml).
  *
- * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext::run() is a static
- *   trusted-scope holder (see the class docblock) — the repair step's fixture seed
- *   must run inside it because repair steps execute without a user session.
+ * @SuppressWarnings(PHPMD.StaticAccess) DescriptorVersion and the descriptor config ids are stateless value helpers.
  *
  * @spec openspec/specs/skos-concept-registers/spec.md
  */
@@ -179,7 +177,7 @@ class SeedVocabularyRegister implements IRepairStep {
 				// Same trusted scope as seedFixture(): repair steps run without a user
 				// session and the vocabulary schemas' writes are admin-gated.
 				// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-				$result = SystemOperationContext::run(
+				$result = (new SystemOperationContext())->run(
 					fn (): array => $this->importService->ensureScheme(schemeMeta: $scheme)
 				);
 			} catch (Throwable $e) {
@@ -286,7 +284,7 @@ class SeedVocabularyRegister implements IRepairStep {
 		}
 
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-		$report = SystemOperationContext::run(
+		$report = (new SystemOperationContext())->run(
 			fn (): array => $this->importService->importJsonLd(jsonLd: $jsonLd)
 		);
 

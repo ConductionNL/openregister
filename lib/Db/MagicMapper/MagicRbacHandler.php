@@ -1228,7 +1228,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 	private function secondFactorClampsSql(RbacAccessCall $call): bool {
 		$user = $this->identifyCaller(call: $call);
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-		if ($this->isTrustedSystemCaller(user: $user) === true && SystemOperationContext::isActive() === true) {
+		if ($this->isTrustedSystemCaller(user: $user) === true && (new SystemOperationContext())->isActive() === true) {
 			return false;
 		}
 
@@ -2843,7 +2843,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 	 */
 	private function classificationBindsAdministrator(RbacAccessCall $call, ?IUser $user): bool {
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-		if ($user === null || $call->callerIsAdmin() === false || SystemOperationContext::isActive() === true) {
+		if ($user === null || $call->callerIsAdmin() === false || (new SystemOperationContext())->isActive() === true) {
 			return false;
 		}
 
@@ -2865,7 +2865,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 		$user = $this->identifyCaller(call: $call);
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
 		return $call->callerIsAdmin() === true
-			|| ($this->isTrustedSystemCaller(user: $user) === true && SystemOperationContext::isActive() === true);
+			|| ($this->isTrustedSystemCaller(user: $user) === true && (new SystemOperationContext())->isActive() === true);
 	}//end sqlFilterBypassed()
 
 	/**
@@ -3123,7 +3123,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface, MagicRbacQueryInterfa
 		}
 
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
-		return $this->isCommandLine() === true || SystemOperationContext::isActive() === true;
+		return $this->isCommandLine() === true || (new SystemOperationContext())->isActive() === true;
 	}//end isTrustedSystemCaller()
 
 	/**
