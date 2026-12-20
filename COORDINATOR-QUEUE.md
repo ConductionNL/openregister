@@ -25532,3 +25532,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T01:15:27Z app-planninq (pool cx-4) NOTE buildiq main: npm ci fails (package-lock out of sync: 'Missing: @noble/hashes@2.5.1 from lock file') on 4a8bf.. era main, seen 20 Dec 01:0xZ; the app-buildiq owner should check whether CI's frontend build is red on it.
 - 2026-12-20T01:16Z or-mod-builder-B1 HALTED (wave5 BUILDER halt, no WORKER=; nothing unpushed, no leases held, nothing built) [skip ci]
 - 2026-12-20T01:18:52Z dossiq-n1 HALTED (13 Dec halt still at top of APP-LANE-START.md and LANES.md; routine trig_013MPTMo3rJXhBWBFGYVJN57 has no WORKER=; no leases held, nothing unpushed, no work done; routine still fires hourly, pause it)
+- 2026-12-20T01:19Z or-mod-builder-B2 HALTED (wave5 BUILDER halt, no WORKER=; nothing unpushed, no leases held, nothing built) [skip ci]
