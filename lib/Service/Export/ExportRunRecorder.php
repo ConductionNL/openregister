@@ -49,7 +49,6 @@ use OCA\OpenRegister\Db\ExportRun;
 use OCA\OpenRegister\Db\ExportRunMapper;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\AppFramework\Utility\ITimeFactory;
-use OCP\Files\File;
 use OCP\Files\IRootFolder;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Uid\Uuid;
@@ -91,6 +90,13 @@ class ExportRunRecorder {
 	public const SWEEP_BATCH = 100;
 
 	/**
+	 * Finds and deletes the files runs produced.
+	 *
+	 * @var ExportRunFiles
+	 */
+	private readonly ExportRunFiles $files;
+
+	/**
 	 * Deletes expired runs' files and marks their rows.
 	 *
 	 * @var ExportRunSweeper
@@ -107,11 +113,12 @@ class ExportRunRecorder {
 	 */
 	public function __construct(
 		private readonly ExportRunMapper $mapper,
-		private readonly IRootFolder $rootFolder,
+		IRootFolder $rootFolder,
 		private readonly ITimeFactory $time,
 		private readonly LoggerInterface $logger,
 	) {
-		$this->sweeper = new ExportRunSweeper(mapper: $mapper, files: new ExportRunFiles(rootFolder: $rootFolder, logger: $logger));
+		$this->files   = new ExportRunFiles(rootFolder: $rootFolder, logger: $logger);
+		$this->sweeper = new ExportRunSweeper(mapper: $mapper, files: $this->files);
 	}//end __construct()
 
 	/**
@@ -324,7 +331,7 @@ class ExportRunRecorder {
 			return ['status' => 410, 'error' => $gone];
 		}
 
-		$file = $this->fileOf(actor: (string)$run->getActor(), fileId: (int)$run->getFileId());
+		$file = $this->files->fileOf(actor: (string)$run->getActor(), fileId: (int)$run->getFileId());
 		if ($file === null) {
 			return ['status' => 410, 'error' => 'The file of this export is no longer in its owner\'s files.'];
 		}
@@ -386,30 +393,6 @@ class ExportRunRecorder {
 	private function isExpiredNow(ExportRun $run): bool {
 		return $run->getStatus() === ExportRun::STATUS_EXPIRED || $run->isExpiredAt($this->now()) === true;
 	}//end isExpiredNow()
-
-	/**
-	 * The file a run produced, in its maker's files, if it is still there.
-	 *
-	 * @param string $actor  The run's maker.
-	 * @param int    $fileId The file id.
-	 *
-	 * @return File|null The file, or null when it is gone.
-	 */
-	private function fileOf(string $actor, int $fileId): ?File {
-		try {
-			$nodes = $this->rootFolder->getUserFolder($actor)->getById($fileId);
-		} catch (Throwable $e) {
-			return null;
-		}
-
-		foreach ($nodes as $node) {
-			if ($node instanceof File) {
-				return $node;
-			}
-		}
-
-		return null;
-	}//end fileOf()
 
 	/**
 	 * The runs one caller sees in the area.

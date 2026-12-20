@@ -78,8 +78,11 @@ final class NotificationChannelTargetValidator {
 	 */
 	private function channelsOf(array $spec): array {
 		$channels = ($spec['channels'] ?? []);
+		if (is_array($channels) === false) {
+			return [];
+		}
 
-		return is_array($channels) === true ? $channels : [];
+		return $channels;
 	}//end channelsOf()
 
 	/**

@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Export;
 
 use OCA\OpenRegister\Db\ExportRun;
+use OCP\Files\File;
 use OCP\Files\IRootFolder;
 use OCP\Files\Node;
 use Psr\Log\LoggerInterface;
@@ -46,6 +47,32 @@ final class ExportRunFiles {
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
+
+	/**
+	 * The file a run produced, in its maker's files, if it is still there.
+	 *
+	 * @param string $actor  The run's maker.
+	 * @param int    $fileId The file id.
+	 *
+	 * @return File|null The file, or null when it is gone.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 */
+	public function fileOf(string $actor, int $fileId): ?File {
+		try {
+			$nodes = $this->rootFolder->getUserFolder($actor)->getById($fileId);
+		} catch (Throwable $e) {
+			return null;
+		}
+
+		foreach ($nodes as $node) {
+			if ($node instanceof File) {
+				return $node;
+			}
+		}
+
+		return null;
+	}//end fileOf()
 
 	/**
 	 * Log a swept run whose expired mark could not be saved.
