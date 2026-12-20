@@ -109,3 +109,4 @@
 2026-12-20T01:07:49Z dd-4 end app-portaliq green:yes (main running, last green) scenarios:785->780 uncovered perf:0 sig:0
 - 2026-12-20T01:07:49Z dd-4 run-end 32m reason:other: three lanes worked (perf-learniq PR learniq#3509, perf-openregister sweep clean, app-portaliq #4754 unblocked + 5 scenarios); remaining portaliq candidates need new tests, left as NEXT for the following owner lanes:perf-learniq,perf-openregister,app-portaliq
 2026-12-20T01:13:26Z dd-7 end app-learniq green:yes scenarios:415->405 perf:0 sig:0
+2026-12-20T01:13:45Z dd-1 start
