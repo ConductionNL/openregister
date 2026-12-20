@@ -295,6 +295,7 @@ never a bare chunk.
 - **AND** an entitled user searching the same term DOES get it — both in one
   test, because a content search that matched nothing at all would satisfy the
   refusal by itself
+- @e2e exclude the search bar is Nextcloud's own; the provider's answer is asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\ContentSearchFileHitsTest::testTheSameFileTextIsAHitForAReaderAndNoneForAnOutsider
 
 ### Requirement: Excerpts MUST continue to derive from the rendered object
 
@@ -432,6 +433,7 @@ OpenRegister SHALL register a unified-search provider for flow tasks. For a term
 - **GIVEN** a task "Terugbellen mevrouw Jansen" assigned to the caseworker
 - **WHEN** the caseworker searches "terugbellen jansen" in Nextcloud's search bar
 - **THEN** the Tasks section lists the task, and the result opens its task page
+- @e2e exclude the search bar is Nextcloud's own; the provider's answer is asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\FlowTasksProviderTest::testAMatchIsListedWithItsSublineAndPage
 
 ### Requirement: A flow task search result names the task and opens it
 
@@ -442,6 +444,7 @@ Each result SHALL carry the task title, a subline with state, due date and the s
 - **GIVEN** a task whose subject belongs to an app that registered a task route in the deep link registry
 - **WHEN** the task is found
 - **THEN** the result links to that app's route
+- @e2e exclude the search bar is Nextcloud's own; the provider's answer is asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\FlowTasksProviderTest::testAnAppsOwnTaskRouteWins
 
 ### Requirement: Flow task search never shows more than the inbox
 
@@ -452,6 +455,7 @@ The provider SHALL NOT return a task the inbox would not show the user, an admin
 - **GIVEN** a task assigned to another user, not offered to any of the searcher's groups and not watched by the searcher
 - **WHEN** the searcher searches its exact title
 - **THEN** the Tasks section does not list it
+- @e2e exclude the search bar is Nextcloud's own; the provider's answer is asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\FlowTasksProviderTest::testTheInboxQueryIsTheAccessRule
 
 ### Requirement: The provider searches file content beside object data
 
@@ -467,6 +471,7 @@ hits.
 - **GIVEN** an object of a searchable schema with an attached text file containing "waterschapsheffing" and no object field containing that word
 - **WHEN** the user searches "waterschapsheffing"
 - **THEN** the result list holds one hit of kind `file` naming the file and linking to the object
+- @e2e exclude the search bar is Nextcloud's own; the provider's answer is asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\ContentSearchFileHitsTest::testAWordOnlyInsideAnAttachedFileIsOneFileHitLinkingToTheObject
 
 #### Scenario: a file hit names its passage and its owning object apart
 
@@ -474,6 +479,7 @@ hits.
 - **WHEN** a client reads the hit's attributes
 - **THEN** `excerpt` holds the matching passage alone, without the owner's title
 - **AND** `object`, `register` and `schema` name the object the file is attached to, so an app listing its own records puts the passage on that record's row (dossiq#6607)
+- @e2e exclude a hit's attributes, no screen; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\ContentSearchFileHitsTest::testAWordOnlyInsideAnAttachedFileIsOneFileHitLinkingToTheObject
 
 ### Requirement: The provider accepts scopes and advertises them
 
@@ -500,6 +506,7 @@ table when none is, and SHALL name the backend used in the response.
 - **GIVEN** an instance with no search backend configured and an object with an attached file containing "dijkgraaf"
 - **WHEN** the user searches "dijkgraaf"
 - **THEN** a file hit is returned and the response names the database backend
+- @e2e exclude the search bar is Nextcloud's own; the provider's answer is asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\ContentSearchFileHitsTest::testAWordOnlyInsideAnAttachedFileIsOneFileHitLinkingToTheObject (backend database)
 
 ### Requirement: Timeline entries are searched across objects (REQ-TER-006)
 
@@ -568,6 +575,7 @@ a schema declares none, the provider SHALL keep its current derivation.
 - **GIVEN** a schema declaring none of the three
 - **WHEN** one of its objects matches
 - **THEN** the entry is built exactly as before this change
+- @e2e exclude the search bar is Nextcloud's own; the provider's answer is asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Search\SearchResultDeclarationTest::testAnUndeclaredSchemaBuildsTheEntryExactlyAsBefore
 
 ### Requirement: Unified search MUST ask a per-object index which schemas can hold a hit when it is enabled
 
@@ -596,11 +604,13 @@ returns less during rollout or backfill.
 - **GIVEN** the search index is disabled, or a schema is not yet backfilled
 - **WHEN** a user searches a matching term
 - **THEN** the provider searches every searchable schema (or the uncovered one) via the magic-table path
+- @e2e exclude the narrowing has no screen; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Search\SearchIndex\SearchIndexNarrowingTest::testFallsBackWithoutAskingTheIndex and OCA\OpenRegister\Tests\Unit\Service\Search\SearchIndex\SearchIndexNarrowingTest::testKeepsCandidatesAndUncoveredSchemasInOrder
 
 #### Scenario: A synonym the index cannot see keeps every schema
 - **GIVEN** the administered dictionary expands the term with a synonym
 - **WHEN** a user searches that term
 - **THEN** the provider does not narrow by the index
+- @e2e exclude the narrowing has no screen; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Search\SearchIndex\SearchIndexNarrowingTest::testASynonymTermIsNotNarrowed
 
 ### Requirement: Unified search MUST return results on magic-table storage
 
