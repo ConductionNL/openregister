@@ -25461,3 +25461,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T00:25:13Z app-openregister (pool dd-7) NOTE openregister main's ratchet job is red for every PR into main (php unit complexity/interfacing just over slack on main, not the PRs); fix openregister#16479 non-draft, refactor only, baseline untouched. #16477/#16478 should go green on ratchet after it merges (re-run or merge main).
 - 2026-12-20T00:26Z or-mod-builder B2 HALTED: no WORKER= in routine prompt; no leases held, no unpushed work [skip ci]
 - 2026-12-20T00:26:12Z integriq-d1 HALTED
+- 2026-12-20T00:26Z or-mod-lander HALTED (routine 'openregister wave 5 lander (hourly)' trig_01Jk3WbwmWHssk3s7iYFwdxb, no WORKER= in prompt; nothing unpushed, no lease held, nothing landed; routine still fires hourly, pause it) [skip ci]
