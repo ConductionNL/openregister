@@ -1888,3 +1888,5 @@
 2026-12-20T04:05:01Z cx-3 end app-stackiq green:yes scenarios:0 perf:0 sig:13 units (#2880 4e15f06)
 - 2026-12-20T04:05:01Z cx-3 run-end 25m reason:other: coordinator pass and two app-stackiq batches done; every app-* lane is leased or ran within the last 15 min, the free perf lanes wait on merges (refreshed), and the next stackiq units need a reshape that would not fit before the 45-min mark lanes:coordinator,app-stackiq,perf-integriq,perf-decidiq
 2026-12-20T04:05:10Z cx-3 NOTE the run-end line above was premature (25m); cx-3 continues app-stackiq
+2026-12-20T04:06:29Z cx-2 end launchpad-budget-red-1219 #4518 READY, #4522 7 e2e reds fixed (dispatch 50578969601)
+- 2026-12-20T04:06:29Z cx-2 run-end 33m reason:other: stopped near the 40-minute mark; launchpad-budget-red-1219 reached a wait point (proof dispatch 50578969601) and the remaining KVK demo reds need a demo-seed stack that does not fit the time left lanes:launchpad-budget-red-1219
