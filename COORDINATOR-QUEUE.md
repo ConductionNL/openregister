@@ -26234,3 +26234,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T14:25:29Z jira-data-completeness-1220 (pool cx-6) NOTE dossiq#10108 head c20b8afb: all green except 'Install packages on a clean instance', red twice (run + one re-run) on two Newman [budget] timings in the tender chain (case POST 1568-1694 ms vs 1506, scoring 773-818 ms vs 690); packages install fine, main green. Likely runner speed, not fully ruled out that conduction-issues 1.2.0's new case types slow case creation. Comment on the PR; no more re-runs from this session.
 - 2026-12-20T14:26:01Z integriq-d1 HALTED
 - 2026-12-20T14:26Z or-unit-U08 HALTED: no WORKER= in routine prompt (wave7 HALT 13 Dec); no unpushed work, no leases held [skip ci]
+- 2026-12-20T14:30Z or-unit-U13 HALTED: no WORKER= in routine prompt (wave7/UNIT-LANE.md halt of 13 Dec); no unpushed work, no leases held [skip ci]
