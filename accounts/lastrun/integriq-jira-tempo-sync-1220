@@ -1,1 +1,1 @@
-2026-12-20T21:07:12Z dd-4 #4937 d1a111c: polling fixes proven on a live stack, MERGE ON LOCAL GREEN queued
+2026-12-20T21:14:13Z dd-1 looked: all remaining work waits on merges (integriq#4937, openregister#16497/#16509, jira-migration#6)
