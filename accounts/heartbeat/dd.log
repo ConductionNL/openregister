@@ -263,3 +263,4 @@
 2026-12-20T06:15:12Z dd-8 end app-buildiq green:yes scenarios:none perf:0 sig:9 units
 - 2026-12-20T06:15:12Z dd-8 run-end 50m reason:other: two lanes worked (perf-learniq nothing to build, all four PRs wait on merge; app-buildiq 9 SIG units pushed); about the hour used incl. a ~10 min composer install lanes:perf-learniq,app-buildiq
 - 2026-12-20T06:15:21Z dd-8 NOTE run-end minutes above are estimated: the sandbox clock read only 06:02->06:15 over this run (clock runs slow, see buildiq app-state trap)
+2026-12-20T06:20:47Z dd-2 start

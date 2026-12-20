@@ -1951,3 +1951,5 @@
 2026-12-20T06:10:34Z cx-3 end app-thematiq green:yes scenarios:+7 linked (thematiq#3639) perf:0 sig:0
 - 2026-12-20T06:10:34Z cx-3 run-end 31m reason:other: coordinator lane + app-thematiq batch pushed (thematiq#3639, already 7 pushes on it); the remaining thematiq rows need a board decision or a browser stack, and a new app lane does not fit the minutes left lanes:coordinator,app-thematiq
 2026-12-20T06:14:57Z cx-8 start
+2026-12-20T06:21:36Z cx-4 end app-dossiq green:no 3 reds left (gates 7/23/124, #10034 waits on the pool-merge fix) scenarios:unchanged perf:0 sig:24 units (dossiq#10086)
+- 2026-12-20T06:21:36Z cx-4 run-end 34m reason:other: one owned app (dossiq goal 4) for the run; stopped at 34m to save state, remaining candidates need the case: named-arg rename and a new batch does not fit the minutes left lanes:app-dossiq
