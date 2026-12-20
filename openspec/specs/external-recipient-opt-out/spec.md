@@ -25,6 +25,7 @@ Before the `openregister.send-email` step mails an address outside Nextcloud, Op
 - **WHEN** a flow step mails an external address with `messageCategory: service`
 - **THEN** no mail is sent
 - **AND** the outcome lists the address under `authorityUnavailable`
+- @e2e exclude covered by tests/Unit/Service/Flow/FlowMessagingServiceExternalRecipientsTest.php::testWithoutIntegriqAServiceMailIsRefusedAndTheUserStillMailed (phpunit)
 
 #### Scenario: An exempt step mails without integriq
 

@@ -49,3 +49,4 @@ reading only the link table, so no logged-in user is needed.
 - GIVEN an object with a public dated link, an internal link and a public link without a start
 - WHEN its public events are read
 - THEN only the public dated link comes back, in its public words
+- @e2e exclude covered by tests/Unit/Service/Calendar/PublicLinkedEventsTest.php::testOnlyPublicDatedLinksComeBackEarliestFirst (phpunit)

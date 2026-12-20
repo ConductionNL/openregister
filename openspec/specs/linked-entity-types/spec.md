@@ -455,6 +455,7 @@ group, and SHALL require no change to either schema.
 - **WHEN** a client reads the records that reference it
 - **THEN** one query finds those two tables and only they are resolved, counted and read
 - **AND** the answer is the same as reading every table; when that query fails, every table is read
+- @e2e exclude covered by tests/Unit/Service/Hinge/ReferencedByServiceTest.php::testOnlyTheTablesTheProbeFindsAreResolvedAndCounted and tests/Unit/Service/Hinge/ReferencedByServiceTest.php::testWithoutAProbeAnswerEveryTableIsReadAsBefore (phpunit)
 
 ### Requirement: A lens property reads a referenced object's field live (REQ-OHC-002)
 
