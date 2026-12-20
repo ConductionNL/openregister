@@ -1,1 +1,1 @@
-2026-12-20T11:16:44Z dd-8 one-click Create GitHub App backend on integriq feature/github-app-one-click (PHPUnit green); UI, Playwright, docs, PR next
+2026-12-20T11:29:07Z dd-8 READY integriq#4938 one-click Create GitHub App (UI+backend+CSP hop+docs, PHPUnit/vitest/Playwright green); waits merge + release + Ruben's button press
