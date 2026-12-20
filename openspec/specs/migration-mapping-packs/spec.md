@@ -359,6 +359,7 @@ every save.
 - **WHEN** they send `POST /api/migration-packs` with `{"definition": {...}}` whose definition has no `name`
 - **THEN** the server answers 422 with `error` `invalid-pack` and a finding about `name` in `details.errors`
 - **AND** no pack is stored
+- @e2e exclude covered by tests/Unit/Controller/MigrationPacksControllerTest.php::testCreateAnswersARefusedDefinitionWithItsReasons (phpunit)
 
 #### Scenario: An update of a pack that does not exist is answered 404
 
@@ -446,6 +447,7 @@ shows the fields the import would write and the row's errors.
 - **GIVEN** an administrator
 - **WHEN** they send a preview whose definition has no `name`
 - **THEN** the server answers 422 with `error` `invalid-pack` and the finding in `details.errors`
+- @e2e exclude covered by tests/Unit/Controller/MigrationPacksControllerTest.php::testPreviewOfADefinitionWithoutANameIsRefusedWithTheNameFinding (phpunit)
 
 #### Scenario: Too many sample rows are refused
 

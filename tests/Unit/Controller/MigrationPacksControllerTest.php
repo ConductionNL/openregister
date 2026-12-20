@@ -1133,6 +1133,29 @@ class MigrationPacksControllerTest extends TestCase {
 		$this->assertNotEmpty($data['details']['errors']);
 	}
 
+	/**
+	 * A preview whose definition has no name is refused 422 `invalid-pack`, and
+	 * the finding about `name` is in `details.errors`; no row is mapped.
+	 *
+	 * @spec openspec/specs/migration-mapping-packs/spec.md#scenario-an-invalid-definition-is-refused-with-its-findings
+	 *
+	 * @return void
+	 */
+	public function testPreviewOfADefinitionWithoutANameIsRefusedWithTheNameFinding(): void {
+		$this->setupUser('admin', true);
+		$definition = $this->validDefinition();
+		unset($definition['name']);
+		$controller = $this->previewController(['definition' => $definition, 'rows' => [['Naam' => 'x']]]);
+
+		$response = $controller->preview();
+
+		$this->assertSame(422, $response->getStatus());
+		$data = $response->getData();
+		$this->assertSame('invalid-pack', $data['error']);
+		$this->assertArrayNotHasKey('rows', $data);
+		$this->assertStringContainsString('name', implode(' ', $data['details']['errors']));
+	}//end testPreviewOfADefinitionWithoutANameIsRefusedWithTheNameFinding()
+
 	public function testPreviewRejectsMoreThanTheMaximumRows(): void {
 		$this->setupUser('admin', true);
 		$rows = array_fill(0, (MigrationPacksController::MAX_PREVIEW_ROWS + 1), ['Naam' => 'x']);
