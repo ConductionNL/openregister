@@ -22,11 +22,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Controller\Support\IntegrationsControllerServices;
+use OCA\OpenRegister\Service\Integration\IntegrationCatalogueInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use Psr\Container\ContainerInterface;
 
 /**
- * The body lives in IntegrationControllersWiring, in this component;
- * this class keeps the entry points its callers use.
+ * The IntegrationsController is registered here; the ObjectIntegrationsController's
+ * larger wiring lives in IntegrationControllersWiring, in this component.
  *
  * Registers the IntegrationsController and the ObjectIntegrationsController.
  *
@@ -48,6 +51,29 @@ final class IntegrationControllersRegistrar {
 	 * @spec openspec/specs/integration-registry/spec.md
 	 */
 	public static function register(IRegistrationContext $context): void {
+		self::registerIntegrationsController(context: $context);
 		IntegrationControllersWiring::register(context: $context);
 	}//end register()
+
+	/**
+	 * Register the IntegrationsController, the read-only API over the registry.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 */
+	private static function registerIntegrationsController(IRegistrationContext $context): void {
+		$context->registerService(
+			IntegrationsController::class,
+			static fn (ContainerInterface $container) => new IntegrationsController(
+				request: $container->get('OCP\IRequest'),
+				services: new IntegrationsControllerServices(
+					registry: $container->get(IntegrationCatalogueInterface::class),
+					userSession: $container->get('OCP\IUserSession'),
+					groupManager: $container->get('OCP\IGroupManager'),
+					logger: $container->get('Psr\Log\LoggerInterface')
+				)
+			)
+		);
+	}//end registerIntegrationsController()
 }//end class

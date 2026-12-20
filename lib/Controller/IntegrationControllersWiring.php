@@ -22,7 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
-use OCA\OpenRegister\Controller\Support\IntegrationsControllerServices;
 use OCA\OpenRegister\Controller\Support\ObjectIntegrationsAccess;
 use OCA\OpenRegister\Controller\Support\ObjectIntegrationsControllerServices;
 use OCA\OpenRegister\Controller\Support\ObjectIntegrationsDomain;
@@ -40,7 +39,8 @@ use Psr\Container\ContainerInterface;
  *
  * IntegrationControllersRegistrar keeps the public entry points and delegates each of them here.
  *
- * Registers the IntegrationsController and the ObjectIntegrationsController.
+ * Registers the ObjectIntegrationsController; IntegrationControllersRegistrar
+ * registers the IntegrationsController itself, just before it.
  *
  * The integration registrar calls this at the point it used to register the
  * two controllers itself, so the registration order is unchanged and the
@@ -51,7 +51,7 @@ use Psr\Container\ContainerInterface;
 final class IntegrationControllersWiring {
 
 	/**
-	 * Register both integration controllers.
+	 * Register the ObjectIntegrationsController.
 	 *
 	 * @param IRegistrationContext $context The registration context.
 	 *
@@ -60,31 +60,8 @@ final class IntegrationControllersWiring {
 	 * @spec openspec/specs/integration-registry/spec.md
 	 */
 	public static function register(IRegistrationContext $context): void {
-		self::registerIntegrationsController(context: $context);
 		self::registerObjectIntegrationsController(context: $context);
 	}//end register()
-
-	/**
-	 * Register the IntegrationsController, the read-only API over the registry.
-	 *
-	 * @param IRegistrationContext $context The registration context.
-	 *
-	 * @return void
-	 */
-	private static function registerIntegrationsController(IRegistrationContext $context): void {
-		$context->registerService(
-			IntegrationsController::class,
-			static fn (ContainerInterface $container) => new IntegrationsController(
-				request: $container->get('OCP\IRequest'),
-				services: new IntegrationsControllerServices(
-					registry: $container->get(IntegrationCatalogueInterface::class),
-					userSession: $container->get('OCP\IUserSession'),
-					groupManager: $container->get('OCP\IGroupManager'),
-					logger: $container->get('Psr\Log\LoggerInterface')
-				)
-			)
-		);
-	}//end registerIntegrationsController()
 
 	/**
 	 * Register the ObjectIntegrationsController, the object-scoped
