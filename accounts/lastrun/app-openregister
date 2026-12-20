@@ -1,1 +1,1 @@
-2026-12-20T12:15:12Z cx-4 app-openregister: phpmd on main measured (940 findings, baseline applied), QUESTION queued; #16487 CI left running
+2026-12-20T12:47:15Z rn-7 app-openregister: #16488 (non-draft, 13 phpmd findings) opened; remaining StaticAccess need design calls (QUESTION)
