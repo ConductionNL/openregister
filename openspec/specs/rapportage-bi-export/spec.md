@@ -237,6 +237,7 @@ Report templates MUST support computed fields that derive values from existing p
 - **WHEN** a calculated metric is defined as: `{"name": "afhandel_percentage", "expression": "COUNT(status='afgehandeld') / COUNT(*) * 100"}`
 - **THEN** the metric MUST evaluate to `62.5`
 - **AND** the result MUST be formatted with one decimal place
+- @e2e exclude behaviour with no screen of its own, asserted by the unit tests; asserted by phpunit:Search\Service\Reporting\ReportMetricExpressionTest::testThePercentageOfClosedMeldingen and Search\Service\Reporting\ReportSectionQueryDirectTest::testAMetricSectionRoundsToItsDecimalsAndNamesItsUnit
 
 #### Scenario: Conditional KPI with threshold
 - **GIVEN** a calculated metric "SLA compliance" defined as: percentage of meldingen resolved within 5 business days
@@ -494,12 +495,14 @@ data (logged at warning level) and MUST NOT abort the whole render.
 - **THEN** the second widget's resolved data MUST be `null` and a warning MUST be logged
 - **AND** the first and third widgets MUST still resolve
 - **AND** the rendered output MUST include all three widgets (the failed one showing a no-data placeholder)
+- @e2e exclude behaviour with no screen of its own, asserted by the unit tests; asserted by phpunit:Search\Service\Reporting\ReportRenderServiceCharacterisationTest::testPdfCarriesTheResolvedWidgetData
 
 #### Scenario: Filename is slugified from the dashboard title
 - **GIVEN** a dashboard titled `Wekelijks Meldingen Rapport`
 - **WHEN** it is rendered to `xlsx`
 - **THEN** the returned `filename` MUST match `wekelijks-meldingen-rapport_<timestamp>.xlsx`
 - **AND** the returned `mime` MUST be the XLSX spreadsheet MIME type
+- @e2e exclude behaviour with no screen of its own, asserted by the unit tests; asserted by phpunit:Search\Service\Reporting\ReportRenderServiceCharacterisationTest::testPdfCarriesTheResolvedWidgetData and Search\Service\Reporting\ReportRenderServiceCharacterisationTest::testHtmlAndSpreadsheetFormats
 
 #### Scenario: Spreadsheet writer produces one sheet per widget plus a cover sheet
 @e2e exclude a PHP service call (SpreadsheetReportWriter::write() cover sheet, per-widget sheet titles and CSV BOM) with no screen of its own; asserted by PHPUnit
@@ -545,6 +548,7 @@ which the reports endpoint answers with HTTP 501 `office_server_required`.
 - **GIVEN** no installed app converts ODT to PDF
 - **WHEN** a dashboard is rendered as PDF
 - **THEN** the writer throws `OfficeServerRequiredException` and no PDF bytes are produced
+- @e2e exclude behaviour with no screen of its own, asserted by the unit tests; asserted by phpunit:Search\Service\Reporting\PdfReportWriterTest::testWithoutOfficeServerItRefuses
 
 #### Scenario: PDF renders A4 portrait
 - **GIVEN** a resolved dashboard and an office server
@@ -565,6 +569,7 @@ detail. The endpoint is `ReportsController::render` (`POST /api/reports/{id}/ren
 - **WHEN** `ReportsController::render` resolves the dashboard and calls `ReportRenderService::render`
 - **THEN** the `format` MUST default to `xlsx` (lower-cased) when omitted, supporting `csv` / `xlsx` / `ods` / `html`
 - **AND** the response MUST be a `DataDownloadResponse` carrying the rendered `bytes`, `filename`, and `mime`
+- @e2e exclude behaviour with no screen of its own, asserted by the unit tests; asserted by phpunit:Search\Controller\ReportsControllerTest::testRenderLoadsNumericIdAsIntAndLowercasesTheFormat
 
 #### Scenario: Error contract for render failures
 - **GIVEN** a render request
@@ -573,6 +578,7 @@ detail. The endpoint is `ReportsController::render` (`POST /api/reports/{id}/ren
 - **AND** when load fails for any other reason, the response MUST be HTTP 500 `{error: 'Failed to load dashboard'}` with the internal detail logged (never returned in the body)
 - **AND** when `ReportRenderService::render` throws `InvalidArgumentException` (caller-controlled validation), the response MUST be HTTP 422 with the validation message
 - **AND** when render fails otherwise, the response MUST be HTTP 500 `{error: 'Render failed; see server logs for details'}` with the internal detail logged only
+- @e2e exclude behaviour with no screen of its own, asserted by the unit tests; asserted by phpunit:Search\Controller\ReportsControllerTest::testRenderOfAnUnknownDashboardIs404 and Search\Controller\ReportsControllerTest::testRenderLoadFailureIsAGeneric500AndLogsTheDetail and Search\Controller\ReportsControllerTest::testInvalidFormatIs422WithTheValidationMessage and Search\Controller\ReportsControllerTest::testOtherRenderFailureIsAGeneric500AndLogsTheDetail
 
 ### Requirement: The report preview endpoint MUST render inline and enforce tenant-scoped loads
 
