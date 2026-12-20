@@ -30116,3 +30116,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T19:23:26Z cov-unit-n2 HALTED (no leases, nothing unpushed)
 - 2026-12-20T19:26:33Z integriq-d1 HALTED
 - 2026-12-20T19:27Z or-unit-U08 size-other HALTED: no WORKER= in routine prompt (HALT 13 Dec 2026); no unpushed work, no leases held
+- 2026-12-20T19:27:50Z env-portal-match-1220 (pool rn-7) READY portaliq#4800 (opened non-draft)
