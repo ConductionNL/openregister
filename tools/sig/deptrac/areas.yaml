@@ -3234,6 +3234,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Rbac/MatrixCompileRun[.]php$'
         - type: directory
+          value: 'lib/Service/Rbac/MatrixGroupValues[.]php$'
+        - type: directory
           value: 'lib/Service/Rbac/MatrixRowKeys[.]php$'
         - type: directory
           value: 'lib/Service/Rbac/MatrixRowRun[.]php$'

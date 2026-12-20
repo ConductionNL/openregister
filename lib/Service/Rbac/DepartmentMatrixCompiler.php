@@ -386,43 +386,8 @@ class DepartmentMatrixCompiler {
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function valuesFromGroups(?array $source, array $userGroups): array {
-		$values = [];
-		if (($source['groups'] ?? false) === true) {
-			$values = array_map('strval', $userGroups);
-		}
-
-		$prefix = trim((string)($source['groupPrefix'] ?? ''));
-		if ($prefix === '') {
-			return array_values(array_unique($values));
-		}
-
-		$values = array_merge($values, $this->valuesAfterPrefix(userGroups: $userGroups, prefix: $prefix));
-
-		return array_values(array_unique($values));
+		return (new MatrixGroupValues())->of(source: $source, userGroups: $userGroups);
 	}//end valuesFromGroups()
-
-	/**
-	 * What follows the prefix in each of the caller's groups that carries it.
-	 *
-	 * @param array<int, mixed> $userGroups The caller's groups.
-	 * @param string            $prefix     The non-empty prefix.
-	 *
-	 * @return array<int, string> The values, in group order.
-	 */
-	private function valuesAfterPrefix(array $userGroups, string $prefix): array {
-		$values = [];
-		foreach ($userGroups as $group) {
-			$group = (string)$group;
-			if (str_starts_with($group, $prefix) === true) {
-				$value = substr($group, strlen($prefix));
-				if ($value !== '') {
-					$values[] = $value;
-				}
-			}
-		}
-
-		return $values;
-	}//end valuesAfterPrefix()
 
 	/**
 	 * The verb a matrix action enforces as.
