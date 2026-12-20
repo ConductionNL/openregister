@@ -535,3 +535,4 @@ cov-integriq-a-m	3	app-lanes/prompts/cov-split.md	LANE=cov-integriq-a-m REPO=int
 cov-integriq-n-z	3	app-lanes/prompts/cov-split.md	LANE=cov-integriq-n-z REPO=integriq RANGE=n-z	any
 cov-decidiq-a-m	3	app-lanes/prompts/cov-split.md	LANE=cov-decidiq-a-m REPO=decidiq RANGE=a-m	any
 cov-decidiq-n-z	3	app-lanes/prompts/cov-split.md	LANE=cov-decidiq-n-z REPO=decidiq RANGE=n-z	any
+or-sessionless-inject-resolve-1220	1	app-lanes/prompts/or-sessionless-inject-resolve-1220.md	LANE=or-sessionless-inject-resolve-1220 REPO=openregister	opus
