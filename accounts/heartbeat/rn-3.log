@@ -46,3 +46,5 @@
 2026-12-20T06:03:46Z rn-3 end app-hermiq green:yes scenarios:0 perf:0 sig:4 units (#2496)
 - 2026-12-20T06:03:46Z rn-3 run-end 32m reason:other: 32 minutes of clock used, two unblock/refactor passes (decidiq#3105 conflict fixed, hermiq#2496 opened); stopping with tool context getting long lanes:app-decidiq,app-hermiq
 2026-12-20T06:47:11Z rn-3 start
+2026-12-20T06:57:47Z rn-3 end app-shillinq green:yes scenarios:0 perf:0 sig:4 units (#4064)
+- 2026-12-20T06:57:47Z rn-3 run-end 20m reason:other: context kept short after repeated stalled-tool reminders; one lane worked, shillinq#4064 pushed, notes saved lanes:app-shillinq
