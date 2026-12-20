@@ -2089,3 +2089,4 @@
 - 2026-12-20T10:39:36Z cx-8 run-end 24m reason:context-full lanes:app-stackiq,app-pipelinq
 2026-12-20T10:40:03Z cx-3 start
 2026-12-20T10:43:39Z cx-3 end launchpad-budget-red-1219 NEEDS RUBEN (budget = measurement spread; 3-load vs 10-load same run)
+2026-12-20T10:44:02Z cx-3 start perf-openregister
