@@ -363,3 +363,11 @@
 - TRAP: ratchet needs the base ref in the clone: shallow single-branch clone has no origin/feature/refactoring merge base; use a SHA of the previous PR head as --base-ref.
 - Setup: composer-local route (copy composer.json+lock to -local, drop phpstan; composer-local.json is TRACKED here, restore it with git checkout after), lizard via pip --target /tmp/liz.
 - Next units (lizard -C 5, CCN 6+): ConfidentialityLapseListener::lapses, VotingRoundSubjectResolver::meetingIdFromMotion, TurnoverPathwayWriter::idOf, PositionPrincipalResolver::resolve, SealedObjectFileWriteListener::ownerFolderOf, UrgencyPolicyValidator::ratificationErrors, SubmissionWindow::refusal, ConfidentialityLifter::request, RecusalGuard::assertNotRecused; ~430 units remain at CCN>5 so the list is long.
+
+## 2026-12-20T19:13:55Z cb-6 (sonnet), short run
+- Goal 1: main green (no failing check-runs); #3105/#3107/#3121/#3104/#3103 clean, none conflicting.
+- Blocked: composer install fails in this sandbox ("Could not authenticate against github.com", with and without --prefer-source / use-github-api false; COMPOSER_AUTH unset), so no vendor/ and no tests could run. No code changed. Needs COMPOSER_AUTH in the cb environment.
+
+## cov claims
+- 2026-12-20T19:35Z rn-8 (cov-decidiq-n-z): voting-result-publication, voting-round-management, platform-baseline, proxy-voting, real-time-vote-tabulation, vote-review-and-recount, organisation-goals, person-and-membership, real-time-ballot-distribution, roll-call-publication, secret-ballot, room-system-link, voting-group-presets, voting-system, objection-advisory-committee, public-publication, quorum-schema-declaration, register-seed-data, relation-tab-ui, retire-the-unbuilt-rooster, written-resolution, vote-casting, retire-vve-template-surfaces, planning-cycle*, reports, shared-governance-bodies, verordeningenregister, parafering-route-runtime, openregister-integration
+- 2026-12-20T19:22Z dd-2 cov-decidiq-a-m: app-navigation, app-dashboard, dashboard, global-search, first-time-setup, admin-settings
