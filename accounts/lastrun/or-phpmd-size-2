@@ -1,1 +1,1 @@
-2026-12-20T16:47:18Z cx-8 openregister#16499 head 249ea11a: ExcessiveClassComplexity -6 (MapsOverviewService, CrossRegisterExistenceService, ToolGrantSet, VeventSearchShape, RetentionRowScanner, DepartmentMatrixCompiler split)
+2026-12-20T16:51:47Z cx-8 openregister#16499 head b759d83f: ExcessiveClassComplexity -8 this run (8 classes split), 2 pushes

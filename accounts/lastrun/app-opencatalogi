@@ -1,1 +1,1 @@
-2026-12-20T15:58:02Z dd-2 goal 4: #3803 +26 units to <=15 NLOC (head 74fd344), 5 gap tests; main green
+2026-12-20T16:53:07Z dd-3 app-opencatalogi #3803 431a818 +37 units <=15 NLOC (lizard>15 288->255), 11 new tests, ratchet 0 findings; main green
