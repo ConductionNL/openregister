@@ -750,3 +750,4 @@
 - 2026-12-20T21:49:10Z dd-5 run-end 7m reason:other: context large after three scenario-mapping batches; notes and next steps in app-state/humaniq.md lanes:app-humaniq (or-phpmd-coupling left to the still-running earlier dd-5 session that holds its lease)
 2026-12-20T21:49:09Z dd-4 end perf-learniq items 0/3 PR none (re-measured; open on first content + Enrolments)
 2026-12-20T21:50:05Z dd-4 end perf-learniq: fkResolve per-id GET lever filed for perf-nextcloud-vue
+2026-12-20T21:50:54Z dd-4 end perf-nextcloud-vue LOOKED fkResolve batching, QUESTION queued

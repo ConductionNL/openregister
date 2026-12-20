@@ -1,1 +1,1 @@
-2026-12-20T21:47:30Z rn-3 no library-side perf item left (all LOOKED, rest needs fleet decision on dialogs aliases or app re-measure); released
+2026-12-20T21:50:54Z dd-4 LOOKED fkResolve per-tick batching (new item): not built, needs a multi-id seed to prove + component-change proposal; other items still wait on dialogs-alias / l10n-contract decisions
