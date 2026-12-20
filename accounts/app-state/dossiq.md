@@ -381,3 +381,6 @@
 - ALSO: other apps may call OpenRegister statics that phpmd refactors turned into instance methods (grep `AfterCommitQueue::`, `FlowDraftPins::normalise`, `LifecycleGraphMovesCheck::formOnErrors`, `IdentityRewriteScope::`, `MagicTableCache`, `FilterValueComparison::` in decidiq, integriq, pipelinq...). Only AfterCommitQueue confirmed.
 - Other main reds: check:l10n-js is fixed by #10115 (open, non-draft). Mirror to Codeberg external.
 - Stack recipe that worked here: service postgresql start; create nextcloud user/db; copy openregister(main)/decidiq/integriq/dossiq into /opt/nextcloud-35/apps, composer install --no-dev each (post-install bin error is harmless); occ maintenance:install --database pgsql; occ app:enable x4; occ dossiq:package:install --all; php -S 127.0.0.1:8080; newman run tests/integration/packages/<id>.postman_collection.json --env-var baseUrl=http://localhost:8080 --env-var packageVersion=<v>.
+
+## 2026-12-20T16:34:08Z rn-1 (sonnet)
+- Goal 1: rn-6's AfterCommitQueue fix pushed: dossiq#10116 (feature/fix-main-green-dossiq-aftercommit-20261220 -> main, non-draft). Together with #10115 (l10n) this should clear both new main reds; recheck main CI after merge.
