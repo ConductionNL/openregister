@@ -1848,3 +1848,4 @@
 - 2026-12-20T20:49:20Z cb-7 run-end 35m reason:other: launchpad#4560 had its push budget (4 pushes) and the long units left need 3+ param helpers or env-blocked tests; ~8 min cannot set up another app (composer alone ~8 min) lanes:app-launchpad
 2026-12-20T20:50:34Z cb-8 end or-phpmd-static looked only (design-bound remainder)
 - 2026-12-20T20:50:34Z cb-8 run-end 29m reason:other: after #16509 (draft) the free lanes were waiting-only (hub-keepiq on Ruben, dossiq docs on integriq#4937, launchpad budget on a release), coordinator done, or-phpmd-static design-bound; too little time left for a new app setup lanes:or-sessionless-inject-resolve-1220,hub-keepiq-passwork-finish-1219,dossiq-docs-connect-jira-github-1220,coordinator,launchpad-budget-red-1219,or-phpmd-static
+2026-12-20T21:06:53Z cb-6 start

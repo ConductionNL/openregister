@@ -724,3 +724,7 @@
 2026-12-20T21:01:03Z dd-6 end app-openregister green:not-checked scenarios:1449->1444 perf:0 sig:0
 - 2026-12-20T21:01:03Z dd-6 run-end 45m reason:context-full lanes:jira-worklogs-bulk-approve-1220,env-portal-match-1220,app-openregister
 2026-12-20T21:03:02Z dd-8 start
+2026-12-20T21:05:30Z dd-3 end or-phpmd-size TooManyMethods/EC: 305->~290 (#16491 batches 14-15b, 9 classes)
+- 2026-12-20T21:05:30Z dd-3 run-end 37m reason:other: three pushes to #16491 this run (push cap per PR) and the next class would need a fourth; lanes:or-phpmd-size
+2026-12-20T21:05:42Z dd-2 end or-phpmd-size-2 ExcessiveClassComplexity: -1 (LinkedRetentionConflictFinder)
+- 2026-12-20T21:05:42Z dd-2 run-end 46m reason:goal-done-next-app-taken (45 min reached after two phpmd lanes) lanes:hub-eboekhouden-connector-1219(still waiting on Ruben),or-phpmd-static(-4 StaticAccess,-1 BAF on #16494),or-phpmd-size-2(-1 EC on #16499)

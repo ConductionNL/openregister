@@ -1,1 +1,1 @@
-2026-12-20T17:55:06Z rn-8 or-phpmd-size-2: #16499 head 37961cc74, TooManyMethods -3 (3 -> 0 on touched files)
+2026-12-20T21:05:42Z dd-2 #16499 e0ba78cd: LinkedRetentionConflictFinder EC 57->ok; PR red on coverage guard + ratchet (pre-existing), next run fixes
