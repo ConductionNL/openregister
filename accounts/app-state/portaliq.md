@@ -242,3 +242,7 @@
 - Checked, left: svgs with width/height and no fill (FamilyMembers, DetailsChevron, PlanPage, NlLink, DateRows, SiteEditMode) differ per file; ErrorIcon vs AccessRequestsPage info icon are different drawings; CasesBlock/InboxBlock head+all link as a component would lose the scoped link CSS (same trap as FieldShell); DeclineDialog/SigningDialog/RowActionConfirm cancel button differs in its condition only (low yield); SharedDossierPage/SurveyAnswerPage share 4 props (a mixin is possible, small).
 - Next for goal 4: portalApi.js transport list (17 windows), BrandHeader self-clones (10), App.vue (5), PortalCaseTypes/PortalHomePage load (pinned), areaApi vs portalApi (4).
 - 2026-12-20T10:33:17Z dd-7 (second pass): +1 commit on #4764 (head 0b43cd10): components/publicAnswerPage.js mixin for SharedDossierPage + SurveyAnswerPage (t/fetchImpl/instanceRoot/initialAnswer props, answer state, read on mount, fetcher); emits stay per page. Spec public-answer-page. Suite 4450 0 fail, build:site OK.
+
+## 2026-12-20T10:42:39Z dd-2 (env-portal-match-1220)
+- #4770 READY: closed portal (lib/Service/Cms/ClosedPortal.php; PublicContentGate::refuseUnlessPermitted answersClosedPart; ContentController menus/pages/page answer the public part; publicJson private for closed portals).
+- TRAP: composer-local.json/.lock are TRACKED in portaliq; the WORKER.md composer route overwrites them. git checkout them before committing.

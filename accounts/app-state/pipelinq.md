@@ -206,3 +206,7 @@ recordTemplateAdmin.fieldProblem also done (the 'left in band' list above still 
 - Setup note: lizard via Requirement already satisfied: lizard in /usr/local/lib/python3.13/site-packages (1.26.2)
 Requirement already satisfied: pygments in /usr/local/lib/python3.13/site-packages (from lizard) (2.21.0)
 Requirement already satisfied: pathspec in /usr/local/lib/python3.13/site-packages (from lizard) (1.1.1) then ; composer-local route ~12 min here.
+
+## 2026-12-20T10:39:36Z cx-8 (opus), short slot after app-stackiq
+- Goal 1: main 0f5724e8 (Release success, CI in progress at 10:40Z); all 17 open non-draft PRs mergeable, none conflicting (#5426 blocked = checks).
+- Goal 4 note: LeadService::updateLead 'CCN 13' is lizard counting the '?' of its ten nullable MCP-tool parameters (body has one if per guard, already split into filled/refusal/applyLeadUpdate). Not reducible without changing the MCP tool signature; skip it. Next real ones from cx-2's list: QuoteSigningConcludedListener::record 12, TemplateInUseGuard::scheduledMailingUsing 11, TicketRelationsListener::environmentRelation 11, WorkClientNames::namesInOneQuery 10.
