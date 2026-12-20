@@ -197,3 +197,5 @@
 2026-12-20T11:46:33Z rn-3 start
 2026-12-20T11:47:42Z rn-3 end perf-openregister nothing buildable, waiting on en.json QUESTION
 2026-12-20T11:53:39Z rn-4 start
+2026-12-20T12:01:05Z rn-3 end app-humaniq green:yes(unchanged) scenarios:not-touched perf:0 sig:6 units (CCN>5)
+- 2026-12-20T12:01:05Z rn-3 run-end 15m reason:other: context and per-unit gain small, remaining units need design (class-size limits); no coordinator question open lanes:perf-openregister,app-humaniq
