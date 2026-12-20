@@ -274,3 +274,6 @@ Perf (lane perf-openregister, same run): the boot schema list item is met (PERF-
 - TRAP: LeafScriptListenerTest::testHandleQueuesEachProvidingAppsLeafEntryOnAConsumingPage fails under phpunit-standalone.xml (pre-existing, not from this run).
 - Method: matcher over (method name + docblock first sentence) word coverage of the scenario title >= 0.8 across ALL tests (not only same-spec @spec), then read the Then. Yield ~1 in 4 at 0.8-1.0, ~1 in 8 below. Script idea in this run's notes; the 0.6+ band is now mostly worked.
 - Composer route (phpstan-less, --prefer-source) took ~11 min here.
+
+## 2026-12-20T08:58Z cx-6 (opus)
+- Goal 1: found the app-side red on main: 'Newman API Test Suite' (app-local api-test-coverage.yml, docker-compose stack) fails crud 'Advanced File Operations' on every main run: upload 503 from MalwareScanGate ('files_antivirus is not installed and enabled'); the compose job never ran tests/integration/ci/files-antivirus.sh. Fix pushed onto #16484 (03ee19c1): or-clamav compose service, a 'Give OpenRegister a working malware scanner' step, OCC/AV_HOST overrides in the script. Verify on #16484's Newman job.
