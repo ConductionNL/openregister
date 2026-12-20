@@ -3008,12 +3008,10 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @throws WriteRuleRefusedException When the client sets or changes a system-owned property.
      *
      * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-system-owned-property-is-written-only-by-the-backend
-     *
-     * @SuppressWarnings(PHPMD.StaticAccess) ClientWrite is the request-wide frame the object API opens, like WriteCause.
      */
     private function enforceSystemOwned(array $object, array $write): void
     {
-        if (ClientWrite::claim() === false) {
+        if ((new ClientWrite())->claim() === false) {
             return;
         }
 
