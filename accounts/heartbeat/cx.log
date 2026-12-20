@@ -2128,3 +2128,4 @@
 - 2026-12-20T11:38:44Z cx-5 run-end 47m reason:other: lane at a clean hand-over point after 47m (PR #4937 back to draft with the two red gates written down for the next run) lanes:integriq-jira-tempo-sync-1220
 2026-12-20T11:40:11Z cx-3 start
 2026-12-20T11:40:58Z cx-3 end perf-larpinq items 0/0 PR none (waiting on #1402)
+2026-12-20T11:44:16Z cx-2 end app-dossiq green:yes scenarios:n/a (15 cov PRs pending merge) perf:0 sig:6 units on dossiq#10102
