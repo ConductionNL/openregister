@@ -1,1 +1,1 @@
-2026-12-20T14:22:46Z cx-4 #4937 c89008f: status+statusHistory, parent/links, result parity with cases.py (fixtures from the importer itself); next routing after dossiq#10108
+2026-12-20T14:46:21Z cc-8 humaniq#1632 READY (TimeEntry.sourceStatus + locked-parent mark); #4937 draft head 0356e25: TimeEntry reconcile (TempoReconcile) + JiraCaseTypes port; next 2.7 wiring after dossiq#10108

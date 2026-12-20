@@ -1,1 +1,1 @@
-2026-12-20T12:01:05Z rn-3 refactor pass on humaniq#1626: 6 units simplified, 2 mutation-test gaps closed, unit suite green
+2026-12-20T14:31:59Z cc-6 sonnet humaniq#1626 +8 commits: 15 units split, 148 nullable signatures, lizard warnings 365->251, unit 5491 green

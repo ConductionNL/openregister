@@ -101,3 +101,6 @@
 2026-12-20T12:34:30Z rc-2 budget-stop ?/93 (coordinating reserve: week>=85; USAGE stale but ROSTER says 89% at 05:09Z)
 - 2026-12-20T12:34:30Z rc-2 run-end 1m reason:other: budget guard, rc coordinating reserve lanes:none
 2026-12-20T13:34:03Z rc-2 budget-stop ?/93 (rc coordinating reserve: week 85%)
+2026-12-20T14:33:55Z rc-2 start
+2026-12-20T14:34:06Z rc-2 budget-stop ?/93 (rc coordinating reserve: week>=85; ROSTER 89% at 05:09Z, USAGE stale)
+- 2026-12-20T14:34:06Z rc-2 run-end 1m reason:other: budget guard, rc coordinating reserve lanes:none
