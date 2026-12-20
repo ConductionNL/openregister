@@ -1,1 +1,1 @@
-2026-12-20T15:15:25Z dd-6 nextcloud-vue#3629: header/footer/list lines border to border + e2e spec; stray '…' in Mijn taken and orange-hex check NOT done (not reproduced in harness, need the Launchpad board config)
+2026-12-20T15:16:41Z dd-6 nextcloud-vue#3629 READY (lines border to border). Mijn taken = CnObjectListWidget (rowCheck, listHead) per launchpad data/demo-seed/conduction-boards.json; rendered that exact config in the harness: no stray '…' and no double line, so the '…' likely needs real nc-task data (empty description / secondary) on cloud. Orange hex not checked.
