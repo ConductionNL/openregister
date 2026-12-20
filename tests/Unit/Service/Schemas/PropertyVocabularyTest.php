@@ -86,6 +86,8 @@ class PropertyVocabularyTest extends TestCase {
 	 * The other direction of the same claim. Together with the test above it
 	 * pins the two sets to each other rather than to a hand-copied list.
 	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md#scenario-a-typo-does-not-become-an-untyped-string
+	 *
 	 * @return void
 	 */
 	public function testATypeTheVocabularyDoesNotPublishIsRefused(): void {
@@ -188,6 +190,8 @@ class PropertyVocabularyTest extends TestCase {
 
 	/**
 	 * A key the vocabulary does not hold fails the save naming the key.
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md#scenario-an-unknown-constraint-key-is-refused
 	 *
 	 * @return void
 	 */

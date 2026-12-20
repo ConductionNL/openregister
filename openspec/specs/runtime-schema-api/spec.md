@@ -96,6 +96,7 @@ deliberate `?force=true` request can orphan data.
 - **THEN** the response is HTTP 409 with body
   `{ "error": "schema-has-objects", "objectCount": N }` and the schema
   remains persisted, along with all of its objects
+- @e2e exclude an admin API with no screen of its own; asserted by phpunit:Controller\SchemasDestroySafetyTest::testDestroyWithoutForceReturns409WhenObjectsExist
 
 #### Scenario: Cascade — delete a schema and its objects
 - **WHEN** a client DELETEs `/api/schemas/{id}?deleteObjects=true` where N > 0
@@ -439,12 +440,14 @@ value. A property that validates today SHALL continue to validate.
 - **GIVEN** a schema declaring a property of type `sting`
 - **WHEN** the schema is saved
 - **THEN** the save fails with 422 naming `sting`
+- @e2e exclude a save-time refusal asserted on the validator; asserted by phpunit:Service\Schemas\PropertyVocabularyTest::testATypeTheVocabularyDoesNotPublishIsRefused
 
 #### Scenario: an unknown constraint key is refused
 
 - **GIVEN** a property declaring a constraint key the vocabulary does not hold
 - **WHEN** the schema is saved
 - **THEN** the save fails with 422 naming the key
+- @e2e exclude a save-time refusal asserted on the validator; asserted by phpunit:Service\Schemas\PropertyVocabularyTest::testAnUnknownConstraintKeyIsRefusedNamingIt
 
 ### Requirement: An app's property form declares what it forwards (REQ-PVP-003)
 
