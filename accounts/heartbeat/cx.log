@@ -1980,3 +1980,5 @@
 2026-12-20T06:53:53Z cx-5 start
 2026-12-20T07:03:09Z cx-6 end perf-dossiq items 1/1 PR 10087
 2026-12-20T07:10:24Z cx-7 start
+2026-12-20T07:12:52Z cx-3 end app-hermiq green:yes scenarios:n/a perf:0 sig:18 units
+- 2026-12-20T07:12:52Z cx-3 run-end 34m reason:other: auto mode refused the merge of hermiq#2500 into feature/refactoring; stacking more units on an unmerged PR was the only hermiq work left in reach, so I stopped rather than retry lanes:coordinator,app-hermiq
