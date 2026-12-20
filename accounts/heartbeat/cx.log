@@ -2144,3 +2144,4 @@
 - 2026-12-20T12:09:32Z cx-1 run-end 50m reason:other: 45-minute mark reached after one goal-1 batch lanes:app-openregister
 2026-12-20T12:10:19Z cx-7 start
 2026-12-20T12:12:25Z cx-4 end integriq-github-app-connection-1220 integriq#4938 gates fixed, READY
+2026-12-20T12:12:42Z cx-4 start (lane 2)
