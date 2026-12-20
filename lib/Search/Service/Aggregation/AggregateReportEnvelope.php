@@ -46,20 +46,6 @@ final class AggregateReportEnvelope {
 	public const HAVING_OPERATORS = ['eq', 'ne', 'gt', 'gte', 'lt', 'lte'];
 
 	/**
-	 * Per `having` operator, the outcomes of `figure <=> operand` it holds for.
-	 *
-	 * @var array<string, list<int>>
-	 */
-	private const HOLDING_ORDERS = [
-		'eq' => [0],
-		'ne' => [-1, 1],
-		'gt' => [1],
-		'gte' => [0, 1],
-		'lt' => [-1],
-		'lte' => [-1, 0],
-	];
-
-	/**
 	 * The report's metadata group fields and the column each reads.
 	 *
 	 * @var array<string, string>
@@ -312,18 +298,7 @@ final class AggregateReportEnvelope {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-a-general-purpose-aggregation-api
 	 */
 	public static function applyHaving(array $rows, array $having): array {
-		if ($having === []) {
-			return $rows;
-		}
-
-		$kept = [];
-		foreach ($rows as $row) {
-			if (self::holds(row: $row, having: $having) === true) {
-				$kept[] = $row;
-			}
-		}
-
-		return $kept;
+		return (new AggregateHavingFilter())->keep(rows: $rows, having: $having);
 	}//end applyHaving()
 
 	/**
@@ -365,48 +340,6 @@ final class AggregateReportEnvelope {
 
 		return null;
 	}//end fieldOf()
-
-	/**
-	 * Whether every condition holds for one row.
-	 *
-	 * @param array<string, mixed>                $row    The row.
-	 * @param array<string, array<string, float>> $having The conditions.
-	 *
-	 * @return bool
-	 */
-	private static function holds(array $row, array $having): bool {
-		foreach ($having as $column => $conditions) {
-			$figure = ($row[$column] ?? null);
-			if (is_numeric($figure) === false) {
-				return false;
-			}
-
-			if (self::figureHolds(figure: (float)$figure, conditions: $conditions) === false) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end holds()
-
-	/**
-	 * Whether every operator/operand condition holds for one figure.
-	 *
-	 * @param float                $figure     The row's figure.
-	 * @param array<string, float> $conditions Operator => operand.
-	 *
-	 * @return bool
-	 */
-	private static function figureHolds(float $figure, array $conditions): bool {
-		foreach ($conditions as $operator => $operand) {
-			$orders = (self::HOLDING_ORDERS[$operator] ?? self::HOLDING_ORDERS['lte']);
-			if (in_array(($figure <=> $operand), $orders, true) === false) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end figureHolds()
 
 	/**
 	 * A group's key as report columns, named by the group fields.
