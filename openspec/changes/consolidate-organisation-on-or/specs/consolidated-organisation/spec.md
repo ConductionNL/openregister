@@ -32,12 +32,14 @@ UUID is the only tenant key, and a type-based check would create a second one.
 - **WHEN** its OIN, TOOI, RSIN, KvK and logo are recorded
 - **THEN** they are stored on the organisation row itself
 - **AND** the same UUID identifies the party as both a tenant and a publisher.
+- @e2e exclude covered by tests/Unit/Db/OrganisationTest.php::testPublisherIdentifiersAreColumnsOfTheOrganisationRow (phpunit; OIN, TOOI, RSIN, KvK and logo are updated fields of the organisation row and serialise under its own UUID)
 
 #### Scenario: The identity facet is optional
 
 - **GIVEN** an organisation created only as a tenant
 - **WHEN** it is persisted with no statutory identifiers
 - **THEN** the write succeeds and every identity field reads back as null.
+- @e2e exclude covered by tests/Unit/Db/OrganisationTest.php::testATenantOnlyOrganisationReadsEveryIdentityFieldAsNull (phpunit; a row with no identifiers reads oin, tooi, rsin, kvk and image back as null)
 
 ### Requirement: A merged organisation resolves to its survivor (REQ-ORG-102)
 
@@ -96,6 +98,7 @@ every read of a row with a lifecycle timestamp a 500.
   and `merged_at` as database strings
 - **WHEN** the row is hydrated into an organisation
 - **THEN** each is a `DateTime` preserving the stored instant.
+- @e2e exclude covered by tests/Unit/Db/OrganisationTest.php::testFromRowCastsDatetimeColumnsToDateTimeObjects (phpunit; provisioned_at, suspended_at, deprovisioned_at and merged_at hydrate to DateTime with the stored instant)
 
 ### Requirement: The tenancy columns the entity already declared exist (REQ-ORG-104)
 
