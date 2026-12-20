@@ -34,16 +34,26 @@ final class SystemOperationAudit {
 	public string $actingIdentity = '';
 
 	/**
+	 * Why the use was refused, when it was; never contains a secret.
+	 *
+	 * @var string
+	 */
+	public string $reason = '';
+
+	/**
+	 * Whether the secret is used to verify a webhook rather than resolved for a job.
+	 *
+	 * @var boolean
+	 */
+	public bool $forWebhook = false;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param string $credentialId The credential.
 	 * @param string $appId        The calling app.
 	 * @param string $purpose      What the credential is used for.
 	 */
-	public function __construct(
-		public readonly string $credentialId,
-		public readonly string $appId,
-		public readonly string $purpose,
-	) {
+	public function __construct(public readonly string $credentialId, public readonly string $appId, public readonly string $purpose) {
 	}//end __construct()
 }//end class

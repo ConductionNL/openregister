@@ -2,7 +2,7 @@
 
 ## 1. Broker entry point
 
-- [x] 1.1 `CredentialSystemScope` answers whether a system operation is active.
+- [x] 1.1 `SystemOperationAdmission::isSystemOperation()` answers whether a system operation is active.
 - [x] 1.2 `SystemOperationAdmission` refuses with a session, outside a system
       operation, for an app not on `allowedApps` and for an unknown or disabled
       owner, and names the owner or organisation as the acting identity.

@@ -24,9 +24,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\CredentialBrokerStoreInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Service\SystemOperationContext;
 use OCA\OpenRegister\Service\WriteCause;
-use OCP\IUserManager;
-use OCP\IUserSession;
 use Throwable;
 
 /**
@@ -48,24 +47,16 @@ class SystemOperationAdmission {
 	/**
 	 * Constructor.
 	 *
-	 * @param ObjectOperationsInterface $objects     Reads the credential's owner and organisation.
-	 * @param IUserSession              $userSession A present session refuses the use.
-	 * @param IUserManager              $userManager Confirms the owner exists and is enabled.
-	 * @param CredentialSystemScope     $systemScope Whether a system operation is active.
+	 * @param ObjectOperationsInterface $objects    Reads the credential's owner and organisation.
+	 * @param CredentialPrincipals      $principals The session (present refuses) and the user lookup (owner enabled).
 	 */
-	public function __construct(
-		private readonly ObjectOperationsInterface $objects,
-		private readonly IUserSession $userSession,
-		private readonly IUserManager $userManager,
-		private readonly CredentialSystemScope $systemScope,
-	) {
+	public function __construct(private readonly ObjectOperationsInterface $objects, private readonly CredentialPrincipals $principals) {
 	}//end __construct()
 
 	/**
 	 * The broker request for a sessionless use, acting as the credential's owner or organisation.
 	 *
-	 * @param SystemOperationAudit $audit      The call; its acting identity is filled in here.
-	 * @param bool                 $forWebhook Whether the secret is used to verify a webhook.
+	 * @param SystemOperationAudit $audit The call; its acting identity is filled in here.
 	 *
 	 * @return InjectableSecretRequest
 	 *
@@ -73,35 +64,47 @@ class SystemOperationAdmission {
 	 *
 	 * @spec openspec/changes/sessionless-inject-resolve/specs/credential-broker/spec.md#requirement-a-sessionless-credential-use-runs-only-inside-a-system-operation
 	 */
-	public function admit(SystemOperationAudit $audit, bool $forWebhook): InjectableSecretRequest {
+	public function admit(SystemOperationAudit $audit): InjectableSecretRequest {
 		$this->assertSessionlessSystemOperation(audit: $audit);
-
 		$credential = $this->find(credentialId: $audit->credentialId);
-		$data       = $credential->jsonSerialize();
-		$allowed    = ($data['allowedApps'] ?? []);
+		$data       = self::usableBy(audit: $audit, data: $credential->jsonSerialize());
+
+		if (($data['scope'] ?? '') !== 'organisation') {
+			$audit->actingIdentity = $this->enabledOwner(credential: $credential);
+			return new InjectableSecretRequest($audit->credentialId, $audit->appId, $audit->actingIdentity, null);
+		}
+
+		$organisation = (string)($data['organisation'] ?? '');
+		if ($organisation === '') {
+			throw new SystemOperationRefusal(reason: 'organisation credential has no organisation');
+		}
+
+		$audit->actingIdentity = 'organisation:' . $organisation;
+		return new InjectableSecretRequest($audit->credentialId, $audit->appId, null, $organisation);
+	}//end admit()
+
+	/**
+	 * Refuse an app not on the credential's allowedApps, and a GitHub App installation credential as a webhook key.
+	 *
+	 * @param SystemOperationAudit $audit The call.
+	 * @param array<string, mixed> $data  The credential's data.
+	 *
+	 * @return array<string, mixed> The same data.
+	 *
+	 * @throws SystemOperationRefusal When the credential may not be used this way.
+	 */
+	private static function usableBy(SystemOperationAudit $audit, array $data): array {
+		$allowed = ($data['allowedApps'] ?? []);
 		if (is_array($allowed) === false || in_array($audit->appId, $allowed, true) === false) {
 			throw new SystemOperationRefusal(reason: 'app not in allowedApps');
 		}
 
-		if ($forWebhook === true && ($data['provider'] ?? '') === self::GITHUB_APP_PROVIDER) {
+		if ($audit->forWebhook === true && ($data['provider'] ?? '') === self::GITHUB_APP_PROVIDER) {
 			throw new SystemOperationRefusal(reason: 'a GitHub App installation credential holds no webhook key');
 		}
 
-		if (($data['scope'] ?? '') === 'organisation') {
-			$organisation = (string)($data['organisation'] ?? '');
-			if ($organisation === '') {
-				throw new SystemOperationRefusal(reason: 'organisation credential has no organisation');
-			}
-
-			$audit->actingIdentity = 'organisation:' . $organisation;
-			return new InjectableSecretRequest($audit->credentialId, $audit->appId, null, $organisation);
-		}
-
-		$owner = $this->enabledOwner(credential: $credential);
-		$audit->actingIdentity = $owner;
-
-		return new InjectableSecretRequest($audit->credentialId, $audit->appId, $owner, null);
-	}//end admit()
+		return $data;
+	}//end usableBy()
 
 	/**
 	 * Refuse unless a credential and app are named, no user is signed in and a system operation is active.
@@ -117,14 +120,25 @@ class SystemOperationAdmission {
 			throw new SystemOperationRefusal(reason: 'no credential or calling app named');
 		}
 
-		if ($this->userSession->getUser() !== null) {
+		if ($this->principals->userSession->getUser() !== null) {
 			throw new SystemOperationRefusal(reason: 'a user session is present; the session rules apply');
 		}
 
-		if ($this->systemScope->isActive() === false) {
+		if ($this->isSystemOperation() === false) {
 			throw new SystemOperationRefusal(reason: 'not inside a system operation');
 		}
 	}//end assertSessionlessSystemOperation()
+
+	/**
+	 * Whether the call runs inside {@see SystemOperationContext::run()}; the one place this class reads the scope.
+	 *
+	 * @return bool
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext is a static scope holder on this branch.
+	 */
+	protected function isSystemOperation(): bool {
+		return SystemOperationContext::isActive();
+	}//end isSystemOperation()
 
 	/**
 	 * The owner of a personal credential, when that account exists and is enabled.
@@ -139,7 +153,7 @@ class SystemOperationAdmission {
 		$owner = (string)$credential->getOwner();
 		$user  = null;
 		if ($owner !== '') {
-			$user = $this->userManager->get($owner);
+			$user = $this->principals->userManager?->get($owner);
 		}
 
 		if ($user === null || $user->isEnabled() === false) {
@@ -162,15 +176,8 @@ class SystemOperationAdmission {
 	 */
 	private function find(string $credentialId): ObjectEntity {
 		try {
-			$credential = WriteCause::asLookup(fn () => $this->objects->find(
-				id: $credentialId,
-				options: new ObjectFindOptions(
-					register: CredentialBrokerStoreInterface::REGISTER,
-					schema: CredentialBrokerStoreInterface::SCHEMA
-				),
-				_rbac: false,
-				_multitenancy: false
-			));
+			$options    = new ObjectFindOptions(register: CredentialBrokerStoreInterface::REGISTER, schema: CredentialBrokerStoreInterface::SCHEMA);
+			$credential = WriteCause::asLookup(fn () => $this->objects->find(id: $credentialId, options: $options, _rbac: false, _multitenancy: false));
 		} catch (Throwable) {
 			$credential = null;
 		}

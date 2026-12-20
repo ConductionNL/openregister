@@ -80,22 +80,20 @@ final class WebhookSignatureSchemes {
 	/**
 	 * Whether a delivery carries a valid signature under the stored secret.
 	 *
-	 * @param string                $scheme  One of the scheme constants.
-	 * @param string                $secret  The stored secret: the key, or a JSON document holding it.
-	 * @param string                $payload The raw request body.
-	 * @param array<string, mixed>  $headers The request headers, by name in any case.
+	 * @param string          $secret   The stored secret: the key, or a JSON document holding it.
+	 * @param WebhookDelivery $delivery The scheme, raw body and headers.
 	 *
 	 * @return bool True when one candidate key reproduces the signature.
 	 *
 	 * @spec openspec/changes/sessionless-inject-resolve/specs/credential-broker/spec.md#requirement-a-webhook-signature-is-verified-inside-openregister
 	 */
-	public function verify(string $scheme, #[SensitiveParameter] string $secret, string $payload, array $headers): bool {
-		[$signed, $signature] = self::signedAndSignature(scheme: $scheme, payload: $payload, headers: self::lowerCased(headers: $headers));
+	public function verify(#[SensitiveParameter] string $secret, WebhookDelivery $delivery): bool {
+		[$signed, $signature] = self::signedAndSignature(delivery: $delivery);
 		if ($signature === '') {
 			return false;
 		}
 
-		foreach ($this->keys(scheme: $scheme, secret: $secret) as $key) {
+		foreach ($this->keys(scheme: $delivery->scheme, secret: $secret) as $key) {
 			if (hash_equals(hash_hmac('sha256', $signed, $key), $signature) === true) {
 				return true;
 			}
@@ -107,28 +105,27 @@ final class WebhookSignatureSchemes {
 	/**
 	 * The bytes a scheme signs and the signature the delivery carries; an empty signature refuses.
 	 *
-	 * @param string                $scheme  The scheme.
-	 * @param string                $payload The raw request body.
-	 * @param array<string, string> $headers The headers, by lower-cased name.
+	 * @param WebhookDelivery $delivery The delivery.
 	 *
 	 * @return array{0: string, 1: string}
 	 */
-	private static function signedAndSignature(string $scheme, string $payload, array $headers): array {
-		if ($scheme === self::TEMPO) {
+	private static function signedAndSignature(WebhookDelivery $delivery): array {
+		$headers = self::lowerCased(headers: $delivery->headers);
+		if ($delivery->scheme === self::TEMPO) {
 			$timestamp = ($headers['tempo-timestamp'] ?? '');
 			if ($timestamp === '') {
 				return ['', ''];
 			}
 
-			return [$payload . $timestamp, strtolower($headers['tempo-signature'] ?? '')];
+			return [$delivery->payload . $timestamp, strtolower($headers['tempo-signature'] ?? '')];
 		}
 
 		$name = 'x-hub-signature';
-		if ($scheme === self::GITHUB) {
+		if ($delivery->scheme === self::GITHUB) {
 			$name = 'x-hub-signature-256';
 		}
 
-		return [$payload, self::sha256Digest(header: ($headers[$name] ?? ''))];
+		return [$delivery->payload, self::sha256Digest(header: ($headers[$name] ?? ''))];
 	}//end signedAndSignature()
 
 	/**

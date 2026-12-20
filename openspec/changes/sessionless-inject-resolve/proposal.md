@@ -37,5 +37,5 @@ for webhooks).
 ## Relation
 
 Builds alongside openregister#16497 (SystemOperationContext becomes an injected
-contract). The scope check sits in one class, `CredentialSystemScope`, so that
-change only has to swap its one static call for the injected contract.
+contract). The scope check is one method, `SystemOperationAdmission::isSystemOperation()`,
+so that change only has to swap its one static call for the injected contract.

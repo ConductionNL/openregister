@@ -46,19 +46,25 @@ use Throwable;
  */
 final class SystemOperationCredentials {
 	/**
+	 * The HMAC schemes.
+	 *
+	 * @var WebhookSignatureSchemes
+	 */
+	private readonly WebhookSignatureSchemes $schemes;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param CredentialBrokerService  $broker    The broker whose guards decide the resolve.
 	 * @param SystemOperationAdmission $admission The sessionless preconditions and acting identity.
-	 * @param WebhookSignatureSchemes  $schemes   The HMAC schemes.
 	 * @param LoggerInterface          $logger    The audit trail.
 	 */
 	public function __construct(
 		private readonly CredentialBrokerService $broker,
 		private readonly SystemOperationAdmission $admission,
-		private readonly WebhookSignatureSchemes $schemes,
-		private readonly LoggerInterface $logger,
+		private readonly LoggerInterface $logger
 	) {
+		$this->schemes = new WebhookSignatureSchemes();
 	}//end __construct()
 
 	/**
@@ -78,38 +84,9 @@ final class SystemOperationCredentials {
 	 *
 	 * @spec openspec/changes/sessionless-inject-resolve/specs/credential-broker/spec.md#requirement-a-webhook-signature-is-verified-inside-openregister
 	 */
-	public function verifyWebhookSignature(
-		string $credentialId,
-		string $appId,
-		string $scheme,
-		string $payload,
-		array $headers
-	): bool {
+	public function verifyWebhookSignature(string $credentialId, string $appId, string $scheme, string $payload, array $headers): bool {
 		$audit = new SystemOperationAudit(credentialId: $credentialId, appId: $appId, purpose: 'webhook-signature:' . $scheme);
-		try {
-			if ($this->schemes->supports(scheme: $scheme) === false) {
-				throw new SystemOperationRefusal(reason: 'unknown signature scheme');
-			}
-
-			$secret = $this->broker->resolveInjectableFor(request: $this->admission->admit(audit: $audit, forWebhook: true));
-			if ($secret === null) {
-				throw new SystemOperationRefusal(reason: 'a proxy credential is not used to verify a webhook');
-			}
-
-			$verified = $this->schemes->verify(scheme: $scheme, secret: $secret, payload: $payload, headers: $headers);
-		} catch (Throwable $exception) {
-			$this->record(audit: $audit, result: 'refused', reason: self::reasonOf(exception: $exception));
-			return false;
-		}
-
-		$result = 'signature mismatch';
-		if ($verified === true) {
-			$result = 'verified';
-		}
-
-		$this->record(audit: $audit, result: $result);
-
-		return $verified;
+		return $this->verified(audit: $audit, delivery: new WebhookDelivery(scheme: $scheme, payload: $payload, headers: $headers));
 	}//end verifyWebhookSignature()
 
 	/**
@@ -132,38 +109,102 @@ final class SystemOperationCredentials {
 	 * @spec openspec/changes/sessionless-inject-resolve/specs/credential-broker/spec.md#requirement-a-background-job-of-an-allowed-app-resolves-an-inject-only-credential
 	 */
 	public function resolveForSystemOperation(string $credentialId, string $appId, string $purpose): ?string {
-		$audit = new SystemOperationAudit(credentialId: $credentialId, appId: $appId, purpose: $purpose);
-		try {
-			$secret = $this->broker->resolveInjectableFor(request: $this->admission->admit(audit: $audit, forWebhook: false));
-		} catch (Throwable $exception) {
-			$this->record(audit: $audit, result: 'refused', reason: self::reasonOf(exception: $exception));
-			if ($exception instanceof CredentialAccessDeniedException) {
-				throw new CredentialAccessDeniedException(message: 'Request not permitted');
-			}
+		return $this->resolved(audit: new SystemOperationAudit(credentialId: $credentialId, appId: $appId, purpose: $purpose));
+	}//end resolveForSystemOperation()
 
+	/**
+	 * Resolve the webhook key inside OpenRegister and check the delivery's signature with it.
+	 *
+	 * @param SystemOperationAudit $audit    The call.
+	 * @param WebhookDelivery      $delivery The delivery.
+	 *
+	 * @return bool
+	 */
+	private function verified(SystemOperationAudit $audit, WebhookDelivery $delivery): bool {
+		try {
+			$verified = $this->schemes->verify(secret: $this->webhookSecret(audit: $audit, delivery: $delivery), delivery: $delivery);
+		} catch (Throwable $exception) {
+			return $this->refused(audit: $audit, reason: self::reasonOf(exception: $exception));
+		}
+
+		$this->record(audit: $audit, result: ['signature mismatch', 'verified'][(int)$verified]);
+
+		return $verified;
+	}//end verified()
+
+	/**
+	 * The stored secret a webhook is checked against, for a scheme this class knows and an inject-only credential.
+	 *
+	 * @param SystemOperationAudit $audit    The call.
+	 * @param WebhookDelivery      $delivery The delivery.
+	 *
+	 * @return string The secret; it never leaves this class.
+	 *
+	 * @throws CredentialAccessDeniedException When refused.
+	 */
+	private function webhookSecret(SystemOperationAudit $audit, WebhookDelivery $delivery): string {
+		if ($this->schemes->supports(scheme: $delivery->scheme) === false) {
+			throw new SystemOperationRefusal(reason: 'unknown signature scheme');
+		}
+
+		$audit->forWebhook = true;
+		$secret = $this->broker->resolveInjectableFor(request: $this->admission->admit(audit: $audit));
+		if ($secret === null) {
+			throw new SystemOperationRefusal(reason: 'a proxy credential is not used to verify a webhook');
+		}
+
+		return $secret;
+	}//end webhookSecret()
+
+	/**
+	 * Resolve through the broker as the admitted identity, auditing the outcome.
+	 *
+	 * @param SystemOperationAudit $audit The call.
+	 *
+	 * @return string|null
+	 *
+	 * @throws CredentialAccessDeniedException When refused.
+	 */
+	private function resolved(SystemOperationAudit $audit): ?string {
+		try {
+			$secret = $this->broker->resolveInjectableFor(request: $this->admission->admit(audit: $audit));
+		} catch (CredentialAccessDeniedException $exception) {
+			$this->refused(audit: $audit, reason: self::reasonOf(exception: $exception));
+			throw new CredentialAccessDeniedException(message: 'Request not permitted');
+		} catch (Throwable $exception) {
+			$this->refused(audit: $audit, reason: self::reasonOf(exception: $exception));
 			throw $exception;
 		}
 
-		$result = 'resolved';
-		if ($secret === null) {
-			$result = 'proxy credential, not resolved';
-		}
-
-		$this->record(audit: $audit, result: $result);
+		$this->record(audit: $audit, result: ['proxy credential, not resolved', 'resolved'][(int)($secret !== null)]);
 
 		return $secret;
-	}//end resolveForSystemOperation()
+	}//end resolved()
+
+	/**
+	 * Audit a refusal.
+	 *
+	 * @param SystemOperationAudit $audit  The call.
+	 * @param string               $reason Why; never contains a secret.
+	 *
+	 * @return false
+	 */
+	private function refused(SystemOperationAudit $audit, string $reason): bool {
+		$audit->reason = $reason;
+		$this->record(audit: $audit, result: 'refused');
+
+		return false;
+	}//end refused()
 
 	/**
 	 * Write the audit line for one call. Never carries the secret.
 	 *
 	 * @param SystemOperationAudit $audit  The call.
 	 * @param string               $result What happened.
-	 * @param string               $reason Why it was refused, when it was.
 	 *
 	 * @return void
 	 */
-	private function record(SystemOperationAudit $audit, string $result, string $reason = ''): void {
+	private function record(SystemOperationAudit $audit, string $result): void {
 		$this->logger->info(
 			'[CredentialBroker] system-operation credential use',
 			[
@@ -172,7 +213,7 @@ final class SystemOperationCredentials {
 				'app' => $audit->appId,
 				'actingIdentity' => $audit->actingIdentity,
 				'result' => $result,
-				'reason' => $reason,
+				'reason' => $audit->reason,
 			]
 		);
 	}//end record()

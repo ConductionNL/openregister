@@ -27,11 +27,9 @@ use OCA\OpenRegister\Service\Credential\CredentialOutbound;
 use OCA\OpenRegister\Service\Credential\CredentialPrincipals;
 use OCA\OpenRegister\Service\Credential\CredentialSources;
 use OCA\OpenRegister\Service\Credential\CredentialStore;
-use OCA\OpenRegister\Service\Credential\CredentialSystemScope;
 use OCA\OpenRegister\Service\Credential\ProviderCatalogue;
 use OCA\OpenRegister\Service\Credential\SystemOperationAdmission;
 use OCA\OpenRegister\Service\Credential\SystemOperationCredentials;
-use OCA\OpenRegister\Service\Credential\WebhookSignatureSchemes;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCA\OpenRegister\Service\SystemOperationContext;
@@ -47,7 +45,7 @@ use Stringable;
  * @covers \OCA\OpenRegister\Service\Credential\SystemOperationCredentials
  * @covers \OCA\OpenRegister\Service\Credential\SystemOperationAdmission
  * @covers \OCA\OpenRegister\Service\Credential\WebhookSignatureSchemes
- * @covers \OCA\OpenRegister\Service\Credential\CredentialSystemScope
+ * @covers \OCA\OpenRegister\Service\Credential\WebhookDelivery
  * @covers \OCA\OpenRegister\Service\Credential\SystemOperationAudit
  * @covers \OCA\OpenRegister\Service\Credential\SystemOperationRefusal
  */
@@ -57,8 +55,8 @@ class SystemOperationCredentialsTest extends TestCase {
 	/** @var list<array{level: string, message: string, context: array<string, mixed>}> Every log line written. */
 	private array $log = [];
 
-	/** @var boolean Whether the fake system scope reports active. */
-	private bool $inSystemOperation = true;
+	/** @var boolean|null Whether the system scope reports active; null reads the real SystemOperationContext. */
+	private ?bool $inSystemOperation = true;
 
 	/** @var IUser|null The session user, if any. */
 	private ?IUser $sessionUser = null;
@@ -113,20 +111,32 @@ class SystemOperationCredentialsTest extends TestCase {
 		$organisations->method('hasAccessToOrganisation')->willReturn(false);
 		$organisations->method('isMemberOfOrganisation')->willReturn(false);
 
-		$logger = $this->recordingLogger();
+		$logger     = $this->recordingLogger();
+		$principals = new CredentialPrincipals(userSession: $session, organisationService: $organisations, userManager: $users);
 		$broker = new CredentialBrokerService(
 			sources: new CredentialSources(objectService: $objects, credentialStore: $store, catalogue: $catalogue),
-			principals: new CredentialPrincipals(userSession: $session, organisationService: $organisations, userManager: $users),
+			principals: $principals,
 			outbound: new CredentialOutbound(clientService: $this->createMock(IClientService::class), logger: $logger)
 		);
 
-		$scope = $this->createMock(CredentialSystemScope::class);
-		$scope->method('isActive')->willReturnCallback(fn (): bool => $this->inSystemOperation);
+		$inSystemOperation = fn (): ?bool => $this->inSystemOperation;
+		$admission = new class($objects, $principals, $inSystemOperation) extends SystemOperationAdmission {
+			/**
+			 * @param \Closure(): ?bool $scope The test's scope flag; null reads the real system-operation scope.
+			 */
+			public function __construct(ObjectService $objects, CredentialPrincipals $principals, private \Closure $scope) {
+				parent::__construct(objects: $objects, principals: $principals);
+			}
+
+			#[\Override]
+			protected function isSystemOperation(): bool {
+				return ($this->scope)() ?? parent::isSystemOperation();
+			}
+		};
 
 		return new SystemOperationCredentials(
 			broker: $broker,
-			admission: new SystemOperationAdmission(objects: $objects, userSession: $session, userManager: $users, systemScope: $scope),
-			schemes: new WebhookSignatureSchemes(),
+			admission: $admission,
 			logger: $logger
 		);
 	}//end service()
@@ -150,6 +160,7 @@ class SystemOperationCredentialsTest extends TestCase {
 			 * @param string|Stringable    $message The message.
 			 * @param array<string, mixed> $context The context.
 			 */
+			#[\Override]
 			public function log($level, string|Stringable $message, array $context = []): void {
 				$this->log[] = ['level' => (string)$level, 'message' => (string)$message, 'context' => $context];
 			}
@@ -408,10 +419,16 @@ class SystemOperationCredentialsTest extends TestCase {
 		$this->assertSame('proxy credential, not resolved', $this->auditLines()[0]['result']);
 	}
 
-	public function testRealSystemScopeFollowsTheSystemOperationContext(): void {
-		$scope = new CredentialSystemScope();
+	public function testRealSystemOperationScopeAdmitsOnlyInsideRun(): void {
+		$this->inSystemOperation = null;
+		$service = $this->service();
 
-		$this->assertFalse($scope->isActive());
-		$this->assertTrue(SystemOperationContext::run(static fn (): bool => $scope->isActive()));
+		$this->assertSame(
+			self::SECRET,
+			SystemOperationContext::run(static fn (): ?string => $service->resolveForSystemOperation(credentialId: 'cred-1', appId: 'integriq', purpose: 'poll'))
+		);
+
+		$this->expectException(CredentialAccessDeniedException::class);
+		$service->resolveForSystemOperation(credentialId: 'cred-1', appId: 'integriq', purpose: 'poll');
 	}
 }//end class
