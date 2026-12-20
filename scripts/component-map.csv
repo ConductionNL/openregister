@@ -1308,6 +1308,7 @@ Files/Service/File/Pdf/Fallback/PdfOdtFallbackOrchestrator.php,87,Files,Files,Fi
 Files/Service/File/Pdf/PdfMetadataSanitizer.php,148,Files,Files,Files/Service/File/Pdf/PdfMetadataSanitizer.php,0,,Files
 Files/Service/File/Pdf/PdfPayloadStripper.php,270,Files,Files,Files/Service/File/Pdf/PdfPayloadStripper.php,0,,Files
 Files/Service/File/Pdf/PdfReachableSerialiser.php,84,Files,Files,Files/Service/File/Pdf/PdfReachableSerialiser.php,0,,Files
+Files/Service/File/Pdf/PdfSanitizerInput.php,86,Files,Files,Files/Service/File/Pdf/PdfSanitizerInput.php,0,,Files
 Files/Service/File/Pdf/PdfStructureInspector.php,82,Files,Files,Files/Service/File/Pdf/PdfStructureInspector.php,0,,Files
 Files/Service/File/Pdf/PdfTextReplacer.php,254,Files,Files,Files/Service/File/Pdf/PdfTextReplacer.php,0,,Files
 Files/Service/File/Pdf/StructureMeasurement.php,51,Files,Files,Files/Service/File/Pdf/StructureMeasurement.php,0,,Files
