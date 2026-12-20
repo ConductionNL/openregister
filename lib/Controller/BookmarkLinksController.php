@@ -37,7 +37,6 @@ use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\BookmarkDraft;
 use OCA\OpenRegister\Service\BookmarkLinkServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
@@ -98,23 +97,23 @@ class BookmarkLinksController extends Controller {
 	 *   multitenancy and answers 404 when the caller cannot read it; the listing is that readable object's own link rows.
 	 */
 	public function index(string $register, string $schema, string $id): JSONResponse {
-		return $this->indexFor(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
+		return $this->indexFor(ref: new ObjectLinkRoute(register: $register, schema: $schema, id: $id));
 	}//end index()
 
 	/**
 	 * List linked bookmarks for an object: the body of index() for the object its route names.
 	 *
-	 * @param ObjectRef $ref The object the route names.
+	 * @param ObjectLinkRoute $ref The object the route names.
 	 *
 	 * @return JSONResponse
 	 */
-	private function indexFor(ObjectRef $ref): JSONResponse {
+	private function indexFor(ObjectLinkRoute $ref): JSONResponse {
 		if ($this->bookmarkLinkService->isBookmarksAvailable() === false) {
 			return $this->appNotInstalled(appName: 'Nextcloud Bookmarks');
 		}
 
 		return $this->listLinkedObject(
-			route: $this->routeOf(ref: $ref),
+			route: $ref,
 			action: $this->resultsOf(fetch: fn (ObjectEntity $object): array => $this->bookmarkLinkService->getLinkedBookmarks($object->getUuid()))
 		);
 	}//end indexFor()
@@ -138,23 +137,23 @@ class BookmarkLinksController extends Controller {
 	 *   RBAC + multitenancy); BookmarkLinkService::ownedBookmark refuses a bookmark whose user id is not the caller's.
 	 */
 	public function link(string $register, string $schema, string $id): JSONResponse {
-		return $this->linkFor(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
+		return $this->linkFor(ref: new ObjectLinkRoute(register: $register, schema: $schema, id: $id));
 	}//end link()
 
 	/**
 	 * Link an existing bookmark: the body of link() for the object its route names.
 	 *
-	 * @param ObjectRef $ref The object the route names.
+	 * @param ObjectLinkRoute $ref The object the route names.
 	 *
 	 * @return JSONResponse
 	 */
-	private function linkFor(ObjectRef $ref): JSONResponse {
+	private function linkFor(ObjectLinkRoute $ref): JSONResponse {
 		if ($this->bookmarkLinkService->isBookmarksAvailable() === false) {
 			return $this->appNotInstalled(appName: 'Nextcloud Bookmarks');
 		}
 
 		return $this->onLinkedObject(
-			route: $this->routeOf(ref: $ref),
+			route: $ref,
 			action: function (ObjectEntity $object): JSONResponse {
 				$bookmarkId = (int)$this->request->getParam('bookmarkId', 0);
 				if ($bookmarkId === 0) {
@@ -192,23 +191,23 @@ class BookmarkLinksController extends Controller {
 	 *   RBAC + multitenancy); the new bookmark is created as the session user.
 	 */
 	public function createNew(string $register, string $schema, string $id): JSONResponse {
-		return $this->createNewFor(ref: new ObjectRef(register: $register, schema: $schema, id: $id));
+		return $this->createNewFor(ref: new ObjectLinkRoute(register: $register, schema: $schema, id: $id));
 	}//end createNew()
 
 	/**
 	 * Create a new bookmark and link it: the body of createNew() for the object its route names.
 	 *
-	 * @param ObjectRef $ref The object the route names.
+	 * @param ObjectLinkRoute $ref The object the route names.
 	 *
 	 * @return JSONResponse
 	 */
-	private function createNewFor(ObjectRef $ref): JSONResponse {
+	private function createNewFor(ObjectLinkRoute $ref): JSONResponse {
 		if ($this->bookmarkLinkService->isBookmarksAvailable() === false) {
 			return $this->appNotInstalled(appName: 'Nextcloud Bookmarks');
 		}
 
 		return $this->onLinkedObject(
-			route: $this->routeOf(ref: $ref),
+			route: $ref,
 			action: fn (ObjectEntity $object): JSONResponse => $this->createBookmarkFor(object: $object)
 		);
 	}//end createNewFor()
@@ -280,24 +279,24 @@ class BookmarkLinksController extends Controller {
 	 *   RBAC + multitenancy); the delete is scoped to that object's uuid (ObjectKeyLinkTrait::deleteObjectLinks).
 	 */
 	public function destroy(string $register, string $schema, string $id, string $bookmarkId): JSONResponse {
-		return $this->destroyFor(ref: new ObjectRef(register: $register, schema: $schema, id: $id), bookmarkId: $bookmarkId);
+		return $this->destroyFor(ref: new ObjectLinkRoute(register: $register, schema: $schema, id: $id), bookmarkId: $bookmarkId);
 	}//end destroy()
 
 	/**
 	 * Unlink a bookmark: the body of destroy() for the object its route names.
 	 *
-	 * @param ObjectRef $ref The object the route names.
+	 * @param ObjectLinkRoute $ref The object the route names.
 	 * @param string $bookmarkId NC Bookmarks bookmark id (numeric).
 	 *
 	 * @return JSONResponse
 	 */
-	private function destroyFor(ObjectRef $ref, string $bookmarkId): JSONResponse {
+	private function destroyFor(ObjectLinkRoute $ref, string $bookmarkId): JSONResponse {
 		if ($this->bookmarkLinkService->isBookmarksAvailable() === false) {
 			return $this->appNotInstalled(appName: 'Nextcloud Bookmarks');
 		}
 
 		return $this->onLinkedObject(
-			route: $this->routeOf(ref: $ref),
+			route: $ref,
 			action: function (ObjectEntity $object) use ($bookmarkId): JSONResponse {
 				$this->bookmarkLinkService->unlinkBookmark($object->getUuid(), (int)$bookmarkId);
 
@@ -377,15 +376,4 @@ class BookmarkLinksController extends Controller {
 	protected function mapException(Exception $exception): JSONResponse {
 		return LinkedSourceResponses::failure(exception: $exception, passThrough: [400, 404, 409, 503]);
 	}//end mapException()
-
-	/**
-	 * The link route of the object a route names.
-	 *
-	 * @param ObjectRef $ref The object the route names.
-	 *
-	 * @return ObjectLinkRoute The route the link traits resolve.
-	 */
-	private function routeOf(ObjectRef $ref): ObjectLinkRoute {
-		return new ObjectLinkRoute(register: (string)$ref->register, schema: (string)$ref->schema, id: $ref->id);
-	}//end routeOf()
 }//end class
