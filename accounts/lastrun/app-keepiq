@@ -1,1 +1,1 @@
-2026-12-20T18:49:16Z rn-2 app-keepiq measured gate-19 160 uncovered, no code pushed
+2026-12-20T19:34:02Z rn-7 keepiq#2342 +5 emergency-access scenarios covered (PHPUnit, head 96588858); rest browser/drift

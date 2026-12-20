@@ -410,10 +410,16 @@
 - Next PHP candidates (3+ params or complex, not in #10120): CaseDeadlineMirror::followInstance/followIncoming/write, CaseTypeListColumns::setShown (3 params), RepointFieldInspectionTemplates::repointAll (3 params), PortalStarts::action, DisclosureSources::ask, StatusTypeUniqueNameListener::inspect, ApplicantTermNoteListener::translations, ExternalInspectionRunController::assign, TermijnController::create, FileRestrictionAdmitListener::handle (needs a typed event first), DocumentJoinHomingListener::homeRecordWithNewFile. Check open PRs' files first (gh api pulls/<n>/files).
 
 ## cov claims
-- 2026-12-20T19:33Z dd-3 cov-dossiq-n-z: unit-test-coverage, security-hardening, termijn-pause-extension, termijn-binding, termijn-reporting, related-case-linking, result-type-management, tenant-organisation-boundary
+- 2026-12-20T19:33Z dd-3 cov-dossiq-n-z: unit-test-coverage, security-hardening, termijn-pause-extension, termijn-binding, termijn-reporting, related-case-linking, result-type-management, tenant-organisation-boundary, woo-request-intake, workflow-definitions-to-flow, zaaktype-versioning, portal-contribution, process-mining-bottlenecks
 - 2026-12-20T19:35Z cc-8 cov-dossiq-a-m: case-search-via-or-unified-search, case-page, dossiq-app-scaffold, dossiq-sociaal-domein-wmo, besluitvorming-workflow
 
 ## 2026-12-20T19:42:47Z rn-1 (sonnet)
 - Goal 1: main 6e230650 ci.yml green, no CONFLICTING PRs (checked 25). Only Newman budget variance remains.
 - Goal 4: dossiq#10123 (feature/refactor-units-dossiq-1220-rn1 -> feature/refactoring, non-draft): CaseTypeListColumns::setShown split (39 NLOC to 15). Tests+phpcs green; no mutation check run. Still over bounds: 3-param signatures. Next: PortalStarts::action (40 NLOC), withOwnForm, then cc-2's candidate list.
 - TRAP: lizard needs 'pip install lizard'; composer sandbox route takes ~15 min here.
+## 2026-12-20T19:34:54Z cc-8 (opus), cov-dossiq-a-m
+- dossiq#10122 (feature/cov-dossiq-1220-cc8 -> feature/test-coverage, non-draft): case-search-via-or-unified-search 25 -> 14 missing. New tests/Unit/Settings/CaseSearchDeclarationsTest.php (7 tests, mutation-checked), one exclusion at ShippedDeclarationsOpenRegisterAcceptsTest, 3 Playwright anchors.
+- TRAP: a spec-level `@e2e tests/e2e/<file>.spec.ts` line under a scenario credits NOTHING with gate-19; the test needs `// @e2e <spec>::<slug>` above the test(). Many specs carry such dead lines (contacts-domain, case-search-declares-its-fields): cheap wins where the test really proves the Then.
+- Measure: python3 /opt/conduction-knowledge/hydra-gates/scripts/lib/check_e2e_coverage.py <repo> (prints '<spec>::<slug> — missing @e2e'). Specs touched by the 15 open cov PRs: grep openspec/specs/ in their pulls/<n>/files.
+- Left in case-search (14): runtime search/RBAC/upgrade, initiator picker refusal, term-reaches-job, select-all, search-index panel (vitest only: searchIndexTab/searchIndexFactsStatus; admin-search-index-facts e2e lacks the occ command assert). case-page (26) needs per-scenario Playwright tests against named demo cases; dossiq-app-scaffold scenarios are drifted (NC 28-33, old routes).
+

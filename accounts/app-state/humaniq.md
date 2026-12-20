@@ -319,3 +319,6 @@
 - Mutation survivors left (pre-existing gaps): PersonnelBudgetTotals FTE rounding precision (4 -> 1 survives).
 - At the phpmd limit now: NlCaoChecks 49, AgendaComposer 50, FlowGraphKeypaths 50, RelatedContextIndexer 49, HrLifecycleMoments 49.
 - Next goal 4 (103 left, `lizard -l php -C 5 -w --csv lib | awk -F, '$2>5'`): InterviewSyncEngine/LeaveCalendarService::fetchCalendarData (duplicates), RegisterSlugLookup::slugOrNull, PayrollGLPostService::reclaimableVatCents (26-method class: no helpers), CostRateAccess::employeeManagedBy, EmployeeDocumentExtractionService::extract, PredicateEvaluator::evaluate, HrDocumentSigningService::syncOne (class 52 baselined), DocumentsGenerateCommand/PayrollYearTransitionCommand::execute, OfferEsignService::requestSignature, controllers.
+
+## 2026-12-20T19:36:00Z cc-1 (sonnet, short)
+- Unblock check: all 9 open feature PRs (#1619,#1621,#1622,#1624,#1626,#1628-#1631) mergeable=clean, none conflicting. Promotion #1627 (draft) is red on Hydra Gates gate-46 (dangling @spec anchors) and Quality Report; the anchor fix is already open as #1629 and waits on merge. Main: only the Release signing-secret red (not code). No new code this run; everything waits on the merge round.

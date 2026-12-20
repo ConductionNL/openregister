@@ -1,1 +1,1 @@
-2026-12-20T19:12:28Z dd-8 4.2 done on #4937 (head b58d8be, draft): ConvergenceTest vs jira-migration#10 ids; fixed leave worklogs double-written as time entries. Left: live-stack Newman 3.1/3.3, cloud webhook proof, 2.6, 4.3
+2026-12-20T19:42:05Z dd-1 live stack run on #4937 (head 45f526e, draft): 3.3 ticked; fixed lifecycle-refused creates (keepingStates), PayloadDiff (empty/sets/UTC), CRM slaPolicy register; found humaniq draft stamp + webhook secret 401 blocker (QUESTIONs)

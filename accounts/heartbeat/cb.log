@@ -1822,3 +1822,9 @@
 2026-12-20T19:31:57Z cb-1 start
 2026-12-20T19:32:30Z cb-1 end none composer auth missing on account cb (COMPOSER_AUTH unset, same as cb-6), no PHP lane can be verified; no lane taken
 - 2026-12-20T19:32:30Z cb-1 run-end 5m reason:error composer cannot authenticate to github.com on account cb (COMPOSER_AUTH unset), all app lanes need PHP verification lanes:none
+2026-12-20T19:35:34Z cb-7 end app-openregister green:n/a (main red owned by phpmd lanes) scenarios:1890->1850 perf:0 sig:0 units
+2026-12-20T19:38:01Z cb-7 end app-openregister green:n/a (main red is phpmd, owned by or-phpmd lanes) scenarios:1890->1847 perf:0 sig:0 units
+2026-12-20T19:38:49Z cb-2 start
+2026-12-20T19:38:49Z cb-2 budget-stop 0/100
+2026-12-20T19:41:53Z cb-7 end cov-integriq-a-m scenarios:1497->1488
+- 2026-12-20T19:41:53Z cb-7 run-end 28m reason:other: every priority 1-2 lane waits on merges or Ruben (waiting files refreshed); app-openregister links mined down to scenarios that need new tests with heavier setup, so took cov-integriq-a-m for a short batch rather than start a fresh perf stack lanes:app-openregister,cov-integriq-a-m
