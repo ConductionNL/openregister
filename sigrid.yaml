@@ -502,6 +502,7 @@ components:
       - ".*/lib/Db/MagicMapper/MagicIdentifierLookupInterface[.]php"
       - ".*/lib/Db/MagicMapper/MagicIdentifierProbe[.]php"
       - ".*/lib/Db/MagicMapper/MagicIndexDeclarations[.]php"
+      - ".*/lib/Db/MagicMapper/MagicIntegerColumn[.]php"
       - ".*/lib/Db/MagicMapper/MagicJsonColumnNarrower[.]php"
       - ".*/lib/Db/MagicMapper/MagicLockClaim[.]php"
       - ".*/lib/Db/MagicMapper/MagicLockClaimInterface[.]php"

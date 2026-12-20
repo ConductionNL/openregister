@@ -487,36 +487,13 @@ final class MagicSchemaColumns {
 	private function integerColumn(string $columnName, array $propertyConfig): array {
 		return [
 			'name' => $columnName,
-			'type' => $this->integerType(propertyConfig: $propertyConfig),
+			'type' => (new MagicIntegerColumn())->type(propertyConfig: $propertyConfig),
 			'nullable' => $this->isRequiredIn(name: $columnName, propertyConfig: $propertyConfig) === false,
 			'default' => $propertyConfig['default'] ?? null,
 			'index' => true,
 		];
 	}//end integerColumn()
 
-	/**
-	 * The integer type that fits a property's declared range.
-	 *
-	 * @param array $propertyConfig The property configuration.
-	 *
-	 * @return string `smallint`, `integer` or `bigint`.
-	 */
-	private function integerType(array $propertyConfig): string {
-		$maximum = $propertyConfig['maximum'] ?? null;
-		if ($maximum === null) {
-			return 'integer';
-		}
-
-		if ($maximum > 2147483647) {
-			return 'bigint';
-		}
-
-		if (($propertyConfig['minimum'] ?? -1) >= 0 && $maximum <= 65535) {
-			return 'smallint';
-		}
-
-		return 'integer';
-	}//end integerType()
 
 	/**
 	 * The DECIMAL column of a number property.
