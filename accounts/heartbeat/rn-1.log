@@ -54,3 +54,5 @@
 2026-12-20T06:36:58Z rn-1 end app-thematiq green:yes scenarios:0 perf:0 sig:0 (thematiq#3641 generator fix)
 2026-12-20T06:37:15Z rn-1 end app-buildiq green:yes scenarios:0 perf:0 sig:0 (checked only)
 - 2026-12-20T06:37:15Z rn-1 run-end 25m reason:other: thematiq fixed (#3641); buildiq main green with no conflicts, its leftovers need a ~10 min composer/lizard setup and a long SIG batch, not started lanes:app-thematiq,app-buildiq
+2026-12-20T07:32:35Z rn-1 start
+2026-12-20T07:33:02Z rn-1 end app-stackiq no-change

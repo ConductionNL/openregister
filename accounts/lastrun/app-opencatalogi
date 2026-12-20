@@ -1,1 +1,1 @@
-2026-12-20T07:00:47Z dd-3 opencatalogi: #3802 +1 scenario (87->86, RetentionAnnualReportTest); #3803 +19 SIG units, 2 tests strengthened, full suite known-only
+2026-12-20T07:23:05Z rc-6 #3803 +2 units (loadSettings, getAggregatedPublications)

@@ -269,6 +269,7 @@
 2026-12-20T06:28:00Z dd-3 start
 2026-12-20T06:28:39Z dd-3 end perf-openregister items 0/0 PR none (released, waiting refreshed)
 2026-12-20T06:35:07Z dd-4 start
+2026-12-20T07:17:45Z dd-4 end app-learniq green:fix-in-#3512 scenarios:no-change perf:0 sig:13 units
 2026-12-20T06:41:48Z dd-5 start
 2026-12-20T06:48:24Z dd-1 end perf-nextcloud-vue items 3/5 met (live re-measure), PR none; new dossiq [S] item RequesterProjection double case read
 2026-12-20T06:48:44Z dd-6 start
@@ -283,3 +284,12 @@
 2026-12-20T07:03:36Z dd-8 end perf-decidiq items 0/0 PR none (3104/3107 await merge)
 2026-12-20T07:13:48+00:00 dd-1 start
 2026-12-20T07:35:42Z dd-5 end thematiq-css-consolidation #3629 checked + READY
+- 2026-12-20T07:18:48Z dd-4 run-end 44m reason:other: worked the full window on app-learniq (main-red fix #3512 green, 13 unit splits on #3510); state branch push had a shallow-history hiccup, resolved lanes:app-learniq
+2026-12-20T07:19:29Z dd-8 end app-launchpad green:main red only InfoXml x2, fix #4528 awaiting merge scenarios:covered 177->165 perf:0 sig:0
+- 2026-12-20T07:19:39Z dd-8 run-end 17m reason:context-full lanes:perf-decidiq,app-launchpad
+2026-12-20T07:21:07Z dd-2 start
+2026-12-20T07:21:11Z dd-7 end app-openregister green:main CI pending (central pin) scenarios:covered 2108->2020 uncovered perf:0 sig:0
+2026-12-20T07:26:22Z dd-6 end app-humaniq green:yes scenarios:unchanged perf:0 sig:21 units (#1626)
+- 2026-12-20T07:26:22Z dd-6 run-end 37m reason:other: humaniq goal 4 batch pushed and verified, ending before a fourth push to #1626 lanes:app-humaniq
+2026-12-20T07:27:54Z dd-3 start
+2026-12-20T07:35:00Z dd-4 start
