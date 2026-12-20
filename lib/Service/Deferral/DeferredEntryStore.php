@@ -97,19 +97,6 @@ class DeferredEntryStore {
 	}//end put()
 
 	/**
-	 * Whether an entry is a stub for an entry stored aside.
-	 *
-	 * @param array<string, mixed> $entry The entry as the job received it.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-a-deferred-listener-chunk-fits-the-job-argument-limit
-	 */
-	public static function isStub(array $entry): bool {
-		return is_string($entry[self::ASIDE_KEY] ?? null) === true;
-	}//end isStub()
-
-	/**
 	 * The entry a stub stands for, removed from the store; null when it is gone or unreadable.
 	 *
 	 * @param array<string, mixed> $stub The stub the job carried.

@@ -45,6 +45,7 @@ use Generator;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolverInterface;
 use OCA\OpenRegister\Service\Deferral\DeferredEntryStore;
+use OCA\OpenRegister\Service\Deferral\DeferredEntryStub;
 use OCA\OpenRegister\Service\Deferral\DeferredListenerContext;
 use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use OCA\OpenRegister\Service\WriteCause;
@@ -120,7 +121,8 @@ abstract class ActorForwardedJob extends QueuedJob {
 	 */
 	private function withEntriesStoredAside(DeferredListenerContext $context): DeferredListenerContext {
 		$entries = $context->getEntries();
-		$stubs   = array_filter($entries, static fn (array $entry): bool => DeferredEntryStore::isStub(entry: $entry));
+		$stub    = new DeferredEntryStub();
+		$stubs   = array_filter($entries, static fn (array $entry): bool => $stub->isStub(entry: $entry));
 		if (count($stubs) === 0) {
 			return $context;
 		}
@@ -128,7 +130,7 @@ abstract class ActorForwardedJob extends QueuedJob {
 		$store    = $this->deferredEntryStore();
 		$restored = [];
 		foreach ($entries as $entry) {
-			if (DeferredEntryStore::isStub(entry: $entry) === false) {
+			if ($stub->isStub(entry: $entry) === false) {
 				$restored[] = $entry;
 				continue;
 			}

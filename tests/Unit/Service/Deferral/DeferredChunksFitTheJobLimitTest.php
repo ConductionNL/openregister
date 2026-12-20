@@ -38,6 +38,7 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Listener\AnnotationNotificationListener;
 use OCA\OpenRegister\Service\Deferral\DeferralQueueServices;
 use OCA\OpenRegister\Service\Deferral\DeferredEntryStore;
+use OCA\OpenRegister\Service\Deferral\DeferredEntryStub;
 use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRulesInterface;
 use OCA\OpenRegister\Service\OrganisationService;
@@ -313,7 +314,7 @@ class DeferredChunksFitTheJobLimitTest extends TestCase {
 		self::assertSame(['small-1', 'huge', 'small-2'], $this->enqueuedUuids());
 		self::assertSame([], $this->errors);
 		$stub = $this->enqueued[0]['entries'][1];
-		self::assertTrue(DeferredEntryStore::isStub(entry: $stub));
+		self::assertTrue((new DeferredEntryStub())->isStub(entry: $stub));
 		self::assertSame($huge, $aside->store->take(stub: $stub), 'the job gets the whole entry back');
 		self::assertSame([], $aside->files, 'a taken entry is removed');
 	}//end testAnEntryTooLargeForAnyJobIsNamedAndTheRestGo()
