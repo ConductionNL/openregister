@@ -98,3 +98,6 @@
 2026-12-20T08:27:40Z rc-1 start
 2026-12-20T08:27:40Z rc-1 budget-stop ?/89 (coordinating reserve: week>=85; row stale but week cannot drop before reset Dec 24)
 - 2026-12-20T08:27:40Z rc-1 run-end 1m reason:other: budget guard, rc coordinating reserve (week 89% >= 85%) lanes:none
+2026-12-20T09:27:18Z rc-1 start
+2026-12-20T09:27:18Z rc-1 budget-stop ?/89 (coordinating reserve: week>=85; USAGE row stale but week cannot drop before reset Dec 24)
+- 2026-12-20T09:27:18Z rc-1 run-end 1m reason:other: budget guard, rc coordinating reserve (week 89% >= 85%) lanes:none
