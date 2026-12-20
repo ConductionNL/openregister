@@ -1,1 +1,1 @@
-2026-12-20T16:45:13Z waiting on dossiq SystemOperation.php + hydra-gate check_system_elevation.py conversion (integriq#4947 and pipelinq#5430 MERGED 16:44Z); then mark openregister#16497 READY
+2026-12-20T19:09:03Z waiting on dossiq#10121 CI green; then write READY openregister#16497 (gate PR .github#1150 open)

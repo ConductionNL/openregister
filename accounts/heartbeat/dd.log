@@ -663,3 +663,12 @@
 2026-12-20T18:57:25Z dd-2 end app-integriq green:yes scenarios:vitest 96.83->~97.1% lines perf:0 sig:0 (+fix #4949)
 - 2026-12-20T18:57:25Z dd-2 run-end 36m reason:other: two lanes worked (dossiq docs shots pushed, A5 waits on integriq#4937; app-integriq batch pushed), stopping at ~36m to leave the lease and notes clean lanes:dossiq-docs-connect-jira-github-1220,app-integriq
 2026-12-20T19:02:59Z dd-8 start
+2026-12-20T19:12:28Z dd-8 end integriq-jira-tempo-sync-1220 4.2 convergence test + leave double-booking fix on #4937
+2026-12-20T19:13:54Z dd-1 start
+2026-12-20T19:14:38Z dd-7 end env-portal-match-1220 portaliq#4799 READY (PtDocuments counted lede, empty action, Facturen card with amounts)
+2026-12-20T19:16:31Z dd-5 end app-filinq green:yes scenarios:unchanged perf:0 sig:32 units
+2026-12-20T19:18:52Z dd-4 end or-phpmd-coupling CouplingBetweenObjects: 8 touched classes 13+ -> under 13 on #16502 (eabdeea4)
+- 2026-12-20T19:18:52Z dd-4 run-end 44m reason:other: ~45m used; #16502 pushed twice and notes written, no further lane started lanes:or-phpmd-coupling
+2026-12-20T19:20:53Z dd-2 start
+2026-12-20T19:20:40Z dd-5 end app-filinq green:yes scenarios:unchanged perf:0 sig:33 units
+- 2026-12-20T19:20:40Z dd-5 run-end 38m reason:other: ~40m used, 33 units pushed to filinq#2972 and notes written; too little time left to set up another app lanes:app-filinq

@@ -270,3 +270,11 @@
 - Add to the no-headroom list: CitizenCollectionService (phpmd complexity 50 after any new method), DcatService (ExcessiveClassLength 1000: a helper with docblock goes to 1016).
 - TRAP: a static helper that wraps method_exists() checks loses psalm's narrowing at the call site (UndefinedMethod on Event::getData); keep such guards inline (MetadataSuggestionUploadListener::handle).
 - Setup: composer-cloud.sh from scratch ~2 min in a fresh session.
+
+## 2026-12-20T19:09:28Z cc-5 (sonnet)
+- Goal 1: main e6201241 green per earlier polls (not re-polled); #3803 clean.
+- Goal 4: #3803 head 4a8bcd333, +6 units to <=15 NLOC (lizard -T nloc=15 over lib 242 -> 234): ValueListMerge::ordered (byOrderThenPosition), RetentionReport::row (lastDecisionOf), ColumnTypes::typeOf (SCHEMA_TYPES const + fits), ValueListChoiceStore::save (storedEntry), CMSTool::addMenuItemFunction (menuItemProperties), UnpublishedOverviewReader::resolvable (resolves). gate-122 ratchet 0 findings each push. Every unit mutation-checked; new tests: ValueListViewTest equal-order tiebreak, UnpublishedOverviewServiceTest unresolvable reference logged with its mapper.
+- No headroom: SitemapService (phpmd ExcessiveClassLength 1000 reached by one more helper; reverted publicationsWithFiles).
+- Equivalent mutant: ValueListMerge position tiebreak 'return 0' (usort is stable in PHP 8).
+- Setup: composer-cloud.sh ~20 s; OPENREGISTER_PATH=/home/user/openregister; tests for UnpublishedOverviewReader live in UnpublishedOverviewServiceTest.
+- Next: SitemapIndexBuilder::page 24, RedactionPublishGate::assertPublishable 26 (l10n literals must stay), ServiceCatalogueService::assemble 24, SettingsService tier (check class headroom), ReadAttribution::fallbackCount.
