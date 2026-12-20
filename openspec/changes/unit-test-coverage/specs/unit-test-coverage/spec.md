@@ -242,6 +242,7 @@ Entity tests SHALL cover constructor defaults, getter/setter round-trips for all
 - **GIVEN** `MagicRbacHandler` with a user who has restricted data access
 - **WHEN** query building methods are called
 - **THEN** the generated SQL SHALL include the correct WHERE clauses for RBAC filtering and parameter bindings SHALL match
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Db\MagicMapper\MagicRbacHandlerApplyFiltersGoldenTest::testApplyRbacFiltersMatchesGolden
 
 #### Scenario: ObjectEntity handlers tested for locked and unlocked states
 - **GIVEN** `LockingHandler` with a locked object
@@ -358,6 +359,7 @@ Custom exception classes (`ValidationException`, `LockedException`, `NotAuthoriz
 - **GIVEN** a user with no active organisation set
 - **WHEN** `getActiveOrganisation()` is called
 - **THEN** the service SHALL fall back to the default organisation or return null if none exists
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\OrganisationServiceActiveFromDatabaseGoldenTest::testFetchActiveOrganisationFromDatabaseGolden
 
 ### Requirement: Test Webhook Service Delivery and Retry Logic
 
