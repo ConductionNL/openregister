@@ -30257,3 +30257,4 @@ When a step needs the coordinator (the cloud permission check refuses it: releas
 - 2026-12-20T22:30Z or-unit-U13 interfacing: HALTED (no WORKER= in routine prompt; no unpushed work, no leases held) [skip ci]
 - 2026-12-20T22:33:08Z perf-decidiq-d1 HALTED
 - 2026-12-20T22:33:39Z or-phpmd-coupling (pool dd-7) RERUN openregister#16501 run 50672813140: mysql shard 4 cancelled at the 60-min limit in 'Measure merge-base coverage' (infra, not a test); rerun-failed-jobs refused while the run's Quality Report job was still running
+- 2026-12-20T22:37:30Z app-openregister (pool dd-2) NOTE openregister#16469 merged into feature/test-coverage at 21:23Z while the lane kept pushing to its branch; #16513 (same branch, non-draft, mergeable) carries the 118+ later commits. MEMORY: a cov PR that merges mid-run strands later pushes on its branch; a lane must check the PR is still open before pushing to it.

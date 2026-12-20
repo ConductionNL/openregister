@@ -772,3 +772,5 @@
 2026-12-20T22:28:20Z dd-7 end app-integriq green:yes cov:+5 vitest tests on #4956 perf:0 sig:0
 - 2026-12-20T22:28:20Z dd-7 run-end 33m reason:context-full lanes:coordinator,stream-dedup-1220(DONE),app-integriq
 2026-12-20T22:34:52Z dd-4 start
+2026-12-20T22:37:30Z dd-2 end app-openregister green:#16510 pending (main ratchet) scenarios:covered 1584->1518 missing perf:0 sig:0 units
+- 2026-12-20T22:37:30Z dd-2 run-end 17m reason:other: context large after 66 links across ~35 capabilities; the remaining app-openregister scenarios are mostly browser-only or drift, and the free lanes outside openregister/.github are unreachable from this session lanes:app-openregister
