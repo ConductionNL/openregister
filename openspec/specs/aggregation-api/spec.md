@@ -516,6 +516,7 @@ whose row cap applies.
 - **GIVEN** characters whose `items` property holds `[sword, rope]`, `[rope]` and `[]`
 - **WHEN** a client counts characters grouped by `items`
 - **THEN** the groups SHALL be `sword: 1`, `rope: 2` and `null: 1`, each key an element, never a JSON array
+- @e2e exclude aggregation runner behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Aggregation\AggregationRunnerArrayGroupByTest::testGroupingOnAnArrayCountsEachDistinctElement
 
 ### Requirement: Aggregation filters accept the list endpoint's empty and filled syntax
 
@@ -530,10 +531,12 @@ reader's row-level access rules SHALL apply as for any other filter.
 - GIVEN five cases, two of them without an assignee
 - WHEN the grouped count runs with `assignee=IS NULL` (or `assignee[isnull]=true`)
 - THEN it counts the two unassigned cases, grouped as asked
+- @e2e exclude aggregation runner behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Aggregation\AggregationRunnerMultiValueFilterTest::testPhpFallbackCountsEmptyAndFilledFieldsInEverySpelling and OCA\OpenRegister\Tests\Unit\Service\Aggregation\AggregationRunnerMultiValueFilterTest::testNativeGroupedCountOverEmptyFieldsEmitsIsNull
 
 #### Scenario: the filled form
 - WHEN the count runs with `assignee=IS NOT NULL` (or `assignee[isnull]=false`)
 - THEN it counts the three assigned cases
+- @e2e exclude aggregation runner behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Aggregation\AggregationRunnerMultiValueFilterTest::testPhpFallbackCountsEmptyAndFilledFieldsInEverySpelling and OCA\OpenRegister\Tests\Unit\Service\Aggregation\AggregationRunnerMultiValueFilterTest::testNativeGroupedCountWithTheIsnullOperatorEmitsIsNotNull
 
 ### Requirement: A boolean filter counts what the list endpoint counts
 
@@ -676,12 +679,14 @@ field. Objects with no value for the group field SHALL be one group with key `nu
 - **WHEN** a consuming app runs `count` grouped by `assignee` with filter `{ isFinalStatus: false }`
 - **THEN** the groups SHALL be `anna: 3` and `bart: 1`
 - **AND** the 2 cases without an assignee SHALL be one group with key `null`, not dropped
+- @e2e exclude aggregation runner behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Aggregation\AggregationReportContractTest::testOpenCasesPerHandlerKeepTheUnassignedAsOneNullGroupNatively and OCA\OpenRegister\Tests\Unit\Service\Aggregation\AggregationReportContractTest::testOpenCasesPerHandlerKeepTheUnassignedAsOneNullGroupInPhp
 
 #### Scenario: cases per area in a period
 - **GIVEN** register `dossiq`, schema `case`, with `district` and `startDate`
 - **WHEN** a consuming app runs `count` grouped by `district` with `from` and `to` on `startDate`
 - **THEN** only cases whose `startDate` falls in `[from, to)` SHALL be counted
 - **AND** cases without a `district` SHALL be one group with key `null`
+- @e2e exclude aggregation runner behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Aggregation\AggregationReportContractTest::testCasesPerAreaInAPeriodCountOnlyTheHalfOpenPeriodNatively and OCA\OpenRegister\Tests\Unit\Service\Aggregation\AggregationReportContractTest::testCasesPerAreaInAPeriodCountOnlyTheHalfOpenPeriodInPhp
 
 ### Requirement: The report contract SHALL keep its shape across releases
 
@@ -704,6 +709,7 @@ caller could not list.
 - **GIVEN** a user who may list only the cases of their own organisation
 - **WHEN** a report counts cases grouped by `assignee`
 - **THEN** the counts SHALL include only that organisation's cases
+- @e2e exclude aggregation runner behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Aggregation\AggregationReportContractTest::testAnotherOrganisationsCaseIsNotCounted
 
 ### Requirement: The PHP fallback row cap is an administered setting
 
@@ -721,3 +727,4 @@ can force by varying a filter past the aggregation cache.
 #### Scenario: no setting
 - **WHEN** the setting is absent or below 1
 - **THEN** the cap SHALL be 10 000, or 1 for a value below 1
+- @e2e exclude aggregation runner behaviour with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Aggregation\AggregationSourcesTest::testWithoutAppConfigTheCapIsTenThousand and OCA\OpenRegister\Tests\Unit\Service\Aggregation\AggregationSourcesTest::testACapBelowOneReadsAsOne
